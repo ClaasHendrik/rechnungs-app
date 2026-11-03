@@ -1,0 +1,49 @@
+package de.chc.rechnung.ui.navigation
+
+sealed class Screen(val route: String) {
+    data object Invoices : Screen("invoices")
+    data object InvoiceEditor : Screen("invoices/{invoiceId}") {
+        fun withId(invoiceId: Long) = "invoices/$invoiceId"
+        const val NEW_ID = 0L
+    }
+    data object InvoicePreview : Screen("invoices/{invoiceId}/preview") {
+        fun withId(invoiceId: Long) = "invoices/$invoiceId/preview"
+    }
+    data object Customers : Screen("customers")
+    data object CustomerEditor : Screen("customers/{customerId}") {
+        fun withId(customerId: Long) = "customers/$customerId"
+        const val NEW_ID = 0L
+    }
+    data object Products : Screen("products")
+    data object ProductEditor : Screen("products/{productId}") {
+        fun withId(productId: Long) = "products/$productId"
+        const val NEW_ID = 0L
+    }
+    data object Categories : Screen("categories")
+    data object Templates : Screen("templates")
+    data object TemplateEditor : Screen("templates/{templateId}") {
+        fun withId(templateId: Long) = "templates/$templateId"
+        const val NEW_ID = 0L
+    }
+    data object Settings : Screen("settings")
+    data object Basisdaten : Screen("settings/basisdaten")
+    data object Catalog : Screen("settings/basisdaten/catalog/{catalogName}") {
+        fun withName(catalogName: String) = "settings/basisdaten/catalog/${android.net.Uri.encode(catalogName)}"
+    }
+    data object ImportInvoice : Screen("import-invoice/{customerId}") {
+        fun withCustomer(customerId: Long) = "import-invoice/$customerId"
+    }
+    data object ImportedInvoice : Screen("imported/{invoiceId}") {
+        fun withId(invoiceId: Long) = "imported/$invoiceId"
+    }
+    data object CustomerHistory : Screen("customers/{customerId}/history") {
+        fun withId(customerId: Long) = "customers/$customerId/history"
+    }
+    data object Backup : Screen("settings/backup")
+    data object TaxExport : Screen("settings/tax-export")
+    data object ContactsTransfer : Screen("contacts-transfer")
+    data object Legal : Screen("settings/legal")
+    data object LegalDoc : Screen("settings/legal/{docId}") {
+        fun withDoc(docId: String) = "settings/legal/$docId"
+    }
+}

@@ -1,0 +1,184 @@
+package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.IconButton
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.domain.CustomerBilling
+import de.chc.rechnung.domain.firstDue
+import de.chc.rechnung.ui.rechnungApp
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val historyEur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
+private val historyDate = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+private val colorOk = Color(0xFF1B4332)
+private val colorOverdue = Color(0xFFB00020)
+private val colorMuted = Color(0xFF757575)
+
+/**
+ * Rechnungshistorie of one customer: totals (billed / paid / outstanding /
+ * overdue) on top, then every invoice with its payment terms, due date,
+ * logged payments and status. Tapping an invoice opens its full detail view.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CustomerHistoryScreen(
+    customerId: Long,
+    onBack: () -> Unit,
+    onOpenInvoice: (Long) -> Unit,
+    onOpenImported: (Long) -> Unit = {},
+    onImport: (customerId: Long) -> Unit = {}
+) {
+    val app = rechnungApp()
+    var customer by remember { mutableStateOf<Customer?>(null) }
+    var summary by remember { mutableStateOf<CustomerBilling.Summary?>(null) }
+
+    // Reload whenever invoices change (e.g. a payment logged in the detail view, then "back").
+    val invoicesVersion by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
+    LaunchedEffect(customerId, invoicesVersion) {
+        customer = app.database.customerDao().getById(customerId)
+        summary = CustomerBilling.summarize(app.database, customerId)
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text("Rechnungshistorie")
+                        customer?.let { Text(it.name, style = MaterialTheme.typography.bodySmall) }
+                    }
+                },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+                actions = {
+                    TextButton(onClick = { onImport(customerId) }) { Text("Alte erfassen") }
+                }
+            )
+        }
+    ) { padding ->
+        val s = summary
+        if (s == null) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@Scaffold
+        }
+        LazyColumn(
+            Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item { CustomerHistorySummaryCard(s) }
+            if (s.entries.isEmpty()) {
+                item { Text("Für diesen Kunden gibt es noch keine Rechnungen.", Modifier.padding(8.dp)) }
+            }
+            items(s.entries, key = { it.invoice.id }) { entry ->
+                HistoryInvoiceCard(entry) {
+                    if (entry.invoice.isImported) onOpenImported(entry.invoice.id) else onOpenInvoice(entry.invoice.id)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CustomerHistorySummaryCard(s: CustomerBilling.Summary) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Übersicht", fontWeight = FontWeight.Bold)
+            SummaryLine("Abgerechnet (${s.finalizedCount} Rechnung${if (s.finalizedCount == 1) "" else "en"})", s.totalBilled)
+            SummaryLine("Bezahlt", s.totalPaid, colorOk)
+            SummaryLine("Offen", s.totalOutstanding, if (s.totalOutstanding.signum() > 0) Color.Unspecified else colorMuted)
+            SummaryLine(
+                "Davon überfällig" + if (s.overdueCount > 0) " (${s.overdueCount})" else "",
+                s.totalOverdue,
+                if (s.totalOverdue.signum() > 0) colorOverdue else colorMuted
+            )
+            val extra = listOfNotNull(
+                s.draftCount.takeIf { it > 0 }?.let { if (it == 1) "1 Entwurf" else "$it Entwürfe" },
+                s.cancelledCount.takeIf { it > 0 }?.let { "$it storniert" }
+            )
+            if (extra.isNotEmpty()) {
+                Text("Nicht mitgezählt: ${extra.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = colorMuted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryLine(label: String, amount: BigDecimal, color: Color = Color.Unspecified) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+        Text(historyEur.format(amount), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = color)
+    }
+}
+
+@Composable
+private fun HistoryInvoiceCard(entry: CustomerBilling.InvoiceEntry, onClick: () -> Unit) {
+    val inv = entry.invoice
+    val ps = entry.paymentStatus
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(inv.invoiceNumber ?: "Entwurf", fontWeight = FontWeight.Bold)
+                Text(historyEur.format(entry.totals.grossTotal), fontWeight = FontWeight.Bold)
+            }
+            Text(
+                "Rechnungsdatum ${inv.invoiceDate.format(historyDate)}" + if (inv.isImported) " · importiert" else "",
+                style = MaterialTheme.typography.bodySmall
+            )
+
+            when (inv.status) {
+                InvoiceStatus.DRAFT -> Text("Entwurf — noch nicht abgeschlossen", style = MaterialTheme.typography.bodySmall, color = colorMuted)
+                InvoiceStatus.CANCELLED -> Text("Storniert", style = MaterialTheme.typography.bodySmall, color = colorOverdue)
+                InvoiceStatus.FINALIZED -> if (ps != null) {
+                    Text(
+                        (if (inv.installmentCount > 1) "${inv.installmentCount} Raten ${inv.installmentInterval.label} ab ${inv.firstDue().format(historyDate)}"
+                        else "Fällig am ${ps.dueDate.format(historyDate)}") + " · ${inv.paymentType.label}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    val (statusText, statusColor) = when {
+                        ps.isFullyPaid -> "Bezahlt" to colorOk
+                        ps.isOverdue && ps.overdueAmount.compareTo(ps.amountDue) != 0 ->
+                            "Überfällig: ${historyEur.format(ps.overdueAmount)} (offen ${historyEur.format(ps.amountDue)})" to colorOverdue
+                        ps.isOverdue -> "Überfällig: ${historyEur.format(ps.amountDue)} offen" to colorOverdue
+                        else -> "Offen: ${historyEur.format(ps.amountDue)}" to colorMuted
+                    }
+                    Text(statusText, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = statusColor)
+                    if (ps.amountPaid.signum() > 0 && !ps.isFullyPaid) {
+                        Text("Bisher bezahlt: ${historyEur.format(ps.amountPaid)}", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+
+            if (entry.payments.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text("Zahlungseingänge:", style = MaterialTheme.typography.labelSmall)
+                entry.payments.forEach { p ->
+                    Text(
+                        "• ${p.date.format(historyDate)}: ${historyEur.format(p.amount)}" + if (p.note.isNotBlank()) " (${p.note})" else "",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+            if (!inv.taxRelevant) {
+                Text("Nicht steuerrelevant", style = MaterialTheme.typography.labelSmall, color = colorOverdue)
+            }
+            Text("Antippen für alle Details", style = MaterialTheme.typography.labelSmall, color = colorMuted)
+        }
+    }
+}

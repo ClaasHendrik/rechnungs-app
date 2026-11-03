@@ -1,0 +1,48 @@
+package de.chc.rechnung.domain
+
+import java.text.NumberFormat
+import java.util.Locale
+
+/**
+ * One way to read amounts and quantities typed by the user (D27), used by
+ * every number field:
+ * - a comma is the decimal mark ("12,5" = 12.5),
+ * - a dot followed by exactly three digits is a thousands separator
+ *   ("1.250" = 1250, "1.234,50" = 1234.5),
+ * - any other dot is a decimal mark ("12.5" = 12.5, as typed on many keyboards),
+ * - spaces and "€" are ignored.
+ * Output is always German format, independent of the device setting.
+ */
+object Amounts {
+    private val thousandsOnly = Regex("""-?\d{1,3}(\.\d{3})+""")
+
+    fun parse(text: String): Double? {
+        var t = text.trim().replace("€", "").replace(" ", "").replace(" ", "")
+        if (t.isEmpty()) return null
+        t = when {
+            t.contains(',') -> t.replace(".", "").replace(",", ".")
+            thousandsOnly.matches(t) -> t.replace(".", "")
+            else -> t
+        }
+        return t.toDoubleOrNull()
+    }
+
+    fun parseOrZero(text: String): Double = parse(text) ?: 0.0
+
+    private val eur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
+    private val plain = NumberFormat.getNumberInstance(Locale.GERMANY).apply { maximumFractionDigits = 3 }
+
+    fun euro(value: Double): String = eur.format(value)
+    fun number(value: Double): String = plain.format(value)
+
+    /**
+     * "= 1.250,00 €" under a field when the typed text could be misread
+     * (contains a dot or more than one separator); null when it is obvious.
+     */
+    fun recognisedHint(text: String, asEuro: Boolean): String? {
+        val t = text.trim()
+        if (!t.contains('.')) return null
+        val v = parse(t) ?: return null
+        return "= " + if (asEuro) euro(v) else number(v)
+    }
+}

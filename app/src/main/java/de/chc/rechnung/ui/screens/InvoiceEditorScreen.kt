@@ -1,0 +1,894 @@
+package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.IconButton
+import de.chc.rechnung.ui.components.FilterChip
+import de.chc.rechnung.ui.components.Switch
+
+import androidx.compose.foundation.clickable
+import de.chc.rechnung.ui.components.OutlinedTextField
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.AttributeFormatter
+import de.chc.rechnung.domain.Amounts
+import de.chc.rechnung.ui.components.SelectAction
+import de.chc.rechnung.ui.components.SelectField
+import de.chc.rechnung.domain.TaxCalculator
+import de.chc.rechnung.domain.firstDue
+import de.chc.rechnung.ui.components.AttributeValuesEditor
+import de.chc.rechnung.ui.rechnungApp
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
+
+private val eurFmt = NumberFormat.getCurrencyInstance(Locale.GERMANY)
+private val uiKeyCounter = AtomicLong(1)
+
+/** Discount steps offered on the invoice-level discount picker: 0, 5, 10, …, 50. */
+private val discountSteps = (0..50 step 5).toList()
+
+/** Whether a line's price field represents the net amount (as stored) or a target gross/customer-facing amount that net gets back-calculated from. UI-only — [InvoiceLineItem] always stores net. */
+private enum class PriceEntryMode { NET, GROSS }
+
+private data class EditableLine(
+    val uiKey: Long = uiKeyCounter.incrementAndGet(),
+    val description: String = "",
+    val quantity: String = "1",
+    val unit: String = "Stück",
+    /** Always the net price, kept in sync with [grossPriceText] when [priceEntryMode] is GROSS — this is the single source of truth that gets saved. */
+    val unitPriceNet: String = "0,00",
+    val priceEntryMode: PriceEntryMode = PriceEntryMode.NET,
+    /** Only shown/edited when [priceEntryMode] is GROSS; recomputed from [unitPriceNet] whenever the mode is switched to GROSS or the tax rate changes. */
+    val grossPriceText: String = "0,00",
+    val taxRateType: TaxRateType = TaxRateType.STANDARD,
+    /** {categoryId -> AttributeValue}, copied from the chosen product when this line was added. Empty for a free-form line. */
+    val attributeValues: Map<Long, AttributeValue> = emptyMap(),
+    val sourceProductId: Long? = null
+) {
+    fun toLineItem(invoiceId: Long, position: Int) = InvoiceLineItem(
+        invoiceId = invoiceId,
+        position = position,
+        description = description,
+        quantity = Amounts.parseOrZero(quantity),
+        unit = unit,
+        unitPriceNet = Amounts.parseOrZero(unitPriceNet),
+        taxRateType = taxRateType,
+        attributeValuesJson = AttributeJson.encode(attributeValues),
+        sourceProductId = sourceProductId
+    )
+
+    companion object {
+        fun fromProduct(product: Product): EditableLine = EditableLine(
+            description = product.name,
+            quantity = "1",
+            unit = product.unit,
+            unitPriceNet = String.format(Locale.GERMANY, "%.2f", product.defaultUnitPriceNet),
+            taxRateType = product.defaultTaxRate,
+            attributeValues = AttributeJson.decode(product.attributeValuesJson),
+            sourceProductId = product.id
+        )
+    }
+}
+
+private fun InvoiceLineItem.toEditable() = EditableLine(
+    description = description,
+    quantity = formatQty(quantity),
+    unit = unit,
+    unitPriceNet = String.format(Locale.GERMANY, "%.2f", unitPriceNet),
+    taxRateType = taxRateType,
+    attributeValues = AttributeJson.decode(attributeValuesJson),
+    sourceProductId = sourceProductId
+)
+
+/** Short confirmation; posted to the main thread (coroutines may resume elsewhere). */
+private fun toastOnMain(context: android.content.Context, text: String) {
+    android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show() }
+}
+
+private fun formatQty(q: Double): String = if (q == q.toLong().toDouble()) q.toLong().toString() else q.toString().replace(".", ",")
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -> Unit) {
+    val app = rechnungApp()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    var loaded by remember { mutableStateOf(false) }
+    // Id of the stored draft: starts as [invoiceId] (0 = new) and is updated by the
+    // first save, so saving a new invoice twice never creates a second draft.
+    var savedId by remember(invoiceId) { mutableLongStateOf(invoiceId) }
+
+    var status by remember { mutableStateOf(InvoiceStatus.DRAFT) }
+    var invoiceNumber by remember { mutableStateOf<String?>(null) }
+    var customerId by remember { mutableStateOf<Long?>(null) }
+    var templateId by remember { mutableStateOf<Long?>(null) }
+    var invoiceDate by remember { mutableStateOf(LocalDate.now()) }
+    var performanceDate by remember { mutableStateOf(LocalDate.now()) }
+    var defaultTermsDays by remember { mutableIntStateOf(14) }
+    var firstDueDate by remember { mutableStateOf(LocalDate.now().plusDays(14)) }
+    var firstDueTouched by remember { mutableStateOf(false) }
+    var paymentType by remember { mutableStateOf(PaymentType.TRANSFER) }
+    var installmentCount by remember { mutableIntStateOf(1) }
+    var installmentInterval by remember { mutableStateOf(InstallmentInterval.MONTHLY) }
+    var discountPercent by remember { mutableIntStateOf(0) }
+    var taxRelevant by remember { mutableStateOf(true) }
+    var taxRelevantTouched by remember { mutableStateOf(false) }
+    var deliveryAddressEnabled by remember { mutableStateOf(false) }
+    var deliveryName by remember { mutableStateOf("") }
+    var deliveryStreet by remember { mutableStateOf("") }
+    var deliveryHouseNumber by remember { mutableStateOf("") }
+    var deliveryPostalCode by remember { mutableStateOf("") }
+    var deliveryCity by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
+    var kleinunternehmerAtIssue by remember { mutableStateOf(true) }
+    val lines = remember { mutableStateListOf<EditableLine>() }
+    var showFinalizeDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showProductPicker by remember { mutableStateOf(false) }
+    var showQuickCustomer by remember { mutableStateOf(false) }
+
+    val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
+    val templates by app.database.invoiceTemplateDao().observeAll().collectAsState(initial = emptyList())
+    val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
+    val optionsByCategory by app.database.attributeOptionDao().observeAll()
+        .map { list -> list.groupBy { it.categoryId } }
+        .collectAsState(initial = emptyMap())
+    val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
+
+    LaunchedEffect(invoiceId) {
+        if (invoiceId != 0L) {
+            app.invoiceRepository.getInvoiceWithLineItems(invoiceId)?.let { (invoice, items) ->
+                status = invoice.status
+                invoiceNumber = invoice.invoiceNumber
+                customerId = invoice.customerId
+                templateId = invoice.templateId
+                invoiceDate = invoice.invoiceDate
+                performanceDate = invoice.performanceDate ?: invoice.invoiceDate
+                firstDueDate = invoice.firstDue()
+                firstDueTouched = true
+                paymentType = invoice.paymentType
+                installmentCount = invoice.installmentCount
+                installmentInterval = invoice.installmentInterval
+                discountPercent = invoice.discountPercent
+                taxRelevant = invoice.taxRelevant
+                taxRelevantTouched = true
+                deliveryAddressEnabled = invoice.deliveryAddressEnabled
+                deliveryName = invoice.deliveryName
+                deliveryStreet = invoice.deliveryStreet
+                deliveryHouseNumber = invoice.deliveryHouseNumber
+                deliveryPostalCode = invoice.deliveryPostalCode
+                deliveryCity = invoice.deliveryCity
+                notes = invoice.notes
+                kleinunternehmerAtIssue = invoice.kleinunternehmerAtIssue
+                lines.clear()
+                lines.addAll(items.map { it.toEditable() })
+            }
+        } else {
+            val settings = app.settingsRepository.settingsFlow.first()
+            defaultTermsDays = settings.defaultPaymentTermsDays
+            firstDueDate = invoiceDate.plusDays(settings.defaultPaymentTermsDays.toLong())
+            kleinunternehmerAtIssue = settings.isKleinunternehmer
+            templateId = app.database.invoiceTemplateDao().getDefault()?.id
+                ?: app.database.invoiceTemplateDao().observeAll().first().firstOrNull()?.id
+        }
+        loaded = true
+    }
+
+    val isEditable = status == InvoiceStatus.DRAFT
+
+    val effectiveKleinunternehmer = if (isEditable) businessSettings.isKleinunternehmer else kleinunternehmerAtIssue
+    val totals = remember(lines.toList(), effectiveKleinunternehmer, discountPercent) {
+        TaxCalculator.calculateInvoiceTotals(lines.map { it.toLineItem(0, 0) }, effectiveKleinunternehmer, discountPercent)
+    }
+
+    suspend fun persistDraft(): Long? {
+        val cust = customerId ?: return null
+        val templ = templateId ?: return null
+        val invoice = Invoice(
+            id = savedId, customerId = cust, templateId = templ, invoiceDate = invoiceDate,
+            performanceDate = performanceDate,
+            // Kept in step with the explicit due date for anything that still reads the day count.
+            paymentTermsDays = java.time.temporal.ChronoUnit.DAYS.between(invoiceDate, firstDueDate).toInt().coerceAtLeast(0),
+            status = InvoiceStatus.DRAFT,
+            paymentType = paymentType, installmentCount = installmentCount,
+            installmentInterval = installmentInterval, firstDueDate = firstDueDate,
+            kleinunternehmerAtIssue = businessSettings.isKleinunternehmer, discountPercent = discountPercent,
+            taxRelevant = taxRelevant,
+            deliveryAddressEnabled = deliveryAddressEnabled,
+            deliveryName = deliveryName, deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
+            deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
+            notes = notes
+        )
+        return app.invoiceRepository.saveDraft(invoice, lines.mapIndexed { i, l -> l.toLineItem(0, i) }).also { savedId = it }
+    }
+
+    de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && isEditable) {
+        scope.launch {
+            val ok = persistDraft() != null
+            toastOnMain(context, if (ok) "Entwurf gespeichert" else "Bitte zuerst Kunde und Layout wählen")
+        }
+    }
+    de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.PRINT, enabled = loaded) {
+        scope.launch {
+            val id = if (isEditable) persistDraft() else savedId
+            if (id != null && id != 0L) onPreview(id)
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    // Drafts show the customer in the title, so it stays visible while scrolling to the positions.
+                    val customerName = customers.find { it.id == customerId }?.name
+                    Text(invoiceNumber ?: (if (savedId == 0L) "Neue Rechnung" else "Entwurf") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
+                },
+                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+                actions = {
+                    if (savedId != 0L) {
+                        IconButton(onClick = { onPreview(savedId) }) { Icon(Icons.Filled.Visibility, contentDescription = "Vorschau") }
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        if (!loaded) return@Scaffold
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
+            if (!isEditable) {
+                Card {
+                    Text(
+                        "Diese Rechnung wurde am ${invoiceDate.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))} abgeschlossen und trägt die endgültige Nummer $invoiceNumber. Abgeschlossene Rechnungen können aus Nachvollziehbarkeitsgründen nicht mehr bearbeitet werden.",
+                        Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+
+            CustomerPicker(customers, customerId, enabled = isEditable, onCreateNew = { showQuickCustomer = true }) { id ->
+                customerId = id
+                // Default a brand-new invoice's tax-relevance from the
+                // customer's own setting, but only until the user actually
+                // touches the switch themselves — after that, respect
+                // whatever they chose even if they pick a different customer.
+                if (!taxRelevantTouched) {
+                    customers.find { it.id == id }?.let { taxRelevant = it.taxRelevant }
+                }
+            }
+            TemplatePicker(templates, templateId, enabled = isEditable) { templateId = it }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DatePickerField("Rechnungsdatum", invoiceDate, isEditable) {
+                    invoiceDate = it
+                    // Until the due date was set by hand, it moves along with the invoice date.
+                    if (!firstDueTouched) firstDueDate = it.plusDays(defaultTermsDays.toLong())
+                }
+                DatePickerField("Leistungsdatum", performanceDate, isEditable) { performanceDate = it }
+            }
+            if (isEditable && !de.chc.rechnung.ui.components.LocalScreenshotMode.current) {
+                Text(
+                    "Beim Abschließen wird das Rechnungsdatum auf den Tag des Abschlusses gesetzt – so passen Rechnungsnummer (Jahr) und Datum immer zusammen.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            PaymentPlanSection(
+                enabled = isEditable,
+                firstDueDate = firstDueDate,
+                onFirstDueDate = { firstDueDate = it; firstDueTouched = true },
+                paymentType = paymentType,
+                onPaymentType = { paymentType = it },
+                installmentCount = installmentCount,
+                onInstallmentCount = { installmentCount = it },
+                interval = installmentInterval,
+                onInterval = { installmentInterval = it },
+                grossTotal = totals.grossTotal
+            )
+            DiscountPicker(discountPercent, enabled = isEditable) { discountPercent = it }
+
+            Card {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Abweichende Lieferadresse")
+                        Switch(checked = deliveryAddressEnabled, enabled = isEditable, onCheckedChange = { deliveryAddressEnabled = it })
+                    }
+                    if (deliveryAddressEnabled) {
+                        Text(
+                            "Standardmäßig wird an die Kundenadresse geliefert. Hier kann stattdessen eine abweichende Lieferadresse für diese eine Rechnung hinterlegt werden.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        OutlinedTextField(
+                            value = deliveryName, onValueChange = { deliveryName = it },
+                            label = { Text("Name (Lieferadresse)") }, enabled = isEditable, modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = deliveryStreet, onValueChange = { deliveryStreet = it },
+                                label = { Text("Straße") }, enabled = isEditable, modifier = Modifier.weight(1f)
+                            )
+                            OutlinedTextField(
+                                value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it },
+                                label = { Text("Hausnr.") }, enabled = isEditable, modifier = Modifier.width(110.dp)
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it },
+                                label = { Text("PLZ") }, enabled = isEditable, modifier = Modifier.width(150.dp),
+                                isError = de.chc.rechnung.domain.Validation.postalCode(deliveryPostalCode, "Deutschland") != null,
+                                supportingText = de.chc.rechnung.domain.Validation.postalCode(deliveryPostalCode, "Deutschland")?.let { { Text(it) } },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), selectAllOnFocus = false
+                            )
+                            OutlinedTextField(
+                                value = deliveryCity, onValueChange = { deliveryCity = it },
+                                label = { Text("Ort") }, enabled = isEditable, modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Card {
+                Row(
+                    Modifier.fillMaxWidth().padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Steuerlich relevant")
+                        Text(
+                            "Aus, wenn dieser Umsatz nicht in die Steuererklärung gehört (z. B. bestimmte Kunden/Vereinbarungen) — bitte mit dem Steuerberater abstimmen.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Switch(
+                        checked = taxRelevant,
+                        enabled = isEditable,
+                        onCheckedChange = { taxRelevant = it; taxRelevantTouched = true }
+                    )
+                }
+            }
+
+            HorizontalDivider()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Positionen", fontWeight = FontWeight.Bold)
+                if (isEditable) {
+                    Row {
+                        if (products.isNotEmpty()) {
+                            TextButton(onClick = { showProductPicker = true }) {
+                                Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog")
+                            }
+                        }
+                        TextButton(onClick = { lines.add(EditableLine()) }) {
+                            Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei")
+                        }
+                    }
+                }
+            }
+
+            if (effectiveKleinunternehmer) {
+                Text(
+                    "Kleinunternehmer (§ 19 UStG): Auf dieser Rechnung wird keine Umsatzsteuer berechnet. Preise ohne Umsatzsteuer eingeben.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary
+                )
+            }
+
+            lines.forEachIndexed { index, line ->
+                LineItemEditor(
+                    line = line,
+                    enabled = isEditable,
+                    kleinunternehmer = effectiveKleinunternehmer,
+                    categories = categories,
+                    optionsByCategory = optionsByCategory,
+                    onChange = { lines[index] = it },
+                    onRemove = { lines.removeAt(index) }
+                )
+            }
+
+            HorizontalDivider()
+            TotalsSummary(totals, effectiveKleinunternehmer)
+
+            OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notizen (intern, nicht gedruckt)") }, modifier = Modifier.fillMaxWidth(), enabled = isEditable, minLines = 2)
+
+            if (isEditable) {
+                Spacer(Modifier.height(8.dp))
+                // Two clearly different buttons (D34): saving keeps a draft (outlined),
+                // finalizing assigns the number (filled, dark green).
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            val ok = persistDraft() != null
+                            toastOnMain(context, if (ok) "Entwurf gespeichert" else "Bitte zuerst Kunde und Layout wählen")
+                        }
+                    },
+                    enabled = customerId != null && templateId != null,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Entwurf speichern (noch keine Nummer)") }
+
+                Button(
+                    onClick = { showFinalizeDialog = true },
+                    enabled = customerId != null && templateId != null && lines.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                ) { Text("Rechnung abschließen (Nummer vergeben)", fontWeight = FontWeight.Bold) }
+
+                if (savedId != 0L) {
+                    TextButton(
+                        onClick = { showDeleteDialog = true },
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Icon(Icons.Filled.Delete, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Entwurf löschen") }
+                }
+            }
+        }
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Entwurf löschen?") },
+            text = { Text("Der Entwurf wird endgültig gelöscht. Es wurde noch keine Rechnungsnummer vergeben.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        scope.launch {
+                            app.invoiceRepository.getInvoiceWithLineItems(savedId)?.invoice?.let { app.invoiceRepository.deleteDraft(it) }
+                            onDone()
+                        }
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { Text("Löschen") }
+            },
+            dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Abbrechen") } }
+        )
+    }
+
+    if (showFinalizeDialog) {
+        val customer = customers.find { it.id == customerId }
+        var nextNumber by remember { mutableStateOf(businessSettings.previewNextInvoiceNumber()) }
+        // D15: the customer number is required before finalizing; if it is missing, it is asked for right here.
+        val needsNumber = customer != null && customer.customerNumber.isNullOrBlank()
+        var numberText by remember { mutableStateOf("") }
+        var numberError by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(Unit) {
+            nextNumber = app.invoiceRepository.previewNextNumber()
+            if (needsNumber) numberText = de.chc.rechnung.domain.CustomerNumbers.nextFree(app.database)
+        }
+        AlertDialog(
+            onDismissRequest = { showFinalizeDialog = false },
+            title = { Text("Rechnung abschließen?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "Bitte prüfen Sie Empfänger, Positionen und Beträge.\n\n" +
+                            "Die Rechnung erhält die Nummer $nextNumber und das Rechnungsdatum " +
+                            "${LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))} (heute). " +
+                            "Danach kann sie nicht mehr geändert werden – Korrekturen nur per Storno."
+                    )
+                    if (needsNumber) {
+                        Text("${customer?.name} hat noch keine Kundennummer. Sie wird jetzt beim Kunden gespeichert:", fontWeight = FontWeight.Bold)
+                        OutlinedTextField(
+                            value = numberText, onValueChange = { numberText = it.filter { c -> c.isDigit() }; numberError = null },
+                            label = { Text("Kundennummer") },
+                            isError = numberError != null,
+                            supportingText = { Text(numberError ?: "Vorschlag: nächste freie Nummer") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        if (needsNumber && customer != null) {
+                            val problem = if (numberText.isBlank()) "Bitte eine Kundennummer eintragen"
+                                else de.chc.rechnung.domain.CustomerNumbers.problem(app.database, numberText, customer.id)
+                            if (problem != null) { numberError = problem; return@launch }
+                            app.database.customerDao().upsert(customer.copy(customerNumber = numberText.trim()))
+                        }
+                        val id = persistDraft()
+                        if (id != null) {
+                            app.invoiceRepository.finalize(id)
+                            // Backups run daily in the background (Optionen → Datensicherung).
+                            showFinalizeDialog = false
+                            onPreview(id)
+                        }
+                    }
+                }) { Text("Abschließen") }
+            },
+            dismissButton = { TextButton(onClick = { showFinalizeDialog = false }) { Text("Abbrechen") } }
+        )
+    }
+
+    if (showQuickCustomer) {
+        QuickCustomerDialog(
+            onDismiss = { showQuickCustomer = false },
+            onCreated = { newId, newTaxRelevant ->
+                showQuickCustomer = false
+                customerId = newId
+                if (!taxRelevantTouched) taxRelevant = newTaxRelevant
+            }
+        )
+    }
+
+    if (showProductPicker) {
+        AlertDialog(
+            onDismissRequest = { showProductPicker = false },
+            title = { Text("Produkt wählen") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    products.forEach { product ->
+                        val values = remember(product.attributeValuesJson) { AttributeJson.decode(product.attributeValuesJson) }
+                        val summary = AttributeFormatter.compactSummary(values, categories, optionsByCategory)
+                            .takeUnless { AttributeFormatter.isCoveredBy(product.name, it) }.orEmpty()
+                        val summaryContent: (@Composable () -> Unit)? = if (summary.isNotBlank()) {
+                            @Composable { Text(summary) }
+                        } else null
+                        ListItem(
+                            headlineContent = { Text(product.name) },
+                            supportingContent = summaryContent,
+                            modifier = Modifier.clickable {
+                                lines.add(EditableLine.fromProduct(product))
+                                showProductPicker = false
+                            }
+                        )
+                        HorizontalDivider()
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { showProductPicker = false }) { Text("Abbrechen") } }
+        )
+    }
+}
+
+@Composable
+internal fun CustomerPicker(
+    customers: List<Customer>,
+    selectedId: Long?,
+    enabled: Boolean,
+    onCreateNew: (() -> Unit)? = null,
+    onSelect: (Long) -> Unit
+) {
+    SelectField(
+        label = "Kunde",
+        options = customers,
+        selected = customers.find { it.id == selectedId },
+        optionLabel = { it.name },
+        optionDescription = { c -> listOfNotNull(c.customerNumber?.let { "Nr. $it" }, "${c.postalCode} ${c.city}".trim().ifBlank { null }).joinToString(" · ") },
+        onSelect = { onSelect(it.id) },
+        enabled = enabled,
+        placeholder = "Kunde auswählen",
+        action = onCreateNew?.let { SelectAction("+ Neuer Kunde", it) },
+        emptyText = "Noch keine Kunden angelegt",
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun TemplatePicker(templates: List<InvoiceTemplate>, selectedId: Long?, enabled: Boolean, onSelect: (Long) -> Unit) {
+    val selected = templates.find { it.id == selectedId }
+    SelectField(
+        label = "Vordruck / Layout",
+        options = templates,
+        selected = selected,
+        optionLabel = { it.name },
+        optionDescription = { de.chc.rechnung.domain.DefaultTemplates.description(it) },
+        onSelect = { onSelect(it.id) },
+        enabled = enabled,
+        placeholder = "Layout auswählen",
+        emptyText = "Noch kein Layout angelegt",
+        supportingText = selected?.let { de.chc.rechnung.domain.DefaultTemplates.description(it) },
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun DiscountPicker(selected: Int, enabled: Boolean, onSelect: (Int) -> Unit) {
+    SelectField(
+        label = "Rabatt (auf die gesamte Rechnung)",
+        options = discountSteps,
+        selected = selected,
+        optionLabel = { if (it == 0) "Kein Rabatt" else "$it %" },
+        onSelect = onSelect,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+private val installmentChoices = (1..24).toList()
+
+/**
+ * Payment terms of the invoice as a whole: first due date (the single
+ * payment, or the first rate), payment type, and optionally a number of
+ * equal installments with their spacing — previewed with amount and date
+ * per rate, exactly as they will be printed.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PaymentPlanSection(
+    enabled: Boolean,
+    firstDueDate: LocalDate,
+    onFirstDueDate: (LocalDate) -> Unit,
+    paymentType: PaymentType,
+    onPaymentType: (PaymentType) -> Unit,
+    installmentCount: Int,
+    onInstallmentCount: (Int) -> Unit,
+    interval: InstallmentInterval,
+    onInterval: (InstallmentInterval) -> Unit,
+    grossTotal: BigDecimal
+) {
+    Card {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Zahlung", fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                DatePickerField("Erste Fälligkeit", firstDueDate, enabled, onFirstDueDate)
+                SelectField(
+                    label = "Anzahl Raten",
+                    options = installmentChoices,
+                    selected = installmentCount,
+                    optionLabel = { n -> if (n == 1) "1 (einmalige Zahlung)" else "$n Raten" },
+                    onSelect = onInstallmentCount,
+                    enabled = enabled,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Text("Zahlungsart", style = MaterialTheme.typography.labelMedium)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PaymentType.values().forEach { t ->
+                    FilterChip(selected = paymentType == t, onClick = { if (enabled) onPaymentType(t) }, label = { Text(t.label) }, enabled = enabled)
+                }
+            }
+            if (installmentCount > 1) {
+                Text("Abstand der Raten", style = MaterialTheme.typography.labelMedium)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    InstallmentInterval.values().forEach { i ->
+                        FilterChip(selected = interval == i, onClick = { if (enabled) onInterval(i) }, label = { Text(i.label) }, enabled = enabled)
+                    }
+                }
+                val schedule = remember(grossTotal, installmentCount, interval, firstDueDate) {
+                    de.chc.rechnung.domain.InstallmentPlan.schedule(grossTotal, installmentCount, interval, firstDueDate)
+                }
+                val dateFmt = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
+                HorizontalDivider()
+                schedule.forEach { inst ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("${inst.number}. Rate · fällig ${inst.dueDate.format(dateFmt)}", style = MaterialTheme.typography.bodySmall)
+                        Text(eurFmt.format(inst.amount), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                    }
+                }
+                if (grossTotal.signum() == 0) {
+                    Text("Beträge erscheinen, sobald Positionen eingetragen sind.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, onChange: (LocalDate) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    OutlinedTextField(
+        value = date.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")),
+        onValueChange = {},
+        readOnly = true,
+        enabled = enabled,
+        label = { Text(label) },
+        modifier = Modifier.width(170.dp),
+        trailingIcon = {
+            IconButton(onClick = {
+                if (!enabled) return@IconButton
+                android.app.DatePickerDialog(
+                    context,
+                    { _, y, m, d -> onChange(LocalDate.of(y, m + 1, d)) },
+                    date.year, date.monthValue - 1, date.dayOfMonth
+                ).show()
+            }, enabled = enabled) { Icon(Icons.Filled.DateRange, contentDescription = "Datum wählen") }
+        }
+    )
+}
+
+@Composable
+private fun LineItemEditor(
+    line: EditableLine,
+    enabled: Boolean,
+    kleinunternehmer: Boolean,
+    categories: List<AttributeCategory>,
+    optionsByCategory: Map<Long, List<AttributeOption>>,
+    onChange: (EditableLine) -> Unit,
+    onRemove: () -> Unit
+) {
+    var showAttributeEditor by remember { mutableStateOf(false) }
+    val attributeSummary = remember(line.attributeValues, categories, optionsByCategory) {
+        AttributeFormatter.compactSummary(line.attributeValues, categories, optionsByCategory)
+    }
+
+    Card {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = line.description, onValueChange = { onChange(line.copy(description = it)) },
+                label = { Text("Beschreibung") }, enabled = enabled, maxLines = 3, modifier = Modifier.fillMaxWidth()
+            )
+            if (categories.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        attributeSummary.ifBlank { "Keine Merkmale gewählt" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                    if (enabled) {
+                        TextButton(onClick = { showAttributeEditor = !showAttributeEditor }) {
+                            Text(if (showAttributeEditor) "Fertig" else "Merkmale")
+                        }
+                    }
+                }
+                if (showAttributeEditor && enabled) {
+                    AttributeValuesEditor(
+                        categories = categories,
+                        optionsByCategory = optionsByCategory,
+                        values = line.attributeValues,
+                        onValuesChange = { onChange(line.copy(attributeValues = it)) }
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = line.quantity, onValueChange = { onChange(line.copy(quantity = it)) },
+                    label = { Text("Menge") }, enabled = enabled,
+                    isError = line.quantity.isNotBlank() && Amounts.parse(line.quantity) == null,
+                    supportingText = Amounts.recognisedHint(line.quantity, asEuro = false)?.let { { Text(it) } },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.weight(1f)
+                )
+                OutlinedTextField(
+                    value = line.unit, onValueChange = { onChange(line.copy(unit = it)) },
+                    label = { Text("Einheit") }, enabled = enabled, modifier = Modifier.weight(1f)
+                )
+            }
+            PriceEntryField(line = line, enabled = enabled, kleinunternehmer = kleinunternehmer, onChange = onChange)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (kleinunternehmer) {
+                    // D35: under § 19 the line's rate does not matter — say so instead of offering rates.
+                    Text(
+                        "Steuer: steuerfrei – Kleinunternehmer (§ 19 UStG)",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else {
+                    SelectField(
+                        label = "Steuersatz",
+                        options = TaxRateType.values().toList(),
+                        selected = line.taxRateType,
+                        optionLabel = { it.label },
+                        onSelect = { rate ->
+                            // In Brutto mode the customer-facing price should stay fixed when the
+                            // rate changes — only the net/tax split behind it shifts.
+                            val updated = if (line.priceEntryMode == PriceEntryMode.GROSS) {
+                                val grossVal = Amounts.parseOrZero(line.grossPriceText)
+                                val net = TaxCalculator.netFromGross(BigDecimal.valueOf(grossVal), rate, kleinunternehmer)
+                                line.copy(taxRateType = rate, unitPriceNet = String.format(Locale.GERMANY, "%.2f", net))
+                            } else line.copy(taxRateType = rate)
+                            onChange(updated)
+                        },
+                        enabled = enabled,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                val net = Amounts.parseOrZero(line.quantity) * Amounts.parseOrZero(line.unitPriceNet)
+                Text(eurFmt.format(net), fontWeight = FontWeight.Bold)
+                if (enabled) {
+                    IconButton(onClick = onRemove) { Icon(Icons.Filled.Delete, contentDescription = "Position entfernen") }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Netto/Brutto toggle plus the matching price field. In Brutto mode the user
+ * types the price the customer actually pays and [EditableLine.unitPriceNet]
+ * — the value that actually gets saved — is kept in sync automatically by
+ * backing the tax out of it, so the rest of the app never needs to know a
+ * line was entered this way.
+ */
+@Composable
+private fun PriceEntryField(line: EditableLine, enabled: Boolean, kleinunternehmer: Boolean, onChange: (EditableLine) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Under § 19 net and gross are the same — no toggle needed (D35).
+        if (!kleinunternehmer) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Preis eingeben als:", style = MaterialTheme.typography.bodySmall)
+            FilterChip(
+                selected = line.priceEntryMode == PriceEntryMode.NET,
+                enabled = enabled,
+                onClick = { onChange(line.copy(priceEntryMode = PriceEntryMode.NET)) },
+                label = { Text("Netto") }
+            )
+            FilterChip(
+                selected = line.priceEntryMode == PriceEntryMode.GROSS,
+                enabled = enabled,
+                onClick = {
+                    val netVal = Amounts.parseOrZero(line.unitPriceNet)
+                    val gross = TaxCalculator.grossFromNet(BigDecimal.valueOf(netVal), line.taxRateType, kleinunternehmer)
+                    onChange(line.copy(priceEntryMode = PriceEntryMode.GROSS, grossPriceText = String.format(Locale.GERMANY, "%.2f", gross)))
+                },
+                label = { Text("Brutto") }
+            )
+        }
+        if (kleinunternehmer || line.priceEntryMode == PriceEntryMode.NET) {
+            OutlinedTextField(
+                value = line.unitPriceNet,
+                onValueChange = { onChange(line.copy(unitPriceNet = it)) },
+                label = { Text(if (kleinunternehmer) "Preis je Einheit (€)" else "Preis netto") },
+                enabled = enabled,
+                isError = line.unitPriceNet.isNotBlank() && Amounts.parse(line.unitPriceNet) == null,
+                supportingText = Amounts.recognisedHint(line.unitPriceNet, asEuro = true)?.let { { Text(it) } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else {
+            OutlinedTextField(
+                value = line.grossPriceText,
+                onValueChange = { input ->
+                    val grossVal = Amounts.parseOrZero(input)
+                    val net = TaxCalculator.netFromGross(BigDecimal.valueOf(grossVal), line.taxRateType, kleinunternehmer)
+                    onChange(line.copy(grossPriceText = input, unitPriceNet = String.format(Locale.GERMANY, "%.2f", net)))
+                },
+                label = { Text("Preis brutto (inkl. USt.)") },
+                enabled = enabled,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                supportingText = {
+                    val netVal = Amounts.parseOrZero(line.unitPriceNet)
+                    Text("→ Netto: ${eurFmt.format(netVal)}")
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun TotalsSummary(totals: de.chc.rechnung.domain.InvoiceTotals, kleinunternehmer: Boolean) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+        if (totals.discountPercent > 0) {
+            Text("Zwischensumme: ${eurFmt.format(totals.netSubtotalBeforeDiscount)}")
+            Text("Rabatt (${totals.discountPercent}%): -${eurFmt.format(totals.discountAmount)}")
+        }
+        Text("Netto: ${eurFmt.format(totals.netSubtotal)}")
+        if (!kleinunternehmer) {
+            for ((rate, amount) in totals.taxByRate) {
+                if (amount.signum() == 0 && rate == TaxRateType.ZERO) continue
+                Text("${rate.label}: ${eurFmt.format(amount)}")
+            }
+        } else {
+            Text("USt. (§19 UStG): 0,00 €")
+        }
+        Text("Gesamt: ${eurFmt.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+    }
+}

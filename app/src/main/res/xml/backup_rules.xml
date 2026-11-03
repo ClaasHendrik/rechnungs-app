@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same content as data_extraction_rules.xml, for Android 11 and older. -->
+<full-backup-content>
+    <include domain="database" path="rechnungen.db" />
+    <include domain="database" path="rechnungen.db-wal" />
+    <include domain="database" path="rechnungen.db-shm" />
+    <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="backup_config.xml" />
+    <include domain="file" path="datastore/" />
+    <include domain="file" path="imported_invoices/" />
+    <include domain="file" path="vordruck_backgrounds/" />
+</full-backup-content>

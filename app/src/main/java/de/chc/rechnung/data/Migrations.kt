@@ -1,0 +1,253 @@
+package de.chc.rechnung.data
+
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+/**
+ * Adds the "configurable attribute" feature (Phase 1) on top of the original
+ * schema, without discarding any customers/products/invoices that already
+ * exist on the device: two new tables ([AttributeCategory], [AttributeOption]),
+ * a new `attributeValuesJson` column on `products`, and both a new
+ * `attributeValuesJson` column and a new `sourceProductId` column (plus its
+ * foreign key to `products`) on `invoice_line_items`.
+ *
+ * `invoice_line_items` has to be fully recreated (rename-old / create-new /
+ * copy-across / drop-old) rather than just `ALTER TABLE ... ADD COLUMN`,
+ * because SQLite cannot add a foreign key constraint to an already-existing
+ * table — only `products`, which gains no new foreign key, can use a plain
+ * `ADD COLUMN`.
+ *
+ * Written by hand and matched carefully against the [Product] / [InvoiceLineItem]
+ * / [AttributeCategory] / [AttributeOption] entity definitions (including the
+ * `@ColumnInfo(defaultValue = ...)` annotations added alongside this file),
+ * since this sandbox has no Android SQLite/Room instance to actually run the
+ * migration against. If the app fails to launch right after this update with
+ * a "Migration didn't properly handle..." or similar Room/SQLite error,
+ * that's this file — report the exact error and it can be fixed quickly; as
+ * a last resort, clearing the app's storage once (Settings → Apps →
+ * Rechnungen → Storage → "Daten löschen") gets it running again, which is no
+ * worse than the previous destructive-migration behaviour this replaces.
+ */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `attribute_categories` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `name` TEXT NOT NULL,
+                `valueType` TEXT NOT NULL,
+                `unit` TEXT NOT NULL,
+                `sortOrder` INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `attribute_options` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `categoryId` INTEGER NOT NULL,
+                `label` TEXT NOT NULL,
+                `sortOrder` INTEGER NOT NULL,
+                FOREIGN KEY(`categoryId`) REFERENCES `attribute_categories`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_attribute_options_categoryId` ON `attribute_options` (`categoryId`)")
+
+        // products: no new foreign key, so a plain ADD COLUMN is schema-safe.
+        db.execSQL("ALTER TABLE `products` ADD COLUMN `attributeValuesJson` TEXT NOT NULL DEFAULT '{}'")
+
+        // invoice_line_items: gains a foreign key (sourceProductId -> products),
+        // which SQLite can only express by recreating the table.
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `invoice_line_items_new` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `invoiceId` INTEGER NOT NULL,
+                `position` INTEGER NOT NULL,
+                `description` TEXT NOT NULL,
+                `quantity` REAL NOT NULL,
+                `unit` TEXT NOT NULL,
+                `unitPriceNet` REAL NOT NULL,
+                `taxRateType` TEXT NOT NULL,
+                `attributeValuesJson` TEXT NOT NULL DEFAULT '{}',
+                `sourceProductId` INTEGER,
+                FOREIGN KEY(`invoiceId`) REFERENCES `invoices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+                FOREIGN KEY(`sourceProductId`) REFERENCES `products`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            INSERT INTO `invoice_line_items_new`
+                (id, invoiceId, position, description, quantity, unit, unitPriceNet, taxRateType, attributeValuesJson, sourceProductId)
+            SELECT id, invoiceId, position, description, quantity, unit, unitPriceNet, taxRateType, '{}', NULL
+            FROM `invoice_line_items`
+            """.trimIndent()
+        )
+        db.execSQL("DROP TABLE `invoice_line_items`")
+        db.execSQL("ALTER TABLE `invoice_line_items_new` RENAME TO `invoice_line_items`")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_invoice_line_items_invoiceId` ON `invoice_line_items` (`invoiceId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_invoice_line_items_sourceProductId` ON `invoice_line_items` (`sourceProductId`)")
+    }
+}
+
+/**
+ * Adds the whole-invoice discount percentage (0/5/10/…/50, see
+ * [de.chc.rechnung.domain.TaxCalculator]). `invoices` has no foreign key of
+ * its own that would force a table recreation, so a plain `ADD COLUMN`
+ * (matched by `@ColumnInfo(defaultValue = "0")` on [Invoice.discountPercent])
+ * is schema-safe here.
+ */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `discountPercent` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+/**
+ * Adds, on top of v3: the per-customer/per-invoice [Customer.taxRelevant] /
+ * [Invoice.taxRelevant] flag, an optional per-invoice delivery address
+ * ([Invoice.deliveryAddressEnabled] and its four text fields), and the new
+ * `payments` table backing payment tracking ([de.chc.rechnung.data.Payment]).
+ * None of the touched tables (`customers`, `invoices`) gain a new foreign
+ * key, so plain `ADD COLUMN` is schema-safe for them; `payments` is a brand
+ * new table with its own foreign key to `invoices`, which — unlike adding a
+ * foreign key to an *existing* table — `CREATE TABLE` can express directly,
+ * with no rename/recreate dance needed.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `customers` ADD COLUMN `taxRelevant` INTEGER NOT NULL DEFAULT 1")
+
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `taxRelevant` INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `deliveryAddressEnabled` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `deliveryName` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `deliveryStreet` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `deliveryPostalCode` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `deliveryCity` TEXT NOT NULL DEFAULT ''")
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `payments` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `invoiceId` INTEGER NOT NULL,
+                `amount` REAL NOT NULL,
+                `date` INTEGER NOT NULL,
+                `note` TEXT NOT NULL,
+                FOREIGN KEY(`invoiceId`) REFERENCES `invoices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_payments_invoiceId` ON `payments` (`invoiceId`)")
+    }
+}
+
+/**
+ * Adds the optional Vordruck-background-photo feature: a single nullable
+ * column on `invoice_templates`. Nullable with no SQL default (matching the
+ * entity's plain `val backgroundImagePath: String? = null` — a Kotlin-level
+ * default only, not a `@ColumnInfo(defaultValue = ...)`), so the plain
+ * `ADD COLUMN ... TEXT` below (no `NOT NULL`, no `DEFAULT`) matches exactly.
+ */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoice_templates` ADD COLUMN `backgroundImagePath` TEXT")
+    }
+}
+
+/**
+ * Adds importing of older invoices written outside the app (see
+ * [Invoice.isImported]): one non-null flag with a default, two nullable
+ * columns. `invoices` gains no foreign key, so plain `ADD COLUMN` is safe.
+ * Verified against Room's exported schema 6 by a migration test.
+ */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `isImported` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `importedGrossTotal` REAL")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `attachmentPath` TEXT")
+    }
+}
+
+/**
+ * Adds payment type, installments and an explicit first due date to invoices.
+ * Existing invoices become "one transfer payment" with no stored due date, so
+ * they keep using invoiceDate + paymentTermsDays exactly as before.
+ * Verified against Room's exported schema 7 by a migration test.
+ */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `paymentType` TEXT NOT NULL DEFAULT 'TRANSFER'")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `installmentCount` INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `installmentInterval` TEXT NOT NULL DEFAULT 'MONTHLY'")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `firstDueDate` INTEGER")
+    }
+}
+
+/**
+ * Adds optional overlay settings to templates (fixed pre-printed rows, amounts
+ * without "€", line spacing) — used by the paper-form Vordruck. One nullable
+ * column; verified against Room's exported schema 8 by a migration test.
+ */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoice_templates` ADD COLUMN `overlayOptionsJson` TEXT")
+    }
+}
+
+/**
+ * Invoice numbers in the "YYYY-NNN" scheme: year and running number get their
+ * own columns (numeric sorting, next number per year). Existing numbers that
+ * already look like "YYYY-N…" are split into the new columns so the yearly
+ * series continues above them; all other numbers keep null there.
+ */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `invoiceYear` INTEGER")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `invoiceSeq` INTEGER")
+        db.execSQL(
+            "UPDATE `invoices` SET `invoiceYear` = CAST(substr(`invoiceNumber`, 1, 4) AS INTEGER), " +
+                "`invoiceSeq` = CAST(substr(`invoiceNumber`, 6) AS INTEGER) " +
+                "WHERE `isImported` = 0 AND `invoiceNumber` GLOB '[0-9][0-9][0-9][0-9]-[0-9]*' " +
+                "AND substr(`invoiceNumber`, 6) NOT GLOB '*[^0-9]*'"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_invoices_invoiceYear_invoiceSeq` ON `invoices` (`invoiceYear`, `invoiceSeq`)")
+    }
+}
+
+/**
+ * 0.6.1: customer number (unique), separate house number fields, number series
+ * per device, customer number snapshot and storno reference on invoices.
+ * Existing "Straße & Hausnummer" texts are split into street + number where a
+ * number is recognisable at the end ("Hauptstraße 1a" → "Hauptstraße" / "1a");
+ * anything else stays unchanged in the street field.
+ */
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `customers` ADD COLUMN `houseNumber` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `customers` ADD COLUMN `customerNumber` TEXT")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_customers_customerNumber` ON `customers` (`customerNumber`)")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `deliveryHouseNumber` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `numberSeries` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `customerNumber` TEXT")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `cancelsInvoiceId` INTEGER")
+        splitHouseNumbers(db, "customers", "street", "houseNumber")
+        splitHouseNumbers(db, "invoices", "deliveryStreet", "deliveryHouseNumber")
+    }
+
+    private fun splitHouseNumbers(db: SupportSQLiteDatabase, table: String, streetCol: String, numberCol: String) {
+        val updates = mutableListOf<Triple<Long, String, String>>()
+        db.query("SELECT id, `$streetCol` FROM `$table` WHERE `$streetCol` <> ''").use { c ->
+            while (c.moveToNext()) {
+                val (street, number) = de.chc.rechnung.domain.Address.split(c.getString(1))
+                if (number.isNotEmpty()) updates += Triple(c.getLong(0), street, number)
+            }
+        }
+        for ((id, street, number) in updates) {
+            db.execSQL("UPDATE `$table` SET `$streetCol` = ?, `$numberCol` = ? WHERE id = ?", arrayOf<Any>(street, number, id))
+        }
+    }
+}

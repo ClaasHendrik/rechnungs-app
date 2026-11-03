@@ -1,0 +1,421 @@
+package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.IconButton
+import de.chc.rechnung.ui.components.Switch
+
+import android.content.Intent
+import de.chc.rechnung.ui.components.OutlinedTextField
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.domain.backup.BackupConfig
+import de.chc.rechnung.domain.backup.BackupContents
+import de.chc.rechnung.domain.backup.BackupManifest
+import de.chc.rechnung.domain.backup.BackupService
+import de.chc.rechnung.ui.RestartActivity
+import de.chc.rechnung.ui.ShareHelper
+import de.chc.rechnung.ui.rechnungApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+private val dtFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+private fun millisText(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(dtFmt)
+private fun isoText(iso: String) = runCatching { LocalDateTime.parse(iso).format(dtFmt) }.getOrDefault(iso)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BackupScreen(onBack: () -> Unit) {
+    val app = rechnungApp()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val config = remember { BackupConfig(app) }
+
+    var refresh by remember { mutableIntStateOf(0) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var showPasswordSetup by remember { mutableStateOf(false) }
+    var showPasswordOff by remember { mutableStateOf(false) }
+
+    // Restore flow state
+    var pendingBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var askPassword by remember { mutableStateOf(false) }
+    var passwordError by remember { mutableStateOf<String?>(null) }
+    var confirm by remember { mutableStateOf<Pair<BackupContents, BackupManifest>?>(null) }
+
+    val localBackups = remember(refresh) { BackupService.listLocalBackups(app) }
+
+    fun inspectAndConfirm(bytes: ByteArray, password: String?) {
+        scope.launch {
+            busy = true
+            val result = withContext(Dispatchers.Default) { BackupService.inspect(bytes, password) }
+            busy = false
+            when (result) {
+                BackupService.Inspection.NeedsPassword -> { pendingBytes = bytes; passwordError = null; askPassword = true }
+                BackupService.Inspection.WrongPassword -> { pendingBytes = bytes; passwordError = "Passwort falsch."; askPassword = true }
+                is BackupService.Inspection.Invalid -> { askPassword = false; message = result.message }
+                is BackupService.Inspection.Ok -> {
+                    askPassword = false; pendingBytes = null
+                    confirm = result.contents to BackupService.currentManifest(app)
+                }
+            }
+        }
+    }
+
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            }
+            config.setTarget(BackupConfig.TargetKind.FOLDER, uri, BackupService.describeTarget(context, BackupConfig.TargetKind.FOLDER, uri))
+            refresh++
+            message = "Ordner gespeichert. Tipp: einmal „Jetzt sichern“ tippen, um es zu testen."
+        }
+    }
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            }
+            config.setTarget(BackupConfig.TargetKind.FILE, uri, BackupService.describeTarget(context, BackupConfig.TargetKind.FILE, uri))
+            refresh++
+            message = "Datei gespeichert. Tipp: einmal „Jetzt sichern“ tippen, um es zu testen."
+        }
+    }
+    val pickRestoreFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                val bytes = withContext(Dispatchers.IO) {
+                    runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+                }
+                if (bytes == null) message = "Datei konnte nicht gelesen werden." else inspectAndConfirm(bytes, null)
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Datensicherung") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
+            )
+        }
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Config lives in SharedPreferences; reading the counter makes this block redraw after changes.
+            @Suppress("UNUSED_VARIABLE") val redraw = refresh
+            InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_BACKUP)
+            if (config.targetKind != null && config.password == null) {
+                InfoNote(de.chc.rechnung.ui.legal.LegalTexts.WARN_UNENCRYPTED, warning = true)
+            }
+            // ---------------------------------------------------- status
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Automatische Sicherung", fontWeight = FontWeight.Bold)
+                    Text(
+                        if (de.chc.rechnung.ui.components.LocalScreenshotMode.current) "Täglich im Hintergrund – Kunden, Rechnungen, Zahlungen, Preise und Einstellungen." else
+                        "Täglich im Hintergrund, aber nur wenn sich etwas geändert hat. Gesichert wird alles: Kunden, " +
+                            "Rechnungen, Zahlungen, Preise, Vordrucke, Einstellungen und die Scans alter Rechnungen.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    val last = config.lastSuccessAt
+                    Text(
+                        if (last > 0) "Letzte Sicherung: ${millisText(last)}" else "Noch keine Sicherung erstellt.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    config.lastError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                busy = true
+                                message = when (val r = BackupService.run(app, force = true)) {
+                                    is BackupService.RunResult.Done -> if (r.target != null) "Gesichert: ${r.fileName} → ${r.target}" else "Gesichert auf diesem Gerät: ${r.fileName}"
+                                    is BackupService.RunResult.Failed -> r.message
+                                    BackupService.RunResult.Unchanged -> "Keine Änderungen seit der letzten Sicherung."
+                                }
+                                busy = false; refresh++
+                            }
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Jetzt sichern") }
+                }
+            }
+
+            // ---------------------------------------------------- target
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Wohin? (Backup-Ziel)", fontWeight = FontWeight.Bold)
+                    when (config.targetKind) {
+                        BackupConfig.TargetKind.FOLDER -> Text("Ordner: ${config.targetLabel} – die letzten ${BackupService.TARGET_KEEP} Sicherungen bleiben dort.")
+                        BackupConfig.TargetKind.FILE -> Text("Datei: ${config.targetLabel} – wird bei jeder Sicherung überschrieben.")
+                        null -> Text(
+                            "Kein Ziel gewählt. Sicherungen liegen nur auf diesem Handy und helfen nicht, wenn es verloren geht oder kaputt ist.",
+                            color = Color(0xFFB00020)
+                        )
+                    }
+                    if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
+                        "Ordner: z. B. Handyspeicher, SD-Karte, OneDrive oder Nextcloud. Google Drive erscheint hier oft nicht als " +
+                            "Ordner – dann „Einzelne Datei“ wählen und im Auswahlfenster Google Drive antippen; Drive bewahrt ältere " +
+                            "Versionen der Datei auf. Dropbox bietet meist keine Ordnerauswahl an. Es wird kein Konto in der App " +
+                            "gespeichert – die Verbindung läuft über die jeweilige App auf dem Handy.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.weight(1f)) { Text("Ordner") }
+                        OutlinedButton(
+                            onClick = { pickFile.launch(if (config.password != null) "RechnungsApp_Backup.rabk" else "RechnungsApp_Backup.zip") },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("Einzelne Datei") }
+                    }
+                    if (config.targetKind != null) {
+                        TextButton(onClick = { config.clearTarget(); refresh++ }) { Text("Ziel entfernen") }
+                    }
+                }
+            }
+
+            // ---------------------------------------------------- password
+            Card(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Mit Passwort verschlüsseln", fontWeight = FontWeight.Bold)
+                        Text(
+                            if (de.chc.rechnung.ui.components.LocalScreenshotMode.current) "Niemand ohne Passwort kann die Sicherung öffnen." else
+                            "Empfohlen, wenn die Sicherung in einer Cloud liegt: dort stehen Namen und Adressen Ihrer Kunden. " +
+                                "Ohne das Passwort kann niemand die Sicherung öffnen – auch Sie nicht. Gut aufbewahren!",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Switch(
+                        checked = config.password != null,
+                        onCheckedChange = { on -> if (on) showPasswordSetup = true else showPasswordOff = true }
+                    )
+                }
+            }
+
+            // ---------------------------------------------------- share
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        busy = true
+                        runCatching {
+                            val password = config.password
+                            val name = BackupService.fileName(encrypted = password != null)
+                            val file = withContext(Dispatchers.IO) {
+                                ShareHelper.cacheFile(context, name).apply { writeBytes(BackupService.encode(BackupService.collect(app), password)) }
+                            }
+                            ShareHelper.share(context, file, BackupService.mimeType(name), "Rechnungs-App Backup", "Vollständige Sicherung der Rechnungs-App im Anhang.")
+                        }.onFailure { message = "Backup fehlgeschlagen: ${it.message}" }
+                        busy = false
+                    }
+                },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Backup per E-Mail / Teilen …") }
+
+            HorizontalDivider()
+
+            // ---------------------------------------------------- restore
+            Text("Wiederherstellen", fontWeight = FontWeight.Bold)
+            if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
+                "Ersetzt ALLE Daten in der App durch den Stand des Backups (kein Zusammenführen). Vorher wird automatisch " +
+                    "eine Sicherheitskopie auf diesem Gerät gespeichert. Der Rechnungszähler wird nie zurückgesetzt.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Button(onClick = { pickRestoreFile.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text("Backup-Datei auswählen …")
+            }
+            if (localBackups.isNotEmpty()) {
+                Text("Sicherungen auf diesem Gerät", style = MaterialTheme.typography.titleSmall)
+                localBackups.forEach { f -> LocalBackupRow(f, enabled = !busy) {
+                    scope.launch {
+                        val bytes = withContext(Dispatchers.IO) { f.readBytes() }
+                        inspectAndConfirm(bytes, null)
+                    }
+                } }
+            }
+
+            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
+    }
+
+    if (showPasswordSetup) {
+        PasswordSetupDialog(
+            onDismiss = { showPasswordSetup = false },
+            onSet = { pw ->
+                config.password = pw; showPasswordSetup = false; refresh++
+                message = "Passwort gesetzt. Neue Sicherungen werden verschlüsselt (.rabk)." +
+                    if (config.targetKind == BackupConfig.TargetKind.FILE) " Hinweis: die gewählte Zieldatei behält ihren Namen." else ""
+            }
+        )
+    }
+    if (showPasswordOff) {
+        AlertDialog(
+            onDismissRequest = { showPasswordOff = false },
+            title = { Text("Verschlüsselung ausschalten?") },
+            text = { Text("Neue Sicherungen werden dann als normale ZIP-Datei gespeichert, die jeder öffnen kann. Bisherige verschlüsselte Sicherungen brauchen weiterhin das alte Passwort.") },
+            confirmButton = { TextButton(onClick = { config.password = null; showPasswordOff = false; refresh++ }) { Text("Ausschalten") } },
+            dismissButton = { TextButton(onClick = { showPasswordOff = false }) { Text("Abbrechen") } }
+        )
+    }
+    if (askPassword && pendingBytes != null) {
+        var pw by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { askPassword = false; pendingBytes = null },
+            title = { Text("Passwort des Backups") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Diese Sicherung ist verschlüsselt.")
+                    OutlinedTextField(
+                        value = pw, onValueChange = { pw = it }, label = { Text("Passwort") }, singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    )
+                    passwordError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { pendingBytes?.let { inspectAndConfirm(it, pw) } }, enabled = pw.isNotEmpty() && !busy) { Text("Öffnen") } },
+            dismissButton = { TextButton(onClick = { askPassword = false; pendingBytes = null }) { Text("Abbrechen") } }
+        )
+    }
+    confirm?.let { (contents, current) ->
+        RestoreConfirmDialog(
+            backup = contents.manifest,
+            current = current,
+            compatible = BackupService.isCompatible(app, contents.manifest),
+            nextNumberAfter = run {
+                val s = remember { mutableStateOf("") }
+                LaunchedEffect(contents) {
+                    val settings = app.settingsRepository.settingsFlow.first()
+                    val a = current.nextInvoiceYear to current.nextInvoiceSequence
+                    val b = contents.manifest.nextInvoiceYear to contents.manifest.nextInvoiceSequence
+                    val (y, n) = if (b.first > a.first || (b.first == a.first && b.second > a.second)) b else a
+                    s.value = settings.copy(numberSequenceYear = y, nextInvoiceSequence = n).previewNextInvoiceNumber()
+                }
+                s.value
+            },
+            busy = busy,
+            onDismiss = { confirm = null },
+            onConfirm = {
+                scope.launch {
+                    busy = true
+                    try {
+                        BackupService.restore(app, contents)
+                        RestartActivity.restartApp(context)
+                    } catch (e: Exception) {
+                        busy = false; confirm = null
+                        message = "Wiederherstellen fehlgeschlagen: ${e.message}. Die Sicherheitskopie liegt unter „Sicherungen auf diesem Gerät“."
+                    }
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun LocalBackupRow(file: File, enabled: Boolean, onRestore: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            val safety = file.name.startsWith(BackupService.SAFETY_PREFIX)
+            Text(if (safety) "Sicherheitskopie vor Wiederherstellung" else "Automatische Sicherung", style = MaterialTheme.typography.bodyMedium)
+            Text("${millisText(file.lastModified())} · ${"%.1f".format(file.length() / 1024.0 / 1024.0)} MB", style = MaterialTheme.typography.bodySmall)
+        }
+        TextButton(onClick = onRestore, enabled = enabled) { Text("Wiederherstellen") }
+    }
+}
+
+@Composable
+private fun PasswordSetupDialog(onDismiss: () -> Unit, onSet: (String) -> Unit) {
+    var a by remember { mutableStateOf("") }
+    var b by remember { mutableStateOf("") }
+    val error = when {
+        a.isNotEmpty() && a.length < 6 -> "Mindestens 6 Zeichen."
+        b.isNotEmpty() && a != b -> "Die Eingaben stimmen nicht überein."
+        else -> null
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Backup-Passwort festlegen") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = a, onValueChange = { a = it }, label = { Text("Passwort") }, singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                OutlinedTextField(value = b, onValueChange = { b = it }, label = { Text("Wiederholen") }, singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                Text("Ohne dieses Passwort lässt sich eine verschlüsselte Sicherung nicht wiederherstellen. Bitte z. B. aufschreiben und sicher aufbewahren.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSet(a) }, enabled = a.length >= 6 && a == b) { Text("Festlegen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+    )
+}
+
+@Composable
+private fun RestoreConfirmDialog(
+    backup: BackupManifest,
+    current: BackupManifest,
+    compatible: Boolean,
+    nextNumberAfter: String,
+    busy: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        title = { Text("Backup wiederherstellen?") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Backup vom ${isoText(backup.createdAt)} (App ${backup.appVersion})", fontWeight = FontWeight.Bold)
+                Text("${backup.customers} Kunden · ${backup.invoices} Rechnungen · letzte Nr. ${backup.lastInvoiceNumber ?: "–"}")
+                Text("Jetzt auf diesem Gerät", fontWeight = FontWeight.Bold)
+                Text("${current.customers} Kunden · ${current.invoices} Rechnungen · letzte Nr. ${current.lastInvoiceNumber ?: "–"}")
+                if (!compatible) {
+                    Text("Dieses Backup stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren.", color = MaterialTheme.colorScheme.error)
+                } else {
+                    if (current.finalizedInvoices > backup.finalizedInvoices) {
+                        Text(
+                            "Achtung: Das Gerät hat ${current.finalizedInvoices - backup.finalizedInvoices} abgeschlossene Rechnung(en) mehr als das Backup. " +
+                                "Sie fehlen nach dem Wiederherstellen (sie bleiben in der Sicherheitskopie).",
+                            color = Color(0xFFB00020)
+                        )
+                    }
+                    Text("Nächste Rechnungsnummer danach: $nextNumberAfter – bereits vergebene Nummern werden nie erneut verwendet.")
+                    Text("Alle aktuellen Daten werden ersetzt. Vorher wird automatisch eine Sicherheitskopie gespeichert. Die App startet danach neu.")
+                }
+                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = { TextButton(onClick = onConfirm, enabled = compatible && !busy) { Text("Ersetzen & neu starten") } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Abbrechen") } }
+    )
+}

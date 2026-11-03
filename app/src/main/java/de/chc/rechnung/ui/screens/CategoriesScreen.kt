@@ -1,0 +1,242 @@
+package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.IconButton
+import de.chc.rechnung.ui.components.FilterChip
+import de.chc.rechnung.ui.components.FloatingActionButton
+
+import androidx.compose.foundation.layout.*
+import de.chc.rechnung.ui.components.OutlinedTextField
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.data.AttributeCategory
+import de.chc.rechnung.data.AttributeOption
+import de.chc.rechnung.data.CategoryValueType
+import de.chc.rechnung.domain.seedFirewoodCategories
+import de.chc.rechnung.ui.rechnungApp
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CategoriesScreen(onBack: () -> Unit) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
+    var editingCategory by remember { mutableStateOf<AttributeCategory?>(null) }
+    var showNewDialog by remember { mutableStateOf(false) }
+    var deleteCandidate by remember { mutableStateOf<AttributeCategory?>(null) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Merkmale / Kategorien") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { showNewDialog = true }) { Icon(Icons.Filled.Add, contentDescription = "Neue Kategorie") }
+        }
+    ) { padding ->
+        if (categories.isEmpty()) {
+            Column(
+                Modifier.fillMaxSize().padding(padding).padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Spacer(Modifier.weight(1f))
+                Text(
+                    "Noch keine Merkmale/Kategorien angelegt. Kategorien beschreiben, wodurch sich Ihre Produkte unterscheiden — z. B. \"Holzart\", \"Trocknungsgrad\" oder \"Stücklänge\". Sie sind jederzeit änderbar.",
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Button(onClick = {
+                    scope.launch { seedFirewoodCategories(app.database) }
+                }) { Text("Beispielkategorien für Brennholz laden") }
+                Spacer(Modifier.weight(1f))
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+                items(categories, key = { it.id }) { category ->
+                    CategoryCard(
+                        category = category,
+                        onEdit = { editingCategory = category },
+                        onDelete = { deleteCandidate = category }
+                    )
+                }
+            }
+        }
+    }
+
+    if (showNewDialog) {
+        CategoryEditDialog(
+            initial = null,
+            onDismiss = { showNewDialog = false },
+            onSave = { name, type, unit ->
+                scope.launch {
+                    val order = app.database.attributeCategoryDao().nextSortOrder()
+                    app.database.attributeCategoryDao().upsert(AttributeCategory(name = name, valueType = type, unit = unit, sortOrder = order))
+                    showNewDialog = false
+                }
+            }
+        )
+    }
+
+    editingCategory?.let { category ->
+        CategoryEditDialog(
+            initial = category,
+            onDismiss = { editingCategory = null },
+            onSave = { name, type, unit ->
+                scope.launch {
+                    app.database.attributeCategoryDao().upsert(category.copy(name = name, valueType = type, unit = unit))
+                    editingCategory = null
+                }
+            }
+        )
+    }
+
+    deleteCandidate?.let { category ->
+        AlertDialog(
+            onDismissRequest = { deleteCandidate = null },
+            title = { Text("\"${category.name}\" löschen?") },
+            text = { Text("Die Kategorie und ihre Optionen verschwinden aus der Auswahl. Produkte oder Rechnungen, die diesen Wert bereits gespeichert haben, behalten ihn zwar, zeigen ihn aber möglicherweise nicht mehr korrekt an.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        app.database.attributeCategoryDao().delete(category)
+                        deleteCandidate = null
+                    }
+                }) { Text("Löschen") }
+            },
+            dismissButton = { TextButton(onClick = { deleteCandidate = null }) { Text("Abbrechen") } }
+        )
+    }
+}
+
+@Composable
+private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDelete: () -> Unit) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    var expanded by remember { mutableStateOf(false) }
+    val options by app.database.attributeOptionDao().observeForCategory(category.id).collectAsState(initial = emptyList())
+    var newOptionLabel by remember { mutableStateOf("") }
+
+    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+        Column(Modifier.padding(12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(category.name, fontWeight = FontWeight.Bold)
+                    Text(
+                        when (category.valueType) {
+                            CategoryValueType.SINGLE_SELECT -> "Auswahlliste · ${options.size} Option(en)"
+                            CategoryValueType.NUMBER -> "Zahl" + if (category.unit.isNotBlank()) " (${category.unit})" else ""
+                            CategoryValueType.TEXT -> "Text"
+                        },
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = "Bearbeiten") }
+                IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Löschen") }
+                if (category.valueType == CategoryValueType.SINGLE_SELECT) {
+                    IconButton(onClick = { expanded = !expanded }) {
+                        Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = "Optionen")
+                    }
+                }
+            }
+
+            if (expanded && category.valueType == CategoryValueType.SINGLE_SELECT) {
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                options.forEach { option ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(option.label)
+                        IconButton(onClick = { scope.launch { app.database.attributeOptionDao().delete(option) } }) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Option löschen")
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = newOptionLabel,
+                        onValueChange = { newOptionLabel = it },
+                        label = { Text("Neue Option") },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+                    )
+                    TextButton(
+                        onClick = {
+                            val label = newOptionLabel.trim()
+                            if (label.isNotBlank()) {
+                                scope.launch {
+                                    val order = app.database.attributeOptionDao().nextSortOrder(category.id)
+                                    app.database.attributeOptionDao().upsert(AttributeOption(categoryId = category.id, label = label, sortOrder = order))
+                                    newOptionLabel = ""
+                                }
+                            }
+                        },
+                        enabled = newOptionLabel.isNotBlank()
+                    ) { Text("Hinzufügen") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryEditDialog(
+    initial: AttributeCategory?,
+    onDismiss: () -> Unit,
+    onSave: (name: String, type: CategoryValueType, unit: String) -> Unit
+) {
+    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var type by remember { mutableStateOf(initial?.valueType ?: CategoryValueType.SINGLE_SELECT) }
+    var unit by remember { mutableStateOf(initial?.unit ?: "") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (initial == null) "Neue Kategorie" else "Kategorie bearbeiten") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name (z. B. Holzart)") }, modifier = Modifier.fillMaxWidth())
+                Text("Werttyp", style = MaterialTheme.typography.labelMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CategoryValueType.values().forEach { t ->
+                        FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) })
+                    }
+                }
+                if (type == CategoryValueType.NUMBER) {
+                    OutlinedTextField(
+                        value = unit, onValueChange = { unit = it },
+                        label = { Text("Einheit (optional, z. B. cm)") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                if (initial != null && initial.valueType != type) {
+                    Text(
+                        "Hinweis: Der Werttyp einer bestehenden Kategorie zu ändern kann dazu führen, dass bereits gespeicherte Werte nicht mehr korrekt angezeigt werden.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(name.trim(), type, unit.trim()) }, enabled = name.isNotBlank()) { Text("Speichern") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+    )
+}

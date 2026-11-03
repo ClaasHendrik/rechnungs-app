@@ -1,0 +1,859 @@
+# Rechnungen — Android-Rechnungs-App
+
+Eine native Android-App (Kotlin + Jetpack Compose) zum Ausstellen von Rechnungen
+für ein Einzelunternehmen. Kernidee: Ein Vordruck (Layout) legt fest, *wo* auf
+der Seite Kundenname, Rechnungsnummer, Positionen und Summen erscheinen.
+Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
+die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
+als PDF.
+
+## In Arbeit für 0.6.2 (noch nicht veröffentlicht)
+- **Vorschau zeigt die Rechnung selbst** als Seite (gleiche Zeichnung wie das PDF), auf dem Tablet links die Seite, rechts Status und Zahlungen. Hinweistext auf eine Zeile gekürzt.
+- **Durchgehend „Sie“** in allen App-Texten (vorher an 8 Stellen „du“).
+- Entwurf zeigt den Kunden im Titel („Entwurf · Name“).
+- „Zahlung erfassen“ schlägt kein Datum vor dem Rechnungsdatum vor.
+- Für Marketing-Bildschirmfotos: `LocalScreenshotMode` blendet lange Hinweise aus (nur im Test, nie in der App);
+  `MarketingShotsTest.kt` erzeugt die Bilder (Brief vom 02.11.2026).
+
+## Neu in 0.6.1 (31.10.2026) — Ergebnisse der ersten Beta-Sitzung
+
+**Tastatur und Lesbarkeit**
+- **Enter springt ins nächste Feld** (D30). Fast alle Felder sind einzeilig. Der Kundenname
+  darf bis zu 3 Zeilen umbrechen (neue Zeile dort mit Umschalt + Enter). Notizen bleiben
+  mehrzeilig (Enter = neue Zeile, Strg + Enter = weiter). Pfeil ↓ / ↑ gehen ein Feld vor / zurück.
+- **Auswahllisten mit der Tastatur** (D31): Enter öffnet die Liste, ↑ ↓ wählen, Enter übernimmt
+  und **bleibt im Feld**. Erst ↓ oder Tab geht weiter. Ein Buchstabe springt zum passenden Eintrag
+  (z. B. Kundenliste), Esc schließt die Liste.
+- **Sichtbarer Fokus** (D32): ein dicker oranger Rahmen zeigt, wo die Tastatur gerade steht.
+- **Zahlenfelder markieren ihren Inhalt beim Hineingehen** (D33): „2“ tippen ersetzt die „1“.
+- **Mehr Kontrast** (D34): Ausgewählte Optionen sind dunkelgrün gefüllt mit Häkchen.
+  „Entwurf speichern (noch keine Nummer)“ ist ein umrandeter Knopf, „Rechnung abschließen“
+  ein gefüllter. Spaltenüberschriften der Preismatrix dürfen bis zu 3 Zeilen haben (D25).
+- **Zurück-Pfeil** auf „Produkte“ und „Vordrucke“, wenn sie aus Optionen → Basisdaten geöffnet
+  werden (D26/D40).
+
+**Richtig rechnen und prüfen**
+- **Einheitliche Zahleneingabe** (D27): „1.250“ = 1.250,00 €, „1.234,50“ geht, „12.5“ = 12,50.
+  Bei Punkten zeigt die App unter dem Feld, was sie verstanden hat („= 1.250,00 €“).
+- **Zahlung erfassen** (D39): Der Dialog zeigt den offenen Betrag und schlägt ihn vor. Ein höherer
+  Betrag muss bestätigt werden („Betrag höher als offener Betrag – trotzdem speichern?“).
+- **Eingaben werden geprüft** (D20): PLZ je Land (DE 5 Ziffern, AT/CH 4 …), IBAN mit Prüfziffer,
+  BIC, Steuernummer, USt-IdNr., Kundennummer. Fehler stehen rot unter dem Feld, dann wird nicht
+  gespeichert. E-Mail und Telefon geben nur einen Hinweis. Das Land ist eine Auswahlliste.
+- **§ 19 UStG** (D35): Im Kleinunternehmer-Modus steht an jeder Position
+  „Steuer: steuerfrei – Kleinunternehmer (§ 19 UStG)“. Die Netto/Brutto-Auswahl entfällt dort,
+  weil beides gleich ist.
+
+**Kunden**
+- **Kundennummer** (D15): Neue Kunden bekommen die nächste freie Nummer vorgeschlagen (ab 10001;
+  10000 = „Barverkauf“). Sie ist Pflicht vor dem Abschließen einer Rechnung. Fehlt sie, fragt der
+  Abschluss-Dialog direkt danach. Sie wird beim Abschließen auf die Rechnung kopiert und gedruckt.
+  Die Suche findet auch Kundennummern.
+- **Kundenliste vorgeladen** (nur im Build für den ersten Nutzer, `BuildConfig.PRESET`): Beim
+  ersten Start nach dem Update werden die 44 Kunden aus `assets/preset/kunden.csv` angelegt
+  (Nummern 10000–10043). Bereits vorhandene Nummern werden übersprungen. Unsichere Einträge
+  haben die Notiz „Bitte prüfen: …“. Die nächste freie Nummer ist dann 10044.
+- **Straße und Hausnummer getrennt** (D36), auch bei Lieferadresse und eigener Firma.
+  Vorhandene Einträge werden beim Update automatisch geteilt („Hauptstraße 1a“ → „Hauptstraße“ / „1a“).
+- **Telefon international** (D37): „0123 456789“ wird als „+49 123 456789“ gespeichert
+  (Vorwahl nach Land). Man muss „+49“ nicht selbst tippen.
+
+**Rechnung und PDF**
+- **Mehr Abstand in der Positionstabelle** (D38): Eine Zeile wird so hoch wie ihr längster Eintrag,
+  mit feinen Trennlinien.
+- **Entwurf mit dem Kunden prüfen** (D28): Ein Entwurf trägt im PDF groß „ENTWURF“, den Titel
+  „Rechnungsentwurf – keine gültige Rechnung“ und den Satz „Dies ist keine Rechnung …“; ohne
+  Bankverbindung und Zahlungsaufforderung. Dateiname `Entwurf_<Kunde>_<Datum>.pdf`.
+- **Klare Layout-Namen** (D16): „Komplette Rechnung auf weißem Papier“, „Papier-Vordruck ausfüllen
+  (2026)“, „Papier-Vordruck ausfüllen (ab 2027, ohne Jahr)“, jeweils mit einer Zeile Erklärung.
+  **PDF, Teilen und E-Mail zeigen immer die komplette Rechnung**, auch wenn ein Papier-Vordruck
+  gewählt ist. Drucken nutzt weiter das gewählte Layout.
+- **Abgeschlossene Rechnungen öffnen direkt in der Vorschau** (D11) mit Zahlungen, PDF und Teilen.
+  Die gesperrten Details sind über ⋮ → „Rechnungsdetails ansehen“ erreichbar. Neuer Hinweistext
+  in der Vorschau (D12).
+
+**Vor dem Echtstart**
+- **Storno** (D2): Vorschau → ⋮ → „Stornieren …“ erstellt eine **Stornorechnung** mit eigener
+  Nummer aus derselben Reihe, negativen Mengen und dem Bezug „Storno zur Rechnung Nr. … vom …“.
+  Die ursprüngliche Rechnung wird „Storniert“. Beide zählen nicht mehr zu den offenen Beträgen.
+  Korrektur danach über „Als neue Rechnung duplizieren“. Im Steuerberater-Export stehen beide mit
+  Status, die PDFs heißen `…_STORNIERT` / `…_STORNORECHNUNG`.
+- **Übungsdaten löschen** (D3): Optionen → ganz unten. Löscht alle in der App geschriebenen
+  Rechnungen samt Zahlungen und gespeicherten PDFs sowie Kunden, deren Name mit „TEST“ beginnt.
+  Echte Kunden, importierte Altrechnungen, Preise, Layouts und Einstellungen bleiben. Vorher wird
+  automatisch gesichert. Klappt die Sicherung nicht, wird nichts gelöscht. Danach beginnt die
+  Nummerierung wieder bei 001.
+- **Entwurf löschen fragt nach** (D4).
+- **Nummernkreis je Gerät** (D13): Optionen → „Nummernkreis dieses Geräts“. Hauptgerät: leer
+  (2027-001). Ein zweites Gerät bekommt „B“ (2027-B-001), ein drittes „C“. Jede Reihe zählt für
+  sich, zwei Geräte vergeben also nie dieselbe Nummer.
+
+**Technik:** Datenbank Version 10 (Migration 9 → 10, geprüft mit `MigrationTest`).
+Neue Tests: `RulesTest` (Zahlen, Prüfregeln, Telefon, Adresse, Nummern),
+`StornoInvoiceTest`, `NumberSeriesTest`, `CustomerNumberRequiredTest`, `PracticeDataTest`,
+`PdfLayoutTest` (zeichnet Entwurf, Rechnung und Stornorechnung als Bild nach
+`build/guide-shots/pdf/`).
+
+## Neu in 0.6.0-beta.2 (29.10.2026) — Fehlerbehebungen vor dem Beta-Start
+
+- **Entwurf ein zweites Mal speichern stürzte ab.** Wurde ein bereits gespeicherter
+  Entwurf wieder geöffnet und erneut gespeichert oder abgeschlossen („Entwurf speichern“,
+  „Rechnung abschließen“), schlug das Speichern fehl. Ursache: Room meldet bei einer
+  Aktualisierung die Nummer −1 statt der Rechnungsnummer zurück. Behoben; ein automatischer
+  Test prüft das jetzt (`DraftSaveTest`).
+- **Rechnungsliste aktualisiert sich sofort.** Auf dem Tablet bleibt die Liste neben der
+  Rechnung sichtbar. Bisher zeigte sie nach einer Zahlung oder einer geänderten Menge noch
+  die alten Werte („Offen: …“, Betrag). Jetzt ändern sich Betrag und Zahlstatus sofort.
+- **Drucken:** Solange kein Drucker eingerichtet ist, wird jede Rechnung über
+  ⋮ → „Als PDF speichern“ (Ordner „Downloads“) gespeichert. Die Einrichtung eines
+  Druckers ist für eine der nächsten Versionen geplant.
+- **Bildschirmfotos für Kurzanleitung und Handbuch** entstehen automatisch
+  (siehe „Tests und Bildschirmfotos“ unten).
+
+## Tests und Bildschirmfotos
+
+- `./gradlew testDebugUnitTest` führt alle automatischen Tests aus (Robolectric).
+  Die Tests liegen ab 0.6.0-beta.2 im Projekt (`app/src/test`).
+- `app/src/test/java/de/chc/rechnung/guide/`: Die Bildschirmfoto-Tests spielen die
+  Testfälle T01–T06 und T18 (Storno) in der echten App durch (Tablet quer, 2000 × 1200 Pixel, nur
+  ausgedachte Beispieldaten). Je Schritt entsteht ein Bild in `build/guide-shots/`;
+  das Element, das man antippen soll, ist rot eingekreist und mit der Schrittnummer
+  versehen. Diese Bilder gehören in `bilder/` neben `testfaelle.json` (PDF-Heft) und in die
+  Testprotokoll-App.
+
+## Neu in 0.6.0 — Tablet, Rechnungsnummer JJJJ-NNN, Tastatur, rechtliche Hinweise
+
+### Rechnungsnummer im Format Jahr-Nummer (z. B. 2027-001)
+
+- Die Nummer wird weiterhin **erst beim Abschließen** vergeben und **nie wiederverwendet**
+  (auch stornierte Nummern bleiben belegt).
+- Das Jahr in der Nummer ist das Jahr des Abschließens. Gleichzeitig wird das
+  **Rechnungsdatum auf den Tag des Abschlusses** gesetzt — Nummer und Datum passen so immer
+  zusammen. Ein Entwurf vom 30.12., der am 02.01. abgeschlossen wird, wird also 2027-001 vom
+  02.01.2027; eine im Entwurf gewählte Fälligkeit behält ihren Abstand zum Rechnungsdatum.
+- Die Zählung beginnt jedes Jahr am 1. Januar neu bei 001. Mindestens drei Ziffern, über 999
+  geht es mit 1000 weiter. Listen und Exporte sortieren nach Zahlen, nicht nach Text.
+- Die nächste Nummer ermittelt die App beim Abschließen aus der Datenbank (höchste Nummer des
+  Jahres + 1). Der Zähler in den Optionen ist nur noch eine Untergrenze („Nächste laufende Nr.
+  für 2027 (mindestens)“) — nötig nur, wenn im Jahr schon Rechnungen außerhalb der App
+  geschrieben wurden. Nach dem Wiederherstellen einer älteren Sicherung geht der Zähler nie
+  zurück.
+- Vorhandene Nummern im Format „2026-0003“ werden beim Update übernommen; die Jahresreihe
+  läuft darüber weiter (Datenbank-Version 9). Übungsdaten vor dem Echtstart löschen, damit
+  2027 sauber mit 2027-001 beginnt.
+
+### Papiervordruck ab 2027
+
+Die bisherigen Formulare haben „2026“ bei Datum und Rechnungsnummer vorgedruckt — die App
+druckt dort nur Tag/Monat und die laufende Nummer. **Ab 2027 bitte neue Formulare ohne
+vorgedrucktes Jahr verwenden.** Dafür gibt es den neuen Vordruck **„Brennholz-Vordruck ohne
+Jahr (ab 2027 – Positionen prüfen)“**: er druckt die volle Nummer (2027-001) und das volle Datum.
+Die Positionen sind vom alten Formular übernommen und müssen auf dem neuen Formular einmal per
+Testdruck kalibriert werden (Vordruck-Editor). Ist das Nummernfeld zu schmal für 8 Zeichen,
+dort das Feld „Rechnungsnr. kurz (27-001)“ verwenden — PDF und Exporte enthalten immer die
+volle Nummer. Der alte Vordruck bleibt für Rechnungen in 2026 erhalten.
+
+### Tablet (z. B. PEAQ PET 11080, 10,95″) und Bluetooth-Tastatur
+
+- Auf Tablets (kleinste Bildschirmbreite ab 600 dp) gibt es links eine Navigationsleiste und
+  **zwei Spalten**: Liste links, geöffneter Eintrag rechts — bei Rechnungen (Editor, Vorschau,
+  importierte Rechnungen), in der Kundendatenbank (Kunde, Rechnungshistorie) und bei Produkten
+  (Preismatrix links, Position rechts). Der Vordruck-Editor zeigt im Querformat die
+  Einstellungen links und das Kalibrierungsbild rechts. Das Handy-Layout bleibt unverändert.
+- Die zweispaltige Ansicht bleibt in beiden Ausrichtungen bestehen; **beim Drehen und beim
+  An-/Abkoppeln der Tastatur geht nichts verloren**, was gerade eingetippt wird (die App
+  wird dabei nicht neu gestartet).
+- Tastatur: **Enter** springt ins nächste Feld (in mehrzeiligen Feldern neue Zeile,
+  **Strg + Enter** weiter), **Tab / Umschalt + Tab** vor/zurück. Kürzel: **Strg + S**
+  speichern, **Strg + N** neu (Rechnung/Kunde/Produkt/Vordruck je nach Liste), **Strg + P**
+  Vorschau bzw. Drucken, **Strg + F** Kundensuche, **Esc** zurück bzw. rechte Spalte
+  schließen (beendet die App nie). Übersicht auch unter Optionen → Rechtliches & Über die App.
+- Behoben: „Entwurf speichern“ bei einer neuen Rechnung zweimal gedrückt legte bisher einen
+  zweiten Entwurf an.
+
+### Rechtliche Hinweise (Entwurfstexte)
+
+- **Beim ersten Start** drei Bestätigungen: Nutzung als Unternehmer (§ 14 BGB),
+  Nutzungsbedingungen inkl. Haftungsbegrenzung, Eigenverantwortung (Rechnungsinhalt,
+  Aufbewahrung, Datenschutz, Gerätesicherheit, Datensicherung). Datum und Textfassung werden
+  lokal gespeichert (und mit gesichert). Bei geänderten Bedingungen wird erneut gefragt.
+- **Optionen → Rechtliches & Über die App:** Nutzungsbedingungen, Datenschutzhinweis,
+  Impressum/Anbieter, Open-Source-Lizenzen, Version, Supportzeitraum, Sicherheitskontakt,
+  Datum der Zustimmung, Tastenkürzel.
+- Kurze Hinweise dort, wo Verantwortung entsteht: Firmendaten, Abschließen einer Rechnung,
+  Kunde anlegen / Kontaktimport, Datensicherung (mit Warnung bei unverschlüsselter Sicherung
+  in einen Ordner/eine Datei), Steuerberater-Export, E-Rechnung.
+- Alle Texte sind als **ENTWURF** markiert und liegen gesammelt in
+  `ui/legal/LegalTexts.kt`. Nach der anwaltlichen Prüfung: Texte ersetzen, Anbieterdaten
+  eintragen, `IS_DRAFT = false`, `VERSION` erhöhen.
+- Unverändert: Die App hat **keine Internetberechtigung**; alle Daten bleiben auf dem Gerät.
+
+## Die zwei Druck-Modi
+
+- **"Auf Vordruck drucken" (Overlay)** — für dein vorhandenes, vorgedrucktes
+  Papierformular. Es wird *ausschließlich* der variable Text gezeichnet
+  (kein Rahmen, keine Linien), sodass das Blatt durch den Drucker läuft und
+  exakt in die vorgedruckten Felder trifft. Dazu kalibrierst du einmalig pro
+  Formular die Position jedes Feldes (siehe unten).
+- **"Eigenes Layout" (Full Layout)** — die App gestaltet die komplette
+  Rechnung selbst (Kopf, Tabelle, Summen, Fußzeile) für normales, leeres
+  Papier. Keine Kalibrierung nötig.
+
+Du kannst beide Vordruck-Typen parallel anlegen und pro Rechnung auswählen —
+das deckt "jetzt auf die vorhandenen Formulare drucken, später eigenes Design"
+genau ab.
+
+## Steuerlogik
+
+- In den **Einstellungen** gibt es einen Schalter **"Kleinunternehmer
+  (§19 UStG)"**. Ist er aktiv, wird auf *jeder neuen* Rechnung keine
+  Umsatzsteuer berechnet — unabhängig vom Steuersatz, der bei einer
+  Position hinterlegt ist. Der gesetzlich vorgeschriebene Hinweistext
+  ("Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.") wird
+  automatisch mitgedruckt.
+- Ist der Schalter aus, wird pro Position der gewählte Steuersatz (19 %,
+  7 %, 0 % oder Reverse-Charge/§13b UStG für EU-B2B-Kunden mit USt-IdNr.)
+  angewendet und aufgeschlüsselt ausgewiesen.
+- Jeder Kunde hat einen **Steuerstatus** (Privat/Inland, Unternehmen/Inland,
+  EU-Unternehmen mit Reverse-Charge, EU-Privat, Nicht-EU) — das ist aktuell
+  informativ/für die USt-IdNr.-Erfassung gedacht; welcher Steuersatz
+  tatsächlich gezogen wird, legst du weiterhin pro Position fest (siehe
+  "Nächste Schritte" unten für eine mögliche Automatisierung).
+- **Rechnungsnummern** werden fortlaufend vergeben (Format Jahr-Nummer,
+  z. B. 2027-001, jedes Jahr neu ab 001 — siehe „Neu in 0.6.0“) und zwar *nur* beim
+  endgültigen Abschließen einer Rechnung, nie beim Speichern eines Entwurfs.
+  Einmal vergebene Nummern werden nie wiederverwendet — eine abgeschlossene
+  Rechnung lässt sich nicht mehr bearbeiten oder löschen, nur stornieren.
+  Das ist bewusst so gebaut, damit die Nummerierung lückenlos bleibt
+  (unterstützt eine GoBD-gerechte Arbeitsweise; keine Zertifizierung).
+- **Preis netto oder brutto eingeben:** Bei jeder Position (und beim
+  Preislisten-Preis eines Produkts) lässt sich per Umschalter "Netto"/"Brutto"
+  wählen, ob der eingetragene Preis netto ist (wie bisher) oder der Preis, den
+  der Kunde tatsächlich zahlen soll (inkl. Steuer) — im zweiten Fall rechnet
+  die App den Nettobetrag automatisch zurück und zeigt ihn zur Kontrolle an
+  ("→ Netto: X"). Gespeichert wird immer der Nettobetrag; der Umschalter ist
+  reine Eingabehilfe. Ändert sich danach der Steuersatz einer Position im
+  Brutto-Modus, bleibt der Kundenpreis fest und nur die Netto/Steuer-Aufteilung
+  passt sich an.
+- **Rabatt auf die gesamte Rechnung:** Über der Positionsliste lässt sich ein
+  Rabatt von 0–50 % (in 5-%-Schritten) für die ganze Rechnung wählen. Er wird
+  auf die Netto-Summe jeder Steuersatz-Gruppe angewendet, bevor die Steuer
+  berechnet wird — rechnerisch identisch damit, ihn erst auf den Bruttopreis
+  anzuwenden, das Ergebnis ist also unabhängig davon, "ob mit oder ohne
+  Steuer" gerechnet wird. Auf der Rechnung erscheint er als eigene Zeile
+  ("Zwischensumme" → "Rabatt (X %): -Y €" → "Netto"). Das ist zusätzlich zur
+  bestehenden Möglichkeit, den Preis einer einzelnen Position manuell zu
+  überschreiben (für Einzelfall-Nachlässe) — beides kann gleichzeitig genutzt
+  werden. Im Overlay-Modus (Druck auf vorgedrucktes Formular) wird die
+  Rabattzeile nur gedruckt, wenn dafür ein Feld "Rabatt" auf dem jeweiligen
+  Vordruck kalibriert wurde (Vordrucke → Vordruck öffnen → "+" → "Rabatt")
+  — ohne pre-gedruckte Zeile dafür auf dem Papier gibt es sonst keine sinnvolle
+  Stelle, sie zu platzieren; Netto- und Gesamtbetrag-Felder zeigen aber auch
+  ohne diese Kalibrierung automatisch schon die rabattierten Werte.
+
+## Frei konfigurierbare Merkmale (Kategorien) & Produkte als Preisliste
+
+Ein **Produkt** (Menü "Produkte & Leistungen") ist gleichzeitig ein
+Preislisten-Eintrag: Name, Einheit, Netto-Preis, Steuersatz — plus beliebig
+viele **Merkmale** (z. B. bei einem Brennholz-Betrieb: Holzart, Trocknungsgrad,
+Lieferart, Stücklänge). Diese Merkmal-**Kategorien** sind nicht fest
+programmiert, sondern selbst in der App unter dem Regler-Symbol
+("Merkmale/Kategorien verwalten", oben rechts auf der Produktliste) frei
+anlegbar, umbenennbar und löschbar:
+
+- Pro Kategorie legst du einen **Typ** fest: Auswahlliste (z. B. Holzart mit
+  Optionen "Buche", "Eiche", …), Zahl mit optionaler Einheit (z. B. Stücklänge
+  in cm) oder freier Text.
+- Bei einer Auswahlliste-Kategorie pflegst du die möglichen Optionen direkt in
+  der Kategorie-Karte (hinzufügen/löschen).
+- Ist noch keine Kategorie angelegt, bietet die (leere) Kategorien-Übersicht
+  einen Button "Beispielkategorien für Brennholz laden", der die vier oben
+  genannten Kategorien inkl. sinnvoller Optionen als Startpunkt anlegt — rein
+  als Beispiel, jederzeit änderbar oder löschbar.
+
+**Auf einer Rechnung** wählst du bei einer Position entweder ein Produkt aus
+dem Katalog ("Aus Katalog" — übernimmt Beschreibung, Preis, Steuersatz und
+Merkmalswerte automatisch als Vorschlag) oder trägst alles frei ein. Der
+übernommene **Preis bleibt danach pro Position frei überschreibbar** (z. B.
+für einen Rabatt) — die Positions-Daten werden beim Hinzufügen einmalig vom
+Produkt "kopiert" (Snapshot), spätere Änderungen am Produkt wirken sich also
+nicht rückwirkend auf bereits erstellte Rechnungen aus.
+
+Auf dem gedruckten/exportierten PDF erscheinen die gesetzten Merkmalswerte in
+Klammern hinter der Positionsbeschreibung (z. B. "Brennholz (Buche,
+ofenfertig, Lieferung, 33 cm)"). Es gibt aktuell **keine** separaten, frei
+konfigurierbaren Spalten in der Positionstabelle für einzelne Merkmale — das
+wäre ein möglicher, deutlich aufwändigerer nächster Ausbauschritt (siehe
+"Bekannte Lücken" unten).
+
+**Für den Brennholz-Fall konkret** (Stand der zuletzt geklärten Details) —
+das ist eine Einrichtungs-Empfehlung, kein Zwang; alles davon legst du selbst
+unter "Merkmale/Kategorien verwalten" an:
+
+- **Holzart** — Auswahlliste (Buche, Eiche, Birke, …).
+- **Stücklänge** — Zahl mit Einheit "cm", frei eingebbar (nicht auf feste
+  Werte wie 25/30/33/50/90/100 beschränkt, auf ausdrücklichen Wunsch).
+- **Zustand** — Auswahlliste ("ganzer Stamm" / "gespalten"). Falls der
+  Trocknungsgrad (frisch/lagernd/ofenfertig) für die Preisgestaltung auch
+  eine Rolle spielt, lohnt sich dafür eine eigene, zweite Kategorie — das ist
+  in der Praxis oft der größere Preistreiber, und möglicherweise relevant für
+  die Vorgaben zu zulässiger Restfeuchte beim Verbrennen in privaten
+  Feuerstätten (1. BImSchV); ob daraus eine Pflicht zur Angabe auf der
+  Rechnung selbst folgt, wurde hier nicht abschließend geklärt — im Zweifel
+  kurz gegenprüfen.
+- **Verpackung** — Auswahlliste ("gestapelt im Karton/Box" / "lose im
+  Karton/Box" / "ohne Karton/Box, lose").
+- **Abholung/Lieferung** — eigene, zweite Auswahlliste, unabhängig von der
+  Verpackung (auf ausdrücklichen Wunsch, da beide Kombinationen in der Praxis
+  vorkommen können).
+
+Die Datenbank wurde für dieses Feature von Version 1 auf Version 2 angehoben
+(`AppDatabase`, neue Tabellen `AttributeCategory`/`AttributeOption`), für den
+Rabatt (siehe "Speichern, PDF-Export & E-Mail-Versand" unten) direkt danach
+auf Version 3 (`invoices` bekommt die Spalte `discountPercent`), und für
+Zahlungsverfolgung, den Steuerrelevanz-Schalter und die abweichende
+Lieferadresse (alle drei weiter unten beschrieben) auf Version 4 (neue Tabelle
+`payments`; neue Spalten `taxRelevant` auf `customers`/`invoices` sowie
+`deliveryAddressEnabled`/`deliveryName`/`deliveryStreet`/`deliveryPostalCode`/
+`deliveryCity` auf `invoices`). Alle drei Schritte laufen über **echte,
+datenerhaltende Migrationen** (`Migrations.kt`, Schritt-für-Schritt-SQL statt
+"Datenbank neu anlegen") — vorhandene Kunden, Produkte und Rechnungen bleiben
+beim Update also erhalten. Diese Migrationen wurden von Hand geschrieben und sorgfältig gegen die
+Entity-Definitionen geprüft, aber **nicht** an einer echten Android-/Room-
+Installation ausgeführt (dazu fehlt in der Cloud-Umgebung, in der sie
+entstanden sind, ein Android-SDK). Falls die App direkt nach diesem Update
+beim ersten Start abstürzt (Fehlermeldung meist mit "Migration" oder "Room"
+im Text): kurz die Fehlermeldung schicken, das lässt sich normalerweise
+schnell beheben; im Notfall hilft auch einmalig App-Daten löschen
+(Einstellungen → Apps → Rechnungen → Speicher → "Daten löschen") — das ist
+nicht schlimmer als das, was vorher ohnehin bei jedem Schema-Update passiert
+wäre.
+
+## Speichern, PDF-Export & E-Mail-Versand
+
+- **Rechnungen werden dauerhaft gespeichert** — jede Rechnung (auch als
+  Entwurf) liegt in der lokalen Room/SQLite-Datenbank auf dem Gerät und
+  bleibt beim Schließen und erneuten Öffnen der App erhalten. Das war schon
+  vorher technisch so gebaut; in diesem Update wurden aber zwei konkrete
+  Bugs behoben, die dem im Weg standen:
+  - Ein bereits gespeicherter **Kunde** (oder ein bereits verwendeter
+    **Vordruck**) ließ sich nicht mehr bearbeiten/speichern, sobald er auf
+    mindestens einer Rechnung verwendet wurde — die App hätte dabei
+    abgestürzt (Ursache: die Datenbankschicht hat ein "Ersetzen" statt eines
+    echten "Aktualisieren" verwendet, was mit der Regel "eine Rechnung
+    verweist immer gültig auf ihren Kunden/Vordruck" kollidiert ist). Das ist
+    jetzt ein echtes Update ohne diese Kollision — Kunden-/Vordruck-Änderungen
+    funktionieren jetzt auch nach dem ersten Einsatz.
+  - Das Speichern eines Rechnungsentwurfs (Kopfdaten + Positionen) läuft jetzt
+    in einer einzigen Datenbank-Transaktion, statt in mehreren Einzelschritten
+    — falls die App mittendrin abstürzt oder beendet wird, bleibt entweder der
+    alte oder der neue Stand vollständig erhalten, nie ein halb gespeicherter.
+  - Der oben beschriebene Datenbank-Umstieg (Version 1 → 2 für das
+    Merkmal-System) lief bisher destruktiv; das ist jetzt ebenfalls behoben
+    (siehe Abschnitt oben) — Rechnungen gehen bei künftigen Updates dieser
+    Art also nicht mehr automatisch verloren.
+  - Ein Verlust von Rechnungen beim *normalen* Schließen/Wiederöffnen der App
+    (ohne App-Update) war und ist mit dem bisherigen Code eigentlich nicht
+    möglich — falls das trotzdem beobachtet wurde, wäre das ein neuer,
+    bisher nicht bekannter Fehler; bitte melden, unter welchen genauen
+    Umständen es passiert ist (z. B. direkt nach einem "Run" aus Android
+    Studio, nach einer Neuinstallation, oder wirklich nur durch Schließen der
+    App per Zurück-Taste/Home-Button).
+
+- **Als PDF speichern:** In der Rechnungs-Vorschau legt das Datenträger-Symbol
+  die Rechnung als PDF-Datei direkt im öffentlichen **Downloads-Ordner** des
+  Geräts ab (sichtbar in jeder Dateien-App, bleibt auch bei einer
+  Deinstallation der App erhalten) — unabhängig vom "Drucken"/"Teilen", die
+  weiterhin wie bisher funktionieren (Druckdialog bzw. temporäre
+  Teilen-Kopie).
+- **Per E-Mail senden:** Das neue Brief-Symbol öffnet einen Dialog zur
+  Bestätigung/Anpassung von Empfänger(n) — vorbelegt mit der beim Kunden
+  hinterlegten E-Mail-Adresse (falls vorhanden), mehrere Adressen durch Komma
+  getrennt möglich (z. B. Kunde + eigener Buchhalter) —, Betreff und
+  Nachrichtentext. Danach öffnet sich die auf dem Gerät installierte
+  E-Mail-App (Gmail o. Ä.) mit allem vorausgefüllt und der Rechnung als
+  PDF-Anhang, zum Absenden reicht ein Tipp dort. Es gibt bewusst **keinen**
+  direkten, unsichtbaren Versand ohne E-Mail-App (das würde hinterlegte
+  Mail-Zugangsdaten und eine Internet-Berechtigung erfordern, die diese
+  rein lokale App nicht hat).
+
+## Kundendatenbank & Rechnungsadressen
+
+**Neu in dieser Runde:** Der Tab "Kunden" heißt jetzt "Kundendatenbank" und
+hat eine Suche (Name, Ort, PLZ, Straße, E-Mail, Telefon), eine Kopfzeile mit
+der Summe aller offenen/überfälligen Beträge und pro Kunde einen roten/grauen
+Hinweis "Überfällig/Offen: …". Löschen fragt jetzt vorher nach.
+
+**Rechnungshistorie pro Kunde** (Symbol rechts in der Liste oder Button
+"Rechnungshistorie anzeigen" im Kunden): oben die Summen — abgerechnet,
+bezahlt, offen, davon überfällig — darunter jede Rechnung mit Betrag,
+Zahlungsziel, Fälligkeitsdatum, Status (bezahlt/offen/überfällig), bisher
+bezahltem Betrag und allen Zahlungseingängen inkl. Notiz. Antippen öffnet die
+Rechnung in der vollen Detailansicht (dort auch Zahlungen erfassen). Nur
+abgeschlossene Rechnungen zählen in die Summen; Entwürfe und stornierte
+Rechnungen werden gelistet, aber nicht mitgerechnet. Eine eigene "Zahlungsart"
+(bar/Überweisung) gibt es noch nicht — bis dahin die Notiz einer Zahlung dafür
+nutzen.
+
+Grundfunktionen (schon vorher vorhanden):
+
+Eine Kundendatenbank ist bereits eingebaut (Menü "Kunden"): Name, Adresse
+(Straße/PLZ/Ort/Land), E-Mail, Telefon, USt-IdNr., Steuerstatus und die
+"Steuerlich relevant"-Einstellung (siehe unten) pro Kunde, beliebig
+anlegbar/bearbeitbar/löschbar (löschen ist blockiert, solange der Kunde noch
+auf mind. einer Rechnung verwendet wird — bearbeiten funktioniert jetzt aber
+immer, siehe Bugfix oben). Eine Rechnung verweist auf genau einen Kunden aus
+dieser Datenbank; die Rechnungsadresse ändert sich also automatisch mit, wenn
+die Kundenadresse dort korrigiert wird.
+
+**Abweichende Lieferadresse pro Rechnung:** Im Rechnungs-Editor gibt es jetzt
+den Schalter "Abweichende Lieferadresse" (Standard: aus — dann wird wie
+bisher an die Kundenadresse geliefert). Aktiviert, erscheinen vier zusätzliche
+Felder (Name/Straße/PLZ/Ort) nur für diese eine Rechnung, ohne den
+Kundendatensatz selbst zu verändern. Ist eine Lieferadresse hinterlegt, wird
+sie sowohl in der Vorschau als auch auf der gedruckten Rechnung angezeigt
+(im Full-Layout-Modus automatisch unterhalb der Kundenadresse; im
+Overlay-Modus optional, sobald das neue Feld "Lieferadresse" im
+Vordruck-Editor auf eine Position auf dem Papier kalibriert wurde — wie beim
+Rabatt-Feld ist das rein optional und wird einfach übersprungen, wenn nicht
+kalibriert).
+
+## Zahlungsverfolgung, Steuerrelevanz & Rechnung duplizieren
+
+**Zahlungen erfassen:** In der Rechnungsvorschau gibt es jetzt eine
+"Zahlungen"-Karte. Über "+ Zahlung erfassen" lässt sich ein einzelner
+erhaltener Betrag samt Datum und optionaler Notiz (z. B. "1. Rate", "bar")
+eintragen. Das ist bewusst ein einfaches, fortlaufendes Zahlungsprotokoll statt
+eines vorab festgelegten Ratenplans — das deckt sowohl eine einmalige Zahlung
+als auch monatliche/wöchentliche Raten ab (jede Rate wird einfach erfasst,
+sobald sie tatsächlich eingegangen ist), ohne dass vorher ein Plan im Detail
+feststehen muss. Bezahlter Betrag, offener Betrag und "überfällig" (Fälligkeit
+= Rechnungsdatum + Zahlungsziel) werden daraus immer frisch berechnet, nie
+separat gespeichert. Die Rechnungsliste (Menü "Rechnungen") zeigt zu jeder
+abgeschlossenen Rechnung direkt "Bezahlt" / "Offen: X €" / "Überfällig: X €" —
+das ist die im letzten Gespräch gewünschte Übersicht (Datum, Betrag,
+bezahlt/offen, mit Link zur jeweiligen Rechnung); es wurde bewusst kein
+zusätzlicher, separater Menüpunkt dafür angelegt, um die Navigation nicht
+weiter zu überladen — falls eine eigene, von der normalen Rechnungsliste
+getrennte Übersicht gewünscht ist, lässt sich das leicht nachrüsten.
+
+**Steuerlich relevant:** Sowohl auf Kundenebene ("Kunden" → Kunde bearbeiten)
+als auch pro Rechnung gibt es jetzt den Schalter "Steuerlich relevant"
+(Standard: an). Eine neue Rechnung übernimmt die Einstellung des gewählten
+Kunden, lässt sich aber pro Rechnung übersteuern. Nicht steuerlich relevante
+Rechnungen werden in der Rechnungsliste und in der Vorschau deutlich markiert.
+**Wichtig:** Das ist bewusst nur eine Markierung/ein Filter-Flag — es
+beeinflusst keine Berechnung (Kleinunternehmerregelung/USt. laufen unverändert
+weiter) und es gibt aktuell keine eigene Auswertung/keinen Export, der danach
+filtert. Das ist außerdem eine stärkere Aussage als die
+Kleinunternehmerregelung (§19 UStG) und sollte vor der ersten echten Nutzung
+mit dem Steuerberater abgestimmt werden.
+
+**Rechnung duplizieren:** Das neue Kopier-Symbol in der Rechnungsvorschau legt
+sofort einen neuen, frei bearbeitbaren Entwurf an — Kunde, Vordruck, alle
+Positionen, Rabatt, Steuerrelevanz und ggf. abweichende Lieferadresse werden
+übernommen, nur das Rechnungs- und Leistungsdatum werden auf heute gesetzt
+(und sind wie bei jedem Entwurf direkt im Editor änderbar). Es gibt bewusst
+keinen separaten Bestätigungsdialog davor — man landet direkt im normalen,
+vertrauten Editor.
+
+## Datensicherung & Wiederherstellen (seit 0.5.0)
+
+Optionen → **Datensicherung**.
+
+**Was gesichert wird:** alles — Kunden, Rechnungen mit Positionen und
+Zahlungen, Preise/Merkmale, Vordrucke, alle Einstellungen und die Scans alter
+Rechnungen bzw. Vordruck-Fotos. Technisch ist eine Sicherung eine ZIP-Datei mit
+der Datenbankdatei, den Einstellungen, den Dateien und einer lesbaren Kopie
+(`daten_lesbar.json`). Mit Passwort: verschlüsselt (AES-256-GCM, Endung `.rabk`).
+
+**Automatisch:** einmal täglich im Hintergrund (Android WorkManager), aber nur
+wenn sich seit der letzten Sicherung etwas geändert hat. Jede Sicherung landet
+1. als Kopie auf dem Gerät (die letzten 5) — hilft bei Fehlbedienung, nicht bei
+   Verlust des Handys, und
+2. im gewählten **Backup-Ziel**:
+   - **Ordner** (Handyspeicher, SD-Karte, OneDrive, Nextcloud …): die letzten
+     10 Sicherungen bleiben dort.
+   - **Einzelne Datei**: wird bei jeder Sicherung überschrieben. Das ist der
+     Weg für **Google Drive**, das in der Ordnerauswahl von Android oft nicht
+     erscheint; Drive bewahrt ältere Versionen der Datei selbst auf.
+   - Dropbox bietet in Android meist keine Ordnerauswahl an.
+   Die App speichert kein Cloud-Konto und kein Passwort eines Anbieters — die
+   Verbindung läuft über die jeweilige App auf dem Handy (Storage Access
+   Framework).
+Schlägt das Schreiben ins Ziel fehl (oder gab es 3 Tage keine erfolgreiche
+Sicherung), erscheint ein roter Hinweis oben in der Rechnungsliste.
+
+**Passwort (optional):** empfohlen, sobald die Sicherung in einer Cloud liegt.
+Ohne Passwort kann niemand eine verschlüsselte Sicherung öffnen — auch der
+Nutzer nicht. Das Passwort liegt nur im privaten Speicher der App und wird nie
+mitgesichert.
+
+**Manuell:** „Jetzt sichern“ und „Backup per E-Mail / Teilen …“
+(Android-Teilen-Menü).
+
+**Wiederherstellen:** „Backup-Datei auswählen …“ (aus Downloads, Drive,
+E-Mail-Anhang …) oder eine Sicherung aus der Liste auf dem Gerät. Vor dem
+Ersetzen zeigt die App Datum, Anzahl Kunden/Rechnungen und letzte
+Rechnungsnummer von Backup und Gerät und warnt, wenn das Gerät mehr
+abgeschlossene Rechnungen hat. Dann:
+- automatische **Sicherheitskopie** des aktuellen Stands (erscheint in der
+  Liste, die letzten 3 bleiben),
+- **alle Daten werden ersetzt** (kein Zusammenführen — das könnte doppelte
+  Rechnungsnummern erzeugen),
+- der **Rechnungszähler geht nie zurück**: bereits vergebene Nummern werden
+  nicht erneut vergeben,
+- die App startet neu.
+Backups älterer App-Versionen werden beim Öffnen automatisch auf die aktuelle
+Datenbankversion migriert; Backups einer *neueren* App-Version werden
+abgelehnt (erst App aktualisieren).
+
+**Alte JSON-Sicherungen (bis 0.4.0)** aus „Download/RechnungsApp_Backups“ sind
+eine lesbare Kopie, können aber nicht automatisch wiederhergestellt werden.
+Seit 0.5.0 wird beim Abschließen einer Rechnung keine JSON-Datei mehr in
+Downloads geschrieben (ersetzt durch die tägliche Sicherung).
+
+**Android-Systemsicherung:** bleibt zusätzlich eingeschaltet (Google-Konto des
+Nutzers, ab Android 9 mit der Displaysperre Ende-zu-Ende-verschlüsselt; wird
+bei Neuinstallation auf einem neuen Handy automatisch eingespielt). Nicht
+enthalten: die lokalen Sicherungskopien und die Backup-Einstellungen
+(Ordnerberechtigung ist gerätegebunden, Passwort soll nicht mitreisen).
+
+## Kontakte exportieren / importieren (seit 0.5.0)
+
+Kundendatenbank → Symbol oben rechts, oder Optionen → „Kontakte exportieren /
+importieren“. Übertragen werden **nur Kontaktdaten** (Name, Adresse, Telefon,
+E-Mail) — keine Rechnungen, Beträge, Steuerstatus oder Notizen.
+- **Export** als vCard (.vcf, Version 3.0): „Als Datei speichern“ oder
+  „Teilen / E-Mail“. Lässt sich in Google Kontakte, Outlook und Apple
+  Kontakte importieren. Firmennamen (GmbH, KG, Hof …) werden als Firma
+  exportiert, sonst Vor-/Nachname getrennt.
+- **Import** einer .vcf-Datei (Google/Outlook/iPhone; auch Android-Exporte mit
+  Umlauten im Format 2.1): Vorschau-Liste mit Häkchen. Wer schon in der
+  Kundendatenbank steht (gleicher Name, E-Mail oder Telefonnummer), ist
+  markiert und nicht angehakt.
+- **Einzelner Kontakt vom Handy:** beim Anlegen/Bearbeiten eines Kunden (und
+  im Schnell-Dialog „+ Neuer Kunde“) „Aus Telefonkontakten übernehmen“. Die
+  Kontakte-Berechtigung wird erst dabei abgefragt; ohne sie wird nur der Name
+  übernommen. Es wird nur der gewählte Kontakt gelesen, nichts im Hintergrund.
+
+## Export für den Steuerberater (seit 0.5.0)
+
+Optionen → „Export für Steuerberater“. Zeitraum wählen (letzter Monat, letztes
+Quartal, dieses/letztes Jahr oder frei), dann „Als Datei speichern“ oder „Per
+E-Mail senden“. Ergebnis ist eine ZIP-Datei mit:
+- `Rechnungen.csv` — Rechnungsausgangsliste: Nummer, Datum, Kunde, Anschrift,
+  Steuerrelevant, Kleinunternehmer, Zahlungsart, Raten, Netto/USt je Steuersatz
+  (19 %, 7 %, 0 %, §13b), Umsatz §19, Rabatt, Netto/USt/Brutto gesamt, bezahlt
+  bis Periodenende, offen, letzte Zahlung,
+- `Positionen.csv` — alle Positionen,
+- `Zahlungen.csv` — alle Zahlungseingänge im Zeitraum (auch zu älteren Rechnungen),
+- `Zusammenfassung.csv` — Summen je Steuersatz, §19-Umsatz, Zahlungseingänge,
+- `Liesmich.txt` — Erklärung,
+- `PDF/` — jede Rechnung als PDF (Stornos mit Zusatz „_STORNIERT“),
+  `PDF/Importiert/` — Scans nachträglich erfasster Altrechnungen.
+
+Enthalten sind abgeschlossene und stornierte Rechnungen mit Rechnungsdatum im
+Zeitraum (Stornos gelistet, aber nicht summiert), nie Entwürfe. CSV:
+Semikolon, UTF-8 mit BOM, Dezimalkomma — öffnet direkt in Excel/LibreOffice.
+Standardmäßig sind **alle** Rechnungen enthalten (Spalte „Steuerrelevant“);
+der Schalter „Nur steuerrelevante Rechnungen“ lässt markierte weg — nur nach
+Absprache mit dem Steuerberater. **DATEV-Format ist noch nicht enthalten**
+(bräuchte Kontenrahmen SKR03/SKR04 und Kontonummern vom Steuerberater).
+
+## App-Symbol (seit 0.5.0)
+
+Adaptives Symbol: grüner €-Schriftzug auf grauem Grund (Vektor, bleibt auf
+jeder Launcher-Form scharf), dazu ein einfarbiges Symbol für die
+„Designfarben“-Icons ab Android 13.
+
+## Projektstruktur
+
+```
+app/src/main/java/de/chc/rechnung/
+├── data/          Room-Entities, DAOs, Datenbank, BusinessSettings (DataStore),
+│                  AttributeModels (Kategorien/Optionen/Werte, siehe oben)
+├── domain/        TaxCalculator (Netto/USt./Brutto-Logik), InvoiceRepository,
+│                  AttributeFormatter (Merkmalswerte → Anzeige-/Drucktext), SeedData,
+│                  CatalogCategories (+ PriceMatrixGenerator), CustomerBilling,
+│                  BlankAreaDetector, PaymentEvaluator, BackupManager
+├── print/         PDF-Rendering (Overlay- & Full-Layout-Modus), Android-Druck,
+│                  VordruckBackgroundImport (Kamera/Bild/PDF → Hintergrundbild)
+├── ui/
+│   ├── screens/   Ein Compose-Screen pro Bildschirm (inkl. CategoriesScreen)
+│   ├── components/  Wiederverwendbare Composables (u. a. AttributeValuesEditor)
+│   ├── navigation/  Routen
+│   └── theme/     Farben/Theme
+├── MainActivity.kt
+└── RechnungApp.kt   Einfache Dependency-"Injection" (kein Hilt/Dagger)
+```
+
+Keine Cloud, kein Server, kein Account — alles liegt lokal in einer SQLite-
+Datenbank (Room) auf dem Gerät. Einstellungen liegen in einem separaten
+DataStore (Key/Value).
+
+## Einrichtung in Android Studio
+
+1. Dieses Verzeichnis (`rechnungs-app/`) mit Android Studio öffnen ("Open" →
+   Ordner auswählen).
+2. Gradle-Sync abwarten (lädt Abhängigkeiten herunter — Internetverbindung
+   nötig). Falls Android Studio ein Upgrade für Android Gradle Plugin/Kotlin/
+   KSP vorschlägt: ruhig annehmen, das sind zum Zeitpunkt der Erstellung
+   aktuelle, zueinander passende Versionen, aber es kommen laufend neue
+   Patch-Releases heraus.
+3. Auf deinem Samsung Galaxy Z Flip 6 (oder einem Emulator) "Run" drücken.
+   USB-Debugging muss auf dem Handy aktiviert sein (Einstellungen →
+   Über das Telefon → 7× auf Build-Nummer tippen → Entwickleroptionen →
+   USB-Debugging).
+4. **Wichtig, bevor die App nutzbar ist:** Unter "Einstellungen" in der App
+   einmalig Firmenname/Adresse, Steuernummer, Bankverbindung und den
+   Kleinunternehmer-Schalter setzen. Danach unter "Vordrucke" mindestens
+   einen Vordruck anlegen (Overlay oder eigenes Layout) und als Standard
+   markieren.
+
+Diese Version wurde sorgfältig manuell durchgesehen, aber **nicht** in einem
+echten Android-Studio/Gradle-Lauf kompiliert (die Cloud-Umgebung, in der das
+hier entstanden ist, hat kein Android SDK). Es ist also möglich, dass beim
+ersten Sync/Build noch eine Kleinigkeit auffällt — typischerweise eine
+fehlende Import-Zeile oder eine leicht abweichende Bibliotheksversion, beides
+zeigt Android Studio direkt mit Zeilennummer an und lässt sich in aller Regel
+in ein, zwei Minuten fixen. Meld dich einfach mit der Fehlermeldung, dann
+schauen wir sie uns zusammen an.
+
+## Kalibrierung eines Vordrucks (Overlay-Modus)
+
+1. "Vordrucke" → "+" → Namen vergeben, Modus "Auf Vordruck drucken" lassen.
+2. Feld antippen und auf der Seitenvorschau an die richtige Stelle ziehen
+   (grobe Positionierung per Finger).
+3. Feld antippen öffnet unten die Feinjustierung (X/Y in mm, Schriftgröße,
+   fett, Ausrichtung).
+4. Oben rechts auf das Druck-Symbol tippen → Testdruck mit Beispieldaten auf
+   ein **leeres** Blatt drucken, dieses Blatt auf dein echtes vorgedrucktes
+   Formular legen (gegen das Licht halten oder mit Fenster/Leuchttisch),
+   prüfen ob Text und vorgedruckte Linien übereinstimmen, ggf. nachjustieren
+   und wiederholen.
+5. Wenn alles passt: "Speichern".
+
+## Basisdaten ändern (Einstellungen → "Basisdaten ändern")
+
+Ein Bereich für die Stammdaten, auf denen der Rest der App aufbaut. Bewusst
+über die Einstellungen erreichbar statt als sechster Tab unten.
+
+**Vordrucke — Foto/PDF-Import:** Im Vordruck-Editor (Modus "Auf Vordruck
+drucken") gibt es den Abschnitt "Vordruck-Foto (optional)":
+
+- "Foto aufnehmen" öffnet die Kamera (die Berechtigung wird erst beim ersten
+  Tippen abgefragt; ohne sie funktioniert alles andere weiter).
+- "Datei importieren" nimmt ein Bild (JPG/PNG) oder eine PDF (nur Seite 1).
+- Das Bild erscheint blass hinter der Kalibrierungsfläche, damit die Felder
+  direkt auf das echte Formular gezogen werden können. Es wird **nie
+  mitgedruckt** und liegt nur im privaten App-Speicher.
+- Ein neuer Vordruck muss einmal gespeichert sein, bevor ein Foto hinzugefügt
+  werden kann.
+- Fürs beste Ergebnis: Formular flach, gerade von oben und vollformatig
+  fotografieren (Ränder abschneiden). Das Bild wird auf das eingestellte
+  Seitenformat gestreckt; ein schräges Foto passt nur ungefähr. Endkontrolle
+  immer per Testdruck.
+
+**Automatische Vorschläge für freie Flächen:** Nach dem Import sucht die App
+helle, leer wirkende Rechtecke im Foto und markiert sie orange mit "?".
+Antippen → Feld auswählen → das Feld springt an diese Stelle. Ehrlich
+eingeordnet: das ist eine reine Helligkeits-Heuristik (rasterbasiert, ohne
+Bilderkennungs-Bibliothek), **keine Formularerkennung**. Sie weiß nicht,
+welches Feld wohin gehört, findet auch leere Ränder, und bei Schatten,
+Linienrastern oder farbigem Papier eher unbrauchbare Vorschläge. Gedacht als
+Abkürzung, nicht als Ersatz fürs Feinjustieren.
+
+**Holzarten, Qualitäten, Lieferarten:** Drei einfache Listen (hinzufügen,
+umbenennen, löschen). Technisch sind es normale Merkmal-Kategorien — sie
+erscheinen also auch unter Produkte → Merkmale und umgekehrt. Wurden die
+Brennholz-Beispielkategorien geladen, werden die vorhandenen "Holzart",
+"Trocknungsgrad" (= Qualität) und "Lieferart" weiterverwendet, statt doppelte
+Listen anzulegen.
+
+**Preismatrix → Produkte (seit Version 0.2.0 automatisch):** Jede Kombination
+Holzart × Qualität × Lieferart erscheint von selbst als Eintrag unter
+"Produkte" — dort als Preistabelle (eine Karte je Holzart, Zeilen = Qualität,
+Spalten = Lieferart). Einfach den Preis ins Feld tippen, er wird sofort
+gespeichert; wahlweise als Brutto-Endpreis oder netto (bei Kleinunternehmer
+ohne Umsatzsteuer). Leere Felder sind rot markiert. Neue Einträge in den
+Listen erzeugen sofort die fehlenden Kombinationen, Umbenennen benennt die
+passenden Einträge mit um (Preise bleiben), Löschen entfernt sie. Bereits
+geschriebene Rechnungen bleiben unverändert, weil jede Rechnungsposition
+Beschreibung und Preis selbst speichert. Standard für neue Einträge: Einheit
+"Ster", 7 % ermäßigter Steuersatz (Brennholz, Anlage 2 Nr. 48 UStG — bitte mit
+dem Steuerberater bestätigen). Einheit und Steuersatz lassen sich je Eintrag
+über "Matrix-Einträge einzeln bearbeiten" ändern. Alles außerhalb der Matrix
+(Anfahrt, Anzündholz, Sägen vor Ort …) steht darunter als "Weitere
+Positionen" und wird mit + angelegt.
+
+## Neuer Kunde direkt aus der Rechnung (seit 0.2.0)
+
+Im Rechnungs-Editor steht im Kunden-Auswahlfeld ganz oben "+ Neuer Kunde".
+Es öffnet ein kurzes Formular (Name, Adresse, E-Mail, Telefon, Steuerstatus);
+nach "Anlegen" ist der neue Kunde in der Rechnung bereits ausgewählt, nichts
+Eingetipptes geht verloren. Weitere Angaben später in der Kundendatenbank.
+
+## Vordrucke nach dem Papierformular (seit 0.4.0)
+
+Beim ersten Start von Version 0.4.0 legt die App zwei Vordrucke an, die dem
+bisherigen Papier-Rechnungsformular nachempfunden sind:
+
+1. **"Brennholz-Rechnung (Normalpapier)"** — neuer Modus "Formular-Layout":
+   die komplette Rechnung auf normalem Papier im Stil des Formulars
+   (Briefkopf links, Kontakt rechts, "Kunde:", "Rechnung" mit Nummer und
+   Datum, Einleitungssatz, Tabelle Menge/Sorte/Einzelpreis/Gesamtpreis mit nur
+   den tatsächlich verkauften Positionen, Gesamtsumme/Rechnungsbetrag,
+   Steuer- und Zahlungshinweise, Schlusstext, Bankverbindung, Zeile
+   "Betrag erhalten. / Lieferung erhalten."). **Standard für neue Rechnungen.**
+2. **"Brennholz-Vordruck (Überdruck auf Papierformular)"** — füllt nur die
+   Lücken des gedruckten Formulars: Kundenzeilen, Datum (nur Tag.Monat, das
+   Jahr steht schon auf dem Papier), laufende Rechnungsnummer (das "2026"
+   steht schon da), Mengen und Beträge in den vorgedruckten Zeilen
+   Nadelholz / Buchenholz / Mischholz / Sonstiges / Lieferung (Zuordnung per
+   Stichwort, gleiche Zeile wird addiert; Beträge ohne "€", weil "Euro"
+   vorgedruckt ist), Gesamtsumme und Rechnungsbetrag. **Die Positionen sind
+   aus einem Foto geschätzt — vor dem ersten echten Einsatz unbedingt einen
+   Testdruck auf das echte Formular machen und im Vordruck-Editor
+   nachjustieren.**
+
+Name, Adresse, E-Mail, Telefon (mit frei wählbarer Bezeichnung, z. B.
+"Tel./WhatsApp"), Zusatzzeile (z. B. Öffnungszeiten), Bank, Kontoinhaber
+und die Texte (Einleitung, Schlusstext, Zeile unten rechts) kommen aus
+"Optionen" — die Vordrucke selbst enthalten keine Firmendaten.
+
+Rechtliche Korrekturen gegenüber dem Papierformular (keine Rechtsberatung):
+der Kleinunternehmer-Hinweis lautet korrekt "Gemäß § 19 Abs. 1 UStG wird
+keine Umsatzsteuer berechnet."; die Nummer auf dem Formular ist als
+"Ust-Id-NR." beschriftet, hat aber das Format einer Steuernummer
+(USt-IdNrn. beginnen mit "DE" und 9 Ziffern) — bitte in "Optionen" ins
+richtige Feld eintragen, die App beschriftet sie dann passend.
+
+Offen (bewusst noch nicht umgesetzt): Kundennummern ("Kundennr: 100…") und
+das endgültige Format der Rechnungsnummer.
+
+## Zahlung: erste Fälligkeit, Zahlungsart, Ratenzahlung (seit 0.3.0)
+
+Im Rechnungs-Editor gibt es statt "Zahlungsziel (Tage)" den Abschnitt
+"Zahlung":
+
+- **Erste Fälligkeit:** das Datum der Zahlung bzw. der ersten Rate.
+  Vorbelegt mit Rechnungsdatum + Standard-Zahlungsziel aus "Optionen" und
+  wandert mit dem Rechnungsdatum mit, bis es von Hand geändert wird.
+- **Anzahl Raten:** 1 = einmalige Zahlung, bis 24 Raten. Bei mehr als einer
+  Rate: Abstand wöchentlich, 14-tägig oder monatlich. Die Raten sind gleich
+  groß, übrige Cent kommen auf die letzte Rate (1.000 € in 3 Raten =
+  333,33 / 333,33 / 333,34 €). Die Liste mit Betrag und Datum je Rate wird
+  direkt im Editor angezeigt.
+- **Zahlungsart:** Überweisung, Bar oder Sonstiges — gilt für die ganze
+  Rechnung.
+- **Auf der Rechnung:** "Zahlbar bis zum … ohne Abzug. Zahlungsart: …" bzw.
+  "Zahlbar in 3 monatlichen Raten. Zahlungsart: …" plus jede Rate mit Betrag
+  und Fälligkeitsdatum (ab 7 Raten platzsparend in zwei, ab 13 in drei
+  Spalten). Im Vordruck-Modus erscheint derselbe Text am Feld
+  "Zahlungsbedingungen", sofern kalibriert.
+- **Überfällig:** Eine Rechnung gilt erst als überfällig, wenn weniger
+  bezahlt wurde als die bereits fälligen Raten. Eingehende Zahlungen werden
+  der ältesten Rate zugerechnet; die Rechnungs-Vorschau zeigt jede Rate als
+  bezahlt / offen / überfällig.
+- Bestehende Rechnungen gelten als einmalige Überweisung mit ihrem bisherigen
+  Zahlungsziel; nichts ändert sich an ihnen.
+
+## Alte Rechnungen importieren (seit 0.2.0)
+
+Für Rechnungen, die vor der App geschrieben wurden: "Alte importieren" oben in
+der Rechnungsliste, oder "Alte erfassen" in der Rechnungshistorie eines Kunden
+(Kunde ist dann schon gewählt).
+
+- Original fotografieren oder als PDF/Bild wählen (optional) und die
+  wichtigsten Angaben eintragen: Kunde (auch hier "+ Neuer Kunde"),
+  Originalnummer, Datum, Zahlungsziel, Bruttobetrag, Bezahlstatus (offen /
+  bezahlt / teilweise bezahlt mit Betrag und Datum).
+- Die Rechnung erscheint in der Rechnungsliste ("Importiert"), in der
+  Rechnungshistorie und in allen offenen/überfälligen Summen. Weitere
+  Zahlungen lassen sich wie gewohnt erfassen.
+- Die Originalnummer wird als "Alt …" gespeichert und zählt **nicht** zur
+  lückenlosen Nummernfolge der App.
+- Bewusst ohne automatische Texterkennung: die Angaben werden eingetippt, der
+  Scan bleibt als Nachweis angehängt (ansehen und in voller Größe öffnen).
+  Alles bleibt auf dem Gerät. Der Scan ist nicht im JSON-Backup enthalten.
+- Eine importierte Rechnung kann wieder gelöscht werden (Papierkorb oben),
+  eine in der App geschriebene nicht.
+- Wichtig: Ein Scan in der App ersetzt nicht die Aufbewahrung der
+  Papier-Originale.
+
+## Google Play Store — lohnt sich das?
+
+Kurz zusammengefasst: Für eine App, die nur du bzw. dein Freund fürs eigene
+Brennholzgeschäft nutzt, spricht wenig dafür, sie über den offiziellen Play
+Store zu vertreiben:
+
+- Der Play Store verlangt eine einmalige Entwickler-Registrierungsgebühr
+  (aktuell 25 USD) und für neue/persönliche Entwicklerkonten zusätzlich eine
+  verpflichtende **geschlossene Testphase** (mind. 20 Tester, mind. 14 Tage),
+  bevor überhaupt eine Produktivveröffentlichung möglich ist.
+- Sobald eine App personenbezogene Daten verarbeitet — Kundenname/-adresse
+  zählt bereits dazu, auch wenn nur lokal gespeichert und nie übertragen — ist
+  eine öffentlich verlinkte Datenschutzerklärung sowie eine ausgefüllte
+  "Data Safety"-Deklaration im Play-Console-Eintrag Pflicht.
+- Der ganze Prozess (Konto, Tests, Deklarationen, Review) lohnt sich primär,
+  wenn die App später von unbekannten Dritten gefunden und installiert werden
+  soll. Für den Fall "eine bestimmte Person installiert eine App, die du ihr
+  gebaut hast" ist das unnötiger Aufwand.
+- **Empfehlung:** Stattdessen die App als selbst-signierte Release-APK direkt
+  weitergeben ("Sideloading") — z. B. per Link/Datei-Freigabe, Installation
+  erfordert einmalig die Freigabe von "Installation aus unbekannten Quellen"
+  für die jeweilige Quelle (App, Dateimanager, Browser) auf dem Zielgerät.
+  Kein Konto, keine Wartezeit, keine Deklarationen nötig.
+- Eine allgemeine, vom Play Store unabhängige Anmerkung am Rande: Sobald
+  Kundendaten (Name, Adresse) gespeichert werden, lohnt sich unabhängig von
+  dieser App ein kurzer Blick auf die DSGVO-Pflichten des Brennholz-Betriebs
+  selbst (z. B. Aufbewahrungsfristen, Auskunftsrecht) — dazu bin ich kein
+  Anwalt, im Zweifel kurz mit einem Steuerberater/Anwalt absprechen.
+
+## Bekannte Lücken / mögliche nächste Schritte
+
+- Die Vorschau zeigt aktuell kein eingebettetes PDF-Preview-Bild — "Drucken"
+  öffnet den normalen Android-Druckdialog (dort auch "Als PDF speichern"
+  wählbar), "Teilen" exportiert direkt als PDF-Datei. Eine echte
+  In-App-Vorschau wäre ein guter nächster Ausbauschritt.
+- Die Spaltenbreiten der Positionstabelle (Beschreibung/Menge/Preis/...) sind
+  aktuell fest codiert, nicht in der Vordruck-Kalibrierung einstellbar.
+  Merkmalswerte erscheinen als Zusatztext in Klammern hinter der
+  Beschreibung, nicht als eigene Spalten (siehe oben).
+- Der Steuerstatus eines Kunden ist erfasst, wird aber noch nicht automatisch
+  auf den Steuersatz einer neuen Position übertragen — das lässt sich leicht
+  ergänzen (z. B. "EU-Unternehmen" → Vorschlag Reverse-Charge).
+- Kein Umgang mit mehrseitigen Rechnungen im Overlay-Modus (bei sehr vielen
+  Positionen); im Full-Layout-Modus ebenfalls nur eine Seite vorgesehen.
+- Nicht auf einem echten Gerät geprüft (nur in der Testumgebung): die neue Tastaturbedienung
+  (Enter, Pfeiltasten, Auswahllisten) mit der Bluetooth-Tastatur am PEAQ-Tablet, Druck des neuen
+  Vordrucks ohne Jahr (Positionen noch nicht kalibriert).
+- Ein Backup vom Hauptgerät auf einem zweiten Gerät wiederherstellen übernimmt auch dessen
+  (leeren) Nummernkreis. Danach unter Optionen „B“ eintragen.
+- Für eine spätere Veröffentlichung bei Google Play muss die Ziel-Android-Version (aktuell 34)
+  auf das dann geltende Minimum angehoben werden. (Der dauerhafte Release-Schlüssel
+  existiert seit 0.6.0-beta.1.)
+- Vordruck-Foto wird nicht perspektivisch entzerrt (schräg fotografiert →
+  passt nur ungefähr); die Freiflächen-Erkennung ist eine Heuristik, siehe
+  Abschnitt "Basisdaten ändern".
+- Backup-Ziel Dropbox: Android bietet meist keine Ordnerauswahl dafür an —
+  Google Drive (Einzeldatei), OneDrive/Nextcloud (Ordner) oder eine
+  Sync-App verwenden.
+- Steuerberater-Export ohne DATEV-Format (siehe oben).
+- Folgende, im letzten Planungsgespräch besprochene Punkte sind bewusst
+  **nicht** Teil dieser Runde und bleiben offen, bis explizit gewünscht:
+  eine Windows/Linux-Desktop-App (auch nur als reine Druckstation), eine
+  Rohstoff-/Lagerbestandsverwaltung (Holzvorrat, reservierte/bezahlte, noch
+  zu liefernde Mengen) — laut letztem Gespräch für eine spätere, zweite oder
+  dritte Ausbaustufe vorgesehen, da sie einen ganz anderen Teil des
+  Geschäfts betrifft als die Rechnungsstellung.
+
+## Rechtlicher Hinweis
+
+Diese App unterstützt bei der Berechnung und Formatierung, ersetzt aber keine
+steuerliche Beratung. Ob die gewählten Steuersätze, die Kleinunternehmer-
+Regelung oder die Rechnungsnummerierung in deinem konkreten Fall korrekt
+angewendet sind, sollte einmal von einem Steuerberater gegengeprüft werden —
+insbesondere bevor die erste "echte" (nicht Test-)Rechnung damit verschickt
+wird.

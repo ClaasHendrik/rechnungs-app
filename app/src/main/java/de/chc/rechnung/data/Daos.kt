@@ -1,0 +1,172 @@
+package de.chc.rechnung.data
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Embedded
+import androidx.room.Query
+import androidx.room.Relation
+import androidx.room.Transaction
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface CustomerDao {
+    @Query("SELECT * FROM customers ORDER BY name COLLATE NOCASE")
+    fun observeAll(): Flow<List<Customer>>
+
+    @Query("SELECT * FROM customers WHERE id = :id")
+    suspend fun getById(id: Long): Customer?
+
+    // A real UPSERT (INSERT ... ON CONFLICT DO UPDATE), not @Insert(REPLACE):
+    // REPLACE deletes-then-reinserts on a primary-key conflict, and since
+    // invoices reference customerId with ON DELETE RESTRICT, that delete step
+    // would fail with a foreign-key-constraint crash the moment you try to
+    // save an edit to a customer who already has any invoice. @Upsert avoids
+    // the delete entirely, so editing an existing customer's address always
+    // works, invoices or not.
+    @Upsert
+    suspend fun upsert(customer: Customer): Long
+
+    @Delete
+    suspend fun delete(customer: Customer)
+
+    @Query("SELECT * FROM customers")
+    suspend fun getAll(): List<Customer>
+
+    @Query("SELECT * FROM customers WHERE customerNumber = :number LIMIT 1")
+    suspend fun getByNumber(number: String): Customer?
+
+    @Query("SELECT customerNumber FROM customers WHERE customerNumber IS NOT NULL")
+    suspend fun allNumbers(): List<String>
+}
+
+@Dao
+interface ProductDao {
+    @Query("SELECT * FROM products ORDER BY name COLLATE NOCASE")
+    fun observeAll(): Flow<List<Product>>
+
+    @Query("SELECT * FROM products WHERE id = :id")
+    suspend fun getById(id: Long): Product?
+
+    @Upsert
+    suspend fun upsert(product: Product): Long
+
+    @Delete
+    suspend fun delete(product: Product)
+}
+
+@Dao
+interface InvoiceTemplateDao {
+    @Query("SELECT * FROM invoice_templates ORDER BY name COLLATE NOCASE")
+    fun observeAll(): Flow<List<InvoiceTemplate>>
+
+    @Query("SELECT * FROM invoice_templates WHERE id = :id")
+    suspend fun getById(id: Long): InvoiceTemplate?
+
+    @Query("SELECT * FROM invoice_templates WHERE isDefault = 1 LIMIT 1")
+    suspend fun getDefault(): InvoiceTemplate?
+
+    // Same reasoning as CustomerDao.upsert: invoices reference templateId
+    // with ON DELETE RESTRICT, so a used template must be updated in place,
+    // never deleted-and-reinserted.
+    @Upsert
+    suspend fun upsert(template: InvoiceTemplate): Long
+
+    @Delete
+    suspend fun delete(template: InvoiceTemplate)
+
+    @Query("UPDATE invoice_templates SET isDefault = 0")
+    suspend fun clearDefaults()
+
+    @Transaction
+    suspend fun setDefault(templateId: Long) {
+        clearDefaults()
+        markDefault(templateId)
+    }
+
+    @Query("UPDATE invoice_templates SET isDefault = 1 WHERE id = :templateId")
+    suspend fun markDefault(templateId: Long)
+}
+
+data class InvoiceWithLineItems(
+    @Embedded val invoice: Invoice,
+    @Relation(parentColumn = "id", entityColumn = "invoiceId")
+    val lineItems: List<InvoiceLineItem>
+)
+
+@Dao
+interface InvoiceDao {
+
+    @Query("SELECT * FROM invoices ORDER BY invoiceDate DESC, COALESCE(invoiceYear, 0) DESC, COALESCE(invoiceSeq, 0) DESC, id DESC")
+    fun observeAll(): Flow<List<Invoice>>
+
+    @Query("SELECT * FROM invoices WHERE id = :id")
+    suspend fun getById(id: Long): Invoice?
+
+    @Transaction
+    @Query("SELECT * FROM invoices WHERE id = :id")
+    suspend fun getWithLineItems(id: Long): InvoiceWithLineItems?
+
+    @Transaction
+    @Query("SELECT * FROM invoices WHERE id = :id")
+    fun observeWithLineItems(id: Long): Flow<InvoiceWithLineItems?>
+
+    @Upsert
+    suspend fun upsert(invoice: Invoice): Long
+
+    @Delete
+    suspend fun delete(invoice: Invoice)
+
+    @Query("SELECT COUNT(*) FROM invoices WHERE invoiceNumber IS NOT NULL")
+    suspend fun countFinalized(): Int
+
+    /** Highest running number already issued in [year] in number series [series] (finalized or cancelled — numbers are never reused). */
+    @Query("SELECT MAX(invoiceSeq) FROM invoices WHERE invoiceYear = :year AND numberSeries = :series")
+    suspend fun maxSeqForYear(year: Int, series: String = ""): Int?
+
+    @Query("SELECT * FROM invoices")
+    suspend fun getAll(): List<Invoice>
+
+    /** The Stornorechnung that cancels [invoiceId], if any. */
+    @Query("SELECT * FROM invoices WHERE cancelsInvoiceId = :invoiceId LIMIT 1")
+    suspend fun getStornoFor(invoiceId: Long): Invoice?
+
+    @Query("SELECT COUNT(*) FROM invoices WHERE customerId = :customerId")
+    suspend fun countForCustomer(customerId: Long): Int
+
+    @Query("SELECT MAX(id) FROM invoices")
+    suspend fun maxId(): Long?
+}
+
+@Dao
+interface InvoiceLineItemDao {
+    @Query("SELECT * FROM invoice_line_items WHERE invoiceId = :invoiceId ORDER BY position")
+    suspend fun getForInvoice(invoiceId: Long): List<InvoiceLineItem>
+
+    @Upsert
+    suspend fun upsert(item: InvoiceLineItem): Long
+
+    @Upsert
+    suspend fun upsertAll(items: List<InvoiceLineItem>)
+
+    @Delete
+    suspend fun delete(item: InvoiceLineItem)
+
+    @Query("DELETE FROM invoice_line_items WHERE invoiceId = :invoiceId")
+    suspend fun deleteForInvoice(invoiceId: Long)
+}
+
+@Dao
+interface PaymentDao {
+    @Query("SELECT * FROM payments WHERE invoiceId = :invoiceId ORDER BY date, id")
+    fun observeForInvoice(invoiceId: Long): Flow<List<Payment>>
+
+    @Query("SELECT * FROM payments WHERE invoiceId = :invoiceId ORDER BY date, id")
+    suspend fun getForInvoice(invoiceId: Long): List<Payment>
+
+    @Upsert
+    suspend fun upsert(payment: Payment): Long
+
+    @Delete
+    suspend fun delete(payment: Payment)
+}

@@ -1,0 +1,162 @@
+package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.IconButton
+import de.chc.rechnung.ui.components.Checkbox
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.domain.VCard
+import de.chc.rechnung.ui.ShareHelper
+import de.chc.rechnung.ui.rechnungApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+
+private data class ImportRow(val contact: VCard.Contact, val duplicate: Boolean, val selected: Boolean)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ContactsTransferScreen(onBack: () -> Unit) {
+    val app = rechnungApp()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
+    var message by remember { mutableStateOf<String?>(null) }
+    var rows by remember { mutableStateOf<List<ImportRow>?>(null) }
+
+    val fileName = "Kunden_${LocalDate.now()}.vcf"
+
+    suspend fun writeVcf(): java.io.File = withContext(Dispatchers.IO) {
+        val list = app.database.customerDao().observeAll().first()
+        ShareHelper.cacheFile(context, fileName).apply { writeText(VCard.export(list)) }
+    }
+
+    val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/x-vcard")) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            message = runCatching { val f = writeVcf(); withContext(Dispatchers.IO) { ShareHelper.copyTo(context, f, uri) }; "Gespeichert: ${customers.size} Kontakte." }
+                .getOrElse { "Speichern fehlgeschlagen: ${it.message}" }
+        }
+    }
+    val openLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            val text = withContext(Dispatchers.IO) { runCatching { context.contentResolver.openInputStream(uri)?.use { String(it.readBytes(), Charsets.UTF_8) } }.getOrNull() }
+            val parsed = text?.let { VCard.parse(it) }.orEmpty()
+            if (parsed.isEmpty()) { message = "In der Datei wurden keine Kontakte gefunden."; rows = null }
+            else {
+                val existing = app.database.customerDao().observeAll().first()
+                rows = parsed.map { c -> val dup = VCard.isDuplicate(c, existing); ImportRow(c, dup, selected = !dup) }
+                message = null
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Kontakte") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
+            )
+        }
+    ) { padding ->
+        val current = rows
+        if (current == null) {
+            Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    "Übertragen werden nur Kontaktdaten: Name, Adresse, Telefon, E-Mail. Rechnungen, Beträge, Steuerstatus und Notizen bleiben in der App.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text("Exportieren (${customers.size} Kunden)", fontWeight = FontWeight.Bold)
+                Text(
+                    "Format vCard (.vcf) – lässt sich in Google Kontakte, Outlook und Apple Kontakte (iPhone/Mac) importieren.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { saveLauncher.launch(fileName) }, enabled = customers.isNotEmpty(), modifier = Modifier.weight(1f)) { Text("Als Datei speichern") }
+                    OutlinedButton(
+                        onClick = { scope.launch { runCatching { ShareHelper.share(context, writeVcf(), "text/x-vcard", "Kundenkontakte") }.onFailure { message = it.message } } },
+                        enabled = customers.isNotEmpty(), modifier = Modifier.weight(1f)
+                    ) { Text("Teilen / E-Mail") }
+                }
+                HorizontalDivider()
+                Text("Importieren", fontWeight = FontWeight.Bold)
+                InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_CUSTOMERS)
+                Text(
+                    "Eine .vcf-Datei wählen (z. B. aus Google Kontakte → Exportieren, Outlook oder vom iPhone). Sie sehen vorher eine Liste " +
+                        "und entscheiden, wer übernommen wird. Wer schon in der Kundendatenbank steht (gleicher Name, E-Mail oder Telefon), ist nicht angehakt.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Button(onClick = { openLauncher.launch(arrayOf("text/x-vcard", "text/vcard", "text/directory", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("vCard-Datei auswählen …")
+                }
+                Text(
+                    "Einzelne Kontakte direkt vom Handy: beim Anlegen eines Kunden „Aus Telefonkontakten übernehmen“ tippen.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                message?.let { Text(it) }
+            }
+        } else {
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                val selectedCount = current.count { it.selected }
+                Text(
+                    "${current.size} Kontakte gefunden · ${current.count { it.duplicate }} schon vorhanden · $selectedCount ausgewählt",
+                    modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium
+                )
+                LazyColumn(Modifier.weight(1f)) {
+                    itemsIndexed(current) { index, row ->
+                        ListItem(
+                            leadingContent = {
+                                Checkbox(checked = row.selected, onCheckedChange = { on ->
+                                    rows = current.toMutableList().also { it[index] = row.copy(selected = on) }
+                                })
+                            },
+                            headlineContent = { Text(row.contact.name) },
+                            supportingContent = {
+                                Column {
+                                    val addr = listOf(row.contact.street, "${row.contact.postalCode} ${row.contact.city}".trim()).filter { it.isNotBlank() }.joinToString(", ")
+                                    if (addr.isNotBlank()) Text(addr)
+                                    val contact = listOf(row.contact.phone, row.contact.email).filter { it.isNotBlank() }.joinToString(" · ")
+                                    if (contact.isNotBlank()) Text(contact, style = MaterialTheme.typography.bodySmall)
+                                    if (row.duplicate) Text("schon in der Kundendatenbank", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                                }
+                            },
+                            modifier = Modifier.clickable { rows = current.toMutableList().also { it[index] = row.copy(selected = !row.selected) } }
+                        )
+                        HorizontalDivider()
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = { rows = null }, modifier = Modifier.weight(1f)) { Text("Abbrechen") }
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                val chosen = current.filter { it.selected }
+                                withContext(Dispatchers.IO) { chosen.forEach { app.database.customerDao().upsert(VCard.toCustomer(it.contact)) } }
+                                message = "${chosen.size} Kunden übernommen."
+                                rows = null
+                            }
+                        },
+                        enabled = selectedCount > 0,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("$selectedCount übernehmen") }
+                }
+            }
+        }
+    }
+}

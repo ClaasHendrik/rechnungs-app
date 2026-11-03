@@ -1,0 +1,176 @@
+package de.chc.rechnung.ui.legal
+
+/**
+ * German end-user legal texts (first-start consent, terms, privacy notice,
+ * imprint). DRAFT status: wording prepared for review by a lawyer (see the
+ * project doc "Rechnungs-App – Rechtliche Verantwortung & Disclaimer").
+ *
+ * When the reviewed wording arrives: replace the texts, set [IS_DRAFT] to
+ * false, fill [Provider] and raise [VERSION] — every user is then asked to
+ * confirm again on the next start.
+ *
+ * No business data of the app user is stored here; [Provider] is the seller
+ * of the app (placeholder until the seller's details are fixed).
+ */
+object LegalTexts {
+
+    /** Raise whenever the terms change in substance — users must confirm again. */
+    const val VERSION = 1
+
+    const val IS_DRAFT = true
+
+    const val DRAFT_NOTE = "ENTWURF – Texte werden vor dem Verkaufsstart rechtlich geprüft."
+
+    object Provider {
+        const val NAME = "[Name des Anbieters]"
+        const val ADDRESS = "[Anschrift des Anbieters]"
+        const val EMAIL = "[E-Mail des Anbieters]"
+        const val SECURITY_EMAIL = "[Sicherheitskontakt, z. B. security@…]"
+        const val SUPPORT_END = "[Ende des Supportzeitraums – wird vor Verkaufsstart festgelegt]"
+        const val COURT = "[Sitz des Anbieters]"
+    }
+
+    // ------------------------------------------------------------ first start
+
+    const val WELCOME_TITLE = "Willkommen"
+
+    const val WELCOME_TEXT =
+        "Ihre Daten bleiben auf diesem Gerät. Wir als Anbieter erhalten keine Kunden-, Rechnungs- oder " +
+            "Nutzungsdaten – kein Konto, keine Cloud, keine Analyse. Daraus folgt: Sie entscheiden über Ihre " +
+            "Daten, und Sie tragen die Verantwortung dafür."
+
+    const val CONFIRM_BUSINESS =
+        "Ich nutze die App ausschließlich für meine gewerbliche oder selbständige berufliche Tätigkeit " +
+            "(Unternehmer im Sinne von § 14 BGB)."
+
+    const val CONFIRM_TERMS =
+        "Ich habe die Nutzungsbedingungen einschließlich der Haftungsbegrenzung gelesen und akzeptiere sie."
+
+    const val CONFIRM_RESPONSIBILITY =
+        "Mir ist bewusst, dass ich selbst verantwortlich bin für: den Inhalt und die steuerliche Richtigkeit " +
+            "meiner Rechnungen, die gesetzliche Aufbewahrung, den Datenschutz gegenüber meinen Kunden, den Schutz " +
+            "dieses Geräts und regelmäßige Datensicherungen. Die App ist ein Werkzeug und ersetzt keine Steuer- " +
+            "oder Rechtsberatung."
+
+    // ------------------------------------------------------------ short notes in the app
+
+    const val NOTE_COMPANY_DATA =
+        "Sie sind für korrekte Pflichtangaben auf Ihren Rechnungen verantwortlich (z. B. Steuernummer, Hinweis nach § 19 UStG)."
+
+    const val NOTE_CUSTOMERS =
+        "Sie sind für die Daten Ihrer Kunden verantwortlich (DSGVO). Erfassen Sie nur, was Sie geschäftlich brauchen."
+
+    const val NOTE_BACKUP =
+        "Sichern Sie Ihre Daten regelmäßig – das liegt in Ihrer Verantwortung. Für Cloud-Ordner empfehlen wir ein " +
+            "Sicherungspasswort. Ist die Android-Systemsicherung auf dem Gerät eingeschaltet, sichert Android die " +
+            "App-Daten zusätzlich verschlüsselt in Ihrem Google-Konto."
+
+    const val WARN_UNENCRYPTED =
+        "Diese Sicherung ist nicht verschlüsselt. Jeder mit Zugriff auf den Speicherort kann Ihre Kunden- und Rechnungsdaten lesen."
+
+    const val NOTE_TAX_EXPORT =
+        "Die Datei enthält personenbezogene Daten Ihrer Kunden. Die Weitergabe erfolgt durch Sie."
+
+    const val NOTE_E_INVOICE =
+        "E-Rechnung: Die App erstellt PDF-Rechnungen. Für Kleinunternehmer nach § 19 UStG genügt das auch nach 2027. " +
+            "Ob für Sie eine E-Rechnungspflicht besteht, klären Sie bitte mit Ihrer Steuerberatung."
+
+    // ------------------------------------------------------------ documents
+
+    data class Doc(val id: String, val title: String, val body: String)
+
+    val TERMS = Doc(
+        "terms", "Nutzungsbedingungen",
+        """
+§ 1 Geltungsbereich
+(1) Diese Bedingungen gelten für die Nutzung dieser App von ${Provider.NAME}, ${Provider.ADDRESS} („Anbieter“).
+(2) Die App richtet sich ausschließlich an Unternehmer im Sinne von § 14 BGB mit Sitz in Deutschland. Mit der Bestätigung beim ersten Start versichert der Nutzer, Unternehmer zu sein.
+
+§ 2 Leistungsbeschreibung
+(1) Die App ist ein Werkzeug zum Erstellen, Verwalten und Exportieren von Rechnungen und Kundendaten auf dem Gerät des Nutzers.
+(2) Sämtliche Daten werden ausschließlich lokal auf dem Gerät des Nutzers gespeichert. Der Anbieter hat keinen Zugriff auf diese Daten und verarbeitet sie nicht.
+(3) Die App erzeugt Rechnungen im PDF-Format. Sie erzeugt keine E-Rechnungen im Sinne von § 14 Abs. 1 UStG (EN 16931).
+(4) Die App leistet keine Steuer-, Rechts- oder Buchhaltungsberatung. Vorlagen, Hinweise und Voreinstellungen sind unverbindliche Hilfen. Eine Zusicherung, dass die App bestimmte steuerliche oder handelsrechtliche Anforderungen (z. B. GoBD) im Einzelfall erfüllt, wird nicht abgegeben.
+
+§ 3 Pflichten des Nutzers
+Der Nutzer ist insbesondere selbst verantwortlich für
+a) die inhaltliche und steuerliche Richtigkeit seiner Rechnungen einschließlich der Pflichtangaben;
+b) die Erfüllung seiner Aufbewahrungs- und Dokumentationspflichten;
+c) die Einhaltung des Datenschutzrechts als Verantwortlicher für die von ihm erfassten personenbezogenen Daten;
+d) die Sicherung seiner Daten in angemessenen Abständen und die Sicherheit seines Geräts;
+e) die Auswahl und Nutzung von Speicherorten Dritter (z. B. Cloud-Dienste) und die Verträge mit deren Anbietern;
+f) das Einspielen bereitgestellter Updates.
+
+§ 4 Nutzungsrecht
+Der Nutzer erhält ein einfaches, nicht übertragbares Recht, die App für seine eigene unternehmerische Tätigkeit zu nutzen. Die Bedingungen des Vertriebsportals (z. B. Google Play) bleiben unberührt.
+
+§ 5 Updates und Support
+Der Anbieter stellt Sicherheitsupdates mindestens bis ${Provider.SUPPORT_END} kostenlos bereit. Ein Anspruch auf neue Funktionen besteht nicht.
+
+§ 6 Mängelansprüche (kostenpflichtige Version)
+Mängel sind unverzüglich nach Entdeckung in Textform mitzuteilen. Der Anbieter leistet zunächst Nacherfüllung durch Fehlerbehebung oder Bereitstellung einer neuen Version. Ansprüche wegen Mängeln verjähren in zwölf Monaten ab Bereitstellung; dies gilt nicht für Schadensersatzansprüche nach § 7 Abs. 1.
+
+§ 7 Haftung
+(1) Der Anbieter haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, nach dem Produkthaftungsgesetz sowie im Umfang einer übernommenen Garantie.
+(2) Bei einfacher Fahrlässigkeit haftet der Anbieter nur bei Verletzung einer wesentlichen Vertragspflicht (Pflicht, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags erst ermöglicht und auf deren Einhaltung der Nutzer regelmäßig vertrauen darf), und zwar begrenzt auf den bei Vertragsschluss vorhersehbaren, vertragstypischen Schaden.
+(3) Im Übrigen ist die Haftung ausgeschlossen.
+(4) Für den Verlust von Daten haftet der Anbieter nur in Höhe des Aufwands, der bei regelmäßiger und dem Risiko angemessener Datensicherung durch den Nutzer zur Wiederherstellung erforderlich gewesen wäre.
+(5) Für die kostenlose Version haftet der Anbieter nur bei Vorsatz und grober Fahrlässigkeit; Abs. 1 bleibt unberührt.
+(6) Die Haftungsbegrenzungen gelten auch für Mitarbeiter und Beauftragte des Anbieters.
+
+§ 8 Freistellung
+Der Nutzer stellt den Anbieter von Ansprüchen Dritter frei, die auf einer rechtswidrigen Nutzung der App oder einer Verletzung der Pflichten nach § 3 durch den Nutzer beruhen, soweit der Nutzer dies zu vertreten hat.
+
+§ 9 Schlussbestimmungen
+Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Gerichtsstand ist ${Provider.COURT}. Änderungen dieser Bedingungen werden in der App angezeigt und erfordern eine erneute Zustimmung.
+        """.trimIndent()
+    )
+
+    val PRIVACY = Doc(
+        "privacy", "Datenschutzhinweis",
+        """
+Kurzfassung
+Der Anbieter verarbeitet bei der Nutzung der App keine personenbezogenen Daten. Alle Kunden- und Rechnungsdaten werden ausschließlich auf Ihrem Gerät gespeichert. Die App besitzt keine Berechtigung für den Internetzugriff und enthält keine Analyse-, Werbe- oder Absturzberichts-Komponenten.
+
+Ihre Rolle
+Für die personenbezogenen Daten Ihrer Kunden sind Sie Verantwortlicher im Sinne von Art. 4 Nr. 7 DSGVO. Dazu gehören insbesondere die Information Ihrer Kunden, die Löschung nach Ablauf der Aufbewahrungsfristen und angemessene Sicherheitsmaßnahmen (z. B. Bildschirmsperre, verschlüsselte Datensicherung).
+
+Berechtigungen
+Kamera: nur auf Ihre Aktion, zum Abfotografieren von Papierrechnungen und Rechnungsvordrucken.
+Kontakte: nur wenn Sie „Aus Telefonkontakten übernehmen“ wählen; gelesen wird nur der ausgewählte Kontakt.
+Alle Verarbeitungen finden lokal auf dem Gerät statt.
+
+Drittanbieter, die Sie selbst nutzen
+(1) Google Play: Kauf, Download und Lizenzprüfung erfolgen über Google; dafür ist Google verantwortlich.
+(2) Android-Systemsicherung: Ist sie auf Ihrem Gerät aktiv, sichert Android die App-Daten verschlüsselt in Ihrem Google-Konto.
+(3) Speicherorte und Teilen: Wenn Sie Sicherungen oder Exporte in Cloud-Ordnern speichern oder per E-Mail versenden, gelten die Bedingungen des jeweiligen Anbieters.
+Der Anbieter der App erhält in keinem dieser Fälle Daten.
+
+Kontakt zum Anbieter
+Wenn Sie uns per E-Mail kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung der Anfrage (Art. 6 Abs. 1 lit. b bzw. f DSGVO) und löschen sie nach Abschluss, soweit keine Aufbewahrungspflicht besteht.
+Verantwortlicher: ${Provider.NAME}, ${Provider.ADDRESS}, ${Provider.EMAIL}
+Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO) sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.
+        """.trimIndent()
+    )
+
+    val IMPRINT = Doc(
+        "imprint", "Impressum / Anbieter",
+        """
+Anbieter dieser App
+${Provider.NAME}
+${Provider.ADDRESS}
+E-Mail: ${Provider.EMAIL}
+
+Sicherheitslücken melden
+${Provider.SECURITY_EMAIL}
+Gemeldete Schwachstellen werden geprüft und mit einem Update behoben.
+
+Sicherheitsupdates
+Kostenlos mindestens bis ${Provider.SUPPORT_END}.
+        """.trimIndent()
+    )
+
+    val ALL = listOf(TERMS, PRIVACY, IMPRINT)
+
+    fun byId(id: String): Doc? = ALL.firstOrNull { it.id == id }
+}

@@ -1,0 +1,200 @@
+package de.chc.rechnung.domain
+
+import androidx.room.withTransaction
+import de.chc.rechnung.data.AppDatabase
+import de.chc.rechnung.data.BusinessSettingsRepository
+import de.chc.rechnung.data.Invoice
+import de.chc.rechnung.data.InvoiceLineItem
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.InvoiceWithLineItems
+import de.chc.rechnung.data.Payment
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import java.time.LocalDate
+
+/**
+ * Coordinates the invoice + line-item DAOs with invoice-number reservation.
+ * Kept separate from the raw DAOs so screens never have to remember the
+ * "assign a number only on finalize, never touch a finalized invoice again"
+ * rule themselves.
+ */
+class InvoiceRepository(
+    private val db: AppDatabase,
+    private val settingsRepo: BusinessSettingsRepository
+) {
+    fun observeInvoices(): Flow<List<Invoice>> = db.invoiceDao().observeAll()
+
+    fun observeInvoiceWithLineItems(id: Long): Flow<InvoiceWithLineItems?> =
+        db.invoiceDao().observeWithLineItems(id)
+
+    suspend fun getInvoiceWithLineItems(id: Long): InvoiceWithLineItems? =
+        db.invoiceDao().getWithLineItems(id)
+
+    /**
+     * Creates or updates a DRAFT invoice and replaces its line items. Never
+     * touches invoiceNumber. Wrapped in a single DB transaction so a save is
+     * all-or-nothing — without this, a process death between the three
+     * underlying statements could leave a saved invoice with no line items.
+     */
+    suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long {
+        require(invoice.status == InvoiceStatus.DRAFT) { "saveDraft can only be used while status == DRAFT" }
+        return db.withTransaction {
+            val returned = db.invoiceDao().upsert(invoice)
+            // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
+            // returns the new row id). For an existing draft the id is the one we already have.
+            val id = if (invoice.id != 0L) invoice.id else returned
+            db.invoiceLineItemDao().deleteForInvoice(id)
+            db.invoiceLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(invoiceId = id, position = index) })
+            id
+        }
+    }
+
+    /**
+     * Locks the invoice: assigns the next number of the current year
+     * ("YYYY-NNN", see [InvoiceNumbers]), sets the invoice date to [today]
+     * (number year and invoice date always match), snapshots the current
+     * Kleinunternehmer setting and marks it FINALIZED. Finalized invoices are
+     * treated as immutable by the UI from this point on.
+     *
+     * The number is derived from the database inside the same transaction
+     * that stores the invoice (highest number of the year + 1, never below the
+     * counter in the settings), so it can neither be issued twice nor skipped.
+     */
+    suspend fun finalize(invoiceId: Long, today: LocalDate = LocalDate.now()): Invoice {
+        val settings = settingsRepo.settingsFlow.first()
+        val year = today.year
+        val series = settings.numberSeriesCode
+        val floor = settings.sequenceFloorFor(year)
+        val finalized = db.withTransaction {
+            val current = db.invoiceDao().getById(invoiceId) ?: error("Invoice $invoiceId not found")
+            check(current.status == InvoiceStatus.DRAFT) { "Only a draft invoice can be finalized" }
+            val customer = db.customerDao().getById(current.customerId)
+            check(!customer?.customerNumber.isNullOrBlank()) { "Customer number missing" }
+            val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
+            // A due date chosen in the draft keeps its distance to the invoice date.
+            val shift = java.time.temporal.ChronoUnit.DAYS.between(current.invoiceDate, today)
+            val result = current.copy(
+                invoiceNumber = InvoiceNumbers.format(year, seq, series),
+                invoiceYear = year,
+                invoiceSeq = seq,
+                numberSeries = series,
+                customerNumber = customer?.customerNumber,
+                invoiceDate = today,
+                firstDueDate = current.firstDueDate?.plusDays(shift),
+                status = InvoiceStatus.FINALIZED,
+                kleinunternehmerAtIssue = settings.isKleinunternehmer
+            )
+            db.invoiceDao().upsert(result)
+            result
+        }
+        settingsRepo.ensureCounterAtLeast(year, finalized.invoiceSeq!! + 1)
+        return finalized
+    }
+
+    /** The number the next finalize on [today] would assign (same rule as [finalize], nothing reserved). */
+    suspend fun previewNextNumber(today: LocalDate = LocalDate.now()): String {
+        val settings = settingsRepo.settingsFlow.first()
+        val floor = settings.sequenceFloorFor(today.year)
+        val series = settings.numberSeriesCode
+        return InvoiceNumbers.format(today.year, InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(today.year, series), floor), series)
+    }
+
+    /**
+     * Storno (cancellation) of a finalized invoice, as usual in Germany: a
+     * separate "Stornorechnung" with its own number from the same series,
+     * the same lines with negative quantities, and a reference to the
+     * original. The original keeps its number and is marked CANCELLED. Both
+     * documents carry status CANCELLED, so neither is counted in open items
+     * or totals (together they add up to zero). A correction is then made by
+     * duplicating the original. Returns the id of the Stornorechnung.
+     */
+    suspend fun cancelWithStornoInvoice(invoiceId: Long, today: LocalDate = LocalDate.now()): Long {
+        val settings = settingsRepo.settingsFlow.first()
+        val year = today.year
+        val series = settings.numberSeriesCode
+        val floor = settings.sequenceFloorFor(year)
+        val storno = db.withTransaction {
+            val source = db.invoiceDao().getWithLineItems(invoiceId) ?: error("Invoice $invoiceId not found")
+            val original = source.invoice
+            check(original.status == InvoiceStatus.FINALIZED && !original.isImported && !original.isStornoInvoice) { "Only a finalized invoice can be cancelled" }
+            val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
+            val stornoInvoice = original.copy(
+                id = 0,
+                invoiceNumber = InvoiceNumbers.format(year, seq, series),
+                invoiceYear = year,
+                invoiceSeq = seq,
+                numberSeries = series,
+                invoiceDate = today,
+                performanceDate = original.performanceDate ?: original.invoiceDate,
+                firstDueDate = today,
+                installmentCount = 1,
+                status = InvoiceStatus.CANCELLED,
+                cancelsInvoiceId = original.id,
+                notes = ""
+            )
+            val newId = db.invoiceDao().upsert(stornoInvoice)
+            db.invoiceLineItemDao().upsertAll(source.lineItems.map { it.copy(id = 0, invoiceId = newId, quantity = -it.quantity) })
+            db.invoiceDao().upsert(original.copy(status = InvoiceStatus.CANCELLED))
+            stornoInvoice.copy(id = newId)
+        }
+        settingsRepo.ensureCounterAtLeast(year, storno.invoiceSeq!! + 1)
+        return storno.id
+    }
+
+    /**
+     * A finalized invoice is never deleted (that would silently create a gap
+     * in the legally relevant numbering) — it is cancelled instead, keeping
+     * its number and a record that it was voided. Only DRAFT invoices can be
+     * deleted outright.
+     */
+    suspend fun cancel(invoiceId: Long) {
+        cancelWithStornoInvoice(invoiceId)
+    }
+
+    suspend fun deleteDraft(invoice: Invoice) {
+        check(invoice.status == InvoiceStatus.DRAFT) { "Only a draft invoice can be deleted; finalized invoices must be cancelled instead" }
+        db.invoiceDao().delete(invoice)
+    }
+
+    // ------------------------------------------------------------ payments
+
+    fun observePayments(invoiceId: Long): Flow<List<Payment>> = db.paymentDao().observeForInvoice(invoiceId)
+
+    suspend fun addPayment(invoiceId: Long, amount: Double, date: LocalDate, note: String) {
+        db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = amount, date = date, note = note))
+    }
+
+    suspend fun deletePayment(payment: Payment) = db.paymentDao().delete(payment)
+
+    // --------------------------------------------------------- duplication
+
+    /**
+     * Creates a new DRAFT invoice by copying an existing invoice's customer,
+     * template, discount, tax-relevance, delivery address, notes and line
+     * items — everything except its number/status/payments — so the user
+     * lands directly in a normal, fully editable draft rather than an extra
+     * confirmation step. Only the date fields default to [newDate] (today,
+     * unless specified) since that is virtually always the one thing that
+     * needs to change for a repeat order; every other field stays editable
+     * like any other draft.
+     */
+    suspend fun duplicateAsDraft(sourceInvoiceId: Long, newDate: LocalDate = LocalDate.now()): Long? {
+        val source = db.invoiceDao().getWithLineItems(sourceInvoiceId) ?: return null
+        val draft = source.invoice.copy(
+            id = 0,
+            invoiceNumber = null,
+            invoiceYear = null,
+            invoiceSeq = null,
+            status = InvoiceStatus.DRAFT,
+            invoiceDate = newDate,
+            performanceDate = newDate,
+            // Same payment term as the original, counted from the new date.
+            firstDueDate = newDate.plusDays(source.invoice.paymentTermsDays.toLong()),
+            isImported = false, importedGrossTotal = null, attachmentPath = null,
+            numberSeries = "", customerNumber = null, cancelsInvoiceId = null
+        )
+        // A Stornorechnung has negative quantities; its copy is meant as a normal invoice again.
+        val copiedLines = source.lineItems.map { it.copy(id = 0, invoiceId = 0, quantity = if (source.invoice.isStornoInvoice) -it.quantity else it.quantity) }
+        return saveDraft(draft, copiedLines)
+    }
+}

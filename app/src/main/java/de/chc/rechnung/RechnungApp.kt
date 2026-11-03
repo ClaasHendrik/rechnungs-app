@@ -1,0 +1,20 @@
+package de.chc.rechnung
+
+import android.app.Application
+import de.chc.rechnung.data.AppDatabase
+import de.chc.rechnung.data.BusinessSettingsRepository
+import de.chc.rechnung.domain.InvoiceRepository
+
+/**
+ * Simple hand-rolled dependency container (no Hilt/Dagger) — the object
+ * graph here is tiny (one database, one settings store, one derived
+ * repository) so a DI framework would add more ceremony than it saves.
+ * ViewModels read what they need from `(application as RechnungApp)`.
+ */
+class RechnungApp : Application() {
+
+    /** Not cached here: a backup restore closes and replaces the database (see AppDatabase.closeAndReset). */
+    val database: AppDatabase get() = AppDatabase.getInstance(this)
+    val settingsRepository: BusinessSettingsRepository by lazy { BusinessSettingsRepository(this) }
+    val invoiceRepository: InvoiceRepository get() = InvoiceRepository(database, settingsRepository)
+}

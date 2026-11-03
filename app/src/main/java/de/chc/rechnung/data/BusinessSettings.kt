@@ -1,0 +1,319 @@
+package de.chc.rechnung.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
+
+private val Context.dataStore by preferencesDataStore(name = "business_settings")
+
+/**
+ * The business's own master data: who is issuing the invoice, whether the
+ * §19 UStG Kleinunternehmer rule applies, and the invoice-numbering scheme.
+ * Stored as simple key/value Preferences (DataStore) since it is always a
+ * single row, unlike customers/products/invoices which live in Room.
+ */
+data class BusinessSettings(
+    val businessName: String = "",
+    val ownerName: String = "",
+    val street: String = "",
+    /** Own house number (separate field since 0.6.1). */
+    val houseNumber: String = "",
+    val postalCode: String = "",
+    val city: String = "",
+    val country: String = "Deutschland",
+    val email: String = "",
+    val phone: String = "",
+    val taxNumber: String = "",
+    val vatId: String = "",
+    val iban: String = "",
+    val bic: String = "",
+    val bankName: String = "",
+    val isKleinunternehmer: Boolean = true,
+    val defaultPaymentTermsDays: Int = 14,
+    /** Legacy (≤ 0.5.0): free prefix. No longer used for new numbers, kept so old backups still load. */
+    val invoiceNumberPrefix: String = "",
+    /**
+     * Floor for the next running number in [numberSequenceYear] (YYYY-NNN scheme).
+     * In another year the series starts at 1. The actual next number is never
+     * below highest-issued-number-of-the-year + 1 (see InvoiceRepository.finalize).
+     */
+    val nextInvoiceSequence: Int = 1,
+    /** Legacy (≤ 0.5.0) digit count; the YYYY-NNN scheme always uses at least 3 digits. */
+    val invoiceNumberDigits: Int = 4,
+    /** Year that [nextInvoiceSequence] refers to; 0 = not set yet. */
+    val numberSequenceYear: Int = 0,
+    // --- Texts used by the form layout (Formular-Layout, modelled on the paper invoice) ---
+    /** Label printed in front of the phone number, e.g. "Tel./WhatsApp". */
+    val phoneLabel: String = "Tel.",
+    /** Optional extra line in the letterhead, e.g. opening hours. */
+    val headerExtraLine: String = "",
+    /** Account holder printed with the bank details (if different from the business name). */
+    val accountHolder: String = "",
+    val introText: String = DEFAULT_INTRO_TEXT,
+    val closingText: String = DEFAULT_CLOSING_TEXT,
+    /** Bottom-right line on the invoice, e.g. for signing on delivery. Empty = not printed. */
+    val confirmationText: String = DEFAULT_CONFIRMATION_TEXT,
+    /** Number series of THIS device: "" on the main device (2027-001), "B", "C" … on further devices (2027-B-001). */
+    val numberSeriesCode: String = ""
+) {
+    /** "Waldweg 1" for printing. */
+    val streetLine: String get() = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
+
+    companion object {
+        const val DEFAULT_INTRO_TEXT = "Für geliefertes Holz berechne ich Ihnen wie folgt:"
+        const val DEFAULT_CLOSING_TEXT = "Danke für Ihren Auftrag.\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen."
+        const val DEFAULT_CONFIRMATION_TEXT = "Betrag erhalten. / Lieferung erhalten."
+    }
+
+    /** Counter floor for [year]: the stored value if it belongs to that year, otherwise 1. */
+    fun sequenceFloorFor(year: Int): Int = if (numberSequenceYear == year) nextInvoiceSequence.coerceAtLeast(1) else 1
+
+    /** The next invoice number as it will most likely be issued (e.g. "2027-001"), without consuming it. */
+    fun previewNextInvoiceNumber(year: Int = java.time.LocalDate.now().year): String =
+        de.chc.rechnung.domain.InvoiceNumbers.format(year, sequenceFloorFor(year), numberSeriesCode)
+
+    /** The legally required note for the invoice footer, if any. */
+    fun kleinunternehmerNote(): String? =
+        if (isKleinunternehmer) "Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet." else null
+}
+
+class BusinessSettingsRepository(private val context: Context) {
+
+    private object Keys {
+        val businessName = stringPreferencesKey("businessName")
+        val ownerName = stringPreferencesKey("ownerName")
+        val street = stringPreferencesKey("street")
+        val houseNumber = stringPreferencesKey("houseNumber")
+        val numberSeriesCode = stringPreferencesKey("numberSeriesCode")
+        val postalCode = stringPreferencesKey("postalCode")
+        val city = stringPreferencesKey("city")
+        val country = stringPreferencesKey("country")
+        val email = stringPreferencesKey("email")
+        val phone = stringPreferencesKey("phone")
+        val taxNumber = stringPreferencesKey("taxNumber")
+        val vatId = stringPreferencesKey("vatId")
+        val iban = stringPreferencesKey("iban")
+        val bic = stringPreferencesKey("bic")
+        val bankName = stringPreferencesKey("bankName")
+        val isKleinunternehmer = booleanPreferencesKey("isKleinunternehmer")
+        val defaultPaymentTermsDays = intPreferencesKey("defaultPaymentTermsDays")
+        val invoiceNumberPrefix = stringPreferencesKey("invoiceNumberPrefix")
+        val nextInvoiceSequence = intPreferencesKey("nextInvoiceSequence")
+        val invoiceNumberDigits = intPreferencesKey("invoiceNumberDigits")
+        val numberSequenceYear = intPreferencesKey("numberSequenceYear")
+        val phoneLabel = stringPreferencesKey("phoneLabel")
+        val headerExtraLine = stringPreferencesKey("headerExtraLine")
+        val accountHolder = stringPreferencesKey("accountHolder")
+        val introText = stringPreferencesKey("introText")
+        val closingText = stringPreferencesKey("closingText")
+        val confirmationText = stringPreferencesKey("confirmationText")
+        val formTemplatesSeeded = booleanPreferencesKey("formTemplatesSeeded")
+    }
+
+    val settingsFlow: Flow<BusinessSettings> = context.dataStore.data.map { prefs ->
+        // Up to 0.6.0 street and house number were one field: split once on reading until saved again.
+        val (street, houseNumber) = prefs[Keys.houseNumber]?.let { (prefs[Keys.street] ?: "") to it }
+            ?: de.chc.rechnung.domain.Address.split(prefs[Keys.street] ?: "")
+        BusinessSettings(
+            businessName = prefs[Keys.businessName] ?: "",
+            ownerName = prefs[Keys.ownerName] ?: "",
+            street = street,
+            houseNumber = houseNumber,
+            numberSeriesCode = prefs[Keys.numberSeriesCode] ?: "",
+            postalCode = prefs[Keys.postalCode] ?: "",
+            city = prefs[Keys.city] ?: "",
+            country = prefs[Keys.country] ?: "Deutschland",
+            email = prefs[Keys.email] ?: "",
+            phone = prefs[Keys.phone] ?: "",
+            taxNumber = prefs[Keys.taxNumber] ?: "",
+            vatId = prefs[Keys.vatId] ?: "",
+            iban = prefs[Keys.iban] ?: "",
+            bic = prefs[Keys.bic] ?: "",
+            bankName = prefs[Keys.bankName] ?: "",
+            isKleinunternehmer = prefs[Keys.isKleinunternehmer] ?: true,
+            defaultPaymentTermsDays = prefs[Keys.defaultPaymentTermsDays] ?: 14,
+            invoiceNumberPrefix = prefs[Keys.invoiceNumberPrefix] ?: "",
+            nextInvoiceSequence = prefs[Keys.nextInvoiceSequence] ?: 1,
+            invoiceNumberDigits = prefs[Keys.invoiceNumberDigits] ?: 4,
+            numberSequenceYear = prefs[Keys.numberSequenceYear] ?: 0,
+            phoneLabel = prefs[Keys.phoneLabel] ?: "Tel.",
+            headerExtraLine = prefs[Keys.headerExtraLine] ?: "",
+            accountHolder = prefs[Keys.accountHolder] ?: "",
+            introText = prefs[Keys.introText] ?: BusinessSettings.DEFAULT_INTRO_TEXT,
+            closingText = prefs[Keys.closingText] ?: BusinessSettings.DEFAULT_CLOSING_TEXT,
+            confirmationText = prefs[Keys.confirmationText] ?: BusinessSettings.DEFAULT_CONFIRMATION_TEXT
+        )
+    }
+
+    suspend fun save(settings: BusinessSettings) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.businessName] = settings.businessName
+            prefs[Keys.ownerName] = settings.ownerName
+            prefs[Keys.street] = settings.street
+            prefs[Keys.houseNumber] = settings.houseNumber
+            prefs[Keys.numberSeriesCode] = settings.numberSeriesCode
+            prefs[Keys.postalCode] = settings.postalCode
+            prefs[Keys.city] = settings.city
+            prefs[Keys.country] = settings.country
+            prefs[Keys.email] = settings.email
+            prefs[Keys.phone] = settings.phone
+            prefs[Keys.taxNumber] = settings.taxNumber
+            prefs[Keys.vatId] = settings.vatId
+            prefs[Keys.iban] = settings.iban
+            prefs[Keys.bic] = settings.bic
+            prefs[Keys.bankName] = settings.bankName
+            prefs[Keys.isKleinunternehmer] = settings.isKleinunternehmer
+            prefs[Keys.defaultPaymentTermsDays] = settings.defaultPaymentTermsDays
+            prefs[Keys.invoiceNumberPrefix] = settings.invoiceNumberPrefix
+            prefs[Keys.nextInvoiceSequence] = settings.nextInvoiceSequence
+            prefs[Keys.invoiceNumberDigits] = settings.invoiceNumberDigits
+            prefs[Keys.numberSequenceYear] = settings.numberSequenceYear
+            prefs[Keys.phoneLabel] = settings.phoneLabel
+            prefs[Keys.headerExtraLine] = settings.headerExtraLine
+            prefs[Keys.accountHolder] = settings.accountHolder
+            prefs[Keys.introText] = settings.introText
+            prefs[Keys.closingText] = settings.closingText
+            prefs[Keys.confirmationText] = settings.confirmationText
+        }
+    }
+
+    // ------------------------------------------------------------ legal consent (first start)
+
+    /** Version of the terms the user confirmed at first start (0 = never). Stored locally and in backups. */
+    val consentVersionFlow: Flow<Int> = context.dataStore.data.map { it[intPreferencesKey("legalConsentVersion")] ?: 0 }
+
+    /** When and to which text version the user agreed, e.g. "2026-11-20T09:14 (Fassung 1)"; null = never. */
+    val consentInfoFlow: Flow<String?> = context.dataStore.data.map { prefs ->
+        val v = prefs[intPreferencesKey("legalConsentVersion")] ?: 0
+        val at = prefs[stringPreferencesKey("legalConsentAt")]
+        if (v == 0 || at == null) null else "$at (Fassung $v)"
+    }
+
+    /** Records the three first-start confirmations (business user, terms, own responsibility) for [version]. */
+    suspend fun saveConsent(version: Int, at: java.time.LocalDateTime = java.time.LocalDateTime.now()) {
+        context.dataStore.edit { prefs ->
+            prefs[intPreferencesKey("legalConsentVersion")] = version
+            prefs[stringPreferencesKey("legalConsentAt")] = at.withSecond(0).withNano(0).toString()
+            prefs[booleanPreferencesKey("legalBusinessUserConfirmed")] = true
+        }
+    }
+
+    /** Generic one-time flag: returns true if [flag] was already set, then sets it. */
+    suspend fun markOnce(flag: String): Boolean {
+        var already = false
+        val key = booleanPreferencesKey(flag)
+        context.dataStore.edit { prefs ->
+            already = prefs[key] == true
+            prefs[key] = true
+        }
+        return already
+    }
+
+    /** One-time flag: the two templates modelled on the paper invoice were created (see DefaultTemplates). */
+    suspend fun markFormTemplatesSeeded(): Boolean {
+        var already = false
+        context.dataStore.edit { prefs ->
+            already = prefs[Keys.formTemplatesSeeded] == true
+            prefs[Keys.formTemplatesSeeded] = true
+        }
+        return already
+    }
+
+    /** Counter floor for [year] (see [BusinessSettings.sequenceFloorFor]). */
+    suspend fun sequenceFloorFor(year: Int): Int = settingsFlow.first().sequenceFloorFor(year)
+
+    /**
+     * Moves the counter to at least ([year], [next]) — never backwards: a later
+     * year always wins, in the same year the higher number wins.
+     */
+    suspend fun ensureCounterAtLeast(year: Int, next: Int) {
+        context.dataStore.edit { prefs ->
+            val curYear = prefs[Keys.numberSequenceYear] ?: 0
+            val curNext = prefs[Keys.nextInvoiceSequence] ?: 1
+            when {
+                year > curYear -> { prefs[Keys.numberSequenceYear] = year; prefs[Keys.nextInvoiceSequence] = next }
+                year == curYear && next > curNext -> prefs[Keys.nextInvoiceSequence] = next
+            }
+        }
+    }
+
+    /** (year, next running number) as stored; year 0 = not set yet. */
+    suspend fun currentCounter(): Pair<Int, Int> {
+        val prefs = context.dataStore.data.first()
+        return (prefs[Keys.numberSequenceYear] ?: 0) to (prefs[Keys.nextInvoiceSequence] ?: 1)
+    }
+
+    // ------------------------------------------------------------ backup / restore
+
+    /**
+     * Every stored key with its type, sorted by name (stable output, so an
+     * unchanged settings store always produces the same JSON — the automatic
+     * backup uses that to skip days without changes). Generic on purpose:
+     * settings added in later versions are carried along without touching
+     * this code.
+     */
+    suspend fun exportRaw(): JSONObject {
+        val prefs = context.dataStore.data.first().asMap()
+        val out = JSONObject()
+        for ((key, value) in prefs.entries.sortedBy { it.key.name }) {
+            val entry = JSONObject()
+            when (value) {
+                is Boolean -> entry.put("t", "b").put("v", value)
+                is Int -> entry.put("t", "i").put("v", value)
+                is Long -> entry.put("t", "l").put("v", value)
+                is Float -> entry.put("t", "f").put("v", value.toDouble())
+                is Double -> entry.put("t", "d").put("v", value)
+                is String -> entry.put("t", "s").put("v", value)
+                is Set<*> -> entry.put("t", "ss").put("v", JSONArray(value.map { it.toString() }.sorted()))
+                else -> continue
+            }
+            out.put(key.name, entry)
+        }
+        return out
+    }
+
+    /** Replaces ALL settings with the content of [json] (see [exportRaw]). */
+    suspend fun importRaw(json: JSONObject) {
+        context.dataStore.edit { prefs ->
+            prefs.clear()
+            for (name in json.keys()) {
+                val entry = json.optJSONObject(name) ?: continue
+                when (entry.optString("t")) {
+                    "b" -> prefs[booleanPreferencesKey(name)] = entry.getBoolean("v")
+                    "i" -> prefs[intPreferencesKey(name)] = entry.getInt("v")
+                    "l" -> prefs[longPreferencesKey(name)] = entry.getLong("v")
+                    "f" -> prefs[floatPreferencesKey(name)] = entry.getDouble("v").toFloat()
+                    "d" -> prefs[doublePreferencesKey(name)] = entry.getDouble("v")
+                    "s" -> prefs[stringPreferencesKey(name)] = entry.getString("v")
+                    "ss" -> {
+                        val arr = entry.getJSONArray("v")
+                        prefs[stringSetPreferencesKey(name)] = (0 until arr.length()).map { arr.getString(it) }.toSet()
+                    }
+                }
+            }
+        }
+    }
+
+    /** Forgets the stored counter (after deleting the practice data, or when the device's number series changes). */
+    suspend fun resetCounter() {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.numberSequenceYear] = 0
+            prefs[Keys.nextInvoiceSequence] = 1
+        }
+    }
+
+    suspend fun currentNextSequence(): Int = context.dataStore.data.first()[Keys.nextInvoiceSequence] ?: 1
+}

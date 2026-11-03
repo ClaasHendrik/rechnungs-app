@@ -1,0 +1,78 @@
+package de.chc.rechnung.print
+
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.InvoiceTemplate
+import kotlinx.coroutines.flow.first
+import java.io.ByteArrayOutputStream
+
+/** Assembles everything needed to draw one stored invoice (used by the preview and the Steuerberater export). */
+object InvoiceRenderDataLoader {
+
+    suspend fun load(app: RechnungApp, invoiceId: Long): Pair<InvoiceTemplate, InvoiceRenderData>? {
+        val withItems = app.invoiceRepository.getInvoiceWithLineItems(invoiceId) ?: return null
+        val invoice = withItems.invoice
+        val customer = app.database.customerDao().getById(invoice.customerId) ?: return null
+        val template = app.database.invoiceTemplateDao().getById(invoice.templateId) ?: return null
+        val business = app.settingsRepository.settingsFlow.first()
+        // Finalized and cancelled invoices keep the setting they were issued with.
+        val effectiveKleinunternehmer = if (invoice.status != InvoiceStatus.DRAFT) invoice.kleinunternehmerAtIssue else business.isKleinunternehmer
+        val original = invoice.cancelsInvoiceId?.let { app.database.invoiceDao().getById(it) }
+        val categories = app.database.attributeCategoryDao().getAll()
+        val optionsByCategory = app.database.attributeOptionDao().getAll().groupBy { it.categoryId }
+        val data = InvoiceRenderData(
+            invoiceNumberOrDraftLabel = invoice.invoiceNumber ?: "ENTWURF",
+            invoiceDate = invoice.invoiceDate,
+            performanceDate = invoice.performanceDate,
+            paymentTermsDays = invoice.paymentTermsDays,
+            customer = customer,
+            lineItems = withItems.lineItems,
+            business = business,
+            kleinunternehmer = effectiveKleinunternehmer,
+            discountPercent = invoice.discountPercent,
+            taxRelevant = invoice.taxRelevant,
+            deliveryAddressEnabled = invoice.deliveryAddressEnabled,
+            deliveryName = invoice.deliveryName,
+            deliveryStreet = invoice.deliveryStreet,
+            deliveryPostalCode = invoice.deliveryPostalCode,
+            deliveryCity = invoice.deliveryCity,
+            attributeCategories = categories,
+            attributeOptionsByCategory = optionsByCategory,
+            paymentType = invoice.paymentType,
+            installmentCount = invoice.installmentCount,
+            installmentInterval = invoice.installmentInterval,
+            firstDueDate = invoice.firstDueDate,
+            isDraft = invoice.status == InvoiceStatus.DRAFT,
+            stornoOfNumber = original?.invoiceNumber ?: invoice.cancelsInvoiceId?.let { "?" },
+            stornoOfDate = original?.invoiceDate,
+            customerNumber = (invoice.customerNumber ?: customer.customerNumber)?.takeIf { it.isNotBlank() },
+            deliveryHouseNumber = invoice.deliveryHouseNumber
+        )
+        return template to data
+    }
+
+    /**
+     * Template for a PDF that leaves the device (save, share, e-mail, tax export):
+     * always a complete invoice on white paper (D16). An overlay ("Papier-Vordruck
+     * ausfüllen") only prints the entries without letterhead and table, which is
+     * useless for the customer — so the plain-paper form layout is used instead.
+     */
+    suspend fun pdfTemplate(app: RechnungApp, template: InvoiceTemplate): InvoiceTemplate {
+        if (template.mode != de.chc.rechnung.data.TemplateMode.OVERLAY_ON_BLANK) return template
+        val all = app.database.invoiceTemplateDao().observeAll().first()
+        return all.firstOrNull { it.mode == de.chc.rechnung.data.TemplateMode.FORM_LAYOUT }
+            ?: all.firstOrNull { it.mode == de.chc.rechnung.data.TemplateMode.FULL_LAYOUT }
+            ?: InvoiceTemplate(name = "Komplette Rechnung", mode = de.chc.rechnung.data.TemplateMode.FORM_LAYOUT)
+    }
+
+    /** The invoice as PDF bytes, always as a complete invoice (see [pdfTemplate]). */
+    suspend fun renderPdf(app: RechnungApp, invoiceId: Long): ByteArray? {
+        val (template, data) = load(app, invoiceId) ?: return null
+        val doc = InvoicePdfRenderer.render(pdfTemplate(app, template), data)
+        return try {
+            ByteArrayOutputStream().also { doc.writeTo(it) }.toByteArray()
+        } finally {
+            doc.close()
+        }
+    }
+}

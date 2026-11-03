@@ -1,0 +1,81 @@
+package de.chc.rechnung.data
+
+/**
+ * The tax treatment that can apply to a single invoice line item.
+ * Rates reflect current German VAT law (§12 UStG) plus the two special
+ * cases relevant to a small consulting/freelance business.
+ */
+enum class TaxRateType(val label: String, val rate: Double) {
+    STANDARD("19% Regelsteuersatz", 0.19),
+    REDUCED("7% ermäßigter Steuersatz", 0.07),
+    ZERO("0% steuerfrei (§4 UStG)", 0.0),
+    REVERSE_CHARGE("0% – Steuerschuldnerschaft des Leistungsempfängers (§13b UStG)", 0.0);
+
+    companion object {
+        fun default() = STANDARD
+    }
+}
+
+/**
+ * Describes the customer's VAT situation, which drives which tax rates make
+ * sense for that customer and whether the reverse-charge note is required.
+ */
+enum class CustomerTaxStatus(val label: String) {
+    DOMESTIC_PRIVATE("Privatperson (Inland)"),
+    DOMESTIC_BUSINESS("Unternehmen (Inland)"),
+    EU_BUSINESS_REVERSE_CHARGE("Unternehmen (EU, Reverse-Charge mit USt-IdNr.)"),
+    EU_PRIVATE("Privatperson (EU-Ausland)"),
+    NON_EU("Kunde außerhalb der EU")
+}
+
+/** Whether a template is used to overlay a pre-printed paper form, or to print a complete invoice from scratch. */
+enum class TemplateMode(val label: String) {
+    OVERLAY_ON_BLANK("Druck auf vorgedrucktes Formular (Vordruck)"),
+    FULL_LAYOUT("Vollständiges Layout (eigenes Design)"),
+    /** Complete invoice on plain paper in the style of the paper invoice form (letterhead, "Kunde:", Menge/Sorte table, closing texts). */
+    FORM_LAYOUT("Formular-Layout (wie Papiervorlage, auf Normalpapier)")
+}
+
+enum class InvoiceStatus {
+    DRAFT,
+    FINALIZED,
+    CANCELLED
+}
+
+/** Every placeable field in an overlay template. Each maps to one [de.chc.rechnung.data.FieldPosition]. */
+enum class TemplateField(val label: String) {
+    INVOICE_NUMBER("Rechnungsnummer"),
+    INVOICE_DATE("Rechnungsdatum"),
+    PERFORMANCE_DATE("Leistungsdatum"),
+    SENDER_LINE("Absenderzeile (klein, über Empfängeradresse)"),
+    CUSTOMER_NAME("Kundenname"),
+    CUSTOMER_NUMBER("Kundennummer"),
+    CUSTOMER_ADDRESS("Kundenadresse (Straße/PLZ/Ort)"),
+    DELIVERY_ADDRESS("Lieferadresse (nur falls abweichend gepflegt)"),
+    PAYMENT_TERMS("Zahlungsziel"),
+    SUBTOTAL("Zwischensumme (netto)"),
+    DISCOUNT("Rabatt"),
+    TAX_AMOUNT("Steuerbetrag"),
+    TOTAL("Gesamtbetrag"),
+    TAX_NOTE("Steuerhinweis (§19 UStG / Reverse Charge)"),
+    BANK_DETAILS("Bankverbindung"),
+    LINE_ITEMS_TABLE("Positionstabelle (Startpunkt)"),
+    INVOICE_DATE_SHORT("Rechnungsdatum ohne Jahr (TT.MM)"),
+    INVOICE_NUMBER_SHORT("Rechnungsnr. ohne Jahr (001)"),
+    INVOICE_NUMBER_COMPACT("Rechnungsnr. kurz (27-001)")
+}
+
+
+/** How an invoice is to be paid — one value for the whole invoice, printed on it. */
+enum class PaymentType(val label: String, val printed: String) {
+    TRANSFER("Überweisung", "Überweisung"),
+    CASH("Bar", "Barzahlung"),
+    OTHER("Sonstiges", "Sonstige")
+}
+
+/** Spacing of installments when an invoice is paid in more than one rate. */
+enum class InstallmentInterval(val label: String, val adjective: String) {
+    WEEKLY("wöchentlich", "wöchentlichen"),
+    BIWEEKLY("14-tägig", "zweiwöchentlichen"),
+    MONTHLY("monatlich", "monatlichen")
+}

@@ -1,0 +1,166 @@
+package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.IconButton
+import de.chc.rechnung.ui.components.FilterChip
+import de.chc.rechnung.ui.components.Switch
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.domain.TaxAdvisorExport
+import de.chc.rechnung.print.InvoiceRenderDataLoader
+import de.chc.rechnung.ui.ShareHelper
+import de.chc.rechnung.ui.rechnungApp
+import kotlinx.coroutines.launch
+import java.io.File
+import java.text.NumberFormat
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val taxEur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun TaxAdvisorExportScreen(onBack: () -> Unit) {
+    val app = rechnungApp()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val presets = remember { TaxAdvisorExport.presets() }
+    val presetNames = listOf("Letzter Monat", "Letztes Quartal", "Dieses Jahr", "Letztes Jahr")
+    var selectedPreset by remember { mutableIntStateOf(1) }
+    var from by remember { mutableStateOf(presets[1].from) }
+    var to by remember { mutableStateOf(presets[1].to) }
+    var includePdfs by remember { mutableStateOf(true) }
+    var onlyTaxRelevant by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var all by remember { mutableStateOf<List<TaxAdvisorExport.InvoiceBundle>?>(null) }
+    LaunchedEffect(Unit) { all = TaxAdvisorExport.loadAll(app) }
+
+    val dFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+    val period = remember(selectedPreset, from, to) {
+        if (selectedPreset in presets.indices && presets[selectedPreset].from == from && presets[selectedPreset].to == to) presets[selectedPreset]
+        else TaxAdvisorExport.Period(from, to, "${from}_bis_${to}")
+    }
+    val options = TaxAdvisorExport.Options(includePdfs = includePdfs, onlyTaxRelevant = onlyTaxRelevant)
+    val summary = remember(all, period, onlyTaxRelevant) { all?.let { TaxAdvisorExport.summarize(it, period, options) } }
+
+    suspend fun build(): File {
+        val file = ShareHelper.cacheFile(context, TaxAdvisorExport.fileName(period))
+        TaxAdvisorExport.writeZip(app, period, options, file) { id -> InvoiceRenderDataLoader.renderPdf(app, id) }
+        return file
+    }
+
+    val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            busy = true
+            message = runCatching { val f = build(); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ShareHelper.copyTo(context, f, uri) }; "Gespeichert: ${f.name}" }
+                .getOrElse { "Export fehlgeschlagen: ${it.message}" }
+            busy = false
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Export für Steuerberater") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
+            )
+        }
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                "Eine ZIP-Datei mit Rechnungsausgangsliste, Positionen, Zahlungseingängen und Summen (CSV, öffnet in Excel) " +
+                    "sowie allen Rechnungen als PDF.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_TAX_EXPORT)
+            Text("Zeitraum", fontWeight = FontWeight.Bold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                presetNames.forEachIndexed { i, label ->
+                    FilterChip(
+                        selected = selectedPreset == i,
+                        onClick = { selectedPreset = i; from = presets[i].from; to = presets[i].to },
+                        label = { Text(label) }
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.weight(1f)) { DatePickerField("Von", from, enabled = !busy) { from = it; selectedPreset = -1 } }
+                Box(Modifier.weight(1f)) { DatePickerField("Bis", to, enabled = !busy) { to = it; selectedPreset = -1 } }
+            }
+            if (to.isBefore(from)) Text("„Bis“ liegt vor „Von“.", color = MaterialTheme.colorScheme.error)
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Rechnungen als PDF beifügen", Modifier.weight(1f))
+                Switch(checked = includePdfs, onCheckedChange = { includePdfs = it })
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Nur steuerrelevante Rechnungen")
+                    Text(
+                        "Standard: aus – alle Rechnungen kommen in den Export, mit Spalte „Steuerrelevant“. " +
+                            "Weglassen nur nach Absprache mit dem Steuerberater.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Switch(checked = onlyTaxRelevant, onCheckedChange = { onlyTaxRelevant = it })
+            }
+
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("${period.from.format(dFmt)} – ${period.to.format(dFmt)}", fontWeight = FontWeight.Bold)
+                    if (summary == null) Text("Wird berechnet …")
+                    else {
+                        Text("${summary.invoiceCount} Rechnungen · Brutto (ohne Stornos) ${taxEur.format(summary.grossTotal)}")
+                        Text("${summary.paymentCount} Zahlungseingänge im Zeitraum")
+                        if (summary.excludedNotTaxRelevant > 0) Text("${summary.excludedNotTaxRelevant} als nicht steuerrelevant markierte Rechnung(en) werden weggelassen.", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+
+            val canExport = !busy && !to.isBefore(from) && summary != null
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { saveLauncher.launch(TaxAdvisorExport.fileName(period)) }, enabled = canExport, modifier = Modifier.weight(1f)) {
+                    Text("Als Datei speichern")
+                }
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            busy = true
+                            runCatching {
+                                val f = build()
+                                ShareHelper.share(context, f, "application/zip", "Rechnungsdaten ${period.from.format(dFmt)} – ${period.to.format(dFmt)}",
+                                    "Anbei die Rechnungsdaten für den Zeitraum ${period.from.format(dFmt)} bis ${period.to.format(dFmt)}.")
+                            }.onFailure { message = "Export fehlgeschlagen: ${it.message}" }
+                            busy = false
+                        }
+                    },
+                    enabled = canExport, modifier = Modifier.weight(1f)
+                ) { Text("Per E-Mail senden") }
+            }
+            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            Text(
+                "DATEV-Format ist noch nicht enthalten – falls der Steuerberater es braucht, bitte nachfragen, welcher Kontenrahmen (SKR03/SKR04) gilt.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}

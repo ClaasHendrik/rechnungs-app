@@ -1,0 +1,226 @@
+package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.IconButton
+import de.chc.rechnung.ui.components.Checkbox
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import de.chc.rechnung.BuildConfig
+import de.chc.rechnung.R
+import de.chc.rechnung.ui.legal.LegalTexts
+import de.chc.rechnung.ui.rechnungApp
+import kotlinx.coroutines.launch
+
+// ------------------------------------------------------------------ first start
+
+/**
+ * Shown once before the app can be used (and again whenever [LegalTexts.VERSION]
+ * is raised): three explicit confirmations, stored with date and text version.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ConsentScreen(onAccepted: () -> Unit) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    var business by remember { mutableStateOf(false) }
+    var terms by remember { mutableStateOf(false) }
+    var responsibility by remember { mutableStateOf(false) }
+    var showDoc by remember { mutableStateOf<LegalTexts.Doc?>(null) }
+
+    Surface(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier.widthIn(max = 720.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(LegalTexts.WELCOME_TITLE, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                if (LegalTexts.IS_DRAFT) DraftBanner()
+                Text(LegalTexts.WELCOME_TEXT, style = MaterialTheme.typography.bodyLarge)
+                ConsentCheck(business, { business = it }, LegalTexts.CONFIRM_BUSINESS)
+                ConsentCheck(terms, { terms = it }, LegalTexts.CONFIRM_TERMS)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OutlinedButton(onClick = { showDoc = LegalTexts.TERMS }) { Text("Nutzungsbedingungen lesen") }
+                    OutlinedButton(onClick = { showDoc = LegalTexts.PRIVACY }) { Text("Datenschutzhinweis") }
+                }
+                ConsentCheck(responsibility, { responsibility = it }, LegalTexts.CONFIRM_RESPONSIBILITY)
+                Button(
+                    onClick = {
+                        scope.launch {
+                            app.settingsRepository.saveConsent(LegalTexts.VERSION)
+                            onAccepted()
+                        }
+                    },
+                    enabled = business && terms && responsibility,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                ) { Text("Weiter") }
+                Text(
+                    "Ihre Bestätigung wird mit Datum und Textfassung nur auf diesem Gerät gespeichert (und in Ihren Datensicherungen).",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
+    showDoc?.let { doc ->
+        AlertDialog(
+            onDismissRequest = { showDoc = null },
+            title = { Text(doc.title) },
+            text = { Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) { Text(doc.body, style = MaterialTheme.typography.bodySmall) } },
+            confirmButton = { TextButton(onClick = { showDoc = null }) { Text("Schließen") } }
+        )
+    }
+}
+
+@Composable
+private fun ConsentCheck(checked: Boolean, onChange: (Boolean) -> Unit, text: String) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Checkbox(checked = checked, onCheckedChange = onChange)
+        Spacer(Modifier.width(8.dp))
+        Text(text, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+fun DraftBanner() {
+    Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.small) {
+        Text(LegalTexts.DRAFT_NOTE, Modifier.padding(10.dp), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** Small grey info line used next to the places where a responsibility arises. */
+@Composable
+fun InfoNote(text: String, modifier: Modifier = Modifier, warning: Boolean = false) {
+    if (de.chc.rechnung.ui.components.LocalScreenshotMode.current) return
+    Text(
+        text,
+        modifier = modifier,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (warning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+// ------------------------------------------------------------------ "Rechtliches & Über die App"
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LegalScreen(onBack: () -> Unit, onOpenDoc: (String) -> Unit) {
+    val app = rechnungApp()
+    val consent by app.settingsRepository.consentInfoFlow.collectAsState(initial = null)
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text("Rechtliches & Über die App") },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } }
+        )
+    }) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (LegalTexts.IS_DRAFT) DraftBanner()
+            LegalTexts.ALL.forEach { doc -> LegalNavCard(doc.title, null) { onOpenDoc(doc.id) } }
+            LegalNavCard("Open-Source-Lizenzen", "Verwendete Bibliotheken und ihre Lizenzen") { onOpenDoc("licenses") }
+            HorizontalDivider(Modifier.padding(vertical = 6.dp))
+            Text("Über die App", fontWeight = FontWeight.Bold)
+            Text("Version ${BuildConfig.VERSION_NAME}")
+            Text("Sicherheitsupdates: kostenlos mindestens bis ${LegalTexts.Provider.SUPPORT_END}", style = MaterialTheme.typography.bodySmall)
+            Text("Sicherheitslücken melden: ${LegalTexts.Provider.SECURITY_EMAIL}", style = MaterialTheme.typography.bodySmall)
+            Text(
+                "Ihre Bestätigung beim ersten Start: " + (consent ?: "noch nicht erteilt"),
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+                "Datenhaltung: Alle Daten liegen nur auf diesem Gerät. Die App hat keine Internetberechtigung und überträgt nichts an den Anbieter.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            HorizontalDivider(Modifier.padding(vertical = 6.dp))
+            Text("Tastenkürzel (mit Tastatur)", fontWeight = FontWeight.Bold)
+            SHORTCUT_HELP.forEach { (keys, what) ->
+                Row {
+                    Text(keys, Modifier.width(150.dp), fontWeight = FontWeight.Medium)
+                    Text(what)
+                }
+            }
+        }
+    }
+}
+
+val SHORTCUT_HELP = listOf(
+    "Strg + S" to "Speichern",
+    "Strg + N" to "Neu (Rechnung, Kunde, Produkt – je nach Liste)",
+    "Strg + P" to "Vorschau / Drucken",
+    "Strg + F" to "Suchen",
+    "Esc" to "Zurück / Detail schließen",
+    "Enter" to "Nächstes Feld",
+    "Strg + Enter" to "Nächstes Feld (in mehrzeiligen Feldern)",
+    "Tab / Umschalt + Tab" to "Nächstes / vorheriges Feld"
+)
+
+@Composable
+private fun LegalNavCard(title: String, subtitle: String?, onClick: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.Bold)
+                subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+            Icon(Icons.Filled.ChevronRight, contentDescription = null)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LegalDocScreen(docId: String, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val doc = LegalTexts.byId(docId)
+    val title = doc?.title ?: "Open-Source-Lizenzen"
+    val body = doc?.body ?: remember { licensesText(context) }
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text(title) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } }
+        )
+    }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState())) {
+            if (doc != null && LegalTexts.IS_DRAFT) { DraftBanner(); Spacer(Modifier.height(10.dp)) }
+            SelectionContainer {
+                Text(body, style = MaterialTheme.typography.bodyMedium, lineHeight = if (doc == null) 16.sp else 22.sp)
+            }
+        }
+    }
+}
+
+private val LIBRARIES = listOf(
+    "AndroidX (Core, Activity, Lifecycle, Navigation, Room, DataStore, WorkManager, DocumentFile) – Google LLC",
+    "Jetpack Compose (UI, Material 3, Material Icons) – Google LLC",
+    "Kotlin Standard Library – JetBrains s.r.o.",
+    "kotlinx.coroutines – JetBrains s.r.o.",
+    "Guava ListenableFuture (über WorkManager) – Google LLC"
+)
+
+private fun licensesText(context: android.content.Context): String {
+    val apache = runCatching { context.resources.openRawResource(R.raw.apache_license_2_0).bufferedReader().use { it.readText() } }.getOrDefault("")
+    return buildString {
+        append("Diese App verwendet folgende Open-Source-Bibliotheken, alle unter der Apache License, Version 2.0:\n\n")
+        LIBRARIES.forEach { append("• ").append(it).append('\n') }
+        append("\n").append(apache)
+    }
+}

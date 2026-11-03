@@ -1,0 +1,321 @@
+package de.chc.rechnung.domain.backup
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.documentfile.provider.DocumentFile
+import de.chc.rechnung.BuildConfig
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.domain.BackupManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+/**
+ * Creating, writing and restoring backups.
+ *
+ * A backup always contains everything: the database file, all settings and the
+ * app's own files (scans of imported invoices, Vordruck photos). It is written
+ *  1. as a local copy in app-private storage (last [LOCAL_KEEP] kept) — protects
+ *     against mistakes, not against losing the phone, and
+ *  2. to the target the user picked (a folder: last [TARGET_KEEP] kept; or one
+ *     file that is overwritten — e.g. on Google Drive, which keeps old versions).
+ *
+ * Restoring REPLACES all data (no merging — merging two data sets could create
+ * duplicate invoice numbers). Before that a safety copy of the current data is
+ * stored locally, and the invoice counter never goes backwards.
+ */
+object BackupService {
+    const val DB_NAME = "rechnungen.db"
+    const val LOCAL_DIR = "backups"
+    const val LOCAL_KEEP = 5
+    const val TARGET_KEEP = 10
+    const val FILE_PREFIX = "RechnungsApp_Backup_"
+    const val SAFETY_PREFIX = "Sicherheitskopie_vor_Wiederherstellung_"
+
+    /** Top-level entries of filesDir that are never part of a backup. */
+    private val SKIP_TOP_LEVEL = setOf("datastore", LOCAL_DIR, "restore_tmp", "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")
+
+    private val mutex = Mutex()
+    private val nameFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm")
+
+    // ------------------------------------------------------------- collect
+
+    suspend fun collect(app: RechnungApp): BackupContents = withContext(Dispatchers.IO) {
+        val db = app.database
+        // Write everything from the WAL into the main file, so copying that one file is complete.
+        db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+        val dbBytes = app.getDatabasePath(DB_NAME).readBytes()
+
+        val settings = app.settingsRepository.settingsFlow.first()
+        val invoices = db.invoiceDao().observeAll().first()
+        val finalized = invoices.filter { it.status != InvoiceStatus.DRAFT && !it.isImported }
+        val manifest = BackupManifest(
+            formatVersion = BackupArchive.FORMAT_VERSION,
+            createdAt = LocalDateTime.now().withNano(0).toString(),
+            appVersion = BuildConfig.VERSION_NAME,
+            dbVersion = db.openHelper.readableDatabase.version,
+            customers = db.customerDao().observeAll().first().size,
+            invoices = invoices.size,
+            finalizedInvoices = finalized.size,
+            lastInvoiceNumber = finalized.lastIssued()?.invoiceNumber,
+            nextInvoiceSequence = settings.nextInvoiceSequence,
+            nextInvoiceYear = settings.numberSequenceYear
+        )
+        BackupContents(
+            manifest = manifest,
+            database = dbBytes,
+            settingsJson = app.settingsRepository.exportRaw().toString(),
+            files = collectFiles(app.filesDir),
+            readableJson = runCatching { BackupManager.buildBackupJson(app) }.getOrNull()
+        )
+    }
+
+    private fun collectFiles(root: File): Map<String, ByteArray> {
+        val out = sortedMapOf<String, ByteArray>()
+        root.listFiles()?.filter { it.name !in SKIP_TOP_LEVEL }?.forEach { top ->
+            top.walkTopDown().filter { it.isFile }.forEach { f ->
+                out[f.relativeTo(root).invariantSeparatorsPath] = f.readBytes()
+            }
+        }
+        return out
+    }
+
+    fun fileName(encrypted: Boolean, now: LocalDateTime = LocalDateTime.now()): String =
+        FILE_PREFIX + now.format(nameFmt) + if (encrypted) ".rabk" else ".zip"
+
+    fun mimeType(fileName: String): String = if (fileName.endsWith(".zip")) "application/zip" else "application/octet-stream"
+
+    /** The bytes as they are stored (encrypted if a password is set). */
+    fun encode(contents: BackupContents, password: String?): ByteArray {
+        val zip = BackupArchive.write(contents)
+        return if (password.isNullOrEmpty()) zip else BackupArchive.encrypt(zip, password)
+    }
+
+    // ------------------------------------------------------------- run
+
+    sealed class RunResult {
+        data object Unchanged : RunResult()
+        data class Done(val fileName: String, val target: String?) : RunResult()
+        data class Failed(val message: String) : RunResult()
+    }
+
+    /**
+     * One backup run. Without [force] nothing is written when the data is
+     * unchanged since the last successful run (daily automatic backup).
+     */
+    suspend fun run(app: RechnungApp, force: Boolean): RunResult = mutex.withLock {
+        val config = BackupConfig(app)
+        val now = System.currentTimeMillis()
+        try {
+            val contents = collect(app)
+            val hash = BackupArchive.fingerprint(contents)
+            if (!force && hash == config.lastHash) {
+                config.recordUnchanged(now)
+                return@withLock RunResult.Unchanged
+            }
+            val password = config.password
+            val name = fileName(encrypted = password != null)
+            val bytes = encode(contents, password)
+            withContext(Dispatchers.IO) { saveLocal(app, name, bytes) }
+            val target = config.targetUri
+            val kind = config.targetKind
+            if (target != null && kind != null) {
+                try {
+                    withContext(Dispatchers.IO) { writeToTarget(app, kind, target, name, bytes) }
+                } catch (e: Exception) {
+                    val msg = "Backup-Ziel nicht erreichbar (${e.message ?: e.javaClass.simpleName}). Lokale Kopie wurde gespeichert."
+                    config.recordError(msg, now)
+                    return@withLock RunResult.Failed(msg)
+                }
+            }
+            config.recordSuccess(hash, now, name)
+            RunResult.Done(name, if (target != null) config.targetLabel else null)
+        } catch (e: Exception) {
+            val msg = "Backup fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}"
+            config.recordError(msg, now)
+            RunResult.Failed(msg)
+        }
+    }
+
+    fun localDir(context: Context): File = File(context.filesDir, LOCAL_DIR).apply { mkdirs() }
+
+    private fun saveLocal(context: Context, name: String, bytes: ByteArray) {
+        File(localDir(context), name).writeBytes(bytes)
+        prune(localDir(context).listFiles()?.filter { it.name.startsWith(FILE_PREFIX) }.orEmpty(), LOCAL_KEEP)
+    }
+
+    private fun prune(files: List<File>, keep: Int) {
+        files.sortedByDescending { it.name }.drop(keep).forEach { it.delete() }
+    }
+
+    /** Local backups and safety copies, newest first. */
+    fun listLocalBackups(context: Context): List<File> =
+        localDir(context).listFiles()?.filter { it.isFile && (it.name.startsWith(FILE_PREFIX) || it.name.startsWith(SAFETY_PREFIX)) }
+            ?.sortedByDescending { it.lastModified() }.orEmpty()
+
+    private fun writeToTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri, name: String, bytes: ByteArray) {
+        val resolver = context.contentResolver
+        when (kind) {
+            BackupConfig.TargetKind.FILE -> {
+                val out = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull() ?: resolver.openOutputStream(uri, "w")
+                (out ?: error("Datei kann nicht geschrieben werden")).use { it.write(bytes) }
+            }
+            BackupConfig.TargetKind.FOLDER -> {
+                val dir = DocumentFile.fromTreeUri(context, uri) ?: error("Ordner nicht gefunden")
+                if (!dir.canWrite()) error("keine Schreibberechtigung für den Ordner")
+                val file = dir.createFile(mimeType(name), name) ?: error("Datei konnte nicht angelegt werden")
+                (resolver.openOutputStream(file.uri, "w") ?: error("Datei kann nicht geschrieben werden")).use { it.write(bytes) }
+                val ours = dir.listFiles().filter { f ->
+                    val n = f.name.orEmpty()
+                    n.startsWith(FILE_PREFIX) && (n.endsWith(".zip") || n.endsWith(".rabk"))
+                }
+                ours.sortedByDescending { it.name.orEmpty() }.drop(TARGET_KEEP).forEach { it.delete() }
+            }
+        }
+    }
+
+    /** Display name of a picked folder or file, for the settings screen. */
+    fun describeTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri): String = runCatching {
+        when (kind) {
+            BackupConfig.TargetKind.FOLDER -> DocumentFile.fromTreeUri(context, uri)?.name
+            BackupConfig.TargetKind.FILE -> context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+        }
+    }.getOrNull() ?: uri.lastPathSegment.orEmpty()
+
+    // ------------------------------------------------------------- restore
+
+    sealed class Inspection {
+        data object NeedsPassword : Inspection()
+        data object WrongPassword : Inspection()
+        data class Invalid(val message: String) : Inspection()
+        data class Ok(val contents: BackupContents) : Inspection()
+    }
+
+    fun inspect(bytes: ByteArray, password: String?): Inspection {
+        if (BackupArchive.looksLikeLegacyJson(bytes)) {
+            return Inspection.Invalid(
+                "Das ist eine JSON-Sicherung aus einer älteren App-Version (bis 0.4.0). Diese Dateien sind nur eine " +
+                    "lesbare Kopie und können nicht automatisch wiederhergestellt werden. Wiederherstellen geht mit " +
+                    "Backups ab Version 0.5.0 (.zip oder .rabk)."
+            )
+        }
+        val zip = if (BackupArchive.isEncrypted(bytes)) {
+            if (password.isNullOrEmpty()) return Inspection.NeedsPassword
+            try {
+                BackupArchive.decrypt(bytes, password)
+            } catch (e: BackupArchive.WrongPasswordException) {
+                return Inspection.WrongPassword
+            } catch (e: Exception) {
+                return Inspection.Invalid(e.message ?: "Backup-Datei beschädigt.")
+            }
+        } else bytes
+        return try {
+            Inspection.Ok(BackupArchive.read(zip))
+        } catch (e: Exception) {
+            Inspection.Invalid(e.message ?: "Die Datei ist kein Backup der Rechnungs-App.")
+        }
+    }
+
+    /** What is on the device right now — compared with the backup before restoring. */
+    suspend fun currentManifest(app: RechnungApp): BackupManifest = withContext(Dispatchers.IO) {
+        val db = app.database
+        val invoices = db.invoiceDao().observeAll().first()
+        val finalized = invoices.filter { it.status != InvoiceStatus.DRAFT && !it.isImported }
+        BackupManifest(
+            formatVersion = BackupArchive.FORMAT_VERSION,
+            createdAt = LocalDateTime.now().withNano(0).toString(),
+            appVersion = BuildConfig.VERSION_NAME,
+            dbVersion = db.openHelper.readableDatabase.version,
+            customers = db.customerDao().observeAll().first().size,
+            invoices = invoices.size,
+            finalizedInvoices = finalized.size,
+            lastInvoiceNumber = finalized.lastIssued()?.invoiceNumber,
+            nextInvoiceSequence = app.settingsRepository.currentCounter().second,
+            nextInvoiceYear = app.settingsRepository.currentCounter().first
+        )
+    }
+
+    /** Can this app version open the backup's database? (Room migrates older ones, not newer ones.) */
+    fun isCompatible(app: RechnungApp, manifest: BackupManifest): Boolean =
+        manifest.dbVersion <= app.database.openHelper.readableDatabase.version
+
+    /**
+     * Replaces all data with [contents]. Afterwards the database is closed —
+     * the caller must restart the app process (see ui RestartHelper).
+     * Returns the name of the safety copy made beforehand.
+     */
+    suspend fun restore(app: RechnungApp, contents: BackupContents): String = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            // 1. Safety copy of the current state (local, unencrypted, app-private).
+            val safetyName = SAFETY_PREFIX + LocalDateTime.now().format(nameFmt) + ".zip"
+            File(localDir(app), safetyName).writeBytes(BackupArchive.write(collect(app)))
+            prune(localDir(app).listFiles()?.filter { it.name.startsWith(SAFETY_PREFIX) }.orEmpty(), 3)
+
+            // 2. Settings — but the invoice counter never goes back.
+            val (yearBefore, nextBefore) = app.settingsRepository.currentCounter()
+            app.settingsRepository.importRaw(JSONObject(contents.settingsJson))
+            if (yearBefore > 0) app.settingsRepository.ensureCounterAtLeast(yearBefore, nextBefore)
+
+            // 3. App files: remove ours, write the backup's.
+            app.filesDir.listFiles()?.filter { it.name !in SKIP_TOP_LEVEL }?.forEach { it.deleteRecursively() }
+            for ((path, data) in contents.files) {
+                val target = File(app.filesDir, path)
+                if (!target.canonicalPath.startsWith(app.filesDir.canonicalPath + File.separator)) continue
+                target.parentFile?.mkdirs()
+                target.writeBytes(data)
+            }
+
+            // 4. Database file.
+            de.chc.rechnung.data.AppDatabase.closeAndReset()
+            val dbFile = app.getDatabasePath(DB_NAME)
+            for (suffix in listOf("", "-wal", "-shm", "-journal")) File(dbFile.path + suffix).delete()
+            dbFile.parentFile?.mkdirs()
+            dbFile.writeBytes(contents.database)
+            fixFilePaths(dbFile, app.filesDir)
+            safetyName
+        }
+    }
+
+    /**
+     * Stored file paths are absolute. On another phone (or another Android
+     * user) the app's files folder can have a different path — point them to
+     * this device's folder.
+     */
+    private fun fixFilePaths(dbFile: File, filesDir: File) {
+        val db = runCatching { SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE) }.getOrNull() ?: return
+        try {
+            for ((table, column) in listOf("invoices" to "attachmentPath", "invoice_templates" to "backgroundImagePath")) {
+                runCatching {
+                    val updates = mutableListOf<Pair<Long, String>>()
+                    db.rawQuery("SELECT id, $column FROM $table WHERE $column IS NOT NULL", null).use { c ->
+                        while (c.moveToNext()) {
+                            val old = c.getString(1)
+                            val relative = old.substringAfter("/files/", "")
+                            if (relative.isNotEmpty()) {
+                                val fixed = File(filesDir, relative).path
+                                if (fixed != old) updates += c.getLong(0) to fixed
+                            }
+                        }
+                    }
+                    for ((id, path) in updates) db.execSQL("UPDATE $table SET $column = ? WHERE id = ?", arrayOf<Any>(path, id))
+                }
+            }
+        } finally {
+            db.close()
+        }
+    }
+}
+
+/** The most recently issued invoice: highest year + running number, older-format numbers by id. */
+private fun List<de.chc.rechnung.data.Invoice>.lastIssued() =
+    maxWithOrNull(compareBy({ it.invoiceYear ?: 0 }, { it.invoiceSeq ?: 0 }, { it.id }))

@@ -1,0 +1,149 @@
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
+}
+
+// Release signing: keystore.properties in the project root (never part of the source ZIP).
+// Format: storeFile=/path/to/chc-release.p12, storePassword=…, keyAlias=chc-release, keyPassword=…
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply { if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) } }
+
+android {
+    namespace = "de.chc.rechnung"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "de.chc.rechnung"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 9
+        versionName = "0.6.1"
+        // Preset data for the first user (customer list, see domain/PresetCustomers). Empty in the marketable version.
+        buildConfigField("String", "PRESET", "\"loechner\"")
+
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+    }
+
+    signingConfigs {
+        create("release") {
+            if (keystorePropsFile.exists()) {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (keystorePropsFile.exists()) signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.maxHeapSize = "3g"
+                it.systemProperty("roborazzi.test.record", "true")
+            }
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+// Room schema snapshots are also test assets, so migrations can be checked with MigrationTestHelper.
+// (Robolectric reads the merged debug assets, hence the debug source set; release builds do not contain them.)
+android.sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
+
+// Room writes a JSON snapshot of every database version here. Keep the folder
+// in the project: it documents each schema and lets migrations be tested.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2024.09.02")
+    implementation(composeBom)
+    androidTestImplementation(composeBom)
+
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.4")
+    implementation("androidx.activity:activity-compose:1.9.1")
+
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+
+    implementation("androidx.navigation:navigation-compose:2.7.7")
+
+    // Room (local SQLite persistence)
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
+
+    // DataStore for business/app settings
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // Daily automatic backup in the background
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // Writing backups into a folder the user picked (Storage Access Framework)
+    implementation("androidx.documentfile:documentfile:1.0.1")
+
+    // Kotlin coroutines
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    // Unit + screenshot tests (Robolectric/Roborazzi). Run: ./gradlew testDebugUnitTest
+    testImplementation(composeBom)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("androidx.test:core-ktx:1.6.1")
+    testImplementation("androidx.test.ext:junit-ktx:1.2.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.work:work-testing:2.9.1")
+    testImplementation("androidx.room:room-testing:2.6.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.26.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.26.0")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+}
+
+// Robolectric downloads its Android runtime jars itself; use the Google mirror of Maven Central.
+// Screenshots for the Kurzanleitung/Handbuch land in build/guide-shots (see GuideScreenshotsTest).
+tasks.withType<Test>().configureEach {
+    systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+    systemProperty("shots.dir", rootProject.file("build/guide-shots").absolutePath)
+    forkEvery = 1
+}

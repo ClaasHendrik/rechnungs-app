@@ -1,0 +1,447 @@
+package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.IconButton
+import de.chc.rechnung.ui.components.FilterChip
+import de.chc.rechnung.ui.components.FloatingActionButton
+
+import androidx.compose.foundation.clickable
+import de.chc.rechnung.ui.components.OutlinedTextField
+import de.chc.rechnung.domain.PriceMatrix
+import de.chc.rechnung.domain.CatalogCategories
+import de.chc.rechnung.data.BusinessSettings
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.data.AttributeJson
+import de.chc.rechnung.data.AttributeValue
+import de.chc.rechnung.data.Product
+import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.domain.AttributeFormatter
+import de.chc.rechnung.domain.TaxCalculator
+import de.chc.rechnung.ui.components.AttributeValuesEditor
+import de.chc.rechnung.ui.rechnungApp
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.util.Locale
+
+private val eurFmt = NumberFormat.getCurrencyInstance(Locale.GERMANY)
+
+/** Whether the product's price field represents net (as stored) or a target gross/customer-facing price that net gets back-calculated from. UI-only — [Product] always stores net. */
+private enum class ProductPriceEntryMode { NET, GROSS }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ProductsScreen(
+    onOpenProduct: (Long) -> Unit,
+    onOpenCategories: () -> Unit,
+    onOpenBasisdaten: () -> Unit = {},
+    selectedId: Long? = null,
+    /** Set when the list was opened from another screen (e.g. Optionen → Basisdaten): shows ← in the title bar (D26). */
+    onBack: (() -> Unit)? = null
+) {
+    val app = rechnungApp()
+    val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
+    val allOptions by app.database.attributeOptionDao().observeAll().collectAsState(initial = emptyList())
+    val optionsByCategory = remember(allOptions) { allOptions.groupBy { it.categoryId } }
+    val settings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
+    var priceMode by remember { mutableStateOf(ProductPriceEntryMode.GROSS) }
+    var showMatrixAsList by remember { mutableStateOf(false) }
+
+    // The price list follows the catalogs automatically (see PriceMatrix.sync).
+    LaunchedEffect(allOptions, categories) { PriceMatrix.sync(app.database) }
+
+    val axes = remember(categories, allOptions) {
+        val wood = CatalogCategories.find(categories, CatalogCategories.WOOD_TYPE)
+        val quality = CatalogCategories.find(categories, CatalogCategories.QUALITY)
+        val delivery = CatalogCategories.find(categories, CatalogCategories.DELIVERY_OPTION)
+        if (wood == null || quality == null || delivery == null) null else PriceMatrix.Axes(
+            wood, quality, delivery,
+            optionsByCategory[wood.id].orEmpty(), optionsByCategory[quality.id].orEmpty(), optionsByCategory[delivery.id].orEmpty()
+        )
+    }
+    val matrixProducts = remember(products, axes) {
+        if (axes == null) emptyMap() else products.mapNotNull { p -> PriceMatrix.keyOf(p, axes)?.let { it to p } }.toMap()
+    }
+    val otherProducts = remember(products, axes) {
+        if (axes == null) products else products.filter { PriceMatrix.keyOf(it, axes) == null }
+    }
+    val matrixReady = axes != null && axes.combinations > 0
+    val kleinunternehmer = settings.isKleinunternehmer
+    val missing = matrixProducts.values.count { it.defaultUnitPriceNet <= 0.0 }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Produkte") },
+                navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+                actions = {
+                    IconButton(onClick = onOpenCategories) { Icon(Icons.Filled.Tune, contentDescription = "Merkmale/Kategorien verwalten") }
+                }
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { onOpenProduct(0L) }) { Icon(Icons.Filled.Add, contentDescription = "Weitere Position anlegen") }
+        }
+    ) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+            item {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Preismatrix", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                    if (!matrixReady) {
+                        Text(
+                            "Legen Sie unter Basisdaten Holzarten, Qualitäten und Lieferarten an – jede Kombination erscheint dann hier automatisch, und Sie tragen nur noch den Preis ein.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        OutlinedButton(onClick = onOpenBasisdaten) { Text("Zu den Basisdaten") }
+                    } else {
+                        Text(
+                            if (kleinunternehmer) "Preis je Einheit eintippen — wird sofort gespeichert. (Kleinunternehmer: ohne Umsatzsteuer.)"
+                            else "Preis je Einheit eintippen — wird sofort gespeichert.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        if (!kleinunternehmer) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Preise als:", style = MaterialTheme.typography.bodySmall)
+                                FilterChip(selected = priceMode == ProductPriceEntryMode.GROSS, onClick = { priceMode = ProductPriceEntryMode.GROSS }, label = { Text("Brutto (Endpreis)") })
+                                FilterChip(selected = priceMode == ProductPriceEntryMode.NET, onClick = { priceMode = ProductPriceEntryMode.NET }, label = { Text("Netto") })
+                            }
+                        }
+                        if (missing > 0) {
+                            Text("Noch ohne Preis: $missing", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+            if (matrixReady && axes != null) {
+                items(axes.woods, key = { "wood-${it.id}" }) { wood ->
+                    PriceMatrixCard(
+                        wood = wood, axes = axes, products = matrixProducts,
+                        mode = if (kleinunternehmer) ProductPriceEntryMode.NET else priceMode,
+                        kleinunternehmer = kleinunternehmer,
+                        onPriceChange = { product, net -> app.database.productDao().upsert(product.copy(defaultUnitPriceNet = net)) }
+                    )
+                }
+                item {
+                    TextButton(onClick = { showMatrixAsList = !showMatrixAsList }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                        Text(if (showMatrixAsList) "Einzelansicht der Matrix ausblenden" else "Matrix-Einträge einzeln bearbeiten (Einheit, Steuersatz)")
+                    }
+                }
+                if (showMatrixAsList) {
+                    items(matrixProducts.values.sortedBy { it.name.lowercase() }, key = { "m-${it.id}" }) { product ->
+                        ProductListRow(product, categories, optionsByCategory, product.id == selectedId) { onOpenProduct(product.id) }
+                    }
+                }
+            }
+            item {
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Weitere Positionen", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Alles außerhalb der Matrix, z. B. Anfahrt, Anzündholz, Sägen vor Ort — mit + anlegen.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+            if (otherProducts.isEmpty()) {
+                item { Text("Noch keine weiteren Positionen.", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium) }
+            } else {
+                items(otherProducts, key = { "o-${it.id}" }) { product ->
+                    ProductListRow(product, categories, optionsByCategory, product.id == selectedId) { onOpenProduct(product.id) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProductListRow(
+    product: Product,
+    categories: List<de.chc.rechnung.data.AttributeCategory>,
+    optionsByCategory: Map<Long, List<de.chc.rechnung.data.AttributeOption>>,
+    selected: Boolean = false,
+    onClick: () -> Unit
+) {
+    val values = remember(product.attributeValuesJson) { AttributeJson.decode(product.attributeValuesJson) }
+    val summary = AttributeFormatter.compactSummary(values, categories, optionsByCategory)
+        .takeUnless { AttributeFormatter.isCoveredBy(product.name, it) }.orEmpty()
+    ListItem(
+        headlineContent = { Text(product.name) },
+        supportingContent = {
+            Text(
+                listOf("${eurFmt.format(product.defaultUnitPriceNet)} netto / ${product.unit}", product.defaultTaxRate.label, summary)
+                    .filter { it.isNotBlank() }.joinToString(" · ")
+            )
+        },
+        colors = if (selected) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
+        modifier = Modifier.clickable(onClick = onClick)
+    )
+    HorizontalDivider()
+}
+
+/** One card per wood type: rows = qualities, columns = delivery options, each cell an editable price. */
+@Composable
+private fun PriceMatrixCard(
+    wood: de.chc.rechnung.data.AttributeOption,
+    axes: PriceMatrix.Axes,
+    products: Map<PriceMatrix.Key, Product>,
+    mode: ProductPriceEntryMode,
+    kleinunternehmer: Boolean,
+    onPriceChange: suspend (Product, Double) -> Unit
+) {
+    val unit = axes.qualities.firstNotNullOfOrNull { q -> axes.deliveries.firstNotNullOfOrNull { d -> products[PriceMatrix.Key(wood.id, q.id, d.id)] } }?.unit ?: "Ster"
+    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("${wood.label} · € je $unit", fontWeight = FontWeight.Bold)
+            // Column headings may wrap onto up to 3 lines (D25), e.g. "Lieferung bis 10 km";
+            // all headings share the height of the longest so the price rows stay aligned.
+            val headerLines = axes.deliveries.maxOfOrNull { d -> ((d.label.length + 11) / 12).coerceIn(1, 3) } ?: 1
+            val headerHeight = (headerLines * 18 + 4).dp
+            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.Top) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.height(headerHeight))
+                    axes.qualities.forEach { q ->
+                        Box(Modifier.height(56.dp).width(92.dp), contentAlignment = Alignment.CenterStart) {
+                            Text(q.label, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+                axes.deliveries.forEach { d ->
+                    Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.height(headerHeight).width(104.dp), contentAlignment = Alignment.BottomStart) {
+                            Text(d.label, style = MaterialTheme.typography.labelMedium, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                        axes.qualities.forEach { q ->
+                            val product = products[PriceMatrix.Key(wood.id, q.id, d.id)]
+                            if (product == null) {
+                                Box(Modifier.height(56.dp).width(104.dp), contentAlignment = Alignment.Center) { Text("…") }
+                            } else {
+                                PriceCell(product, mode, kleinunternehmer, onPriceChange)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PriceCell(product: Product, mode: ProductPriceEntryMode, kleinunternehmer: Boolean, onPriceChange: suspend (Product, Double) -> Unit) {
+    val scope = rememberCoroutineScope()
+    fun display(net: Double): String {
+        if (net <= 0.0) return ""
+        val value = if (mode == ProductPriceEntryMode.GROSS) TaxCalculator.grossFromNet(BigDecimal.valueOf(net), product.defaultTaxRate, kleinunternehmer) else BigDecimal.valueOf(net)
+        return String.format(Locale.GERMANY, "%.2f", value)
+    }
+    // Local text, keyed by product + mode only: typing isn't overwritten by the database echoing the saved value back.
+    var text by remember(product.id, mode) { mutableStateOf(display(product.defaultUnitPriceNet)) }
+    OutlinedTextField(
+        value = text,
+        onValueChange = { input ->
+            text = input
+            val entered = de.chc.rechnung.domain.Amounts.parse(input) ?: if (input.isBlank()) 0.0 else return@OutlinedTextField
+            val net = if (mode == ProductPriceEntryMode.GROSS) TaxCalculator.netFromGross(BigDecimal.valueOf(entered), product.defaultTaxRate, kleinunternehmer).toDouble() else entered
+            scope.launch { onPriceChange(product, net) }
+        },
+        placeholder = { Text("Preis") },
+        singleLine = true,
+        isError = text.isBlank(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = Modifier.width(104.dp).height(56.dp)
+    )
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    var loaded by remember { mutableStateOf(false) }
+
+    var name by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    var unit by remember { mutableStateOf("Stück") }
+    var priceText by remember { mutableStateOf("0,00") }
+    var priceEntryMode by remember { mutableStateOf(ProductPriceEntryMode.NET) }
+    var grossPriceText by remember { mutableStateOf("0,00") }
+    var taxRate by remember { mutableStateOf(TaxRateType.STANDARD) }
+    var attributeValues by remember { mutableStateOf<Map<Long, AttributeValue>>(emptyMap()) }
+
+    val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
+    val optionsByCategory by app.database.attributeOptionDao().observeAll()
+        .map { list -> list.groupBy { it.categoryId } }
+        .collectAsState(initial = emptyMap())
+
+    fun saveProduct() {
+        if (name.isBlank()) return
+        val price = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)
+        scope.launch {
+            app.database.productDao().upsert(
+                Product(
+                    id = productId, name = name, description = description, unit = unit,
+                    defaultUnitPriceNet = price, defaultTaxRate = taxRate,
+                    attributeValuesJson = AttributeJson.encode(attributeValues)
+                )
+            )
+            onDone()
+        }
+    }
+    de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { saveProduct() }
+
+    LaunchedEffect(productId) {
+        if (productId != 0L) {
+            app.database.productDao().getById(productId)?.let { p ->
+                name = p.name; description = p.description; unit = p.unit
+                priceText = String.format(Locale.GERMANY, "%.2f", p.defaultUnitPriceNet)
+                taxRate = p.defaultTaxRate
+                attributeValues = AttributeJson.decode(p.attributeValuesJson)
+            }
+        }
+        loaded = true
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(if (productId == 0L) "Neues Produkt" else "Produkt bearbeiten") },
+                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
+            )
+        }
+    ) { padding ->
+        if (!loaded) return@Scaffold
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Bezeichnung") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Beschreibung (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            OutlinedTextField(value = unit, onValueChange = { unit = it }, label = { Text("Einheit") }, modifier = Modifier.fillMaxWidth())
+
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Preis eingeben als:", style = MaterialTheme.typography.bodySmall)
+                FilterChip(
+                    selected = priceEntryMode == ProductPriceEntryMode.NET,
+                    onClick = { priceEntryMode = ProductPriceEntryMode.NET },
+                    label = { Text("Netto") }
+                )
+                FilterChip(
+                    selected = priceEntryMode == ProductPriceEntryMode.GROSS,
+                    onClick = {
+                        val netVal = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)
+                        val gross = TaxCalculator.grossFromNet(BigDecimal.valueOf(netVal), taxRate, kleinunternehmer = false)
+                        grossPriceText = String.format(Locale.GERMANY, "%.2f", gross)
+                        priceEntryMode = ProductPriceEntryMode.GROSS
+                    },
+                    label = { Text("Brutto") }
+                )
+            }
+            if (priceEntryMode == ProductPriceEntryMode.NET) {
+                OutlinedTextField(
+                    value = priceText,
+                    onValueChange = { priceText = it },
+                    label = { Text("Preis netto (€)") },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                OutlinedTextField(
+                    value = grossPriceText,
+                    onValueChange = { input ->
+                        grossPriceText = input
+                        val grossVal = de.chc.rechnung.domain.Amounts.parseOrZero(input)
+                        val net = TaxCalculator.netFromGross(BigDecimal.valueOf(grossVal), taxRate, kleinunternehmer = false)
+                        priceText = String.format(Locale.GERMANY, "%.2f", net)
+                    },
+                    label = { Text("Preis brutto (inkl. USt.), z. B. Verkaufspreis") },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    supportingText = {
+                        val netVal = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)
+                        Text("→ Netto: ${eurFmt.format(netVal)}")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            TaxRateDropdown(taxRate) { rate ->
+                // Keep the customer-facing gross price fixed when the rate
+                // changes in Brutto mode; only its net/tax split shifts.
+                if (priceEntryMode == ProductPriceEntryMode.GROSS) {
+                    val grossVal = de.chc.rechnung.domain.Amounts.parseOrZero(grossPriceText)
+                    val net = TaxCalculator.netFromGross(BigDecimal.valueOf(grossVal), rate, kleinunternehmer = false)
+                    priceText = String.format(Locale.GERMANY, "%.2f", net)
+                }
+                taxRate = rate
+            }
+
+            if (categories.isNotEmpty()) {
+                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                Text("Merkmale", style = MaterialTheme.typography.titleSmall)
+                AttributeValuesEditor(
+                    categories = categories,
+                    optionsByCategory = optionsByCategory,
+                    values = attributeValues,
+                    onValuesChange = { attributeValues = it }
+                )
+            } else {
+                Text(
+                    "Noch keine Merkmale/Kategorien angelegt (z. B. Holzart, Stücklänge) — über das Regler-Symbol oben rechts auf der Produktliste erreichbar.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = { saveProduct() },
+                enabled = name.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Speichern") }
+
+            if (productId != 0L) {
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            app.database.productDao().getById(productId)?.let { app.database.productDao().delete(it) }
+                            onDone()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.Delete, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Produkt löschen")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun TaxRateDropdown(selected: TaxRateType, onSelected: (TaxRateType) -> Unit) {
+    de.chc.rechnung.ui.components.SelectField(
+        label = "Steuersatz",
+        options = TaxRateType.values().toList(),
+        selected = selected,
+        optionLabel = { it.label },
+        onSelect = onSelected,
+        modifier = Modifier.fillMaxWidth()
+    )
+}

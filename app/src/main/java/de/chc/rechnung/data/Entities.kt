@@ -1,0 +1,240 @@
+package de.chc.rechnung.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import java.time.LocalDate
+
+@Entity(tableName = "customers", indices = [Index(value = ["customerNumber"], unique = true)])
+data class Customer(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    /** Street name only; the house number has its own field since 0.6.1 (see [houseNumber]). */
+    val street: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val houseNumber: String = "",
+    val postalCode: String = "",
+    val city: String = "",
+    val country: String = "Deutschland",
+    val email: String = "",
+    val phone: String = "",
+    val vatId: String = "",
+    val taxStatus: CustomerTaxStatus = CustomerTaxStatus.DOMESTIC_PRIVATE,
+    /**
+     * Whether invoices to this customer are normally relevant for tax
+     * reporting. Some customers (e.g. certain private/informal arrangements)
+     * may be handled outside normal tax accounting entirely — this is a
+     * stronger claim than the Kleinunternehmer VAT exemption above, and
+     * should be confirmed with a Steuerberater before being relied on for an
+     * actual tax return. Inherited onto new invoices for this customer
+     * ([Invoice.taxRelevant]), but overridable per invoice.
+     */
+    @ColumnInfo(defaultValue = "1")
+    val taxRelevant: Boolean = true,
+    val notes: String = "",
+    /**
+     * Customer number (e.g. "10044"). Optional while entering a customer,
+     * required before an invoice to this customer is finalized. Unique;
+     * null = none yet (several customers may have none).
+     */
+    val customerNumber: String? = null
+) {
+    /** "Hauptstraße 1" – street and house number for printing. */
+    val streetLine: String get() = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
+}
+
+/**
+ * A Product doubles as a price-list entry: it names one specific combination
+ * of attribute values (e.g. Holzart=Buche, Trocknungsgrad=ofenfertig,
+ * Stücklänge=33cm) together with the price you charge for it. Picking a
+ * Product on an invoice line prefills its attributes, unit and price; the
+ * price can still be overwritten per line (e.g. for a discount) without
+ * changing the catalog entry.
+ */
+@Entity(tableName = "products")
+data class Product(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val description: String = "",
+    val unit: String = "Stück",
+    val defaultUnitPriceNet: Double = 0.0,
+    val defaultTaxRate: TaxRateType = TaxRateType.STANDARD,
+    /** {categoryId -> AttributeValue}, JSON-encoded — see [AttributeJson]. */
+    @ColumnInfo(defaultValue = "'{}'")
+    val attributeValuesJson: String = "{}"
+)
+
+/**
+ * A reusable invoice template. In OVERLAY_ON_BLANK mode this only stores
+ * *positions* for each field (in millimetres from the top-left of the page) –
+ * nothing else is drawn, so the output can be fed through a printer tray
+ * loaded with your existing pre-printed Vordruck paper. In FULL_LAYOUT mode
+ * the renderer additionally draws borders, the business header and table
+ * lines, so it can be printed on plain paper.
+ *
+ * [fieldPositionsJson] and [lineItemColumnsJson] are simple JSON-encoded maps
+ * (see [de.chc.rechnung.data.TemplateJson]) rather than a normalised table –
+ * there are few fields, they're always read/written together, and this keeps
+ * the template editor trivial to extend with new fields later.
+ */
+@Entity(tableName = "invoice_templates")
+data class InvoiceTemplate(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val mode: TemplateMode = TemplateMode.OVERLAY_ON_BLANK,
+    val pageWidthMm: Float = 210f,
+    val pageHeightMm: Float = 297f,
+    val fieldPositionsJson: String = "{}",
+    val lineItemsStartYMm: Float = 120f,
+    val lineItemsRowHeightMm: Float = 7f,
+    val lineItemsMaxRows: Int = 12,
+    val lineItemColumnsJson: String = "{}",
+    val isDefault: Boolean = false,
+    /** Absolute path to a photographed/scanned background image for this template (see [de.chc.rechnung.print.VordruckBackgroundImport]), shown faintly behind the calibration canvas. Null if none was imported — purely a calibration aid, never printed. */
+    val backgroundImagePath: String? = null,
+    /** Overlay-only extras for paper forms with pre-printed rows/units (see [OverlayOptions]); null = none. */
+    val overlayOptionsJson: String? = null
+)
+
+@Entity(
+    tableName = "invoices",
+    foreignKeys = [
+        ForeignKey(entity = Customer::class, parentColumns = ["id"], childColumns = ["customerId"], onDelete = ForeignKey.RESTRICT),
+        ForeignKey(entity = InvoiceTemplate::class, parentColumns = ["id"], childColumns = ["templateId"], onDelete = ForeignKey.RESTRICT)
+    ],
+    indices = [Index("customerId"), Index("templateId"), Index("invoiceNumber", unique = true), Index(value = ["invoiceYear", "invoiceSeq"])]
+)
+data class Invoice(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Null while status == DRAFT. Assigned exactly once, at finalization time. */
+    val invoiceNumber: String? = null,
+    val customerId: Long,
+    val templateId: Long,
+    val invoiceDate: LocalDate = LocalDate.now(),
+    val performanceDate: LocalDate? = null,
+    val paymentTermsDays: Int = 14,
+    val status: InvoiceStatus = InvoiceStatus.DRAFT,
+    /** Snapshot of the Kleinunternehmer setting at the moment of finalization, so past invoices stay correct if the setting later changes. */
+    val kleinunternehmerAtIssue: Boolean = true,
+    /** Whole-invoice discount, 0/5/10/…/50, applied to every line's net amount before tax (see [de.chc.rechnung.domain.TaxCalculator]). */
+    @ColumnInfo(defaultValue = "0")
+    val discountPercent: Int = 0,
+    /** See [Customer.taxRelevant] — defaults from the customer but can be overridden per invoice. */
+    @ColumnInfo(defaultValue = "1")
+    val taxRelevant: Boolean = true,
+    /** If false (the default), the invoice/customer address is used for delivery too and the fields below are ignored. */
+    @ColumnInfo(defaultValue = "0")
+    val deliveryAddressEnabled: Boolean = false,
+    @ColumnInfo(defaultValue = "''")
+    val deliveryName: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val deliveryStreet: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val deliveryHouseNumber: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val deliveryPostalCode: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val deliveryCity: String = "",
+    val notes: String = "",
+    /**
+     * True for an older invoice written outside this app and entered afterwards
+     * (scan/photo + key facts) so it shows up in the customer's billing history
+     * and open/overdue totals. Such an invoice has no line items: its amount is
+     * [importedGrossTotal], its number is the original one (stored with an
+     * "Alt " prefix so it can never collide with the app's own gapless series),
+     * and it never consumes a number from that series.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val isImported: Boolean = false,
+    /** Gross total of an imported invoice, as printed on the original. Null for invoices written in the app. */
+    val importedGrossTotal: Double? = null,
+    /** Absolute path (app-private storage) of the scanned/uploaded original of an imported invoice, if any. */
+    val attachmentPath: String? = null,
+    /** Cash / transfer / other — applies to the invoice as a whole and is printed on it. */
+    @ColumnInfo(defaultValue = "'TRANSFER'")
+    val paymentType: PaymentType = PaymentType.TRANSFER,
+    /** 1 = one regular payment; more = paid in that many equal installments (cent remainder on the last). */
+    @ColumnInfo(defaultValue = "1")
+    val installmentCount: Int = 1,
+    /** Spacing of the installments; ignored when [installmentCount] is 1. */
+    @ColumnInfo(defaultValue = "'MONTHLY'")
+    val installmentInterval: InstallmentInterval = InstallmentInterval.MONTHLY,
+    /**
+     * Due date of the single payment, or of the first installment. Null on
+     * invoices created before this field existed — they fall back to
+     * [invoiceDate] + [paymentTermsDays] (see de.chc.rechnung.domain.firstDue).
+     */
+    val firstDueDate: LocalDate? = null,
+    /**
+     * Year and running number of [invoiceNumber] in the "YYYY-NNN" scheme
+     * (see de.chc.rechnung.domain.InvoiceNumbers), stored separately so lists
+     * sort numerically and the next number of a year can be found reliably.
+     * Null for drafts, imported invoices and numbers in an older format.
+     */
+    val invoiceYear: Int? = null,
+    val invoiceSeq: Int? = null,
+    /**
+     * Number series of the device that finalized the invoice ("" = main
+     * device, "B", "C" … = further devices, see [de.chc.rechnung.domain.InvoiceNumbers]).
+     * Each series counts on its own, so two devices can never issue the same number.
+     */
+    @ColumnInfo(defaultValue = "''")
+    val numberSeries: String = "",
+    /** Customer number copied from the customer when the invoice is finalized (later changes to the customer do not alter issued invoices). */
+    val customerNumber: String? = null,
+    /** Set on a Stornorechnung: the id of the invoice it cancels. Both then carry status CANCELLED (not counted in totals). */
+    val cancelsInvoiceId: Long? = null
+) {
+    val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
+}
+
+@Entity(
+    tableName = "invoice_line_items",
+    foreignKeys = [
+        ForeignKey(entity = Invoice::class, parentColumns = ["id"], childColumns = ["invoiceId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Product::class, parentColumns = ["id"], childColumns = ["sourceProductId"], onDelete = ForeignKey.SET_NULL)
+    ],
+    indices = [Index("invoiceId"), Index("sourceProductId")]
+)
+data class InvoiceLineItem(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val invoiceId: Long,
+    val position: Int,
+    val description: String,
+    val quantity: Double = 1.0,
+    val unit: String = "Stück",
+    val unitPriceNet: Double,
+    val taxRateType: TaxRateType,
+    /** {categoryId -> AttributeValue}, JSON-encoded — copied from the chosen Product at the time this line was created (see [AttributeJson]). Empty for a free-form line with no product. */
+    @ColumnInfo(defaultValue = "'{}'")
+    val attributeValuesJson: String = "{}",
+    /** Which Product this line was created from, purely informational (e.g. to re-open it for editing); never used to recompute price/attributes after the fact. Null for a free-form line. */
+    val sourceProductId: Long? = null
+)
+
+/**
+ * One payment received against an invoice. Deliberately a simple running
+ * log (one row per payment received) rather than a predefined installment
+ * schedule — it supports the "monthly/weekly rates" case just as well (each
+ * installment paid is simply logged as it comes in) while staying trivial
+ * for a single one-off payment, and needs no upfront plan to be agreed and
+ * entered before any money has actually changed hands. Amount due/paid is
+ * always derived by summing these against the invoice total (see
+ * [de.chc.rechnung.domain.PaymentEvaluator]), never stored redundantly.
+ */
+@Entity(
+    tableName = "payments",
+    foreignKeys = [
+        ForeignKey(entity = Invoice::class, parentColumns = ["id"], childColumns = ["invoiceId"], onDelete = ForeignKey.CASCADE)
+    ],
+    indices = [Index("invoiceId")]
+)
+data class Payment(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val invoiceId: Long,
+    val amount: Double,
+    val date: LocalDate = LocalDate.now(),
+    val note: String = ""
+)

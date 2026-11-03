@@ -1,0 +1,397 @@
+package de.chc.rechnung
+
+import android.os.Bundle
+import android.view.KeyEvent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.ui.components.DetailStack
+import de.chc.rechnung.ui.components.ListDetailLayout
+import de.chc.rechnung.ui.components.isLandscape
+import de.chc.rechnung.ui.components.isTablet
+import de.chc.rechnung.ui.components.rememberDetailStack
+import de.chc.rechnung.ui.input.LocalShortcuts
+import de.chc.rechnung.ui.input.OnShortcut
+import de.chc.rechnung.ui.input.Shortcut
+import de.chc.rechnung.ui.input.ShortcutRegistry
+import de.chc.rechnung.ui.legal.LegalTexts
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import de.chc.rechnung.ui.components.AppScaffoldWithBottomNav
+import de.chc.rechnung.ui.navigation.Screen
+import de.chc.rechnung.ui.screens.*
+import de.chc.rechnung.ui.theme.RechnungTheme
+
+class MainActivity : ComponentActivity() {
+    /** Keyboard shortcuts of the visible screens (see ui.input.Keyboard). */
+    private val shortcuts = ShortcutRegistry()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            RechnungTheme {
+                CompositionLocalProvider(LocalShortcuts provides shortcuts) {
+                    LegalGate { RechnungAppRoot() }
+                }
+            }
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Esc: handled on key-down by the visible screen (detail pane closes, else one step back —
+        // never leaves the app from the start screen); the matching key-up is swallowed.
+        if (event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) shortcuts.handleKeyEvent(event)
+            return true
+        }
+        if (shortcuts.handleKeyEvent(event)) return true
+        return super.dispatchKeyEvent(event)
+    }
+}
+
+/** First start (and after a change of the terms): the confirmation screen comes before anything else. */
+@Composable
+internal fun LegalGate(content: @Composable () -> Unit) {
+    val app = de.chc.rechnung.ui.rechnungApp()
+    val version by app.settingsRepository.consentVersionFlow.collectAsState(initial = -1)
+    when {
+        version < 0 -> Box(Modifier.fillMaxSize())
+        version < LegalTexts.VERSION -> ConsentScreen(onAccepted = {})
+        else -> content()
+    }
+}
+
+@Composable
+internal fun RechnungAppRoot() {
+    val navController = rememberNavController()
+    val app = de.chc.rechnung.ui.rechnungApp()
+    val tablet = isTablet()
+    val landscape = isLandscape()
+    // Bring the price list in line with the catalogs once per app start (cheap; also catches edits made under "Merkmale").
+    LaunchedEffect(Unit) {
+        de.chc.rechnung.domain.backup.BackupScheduler.ensureScheduled(app)
+        de.chc.rechnung.domain.DefaultTemplates.ensure(app)
+        de.chc.rechnung.domain.PresetCustomers.ensure(app)
+        de.chc.rechnung.domain.PriceMatrix.sync(app.database)
+    }
+    val listWidth = if (landscape) 400.dp else 320.dp
+    // Lowest-priority Esc: one step back within the app (screens/panes registered later win).
+    OnShortcut(Shortcut.ESCAPE) { if (navController.previousBackStackEntry != null) navController.popBackStack() }
+    AppScaffoldWithBottomNav(navController) { modifier ->
+        NavHost(navController = navController, startDestination = Screen.Invoices.route, modifier = modifier) {
+
+            composable(Screen.Invoices.route) {
+                if (tablet) InvoicesTwoPane(navController, listWidth)
+                else {
+                    OnShortcut(Shortcut.NEW) { navController.navigate(Screen.InvoiceEditor.withId(0L)) }
+                    InvoicesScreen(
+                        onOpenInvoice = { id -> navController.navigate(Screen.InvoiceEditor.withId(id)) },
+                        onOpenPreview = { id -> navController.navigate(Screen.InvoicePreview.withId(id)) },
+                        onOpenImported = { id -> navController.navigate(Screen.ImportedInvoice.withId(id)) },
+                        onImport = { navController.navigate(Screen.ImportInvoice.withCustomer(0L)) },
+                        onOpenBackup = { navController.navigate(Screen.Backup.route) }
+                    )
+                }
+            }
+            composable(Screen.ImportInvoice.route) {
+                val customerId = it.arguments?.getIdArg() ?: 0L
+                ImportInvoiceScreen(presetCustomerId = customerId, onDone = { navController.popBackStack() })
+            }
+            composable(Screen.ImportedInvoice.route) {
+                val id = it.arguments?.getIdArg() ?: 0L
+                ImportedInvoiceScreen(invoiceId = id, onBack = { navController.popBackStack() })
+            }
+            composable(Screen.InvoiceEditor.route) {
+                InvoiceEditorScreenRoute(navController)
+            }
+            composable(Screen.InvoicePreview.route) {
+                InvoicePreviewScreenRoute(navController)
+            }
+
+            composable(Screen.Customers.route) {
+                if (tablet) CustomersTwoPane(navController, listWidth)
+                else {
+                    OnShortcut(Shortcut.NEW) { navController.navigate(Screen.CustomerEditor.withId(0L)) }
+                    CustomersScreen(
+                        onOpenCustomer = { id -> navController.navigate(Screen.CustomerEditor.withId(id)) },
+                        onOpenHistory = { id -> navController.navigate(Screen.CustomerHistory.withId(id)) },
+                        onOpenContactsTransfer = { navController.navigate(Screen.ContactsTransfer.route) }
+                    )
+                }
+            }
+            composable(Screen.CustomerEditor.route) {
+                CustomerEditorScreenRoute(navController)
+            }
+            composable(Screen.CustomerHistory.route) {
+                val id = it.arguments?.getIdArg() ?: 0L
+                CustomerHistoryScreen(
+                    customerId = id,
+                    onBack = { navController.popBackStack() },
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
+                    onOpenImported = { invoiceId -> navController.navigate(Screen.ImportedInvoice.withId(invoiceId)) },
+                    onImport = { cid -> navController.navigate(Screen.ImportInvoice.withCustomer(cid)) }
+                )
+            }
+
+            composable(Screen.Products.route) {
+                // Opened from Optionen → Basisdaten (not via the rail): show ← back there (D26).
+                val back: (() -> Unit)? = if (navController.previousBackStackEntry?.destination?.route == Screen.Basisdaten.route) ({ navController.popBackStack() }) else null
+                if (tablet) ProductsTwoPane(navController, back)
+                else {
+                    OnShortcut(Shortcut.NEW) { navController.navigate(Screen.ProductEditor.withId(0L)) }
+                    ProductsScreen(
+                        onOpenProduct = { id -> navController.navigate(Screen.ProductEditor.withId(id)) },
+                        onOpenCategories = { navController.navigate(Screen.Categories.route) },
+                        onOpenBasisdaten = { navController.navigate(Screen.Basisdaten.route) },
+                        onBack = back
+                    )
+                }
+            }
+            composable(Screen.ProductEditor.route) {
+                ProductEditorScreenRoute(navController)
+            }
+            composable(Screen.Categories.route) {
+                CategoriesScreen(onBack = { navController.popBackStack() })
+            }
+
+            composable(Screen.Templates.route) {
+                OnShortcut(Shortcut.NEW) { navController.navigate(Screen.TemplateEditor.withId(0L)) }
+                val back: (() -> Unit)? = if (navController.previousBackStackEntry?.destination?.route == Screen.Basisdaten.route) ({ navController.popBackStack() }) else null
+                TemplatesScreen(onOpenTemplate = { id -> navController.navigate(Screen.TemplateEditor.withId(id)) }, onBack = back)
+            }
+            composable(Screen.TemplateEditor.route) {
+                TemplateEditorScreenRoute(navController)
+            }
+
+            composable(Screen.Settings.route) {
+                SettingsScreen(
+                    onOpenBasisdaten = { navController.navigate(Screen.Basisdaten.route) },
+                    onOpenBackup = { navController.navigate(Screen.Backup.route) },
+                    onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) },
+                    onOpenTaxExport = { navController.navigate(Screen.TaxExport.route) },
+                    onOpenLegal = { navController.navigate(Screen.Legal.route) }
+                )
+            }
+            composable(Screen.Legal.route) {
+                LegalScreen(onBack = { navController.popBackStack() }, onOpenDoc = { doc -> navController.navigate(Screen.LegalDoc.withDoc(doc)) })
+            }
+            composable(Screen.LegalDoc.route) {
+                LegalDocScreen(docId = it.arguments?.getString("docId").orEmpty(), onBack = { navController.popBackStack() })
+            }
+            composable(Screen.Backup.route) { BackupScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.TaxExport.route) { TaxAdvisorExportScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.ContactsTransfer.route) { ContactsTransferScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.Basisdaten.route) {
+                BasisdatenScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTemplates = { navController.navigate(Screen.Templates.route) },
+                    onOpenCatalog = { name -> navController.navigate(Screen.Catalog.withName(name)) },
+                    onOpenProducts = { navController.navigate(Screen.Products.route) }
+                )
+            }
+            composable(Screen.Catalog.route) {
+                val name = it.arguments?.getString("catalogName").orEmpty()
+                CatalogOptionsScreen(catalogName = name, onBack = { navController.popBackStack() })
+            }
+        }
+    }
+}
+
+// --- Tablet: list on the left, the opened item on the right (see ui.components.TwoPane). ---
+
+@Composable
+private fun DetailPaneShortcuts(stack: DetailStack) {
+    OnShortcut(Shortcut.ESCAPE, enabled = !stack.isEmpty) { stack.pop() }
+}
+
+@Composable
+private fun InvoicesTwoPane(navController: NavHostController, listWidth: androidx.compose.ui.unit.Dp) {
+    val stack = rememberDetailStack("invoices")
+    OnShortcut(Shortcut.NEW) { stack.reset("editor:0") }
+    ListDetailLayout(
+        listWidth = listWidth,
+        list = {
+            InvoicesScreen(
+                onOpenInvoice = { id -> stack.reset("editor:$id") },
+                onOpenPreview = { id -> stack.reset("preview:$id") },
+                onOpenImported = { id -> stack.reset("imported:$id") },
+                onImport = { stack.reset("import:0") },
+                onOpenBackup = { navController.navigate(Screen.Backup.route) },
+                selectedId = stack.selectedId
+            )
+        },
+        detail = stack.top?.let { entry ->
+            {
+                DetailPaneShortcuts(stack)
+                val id = DetailStack.idOf(entry)
+                key(entry) {
+                    when (DetailStack.kindOf(entry)) {
+                        "editor" -> InvoiceEditorScreen(
+                            invoiceId = id,
+                            onDone = { stack.pop() },
+                            onPreview = { previewId ->
+                                // A new invoice now has an id: keep the editor below the preview pointing at it.
+                                if (id == 0L) stack.replaceTop("editor:$previewId")
+                                stack.push("preview:$previewId")
+                            }
+                        )
+                        "preview" -> InvoicePreviewScreen(
+                            invoiceId = id,
+                            onBack = { stack.pop() },
+                            onDuplicated = { newId -> stack.reset("editor:$newId") },
+                            onOpenInvoice = { otherId -> stack.reset("preview:$otherId") },
+                            // Opened from the list (bottom of the stack): the read-only details are one step further.
+                            onOpenDetails = if (stack.entries.size == 1) ({ stack.push("editor:$id") }) else null
+                        )
+                        "imported" -> ImportedInvoiceScreen(invoiceId = id, onBack = { stack.pop() })
+                        "import" -> ImportInvoiceScreen(presetCustomerId = id, onDone = { stack.pop() })
+                    }
+                }
+            }
+        },
+        emptyText = "Rechnung links auswählen oder mit + (Strg + N) eine neue anlegen."
+    )
+}
+
+@Composable
+private fun CustomersTwoPane(navController: NavHostController, listWidth: androidx.compose.ui.unit.Dp) {
+    val stack = rememberDetailStack("customers")
+    OnShortcut(Shortcut.NEW) { stack.reset("customer:0") }
+    ListDetailLayout(
+        listWidth = listWidth,
+        list = {
+            CustomersScreen(
+                onOpenCustomer = { id -> stack.reset("customer:$id") },
+                onOpenHistory = { id -> stack.reset("history:$id") },
+                onOpenContactsTransfer = { navController.navigate(Screen.ContactsTransfer.route) },
+                selectedId = stack.selectedId
+            )
+        },
+        detail = stack.top?.let { entry ->
+            {
+                DetailPaneShortcuts(stack)
+                val id = DetailStack.idOf(entry)
+                key(entry) {
+                    when (DetailStack.kindOf(entry)) {
+                        "customer" -> CustomerEditorScreen(
+                            customerId = id,
+                            onDone = { stack.pop() },
+                            onOpenHistory = { cid -> stack.push("history:$cid") }
+                        )
+                        "history" -> CustomerHistoryScreen(
+                            customerId = id,
+                            onBack = { stack.pop() },
+                            onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
+                            onOpenImported = { invoiceId -> navController.navigate(Screen.ImportedInvoice.withId(invoiceId)) },
+                            onImport = { cid -> navController.navigate(Screen.ImportInvoice.withCustomer(cid)) }
+                        )
+                    }
+                }
+            }
+        },
+        emptyText = "Kunden links auswählen oder mit + (Strg + N) einen neuen anlegen."
+    )
+}
+
+@Composable
+private fun ProductsTwoPane(navController: NavHostController, onBack: (() -> Unit)? = null) {
+    val stack = rememberDetailStack("products")
+    OnShortcut(Shortcut.NEW) { stack.reset("product:0") }
+    ListDetailLayout(
+        listWidth = null,
+        list = {
+            ProductsScreen(
+                onOpenProduct = { id -> stack.reset("product:$id") },
+                onOpenCategories = { navController.navigate(Screen.Categories.route) },
+                onOpenBasisdaten = { navController.navigate(Screen.Basisdaten.route) },
+                selectedId = stack.selectedId,
+                onBack = onBack
+            )
+        },
+        detail = stack.top?.let { entry ->
+            {
+                DetailPaneShortcuts(stack)
+                key(entry) { ProductEditorScreen(productId = DetailStack.idOf(entry), onDone = { stack.pop() }) }
+            }
+        },
+        emptyText = "Preise links direkt in der Matrix eintippen.\nEine Position antippen, um Einheit und Steuersatz zu bearbeiten, oder mit + eine neue anlegen."
+    )
+}
+
+// --- Small route wrappers that pull the Long id argument out of the back stack entry. ---
+// Kept separate from NavHost{} bodies above to keep argument parsing in one obvious place per screen.
+
+@Composable
+private fun InvoiceEditorScreenRoute(navController: NavHostController) {
+    val id = navController.currentBackStackEntry?.arguments?.getIdArg() ?: 0L
+    InvoiceEditorScreen(
+        invoiceId = id,
+        onDone = { navController.popBackStack() },
+        onPreview = { previewId ->
+            // A new invoice now has an id: replace "new" by that invoice, so "back" from the preview returns to it.
+            if (id == 0L) navController.navigate(Screen.InvoiceEditor.withId(previewId)) { popUpTo(Screen.InvoiceEditor.route) { inclusive = true } }
+            navController.navigate(Screen.InvoicePreview.withId(previewId))
+        }
+    )
+}
+
+@Composable
+private fun InvoicePreviewScreenRoute(navController: NavHostController) {
+    val id = navController.currentBackStackEntry?.arguments?.getIdArg() ?: 0L
+    val fromEditor = navController.previousBackStackEntry?.destination?.route == Screen.InvoiceEditor.route
+    InvoicePreviewScreen(
+        invoiceId = id,
+        onBack = { navController.popBackStack() },
+        onDuplicated = { newId ->
+            navController.navigate(Screen.InvoiceEditor.withId(newId)) {
+                popUpTo(Screen.Invoices.route)
+            }
+        },
+        onOpenInvoice = { otherId -> navController.navigate(Screen.InvoicePreview.withId(otherId)) { popUpTo(Screen.Invoices.route) } },
+        onOpenDetails = if (fromEditor) null else ({ navController.navigate(Screen.InvoiceEditor.withId(id)) })
+    )
+}
+
+@Composable
+private fun CustomerEditorScreenRoute(navController: NavHostController) {
+    val id = navController.currentBackStackEntry?.arguments?.getIdArg() ?: 0L
+    CustomerEditorScreen(
+        customerId = id,
+        onDone = { navController.popBackStack() },
+        onOpenHistory = { customerId -> navController.navigate(Screen.CustomerHistory.withId(customerId)) }
+    )
+}
+
+@Composable
+private fun ProductEditorScreenRoute(navController: NavHostController) {
+    val id = navController.currentBackStackEntry?.arguments?.getIdArg() ?: 0L
+    ProductEditorScreen(productId = id, onDone = { navController.popBackStack() })
+}
+
+@Composable
+private fun TemplateEditorScreenRoute(navController: NavHostController) {
+    val id = navController.currentBackStackEntry?.arguments?.getIdArg() ?: 0L
+    TemplateEditorScreen(templateId = id, onDone = { navController.popBackStack() })
+}
+
+private fun Bundle.getIdArg(): Long {
+    // All of our routes encode the id as the final "/{id}" path segment, which
+    // Navigation-Compose exposes as a String argument named after the segment
+    // placeholder. Since every route below only has one placeholder, we can
+    // fetch it generically by trying the known argument names.
+    for (key in listOf("invoiceId", "customerId", "productId", "templateId")) {
+        getString(key)?.toLongOrNull()?.let { return it }
+    }
+    return 0L
+}

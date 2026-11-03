@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="exported_invoices" path="invoices/" />
+    <cache-path name="exported_backups" path="backups/" />
+    <!-- Contacts (.vcf) and Steuerberater ZIP handed to the share sheet. -->
+    <cache-path name="exports" path="exports/" />
+    <!-- Temporary target file the camera app writes a Vordruck photo into. -->
+    <cache-path name="camera_captures" path="camera/" />
+    <!-- Scans/PDFs of older invoices entered via "Alte Rechnung importieren", opened in a viewer app. -->
+    <files-path name="imported_invoices" path="imported_invoices/" />
+    <!-- Only used on Android 9 (API 28) and below, where saving a PDF into
+         the public Downloads folder still needs a File (not a MediaStore
+         Uri) and FileProvider has to know this path is shareable. -->
+    <external-path name="legacy_downloads" path="Download/" />
+</paths>

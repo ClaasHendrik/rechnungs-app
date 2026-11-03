@@ -1,0 +1,62 @@
+# Gradle
+.gradle/
+/build/
+/app/build/
+/*/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+out/
+
+# Local configuration file (contains SDK paths, may contain secrets)
+local.properties
+
+# Android Studio / IntelliJ
+*.iml
+.idea/
+*.ipr
+*.iws
+.navigation/
+captures/
+.DS_Store
+
+# Keystores and signing credentials — never commit
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+signing.properties
+release.keystore
+
+# Generic secrets / credentials / API keys
+*.env
+.env
+.env.*
+secrets.properties
+secrets.*
+*apikey*
+*api_key*
+*.key
+credentials.json
+google-services.json
+*service-account*.json
+
+# Log/profiling
+*.log
+.hprof
+
+# Freeline
+freeline.py
+freeline/
+freeline_project_description.json
+
+# Version control
+vcs.xml
+
+# lint
+lint/intermediates/
+lint/generated/
+lint/outputs/
+lint/tmp/
+lint/reports/
