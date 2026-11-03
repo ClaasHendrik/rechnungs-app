@@ -3,7 +3,9 @@ package de.chc.rechnung
 import android.app.Application
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.BusinessSettingsRepository
+import de.chc.rechnung.domain.InvoiceFromOrderCreator
 import de.chc.rechnung.domain.InvoiceRepository
+import de.chc.rechnung.domain.OrderRepository
 
 /**
  * Simple hand-rolled dependency container (no Hilt/Dagger) — the object
@@ -17,4 +19,5 @@ class RechnungApp : Application() {
     val database: AppDatabase get() = AppDatabase.getInstance(this)
     val settingsRepository: BusinessSettingsRepository by lazy { BusinessSettingsRepository(this) }
     val invoiceRepository: InvoiceRepository get() = InvoiceRepository(database, settingsRepository)
+    val orderRepository: OrderRepository get() = OrderRepository(database, InvoiceFromOrderCreator(invoiceRepository))
 }

@@ -238,3 +238,78 @@ data class Payment(
     val date: LocalDate = LocalDate.now(),
     val note: String = ""
 )
+
+/**
+ * An order (Auftrag), the pilot of the "Aufträge & Lieferungen" module.
+ * Deliberately mirrors [Invoice]'s delivery-address fields and line-item
+ * shape, since an order becomes an invoice.
+ *
+ * The three delivery stages ([bestaetigtAt], [unterwegsAt], [geliefertAt])
+ * are independent nullable dates, not a single enum: any subset can be set
+ * at once (see decisions log, D5) — e.g. entering an order that was already
+ * delivered sets all three together, not one at a time. [OrderStatus]
+ * derives the coarse display status from them.
+ *
+ * No Auftragsnummer of its own yet (decisions log, D5: "reduce complexity" —
+ * an order is identified by customer + date like a draft invoice is, until
+ * there's a reason to number it).
+ */
+@Entity(
+    tableName = "orders",
+    foreignKeys = [
+        ForeignKey(entity = Customer::class, parentColumns = ["id"], childColumns = ["customerId"], onDelete = ForeignKey.RESTRICT),
+        ForeignKey(entity = Invoice::class, parentColumns = ["id"], childColumns = ["invoiceId"], onDelete = ForeignKey.SET_NULL)
+    ],
+    indices = [Index("customerId"), Index("invoiceId")]
+)
+data class Order(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val customerId: Long,
+    val orderDate: LocalDate = LocalDate.now(),
+    val notes: String = "",
+    val deliveryAddressEnabled: Boolean = false,
+    val deliveryName: String = "",
+    val deliveryStreet: String = "",
+    val deliveryHouseNumber: String = "",
+    val deliveryPostalCode: String = "",
+    val deliveryCity: String = "",
+    val bestaetigtAt: LocalDate? = null,
+    val unterwegsAt: LocalDate? = null,
+    val geliefertAt: LocalDate? = null,
+    val cancelledAt: LocalDate? = null,
+    /** The draft invoice auto-created when [bestaetigtAt] was first set (see [de.chc.rechnung.domain.OrderRepository.markStages]); null until then. */
+    val invoiceId: Long? = null
+) {
+    val isCancelled: Boolean get() = cancelledAt != null
+
+    val status: OrderStatus get() = when {
+        cancelledAt != null -> OrderStatus.STORNIERT
+        geliefertAt != null -> OrderStatus.GELIEFERT
+        unterwegsAt != null -> OrderStatus.UNTERWEGS
+        bestaetigtAt != null -> OrderStatus.BESTAETIGT
+        else -> OrderStatus.OFFEN
+    }
+}
+
+/** Line item of an [Order] — same shape as [InvoiceLineItem], copied onto the auto-created draft invoice. */
+@Entity(
+    tableName = "order_line_items",
+    foreignKeys = [
+        ForeignKey(entity = Order::class, parentColumns = ["id"], childColumns = ["orderId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Product::class, parentColumns = ["id"], childColumns = ["sourceProductId"], onDelete = ForeignKey.SET_NULL)
+    ],
+    indices = [Index("orderId"), Index("sourceProductId")]
+)
+data class OrderLineItem(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val orderId: Long,
+    val position: Int,
+    val description: String,
+    val quantity: Double = 1.0,
+    val unit: String = "Stück",
+    val unitPriceNet: Double,
+    val taxRateType: TaxRateType,
+    @ColumnInfo(defaultValue = "'{}'")
+    val attributeValuesJson: String = "{}",
+    val sourceProductId: Long? = null
+)

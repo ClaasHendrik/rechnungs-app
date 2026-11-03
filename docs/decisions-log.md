@@ -1,0 +1,38 @@
+# Decisions log — modules & architecture
+
+> Running log of decisions made in the cloud-dev chat, starting 03.11.2026. Append, don't rewrite — each entry keeps the date and stays even if a later entry supersedes it. Purpose: survive context loss (chat compaction, worker restarts) without re-litigating settled questions.
+
+## 2026-11-03 — Module strategy
+
+- **Module list** (from `docs/briefing-logo-icons.md`, unchanged): Rechnungen (Kern, shipped), Angebote, **Aufträge & Lieferungen**, Lager & Einkauf, Termine & Einsatzplanung, Zeiten & Projekte, Belege & Ausgaben, Archiv, Auswertungen, Team & Abgleich. Order within the list not final.
+- **Pilot module: Aufträge & Lieferungen.** Reasoning: "translates into sales" (Claas), reuses most of the existing domain (customers, products, addresses, PDF rendering, number series) — lowest marginal effort of any module.
+- **Belege & Ausgaben** (cash-register-style businesses, opens a much larger market) — real candidate, but deferred until **after go-live (01.01.2027)**. It doesn't depend on Aufträge & Lieferungen technically, so could in principle run in parallel later, but the friend's business doesn't need it and go-live focus takes priority now.
+- **Auswertungen (reporting)** — deliberately last. Claas's own reasoning, endorsed: it reads across every other module, so building it early just guarantees rework with each new module added afterwards.
+
+## 2026-11-03 — Architecture
+
+- **Modules are built as Gradle feature modules designed to be extractable into a separate standalone app later** (e.g. a future "Fahrer App"), not as a monolith and not as a full upfront multi-module rewrite either. Concretely: small `:core` modules (data/Room, domain rules, design system) + one `:feature:<name>` module per module, each depending only on `:core` and on other features' **published interfaces**, never their internals. A second app (`:app-fahrer`) would reuse `:core` + whichever `:feature` modules it needs.
+- **Rule for cross-module needs:** a module gets only the functionality it actually needs; when it needs something from another module, that's built as an explicit interface/contract owned by the module that has the data (e.g. `DraftInvoiceFromOrder`), never a direct reach into another module's internals. Confirmed practicable and is what the Aufträge & Lieferungen code below actually does.
+- **Database: one shared `AppDatabase` for all modules**, not a DB per module. Each feature contributes its own entities/DAOs into the one schema, versioned together (next: v10 → v11). Reasoning: cross-module relations (Auftrag → Rechnung, Lieferschein → Kunde/Produkt, Auswertungen reading everything) want real foreign keys; backup/restore already assumes one DB file; reversing "one DB" → "split DBs" later is a bounded migration, the reverse discovery mid-build would not be. This also covers suppliers (Lager & Einkauf) — no technical reason surfaced to split them out; they'd just be another table in the same DB.
+- **Build approach for the pilot:** additive only — new files/tables/classes, zero changes to existing 0.6.1 behavior or files beyond the database version bump and three small wiring additions (`RechnungApp.kt`, `AppDatabase.kt` entity/DAO/migration lists). A true Gradle module split is deferred until there are 2–3 modules and the split pays for itself (declined for now as "full module split first").
+- **Decisions log doc** (this file) — started 03.11. after a worker restart lost a thread mid-conversation, specifically so that doesn't happen again.
+
+## 2026-11-03 — D5 Aufträge & Lieferungen, pilot scope
+
+- **Lifecycle:** three independent stage dates (`bestaetigtAt`, `unterwegsAt`, `geliefertAt`), not a single linear enum — any subset can be marked complete at once (e.g. entering an order that was already delivered marks all three together). `OrderStatus` (OFFEN/BESTAETIGT/UNTERWEGS/GELIEFERT/STORNIERT) is derived for display, never stored directly.
+- **Invoice link:** the first time `bestaetigtAt` is set, a **draft invoice is auto-created** (same customer, delivery address, notes, line items) and linked via `Order.invoiceId`. The invoice is then a normal, independently editable draft — changing the order afterwards does **not** re-sync it (open question below).
+- **Products & addresses:** same catalog and same customer database as the main app; delivery address can be overridden per order without touching the customer record (mirrors `Invoice`'s existing delivery-address fields exactly).
+- **Numbering:** no separate Auftragsnummer for now — "reduce complexity" (Claas, 03.11.). An order is identified by customer + date, like a draft invoice today. **Assumption, not yet confirmed** — flagged below.
+- **Lieferschein (delivery note):** **both** variants wanted — customer-facing (signable, positions/quantities, no prices) and internal (driver/tour list). **Not yet built** — flagged below.
+
+## Open items for review (not yet confirmed / not yet built)
+
+1. **Order numbering** — "no separate number, identified by customer+date" is my (Claude's) simplest-possible reading of "reduce complexity." If a number is actually wanted later, this is an additive change (add the field + a migration), not a breaking one — but worth an explicit yes/no before UI work locks in the "no number" assumption visually.
+2. **Invoice/order status sync** — currently one-directional and one-time: confirming the order creates the draft invoice, nothing after that keeps them in sync (e.g. if the invoice is later edited or finalized, the order doesn't know). Whether/how much sync is wanted beyond the initial link is still open.
+3. **Lieferschein PDF rendering** — not started. Needs its own renderer path (customer-facing + internal variants), similar to how `InvoicePdfRenderer` has three modes today.
+4. **UI screens** — not started (order list/editor, nav-rail entry). Data + domain layer only so far.
+5. **"4) What I don't know"** data-model question — **closed** 03.11., see Architecture section above (single shared DB).
+
+## Status as of 03.11.2026 (end of day)
+
+Built and tested (`./gradlew testDebugUnitTest`): `Order`/`OrderLineItem` entities, migration 10→11, DAOs, `OrderRepository` (save, multi-stage `markStages`, auto-draft-invoice via `DraftInvoiceFromOrder` interface), `InvoiceFromOrderCreator`. Not built yet: Lieferschein PDF, order UI screens, order numbering (if wanted), ongoing invoice/order sync.

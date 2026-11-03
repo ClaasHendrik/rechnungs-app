@@ -170,3 +170,47 @@ interface PaymentDao {
     @Delete
     suspend fun delete(payment: Payment)
 }
+
+data class OrderWithLineItems(
+    @Embedded val order: Order,
+    @Relation(parentColumn = "id", entityColumn = "orderId")
+    val lineItems: List<OrderLineItem>
+)
+
+@Dao
+interface OrderDao {
+    @Query("SELECT * FROM orders ORDER BY orderDate DESC, id DESC")
+    fun observeAll(): Flow<List<Order>>
+
+    @Query("SELECT * FROM orders WHERE id = :id")
+    suspend fun getById(id: Long): Order?
+
+    @Transaction
+    @Query("SELECT * FROM orders WHERE id = :id")
+    suspend fun getWithLineItems(id: Long): OrderWithLineItems?
+
+    @Transaction
+    @Query("SELECT * FROM orders WHERE id = :id")
+    fun observeWithLineItems(id: Long): Flow<OrderWithLineItems?>
+
+    @Upsert
+    suspend fun upsert(order: Order): Long
+
+    @Delete
+    suspend fun delete(order: Order)
+}
+
+@Dao
+interface OrderLineItemDao {
+    @Query("SELECT * FROM order_line_items WHERE orderId = :orderId ORDER BY position")
+    suspend fun getForOrder(orderId: Long): List<OrderLineItem>
+
+    @Upsert
+    suspend fun upsertAll(items: List<OrderLineItem>)
+
+    @Delete
+    suspend fun delete(item: OrderLineItem)
+
+    @Query("DELETE FROM order_line_items WHERE orderId = :orderId")
+    suspend fun deleteForOrder(orderId: Long)
+}

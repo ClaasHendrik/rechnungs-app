@@ -79,3 +79,18 @@ enum class InstallmentInterval(val label: String, val adjective: String) {
     BIWEEKLY("14-tägig", "zweiwöchentlichen"),
     MONTHLY("monatlich", "monatlichen")
 }
+
+/**
+ * Derived (not stored) coarse status of an [Order] — the highest of its
+ * independently markable stages ([Order.bestaetigtAt], [Order.unterwegsAt],
+ * [Order.geliefertAt]), or STORNIERT once cancelled. Several stages can be
+ * marked complete at once (e.g. entering an order that was already
+ * delivered), so the stored truth is the set of stage dates, not this enum.
+ */
+enum class OrderStatus(val label: String) {
+    OFFEN("Offen"),
+    BESTAETIGT("Bestätigt"),
+    UNTERWEGS("Unterwegs"),
+    GELIEFERT("Geliefert"),
+    STORNIERT("Storniert")
+}

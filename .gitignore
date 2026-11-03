@@ -8,6 +8,9 @@
 .cxx/
 out/
 
+# Kotlin compiler cache
+.kotlin/
+
 # Local configuration file (contains SDK paths, may contain secrets)
 local.properties
 

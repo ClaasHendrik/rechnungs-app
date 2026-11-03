@@ -4,6 +4,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.chc.rechnung.data.AppDatabase
+import de.chc.rechnung.data.MIGRATION_10_11
 import de.chc.rechnung.data.MIGRATION_9_10
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -27,5 +28,17 @@ class MigrationTest {
             c.moveToFirst(); assertEquals("Totenkopfstr.", c.getString(0)); assertEquals("9a", c.getString(1)); assertEquals(true, c.isNull(2))
             c.moveToNext(); assertEquals("Haus Mittel", c.getString(0)); assertEquals("", c.getString(1))
         }
+    }
+
+    /** 0.6.1 → "Aufträge & Lieferungen" pilot (D5): new `orders`/`order_line_items` tables, no existing data touched. */
+    @Test fun migrate10To11() {
+        helper.createDatabase("m2.db", 10).apply {
+            execSQL("INSERT INTO customers (id, name, street, houseNumber, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes, customerNumber) VALUES (1, 'TEST Maria Beispiel', 'Hauptstraße', '1', '67471', 'Elmstein', 'Deutschland', '', '', '', 'DOMESTIC_PRIVATE', 1, '', '10007')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m2.db", 11, true, MIGRATION_10_11)
+        db.query("SELECT COUNT(*) FROM customers").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        db.execSQL("INSERT INTO orders (customerId, orderDate, notes, deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity, bestaetigtAt, unterwegsAt, geliefertAt, cancelledAt, invoiceId) VALUES (1, 0, '', 0, '', '', '', '', '', NULL, NULL, NULL, NULL, NULL)")
+        db.query("SELECT COUNT(*) FROM orders").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
     }
 }
