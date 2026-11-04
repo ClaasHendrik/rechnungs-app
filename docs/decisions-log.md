@@ -48,6 +48,10 @@
 - **Open:** where Belege & Ausgaben (previously: first market-expansion bet, after go-live) and Auswertungen (previously: last, once other modules exist) fit relative to this new list — not mentioned in the 04.11. prioritization, needs explicit confirmation.
 - **Open:** Lager & Einkauf's inventory scope (raw material / WIP / finished-goods / retail-resale levels) — not yet decided, see discussion 04.11.
 
+## 2026-11-04 — Signing key, parked
+
+- Claas wants to sign a release APK with `chc-release` eventually, but hasn't provided the key yet. Per his own request: keep this on the radar and check in periodically rather than wait for him to remember. Needs: `chc-release.p12` + password provided securely for the session that will build it (never committed — see `.gitignore`); `keystore.properties` pointing at it. Until then, debug builds (`./gradlew assembleDebug`, auto-signed with the default debug keystore) are what's used for ad hoc testing.
+
 ## Status as of 03.11.2026 (end of day)
 
 Built and tested (`./gradlew testDebugUnitTest`): `Order`/`OrderLineItem` entities, migration 10→11, DAOs, `OrderRepository` (save, multi-stage `markStages`, auto-draft-invoice via `DraftInvoiceFromOrder` interface), `InvoiceFromOrderCreator`. Not built yet: Lieferschein PDF, order UI screens, order numbering (if wanted), ongoing invoice/order sync.
