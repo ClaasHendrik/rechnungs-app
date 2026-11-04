@@ -33,6 +33,21 @@
 4. **UI screens** — not started (order list/editor, nav-rail entry). Data + domain layer only so far.
 5. **"4) What I don't know"** data-model question — **closed** 03.11., see Architecture section above (single shared DB).
 
+## 2026-11-04 — Working name "Bruce"
+
+- The app suite's internal/working name is **"Bruce"** (Bruce Springsteen reference) — values the suite should embody at every level: honesty, humility, adaptability, consideration for people and culture, respect, consistent and sustained delivery of results, "working man attitude", social awareness, fairness. A useful design-principle checkpoint for later decisions (pricing fairness, marketing tone, etc.).
+- **Not the public product name.** D46 (distinctive, trademark-safe product name) is still open and unrelated — "Bruce" has no in-app meaning and will never appear to end users.
+
+## 2026-11-04 — Module sequence (Claas's priority, update to 03.11. placement)
+
+- **Parallel start:** Angebote + Zeiten & Projekte
+- **Then:** Termine & Einsatzplanung — the scheduling/dispatch "other side" of Zeiten & Projekte's time-tracking
+- **Then:** Lager & Einkauf
+- **Then:** Team & Abgleich
+- **Archiv:** undecided ("we'll see")
+- **Open:** where Belege & Ausgaben (previously: first market-expansion bet, after go-live) and Auswertungen (previously: last, once other modules exist) fit relative to this new list — not mentioned in the 04.11. prioritization, needs explicit confirmation.
+- **Open:** Lager & Einkauf's inventory scope (raw material / WIP / finished-goods / retail-resale levels) — not yet decided, see discussion 04.11.
+
 ## Status as of 03.11.2026 (end of day)
 
 Built and tested (`./gradlew testDebugUnitTest`): `Order`/`OrderLineItem` entities, migration 10→11, DAOs, `OrderRepository` (save, multi-stage `markStages`, auto-draft-invoice via `DraftInvoiceFromOrder` interface), `InvoiceFromOrderCreator`. Not built yet: Lieferschein PDF, order UI screens, order numbering (if wanted), ongoing invoice/order sync.
