@@ -120,7 +120,7 @@ internal fun RechnungAppRoot() {
             }
 
             composable(Screen.Orders.route) {
-                if (tablet) OrdersTwoPane(listWidth)
+                if (tablet) OrdersTwoPane(navController, listWidth)
                 else {
                     OnShortcut(Shortcut.NEW) { navController.navigate(Screen.OrderEditor.withId(0L)) }
                     OrdersScreen(onOpenOrder = { id -> navController.navigate(Screen.OrderEditor.withId(id)) })
@@ -128,7 +128,11 @@ internal fun RechnungAppRoot() {
             }
             composable(Screen.OrderEditor.route) {
                 val id = it.arguments?.getIdArg() ?: 0L
-                OrderEditorScreen(orderId = id, onDone = { navController.popBackStack() })
+                OrderEditorScreen(
+                    orderId = id,
+                    onDone = { navController.popBackStack() },
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) }
+                )
             }
 
             composable(Screen.Customers.route) {
@@ -277,7 +281,7 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
 }
 
 @Composable
-private fun OrdersTwoPane(listWidth: androidx.compose.ui.unit.Dp) {
+private fun OrdersTwoPane(navController: NavHostController, listWidth: androidx.compose.ui.unit.Dp) {
     val stack = rememberDetailStack("orders")
     OnShortcut(Shortcut.NEW) { stack.reset("editor:0") }
     ListDetailLayout(
@@ -289,7 +293,13 @@ private fun OrdersTwoPane(listWidth: androidx.compose.ui.unit.Dp) {
             {
                 DetailPaneShortcuts(stack)
                 val id = DetailStack.idOf(entry)
-                key(entry) { OrderEditorScreen(orderId = id, onDone = { stack.pop() }) }
+                key(entry) {
+                    OrderEditorScreen(
+                        orderId = id,
+                        onDone = { stack.pop() },
+                        onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) }
+                    )
+                }
             }
         },
         emptyText = "Auftrag links auswählen oder mit + (Strg + N) einen neuen anlegen."
