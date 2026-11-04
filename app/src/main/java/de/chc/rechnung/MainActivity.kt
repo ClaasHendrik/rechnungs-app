@@ -119,6 +119,18 @@ internal fun RechnungAppRoot() {
                 InvoicePreviewScreenRoute(navController)
             }
 
+            composable(Screen.Orders.route) {
+                if (tablet) OrdersTwoPane(listWidth)
+                else {
+                    OnShortcut(Shortcut.NEW) { navController.navigate(Screen.OrderEditor.withId(0L)) }
+                    OrdersScreen(onOpenOrder = { id -> navController.navigate(Screen.OrderEditor.withId(id)) })
+                }
+            }
+            composable(Screen.OrderEditor.route) {
+                val id = it.arguments?.getIdArg() ?: 0L
+                OrderEditorScreen(orderId = id, onDone = { navController.popBackStack() })
+            }
+
             composable(Screen.Customers.route) {
                 if (tablet) CustomersTwoPane(navController, listWidth)
                 else {
@@ -265,6 +277,26 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
 }
 
 @Composable
+private fun OrdersTwoPane(listWidth: androidx.compose.ui.unit.Dp) {
+    val stack = rememberDetailStack("orders")
+    OnShortcut(Shortcut.NEW) { stack.reset("editor:0") }
+    ListDetailLayout(
+        listWidth = listWidth,
+        list = {
+            OrdersScreen(onOpenOrder = { id -> stack.reset("editor:$id") }, selectedId = stack.selectedId)
+        },
+        detail = stack.top?.let { entry ->
+            {
+                DetailPaneShortcuts(stack)
+                val id = DetailStack.idOf(entry)
+                key(entry) { OrderEditorScreen(orderId = id, onDone = { stack.pop() }) }
+            }
+        },
+        emptyText = "Auftrag links auswählen oder mit + (Strg + N) einen neuen anlegen."
+    )
+}
+
+@Composable
 private fun CustomersTwoPane(navController: NavHostController, listWidth: androidx.compose.ui.unit.Dp) {
     val stack = rememberDetailStack("customers")
     OnShortcut(Shortcut.NEW) { stack.reset("customer:0") }
@@ -390,7 +422,7 @@ private fun Bundle.getIdArg(): Long {
     // Navigation-Compose exposes as a String argument named after the segment
     // placeholder. Since every route below only has one placeholder, we can
     // fetch it generically by trying the known argument names.
-    for (key in listOf("invoiceId", "customerId", "productId", "templateId")) {
+    for (key in listOf("invoiceId", "orderId", "customerId", "productId", "templateId")) {
         getString(key)?.toLongOrNull()?.let { return it }
     }
     return 0L

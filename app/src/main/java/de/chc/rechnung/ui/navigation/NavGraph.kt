@@ -9,6 +9,11 @@ sealed class Screen(val route: String) {
     data object InvoicePreview : Screen("invoices/{invoiceId}/preview") {
         fun withId(invoiceId: Long) = "invoices/$invoiceId/preview"
     }
+    data object Orders : Screen("orders")
+    data object OrderEditor : Screen("orders/{orderId}") {
+        fun withId(orderId: Long) = "orders/$orderId"
+        const val NEW_ID = 0L
+    }
     data object Customers : Screen("customers")
     data object CustomerEditor : Screen("customers/{customerId}") {
         fun withId(customerId: Long) = "customers/$customerId"
