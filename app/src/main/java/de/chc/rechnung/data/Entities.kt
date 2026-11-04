@@ -313,3 +313,78 @@ data class OrderLineItem(
     val attributeValuesJson: String = "{}",
     val sourceProductId: Long? = null
 )
+
+/**
+ * Angebot (quote). Not an invoice: own number series ("AN-2027-001", assigned
+ * on finishing like invoices, see [de.chc.rechnung.domain.OfferRepository.finalize]),
+ * no bank details, no payment request. [offerNumber] == null means draft.
+ * "In Rechnung umwandeln" creates a linked draft invoice and sets [invoiceId].
+ */
+@Entity(
+    tableName = "offers",
+    foreignKeys = [
+        ForeignKey(entity = Customer::class, parentColumns = ["id"], childColumns = ["customerId"], onDelete = ForeignKey.RESTRICT),
+        ForeignKey(entity = Invoice::class, parentColumns = ["id"], childColumns = ["invoiceId"], onDelete = ForeignKey.SET_NULL)
+    ],
+    indices = [Index("customerId"), Index("invoiceId")]
+)
+data class Offer(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val customerId: Long,
+    val offerDate: LocalDate = LocalDate.now(),
+    /** "gültig bis"; kept at the same distance to [offerDate] when the draft is finalized on a later day. */
+    val validUntil: LocalDate = LocalDate.now().plusDays(30),
+    val introText: String = "",
+    val closingText: String = "",
+    /** Conditions / remarks; copied to the notes of the invoice created from this offer. */
+    val notes: String = "",
+    val deliveryAddressEnabled: Boolean = false,
+    val deliveryName: String = "",
+    val deliveryStreet: String = "",
+    val deliveryHouseNumber: String = "",
+    val deliveryPostalCode: String = "",
+    val deliveryCity: String = "",
+    val offerNumber: String? = null,
+    val offerYear: Int? = null,
+    val offerSeq: Int? = null,
+    val numberSeries: String = "",
+    val acceptedAt: LocalDate? = null,
+    val rejectedAt: LocalDate? = null,
+    /** The draft invoice created by "In Rechnung umwandeln"; null until converted. */
+    val invoiceId: Long? = null
+) {
+    val isDraft: Boolean get() = offerNumber == null
+
+    fun statusOn(today: LocalDate): OfferStatus = when {
+        offerNumber == null -> OfferStatus.ENTWURF
+        acceptedAt != null -> OfferStatus.ANGENOMMEN
+        rejectedAt != null -> OfferStatus.ABGELEHNT
+        today.isAfter(validUntil) -> OfferStatus.ABGELAUFEN
+        else -> OfferStatus.OFFEN
+    }
+
+    val status: OfferStatus get() = statusOn(LocalDate.now())
+}
+
+/** Line item of an [Offer] — same shape as [InvoiceLineItem], copied onto the invoice created from the offer. */
+@Entity(
+    tableName = "offer_line_items",
+    foreignKeys = [
+        ForeignKey(entity = Offer::class, parentColumns = ["id"], childColumns = ["offerId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Product::class, parentColumns = ["id"], childColumns = ["sourceProductId"], onDelete = ForeignKey.SET_NULL)
+    ],
+    indices = [Index("offerId"), Index("sourceProductId")]
+)
+data class OfferLineItem(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val offerId: Long,
+    val position: Int,
+    val description: String,
+    val quantity: Double = 1.0,
+    val unit: String = "Stück",
+    val unitPriceNet: Double,
+    val taxRateType: TaxRateType,
+    @ColumnInfo(defaultValue = "'{}'")
+    val attributeValuesJson: String = "{}",
+    val sourceProductId: Long? = null
+)

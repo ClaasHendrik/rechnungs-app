@@ -94,3 +94,16 @@ enum class OrderStatus(val label: String) {
     GELIEFERT("Geliefert"),
     STORNIERT("Storniert")
 }
+
+/**
+ * Display status of an Angebot, derived from the stored facts (offer number,
+ * acceptance/rejection dates, validity date) — never stored itself. [ENTWURF]
+ * = no number yet; [ABGELAUFEN] = still undecided after "gültig bis".
+ */
+enum class OfferStatus(val label: String) {
+    ENTWURF("Entwurf"),
+    OFFEN("Offen"),
+    ANGENOMMEN("Angenommen"),
+    ABGELEHNT("Abgelehnt"),
+    ABGELAUFEN("Abgelaufen")
+}

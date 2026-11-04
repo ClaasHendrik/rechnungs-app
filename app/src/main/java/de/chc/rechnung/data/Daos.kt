@@ -214,3 +214,48 @@ interface OrderLineItemDao {
     @Query("DELETE FROM order_line_items WHERE orderId = :orderId")
     suspend fun deleteForOrder(orderId: Long)
 }
+
+data class OfferWithLineItems(
+    @Embedded val offer: Offer,
+    @Relation(parentColumn = "id", entityColumn = "offerId")
+    val lineItems: List<OfferLineItem>
+)
+
+@Dao
+interface OfferDao {
+    @Query("SELECT * FROM offers ORDER BY offerDate DESC, id DESC")
+    fun observeAll(): Flow<List<Offer>>
+
+    @Query("SELECT * FROM offers WHERE id = :id")
+    suspend fun getById(id: Long): Offer?
+
+    @Transaction
+    @Query("SELECT * FROM offers WHERE id = :id")
+    suspend fun getWithLineItems(id: Long): OfferWithLineItems?
+
+    @Transaction
+    @Query("SELECT * FROM offers WHERE id = :id")
+    fun observeWithLineItems(id: Long): Flow<OfferWithLineItems?>
+
+    @Upsert
+    suspend fun upsert(offer: Offer): Long
+
+    @Delete
+    suspend fun delete(offer: Offer)
+
+    /** Highest running number already issued in [year] in number series [series]. */
+    @Query("SELECT MAX(offerSeq) FROM offers WHERE offerYear = :year AND numberSeries = :series")
+    suspend fun maxSeqForYear(year: Int, series: String = ""): Int?
+}
+
+@Dao
+interface OfferLineItemDao {
+    @Query("SELECT * FROM offer_line_items WHERE offerId = :offerId ORDER BY position")
+    suspend fun getForOffer(offerId: Long): List<OfferLineItem>
+
+    @Upsert
+    suspend fun upsertAll(items: List<OfferLineItem>)
+
+    @Query("DELETE FROM offer_line_items WHERE offerId = :offerId")
+    suspend fun deleteForOffer(offerId: Long)
+}

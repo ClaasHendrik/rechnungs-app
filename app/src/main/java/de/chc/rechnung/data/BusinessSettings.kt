@@ -67,7 +67,11 @@ data class BusinessSettings(
     /** Bottom-right line on the invoice, e.g. for signing on delivery. Empty = not printed. */
     val confirmationText: String = DEFAULT_CONFIRMATION_TEXT,
     /** Number series of THIS device: "" on the main device (2027-001), "B", "C" … on further devices (2027-B-001). */
-    val numberSeriesCode: String = ""
+    val numberSeriesCode: String = "",
+    /** Angebote: default "gültig bis" distance in days, and default intro/closing text of a new offer. */
+    val offerValidityDays: Int = DEFAULT_OFFER_VALIDITY_DAYS,
+    val offerIntroText: String = DEFAULT_OFFER_INTRO_TEXT,
+    val offerClosingText: String = DEFAULT_OFFER_CLOSING_TEXT
 ) {
     /** "Waldweg 1" for printing. */
     val streetLine: String get() = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
@@ -76,6 +80,9 @@ data class BusinessSettings(
         const val DEFAULT_INTRO_TEXT = "Für geliefertes Holz berechne ich Ihnen wie folgt:"
         const val DEFAULT_CLOSING_TEXT = "Danke für Ihren Auftrag.\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen."
         const val DEFAULT_CONFIRMATION_TEXT = "Betrag erhalten. / Lieferung erhalten."
+        const val DEFAULT_OFFER_VALIDITY_DAYS = 30
+        const val DEFAULT_OFFER_INTRO_TEXT = "Vielen Dank für Ihre Anfrage. Gerne biete ich Ihnen an:"
+        const val DEFAULT_OFFER_CLOSING_TEXT = "Dieses Angebot ist unverbindlich und bis zum angegebenen Datum gültig.\nÜber Ihren Auftrag würde ich mich freuen."
     }
 
     /** Counter floor for [year]: the stored value if it belongs to that year, otherwise 1. */
@@ -120,6 +127,9 @@ class BusinessSettingsRepository(private val context: Context) {
         val introText = stringPreferencesKey("introText")
         val closingText = stringPreferencesKey("closingText")
         val confirmationText = stringPreferencesKey("confirmationText")
+        val offerValidityDays = intPreferencesKey("offerValidityDays")
+        val offerIntroText = stringPreferencesKey("offerIntroText")
+        val offerClosingText = stringPreferencesKey("offerClosingText")
         val formTemplatesSeeded = booleanPreferencesKey("formTemplatesSeeded")
     }
 
@@ -154,7 +164,10 @@ class BusinessSettingsRepository(private val context: Context) {
             accountHolder = prefs[Keys.accountHolder] ?: "",
             introText = prefs[Keys.introText] ?: BusinessSettings.DEFAULT_INTRO_TEXT,
             closingText = prefs[Keys.closingText] ?: BusinessSettings.DEFAULT_CLOSING_TEXT,
-            confirmationText = prefs[Keys.confirmationText] ?: BusinessSettings.DEFAULT_CONFIRMATION_TEXT
+            confirmationText = prefs[Keys.confirmationText] ?: BusinessSettings.DEFAULT_CONFIRMATION_TEXT,
+            offerValidityDays = prefs[Keys.offerValidityDays] ?: BusinessSettings.DEFAULT_OFFER_VALIDITY_DAYS,
+            offerIntroText = prefs[Keys.offerIntroText] ?: BusinessSettings.DEFAULT_OFFER_INTRO_TEXT,
+            offerClosingText = prefs[Keys.offerClosingText] ?: BusinessSettings.DEFAULT_OFFER_CLOSING_TEXT
         )
     }
 
@@ -187,6 +200,9 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.introText] = settings.introText
             prefs[Keys.closingText] = settings.closingText
             prefs[Keys.confirmationText] = settings.confirmationText
+            prefs[Keys.offerValidityDays] = settings.offerValidityDays
+            prefs[Keys.offerIntroText] = settings.offerIntroText
+            prefs[Keys.offerClosingText] = settings.offerClosingText
         }
     }
 
