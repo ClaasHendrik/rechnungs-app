@@ -5,6 +5,7 @@ import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.Switch
 
+import android.content.Intent
 import androidx.compose.foundation.clickable
 import de.chc.rechnung.ui.components.OutlinedTextField
 import androidx.compose.foundation.layout.*
@@ -26,6 +27,10 @@ import de.chc.rechnung.data.*
 import de.chc.rechnung.domain.AttributeFormatter
 import de.chc.rechnung.domain.Amounts
 import de.chc.rechnung.domain.TaxCalculator
+import de.chc.rechnung.print.DeliveryNotePdfRenderer
+import de.chc.rechnung.print.DeliveryNoteRenderDataLoader
+import de.chc.rechnung.print.DeliveryNoteVariant
+import de.chc.rechnung.print.InvoicePrinting
 import de.chc.rechnung.ui.components.SelectField
 import de.chc.rechnung.ui.components.AttributeValuesEditor
 import de.chc.rechnung.ui.rechnungApp
@@ -183,6 +188,28 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit) {
         }
     }
 
+    /** Saves the order first so the PDF always matches what is on screen, then hands it to the share sheet or the print dialog. */
+    fun deliveryNote(variant: DeliveryNoteVariant, print: Boolean) {
+        scope.launch {
+            val id = persist() ?: return@launch
+            val data = DeliveryNoteRenderDataLoader.load(app, id) ?: return@launch
+            if (print) {
+                InvoicePrinting.print(
+                    context, data.fileBaseName(variant), InvoiceTemplate(name = variant.title),
+                    pageCount = DeliveryNotePdfRenderer.pageCount(data, variant)
+                ) { DeliveryNotePdfRenderer.render(data, variant) }
+            } else {
+                val uri = InvoicePrinting.exportToUri(context, data.fileBaseName(variant), DeliveryNotePdfRenderer.render(data, variant))
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/pdf"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(intent, "${variant.title} teilen"))
+            }
+        }
+    }
+
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) {
         scope.launch {
             val ok = persist() != null
@@ -265,6 +292,21 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit) {
                 }
             }
 
+            if (savedId != 0L) {
+                HorizontalDivider()
+                Text("Lieferschein", fontWeight = FontWeight.Bold)
+                Text(
+                    "Der Auftrag wird vorher gespeichert. Der Lieferschein für den Kunden zeigt keine Preise und keine Notizen.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                DeliveryNoteRow("Lieferschein für den Kunden", enabled = customerId != null,
+                    onPrint = { deliveryNote(DeliveryNoteVariant.CUSTOMER, print = true) },
+                    onShare = { deliveryNote(DeliveryNoteVariant.CUSTOMER, print = false) })
+                DeliveryNoteRow("Fahrerliste (intern)", enabled = customerId != null,
+                    onPrint = { deliveryNote(DeliveryNoteVariant.INTERNAL, print = true) },
+                    onShare = { deliveryNote(DeliveryNoteVariant.INTERNAL, print = false) })
+            }
+
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = { scope.launch { if (persist() != null) onDone() } },
@@ -329,6 +371,15 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit) {
             },
             dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Abbrechen") } }
         )
+    }
+}
+
+@Composable
+private fun DeliveryNoteRow(label: String, enabled: Boolean, onPrint: () -> Unit, onShare: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, modifier = Modifier.weight(1f))
+        TextButton(onClick = onPrint, enabled = enabled) { Text("Drucken") }
+        TextButton(onClick = onShare, enabled = enabled) { Text("Teilen") }
     }
 }
 

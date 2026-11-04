@@ -55,3 +55,9 @@
 ## Status as of 03.11.2026 (end of day)
 
 Built and tested (`./gradlew testDebugUnitTest`): `Order`/`OrderLineItem` entities, migration 10→11, DAOs, `OrderRepository` (save, multi-stage `markStages`, auto-draft-invoice via `DraftInvoiceFromOrder` interface), `InvoiceFromOrderCreator`. Not built yet: Lieferschein PDF, order UI screens, order numbering (if wanted), ongoing invoice/order sync.
+
+## 2026-11-04 — Lieferschein PDF, first version (Claude, cloud session)
+
+- Built `print/DeliveryNotePdfRenderer.kt` (+ `DeliveryNoteRenderDataLoader`, "Lieferschein" section in `OrderEditorScreen`, optional `pageCount` on `InvoicePrinting.print`). Both variants wanted on 04.11. exist: **customer** (no prices, no order notes, signature block) and **internal** "Fahrerliste" (address/phone/notes, tick boxes, driver remarks). Fixed A4, independent of invoice Vordruck templates; multi-page.
+- **Assumptions, not confirmed:** no Lieferschein number (follows "no order numbering"); order notes never printed for the customer; internal variant is per order, not a multi-order tour overview; wording of the receipt sentence and the titles "Lieferschein" / "Fahrerliste · intern" are my choice. Still no paper Lieferschein as visual reference.
+- No change to the DB schema (still v11) — no migration-number conflict with parallel Angebote / Zeiten & Projekte work.

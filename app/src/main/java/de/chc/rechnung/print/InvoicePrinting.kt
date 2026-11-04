@@ -28,6 +28,7 @@ import java.io.FileOutputStream
  */
 class InvoicePrintDocumentAdapter(
     private val jobName: String,
+    private val pageCount: Int = 1,
     private val buildDocument: () -> PdfDocument
 ) : PrintDocumentAdapter() {
 
@@ -46,7 +47,7 @@ class InvoicePrintDocumentAdapter(
         }
         val info = PrintDocumentInfo.Builder("$jobName.pdf")
             .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
-            .setPageCount(1)
+            .setPageCount(pageCount)
             .build()
         callback.onLayoutFinished(info, oldAttributes != newAttributes)
     }
@@ -72,13 +73,13 @@ class InvoicePrintDocumentAdapter(
 
 object InvoicePrinting {
 
-    fun print(context: Context, jobName: String, template: InvoiceTemplate, buildDocument: () -> PdfDocument) {
+    fun print(context: Context, jobName: String, template: InvoiceTemplate, pageCount: Int = 1, buildDocument: () -> PdfDocument) {
         val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
         val attributesBuilder = PrintAttributes.Builder()
             .setMediaSize(if (template.pageWidthMm > template.pageHeightMm) PrintAttributes.MediaSize.ISO_A4.asLandscape() else PrintAttributes.MediaSize.ISO_A4)
             .setResolution(PrintAttributes.Resolution("pdf", "pdf", 300, 300))
             .setMinMargins(PrintAttributes.Margins(0, 0, 0, 0))
-        printManager.print(jobName, InvoicePrintDocumentAdapter(jobName, buildDocument), attributesBuilder.build())
+        printManager.print(jobName, InvoicePrintDocumentAdapter(jobName, pageCount, buildDocument), attributesBuilder.build())
     }
 
     /** Writes the invoice PDF to the app's cache and returns a content:// Uri suitable for sharing/viewing. */
