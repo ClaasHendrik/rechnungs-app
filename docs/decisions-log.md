@@ -68,6 +68,6 @@ Built (data + domain only): `Offer`/`OfferLineItem` entities, migration 11→12 
 
 UI built (05.11.): `OffersScreen` (list), `OfferEditorScreen` (draft editable; "Angebot abschließen" with confirm dialog assigns the number and locks; then "In Rechnung umwandeln", "Angenommen"/"Abgelehnt", undo, and "Rechnungsentwurf öffnen"), nav-rail/bottom-bar entry "Angebote", routes `Screen.Offers`/`Screen.OfferEditor`, tablet two-pane, and Optionen section "Angebote" (validity days, default intro/closing). Reuses the pilot's line-item editor (`EditableOrderLine`/`OrderLineItemEditor` in `OrderEditorScreen.kt`, made `internal`). `OfferUiTest` drives the whole flow in the real app (43/43 green).
 
-**Flag (market standard):** the bottom bar now has 7 entries on phones (Material guideline: max 5). Fine on the tablet rail; needs a decision before phone release (e.g. a "Mehr" entry or grouping Angebote/Aufträge under Rechnungen).
+**Phone bottom bar (decided 05.11., Claas):** 7 entries exceeded the Material guideline (max 5), so phones now show 4 entries (Rechnungen, Angebote, Aufträge, Kunden) plus "Mehr" (three-dot icon, opens a bottom sheet with Produkte, Vordrucke, Optionen; "Mehr" is highlighted while one of those is open). The tablet rail keeps all 7 entries. Covered by `PhoneNavUiTest`; the first phone-sized UI test.
 
 Not built yet: offer PDF ("Angebot" title, no bank details, no payment request) and its share/save actions; "Als neues Angebot duplizieren"; a tap-through from the invoice back to its offer.
