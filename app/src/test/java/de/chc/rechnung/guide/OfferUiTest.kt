@@ -44,6 +44,9 @@ class OfferUiTest : GuideHarness() {
         tap(text("Abschließen"))
 
         waitForText("AN-", substring = true)
+        scrollTo(text("PDF speichern"))
+        waitForText("Drucken")
+        waitForText("Teilen")
         scrollTo(text("In Rechnung umwandeln"))
         shot("OFFER_03_abgeschlossen", null, text("In Rechnung umwandeln"), text("Angenommen"))
         tap(text("In Rechnung umwandeln"))

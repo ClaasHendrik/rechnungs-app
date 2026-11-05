@@ -26,6 +26,10 @@ import de.chc.rechnung.data.*
 import de.chc.rechnung.domain.AttributeFormatter
 import de.chc.rechnung.domain.Amounts
 import de.chc.rechnung.domain.TaxCalculator
+import de.chc.rechnung.print.InvoicePrinting
+import de.chc.rechnung.print.OfferPdfRenderer
+import de.chc.rechnung.print.OfferRenderData
+import de.chc.rechnung.print.OfferRenderDataLoader
 import de.chc.rechnung.ui.components.AttributeValuesEditor
 import de.chc.rechnung.ui.rechnungApp
 import kotlinx.coroutines.Dispatchers
@@ -148,6 +152,13 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     }
 
     fun toast(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+
+    /** Renders the stored offer; a draft is saved first so the PDF shows what is on screen. */
+    suspend fun renderOffer(): Pair<OfferRenderData, android.graphics.pdf.PdfDocument>? {
+        if (!locked) persist() ?: return null
+        val data = OfferRenderDataLoader.load(app, savedId) ?: return null
+        return data to OfferPdfRenderer.render(data)
+    }
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked) {
         scope.launch {
@@ -275,6 +286,41 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                             Text("Entscheidung zurücknehmen (${offer.acceptedAt?.let { "angenommen am " + it.format(offerEditorDateFmt) } ?: "abgelehnt am " + offer.rejectedAt!!.format(offerEditorDateFmt)})")
                         }
                     }
+                }
+            }
+
+            if (customerId != null && lines.isNotEmpty()) {
+                HorizontalDivider()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        scope.launch {
+                            val (data, _) = renderOffer() ?: return@launch
+                            InvoicePrinting.print(context, data.fileBaseName, InvoiceTemplate(name = "Angebot", mode = TemplateMode.FORM_LAYOUT)) {
+                                OfferPdfRenderer.render(data)
+                            }
+                        }
+                    }, modifier = Modifier.weight(1f)) { Text("Drucken") }
+                    OutlinedButton(onClick = {
+                        scope.launch {
+                            val (data, document) = renderOffer() ?: return@launch
+                            val uri = InvoicePrinting.exportToUri(context, data.fileBaseName, document)
+                            val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "application/pdf"
+                                putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                putExtra(android.content.Intent.EXTRA_SUBJECT, "${data.title} ${data.offerNumberOrDraftLabel}".trim())
+                                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            context.startActivity(android.content.Intent.createChooser(intent, "Angebot teilen"))
+                        }
+                    }, modifier = Modifier.weight(1f)) { Text("Teilen") }
+                    OutlinedButton(onClick = {
+                        scope.launch {
+                            val (data, document) = renderOffer() ?: return@launch
+                            runCatching { InvoicePrinting.saveToDownloads(context, data.fileBaseName, document) }
+                                .onSuccess { toast("Als PDF im Downloads-Ordner gespeichert: ${data.fileBaseName}.pdf") }
+                                .onFailure { toast("Speichern fehlgeschlagen: ${it.message}") }
+                        }
+                    }, modifier = Modifier.weight(1f)) { Text("PDF speichern") }
                 }
             }
         }
