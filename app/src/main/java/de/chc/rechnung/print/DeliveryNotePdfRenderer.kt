@@ -27,14 +27,25 @@ enum class DeliveryNoteVariant(val title: String, val filePrefix: String) {
     INTERNAL("Fahrerliste · intern", "Fahrerliste")
 }
 
+/**
+ * The Lieferschein number is derived from the order's database id, so it needs no extra
+ * column or counter (and no schema migration): stable, unique, never reused. It is not a
+ * gap-free series, which a delivery note does not require.
+ */
+object DeliveryNoteNumbers {
+    fun forOrder(orderId: Long): String = "L-" + orderId.toString().padStart(4, '0')
+}
+
 /** Everything the delivery-note renderer needs about one order; assembled by [DeliveryNoteRenderDataLoader]. */
 data class DeliveryNoteRenderData(
     val customer: Customer,
     val business: BusinessSettings,
     val orderDate: LocalDate,
-    /** Printed as "Lieferdatum": the day it was delivered, or today for a note printed ahead of the trip. */
+    /** Printed as "Datum": the day it was delivered, or today for a note printed ahead of the trip. */
     val deliveryDate: LocalDate,
     val lineItems: List<OrderLineItem>,
+    /** Printed as "Liefer-Nr."; see [DeliveryNoteNumbers]. Blank = not printed. */
+    val deliveryNoteNumber: String = "",
     /** Internal only — never printed on the customer variant. */
     val notes: String = "",
     val deliveryAddressEnabled: Boolean = false,
@@ -55,9 +66,11 @@ data class DeliveryNoteRenderData(
 /**
  * Draws a delivery note (Lieferschein) on A4 into an [android.graphics.pdf.PdfDocument].
  * Independent of the invoice Vordruck templates: a delivery note has no pre-printed
- * paper form to line up with, so page size and layout are fixed here. Multi-page when
- * the positions do not fit; the signature / remarks block always sits at the bottom of
- * the last page.
+ * paper form to line up with, so page size and layout are fixed here. The customer variant
+ * follows the usual German Lieferschein layout (business name / logo area, sender line,
+ * recipient left, number/date block right, intro sentence, Pos. / Bezeichnung / Menge /
+ * Einheit table, business footer). Multi-page when the positions do not fit; the
+ * signature / remarks block always sits at the bottom of the last page.
  */
 object DeliveryNotePdfRenderer {
 
@@ -65,13 +78,15 @@ object DeliveryNotePdfRenderer {
     private const val PAGE_H_MM = 297f
     private const val LEFT = 22f
     private const val RIGHT = PAGE_W_MM - 20f
-    private const val BOTTOM_LIMIT = PAGE_H_MM - 20f
     private const val CONTINUATION_TOP = 34f
-    private const val CUSTOMER_FOOTER_MM = 62f
+    private const val CUSTOMER_FOOTER_MM = 44f
     private const val INTERNAL_FOOTER_MM = 52f
+    private const val BUSINESS_FOOTER_TOP = 262f
+    private const val INTRO = "Wir bedanken uns für die gute Zusammenarbeit und liefern Ihnen wie vereinbart folgende Waren:"
 
     private val dateFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
     private val qtyFmt = NumberFormat.getNumberInstance(Locale.GERMANY).apply { maximumFractionDigits = 2 }
+    private val qtyFmt2 = NumberFormat.getNumberInstance(Locale.GERMANY).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }
 
     fun render(data: DeliveryNoteRenderData, variant: DeliveryNoteVariant): PdfDocument {
         val document = PdfDocument()
@@ -103,30 +118,39 @@ object DeliveryNotePdfRenderer {
 
     // ---------------------------------------------------------------- layout
 
-    private class Row(val position: Int, val quantity: String, val descriptionLines: List<String>, val heightMm: Float)
+    private class RowLine(val text: String, val detail: Boolean)
 
-    private class Layout(
-        val pages: List<List<Row>>,
-        val firstTableTopMm: Float,
-        val descX: Float,
-        val qtyRight: Float
-    )
+    private class Row(val position: Int, val quantity: String, val unit: String, val lines: List<RowLine>, val heightMm: Float)
 
+    private class Layout(val pages: List<List<Row>>, val firstTableTopMm: Float, val cols: Columns)
+
+    /** [unitX] is null where quantity and unit are printed together (driver sheet). */
+    private class Columns(val posRight: Float, val descX: Float, val qtyRight: Float, val unitX: Float?, val descWidthMm: Float)
+
+    private fun columns(variant: DeliveryNoteVariant) = when (variant) {
+        DeliveryNoteVariant.CUSTOMER -> Columns(posRight = LEFT + 8f, descX = LEFT + 14f, qtyRight = RIGHT - 30f, unitX = RIGHT - 26f, descWidthMm = RIGHT - 30f - 18f - (LEFT + 14f))
+        DeliveryNoteVariant.INTERNAL -> Columns(posRight = LEFT + 8f, descX = LEFT + 40f, qtyRight = LEFT + 34f, unitX = null, descWidthMm = RIGHT - (LEFT + 40f))
+    }
+
+    /** Lowest y (mm) the table may reach; the customer note keeps room for the business footer. */
+    private fun bottomLimit(variant: DeliveryNoteVariant) = if (variant == DeliveryNoteVariant.CUSTOMER) 252f else PAGE_H_MM - 20f
     private fun fontSize(variant: DeliveryNoteVariant) = if (variant == DeliveryNoteVariant.INTERNAL) 11.5f else 10.5f
     private fun lineStep(variant: DeliveryNoteVariant) = if (variant == DeliveryNoteVariant.INTERNAL) 5.6f else 4.8f
-    private fun rowGap(variant: DeliveryNoteVariant) = if (variant == DeliveryNoteVariant.INTERNAL) 4.4f else 3.2f
+    private fun rowGap(variant: DeliveryNoteVariant) = if (variant == DeliveryNoteVariant.INTERNAL) 4.4f else 3.4f
 
     /** Where the first table header sits; depends on how tall the address / notes blocks above it are. */
     private fun firstTableTop(data: DeliveryNoteRenderData, variant: DeliveryNoteVariant): Float = when (variant) {
-        DeliveryNoteVariant.CUSTOMER -> customerHeadingY(data) + 6.5f + 6.5f + 4.5f + 8f
+        DeliveryNoteVariant.CUSTOMER -> customerHeadingY(data) + 11f + 5f * (introLines().size - 1) + 10f
         DeliveryNoteVariant.INTERNAL -> internalHeaderBottom(data) + 6f
     }
 
-    /** Baseline of the "Lieferschein" heading: below the customer block and, if present, the delivery address. */
+    private fun introLines(): List<String> = wrapLines(INTRO, paint(10f), RIGHT - LEFT)
+
+    /** Baseline of the "Lieferschein" heading: below the recipient block and, if present, the delivery address. */
     private fun customerHeadingY(data: DeliveryNoteRenderData): Float {
-        var y = 45f + 6f + 5.5f * customerAddressLines(data.customer).size
+        var y = 46f + 5.5f * customerAddressLines(data.customer).size
         deliveryAddressLines(data)?.let { y += 7f + 4.6f * it.size }
-        return maxOf(y + 14f, 88f)
+        return maxOf(y + 14f, 78f)
     }
 
     private fun internalNotesLines(data: DeliveryNoteRenderData): List<String> =
@@ -146,23 +170,32 @@ object DeliveryNotePdfRenderer {
     }
 
     private fun layout(data: DeliveryNoteRenderData, variant: DeliveryNoteVariant): Layout {
-        val p = paint(fontSize(variant))
-        val descX = if (variant == DeliveryNoteVariant.INTERNAL) LEFT + 40f else LEFT + 36f
-        val qtyRight = if (variant == DeliveryNoteVariant.INTERNAL) LEFT + 34f else LEFT + 30f
-        val descWidth = RIGHT - descX
+        val cols = columns(variant)
+        val customer = variant == DeliveryNoteVariant.CUSTOMER
+        val name = paint(fontSize(variant), bold = customer)
+        val detail = paint(9f)
+        val step = lineStep(variant)
         val rows = data.lineItems.mapIndexed { index, item ->
             val summary = AttributeFormatter.compactSummary(AttributeJson.decode(item.attributeValuesJson), data.attributeCategories, data.attributeOptionsByCategory)
-            val lines = wrapLines(AttributeFormatter.describe(item.description, summary), p, descWidth)
-            val quantity = "${qtyFmt.format(item.quantity)} ${item.unit}".trim()
-            Row(index + 1, quantity, lines, (lines.size - 1) * lineStep(variant) + lineStep(variant) + rowGap(variant))
+            val lines = if (customer) {
+                // Name on top, the characteristics (wood, quality, …) in a smaller line below — unless the name already says it.
+                wrapLines(item.description, name, cols.descWidthMm).map { RowLine(it, detail = false) } +
+                    if (AttributeFormatter.isCoveredBy(item.description, summary)) emptyList()
+                    else wrapLines(summary, detail, cols.descWidthMm).map { RowLine(it, detail = true) }
+            } else {
+                wrapLines(AttributeFormatter.describe(item.description, summary), name, cols.descWidthMm).map { RowLine(it, detail = false) }
+            }
+            val quantity = if (customer) qtyFmt2.format(item.quantity) else "${qtyFmt.format(item.quantity)} ${item.unit}".trim()
+            Row(index + 1, quantity, if (customer) item.unit else "", lines, lines.size * step + rowGap(variant))
         }
 
+        val limit = bottomLimit(variant)
+        val footer = if (customer) CUSTOMER_FOOTER_MM else INTERNAL_FOOTER_MM
         val firstTop = firstTableTop(data, variant)
-        val footer = if (variant == DeliveryNoteVariant.CUSTOMER) CUSTOMER_FOOTER_MM else INTERNAL_FOOTER_MM
         val pages = mutableListOf<MutableList<Row>>(mutableListOf())
         var y = firstTop + 8f // below the table header
         for (row in rows) {
-            if (y + row.heightMm > BOTTOM_LIMIT && pages.last().isNotEmpty()) {
+            if (y + row.heightMm > limit && pages.last().isNotEmpty()) {
                 pages += mutableListOf<Row>()
                 y = CONTINUATION_TOP + 8f
             }
@@ -171,40 +204,28 @@ object DeliveryNotePdfRenderer {
         }
         // The signature / remarks block must fit below the last row. If it does not, the last row moves
         // to a fresh page so the block never stands alone without a position above it.
-        if (y > BOTTOM_LIMIT - footer && pages.last().size > 1) {
+        if (y > limit - footer && pages.last().size > 1) {
             pages += mutableListOf(pages.last().removeAt(pages.last().lastIndex))
-        } else if (y > BOTTOM_LIMIT - footer) {
+        } else if (y > limit - footer) {
             pages += mutableListOf<Row>()
         }
-        return Layout(pages, firstTop, descX, qtyRight)
+        return Layout(pages, firstTop, cols)
     }
 
     // -------------------------------------------------------- customer variant
 
     private fun drawCustomer(canvas: Canvas, data: DeliveryNoteRenderData, layout: Layout, rows: List<Row>, pageIndex: Int, isLast: Boolean) {
-        val b = data.business
-        val text = paint(10.5f)
         val small = paint(9.5f)
-
+        val text = paint(10.5f)
         var tableTop = CONTINUATION_TOP
         if (pageIndex > 0) drawContinuationHeader(canvas, data, DeliveryNoteVariant.CUSTOMER)
         if (pageIndex == 0) {
-            // Letterhead, same as the invoice form layout.
-            listOfNotNull(
-                b.businessName.ifBlank { null },
-                b.streetLine.ifBlank { null },
-                "${b.postalCode} ${b.city}".trim().ifBlank { null }
-            ).forEachIndexed { i, line -> canvas.drawTextMm(line, LEFT, 22f + i * 5f, if (i == 0) paint(11f, bold = true) else text) }
-            var ry = 22f
-            listOfNotNull(
-                b.email.ifBlank { null }?.let { "E-Mail: $it" },
-                b.phone.ifBlank { null }?.let { "${b.phoneLabel.ifBlank { "Tel." }}: $it" },
-                b.headerExtraLine.ifBlank { null }
-            ).forEach { line -> canvas.drawTextMm(line, 108f, ry, small); ry += 4.8f }
+            // Business name where a logo would sit; contact details and bank data go in the footer.
+            data.business.businessName.ifBlank { null }?.let { canvas.drawTextMm(it, LEFT, 24f, paint(20f, bold = true)) }
+            canvas.drawTextMm(senderLine(data.business), LEFT, 38f, paint(7f))
 
-            var y = 45f
-            canvas.drawTextMm("Kunde:", LEFT, y, small)
-            y += 6f
+            // Recipient, left
+            var y = 46f
             canvas.drawTextMm(data.customer.name, LEFT, y, paint(11f))
             customerAddressLines(data.customer).forEach { line -> y += 5.5f; canvas.drawTextMm(line, LEFT, y, paint(11f)) }
             deliveryAddressLines(data)?.let { block ->
@@ -213,27 +234,49 @@ object DeliveryNotePdfRenderer {
                 block.forEach { line -> y += 4.6f; canvas.drawTextMm(line, LEFT, y, small) }
             }
 
-            y = customerHeadingY(data)
-            canvas.drawTextMm(DeliveryNoteVariant.CUSTOMER.title, LEFT, y, paint(14f, bold = true))
-            canvas.drawTextMmAligned("Lieferdatum: ${data.deliveryDate.format(dateFmt)}", RIGHT, y, text, HAlign.RIGHT)
-            y += 6.5f
-            canvas.drawTextMm("Auftrag vom ${data.orderDate.format(dateFmt)}", LEFT, y, text)
-            data.customerNumber?.let { canvas.drawTextMmAligned("Kundennr.: $it", RIGHT, y, text, HAlign.RIGHT) }
-            y += 6.5f
-            canvas.drawTextMm("Geliefert wurde folgende Ware:", LEFT, y + 4.5f, text)
+            // Number / date block, right
+            var my = 46f
+            listOfNotNull(
+                data.deliveryNoteNumber.ifBlank { null }?.let { "Liefer-Nr.: $it" },
+                data.customerNumber?.let { "Kunden-Nr.: $it" },
+                "Auftrag vom: ${data.orderDate.format(dateFmt)}",
+                "Datum: ${data.deliveryDate.format(dateFmt)}"
+            ).forEach { line -> canvas.drawTextMm(line, 128f, my, paint(10f)); my += 6f }
+
+            val heading = customerHeadingY(data)
+            canvas.drawTextMm(DeliveryNoteVariant.CUSTOMER.title, LEFT, heading, paint(15f, bold = true))
+            introLines().forEachIndexed { i, line -> canvas.drawTextMm(line, LEFT, heading + 11f + i * 5f, paint(10f)) }
             tableTop = layout.firstTableTopMm
         }
 
         drawTable(canvas, layout, rows, DeliveryNoteVariant.CUSTOMER, tableTop, withCheckbox = false)
 
         if (isLast) {
-            val top = BOTTOM_LIMIT - CUSTOMER_FOOTER_MM + 6f
-            canvas.drawTextMm("Die Ware wurde vollständig und ohne erkennbare Mängel erhalten.", LEFT, top, text)
-            val lineY = top + 30f
+            val limit = bottomLimit(DeliveryNoteVariant.CUSTOMER)
+            canvas.drawTextMm("Die Ware wurde vollständig und ohne erkennbare Mängel erhalten.", LEFT, limit - 36f, text)
+            val lineY = limit - 12f
             canvas.drawLineMm(LEFT, lineY, LEFT + 45f, lineY)
             canvas.drawLineMm(LEFT + 60f, lineY, RIGHT, lineY)
             canvas.drawTextMm("Datum", LEFT, lineY + 4.5f, small)
             canvas.drawTextMm("Name in Druckbuchstaben und Unterschrift", LEFT + 60f, lineY + 4.5f, small)
+        }
+        drawBusinessFooter(canvas, data.business)
+    }
+
+    /** Small print at the bottom of every page: address and contact, then tax numbers and bank details. */
+    private fun drawBusinessFooter(canvas: Canvas, b: BusinessSettings) {
+        val p = paint(7.5f)
+        val contact = listOfNotNull(
+            b.businessName.ifBlank { null }, b.streetLine.ifBlank { null }, "${b.postalCode} ${b.city}".trim().ifBlank { null },
+            b.phone.ifBlank { null }?.let { "${b.phoneLabel.ifBlank { "Tel." }}: $it" }, b.email.ifBlank { null }
+        ).joinToString(" · ")
+        val finance = listOfNotNull(
+            b.taxNumber.ifBlank { null }?.let { "Steuernummer: $it" }, b.vatId.ifBlank { null }?.let { "USt-IdNr.: $it" },
+            b.bankName.ifBlank { null }, b.iban.ifBlank { null }?.let { "IBAN: $it" }, b.bic.ifBlank { null }?.let { "BIC: $it" }
+        ).joinToString(" · ")
+        var y = BUSINESS_FOOTER_TOP
+        for (paragraph in listOf(contact, finance).filter { it.isNotBlank() }) {
+            wrapLines(paragraph, p, RIGHT - LEFT).forEach { line -> canvas.drawTextMm(line, LEFT, y, p); y += 3.6f }
         }
     }
 
@@ -247,7 +290,8 @@ object DeliveryNotePdfRenderer {
         if (pageIndex == 0) {
             var y = 22f
             canvas.drawTextMm(DeliveryNoteVariant.INTERNAL.title, LEFT, y, paint(14f, bold = true))
-            canvas.drawTextMmAligned("Lieferdatum: ${data.deliveryDate.format(dateFmt)}", RIGHT, y, paint(11f, bold = true), HAlign.RIGHT)
+            canvas.drawTextMmAligned("Datum: ${data.deliveryDate.format(dateFmt)}", RIGHT, y, paint(11f, bold = true), HAlign.RIGHT)
+            if (data.deliveryNoteNumber.isNotBlank()) canvas.drawTextMmAligned("Liefer-Nr.: ${data.deliveryNoteNumber}", RIGHT, y + 5.5f, small, HAlign.RIGHT)
             y += 9f
             canvas.drawTextMm("Lieferadresse", LEFT, y, small)
             y += 8f
@@ -277,7 +321,7 @@ object DeliveryNotePdfRenderer {
         drawTable(canvas, layout, rows, DeliveryNoteVariant.INTERNAL, tableTop, withCheckbox = true)
 
         if (isLast) {
-            val top = BOTTOM_LIMIT - INTERNAL_FOOTER_MM + 4f
+            val top = bottomLimit(DeliveryNoteVariant.INTERNAL) - INTERNAL_FOOTER_MM + 4f
             canvas.drawTextMm("Anmerkungen Fahrer", LEFT, top, small)
             for (i in 1..3) canvas.drawLineMm(LEFT, top + i * 8f, RIGHT, top + i * 8f, light = true)
             val sigY = top + 40f
@@ -292,41 +336,44 @@ object DeliveryNotePdfRenderer {
 
     /** Pages after the first carry only a one-line header so the table can use the space. */
     private fun drawContinuationHeader(canvas: Canvas, data: DeliveryNoteRenderData, variant: DeliveryNoteVariant) {
-        canvas.drawTextMm("${variant.title} · ${data.customer.name} (Fortsetzung)", LEFT, 22f, paint(11f, bold = true))
-        canvas.drawTextMmAligned("Lieferdatum: ${data.deliveryDate.format(dateFmt)}", RIGHT, 22f, paint(10f), HAlign.RIGHT)
+        val number = data.deliveryNoteNumber.ifBlank { null }?.let { " $it" }.orEmpty()
+        canvas.drawTextMm("${variant.title}$number · ${data.customer.name} (Fortsetzung)", LEFT, 22f, paint(11f, bold = true))
+        canvas.drawTextMmAligned("Datum: ${data.deliveryDate.format(dateFmt)}", RIGHT, 22f, paint(10f), HAlign.RIGHT)
     }
 
     private fun drawTable(canvas: Canvas, layout: Layout, rows: List<Row>, variant: DeliveryNoteVariant, top: Float, withCheckbox: Boolean) {
         if (rows.isEmpty() && top == CONTINUATION_TOP) return // footer-only page: no empty table
+        val cols = layout.cols
         val head = paint(10f, bold = true)
-        val body = paint(fontSize(variant))
-        val posRight = LEFT + 8f
-        if (withCheckbox) {
-            canvas.drawTextMm("Erl.", LEFT, top, head)
-        } else {
-            canvas.drawTextMmAligned("Pos.", posRight, top, head, HAlign.RIGHT)
-        }
-        canvas.drawTextMmAligned("Menge", layout.qtyRight, top, head, HAlign.RIGHT)
-        canvas.drawTextMm("Bezeichnung", layout.descX, top, head)
+        val step = lineStep(variant)
+        val customer = variant == DeliveryNoteVariant.CUSTOMER
+        if (withCheckbox) canvas.drawTextMm("Erl.", LEFT, top, head) else canvas.drawTextMmAligned("Pos.", cols.posRight, top, head, HAlign.RIGHT)
+        canvas.drawTextMmAligned("Menge", cols.qtyRight, top, head, HAlign.RIGHT)
+        cols.unitX?.let { canvas.drawTextMm("Einheit", it, top, head) }
+        canvas.drawTextMm("Bezeichnung", cols.descX, top, head)
         canvas.drawLineMm(LEFT, top + 2.2f, RIGHT, top + 2.2f)
 
+        val name = paint(fontSize(variant), bold = customer)
+        val detail = paint(9f).apply { color = Color.DKGRAY }
         var y = top + 8f
         rows.forEachIndexed { index, row ->
             if (index > 0) {
-                val separatorY = y - (lineStep(variant) + rowGap(variant)) / 2f
+                val separatorY = y - (step + rowGap(variant)) / 2f
                 canvas.drawLineMm(LEFT, separatorY, RIGHT, separatorY, light = true)
             }
-            if (withCheckbox) {
-                canvas.drawBoxMm(LEFT, y - 3.8f, LEFT + 4.6f, y + 0.8f)
-            } else {
-                canvas.drawTextMmAligned("${row.position}", posRight, y, body, HAlign.RIGHT)
-            }
-            canvas.drawTextMmAligned(row.quantity, layout.qtyRight, y, if (withCheckbox) paint(fontSize(variant), bold = true) else body, HAlign.RIGHT)
-            row.descriptionLines.forEachIndexed { i, line -> canvas.drawTextMm(line, layout.descX, y + i * lineStep(variant), body) }
+            if (withCheckbox) canvas.drawBoxMm(LEFT, y - 3.8f, LEFT + 4.6f, y + 0.8f)
+            else canvas.drawTextMmAligned("${row.position}", cols.posRight, y, paint(fontSize(variant)), HAlign.RIGHT)
+            canvas.drawTextMmAligned(row.quantity, cols.qtyRight, y, if (withCheckbox) paint(fontSize(variant), bold = true) else paint(fontSize(variant)), HAlign.RIGHT)
+            cols.unitX?.let { canvas.drawTextMm(row.unit, it, y, paint(fontSize(variant))) }
+            row.lines.forEachIndexed { i, line -> canvas.drawTextMm(line.text, cols.descX, y + i * step, if (line.detail) detail else name) }
             y += row.heightMm
         }
         canvas.drawLineMm(LEFT, y - rowGap(variant), RIGHT, y - rowGap(variant))
     }
+
+    private fun senderLine(business: BusinessSettings): String =
+        listOf(business.businessName, business.streetLine, "${business.postalCode} ${business.city}".trim())
+            .filter { it.isNotBlank() }.joinToString(" · ")
 
     private fun customerAddressLines(customer: Customer): List<String> = listOfNotNull(
         Address.streetLine(customer.street, customer.houseNumber).ifBlank { null },
@@ -342,55 +389,5 @@ object DeliveryNotePdfRenderer {
             Address.streetLine(data.deliveryStreet, data.deliveryHouseNumber).ifBlank { null },
             "${data.deliveryPostalCode} ${data.deliveryCity}".trim().ifBlank { null }
         ).takeIf { it.isNotEmpty() }
-    }
-
-    /** Breaks [text] into lines that fit [maxWidthMm] (words longer than a line are kept whole). */
-    private fun wrapLines(text: String, p: Paint, maxWidthMm: Float): List<String> {
-        val maxWidthPt = mmToPt(maxWidthMm)
-        val out = mutableListOf<String>()
-        for (paragraph in text.split("\n")) {
-            var line = ""
-            for (word in paragraph.split(" ").filter { it.isNotEmpty() }) {
-                val candidate = if (line.isEmpty()) word else "$line $word"
-                if (p.measureText(candidate) > maxWidthPt && line.isNotEmpty()) { out += line; line = word } else line = candidate
-            }
-            out += line
-        }
-        return out.ifEmpty { listOf("") }
-    }
-
-    private fun paint(sizePt: Float, bold: Boolean = false): Paint = Paint().apply {
-        isAntiAlias = true
-        textSize = sizePt
-        color = Color.BLACK
-        typeface = android.graphics.Typeface.create(
-            android.graphics.Typeface.DEFAULT,
-            if (bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
-        )
-    }
-
-    private fun Canvas.drawTextMm(text: String, xMm: Float, yMm: Float, p: Paint) {
-        drawText(text, mmToPt(xMm), mmToPt(yMm), p)
-    }
-
-    private fun Canvas.drawTextMmAligned(text: String, xMm: Float, yMm: Float, p: Paint, align: HAlign) {
-        val xPt = mmToPt(xMm)
-        val width = p.measureText(text)
-        val drawX = when (align) {
-            HAlign.LEFT -> xPt
-            HAlign.CENTER -> xPt - width / 2f
-            HAlign.RIGHT -> xPt - width
-        }
-        drawText(text, drawX, mmToPt(yMm), p)
-    }
-
-    private fun Canvas.drawLineMm(x1Mm: Float, y1Mm: Float, x2Mm: Float, y2Mm: Float, light: Boolean = false) {
-        val p = Paint().apply { color = if (light) Color.rgb(200, 200, 200) else Color.DKGRAY; strokeWidth = if (light) 0.4f else 0.75f }
-        drawLine(mmToPt(x1Mm), mmToPt(y1Mm), mmToPt(x2Mm), mmToPt(y2Mm), p)
-    }
-
-    private fun Canvas.drawBoxMm(leftMm: Float, topMm: Float, rightMm: Float, bottomMm: Float) {
-        val p = Paint().apply { color = Color.DKGRAY; strokeWidth = 0.75f; style = Paint.Style.STROKE }
-        drawRect(mmToPt(leftMm), mmToPt(topMm), mmToPt(rightMm), mmToPt(bottomMm), p)
     }
 }

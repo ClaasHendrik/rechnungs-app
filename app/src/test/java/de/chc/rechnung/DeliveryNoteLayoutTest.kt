@@ -60,6 +60,7 @@ class DeliveryNoteLayoutTest {
         orderDate = LocalDate.of(2026, 11, 2),
         deliveryDate = LocalDate.of(2026, 11, 5),
         lineItems = lines,
+        deliveryNoteNumber = "L-0007",
         notes = notes,
         deliveryAddressEnabled = delivery,
         deliveryName = "TEST Hof Waldblick", deliveryStreet = "Am Bach", deliveryHouseNumber = "7", deliveryPostalCode = "67471", deliveryCity = "Elmstein",
@@ -79,12 +80,15 @@ class DeliveryNoteLayoutTest {
         val texts = draw("lieferschein_1_kunde", data(notes = "INTERNE NOTIZ Hund im Hof"), DeliveryNoteVariant.CUSTOMER)
 
         assertTrue(texts.contains("Lieferschein"))
-        assertTrue(texts.contains("3 Ster"))
-        assertTrue(texts.contains("2 Sack"))
+        assertTrue(texts.contains("Liefer-Nr.: L-0007"))
+        assertTrue(texts.contains("Kunden-Nr.: 10007"))
+        assertTrue(texts.contains("Auftrag vom: 02.11.2026"))
+        assertTrue(texts.contains("Datum: 05.11.2026"))
+        assertTrue("intro sentence", texts.any { it.startsWith("Wir bedanken uns") })
+        assertTrue(texts.containsAll(listOf("3,00", "Ster", "2,00", "Sack")))
         assertTrue(texts.contains("Name in Druckbuchstaben und Unterschrift"))
-        assertTrue(texts.contains("Lieferdatum: 05.11.2026"))
-        assertTrue(texts.contains("Auftrag vom 02.11.2026"))
-        assertFalse("no prices on the customer variant", texts.any { it.contains("€") || it.contains("Preis") || it.contains("110") })
+        assertTrue("business footer", texts.any { it.contains("IBAN:") })
+        assertFalse("no prices on the customer variant", texts.any { it.contains("€") || it.contains("Preis") || it.contains("110,00") })
         assertFalse("internal notes never reach the customer", texts.any { it.contains("INTERNE NOTIZ") })
         assertEquals(1, DeliveryNotePdfRenderer.pageCount(data(), DeliveryNoteVariant.CUSTOMER))
     }
@@ -102,12 +106,13 @@ class DeliveryNoteLayoutTest {
         val texts = draw("fahrerliste_1", data(notes = "Hund im Hof, bitte hupen"), DeliveryNoteVariant.INTERNAL)
 
         assertTrue(texts.contains("Fahrerliste · intern"))
+        assertTrue(texts.contains("Liefer-Nr.: L-0007"))
         assertTrue(texts.contains("TEST Maria Beispiel"))
         assertTrue(texts.contains("Tel.: +49 123 456789"))
         assertTrue(texts.contains("Hinweise zum Auftrag"))
         assertTrue(texts.any { it.contains("Hund im Hof") })
         assertTrue(texts.contains("Anmerkungen Fahrer"))
-        assertFalse("no prices on the driver sheet either", texts.any { it.contains("€") || it.contains("110") })
+        assertFalse("no prices on the driver sheet either", texts.any { it.contains("€") || it.contains("110,00") })
         assertFalse("no signature block on the driver sheet", texts.contains("Name in Druckbuchstaben und Unterschrift"))
     }
 
