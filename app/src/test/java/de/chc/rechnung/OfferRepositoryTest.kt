@@ -63,7 +63,7 @@ class OfferFinalizeNumberTest {
 class OfferLockedAfterFinalizeTest {
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
-    @Test fun aNumberedOfferCannotBeEditedOrDeletedAndAnEmptyOneCannotBeFinalized() = runBlocking {
+    @Test fun aNumberedOfferCannotBeEditedOrDeletedAndAnEmptyOneCannotBeFinalized() = runBlocking<Unit> {
         GuideSeed.base(app)
         val customerId = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
 
