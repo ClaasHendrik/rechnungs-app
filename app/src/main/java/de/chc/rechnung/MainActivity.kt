@@ -131,7 +131,10 @@ internal fun RechnungAppRoot() {
                 OfferEditorScreen(
                     offerId = id,
                     onDone = { navController.popBackStack() },
-                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) }
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) },
+                    onOpenOffer = { newId ->
+                        navController.navigate(Screen.OfferEditor.withId(newId)) { popUpTo(Screen.OfferEditor.route) { inclusive = true } }
+                    }
                 )
             }
 
@@ -309,7 +312,8 @@ private fun OffersTwoPane(navController: NavHostController, listWidth: androidx.
                     OfferEditorScreen(
                         offerId = id,
                         onDone = { stack.pop() },
-                        onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) }
+                        onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) },
+                        onOpenOffer = { newId -> stack.reset("editor:$newId") }
                     )
                 }
             }

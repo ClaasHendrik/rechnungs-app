@@ -71,7 +71,7 @@ private fun OfferLineItem.toEditableLine() = EditableOrderLine(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit) {
+fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit, onOpenOffer: (Long) -> Unit) {
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -289,6 +289,12 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 }
             }
 
+            if (locked) {
+                TextButton(
+                    onClick = { scope.launch { val copyId = app.offerRepository.duplicateAsDraft(savedId); withContext(Dispatchers.Main) { onOpenOffer(copyId) } } },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Als neues Angebot duplizieren") }
+            }
             if (customerId != null && lines.isNotEmpty()) {
                 HorizontalDivider()
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -308,6 +314,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                                 type = "application/pdf"
                                 putExtra(android.content.Intent.EXTRA_STREAM, uri)
                                 putExtra(android.content.Intent.EXTRA_SUBJECT, "${data.title} ${data.offerNumberOrDraftLabel}".trim())
+                                data.customer.email.takeIf { it.isNotBlank() }?.let { putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf(it)) }
                                 addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
                             context.startActivity(android.content.Intent.createChooser(intent, "Angebot teilen"))

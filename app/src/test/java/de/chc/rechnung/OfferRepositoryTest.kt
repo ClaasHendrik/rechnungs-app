@@ -147,3 +147,32 @@ class OfferPracticeDataAndBackupTest {
         assertEquals(before - 1, app.database.customerDao().getAll().size) // the TEST customer no longer blocked by its offer
     }
 }
+
+@RunWith(AndroidJUnit4::class)
+class OfferDuplicateTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun duplicatingGivesAFreshDraftWithTheSamePositionsAndNoNumberOrDecision() = runBlocking {
+        GuideSeed.base(app)
+        val customerId = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        val id = seedOffer(app, customerId, qty = 4.0, notes = "Lieferung frei Haus")
+        app.offerRepository.finalize(id, DAY)
+        app.offerRepository.markRejected(id, DAY)
+
+        val copyId = app.offerRepository.duplicateAsDraft(id, DAY.plusDays(10))
+        val copy = app.offerRepository.getOfferWithLineItems(copyId)!!
+        assertTrue(copyId != id)
+        assertNull(copy.offer.offerNumber)
+        assertNull(copy.offer.rejectedAt)
+        assertNull(copy.offer.invoiceId)
+        assertEquals(DAY.plusDays(10), copy.offer.offerDate)
+        assertEquals(DAY.plusDays(40), copy.offer.validUntil)
+        assertEquals(customerId, copy.offer.customerId)
+        assertEquals("Lieferung frei Haus", copy.offer.notes)
+        assertEquals(4.0, copy.lineItems.single().quantity, 0.0)
+        assertEquals("AN-2027-001", app.offerRepository.getOfferWithLineItems(id)!!.offer.offerNumber) // original untouched
+
+        assertEquals("AN-2027-002", app.offerRepository.finalize(copyId, DAY.plusDays(10)).offerNumber)
+    }
+}
+

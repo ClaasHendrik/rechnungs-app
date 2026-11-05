@@ -135,6 +135,22 @@ class OfferRepository(
         }
     }
 
+    /**
+     * A new draft with the same customer, texts, delivery address and positions
+     * (no number, not accepted, no invoice link); dated [today] with the default validity.
+     * Works for any offer, e.g. to re-quote a rejected or expired one.
+     */
+    suspend fun duplicateAsDraft(offerId: Long, today: LocalDate = LocalDate.now()): Long = db.withTransaction {
+        val source = db.offerDao().getWithLineItems(offerId) ?: error("Offer $offerId not found")
+        val fresh = newDraft(source.offer.customerId, today)
+        val copy = source.offer.copy(
+            id = 0, offerDate = today, validUntil = fresh.validUntil,
+            offerNumber = null, offerYear = null, offerSeq = null, numberSeries = "",
+            acceptedAt = null, rejectedAt = null, invoiceId = null
+        )
+        saveDraft(copy, source.lineItems.map { it.copy(id = 0) })
+    }
+
     suspend fun markAccepted(offerId: Long, on: LocalDate = LocalDate.now()): Offer = decide(offerId) { it.copy(acceptedAt = on, rejectedAt = null) }
 
     suspend fun markRejected(offerId: Long, on: LocalDate = LocalDate.now()): Offer = decide(offerId) { it.copy(rejectedAt = on, acceptedAt = null) }
