@@ -102,7 +102,7 @@ private fun OrderLineItem.toEditable() = EditableOrderLine(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrderEditorScreen(orderId: Long, onDone: () -> Unit) {
+fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit = {}) {
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -289,6 +289,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit) {
                         "Entwurfsrechnung wurde erstellt (Nr. folgt beim Abschließen unter Rechnungen). Änderungen an diesem Auftrag werden nicht mehr automatisch übernommen.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary
                     )
+                    TextButton(onClick = { invoiceId?.let(onOpenInvoice) }) { Text("Rechnung öffnen") }
                 }
             }
 
