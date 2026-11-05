@@ -307,3 +307,63 @@ val MIGRATION_10_11 = object : Migration(10, 11) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_order_line_items_sourceProductId` ON `order_line_items` (`sourceProductId`)")
     }
 }
+
+/**
+ * Adds the "Angebote" module: `offers` and `offer_line_items`, new tables
+ * with no prior data to migrate (purely additive, like [MIGRATION_10_11]).
+ */
+val MIGRATION_11_12 = object : Migration(11, 12) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `offers` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `customerId` INTEGER NOT NULL,
+                `offerDate` INTEGER NOT NULL,
+                `validUntil` INTEGER NOT NULL,
+                `introText` TEXT NOT NULL,
+                `closingText` TEXT NOT NULL,
+                `notes` TEXT NOT NULL,
+                `deliveryAddressEnabled` INTEGER NOT NULL,
+                `deliveryName` TEXT NOT NULL,
+                `deliveryStreet` TEXT NOT NULL,
+                `deliveryHouseNumber` TEXT NOT NULL,
+                `deliveryPostalCode` TEXT NOT NULL,
+                `deliveryCity` TEXT NOT NULL,
+                `offerNumber` TEXT,
+                `offerYear` INTEGER,
+                `offerSeq` INTEGER,
+                `numberSeries` TEXT NOT NULL,
+                `acceptedAt` INTEGER,
+                `rejectedAt` INTEGER,
+                `invoiceId` INTEGER,
+                FOREIGN KEY(`customerId`) REFERENCES `customers`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                FOREIGN KEY(`invoiceId`) REFERENCES `invoices`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_offers_customerId` ON `offers` (`customerId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_offers_invoiceId` ON `offers` (`invoiceId`)")
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `offer_line_items` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `offerId` INTEGER NOT NULL,
+                `position` INTEGER NOT NULL,
+                `description` TEXT NOT NULL,
+                `quantity` REAL NOT NULL,
+                `unit` TEXT NOT NULL,
+                `unitPriceNet` REAL NOT NULL,
+                `taxRateType` TEXT NOT NULL,
+                `attributeValuesJson` TEXT NOT NULL DEFAULT '{}',
+                `sourceProductId` INTEGER,
+                FOREIGN KEY(`offerId`) REFERENCES `offers`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+                FOREIGN KEY(`sourceProductId`) REFERENCES `products`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_offer_line_items_offerId` ON `offer_line_items` (`offerId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_offer_line_items_sourceProductId` ON `offer_line_items` (`sourceProductId`)")
+    }
+}

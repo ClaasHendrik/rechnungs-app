@@ -14,7 +14,7 @@ import de.chc.rechnung.domain.backup.BackupService
  */
 object PracticeData {
 
-    data class Preview(val invoices: Int, val payments: Int, val testCustomers: Int)
+    data class Preview(val invoices: Int, val payments: Int, val testCustomers: Int, val offers: Int = 0)
     sealed class Result {
         data class Deleted(val invoices: Int, val testCustomers: Int, val backupFile: String) : Result()
         data class BackupFailed(val message: String) : Result()
@@ -27,7 +27,7 @@ object PracticeData {
         val invoices = db.invoiceDao().getAll().filter { !it.isImported }
         val payments = invoices.sumOf { db.paymentDao().getForInvoice(it.id).size }
         val customers = db.customerDao().getAll().count { isTestCustomer(it.name) }
-        return Preview(invoices.size, payments, customers)
+        return Preview(invoices.size, payments, customers, db.offerDao().getAll().size)
     }
 
     suspend fun delete(app: RechnungApp): Result {
@@ -45,8 +45,10 @@ object PracticeData {
             val invoices = db.invoiceDao().getAll().filter { !it.isImported }
             // Stornorechnungen first (nothing references them), then the rest; line items and payments cascade.
             invoices.sortedByDescending { it.isStornoInvoice }.forEach { db.invoiceDao().delete(it); deletedInvoices++ }
+            // Offers are written in the app too, so they are practice data like the invoices; they would also block deleting their customer.
+            db.offerDao().getAll().forEach { db.offerDao().delete(it) }
             db.customerDao().getAll().filter { isTestCustomer(it.name) }.forEach { c ->
-                if (db.invoiceDao().countForCustomer(c.id) == 0) { db.customerDao().delete(c); deletedCustomers++ }
+                if (db.invoiceDao().countForCustomer(c.id) == 0 && db.orderDao().countForCustomer(c.id) == 0) { db.customerDao().delete(c); deletedCustomers++ }
             }
         }
         app.settingsRepository.resetCounter()
@@ -61,7 +63,7 @@ object PracticeData {
         val resolver = app.contentResolver
         val uri = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
         val where = "${android.provider.MediaStore.MediaColumns.MIME_TYPE} = ? AND (" +
-            listOf("Rechnung_%", "Entwurf_%", "Stornorechnung_%").joinToString(" OR ") { "${android.provider.MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?" } + ")"
-        resolver.delete(uri, where, arrayOf("application/pdf", "Rechnung_%", "Entwurf_%", "Stornorechnung_%"))
+            listOf("Rechnung_%", "Entwurf_%", "Stornorechnung_%", "Angebot_%", "Angebotsentwurf_%").joinToString(" OR ") { "${android.provider.MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?" } + ")"
+        resolver.delete(uri, where, arrayOf("application/pdf", "Rechnung_%", "Entwurf_%", "Stornorechnung_%", "Angebot_%", "Angebotsentwurf_%"))
     }
 }

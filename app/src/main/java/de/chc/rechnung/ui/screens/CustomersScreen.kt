@@ -239,7 +239,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                     AlertDialog(
                         onDismissRequest = { showDeleteConfirm = false },
                         title = { Text("Kunde löschen?") },
-                        text = { Text("\"${form.name}\" wird endgültig gelöscht. Kunden mit Rechnungen (auch Entwürfen) können nicht gelöscht werden — Rechnungen müssen aus rechtlichen Gründen erhalten bleiben.") },
+                        text = { Text("\"${form.name}\" wird endgültig gelöscht. Kunden mit Rechnungen (auch Entwürfen), Angeboten oder Aufträgen können nicht gelöscht werden — Rechnungen müssen aus rechtlichen Gründen erhalten bleiben.") },
                         confirmButton = {
                             TextButton(onClick = {
                                 showDeleteConfirm = false
@@ -248,7 +248,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                                         app.database.customerDao().getById(customerId)?.let { app.database.customerDao().delete(it) }
                                         onDone()
                                     } catch (e: Exception) {
-                                        deleteError = "Kunde kann nicht gelöscht werden, solange Rechnungen auf ihn verweisen."
+                                        deleteError = "Kunde kann nicht gelöscht werden, solange Rechnungen, Angebote oder Aufträge auf ihn verweisen."
                                     }
                                 }
                             }) { Text("Löschen") }

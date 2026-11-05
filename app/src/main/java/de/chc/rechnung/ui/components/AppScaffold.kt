@@ -7,6 +7,17 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.RequestQuote
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -28,8 +39,12 @@ import de.chc.rechnung.ui.navigation.Screen
 
 private data class BottomItem(val screen: Screen, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
+/** Entries shown directly in the phone bottom bar; the rest sits behind "Mehr". */
+private const val PHONE_PRIMARY_COUNT = 4
+
 private val bottomItems = listOf(
     BottomItem(Screen.Invoices, "Rechnungen", Icons.Filled.Description),
+    BottomItem(Screen.Offers, "Angebote", Icons.Filled.RequestQuote),
     BottomItem(Screen.Orders, "Aufträge", Icons.Filled.LocalShipping),
     BottomItem(Screen.Customers, "Kunden", Icons.Filled.People),
     BottomItem(Screen.Products, "Produkte", Icons.Filled.Inventory2),
@@ -37,6 +52,7 @@ private val bottomItems = listOf(
     BottomItem(Screen.Settings, "Optionen", Icons.Filled.Settings)
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composable (Modifier) -> Unit) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -69,10 +85,14 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
         }
         return
     }
+    // Phone: four main entries plus "Mehr" (Material guideline: at most five bar items).
+    val primary = bottomItems.take(PHONE_PRIMARY_COUNT)
+    val overflow = bottomItems.drop(PHONE_PRIMARY_COUNT)
+    var showMore by remember { mutableStateOf(false) }
     Scaffold(
         bottomBar = {
             NavigationBar {
-                bottomItems.forEach { item ->
+                primary.forEach { item ->
                     NavigationBarItem(
                         selected = isSelected(item),
                         onClick = { go(item) },
@@ -80,9 +100,28 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                         label = { androidx.compose.material3.Text(item.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) }
                     )
                 }
+                NavigationBarItem(
+                    selected = overflow.any { isSelected(it) },
+                    onClick = { showMore = true },
+                    icon = { Icon(Icons.Filled.MoreHoriz, contentDescription = "Mehr") },
+                    label = { androidx.compose.material3.Text("Mehr", maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) }
+                )
             }
         }
     ) { padding ->
         content(Modifier.padding(padding))
+    }
+    if (showMore) {
+        ModalBottomSheet(onDismissRequest = { showMore = false }) {
+            overflow.forEach { item ->
+                ListItem(
+                    headlineContent = { androidx.compose.material3.Text(item.label) },
+                    leadingContent = { Icon(item.icon, contentDescription = null) },
+                    colors = if (isSelected(item)) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
+                    modifier = Modifier.clickable { showMore = false; go(item) }
+                )
+            }
+            androidx.compose.foundation.layout.Spacer(Modifier.height(24.dp))
+        }
     }
 }

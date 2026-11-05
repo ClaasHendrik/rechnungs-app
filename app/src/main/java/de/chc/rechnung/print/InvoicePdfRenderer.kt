@@ -525,7 +525,7 @@ object InvoicePdfRenderer {
         HAlign.RIGHT -> col.widthMm
     }
 
-    private fun drawTableHeaderRow(canvas: Canvas, originXMm: Float, yMm: Float, columns: Map<LineItemColumnKey, LineItemColumn>, p: Paint) {
+    internal fun drawTableHeaderRow(canvas: Canvas, originXMm: Float, yMm: Float, columns: Map<LineItemColumnKey, LineItemColumn>, p: Paint) {
         val labels = mapOf(
             LineItemColumnKey.DESCRIPTION to "Bezeichnung",
             LineItemColumnKey.QUANTITY to "Menge",
@@ -540,7 +540,7 @@ object InvoicePdfRenderer {
         }
     }
 
-    private fun drawLineItemRows(
+    internal fun drawLineItemRows(
         canvas: Canvas,
         originXMm: Float,
         startYMm: Float,
@@ -592,7 +592,7 @@ object InvoicePdfRenderer {
     }
 
     /** Breaks [text] into lines that fit [maxWidthMm] (words longer than a line are kept whole). */
-    private fun wrapLines(text: String, p: Paint, maxWidthMm: Float): List<String> {
+    internal fun wrapLines(text: String, p: Paint, maxWidthMm: Float): List<String> {
         val maxWidthPt = mmToPt(maxWidthMm)
         val out = mutableListOf<String>()
         for (paragraph in text.split("\n")) {
@@ -608,18 +608,18 @@ object InvoicePdfRenderer {
 
     // --------------------------------------------------------------- helpers
 
-    private fun senderLine(business: BusinessSettings): String =
+    internal fun senderLine(business: BusinessSettings): String =
         listOf(business.businessName, business.streetLine, "${business.postalCode} ${business.city}".trim())
             .filter { it.isNotBlank() }.joinToString(" · ")
 
-    private fun businessAddressBlock(business: BusinessSettings): String = listOfNotNull(
+    internal fun businessAddressBlock(business: BusinessSettings): String = listOfNotNull(
         business.streetLine.ifBlank { null },
         "${business.postalCode} ${business.city}".trim().ifBlank { null },
         business.email.ifBlank { null },
         business.phone.ifBlank { null }
     ).joinToString("\n")
 
-    private fun customerAddressBlock(customer: Customer): String = listOfNotNull(
+    internal fun customerAddressBlock(customer: Customer): String = listOfNotNull(
         customer.streetLine.ifBlank { null },
         "${customer.postalCode} ${customer.city}".trim().ifBlank { null },
         customer.country.takeIf { it.isNotBlank() && it != "Deutschland" }
@@ -707,7 +707,7 @@ object InvoicePdfRenderer {
         return null
     }
 
-    private fun paint(sizePt: Float, bold: Boolean = false): Paint = Paint().apply {
+    internal fun paint(sizePt: Float, bold: Boolean = false): Paint = Paint().apply {
         isAntiAlias = true
         textSize = sizePt
         color = Color.BLACK
@@ -750,11 +750,11 @@ object InvoicePdfRenderer {
         }
     }
 
-    private fun Canvas.drawTextMm(text: String, xMm: Float, yMm: Float, p: Paint) {
+    internal fun Canvas.drawTextMm(text: String, xMm: Float, yMm: Float, p: Paint) {
         drawText(text, mmToPt(xMm), mmToPt(yMm), p)
     }
 
-    private fun Canvas.drawTextMmAligned(text: String, xMm: Float, yMm: Float, p: Paint, align: HAlign) {
+    internal fun Canvas.drawTextMmAligned(text: String, xMm: Float, yMm: Float, p: Paint, align: HAlign) {
         val xPt = mmToPt(xMm)
         val yPt = mmToPt(yMm)
         val width = p.measureText(text)
@@ -766,7 +766,7 @@ object InvoicePdfRenderer {
         drawText(text, drawX, yPt, p)
     }
 
-    private fun Canvas.drawLineMm(x1Mm: Float, y1Mm: Float, x2Mm: Float, y2Mm: Float, light: Boolean = false) {
+    internal fun Canvas.drawLineMm(x1Mm: Float, y1Mm: Float, x2Mm: Float, y2Mm: Float, light: Boolean = false) {
         val p = Paint().apply { color = if (light) Color.rgb(200, 200, 200) else Color.DKGRAY; strokeWidth = if (light) 0.4f else 0.75f }
         drawLine(mmToPt(x1Mm), mmToPt(y1Mm), mmToPt(x2Mm), mmToPt(y2Mm), p)
     }

@@ -14,6 +14,7 @@ users. First user: a firewood dealer (Brennholzhandel), Kleinunternehmer
 **Shipped:** Rechnungen (invoicing, customers, products, payments, PDF,
 backup) — see `README.md` and `docs/system-description.md`.
 **In progress:** Aufträge & Lieferungen (orders/deliveries).
+**In progress:** Angebote (data, domain, UI, PDF done; polish open).
 **Planned, priority order as of 04.11.2026:** Angebote + Zeiten & Projekte
 (parallel) → Termine & Einsatzplanung → Lager & Einkauf → Team & Abgleich →
 Archiv (tbd). Belege & Ausgaben / Auswertungen placement: still open.

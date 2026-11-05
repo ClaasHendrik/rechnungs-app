@@ -8,6 +8,14 @@ die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
 ## In Arbeit für 0.6.2 (noch nicht veröffentlicht)
+- **Angebote (neues Modul)**: Tab „Angebote“ (auf dem Telefon bleiben vier Tabs sichtbar, der Rest steht unter „Mehr“).
+  Ein Angebot hat eine eigene Nummer `AN-2027-001` (getrennt von den Rechnungsnummern, vergeben erst beim Abschließen),
+  „Gültig bis“ (Standard 30 Tage, einstellbar unter Optionen → Angebote), Einleitung, Schlusstext und Bedingungen.
+  Nach dem Abschließen ist es gesperrt und kann angenommen, abgelehnt oder mit **„In Rechnung umwandeln“** in einen
+  Rechnungsentwurf (gleicher Kunde und Positionen) übernommen werden. **„Als neues Angebot duplizieren“** erzeugt einen neuen Entwurf.
+  Das PDF heißt „Angebot“ und enthält weder Bankverbindung noch Zahlungsaufforderung; Drucken, Teilen und „PDF speichern“ stehen im Angebot.
+  Technik: Datenbank Version 12 (Migration 11 → 12, geprüft mit `MigrationTest`); Tests `OfferRepositoryTest`, `OfferRulesTest`,
+  `OfferPdfLayoutTest`, `OfferUiTest`, `PhoneNavUiTest`. „Übungsdaten löschen“ entfernt auch Angebote.
 - **Vorschau zeigt die Rechnung selbst** als Seite (gleiche Zeichnung wie das PDF), auf dem Tablet links die Seite, rechts Status und Zahlungen. Hinweistext auf eine Zeile gekürzt.
 - **Durchgehend „Sie“** in allen App-Texten (vorher an 8 Stellen „du“).
 - Entwurf zeigt den Kunden im Titel („Entwurf · Name“).

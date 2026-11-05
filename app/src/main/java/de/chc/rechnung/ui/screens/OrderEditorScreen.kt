@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicLong
 private val eurFmtOrder = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 private val orderLineKeyCounter = AtomicLong(1)
 
-private data class EditableOrderLine(
+internal data class EditableOrderLine(
     val uiKey: Long = orderLineKeyCounter.incrementAndGet(),
     val description: String = "",
     val quantity: String = "1",
@@ -345,7 +345,7 @@ private fun StageRow(label: String, at: LocalDate?, onMark: () -> Unit) {
 }
 
 @Composable
-private fun OrderLineItemEditor(
+internal fun OrderLineItemEditor(
     line: EditableOrderLine,
     categories: List<AttributeCategory>,
     optionsByCategory: Map<Long, List<AttributeOption>>,
