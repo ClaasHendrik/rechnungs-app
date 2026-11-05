@@ -68,3 +68,11 @@ Built and tested (`./gradlew testDebugUnitTest`): `Order`/`OrderLineItem` entiti
 - **Liefer-Nr. = `L-` + order id (4 digits)**, derived, not stored — **no schema change**, because the Angebote branch (`claude/youthful-gauss-ll4mz5`) already took DB v12. A stored, gap-free number series (and the customer's "Bestell-Nr." field) would need a column + migration; deferred until wanted.
 - **Tourenliste** added: internal overview over several orders (driving order picked in a dialog from the Aufträge top bar; bestätigt/unterwegs orders only), with a loading summary. No planned-delivery-date field was introduced (that overlaps Termine & Einsatzplanung).
 - Tap-through from order editor to the linked invoice was already done on `eager-ride` (`a285d45`); this branch is rebased onto it.
+
+## 2026-11-05 — Orders are final once confirmed; Bestell-Nr.; Liefer-Nr. made visible (Claas decisions, Claude implementation)
+
+- **Final after confirm (Claas):** when an order turns into an invoice (= confirmed), the order is finalized in his mind; anything new is a new order. Implemented: `Order.isFinal`, `OrderRepository.save` refuses edits to a confirmed order, the editor shows it read-only ("Schließen"). Delivery stages, Lieferschein printing and "Rechnung öffnen" remain. This closes the old open question "order/invoice sync after the initial link" — no sync needed. (Not built: "copy as new order".)
+- **Bestell-Nr. des Kunden (Claas):** yes, as an optional reference for communication with the customer only, no further use (not on the invoice, not a number). Implemented as `Order.customerReference` + `MIGRATION_11_12`; printed on the Lieferschein and the driver sheet.
+- **Migration clash to resolve at merge:** `claude/youthful-gauss-ll4mz5` (Angebote) also uses 11→12. Second merger renumbers (see handover).
+- **Liefer-Nr. (`L-` + order id) was invisible in the app** — only on the PDF. Now shown in the order list and the editor title/Lieferschein section.
+- **Found, deferred:** orders are not covered by the readable backup JSON, the practice-data reset (fails for TEST customers with orders) or the customer-delete guard; do it after Angebote merges (same code spots).

@@ -307,3 +307,13 @@ val MIGRATION_10_11 = object : Migration(10, 11) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_order_line_items_sourceProductId` ON `order_line_items` (`sourceProductId`)")
     }
 }
+
+/**
+ * `orders` gains `customerReference` (the customer's own order number, printed on the
+ * Lieferschein). Existing orders get an empty reference.
+ */
+val MIGRATION_11_12 = object : Migration(11, 12) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `orders` ADD COLUMN `customerReference` TEXT NOT NULL DEFAULT ''")
+    }
+}

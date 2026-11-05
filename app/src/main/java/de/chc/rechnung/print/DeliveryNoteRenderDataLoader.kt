@@ -19,6 +19,7 @@ object DeliveryNoteRenderDataLoader {
             deliveryDate = order.geliefertAt ?: LocalDate.now(),
             lineItems = withItems.lineItems,
             deliveryNoteNumber = DeliveryNoteNumbers.forOrder(order.id),
+            customerReference = order.customerReference,
             notes = order.notes,
             deliveryAddressEnabled = order.deliveryAddressEnabled,
             deliveryName = order.deliveryName,

@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import de.chc.rechnung.data.InvoiceTemplate
 import de.chc.rechnung.data.Order
 import de.chc.rechnung.data.OrderStatus
+import de.chc.rechnung.print.DeliveryNoteNumbers
 import de.chc.rechnung.print.DeliveryTourPdfRenderer
 import de.chc.rechnung.print.DeliveryTourRenderDataLoader
 import de.chc.rechnung.print.InvoicePrinting
@@ -171,7 +172,7 @@ private fun TourDialog(
 private fun OrderRow(order: Order, customerName: String, selected: Boolean = false, onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(customerName) },
-        supportingContent = { Text(order.orderDate.format(orderDateFmt)) },
+        supportingContent = { Text(DeliveryNoteNumbers.forOrder(order.id) + " · " + order.orderDate.format(orderDateFmt)) },
         trailingContent = { StatusChip(order.status) },
         colors = if (selected) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
         modifier = Modifier.focusFrame(androidx.compose.ui.graphics.RectangleShape).clickable(onClick = onClick)

@@ -27,6 +27,7 @@ import de.chc.rechnung.data.*
 import de.chc.rechnung.domain.AttributeFormatter
 import de.chc.rechnung.domain.Amounts
 import de.chc.rechnung.domain.TaxCalculator
+import de.chc.rechnung.print.DeliveryNoteNumbers
 import de.chc.rechnung.print.DeliveryNotePdfRenderer
 import de.chc.rechnung.print.DeliveryNoteRenderDataLoader
 import de.chc.rechnung.print.DeliveryNoteVariant
@@ -112,6 +113,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     var customerId by remember { mutableStateOf<Long?>(null) }
     var orderDate by remember { mutableStateOf(LocalDate.now()) }
     var notes by remember { mutableStateOf("") }
+    var customerReference by remember { mutableStateOf("") }
     var deliveryAddressEnabled by remember { mutableStateOf(false) }
     var deliveryName by remember { mutableStateOf("") }
     var deliveryStreet by remember { mutableStateOf("") }
@@ -141,6 +143,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 customerId = order.customerId
                 orderDate = order.orderDate
                 notes = order.notes
+                customerReference = order.customerReference
                 deliveryAddressEnabled = order.deliveryAddressEnabled
                 deliveryName = order.deliveryName
                 deliveryStreet = order.deliveryStreet
@@ -162,10 +165,14 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
     }
 
+    // A confirmed order has become an invoice and is final: nothing on it can change any more (new wishes = new order).
+    val locked = bestaetigtAt != null
+
     suspend fun persist(): Long? {
+        if (locked) return savedId.takeIf { it != 0L }
         val cust = customerId ?: return null
         val order = Order(
-            id = savedId, customerId = cust, orderDate = orderDate, notes = notes,
+            id = savedId, customerId = cust, orderDate = orderDate, notes = notes, customerReference = customerReference.trim(),
             deliveryAddressEnabled = deliveryAddressEnabled, deliveryName = deliveryName,
             deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
             deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
@@ -224,7 +231,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             TopAppBar(
                 title = {
                     val customerName = customers.find { it.id == customerId }?.name
-                    Text((if (savedId == 0L) "Neuer Auftrag" else "Auftrag") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
+                    val number = if (savedId == 0L) "" else " " + DeliveryNoteNumbers.forOrder(savedId)
+                    Text((if (savedId == 0L) "Neuer Auftrag" else "Auftrag$number") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
                 },
                 navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
             )
@@ -233,49 +241,69 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         if (!loaded) return@Scaffold
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
-            CustomerPicker(customers, customerId, enabled = true, onCreateNew = { showQuickCustomer = true }) { customerId = it }
-            DatePickerField("Auftragsdatum", orderDate, enabled = true) { orderDate = it }
-
-            Card {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Abweichende Lieferadresse")
-                        Switch(checked = deliveryAddressEnabled, onCheckedChange = { deliveryAddressEnabled = it })
-                    }
-                    if (deliveryAddressEnabled) {
-                        OutlinedTextField(value = deliveryName, onValueChange = { deliveryName = it }, label = { Text("Name (Lieferadresse)") }, modifier = Modifier.fillMaxWidth())
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = deliveryStreet, onValueChange = { deliveryStreet = it }, label = { Text("Straße") }, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it }, label = { Text("Hausnr.") }, modifier = Modifier.width(110.dp))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, label = { Text("PLZ") }, modifier = Modifier.width(150.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, label = { Text("Ort") }, modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-
-            HorizontalDivider()
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Positionen", fontWeight = FontWeight.Bold)
-                Row {
-                    if (products.isNotEmpty()) {
-                        TextButton(onClick = { showProductPicker = true }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog") }
-                    }
-                    TextButton(onClick = { lines.add(EditableOrderLine()) }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei") }
-                }
-            }
-            lines.forEachIndexed { index, line ->
-                OrderLineItemEditor(
-                    line = line, categories = categories, optionsByCategory = optionsByCategory,
-                    onChange = { lines[index] = it }, onRemove = { lines.removeAt(index) }
+            if (locked) {
+                OrderReadOnlySummary(
+                    customerName = customers.find { it.id == customerId }?.name.orEmpty(),
+                    orderDate = orderDate, customerReference = customerReference,
+                    deliveryLines = if (deliveryAddressEnabled) listOfNotNull(
+                        deliveryName.ifBlank { null },
+                        de.chc.rechnung.domain.Address.streetLine(deliveryStreet, deliveryHouseNumber).ifBlank { null },
+                        "$deliveryPostalCode $deliveryCity".trim().ifBlank { null }
+                    ) else emptyList(),
+                    lines = lines, categories = categories, optionsByCategory = optionsByCategory,
+                    totalText = eurFmtOrder.format(totals.grossTotal), notes = notes
                 )
-            }
-            HorizontalDivider()
-            Text("Gesamt: ${eurFmtOrder.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            } else {
+                CustomerPicker(customers, customerId, enabled = true, onCreateNew = { showQuickCustomer = true }) { customerId = it }
+                DatePickerField("Auftragsdatum", orderDate, enabled = true) { orderDate = it }
+                OutlinedTextField(
+                    value = customerReference, onValueChange = { customerReference = it },
+                    label = { Text("Bestell-Nr. des Kunden (optional)") },
+                    supportingText = { Text("Nur ein Verweis für die Absprache mit dem Kunden: steht auf dem Lieferschein, nicht auf der Rechnung.") },
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-            OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notizen") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                Card {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Abweichende Lieferadresse")
+                            Switch(checked = deliveryAddressEnabled, onCheckedChange = { deliveryAddressEnabled = it })
+                        }
+                        if (deliveryAddressEnabled) {
+                            OutlinedTextField(value = deliveryName, onValueChange = { deliveryName = it }, label = { Text("Name (Lieferadresse)") }, modifier = Modifier.fillMaxWidth())
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(value = deliveryStreet, onValueChange = { deliveryStreet = it }, label = { Text("Straße") }, modifier = Modifier.weight(1f))
+                                OutlinedTextField(value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it }, label = { Text("Hausnr.") }, modifier = Modifier.width(110.dp))
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, label = { Text("PLZ") }, modifier = Modifier.width(150.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                                OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, label = { Text("Ort") }, modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Positionen", fontWeight = FontWeight.Bold)
+                    Row {
+                        if (products.isNotEmpty()) {
+                            TextButton(onClick = { showProductPicker = true }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog") }
+                        }
+                        TextButton(onClick = { lines.add(EditableOrderLine()) }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei") }
+                    }
+                }
+                lines.forEachIndexed { index, line ->
+                    OrderLineItemEditor(
+                        line = line, categories = categories, optionsByCategory = optionsByCategory,
+                        onChange = { lines[index] = it }, onRemove = { lines.removeAt(index) }
+                    )
+                }
+                HorizontalDivider()
+                Text("Gesamt: ${eurFmtOrder.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+
+                OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notizen") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            }
 
             if (savedId != 0L) {
                 HorizontalDivider()
@@ -286,7 +314,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 StageRow("Geliefert", geliefertAt) { markStage { geliefertAt = it } }
                 if (invoiceId != null) {
                     Text(
-                        "Entwurfsrechnung wurde erstellt (Nr. folgt beim Abschließen unter Rechnungen). Änderungen an diesem Auftrag werden nicht mehr automatisch übernommen.",
+                        "Der Auftrag ist bestätigt und damit abgeschlossen: Eine Entwurfsrechnung wurde erstellt (Nr. folgt beim Abschließen unter Rechnungen). Änderungen bitte als neuen Auftrag anlegen.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary
                     )
                     TextButton(onClick = { invoiceId?.let(onOpenInvoice) }) { Text("Rechnung öffnen") }
@@ -295,9 +323,9 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
             if (savedId != 0L) {
                 HorizontalDivider()
-                Text("Lieferschein", fontWeight = FontWeight.Bold)
+                Text("Lieferschein · Liefer-Nr. ${DeliveryNoteNumbers.forOrder(savedId)}", fontWeight = FontWeight.Bold)
                 Text(
-                    "Der Auftrag wird vorher gespeichert. Der Lieferschein für den Kunden zeigt keine Preise und keine Notizen.",
+                    "Der Lieferschein für den Kunden zeigt keine Preise und keine Notizen.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 DeliveryNoteRow("Lieferschein für den Kunden", enabled = customerId != null,
@@ -313,7 +341,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 onClick = { scope.launch { if (persist() != null) onDone() } },
                 enabled = customerId != null,
                 modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) { Text("Speichern", fontWeight = FontWeight.Bold) }
+            ) { Text(if (locked) "Schließen" else "Speichern", fontWeight = FontWeight.Bold) }
 
             if (savedId != 0L && bestaetigtAt == null) {
                 TextButton(
@@ -372,6 +400,44 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             },
             dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Abbrechen") } }
         )
+    }
+}
+
+/** What a confirmed (final) order looks like: the same facts as the form, but not editable. */
+@Composable
+private fun OrderReadOnlySummary(
+    customerName: String,
+    orderDate: LocalDate,
+    customerReference: String,
+    deliveryLines: List<String>,
+    lines: List<EditableOrderLine>,
+    categories: List<AttributeCategory>,
+    optionsByCategory: Map<Long, List<AttributeOption>>,
+    totalText: String,
+    notes: String
+) {
+    Card {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(customerName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+            Text("Auftragsdatum: " + orderDate.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")))
+            if (customerReference.isNotBlank()) Text("Bestell-Nr. des Kunden: $customerReference")
+            if (deliveryLines.isNotEmpty()) {
+                Text("Lieferadresse", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                deliveryLines.forEach { Text(it) }
+            }
+            HorizontalDivider()
+            Text("Positionen", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+            lines.forEach { line ->
+                val summary = AttributeFormatter.compactSummary(line.attributeValues, categories, optionsByCategory)
+                Text("${line.quantity} ${line.unit}  ${AttributeFormatter.describe(line.description, summary)}")
+            }
+            Text("Gesamt: $totalText", fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            if (notes.isNotBlank()) {
+                HorizontalDivider()
+                Text("Notizen", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                Text(notes)
+            }
+        }
     }
 }
 

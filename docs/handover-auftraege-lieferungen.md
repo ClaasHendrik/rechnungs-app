@@ -17,6 +17,7 @@ Orders and deliveries: the pilot module (D5) proving the module-architecture pat
 
 **Not built yet:**
 - **Auftragsnummer** — still none; only the derived Liefer-Nr. (`L-0042`, from the order id) exists, so a Lieferschein can be referred to. A real, gap-free Auftrags-/Lieferscheinnummer would need a column + migration (see Open Questions).
+- **Orders are missing from the readable backup JSON, the practice-data reset and the customer-delete guard** (found 05.11.). Angebote's branch already patched the same spots for offers (`BackupManager`, `PracticeData`, `Daos`, `CustomersScreen`, `SettingsScreen`; its customer-delete guard also names orders). Deliberately **not** done here to avoid a second round of merge conflicts: after Angebote has merged, add orders to the same places (the file-based backup of the whole DB is unaffected). Practice-data reset currently fails for TEST customers that have orders (RESTRICT foreign key).
 - **Visual verification on a real device/printer** — still open. The order list, Tourenliste dialog and the editor's Lieferschein section have been driven and screenshotted on the emulated tablet (`guide/OrdersUiSmokeTest`, output `build/guide-shots/orders_*.png`), and the PDFs checked as rendered images, but nobody has used them on the actual device or printed them. Print/Share buttons themselves are not exercised by tests (no PrintManager/share sheet under Robolectric).
 
 ## 3. Conventions that matter here specifically

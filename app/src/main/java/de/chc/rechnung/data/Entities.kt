@@ -267,6 +267,12 @@ data class Order(
     val customerId: Long,
     val orderDate: LocalDate = LocalDate.now(),
     val notes: String = "",
+    /**
+     * The customer's own order number / reference, printed on the Lieferschein only. Purely a
+     * reference for talking to the customer: not copied to the invoice, never used as a number.
+     */
+    @ColumnInfo(defaultValue = "''")
+    val customerReference: String = "",
     val deliveryAddressEnabled: Boolean = false,
     val deliveryName: String = "",
     val deliveryStreet: String = "",
@@ -281,6 +287,9 @@ data class Order(
     val invoiceId: Long? = null
 ) {
     val isCancelled: Boolean get() = cancelledAt != null
+
+    /** Confirmed = it has become an invoice = final. Only the delivery stages move on; anything new is a new order. */
+    val isFinal: Boolean get() = bestaetigtAt != null
 
     val status: OrderStatus get() = when {
         cancelledAt != null -> OrderStatus.STORNIERT

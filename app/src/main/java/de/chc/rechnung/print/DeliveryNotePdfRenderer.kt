@@ -46,6 +46,8 @@ data class DeliveryNoteRenderData(
     val lineItems: List<OrderLineItem>,
     /** Printed as "Liefer-Nr."; see [DeliveryNoteNumbers]. Blank = not printed. */
     val deliveryNoteNumber: String = "",
+    /** The customer's own order number, printed as "Bestell-Nr." when set. */
+    val customerReference: String = "",
     /** Internal only — never printed on the customer variant. */
     val notes: String = "",
     val deliveryAddressEnabled: Boolean = false,
@@ -239,6 +241,7 @@ object DeliveryNotePdfRenderer {
             listOfNotNull(
                 data.deliveryNoteNumber.ifBlank { null }?.let { "Liefer-Nr.: $it" },
                 data.customerNumber?.let { "Kunden-Nr.: $it" },
+                data.customerReference.ifBlank { null }?.let { "Bestell-Nr.: $it" },
                 "Auftrag vom: ${data.orderDate.format(dateFmt)}",
                 "Datum: ${data.deliveryDate.format(dateFmt)}"
             ).forEach { line -> canvas.drawTextMm(line, 128f, my, paint(10f)); my += 6f }
@@ -292,6 +295,7 @@ object DeliveryNotePdfRenderer {
             canvas.drawTextMm(DeliveryNoteVariant.INTERNAL.title, LEFT, y, paint(14f, bold = true))
             canvas.drawTextMmAligned("Datum: ${data.deliveryDate.format(dateFmt)}", RIGHT, y, paint(11f, bold = true), HAlign.RIGHT)
             if (data.deliveryNoteNumber.isNotBlank()) canvas.drawTextMmAligned("Liefer-Nr.: ${data.deliveryNoteNumber}", RIGHT, y + 5.5f, small, HAlign.RIGHT)
+            if (data.customerReference.isNotBlank()) canvas.drawTextMmAligned("Bestell-Nr.: ${data.customerReference}", RIGHT, y + 10f, small, HAlign.RIGHT)
             y += 9f
             canvas.drawTextMm("Lieferadresse", LEFT, y, small)
             y += 8f

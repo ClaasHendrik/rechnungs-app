@@ -53,7 +53,8 @@ class DeliveryNoteLayoutTest {
             line(1, "Anzündholz, 1 Sack", 2.0, "Sack")
         ),
         notes: String = "",
-        delivery: Boolean = false
+        delivery: Boolean = false,
+        reference: String = ""
     ) = DeliveryNoteRenderData(
         customer = Customer(customerNumber = "10007", name = "TEST Maria Beispiel", street = "Hauptstraße", houseNumber = "1", postalCode = "67471", city = "Elmstein", phone = "+49 123 456789"),
         business = GuideSeed.COMPANY,
@@ -61,6 +62,7 @@ class DeliveryNoteLayoutTest {
         deliveryDate = LocalDate.of(2026, 11, 5),
         lineItems = lines,
         deliveryNoteNumber = "L-0007",
+        customerReference = reference,
         notes = notes,
         deliveryAddressEnabled = delivery,
         deliveryName = "TEST Hof Waldblick", deliveryStreet = "Am Bach", deliveryHouseNumber = "7", deliveryPostalCode = "67471", deliveryCity = "Elmstein",
@@ -91,6 +93,16 @@ class DeliveryNoteLayoutTest {
         assertFalse("no prices on the customer variant", texts.any { it.contains("€") || it.contains("Preis") || it.contains("110,00") })
         assertFalse("internal notes never reach the customer", texts.any { it.contains("INTERNE NOTIZ") })
         assertEquals(1, DeliveryNotePdfRenderer.pageCount(data(), DeliveryNoteVariant.CUSTOMER))
+    }
+
+    @Test fun customerReferenceIsPrintedOnlyWhenSet() {
+        val without = draw("lieferschein_4_ohne_bestellnr", data(), DeliveryNoteVariant.CUSTOMER)
+        val with = draw("lieferschein_5_mit_bestellnr", data(reference = "B-4711"), DeliveryNoteVariant.CUSTOMER)
+        val driver = draw("fahrerliste_3_mit_bestellnr", data(reference = "B-4711"), DeliveryNoteVariant.INTERNAL)
+
+        assertFalse(without.any { it.contains("Bestell-Nr.") })
+        assertTrue(with.contains("Bestell-Nr.: B-4711"))
+        assertTrue(driver.contains("Bestell-Nr.: B-4711"))
     }
 
     @Test fun customerVariantShowsDeliveryAddressOnlyWhenOverridden() {

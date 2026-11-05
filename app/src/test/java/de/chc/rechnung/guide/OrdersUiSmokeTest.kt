@@ -70,8 +70,17 @@ class OrdersUiSmokeTest : GuideHarness() {
         // Order editor: the Lieferschein section with both documents.
         tap(text(names[0]))
         waitForText("Lieferschein für den Kunden")
+        shot("orders_05_editor_gesperrt_oben")
         scrollTo(text("Lieferschein für den Kunden"))
         shot("orders_04_editor_lieferschein")
         assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("Fahrerliste (intern)")).fetchSemanticsNodes().isNotEmpty())
+
+        // A confirmed order is final: shown read-only (no form fields, no Speichern), but delivery stages and
+        // documents stay available; the Liefer-Nr. is visible in the list and in the editor.
+        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("Speichern")).fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("Bestell-Nr. des Kunden (optional)")).fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("Schließen")).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("Liefer-Nr. L-", substring = true)).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("L-", substring = true)).fetchSemanticsNodes().size >= 3)
     }
 }

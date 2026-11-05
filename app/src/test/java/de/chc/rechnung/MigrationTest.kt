@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.MIGRATION_10_11
+import de.chc.rechnung.data.MIGRATION_11_12
 import de.chc.rechnung.data.MIGRATION_9_10
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -40,5 +41,18 @@ class MigrationTest {
         db.query("SELECT COUNT(*) FROM customers").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
         db.execSQL("INSERT INTO orders (customerId, orderDate, notes, deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity, bestaetigtAt, unterwegsAt, geliefertAt, cancelledAt, invoiceId) VALUES (1, 0, '', 0, '', '', '', '', '', NULL, NULL, NULL, NULL, NULL)")
         db.query("SELECT COUNT(*) FROM orders").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+    }
+
+    /** Orders get the customer's own order reference; existing orders keep all data and start with an empty one. */
+    @Test fun migrate11To12() {
+        helper.createDatabase("m3.db", 11).apply {
+            execSQL("INSERT INTO customers (id, name, street, houseNumber, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes, customerNumber) VALUES (1, 'TEST Maria Beispiel', 'Hauptstraße', '1', '67471', 'Elmstein', 'Deutschland', '', '', '', 'DOMESTIC_PRIVATE', 1, '', '10007')")
+            execSQL("INSERT INTO orders (id, customerId, orderDate, notes, deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity, bestaetigtAt, unterwegsAt, geliefertAt, cancelledAt, invoiceId) VALUES (7, 1, 0, 'Hund im Hof', 0, '', '', '', '', '', NULL, NULL, NULL, NULL, NULL)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m3.db", 12, true, MIGRATION_11_12)
+        db.query("SELECT notes, customerReference FROM orders WHERE id = 7").use { c ->
+            c.moveToFirst(); assertEquals("Hund im Hof", c.getString(0)); assertEquals("", c.getString(1))
+        }
     }
 }
