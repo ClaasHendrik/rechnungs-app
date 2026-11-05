@@ -62,3 +62,29 @@ Mapping processes onto the existing/planned module list:
 This dissolves the "conflicting process" finding above — the conflict was specifically about *running* the checkout loop; an import-only capability never does that. It reads as a reporting/import feature closer to `Belege & Ausgaben` or `Auswertungen` than a new standalone module, scoped narrowly and explicitly as "import only, never record" so it doesn't drift into POS territory later.
 
 (Aside, logged for someday, not scoped now: a genuinely separate register-substitute app, possibly paired with a WiFi receipt printer — Claas's own idea, bracketed as future/separate.)
+
+## 6. One level deeper: where "who" or "how" varies within a process
+
+Decomposing each top-level process from §2 surfaces the same two axes of variation almost everywhere — worth naming explicitly rather than treating each case as a one-off:
+
+- **WHO performs it**: solo owner, vs. owner + helper(s), vs. a dedicated role (dispatcher, bookkeeper, foreman), vs. an external/third party. This is the actual reason **Team & Abgleich** matters — not just "sync for convenience," but load-bearing for several processes below to work realistically at all (a foreman logging hours *for a whole crew*, a dispatcher scheduling *other people's* jobs, a bookkeeper invoicing *in batch, after the fact*).
+- **WHEN it's captured relative to the real-world event**: real-time/in-the-moment entry, vs. after-the-fact/batched entry (from memory or a paper note), vs. external-event-only-the-result-recorded. This isn't a module — it's a UX requirement that should apply *within* most editor screens, and the app's current default (one full editor screen per record, entered close to the event) hasn't been validated against genuine catch-up/batch workflows.
+
+**Not every process shows this** — backup and tax export are uniform regardless of business type; worth noting as the contrast, not everything needed this deeper pass.
+
+Where it does show up, with the concrete product implication:
+
+| Process | WHO varies | HOW/WHEN varies | Implication |
+|---|---|---|---|
+| Order/inquiry intake (Lieferhandel, Handwerk) | owner vs. office staff vs. voicemail | live app entry vs. paper-then-batch vs. WhatsApp/voice message | Needs a genuinely fast batch/backdated entry path, not just a "create new" form that assumes live entry |
+| Quote creation (Handwerk) | field tech on-site vs. office afterward | on-site assessment required vs. quote-from-description only | Angebot creation may need to work disconnected/offline on-site, or be an explicit two-step (field notes → office finalizes) |
+| Scheduling/dispatch (Handwerk) | owner vs. dedicated dispatcher | fixed calendar vs. reactive/emergency insert | Termine & Einsatzplanung needs both a planned view and a fast reactive-insert path |
+| Time tracking (Handwerk) | each worker logs own vs. foreman logs for the whole crew | real-time timer vs. end-of-day/week reconstruction; per-task vs. per-day granularity | Sharpens the existing Zeiten & Projekte open question: must support one person entering for several workers, not just self-entry |
+| Delivery/fulfillment (Lieferhandel) | owner/employee driver vs. third-party Spedition | route-planned batch vs. reactive one-at-a-time; proof of delivery varies (signature/photo/none/cash-on-delivery) | A third-party-carrier handoff may need a different document entirely (waybill-like), not the customer-facing Lieferschein; COD needs to feed straight into payment recording |
+| Invoicing cadence (all) | owner vs. bookkeeper, often after the fact in batch | per-transaction (today's default) vs. periodic/consolidated billing of a running account | **Real gap:** the app assumes one invoice per order/sale; periodic invoicing across several orders for one regular customer isn't supported anywhere yet |
+| Payment reconciliation (all) | owner manually matching the bank statement | immediate (cash/card) vs. delayed bank-transfer matching vs. informal/untracked ("trust") entirely | "Untracked/informal" is real for very small, very local, highly-trusted customer relationships — worth being aware the current payment model assumes someone *will* formally record it |
+| Procurement/restocking (all, different weight) | owner vs. dedicated purchaser | reactive-as-needed vs. scheduled restock vs. per-job spot-buy (paid cash on the spot, no account) | The Handwerk "bought what I needed for this job, paid cash at the Baumarkt" case is quite different from "scheduled restock on account" — may need two flows inside Lager & Einkauf, not one |
+| Job documentation (Handwerk) | field tech vs. none at all | optional vs. required for insurance/liability; shared with customer vs. internal-only | The strongest concrete use case for Archiv found so far — its scope is still "we'll see" (§1), this gives it a real anchor |
+| Cash-register import (Einzelhandel, resolved 05.11. as import-only) | — | which register brand's native export vs. the standard DSFinV-K | Concrete follow-up decision whenever that feature is actually scoped: which brands to support natively, if any, beyond DSFinV-K |
+
+None of these are decided — they're surfaced so a module's first build doesn't quietly assume the wrong one (e.g. building Zeiten & Projekte as self-entry-only, then discovering foremen need to log for a crew).
