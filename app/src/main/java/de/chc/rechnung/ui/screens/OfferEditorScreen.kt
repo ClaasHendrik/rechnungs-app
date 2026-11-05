@@ -1,0 +1,347 @@
+package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.IconButton
+import de.chc.rechnung.ui.components.Switch
+
+import androidx.compose.foundation.clickable
+import de.chc.rechnung.ui.components.OutlinedTextField
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.AttributeFormatter
+import de.chc.rechnung.domain.Amounts
+import de.chc.rechnung.domain.TaxCalculator
+import de.chc.rechnung.ui.components.AttributeValuesEditor
+import de.chc.rechnung.ui.rechnungApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val eurFmtOffer = NumberFormat.getCurrencyInstance(Locale.GERMANY)
+private val offerEditorDateFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+private fun EditableOrderLine.toOfferLineItem(position: Int) = OfferLineItem(
+    offerId = 0,
+    position = position,
+    description = description,
+    quantity = Amounts.parseOrZero(quantity),
+    unit = unit,
+    unitPriceNet = Amounts.parseOrZero(unitPriceNet),
+    taxRateType = taxRateType,
+    attributeValuesJson = AttributeJson.encode(attributeValues),
+    sourceProductId = sourceProductId
+)
+
+private fun OfferLineItem.toEditableLine() = EditableOrderLine(
+    description = description,
+    quantity = if (quantity == quantity.toLong().toDouble()) quantity.toLong().toString() else quantity.toString().replace(".", ","),
+    unit = unit, unitPriceNet = String.format(Locale.GERMANY, "%.2f", unitPriceNet),
+    taxRateType = taxRateType, attributeValues = AttributeJson.decode(attributeValuesJson),
+    sourceProductId = sourceProductId
+)
+
+/**
+ * Editor for the Angebote module. A draft is fully editable; "Angebot abschließen"
+ * assigns the AN-number and locks it. A finalized offer can then be accepted,
+ * rejected or converted into a draft invoice ([OfferRepository.convertToInvoice]).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit) {
+    val app = rechnungApp()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    var loaded by remember { mutableStateOf(false) }
+    var savedId by remember(offerId) { mutableLongStateOf(offerId) }
+    var current by remember { mutableStateOf<Offer?>(null) }
+
+    var customerId by remember { mutableStateOf<Long?>(null) }
+    var offerDate by remember { mutableStateOf(LocalDate.now()) }
+    var validUntil by remember { mutableStateOf(LocalDate.now()) }
+    var introText by remember { mutableStateOf("") }
+    var closingText by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
+    var deliveryAddressEnabled by remember { mutableStateOf(false) }
+    var deliveryName by remember { mutableStateOf("") }
+    var deliveryStreet by remember { mutableStateOf("") }
+    var deliveryHouseNumber by remember { mutableStateOf("") }
+    var deliveryPostalCode by remember { mutableStateOf("") }
+    var deliveryCity by remember { mutableStateOf("") }
+    val lines = remember { mutableStateListOf<EditableOrderLine>() }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showFinalizeDialog by remember { mutableStateOf(false) }
+    var showProductPicker by remember { mutableStateOf(false) }
+    var showQuickCustomer by remember { mutableStateOf(false) }
+
+    val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
+    val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
+    val optionsByCategory by app.database.attributeOptionDao().observeAll()
+        .map { list -> list.groupBy { it.categoryId } }
+        .collectAsState(initial = emptyMap())
+    val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
+
+    fun apply(offer: Offer, items: List<OfferLineItem>) {
+        current = offer
+        customerId = offer.customerId.takeIf { it != 0L }
+        offerDate = offer.offerDate
+        validUntil = offer.validUntil
+        introText = offer.introText
+        closingText = offer.closingText
+        notes = offer.notes
+        deliveryAddressEnabled = offer.deliveryAddressEnabled
+        deliveryName = offer.deliveryName
+        deliveryStreet = offer.deliveryStreet
+        deliveryHouseNumber = offer.deliveryHouseNumber
+        deliveryPostalCode = offer.deliveryPostalCode
+        deliveryCity = offer.deliveryCity
+        lines.clear()
+        lines.addAll(items.map { it.toEditableLine() })
+    }
+
+    suspend fun reload(id: Long) {
+        savedId = id
+        app.offerRepository.getOfferWithLineItems(id)?.let { apply(it.offer, it.lineItems) }
+    }
+
+    LaunchedEffect(offerId) {
+        if (offerId != 0L) reload(offerId)
+        else apply(app.offerRepository.newDraft(customerId = 0L), emptyList())
+        loaded = true
+    }
+
+    val locked = current?.isDraft == false
+    val totals = remember(lines.toList(), businessSettings.isKleinunternehmer) {
+        TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
+    }
+
+    suspend fun persist(): Long? {
+        val cust = customerId ?: return null
+        val offer = (current ?: Offer(customerId = cust)).copy(
+            id = savedId, customerId = cust, offerDate = offerDate, validUntil = validUntil,
+            introText = introText, closingText = closingText, notes = notes,
+            deliveryAddressEnabled = deliveryAddressEnabled, deliveryName = deliveryName,
+            deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
+            deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity
+        )
+        return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it }
+    }
+
+    fun toast(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+
+    de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked) {
+        scope.launch {
+            val ok = persist() != null
+            toast(if (ok) "Angebot gespeichert" else "Bitte zuerst einen Kunden wählen")
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    val customerName = customers.find { it.id == customerId }?.name
+                    Text((current?.offerNumber ?: if (savedId == 0L) "Neues Angebot" else "Angebotsentwurf") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
+                },
+                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
+            )
+        }
+    ) { padding ->
+        if (!loaded) return@Scaffold
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
+            current?.let { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Text("Status:"); OfferStatusChip(it.status) } }
+
+            CustomerPicker(customers, customerId, enabled = !locked, onCreateNew = { showQuickCustomer = true }) { customerId = it }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                DatePickerField("Angebotsdatum", offerDate, enabled = !locked) { offerDate = it }
+                DatePickerField("Gültig bis", validUntil, enabled = !locked) { validUntil = it }
+            }
+            OutlinedTextField(value = introText, onValueChange = { introText = it }, label = { Text("Einleitung") }, enabled = !locked, modifier = Modifier.fillMaxWidth(), minLines = 2)
+
+            Card {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Abweichende Lieferadresse")
+                        Switch(checked = deliveryAddressEnabled, enabled = !locked, onCheckedChange = { deliveryAddressEnabled = it })
+                    }
+                    if (deliveryAddressEnabled) {
+                        OutlinedTextField(value = deliveryName, onValueChange = { deliveryName = it }, enabled = !locked, label = { Text("Name (Lieferadresse)") }, modifier = Modifier.fillMaxWidth())
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = deliveryStreet, onValueChange = { deliveryStreet = it }, enabled = !locked, label = { Text("Straße") }, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it }, enabled = !locked, label = { Text("Hausnr.") }, modifier = Modifier.width(110.dp))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, enabled = !locked, label = { Text("PLZ") }, modifier = Modifier.width(150.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !locked, label = { Text("Ort") }, modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+
+            HorizontalDivider()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Positionen", fontWeight = FontWeight.Bold)
+                if (!locked) {
+                    Row {
+                        if (products.isNotEmpty()) {
+                            TextButton(onClick = { showProductPicker = true }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog") }
+                        }
+                        TextButton(onClick = { lines.add(EditableOrderLine()) }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei") }
+                    }
+                }
+            }
+            lines.forEachIndexed { index, line ->
+                if (locked) {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(line.description)
+                            val net = Amounts.parseOrZero(line.quantity) * Amounts.parseOrZero(line.unitPriceNet)
+                            Text("${line.quantity} ${line.unit} × ${line.unitPriceNet} € = ${eurFmtOffer.format(net)}", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                } else {
+                    OrderLineItemEditor(
+                        line = line, categories = categories, optionsByCategory = optionsByCategory,
+                        onChange = { lines[index] = it }, onRemove = { lines.removeAt(index) }
+                    )
+                }
+            }
+            HorizontalDivider()
+            Text("Gesamt: ${eurFmtOffer.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+
+            OutlinedTextField(value = notes, onValueChange = { notes = it }, enabled = !locked, label = { Text("Bedingungen / Hinweise") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            OutlinedTextField(value = closingText, onValueChange = { closingText = it }, enabled = !locked, label = { Text("Schlusstext") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+
+            Spacer(Modifier.height(8.dp))
+            if (!locked) {
+                OutlinedButton(
+                    onClick = { scope.launch { if (persist() != null) onDone() } },
+                    enabled = customerId != null,
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                ) { Text("Entwurf speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
+                Button(
+                    onClick = { showFinalizeDialog = true },
+                    enabled = customerId != null && lines.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                ) { Text("Angebot abschließen", fontWeight = FontWeight.Bold) }
+                if (savedId != 0L) {
+                    TextButton(
+                        onClick = { showDeleteDialog = true },
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Icon(Icons.Filled.Delete, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Entwurf löschen") }
+                }
+            } else {
+                val offer = current!!
+                val status = offer.status
+                if (offer.invoiceId != null) {
+                    Button(onClick = { onOpenInvoice(offer.invoiceId!!) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Rechnungsentwurf öffnen", fontWeight = FontWeight.Bold) }
+                    Text("Aus diesem Angebot wurde ein Rechnungsentwurf erstellt. Änderungen am Angebot werden nicht übernommen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                } else {
+                    if (status != OfferStatus.ABGELEHNT) {
+                        Button(
+                            onClick = { scope.launch { val invoiceId = app.offerRepository.convertToInvoice(savedId); reload(savedId); withContext(Dispatchers.Main) { onOpenInvoice(invoiceId) } } },
+                            modifier = Modifier.fillMaxWidth().height(52.dp)
+                        ) { Text("In Rechnung umwandeln", fontWeight = FontWeight.Bold) }
+                    }
+                    if (offer.acceptedAt == null && offer.rejectedAt == null) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { scope.launch { app.offerRepository.markAccepted(savedId); reload(savedId) } }, modifier = Modifier.weight(1f)) { Text("Angenommen") }
+                            OutlinedButton(onClick = { scope.launch { app.offerRepository.markRejected(savedId); reload(savedId) } }, modifier = Modifier.weight(1f)) { Text("Abgelehnt") }
+                        }
+                    } else {
+                        TextButton(onClick = { scope.launch { app.offerRepository.reopen(savedId); reload(savedId) } }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Entscheidung zurücknehmen (${offer.acceptedAt?.let { "angenommen am " + it.format(offerEditorDateFmt) } ?: "abgelehnt am " + offer.rejectedAt!!.format(offerEditorDateFmt)})")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showQuickCustomer) {
+        QuickCustomerDialog(onDismiss = { showQuickCustomer = false }, onCreated = { newId, _ -> showQuickCustomer = false; customerId = newId })
+    }
+
+    if (showProductPicker) {
+        AlertDialog(
+            onDismissRequest = { showProductPicker = false },
+            title = { Text("Produkt wählen") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    products.forEach { product ->
+                        val values = remember(product.attributeValuesJson) { AttributeJson.decode(product.attributeValuesJson) }
+                        val summary = AttributeFormatter.compactSummary(values, categories, optionsByCategory)
+                            .takeUnless { AttributeFormatter.isCoveredBy(product.name, it) }.orEmpty()
+                        ListItem(
+                            headlineContent = { Text(product.name) },
+                            supportingContent = if (summary.isNotBlank()) ({ Text(summary) }) else null,
+                            modifier = Modifier.clickable { lines.add(EditableOrderLine.fromProduct(product)); showProductPicker = false }
+                        )
+                        HorizontalDivider()
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { showProductPicker = false }) { Text("Abbrechen") } }
+        )
+    }
+
+    if (showFinalizeDialog) {
+        AlertDialog(
+            onDismissRequest = { showFinalizeDialog = false },
+            title = { Text("Angebot abschließen?") },
+            text = { Text("Das Angebot erhält seine Nummer (AN-…) und kann danach nicht mehr geändert werden. Das Angebotsdatum wird auf heute gesetzt, „Gültig bis“ behält seinen Abstand.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showFinalizeDialog = false
+                    scope.launch {
+                        val id = persist() ?: return@launch
+                        app.offerRepository.finalize(id)
+                        reload(id)
+                    }
+                }) { Text("Abschließen") }
+            },
+            dismissButton = { TextButton(onClick = { showFinalizeDialog = false }) { Text("Abbrechen") } }
+        )
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Entwurf löschen?") },
+            text = { Text("Der Angebotsentwurf wird endgültig gelöscht.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        scope.launch { app.offerRepository.deleteDraft(savedId); onDone() }
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { Text("Löschen") }
+            },
+            dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Abbrechen") } }
+        )
+    }
+}

@@ -190,6 +190,17 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text("Angebote", fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = form.offerValidityDays.toString(),
+                onValueChange = { v -> v.toIntOrNull()?.takeIf { it in 1..365 }?.let { form = form.copy(offerValidityDays = it) } },
+                label = { Text("Angebot gültig (Tage)") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(value = form.offerIntroText, onValueChange = { form = form.copy(offerIntroText = it) }, label = { Text("Einleitung bei neuen Angeboten") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = form.offerClosingText, onValueChange = { form = form.copy(offerClosingText = it) }, label = { Text("Schlusstext bei neuen Angeboten") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+
             Spacer(Modifier.height(8.dp))
             if (showErrors && errors.isNotEmpty()) {
                 Text("Nicht gespeichert: bitte die rot markierten Felder prüfen.", color = MaterialTheme.colorScheme.error)

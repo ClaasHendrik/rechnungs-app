@@ -119,6 +119,22 @@ internal fun RechnungAppRoot() {
                 InvoicePreviewScreenRoute(navController)
             }
 
+            composable(Screen.Offers.route) {
+                if (tablet) OffersTwoPane(navController, listWidth)
+                else {
+                    OnShortcut(Shortcut.NEW) { navController.navigate(Screen.OfferEditor.withId(0L)) }
+                    OffersScreen(onOpenOffer = { id -> navController.navigate(Screen.OfferEditor.withId(id)) })
+                }
+            }
+            composable(Screen.OfferEditor.route) {
+                val id = it.arguments?.getIdArg() ?: 0L
+                OfferEditorScreen(
+                    offerId = id,
+                    onDone = { navController.popBackStack() },
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) }
+                )
+            }
+
             composable(Screen.Orders.route) {
                 if (tablet) OrdersTwoPane(listWidth)
                 else {
@@ -277,6 +293,32 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
 }
 
 @Composable
+private fun OffersTwoPane(navController: NavHostController, listWidth: androidx.compose.ui.unit.Dp) {
+    val stack = rememberDetailStack("offers")
+    OnShortcut(Shortcut.NEW) { stack.reset("editor:0") }
+    ListDetailLayout(
+        listWidth = listWidth,
+        list = {
+            OffersScreen(onOpenOffer = { id -> stack.reset("editor:$id") }, selectedId = stack.selectedId)
+        },
+        detail = stack.top?.let { entry ->
+            {
+                DetailPaneShortcuts(stack)
+                val id = DetailStack.idOf(entry)
+                key(entry) {
+                    OfferEditorScreen(
+                        offerId = id,
+                        onDone = { stack.pop() },
+                        onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) }
+                    )
+                }
+            }
+        },
+        emptyText = "Angebot links auswählen oder mit + (Strg + N) ein neues anlegen."
+    )
+}
+
+@Composable
 private fun OrdersTwoPane(listWidth: androidx.compose.ui.unit.Dp) {
     val stack = rememberDetailStack("orders")
     OnShortcut(Shortcut.NEW) { stack.reset("editor:0") }
@@ -422,7 +464,7 @@ private fun Bundle.getIdArg(): Long {
     // Navigation-Compose exposes as a String argument named after the segment
     // placeholder. Since every route below only has one placeholder, we can
     // fetch it generically by trying the known argument names.
-    for (key in listOf("invoiceId", "orderId", "customerId", "productId", "templateId")) {
+    for (key in listOf("invoiceId", "orderId", "offerId", "customerId", "productId", "templateId")) {
         getString(key)?.toLongOrNull()?.let { return it }
     }
     return 0L

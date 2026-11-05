@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -30,6 +31,7 @@ private data class BottomItem(val screen: Screen, val label: String, val icon: a
 
 private val bottomItems = listOf(
     BottomItem(Screen.Invoices, "Rechnungen", Icons.Filled.Description),
+    BottomItem(Screen.Offers, "Angebote", Icons.Filled.RequestQuote),
     BottomItem(Screen.Orders, "Aufträge", Icons.Filled.LocalShipping),
     BottomItem(Screen.Customers, "Kunden", Icons.Filled.People),
     BottomItem(Screen.Products, "Produkte", Icons.Filled.Inventory2),
