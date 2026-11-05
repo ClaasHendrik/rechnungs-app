@@ -185,6 +185,9 @@ interface OrderDao {
     @Query("SELECT * FROM orders WHERE id = :id")
     suspend fun getById(id: Long): Order?
 
+    @Query("SELECT COUNT(*) FROM orders WHERE customerId = :customerId")
+    suspend fun countForCustomer(customerId: Long): Int
+
     @Transaction
     @Query("SELECT * FROM orders WHERE id = :id")
     suspend fun getWithLineItems(id: Long): OrderWithLineItems?
@@ -225,6 +228,9 @@ data class OfferWithLineItems(
 interface OfferDao {
     @Query("SELECT * FROM offers ORDER BY offerDate DESC, id DESC")
     fun observeAll(): Flow<List<Offer>>
+
+    @Query("SELECT * FROM offers")
+    suspend fun getAll(): List<Offer>
 
     @Query("SELECT * FROM offers WHERE id = :id")
     suspend fun getById(id: Long): Offer?

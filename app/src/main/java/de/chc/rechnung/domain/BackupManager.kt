@@ -157,6 +157,32 @@ object BackupManager {
         }
         root.put("invoices", invoicesJson)
 
+        val offersJson = JSONArray()
+        for (offer in db.offerDao().getAll()) {
+            offersJson.put(JSONObject().apply {
+                put("id", offer.id); put("offerNumber", offer.offerNumber); put("customerId", offer.customerId)
+                put("offerDate", offer.offerDate.toString()); put("validUntil", offer.validUntil.toString())
+                put("introText", offer.introText); put("closingText", offer.closingText); put("notes", offer.notes)
+                put("deliveryAddressEnabled", offer.deliveryAddressEnabled)
+                put("deliveryName", offer.deliveryName); put("deliveryStreet", offer.deliveryStreet); put("deliveryHouseNumber", offer.deliveryHouseNumber)
+                put("deliveryPostalCode", offer.deliveryPostalCode); put("deliveryCity", offer.deliveryCity)
+                put("numberSeries", offer.numberSeries)
+                put("acceptedAt", offer.acceptedAt?.toString()); put("rejectedAt", offer.rejectedAt?.toString())
+                put("invoiceId", offer.invoiceId)
+                put("lineItems", JSONArray().apply {
+                    db.offerLineItemDao().getForOffer(offer.id).forEach { li ->
+                        put(JSONObject().apply {
+                            put("id", li.id); put("position", li.position); put("description", li.description)
+                            put("quantity", li.quantity); put("unit", li.unit); put("unitPriceNet", li.unitPriceNet)
+                            put("taxRateType", li.taxRateType.name); put("attributeValuesJson", li.attributeValuesJson)
+                            put("sourceProductId", li.sourceProductId)
+                        })
+                    }
+                })
+            })
+        }
+        root.put("offers", offersJson)
+
         return root.toString(2)
     }
 }

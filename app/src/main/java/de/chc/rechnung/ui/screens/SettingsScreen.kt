@@ -213,7 +213,7 @@ fun SettingsScreen(
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Übungsdaten löschen", fontWeight = FontWeight.Bold)
                     Text(
-                        "Löscht alle in der App geschriebenen Rechnungen (auch Entwürfe und Stornos), ihre Zahlungen und gespeicherten PDFs " +
+                        "Löscht alle in der App geschriebenen Rechnungen (auch Entwürfe und Stornos), ihre Zahlungen, alle Angebote und gespeicherten PDFs " +
                             "sowie Kunden, deren Name mit „TEST“ beginnt. Echte Kunden, importierte Altrechnungen, Preise, Layouts und " +
                             "Einstellungen bleiben. Vorher wird automatisch eine Datensicherung gemacht. Danach beginnt die Nummerierung wieder bei 001.",
                         style = MaterialTheme.typography.bodySmall
@@ -247,7 +247,7 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
                     val p = preview
                     Text(
                         if (p == null) "Wird gezählt …"
-                        else "Gelöscht werden: ${p.invoices} Rechnungen/Entwürfe mit ${p.payments} Zahlungen und ${p.testCustomers} TEST-Kunden.\n\nVorher wird eine Datensicherung gemacht. Das Löschen lässt sich danach nur über „Wiederherstellen“ rückgängig machen."
+                        else "Gelöscht werden: ${p.invoices} Rechnungen/Entwürfe mit ${p.payments} Zahlungen, ${p.offers} Angebote und ${p.testCustomers} TEST-Kunden.\n\nVorher wird eine Datensicherung gemacht. Das Löschen lässt sich danach nur über „Wiederherstellen“ rückgängig machen."
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = understood, onCheckedChange = { understood = it })

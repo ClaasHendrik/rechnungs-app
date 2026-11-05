@@ -123,3 +123,27 @@ class OfferDecisionRulesTest {
         assertTrue(app.offerRepository.convertToInvoice(id, DAY) > 0)
     }
 }
+
+@RunWith(AndroidJUnit4::class)
+class OfferPracticeDataAndBackupTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun practiceDataRemovesOffersAndTheReadableBackupListsThem() = runBlocking {
+        GuideSeed.base(app)
+        val customerId = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        val id = seedOffer(app, customerId, qty = 2.0)
+        app.offerRepository.finalize(id, DAY)
+        app.offerRepository.convertToInvoice(id, DAY)
+
+        val json = org.json.JSONObject(de.chc.rechnung.domain.BackupManager.buildBackupJson(app))
+        val offer = json.getJSONArray("offers").getJSONObject(0)
+        assertEquals("AN-2027-001", offer.getString("offerNumber"))
+        assertEquals(1, offer.getJSONArray("lineItems").length())
+
+        val before = app.database.customerDao().getAll().size
+        val result = de.chc.rechnung.domain.PracticeData.delete(app)
+        assertTrue(result.toString(), result is de.chc.rechnung.domain.PracticeData.Result.Deleted)
+        assertTrue(app.database.offerDao().getAll().isEmpty())
+        assertEquals(before - 1, app.database.customerDao().getAll().size) // the TEST customer no longer blocked by its offer
+    }
+}
