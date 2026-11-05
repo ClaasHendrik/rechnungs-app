@@ -82,3 +82,11 @@ Angebote polish (05.11.): "Als neues Angebot duplizieren" (`OfferRepository.dupl
 
 **Open for Claas:** (1) real-device check of Drucken / Teilen / PDF speichern (Robolectric has no `PdfDocument`); (2) whether `AN-YYYY-NNN` should follow the device series letter (currently yes, `AN-2027-B-001`); (3) orders are missing from the readable `daten_lesbar.json` (pilot module).
 
+## 2026-11-05 — Einzelhandel/checkout question resolved: import, not a till
+
+Answered by Claas (05.11., resolving `docs/business-process-map.md`'s open strategic question): **a checkout/till capability is not a goal at all.** "Keep the actual register operation separate from this app... not a goal at all, to serve as a register substitute." What's wanted instead: **import the standard records/exports a cash register already produces** (DSFinV-K, the legally mandated German format; a register's own native export may be a more practical near-term start) and process them for tax/reporting — so the "all electronic legal requirements are easy" premise holds without Bruce ever touching TSE/Kassensicherungsverordnung obligations, which stay entirely on the certified register that produced the export.
+
+Effect: dissolves the "conflicting process" finding in the business-process-map (the conflict was about *running* the checkout loop; import-only never does that). Scoped as a reporting/import feature closer to `Belege & Ausgaben`/`Auswertungen` than a new standalone module — explicitly "import only, never record" as a boundary to keep, not drift past later.
+
+Aside, logged for someday/separate, not scoped now: a genuinely separate register-substitute app, possibly with a WiFi receipt printer (Claas's own idea).
+
