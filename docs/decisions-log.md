@@ -90,3 +90,7 @@ Effect: dissolves the "conflicting process" finding in the business-process-map 
 
 Aside, logged for someday/separate, not scoped now: a genuinely separate register-substitute app, possibly with a WiFi receipt printer (Claas's own idea).
 
+## 2026-11-06 — External input from "SourceB" (Claas's friend) — cross-checked, logged
+
+Claas brought in two documents from an outside source, explicitly as decision support rather than authority — his own framing: "what we, you and I, decide together here is still the final decision, the information I bring in from the outside is supposed to be decision support... force us to think closer about our decisions to ensure that they are solid and sustainable." Full comparison in `docs/business-process-map.md` §7. Headline: mostly confirms and meaningfully enhances the existing analysis; one place it repeats a naming mistake we'd already caught (Großhandel (B2C)); one place it conflicts with a decision made for a specific reason (a full POS/TSE till module) — not adopted, decision unchanged; several genuinely new, useful contributions kept: Aufmaß/Anzahlung/Abnahme/Datanorm terminology, retail shift-planning, the Mischbetrieb legal concept (and the revenue-by-segment Auswertungen idea it motivates), confirmed E-Rechnung dates (receiving mandatory since 1 Jan 2025 — worth reconsidering its "Later" roadmap placement), and the BEG IV 8-year retention figure.
+
