@@ -71,7 +71,7 @@ class OrdersUiSmokeTest : GuideHarness() {
         tap(text(names[0]))
         waitForText("Lieferschein für den Kunden")
         shot("orders_05_editor_gesperrt_oben")
-        scrollTo(text("Lieferschein für den Kunden"))
+        scrollTo(text("Fahrerliste (intern)"))
         shot("orders_04_editor_lieferschein")
         assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("Fahrerliste (intern)")).fetchSemanticsNodes().isNotEmpty())
 
@@ -82,5 +82,14 @@ class OrdersUiSmokeTest : GuideHarness() {
         assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("Schließen")).fetchSemanticsNodes().isNotEmpty())
         assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("Liefer-Nr. L-", substring = true)).fetchSemanticsNodes().isNotEmpty())
         assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("L-", substring = true)).fetchSemanticsNodes().size >= 3)
+
+        // An order that is still open stays fully editable, including the customer's own order number.
+        tap(text(names[2]))
+        waitForText("Bestell-Nr. des Kunden (optional)")
+        type(field("Bestell-Nr. des Kunden (optional)"), "B-4711")
+        shot("orders_06_editor_offen")
+        scrollTo(text("Positionen"))
+        shot("orders_07_editor_offen_positionen")
+        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("Speichern")).fetchSemanticsNodes().isNotEmpty())
     }
 }
