@@ -6,6 +6,7 @@ import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.FilterChip
 import de.chc.rechnung.ui.components.FloatingActionButton
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import de.chc.rechnung.ui.components.OutlinedTextField
 import de.chc.rechnung.domain.PriceMatrix
@@ -31,6 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.data.AttributeJson
@@ -147,13 +155,27 @@ fun ProductsScreen(
                 }
             }
             if (matrixReady && axes != null) {
-                items(axes.axes[0].options, key = { "wood-${it.id}" }) { wood ->
-                    PriceMatrixCard(
-                        wood = wood, axes = axes, products = matrixProducts,
-                        mode = if (kleinunternehmer) ProductPriceEntryMode.NET else priceMode,
-                        kleinunternehmer = kleinunternehmer,
-                        onPriceChange = { product, net -> app.database.productDao().upsert(product.copy(defaultUnitPriceNet = net)) }
-                    )
+                // One eager block, not lazy items: keyboard Tab/Enter navigation (below) needs every
+                // cell's FocusRequester already composed, including cells not currently on screen.
+                // Steven-scale matrices (a handful of wood types × qualities × delivery options) make
+                // this cheap; a market-version matrix with hundreds of cells would need to revisit this.
+                item {
+                    val cellFocus = remember(axes) {
+                        val woods = axes.axes[0].options.size; val qualities = axes.axes[1].options.size; val deliveries = axes.axes[2].options.size
+                        val map = HashMap<Triple<Int, Int, Int>, FocusRequester>()
+                        for (wi in 0 until woods) for (qi in 0 until qualities) for (di in 0 until deliveries) map[Triple(wi, qi, di)] = FocusRequester()
+                        map
+                    }
+                    Column {
+                        axes.axes[0].options.forEachIndexed { wi, wood ->
+                            PriceMatrixCard(
+                                wood = wood, woodIndex = wi, axes = axes, products = matrixProducts, cellFocus = cellFocus,
+                                mode = if (kleinunternehmer) ProductPriceEntryMode.NET else priceMode,
+                                kleinunternehmer = kleinunternehmer,
+                                onPriceChange = { product, net -> app.database.productDao().upsert(product.copy(defaultUnitPriceNet = net)) }
+                            )
+                        }
+                    }
                 }
                 item {
                     TextButton(onClick = { showMatrixAsList = !showMatrixAsList }, modifier = Modifier.padding(horizontal = 8.dp)) {
@@ -222,12 +244,35 @@ private fun ProductListRow(
     HorizontalDivider()
 }
 
+/**
+ * The whole matrix's keyboard order: Tab goes right, wrapping from the last
+ * delivery column into the next quality row, and from a card's last cell
+ * into the next wood card's first cell (spec §4.5). [delta] is +1 for Tab,
+ * -1 for Shift+Tab.
+ */
+internal fun tabTarget(axes: PriceMatrix.Axes, wi: Int, qi: Int, di: Int, delta: Int): Triple<Int, Int, Int> {
+    val qualities = axes.axes[1].options.size
+    val deliveries = axes.axes[2].options.size
+    val total = axes.axes[0].options.size * qualities * deliveries
+    var flat = (wi * qualities + qi) * deliveries + di + delta
+    flat = ((flat % total) + total) % total
+    return Triple(flat / (deliveries * qualities), (flat / deliveries) % qualities, flat % deliveries)
+}
+
+/** Enter goes to the cell below (same delivery column); past a card's last row, into the next card's first row. */
+internal fun enterTarget(axes: PriceMatrix.Axes, wi: Int, qi: Int, di: Int): Triple<Int, Int, Int> {
+    val qualities = axes.axes[1].options.size
+    return if (qi + 1 < qualities) Triple(wi, qi + 1, di) else Triple((wi + 1) % axes.axes[0].options.size, 0, di)
+}
+
 /** One card per wood type: rows = qualities, columns = delivery options, each cell an editable price. */
 @Composable
 private fun PriceMatrixCard(
     wood: de.chc.rechnung.data.AttributeOption,
+    woodIndex: Int,
     axes: PriceMatrix.Axes,
     products: Map<PriceMatrix.Key, Product>,
+    cellFocus: Map<Triple<Int, Int, Int>, FocusRequester>,
     mode: ProductPriceEntryMode,
     kleinunternehmer: Boolean,
     onPriceChange: suspend (Product, Double) -> Unit
@@ -250,17 +295,26 @@ private fun PriceMatrixCard(
                         }
                     }
                 }
-                deliveries.forEach { d ->
+                deliveries.forEachIndexed { di, d ->
                     Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.height(headerHeight).width(104.dp), contentAlignment = Alignment.BottomStart) {
                             Text(d.label, style = MaterialTheme.typography.labelMedium, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
-                        qualities.forEach { q ->
+                        qualities.forEachIndexed { qi, q ->
                             val product = products[PriceMatrix.Key(listOf(wood.id, q.id, d.id))]
                             if (product == null) {
-                                Box(Modifier.height(56.dp).width(104.dp), contentAlignment = Alignment.Center) { Text("…") }
+                                Box(
+                                    Modifier.height(56.dp).width(104.dp)
+                                        .border(1.dp, Color(0xFFE65100), androidx.compose.foundation.shape.RoundedCornerShape(4.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) { Text("– fehlt –", style = MaterialTheme.typography.labelSmall, color = Color(0xFFE65100)) }
                             } else {
-                                PriceCell(product, mode, kleinunternehmer, onPriceChange)
+                                PriceCell(
+                                    product = product, mode = mode, kleinunternehmer = kleinunternehmer, onPriceChange = onPriceChange,
+                                    focusRequester = cellFocus[Triple(woodIndex, qi, di)],
+                                    onTab = { delta -> cellFocus[tabTarget(axes, woodIndex, qi, di, delta)] },
+                                    onEnter = { cellFocus[enterTarget(axes, woodIndex, qi, di)] }
+                                )
                             }
                         }
                     }
@@ -271,7 +325,15 @@ private fun PriceMatrixCard(
 }
 
 @Composable
-private fun PriceCell(product: Product, mode: ProductPriceEntryMode, kleinunternehmer: Boolean, onPriceChange: suspend (Product, Double) -> Unit) {
+private fun PriceCell(
+    product: Product,
+    mode: ProductPriceEntryMode,
+    kleinunternehmer: Boolean,
+    onPriceChange: suspend (Product, Double) -> Unit,
+    focusRequester: FocusRequester?,
+    onTab: (delta: Int) -> FocusRequester?,
+    onEnter: () -> FocusRequester?
+) {
     val scope = rememberCoroutineScope()
     fun display(net: Double): String {
         if (net <= 0.0) return ""
@@ -280,6 +342,19 @@ private fun PriceCell(product: Product, mode: ProductPriceEntryMode, kleinuntern
     }
     // Local text, keyed by product + mode only: typing isn't overwritten by the database echoing the saved value back.
     var text by remember(product.id, mode) { mutableStateOf(display(product.defaultUnitPriceNet)) }
+    var modifier = Modifier.width(104.dp).height(56.dp)
+    if (focusRequester != null) modifier = modifier.focusRequester(focusRequester)
+    // Tab/Shift+Tab/Enter are intercepted here, before AppTextField's own onPreviewKeyEvent (which would
+    // otherwise send Enter to the next field in declaration order, not "the cell below" - spec §5.4).
+    modifier = modifier.onPreviewKeyEvent { e ->
+        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+        when {
+            e.key == Key.Tab && e.isShiftPressed -> { runCatching { onTab(-1)?.requestFocus() }; true }
+            e.key == Key.Tab -> { runCatching { onTab(1)?.requestFocus() }; true }
+            e.key == Key.Enter || e.key == Key.NumPadEnter -> { runCatching { onEnter()?.requestFocus() }; true }
+            else -> false
+        }
+    }
     OutlinedTextField(
         value = text,
         onValueChange = { input ->
@@ -292,7 +367,7 @@ private fun PriceCell(product: Product, mode: ProductPriceEntryMode, kleinuntern
         singleLine = true,
         isError = text.isBlank(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = Modifier.width(104.dp).height(56.dp)
+        modifier = modifier
     )
 }
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
