@@ -23,11 +23,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.data.AttributeJson
@@ -159,7 +162,7 @@ fun ProductsScreen(
                 }
                 if (showMatrixAsList) {
                     items(matrixProducts.values.sortedBy { it.name.lowercase() }, key = { "m-${it.id}" }) { product ->
-                        ProductListRow(product, categories, optionsByCategory, product.id == selectedId) { onOpenProduct(product.id) }
+                        ProductListRow(product, categories, optionsByCategory, product.id == selectedId, onClick = { onOpenProduct(product.id) }, onDuplicate = { onOpenProduct(-product.id) })
                     }
                 }
             }
@@ -177,7 +180,7 @@ fun ProductsScreen(
                 item { Text("Noch keine weiteren Positionen.", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium) }
             } else {
                 items(otherProducts, key = { "o-${it.id}" }) { product ->
-                    ProductListRow(product, categories, optionsByCategory, product.id == selectedId) { onOpenProduct(product.id) }
+                    ProductListRow(product, categories, optionsByCategory, product.id == selectedId, onClick = { onOpenProduct(product.id) }, onDuplicate = { onOpenProduct(-product.id) })
                 }
             }
         }
@@ -190,11 +193,13 @@ private fun ProductListRow(
     categories: List<de.chc.rechnung.data.AttributeCategory>,
     optionsByCategory: Map<Long, List<de.chc.rechnung.data.AttributeOption>>,
     selected: Boolean = false,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onDuplicate: () -> Unit
 ) {
     val values = remember(product.attributeValuesJson) { AttributeJson.decode(product.attributeValuesJson) }
     val summary = AttributeFormatter.compactSummary(values, categories, optionsByCategory)
         .takeUnless { AttributeFormatter.isCoveredBy(product.name, it) }.orEmpty()
+    var showMenu by remember { mutableStateOf(false) }
     ListItem(
         headlineContent = { Text(product.name) },
         supportingContent = {
@@ -202,6 +207,14 @@ private fun ProductListRow(
                 listOf("${eurFmt.format(product.defaultUnitPriceNet)} netto / ${product.unit}", product.defaultTaxRate.label, summary)
                     .filter { it.isNotBlank() }.joinToString(" · ")
             )
+        },
+        trailingContent = {
+            Box {
+                IconButton(onClick = { showMenu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Weitere Aktionen") }
+                DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                    DropdownMenuItem(text = { Text("Duplizieren") }, onClick = { showMenu = false; onDuplicate() })
+                }
+            }
         },
         colors = if (selected) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
         modifier = Modifier.clickable(onClick = onClick)
@@ -299,6 +312,11 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     var grossPriceText by remember { mutableStateOf("0,00") }
     var taxRate by remember { mutableStateOf(TaxRateType.STANDARD) }
     var attributeValues by remember { mutableStateOf<Map<Long, AttributeValue>>(emptyMap()) }
+    // productId < 0 means "new product, prefilled as a duplicate of -productId" (F3) — nothing
+    // is saved under that source id; Speichern always inserts a fresh row (see saveProduct below).
+    var isDuplicate by remember { mutableStateOf(false) }
+    var duplicateSourceName by remember { mutableStateOf("") }
+    val nameFocus = remember { FocusRequester() }
 
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
     val optionsByCategory by app.database.attributeOptionDao().observeAll()
@@ -317,7 +335,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
         scope.launch {
             app.database.productDao().upsert(
                 Product(
-                    id = productId, name = name, description = description, unit = unit, unitId = unitId,
+                    id = if (productId > 0L) productId else 0L,
+                    name = name, description = description, unit = unit, unitId = unitId,
                     defaultUnitPriceNet = price, defaultTaxRate = taxRate,
                     attributeValuesJson = AttributeJson.encode(attributeValues)
                 )
@@ -329,8 +348,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
 
     LaunchedEffect(productId) {
         de.chc.rechnung.domain.UnitSeeds.ensureSeeded(app.database)
-        if (productId != 0L) {
-            app.database.productDao().getById(productId)?.let { p ->
+        when {
+            productId > 0L -> app.database.productDao().getById(productId)?.let { p ->
                 name = p.name; description = p.description; unit = p.unit
                 priceText = String.format(Locale.GERMANY, "%.2f", p.defaultUnitPriceNet)
                 taxRate = p.defaultTaxRate
@@ -338,17 +357,26 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 unitId = p.unitId
                 app.database.unitDao().getById(p.unitId)?.let { unitTypeFilter = it.type }
             }
-        } else {
-            // New product: default to whatever unit is already selected (first load: the seeded "Stück").
-            app.database.unitDao().findByLabel(unit)?.let { unitId = it.id; unitTypeFilter = it.type }
+            productId < 0L -> app.database.productDao().getById(-productId)?.let { source ->
+                name = "${source.name} (Kopie)"; description = source.description
+                priceText = String.format(Locale.GERMANY, "%.2f", source.defaultUnitPriceNet)
+                taxRate = source.defaultTaxRate
+                attributeValues = de.chc.rechnung.domain.ProductDuplication.freeStandingAttributeValues(app.database, source)
+                unitId = source.unitId
+                app.database.unitDao().getById(source.unitId)?.let { unit = it.label; unitTypeFilter = it.type }
+                isDuplicate = true; duplicateSourceName = source.name
+            }
+            else -> // New product: default to whatever unit is already selected (first load: the seeded "Stück").
+                app.database.unitDao().findByLabel(unit)?.let { unitId = it.id; unitTypeFilter = it.type }
         }
         loaded = true
+        if (isDuplicate) { kotlinx.coroutines.delay(30); runCatching { nameFocus.requestFocus() } }
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (productId == 0L) "Neues Produkt" else "Produkt bearbeiten") },
+                title = { Text(if (productId > 0L) "Produkt bearbeiten" else "Neues Produkt") },
                 navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
             )
         }
@@ -358,7 +386,19 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Bezeichnung") }, modifier = Modifier.fillMaxWidth())
+            if (isDuplicate) {
+                Card {
+                    Text(
+                        "Kopie von „$duplicateSourceName“. Alles ist übernommen – nur ändern, was anders ist.",
+                        Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+            OutlinedTextField(
+                value = name, onValueChange = { name = it }, label = { Text("Bezeichnung") },
+                selectAllOnFocus = isDuplicate,
+                modifier = Modifier.fillMaxWidth().focusRequester(nameFocus)
+            )
             OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Beschreibung (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
 
             Text("Einheit", style = MaterialTheme.typography.titleSmall)
@@ -460,7 +500,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Speichern") }
 
-            if (productId != 0L) {
+            if (productId > 0L) {
                 OutlinedButton(
                     onClick = {
                         scope.launch {
