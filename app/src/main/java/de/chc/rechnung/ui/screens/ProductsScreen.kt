@@ -34,6 +34,8 @@ import de.chc.rechnung.data.AttributeJson
 import de.chc.rechnung.data.AttributeValue
 import de.chc.rechnung.data.Product
 import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.data.UnitEntity
+import de.chc.rechnung.data.UnitType
 import de.chc.rechnung.domain.AttributeFormatter
 import de.chc.rechnung.domain.TaxCalculator
 import de.chc.rechnung.ui.components.AttributeValuesEditor
@@ -280,7 +282,7 @@ private fun PriceCell(product: Product, mode: ProductPriceEntryMode, kleinuntern
         modifier = Modifier.width(104.dp).height(56.dp)
     )
 }
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     val app = rechnungApp()
@@ -290,6 +292,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var unit by remember { mutableStateOf("Stück") }
+    var unitId by remember { mutableStateOf(0L) }
+    var unitTypeFilter by remember { mutableStateOf(UnitType.COUNT) }
     var priceText by remember { mutableStateOf("0,00") }
     var priceEntryMode by remember { mutableStateOf(ProductPriceEntryMode.NET) }
     var grossPriceText by remember { mutableStateOf("0,00") }
@@ -300,6 +304,12 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     val optionsByCategory by app.database.attributeOptionDao().observeAll()
         .map { list -> list.groupBy { it.categoryId } }
         .collectAsState(initial = emptyMap())
+    val units by app.database.unitDao().observeAll().collectAsState(initial = emptyList())
+    val settings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
+
+    fun selectUnit(u: UnitEntity) {
+        unitId = u.id; unit = u.label; unitTypeFilter = u.type
+    }
 
     fun saveProduct() {
         if (name.isBlank()) return
@@ -307,7 +317,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
         scope.launch {
             app.database.productDao().upsert(
                 Product(
-                    id = productId, name = name, description = description, unit = unit,
+                    id = productId, name = name, description = description, unit = unit, unitId = unitId,
                     defaultUnitPriceNet = price, defaultTaxRate = taxRate,
                     attributeValuesJson = AttributeJson.encode(attributeValues)
                 )
@@ -318,13 +328,19 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { saveProduct() }
 
     LaunchedEffect(productId) {
+        de.chc.rechnung.domain.UnitSeeds.ensureSeeded(app.database)
         if (productId != 0L) {
             app.database.productDao().getById(productId)?.let { p ->
                 name = p.name; description = p.description; unit = p.unit
                 priceText = String.format(Locale.GERMANY, "%.2f", p.defaultUnitPriceNet)
                 taxRate = p.defaultTaxRate
                 attributeValues = AttributeJson.decode(p.attributeValuesJson)
+                unitId = p.unitId
+                app.database.unitDao().getById(p.unitId)?.let { unitTypeFilter = it.type }
             }
+        } else {
+            // New product: default to whatever unit is already selected (first load: the seeded "Stück").
+            app.database.unitDao().findByLabel(unit)?.let { unitId = it.id; unitTypeFilter = it.type }
         }
         loaded = true
     }
@@ -344,7 +360,20 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
         ) {
             OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Bezeichnung") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Beschreibung (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-            OutlinedTextField(value = unit, onValueChange = { unit = it }, label = { Text("Einheit") }, modifier = Modifier.fillMaxWidth())
+
+            Text("Einheit", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                UnitType.values().forEach { type ->
+                    FilterChip(selected = unitTypeFilter == type, onClick = { unitTypeFilter = type }, label = { Text(type.label) })
+                }
+            }
+            UnitPicker(units = units.filter { it.type == unitTypeFilter }, selectedId = unitId, onSelect = { selectUnit(it) }, onAddCustom = { label ->
+                scope.launch {
+                    val newUnit = UnitEntity(label = label, type = unitTypeFilter, isCustom = true, sortOrder = app.database.unitDao().nextSortOrder(unitTypeFilter))
+                    val id = app.database.unitDao().upsert(newUnit)
+                    selectUnit(newUnit.copy(id = id))
+                }
+            })
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Preis eingeben als:", style = MaterialTheme.typography.bodySmall)
@@ -390,15 +419,22 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            TaxRateDropdown(taxRate) { rate ->
-                // Keep the customer-facing gross price fixed when the rate
-                // changes in Brutto mode; only its net/tax split shifts.
-                if (priceEntryMode == ProductPriceEntryMode.GROSS) {
-                    val grossVal = de.chc.rechnung.domain.Amounts.parseOrZero(grossPriceText)
-                    val net = TaxCalculator.netFromGross(BigDecimal.valueOf(grossVal), rate, kleinunternehmer = false)
-                    priceText = String.format(Locale.GERMANY, "%.2f", net)
+            if (settings.isKleinunternehmer) {
+                Text(
+                    "Kleinunternehmer (§ 19 UStG): keine Umsatzsteuer – die Steuersatz-Wahl ist ausgeblendet.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            } else {
+                TaxRateDropdown(taxRate) { rate ->
+                    // Keep the customer-facing gross price fixed when the rate
+                    // changes in Brutto mode; only its net/tax split shifts.
+                    if (priceEntryMode == ProductPriceEntryMode.GROSS) {
+                        val grossVal = de.chc.rechnung.domain.Amounts.parseOrZero(grossPriceText)
+                        val net = TaxCalculator.netFromGross(BigDecimal.valueOf(grossVal), rate, kleinunternehmer = false)
+                        priceText = String.format(Locale.GERMANY, "%.2f", net)
+                    }
+                    taxRate = rate
                 }
-                taxRate = rate
             }
 
             if (categories.isNotEmpty()) {
@@ -440,6 +476,31 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Chip row of units of one type, plus "+ eigene" to add a new custom unit of that type (spec §4.3). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun UnitPicker(units: List<UnitEntity>, selectedId: Long, onSelect: (UnitEntity) -> Unit, onAddCustom: (String) -> Unit) {
+    var showAddDialog by remember { mutableStateOf(false) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        units.forEach { u ->
+            FilterChip(selected = u.id == selectedId, onClick = { onSelect(u) }, label = { Text(u.label) })
+        }
+        FilterChip(selected = false, onClick = { showAddDialog = true }, label = { Text("+ eigene") })
+    }
+    if (showAddDialog) {
+        var label by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text("Eigene Einheit") },
+            text = { OutlinedTextField(value = label, onValueChange = { label = it }, label = { Text("Bezeichnung") }, modifier = Modifier.fillMaxWidth()) },
+            confirmButton = {
+                Button(onClick = { if (label.isNotBlank()) { onAddCustom(label.trim()); showAddDialog = false } }, enabled = label.isNotBlank()) { Text("Hinzufügen") }
+            },
+            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Abbrechen") } }
+        )
     }
 }
 
