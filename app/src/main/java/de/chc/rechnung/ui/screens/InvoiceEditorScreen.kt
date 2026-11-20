@@ -715,6 +715,82 @@ internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, o
     )
 }
 
+/**
+ * "Als Produkt speichern" (0.7, F4): a free line (no [EditableLine.sourceProductId])
+ * can be saved into the product catalog without changing the invoice itself —
+ * the line stays a free line, unlinked, exactly as it was. Works on a draft
+ * being edited; the line's current, possibly-still-being-typed values are
+ * what gets saved (spec §4.4: "Alles ist aus der Rechnungszeile übernommen").
+ */
+@Composable
+private fun SaveLineAsProductAction(line: EditableLine, onSaved: () -> Unit) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    var showDialog by remember { mutableStateOf(false) }
+    var name by remember(showDialog) { mutableStateOf(line.description) }
+    var unitText by remember(showDialog) { mutableStateOf(line.unit) }
+    var priceText by remember(showDialog) { mutableStateOf(line.unitPriceNet) }
+    var confirmOverwrite by remember(showDialog) { mutableStateOf(false) }
+
+    suspend fun insert() {
+        val unit = app.database.unitDao().resolveOrCreate(unitText.trim())
+        app.database.productDao().upsert(
+            Product(
+                name = name.trim(), unit = unit.label, unitId = unit.id,
+                defaultUnitPriceNet = Amounts.parseOrZero(priceText), defaultTaxRate = line.taxRateType,
+                attributeValuesJson = AttributeJson.encode(line.attributeValues)
+            )
+        )
+        showDialog = false
+        onSaved()
+    }
+
+    TextButton(onClick = { showDialog = true }) { Text("Als Produkt speichern") }
+
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text("Als Produkt speichern") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (confirmOverwrite) {
+                        Text("Ein Produkt mit diesem Namen gibt es schon.", color = MaterialTheme.colorScheme.error)
+                    } else {
+                        Text(
+                            "Die Position steht danach im Katalog und lässt sich bei der nächsten Rechnung mit zwei Tipps einfügen.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Bezeichnung") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = unitText, onValueChange = { unitText = it }, label = { Text("Einheit") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(
+                            value = priceText, onValueChange = { priceText = it }, label = { Text("Preis netto (€)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth()
+                        )
+                        Text(
+                            "Alles ist aus der Rechnungszeile übernommen. Die Rechnung selbst bleibt unverändert.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    scope.launch {
+                        if (!confirmOverwrite) {
+                            val exists = app.database.productDao().observeAll().first()
+                                .any { it.name.equals(name.trim(), ignoreCase = true) && it.unit.equals(unitText.trim(), ignoreCase = true) }
+                            if (exists) confirmOverwrite = true else insert()
+                        } else insert()
+                    }
+                }, enabled = name.isNotBlank() && unitText.isNotBlank()) {
+                    Text(if (confirmOverwrite) "Trotzdem speichern" else "In Katalog speichern")
+                }
+            },
+            dismissButton = { TextButton(onClick = { showDialog = false }) { Text("Abbrechen") } }
+        )
+    }
+}
+
 @Composable
 private fun LineItemEditor(
     line: EditableLine,
@@ -729,6 +805,7 @@ private fun LineItemEditor(
     val attributeSummary = remember(line.attributeValues, categories, optionsByCategory) {
         AttributeFormatter.compactSummary(line.attributeValues, categories, optionsByCategory)
     }
+    var savedAsProduct by remember(line.uiKey) { mutableStateOf(false) }
 
     Card {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -736,6 +813,12 @@ private fun LineItemEditor(
                 value = line.description, onValueChange = { onChange(line.copy(description = it)) },
                 label = { Text("Beschreibung") }, enabled = enabled, maxLines = 3, modifier = Modifier.fillMaxWidth()
             )
+            if (line.sourceProductId == null && line.description.isNotBlank() && !savedAsProduct) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("FREIE POSITION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                    SaveLineAsProductAction(line = line, onSaved = { savedAsProduct = true })
+                }
+            }
             if (categories.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(
