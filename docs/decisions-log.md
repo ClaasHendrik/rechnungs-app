@@ -144,3 +144,16 @@ No dedicated automated test for F4's dialog flow (multi-step Compose dialog, no 
 
 **Still open, per the wider backlog (not addressed in this pass):** the 36-item v0.7 backlog's own M/S/L cut, still unconfirmed by Claas; Steven's real price dimensions (wood types, dryness levels, piece length as a dimension or not, delivery as a dimension vs. a flat-fee line) — F1 is generic specifically so this stays configuration, not code, whenever it's decided.
 
+## 2026-11-20 — Business-process principle restated for future modules; three support documents produced
+
+**Clarified by Claas**: "business process leads system process" (adapt the app to how the business actually works, not the reverse — the explicit contrast is standard ERP systems like SAP that impose their own standard process on admin areas) applies to modules **still ahead** (Zeiten & Projekte, Termine & Einsatzplanung, Lager & Einkauf, etc.), not retroactively to the already-approved and shipped F1–F5 work above. Steven hasn't formally run the test cases yet (informal feedback only — product/price entry was the one point he raised); Claas prefers getting this right here over rushing Steven's formal input right now.
+
+Before building anything framed as "business process," I restated my understanding of the actual Lieferhandel loop (order → delivery → invoice → payment, not invoice-first; cash-on-delivery common; pricing structure defined by the business itself via `AttributeCategory`, not hard-coded) and named the real gaps honestly (no order numbering yet, no Lieferschein/signature method, periodic/batch invoicing unsupported) — confirmed as the right shape, with the proviso above that this check was meant to gate future modules, not re-litigate 0.7.
+
+**Three documents produced** (German, Sie-form; PDFs via reportlab, screenshots via Roborazzi/`Feature07ShotsTest.kt`):
+1. `Testfaelle-Geschaeftsprozesse.pdf` — 18 test cases (TC-01…TC-18) across 5 sections (A: Auftrag→Rechnung→Zahlung; B: Angebote; C: eigenen Katalog führen — incl. F1/F2/F3/F4; D: Korrekturen; E: Backup/Steuerberater-Export), each framed as a real business situation first, app steps second, with an honest "noch nicht testbar" note for the Lieferschein/signature and periodic-invoicing gaps.
+2. `Testanleitung.pdf` — how to run them, how to report results/issues, TEST-data-only reminder.
+3. `App-Funktionsuebersicht.pdf` — 15 pages, max 3 features per page, real screenshots, for testers and prospective first customers. Deliberately titled "Rechnungen, Angebote & Aufträge" rather than "Bruce" — the internal codename is explicitly never meant to be customer-facing (see 04.11. entry); the real product name (D46) is still open.
+
+All three delivered to Claas via SendUserFile; not committed to the repo (support/handout material, not project source).
+
