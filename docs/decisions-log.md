@@ -119,5 +119,11 @@ Two documents handed over for 0.7: `CHC-KON-ProductBacklog-261120-v2.md` (36 num
 - **Money is `Double` everywhere** (`Product.defaultUnitPriceNet`, `InvoiceLineItem.unitPriceNet`, etc.), with an existing German-format parser (`Amounts.parseOrZero` in `InvoiceEditorScreen.kt`) and `BigDecimal`-based `TaxCalculator`. The spec's §5.1 Long-cents sketch is **not** the existing convention — F1–F5 will use `Double` + the existing `Amounts` parser, not introduce a second money representation.
 - **Units are currently free-text** (`Product.unit: String = "Stück"`) — F5's structured `UnitType`/`UnitEntity` model is genuinely new, not a duplicate.
 
-**Open points raised back to Claas (20.11., pending):** unit-picker UI for 0.7 (chip rows vs. one dropdown), whether to keep F6 "Preise ändern" in 0.7 or defer to 0.7.1, confirmation of the generalize-`PriceMatrix`-instead-of-new-tables approach, and whether this session should build the fully-specified Product/Price Entry feature (F1–F5) now while only *logging* (not yet building) the wider 36-item backlog pending its own M/S/L confirmation.
+**Decided by Claas (20.11., all four, recommended options except one):**
+1. **F1 data model: generalize existing tables.** `AttributeCategory`/`AttributeOption` become the variant attributes/values; only a thin new "which 1–3 categories, in what order, which unit" grouping layer is added. No parallel `VariantGroup`/`VariantAttribute`/`VariantValue` tables.
+2. **F5 unit picker: two chip rows as mocked up** (type, then unit of that type, plus "+ eigene") — not the simpler dropdown I'd recommended. Data model is the same either way.
+3. **F6 "Alle Preise ändern": deferred to 0.7.1.** Not built in this pass.
+4. **Scope of this "go": F1–F5 only.** The wider 36-item backlog (incl. items already shipped — Storno, Übungsdaten löschen — and the still-unconfirmed M/S/L cut) stays logged above, not started.
+
+**"Go" received for F1–F5.** Starting: `UnitEntity`/`UnitType` + migration, then generalizing `PriceMatrix` onto a new thin grouping entity over the existing `AttributeCategory`/`AttributeOption` tables (migrating today's hard-wired Holzart×Qualität×Lieferart matrix into it, preserving all of Steven's existing prices/product ids), then the keyboard-driven price table (F2), duplicate (F3), free-line→product (F4), and the chip-row unit picker (F5 UI). Each step committed with tests green before moving on, per the project's established discipline.
 
