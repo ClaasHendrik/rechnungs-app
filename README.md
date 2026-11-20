@@ -7,6 +7,38 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## In Arbeit für 0.7 (noch nicht veröffentlicht) — Produkt- und Preiserfassung
+
+- **Einheiten** (F5): Produkte verweisen jetzt auf eine Einheiten-Tabelle (Anzahl/Zeit/Länge/Fläche/
+  Volumen/Gewicht/Pauschal) statt auf freien Text; vorbelegt mit den gängigen deutschen Einheiten
+  (Stück, Sack, Palette, Stunde, Tag, m, km, m², m³, Ster, Raummeter, Schüttraummeter, l, kg, t,
+  pauschal). Im Produkt-Editor: zwei Chip-Reihen (Typ, dann Einheit dieses Typs) plus „+ eigene“.
+  Bestehende Produkte werden beim Update automatisch zugeordnet (Migration 12 → 13); ein unbekanntes
+  Einheiten-Kürzel wird zu einer neuen eigenen Einheit statt die Migration scheitern zu lassen.
+- **Preismatrix ist jetzt generisch** (F1): Die Holzart-/Qualität-/Lieferart-Matrix ist kein fest
+  programmierter Sonderfall mehr, sondern die erste von künftig beliebig vielen benannten
+  „Preistabellen-Gruppen“ über 1–3 frei wählbaren Merkmal-Kategorien (Migration 13 → 14 erkennt die
+  bestehenden drei Kategorien automatisch und legt dafür eine Gruppe „Brennholz“ an — alle
+  vorhandenen Preise und Produkt-IDs bleiben erhalten). Eine Oberfläche, um *weitere* Gruppen anzulegen
+  oder ihre Kategorien nachträglich zu ändern, gibt es noch nicht — Werte (z. B. neue Holzarten)
+  lassen sich wie bisher über Basisdaten → Holzarten/Qualitäten/Lieferarten verwalten.
+- **Preise per Tastatur eintragen** (F2): Tab/Umschalt+Tab und Enter springen jetzt über die
+  gesamte Matrix hinweg von Zelle zu Zelle (Tab nach rechts, dann in die nächste Zeile, dann in die
+  nächste Holzart-Karte; Enter eine Zeile tiefer) — ohne den Bildschirm zu berühren, mit der
+  Bluetooth-Tastatur. Eine wirklich fehlende Zelle (normalerweise nur kurz, bis die Matrix
+  nachgezogen hat) zeigt „– fehlt –“ statt „…“.
+- **Produkt duplizieren** (F3): „⋮“ in der Produktliste → „Duplizieren“ öffnet den Editor mit einer
+  neuen, noch nicht gespeicherten Kopie (Name + „ (Kopie)“, Bezeichnung fokussiert und markiert);
+  „Abbrechen“/Zurück hinterlässt keinen Eintrag. Eine Matrix-Preiszelle wird dabei zu einer
+  gewöhnlichen freien Position, nicht zu einer zweiten Zelle derselben Kombination.
+- **Freie Rechnungsposition als Produkt speichern** (F4): bei einer freien Position im
+  Rechnungsentwurf öffnet „Als Produkt speichern“ einen Dialog mit Bezeichnung/Einheit/Preis,
+  vorbelegt aus der Position; die Rechnung selbst bleibt unverändert. Ein Namens-/Einheiten-Konflikt
+  fragt vor dem Überschreiben noch einmal nach. (Nur im Entwurf — bei einer bereits abgeschlossenen
+  Rechnung zeigt die Vorschau die fertige Seite als Zeichnung, keine einzeln antippbaren Positionen.)
+- Nicht Teil dieser Runde: „Alle Preise ändern“ (F6, Massenänderung mit %/€ und Rundung) — verschoben
+  auf 0.7.1.
+
 ## In Arbeit für 0.6.2 (noch nicht veröffentlicht)
 - **Angebote (neues Modul)**: Tab „Angebote“ (auf dem Telefon bleiben vier Tabs sichtbar, der Rest steht unter „Mehr“).
   Ein Angebot hat eine eigene Nummer `AN-2027-001` (getrennt von den Rechnungsnummern, vergeben erst beim Abschließen),
