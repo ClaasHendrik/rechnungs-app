@@ -64,21 +64,29 @@ fun ProductsScreen(
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
     val allOptions by app.database.attributeOptionDao().observeAll().collectAsState(initial = emptyList())
     val optionsByCategory = remember(allOptions) { allOptions.groupBy { it.categoryId } }
+    val units by app.database.unitDao().observeAll().collectAsState(initial = emptyList())
+    val groups by app.database.priceMatrixGroupDao().observeAll().collectAsState(initial = emptyList())
     val settings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
     var priceMode by remember { mutableStateOf(ProductPriceEntryMode.GROSS) }
     var showMatrixAsList by remember { mutableStateOf(false) }
 
     // The price list follows the catalogs automatically (see PriceMatrix.sync).
-    LaunchedEffect(allOptions, categories) { PriceMatrix.sync(app.database) }
+    LaunchedEffect(allOptions, categories) {
+        de.chc.rechnung.domain.PriceMatrixGroups.ensureBrennholz(app.database)
+        PriceMatrix.syncAll(app.database)
+    }
 
-    val axes = remember(categories, allOptions) {
-        val wood = CatalogCategories.find(categories, CatalogCategories.WOOD_TYPE)
-        val quality = CatalogCategories.find(categories, CatalogCategories.QUALITY)
-        val delivery = CatalogCategories.find(categories, CatalogCategories.DELIVERY_OPTION)
-        if (wood == null || quality == null || delivery == null) null else PriceMatrix.Axes(
-            wood, quality, delivery,
-            optionsByCategory[wood.id].orEmpty(), optionsByCategory[quality.id].orEmpty(), optionsByCategory[delivery.id].orEmpty()
-        )
+    // Still specifically the "Brennholz" group for this card-per-wood-type layout (3 fixed axes:
+    // wood=cards, quality=rows, delivery=columns) — generalizing this to any group/axis count is 0.7's F2.
+    val axes = remember(categories, allOptions, units, groups) {
+        val wood = CatalogCategories.find(categories, CatalogCategories.WOOD_TYPE) ?: return@remember null
+        val group = groups.firstOrNull { it.axis0CategoryId == wood.id } ?: return@remember null
+        val unit = units.firstOrNull { it.id == group.unitId } ?: return@remember null
+        val axisList = listOfNotNull(group.axis0CategoryId, group.axis1CategoryId, group.axis2CategoryId).map { id ->
+            val cat = categories.firstOrNull { it.id == id } ?: return@remember null
+            PriceMatrix.Axis(cat, optionsByCategory[id].orEmpty())
+        }
+        if (axisList.size < 3) null else PriceMatrix.Axes(group, unit, axisList)
     }
     val matrixProducts = remember(products, axes) {
         if (axes == null) emptyMap() else products.mapNotNull { p -> PriceMatrix.keyOf(p, axes)?.let { it to p } }.toMap()
@@ -134,7 +142,7 @@ fun ProductsScreen(
                 }
             }
             if (matrixReady && axes != null) {
-                items(axes.woods, key = { "wood-${it.id}" }) { wood ->
+                items(axes.axes[0].options, key = { "wood-${it.id}" }) { wood ->
                     PriceMatrixCard(
                         wood = wood, axes = axes, products = matrixProducts,
                         mode = if (kleinunternehmer) ProductPriceEntryMode.NET else priceMode,
@@ -209,30 +217,31 @@ private fun PriceMatrixCard(
     kleinunternehmer: Boolean,
     onPriceChange: suspend (Product, Double) -> Unit
 ) {
-    val unit = axes.qualities.firstNotNullOfOrNull { q -> axes.deliveries.firstNotNullOfOrNull { d -> products[PriceMatrix.Key(wood.id, q.id, d.id)] } }?.unit ?: "Ster"
+    val qualities = axes.axes[1].options
+    val deliveries = axes.axes[2].options
     Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("${wood.label} · € je $unit", fontWeight = FontWeight.Bold)
+            Text("${wood.label} · € je ${axes.unit.label}", fontWeight = FontWeight.Bold)
             // Column headings may wrap onto up to 3 lines (D25), e.g. "Lieferung bis 10 km";
             // all headings share the height of the longest so the price rows stay aligned.
-            val headerLines = axes.deliveries.maxOfOrNull { d -> ((d.label.length + 11) / 12).coerceIn(1, 3) } ?: 1
+            val headerLines = deliveries.maxOfOrNull { d -> ((d.label.length + 11) / 12).coerceIn(1, 3) } ?: 1
             val headerHeight = (headerLines * 18 + 4).dp
             Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.Top) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(Modifier.height(headerHeight))
-                    axes.qualities.forEach { q ->
+                    qualities.forEach { q ->
                         Box(Modifier.height(56.dp).width(92.dp), contentAlignment = Alignment.CenterStart) {
                             Text(q.label, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
-                axes.deliveries.forEach { d ->
+                deliveries.forEach { d ->
                     Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.height(headerHeight).width(104.dp), contentAlignment = Alignment.BottomStart) {
                             Text(d.label, style = MaterialTheme.typography.labelMedium, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
-                        axes.qualities.forEach { q ->
-                            val product = products[PriceMatrix.Key(wood.id, q.id, d.id)]
+                        qualities.forEach { q ->
+                            val product = products[PriceMatrix.Key(listOf(wood.id, q.id, d.id))]
                             if (product == null) {
                                 Box(Modifier.height(56.dp).width(104.dp), contentAlignment = Alignment.Center) { Text("…") }
                             } else {

@@ -70,7 +70,7 @@ object MarketingSeed {
         val ids = CUSTOMERS.associate { it.name to db.customerDao().upsert(it) }
         val products = db.productDao().observeAll().first()
         fun p(wood: String, quality: String, delivery: String) =
-            products.first { it.name.startsWith("$wood, $quality") && it.name.endsWith(delivery) }
+            products.first { it.name.startsWith("$wood · $quality") && it.name.endsWith(delivery) }
         val template = db.invoiceTemplateDao().getDefault() ?: db.invoiceTemplateDao().observeAll().first().first()
 
         suspend fun invoice(customer: String, day: Int, vararg lines: Pair<de.chc.rechnung.data.Product, Double>, cash: Boolean = false): Long {

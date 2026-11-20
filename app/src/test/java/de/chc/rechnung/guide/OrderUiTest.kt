@@ -37,7 +37,7 @@ class OrderUiTest : GuideHarness() {
         scrollTo(text("Aus Katalog"))
         tap(text("Aus Katalog"))
         waitForText("Produkt wählen")
-        tap(compose.onAllNodes(hasText("Buche, ofenfertig", substring = true) and hasClickAction())[0])
+        tap(compose.onAllNodes(hasText("Buche · ofenfertig", substring = true) and hasClickAction())[0])
 
         scrollTo(text("Speichern"))
         shot("ORDER_02_entwurf", null, text("Gesamt:", substring = true), text("Speichern"))

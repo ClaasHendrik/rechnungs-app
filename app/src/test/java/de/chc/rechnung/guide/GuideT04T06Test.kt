@@ -49,7 +49,7 @@ class GuideT04Test : GuideHarness() {
 
         // 6: product list.
         waitForText("Produkt wählen")
-        val buche = compose.onAllNodes(hasText("Buche, ofenfertig", substring = true) and hasClickAction())[0]
+        val buche = compose.onAllNodes(hasText("Buche · ofenfertig", substring = true) and hasClickAction())[0]
         shot("T04_06_produkt", 6, buche)
         tap(buche)
 

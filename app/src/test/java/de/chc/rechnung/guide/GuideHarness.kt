@@ -314,13 +314,15 @@ object GuideSeed {
         app.settingsRepository.save(COMPANY)
         val db = app.database
         seedFirewoodCategories(db)
-        PriceMatrix.sync(db)
-        val axes = PriceMatrix.axes(db)!!
+        de.chc.rechnung.domain.UnitSeeds.ensureSeeded(db)
+        val group = de.chc.rechnung.domain.PriceMatrixGroups.ensureBrennholz(db)!!
+        PriceMatrix.sync(db, group)
+        val axes = PriceMatrix.axesFor(db, group)!!
         for (p in db.productDao().observeAll().first()) {
             val key = PriceMatrix.keyOf(p, axes) ?: continue
-            val wood = axes.woods.first { it.id == key.wood }.label
-            val qi = axes.qualities.indexOfFirst { it.id == key.quality }
-            val pickup = axes.deliveries.first().id == key.delivery
+            val wood = axes.axes[0].options.first { it.id == key.optionIds[0] }.label
+            val qi = axes.axes[1].options.indexOfFirst { it.id == key.optionIds[1] }
+            val pickup = axes.axes[2].options.first().id == key.optionIds[2]
             val pair = PRICES[wood]?.getOrNull(qi) ?: continue
             db.productDao().upsert(p.copy(defaultUnitPriceNet = if (pickup) pair.first else pair.second))
         }
@@ -333,7 +335,7 @@ object GuideSeed {
     /** Draft for [customerId]: [qty] Ster Buche ofenfertig, Abholung. */
     suspend fun draft(app: RechnungApp, customerId: Long, qty: Double = 2.0): Long {
         val db = app.database
-        val product = db.productDao().observeAll().first().first { it.name.startsWith("Buche, ofenfertig") && it.name.endsWith("Abholung") }
+        val product = db.productDao().observeAll().first().first { it.name.startsWith("Buche · ofenfertig") && it.name.endsWith("Abholung") }
         val template = db.invoiceTemplateDao().getDefault() ?: db.invoiceTemplateDao().observeAll().first().first()
         val invoice = Invoice(customerId = customerId, templateId = template.id, kleinunternehmerAtIssue = true)
         val line = InvoiceLineItem(

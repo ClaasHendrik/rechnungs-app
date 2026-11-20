@@ -25,7 +25,7 @@ import java.time.LocalDate
 private val DAY = LocalDate.of(2027, 1, 5)
 
 private suspend fun seedOffer(app: RechnungApp, customerId: Long, qty: Double = 2.0, notes: String = ""): Long {
-    val product = app.database.productDao().observeAll().first().first { it.name.startsWith("Buche, ofenfertig") && it.name.endsWith("Abholung") }
+    val product = app.database.productDao().observeAll().first().first { it.name.startsWith("Buche · ofenfertig") && it.name.endsWith("Abholung") }
     val offer = Offer(customerId = customerId, offerDate = DAY, validUntil = DAY.plusDays(30), notes = notes)
     val line = OfferLineItem(
         offerId = 0, position = 0, description = product.name, quantity = qty, unit = product.unit,

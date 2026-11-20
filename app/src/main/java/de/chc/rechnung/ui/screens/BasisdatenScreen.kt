@@ -22,9 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.data.AttributeCategory
+import de.chc.rechnung.data.AttributeJson
 import de.chc.rechnung.data.AttributeOption
+import de.chc.rechnung.data.AttributeValue
+import de.chc.rechnung.data.Product
 import de.chc.rechnung.domain.CatalogCategories
 import de.chc.rechnung.domain.PriceMatrix
+import de.chc.rechnung.domain.PriceMatrixGroups
 import de.chc.rechnung.ui.rechnungApp
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -48,7 +52,10 @@ fun BasisdatenScreen(
     val allOptions by app.database.attributeOptionDao().observeAll().collectAsState(initial = emptyList())
     val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
     // Keep the price list in step whenever the catalogs change (also when they were edited elsewhere, e.g. under Merkmale).
-    LaunchedEffect(allOptions, categories) { PriceMatrix.sync(app.database) }
+    LaunchedEffect(allOptions, categories) {
+        PriceMatrixGroups.ensureBrennholz(app.database)
+        PriceMatrix.syncAll(app.database)
+    }
 
     fun countFor(name: String): Int {
         val cat = CatalogCategories.find(categories, name) ?: return 0
@@ -64,8 +71,13 @@ fun BasisdatenScreen(
         val quality = CatalogCategories.find(categories, CatalogCategories.QUALITY)
         val delivery = CatalogCategories.find(categories, CatalogCategories.DELIVERY_OPTION)
         if (wood == null || quality == null || delivery == null) 0 else {
-            val axes = PriceMatrix.Axes(wood, quality, delivery, emptyList(), emptyList(), emptyList())
-            products.count { PriceMatrix.keyOf(it, axes) != null && it.defaultUnitPriceNet <= 0.0 }
+            fun hasAllThree(p: Product): Boolean {
+                val values = AttributeJson.decode(p.attributeValuesJson)
+                return values[wood.id] is AttributeValue.SelectOption &&
+                    values[quality.id] is AttributeValue.SelectOption &&
+                    values[delivery.id] is AttributeValue.SelectOption
+            }
+            products.count { hasAllThree(it) && it.defaultUnitPriceNet <= 0.0 }
         }
     }
 
@@ -204,7 +216,7 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
                         scope.launch {
                             val order = app.database.attributeOptionDao().nextSortOrder(c.id)
                             app.database.attributeOptionDao().upsert(AttributeOption(categoryId = c.id, label = label, sortOrder = order))
-                            PriceMatrix.sync(app.database)
+                            PriceMatrix.syncAll(app.database)
                             newLabel = ""
                         }
                     },
@@ -253,7 +265,7 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
                     onClick = {
                         scope.launch {
                             app.database.attributeOptionDao().upsert(option.copy(label = text.trim()))
-                            PriceMatrix.sync(app.database)
+                            PriceMatrix.syncAll(app.database)
                             renaming = null
                         }
                     },
@@ -275,7 +287,7 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
                 TextButton(onClick = {
                     scope.launch {
                         app.database.attributeOptionDao().delete(option)
-                        PriceMatrix.sync(app.database)
+                        PriceMatrix.syncAll(app.database)
                         deleting = null
                     }
                 }) { Text("Löschen") }

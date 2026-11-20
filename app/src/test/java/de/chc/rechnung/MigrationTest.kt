@@ -7,6 +7,7 @@ import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.MIGRATION_10_11
 import de.chc.rechnung.data.MIGRATION_11_12
 import de.chc.rechnung.data.MIGRATION_12_13
+import de.chc.rechnung.data.MIGRATION_13_14
 import de.chc.rechnung.data.MIGRATION_9_10
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -74,5 +75,29 @@ class MigrationTest {
         db.query("SELECT u.label, u.isCustom, u.type FROM products p JOIN units u ON u.id = p.unitId WHERE p.id = 2").use { c ->
             c.moveToFirst(); assertEquals("SRM", c.getString(0)); assertEquals(1, c.getInt(1)); assertEquals("COUNT", c.getString(2))
         }
+    }
+
+    /** 0.7 F1: Steven's existing Holzart/Trocknungsgrad/Lieferart categories become one "Brennholz" price-matrix group; the existing product/price is untouched. */
+    @Test fun migrate13To14() {
+        helper.createDatabase("m5.db", 13).apply {
+            execSQL("INSERT INTO attribute_categories (id, name, valueType, unit, sortOrder) VALUES (1, 'Holzart', 'SINGLE_SELECT', '', 0)")
+            execSQL("INSERT INTO attribute_categories (id, name, valueType, unit, sortOrder) VALUES (2, 'Trocknungsgrad', 'SINGLE_SELECT', '', 1)")
+            execSQL("INSERT INTO attribute_categories (id, name, valueType, unit, sortOrder) VALUES (3, 'Lieferart', 'SINGLE_SELECT', '', 2)")
+            execSQL("INSERT INTO attribute_options (id, categoryId, label, sortOrder) VALUES (10, 1, 'Buche', 0)")
+            execSQL("INSERT INTO attribute_options (id, categoryId, label, sortOrder) VALUES (20, 2, 'ofenfertig', 0)")
+            execSQL("INSERT INTO attribute_options (id, categoryId, label, sortOrder) VALUES (30, 3, 'Abholung', 0)")
+            execSQL("INSERT INTO units (id, label, type, isCustom, sortOrder) VALUES (1, 'Ster', 'VOLUME', 0, 0)")
+            execSQL(
+                "INSERT INTO products (id, name, description, unit, defaultUnitPriceNet, defaultTaxRate, attributeValuesJson, unitId) VALUES " +
+                    "(1, 'Buche · ofenfertig · Abholung', '', 'Ster', 110.0, 'REDUCED', " +
+                    "'{\"1\":{\"type\":\"option\",\"optionId\":10},\"2\":{\"type\":\"option\",\"optionId\":20},\"3\":{\"type\":\"option\",\"optionId\":30}}', 1)"
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m5.db", 14, true, MIGRATION_13_14)
+        db.query("SELECT COUNT(*) FROM price_matrix_groups WHERE name = 'Brennholz' AND axis0CategoryId = 1 AND axis1CategoryId = 2 AND axis2CategoryId = 3 AND unitId = 1").use { c ->
+            c.moveToFirst(); assertEquals(1, c.getInt(0))
+        }
+        db.query("SELECT defaultUnitPriceNet FROM products WHERE id = 1").use { c -> c.moveToFirst(); assertEquals(110.0, c.getDouble(0), 0.001) }
     }
 }

@@ -429,3 +429,64 @@ val MIGRATION_12_13 = object : Migration(12, 13) {
         }
     }
 }
+
+/**
+ * Adds the generic price-matrix group (0.7, F1): `price_matrix_groups`.
+ * Detects Steven's existing Holzart/Qualität/Lieferart categories (if
+ * present — reuses [de.chc.rechnung.domain.CatalogCategories.find], the
+ * same alias matching the "Basisdaten" screens already use) and creates one
+ * "Brennholz" group referencing them in the same row/column/tab order the
+ * old hard-wired matrix used (wood × quality × delivery). Purely additive —
+ * no product or price is touched. Creates nothing if any of the three
+ * catalogs doesn't exist yet (a fresh install, or one that never set up
+ * Brennholz-style categories); [de.chc.rechnung.domain.PriceMatrixGroups.ensureBrennholz]
+ * covers that case later if the categories appear afterwards.
+ */
+val MIGRATION_13_14 = object : Migration(13, 14) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `price_matrix_groups` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `name` TEXT NOT NULL,
+                `unitId` INTEGER NOT NULL,
+                `defaultTaxRate` TEXT NOT NULL,
+                `axis0CategoryId` INTEGER NOT NULL,
+                `axis1CategoryId` INTEGER,
+                `axis2CategoryId` INTEGER,
+                `sortOrder` INTEGER NOT NULL,
+                FOREIGN KEY(`unitId`) REFERENCES `units`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                FOREIGN KEY(`axis0CategoryId`) REFERENCES `attribute_categories`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                FOREIGN KEY(`axis1CategoryId`) REFERENCES `attribute_categories`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                FOREIGN KEY(`axis2CategoryId`) REFERENCES `attribute_categories`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_price_matrix_groups_unitId` ON `price_matrix_groups` (`unitId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_price_matrix_groups_axis0CategoryId` ON `price_matrix_groups` (`axis0CategoryId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_price_matrix_groups_axis1CategoryId` ON `price_matrix_groups` (`axis1CategoryId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_price_matrix_groups_axis2CategoryId` ON `price_matrix_groups` (`axis2CategoryId`)")
+
+        val categories = mutableListOf<de.chc.rechnung.data.AttributeCategory>()
+        db.query("SELECT `id`, `name`, `valueType`, `unit`, `sortOrder` FROM `attribute_categories`").use { c ->
+            while (c.moveToNext()) {
+                categories += de.chc.rechnung.data.AttributeCategory(
+                    id = c.getLong(0), name = c.getString(1),
+                    valueType = de.chc.rechnung.data.CategoryValueType.valueOf(c.getString(2)),
+                    unit = c.getString(3), sortOrder = c.getInt(4)
+                )
+            }
+        }
+        val wood = de.chc.rechnung.domain.CatalogCategories.find(categories, de.chc.rechnung.domain.CatalogCategories.WOOD_TYPE)
+        val quality = de.chc.rechnung.domain.CatalogCategories.find(categories, de.chc.rechnung.domain.CatalogCategories.QUALITY)
+        val delivery = de.chc.rechnung.domain.CatalogCategories.find(categories, de.chc.rechnung.domain.CatalogCategories.DELIVERY_OPTION)
+        if (wood != null && quality != null && delivery != null) {
+            var sterUnitId = 0L
+            db.query("SELECT `id` FROM `units` WHERE `label` = 'Ster' AND `type` = 'VOLUME' LIMIT 1").use { c -> if (c.moveToFirst()) sterUnitId = c.getLong(0) }
+            db.execSQL(
+                "INSERT INTO `price_matrix_groups` (`name`, `unitId`, `defaultTaxRate`, `axis0CategoryId`, `axis1CategoryId`, `axis2CategoryId`, `sortOrder`) VALUES (?, ?, 'REDUCED', ?, ?, ?, 0)",
+                arrayOf<Any>("Brennholz", sterUnitId, wood.id, quality.id, delivery.id)
+            )
+        }
+    }
+}

@@ -25,7 +25,7 @@ import java.time.LocalDate
  */
 private suspend fun seedOrder(app: RechnungApp, customerId: Long, qty: Double = 2.0): Long {
     val db = app.database
-    val product = db.productDao().observeAll().first().first { it.name.startsWith("Buche, ofenfertig") && it.name.endsWith("Abholung") }
+    val product = db.productDao().observeAll().first().first { it.name.startsWith("Buche · ofenfertig") && it.name.endsWith("Abholung") }
     val order = Order(customerId = customerId)
     val line = OrderLineItem(
         orderId = 0, position = 0, description = product.name, quantity = qty, unit = product.unit,
