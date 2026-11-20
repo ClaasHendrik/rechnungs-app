@@ -367,3 +367,65 @@ val MIGRATION_11_12 = object : Migration(11, 12) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_offer_line_items_sourceProductId` ON `offer_line_items` (`sourceProductId`)")
     }
 }
+
+/**
+ * Adds the structured unit model (0.7, F5): a `units` table seeded with the
+ * common German units (same list as [de.chc.rechnung.domain.UnitSeeds], kept
+ * in sync by hand since a migration must not depend on later Kotlin code),
+ * and `products.unitId` referencing it. Existing free-text `products.unit`
+ * labels are matched to a seeded unit by exact label; anything unmatched
+ * (Steven's own wording) becomes a new custom unit of type COUNT rather than
+ * failing the migration.
+ *
+ * Deliberately NOT touched: `unit` on invoice/order/offer line items stays a
+ * free-text snapshot, like every other line-item field (price, attribute
+ * values) — it's a copy taken when the line was added, not a live reference
+ * to the catalog, so it needs no `unitId` and nothing here changes its
+ * behaviour.
+ */
+val MIGRATION_12_13 = object : Migration(12, 13) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `units` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `label` TEXT NOT NULL,
+                `type` TEXT NOT NULL,
+                `isCustom` INTEGER NOT NULL,
+                `sortOrder` INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+
+        val seeds = listOf(
+            "Stück" to "COUNT", "Sack" to "COUNT", "Palette" to "COUNT",
+            "Stunde" to "TIME", "Tag" to "TIME",
+            "m" to "LENGTH", "km" to "LENGTH",
+            "m²" to "AREA",
+            "m³" to "VOLUME", "Ster" to "VOLUME", "Raummeter" to "VOLUME", "Schüttraummeter" to "VOLUME", "l" to "VOLUME",
+            "kg" to "WEIGHT", "t" to "WEIGHT",
+            "pauschal" to "FLAT"
+        )
+        val nextSort = mutableMapOf<String, Int>()
+        fun insertUnit(label: String, type: String, isCustom: Boolean): Long {
+            val sort = nextSort.getOrDefault(type, 0)
+            db.execSQL("INSERT INTO `units` (`label`, `type`, `isCustom`, `sortOrder`) VALUES (?, ?, ?, ?)", arrayOf<Any>(label, type, if (isCustom) 1 else 0, sort))
+            nextSort[type] = sort + 1
+            var id = 0L
+            db.query("SELECT `id` FROM `units` WHERE `label` = ? AND `type` = ?", arrayOf<Any>(label, type)).use { c -> if (c.moveToLast()) id = c.getLong(0) }
+            return id
+        }
+        for ((label, type) in seeds) insertUnit(label, type, isCustom = false)
+
+        db.execSQL("ALTER TABLE `products` ADD COLUMN `unitId` INTEGER NOT NULL DEFAULT 0")
+
+        val labels = mutableListOf<String>()
+        db.query("SELECT DISTINCT `unit` FROM `products`").use { c -> while (c.moveToNext()) labels += c.getString(0) }
+        for (label in labels) {
+            var unitId = 0L
+            db.query("SELECT `id` FROM `units` WHERE `label` = ?", arrayOf<Any>(label)).use { c -> if (c.moveToFirst()) unitId = c.getLong(0) }
+            if (unitId == 0L) unitId = insertUnit(label, "COUNT", isCustom = true)
+            db.execSQL("UPDATE `products` SET `unitId` = ? WHERE `unit` = ?", arrayOf<Any>(unitId, label))
+        }
+    }
+}

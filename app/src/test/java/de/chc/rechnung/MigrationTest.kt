@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.MIGRATION_10_11
 import de.chc.rechnung.data.MIGRATION_11_12
+import de.chc.rechnung.data.MIGRATION_12_13
 import de.chc.rechnung.data.MIGRATION_9_10
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -53,5 +54,25 @@ class MigrationTest {
         db.query("SELECT COUNT(*) FROM customers").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
         db.execSQL("INSERT INTO offers (customerId, offerDate, validUntil, introText, closingText, notes, deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity, numberSeries) VALUES (1, 0, 30, '', '', '', 0, '', '', '', '', '', '')")
         db.query("SELECT COUNT(*) FROM offers").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+    }
+
+    /** 0.7 F5: `units` table seeded, `products.unitId` backfilled by matching the existing free-text label; an unmatched label becomes a new custom unit. */
+    @Test fun migrate12To13() {
+        helper.createDatabase("m4.db", 12).apply {
+            execSQL("INSERT INTO products (id, name, description, unit, defaultUnitPriceNet, defaultTaxRate, attributeValuesJson) VALUES (1, 'Buche, ofenfertig, Lieferung', '', 'Ster', 110.0, 'REDUCED', '{}')")
+            execSQL("INSERT INTO products (id, name, description, unit, defaultUnitPriceNet, defaultTaxRate, attributeValuesJson) VALUES (2, 'Anfahrt', '', 'SRM', 20.0, 'STANDARD', '{}')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m4.db", 13, true, MIGRATION_12_13)
+        // Seeded units present, including "Ster".
+        db.query("SELECT COUNT(*) FROM units WHERE label = 'Ster' AND type = 'VOLUME' AND isCustom = 0").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        // Product 1's free-text "Ster" label resolves to the seeded unit, not a new custom one.
+        db.query("SELECT u.label, u.isCustom FROM products p JOIN units u ON u.id = p.unitId WHERE p.id = 1").use { c ->
+            c.moveToFirst(); assertEquals("Ster", c.getString(0)); assertEquals(0, c.getInt(1))
+        }
+        // Product 2's unmatched "SRM" label becomes its own new custom unit, not left pointing at nothing.
+        db.query("SELECT u.label, u.isCustom, u.type FROM products p JOIN units u ON u.id = p.unitId WHERE p.id = 2").use { c ->
+            c.moveToFirst(); assertEquals("SRM", c.getString(0)); assertEquals(1, c.getInt(1)); assertEquals("COUNT", c.getString(2))
+        }
     }
 }

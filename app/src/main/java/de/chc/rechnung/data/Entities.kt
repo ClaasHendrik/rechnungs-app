@@ -63,7 +63,16 @@ data class Product(
     val defaultTaxRate: TaxRateType = TaxRateType.STANDARD,
     /** {categoryId -> AttributeValue}, JSON-encoded — see [AttributeJson]. */
     @ColumnInfo(defaultValue = "'{}'")
-    val attributeValuesJson: String = "{}"
+    val attributeValuesJson: String = "{}",
+    /**
+     * References [UnitEntity] (0.7, F5). [unit] above stays the free-text
+     * label kept in sync with it — every existing call site that only reads
+     * [unit] (PDF rendering, exports, order/offer line-item copies) keeps
+     * working unchanged; only the product editor's unit picker and
+     * [de.chc.rechnung.domain.PriceMatrix] need to know about [unitId].
+     */
+    @ColumnInfo(defaultValue = "0")
+    val unitId: Long = 0
 )
 
 /**

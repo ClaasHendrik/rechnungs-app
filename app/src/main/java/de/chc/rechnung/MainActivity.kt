@@ -83,6 +83,7 @@ internal fun RechnungAppRoot() {
         de.chc.rechnung.domain.backup.BackupScheduler.ensureScheduled(app)
         de.chc.rechnung.domain.DefaultTemplates.ensure(app)
         de.chc.rechnung.domain.PresetCustomers.ensure(app)
+        de.chc.rechnung.domain.UnitSeeds.ensureSeeded(app.database)
         de.chc.rechnung.domain.PriceMatrix.sync(app.database)
     }
     val listWidth = if (landscape) 400.dp else 320.dp

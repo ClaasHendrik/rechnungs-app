@@ -52,4 +52,10 @@ class Converters {
 
     @TypeConverter
     fun toCategoryValueType(value: String): CategoryValueType = CategoryValueType.valueOf(value)
+
+    @TypeConverter
+    fun fromUnitType(value: UnitType): String = value.name
+
+    @TypeConverter
+    fun toUnitType(value: String): UnitType = UnitType.valueOf(value)
 }
