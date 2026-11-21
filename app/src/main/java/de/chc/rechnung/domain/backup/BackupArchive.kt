@@ -117,12 +117,19 @@ object BackupArchive {
         return bos.toByteArray()
     }
 
+    // L3 (pre-launch audit): a crafted backup file could otherwise decompress to an
+    // essentially unlimited size in memory (zip bomb) before any of the checks below ever
+    // run. 500 MB is far beyond anything a real backup (one SQLite file, settings, a handful
+    // of scanned invoices) reaches, so restoring never hits this in practice.
+    private const val MAX_TOTAL_UNCOMPRESSED_BYTES = 500L * 1024 * 1024
+
     fun read(zipBytes: ByteArray): BackupContents {
         var manifest: BackupManifest? = null
         var database: ByteArray? = null
         var settings: String? = null
         var readable: String? = null
         val files = sortedMapOf<String, ByteArray>()
+        var totalBytes = 0L
         try {
             ZipInputStream(ByteArrayInputStream(zipBytes)).use { zip ->
                 while (true) {
@@ -132,7 +139,8 @@ object BackupArchive {
                     if (name.startsWith("/") || name.split('/').any { it == ".." }) {
                         throw InvalidBackupException("Ungültiger Dateipfad im Backup: $name")
                     }
-                    val data = zip.readBytes()
+                    val (data, newTotal) = readEntryCapped(zip, totalBytes)
+                    totalBytes = newTotal
                     when {
                         name == ENTRY_MANIFEST -> manifest = BackupManifest.fromJson(JSONObject(String(data)))
                         name == ENTRY_DATABASE -> database = data
@@ -158,6 +166,22 @@ object BackupArchive {
             files = files,
             readableJson = readable
         )
+    }
+
+    /** Reads one ZIP entry in bounded chunks, enforcing [MAX_TOTAL_UNCOMPRESSED_BYTES] across
+     * the whole archive as it goes - never materializing an entry past the cap. */
+    private fun readEntryCapped(zip: ZipInputStream, totalSoFar: Long): Pair<ByteArray, Long> {
+        val out = ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        var total = totalSoFar
+        while (true) {
+            val n = zip.read(chunk)
+            if (n < 0) break
+            total += n
+            if (total > MAX_TOTAL_UNCOMPRESSED_BYTES) throw InvalidBackupException("Die Backup-Datei ist zu groß (vermutlich beschädigt).")
+            out.write(chunk, 0, n)
+        }
+        return out.toByteArray() to total
     }
 
     fun isEncrypted(bytes: ByteArray): Boolean =
@@ -186,7 +210,10 @@ object BackupArchive {
         if (!isEncrypted(data) || data.size <= headerLen) throw InvalidBackupException("Keine verschlüsselte Backup-Datei.")
         val buf = ByteBuffer.wrap(data, MAGIC.size, 4 + SALT_LEN + IV_LEN)
         val iterations = buf.int
-        if (iterations !in 10_000..10_000_000) throw InvalidBackupException("Backup-Datei beschädigt.")
+        // L3 (pre-launch audit): a crafted backup file could otherwise claim an absurd
+        // iteration count to tie up the device for minutes trying to derive the key (DoS).
+        // 2,000,000 is well above anything this app itself ever writes (see ITERATIONS above).
+        if (iterations !in 10_000..2_000_000) throw InvalidBackupException("Backup-Datei beschädigt.")
         val salt = ByteArray(SALT_LEN).also { buf.get(it) }
         val iv = ByteArray(IV_LEN).also { buf.get(it) }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
