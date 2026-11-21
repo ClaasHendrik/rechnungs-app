@@ -5,9 +5,7 @@ import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.FilterChip
 import de.chc.rechnung.ui.components.Checkbox
 
-import android.Manifest
 import de.chc.rechnung.ui.components.OutlinedTextField
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -43,7 +41,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import de.chc.rechnung.data.*
 import de.chc.rechnung.domain.BlankAreaDetector
 import de.chc.rechnung.print.InvoicePdfRenderer
@@ -159,14 +156,6 @@ fun TemplateEditorScreen(templateId: Long, onDone: () -> Unit) {
             }
         }
     }
-    val cameraPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) importMessage = "Ohne Kamera-Berechtigung kein Foto — alternativ \"Datei importieren\" nutzen."
-        if (granted) {
-            val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
-            pendingCameraUri = uri
-            takePictureLauncher.launch(uri)
-        }
-    }
     val importFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
@@ -178,14 +167,9 @@ fun TemplateEditorScreen(templateId: Long, onDone: () -> Unit) {
     }
 
     fun startCameraCapture() {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-        if (granted) {
-            val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
-            pendingCameraUri = uri
-            takePictureLauncher.launch(uri)
-        } else {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-        }
+        val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
+        pendingCameraUri = uri
+        takePictureLauncher.launch(uri)
     }
 
     fun buildTemplate(): InvoiceTemplate = InvoiceTemplate(

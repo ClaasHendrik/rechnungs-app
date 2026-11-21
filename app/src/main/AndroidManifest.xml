@@ -8,10 +8,11 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
-    <!-- Only used to photograph a blank Vordruck as a calibration background
-         (Basisdaten → Vordrucke). Asked for at the moment the button is
-         tapped, never at app start; the app works fully without it. -->
-    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- M5 (pre-launch audit): photo capture (Vordruck-Kalibrierung, Beleg-Import) goes
+         through ActivityResultContracts.TakePicture(), which hands off to the system
+         camera app via an implicit intent - the calling app never touches the camera
+         hardware directly, so it needs no CAMERA permission (that's only required for
+         direct Camera2/CameraX access). -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Only for "Aus Telefonkontakten übernehmen" when creating a customer: asked

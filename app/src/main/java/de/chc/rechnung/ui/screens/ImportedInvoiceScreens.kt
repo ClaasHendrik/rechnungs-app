@@ -5,10 +5,8 @@ import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.RadioButton
 
-import android.Manifest
 import de.chc.rechnung.ui.components.OutlinedTextField
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -35,7 +33,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import de.chc.rechnung.data.Invoice
 import de.chc.rechnung.domain.ImportedInvoices
 import de.chc.rechnung.domain.PaymentEvaluator
@@ -100,13 +97,6 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
             if (bmp == null) message = "Foto konnte nicht geladen werden." else { attachment = ImportedInvoices.Attachment.Image(bmp); preview = bmp; message = null }
         }
     }
-    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) {
-            val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
-            pendingCameraUri = uri
-            takePicture.launch(uri)
-        } else message = "Ohne Kamera-Berechtigung kein Foto — alternativ \"Datei wählen\"."
-    }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             val isPdf = context.contentResolver.getType(uri) == "application/pdf"
@@ -141,12 +131,9 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
                     Text("Original (optional)", fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = {
-                            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-                            if (granted) {
-                                val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
-                                pendingCameraUri = uri
-                                takePicture.launch(uri)
-                            } else cameraPermission.launch(Manifest.permission.CAMERA)
+                            val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
+                            pendingCameraUri = uri
+                            takePicture.launch(uri)
                         }) { Text("Foto aufnehmen") }
                         OutlinedButton(onClick = { pickFile.launch(arrayOf("image/*", "application/pdf")) }) { Text("Datei wählen") }
                     }
