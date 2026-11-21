@@ -89,7 +89,11 @@ class InvoiceRepository(
                 invoiceDate = today,
                 firstDueDate = current.firstDueDate?.plusDays(shift),
                 status = InvoiceStatus.FINALIZED,
-                kleinunternehmerAtIssue = settings.isKleinunternehmer
+                kleinunternehmerAtIssue = settings.isKleinunternehmer,
+                // H1 (pre-launch audit): freeze recipient/issuer data so a reprint stays
+                // reproducible even if the customer record or business settings change later.
+                customerSnapshotJson = customer?.let { de.chc.rechnung.print.InvoiceSnapshots.encodeCustomer(it) },
+                issuerSnapshotJson = de.chc.rechnung.print.InvoiceSnapshots.encodeIssuer(settings)
             )
             db.invoiceDao().upsert(result)
             // B3 (pre-launch audit): the first real (non-TEST) finalized invoice is the point of

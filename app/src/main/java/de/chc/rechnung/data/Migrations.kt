@@ -490,3 +490,17 @@ val MIGRATION_13_14 = object : Migration(13, 14) {
         }
     }
 }
+
+/**
+ * Adds the recipient/issuer snapshot columns on `invoices` (pre-launch audit, H1) - see the
+ * field doc on `Invoice.customerSnapshotJson`. Purely additive, both columns nullable: existing
+ * finalized invoices keep rendering from a live read (the fallback `InvoiceRenderDataLoader`
+ * already needs for drafts), new ones get a snapshot from the next time they're finalized.
+ * Nothing here can touch an already-finalized invoice's content, only add two null columns to it.
+ */
+val MIGRATION_14_15 = object : Migration(14, 15) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `customerSnapshotJson` TEXT")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `issuerSnapshotJson` TEXT")
+    }
+}

@@ -12,9 +12,19 @@ object InvoiceRenderDataLoader {
     suspend fun load(app: RechnungApp, invoiceId: Long): Pair<InvoiceTemplate, InvoiceRenderData>? {
         val withItems = app.invoiceRepository.getInvoiceWithLineItems(invoiceId) ?: return null
         val invoice = withItems.invoice
-        val customer = app.database.customerDao().getById(invoice.customerId) ?: return null
         val template = app.database.invoiceTemplateDao().getById(invoice.templateId) ?: return null
-        val business = app.settingsRepository.settingsFlow.first()
+        // H1 (pre-launch audit): a finalized/cancelled invoice renders from its own frozen
+        // snapshot, not a live read - so a later address correction or changed business
+        // settings can't silently change how an already-issued invoice prints. Drafts (which
+        // have no snapshot yet) and invoices finalized before this field existed fall back to
+        // a live read, same as before.
+        val isLocked = invoice.status != InvoiceStatus.DRAFT
+        val snapshotCustomer = if (isLocked) invoice.customerSnapshotJson?.let {
+            InvoiceSnapshots.decodeCustomer(it, invoice.customerId, invoice.customerNumber)
+        } else null
+        val snapshotIssuer = if (isLocked) invoice.issuerSnapshotJson?.let { InvoiceSnapshots.decodeIssuer(it) } else null
+        val customer = snapshotCustomer ?: app.database.customerDao().getById(invoice.customerId) ?: return null
+        val business = snapshotIssuer ?: app.settingsRepository.settingsFlow.first()
         // Finalized and cancelled invoices keep the setting they were issued with.
         val effectiveKleinunternehmer = if (invoice.status != InvoiceStatus.DRAFT) invoice.kleinunternehmerAtIssue else business.isKleinunternehmer
         val original = invoice.cancelsInvoiceId?.let { app.database.invoiceDao().getById(it) }

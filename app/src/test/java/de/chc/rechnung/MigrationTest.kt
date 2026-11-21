@@ -8,6 +8,7 @@ import de.chc.rechnung.data.MIGRATION_10_11
 import de.chc.rechnung.data.MIGRATION_11_12
 import de.chc.rechnung.data.MIGRATION_12_13
 import de.chc.rechnung.data.MIGRATION_13_14
+import de.chc.rechnung.data.MIGRATION_14_15
 import de.chc.rechnung.data.MIGRATION_9_10
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -99,5 +100,23 @@ class MigrationTest {
             c.moveToFirst(); assertEquals(1, c.getInt(0))
         }
         db.query("SELECT defaultUnitPriceNet FROM products WHERE id = 1").use { c -> c.moveToFirst(); assertEquals(110.0, c.getDouble(0), 0.001) }
+    }
+
+    /** 0.7 H1: new nullable snapshot columns on `invoices`, existing rows untouched. */
+    @Test fun migrate14To15() {
+        helper.createDatabase("m6.db", 14).apply {
+            execSQL(
+                "INSERT INTO invoices (id, invoiceNumber, customerId, templateId, invoiceDate, performanceDate, paymentTermsDays, status, " +
+                    "kleinunternehmerAtIssue, discountPercent, taxRelevant, deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, " +
+                    "deliveryPostalCode, deliveryCity, notes, isImported, importedGrossTotal, attachmentPath, paymentType, installmentCount, " +
+                    "installmentInterval, firstDueDate, invoiceYear, invoiceSeq, numberSeries, customerNumber, cancelsInvoiceId) VALUES " +
+                    "(1, '2027-001', 1, 1, 0, NULL, 14, 'FINALIZED', 1, 0, 1, 0, '', '', '', '', '', '', 0, NULL, NULL, 'TRANSFER', 1, 'MONTHLY', NULL, 2027, 1, '', '10007', NULL)"
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m6.db", 15, true, MIGRATION_14_15)
+        db.query("SELECT customerSnapshotJson, issuerSnapshotJson, invoiceNumber FROM invoices WHERE id = 1").use { c ->
+            c.moveToFirst(); assertEquals(true, c.isNull(0)); assertEquals(true, c.isNull(1)); assertEquals("2027-001", c.getString(2))
+        }
     }
 }

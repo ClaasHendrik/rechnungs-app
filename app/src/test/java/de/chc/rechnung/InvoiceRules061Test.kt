@@ -8,6 +8,7 @@ import de.chc.rechnung.guide.GuideSeed
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -123,6 +124,30 @@ class FinalizedInvoiceCannotBeOverwrittenOrDeletedTest {
         val stillThere = app.database.invoiceDao().getById(id)!!
         assertEquals(InvoiceStatus.FINALIZED, stillThere.status)
         assertEquals("", stillThere.notes)
+    }
+}
+
+/** H1 (pre-launch audit): a finalized invoice re-renders from its own snapshot, unaffected by later changes to the customer record or business settings. */
+@RunWith(AndroidJUnit4::class)
+class FinalizedInvoiceReprintIsUnaffectedByLaterChangesTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun addressAndBusinessSettingsChangesDoNotAlterAnIssuedInvoicesPrintout() = runBlocking {
+        GuideSeed.base(app)
+        val customerId = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        val id = GuideSeed.draft(app, customerId)
+        app.invoiceRepository.finalize(id)
+
+        // The customer moves, and the business corrects its own tax number - both after the fact.
+        val movedCustomer = app.database.customerDao().getById(customerId)!!.copy(city = "Nirgendwo", street = "Neue Straße")
+        app.database.customerDao().upsert(movedCustomer)
+        val settings = app.settingsRepository.settingsFlow.first()
+        app.settingsRepository.save(settings.copy(taxNumber = "99/999/99999-CHANGED"))
+
+        val (_, data) = de.chc.rechnung.print.InvoiceRenderDataLoader.load(app, id)!!
+        assertEquals("Elmstein", data.customer.city)
+        assertTrue(data.customer.street.isNotBlank() && data.customer.street != "Neue Straße")
+        assertNotEquals("99/999/99999-CHANGED", data.business.taxNumber)
     }
 }
 

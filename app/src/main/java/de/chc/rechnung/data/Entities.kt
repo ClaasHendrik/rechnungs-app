@@ -194,7 +194,21 @@ data class Invoice(
     /** Customer number copied from the customer when the invoice is finalized (later changes to the customer do not alter issued invoices). */
     val customerNumber: String? = null,
     /** Set on a Stornorechnung: the id of the invoice it cancels. Both then carry status CANCELLED (not counted in totals). */
-    val cancelsInvoiceId: Long? = null
+    val cancelsInvoiceId: Long? = null,
+    /**
+     * Snapshot of the customer and business settings at the moment of finalization
+     * (pre-launch audit, H1): without this, re-rendering a finalized invoice (reprint,
+     * Steuerberater export) read the *current* customer record and business settings,
+     * so an address correction or a changed tax number would silently change how an
+     * already-issued invoice prints — GoBD requires an issued document to stay
+     * reproducible unchanged for the retention period. JSON-encoded (see
+     * [de.chc.rechnung.print.InvoiceSnapshots]), same pattern as [kleinunternehmerAtIssue]
+     * but for the full recipient/issuer data rather than one flag. Null for drafts and
+     * for invoices finalized before this field existed; [de.chc.rechnung.print.InvoiceRenderDataLoader]
+     * falls back to a live read in that case.
+     */
+    val customerSnapshotJson: String? = null,
+    val issuerSnapshotJson: String? = null
 ) {
     val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
 }
