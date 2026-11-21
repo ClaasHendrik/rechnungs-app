@@ -319,15 +319,39 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
         )
     }
     if (showDelete && inv != null) {
+        // M4 (pre-launch audit): still within the statutory retention period for business
+        // records - require an explicit acknowledgement instead of a single tap, since this
+        // deletes the only digital record of it kept in the app (scan + payment status).
+        val withinRetention = ImportedInvoices.isWithinRetentionPeriod(inv)
+        var acknowledged by remember(inv.id) { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { showDelete = false },
             title = { Text("Import löschen?") },
-            text = { Text("Entfernt diese importierte Rechnung samt erfasster Zahlungen und gespeichertem Original aus der App. Das Papier-Original ist davon nicht betroffen.") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Entfernt diese importierte Rechnung samt erfasster Zahlungen und gespeichertem Original aus der App. Das Papier-Original ist davon nicht betroffen.")
+                    if (withinRetention) {
+                        Text(
+                            "Für Geschäftsunterlagen gilt in Deutschland in der Regel eine gesetzliche Aufbewahrungspflicht von " +
+                                "8 Jahren. Diese Rechnung fällt noch in diesen Zeitraum - das in der App gespeicherte Original " +
+                                "und die erfassten Zahlungen sind danach nicht mehr vorhanden.",
+                            color = Color(0xFFB00020), style = MaterialTheme.typography.bodySmall
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = acknowledged, onCheckedChange = { acknowledged = it })
+                            Text("Mir ist bewusst, dass diese Rechnung noch aufbewahrt werden muss.", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            },
             confirmButton = {
-                TextButton(onClick = {
-                    showDelete = false
-                    scope.launch { ImportedInvoices.delete(app, inv); onBack() }
-                }) { Text("Löschen") }
+                TextButton(
+                    onClick = {
+                        showDelete = false
+                        scope.launch { ImportedInvoices.delete(app, inv); onBack() }
+                    },
+                    enabled = !withinRetention || acknowledged
+                ) { Text("Löschen") }
             },
             dismissButton = { TextButton(onClick = { showDelete = false }) { Text("Abbrechen") } }
         )
