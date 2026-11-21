@@ -12,7 +12,7 @@ users. First user: a firewood dealer (Brennholzhandel), Kleinunternehmer
 §19 UStG.
 
 **Shipped:** Rechnungen (invoicing, customers, products, payments, PDF,
-backup) — see `README.md` and `docs/system-description.md`.
+backup) — see `README.md` and `docs/rebuild-specification.md`.
 **In progress:** Aufträge & Lieferungen (orders/deliveries).
 **In progress:** Angebote (data, domain, UI, PDF done; polish open).
 **Planned, priority order as of 04.11.2026:** Angebote + Zeiten & Projekte
@@ -55,5 +55,5 @@ build, no exceptions:**
 **Before doing anything else in a new session, read `docs/decisions-log.md`
 in full** — it is the running source of truth for architecture and module
 decisions and is updated continuously; treat anything here that conflicts
-with it as stale. Also useful: `docs/system-description.md`
+with it as stale. Also useful: `docs/rebuild-specification.md`
 (machine-readable app description for other chats/AI).
