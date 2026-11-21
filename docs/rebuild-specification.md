@@ -29,8 +29,8 @@ A native Android app for a one-person/micro business (first real user: a firewoo
 | Printing | Android `PrintManager` |
 | Sharing | `FileProvider` + `Intent.ACTION_SEND` |
 | Dependency injection | **None.** A single `Application` subclass (`RechnungApp`) exposes `database`, `settingsRepository`, and one repository per module as plain `val`/`get()` properties. Deliberate — the object graph is small enough that Hilt/Dagger would add ceremony without benefit. Don't introduce one without a real reason. |
-| Build | AGP (`com.android.application`), Gradle `8.9`, KSP (Room's annotation processor), Java/Kotlin target `17` |
-| SDK levels | `compileSdk`/`targetSdk` 34, `minSdk` 26 |
+| Build | AGP (`com.android.application`) `8.13.2`, Gradle `8.13`, KSP (Room's annotation processor), Java/Kotlin target `17` |
+| SDK levels | `compileSdk`/`targetSdk` 36, `minSdk` 26 |
 | Package/app id | `de.chc.rechnung` |
 | Testing | JUnit4 + Robolectric `4.13` + Roborazzi `1.26.0` (screenshot testing) — **no instrumented/on-device tests**, everything runs on the JVM via `./gradlew testDebugUnitTest` |
 
