@@ -515,7 +515,10 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                         }
                         val id = persistDraft()
                         if (id != null) {
-                            app.invoiceRepository.finalize(id)
+                            // M3 (pre-launch audit): finalize() refuses when a § 14 Abs. 4 UStG
+                            // mandatory field is missing - show that reason instead of a silent crash.
+                            val problem = runCatching { app.invoiceRepository.finalize(id) }.exceptionOrNull()?.message
+                            if (problem != null) { toastOnMain(context, problem); return@launch }
                             // Backups run daily in the background (Optionen → Datensicherung).
                             showFinalizeDialog = false
                             onPreview(id)

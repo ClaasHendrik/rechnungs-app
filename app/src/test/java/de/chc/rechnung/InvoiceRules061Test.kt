@@ -127,6 +127,25 @@ class FinalizedInvoiceCannotBeOverwrittenOrDeletedTest {
     }
 }
 
+/** M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory fields are checked at finalize. */
+@RunWith(AndroidJUnit4::class)
+class FinalizeRefusesWithoutMandatoryFieldsTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun missingCustomerAddressRefusesFinalize() = runBlocking {
+        GuideSeed.base(app)
+        val incomplete = de.chc.rechnung.data.Customer(customerNumber = "10008", name = "TEST Ohne Adresse")
+        app.database.customerDao().upsert(incomplete)
+        val customerId = app.database.customerDao().getByNumber("10008")!!.id
+        val id = GuideSeed.draft(app, customerId)
+
+        val error = runCatching { app.invoiceRepository.finalize(id) }.exceptionOrNull()
+        assertTrue(error is IllegalStateException)
+        assertTrue(error!!.message!!.contains("Anschrift des Kunden"))
+        assertEquals(InvoiceStatus.DRAFT, app.database.invoiceDao().getById(id)!!.status)
+    }
+}
+
 /** H1 (pre-launch audit): a finalized invoice re-renders from its own snapshot, unaffected by later changes to the customer record or business settings. */
 @RunWith(AndroidJUnit4::class)
 class FinalizedInvoiceReprintIsUnaffectedByLaterChangesTest {
@@ -160,7 +179,7 @@ class EchtstartBlocksPracticeDataDeleteTest {
         GuideSeed.base(app)
         // "Mustermann" - the standard German placeholder name, not a real customer - deliberately
         // not TEST-prefixed, since that's exactly the distinction this test exercises.
-        val real = de.chc.rechnung.data.Customer(customerNumber = "20001", name = "Mustermann GmbH", city = "Musterstadt")
+        val real = de.chc.rechnung.data.Customer(customerNumber = "20001", name = "Mustermann GmbH", street = "Musterweg", houseNumber = "1", postalCode = "12345", city = "Musterstadt")
         app.database.customerDao().upsert(real)
         val realId = app.database.customerDao().getByNumber("20001")!!.id
         app.invoiceRepository.finalize(GuideSeed.draft(app, realId))
