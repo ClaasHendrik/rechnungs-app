@@ -172,3 +172,5 @@ All three delivered to Claas via SendUserFile; not committed to the repo (suppor
 
 None of these three new files are committed to the repo (handoff artifacts, not project source) — the `build.gradle.kts` PRESET fix is the only code change, already pushed.
 
+**Follow-up (21.11.)**: produced `Review-Brief.md` — 11 concrete areas for the external reviewer, each with file pointers, what to check and why, and a time estimate, grounded by actually reading the relevant code first rather than guessing (confirmed: no analytics/crash/network SDK in the dependency list; backup encryption is AES-GCM with fresh salt/IV per backup and PBKDF2-HMAC-SHA256 at 120,000 iterations — sound, though iteration count may be worth raising per current guidance; invoice-number assignment is correctly wrapped in one `db.withTransaction` so it can't double-allocate; Kleinunternehmer status is captured at issue time, not read live from current settings, so a later settings change can't retroactively alter an issued invoice). Estimate: ~6-7h critical path, ~15-18h thorough. Added into the source zip alongside the existing `REVIEW-NOTES-for-external-reviewer.md`.
+
