@@ -20,8 +20,9 @@ android {
         applicationId = "de.chc.rechnung"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "0.6.1"
+        // versionCode = MAJOR*10000 + MINOR*100 + PATCH (CHC-KON naming convention).
+        versionCode = 700
+        versionName = "0.7.0"
         // Preset data for the first user (customer list, see domain/PresetCustomers) - OFF by default.
         // This loads Steven's real customer list (app/src/main/assets/preset/kunden.csv) into the app
         // on first start. It must never be the default for a build that could reach anyone other than
