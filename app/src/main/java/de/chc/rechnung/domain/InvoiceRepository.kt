@@ -39,6 +39,13 @@ class InvoiceRepository(
     suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long {
         require(invoice.status == InvoiceStatus.DRAFT) { "saveDraft can only be used while status == DRAFT" }
         return db.withTransaction {
+            // Pre-launch audit (H2): check the *stored* row's status, not the status on the
+            // object the caller happened to pass in - a caller could otherwise overwrite a
+            // finalized invoice by constructing one with status = DRAFT and the right id.
+            if (invoice.id != 0L) {
+                val stored = db.invoiceDao().getById(invoice.id)
+                check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
+            }
             val returned = db.invoiceDao().upsert(invoice)
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.
@@ -158,7 +165,12 @@ class InvoiceRepository(
 
     suspend fun deleteDraft(invoice: Invoice) {
         check(invoice.status == InvoiceStatus.DRAFT) { "Only a draft invoice can be deleted; finalized invoices must be cancelled instead" }
-        db.invoiceDao().delete(invoice)
+        db.withTransaction {
+            // Pre-launch audit (H2): re-check against the stored row, same reasoning as saveDraft above.
+            val stored = db.invoiceDao().getById(invoice.id)
+            check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be deleted" }
+            db.invoiceDao().delete(invoice)
+        }
     }
 
     // ------------------------------------------------------------ payments

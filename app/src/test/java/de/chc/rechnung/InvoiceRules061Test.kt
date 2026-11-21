@@ -103,6 +103,29 @@ class PracticeDataTest {
     }
 }
 
+/** H2 (pre-launch audit): immutability is enforced against the stored row, not the status on whatever object a caller passes in. */
+@RunWith(AndroidJUnit4::class)
+class FinalizedInvoiceCannotBeOverwrittenOrDeletedTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun savingOrDeletingAFinalizedInvoiceAsADraftIsRefused() = runBlocking {
+        GuideSeed.base(app)
+        val customerId = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        val id = GuideSeed.draft(app, customerId)
+        val finalized = app.invoiceRepository.finalize(id)
+        assertEquals(InvoiceStatus.FINALIZED, finalized.status)
+
+        // A caller claiming status = DRAFT (e.g. a stale in-memory copy) must not succeed either way.
+        val forgedDraft = finalized.copy(status = InvoiceStatus.DRAFT, notes = "tampered")
+        assertTrue(runCatching { app.invoiceRepository.saveDraft(forgedDraft, emptyList()) }.isFailure)
+        assertTrue(runCatching { app.invoiceRepository.deleteDraft(forgedDraft) }.isFailure)
+
+        val stillThere = app.database.invoiceDao().getById(id)!!
+        assertEquals(InvoiceStatus.FINALIZED, stillThere.status)
+        assertEquals("", stillThere.notes)
+    }
+}
+
 /** B3 (pre-launch audit): once a real (non-TEST) invoice is finalized, "Übungsdaten löschen" must refuse, permanently. */
 @RunWith(AndroidJUnit4::class)
 class EchtstartBlocksPracticeDataDeleteTest {
