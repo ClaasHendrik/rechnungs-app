@@ -22,8 +22,12 @@ android {
         targetSdk = 34
         versionCode = 9
         versionName = "0.6.1"
-        // Preset data for the first user (customer list, see domain/PresetCustomers). Empty in the marketable version.
-        buildConfigField("String", "PRESET", "\"loechner\"")
+        // Preset data for the first user (customer list, see domain/PresetCustomers) - OFF by default.
+        // This loads Steven's real customer list (app/src/main/assets/preset/kunden.csv) into the app
+        // on first start. It must never be the default for a build that could reach anyone other than
+        // Steven himself (a tester, a demo, a reviewer) - flip this back to "loechner" only when building
+        // specifically and deliberately for his own device, never otherwise.
+        buildConfigField("String", "PRESET", "\"\"")
 
         vectorDrawables {
             useSupportLibrary = true
