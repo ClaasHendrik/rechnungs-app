@@ -157,3 +157,18 @@ Before building anything framed as "business process," I restated my understandi
 
 All three delivered to Claas via SendUserFile; not committed to the repo (support/handout material, not project source).
 
+## 2026-11-21 — Preset customer data found and disabled by default; APK + source archive delivered
+
+**Finding, in answer to Claas's question about mock/sample data**: there is no seeded sample history (invoices/payments/priced products always start empty), but `domain/PresetCustomers.kt` auto-loads a **real** customer list — `app/src/main/assets/preset/kunden.csv` (Steven's actual ~44 customers, committed to the repo) — via `BuildConfig.PRESET`, which was set in `defaultConfig` (`app/build.gradle.kts`), i.e. **every build, not a Steven-only variant**. The code's own comment already said "empty in the marketable version," confirming this was known drift, not intended. Practical effect: any debug/test build, including ones meant for other testers, would silently load his real data, and it also broke TC-01's "no prior data" precondition.
+
+**Fixed**: `PRESET` now defaults to `""` (empty) in `defaultConfig`; flip to `"loechner"` only when deliberately building for Steven's own device, never otherwise. The CSV file itself was left in place (not stripped from the tree or git history) — that's flagged as an open question for Claas, not something to decide unilaterally since it's his customer's real data. Full suite stays green; `assembleDebug` confirmed clean (no `INTERNET` permission, debuggable flag as expected for a debug build).
+
+**New working agreement (Claas, 21.11.)**: going forward, supply a built APK alongside new versions for easy install, and a full source archive on request for external legal/data-security review.
+
+**Delivered this round**:
+- `Schritt-fuer-Schritt-mit-Bildschirmfotos.pdf` — a 4th support document: real, marked screenshots (reusing the existing Roborazzi T-series/OFFER/ORDER/F07 captures) cross-referenced to the TC-xx numbers in `Testfaelle-Geschaeftsprozesse.pdf`, with exact in-app button/field text quoted from the test sources rather than guessed.
+- `Rechnungen-0.6.1-debug-20261121.apk` — current debug build (PRESET-fix included), for easy install.
+- `rechnungs-app-source-20261121.zip` — full source snapshot via `git archive` at this branch's HEAD, plus a `REVIEW-NOTES-for-external-reviewer.md` added at the zip root pointing a reviewer at: the `kunden.csv` real-data question (open), the local-only/no-`INTERNET`/no-tracking architecture, signing-key handling (key itself correctly absent), the still-draft legal consent text, and the already-made compliance-adjacent product decisions (no till/TSE scope, GoBD-driven Storno-not-edit immutability) so a reviewer starts from an accurate picture rather than rediscovering it all from scratch.
+
+None of these three new files are committed to the repo (handoff artifacts, not project source) — the `build.gradle.kts` PRESET fix is the only code change, already pushed.
+
