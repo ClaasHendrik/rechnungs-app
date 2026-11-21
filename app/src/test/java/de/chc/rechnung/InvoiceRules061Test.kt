@@ -103,3 +103,28 @@ class PracticeDataTest {
     }
 }
 
+/** B3 (pre-launch audit): once a real (non-TEST) invoice is finalized, "Übungsdaten löschen" must refuse, permanently. */
+@RunWith(AndroidJUnit4::class)
+class EchtstartBlocksPracticeDataDeleteTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun finalizingARealInvoiceRefusesPracticeDataDeleteFromThenOn() = runBlocking {
+        GuideSeed.base(app)
+        // "Mustermann" - the standard German placeholder name, not a real customer - deliberately
+        // not TEST-prefixed, since that's exactly the distinction this test exercises.
+        val real = de.chc.rechnung.data.Customer(customerNumber = "20001", name = "Mustermann GmbH", city = "Musterstadt")
+        app.database.customerDao().upsert(real)
+        val realId = app.database.customerDao().getByNumber("20001")!!.id
+        app.invoiceRepository.finalize(GuideSeed.draft(app, realId))
+
+        assertTrue(app.settingsRepository.isMarked(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG))
+
+        val maria = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        GuideSeed.draft(app, maria)
+        val result = de.chc.rechnung.domain.PracticeData.delete(app)
+        assertTrue(result.toString(), result is de.chc.rechnung.domain.PracticeData.Result.Refused)
+        // Nothing was touched: both invoices (real and TEST) are still there.
+        assertEquals(2, app.database.invoiceDao().getAll().size)
+    }
+}
+

@@ -238,6 +238,9 @@ class BusinessSettingsRepository(private val context: Context) {
         return already
     }
 
+    /** Reads a flag set by [markOnce] without setting it. */
+    suspend fun isMarked(flag: String): Boolean = context.dataStore.data.first()[booleanPreferencesKey(flag)] == true
+
     /** One-time flag: the two templates modelled on the paper invoice were created (see DefaultTemplates). */
     suspend fun markFormTemplatesSeeded(): Boolean {
         var already = false

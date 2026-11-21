@@ -270,6 +270,7 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
                                 "Erledigt: ${r.invoices} Rechnungen und ${r.testCustomers} TEST-Kunden gelöscht. Sicherung: ${r.backupFile}. Die nächste Rechnung erhält wieder die Nummer …-001."
                             is de.chc.rechnung.domain.PracticeData.Result.BackupFailed ->
                                 "Nichts gelöscht – die Datensicherung hat nicht geklappt: ${r.message}"
+                            is de.chc.rechnung.domain.PracticeData.Result.Refused -> r.message
                         }
                         running = false
                     }

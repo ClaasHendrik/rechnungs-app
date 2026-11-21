@@ -14,10 +14,20 @@ import de.chc.rechnung.domain.backup.BackupService
  */
 object PracticeData {
 
+    /**
+     * Set once (never cleared) by [de.chc.rechnung.domain.InvoiceRepository.finalize] the first
+     * time a non-TEST customer's invoice is finalized - a pre-launch audit finding (B3): without
+     * this, "Übungsdaten löschen" could wipe real finalized invoices and restart numbering at 001
+     * at any time, producing duplicate invoice numbers within a year (§ 14 Abs. 4 Nr. 4 UStG) and
+     * destroying records that must be kept (§ 147 AO, § 14b UStG, GoBD).
+     */
+    const val ECHTSTART_FLAG = "echtstart_v1"
+
     data class Preview(val invoices: Int, val payments: Int, val testCustomers: Int, val offers: Int = 0)
     sealed class Result {
         data class Deleted(val invoices: Int, val testCustomers: Int, val backupFile: String) : Result()
         data class BackupFailed(val message: String) : Result()
+        data class Refused(val message: String) : Result()
     }
 
     fun isTestCustomer(name: String) = name.trim().startsWith("TEST")
@@ -31,6 +41,9 @@ object PracticeData {
     }
 
     suspend fun delete(app: RechnungApp): Result {
+        if (app.settingsRepository.isMarked(ECHTSTART_FLAG)) {
+            return Result.Refused("Nicht mehr möglich: Es wurde bereits eine echte Rechnung abgeschlossen. Das war nur vor der ersten echten Rechnung vorgesehen.")
+        }
         val backup = BackupService.run(app, force = true)
         val backupName = when (backup) {
             is BackupService.RunResult.Done -> backup.fileName

@@ -85,6 +85,11 @@ class InvoiceRepository(
                 kleinunternehmerAtIssue = settings.isKleinunternehmer
             )
             db.invoiceDao().upsert(result)
+            // B3 (pre-launch audit): the first real (non-TEST) finalized invoice is the point of
+            // no return for "Übungsdaten löschen" - see PracticeData.delete().
+            if (customer != null && !PracticeData.isTestCustomer(customer.name)) {
+                settingsRepo.markOnce(PracticeData.ECHTSTART_FLAG)
+            }
             result
         }
         settingsRepo.ensureCounterAtLeast(year, finalized.invoiceSeq!! + 1)
