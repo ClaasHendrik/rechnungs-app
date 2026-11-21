@@ -24,15 +24,29 @@ android {
         // within a round (every build gets its own number - see CLAUDE.md).
         versionCode = 701
         versionName = "0.7.0"
-        // Preset data for the first user (customer list, see domain/PresetCustomers) - OFF by default.
-        // This loads Steven's real customer list (app/src/main/assets/preset/kunden.csv) into the app
-        // on first start. It must never be the default for a build that could reach anyone other than
-        // Steven himself (a tester, a demo, a reviewer) - flip this back to "loechner" only when building
-        // specifically and deliberately for his own device, never otherwise.
-        buildConfigField("String", "PRESET", "\"\"")
 
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+    // Keeps Steven's real customer list (a pre-launch audit finding, B1) out of every build
+    // except the one deliberately produced for his own device: the "general" flavor has no
+    // preset assets at all (the file isn't merely unloaded, it's physically absent from the
+    // package), while "loechner" is the only flavor whose source set includes
+    // src/loechner/assets/preset/kunden.csv and whose PRESET flag auto-loads it. Never build
+    // the "loechner" flavor for anyone but Steven - a tester, a demo or a reviewer must only
+    // ever get a "general" build. Same applicationId for both (no suffix), so either one
+    // still updates in place over whatever Steven already has installed.
+    flavorDimensions += "data"
+    productFlavors {
+        create("general") {
+            dimension = "data"
+            buildConfigField("String", "PRESET", "\"\"")
+        }
+        create("loechner") {
+            dimension = "data"
+            buildConfigField("String", "PRESET", "\"loechner\"")
         }
     }
 
