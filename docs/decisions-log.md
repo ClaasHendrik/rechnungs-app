@@ -230,3 +230,71 @@ are judgment calls rather than pure code:
   level, not just in callers; raise PBKDF2 iterations; mandatory-field check at finalize; etc.)
   — queued, not yet started, will do on request.
 
+## 2026-11-21 — Pre-launch audit: all remaining code fixes done; versionCode 702
+
+Claas confirmed (B1 → fix the code now, decide exposure/breach separately; B3 → one-way
+"Echtstart" flag; H3 → remove `<cloud-backup>`, keep `<device-transfer>`; everything else →
+go ahead). Fixed in this round, each its own commit:
+
+- **B1**: `kunden.csv` moved out of the default `assets/` source set into a `loechner`-only
+  Gradle flavor (new `flavorDimensions`/`productFlavors` in `app/build.gradle.kts`); verified
+  via `unzip -l` that the `general` flavor's APK genuinely has no copy of the file anywhere.
+  Git-history scrub and the breach/exposure question for already-handed-out copies are still
+  Claas's/the lawyer's call, not done here.
+- **B3**: one-way `ECHTSTART_FLAG` in `BusinessSettingsRepository` — the first finalized
+  invoice for a real (non-TEST) customer permanently refuses `PracticeData.delete()` from then
+  on, instead of silently wiping real invoices and resetting the number sequence.
+- **H1**: `Invoice` gained `customerSnapshotJson`/`issuerSnapshotJson` (migration 14→15);
+  `finalize()` freezes both, and `InvoiceRenderDataLoader` prefers the snapshot over a live
+  read once an invoice is no longer a draft — so a later address correction or changed
+  business settings can't silently change how an already-issued invoice prints.
+- **H2**: `saveDraft`/`deleteDraft` now re-check the *stored* row's status inside the
+  transaction, not the status on whatever object the caller passed in — closes the gap where
+  a caller holding a stale in-memory copy could overwrite or delete a finalized invoice.
+- **H3**: `data_extraction_rules.xml`'s `<cloud-backup>` block removed; only `<device-transfer>`
+  (phone-to-phone, not a cloud upload) remains, matching the app's own "all data stays on the
+  device" claim. Residual gap on API 26-30 (no split mechanism there at all) is noted in the
+  file's own comment and still open for Claas to decide on.
+- **M1/M2**: PBKDF2 iterations 120,000 → 600,000; minimum backup password length 6 → 10;
+  encryption is now the default the moment a backup target is picked (the password dialog
+  opens right away); the stored backup password itself is now encrypted at rest under an
+  Android Keystore-backed AES key instead of plain SharedPreferences, with a one-time
+  migration for existing installs and an in-memory fallback key for the one case
+  AndroidKeyStore can't be reached at all (never on a real device, only a plain-JVM test
+  runtime).
+- **M3**: `finalize()` now refuses to issue an invoice missing any § 14 Abs. 4 UStG mandatory
+  field (own name/address, Steuernummer/USt-IdNr., customer address).
+- **M4**: deleting an imported (pre-app) invoice within Germany's ~8-year statutory retention
+  period now requires an explicit acknowledgement checkbox, not a single tap — it would
+  otherwise discard the only digital record of it (scan + payment status) kept in the app.
+  Not a hard block like B3's Echtstart flag: correcting a wrongly-entered import must stay
+  possible.
+- **M5**: removed the `CAMERA` permission (manifest) and the runtime permission-check/request
+  code around it (`ImportedInvoiceScreens`, `TemplateEditorScreen`) — photo capture goes
+  through `ActivityResultContracts.TakePicture()`, which hands off to the system camera app
+  via an implicit intent and never needs that permission from the calling app at all.
+- **L1**: `FLAG_SECURE` on the main window — keeps customer data/invoice amounts out of the
+  recent-apps thumbnail and blocks screenshots/screen recording while the app is open. Trade-
+  off worth flagging to Claas: this also blocks Steven's *own* deliberate screenshots (e.g. for
+  a bug report); doesn't affect the Robolectric-rendered marketing/walkthrough screenshots,
+  which bypass the real window entirely. Can be turned into a user-facing toggle if that turns
+  out to be inconvenient.
+- **L2**: the share/export cache folder (`cacheDir/exports`, backup copies, Steuerberater-
+  Export, vCards) is cleared on every cold start instead of accumulating indefinitely.
+- **L3**: backup restore now rejects a PBKDF2 iteration count above 2,000,000 (DoS via an
+  absurd key-derivation cost) and a total uncompressed size above 500 MB (zip bomb), the
+  latter enforced while reading in bounded chunks rather than after fully materializing an
+  entry.
+
+Still open, not mine to decide: B1's git-history scrub/breach question, B4 (placeholder legal
+texts, blocked on the lawyer's text), H4 (E-Rechnung roadmap/marketing wording), the residual
+API 26-30 cloud-backup gap noted under H3 above.
+
+Full suite green after every commit above (one known pre-existing flaky Compose/Robolectric
+UI test under `forkEvery=1` parallel execution — passes reliably in isolation, unrelated to
+any of this round's changes). `versionCode` bumped 701 → **702** (`versionName` stays "0.7.0" —
+same round). New test coverage added alongside the fixes: `BackupArchiveSecurityTest`
+(encrypt/decrypt round-trip, iteration-count and oversized-entry rejection),
+`ImportedInvoicesRulesTest` (retention-period threshold), plus the H1/H2/B3/M3 tests already
+in `InvoiceRules061Test.kt` and the `migrate14To15` migration test.
+

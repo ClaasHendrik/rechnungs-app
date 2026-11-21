@@ -553,11 +553,14 @@ eine lesbare Kopie, können aber nicht automatisch wiederhergestellt werden.
 Seit 0.5.0 wird beim Abschließen einer Rechnung keine JSON-Datei mehr in
 Downloads geschrieben (ersetzt durch die tägliche Sicherung).
 
-**Android-Systemsicherung:** bleibt zusätzlich eingeschaltet (Google-Konto des
-Nutzers, ab Android 9 mit der Displaysperre Ende-zu-Ende-verschlüsselt; wird
-bei Neuinstallation auf einem neuen Handy automatisch eingespielt). Nicht
-enthalten: die lokalen Sicherungskopien und die Backup-Einstellungen
-(Ordnerberechtigung ist gerätegebunden, Passwort soll nicht mitreisen).
+**Android-Systemsicherung:** nur noch die direkte Übertragung beim Einrichten
+eines neuen Handys (Kabel/WLAN, "Daten vom alten Gerät übernehmen") ist
+eingeschaltet — **keine** Sicherung ins Google-Konto/die Cloud mehr (Stand
+21.11.2026, vorher wurde das versehentlich zusätzlich erlaubt, was der eigenen
+Aussage "alle Daten bleiben auf dem Gerät" widersprach). Auch bei der
+Geräteübertragung nicht enthalten: die lokalen Sicherungskopien und die
+Backup-Einstellungen (Ordnerberechtigung ist gerätegebunden, Passwort soll
+nicht mitreisen).
 
 ## Kontakte exportieren / importieren (seit 0.5.0)
 
@@ -682,8 +685,8 @@ Ein Bereich für die Stammdaten, auf denen der Rest der App aufbaut. Bewusst
 **Vordrucke — Foto/PDF-Import:** Im Vordruck-Editor (Modus "Auf Vordruck
 drucken") gibt es den Abschnitt "Vordruck-Foto (optional)":
 
-- "Foto aufnehmen" öffnet die Kamera (die Berechtigung wird erst beim ersten
-  Tippen abgefragt; ohne sie funktioniert alles andere weiter).
+- "Foto aufnehmen" öffnet die auf dem Gerät installierte Kamera-App; die
+  Rechnungs-App selbst braucht dafür keine Kamera-Berechtigung.
 - "Datei importieren" nimmt ein Bild (JPG/PNG) oder eine PDF (nur Seite 1).
 - Das Bild erscheint blass hinter der Kalibrierungsfläche, damit die Felder
   direkt auf das echte Formular gezogen werden können. Es wird **nie
