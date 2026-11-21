@@ -830,7 +830,7 @@ Store zu vertreiben:
 
 - Der Play Store verlangt eine einmalige Entwickler-Registrierungsgebühr
   (aktuell 25 USD) und für neue/persönliche Entwicklerkonten zusätzlich eine
-  verpflichtende **geschlossene Testphase** (mind. 20 Tester, mind. 14 Tage),
+  verpflichtende **geschlossene Testphase** (mind. 12 Tester, mind. 14 Tage),
   bevor überhaupt eine Produktivveröffentlichung möglich ist.
 - Sobald eine App personenbezogene Daten verarbeitet — Kundenname/-adresse
   zählt bereits dazu, auch wenn nur lokal gespeichert und nie übertragen — ist
@@ -871,9 +871,10 @@ Store zu vertreiben:
   Vordrucks ohne Jahr (Positionen noch nicht kalibriert).
 - Ein Backup vom Hauptgerät auf einem zweiten Gerät wiederherstellen übernimmt auch dessen
   (leeren) Nummernkreis. Danach unter Optionen „B“ eintragen.
-- Für eine spätere Veröffentlichung bei Google Play muss die Ziel-Android-Version (aktuell 34)
-  auf das dann geltende Minimum angehoben werden. (Der dauerhafte Release-Schlüssel
-  existiert seit 0.6.0-beta.1.)
+- Ziel-Android-Version seit 0.7.0: 36 (Play verlangt seit 31.08.2026 mindestens 36 für
+  neue Einreichungen/Updates) — noch **nicht** auf einem echten Gerät nachgeprüft, ob
+  Edge-to-edge (seit API 36 nicht mehr abschaltbar) und Predictive Back auf allen
+  Bildschirmen sauber aussehen. (Der dauerhafte Release-Schlüssel existiert seit 0.6.0-beta.1.)
 - Vordruck-Foto wird nicht perspektivisch entzerrt (schräg fotografiert →
   passt nur ungefähr); die Freiflächen-Erkennung ist eine Heuristik, siehe
   Abschnitt "Basisdaten ändern".

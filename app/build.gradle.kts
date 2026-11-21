@@ -14,14 +14,15 @@ val keystoreProps = Properties().apply { if (keystorePropsFile.exists()) keystor
 
 android {
     namespace = "de.chc.rechnung"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "de.chc.rechnung"
         minSdk = 26
-        targetSdk = 34
-        // versionCode = MAJOR*10000 + MINOR*100 + PATCH (CHC-KON naming convention).
-        versionCode = 700
+        targetSdk = 36
+        // versionCode = MAJOR*10000 + MINOR*100 + PATCH (CHC-KON naming convention), +1 per build
+        // within a round (every build gets its own number - see CLAUDE.md).
+        versionCode = 701
         versionName = "0.7.0"
         // Preset data for the first user (customer list, see domain/PresetCustomers) - OFF by default.
         // This loads Steven's real customer list (app/src/main/assets/preset/kunden.csv) into the app
