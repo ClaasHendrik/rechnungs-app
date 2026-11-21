@@ -33,6 +33,25 @@ clarifying questions before building anything non-trivial, wait for "Go";
 flag anything that deviates from market standards; **never** use real
 customer data in code, tests, or screenshots (`TEST` prefix only).
 
+**Deliverable naming & versioning — every file handed to Claas, every
+build, no exceptions:**
+- Filenames: `CHC-KON-<Content>-<yymmdd>-v<#>.<ext>`; a build specifically:
+  `CHC-KON-App-<Flavour>-<yymmdd>-v<SemVer>.apk`.
+- A version number identifies a *state of the code*, never a deployment
+  event — "did this reach a device" is not the deciding factor, "did the
+  code change" is. Two genuinely different builds must never share one
+  version number. Bump `versionCode` (app/build.gradle.kts) on **every**
+  build handed over, with no exceptions, even between visibly-identical
+  builds a day apart; `versionName` is the human-readable round label and
+  can stay put while that round is ongoing. Jumping straight to a higher
+  number when unsure what's next is fine (e.g. skipping a step that was
+  never actually shipped to anyone); sitting still on a number while the
+  code keeps changing is not. See `docs/decisions-log.md`, 21.11.2026, for
+  the full story of how this slipped once already.
+- Before sending a built APK, verify its actual embedded version matches
+  the filename (`aapt dump badging <apk> | grep package:`) rather than
+  trusting the filename alone.
+
 **Before doing anything else in a new session, read `docs/decisions-log.md`
 in full** — it is the running source of truth for architecture and module
 decisions and is updated continuously; treat anything here that conflicts
