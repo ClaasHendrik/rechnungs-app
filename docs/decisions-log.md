@@ -184,3 +184,49 @@ None of these three new files are committed to the repo (handoff artifacts, not 
 
 **Policy from here on, written down so it isn't re-litigated**: every round of development gets its own version before being handed over — never two different code states under one label.
 
+## 2026-11-21 — External pre-launch audit received; B2 (targetSdk 36) fixed
+
+Claas forwarded `Pre-launch-audit-Rechnungs-App.md`, a thorough technical audit of the
+`v0.7.0` source archive against Play policy, GDPR/DSGVO, UStG/GoBD and Android security
+practice. Verdict: not ready to submit, four blockers (B1-B4), four high-priority (H1-H4),
+several medium/low findings. The audit is high quality — it caught something my own earlier
+B1 fix missed entirely: I disabled *loading* `kunden.csv` (`BuildConfig.PRESET`), but the file
+still ships inside every APK regardless, since everything under `assets/` is packaged
+unconditionally. That's a real miss, not a disagreement.
+
+**Fixed this round: B2 (targetSdk/compileSdk 34 → 36)**, which Play has required since
+31.08.2026. AGP 8.6.0 → 8.13.2 (the minimal stable bump that supports compileSdk 36 — picked
+over jumping to the already-available AGP 9.x line, to avoid an unrelated major-version risk
+on top of the SDK bump), Gradle wrapper 8.9 → 8.13 (AGP's own minimum). Full suite green,
+`assembleDebug` OK, confirmed via `aapt dump badging` that the built APK actually reports
+`targetSdkVersion='36'`. **Not verified**: the real on-device behavior changes API 36 brings —
+edge-to-edge can no longer be disabled, predictive back is on by default, large-screen
+orientation/resizability restrictions are ignored. The app has zero existing
+`WindowInsets`/edge-to-edge handling code, so there's real risk of content sitting under the
+status/nav bars on some screens; this sandbox has no display or emulator to check with.
+Flagged in README's known-gaps section — **needs a real device pass (PEAQ tablet + a phone)
+before this build goes near Play or a wider test group**, not something I can close alone here.
+
+**Everything else in the audit is still open, awaiting Claas's direction** on the parts that
+are judgment calls rather than pure code:
+- **B1** (customer CSV still packaged): the code fix itself (move the file out of the default
+  `assets/` source set, gate it to a `loechner`-only flavor) is mechanical and I can do it
+  on request — but the git-history scrub, which already-handed-out copies (testers, the
+  external reviewer) count as exposed, whether this is an Art. 33 GDPR-reportable breach, and
+  what to tell Steven are Claas's/the lawyer's calls, not mine.
+- **B3** (Übungsdaten löschen can wipe finalized invoices and restart numbering): the audit
+  offers two fix shapes (block deletion once any non-TEST finalized invoice exists, vs. a
+  one-way "Echtstart" flag) — needs a choice before I build either.
+- **B4** (placeholder legal texts, no public privacy policy URL): blocked on the lawyer's
+  actual text, as already tracked; the mechanical `IS_DRAFT=false`/`VERSION` bump can only
+  happen once that arrives.
+- **H3** (Android cloud backup contradicts the "all data stays on device" claim): audit
+  recommends removing the `<cloud-backup>` manifest block — needs confirmation before
+  changing something a device-transfer/restore path depends on.
+- **H4** (no E-Rechnung output, so B2B invoicing beyond 2027 for larger customers isn't
+  covered): a roadmap/marketing-wording question, not a code fix.
+- **H1, H2, M1-M5, L1-L5**: mostly clear, scoped code fixes with no business judgment call
+  attached (snapshot finalized invoices for reprint; enforce immutability at the DB/transaction
+  level, not just in callers; raise PBKDF2 iterations; mandatory-field check at finalize; etc.)
+  — queued, not yet started, will do on request.
+
