@@ -2,7 +2,6 @@ package de.chc.rechnung
 
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,11 +39,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // L1 (pre-launch audit): customer names/addresses and invoice amounts are on screen
-        // almost everywhere in this app - keep them out of the recent-apps thumbnail and
-        // block screenshots/screen recording while the app is open, the same way banking and
-        // password-manager apps do.
-        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        // L1 (pre-launch audit): deliberately NOT set during the current testing phase - it
+        // would also block testers' own screenshots of bugs, which they need to report them.
+        // Re-add before public launch (see docs/decisions-log.md, 21.11.2026) - needs
+        // `import android.view.WindowManager` back plus:
+        // window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         setContent {
             RechnungTheme {
                 CompositionLocalProvider(LocalShortcuts provides shortcuts) {

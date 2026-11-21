@@ -22,7 +22,7 @@ android {
         targetSdk = 36
         // versionCode = MAJOR*10000 + MINOR*100 + PATCH (CHC-KON naming convention), +1 per build
         // within a round (every build gets its own number - see CLAUDE.md).
-        versionCode = 702
+        versionCode = 703
         versionName = "0.7.0"
 
         vectorDrawables {

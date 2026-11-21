@@ -298,3 +298,17 @@ same round). New test coverage added alongside the fixes: `BackupArchiveSecurity
 `ImportedInvoicesRulesTest` (retention-period threshold), plus the H1/H2/B3/M3 tests already
 in `InvoiceRules061Test.kt` and the `migrate14To15` migration test.
 
+## 2026-11-21 — L1 (FLAG_SECURE) reverted for the testing phase; versionCode 703
+
+Claas flagged a real conflict while preparing to hand the 702 build to more testers: L1's
+`FLAG_SECURE` blocks screenshots/screen recording unconditionally — including a tester's own
+screenshot of a bug, which is exactly how most of them will want to report one. Decided (not
+my call to make unilaterally, since it trades a real security property against the testing
+round's actual needs): **remove it for now, re-add before public launch**, rather than keeping
+it and asking testers to describe bugs in words, or building a Settings toggle (more surface
+area than this testing phase needs).
+
+`MainActivity.kt`'s `window.setFlags(...)` call is commented out, not deleted, with a note on
+what to restore and why — so it isn't silently lost before go-live. `versionCode` 702 → **703**.
+Full suite green (`testGeneralDebugUnitTest`, no test touched `FLAG_SECURE` either way).
+
