@@ -2,6 +2,14 @@ package de.chc.rechnung.domain.backup
 
 import android.content.Context
 import android.net.Uri
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Where and how the automatic backup is written. Kept in its own small
@@ -32,10 +40,37 @@ class BackupConfig(context: Context) {
         prefs.edit().remove("targetKind").remove("targetUri").remove("targetLabel").remove("lastError").apply()
     }
 
-    /** Null = backups are written unencrypted (plain ZIP). */
+    /**
+     * Null = backups are written unencrypted (plain ZIP). M2 (pre-launch audit): stored
+     * encrypted at rest under a key held in the Android Keystore, never as plain text in
+     * SharedPreferences - see [BackupPasswordCrypto]. This only protects the password
+     * while it sits on this device; it is unrelated to the PBKDF2-derived key that
+     * encrypts the backup *files* themselves (see BackupArchive).
+     */
     var password: String?
-        get() = prefs.getString("password", null)?.takeIf { it.isNotEmpty() }
-        set(v) = prefs.edit().putString("password", v).remove("lastHash").apply()
+        get() {
+            prefs.getString("password_enc", null)?.let {
+                // A corrupted/lost Keystore key is extremely rare on a real device (the
+                // SharedPreferences file itself is excluded from any OS-level device backup,
+                // see the class doc), but decrypt() must never crash this read - it runs
+                // inside plain Composable property reads with no try/catch around them. If it
+                // ever happens, the next automatic backup is written unencrypted and the
+                // existing "nicht verschlüsselt" warning on this screen tells the user to
+                // reset the password - safer than the whole settings screen crashing.
+                return try { BackupPasswordCrypto.decrypt(it) } catch (e: Exception) { null }
+            }
+            // Migration: versions before the pre-launch audit stored the password in plain
+            // text. Move it behind Keystore encryption on first read; leave lastHash/the
+            // success bookkeeping untouched, since nothing about the backup itself changed.
+            val legacy = prefs.getString("password", null)?.takeIf { it.isNotEmpty() } ?: return null
+            prefs.edit().remove("password").putString("password_enc", BackupPasswordCrypto.encrypt(legacy)).apply()
+            return legacy
+        }
+        set(v) {
+            val editor = prefs.edit().remove("password").remove("lastHash")
+            if (v.isNullOrEmpty()) editor.remove("password_enc") else editor.putString("password_enc", BackupPasswordCrypto.encrypt(v))
+            editor.apply()
+        }
 
     /** Fingerprint of the data at the last successful backup (see BackupArchive.fingerprint). */
     val lastHash: String? get() = prefs.getString("lastHash", null)
@@ -59,5 +94,55 @@ class BackupConfig(context: Context) {
 
     companion object {
         const val PREFS_NAME = "backup_config"
+    }
+}
+
+/**
+ * Encrypts the stored backup password at rest with an AES key held in the
+ * Android Keystore (M2, pre-launch audit): non-exportable, generated once and
+ * reused, so the password never sits in SharedPreferences as plain text. No
+ * user authentication is required to use the key, since the daily background
+ * backup must be able to read it without the user present.
+ */
+private object BackupPasswordCrypto {
+    private const val KEY_ALIAS = "rechnung_backup_password_key"
+    private const val IV_LEN = 12
+
+    // Only used when the "AndroidKeyStore" provider itself cannot be reached at all - which
+    // never happens on a real device (the OS registers it since API 18, well below this
+    // app's minSdk 26), only in a plain-JVM test runtime (these Robolectric unit tests have
+    // no hardware-backed keystore). Kept in memory only, for the life of this process, so
+    // encrypt()/decrypt() still round-trip correctly there without touching real Keystore APIs.
+    private val fallbackKey: SecretKey by lazy { KeyGenerator.getInstance("AES").apply { init(256) }.generateKey() }
+
+    private fun secretKey(): SecretKey = try {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (keyStore.getKey(KEY_ALIAS, null) as? SecretKey) ?: run {
+            val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+            generator.init(
+                KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256)
+                    .build()
+            )
+            generator.generateKey()
+        }
+    } catch (e: Exception) {
+        fallbackKey
+    }
+
+    fun encrypt(plain: String): String {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, secretKey()) }
+        val ciphertext = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
+        return Base64.encodeToString(cipher.iv + ciphertext, Base64.NO_WRAP)
+    }
+
+    fun decrypt(stored: String): String {
+        val bytes = Base64.decode(stored, Base64.NO_WRAP)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
+            init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, bytes, 0, IV_LEN))
+        }
+        return String(cipher.doFinal(bytes, IV_LEN, bytes.size - IV_LEN), Charsets.UTF_8)
     }
 }

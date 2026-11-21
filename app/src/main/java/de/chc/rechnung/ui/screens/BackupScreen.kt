@@ -43,6 +43,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
+private const val MIN_PASSWORD_LENGTH = 10
 private val dtFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
 private fun millisText(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(dtFmt)
 private fun isoText(iso: String) = runCatching { LocalDateTime.parse(iso).format(dtFmt) }.getOrDefault(iso)
@@ -93,7 +94,10 @@ fun BackupScreen(onBack: () -> Unit) {
             }
             config.setTarget(BackupConfig.TargetKind.FOLDER, uri, BackupService.describeTarget(context, BackupConfig.TargetKind.FOLDER, uri))
             refresh++
-            message = "Ordner gespeichert. Tipp: einmal „Jetzt sichern“ tippen, um es zu testen."
+            // M1/M2 (pre-launch audit): encryption is the default once a target is picked -
+            // ask for a password right away instead of requiring a separate step to turn it on.
+            if (config.password == null) showPasswordSetup = true
+            else message = "Ordner gespeichert. Tipp: einmal „Jetzt sichern“ tippen, um es zu testen."
         }
     }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
@@ -103,7 +107,8 @@ fun BackupScreen(onBack: () -> Unit) {
             }
             config.setTarget(BackupConfig.TargetKind.FILE, uri, BackupService.describeTarget(context, BackupConfig.TargetKind.FILE, uri))
             refresh++
-            message = "Datei gespeichert. Tipp: einmal „Jetzt sichern“ tippen, um es zu testen."
+            if (config.password == null) showPasswordSetup = true
+            else message = "Datei gespeichert. Tipp: einmal „Jetzt sichern“ tippen, um es zu testen."
         }
     }
     val pickRestoreFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -271,9 +276,13 @@ fun BackupScreen(onBack: () -> Unit) {
         PasswordSetupDialog(
             onDismiss = { showPasswordSetup = false },
             onSet = { pw ->
-                config.password = pw; showPasswordSetup = false; refresh++
-                message = "Passwort gesetzt. Neue Sicherungen werden verschlüsselt (.rabk)." +
-                    if (config.targetKind == BackupConfig.TargetKind.FILE) " Hinweis: die gewählte Zieldatei behält ihren Namen." else ""
+                runCatching { config.password = pw }
+                    .onSuccess {
+                        message = "Passwort gesetzt. Neue Sicherungen werden verschlüsselt (.rabk)." +
+                            if (config.targetKind == BackupConfig.TargetKind.FILE) " Hinweis: die gewählte Zieldatei behält ihren Namen." else ""
+                    }
+                    .onFailure { message = "Passwort konnte nicht sicher gespeichert werden: ${it.message}" }
+                showPasswordSetup = false; refresh++
             }
         )
     }
@@ -356,8 +365,10 @@ private fun LocalBackupRow(file: File, enabled: Boolean, onRestore: () -> Unit) 
 private fun PasswordSetupDialog(onDismiss: () -> Unit, onSet: (String) -> Unit) {
     var a by remember { mutableStateOf("") }
     var b by remember { mutableStateOf("") }
+    // M1 (pre-launch audit): raised from 6 - long enough to resist offline guessing even
+    // against the raised PBKDF2 iteration count (BackupArchive.ITERATIONS).
     val error = when {
-        a.isNotEmpty() && a.length < 6 -> "Mindestens 6 Zeichen."
+        a.isNotEmpty() && a.length < MIN_PASSWORD_LENGTH -> "Mindestens $MIN_PASSWORD_LENGTH Zeichen."
         b.isNotEmpty() && a != b -> "Die Eingaben stimmen nicht überein."
         else -> null
     }
@@ -375,7 +386,7 @@ private fun PasswordSetupDialog(onDismiss: () -> Unit, onSet: (String) -> Unit) 
                     style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(onClick = { onSet(a) }, enabled = a.length >= 6 && a == b) { Text("Festlegen") } },
+        confirmButton = { TextButton(onClick = { onSet(a) }, enabled = a.length >= MIN_PASSWORD_LENGTH && a == b) { Text("Festlegen") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
     )
 }

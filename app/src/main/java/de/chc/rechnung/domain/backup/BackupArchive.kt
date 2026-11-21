@@ -85,7 +85,11 @@ class BackupContents(
 object BackupArchive {
     const val FORMAT_VERSION = 2
     private val MAGIC = "RAPPBAK1".toByteArray(Charsets.US_ASCII)
-    private const val ITERATIONS = 120_000
+    // M1 (pre-launch audit): raised from 120,000 - OWASP's current PBKDF2-HMAC-SHA256
+    // baseline - to make offline password-guessing against a stolen backup file slower.
+    // Existing backups keep working either way: the iteration count actually used is
+    // read from each file's own header (see decrypt()), never from this constant.
+    private const val ITERATIONS = 600_000
     private const val SALT_LEN = 16
     private const val IV_LEN = 12
 
