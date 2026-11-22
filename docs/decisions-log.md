@@ -349,3 +349,29 @@ Whatever ships should stay consistent with `PaymentEvaluator`'s existing derived
 never stored) — a new view is a different read/sort over the same data, not a new stored
 field.
 
+**Same day, broadened scope, confirmed by Claas as 0.8 as well**: not just named/filtered
+*views* on Rechnungen — a general **sort control on basically every list/overview screen** in
+the app. His examples: Rechnungen by name, by amount, by open amount, by paid/unpaid; Kunden by
+name, by PLZ.
+
+**Current state, for whoever picks this up**: every list screen's sort order today is a fixed
+`ORDER BY` baked into the DAO query, with no UI control to change it at all.
+- `CustomerDao.observeAll()`: `ORDER BY name COLLATE NOCASE` — always alphabetical, nothing else
+  selectable (no PLZ, no Kundennummer, no city).
+- `InvoiceDao.observeAll()` (feeding `InvoicesScreen`): `ORDER BY invoiceDate DESC, invoiceYear
+  DESC, invoiceSeq DESC, id DESC` — newest first, nothing else selectable (no name, no amount,
+  no paid/unpaid - those aren't even stored columns, see `PaymentEvaluator` note below).
+- `ProductDao.observeAll()`: `ORDER BY name COLLATE NOCASE`.
+- `OrderDao`/`OfferDao` `.observeAll()`: `ORDER BY <date> DESC, id DESC` — same newest-first
+  pattern as invoices.
+
+This is a different mechanism from the views/filters noted above, worth keeping conceptually
+separate when scoping 0.8 even though they'll likely share UI space (e.g. a sort icon/menu next
+to a view selector, not one combined control): a **view** narrows *which* rows show (open only,
+overdue only); a **sort** only changes the *order* of whatever rows are already showing. Most
+"by X" examples given (by name, by amount, by PLZ) are sorts, not views; "paid vs. unpaid" and
+"open/overdue/completed" from the earlier note are views. Likely shape: a per-screen sort-order
+picker (field + ascending/descending) reusable across screens rather than one bespoke control
+built four times — worth designing as one small shared component/state holder from the start
+given it's wanted on "basically all overviews," not bolted onto `InvoicesScreen` alone first.
+
