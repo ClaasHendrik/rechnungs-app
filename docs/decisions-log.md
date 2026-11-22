@@ -312,3 +312,40 @@ area than this testing phase needs).
 what to restore and why — so it isn't silently lost before go-live. `versionCode` 702 → **703**.
 Full suite green (`testGeneralDebugUnitTest`, no test touched `FLAG_SECURE` either way).
 
+## 2026-11-22 — Backlog idea for 0.8 (not started, not for this round): sortable/filterable Rechnungen views
+
+Claas's idea, logged as-is, **not to be built in any step before 0.8**: the `InvoicesScreen`
+list should offer more than one view/sort onto the invoice list, for different purposes. His
+own examples: open payments, overdue payments, completed payments, completed invoices,
+"besides the 'by customer' view."
+
+**Current state, for whoever picks this up**: `InvoicesScreen` today shows one flat list, all
+invoices, no sort/filter/grouping option at all (`observeAll()`, straight into a `LazyColumn`).
+There is no "by customer" view *of this screen* yet — the closest existing thing is
+`CustomerHistoryScreen`, reached from the Kunden tab, which shows one single customer's
+invoices/payments. Worth clarifying with Claas before building: does he want an actual
+customer-grouped view added to `InvoicesScreen` itself (sections or a filter, invoice list
+re-sorted by customer rather than date), or did he already have `CustomerHistoryScreen` in
+mind as "the by-customer view" and is asking for siblings to *that* idea more generally? The
+answer changes the shape of the feature (one screen with a view-switcher vs. several
+purpose-built list variants).
+
+Additional view ideas worth considering when this is scoped (not decided, just candidates,
+since Claas invited "anything else you can think of"):
+- **Entwürfe** (drafts only) — currently drafts and finalized invoices are mixed in one list.
+- **Nach Fälligkeit** (soonest due date first) — useful for daily "who do I need to chase"
+  triage, distinct from "overdue" (which is already-passed) and "open" (any unpaid amount).
+- **Teilzahlungen** (partially paid only) — a narrower cut of "open," for whoever wants to see
+  just the ones with some money in but not all.
+- **Stornorechnungen** — cancelled/Storno documents, currently just mixed into the main list.
+- **Nach Zeitraum** (this month / last month / this year / custom range) — for a monthly
+  "how did business go" glance, separate from the Steuerberater-Export's own date range.
+- **Importierte Rechnungen** (old, pre-app invoices) — already visually distinguishable row by
+  row, but no dedicated filtered view.
+- **Nach Betrag** (highest/lowest amount first).
+
+Whatever ships should stay consistent with `PaymentEvaluator`'s existing derived-status model
+(open/partial/paid/overdue is always computed from `Payment` rows against the invoice total,
+never stored) — a new view is a different read/sort over the same data, not a new stored
+field.
+
