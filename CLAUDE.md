@@ -57,3 +57,9 @@ in full** — it is the running source of truth for architecture and module
 decisions and is updated continuously; treat anything here that conflicts
 with it as stale. Also useful: `docs/rebuild-specification.md`
 (machine-readable app description for other chats/AI).
+
+**Before building or testing anything, read `docs/dev-environment-setup.md`**
+— Android SDK + Maven Central mirror setup for a cold cloud session, no
+emulator/KVM here (use the Robolectric/Roborazzi screenshot harness
+instead), and the current flavor-qualified Gradle task names. None of this
+is automated yet; skipping it means rediscovering it by trial and error.
