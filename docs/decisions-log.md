@@ -375,3 +375,37 @@ picker (field + ascending/descending) reusable across screens rather than one be
 built four times — worth designing as one small shared component/state holder from the start
 given it's wanted on "basically all overviews," not bolted onto `InvoicesScreen` alone first.
 
+## 2026-11-26 — Two more backlog ideas for 0.8 (comparing the KAL independent rebuild)
+
+Prompted by looking at the KAL team's own build (v0.3.0b01) and screenshots of it. Logged as
+backlog only, nothing built this round:
+
+- **Missing-price indicator on the price matrix.** KAL's own price-table screen shows a small
+  "`N` Preise fehlen noch" note under a product group's header whenever some axis combination
+  in that group hasn't been priced yet. `ProductsScreen` has no equivalent today — a gap in the
+  matrix is only discoverable by noticing a blank cell while scrolling. Cheap to add (just a
+  count of unpriced combinations per `PriceMatrixGroup`, already computable from the same data
+  `PriceMatrix.sync` already walks) and a genuine usability win, independent of anything else
+  about the KAL comparison.
+- **Split `Optionen` into "App" and "Business" sections.** Claas's own idea, not copied from
+  KAL: the current single `Optionen`/`SettingsScreen` list mixes two different kinds of
+  setting — business-specific (company name/address, tax number, Kleinunternehmer, bank
+  details, product/attribute catalogs, templates — all printed on or shaping invoices) and
+  app/device-specific (backup & restore, contacts transfer, tax-advisor export, legal texts,
+  the "Übungsdaten löschen" danger zone). Splitting these into two sections is a clean,
+  low-risk structural improvement, and worth doing before more settings accumulate into the
+  current flat list (0.8's own sort preferences, whatever any future module adds) rather than
+  after. No decision yet on exactly where the dividing line falls for every existing entry —
+  worth a quick pass through the current `SettingsScreen` list item by item when this is
+  actually scoped, not just the two obvious buckets above.
+
+Also worth recording here, since it came up in the same comparison and isn't specific to
+either idea above: KAL's build is at v0.3.0, several modules behind Bruce's v0.7.0, so its
+~15 MB vs. Bruce's ~19 MB APK size isn't an apples-to-apples efficiency comparison yet — both
+use the same core stack (Compose, Room, Navigation-Compose, Coroutines, WorkManager), confirmed
+from the APK's own bundled library fingerprints, not just assumed. Several of KAL's already-
+built features are worth Bruce adopting outright, independent of the size question — see the
+`CHC-KON-KAL-Review-261126-v1` memo for the fuller list (Kleinbetragsrechnung, multi-page PDF
+continuation in overlay mode, CSV customer import with column mapping, and quote-version
+lineage tracking are the standouts; none built in Bruce today).
+
