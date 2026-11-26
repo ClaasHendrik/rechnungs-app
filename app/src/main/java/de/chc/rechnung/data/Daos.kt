@@ -143,6 +143,11 @@ interface InvoiceLineItemDao {
     @Query("SELECT * FROM invoice_line_items WHERE invoiceId = :invoiceId ORDER BY position")
     suspend fun getForInvoice(invoiceId: Long): List<InvoiceLineItem>
 
+    /** Every line item across every invoice - used only to check attribute usage before a
+     * category/option delete (see [de.chc.rechnung.domain.AttributeUsage]), not for display. */
+    @Query("SELECT * FROM invoice_line_items")
+    suspend fun getAll(): List<InvoiceLineItem>
+
     @Upsert
     suspend fun upsert(item: InvoiceLineItem): Long
 

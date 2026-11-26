@@ -412,13 +412,20 @@ given it's wanted on "basically all overviews," not bolted onto `InvoicesScreen`
 Prompted by looking at the KAL team's own build (v0.3.0b01) and screenshots of it. Logged as
 backlog only, nothing built this round:
 
-- **Missing-price indicator on the price matrix.** KAL's own price-table screen shows a small
-  "`N` Preise fehlen noch" note under a product group's header whenever some axis combination
-  in that group hasn't been priced yet. `ProductsScreen` has no equivalent today — a gap in the
-  matrix is only discoverable by noticing a blank cell while scrolling. Cheap to add (just a
-  count of unpriced combinations per `PriceMatrixGroup`, already computable from the same data
-  `PriceMatrix.sync` already walks) and a genuine usability win, independent of anything else
-  about the KAL comparison.
+- **Missing-price indicator on the price matrix — correction, 26.11.2026 later the same day.**
+  First written up here as something Bruce lacks entirely; that was wrong. `ProductsScreen`
+  already shows this (`val missing = matrixProducts.values.count { it.defaultUnitPriceNet <=
+  0.0 }`, rendered as "Noch ohne Preis: $missing") — found on rereading the screen while
+  scoping how to build what was just logged. The real, narrower gap: Bruce's version is one
+  aggregate count for the whole matrix, where KAL's screenshot shows a separate count per
+  product-group card. Bruce also currently only renders a single hard-coded matrix group at all
+  (the Brennholz one, matched by wood-type axis — generalizing to any group/axis count is
+  already tracked as 0.7's F2), so a true per-group breakdown depends on that generalization
+  landing first. Not worth a standalone backlog item on its own — folding it into F2 as a
+  requirement once that work starts, rather than tracking it separately. This correction
+  matters beyond this file: both `CHC-KON-KAL-Review-261126-v1` and `CHC-KON-Bruce-Response-
+  261126-v1`, already sent to Claas, repeat the original "no equivalent today" claim and are
+  wrong on that point.
 - **Split `Optionen` into "App" and "Business" sections.** Claas's own idea, not copied from
   KAL: the current single `Optionen`/`SettingsScreen` list mixes two different kinds of
   setting — business-specific (company name/address, tax number, Kleinunternehmer, bank

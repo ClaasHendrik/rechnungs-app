@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import de.chc.rechnung.data.AttributeCategory
 import de.chc.rechnung.data.AttributeOption
 import de.chc.rechnung.data.CategoryValueType
+import de.chc.rechnung.data.PriceMatrixGroup
+import de.chc.rechnung.domain.AttributeUsage
 import de.chc.rechnung.domain.seedFirewoodCategories
 import de.chc.rechnung.ui.rechnungApp
 import kotlinx.coroutines.launch
@@ -111,21 +113,63 @@ fun CategoriesScreen(onBack: () -> Unit) {
         )
     }
 
+    // Bug fix (found answering the KAL team's questionnaire, 23.11.2026): a category still
+    // used as a price-matrix axis is refused at the database level (ON DELETE RESTRICT) - this
+    // used to surface as an uncaught crash instead of a message. Checked up front so the dialog
+    // can explain it properly, and the delete call itself is still wrapped defensively below.
     deleteCandidate?.let { category ->
-        AlertDialog(
-            onDismissRequest = { deleteCandidate = null },
-            title = { Text("\"${category.name}\" löschen?") },
-            text = { Text("Die Kategorie und ihre Optionen verschwinden aus der Auswahl. Produkte oder Rechnungen, die diesen Wert bereits gespeichert haben, behalten ihn zwar, zeigen ihn aber möglicherweise nicht mehr korrekt an.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    scope.launch {
-                        app.database.attributeCategoryDao().delete(category)
-                        deleteCandidate = null
+        var usage by remember(category.id) { mutableStateOf<AttributeUsage.Counts?>(null) }
+        var blockingGroups by remember(category.id) { mutableStateOf<List<PriceMatrixGroup>?>(null) }
+        LaunchedEffect(category.id) {
+            blockingGroups = AttributeUsage.groupsUsing(app.database.priceMatrixGroupDao().getAll(), category.id)
+            usage = AttributeUsage.forCategory(app.database, category.id)
+        }
+        val groups = blockingGroups
+        when {
+            groups != null && groups.isNotEmpty() -> AlertDialog(
+                onDismissRequest = { deleteCandidate = null },
+                title = { Text("\"${category.name}\" wird noch verwendet") },
+                text = {
+                    Text(
+                        "Diese Kategorie ist Teil der Preismatrix " +
+                            groups.joinToString(", ") { "„${it.name}“" } +
+                            ". Bitte zuerst dort entfernen — danach lässt sich die Kategorie löschen."
+                    )
+                },
+                confirmButton = { TextButton(onClick = { deleteCandidate = null }) { Text("Verstanden") } }
+            )
+            else -> AlertDialog(
+                onDismissRequest = { deleteCandidate = null },
+                title = { Text("\"${category.name}\" löschen?") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Die Kategorie und ihre Optionen verschwinden aus der Auswahl.")
+                        when {
+                            groups == null -> Text("Wird geprüft …", style = MaterialTheme.typography.bodySmall)
+                            usage == null -> Text("Wird gezählt …", style = MaterialTheme.typography.bodySmall)
+                            usage!!.total > 0 -> Text(
+                                "Wird noch verwendet von ${usage!!.products} Produkt(en)" +
+                                    (if (usage!!.invoiceLines > 0) " und ${usage!!.invoiceLines} Rechnungsposition(en)" else "") +
+                                    " — dort verschwindet der gespeicherte Wert danach ersatzlos aus der Anzeige.",
+                                color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                     }
-                }) { Text("Löschen") }
-            },
-            dismissButton = { TextButton(onClick = { deleteCandidate = null }) { Text("Abbrechen") } }
-        )
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = groups != null,
+                        onClick = {
+                            scope.launch {
+                                runCatching { app.database.attributeCategoryDao().delete(category) }
+                                deleteCandidate = null
+                            }
+                        }
+                    ) { Text("Löschen") }
+                },
+                dismissButton = { TextButton(onClick = { deleteCandidate = null }) { Text("Abbrechen") } }
+            )
+        }
     }
 }
 
@@ -136,6 +180,7 @@ private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDele
     var expanded by remember { mutableStateOf(false) }
     val options by app.database.attributeOptionDao().observeForCategory(category.id).collectAsState(initial = emptyList())
     var newOptionLabel by remember { mutableStateOf("") }
+    var deleteOptionCandidate by remember { mutableStateOf<AttributeOption?>(null) }
 
     Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
         Column(Modifier.padding(12.dp)) {
@@ -165,7 +210,7 @@ private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDele
                 options.forEach { option ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(option.label)
-                        IconButton(onClick = { scope.launch { app.database.attributeOptionDao().delete(option) } }) {
+                        IconButton(onClick = { deleteOptionCandidate = option }) {
                             Icon(Icons.Filled.Delete, contentDescription = "Option löschen")
                         }
                     }
@@ -194,6 +239,40 @@ private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDele
                 }
             }
         }
+    }
+
+    // Bug fix (found answering the KAL team's questionnaire, 23.11.2026): deleting an option
+    // used to happen on a single tap, with no confirmation and no warning that a product or
+    // invoice line already using it would silently lose that value afterward.
+    deleteOptionCandidate?.let { option ->
+        var usage by remember(option.id) { mutableStateOf<AttributeUsage.Counts?>(null) }
+        LaunchedEffect(option.id) { usage = AttributeUsage.forOption(app.database, category.id, option.id) }
+        AlertDialog(
+            onDismissRequest = { deleteOptionCandidate = null },
+            title = { Text("\"${option.label}\" löschen?") },
+            text = {
+                val u = usage
+                when {
+                    u == null -> Text("Wird gezählt …", style = MaterialTheme.typography.bodySmall)
+                    u.total > 0 -> Text(
+                        "Wird noch verwendet von ${u.products} Produkt(en)" +
+                            (if (u.invoiceLines > 0) " und ${u.invoiceLines} Rechnungsposition(en)" else "") +
+                            " — dort verschwindet der gespeicherte Wert danach ersatzlos aus der Anzeige.",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    else -> Text("Verschwindet aus der Auswahl.")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        app.database.attributeOptionDao().delete(option)
+                        deleteOptionCandidate = null
+                    }
+                }) { Text("Löschen") }
+            },
+            dismissButton = { TextButton(onClick = { deleteOptionCandidate = null }) { Text("Abbrechen") } }
+        )
     }
 }
 
