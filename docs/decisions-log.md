@@ -448,3 +448,25 @@ built features are worth Bruce adopting outright, independent of the size questi
 continuation in overlay mode, CSV customer import with column mapping, and quote-version
 lineage tracking are the standouts; none built in Bruce today).
 
+## 2026-11-27 — Phone marketing screenshots built; real bug found (payment dialog, narrow width)
+
+Phone counterparts to the existing tablet marketing set (`MarketingShotsTest.kt`), per Claas's
+phone-screenshot brief: `MarketingShotsPhoneTest.kt`, same invented "Holzhandel Muster" data,
+qualifier `w360dp-h780dp-port-xxhdpi` (exactly 1080 × 2340 px). Six shots delivered as
+`CHC-KON-Screenshots-Smartphone-261127-v1.zip`: `p01_rechnungsliste`, `p02_rechnung_erfassen`,
+`p03_kunden`, `p04_rechnung_pdf`, `p04b_rechnung_pdf_handwerk`, `p05_zahlungen` — p01 and p03
+show the list only (no two-pane detail to highlight/select on a phone), p02 scrolls to an actual
+priced line item rather than just the "Positionen" header, matching the brief's own fallback
+rule for screens that are laid out differently on a phone.
+
+**Real bug found, not fixed yet**: tapping "+ Zahlung erfassen" (`InvoicePreviewScreen.kt`,
+`AddPaymentDialog`) at this phone width sends Compose into a genuine non-terminating
+recomposition loop — `AppNotIdleException: Compose did not get idle after 88359 attempts in 60
+SECONDS`, reproduced again with Espresso's master idling policy raised to 180s, so it is not
+just a slow machine. The identical interaction works fine at tablet width (existing
+`Marketing05Test` passes). p05's shot works around it by stopping one tap short (showing the
+"Zahlungen" card with its existing payment, not the open dialog) — this only unblocks the
+screenshot, the underlying loop is untouched and will hit a real phone, not just this harness.
+Not triaged further (no device to confirm on, no time spent narrowing which element in the
+dialog causes it) — worth a real look before relying on this screen at phone width.
+
