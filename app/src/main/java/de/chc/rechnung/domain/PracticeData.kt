@@ -41,7 +41,12 @@ object PracticeData {
     }
 
     suspend fun delete(app: RechnungApp): Result {
-        if (app.settingsRepository.isMarked(ECHTSTART_FLAG)) {
+        // Second guard on the data itself, in case the flag was ever lost (e.g. settings replaced).
+        val realFinalized = app.database.invoiceDao().getAll().any { inv ->
+            !inv.isImported && inv.invoiceNumber != null &&
+                app.database.customerDao().getById(inv.customerId)?.let { !isTestCustomer(it.name) } == true
+        }
+        if (app.settingsRepository.isMarked(ECHTSTART_FLAG) || realFinalized) {
             return Result.Refused("Nicht mehr möglich: Es wurde bereits eine echte Rechnung abgeschlossen. Das war nur vor der ersten echten Rechnung vorgesehen.")
         }
         val backup = BackupService.run(app, force = true)

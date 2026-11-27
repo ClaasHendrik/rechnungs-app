@@ -261,10 +261,13 @@ object BackupService {
             File(localDir(app), safetyName).writeBytes(BackupArchive.write(collect(app)))
             prune(localDir(app).listFiles()?.filter { it.name.startsWith(SAFETY_PREFIX) }.orEmpty(), 3)
 
-            // 2. Settings — but the invoice counter never goes back.
+            // 2. Settings — but the invoice counter never goes back, and a go-live that already
+            // happened on this device survives restoring an older (pre-go-live) backup.
             val (yearBefore, nextBefore) = app.settingsRepository.currentCounter()
+            val wasLive = app.settingsRepository.isMarked(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG)
             app.settingsRepository.importRaw(JSONObject(contents.settingsJson))
             if (yearBefore > 0) app.settingsRepository.ensureCounterAtLeast(yearBefore, nextBefore)
+            if (wasLive) app.settingsRepository.markOnce(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG)
 
             // 3. App files: remove ours, write the backup's.
             app.filesDir.listFiles()?.filter { it.name !in SKIP_TOP_LEVEL }?.forEach { it.deleteRecursively() }

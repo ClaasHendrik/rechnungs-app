@@ -470,3 +470,28 @@ screenshot, the underlying loop is untouched and will hit a real phone, not just
 Not triaged further (no device to confirm on, no time spent narrowing which element in the
 dialog causes it) — worth a real look before relying on this screen at phone width.
 
+
+## 2026-11-27 — Final spec v2 for KAL; go-live lock survived restore? It didn't — fixed
+
+**Spec**: `CHC-KON-Functional-Specification-261127-v2` (Rechnungen core only, Claas's choice)
+folds the round-2 answers back into the spec, fixes the postal-code contradiction (§4.8 vs.
+A.1), drops the tax-relevance flag, and adds attribute-deletion rules, multi-page invoices,
+fixed legal texts, the rounding rule, export format and a real-device checklist.
+
+**Bug found answering KAL's round 3 (Q-R3-3), fixed**: restore replaces *all* settings with
+the backup's (`importRaw` clears first), and the B3 go-live flag lives in those settings. So
+restoring a backup made before go-live silently re-enabled "Übungsdaten löschen" — which resets
+the number counter to 001 and could reissue numbers already sent to real customers. Same gap
+KAL reported in their own build. Fix, two layers: `BackupService.restore` keeps the flag if it
+was set before the restore; `PracticeData.delete` additionally refuses if the database holds
+any finalized, non-imported invoice for a non-TEST customer. Test
+`EchtstartSurvivesRestoringAnOlderBackupTest` (verified red without the fix). Residual limit:
+restoring a pre-go-live backup onto a *fresh* device that never saw go-live cannot know about
+invoices issued on the lost device — nothing short of a server could.
+
+**Known gap, not fixed (needs a small design decision)**: a printed line's description is
+the stored text plus an attribute suffix resolved *live* from current option labels, unless the
+stored text already contains them (true for price-matrix products, whose names include the
+values). For other products with attributes, renaming or deleting an option changes how an
+already-finalized invoice reprints — against H1's "reprint never changes" intent. Fix shape:
+freeze the printed attribute text onto the line at finalize (needs a column + migration).
