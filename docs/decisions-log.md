@@ -555,3 +555,14 @@ redrawn and its README says to replace them with the official ones.
 Lager & Einkauf and Zeiten & Projekte are Mint there, Mustard/Purple in the PDF; Kunden &
 Rechnungen is one Coral icon instead of separate Rechnungen (Coral) + Kunden (Mint). Decide
 which wins and align the other.
+
+## 2026-11-28 — Roadmap: E-Rechnung and Auswertungen move up, "in Entwicklung"
+
+Claas: **E-Rechnung** is a main draw and differentiator; **Auswertungen** (reports/KPIs) is
+useful from day one even with only one module — both to be developed soon and in parallel.
+Website (v8) now labels both "In Entwicklung" (Auswertungen keeps its last place in the list).
+**Neither has been started in code yet** — the label commits us to starting both promptly.
+This overrides the 04.11. module order (and CLAUDE.md's "planned" list) for these two modules.
+Open for scoping: E-Rechnung format/profile (ZUGFeRD vs. XRechnung, Storno as 381 or 384,
+Kleinunternehmer as VAT category E, seller ID without USt-IdNr. — see KAL round 3 Q-R3-7);
+Auswertungen' first KPIs (revenue, open items, § 19 limit counter as KAL has).
