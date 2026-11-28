@@ -534,3 +534,9 @@ private preview https://claude.ai/artifact/TWyqXs91dy4umv8HwLWatK.
   permission (removed in M5) and says Android always backs up to the Google account (H3 turned
   that off from Android 12) — the website's app-privacy page uses the corrected facts; the
   in-app text still needs the same fix.
+
+## 2026-11-28 — Website deliverable numbering reset by Claas
+
+The website package sent as `CHC-KON-Website-coors-software-261128-v3.zip` (Impressum filled
+in, contact webmaster@coors-software.com) counts internally as **v6**. The next website
+package is **v7**, then onward from there — never reuse v1–v6 for website deliverables.
