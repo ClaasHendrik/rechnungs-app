@@ -30,7 +30,12 @@ internals (see `OrderRepository`/`DraftInvoiceFromOrder` for the pattern).
 German ("Sie" form), plain language; code comments/tech docs in English;
 short answers, executive summary first for complex ones; ask up to ~4
 clarifying questions before building anything non-trivial, wait for "Go";
-flag anything that deviates from market standards; **never** use real
+flag anything that deviates from market standards;
+**"fit for purpose" honesty (Claas, 28.11.2026):** code, internal docs and anything between
+Claas and Claude = full disclosure, flag every gap; external communication (website, decks,
+marketing) = goal-oriented framing, positive wording and generous framing of status/successes
+are fine — no outright false statements, and keep legal texts and anything with figures for
+investors/authorities factually exact; **never** use real
 customer data in code, tests, or screenshots (`TEST` prefix only).
 
 **Deliverable naming & versioning — every file handed to Claas, every
