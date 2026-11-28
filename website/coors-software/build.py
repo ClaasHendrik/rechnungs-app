@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
-DRAFT = True  # shows "INTERN · ENTWURF · NICHT ZUR WEITERGABE" in every footer until release
+DRAFT = False  # True shows "INTERN · ENTWURF · NICHT ZUR WEITERGABE" and noindex on every page
 
 NAV = [
     ("kunden-rechnungen.html", "Kunden & Rechnungen"),

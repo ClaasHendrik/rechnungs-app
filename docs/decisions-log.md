@@ -566,3 +566,20 @@ This overrides the 04.11. module order (and CLAUDE.md's "planned" list) for thes
 Open for scoping: E-Rechnung format/profile (ZUGFeRD vs. XRechnung, Storno as 381 or 384,
 Kleinunternehmer as VAT category E, seller ID without USt-IdNr. — see KAL round 3 Q-R3-7);
 Auswertungen' first KPIs (revenue, open items, § 19 limit counter as KAL has).
+
+## 2026-11-28 — Website v9 released (live on coors-software.com); module colours; app privacy text
+
+- Site is public: draft marker and `noindex` removed (`DRAFT = False`), legal-page draft notes
+  removed. Domain now points at `/coors-software` on STRATO (Claas confirmed it shows).
+- Über uns: Claas's own text (founded from a conversation between friends; goal: simplify
+  everyday work for small businesses and Kleinunternehmer). Launch wording "Anfang 2027".
+  Quote approval note removed (Claas has Steven's OK).
+- Datenschutz (website): general hosting wording instead of a stated AVV and retention period
+  (Claas still to confirm both with STRATO).
+- **Module colours (Claas approved, 8 colours):** Kunden & Rechnungen and E-Rechnung Coral ·
+  Angebote Rose `#F28DB2` · Aufträge & Lieferungen Sky `#6FB8F0` · Zeiten & Projekte Purple ·
+  Lager & Einkauf Mustard · Termine & Einsatzplanung Mint · Belege & Ausgaben Amber `#F59A4A` ·
+  Auswertungen Lime `#A8DC6A`. New colours: Rose, Sky, Amber, Lime. Applied on the website only;
+  the "Nordlicht II" design system and the PDF guide still need updating (not yet asked).
+- App privacy text (`LegalTexts.PRIVACY`) corrected: camera via the system camera app (no
+  permission); Android cloud backup off from Android 12, possible on older devices.

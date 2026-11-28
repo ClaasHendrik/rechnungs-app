@@ -136,13 +136,13 @@ Ihre Rolle
 Für die personenbezogenen Daten Ihrer Kunden sind Sie Verantwortlicher im Sinne von Art. 4 Nr. 7 DSGVO. Dazu gehören insbesondere die Information Ihrer Kunden, die Löschung nach Ablauf der Aufbewahrungsfristen und angemessene Sicherheitsmaßnahmen (z. B. Bildschirmsperre, verschlüsselte Datensicherung).
 
 Berechtigungen
-Kamera: nur auf Ihre Aktion, zum Abfotografieren von Papierrechnungen und Rechnungsvordrucken.
+Fotos: Zum Abfotografieren von Papierrechnungen und Rechnungsvordrucken öffnet die App auf Ihre Aktion die Kamera-App Ihres Geräts. Die App selbst hat keine Kamera-Berechtigung.
 Kontakte: nur wenn Sie „Aus Telefonkontakten übernehmen“ wählen; gelesen wird nur der ausgewählte Kontakt.
 Alle Verarbeitungen finden lokal auf dem Gerät statt.
 
 Drittanbieter, die Sie selbst nutzen
 (1) Google Play: Kauf, Download und Lizenzprüfung erfolgen über Google; dafür ist Google verantwortlich.
-(2) Android-Systemsicherung: Ist sie auf Ihrem Gerät aktiv, sichert Android die App-Daten verschlüsselt in Ihrem Google-Konto.
+(2) Android-Systemsicherung: Ab Android 12 ist die automatische Sicherung der App-Daten in Ihrem Google-Konto abgeschaltet; ein direkter Umzug auf ein neues Gerät bleibt möglich. Auf älteren Geräten kann Android die App-Daten verschlüsselt in Ihrem Google-Konto sichern, wenn die Gerätesicherung eingeschaltet ist.
 (3) Speicherorte und Teilen: Wenn Sie Sicherungen oder Exporte in Cloud-Ordnern speichern oder per E-Mail versenden, gelten die Bedingungen des jeweiligen Anbieters.
 Der Anbieter der App erhält in keinem dieser Fälle Daten.
 
