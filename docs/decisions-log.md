@@ -495,3 +495,16 @@ stored text already contains them (true for price-matrix products, whose names i
 values). For other products with attributes, renaming or deleting an option changes how an
 already-finalized invoice reprints — against H1's "reprint never changes" intent. Fix shape:
 freeze the printed attribute text onto the line at finalize (needs a column + migration).
+
+## 2026-11-28 — Website: naming and hosting decided, structure still open
+
+Claas, after the marketing chat's handover doc ("Website Handover – Marketing Context",
+claude.ai Docs artifact) was read here:
+- **Product name for now: "Kontor"** (D46 still formally open; "Hanse" was the second pick in
+  the marketing chat). **Modules are named after their main feature**: the first roll-out
+  candidate is **"Kontor – Kunden & Rechnungen"**; later ones follow the same pattern.
+- **Website on coors-software.com** (STRATO). SSL enforced by Claas; upload via FileZilla.
+- The website and a matching deck are built together from one content base.
+- Still open, guidance given in chat: what the site claims vs. what is built (the handover
+  lists desktop/iOS, iCloud backups and a free tier — none exist in the app), and how to
+  combine the product site with Claas's own background/OCM/AI profile and possible investors.
