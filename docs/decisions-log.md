@@ -540,3 +540,18 @@ private preview https://claude.ai/artifact/TWyqXs91dy4umv8HwLWatK.
 The website package sent as `CHC-KON-Website-coors-software-261128-v3.zip` (Impressum filled
 in, contact webmaster@coors-software.com) counts internally as **v6**. The next website
 package is **v7**, then onward from there — never reuse v1–v6 for website deliverables.
+
+## 2026-11-28 — Website v7: module icons from the "Nordlicht II" design system
+
+Claas asked to use the module icons from the new claude.ai design system "Nordlicht II"
+(https://claude.ai/artifact/QJ4rfXRrRjbwA5eb6QMThE): nine icons, one per website module
+(Kunden & Rechnungen, Angebote, Aufträge & Lieferungen, E-Rechnung, Zeiten & Projekte,
+Lager & Einkauf, Termine & Einsatzplanung, Belege & Ausgaben, Auswertungen), now in
+`website/coors-software/src/assets/logos/module/`. The four older single-module icons from the
+logo package (Rechnungen, Kunden, Lager, Zeiten) were removed from the site. Kontor and
+Coors Software lockups stay the **official package files** — the design system's own logos are
+redrawn and its README says to replace them with the official ones.
+**Open (flagged in the design system itself):** its colours differ from the PDF guide —
+Lager & Einkauf and Zeiten & Projekte are Mint there, Mustard/Purple in the PDF; Kunden &
+Rechnungen is one Coral icon instead of separate Rechnungen (Coral) + Kunden (Mint). Decide
+which wins and align the other.

@@ -142,8 +142,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 @media (max-width: 880px) { .halves { grid-template-columns: minmax(0, 1fr); } }
 .half { background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-card); padding: 32px; display: flex; flex-direction: column; gap: 16px; }
-.tiles { display: flex; gap: 10px; align-items: center; }
-.tiles img { width: 48px; height: 48px; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tiles img { width: 40px; height: 40px; }
+.mod-icon { width: 56px; height: 56px; flex: none; }
+.mod-icon.lg { width: 72px; height: 72px; }
+.module .mod-icon { width: 48px; height: 48px; }
+.module.featured .mod-icon { width: 72px; height: 72px; }
 
 /* feature rows: text beside tablet + phone, alternating */
 .feature { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; padding-block: 40px; border-top: 1px solid var(--line); }
