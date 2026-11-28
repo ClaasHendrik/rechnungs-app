@@ -508,3 +508,29 @@ claude.ai Docs artifact) was read here:
 - Still open, guidance given in chat: what the site claims vs. what is built (the handover
   lists desktop/iOS, iCloud backups and a free tier — none exist in the app), and how to
   combine the product site with Claas's own background/OCM/AI profile and possible investors.
+
+## 2026-11-28 — Website draft v1 built (coors-software.com)
+
+Built per Claas's "go" on structure and module labels: static site in
+`website/coors-software/` (source pages + `build.py`; `dist/` is what goes to STRATO via SFTP),
+private preview https://claude.ai/artifact/TWyqXs91dy4umv8HwLWatK.
+- **Brand:** Nordlicht II style guide and official logo package (uploaded 28.11.); fonts and
+  logos served from the site itself; no cookies, tracking or external requests.
+- **Site architecture** (from the style guide): coors-software.com = Kontor product site;
+  Claas's background/OCM/AI on chc-advisory.com (Coors Advisory); investor contact belongs to
+  the umbrella. **Confirmed by Claas: domains are chc-advisory.com and coors-solutions.com, and
+  Coors Solutions is the umbrella brand** — the style guide/logo files still say
+  "CHC Solutions" (chc-solutions.com) and "Coors Advisory" (coors-advisory.com); needs aligning
+  before those two sites are built.
+- **Pages:** Start, Kunden & Rechnungen (today), Module (plan) as equal halves, Warum Kontor
+  (reasons, linked both ways with the functions), Über uns, Impressum, Datenschutz (Website),
+  Datenschutz (App — the URL Google Play needs, B4).
+- **Texts** follow `CHC-KON-Website-Texte-261128-v1.docx` (Claas edits it): deck wording kept
+  wherever true; changed where the app differs (no PC/iOS yet, no iCloud backup, no free tier
+  or prices yet, e-invoicing "geplant"). Module labels: Zum Start verfügbar / In Entwicklung
+  (Angebote, Aufträge & Lieferungen) / Geplant.
+- **Endorsed logo** ("Ein Unternehmen der CHC Solutions") left out while Claas is a sole trader.
+- **Found on the way:** the app's own privacy text (`LegalTexts.PRIVACY`) still names a camera
+  permission (removed in M5) and says Android always backs up to the Google account (H3 turned
+  that off from Android 12) — the website's app-privacy page uses the corrected facts; the
+  in-app text still needs the same fix.
