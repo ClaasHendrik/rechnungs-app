@@ -119,4 +119,22 @@ class MigrationTest {
             c.moveToFirst(); assertEquals(true, c.isNull(0)); assertEquals(true, c.isNull(1)); assertEquals("2027-001", c.getString(2))
         }
     }
+
+    /** 29.11.2026: nullable `attributeSnapshotJson` on `invoices`, existing rows untouched. */
+    @Test fun migrate15To16() {
+        helper.createDatabase("m7.db", 15).apply {
+            execSQL(
+                "INSERT INTO invoices (id, invoiceNumber, customerId, templateId, invoiceDate, performanceDate, paymentTermsDays, status, " +
+                    "kleinunternehmerAtIssue, discountPercent, taxRelevant, deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, " +
+                    "deliveryPostalCode, deliveryCity, notes, isImported, importedGrossTotal, attachmentPath, paymentType, installmentCount, " +
+                    "installmentInterval, firstDueDate, invoiceYear, invoiceSeq, numberSeries, customerNumber, cancelsInvoiceId, customerSnapshotJson, issuerSnapshotJson) VALUES " +
+                    "(1, '2027-001', 1, 1, 0, NULL, 14, 'FINALIZED', 1, 0, 1, 0, '', '', '', '', '', '', 0, NULL, NULL, 'TRANSFER', 1, 'MONTHLY', NULL, 2027, 1, '', '10007', NULL, NULL, NULL)"
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m7.db", 16, true, de.chc.rechnung.data.MIGRATION_15_16)
+        db.query("SELECT attributeSnapshotJson, invoiceNumber FROM invoices WHERE id = 1").use { c ->
+            c.moveToFirst(); assertEquals(true, c.isNull(0)); assertEquals("2027-001", c.getString(1))
+        }
+    }
 }

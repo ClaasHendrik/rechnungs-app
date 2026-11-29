@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.Switch
 import de.chc.rechnung.ui.components.OutlinedButton
@@ -134,6 +135,9 @@ fun SettingsScreen(
                     }
                     Switch(checked = form.isKleinunternehmer, onCheckedChange = { form = form.copy(isKleinunternehmer = it) })
                 }
+            }
+            if (form.isKleinunternehmer) {
+                de.chc.rechnung.ui.components.KleinunternehmerLimitCard(refreshKey = Unit, onlyWhenWarning = false)
             }
 
             ValidatedField(form.taxNumber, { form = form.copy(taxNumber = it) }, "Steuernummer", V.taxNumber(form.taxNumber))

@@ -28,8 +28,9 @@ object InvoiceRenderDataLoader {
         // Finalized and cancelled invoices keep the setting they were issued with.
         val effectiveKleinunternehmer = if (invoice.status != InvoiceStatus.DRAFT) invoice.kleinunternehmerAtIssue else business.isKleinunternehmer
         val original = invoice.cancelsInvoiceId?.let { app.database.invoiceDao().getById(it) }
-        val categories = app.database.attributeCategoryDao().getAll()
-        val optionsByCategory = app.database.attributeOptionDao().getAll().groupBy { it.categoryId }
+        val frozen = attributesFor(app, invoice)
+        val categories = frozen.categories
+        val optionsByCategory = frozen.optionsByCategory
         val data = InvoiceRenderData(
             invoiceNumberOrDraftLabel = invoice.invoiceNumber ?: "ENTWURF",
             invoiceDate = invoice.invoiceDate,
@@ -59,6 +60,20 @@ object InvoiceRenderDataLoader {
             deliveryHouseNumber = invoice.deliveryHouseNumber
         )
         return template to data
+    }
+
+    /**
+     * Attribute categories/options to print [invoice]'s lines with: the snapshot frozen at
+     * finalization when there is one, otherwise (drafts, older invoices) the current catalog.
+     */
+    suspend fun attributesFor(app: RechnungApp, invoice: de.chc.rechnung.data.Invoice): InvoiceSnapshots.Attributes {
+        if (invoice.status != InvoiceStatus.DRAFT) {
+            invoice.attributeSnapshotJson?.let { InvoiceSnapshots.decodeAttributes(it) }?.let { return it }
+        }
+        return InvoiceSnapshots.Attributes(
+            app.database.attributeCategoryDao().getAll(),
+            app.database.attributeOptionDao().getAll().groupBy { it.categoryId }
+        )
     }
 
     /**

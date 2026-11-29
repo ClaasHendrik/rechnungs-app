@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.IconButton
 
@@ -520,7 +521,11 @@ internal fun AddPaymentDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("Notiz (optional, z.B. \"1. Rate\", \"bar\")") },
+                    // Short label + example as placeholder: a label that wraps to two lines at phone
+                    // width made OutlinedTextField re-measure endlessly (Compose never got idle).
+                    label = { Text("Notiz (optional)") },
+                    placeholder = { Text("z. B. „1. Rate“, „bar“") },
+                    singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (confirmOverpay) {

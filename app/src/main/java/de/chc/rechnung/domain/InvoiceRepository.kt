@@ -105,7 +105,14 @@ class InvoiceRepository(
                 // H1 (pre-launch audit): freeze recipient/issuer data so a reprint stays
                 // reproducible even if the customer record or business settings change later.
                 customerSnapshotJson = customer?.let { de.chc.rechnung.print.InvoiceSnapshots.encodeCustomer(it) },
-                issuerSnapshotJson = de.chc.rechnung.print.InvoiceSnapshots.encodeIssuer(settings)
+                issuerSnapshotJson = de.chc.rechnung.print.InvoiceSnapshots.encodeIssuer(settings),
+                // Same for the attribute labels the lines print with (renaming an option later
+                // must not change an issued invoice).
+                attributeSnapshotJson = de.chc.rechnung.print.InvoiceSnapshots.encodeAttributes(
+                    db.invoiceLineItemDao().getForInvoice(invoiceId),
+                    db.attributeCategoryDao().getAll(),
+                    db.attributeOptionDao().getAll()
+                )
             )
             db.invoiceDao().upsert(result)
             // B3 (pre-launch audit): the first real (non-TEST) finalized invoice is the point of

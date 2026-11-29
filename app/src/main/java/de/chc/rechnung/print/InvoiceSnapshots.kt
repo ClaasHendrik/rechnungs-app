@@ -3,6 +3,12 @@ package de.chc.rechnung.print
 import de.chc.rechnung.data.BusinessSettings
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.CustomerTaxStatus
+import de.chc.rechnung.data.AttributeCategory
+import de.chc.rechnung.data.AttributeJson
+import de.chc.rechnung.data.AttributeOption
+import de.chc.rechnung.data.CategoryValueType
+import de.chc.rechnung.data.InvoiceLineItem
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -56,5 +62,44 @@ object InvoiceSnapshots {
             iban = o.optString("iban"), bic = o.optString("bic"), bankName = o.optString("bankName"), accountHolder = o.optString("accountHolder"),
             introText = o.optString("introText"), closingText = o.optString("closingText"), confirmationText = o.optString("confirmationText")
         )
+    }
+
+    /** Categories and options as frozen on one invoice (see `Invoice.attributeSnapshotJson`). */
+    data class Attributes(val categories: List<AttributeCategory>, val optionsByCategory: Map<Long, List<AttributeOption>>)
+
+    /** Only the categories (and their options) the given lines actually use. */
+    fun encodeAttributes(lines: List<InvoiceLineItem>, categories: List<AttributeCategory>, options: List<AttributeOption>): String {
+        val used = lines.flatMap { AttributeJson.decode(it.attributeValuesJson).keys }.toSet()
+        return JSONObject().apply {
+            put("categories", JSONArray().apply {
+                categories.filter { it.id in used }.forEach { c ->
+                    put(JSONObject().apply { put("id", c.id); put("name", c.name); put("valueType", c.valueType.name); put("unit", c.unit); put("sortOrder", c.sortOrder) })
+                }
+            })
+            put("options", JSONArray().apply {
+                options.filter { it.categoryId in used }.forEach { o ->
+                    put(JSONObject().apply { put("id", o.id); put("categoryId", o.categoryId); put("label", o.label); put("sortOrder", o.sortOrder) })
+                }
+            })
+        }.toString()
+    }
+
+    fun decodeAttributes(json: String): Attributes? {
+        val o = runCatching { JSONObject(json) }.getOrNull() ?: return null
+        val cats = o.optJSONArray("categories") ?: JSONArray()
+        val opts = o.optJSONArray("options") ?: JSONArray()
+        val categories = (0 until cats.length()).map { i ->
+            val c = cats.getJSONObject(i)
+            AttributeCategory(
+                id = c.getLong("id"), name = c.optString("name"),
+                valueType = runCatching { CategoryValueType.valueOf(c.optString("valueType")) }.getOrDefault(CategoryValueType.SINGLE_SELECT),
+                unit = c.optString("unit"), sortOrder = c.optInt("sortOrder")
+            )
+        }
+        val options = (0 until opts.length()).map { i ->
+            val x = opts.getJSONObject(i)
+            AttributeOption(id = x.getLong("id"), categoryId = x.getLong("categoryId"), label = x.optString("label"), sortOrder = x.optInt("sortOrder"))
+        }
+        return Attributes(categories, options.groupBy { it.categoryId })
     }
 }

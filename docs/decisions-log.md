@@ -583,3 +583,40 @@ Auswertungen' first KPIs (revenue, open items, § 19 limit counter as KAL has).
   the "Nordlicht II" design system and the PDF guide still need updating (not yet asked).
 - App privacy text (`LegalTexts.PRIVACY`) corrected: camera via the system camera app (no
   permission); Android cloud backup off from Android 12, possible on older devices.
+
+## 2026-11-29 — Pre-test-round fixes; versionCode 704; website v10; docs v2
+
+Claas asked which backlog items to close before Steven's results arrive; agreed set built:
+
+- **Phone dialog freeze — fixed.** Root cause, narrowed with tests: below 600 dp width (every
+  phone, any density) any Material 3 `AlertDialog` containing an `OutlinedTextField` never let
+  Compose get idle — platform dialog-width sizing vs. the text field's measuring. Not specific
+  to "Zahlung erfassen". Fix: `ui/components/AppAlertDialog.kt`, a drop-in `AlertDialog` with
+  `usePlatformDefaultWidth = false`, 92 % width, max 560 dp; every screen imports it instead
+  of Material's. Regression tests `PaymentDialogPhoneTest` (full flow + dialog alone), both red
+  before. Only reproduced under Robolectric — whether it hit real phones the same way is
+  unconfirmed, but the fix is harmless either way.
+- **Attribute labels frozen at finalize** (gap logged 27.11.): `Invoice.attributeSnapshotJson`,
+  Room 15 → 16, only the categories/options the lines use. `InvoiceRenderDataLoader.attributesFor`
+  and the Steuerberater export use it for non-drafts. Invoices finalized before 704 still read
+  live (no snapshot exists for them). Tests: `AttributeSnapshotTest`, `migrate15To16`.
+- **Kleinunternehmer limit counter** (`domain/KleinunternehmerLimit.kt`, first Auswertungen
+  piece): net turnover per calendar year from all non-draft invoices incl. imported, Storno
+  offsets, vs. 25,000 € (next-year eligibility) and 100,000 € (immediate end). Card always
+  under Optionen → Steuerliches; on the Rechnungen list only from 80 % or if last year > 25k.
+  Counts only what's in the app — card says so. Test: `KleinunternehmerLimitTest`.
+- **Legal texts**: provider placeholders filled with Claas's details as on the website
+  Impressum (Coors Software, Inhaber Claas Coors, Viernheim, webmaster@); support end set to
+  31.12.2028 (my standard choice — **Claas to confirm**); Gerichtsstand clause limited to
+  Kaufleute (§ 38 ZPO); `NOTE_BACKUP` corrected (cloud backup only ≤ Android 11). `VERSION` 2,
+  so every user confirms again. `IS_DRAFT` stays true — lawyer review still pending.
+- **Signing**: 704 is signed with the same debug key as 702/703 (this container's
+  `~/.android/debug.keystore`, unchanged since 04.11.), verified with `apksigner` — so it
+  updates over Steven's install. A fresh container would create a different key; copy of the
+  keystore handed to Claas for safekeeping. Release key (`chc-release`) still open.
+- Full suite 87/87 green; `versionCode` 703 → 704 (`versionName` 0.7.0).
+- **Website v10**: Coors Software icon as favicon (`favicon.ico` at root, SVG, 32 px PNG,
+  180 px apple-touch on Midnight).
+- **Docs v2**: Testfälle by business process, Geschäftsprozess with process graphic,
+  Funktionsübersicht, screenshot guide (+ T19 limit, T20 phone payment). Produktvorstellung
+  deck updated to website wording, real phone shots, draft marker removed.

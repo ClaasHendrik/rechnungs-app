@@ -504,3 +504,13 @@ val MIGRATION_14_15 = object : Migration(14, 15) {
         db.execSQL("ALTER TABLE `invoices` ADD COLUMN `issuerSnapshotJson` TEXT")
     }
 }
+
+/**
+ * Room 15 → 16: `invoices.attributeSnapshotJson` — attribute labels frozen at finalization,
+ * see the field doc on `Invoice.attributeSnapshotJson`. Purely additive and nullable.
+ */
+val MIGRATION_15_16 = object : Migration(15, 16) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `attributeSnapshotJson` TEXT")
+    }
+}

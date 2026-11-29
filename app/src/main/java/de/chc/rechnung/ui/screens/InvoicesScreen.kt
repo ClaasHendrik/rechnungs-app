@@ -44,6 +44,7 @@ fun InvoicesScreen(
 ) {
     val app = rechnungApp()
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
+    val kleinunternehmer by app.settingsRepository.settingsFlow.map { it.isKleinunternehmer }.collectAsState(initial = false)
     val customersById by app.database.customerDao().observeAll()
         .map { list -> list.associateBy { it.id } }
         .collectAsState(initial = emptyMap())
@@ -72,6 +73,13 @@ fun InvoicesScreen(
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding)) {
                 item { BackupWarning(onOpenBackup) }
+                // § 19 UStG limit: only from 80 % of 25,000 € (full view under Optionen → Basisdaten).
+                if (kleinunternehmer) item {
+                    de.chc.rechnung.ui.components.KleinunternehmerLimitCard(
+                        refreshKey = invoices, onlyWhenWarning = true,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
                 items(invoices, key = { it.id }) { invoice ->
                     InvoiceRow(invoice, customersById[invoice.customerId]?.name ?: "–", app, selected = invoice.id == selectedId) {
                         when {

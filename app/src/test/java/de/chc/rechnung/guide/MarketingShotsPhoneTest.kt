@@ -110,11 +110,8 @@ class MarketingPhone04bTest : MarketingHarness() {
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = MARKETING_PHONE)
 class MarketingPhone05Test : MarketingHarness() {
     /**
-     * Stops short of opening "Zahlung erfassen" (unlike the tablet shot): at this narrow width that
-     * tap sends Compose into a genuine non-terminating recomposition loop (AppNotIdleException,
-     * "Compose did not get idle after 88359 attempts in 60 SECONDS" — reproduced again with a
-     * 180s policy timeout, so it is not just slow). Real bug, logged separately; this shot still
-     * covers the brief's "one payment just recorded, one invoice still open" via the card state alone.
+     * Stops short of opening "Zahlung erfassen" (unlike the tablet shot) — the shot was made while
+     * that dialog froze at phone width (fixed 29.11.2026, see PaymentDialogPhoneTest) and is kept as is.
      */
     @Test fun shot() {
         seedMarketing(); startApp()

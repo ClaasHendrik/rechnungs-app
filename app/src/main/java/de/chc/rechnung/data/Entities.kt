@@ -208,7 +208,15 @@ data class Invoice(
      * falls back to a live read in that case.
      */
     val customerSnapshotJson: String? = null,
-    val issuerSnapshotJson: String? = null
+    val issuerSnapshotJson: String? = null,
+    /**
+     * The attribute categories/options the line items referred to, frozen at finalization
+     * (29.11.2026, same reasoning as the two snapshots above): a line prints its
+     * description plus attribute labels resolved from option ids, so renaming or deleting
+     * an option would otherwise change how an issued invoice reprints. Null for drafts and
+     * for invoices finalized before this field existed (live read, as before).
+     */
+    val attributeSnapshotJson: String? = null
 ) {
     val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
 }

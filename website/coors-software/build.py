@@ -58,6 +58,8 @@ def head(meta, preview_index=False):
         f'<title>{meta["title"]}</title>',
         f'<meta name="description" content="{meta["description"]}">',
         '<meta name="robots" content="noindex, nofollow">' if DRAFT else '',
+        '<link rel="icon" href="favicon.ico" sizes="48x48">',
+        '<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">',
         '<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">',
         '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">',
         '<link rel="stylesheet" href="assets/css/site.css">',
@@ -103,6 +105,8 @@ def build(out, preview):
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(SRC / "assets", out / "assets")
+    for f in (SRC / "root").iterdir():  # files served from the site root (favicon.ico)
+        shutil.copy2(f, out / f.name)
     for page in sorted((SRC / "pages").glob("*.html")):
         text = page.read_text(encoding="utf-8")
         m = re.match(r"\s*<!--\s*meta\s*(\{.*?\})\s*-->\s*", text, re.S)

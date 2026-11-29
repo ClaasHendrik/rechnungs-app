@@ -244,11 +244,12 @@ object TaxAdvisorExport {
     suspend fun writeZip(app: RechnungApp, period: Period, options: Options, out: File, renderPdf: suspend (Long) -> ByteArray?) {
         val all = loadAll(app)
         val settings = app.settingsRepository.settingsFlow.first()
-        val categories = app.database.attributeCategoryDao().getAll()
-        val optionsByCategory = app.database.attributeOptionDao().getAll().groupBy { it.categoryId }
         val (chosen, excluded) = select(all, period, options)
+        // Each invoice's lines are described with the attribute labels frozen on that invoice.
+        val attributesByInvoice = chosen.associate { it.invoice.id to de.chc.rechnung.print.InvoiceRenderDataLoader.attributesFor(app, it.invoice) }
         val describe: (InvoiceLineItem) -> String = { li ->
-            val summary = AttributeFormatter.compactSummary(AttributeJson.decode(li.attributeValuesJson), categories, optionsByCategory)
+            val attrs = attributesByInvoice[li.invoiceId]
+            val summary = if (attrs == null) "" else AttributeFormatter.compactSummary(AttributeJson.decode(li.attributeValuesJson), attrs.categories, attrs.optionsByCategory)
             AttributeFormatter.describe(li.description, summary)
         }
         val bom = "﻿"
