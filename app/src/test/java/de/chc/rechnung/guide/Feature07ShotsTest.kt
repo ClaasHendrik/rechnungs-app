@@ -29,7 +29,7 @@ class Feature07PriceMatrixShotTest : GuideHarness() {
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
         tap(rail("Produkte"))
-        waitForText("Preismatrix")
+        waitForText("Preistabellen")
         shot("F07_01_preismatrix")
     }
 }
@@ -45,7 +45,7 @@ class Feature07UnitPickerShotTest : GuideHarness() {
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
         tap(rail("Produkte"))
-        waitForText("Preismatrix")
+        waitForText("Preistabellen")
         tap(desc("Weitere Position anlegen"))
         waitForText("Einheit")
         type(field("Bezeichnung"), "Anfahrt")
