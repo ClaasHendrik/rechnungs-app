@@ -779,3 +779,17 @@ built as noted:
   line spacing) next to the Nordlicht default; app must follow the Android text-size setting.
   Comic Sans not used: Microsoft licence (cannot be bundled) and no reliable evidence of a
   reading benefit over hyperlegible fonts with good spacing.
+
+## 2026-11-29 — Strategy ideas (recorded, not dev backlog)
+
+Claas, for go-to-market — not to be built now:
+1. **German tax advisors as multipliers** via their small clients. Pitch: clients deliver complete,
+   import-ready (DATEV) data without the advisor selling or supporting software. Claas will pitch
+   to a friend, Dr. Jens Henke (tax advisor, Berlin) — a quick public search found no profile under
+   that name (firm name/spelling may differ). Prerequisite: working DATEV export; Steven's advisor
+   is the first real test; the planned "Infoblatt für Ihre Steuerberatung" doubles as pitch material.
+2. **Loadable in-app guides per business type** (firewood, crafts, cleaning, market stall, …):
+   example items/services, typical workflow, suggested settings — usability as the USP.
+3. **Franchise companies as multipliers / large accounts**: unlike advisors they can standardise
+   (one preset package of items, price tables and layout for all franchisees); points to preset
+   packages, later multi-device/central reporting, and a licence per franchise system.
