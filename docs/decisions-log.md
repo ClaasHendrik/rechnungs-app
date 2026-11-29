@@ -764,3 +764,18 @@ built as noted:
   (v3), feature overview (v3), Steven's answers (v3, new section 14), test page (info block +
   TF 27).
 - No database change.
+
+## 2026-11-29 — Standing rules: Nordlicht II in the app; usability beats style guides
+
+- **Nordlicht II applies to the app from now on** (Claas), using the guide's own "UI tokens"
+  (light + dark), DM Sans / DM Mono bundled offline. Module colours present but **muted**: in the
+  background, on style elements and logos only. Dark mode **follows the device setting** (Claas's
+  decision). Invoice/offer/reminder/Lieferschein PDFs stay **neutral** (the user's document);
+  user-defined logo + accent colour for PDFs is a later feature.
+- **Ease of use and legibility override Nordlicht II and any other style guide** (Claas). Every
+  deviation for that reason is flagged explicitly — guide rule, what the app does instead, why —
+  so Claas can decide in the feedback loop.
+- Planned on that basis: font option "Besonders gut lesbar" (Atkinson Hyperlegible, more letter/
+  line spacing) next to the Nordlicht default; app must follow the Android text-size setting.
+  Comic Sans not used: Microsoft licence (cannot be bundled) and no reliable evidence of a
+  reading benefit over hyperlegible fonts with good spacing.
