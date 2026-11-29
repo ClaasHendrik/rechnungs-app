@@ -31,6 +31,17 @@ object KleinunternehmerLimit {
         val warn get() = shareOfNextYearLimit >= WARN_SHARE || lastYearExceeded
     }
 
+    /**
+     * Crude projection to 31 December (0.7.2): this year's turnover so far, spread evenly over the
+     * days gone by and extended to the whole year. Seasonal businesses (firewood!) will be off -
+     * it is a rough second data point, shown only on request. Null in the first 14 days of a year.
+     */
+    fun projection(status: Status, today: LocalDate = LocalDate.now()): BigDecimal? {
+        val day = today.dayOfYear
+        if (day < 14) return null
+        return status.thisYear.multiply(BigDecimal(today.lengthOfYear())).divide(BigDecimal(day), 0, java.math.RoundingMode.HALF_UP)
+    }
+
     suspend fun compute(db: AppDatabase, today: LocalDate = LocalDate.now()): Status {
         val itemsByInvoice = db.invoiceLineItemDao().getAll().groupBy { it.invoiceId }
         var thisYear = BigDecimal.ZERO

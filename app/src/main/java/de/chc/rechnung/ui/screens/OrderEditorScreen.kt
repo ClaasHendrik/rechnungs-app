@@ -84,7 +84,7 @@ internal data class EditableOrderLine(
 private fun OrderLineItem.toEditable() = EditableOrderLine(
     description = description,
     quantity = if (quantity == quantity.toLong().toDouble()) quantity.toLong().toString() else quantity.toString().replace(".", ","),
-    unit = unit, unitPriceNet = String.format(Locale.GERMANY, "%.2f", unitPriceNet),
+    unit = unit, unitPriceNet = formatUnitPrice(unitPriceNet),
     taxRateType = taxRateType, attributeValues = AttributeJson.decode(attributeValuesJson),
     sourceProductId = sourceProductId
 )
@@ -355,8 +355,15 @@ internal fun OrderLineItemEditor(
 ) {
     var showAttributeEditor by remember { mutableStateOf(false) }
     // 0.7.1 (Steven): under § 19 say so instead of offering tax rates (offers and orders share this card).
-    val kleinunternehmer by de.chc.rechnung.ui.rechnungApp().settingsRepository.settingsFlow
-        .map { it.isKleinunternehmer }.collectAsState(initial = true)
+    val settingsNow by de.chc.rechnung.ui.rechnungApp().settingsRepository.settingsFlow.collectAsState(initial = null)
+    val kleinunternehmer = settingsNow?.isKleinunternehmer ?: true
+    // 0.7.2: Netto/Brutto entry per line as in invoices; starts in Brutto when the setting says so.
+    // The saved value stays the net price (4 decimals behind a gross entry, see TaxCalculator.unitNetFromGross).
+    var grossMode by remember(line.uiKey, settingsNow == null) { mutableStateOf(settingsNow?.pricesIncludeVat == true) }
+    var grossText by remember(line.uiKey) { mutableStateOf("") }
+    fun grossFromLine(l: EditableOrderLine) = String.format(java.util.Locale.GERMANY, "%.2f",
+        de.chc.rechnung.domain.TaxCalculator.grossFromNet(java.math.BigDecimal.valueOf(Amounts.parseOrZero(l.unitPriceNet)), l.taxRateType, false))
+    LaunchedEffect(grossMode, line.uiKey) { if (grossMode && grossText.isEmpty()) grossText = grossFromLine(line) }
     val attributeSummary = remember(line.attributeValues, categories, optionsByCategory) {
         AttributeFormatter.compactSummary(line.attributeValues, categories, optionsByCategory)
     }
@@ -381,7 +388,23 @@ internal fun OrderLineItemEditor(
                 )
                 OutlinedTextField(value = line.unit, onValueChange = { onChange(line.copy(unit = it)) }, label = { Text("Einheit") }, modifier = Modifier.weight(1f))
             }
-            OutlinedTextField(
+            if (!kleinunternehmer) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Preis eingeben als:", style = MaterialTheme.typography.bodySmall)
+                FilterChip(selected = !grossMode, onClick = { grossMode = false }, label = { Text("Netto") })
+                FilterChip(selected = grossMode, onClick = { grossText = grossFromLine(line); grossMode = true }, label = { Text("Brutto") })
+            }
+            if (!kleinunternehmer && grossMode) OutlinedTextField(
+                value = grossText,
+                onValueChange = { input ->
+                    grossText = input
+                    val net = de.chc.rechnung.domain.TaxCalculator.unitNetFromGross(java.math.BigDecimal.valueOf(Amounts.parseOrZero(input)), line.taxRateType, false)
+                    onChange(line.copy(unitPriceNet = formatUnitPrice(net.toDouble())))
+                },
+                label = { Text("Preis brutto – enthält ${(line.taxRateType.rate * 100).toInt()} % USt") },
+                isError = grossText.isNotBlank() && Amounts.parse(grossText) == null,
+                supportingText = { Text("→ Netto: ${formatUnitPrice(Amounts.parseOrZero(line.unitPriceNet))} €") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth()
+            ) else OutlinedTextField(
                 value = line.unitPriceNet, onValueChange = { onChange(line.copy(unitPriceNet = it)) }, label = { Text(if (kleinunternehmer) "Preis je Einheit (€) – ohne USt (§ 19 UStG)" else "Preis netto (€) – zzgl. ${(line.taxRateType.rate * 100).toInt()} % USt") },
                 isError = line.unitPriceNet.isNotBlank() && Amounts.parse(line.unitPriceNet) == null,
                 supportingText = Amounts.recognisedHint(line.unitPriceNet, asEuro = true)?.let { { Text(it) } },
@@ -393,7 +416,14 @@ internal fun OrderLineItemEditor(
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f)
                 ) else SelectField(
                     label = "Steuersatz", options = TaxRateType.values().toList(), selected = line.taxRateType,
-                    optionLabel = { it.label }, onSelect = { onChange(line.copy(taxRateType = it)) }, modifier = Modifier.weight(1f)
+                    optionLabel = { it.label },
+                    onSelect = { rate ->
+                        if (grossMode) {
+                            val net = de.chc.rechnung.domain.TaxCalculator.unitNetFromGross(java.math.BigDecimal.valueOf(Amounts.parseOrZero(grossText)), rate, false)
+                            onChange(line.copy(taxRateType = rate, unitPriceNet = formatUnitPrice(net.toDouble())))
+                        } else onChange(line.copy(taxRateType = rate))
+                    },
+                    modifier = Modifier.weight(1f)
                 )
                 val net = Amounts.parseOrZero(line.quantity) * Amounts.parseOrZero(line.unitPriceNet)
                 Text(eurFmtOrder.format(net), fontWeight = FontWeight.Bold)

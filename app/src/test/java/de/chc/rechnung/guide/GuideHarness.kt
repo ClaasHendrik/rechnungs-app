@@ -271,6 +271,8 @@ object Markers {
 /** Invented sample data only — never the friend's real data. */
 object GuideSeed {
     val COMPANY = BusinessSettings(
+        // The guide/marketing shots start on the Rechnungen list (pre-0.7.2 behaviour); Home has its own test.
+        landingPage = "INVOICES",
         businessName = "Brennholz Mustermann",
         ownerName = "Max Mustermann",
         street = "Waldweg",

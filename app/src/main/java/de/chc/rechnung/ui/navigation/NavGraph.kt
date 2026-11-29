@@ -1,6 +1,8 @@
 package de.chc.rechnung.ui.navigation
 
 sealed class Screen(val route: String) {
+    /** 0.7.2: start screen ("Home"). */
+    data object Home : Screen("home")
     data object Invoices : Screen("invoices")
     data object InvoiceEditor : Screen("invoices/{invoiceId}") {
         fun withId(invoiceId: Long) = "invoices/$invoiceId"

@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.components.DetailStack
@@ -96,8 +97,25 @@ internal fun RechnungAppRoot() {
     val listWidth = if (landscape) 400.dp else 320.dp
     // Lowest-priority Esc: one step back within the app (screens/panes registered later win).
     OnShortcut(Shortcut.ESCAPE) { if (navController.previousBackStackEntry != null) navController.popBackStack() }
+    // 0.7.2: the app opens on Home; "landingPage" (not offered in Optionen yet) can switch it to Rechnungen.
+    val landing by app.settingsRepository.settingsFlow.map { it.landingPage }.collectAsState(initial = null)
+    val start = when (landing) { null -> return; "INVOICES" -> Screen.Invoices.route; else -> Screen.Home.route }
     AppScaffoldWithBottomNav(navController) { modifier ->
-        NavHost(navController = navController, startDestination = Screen.Invoices.route, modifier = modifier) {
+        NavHost(navController = navController, startDestination = start, modifier = modifier) {
+
+            composable(Screen.Home.route) {
+                HomeScreen(
+                    onNewInvoice = { navController.navigate(Screen.InvoiceEditor.withId(0L)) },
+                    onNewCustomer = { navController.navigate(Screen.CustomerEditor.withId(0L)) },
+                    onNewOffer = { navController.navigate(Screen.OfferEditor.withId(0L)) },
+                    onNewOrder = { navController.navigate(Screen.OrderEditor.withId(0L)) },
+                    onOpenInvoice = { id -> navController.navigate(Screen.InvoicePreview.withId(id)) },
+                    onOpenDraft = { id -> navController.navigate(Screen.InvoiceEditor.withId(id)) },
+                    onOpenOrder = { id -> navController.navigate(Screen.OrderEditor.withId(id)) },
+                    onOpenOffer = { id -> navController.navigate(Screen.OfferEditor.withId(id)) },
+                    onOpenBackup = { navController.navigate(Screen.Backup.route) }
+                )
+            }
 
             composable(Screen.Invoices.route) {
                 if (tablet) InvoicesTwoPane(navController, listWidth)

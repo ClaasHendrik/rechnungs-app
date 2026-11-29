@@ -658,3 +658,39 @@ built as noted:
 - Version: `versionName` 0.7.1, `versionCode` 705. The backlog's MAJOR×10000+MINOR×100+PATCH
   formula no longer holds (701–704 were used as plain build counters within 0.7.0); from here on
   versionCode simply increases by one per handed-over build.
+
+## 2026-11-29 — 0.7.2 (versionCode 706): Home, gross entry in offers/orders, support export
+
+- **Home** (Claas: name "Home", section "To Do", always the start screen for now): first
+  navigation entry and start destination. Header (business, date, next invoice number), quick
+  actions (Neue Rechnung, Zahlung erfassen → pick an open invoice, Neuer Kunde/Angebot/Auftrag),
+  "To Do" (backup not set up / failing, overdue invoices with total, unfinished drafts, orders
+  confirmed but not delivered, offers expiring within 7 days; each line opens the record),
+  "Dieses Jahr" (revenue = all issued invoices this year, paid or not; open amount) and the
+  § 19 card. Empty install: "So fangen Sie an" + sample data. Phone bar: Home, Rechnungen,
+  Kunden, Aufträge (Angebote moved under "Mehr").
+- **Boundary to the Auswertungen module** (agreed): Home = current state and what to do, no
+  history/trends/charts/breakdowns, own device only. Module = trends, comparisons, customer/
+  product analysis, cross-device/employee views (target groups: data-driven growers; multi-device
+  / multi-employee / decentralised delivery). Home shows "Modul „Auswertungen“ – in Entwicklung"
+  from now on (Claas: the data hand-over to the module will need a main-app update anyway).
+- **Projection** (Claas): optional second data point under the § 19 card, off by default,
+  switch remembered (`showLimitProjection`): turnover so far ÷ day of year × days in year,
+  hidden in the first 14 days, labelled as a rough estimate that ignores seasonality.
+- **Landing page option — to do before roll-out** (Claas): `BusinessSettings.landingPage`
+  ("HOME"/"INVOICES") exists but is not offered in Optionen yet. Screenshot tests set INVOICES.
+- **Gross entry in offers and orders**: same per-line Netto/Brutto switch as invoices (shared
+  `OrderLineItemEditor`), default from the setting, 4-decimal net behind a gross entry; stored
+  prices of reopened offers/orders keep their 4 decimals (`formatUnitPrice`).
+- **Anonymised support copy** (Optionen → Datensicherung): backup format, unencrypted, names →
+  "Kunde <id>", addresses/phone/e-mail/USt-IdNr./notes/delivery addresses/payment notes cleared,
+  invoice snapshots and photos removed, own business, bank and tax data replaced; products,
+  amounts, numbers and dates kept (Claas: keep product names). `secure_delete` + VACUUM so old
+  text does not survive in free pages (test checks the raw bytes). Limit: text a user typed
+  into free line items stays — the screen says so.
+- **Steven's test guide**: tab "Stevens Punkte" on the Testprotokoll page, one entry per item
+  he reported (st01–st12: reported → now → how to check → expected). Also fixed: the "NEU"
+  marker on the page still pointed at TF 15/16 instead of TF 17–21.
+- Still open from Claas's list: DATEV vs. CSV for the tax export and the bulk import of Steven's
+  2026 invoices (waiting for Steven's answers), the KPI questionnaire (sent to Claas for
+  Steven), neutral price-table wording + "Neue Preistabelle" screen (recommended before roll-out).

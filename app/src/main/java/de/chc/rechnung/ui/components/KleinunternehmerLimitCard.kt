@@ -5,6 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -32,8 +37,10 @@ private val eur0: NumberFormat = NumberFormat.getCurrencyInstance(Locale.GERMANY
  * [refreshKey] recomputes it, e.g. when the invoice list changes.
  */
 @Composable
-fun KleinunternehmerLimitCard(refreshKey: Any?, onlyWhenWarning: Boolean, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+fun KleinunternehmerLimitCard(refreshKey: Any?, onlyWhenWarning: Boolean, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, offerProjection: Boolean = false) {
     val app = rechnungApp()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val settings by app.settingsRepository.settingsFlow.collectAsState(initial = null)
     var status by remember { mutableStateOf<KleinunternehmerLimit.Status?>(null) }
     LaunchedEffect(refreshKey) { status = KleinunternehmerLimit.compute(app.database) }
     val s = status ?: return
@@ -62,6 +69,23 @@ fun KleinunternehmerLimitCard(refreshKey: Any?, onlyWhenWarning: Boolean, modifi
                 },
                 style = MaterialTheme.typography.bodySmall
             )
+            // 0.7.2: optional crude projection to 31 December (Home screen), shown or hidden by the user.
+            val projection = KleinunternehmerLimit.projection(s)
+            if (offerProjection && projection != null) {
+                val show = settings?.showLimitProjection == true
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Switch(checked = show, onCheckedChange = { v -> scope.launch { settings?.let { app.settingsRepository.save(it.copy(showLimitProjection = v)) } } })
+                    Text("Hochrechnung bis Jahresende anzeigen", style = MaterialTheme.typography.bodySmall)
+                }
+                if (show) {
+                    Text(
+                        "Hochrechnung ${s.year}: ca. ${eur0.format(projection)} – wenn es im Rest des Jahres im gleichen Tempo weitergeht wie bisher. " +
+                            "Grobe Schätzung, Saisongeschäft wird nicht berücksichtigt.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (projection > KleinunternehmerLimit.NEXT_YEAR_LIMIT) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             Text(
                 "Vorjahr ${s.year - 1}: ${eur0.format(s.lastYear)}" +
                     if (s.lastYearExceeded) " – über 25.000 €: Die Regelung gilt ${s.year} voraussichtlich nicht. Bitte mit Ihrer Steuerberatung klären." else "",

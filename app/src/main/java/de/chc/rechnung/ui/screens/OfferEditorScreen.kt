@@ -60,7 +60,7 @@ private fun EditableOrderLine.toOfferLineItem(position: Int) = OfferLineItem(
 private fun OfferLineItem.toEditableLine() = EditableOrderLine(
     description = description,
     quantity = if (quantity == quantity.toLong().toDouble()) quantity.toLong().toString() else quantity.toString().replace(".", ","),
-    unit = unit, unitPriceNet = String.format(Locale.GERMANY, "%.2f", unitPriceNet),
+    unit = unit, unitPriceNet = formatUnitPrice(unitPriceNet),
     taxRateType = taxRateType, attributeValues = AttributeJson.decode(attributeValuesJson),
     sourceProductId = sourceProductId
 )

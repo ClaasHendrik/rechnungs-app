@@ -50,6 +50,13 @@ data class BusinessSettings(
      * Only matters without the Kleinunternehmer rule. Stored prices stay net either way.
      */
     val pricesIncludeVat: Boolean = true,
+    /** 0.7.2: show the crude year-end projection under the Kleinunternehmer limit. */
+    val showLimitProjection: Boolean = false,
+    /**
+     * 0.7.2: screen the app opens on - "HOME" (default) or "INVOICES". Not offered in the
+     * options yet (planned before roll-out); screenshot tests set INVOICES.
+     */
+    val landingPage: String = "HOME",
     /** Legacy (≤ 0.5.0): free prefix. No longer used for new numbers, kept so old backups still load. */
     val invoiceNumberPrefix: String = "",
     /**
@@ -126,6 +133,8 @@ class BusinessSettingsRepository(private val context: Context) {
         val defaultPaymentTermsDays = intPreferencesKey("defaultPaymentTermsDays")
         val defaultPaymentTerms = stringPreferencesKey("defaultPaymentTerms")
         val pricesIncludeVat = booleanPreferencesKey("pricesIncludeVat")
+        val showLimitProjection = booleanPreferencesKey("showLimitProjection")
+        val landingPage = stringPreferencesKey("landingPage")
         val invoiceNumberPrefix = stringPreferencesKey("invoiceNumberPrefix")
         val nextInvoiceSequence = intPreferencesKey("nextInvoiceSequence")
         val invoiceNumberDigits = intPreferencesKey("invoiceNumberDigits")
@@ -166,6 +175,8 @@ class BusinessSettingsRepository(private val context: Context) {
             defaultPaymentTermsDays = prefs[Keys.defaultPaymentTermsDays] ?: 14,
             defaultPaymentTerms = PaymentTerms.parse(prefs[Keys.defaultPaymentTerms]),
             pricesIncludeVat = prefs[Keys.pricesIncludeVat] ?: true,
+            showLimitProjection = prefs[Keys.showLimitProjection] ?: false,
+            landingPage = prefs[Keys.landingPage] ?: "HOME",
             invoiceNumberPrefix = prefs[Keys.invoiceNumberPrefix] ?: "",
             nextInvoiceSequence = prefs[Keys.nextInvoiceSequence] ?: 1,
             invoiceNumberDigits = prefs[Keys.invoiceNumberDigits] ?: 4,
@@ -203,6 +214,8 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.defaultPaymentTermsDays] = settings.defaultPaymentTermsDays
             prefs[Keys.defaultPaymentTerms] = settings.defaultPaymentTerms.name
             prefs[Keys.pricesIncludeVat] = settings.pricesIncludeVat
+            prefs[Keys.showLimitProjection] = settings.showLimitProjection
+            prefs[Keys.landingPage] = settings.landingPage
             prefs[Keys.invoiceNumberPrefix] = settings.invoiceNumberPrefix
             prefs[Keys.nextInvoiceSequence] = settings.nextInvoiceSequence
             prefs[Keys.invoiceNumberDigits] = settings.invoiceNumberDigits

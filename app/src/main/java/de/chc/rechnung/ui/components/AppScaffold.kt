@@ -2,6 +2,7 @@ package de.chc.rechnung.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Inventory2
@@ -43,6 +44,7 @@ private data class BottomItem(val screen: Screen, val label: String, val icon: a
 private const val PHONE_PRIMARY_COUNT = 4
 
 private val bottomItems = listOf(
+    BottomItem(Screen.Home, "Home", Icons.Filled.Home),
     BottomItem(Screen.Invoices, "Rechnungen", Icons.Filled.Description),
     BottomItem(Screen.Offers, "Angebote", Icons.Filled.RequestQuote),
     BottomItem(Screen.Orders, "Aufträge", Icons.Filled.LocalShipping),
@@ -86,8 +88,10 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
         return
     }
     // Phone: four main entries plus "Mehr" (Material guideline: at most five bar items).
-    val primary = bottomItems.take(PHONE_PRIMARY_COUNT)
-    val overflow = bottomItems.drop(PHONE_PRIMARY_COUNT)
+    // 0.7.2: with Home added, the phone bar keeps Home, Rechnungen, Kunden, Aufträge; the rest sits under "Mehr".
+    val phoneOrder = listOf(Screen.Home, Screen.Invoices, Screen.Customers, Screen.Orders)
+    val primary = phoneOrder.mapNotNull { s -> bottomItems.firstOrNull { it.screen == s } }.take(PHONE_PRIMARY_COUNT)
+    val overflow = bottomItems.filter { it !in primary }
     var showMore by remember { mutableStateOf(false) }
     Scaffold(
         bottomBar = {
@@ -97,7 +101,7 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                         selected = isSelected(item),
                         onClick = { go(item) },
                         icon = { Icon(item.icon, contentDescription = item.label) },
-                        label = { androidx.compose.material3.Text(item.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) }
+                        label = { androidx.compose.material3.Text(item.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp, fontSize = 10.sp)) }
                     )
                 }
                 NavigationBarItem(
