@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,9 +34,24 @@ fun OffersScreen(
     val customersById by app.database.customerDao().observeAll()
         .map { list -> list.associateBy { it.id } }
         .collectAsState(initial = emptyMap())
+    // 0.8.0: sort by date or customer, remembered.
+    val sortScope = rememberCoroutineScope()
+    val sortKey by app.settingsRepository.uiChoice("offers_sort", "DATE").collectAsState(initial = "DATE")
+    val sortDesc by app.settingsRepository.uiChoice("offers_desc", "true").collectAsState(initial = "true")
+    val sorted = remember(offers, customersById, sortKey, sortDesc) {
+        val cmp: Comparator<de.chc.rechnung.data.Offer> =
+            if (sortKey == "CUSTOMER") compareBy({ customersById[it.customerId]?.name?.lowercase() ?: "" }, { it.offerDate }) else compareBy({ it.offerDate }, { it.id })
+        offers.sortedWith(if (sortDesc == "true") cmp.reversed() else cmp)
+    }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Angebote") }) },
+        topBar = { TopAppBar(title = { Text("Angebote") }, actions = {
+            de.chc.rechnung.ui.components.SortMenu(
+                options = listOf("DATE", "CUSTOMER"), selected = sortKey, descending = sortDesc == "true",
+                label = { if (it == "CUSTOMER") "Kunde" else "Datum" },
+                onChange = { s, d -> sortScope.launch { app.settingsRepository.setUiChoice("offers_sort", s); app.settingsRepository.setUiChoice("offers_desc", d.toString()) } }
+            )
+        }) },
         floatingActionButton = {
             FloatingActionButton(onClick = { onOpenOffer(0L) }) { Icon(Icons.Filled.Add, contentDescription = "Neues Angebot") }
         }
@@ -46,7 +62,7 @@ fun OffersScreen(
             }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding)) {
-                items(offers, key = { it.id }) { offer ->
+                items(sorted, key = { it.id }) { offer ->
                     OfferRow(offer, customersById[offer.customerId]?.name ?: "–", selected = offer.id == selectedId) {
                         onOpenOffer(offer.id)
                     }

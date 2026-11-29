@@ -221,6 +221,8 @@ class Marketing06Test : MarketingHarness() {
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
         tap(rail("Optionen"))
+        waitForText("App")
+        tap(compose.onAllNodes(androidx.compose.ui.test.hasText("App") and androidx.compose.ui.test.isSelectable())[0]) // 0.8.0: backup sits on the "App" tab
         waitForText("Datensicherung")
         tap(text("Datensicherung"))
         Thread.sleep(500); compose.waitForIdle()

@@ -3,6 +3,8 @@ import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.FloatingActionButton
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -49,12 +51,31 @@ fun InvoicesScreen(
     val customersById by app.database.customerDao().observeAll()
         .map { list -> list.associateBy { it.id } }
         .collectAsState(initial = emptyMap())
+    // 0.8.0: views + sorting, remembered per list.
+    val scope = rememberCoroutineScope()
+    val allItems by app.database.invoiceLineItemDao().observeAll().collectAsState(initial = emptyList())
+    val allPayments by app.database.paymentDao().observeAll().collectAsState(initial = emptyList())
+    val viewName by app.settingsRepository.uiChoice("invoices_view", "ALL").collectAsState(initial = "ALL")
+    val sortName by app.settingsRepository.uiChoice("invoices_sort", "DATE").collectAsState(initial = "DATE")
+    val descName by app.settingsRepository.uiChoice("invoices_desc", "true").collectAsState(initial = "true")
+    val view = de.chc.rechnung.domain.InvoiceListView.parseView(viewName)
+    val sort = de.chc.rechnung.domain.InvoiceListView.parseSort(sortName)
+    val desc = descName == "true"
+    val rows = remember(invoices, allItems, allPayments, customersById) {
+        de.chc.rechnung.domain.InvoiceListView.rows(invoices, allItems, allPayments, customersById.mapValues { it.value.name })
+    }
+    val shown = remember(rows, view, sort, desc) { de.chc.rechnung.domain.InvoiceListView.apply(rows, view, sort, desc) }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Rechnungen") },
                 actions = {
+                    de.chc.rechnung.ui.components.SortMenu(
+                        options = de.chc.rechnung.domain.InvoiceListView.Sort.values().toList(), selected = sort, descending = desc,
+                        label = { it.label },
+                        onChange = { s, d -> scope.launch { app.settingsRepository.setUiChoice("invoices_sort", s.name); app.settingsRepository.setUiChoice("invoices_desc", d.toString()) } }
+                    )
                     TextButton(onClick = onImport) {
                         Icon(Icons.Filled.UploadFile, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
@@ -96,7 +117,22 @@ fun InvoicesScreen(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }
-                items(invoices, key = { it.id }) { invoice ->
+                item {
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        de.chc.rechnung.domain.InvoiceListView.View.values().forEach { v ->
+                            val n = rows.count { de.chc.rechnung.domain.InvoiceListView.matches(it, v) }
+                            FilterChip(
+                                selected = v == view,
+                                onClick = { scope.launch { app.settingsRepository.setUiChoice("invoices_view", v.name) } },
+                                label = { Text("${v.label} ($n)") }
+                            )
+                        }
+                    }
+                }
+                if (shown.isEmpty()) item {
+                    Text("Keine Rechnungen in der Ansicht „${view.label}“.", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
+                }
+                items(shown.map { it.invoice }, key = { it.id }) { invoice ->
                     InvoiceRow(invoice, customersById[invoice.customerId]?.name ?: "–", app, selected = invoice.id == selectedId) {
                         when {
                             invoice.isImported -> onOpenImported(invoice.id)

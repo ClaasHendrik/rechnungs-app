@@ -148,6 +148,10 @@ interface InvoiceLineItemDao {
     @Query("SELECT * FROM invoice_line_items")
     suspend fun getAll(): List<InvoiceLineItem>
 
+    /** 0.8.0: all line items, observed - the invoice list's views and sorting need every total. */
+    @Query("SELECT * FROM invoice_line_items")
+    fun observeAll(): Flow<List<InvoiceLineItem>>
+
     @Upsert
     suspend fun upsert(item: InvoiceLineItem): Long
 
@@ -168,6 +172,10 @@ interface PaymentDao {
 
     @Query("SELECT * FROM payments WHERE invoiceId = :invoiceId ORDER BY date, id")
     suspend fun getForInvoice(invoiceId: Long): List<Payment>
+
+    /** 0.8.0: all payments, observed (invoice list views). */
+    @Query("SELECT * FROM payments")
+    fun observeAll(): Flow<List<Payment>>
 
     @Upsert
     suspend fun upsert(payment: Payment): Long

@@ -24,6 +24,9 @@ object PriceMatrixGroups {
         val delivery = CatalogCategories.find(categories, CatalogCategories.DELIVERY_OPTION)
 
         db.priceMatrixGroupDao().getAll().firstOrNull { it.axis0CategoryId == wood.id }?.let { return it }
+        // 0.8.0: price tables can be deleted on purpose - only create the Brennholz table for a
+        // setup that has no price table at all (first start with the firewood template).
+        if (db.priceMatrixGroupDao().getAll().isNotEmpty()) return null
 
         val unit = db.unitDao().findByLabel("Ster") ?: db.unitDao().getAll().firstOrNull() ?: return null
         val group = PriceMatrixGroup(

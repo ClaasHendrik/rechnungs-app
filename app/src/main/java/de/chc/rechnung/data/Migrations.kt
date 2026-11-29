@@ -521,3 +521,15 @@ val MIGRATION_16_17 = object : Migration(16, 17) {
         db.execSQL("ALTER TABLE `invoices` ADD COLUMN `paymentTerms` TEXT NOT NULL DEFAULT 'DAYS'")
     }
 }
+
+/** Room 17 -> 18 (0.8.0): `reminders` (Mahnwesen: Zahlungserinnerung, 1. and 2. Mahnung per invoice). */
+val MIGRATION_17_18 = object : Migration(17, 18) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `reminders` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `invoiceId` INTEGER NOT NULL, " +
+                "`level` INTEGER NOT NULL, `date` INTEGER NOT NULL, `deadline` INTEGER NOT NULL, `fee` REAL NOT NULL, `openAmount` REAL NOT NULL, " +
+                "FOREIGN KEY(`invoiceId`) REFERENCES `invoices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_reminders_invoiceId` ON `reminders` (`invoiceId`)")
+    }
+}

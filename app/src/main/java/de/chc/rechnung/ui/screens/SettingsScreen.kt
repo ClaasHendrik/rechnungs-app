@@ -12,6 +12,7 @@ import de.chc.rechnung.ui.components.OutlinedTextField
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.*
@@ -40,9 +41,22 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val settings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
-    var form by remember(settings) { mutableStateOf(settings) }
+    // 0.8.0: unsaved edits survive settings saved elsewhere (start screen, projection switch on Home):
+    // the form only follows the stored settings while it has no own changes.
+    var base by remember { mutableStateOf<BusinessSettings?>(null) }
+    var form by remember { mutableStateOf(settings) }
     // The day count as typed, so the field can be cleared completely while editing (0.7.1).
-    var termsDaysText by remember(settings) { mutableStateOf(settings.defaultPaymentTermsDays.toString()) }
+    var termsDaysText by remember { mutableStateOf(settings.defaultPaymentTermsDays.toString()) }
+    LaunchedEffect(settings) {
+        if (base == null || form == base) {
+            form = settings
+            termsDaysText = settings.defaultPaymentTermsDays.toString()
+        } else {
+            form = form.copy(landingPage = settings.landingPage, showLimitProjection = settings.showLimitProjection)
+        }
+        base = settings
+    }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     var savedJustNow by remember { mutableStateOf(false) }
     var showErrors by remember { mutableStateOf(false) }
     var showPracticeDialog by remember { mutableStateOf(false) }
@@ -67,19 +81,29 @@ fun SettingsScreen(
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE) { saveSettings() }
 
     Scaffold(topBar = { TopAppBar(title = { Text("Einstellungen") }) }) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+      Column(Modifier.fillMaxSize().padding(padding)) {
+        // 0.8.0: two areas - what belongs to the business (printed on documents) and what belongs to the app/device.
+        TabRow(selectedTabIndex = tab) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Betrieb") })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("App") })
+        }
+        if (tab == 1) {
+          Column(
+            Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Card(Modifier.fillMaxWidth().clickable(onClick = onOpenBasisdaten)) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Basisdaten ändern", fontWeight = FontWeight.Bold)
-                        Text("Vordrucke, Holzarten, Qualitäten, Lieferarten & Preismatrix", style = MaterialTheme.typography.bodySmall)
-                    }
-                    Icon(Icons.Filled.ChevronRight, contentDescription = null)
-                }
-            }
+          ) {
+            Text("Startseite", fontWeight = FontWeight.Bold)
+            SelectField(
+                label = "Die App öffnet mit",
+                options = listOf("HOME", "INVOICES"),
+                selected = settings.landingPage,
+                optionLabel = { if (it == "INVOICES") "Rechnungen" else "Home (Übersicht und To Do)" },
+                onSelect = { v -> scope.launch { app.settingsRepository.save(settings.copy(landingPage = v)) } },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text("Gilt ab dem nächsten Öffnen der App.", style = MaterialTheme.typography.bodySmall)
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text("Daten", fontWeight = FontWeight.Bold)
             val backupLine = when {
                 backupConfig.lastError != null -> "⚠ " + backupConfig.lastError
                 backupConfig.targetKind == null -> "⚠ Kein Backup-Ziel – Daten nur auf diesem Handy"
@@ -91,6 +115,23 @@ fun SettingsScreen(
             NavCard("Kontakte exportieren / importieren", "vCard für Google, Outlook, Apple – ohne Rechnungsdaten", onOpenContacts)
             NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP", onOpenTaxExport)
             NavCard("Rechtliches & Über die App", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", onOpenLegal)
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            PracticeDataCard(onClick = { showPracticeDialog = true })
+          }
+        } else {
+          Column(
+            Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+          ) {
+            Card(Modifier.fillMaxWidth().clickable(onClick = onOpenBasisdaten)) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Preistabellen, Merkmale & Vordrucke", fontWeight = FontWeight.Bold)
+                        Text("Preistabellen anlegen, Merkmale (z. B. Sorte, Größe) pflegen, Papiervordrucke einrichten", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Icon(Icons.Filled.ChevronRight, contentDescription = null)
+                }
+            }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
             Text("Firmendaten (erscheinen auf jeder Rechnung)", fontWeight = FontWeight.Bold)
@@ -252,22 +293,9 @@ fun SettingsScreen(
                 Text("Nicht gespeichert: bitte die rot markierten Felder prüfen.", color = MaterialTheme.colorScheme.error)
             }
             Button(onClick = { saveSettings() }, modifier = Modifier.fillMaxWidth()) { Text(if (savedJustNow) "Gespeichert ✓" else "Speichern") }
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text("Vor dem Echtstart", fontWeight = FontWeight.Bold)
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Übungsdaten löschen", fontWeight = FontWeight.Bold)
-                    Text(
-                        "Löscht alle in der App geschriebenen Rechnungen (auch Entwürfe und Stornos), ihre Zahlungen, alle Angebote und gespeicherten PDFs " +
-                            "sowie Kunden, deren Name mit „TEST“ beginnt. Echte Kunden, importierte Altrechnungen, Preise, Layouts und " +
-                            "Einstellungen bleiben. Vorher wird automatisch eine Datensicherung gemacht. Danach beginnt die Nummerierung wieder bei 001.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    OutlinedButton(onClick = { showPracticeDialog = true }, modifier = Modifier.fillMaxWidth()) { Text("Übungsdaten löschen …") }
-                }
-            }
+          }
         }
+      }
     }
 
     if (showPracticeDialog) PracticeDataDialog(onDismiss = { showPracticeDialog = false })
@@ -339,6 +367,23 @@ private fun ValidatedField(value: String, onChange: (String) -> Unit, label: Str
     )
 }
 
+
+@Composable
+private fun PracticeDataCard(onClick: () -> Unit) {
+    Text("Vor dem Echtstart", fontWeight = FontWeight.Bold)
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Übungsdaten löschen", fontWeight = FontWeight.Bold)
+            Text(
+                "Löscht alle in der App geschriebenen Rechnungen (auch Entwürfe und Stornos), ihre Zahlungen, alle Angebote und gespeicherten PDFs " +
+                    "sowie Kunden, deren Name mit „TEST“ beginnt. Echte Kunden, importierte Altrechnungen, Preise, Layouts und " +
+                    "Einstellungen bleiben. Vorher wird automatisch eine Datensicherung gemacht. Danach beginnt die Nummerierung wieder bei 001.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text("Übungsdaten löschen …") }
+        }
+    }
+}
 
 @Composable
 private fun NavCard(title: String, subtitle: String, onClick: () -> Unit) {

@@ -439,7 +439,7 @@ private fun ProductsTwoPane(navController: NavHostController, onBack: (() -> Uni
                 key(entry) { ProductEditorScreen(productId = DetailStack.idOf(entry), onDone = { stack.pop() }) }
             }
         },
-        emptyText = "Preise links direkt in der Matrix eintippen.\nEine Position antippen, um Einheit und Steuersatz zu bearbeiten, oder mit + eine neue anlegen."
+        emptyText = "Preise links direkt in der Preistabelle eintippen.\nEine Position antippen, um Einheit und Steuersatz zu bearbeiten, oder mit + eine neue anlegen."
     )
 }
 

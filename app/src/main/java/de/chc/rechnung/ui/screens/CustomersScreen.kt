@@ -58,12 +58,22 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SEARCH) { runCatching { searchFocus.requestFocus() } }
 
-    val filtered = remember(customers, query) {
+    // 0.8.0: sort Name / Kundennummer / PLZ-Ort, remembered.
+    val sortScope = rememberCoroutineScope()
+    val custSort by app.settingsRepository.uiChoice("customers_sort", "NAME").collectAsState(initial = "NAME")
+    val custDesc by app.settingsRepository.uiChoice("customers_desc", "false").collectAsState(initial = "false")
+    val filtered = remember(customers, query, custSort, custDesc) {
         val q = query.trim()
-        if (q.isBlank()) customers
+        val hits = if (q.isBlank()) customers
         else customers.filter { c ->
             listOf(c.name, c.city, c.postalCode, c.street, c.email, c.phone, c.customerNumber.orEmpty()).any { it.contains(q, ignoreCase = true) }
         }
+        val cmp: Comparator<de.chc.rechnung.data.Customer> = when (custSort) {
+            "NUMBER" -> compareBy({ it.customerNumber?.toLongOrNull() ?: Long.MAX_VALUE }, { it.customerNumber.orEmpty() })
+            "PLACE" -> compareBy({ it.postalCode }, { it.city.lowercase() }, { it.name.lowercase() })
+            else -> compareBy { it.name.lowercase() }
+        }
+        hits.sortedWith(if (custDesc == "true") cmp.reversed() else cmp)
     }
     val totalOutstanding = summaries.values.fold(BigDecimal.ZERO) { acc, s -> acc + s.totalOutstanding }
     val totalOverdue = summaries.values.fold(BigDecimal.ZERO) { acc, s -> acc + s.totalOverdue }
@@ -73,6 +83,11 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
             TopAppBar(
                 title = { Text("Kundendatenbank") },
                 actions = {
+                    de.chc.rechnung.ui.components.SortMenu(
+                        options = listOf("NAME", "NUMBER", "PLACE"), selected = custSort, descending = custDesc == "true",
+                        label = { when (it) { "NUMBER" -> "Kundennummer"; "PLACE" -> "PLZ / Ort"; else -> "Name" } },
+                        onChange = { s, d -> sortScope.launch { app.settingsRepository.setUiChoice("customers_sort", s); app.settingsRepository.setUiChoice("customers_desc", d.toString()) } }
+                    )
                     IconButton(onClick = onOpenContactsTransfer) { Icon(Icons.Filled.ImportExport, contentDescription = "Kontakte exportieren / importieren") }
                 }
             )

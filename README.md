@@ -7,6 +7,22 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.8.0 (29.11.2026)
+
+Davor (0.7.1/0.7.2): Zahlungsziel sofort/bar/nach Erhalt, Preise brutto oder netto, Lieferzonen,
+Zoom, Beispieldaten, Home-Seite, anonymisierte Support-Kopie – Details im `docs/decisions-log.md`.
+
+- **Optionen** in zwei Reitern: „Betrieb“ und „App“. Unter „App“ lässt sich die **Startseite**
+  wählen (Home oder Rechnungen).
+- **Sortieren und Filtern** in den Listen (Rechnungen mit Filtern Offen/Überfällig/Bezahlt/…);
+  die Auswahl bleibt gespeichert.
+- **Preistabellen** für beliebige Produkte: „Neue Preistabelle“ mit 1–3 Merkmalen, bearbeiten,
+  löschen, „Neue Tabelle aus dieser“. Ein Merkmal gehört höchstens zu einer Tabelle.
+- **Zahlungserinnerung, 1. und 2. Mahnung** aus der Rechnung heraus: neue Frist (Vorschlag
+  10 Tage), freiwillige Mahngebühr, Brief als PDF. Keine Zinsberechnung. Home zeigt, welche Stufe
+  fällig ist.
+- **Lieferschein** aus einem Auftrag: Positionen und Mengen ohne Preise, mit Unterschriftsfeld.
+
 ## In Arbeit für 0.7 (noch nicht veröffentlicht) — Produkt- und Preiserfassung
 
 - **Einheiten** (F5): Produkte verweisen jetzt auf eine Einheiten-Tabelle (Anzahl/Zeit/Länge/Fläche/

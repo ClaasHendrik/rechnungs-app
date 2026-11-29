@@ -243,6 +243,15 @@ fun InvoicePreviewScreen(
                             canAdd = loadedInvoice?.status == de.chc.rechnung.data.InvoiceStatus.FINALIZED
                         )
                     }
+                    if (loadedInvoice?.status == de.chc.rechnung.data.InvoiceStatus.FINALIZED && loadedInvoice?.isImported == false && loadedInvoice?.isStornoInvoice != true) {
+                        ReminderCard(
+                            invoiceId = invoiceId,
+                            invoiceNumber = loadedInvoice?.invoiceNumber,
+                            isOpen = paymentStatus?.isFullyPaid == false,
+                            isOverdue = paymentStatus?.isOverdue == true,
+                            onMessage = { m -> scope.launch { snackbarHostState.showSnackbar(m) } }
+                        )
+                    }
                     if (!screenshotMode) {
                         Text(
                             "Layout: $templateName · Weitergeben: ⋮ → „Als PDF speichern“ oder Teilen-Symbol oben.",

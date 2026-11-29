@@ -153,4 +153,10 @@ class MigrationTest {
         val db = helper.runMigrationsAndValidate("m8.db", 17, true, de.chc.rechnung.data.MIGRATION_16_17)
         db.query("SELECT paymentTerms FROM invoices WHERE id = 1").use { c -> c.moveToFirst(); assertEquals("DAYS", c.getString(0)) }
     }
+
+    @Test fun migrate17To18() {
+        helper.createDatabase("m9.db", 17).close()
+        val db = helper.runMigrationsAndValidate("m9.db", 18, true, de.chc.rechnung.data.MIGRATION_17_18)
+        db.query("SELECT COUNT(*) FROM reminders").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
 }

@@ -694,3 +694,49 @@ built as noted:
 - Still open from Claas's list: DATEV vs. CSV for the tax export and the bulk import of Steven's
   2026 invoices (waiting for Steven's answers), the KPI questionnaire (sent to Claas for
   Steven), neutral price-table wording + "Neue Preistabelle" screen (recommended before roll-out).
+
+## 2026-11-29 — 0.8.0 (versionCode 707): Optionen split, sorting/filtering, price tables, Mahnwesen, Lieferschein
+
+- **Optionen split** into tabs "Betrieb" (firm data, numbering, payment terms, prices, "Preistabellen,
+  Merkmale & Vordrucke") and "App" (Startseite, Datensicherung, Kontakte, Steuerberater,
+  Rechtliches, Übungsdaten). **Landing page option done** (to-do from 0.7.2): App → "Startseite"
+  = Home or Rechnungen, saved immediately.
+- **Sorting and filtering** (Claas: as proposed; history per customer stays the customer view):
+  invoices get filter chips with counts (Alle, Offen, Überfällig, Bezahlt, Entwürfe, Storniert,
+  Importiert) and a sort menu (Datum, Nummer, Kunde, Betrag, Offen; asc/desc); customers
+  (Name, Nummer, Ort), offers/orders (Datum, Kunde), "Weitere Positionen" (Name, Preis).
+  Choices are remembered per list (`uiChoice`).
+- **Neutral price tables**: wording "Preistabelle" everywhere (no "Matrix"); "Neue Preistabelle"
+  dialog (name, unit, tax rate, 1–3 Merkmale, new Merkmal inline); edit / delete per table;
+  rule: one Merkmal belongs to at most one table (otherwise prices would be ambiguous).
+  **Deviation from the proposal:** no "duplicate table" (would violate that rule); instead
+  "Neue Tabelle aus dieser" pre-fills name/unit/tax. `ensureBrennholz` only seeds when no table
+  exists (deleted tables stay deleted).
+- **Bug fixed (since 705):** ProductsScreen only drew 3-axis tables, so after the Lieferzonen
+  conversion Steven's Brennholz table (now Holzart × Qualität) showed as a plain list. Now
+  `MatrixLayout`: 1 axis = rows, 2 axes = one grid, 3 axes = one card per first-axis value.
+- **Mahnwesen** (Claas: as proposed): stages Zahlungserinnerung → 1. Mahnung → 2. Mahnung, new
+  deadline per letter (default 10 days), optional fee (default 0 €, hint "nur tatsächliche
+  Kosten"), **no interest and no § 288 (5) BGB 40-€ flat fee** (flagged to the lawyer). New table
+  `reminders` (migration 17→18, cascade with the invoice; backups include it automatically).
+  Stored with the open amount at that day. Card "Zahlungserinnerung & Mahnung" in the invoice
+  preview (history, re-share, "<next stage> erstellen …"); only for issued, not-imported,
+  non-Storno invoices. Home "Überfällig" lines now say which stage is due or running instead of a
+  second To-Do group (no duplicate lines). Letter: own A4 layout with the invoice's frozen
+  customer/issuer data, stage texts escalate and quote the earlier letters' dates.
+  Creating a reminder before the due date is allowed (the card says it is unusual).
+- **Lieferschein** (Claas: customer version only): button "Lieferschein" in an order (saves
+  first); positions, quantities, units, notes, delivery address, no prices; recipient signature
+  block. Number "LS-<order id>" because orders have no number series — stable and unique, but
+  not gap-free per year; revisit if a customer needs a proper series.
+- **Legal working texts** for the lawyer as .docx (all in-app legal texts + reminder and
+  Lieferschein wording + review notes: B2B-only/consumer risk, liability clauses, PLD 2024/2853,
+  CRA, Gerichtsstand Viernheim (no own Amtsgericht), WorkManager permissions for the Play
+  data-safety form, support-copy question). Not yet in the app: proposed § 2/§ 3 extensions.
+- **Signing key**: one-page guide (keystore.properties, assembleGeneralRelease, verification,
+  one-time backup → uninstall → install → restore on each device). 0.8.0 is still debug-signed
+  on purpose so Steven can update in place; the switch is Claas's call, ideally before the
+  closed test.
+- **Roll-out checklist (unchanged, Claas: "latest" before closed test):** FLAG_SECURE (still
+  commented out in MainActivity), release key switch, final legal texts (IS_DRAFT=false,
+  VERSION 3), support-end date confirmation.

@@ -200,7 +200,25 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     val customerName = customers.find { it.id == customerId }?.name
                     Text((if (savedId == 0L) "Neuer Auftrag" else "Auftrag") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
                 },
-                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
+                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+                actions = {
+                    // 0.8.0: Lieferschein for the customer (quantities, no prices, signature line).
+                    if (customerId != null && lines.isNotEmpty()) {
+                        TextButton(onClick = {
+                            scope.launch {
+                                val id = persist() ?: return@launch
+                                val data = de.chc.rechnung.print.DeliveryNotePdfRenderer.load(app, id) ?: return@launch
+                                val uri = de.chc.rechnung.print.InvoicePrinting.exportToUri(context, data.fileBaseName, de.chc.rechnung.print.DeliveryNotePdfRenderer.render(data))
+                                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    type = "application/pdf"
+                                    putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(android.content.Intent.createChooser(intent, "Lieferschein drucken oder teilen"))
+                            }
+                        }) { Text("Lieferschein") }
+                    }
+                }
             )
         }
     ) { padding ->
