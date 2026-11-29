@@ -50,6 +50,7 @@ class GuideT04Test : GuideHarness() {
         // 6: product list.
         waitForText("Artikel wählen")
         val buche = compose.onAllNodes(hasText("Buche · ofenfertig", substring = true) and hasClickAction())[0]
+        scrollTo(buche) // 0.8.1: picker rows are taller (price line), so the row may start below the fold
         shot("T04_06_produkt", 6, buche)
         tap(buche)
 
