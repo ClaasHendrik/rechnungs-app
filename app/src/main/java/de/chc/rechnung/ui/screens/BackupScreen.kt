@@ -181,7 +181,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     Text("Anonymisierte Kopie für den Support", fontWeight = FontWeight.Bold)
                     Text(
                         "Für die Fehlersuche: eine Kopie Ihrer Daten, in der Namen, Anschriften, Telefon, E-Mail, Bankdaten, Steuernummer, Notizen und Fotos ersetzt bzw. entfernt sind. " +
-                            "Beträge, Daten, Nummern und Produkte bleiben erhalten. Prüfen Sie bitte freie Positionstexte – was Sie dort selbst eingetippt haben, bleibt stehen.",
+                            "Beträge, Daten, Nummern und Artikel bleiben erhalten. Prüfen Sie bitte freie Positionstexte – was Sie dort selbst eingetippt haben, bleibt stehen.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     OutlinedButton(

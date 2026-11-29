@@ -309,7 +309,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     if (showProductPicker) {
         AlertDialog(
             onDismissRequest = { showProductPicker = false },
-            title = { Text("Produkt wählen") },
+            title = { Text("Artikel wählen") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     products.forEach { product ->
@@ -318,7 +318,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                             .takeUnless { AttributeFormatter.isCoveredBy(product.name, it) }.orEmpty()
                         ListItem(
                             headlineContent = { Text(product.name) },
-                            supportingContent = if (summary.isNotBlank()) ({ Text(summary) }) else null,
+                            supportingContent = { ProductPickerSupporting(product, summary) },
                             modifier = Modifier.clickable { lines.add(EditableOrderLine.fromProduct(product)); showProductPicker = false }
                         )
                         HorizontalDivider()

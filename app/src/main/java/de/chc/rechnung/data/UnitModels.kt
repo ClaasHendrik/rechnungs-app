@@ -54,7 +54,7 @@ interface UnitDao {
     @Query("SELECT COUNT(*) FROM units")
     suspend fun count(): Int
 
-    /** The unit matching [label], or a new custom COUNT-type one if none exists yet (0.7, F4: "Als Produkt speichern" from a free-text line). */
+    /** The unit matching [label], or a new custom COUNT-type one if none exists yet (0.7, F4: "Als Artikel speichern" from a free-text line). */
     suspend fun resolveOrCreate(label: String): UnitEntity {
         findByLabel(label)?.let { return it }
         val sort = nextSortOrder(UnitType.COUNT)

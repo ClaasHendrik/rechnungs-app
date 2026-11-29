@@ -569,19 +569,16 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     if (showProductPicker) {
         AlertDialog(
             onDismissRequest = { showProductPicker = false },
-            title = { Text("Produkt wählen") },
+            title = { Text("Artikel wählen") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     products.forEach { product ->
                         val values = remember(product.attributeValuesJson) { AttributeJson.decode(product.attributeValuesJson) }
                         val summary = AttributeFormatter.compactSummary(values, categories, optionsByCategory)
                             .takeUnless { AttributeFormatter.isCoveredBy(product.name, it) }.orEmpty()
-                        val summaryContent: (@Composable () -> Unit)? = if (summary.isNotBlank()) {
-                            @Composable { Text(summary) }
-                        } else null
                         ListItem(
                             headlineContent = { Text(product.name) },
-                            supportingContent = summaryContent,
+                            supportingContent = { ProductPickerSupporting(product, summary) },
                             modifier = Modifier.clickable {
                                 lines.add(EditableLine.fromProduct(product).let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it })
                                 showProductPicker = false
@@ -760,8 +757,10 @@ internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, o
     )
 }
 
+private const val SERVICE_TIP_KEY = "tip_service_line_seen"
+
 /**
- * "Als Produkt speichern" (0.7, F4): a free line (no [EditableLine.sourceProductId])
+ * "Als Artikel speichern" (0.7, F4): a free line (no [EditableLine.sourceProductId])
  * can be saved into the product catalog without changing the invoice itself —
  * the line stays a free line, unlinked, exactly as it was. Works on a draft
  * being edited; the line's current, possibly-still-being-typed values are
@@ -790,16 +789,16 @@ private fun SaveLineAsProductAction(line: EditableLine, onSaved: () -> Unit) {
         onSaved()
     }
 
-    TextButton(onClick = { showDialog = true }) { Text("Als Produkt speichern") }
+    TextButton(onClick = { showDialog = true }) { Text("Als Artikel speichern") }
 
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text("Als Produkt speichern") },
+            title = { Text("Als Artikel speichern") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (confirmOverwrite) {
-                        Text("Ein Produkt mit diesem Namen gibt es schon.", color = MaterialTheme.colorScheme.error)
+                        Text("Einen Artikel mit diesem Namen gibt es schon.", color = MaterialTheme.colorScheme.error)
                     } else {
                         Text(
                             "Die Position steht danach im Katalog und lässt sich bei der nächsten Rechnung mit zwei Tipps einfügen.",
@@ -862,6 +861,24 @@ private fun LineItemEditor(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("FREIE POSITION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                     SaveLineAsProductAction(line = line, onSaved = { savedAsProduct = true })
+                }
+                // 0.8.1 (Claas): services belong in the catalogue like goods. One-time tip, "Verstanden" hides it for good.
+                if (enabled && de.chc.rechnung.domain.PriceHints.looksLikeService(line.description)) {
+                    val tipApp = rechnungApp()
+                    val tipScope = rememberCoroutineScope()
+                    val tipSeen by tipApp.settingsRepository.uiChoice(SERVICE_TIP_KEY, "").collectAsState(initial = "1")
+                    if (tipSeen.isEmpty()) {
+                        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
+                            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    "Tipp: Leistungen wie Lieferung oder Anfahrt gehören in den Katalog, genau wie Ihre Waren. " +
+                                        "Mit „Als Artikel speichern“ legen Sie sie einmal an – beim nächsten Mal ist sie mit zwei Tipps und dem richtigen Preis da.",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                TextButton(onClick = { tipScope.launch { tipApp.settingsRepository.setUiChoice(SERVICE_TIP_KEY, "1") } }) { Text("Verstanden") }
+                            }
+                        }
+                    }
                 }
             }
             if (categories.isNotEmpty()) {

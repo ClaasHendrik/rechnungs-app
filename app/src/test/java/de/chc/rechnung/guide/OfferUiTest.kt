@@ -34,7 +34,7 @@ class OfferUiTest : GuideHarness() {
 
         scrollTo(text("Aus Katalog"))
         tap(text("Aus Katalog"))
-        waitForText("Produkt wählen")
+        waitForText("Artikel wählen")
         tap(compose.onAllNodes(hasText("Buche · ofenfertig", substring = true) and hasClickAction())[0])
 
         scrollTo(text("Angebot abschließen"))

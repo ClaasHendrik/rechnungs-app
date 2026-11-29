@@ -49,7 +49,7 @@ private val bottomItems = listOf(
     BottomItem(Screen.Offers, "Angebote", Icons.Filled.RequestQuote),
     BottomItem(Screen.Orders, "Aufträge", Icons.Filled.LocalShipping),
     BottomItem(Screen.Customers, "Kunden", Icons.Filled.People),
-    BottomItem(Screen.Products, "Produkte", Icons.Filled.Inventory2),
+    BottomItem(Screen.Products, "Artikel & Leistungen", Icons.Filled.Inventory2),
     BottomItem(Screen.Templates, "Vordrucke", Icons.Filled.GridView),
     BottomItem(Screen.Settings, "Optionen", Icons.Filled.Settings)
 )
@@ -78,7 +78,8 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                             selected = isSelected(item),
                             onClick = { go(item) },
                             icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = { androidx.compose.material3.Text(item.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) }
+                            // "Artikel & Leistungen" wraps onto two lines; the others fit on one.
+                            label = { androidx.compose.material3.Text(item.label, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) }
                         )
                     }
                 }

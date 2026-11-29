@@ -740,3 +740,27 @@ built as noted:
 - **Roll-out checklist (unchanged, Claas: "latest" before closed test):** FLAG_SECURE (still
   commented out in MainActivity), release key switch, final legal texts (IS_DRAFT=false,
   VERSION 3), support-end date confirmation.
+
+## 2026-11-29 — 0.8.1 (versionCode 708): "Artikel & Leistungen"
+
+- **Why** (Claas): users see delivery, travel etc. as something different from "what they
+  sell", but the app treats them as ordinary catalogue entries. Without a nudge they type them as
+  free lines every time or forget to charge them.
+- **Naming** (Claas: "Artikel & Leistungen"): navigation + screen title (tablet rail wraps onto
+  two lines); singular "Artikel" in all phrases ("Artikel wählen", "Als Artikel speichern",
+  "Neuer Artikel", …). Section "Weitere Positionen" → "Leistungen & Zusatzkosten (z. B.
+  Lieferung, Anfahrt)" with an explanation; empty state explains why services belong here.
+  Market standard: comparable tools use "Artikel" with a type product/service — same idea.
+- **Missing price marker**: catalogue entries at 0,00 € show "Preis noch nicht eingetragen" in
+  the catalogue and in every "Artikel wählen" picker (which now also shows the price). Not for
+  names that say they are free ("frei", "kostenlos", "gratis", "inkl."), e.g. Steven's
+  "Lieferung bis 10 km (frei)". Heuristic by name — a deliberately free item named otherwise is
+  flagged; acceptable (it is only a hint).
+- **One-time tip** on a free invoice line whose text looks like a service (Lieferung, Anfahrt,
+  Arbeitszeit, Entsorgung, Pfand, …): points to "Als Artikel speichern"; "Verstanden" hides it for
+  good (`ui_tip_service_line_seen`). Invoice editor only (offers/orders have no "Als Artikel
+  speichern" yet).
+- **Guides**: section "Was gehört in den Katalog?" in the screenshot guide (v3), business process
+  (v3), feature overview (v3), Steven's answers (v3, new section 14), test page (info block +
+  TF 27).
+- No database change.

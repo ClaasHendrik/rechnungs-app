@@ -125,7 +125,7 @@ fun ProductsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Produkte") },
+                title = { Text("Artikel & Leistungen") },
                 navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
                     de.chc.rechnung.ui.components.SortMenu(
@@ -138,7 +138,7 @@ fun ProductsScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { onOpenProduct(0L) }) { Icon(Icons.Filled.Add, contentDescription = "Weitere Position anlegen") }
+            FloatingActionButton(onClick = { onOpenProduct(0L) }) { Icon(Icons.Filled.Add, contentDescription = "Neuen Artikel anlegen") }
         }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -147,7 +147,7 @@ fun ProductsScreen(
                     Text("Preistabellen", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                     if (!matrixReady) {
                         Text(
-                            "Eine Preistabelle bildet aus 1 bis 3 Merkmalen alle Kombinationen – z. B. Sorte × Größe oder Holzart × Qualität. Jede Kombination wird ein Produkt, Sie tragen nur noch den Preis ein.",
+                            "Eine Preistabelle bildet aus 1 bis 3 Merkmalen alle Kombinationen – z. B. Sorte × Größe oder Holzart × Qualität. Jede Kombination wird ein Artikel, Sie tragen nur noch den Preis ein.",
                             style = MaterialTheme.typography.bodySmall
                         )
                     } else {
@@ -234,15 +234,15 @@ fun ProductsScreen(
             item {
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Weitere Positionen", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                    Text("Leistungen & Zusatzkosten (z. B. Lieferung, Anfahrt)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Alles außerhalb der Preistabellen, z. B. Lieferung, Anfahrt, Arbeitszeit — mit + anlegen.",
+                        "Alles, was Sie regelmäßig berechnen und nicht in einer Preistabelle steht – auch Lieferung, Anfahrt, Arbeitszeit, Entsorgung oder Pfand. Einmal mit + anlegen, dann mit einem Tipp auf jede Rechnung, immer zum gleichen Preis.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
             if (otherProducts.isEmpty()) {
-                item { Text("Noch keine weiteren Positionen.", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium) }
+                item { Text("Noch keine Leistungen angelegt. Tipp: Legen Sie Lieferung, Anfahrt & Co. hier an, statt sie jedes Mal als freie Zeile zu tippen – so vergessen Sie nichts und der Preis stimmt immer.", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium) }
             } else {
                 items(otherProducts, key = { "o-${it.id}" }) { product ->
                     ProductListRow(product, categories, optionsByCategory, product.id == selectedId, onClick = { onOpenProduct(product.id) }, onDuplicate = { onOpenProduct(-product.id) })
@@ -280,10 +280,15 @@ private fun ProductListRow(
     ListItem(
         headlineContent = { Text(product.name) },
         supportingContent = {
-            Text(
-                listOf("${eurFmt.format(product.defaultUnitPriceNet)} netto / ${product.unit}", product.defaultTaxRate.label, summary)
-                    .filter { it.isNotBlank() }.joinToString(" · ")
-            )
+            Column {
+                Text(
+                    listOf("${eurFmt.format(product.defaultUnitPriceNet)} netto / ${product.unit}", product.defaultTaxRate.label, summary)
+                        .filter { it.isNotBlank() }.joinToString(" · ")
+                )
+                if (de.chc.rechnung.domain.PriceHints.missingPrice(product)) {
+                    Text("Preis noch nicht eingetragen", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+                }
+            }
         },
         trailingContent = {
             Box {
@@ -518,7 +523,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (productId > 0L) "Produkt bearbeiten" else "Neues Produkt") },
+                title = { Text(if (productId > 0L) "Artikel bearbeiten" else "Neuer Artikel") },
                 navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
             )
         }
@@ -630,7 +635,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 )
             } else {
                 Text(
-                    "Noch keine Merkmale/Kategorien angelegt (z. B. Holzart, Stücklänge) — über das Regler-Symbol oben rechts auf der Produktliste erreichbar.",
+                    "Noch keine Merkmale/Kategorien angelegt (z. B. Holzart, Stücklänge) — über das Regler-Symbol oben rechts auf der Artikelliste erreichbar.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -654,7 +659,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Produkt löschen")
+                    Text("Artikel löschen")
                 }
             }
         }
@@ -696,4 +701,15 @@ fun TaxRateDropdown(selected: TaxRateType, onSelected: (TaxRateType) -> Unit) {
         onSelect = onSelected,
         modifier = Modifier.fillMaxWidth()
     )
+}
+
+/** Second line in the "Artikel wählen" pickers: attributes, net price, and a warning for a missing price (0.8.1). */
+@Composable
+fun ProductPickerSupporting(product: Product, summary: String) {
+    Column {
+        Text(listOf(summary, "${eurFmt.format(product.defaultUnitPriceNet)} / ${product.unit}").filter { it.isNotBlank() }.joinToString(" · "))
+        if (de.chc.rechnung.domain.PriceHints.missingPrice(product)) {
+            Text("Preis noch nicht eingetragen", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+        }
+    }
 }

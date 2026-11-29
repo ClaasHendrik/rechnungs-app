@@ -3,6 +3,7 @@ package de.chc.rechnung.guide
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.data.Order
 import de.chc.rechnung.data.OrderLineItem
@@ -59,5 +60,37 @@ class R080LieferscheinTest : GuideHarness() {
         tap(compose.onAllNodes(hasText("TEST Maria Beispiel", substring = true) and hasClickAction())[0])
         waitForText("Lieferschein")
         shot("R80_04_lieferschein_knopf", 1, text("Lieferschein"))
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB80)
+class R081ArtikelTest : GuideHarness() {
+    @Test fun artikel() {
+        seedBase()
+        runBlocking { de.chc.rechnung.domain.Lieferzonen.migrate(app.database); GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA) }
+        startApp()
+        tap(rail("Artikel & Leistungen"))
+        waitFor(hasContentDescription("Neuen Artikel anlegen"))
+        compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0]
+            .performScrollToNode(hasText("Lieferung bis 25 km"))
+        compose.waitForIdle()
+        shot("R81_01_artikel_leistungen", 1, text("Leistungen & Zusatzkosten (z. B. Lieferung, Anfahrt)"))
+        tap(rail("Rechnungen"))
+        waitFor(hasContentDescription("Neue Rechnung")); tap(desc("Neue Rechnung"))
+        waitFor(hasText("Kunde"))
+        tap(compose.onAllNodes(hasText("Kunde") and hasClickAction())[0])
+        waitForText("TEST Maria Beispiel")
+        tap(compose.onAllNodes(hasText("TEST Maria Beispiel") and hasClickAction()).let { it[it.fetchSemanticsNodes().size - 1] })
+        scrollTo(text("Aus Katalog")); tap(text("Aus Katalog"))
+        waitForText("Artikel wählen")
+        scrollTo(text("Lieferung bis 25 km"))
+        shot("R81_02_artikel_waehlen", 1, text("Preis noch nicht eingetragen"))
+        tap(text("Abbrechen"))
+        scrollTo(text("Frei")); tap(text("Frei"))
+        waitFor(hasText("Beschreibung"))
+        type(field("Beschreibung"), "Lieferung 20 km")
+        waitForText("Tipp: Leistungen wie Lieferung", substring = true)
+        scrollTo(text("Verstanden"))
+        shot("R81_03_tipp_freie_zeile", 1, text("Als Artikel speichern"))
     }
 }

@@ -84,7 +84,7 @@ fun BasisdatenScreen(
             Text("Preistabellen", fontWeight = FontWeight.Bold)
             Text(
                 "Eine Preistabelle bildet aus 1 bis 3 Merkmalen alle Kombinationen – z. B. Holzart × Qualität oder Sorte × Größe. " +
-                    "Jede Kombination wird ein Eintrag in der Preisliste (Produkte), dem Sie dort einen Preis geben.",
+                    "Jede Kombination wird ein Eintrag in der Preisliste (Artikel & Leistungen), dem Sie dort einen Preis geben.",
                 style = MaterialTheme.typography.bodySmall
             )
             if (groups.isEmpty()) Text("Noch keine Preistabelle.", style = MaterialTheme.typography.bodyMedium)
@@ -108,10 +108,10 @@ fun BasisdatenScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { newTable = true }) { Text("Neue Preistabelle") }
-                Button(onClick = onOpenProducts, enabled = groups.isNotEmpty()) { Text("Preise unter Produkte eintragen") }
+                Button(onClick = onOpenProducts, enabled = groups.isNotEmpty()) { Text("Preise unter Artikel & Leistungen eintragen") }
             }
             Text(
-                "Die Preisliste unter „Produkte“ passt sich automatisch an: neue Einträge erscheinen dort sofort, umbenannte werden umbenannt, gelöschte verschwinden. Bereits eingetragene Preise bleiben erhalten.",
+                "Die Preisliste unter „Artikel & Leistungen“ passt sich automatisch an: neue Einträge erscheinen dort sofort, umbenannte werden umbenannt, gelöschte verschwinden. Bereits eingetragene Preise bleiben erhalten.",
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -240,7 +240,7 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Text(
-                        "Die passenden Einträge unter Produkte werden automatisch mit umbenannt; ihre Preise bleiben erhalten.",
+                        "Die passenden Einträge unter Artikel & Leistungen werden automatisch mit umbenannt; ihre Preise bleiben erhalten.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

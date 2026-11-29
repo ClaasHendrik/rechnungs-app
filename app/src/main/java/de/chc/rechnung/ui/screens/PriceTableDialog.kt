@@ -50,7 +50,7 @@ fun PriceTableDialog(existing: PriceMatrixGroup? = null, prefill: PriceMatrixGro
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Eine Preistabelle bildet aus 1 bis 3 Merkmalen alle Kombinationen – z. B. Sorte × Größe. Jede Kombination wird ein Produkt, Sie tragen nur noch den Preis ein.",
+                    "Eine Preistabelle bildet aus 1 bis 3 Merkmalen alle Kombinationen – z. B. Sorte × Größe. Jede Kombination wird ein Artikel, Sie tragen nur noch den Preis ein.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 OutlinedTextField(value = name, onValueChange = { name = it; problem = null }, label = { Text("Name der Tabelle") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -85,7 +85,7 @@ fun PriceTableDialog(existing: PriceMatrixGroup? = null, prefill: PriceMatrixGro
                         }) { Text("Anlegen") }
                     }
                     Text(
-                        "Die Einträge eines Merkmals (z. B. Buche, Eiche) pflegen Sie danach unter Produkte → Merkmale. Ein Merkmal gehört immer nur zu einer Preistabelle.",
+                        "Die Einträge eines Merkmals (z. B. Buche, Eiche) pflegen Sie danach unter Artikel & Leistungen → Merkmale. Ein Merkmal gehört immer nur zu einer Preistabelle.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 } else {

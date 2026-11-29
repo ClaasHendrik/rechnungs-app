@@ -65,7 +65,7 @@ fun CategoriesScreen(onBack: () -> Unit) {
             ) {
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "Noch keine Merkmale/Kategorien angelegt. Kategorien beschreiben, wodurch sich Ihre Produkte unterscheiden — z. B. \"Holzart\", \"Trocknungsgrad\" oder \"Stücklänge\". Sie sind jederzeit änderbar.",
+                    "Noch keine Merkmale/Kategorien angelegt. Kategorien beschreiben, wodurch sich Ihre Artikel unterscheiden — z. B. \"Holzart\", \"Trocknungsgrad\" oder \"Stücklänge\". Sie sind jederzeit änderbar.",
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -149,7 +149,7 @@ fun CategoriesScreen(onBack: () -> Unit) {
                             groups == null -> Text("Wird geprüft …", style = MaterialTheme.typography.bodySmall)
                             usage == null -> Text("Wird gezählt …", style = MaterialTheme.typography.bodySmall)
                             usage!!.total > 0 -> Text(
-                                "Wird noch verwendet von ${usage!!.products} Produkt(en)" +
+                                "Wird noch verwendet von ${usage!!.products} Artikel(n)" +
                                     (if (usage!!.invoiceLines > 0) " und ${usage!!.invoiceLines} Rechnungsposition(en)" else "") +
                                     " — dort verschwindet der gespeicherte Wert danach ersatzlos aus der Anzeige.",
                                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall
@@ -256,7 +256,7 @@ private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDele
                 when {
                     u == null -> Text("Wird gezählt …", style = MaterialTheme.typography.bodySmall)
                     u.total > 0 -> Text(
-                        "Wird noch verwendet von ${u.products} Produkt(en)" +
+                        "Wird noch verwendet von ${u.products} Artikel(n)" +
                             (if (u.invoiceLines > 0) " und ${u.invoiceLines} Rechnungsposition(en)" else "") +
                             " — dort verschwindet der gespeicherte Wert danach ersatzlos aus der Anzeige.",
                         color = MaterialTheme.colorScheme.error

@@ -116,7 +116,7 @@ class StevenLieferzonenTest : GuideHarness() {
         seedBase()
         runBlocking { de.chc.rechnung.domain.Lieferzonen.migrate(app.database) }
         startApp()
-        tap(rail("Produkte")); waitForText("Preistabellen")
+        tap(rail("Artikel & Leistungen")); waitForText("Preistabellen")
         // The product list is lazy: scroll the list itself until the zone products are composed.
         compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0]
             .performScrollToNode(hasText("Lieferung über 50 km", substring = true))
@@ -147,7 +147,7 @@ class StevenPreistabelleTest : GuideHarness() {
         seedBase()
         runBlocking { de.chc.rechnung.domain.Lieferzonen.migrate(app.database) }
         startApp()
-        tap(rail("Produkte")); waitForText("Preistabellen")
+        tap(rail("Artikel & Leistungen")); waitForText("Preistabellen")
         waitForText("Brennholz · € je Ster", substring = true)
         Thread.sleep(300); compose.waitForIdle()
         shot("ST13_preistabelle", 1, text("Brennholz · € je Ster", substring = true))

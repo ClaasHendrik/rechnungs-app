@@ -110,7 +110,7 @@ fun HomeScreen(
 
                 // 5 · Module teaser
                 Text(
-                    "Mehr Auswertungen (Verläufe, Vergleiche, Kunden und Produkte): Modul „Auswertungen“ – in Entwicklung.",
+                    "Mehr Auswertungen (Verläufe, Vergleiche, Kunden und Artikel): Modul „Auswertungen“ – in Entwicklung.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
@@ -230,7 +230,7 @@ private fun GettingStarted(onDone: () -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("So fangen Sie an", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text("1. Optionen: eigene Firmendaten, Steuernummer und Bankverbindung eintragen.", style = MaterialTheme.typography.bodyMedium)
-            Text("2. Produkte: Ihre Preisliste anlegen.", style = MaterialTheme.typography.bodyMedium)
+            Text("2. Artikel & Leistungen: Ihre Preisliste anlegen – auch Lieferung, Anfahrt & Co.", style = MaterialTheme.typography.bodyMedium)
             Text("3. Kunden anlegen und die erste Rechnung schreiben – zum Üben mit Kunden, deren Name mit „TEST“ beginnt.", style = MaterialTheme.typography.bodyMedium)
             Text("4. Optionen → Datensicherung einrichten.", style = MaterialTheme.typography.bodyMedium)
             if (canOfferSample) {

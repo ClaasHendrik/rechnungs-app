@@ -165,7 +165,7 @@ fun LegalScreen(onBack: () -> Unit, onOpenDoc: (String) -> Unit) {
 
 val SHORTCUT_HELP = listOf(
     "Strg + S" to "Speichern",
-    "Strg + N" to "Neu (Rechnung, Kunde, Produkt – je nach Liste)",
+    "Strg + N" to "Neu (Rechnung, Kunde, Artikel – je nach Liste)",
     "Strg + P" to "Vorschau / Drucken",
     "Strg + F" to "Suchen",
     "Esc" to "Zurück / Detail schließen",

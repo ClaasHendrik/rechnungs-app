@@ -28,7 +28,7 @@ class Feature07PriceMatrixShotTest : GuideHarness() {
         seedBase()
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
-        tap(rail("Produkte"))
+        tap(rail("Artikel & Leistungen"))
         waitForText("Preistabellen")
         shot("F07_01_preismatrix")
     }
@@ -44,9 +44,9 @@ class Feature07UnitPickerShotTest : GuideHarness() {
         seedBase()
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
-        tap(rail("Produkte"))
+        tap(rail("Artikel & Leistungen"))
         waitForText("Preistabellen")
-        tap(desc("Weitere Position anlegen"))
+        tap(desc("Neuen Artikel anlegen"))
         waitForText("Einheit")
         type(field("Bezeichnung"), "Anfahrt")
         shot("F07_02_einheit_chips")
@@ -79,8 +79,8 @@ class Feature07SaveLineAsProductShotTest : GuideHarness() {
         waitForText("TEST Maria Beispiel", substring = true)
         tap(compose.onAllNodes(hasText("TEST Maria Beispiel", substring = true) and hasClickAction())[0])
         waitForText("Sägen vor Ort", substring = true)
-        waitForText("Als Produkt speichern")
-        shot("F07_04_freie_position", 1, text("Als Produkt speichern"))
+        waitForText("Als Artikel speichern")
+        shot("F07_04_freie_position", 1, text("Als Artikel speichern"))
         check(draftId > 0)
     }
 }
