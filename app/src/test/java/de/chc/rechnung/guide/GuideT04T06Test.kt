@@ -64,7 +64,7 @@ class GuideT04Test : GuideHarness() {
         // 8: total + tax line (§ 19).
         val gesamt = text("Gesamt:", substring = true)
         scrollTo(text("Entwurf speichern (noch keine Nummer)"))
-        shot("T04_08_gesamt", 8, gesamt, text("Steuer: steuerfrei", substring = true))
+        shot("T04_08_gesamt", 8, gesamt, text("Kleinunternehmer nach § 19 UStG", substring = true))
 
         // 9: save draft (outlined button; the filled one below would finalize).
         scrollTo(text("Rechnung abschließen (Nummer vergeben)"))

@@ -20,14 +20,15 @@ object PriceMatrixGroups {
         val categories = db.attributeCategoryDao().getAll()
         val wood = CatalogCategories.find(categories, CatalogCategories.WOOD_TYPE) ?: return null
         val quality = CatalogCategories.find(categories, CatalogCategories.QUALITY) ?: return null
-        val delivery = CatalogCategories.find(categories, CatalogCategories.DELIVERY_OPTION) ?: return null
+        // Optional since 0.7.1: new setups price delivery as its own line (see Lieferzonen).
+        val delivery = CatalogCategories.find(categories, CatalogCategories.DELIVERY_OPTION)
 
         db.priceMatrixGroupDao().getAll().firstOrNull { it.axis0CategoryId == wood.id }?.let { return it }
 
         val unit = db.unitDao().findByLabel("Ster") ?: db.unitDao().getAll().firstOrNull() ?: return null
         val group = PriceMatrixGroup(
             name = "Brennholz", unitId = unit.id, defaultTaxRate = TaxRateType.REDUCED,
-            axis0CategoryId = wood.id, axis1CategoryId = quality.id, axis2CategoryId = delivery.id,
+            axis0CategoryId = wood.id, axis1CategoryId = quality.id, axis2CategoryId = delivery?.id,
             sortOrder = db.priceMatrixGroupDao().nextSortOrder()
         )
         val id = db.priceMatrixGroupDao().upsert(group)

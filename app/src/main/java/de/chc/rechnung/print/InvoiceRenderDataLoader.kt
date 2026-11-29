@@ -50,6 +50,7 @@ object InvoiceRenderDataLoader {
             attributeCategories = categories,
             attributeOptionsByCategory = optionsByCategory,
             paymentType = invoice.paymentType,
+            paymentTerms = invoice.paymentTerms,
             installmentCount = invoice.installmentCount,
             installmentInterval = invoice.installmentInterval,
             firstDueDate = invoice.firstDueDate,

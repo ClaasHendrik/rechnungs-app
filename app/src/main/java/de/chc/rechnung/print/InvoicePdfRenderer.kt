@@ -51,6 +51,8 @@ data class InvoiceRenderData(
     val attributeCategories: List<AttributeCategory> = emptyList(),
     val attributeOptionsByCategory: Map<Long, List<AttributeOption>> = emptyMap(),
     val paymentType: de.chc.rechnung.data.PaymentType = de.chc.rechnung.data.PaymentType.TRANSFER,
+    /** Zahlungsziel (0.7.1); anything but DAYS prints its own sentence and ignores the due date. */
+    val paymentTerms: de.chc.rechnung.data.PaymentTerms = de.chc.rechnung.data.PaymentTerms.DAYS,
     val installmentCount: Int = 1,
     val installmentInterval: de.chc.rechnung.data.InstallmentInterval = de.chc.rechnung.data.InstallmentInterval.MONTHLY,
     /** Null = invoiceDate + paymentTermsDays (invoices from before the field existed, test prints). */
@@ -386,7 +388,10 @@ object InvoicePdfRenderer {
         var y = startY
         val due = data.effectiveFirstDue
         val lines = mutableListOf<String>()
-        if (data.installmentCount > 1) {
+        val special = termsSentence(data)
+        if (special != null) {
+            lines += special
+        } else if (data.installmentCount > 1) {
             lines += "Zahlbar in ${data.installmentCount} ${data.installmentInterval.adjective} Raten (${data.paymentType.printed}):"
             schedule(data, gross).forEach { lines += "${it.number}. Rate: ${eurFmt.format(it.amount)} fällig am ${it.dueDate.format(dateFmt)}" }
         } else {
@@ -652,13 +657,21 @@ object InvoicePdfRenderer {
     private fun schedule(data: InvoiceRenderData, gross: java.math.BigDecimal) =
         de.chc.rechnung.domain.InstallmentPlan.schedule(gross, data.installmentCount, data.installmentInterval, data.effectiveFirstDue)
 
+    /** The sentence for a Zahlungsziel other than "in X Tagen", or null for DAYS. */
+    private fun termsSentence(data: InvoiceRenderData): String? = when (data.paymentTerms) {
+        de.chc.rechnung.data.PaymentTerms.DAYS -> null
+        de.chc.rechnung.data.PaymentTerms.IMMEDIATE -> "Zahlbar sofort ohne Abzug."
+        de.chc.rechnung.data.PaymentTerms.ON_RECEIPT -> "Zahlbar nach Erhalt der Rechnung ohne Abzug."
+        de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY -> "Betrag bar erhalten."
+    }
+
     private fun paymentHeadline(data: InvoiceRenderData): String =
-        if (data.installmentCount <= 1) "Zahlbar bis zum ${data.effectiveFirstDue.format(dateFmt)} ohne Abzug. Zahlungsart: ${data.paymentType.printed}."
+        termsSentence(data) ?: if (data.installmentCount <= 1) "Zahlbar bis zum ${data.effectiveFirstDue.format(dateFmt)} ohne Abzug. Zahlungsart: ${data.paymentType.printed}."
         else "Zahlbar in ${data.installmentCount} ${data.installmentInterval.adjective} Raten. Zahlungsart: ${data.paymentType.printed}."
 
     /** Plain multi-line text (overlay mode prints it at the calibrated PAYMENT_TERMS position). */
     private fun paymentTermsText(data: InvoiceRenderData, gross: java.math.BigDecimal): String {
-        if (data.installmentCount <= 1) return paymentHeadline(data)
+        if (data.installmentCount <= 1 || data.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS) return paymentHeadline(data)
         val rates = schedule(data, gross).joinToString("\n") { "${it.number}. Rate: ${eurFmt.format(it.amount)} fällig am ${it.dueDate.format(dateFmt)}" }
         return paymentHeadline(data) + "\n" + rates
     }

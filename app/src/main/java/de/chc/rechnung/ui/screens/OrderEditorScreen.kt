@@ -354,6 +354,9 @@ internal fun OrderLineItemEditor(
     onRemove: () -> Unit
 ) {
     var showAttributeEditor by remember { mutableStateOf(false) }
+    // 0.7.1 (Steven): under § 19 say so instead of offering tax rates (offers and orders share this card).
+    val kleinunternehmer by de.chc.rechnung.ui.rechnungApp().settingsRepository.settingsFlow
+        .map { it.isKleinunternehmer }.collectAsState(initial = true)
     val attributeSummary = remember(line.attributeValues, categories, optionsByCategory) {
         AttributeFormatter.compactSummary(line.attributeValues, categories, optionsByCategory)
     }
@@ -379,13 +382,16 @@ internal fun OrderLineItemEditor(
                 OutlinedTextField(value = line.unit, onValueChange = { onChange(line.copy(unit = it)) }, label = { Text("Einheit") }, modifier = Modifier.weight(1f))
             }
             OutlinedTextField(
-                value = line.unitPriceNet, onValueChange = { onChange(line.copy(unitPriceNet = it)) }, label = { Text("Preis je Einheit (€)") },
+                value = line.unitPriceNet, onValueChange = { onChange(line.copy(unitPriceNet = it)) }, label = { Text(if (kleinunternehmer) "Preis je Einheit (€) – ohne USt (§ 19 UStG)" else "Preis netto (€) – zzgl. ${(line.taxRateType.rate * 100).toInt()} % USt") },
                 isError = line.unitPriceNet.isNotBlank() && Amounts.parse(line.unitPriceNet) == null,
                 supportingText = Amounts.recognisedHint(line.unitPriceNet, asEuro = true)?.let { { Text(it) } },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth()
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                SelectField(
+                if (kleinunternehmer) Text(
+                    "Keine Umsatzsteuer – Kleinunternehmer nach § 19 UStG",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f)
+                ) else SelectField(
                     label = "Steuersatz", options = TaxRateType.values().toList(), selected = line.taxRateType,
                     optionLabel = { it.label }, onSelect = { onChange(line.copy(taxRateType = it)) }, modifier = Modifier.weight(1f)
                 )

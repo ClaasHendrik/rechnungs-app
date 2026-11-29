@@ -132,7 +132,12 @@ fun InvoicePreviewScreen(
                 title = { Text(renderData?.let { if (it.isDraft) "Vorschau Entwurf" else "${it.title} ${it.invoiceNumberOrDraftLabel}" } ?: "Vorschau") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
-                    IconButton(onClick = { print() }) { Icon(Icons.Filled.Print, contentDescription = "Drucken") }
+                    // 0.7.1: a labelled button instead of a bare icon (Steven: "more direct print option").
+                    TextButton(onClick = { print() }) {
+                        Icon(Icons.Filled.Print, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Drucken")
+                    }
                     IconButton(onClick = {
                         scope.launch {
                             val (data, document) = pdfFor() ?: return@launch
@@ -608,7 +613,10 @@ private fun InvoicePageView(image: androidx.compose.ui.graphics.ImageBitmap?) {
         shadowElevation = 3.dp,
         modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().aspectRatio(ratio)
     ) {
-        if (image != null) androidx.compose.foundation.Image(image, contentDescription = "Rechnung als Seite", modifier = Modifier.fillMaxSize())
+        // 0.7.1: pinch to zoom, double tap for 2.5×.
+        if (image != null) de.chc.rechnung.ui.components.ZoomableBox(Modifier.fillMaxSize()) {
+            androidx.compose.foundation.Image(image, contentDescription = "Rechnung als Seite", modifier = Modifier.fillMaxSize())
+        }
         else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     }
 }

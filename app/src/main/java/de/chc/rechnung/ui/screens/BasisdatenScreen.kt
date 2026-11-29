@@ -53,9 +53,13 @@ fun BasisdatenScreen(
     val allOptions by app.database.attributeOptionDao().observeAll().collectAsState(initial = emptyList())
     val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
     // Keep the price list in step whenever the catalogs change (also when they were edited elsewhere, e.g. under Merkmale).
+    // 0.7.1: whether the price table still has Lieferart as an axis (only before the Lieferzonen conversion).
+    var usesDelivery by remember { mutableStateOf(false) }
     LaunchedEffect(allOptions, categories) {
         PriceMatrixGroups.ensureBrennholz(app.database)
         PriceMatrix.syncAll(app.database)
+        val delivery = CatalogCategories.find(categories, CatalogCategories.DELIVERY_OPTION)
+        usesDelivery = delivery != null && app.database.priceMatrixGroupDao().getAll().any { it.axis2CategoryId == delivery.id || it.axis1CategoryId == delivery.id }
     }
 
     fun countFor(name: String): Int {
@@ -66,17 +70,17 @@ fun BasisdatenScreen(
     val woodCount = countFor(CatalogCategories.WOOD_TYPE)
     val qualityCount = countFor(CatalogCategories.QUALITY)
     val deliveryCount = countFor(CatalogCategories.DELIVERY_OPTION)
-    val combinations = woodCount * qualityCount * deliveryCount
-    val missingPrices = remember(products, categories, allOptions) {
+    val combinations = woodCount * qualityCount * (if (usesDelivery) deliveryCount else 1)
+    val missingPrices = remember(products, categories, allOptions, usesDelivery) {
         val wood = CatalogCategories.find(categories, CatalogCategories.WOOD_TYPE)
         val quality = CatalogCategories.find(categories, CatalogCategories.QUALITY)
         val delivery = CatalogCategories.find(categories, CatalogCategories.DELIVERY_OPTION)
-        if (wood == null || quality == null || delivery == null) 0 else {
+        if (wood == null || quality == null) 0 else {
             fun hasAllThree(p: Product): Boolean {
                 val values = AttributeJson.decode(p.attributeValuesJson)
                 return values[wood.id] is AttributeValue.SelectOption &&
                     values[quality.id] is AttributeValue.SelectOption &&
-                    values[delivery.id] is AttributeValue.SelectOption
+                    (!usesDelivery || delivery == null || values[delivery.id] is AttributeValue.SelectOption)
             }
             products.count { hasAllThree(it) && it.defaultUnitPriceNet <= 0.0 }
         }
@@ -104,17 +108,18 @@ fun BasisdatenScreen(
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Preismatrix", fontWeight = FontWeight.Bold)
             Text(
-                "Jede Kombination aus Holzart × Qualität × Lieferart wird zu einem eigenen Eintrag in der Preisliste (Produkte), dem Sie dort einen Preis geben.",
+                if (usesDelivery) "Jede Kombination aus Holzart × Qualität × Lieferart wird zu einem eigenen Eintrag in der Preisliste (Produkte), dem Sie dort einen Preis geben."
+                else "Jede Kombination aus Holzart × Qualität wird zu einem eigenen Eintrag in der Preisliste (Produkte). Die Lieferung berechnen Sie als eigene Position nach Entfernung (Produkte: „Lieferung bis … km“).",
                 style = MaterialTheme.typography.bodySmall
             )
             HubCard("Holzarten", entriesLabel(woodCount)) { onOpenCatalog(CatalogCategories.WOOD_TYPE) }
             HubCard("Qualitäten", entriesLabel(qualityCount)) { onOpenCatalog(CatalogCategories.QUALITY) }
-            HubCard("Lieferarten", entriesLabel(deliveryCount)) { onOpenCatalog(CatalogCategories.DELIVERY_OPTION) }
+            if (usesDelivery) HubCard("Lieferarten", entriesLabel(deliveryCount)) { onOpenCatalog(CatalogCategories.DELIVERY_OPTION) }
 
             Card {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        if (combinations > 0) "$woodCount × $qualityCount × $deliveryCount = $combinations Kombinationen"
+                        if (combinations > 0) (if (usesDelivery) "$woodCount × $qualityCount × $deliveryCount" else "$woodCount × $qualityCount") + " = $combinations Kombinationen"
                         else "Für die Preismatrix braucht jede der drei Listen mindestens einen Eintrag.",
                         style = MaterialTheme.typography.bodyMedium
                     )

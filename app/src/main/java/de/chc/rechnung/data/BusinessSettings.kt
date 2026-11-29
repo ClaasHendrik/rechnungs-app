@@ -43,6 +43,13 @@ data class BusinessSettings(
     val bankName: String = "",
     val isKleinunternehmer: Boolean = true,
     val defaultPaymentTermsDays: Int = 14,
+    /** Default Zahlungsziel of a new invoice (0.7.1). */
+    val defaultPaymentTerms: PaymentTerms = PaymentTerms.DAYS,
+    /**
+     * 0.7.1: prices are entered including VAT by default ("Brutto"); off = entered plus VAT ("Netto").
+     * Only matters without the Kleinunternehmer rule. Stored prices stay net either way.
+     */
+    val pricesIncludeVat: Boolean = true,
     /** Legacy (≤ 0.5.0): free prefix. No longer used for new numbers, kept so old backups still load. */
     val invoiceNumberPrefix: String = "",
     /**
@@ -117,6 +124,8 @@ class BusinessSettingsRepository(private val context: Context) {
         val bankName = stringPreferencesKey("bankName")
         val isKleinunternehmer = booleanPreferencesKey("isKleinunternehmer")
         val defaultPaymentTermsDays = intPreferencesKey("defaultPaymentTermsDays")
+        val defaultPaymentTerms = stringPreferencesKey("defaultPaymentTerms")
+        val pricesIncludeVat = booleanPreferencesKey("pricesIncludeVat")
         val invoiceNumberPrefix = stringPreferencesKey("invoiceNumberPrefix")
         val nextInvoiceSequence = intPreferencesKey("nextInvoiceSequence")
         val invoiceNumberDigits = intPreferencesKey("invoiceNumberDigits")
@@ -155,6 +164,8 @@ class BusinessSettingsRepository(private val context: Context) {
             bankName = prefs[Keys.bankName] ?: "",
             isKleinunternehmer = prefs[Keys.isKleinunternehmer] ?: true,
             defaultPaymentTermsDays = prefs[Keys.defaultPaymentTermsDays] ?: 14,
+            defaultPaymentTerms = PaymentTerms.parse(prefs[Keys.defaultPaymentTerms]),
+            pricesIncludeVat = prefs[Keys.pricesIncludeVat] ?: true,
             invoiceNumberPrefix = prefs[Keys.invoiceNumberPrefix] ?: "",
             nextInvoiceSequence = prefs[Keys.nextInvoiceSequence] ?: 1,
             invoiceNumberDigits = prefs[Keys.invoiceNumberDigits] ?: 4,
@@ -190,6 +201,8 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.bankName] = settings.bankName
             prefs[Keys.isKleinunternehmer] = settings.isKleinunternehmer
             prefs[Keys.defaultPaymentTermsDays] = settings.defaultPaymentTermsDays
+            prefs[Keys.defaultPaymentTerms] = settings.defaultPaymentTerms.name
+            prefs[Keys.pricesIncludeVat] = settings.pricesIncludeVat
             prefs[Keys.invoiceNumberPrefix] = settings.invoiceNumberPrefix
             prefs[Keys.nextInvoiceSequence] = settings.nextInvoiceSequence
             prefs[Keys.invoiceNumberDigits] = settings.invoiceNumberDigits

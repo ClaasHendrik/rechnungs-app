@@ -94,11 +94,24 @@ private data class EditableLine(
     }
 }
 
+/** A stored unit price as text: 2 decimals, or up to 4 when the price came from a gross entry (0.7.1). */
+internal fun formatUnitPrice(value: Double): String {
+    val four = String.format(Locale.GERMANY, "%.4f", value)
+    return if (four.endsWith("00")) four.dropLast(2) else four.trimEnd('0')
+}
+
+/** The line switched to gross entry, its gross price derived from the stored net price (0.7.1 default). */
+private fun EditableLine.asGrossEntry(kleinunternehmer: Boolean): EditableLine {
+    if (kleinunternehmer) return this
+    val gross = TaxCalculator.grossFromNet(BigDecimal.valueOf(Amounts.parseOrZero(unitPriceNet)), taxRateType, false)
+    return copy(priceEntryMode = PriceEntryMode.GROSS, grossPriceText = String.format(Locale.GERMANY, "%.2f", gross))
+}
+
 private fun InvoiceLineItem.toEditable() = EditableLine(
     description = description,
     quantity = formatQty(quantity),
     unit = unit,
-    unitPriceNet = String.format(Locale.GERMANY, "%.2f", unitPriceNet),
+    unitPriceNet = formatUnitPrice(unitPriceNet),
     taxRateType = taxRateType,
     attributeValues = AttributeJson.decode(attributeValuesJson),
     sourceProductId = sourceProductId
@@ -132,6 +145,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     var firstDueDate by remember { mutableStateOf(LocalDate.now().plusDays(14)) }
     var firstDueTouched by remember { mutableStateOf(false) }
     var paymentType by remember { mutableStateOf(PaymentType.TRANSFER) }
+    var paymentTerms by remember { mutableStateOf(de.chc.rechnung.data.PaymentTerms.DAYS) }
     var installmentCount by remember { mutableIntStateOf(1) }
     var installmentInterval by remember { mutableStateOf(InstallmentInterval.MONTHLY) }
     var discountPercent by remember { mutableIntStateOf(0) }
@@ -172,6 +186,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 firstDueDate = invoice.firstDue()
                 firstDueTouched = true
                 paymentType = invoice.paymentType
+                paymentTerms = invoice.paymentTerms
                 installmentCount = invoice.installmentCount
                 installmentInterval = invoice.installmentInterval
                 discountPercent = invoice.discountPercent
@@ -186,12 +201,15 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 notes = invoice.notes
                 kleinunternehmerAtIssue = invoice.kleinunternehmerAtIssue
                 lines.clear()
-                lines.addAll(items.map { it.toEditable() })
+                val st = app.settingsRepository.settingsFlow.first()
+                lines.addAll(items.map { it.toEditable().let { l -> if (st.pricesIncludeVat) l.asGrossEntry(st.isKleinunternehmer) else l } })
             }
         } else {
             val settings = app.settingsRepository.settingsFlow.first()
             defaultTermsDays = settings.defaultPaymentTermsDays
-            firstDueDate = invoiceDate.plusDays(settings.defaultPaymentTermsDays.toLong())
+            paymentTerms = settings.defaultPaymentTerms
+            if (paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY) paymentType = PaymentType.CASH
+            firstDueDate = if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) invoiceDate.plusDays(settings.defaultPaymentTermsDays.toLong()) else invoiceDate
             kleinunternehmerAtIssue = settings.isKleinunternehmer
             templateId = app.database.invoiceTemplateDao().getDefault()?.id
                 ?: app.database.invoiceTemplateDao().observeAll().first().firstOrNull()?.id
@@ -215,8 +233,10 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             // Kept in step with the explicit due date for anything that still reads the day count.
             paymentTermsDays = java.time.temporal.ChronoUnit.DAYS.between(invoiceDate, firstDueDate).toInt().coerceAtLeast(0),
             status = InvoiceStatus.DRAFT,
-            paymentType = paymentType, installmentCount = installmentCount,
-            installmentInterval = installmentInterval, firstDueDate = firstDueDate,
+            paymentType = paymentType, paymentTerms = paymentTerms,
+            installmentCount = if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) installmentCount else 1,
+            installmentInterval = installmentInterval,
+            firstDueDate = if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) firstDueDate else invoiceDate,
             kleinunternehmerAtIssue = businessSettings.isKleinunternehmer, discountPercent = discountPercent,
             taxRelevant = taxRelevant,
             deliveryAddressEnabled = deliveryAddressEnabled,
@@ -251,7 +271,11 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
                     if (savedId != 0L) {
-                        IconButton(onClick = { onPreview(savedId) }) { Icon(Icons.Filled.Visibility, contentDescription = "Vorschau") }
+                        TextButton(onClick = { onPreview(savedId) }) {
+                            Icon(Icons.Filled.Visibility, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Vorschau")
+                        }
                     }
                 }
             )
@@ -271,13 +295,6 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
 
             CustomerPicker(customers, customerId, enabled = isEditable, onCreateNew = { showQuickCustomer = true }) { id ->
                 customerId = id
-                // Default a brand-new invoice's tax-relevance from the
-                // customer's own setting, but only until the user actually
-                // touches the switch themselves — after that, respect
-                // whatever they chose even if they pick a different customer.
-                if (!taxRelevantTouched) {
-                    customers.find { it.id == id }?.let { taxRelevant = it.taxRelevant }
-                }
             }
             TemplatePicker(templates, templateId, enabled = isEditable) { templateId = it }
 
@@ -297,6 +314,12 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             }
             PaymentPlanSection(
                 enabled = isEditable,
+                paymentTerms = paymentTerms,
+                onPaymentTerms = { t ->
+                    paymentTerms = t
+                    if (t == de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY) paymentType = PaymentType.CASH
+                    if (t == de.chc.rechnung.data.PaymentTerms.DAYS && !firstDueTouched) firstDueDate = invoiceDate.plusDays(defaultTermsDays.toLong())
+                },
                 firstDueDate = firstDueDate,
                 onFirstDueDate = { firstDueDate = it; firstDueTouched = true },
                 paymentType = paymentType,
@@ -355,7 +378,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 }
             }
 
-            Card {
+            // 0.7.1: "Steuerlich relevant" is no longer offered (Steven's test round). Only an invoice
+            // that still carries the old "off" setting shows the switch, so it can be turned back on.
+            if (!taxRelevant) Card {
                 Row(
                     Modifier.fillMaxWidth().padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -386,7 +411,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                                 Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog")
                             }
                         }
-                        TextButton(onClick = { lines.add(EditableLine()) }) {
+                        TextButton(onClick = { lines.add(EditableLine().let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it }) }) {
                             Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei")
                         }
                     }
@@ -537,7 +562,6 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             onCreated = { newId, newTaxRelevant ->
                 showQuickCustomer = false
                 customerId = newId
-                if (!taxRelevantTouched) taxRelevant = newTaxRelevant
             }
         )
     }
@@ -559,7 +583,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             headlineContent = { Text(product.name) },
                             supportingContent = summaryContent,
                             modifier = Modifier.clickable {
-                                lines.add(EditableLine.fromProduct(product))
+                                lines.add(EditableLine.fromProduct(product).let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it })
                                 showProductPicker = false
                             }
                         )
@@ -639,6 +663,8 @@ private val installmentChoices = (1..24).toList()
 @Composable
 private fun PaymentPlanSection(
     enabled: Boolean,
+    paymentTerms: de.chc.rechnung.data.PaymentTerms,
+    onPaymentTerms: (de.chc.rechnung.data.PaymentTerms) -> Unit,
     firstDueDate: LocalDate,
     onFirstDueDate: (LocalDate) -> Unit,
     paymentType: PaymentType,
@@ -652,7 +678,22 @@ private fun PaymentPlanSection(
     Card {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Zahlung", fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            SelectField(
+                label = "Zahlungsziel",
+                options = de.chc.rechnung.data.PaymentTerms.values().toList(),
+                selected = paymentTerms,
+                optionLabel = { it.label },
+                onSelect = onPaymentTerms,
+                enabled = enabled,
+                modifier = Modifier.fillMaxWidth()
+            )
+            when (paymentTerms) {
+                de.chc.rechnung.data.PaymentTerms.IMMEDIATE -> Text("Auf der Rechnung: „Zahlbar sofort ohne Abzug.“", style = MaterialTheme.typography.bodySmall)
+                de.chc.rechnung.data.PaymentTerms.ON_RECEIPT -> Text("Auf der Rechnung: „Zahlbar nach Erhalt der Rechnung ohne Abzug.“", style = MaterialTheme.typography.bodySmall)
+                de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY -> Text("Auf der Rechnung: „Betrag bar erhalten.“ Beim Abschließen wird die Zahlung automatisch eingetragen.", style = MaterialTheme.typography.bodySmall)
+                de.chc.rechnung.data.PaymentTerms.DAYS -> Unit
+            }
+            if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                 DatePickerField("Erste Fälligkeit", firstDueDate, enabled, onFirstDueDate)
                 SelectField(
                     label = "Anzahl Raten",
@@ -670,7 +711,7 @@ private fun PaymentPlanSection(
                     FilterChip(selected = paymentType == t, onClick = { if (enabled) onPaymentType(t) }, label = { Text(t.label) }, enabled = enabled)
                 }
             }
-            if (installmentCount > 1) {
+            if (installmentCount > 1 && paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) {
                 Text("Abstand der Raten", style = MaterialTheme.typography.labelMedium)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     InstallmentInterval.values().forEach { i ->
@@ -864,7 +905,7 @@ private fun LineItemEditor(
                 if (kleinunternehmer) {
                     // D35: under § 19 the line's rate does not matter — say so instead of offering rates.
                     Text(
-                        "Steuer: steuerfrei – Kleinunternehmer (§ 19 UStG)",
+                        "Keine Umsatzsteuer – Kleinunternehmer nach § 19 UStG",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
                     )
@@ -879,8 +920,8 @@ private fun LineItemEditor(
                             // rate changes — only the net/tax split behind it shifts.
                             val updated = if (line.priceEntryMode == PriceEntryMode.GROSS) {
                                 val grossVal = Amounts.parseOrZero(line.grossPriceText)
-                                val net = TaxCalculator.netFromGross(BigDecimal.valueOf(grossVal), rate, kleinunternehmer)
-                                line.copy(taxRateType = rate, unitPriceNet = String.format(Locale.GERMANY, "%.2f", net))
+                                val net = TaxCalculator.unitNetFromGross(BigDecimal.valueOf(grossVal), rate, kleinunternehmer)
+                                line.copy(taxRateType = rate, unitPriceNet = formatUnitPrice(net.toDouble()))
                             } else line.copy(taxRateType = rate)
                             onChange(updated)
                         },
@@ -932,7 +973,7 @@ private fun PriceEntryField(line: EditableLine, enabled: Boolean, kleinunternehm
             OutlinedTextField(
                 value = line.unitPriceNet,
                 onValueChange = { onChange(line.copy(unitPriceNet = it)) },
-                label = { Text(if (kleinunternehmer) "Preis je Einheit (€)" else "Preis netto") },
+                label = { Text(if (kleinunternehmer) "Preis je Einheit (€) – ohne USt (§ 19 UStG)" else "Preis netto – zzgl. ${(line.taxRateType.rate * 100).toInt()} % USt") },
                 enabled = enabled,
                 isError = line.unitPriceNet.isNotBlank() && Amounts.parse(line.unitPriceNet) == null,
                 supportingText = Amounts.recognisedHint(line.unitPriceNet, asEuro = true)?.let { { Text(it) } },
@@ -944,10 +985,10 @@ private fun PriceEntryField(line: EditableLine, enabled: Boolean, kleinunternehm
                 value = line.grossPriceText,
                 onValueChange = { input ->
                     val grossVal = Amounts.parseOrZero(input)
-                    val net = TaxCalculator.netFromGross(BigDecimal.valueOf(grossVal), line.taxRateType, kleinunternehmer)
-                    onChange(line.copy(grossPriceText = input, unitPriceNet = String.format(Locale.GERMANY, "%.2f", net)))
+                    val net = TaxCalculator.unitNetFromGross(BigDecimal.valueOf(grossVal), line.taxRateType, kleinunternehmer)
+                    onChange(line.copy(grossPriceText = input, unitPriceNet = formatUnitPrice(net.toDouble())))
                 },
-                label = { Text("Preis brutto (inkl. USt.)") },
+                label = { Text("Preis brutto – enthält ${(line.taxRateType.rate * 100).toInt()} % USt") },
                 enabled = enabled,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 supportingText = {

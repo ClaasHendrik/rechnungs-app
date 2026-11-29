@@ -196,7 +196,8 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_CUSTOMERS)
             CustomerFormFields(form, onChange = { form = it; numberProblem = null }, showErrors = showErrors, numberProblem = numberProblem)
 
-            Card {
+            // 0.7.1: no longer offered; shown only for a customer still set to "off" (legacy).
+            if (!form.taxRelevant) Card {
                 Row(
                     Modifier.fillMaxWidth().padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,

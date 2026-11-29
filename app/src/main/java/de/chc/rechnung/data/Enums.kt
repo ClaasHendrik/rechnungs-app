@@ -73,6 +73,23 @@ enum class PaymentType(val label: String, val printed: String) {
     OTHER("Sonstiges", "Sonstige")
 }
 
+/**
+ * Zahlungsziel (0.7.1, Steven's test round): when the invoice is due. [DAYS] uses the due date
+ * (invoice date + n days, or the chosen first due date / installments); the other three are due
+ * on the invoice date and print their own sentence. [CASH_ON_DELIVERY] also records the full
+ * payment at finalization ("Betrag bar erhalten").
+ */
+enum class PaymentTerms(val label: String) {
+    DAYS("In X Tagen"),
+    IMMEDIATE("Sofort ohne Abzug"),
+    ON_RECEIPT("Nach Erhalt der Rechnung"),
+    CASH_ON_DELIVERY("Bar bei Lieferung");
+
+    companion object {
+        fun parse(name: String?): PaymentTerms = values().firstOrNull { it.name == name } ?: DAYS
+    }
+}
+
 /** Spacing of installments when an invoice is paid in more than one rate. */
 enum class InstallmentInterval(val label: String, val adjective: String) {
     WEEKLY("wöchentlich", "wöchentlichen"),

@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 import de.chc.rechnung.ui.components.AlertDialog
+import de.chc.rechnung.ui.components.SelectField
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.Switch
 import de.chc.rechnung.ui.components.OutlinedButton
@@ -40,6 +41,8 @@ fun SettingsScreen(
     val settings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
     var form by remember(settings) { mutableStateOf(settings) }
+    // The day count as typed, so the field can be cleared completely while editing (0.7.1).
+    var termsDaysText by remember(settings) { mutableStateOf(settings.defaultPaymentTermsDays.toString()) }
     var savedJustNow by remember { mutableStateOf(false) }
     var showErrors by remember { mutableStateOf(false) }
     var showPracticeDialog by remember { mutableStateOf(false) }
@@ -47,7 +50,9 @@ fun SettingsScreen(
     val V = de.chc.rechnung.domain.Validation
     // Hard rules (D20): with an error the settings are not saved.
     val errors = listOfNotNull(
-        V.postalCode(form.postalCode, form.country), V.iban(form.iban), V.bic(form.bic), V.taxNumber(form.taxNumber), V.vatId(form.vatId),
+        V.postalCode(form.postalCode, form.country), V.iban(form.iban), V.bic(form.bic), V.taxNumber(form.taxNumber),
+        // 0.7.1: the own USt-IdNr. is optional and only checked softly (hint below the field, never blocks saving).
+        if (form.defaultPaymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS && termsDaysText.trim().toIntOrNull()?.takeIf { it in 0..365 } == null) "Zahlungsziel" else null,
         if (de.chc.rechnung.domain.InvoiceNumbers.isValidSeries(form.numberSeriesCode)) null else "Nummernkreis"
     )
     fun saveSettings() {
@@ -141,7 +146,12 @@ fun SettingsScreen(
             }
 
             ValidatedField(form.taxNumber, { form = form.copy(taxNumber = it) }, "Steuernummer", V.taxNumber(form.taxNumber))
-            ValidatedField(form.vatId, { form = form.copy(vatId = it) }, "USt-IdNr. (falls vorhanden)", V.vatId(form.vatId))
+            OutlinedTextField(
+                value = form.vatId, onValueChange = { form = form.copy(vatId = it) },
+                label = { Text("USt-IdNr. (falls vorhanden)") },
+                supportingText = { Text(V.vatId(form.vatId)?.let { "Hinweis: $it – Speichern ist trotzdem möglich." } ?: "Optional. Kleinunternehmer haben meist keine – dann leer lassen.") },
+                modifier = Modifier.fillMaxWidth()
+            )
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Bankverbindung", fontWeight = FontWeight.Bold)
@@ -166,18 +176,18 @@ fun SettingsScreen(
                     "Nächste Nummer: $nextNumber — sie wird erst beim Abschließen einer Rechnung vergeben und nie wiederverwendet.",
                 style = MaterialTheme.typography.bodySmall
             )
-            OutlinedTextField(
-                value = form.numberSeriesCode,
-                onValueChange = { v -> form = form.copy(numberSeriesCode = v.trim().uppercase().take(1)) },
-                label = { Text("Nummernkreis dieses Geräts") },
-                isError = !de.chc.rechnung.domain.InvoiceNumbers.isValidSeries(form.numberSeriesCode),
-                supportingText = {
-                    Text(
-                        if (!de.chc.rechnung.domain.InvoiceNumbers.isValidSeries(form.numberSeriesCode)) "Nur leer oder ein Buchstabe B bis Z"
-                        else "Hauptgerät: leer lassen ($year-001). Ein zweites Gerät bekommt B ($year-B-001), ein drittes C. So vergeben zwei Geräte nie dieselbe Nummer."
-                    )
-                },
+            // 0.7.1: a dropdown instead of typing a letter (Steven's test round).
+            SelectField(
+                label = "Dieses Gerät",
+                options = listOf("") + ('B'..'F').map { it.toString() },
+                selected = form.numberSeriesCode,
+                optionLabel = { c -> if (c.isEmpty()) "Hauptgerät ($year-001)" else "Zweitgerät $c ($year-$c-001)" },
+                onSelect = { c -> form = form.copy(numberSeriesCode = c) },
                 modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                "Arbeiten Sie mit mehreren Geräten, bekommt jedes eine eigene Nummernreihe. So vergeben zwei Geräte nie dieselbe Rechnungsnummer.",
+                style = MaterialTheme.typography.bodySmall
             )
             OutlinedTextField(
                 value = form.sequenceFloorFor(year).toString(),
@@ -187,12 +197,44 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_E_INVOICE)
-            OutlinedTextField(
-                value = form.defaultPaymentTermsDays.toString(),
-                onValueChange = { v -> v.toIntOrNull()?.let { form = form.copy(defaultPaymentTermsDays = it) } },
-                label = { Text("Standard-Zahlungsziel (Tage)") },
+            SelectField(
+                label = "Standard-Zahlungsziel neuer Rechnungen",
+                options = de.chc.rechnung.data.PaymentTerms.values().toList(),
+                selected = form.defaultPaymentTerms,
+                optionLabel = { it.label },
+                onSelect = { form = form.copy(defaultPaymentTerms = it) },
                 modifier = Modifier.fillMaxWidth()
             )
+            if (form.defaultPaymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) {
+                val daysError = termsDaysText.trim().toIntOrNull()?.takeIf { it in 0..365 } == null
+                OutlinedTextField(
+                    value = termsDaysText,
+                    onValueChange = { v ->
+                        termsDaysText = v.filter { it.isDigit() }.take(3)
+                        termsDaysText.toIntOrNull()?.let { form = form.copy(defaultPaymentTermsDays = it) }
+                    },
+                    label = { Text("Tage bis zur Fälligkeit") },
+                    isError = showErrors && daysError,
+                    supportingText = { Text(if (showErrors && daysError) "Bitte eine Zahl von 0 bis 365 eingeben." else "Wird als Fälligkeitsdatum auf die Rechnung gedruckt, z. B. „Zahlbar bis zum …“. Für Raten wählen Sie die Raten in der Rechnung selbst.") },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            if (!form.isKleinunternehmer) {
+                Card {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Preise inklusive Umsatzsteuer eingeben")
+                            Text(
+                                if (form.pricesIncludeVat) "An: Sie tippen den Preis, den der Kunde zahlt (brutto). Die App rechnet die enthaltene USt heraus."
+                                else "Aus: Sie tippen Nettopreise, die USt kommt obendrauf.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        Switch(checked = form.pricesIncludeVat, onCheckedChange = { form = form.copy(pricesIncludeVat = it) })
+                    }
+                }
+            }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Angebote", fontWeight = FontWeight.Bold)

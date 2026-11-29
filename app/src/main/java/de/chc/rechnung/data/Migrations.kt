@@ -514,3 +514,10 @@ val MIGRATION_15_16 = object : Migration(15, 16) {
         db.execSQL("ALTER TABLE `invoices` ADD COLUMN `attributeSnapshotJson` TEXT")
     }
 }
+
+/** Room 16 -> 17 (0.7.1): `invoices.paymentTerms` (Zahlungsziel), default DAYS = previous behaviour. */
+val MIGRATION_16_17 = object : Migration(16, 17) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `paymentTerms` TEXT NOT NULL DEFAULT 'DAYS'")
+    }
+}

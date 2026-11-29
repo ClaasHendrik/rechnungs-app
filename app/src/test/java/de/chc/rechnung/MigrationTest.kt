@@ -137,4 +137,20 @@ class MigrationTest {
             c.moveToFirst(); assertEquals(true, c.isNull(0)); assertEquals("2027-001", c.getString(1))
         }
     }
+
+    /** 0.7.1: `invoices.paymentTerms` with default DAYS. */
+    @Test fun migrate16To17() {
+        helper.createDatabase("m8.db", 16).apply {
+            execSQL(
+                "INSERT INTO invoices (id, invoiceNumber, customerId, templateId, invoiceDate, performanceDate, paymentTermsDays, status, " +
+                    "kleinunternehmerAtIssue, discountPercent, taxRelevant, deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, " +
+                    "deliveryPostalCode, deliveryCity, notes, isImported, importedGrossTotal, attachmentPath, paymentType, installmentCount, " +
+                    "installmentInterval, firstDueDate, invoiceYear, invoiceSeq, numberSeries, customerNumber, cancelsInvoiceId, customerSnapshotJson, issuerSnapshotJson, attributeSnapshotJson) VALUES " +
+                    "(1, '2027-001', 1, 1, 0, NULL, 14, 'FINALIZED', 1, 0, 1, 0, '', '', '', '', '', '', 0, NULL, NULL, 'TRANSFER', 1, 'MONTHLY', NULL, 2027, 1, '', '10007', NULL, NULL, NULL, NULL)"
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m8.db", 17, true, de.chc.rechnung.data.MIGRATION_16_17)
+        db.query("SELECT paymentTerms FROM invoices WHERE id = 1").use { c -> c.moveToFirst(); assertEquals("DAYS", c.getString(0)) }
+    }
 }

@@ -24,6 +24,7 @@ import de.chc.rechnung.domain.TaxCalculator
 import de.chc.rechnung.ui.rechnungApp
 import de.chc.rechnung.ui.components.focusFrame
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -68,7 +69,22 @@ fun InvoicesScreen(
     ) { padding ->
         if (invoices.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Noch keine Rechnung angelegt.")
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(24.dp)) {
+                    Text("Noch keine Rechnung angelegt.")
+                    // 0.7.1: on a fresh install, offer sample data to try things out (removable via "Übungsdaten löschen").
+                    val scope = rememberCoroutineScope()
+                    var offerSample by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) { offerSample = de.chc.rechnung.domain.SampleData.canOffer(app) }
+                    if (offerSample) {
+                        OutlinedButton(onClick = { scope.launch { de.chc.rechnung.domain.SampleData.load(app); offerSample = false } }) {
+                            Text("Beispieldaten zum Ausprobieren laden")
+                        }
+                        Text(
+                            "Legt drei TEST-Kunden und zwei Rechnungsentwürfe an. Vor dem echten Start entfernen Sie alles mit Optionen → „Übungsdaten löschen“.",
+                            style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                }
             }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding)) {

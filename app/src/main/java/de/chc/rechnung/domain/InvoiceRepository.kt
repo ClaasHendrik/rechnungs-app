@@ -99,7 +99,8 @@ class InvoiceRepository(
                 numberSeries = series,
                 customerNumber = customer?.customerNumber,
                 invoiceDate = today,
-                firstDueDate = current.firstDueDate?.plusDays(shift),
+                // Sofort / nach Erhalt / bar: due on the invoice date itself.
+                firstDueDate = if (current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS) today else current.firstDueDate?.plusDays(shift),
                 status = InvoiceStatus.FINALIZED,
                 kleinunternehmerAtIssue = settings.isKleinunternehmer,
                 // H1 (pre-launch audit): freeze recipient/issuer data so a reprint stays
@@ -115,6 +116,14 @@ class InvoiceRepository(
                 )
             )
             db.invoiceDao().upsert(result)
+            // 0.7.1: "Bar bei Lieferung" means the money is already in hand - record it right away.
+            if (result.paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY && !result.isImported) {
+                val lines = db.invoiceLineItemDao().getForInvoice(invoiceId)
+                val gross = TaxCalculator.totalsFor(result, lines).grossTotal
+                if (gross.signum() > 0) {
+                    db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = gross.toDouble(), date = today, note = "bar bei Lieferung"))
+                }
+            }
             // B3 (pre-launch audit): the first real (non-TEST) finalized invoice is the point of
             // no return for "Übungsdaten löschen" - see PracticeData.delete().
             if (customer != null && !PracticeData.isTestCustomer(customer.name)) {

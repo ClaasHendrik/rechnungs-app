@@ -90,6 +90,7 @@ internal fun RechnungAppRoot() {
         de.chc.rechnung.domain.PresetCustomers.ensure(app)
         de.chc.rechnung.domain.UnitSeeds.ensureSeeded(app.database)
         de.chc.rechnung.domain.PriceMatrixGroups.ensureBrennholz(app.database)
+        de.chc.rechnung.domain.Lieferzonen.migrateOnce(app)
         de.chc.rechnung.domain.PriceMatrix.syncAll(app.database)
     }
     val listWidth = if (landscape) 400.dp else 320.dp

@@ -311,9 +311,11 @@ object GuideSeed {
     suspend fun base(app: RechnungApp) {
         // Never load the first user's real customer list into screenshots or tests.
         app.settingsRepository.markOnce("presetCustomersLoaded_v1")
+        // These shots still use the pre-0.7.1 Lieferart axis; skip the one-time Lieferzonen conversion.
+        app.settingsRepository.markOnce(de.chc.rechnung.domain.Lieferzonen.FLAG)
         app.settingsRepository.save(COMPANY)
         val db = app.database
-        seedFirewoodCategories(db)
+        seedFirewoodCategories(db, withDeliveryOption = true)
         de.chc.rechnung.domain.UnitSeeds.ensureSeeded(db)
         val group = de.chc.rechnung.domain.PriceMatrixGroups.ensureBrennholz(db)!!
         PriceMatrix.sync(db, group)

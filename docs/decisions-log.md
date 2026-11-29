@@ -620,3 +620,41 @@ Claas asked which backlog items to close before Steven's results arrive; agreed 
 - **Docs v2**: Testfälle by business process, Geschäftsprozess with process graphic,
   Funktionsübersicht, screenshot guide (+ T19 limit, T20 phone payment). Produktvorstellung
   deck updated to website wording, real phone shots, draft marker removed.
+
+## 2026-11-29 — Steven's test round on 704 → 0.7.1 (versionCode 705)
+
+Results from the Testprotokoll page (7 of 17 cases, all on the PEAQ tablet): 6 passed; the one
+"Fehler" was the empty backup made with 0.6.1 (704's backup works, TF 12). Steven's data was
+re-entered, nothing to recover. Claas decided four points up front (AskUserQuestion), the rest
+built as noted:
+
+- **Zahlungsziel** (Claas: as proposed): `PaymentTerms` DAYS / IMMEDIATE / ON_RECEIPT /
+  CASH_ON_DELIVERY on the invoice (Room 16 → 17) and as settings default. Non-DAYS terms are
+  due on the invoice date, hide the date picker and installments, and print their own sentence
+  ("Zahlbar sofort ohne Abzug." / "Zahlbar nach Erhalt der Rechnung ohne Abzug." /
+  "Betrag bar erhalten."). "Bar bei Lieferung" records the full payment at finalize. The
+  settings day count is a free text field now (fully clearable; 0–365 required only for DAYS).
+- **Brutto/Netto** (Claas: default inkl. USt): setting `pricesIncludeVat` (default on, hidden
+  for Kleinunternehmer). The per-line Netto/Brutto entry already existed; new and reopened lines
+  now start in Brutto mode, labels say "enthält 19 % USt" / "zzgl. 19 % USt" / "ohne USt (§ 19
+  UStG)". Gross entry stores the net unit price with 4 decimals (`unitNetFromGross`), fixing
+  3 × 10,00 € brutto = 29,99 €. Storage stays net; totals unchanged in method. Not yet: gross
+  entry in offers/orders (they show the net/§19 labels only) and in the product price table.
+- **Lieferzonen** (Claas: build, prices later): one-time `Lieferzonen.migrateOnce` at app start
+  removes the Lieferart axis from the price group, keeps each wood × quality "Abholung" price
+  (renamed without the suffix), deletes the "Lieferung" variants, and adds four products
+  "Lieferung bis 10 km (frei)", "bis 25 km", "bis 50 km", "über 50 km" at 0,00 € (pauschal,
+  7 %). Basisdaten hides "Lieferarten" once the axis is gone. Invoices keep their own line
+  copies. Screenshot tests keep the old 3-axis seed (they mark the flag as done).
+- Also: "Steuerlich relevant" no longer offered (shown only where a record is still "off");
+  "Vorschau" as a labelled button in the draft editor; a labelled "Drucken" button on the
+  preview; own USt-IdNr. checked softly (hint, never blocks saving); "Dieses Gerät" as a
+  dropdown (Hauptgerät / Zweitgerät B–F); under § 19 the offer/order line says "Keine
+  Umsatzsteuer – Kleinunternehmer nach § 19 UStG" instead of offering rates (Steven's §4/§19
+  question); pinch-zoom + double tap on the invoice page and imported-invoice scans;
+  "Beispieldaten laden" on an empty, not-yet-live install (3 TEST customers, 2 drafts);
+  every backup is read back and rejected if the database is missing or empty
+  (`BackupService.verify`) — guards against the 0.6.1 empty-zip failure.
+- Version: `versionName` 0.7.1, `versionCode` 705. The backlog's MAJOR×10000+MINOR×100+PATCH
+  formula no longer holds (701–704 were used as plain build counters within 0.7.0); from here on
+  versionCode simply increases by one per handed-over build.

@@ -285,10 +285,9 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
             if (path != null) {
                 preview?.let { bmp ->
                     val img = remember(bmp) { bmp.asImageBitmap() }
-                    Image(
-                        bitmap = img, contentDescription = "Original", contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxWidth().border(1.dp, Color.LightGray)
-                    )
+                    de.chc.rechnung.ui.components.ZoomableBox(Modifier.fillMaxWidth().border(1.dp, Color.LightGray)) {
+                        Image(bitmap = img, contentDescription = "Original", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth())
+                    }
                 }
                 OutlinedButton(onClick = {
                     val uri = ImportedInvoices.shareUri(context, path)

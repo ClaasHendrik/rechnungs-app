@@ -170,6 +170,9 @@ data class Invoice(
     /** Spacing of the installments; ignored when [installmentCount] is 1. */
     @ColumnInfo(defaultValue = "'MONTHLY'")
     val installmentInterval: InstallmentInterval = InstallmentInterval.MONTHLY,
+    /** Zahlungsziel (0.7.1, Room 16 -> 17); see [PaymentTerms]. Existing invoices: DAYS (unchanged behaviour). */
+    @ColumnInfo(defaultValue = "'DAYS'")
+    val paymentTerms: PaymentTerms = PaymentTerms.DAYS,
     /**
      * Due date of the single payment, or of the first installment. Null on
      * invoices created before this field existed — they fall back to

@@ -89,6 +89,21 @@ object BackupService {
         return out
     }
 
+    /**
+     * Reads the finished backup back and checks it really holds the data (0.7.1). Returns a
+     * problem description, or null when the backup is complete.
+     */
+    fun verify(contents: BackupContents, bytes: ByteArray, password: String?): String? {
+        val header = "SQLite format 3".toByteArray()
+        if (contents.database.size < 1024 || !contents.database.copyOfRange(0, header.size).contentEquals(header)) {
+            return "Sicherung unvollständig: Die Datenbank konnte nicht gelesen werden. Bitte die App neu starten und erneut sichern."
+        }
+        val back = runCatching { BackupArchive.read(if (password.isNullOrEmpty()) bytes else BackupArchive.decrypt(bytes, password)) }.getOrNull()
+            ?: return "Sicherung unvollständig: Die Datei lässt sich nicht wieder öffnen. Bitte erneut sichern."
+        if (!back.database.contentEquals(contents.database)) return "Sicherung unvollständig: Die Datenbank fehlt in der Datei. Bitte erneut sichern."
+        return null
+    }
+
     fun fileName(encrypted: Boolean, now: LocalDateTime = LocalDateTime.now()): String =
         FILE_PREFIX + now.format(nameFmt) + if (encrypted) ".rabk" else ".zip"
 
@@ -125,6 +140,8 @@ object BackupService {
             val password = config.password
             val name = fileName(encrypted = password != null)
             val bytes = encode(contents, password)
+            // 0.7.1: an empty or unreadable backup must never pass silently (it happened once in 0.6.1).
+            verify(contents, bytes, password)?.let { problem -> throw IllegalStateException(problem) }
             withContext(Dispatchers.IO) { saveLocal(app, name, bytes) }
             val target = config.targetUri
             val kind = config.targetKind
