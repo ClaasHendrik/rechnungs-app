@@ -490,7 +490,7 @@ private fun TemplateCanvas(
                     Modifier
                         .offset(x = xDp, y = yDp)
                         .background(if (isSelected) Color(0xFFBFE3D0) else Color(0xFFEFEFEF))
-                        .border(1.dp, if (isSelected) Color(0xFF1B4332) else Color.LightGray)
+                        .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.LightGray)
                         .pointerInput(field) {
                             detectDragGestures(
                                 onDragStart = { onSelect(field) }

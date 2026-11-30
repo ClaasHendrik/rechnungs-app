@@ -427,7 +427,7 @@ internal fun PaymentsCard(
                 Text("Rechnungsbetrag: ${eurFmt2.format(totals.grossTotal)}")
                 Text("Bezahlt: ${eurFmt2.format(status.amountPaid)}")
                 if (status.isFullyPaid) {
-                    Text("Vollständig bezahlt", color = Color(0xFF1B4332), style = MaterialTheme.typography.labelLarge)
+                    de.chc.rechnung.ui.components.StatusLabel("Vollständig bezahlt", de.chc.rechnung.ui.components.StatusKind.SUCCESS)
                 } else {
                     val label = if (status.isOverdue)
                         "Offen: ${eurFmt2.format(status.amountDue)} — davon überfällig ${eurFmt2.format(status.overdueAmount)}"
@@ -440,7 +440,7 @@ internal fun PaymentsCard(
                     status.installments.forEach { st ->
                         val inst = st.installment
                         val (stateText, stateColor) = when {
-                            st.isPaid -> "bezahlt" to Color(0xFF1B4332)
+                            st.isPaid -> "bezahlt" to de.chc.rechnung.ui.theme.AppColors.current.success
                             st.isOverdue -> "überfällig" to MaterialTheme.colorScheme.error
                             st.paid.signum() > 0 -> "teilweise (${eurFmt2.format(st.paid)})" to MaterialTheme.colorScheme.secondary
                             else -> "offen" to MaterialTheme.colorScheme.secondary

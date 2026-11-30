@@ -31,13 +31,15 @@ import androidx.compose.ui.unit.dp
  * move the focus to buttons, so the frame only shows when working with the
  * keyboard.
  */
-val FocusFrameColor = Color(0xFFE65100)
+val FocusFrameColor = Color(0xFFC2412F)
 
+/** 0.8.2: the frame uses the theme accent (Nordlicht II "focus ring"), also in dark mode. */
 fun Modifier.focusFrame(shape: Shape = RoundedCornerShape(50)): Modifier = composed {
     var focused by remember { mutableStateOf(false) }
+    val color = MaterialTheme.colorScheme.primary
     this
         .onFocusChanged { focused = it.hasFocus }
-        .then(if (focused) Modifier.border(3.dp, FocusFrameColor, shape) else Modifier)
+        .then(if (focused) Modifier.border(3.dp, color, shape) else Modifier)
 }
 
 // Drop-in replacements for the Material 3 controls (same names, imported
@@ -49,7 +51,7 @@ fun Button(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    colors: ButtonColors = ButtonDefaults.buttonColors(containerColor = de.chc.rechnung.ui.theme.AppColors.current.accentFill, contentColor = de.chc.rechnung.ui.theme.AppColors.current.onAccent),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit
 ) = androidx.compose.material3.Button(onClick, modifier.focusFrame(), enabled, colors = colors, contentPadding = contentPadding, content = content)
@@ -84,9 +86,9 @@ fun IconButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Bool
 
 @Composable
 fun FloatingActionButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) =
-    androidx.compose.material3.FloatingActionButton(onClick, modifier.focusFrame(RoundedCornerShape(16.dp)), content = content)
+    androidx.compose.material3.FloatingActionButton(onClick, modifier.focusFrame(RoundedCornerShape(16.dp)), containerColor = de.chc.rechnung.ui.theme.AppColors.current.accentFill, contentColor = de.chc.rechnung.ui.theme.AppColors.current.onAccent, content = content)
 
-/** Selected = filled dark green with white text and a check mark; not selected = outlined. */
+/** Selected = filled accent with a check mark; not selected = outlined. */
 @Composable
 fun FilterChip(
     selected: Boolean,

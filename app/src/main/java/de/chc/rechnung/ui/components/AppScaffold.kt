@@ -11,6 +11,9 @@ import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.background
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -54,6 +57,25 @@ private val bottomItems = listOf(
     BottomItem(Screen.Settings, "Optionen", Icons.Filled.Settings)
 )
 
+/** Module colour as a small, muted marker next to the icon (Nordlicht II, Claas: "present but very muted"). */
+@Composable
+private fun NavIcon(item: BottomItem) {
+    val p = de.chc.rechnung.ui.theme.AppColors.current
+    val marker = when (item.screen) {
+        Screen.Invoices, Screen.Customers -> p.moduleInvoices
+        Screen.Offers -> p.moduleOffers
+        Screen.Orders -> p.moduleOrders
+        else -> null
+    }
+    androidx.compose.foundation.layout.Box {
+        Icon(item.icon, contentDescription = item.label)
+        if (marker != null) androidx.compose.foundation.layout.Box(
+            Modifier.align(androidx.compose.ui.Alignment.TopEnd).offset(x = 5.dp, y = (-2).dp).size(6.dp)
+                .background(marker.copy(alpha = 0.75f), androidx.compose.foundation.shape.CircleShape)
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composable (Modifier) -> Unit) {
@@ -77,7 +99,7 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                         NavigationRailItem(
                             selected = isSelected(item),
                             onClick = { go(item) },
-                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            icon = { NavIcon(item) },
                             // "Artikel & Leistungen" wraps onto two lines; the others fit on one.
                             label = { androidx.compose.material3.Text(item.label, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) }
                         )
@@ -101,7 +123,7 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                     NavigationBarItem(
                         selected = isSelected(item),
                         onClick = { go(item) },
-                        icon = { Icon(item.icon, contentDescription = item.label) },
+                        icon = { NavIcon(item) },
                         label = { androidx.compose.material3.Text(item.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp, fontSize = 10.sp)) }
                     )
                 }

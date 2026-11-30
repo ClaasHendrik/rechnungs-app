@@ -335,7 +335,7 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
                             "Für Geschäftsunterlagen gilt in Deutschland in der Regel eine gesetzliche Aufbewahrungspflicht von " +
                                 "8 Jahren. Diese Rechnung fällt noch in diesen Zeitraum - das in der App gespeicherte Original " +
                                 "und die erfassten Zahlungen sind danach nicht mehr vorhanden.",
-                            color = Color(0xFFB00020), style = MaterialTheme.typography.bodySmall
+                            color = de.chc.rechnung.ui.theme.AppColors.current.danger, style = MaterialTheme.typography.bodySmall
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = acknowledged, onCheckedChange = { acknowledged = it })

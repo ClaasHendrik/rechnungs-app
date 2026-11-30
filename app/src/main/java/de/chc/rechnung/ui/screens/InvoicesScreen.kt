@@ -168,28 +168,28 @@ private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechn
             Column {
                 Text("$customerName · ${invoice.invoiceDate.format(dateFmt)}")
                 paymentStatus?.let { ps ->
-                    val (text, color) = when {
-                        ps.isFullyPaid -> "Bezahlt" to Color(0xFF1B4332)
+                    val (text, kind) = when {
+                        ps.isFullyPaid -> "Bezahlt" to de.chc.rechnung.ui.components.StatusKind.SUCCESS
                         ps.isOverdue && ps.overdueAmount.compareTo(ps.amountDue) != 0 ->
-                            "Überfällig: ${eurFmt.format(ps.overdueAmount)} (offen ${eurFmt.format(ps.amountDue)})" to Color(0xFFB00020)
-                        ps.isOverdue -> "Überfällig: ${eurFmt.format(ps.amountDue)}" to Color(0xFFB00020)
-                        else -> "Offen: ${eurFmt.format(ps.amountDue)}" to Color(0xFF9E9E9E)
+                            "Überfällig: ${eurFmt.format(ps.overdueAmount)} (offen ${eurFmt.format(ps.amountDue)})" to de.chc.rechnung.ui.components.StatusKind.DANGER
+                        ps.isOverdue -> "Überfällig: ${eurFmt.format(ps.amountDue)}" to de.chc.rechnung.ui.components.StatusKind.DANGER
+                        else -> "Offen: ${eurFmt.format(ps.amountDue)}" to de.chc.rechnung.ui.components.StatusKind.NEUTRAL
                     }
-                    Text(text, color = color, style = MaterialTheme.typography.labelSmall)
+                    de.chc.rechnung.ui.components.StatusLabel(text, kind)
                 }
                 if (invoice.installmentCount > 1) {
                     Text("${invoice.installmentCount} Raten ${invoice.installmentInterval.label}", style = MaterialTheme.typography.labelSmall)
                 }
                 if (!invoice.taxRelevant) {
-                    Text("Nicht steuerrelevant", color = Color(0xFFB00020), style = MaterialTheme.typography.labelSmall)
+                    de.chc.rechnung.ui.components.StatusLabel("Nicht steuerrelevant", de.chc.rechnung.ui.components.StatusKind.WARNING)
                 }
             }
         },
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {
                 Text(totals?.grossTotal?.let { eurFmt.format(it) } ?: "…")
-                if (invoice.isImported) Text("Importiert", color = Color(0xFF455A64), style = MaterialTheme.typography.labelSmall)
-                else if (invoice.isStornoInvoice) Text("Storno", color = Color(0xFFB00020), style = MaterialTheme.typography.labelSmall)
+                if (invoice.isImported) de.chc.rechnung.ui.components.StatusLabel("Importiert", de.chc.rechnung.ui.components.StatusKind.NEUTRAL)
+                else if (invoice.isStornoInvoice) de.chc.rechnung.ui.components.StatusLabel("Storno", de.chc.rechnung.ui.components.StatusKind.DANGER)
                 else StatusChip(invoice.status)
             }
         },
@@ -200,12 +200,12 @@ private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechn
 
 @Composable
 private fun StatusChip(status: InvoiceStatus) {
-    val (label, color) = when (status) {
-        InvoiceStatus.DRAFT -> "Entwurf" to Color(0xFF9E9E9E)
-        InvoiceStatus.FINALIZED -> "Abgeschlossen" to Color(0xFF1B4332)
-        InvoiceStatus.CANCELLED -> "Storniert" to Color(0xFFB00020)
+    val (label, kind) = when (status) {
+        InvoiceStatus.DRAFT -> "Entwurf" to de.chc.rechnung.ui.components.StatusKind.NEUTRAL
+        InvoiceStatus.FINALIZED -> "Abgeschlossen" to de.chc.rechnung.ui.components.StatusKind.SUCCESS
+        InvoiceStatus.CANCELLED -> "Storniert" to de.chc.rechnung.ui.components.StatusKind.DANGER
     }
-    Text(label, color = color, style = MaterialTheme.typography.labelSmall)
+    de.chc.rechnung.ui.components.StatusLabel(label, kind)
 }
 
 /**

@@ -89,12 +89,12 @@ private fun OrderRow(order: Order, customerName: String, selected: Boolean = fal
 
 @Composable
 private fun StatusChip(status: OrderStatus) {
-    val color = when (status) {
-        OrderStatus.OFFEN -> Color(0xFF9E9E9E)
-        OrderStatus.BESTAETIGT -> Color(0xFFC98A1F)
-        OrderStatus.UNTERWEGS -> Color(0xFF1B6EC2)
-        OrderStatus.GELIEFERT -> Color(0xFF1B4332)
-        OrderStatus.STORNIERT -> Color(0xFFB00020)
+    val kind = when (status) {
+        OrderStatus.OFFEN -> de.chc.rechnung.ui.components.StatusKind.NEUTRAL
+        OrderStatus.BESTAETIGT -> de.chc.rechnung.ui.components.StatusKind.WARNING
+        OrderStatus.UNTERWEGS -> de.chc.rechnung.ui.components.StatusKind.INFO
+        OrderStatus.GELIEFERT -> de.chc.rechnung.ui.components.StatusKind.SUCCESS
+        OrderStatus.STORNIERT -> de.chc.rechnung.ui.components.StatusKind.DANGER
     }
-    Text(status.label, color = color, style = MaterialTheme.typography.labelSmall)
+    de.chc.rechnung.ui.components.StatusLabel(status.label, kind)
 }

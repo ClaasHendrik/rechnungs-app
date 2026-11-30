@@ -27,9 +27,9 @@ import java.util.Locale
 
 private val historyEur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 private val historyDate = DateTimeFormatter.ofPattern("dd.MM.yyyy")
-private val colorOk = Color(0xFF1B4332)
-private val colorOverdue = Color(0xFFB00020)
-private val colorMuted = Color(0xFF757575)
+private val colorOk: Color @androidx.compose.runtime.Composable get() = de.chc.rechnung.ui.theme.AppColors.current.success
+private val colorOverdue: Color @androidx.compose.runtime.Composable get() = de.chc.rechnung.ui.theme.AppColors.current.danger
+private val colorMuted: Color @androidx.compose.runtime.Composable get() = de.chc.rechnung.ui.theme.AppColors.current.subtle
 
 /**
  * Rechnungshistorie of one customer: totals (billed / paid / outstanding /

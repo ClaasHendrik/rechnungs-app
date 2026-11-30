@@ -91,12 +91,12 @@ private fun OfferRow(offer: Offer, customerName: String, selected: Boolean = fal
 
 @Composable
 internal fun OfferStatusChip(status: OfferStatus) {
-    val color = when (status) {
-        OfferStatus.ENTWURF -> Color(0xFF9E9E9E)
-        OfferStatus.OFFEN -> Color(0xFFC98A1F)
-        OfferStatus.ANGENOMMEN -> Color(0xFF1B4332)
-        OfferStatus.ABGELEHNT -> Color(0xFFB00020)
-        OfferStatus.ABGELAUFEN -> Color(0xFF795548)
+    val kind = when (status) {
+        OfferStatus.ENTWURF -> de.chc.rechnung.ui.components.StatusKind.NEUTRAL
+        OfferStatus.OFFEN -> de.chc.rechnung.ui.components.StatusKind.WARNING
+        OfferStatus.ANGENOMMEN -> de.chc.rechnung.ui.components.StatusKind.SUCCESS
+        OfferStatus.ABGELEHNT -> de.chc.rechnung.ui.components.StatusKind.DANGER
+        OfferStatus.ABGELAUFEN -> de.chc.rechnung.ui.components.StatusKind.NEUTRAL
     }
-    Text(status.label, color = color, style = MaterialTheme.typography.labelSmall)
+    de.chc.rechnung.ui.components.StatusLabel(status.label, kind)
 }

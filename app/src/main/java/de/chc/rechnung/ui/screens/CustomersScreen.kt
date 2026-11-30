@@ -135,7 +135,7 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
                                         if (s.totalOverdue.signum() > 0 && s.totalOverdue.compareTo(s.totalOutstanding) != 0) "Überfällig: ${custEur.format(s.totalOverdue)} (offen ${custEur.format(s.totalOutstanding)})"
                                         else if (s.totalOverdue.signum() > 0) "Überfällig: ${custEur.format(s.totalOverdue)}"
                                         else "Offen: ${custEur.format(s.totalOutstanding)}",
-                                        color = if (s.totalOverdue.signum() > 0) Color(0xFFB00020) else Color(0xFF757575),
+                                        color = if (s.totalOverdue.signum() > 0) de.chc.rechnung.ui.theme.AppColors.current.danger else de.chc.rechnung.ui.theme.AppColors.current.subtle,
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 }

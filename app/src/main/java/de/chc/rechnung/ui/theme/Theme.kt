@@ -2,37 +2,186 @@ package de.chc.rechnung.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import de.chc.rechnung.R
+import kotlinx.coroutines.flow.flowOf
 
-private val Primary = Color(0xFF1B4332)
-private val PrimaryLight = Color(0xFF52796F)
-private val Background = Color(0xFFF7F7F5)
+/*
+ * Nordlicht II (Coors · CHC brand system v3.0), "UI tokens — light and dark", applied to the
+ * app from 0.8.2 (Claas, 29.11.2026). Standing rule: ease of use and legibility win over the
+ * guide; every deviation is listed in docs/decisions-log.md.
+ */
 
-// Containers in clear greens instead of Material's default lilac, so selections
-// and highlighted list entries stand out from the white background (D34).
+/** Colours the Material scheme has no slot for. */
+data class AppPalette(
+    /** Primary button background (guide: accent-fill). */
+    val accentFill: Color,
+    /** Text/icons on [accentFill] — Midnight, never white (guide). */
+    val onAccent: Color,
+    val success: Color,
+    val warning: Color,
+    val danger: Color,
+    /** "In progress / on the way" — not in the guide; Sky, darkened for contrast on light. */
+    val info: Color,
+    /** Captions, placeholders, neutral status (guide: ink-subtle). */
+    val subtle: Color,
+    /** Module colours (approved 28.11.): only as small, muted markers. */
+    val moduleInvoices: Color,
+    val moduleOffers: Color,
+    val moduleOrders: Color,
+    val moduleNeutral: Color
+)
+
+private val LightPalette = AppPalette(
+    accentFill = Color(0xFFE85A4A), onAccent = Color(0xFF101A33),
+    success = Color(0xFF2B7449), warning = Color(0xFF8A5A12), danger = Color(0xFFA8322A),
+    info = Color(0xFF1F5F94), subtle = Color(0xFF5D677C),
+    moduleInvoices = Color(0xFFE85A4A), moduleOffers = Color(0xFFF28DB2), moduleOrders = Color(0xFF6FB8F0),
+    moduleNeutral = Color(0xFFA9B2C3)
+)
+
+private val DarkPalette = AppPalette(
+    accentFill = Color(0xFFF2826F), onAccent = Color(0xFF101A33),
+    success = Color(0xFF86C79B), warning = Color(0xFFE6B566), danger = Color(0xFFF0948A),
+    info = Color(0xFF6FB8F0), subtle = Color(0xFF8C96A8),
+    moduleInvoices = Color(0xFFF2826F), moduleOffers = Color(0xFFF28DB2), moduleOrders = Color(0xFF6FB8F0),
+    moduleNeutral = Color(0xFF4C566B)
+)
+
+val LocalAppPalette = staticCompositionLocalOf { LightPalette }
+
+/** Shorthand: `AppColors.success` etc. inside composables. */
+object AppColors {
+    val current: AppPalette @Composable get() = LocalAppPalette.current
+}
+
 private val LightColors = lightColorScheme(
-    primary = Primary,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFB7DFC4),
-    onPrimaryContainer = Color(0xFF0B2A1E),
-    secondary = PrimaryLight,
-    secondaryContainer = Color(0xFFCFE6D6),
-    onSecondaryContainer = Color(0xFF0B2A1E),
-    background = Background,
-    surface = Color.White,
-    outline = Color(0xFF5F6B66)
+    primary = Color(0xFFC2412F),            // accent: active state, links, focus
+    onPrimary = Color.White,                // on the darker accent (5.5:1); the guide's "never white" is for accent-fill
+    primaryContainer = Color(0xFFFBE3DE),   // muted coral tint (selection, FAB)
+    onPrimaryContainer = Color(0xFF101A33),
+    secondary = Color(0xFF4C566B),          // ink-muted
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFBE3DE), // selected list entry / nav indicator: muted coral
+    onSecondaryContainer = Color(0xFF101A33),
+    tertiary = Color(0xFF2B7449),
+    background = Color(0xFFF5F6F8),         // surface (Snow)
+    onBackground = Color(0xFF101A33),       // ink (Midnight)
+    surface = Color(0xFFF5F6F8),
+    onSurface = Color(0xFF101A33),
+    surfaceVariant = Color(0xFFECEEF2),     // surface-sunken
+    onSurfaceVariant = Color(0xFF4C566B),
+    surfaceContainerLowest = Color.White,   // surface-raised: cards, dialogs, inputs
+    surfaceContainerLow = Color.White,
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color.White,
+    surfaceContainerHighest = Color.White,
+    outline = Color(0xFF4C566B),            // line-strong (inputs, 3:1+)
+    outlineVariant = Color(0xFFDDE1E8),     // hairlines
+    error = Color(0xFFA8322A),
+    onError = Color.White,
+    errorContainer = Color(0xFFF9E0DC),
+    onErrorContainer = Color(0xFF5A1712)
 )
 
 private val DarkColors = darkColorScheme(
-    primary = PrimaryLight,
-    secondary = Primary
+    primary = Color(0xFFF2826F),
+    onPrimary = Color(0xFF101A33),
+    primaryContainer = Color(0xFF4A2E3A),
+    onPrimaryContainer = Color(0xFFF5F6F8),
+    secondary = Color(0xFFA9B2C3),
+    onSecondary = Color(0xFF101A33),
+    secondaryContainer = Color(0xFF4A2E3A),
+    onSecondaryContainer = Color(0xFFF5F6F8),
+    tertiary = Color(0xFF86C79B),
+    background = Color(0xFF101A33),
+    onBackground = Color(0xFFF5F6F8),
+    surface = Color(0xFF101A33),
+    onSurface = Color(0xFFF5F6F8),
+    surfaceVariant = Color(0xFF0B1226),
+    onSurfaceVariant = Color(0xFFA9B2C3),
+    surfaceContainerLowest = Color(0xFF1A2647),
+    surfaceContainerLow = Color(0xFF1A2647),
+    surfaceContainer = Color(0xFF1A2647),
+    surfaceContainerHigh = Color(0xFF1A2647),
+    surfaceContainerHighest = Color(0xFF1A2647),
+    outline = Color(0xFFA9B2C3),
+    outlineVariant = Color(0xFF2A3658),
+    error = Color(0xFFF0948A),
+    onError = Color(0xFF101A33),
+    errorContainer = Color(0xFF5A1712),
+    onErrorContainer = Color(0xFFF9E0DC)
 )
+
+val DmSans = FontFamily(
+    Font(R.font.dm_sans_regular, FontWeight.Normal),
+    Font(R.font.dm_sans_medium, FontWeight.Medium),
+    Font(R.font.dm_sans_medium, FontWeight.SemiBold),
+    Font(R.font.dm_sans_bold, FontWeight.Bold)
+)
+
+val DmMono = FontFamily(
+    Font(R.font.dm_mono_regular, FontWeight.Normal),
+    Font(R.font.dm_mono_medium, FontWeight.Medium)
+)
+
+/** "Besonders gut lesbar": Atkinson Hyperlegible (Braille Institute) — clearly distinct letters. */
+val Hyperlegible = FontFamily(
+    Font(R.font.atkinson_regular, FontWeight.Normal),
+    Font(R.font.atkinson_regular, FontWeight.Medium),
+    Font(R.font.atkinson_bold, FontWeight.SemiBold),
+    Font(R.font.atkinson_bold, FontWeight.Bold)
+)
+
+/** Setting key and values for Optionen → App → Schrift. */
+object FontChoice {
+    const val KEY = "font"
+    const val STANDARD = "STANDARD"
+    const val LEGIBLE = "LEGIBLE"
+}
+
+private fun TextStyle.withFamily(family: FontFamily, legible: Boolean): TextStyle =
+    if (!legible) copy(fontFamily = family)
+    // More space between letters and lines (what measurably helps reading) — Material sizes kept,
+    // so the text still follows the Android text-size setting.
+    else copy(fontFamily = family, letterSpacing = 0.02.em, lineHeight = if (fontSize.isSp) (fontSize.value * 1.5f).let { androidx.compose.ui.unit.TextUnit(it, androidx.compose.ui.unit.TextUnitType.Sp) } else lineHeight)
+
+private fun typographyFor(legible: Boolean): Typography {
+    val base = Typography()
+    val f = if (legible) Hyperlegible else DmSans
+    return Typography(
+        displayLarge = base.displayLarge.withFamily(f, legible), displayMedium = base.displayMedium.withFamily(f, legible), displaySmall = base.displaySmall.withFamily(f, legible),
+        headlineLarge = base.headlineLarge.withFamily(f, legible), headlineMedium = base.headlineMedium.withFamily(f, legible), headlineSmall = base.headlineSmall.withFamily(f, legible),
+        titleLarge = base.titleLarge.withFamily(f, legible), titleMedium = base.titleMedium.withFamily(f, legible), titleSmall = base.titleSmall.withFamily(f, legible),
+        bodyLarge = base.bodyLarge.withFamily(f, legible), bodyMedium = base.bodyMedium.withFamily(f, legible), bodySmall = base.bodySmall.withFamily(f, legible),
+        labelLarge = base.labelLarge.withFamily(f, legible), labelMedium = base.labelMedium.withFamily(f, legible), labelSmall = base.labelSmall.withFamily(f, legible)
+    )
+}
 
 @Composable
 fun RechnungTheme(content: @Composable () -> Unit) {
-    val colors = if (isSystemInDarkTheme()) DarkColors else LightColors
-    MaterialTheme(colorScheme = colors, content = content)
+    val dark = isSystemInDarkTheme() // Claas: follow the device setting
+    val app = LocalContext.current.applicationContext as? de.chc.rechnung.RechnungApp
+    val fontFlow = remember(app) { app?.settingsRepository?.uiChoice(FontChoice.KEY, FontChoice.STANDARD) ?: flowOf(FontChoice.STANDARD) }
+    val font by fontFlow.collectAsState(initial = FontChoice.STANDARD)
+    val legible = font == FontChoice.LEGIBLE
+    val typography = remember(legible) { typographyFor(legible) }
+    CompositionLocalProvider(LocalAppPalette provides if (dark) DarkPalette else LightPalette) {
+        MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, typography = typography, content = content)
+    }
 }

@@ -103,6 +103,25 @@ fun SettingsScreen(
             )
             Text("Gilt ab dem nächsten Öffnen der App.", style = MaterialTheme.typography.bodySmall)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            // 0.8.2 (Claas): legibility before style guide — optional hyperlegible font.
+            Text("Schrift", fontWeight = FontWeight.Bold)
+            val fontChoice by app.settingsRepository.uiChoice(de.chc.rechnung.ui.theme.FontChoice.KEY, de.chc.rechnung.ui.theme.FontChoice.STANDARD)
+                .collectAsState(initial = de.chc.rechnung.ui.theme.FontChoice.STANDARD)
+            SelectField(
+                label = "Schriftart in der App",
+                options = listOf(de.chc.rechnung.ui.theme.FontChoice.STANDARD, de.chc.rechnung.ui.theme.FontChoice.LEGIBLE),
+                selected = fontChoice,
+                optionLabel = { if (it == de.chc.rechnung.ui.theme.FontChoice.LEGIBLE) "Besonders gut lesbar" else "Standard" },
+                onSelect = { v -> scope.launch { app.settingsRepository.setUiChoice(de.chc.rechnung.ui.theme.FontChoice.KEY, v) } },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                "„Besonders gut lesbar“ nutzt eine Schrift mit klar unterscheidbaren Buchstaben (z. B. I, l und 1) und etwas mehr Abstand – " +
+                    "hilfreich bei Sehschwäche oder Leseschwierigkeiten. Die Schriftgröße stellen Sie wie gewohnt in den Android-Einstellungen ein. " +
+                    "Rechnungen und andere PDFs bleiben unverändert.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Daten", fontWeight = FontWeight.Bold)
             val backupLine = when {
                 backupConfig.lastError != null -> "⚠ " + backupConfig.lastError

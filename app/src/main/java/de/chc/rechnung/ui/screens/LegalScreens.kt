@@ -50,6 +50,10 @@ fun ConsentScreen(onAccepted: () -> Unit) {
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.kontor_lockup), contentDescription = "Kontor",
+                    modifier = Modifier.height(64.dp)
+                )
                 Text(LegalTexts.WELCOME_TITLE, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 if (LegalTexts.IS_DRAFT) DraftBanner()
                 Text(LegalTexts.WELCOME_TEXT, style = MaterialTheme.typography.bodyLarge)
@@ -140,6 +144,10 @@ fun LegalScreen(onBack: () -> Unit, onOpenDoc: (String) -> Unit) {
             LegalNavCard("Open-Source-Lizenzen", "Verwendete Bibliotheken und ihre Lizenzen") { onOpenDoc("licenses") }
             HorizontalDivider(Modifier.padding(vertical = 6.dp))
             Text("Über die App", fontWeight = FontWeight.Bold)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.kontor_lockup), contentDescription = "Kontor",
+                modifier = Modifier.height(48.dp)
+            )
             Text("Version ${BuildConfig.VERSION_NAME}")
             Text("Sicherheitsupdates: kostenlos mindestens bis ${LegalTexts.Provider.SUPPORT_END}", style = MaterialTheme.typography.bodySmall)
             Text("Sicherheitslücken melden: ${LegalTexts.Provider.SECURITY_EMAIL}", style = MaterialTheme.typography.bodySmall)
@@ -222,6 +230,12 @@ private fun licensesText(context: android.content.Context): String {
     return buildString {
         append("Diese App verwendet folgende Open-Source-Bibliotheken, alle unter der Apache License, Version 2.0:\n\n")
         LIBRARIES.forEach { append("• ").append(it).append('\n') }
+        append("\nSchriften unter der SIL Open Font License, Version 1.1:\n\n")
+        append("• DM Sans und DM Mono – The DM Sans Project Authors / Colophon Foundry\n")
+        append("• Atkinson Hyperlegible – Braille Institute of America, Inc.\n")
         append("\n").append(apache)
+        listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt").forEach { f ->
+            runCatching { context.assets.open(f).bufferedReader().use { it.readText() } }.getOrNull()?.let { append("\n\n").append(it) }
+        }
     }
 }

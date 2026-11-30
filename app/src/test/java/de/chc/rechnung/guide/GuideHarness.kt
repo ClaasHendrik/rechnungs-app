@@ -115,13 +115,20 @@ abstract class GuideHarness {
     /** Marketing shots: hide long help texts (see LocalScreenshotMode). */
     protected open val screenshotMode: Boolean = false
 
+    /** Simulates the Android text-size setting (e.g. 1.3f = 130 %); null = device default. */
+    protected open val fontScaleOverride: Float? = null
+
     @Composable
     private fun AppShell() {
         inputModes = androidx.compose.ui.platform.LocalInputModeManager.current
+        val baseDensity = androidx.compose.ui.platform.LocalDensity.current
+        val density = fontScaleOverride?.let { androidx.compose.ui.unit.Density(baseDensity.density, it) } ?: baseDensity
+        CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides density) {
         RechnungTheme {
             CompositionLocalProvider(LocalShortcuts provides shortcuts, de.chc.rechnung.ui.components.LocalScreenshotMode provides screenshotMode) {
                 LegalGate { RechnungAppRoot() }
             }
+        }
         }
     }
 

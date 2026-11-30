@@ -211,7 +211,7 @@ fun BackupScreen(onBack: () -> Unit) {
                         BackupConfig.TargetKind.FILE -> Text("Datei: ${config.targetLabel} – wird bei jeder Sicherung überschrieben.")
                         null -> Text(
                             "Kein Ziel gewählt. Sicherungen liegen nur auf diesem Handy und helfen nicht, wenn es verloren geht oder kaputt ist.",
-                            color = Color(0xFFB00020)
+                            color = de.chc.rechnung.ui.theme.AppColors.current.danger
                         )
                     }
                     if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
@@ -445,7 +445,7 @@ private fun RestoreConfirmDialog(
                         Text(
                             "Achtung: Das Gerät hat ${current.finalizedInvoices - backup.finalizedInvoices} abgeschlossene Rechnung(en) mehr als das Backup. " +
                                 "Sie fehlen nach dem Wiederherstellen (sie bleiben in der Sicherheitskopie).",
-                            color = Color(0xFFB00020)
+                            color = de.chc.rechnung.ui.theme.AppColors.current.danger
                         )
                     }
                     Text("Nächste Rechnungsnummer danach: $nextNumberAfter – bereits vergebene Nummern werden nie erneut verwendet.")

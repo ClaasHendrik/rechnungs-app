@@ -377,9 +377,9 @@ private fun PriceMatrixCard(
                             if (product == null) {
                                 Box(
                                     Modifier.height(56.dp).width(104.dp)
-                                        .border(1.dp, Color(0xFFE65100), androidx.compose.foundation.shape.RoundedCornerShape(4.dp)),
+                                        .border(1.dp, de.chc.rechnung.ui.theme.AppColors.current.warning, androidx.compose.foundation.shape.RoundedCornerShape(4.dp)),
                                     contentAlignment = Alignment.Center
-                                ) { Text("– fehlt –", style = MaterialTheme.typography.labelSmall, color = Color(0xFFE65100)) }
+                                ) { Text("– fehlt –", style = MaterialTheme.typography.labelSmall, color = de.chc.rechnung.ui.theme.AppColors.current.warning) }
                             } else {
                                 PriceCell(
                                     product = product, mode = mode, kleinunternehmer = kleinunternehmer, onPriceChange = onPriceChange,
