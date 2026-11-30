@@ -811,7 +811,7 @@ Claas, for go-to-market — not to be built now:
   and nav labels were cut. Fix: own `TopAppBar` wrapper — title scale capped at 120 %, labelled
   actions ("Drucken", "Vorschau", "Alte importieren", "Lieferschein", "Alte erfassen") become
   icon-only (label kept as description) when the bar is narrower than 340 dp × font scale;
-  nav labels capped at 115 %. All other text follows the Android setting fully.
+  nav labels keep normal size (fixed slots). All other text follows the Android setting fully.
 - **Deviations from Nordlicht II (usability rule, flagged for Claas):**
   1. Font option Atkinson Hyperlegible instead of DM Sans (legibility). Its zero is slashed (Ø)
      by design (0/O distinct) — looks unusual in invoice numbers.

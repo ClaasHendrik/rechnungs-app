@@ -76,12 +76,12 @@ private fun NavIcon(item: BottomItem) {
     }
 }
 
-/** Navigation labels grow with the Android text size only up to 115 % — beyond that they get cut off; the icons carry the meaning. */
+/** Navigation labels keep their size (the bar has fixed slots; larger labels get cut off); the icons carry the meaning. */
 @Composable
 private fun NavLabel(content: @Composable () -> Unit) {
     val d = androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.runtime.CompositionLocalProvider(
-        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, minOf(d.fontScale, 1.15f))
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, minOf(d.fontScale, 1.0f))
     ) { content() }
 }
 
