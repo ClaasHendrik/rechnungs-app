@@ -834,6 +834,12 @@ Claas, for go-to-market — not to be built now:
 - **Self-image (Claas):** not Robin Hood but "The Dark Knight" — a hero with flaws. Fits the
   project name twice: Bruce Springsteen (honesty, fairness, working-man attitude, consistent
   delivery) and Bruce Wayne.
+- **The band is complete (Claas, 30.11.):** both Bruces are called "The Boss" (Springsteen by his
+  fans, Wayne as head of Wayne Enterprises) — fitting for an app that helps owners be their own
+  boss. And the pilot user shares his name with **Steven** Van Zandt ("Little Steven"),
+  Springsteen's guitarist in the E Street Band and Silvio Dante in The Sopranos: the loyal
+  companion from day one. Story material for a later "Über uns" page (Steven's consent needed
+  before naming him publicly).
 - **Guard rail for marketing:** comparative claims ("günstiger als …", "einfacher als …") only
   with verifiable facts (UWG § 6, comparative advertising); positive framing about Kontor itself
   is always fine.
