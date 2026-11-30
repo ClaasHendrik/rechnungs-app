@@ -843,3 +843,20 @@ Claas, for go-to-market — not to be built now:
 - **Guard rail for marketing:** comparative claims ("günstiger als …", "einfacher als …") only
   with verifiable facts (UWG § 6, comparative advertising); positive framing about Kontor itself
   is always fine.
+
+## 2026-11-30 — Release key deferred (deadline); export formats research
+
+- **Release key switch:** deferred by Claas, but **decision due before 15.12.2026** (before Steven
+  enters real 2026 data / go-live 01.01.2027).
+- **Completeness check + hand-over assistant:** go (Claas), DATEV step added after the advisor answers.
+- **Export formats (Claas: "every file format is a group of customers"; minimum higher than DATEV
+  alone):** research overview v1 (https://claude.ai/artifact/W6xT8NNfqbQ1oRTZrCp89j, PDF
+  CHC-KON-Exportformate-Recherche-261130-v1). Proposed tiers — Tier 1 (release minimum): DATEV
+  CSV (EXTF, bookings + customers), DATEV XML interface online (invoice data + PDF, ZIP), GoBD/
+  GDPdU export (index.xml), existing spreadsheet + PDF package, DATEV Upload Mail guide.
+  Tier 2: e-invoice module (ZUGFeRD/Factur-X, XRechnung UBL+CII, viewer). Tier 3 on demand:
+  Lexware ASCII, generic booking CSV, Peppol file, bank statement import. Tier 4 (separate
+  decision, online): DATEV data services API (Marktplatz partnership), Lexware Office / sevDesk
+  APIs. Key finding: DATEV does not certify plain file interfaces — no partnership needed for
+  Tier 1. To verify: DATEV import in Agenda/Stotax/Collmex/sevDesk etc., current ZUGFeRD/
+  XRechnung versions (FeRD/KoSIT), XML upload via Belegtransfer without our own contract.
