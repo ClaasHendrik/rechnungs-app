@@ -860,3 +860,10 @@ Claas, for go-to-market — not to be built now:
   APIs. Key finding: DATEV does not certify plain file interfaces — no partnership needed for
   Tier 1. To verify: DATEV import in Agenda/Stotax/Collmex/sevDesk etc., current ZUGFeRD/
   XRechnung versions (FeRD/KoSIT), XML upload via Belegtransfer without our own contract.
+- **Claas, 30.11. (formats):** no format is prohibitive → goal "everyone gets every format, for
+  cheap", built in tiers. Keeping formats current (DATEV versions, XRechnung releases) is accepted
+  as part of the job. Formats are used without certification; marketing names them only as facts
+  ("Export im DATEV-Format"), never "zertifiziert" or with third-party logos. Hurdles to respect:
+  PDF/A-3 for ZUGFeRD needs a permissively licensed library or own engine (not AGPL iText);
+  DATEV API and Peppol sending stay online options; ELSTER/E-Bilanz out of scope; DSFinV-K only
+  if the app were a cash register (question with the advisor).
