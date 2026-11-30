@@ -823,3 +823,17 @@ Claas, for go-to-market — not to be built now:
   5. Selected list entries / nav indicator use a muted coral tint `#FBE3DE` (not a guide token).
   6. Status words in addition to the guide's "always with icon".
 - PDFs (invoice, offer, reminder, Lieferschein) unchanged — the user's documents.
+
+## 2026-11-30 — Positioning principle: "the spirit of Bruce" (Claas)
+
+- **The difficulty is the product.** ZUGFeRD/XRechnung conformity, tax/GoBD/DATEV hand-over, ease
+  of use and data that stays on the device are hard — that is exactly why small businesses need
+  Kontor, and why it is an advantage for Claas wrapped in an advantage for the customer.
+- **Fair price, deliberately below the competition**, so the advantage is shared: Claas earns from
+  it, the customer saves money, time and worry. No exploitation — a fair deal on both sides.
+- **Self-image (Claas):** not Robin Hood but "The Dark Knight" — a hero with flaws. Fits the
+  project name twice: Bruce Springsteen (honesty, fairness, working-man attitude, consistent
+  delivery) and Bruce Wayne.
+- **Guard rail for marketing:** comparative claims ("günstiger als …", "einfacher als …") only
+  with verifiable facts (UWG § 6, comparative advertising); positive framing about Kontor itself
+  is always fine.
