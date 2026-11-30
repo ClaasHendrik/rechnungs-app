@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.FloatingActionButton
 
@@ -76,11 +77,7 @@ fun InvoicesScreen(
                         label = { it.label },
                         onChange = { s, d -> scope.launch { app.settingsRepository.setUiChoice("invoices_sort", s.name); app.settingsRepository.setUiChoice("invoices_desc", d.toString()) } }
                     )
-                    TextButton(onClick = onImport) {
-                        Icon(Icons.Filled.UploadFile, contentDescription = null)
-                        Spacer(Modifier.width(4.dp))
-                        Text("Alte importieren")
-                    }
+                    de.chc.rechnung.ui.components.TopBarAction(Icons.Filled.UploadFile, "Alte importieren", onImport)
                 }
             )
         },

@@ -76,6 +76,15 @@ private fun NavIcon(item: BottomItem) {
     }
 }
 
+/** Navigation labels grow with the Android text size only up to 115 % — beyond that they get cut off; the icons carry the meaning. */
+@Composable
+private fun NavLabel(content: @Composable () -> Unit) {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, minOf(d.fontScale, 1.15f))
+    ) { content() }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composable (Modifier) -> Unit) {
@@ -101,7 +110,7 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                             onClick = { go(item) },
                             icon = { NavIcon(item) },
                             // "Artikel & Leistungen" wraps onto two lines; the others fit on one.
-                            label = { androidx.compose.material3.Text(item.label, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) }
+                            label = { NavLabel { androidx.compose.material3.Text(item.label, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) } }
                         )
                     }
                 }
@@ -124,14 +133,14 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                         selected = isSelected(item),
                         onClick = { go(item) },
                         icon = { NavIcon(item) },
-                        label = { androidx.compose.material3.Text(item.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp, fontSize = 10.sp)) }
+                        label = { NavLabel { androidx.compose.material3.Text(item.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp, fontSize = 10.sp)) } }
                     )
                 }
                 NavigationBarItem(
                     selected = overflow.any { isSelected(it) },
                     onClick = { showMore = true },
                     icon = { Icon(Icons.Filled.MoreHoriz, contentDescription = "Mehr") },
-                    label = { androidx.compose.material3.Text("Mehr", maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) }
+                    label = { NavLabel { androidx.compose.material3.Text("Mehr", maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) } }
                 )
             }
         }

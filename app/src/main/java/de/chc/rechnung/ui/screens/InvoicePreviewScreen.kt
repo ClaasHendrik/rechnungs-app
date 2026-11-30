@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.IconButton
@@ -133,11 +134,7 @@ fun InvoicePreviewScreen(
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
                     // 0.7.1: a labelled button instead of a bare icon (Steven: "more direct print option").
-                    TextButton(onClick = { print() }) {
-                        Icon(Icons.Filled.Print, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Drucken")
-                    }
+                    de.chc.rechnung.ui.components.TopBarAction(Icons.Filled.Print, "Drucken", { print() })
                     IconButton(onClick = {
                         scope.launch {
                             val (data, document) = pdfFor() ?: return@launch

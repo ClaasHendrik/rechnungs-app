@@ -48,7 +48,7 @@ abstract class StyleWalk : GuideHarness() {
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TABS)
 class StyleLightTest : StyleWalk() { override val prefix = "S1_hell"; @Test fun run() = walk() }
 
-@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "$TABS-night")
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-night-hdpi")
 class StyleDarkTest : StyleWalk() { override val prefix = "S2_dunkel"; @Test fun run() = walk() }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TABS)
@@ -69,7 +69,7 @@ class StyleBigTextPhoneTest : GuideHarness() {
         waitFor(hasText("-001", substring = true) and hasClickAction())
         shot("S5_gross150_phone_02_liste")
         tap(compose.onAllNodes(hasText("-001", substring = true) and hasClickAction())[0])
-        waitForText("Drucken")
+        waitFor(hasContentDescription("Drucken"))
         shot("S5_gross150_phone_03_rechnung")
     }
 }

@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+import androidx.compose.material.icons.filled.Description
+import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton
@@ -204,7 +206,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 actions = {
                     // 0.8.0: Lieferschein for the customer (quantities, no prices, signature line).
                     if (customerId != null && lines.isNotEmpty()) {
-                        TextButton(onClick = {
+                        de.chc.rechnung.ui.components.TopBarAction(androidx.compose.material.icons.Icons.Filled.Description, "Lieferschein", {
                             scope.launch {
                                 val id = persist() ?: return@launch
                                 val data = de.chc.rechnung.print.DeliveryNotePdfRenderer.load(app, id) ?: return@launch
@@ -216,7 +218,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                                 }
                                 context.startActivity(android.content.Intent.createChooser(intent, "Lieferschein drucken oder teilen"))
                             }
-                        }) { Text("Lieferschein") }
+                        })
                     }
                 }
             )

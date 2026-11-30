@@ -7,6 +7,14 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.8.2 (30.11.2026)
+
+- **Neues Aussehen** nach dem Kontor-Markenstil: ruhige Flächen, dunkle Schrift, Akzentfarbe
+  Koralle; Dunkelmodus folgt der Geräte-Einstellung. Status (bezahlt, überfällig …) immer mit
+  Symbol und Wort.
+- **Schrift wählbar:** Optionen → App → „Schrift“: Standard oder **„Besonders gut lesbar“**.
+- Große Schrift (Android-Einstellung) wird durchgehend unterstützt; Titelzeilen bleiben lesbar.
+
 ## Neu in 0.8.1 (29.11.2026)
 
 - „Produkte“ heißt jetzt **„Artikel & Leistungen“**: Waren und Leistungen wie Lieferung oder

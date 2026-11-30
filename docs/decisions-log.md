@@ -793,3 +793,33 @@ Claas, for go-to-market — not to be built now:
 3. **Franchise companies as multipliers / large accounts**: unlike advisors they can standardise
    (one preset package of items, price tables and layout for all franchisees); points to preset
    packages, later multi-device/central reporting, and a licence per franchise system.
+
+## 2026-11-30 — 0.8.2 (versionCode 709): Nordlicht II in the app, legible font, large-text check
+
+- **Theme** (`ui/theme/Theme.kt`): the guide's UI tokens light + dark mapped onto Material 3
+  (Snow background, white cards/dialogs, Midnight text, coral accent `#C2412F` for active state,
+  links and focus; primary buttons/FAB accent-fill `#E85A4A` with Midnight text; status colours
+  success/warning/danger from the guide). DM Sans for all text (bundled, offline). Dark mode
+  follows the device. Kontor lockup on the welcome screen and "Rechtliches & Über die App"
+  (light/dark variant by resource qualifier). Module colours as 6-dp dots next to the nav icons
+  (Rechnungen/Kunden coral, Angebote rose, Aufträge sky), 75 % opacity.
+- **Status labels** (`StatusLabel`): every status (paid, overdue, cancelled, offer/order states)
+  is now icon + word + colour, never colour alone.
+- **Font option** Optionen → App → "Schrift": Standard (DM Sans) or "Besonders gut lesbar"
+  (Atkinson Hyperlegible, +0.02 em letter spacing, 1.5× line height). PDFs unaffected.
+- **Large-text check** (screenshot tests at 130 % tablet / 150 % phone): titles broke mid-word
+  and nav labels were cut. Fix: own `TopAppBar` wrapper — title scale capped at 120 %, labelled
+  actions ("Drucken", "Vorschau", "Alte importieren", "Lieferschein", "Alte erfassen") become
+  icon-only (label kept as description) when the bar is narrower than 340 dp × font scale;
+  nav labels capped at 115 %. All other text follows the Android setting fully.
+- **Deviations from Nordlicht II (usability rule, flagged for Claas):**
+  1. Font option Atkinson Hyperlegible instead of DM Sans (legibility). Its zero is slashed (Ø)
+     by design (0/O distinct) — looks unusual in invoice numbers.
+  2. Type sizes are Material's sp sizes and scale with the Android text size, not the guide's
+     fixed px scale; title/nav scaling capped as above.
+  3. White text on the darker accent `#C2412F` (switches, selected chips, checkboxes): the guide's
+     "never white" rule is for accent-fill; white on `#C2412F` is 5.5:1.
+  4. Status "info" (order on its way) uses Sky darkened to `#1F5F94` — the guide has no info token.
+  5. Selected list entries / nav indicator use a muted coral tint `#FBE3DE` (not a guide token).
+  6. Status words in addition to the guide's "always with icon".
+- PDFs (invoice, offer, reminder, Lieferschein) unchanged — the user's documents.

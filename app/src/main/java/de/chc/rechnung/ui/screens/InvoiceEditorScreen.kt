@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton
@@ -271,11 +272,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
                     if (savedId != 0L) {
-                        TextButton(onClick = { onPreview(savedId) }) {
-                            Icon(Icons.Filled.Visibility, contentDescription = null)
-                            Spacer(Modifier.width(6.dp))
-                            Text("Vorschau")
-                        }
+                        de.chc.rechnung.ui.components.TopBarAction(Icons.Filled.Visibility, "Vorschau", { onPreview(savedId) })
                     }
                 }
             )

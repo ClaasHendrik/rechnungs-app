@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+import androidx.compose.material.icons.filled.UploadFile
+import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.IconButton
 
@@ -67,7 +69,7 @@ fun CustomerHistoryScreen(
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
-                    TextButton(onClick = { onImport(customerId) }) { Text("Alte erfassen") }
+                    de.chc.rechnung.ui.components.TopBarAction(androidx.compose.material.icons.Icons.Filled.UploadFile, "Alte erfassen", { onImport(customerId) })
                 }
             )
         }
