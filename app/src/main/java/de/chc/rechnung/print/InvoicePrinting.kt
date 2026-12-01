@@ -81,6 +81,35 @@ object InvoicePrinting {
         printManager.print(jobName, InvoicePrintDocumentAdapter(jobName, buildDocument), attributesBuilder.build())
     }
 
+    /** Writes an XML e-invoice to the cache for sharing (0.9.1). */
+    fun exportXmlToUri(context: Context, fileName: String, xml: String): Uri {
+        val dir = File(context.cacheDir, "invoices").apply { mkdirs() }
+        val file = File(dir, "$fileName.xml").apply { writeText(xml, Charsets.UTF_8) }
+        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+    }
+
+    /** Saves an XML e-invoice into Downloads (0.9.1). */
+    fun saveXmlToDownloads(context: Context, fileName: String, xml: String): Uri {
+        val safeName = "$fileName.xml"
+        val bytes = xml.toByteArray(Charsets.UTF_8)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/xml")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            }
+            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: error("Konnte die Datei nicht im Downloads-Ordner anlegen.")
+            context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+            return uri
+        }
+        @Suppress("DEPRECATION")
+        val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).apply { mkdirs() }
+        val file = File(dir, safeName).apply { writeBytes(bytes) }
+        MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/xml"), null)
+        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+    }
+
     /** Like [exportToUri] for PDF bytes (e.g. a ZUGFeRD e-invoice, 0.9.0). */
     fun exportBytesToUri(context: Context, fileName: String, bytes: ByteArray): Uri {
         val dir = File(context.cacheDir, "invoices").apply { mkdirs() }

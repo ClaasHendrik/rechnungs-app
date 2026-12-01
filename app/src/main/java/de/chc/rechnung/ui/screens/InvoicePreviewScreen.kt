@@ -175,6 +175,42 @@ fun InvoicePreviewScreen(
                             leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null) },
                             onClick = { showMenu = false; showEmailDialog = true }
                         )
+                        // 0.9.1: the e-invoice as pure XML — public-authority portals often accept only this.
+                        val inv1 = loadedInvoice
+                        if (inv1 != null && inv1.invoiceNumber != null && !inv1.isImported && inv1.status != de.chc.rechnung.data.InvoiceStatus.DRAFT) {
+                            val xr = renderData?.customer?.buyerReference?.isNotBlank() == true
+                            val what = if (xr) "XRechnung (XML)" else "E-Rechnung (XML)"
+                            DropdownMenuItem(
+                                text = { Text("$what teilen") },
+                                leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                                onClick = {
+                                    showMenu = false
+                                    scope.launch {
+                                        val r = de.chc.rechnung.einvoice.EInvoiceExport.xmlFor(app, invoiceId) ?: return@launch
+                                        val uri = InvoicePrinting.exportXmlToUri(context, r.fileBaseName, r.xml)
+                                        val intent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "application/xml"
+                                            putExtra(Intent.EXTRA_STREAM, uri)
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        }
+                                        context.startActivity(Intent.createChooser(intent, "$what teilen"))
+                                    }
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("$what speichern") },
+                                leadingIcon = { Icon(Icons.Filled.Save, contentDescription = null) },
+                                onClick = {
+                                    showMenu = false
+                                    scope.launch {
+                                        val r = de.chc.rechnung.einvoice.EInvoiceExport.xmlFor(app, invoiceId) ?: return@launch
+                                        runCatching { InvoicePrinting.saveXmlToDownloads(context, r.fileBaseName, r.xml) }
+                                            .onSuccess { snackbarHostState.showSnackbar("Im Downloads-Ordner gespeichert: ${r.fileBaseName}.xml") }
+                                            .onFailure { e -> snackbarHostState.showSnackbar("Speichern fehlgeschlagen: ${e.message}") }
+                                    }
+                                }
+                            )
+                        }
                         if (loadedInvoice?.status == de.chc.rechnung.data.InvoiceStatus.FINALIZED && loadedInvoice?.isImported == false) {
                             DropdownMenuItem(
                                 text = { Text("Stornieren …") },
@@ -258,6 +294,10 @@ fun InvoicePreviewScreen(
                             if (renderData?.customer?.buyerReference?.isNotBlank() == true) "Wird als E-Rechnung ausgegeben (XRechnung in ZUGFeRD)" else "Wird als E-Rechnung ausgegeben (ZUGFeRD, EN 16931)",
                             de.chc.rechnung.ui.components.StatusKind.SUCCESS
                         )
+                        renderData?.let { d ->
+                            val hints = remember(d) { de.chc.rechnung.einvoice.EInvoiceCheck.problems(d) }
+                            hints.forEach { h -> de.chc.rechnung.ui.components.StatusLabel(h, de.chc.rechnung.ui.components.StatusKind.WARNING) }
+                        }
                     }
                     if (!screenshotMode) {
                         Text(

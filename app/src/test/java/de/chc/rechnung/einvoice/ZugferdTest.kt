@@ -74,6 +74,14 @@ class ZugferdTest {
         results += "storno" to check("storno", data(true, listOf(line("Buche, ofenfertig 33 cm", -2.0, "Ster", 110.0, TaxRateType.REDUCED)), storno = true))
         results += "xrechnung" to check("xrechnung", data(false, listOf(line("Brennholz Buche", 4.0, "Ster", 95.0, TaxRateType.REDUCED)), biz = vatBiz), ZugferdXml.Extras(buyerReference = "991-12345-67"))
         // The overall verdict is the last <summary> (after the PDF and the XML part).
+        // Pure XML (as shared for public-authority portals), validated on its own.
+        val xr = data(false, listOf(line("Brennholz Buche", 4.0, "Ster", 95.0, TaxRateType.REDUCED)), biz = vatBiz)
+        val xmlFile = File("build/zugferd/xrechnung-standalone.xml").apply { writeText(ZugferdXml.build(xr, ZugferdXml.Extras(buyerReference = "991-12345-67"))) }
+        results += "xrechnung-standalone" to validate(xmlFile.absolutePath).also { File("build/zugferd/xrechnung-standalone-report.xml").writeText(it) }
+        // Missing-field hints: complete data has none; XRechnung without customer e-mail says so.
+        assertTrue(EInvoiceCheck.problems(data(true, listOf(line("Buche", 1.0, "Ster", 90.0, TaxRateType.REDUCED)))).isEmpty())
+        val noMail = xr.copy(customer = xr.customer.copy(email = "", buyerReference = "991-12345-67"))
+        assertTrue(EInvoiceCheck.problems(noMail).any { it.contains("E-Mail-Adresse des Kunden") })
         val failed = results.filter { it.second.trimEnd().substringBeforeLast("</validation>").substringAfterLast("<summary").startsWith(" status=\"valid\"").not() }.map { it.first }
         File("build/zugferd/summary.txt").writeText("failed: $failed")
         assertTrue("invalid: $failed (reports in app/build/zugferd)", failed.isEmpty())
