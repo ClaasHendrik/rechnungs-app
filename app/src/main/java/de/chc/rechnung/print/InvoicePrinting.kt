@@ -81,6 +81,35 @@ object InvoicePrinting {
         printManager.print(jobName, InvoicePrintDocumentAdapter(jobName, buildDocument), attributesBuilder.build())
     }
 
+    /** Like [exportToUri] for PDF bytes (e.g. a ZUGFeRD e-invoice, 0.9.0). */
+    fun exportBytesToUri(context: Context, fileName: String, bytes: ByteArray): Uri {
+        val dir = File(context.cacheDir, "invoices").apply { mkdirs() }
+        val file = File(dir, "$fileName.pdf")
+        file.writeBytes(bytes)
+        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+    }
+
+    /** Like [saveToDownloads] for PDF bytes. */
+    fun saveBytesToDownloads(context: Context, fileName: String, bytes: ByteArray): Uri {
+        val safeName = "$fileName.pdf"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            }
+            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: error("Konnte die Datei nicht im Downloads-Ordner anlegen.")
+            context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+            return uri
+        }
+        @Suppress("DEPRECATION")
+        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).apply { mkdirs() }
+        val file = File(downloadsDir, safeName).apply { writeBytes(bytes) }
+        MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/pdf"), null)
+        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+    }
+
     /** Writes the invoice PDF to the app's cache and returns a content:// Uri suitable for sharing/viewing. */
     fun exportToUri(context: Context, fileName: String, document: PdfDocument): Uri {
         val dir = File(context.cacheDir, "invoices").apply { mkdirs() }

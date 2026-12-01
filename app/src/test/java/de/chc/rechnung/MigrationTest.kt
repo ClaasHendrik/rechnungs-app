@@ -159,4 +159,13 @@ class MigrationTest {
         val db = helper.runMigrationsAndValidate("m9.db", 18, true, de.chc.rechnung.data.MIGRATION_17_18)
         db.query("SELECT COUNT(*) FROM reminders").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
+
+    @Test fun migrate18To19() {
+        helper.createDatabase("m10.db", 18).apply {
+            execSQL("INSERT INTO customers (id, name, street, houseNumber, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes, customerNumber) VALUES (1, 'TEST Amt', '', '', '', '', 'Deutschland', '', '', '', 'DOMESTIC_BUSINESS', 1, '', NULL)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m10.db", 19, true, de.chc.rechnung.data.MIGRATION_18_19)
+        db.query("SELECT buyerReference FROM customers WHERE id = 1").use { c -> c.moveToFirst(); assertEquals("", c.getString(0)) }
+    }
 }

@@ -91,8 +91,12 @@ object InvoiceRenderDataLoader {
             ?: InvoiceTemplate(name = "Komplette Rechnung", mode = de.chc.rechnung.data.TemplateMode.FORM_LAYOUT)
     }
 
-    /** The invoice as PDF bytes, always as a complete invoice (see [pdfTemplate]). */
-    suspend fun renderPdf(app: RechnungApp, invoiceId: Long): ByteArray? {
+    /** The invoice as it leaves the device (tax export): ZUGFeRD e-invoice where applicable (0.9.0). */
+    suspend fun renderPdf(app: RechnungApp, invoiceId: Long): ByteArray? =
+        de.chc.rechnung.einvoice.EInvoiceExport.pdfFor(app, invoiceId)?.bytes
+
+    /** The invoice as plain PDF bytes, always as a complete invoice (see [pdfTemplate]). */
+    suspend fun renderPlainPdf(app: RechnungApp, invoiceId: Long): ByteArray? {
         val (template, data) = load(app, invoiceId) ?: return null
         val doc = InvoicePdfRenderer.render(pdfTemplate(app, template), data)
         return try {

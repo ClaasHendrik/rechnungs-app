@@ -25,7 +25,7 @@ object InvoiceSnapshots {
         put("name", c.name); put("street", c.street); put("houseNumber", c.houseNumber)
         put("postalCode", c.postalCode); put("city", c.city); put("country", c.country)
         put("email", c.email); put("phone", c.phone); put("vatId", c.vatId)
-        put("taxStatus", c.taxStatus.name)
+        put("taxStatus", c.taxStatus.name); put("buyerReference", c.buyerReference)
     }.toString()
 
     fun decodeCustomer(json: String, fallbackId: Long, fallbackCustomerNumber: String?): Customer? {
@@ -36,6 +36,7 @@ object InvoiceSnapshots {
             postalCode = o.optString("postalCode"), city = o.optString("city"), country = o.optString("country", "Deutschland"),
             email = o.optString("email"), phone = o.optString("phone"), vatId = o.optString("vatId"),
             taxStatus = runCatching { CustomerTaxStatus.valueOf(o.optString("taxStatus")) }.getOrDefault(CustomerTaxStatus.DOMESTIC_PRIVATE),
+            buyerReference = o.optString("buyerReference"),
             customerNumber = fallbackCustomerNumber
         )
     }

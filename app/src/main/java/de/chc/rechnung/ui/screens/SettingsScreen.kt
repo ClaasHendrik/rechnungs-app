@@ -297,6 +297,20 @@ fun SettingsScreen(
                 }
             }
 
+            Card {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Rechnungen als E-Rechnung (ZUGFeRD) ausgeben")
+                        Text(
+                            if (form.eInvoice) "An: Jede abgeschlossene Rechnung, die Sie teilen, speichern oder per E-Mail senden, enthält zusätzlich die Rechnungsdaten für die Buchhaltungssoftware Ihres Kunden (ZUGFeRD, Profil EN 16931; bei Behörden mit Leitweg-ID: XRechnung). Für den Kunden sieht sie aus wie bisher."
+                            else "Aus: Rechnungen gehen als normales PDF hinaus.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Switch(checked = form.eInvoice, onCheckedChange = { form = form.copy(eInvoice = it) })
+                }
+            }
+
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Angebote", fontWeight = FontWeight.Bold)
             OutlinedTextField(

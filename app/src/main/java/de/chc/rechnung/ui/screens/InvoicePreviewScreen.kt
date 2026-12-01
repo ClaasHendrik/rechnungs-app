@@ -119,10 +119,12 @@ fun InvoicePreviewScreen(
     }
 
     /** PDF for saving/sharing/e-mail: always the complete invoice, never the bare overlay (D16). */
-    suspend fun pdfFor(): Pair<InvoiceRenderData, android.graphics.pdf.PdfDocument>? {
-        val (template, data) = buildRenderData() ?: return null
-        val pdfTemplate = de.chc.rechnung.print.InvoiceRenderDataLoader.pdfTemplate(app, template)
-        return data to InvoicePdfRenderer.render(pdfTemplate, data)
+    suspend fun pdfFor(): Pair<InvoiceRenderData, ByteArray>? {
+        buildRenderData() ?: return null
+        // 0.9.0: issued invoices leave the device as ZUGFeRD e-invoices (setting in Optionen → Betrieb).
+        val result = de.chc.rechnung.einvoice.EInvoiceExport.pdfFor(app, invoiceId) ?: return null
+        result.eInvoiceError?.let { snackbarHostState.showSnackbar("E-Rechnung konnte nicht erzeugt werden, es wird ein normales PDF verwendet ($it).") }
+        return result.data to result.bytes
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.PRINT) { print() }
 
@@ -138,7 +140,7 @@ fun InvoicePreviewScreen(
                     IconButton(onClick = {
                         scope.launch {
                             val (data, document) = pdfFor() ?: return@launch
-                            val uri = InvoicePrinting.exportToUri(context, data.fileBaseName, document)
+                            val uri = InvoicePrinting.exportBytesToUri(context, data.fileBaseName, document)
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "application/pdf"
                                 putExtra(Intent.EXTRA_STREAM, uri)
@@ -159,7 +161,7 @@ fun InvoicePreviewScreen(
                         scope.launch {
                             val (data, document) = pdfFor() ?: return@launch
                             runCatching {
-                                InvoicePrinting.saveToDownloads(context, data.fileBaseName, document)
+                                InvoicePrinting.saveBytesToDownloads(context, data.fileBaseName, document)
                             }.onSuccess {
                                 snackbarHostState.showSnackbar("Als PDF im Downloads-Ordner gespeichert: ${data.fileBaseName}.pdf")
                             }.onFailure { e ->
@@ -249,6 +251,14 @@ fun InvoicePreviewScreen(
                             onMessage = { m -> scope.launch { snackbarHostState.showSnackbar(m) } }
                         )
                     }
+                    val eInvoiceOn by app.settingsRepository.settingsFlow.collectAsState(initial = null)
+                    val inv0 = loadedInvoice
+                    if (eInvoiceOn?.eInvoice == true && inv0 != null && inv0.invoiceNumber != null && !inv0.isImported && inv0.status != de.chc.rechnung.data.InvoiceStatus.DRAFT) {
+                        de.chc.rechnung.ui.components.StatusLabel(
+                            if (renderData?.customer?.buyerReference?.isNotBlank() == true) "Wird als E-Rechnung ausgegeben (XRechnung in ZUGFeRD)" else "Wird als E-Rechnung ausgegeben (ZUGFeRD, EN 16931)",
+                            de.chc.rechnung.ui.components.StatusKind.SUCCESS
+                        )
+                    }
                     if (!screenshotMode) {
                         Text(
                             "Layout: $templateName · Weitergeben: ⋮ → „Als PDF speichern“ oder Teilen-Symbol oben.",
@@ -327,7 +337,7 @@ fun InvoicePreviewScreen(
                 showEmailDialog = false
                 scope.launch {
                     val (data, document) = pdfFor() ?: return@launch
-                    val uri = InvoicePrinting.exportToUri(context, data.fileBaseName, document)
+                    val uri = InvoicePrinting.exportBytesToUri(context, data.fileBaseName, document)
                     val intent = InvoicePrinting.buildEmailIntent(recipients, subject, body, uri)
                     context.startActivity(Intent.createChooser(intent, "Rechnung per E-Mail senden"))
                 }

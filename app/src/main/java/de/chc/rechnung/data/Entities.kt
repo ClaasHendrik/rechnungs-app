@@ -39,7 +39,10 @@ data class Customer(
      * required before an invoice to this customer is finalized. Unique;
      * null = none yet (several customers may have none).
      */
-    val customerNumber: String? = null
+    val customerNumber: String? = null,
+    /** Leitweg-ID / buyer reference for e-invoices to public authorities (0.9.0); blank for everyone else. */
+    @ColumnInfo(defaultValue = "''")
+    val buyerReference: String = ""
 ) {
     /** "Hauptstraße 1" – street and house number for printing. */
     val streetLine: String get() = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)

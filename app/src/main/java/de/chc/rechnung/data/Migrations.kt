@@ -533,3 +533,10 @@ val MIGRATION_17_18 = object : Migration(17, 18) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_reminders_invoiceId` ON `reminders` (`invoiceId`)")
     }
 }
+
+/** 0.9.0: Leitweg-ID (buyer reference) for e-invoices to public authorities. */
+val MIGRATION_18_19 = object : Migration(18, 19) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE customers ADD COLUMN buyerReference TEXT NOT NULL DEFAULT ''")
+    }
+}

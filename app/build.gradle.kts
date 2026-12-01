@@ -22,8 +22,8 @@ android {
         targetSdk = 36
         // versionCode: +1 for every build handed over (the old MAJOR*10000 formula was dropped), +1 per build
         // within a round (every build gets its own number - see CLAUDE.md).
-        versionCode = 709
-        versionName = "0.8.2"
+        versionCode = 710
+        versionName = "0.9.0"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -140,6 +140,8 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     // Writing backups into a folder the user picked (Storage Access Framework)
     implementation("androidx.documentfile:documentfile:1.0.1")
+    // ZUGFeRD / Factur-X (0.9.0): PDF/A-3 with embedded XML. Apache License 2.0.
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
 
     // Kotlin coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
@@ -147,6 +149,8 @@ dependencies {
     // Unit + screenshot tests (Robolectric/Roborazzi). Run: ./gradlew testDebugUnitTest
     testImplementation(composeBom)
     testImplementation("junit:junit:4.13.2")
+    // Official-style checks of generated e-invoices (schema, EN 16931 / XRechnung rules, PDF/A via veraPDF). Tests only.
+    testImplementation("org.mustangproject:validator:2.26.0")
     testImplementation("org.robolectric:robolectric:4.13")
     testImplementation("androidx.test:core-ktx:1.6.1")
     testImplementation("androidx.test.ext:junit-ktx:1.2.1")

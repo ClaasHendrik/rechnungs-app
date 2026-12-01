@@ -302,7 +302,8 @@ internal data class CustomerForm(
     val vatId: String = "",
     val taxStatus: CustomerTaxStatus = CustomerTaxStatus.DOMESTIC_PRIVATE,
     val taxRelevant: Boolean = true,
-    val notes: String = ""
+    val notes: String = "",
+    val buyerReference: String = ""
 ) {
     fun postalError() = de.chc.rechnung.domain.Validation.postalCode(postalCode, country)
     fun numberFormatError() = de.chc.rechnung.domain.Validation.customerNumber(customerNumber.trim())
@@ -314,7 +315,8 @@ internal data class CustomerForm(
         street = street.trim(), houseNumber = houseNumber.trim(), postalCode = postalCode.trim().uppercase(), city = city.trim(),
         country = country, email = email.trim(),
         phone = de.chc.rechnung.domain.Validation.internationalPhone(phone, country),
-        vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes
+        vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes,
+        buyerReference = buyerReference.trim()
     )
 
     fun fromContact(c: de.chc.rechnung.domain.VCard.Contact): CustomerForm {
@@ -334,7 +336,8 @@ internal data class CustomerForm(
             customerNumber = c.customerNumber.orEmpty(), name = c.name, street = c.street, houseNumber = c.houseNumber,
             postalCode = c.postalCode, city = c.city,
             country = de.chc.rechnung.domain.Validation.country(c.country).name.takeIf { it != "Anderes Land" } ?: c.country,
-            email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes
+            email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes,
+            buyerReference = c.buyerReference
         )
     }
 }
@@ -405,6 +408,13 @@ internal fun CustomerFormFields(form: CustomerForm, onChange: (CustomerForm) -> 
         OutlinedTextField(
             value = form.vatId, onValueChange = { onChange(form.copy(vatId = it)) }, label = { Text("USt-IdNr. des Kunden") },
             isError = vatError != null, supportingText = vatError?.let { { Text(it) } },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+    if (form.taxStatus == CustomerTaxStatus.DOMESTIC_BUSINESS || form.buyerReference.isNotBlank()) {
+        OutlinedTextField(
+            value = form.buyerReference, onValueChange = { onChange(form.copy(buyerReference = it)) }, label = { Text("Leitweg-ID (nur bei Behörden)") },
+            supportingText = { Text("Nur für Rechnungen an Behörden und öffentliche Auftraggeber. Mit Leitweg-ID wird die E-Rechnung als XRechnung ausgegeben.") },
             modifier = Modifier.fillMaxWidth()
         )
     }
