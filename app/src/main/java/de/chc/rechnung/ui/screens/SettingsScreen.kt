@@ -33,6 +33,7 @@ import java.util.Locale
 fun SettingsScreen(
     onOpenBasisdaten: () -> Unit = {},
     onOpenBackup: () -> Unit = {},
+    onOpenReceived: () -> Unit = {},
     onOpenContacts: () -> Unit = {},
     onOpenTaxExport: () -> Unit = {},
     onOpenLegal: () -> Unit = {}
@@ -133,6 +134,7 @@ fun SettingsScreen(
             }
             NavCard("Datensicherung", backupLine, onOpenBackup)
             NavCard("Kontakte exportieren / importieren", "vCard für Google, Outlook, Apple – ohne Rechnungsdaten", onOpenContacts)
+            NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)
             NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP", onOpenTaxExport)
             NavCard("Rechtliches & Über die App", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", onOpenLegal)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))

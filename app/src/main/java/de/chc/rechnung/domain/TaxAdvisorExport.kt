@@ -210,6 +210,7 @@ object TaxAdvisorExport {
         appendLine("- Zahlungen.csv: alle Zahlungseingänge mit Zahlungsdatum im Zeitraum (auch zu älteren Rechnungen).")
         appendLine("- Zusammenfassung.csv: Summen.")
         if (options.includePdfs) appendLine("- PDF/: jede Rechnung als PDF; PDF/Importiert: Scans von Altrechnungen, die nachträglich erfasst wurden.")
+        appendLine("- Eingangsrechnungen/ und Eingangsrechnungen.csv (falls vorhanden): empfangene E-Rechnungen von Lieferanten als unveränderte Originaldateien (XRechnung/ZUGFeRD), Rechnungsdatum im Zeitraum.")
         appendLine()
         appendLine("Hinweise")
         appendLine("- CSV: Trennzeichen Semikolon, Zeichensatz UTF-8, Dezimalkomma, Datum TT.MM.JJJJ.")
@@ -282,7 +283,30 @@ object TaxAdvisorExport {
                         }
                     }
                 }
+                // 0.9.1: received e-invoices (originals, unchanged) with issue date in the period, plus a list.
+                val received = receivedIn(app, period)
+                if (received.isNotEmpty()) {
+                    putText("Eingangsrechnungen.csv", receivedCsv(received))
+                    for (r in received) {
+                        val f = ReceivedInvoices.file(app, r)
+                        if (f.exists()) put("Eingangsrechnungen/" + r.storedName, f.readBytes())
+                    }
+                }
             }
         }
+    }
+
+    suspend fun receivedIn(app: RechnungApp, period: Period): List<de.chc.rechnung.data.ReceivedInvoice> =
+        app.database.receivedInvoiceDao().getAll().filter { r ->
+            val d = r.issueDate ?: return@filter false
+            !d.isBefore(period.from) && !d.isAfter(period.to)
+        }.sortedBy { it.issueDate }
+
+    fun receivedCsv(list: List<de.chc.rechnung.data.ReceivedInvoice>): String = buildString {
+        append(row("Rechnungsdatum", "Lieferant", "Rechnungsnummer", "Art", "Betrag", "Währung", "Fällig", "Bezahlt (Merker)", "Format", "Datei"))
+        for (r in list) append(row(
+            date(r.issueDate), text(r.sellerName), text(r.number), if (r.isCreditNote) "Gutschrift" else "Rechnung",
+            r.grandTotal?.let { num(it) } ?: "", r.currency, date(r.dueDate), if (r.paid) "ja" else "nein", "${r.syntax}/${r.sourceKind}", text("Eingangsrechnungen/" + r.storedName)
+        ))
     }
 }

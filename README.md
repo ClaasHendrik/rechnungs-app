@@ -7,6 +7,18 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.1 (01.12.2026)
+
+- **E-Rechnungen empfangen:** Optionen → App → „Empfangene E-Rechnungen“. Mit „+“ öffnen Sie eine
+  E-Rechnung von einem Lieferanten (XRechnung als XML-Datei oder ZUGFeRD-PDF). Die App zeigt sie in
+  Klarschrift (Absender, Positionen, Beträge, Bankverbindung) und bewahrt die Originaldatei unverändert
+  auf – sie ist Teil der Datensicherung und kommt in den Export für den Steuerberater
+  (Ordner „Eingangsrechnungen“). Seit 2025 muss jeder Betrieb E-Rechnungen empfangen können.
+- **E-Rechnung als XML-Datei:** In der Rechnungsvorschau (Menü) lässt sich die E-Rechnung zusätzlich als
+  reine XML-Datei teilen oder speichern – für Behördenportale, die nur XRechnung-XML annehmen.
+- **Hinweise auf fehlende Angaben:** Fehlt etwas, das eine E-Rechnung braucht (z. B. Steuernummer,
+  IBAN, bei XRechnung die E-Mail des Kunden), zeigt die Vorschau einen Hinweis.
+
 ## Neu in 0.9.0 (01.12.2026)
 
 - **E-Rechnung (ZUGFeRD):** Jede abgeschlossene Rechnung, die Sie teilen, speichern oder per E-Mail

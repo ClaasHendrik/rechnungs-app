@@ -168,4 +168,10 @@ class MigrationTest {
         val db = helper.runMigrationsAndValidate("m10.db", 19, true, de.chc.rechnung.data.MIGRATION_18_19)
         db.query("SELECT buyerReference FROM customers WHERE id = 1").use { c -> c.moveToFirst(); assertEquals("", c.getString(0)) }
     }
+
+    @Test fun migrate19To20() {
+        helper.createDatabase("m11.db", 19).close()
+        val db = helper.runMigrationsAndValidate("m11.db", 20, true, de.chc.rechnung.data.MIGRATION_19_20)
+        db.query("SELECT COUNT(*) FROM received_invoices").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
 }

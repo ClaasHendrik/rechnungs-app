@@ -920,3 +920,42 @@ default; only new invoices (no re-issue of old ones); afterwards completeness ch
   Upload mobil vs. booking file, KassenSichV, 2026 data timing).
 - **Module status:** consolidated in `docs/strategy/CHC-KON-Modulstatus-261201-v1.md` (dev log, website
   and deck disagree; app ahead of all three; five strategy decisions listed).
+
+## 2026-12-01 — 0.9.1 (versionCode 711): e-invoices as XML; receiving and viewing e-invoices
+
+Claas: "go for all proposed next dev steps, focus on full ZUGFeRD and XRechnung capabilities".
+
+- **Sending, step A:** the e-invoice can also be shared/saved as pure XML (`XRechnung_<nr>.xml` /
+  `E-Rechnung_<nr>.xml`) from the preview menu — public-authority portals (ZRE, OZG-RE) take XML, not PDF.
+  `EInvoiceCheck` lists missing fields in plain German in the preview (seller tax ID, addresses, IBAN,
+  § 13b VAT IDs; for XRechnung also customer e-mail BT-49 and own contact BT-41..43). Standalone
+  XRechnung XML validated "valid" by KoSIT rules in `ZugferdTest`.
+- **Receiving (legal background):** since 01.01.2025 every German business, Kleinunternehmer included,
+  must be able to receive B2B e-invoices. A plain e-mail inbox technically suffices, but a Kleinunternehmer
+  cannot read raw XML — this is the gap Kontor closes.
+- **`einvoice/EInvoiceReader`:** reads PDF (embedded `factur-x.xml`, `zugferd-invoice.xml`, `xrechnung.xml`,
+  or any .xml attachment; pdfbox-android) or XML; detects **CII** (`CrossIndustryInvoice`) and **UBL**
+  (`Invoice`, `CreditNote`) by root element and parses namespace-agnostically (DOM by local name, DOCTYPE
+  disallowed against XXE). ZUGFeRD 1.0 (`CrossIndustryDocument`, pre-2017) is rejected with a clear
+  message — flagged: rare today, not supported. A plain PDF gets "normale PDF-Rechnung".
+- **Storage:** original bytes unchanged in `filesDir/received/` (GoBD: the e-invoice itself is the
+  original; in the backup automatically); table `received_invoices` (migration 19→20) holds only list
+  data. The detail view re-parses the file. Duplicate check: same seller + number + date. A "bezahlt"
+  checkbox is only a reminder for the user, no booking. Delete warns while the 8-year retention runs
+  (31.12. of invoice year + 8).
+- **UI:** Optionen → App → "Empfangene E-Rechnungen" (list with due/overdue/paid status, "+" opens the
+  system file picker for PDF/XML); detail view with sender, recipient, lines, VAT breakdown, totals,
+  bank details, notes; "Original teilen".
+- **Tax-advisor export:** received invoices with issue date in the period go into the ZIP as
+  `Eingangsrechnungen/<original>` plus `Eingangsrechnungen.csv`.
+- **Deliberately not (yet), flagged:** opening an e-invoice directly from the mail app ("Öffnen mit"
+  intent filter) — next small step if Steven wants it; no validation of received invoices against
+  EN 16931 (needs the large validator; the viewer shows what is there); no visual rendering of the
+  XRechnung stylesheet (the app's own readable view instead); no Peppol access point.
+- **Market note:** commercial apps (lexoffice, sevDesk etc.) receive via a dedicated e-mail inbox in the
+  cloud; Kontor stays offline, so the user saves the attachment and opens it in the app. One more step,
+  but no data leaves the device.
+- **Tests:** `EInvoiceReaderTest` (own CII as XML and inside a ZUGFeRD PDF, hand-written UBL XRechnung
+  sample, UBL credit note, junk, store/duplicate/retention/export CSV), `migrate19To20`,
+  `R091EmpfangTest` screenshots.
+

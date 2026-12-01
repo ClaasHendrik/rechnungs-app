@@ -540,3 +540,15 @@ val MIGRATION_18_19 = object : Migration(18, 19) {
         db.execSQL("ALTER TABLE customers ADD COLUMN buyerReference TEXT NOT NULL DEFAULT ''")
     }
 }
+
+/** 0.9.1: received e-invoices (receiving obligation, see EInvoiceReader). */
+val MIGRATION_19_20 = object : Migration(19, 20) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `received_invoices` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `storedName` TEXT NOT NULL, " +
+                "`originalName` TEXT NOT NULL, `receivedAt` INTEGER NOT NULL, `sellerName` TEXT NOT NULL, `number` TEXT NOT NULL, " +
+                "`issueDate` INTEGER, `dueDate` INTEGER, `grandTotal` REAL, `currency` TEXT NOT NULL, `syntax` TEXT NOT NULL, " +
+                "`sourceKind` TEXT NOT NULL, `isCreditNote` INTEGER NOT NULL, `paid` INTEGER NOT NULL)"
+        )
+    }
+}

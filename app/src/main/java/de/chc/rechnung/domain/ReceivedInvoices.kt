@@ -1,0 +1,69 @@
+package de.chc.rechnung.domain
+
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.ReceivedInvoice
+import de.chc.rechnung.einvoice.EInvoiceReader
+import java.io.File
+import java.time.LocalDate
+
+/**
+ * Received e-invoices (0.9.1). Since 01.01.2025 every German business must be able to *receive*
+ * e-invoices from other businesses — including Kleinunternehmer. This keeps the original file
+ * unchanged in `filesDir/received/` (GoBD: the e-invoice itself is the original, a printout is not)
+ * and lets the user read it in plain German.
+ */
+object ReceivedInvoices {
+    const val DIR = "received"
+    /** § 147 AO: invoices are kept for 8 years (since 2025), counted from the end of the year. */
+    const val RETENTION_YEARS = 8L
+
+    sealed interface AddResult {
+        data class Added(val id: Long, val invoice: EInvoiceReader.Invoice) : AddResult
+        data class Duplicate(val existingId: Long) : AddResult
+        data class NotAnEInvoice(val reason: String) : AddResult
+    }
+
+    fun dir(app: RechnungApp): File = File(app.filesDir, DIR).apply { mkdirs() }
+    fun file(app: RechnungApp, r: ReceivedInvoice): File = File(dir(app), r.storedName)
+
+    suspend fun add(app: RechnungApp, bytes: ByteArray, originalName: String, now: Long = System.currentTimeMillis()): AddResult {
+        val inv = try { EInvoiceReader.read(bytes) } catch (e: EInvoiceReader.NotAnEInvoice) {
+            return AddResult.NotAnEInvoice(e.message.orEmpty())
+        } catch (e: Exception) {
+            return AddResult.NotAnEInvoice("Die Datei konnte nicht gelesen werden.")
+        }
+        val dao = app.database.receivedInvoiceDao()
+        dao.getAll().firstOrNull { it.number == inv.number && it.sellerName == inv.seller.name && it.issueDate == inv.issueDate }
+            ?.let { return AddResult.Duplicate(it.id) }
+        val ext = if (inv.sourceKind.startsWith("PDF")) "pdf" else "xml"
+        val stored = "${now}_" + safe(inv.number.ifBlank { "rechnung" }) + ".$ext"
+        File(dir(app), stored).writeBytes(bytes)
+        val row = ReceivedInvoice(
+            storedName = stored, originalName = originalName.ifBlank { stored }, receivedAt = now,
+            sellerName = inv.seller.name, number = inv.number, issueDate = inv.issueDate, dueDate = inv.dueDate,
+            grandTotal = (inv.duePayable ?: inv.grandTotal)?.toDouble(), currency = inv.currency, syntax = inv.syntax,
+            sourceKind = if (ext == "pdf") "PDF" else "XML", isCreditNote = inv.isCreditNote
+        )
+        return AddResult.Added(dao.upsert(row), inv)
+    }
+
+    /** Parses the stored original again (nothing but the file is the source of truth). */
+    fun read(app: RechnungApp, r: ReceivedInvoice): EInvoiceReader.Invoice = EInvoiceReader.read(file(app, r).readBytes())
+
+    /** Last day of the retention period: 31.12. of (year of the invoice + 8). */
+    fun keepUntil(r: ReceivedInvoice): LocalDate {
+        val base = r.issueDate ?: LocalDate.ofEpochDay(r.receivedAt / 86_400_000L)
+        return LocalDate.of(base.year, 12, 31).plusYears(RETENTION_YEARS)
+    }
+
+    suspend fun delete(app: RechnungApp, r: ReceivedInvoice) {
+        file(app, r).delete()
+        app.database.receivedInvoiceDao().delete(r.id)
+    }
+
+    suspend fun setPaid(app: RechnungApp, r: ReceivedInvoice, paid: Boolean) {
+        app.database.receivedInvoiceDao().upsert(r.copy(paid = paid))
+    }
+
+    private fun safe(s: String) = s.replace(Regex("[^A-Za-z0-9._-]"), "_").take(40)
+}

@@ -17,8 +17,8 @@
 | Area | Status in the app | Notes |
 |---|---|---|
 | Kunden & Rechnungen (core) | **Built** | Customers, catalogue "Artikel & Leistungen", price tables, invoices, payments, PDF/print, backup, tax-advisor export (CSV + PDF) |
-| E-Rechnung (send) | **Built (0.9.0)** | ZUGFeRD EN 16931; XRechnung profile with Leitweg-ID; validated in tests, one device check pending |
-| E-Rechnung (receive / viewer) | Not built | Next after the completeness check |
+| E-Rechnung (send) | **Built (0.9.0/0.9.1)** | ZUGFeRD EN 16931; XRechnung profile with Leitweg-ID; XML-only export; missing-field hints; one device check pending |
+| E-Rechnung (receive / viewer) | **Built (0.9.1)** | CII + UBL, XML and ZUGFeRD PDF; original kept, in tax-advisor ZIP |
 | Angebote | **Built** | Create, PDF, duplicate, convert to invoice |
 | Aufträge & Lieferungen | **Largely built** | Orders, stages, auto-draft invoice, Lieferschein (customer version). Open: internal driver list, order numbers, signature on tablet |
 | Mahnwesen | **Basic version built (0.8.0)** | Zahlungserinnerung + 1./2. Mahnung as letters; no interest, no payment matching |

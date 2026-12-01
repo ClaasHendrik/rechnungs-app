@@ -241,6 +241,7 @@ internal fun RechnungAppRoot() {
                     onOpenBackup = { navController.navigate(Screen.Backup.route) },
                     onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) },
                     onOpenTaxExport = { navController.navigate(Screen.TaxExport.route) },
+                    onOpenReceived = { navController.navigate(Screen.ReceivedInvoices.route) },
                     onOpenLegal = { navController.navigate(Screen.Legal.route) }
                 )
             }
@@ -251,6 +252,12 @@ internal fun RechnungAppRoot() {
                 LegalDocScreen(docId = it.arguments?.getString("docId").orEmpty(), onBack = { navController.popBackStack() })
             }
             composable(Screen.Backup.route) { BackupScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.ReceivedInvoices.route) {
+                de.chc.rechnung.ui.screens.ReceivedInvoicesScreen(onBack = { navController.popBackStack() }, onOpen = { id -> navController.navigate(Screen.ReceivedInvoice.withId(id)) })
+            }
+            composable(Screen.ReceivedInvoice.route) {
+                de.chc.rechnung.ui.screens.ReceivedInvoiceScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { navController.popBackStack() })
+            }
             composable(Screen.TaxExport.route) { TaxAdvisorExportScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.ContactsTransfer.route) { ContactsTransferScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.Basisdaten.route) {
