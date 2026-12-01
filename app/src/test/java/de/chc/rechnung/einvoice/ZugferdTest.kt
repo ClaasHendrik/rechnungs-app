@@ -46,9 +46,23 @@ class ZugferdTest {
         val dir = File("build/zugferd").apply { mkdirs() }
         File(dir, "$name.xml").writeText(xml)
         val f = File(dir, "$name.pdf").apply { writeBytes(pdf) }
-        val report = org.mustangproject.validator.ZUGFeRDValidator().validate(f.absolutePath)
+        val report = validate(f.absolutePath)
         File(dir, "$name-report.xml").writeText(report)
         return report
+    }
+
+    /** Mustang validator in its own class loader (see app/build.gradle.kts, configuration eInvoiceValidator). */
+    private fun validate(path: String): String {
+        val cp = System.getProperty("einvoice.validator.classpath") ?: error("validator classpath missing")
+        val urls = cp.split(File.pathSeparator).filter { it.isNotBlank() }.map { File(it).toURI().toURL() }.toTypedArray()
+        val loader = java.net.URLClassLoader(urls, ClassLoader::class.java.getMethod("getPlatformClassLoader").invoke(null) as ClassLoader)
+        val prev = Thread.currentThread().contextClassLoader
+        Thread.currentThread().contextClassLoader = loader
+        try {
+            val cls = loader.loadClass("org.mustangproject.validator.ZUGFeRDValidator")
+            val v = cls.getDeclaredConstructor().newInstance()
+            return cls.getMethod("validate", String::class.java).invoke(v, path) as String
+        } finally { Thread.currentThread().contextClassLoader = prev }
     }
 
     @Test fun allScenarios() {

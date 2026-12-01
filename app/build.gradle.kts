@@ -149,8 +149,6 @@ dependencies {
     // Unit + screenshot tests (Robolectric/Roborazzi). Run: ./gradlew testDebugUnitTest
     testImplementation(composeBom)
     testImplementation("junit:junit:4.13.2")
-    // Official-style checks of generated e-invoices (schema, EN 16931 / XRechnung rules, PDF/A via veraPDF). Tests only.
-    testImplementation("org.mustangproject:validator:2.26.0")
     testImplementation("org.robolectric:robolectric:4.13")
     testImplementation("androidx.test:core-ktx:1.6.1")
     testImplementation("androidx.test.ext:junit-ktx:1.2.1")
@@ -170,4 +168,15 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     systemProperty("shots.dir", rootProject.file("build/guide-shots").absolutePath)
     forkEvery = 1
+}
+
+// E-invoice validator (Mustang, Apache 2.0, includes veraPDF) — deliberately NOT on the unit-test
+// classpath: its print/graphics stack (FOP, Batik, Saxon) breaks Robolectric's font loading. ZugferdTest
+// loads it in an isolated class loader from this configuration instead (system property below).
+val eInvoiceValidator by configurations.creating
+dependencies { eInvoiceValidator("org.mustangproject:validator:2.26.0") }
+tasks.withType<Test>().configureEach {
+    val cp = eInvoiceValidator
+    inputs.files(cp)
+    doFirst { systemProperty("einvoice.validator.classpath", cp.files.joinToString(System.getProperty("path.separator"))) }
 }
