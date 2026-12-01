@@ -959,3 +959,7 @@ Claas: "go for all proposed next dev steps, focus on full ZUGFeRD and XRechnung 
   sample, UBL credit note, junk, store/duplicate/retention/export CSV), `migrate19To20`,
   `R091EmpfangTest` screenshots.
 
+- **Build 0.9.1 (711):** full suite 130 tests: 128 green in the full run; `OrderUiTest` and
+  `StevenRechnungTest` timed out (10 s UI wait) under full-suite load and pass when re-run alone —
+  timing flakes, not regressions; watch them. APK 28.8 MB, still no INTERNET permission, debug key
+  aa8b55e5…, version checked with aapt.
