@@ -902,3 +902,21 @@ default; only new invoices (no re-issue of old ones); afterwards completeness ch
   Robolectric's font loading (54 graphics tests failed). APK grew from 19.5 MB to 28.7 MB (pdfbox-android
   with its font/encoding resources) — acceptable for now; can be shrunk later with R8/resource shrinking.
   Still no INTERNET permission (checked with aapt).
+
+## 2026-12-01 — Steven's tax advisor: info package received; module status file
+
+- **Steven's tax office uses DATEV** (an ETL tax office): it proposes **DATEV Unternehmen online**
+  (business documents; cost to Steven about €11/month plus set-up/training at the office's hourly rate)
+  and **DATEV Meine Steuern** (private tax documents, no monthly cost). Requirements per their info
+  sheet: a PC/Mac with browser for the web portal (set-up via remote support), a smartphone with
+  **DATEV SmartLogin**; **DATEV Upload mobil** optional for sending documents from the phone.
+  Lead time 1–2 weeks for set-up.
+- **Consequences for Kontor:** DATEV is confirmed as the target (CSV import file + XML interface).
+  Simplest route for Steven: share the ZUGFeRD invoice PDFs from Kontor to DATEV Upload mobil →
+  Unternehmen online (structured data travels with the PDF; to be confirmed with the office that their
+  Unternehmen online reads ZUGFeRD data). Note: the portal set-up needs a PC/Mac, while the pilot runs
+  "one tablet as the complete office" — clarify with Steven.
+- Questions for the office reduced accordingly (SKR03/04, revenue account, debtor accounts,
+  Upload mobil vs. booking file, KassenSichV, 2026 data timing).
+- **Module status:** consolidated in `docs/strategy/CHC-KON-Modulstatus-261201-v1.md` (dev log, website
+  and deck disagree; app ahead of all three; five strategy decisions listed).
