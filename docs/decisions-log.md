@@ -897,3 +897,8 @@ default; only new invoices (no re-issue of old ones); afterwards completeness ch
   must be validated once** (Steven/Claas share one invoice → validate here) before relying on it.
 - **Not yet:** XRechnung completeness warnings (buyer e-mail BT-49, seller contact are required there);
   viewer for received e-invoices; re-issue of old invoices (decided: no).
+- **Build 0.9.0 (710):** 123/123 tests green. The Mustang validator runs in an isolated class loader
+  (Gradle configuration `eInvoiceValidator`): on the normal test classpath its FOP/Batik/Saxon stack broke
+  Robolectric's font loading (54 graphics tests failed). APK grew from 19.5 MB to 28.7 MB (pdfbox-android
+  with its font/encoding resources) — acceptable for now; can be shrunk later with R8/resource shrinking.
+  Still no INTERNET permission (checked with aapt).
