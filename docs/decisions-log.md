@@ -867,3 +867,33 @@ Claas, for go-to-market — not to be built now:
   PDF/A-3 for ZUGFeRD needs a permissively licensed library or own engine (not AGPL iText);
   DATEV API and Peppol sending stay online options; ELSTER/E-Bilanz out of scope; DSFinV-K only
   if the app were a cash register (question with the advisor).
+
+## 2026-12-01 — 0.9.0 (versionCode 710): ZUGFeRD e-invoices
+
+Claas: "as quickly as possible"; profile EN 16931, XRechnung when a Leitweg-ID is set; setting on by
+default; only new invoices (no re-issue of old ones); afterwards completeness check → viewer → DATEV.
+
+- **What leaves the device:** every issued invoice (not drafts, not imported old invoices) that is
+  shared, saved, e-mailed or put into the tax-advisor export is a ZUGFeRD PDF/A-3b with the CII XML
+  embedded (`factur-x.xml`; `xrechnung.xml` for the XRechnung profile). Printing on paper is unchanged.
+  If the conversion fails, the plain PDF is used and a message says so — sharing never breaks.
+- **Mapping:** Kleinunternehmer → VAT category E, 0 %, "Kleinunternehmer gemäß § 19 UStG"; 19/7 % → S;
+  "§ 4 steuerfrei" → E; § 13b → AE. Discount = document-level allowance per category, computed exactly
+  like `TaxCalculator`, so XML and printed totals match to the cent. Units → UN/ECE Rec 20 (Ster/Raummeter/
+  m³ → MTQ, Stück → H87, Stunde → HUR, pauschal → LS, unknown → C62). Cash on delivery → payment means 10,
+  fully prepaid. Storno → type 384 with negative quantities and reference to the cancelled invoice.
+  **BR-CO-26:** a seller without VAT ID (typical Kleinunternehmer) needs an identifier — the tax number
+  is also given as seller ID (BT-29), otherwise the XML is invalid.
+- **Leitweg-ID:** new customer field `buyerReference` (migration 18→19, in the invoice snapshot), shown
+  for "Unternehmen (Inland)" customers; non-blank selects the XRechnung profile.
+- **Libraries:** pdfbox-android 2.0.27.0 (Apache 2.0) in the app; Mustang validator 2.26.0 (Apache 2.0,
+  includes veraPDF) as test dependency only. sRGB ICC profile from the Mustang library (assets/icc).
+  iText not used (AGPL).
+- **Validation:** `ZugferdTest` validates five scenarios (Kleinunternehmer, 19/7 % with discount, cash,
+  Storno, XRechnung) — PDF/A-3b (veraPDF, 1,076 checks), XML schema, EN 16931 schematron (ZUGFeRD 2.5
+  rules, `ZF_250`) and KoSIT XRechnung rules: all valid, 0 errors, 0 warnings.
+- **Known gap (flagged):** Android's `PdfDocument` does not run under Robolectric, so the test converts
+  a Skia PDF from Chromium (same PDF backend family as Android). **A real e-invoice PDF from a device
+  must be validated once** (Steven/Claas share one invoice → validate here) before relying on it.
+- **Not yet:** XRechnung completeness warnings (buyer e-mail BT-49, seller contact are required there);
+  viewer for received e-invoices; re-issue of old invoices (decided: no).

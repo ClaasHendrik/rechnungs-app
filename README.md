@@ -7,6 +7,14 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.0 (01.12.2026)
+
+- **E-Rechnung (ZUGFeRD):** Jede abgeschlossene Rechnung, die Sie teilen, speichern oder per E-Mail
+  senden, ist jetzt eine E-Rechnung: ein normales PDF mit eingebetteten Rechnungsdaten (ZUGFeRD,
+  Profil EN 16931) für die Buchhaltungssoftware Ihres Kunden. Für Rechnungen an Behörden: Leitweg-ID
+  beim Kunden eintragen, dann wird die E-Rechnung als XRechnung ausgegeben. Abschaltbar unter
+  Optionen → Betrieb. Gedruckte Rechnungen bleiben wie bisher.
+
 ## Neu in 0.8.2 (30.11.2026)
 
 - **Neues Aussehen** nach dem Kontor-Markenstil: ruhige Flächen, dunkle Schrift, Akzentfarbe
