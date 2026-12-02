@@ -1,5 +1,8 @@
 # Rechnungs-App — rebuild specification
 
+> **Superseded for rebuild purposes (02.12.2026):** the current clean-room functional specification, including the target state and the rebuild comparison protocol, is `docs/spec/CHC-KON-Functional-Specification-261202-v3.md`. This file remains the code-level description as of 05.11.2026 and is partly outdated (schema version, modules).
+
+
 > Written 05.11.2026 for a developer rebuilding this app from scratch. Describes the app as it currently stands in this repository: the shipped core (Rechnungen — invoicing, customers, products, payments, PDF, backup) plus two modules built on top of it (Aufträge & Lieferungen, Angebote). Where something is explicitly unfinished or undecided, it's marked as such rather than glossed over — this is a snapshot of a real, in-progress codebase, not a finished product spec.
 >
 > Companion docs in this repo, also worth reading: `docs/decisions-log.md` (the full decision history and reasoning behind choices below), `docs/business-process-map.md` (the business-process/module-scoping reasoning behind the module list), `CLAUDE.md` (project primer). This document is the machine-readable app description `CLAUDE.md` points other chats/AI to; an earlier `docs/system-description.md` this once superseded was never actually committed to the repo — that reference in `CLAUDE.md` is dangling and should be updated to point here.

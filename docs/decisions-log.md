@@ -997,3 +997,17 @@ presentation per target group.
 
 - **Build 0.9.2 (712):** 133/133 tests green (full run 132 + `TestFilesTest`), no timing flakes this
   run. APK checked with aapt (712 / 0.9.2), still no INTERNET permission, debug key aa8b55e5….
+
+## 2026-12-02 — Functional specification v3 (rebuild + comparison)
+
+Claas: a full spec sheet of the app as it exists plus everything the final app should have, so
+another developer/team can rebuild from scratch and the results can be compared.
+`docs/spec/CHC-KON-Functional-Specification-261202-v3.md` (PDF/HTML delivered separately):
+clean-room, technology-agnostic like v2, now covering 0.9.2 ([BUILT]: catalogue/price tables,
+payment-terms modes, Home, sort/filter, offers, orders + delivery note, dunning, e-invoice send
+and receive, export log, § 19 counter, appearance/accessibility, sample data, support copy,
+first start), the target state ([TARGET] T1–T18, suite modules, formats, licensing hooks), a
+comparison protocol (deliverables, shared test material, five gates, 100-point scorecard per
+area) and the reference app's known deviations. Acceptance criteria now 1–96.
+`docs/rebuild-specification.md` points to it.
+
