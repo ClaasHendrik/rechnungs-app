@@ -1043,3 +1043,11 @@ order (design proposed separately, not built yet).
   § 19 frozen on offers, LS series gap-free/stable/kept on save), `migrate20To21`, `DeliveryNoteTest`
   updated.
 
+- **Test flakiness, second cause found and fixed:** after the 30 s waits, single UI tests still
+  failed at random (`GuideT02Test`, then `R081ArtikelTest`), each passing alone. Causes: (1) node
+  lookups (`rail()`, `desc()` …) did not wait at all — they now wait up to 30 s; (2) the app shell draws
+  nothing until the start-page setting is loaded, so a test's first tap could land before / be
+  overridden by the start navigation — `startApp()` now waits until the navigation is visible.
+  Test-harness only, no app change.
+- **Build 0.9.3 (713):** full suite 135/135 green on the first run after these fixes. APK checked
+  with aapt (713 / 0.9.3), no INTERNET permission, debug key aa8b55e5….
