@@ -94,6 +94,14 @@ abstract class GuideHarness {
             key(resetKey) { AppShell() }
         }
         compose.waitForIdle()
+        // 0.9.3: the shell draws nothing until the start page setting has loaded; wait for the navigation
+        // so a test's first tap cannot land before (and be overridden by) the start-page navigation.
+        runCatching {
+            compose.waitUntil(UI_TIMEOUT_MS) {
+                compose.onAllNodes(androidx.compose.ui.test.isSelectable()).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        compose.waitForIdle()
     }
 
     /** Throws the UI state away (like closing and reopening the app); the data stays. */
