@@ -963,3 +963,37 @@ Claas: "go for all proposed next dev steps, focus on full ZUGFeRD and XRechnung 
   `StevenRechnungTest` timed out (10 s UI wait) under full-suite load and pass when re-run alone —
   timing flakes, not regressions; watch them. APK 28.8 MB, still no INTERNET permission, debug key
   aa8b55e5…, version checked with aapt.
+
+## 2026-12-02 — 0.9.2 (versionCode 712): export log; file-format test cases; three decks
+
+Claas: export log yes, but "hide the functionality and log file in the settings in the third layer …
+this is an emergency or maybe even forensic research tool"; test cases for all file formats; one
+presentation per target group.
+
+- **`domain/ExportLog`:** append-only text file `filesDir/protokoll/export-protokoll.txt`, one line per
+  event: time · action · detail · SHA-256 of the file content (or "-") · chain hash (first 16 hex of
+  SHA-256 over previous chain + this line). `verify()` returns the first line that does not fit, so
+  editing or deleting lines is detected. **Tamper-evident, not tamper-proof** (root access could rewrite
+  the whole file) — flagged; not a GoBD certification, but a source for a Verfahrensdokumentation.
+- **What is logged:** every export helper (InvoicePrinting PDF/XML/JSON share and Downloads, print job,
+  ShareHelper share/copy — covers invoices, offers, delivery notes, reminder letters, tax-advisor ZIP,
+  vCard, support export), backup runs (with file hash), restore, received e-invoice added/deleted,
+  practice data deleted. "Zum Teilen" means handed to the share sheet; whether the user then really
+  sent it is not knowable offline — the wording says so.
+- **Backup/restore:** the log is part of the backup but **never replaced by a restore** (restore skips
+  `protokoll/` and appends a "Wiederherstellung" line), so history before the restore survives.
+- **UI, deliberately hidden (third level):** Optionen → App → Datensicherung → small text link at the
+  very bottom → read-only list (newest first), green/red chain status, "Protokoll teilen" (.txt).
+- **Test cases TF 31–37** (test page, PDF v8) cover every file format in and out: received XRechnung
+  UBL/CII, UBL credit note, ZUGFeRD PDF, XRechnung-in-PDF; rejected files (plain PDF, ZUGFeRD 1.0,
+  non-invoice XML, broken XML, duplicate); own outputs (ZUGFeRD PDF, XML, reminder, delivery note,
+  offer); tax-advisor ZIP/CSV; vCard; backup .zip/.rabk restore; export log. Sample files:
+  `CHC-KON-Testdateien-Dateiformate-261202-v1.zip` (TEST data only); `TestFilesTest` checks the
+  rejection samples behave as their LIESMICH says.
+- **Decks (Nordlicht II, German, private artifacts):** end customers, tax advisors, investors and
+  public funders. Figures only where sourced (law, own code/tests); market size, prices, funding need
+  and contacts are bracketed placeholders. Guard rails kept: no "zertifiziert", no DATEV logo, no price
+  comparison, pilot not named.
+
+- **Build 0.9.2 (712):** 133/133 tests green (full run 132 + `TestFilesTest`), no timing flakes this
+  run. APK checked with aapt (712 / 0.9.2), still no INTERNET permission, debug key aa8b55e5….

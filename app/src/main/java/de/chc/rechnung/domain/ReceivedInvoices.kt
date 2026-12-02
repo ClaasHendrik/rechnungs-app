@@ -44,7 +44,9 @@ object ReceivedInvoices {
             grandTotal = (inv.duePayable ?: inv.grandTotal)?.toDouble(), currency = inv.currency, syntax = inv.syntax,
             sourceKind = if (ext == "pdf") "PDF" else "XML", isCreditNote = inv.isCreditNote
         )
-        return AddResult.Added(dao.upsert(row), inv)
+        val id = dao.upsert(row)
+        ExportLog.record(app, "E-Rechnung empfangen", "${inv.seller.name}, Nr. ${inv.number}, Datei ${originalName.ifBlank { stored }}", bytes)
+        return AddResult.Added(id, inv)
     }
 
     /** Parses the stored original again (nothing but the file is the source of truth). */
@@ -57,6 +59,7 @@ object ReceivedInvoices {
     }
 
     suspend fun delete(app: RechnungApp, r: ReceivedInvoice) {
+        ExportLog.record(app, "Empfangene E-Rechnung gelöscht", "${r.sellerName}, Nr. ${r.number}", file(app, r))
         file(app, r).delete()
         app.database.receivedInvoiceDao().delete(r.id)
     }

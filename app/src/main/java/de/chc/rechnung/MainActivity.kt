@@ -251,7 +251,8 @@ internal fun RechnungAppRoot() {
             composable(Screen.LegalDoc.route) {
                 LegalDocScreen(docId = it.arguments?.getString("docId").orEmpty(), onBack = { navController.popBackStack() })
             }
-            composable(Screen.Backup.route) { BackupScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.Backup.route) { BackupScreen(onBack = { navController.popBackStack() }, onOpenLog = { navController.navigate(Screen.ExportLog.route) }) }
+            composable(Screen.ExportLog.route) { de.chc.rechnung.ui.screens.ExportLogScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.ReceivedInvoices.route) {
                 de.chc.rechnung.ui.screens.ReceivedInvoicesScreen(onBack = { navController.popBackStack() }, onOpen = { id -> navController.navigate(Screen.ReceivedInvoice.withId(id)) })
             }

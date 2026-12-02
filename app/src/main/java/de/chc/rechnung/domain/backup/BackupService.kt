@@ -155,6 +155,7 @@ object BackupService {
                 }
             }
             config.recordSuccess(hash, now, name)
+            de.chc.rechnung.domain.ExportLog.record(app, "Datensicherung", name + (if (target != null) " → " + config.targetLabel else " (nur auf diesem Gerät)"), bytes)
             RunResult.Done(name, if (target != null) config.targetLabel else null)
         } catch (e: Exception) {
             val msg = "Backup fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}"
@@ -287,8 +288,10 @@ object BackupService {
             if (wasLive) app.settingsRepository.markOnce(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG)
 
             // 3. App files: remove ours, write the backup's.
-            app.filesDir.listFiles()?.filter { it.name !in SKIP_TOP_LEVEL }?.forEach { it.deleteRecursively() }
+            // The export log (ExportLog.DIR) is never replaced by an older copy from a backup.
+            app.filesDir.listFiles()?.filter { it.name !in SKIP_TOP_LEVEL && it.name != de.chc.rechnung.domain.ExportLog.DIR }?.forEach { it.deleteRecursively() }
             for ((path, data) in contents.files) {
+                if (path.startsWith(de.chc.rechnung.domain.ExportLog.DIR + "/")) continue
                 val target = File(app.filesDir, path)
                 if (!target.canonicalPath.startsWith(app.filesDir.canonicalPath + File.separator)) continue
                 target.parentFile?.mkdirs()
@@ -302,6 +305,7 @@ object BackupService {
             dbFile.parentFile?.mkdirs()
             dbFile.writeBytes(contents.database)
             fixFilePaths(dbFile, app.filesDir)
+            de.chc.rechnung.domain.ExportLog.record(app, "Wiederherstellung", "Sicherung vom ${contents.manifest.createdAt}, vorher Sicherheitskopie $safetyName")
             safetyName
         }
     }

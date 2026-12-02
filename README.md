@@ -7,6 +7,14 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.2 (02.12.2026)
+
+- **Export-Protokoll (für Notfälle):** Die App hält fest, wann sie welche Datei herausgegeben hat
+  (Rechnungen, E-Rechnungen, XML, Exporte, Sicherungen) und welche E-Rechnungen empfangen oder gelöscht
+  wurden – mit Prüfsumme je Datei. Bewusst versteckt: Optionen → App → Datensicherung → ganz unten
+  „Export-Protokoll (für Notfälle)“. Im Alltag nicht nötig; hilfreich bei Rückfragen vom Finanzamt oder
+  wenn unklar ist, welche Fassung einer Rechnung verschickt wurde.
+
 ## Neu in 0.9.1 (01.12.2026)
 
 - **E-Rechnungen empfangen:** Optionen → App → „Empfangene E-Rechnungen“. Mit „+“ öffnen Sie eine

@@ -72,6 +72,7 @@ object PracticeData {
         app.settingsRepository.resetCounter()
         runCatching { java.io.File(app.cacheDir, "invoices").deleteRecursively() }
         runCatching { deleteSavedPdfs(app) }
+        ExportLog.record(app, "Übungsdaten gelöscht", "$deletedInvoices Rechnungen/Entwürfe, $deletedCustomers TEST-Kunden; Sicherung vorher: $backupName")
         return Result.Deleted(deletedInvoices, deletedCustomers, backupName)
     }
 

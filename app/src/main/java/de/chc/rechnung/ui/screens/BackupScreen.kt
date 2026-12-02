@@ -52,7 +52,7 @@ private fun isoText(iso: String) = runCatching { LocalDateTime.parse(iso).format
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BackupScreen(onBack: () -> Unit) {
+fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
     val app = rechnungApp()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -298,6 +298,9 @@ fun BackupScreen(onBack: () -> Unit) {
 
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            // 0.9.2: deliberately low-key — an emergency/forensic tool, not for everyday use.
+            HorizontalDivider(Modifier.padding(top = 24.dp))
+            TextButton(onClick = onOpenLog) { Text("Export-Protokoll (für Notfälle)", style = MaterialTheme.typography.bodySmall) }
         }
     }
 

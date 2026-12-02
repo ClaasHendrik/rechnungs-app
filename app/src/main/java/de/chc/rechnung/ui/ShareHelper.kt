@@ -16,6 +16,7 @@ object ShareHelper {
         FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
 
     fun share(context: Context, file: File, mimeType: String, subject: String, text: String? = null) {
+        de.chc.rechnung.domain.ExportLog.record(context, "Datei zum Teilen", "${file.name} ($subject)", file)
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = mimeType
             putExtra(Intent.EXTRA_SUBJECT, subject)
@@ -28,6 +29,7 @@ object ShareHelper {
 
     /** Copies [file] to a location the user picked with ACTION_CREATE_DOCUMENT. */
     fun copyTo(context: Context, file: File, target: Uri) {
+        de.chc.rechnung.domain.ExportLog.record(context, "Datei gespeichert (Ort gewählt)", file.name, file)
         (context.contentResolver.openOutputStream(target, "w") ?: error("Ziel kann nicht geschrieben werden")).use { out ->
             file.inputStream().use { it.copyTo(out) }
         }
