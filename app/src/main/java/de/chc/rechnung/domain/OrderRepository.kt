@@ -84,7 +84,12 @@ class OrderRepository(
 
     /** Creates or updates an order and replaces its line items, all in one transaction (same reasoning as [InvoiceRepository.saveDraft]). */
     suspend fun save(order: Order, lineItems: List<OrderLineItem>): Long = db.withTransaction {
-        val returned = db.orderDao().upsert(order)
+        // The editor rebuilds the Order from its fields; keep the repository-owned delivery-note number.
+        val kept = if (order.id == 0L) order else db.orderDao().getById(order.id)?.let { old ->
+            order.copy(deliveryNoteNumber = old.deliveryNoteNumber, deliveryNoteYear = old.deliveryNoteYear,
+                deliveryNoteSeq = old.deliveryNoteSeq, deliveryNoteSeries = old.deliveryNoteSeries)
+        } ?: order
+        val returned = db.orderDao().upsert(kept)
         val id = if (order.id != 0L) order.id else returned
         db.orderLineItemDao().deleteForOrder(id)
         db.orderLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(orderId = id, position = index) })
@@ -92,6 +97,20 @@ class OrderRepository(
     }
 
     suspend fun delete(order: Order) = db.orderDao().delete(order)
+
+    /**
+     * The order's delivery-note number, assigned on first use: "LS-" + year-number (+ device series),
+     * highest issued in that year and series + 1, so the series has no gaps. Asking again returns the
+     * same number (a reprinted delivery note keeps it).
+     */
+    suspend fun deliveryNoteNumber(orderId: Long, series: String, today: java.time.LocalDate = java.time.LocalDate.now()): String = db.withTransaction {
+        val order = db.orderDao().getById(orderId) ?: error("Order $orderId not found")
+        order.deliveryNoteNumber?.let { return@withTransaction it }
+        val seq = InvoiceNumbers.nextSequence(db.orderDao().maxDeliveryNoteSeqForYear(today.year, series), 1)
+        val number = "LS-" + InvoiceNumbers.format(today.year, seq, series)
+        db.orderDao().upsert(order.copy(deliveryNoteNumber = number, deliveryNoteYear = today.year, deliveryNoteSeq = seq, deliveryNoteSeries = series))
+        number
+    }
 
     /**
      * Marks any subset of stages complete in one call — pass a date to mark

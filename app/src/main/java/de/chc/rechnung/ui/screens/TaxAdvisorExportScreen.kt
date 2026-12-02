@@ -45,7 +45,6 @@ fun TaxAdvisorExportScreen(onBack: () -> Unit) {
     var from by remember { mutableStateOf(presets[1].from) }
     var to by remember { mutableStateOf(presets[1].to) }
     var includePdfs by remember { mutableStateOf(true) }
-    var onlyTaxRelevant by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var all by remember { mutableStateOf<List<TaxAdvisorExport.InvoiceBundle>?>(null) }
@@ -56,8 +55,8 @@ fun TaxAdvisorExportScreen(onBack: () -> Unit) {
         if (selectedPreset in presets.indices && presets[selectedPreset].from == from && presets[selectedPreset].to == to) presets[selectedPreset]
         else TaxAdvisorExport.Period(from, to, "${from}_bis_${to}")
     }
-    val options = TaxAdvisorExport.Options(includePdfs = includePdfs, onlyTaxRelevant = onlyTaxRelevant)
-    val summary = remember(all, period, onlyTaxRelevant) { all?.let { TaxAdvisorExport.summarize(it, period, options) } }
+    val options = TaxAdvisorExport.Options(includePdfs = includePdfs)
+    val summary = remember(all, period) { all?.let { TaxAdvisorExport.summarize(it, period, options) } }
 
     suspend fun build(): File {
         val file = ShareHelper.cacheFile(context, TaxAdvisorExport.fileName(period))
@@ -112,17 +111,6 @@ fun TaxAdvisorExportScreen(onBack: () -> Unit) {
                 Text("Rechnungen als PDF beifügen", Modifier.weight(1f))
                 Switch(checked = includePdfs, onCheckedChange = { includePdfs = it })
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Nur steuerrelevante Rechnungen")
-                    Text(
-                        "Standard: aus – alle Rechnungen kommen in den Export, mit Spalte „Steuerrelevant“. " +
-                            "Weglassen nur nach Absprache mit dem Steuerberater.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Switch(checked = onlyTaxRelevant, onCheckedChange = { onlyTaxRelevant = it })
-            }
 
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -131,7 +119,6 @@ fun TaxAdvisorExportScreen(onBack: () -> Unit) {
                     else {
                         Text("${summary.invoiceCount} Rechnungen · Brutto (ohne Stornos) ${taxEur.format(summary.grossTotal)}")
                         Text("${summary.paymentCount} Zahlungseingänge im Zeitraum")
-                        if (summary.excludedNotTaxRelevant > 0) Text("${summary.excludedNotTaxRelevant} als nicht steuerrelevant markierte Rechnung(en) werden weggelassen.", color = MaterialTheme.colorScheme.error)
                     }
                 }
             }

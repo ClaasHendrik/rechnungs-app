@@ -70,6 +70,9 @@ object OfferPdfRenderer {
     private const val PAGE_WIDTH_MM = 210f
     private const val PAGE_HEIGHT_MM = 297f
 
+    /** Lines that fit on the offer's single page (0.9.3: finishing an offer with more is refused). */
+    const val MAX_LINES = 30
+
     fun render(data: OfferRenderData): PdfDocument {
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(mmToPt(PAGE_WIDTH_MM).toInt(), mmToPt(PAGE_HEIGHT_MM).toInt(), 1).create()
@@ -134,7 +137,7 @@ object OfferPdfRenderer {
         canvas.drawLineMm(marginMm, tableTop + 2.5f, rightX, tableTop + 2.5f)
         yMm += 8.5f
         yMm = drawLineItemRows(
-            canvas = canvas, originXMm = marginMm, startYMm = yMm, rowHeightMm = 7f, maxRows = 30, columns = columns,
+            canvas = canvas, originXMm = marginMm, startYMm = yMm, rowHeightMm = 7f, maxRows = MAX_LINES, columns = columns,
             items = data.lineItems, fontSizePt = 9.5f, kleinunternehmer = data.kleinunternehmer,
             categories = data.attributeCategories, optionsByCategory = data.attributeOptionsByCategory,
             growRows = true, rightEdgeMm = rightX

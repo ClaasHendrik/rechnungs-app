@@ -552,3 +552,14 @@ val MIGRATION_19_20 = object : Migration(19, 20) {
         )
     }
 }
+
+/** 0.9.3: gap-free delivery-note numbers per order (LS-YYYY-NNN); § 19 status frozen on finished offers. */
+val MIGRATION_20_21 = object : Migration(20, 21) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE orders ADD COLUMN deliveryNoteNumber TEXT")
+        db.execSQL("ALTER TABLE orders ADD COLUMN deliveryNoteYear INTEGER")
+        db.execSQL("ALTER TABLE orders ADD COLUMN deliveryNoteSeq INTEGER")
+        db.execSQL("ALTER TABLE orders ADD COLUMN deliveryNoteSeries TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE offers ADD COLUMN kleinunternehmerAtIssue INTEGER")
+    }
+}

@@ -198,6 +198,9 @@ interface OrderDao {
     @Query("SELECT * FROM orders WHERE id = :id")
     suspend fun getById(id: Long): Order?
 
+    @Query("SELECT MAX(deliveryNoteSeq) FROM orders WHERE deliveryNoteYear = :year AND deliveryNoteSeries = :series")
+    suspend fun maxDeliveryNoteSeqForYear(year: Int, series: String): Int?
+
     @Query("SELECT COUNT(*) FROM orders WHERE customerId = :customerId")
     suspend fun countForCustomer(customerId: Long): Int
 

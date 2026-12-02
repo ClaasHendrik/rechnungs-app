@@ -134,13 +134,20 @@ abstract class GuideHarness {
 
     // ---------------------------------------------------------------- finding
 
-    protected fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = 10_000) {
+    /**
+     * 30 s, not 10 s (0.9.3): a cold test JVM drawing its first Compose screen under Robolectric can take
+     * longer than 10 s when the machine is busy with other work. Two tests timed out that way once in the
+     * 0.9.1 full run and passed on re-run. A real hang still fails, just later.
+     */
+    protected val UI_TIMEOUT_MS = 30_000L
+
+    protected fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = UI_TIMEOUT_MS) {
         compose.waitUntil(timeoutMs) {
             compose.onAllNodesWithText(text, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    protected fun waitFor(matcher: SemanticsMatcher, timeoutMs: Long = 10_000) {
+    protected fun waitFor(matcher: SemanticsMatcher, timeoutMs: Long = UI_TIMEOUT_MS) {
         compose.waitUntil(timeoutMs) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -157,7 +164,12 @@ abstract class GuideHarness {
     protected fun field(label: String): SemanticsNodeInteraction =
         compose.onAllNodes(hasSetTextAction() and hasText(label)).onFirstVisible()
 
+    /**
+     * Waits (up to [UI_TIMEOUT_MS]) for the node instead of failing at once: right after start a cold test
+     * JVM may not have drawn the first screen yet (0.9.3, same flakiness as the 10 s waits).
+     */
     private fun androidx.compose.ui.test.SemanticsNodeInteractionCollection.onFirstVisible(): SemanticsNodeInteraction {
+        runCatching { compose.waitUntil(UI_TIMEOUT_MS) { fetchSemanticsNodes().isNotEmpty() } }
         val nodes = fetchSemanticsNodes()
         check(nodes.isNotEmpty()) { "no node found: $this" }
         return get(0)

@@ -34,7 +34,7 @@ class DeliveryNoteTest {
             )
         )
         val data = DeliveryNotePdfRenderer.load(app, id)!!
-        assertEquals("LS-$id", data.number)
+        assertEquals("LS-${LocalDate.now().year}-001", data.number)
         assertEquals(LocalDate.of(2026, 11, 28), data.deliveryDate)
         assertTrue(data.lineItems.all { it.unitPriceNet == 0.0 })
         val bmp = android.graphics.Bitmap.createBitmap(595, 842, android.graphics.Bitmap.Config.ARGB_8888)

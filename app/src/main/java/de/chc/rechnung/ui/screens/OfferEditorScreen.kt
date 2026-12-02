@@ -373,7 +373,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     showFinalizeDialog = false
                     scope.launch {
                         val id = persist() ?: return@launch
-                        app.offerRepository.finalize(id)
+                        val problem = runCatching { app.offerRepository.finalize(id) }.exceptionOrNull()?.message
+                        if (problem != null) android.widget.Toast.makeText(context, problem, android.widget.Toast.LENGTH_LONG).show()
                         reload(id)
                     }
                 }) { Text("Abschließen") }

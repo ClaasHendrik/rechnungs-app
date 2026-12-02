@@ -1011,3 +1011,35 @@ comparison protocol (deliverables, shared test material, five gates, 100-point s
 area) and the reference app's known deviations. Acceptance criteria now 1–96.
 `docs/rebuild-specification.md` points to it.
 
+## 2026-12-02 — 0.9.3 (versionCode 713): known gaps 1, 2, 3, 8 closed; one new gap found
+
+Claas: close the reference-app deviations where possible; LS-2026-001 yes; release key/FLAG_SECURE
+later only; order/invoice: no re-sync button — instead an "order submitted" step that freezes the
+order (design proposed separately, not built yet).
+
+- **#1 "only tax-relevant" export option removed.** Every issued invoice of the period is exported;
+  the CSV column "Steuerrelevant" stays for old records.
+- **New gap found while working on #2 (flagged, important): invoices were single-page too.** The
+  plain layout drew at most 30 lines, the form layout 18, overlay templates their configured row
+  count (default 12) — **extra lines were silently missing from the PDF**, while the e-invoice XML
+  contained all of them. Nothing prevented it. Not caught before because real invoices have 1–5 lines.
+  **Safety net now:** `InvoicePdfRenderer.lineCapacity(template)`; finalize refuses an invoice with
+  more lines than its template's page holds ("Zu viele Positionen für eine Seite …"), so no number is
+  used and nothing incomplete is issued. Overlay templates with fixed product rows have no fixed
+  limit (lines are grouped into rows) and are not checked. Same guard for offers (finish refused
+  over 30) and delivery notes (refused over 30). **Real multi-page output for invoices, offers and
+  delivery notes is still open** (spec §2.4 requires it) — next step.
+- **#2 offers freeze the § 19 status** when finished (`Offer.kleinunternehmerAtIssue`), like invoices.
+  Older offers read the setting live (null).
+- **#3 delivery notes: gap-free yearly series** `LS-YYYY-NNN` (with the device letter like invoices),
+  assigned on the first delivery note of an order, stable on reprint, kept when the order is saved
+  again (`OrderRepository.deliveryNoteNumber`). Migration 20→21 (also adds the offer column).
+- **#8 UI test waits** raised from 10 s to 30 s (`GuideHarness.UI_TIMEOUT_MS`). Correction to my
+  earlier explanation: tests run one JVM at a time here (`maxParallelForks` = 1), so "several test
+  processes at once" was wrong; the load during the 0.9.1 run came from other work in the container
+  at the same time (Chromium rendering the test-case PDF). Cold JVM + busy machine → first screen
+  slower than 10 s.
+- Tests: `GapsClosedTest` (invoice and offer refused over capacity, exactly-at-capacity passes,
+  § 19 frozen on offers, LS series gap-free/stable/kept on save), `migrate20To21`, `DeliveryNoteTest`
+  updated.
+

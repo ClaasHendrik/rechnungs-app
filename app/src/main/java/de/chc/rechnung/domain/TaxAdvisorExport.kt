@@ -40,7 +40,8 @@ object TaxAdvisorExport {
 
     data class Period(val from: LocalDate, val to: LocalDate, val label: String)
 
-    data class Options(val includePdfs: Boolean = true, val onlyTaxRelevant: Boolean = false)
+    /** 0.9.3: the "only tax-relevant invoices" option is gone — every issued invoice of the period is exported (spec v3 §4.7). */
+    data class Options(val includePdfs: Boolean = true)
 
     class InvoiceBundle(val invoice: Invoice, val items: List<InvoiceLineItem>, val payments: List<Payment>, val customer: Customer?)
 
@@ -75,7 +76,7 @@ object TaxAdvisorExport {
         val inPeriod = all.filter { b ->
             b.invoice.status != InvoiceStatus.DRAFT && !b.invoice.invoiceDate.isBefore(period.from) && !b.invoice.invoiceDate.isAfter(period.to)
         }
-        val chosen = if (options.onlyTaxRelevant) inPeriod.filter { it.invoice.taxRelevant } else inPeriod
+        val chosen = inPeriod
         return chosen.sortedWith(compareBy({ it.invoice.invoiceDate }, { it.invoice.invoiceYear ?: 0 }, { it.invoice.invoiceSeq ?: 0 }, { it.invoice.invoiceNumber ?: "" })) to (inPeriod.size - chosen.size)
     }
 
@@ -217,8 +218,7 @@ object TaxAdvisorExport {
         appendLine("- Entwürfe sind nie enthalten. Stornierte Rechnungen stehen mit Status \"Storniert\" in der Liste, werden aber nicht summiert.")
         appendLine("- Bei Kleinunternehmer-Rechnungen (§ 19 UStG) wird keine USt ausgewiesen; der Betrag steht in der Spalte \"Umsatz §19\".")
         appendLine("- \"Importiert (Altrechnung)\": vor der App geschriebene Rechnung, nur mit Bruttobetrag erfasst (keine Aufteilung nach Steuersätzen).")
-        if (options.onlyTaxRelevant) appendLine("- Auf Wunsch NICHT enthalten: $excluded Rechnung(en), die in der App als \"nicht steuerrelevant\" markiert sind. Diese Einstufung bitte mit dem Steuerberater abstimmen.")
-        else appendLine("- Spalte \"Steuerrelevant\": Markierung aus der App; alle Rechnungen des Zeitraums sind enthalten.")
+        appendLine("- Spalte \"Steuerrelevant\": Markierung aus der App; alle Rechnungen des Zeitraums sind enthalten.")
     }
 
     // ------------------------------------------------------------ build

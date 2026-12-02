@@ -115,12 +115,16 @@ class OfferRepository(
      * its distance to the offer date, like the due date of an invoice.
      */
     suspend fun finalize(offerId: Long, today: LocalDate = LocalDate.now()): Offer {
-        val series = settingsRepo.settingsFlow.first().numberSeriesCode
+        val settings = settingsRepo.settingsFlow.first()
+        val series = settings.numberSeriesCode
         return db.withTransaction {
             val current = db.offerDao().getWithLineItems(offerId) ?: error("Offer $offerId not found")
             val offer = current.offer
             check(offer.isDraft) { "Only a draft offer can be finalized" }
             check(current.lineItems.isNotEmpty()) { "An offer needs at least one position" }
+            check(current.lineItems.size <= de.chc.rechnung.print.OfferPdfRenderer.MAX_LINES) {
+                "Zu viele Positionen für eine Seite: ${current.lineItems.size}, auf ein Angebot passen ${de.chc.rechnung.print.OfferPdfRenderer.MAX_LINES}. Bitte Positionen zusammenfassen."
+            }
             val seq = InvoiceNumbers.nextSequence(db.offerDao().maxSeqForYear(today.year, series), 1)
             val result = offer.copy(
                 offerNumber = OfferNumbers.format(today.year, seq, series),
@@ -128,6 +132,7 @@ class OfferRepository(
                 offerSeq = seq,
                 numberSeries = series,
                 offerDate = today,
+                kleinunternehmerAtIssue = settings.isKleinunternehmer,
                 validUntil = offer.validUntil.plusDays(ChronoUnit.DAYS.between(offer.offerDate, today))
             )
             db.offerDao().upsert(result)
@@ -145,7 +150,7 @@ class OfferRepository(
         val fresh = newDraft(source.offer.customerId, today)
         val copy = source.offer.copy(
             id = 0, offerDate = today, validUntil = fresh.validUntil,
-            offerNumber = null, offerYear = null, offerSeq = null, numberSeries = "",
+            offerNumber = null, offerYear = null, offerSeq = null, numberSeries = "", kleinunternehmerAtIssue = null,
             acceptedAt = null, rejectedAt = null, invoiceId = null
         )
         saveDraft(copy, source.lineItems.map { it.copy(id = 0) })

@@ -174,4 +174,10 @@ class MigrationTest {
         val db = helper.runMigrationsAndValidate("m11.db", 20, true, de.chc.rechnung.data.MIGRATION_19_20)
         db.query("SELECT COUNT(*) FROM received_invoices").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
+
+    @Test fun migrate20To21() {
+        helper.createDatabase("m12.db", 20).close()
+        val db = helper.runMigrationsAndValidate("m12.db", 21, true, de.chc.rechnung.data.MIGRATION_20_21)
+        db.query("SELECT COUNT(*) FROM orders WHERE deliveryNoteNumber IS NOT NULL").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
 }

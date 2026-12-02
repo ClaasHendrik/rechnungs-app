@@ -7,6 +7,17 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.3 (02.12.2026)
+
+- **Keine abgeschnittenen Rechnungen mehr:** Passt eine Rechnung nicht auf eine Seite (je nach Vordruck
+  12 bis 30 Positionen), lässt sie sich nicht abschließen – die App sagt, warum. Vorher fehlten die
+  überzähligen Positionen still im PDF. Gilt auch für Angebote und Lieferscheine. Mehrseitige
+  Dokumente folgen.
+- **Lieferscheine** haben jetzt eine eigene, lückenlose Nummer pro Jahr: LS-2026-001, LS-2026-002 …
+- **Angebote** merken sich beim Abschließen, ob Sie Kleinunternehmer sind – wie Rechnungen.
+- **Export für Steuerberater:** die Option „Nur steuerrelevante Rechnungen“ entfällt; es kommen immer
+  alle Rechnungen des Zeitraums mit.
+
 ## Neu in 0.9.2 (02.12.2026)
 
 - **Export-Protokoll (für Notfälle):** Die App hält fest, wann sie welche Datei herausgegeben hat

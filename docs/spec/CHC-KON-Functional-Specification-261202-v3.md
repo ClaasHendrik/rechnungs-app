@@ -608,8 +608,9 @@ per customer stays in the customer view (§2.1); it is not a filter of the invoi
   § 19 or § 13b note as for invoices, tax number in the footer, **no bank details and no payment
   request**. A draft prints as "Angebotsentwurf – kein gültiges Angebot" with the ENTWURF
   watermark. Actions: print, share (customer e-mail pre-filled), save to Downloads.
-- **Known limits of the reference app:** single page, at most 30 lines; the Kleinunternehmer
-  setting is read live, not frozen per offer (see §9.4).
+- **§ 19 status** is frozen when the offer is finished (0.9.3), like invoices.
+- **Known limit of the reference app:** single page, at most 30 lines; finishing a longer offer is
+  refused (see §9.4).
 
 ### 2.11 Orders and deliveries (Aufträge & Lieferungen) [BUILT]
 
@@ -629,7 +630,8 @@ per customer stays in the customer view (§2.1); it is not a filter of the invoi
   - Created from an order; the order is saved first.
   - Lines with quantities and units, notes and the delivery address; **no prices**.
   - A signature block for the recipient.
-  - Number `LS-<internal order id>`: unique and stable, but not gap-free per year.
+  - Number `LS-YYYY-NNN` (with the device series letter like invoices), gap-free per year, assigned
+    when the first delivery note of an order is produced and kept on reprint (0.9.3).
   - Actions: print or share.
 - **[TARGET]** internal variant (driver/tour list), see §8.1.
 
@@ -1372,23 +1374,20 @@ into the final app.
 
 ### 9.4 Known deviations of the reference app (do not copy, do not penalise)
 
-The reference app 0.9.2 differs from this specification in these points. A rebuild that follows
-the spec instead is correct.
+Updated for 0.9.3 (02.12.2026). A rebuild that follows the spec instead is correct.
 
-1. The tax-advisor export still offers "only tax-relevant invoices" for old records; the
-   tax-relevance flag itself is no longer offered for new data (§4.7 says: do not build).
-2. Offers and delivery notes are single-page (max 30 lines); offers read the Kleinunternehmer
-   setting live instead of freezing it.
-3. Delivery-note numbers (`LS-<order id>`) are not gap-free per year.
-4. Screen privacy (T2) is off and the app is debug-signed (T1), both deliberately for the test
+1. **Single-page documents.** Invoices, offers and delivery notes are single-page. Since 0.9.3 the
+   app refuses to issue a document whose lines do not fit (12–30 lines depending on the template),
+   instead of silently dropping lines from the PDF as before. Real pagination (§2.4) is still open.
+2. Screen privacy (T2) is off and the app is debug-signed (T1), both deliberately for the test
    phase.
-5. E-invoices are validated in automated tests on a reference PDF, not yet on a device (T4).
-6. Order changes after the invoice was created produce only an internal note; the invoice is never
-   updated (decided, §2.11).
-7. Legal texts are working drafts (T3).
-8. Two automated UI tests (orders, invoice payment terms) occasionally time out under full-suite
-   load and pass on re-run: a known test flakiness, not a product defect.
+3. E-invoices are validated in automated tests on a reference PDF, not yet on a device (T4).
+4. Order changes after the invoice was created produce only an internal note; an "order submitted"
+   freeze is planned (§2.11).
+5. Legal texts are working drafts (T3).
 
+Closed in 0.9.3: the "only tax-relevant" export option (removed), offers now freeze the § 19 status,
+delivery notes have a gap-free yearly series `LS-YYYY-NNN`, and the UI-test timeouts were fixed.
 ---
 
 ## 10. Glossary

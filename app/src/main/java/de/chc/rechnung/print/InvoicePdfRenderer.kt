@@ -93,6 +93,24 @@ private val bareFmt = NumberFormat.getNumberInstance(Locale.GERMANY).apply { min
  */
 object InvoicePdfRenderer {
 
+    /** Lines the plain layouts can draw on their single page. */
+    const val FULL_LAYOUT_MAX_LINES = 30
+    const val FORM_LAYOUT_MAX_LINES = 18
+
+    /**
+     * How many lines fit on this template's single page, or null when there is no fixed limit (overlay
+     * with fixed product rows groups lines into its rows). 0.9.3 safety net: until documents can run
+     * over several pages, an invoice with more lines must not be issued — the PDF would silently drop
+     * the extra lines while the e-invoice data contains them.
+     */
+    fun lineCapacity(template: InvoiceTemplate): Int? = when (template.mode) {
+        TemplateMode.FULL_LAYOUT -> FULL_LAYOUT_MAX_LINES
+        TemplateMode.FORM_LAYOUT -> FORM_LAYOUT_MAX_LINES
+        TemplateMode.OVERLAY_ON_BLANK ->
+            if (de.chc.rechnung.data.TemplateJson.decodeOverlayOptions(template.overlayOptionsJson).fixedRows.isNotEmpty()) null
+            else template.lineItemsMaxRows
+    }
+
     fun render(template: InvoiceTemplate, data: InvoiceRenderData): PdfDocument {
         val document = PdfDocument()
         val widthPt = mmToPt(template.pageWidthMm).toInt()
@@ -313,7 +331,7 @@ object InvoicePdfRenderer {
         // and a light rule separates the rows.
         val descWidthMm = colPriceRight - colDesc - 26f
         val lineStep = 4.8f
-        data.lineItems.take(18).forEachIndexed { index, item ->
+        data.lineItems.take(FORM_LAYOUT_MAX_LINES).forEachIndexed { index, item ->
             val calc = TaxCalculator.calculateLine(item, data.kleinunternehmer)
             val summary = AttributeFormatter.compactSummary(AttributeJson.decode(item.attributeValuesJson), data.attributeCategories, data.attributeOptionsByCategory)
             val desc = AttributeFormatter.describe(item.description, summary)
@@ -473,7 +491,7 @@ object InvoicePdfRenderer {
             originXMm = marginMm,
             startYMm = yMm,
             rowHeightMm = 7f,
-            maxRows = 30,
+            maxRows = FULL_LAYOUT_MAX_LINES,
             columns = columns,
             items = data.lineItems,
             fontSizePt = 9.5f,

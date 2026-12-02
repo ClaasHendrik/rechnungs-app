@@ -18,7 +18,7 @@ import java.time.format.DateTimeFormatter
 
 /** Everything the delivery note needs; assembled by [DeliveryNotePdfRenderer.load]. */
 data class DeliveryNoteData(
-    /** "LS-<order id>": orders have no number series of their own; the id is stable and unique. */
+    /** "LS-YYYY-NNN" (0.9.3): own gap-free series, assigned on the first delivery note of an order. */
     val number: String,
     val orderDate: LocalDate,
     val deliveryDate: LocalDate,
@@ -49,10 +49,15 @@ object DeliveryNotePdfRenderer {
         LineItemColumnKey.UNIT to LineItemColumn(153f, 17f)
     )
 
+    /** Lines that fit on the single page; the order screen refuses a longer delivery note (0.9.3). */
+    const val MAX_LINES = 30
+
     suspend fun load(app: RechnungApp, orderId: Long, today: LocalDate = LocalDate.now()): DeliveryNoteData? {
         val w = app.orderRepository.getOrderWithLineItems(orderId) ?: return null
         val o = w.order
         val customer = app.database.customerDao().getById(o.customerId) ?: return null
+        val business = app.settingsRepository.settingsFlow.first()
+        val lsNumber = app.orderRepository.deliveryNoteNumber(orderId, business.numberSeriesCode, today)
         val invoiceNumber = o.invoiceId?.let { app.database.invoiceDao().getById(it)?.invoiceNumber }
         val delivery = if (!o.deliveryAddressEnabled) null else listOfNotNull(
             o.deliveryName.ifBlank { null },
@@ -60,12 +65,12 @@ object DeliveryNotePdfRenderer {
             "${o.deliveryPostalCode} ${o.deliveryCity}".trim().ifBlank { null }
         ).takeIf { it.isNotEmpty() }?.joinToString("\n")
         return DeliveryNoteData(
-            number = "LS-${o.id}",
+            number = lsNumber,
             orderDate = o.orderDate,
             deliveryDate = o.geliefertAt ?: o.unterwegsAt ?: today,
             invoiceNumber = invoiceNumber,
             customer = customer,
-            business = app.settingsRepository.settingsFlow.first(),
+            business = business,
             lineItems = w.lineItems.sortedBy { it.position }.map {
                 InvoiceLineItem(invoiceId = 0, position = it.position, description = it.description, quantity = it.quantity, unit = it.unit,
                     unitPriceNet = 0.0, taxRateType = it.taxRateType, attributeValuesJson = it.attributeValuesJson, sourceProductId = it.sourceProductId)
@@ -114,7 +119,7 @@ object DeliveryNotePdfRenderer {
         canvas.drawLineMm(m, y + 2.5f, rightX, y + 2.5f)
         y += 8.5f
         y = drawLineItemRows(
-            canvas = canvas, originXMm = m, startYMm = y, rowHeightMm = 7f, maxRows = 30, columns = columns,
+            canvas = canvas, originXMm = m, startYMm = y, rowHeightMm = 7f, maxRows = MAX_LINES, columns = columns,
             items = data.lineItems, fontSizePt = 9.5f, kleinunternehmer = true,
             categories = data.attributeCategories, optionsByCategory = data.attributeOptionsByCategory,
             growRows = true, rightEdgeMm = rightX

@@ -315,7 +315,16 @@ data class Order(
     val geliefertAt: LocalDate? = null,
     val cancelledAt: LocalDate? = null,
     /** The draft invoice auto-created when [bestaetigtAt] was first set (see [de.chc.rechnung.domain.OrderRepository.markStages]); null until then. */
-    val invoiceId: Long? = null
+    val invoiceId: Long? = null,
+    /**
+     * 0.9.3: delivery-note number "LS-YYYY-NNN" (with the device series letter like invoices), assigned
+     * the first time a delivery note is produced for this order; gap-free per year and series.
+     * Owned by [de.chc.rechnung.domain.OrderRepository.deliveryNoteNumber] — never set by the editor.
+     */
+    val deliveryNoteNumber: String? = null,
+    val deliveryNoteYear: Int? = null,
+    val deliveryNoteSeq: Int? = null,
+    val deliveryNoteSeries: String = ""
 ) {
     val isCancelled: Boolean get() = cancelledAt != null
 
@@ -388,7 +397,9 @@ data class Offer(
     val acceptedAt: LocalDate? = null,
     val rejectedAt: LocalDate? = null,
     /** The draft invoice created by "In Rechnung umwandeln"; null until converted. */
-    val invoiceId: Long? = null
+    val invoiceId: Long? = null,
+    /** 0.9.3: § 19 status frozen when the offer is finished (like invoices); null for drafts and older offers (read live). */
+    val kleinunternehmerAtIssue: Boolean? = null
 ) {
     val isDraft: Boolean get() = offerNumber == null
 

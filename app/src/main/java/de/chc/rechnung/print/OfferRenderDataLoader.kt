@@ -19,7 +19,7 @@ object OfferRenderDataLoader {
             customerNumber = customer.customerNumber?.takeIf { it.isNotBlank() },
             lineItems = withItems.lineItems.map { it.asInvoiceLineShape() },
             business = business,
-            kleinunternehmer = business.isKleinunternehmer,
+            kleinunternehmer = offer.kleinunternehmerAtIssue ?: business.isKleinunternehmer,
             introText = offer.introText,
             closingText = offer.closingText,
             notes = offer.notes,
