@@ -260,7 +260,14 @@ internal fun RechnungAppRoot() {
             composable(Screen.ReceivedInvoice.route) {
                 de.chc.rechnung.ui.screens.ReceivedInvoiceScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { navController.popBackStack() })
             }
-            composable(Screen.TaxExport.route) { TaxAdvisorExportScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.TaxExport.route) {
+                TaxAdvisorExportScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenInvoice = { id -> navController.navigate(Screen.InvoicePreview.withId(id)) },
+                    onOpenReceived = { id -> navController.navigate(Screen.ReceivedInvoice.withId(id)) },
+                    onOpenBackup = { navController.navigate(Screen.Backup.route) }
+                )
+            }
             composable(Screen.ContactsTransfer.route) { ContactsTransferScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.Basisdaten.route) {
                 BasisdatenScreen(
