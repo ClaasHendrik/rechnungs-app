@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
         // Re-add before public launch (see docs/decisions-log.md, 21.11.2026) - needs
         // `import android.view.WindowManager` back plus:
         // window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        IncomingFiles.offer(intent)
         setContent {
             RechnungTheme {
                 CompositionLocalProvider(LocalShortcuts provides shortcuts) {
@@ -52,6 +53,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        IncomingFiles.offer(intent)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -82,6 +88,28 @@ internal fun LegalGate(content: @Composable () -> Unit) {
 internal fun RechnungAppRoot() {
     val navController = rememberNavController()
     val app = de.chc.rechnung.ui.rechnungApp()
+    // 0.9.4: a PDF/XML opened or shared from another app goes into "Empfangene E-Rechnungen".
+    val incoming by IncomingFiles.uri.collectAsState()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(incoming) {
+        val uri = incoming ?: return@LaunchedEffect
+        IncomingFiles.uri.value = null
+        val (bytes, name) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val b = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+            val n = runCatching {
+                ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                    ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            }.getOrNull().orEmpty()
+            b to n
+        }
+        val message = if (bytes == null) "Die Datei konnte nicht gelesen werden." else
+            when (val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { de.chc.rechnung.domain.ReceivedInvoices.add(app, bytes, name) }) {
+                is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Added -> { navController.navigate(Screen.ReceivedInvoice.withId(r.id)); "E-Rechnung gespeichert." }
+                is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Duplicate -> { navController.navigate(Screen.ReceivedInvoice.withId(r.existingId)); "Diese Rechnung ist schon gespeichert." }
+                is de.chc.rechnung.domain.ReceivedInvoices.AddResult.NotAnEInvoice -> r.reason
+            }
+        android.widget.Toast.makeText(ctx, message, android.widget.Toast.LENGTH_LONG).show()
+    }
     val tablet = isTablet()
     val landscape = isLandscape()
     // Bring the price list in line with the catalogs once per app start (cheap; also catches edits made under "Merkmale").
@@ -525,4 +553,21 @@ private fun Bundle.getIdArg(): Long {
         getString(key)?.toLongOrNull()?.let { return it }
     }
     return 0L
+}
+
+/** Files handed to the app by other apps ("Öffnen mit", "Teilen"), picked up by [RechnungAppRoot]. */
+internal object IncomingFiles {
+    val uri = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)
+
+    fun offer(intent: android.content.Intent?) {
+        intent ?: return
+        val u: android.net.Uri? = when (intent.action) {
+            android.content.Intent.ACTION_VIEW -> intent.data
+            android.content.Intent.ACTION_SEND ->
+                if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri::class.java)
+                else @Suppress("DEPRECATION") intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM)
+            else -> null
+        }
+        if (u != null) uri.value = u
+    }
 }
