@@ -1096,3 +1096,20 @@ Claas: "go for everything that can be done without my involvement right now".
   the container) — will NOT install over Steven's current app. For Steven: either Claas puts the old
   keystore back here and I rebuild, or the release key is set up now (planned before 15.12. anyway) and
   Steven reinstalls once (backup → uninstall → install → restore).
+
+## 2026-12-03 — Tax-advisor contact (Dr. Jens Henke): first feedback (strategy, not dev backlog)
+
+Source: Claas's call on 02.12. and the WhatsApp chat afterwards (shared with Jens's permission).
+- **Market signal:** Jens independently says the "hemdsärmelige Kleinunternehmer" have no suitable
+  offer today (he raised it with his superiors the day before) — he works in a firm, so the channel is
+  a firm, not only one person. Confirms the entry segment; Claas's stated aim stays wider: simplicity
+  for everyone put off by technical/formal tools.
+- **Pricing:** Jens asked whether a price model exists. Current state: placeholder only (~€5 per user,
+  device and later module). A worked-out model, with a separate tax-advisor channel variant, is needed
+  before the next talk. Jens is on holiday until 14.12.; next conversation after that.
+- **Testers wanted (Claas's ask to Jens), three groups:** (1) before 01.01.2027; (2) daily use from
+  01.01.2027; (3) Google Play closed test (install and keep installed). The real-value test: a business
+  imports its manual 2026 invoices and produces the tax-advisor export from them — makes bulk import of
+  old invoices (spec T15) and the DATEV export practical priorities.
+- **Open to confirm with Claas:** whether "Kontor" is now the decided public name (chat: "so soll ja die
+  App heißen"; D46 still says open); what "IM" means in the chat (assumed: information memorandum).
