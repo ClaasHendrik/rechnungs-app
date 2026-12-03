@@ -46,14 +46,18 @@ class OrderUiTest : GuideHarness() {
         shortcut(Shortcut.SAVE)
 
         waitForText("Status")
-        scrollTo(text("Bestätigt"))
+        scrollTo(text("Bestätigt (festschreiben)"))
         // The switch is a sibling of the "Bestätigt" label, not merged with it; match by
         // vertical position (same StageRow) rather than by index, which shifts if content above changes.
-        val bestaetigtY = text("Bestätigt").fetchSemanticsNode().boundsInWindow.center.y
+        val bestaetigtY = text("Bestätigt (festschreiben)").fetchSemanticsNode().boundsInWindow.center.y
         val toggles = compose.onAllNodes(isToggleable())
         val bestaetigtSwitchIndex = toggles.fetchSemanticsNodes().indexOfFirst { kotlin.math.abs(it.boundsInWindow.center.y - bestaetigtY) < 40f }
         tap(toggles[bestaetigtSwitchIndex])
+        // 0.9.4: confirming fixes the order — a dialog explains it first.
+        waitForText("Festschreiben")
+        tap(text("Festschreiben"))
         waitForText("Entwurfsrechnung wurde erstellt", substring = true)
+        waitForText("Stornieren und als neuen Auftrag kopieren")
         scrollTo(text("Rechnung öffnen"))
         shot("ORDER_03_bestaetigt", null, text("Rechnung öffnen"))
         tap(text("Rechnung öffnen"))

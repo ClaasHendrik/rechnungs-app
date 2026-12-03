@@ -25,6 +25,24 @@ fun interface DraftInvoiceFromOrder {
 }
 
 /**
+ * Removes the draft invoice created for an order that is being cancelled (0.9.4). Returns false when
+ * the invoice is no longer a draft (it has a number and must be cancelled with a Storno instead).
+ * An interface owned by the orders module, implemented by invoicing — same pattern as above.
+ */
+fun interface DraftInvoiceDiscard {
+    suspend fun discardIfDraft(invoiceId: Long): Boolean
+}
+
+class InvoiceDraftDiscarder(private val invoiceRepository: InvoiceRepository, private val db: AppDatabase) : DraftInvoiceDiscard {
+    override suspend fun discardIfDraft(invoiceId: Long): Boolean {
+        val invoice = db.invoiceDao().getById(invoiceId) ?: return true
+        if (invoice.status != InvoiceStatus.DRAFT) return false
+        invoiceRepository.deleteDraft(invoice)
+        return true
+    }
+}
+
+/**
  * The invoicing side of the [DraftInvoiceFromOrder] contract: builds a
  * normal draft invoice (same rules as any other draft — no number yet,
  * fully editable) from the order's delivery address, notes and line items.
@@ -74,7 +92,8 @@ class InvoiceFromOrderCreator(private val invoiceRepository: InvoiceRepository) 
  */
 class OrderRepository(
     private val db: AppDatabase,
-    private val draftInvoiceFromOrder: DraftInvoiceFromOrder
+    private val draftInvoiceFromOrder: DraftInvoiceFromOrder,
+    private val draftInvoiceDiscard: DraftInvoiceDiscard = DraftInvoiceDiscard { false }
 ) {
     fun observeOrders(): Flow<List<Order>> = db.orderDao().observeAll()
 
@@ -85,9 +104,13 @@ class OrderRepository(
     /** Creates or updates an order and replaces its line items, all in one transaction (same reasoning as [InvoiceRepository.saveDraft]). */
     suspend fun save(order: Order, lineItems: List<OrderLineItem>): Long = db.withTransaction {
         // The editor rebuilds the Order from its fields; keep the repository-owned delivery-note number.
-        val kept = if (order.id == 0L) order else db.orderDao().getById(order.id)?.let { old ->
+        val stored = if (order.id == 0L) null else db.orderDao().getById(order.id)
+        // 0.9.4: a fixed order never changes through save (enforced here, not only in the screen).
+        if (stored != null && stored.isFixed) return@withTransaction stored.id
+        val kept = stored?.let { old ->
             order.copy(deliveryNoteNumber = old.deliveryNoteNumber, deliveryNoteYear = old.deliveryNoteYear,
-                deliveryNoteSeq = old.deliveryNoteSeq, deliveryNoteSeries = old.deliveryNoteSeries)
+                deliveryNoteSeq = old.deliveryNoteSeq, deliveryNoteSeries = old.deliveryNoteSeries,
+                cancelledAt = old.cancelledAt)
         } ?: order
         val returned = db.orderDao().upsert(kept)
         val id = if (order.id != 0L) order.id else returned
@@ -97,6 +120,30 @@ class OrderRepository(
     }
 
     suspend fun delete(order: Order) = db.orderDao().delete(order)
+
+    data class CancelResult(val newOrderId: Long, val draftInvoiceRemoved: Boolean, val issuedInvoiceId: Long?)
+
+    /**
+     * Cancels a fixed order and copies its content into a new, editable order (no stages, no invoice,
+     * no delivery-note number). The linked invoice: a draft is removed; an issued invoice stays and is
+     * reported back, since it has to be cancelled with a Storno by the user.
+     */
+    suspend fun cancelAndCopy(orderId: Long, today: LocalDate = LocalDate.now()): CancelResult {
+        val existing = db.orderDao().getWithLineItems(orderId) ?: error("Order $orderId not found")
+        val order = existing.order
+        val invoiceId = order.invoiceId
+        val removed = invoiceId != null && draftInvoiceDiscard.discardIfDraft(invoiceId)
+        return db.withTransaction {
+            db.orderDao().upsert(order.copy(cancelledAt = order.cancelledAt ?: today, invoiceId = if (removed) null else order.invoiceId))
+            val copy = order.copy(
+                id = 0, orderDate = today, bestaetigtAt = null, unterwegsAt = null, geliefertAt = null, cancelledAt = null,
+                invoiceId = null, deliveryNoteNumber = null, deliveryNoteYear = null, deliveryNoteSeq = null, deliveryNoteSeries = ""
+            )
+            val newId = db.orderDao().upsert(copy)
+            db.orderLineItemDao().upsertAll(existing.lineItems.map { it.copy(id = 0, orderId = newId) })
+            CancelResult(newId, removed, if (invoiceId != null && !removed) invoiceId else null)
+        }
+    }
 
     /**
      * The order's delivery-note number, assigned on first use: "LS-" + year-number (+ device series),

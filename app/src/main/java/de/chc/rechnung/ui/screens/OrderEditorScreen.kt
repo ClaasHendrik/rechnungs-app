@@ -100,7 +100,7 @@ private fun OrderLineItem.toEditable() = EditableOrderLine(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit = {}) {
+fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit = {}, onOpenOrder: (Long) -> Unit = {}) {
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -120,6 +120,12 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     var unterwegsAt by remember { mutableStateOf<LocalDate?>(null) }
     var geliefertAt by remember { mutableStateOf<LocalDate?>(null) }
     var invoiceId by remember { mutableStateOf<Long?>(null) }
+    var deliveryNoteNumber by remember { mutableStateOf<String?>(null) }
+    var cancelledAt by remember { mutableStateOf<LocalDate?>(null) }
+    var showFixDialog by remember { mutableStateOf(false) }
+    var showCancelDialog by remember { mutableStateOf(false) }
+    // 0.9.4: confirmed, delivery note printed or cancelled → content can no longer change (see Order.isFixed).
+    val fixed = bestaetigtAt != null || deliveryNoteNumber != null || cancelledAt != null
     val lines = remember { mutableStateListOf<EditableOrderLine>() }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showProductPicker by remember { mutableStateOf(false) }
@@ -149,6 +155,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 unterwegsAt = order.unterwegsAt
                 geliefertAt = order.geliefertAt
                 invoiceId = order.invoiceId
+                deliveryNoteNumber = order.deliveryNoteNumber
+                cancelledAt = order.cancelledAt
                 lines.clear()
                 lines.addAll(items.map { it.toEditable() })
             }
@@ -210,6 +218,10 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                             scope.launch {
                                 val id = persist() ?: return@launch
                                 val data = de.chc.rechnung.print.DeliveryNotePdfRenderer.load(app, id) ?: return@launch
+                                if (deliveryNoteNumber == null) {
+                                    deliveryNoteNumber = data.number
+                                    android.widget.Toast.makeText(context, "Lieferschein ${data.number} erstellt – der Auftrag ist jetzt festgeschrieben.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                                 val uri = de.chc.rechnung.print.InvoicePrinting.exportToUri(context, data.fileBaseName, de.chc.rechnung.print.DeliveryNotePdfRenderer.render(data))
                                 val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                     type = "application/pdf"
@@ -227,24 +239,28 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         if (!loaded) return@Scaffold
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
-            CustomerPicker(customers, customerId, enabled = true, onCreateNew = { showQuickCustomer = true }) { customerId = it }
-            DatePickerField("Auftragsdatum", orderDate, enabled = true) { orderDate = it }
+            if (fixed) FixedOrderCard(
+                cancelledAt = cancelledAt, confirmedAt = bestaetigtAt, deliveryNoteNumber = deliveryNoteNumber,
+                onCancelAndCopy = { showCancelDialog = true }
+            )
+            CustomerPicker(customers, customerId, enabled = !fixed, onCreateNew = { showQuickCustomer = true }) { customerId = it }
+            DatePickerField("Auftragsdatum", orderDate, enabled = !fixed) { orderDate = it }
 
             Card {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Abweichende Lieferadresse")
-                        Switch(checked = deliveryAddressEnabled, onCheckedChange = { deliveryAddressEnabled = it })
+                        Switch(checked = deliveryAddressEnabled, enabled = !fixed, onCheckedChange = { deliveryAddressEnabled = it })
                     }
                     if (deliveryAddressEnabled) {
-                        OutlinedTextField(value = deliveryName, onValueChange = { deliveryName = it }, label = { Text("Name (Lieferadresse)") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = deliveryName, onValueChange = { deliveryName = it }, enabled = !fixed, label = { Text("Name (Lieferadresse)") }, modifier = Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = deliveryStreet, onValueChange = { deliveryStreet = it }, label = { Text("Straße") }, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it }, label = { Text("Hausnr.") }, modifier = Modifier.width(110.dp))
+                            OutlinedTextField(value = deliveryStreet, onValueChange = { deliveryStreet = it }, enabled = !fixed, label = { Text("Straße") }, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it }, enabled = !fixed, label = { Text("Hausnr.") }, modifier = Modifier.width(110.dp))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, label = { Text("PLZ") }, modifier = Modifier.width(150.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, label = { Text("Ort") }, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, enabled = !fixed, label = { Text("PLZ") }, modifier = Modifier.width(150.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !fixed, label = { Text("Ort") }, modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -253,7 +269,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             HorizontalDivider()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Positionen", fontWeight = FontWeight.Bold)
-                Row {
+                if (!fixed) Row {
                     if (products.isNotEmpty()) {
                         TextButton(onClick = { showProductPicker = true }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog") }
                     }
@@ -261,7 +277,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 }
             }
             lines.forEachIndexed { index, line ->
-                OrderLineItemEditor(
+                if (fixed) FixedOrderLine(line)
+                else OrderLineItemEditor(
                     line = line, categories = categories, optionsByCategory = optionsByCategory,
                     onChange = { lines[index] = it }, onRemove = { lines.removeAt(index) }
                 )
@@ -269,18 +286,18 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             HorizontalDivider()
             Text("Gesamt: ${eurFmtOrder.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
 
-            OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notizen") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            OutlinedTextField(value = notes, onValueChange = { notes = it }, enabled = !fixed, label = { Text("Notizen") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
 
             if (savedId != 0L) {
                 HorizontalDivider()
                 Text("Status", fontWeight = FontWeight.Bold)
                 Text("Einmal gesetzt, lässt sich eine Stufe hier nicht mehr zurücknehmen.", style = MaterialTheme.typography.bodySmall)
-                StageRow("Bestätigt", bestaetigtAt) { markStage { bestaetigtAt = it } }
+                StageRow("Bestätigt (festschreiben)", bestaetigtAt) { showFixDialog = true }
                 StageRow("Unterwegs", unterwegsAt) { markStage { unterwegsAt = it } }
                 StageRow("Geliefert", geliefertAt) { markStage { geliefertAt = it } }
                 if (invoiceId != null) {
                     Text(
-                        "Entwurfsrechnung wurde erstellt (Nr. folgt beim Abschließen unter Rechnungen). Änderungen an diesem Auftrag werden nicht mehr automatisch übernommen.",
+                        "Entwurfsrechnung wurde erstellt (Nr. folgt beim Abschließen unter Rechnungen). Sie enthält genau die Positionen dieses Auftrags.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary
                     )
                     TextButton(onClick = { invoiceId?.let(onOpenInvoice) }) { Text("Rechnung öffnen") }
@@ -288,13 +305,13 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             }
 
             Spacer(Modifier.height(8.dp))
-            Button(
+            if (!fixed) Button(
                 onClick = { scope.launch { if (persist() != null) onDone() } },
                 enabled = customerId != null,
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) { Text("Speichern", fontWeight = FontWeight.Bold) }
 
-            if (savedId != 0L && bestaetigtAt == null) {
+            if (savedId != 0L && !fixed) {
                 TextButton(
                     onClick = { showDeleteDialog = true },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -302,6 +319,47 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 ) { Icon(Icons.Filled.Delete, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Auftrag löschen") }
             }
         }
+    }
+
+    if (showFixDialog) {
+        AlertDialog(
+            onDismissRequest = { showFixDialog = false },
+            title = { Text("Auftrag bestätigen und festschreiben?") },
+            text = {
+                Text(
+                    "Danach lässt sich der Auftrag nicht mehr ändern. So zeigen Rechnung und Lieferschein immer genau das, " +
+                        "was Sie hier sehen. Es wird eine Entwurfsrechnung mit diesen Positionen angelegt.\n\n" +
+                        "Muss später doch etwas geändert werden: „Stornieren und als neuen Auftrag kopieren“."
+                )
+            },
+            confirmButton = { TextButton(onClick = { showFixDialog = false; markStage { bestaetigtAt = it } }) { Text("Festschreiben") } },
+            dismissButton = { TextButton(onClick = { showFixDialog = false }) { Text("Abbrechen") } }
+        )
+    }
+
+    if (showCancelDialog) {
+        AlertDialog(
+            onDismissRequest = { showCancelDialog = false },
+            title = { Text("Stornieren und als neuen Auftrag kopieren?") },
+            text = {
+                Text(
+                    "Dieser Auftrag wird storniert und bleibt zur Nachverfolgung erhalten. Sie erhalten einen neuen, änderbaren Auftrag " +
+                        "mit denselben Angaben.\n\nEine noch nicht abgeschlossene Entwurfsrechnung zu diesem Auftrag wird gelöscht. " +
+                        "Eine bereits abgeschlossene Rechnung bleibt bestehen – stornieren Sie sie dann unter Rechnungen."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCancelDialog = false
+                    scope.launch {
+                        val r = app.orderRepository.cancelAndCopy(savedId)
+                        if (r.issuedInvoiceId != null) android.widget.Toast.makeText(context, "Die Rechnung zu diesem Auftrag ist schon abgeschlossen. Bitte unter Rechnungen stornieren.", android.widget.Toast.LENGTH_LONG).show()
+                        onOpenOrder(r.newOrderId)
+                    }
+                }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Stornieren und kopieren") }
+            },
+            dismissButton = { TextButton(onClick = { showCancelDialog = false }) { Text("Abbrechen") } }
+        )
     }
 
     if (showQuickCustomer) {
@@ -351,6 +409,40 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             },
             dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Abbrechen") } }
         )
+    }
+}
+
+/** Shown on top of a fixed order: why it cannot be edited, and the one way to change it. */
+@Composable
+private fun FixedOrderCard(cancelledAt: LocalDate?, confirmedAt: LocalDate?, deliveryNoteNumber: String?, onCancelAndCopy: () -> Unit) {
+    val df = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (cancelledAt != null) {
+                de.chc.rechnung.ui.components.StatusLabel("Storniert am ${cancelledAt.format(df)}", de.chc.rechnung.ui.components.StatusKind.DANGER)
+                Text("Dieser Auftrag ist storniert und bleibt nur zur Nachverfolgung erhalten.", style = MaterialTheme.typography.bodySmall)
+            } else {
+                de.chc.rechnung.ui.components.StatusLabel(
+                    "Festgeschrieben" + (confirmedAt?.let { " am ${it.format(df)}" } ?: "") + (deliveryNoteNumber?.let { " · Lieferschein $it" } ?: ""),
+                    de.chc.rechnung.ui.components.StatusKind.INFO
+                )
+                Text(
+                    "Der Inhalt kann nicht mehr geändert werden – Rechnung und Lieferschein zeigen genau diesen Stand. " +
+                        "Lieferstufen können Sie weiter setzen.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                OutlinedButton(onClick = onCancelAndCopy) { Text("Stornieren und als neuen Auftrag kopieren") }
+            }
+        }
+    }
+}
+
+/** A line of a fixed order, read-only. */
+@Composable
+private fun FixedOrderLine(line: EditableOrderLine) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text("${line.quantity} ${line.unit}".trim(), modifier = Modifier.width(110.dp))
+        Text(line.description, modifier = Modifier.weight(1f))
     }
 }
 

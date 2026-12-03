@@ -32,6 +32,6 @@ class RechnungApp : Application() {
     val database: AppDatabase get() = AppDatabase.getInstance(this)
     val settingsRepository: BusinessSettingsRepository by lazy { BusinessSettingsRepository(this) }
     val invoiceRepository: InvoiceRepository get() = InvoiceRepository(database, settingsRepository)
-    val orderRepository: OrderRepository get() = OrderRepository(database, InvoiceFromOrderCreator(invoiceRepository))
+    val orderRepository: OrderRepository get() = OrderRepository(database, InvoiceFromOrderCreator(invoiceRepository), de.chc.rechnung.domain.InvoiceDraftDiscarder(invoiceRepository, database))
     val offerRepository: OfferRepository get() = OfferRepository(database, settingsRepository, InvoiceFromOfferCreator(invoiceRepository))
 }

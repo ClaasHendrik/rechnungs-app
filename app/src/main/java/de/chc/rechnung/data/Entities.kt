@@ -328,6 +328,14 @@ data class Order(
 ) {
     val isCancelled: Boolean get() = cancelledAt != null
 
+    /**
+     * 0.9.4 (Claas): an order is **fixed** ("festgeschrieben") once it is confirmed, once a delivery note
+     * was produced, or once it is cancelled. From then on its content can no longer change, so the
+     * customer's invoice and delivery note always match what the business sees. A change means:
+     * cancel and copy into a new order ([de.chc.rechnung.domain.OrderRepository.cancelAndCopy]).
+     */
+    val isFixed: Boolean get() = bestaetigtAt != null || deliveryNoteNumber != null || cancelledAt != null
+
     val status: OrderStatus get() = when {
         cancelledAt != null -> OrderStatus.STORNIERT
         geliefertAt != null -> OrderStatus.GELIEFERT

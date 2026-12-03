@@ -176,7 +176,8 @@ internal fun RechnungAppRoot() {
                 OrderEditorScreen(
                     orderId = id,
                     onDone = { navController.popBackStack() },
-                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) }
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
+                    onOpenOrder = { newId -> navController.popBackStack(); navController.navigate(Screen.OrderEditor.withId(newId)) }
                 )
             }
 
@@ -377,7 +378,8 @@ private fun OrdersTwoPane(navController: NavHostController, listWidth: androidx.
                     OrderEditorScreen(
                         orderId = id,
                         onDone = { stack.pop() },
-                        onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) }
+                        onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
+                        onOpenOrder = { newId -> stack.reset("editor:$newId") }
                     )
                 }
             }
