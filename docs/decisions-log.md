@@ -1121,7 +1121,7 @@ disruptive updates, so the next build is signed with the key that the Play Store
 - **Release key** `chc-release.p12` (PKCS12, RSA 4096, valid to 20.04.2054, DN CN/O=Coors Software,
   L=Viernheim, C=DE, SHA-256 A9:0E:B2:10:…:89:01:C1) created in the session and **handed to Claas only**
   (with password and safekeeping instructions). Not in the repository: `keystore.properties` and
-  `*.p12` are git-ignored (`*.p12` added today). A fresh cloud container does not have it; Claas
+  `*.p12` are git-ignored (both already were). A fresh cloud container does not have it; Claas
   provides the file again for release builds.
 - **Play App Signing (flagged, important later):** when the app is created in the Play Console, choose
   "upload your own app signing key" (PEPK export) instead of a Google-generated key — otherwise the
