@@ -1113,3 +1113,23 @@ Source: Claas's call on 02.12. and the WhatsApp chat afterwards (shared with Jen
   old invoices (spec T15) and the DATEV export practical priorities.
 - **Open to confirm with Claas:** whether "Kontor" is now the decided public name (chat: "so soll ja die
   App heißen"; D46 still says open); what "IM" means in the chat (assumed: information memorandum).
+
+## 2026-12-03 — Release key created; Steven moves to "operational" (0.9.4, versionCode 715)
+
+Claas: Steven will no longer be the only tester and wants his installation operational — no more
+disruptive updates, so the next build is signed with the key that the Play Store will use.
+- **Release key** `chc-release.p12` (PKCS12, RSA 4096, valid to 20.04.2054, DN CN/O=Coors Software,
+  L=Viernheim, C=DE, SHA-256 A9:0E:B2:10:…:89:01:C1) created in the session and **handed to Claas only**
+  (with password and safekeeping instructions). Not in the repository: `keystore.properties` and
+  `*.p12` are git-ignored (`*.p12` added today). A fresh cloud container does not have it; Claas
+  provides the file again for release builds.
+- **Play App Signing (flagged, important later):** when the app is created in the Play Console, choose
+  "upload your own app signing key" (PEPK export) instead of a Google-generated key — otherwise the
+  Play version would carry a different signature and Steven would have to reinstall again. A separate
+  upload key is created then.
+- **Build 0.9.4 (715)** = same code as 714, release build (not debuggable, no code shrinking), signed
+  with the release key; checked with aapt/apksigner, no INTERNET permission, 21.5 MB.
+- **Steven's switch-over (one time):** backup (to a location outside the app) → uninstall → install
+  715 → restore → re-pick the backup folder. Short German guide delivered with the APK. After that,
+  updates install normally.
+- Still open from the roll-out list: FLAG_SECURE (Claas: before the closed test), final legal texts.
