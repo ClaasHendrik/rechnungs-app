@@ -1091,3 +1091,8 @@ Claas: "go for everything that can be done without my involvement right now".
   `GapsClosedTest` (now 40-line pagination in every layout, each line exactly once, totals only on the
   last page; page images in `build/guide-shots/multipage`), `OrderUiTest` updated for the confirm dialog.
 
+- **Build 0.9.4 (714):** full suite 139/139 green on the first run. APK checked with aapt (714 / 0.9.4),
+  no INTERNET permission. **Signed with a new debug key `7fa5a062…`** (old one `aa8b55e5…` was lost with
+  the container) — will NOT install over Steven's current app. For Steven: either Claas puts the old
+  keystore back here and I rebuild, or the release key is set up now (planned before 15.12. anyway) and
+  Steven reinstalls once (backup → uninstall → install → restore).
