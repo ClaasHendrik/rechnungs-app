@@ -1051,3 +1051,43 @@ order (design proposed separately, not built yet).
   Test-harness only, no app change.
 - **Build 0.9.3 (713):** full suite 135/135 green on the first run after these fixes. APK checked
   with aapt (713 / 0.9.3), no INTERNET permission, debug key aa8b55e5….
+
+## 2026-12-03 — 0.9.4 (versionCode 714): everything doable without Claas
+
+Claas: "go for everything that can be done without my involvement right now".
+
+- **Container restart (flagged):** the session moved to a fresh container. Pushed work survived; the
+  uncommitted order-lock work was rebuilt from the conversation. **The debug keystore
+  (aa8b55e5…) was lost with the old container** — builds from here are signed with a new debug key and
+  do not install as an update over Steven's app. Claas holds a copy (handed over 29.11.); until it is
+  back in the repo environment, builds are for testing only, or the planned release key (due before
+  15.12.) is set up and Steven reinstalls once (backup → uninstall → install → restore).
+- **Multi-page documents** (spec §2.4): invoices in all three layouts, offers and delivery notes run
+  over as many pages as needed. Plain layouts are paginated by measurement (rows grow with wrapped
+  text); the last page must also hold totals, notes, payment and bank details, which appear only there.
+  Every page: "Seite x von y", plus "Fortsetzung auf der nächsten Seite" on all but the last. Overlay:
+  one pre-printed sheet per `lineItemsMaxRows` rows, header fields on every sheet. The invoice preview
+  shows every page. The 0.9.3 line-count guards are removed. Known, unchanged: overlay rows have a fixed
+  height, so very long descriptions overlap on pre-printed forms (as before).
+- **Order lock** (Claas: "order submitted" freezes the order): an order is fixed once confirmed, once a
+  delivery note was produced, or once cancelled. `OrderRepository.save` ignores changes to a fixed order
+  (data-level, not only UI). Confirming asks first ("Auftrag bestätigen und festschreiben?"). The one
+  way to change it: "Stornieren und als neuen Auftrag kopieren" — the order is cancelled and kept, its
+  draft invoice is deleted (an issued invoice stays and the user is told to cancel it with a Storno),
+  and an editable copy opens. Interface `DraftInvoiceDiscard` owned by orders, implemented by invoicing.
+  Found and fixed on the way: the order screen had no cancel action and dropped `cancelledAt` on save.
+- **Completeness check + hand-over assistant** (T5/T6, without DATEV): the tax-advisor export is now
+  three steps (period → check → send). `HandoverCheck` lists drafts dated in the period, gaps in the
+  own number series (between the lowest and highest number issued in the app), incomplete e-invoice
+  data, overdue invoices, received e-invoices not marked paid, and backup problems — warnings first,
+  each opens its record. It never blocks the export.
+- **Open e-invoices from other apps** (T8): intent filters for VIEW and SEND of PDF/XML; the file goes
+  through the same reader as "+" in "Empfangene E-Rechnungen" and the stored invoice opens. Side effect,
+  flagged: Kontor now appears in the "Öffnen mit" list for every PDF.
+- **Customer erasure request** (T10): "Kontaktdaten löschen (Datenschutz-Anfrage)" clears e-mail, phone
+  and notes; name and address stay because invoices must be kept (GDPR Art. 17 (3) b); issued invoices
+  keep their frozen data; logged in the export log.
+- Tests: `OrderFixTest`, `HandoverCheckTest`, `IncomingFilesTest`, `CustomerPrivacyTest`,
+  `GapsClosedTest` (now 40-line pagination in every layout, each line exactly once, totals only on the
+  last page; page images in `build/guide-shots/multipage`), `OrderUiTest` updated for the confirm dialog.
+

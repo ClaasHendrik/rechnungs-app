@@ -7,12 +7,24 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.4 (03.12.2026)
+
+- **Mehrseitige Dokumente:** Rechnungen (alle Vordruck-Arten), Angebote und Lieferscheine laufen über
+  so viele Seiten wie nötig – mit „Seite 1 von 2“. Summen, Zahlungs- und Bankangaben stehen auf der
+  letzten Seite. Die Vorschau zeigt alle Seiten.
+- **Aufträge festschreiben:** Mit „Bestätigt“ wird ein Auftrag festgeschrieben und kann nicht mehr
+  geändert werden – Rechnung und Lieferschein zeigen immer genau diesen Stand. Muss doch etwas anders
+  sein: „Stornieren und als neuen Auftrag kopieren“.
+- **Export für Steuerberater in drei Schritten:** Zeitraum wählen → Vollständigkeit prüfen (Entwürfe,
+  Nummernlücken, fehlende E-Rechnungsangaben, Überfälliges, Datensicherung) → senden.
+- **E-Rechnungen direkt öffnen:** Im E-Mail-Programm den Anhang antippen → „Öffnen mit“ → Kontor.
+- **Datenschutz-Anfrage eines Kunden:** E-Mail, Telefon und Notizen mit einem Tipp löschen; Rechnungen
+  bleiben erhalten.
+
 ## Neu in 0.9.3 (02.12.2026)
 
-- **Keine abgeschnittenen Rechnungen mehr:** Passt eine Rechnung nicht auf eine Seite (je nach Vordruck
-  12 bis 30 Positionen), lässt sie sich nicht abschließen – die App sagt, warum. Vorher fehlten die
-  überzähligen Positionen still im PDF. Gilt auch für Angebote und Lieferscheine. Mehrseitige
-  Dokumente folgen.
+- **Keine abgeschnittenen Rechnungen mehr:** Lange Rechnungen wurden vorher still abgeschnitten; in 0.9.3
+  ließen sie sich nicht abschließen, seit 0.9.4 laufen sie über mehrere Seiten.
 - **Lieferscheine** haben jetzt eine eigene, lückenlose Nummer pro Jahr: LS-2026-001, LS-2026-002 …
 - **Angebote** merken sich beim Abschließen, ob Sie Kleinunternehmer sind – wie Rechnungen.
 - **Export für Steuerberater:** die Option „Nur steuerrelevante Rechnungen“ entfällt; es kommen immer

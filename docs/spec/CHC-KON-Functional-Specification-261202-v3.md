@@ -621,9 +621,11 @@ per customer stays in the customer view (§2.1); it is not a filter of the invoi
 - **Invoice link:** the first time an order is confirmed, a **draft invoice is created
   automatically** (customer, delivery address, notes, lines) and linked to the order. From then
   on it is an ordinary draft. The invoice amount is never updated from the order afterwards.
-  - If the order changes later, the order screen shows an **internal change note**: a
-    plain-language difference against a snapshot taken when the invoice was created. It is never
-    printed.
+  - **The order is fixed** ("festgeschrieben", 0.9.4) once confirmed, once a delivery note was
+    produced, or once cancelled: its content can no longer change, so invoice and delivery note always
+    match what the business sees. Confirming asks first. The only way to change a fixed order is
+    "cancel and copy": the order is cancelled and kept, its draft invoice is deleted (an issued invoice
+    stays and must be cancelled with a Storno), and an editable copy opens.
 - **Numbering:** orders have **no** number series (decided). An order is identified by customer
   and date.
 - **Delivery note (Lieferschein), customer version:**
@@ -1374,20 +1376,19 @@ into the final app.
 
 ### 9.4 Known deviations of the reference app (do not copy, do not penalise)
 
-Updated for 0.9.3 (02.12.2026). A rebuild that follows the spec instead is correct.
+Updated for 0.9.4 (03.12.2026). A rebuild that follows the spec instead is correct.
 
-1. **Single-page documents.** Invoices, offers and delivery notes are single-page. Since 0.9.3 the
-   app refuses to issue a document whose lines do not fit (12–30 lines depending on the template),
-   instead of silently dropping lines from the PDF as before. Real pagination (§2.4) is still open.
-2. Screen privacy (T2) is off and the app is debug-signed (T1), both deliberately for the test
+1. Screen privacy (T2) is off and the app is debug-signed (T1), both deliberately for the test
    phase.
-3. E-invoices are validated in automated tests on a reference PDF, not yet on a device (T4).
-4. Order changes after the invoice was created produce only an internal note; an "order submitted"
-   freeze is planned (§2.11).
-5. Legal texts are working drafts (T3).
+2. E-invoices are validated in automated tests on a reference PDF, not yet on a device (T4).
+3. Legal texts are working drafts (T3).
+4. On pre-printed (overlay) forms, rows have a fixed height; very long descriptions overlap.
 
-Closed in 0.9.3: the "only tax-relevant" export option (removed), offers now freeze the § 19 status,
-delivery notes have a gap-free yearly series `LS-YYYY-NNN`, and the UI-test timeouts were fixed.
+Closed in 0.9.3/0.9.4: "only tax-relevant" export option removed; offers freeze the § 19 status;
+gap-free delivery-note series `LS-YYYY-NNN`; multi-page invoices (all layouts), offers and delivery
+notes; orders are fixed when confirmed ("cancel and copy" to change them); completeness check and
+hand-over assistant (T5, T6 without DATEV); opening e-invoices from other apps (T8); customer erasure
+request (T10); UI-test flakiness fixed.
 ---
 
 ## 10. Glossary
