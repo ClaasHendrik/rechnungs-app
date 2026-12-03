@@ -1104,9 +1104,9 @@ Source: Claas's call on 02.12. and the WhatsApp chat afterwards (shared with Jen
   offer today (he raised it with his superiors the day before) — he works in a firm, so the channel is
   a firm, not only one person. Confirms the entry segment; Claas's stated aim stays wider: simplicity
   for everyone put off by technical/formal tools.
-- **Pricing:** Jens asked whether a price model exists. Current state: placeholder only (~€5 per user,
-  device and later module). A worked-out model, with a separate tax-advisor channel variant, is needed
-  before the next talk. Jens is on holiday until 14.12.; next conversation after that.
+- **Pricing:** Jens asked out of curiosity whether a price model exists — no pressure. Current state:
+  placeholder only (~€5 per user, device and later module). **Claas will work out the model together with
+  Jens** (decided 03.12.); no draft from this side. Jens is on holiday until 14.12.
 - **Testers wanted (Claas's ask to Jens), three groups:** (1) before 01.01.2027; (2) daily use from
   01.01.2027; (3) Google Play closed test (install and keep installed). The real-value test: a business
   imports its manual 2026 invoices and produces the tax-advisor export from them — makes bulk import of
