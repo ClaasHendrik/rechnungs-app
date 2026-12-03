@@ -643,36 +643,43 @@ private fun DocumentStatusCard(
 
 /** The invoice page as an image (same drawing code as the PDF, complete layout), rendered off the main thread. */
 @Composable
-private fun rememberInvoicePage(template: de.chc.rechnung.data.InvoiceTemplate?, data: InvoiceRenderData?): androidx.compose.ui.graphics.ImageBitmap? {
+private fun rememberInvoicePage(template: de.chc.rechnung.data.InvoiceTemplate?, data: InvoiceRenderData?): List<androidx.compose.ui.graphics.ImageBitmap>? {
     val app = rechnungApp()
-    var image by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    var images by remember { mutableStateOf<List<androidx.compose.ui.graphics.ImageBitmap>?>(null) }
     LaunchedEffect(template, data) {
         if (template == null || data == null) return@LaunchedEffect
         val pageTemplate = de.chc.rechnung.print.InvoiceRenderDataLoader.pdfTemplate(app, template)
-        image = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        images = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching {
-                val scale = 2f
-                val bmp = android.graphics.Bitmap.createBitmap((pageTemplate.pageWidthMm / 25.4f * 72f * scale).toInt(), (pageTemplate.pageHeightMm / 25.4f * 72f * scale).toInt(), android.graphics.Bitmap.Config.ARGB_8888)
-                android.graphics.Canvas(bmp).apply { drawColor(android.graphics.Color.WHITE); scale(scale, scale) }
-                    .let { InvoicePdfRenderer.drawPage(it, pageTemplate, data) }
-                bmp.asImageBitmap()
+                // 0.9.4: every page of the document, same drawing code as the PDF.
+                (0 until InvoicePdfRenderer.pageCount(pageTemplate, data)).map { index ->
+                    val scale = 2f
+                    val bmp = android.graphics.Bitmap.createBitmap((pageTemplate.pageWidthMm / 25.4f * 72f * scale).toInt(), (pageTemplate.pageHeightMm / 25.4f * 72f * scale).toInt(), android.graphics.Bitmap.Config.ARGB_8888)
+                    android.graphics.Canvas(bmp).apply { drawColor(android.graphics.Color.WHITE); scale(scale, scale) }
+                        .let { InvoicePdfRenderer.drawPage(it, pageTemplate, data, index) }
+                    bmp.asImageBitmap()
+                }
             }.getOrNull()
         }
     }
-    return image
+    return images
 }
 
 @Composable
-private fun InvoicePageView(image: androidx.compose.ui.graphics.ImageBitmap?) {
+private fun InvoicePageView(images: List<androidx.compose.ui.graphics.ImageBitmap>?) {
     val ratio = 210f / 297f
-    Surface(
-        shadowElevation = 3.dp,
-        modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().aspectRatio(ratio)
-    ) {
-        // 0.7.1: pinch to zoom, double tap for 2.5×.
-        if (image != null) de.chc.rechnung.ui.components.ZoomableBox(Modifier.fillMaxSize()) {
-            androidx.compose.foundation.Image(image, contentDescription = "Rechnung als Seite", modifier = Modifier.fillMaxSize())
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        (images ?: listOf(null)).forEachIndexed { i, image ->
+            Surface(
+                shadowElevation = 3.dp,
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().aspectRatio(ratio)
+            ) {
+                // 0.7.1: pinch to zoom, double tap for 2.5×.
+                if (image != null) de.chc.rechnung.ui.components.ZoomableBox(Modifier.fillMaxSize()) {
+                    androidx.compose.foundation.Image(image, contentDescription = if (images!!.size > 1) "Rechnung, Seite ${i + 1} von ${images.size}" else "Rechnung als Seite", modifier = Modifier.fillMaxSize())
+                }
+                else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            }
         }
-        else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     }
 }

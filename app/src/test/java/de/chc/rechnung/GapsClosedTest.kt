@@ -23,10 +23,11 @@ import org.junit.runner.RunWith
 import java.time.LocalDate
 
 /**
- * 0.9.3 gap closure: no document may silently drop lines (finalize refuses when the page is full);
- * offers freeze the § 19 status; delivery notes get a gap-free yearly series.
+ * 0.9.3/0.9.4 gap closure: documents run over several pages instead of dropping lines; offers freeze
+ * the § 19 status; delivery notes get a gap-free yearly series.
  */
 @RunWith(AndroidJUnit4::class)
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 class GapsClosedTest {
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
@@ -34,24 +35,33 @@ class GapsClosedTest {
         GuideSeed.base(app)
         val c = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
 
-        // --- Invoice: more lines than the template's page holds → refused with a clear message, no number used.
+        // --- Multi-page (0.9.4): 40 lines in every invoice layout → several pages, each line exactly once,
+        // totals only on the last page; the invoice can be finalized; images of every page for a visual check.
         val id = GuideSeed.draft(app, c)
         val inv = app.database.invoiceDao().getById(id)!!
-        val template = app.database.invoiceTemplateDao().getById(inv.templateId)!!
-        val capacity = InvoicePdfRenderer.lineCapacity(template)
-        if (capacity != null) {
-            val line = app.database.invoiceLineItemDao().getForInvoice(id).first()
-            val many = (0..capacity).map { i -> line.copy(id = 0, position = i, description = "TEST Position ${i + 1}") }
-            app.invoiceRepository.saveDraft(inv, many)
-            val problem = runCatching { app.invoiceRepository.finalize(id) }.exceptionOrNull()?.message.orEmpty()
-            assertTrue(problem, problem.contains("Zu viele Positionen"))
-            assertNull(app.database.invoiceDao().getById(id)!!.invoiceNumber)
-            // Exactly at capacity it goes through.
-            app.invoiceRepository.saveDraft(app.database.invoiceDao().getById(id)!!, many.take(capacity))
-            assertTrue(app.invoiceRepository.finalize(id).invoiceNumber != null)
+        val invLine = app.database.invoiceLineItemDao().getForInvoice(id).first()
+        val many = (0 until 40).map { i -> invLine.copy(id = 0, position = i, description = "TEST Position ${i + 1} Buche ofenfertig mit etwas längerer Beschreibung") }
+        app.invoiceRepository.saveDraft(inv, many)
+        assertTrue(app.invoiceRepository.finalize(id).invoiceNumber != null)
+        val data = de.chc.rechnung.print.InvoiceRenderDataLoader.load(app, id)!!.second
+        java.io.File("build/guide-shots/multipage").mkdirs()
+        for (mode in de.chc.rechnung.data.TemplateMode.values()) {
+            val base = app.database.invoiceTemplateDao().getById(inv.templateId)!!
+            val t = de.chc.rechnung.print.InvoiceRenderDataLoader.pdfTemplate(app, base).copy(mode = mode, overlayOptionsJson = null)
+            val pages = InvoicePdfRenderer.planPages(t, data)
+            assertTrue("$mode pages", pages.size >= 2)
+            assertEquals("$mode every line once", (0 until 40).toList(), pages.flatMap { (it.start until it.start + it.count).toList() })
+            assertEquals("$mode only the last page is last", listOf(true), pages.filter { it.isLast }.map { it.isLast })
+            assertTrue(pages.last().isLast)
+            pages.indices.forEach { i ->
+                val bmp = android.graphics.Bitmap.createBitmap(595, 842, android.graphics.Bitmap.Config.ARGB_8888)
+                val cv = android.graphics.Canvas(bmp); cv.drawColor(android.graphics.Color.WHITE)
+                InvoicePdfRenderer.drawPage(cv, t, data, i)
+                java.io.FileOutputStream("build/guide-shots/multipage/${mode}_${i + 1}.png").use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
         }
 
-        // --- Offer: § 19 status frozen at finishing; too many lines refused.
+        // --- Offer: § 19 status frozen at finishing; 40 lines are allowed and run over several pages.
         app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(isKleinunternehmer = true))
         val draft = app.offerRepository.newDraft(c)
         val offerLine = OfferLineItem(offerId = 0, position = 0, description = "TEST Buche", quantity = 2.0, unit = "Ster", unitPriceNet = 100.0, taxRateType = TaxRateType.REDUCED)
@@ -61,10 +71,9 @@ class GapsClosedTest {
         app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(isKleinunternehmer = false))
         assertTrue("offer keeps § 19 after the setting changed", OfferRenderDataLoader.load(app, offerId)!!.kleinunternehmer)
 
-        val bigDraft = app.offerRepository.newDraft(c)
-        val bigId = app.offerRepository.saveDraft(bigDraft, (0..OfferPdfRenderer.MAX_LINES).map { offerLine.copy(position = it) })
-        val offerProblem = runCatching { app.offerRepository.finalize(bigId) }.exceptionOrNull()?.message.orEmpty()
-        assertTrue(offerProblem, offerProblem.contains("Zu viele Positionen"))
+        val bigId = app.offerRepository.saveDraft(app.offerRepository.newDraft(c), (0 until 40).map { offerLine.copy(position = it) })
+        app.offerRepository.finalize(bigId)
+        assertTrue(OfferPdfRenderer.pageCount(OfferRenderDataLoader.load(app, bigId)!!) >= 2)
 
         // --- Delivery notes: LS-YYYY-NNN, gap-free in order of creation, stable on reprint, kept on order save.
         fun order() = Order(customerId = c, orderDate = LocalDate.of(2026, 11, 20))
@@ -78,5 +87,7 @@ class GapsClosedTest {
         // The editor saves a rebuilt Order without the number: it must survive.
         app.orderRepository.save(order().copy(id = o2, notes = "geändert"), listOf(line))
         assertEquals("LS-$year-001", app.database.orderDao().getById(o2)!!.deliveryNoteNumber)
+        val o3 = app.orderRepository.save(order(), (0 until 40).map { line.copy(position = it) })
+        assertTrue(DeliveryNotePdfRenderer.pageCount(DeliveryNotePdfRenderer.load(app, o3)!!) >= 2)
     }
 }

@@ -79,6 +79,9 @@ data class InvoiceRenderData(
     val effectiveFirstDue: java.time.LocalDate get() = firstDueDate ?: invoiceDate.plusDays(paymentTermsDays.toLong())
 }
 
+/** One page of a document: lines [start, start+count) of the full list; totals only on the last page. */
+data class PageSlice(val start: Int, val count: Int, val isLast: Boolean, val pageNo: Int, val pageCount: Int)
+
 private val dateFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private val eurFmt = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 /** "1.234,56" without currency sign, for paper forms that already print "Euro". */
@@ -93,43 +96,88 @@ private val bareFmt = NumberFormat.getNumberInstance(Locale.GERMANY).apply { min
  */
 object InvoicePdfRenderer {
 
-    /** Lines the plain layouts can draw on their single page. */
-    const val FULL_LAYOUT_MAX_LINES = 30
-    const val FORM_LAYOUT_MAX_LINES = 18
 
-    /**
-     * How many lines fit on this template's single page, or null when there is no fixed limit (overlay
-     * with fixed product rows groups lines into its rows). 0.9.3 safety net: until documents can run
-     * over several pages, an invoice with more lines must not be issued — the PDF would silently drop
-     * the extra lines while the e-invoice data contains them.
-     */
-    fun lineCapacity(template: InvoiceTemplate): Int? = when (template.mode) {
-        TemplateMode.FULL_LAYOUT -> FULL_LAYOUT_MAX_LINES
-        TemplateMode.FORM_LAYOUT -> FORM_LAYOUT_MAX_LINES
-        TemplateMode.OVERLAY_ON_BLANK ->
-            if (de.chc.rechnung.data.TemplateJson.decodeOverlayOptions(template.overlayOptionsJson).fixedRows.isNotEmpty()) null
-            else template.lineItemsMaxRows
-    }
 
     fun render(template: InvoiceTemplate, data: InvoiceRenderData): PdfDocument {
         val document = PdfDocument()
         val widthPt = mmToPt(template.pageWidthMm).toInt()
         val heightPt = mmToPt(template.pageHeightMm).toInt()
-        val pageInfo = PdfDocument.PageInfo.Builder(widthPt, heightPt, 1).create()
-        val page = document.startPage(pageInfo)
-        drawPage(page.canvas, template, data)
-        document.finishPage(page)
+        val pages = planPages(template, data)
+        pages.forEachIndexed { i, slice ->
+            val page = document.startPage(PdfDocument.PageInfo.Builder(widthPt, heightPt, i + 1).create())
+            drawSlice(page.canvas, template, data, slice)
+            document.finishPage(page)
+        }
         return document
     }
 
-    /** Draws one page in PDF points (1/72 inch); also used to check the layout as an image in tests. */
-    fun drawPage(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData) {
+    /** Number of pages this invoice needs (0.9.4: documents run over as many pages as their lines need). */
+    fun pageCount(template: InvoiceTemplate, data: InvoiceRenderData): Int = planPages(template, data).size
+
+    /** Draws page [pageIndex] (0-based) in PDF points (1/72 inch); also used for the preview and in tests. */
+    fun drawPage(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData, pageIndex: Int = 0) {
+        val pages = planPages(template, data)
+        drawSlice(canvas, template, data, pages[pageIndex.coerceIn(0, pages.lastIndex)])
+    }
+
+    private fun drawSlice(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData, slice: PageSlice): Float {
         if (data.isDraft) drawDraftWatermark(canvas, template)
-        when (template.mode) {
-            TemplateMode.OVERLAY_ON_BLANK -> drawOverlay(canvas, template, data)
-            TemplateMode.FULL_LAYOUT -> drawFullLayout(canvas, template, data)
-            TemplateMode.FORM_LAYOUT -> drawFormLayout(canvas, template, data)
+        val bottom = when (template.mode) {
+            TemplateMode.OVERLAY_ON_BLANK -> drawOverlay(canvas, template, data, slice)
+            TemplateMode.FULL_LAYOUT -> drawFullLayout(canvas, template, data, slice)
+            TemplateMode.FORM_LAYOUT -> drawFormLayout(canvas, template, data, slice)
         }
+        drawPageLabel(canvas, template.pageWidthMm, template.pageHeightMm, slice)
+        return bottom
+    }
+
+    /**
+     * Splits the lines into pages. Overlay: a fixed number of rows per sheet of the pre-printed form.
+     * Plain layouts: measured — as many lines as fit; the last page must also hold the totals, notes
+     * and bank details, which appear only there.
+     */
+    internal fun planPages(template: InvoiceTemplate, data: InvoiceRenderData): List<PageSlice> {
+        val n = data.lineItems.size
+        if (template.mode == TemplateMode.OVERLAY_ON_BLANK) {
+            val options = TemplateJson.decodeOverlayOptions(template.overlayOptionsJson)
+            val perPage = template.lineItemsMaxRows.coerceAtLeast(1)
+            if (options.fixedRows.isNotEmpty() || n <= perPage) return listOf(PageSlice(0, n, true, 1, 1))
+            val chunks = (0 until n step perPage).map { it to minOf(perPage, n - it) }
+            return chunks.mapIndexed { i, (start, count) -> PageSlice(start, count, i == chunks.lastIndex, i + 1, chunks.size) }
+        }
+        val scratch = Canvas(android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888))
+        val formFooterTop = template.pageHeightMm - 36f
+        val plainBottom = template.pageHeightMm - 15f
+        return planByMeasure(n) { start, count, isLast ->
+            val slice = PageSlice(start, count, isLast, 1, 2)
+            val end = when (template.mode) {
+                TemplateMode.FORM_LAYOUT -> drawFormLayout(scratch, template, data, slice)
+                else -> drawFullLayout(scratch, template, data, slice)
+            }
+            end <= if (isLast && template.mode == TemplateMode.FORM_LAYOUT) formFooterTop else plainBottom
+        }
+    }
+
+    /** Generic page planner used by invoices, offers and delivery notes. */
+    internal fun planByMeasure(n: Int, fits: (start: Int, count: Int, isLast: Boolean) -> Boolean): List<PageSlice> {
+        val ranges = mutableListOf<Triple<Int, Int, Boolean>>()
+        var start = 0
+        while (true) {
+            val remaining = n - start
+            if (remaining <= 1 || fits(start, remaining, true)) { ranges += Triple(start, remaining, true); break }
+            var k = 1
+            while (k + 1 < remaining && fits(start, k + 1, false)) k++
+            ranges += Triple(start, k, false)
+            start += k
+        }
+        return ranges.mapIndexed { i, (s, c, last) -> PageSlice(s, c, last, i + 1, ranges.size) }
+    }
+
+    /** "Seite 1 von 2 · Fortsetzung auf der nächsten Seite" at the bottom; nothing on a single-page document. */
+    internal fun drawPageLabel(canvas: Canvas, pageWidthMm: Float, pageHeightMm: Float, slice: PageSlice) {
+        if (slice.pageCount <= 1) return
+        val text = "Seite ${slice.pageNo} von ${slice.pageCount}" + if (!slice.isLast) " · Fortsetzung auf der nächsten Seite" else ""
+        canvas.drawTextMmAligned(text, pageWidthMm - 20f, pageHeightMm - 8f, paint(8.5f), HAlign.RIGHT)
     }
 
     /** Large light-grey diagonal "ENTWURF" across the page, drawn first so the text stays readable on top. */
@@ -150,7 +198,7 @@ object InvoicePdfRenderer {
 
     // ---------------------------------------------------------------- overlay
 
-    private fun drawOverlay(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData) {
+    private fun drawOverlay(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData, slice: PageSlice): Float {
         val positions = TemplateJson.decodeFieldPositions(template.fieldPositionsJson)
         val columns = TemplateJson.decodeColumns(template.lineItemColumnsJson)
         val totals = TaxCalculator.calculateInvoiceTotals(data.lineItems, data.kleinunternehmer, data.discountPercent)
@@ -175,6 +223,15 @@ object InvoicePdfRenderer {
         draw(TemplateField.INVOICE_NUMBER, data.invoiceNumberOrDraftLabel)
         draw(TemplateField.INVOICE_DATE, data.invoiceDate.format(dateFmt))
         draw(TemplateField.PERFORMANCE_DATE, data.performanceDate?.format(dateFmt) ?: data.invoiceDate.format(dateFmt))
+        if (!slice.isLast) {
+            // Continuation sheet: header fields again, the rows of this page, no totals or payment block.
+            positions[TemplateField.LINE_ITEMS_TABLE]?.let { anchor ->
+                drawLineItemRows(canvas, anchor.xMm, template.lineItemsStartYMm, template.lineItemsRowHeightMm, slice.count, columns,
+                    data.lineItems.subList(slice.start, slice.start + slice.count), anchor.fontSizePt, data.kleinunternehmer,
+                    data.attributeCategories, data.attributeOptionsByCategory)
+            }
+            return template.lineItemsStartYMm + slice.count * template.lineItemsRowHeightMm
+        }
         if (!data.isDraft && !data.isStorno) draw(TemplateField.PAYMENT_TERMS, paymentTermsText(data, totals.grossTotal))
         draw(
             TemplateField.SUBTOTAL,
@@ -200,15 +257,16 @@ object InvoicePdfRenderer {
                 originXMm = tableAnchor.xMm,
                 startYMm = template.lineItemsStartYMm,
                 rowHeightMm = template.lineItemsRowHeightMm,
-                maxRows = template.lineItemsMaxRows,
+                maxRows = slice.count,
                 columns = columns,
-                items = data.lineItems,
+                items = data.lineItems.subList(slice.start, slice.start + slice.count),
                 fontSizePt = tableAnchor.fontSizePt,
                 kleinunternehmer = data.kleinunternehmer,
                 categories = data.attributeCategories,
                 optionsByCategory = data.attributeOptionsByCategory
             )
         }
+        return template.lineItemsStartYMm + slice.count * template.lineItemsRowHeightMm
     }
 
     /**
@@ -265,7 +323,7 @@ object InvoicePdfRenderer {
      * tax and payment notes, closing text, bank details bottom left and a
      * confirmation line bottom right. All business texts come from Optionen.
      */
-    private fun drawFormLayout(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData) {
+    private fun drawFormLayout(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData, slice: PageSlice): Float {
         val b = data.business
         val totals = TaxCalculator.calculateInvoiceTotals(data.lineItems, data.kleinunternehmer, data.discountPercent)
         val left = 22f
@@ -331,7 +389,7 @@ object InvoicePdfRenderer {
         // and a light rule separates the rows.
         val descWidthMm = colPriceRight - colDesc - 26f
         val lineStep = 4.8f
-        data.lineItems.take(FORM_LAYOUT_MAX_LINES).forEachIndexed { index, item ->
+        data.lineItems.subList(slice.start, slice.start + slice.count).forEachIndexed { index, item ->
             val calc = TaxCalculator.calculateLine(item, data.kleinunternehmer)
             val summary = AttributeFormatter.compactSummary(AttributeJson.decode(item.attributeValuesJson), data.attributeCategories, data.attributeOptionsByCategory)
             val desc = AttributeFormatter.describe(item.description, summary)
@@ -345,6 +403,7 @@ object InvoicePdfRenderer {
         }
         canvas.drawLineMm(left, y - 3.5f, right, y - 3.5f)
         y += 4f
+        if (!slice.isLast) return y
 
         // Totals: "Gesamtsumme" = sum of lines, "Rechnungsbetrag" = what is owed
         val labelX = 118f
@@ -399,6 +458,7 @@ object InvoicePdfRenderer {
             canvas.drawLineMm(right - 70f, footerY + 4f, right, footerY + 4f)
             canvas.drawTextMmAligned(it, right, footerY + 9f, small, HAlign.RIGHT)
         }
+        return y
     }
 
     /** Payment sentence(s) for the form layout, worded like the paper form, plus the installment list if any. */
@@ -427,7 +487,7 @@ object InvoicePdfRenderer {
 
     // ------------------------------------------------------------ full layout
 
-    private fun drawFullLayout(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData) {
+    private fun drawFullLayout(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData, slice: PageSlice): Float {
         val totals = TaxCalculator.calculateInvoiceTotals(data.lineItems, data.kleinunternehmer, data.discountPercent)
         val marginMm = 20f
         val pageWidthMm = template.pageWidthMm
@@ -491,9 +551,9 @@ object InvoicePdfRenderer {
             originXMm = marginMm,
             startYMm = yMm,
             rowHeightMm = 7f,
-            maxRows = FULL_LAYOUT_MAX_LINES,
+            maxRows = slice.count,
             columns = columns,
-            items = data.lineItems,
+            items = data.lineItems.subList(slice.start, slice.start + slice.count),
             fontSizePt = 9.5f,
             kleinunternehmer = data.kleinunternehmer,
             categories = data.attributeCategories,
@@ -503,6 +563,7 @@ object InvoicePdfRenderer {
         ) - 3f
         canvas.drawLineMm(marginMm, yMm, pageWidthMm - marginMm, yMm)
         yMm += 8f
+        if (!slice.isLast) return yMm
 
         if (totals.discountPercent > 0) {
             canvas.drawTextMmAligned("Zwischensumme: ${eurFmt.format(totals.netSubtotalBeforeDiscount)}", rightX, yMm, textPaint, HAlign.RIGHT)
@@ -539,6 +600,7 @@ object InvoicePdfRenderer {
             canvas.drawTextMm(line, marginMm, yMm, paint(8f))
             yMm += 4.5f
         }
+        return yMm
     }
 
     /** Anchor x for a column's text: left edge, centre, or right edge depending on its alignment. */

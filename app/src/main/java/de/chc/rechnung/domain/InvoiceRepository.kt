@@ -89,13 +89,6 @@ class InvoiceRepository(
             check(customer != null && customer.street.isNotBlank() && customer.postalCode.isNotBlank() && customer.city.isNotBlank()) {
                 "Fehlende Pflichtangabe: Anschrift des Kunden"
             }
-            // 0.9.3: never issue an invoice whose PDF would silently leave lines out (single-page documents).
-            val lineCount = db.invoiceLineItemDao().getForInvoice(invoiceId).size
-            val capacity = db.invoiceTemplateDao().getById(current.templateId)?.let { de.chc.rechnung.print.InvoicePdfRenderer.lineCapacity(it) }
-            check(capacity == null || lineCount <= capacity) {
-                "Zu viele Positionen für eine Seite: $lineCount, auf diesen Vordruck passen $capacity. " +
-                    "Bitte Positionen zusammenfassen oder auf zwei Rechnungen aufteilen."
-            }
             val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
             // A due date chosen in the draft keeps its distance to the invoice date.
             val shift = java.time.temporal.ChronoUnit.DAYS.between(current.invoiceDate, today)

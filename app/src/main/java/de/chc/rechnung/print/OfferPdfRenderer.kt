@@ -62,28 +62,45 @@ private val eurFmt = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 
 /**
  * Plain-paper A4 offer. Not an invoice: title "Angebot", validity date, no
- * bank details, no payment request. Like the invoice's full layout it is a
- * single page (at most 30 positions).
+ * bank details, no payment request. Runs over as many pages as its lines need (0.9.4).
  */
 object OfferPdfRenderer {
 
     private const val PAGE_WIDTH_MM = 210f
     private const val PAGE_HEIGHT_MM = 297f
 
-    /** Lines that fit on the offer's single page (0.9.3: finishing an offer with more is refused). */
-    const val MAX_LINES = 30
 
     fun render(data: OfferRenderData): PdfDocument {
         val document = PdfDocument()
-        val pageInfo = PdfDocument.PageInfo.Builder(mmToPt(PAGE_WIDTH_MM).toInt(), mmToPt(PAGE_HEIGHT_MM).toInt(), 1).create()
-        val page = document.startPage(pageInfo)
-        drawPage(page.canvas, data)
-        document.finishPage(page)
+        planPages(data).forEachIndexed { i, slice ->
+            val page = document.startPage(PdfDocument.PageInfo.Builder(mmToPt(PAGE_WIDTH_MM).toInt(), mmToPt(PAGE_HEIGHT_MM).toInt(), i + 1).create())
+            drawSlice(page.canvas, data, slice)
+            document.finishPage(page)
+        }
         return document
     }
 
-    /** Draws the page in PDF points; also used to check the layout as an image in tests. */
-    fun drawPage(canvas: Canvas, data: OfferRenderData) = with(InvoicePdfRenderer) {
+    fun pageCount(data: OfferRenderData): Int = planPages(data).size
+
+    /** Draws page [pageIndex] in PDF points; also used to check the layout as an image in tests. */
+    fun drawPage(canvas: Canvas, data: OfferRenderData, pageIndex: Int = 0) {
+        val pages = planPages(data)
+        drawSlice(canvas, data, pages[pageIndex.coerceIn(0, pages.lastIndex)])
+    }
+
+    private fun planPages(data: OfferRenderData): List<PageSlice> {
+        val scratch = Canvas(android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888))
+        return InvoicePdfRenderer.planByMeasure(data.lineItems.size) { start, count, isLast ->
+            drawContent(scratch, data, PageSlice(start, count, isLast, 1, 2)) <= PAGE_HEIGHT_MM - 15f
+        }
+    }
+
+    private fun drawSlice(canvas: Canvas, data: OfferRenderData, slice: PageSlice) {
+        drawContent(canvas, data, slice)
+        InvoicePdfRenderer.drawPageLabel(canvas, PAGE_WIDTH_MM, PAGE_HEIGHT_MM, slice)
+    }
+
+    private fun drawContent(canvas: Canvas, data: OfferRenderData, slice: PageSlice): Float = with(InvoicePdfRenderer) {
         if (data.isDraft) drawDraftWatermark(canvas)
         val totals = TaxCalculator.calculateInvoiceTotals(data.lineItems, data.kleinunternehmer, 0)
         val marginMm = 20f
@@ -129,7 +146,7 @@ object OfferPdfRenderer {
         canvas.drawTextMm("Gültig bis: ${data.validUntil.format(dateFmt)}", marginMm, yMm, paint(10f, bold = true))
         yMm += 9f
 
-        yMm = drawParagraph(canvas, data.introText, marginMm, yMm, textPaint) 
+        if (slice.pageNo == 1) yMm = drawParagraph(canvas, data.introText, marginMm, yMm, textPaint)
 
         val columns = TemplateJson.defaultColumns()
         val tableTop = yMm
@@ -137,13 +154,14 @@ object OfferPdfRenderer {
         canvas.drawLineMm(marginMm, tableTop + 2.5f, rightX, tableTop + 2.5f)
         yMm += 8.5f
         yMm = drawLineItemRows(
-            canvas = canvas, originXMm = marginMm, startYMm = yMm, rowHeightMm = 7f, maxRows = MAX_LINES, columns = columns,
-            items = data.lineItems, fontSizePt = 9.5f, kleinunternehmer = data.kleinunternehmer,
+            canvas = canvas, originXMm = marginMm, startYMm = yMm, rowHeightMm = 7f, maxRows = slice.count, columns = columns,
+            items = data.lineItems.subList(slice.start, slice.start + slice.count), fontSizePt = 9.5f, kleinunternehmer = data.kleinunternehmer,
             categories = data.attributeCategories, optionsByCategory = data.attributeOptionsByCategory,
             growRows = true, rightEdgeMm = rightX
         ) - 3f
         canvas.drawLineMm(marginMm, yMm, rightX, yMm)
         yMm += 8f
+        if (!slice.isLast) return yMm
 
         canvas.drawTextMmAligned("Nettosumme: ${eurFmt.format(totals.netSubtotal)}", rightX, yMm, textPaint, HAlign.RIGHT)
         yMm += 5f
@@ -173,6 +191,7 @@ object OfferPdfRenderer {
             canvas.drawTextMm(line, marginMm, yMm, paint(8f))
             yMm += 4.5f
         }
+        yMm
     }
 
     /** Wrapped paragraph(s) at 5 mm pitch; returns the y below it plus a gap, or [yMm] unchanged for blank text. */

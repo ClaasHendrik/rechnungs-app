@@ -122,9 +122,6 @@ class OfferRepository(
             val offer = current.offer
             check(offer.isDraft) { "Only a draft offer can be finalized" }
             check(current.lineItems.isNotEmpty()) { "An offer needs at least one position" }
-            check(current.lineItems.size <= de.chc.rechnung.print.OfferPdfRenderer.MAX_LINES) {
-                "Zu viele Positionen für eine Seite: ${current.lineItems.size}, auf ein Angebot passen ${de.chc.rechnung.print.OfferPdfRenderer.MAX_LINES}. Bitte Positionen zusammenfassen."
-            }
             val seq = InvoiceNumbers.nextSequence(db.offerDao().maxSeqForYear(today.year, series), 1)
             val result = offer.copy(
                 offerNumber = OfferNumbers.format(today.year, seq, series),

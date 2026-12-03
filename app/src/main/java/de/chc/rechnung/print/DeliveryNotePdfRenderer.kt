@@ -49,8 +49,6 @@ object DeliveryNotePdfRenderer {
         LineItemColumnKey.UNIT to LineItemColumn(153f, 17f)
     )
 
-    /** Lines that fit on the single page; the order screen refuses a longer delivery note (0.9.3). */
-    const val MAX_LINES = 30
 
     suspend fun load(app: RechnungApp, orderId: Long, today: LocalDate = LocalDate.now()): DeliveryNoteData? {
         val w = app.orderRepository.getOrderWithLineItems(orderId) ?: return null
@@ -84,13 +82,36 @@ object DeliveryNotePdfRenderer {
 
     fun render(data: DeliveryNoteData): PdfDocument {
         val doc = PdfDocument()
-        val page = doc.startPage(PdfDocument.PageInfo.Builder(mmToPt(W).toInt(), mmToPt(297f).toInt(), 1).create())
-        drawPage(page.canvas, data)
-        doc.finishPage(page)
+        planPages(data).forEachIndexed { i, slice ->
+            val page = doc.startPage(PdfDocument.PageInfo.Builder(mmToPt(W).toInt(), mmToPt(297f).toInt(), i + 1).create())
+            drawSlice(page.canvas, data, slice)
+            doc.finishPage(page)
+        }
         return doc
     }
 
-    fun drawPage(canvas: Canvas, data: DeliveryNoteData) = with(InvoicePdfRenderer) {
+    fun pageCount(data: DeliveryNoteData): Int = planPages(data).size
+
+    fun drawPage(canvas: Canvas, data: DeliveryNoteData, pageIndex: Int = 0) {
+        val pages = planPages(data)
+        drawSlice(canvas, data, pages[pageIndex.coerceIn(0, pages.lastIndex)])
+    }
+
+    /** Last page must leave room for the signature block (from 215 mm); other pages end above the footer. */
+    private fun planPages(data: DeliveryNoteData): List<PageSlice> {
+        val scratch = Canvas(android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888))
+        return InvoicePdfRenderer.planByMeasure(data.lineItems.size) { start, count, isLast ->
+            drawContent(scratch, data, PageSlice(start, count, isLast, 1, 2)) <= if (isLast) 239f else 272f
+        }
+    }
+
+    private fun drawSlice(canvas: Canvas, data: DeliveryNoteData, slice: PageSlice) {
+        drawContent(canvas, data, slice)
+        InvoicePdfRenderer.drawPageLabel(canvas, W, 297f, slice)
+    }
+
+    /** Returns the y below the table/notes, before the signature block. */
+    private fun drawContent(canvas: Canvas, data: DeliveryNoteData, slice: PageSlice): Float = with(InvoicePdfRenderer) {
         val m = 20f
         val rightX = W - m
         val text = paint(10f)
@@ -119,13 +140,19 @@ object DeliveryNotePdfRenderer {
         canvas.drawLineMm(m, y + 2.5f, rightX, y + 2.5f)
         y += 8.5f
         y = drawLineItemRows(
-            canvas = canvas, originXMm = m, startYMm = y, rowHeightMm = 7f, maxRows = MAX_LINES, columns = columns,
-            items = data.lineItems, fontSizePt = 9.5f, kleinunternehmer = true,
+            canvas = canvas, originXMm = m, startYMm = y, rowHeightMm = 7f, maxRows = slice.count, columns = columns,
+            items = data.lineItems.subList(slice.start, slice.start + slice.count), fontSizePt = 9.5f, kleinunternehmer = true,
             categories = data.attributeCategories, optionsByCategory = data.attributeOptionsByCategory,
             growRows = true, rightEdgeMm = rightX
         ) - 3f
         canvas.drawLineMm(m, y, rightX, y)
         y += 9f
+        val tax = listOfNotNull(data.business.taxNumber.ifBlank { null }?.let { "Steuernummer: $it" }, data.business.vatId.ifBlank { null }?.let { "USt-IdNr.: $it" })
+        if (tax.isNotEmpty()) {
+            canvas.drawLineMm(m, 280f, rightX, 280f)
+            canvas.drawTextMm(tax.joinToString(" · "), m, 285f, paint(8f))
+        }
+        if (!slice.isLast) return y
 
         if (data.notes.isNotBlank()) {
             canvas.drawTextMm("Hinweise", m, y, paint(10f, bold = true)); y += 5f
@@ -133,6 +160,7 @@ object DeliveryNotePdfRenderer {
             y += 4f
         }
 
+        val contentEnd = y
         // Signature block for the recipient, kept clear of the footer.
         y = maxOf(y + 6f, 215f).coerceAtMost(245f)
         canvas.drawTextMm("Ware vollständig und in einwandfreiem Zustand erhalten.", m, y, text)
@@ -142,11 +170,6 @@ object DeliveryNotePdfRenderer {
         y += 4.5f
         canvas.drawTextMm("Ort, Datum", m, y, paint(8.5f))
         canvas.drawTextMm("Unterschrift Empfänger · Name in Druckbuchstaben", m + 90f, y, paint(8.5f))
-
-        val tax = listOfNotNull(data.business.taxNumber.ifBlank { null }?.let { "Steuernummer: $it" }, data.business.vatId.ifBlank { null }?.let { "USt-IdNr.: $it" })
-        if (tax.isNotEmpty()) {
-            canvas.drawLineMm(m, 280f, rightX, 280f)
-            canvas.drawTextMm(tax.joinToString(" · "), m, 285f, paint(8f))
-        }
+        contentEnd
     }
 }

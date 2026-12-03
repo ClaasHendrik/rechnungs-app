@@ -209,10 +209,6 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         de.chc.rechnung.ui.components.TopBarAction(androidx.compose.material.icons.Icons.Filled.Description, "Lieferschein", {
                             scope.launch {
                                 val id = persist() ?: return@launch
-                                if (lines.size > de.chc.rechnung.print.DeliveryNotePdfRenderer.MAX_LINES) {
-                                    android.widget.Toast.makeText(context, "Zu viele Positionen für einen Lieferschein (höchstens ${de.chc.rechnung.print.DeliveryNotePdfRenderer.MAX_LINES}).", android.widget.Toast.LENGTH_LONG).show()
-                                    return@launch
-                                }
                                 val data = de.chc.rechnung.print.DeliveryNotePdfRenderer.load(app, id) ?: return@launch
                                 val uri = de.chc.rechnung.print.InvoicePrinting.exportToUri(context, data.fileBaseName, de.chc.rechnung.print.DeliveryNotePdfRenderer.render(data))
                                 val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
