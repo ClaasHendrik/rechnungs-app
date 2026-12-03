@@ -283,6 +283,35 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                     Text("Kunde löschen")
                 }
                 deleteError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+
+                // 0.9.4: GDPR erasure request while invoices must still be kept.
+                var showAnonymise by remember { mutableStateOf(false) }
+                if (showAnonymise) {
+                    AlertDialog(
+                        onDismissRequest = { showAnonymise = false },
+                        title = { Text("Kontaktdaten löschen (Datenschutz)?") },
+                        text = {
+                            Text(
+                                "Für Kunden, die die Löschung ihrer Daten verlangen: E-Mail, Telefon und Notizen werden gelöscht. " +
+                                    "Name und Anschrift bleiben, weil Rechnungen 8 Jahre aufbewahrt werden müssen – das erlaubt die DSGVO " +
+                                    "(Art. 17 Abs. 3). Abgeschlossene Rechnungen bleiben unverändert."
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showAnonymise = false
+                                scope.launch {
+                                    de.chc.rechnung.domain.CustomerPrivacy.anonymise(app, customerId)
+                                    form = form.copy(email = "", phone = "", notes = "")
+                                }
+                            }) { Text("Löschen") }
+                        },
+                        dismissButton = { TextButton(onClick = { showAnonymise = false }) { Text("Abbrechen") } }
+                    )
+                }
+                TextButton(onClick = { showAnonymise = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Kontaktdaten löschen (Datenschutz-Anfrage)")
+                }
             }
         }
     }
