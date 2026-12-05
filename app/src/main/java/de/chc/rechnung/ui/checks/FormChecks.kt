@@ -156,7 +156,7 @@ fun ChecklistCard(state: FormCheckState, checks: List<FieldCheck>, what: String,
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 when (open.size) {
-                    0 -> "✓ " + what.replaceFirstChar { it.uppercase() } + " ist vollständig."
+                    0 -> "✓ Datensatz ist vollständig."
                     1 -> "Noch 1 Angabe, dann ist $what vollständig:"
                     else -> "Noch ${open.size} Angaben, dann ist $what vollständig:"
                 },
