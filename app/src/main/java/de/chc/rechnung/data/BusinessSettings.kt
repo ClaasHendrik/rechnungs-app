@@ -31,6 +31,8 @@ data class BusinessSettings(
     val street: String = "",
     /** Own house number (separate field since 0.6.1). */
     val houseNumber: String = "",
+    /** 0.9.5: the own address has no house number (confirmed by the user). */
+    val noHouseNumber: Boolean = false,
     val postalCode: String = "",
     val city: String = "",
     val country: String = "Deutschland",
@@ -120,6 +122,7 @@ class BusinessSettingsRepository(private val context: Context) {
         val ownerName = stringPreferencesKey("ownerName")
         val street = stringPreferencesKey("street")
         val houseNumber = stringPreferencesKey("houseNumber")
+        val noHouseNumber = booleanPreferencesKey("noHouseNumber")
         val numberSeriesCode = stringPreferencesKey("numberSeriesCode")
         val postalCode = stringPreferencesKey("postalCode")
         val city = stringPreferencesKey("city")
@@ -163,6 +166,7 @@ class BusinessSettingsRepository(private val context: Context) {
             ownerName = prefs[Keys.ownerName] ?: "",
             street = street,
             houseNumber = houseNumber,
+            noHouseNumber = prefs[Keys.noHouseNumber] ?: false,
             numberSeriesCode = prefs[Keys.numberSeriesCode] ?: "",
             postalCode = prefs[Keys.postalCode] ?: "",
             city = prefs[Keys.city] ?: "",
@@ -203,6 +207,7 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.ownerName] = settings.ownerName
             prefs[Keys.street] = settings.street
             prefs[Keys.houseNumber] = settings.houseNumber
+            prefs[Keys.noHouseNumber] = settings.noHouseNumber
             prefs[Keys.numberSeriesCode] = settings.numberSeriesCode
             prefs[Keys.postalCode] = settings.postalCode
             prefs[Keys.city] = settings.city

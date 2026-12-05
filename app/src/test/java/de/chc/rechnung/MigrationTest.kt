@@ -180,4 +180,13 @@ class MigrationTest {
         val db = helper.runMigrationsAndValidate("m12.db", 21, true, de.chc.rechnung.data.MIGRATION_20_21)
         db.query("SELECT COUNT(*) FROM orders WHERE deliveryNoteNumber IS NOT NULL").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
+
+    @Test fun migrate21To22() {
+        helper.createDatabase("m13.db", 21).apply {
+            execSQL("INSERT INTO customers (id, name, street, houseNumber, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes, customerNumber, buyerReference) VALUES (1, 'TEST Hof', 'Am Sportplatz', '', '12345', 'Musterstadt', 'Deutschland', '', '', '', 'DOMESTIC_PRIVATE', 1, '', NULL, '')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m13.db", 22, true, de.chc.rechnung.data.MIGRATION_21_22)
+        db.query("SELECT noHouseNumber FROM customers WHERE id = 1").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
 }

@@ -79,16 +79,7 @@ class InvoiceRepository(
             check(!customer?.customerNumber.isNullOrBlank()) { "Customer number missing" }
             // M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory invoice content - refuse rather
             // than issue a document that can't legally stand as an invoice.
-            check(settings.businessName.isNotBlank()) { "Fehlende Pflichtangabe: eigener Name/Firma (unter Optionen → Basisdaten eintragen)" }
-            check(settings.street.isNotBlank() && settings.postalCode.isNotBlank() && settings.city.isNotBlank()) {
-                "Fehlende Pflichtangabe: eigene Anschrift (unter Optionen → Basisdaten eintragen)"
-            }
-            check(settings.taxNumber.isNotBlank() || settings.vatId.isNotBlank()) {
-                "Fehlende Pflichtangabe: Steuernummer oder USt-IdNr. (unter Optionen → Basisdaten eintragen)"
-            }
-            check(customer != null && customer.street.isNotBlank() && customer.postalCode.isNotBlank() && customer.city.isNotBlank()) {
-                "Fehlende Pflichtangabe: Anschrift des Kunden"
-            }
+            InvoiceMandatory.firstProblem(settings, customer)?.let { error(it) }
             val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
             // A due date chosen in the draft keeps its distance to the invoice date.
             val shift = java.time.temporal.ChronoUnit.DAYS.between(current.invoiceDate, today)

@@ -53,6 +53,8 @@ build, no exceptions:**
   never actually shipped to anyone); sitting still on a number while the
   code keeps changing is not. See `docs/decisions-log.md`, 21.11.2026, for
   the full story of how this slipped once already.
+- Every file handed over must be **downloadable**: send it as an attachment (download card). File types the
+  app only previews or can't handle (e.g. `.jar`) go inside a `.zip` with the same name (Claas, 05.12.2026).
 - Before sending a built APK, verify its actual embedded version matches
   the filename (`aapt dump badging <apk> | grep package:`) rather than
   trusting the filename alone.

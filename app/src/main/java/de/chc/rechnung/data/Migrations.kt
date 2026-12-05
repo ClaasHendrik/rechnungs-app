@@ -563,3 +563,10 @@ val MIGRATION_20_21 = object : Migration(20, 21) {
         db.execSQL("ALTER TABLE offers ADD COLUMN kleinunternehmerAtIssue INTEGER")
     }
 }
+
+/** 0.9.5: house number required, unless the user confirms there is none. */
+val MIGRATION_21_22 = object : Migration(21, 22) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE customers ADD COLUMN noHouseNumber INTEGER NOT NULL DEFAULT 0")
+    }
+}

@@ -42,7 +42,10 @@ data class Customer(
     val customerNumber: String? = null,
     /** Leitweg-ID / buyer reference for e-invoices to public authorities (0.9.0); blank for everyone else. */
     @ColumnInfo(defaultValue = "''")
-    val buyerReference: String = ""
+    val buyerReference: String = "",
+    /** 0.9.5: the user confirmed the address has no house number (farm, "Am Sportplatz"); the field is then not required. */
+    @ColumnInfo(defaultValue = "0")
+    val noHouseNumber: Boolean = false
 ) {
     /** "Hauptstraße 1" – street and house number for printing. */
     val streetLine: String get() = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)

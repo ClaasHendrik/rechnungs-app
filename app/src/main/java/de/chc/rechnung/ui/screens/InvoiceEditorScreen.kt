@@ -503,11 +503,20 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             nextNumber = app.invoiceRepository.previewNextNumber()
             if (needsNumber) numberText = de.chc.rechnung.domain.CustomerNumbers.nextFree(app.database)
         }
+        // 0.9.5: § 14 mandatory content, presented in the style chosen in the test area – never overridable.
+        val finalizeChecks = remember(businessSettings, customer) {
+            de.chc.rechnung.domain.InvoiceMandatory.items(businessSettings, customer).map {
+                de.chc.rechnung.ui.checks.FieldCheck(it.id, it.field, it.message, de.chc.rechnung.ui.checks.Weight.MUST, it.ok)
+            }
+        }
+        val finalizeState = de.chc.rechnung.ui.checks.rememberFormChecks("Rechnung abschließen")
+        de.chc.rechnung.ui.checks.LeaveTracker(finalizeState) { finalizeChecks }
         AlertDialog(
             onDismissRequest = { showFinalizeDialog = false },
             title = { Text("Rechnung abschließen?") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    de.chc.rechnung.ui.checks.ChecklistCard(finalizeState, finalizeChecks, "die Rechnung", onOverride = {})
                     Text(
                         "Bitte prüfen Sie Empfänger, Positionen und Beträge.\n\n" +
                             "Die Rechnung erhält die Nummer $nextNumber und das Rechnungsdatum " +
@@ -525,15 +534,16 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
+                    de.chc.rechnung.ui.checks.SaveProblems(finalizeState, finalizeChecks, onOverride = {})
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    scope.launch {
+                TextButton(onClick = { finalizeState.attemptSave(scope, finalizeChecks) {
+                    run finalizeRun@{
                         if (needsNumber && customer != null) {
                             val problem = if (numberText.isBlank()) "Bitte eine Kundennummer eintragen"
                                 else de.chc.rechnung.domain.CustomerNumbers.problem(app.database, numberText, customer.id)
-                            if (problem != null) { numberError = problem; return@launch }
+                            if (problem != null) { numberError = problem; return@finalizeRun }
                             app.database.customerDao().upsert(customer.copy(customerNumber = numberText.trim()))
                         }
                         val id = persistDraft()
@@ -541,13 +551,13 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             // M3 (pre-launch audit): finalize() refuses when a § 14 Abs. 4 UStG
                             // mandatory field is missing - show that reason instead of a silent crash.
                             val problem = runCatching { app.invoiceRepository.finalize(id) }.exceptionOrNull()?.message
-                            if (problem != null) { toastOnMain(context, problem); return@launch }
+                            if (problem != null) { toastOnMain(context, problem); return@finalizeRun }
                             // Backups run daily in the background (Optionen → Datensicherung).
                             showFinalizeDialog = false
                             onPreview(id)
                         }
                     }
-                }) { Text("Abschließen") }
+                } }) { Text("Abschließen") }
             },
             dismissButton = { TextButton(onClick = { showFinalizeDialog = false }) { Text("Abbrechen") } }
         )

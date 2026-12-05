@@ -1,0 +1,120 @@
+package de.chc.rechnung.guide
+
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.domain.testing.TestLog
+import de.chc.rechnung.domain.testing.TestMode
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** 0.9.5 test area: entry at the very bottom of Optionen → App, switches, log. */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
+class R095TestbereichTest : GuideHarness() {
+    @Test fun testbereich() {
+        seedBase()
+        startApp()
+        tap(rail("Optionen")); waitForText("Betrieb")
+        tap(compose.onAllNodes(hasText("App") and androidx.compose.ui.test.isSelectable())[0]); waitForText("Startseite")
+        scrollTo(text("Testbereich (für Tester)"))
+        shot("R95_01_eintrag", 1, text("Testbereich (für Tester)"))
+        tap(text("Testbereich (für Tester)"))
+        waitForText("Testmodus")
+        shot("R95_02_aus")
+        runBlocking { TestMode.save(app.settingsRepository, TestMode.Config(true, TestMode.Style.BEGLEITEND, TestMode.Strictness.HINWEIS, true)) }
+        waitForText("Darstellung der Hinweise")
+        shot("R95_03_an")
+    }
+}
+
+/** Shared flow: new customer with name only, tap "Speichern" → screenshot of how the problems are presented. */
+abstract class R095StyleBase(private val style: TestMode.Style, private val strictness: TestMode.Strictness, private val prefix: String) : GuideHarness() {
+    protected fun newCustomerNameOnly(plz: String? = null) {
+        seedBase()
+        runBlocking { TestMode.save(app.settingsRepository, TestMode.Config(true, style, strictness, false)) }
+        startApp()
+        tap(rail("Kunden")); waitForText("Kundendatenbank")
+        tap(desc("Neuer Kunde"))
+        waitFor(hasSetTextAction() and hasText("Name"))
+        type(field("Name"), "TEST Hof Beispiel")
+        // PLZ is never overridable – with it typed, the rest can be skipped with "Trotzdem speichern" (HINWEIS).
+        plz?.let { type(field("PLZ"), it) }
+        shot("${prefix}_01_vorher")
+        scrollTo(text("Speichern")); tap(text("Speichern"))
+    }
+
+    protected fun outcomes() = TestLog.entries(app).map { it.check to it.outcome }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
+class R095LeiseTest : R095StyleBase(TestMode.Style.LEISE, TestMode.Strictness.HINWEIS, "R95_Leise") {
+    @Test fun leise() {
+        newCustomerNameOnly(plz = "12345")
+        waitForText("Trotzdem speichern")
+        scrollTo(text("Trotzdem speichern"))
+        shot("R95_Leise_02_nach_speichern", 1, text("Trotzdem speichern"))
+        assertTrue(outcomes().toString(), ("houseNumber" to "BLOCKED") in outcomes())
+        tap(text("Trotzdem speichern"))
+        compose.waitUntil(UI_TIMEOUT_MS) { ("street" to "OVERRIDDEN") in outcomes() }
+        compose.waitUntil(UI_TIMEOUT_MS) { runBlocking { app.database.customerDao().observeAll().first().any { it.name == "TEST Hof Beispiel" } } }
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
+class R095DialogTest : R095StyleBase(TestMode.Style.BEIM_SPEICHERN, TestMode.Strictness.HINWEIS, "R95_Dialog") {
+    @Test fun dialog() {
+        newCustomerNameOnly(plz = "12345")
+        waitForText("Fast fertig")
+        shot("R95_Dialog_02_fenster", 1, text("Ergänzen"))
+        tap(text("Ergänzen"))
+        compose.waitForIdle()
+        shot("R95_Dialog_03_ergaenzen")
+        assertTrue(outcomes().toString(), ("city" to "WENT_BACK") in outcomes())
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
+class R095BegleitendTest : R095StyleBase(TestMode.Style.BEGLEITEND, TestMode.Strictness.STRENG, "R95_Begleitend") {
+    @Test fun begleitend() {
+        newCustomerNameOnly()
+        compose.waitForIdle()
+        scrollTo(text("dann ist der Kunde vollständig", substring = true))
+        shot("R95_Begleitend_02_karte", 1, text("dann ist der Kunde vollständig", substring = true))
+        // STRENG: nothing saved, the card stays.
+        runBlocking { assertTrue(app.database.customerDao().observeAll().first().none { it.name == "TEST Hof Beispiel" }) }
+        // "Keine Hausnummer" + the rest → saved, corrections logged.
+        type(field("Straße"), "Am Sportplatz")
+        tap(text("Keine Hausnummer (gibt es bei dieser Adresse nicht)", substring = true))
+        type(field("PLZ"), "12345"); type(field("Ort"), "Musterstadt")
+        shot("R95_Begleitend_03_vollstaendig", 1, text("Kunde ist vollständig", substring = true))
+        scrollTo(text("Speichern")); tap(text("Speichern"))
+        compose.waitUntil(UI_TIMEOUT_MS) { ("houseNumber" to "EXPLICIT_NONE") in outcomes() }
+        assertTrue(outcomes().toString(), ("city" to "CORRECTED") in outcomes())
+        compose.waitUntil(UI_TIMEOUT_MS) { runBlocking { app.database.customerDao().observeAll().first().any { it.name == "TEST Hof Beispiel" && it.noHouseNumber } } }
+    }
+}
+
+/** Test mode off (Steven): today's behaviour + the new address rules, nothing written to the test log. */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
+class R095AusTest : GuideHarness() {
+    @Test fun aus() {
+        seedBase()
+        startApp()
+        tap(rail("Kunden")); waitForText("Kundendatenbank")
+        tap(desc("Neuer Kunde"))
+        waitFor(hasSetTextAction() and hasText("Name"))
+        type(field("Name"), "TEST Hof Beispiel")
+        scrollTo(text("Speichern")); tap(text("Speichern"))
+        waitForText("Bitte die markierten Felder prüfen", substring = true)
+        shot("R95_Aus_01_streng")
+        runBlocking { assertTrue(app.database.customerDao().observeAll().first().none { it.name == "TEST Hof Beispiel" }) }
+        assertNull(TestLog.file(app).takeIf { it.exists() })
+    }
+}

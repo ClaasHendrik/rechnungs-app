@@ -7,6 +7,18 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.5 (05.12.2026)
+
+- **Mehr Geräte möglich:** Jedes Gerät bekommt ein eigenes Kürzel für die Rechnungsnummern – jetzt A–Z und 0–9
+  (36 Geräte). Mit nur einem Gerät bleibt es bei 2027-001; bei mehreren Geräten nimmt das Hauptgerät „A“.
+- **Hausnummer:** Beim Kunden und in den eigenen Firmendaten ist die Hausnummer jetzt Pflicht – außer Sie kreuzen
+  „Keine Hausnummer“ an (z. B. Hof, „Am Sportplatz“). Straße und Hausnummer dürfen jede Form haben, z. B. „N6“ und „3“.
+- **Kundenanschrift:** Straße, PLZ und Ort sind beim Speichern eines Kunden Pflicht.
+- **Rechnung abschließen:** Fehlt etwas Vorgeschriebenes, nennt die App jetzt alle fehlenden Angaben auf einmal.
+- **Testbereich (für Tester):** ganz unten unter Optionen → App. Dort lässt sich einstellen, wie streng die App prüft
+  und wie sie auf Fehlendes hinweist; die App merkt sich, welche Hinweise erschienen sind und was damit geschah
+  (nur Feldnamen, keine Inhalte). Ist er aus, verhält sich die App wie gewohnt.
+
 ## Neu in 0.9.4 (03.12.2026)
 
 - **Mehrseitige Dokumente:** Rechnungen (alle Vordruck-Arten), Angebote und Lieferscheine laufen über

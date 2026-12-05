@@ -1168,3 +1168,23 @@ disruptive updates, so the next build is signed with the key that the Play Store
   USt-IdNr format for EU reverse charge); invoice finalize (§ 14 fields: own name/address, Steuernummer or
   USt-IdNr, customer address, customer number); settings (number series code).
 - Open before building: how this squares with Steven being operational (real invoices) – see questions to Claas.
+
+## 05.12.2026 · Decisions on the test area, number series and address (Claas) → 0.9.5
+
+- **Kept as is:** customer form rules and the § 14 checks on issuing an invoice (no "freedom" there).
+- **Number series widened now:** codes A–Z + 0–9 (36). One device = no code (2027-001); with several devices
+  the main device takes "A". Parser reads up to 3 characters, so >36 devices needs no migration.
+  **Open point for any larger prospect:** more devices or another numbering scheme → clarify before selling.
+  Flag (not decided by Claas, default kept): digits next to letters can be misread (0/O, 1/I, 8/B).
+- **Test area** ("Testbereich (für Tester)"): last entry at the bottom of Optionen → App, so removing it changes
+  nothing else. Off by default, off for Steven. Three styles (Leise / Beim Speichern / Begleitend) × three
+  strictness levels (Streng / Hinweis / Frei); MUST rules (name, PLZ, duplicate customer number, § 14) are never
+  overridable. Test log `protokoll/test-protokoll.csv`: field names only, never values; "Trotzdem" = OVERRIDDEN, ⚑.
+- **Address:** house number required with "Keine Hausnummer" option (customer + own company; new column
+  `customers.noHouseNumber`, DB 22). No format check on street/house number (Mannheim "N6" + "3").
+  PLZ strict, no override. Address (street, PLZ, city) now required when saving a customer. Free-text address only
+  as a test-area experiment (parsed into the fields, success/failure logged).
+- **Invoice "Abschließen":** all missing § 14 items shown at once (in the chosen style) instead of the first
+  one as a toast; still never overridable.
+- **New target groups research:** only after this dev round, internal strategy only, long list with basics;
+  include countries/e-invoice regimes beyond DE and unusual connections (buyer groups such as Raiffeisen etc.).
