@@ -63,3 +63,6 @@ lint/generated/
 lint/outputs/
 lint/tmp/
 lint/reports/
+
+# Handed-over files (APKs, JARs); rebuilt from source, not tracked
+deliverables/
