@@ -10,10 +10,10 @@ package de.chc.rechnung.domain
  * Number series per device (0.6.1, widened 0.9.5): a business with a single
  * device uses the empty series code and keeps "2027-001". With several devices
  * the main device takes "A" and every further device another letter or digit
- * (B–Z, 0–9: 36 codes in total), e.g. "2027-B-001"; every series counts on its
+ * (B–Z, 0–9 without O, I, 1: 33 codes in total), e.g. "2027-B-001"; every series counts on its
  * own, so two devices working offline can never issue the same number.
  * The parser already accepts codes of up to 3 characters, so a larger customer
- * with more than 36 devices needs no data migration (Claas 05.12.2026: clarify
+ * with more than 33 devices needs no data migration (Claas 05.12.2026: clarify
  * with any prospect who needs more devices or a different scheme).
  *
  * Numbers are assigned only when an invoice is finalized (see
@@ -25,8 +25,12 @@ object InvoiceNumbers {
 
     private val pattern = Regex("""^(\d{4})-(?:([A-Z0-9]{1,3})-)?(\d+)$""")
 
-    /** Series codes offered in the app: "A" (main device when there are several), B–Z, 0–9. */
-    val SERIES_CODES: List<String> = (('A'..'Z') + ('0'..'9')).map { it.toString() }
+    /**
+     * Series codes offered in the app: "A" (main device when there are several), then B–Z and 0–9 without
+     * O, I and 1, which are easily confused with 0 and 1 / I on paper (Claas 05.12.2026): 33 codes.
+     * Numbers already issued with another code are still read back by [parse] / [seriesOf].
+     */
+    val SERIES_CODES: List<String> = (('A'..'Z') + ('0'..'9')).filter { it !in setOf('O', 'I', '1') }.map { it.toString() }
 
     /** Allowed series codes: empty (only device) or one of [SERIES_CODES]. */
     fun isValidSeries(code: String): Boolean = code.isEmpty() || code in SERIES_CODES

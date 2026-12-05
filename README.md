@@ -9,8 +9,8 @@ als PDF.
 
 ## Neu in 0.9.5 (05.12.2026)
 
-- **Mehr Geräte möglich:** Jedes Gerät bekommt ein eigenes Kürzel für die Rechnungsnummern – jetzt A–Z und 0–9
-  (36 Geräte). Mit nur einem Gerät bleibt es bei 2027-001; bei mehreren Geräten nimmt das Hauptgerät „A“.
+- **Mehr Geräte möglich:** Jedes Gerät bekommt ein eigenes Kürzel für die Rechnungsnummern – jetzt A–Z und 0–9 ohne die leicht
+  verwechselbaren O, I und 1 (33 Geräte). Mit nur einem Gerät bleibt es bei 2027-001; bei mehreren Geräten nimmt das Hauptgerät „A“.
 - **Hausnummer:** Beim Kunden und in den eigenen Firmendaten ist die Hausnummer jetzt Pflicht – außer Sie kreuzen
   „Keine Hausnummer“ an (z. B. Hof, „Am Sportplatz“). Straße und Hausnummer dürfen jede Form haben, z. B. „N6“ und „3“.
 - **Kundenanschrift:** Straße, PLZ und Ort sind beim Speichern eines Kunden Pflicht.

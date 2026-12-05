@@ -1188,3 +1188,14 @@ disruptive updates, so the next build is signed with the key that the Play Store
   one as a toast; still never overridable.
 - **New target groups research:** only after this dev round, internal strategy only, long list with basics;
   include countries/e-invoice regimes beyond DE and unusual connections (buyer groups such as Raiffeisen etc.).
+
+## 05.12.2026 · Follow-ups to 0.9.5 (Claas)
+
+- Number series: **33 codes** (A–Z, 0–9 without O, I, 1 – easily misread on paper). Old numbers with other codes
+  are still read. "36" in the entry above is superseded.
+- Checklist completion line: "✓ Datensatz ist vollständig." (all forms).
+- Steven re-enters all customers by hand from scratch (his wish) – the stricter customer form does not hit
+  old records for him.
+- Proposed, awaiting Go: running "still missing" counter under "Speichern" + button inactive until complete,
+  plus "Als Entwurf speichern" (customer draft, not selectable for invoices/offers/orders).
+- Steven gets the fullest/newest build; test cases incl. ones that show the changes made from his feedback.

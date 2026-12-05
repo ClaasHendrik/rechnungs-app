@@ -71,12 +71,15 @@ class RulesTest {
         assertEquals("27-B-012", InvoiceNumbers.compact("2027-B-012"))
         assertEquals("012", InvoiceNumbers.runningPart("2027-012"))
         assertEquals(true, InvoiceNumbers.isValidSeries(""))
-        // 0.9.5 (Claas): "A" = main device when there are several, B–Z and 0–9 for the others (36 codes).
+        // 0.9.5 (Claas): "A" = main device when there are several, B–Z and 0–9 without O, I, 1 (33 codes).
         assertEquals(true, InvoiceNumbers.isValidSeries("A"))
         assertEquals(true, InvoiceNumbers.isValidSeries("7"))
         assertEquals(false, InvoiceNumbers.isValidSeries("a"))
         assertEquals(false, InvoiceNumbers.isValidSeries("AB"))
-        assertEquals(36, InvoiceNumbers.SERIES_CODES.size)
+        assertEquals(33, InvoiceNumbers.SERIES_CODES.size)
+        assertEquals(false, InvoiceNumbers.isValidSeries("O"))
+        assertEquals(false, InvoiceNumbers.isValidSeries("I"))
+        assertEquals(false, InvoiceNumbers.isValidSeries("1"))
         assertEquals("2027-7-003", InvoiceNumbers.format(2027, 3, "7"))
         assertEquals(2027 to 3, InvoiceNumbers.parse("2027-7-003"))
         assertEquals("7", InvoiceNumbers.seriesOf("2027-7-003"))
