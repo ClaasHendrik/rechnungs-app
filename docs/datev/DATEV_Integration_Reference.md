@@ -2,7 +2,7 @@
 
 > Compiled 2026-12-05 from the DATEV Developer Portal (developer.datev.de) for use by a development session.
 > Scope: DATEV-Format file specification (all tabs), API products `accounting:extf-files`, `accounting:documents`, `accounting:dxso-jobs`.
-> Source pages may require a DATEV login; public mirrors are listed in §6. **Always re-check the live portal before release — DATEV changes formats and requirements.**
+> Verified with a logged-in portal session (2026-12-05): the content of these pages is the same logged in and logged out; logging in only adds Dashboard/organization/subscribe functions. Public mirrors are listed in §6. **Always re-check the live portal before release — DATEV changes formats and requirements.**
 
 ## Executive summary
 
@@ -682,7 +682,16 @@ Sample files required per supported use case: outgoing/incoming invoices, credit
 
 **Sachkontenbeschriftungen** base fields: 1 Konto, 2 Kontenbeschriftung, 3 Sprach-ID.
 
-### 2.8 Developer onboarding (Erste Schritte — same for all products)
+### 2.8 Product changelog (API)
+
+| Version | Change |
+|---|---|
+| 3.0.0 (breaking) | The uploaded file is **deleted immediately after import** (successful or failed); **job status stays queryable for up to 24 months**. Route changed from `https://api.datev.de/accounting/v2/clients/{client-id}/extf-files` to the new platform host + `/platform/v3/clients/{client-id}/extf-files` (changelog writes host `accounting-clients.api.datev.de` — the reference and guides use `accounting-extf-files.api.datev.de`; use the latter). |
+| 2.0.0 | Completion of version 1.0 |
+
+Known issues: none listed.
+
+### 2.9 Developer onboarding (Erste Schritte — same for all products)
 
 1. Register/log in with a DATEV account. 2. Join or create an organization (creating requires being a DATEV business partner; link via Beraternummer, otherwise one is created). 3. Create an app in the org dashboard → Client ID + Client Secret. 4. Subscribe the app to products → sandbox access. 5. Production upgrade only after DATEV technical approval (book a "Freigabetermin").
 
@@ -754,7 +763,16 @@ curl --request POST \
 
 The client-detail endpoint also tells whether import is possible for a fiscal year; if the matching FY is missing, DATEV may auto-create it when a previous FY meets certain requirements (see examples on the reference page).
 
-### 3.4 Interface requirements — Belegbilderservice Rechnungswesen (v1.0, 03.04.2023)
+### 3.4 Product changelog (API)
+
+| Version | Change |
+|---|---|
+| 2.0.0 | no listed changes |
+| 1.2.0 | `POST /documents`, `PUT /documents/{guid}`, `PUT /documents/stapled`: added `category`, `folder`, `register` to the `metadata` object |
+
+Known issues: none listed.
+
+### 3.5 Interface requirements — Belegbilderservice Rechnungswesen (v1.0, 03.04.2023)
 
 Workflow: check permissions → fetch metadata (document types) → transfer documents (manual click or rule-based) → re-check permissions & metadata before transfers.
 
@@ -832,7 +850,11 @@ Status is part of the DUO protocol, **kept only ~2 months** → store it yoursel
 
 **Protocol entry:** `time` (ISO 8601 `YYYY-MM-DDThh:mm:ss±hh:mm`), `text` (e.g. "wurde empfangen!"), `context` (e.g. "Beleg-ID Nr. A7C3…"), `type` (`information` / `warning` / `error`), `filename`. Texts are user-facing and may change.
 
-### 4.3 Interface requirements — Rechnungsdatenservice 1.0 (v1.1, 19.10.2023)
+### 4.3 Product changelog (API)
+
+2.0.0: no listed changes · 1.0.0: initial release. Known issues: none listed.
+
+### 4.4 Interface requirements — Rechnungsdatenservice 1.0 (v1.1, 19.10.2023)
 
 - **MUST**: structured invoice/cash data only via the **Belegsatzdatendatei (LEDGER)** XML format — not the old INVOICE format.
 - **MUST** permissions check (list or single) before each transfer (once per day suffices); show company name + Berater/Mandant number; meaningful error if permissions change. Token ≠ permission → confirm via `GET /clients/{client-id}`.
@@ -874,6 +896,7 @@ File requirements (Schnittstellenvorgaben Datei): **MUST** implement **automated
 | Sachkontenbeschriftung Sprach-ID | Regex `"en-EN"`, description `en-GB` |
 | OSS origin fields | Requirements page says fields 122/123; spec v13 has them at **123/124** (122 = BVV-Position) |
 | extf-files job path | Reference `/extf-files/jobs/{id}`, guide `/extf-files/import/jobs/{id}` → follow `Location` header |
+| extf-files host in changelog | Changelog 3.0.0 names `accounting-clients.api.datev.de` for the extf-files route; reference/guides use `accounting-extf-files.api.datev.de` |
 | extf-files `result` values | Guide says `success`; enum list not rendered on portal — check the OpenAPI doc ("OpenAPI-Dokument herunterladen" on the Referenz tab) |
 | documents metadata | Belegbilderservice: DON'T use category/folder/register; Buchungsdatenservice: MUST use them |
 | dxso file names | Reference allows Latin-1 letters; requirements say ASCII only (MUST) |
