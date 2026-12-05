@@ -1158,3 +1158,13 @@ disruptive updates, so the next build is signed with the key that the Play Store
 - New `tools/apk-signer/` (Java 17 Swing, bundles apksig, Apache 2.0): pick unsigned APK + key file + password →
   checks package/release, signs v2+v3, verifies, remembers the key fingerprint and warns on a different key.
 - Build 0.9.4 (716): same code as 715, delivered **unsigned** (`…-unsigniert.apk`); 715 is not distributed.
+
+## 05.12.2026 · Principle until the closed test: warn, don't block (Claas)
+
+- Until the closed test, the app should let users do "everything"; few hard restrictions (example: USt-IdNr).
+  Goal: observe all real-world errors first, then design sensible, easy safeguards for the final version.
+  A greyed-out button or a simple "required" marker is explicitly not enough as the final answer either.
+- Current hard blocks (inventory 05.12.): customer form (Name, PLZ format, customer-number format,
+  USt-IdNr format for EU reverse charge); invoice finalize (§ 14 fields: own name/address, Steuernummer or
+  USt-IdNr, customer address, customer number); settings (number series code).
+- Open before building: how this squares with Steven being operational (real invoices) – see questions to Claas.
