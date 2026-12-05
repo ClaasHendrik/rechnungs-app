@@ -1262,3 +1262,13 @@ disruptive updates, so the next build is signed with the key that the Play Store
 - **Tests:** `DatevExportTest` (13 cases: amount format, quoting, Belegfeld charset, TTMM, FY start, debtor range,
   header/column counts, KU + Storno, rate split, fallback debtor, imported invoices, payment modes, settings checks);
   it also writes TEST sample files to `app/build/datev-samples/` for the Prüfprogramm.
+
+## 05.12.2026 · Steven's 2026 numbering resolved (Claas)
+
+- Steven's format is "YYYY-##" (2026-01 … ~2026-35). The app writes 2026-001, so no identical strings – but
+  2026-01 vs 2026-001 would look like the same invoice to anyone reading them.
+- **Correction:** the app already has the start-number setting (Optionen → "Nächste laufende Nr. für 2026
+  (mindestens)", `BusinessSettings.nextInvoiceSequence`); the earlier "no start-number setting" flag was wrong.
+- Plan: Steven sets it to (his last number + 1), e.g. 36 → first app invoice 2026-036. Order matters:
+  "Übungsdaten löschen" resets the counter, so set the number **after** deleting the practice data.
+  The width change (2 → 3 digits) is fine legally (§ 14 Abs. 4 Nr. 4 UStG needs unique, not uniform numbers).
