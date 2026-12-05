@@ -1214,3 +1214,20 @@ disruptive updates, so the next build is signed with the key that the Play Store
   picker (invoices, offers, orders) hides drafts with a hint. Saving complete clears the flag. Logged as DRAFT_SAVED.
   No other path to pick a customer exists (checked); finalize still enforces the § 14 address check regardless.
 - Checklist open line now also says "dann ist der Datensatz vollständig".
+
+## 05.12.2026 · Steven package (build 718), invoice-number risk, DATEV portal first look
+
+- Steven package: APK 718 (unsigned → Claas signs), "Erste Schritte" (one-time uninstall because of the new key,
+  backup first, enter real customers without "TEST", test only with TEST customers, "Übungsdaten löschen" before
+  going live keeps real customers and resets numbering), "Antworten Testfeedback v5" (rebuilt from the
+  Testprotokoll "Stevens Punkte" – the v4 PDF itself is not in this container), "Deine Punkte" (screenshots),
+  all test cases v9 (TF 38–46 new; TF 3/5/20 updated; "Neu seit deinem letzten Test" filter on the page).
+- **Risk (flagged to Claas, open):** the app starts at 2026-001 and has no configurable start number. Steven has
+  ~35 invoices in 2026 already; if they use the same pattern, numbers would repeat (§ 14 Abs. 4 Nr. 4 UStG).
+  Options: check his numbering / start in 2027 / add a one-time "start at …" setting before the first real invoice.
+- Old-invoice import: one at a time only (no batch/CSV import) – listed as a known gap.
+- **DATEV developer portal (Claas registered):** public pages show Online APIs (OAuth cloud: accounting:documents,
+  accounting:dxso-jobs, accounting:dataexchange – paid, …) with onboarding package + technical reviews (sandbox →
+  production), and file formats: **DATEV-Format** (CSV, import into DATEV Rechnungswesen) and **DATEV XML-Schnittstelle
+  online** (invoice/cash data into Unternehmen online). For an offline app the file formats fit the
+  no-cloud promise; the cloud APIs would need network access and contradict it. Logged-in content not yet read.
