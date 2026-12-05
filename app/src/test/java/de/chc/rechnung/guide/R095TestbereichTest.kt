@@ -93,7 +93,7 @@ class R095BegleitendTest : R095StyleBase(TestMode.Style.BEGLEITEND, TestMode.Str
         type(field("Straße"), "Am Sportplatz")
         tap(text("Keine Hausnummer (gibt es bei dieser Adresse nicht)", substring = true))
         type(field("PLZ"), "12345"); type(field("Ort"), "Musterstadt")
-        shot("R95_Begleitend_03_vollstaendig", 1, text("Kunde ist vollständig", substring = true))
+        shot("R95_Begleitend_03_vollstaendig", 1, text("Der Kunde ist vollständig", substring = true))
         scrollTo(text("Speichern")); tap(text("Speichern"))
         compose.waitUntil(UI_TIMEOUT_MS) { ("houseNumber" to "EXPLICIT_NONE") in outcomes() }
         assertTrue(outcomes().toString(), ("city" to "CORRECTED") in outcomes())
