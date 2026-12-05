@@ -37,6 +37,7 @@ fun SettingsScreen(
     onOpenReceived: () -> Unit = {},
     onOpenContacts: () -> Unit = {},
     onOpenTaxExport: () -> Unit = {},
+    onOpenDatev: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
     onOpenTestArea: () -> Unit = {}
 ) {
@@ -153,7 +154,8 @@ fun SettingsScreen(
             NavCard("Datensicherung", backupLine, onOpenBackup)
             NavCard("Kontakte exportieren / importieren", "vCard für Google, Outlook, Apple – ohne Rechnungsdaten", onOpenContacts)
             NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)
-            NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP", onOpenTaxExport)
+            NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP, auf Wunsch DATEV", onOpenTaxExport)
+            NavCard("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", onOpenDatev)
             NavCard("Rechtliches & Über die App", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", onOpenLegal)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             PracticeDataCard(onClick = { showPracticeDialog = true })

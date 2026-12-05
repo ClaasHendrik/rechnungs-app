@@ -167,7 +167,7 @@ Current count: 73 tests passing, covering rules/validation, Room migrations (eve
 - **No cloud sync, no accounts, no multi-user support yet** — "Team & Abgleich" is a planned future module, not built.
 - No order numbering, no ongoing order/invoice sync beyond the initial link, no Lieferschein PDF (Aufträge & Lieferungen).
 - No real-device verification of print/share/PDF-save for either document type (stated above, repeating deliberately since it's easy to miss).
-- No DATEV/GoBD export, no ZUGFeRD/XRechnung, no bank import, no recurring invoices, no dunning (Mahnwesen).
+- No GoBD certification, no bank import, no recurring invoices, no dunning (Mahnwesen). DATEV-Format (EXTF) files are part of the tax-advisor export since 0.9.6 (preview; see decisions log 05.12.2026). (ZUGFeRD/XRechnung exist since 0.9.x.)
 
 ## Appendix: current screens (screenshots)
 

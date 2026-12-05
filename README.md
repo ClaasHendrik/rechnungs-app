@@ -7,6 +7,16 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## In Arbeit für 0.9.6 — DATEV-Format (Vorschau)
+
+- **DATEV-Dateien im Steuerberater-Export:** Unter Optionen → „DATEV-Einstellungen“ einmal Berater- und Mandantennummer
+  eintragen (Kontenrahmen SKR 03 ist vorgewählt, Konten sind übliche Standardwerte – bitte vom Steuerberater bestätigen
+  lassen). Danach enthält der „Export für Steuerberater“ zusätzlich einen Ordner `DATEV/` mit Buchungen je Monat
+  (Rechnungen inkl. Stornorechnungen) und den Kundenstammdaten (Debitoren, ohne Telefon/E-Mail). Zahlungen gehen nur
+  mit, wenn Sie das einstellen („Nein“ / „Nur Barzahlungen“ / „Alle“); in `Zahlungen.csv` stehen sie immer.
+- Ohne Berater-/Mandantennummer funktioniert der Export wie bisher – nur ohne DATEV-Ordner, mit Hinweis.
+- **Vorschau:** bis der Steuerberater eine Datei testweise eingelesen hat, bitte die erste Datei gemeinsam prüfen.
+
 ## Neu in 0.9.5 (05.12.2026)
 
 - **Mehr Geräte möglich:** Jedes Gerät bekommt ein eigenes Kürzel für die Rechnungsnummern – jetzt A–Z und 0–9 ohne die leicht
@@ -700,8 +710,13 @@ Zeitraum (Stornos gelistet, aber nicht summiert), nie Entwürfe. CSV:
 Semikolon, UTF-8 mit BOM, Dezimalkomma — öffnet direkt in Excel/LibreOffice.
 Standardmäßig sind **alle** Rechnungen enthalten (Spalte „Steuerrelevant“);
 der Schalter „Nur steuerrelevante Rechnungen“ lässt markierte weg — nur nach
-Absprache mit dem Steuerberater. **DATEV-Format ist noch nicht enthalten**
-(bräuchte Kontenrahmen SKR03/SKR04 und Kontonummern vom Steuerberater).
+Absprache mit dem Steuerberater. **DATEV-Format (ab 0.9.6, Vorschau):** sind unter
+„DATEV-Einstellungen“ Berater- und Mandantennummer eingetragen, liegt zusätzlich
+`DATEV/` bei: `EXTF_Buchungsstapel_Rechnungen_JJJJ-MM.csv` (je Monat, brutto je
+Steuersatz, Debitor an Erlöskonto, Storno als Haben-Buchung), auf Wunsch
+`EXTF_Buchungsstapel_Zahlungen_JJJJ-MM.csv` und `EXTF_Debitoren_Kreditoren.csv`
+(Kundennummer = Debitorenkonto, z. B. 10001). Zeichensatz Windows-1252, nicht
+festgeschrieben. Importierte Altrechnungen sind nicht enthalten (nur Bruttobetrag).
 
 ## App-Symbol (seit 0.5.0)
 

@@ -281,6 +281,18 @@ class BusinessSettingsRepository(private val context: Context) {
         context.dataStore.edit { it[stringPreferencesKey("ui_" + key)] = value }
     }
 
+    /** 0.9.6: DATEV export settings (keys "datev_*"; carried in every backup by [exportRaw]). */
+    val datevFlow: Flow<DatevSettings> = context.dataStore.data.map { prefs ->
+        val m = prefs.asMap().mapNotNull { (k, v) ->
+            if (k.name.startsWith("datev_") && v is String) k.name.removePrefix("datev_") to v else null
+        }.toMap()
+        DatevSettings.fromMap(m)
+    }
+
+    suspend fun saveDatev(s: DatevSettings) {
+        context.dataStore.edit { prefs -> s.toMap().forEach { (k, v) -> prefs[stringPreferencesKey("datev_$k")] = v.trim() } }
+    }
+
     /** Reads a flag set by [markOnce] without setting it. */
     suspend fun isMarked(flag: String): Boolean = context.dataStore.data.first()[booleanPreferencesKey(flag)] == true
 

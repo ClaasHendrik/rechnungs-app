@@ -1231,3 +1231,34 @@ disruptive updates, so the next build is signed with the key that the Play Store
   production), and file formats: **DATEV-Format** (CSV, import into DATEV Rechnungswesen) and **DATEV XML-Schnittstelle
   online** (invoice/cash data into Unternehmen online). For an offline app the file formats fit the
   no-cloud promise; the cloud APIs would need network access and contradict it. Logged-in content not yet read.
+
+## 05.12.2026 · DATEV-Format export, offline (Claas: Go) → 0.9.6 (preview)
+
+- **What:** the tax-advisor ZIP gets `DATEV/` with DATEV-Format (EXTF) files, generated on the device (no cloud, no
+  DATEV API – the online APIs need OAuth + DATEV approval and stay a later optional add-on). Code: `domain/DatevExport.kt`,
+  settings `data/DatevSettings.kt` (DataStore keys `datev_*`, so part of every backup), screen
+  `ui/screens/DatevSettingsScreen.kt` (Optionen → "DATEV-Einstellungen", also linked from the export screen and from
+  the completeness check). Spec: `docs/datev/DATEV_Integration_Reference.md`.
+- **Content (Claas's choice):** invoices incl. Stornorechnungen always (Buchungsstapel v13, 125 columns, one file per
+  month); customers always (Debitoren/Kreditoren v5, 254 columns, only customers of the exported invoices, phone and
+  e-mail left out = data minimisation); payments only by setting "Nein / Nur Barzahlungen / Alle", default **Nein**
+  (advisors usually take payments from bank statements / cash book; double booking risk). Zahlungen.csv unchanged.
+- **Booking rules:** one booking per invoice and tax rate, gross amount, debtor "S" against revenue account; automatic
+  VAT accounts (8400/8300, SKR04 4400/4300) so no BU key; Storno = "H" with the absolute amount, Buchungstext names the
+  original invoice. Belegfeld 1 = invoice number (sanitised to DATEV's character set) = OPOS key; payments use the same
+  Belegfeld 1. Festschreibung 0 (advisor can still edit). CP1252. Header WJ-Beginn from the configurable FY start month.
+- **Debtor accounts:** customer number = debtor account if it lies in 10000–69999 (account length 4; length+1 rule).
+  Others go to the configurable Sammeldebitor (default 10000 = our "Barverkauf" number) with a WARNING. Note: the
+  sample data uses 90001–90003 → these land on 10000 (TEST only).
+- **Not booked, with a note:** imported pre-app invoices (gross only, usually booked by the advisor already) and
+  cancelled invoices without a Stornorechnung (legacy). Their payments are not booked either.
+- **Gaps / to confirm with Jens (flagged):** default accounts are standard values, least certain 8100/4100 (tax-free)
+  and 8337/4337 (§13b) – and §13b/EU cases would usually need a BU key/Sachverhalt instead, which we do not write yet;
+  Leistungsdatum (fields 115/116) not written; Debitoren column titles are derived from the field table (the portal
+  gave the exact title row only for Buchungsstapel) – DATEV matches by position, but Claas should run the
+  Prüfprogramm on the sample files; Adressatentyp: business statuses → "2" Unternehmen, everyone else → "0" keine
+  Angabe (we have no first/last-name split). Labelled "Vorschau – bitte mit Ihrem Steuerberater prüfen" until Jens
+  has test-imported a file (from 15.12.2026 at the earliest).
+- **Tests:** `DatevExportTest` (13 cases: amount format, quoting, Belegfeld charset, TTMM, FY start, debtor range,
+  header/column counts, KU + Storno, rate split, fallback debtor, imported invoices, payment modes, settings checks);
+  it also writes TEST sample files to `app/build/datev-samples/` for the Prüfprogramm.

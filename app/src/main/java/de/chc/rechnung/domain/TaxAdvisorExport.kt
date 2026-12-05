@@ -221,6 +221,17 @@ object TaxAdvisorExport {
         appendLine("- Spalte \"Steuerrelevant\": Markierung aus der App; alle Rechnungen des Zeitraums sind enthalten.")
     }
 
+    private fun datevReadme(r: DatevExport.Result) = buildString {
+        appendLine()
+        if (r.files.isNotEmpty()) {
+            appendLine("DATEV (Vorschau – bitte mit Ihrem Steuerberater prüfen)")
+            appendLine("- DATEV/: Buchungsstapel und Debitoren im DATEV-Format (EXTF) zum Import in DATEV Rechnungswesen; Details in DATEV/Liesmich_DATEV.txt.")
+        } else {
+            appendLine("DATEV")
+            appendLine("- Keine DATEV-Datei enthalten. " + r.notes.joinToString(" ") { it.text })
+        }
+    }
+
     // ------------------------------------------------------------ build
 
     suspend fun loadAll(app: RechnungApp): List<InvoiceBundle> = withContext(Dispatchers.IO) {
@@ -262,7 +273,12 @@ object TaxAdvisorExport {
                 putText("Positionen.csv", linesCsv(chosen, describe))
                 putText("Zahlungen.csv", paymentsCsv(all, period))
                 putText("Zusammenfassung.csv", summaryCsv(chosen, all, period, settings, excluded))
-                put("Liesmich.txt", readme(period, settings, options, excluded).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
+                // 0.9.6: DATEV-Format files (preview until the tax advisor confirmed a test import).
+                val datevSettings = app.settingsRepository.datevFlow.first()
+                val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings)
+                for ((name, bytes) in datev.files) put("DATEV/$name", bytes)
+                if (datev.files.isNotEmpty()) put("DATEV/Liesmich_DATEV.txt", DatevExport.readme(datevSettings, datev).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
+                put("Liesmich.txt", (readme(period, settings, options, excluded) + datevReadme(datev)).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
                 if (options.includePdfs) {
                     val used = mutableSetOf<String>()
                     fun unique(base: String, ext: String): String {

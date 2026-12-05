@@ -40,7 +40,8 @@ fun TaxAdvisorExportScreen(
     onBack: () -> Unit,
     onOpenInvoice: (Long) -> Unit = {},
     onOpenReceived: (Long) -> Unit = {},
-    onOpenBackup: () -> Unit = {}
+    onOpenBackup: () -> Unit = {},
+    onOpenDatev: () -> Unit = {}
 ) {
     val app = rechnungApp()
     val context = LocalContext.current
@@ -147,13 +148,14 @@ fun TaxAdvisorExportScreen(
                         style = MaterialTheme.typography.bodySmall
                     )
                     f.forEach { finding ->
-                        val clickable = finding.invoiceId != null || finding.receivedId != null || finding.aboutBackup
+                        val clickable = finding.invoiceId != null || finding.receivedId != null || finding.aboutBackup || finding.aboutDatev
                         Card(
                             Modifier.fillMaxWidth().then(
                                 if (clickable) Modifier.clickable {
                                     when {
                                         finding.invoiceId != null -> onOpenInvoice(finding.invoiceId)
                                         finding.receivedId != null -> onOpenReceived(finding.receivedId)
+                                        finding.aboutDatev -> onOpenDatev()
                                         else -> onOpenBackup()
                                     }
                                 } else Modifier
@@ -194,10 +196,13 @@ fun TaxAdvisorExportScreen(
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            val datev by app.settingsRepository.datevFlow.collectAsState(initial = null)
             Text(
-                "DATEV-Format ist noch nicht enthalten – falls der Steuerberater es braucht, bitte nachfragen, welcher Kontenrahmen (SKR03/SKR04) gilt.",
+                if (datev?.isConfigured == true) "Enthält DATEV-Dateien (Ordner „DATEV“, Vorschau – bitte mit Ihrem Steuerberater prüfen)."
+                else "Ohne DATEV-Datei: Berater- und Mandantennummer fehlen noch. Die Listen (CSV) und PDFs sind trotzdem dabei.",
                 style = MaterialTheme.typography.bodySmall
             )
+            TextButton(onClick = onOpenDatev) { Text("DATEV-Einstellungen") }
         }
     }
 }

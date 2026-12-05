@@ -2,6 +2,7 @@ package de.chc.rechnung.domain
 
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceStatus
+import kotlinx.coroutines.flow.first
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -24,7 +25,9 @@ object HandoverCheck {
         /** Received e-invoice to open, if the finding is about one. */
         val receivedId: Long? = null,
         /** True when the finding concerns the backup (opens Datensicherung). */
-        val aboutBackup: Boolean = false
+        val aboutBackup: Boolean = false,
+        /** True when the finding concerns the DATEV settings (opens DATEV-Einstellungen). */
+        val aboutDatev: Boolean = false
     )
 
     private val df = DateTimeFormatter.ofPattern("dd.MM.yyyy")
@@ -79,7 +82,17 @@ object HandoverCheck {
             .filter { r -> r.issueDate?.let(::inPeriod) == true && !r.paid && !r.isCreditNote }
             .forEach { r -> out += Finding(Level.INFO, "Eingangsrechnung ${r.number} von ${r.sellerName}: noch nicht als bezahlt markiert.", receivedId = r.id) }
 
-        // 6. Backup state.
+        // 6. DATEV file (0.9.6): settings missing, customer numbers outside the debtor range, legacy invoices left out.
+        val datevSettings = app.settingsRepository.datevFlow.first()
+        val chosen = TaxAdvisorExport.select(all, period, TaxAdvisorExport.Options()).first
+        val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings)
+        for (n in datev.notes) out += Finding(
+            if (n.level == DatevExport.Level.WARNING) Level.WARNING else Level.INFO,
+            if (!datevSettings.isConfigured) "DATEV-Datei wird nicht erstellt: Berater- und Mandantennummer fehlen (Optionen → DATEV). Die übrigen Listen sind trotzdem dabei." else n.text,
+            invoiceId = n.invoiceId, aboutDatev = n.invoiceId == null
+        )
+
+        // 7. Backup state.
         val backup = de.chc.rechnung.domain.backup.BackupConfig(app)
         when {
             backup.targetKind == null -> out += Finding(Level.WARNING, "Es ist keine Datensicherung eingerichtet – die Daten liegen nur auf diesem Gerät.", aboutBackup = true)
