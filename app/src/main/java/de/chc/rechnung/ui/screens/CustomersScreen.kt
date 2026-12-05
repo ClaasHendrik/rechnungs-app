@@ -125,7 +125,12 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
                 items(filtered, key = { it.id }) { customer ->
                     val s = summaries[customer.id]
                     ListItem(
-                        headlineContent = { Text(customer.name) },
+                        headlineContent = {
+                            if (customer.isDraft) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(customer.name)
+                                de.chc.rechnung.ui.components.StatusLabel("Entwurf", de.chc.rechnung.ui.components.StatusKind.WARNING)
+                            } else Text(customer.name)
+                        },
                         supportingContent = {
                             Column {
                                 Text(
@@ -186,6 +191,22 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             }
         }
     }
+
+    /** 0.9.5: "Als Entwurf speichern" – only name and a unique customer number are needed. */
+    fun saveDraft() {
+        scope.launch {
+            numberProblem = de.chc.rechnung.domain.CustomerNumbers.problem(app.database, form.customerNumber, customerId)
+            val toSave = form
+            val all = toSave.checks(numberProblem)
+            val must = all.filter { it.weight == de.chc.rechnung.ui.checks.Weight.MUST && it.id != "postalCode" }
+            if (must.any { !it.ok }) { checkState.attemptSave(scope, must) {}; return@launch }
+            checkState.saveDraft(scope, all) {
+                toSave.logExplicitChoices(checkState)
+                app.database.customerDao().upsert(toSave.toCustomer(customerId, draft = true))
+                onDone()
+            }
+        }
+    }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { save() }
 
     LaunchedEffect(customerId) {
@@ -242,10 +263,17 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             Spacer(Modifier.height(8.dp))
             // 0.9.5: never greyed out – problems are explained in the style chosen in the test area.
             de.chc.rechnung.ui.checks.SaveProblems(checkState, checks, onOverride = { save(force = true) })
-            Button(
-                onClick = { save() },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Speichern") }
+            if (form.isDraft) {
+                Text("Dieser Kunde ist ein Entwurf: Er kann erst für Rechnungen, Angebote und Aufträge gewählt werden, wenn er vollständig gespeichert ist.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            de.chc.rechnung.ui.checks.SaveButton(checkState, checks, "Speichern", onClick = { save() })
+            de.chc.rechnung.ui.checks.MissingCounter(checkState, checks)
+            // 0.9.5 (Claas): keep what is there without making the customer usable yet. Only for new customers or drafts –
+            // an existing, complete customer may already be on invoices.
+            if ((customerId == 0L || form.isDraft) && checks.any { !it.ok }) {
+                OutlinedButton(onClick = { saveDraft() }, modifier = Modifier.fillMaxWidth()) { Text("Als Entwurf speichern (später vervollständigen)") }
+            }
 
             if (customerId != 0L) {
                 OutlinedButton(onClick = { onOpenHistory(customerId) }, modifier = Modifier.fillMaxWidth()) {
@@ -341,7 +369,9 @@ internal data class CustomerForm(
     /** 0.9.5: "Keine Hausnummer" ticked. */
     val noHouseNumber: Boolean = false,
     /** 0.9.5 test experiment: address typed as free text (parsed into the fields). */
-    val freeAddressText: String? = null
+    val freeAddressText: String? = null,
+    /** 0.9.5: the stored record is a draft ("Als Entwurf speichern"). */
+    val isDraft: Boolean = false
 ) {
     fun postalError() = de.chc.rechnung.domain.Validation.postalCode(postalCode, country)
     fun numberFormatError() = de.chc.rechnung.domain.Validation.customerNumber(customerNumber.trim())
@@ -390,13 +420,13 @@ internal data class CustomerForm(
         )
     }
 
-    fun toCustomer(id: Long) = Customer(
+    fun toCustomer(id: Long, draft: Boolean = false) = Customer(
         id = id, customerNumber = customerNumber.trim().ifEmpty { null }, name = name.trim(),
         street = street.trim(), houseNumber = houseNumber.trim(), postalCode = postalCode.trim().uppercase(), city = city.trim(),
         country = country, email = email.trim(),
         phone = de.chc.rechnung.domain.Validation.internationalPhone(phone, country),
         vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes,
-        buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank()
+        buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank(), isDraft = draft
     )
 
     fun streetLineForFree(): String = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
@@ -419,7 +449,7 @@ internal data class CustomerForm(
             postalCode = c.postalCode, city = c.city,
             country = de.chc.rechnung.domain.Validation.country(c.country).name.takeIf { it != "Anderes Land" } ?: c.country,
             email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes,
-            buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber
+            buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber, isDraft = c.isDraft
         )
     }
 }
@@ -439,13 +469,13 @@ internal fun CustomerFormFields(
         isError = numberError != null,
         supportingText = { Text(numberError ?: "Pflicht vor dem Abschließen einer Rechnung. Vorschlag: nächste freie Nummer.") },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().focusRequester(checkState.requester("customerNumber"))
     )
     OutlinedTextField(
         value = form.name, onValueChange = { onChange(form.copy(name = it)) },
         label = { Text(if (compact) "Name *" else "Name") }, maxLines = 3,
         isError = hint("name") != null, supportingText = hint("name")?.let { m -> { Text(m) } },
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().focusRequester(checkState.requester("name"))
     )
     // 0.9.5 test experiment (Testbereich): the whole address as free text.
     if (checkState.config.freeAddressOffered) {
@@ -468,12 +498,12 @@ internal fun CustomerFormFields(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = form.street, onValueChange = { onChange(form.copy(street = it)) }, label = { Text("Straße") },
-                isError = hint("street") != null, supportingText = hint("street")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1f)
+                isError = hint("street") != null, supportingText = hint("street")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1f).focusRequester(checkState.requester("street"))
             )
             OutlinedTextField(
                 value = form.houseNumber, onValueChange = { onChange(form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber)) },
                 label = { Text("Hausnr.") }, enabled = !form.noHouseNumber,
-                isError = hint("houseNumber") != null, modifier = Modifier.width(110.dp)
+                isError = hint("houseNumber") != null, modifier = Modifier.width(110.dp).focusRequester(checkState.requester("houseNumber"))
             )
         }
         // 0.9.5 (Claas): the house number is required – unless there really is none (farm, "Am Sportplatz").
@@ -494,11 +524,11 @@ internal fun CustomerFormFields(
                 supportingText = postalHint?.let { msg -> { Text(msg) } },
                 keyboardOptions = KeyboardOptions(keyboardType = if (de.chc.rechnung.domain.Validation.country(form.country).isoCode in setOf("DE", "AT", "CH", "FR", "IT", "BE", "DK")) KeyboardType.Number else KeyboardType.Text),
                 selectAllOnFocus = false,
-                modifier = Modifier.width(150.dp)
+                modifier = Modifier.width(150.dp).focusRequester(checkState.requester("postalCode"))
             )
             OutlinedTextField(
                 value = form.city, onValueChange = { onChange(form.copy(city = it)) }, label = { Text("Ort") },
-                isError = hint("city") != null, supportingText = hint("city")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1f)
+                isError = hint("city") != null, supportingText = hint("city")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1f).focusRequester(checkState.requester("city"))
             )
         }
     }
@@ -604,6 +634,7 @@ fun QuickCustomerDialog(onDismiss: () -> Unit, onCreated: (id: Long, taxRelevant
                 CustomerFormFields(form, onChange = { form = it; numberProblem = null }, checks = checks, checkState = checkState, compact = true)
                 Text("Weitere Angaben später in der Kundendatenbank.", style = MaterialTheme.typography.bodySmall)
                 de.chc.rechnung.ui.checks.SaveProblems(checkState, checks, onOverride = { create(force = true) })
+                de.chc.rechnung.ui.checks.MissingCounter(checkState, checks)
             }
         },
         confirmButton = {

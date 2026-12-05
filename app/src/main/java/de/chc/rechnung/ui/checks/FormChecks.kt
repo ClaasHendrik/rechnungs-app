@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import de.chc.rechnung.domain.testing.TestLog
 import de.chc.rechnung.domain.testing.TestMode
 import de.chc.rechnung.ui.components.AlertDialog
@@ -62,6 +64,17 @@ class FormCheckState(private val context: Context, val screen: String, val confi
     var pendingIds by mutableStateOf<Set<String>>(emptySet())
     var dialogOpen by mutableStateOf(false)
 
+    private val requesters = mutableMapOf<String, androidx.compose.ui.focus.FocusRequester>()
+
+    /** Attach to a field (`Modifier.focusRequester(state.requester("street"))`) so a tap on "Speichern" can jump there. */
+    fun requester(id: String): androidx.compose.ui.focus.FocusRequester = requesters.getOrPut(id) { androidx.compose.ui.focus.FocusRequester() }
+
+    /** Moves the cursor to the first missing field that has a requester (focusing also scrolls it into view). */
+    fun focusFirstMissing(checks: List<FieldCheck>) {
+        val id = checks.firstOrNull { !it.ok && it.id in requesters } ?: return
+        runCatching { requesters.getValue(id.id).requestFocus() }
+    }
+
     private fun log(c: FieldCheck, o: TestLog.Outcome) = TestLog.record(context, config, screen, c.field, c.id, o)
 
     fun logExplicit(id: String, field: String, outcome: TestLog.Outcome) = TestLog.record(context, config, screen, field, id, outcome)
@@ -102,6 +115,7 @@ class FormCheckState(private val context: Context, val screen: String, val confi
                 TestMode.Style.BEIM_SPEICHERN -> dialogOpen = true
                 TestMode.Style.BEGLEITEND -> Unit
             }
+            if (style != TestMode.Style.BEIM_SPEICHERN) focusFirstMissing(checks)
             return
         }
         checks.filter { it.ok && it.id in failedBefore }.forEach { log(it, TestLog.Outcome.CORRECTED) }
@@ -123,6 +137,16 @@ class FormCheckState(private val context: Context, val screen: String, val confi
         pending(checks).forEach { log(it, TestLog.Outcome.WENT_BACK) }
         dialogOpen = false
         showInline = true
+        focusFirstMissing(checks)
+    }
+
+    /** "Als Entwurf speichern": logs which checks were still open; the caller saves the draft. */
+    fun saveDraft(scope: CoroutineScope, checks: List<FieldCheck>, save: suspend () -> Unit) {
+        checks.filter { !it.ok }.forEach { log(it, TestLog.Outcome.DRAFT_SAVED) }
+        saved = true
+        dialogOpen = false
+        pendingIds = emptySet()
+        scope.launch { save() }
     }
 
     /** Leaving the form: logs ABANDONED for problems seen but never saved. */
@@ -157,8 +181,8 @@ fun ChecklistCard(state: FormCheckState, checks: List<FieldCheck>, what: String,
             Text(
                 when (open.size) {
                     0 -> "✓ Datensatz ist vollständig."
-                    1 -> "Noch 1 Angabe, dann ist $what vollständig:"
-                    else -> "Noch ${open.size} Angaben, dann ist $what vollständig:"
+                    1 -> "Noch 1 Angabe, dann ist der Datensatz vollständig:"
+                    else -> "Noch ${open.size} Angaben, dann ist der Datensatz vollständig:"
                 },
                 fontWeight = FontWeight.Bold
             )
@@ -201,4 +225,40 @@ fun SaveProblems(state: FormCheckState, checks: List<FieldCheck>, onOverride: ()
             dismissButton = if (canOverride) ({ TextButton(onClick = onOverride) { Text("Trotzdem speichern") } }) else null
         )
     }
+}
+
+/**
+ * "Speichern" with the look chosen in the test area ([TestMode.ButtonMode]); default (also with the test area off):
+ * looks inactive while something is missing but still reacts – the tap shows what is missing and jumps there.
+ */
+@Composable
+fun SaveButton(state: FormCheckState, checks: List<FieldCheck>, label: String, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
+    val incomplete = checks.any { !it.ok }
+    val mode = state.config.effectiveButton
+    val looksInactive = incomplete && mode != TestMode.ButtonMode.AKTIV
+    de.chc.rechnung.ui.components.Button(
+        onClick = onClick,
+        enabled = !(incomplete && mode == TestMode.ButtonMode.GESPERRT),
+        colors = if (looksInactive) androidx.compose.material3.ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+            contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+        ) else androidx.compose.material3.ButtonDefaults.buttonColors(
+            containerColor = de.chc.rechnung.ui.theme.AppColors.current.accentFill, contentColor = de.chc.rechnung.ui.theme.AppColors.current.onAccent
+        ),
+        modifier = modifier.androidx_semantics(if (looksInactive) "unvollständig – antippen zeigt, was fehlt" else null)
+    ) { Text(label) }
+}
+
+private fun Modifier.androidx_semantics(state: String?): Modifier =
+    if (state == null) this else this.then(androidx.compose.ui.Modifier.semantics { stateDescription = state })
+
+/** Running "Noch offen: …" line under "Speichern" (switchable in the test area, on for everyone else). */
+@Composable
+fun MissingCounter(state: FormCheckState, checks: List<FieldCheck>) {
+    if (!state.config.effectiveCounter) return
+    val open = checks.filter { !it.ok }
+    Text(
+        if (open.isEmpty()) "✓ Datensatz ist vollständig." else "Noch offen: " + open.joinToString(", ") { it.field },
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }

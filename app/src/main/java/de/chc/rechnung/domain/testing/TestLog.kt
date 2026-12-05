@@ -33,6 +33,8 @@ object TestLog {
         WENT_BACK("zurück zum Ergänzen"),
         /** The form was left without saving after a check had failed. */
         ABANDONED("ohne Speichern verlassen"),
+        /** Saved as a draft ("Als Entwurf speichern") while this check was still open. */
+        DRAFT_SAVED("als Entwurf gespeichert"),
         /** "Keine Hausnummer" (or a similar explicit option) was used. */
         EXPLICIT_NONE("bewusst „gibt es nicht“"),
         /** Free-text address experiment: the text could / could not be split into street, PLZ, city. */

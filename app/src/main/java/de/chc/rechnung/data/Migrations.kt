@@ -570,3 +570,10 @@ val MIGRATION_21_22 = object : Migration(21, 22) {
         db.execSQL("ALTER TABLE customers ADD COLUMN noHouseNumber INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+/** 0.9.5: customer drafts ("Als Entwurf speichern"). */
+val MIGRATION_22_23 = object : Migration(22, 23) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE customers ADD COLUMN isDraft INTEGER NOT NULL DEFAULT 0")
+    }
+}

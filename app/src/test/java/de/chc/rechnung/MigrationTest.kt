@@ -189,4 +189,10 @@ class MigrationTest {
         val db = helper.runMigrationsAndValidate("m13.db", 22, true, de.chc.rechnung.data.MIGRATION_21_22)
         db.query("SELECT noHouseNumber FROM customers WHERE id = 1").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
+
+    @Test fun migrate22To23() {
+        helper.createDatabase("m14.db", 22).close()
+        val db = helper.runMigrationsAndValidate("m14.db", 23, true, de.chc.rechnung.data.MIGRATION_22_23)
+        db.query("SELECT COUNT(*) FROM customers WHERE isDraft = 1").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
 }

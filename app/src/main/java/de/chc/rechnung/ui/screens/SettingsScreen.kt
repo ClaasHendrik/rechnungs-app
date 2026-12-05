@@ -9,6 +9,7 @@ import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.Checkbox
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.focus.focusRequester
 import de.chc.rechnung.ui.components.OutlinedTextField
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -191,7 +192,8 @@ fun SettingsScreen(
                 OutlinedTextField(value = form.street, onValueChange = { form = form.copy(street = it) }, label = { Text("Straße") }, modifier = Modifier.weight(1f))
                 OutlinedTextField(
                     value = form.houseNumber, onValueChange = { form = form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber) },
-                    label = { Text("Hausnr.") }, enabled = !form.noHouseNumber, isError = hint("houseNumber") != null, modifier = Modifier.width(110.dp)
+                    label = { Text("Hausnr.") }, enabled = !form.noHouseNumber, isError = hint("houseNumber") != null,
+                    modifier = Modifier.width(110.dp).focusRequester(checkState.requester("houseNumber"))
                 )
             }
             Row(Modifier.clickable { form = form.copy(noHouseNumber = !form.noHouseNumber, houseNumber = if (!form.noHouseNumber) "" else form.houseNumber) }, verticalAlignment = Alignment.CenterVertically) {
@@ -203,7 +205,7 @@ fun SettingsScreen(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ", hint("postalCode"), Modifier.width(150.dp), number = true)
+                ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ", hint("postalCode"), Modifier.width(150.dp).focusRequester(checkState.requester("postalCode")), number = true)
                 OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(1f))
             }
             de.chc.rechnung.ui.components.SelectField(
@@ -246,7 +248,7 @@ fun SettingsScreen(
                 de.chc.rechnung.ui.components.KleinunternehmerLimitCard(refreshKey = Unit, onlyWhenWarning = false)
             }
 
-            ValidatedField(form.taxNumber, { form = form.copy(taxNumber = it) }, "Steuernummer", hint("taxNumber"))
+            ValidatedField(form.taxNumber, { form = form.copy(taxNumber = it) }, "Steuernummer", hint("taxNumber"), Modifier.fillMaxWidth().focusRequester(checkState.requester("taxNumber")))
             OutlinedTextField(
                 value = form.vatId, onValueChange = { form = form.copy(vatId = it) },
                 label = { Text("USt-IdNr. (falls vorhanden)") },
@@ -257,8 +259,8 @@ fun SettingsScreen(
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Bankverbindung", fontWeight = FontWeight.Bold)
             OutlinedTextField(value = form.bankName, onValueChange = { form = form.copy(bankName = it) }, label = { Text("Bank") }, modifier = Modifier.fillMaxWidth())
-            ValidatedField(form.iban, { form = form.copy(iban = it) }, "IBAN", hint("iban"))
-            ValidatedField(form.bic, { form = form.copy(bic = it) }, "BIC", hint("bic"))
+            ValidatedField(form.iban, { form = form.copy(iban = it) }, "IBAN", hint("iban"), Modifier.fillMaxWidth().focusRequester(checkState.requester("iban")))
+            ValidatedField(form.bic, { form = form.copy(bic = it) }, "BIC", hint("bic"), Modifier.fillMaxWidth().focusRequester(checkState.requester("bic")))
             OutlinedTextField(value = form.accountHolder, onValueChange = { form = form.copy(accountHolder = it) }, label = { Text("Kontoinhaber (falls abweichend)") }, modifier = Modifier.fillMaxWidth())
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -371,7 +373,8 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(8.dp))
             de.chc.rechnung.ui.checks.SaveProblems(checkState, checks, onOverride = { saveSettings(force = true) })
-            Button(onClick = { saveSettings() }, modifier = Modifier.fillMaxWidth()) { Text(if (savedJustNow) "Gespeichert ✓" else "Speichern") }
+            de.chc.rechnung.ui.checks.SaveButton(checkState, checks, if (savedJustNow) "Gespeichert ✓" else "Speichern", onClick = { saveSettings() })
+            de.chc.rechnung.ui.checks.MissingCounter(checkState, checks)
           }
         }
       }

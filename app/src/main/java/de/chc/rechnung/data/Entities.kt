@@ -45,7 +45,13 @@ data class Customer(
     val buyerReference: String = "",
     /** 0.9.5: the user confirmed the address has no house number (farm, "Am Sportplatz"); the field is then not required. */
     @ColumnInfo(defaultValue = "0")
-    val noHouseNumber: Boolean = false
+    val noHouseNumber: Boolean = false,
+    /**
+     * 0.9.5: saved with "Als Entwurf speichern" – data still incomplete. A draft customer cannot be chosen for
+     * invoices, offers or orders until it is completed and saved normally (Claas 05.12.2026).
+     */
+    @ColumnInfo(defaultValue = "0")
+    val isDraft: Boolean = false
 ) {
     /** "Hauptstraße 1" – street and house number for printing. */
     val streetLine: String get() = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)

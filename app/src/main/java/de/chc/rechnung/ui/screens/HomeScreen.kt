@@ -47,7 +47,8 @@ fun HomeScreen(
     onOpenDraft: (Long) -> Unit,
     onOpenOrder: (Long) -> Unit,
     onOpenOffer: (Long) -> Unit,
-    onOpenBackup: () -> Unit
+    onOpenBackup: () -> Unit,
+    onOpenCustomer: (Long) -> Unit = {}
 ) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
@@ -98,6 +99,7 @@ fun HomeScreen(
                 TodoGroup("Entwürfe, noch nicht abgeschlossen", s.drafts, onOpen = onOpenDraft)
                 TodoGroup("Aufträge bestätigt, noch nicht geliefert", s.ordersToDeliver, onOpen = onOpenOrder)
                 TodoGroup("Angebote laufen bald ab (${HomeSummary.OFFER_WARN_DAYS} Tage)", s.offersExpiring, onOpen = onOpenOffer)
+                TodoGroup("Kunden unvollständig (Entwurf)", s.draftCustomers, onOpen = onOpenCustomer)
 
                 // 4 · This year
                 Text("Dieses Jahr", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)

@@ -141,7 +141,8 @@ internal fun RechnungAppRoot() {
                     onOpenDraft = { id -> navController.navigate(Screen.InvoiceEditor.withId(id)) },
                     onOpenOrder = { id -> navController.navigate(Screen.OrderEditor.withId(id)) },
                     onOpenOffer = { id -> navController.navigate(Screen.OfferEditor.withId(id)) },
-                    onOpenBackup = { navController.navigate(Screen.Backup.route) }
+                    onOpenBackup = { navController.navigate(Screen.Backup.route) },
+                    onOpenCustomer = { id -> navController.navigate(Screen.CustomerEditor.withId(id)) }
                 )
             }
 

@@ -1196,6 +1196,21 @@ disruptive updates, so the next build is signed with the key that the Play Store
 - Checklist completion line: "✓ Datensatz ist vollständig." (all forms).
 - Steven re-enters all customers by hand from scratch (his wish) – the stricter customer form does not hit
   old records for him.
-- Proposed, awaiting Go: running "still missing" counter under "Speichern" + button inactive until complete,
-  plus "Als Entwurf speichern" (customer draft, not selectable for invoices/offers/orders).
+- Running "still missing" counter + draft customers: see next entry (Go given).
 - Steven gets the fullest/newest build; test cases incl. ones that show the changes made from his feedback.
+
+## 05.12.2026 · "Noch offen" counter, save-button look, draft customers (Claas: Go)
+
+- **Counter** (`MissingCounter`) directly under "Speichern" in customer editor, quick-create dialog, own-company
+  settings and the finalize dialog: "Noch offen: Straße, PLZ, …" / "✓ Datensatz ist vollständig.".
+- **Save-button look** (`SaveButton`, test area "Speichern-Knopf"): SANFT (default) = looks inactive while
+  incomplete but stays tappable; a tap shows what is missing and focuses the first missing field (Claas chose this
+  for now). GESPERRT = truly disabled (kept for later, Claas: "keep the total greyed-out option"). AKTIV = normal.
+  Counter on/off is a test-area switch too. Claas: which default is right "is supposed to be determined by this".
+  Test area off → counter on, SANFT.
+- **Draft customers:** `Customer.isDraft` (DB 23, MIGRATION_22_23). "Als Entwurf speichern (später
+  vervollständigen)" for new customers / existing drafts when incomplete; needs only name + unique customer number.
+  List label "Entwurf"; Home To-Do "Kunden unvollständig (Entwurf)" → opens the customer; the shared customer
+  picker (invoices, offers, orders) hides drafts with a hint. Saving complete clears the flag. Logged as DRAFT_SAVED.
+  No other path to pick a customer exists (checked); finalize still enforces the § 14 address check regardless.
+- Checklist open line now also says "dann ist der Datensatz vollständig".

@@ -85,8 +85,8 @@ class R095BegleitendTest : R095StyleBase(TestMode.Style.BEGLEITEND, TestMode.Str
     @Test fun begleitend() {
         newCustomerNameOnly()
         compose.waitForIdle()
-        scrollTo(text("dann ist der Kunde vollständig", substring = true))
-        shot("R95_Begleitend_02_karte", 1, text("dann ist der Kunde vollständig", substring = true))
+        scrollTo(text("dann ist der Datensatz vollständig", substring = true))
+        shot("R95_Begleitend_02_karte", 1, text("dann ist der Datensatz vollständig", substring = true))
         // STRENG: nothing saved, the card stays.
         runBlocking { assertTrue(app.database.customerDao().observeAll().first().none { it.name == "TEST Hof Beispiel" }) }
         // "Keine Hausnummer" + the rest → saved, corrections logged.
@@ -116,5 +116,32 @@ class R095AusTest : GuideHarness() {
         shot("R95_Aus_01_streng")
         runBlocking { assertTrue(app.database.customerDao().observeAll().first().none { it.name == "TEST Hof Beispiel" }) }
         assertNull(TestLog.file(app).takeIf { it.exists() })
+    }
+}
+
+/** Test area off (Steven's default): counter under "Speichern", soft-inactive button, "Als Entwurf speichern". */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
+class R095EntwurfTest : GuideHarness() {
+    @Test fun entwurf() {
+        seedBase()
+        startApp()
+        tap(rail("Kunden")); waitForText("Kundendatenbank")
+        tap(desc("Neuer Kunde"))
+        waitFor(hasSetTextAction() and hasText("Name"))
+        type(field("Name"), "TEST Hof Entwurf")
+        scrollTo(text("Noch offen:", substring = true))
+        shot("R95_Entwurf_01_zaehler", 1, text("Noch offen:", substring = true))
+        // Soft-inactive button: a tap does not save, the cursor jumps to the first missing field.
+        tap(text("Speichern"))
+        runBlocking { assertTrue(app.database.customerDao().observeAll().first().none { it.name == "TEST Hof Entwurf" }) }
+        scrollTo(text("Als Entwurf speichern (später vervollständigen)"))
+        shot("R95_Entwurf_02_knopf", 1, text("Als Entwurf speichern (später vervollständigen)"))
+        tap(text("Als Entwurf speichern (später vervollständigen)"))
+        compose.waitUntil(UI_TIMEOUT_MS) { runBlocking { app.database.customerDao().observeAll().first().any { it.name == "TEST Hof Entwurf" && it.isDraft } } }
+        waitForText("Entwurf")
+        shot("R95_Entwurf_03_liste", 1, text("TEST Hof Entwurf"))
+        // Home lists it as a to-do.
+        val s = runBlocking { de.chc.rechnung.domain.HomeSummary.compute(app) }
+        assertTrue(s.draftCustomers.any { it.title == "TEST Hof Entwurf" })
     }
 }

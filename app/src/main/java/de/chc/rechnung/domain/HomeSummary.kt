@@ -25,10 +25,12 @@ object HomeSummary {
         val drafts: List<Item>,
         val ordersToDeliver: List<Item>,
         val offersExpiring: List<Item>,
+        /** 0.9.5: customers saved as drafts, still to be completed. */
+        val draftCustomers: List<Item>,
         val revenueThisYear: BigDecimal,
         val hasAnyData: Boolean
     ) {
-        val todoCount get() = overdue.size + drafts.size + ordersToDeliver.size + offersExpiring.size
+        val todoCount get() = overdue.size + drafts.size + ordersToDeliver.size + offersExpiring.size + draftCustomers.size
     }
 
     /** An offer counts as "expiring soon" this many days before its "gültig bis" date. */
@@ -84,6 +86,8 @@ object HomeSummary {
             overdue = overdue, overdueAmount = overdueAmount,
             openInvoices = open, openAmount = openAmount,
             drafts = drafts, ordersToDeliver = orders, offersExpiring = offers,
+            draftCustomers = customers.values.filter { it.isDraft }.sortedBy { it.name }
+                .map { Item(it.id, it.name, "Entwurf – noch nicht für Rechnungen wählbar") },
             revenueThisYear = revenue,
             hasAnyData = customers.isNotEmpty() || invoices.isNotEmpty()
         )

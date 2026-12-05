@@ -535,6 +535,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                         )
                     }
                     de.chc.rechnung.ui.checks.SaveProblems(finalizeState, finalizeChecks, onOverride = {})
+                    if (finalizeChecks.any { !it.ok }) de.chc.rechnung.ui.checks.MissingCounter(finalizeState, finalizeChecks)
                 }
             },
             confirmButton = {
@@ -609,9 +610,11 @@ internal fun CustomerPicker(
     onCreateNew: (() -> Unit)? = null,
     onSelect: (Long) -> Unit
 ) {
+    // 0.9.5: draft customers (incomplete, "Als Entwurf speichern") cannot be chosen.
+    val drafts = customers.count { it.isDraft && it.id != selectedId }
     SelectField(
         label = "Kunde",
-        options = customers,
+        options = customers.filter { !it.isDraft || it.id == selectedId },
         selected = customers.find { it.id == selectedId },
         optionLabel = { it.name },
         optionDescription = { c -> listOfNotNull(c.customerNumber?.let { "Nr. $it" }, "${c.postalCode} ${c.city}".trim().ifBlank { null }).joinToString(" · ") },
@@ -620,6 +623,7 @@ internal fun CustomerPicker(
         placeholder = "Kunde auswählen",
         action = onCreateNew?.let { SelectAction("+ Neuer Kunde", it) },
         emptyText = "Noch keine Kunden angelegt",
+        supportingText = if (drafts > 0) "$drafts Kunde(n) als Entwurf nicht wählbar – erst unter „Kunden“ vervollständigen." else null,
         modifier = Modifier.fillMaxWidth()
     )
 }

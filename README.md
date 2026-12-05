@@ -15,6 +15,11 @@ als PDF.
   „Keine Hausnummer“ an (z. B. Hof, „Am Sportplatz“). Straße und Hausnummer dürfen jede Form haben, z. B. „N6“ und „3“.
 - **Kundenanschrift:** Straße, PLZ und Ort sind beim Speichern eines Kunden Pflicht.
 - **Rechnung abschließen:** Fehlt etwas Vorgeschriebenes, nennt die App jetzt alle fehlenden Angaben auf einmal.
+- **„Noch offen“ unter „Speichern“:** Eine Zeile direkt unter dem Knopf nennt, was noch fehlt. Solange etwas
+  fehlt, wirkt der Knopf blass – antippen springt zum ersten fehlenden Feld.
+- **Kunde als Entwurf speichern:** Fehlt noch etwas, lässt sich ein neuer Kunde mit „Als Entwurf speichern
+  (später vervollständigen)“ sichern. Entwürfe stehen mit „Entwurf“ in der Liste und auf Home unter „Zu erledigen“,
+  sind aber für Rechnungen, Angebote und Aufträge erst wählbar, wenn sie vollständig sind.
 - **Testbereich (für Tester):** ganz unten unter Optionen → App. Dort lässt sich einstellen, wie streng die App prüft
   und wie sie auf Fehlendes hinweist; die App merkt sich, welche Hinweise erschienen sind und was damit geschah
   (nur Feldnamen, keine Inhalte). Ist er aus, verhält sich die App wie gewohnt.

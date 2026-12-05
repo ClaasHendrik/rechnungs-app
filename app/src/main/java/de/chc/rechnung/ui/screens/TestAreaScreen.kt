@@ -85,6 +85,17 @@ fun TestAreaScreen(onBack: () -> Unit) {
                 items(TestMode.Style.entries) { s -> Choice(s.label, s.explanation, c.style == s) { update(c.copy(style = s)) } }
                 item { Text("Strenge", fontWeight = FontWeight.Bold) }
                 items(TestMode.Strictness.entries) { s -> Choice(s.label, s.explanation, c.strictness == s) { update(c.copy(strictness = s)) } }
+                item { Text("Knopf „Speichern“, solange etwas fehlt", fontWeight = FontWeight.Bold) }
+                items(TestMode.ButtonMode.entries) { b -> Choice(b.label, b.explanation, c.button == b) { update(c.copy(button = b)) } }
+                item {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Zeile „Noch offen: …“ unter Speichern")
+                            Text("Zählt laufend auf, was noch fehlt; „✓ Datensatz ist vollständig.“ wenn alles da ist.", style = MaterialTheme.typography.bodySmall)
+                        }
+                        Switch(checked = c.counter, onCheckedChange = { update(c.copy(counter = it)) })
+                    }
+                }
                 item {
                     Text("Experimente", fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
