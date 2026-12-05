@@ -23,7 +23,15 @@ data class DatevSettings(
     val bankAccount: String = Skr.SKR03.bank,
     /** Debtor account used when a customer number does not fit DATEV's debtor range. */
     val fallbackDebtor: String = "10000",
+    /** Contra account for expenses paid privately (Privateinlage). */
+    val privateAccount: String = Skr.SKR03.privateDeposit,
+    /** Expense account per [de.chc.rechnung.belege.ExpenseCategory] name – only overrides of the chart's default. */
+    val expenseAccounts: Map<String, String> = emptyMap(),
 ) {
+    /** Expense account for a category: the user's override or the chart's default. */
+    fun expenseAccount(c: de.chc.rechnung.belege.ExpenseCategory): String =
+        expenseAccounts[c.name]?.takeIf { it.isNotBlank() } ?: if (skr == Skr.SKR04) c.skr04 else c.skr03
+
     /** A DATEV file is only written once the advisor/client numbers are known – they are mandatory in the file header. */
     val isConfigured: Boolean get() = beraterNr.matches(Regex("""\d{4,7}""")) && mandantNr.matches(Regex("""\d{1,5}"""))
 
@@ -40,6 +48,7 @@ data class DatevSettings(
             revenueReverseCharge = keep(revenueReverseCharge, old.revenueReverseCharge, new.revenueReverseCharge),
             cashAccount = keep(cashAccount, old.cash, new.cash),
             bankAccount = keep(bankAccount, old.bank, new.bank),
+            privateAccount = keep(privateAccount, old.privateDeposit, new.privateDeposit),
         )
     }
 
@@ -47,10 +56,11 @@ data class DatevSettings(
         val code: String, val label: String,
         val revenueKu: String, val revenue19: String, val revenue7: String,
         val revenueTaxFree: String, val revenueReverseCharge: String, val cash: String, val bank: String,
+        val privateDeposit: String,
     ) {
         // Standard DATEV accounts; 8400/8300 (4400/4300) are automatic accounts – DATEV derives the VAT from the gross amount.
-        SKR03("03", "SKR 03", "8195", "8400", "8300", "8100", "8337", "1000", "1200"),
-        SKR04("04", "SKR 04", "4185", "4400", "4300", "4100", "4337", "1600", "1800");
+        SKR03("03", "SKR 03", "8195", "8400", "8300", "8100", "8337", "1000", "1200", "1890"),
+        SKR04("04", "SKR 04", "4185", "4400", "4300", "4100", "4337", "1600", "1800", "2180");
 
         companion object { fun parse(s: String?) = entries.firstOrNull { it.name == s } ?: SKR03 }
     }
@@ -69,6 +79,8 @@ data class DatevSettings(
         "revenueKu" to revenueKleinunternehmer, "revenue19" to revenue19, "revenue7" to revenue7,
         "revenueTaxFree" to revenueTaxFree, "revenueRc" to revenueReverseCharge, "payments" to payments.name,
         "cash" to cashAccount, "bank" to bankAccount, "fallbackDebtor" to fallbackDebtor,
+        "privateAccount" to privateAccount,
+        "expenseAccounts" to expenseAccounts.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value}" },
     )
 
     companion object {
@@ -84,6 +96,11 @@ data class DatevSettings(
                 payments = PaymentsMode.parse(m["payments"]),
                 cashAccount = m["cash"] ?: skr.cash, bankAccount = m["bank"] ?: skr.bank,
                 fallbackDebtor = m["fallbackDebtor"] ?: "10000",
+                privateAccount = m["privateAccount"] ?: skr.privateDeposit,
+                expenseAccounts = m["expenseAccounts"].orEmpty().split(',').mapNotNull {
+                    val (k, v) = it.split('=', limit = 2).takeIf { p -> p.size == 2 } ?: return@mapNotNull null
+                    k to v
+                }.toMap(),
             )
         }
     }

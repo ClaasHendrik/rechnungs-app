@@ -142,8 +142,32 @@ internal fun RechnungAppRoot() {
                     onOpenOrder = { id -> navController.navigate(Screen.OrderEditor.withId(id)) },
                     onOpenOffer = { id -> navController.navigate(Screen.OfferEditor.withId(id)) },
                     onOpenBackup = { navController.navigate(Screen.Backup.route) },
-                    onOpenCustomer = { id -> navController.navigate(Screen.CustomerEditor.withId(id)) }
+                    onOpenCustomer = { id -> navController.navigate(Screen.CustomerEditor.withId(id)) },
+                    onNewExpense = { navController.navigate(Screen.Expense.withId(0L)) },
+                    onOpenBelege = { navController.navigate(Screen.Belege.route) }
                 )
+            }
+            // 0.9.6: module "Belege & Ausgaben".
+            composable(Screen.Belege.route) {
+                de.chc.rechnung.belege.ui.BelegeScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenExpense = { id -> navController.navigate(Screen.Expense.withId(id)) },
+                    onOpenStatement = { id -> navController.navigate(Screen.Statement.withId(id)) }
+                )
+            }
+            composable(Screen.BelegeStatements.route) {
+                de.chc.rechnung.belege.ui.BelegeScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenExpense = { id -> navController.navigate(Screen.Expense.withId(id)) },
+                    onOpenStatement = { id -> navController.navigate(Screen.Statement.withId(id)) },
+                    initialTab = 1
+                )
+            }
+            composable(Screen.Expense.route) {
+                de.chc.rechnung.belege.ui.ExpenseEditorScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
+            }
+            composable(Screen.Statement.route) {
+                de.chc.rechnung.belege.ui.StatementEditorScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
             }
 
             composable(Screen.Invoices.route) {
@@ -271,6 +295,7 @@ internal fun RechnungAppRoot() {
                     onOpenBackup = { navController.navigate(Screen.Backup.route) },
                     onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) },
                     onOpenTaxExport = { navController.navigate(Screen.TaxExport.route) },
+                    onOpenBelege = { navController.navigate(Screen.Belege.route) },
                     onOpenDatev = { navController.navigate(Screen.Datev.route) },
                     onOpenReceived = { navController.navigate(Screen.ReceivedInvoices.route) },
                     onOpenLegal = { navController.navigate(Screen.Legal.route) },
@@ -298,7 +323,8 @@ internal fun RechnungAppRoot() {
                     onOpenInvoice = { id -> navController.navigate(Screen.InvoicePreview.withId(id)) },
                     onOpenReceived = { id -> navController.navigate(Screen.ReceivedInvoice.withId(id)) },
                     onOpenBackup = { navController.navigate(Screen.Backup.route) },
-                    onOpenDatev = { navController.navigate(Screen.Datev.route) }
+                    onOpenDatev = { navController.navigate(Screen.Datev.route) },
+                    onOpenBelege = { navController.navigate(Screen.BelegeStatements.route) }
                 )
             }
             composable(Screen.Datev.route) { de.chc.rechnung.ui.screens.DatevSettingsScreen(onBack = { navController.popBackStack() }) }

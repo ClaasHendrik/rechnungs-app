@@ -27,7 +27,9 @@ object HandoverCheck {
         /** True when the finding concerns the backup (opens Datensicherung). */
         val aboutBackup: Boolean = false,
         /** True when the finding concerns the DATEV settings (opens DATEV-Einstellungen). */
-        val aboutDatev: Boolean = false
+        val aboutDatev: Boolean = false,
+        /** True when the finding concerns receipts / bank statements (opens Belege & Ausgaben). */
+        val aboutBelege: Boolean = false
     )
 
     private val df = DateTimeFormatter.ofPattern("dd.MM.yyyy")
@@ -92,7 +94,19 @@ object HandoverCheck {
             invoiceId = n.invoiceId, aboutDatev = n.invoiceId == null
         )
 
-        // 7. Backup state.
+        // 7. Receipts and bank statements (0.9.6).
+        val belege = de.chc.rechnung.belege.BelegeExportSource.forPeriod(app, period.from, period.to)
+        // Only finished months: the statement for the running month does not exist yet.
+        val lastFinished = minOf(period.to, today.withDayOfMonth(1).minusDays(1))
+        val missing = if (lastFinished.isBefore(period.from)) emptyList()
+            else de.chc.rechnung.belege.Belege.monthsWithoutStatement(belege.statements, period.from, lastFinished)
+        if (missing.isNotEmpty()) out += Finding(Level.INFO,
+            "Kontoauszug fehlt für ${missing.joinToString(", ") { de.chc.rechnung.belege.Belege.monthLabel(it) }} – unter „Belege & Ausgaben“ als PDF oder Foto hinzufügen.",
+            aboutBelege = true)
+        val noPhoto = belege.expenses.count { it.fileName == null }
+        if (noPhoto > 0) out += Finding(Level.INFO, "$noPhoto Beleg(e) im Zeitraum ohne Foto – bitte nachfotografieren, damit der Steuerberater sie sieht.", aboutBelege = true)
+
+        // 8. Backup state.
         val backup = de.chc.rechnung.domain.backup.BackupConfig(app)
         when {
             backup.targetKind == null -> out += Finding(Level.WARNING, "Es ist keine Datensicherung eingerichtet – die Daten liegen nur auf diesem Gerät.", aboutBackup = true)

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Euro
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -48,7 +49,9 @@ fun HomeScreen(
     onOpenOrder: (Long) -> Unit,
     onOpenOffer: (Long) -> Unit,
     onOpenBackup: () -> Unit,
-    onOpenCustomer: (Long) -> Unit = {}
+    onOpenCustomer: (Long) -> Unit = {},
+    onNewExpense: () -> Unit = {},
+    onOpenBelege: () -> Unit = {}
 ) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
@@ -82,7 +85,9 @@ fun HomeScreen(
                 QuickAction("Neuer Kunde", Icons.Filled.PersonAdd, onClick = onNewCustomer)
                 QuickAction("Neues Angebot", Icons.Filled.RequestQuote, onClick = onNewOffer)
                 QuickAction("Neuer Auftrag", Icons.Filled.LocalShipping, onClick = onNewOrder)
+                QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, onClick = onNewExpense)
             }
+            TextButton(onClick = onOpenBelege) { Text("Belege & Ausgaben ansehen") }
 
             if (s != null && !s.hasAnyData) {
                 GettingStarted(onDone = { refresh++ })

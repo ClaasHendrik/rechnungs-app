@@ -38,6 +38,7 @@ fun SettingsScreen(
     onOpenContacts: () -> Unit = {},
     onOpenTaxExport: () -> Unit = {},
     onOpenDatev: () -> Unit = {},
+    onOpenBelege: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
     onOpenTestArea: () -> Unit = {}
 ) {
@@ -154,6 +155,7 @@ fun SettingsScreen(
             NavCard("Datensicherung", backupLine, onOpenBackup)
             NavCard("Kontakte exportieren / importieren", "vCard für Google, Outlook, Apple – ohne Rechnungsdaten", onOpenContacts)
             NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)
+            NavCard("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge für den Steuerberater", onOpenBelege)
             NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP, auf Wunsch DATEV", onOpenTaxExport)
             NavCard("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", onOpenDatev)
             NavCard("Rechtliches & Über die App", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", onOpenLegal)

@@ -10,6 +10,8 @@
     <files-path name="imported_invoices" path="imported_invoices/" />
     <!-- Received e-invoices (originals), shared on request. -->
     <files-path name="received_invoices" path="received/" />
+    <!-- Receipts and bank statements ("Belege & Ausgaben"), opened in a viewer app. -->
+    <files-path name="belege" path="belege/" />
     <!-- Only used on Android 9 (API 28) and below, where saving a PDF into
          the public Downloads folder still needs a File (not a MediaStore
          Uri) and FileProvider has to know this path is shareable. -->

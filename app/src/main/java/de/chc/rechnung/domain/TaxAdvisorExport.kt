@@ -211,6 +211,8 @@ object TaxAdvisorExport {
         appendLine("- Zahlungen.csv: alle Zahlungseingänge mit Zahlungsdatum im Zeitraum (auch zu älteren Rechnungen).")
         appendLine("- Zusammenfassung.csv: Summen.")
         if (options.includePdfs) appendLine("- PDF/: jede Rechnung als PDF; PDF/Importiert: Scans von Altrechnungen, die nachträglich erfasst wurden.")
+        appendLine("- Belege/ und Belege.csv (falls vorhanden): Ausgabenbelege (Foto/PDF) mit Datum, Lieferant, Kategorie, Steuersatz, Brutto/Netto/Vorsteuer und Zahlungsweg. Die Papieroriginale bewahrt der Betrieb auf.")
+        appendLine("- Kontoauszuege/ (falls vorhanden): Kontoauszüge der Monate im Zeitraum.")
         appendLine("- Eingangsrechnungen/ und Eingangsrechnungen.csv (falls vorhanden): empfangene E-Rechnungen von Lieferanten als unveränderte Originaldateien (XRechnung/ZUGFeRD), Rechnungsdatum im Zeitraum.")
         appendLine()
         appendLine("Hinweise")
@@ -219,6 +221,28 @@ object TaxAdvisorExport {
         appendLine("- Bei Kleinunternehmer-Rechnungen (§ 19 UStG) wird keine USt ausgewiesen; der Betrag steht in der Spalte \"Umsatz §19\".")
         appendLine("- \"Importiert (Altrechnung)\": vor der App geschriebene Rechnung, nur mit Bruttobetrag erfasst (keine Aufteilung nach Steuersätzen).")
         appendLine("- Spalte \"Steuerrelevant\": Markierung aus der App; alle Rechnungen des Zeitraums sind enthalten.")
+    }
+
+    /**
+     * 0.9.6 (Claas: "leverage towards the tax advisor"): a plain checklist at the top of Liesmich.txt – what is in this
+     * package and what is not, so nothing has to be asked for twice.
+     */
+    fun contentsOverview(
+        period: Period, chosen: List<InvoiceBundle>, all: List<InvoiceBundle>, belege: de.chc.rechnung.belege.BelegeExportSource.Bundle,
+        receivedCount: Int, datev: DatevExport.Result,
+    ) = buildString {
+        val payments = all.filter { it.invoice.status != InvoiceStatus.DRAFT }.flatMap { it.payments }.count { !it.date.isBefore(period.from) && !it.date.isAfter(period.to) }
+        val missing = de.chc.rechnung.belege.Belege.monthsWithoutStatement(belege.statements, period.from, period.to)
+        fun line(ok: Boolean, text: String) = appendLine((if (ok) "[x] " else "[ ] ") + text)
+        appendLine("INHALT AUF EINEN BLICK (${date(period.from)} – ${date(period.to)})")
+        line(true, "Ausgangsrechnungen: ${chosen.size} (Liste, Positionen, PDF)")
+        line(true, "Zahlungseingänge: $payments (Zahlungen.csv)")
+        line(true, "Belege/Ausgaben: ${belege.expenses.size}" + if (belege.expenses.any { it.fileName == null }) " (davon ${belege.expenses.count { it.fileName == null }} ohne Foto)" else "")
+        line(missing.isEmpty(), "Kontoauszüge: ${belege.statements.size}" +
+            if (missing.isEmpty()) " – alle Monate vorhanden" else " – fehlen für ${missing.joinToString(", ") { de.chc.rechnung.belege.Belege.monthLabel(it) }}")
+        line(true, "Empfangene E-Rechnungen: $receivedCount (Originaldateien)")
+        line(datev.files.isNotEmpty(), if (datev.files.isNotEmpty()) "DATEV-Dateien: ${datev.bookingCount} Buchungen, ${datev.debtorCount} Debitoren (Vorschau)" else "DATEV-Dateien: nicht enthalten (siehe unten)")
+        appendLine()
     }
 
     private fun datevReadme(r: DatevExport.Result) = buildString {
@@ -275,10 +299,22 @@ object TaxAdvisorExport {
                 putText("Zusammenfassung.csv", summaryCsv(chosen, all, period, settings, excluded))
                 // 0.9.6: DATEV-Format files (preview until the tax advisor confirmed a test import).
                 val datevSettings = app.settingsRepository.datevFlow.first()
-                val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings)
+                val belege = de.chc.rechnung.belege.BelegeExportSource.forPeriod(app, period.from, period.to)
+                val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings, expenses = belege.expenses)
                 for ((name, bytes) in datev.files) put("DATEV/$name", bytes)
                 if (datev.files.isNotEmpty()) put("DATEV/Liesmich_DATEV.txt", DatevExport.readme(datevSettings, datev).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
-                put("Liesmich.txt", (readme(period, settings, options, excluded) + datevReadme(datev)).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
+                // 0.9.6: receipts and bank statements ("Belege & Ausgaben").
+                if (belege.expenses.isNotEmpty()) putText("Belege.csv", de.chc.rechnung.belege.Belege.expensesCsv(belege.expenses))
+                for (e in belege.expenses) {
+                    val f = e.fileName?.let(belege.fileFor) ?: continue
+                    if (f.exists()) put(de.chc.rechnung.belege.Belege.exportName(e), f.readBytes())
+                }
+                for (st in belege.statements) {
+                    val f = belege.fileFor(st.fileName)
+                    if (f.exists()) put(de.chc.rechnung.belege.Belege.exportName(st), f.readBytes())
+                }
+                val received = receivedIn(app, period)
+                put("Liesmich.txt", (contentsOverview(period, chosen, all, belege, received.size, datev) + readme(period, settings, options, excluded) + datevReadme(datev)).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
                 if (options.includePdfs) {
                     val used = mutableSetOf<String>()
                     fun unique(base: String, ext: String): String {
@@ -300,7 +336,6 @@ object TaxAdvisorExport {
                     }
                 }
                 // 0.9.1: received e-invoices (originals, unchanged) with issue date in the period, plus a list.
-                val received = receivedIn(app, period)
                 if (received.isNotEmpty()) {
                     putText("Eingangsrechnungen.csv", receivedCsv(received))
                     for (r in received) {

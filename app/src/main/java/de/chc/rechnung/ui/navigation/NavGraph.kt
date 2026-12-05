@@ -60,6 +60,14 @@ sealed class Screen(val route: String) {
     }
     data object TaxExport : Screen("settings/tax-export")
     data object Datev : Screen("settings/datev")
+    data object Belege : Screen("belege")
+    data object BelegeStatements : Screen("belege/statements")
+    data object Expense : Screen("belege/expense/{id}") {
+        fun withId(id: Long) = "belege/expense/$id"
+    }
+    data object Statement : Screen("belege/statement/{id}") {
+        fun withId(id: Long) = "belege/statement/$id"
+    }
     data object ContactsTransfer : Screen("contacts-transfer")
     data object Legal : Screen("settings/legal")
     data object LegalDoc : Screen("settings/legal/{docId}") {

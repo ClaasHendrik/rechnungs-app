@@ -1,0 +1,368 @@
+package de.chc.rechnung.belege.ui
+
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.belege.BankStatement
+import de.chc.rechnung.belege.Belege
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.belege.ExpenseCategory
+import de.chc.rechnung.belege.PaidWith
+import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.print.VordruckBackgroundImport
+import de.chc.rechnung.ui.components.AlertDialog
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.IconButton
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.OutlinedTextField
+import de.chc.rechnung.ui.components.RadioButton
+import de.chc.rechnung.ui.components.SelectField
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.rechnungApp
+import de.chc.rechnung.ui.screens.DatePickerField
+import de.chc.rechnung.ui.screens.InfoNote
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val eur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
+private val dFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+private const val MAX_PX = 2400
+
+/** List of receipts and bank statements (tabs), entry point of the module "Belege & Ausgaben". */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatement: (Long) -> Unit, initialTab: Int = 0) {
+    val app = rechnungApp()
+    val expenses by app.database.expenseDao().observeAll().collectAsState(initial = emptyList())
+    val statements by app.database.bankStatementDao().observeAll().collectAsState(initial = emptyList())
+    var tab by rememberSaveable { mutableIntStateOf(initialTab) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Belege & Ausgaben") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+            )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { if (tab == 0) onOpenExpense(0) else onOpenStatement(0) },
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text(if (tab == 0) "Beleg erfassen" else "Kontoauszug hinzufügen") },
+            )
+        }
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            TabRow(selectedTabIndex = tab) {
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Belege (${expenses.size})") })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Kontoauszüge (${statements.size})") })
+            }
+            LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (tab == 0) {
+                    item {
+                        InfoNote("Kassenbons, Tankquittungen, Rechnungen für Material: fotografieren, Betrag eintragen – fertig. " +
+                            "Alles geht mit dem „Export für Steuerberater“ mit. Das Papieroriginal bitte trotzdem aufbewahren.")
+                    }
+                    if (expenses.isNotEmpty()) {
+                        val year = LocalDate.now().year
+                        val sum = expenses.filter { it.date.year == year }.sumOf { it.gross }
+                        item { Text("Ausgaben $year bisher: ${eur.format(sum)}", fontWeight = FontWeight.Bold) }
+                    }
+                    items(expenses, key = { it.id }) { e ->
+                        Card(Modifier.fillMaxWidth().clickable { onOpenExpense(e.id) }) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(e.supplier.ifBlank { "Ohne Lieferant" }, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("${e.date.format(dFmt)} · ${e.categoryEnum.label} · ${e.paidWithEnum.label}" + if (e.fileName == null) " · ohne Foto" else "",
+                                        style = MaterialTheme.typography.bodySmall)
+                                }
+                                Text(eur.format(e.gross), fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                } else {
+                    item {
+                        InfoNote("Den Kontoauszug jedes Monats als PDF aus dem Online-Banking speichern (oder den Papierauszug fotografieren) " +
+                            "und hier hinzufügen. Der Steuerberater bekommt ihn mit dem Export – ohne Zusatzprogramm.")
+                    }
+                    items(statements, key = { it.id }) { s ->
+                        Card(Modifier.fillMaxWidth().clickable { onOpenStatement(s.id) }) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text(Belege.monthLabel(YearMonth.of(s.year, s.month)) + " · " + s.accountLabel, fontWeight = FontWeight.Bold)
+                                Text(if (s.fileName.endsWith(".pdf", true)) "PDF" else "Foto", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Shared photo / file picker card. */
+@Composable
+private fun AttachmentCard(
+    title: String, preview: Bitmap?, message: String?,
+    onAttachment: (Belege.Attachment, Bitmap) -> Unit, onError: (String) -> Unit, onRemove: (() -> Unit)?,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val uri = pendingCameraUri
+        if (ok && uri != null) scope.launch {
+            val bmp = withContext(Dispatchers.IO) { VordruckBackgroundImport.loadBitmap(context, uri, isPdf = false, maxDimension = MAX_PX) }
+            if (bmp == null) onError("Foto konnte nicht geladen werden.") else onAttachment(Belege.Attachment.Image(bmp), bmp)
+        }
+    }
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            val isPdf = context.contentResolver.getType(uri) == "application/pdf"
+            val bmp = withContext(Dispatchers.IO) { VordruckBackgroundImport.loadBitmap(context, uri, isPdf, maxDimension = MAX_PX) }
+            when {
+                bmp == null -> onError("Datei konnte nicht gelesen werden.")
+                isPdf -> onAttachment(Belege.Attachment.FileUri(uri, "pdf"), bmp)
+                else -> onAttachment(Belege.Attachment.Image(bmp), bmp)
+            }
+        }
+    }
+    Card {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
+                    pendingCameraUri = uri
+                    takePicture.launch(uri)
+                }) { Text("Foto aufnehmen") }
+                OutlinedButton(onClick = { pickFile.launch(arrayOf("image/*", "application/pdf")) }) { Text("Datei wählen") }
+            }
+            preview?.let { bmp ->
+                val img = remember(bmp) { bmp.asImageBitmap() }
+                Image(img, contentDescription = "Vorschau", contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).border(1.dp, Color.LightGray))
+                onRemove?.let { TextButton(onClick = it) { Text("Foto/Datei entfernen") } }
+            }
+            message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        }
+    }
+}
+
+/** Capture or edit one receipt. [id] 0 = new. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    var loaded by remember { mutableStateOf(id == 0L) }
+    var existing by remember { mutableStateOf<Expense?>(null) }
+    var date by remember { mutableStateOf(LocalDate.now()) }
+    var supplier by remember { mutableStateOf("") }
+    var receiptNumber by remember { mutableStateOf("") }
+    var amountText by remember { mutableStateOf("") }
+    var rate by remember { mutableStateOf(TaxRateType.STANDARD) }
+    var category by remember { mutableStateOf(ExpenseCategory.FUEL) }
+    var paidWith by remember { mutableStateOf(PaidWith.CASH) }
+    var note by remember { mutableStateOf("") }
+    var attachment by remember { mutableStateOf<Belege.Attachment?>(null) }
+    var preview by remember { mutableStateOf<Bitmap?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var kleinunternehmer by remember { mutableStateOf(true) }
+
+    LaunchedEffect(id) {
+        kleinunternehmer = app.settingsRepository.settingsFlow.first().isKleinunternehmer
+        if (id != 0L) {
+            val e = app.database.expenseDao().getById(id)
+            if (e != null) {
+                existing = e; date = e.date; supplier = e.supplier; receiptNumber = e.receiptNumber
+                amountText = "%.2f".format(Locale.GERMANY, e.gross); rate = e.taxRate; category = e.categoryEnum
+                paidWith = e.paidWithEnum; note = e.note
+                preview = e.fileName?.let { name ->
+                    withContext(Dispatchers.IO) { de.chc.rechnung.domain.ImportedInvoices.loadPreview(Belege.file(app, name).path) }
+                }
+            }
+            loaded = true
+        }
+    }
+    val amount = de.chc.rechnung.domain.Amounts.parse(amountText)
+    val canSave = loaded && !saving && amount != null && amount > 0 && supplier.isNotBlank()
+
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text(if (id == 0L) "Beleg erfassen" else "Beleg") },
+            navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+            actions = { if (id != 0L) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Beleg löschen") } },
+        )
+    }) { padding ->
+        if (!loaded) return@Scaffold
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            AttachmentCard(
+                "Foto oder PDF des Belegs", preview, message,
+                onAttachment = { a, bmp -> attachment = a; preview = bmp; message = null },
+                onError = { message = it },
+                onRemove = if (attachment != null) ({ attachment = null; preview = null }) else null,
+            )
+            DatePickerField("Datum auf dem Beleg", date, enabled = true) { date = it }
+            OutlinedTextField(value = supplier, onValueChange = { supplier = it }, label = { Text("Lieferant / Geschäft") },
+                modifier = Modifier.fillMaxWidth(), isError = supplier.isBlank() && amountText.isNotBlank(),
+                supportingText = { Text("z. B. Tankstelle, Baumarkt") })
+            OutlinedTextField(value = amountText, onValueChange = { amountText = it }, label = { Text("Betrag brutto (€)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
+                isError = amountText.isNotBlank() && (amount == null || amount <= 0),
+                supportingText = { Text("Der Endbetrag auf dem Beleg, inkl. MwSt.") })
+            Text("MwSt. auf dem Beleg", fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Belege.RATES.forEach { r ->
+                    Row(Modifier.clickable { rate = r }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = rate == r, onClick = { rate = r })
+                        Text("${(r.rate * 100).toInt()} %")
+                    }
+                }
+            }
+            if (kleinunternehmer) Text("Als Kleinunternehmer ziehen Sie keine Vorsteuer ab – der Satz wird nur notiert.", style = MaterialTheme.typography.bodySmall)
+            SelectField(label = "Kategorie", options = ExpenseCategory.entries.toList(), selected = category, optionLabel = { it.label },
+                onSelect = { category = it }, modifier = Modifier.fillMaxWidth())
+            SelectField(label = "Bezahlt mit", options = PaidWith.entries.toList(), selected = paidWith, optionLabel = { it.label },
+                onSelect = { paidWith = it }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = receiptNumber, onValueChange = { receiptNumber = it }, label = { Text("Belegnummer (optional)") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Notiz (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            Button(
+                onClick = {
+                    saving = true
+                    scope.launch {
+                        val base = existing ?: Expense(date = date, supplier = "", gross = 0.0, inputTaxDeductible = !kleinunternehmer)
+                        val e = base.copy(date = date, supplier = supplier.trim(), receiptNumber = receiptNumber.trim(), gross = amount ?: 0.0,
+                            taxRate = rate, category = category.name, paidWith = paidWith.name, note = note.trim())
+                        runCatching { Belege.saveExpense(app, e, attachment) }
+                            .onSuccess { onDone() }
+                            .onFailure { message = "Speichern fehlgeschlagen: ${it.message}"; saving = false }
+                    }
+                },
+                enabled = canSave, modifier = Modifier.fillMaxWidth()
+            ) { Text("Beleg speichern") }
+            if (preview == null) Text("Tipp: Mit Foto sieht der Steuerberater den Beleg direkt – sonst fragt er nach.", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+    if (confirmDelete) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text("Beleg löschen?") },
+        text = { Text("Der Beleg und sein Foto werden aus der App entfernt. Das Papieroriginal bleibt davon unberührt.") },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; scope.launch { Belege.deleteExpense(app, id); onDone() } }) { Text("Löschen") } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } },
+    )
+}
+
+/** Add or replace one bank statement. [id] 0 = new. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    val last = YearMonth.now().minusMonths(1)
+    var existing by remember { mutableStateOf<BankStatement?>(null) }
+    var yearText by remember { mutableStateOf(last.year.toString()) }
+    var month by remember { mutableIntStateOf(last.monthValue) }
+    var account by remember { mutableStateOf("Geschäftskonto") }
+    var attachment by remember { mutableStateOf<Belege.Attachment?>(null) }
+    var preview by remember { mutableStateOf<Bitmap?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    LaunchedEffect(id) {
+        if (id != 0L) app.database.bankStatementDao().getById(id)?.let { s ->
+            existing = s; yearText = s.year.toString(); month = s.month; account = s.accountLabel
+            preview = withContext(Dispatchers.IO) { de.chc.rechnung.domain.ImportedInvoices.loadPreview(Belege.file(app, s.fileName).path) }
+        }
+    }
+    val year = yearText.toIntOrNull()?.takeIf { it in 2000..2100 }
+    val canSave = !saving && year != null && account.isNotBlank() && (attachment != null || existing != null)
+    val months = (1..12).toList()
+
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text(if (id == 0L) "Kontoauszug hinzufügen" else "Kontoauszug") },
+            navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+            actions = { if (id != 0L) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Kontoauszug löschen") } },
+        )
+    }) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            AttachmentCard(
+                "PDF aus dem Online-Banking oder Foto", preview, message,
+                onAttachment = { a, bmp -> attachment = a; preview = bmp; message = null },
+                onError = { message = it }, onRemove = null,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SelectField(label = "Monat", options = months, selected = month,
+                    optionLabel = { java.time.Month.of(it).getDisplayName(java.time.format.TextStyle.FULL, Locale.GERMANY) },
+                    onSelect = { month = it }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = yearText, onValueChange = { yearText = it.filter(Char::isDigit).take(4) }, label = { Text("Jahr") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f), isError = year == null)
+            }
+            OutlinedTextField(value = account, onValueChange = { account = it }, label = { Text("Konto") }, modifier = Modifier.fillMaxWidth(),
+                supportingText = { Text("Nur nötig, wenn Sie mehrere Konten haben, z. B. „Sparkasse“") })
+            Button(
+                onClick = {
+                    saving = true
+                    scope.launch {
+                        val s = (existing ?: BankStatement(year = year!!, month = month, fileName = "")).copy(year = year!!, month = month, accountLabel = account.trim())
+                        runCatching { Belege.saveStatement(app, s, attachment) }
+                            .onSuccess { onDone() }
+                            .onFailure { message = "Speichern fehlgeschlagen: ${it.message}"; saving = false }
+                    }
+                },
+                enabled = canSave, modifier = Modifier.fillMaxWidth()
+            ) { Text("Kontoauszug speichern") }
+        }
+    }
+    if (confirmDelete) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text("Kontoauszug löschen?") },
+        text = { Text("Die Datei wird aus der App entfernt.") },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; scope.launch { Belege.deleteStatement(app, id); onDone() } }) { Text("Löschen") } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } },
+    )
+}

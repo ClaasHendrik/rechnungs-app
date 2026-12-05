@@ -577,3 +577,13 @@ val MIGRATION_22_23 = object : Migration(22, 23) {
         db.execSQL("ALTER TABLE customers ADD COLUMN isDraft INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+/** 0.9.6: module "Belege & Ausgaben" – receipts (expenses) and bank statements. New tables only. */
+val MIGRATION_23_24 = object : Migration(23, 24) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `expenses` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `date` INTEGER NOT NULL, `supplier` TEXT NOT NULL, `receiptNumber` TEXT NOT NULL, `gross` REAL NOT NULL, `taxRate` TEXT NOT NULL, `category` TEXT NOT NULL, `paidWith` TEXT NOT NULL, `note` TEXT NOT NULL, `fileName` TEXT, `inputTaxDeductible` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_expenses_date` ON `expenses` (`date`)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `bank_statements` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `year` INTEGER NOT NULL, `month` INTEGER NOT NULL, `accountLabel` TEXT NOT NULL, `fileName` TEXT NOT NULL, `addedAt` INTEGER NOT NULL)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_bank_statements_year_month` ON `bank_statements` (`year`, `month`)")
+    }
+}

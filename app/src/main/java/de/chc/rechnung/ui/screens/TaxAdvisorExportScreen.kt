@@ -41,7 +41,8 @@ fun TaxAdvisorExportScreen(
     onOpenInvoice: (Long) -> Unit = {},
     onOpenReceived: (Long) -> Unit = {},
     onOpenBackup: () -> Unit = {},
-    onOpenDatev: () -> Unit = {}
+    onOpenDatev: () -> Unit = {},
+    onOpenBelege: () -> Unit = {}
 ) {
     val app = rechnungApp()
     val context = LocalContext.current
@@ -148,7 +149,7 @@ fun TaxAdvisorExportScreen(
                         style = MaterialTheme.typography.bodySmall
                     )
                     f.forEach { finding ->
-                        val clickable = finding.invoiceId != null || finding.receivedId != null || finding.aboutBackup || finding.aboutDatev
+                        val clickable = finding.invoiceId != null || finding.receivedId != null || finding.aboutBackup || finding.aboutDatev || finding.aboutBelege
                         Card(
                             Modifier.fillMaxWidth().then(
                                 if (clickable) Modifier.clickable {
@@ -156,6 +157,7 @@ fun TaxAdvisorExportScreen(
                                         finding.invoiceId != null -> onOpenInvoice(finding.invoiceId)
                                         finding.receivedId != null -> onOpenReceived(finding.receivedId)
                                         finding.aboutDatev -> onOpenDatev()
+                                        finding.aboutBelege -> onOpenBelege()
                                         else -> onOpenBackup()
                                     }
                                 } else Modifier

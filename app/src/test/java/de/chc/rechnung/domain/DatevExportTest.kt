@@ -190,10 +190,58 @@ class DatevExportTest {
         val d = bundle(inv(4, "2026-004", LocalDate.of(2026, 3, 2), maria), maria, line(4, 1.5, 80.0),
             payments = listOf(Payment(invoiceId = 4, amount = 120.0, date = LocalDate.of(2026, 3, 20))))
         val list = listOf(a, st, c, d)
-        val r = DatevExport.build(list, list, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31), settings.copy(payments = DatevSettings.PaymentsMode.ALL), created)
+        val ex = listOf(
+            exp(1, LocalDate.of(2026, 2, 5), 80.50, de.chc.rechnung.belege.ExpenseCategory.FUEL, de.chc.rechnung.belege.PaidWith.CASH, no = "4711"),
+            exp(2, LocalDate.of(2026, 2, 12), 49.90, de.chc.rechnung.belege.ExpenseCategory.TOOLS, de.chc.rechnung.belege.PaidWith.BANK),
+            exp(3, LocalDate.of(2026, 2, 20), 12.30, de.chc.rechnung.belege.ExpenseCategory.OFFICE, de.chc.rechnung.belege.PaidWith.PRIVATE),
+        )
+        val r = DatevExport.build(list, list, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31), settings.copy(payments = DatevSettings.PaymentsMode.ALL), created, expenses = ex)
         val dir = File("build/datev-samples").apply { deleteRecursively(); mkdirs() }
         r.files.forEach { (name, bytes) -> File(dir, name).writeBytes(bytes) }
         File(dir, "Liesmich_DATEV.txt").writeText(DatevExport.readme(settings.copy(payments = DatevSettings.PaymentsMode.ALL), r).replace("\n", "\r\n"))
-        assertEquals(5, r.files.size)
+        assertEquals(6, r.files.size)
+    }
+
+    // ------------------------------------------------------------ expenses (0.9.6)
+
+    private fun exp(id: Long, date: LocalDate, gross: Double, cat: de.chc.rechnung.belege.ExpenseCategory, paid: de.chc.rechnung.belege.PaidWith,
+                    rate: TaxRateType = TaxRateType.STANDARD, deductible: Boolean = false, no: String = "") =
+        de.chc.rechnung.belege.Expense(id = id, date = date, supplier = "TEST Lieferant $id", receiptNumber = no, gross = gross, taxRate = rate,
+            category = cat.name, paidWith = paid.name, inputTaxDeductible = deductible)
+
+    @Test fun expenseBookingsByPaymentAndTaxStatus() {
+        val list = listOf(
+            exp(1, LocalDate.of(2026, 5, 2), 80.50, de.chc.rechnung.belege.ExpenseCategory.FUEL, de.chc.rechnung.belege.PaidWith.CASH, no = "Bon 4711"),
+            exp(2, LocalDate.of(2026, 5, 3), 119.0, de.chc.rechnung.belege.ExpenseCategory.TOOLS, de.chc.rechnung.belege.PaidWith.CARD, deductible = true),
+            exp(3, LocalDate.of(2026, 5, 4), 10.70, de.chc.rechnung.belege.ExpenseCategory.OFFICE, de.chc.rechnung.belege.PaidWith.PRIVATE, TaxRateType.REDUCED, deductible = true),
+        )
+        val r = DatevExport.build(emptyList(), emptyList(), LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31), settings, created, expenses = list)
+        val rows = lines(r.files.single { it.first == "EXTF_Buchungsstapel_Ausgaben_2026-05.csv" }.second).drop(2).map { it.split(";") }
+        assertEquals(3, rows.size)
+        rows.forEach { assertEquals(125, it.size); assertEquals("\"S\"", it[1]) }
+        assertEquals(listOf("80,50", "4530", "1000", "\"\""), listOf(rows[0][0], rows[0][6], rows[0][7], rows[0][8]))
+        assertEquals("\"Bon-4711\"", rows[0][10])
+        assertEquals(listOf("4985", "1200", "\"0009\""), listOf(rows[1][6], rows[1][7], rows[1][8]))
+        assertEquals("\"B2\"", rows[1][10])
+        assertEquals(listOf("4930", "1890", "\"0008\""), listOf(rows[2][6], rows[2][7], rows[2][8]))
+        // SKR 04 defaults and an override.
+        val s4 = settings.withSkr(DatevSettings.Skr.SKR04).copy(expenseAccounts = mapOf("FUEL" to "6540"))
+        assertEquals("6540", s4.expenseAccount(de.chc.rechnung.belege.ExpenseCategory.FUEL))
+        assertEquals("6845", s4.expenseAccount(de.chc.rechnung.belege.ExpenseCategory.TOOLS))
+        assertEquals("2180", s4.privateAccount)
+        assertEquals(s4, DatevSettings.fromMap(s4.toMap()))
+    }
+
+    @Test fun belegeHelpers() {
+        val e = exp(5, LocalDate.of(2026, 6, 1), 119.0, de.chc.rechnung.belege.ExpenseCategory.MATERIAL, de.chc.rechnung.belege.PaidWith.BANK, deductible = true)
+        assertEquals(BigDecimal("100.00") to BigDecimal("19.00"), de.chc.rechnung.belege.Belege.split(e))
+        assertEquals(BigDecimal("119.00") to BigDecimal("0.00"), de.chc.rechnung.belege.Belege.split(e.copy(inputTaxDeductible = false)))
+        val csv = de.chc.rechnung.belege.Belege.expensesCsv(listOf(e))
+        assertTrue(csv, csv.contains("01.06.2026;TEST Lieferant 5;;Material & Wareneinkauf;19 %;119,00;100,00;19,00;Überweisung / Lastschrift;;kein Foto"))
+        val st = listOf(de.chc.rechnung.belege.BankStatement(id = 1, year = 2026, month = 2, fileName = "a.pdf"))
+        assertEquals(listOf(java.time.YearMonth.of(2026, 1), java.time.YearMonth.of(2026, 3)),
+            de.chc.rechnung.belege.Belege.monthsWithoutStatement(st, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)))
+        assertEquals("Kontoauszuege/2026-02_Geschäftskonto_1.pdf", de.chc.rechnung.belege.Belege.exportName(st[0]))
+        assertEquals("Belege/2026-06-01_TEST_Lieferant_5_5.jpg", de.chc.rechnung.belege.Belege.exportName(e.copy(fileName = "beleg_5_1.jpg")))
     }
 }

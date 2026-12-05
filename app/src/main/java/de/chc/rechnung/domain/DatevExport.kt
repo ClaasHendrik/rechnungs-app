@@ -169,12 +169,12 @@ object DatevExport {
 
     data class Booking(
         val date: LocalDate, val amount: BigDecimal, val debit: Boolean, val account: Long, val contra: Long,
-        val belegfeld1: String, val text: String,
+        val belegfeld1: String, val text: String, val buKey: String = "",
     )
 
     fun bookingLine(b: Booking): String = record(125, BOOKING_TEXT_FIELDS, mapOf(
         1 to amount(b.amount), 2 to if (b.debit) "\"S\"" else "\"H\"", 3 to "\"EUR\"",
-        7 to b.account.toString(), 8 to b.contra.toString(), 10 to ttmm(b.date),
+        7 to b.account.toString(), 8 to b.contra.toString(), 9 to "\"" + (if (b.buKey.isEmpty()) "" else b.buKey.padStart(4, '0')) + "\"", 10 to ttmm(b.date),
         11 to "\"" + belegfeld(b.belegfeld1) + "\"", 14 to text(b.text, 60), 114 to "0",
     ))
 
@@ -207,7 +207,9 @@ object DatevExport {
     fun settingsProblems(s: DatevSettings): List<String> = buildList {
         if (!s.isConfigured) add("Beraternummer (4–7 Ziffern) und Mandantennummer (1–5 Ziffern) fehlen.")
         val gl = mapOf("Erlöse Kleinunternehmer" to s.revenueKleinunternehmer, "Erlöse 19 %" to s.revenue19, "Erlöse 7 %" to s.revenue7,
-            "Erlöse steuerfrei" to s.revenueTaxFree, "Erlöse §13b" to s.revenueReverseCharge, "Kasse" to s.cashAccount, "Bank" to s.bankAccount)
+            "Erlöse steuerfrei" to s.revenueTaxFree, "Erlöse §13b" to s.revenueReverseCharge, "Kasse" to s.cashAccount, "Bank" to s.bankAccount,
+            "Privateinlage" to s.privateAccount) +
+            de.chc.rechnung.belege.ExpenseCategory.entries.associate { "Ausgaben ${it.label}" to s.expenseAccount(it) }
         for ((label, v) in gl) if (accountOrNull(v) == null || v.trim().length != s.accountLength)
             add("$label: Kontonummer „$v“ passt nicht zur Sachkontenlänge ${s.accountLength}.")
         if (debtorAccount(s.fallbackDebtor, s.accountLength) == null)
@@ -223,6 +225,7 @@ object DatevExport {
     fun build(
         chosen: List<TaxAdvisorExport.InvoiceBundle>, all: List<TaxAdvisorExport.InvoiceBundle>,
         from: LocalDate, to: LocalDate, s: DatevSettings, created: LocalDateTime = LocalDateTime.now(),
+        expenses: List<de.chc.rechnung.belege.Expense> = emptyList(),
     ): Result {
         val notes = mutableListOf<Note>()
         val problems = settingsProblems(s)
@@ -307,6 +310,8 @@ object DatevExport {
             }
         }
         batches(invoiceBookings, "Rechnungen", "Rechnungsausgang")
+        val expenseBookings = expenses.filter { it.gross > 0 && !it.date.isBefore(from) && !it.date.isAfter(to) }.map { expenseBooking(it, s) }
+        batches(expenseBookings, "Ausgaben", "Ausgaben")
         batches(paymentBookings, "Zahlungen", "Zahlungseingang")
 
         if (usedDebtors.isNotEmpty()) {
@@ -317,7 +322,27 @@ object DatevExport {
             }
             files += "EXTF_Debitoren_Kreditoren.csv" to content.toByteArray(CP1252)
         }
-        return Result(files, notes, invoiceBookings.size + paymentBookings.size, usedDebtors.size)
+        return Result(files, notes, invoiceBookings.size + paymentBookings.size + expenseBookings.size, usedDebtors.size)
+    }
+
+    /**
+     * Expense (receipt): expense account "S" against Kasse / Bank / Privateinlage, gross amount.
+     * Input tax only if deductible (not for a Kleinunternehmer): BU key 9 (19 % Vorsteuer) or 8 (7 % Vorsteuer) – to be confirmed by the advisor.
+     * BU key written 4-digit as the v13 field rule demands (\"0009\") – to be verified with the Prüfprogramm (flagged).
+     * A card payment is booked against the bank account (debit card); a credit-card clearing account is up to the advisor.
+     */
+    fun expenseBooking(e: de.chc.rechnung.belege.Expense, s: DatevSettings): Booking {
+        val contra = when (e.paidWithEnum) {
+            de.chc.rechnung.belege.PaidWith.CASH -> s.cashAccount
+            de.chc.rechnung.belege.PaidWith.BANK, de.chc.rechnung.belege.PaidWith.CARD -> s.bankAccount
+            de.chc.rechnung.belege.PaidWith.PRIVATE -> s.privateAccount
+        }
+        val bu = if (!e.inputTaxDeductible) "" else when (e.taxRate) { TaxRateType.STANDARD -> "9"; TaxRateType.REDUCED -> "8"; else -> "" }
+        return Booking(
+            date = e.date, amount = BigDecimal.valueOf(e.gross), debit = true,
+            account = s.expenseAccount(e.categoryEnum).trim().toLong(), contra = contra.trim().toLong(),
+            belegfeld1 = e.receiptNumber.ifBlank { "B${e.id}" }, text = "${e.categoryEnum.label} ${e.supplier}", buKey = bu,
+        )
     }
 
     fun debtorLine(account: Long, b: TaxAdvisorExport.InvoiceBundle): String {
@@ -351,12 +376,15 @@ object DatevExport {
         appendLine()
         appendLine("- EXTF_Buchungsstapel_Rechnungen_JJJJ-MM.csv: Ausgangsrechnungen je Monat (auch Stornorechnungen), brutto je Steuersatz, Debitor an Erlöskonto.")
         if (s.payments != DatevSettings.PaymentsMode.NONE) appendLine("- EXTF_Buchungsstapel_Zahlungen_JJJJ-MM.csv: Zahlungseingänge (${s.payments.label}), Kasse/Bank an Debitor.")
+        appendLine("- EXTF_Buchungsstapel_Ausgaben_JJJJ-MM.csv: Ausgaben laut Belegen (Ordner Belege/), Aufwandskonto an Kasse/Bank/Privateinlage, brutto" +
+            " (Vorsteuer per BU-Schlüssel 9/8 nur ohne Kleinunternehmerregelung).")
         appendLine("- EXTF_Debitoren_Kreditoren.csv: Stammdaten der Kunden aus diesen Rechnungen (ohne Telefon/E-Mail).")
         appendLine()
         appendLine("Einstellungen: Berater ${s.beraterNr}, Mandant ${s.mandantNr}, ${s.skr.label}, Sachkontenlänge ${s.accountLength}, " +
             "Wirtschaftsjahr ab Monat ${s.fiscalYearStartMonth}.")
         appendLine("Konten: Erlöse §19 ${s.revenueKleinunternehmer}, 19 % ${s.revenue19}, 7 % ${s.revenue7}, steuerfrei ${s.revenueTaxFree}, " +
-            "§13b ${s.revenueReverseCharge}, Kasse ${s.cashAccount}, Bank ${s.bankAccount}, Sammeldebitor ${s.fallbackDebtor}.")
+            "§13b ${s.revenueReverseCharge}, Kasse ${s.cashAccount}, Bank ${s.bankAccount}, Privateinlage ${s.privateAccount}, Sammeldebitor ${s.fallbackDebtor}.")
+        appendLine("Aufwandskonten: " + de.chc.rechnung.belege.ExpenseCategory.entries.joinToString(", ") { "${it.label} ${s.expenseAccount(it)}" } + ".")
         appendLine("Zeichensatz Windows-1252 (ANSI), Buchungen nicht festgeschrieben. Belegfeld 1 = Rechnungsnummer (für den OPOS-Ausgleich).")
         if (result.notes.isNotEmpty()) {
             appendLine()

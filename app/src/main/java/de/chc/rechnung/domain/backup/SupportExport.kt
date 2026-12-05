@@ -63,6 +63,9 @@ object SupportExport {
         db.execSQL("UPDATE invoices SET attachmentPath = NULL, customerSnapshotJson = NULL, issuerSnapshotJson = NULL")
         db.execSQL("UPDATE invoice_templates SET backgroundImagePath = NULL")
         db.execSQL("UPDATE payments SET note = ''")
+        // 0.9.6 receipts / bank statements: supplier names and notes out, files are never part of the support copy anyway.
+        runCatching { db.execSQL("UPDATE expenses SET supplier = 'Lieferant ' || id, receiptNumber = '', note = '', fileName = NULL") }
+        runCatching { db.execSQL("UPDATE bank_statements SET accountLabel = 'Konto', fileName = 'entfernt'") }
         db.execSQL("VACUUM")
     }
 }

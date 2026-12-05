@@ -69,6 +69,8 @@ object PracticeData {
                 if (db.invoiceDao().countForCustomer(c.id) == 0 && db.orderDao().countForCustomer(c.id) == 0) { db.customerDao().delete(c); deletedCustomers++ }
             }
         }
+        // 0.9.6: practice receipts (supplier starting with "TEST") go too, with their photos.
+        db.expenseDao().getAll().filter { isTestCustomer(it.supplier) }.forEach { de.chc.rechnung.belege.Belege.deleteExpense(app, it.id) }
         app.settingsRepository.resetCounter()
         runCatching { java.io.File(app.cacheDir, "invoices").deleteRecursively() }
         runCatching { deleteSavedPdfs(app) }

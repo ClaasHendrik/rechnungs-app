@@ -1272,3 +1272,45 @@ disruptive updates, so the next build is signed with the key that the Play Store
 - Plan: Steven sets it to (his last number + 1), e.g. 36 → first app invoice 2026-036. Order matters:
   "Übungsdaten löschen" resets the counter, so set the number **after** deleting the practice data.
   The width change (2 → 3 digits) is fine legally (§ 14 Abs. 4 Nr. 4 UStG needs unique, not uniform numbers).
+
+## 05.12.2026 · Module "Belege & Ausgaben" (Claas: Go, "ASAP") → 0.9.6, build 719
+
+- **What:** receipts (photo or PDF + date, supplier, gross, VAT 19/7/0, category, paid with Bar/Überweisung-Lastschrift/
+  Karte/Privat, optional receipt no. and note) and monthly bank statements (PDF or photo). Package `belege/`
+  (`BelegeModels.kt`, `Belege.kt`, `ui/BelegeScreens.kt`), tables `expenses` and `bank_statements` (DB v24,
+  `MIGRATION_23_24`), files in `filesDir/belege/` (rows keep only the file name → backup/restore needs no path fix).
+  Entry points: Home quick action "Beleg erfassen" + link "Belege & Ausgaben ansehen", Optionen → "Belege & Ausgaben",
+  and the export check findings.
+- **Cross-module interface:** the tax-advisor export reads through `BelegeExportSource.forPeriod` (owned by the belege
+  package), same pattern as `OrderRepository`.
+- **Export:** ZIP gets `Belege/`, `Belege.csv`, `Kontoauszuege/`; DATEV gets an "Ausgaben" Buchungsstapel per month:
+  expense account "S" against Kasse 1000 / Bank 1200 / Privateinlage 1890 (SKR04 1600/1800/2180); card → bank account.
+  BU key 9 (19 %) / 8 (7 %) only when input tax is deductible (`inputTaxDeductible = !Kleinunternehmer` at creation).
+  Belegfeld 1 = receipt number (sanitised) or "B<id>". Liesmich.txt starts with a tick-list "INHALT AUF EINEN BLICK"
+  (Claas: "maximum leverage towards the tax advisors"). HandoverCheck: missing statements (finished months only) and
+  receipts without photo.
+- **Default expense accounts** (SKR03/SKR04, overridable per category in the DATEV settings map, to confirm with the
+  advisor): Kraftstoff 4530/6530, Werkzeug 4985/6845, Material 3200/5200, Reparatur 4805/6470, Büro 4930/6815,
+  Telefon 4920/6805, Versicherung 4360/6400, Miete 4210/6310, Sonstiges 4900/6300.
+- **Support copy / practice data:** anonymisation blanks supplier, receipt no., note and files; "Übungsdaten löschen"
+  removes TEST receipts with their files.
+- **Flags (full disclosure):**
+  - BU-key format (4-digit "0009") and the expense batch must be checked with the DATEV Prüfprogramm.
+  - Card payments go to the bank account; a credit-card clearing account is the advisor's call.
+  - No settings UI for per-category account overrides yet (stored, not editable) – Optionen screen follow-up.
+  - No GoBD-grade archive: receipts live on the device + backups. Paper originals must still be kept unless the
+    advisor/process allows substitute scanning (ersetzendes Scannen, own Verfahrensdokumentation).
+  - Bank statements are PDFs/photos only – the advisor cannot import them. CAMT.053/CSV attachment is the obvious
+    next step (proposed to Claas).
+  - "Modules" are packages inside `:app`, not Gradle feature modules as CLAUDE.md describes – the extraction story is
+    by interface discipline only. Flagged, not changed.
+- **Positioning caution (Claas: "€10 for both modules is cheaper than the DATEV licence and delivers more"):**
+  comparative advertising is allowed (§ 6 UWG) only like-for-like, verifiable and not denigrating. Unternehmen online
+  has things we do not (automatic bank feed, receipt images linked to bookings in the advisor's system, data-centre
+  archive), so "delivers more"/"replaces the DATEV app" is not safe today. The real decider is the advisor's
+  processing time (billed by time). Proposal: CAMT import file, research the DATEV XML/Beleglink interface, measure
+  minutes-per-month with Steven's advisor. DATEV Premium Partner status is DATEV's choice; the format is openly
+  documented, so there is no access refusal an antitrust argument could hang on.
+- **Tests:** `BelegeExportTest` (Robolectric: ZIP entries, checklist, findings, file deletion), `DatevExportTest`
+  (expense bookings by payment and tax status, helpers, samples incl. Ausgaben), `MigrationTest.migrate23To24`,
+  guide shots `R097BelegeTest`.

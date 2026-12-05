@@ -7,7 +7,16 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
-## In Arbeit für 0.9.6 — DATEV-Format (Vorschau)
+## Neu in 0.9.6 (05.12.2026) — DATEV-Format (Vorschau), Belege & Ausgaben
+
+- **Belege & Ausgaben (neu):** Auf der Startseite „Beleg erfassen“: Tankquittung, Baumarkt-Bon oder Rechnung eines
+  Lieferanten fotografieren (oder als PDF wählen), dazu Datum, Lieferant, Betrag, MwSt.-Satz, Kategorie und „Bezahlt mit“.
+  Unter „Belege & Ausgaben ansehen“ stehen alle Belege und – im zweiten Reiter – die Kontoauszüge: je Monat das PDF aus dem
+  Online-Banking oder ein Foto des Papierauszugs.
+- **Alles im Steuerberater-Export:** Der ZIP enthält jetzt auch `Belege/` (Fotos/PDFs), `Belege.csv`, `Kontoauszuege/`
+  und – mit DATEV-Einstellungen – die Ausgaben als DATEV-Buchungen. „Liesmich.txt“ beginnt mit einer Inhaltsübersicht
+  zum Abhaken (was drin ist, was fehlt). Die Prüfung vor dem Export meldet fehlende Kontoauszüge und Belege ohne Foto.
+- **Kleinunternehmer:** Die MwSt. auf dem Beleg wird nur notiert, keine Vorsteuer gebucht.
 
 - **DATEV-Dateien im Steuerberater-Export:** Unter Optionen → „DATEV-Einstellungen“ einmal Berater- und Mandantennummer
   eintragen (Kontenrahmen SKR 03 ist vorgewählt, Konten sind übliche Standardwerte – bitte vom Steuerberater bestätigen

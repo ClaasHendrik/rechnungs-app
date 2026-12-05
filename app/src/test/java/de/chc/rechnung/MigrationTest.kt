@@ -195,4 +195,12 @@ class MigrationTest {
         val db = helper.runMigrationsAndValidate("m14.db", 23, true, de.chc.rechnung.data.MIGRATION_22_23)
         db.query("SELECT COUNT(*) FROM customers WHERE isDraft = 1").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
+
+    @Test fun migrate23To24() {
+        helper.createDatabase("m15.db", 23).close()
+        val db = helper.runMigrationsAndValidate("m15.db", 24, true, de.chc.rechnung.data.MIGRATION_23_24)
+        db.execSQL("INSERT INTO expenses (date, supplier, receiptNumber, gross, taxRate, category, paidWith, note, fileName, inputTaxDeductible, createdAt) VALUES (20500, 'TEST Tankstelle', '', 80.5, 'STANDARD', 'FUEL', 'CASH', '', NULL, 0, 0)")
+        db.query("SELECT COUNT(*) FROM expenses").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM bank_statements").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
 }
