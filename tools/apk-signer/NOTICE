@@ -1,0 +1,4 @@
+Kontor-Signierwerkzeug bundles "apksig" from the Android Open Source Project
+(https://android.googlesource.com/platform/tools/apksig), Copyright (C) The Android Open Source Project,
+licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Taken unmodified from Android SDK build-tools 36.0.0 (lib/apksigner.jar).

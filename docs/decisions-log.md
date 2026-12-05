@@ -1149,3 +1149,12 @@ disruptive updates, so the next build is signed with the key that the Play Store
   be held by the developer, because Google can reset an upload key if it leaks.
 - Key of 03.12. (SHA-256 A9:0E:B2:10:…): it passed through the session. If Steven has not installed 715,
   recommendation is a fresh key created on Claas's computer; otherwise keep it.
+
+## 05.12.2026 · Signing tool; fresh release key on Claas's computer
+
+- Claas: Steven has **not** installed 715; Claas installs via remote control today. Claas uses Manjaro Linux.
+- Consequence (per 04.12. recommendation): the key of 03.12. (A9:0E:B2:10:…) is retired before any user has
+  it. Claas creates a fresh key with `keytool` on his own machine; it never passes through a session.
+- New `tools/apk-signer/` (Java 17 Swing, bundles apksig, Apache 2.0): pick unsigned APK + key file + password →
+  checks package/release, signs v2+v3, verifies, remembers the key fingerprint and warns on a different key.
+- Build 0.9.4 (716): same code as 715, delivered **unsigned** (`…-unsigniert.apk`); 715 is not distributed.
