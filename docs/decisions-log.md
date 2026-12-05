@@ -1231,3 +1231,21 @@ disruptive updates, so the next build is signed with the key that the Play Store
   production), and file formats: **DATEV-Format** (CSV, import into DATEV Rechnungswesen) and **DATEV XML-Schnittstelle
   online** (invoice/cash data into Unternehmen online). For an offline app the file formats fit the
   no-cloud promise; the cloud APIs would need network access and contradict it. Logged-in content not yet read.
+
+## 05.12.2026 · DATEV research (file formats, vendor rules) → recommendation
+
+- Full notes: `docs/datev-research.md`. Gathered from the **public** DATEV Developer Portal (rendered with a headless browser) plus
+  DATEV's public sample files and XSDs. Claude in Chrome was not reachable from the cloud session, so **Claas's logged-in portal area
+  was not read** (open item).
+- **Findings:** both file formats are public and need no contract, certification or fee: **DATEV-Format** (`EXTF_*.csv`, header 700,
+  Buchungsstapel v13, Debitoren/Kreditoren v5, Windows-1252 or UTF-8 with BOM, `;`, CR/LF, decimal comma, Belegdatum TTMM, SKR named in
+  header field 27) and **XML-Schnittstelle online** v6.0 (ZIP: `document.xml` + ledger XML + PDF per invoice; into Unternehmen online only
+  via DATEV Belegtransfer with SmartCard, i.e. at the tax office). Online APIs (extf-files, dxso-jobs, documents) need cloud, DATEV login,
+  €1,500 + VAT onboarding, a test system and a technical review → optional future add-on only.
+- **Marketing:** "Export im DATEV-Format" as a fact is fine; the "DATEV-Datenservice" label is not for file interfaces; no "zertifiziert",
+  no "von DATEV geprüft", no DATEV logo/partner labels, DATEV never first in a product name or in a domain.
+- **Recommendation (Claude, awaiting Claas's Go):** first the DATEV-Format export (Buchungsstapel + Debitoren) as an option in the existing
+  tax-advisor ZIP, with a "DATEV" settings block filled together with the tax office; then the XML package if Steven's office wants it.
+- **Open / unverified:** field-level booking-batch spec is no longer on the public pages; check program (Windows) not run; § 19 revenue
+  account from 2026 (SKR03 8192 / SKR04 4184 per Lexware, previously 8195/4185) to confirm with the office; questions for Steven's office
+  extended (SKR, Berater-/Mandantennummer, debtor numbering, payments yes/no, CSV vs. XML vs. PDF upload).
