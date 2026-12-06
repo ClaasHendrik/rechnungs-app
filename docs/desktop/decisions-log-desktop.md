@@ -198,3 +198,13 @@ R3 signature note, fixture step 1 (placeholder PDFs; step 2 with real PDFs after
 - **Handed over: `CHC-KON-App-Windows-Buero-261206-v0.2.1.zip`** (CI run 47667743085, commit ac0c708; embedded
   BuildInfo 0.2.1 verified; PE32+ exe `Kontor-Buero.exe`) plus `CHC-KON-TestStand-Windows-261206-v2.zip` (tablet 720
   fixture, placeholder PDFs). Artifact host varies per run (sa1, sa19 so far) – each new one needs Claas's approval.
+
+## 06.12.2026 · Final tablet build 720 checked (commit 51da135)
+
+- The Android session changed the index `file` to the full entry path (`pc/pdf/…`), as R1 asked, and regenerated the
+  fixture. The PC accepts both forms (0.2.1), so the PC needs no change and works with either 720 variant.
+- All 39 desktop tests green against the final 720 app sources (shared files compile, ports have not drifted) and
+  the regenerated fixture; R2 parity still holds. Fixture copy in `core/src/test/resources/tablet-720` updated.
+- **Flag for Claas:** the tablet code changed after the first 720 commit but `versionCode` stayed 720. If the earlier
+  720 already reached a device, two different builds now share one number (CLAUDE.md rule) – worth checking with the
+  Android session. For the PC it does not matter.
