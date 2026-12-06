@@ -248,7 +248,7 @@ object TestStand {
         val docs = listOf(
             Triple("INVOICE", 1L, "2026-001"), Triple("INVOICE", 2L, "2026-002"), Triple("INVOICE", 4L, "2026-003"),
             Triple("STORNO", 5L, "2026-004"), Triple("OFFER", 1L, "AN-2026-001"), Triple("DELIVERY_NOTE", 1L, "LS-2026-001"),
-            Triple("REMINDER", 1L, "Zahlungserinnerung 2026-002"),
+            Triple("REMINDER", 1L, "2026-002"),
         )
         val out = linkedMapOf<String, ByteArray>()
         val list = org.json.JSONArray()
@@ -256,7 +256,7 @@ object TestStand {
             val path = "pc/pdf/${type.lowercase()}-$id.pdf"
             val pdf = samplePdf("TEST $type $number", if (type == "INVOICE" || type == "STORNO") sampleXml(number) else null)
             out[path] = pdf
-            list.put(JSONObject().put("type", type).put("id", id).put("number", number).put("file", path)
+            list.put(JSONObject().put("type", type).put("id", id).put("number", number).put("file", path.substringAfterLast('/'))
                 .put("sha256", MessageDigest.getInstance("SHA-256").digest(pdf).joinToString("") { "%02x".format(it) }).put("zugferd", type == "INVOICE"))
         }
         out["pc/index.json"] = JSONObject().put("pcExportVersion", 1).put("createdAt", "2026-12-05T18:40:00+01:00")

@@ -44,7 +44,9 @@ class Stand(
     /** The tablet's PDF of a document, verified against the index hash when one is given. */
     fun document(type: String, id: Long): ByteArray? {
         val doc = pcIndex?.documents?.firstOrNull { it.type == type && it.id == id } ?: return null
-        val bytes = pcFiles[doc.file] ?: return null
+        // R1 asked for the full entry path ("pc/pdf/invoice-1.pdf"); tablet build 720 writes the bare name
+        // ("invoice-1.pdf"). Both are accepted.
+        val bytes = pcFiles[doc.file] ?: pcFiles["pc/pdf/" + doc.file.substringAfterLast('/')] ?: return null
         if (doc.sha256 != null && sha256(bytes) != doc.sha256.lowercase()) return null
         return bytes
     }

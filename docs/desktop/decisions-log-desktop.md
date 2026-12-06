@@ -181,3 +181,17 @@ Claas: "two separate and distinct apps – used by different users, and separate
   - The 0.2.0 ZIP Claas has is still named `CHC-KON-App-Windows-261206-v0.2.0.zip` (folder `Kontor`); the next
     App 1 build is the first with the new name. Not a new build now – the code split changes no behaviour.
 
+
+## 06.12.2026 · Tablet build 720 delivered R1–R3 – checked against the PC
+
+The Android session answered on its branch (commit 58d0866, `docs/decisions-log.md` + `app/src/test/resources/pc-fixture/`),
+not in chat: „Für den PC bereitstellen“ (pcExportVersion 1), PDF cache, plain `.zip` when no backup password is set,
+R3 signature note, fixture step 1 (placeholder PDFs; step 2 with real PDFs after Claas installs 720).
+
+- **Found and fixed on the PC:** the tablet writes the index `file` as a bare name (`invoice-1.pdf`), R1 asked for the
+  full entry path (`pc/pdf/invoice-1.pdf`). The PC found no PDF at all. The PC now accepts both; the TEST fixture uses
+  the tablet's form. Reminder `number` = invoice number (+ `level`) as the tablet does it – the PC does not display it.
+- **R2 parity: passed** on the fixture. The PC's tax-advisor ZIP from the tablet's PC file has the same entries as the
+  tablet's own ZIP, identical bytes for every PDF, receipt, statement and XML, and identical CSVs except the creation
+  timestamps. Permanent test `TabletFixtureTest` with a copy of the tablet files in `core/src/test/resources/tablet-720`.
+- **Still open for Level A:** fixture step 2 (real PDFs, real ZUGFeRD) and Claas's Windows test with a real 720 Stand.
