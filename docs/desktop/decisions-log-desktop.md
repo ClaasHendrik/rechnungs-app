@@ -76,3 +76,9 @@ Status: technical spec draft v1 (`docs/desktop/technical-spec.md`) written. **Wa
   the Linux distributable was launched under Xvfb and renders – the Windows one still needs a first manual run.
 - **Not testable in this container** (manual check on Windows needed): MAPI e-mail with classic Outlook /
   Thunderbird, real printing, Windows file dialogs, the ZIP from CI starting on a clean PC.
+
+## 06.12.2026 · Working rule for the desktop chat (Claas)
+
+- **No limit on clarifying questions in this desktop chat from now on.** The "up to ~4 questions" rule in CLAUDE.md
+  is lifted here: ask as many as are needed to complete the next dev run well (still: questions first, wait for
+  "Go"). Applies to the desktop session only; CLAUDE.md itself is not changed by this session.
