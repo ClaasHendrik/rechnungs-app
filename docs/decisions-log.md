@@ -1449,3 +1449,30 @@ dialog, PC customers, log merge) wait for the desktop session's change-file form
   new `DeviceInfo`), `belege/BelegeModels.kt` (new Expense fields, new `ExpenseCorrection`, ExpenseDao gained queries
   incl. a fully-qualified `@androidx.room.Insert`), `Daos.kt` (`setInternalNote` on Invoice/Order/OfferDao),
   `AppDatabase` now version 25 with `ChangeStamps.callback`. No backup-format or settings-key change.
+
+## 06.12.2026 · Number formats (Claas: Go for the plan of 05.12.2026) → build 721
+
+- **What:** Optionen → Betrieb → „Nummernformat …“ (`ui/screens/NumberFormatScreen.kt`, `domain/NumberFormats.kt`). One
+  format each for invoices (Stornorechnungen share it), offers and delivery notes. Building blocks: prefix (letters/
+  digits, ≤ 8), year (2026 / 26 / none), separator ("-" / "/" / none), minimum digits 2–6, yearly restart or
+  continuous counting. Live preview. Defaults reproduce the old fixed formats exactly (tested), so nothing changes
+  unless the user changes it. Device series code is still inserted automatically after the year.
+- **Counting:** year + running number stay stored on every document; the next number is one above the highest of the
+  year (yearly restart) or of all years (continuous; always so without a year). Never below the counter floor.
+- **Lock:** a format is locked once a document of its kind has a number (imported old invoices don't count).
+  Changing it needs three separate confirmations (old numbers stay; counter continues; best at year start after
+  asking the tax advisor) and is written to the activity log. Deleting practice data removes the numbers and so
+  unlocks it again.
+- **Safety:** a format is refused when its very next number already exists (e.g. an old number typed in by hand looks
+  the same) or numbers could exceed 36 characters (DATEV Belegfeld 1). At issue time an existing text is skipped,
+  never duplicated (safety net; would show as a gap in the handover check).
+- **Paper forms:** the short "running number only" form is used only for numbers in the plain YYYY-… shape; any other
+  format prints the full number.
+- **Steven:** format „2 Stellen“ + start number 36 → **2026-36** (tested). His „Erste Schritte“ guide gets this step in
+  the 721 test package.
+- **Contract (R3):** new `settings.json` keys `invoiceNumberFormat`, `offerNumberFormat`, `deliveryNoteNumberFormat`
+  (string; "" = default; else JSON `{prefix, year: FULL|SHORT|NONE, separator, digits, yearlyRestart}`).
+  `InvoiceNumbers.kt` (desktop compiles it): signatures unchanged; `runningPart` now returns the full number for
+  non-default shapes. No schema change for this feature.
+- **Market check:** lexoffice / sevDesk offer prefix, year, digits and start number too; the lock with triple
+  confirmation is stricter than they are – fine for this audience.

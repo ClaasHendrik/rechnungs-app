@@ -82,11 +82,13 @@ class InvoiceRepository(
             // M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory invoice content - refuse rather
             // than issue a document that can't legally stand as an invoice.
             InvoiceMandatory.firstProblem(settings, customer)?.let { error(it) }
-            val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
+            val fmt = NumberFormats.invoice(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, year,
+                NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
             // A due date chosen in the draft keeps its distance to the invoice date.
             val shift = java.time.temporal.ChronoUnit.DAYS.between(current.invoiceDate, today)
             val result = current.copy(
-                invoiceNumber = InvoiceNumbers.format(year, seq, series),
+                invoiceNumber = number,
                 invoiceYear = year,
                 invoiceSeq = seq,
                 numberSeries = series,
@@ -133,7 +135,9 @@ class InvoiceRepository(
         val settings = settingsRepo.settingsFlow.first()
         val floor = settings.sequenceFloorFor(today.year)
         val series = settings.numberSeriesCode
-        return InvoiceNumbers.format(today.year, InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(today.year, series), floor), series)
+        val fmt = NumberFormats.invoice(settings)
+        return NumberFormats.firstFree(fmt, today.year,
+            NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(today.year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }.second
     }
 
     /**
@@ -154,11 +158,13 @@ class InvoiceRepository(
             val source = db.invoiceDao().getWithLineItems(invoiceId) ?: error("Invoice $invoiceId not found")
             val original = source.invoice
             check(original.status == InvoiceStatus.FINALIZED && !original.isImported && !original.isStornoInvoice) { "Only a finalized invoice can be cancelled" }
-            val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
+            val fmt = NumberFormats.invoice(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, year,
+                NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
             val stornoInvoice = original.copy(
                 id = 0,
                 internalNote = "", // Level B: an internal note belongs to its own document, never copied
-                invoiceNumber = InvoiceNumbers.format(year, seq, series),
+                invoiceNumber = number,
                 invoiceYear = year,
                 invoiceSeq = seq,
                 numberSeries = series,

@@ -5,6 +5,7 @@ import de.chc.rechnung.ui.components.SelectField
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.Switch
 import de.chc.rechnung.ui.components.OutlinedButton
+import kotlinx.coroutines.flow.first
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.Checkbox
 
@@ -38,6 +39,7 @@ fun SettingsScreen(
     onOpenContacts: () -> Unit = {},
     onOpenTaxExport: () -> Unit = {},
     onOpenPc: () -> Unit = {},
+    onOpenNumberFormats: () -> Unit = {},
     onOpenDatev: () -> Unit = {},
     onOpenBelege: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
@@ -97,7 +99,10 @@ fun SettingsScreen(
                 checkState.logExplicit("houseNumber", "Hausnummer", de.chc.rechnung.domain.testing.TestLog.Outcome.EXPLICIT_NONE)
             // A changed number series starts its own count (the stored counter belonged to the old series).
             if (toSave.numberSeriesCode != settings.numberSeriesCode) app.settingsRepository.resetCounter()
-            app.settingsRepository.save(toSave.copy(phone = V.internationalPhone(toSave.phone, toSave.country), noHouseNumber = toSave.noHouseNumber && toSave.houseNumber.isBlank()))
+            // Number formats are owned by their own screen (locked, triple confirmation) – never overwritten from this form.
+            val latest = app.settingsRepository.settingsFlow.first()
+            app.settingsRepository.save(toSave.copy(phone = V.internationalPhone(toSave.phone, toSave.country), noHouseNumber = toSave.noHouseNumber && toSave.houseNumber.isBlank(),
+                invoiceNumberFormat = latest.invoiceNumberFormat, offerNumberFormat = latest.offerNumberFormat, deliveryNoteNumberFormat = latest.deliveryNoteNumberFormat))
             savedJustNow = true
         }
     }
@@ -280,11 +285,14 @@ fun SettingsScreen(
             val year = java.time.LocalDate.now().year
             var nextNumber by remember { mutableStateOf("") }
             LaunchedEffect(settings) { nextNumber = app.invoiceRepository.previewNextNumber() }
+            val invoiceFormat = de.chc.rechnung.domain.NumberFormats.invoice(settings)
             Text(
-                "Format Jahr-Nummer, z. B. $year-001. Die Zählung beginnt jedes Jahr am 1. Januar neu bei 001. " +
+                "Format: ${invoiceFormat.format(year, 1)}. " +
+                    (if (invoiceFormat.restartsYearly) "Die Zählung beginnt jedes Jahr am 1. Januar neu. " else "Die Zählung läuft über die Jahre weiter. ") +
                     "Nächste Nummer: $nextNumber — sie wird erst beim Abschließen einer Rechnung vergeben und nie wiederverwendet.",
                 style = MaterialTheme.typography.bodySmall
             )
+            OutlinedButton(onClick = onOpenNumberFormats, modifier = Modifier.fillMaxWidth()) { Text("Nummernformat (Rechnungen, Angebote, Lieferscheine) …") }
             // 0.7.1: a dropdown instead of typing a letter (Steven's test round).
             SelectField(
                 label = "Dieses Gerät",
@@ -308,7 +316,7 @@ fun SettingsScreen(
             OutlinedTextField(
                 value = form.sequenceFloorFor(year).toString(),
                 onValueChange = { v -> v.toIntOrNull()?.takeIf { it >= 1 }?.let { form = form.copy(nextInvoiceSequence = it, numberSequenceYear = year) } },
-                label = { Text("Nächste laufende Nr. für $year (mindestens)") },
+                label = { Text(if (de.chc.rechnung.domain.NumberFormats.invoice(settings).restartsYearly) "Nächste laufende Nr. für $year (mindestens)" else "Nächste laufende Nr. (mindestens)") },
                 supportingText = { Text("Nur nötig, wenn Sie in diesem Jahr schon Rechnungen außerhalb der App geschrieben haben. Niedriger als die letzte vergebene Nummer geht nicht.") },
                 modifier = Modifier.fillMaxWidth()
             )

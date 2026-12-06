@@ -55,7 +55,7 @@ object DeliveryNotePdfRenderer {
         val o = w.order
         val customer = app.database.customerDao().getById(o.customerId) ?: return null
         val business = app.settingsRepository.settingsFlow.first()
-        val lsNumber = app.orderRepository.deliveryNoteNumber(orderId, business.numberSeriesCode, today)
+        val lsNumber = app.orderRepository.deliveryNoteNumber(orderId, business.numberSeriesCode, today, de.chc.rechnung.domain.NumberFormats.deliveryNote(business))
         val invoiceNumber = o.invoiceId?.let { app.database.invoiceDao().getById(it)?.invoiceNumber }
         val delivery = if (!o.deliveryAddressEnabled) null else listOfNotNull(
             o.deliveryName.ifBlank { null },

@@ -86,6 +86,10 @@ data class BusinessSettings(
     val confirmationText: String = DEFAULT_CONFIRMATION_TEXT,
     /** Number series of THIS device: "" on the main device (2027-001), "B", "C" … on further devices (2027-B-001). */
     val numberSeriesCode: String = "",
+    /** Number formats (JSON of [de.chc.rechnung.domain.NumberFormat]; "" = default). See domain/NumberFormats.kt. */
+    val invoiceNumberFormat: String = "",
+    val offerNumberFormat: String = "",
+    val deliveryNoteNumberFormat: String = "",
     /** Angebote: default "gültig bis" distance in days, and default intro/closing text of a new offer. */
     val offerValidityDays: Int = DEFAULT_OFFER_VALIDITY_DAYS,
     val offerIntroText: String = DEFAULT_OFFER_INTRO_TEXT,
@@ -103,12 +107,19 @@ data class BusinessSettings(
         const val DEFAULT_OFFER_CLOSING_TEXT = "Dieses Angebot ist unverbindlich und bis zum angegebenen Datum gültig.\nÜber Ihren Auftrag würde ich mich freuen."
     }
 
-    /** Counter floor for [year]: the stored value if it belongs to that year, otherwise 1. */
-    fun sequenceFloorFor(year: Int): Int = if (numberSequenceYear == year) nextInvoiceSequence.coerceAtLeast(1) else 1
+    /**
+     * Counter floor for [year]: the stored value if it belongs to that year, otherwise 1. With an invoice format
+     * that counts on across years, the stored value always applies.
+     */
+    fun sequenceFloorFor(year: Int): Int = when {
+        !de.chc.rechnung.domain.NumberFormats.invoice(this).restartsYearly -> nextInvoiceSequence.coerceAtLeast(1)
+        numberSequenceYear == year -> nextInvoiceSequence.coerceAtLeast(1)
+        else -> 1
+    }
 
     /** The next invoice number as it will most likely be issued (e.g. "2027-001"), without consuming it. */
     fun previewNextInvoiceNumber(year: Int = java.time.LocalDate.now().year): String =
-        de.chc.rechnung.domain.InvoiceNumbers.format(year, sequenceFloorFor(year), numberSeriesCode)
+        de.chc.rechnung.domain.NumberFormats.invoice(this).format(year, sequenceFloorFor(year), numberSeriesCode)
 
     /** The legally required note for the invoice footer, if any. */
     fun kleinunternehmerNote(): String? =
@@ -124,6 +135,9 @@ class BusinessSettingsRepository(private val context: Context) {
         val houseNumber = stringPreferencesKey("houseNumber")
         val noHouseNumber = booleanPreferencesKey("noHouseNumber")
         val numberSeriesCode = stringPreferencesKey("numberSeriesCode")
+        val invoiceNumberFormat = stringPreferencesKey("invoiceNumberFormat")
+        val offerNumberFormat = stringPreferencesKey("offerNumberFormat")
+        val deliveryNoteNumberFormat = stringPreferencesKey("deliveryNoteNumberFormat")
         val postalCode = stringPreferencesKey("postalCode")
         val city = stringPreferencesKey("city")
         val country = stringPreferencesKey("country")
@@ -168,6 +182,9 @@ class BusinessSettingsRepository(private val context: Context) {
             houseNumber = houseNumber,
             noHouseNumber = prefs[Keys.noHouseNumber] ?: false,
             numberSeriesCode = prefs[Keys.numberSeriesCode] ?: "",
+            invoiceNumberFormat = prefs[Keys.invoiceNumberFormat] ?: "",
+            offerNumberFormat = prefs[Keys.offerNumberFormat] ?: "",
+            deliveryNoteNumberFormat = prefs[Keys.deliveryNoteNumberFormat] ?: "",
             postalCode = prefs[Keys.postalCode] ?: "",
             city = prefs[Keys.city] ?: "",
             country = prefs[Keys.country] ?: "Deutschland",
@@ -209,6 +226,9 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.houseNumber] = settings.houseNumber
             prefs[Keys.noHouseNumber] = settings.noHouseNumber
             prefs[Keys.numberSeriesCode] = settings.numberSeriesCode
+            prefs[Keys.invoiceNumberFormat] = settings.invoiceNumberFormat
+            prefs[Keys.offerNumberFormat] = settings.offerNumberFormat
+            prefs[Keys.deliveryNoteNumberFormat] = settings.deliveryNoteNumberFormat
             prefs[Keys.postalCode] = settings.postalCode
             prefs[Keys.city] = settings.city
             prefs[Keys.country] = settings.country

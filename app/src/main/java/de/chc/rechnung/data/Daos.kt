@@ -128,6 +128,17 @@ interface InvoiceDao {
     @Query("SELECT MAX(invoiceSeq) FROM invoices WHERE invoiceYear = :year AND numberSeries = :series")
     suspend fun maxSeqForYear(year: Int, series: String = ""): Int?
 
+    /** Highest running number of [series] over all years (formats that count on across years). */
+    @Query("SELECT MAX(invoiceSeq) FROM invoices WHERE numberSeries = :series")
+    suspend fun maxSeqAll(series: String = ""): Int?
+
+    /** Invoices that have a number of this app (imported old invoices excluded) – locks the number format. */
+    @Query("SELECT COUNT(*) FROM invoices WHERE invoiceNumber IS NOT NULL AND isImported = 0")
+    suspend fun countNumbered(): Int
+
+    @Query("SELECT COUNT(*) FROM invoices WHERE invoiceNumber = :number")
+    suspend fun countWithNumber(number: String): Int
+
     @Query("SELECT * FROM invoices")
     suspend fun getAll(): List<Invoice>
 
@@ -209,6 +220,15 @@ interface OrderDao {
     @Query("SELECT MAX(deliveryNoteSeq) FROM orders WHERE deliveryNoteYear = :year AND deliveryNoteSeries = :series")
     suspend fun maxDeliveryNoteSeqForYear(year: Int, series: String): Int?
 
+    @Query("SELECT MAX(deliveryNoteSeq) FROM orders WHERE deliveryNoteSeries = :series")
+    suspend fun maxDeliveryNoteSeqAll(series: String): Int?
+
+    @Query("SELECT COUNT(*) FROM orders WHERE deliveryNoteNumber IS NOT NULL")
+    suspend fun countDeliveryNotes(): Int
+
+    @Query("SELECT COUNT(*) FROM orders WHERE deliveryNoteNumber = :number")
+    suspend fun countWithDeliveryNoteNumber(number: String): Int
+
     @Query("SELECT COUNT(*) FROM orders WHERE customerId = :customerId")
     suspend fun countForCustomer(customerId: Long): Int
 
@@ -280,6 +300,15 @@ interface OfferDao {
     /** Highest running number already issued in [year] in number series [series]. */
     @Query("SELECT MAX(offerSeq) FROM offers WHERE offerYear = :year AND numberSeries = :series")
     suspend fun maxSeqForYear(year: Int, series: String = ""): Int?
+
+    @Query("SELECT MAX(offerSeq) FROM offers WHERE numberSeries = :series")
+    suspend fun maxSeqAll(series: String = ""): Int?
+
+    @Query("SELECT COUNT(*) FROM offers WHERE offerNumber IS NOT NULL")
+    suspend fun countNumbered(): Int
+
+    @Query("SELECT COUNT(*) FROM offers WHERE offerNumber = :number")
+    suspend fun countWithNumber(number: String): Int
 }
 
 @Dao

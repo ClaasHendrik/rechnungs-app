@@ -306,6 +306,7 @@ internal fun RechnungAppRoot() {
                     onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) },
                     onOpenTaxExport = { navController.navigate(Screen.TaxExport.route) },
                     onOpenPc = { navController.navigate(Screen.PcExport.route) },
+                    onOpenNumberFormats = { navController.navigate(Screen.NumberFormats.route) },
                     onOpenBelege = { navController.navigate(Screen.Belege.route) },
                     onOpenDatev = { navController.navigate(Screen.Datev.route) },
                     onOpenReceived = { navController.navigate(Screen.ReceivedInvoices.route) },
@@ -338,6 +339,7 @@ internal fun RechnungAppRoot() {
                     onOpenBelege = { navController.navigate(Screen.BelegeStatements.route) }
                 )
             }
+            composable(Screen.NumberFormats.route) { de.chc.rechnung.ui.screens.NumberFormatScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.PcExport.route) { de.chc.rechnung.ui.screens.PcExportScreen(onBack = { navController.popBackStack() }, onOpenBackup = { navController.navigate(Screen.Backup.route) }) }
             composable(Screen.Datev.route) { de.chc.rechnung.ui.screens.DatevSettingsScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.ContactsTransfer.route) { ContactsTransferScreen(onBack = { navController.popBackStack() }) }

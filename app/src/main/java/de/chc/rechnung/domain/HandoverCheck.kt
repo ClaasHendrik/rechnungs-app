@@ -54,7 +54,8 @@ object HandoverCheck {
             val seqs = group.mapNotNull { it.invoice.invoiceSeq }.toSortedSet()
             val missing = (seqs.first()..seqs.last()).filter { it !in seqs }
             if (missing.isNotEmpty()) {
-                val shown = missing.take(5).joinToString(", ") { InvoiceNumbers.format(year, it, series) } + if (missing.size > 5) " …" else ""
+                val fmt = NumberFormats.invoice(app.settingsRepository.settingsFlow.first())
+                val shown = missing.take(5).joinToString(", ") { fmt.format(year, it, series) } + if (missing.size > 5) " …" else ""
                 out += Finding(Level.WARNING, "Lücke in der Rechnungsnummernfolge $year: $shown fehlt. Bitte mit dem Steuerberater klären.")
             }
         }

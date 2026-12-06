@@ -60,6 +60,7 @@ sealed class Screen(val route: String) {
     }
     data object TaxExport : Screen("settings/tax-export")
     data object PcExport : Screen("settings/pc-export")
+    data object NumberFormats : Screen("settings/number-formats")
     data object Datev : Screen("settings/datev")
     data object Belege : Screen("belege")
     data object BelegeStatements : Screen("belege/statements")

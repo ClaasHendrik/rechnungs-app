@@ -14,11 +14,14 @@ import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** Offer numbers: "AN-" + the invoice scheme, e.g. "AN-2027-001" / "AN-2027-B-001". A separate series, so invoice numbers stay gap-free. */
+/**
+ * Offer numbers in the default format: "AN-" + the invoice scheme, e.g. "AN-2027-001" / "AN-2027-B-001". A separate
+ * series, so invoice numbers stay gap-free. The format can be changed ([NumberFormats]); this is the default.
+ */
 object OfferNumbers {
     const val PREFIX = "AN-"
 
-    fun format(year: Int, sequence: Int, series: String = ""): String = PREFIX + InvoiceNumbers.format(year, sequence, series)
+    fun format(year: Int, sequence: Int, series: String = ""): String = NumberFormat.OFFER_DEFAULT.format(year, sequence, series)
 }
 
 /**
@@ -124,9 +127,11 @@ class OfferRepository(
             val offer = current.offer
             check(offer.isDraft) { "Only a draft offer can be finalized" }
             check(current.lineItems.isNotEmpty()) { "An offer needs at least one position" }
-            val seq = InvoiceNumbers.nextSequence(db.offerDao().maxSeqForYear(today.year, series), 1)
+            val fmt = NumberFormats.offer(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, today.year,
+                NumberFormats.next(fmt, db.offerDao().maxSeqForYear(today.year, series), db.offerDao().maxSeqAll(series), 1), series) { db.offerDao().countWithNumber(it) > 0 }
             val result = offer.copy(
-                offerNumber = OfferNumbers.format(today.year, seq, series),
+                offerNumber = number,
                 offerYear = today.year,
                 offerSeq = seq,
                 numberSeries = series,
