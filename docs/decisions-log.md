@@ -1390,3 +1390,14 @@ disruptive updates, so the next build is signed with the key that the Play Store
   on the same device, it reads customers from the main app via a signature-protected interface (same signing key,
   offline). Different devices need "Team & Abgleich". **Later:** decide which modules could stand alone as "main app
   B/C/D" with their own small customer handling.
+
+## 06.12.2026 · Windows app spec; desktop work moves to a parallel session (Claas)
+
+- Product spec `docs/spec/CHC-KON-Spezifikation-Windows-App-261206-v1.md` (PDF/Word to Claas): App 1 "Büro" in detail
+  (look/search/print/send/export + small edits with change file and conflict check; tablet stays Hauptgerät), App 2
+  "Verwaltung" outline, master question open; data path file → local Wi-Fi → own cloud folder (opt-in).
+- Claas hands the desktop coding to a second Claude session. Briefing: `docs/handover-desktop-app.md` (ownership:
+  desktop session owns `desktop/**` and `docs/desktop/**`, never edits `app/**`; own branch; own decisions log
+  `docs/desktop/decisions-log-desktop.md`). **Main-session duty:** log every change to DB schema, backup format or
+  `settings.json` keys here, since the desktop app reads them. Tablet-side work for the PC ("Für den PC
+  bereitstellen" incl. finalised-document PDFs, applying change files, PC customer-number range) stays here.
