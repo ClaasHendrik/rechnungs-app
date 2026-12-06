@@ -38,6 +38,7 @@ val sharedFromApp = listOf(
     "de/chc/rechnung/domain/InvoiceListView.kt",
     "de/chc/rechnung/domain/InvoiceNumbers.kt",
     "de/chc/rechnung/domain/AttributeFormatter.kt",
+    "de/chc/rechnung/domain/PriceHints.kt",
     "de/chc/rechnung/domain/DatevExport.kt",
 )
 val appSrc = rootDir.resolve("../app/src/main/java")
@@ -105,7 +106,7 @@ compose.desktop {
             packageVersion = kontorDesktopVersion.let { if (it.startsWith("0.")) "1.0.0" else it }
             description = "Kontor für Windows – Büro"
             vendor = "Coors Software"
-            modules("java.sql", "java.naming", "jdk.crypto.ec", "java.desktop")
+            modules("java.sql", "java.naming", "jdk.crypto.ec", "java.desktop", "jdk.unsupported")
             windows {
                 perUserInstall = true
                 menuGroup = "Kontor"
@@ -128,3 +129,12 @@ val genVersion by tasks.registering {
 }
 sourceSets.main { kotlin.srcDir(layout.buildDirectory.dir("generated/version")) }
 tasks.named("compileKotlin") { dependsOn(genVersion) }
+
+/** Fonts and logos come from the repo itself (app fonts, website logos) – copied at build time, not duplicated. */
+val syncBrandResources by tasks.registering(Sync::class) {
+    from(rootDir.resolve("../app/src/main/res/font")) { include("dm_sans_*.ttf", "dm_mono_*.ttf", "atkinson_*.ttf"); into("fonts") }
+    from(rootDir.resolve("../website/coors-software/src/assets/logos")) { include("kontor-*.svg", "module/*.svg"); into("logos") }
+    into(layout.buildDirectory.dir("generated/brand"))
+}
+sourceSets.main { resources.srcDir(layout.buildDirectory.dir("generated/brand")) }
+tasks.named("processResources") { dependsOn(syncBrandResources) }

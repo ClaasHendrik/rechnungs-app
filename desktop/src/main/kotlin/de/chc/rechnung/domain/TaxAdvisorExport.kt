@@ -269,6 +269,17 @@ object TaxAdvisorExport {
         fun importedScan(invoice: Invoice): Pair<String, ByteArray>?
     }
 
+    // Verbatim from the tablet's build section (summarize, fileName).
+    fun summarize(all: List<InvoiceBundle>, period: Period, options: Options): Summary {
+        val (chosen, excluded) = select(all, period, options)
+        val active = chosen.filter { it.invoice.status != InvoiceStatus.CANCELLED }
+        val gross = active.fold(BigDecimal.ZERO) { a, b -> a + TaxCalculator.totalsFor(b.invoice, b.items).grossTotal }
+        val payments = all.filter { it.invoice.status != InvoiceStatus.DRAFT }.flatMap { it.payments }.count { !it.date.isBefore(period.from) && !it.date.isAfter(period.to) }
+        return Summary(chosen.size, excluded, money(gross), payments)
+    }
+
+    fun fileName(period: Period) = "Steuerberater_Export_${period.label.replace(Regex("[^A-Za-z0-9_-]"), "_")}.zip"
+
     /** Invoices of the period without a PDF in the Stand (shown by the completeness check, never blocking). */
     fun missingPdfs(source: Source, period: Period): List<InvoiceBundle> =
         select(source.all, period, Options()).first.filter { !it.invoice.isImported && source.invoicePdf(it.invoice.id) == null }

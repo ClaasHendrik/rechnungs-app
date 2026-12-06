@@ -52,3 +52,27 @@ Status: technical spec draft v1 (`docs/desktop/technical-spec.md`) written. **Wa
   snapshot decoders, `CustomerNumbers` constants.
 - **Flag 5 of the spec reduced:** the whole Stand is loaded into memory on open; the decrypted temp database is
   deleted right after loading (and leftovers on every start), so plaintext stays on disk for a moment only.
+
+## 06.12.2026 · W1 UI, documents, screenshots, CI
+
+- **UI built** (Compose Desktop, Nordlicht II colours, DM Sans from the app, logos from the website): welcome screen,
+  password dialog, data-age band (amber after 7 days), rail with the tablet's areas, and master–detail screens for
+  Home, Rechnungen, Angebote, Aufträge, Kunden, Artikel & Leistungen, Belege & Ausgaben, empfangene E-Rechnungen and
+  the three-step Steuerberater export. Shortcuts Ctrl+O / Ctrl+F / Ctrl+P.
+- **Documents:** the tablet's PDF is rendered in the detail pane (PDFBox) with "Drucken" (one dialog, several
+  invoices from the list via checkboxes; "Kopie" stamp on finalised invoices only, D-W4), "Per E-Mail senden"
+  (Simple MAPI, fallback: save to `Kontor\Versand` and open Explorer) and "Speichern unter…" (unchanged original).
+  Drafts are never printed on the PC – the tablet owns numbering.
+- **Received e-invoices:** list + key data + "Original speichern unter…". The readable view (tablet's
+  `EInvoiceReader` depends on pdfbox-android) moves to the backlog – flagged in the status report.
+- **Screenshots** are rendered headless (`ImageComposeScene`) by `ScreenshotTest` with the TEST Stand at
+  1366×768 (2×) and 1920×1080 (125 %), into `desktop/build/shots`. They double as a compose smoke test of every
+  screen. Fixture PDFs/receipt now look like documents (TEST text only).
+- **CI (D-W3):** `.github/workflows/desktop-windows.yml` – windows-latest, runs the tests, `createDistributable`,
+  uploads `CHC-KON-App-Windows-<yymmdd>-v<version>.zip` (unsigned, own Java runtime) plus the screenshots. Triggers:
+  push to `claude/desktop-app-windows` touching `desktop/**`, and manual dispatch (dispatch needs the file on the
+  default branch, so push is the working trigger for now).
+- **jlink modules** set explicitly (`java.sql`, `java.naming`, `jdk.crypto.ec`, `java.desktop`, `jdk.unsupported`);
+  the Linux distributable was launched under Xvfb and renders – the Windows one still needs a first manual run.
+- **Not testable in this container** (manual check on Windows needed): MAPI e-mail with classic Outlook /
+  Thunderbird, real printing, Windows file dialogs, the ZIP from CI starting on a clean PC.

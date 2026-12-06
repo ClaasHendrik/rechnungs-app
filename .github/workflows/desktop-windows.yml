@@ -1,0 +1,55 @@
+# Kontor für Windows – builds the unsigned app on a Windows runner (technical spec §10, D-W3).
+# Runs the desktop tests first, then packages a self-contained app folder (own Java runtime) as a ZIP.
+# No signing keys here: signing comes later, outside the repo.
+name: Desktop Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/desktop-app-windows]
+    paths: ["desktop/**", ".github/workflows/desktop-windows.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Tests (incl. headless screenshots)
+        shell: bash
+        run: ./gradlew -p desktop test --no-daemon
+
+      - name: Package app (unsigned)
+        shell: bash
+        run: ./gradlew -p desktop createDistributable --no-daemon
+
+      - name: ZIP with CHC-KON name
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path desktop/build.gradle.kts -Pattern 'kontorDesktopVersion = "([^"]+)"').Matches[0].Groups[1].Value
+          $date = Get-Date -Format "yyMMdd"
+          $name = "CHC-KON-App-Windows-$date-v$version"
+          Compress-Archive -Path desktop/build/compose/binaries/main/app/Kontor -DestinationPath "$name.zip"
+          "ZIP_NAME=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP_NAME }}
+          path: ${{ env.ZIP_NAME }}.zip
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-windows
+          path: desktop/build/shots
+          retention-days: 14

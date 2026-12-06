@@ -123,19 +123,42 @@ object TestStand {
         return o.toString()
     }
 
+    /** A plain A4 page that looks like a tablet document (TEST content only) – enough for viewer, print and screenshots. */
     fun samplePdf(title: String): ByteArray {
         PDDocument().use { doc ->
             val page = PDPage(PDRectangle.A4); doc.addPage(page)
+            val bold = PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD)
+            val reg = PDType1Font(Standard14Fonts.FontName.HELVETICA)
             PDPageContentStream(doc, page).use { cs ->
-                cs.beginText(); cs.setFont(PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 18f)
-                cs.newLineAtOffset(60f, 760f); cs.showText(title); cs.endText()
+                fun text(x: Float, y: Float, t: String, f: PDType1Font = reg, size: Float = 10f) { cs.beginText(); cs.setFont(f, size); cs.newLineAtOffset(x, y); cs.showText(t); cs.endText() }
+                text(60f, 790f, "TEST Brennholz Muster · Waldstrasse 1 · 68519 Viernheim", reg, 8f)
+                text(60f, 740f, "TEST Kundin / Kunde"); text(60f, 726f, "Musterweg 1"); text(60f, 712f, "68519 Viernheim")
+                text(400f, 740f, "Datum: 05.12.2026")
+                text(60f, 640f, title, bold, 16f)
+                cs.setStrokingColor(0.8f, 0.8f, 0.8f); cs.moveTo(60f, 615f); cs.lineTo(535f, 615f); cs.stroke()
+                text(60f, 600f, "Pos.  Beschreibung", bold); text(470f, 600f, "Betrag", bold)
+                text(60f, 580f, "1     Brennholz Buche, 3 Raummeter"); text(470f, 580f, "285,00 EUR")
+                cs.moveTo(60f, 560f); cs.lineTo(535f, 560f); cs.stroke()
+                text(380f, 540f, "Gesamt", bold); text(470f, 540f, "285,00 EUR", bold)
+                text(60f, 500f, "Gemaess Paragraph 19 UStG wird keine Umsatzsteuer berechnet.", reg, 9f)
+                text(60f, 60f, "TEST-Dokument – keine echten Daten", reg, 7f)
             }
             return ByteArrayOutputStream().also { doc.save(it) }.toByteArray()
         }
     }
 
+    /** A receipt-like photo (white slip with TEST text). */
     val receiptJpeg: ByteArray by lazy {
-        val img = java.awt.image.BufferedImage(40, 60, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        val img = java.awt.image.BufferedImage(360, 540, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        val g = img.createGraphics()
+        g.color = java.awt.Color(0xE9, 0xE6, 0xDF); g.fillRect(0, 0, 360, 540)
+        g.color = java.awt.Color.WHITE; g.fillRect(40, 20, 280, 500)
+        g.color = java.awt.Color(0x33, 0x33, 0x33)
+        g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+        g.font = java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.BOLD, 16); g.drawString("TEST Tankstelle", 70, 70)
+        g.font = java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.PLAIN, 13)
+        listOf("08.11.2026  14:32", "", "Diesel   55,20 l", "         80,50 EUR", "", "MwSt 19%  12,85", "Karte", "", "TEST-Beleg").forEachIndexed { i, t -> g.drawString(t, 70, 110 + i * 22) }
+        g.dispose()
         ByteArrayOutputStream().also { javax.imageio.ImageIO.write(img, "jpg", it) }.toByteArray()
     }
 
