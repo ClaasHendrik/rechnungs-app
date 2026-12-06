@@ -28,12 +28,16 @@ class R098SplashAssetsTest {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawColor(ContextCompat.getColor(ctx, R.color.splash_background))
-        // Centre icon: 240 dp area, 160 dp visible circle (Android 12 splash with icon background) at 3x density.
+        // Centre icon: 288 dp area, masked by Android to a 192 dp circle (splash without icon background), 3x density.
         val d = 3f; val cx = w / 2f; val cy = h / 2f
-        c.drawCircle(cx, cy, 80 * d, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(ctx, R.color.ic_launcher_background) })
-        ContextCompat.getDrawable(ctx, R.drawable.ic_launcher_foreground)!!.apply {
-            setBounds((cx - 120 * d).toInt(), (cy - 120 * d).toInt(), (cx + 120 * d).toInt(), (cy + 120 * d).toInt()); draw(c)
+        val icon = Bitmap.createBitmap((288 * d).toInt(), (288 * d).toInt(), Bitmap.Config.ARGB_8888)
+        ContextCompat.getDrawable(ctx, R.drawable.splash_icon)!!.apply { setBounds(0, 0, icon.width, icon.height); draw(Canvas(icon)) }
+        val masked = Bitmap.createBitmap(icon.width, icon.height, Bitmap.Config.ARGB_8888)
+        Canvas(masked).apply {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG); drawCircle(icon.width / 2f, icon.height / 2f, 96 * d, p)
+            p.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN); drawBitmap(icon, 0f, 0f, p)
         }
+        c.drawBitmap(masked, cx - 144 * d, cy - 144 * d, null)
         ContextCompat.getDrawable(ctx, R.drawable.splash_branding)!!.apply {
             setBounds((cx - 100 * d).toInt(), (h - 60 * d - 78 * d).toInt(), (cx + 100 * d).toInt(), (h - 60 * d).toInt()); draw(c)
         }

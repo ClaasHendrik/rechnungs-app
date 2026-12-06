@@ -1362,3 +1362,8 @@ disruptive updates, so the next build is signed with the key that the Play Store
   `website/.../logos/kontor-lockup-*.svg`, subline path dropped, wordmark re-centred), `values(-night|-v31)` colours and
   `Theme.RechnungsApp.Starting`, `MainActivity.installSplashScreen()`. Visual check: `R098SplashAssetsTest`
   (renders the layout; the real system splash cannot run under Robolectric → check on Steven's tablet).
+- **Revision (Claas, same day):** centre icon now in the Kontor-icon shape (rounded square, Midnight tile with coral
+  brackets + euro) with "Kunden & Rechnungen" underneath. Android masks the splash icon to a circle and offers no text
+  slot, so tile + text are drawn into one drawable (`splash_icon.xml`, light/night) laid out inside the 192 dp circle
+  (theme parent `Theme.SplashScreen`, no icon background). Text = DM Sans Medium outlines generated with fontTools –
+  changing the wording means regenerating the paths. Tile ≈ 112 dp, text ≈ 13 dp on screen.
