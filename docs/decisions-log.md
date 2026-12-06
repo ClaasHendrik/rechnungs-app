@@ -1334,3 +1334,13 @@ disruptive updates, so the next build is signed with the key that the Play Store
   mandatory – a mandatory field would block customers without a phone; flagged to Claas), **F16 partly**: "Sie" form
   done, but "Handy" was still in BackupScreen (2×), Settings backup line and ContactsTransfer – changed to "Gerät"
   now, ships with the next build (not in 719). New docs "Antworten Test 1" + "Punkte Test 1"; package ZIP v2.
+
+## 06.12.2026 · Note for build 720: app icon from Nordlicht II (Claas)
+
+- R720 includes the Kontor launcher icon per Nordlicht II, "Rechnungen" icon. Source already in the repo:
+  `website/coors-software/src/assets/logos/module/kunden-rechnungen.svg` (Nordlicht II has one combined Coral
+  "Kunden & Rechnungen" icon, no separate Rechnungen icon – see the 28.11. colour/icon open point).
+- To do: convert to adaptive-icon foreground + background colour + monochrome layer (Android 13 themed icons),
+  check the 66 % safe zone and small sizes (48 dp), replace `ic_launcher_foreground.xml` / `ic_launcher_background`.
+- R720 scope so far: number-format feature (Go pending), "Handy" → "Gerät" text fix (F16, done in code), this icon;
+  candidate: CAMT.053/CSV bank file in the export (decision pending).
