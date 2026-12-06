@@ -126,3 +126,30 @@ Decisions for the Level A run (Claas, multiple choice):
 - **Thunderbird** hint in the mail fallback message (set Thunderbird as default mail program).
 - **Still open for "Level A done":** A1/R1 on the tablet (Android session), R2 parity check of the tax-advisor ZIP,
   Claas's Windows test. A7 postponed. Version 0.2.0 = PC side of Level A; fixes after R1/R2/test → 0.2.x.
+
+## 06.12.2026 · Level B decisions (Claas, multiple choice + comments)
+
+Start **after Level A is closed** (R1/R2 in, Windows test fixed); version **0.3.0**. The Android side works in parallel.
+
+- **PC edits in B:** customer contact data (incl. completing draft customers), **new customers**, **internal notes**
+  on invoices/offers/orders (never printed, never in PDF/e-invoice; visible on PC **and** tablet), **receipts**
+  (fields + new receipts). Receipt changes are only valid once the tablet has taken them over (Claas: they need the
+  tablet's process to be valid for tax purposes). **Payments on the PC: no.**
+- **Invoices vs. receipts clarified:** finalised invoices are already immutable on the tablet and untouched by B.
+  Receipts (Belege & Ausgaben) are freely editable on the tablet today. **Decision for the tablet: receipt booking
+  fields lock after the tax-advisor export;** later changes become documented corrections (old/new/when/reason).
+  To confirm with the tax advisor.
+- **Customer numbers:** assigned by the **main device for customers on sync** (Level B: the tablet). Until then the
+  PC shows the customer as „neu – Nummer folgt“; PC-created customers are **deletable on the PC until synced**.
+- **Main device per area** (Claas: proficient users may pick the main device per area – invoices, customer DB,
+  supplier DB …): **prepared now, switch later.** Every change in the change file carries the owning device of its
+  area; B ships with the tablet as main for everything; the per-area switch (under „Erweitert“, with a safe
+  handover) comes with Wi-Fi sync (W3) / App 2. Flag: switching the main device is a handover – the old main must
+  stop assigning numbers before the new one starts.
+- **Conflicts:** asked per conflict on the tablet in plain words; non-conflicting changes applied automatically.
+- **Change file:** own small file, encrypted with the backup password, same transport as the Stand.
+- **Unsent changes + newer Stand opened:** ask „senden / behalten / verwerfen“; „behalten“ re-applies on top.
+- **One PC** may send changes per tablet in B (others can still view).
+- **New receipts on the PC:** all four ways – pick PDF/JPG, drag & drop, scan directly, watch a folder.
+  Flag: direct scanning goes through the Windows scanner interface (WIA) and depends on the scanner driver;
+  it can only be tested on a real PC with a scanner (Claas).
