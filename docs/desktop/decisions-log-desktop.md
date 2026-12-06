@@ -28,3 +28,27 @@ Proposed in the technical spec, not yet confirmed (part of the "Go"):
   re-entered on every open); schema 22–24 supported; version counter for Windows builds starts at 0.1.0.
 
 Status: technical spec draft v1 (`docs/desktop/technical-spec.md`) written. **Waiting for "Go". No code yet.**
+
+## 06.12.2026 · "Go" for W1 (Claas); build setup decisions
+
+- **Go** for W1 as specified, incl. D-W5 (read-only, original `.rabk` kept, password on every open, schema 22–24,
+  counter from 0.1.0).
+- **D-W6 · `desktop/` is a standalone Gradle build** (`./gradlew -p desktop …`, own `settings.gradle.kts`), not
+  `include(":desktop")` in the root. Reason: the root build loads the Android Gradle plugin, which needs the Android
+  SDK – not available in this container and unnecessary on the Windows CI runner. Effect: the root
+  `settings.gradle.kts` / `build.gradle.kts` stay untouched (fewer merge conflicts with the main session). Deviation
+  from technical spec §2, flagged.
+- **D-W7 · Network:** this session's default environment blocked `dl.google.com` (Google Maven), which Compose for
+  Desktop needs for a few `androidx.*` runtime libraries. Claas approved a personal environment "rechnungs-app"
+  allowing that host (06.12.).
+- **Shared code went further than planned (D-W2):** the Room entity and model classes (`Entities.kt`, `*Models.kt`,
+  `BelegeModels.kt`), `Enums.kt`, `Converters.kt`, `BackupArchive.kt` (decryption!), `DatevExport.kt`,
+  `TaxCalculator`, `PaymentEvaluator`, `InvoiceListView`, `Validation` and more compile unchanged from `app/`.
+  Room annotations are stubbed in `desktop/src/stubs` (annotations only, no behaviour). Rows are mapped onto the
+  tablet's own entity classes by reflection (`RowMapper`). **Request R4 (move enums) is not needed** – `Enums.kt` was
+  already separate.
+- **Ports** (same package/name as the original so shared files compile against them; marked "DESKTOP PORT"):
+  `TaxAdvisorExport` (CSV part verbatim, guarded by a drift test), `Belege` pure helpers, attribute/customer
+  snapshot decoders, `CustomerNumbers` constants.
+- **Flag 5 of the spec reduced:** the whole Stand is loaded into memory on open; the decrypted temp database is
+  deleted right after loading (and leftovers on every start), so plaintext stays on disk for a moment only.

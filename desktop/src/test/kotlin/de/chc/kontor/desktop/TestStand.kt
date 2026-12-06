@@ -1,0 +1,256 @@
+package de.chc.kontor.desktop
+
+import de.chc.kontor.desktop.data.RowMapper
+import de.chc.rechnung.belege.BankStatement
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.belege.PaidWith
+import de.chc.rechnung.data.AttributeCategory
+import de.chc.rechnung.data.AttributeOption
+import de.chc.rechnung.data.AttributeJson
+import de.chc.rechnung.data.AttributeValue
+import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.CustomerTaxStatus
+import de.chc.rechnung.data.Invoice
+import de.chc.rechnung.data.InvoiceLineItem
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.InvoiceTemplate
+import de.chc.rechnung.data.Offer
+import de.chc.rechnung.data.OfferLineItem
+import de.chc.rechnung.data.Order
+import de.chc.rechnung.data.OrderLineItem
+import de.chc.rechnung.data.Payment
+import de.chc.rechnung.data.PaymentType
+import de.chc.rechnung.data.Product
+import de.chc.rechnung.data.ReceivedInvoice
+import de.chc.rechnung.data.Reminder
+import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.data.UnitEntity
+import de.chc.rechnung.data.UnitType
+import de.chc.rechnung.domain.backup.BackupArchive
+import de.chc.rechnung.domain.backup.BackupContents
+import de.chc.rechnung.domain.backup.BackupManifest
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.pdmodel.PDPage
+import org.apache.pdfbox.pdmodel.PDPageContentStream
+import org.apache.pdfbox.pdmodel.common.PDRectangle
+import org.apache.pdfbox.pdmodel.font.PDType1Font
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.nio.file.Files
+import java.security.MessageDigest
+import java.sql.Connection
+import java.sql.DriverManager
+import java.time.LocalDate
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+import kotlin.reflect.full.primaryConstructor
+
+/**
+ * Builds TEST Stand files for tests (and as a sample for Claas until the tablet's own TEST file, R2, exists).
+ * The database is created from the Room schema JSON in app/schemas – the same tables the tablet has –
+ * and filled with TEST data only (CLAUDE.md: never real customer data).
+ */
+object TestStand {
+    val repoRoot: File = File(System.getProperty("kontor.repoRoot") ?: "..").canonicalFile
+    fun schemaJson(version: Int): JSONObject =
+        JSONObject(File(repoRoot, "app/schemas/de.chc.rechnung.data.AppDatabase/$version.json").readText())
+
+    const val PASSWORD = "TEST-Passwort-123"
+
+    /** Today of the fixture, so overdue/age logic is deterministic. */
+    val TODAY: LocalDate = LocalDate.of(2026, 12, 5)
+
+    fun createDb(file: File, version: Int = 24): Connection {
+        file.delete()
+        val c = DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}")
+        val db = schemaJson(version).getJSONObject("database")
+        c.createStatement().use { st ->
+            val entities = db.getJSONArray("entities")
+            for (i in 0 until entities.length()) {
+                val e = entities.getJSONObject(i)
+                val table = e.getString("tableName")
+                st.execute(e.getString("createSql").replace("\${TABLE_NAME}", table))
+                val idx = e.optJSONArray("indices")
+                for (j in 0 until (idx?.length() ?: 0)) st.execute(idx!!.getJSONObject(j).getString("createSql").replace("\${TABLE_NAME}", table))
+            }
+            val setup = db.getJSONArray("setupQueries")
+            for (i in 0 until setup.length()) st.execute(setup.getString(i))
+            st.execute("PRAGMA user_version = $version")
+        }
+        return c
+    }
+
+    /** Inserts an entity object (inverse of RowMapper). */
+    fun insert(c: Connection, row: Any) {
+        val type = row::class
+        val table = RowMapper.tableOf(type)
+        val existing = RowMapper.columnsIn(c, table)
+        if (existing.isEmpty()) return // table does not exist in an older schema
+        val props = type.members.associateBy { it.name }
+        // Like Room's autoGenerate: an id of 0 means "let SQLite assign one".
+        val params = type.primaryConstructor!!.parameters.filter { RowMapper.columnOf(it) in existing }
+            .filterNot { it.name == "id" && props["id"]!!.call(row) == 0L }
+        val values = params.map { p ->
+            val v = props[p.name]!!.call(row)
+            when (v) {
+                null -> null
+                is LocalDate -> v.toEpochDay()
+                is Boolean -> if (v) 1 else 0
+                is Enum<*> -> v.name
+                else -> v
+            }
+        }
+        val sql = "INSERT INTO `$table` (${params.joinToString { "`${RowMapper.columnOf(it)}`" }}) VALUES (${params.joinToString { "?" }})"
+        c.prepareStatement(sql).use { ps ->
+            values.forEachIndexed { i, v -> ps.setObject(i + 1, v) }
+            ps.executeUpdate()
+        }
+    }
+
+    fun settingsJson(kleinunternehmer: Boolean = true, datev: Boolean = true): String {
+        val o = JSONObject()
+        fun s(k: String, v: String) = o.put(k, JSONObject().put("t", "s").put("v", v))
+        fun b(k: String, v: Boolean) = o.put(k, JSONObject().put("t", "b").put("v", v))
+        s("businessName", "TEST Holzhandel Muster"); s("ownerName", "TEST Inhaber")
+        s("street", "Teststraße"); s("houseNumber", "1"); s("postalCode", "68519"); s("city", "Viernheim")
+        s("taxNumber", "000/000/00000"); s("iban", "DE02120300000000202051"); s("email", "test@example.invalid")
+        b("isKleinunternehmer", kleinunternehmer)
+        if (datev) { s("datev_beraterNr", "1001"); s("datev_mandantNr", "1") }
+        return o.toString()
+    }
+
+    fun samplePdf(title: String): ByteArray {
+        PDDocument().use { doc ->
+            val page = PDPage(PDRectangle.A4); doc.addPage(page)
+            PDPageContentStream(doc, page).use { cs ->
+                cs.beginText(); cs.setFont(PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 18f)
+                cs.newLineAtOffset(60f, 760f); cs.showText(title); cs.endText()
+            }
+            return ByteArrayOutputStream().also { doc.save(it) }.toByteArray()
+        }
+    }
+
+    val receiptJpeg: ByteArray by lazy {
+        val img = java.awt.image.BufferedImage(40, 60, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        ByteArrayOutputStream().also { javax.imageio.ImageIO.write(img, "jpg", it) }.toByteArray()
+    }
+
+    /** Fills a fresh schema-24 DB with a small, realistic TEST business. Returns the DB bytes. */
+    fun sampleDb(dir: File, version: Int = 24): ByteArray {
+        val f = File(dir, "sample.db")
+        createDb(f, version).use { c ->
+            insert(c, InvoiceTemplate(id = 1, name = "Komplette Rechnung", isDefault = true))
+            insert(c, UnitEntity(id = 1, label = "Raummeter", type = UnitType.values().first()))
+            insert(c, AttributeCategory(id = 1, name = "Holzart"))
+            insert(c, AttributeOption(id = 1, categoryId = 1, label = "Buche"))
+            insert(c, AttributeOption(id = 2, categoryId = 1, label = "Eiche"))
+            insert(c, Product(id = 1, name = "Brennholz Buche", unit = "Raummeter", defaultUnitPriceNet = 95.0, unitId = 1,
+                attributeValuesJson = AttributeJson.encode(mapOf(1L to AttributeValue.SelectOption(1)))))
+            insert(c, Product(id = 2, name = "Lieferung bis 10 km (frei)", unit = "pauschal", defaultUnitPriceNet = 0.0))
+            insert(c, Customer(id = 1, name = "TEST Maria Muster", street = "Waldweg", houseNumber = "3", postalCode = "68519", city = "Viernheim",
+                phone = "+49 6204 000000", email = "maria@example.invalid", customerNumber = "10001"))
+            insert(c, Customer(id = 2, name = "TEST Gasthaus Linde GmbH", street = "Marktplatz", houseNumber = "7", postalCode = "69469", city = "Weinheim",
+                taxStatus = CustomerTaxStatus.DOMESTIC_BUSINESS, customerNumber = "10002"))
+            insert(c, Customer(id = 3, name = "TEST Neukunde Entwurf", customerNumber = "10003", isDraft = true))
+            // Invoice 1: issued, paid. 2: issued, overdue with a reminder. 3: draft. 4: cancelled + 5: its Storno.
+            insert(c, Invoice(id = 1, invoiceNumber = "2026-001", customerId = 1, templateId = 1, invoiceDate = LocalDate.of(2026, 11, 3),
+                status = InvoiceStatus.FINALIZED, invoiceYear = 2026, invoiceSeq = 1, customerNumber = "10001"))
+            insert(c, InvoiceLineItem(invoiceId = 1, position = 1, description = "Brennholz Buche", quantity = 3.0, unit = "Raummeter",
+                unitPriceNet = 95.0, taxRateType = TaxRateType.REDUCED, attributeValuesJson = AttributeJson.encode(mapOf(1L to AttributeValue.SelectOption(1))), sourceProductId = 1))
+            insert(c, Payment(invoiceId = 1, amount = 285.0, date = LocalDate.of(2026, 11, 10), note = "bar"))
+            insert(c, Invoice(id = 2, invoiceNumber = "2026-002", customerId = 2, templateId = 1, invoiceDate = LocalDate.of(2026, 11, 5),
+                status = InvoiceStatus.FINALIZED, invoiceYear = 2026, invoiceSeq = 2, customerNumber = "10002", paymentType = PaymentType.TRANSFER))
+            insert(c, InvoiceLineItem(invoiceId = 2, position = 1, description = "Brennholz Eiche", quantity = 2.0, unit = "Raummeter", unitPriceNet = 110.0, taxRateType = TaxRateType.REDUCED))
+            insert(c, InvoiceLineItem(invoiceId = 2, position = 2, description = "Lieferung bis 25 km", quantity = 1.0, unit = "pauschal", unitPriceNet = 25.0, taxRateType = TaxRateType.REDUCED))
+            insert(c, Payment(invoiceId = 2, amount = 100.0, date = LocalDate.of(2026, 11, 20)))
+            insert(c, Reminder(invoiceId = 2, level = 1, date = LocalDate.of(2026, 11, 25), deadline = LocalDate.of(2026, 12, 5), openAmount = 145.0))
+            insert(c, Invoice(id = 3, customerId = 1, templateId = 1, invoiceDate = LocalDate.of(2026, 12, 1)))
+            insert(c, InvoiceLineItem(invoiceId = 3, position = 1, description = "Anzündholz", quantity = 5.0, unit = "Sack", unitPriceNet = 6.0, taxRateType = TaxRateType.REDUCED))
+            insert(c, Invoice(id = 4, invoiceNumber = "2026-003", customerId = 1, templateId = 1, invoiceDate = LocalDate.of(2026, 11, 12),
+                status = InvoiceStatus.CANCELLED, invoiceYear = 2026, invoiceSeq = 3, customerNumber = "10001"))
+            insert(c, InvoiceLineItem(invoiceId = 4, position = 1, description = "Brennholz Buche", quantity = 1.0, unit = "Raummeter", unitPriceNet = 95.0, taxRateType = TaxRateType.REDUCED))
+            insert(c, Invoice(id = 5, invoiceNumber = "2026-004", customerId = 1, templateId = 1, invoiceDate = LocalDate.of(2026, 11, 13),
+                status = InvoiceStatus.CANCELLED, invoiceYear = 2026, invoiceSeq = 4, customerNumber = "10001", cancelsInvoiceId = 4))
+            insert(c, InvoiceLineItem(invoiceId = 5, position = 1, description = "Brennholz Buche", quantity = -1.0, unit = "Raummeter", unitPriceNet = 95.0, taxRateType = TaxRateType.REDUCED))
+            insert(c, Invoice(id = 6, invoiceNumber = "Alt 2026-17", customerId = 2, templateId = 1, invoiceDate = LocalDate.of(2026, 6, 1),
+                status = InvoiceStatus.FINALIZED, isImported = true, importedGrossTotal = 420.0,
+                attachmentPath = "/data/user/0/de.chc.rechnung/files/imported/alt_17.jpg"))
+            insert(c, Payment(invoiceId = 6, amount = 420.0, date = LocalDate.of(2026, 6, 20)))
+            insert(c, Offer(id = 1, customerId = 2, offerDate = LocalDate.of(2026, 11, 28), validUntil = LocalDate.of(2026, 12, 9),
+                offerNumber = "AN-2026-001", offerYear = 2026, offerSeq = 1, kleinunternehmerAtIssue = true))
+            insert(c, OfferLineItem(offerId = 1, position = 1, description = "Brennholz Buche, 10 Raummeter", quantity = 10.0, unit = "Raummeter", unitPriceNet = 90.0, taxRateType = TaxRateType.REDUCED))
+            insert(c, Order(id = 1, customerId = 1, orderDate = LocalDate.of(2026, 12, 2), bestaetigtAt = LocalDate.of(2026, 12, 2),
+                deliveryNoteNumber = "LS-2026-001", deliveryNoteYear = 2026, deliveryNoteSeq = 1))
+            insert(c, OrderLineItem(orderId = 1, position = 1, description = "Brennholz Buche", quantity = 2.0, unit = "Raummeter", unitPriceNet = 95.0, taxRateType = TaxRateType.REDUCED))
+            insert(c, Expense(id = 1, date = LocalDate.of(2026, 11, 8), supplier = "TEST Tankstelle", gross = 80.5, category = "FUEL",
+                paidWith = PaidWith.CARD.name, fileName = "beleg_1.jpg", createdAt = 0))
+            insert(c, Expense(id = 2, date = LocalDate.of(2026, 11, 15), supplier = "TEST Baumarkt", gross = 23.9, category = "TOOLS", createdAt = 0))
+            insert(c, BankStatement(id = 1, year = 2026, month = 11, fileName = "kontoauszug_2026-11.pdf", addedAt = 0))
+            insert(c, ReceivedInvoice(id = 1, storedName = "1_TEST-RE-77.xml", originalName = "TEST-RE-77.xml", receivedAt = 0,
+                sellerName = "TEST Sägewerk GmbH", number = "TEST-RE-77", issueDate = LocalDate.of(2026, 11, 18), dueDate = LocalDate.of(2026, 12, 2),
+                grandTotal = 119.0, currency = "EUR", syntax = "CII", sourceKind = "XML"))
+        }
+        return f.readBytes().also { f.delete() }
+    }
+
+    /** PDFs of the issued documents, as the tablet's "Für den PC" export would add them (R1). */
+    fun pcEntries(): Map<String, ByteArray> {
+        val docs = listOf(
+            Triple("INVOICE", 1L, "2026-001"), Triple("INVOICE", 2L, "2026-002"), Triple("INVOICE", 4L, "2026-003"),
+            Triple("STORNO", 5L, "2026-004"), Triple("OFFER", 1L, "AN-2026-001"), Triple("DELIVERY_NOTE", 1L, "LS-2026-001"),
+            Triple("REMINDER", 1L, "Zahlungserinnerung 2026-002"),
+        )
+        val out = linkedMapOf<String, ByteArray>()
+        val list = org.json.JSONArray()
+        for ((type, id, number) in docs) {
+            val path = "pc/pdf/${type.lowercase()}-$id.pdf"
+            val pdf = samplePdf("TEST $type $number")
+            out[path] = pdf
+            list.put(JSONObject().put("type", type).put("id", id).put("number", number).put("file", path)
+                .put("sha256", MessageDigest.getInstance("SHA-256").digest(pdf).joinToString("") { "%02x".format(it) }).put("zugferd", type == "INVOICE"))
+        }
+        out["pc/index.json"] = JSONObject().put("pcExportVersion", 1).put("createdAt", "2026-12-05T18:40:00+01:00")
+            .put("deviceLabel", "Hauptgerät").put("seriesCode", "").put("appVersion", "0.9.7").put("dbVersion", 24)
+            .put("documents", list).toString(2).toByteArray()
+        return out
+    }
+
+    /** A complete Stand file. [encrypted] uses [PASSWORD]. */
+    fun standFile(
+        encrypted: Boolean = true, dbVersion: Int = 24, formatVersion: Int = 2, withPc: Boolean = true,
+        settings: String = settingsJson(), createdAt: String = "2026-12-05T18:40:00",
+    ): ByteArray {
+        val dir = Files.createTempDirectory("teststand").toFile()
+        val db = sampleDb(dir, dbVersion.coerceIn(22, 24))
+        dir.deleteRecursively()
+        val manifest = BackupManifest(formatVersion = formatVersion, createdAt = createdAt, appVersion = "0.9.7", dbVersion = dbVersion,
+            customers = 3, invoices = 6, finalizedInvoices = 5, lastInvoiceNumber = "2026-004", nextInvoiceSequence = 5, nextInvoiceYear = 2026)
+        val files = mapOf(
+            "belege/beleg_1.jpg" to receiptJpeg,
+            "belege/kontoauszug_2026-11.pdf" to samplePdf("TEST Kontoauszug 11/2026"),
+            "imported/alt_17.jpg" to receiptJpeg,
+            "received/1_TEST-RE-77.xml" to "<rsm:CrossIndustryInvoice xmlns:rsm=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\"/>".toByteArray(),
+        )
+        var zip = BackupArchive.write(BackupContents(manifest, db, settings, files, "{}"))
+        if (withPc) zip = addEntries(zip, pcEntries())
+        return if (encrypted) BackupArchive.encrypt(zip, PASSWORD) else zip
+    }
+
+    fun addEntries(zip: ByteArray, extra: Map<String, ByteArray>): ByteArray {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { z ->
+            ZipInputStream(ByteArrayInputStream(zip)).use { input ->
+                while (true) {
+                    val e = input.nextEntry ?: break
+                    z.putNextEntry(ZipEntry(e.name)); z.write(input.readBytes()); z.closeEntry()
+                }
+            }
+            for ((name, bytes) in extra) { z.putNextEntry(ZipEntry(name)); z.write(bytes); z.closeEntry() }
+        }
+        return out.toByteArray()
+    }
+}
