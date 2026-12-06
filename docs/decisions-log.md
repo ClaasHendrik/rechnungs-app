@@ -1367,3 +1367,8 @@ disruptive updates, so the next build is signed with the key that the Play Store
   slot, so tile + text are drawn into one drawable (`splash_icon.xml`, light/night) laid out inside the 192 dp circle
   (theme parent `Theme.SplashScreen`, no icon background). Text = DM Sans Medium outlines generated with fontTools –
   changing the wording means regenerating the paths. Tile ≈ 112 dp, text ≈ 13 dp on screen.
+- **Revision 2 (Claas):** caption +50 % (7.5 units ≈ 20 dp) in two lines "Kunden &" / "Rechnungen"; tile shrinks to
+  37 units (≈ 99 dp) so both fit the circle mask. Generator now in the repo: `tools/splash/make_splash_icon.py`
+  (`python3 tools/splash/make_splash_icon.py "Zeile 1" "Zeile 2"`, needs fonttools; asserts the fit).
+- **Open (Claas undecided): launcher label.** Currently "Rechnungen" (`app_name`). Claas leans against "Kontor" in
+  the label (modules are named by function/process, e.g. "Kunden & Rechnungen"; icon recognisable as Kontor).
