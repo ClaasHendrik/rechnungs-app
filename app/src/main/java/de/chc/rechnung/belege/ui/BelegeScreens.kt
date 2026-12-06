@@ -205,6 +205,10 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     var saving by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var kleinunternehmer by remember { mutableStateOf(true) }
+    // Level B item 3: exported receipts – corrections with a reason.
+    var corrections by remember { mutableStateOf<List<de.chc.rechnung.belege.ExpenseCorrection>>(emptyList()) }
+    var reasonFor by remember { mutableStateOf<List<Belege.Change>?>(null) }
+    var reason by remember { mutableStateOf("") }
 
     LaunchedEffect(id) {
         kleinunternehmer = app.settingsRepository.settingsFlow.first().isKleinunternehmer
@@ -212,6 +216,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             val e = app.database.expenseDao().getById(id)
             if (e != null) {
                 existing = e; date = e.date; supplier = e.supplier; receiptNumber = e.receiptNumber
+                corrections = app.database.expenseDao().corrections(e.id)
                 amountText = "%.2f".format(Locale.GERMANY, e.gross); rate = e.taxRate; category = e.categoryEnum
                 paidWith = e.paidWithEnum; note = e.note
                 preview = e.fileName?.let { name ->
@@ -228,7 +233,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
         TopAppBar(
             title = { Text(if (id == 0L) "Beleg erfassen" else "Beleg") },
             navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
-            actions = { if (id != 0L) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Beleg löschen") } },
+            actions = { if (id != 0L && existing?.exportedAt == null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Beleg löschen") } },
         )
     }) { padding ->
         if (!loaded) return@Scaffold
@@ -236,6 +241,27 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            existing?.exportedAt?.let { at ->
+                val day = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Schon an den Steuerberater gegeben (${day.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))})", fontWeight = FontWeight.Bold)
+                        Text("Sie können den Beleg noch ändern. Jede Änderung an Datum, Lieferant, Betrag, MwSt., Kategorie, Zahlart, " +
+                            "Belegnummer oder Foto wird mit einer kurzen Begründung festgehalten – der alte Wert bleibt sichtbar. " +
+                            "Löschen ist nicht mehr möglich. Die Notiz können Sie frei ändern.", style = MaterialTheme.typography.bodySmall)
+                        if (corrections.isNotEmpty()) {
+                            Text("Bisherige Korrekturen:", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
+                            val fmt = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+                            corrections.forEach { c ->
+                                val whenText = java.time.Instant.ofEpochMilli(c.at).atZone(java.time.ZoneId.systemDefault()).format(fmt)
+                                val label = Belege.fieldLabel(c.field)
+                                val values = if (c.field == "fileName") "neues Foto/neue Datei" else "${c.oldValue} → ${c.newValue}"
+                                Text("$whenText · $label: $values · „${c.reason}“", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
             AttachmentCard(
                 "Foto oder PDF des Belegs", preview, message,
                 onAttachment = { a, bmp -> attachment = a; preview = bmp; message = null },
@@ -275,7 +301,10 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                             taxRate = rate, category = category.name, paidWith = paidWith.name, note = note.trim())
                         runCatching { Belege.saveExpense(app, e, attachment) }
                             .onSuccess { onDone() }
-                            .onFailure { message = "Speichern fehlgeschlagen: ${it.message}"; saving = false }
+                            .onFailure {
+                                if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else message = "Speichern fehlgeschlagen: ${it.message}"
+                                saving = false
+                            }
                     }
                 },
                 enabled = canSave, modifier = Modifier.fillMaxWidth()
@@ -283,11 +312,38 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             if (preview == null) Text("Tipp: Mit Foto sieht der Steuerberater den Beleg direkt – sonst fragt er nach.", style = MaterialTheme.typography.bodySmall)
         }
     }
+    reasonFor?.let { changes ->
+        AlertDialog(
+            onDismissRequest = { reasonFor = null },
+            title = { Text("Korrektur begründen") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Dieser Beleg ist schon beim Steuerberater. Die Änderung wird mit Begründung festgehalten:", style = MaterialTheme.typography.bodySmall)
+                    changes.forEach { c -> Text("${c.label}: ${c.old} → ${c.new}", style = MaterialTheme.typography.bodySmall) }
+                    OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Grund (z. B. Tippfehler beim Betrag)") }, modifier = Modifier.fillMaxWidth())
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = reason.isNotBlank(), onClick = {
+                    reasonFor = null; saving = true
+                    scope.launch {
+                        val base = existing!!
+                        val e = base.copy(date = date, supplier = supplier.trim(), receiptNumber = receiptNumber.trim(), gross = amount ?: 0.0,
+                            taxRate = rate, category = category.name, paidWith = paidWith.name, note = note.trim())
+                        runCatching { Belege.saveExpense(app, e, attachment, reason) }
+                            .onSuccess { onDone() }
+                            .onFailure { message = "Speichern fehlgeschlagen: ${it.message}"; saving = false }
+                    }
+                }) { Text("Korrektur speichern") }
+            },
+            dismissButton = { TextButton(onClick = { reasonFor = null }) { Text("Abbrechen") } },
+        )
+    }
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         title = { Text("Beleg löschen?") },
         text = { Text("Der Beleg und sein Foto werden aus der App entfernt. Das Papieroriginal bleibt davon unberührt.") },
-        confirmButton = { TextButton(onClick = { confirmDelete = false; scope.launch { Belege.deleteExpense(app, id); onDone() } }) { Text("Löschen") } },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id) }.onSuccess { onDone() }.onFailure { message = it.message } } }) { Text("Löschen") } },
         dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } },
     )
 }

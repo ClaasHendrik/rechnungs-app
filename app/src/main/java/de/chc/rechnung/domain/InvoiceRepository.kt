@@ -46,7 +46,9 @@ class InvoiceRepository(
                 val stored = db.invoiceDao().getById(invoice.id)
                 check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
             }
-            val returned = db.invoiceDao().upsert(invoice)
+            // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
+            val stored = if (invoice.id != 0L) db.invoiceDao().getById(invoice.id) else null
+            val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.
             val id = if (invoice.id != 0L) invoice.id else returned
@@ -155,6 +157,7 @@ class InvoiceRepository(
             val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
             val stornoInvoice = original.copy(
                 id = 0,
+                internalNote = "", // Level B: an internal note belongs to its own document, never copied
                 invoiceNumber = InvoiceNumbers.format(year, seq, series),
                 invoiceYear = year,
                 invoiceSeq = seq,
@@ -222,6 +225,7 @@ class InvoiceRepository(
         val source = db.invoiceDao().getWithLineItems(sourceInvoiceId) ?: return null
         val draft = source.invoice.copy(
             id = 0,
+            internalNote = "", // Level B: an internal note belongs to its own document, never copied
             invoiceNumber = null,
             invoiceYear = null,
             invoiceSeq = null,

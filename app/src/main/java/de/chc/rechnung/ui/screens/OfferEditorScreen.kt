@@ -244,6 +244,11 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             Text("Gesamt: ${eurFmtOffer.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
 
             OutlinedTextField(value = notes, onValueChange = { notes = it }, enabled = !locked, label = { Text("Bedingungen / Hinweise") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            if (savedId != 0L) de.chc.rechnung.ui.components.InternalNoteCard(
+                key = savedId,
+                load = { app.database.offerDao().getById(savedId)?.internalNote.orEmpty() },
+                save = { app.database.offerDao().setInternalNote(savedId, it) }
+            )
             OutlinedTextField(value = closingText, onValueChange = { closingText = it }, enabled = !locked, label = { Text("Schlusstext") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
 
             Spacer(Modifier.height(8.dp))

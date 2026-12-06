@@ -95,7 +95,9 @@ class OfferRepository(
     suspend fun saveDraft(offer: Offer, lineItems: List<OfferLineItem>): Long = db.withTransaction {
         if (offer.id != 0L) check(db.offerDao().getById(offer.id)?.isDraft != false) { "Only a draft offer can be edited" }
         check(offer.isDraft) { "Only a draft offer can be edited" }
-        val returned = db.offerDao().upsert(offer)
+        // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
+        val stored = if (offer.id != 0L) db.offerDao().getById(offer.id) else null
+        val returned = db.offerDao().upsert(offer.copy(internalNote = stored?.internalNote ?: ""))
         val id = if (offer.id != 0L) offer.id else returned
         db.offerLineItemDao().deleteForOffer(id)
         db.offerLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(offerId = id, position = index) })
@@ -147,6 +149,7 @@ class OfferRepository(
         val fresh = newDraft(source.offer.customerId, today)
         val copy = source.offer.copy(
             id = 0, offerDate = today, validUntil = fresh.validUntil,
+            internalNote = "", // Level B: an internal note belongs to its own document, never copied
             offerNumber = null, offerYear = null, offerSeq = null, numberSeries = "", kleinunternehmerAtIssue = null,
             acceptedAt = null, rejectedAt = null, invoiceId = null
         )

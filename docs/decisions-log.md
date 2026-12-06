@@ -1417,3 +1417,35 @@ disruptive updates, so the next build is signed with the key that the Play Store
   backup-format or settings-key change. Desktop also reads `ui_font` (STANDARD/LEGIBLE).
 - **Fixture step 1:** `app/src/test/resources/pc-fixture/` (generator `pc/PcFixtureGenerator.kt`, placeholder PDFs).
   Step 2: a real TEST Stand made by Claas on a tablet with 720.
+
+## 06.12.2026 · Level B items 1–3 on the tablet (Claas: Go) → schema 25, for build 721
+
+Desktop request `CHC-KON-Anfrage-Android-Level-B-261206-v2` items 1–3. Items 4–8 (applying the change file, conflict
+dialog, PC customers, log merge) wait for the desktop session's change-file format.
+
+- **Contract change – DB schema 24 → 25** (`MIGRATION_24_25`, `data/ChangeStamps.kt`):
+  - `customers`, `expenses`: `rev` INTEGER (0 = untouched since stamps exist), `changedAt` INTEGER (epoch ms UTC),
+    `changedBy` TEXT (device id).
+  - `invoices`, `offers`, `orders`: `internalNote` TEXT plus `internalNoteRev` / `internalNoteChangedAt` /
+    `internalNoteChangedBy`.
+  - `expenses.exportedAt` INTEGER NULL (first tax-advisor export that contained the receipt).
+  - New tables `device_info` (one row id 1: `deviceId` of the writing installation, `writingAs` while applying another
+    device's changes) and `expense_corrections` (expenseId, field, oldValue, newValue, at, device, reason).
+- **Stamps are kept by SQLite triggers** (`stamp_*`), not by Kotlin code, so every write path is covered. Triggers:
+  insert → rev + 1; tracked content changed → rev + 1, now, device; same content with stale stamps → stamps restored.
+  Android's SQLite runs triggers recursively; the "restore" trigger only fires for `NEW.rev <= OLD.rev`, so it never
+  undoes the triggers' own updates (found by the tests). Triggers are recreated on every open, so a restored backup always has them.
+- **Device id:** `android-` + 8 hex, kept in SharedPreferences (never in a backup), written to `device_info` on every
+  open, so a restored backup gets the local id.
+- **Internal notes:** card „Interne Notiz“ on invoice view, offer and order editor; editable on finalised documents
+  (via `setInternalNote` only – editor saves keep the stored note); never copied (duplicate, Storno, cancel-and-copy);
+  never in PDF, ZUGFeRD, CSV, DATEV; cleared in the anonymised support copy.
+- **Receipt lock (Claas: after the tax-advisor export; to confirm with the tax advisor):** the export sets
+  `exportedAt`. After that, changes to date, supplier, amount, VAT rate, category, paid-with, receipt number or the
+  photo/file need a short reason and are logged in `expense_corrections`; the old photo is kept; deleting is refused
+  (practice data excepted). The note stays free. The next export adds `Belege_Korrekturen.csv`.
+  **Flag:** this goes beyond common small-business apps (most let you edit freely) – it is the GoBD-safe reading.
+- **R3 signature notes (desktop compiles these files):** `Entities.kt` (new fields on Customer, Invoice, Order, Offer;
+  new `DeviceInfo`), `belege/BelegeModels.kt` (new Expense fields, new `ExpenseCorrection`, ExpenseDao gained queries
+  incl. a fully-qualified `@androidx.room.Insert`), `Daos.kt` (`setInternalNote` on Invoice/Order/OfferDao),
+  `AppDatabase` now version 25 with `ChangeStamps.callback`. No backup-format or settings-key change.

@@ -110,8 +110,10 @@ class OrderRepository(
         val kept = stored?.let { old ->
             order.copy(deliveryNoteNumber = old.deliveryNoteNumber, deliveryNoteYear = old.deliveryNoteYear,
                 deliveryNoteSeq = old.deliveryNoteSeq, deliveryNoteSeries = old.deliveryNoteSeries,
-                cancelledAt = old.cancelledAt)
-        } ?: order
+                cancelledAt = old.cancelledAt,
+                // Level B: the internal note is changed only through setInternalNote.
+                internalNote = old.internalNote)
+        } ?: order.copy(internalNote = "")
         val returned = db.orderDao().upsert(kept)
         val id = if (order.id != 0L) order.id else returned
         db.orderLineItemDao().deleteForOrder(id)
@@ -137,6 +139,7 @@ class OrderRepository(
             db.orderDao().upsert(order.copy(cancelledAt = order.cancelledAt ?: today, invoiceId = if (removed) null else order.invoiceId))
             val copy = order.copy(
                 id = 0, orderDate = today, bestaetigtAt = null, unterwegsAt = null, geliefertAt = null, cancelledAt = null,
+                internalNote = "", // Level B: an internal note belongs to its own document, never copied
                 invoiceId = null, deliveryNoteNumber = null, deliveryNoteYear = null, deliveryNoteSeq = null, deliveryNoteSeries = ""
             )
             val newId = db.orderDao().upsert(copy)

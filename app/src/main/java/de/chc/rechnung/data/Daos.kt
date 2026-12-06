@@ -96,6 +96,10 @@ data class InvoiceWithLineItems(
 
 @Dao
 interface InvoiceDao {
+    /** Level B: internal note – the only way it changes (also on finalised documents). Stamps follow by trigger. */
+    @Query("UPDATE invoices SET internalNote = :note WHERE id = :id")
+    suspend fun setInternalNote(id: Long, note: String)
+
 
     @Query("SELECT * FROM invoices ORDER BY invoiceDate DESC, COALESCE(invoiceYear, 0) DESC, COALESCE(invoiceSeq, 0) DESC, id DESC")
     fun observeAll(): Flow<List<Invoice>>
@@ -192,6 +196,10 @@ data class OrderWithLineItems(
 
 @Dao
 interface OrderDao {
+    /** Level B: internal note – the only way it changes (also on finalised documents). Stamps follow by trigger. */
+    @Query("UPDATE orders SET internalNote = :note WHERE id = :id")
+    suspend fun setInternalNote(id: Long, note: String)
+
     @Query("SELECT * FROM orders ORDER BY orderDate DESC, id DESC")
     fun observeAll(): Flow<List<Order>>
 
@@ -242,6 +250,10 @@ data class OfferWithLineItems(
 
 @Dao
 interface OfferDao {
+    /** Level B: internal note – the only way it changes (also on finalised documents). Stamps follow by trigger. */
+    @Query("UPDATE offers SET internalNote = :note WHERE id = :id")
+    suspend fun setInternalNote(id: Long, note: String)
+
     @Query("SELECT * FROM offers ORDER BY offerDate DESC, id DESC")
     fun observeAll(): Flow<List<Offer>>
 

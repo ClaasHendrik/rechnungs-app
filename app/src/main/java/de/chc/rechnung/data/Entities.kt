@@ -51,7 +51,11 @@ data class Customer(
      * invoices, offers or orders until it is completed and saved normally (Claas 05.12.2026).
      */
     @ColumnInfo(defaultValue = "0")
-    val isDraft: Boolean = false
+    val isDraft: Boolean = false,
+    // Level B change stamps (schema 25) – maintained by SQLite triggers (data/ChangeStamps.kt), never set by hand.
+    @ColumnInfo(defaultValue = "0") val rev: Int = 0,
+    @ColumnInfo(defaultValue = "0") val changedAt: Long = 0,
+    @ColumnInfo(defaultValue = "") val changedBy: String = ""
 ) {
     /** "Hauptstraße 1" – street and house number for printing. */
     val streetLine: String get() = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
@@ -231,7 +235,13 @@ data class Invoice(
      * an option would otherwise change how an issued invoice reprints. Null for drafts and
      * for invoices finalized before this field existed (live read, as before).
      */
-    val attributeSnapshotJson: String? = null
+    val attributeSnapshotJson: String? = null,
+    /** Level B (schema 25): internal note – never printed, never in PDF/ZUGFeRD/CSV/DATEV; editable after finalising. */
+    @ColumnInfo(defaultValue = "") val internalNote: String = "",
+    // Change stamps of [internalNote] – maintained by SQLite triggers (data/ChangeStamps.kt).
+    @ColumnInfo(defaultValue = "0") val internalNoteRev: Int = 0,
+    @ColumnInfo(defaultValue = "0") val internalNoteChangedAt: Long = 0,
+    @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = ""
 ) {
     val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
 }
@@ -333,7 +343,13 @@ data class Order(
     val deliveryNoteNumber: String? = null,
     val deliveryNoteYear: Int? = null,
     val deliveryNoteSeq: Int? = null,
-    val deliveryNoteSeries: String = ""
+    val deliveryNoteSeries: String = "",
+    /** Level B (schema 25): internal note – never printed, never in PDF/ZUGFeRD/CSV/DATEV; editable after finalising. */
+    @ColumnInfo(defaultValue = "") val internalNote: String = "",
+    // Change stamps of [internalNote] – maintained by SQLite triggers (data/ChangeStamps.kt).
+    @ColumnInfo(defaultValue = "0") val internalNoteRev: Int = 0,
+    @ColumnInfo(defaultValue = "0") val internalNoteChangedAt: Long = 0,
+    @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = ""
 ) {
     val isCancelled: Boolean get() = cancelledAt != null
 
@@ -416,7 +432,13 @@ data class Offer(
     /** The draft invoice created by "In Rechnung umwandeln"; null until converted. */
     val invoiceId: Long? = null,
     /** 0.9.3: § 19 status frozen when the offer is finished (like invoices); null for drafts and older offers (read live). */
-    val kleinunternehmerAtIssue: Boolean? = null
+    val kleinunternehmerAtIssue: Boolean? = null,
+    /** Level B (schema 25): internal note – never printed, never in PDF/ZUGFeRD/CSV/DATEV; editable after finalising. */
+    @ColumnInfo(defaultValue = "") val internalNote: String = "",
+    // Change stamps of [internalNote] – maintained by SQLite triggers (data/ChangeStamps.kt).
+    @ColumnInfo(defaultValue = "0") val internalNoteRev: Int = 0,
+    @ColumnInfo(defaultValue = "0") val internalNoteChangedAt: Long = 0,
+    @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = ""
 ) {
     val isDraft: Boolean get() = offerNumber == null
 
@@ -452,4 +474,16 @@ data class OfferLineItem(
     @ColumnInfo(defaultValue = "'{}'")
     val attributeValuesJson: String = "{}",
     val sourceProductId: Long? = null
+)
+
+/**
+ * Level B (schema 25): one row (id 1) naming the device that writes to this database. Rewritten on every open from
+ * this installation's own id ([ChangeStamps.deviceId]), so a restored backup never keeps the other device's id.
+ * [writingAs] is set while changes from another device (the PC's change file) are applied, so the stamps name it.
+ */
+@Entity(tableName = "device_info")
+data class DeviceInfo(
+    @PrimaryKey val id: Int = 1,
+    val deviceId: String,
+    val writingAs: String? = null
 )

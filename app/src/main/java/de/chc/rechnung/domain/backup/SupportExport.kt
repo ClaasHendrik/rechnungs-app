@@ -50,6 +50,12 @@ object SupportExport {
     fun anonymize(db: SQLiteDatabase) {
         // Overwrite old values on disk too, then compact - deleted text must not linger in free pages.
         db.rawQuery("PRAGMA secure_delete = ON", null).use { it.moveToFirst() }
+        // Level B: drop the change-stamp triggers in this copy, so anonymising stamps nothing and the stamps can be
+        // cleared below (the app recreates the triggers whenever it opens a database).
+        db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'stamp_%'", null).use { c ->
+            val names = buildList { while (c.moveToNext()) add(c.getString(0)) }
+            names.forEach { db.execSQL("DROP TRIGGER IF EXISTS `$it`") }
+        }
         db.execSQL(
             "UPDATE customers SET name = 'Kunde ' || id, street = 'Musterstraße', houseNumber = CAST(id AS TEXT), " +
                 "postalCode = '00000', city = 'Musterstadt', email = '', phone = '', vatId = CASE WHEN vatId = '' THEN '' ELSE 'XX000000000' END, notes = ''"
@@ -66,6 +72,13 @@ object SupportExport {
         // 0.9.6 receipts / bank statements: supplier names and notes out, files are never part of the support copy anyway.
         runCatching { db.execSQL("UPDATE expenses SET supplier = 'Lieferant ' || id, receiptNumber = '', note = '', fileName = NULL") }
         runCatching { db.execSQL("UPDATE bank_statements SET accountLabel = 'Konto', fileName = 'entfernt'") }
+        // Level B (schema 25): internal notes, correction texts and device ids out (stamp triggers were dropped above).
+        runCatching {
+            for (t in listOf("invoices", "orders", "offers")) db.execSQL("UPDATE $t SET internalNote = '', internalNoteChangedBy = CASE WHEN internalNoteChangedBy = '' THEN '' ELSE 'Gerät' END")
+            for (t in listOf("customers", "expenses")) db.execSQL("UPDATE $t SET changedBy = CASE WHEN changedBy = '' THEN '' ELSE 'Gerät' END")
+            db.execSQL("UPDATE expense_corrections SET oldValue = '', newValue = '', reason = '', device = 'Gerät'")
+            db.execSQL("UPDATE device_info SET deviceId = 'Gerät', writingAs = NULL")
+        }
         db.execSQL("VACUUM")
     }
 }

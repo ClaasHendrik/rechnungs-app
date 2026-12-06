@@ -299,6 +299,11 @@ fun InvoicePreviewScreen(
                             hints.forEach { h -> de.chc.rechnung.ui.components.StatusLabel(h, de.chc.rechnung.ui.components.StatusKind.WARNING) }
                         }
                     }
+                    de.chc.rechnung.ui.components.InternalNoteCard(
+                        key = invoiceId,
+                        load = { app.database.invoiceDao().getById(invoiceId)?.internalNote.orEmpty() },
+                        save = { app.database.invoiceDao().setInternalNote(invoiceId, it) }
+                    )
                     if (!screenshotMode) {
                         Text(
                             "Layout: $templateName · Weitergeben: ⋮ → „Als PDF speichern“ oder Teilen-Symbol oben.",

@@ -287,6 +287,11 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             Text("Gesamt: ${eurFmtOrder.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
 
             OutlinedTextField(value = notes, onValueChange = { notes = it }, enabled = !fixed, label = { Text("Notizen") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            if (savedId != 0L) de.chc.rechnung.ui.components.InternalNoteCard(
+                key = savedId,
+                load = { app.database.orderDao().getById(savedId)?.internalNote.orEmpty() },
+                save = { app.database.orderDao().setInternalNote(savedId, it) }
+            )
 
             if (savedId != 0L) {
                 HorizontalDivider()

@@ -42,22 +42,74 @@ object Belege {
         return name
     }
 
-    /** Saves [e]; a new [attachment] replaces the previous file. Returns the id. */
-    suspend fun saveExpense(app: RechnungApp, e: Expense, attachment: Attachment?): Long = withContext(Dispatchers.IO) {
+    /** One changed booking field of an exported receipt. */
+    data class Change(val field: String, val label: String, val old: String, val new: String)
+
+    /** Thrown when an exported receipt's booking fields change without a reason; the screen asks for one and saves again. */
+    class ReasonRequired(val changes: List<Change>) : Exception("Für diese Änderung ist eine kurze Begründung nötig.")
+
+    /** Thrown when deleting an exported receipt. */
+    class Locked(message: String) : Exception(message)
+
+    private val dmy = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+    fun fieldLabel(field: String) = when (field) {
+        "date" -> "Datum"; "supplier" -> "Lieferant"; "gross" -> "Betrag"; "taxRate" -> "MwSt.-Satz"; "category" -> "Kategorie"
+        "paidWith" -> "Bezahlt mit"; "receiptNumber" -> "Belegnummer"; "fileName" -> "Foto/Datei"; else -> field
+    }
+
+    /** Booking fields (Level B item 3): what the tax advisor received. The note is not one of them. */
+    fun bookingChanges(old: Expense, new: Expense): List<Change> = buildList {
+        fun add(field: String, label: String, a: String, b: String) { if (a != b) add(Change(field, label, a, b)) }
+        add("date", "Datum", old.date.format(dmy), new.date.format(dmy))
+        add("supplier", "Lieferant", old.supplier, new.supplier)
+        add("gross", "Betrag", "%.2f €".format(java.util.Locale.GERMANY, old.gross), "%.2f €".format(java.util.Locale.GERMANY, new.gross))
+        add("taxRate", "MwSt.-Satz", "${(old.taxRate.rate * 100).toInt()} %", "${(new.taxRate.rate * 100).toInt()} %")
+        add("category", "Kategorie", old.categoryEnum.label, new.categoryEnum.label)
+        add("paidWith", "Bezahlt mit", old.paidWithEnum.label, new.paidWithEnum.label)
+        add("receiptNumber", "Belegnummer", old.receiptNumber, new.receiptNumber)
+    }
+
+    /**
+     * Saves [e]; a new [attachment] replaces the previous file. Returns the id.
+     * Level B: once the receipt was exported ([Expense.exportedAt]), changed booking fields and a new photo/file need a
+     * [reason] ([ReasonRequired] otherwise) and are logged as [ExpenseCorrection]s; the old photo/file is then kept.
+     */
+    suspend fun saveExpense(app: RechnungApp, e: Expense, attachment: Attachment?, reason: String? = null): Long = withContext(Dispatchers.IO) {
         val dao = app.database.expenseDao()
-        val id = dao.upsert(e).let { if (e.id != 0L) e.id else it }
+        val before = if (e.id != 0L) dao.getById(e.id) else null
+        val locked = before?.exportedAt != null
+        val changes = if (!locked) emptyList() else bookingChanges(before!!, e) +
+            listOfNotNull(attachment?.let { Change("fileName", "Foto/Datei", before.fileName ?: "keine", "neue Datei") })
+        if (changes.isNotEmpty() && reason.isNullOrBlank()) throw ReasonRequired(changes)
+        // The export mark is never undone by a stale copy from the screen.
+        val id = dao.upsert(if (before != null) e.copy(exportedAt = before.exportedAt) else e).let { if (e.id != 0L) e.id else it }
+        var newFile: String? = null
         if (attachment != null) {
             val old = dao.getById(id)?.fileName
             val name = store(app, "beleg_${id}_${System.currentTimeMillis()}", attachment)
             dao.upsert(dao.getById(id)!!.copy(fileName = name))
-            if (old != null && old != name) file(app, old).delete()
+            // An exported receipt keeps its original file (the tax advisor has it); otherwise the old one goes.
+            if (old != null && old != name && !locked) file(app, old).delete()
+            newFile = name
+        }
+        if (changes.isNotEmpty()) {
+            val now = System.currentTimeMillis()
+            val device = de.chc.rechnung.data.ChangeStamps.deviceId(app)
+            for (c in changes) dao.insertCorrection(ExpenseCorrection(expenseId = id, field = c.field, oldValue = c.old,
+                newValue = if (c.field == "fileName") newFile ?: c.new else c.new, at = now, device = device, reason = reason!!.trim()))
         }
         id
     }
 
-    suspend fun deleteExpense(app: RechnungApp, id: Long) = withContext(Dispatchers.IO) {
+    /** Deletes a receipt and its file. An exported receipt can't be deleted ([Locked]) – except practice data ([force]). */
+    suspend fun deleteExpense(app: RechnungApp, id: Long, force: Boolean = false) = withContext(Dispatchers.IO) {
         val dao = app.database.expenseDao()
-        dao.getById(id)?.fileName?.let { file(app, it).delete() }
+        val e = dao.getById(id) ?: return@withContext
+        if (e.exportedAt != null && !force) throw Locked("Dieser Beleg wurde schon an den Steuerberater gegeben und kann nicht gelöscht werden. Ändern Sie ihn stattdessen – die Änderung wird mit Begründung festgehalten.")
+        e.fileName?.let { file(app, it).delete() }
+        if (force) dao.corrections(id).mapNotNull { c -> c.oldValue.takeIf { c.field == "fileName" } }.forEach { file(app, it).delete() }
+        dao.deleteCorrections(id)
         dao.delete(id)
     }
 
@@ -106,6 +158,20 @@ object Belege {
     private fun text(s: String): String {
         val safe = if (s.isNotEmpty() && s[0] in "=+-@") "'$s" else s
         return if (safe.any { it == ';' || it == '"' || it == '\n' || it == '\r' }) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
+    }
+
+    /** Level B: corrections made after an export – so the tax advisor sees what changed since he got the receipt. */
+    fun correctionsCsv(list: List<Expense>, corrections: List<ExpenseCorrection>): String = buildString {
+        val byId = list.associateBy { it.id }
+        val tFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+        append("Korrigiert am;Beleg (Datum);Lieferant;Feld;Alter Wert;Neuer Wert;Grund;Gerät\r\n")
+        for (c in corrections) {
+            val e = byId[c.expenseId] ?: continue
+            append(listOf(
+                java.time.Instant.ofEpochMilli(c.at).atZone(java.time.ZoneId.systemDefault()).format(tFmt), e.date.format(dFmt), text(e.supplier),
+                text(fieldLabel(c.field)), text(c.oldValue), text(c.newValue), text(c.reason), text(c.device),
+            ).joinToString(";")).append("\r\n")
+        }
     }
 
     fun expensesCsv(list: List<Expense>): String = buildString {

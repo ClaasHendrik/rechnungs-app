@@ -203,4 +203,19 @@ class MigrationTest {
         db.query("SELECT COUNT(*) FROM expenses").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
         db.query("SELECT COUNT(*) FROM bank_statements").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
+
+    @Test fun migrate24To25() {
+        helper.createDatabase("m16.db", 24).apply {
+            execSQL("INSERT INTO customers (name, street, houseNumber, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes, customerNumber, buyerReference, noHouseNumber, isDraft) VALUES ('TEST Alt', '', '', '', '', 'DE', '', '', '', 'DOMESTIC_PRIVATE', 1, '', '10001', '', 0, 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m16.db", 25, true, de.chc.rechnung.data.MIGRATION_24_25)
+        // Existing rows start at rev 0; the triggers exist and stamp the first change.
+        db.query("SELECT rev FROM customers").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+        db.execSQL("INSERT INTO device_info (id, deviceId) VALUES (1, 'android-test')")
+        db.execSQL("UPDATE customers SET phone = '+49 1' WHERE name = 'TEST Alt'")
+        db.query("SELECT rev, changedBy, changedAt > 0 FROM customers").use { c ->
+            c.moveToFirst(); assertEquals(1, c.getInt(0)); assertEquals("android-test", c.getString(1)); assertEquals(1, c.getInt(2))
+        }
+    }
 }

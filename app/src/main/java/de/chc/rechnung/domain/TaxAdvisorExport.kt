@@ -289,6 +289,7 @@ object TaxAdvisorExport {
             AttributeFormatter.describe(li.description, summary)
         }
         val bom = "﻿"
+        var exportedReceipts = emptyList<Long>()
         withContext(Dispatchers.IO) {
             ZipOutputStream(out.outputStream().buffered()).use { zip ->
                 fun put(name: String, data: ByteArray) { zip.putNextEntry(ZipEntry(name)); zip.write(data); zip.closeEntry() }
@@ -305,6 +306,9 @@ object TaxAdvisorExport {
                 if (datev.files.isNotEmpty()) put("DATEV/Liesmich_DATEV.txt", DatevExport.readme(datevSettings, datev).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
                 // 0.9.6: receipts and bank statements ("Belege & Ausgaben").
                 if (belege.expenses.isNotEmpty()) putText("Belege.csv", de.chc.rechnung.belege.Belege.expensesCsv(belege.expenses))
+                exportedReceipts = belege.expenses.map { it.id }
+                val corrections = app.database.expenseDao().allCorrections().filter { c -> belege.expenses.any { it.id == c.expenseId } }
+                if (corrections.isNotEmpty()) putText("Belege_Korrekturen.csv", de.chc.rechnung.belege.Belege.correctionsCsv(belege.expenses, corrections))
                 for (e in belege.expenses) {
                     val f = e.fileName?.let(belege.fileFor) ?: continue
                     if (f.exists()) put(de.chc.rechnung.belege.Belege.exportName(e), f.readBytes())
@@ -344,6 +348,8 @@ object TaxAdvisorExport {
                     }
                 }
             }
+            // Level B (schema 25): receipts that went out are locked – booking fields change only as a documented correction.
+            if (exportedReceipts.isNotEmpty()) app.database.expenseDao().markExported(exportedReceipts, System.currentTimeMillis())
         }
     }
 
