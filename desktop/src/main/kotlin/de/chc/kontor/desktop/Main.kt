@@ -84,7 +84,12 @@ fun main() {
         Window(
             onCloseRequest = ::exitApplication, state = win, title = "Kontor für Windows ${BuildInfo.VERSION}", icon = icon,
             onPreviewKeyEvent = { e ->
-                if (e.type != KeyEventType.KeyDown || !e.isCtrlPressed) false
+                if (e.type != KeyEventType.KeyDown) false
+                else if (!e.isCtrlPressed) when (e.key) {
+                    Key.DirectionDown -> state.moveSelection(1)
+                    Key.DirectionUp -> state.moveSelection(-1)
+                    else -> false
+                }
                 else when (e.key) {
                     Key.O -> { platform.pickStandFile()?.let(state::pick); true }
                     Key.F -> { state.searchRequest++; true }

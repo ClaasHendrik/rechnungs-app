@@ -7,7 +7,7 @@ plugins {
 }
 
 /** Own version counter for Windows builds (D-W5): bump on every build handed over. */
-val kontorDesktopVersion = "0.1.0"
+val kontorDesktopVersion = "0.2.0"
 
 group = "de.chc.kontor"
 version = kontorDesktopVersion

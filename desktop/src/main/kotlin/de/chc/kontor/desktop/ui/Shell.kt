@@ -210,7 +210,7 @@ fun MainScreen(state: AppState, platform: Platform) {
         NavigationRail(Modifier.fillMaxHeight().width(112.dp), containerColor = K.colors.card) {
             Spacer(Modifier.height(8.dp))
             for (a in Area.entries) NavigationRailItem(
-                selected = state.area == a, onClick = { state.area = a },
+                selected = state.area == a, onClick = { state.listNav = null; state.area = a },
                 icon = { Box { Icon(a.icon(), null); a.dot()?.let { c -> Box(Modifier.align(Alignment.TopEnd).padding(start = 18.dp)) { Dot(c) } } } },
                 label = { Text(a.label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, maxLines = 2) },
                 colors = NavigationRailItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.secondaryContainer),
@@ -220,6 +220,7 @@ fun MainScreen(state: AppState, platform: Platform) {
         Column(Modifier.fillMaxSize()) {
             DataAgeBand(state, platform)
             Box(Modifier.fillMaxSize().padding(20.dp)) {
+                if (state.area in setOf(Area.HOME, Area.PAYMENTS, Area.PRODUCTS, Area.EXPORT)) state.listNav = null
                 when (state.area) {
                     Area.HOME -> HomeScreen(state)
                     Area.INVOICES -> InvoicesScreen(state, platform)
@@ -268,7 +269,7 @@ fun FontMenu(state: AppState) {
     Box {
         TextButton({ open = true }) {
             Icon(Icons.Outlined.TextFields, null); Spacer(Modifier.width(4.dp))
-            Text(if (state.legible) "Schrift: gut lesbar" else "Schrift: Standard")
+            Text("Ansicht")
         }
         androidx.compose.material3.DropdownMenu(open, { open = false }) {
             val tablet = state.stand?.settings?.legibleFont ?: false
@@ -278,9 +279,14 @@ fun FontMenu(state: AppState) {
                     onClick = { state.setLegible(v); open = false },
                 )
             }
-            item("Wie am Tablet (" + (if (tablet) "besonders gut lesbar" else "Standard") + ")", null)()
-            item("Standard", false)()
-            item("Besonders gut lesbar", true)()
+            item("Schrift wie am Tablet (" + (if (tablet) "besonders gut lesbar" else "Standard") + ")", null)()
+            item("Schrift Standard", false)()
+            item("Schrift besonders gut lesbar", true)()
+            androidx.compose.material3.HorizontalDivider()
+            androidx.compose.material3.DropdownMenuItem(
+                text = { Text((if (state.showHelp) "✓  " else "    ") + "Hilfetexte anzeigen") },
+                onClick = { state.setHelp(!state.showHelp); open = false },
+            )
         }
     }
 }

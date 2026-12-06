@@ -54,6 +54,21 @@ class AppState(
     val legible: Boolean get() = legibleOverride ?: (stand?.settings?.legibleFont ?: false)
     fun setLegible(v: Boolean?) { legibleOverride = v; runCatching { store.writePref("legible", v?.toString()) } }
 
+    /** A8: one-line help under each screen title; on by default, switchable (PC preference). */
+    var showHelp by mutableStateOf(runCatching { store.readPref("help") != "false" }.getOrDefault(true))
+    fun setHelp(v: Boolean) { showHelp = v; runCatching { store.writePref("help", v.toString()) } }
+
+    /** A8: arrow keys ↑ ↓ move the selection in the list of the current screen (set by that screen while composed). */
+    class ListNav(val ids: List<Long>, val current: Long?, val select: (Long) -> Unit)
+    var listNav: ListNav? = null
+    fun moveSelection(delta: Int): Boolean {
+        val n = listNav ?: return false
+        if (n.ids.isEmpty()) return false
+        val i = n.ids.indexOf(n.current)
+        val next = if (i < 0) (if (delta > 0) 0 else n.ids.lastIndex) else (i + delta).coerceIn(0, n.ids.lastIndex)
+        n.select(n.ids[next]); return true
+    }
+
     val today: LocalDate get() = fixedToday ?: LocalDate.now()
     val now: LocalDateTime get() = fixedNow ?: LocalDateTime.now()
 
@@ -86,6 +101,7 @@ class AppState(
     }
 
     fun show(s: Stand) {
+        listNav = null
         stand = s
         logic = StandLogic(s, today)
         area = Area.HOME

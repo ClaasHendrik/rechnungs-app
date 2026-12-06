@@ -106,3 +106,23 @@ Decisions for the Level A run (Claas, multiple choice):
   (Thunderbird: Einstellungen → Allgemein → "Als Standard festlegen" / Windows default apps). To be covered in help.
 - **Signing:** unsigned ZIP is fine for the internal test; certificate/Store decided before the first user gets it.
 - **Versions:** Level A finishes as **0.2.0**; intermediate builds 0.1.1, 0.1.2 …
+
+## 06.12.2026 · Level A built on the PC side → 0.2.0
+
+- **A2 Zahlungen** (own area): open / overdue / received, totals, click opens the invoice, Excel list.
+- **A3 received e-invoices:** full readable view; `EInvoiceReader` ported (only pdfbox-android → Apache PDFBox 3
+  changed), guarded by a drift test. Fixture uses the tablet's own TEST XRechnung sample (read-only).
+- **A4 price tables:** grid per table (rows × columns, blocks for a third characteristic), "fehlt" for cells
+  without price; products outside every table under "Weitere Artikel".
+- **A5 e-invoice XML:** "E-Rechnung (XML) speichern…" next to the invoice/Storno PDF (embedded `factur-x.xml` etc.).
+- **A6 Excel lists:** Kunden, Rechnungen, Zahlungen, Belege – whole list, export format (BOM, `;`, CRLF).
+  Invoices/payments reuse the export's CSV code, receipts the tablet's Belege CSV. **Drafts are not in the
+  invoice list** (no number, not issued) – flagged.
+- **A8:** "Ansicht" menu in the top band: font as on the tablet (`ui_font`) / Standard / Besonders gut lesbar
+  (Atkinson, tablet's letter/line spacing); one help line per screen (PC wording), switchable; ↑/↓ move the
+  selection in the lists. PC preferences in `%LOCALAPPDATA%\Kontor\einstellungen.txt`.
+- **A9 PC export log:** same line format and chain hash as the tablet's `ExportLog`; records print, mail, save-as,
+  Excel lists and the tax-advisor ZIP; viewable on the Steuerberater screen with an integrity check.
+- **Thunderbird** hint in the mail fallback message (set Thunderbird as default mail program).
+- **Still open for "Level A done":** A1/R1 on the tablet (Android session), R2 parity check of the tax-advisor ZIP,
+  Claas's Windows test. A7 postponed. Version 0.2.0 = PC side of Level A; fixes after R1/R2/test → 0.2.x.

@@ -93,6 +93,7 @@ fun HomeScreen(state: AppState) {
     val s = logic.stand
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle(s.settings.businessName.ifBlank { "Home" }, "Heute ist der ${state.today.de()} · Daten vom Tablet, ${s.bandText().removePrefix("Stand vom ").substringBefore(" –")}")
+        ScreenHelp(state, "Hier sehen Sie, was zu tun ist. Klicken Sie auf einen Eintrag, um ihn zu öffnen. Links wählen Sie die Bereiche – wie am Tablet.")
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1.4f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Card(title = "Zu erledigen (${h.todoCount})") {
@@ -232,13 +233,15 @@ fun InvoicesScreen(state: AppState, platform: Platform) {
             SortButton(sort, desc, InvoiceListView.Sort.entries, { it.label }) { s, d -> sort = s; desc = d }
             CsvButton(platform, "Rechnungen", state.today) { CsvLists.invoices(logic) }
         }
+        ScreenHelp(state, "Rechnung anklicken: rechts erscheint sie mit Drucken, E-Mail und Speichern. Mehrere drucken: Häkchen setzen. ↑ ↓ wechselt die Rechnung, Strg+F sucht, Strg+P druckt.")
         SearchField(query, { query = it }, "Suchen: Nummer, Kunde, Kundennummer", focus)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth()) {
             Chips(InvoiceListView.View.entries.toList(), view, { v -> "${v.label} ${all.count { InvoiceListView.matches(it, v) }}" }) { view = it }
         }
         Spacer(Modifier.height(8.dp))
-        LazyList(Modifier.weight(1f)) {
+        val nav = rememberNavList(state, rows.map { it.invoice.id }, state.selectedInvoice) { state.selectedInvoice = it }
+        LazyList(Modifier.weight(1f), nav) {
             items(rows, key = { it.invoice.id }) { r ->
                 ListRow(state.selectedInvoice == r.invoice.id, { state.selectedInvoice = r.invoice.id }) {
                     if (r.invoice.status != InvoiceStatus.DRAFT && logic.invoicePdf(r.invoice) != null) Checkbox(r.invoice.id in checked, { on -> if (on) checked += r.invoice.id else checked -= r.invoice.id })
@@ -366,9 +369,11 @@ fun OffersScreen(state: AppState, platform: Platform) {
         .filter { query.isBlank() || (it.offerNumber.orEmpty() + " " + d.customerName(it.customerId)).contains(query.trim(), true) }
     MasterDetail(list = {
         ScreenTitle("Angebote", if (rows.size == 1) "1 Angebot" else "${rows.size} Angebote")
+        ScreenHelp(state, "Angebot anklicken: rechts sehen Sie es mit dem PDF vom Tablet zum Drucken oder Versenden. ↑ ↓ wechselt das Angebot.")
         SearchField(query, { query = it }, "Suchen: Nummer, Kunde")
         Spacer(Modifier.height(8.dp))
-        LazyList(Modifier.weight(1f)) {
+        val nav = rememberNavList(state, rows.map { it.id }, state.selectedOffer) { state.selectedOffer = it }
+        LazyList(Modifier.weight(1f), nav) {
             items(rows, key = { it.id }) { o ->
                 val gross = TaxCalculator.calculateInvoiceTotals(d.itemsByOffer[o.id].orEmpty().map { it.toInvoiceLine() }, o.kleinunternehmerAtIssue ?: logic.stand.settings.isKleinunternehmer).grossTotal
                 ListRow(state.selectedOffer == o.id, { state.selectedOffer = o.id }) {
@@ -424,9 +429,11 @@ fun OrdersScreen(state: AppState, platform: Platform) {
         .filter { query.isBlank() || (d.customerName(it.customerId) + " " + it.deliveryNoteNumber.orEmpty()).contains(query.trim(), true) }
     MasterDetail(list = {
         ScreenTitle("Aufträge", if (rows.size == 1) "1 Auftrag" else "${rows.size} Aufträge")
+        ScreenHelp(state, "Auftrag anklicken: rechts stehen Positionen, Status und der Lieferschein zum Drucken. ↑ ↓ wechselt den Auftrag.")
         SearchField(query, { query = it }, "Suchen: Kunde, Lieferschein-Nr.")
         Spacer(Modifier.height(8.dp))
-        LazyList(Modifier.weight(1f)) {
+        val nav = rememberNavList(state, rows.map { it.id }, state.selectedOrder) { state.selectedOrder = it }
+        LazyList(Modifier.weight(1f), nav) {
             items(rows, key = { it.id }) { o ->
                 ListRow(state.selectedOrder == o.id, { state.selectedOrder = o.id }) {
                     TwoLines(d.customerName(o.customerId), "vom ${o.orderDate.de()}" + (o.deliveryNoteNumber?.let { " · $it" } ?: ""))
@@ -477,9 +484,11 @@ fun CustomersScreen(state: AppState, platform: Platform) {
             SortButton(sort, desc, listOf("Name", "Nummer", "Ort"), { it }) { s, x -> sort = s; desc = x }
             CsvButton(platform, "Kunden", state.today) { CsvLists.customers(logic) }
         }
+        ScreenHelp(state, "Suchen Sie nach Name, Nummer, Ort, Telefon oder E-Mail (Strg+F). Rechts steht alles zu diesem Kunden – Rechnungen, Angebote, Aufträge, Zahlungen.")
         SearchField(query, { query = it }, "Suchen: Name, Nummer, Ort, Telefon, E-Mail", focus)
         Spacer(Modifier.height(8.dp))
-        LazyList(Modifier.weight(1f)) {
+        val nav = rememberNavList(state, rows.map { it.id }, state.selectedCustomer) { state.selectedCustomer = it }
+        LazyList(Modifier.weight(1f), nav) {
             items(rows, key = { it.id }) { c ->
                 ListRow(state.selectedCustomer == c.id, { state.selectedCustomer = c.id }) {
                     TwoLines(c.name, listOf(c.customerNumber.orEmpty(), "${c.postalCode} ${c.city}".trim()).filter { it.isNotBlank() }.joinToString(" · "))
@@ -541,6 +550,7 @@ fun ProductsScreen(state: AppState, @Suppress("UNUSED_PARAMETER") platform: Plat
     val ku = logic.stand.settings.isKleinunternehmer
     Column(Modifier.fillMaxSize()) {
         ScreenTitle("Artikel & Leistungen", "${d.products.size} Einträge · nur ansehen – Preise ändern Sie am Tablet" + if (!ku) " · Preise netto" else "")
+        ScreenHelp(state, "Ihre Artikel und Preistabellen wie am Tablet – zum Nachsehen, etwa am Telefon mit Kunden. Preise ändern Sie am Tablet.")
         if (tables.isNotEmpty()) Row(Modifier.fillMaxWidth()) {
             Chips(tables.indices.toList() + -1, tab, { if (it < 0) "Weitere Artikel (${d.products.count { p -> p.id !in inTables }})" else "Preistabelle: ${tables[it].name}" }) { tab = it }
         }
@@ -603,6 +613,7 @@ fun PaymentsScreen(state: AppState, platform: Platform) {
         ScreenTitle("Zahlungen", "Eingänge und offene Beträge · Zahlungen erfassen Sie am Tablet") {
             CsvButton(platform, "Zahlungen", state.today) { CsvLists.payments(logic) }
         }
+        ScreenHelp(state, "Alle Zahlungseingänge und was noch offen ist – praktisch zum Abgleich mit dem Kontoauszug. Zeile anklicken öffnet die Rechnung.")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Card(Modifier.weight(1f)) { Text("Noch offen", color = MaterialTheme.colorScheme.onSurfaceVariant); Text(v.openTotal.euro(), style = MaterialTheme.typography.headlineSmall); Text(if (v.open.size == 1) "1 Rechnung" else "${v.open.size} Rechnungen", style = MaterialTheme.typography.bodySmall) }
             Card(Modifier.weight(1f)) { Text("Davon überfällig", color = MaterialTheme.colorScheme.onSurfaceVariant); Text(v.overdueTotal.euro(), style = MaterialTheme.typography.headlineSmall, color = if (v.overdue.isNotEmpty()) K.colors.danger else MaterialTheme.colorScheme.onSurface); Text(if (v.overdue.size == 1) "1 Rechnung" else "${v.overdue.size} Rechnungen", style = MaterialTheme.typography.bodySmall) }
@@ -647,6 +658,9 @@ fun BelegeScreen(state: AppState, platform: Platform) {
     val rows = d.expenses.sortedWith(compareByDescending<de.chc.rechnung.belege.Expense> { it.date }.thenByDescending { it.id })
     MasterDetail(list = {
         ScreenTitle("Belege & Ausgaben", actions = { CsvButton(platform, "Belege", state.today) { CsvLists.receipts(logic) } }, subtitle = (if (rows.size == 1) "1 Beleg" else "${rows.size} Belege") + " · " + (if (d.statements.size == 1) "1 Kontoauszug" else "${d.statements.size} Kontoauszüge"))
+        ScreenHelp(state, "Belegfotos und PDFs in groß. In der Monatszeile sehen Sie, ob der Kontoauszug fehlt. Neue Belege fotografieren Sie am Tablet.")
+        val navIds = rows.map { it.id } + d.statements.sortedWith(compareByDescending<de.chc.rechnung.belege.BankStatement> { it.year }.thenByDescending { it.month }).map { -it.id }
+        state.listNav = AppState.ListNav(navIds, state.selectedExpense) { state.selectedExpense = it }
         LazyList(Modifier.weight(1f)) {
             val byMonth = rows.groupBy { java.time.YearMonth.from(it.date) }
             for ((m, list) in byMonth) {
@@ -705,7 +719,9 @@ fun ReceivedScreen(state: AppState, platform: Platform) {
     val rows = d.received.sortedByDescending { it.issueDate }
     MasterDetail(list = {
         ScreenTitle("Empfangene E-Rechnungen", if (rows.size == 1) "1 Rechnung von einem Lieferanten" else "${rows.size} Rechnungen von Lieferanten")
-        LazyList(Modifier.weight(1f)) {
+        ScreenHelp(state, "Rechnungen, die Lieferanten als E-Rechnung geschickt haben – lesbar aufbereitet. Neue E-Rechnungen nehmen Sie am Tablet auf.")
+        val nav = rememberNavList(state, rows.map { it.id }, state.selectedReceived) { state.selectedReceived = it }
+        LazyList(Modifier.weight(1f), nav) {
             items(rows, key = { it.id }) { r ->
                 ListRow(state.selectedReceived == r.id, { state.selectedReceived = r.id }) {
                     TwoLines(r.sellerName, "Nr. ${r.number} · ${r.issueDate?.de() ?: "–"}" + (r.dueDate?.let { " · fällig ${it.de()}" } ?: ""))
@@ -823,6 +839,7 @@ fun ExportScreen(state: AppState, platform: Platform) {
     var step by remember { mutableStateOf(1) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ScreenTitle("Export für den Steuerberater", "Gleiches Paket wie am Tablet – am PC direkt dort speichern, wo Ihr Steuerberater es braucht")
+        ScreenHelp(state, "Wie am Tablet: Zeitraum wählen, prüfen, ZIP-Datei speichern – am PC gleich dort, wo Ihr Steuerberater sie abholt (z. B. ein geteilter Ordner).")
         StepHeader(step)
         when (step) {
             1 -> Card(title = "1 · Zeitraum") {
