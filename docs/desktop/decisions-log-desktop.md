@@ -82,3 +82,27 @@ Status: technical spec draft v1 (`docs/desktop/technical-spec.md`) written. **Wa
 - **No limit on clarifying questions in this desktop chat from now on.** The "up to ~4 questions" rule in CLAUDE.md
   is lifted here: ask as many as are needed to complete the next dev run well (still: questions first, wait for
   "Go"). Applies to the desktop session only; CLAUDE.md itself is not changed by this session.
+
+## 06.12.2026 · Road to "on par": Level A first, then Level B (Claas: Go for Level A)
+
+Levels (see chat 06.12.): **A** = everything the tablet has can be seen/used on the PC (read parity); **B** = W2 small
+edits with change file and conflict check on the tablet; **C** = PC does everything (not planned; needs W3 + the
+"master" decision). Claas: **A now, B later.** A never writes into the Stand, so nothing in A blocks B.
+
+Decisions for the Level A run (Claas, multiple choice):
+
+- **A7 draft PDFs on the PC: postponed** (not in Level A).
+- **Request file for the Android session:** Claude writes it (R1 PDFs, R2 TEST file + its tax-advisor ZIP, R3 contract
+  log, heads-up on change stamps for B); Claas forwards it unchanged.
+- **A2 "Zahlungen": own entry in the navigation.**
+- **A6 Excel lists (CSV):** Kunden, Rechnungen, Zahlungen, Belege – **always the whole list** (filters ignored).
+- **A8 font:** take the tablet's "Besonders gut lesbar" setting from the Stand **plus** a switch on the PC.
+- **A8 help texts:** tablet wording, adapted to mouse/keyboard ("klicken", shortcuts).
+- **A3 received e-invoices:** full readable view as on the tablet.
+- **A5 e-invoice XML:** only via "Speichern unter…", never as an extra e-mail attachment.
+- **A9 export log:** the PC keeps its own log now; merged with the tablet's in Level B.
+- **Windows test:** Claas, at the end of Level A (not now). **0.1.0 ZIP is not handed over.**
+- **First user's mail program: Thunderbird** → Simple MAPI works if Thunderbird is the default mail program
+  (Thunderbird: Einstellungen → Allgemein → "Als Standard festlegen" / Windows default apps). To be covered in help.
+- **Signing:** unsigned ZIP is fine for the internal test; certificate/Store decided before the first user gets it.
+- **Versions:** Level A finishes as **0.2.0**; intermediate builds 0.1.1, 0.1.2 …
