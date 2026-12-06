@@ -37,6 +37,7 @@ fun SettingsScreen(
     onOpenReceived: () -> Unit = {},
     onOpenContacts: () -> Unit = {},
     onOpenTaxExport: () -> Unit = {},
+    onOpenPc: () -> Unit = {},
     onOpenDatev: () -> Unit = {},
     onOpenBelege: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
@@ -157,6 +158,7 @@ fun SettingsScreen(
             NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)
             NavCard("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge für den Steuerberater", onOpenBelege)
             NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP, auf Wunsch DATEV", onOpenTaxExport)
+            NavCard("PC", "Alle Daten und fertigen Dokumente als Datei für Kontor am PC", onOpenPc)
             NavCard("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", onOpenDatev)
             NavCard("Rechtliches & Über die App", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", onOpenLegal)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))

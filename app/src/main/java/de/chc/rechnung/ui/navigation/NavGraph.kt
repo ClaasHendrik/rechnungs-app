@@ -59,6 +59,7 @@ sealed class Screen(val route: String) {
         fun withId(id: Long) = "settings/received/$id"
     }
     data object TaxExport : Screen("settings/tax-export")
+    data object PcExport : Screen("settings/pc-export")
     data object Datev : Screen("settings/datev")
     data object Belege : Screen("belege")
     data object BelegeStatements : Screen("belege/statements")

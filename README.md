@@ -7,6 +7,19 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.7 (06.12.2026) — Startbildschirm, neues Symbol, Daten für den PC
+
+- **Neues App-Symbol und Startbildschirm:** Das Symbol „Kunden & Rechnungen“ im Kontor-Stil. Beim Start der App
+  erscheint kurz (ca. ¾ Sekunde) ein Startbildschirm mit dem Rechnungen-Symbol und dem Kontor-Schriftzug – nur beim
+  echten Start, nicht beim Zurückwechseln in die App.
+- **Name:** Auf dem Startbildschirm des Geräts heißt die App kurz „Rechnungen“, in den Einstellungen des Geräts
+  „Kontor – Kunden & Rechnungen“.
+- **Für den PC bereitstellen (neu):** Unter Optionen → App → „PC“ erstellt die App eine Datei mit allen Daten und allen
+  fertigen Dokumenten als PDF (Rechnungen, Stornorechnungen, Angebote, Lieferscheine, Mahnungen) – für das kommende
+  Kontor für Windows. Die Datei ist wie ein Backup mit dem Backup-Passwort geschützt und zugleich eine vollständige
+  Datensicherung. Fertige PDFs werden einmal erzeugt und dann wiederverwendet; sie sind nicht Teil normaler Backups.
+- **Wortwahl:** „Handy“ heißt in den letzten drei Stellen jetzt ebenfalls „Gerät“.
+
 ## Neu in 0.9.6 (05.12.2026) — DATEV-Format (Vorschau), Belege & Ausgaben
 
 - **Belege & Ausgaben (neu):** Auf der Startseite „Beleg erfassen“: Tankquittung, Baumarkt-Bon oder Rechnung eines

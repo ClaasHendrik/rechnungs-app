@@ -1401,3 +1401,19 @@ disruptive updates, so the next build is signed with the key that the Play Store
   `docs/desktop/decisions-log-desktop.md`). **Main-session duty:** log every change to DB schema, backup format or
   `settings.json` keys here, since the desktop app reads them. Tablet-side work for the PC ("Für den PC
   bereitstellen" incl. finalised-document PDFs, applying change files, PC customer-number range) stays here.
+
+## 06.12.2026 · „Für den PC bereitstellen“ – pcExportVersion 1 (desktop request R1–R3; Claas: into 720) → build 720
+
+- **Contract `pcExportVersion` 1** (the desktop refuses higher versions): the PC file is a normal backup (format 2) plus
+  `pc/index.json` (pcExportVersion, createdAt `yyyy-MM-ddTHH:mm:ss`, deviceLabel, seriesCode, appVersion, dbVersion,
+  `documents[{type, id, number, file, sha256, zugferd?, level?}]`) and `pc/pdf/<type-lowercase>-<id>.pdf` for finalised
+  invoices/Stornorechnungen (ZUGFeRD file as shared), finished offers, delivery notes and reminders. Reminders: number =
+  invoice number, plus `level`. No drafts, no imported old invoices. Restore ignores `pc/` (tested).
+- **Encryption like the backup (Claas):** backup password set → `.rabk`; none → **plain `.zip`** (screen warns). The
+  desktop must accept both.
+- **PDF cache (Claas: yes):** first rendering of each finished document is kept in `filesDir/pc_pdf_cache` (in
+  `SKIP_TOP_LEVEL`, so never in backups; cleared on restore and on deleting practice data) → stable hashes, fast repeats.
+- **R3 signature note:** `BackupArchive.write(contents, extra = emptyMap())` gained an optional parameter. No schema,
+  backup-format or settings-key change. Desktop also reads `ui_font` (STANDARD/LEGIBLE).
+- **Fixture step 1:** `app/src/test/resources/pc-fixture/` (generator `pc/PcFixtureGenerator.kt`, placeholder PDFs).
+  Step 2: a real TEST Stand made by Claas on a tablet with 720.

@@ -42,7 +42,7 @@ object BackupService {
     const val SAFETY_PREFIX = "Sicherheitskopie_vor_Wiederherstellung_"
 
     /** Top-level entries of filesDir that are never part of a backup. */
-    private val SKIP_TOP_LEVEL = setOf("datastore", LOCAL_DIR, "restore_tmp", "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")
+    private val SKIP_TOP_LEVEL = setOf("datastore", LOCAL_DIR, "restore_tmp", PcExport.CACHE_DIR, "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")
 
     private val mutex = Mutex()
     private val nameFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm")
@@ -290,6 +290,8 @@ object BackupService {
             // 3. App files: remove ours, write the backup's.
             // The export log (ExportLog.DIR) is never replaced by an older copy from a backup.
             app.filesDir.listFiles()?.filter { it.name !in SKIP_TOP_LEVEL && it.name != de.chc.rechnung.domain.ExportLog.DIR }?.forEach { it.deleteRecursively() }
+            // Cached PC PDFs belong to the old data (ids could now name other documents).
+            PcExport.clearCache(app)
             for ((path, data) in contents.files) {
                 if (path.startsWith(de.chc.rechnung.domain.ExportLog.DIR + "/")) continue
                 val target = File(app.filesDir, path)
