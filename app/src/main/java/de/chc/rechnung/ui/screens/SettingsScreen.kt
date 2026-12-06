@@ -147,7 +147,7 @@ fun SettingsScreen(
             Text("Daten", fontWeight = FontWeight.Bold)
             val backupLine = when {
                 backupConfig.lastError != null -> "⚠ " + backupConfig.lastError
-                backupConfig.targetKind == null -> "⚠ Kein Backup-Ziel – Daten nur auf diesem Handy"
+                backupConfig.targetKind == null -> "⚠ Kein Backup-Ziel – Daten nur auf diesem Gerät"
                 backupConfig.lastSuccessAt > 0 -> "Letzte Sicherung: " + java.time.Instant.ofEpochMilli(backupConfig.lastSuccessAt)
                     .atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
                 else -> "Täglich automatisch, Wiederherstellen"

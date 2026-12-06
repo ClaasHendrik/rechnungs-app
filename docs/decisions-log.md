@@ -1328,3 +1328,9 @@ disruptive updates, so the next build is signed with the key that the Play Store
 - ZIP `CHC-KON-Testunterlagen-Steven-261206-v1.zip`: the four PDFs, Testbereich guide v2, sample e-invoice (TEST),
   tax-advisor questionnaire v2, screenshots, Liesmich with reading order. APK not included (Claas signs).
 - Not yet done: the online Testprotokoll page still shows v9 (no TF 47–50).
+- **Addendum (06.12.):** Claas supplied the results of the first beta session (31.10.2026, 0.6.0-beta.2, findings
+  F01–F16, test cases v4). Checked each against the code: F01/F05–F15 done (D30–D38, payment dialog, ENTWURF print,
+  Angebote), F03 done in 0.9.5, F02 info only, **F04 solved differently** (phone auto-converted to +49, not
+  mandatory – a mandatory field would block customers without a phone; flagged to Claas), **F16 partly**: "Sie" form
+  done, but "Handy" was still in BackupScreen (2×), Settings backup line and ContactsTransfer – changed to "Gerät"
+  now, ships with the next build (not in 719). New docs "Antworten Test 1" + "Punkte Test 1"; package ZIP v2.

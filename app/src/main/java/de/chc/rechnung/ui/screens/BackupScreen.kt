@@ -211,15 +211,15 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
                         BackupConfig.TargetKind.FOLDER -> Text("Ordner: ${config.targetLabel} – die letzten ${BackupService.TARGET_KEEP} Sicherungen bleiben dort.")
                         BackupConfig.TargetKind.FILE -> Text("Datei: ${config.targetLabel} – wird bei jeder Sicherung überschrieben.")
                         null -> Text(
-                            "Kein Ziel gewählt. Sicherungen liegen nur auf diesem Handy und helfen nicht, wenn es verloren geht oder kaputt ist.",
+                            "Kein Ziel gewählt. Sicherungen liegen nur auf diesem Gerät und helfen nicht, wenn es verloren geht oder kaputt ist.",
                             color = de.chc.rechnung.ui.theme.AppColors.current.danger
                         )
                     }
                     if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
-                        "Ordner: z. B. Handyspeicher, SD-Karte, OneDrive oder Nextcloud. Google Drive erscheint hier oft nicht als " +
+                        "Ordner: z. B. Gerätespeicher, SD-Karte, OneDrive oder Nextcloud. Google Drive erscheint hier oft nicht als " +
                             "Ordner – dann „Einzelne Datei“ wählen und im Auswahlfenster Google Drive antippen; Drive bewahrt ältere " +
                             "Versionen der Datei auf. Dropbox bietet meist keine Ordnerauswahl an. Es wird kein Konto in der App " +
-                            "gespeichert – die Verbindung läuft über die jeweilige App auf dem Handy.",
+                            "gespeichert – die Verbindung läuft über die jeweilige App auf dem Gerät.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

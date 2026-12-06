@@ -107,7 +107,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                     Text("vCard-Datei auswählen …")
                 }
                 Text(
-                    "Einzelne Kontakte direkt vom Handy: beim Anlegen eines Kunden „Aus Telefonkontakten übernehmen“ tippen.",
+                    "Einzelne Kontakte direkt aus den Telefonkontakten des Geräts: beim Anlegen eines Kunden „Aus Telefonkontakten übernehmen“ tippen.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 message?.let { Text(it) }
