@@ -83,4 +83,14 @@ class LevelATest {
         f.writeText(f.readText().replace("TEST.pdf", "FAKE.pdf"))
         assertEquals(1, log.verify())
     }
+
+    @Test fun receivedEInvoiceIsReadable() {
+        val r = stand.data.received.single()
+        val inv = de.chc.rechnung.einvoice.EInvoiceReader.read(stand.file("received/${r.storedName}")!!)
+        assertEquals("TEST-RE-4711", inv.number)
+        assertEquals("TEST Sägewerk Beispiel GmbH", inv.seller.name)
+        assertEquals(BigDecimal("416.50"), inv.grandTotal)
+        assertTrue(inv.lines.isNotEmpty())
+        assertTrue(inv.iban.isNotBlank())
+    }
 }

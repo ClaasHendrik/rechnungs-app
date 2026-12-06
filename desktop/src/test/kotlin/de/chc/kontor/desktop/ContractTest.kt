@@ -66,4 +66,13 @@ class ContractTest {
         val section = original.substring(from, to).replace("settings: BusinessSettings", "settings: DesktopSettings")
         assertTrue(port.contains(section), "app/…/TaxAdvisorExport.kt changed – copy the section again into the desktop port.")
     }
+
+    @Test fun eInvoiceReaderPortHasNotDrifted() {
+        val root = TestStand.repoRoot
+        val app = File(root, "app/src/main/java/de/chc/rechnung/einvoice/EInvoiceReader.kt").readText()
+        val port = File(root, "desktop/src/main/kotlin/de/chc/rechnung/einvoice/EInvoiceReader.kt").readText()
+        fun norm(s: String) = s.lines().filterNot { it.isBlank() || it.startsWith("//") || it.contains("pdfbox") || it.contains("PDDocument.load") || it.contains("Loader.loadPDF") }
+            .joinToString("\n").trim()
+        assertEquals(norm(app), norm(port), "EInvoiceReader.kt changed on the tablet – re-run the port (see header of the desktop copy)")
+    }
 }

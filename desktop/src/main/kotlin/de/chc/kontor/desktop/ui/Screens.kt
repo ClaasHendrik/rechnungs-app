@@ -57,6 +57,8 @@ import de.chc.kontor.desktop.domain.de
 import de.chc.kontor.desktop.domain.euro
 import de.chc.kontor.desktop.stand.PcDocument
 import de.chc.rechnung.belege.Belege
+import de.chc.rechnung.einvoice.EInvoiceReader
+import java.time.LocalDate
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Invoice
 import de.chc.rechnung.data.InvoiceStatus
@@ -721,20 +723,95 @@ fun ReceivedScreen(state: AppState, platform: Platform) {
         }
     }, detail = {
         val r = state.selectedReceived?.let { id -> d.received.firstOrNull { it.id == id } }
-        if (r == null) EmptyHint("Wählen Sie links eine Rechnung.") else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ScreenTitle(r.sellerName, "Rechnung ${r.number}")
-            Card {
-                Field("Rechnungsdatum", r.issueDate?.de().orEmpty()); Field("Fällig", r.dueDate?.de().orEmpty())
-                Field("Betrag", r.grandTotal?.let { eur(it) + " " + if (r.currency != "EUR") r.currency else "" }.orEmpty())
-                Field("Art", if (r.isCreditNote) "Gutschrift" else "Rechnung"); Field("Format", "${r.syntax} (${r.sourceKind})"); Field("Bezahlt (Merker)", if (r.paid) "ja" else "nein")
-                Field("Datei", r.originalName)
+        if (r == null) EmptyHint("Wählen Sie links eine Rechnung.") else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val bytes = remember(r.id) { logic.stand.file("received/${r.storedName}") }
+            val parsed = remember(r.id) { bytes?.let { runCatching { EInvoiceReader.read(it) } } }
+            ScreenTitle(r.sellerName, (parsed?.getOrNull()?.title ?: if (r.isCreditNote) "Gutschrift" else "Rechnung") + " ${r.number}") {
+                if (bytes != null) OutlinedButton({ platform.runDocAction(DocAction.SaveAs(Doc(r.originalName, bytes, false))) }) {
+                    Icon(Icons.Outlined.Save, null); Spacer(Modifier.width(6.dp)); Text("Original speichern unter…")
+                }
             }
-            HelpLine("Die ausführliche Leseansicht (Positionen, Steuer, Bankverbindung) folgt in einem nächsten Schritt. Bis dahin: Original speichern und am Tablet ansehen.")
-            logic.stand.file("received/${r.storedName}")?.let { b ->
-                OutlinedButton({ platform.runDocAction(DocAction.SaveAs(Doc(r.originalName, b, false))) }) { Icon(Icons.Outlined.Save, null); Spacer(Modifier.width(6.dp)); Text("Original speichern unter…") }
+            when {
+                bytes == null -> HelpLine("Die Datei dieser E-Rechnung ist im Stand nicht enthalten.")
+                parsed!!.isFailure -> HelpLine("Die gespeicherte Datei konnte nicht gelesen werden: ${parsed.exceptionOrNull()?.message.orEmpty()}")
+                else -> ReceivedInvoiceBody(parsed.getOrThrow())
             }
+            Text(
+                (if (r.paid) "Am Tablet als bezahlt markiert" else "Am Tablet noch nicht als bezahlt markiert") + " (Merkhilfe) · Original: ${r.originalName}" +
+                    " · aufbewahren bis ${LocalDate.of((r.issueDate ?: LocalDate.ofEpochDay(r.receivedAt / 86_400_000L)).year, 12, 31).plusYears(8).de()}",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     })
+}
+
+private fun money(v: BigDecimal?, currency: String): String = if (v == null) "–" else
+    java.text.NumberFormat.getCurrencyInstance(java.util.Locale.GERMANY).apply { runCatching { this.currency = java.util.Currency.getInstance(currency.ifBlank { "EUR" }) } }.format(v)
+
+/** A3: readable view of a supplier e-invoice – same sections and wording as the tablet's ReceivedInvoiceBody. */
+@Composable
+fun ReceivedInvoiceBody(inv: EInvoiceReader.Invoice) {
+    val cur = inv.currency
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(Modifier.weight(1f), title = "Von") { PartyText(inv.seller) }
+        Card(Modifier.weight(1f), title = "An") { PartyText(inv.buyer) }
+    }
+    Card(title = "Rechnung") {
+        Field("Nummer", inv.number)
+        inv.issueDate?.let { Field("Datum", it.de()) }
+        inv.deliveryDate?.let { Field("Lieferung/Leistung", it.de()) }
+        inv.dueDate?.let { Field("Fällig am", it.de()) }
+        Field("Ihre Referenz", inv.buyerReference)
+        Field("Format", "${if (inv.profile.contains("xrechnung", true)) "XRechnung" else "EN 16931"} · ${inv.syntax} · ${inv.sourceKind}")
+    }
+    if (inv.lines.isNotEmpty()) Card(title = "Positionen") {
+        for (l in inv.lines) Column(Modifier.padding(vertical = 2.dp)) {
+            Row { Text(l.name.ifBlank { "Position ${l.position}" }, Modifier.weight(1f)); Amount(money(l.lineTotal, cur)) }
+            val qty = l.quantity?.stripTrailingZeros()?.toPlainString()?.replace('.', ',')
+            Text(listOfNotNull(
+                qty?.let { "$it ${unitWord(l.unitCode)}".trim() },
+                l.netPrice?.let { "je " + money(it, cur) + " netto" },
+                l.vatPercent?.let { "USt " + it.stripTrailingZeros().toPlainString().replace('.', ',') + " %" },
+            ).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    Card(title = "Beträge") {
+        Field("Summe netto", money(inv.taxBasisTotal ?: inv.lineTotal, cur))
+        for (t in inv.taxes) Field(when (t.category) {
+            "E" -> "Steuerfrei" + (t.reason.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: "")
+            "AE" -> "Steuerschuldnerschaft des Leistungsempfängers"
+            "Z" -> "Nullsatz"
+            else -> "USt " + (t.percent?.stripTrailingZeros()?.toPlainString()?.replace('.', ',') ?: "?") + " %"
+        }, money(t.amount, cur))
+        Field("Gesamt", money(inv.grandTotal, cur))
+        if (inv.prepaid != null && inv.prepaid.signum() != 0) Field("Bereits bezahlt", money(inv.prepaid, cur))
+        if (inv.duePayable != null && inv.duePayable != inv.grandTotal) Field("Zu zahlen", money(inv.duePayable, cur))
+    }
+    if (inv.iban.isNotBlank() || inv.paymentTerms.isNotBlank()) Card(title = "Bezahlen") {
+        Field("IBAN", inv.iban.chunked(4).joinToString(" "), mono = true)
+        Field("BIC", inv.bic, mono = true)
+        Field("Kontoinhaber", inv.accountName)
+        Field("Verwendungszweck", inv.paymentReference)
+        if (inv.paymentTerms.isNotBlank()) Text(inv.paymentTerms, style = MaterialTheme.typography.bodySmall)
+    }
+    if (inv.notes.isNotEmpty()) Card(title = "Hinweise") { inv.notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall) } }
+}
+
+private fun unitWord(code: String) = when (code) {
+    "H87", "C62", "XPP" -> "Stück"; "HUR" -> "Std."; "DAY" -> "Tag(e)"; "KGM" -> "kg"; "MTR" -> "m"; "MTK" -> "m²"
+    "MTQ" -> "m³"; "LTR" -> "l"; "KMT" -> "km"; "TNE" -> "t"; "LS" -> "pauschal"; "MON" -> "Monat(e)"
+    else -> code
+}
+
+@Composable
+private fun PartyText(p: EInvoiceReader.Party) {
+    Text(p.name.ifBlank { "–" }, fontWeight = FontWeight.Bold)
+    if (p.street.isNotBlank()) Text(p.street)
+    val city = listOf(p.postalCode, p.city).filter { it.isNotBlank() }.joinToString(" ")
+    if (city.isNotBlank()) Text(city + if (p.country.isNotBlank() && p.country != "DE") " (${p.country})" else "")
+    if (p.vatId.isNotBlank()) Text("USt-IdNr. ${p.vatId}", style = MaterialTheme.typography.bodySmall)
+    if (p.taxNumber.isNotBlank()) Text("Steuernummer ${p.taxNumber}", style = MaterialTheme.typography.bodySmall)
+    if (p.email.isNotBlank()) Text(p.email, style = MaterialTheme.typography.bodySmall)
 }
 
 // ================================================================================================ Steuerberater-Export

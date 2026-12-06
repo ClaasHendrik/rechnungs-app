@@ -60,6 +60,9 @@ object TestStand {
     fun schemaJson(version: Int): JSONObject =
         JSONObject(File(repoRoot, "app/schemas/de.chc.rechnung.data.AppDatabase/$version.json").readText())
 
+    /** The tablet's own hand-written TEST XRechnung (UBL) sample, read from app/ test resources (read-only). */
+    val receivedXml: ByteArray get() = File(repoRoot, "app/src/test/resources/einvoice/ubl-xrechnung-sample.xml").readBytes()
+
     const val PASSWORD = "TEST-Passwort-123"
 
     /** Today of the fixture, so overdue/age logic is deterministic. */
@@ -233,9 +236,9 @@ object TestStand {
                 paidWith = PaidWith.CARD.name, fileName = "beleg_1.jpg", createdAt = 0))
             insert(c, Expense(id = 2, date = LocalDate.of(2026, 11, 15), supplier = "TEST Baumarkt", gross = 23.9, category = "TOOLS", createdAt = 0))
             insert(c, BankStatement(id = 1, year = 2026, month = 11, fileName = "kontoauszug_2026-11.pdf", addedAt = 0))
-            insert(c, ReceivedInvoice(id = 1, storedName = "1_TEST-RE-77.xml", originalName = "TEST-RE-77.xml", receivedAt = 0,
-                sellerName = "TEST Sägewerk GmbH", number = "TEST-RE-77", issueDate = LocalDate.of(2026, 11, 18), dueDate = LocalDate.of(2026, 12, 2),
-                grandTotal = 119.0, currency = "EUR", syntax = "CII", sourceKind = "XML"))
+            insert(c, ReceivedInvoice(id = 1, storedName = "1_TEST-RE-4711.xml", originalName = "TEST-RE-4711.xml", receivedAt = 0,
+                sellerName = "TEST Sägewerk Beispiel GmbH", number = "TEST-RE-4711", issueDate = LocalDate.of(2026, 11, 20), dueDate = LocalDate.of(2026, 12, 4),
+                grandTotal = 416.5, currency = "EUR", syntax = "UBL", sourceKind = "XML"))
         }
         return f.readBytes().also { f.delete() }
     }
@@ -276,7 +279,7 @@ object TestStand {
             "belege/beleg_1.jpg" to receiptJpeg,
             "belege/kontoauszug_2026-11.pdf" to samplePdf("TEST Kontoauszug 11/2026"),
             "imported/alt_17.jpg" to receiptJpeg,
-            "received/1_TEST-RE-77.xml" to "<rsm:CrossIndustryInvoice xmlns:rsm=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\"/>".toByteArray(),
+            "received/1_TEST-RE-4711.xml" to receivedXml,
         )
         var zip = BackupArchive.write(BackupContents(manifest, db, settings, files, "{}"))
         if (withPc) zip = addEntries(zip, pcEntries())

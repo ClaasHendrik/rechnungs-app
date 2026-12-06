@@ -52,7 +52,7 @@ class LogicTest {
         ZipInputStream(ByteArrayInputStream(out.toByteArray())).use { z -> while (true) { val e = z.nextEntry ?: break; entries[e.name] = z.readBytes() } }
         for (n in listOf("Rechnungen.csv", "Positionen.csv", "Zahlungen.csv", "Zusammenfassung.csv", "Liesmich.txt", "Belege.csv",
             "PDF/Rechnung_2026-001.pdf", "PDF/Rechnung_2026-002.pdf", "PDF/Rechnung_2026-003_STORNIERT.pdf", "PDF/Rechnung_2026-004_STORNORECHNUNG.pdf",
-            "Eingangsrechnungen.csv", "Eingangsrechnungen/1_TEST-RE-77.xml", "DATEV/Liesmich_DATEV.txt")) assertTrue(n in entries, "$n missing: ${entries.keys}")
+            "Eingangsrechnungen.csv", "Eingangsrechnungen/1_TEST-RE-4711.xml", "DATEV/Liesmich_DATEV.txt")) assertTrue(n in entries, "$n missing: ${entries.keys}")
         assertTrue(entries.keys.any { it.startsWith("Kontoauszuege/2026-11_") })
         assertTrue(entries.keys.any { it.startsWith("Belege/2026-11-08_TEST_Tankstelle_1") })
         assertTrue(entries.keys.any { it.startsWith("DATEV/EXTF_Buchungsstapel") }, entries.keys.toString())
@@ -66,7 +66,7 @@ class LogicTest {
         val period = TaxAdvisorExport.Period(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), "11-2026")
         val texts = logic.handoverCheck(period).map { it.text }
         assertTrue(texts.any { it.startsWith("Rechnung 2026-002 (TEST Gasthaus Linde GmbH) ist überfällig") }, texts.toString())
-        assertTrue(texts.any { it.contains("Eingangsrechnung TEST-RE-77") })
+        assertTrue(texts.any { it.contains("Eingangsrechnung TEST-RE-4711") })
         assertTrue(texts.any { it.contains("1 Beleg(e) im Zeitraum ohne Foto") })
         val noPc = StandLogic(Stand.open(StandFile.read(TestStand.standFile(encrypted = false, withPc = false), null), Files.createTempDirectory("k").toFile()), TestStand.TODAY)
         assertTrue(noPc.handoverCheck(period).first().text.contains("keine Rechnungs-PDFs"))
