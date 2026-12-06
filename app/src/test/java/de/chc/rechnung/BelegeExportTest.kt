@@ -51,8 +51,9 @@ class BelegeExportTest {
         val f = HandoverCheck.check(app, TaxAdvisorExport.Period(from, to, "Q1-2026"), LocalDate.of(2026, 4, 15))
         assertTrue(f.joinToString { it.text }, f.any { it.aboutBelege && it.text.contains("Kontoauszug fehlt für 02/2026, 03/2026") })
         assertTrue(f.any { it.aboutBelege && it.text.contains("1 Beleg(e) im Zeitraum ohne Foto") })
-        // Deleting removes the file.
-        Belege.deleteExpense(app, withPhoto)
+        // Deleting removes the file. Level B: the receipt was exported, so only a practice-data delete (force) may remove it.
+        assertTrue(runCatching { Belege.deleteExpense(app, withPhoto) }.exceptionOrNull() is Belege.Locked)
+        Belege.deleteExpense(app, withPhoto, force = true)
         assertTrue(!Belege.file(app, "beleg_test.jpg").exists())
     }
 }
