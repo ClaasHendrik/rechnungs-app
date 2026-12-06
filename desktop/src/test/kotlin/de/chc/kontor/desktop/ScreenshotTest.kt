@@ -44,6 +44,11 @@ class ScreenshotTest {
         } finally { scene.close() }
     }
 
+    /** The TEST Stand as a file, for the manual Windows test (print/mail/save need PDFs, R1 not yet on the tablet). */
+    @Test fun writeTestStandFile() {
+        shots.mkdirs(); File(shots, "TEST-Stand.rabk").writeBytes(TestStand.standFile())
+    }
+
     @Test fun allScreens() {
         for (size in sizes) {
             val s = newState()
