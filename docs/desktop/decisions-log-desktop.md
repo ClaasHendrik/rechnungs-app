@@ -66,7 +66,7 @@ Status: technical spec draft v1 (`docs/desktop/technical-spec.md`) written. **Wa
 - **Received e-invoices:** list + key data + "Original speichern unter…". The readable view (tablet's
   `EInvoiceReader` depends on pdfbox-android) moves to the backlog – flagged in the status report.
 - **Screenshots** are rendered headless (`ImageComposeScene`) by `ScreenshotTest` with the TEST Stand at
-  1366×768 (2×) and 1920×1080 (125 %), into `desktop/build/shots`. They double as a compose smoke test of every
+  1366×768 (2×) and 1920×1080 (125 %), into `desktop/build/shots` (since D-W8: `desktop/buero/build/shots`). They double as a compose smoke test of every
   screen. Fixture PDFs/receipt now look like documents (TEST text only).
 - **CI (D-W3):** `.github/workflows/desktop-windows.yml` – windows-latest, runs the tests, `createDistributable`,
   uploads `CHC-KON-App-Windows-<yymmdd>-v<version>.zip` (unsigned, own Java runtime) plus the screenshots. Triggers:
@@ -142,7 +142,7 @@ Start **after Level A is closed** (R1/R2 in, Windows test fixed); version **0.3.
 - **Customer numbers:** assigned by the **main device for customers on sync** (Level B: the tablet). Until then the
   PC shows the customer as „neu – Nummer folgt“; PC-created customers are **deletable on the PC until synced**.
 - **Main device per area** (Claas: proficient users may pick the main device per area – invoices, customer DB,
-  supplier DB …): **prepared now, switch later.** Every change in the change file carries the owning device of its
+  supplier DB …): **prepared now, switch later** (since D-W8: the switch lives in **App 2 Verwaltung only**). Every change in the change file carries the owning device of its
   area; B ships with the tablet as main for everything; the per-area switch (under „Erweitert“, with a safe
   handover) comes with Wi-Fi sync (W3) / App 2. Flag: switching the main device is a handover – the old main must
   stop assigning numbers before the new one starts.
@@ -153,3 +153,31 @@ Start **after Level A is closed** (R1/R2 in, Windows test fixed); version **0.3.
 - **New receipts on the PC:** all four ways – pick PDF/JPG, drag & drop, scan directly, watch a folder.
   Flag: direct scanning goes through the Windows scanner interface (WIA) and depends on the scanner driver;
   it can only be tested on a real PC with a scanner (Claas).
+
+## 06.12.2026 · D-W8 · Two separate Windows apps; shared core split (Claas, multiple choice)
+
+Claas: "two separate and distinct apps – used by different users, and separate offerings".
+
+- **App 1 „Büro“** (owner/office: look up, print, send, Level B small edits) and **App 2 „Verwaltung“**
+  (proficient/admin user: master data, consistency, devices, rights – Windows spec ch. 9) are **two programs**,
+  sold separately. Everything built so far (Level A, planned Level B) is App 1.
+- **„Main device per area“ switch: App 2 only.** App 1 never shows it and simply follows whichever device is main.
+  The Level B change file still carries the owning device per area (prepared, as decided).
+- **Code split now, before Level B:** `desktop/core` (Stand file, tablet code reuse incl. `sharedFromApp` sync and
+  Room stubs, logic, documents/print/mail, PC export log, ports; **no UI**; `java-test-fixtures` with the TEST
+  Stand) and `desktop/buero` (Compose UI, `Main`, screenshots). App 2 becomes a sibling module `desktop/verwaltung`.
+  Still one standalone Gradle build (D-W6): `./gradlew -p desktop test`, `./gradlew -p desktop :buero:createDistributable`.
+  Packages unchanged (`de.chc.kontor.desktop.*`), so no code was rewritten – only moved; all 37 tests green.
+- **Builds and versions:** `CHC-KON-App-Windows-Buero-<yymmdd>-v<ver>.zip` (counter continues: 0.2.0 → 0.2.x);
+  App 2 later `CHC-KON-App-Windows-Verwaltung-…` with **its own counter from 0.1.0**. Each app has its own version
+  in its module's `build.gradle.kts` (`bueroVersion`).
+- **Program identity:** exe/folder `Kontor-Buero`, window title „Kontor Büro <version>“, own installer upgrade id
+  (App 2 gets a different one, so the two never replace each other).
+- **Flags / open:**
+  - Both apps currently would share the data folder `%LOCALAPPDATA%\Kontor` (cached Stände, PC export log,
+    preferences). Sharing the cached Stand is probably useful on a PC running both; separate preferences and logs
+    may be cleaner. Decide when App 2 starts.
+  - The welcome text and footer now say „Kontor Büro“; „Kontor“ itself is still a working name (D46).
+  - The 0.2.0 ZIP Claas has is still named `CHC-KON-App-Windows-261206-v0.2.0.zip` (folder `Kontor`); the next
+    App 1 build is the first with the new name. Not a new build now – the code split changes no behaviour.
+

@@ -800,7 +800,7 @@ fun ReceivedInvoiceBody(inv: EInvoiceReader.Invoice) {
             else -> "USt " + (t.percent?.stripTrailingZeros()?.toPlainString()?.replace('.', ',') ?: "?") + " %"
         }, money(t.amount, cur))
         Field("Gesamt", money(inv.grandTotal, cur))
-        if (inv.prepaid != null && inv.prepaid.signum() != 0) Field("Bereits bezahlt", money(inv.prepaid, cur))
+        inv.prepaid?.takeIf { it.signum() != 0 }?.let { Field("Bereits bezahlt", money(it, cur)) }
         if (inv.duePayable != null && inv.duePayable != inv.grandTotal) Field("Zu zahlen", money(inv.duePayable, cur))
     }
     if (inv.iban.isNotBlank() || inv.paymentTerms.isNotBlank()) Card(title = "Bezahlen") {

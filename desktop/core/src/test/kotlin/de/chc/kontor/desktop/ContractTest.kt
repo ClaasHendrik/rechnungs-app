@@ -59,7 +59,7 @@ class ContractTest {
     /** The CSV part of the TaxAdvisorExport port is the tablet's code verbatim (D-W2). */
     @Test fun taxAdvisorExportPortHasNotDrifted() {
         val original = File(TestStand.repoRoot, "app/src/main/java/de/chc/rechnung/domain/TaxAdvisorExport.kt").readText()
-        val port = File(TestStand.repoRoot, "desktop/src/main/kotlin/de/chc/rechnung/domain/TaxAdvisorExport.kt").readText()
+        val port = File(TestStand.repoRoot, "desktop/core/src/main/kotlin/de/chc/rechnung/domain/TaxAdvisorExport.kt").readText()
         val from = original.indexOf("object TaxAdvisorExport {")
         val to = original.indexOf("    // ------------------------------------------------------------ build")
         assertTrue(from >= 0 && to > from, "Section markers in the original TaxAdvisorExport.kt changed – update the port.")
@@ -70,7 +70,7 @@ class ContractTest {
     @Test fun eInvoiceReaderPortHasNotDrifted() {
         val root = TestStand.repoRoot
         val app = File(root, "app/src/main/java/de/chc/rechnung/einvoice/EInvoiceReader.kt").readText()
-        val port = File(root, "desktop/src/main/kotlin/de/chc/rechnung/einvoice/EInvoiceReader.kt").readText()
+        val port = File(root, "desktop/core/src/main/kotlin/de/chc/rechnung/einvoice/EInvoiceReader.kt").readText()
         fun norm(s: String) = s.lines().filterNot { it.isBlank() || it.startsWith("//") || it.contains("pdfbox") || it.contains("PDDocument.load") || it.contains("Loader.loadPDF") }
             .joinToString("\n").trim()
         assertEquals(norm(app), norm(port), "EInvoiceReader.kt changed on the tablet – re-run the port (see header of the desktop copy)")

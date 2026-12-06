@@ -120,7 +120,7 @@ fun WelcomeScreen(state: AppState, platform: Platform) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         KontorLockup(64)
         Spacer(Modifier.height(24.dp))
-        Text("Willkommen bei Kontor für Windows", style = MaterialTheme.typography.headlineMedium)
+        Text("Willkommen bei Kontor ${BuildInfo.APP}", style = MaterialTheme.typography.headlineMedium)
         Text("Hier sehen, drucken und versenden Sie Ihre Daten vom Tablet – am großen Bildschirm.",
             style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
@@ -149,7 +149,7 @@ fun WelcomeScreen(state: AppState, platform: Platform) {
             }
         }
         Spacer(Modifier.height(24.dp))
-        Text("Kontor für Windows ${BuildInfo.VERSION} · Ihre Daten bleiben auf Ihren Geräten – kein Konto, keine Cloud.",
+        Text("Kontor ${BuildInfo.APP} ${BuildInfo.VERSION} für Windows · Ihre Daten bleiben auf Ihren Geräten – kein Konto, keine Cloud.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

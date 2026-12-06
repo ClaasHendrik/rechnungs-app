@@ -1,4 +1,4 @@
-// Kontor for Windows ("Büro", App 1) – a standalone Gradle build on purpose (D-W6):
+// Kontor for Windows – a standalone Gradle build on purpose (D-W6):
 // it needs no Android Gradle plugin or SDK, neither in a cloud container nor on the
 // Windows CI runner, and it never touches the Android build's root files.
 // Build from the repo root with:  ./gradlew -p desktop <task>
@@ -16,3 +16,9 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "kontor-desktop"
+
+// Two separate Windows apps / offerings (Claas 06.12.2026, D-W8): a shared core plus one module per app.
+//   core  – Stand reader, tablet code reuse, logic, documents (no UI)
+//   buero – App 1 "Büro" (owner: look up, print, send, small edits)
+//   App 2 "Verwaltung" will be added later as its own module next to buero.
+include(":core", ":buero")

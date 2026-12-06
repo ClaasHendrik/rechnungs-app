@@ -214,7 +214,7 @@ the readable view moves to W1.1.
 | Schema contract | every column the desktop reads exists with the expected type in 22–24.json | JUnit over `app/schemas/...` |
 | Logic parity | totals, open amounts, overdue status, § 19 sum, Home to-dos, completeness check on a fixed TEST database | JUnit with fixed expected values. **Plus a real tablet-made TEST `.rabk`** (requested from the main session, §9) |
 | DATEV/export parity | ZIP content and DATEV files equal to the tablet's for the same TEST Stand | needs the tablet's export of the same TEST Stand (requested, §9) |
-| UI | every screen at 1366×768 and 1920×1080, 100 % and 150 % scaling, light theme | Compose desktop `ImageComposeScene` / UI test rule under Xvfb, PNGs to `desktop/build/shots/` |
+| UI | every screen at 1366×768 and 1920×1080, 100 % and 150 % scaling, light theme | Compose desktop `ImageComposeScene` / UI test rule under Xvfb, PNGs to `desktop/buero/build/shots/` |
 | Print / mail | the "Kopie" stamp is checked in a rendered PDF; `PrinterJob` and MAPI cannot be tested here | **manual check on Windows by Claas** (checklist delivered with each build) |
 | Windows build | the app starts on Windows, opens the TEST Stand, a screenshot is taken | GitHub Actions `windows-latest` smoke run |
 
@@ -257,7 +257,7 @@ file, behaviour-neutral, so the desktop can compile them without Room (§4.3c).
 
 - Build: Compose `createDistributable` with jlink (bundled Java runtime, about 60–90 MB unpacked) on a GitHub
   Actions `windows-latest` runner, triggered manually (`workflow_dispatch`) on the desktop branch. Output:
-  `CHC-KON-App-Windows-<yymmdd>-v<SemVer>.zip` (portable folder with `Kontor.exe`), **unsigned**, as a
+  `CHC-KON-App-Windows-Buero-<yymmdd>-v<SemVer>.zip` (portable folder with `Kontor-Buero.exe`; D-W8), **unsigned**, as a
   workflow artifact that I fetch and send to Claas.
 - Own version counter, starting at **0.1.0**, bumped on every build handed over.
 - Signing: Claas signs `Kontor.exe` (Authenticode, `signtool` or `osslsigncode` on Manjaro) once he has a

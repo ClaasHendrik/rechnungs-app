@@ -82,7 +82,7 @@ fun main() {
         val icon = Thread.currentThread().contextClassLoader.getResourceAsStream("logos/kontor-icon.svg")
             ?.use { loadSvgPainter(it, Density(1f)) }
         Window(
-            onCloseRequest = ::exitApplication, state = win, title = "Kontor für Windows ${BuildInfo.VERSION}", icon = icon,
+            onCloseRequest = ::exitApplication, state = win, title = "Kontor ${BuildInfo.APP} ${BuildInfo.VERSION}", icon = icon,
             onPreviewKeyEvent = { e ->
                 if (e.type != KeyEventType.KeyDown) false
                 else if (!e.isCtrlPressed) when (e.key) {
