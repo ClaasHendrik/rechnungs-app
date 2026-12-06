@@ -195,3 +195,6 @@ R3 signature note, fixture step 1 (placeholder PDFs; step 2 with real PDFs after
   tablet's own ZIP, identical bytes for every PDF, receipt, statement and XML, and identical CSVs except the creation
   timestamps. Permanent test `TabletFixtureTest` with a copy of the tablet files in `core/src/test/resources/tablet-720`.
 - **Still open for Level A:** fixture step 2 (real PDFs, real ZUGFeRD) and Claas's Windows test with a real 720 Stand.
+- **Handed over: `CHC-KON-App-Windows-Buero-261206-v0.2.1.zip`** (CI run 47667743085, commit ac0c708; embedded
+  BuildInfo 0.2.1 verified; PE32+ exe `Kontor-Buero.exe`) plus `CHC-KON-TestStand-Windows-261206-v2.zip` (tablet 720
+  fixture, placeholder PDFs). Artifact host varies per run (sa1, sa19 so far) – each new one needs Claas's approval.
