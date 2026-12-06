@@ -11,7 +11,7 @@ plugins {
  * App 1 "Büro" – own version counter (D-W5, D-W8): bump on every build handed over.
  * Builds are named CHC-KON-App-Windows-Buero-<yymmdd>-v<version>.zip. App 2 Verwaltung counts separately.
  */
-val bueroVersion = "0.2.0"
+val bueroVersion = "0.2.1"
 version = bueroVersion
 
 kotlin {
