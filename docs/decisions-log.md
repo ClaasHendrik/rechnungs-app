@@ -1344,3 +1344,21 @@ disruptive updates, so the next build is signed with the key that the Play Store
   check the 66 % safe zone and small sizes (48 dp), replace `ic_launcher_foreground.xml` / `ic_launcher_background`.
 - R720 scope so far: number-format feature (Go pending), "Handy" → "Gerät" text fix (F16, done in code), this icon;
   candidate: CAMT.053/CSV bank file in the export (decision pending).
+
+## 06.12.2026 · Start screen + new app icon (Claas) → build 720
+
+- **Decisions (Claas):** Android's own start screen (SplashScreen API, `androidx.core:core-splashscreen:1.0.1`), not
+  a custom screen; Rechnungen icon in the centre, official Kontor lockup (bracket logo + wordmark) at the bottom,
+  **without** "by Coors Software"; minimum display **0.75 s** on a fresh start ("let's try"). Background not chosen →
+  default: light Nordlicht Snow #F5F6F8; dark mode #0B1226 (sunken Midnight, so the Midnight icon circle and logo
+  tile stay visible – plain Midnight made them vanish).
+- Shown only on a real (cold/warm) start, never when returning to a running app. Caveat told to Claas: if Android
+  killed the app in the background, returning is a fresh start and shows it. Android 8–11 (compat lib): centre icon
+  only, no lockup. The 0.75 s hold is a deliberate deviation from Google's "no artificial delay" advice (flagged).
+- **App icon:** Nordlicht II "Kunden & Rechnungen" (coral brackets + euro) on Midnight, as adaptive icon incl.
+  monochrome layer; scaled so the bracket corners stay inside the 66 dp safe circle (round launcher masks and the
+  splash circle would otherwise clip them) – slightly smaller than the website artwork.
+- Files: `res/drawable/ic_launcher_foreground.xml`, `res/drawable(-night)/splash_branding.xml` (vectors converted from
+  `website/.../logos/kontor-lockup-*.svg`, subline path dropped, wordmark re-centred), `values(-night|-v31)` colours and
+  `Theme.RechnungsApp.Starting`, `MainActivity.installSplashScreen()`. Visual check: `R098SplashAssetsTest`
+  (renders the layout; the real system splash cannot run under Robolectric → check on Steven's tablet).

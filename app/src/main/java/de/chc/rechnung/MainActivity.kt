@@ -24,6 +24,7 @@ import de.chc.rechnung.ui.input.ShortcutRegistry
 import de.chc.rechnung.ui.legal.LegalTexts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -34,11 +35,20 @@ import de.chc.rechnung.ui.navigation.Screen
 import de.chc.rechnung.ui.screens.*
 import de.chc.rechnung.ui.theme.RechnungTheme
 
+private const val SPLASH_MIN_MS = 750L
+
 class MainActivity : ComponentActivity() {
     /** Keyboard shortcuts of the visible screens (see ui.input.Keyboard). */
     private val shortcuts = ShortcutRegistry()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Start screen (0.9.7, Claas 06.12.2026): Android shows it only on a real start. On a fresh start it stays
+        // at least 0.75 s so the logos register; after a configuration change / restored state it is not held.
+        val splash = installSplashScreen()
+        if (savedInstanceState == null) {
+            val shownAt = android.os.SystemClock.uptimeMillis()
+            splash.setKeepOnScreenCondition { android.os.SystemClock.uptimeMillis() - shownAt < SPLASH_MIN_MS }
+        }
         super.onCreate(savedInstanceState)
         // L1 (pre-launch audit): deliberately NOT set during the current testing phase - it
         // would also block testers' own screenshots of bugs, which they need to report them.

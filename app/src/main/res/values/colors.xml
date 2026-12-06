@@ -1,3 +1,6 @@
 <resources>
-    <color name="ic_launcher_background">#5B656C</color>
+    <!-- Nordlicht II Midnight: app icon background and splash icon circle -->
+    <color name="ic_launcher_background">#101A33</color>
+    <!-- Splash background: light Nordlicht paper, Midnight in dark mode (values-night) -->
+    <color name="splash_background">#F5F6F8</color>
 </resources>
