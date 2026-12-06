@@ -33,6 +33,8 @@ data class DesktopSettings(
     val numberSequenceYear: Int = 0,
     val showLimitProjection: Boolean = false,
     val datev: DatevSettings = DatevSettings(),
+    /** Tablet: Optionen → App → Schrift = "Besonders gut lesbar" (key `ui_font`, value `LEGIBLE`). */
+    val legibleFont: Boolean = false,
 ) {
     /** "Hauptgerät" / "Zweitgerät B" – the same words as the tablet's "Dieses Gerät" setting. */
     val deviceLabel: String get() = if (numberSeriesCode.isEmpty() || numberSeriesCode == "A") "Hauptgerät" else "Zweitgerät $numberSeriesCode"
@@ -71,6 +73,7 @@ data class DesktopSettings(
                 numberSequenceYear = i("numberSequenceYear") ?: 0,
                 showLimitProjection = b("showLimitProjection") ?: false,
                 datev = DatevSettings.fromMap(datevMap),
+                legibleFont = s("ui_font") == "LEGIBLE",
             )
         }
     }

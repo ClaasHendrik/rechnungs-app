@@ -20,6 +20,7 @@ import de.chc.rechnung.data.Order
 import de.chc.rechnung.data.OrderLineItem
 import de.chc.rechnung.data.Payment
 import de.chc.rechnung.data.PaymentType
+import de.chc.rechnung.data.PriceMatrixGroup
 import de.chc.rechnung.data.Product
 import de.chc.rechnung.data.ReceivedInvoice
 import de.chc.rechnung.data.Reminder
@@ -124,8 +125,17 @@ object TestStand {
     }
 
     /** A plain A4 page that looks like a tablet document (TEST content only) – enough for viewer, print and screenshots. */
-    fun samplePdf(title: String): ByteArray {
+    /** Minimal CII document, TEST content – only to check the embedded-XML path, not a valid e-invoice. */
+    fun sampleXml(number: String) = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rsm:CrossIndustryInvoice xmlns:rsm=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\"><!-- TEST $number --></rsm:CrossIndustryInvoice>".toByteArray()
+
+    fun samplePdf(title: String, embeddedXml: ByteArray? = null): ByteArray {
         PDDocument().use { doc ->
+            if (embeddedXml != null) {
+                val ef = org.apache.pdfbox.pdmodel.common.filespecification.PDEmbeddedFile(doc, ByteArrayInputStream(embeddedXml)).apply { subtype = "text/xml"; size = embeddedXml.size }
+                val spec = org.apache.pdfbox.pdmodel.common.filespecification.PDComplexFileSpecification().apply { file = "factur-x.xml"; fileUnicode = "factur-x.xml"; embeddedFile = ef; embeddedFileUnicode = ef }
+                val tree = org.apache.pdfbox.pdmodel.PDEmbeddedFilesNameTreeNode().apply { names = mapOf("factur-x.xml" to spec) }
+                doc.documentCatalog.names = org.apache.pdfbox.pdmodel.PDDocumentNameDictionary(doc.documentCatalog).apply { embeddedFiles = tree }
+            }
             val page = PDPage(PDRectangle.A4); doc.addPage(page)
             val bold = PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD)
             val reg = PDType1Font(Standard14Fonts.FontName.HELVETICA)
@@ -174,6 +184,16 @@ object TestStand {
             insert(c, Product(id = 1, name = "Brennholz Buche", unit = "Raummeter", defaultUnitPriceNet = 95.0, unitId = 1,
                 attributeValuesJson = AttributeJson.encode(mapOf(1L to AttributeValue.SelectOption(1)))))
             insert(c, Product(id = 2, name = "Lieferung bis 10 km (frei)", unit = "pauschal", defaultUnitPriceNet = 0.0))
+            // A two-axis price table (Holzart × Lieferart) as the tablet's PriceMatrix creates it; one cell without a price.
+            insert(c, AttributeCategory(id = 2, name = "Lieferart"))
+            insert(c, AttributeOption(id = 3, categoryId = 2, label = "Abholung", sortOrder = 0))
+            insert(c, AttributeOption(id = 4, categoryId = 2, label = "Lieferung", sortOrder = 1))
+            insert(c, PriceMatrixGroup(id = 1, name = "Brennholz", unitId = 1, defaultTaxRate = TaxRateType.REDUCED, axis0CategoryId = 1, axis1CategoryId = 2))
+            fun cell(id: Long, wood: Long, del: Long, price: Double, name: String) = insert(c, Product(id = id, name = name, unit = "Raummeter", unitId = 1,
+                defaultUnitPriceNet = price, defaultTaxRate = TaxRateType.REDUCED,
+                attributeValuesJson = AttributeJson.encode(mapOf(1L to AttributeValue.SelectOption(wood), 2L to AttributeValue.SelectOption(del)))))
+            cell(10, 1, 3, 85.0, "Buche · Abholung"); cell(11, 1, 4, 95.0, "Buche · Lieferung")
+            cell(12, 2, 3, 100.0, "Eiche · Abholung"); cell(13, 2, 4, 0.0, "Eiche · Lieferung")
             insert(c, Customer(id = 1, name = "TEST Maria Muster", street = "Waldweg", houseNumber = "3", postalCode = "68519", city = "Viernheim",
                 phone = "+49 6204 000000", email = "maria@example.invalid", customerNumber = "10001"))
             insert(c, Customer(id = 2, name = "TEST Gasthaus Linde GmbH", street = "Marktplatz", houseNumber = "7", postalCode = "69469", city = "Weinheim",
@@ -231,7 +251,7 @@ object TestStand {
         val list = org.json.JSONArray()
         for ((type, id, number) in docs) {
             val path = "pc/pdf/${type.lowercase()}-$id.pdf"
-            val pdf = samplePdf("TEST $type $number")
+            val pdf = samplePdf("TEST $type $number", if (type == "INVOICE" || type == "STORNO") sampleXml(number) else null)
             out[path] = pdf
             list.put(JSONObject().put("type", type).put("id", id).put("number", number).put("file", path)
                 .put("sha256", MessageDigest.getInstance("SHA-256").digest(pdf).joinToString("") { "%02x".format(it) }).put("zugferd", type == "INVOICE"))

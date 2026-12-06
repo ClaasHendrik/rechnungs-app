@@ -14,7 +14,7 @@ import java.time.LocalDateTime
 
 /** Navigation entries – same names and order as the tablet's rail (handover: "looks and speaks like the tablet"). */
 enum class Area(val label: String) {
-    HOME("Home"), INVOICES("Rechnungen"), OFFERS("Angebote"), ORDERS("Aufträge"), CUSTOMERS("Kunden"),
+    HOME("Home"), INVOICES("Rechnungen"), PAYMENTS("Zahlungen"), OFFERS("Angebote"), ORDERS("Aufträge"), CUSTOMERS("Kunden"),
     PRODUCTS("Artikel & Leistungen"), BELEGE("Belege & Ausgaben"), RECEIVED("E-Rechnungen"), EXPORT("Steuerberater"),
 }
 
@@ -45,6 +45,14 @@ class AppState(
     var searchRequest by mutableStateOf(0)
     /** Documents of the record in the detail pane – what Ctrl+P prints. */
     var currentDocs: List<de.chc.kontor.desktop.documents.Doc> = emptyList()
+
+    /** PC export log (A9). */
+    val exportLog = de.chc.kontor.desktop.domain.PcExportLog(store.home)
+
+    /** Font "Besonders gut lesbar" (A8): null = follow the tablet's setting in the Stand; true/false = PC switch. */
+    var legibleOverride by mutableStateOf<Boolean?>(runCatching { store.readPref("legible")?.toBooleanStrictOrNull() }.getOrNull())
+    val legible: Boolean get() = legibleOverride ?: (stand?.settings?.legibleFont ?: false)
+    fun setLegible(v: Boolean?) { legibleOverride = v; runCatching { store.writePref("legible", v?.toString()) } }
 
     val today: LocalDate get() = fixedToday ?: LocalDate.now()
     val now: LocalDateTime get() = fixedNow ?: LocalDateTime.now()

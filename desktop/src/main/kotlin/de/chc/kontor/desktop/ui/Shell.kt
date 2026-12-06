@@ -22,6 +22,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Inventory2
@@ -80,7 +82,7 @@ interface Platform {
 sealed interface DocAction {
     data class Print(val docs: List<de.chc.kontor.desktop.documents.Doc>) : DocAction
     data class Mail(val docs: List<de.chc.kontor.desktop.documents.Doc>) : DocAction
-    data class SaveAs(val doc: de.chc.kontor.desktop.documents.Doc) : DocAction
+    data class SaveAs(val doc: de.chc.kontor.desktop.documents.Doc, val csv: Boolean = false) : DocAction
     data class SaveExport(val suggestedName: String, val write: (java.io.OutputStream) -> Unit) : DocAction
 }
 
@@ -91,7 +93,7 @@ object NoPlatform : Platform {
 
 @Composable
 fun KontorApp(state: AppState, platform: Platform) {
-    KontorTheme {
+    KontorTheme(legible = state.legible) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             if (state.stand == null) WelcomeScreen(state, platform) else MainScreen(state, platform)
             state.pending?.takeIf { it.encrypted }?.let { PasswordDialog(state) }
@@ -191,14 +193,14 @@ fun PasswordDialog(state: AppState) {
 
 // ------------------------------------------------------------------------------------------------ main
 private fun Area.icon(): ImageVector = when (this) {
-    Area.HOME -> Icons.Outlined.Home; Area.INVOICES -> Icons.Outlined.ReceiptLong; Area.OFFERS -> Icons.Outlined.RequestQuote
+    Area.HOME -> Icons.Outlined.Home; Area.INVOICES -> Icons.Outlined.ReceiptLong; Area.PAYMENTS -> Icons.Outlined.Payments; Area.OFFERS -> Icons.Outlined.RequestQuote
     Area.ORDERS -> Icons.Outlined.LocalShipping; Area.CUSTOMERS -> Icons.Outlined.People; Area.PRODUCTS -> Icons.Outlined.Inventory2
     Area.BELEGE -> Icons.Outlined.Savings; Area.RECEIVED -> Icons.Outlined.MarkEmailRead; Area.EXPORT -> Icons.Outlined.WorkOutline
 }
 
 @Composable
 private fun Area.dot(): Color? = when (this) {
-    Area.INVOICES, Area.CUSTOMERS -> K.colors.moduleInvoices; Area.OFFERS -> K.colors.moduleOffers
+    Area.INVOICES, Area.PAYMENTS, Area.CUSTOMERS -> K.colors.moduleInvoices; Area.OFFERS -> K.colors.moduleOffers
     Area.ORDERS -> K.colors.moduleOrders; Area.BELEGE -> K.colors.moduleBelege; else -> null
 }
 
@@ -221,10 +223,11 @@ fun MainScreen(state: AppState, platform: Platform) {
                 when (state.area) {
                     Area.HOME -> HomeScreen(state)
                     Area.INVOICES -> InvoicesScreen(state, platform)
+                    Area.PAYMENTS -> PaymentsScreen(state, platform)
                     Area.OFFERS -> OffersScreen(state, platform)
                     Area.ORDERS -> OrdersScreen(state, platform)
-                    Area.CUSTOMERS -> CustomersScreen(state)
-                    Area.PRODUCTS -> ProductsScreen(state)
+                    Area.CUSTOMERS -> CustomersScreen(state, platform)
+                    Area.PRODUCTS -> ProductsScreen(state, platform)
                     Area.BELEGE -> BelegeScreen(state, platform)
                     Area.RECEIVED -> ReceivedScreen(state, platform)
                     Area.EXPORT -> ExportScreen(state, platform)
@@ -252,7 +255,32 @@ fun DataAgeBand(state: AppState, platform: Platform) {
                 style = MaterialTheme.typography.bodySmall, color = if (old) K.colors.warning else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        FontMenu(state)
         OutlinedButton({ platform.pickStandFile()?.let { state.pick(it) } }) { Icon(Icons.Outlined.FolderOpen, null); Spacer(Modifier.width(6.dp)); Text("Anderen Stand öffnen") }
         TextButton({ state.close() }) { Icon(Icons.Outlined.Close, null); Spacer(Modifier.width(4.dp)); Text("Schließen") }
+    }
+}
+
+/** A8: font "Besonders gut lesbar" – follows the tablet by default, switchable on the PC (Claas, 06.12.). */
+@Composable
+fun FontMenu(state: AppState) {
+    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Box {
+        TextButton({ open = true }) {
+            Icon(Icons.Outlined.TextFields, null); Spacer(Modifier.width(4.dp))
+            Text(if (state.legible) "Schrift: gut lesbar" else "Schrift: Standard")
+        }
+        androidx.compose.material3.DropdownMenu(open, { open = false }) {
+            val tablet = state.stand?.settings?.legibleFont ?: false
+            fun item(label: String, v: Boolean?) = @Composable {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text((if (state.legibleOverride == v) "✓  " else "    ") + label) },
+                    onClick = { state.setLegible(v); open = false },
+                )
+            }
+            item("Wie am Tablet (" + (if (tablet) "besonders gut lesbar" else "Standard") + ")", null)()
+            item("Standard", false)()
+            item("Besonders gut lesbar", true)()
+        }
     }
 }

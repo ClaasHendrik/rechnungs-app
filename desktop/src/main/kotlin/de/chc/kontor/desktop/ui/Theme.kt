@@ -2,6 +2,7 @@ package de.chc.kontor.desktop.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.ui.unit.em
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -50,26 +51,34 @@ val DmSans = FontFamily(
     Font("fonts/dm_sans_medium.ttf", FontWeight.Medium),
     Font("fonts/dm_sans_bold.ttf", FontWeight.Bold),
 )
+/** "Besonders gut lesbar" – Atkinson Hyperlegible, same as the tablet's font option. */
+val Hyperlegible = FontFamily(
+    Font("fonts/atkinson_regular.ttf", FontWeight.Normal),
+    Font("fonts/atkinson_regular.ttf", FontWeight.Medium),
+    Font("fonts/atkinson_bold.ttf", FontWeight.Bold),
+)
 val DmMono = FontFamily(Font("fonts/dm_mono_regular.ttf", FontWeight.Normal), Font("fonts/dm_mono_medium.ttf", FontWeight.Medium))
 
-private fun typography(f: FontFamily): Typography {
+private fun typography(f: FontFamily, legible: Boolean): Typography {
     val base = Typography()
-    fun TextStyle.f() = copy(fontFamily = f)
+    // Legible: like the tablet – more space between letters and lines, sizes unchanged.
+    fun TextStyle.f() = if (!legible) copy(fontFamily = f)
+        else copy(fontFamily = f, letterSpacing = 0.02.em, lineHeight = if (fontSize.isSp) (fontSize.value * 1.5f).sp else lineHeight)
     return Typography(
         displayLarge = base.displayLarge.f(), displayMedium = base.displayMedium.f(), displaySmall = base.displaySmall.f(),
         headlineLarge = base.headlineLarge.f(), headlineMedium = base.headlineMedium.f().copy(fontWeight = FontWeight.Bold),
         headlineSmall = base.headlineSmall.f().copy(fontWeight = FontWeight.Bold),
         titleLarge = base.titleLarge.f().copy(fontWeight = FontWeight.Bold), titleMedium = base.titleMedium.f().copy(fontWeight = FontWeight.Medium),
         titleSmall = base.titleSmall.f().copy(fontWeight = FontWeight.Medium),
-        bodyLarge = base.bodyLarge.f(), bodyMedium = base.bodyMedium.f().copy(fontSize = 15.sp), bodySmall = base.bodySmall.f().copy(fontSize = 13.sp),
+        bodyLarge = base.bodyLarge.f(), bodyMedium = base.bodyMedium.copy(fontSize = 15.sp).f(), bodySmall = base.bodySmall.copy(fontSize = 13.sp).f(),
         labelLarge = base.labelLarge.f().copy(fontWeight = FontWeight.Medium), labelMedium = base.labelMedium.f(), labelSmall = base.labelSmall.f(),
     )
 }
 
 @Composable
-fun KontorTheme(content: @Composable () -> Unit) {
+fun KontorTheme(legible: Boolean = false, content: @Composable () -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(LocalKontorColors provides KontorColors()) {
-        MaterialTheme(colorScheme = lightScheme, typography = typography(DmSans), content = content)
+        MaterialTheme(colorScheme = lightScheme, typography = typography(if (legible) Hyperlegible else DmSans, legible), content = content)
     }
 }
 

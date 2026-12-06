@@ -55,13 +55,15 @@ class ScreenshotTest {
             s.area = Area.INVOICES; shoot(size, "04-rechnungen", s)
             s.selectedInvoice = 2; shoot(size, "05-rechnung-detail", s)
             s.selectedInvoice = 6; shoot(size, "06-altrechnung-scan", s)
-            s.area = Area.OFFERS; s.selectedOffer = 1; shoot(size, "07-angebot", s)
-            s.area = Area.ORDERS; s.selectedOrder = 1; shoot(size, "08-auftrag-lieferschein", s)
-            s.area = Area.CUSTOMERS; s.selectedCustomer = 2; shoot(size, "09-kunde", s)
-            s.area = Area.PRODUCTS; shoot(size, "10-artikel", s)
-            s.area = Area.BELEGE; s.selectedExpense = 1; shoot(size, "11-beleg", s)
-            s.area = Area.RECEIVED; s.selectedReceived = 1; shoot(size, "12-e-rechnung", s)
-            s.area = Area.EXPORT; shoot(size, "13-steuerberater", s)
+            s.area = Area.PAYMENTS; shoot(size, "07-zahlungen", s)
+            s.area = Area.OFFERS; s.selectedOffer = 1; shoot(size, "08-angebot", s)
+            s.area = Area.ORDERS; s.selectedOrder = 1; shoot(size, "09-auftrag-lieferschein", s)
+            s.area = Area.CUSTOMERS; s.selectedCustomer = 2; shoot(size, "10-kunde", s)
+            s.area = Area.PRODUCTS; shoot(size, "11-artikel-preistabelle", s)
+            s.area = Area.BELEGE; s.selectedExpense = 1; shoot(size, "12-beleg", s)
+            s.area = Area.RECEIVED; s.selectedReceived = 1; shoot(size, "13-e-rechnung", s)
+            s.area = Area.EXPORT; shoot(size, "14-steuerberater", s)
+            s.setLegible(true); s.area = Area.HOME; shoot(size, "15-home-gut-lesbar", s); s.setLegible(null)
         }
     }
 
@@ -70,13 +72,13 @@ class ScreenshotTest {
         s.pick("TEST-Stand-alt.rabk", TestStand.standFile(withPc = false, createdAt = "2026-11-20T08:00:00"))
         s.open(TestStand.PASSWORD)
         s.area = Area.INVOICES; s.selectedInvoice = 1
-        shoot(sizes[0], "14-alter-stand-ohne-pdf", s)
+        shoot(sizes[0], "16-alter-stand-ohne-pdf", s)
     }
 
     @Test fun wrongPassword() {
         val s = newState()
         s.pick("TEST-Stand.rabk", TestStand.standFile())
         s.open("falsch")
-        shoot(sizes[0], "15-falsches-passwort", s)
+        shoot(sizes[0], "17-falsches-passwort", s)
     }
 }

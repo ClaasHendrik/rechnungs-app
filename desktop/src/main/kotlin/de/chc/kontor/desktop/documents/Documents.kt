@@ -79,6 +79,28 @@ object Documents {
         return true
     }
 
+    // ------------------------------------------------------------ e-invoice XML (A5)
+    /**
+     * The XML embedded in a ZUGFeRD / Factur-X PDF (`factur-x.xml`, `zugferd-invoice.xml`, `xrechnung.xml`, or any
+     * embedded `.xml`), or null. Offered only under "Speichern unter…" (Claas, 06.12.), never as a mail attachment.
+     */
+    fun embeddedXml(bytes: ByteArray): Pair<String, ByteArray>? = runCatching {
+        Loader.loadPDF(bytes).use { doc ->
+            val tree = doc.documentCatalog.names?.embeddedFiles ?: return@use null
+            val found = linkedMapOf<String, ByteArray>()
+            fun collect(node: org.apache.pdfbox.pdmodel.common.PDNameTreeNode<org.apache.pdfbox.pdmodel.common.filespecification.PDComplexFileSpecification>) {
+                node.names?.forEach { (name, spec) ->
+                    val ef = spec.embeddedFileUnicode ?: spec.embeddedFile
+                    if (ef != null && (spec.filename ?: name).lowercase().endsWith(".xml")) found[spec.filename ?: name] = ef.toByteArray()
+                }
+                node.kids?.forEach { collect(it) }
+            }
+            collect(tree)
+            val preferred = listOf("factur-x.xml", "zugferd-invoice.xml", "xrechnung.xml")
+            (found.entries.firstOrNull { it.key.lowercase() in preferred } ?: found.entries.firstOrNull())?.let { it.key to it.value }
+        }
+    }.getOrNull()
+
     // ------------------------------------------------------------ save as
     fun saveTo(target: File, d: Doc) { target.parentFile?.mkdirs(); target.writeBytes(d.bytes) }
 

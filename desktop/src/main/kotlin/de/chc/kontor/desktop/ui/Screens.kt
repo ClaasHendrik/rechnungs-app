@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.TableView
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -48,6 +49,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.chc.kontor.desktop.documents.Doc
 import de.chc.kontor.desktop.documents.Documents
+import de.chc.kontor.desktop.domain.CsvLists
+import de.chc.kontor.desktop.domain.PaymentsView
+import de.chc.kontor.desktop.domain.PriceTableView
 import de.chc.kontor.desktop.domain.StandLogic
 import de.chc.kontor.desktop.domain.de
 import de.chc.kontor.desktop.domain.euro
@@ -70,6 +74,14 @@ import java.math.BigDecimal
 import javax.imageio.ImageIO
 
 private fun eur(d: Double) = Amounts.euro(d)
+
+/** A6: "Liste für Excel speichern…" – always the whole list (Claas, 06.12.). */
+@Composable
+fun CsvButton(platform: Platform, name: String, today: java.time.LocalDate, content: () -> String) {
+    TextButton({ platform.runDocAction(DocAction.SaveAs(Doc(CsvLists.fileName(name, today), content().toByteArray(Charsets.UTF_8), false), csv = true)) }) {
+        Icon(Icons.Outlined.TableView, null); Spacer(Modifier.width(4.dp)); Text("Liste für Excel")
+    }
+}
 
 // ================================================================================================ Home
 @Composable
@@ -151,6 +163,10 @@ fun DocumentPane(state: AppState, platform: Platform, doc: Doc?, missingText: St
         }
         OutlinedButton({ platform.runDocAction(DocAction.Mail(listOf(doc))) }) { Icon(Icons.Outlined.Email, null); Spacer(Modifier.width(6.dp)); Text("Per E-Mail senden") }
         OutlinedButton({ platform.runDocAction(DocAction.SaveAs(doc)) }) { Icon(Icons.Outlined.Save, null); Spacer(Modifier.width(6.dp)); Text("Speichern unter…") }
+        val xml = remember(doc.bytes) { if (doc.isFinalInvoice || doc.fileName.startsWith("Storno")) Documents.embeddedXml(doc.bytes) else null }
+        if (xml != null) TextButton({ platform.runDocAction(DocAction.SaveAs(Doc(doc.fileName.removeSuffix(".pdf") + ".xml", xml.second, false))) }) {
+            Text("E-Rechnung (XML) speichern…")
+        }
     }
     if (doc.isFinalInvoice) Text("Ausdrucke tragen den Vermerk „Kopie“. Per E-Mail und „Speichern unter…“ geht das unveränderte Original (E-Rechnung) hinaus.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
@@ -212,6 +228,7 @@ fun InvoicesScreen(state: AppState, platform: Platform) {
                 platform.runDocAction(DocAction.Print(docs))
             }) { Icon(Icons.Outlined.Print, null); Spacer(Modifier.width(6.dp)); Text("${checked.size} drucken") }
             SortButton(sort, desc, InvoiceListView.Sort.entries, { it.label }) { s, d -> sort = s; desc = d }
+            CsvButton(platform, "Rechnungen", state.today) { CsvLists.invoices(logic) }
         }
         SearchField(query, { query = it }, "Suchen: Nummer, Kunde, Kundennummer", focus)
         Spacer(Modifier.height(8.dp))
@@ -438,7 +455,7 @@ fun OrdersScreen(state: AppState, platform: Platform) {
 
 // ================================================================================================ Kunden
 @Composable
-fun CustomersScreen(state: AppState) {
+fun CustomersScreen(state: AppState, platform: Platform) {
     val logic = state.logic ?: return
     val d = logic.stand.data
     var query by remember { mutableStateOf("") }
@@ -454,7 +471,10 @@ fun CustomersScreen(state: AppState) {
             else -> compareBy { it.name.lowercase() }
         }).let { if (desc) it.reversed() else it }
     MasterDetail(list = {
-        ScreenTitle("Kunden", "${rows.size} von ${d.customers.size}") { SortButton(sort, desc, listOf("Name", "Nummer", "Ort"), { it }) { s, x -> sort = s; desc = x } }
+        ScreenTitle("Kunden", "${rows.size} von ${d.customers.size}") {
+            SortButton(sort, desc, listOf("Name", "Nummer", "Ort"), { it }) { s, x -> sort = s; desc = x }
+            CsvButton(platform, "Kunden", state.today) { CsvLists.customers(logic) }
+        }
         SearchField(query, { query = it }, "Suchen: Name, Nummer, Ort, Telefon, E-Mail", focus)
         Spacer(Modifier.height(8.dp))
         LazyList(Modifier.weight(1f)) {
@@ -509,24 +529,109 @@ private fun CustomerDetail(state: AppState, logic: StandLogic, c: Customer) {
 
 // ================================================================================================ Artikel
 @Composable
-fun ProductsScreen(state: AppState) {
+fun ProductsScreen(state: AppState, @Suppress("UNUSED_PARAMETER") platform: Platform) {
     val logic = state.logic ?: return
     val d = logic.stand.data
     var query by remember { mutableStateOf("") }
-    val rows = d.products.filter { query.isBlank() || it.name.contains(query.trim(), true) }.sortedBy { it.name.lowercase() }
+    val tables = remember(logic) { PriceTableView.all(logic) }
+    val inTables = tables.flatMap { it.productIds }.toSet()
+    var tab by remember { mutableStateOf(if (tables.isEmpty()) -1 else 0) }
     val ku = logic.stand.settings.isKleinunternehmer
     Column(Modifier.fillMaxSize()) {
-        ScreenTitle("Artikel & Leistungen", "${d.products.size} Einträge · nur ansehen – Preise ändern Sie am Tablet")
-        SearchField(query, { query = it }, "Suchen: Artikel")
+        ScreenTitle("Artikel & Leistungen", "${d.products.size} Einträge · nur ansehen – Preise ändern Sie am Tablet" + if (!ku) " · Preise netto" else "")
+        if (tables.isNotEmpty()) Row(Modifier.fillMaxWidth()) {
+            Chips(tables.indices.toList() + -1, tab, { if (it < 0) "Weitere Artikel (${d.products.count { p -> p.id !in inTables }})" else "Preistabelle: ${tables[it].name}" }) { tab = it }
+        }
         Spacer(Modifier.height(8.dp))
-        if (d.priceGroups.isNotEmpty()) Text("Preistabellen: " + d.priceGroups.joinToString { it.name }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        LazyList(Modifier.weight(1f)) {
-            items(rows, key = { it.id }) { p ->
-                ListRow(false, {}) {
-                    TwoLines(p.name, listOf(p.unit, p.description).filter { it.isNotBlank() }.joinToString(" · "))
-                    if (PriceHints.missingPrice(p)) StatusLabel(Status.INFO, "Preis noch nicht eingetragen")
-                    else Amount(eur(p.defaultUnitPriceNet) + if (!ku) " netto" else "", bold = true)
+        if (tab >= 0) PriceTable(tables[tab]) else {
+            SearchField(query, { query = it }, "Suchen: Artikel")
+            Spacer(Modifier.height(8.dp))
+            val rows = d.products.filter { it.id !in inTables && (query.isBlank() || it.name.contains(query.trim(), true)) }.sortedBy { it.name.lowercase() }
+            LazyList(Modifier.weight(1f)) {
+                items(rows, key = { it.id }) { p ->
+                    ListRow(false, {}) {
+                        TwoLines(p.name, listOf(p.unit, p.description).filter { it.isNotBlank() }.joinToString(" · "))
+                        if (PriceHints.missingPrice(p)) StatusLabel(Status.INFO, "Preis noch nicht eingetragen")
+                        else Amount(eur(p.defaultUnitPriceNet), bold = true)
+                    }
                 }
+                if (rows.isEmpty()) item { EmptyHint("Keine weiteren Artikel.") }
+            }
+        }
+    }
+}
+
+/** A4: the tablet's price table as a grid – rows × columns, one block per third characteristic. */
+@Composable
+private fun PriceTable(t: PriceTableView) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (!t.complete) { HelpLine("Diese Preistabelle verweist auf ein Merkmal, das es nicht mehr gibt. Bitte am Tablet prüfen."); return@Column }
+        Text(t.axes.joinToString(" × ") { it.category.name }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        for (block in t.blocks ?: listOf(null)) Card(title = block?.let { "${t.axes[2].category.name}: ${it.label}" }) {
+            val cols = t.columns ?: listOf(null)
+            Row(Modifier.fillMaxWidth()) {
+                Text(t.axes[0].category.name, Modifier.weight(1.3f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                for (c in cols) Text(c?.label ?: "Preis", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.End, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Divider()
+            for (r in t.rows) Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text(r.label, Modifier.weight(1.3f), style = MaterialTheme.typography.bodyLarge)
+                for (c in cols) {
+                    val p = t.cell(r, c, block)
+                    Text(
+                        when { p == null -> "–"; PriceHints.missingPrice(p) -> "fehlt"; else -> eur(p.defaultUnitPriceNet) },
+                        Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End, style = MaterialTheme.typography.bodyLarge,
+                        color = if (p == null || PriceHints.missingPrice(p)) K.colors.warning else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        }
+        Text("„fehlt“ = Preis noch nicht eingetragen. Preise ändern Sie am Tablet unter Artikel → Preistabelle.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+// ================================================================================================ Zahlungen
+/** A2: all payments, open amounts, overdue list (own area, Claas 06.12.). */
+@Composable
+fun PaymentsScreen(state: AppState, platform: Platform) {
+    val logic = state.logic ?: return
+    val v = remember(logic) { PaymentsView(logic) }
+    var view by remember { mutableStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        ScreenTitle("Zahlungen", "Eingänge und offene Beträge · Zahlungen erfassen Sie am Tablet") {
+            CsvButton(platform, "Zahlungen", state.today) { CsvLists.payments(logic) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Card(Modifier.weight(1f)) { Text("Noch offen", color = MaterialTheme.colorScheme.onSurfaceVariant); Text(v.openTotal.euro(), style = MaterialTheme.typography.headlineSmall); Text(if (v.open.size == 1) "1 Rechnung" else "${v.open.size} Rechnungen", style = MaterialTheme.typography.bodySmall) }
+            Card(Modifier.weight(1f)) { Text("Davon überfällig", color = MaterialTheme.colorScheme.onSurfaceVariant); Text(v.overdueTotal.euro(), style = MaterialTheme.typography.headlineSmall, color = if (v.overdue.isNotEmpty()) K.colors.danger else MaterialTheme.colorScheme.onSurface); Text(if (v.overdue.size == 1) "1 Rechnung" else "${v.overdue.size} Rechnungen", style = MaterialTheme.typography.bodySmall) }
+            Card(Modifier.weight(1f)) { Text("Eingänge diesen Monat", color = MaterialTheme.colorScheme.onSurfaceVariant); Text(v.receivedThisMonth.euro(), style = MaterialTheme.typography.headlineSmall); Text("${state.today.year} gesamt: ${v.receivedThisYear.euro()}", style = MaterialTheme.typography.bodySmall) }
+        }
+        Spacer(Modifier.height(12.dp))
+        Chips(listOf(0, 1, 2), view, { listOf("Eingänge ${v.received.size}", "Offen ${v.open.size}", "Überfällig ${v.overdue.size}")[it] }) { view = it }
+        Spacer(Modifier.height(8.dp))
+        LazyList(Modifier.weight(1f)) {
+            if (view == 0) {
+                items(v.received, key = { it.payment.id }) { r ->
+                    ListRow(false, { state.goInvoice(r.invoice.id) }) {
+                        Text(r.payment.date.de(), Modifier.width(110.dp))
+                        TwoLines(r.customerName, "Rechnung ${r.invoice.invoiceNumber.orEmpty()}" + if (r.payment.note.isNotBlank()) " · ${r.payment.note}" else "")
+                        Amount(eur(r.payment.amount), bold = true)
+                    }
+                }
+                if (v.received.isEmpty()) item { EmptyHint("Noch keine Zahlungen erfasst.") }
+            } else {
+                val list = if (view == 1) v.open else v.overdue
+                items(list, key = { it.invoice.id }) { r ->
+                    val st = logic.paymentStatus(r.invoice)
+                    ListRow(false, { state.goInvoice(r.invoice.id) }) {
+                        TwoLines("${r.invoice.invoiceNumber.orEmpty()} · ${r.customerName}", "vom ${r.invoice.invoiceDate.de()} · Betrag ${r.gross.euro()}" + (st?.let { " · fällig ${it.dueDate.de()}" } ?: ""))
+                        Column(horizontalAlignment = Alignment.End) {
+                            Amount(r.due.euro(), bold = true)
+                            if (r.overdue) StatusLabel(Status.OVERDUE, "${v.daysOverdue(r)} Tage überfällig") else StatusLabel(Status.OPEN, "offen")
+                        }
+                    }
+                }
+                if (list.isEmpty()) item { EmptyHint(if (view == 1) "Keine offenen Rechnungen." else "Nichts überfällig.") }
             }
         }
     }
@@ -539,7 +644,7 @@ fun BelegeScreen(state: AppState, platform: Platform) {
     val d = logic.stand.data
     val rows = d.expenses.sortedWith(compareByDescending<de.chc.rechnung.belege.Expense> { it.date }.thenByDescending { it.id })
     MasterDetail(list = {
-        ScreenTitle("Belege & Ausgaben", (if (rows.size == 1) "1 Beleg" else "${rows.size} Belege") + " · " + (if (d.statements.size == 1) "1 Kontoauszug" else "${d.statements.size} Kontoauszüge"))
+        ScreenTitle("Belege & Ausgaben", actions = { CsvButton(platform, "Belege", state.today) { CsvLists.receipts(logic) } }, subtitle = (if (rows.size == 1) "1 Beleg" else "${rows.size} Belege") + " · " + (if (d.statements.size == 1) "1 Kontoauszug" else "${d.statements.size} Kontoauszüge"))
         LazyList(Modifier.weight(1f)) {
             val byMonth = rows.groupBy { java.time.YearMonth.from(it.date) }
             for ((m, list) in byMonth) {
@@ -668,6 +773,28 @@ fun ExportScreen(state: AppState, platform: Platform) {
                 }
                 TextButton({ step = 2 }) { Text("Zurück") }
             }
+        }
+        ExportLogCard(state)
+    }
+}
+
+/** A9: the PC's own export log (tablet format; merged with the tablet's in Level B). */
+@Composable
+private fun ExportLogCard(state: AppState) {
+    var open by remember { mutableStateOf(false) }
+    TextButton({ open = !open }) { Text(if (open) "Export-Protokoll dieses PCs ausblenden" else "Export-Protokoll dieses PCs anzeigen") }
+    if (!open) return
+    val entries = remember(state.message) { state.exportLog.entries().reversed() }
+    val broken = remember(state.message) { state.exportLog.verify() }
+    Card(title = "Export-Protokoll dieses PCs") {
+        Text("Hält fest, welche Datei der PC wann gedruckt, gespeichert oder versendet hat – für Notfälle und Nachweise. " +
+            "Mit Stufe B wandert es zum Tablet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (broken != null) StatusLabel(Status.OVERDUE, "Das Protokoll wurde ab Zeile $broken verändert.")
+        if (entries.isEmpty()) Text("Noch keine Einträge.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        for (e in entries.take(200)) Row(Modifier.fillMaxWidth()) {
+            Text(e.time, Modifier.width(170.dp), style = MaterialTheme.typography.bodySmall)
+            Text(e.action, Modifier.width(230.dp), style = MaterialTheme.typography.bodySmall)
+            Text(e.detail, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

@@ -40,18 +40,29 @@ class DesktopPlatform(private val state: AppState, private val frame: () -> Fram
     }
 
     override fun runDocAction(action: DocAction) {
+        val log = state.exportLog
         try {
             when (action) {
-                is DocAction.Print -> Documents.print(action.docs)
-                is DocAction.Mail -> when (val r = Documents.mail(action.docs, state.store)) {
-                    Documents.MailResult.Opened -> {}
-                    is Documents.MailResult.Saved -> state.message =
+                is DocAction.Print -> if (Documents.print(action.docs))
+                    action.docs.forEach { log.record("Gedruckt (PC)", it.fileName + if (it.isFinalInvoice) " – Vermerk Kopie" else "", it.bytes) }
+                is DocAction.Mail -> {
+                    val r = Documents.mail(action.docs, state.store)
+                    action.docs.forEach { log.record(if (r is Documents.MailResult.Opened) "Per E-Mail übergeben (PC)" else "Für E-Mail abgelegt (PC)", it.fileName + (it.mailTo.takeIf { m -> m.isNotBlank() }?.let { m -> " an $m" } ?: ""), it.bytes) }
+                    if (r is Documents.MailResult.Saved) state.message =
                         "Es wurde kein E-Mail-Programm gefunden, das Anhänge übernehmen kann. Die Datei liegt im geöffneten Ordner – " +
-                            "ziehen Sie sie in Ihre E-Mail.\n\n${r.folder.absolutePath}"
+                            "ziehen Sie sie in Ihre E-Mail.\n\nTipp für Thunderbird: In Thunderbird unter Einstellungen → Allgemein " +
+                            "„Als Standard festlegen“ wählen, dann öffnet Kontor die E-Mail direkt.\n\n${r.folder.absolutePath}"
                 }
-                is DocAction.SaveAs -> saveDialog(action.doc.fileName)?.let { Documents.saveTo(it, action.doc); state.message = "Gespeichert: ${it.absolutePath}" }
+                is DocAction.SaveAs -> saveDialog(action.doc.fileName)?.let {
+                    Documents.saveTo(it, action.doc)
+                    log.record(if (action.csv) "Liste gespeichert (PC)" else "Datei gespeichert (PC)", action.doc.fileName + " → " + it.absolutePath, action.doc.bytes)
+                    state.message = "Gespeichert: ${it.absolutePath}"
+                }
                 is DocAction.SaveExport -> saveDialog(action.suggestedName)?.let { f ->
-                    f.outputStream().use { action.write(it) }; state.message = "Export gespeichert: ${f.absolutePath}"
+                    val bytes = java.io.ByteArrayOutputStream().also { action.write(it) }.toByteArray()
+                    f.writeBytes(bytes)
+                    log.record("Steuerberater-Export (PC)", f.name + " → " + f.absolutePath, bytes)
+                    state.message = "Export gespeichert: ${f.absolutePath}"
                 }
             }
         } catch (e: Exception) {

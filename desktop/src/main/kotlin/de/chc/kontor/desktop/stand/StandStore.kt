@@ -19,6 +19,14 @@ class StandStore(val home: File = defaultHome()) {
     val tmpDir: File get() = File(home, "tmp").apply { mkdirs() }
 
     /** Removes leftovers of a crash (decrypted temp files) – called at every start. */
+    /** Small PC-only preferences (e.g. the font switch), one key=value per line in `einstellungen.txt`. */
+    private val prefsFile get() = File(home, "einstellungen.txt")
+    fun readPref(key: String): String? = prefsFile.takeIf { it.exists() }?.readLines()?.firstOrNull { it.startsWith("$key=") }?.substringAfter('=')
+    fun writePref(key: String, value: String?) {
+        val lines = prefsFile.takeIf { it.exists() }?.readLines().orEmpty().filterNot { it.startsWith("$key=") } + listOfNotNull(value?.let { "$key=$it" })
+        home.mkdirs(); prefsFile.writeText(lines.joinToString("\n"))
+    }
+
     fun cleanTmp() { tmpDir.listFiles()?.forEach { it.deleteRecursively() } }
 
     fun list(): List<Entry> = standDir.listFiles { f -> f.name.endsWith(".json") }.orEmpty()
