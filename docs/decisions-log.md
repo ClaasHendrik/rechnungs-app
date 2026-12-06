@@ -1314,3 +1314,17 @@ disruptive updates, so the next build is signed with the key that the Play Store
 - **Tests:** `BelegeExportTest` (Robolectric: ZIP entries, checklist, findings, file deletion), `DatevExportTest`
   (expense bookings by payment and tax status, helpers, samples incl. Ausgaben), `MigrationTest.migrate23To24`,
   guide shots `R097BelegeTest`.
+
+## 06.12.2026 · Steven test package for 0.9.6 (build 719)
+
+- Steven has 0.9.4 (716, signed by Claas with the fresh release key) → 719 installs **over** it if Claas signs with
+  the same key; "Erste Schritte" v2 rewritten accordingly (no uninstall, backup first, start number 36 set *after*
+  "Übungsdaten löschen").
+- Only one Testprotokoll round exists (29.11.2026, build 704, 7 cases on the PEAQ tablet; still readable in the
+  Testprotokoll artifact's `results` collection). "Antworten Testfeedback" v6 and "Deine Punkte" v2 are rebuilt from
+  it for 719; "Testfälle Gesamt" v10 adds TF 47–50 (Beleg erfassen, Kontoauszug, export with Belege, DATEV settings)
+  and marks everything changed since 704 "NEU SEIT DEINEM TEST". Known-gaps list corrected (start number exists;
+  DATEV preview; Belege limits).
+- ZIP `CHC-KON-Testunterlagen-Steven-261206-v1.zip`: the four PDFs, Testbereich guide v2, sample e-invoice (TEST),
+  tax-advisor questionnaire v2, screenshots, Liesmich with reading order. APK not included (Claas signs).
+- Not yet done: the online Testprotokoll page still shows v9 (no TF 47–50).
