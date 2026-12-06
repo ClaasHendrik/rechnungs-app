@@ -104,7 +104,7 @@ object PcExport {
             if (r == null) { missing += d.number; continue }
             entries[PDF_PREFIX + d.file] = r.bytes
             docs.put(JSONObject().apply {
-                put("type", d.type.name); put("id", d.id); put("number", d.number); put("file", d.file); put("sha256", sha256(r.bytes))
+                put("type", d.type.name); put("id", d.id); put("number", d.number); put("file", PDF_PREFIX + d.file); put("sha256", sha256(r.bytes))
                 if (d.type == DocType.INVOICE || d.type == DocType.STORNO) put("zugferd", r.zugferd)
                 d.level?.let { put("level", it) }
             })

@@ -58,9 +58,9 @@ class PcExportTest {
         ), keys)
         assertFalse("imported old invoice has no entry", docs.any { it.getLong("id") == ids.imported && it.getString("type") == "INVOICE" })
         for (d in docs) {
-            val pdf = e[PcExport.PDF_PREFIX + d.getString("file")] ?: error("missing ${d.getString("file")}")
+            val pdf = e[d.getString("file")] ?: error("missing ${d.getString("file")}")
             assertEquals(d.getString("file"), PcExport.sha256(pdf), d.getString("sha256"))
-            assertEquals("${d.getString("type").lowercase()}-${d.getLong("id")}.pdf", d.getString("file"))
+            assertEquals("pc/pdf/${d.getString("type").lowercase()}-${d.getLong("id")}.pdf", d.getString("file"))
         }
         assertTrue(docs.first { it.getString("type") == "INVOICE" }.has("zugferd"))
         assertEquals(1, docs.first { it.getString("type") == "REMINDER" }.getInt("level"))
