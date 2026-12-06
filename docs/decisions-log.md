@@ -1372,3 +1372,21 @@ disruptive updates, so the next build is signed with the key that the Play Store
   (`python3 tools/splash/make_splash_icon.py "Zeile 1" "Zeile 2"`, needs fonttools; asserts the fit).
 - **Open (Claas undecided): launcher label.** Currently "Rechnungen" (`app_name`). Claas leans against "Kontor" in
   the label (modules are named by function/process, e.g. "Kunden & Rechnungen"; icon recognisable as Kontor).
+
+## 06.12.2026 · Customers as the shared base; launcher label; standalone modules (Claas)
+
+- **Customers are central by definition** for every customer-facing module (Claas: sensible, but **not advertised**
+  as "the core"; modules without customer interaction – e.g. Belege, internal stock/times – stay independent of it).
+  Verified: invoices, offers, orders and delivery notes already share one `customers` table and one `CustomerPicker`.
+  **Rule:** the central customer record stays stable; modules add their own tables linked by `customerId` and never
+  change the shared customer fields (same pattern as the cross-module interfaces). Future gap: suppliers are free
+  text in Belege; Lager & Einkauf will need a central supplier list on the same principle.
+- **Labels (Claas: yes):** launcher label "Rechnungen" (activity label, `app_name`); system name "Kontor – Kunden &
+  Rechnungen" (application label, `app_name_full` – app info, settings, phone search); Play Store name "Kontor –
+  Kunden & Rechnungen" (28/30 characters, set in the Play Console). Scheme for modules: one short word under the
+  icon, full name in store/system. Trademark note: "Rechnungen" is descriptive (§ 8 (2) Nr. 2 MarkenG) and never
+  protectable – protection rests on "Kontor" (D46, check with the lawyer) and the icon design.
+- **Separate module apps require the main app** (Claas: acceptable, "the base idea"): if a module ships as its own APK
+  on the same device, it reads customers from the main app via a signature-protected interface (same signing key,
+  offline). Different devices need "Team & Abgleich". **Later:** decide which modules could stand alone as "main app
+  B/C/D" with their own small customer handling.
