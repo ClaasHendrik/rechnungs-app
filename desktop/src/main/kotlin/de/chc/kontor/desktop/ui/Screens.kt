@@ -597,7 +597,7 @@ fun ReceivedScreen(state: AppState, platform: Platform) {
     val d = logic.stand.data
     val rows = d.received.sortedByDescending { it.issueDate }
     MasterDetail(list = {
-        ScreenTitle("Empfangene E-Rechnungen", "${rows.size} Rechnungen von Lieferanten")
+        ScreenTitle("Empfangene E-Rechnungen", if (rows.size == 1) "1 Rechnung von einem Lieferanten" else "${rows.size} Rechnungen von Lieferanten")
         LazyList(Modifier.weight(1f)) {
             items(rows, key = { it.id }) { r ->
                 ListRow(state.selectedReceived == r.id, { state.selectedReceived = r.id }) {
