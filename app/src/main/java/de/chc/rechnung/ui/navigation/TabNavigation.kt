@@ -25,7 +25,8 @@ object TabNavigation {
 
     /** The tab the user is in: the newest tab root on the stack other than the start page, else the start page. */
     fun currentTab(nav: NavHostController, tabRoutes: List<String>): String? {
-        val start = startRoute(nav)
+        // The bottom bar is composed before the NavHost has set the graph (first frame): no tab yet.
+        val start = runCatching { startRoute(nav) }.getOrNull() ?: return null
         return tabRoutes.filter { it != start }.firstOrNull { isInStack(nav, it) } ?: start
     }
 
