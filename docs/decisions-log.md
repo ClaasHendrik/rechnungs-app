@@ -1576,3 +1576,12 @@ everywhere – "one address with the match function and another without feels in
   wizard steps 1–4) checked. aapt: versionCode 722, versionName 0.9.9, no INTERNET permission, `assets/plz/*` in the APK
   (+0.7 MB uncompressed). **Not tested on a real device:** wizard picker routes per provider, Play Store link, the
   "is the app installed" check on Android 11+ (relies on the `<queries>` entries).
+
+## 07.12.2026 — D-11: PLZ matching only, no street list
+
+Claas (after talking to a trusted friend): the street list (D-7, planned for 723+) is dropped. A key target group
+are Handwerker, who often work in Neubaugebiete: the street is named on the plan but missing from OSM/official data
+or not physically there yet. For them a street list would be wrong far more often than for a parcel service working
+mostly on existing streets – noise, false doubt and 10–25 MB for little value. The PLZ check stays: a new area almost
+always gets an existing PLZ, and „Meine Eingabe ist richtig“ covers the rare exception. Related existing pieces that
+already fit Neubaugebiete: „Keine Hausnummer“ on customers, delivery address separate from the billing address.
