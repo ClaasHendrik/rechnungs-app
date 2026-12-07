@@ -45,6 +45,7 @@ abstract class R095StyleBase(private val style: TestMode.Style, private val stri
         waitFor(hasSetTextAction() and hasText("Name"))
         type(field("Name"), "TEST Hof Beispiel")
         // PLZ is never overridable – with it typed, the rest can be skipped with "Trotzdem speichern" (HINWEIS).
+        // 722: a PLZ with two places (02730) – the Ort is not filled in automatically, so it stays missing.
         plz?.let { type(field("PLZ"), it) }
         shot("${prefix}_01_vorher")
         scrollTo(text("Speichern")); tap(text("Speichern"))
@@ -56,7 +57,7 @@ abstract class R095StyleBase(private val style: TestMode.Style, private val stri
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
 class R095LeiseTest : R095StyleBase(TestMode.Style.LEISE, TestMode.Strictness.HINWEIS, "R95_Leise") {
     @Test fun leise() {
-        newCustomerNameOnly(plz = "12345")
+        newCustomerNameOnly(plz = "02730")
         waitForText("Trotzdem speichern")
         scrollTo(text("Trotzdem speichern"))
         shot("R95_Leise_02_nach_speichern", 1, text("Trotzdem speichern"))
@@ -70,7 +71,7 @@ class R095LeiseTest : R095StyleBase(TestMode.Style.LEISE, TestMode.Strictness.HI
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
 class R095DialogTest : R095StyleBase(TestMode.Style.BEIM_SPEICHERN, TestMode.Strictness.HINWEIS, "R95_Dialog") {
     @Test fun dialog() {
-        newCustomerNameOnly(plz = "12345")
+        newCustomerNameOnly(plz = "02730")
         waitForText("Fast fertig")
         shot("R95_Dialog_02_fenster", 1, text("Ergänzen"))
         tap(text("Ergänzen"))
@@ -92,7 +93,7 @@ class R095BegleitendTest : R095StyleBase(TestMode.Style.BEGLEITEND, TestMode.Str
         // "Keine Hausnummer" + the rest → saved, corrections logged.
         type(field("Straße"), "Am Sportplatz")
         tap(text("Keine Hausnummer (gibt es bei dieser Adresse nicht)", substring = true))
-        type(field("PLZ"), "12345"); type(field("Ort"), "Musterstadt")
+        type(field("PLZ"), "02730"); type(field("Ort"), "Ebersbach-Neugersdorf")
         shot("R95_Begleitend_03_vollstaendig", 1, text("Datensatz ist vollständig", substring = true))
         scrollTo(text("Speichern")); tap(text("Speichern"))
         compose.waitUntil(UI_TIMEOUT_MS) { ("houseNumber" to "EXPLICIT_NONE") in outcomes() }

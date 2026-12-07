@@ -1566,3 +1566,13 @@ everywhere – "one address with the match function and another without feels in
 - **Open for Claas:** (1) delivery-address check blocking at finalize/confirm or stay a hint? (2) guide for first
   start after installation (Claas, 07.12.: "let's think about a complete guide to present the app when it is first
   opened") – backlog, not in 722. (3) Straßenverzeichnis 723+ (OpenPLZ also has streets – same source, D-7).
+- **Found by the guide test T03 (fixed before the build):** typing the PLZ fills the Ort; a user who then types the
+  Ort anyway got "ElmsteinElmstein". Fix: when the Ort equals the directory's place, entering the field selects it
+  (typing replaces it) – same pattern as the number fields (D33). R095 tests moved from the fake "12345 Musterstadt"
+  to 02730 (two places → no automatic fill), PcExportTest expects dbVersion 26.
+- **Build 722 (0.9.9):** full suite 201 tests: after the fixes above, every test that had failed passes; the only
+  remaining one in a full run is the known Compose/Robolectric focus flake (`R095BegleitendTest`, "ActiveParent with
+  no focused child"), green when run alone. Screenshots `build/guide-shots/722/` (PLZ autofill/mismatch/confirmed,
+  wizard steps 1–4) checked. aapt: versionCode 722, versionName 0.9.9, no INTERNET permission, `assets/plz/*` in the APK
+  (+0.7 MB uncompressed). **Not tested on a real device:** wizard picker routes per provider, Play Store link, the
+  "is the app installed" check on Android 11+ (relies on the `<queries>` entries).

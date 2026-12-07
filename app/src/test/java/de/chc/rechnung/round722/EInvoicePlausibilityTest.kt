@@ -54,9 +54,10 @@ class EInvoicePlausibilityTest {
     }
 
     @Test fun missingSellerTaxIdOnlyAboveSmallInvoiceLimit() {
-        val noTaxId = invoice().let { it.copy(seller = it.seller.copy(vatId = "")) }
-        assertTrue(EInvoicePlausibility.check(noTaxId, me).any { it.text.startsWith("Steuernummer oder USt-IdNr.") })
-        val small = noTaxId.copy(grandTotal = d("119.00").divide(d("2")), duePayable = d("59.50"))
+        // 119 € gross: Kleinbetragsrechnung (≤ 250 €) – no tax id needed.
+        val small = invoice().let { it.copy(seller = it.seller.copy(vatId = "")) }
         assertTrue(EInvoicePlausibility.check(small, me).none { it.text.startsWith("Steuernummer oder USt-IdNr.") })
+        val large = small.copy(grandTotal = d("1190.00"), duePayable = d("1190.00"))
+        assertTrue(EInvoicePlausibility.check(large, me).any { it.text.startsWith("Steuernummer oder USt-IdNr.") })
     }
 }

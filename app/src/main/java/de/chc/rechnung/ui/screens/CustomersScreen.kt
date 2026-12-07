@@ -538,6 +538,7 @@ internal fun CustomerFormFields(
             )
             OutlinedTextField(
                 value = form.city, onValueChange = { onChange(form.copy(city = it)) }, label = { Text("Ort") },
+                selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus(form.country, form.postalCode, form.city),
                 isError = hint("city") != null, supportingText = hint("city")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1f).focusRequester(checkState.requester("city"))
             )
         }

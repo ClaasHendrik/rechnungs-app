@@ -376,7 +376,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             )
                             OutlinedTextField(
                                 value = deliveryCity, onValueChange = { deliveryCity = it },
-                                label = { Text("Ort") }, enabled = isEditable, modifier = Modifier.weight(1f)
+                                label = { Text("Ort") }, enabled = isEditable, modifier = Modifier.weight(1f),
+                                selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus("Deutschland", deliveryPostalCode, deliveryCity)
                             )
                         }
                         // 722: PLZ ↔ Ort check, as in every address form (delivery addresses are German addresses here).

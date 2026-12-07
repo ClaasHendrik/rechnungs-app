@@ -226,7 +226,8 @@ fun SettingsScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ", hint("postalCode"), Modifier.width(150.dp).focusRequester(checkState.requester("postalCode")), number = true)
-                OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(1f),
+                    selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus(form.country, form.postalCode, form.city))
             }
             de.chc.rechnung.ui.components.PostalCityHint(
                 country = form.country, postalCode = form.postalCode, city = form.city, confirmed = form.postalConfirmed,

@@ -36,6 +36,13 @@ object PostalCheck {
     fun isConfirmed(country: String, postalCode: String, city: String, confirmed: String): Boolean =
         confirmed.isNotEmpty() && confirmed == PostalDirectory.confirmationKey(country, postalCode, city)
 
+    /**
+     * The Ort shown is exactly the directory's place for this PLZ (typically filled in automatically): entering the
+     * field selects it, so typing replaces it instead of appending ("ElmsteinElmstein" – guide test T03, 722).
+     */
+    fun selectCityOnFocus(country: String, postalCode: String, city: String): Boolean =
+        city.isNotEmpty() && PostalDirectory.places(country, postalCode)?.contains(city) == true
+
     /** True when nothing needs the user's attention (fits, not checked, or confirmed). */
     fun ok(country: String, postalCode: String, city: String, confirmed: String): Boolean {
         val r = PostalDirectory.check(country, postalCode, city)
