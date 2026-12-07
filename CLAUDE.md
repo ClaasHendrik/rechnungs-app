@@ -31,6 +31,8 @@ German ("Sie" form), plain language; code comments/tech docs in English;
 short answers, executive summary first for complex ones; ask up to ~4
 clarifying questions before building anything non-trivial, wait for "Go";
 flag anything that deviates from market standards;
+**preference questions (Claas, 07.12.2026):** when a design choice is (or might be) a matter of taste with roughly
+equal pros and cons, flag it as such and, where feasible, offer a third option: a user setting so each user decides;
 **"fit for purpose" honesty (Claas, 28.11.2026):** code, internal docs and anything between
 Claas and Claude = full disclosure, flag every gap; external communication (website, decks,
 marketing) = goal-oriented framing, positive wording and generous framing of status/successes
