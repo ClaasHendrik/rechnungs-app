@@ -26,3 +26,8 @@ Status: `offen` = recorded, not analysed; nothing fixed yet.
 - **#6:** a password is not technically required – „Abbrechen“ keeps the target unencrypted – but the dialog looks mandatory (pre-launch audit M1/M2 made encryption the default). Options: (a) a choice with two equal buttons, „Mit Passwort“ / „Ohne Passwort“; (b) no prompt, just the switch. Keep the warning for unencrypted backups.
 - **#7:** (a) PLZ→Ort for DE (+AT/CH) now; (b) streets later after a size and licence check; house numbers not planned.
 - **#9 + #10:** (a) the main cloud button uses the single-file picker (Drive appears there); (b) a „Teilen“ fallback that always shows every installed cloud app (manual only); (c) automatic backups via a folder plus the cloud app's folder sync. Internet access for Kontor: not recommended (breaks the core promise).
+
+## Decisions / requirements from Claas
+
+- **D-1 (07.12.2026, answers the "unsaved input" question of #1/#8):** when any record is being edited (invoice, customer, offer, product, company data, etc.), the app keeps what was entered in a cache that survives switching screens and moving the app to the background, and is only emptied when the app is really closed on Android (not just put in the background).
+  Technical note: Android's saved state (`rememberSaveable` / `SavedStateHandle`) behaves exactly like this – it survives navigation, background and the system killing the app to free memory, and it is discarded when the user swipes the app away. Leaving the editor via the bottom bar must keep the entry on the back stack (not drop it), so the input is still there on return. Limits to flag: very large inputs (photos) are not held in saved state; a phone restart counts as "closed". Not yet implemented.
