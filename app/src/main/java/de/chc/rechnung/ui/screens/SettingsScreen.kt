@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.SelectField
@@ -18,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -43,7 +46,8 @@ fun SettingsScreen(
     onOpenDatev: () -> Unit = {},
     onOpenBelege: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
-    onOpenTestArea: () -> Unit = {}
+    onOpenTestArea: () -> Unit = {},
+    onBack: (() -> Unit)? = null
 ) {
     val app = rechnungApp()
     val context = LocalContext.current
@@ -52,10 +56,10 @@ fun SettingsScreen(
 
     // 0.8.0: unsaved edits survive settings saved elsewhere (start screen, projection switch on Home):
     // the form only follows the stored settings while it has no own changes.
-    var base by remember { mutableStateOf<BusinessSettings?>(null) }
-    var form by remember { mutableStateOf(settings) }
+    var base by retain { mutableStateOf<BusinessSettings?>(null) }
+    var form by retain { mutableStateOf(settings) }
     // The day count as typed, so the field can be cleared completely while editing (0.7.1).
-    var termsDaysText by remember { mutableStateOf(settings.defaultPaymentTermsDays.toString()) }
+    var termsDaysText by retain { mutableStateOf(settings.defaultPaymentTermsDays.toString()) }
     LaunchedEffect(settings) {
         if (base == null || form == base) {
             form = settings
@@ -66,8 +70,8 @@ fun SettingsScreen(
         base = settings
     }
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var savedJustNow by remember { mutableStateOf(false) }
-    var showPracticeDialog by remember { mutableStateOf(false) }
+    var savedJustNow by retain { mutableStateOf(false) }
+    var showPracticeDialog by retain { mutableStateOf(false) }
     val backupConfig = remember { de.chc.rechnung.domain.backup.BackupConfig(app) }
     val V = de.chc.rechnung.domain.Validation
     // Rules of the company data (D20; 0.9.5 with switchable presentation, see ui/checks). The own USt-IdNr. is
@@ -108,7 +112,10 @@ fun SettingsScreen(
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE) { saveSettings() }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Einstellungen") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Einstellungen") }, navigationIcon = {
+        // 721 (test finding #2): a visible way back, although Einstellungen is a main screen.
+        if (onBack != null) de.chc.rechnung.ui.components.IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") }
+    }) }) { padding ->
       Column(Modifier.fillMaxSize().padding(padding)) {
         // 0.8.0: two areas - what belongs to the business (printed on documents) and what belongs to the app/device.
         TabRow(selectedTabIndex = tab) {

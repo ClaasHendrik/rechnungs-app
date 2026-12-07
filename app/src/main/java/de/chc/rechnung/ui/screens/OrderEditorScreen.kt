@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
 import androidx.compose.material.icons.filled.Description
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
@@ -104,32 +106,32 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    var loaded by remember { mutableStateOf(false) }
-    var savedId by remember(orderId) { mutableLongStateOf(orderId) }
+    var loaded by retain { mutableStateOf(false) }
+    var savedId by retain(orderId) { mutableLongStateOf(orderId) }
 
-    var customerId by remember { mutableStateOf<Long?>(null) }
-    var orderDate by remember { mutableStateOf(LocalDate.now()) }
-    var notes by remember { mutableStateOf("") }
-    var deliveryAddressEnabled by remember { mutableStateOf(false) }
-    var deliveryName by remember { mutableStateOf("") }
-    var deliveryStreet by remember { mutableStateOf("") }
-    var deliveryHouseNumber by remember { mutableStateOf("") }
-    var deliveryPostalCode by remember { mutableStateOf("") }
-    var deliveryCity by remember { mutableStateOf("") }
-    var bestaetigtAt by remember { mutableStateOf<LocalDate?>(null) }
-    var unterwegsAt by remember { mutableStateOf<LocalDate?>(null) }
-    var geliefertAt by remember { mutableStateOf<LocalDate?>(null) }
-    var invoiceId by remember { mutableStateOf<Long?>(null) }
-    var deliveryNoteNumber by remember { mutableStateOf<String?>(null) }
-    var cancelledAt by remember { mutableStateOf<LocalDate?>(null) }
-    var showFixDialog by remember { mutableStateOf(false) }
-    var showCancelDialog by remember { mutableStateOf(false) }
+    var customerId by retain { mutableStateOf<Long?>(null) }
+    var orderDate by retain { mutableStateOf(LocalDate.now()) }
+    var notes by retain { mutableStateOf("") }
+    var deliveryAddressEnabled by retain { mutableStateOf(false) }
+    var deliveryName by retain { mutableStateOf("") }
+    var deliveryStreet by retain { mutableStateOf("") }
+    var deliveryHouseNumber by retain { mutableStateOf("") }
+    var deliveryPostalCode by retain { mutableStateOf("") }
+    var deliveryCity by retain { mutableStateOf("") }
+    var bestaetigtAt by retain { mutableStateOf<LocalDate?>(null) }
+    var unterwegsAt by retain { mutableStateOf<LocalDate?>(null) }
+    var geliefertAt by retain { mutableStateOf<LocalDate?>(null) }
+    var invoiceId by retain { mutableStateOf<Long?>(null) }
+    var deliveryNoteNumber by retain { mutableStateOf<String?>(null) }
+    var cancelledAt by retain { mutableStateOf<LocalDate?>(null) }
+    var showFixDialog by retain { mutableStateOf(false) }
+    var showCancelDialog by retain { mutableStateOf(false) }
     // 0.9.4: confirmed, delivery note printed or cancelled → content can no longer change (see Order.isFixed).
     val fixed = bestaetigtAt != null || deliveryNoteNumber != null || cancelledAt != null
-    val lines = remember { mutableStateListOf<EditableOrderLine>() }
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var showProductPicker by remember { mutableStateOf(false) }
-    var showQuickCustomer by remember { mutableStateOf(false) }
+    val lines = retain { mutableStateListOf<EditableOrderLine>() }
+    var showDeleteDialog by retain { mutableStateOf(false) }
+    var showProductPicker by retain { mutableStateOf(false) }
+    var showQuickCustomer by retain { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
@@ -139,7 +141,9 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         .collectAsState(initial = emptyMap())
     val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
+    val draftLoaded = retain { booleanArrayOf(false) }
     LaunchedEffect(orderId) {
+        if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (orderId != 0L) {
             app.orderRepository.getOrderWithLineItems(orderId)?.let { (order, items) ->
                 customerId = order.customerId
@@ -162,6 +166,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             }
         }
         loaded = true
+        draftLoaded[0] = true
     }
 
     val totals = remember(lines.toList(), businessSettings.isKleinunternehmer) {

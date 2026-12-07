@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -131,40 +133,40 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    var loaded by remember { mutableStateOf(false) }
+    var loaded by retain { mutableStateOf(false) }
     // Id of the stored draft: starts as [invoiceId] (0 = new) and is updated by the
     // first save, so saving a new invoice twice never creates a second draft.
-    var savedId by remember(invoiceId) { mutableLongStateOf(invoiceId) }
+    var savedId by retain(invoiceId) { mutableLongStateOf(invoiceId) }
 
-    var status by remember { mutableStateOf(InvoiceStatus.DRAFT) }
-    var invoiceNumber by remember { mutableStateOf<String?>(null) }
-    var customerId by remember { mutableStateOf<Long?>(null) }
-    var templateId by remember { mutableStateOf<Long?>(null) }
-    var invoiceDate by remember { mutableStateOf(LocalDate.now()) }
-    var performanceDate by remember { mutableStateOf(LocalDate.now()) }
-    var defaultTermsDays by remember { mutableIntStateOf(14) }
-    var firstDueDate by remember { mutableStateOf(LocalDate.now().plusDays(14)) }
-    var firstDueTouched by remember { mutableStateOf(false) }
-    var paymentType by remember { mutableStateOf(PaymentType.TRANSFER) }
-    var paymentTerms by remember { mutableStateOf(de.chc.rechnung.data.PaymentTerms.DAYS) }
-    var installmentCount by remember { mutableIntStateOf(1) }
-    var installmentInterval by remember { mutableStateOf(InstallmentInterval.MONTHLY) }
-    var discountPercent by remember { mutableIntStateOf(0) }
-    var taxRelevant by remember { mutableStateOf(true) }
-    var taxRelevantTouched by remember { mutableStateOf(false) }
-    var deliveryAddressEnabled by remember { mutableStateOf(false) }
-    var deliveryName by remember { mutableStateOf("") }
-    var deliveryStreet by remember { mutableStateOf("") }
-    var deliveryHouseNumber by remember { mutableStateOf("") }
-    var deliveryPostalCode by remember { mutableStateOf("") }
-    var deliveryCity by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
-    var kleinunternehmerAtIssue by remember { mutableStateOf(true) }
-    val lines = remember { mutableStateListOf<EditableLine>() }
-    var showFinalizeDialog by remember { mutableStateOf(false) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var showProductPicker by remember { mutableStateOf(false) }
-    var showQuickCustomer by remember { mutableStateOf(false) }
+    var status by retain { mutableStateOf(InvoiceStatus.DRAFT) }
+    var invoiceNumber by retain { mutableStateOf<String?>(null) }
+    var customerId by retain { mutableStateOf<Long?>(null) }
+    var templateId by retain { mutableStateOf<Long?>(null) }
+    var invoiceDate by retain { mutableStateOf(LocalDate.now()) }
+    var performanceDate by retain { mutableStateOf(LocalDate.now()) }
+    var defaultTermsDays by retain { mutableIntStateOf(14) }
+    var firstDueDate by retain { mutableStateOf(LocalDate.now().plusDays(14)) }
+    var firstDueTouched by retain { mutableStateOf(false) }
+    var paymentType by retain { mutableStateOf(PaymentType.TRANSFER) }
+    var paymentTerms by retain { mutableStateOf(de.chc.rechnung.data.PaymentTerms.DAYS) }
+    var installmentCount by retain { mutableIntStateOf(1) }
+    var installmentInterval by retain { mutableStateOf(InstallmentInterval.MONTHLY) }
+    var discountPercent by retain { mutableIntStateOf(0) }
+    var taxRelevant by retain { mutableStateOf(true) }
+    var taxRelevantTouched by retain { mutableStateOf(false) }
+    var deliveryAddressEnabled by retain { mutableStateOf(false) }
+    var deliveryName by retain { mutableStateOf("") }
+    var deliveryStreet by retain { mutableStateOf("") }
+    var deliveryHouseNumber by retain { mutableStateOf("") }
+    var deliveryPostalCode by retain { mutableStateOf("") }
+    var deliveryCity by retain { mutableStateOf("") }
+    var notes by retain { mutableStateOf("") }
+    var kleinunternehmerAtIssue by retain { mutableStateOf(true) }
+    val lines = retain { mutableStateListOf<EditableLine>() }
+    var showFinalizeDialog by retain { mutableStateOf(false) }
+    var showDeleteDialog by retain { mutableStateOf(false) }
+    var showProductPicker by retain { mutableStateOf(false) }
+    var showQuickCustomer by retain { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val templates by app.database.invoiceTemplateDao().observeAll().collectAsState(initial = emptyList())
@@ -175,7 +177,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         .collectAsState(initial = emptyMap())
     val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
+    val draftLoaded = retain { booleanArrayOf(false) }
     LaunchedEffect(invoiceId) {
+        if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (invoiceId != 0L) {
             app.invoiceRepository.getInvoiceWithLineItems(invoiceId)?.let { (invoice, items) ->
                 status = invoice.status
@@ -216,6 +220,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 ?: app.database.invoiceTemplateDao().observeAll().first().firstOrNull()?.id
         }
         loaded = true
+        draftLoaded[0] = true
     }
 
     val isEditable = status == InvoiceStatus.DRAFT

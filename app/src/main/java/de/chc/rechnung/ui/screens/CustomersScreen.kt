@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -170,10 +172,10 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
 fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (Long) -> Unit = {}) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by remember { mutableStateOf(false) }
+    var loaded by retain { mutableStateOf(false) }
 
-    var form by remember { mutableStateOf(CustomerForm()) }
-    var numberProblem by remember { mutableStateOf<String?>(null) }
+    var form by retain { mutableStateOf(CustomerForm()) }
+    var numberProblem by retain { mutableStateOf<String?>(null) }
     val checkState = de.chc.rechnung.ui.checks.rememberFormChecks("Kunde")
     val checks = form.checks(numberProblem)
     de.chc.rechnung.ui.checks.LeaveTracker(checkState) { form.checks(numberProblem) }
@@ -209,13 +211,16 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { save() }
 
+    val draftLoaded = retain { booleanArrayOf(false) }
     LaunchedEffect(customerId) {
+        if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (customerId != 0L) {
             app.database.customerDao().getById(customerId)?.let { c -> form = CustomerForm.of(c) }
         } else {
             form = CustomerForm(customerNumber = de.chc.rechnung.domain.CustomerNumbers.nextFree(app.database))
         }
         loaded = true
+        draftLoaded[0] = true
     }
 
     Scaffold(

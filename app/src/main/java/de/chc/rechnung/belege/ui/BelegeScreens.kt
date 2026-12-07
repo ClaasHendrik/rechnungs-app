@@ -1,5 +1,7 @@
 package de.chc.rechnung.belege.ui
 
+import de.chc.rechnung.ui.components.retain
+
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -189,28 +191,30 @@ private fun AttachmentCard(
 fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by remember { mutableStateOf(id == 0L) }
-    var existing by remember { mutableStateOf<Expense?>(null) }
-    var date by remember { mutableStateOf(LocalDate.now()) }
-    var supplier by remember { mutableStateOf("") }
-    var receiptNumber by remember { mutableStateOf("") }
-    var amountText by remember { mutableStateOf("") }
-    var rate by remember { mutableStateOf(TaxRateType.STANDARD) }
-    var category by remember { mutableStateOf(ExpenseCategory.FUEL) }
-    var paidWith by remember { mutableStateOf(PaidWith.CASH) }
-    var note by remember { mutableStateOf("") }
-    var attachment by remember { mutableStateOf<Belege.Attachment?>(null) }
-    var preview by remember { mutableStateOf<Bitmap?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
-    var kleinunternehmer by remember { mutableStateOf(true) }
+    var loaded by retain { mutableStateOf(id == 0L) }
+    var existing by retain { mutableStateOf<Expense?>(null) }
+    var date by retain { mutableStateOf(LocalDate.now()) }
+    var supplier by retain { mutableStateOf("") }
+    var receiptNumber by retain { mutableStateOf("") }
+    var amountText by retain { mutableStateOf("") }
+    var rate by retain { mutableStateOf(TaxRateType.STANDARD) }
+    var category by retain { mutableStateOf(ExpenseCategory.FUEL) }
+    var paidWith by retain { mutableStateOf(PaidWith.CASH) }
+    var note by retain { mutableStateOf("") }
+    var attachment by retain { mutableStateOf<Belege.Attachment?>(null) }
+    var preview by retain { mutableStateOf<Bitmap?>(null) }
+    var message by retain { mutableStateOf<String?>(null) }
+    var saving by retain { mutableStateOf(false) }
+    var confirmDelete by retain { mutableStateOf(false) }
+    var kleinunternehmer by retain { mutableStateOf(true) }
     // Level B item 3: exported receipts – corrections with a reason.
-    var corrections by remember { mutableStateOf<List<de.chc.rechnung.belege.ExpenseCorrection>>(emptyList()) }
-    var reasonFor by remember { mutableStateOf<List<Belege.Change>?>(null) }
-    var reason by remember { mutableStateOf("") }
+    var corrections by retain { mutableStateOf<List<de.chc.rechnung.belege.ExpenseCorrection>>(emptyList()) }
+    var reasonFor by retain { mutableStateOf<List<Belege.Change>?>(null) }
+    var reason by retain { mutableStateOf("") }
 
+    val draftLoaded = retain { booleanArrayOf(false) }
     LaunchedEffect(id) {
+        if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         kleinunternehmer = app.settingsRepository.settingsFlow.first().isKleinunternehmer
         if (id != 0L) {
             val e = app.database.expenseDao().getById(id)
@@ -225,6 +229,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             }
             loaded = true
         }
+        draftLoaded[0] = true
     }
     val amount = de.chc.rechnung.domain.Amounts.parse(amountText)
     val canSave = loaded && !saving && amount != null && amount > 0 && supplier.isNotBlank()
@@ -355,21 +360,24 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     val last = YearMonth.now().minusMonths(1)
-    var existing by remember { mutableStateOf<BankStatement?>(null) }
-    var yearText by remember { mutableStateOf(last.year.toString()) }
-    var month by remember { mutableIntStateOf(last.monthValue) }
-    var account by remember { mutableStateOf("Geschäftskonto") }
-    var attachment by remember { mutableStateOf<Belege.Attachment?>(null) }
-    var preview by remember { mutableStateOf<Bitmap?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
+    var existing by retain { mutableStateOf<BankStatement?>(null) }
+    var yearText by retain { mutableStateOf(last.year.toString()) }
+    var month by retain { mutableIntStateOf(last.monthValue) }
+    var account by retain { mutableStateOf("Geschäftskonto") }
+    var attachment by retain { mutableStateOf<Belege.Attachment?>(null) }
+    var preview by retain { mutableStateOf<Bitmap?>(null) }
+    var message by retain { mutableStateOf<String?>(null) }
+    var saving by retain { mutableStateOf(false) }
+    var confirmDelete by retain { mutableStateOf(false) }
 
+    val draftLoaded = retain { booleanArrayOf(false) }
     LaunchedEffect(id) {
+        if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (id != 0L) app.database.bankStatementDao().getById(id)?.let { s ->
             existing = s; yearText = s.year.toString(); month = s.month; account = s.accountLabel
             preview = withContext(Dispatchers.IO) { de.chc.rechnung.domain.ImportedInvoices.loadPreview(Belege.file(app, s.fileName).path) }
         }
+        draftLoaded[0] = true
     }
     val year = yearText.toIntOrNull()?.takeIf { it in 2000..2100 }
     val canSave = !saving && year != null && account.isNotBlank() && (attachment != null || existing != null)

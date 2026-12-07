@@ -90,14 +90,12 @@ private fun NavLabel(content: @Composable () -> Unit) {
 fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composable (Modifier) -> Unit) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
-    fun isSelected(item: BottomItem) = currentDestination?.hierarchy?.any { it.route == item.screen.route } == true
-    fun go(item: BottomItem) {
-        navController.navigate(item.screen.route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
-    }
+    // Rules: [de.chc.rechnung.ui.navigation.TabNavigation] (721: Home is home, re-tap returns to the tab's start page).
+    // backStackEntry is read so the highlight follows every navigation, also on sub-screens of a tab.
+    @Suppress("UNUSED_VARIABLE") val redraw = currentDestination
+    val activeTab = de.chc.rechnung.ui.navigation.TabNavigation.currentTab(navController, bottomItems.map { it.screen.route })
+    fun isSelected(item: BottomItem) = item.screen.route == activeTab
+    fun go(item: BottomItem) = de.chc.rechnung.ui.navigation.TabNavigation.select(navController, item.screen.route)
     if (isTablet()) {
         // Tablet: navigation rail on the left keeps the full height for content (landscape + keyboard).
         Scaffold { padding ->

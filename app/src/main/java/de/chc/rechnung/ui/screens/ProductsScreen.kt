@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -448,22 +450,22 @@ private fun PriceCell(
 fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by remember { mutableStateOf(false) }
+    var loaded by retain { mutableStateOf(false) }
 
-    var name by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var unit by remember { mutableStateOf("Stück") }
-    var unitId by remember { mutableStateOf(0L) }
-    var unitTypeFilter by remember { mutableStateOf(UnitType.COUNT) }
-    var priceText by remember { mutableStateOf("0,00") }
-    var priceEntryMode by remember { mutableStateOf(ProductPriceEntryMode.NET) }
-    var grossPriceText by remember { mutableStateOf("0,00") }
-    var taxRate by remember { mutableStateOf(TaxRateType.STANDARD) }
-    var attributeValues by remember { mutableStateOf<Map<Long, AttributeValue>>(emptyMap()) }
+    var name by retain { mutableStateOf("") }
+    var description by retain { mutableStateOf("") }
+    var unit by retain { mutableStateOf("Stück") }
+    var unitId by retain { mutableStateOf(0L) }
+    var unitTypeFilter by retain { mutableStateOf(UnitType.COUNT) }
+    var priceText by retain { mutableStateOf("0,00") }
+    var priceEntryMode by retain { mutableStateOf(ProductPriceEntryMode.NET) }
+    var grossPriceText by retain { mutableStateOf("0,00") }
+    var taxRate by retain { mutableStateOf(TaxRateType.STANDARD) }
+    var attributeValues by retain { mutableStateOf<Map<Long, AttributeValue>>(emptyMap()) }
     // productId < 0 means "new product, prefilled as a duplicate of -productId" (F3) — nothing
     // is saved under that source id; Speichern always inserts a fresh row (see saveProduct below).
-    var isDuplicate by remember { mutableStateOf(false) }
-    var duplicateSourceName by remember { mutableStateOf("") }
+    var isDuplicate by retain { mutableStateOf(false) }
+    var duplicateSourceName by retain { mutableStateOf("") }
     val nameFocus = remember { FocusRequester() }
 
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
@@ -494,7 +496,9 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { saveProduct() }
 
+    val draftLoaded = retain { booleanArrayOf(false) }
     LaunchedEffect(productId) {
+        if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         de.chc.rechnung.domain.UnitSeeds.ensureSeeded(app.database)
         when {
             productId > 0L -> app.database.productDao().getById(productId)?.let { p ->
@@ -519,6 +523,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
         }
         loaded = true
         if (isDuplicate) { kotlinx.coroutines.delay(30); runCatching { nameFocus.requestFocus() } }
+        draftLoaded[0] = true
     }
 
     Scaffold(
