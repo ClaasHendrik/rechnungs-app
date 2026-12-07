@@ -186,7 +186,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
                         if (last > 0) "Letzte Sicherung: ${millisText(last)}" else "Noch keine Sicherung erstellt.",
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Button(onClick = { backupNow() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Jetzt sichern") }
+                    // The warning above already offers it.
+                    if (!overdue && config.lastError == null) Button(onClick = { backupNow() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Jetzt sichern") }
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
                     Text("Wann?", fontWeight = FontWeight.Bold)
                     de.chc.rechnung.ui.components.SelectField(

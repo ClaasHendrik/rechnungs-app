@@ -7,6 +7,32 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.8 (07.12.2026) — Navigation, Datensicherung, Nummernformat, interne Notizen
+
+- **„Home“ heißt Startseite:** Ein Tipp auf „Home“ zeigt immer die Startseite. Was Sie von der Startseite aus öffnen
+  (z. B. einen Rechnungsentwurf), gehört zu seinem Bereich (hier „Rechnungen“). Die anderen Bereiche öffnen dort, wo Sie
+  zuletzt waren; ein zweiter Tipp auf den aktiven Bereich führt zu dessen Anfang. Nach einem Neustart der App beginnt
+  alles auf der jeweiligen Startseite.
+- **Eingaben bleiben erhalten:** Was Sie in Rechnungen, Kunden, Angeboten, Aufträgen, Artikeln, Belegen oder den
+  Firmendaten eingetippt, aber noch nicht gespeichert haben, bleibt beim Wechseln in einen anderen Bereich und im
+  Hintergrund erhalten – bis Sie den Eintrag schließen oder die App ganz schließen.
+- **Einstellungen:** oben links jetzt ein Zurück-Pfeil.
+- **Datensicherung übersichtlicher:**
+  - Sie wählen, wie oft gesichert wird (täglich, wöchentlich, oder täglich und zusätzlich nach jeder abgeschlossenen
+    Rechnung) und ungefähr wann („gegen 21 Uhr“). Android startet die Sicherung ungefähr zu dieser Zeit.
+  - Fällt eine geplante Sicherung aus, erscheint ein Hinweis auf der Startseite, in „Rechnungen“ und in der
+    Datensicherung – mit „Jetzt sichern“.
+  - Sicherungen auf dem Gerät heißen jetzt richtig „Manuelle Sicherung“ oder „Automatische Sicherung“.
+  - Das Passwort ist freiwillig: Nach der Wahl des Ziels fragt die App „Mit Passwort“ oder „Ohne Passwort“.
+  - Cloud (Google Drive, OneDrive, Dropbox …): über „Als Datei speichern“; erscheint die Cloud-App dort nicht,
+    über „Einmalig sichern über Teilen“ – dort erscheinen alle installierten Apps. Die App selbst geht nie ins Internet.
+- **Nummernformat (neu):** Unter Optionen → Betrieb → „Nummernformat …“ legen Sie fest, wie Rechnungs-, Angebots- und
+  Lieferscheinnummern aussehen (Präfix, Jahr, Trennzeichen, Stellen, jährlich neu oder fortlaufend). Die Vorgabe bleibt
+  wie bisher. Sind schon Nummern vergeben, braucht eine Änderung drei Bestätigungen und wird im Protokoll vermerkt.
+- **Interne Notizen (neu):** Rechnungen, Angebote und Aufträge haben ein Feld „Interne Notiz“, das nie gedruckt wird.
+- **Belege nach dem Steuerberater-Export:** Ein Beleg, der schon an den Steuerberater ging, lässt sich nicht mehr
+  löschen; Änderungen daran brauchen einen Grund und werden in `Belege_Korrekturen.csv` aufgeführt.
+
 ## Neu in 0.9.7 (06.12.2026) — Startbildschirm, neues Symbol, Daten für den PC
 
 - **Neues App-Symbol und Startbildschirm:** Das Symbol „Kunden & Rechnungen“ im Kontor-Stil. Beim Start der App

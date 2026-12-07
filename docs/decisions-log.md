@@ -1476,3 +1476,34 @@ dialog, PC customers, log merge) wait for the desktop session's change-file form
   non-default shapes. No schema change for this feature.
 - **Market check:** lexoffice / sevDesk offer prefix, year, digits and start number too; the lock with triple
   confirmation is stricter than they are – fine for this audience.
+
+## 07.12.2026 · Claas's test findings on 720 (Galaxy A13) → build 721 (0.9.8)
+
+Findings, causes and decisions D-1 … D-10 are in `docs/testing/test-findings-0.9.7.md`. Implemented for 721:
+
+- **Navigation (#1, #8, D-10):** cause was the standard `popUpTo(start) { saveState = true }; restoreState = true`
+  pattern in a flat graph whose start page is itself a tab: Navigation also maps the saved stack to the start
+  destination, so "Home" restored the last sub-screen (backup screen, draft invoice). New `ui/navigation/TabNavigation`:
+  Home = pop to start (saving the left tab); other tabs restore; re-tap of the active tab = its start page; everything
+  opened from Home goes into its owning tab (invoices → Rechnungen, backup/Belege → Optionen, …). Bottom-bar highlight
+  now follows the current tab on sub-screens too. No user setting (Claas chose the behaviour, D-10).
+- **Unsaved input (D-1):** `ui/components/DraftRetention.kt` — `DraftScope` (a ViewModel on the editor's back stack
+  entry) + `retain {}` instead of `remember {}` for top-level editor state in Invoice/Order/Offer/Customer/Product/
+  Expense/Statement editors and Einstellungen; the load effect is skipped when a kept draft exists. Lifetime: until the
+  editor is closed or the process ends. **Gaps:** if Android kills the app in the background, the draft is gone (not
+  persisted to disk – matches "until the app is closed" only approximately); editors inside the tablet two-pane layout
+  are not covered (plain `remember` there).
+- **Back arrow in Einstellungen (#2).**
+- **Backup (#3–#6, #9, #10, D-10):** `BackupScheduler` now uses a self-rescheduling one-time job "around" a chosen
+  local hour (daily / weekly + weekday / daily + ~1 min after every finalized invoice via an `onFinalized` hook on
+  `InvoiceRepository`); the old periodic job `daily-backup` is cancelled; no battery constraint any more. Exact times
+  were rejected (exact-alarm permission, Play policy). Missed-run rule: no error-free run (new backup or "unchanged")
+  since the last planned time + 12 h → warning on Home, Rechnungen and the backup screen with "Jetzt sichern"
+  (`BackupAlert`). This also fixes the old 3-day rule, which warned when nothing had changed. File names carry
+  `_manuell` / `_auto` (older: neither → "Sicherung"). Password: two equal choices after picking a target. Screen
+  reordered; cloud via „Als Datei speichern“ + „Einmalig sichern über Teilen“.
+- **New keys** (device-only SharedPreferences `backup_config`, not in backups, no settings.json change): `frequency`,
+  `hour` (default 21), `weekday` (default 5), `scheduleSince`, `lastOkAt`. Backup format unchanged; schema unchanged (25).
+- **Desktop (R3):** backup file names gained a suffix before the extension (`RechnungsApp_Backup_<date>_manuell.zip`);
+  the prefix and date position are unchanged.
+- **Not in 721 (D-10 split):** setup wizard (#11) and PLZ-Verzeichnis → 722; Straßenverzeichnis → 723+.
