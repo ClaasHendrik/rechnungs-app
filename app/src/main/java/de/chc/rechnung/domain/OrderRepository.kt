@@ -60,6 +60,7 @@ class InvoiceFromOrderCreator(private val invoiceRepository: InvoiceRepository) 
             deliveryHouseNumber = order.deliveryHouseNumber,
             deliveryPostalCode = order.deliveryPostalCode,
             deliveryCity = order.deliveryCity,
+            deliveryPostalConfirmed = order.deliveryPostalConfirmed,
             notes = order.notes
         )
         val invoiceLines = lineItems.map {

@@ -376,7 +376,9 @@ internal data class CustomerForm(
     /** 0.9.5 test experiment: address typed as free text (parsed into the fields). */
     val freeAddressText: String? = null,
     /** 0.9.5: the stored record is a draft ("Als Entwurf speichern"). */
-    val isDraft: Boolean = false
+    val isDraft: Boolean = false,
+    /** 722: „Meine Eingabe ist richtig“ for an address the PLZ directory does not confirm. */
+    val postalConfirmed: String = ""
 ) {
     fun postalError() = de.chc.rechnung.domain.Validation.postalCode(postalCode, country)
     fun numberFormatError() = de.chc.rechnung.domain.Validation.customerNumber(customerNumber.trim())
@@ -398,6 +400,7 @@ internal data class CustomerForm(
             c("houseNumber", "Hausnummer", "bitte eintragen – oder „Keine Hausnummer“ ankreuzen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, houseNumber.isNotBlank() || noHouseNumber),
             c("postalCode", "PLZ", postalError() ?: "bitte eintragen", de.chc.rechnung.ui.checks.Weight.MUST, postalError() == null && (postalCode.isNotBlank() || postalRule == null)),
             c("city", "Ort", "bitte eintragen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, city.isNotBlank()),
+            de.chc.rechnung.ui.components.PostalCheck.fieldCheck(country, postalCode, city, postalConfirmed),
             if (taxStatus == CustomerTaxStatus.EU_BUSINESS_REVERSE_CHARGE) c("vatId", "USt-IdNr.", vatError() ?: "", de.chc.rechnung.ui.checks.Weight.FORMAT, vatError() == null) else null
         )
     }
@@ -431,7 +434,8 @@ internal data class CustomerForm(
         country = country, email = email.trim(),
         phone = de.chc.rechnung.domain.Validation.internationalPhone(phone, country),
         vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes,
-        buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank(), isDraft = draft
+        buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank(), isDraft = draft,
+        postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(country, postalCode.trim().uppercase(), city.trim(), postalConfirmed)
     )
 
     fun streetLineForFree(): String = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
@@ -454,7 +458,8 @@ internal data class CustomerForm(
             postalCode = c.postalCode, city = c.city,
             country = de.chc.rechnung.domain.Validation.country(c.country).name.takeIf { it != "Anderes Land" } ?: c.country,
             email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes,
-            buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber, isDraft = c.isDraft
+            buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber, isDraft = c.isDraft,
+            postalConfirmed = c.postalConfirmed
         )
     }
 }
@@ -537,6 +542,10 @@ internal fun CustomerFormFields(
             )
         }
     }
+    de.chc.rechnung.ui.components.PostalCityHint(
+        country = form.country, postalCode = form.postalCode, city = form.city, confirmed = form.postalConfirmed,
+        onCity = { onChange(form.copy(city = it)) }, onConfirmed = { onChange(form.copy(postalConfirmed = it)) }
+    )
     if (!compact) {
         val countries = de.chc.rechnung.domain.Validation.countries.map { it.name }
         SelectField(

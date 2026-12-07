@@ -118,6 +118,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     var deliveryHouseNumber by retain { mutableStateOf("") }
     var deliveryPostalCode by retain { mutableStateOf("") }
     var deliveryCity by retain { mutableStateOf("") }
+    var deliveryPostalConfirmed by retain { mutableStateOf("") }
     var bestaetigtAt by retain { mutableStateOf<LocalDate?>(null) }
     var unterwegsAt by retain { mutableStateOf<LocalDate?>(null) }
     var geliefertAt by retain { mutableStateOf<LocalDate?>(null) }
@@ -155,6 +156,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 deliveryHouseNumber = order.deliveryHouseNumber
                 deliveryPostalCode = order.deliveryPostalCode
                 deliveryCity = order.deliveryCity
+                deliveryPostalConfirmed = order.deliveryPostalConfirmed
                 bestaetigtAt = order.bestaetigtAt
                 unterwegsAt = order.unterwegsAt
                 geliefertAt = order.geliefertAt
@@ -180,6 +182,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             deliveryAddressEnabled = deliveryAddressEnabled, deliveryName = deliveryName,
             deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
             deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
+            deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed),
             bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt,
             invoiceId = invoiceId
         )
@@ -267,6 +270,11 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                             OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, enabled = !fixed, label = { Text("PLZ") }, modifier = Modifier.width(150.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                             OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !fixed, label = { Text("Ort") }, modifier = Modifier.weight(1f))
                         }
+                        // 722: PLZ ↔ Ort check, as in every address form (delivery addresses are German addresses here).
+                        de.chc.rechnung.ui.components.PostalCityHint(
+                            country = "Deutschland", postalCode = deliveryPostalCode, city = deliveryCity, confirmed = deliveryPostalConfirmed,
+                            onCity = { deliveryCity = it }, onConfirmed = { deliveryPostalConfirmed = it }, enabled = !fixed
+                        )
                     }
                 }
             }

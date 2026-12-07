@@ -35,6 +35,8 @@ data class BusinessSettings(
     val noHouseNumber: Boolean = false,
     val postalCode: String = "",
     val city: String = "",
+    /** 722: „Meine Eingabe ist richtig“ for the own address (see [de.chc.rechnung.domain.PostalDirectory.confirmationKey]). */
+    val postalConfirmed: String = "",
     val country: String = "Deutschland",
     val email: String = "",
     val phone: String = "",
@@ -140,6 +142,7 @@ class BusinessSettingsRepository(private val context: Context) {
         val deliveryNoteNumberFormat = stringPreferencesKey("deliveryNoteNumberFormat")
         val postalCode = stringPreferencesKey("postalCode")
         val city = stringPreferencesKey("city")
+        val postalConfirmed = stringPreferencesKey("postalConfirmed")
         val country = stringPreferencesKey("country")
         val email = stringPreferencesKey("email")
         val phone = stringPreferencesKey("phone")
@@ -187,6 +190,7 @@ class BusinessSettingsRepository(private val context: Context) {
             deliveryNoteNumberFormat = prefs[Keys.deliveryNoteNumberFormat] ?: "",
             postalCode = prefs[Keys.postalCode] ?: "",
             city = prefs[Keys.city] ?: "",
+            postalConfirmed = prefs[Keys.postalConfirmed] ?: "",
             country = prefs[Keys.country] ?: "Deutschland",
             email = prefs[Keys.email] ?: "",
             phone = prefs[Keys.phone] ?: "",
@@ -231,6 +235,7 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.deliveryNoteNumberFormat] = settings.deliveryNoteNumberFormat
             prefs[Keys.postalCode] = settings.postalCode
             prefs[Keys.city] = settings.city
+            prefs[Keys.postalConfirmed] = settings.postalConfirmed
             prefs[Keys.country] = settings.country
             prefs[Keys.email] = settings.email
             prefs[Keys.phone] = settings.phone

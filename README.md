@@ -7,6 +7,23 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.9 (07.12.2026) — PLZ-Prüfung, Einrichtungs-Assistent, Prüfung empfangener E-Rechnungen
+
+- **PLZ-Verzeichnis für Deutschland, Österreich und die Schweiz:** Überall, wo Sie eine Adresse eingeben (Kunden,
+  Ihr Betrieb, Lieferadressen in Rechnungen, Aufträgen und Angeboten), prüft die App, ob PLZ und Ort zusammenpassen.
+  Ist das Feld „Ort“ leer, trägt sie den Ort ein – gibt es mehrere Orte zu einer PLZ, können Sie einen antippen.
+  Passt etwas nicht, sehen Sie, welcher Ort laut Verzeichnis dazugehört. Stimmt Ihre Eingabe trotzdem, tippen Sie
+  „Meine Eingabe ist richtig“ – die App merkt sich das für genau diese Adresse. Die App überschreibt nie etwas, das
+  Sie eingetippt haben. Das Verzeichnis ist in der App enthalten; sie geht dafür nicht ins Internet.
+- **Datensicherung einrichten – Schritt für Schritt:** Unter Optionen → Datensicherung und über den Hinweis auf der
+  Startseite führt ein Assistent durch die Einrichtung: Cloud oder SD-Karte wählen, prüfen, ob die App der Cloud
+  installiert ist, Passwort ja oder nein, Speicherort wählen (mit Anleitung), Test-Sicherung und zum Schluss die
+  Frage „Sehen Sie die Datei in Ihrer Cloud?“.
+- **Empfangene E-Rechnungen werden geprüft:** Die App rechnet nach (Positionen, Umsatzsteuer, Gesamt- und
+  Zahlbetrag), prüft die Pflichtangaben einer Rechnung und ob die Rechnung an Sie adressiert ist. Auffälligkeiten
+  erscheinen als Hinweis – die Rechnung bleibt unverändert. Neu ist außerdem eine **Lesefassung als PDF** zum
+  Ausdrucken (Symbol „Drucken“ oben). Im Paket für die Steuerberatung liegt sie neben jeder reinen XML-Rechnung.
+
 ## Neu in 0.9.8 (07.12.2026) — Navigation, Datensicherung, Nummernformat, interne Notizen
 
 - **„Home“ heißt Startseite:** Ein Tipp auf „Home“ zeigt immer die Startseite. Was Sie von der Startseite aus öffnen

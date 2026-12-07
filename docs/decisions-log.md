@@ -1511,3 +1511,58 @@ Findings, causes and decisions D-1 … D-10 are in `docs/testing/test-findings-0
   repeat run `R095BegleitendTest`: "ActiveParent with no focused child") is the known Compose/Robolectric timing flake
   and passes alone. The first full run had found a real crash (bottom bar read the nav graph before it existed) –
   fixed before the build. Still no INTERNET permission; version checked with aapt.
+
+## 07.12.2026 — Build 722 (0.9.9): PLZ-Verzeichnis, backup setup wizard, received e-invoice check + print view
+
+Claas: "go for 722, combine the two databases for PLZ" + clarifications (PLZ rule: a pair is correct if EITHER
+source lists it; wizard only in the backup area + Home hint, option 2a; print PDF in the tax-advisor ZIP; PLZ check
+everywhere – "one address with the match function and another without feels inconsistent").
+
+- **PLZ data (D-3/D-4/D-6):** `assets/plz/{DE,AT,CH}.tsv` (≈ 0.7 MB text: DE 10,826 PLZ, AT 2,501, CH 3,362), built
+  by `tools/plz/build_plz.py` from GeoNames (CC BY 4.0) + OpenPLZ API (`tools/plz/fetch_openplz.py`; DE from
+  OpenStreetMap/ODbL, AT Statistik Austria, CH swisstopo). The suggested OSM source (suche-postleitzahl.org) was not
+  reachable from the cloud session; OpenPLZ is OSM-based for DE and official for AT/CH, so it is the better second
+  source anyway. **Findings while merging:** GeoNames has ≈ 2,700 DE PLZ that OpenPLZ lacks (large-customer / PO-box
+  PLZ) and lists many of them under the *organisation's* name ("12345 Krankenhaus Neukölln") – those are mapped to the
+  city from GeoNames admin3 or, where that is only a district, kept as "known PLZ, any Ort accepted" (607 PLZ).
+  OpenPLZ has current merged municipalities (Ebersbach-Neugersdorf), GeoNames old names – both are accepted.
+- **Licence:** the merged table is a derivative of OSM data → stays under ODbL 1.0; attribution for GeoNames (CC BY),
+  OSM (ODbL), Statistik Austria, swisstopo added to „Open-Source-Lizenzen“. No internet permission (D-8 unchanged).
+- **Matching (`domain/PostalDirectory`):** lenient name comparison (case, umlauts/ß, accents, punctuation, St./Sankt,
+  leading "Stadt"/"Markt", one name continuing the other: "Frankfurt" ↔ "Frankfurt am Main"). Results: Match /
+  Mismatch(places) / UnknownPostalCode / NotChecked (country other than DE/AT/CH, field empty, format wrong).
+- **Forms (`ui/components/PostalCheck`):** customer form and company data: a failing PLZ↔Ort check is a MUST rule
+  (blocks saving); the way out is „Meine Eingabe ist richtig“ right under the fields (no generic "Trotzdem
+  speichern"). Ort is filled only when empty and the PLZ has exactly one place; otherwise places are offered as
+  chips. **Delivery addresses** (invoice/order/offer, assumed German as before): same hint, chips and confirmation,
+  but **not blocking** – those editors save drafts without a check list. Flag for Claas: make it block at
+  finalize/confirm? (open question, see below).
+- **Confirmation stored per record** (D-4): `customers.postalConfirmed`, `invoices/orders/offers.deliveryPostalConfirmed`
+  (schema **26**, `MIGRATION_25_26`, defaults ''), company: DataStore key `postalConfirmed`. Value = `CC|PLZ|normalised
+  Ort`; valid only for exactly that address, so a later change is checked again. Kept on offer→invoice and
+  order→invoice. Cleared in the anonymised support copy.
+- **Sample data** ("Beispieldaten laden") now uses real PLZ/town pairs (10115 Berlin, 80331 München, 50667 Köln) with
+  invented TEST names/streets – the fake "12345 Musterstadt" would have tripped the new check.
+- **Backup setup wizard (#11, D-9, 2a):** `ui/screens/BackupWizardScreen` (route `settings/backup/setup`): provider
+  (Google Drive, OneDrive, Dropbox, Nextcloud, SD-Karte/USB/Gerät, andere Cloud-App) → app installed? (package check;
+  manifest `<queries>` for the 4 packages – no permission; Play Store link; "trotzdem weiter") → password yes/no →
+  guided picker route (file for Drive/Dropbox/other, folder for OneDrive/Nextcloud/device; "erscheint nicht" switches
+  to the other kind once, then points to „Einmalig sichern über Teilen“) → test backup → „Sehen Sie die Datei …?“
+  (open the provider app; "Nein" → checklist). New device-only keys in `backup_config`: `provider`, `setupConfirmedAt`.
+  Entry points: card on the backup screen while no target is set, „Mit Assistent neu einrichten“ next to the target,
+  and the Home "nicht eingerichtet" hint opens the wizard directly. Package names are the providers' public Play
+  Store ids; real-device check of each picker route still open (no emulator here).
+- **Received e-invoices:** `einvoice/EInvoicePlausibility` – warnings/hints only: line sum, qty × price (hint, price
+  base quantity can explain it), net = lines − allowances + charges, VAT per rate (±1 ct), VAT sum, gross, payable;
+  § 14 Abs. 4 details (seller/buyer name+address, seller tax id – not for Kleinbetragsrechnung ≤ 250 €, number, date,
+  delivery date as hint, line names, VAT info), IBAN check digits, "addressed to me" (name/PLZ/USt-IdNr. vs Optionen →
+  Betrieb), seller address vs PLZ directory (hint). Explicitly *not* a formal EN 16931/KoSIT validation – the UI says so.
+  `print/ReceivedInvoicePdfRenderer` – multi-page A4 "Lesefassung" with header "Maßgeblich ist die Originaldatei" and
+  the check result; action on the detail screen; in the tax-advisor ZIP next to every XML-only original
+  (`…_Lesefassung.pdf`; ZUGFeRD PDFs are readable already, no extra file).
+- **Desktop (R3):** `Entities.kt` gained `Customer.postalConfirmed` and `Invoice/Order/Offer.deliveryPostalConfirmed`
+  (named params with defaults, at the end of the address block) – desktop-compiled code using positional constructor
+  calls would need a look; schema 26 for PC fixtures. `BusinessSettings` gained `postalConfirmed`.
+- **Open for Claas:** (1) delivery-address check blocking at finalize/confirm or stay a hint? (2) guide for first
+  start after installation (Claas, 07.12.: "let's think about a complete guide to present the app when it is first
+  opened") – backlog, not in 722. (3) Straßenverzeichnis 723+ (OpenPLZ also has streets – same source, D-7).

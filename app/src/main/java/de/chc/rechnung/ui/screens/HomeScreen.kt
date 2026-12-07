@@ -49,6 +49,8 @@ fun HomeScreen(
     onOpenOrder: (Long) -> Unit,
     onOpenOffer: (Long) -> Unit,
     onOpenBackup: () -> Unit,
+    /** 722: the "nicht eingerichtet" hint opens the setup wizard directly. */
+    onSetUpBackup: () -> Unit = onOpenBackup,
     onOpenCustomer: (Long) -> Unit = {},
     onNewExpense: () -> Unit = {},
     onOpenBelege: () -> Unit = {}
@@ -96,7 +98,7 @@ fun HomeScreen(
             // 3 · To Do
             if (s != null) {
                 Text("To Do", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                BackupWarningLine(onOpenBackup)
+                BackupWarningLine(onOpenBackup, onSetUpBackup)
                 if (s.todoCount == 0) {
                     Text("Alles erledigt – nichts überfällig, keine offenen Entwürfe.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -205,7 +207,7 @@ private fun Figure(label: String, value: String, note: String, modifier: Modifie
 
 /** 721: shared with the Rechnungen list – failed or missed backup (with "Jetzt sichern"), or not set up yet. */
 @Composable
-private fun BackupWarningLine(onOpenBackup: () -> Unit) = BackupAlert(onOpenBackup, showNotSetUp = true)
+private fun BackupWarningLine(onOpenBackup: () -> Unit, onSetUp: () -> Unit) = BackupAlert(onOpenBackup, showNotSetUp = true, onSetUp = onSetUp)
 
 /** Shown while the app holds no customers and no invoices yet. */
 @Composable

@@ -53,7 +53,7 @@ private fun isoText(iso: String) = runCatching { LocalDateTime.parse(iso).format
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
+fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> Unit = {}) {
     val app = rechnungApp()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -153,6 +153,16 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
             // Config lives in SharedPreferences; reading the counter makes this block redraw after changes.
             @Suppress("UNUSED_VARIABLE") val redraw = refresh
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_BACKUP)
+            // ---------------------------------------------------- setup wizard (722, D-9)
+            if (config.targetKind == null) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Datensicherung einrichten", fontWeight = FontWeight.Bold)
+                        Text("Schritt für Schritt: Cloud oder SD-Karte wählen, Test-Sicherung, fertig. Dauert etwa 3 Minuten.", style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = onSetUp, modifier = Modifier.fillMaxWidth()) { Text("Einrichtung starten") }
+                    }
+                }
+            }
             if (config.targetKind != null && config.password == null) {
                 InfoNote(de.chc.rechnung.ui.legal.LegalTexts.WARN_UNENCRYPTED, warning = true)
             }
@@ -247,7 +257,10 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
                         style = MaterialTheme.typography.bodySmall
                     )
                     if (config.targetKind != null) {
-                        TextButton(onClick = { config.clearTarget(); refresh++ }) { Text("Ziel entfernen") }
+                        Row {
+                            TextButton(onClick = onSetUp) { Text("Mit Assistent neu einrichten") }
+                            TextButton(onClick = { config.clearTarget(); refresh++ }) { Text("Ziel entfernen") }
+                        }
                     }
                 }
             }
@@ -467,7 +480,7 @@ private fun LocalBackupRow(file: File, enabled: Boolean, onRestore: () -> Unit) 
 }
 
 @Composable
-private fun PasswordSetupDialog(onDismiss: () -> Unit, onSet: (String) -> Unit) {
+internal fun PasswordSetupDialog(onDismiss: () -> Unit, onSet: (String) -> Unit) {
     var a by remember { mutableStateOf("") }
     var b by remember { mutableStateOf("") }
     // M1 (pre-launch audit): raised from 6 - long enough to resist offline guessing even
@@ -542,7 +555,7 @@ private fun RestoreConfirmDialog(
  * [showNotSetUp]: also remind when no backup target is chosen yet (Home only).
  */
 @Composable
-fun BackupAlert(onOpenBackup: () -> Unit, showNotSetUp: Boolean, modifier: Modifier = Modifier.fillMaxWidth()) {
+fun BackupAlert(onOpenBackup: () -> Unit, showNotSetUp: Boolean, modifier: Modifier = Modifier.fillMaxWidth(), onSetUp: (() -> Unit)? = null) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     var refresh by remember { mutableIntStateOf(0) }
@@ -553,7 +566,8 @@ fun BackupAlert(onOpenBackup: () -> Unit, showNotSetUp: Boolean, modifier: Modif
     val overdue = de.chc.rechnung.domain.backup.BackupScheduler.isOverdue(config)
     val error = config.lastError
     if (result == null && error == null && !overdue && !(showNotSetUp && notSetUp)) return
-    Card(modifier.clickable(onClick = onOpenBackup), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+    val onClick = if (result == null && error == null && !overdue && notSetUp && onSetUp != null) onSetUp else onOpenBackup
+    Card(modifier.clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 result ?: when {

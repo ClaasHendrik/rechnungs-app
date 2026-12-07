@@ -218,4 +218,14 @@ class MigrationTest {
             c.moveToFirst(); assertEquals(1, c.getInt(0)); assertEquals("android-test", c.getString(1)); assertEquals(1, c.getInt(2))
         }
     }
+
+    @Test fun migrate25To26() {
+        helper.createDatabase("m17.db", 25).apply {
+            execSQL("INSERT INTO customers (name, street, houseNumber, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes, customerNumber, buyerReference, noHouseNumber, isDraft) VALUES ('TEST Alt', '', '', '12345', 'TEST Ort', 'DE', '', '', '', 'DOMESTIC_PRIVATE', 1, '', '10001', '', 0, 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m17.db", 26, true, de.chc.rechnung.data.MIGRATION_25_26)
+        db.query("SELECT postalConfirmed FROM customers").use { c -> c.moveToFirst(); assertEquals("", c.getString(0)) }
+        for (t in listOf("invoices", "orders", "offers")) db.query("SELECT COUNT(deliveryPostalConfirmed) FROM $t").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
 }

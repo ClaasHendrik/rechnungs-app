@@ -213,7 +213,7 @@ object TaxAdvisorExport {
         if (options.includePdfs) appendLine("- PDF/: jede Rechnung als PDF; PDF/Importiert: Scans von Altrechnungen, die nachträglich erfasst wurden.")
         appendLine("- Belege/ und Belege.csv (falls vorhanden): Ausgabenbelege (Foto/PDF) mit Datum, Lieferant, Kategorie, Steuersatz, Brutto/Netto/Vorsteuer und Zahlungsweg. Die Papieroriginale bewahrt der Betrieb auf.")
         appendLine("- Kontoauszuege/ (falls vorhanden): Kontoauszüge der Monate im Zeitraum.")
-        appendLine("- Eingangsrechnungen/ und Eingangsrechnungen.csv (falls vorhanden): empfangene E-Rechnungen von Lieferanten als unveränderte Originaldateien (XRechnung/ZUGFeRD), Rechnungsdatum im Zeitraum.")
+        appendLine("- Eingangsrechnungen/ und Eingangsrechnungen.csv (falls vorhanden): empfangene E-Rechnungen von Lieferanten als unveränderte Originaldateien (XRechnung/ZUGFeRD), Rechnungsdatum im Zeitraum. Zu reinen XML-Rechnungen liegt jeweils eine Lesefassung (…_Lesefassung.pdf) zum Ausdrucken bei – maßgeblich bleibt die Originaldatei.")
         appendLine()
         appendLine("Hinweise")
         appendLine("- CSV: Trennzeichen Semikolon, Zeichensatz UTF-8, Dezimalkomma, Datum TT.MM.JJJJ.")
@@ -345,6 +345,10 @@ object TaxAdvisorExport {
                     for (r in received) {
                         val f = ReceivedInvoices.file(app, r)
                         if (f.exists()) put("Eingangsrechnungen/" + r.storedName, f.readBytes())
+                        // 722 (Claas 07.12.2026): an XML e-invoice gets a readable PDF next to it; the original stays the document.
+                        if (f.exists() && r.sourceKind != "PDF") ReceivedInvoices.printView(app, r)?.let {
+                            put("Eingangsrechnungen/" + de.chc.rechnung.print.ReceivedInvoicePdfRenderer.fileName(r.storedName), it)
+                        }
                     }
                 }
             }

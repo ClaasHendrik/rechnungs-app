@@ -160,6 +160,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     var deliveryHouseNumber by retain { mutableStateOf("") }
     var deliveryPostalCode by retain { mutableStateOf("") }
     var deliveryCity by retain { mutableStateOf("") }
+    var deliveryPostalConfirmed by retain { mutableStateOf("") }
     var notes by retain { mutableStateOf("") }
     var kleinunternehmerAtIssue by retain { mutableStateOf(true) }
     val lines = retain { mutableStateListOf<EditableLine>() }
@@ -203,6 +204,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 deliveryHouseNumber = invoice.deliveryHouseNumber
                 deliveryPostalCode = invoice.deliveryPostalCode
                 deliveryCity = invoice.deliveryCity
+                deliveryPostalConfirmed = invoice.deliveryPostalConfirmed
                 notes = invoice.notes
                 kleinunternehmerAtIssue = invoice.kleinunternehmerAtIssue
                 lines.clear()
@@ -248,6 +250,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             deliveryAddressEnabled = deliveryAddressEnabled,
             deliveryName = deliveryName, deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
             deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
+            deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed),
             notes = notes
         )
         return app.invoiceRepository.saveDraft(invoice, lines.mapIndexed { i, l -> l.toLineItem(0, i) }).also { savedId = it }
@@ -376,6 +379,11 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                                 label = { Text("Ort") }, enabled = isEditable, modifier = Modifier.weight(1f)
                             )
                         }
+                        // 722: PLZ ↔ Ort check, as in every address form (delivery addresses are German addresses here).
+                        de.chc.rechnung.ui.components.PostalCityHint(
+                            country = "Deutschland", postalCode = deliveryPostalCode, city = deliveryCity, confirmed = deliveryPostalConfirmed,
+                            onCity = { deliveryCity = it }, onConfirmed = { deliveryPostalConfirmed = it }, enabled = isEditable
+                        )
                     }
                 }
             }

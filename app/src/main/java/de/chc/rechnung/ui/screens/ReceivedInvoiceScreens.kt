@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -149,9 +150,11 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
     val row by app.database.receivedInvoiceDao().observeById(id).collectAsState(initial = null)
     var parsed by remember { mutableStateOf<Result<EInvoiceReader.Invoice>?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var findings by remember { mutableStateOf<List<de.chc.rechnung.einvoice.EInvoicePlausibility.Finding>?>(null) }
     LaunchedEffect(row?.storedName) {
         val r = row ?: return@LaunchedEffect
         parsed = withContext(Dispatchers.IO) { runCatching { ReceivedInvoices.read(app, r) } }
+        parsed?.getOrNull()?.let { inv -> findings = withContext(Dispatchers.IO) { ReceivedInvoices.findings(app, inv) } }
     }
     Scaffold(
         topBar = {
@@ -161,6 +164,16 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
                 actions = {
                     val r = row
                     if (r != null) {
+                        // 722: print view of the e-invoice (an XRechnung is XML nobody can read).
+                        TopBarAction(Icons.Filled.Print, "Lesefassung (PDF)", {
+                            scope.launch {
+                                val bytes = withContext(Dispatchers.IO) { ReceivedInvoices.printView(app, r) }
+                                if (bytes != null) {
+                                    val f = ShareHelper.cacheFile(context, de.chc.rechnung.print.ReceivedInvoicePdfRenderer.fileName(r.storedName)).apply { writeBytes(bytes) }
+                                    ShareHelper.share(context, f, "application/pdf", "Lesefassung Rechnung ${r.number} – ${r.sellerName}")
+                                }
+                            }
+                        })
                         TopBarAction(Icons.Filled.Share, "Original teilen", {
                             val mime = if (r.sourceKind == "PDF") "application/pdf" else "application/xml"
                             ShareHelper.share(context, ReceivedInvoices.file(app, r), mime, "Rechnung ${r.number} – ${r.sellerName}")
@@ -181,6 +194,7 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
                 r == null || p == null -> Text("Wird geladen …")
                 p.isFailure -> InfoNote("Die gespeicherte Datei konnte nicht gelesen werden: ${p.exceptionOrNull()?.message.orEmpty()}", warning = true)
                 else -> {
+                    findings?.let { PlausibilityCard(it) }
                     ReceivedInvoiceBody(p.getOrThrow())
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = r.paid, onCheckedChange = { v -> scope.launch { ReceivedInvoices.setPaid(app, r, v) } })
@@ -217,6 +231,36 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } }
         )
+    }
+}
+
+/** 722: result of the plausibility check – warnings only, never blocks. */
+@Composable
+fun PlausibilityCard(findings: List<de.chc.rechnung.einvoice.EInvoicePlausibility.Finding>) {
+    val warnings = findings.count { it.level == de.chc.rechnung.einvoice.EInvoicePlausibility.Level.WARNING }
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = if (warnings > 0) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                when {
+                    findings.isEmpty() -> "✓ Beträge und Pflichtangaben sind plausibel."
+                    warnings == 0 -> "Beträge und Pflichtangaben sind plausibel – mit Hinweisen:"
+                    warnings == 1 -> "Bitte prüfen – 1 Auffälligkeit:"
+                    else -> "Bitte prüfen – $warnings Auffälligkeiten:"
+                },
+                fontWeight = FontWeight.Bold
+            )
+            findings.forEach { f ->
+                Text((if (f.level == de.chc.rechnung.einvoice.EInvoicePlausibility.Level.WARNING) "⚠ " else "• ") + f.text, style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                "Kontor rechnet nach und prüft die Pflichtangaben nach § 14 UStG. Das ist keine formale Prüfung der E-Rechnung; " +
+                    "bei Zweifeln fragen Sie den Absender oder Ihre Steuerberatung.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
     }
 }
 

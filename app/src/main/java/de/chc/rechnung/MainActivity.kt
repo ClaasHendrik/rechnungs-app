@@ -154,6 +154,7 @@ internal fun RechnungAppRoot() {
                     onOpenOrder = { id -> inTab(Screen.Orders, Screen.OrderEditor.withId(id)) },
                     onOpenOffer = { id -> inTab(Screen.Offers, Screen.OfferEditor.withId(id)) },
                     onOpenBackup = { inTab(Screen.Settings, Screen.Backup.route) },
+                    onSetUpBackup = { inTab(Screen.Settings, Screen.BackupWizard.route) },
                     onOpenCustomer = { id -> inTab(Screen.Customers, Screen.CustomerEditor.withId(id)) },
                     onNewExpense = { inTab(Screen.Settings, Screen.Expense.withId(0L)) },
                     onOpenBelege = { inTab(Screen.Settings, Screen.Belege.route) }
@@ -323,7 +324,8 @@ internal fun RechnungAppRoot() {
             composable(Screen.LegalDoc.route) {
                 LegalDocScreen(docId = it.arguments?.getString("docId").orEmpty(), onBack = { navController.popBackStack() })
             }
-            composable(Screen.Backup.route) { BackupScreen(onBack = { navController.popBackStack() }, onOpenLog = { navController.navigate(Screen.ExportLog.route) }) }
+            composable(Screen.Backup.route) { BackupScreen(onBack = { navController.popBackStack() }, onOpenLog = { navController.navigate(Screen.ExportLog.route) }, onSetUp = { navController.navigate(Screen.BackupWizard.route) }) }
+            composable(Screen.BackupWizard.route) { de.chc.rechnung.ui.screens.BackupWizardScreen(onDone = { navController.popBackStack() }) }
             composable(Screen.ExportLog.route) { de.chc.rechnung.ui.screens.ExportLogScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.TestArea.route) { de.chc.rechnung.ui.screens.TestAreaScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.ReceivedInvoices.route) {

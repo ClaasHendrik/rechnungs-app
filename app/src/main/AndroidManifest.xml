@@ -24,6 +24,11 @@
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
+        <!-- 722 backup setup wizard: "is the cloud app installed?" and "open it" (no internet for Kontor itself). -->
+        <package android:name="com.google.android.apps.docs" />
+        <package android:name="com.microsoft.skydrive" />
+        <package android:name="com.dropbox.android" />
+        <package android:name="com.nextcloud.client" />
     </queries>
 
     <application

@@ -234,6 +234,13 @@ private fun licensesText(context: android.content.Context): String {
         append("\nSchriften unter der SIL Open Font License, Version 1.1:\n\n")
         append("• DM Sans und DM Mono – The DM Sans Project Authors / Colophon Foundry\n")
         append("• Atkinson Hyperlegible – Braille Institute of America, Inc.\n")
+        // 722: PLZ directory (assets/plz) – attribution required by CC BY 4.0 and ODbL.
+        append("\nPLZ-Verzeichnis (Deutschland, Österreich, Schweiz), zusammengeführt aus:\n\n")
+        append("• GeoNames (geonames.org), Postleitzahlen – Lizenz: Creative Commons Namensnennung 4.0 (CC BY 4.0)\n")
+        append("• OpenPLZ API (openplzapi.org): Deutschland auf Basis von OpenStreetMap – © OpenStreetMap-Mitwirkende, " +
+            "Lizenz: Open Database License (ODbL) 1.0; Österreich: Statistik Austria; Schweiz: Bundesamt für Landestopografie swisstopo\n")
+        append("Das daraus erstellte PLZ-Verzeichnis in dieser App steht ebenfalls unter der Open Database License (ODbL) 1.0 " +
+            "(opendatacommons.org/licenses/odbl/1-0/). Es liegt als Textdatei im App-Paket (assets/plz).\n")
         append("\n").append(apache)
         listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt").forEach { f ->
             runCatching { context.assets.open(f).bufferedReader().use { it.readText() } }.getOrNull()?.let { append("\n\n").append(it) }

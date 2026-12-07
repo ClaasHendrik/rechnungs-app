@@ -52,6 +52,13 @@ data class Customer(
      */
     @ColumnInfo(defaultValue = "0")
     val isDraft: Boolean = false,
+    /**
+     * 722 (schema 26): the user answered „Meine Eingabe ist richtig“ for an address the PLZ directory does not
+     * confirm. Holds [de.chc.rechnung.domain.PostalDirectory.confirmationKey] of exactly that address ("DE|12345|ort"),
+     * so a later change of PLZ or Ort is checked again. Empty = nothing confirmed.
+     */
+    @ColumnInfo(defaultValue = "''")
+    val postalConfirmed: String = "",
     // Level B change stamps (schema 25) – maintained by SQLite triggers (data/ChangeStamps.kt), never set by hand.
     @ColumnInfo(defaultValue = "0") val rev: Int = 0,
     @ColumnInfo(defaultValue = "0") val changedAt: Long = 0,
@@ -162,6 +169,9 @@ data class Invoice(
     val deliveryPostalCode: String = "",
     @ColumnInfo(defaultValue = "''")
     val deliveryCity: String = "",
+    /** 722 (schema 26): confirmation key of the delivery address the user marked as correct, see [Customer.postalConfirmed]. */
+    @ColumnInfo(defaultValue = "''")
+    val deliveryPostalConfirmed: String = "",
     val notes: String = "",
     /**
      * True for an older invoice written outside this app and entered afterwards
@@ -329,6 +339,8 @@ data class Order(
     val deliveryHouseNumber: String = "",
     val deliveryPostalCode: String = "",
     val deliveryCity: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val deliveryPostalConfirmed: String = "",
     val bestaetigtAt: LocalDate? = null,
     val unterwegsAt: LocalDate? = null,
     val geliefertAt: LocalDate? = null,
@@ -423,6 +435,8 @@ data class Offer(
     val deliveryHouseNumber: String = "",
     val deliveryPostalCode: String = "",
     val deliveryCity: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val deliveryPostalConfirmed: String = "",
     val offerNumber: String? = null,
     val offerYear: Int? = null,
     val offerSeq: Int? = null,

@@ -83,6 +83,7 @@ fun SettingsScreen(
         val daysOk = form.defaultPaymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS || termsDaysText.trim().toIntOrNull()?.takeIf { it in 0..365 } != null
         return listOf(
             c("postalCode", "PLZ", V.postalCode(form.postalCode, form.country), de.chc.rechnung.ui.checks.Weight.MUST),
+            de.chc.rechnung.ui.components.PostalCheck.fieldCheck(form.country, form.postalCode, form.city, form.postalConfirmed),
             // 0.9.5 (Claas): house number required once a street is entered – unless there is none.
             c("houseNumber", "Hausnummer", "bitte eintragen – oder „Keine Hausnummer“ ankreuzen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS,
                 form.street.isBlank() || form.houseNumber.isNotBlank() || form.noHouseNumber),
@@ -105,7 +106,8 @@ fun SettingsScreen(
             if (toSave.numberSeriesCode != settings.numberSeriesCode) app.settingsRepository.resetCounter()
             // Number formats are owned by their own screen (locked, triple confirmation) – never overwritten from this form.
             val latest = app.settingsRepository.settingsFlow.first()
-            app.settingsRepository.save(toSave.copy(phone = V.internationalPhone(toSave.phone, toSave.country), noHouseNumber = toSave.noHouseNumber && toSave.houseNumber.isBlank(),
+            app.settingsRepository.save(toSave.copy(phone = V.internationalPhone(toSave.phone, toSave.country),
+                postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(toSave.country, toSave.postalCode, toSave.city, toSave.postalConfirmed), noHouseNumber = toSave.noHouseNumber && toSave.houseNumber.isBlank(),
                 invoiceNumberFormat = latest.invoiceNumberFormat, offerNumberFormat = latest.offerNumberFormat, deliveryNoteNumberFormat = latest.deliveryNoteNumberFormat))
             savedJustNow = true
         }
@@ -226,6 +228,10 @@ fun SettingsScreen(
                 ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ", hint("postalCode"), Modifier.width(150.dp).focusRequester(checkState.requester("postalCode")), number = true)
                 OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(1f))
             }
+            de.chc.rechnung.ui.components.PostalCityHint(
+                country = form.country, postalCode = form.postalCode, city = form.city, confirmed = form.postalConfirmed,
+                onCity = { form = form.copy(city = it) }, onConfirmed = { form = form.copy(postalConfirmed = it) }
+            )
             de.chc.rechnung.ui.components.SelectField(
                 label = "Land", options = V.countries.map { it.name }.dropLast(1), selected = V.country(form.country).name,
                 optionLabel = { it }, onSelect = { form = form.copy(country = it) }, modifier = Modifier.fillMaxWidth()

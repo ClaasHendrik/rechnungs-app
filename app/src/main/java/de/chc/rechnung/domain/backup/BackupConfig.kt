@@ -124,6 +124,18 @@ class BackupConfig(context: Context) {
         return now
     }
 
+    // ------------------------------------------------- setup wizard (722, D-9)
+
+    /** Provider chosen in the setup wizard ([de.chc.rechnung.ui.screens.BackupProvider] name), for texts and "open app". */
+    var provider: String?
+        get() = prefs.getString("provider", null)
+        set(v) = prefs.edit().putString("provider", v).apply()
+
+    /** When the user answered "Ja, ich sehe sie" at the end of the wizard; 0 = never. */
+    var setupConfirmedAt: Long
+        get() = prefs.getLong("setupConfirmedAt", 0L)
+        set(v) = prefs.edit().putLong("setupConfirmedAt", v).apply()
+
     fun recordError(message: String, at: Long) {
         prefs.edit().putString("lastError", message).putLong("lastAttemptAt", at).apply()
     }

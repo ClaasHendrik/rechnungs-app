@@ -108,3 +108,13 @@ val MIGRATION_24_25 = object : Migration(24, 25) {
         ChangeStamps.createTriggers(db)
     }
 }
+
+/** 722: "Meine Eingabe ist richtig" for addresses the PLZ directory does not confirm (customer + delivery addresses). */
+val MIGRATION_25_26 = object : Migration(25, 26) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `customers` ADD COLUMN `postalConfirmed` TEXT NOT NULL DEFAULT ''")
+        for (t in listOf("invoices", "offers", "orders")) {
+            db.execSQL("ALTER TABLE `$t` ADD COLUMN `deliveryPostalConfirmed` TEXT NOT NULL DEFAULT ''")
+        }
+    }
+}

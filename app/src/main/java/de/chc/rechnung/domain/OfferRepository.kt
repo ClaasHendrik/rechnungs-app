@@ -47,6 +47,7 @@ class InvoiceFromOfferCreator(private val invoiceRepository: InvoiceRepository) 
             deliveryHouseNumber = offer.deliveryHouseNumber,
             deliveryPostalCode = offer.deliveryPostalCode,
             deliveryCity = offer.deliveryCity,
+            deliveryPostalConfirmed = offer.deliveryPostalConfirmed,
             notes = offer.notes
         )
         val invoiceLines = lineItems.map {

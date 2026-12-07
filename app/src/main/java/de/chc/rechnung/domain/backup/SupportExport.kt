@@ -79,6 +79,11 @@ object SupportExport {
             db.execSQL("UPDATE expense_corrections SET oldValue = '', newValue = '', reason = '', device = 'Gerät'")
             db.execSQL("UPDATE device_info SET deviceId = 'Gerät', writingAs = NULL")
         }
+        // 722 (schema 26): confirmed-address keys contain PLZ and Ort.
+        runCatching {
+            db.execSQL("UPDATE customers SET postalConfirmed = ''")
+            for (t in listOf("invoices", "orders", "offers")) db.execSQL("UPDATE $t SET deliveryPostalConfirmed = ''")
+        }
         db.execSQL("VACUUM")
     }
 }
