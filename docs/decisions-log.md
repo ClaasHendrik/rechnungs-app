@@ -1507,3 +1507,7 @@ Findings, causes and decisions D-1 … D-10 are in `docs/testing/test-findings-0
 - **Desktop (R3):** backup file names gained a suffix before the extension (`RechnungsApp_Backup_<date>_manuell.zip`);
   the prefix and date position are unchanged.
 - **Not in 721 (D-10 split):** setup wizard (#11) and PLZ-Verzeichnis → 722; Straßenverzeichnis → 723+.
+- **Build 721 (0.9.8):** full suite 194 tests: 193 green in the full run; the remaining one (`R095EntwurfTest`, in a
+  repeat run `R095BegleitendTest`: "ActiveParent with no focused child") is the known Compose/Robolectric timing flake
+  and passes alone. The first full run had found a real crash (bottom bar read the nav graph before it existed) –
+  fixed before the build. Still no INTERNET permission; version checked with aapt.
