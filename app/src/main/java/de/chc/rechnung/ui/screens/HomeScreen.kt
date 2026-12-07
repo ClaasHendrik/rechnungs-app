@@ -203,29 +203,9 @@ private fun Figure(label: String, value: String, note: String, modifier: Modifie
     }
 }
 
-/** Same rule as the Rechnungen list: only when backups are set up but failing or stale for 3 days. */
+/** 721: shared with the Rechnungen list – failed or missed backup (with "Jetzt sichern"), or not set up yet. */
 @Composable
-private fun BackupWarningLine(onOpenBackup: () -> Unit) {
-    val app = rechnungApp()
-    val config = remember { de.chc.rechnung.domain.backup.BackupConfig(app) }
-    val threeDays = 3L * 24 * 60 * 60 * 1000
-    val stale = config.targetKind != null && config.lastSuccessAt > 0 && System.currentTimeMillis() - config.lastSuccessAt > threeDays
-    val notSetUp = config.targetKind == null
-    if (!notSetUp && config.lastError == null && !stale) return
-    Card(
-        Modifier.fillMaxWidth().clickable(onClick = onOpenBackup),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-    ) {
-        Text(
-            when {
-                notSetUp -> "Datensicherung ist noch nicht eingerichtet. Tippen zum Einrichten."
-                config.lastError != null -> "Datensicherung: ${config.lastError} Tippen zum Prüfen."
-                else -> "Datensicherung: seit über 3 Tagen keine erfolgreiche Sicherung. Tippen zum Prüfen."
-            },
-            modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium
-        )
-    }
-}
+private fun BackupWarningLine(onOpenBackup: () -> Unit) = BackupAlert(onOpenBackup, showNotSetUp = true)
 
 /** Shown while the app holds no customers and no invoices yet. */
 @Composable

@@ -20,7 +20,9 @@ import java.time.LocalDate
  */
 class InvoiceRepository(
     private val db: AppDatabase,
-    private val settingsRepo: BusinessSettingsRepository
+    private val settingsRepo: BusinessSettingsRepository,
+    /** Called after an invoice was finalized (721: backup "after every finished invoice"). */
+    private val onFinalized: () -> Unit = {}
 ) {
     fun observeInvoices(): Flow<List<Invoice>> = db.invoiceDao().observeAll()
 
@@ -127,6 +129,7 @@ class InvoiceRepository(
             result
         }
         settingsRepo.ensureCounterAtLeast(year, finalized.invoiceSeq!! + 1)
+        runCatching { onFinalized() }
         return finalized
     }
 
