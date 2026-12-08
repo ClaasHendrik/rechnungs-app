@@ -1585,3 +1585,14 @@ or not physically there yet. For them a street list would be wrong far more ofte
 mostly on existing streets – noise, false doubt and 10–25 MB for little value. The PLZ check stays: a new area almost
 always gets an existing PLZ, and „Meine Eingabe ist richtig“ covers the rare exception. Related existing pieces that
 already fit Neubaugebiete: „Keine Hausnummer“ on customers, delivery address separate from the billing address.
+
+## 08.12.2026 — Check of the desktop flag "two different builds share versionCode 720": no conflict
+
+The desktop session (decisions-log-desktop, 06.12., "Final tablet build 720 checked") flagged that the tablet code
+changed after the first 720 commit (58d0866, 13:41) – da9b9b8 at 15:34 (PcExport index `file` = full `pc/pdf/…` path)
+and 51da135 (fixture only) – while versionCode stayed 720. Checked against this session's history: an APK with 720 was
+built and handed over **exactly once**, 06.12. 15:49 (`CHC-KON-App-General-261206-v0.9.7-720-unsigniert.apk`, aapt
+720/0.9.7), i.e. **after** da9b9b8. The 58d0866 state was committed but never built for anyone. So exactly one 720
+exists, and it writes full PDF paths. No renumbering needed. 721 and 722 likewise: each built once, after their last
+code change. Desktop side: nothing to change either (the PC reads both path forms since 0.2.1); the flag in their log
+can be closed.
