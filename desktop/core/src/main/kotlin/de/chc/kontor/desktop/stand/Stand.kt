@@ -22,7 +22,15 @@ class Stand(
     val files: Map<String, ByteArray>,
     val pcIndex: PcIndex?,
     private val pcFiles: Map<String, ByteArray>,
+    /** The tablet's settings.json as written (`{key: {"t": type, "v": value}}`); format v2 edits work on its keys. */
+    val settingsJson: String = "",
 ) {
+    /** settings key → JSON value ("v"), for the PC's settings edits. */
+    val settingsValues: Map<String, Any?> by lazy {
+        val o = runCatching { org.json.JSONObject(settingsJson) }.getOrElse { org.json.JSONObject() }
+        o.keySet().associateWith { k -> o.optJSONObject(k)?.opt("v")?.takeIf { it != org.json.JSONObject.NULL } }
+    }
+
     /** Creation time as written by the tablet (local time, "2026-12-05T18:40:00"). */
     val createdAt: LocalDateTime? = runCatching { LocalDateTime.parse(manifest.createdAt) }.getOrNull()
 
@@ -52,8 +60,9 @@ class Stand(
     }
 
     /** Level B: the same Stand with the PC's pending changes laid over its data (see changes.Overlay). */
-    fun withData(newData: StandData, extraFiles: Map<String, ByteArray> = emptyMap()) =
-        Stand(manifest, settings, newData, if (extraFiles.isEmpty()) files else files + extraFiles, pcIndex, pcFiles)
+    fun withData(newData: StandData, extraFiles: Map<String, ByteArray> = emptyMap(), newSettingsJson: String = settingsJson) =
+        Stand(manifest, if (newSettingsJson == settingsJson) settings else DesktopSettings.parse(newSettingsJson), newData,
+            if (extraFiles.isEmpty()) files else files + extraFiles, pcIndex, pcFiles, newSettingsJson)
 
     /** Everything below `pc/` except the index (for the TEST tablet simulator, which writes a new Stand). */
     val pcEntries: Map<String, ByteArray> get() = pcFiles
@@ -98,6 +107,7 @@ class Stand(
                     files = contents.backup.files,
                     pcIndex = contents.pcIndex,
                     pcFiles = contents.pcFiles,
+                    settingsJson = contents.backup.settingsJson,
                 )
             } finally {
                 dbFile.delete()

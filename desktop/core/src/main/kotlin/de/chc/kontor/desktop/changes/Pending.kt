@@ -17,7 +17,11 @@ import java.util.UUID
  */
 
 enum class Entity(val json: String) {
-    CUSTOMER("customer"), INVOICE("invoice"), OFFER("offer"), ORDER("order"), EXPENSE("expense");
+    CUSTOMER("customer"), INVOICE("invoice"), OFFER("offer"), ORDER("order"), EXPENSE("expense"),
+    /** Format v2 (Verwaltung): catalogue products. */
+    PRODUCT("product"),
+    /** Format v2: the business settings; one virtual record with id [ChangeSession.SETTINGS_ID], fields = settings keys. */
+    SETTINGS("settings");
 
     companion object { fun of(json: String) = entries.first { it.json == json } }
 }
@@ -44,9 +48,12 @@ data class RecordEdit(
     val reason: String = "",
     /** File id of the change file this exact content went into; null = not saved for the tablet yet. */
     val sentIn: String? = null,
+    /** Format v2 op "merge": these tablet customers are merged into [id] (kept). Empty for every other change. */
+    val mergeIds: List<Long> = emptyList(),
 ) {
     val isNew: Boolean get() = tempId != null
-    val key: String get() = entity.json + ":" + (tempId ?: id.toString())
+    val isMerge: Boolean get() = mergeIds.isNotEmpty()
+    val key: String get() = entity.json + ":" + (if (isMerge) "merge:" else "") + (tempId ?: id.toString())
 }
 
 /** Where the PC's changes were made: the Stand they refer to (format §3, "base"). */
@@ -71,7 +78,7 @@ data class Pending(
         (if ((exportedIds.isNotEmpty() || exportedTempIds.isNotEmpty()) && exportedSentIn == null) 1 else 0)
     val isEmpty: Boolean get() = count == 0 && logLines.isEmpty()
 
-    fun record(entity: Entity, id: Long): RecordEdit? = records.firstOrNull { it.entity == entity && it.id == id }
+    fun record(entity: Entity, id: Long): RecordEdit? = records.firstOrNull { it.entity == entity && it.id == id && !it.isMerge }
     fun created(tempId: String): RecordEdit? = records.firstOrNull { it.tempId == tempId }
 }
 
@@ -204,6 +211,7 @@ class PendingStore(val home: File, private val password: String? = null) {
             .put("records", JSONArray(p.records.map { r ->
                 JSONObject().put("cid", r.cid).put("entity", r.entity.json).put("id", r.id ?: JSONObject.NULL).put("tempId", r.tempId ?: JSONObject.NULL)
                     .put("baseRev", r.baseRev ?: JSONObject.NULL).put("at", r.at).put("reason", r.reason).put("sentIn", r.sentIn ?: JSONObject.NULL)
+                    .put("mergeIds", JSONArray(r.mergeIds))
                     .put("fields", JSONObject().apply {
                         r.fields.forEach { (k, v) -> put(k, JSONObject().put("old", v.old ?: JSONObject.NULL).put("new", v.new ?: JSONObject.NULL)) }
                     })
@@ -230,6 +238,7 @@ class PendingStore(val home: File, private val password: String? = null) {
                         baseRev = if (r.isNull("baseRev")) null else r.getInt("baseRev"),
                         fields = f.keySet().associateWith { k -> f.getJSONObject(k).let { FieldEdit(it.value("old"), it.value("new")) } },
                         at = r.optLong("at"), reason = r.optString("reason"), sentIn = r.str("sentIn"),
+                        mergeIds = r.optJSONArray("mergeIds")?.let { a -> (0 until a.length()).map { a.getLong(it) } } ?: emptyList(),
                     )
                 },
                 exportedIds = o.optJSONArray("exportedIds")?.let { a -> (0 until a.length()).map { a.getLong(it) }.toSet() } ?: emptySet(),

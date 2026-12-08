@@ -42,7 +42,8 @@ object Values {
 
     /** The JSON value of [field] of [obj] (a shared tablet entity). */
     fun get(obj: Any, field: String): Any? =
-        toJson(obj::class.memberProperties.firstOrNull { it.name == field }?.getter?.call(obj))
+        if (obj is Map<*, *>) obj[field]   // settings (format v2): already JSON values
+        else toJson(obj::class.memberProperties.firstOrNull { it.name == field }?.getter?.call(obj))
 
     /** A copy of the data class [obj] with [fields] (JSON values) set. Unknown names are ignored. */
     fun <T : Any> copyWith(obj: T, fields: Map<String, Any?>): T {

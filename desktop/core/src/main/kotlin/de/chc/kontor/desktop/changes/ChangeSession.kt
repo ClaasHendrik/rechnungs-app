@@ -3,6 +3,8 @@ package de.chc.kontor.desktop.changes
 import de.chc.kontor.desktop.stand.Stand
 import de.chc.rechnung.belege.Expense
 import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.Product
 
 /**
  * Level B (D-W14): the PC's changes against one opened Stand. Edits are stored at once (PendingStore), shown laid over
@@ -39,10 +41,14 @@ class ChangeSession(
         Entity.OFFER -> original.data.offers.firstOrNull { it.id == id }
         Entity.ORDER -> original.data.orders.firstOrNull { it.id == id }
         Entity.EXPENSE -> original.data.expenses.firstOrNull { it.id == id }
+        Entity.PRODUCT -> original.data.products.firstOrNull { it.id == id }
+        Entity.SETTINGS -> if (id == SETTINGS_ID) original.settingsValues else null
     }
 
-    private fun revOf(entity: Entity, row: Any): Int = when (entity) {
+    /** Products and settings carry no revision on the tablet: the tablet compares old values instead (format v2 §4). */
+    private fun revOf(entity: Entity, row: Any): Int? = when (entity) {
         Entity.CUSTOMER, Entity.EXPENSE -> Values.get(row, "rev") as? Int ?: 0
+        Entity.PRODUCT, Entity.SETTINGS -> null
         else -> Values.get(row, "internalNoteRev") as? Int ?: 0
     }
 
@@ -54,7 +60,7 @@ class ChangeSession(
         reload()
         val row = originalOf(entity, id) ?: return false
         require(values.keys.all { it in editable(entity) }) { "not editable on the PC: ${values.keys - editable(entity)}" }
-        val existing = pending.record(entity, id)
+        val existing = pending.records.firstOrNull { it.entity == entity && it.id == id && !it.isMerge }
         val fields = existing?.fields.orEmpty().toMutableMap()
         for ((f, v) in values) {
             val old = fields[f]?.old ?: Values.get(row, f)
@@ -81,7 +87,7 @@ class ChangeSession(
     /** A new customer or receipt (all values JSON). Returns its temp id "pc-<n>". */
     fun create(entity: Entity, values: Map<String, Any?>): String {
         reload()
-        require(entity == Entity.CUSTOMER || entity == Entity.EXPENSE)
+        require(entity == Entity.CUSTOMER || entity == Entity.EXPENSE || entity == Entity.PRODUCT)
         require(values.keys.all { it in editable(entity) })
         val tempId = "pc-${pending.nextTemp}"
         val fields = values.filterValues { it != null && it != "" }.mapValues { (_, v) -> FieldEdit(null, v) }
@@ -98,6 +104,27 @@ class ChangeSession(
         for ((f, v) in values) if (v == null || v == "") fields.remove(f) else fields[f] = FieldEdit(null, v)
         val nr = r.copy(fields = fields, at = clock(), cid = if (r.sentIn != null) PendingStore.newCid() else r.cid, sentIn = null)
         commit(pending.copy(records = replace(r, nr)))
+    }
+
+    /**
+     * Format v2 op "merge" (Verwaltung): the tablet customers [dropIds] are merged into [keepId]. Pending edits of the
+     * dropped customers are given up (the tablet would discard them anyway); their descriptions are returned.
+     * Returns null if a customer is not in the Stand. One merge per kept customer: a second one adds to it.
+     */
+    fun merge(keepId: Long, dropIds: Collection<Long>): List<String>? {
+        reload()
+        val d = original.data
+        val keep = d.customerById[keepId] ?: return null
+        val drops = dropIds.filter { it != keepId }.distinct()
+        if (drops.isEmpty() || drops.any { d.customerById[it] == null }) return null
+        val given = pending.records.filter { it.entity == Entity.CUSTOMER && it.id in drops }
+        val existing = pending.records.firstOrNull { it.isMerge && it.id == keepId }
+        val ids = ((existing?.mergeIds ?: emptyList()) + drops).distinct()
+        val rec = RecordEdit(if (existing?.sentIn == null && existing != null) existing.cid else PendingStore.newCid(), Entity.CUSTOMER, keepId, null,
+            keep.rev, emptyMap(), clock(), mergeIds = ids)
+        val others = pending.records - given.toSet() - listOfNotNull(existing).toSet()
+        commit(pending.copy(records = others + rec))
+        return given.map { describe(it) }
     }
 
     /** Stores a receipt file for a new or changed receipt and returns the name to put into `fileName`. */
@@ -159,7 +186,7 @@ class ChangeSession(
         val done = pending.records.filter { it.cid in byCid }
         val gone = done.filter { byCid[it.cid]!!.result == "discarded" }
         // Per field, not per record: a record can be partly taken (e-mail from the PC, phone kept on the tablet).
-        val kept = done.filter { it !in gone && !it.isNew }.mapNotNull { r ->
+        val kept = done.filter { it !in gone && !it.isNew && !it.isMerge }.mapNotNull { r ->
             val row = originalOf(r.entity, r.id!!) ?: return@mapNotNull null
             val fields = r.fields.filter { (f, e) -> !same(Values.get(row, f), e.new) }.keys
             if (fields.isEmpty()) null else describe(r.copy(fields = r.fields.filterKeys { it in fields }))
@@ -192,6 +219,11 @@ class ChangeSession(
             if (r.isNew) return@mapNotNull r
             val row = originalOf(r.entity, r.id!!)
             if (row == null) { dropped += describe(r); return@mapNotNull null }
+            if (r.isMerge) {
+                val left = r.mergeIds.filter { original.data.customerById[it] != null }
+                if (left.isEmpty()) return@mapNotNull null
+                return@mapNotNull r.copy(mergeIds = left, baseRev = revOf(r.entity, row), cid = PendingStore.newCid(), sentIn = null)
+            }
             val fields = r.fields.mapValues { (f, e) -> FieldEdit(Values.get(row, f), e.new) }.filterValues { !same(it.old, it.new) }
             if (fields.isEmpty()) null else r.copy(fields = fields, baseRev = revOf(r.entity, row), cid = PendingStore.newCid(), sentIn = null)
         }
@@ -207,12 +239,15 @@ class ChangeSession(
     fun overlaid(): Stand {
         val p = pending
         if (p.records.isEmpty()) return original
-        val d = original.data
-        fun edits(e: Entity) = p.records.filter { it.entity == e && it.id != null }.associateBy { it.id!! }
+        val d = merged(original.data, p.records.filter { it.isMerge })
+        fun edits(e: Entity) = p.records.filter { it.entity == e && it.id != null && !it.isMerge }.associateBy { it.id!! }
         fun created(e: Entity) = p.records.filter { it.entity == e && it.isNew }
         fun newValues(r: RecordEdit) = r.fields.mapValues { it.value.new }
         val ce = edits(Entity.CUSTOMER); val ee = edits(Entity.EXPENSE)
-        val ie = edits(Entity.INVOICE); val oe = edits(Entity.OFFER); val re = edits(Entity.ORDER)
+        val ie = edits(Entity.INVOICE); val oe = edits(Entity.OFFER); val re = edits(Entity.ORDER); val pe = edits(Entity.PRODUCT)
+        val products = d.products.map { x -> pe[x.id]?.let { Values.copyWith(x, newValues(it)) } ?: x } +
+            created(Entity.PRODUCT).mapNotNull { r -> runCatching { Values.create(Product::class, newValues(r) + ("id" to tempNumber(r))) }.getOrNull() }
+        val settingsEdit = p.records.firstOrNull { it.entity == Entity.SETTINGS }
         val customers = d.customers.map { c -> ce[c.id]?.let { Values.copyWith(c, newValues(it)) } ?: c } +
             created(Entity.CUSTOMER).map { r -> Values.create(Customer::class, newValues(r) + ("id" to tempNumber(r)) + ("isDraft" to (newValues(r)["isDraft"] ?: false))) }
         val expenses = d.expenses.map { x -> ee[x.id]?.let { Values.copyWith(x, newValues(it)) } ?: x } +
@@ -222,14 +257,37 @@ class ChangeSession(
             invoices = d.invoices.map { i -> ie[i.id]?.let { Values.copyWith(i, newValues(it)) } ?: i },
             offers = d.offers.map { o -> oe[o.id]?.let { Values.copyWith(o, newValues(it)) } ?: o },
             orders = d.orders.map { o -> re[o.id]?.let { Values.copyWith(o, newValues(it)) } ?: o },
-        ), p.records.mapNotNull { r -> (r.fields["fileName"]?.new as? String)?.let { n -> file(n)?.let { "belege/$n" to it } } }.toMap())
+            products = products,
+        ), p.records.mapNotNull { r -> (r.fields["fileName"]?.new as? String)?.let { n -> file(n)?.let { "belege/$n" to it } } }.toMap(),
+            settingsEdit?.let { settingsWith(original.settingsJson, newValues(it)) } ?: original.settingsJson)
+    }
+
+    /**
+     * The tablet's merge as proposed for format v2 (§3.4): offers, orders and draft invoices of the dropped customers move
+     * to the kept one; issued invoices stay with the customer they were written to (their address must not change,
+     * GoBD), so a dropped customer with issued invoices stays as well. Others disappear.
+     */
+    private fun merged(d: de.chc.kontor.desktop.data.StandData, merges: List<RecordEdit>): de.chc.kontor.desktop.data.StandData {
+        if (merges.isEmpty()) return d
+        val to = merges.flatMap { m -> m.mergeIds.map { it to m.id!! } }.toMap()
+        val invoices = d.invoices.map { i -> to[i.customerId]?.takeIf { i.status == InvoiceStatus.DRAFT }?.let { i.copy(customerId = it) } ?: i }
+        val stillUsed = invoices.map { it.customerId }.toSet()
+        return d.with(
+            customers = d.customers.filter { it.id !in to || it.id in stillUsed },
+            invoices = invoices,
+            offers = d.offers.map { o -> to[o.customerId]?.let { o.copy(customerId = it) } ?: o },
+            orders = d.orders.map { o -> to[o.customerId]?.let { o.copy(customerId = it) } ?: o },
+        )
     }
 
     private fun tempNumber(r: RecordEdit): Long = -(r.tempId!!.removePrefix("pc-").toLong())
 
     /** Pending state of one record as the screens see it (negative id = created on the PC). */
     fun recordFor(entity: Entity, id: Long): RecordEdit? =
-        if (id < 0) pending.created("pc-${-id}") else pending.record(entity, id)
+        if (id < 0) pending.created("pc-${-id}") else pending.records.firstOrNull { it.entity == entity && it.id == id && !it.isMerge }
+
+    /** Pending merge into customer [keepId], if any. */
+    fun mergeFor(keepId: Long): RecordEdit? = pending.records.firstOrNull { it.isMerge && it.id == keepId }
 
     /** „Kunde TEST Maria Muster: E-Mail“ – for lists and messages. */
     fun describe(r: RecordEdit): String {
@@ -240,11 +298,28 @@ class ChangeSession(
             Entity.INVOICE -> "Rechnung " + (r.id?.let { d.invoiceById[it]?.invoiceNumber } ?: "?")
             Entity.OFFER -> "Angebot " + (r.id?.let { id -> d.offers.firstOrNull { it.id == id }?.offerNumber } ?: "?")
             Entity.ORDER -> "Auftrag " + (r.id?.let { id -> d.orders.firstOrNull { it.id == id }?.let { o -> o.deliveryNoteNumber ?: "vom " + o.orderDate } } ?: "?")
+            Entity.PRODUCT -> "Artikel " + ((r.fields["name"]?.new as? String) ?: r.id?.let { id -> d.products.firstOrNull { it.id == id }?.name } ?: "?")
+            Entity.SETTINGS -> "Einstellungen"
         }
+        if (r.isMerge) return "$name: zusammengeführt mit " + r.mergeIds.joinToString(", ") { id ->
+            d.customerById[id]?.let { c -> c.name + (c.customerNumber?.let { " (Kd.-Nr. $it)" } ?: "") } ?: "Kunde $id" }
         return if (r.isNew) "$name (neu)" else name + ": " + r.fields.keys.joinToString(", ") { label(it) }
     }
 
     companion object {
+        /** The one virtual settings record (format v2). */
+        const val SETTINGS_ID = 1L
+
+        /** [json] (tablet settings.json) with [values] set; new keys get the tablet's type tag ("s" text, "b" yes/no). */
+        fun settingsWith(json: String, values: Map<String, Any?>): String {
+            val o = runCatching { org.json.JSONObject(json) }.getOrElse { org.json.JSONObject() }
+            for ((k, v) in values) {
+                val e = o.optJSONObject(k) ?: org.json.JSONObject().put("t", if (v is Boolean) "b" else "s").also { o.put(k, it) }
+                e.put("v", v ?: org.json.JSONObject.NULL)
+            }
+            return o.toString()
+        }
+
         fun tabletKeyOf(s: Stand): String = s.data.tabletDeviceId ?: ("tablet-" + s.deviceLabel)
 
         val CUSTOMER_FIELDS = listOf("name", "street", "houseNumber", "noHouseNumber", "postalCode", "city", "country", "email",
@@ -253,10 +328,21 @@ class ChangeSession(
         /** Booking fields of a receipt (tablet Belege.bookingChanges + the file): need a reason once exported. */
         val BOOKING_FIELDS = setOf("date", "supplier", "gross", "taxRate", "category", "paidWith", "receiptNumber", "fileName")
         val FILE_TYPES = setOf("jpg", "jpeg", "png", "pdf")
+        /** Format v2. unit and unitId go together (the tablet keeps the text label in step with the unit list). */
+        val PRODUCT_FIELDS = listOf("name", "description", "unit", "unitId", "defaultUnitPriceNet", "defaultTaxRate", "catalogGroup")
+        /**
+         * Format v2: settings the PC may change. Not: number series and counters (the tablet owns numbering),
+         * Kleinunternehmer (changes how invoices are taxed – the tablet's own dialog handles the switch), app options.
+         */
+        val SETTINGS_FIELDS = listOf("businessName", "ownerName", "street", "houseNumber", "postalCode", "city", "country", "email", "phone",
+            "taxNumber", "vatId", "iban", "bic", "bankName",
+            "datev_beraterNr", "datev_mandantNr", "datev_skr", "datev_fiscalYearStartMonth", "datev_accountLength")
 
         fun editable(e: Entity): List<String> = when (e) {
             Entity.CUSTOMER -> CUSTOMER_FIELDS
             Entity.EXPENSE -> EXPENSE_FIELDS
+            Entity.PRODUCT -> PRODUCT_FIELDS
+            Entity.SETTINGS -> SETTINGS_FIELDS
             else -> listOf("internalNote")
         }
 
@@ -267,6 +353,11 @@ class ChangeSession(
             "postalConfirmed" -> "Adresse bestätigt"; "internalNote" -> "Interne Notiz"
             "date" -> "Datum"; "supplier" -> "Lieferant"; "receiptNumber" -> "Belegnummer"; "gross" -> "Betrag"
             "taxRate" -> "MwSt.-Satz"; "category" -> "Kategorie"; "paidWith" -> "Bezahlt mit"; "note" -> "Notiz"; "fileName" -> "Foto/Datei"
+            "description" -> "Beschreibung"; "unit" -> "Einheit"; "unitId" -> "Einheit (Liste)"; "defaultUnitPriceNet" -> "Preis netto"
+            "defaultTaxRate" -> "Steuersatz"; "catalogGroup" -> "Warengruppe"
+            "businessName" -> "Firmenname"; "ownerName" -> "Inhaber"; "taxNumber" -> "Steuernummer"; "iban" -> "IBAN"; "bic" -> "BIC"
+            "bankName" -> "Bank"; "datev_beraterNr" -> "DATEV Beraternummer"; "datev_mandantNr" -> "DATEV Mandantennummer"
+            "datev_skr" -> "Kontenrahmen"; "datev_fiscalYearStartMonth" -> "Beginn Wirtschaftsjahr"; "datev_accountLength" -> "Sachkontenlänge"
             else -> field
         }
     }

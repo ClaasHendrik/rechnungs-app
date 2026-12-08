@@ -549,6 +549,8 @@ private fun jump(state: AppState, r: RecordEdit) {
         Entity.INVOICE -> state.goInvoice(id)
         Entity.OFFER -> state.goOffer(id)
         Entity.ORDER -> state.goOrder(id)
+        // Products and settings are changed in Kontor Verwaltung (format v2); Büro only lists them.
+        Entity.PRODUCT, Entity.SETTINGS -> Unit
     }
 }
 
@@ -622,6 +624,7 @@ private fun SimulatorDialog(state: AppState, run: SimRun, close: () -> Unit) {
                         TabletSimulator.Kind.CONFLICT -> "Konflikt"; TabletSimulator.Kind.DELETED -> "am Tablet gelöscht – verworfen"
                         TabletSimulator.Kind.CREATE -> "wird neu angelegt"; TabletSimulator.Kind.EXPORTED -> "Sperre wie exportiert"
                         TabletSimulator.Kind.LOG -> "ins Protokoll"
+                        TabletSimulator.Kind.MERGE -> "wird zusammengeführt"
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(st.title + (st.field?.let { " · " + ChangeSession.label(it) } ?: ""), Modifier.weight(1f))

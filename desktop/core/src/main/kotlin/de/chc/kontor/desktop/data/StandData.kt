@@ -59,7 +59,7 @@ class StandData(
     /** A copy with some lists replaced (Level B overlay of the PC's pending changes). */
     fun with(
         customers: List<Customer> = this.customers, invoices: List<Invoice> = this.invoices, orders: List<Order> = this.orders,
-        offers: List<Offer> = this.offers, expenses: List<Expense> = this.expenses,
+        offers: List<Offer> = this.offers, expenses: List<Expense> = this.expenses, products: List<Product> = this.products,
     ) = StandData(customers, products, invoices, invoiceItems, payments, orders, orderItems, offers, offerItems, units,
         priceGroups, categories, options, reminders, received, expenses, statements, tabletDeviceId)
 

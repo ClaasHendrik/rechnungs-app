@@ -55,7 +55,14 @@ data class PcIndex(
     val applied: List<AppliedChangeFile> = emptyList(),
     /** The index as written, for the TEST tablet simulator that adds to it. */
     val raw: String = "",
+    /** Format v2 (Verwaltung): every device the tablet knows – itself, other tablets, PCs that sent change files. */
+    val devices: List<KnownDevice> = emptyList(),
+    /** Format v2: main device per area ("customers" → deviceId or "tablet"). Empty = the tablet for everything. */
+    val owners: Map<String, String> = emptyMap(),
 )
+
+/** One device in the tablet's list (format v2 §6.2). [kind] "tablet" or "pc"; [lastSeen] ISO time of the last contact. */
+data class KnownDevice(val deviceId: String, val label: String, val kind: String, val app: String, val lastSeen: String, val seriesCode: String)
 
 data class AppliedChangeFile(val id: String, val pcDeviceId: String, val appliedAt: String, val results: List<AppliedResult>)
 data class AppliedResult(val cid: String, val seq: Int, val result: String, val newId: Long?, val customerNumber: String?, val why: String?)
@@ -177,6 +184,10 @@ object StandFile {
             version = o.optInt("pcExportVersion", 1), createdAt = o.optString("createdAt"),
             deviceLabel = o.optString("deviceLabel"), seriesCode = o.optString("seriesCode"),
             appVersion = o.optString("appVersion"), documents = list, applied = applied, raw = json,
+            devices = o.optJSONArray("devices")?.let { a -> (0 until a.length()).map { i -> a.getJSONObject(i).let { d ->
+                KnownDevice(d.optString("deviceId"), d.optString("label"), d.optString("kind"), d.optString("app"), d.optString("lastSeen"), d.optString("seriesCode"))
+            } } } ?: emptyList(),
+            owners = o.optJSONObject("owners")?.let { w -> w.keySet().associateWith { w.optString(it) } } ?: emptyMap(),
         )
     }
 }
