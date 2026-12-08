@@ -232,3 +232,24 @@ R3 signature note, fixture step 1 (placeholder PDFs; step 2 with real PDFs after
 - **Flags:** printing uses Java's own print dialog on Linux (not the KDE one) – works via CUPS, looks plainer.
   Screen scaling on KDE: if text looks too small, start with `GDK_SCALE=2`; to be checked on Claas's PC. Wayland
   sessions run the app through XWayland (normal for Java). No .deb maintainer address set (none invented).
+
+## 08.12.2026 · D-W10 · Linux installers: Arch package + install script (Claas: "both")
+
+Claas expected an installer with start-menu entry; the .tar.gz (unpack-and-run) only had a separate menu script,
+and the .deb (a real installer) does not fit Manjaro (pacman/Pamac; `dpkg`/`apt` on Arch bypass pacman and cannot
+resolve Ubuntu dependency names). Decision: both of
+- **Arch/Manjaro package** `CHC-KON-App-Linux-Buero-<yymmdd>-v<ver>.pkg.tar.zst`: double-click opens Pamac; installs to
+  /opt/kontor-buero with menu entry „Kontor Büro“ (Büro) and icon; uninstall/update via Pamac. Built in CI with
+  makepkg inside `archlinux:base-devel` (`packaging/linux/arch/PKGBUILD`), then test-installed, started on a virtual
+  screen, and removed again.
+- **Install script in the .tar.gz** `kontor-installieren.sh` (replaces `kontor-einrichten.sh`): copies the program to
+  `~/.local/share/kontor-buero`, menu entry + icon for the current user, no admin rights; run again from a newer
+  folder to update; `--entfernen` removes program + entry; data in `~/.local/share/Kontor` is never touched.
+  Refuses while the app is running; warns if a system package is also installed (two menu entries).
+- **.deb:** menu name fixed to „Kontor Büro“ (jpackage wrote „Kontor-Buero“) by `packaging/linux/fix-deb.sh`; CI now
+  test-installs it on Ubuntu 22.04, starts it, removes it.
+- **Taskbar icon:** all menu entries carry `StartupWMClass=de-chc-kontor-desktop-MainKt` (measured on the running app),
+  so KDE/GNOME match the window to the Kontor icon.
+- Found while testing: the install script aborted silently before its final message on systems without KDE's
+  `kbuildsycoca` – fixed before any hand-over.
+- Version **0.2.3** (packaging changes only; app code as 0.2.2).

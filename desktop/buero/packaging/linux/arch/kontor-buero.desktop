@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kontor Büro
+GenericName=Rechnungen und Kunden
+Comment=Rechnungen, Kunden und Belege vom Tablet am Computer ansehen, drucken und versenden
+Exec=/opt/kontor-buero/bin/Kontor-Buero
+Icon=kontor-buero
+Terminal=false
+Categories=Office;Finance;
+StartupWMClass=de-chc-kontor-desktop-MainKt

@@ -1,0 +1,23 @@
+# Arch / Manjaro package of Kontor Büro (D-W10). Built in CI inside archlinux:base-devel from the Linux .tar.gz:
+#   KONTOR_VERSION=0.2.3 makepkg   (with Kontor-Buero.tar.gz and kontor-buero.desktop next to this file)
+# Install: double-click in Pamac, or  sudo pacman -U kontor-buero-<ver>-1-x86_64.pkg.tar.zst
+pkgname=kontor-buero
+pkgver=${KONTOR_VERSION:-0.0.0}
+pkgrel=1
+pkgdesc="Kontor Büro – Rechnungen, Kunden und Belege vom Tablet am Computer"
+arch=('x86_64')
+license=('LicenseRef-proprietary')
+# Own Java runtime is included; these are the system libraries it and the UI need.
+depends=('glibc' 'zlib' 'alsa-lib' 'fontconfig' 'freetype2' 'libglvnd' 'libx11' 'libxext' 'libxi' 'libxrender' 'libxtst' 'xdg-utils')
+optdepends=('thunderbird: „Per E-Mail senden“ öffnet die E-Mail mit dem PDF als Anhang')
+options=('!strip' '!debug')
+source=("Kontor-Buero.tar.gz" "kontor-buero.desktop")
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+    install -d "$pkgdir/opt"
+    cp -a "$srcdir/Kontor-Buero" "$pkgdir/opt/kontor-buero"
+    rm -f "$pkgdir/opt/kontor-buero/kontor-installieren.sh"
+    install -Dm644 "$srcdir/kontor-buero.desktop" "$pkgdir/usr/share/applications/kontor-buero.desktop"
+    install -Dm644 "$pkgdir/opt/kontor-buero/lib/Kontor-Buero.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/kontor-buero.png"
+}

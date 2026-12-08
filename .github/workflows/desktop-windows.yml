@@ -1,4 +1,5 @@
-# Kontor Büro (App 1) – builds the unsigned Windows app on a Windows runner and the Linux app (D-W9) on Ubuntu 22.04 (technical spec §10, D-W3).
+# Kontor Büro (App 1) – builds the unsigned Windows app on a Windows runner, the Linux app (D-W9) on Ubuntu 22.04
+# and the Arch/Manjaro package (D-W10) in an Arch Linux container. (technical spec §10, D-W3).
 # Runs the desktop tests first, then packages a self-contained app folder (own Java runtime) as a ZIP.
 # No signing keys here: signing comes later, outside the repo.
 name: Desktop Windows + Linux
@@ -78,11 +79,67 @@ jobs:
           name="CHC-KON-App-Linux-Buero-$(date +%y%m%d)-v$version"
           mkdir out
           cp desktop/buero/build/linux/*.tar.gz "out/$name.tar.gz"
-          cp desktop/buero/build/compose/binaries/main/deb/*.deb "out/$name.deb"
+          sh desktop/buero/packaging/linux/fix-deb.sh desktop/buero/build/compose/binaries/main/deb/*.deb "out/$name.deb"
           echo "LINUX_NAME=$name" >> "$GITHUB_ENV"
+      - name: Test-install the .deb, start the app, remove
+        run: |
+          sudo apt-get install -y "./out/$LINUX_NAME.deb" xvfb
+          grep -q "Name=Kontor Büro" /opt/kontor-buero/lib/*.desktop
+          set +e; xvfb-run -a timeout 20 /opt/kontor-buero/bin/Kontor-Buero > app.log 2>&1; rc=$?; set -e
+          cat app.log; test $rc -eq 124
+          sudo apt-get remove -y kontor-buero
+          test ! -e /opt/kontor-buero/bin/Kontor-Buero
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.LINUX_NAME }}
+          path: out/
+          retention-days: 30
+
+  # Arch / Manjaro package (D-W10): built with makepkg from the Linux .tar.gz, then test-installed and removed again.
+  arch:
+    needs: linux
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: CHC-KON-App-Linux-Buero-*
+          merge-multiple: true
+          path: linux
+      - name: Update system
+        run: pacman -Syu --noconfirm
+      - name: Build package (makepkg, as non-root user)
+        run: |
+          version=$(sed -n 's/^val bueroVersion = "\(.*\)"/\1/p' desktop/buero/build.gradle.kts)
+          useradd -m builder
+          mkdir /home/builder/pkg
+          cp desktop/buero/packaging/linux/arch/PKGBUILD desktop/buero/packaging/linux/arch/kontor-buero.desktop /home/builder/pkg/
+          cp linux/*.tar.gz /home/builder/pkg/Kontor-Buero.tar.gz
+          chown -R builder /home/builder/pkg
+          su builder -c "cd /home/builder/pkg && KONTOR_VERSION=$version makepkg --nodeps --noconfirm"
+          name=$(basename linux/*.tar.gz .tar.gz)
+          mkdir out
+          cp /home/builder/pkg/kontor-buero-$version-1-x86_64.pkg.tar.zst "out/$name.pkg.tar.zst"
+          echo "ARCH_NAME=$name" >> "$GITHUB_ENV"
+      - name: Test install, start the app, remove
+        run: |
+          pacman -U --noconfirm out/*.pkg.tar.zst
+          pacman -Qi kontor-buero | grep -E "Version|Depends"
+          test -x /opt/kontor-buero/bin/Kontor-Buero
+          grep -q "Name=Kontor Büro" /usr/share/applications/kontor-buero.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/kontor-buero.png
+          ! ldd /opt/kontor-buero/bin/Kontor-Buero /opt/kontor-buero/lib/runtime/lib/server/libjvm.so | grep "not found"
+          # Real start on a virtual screen: the app must still be running after 20 s (timeout exit code 124).
+          pacman -S --noconfirm --needed xorg-server-xvfb xorg-xauth
+          set +e; xvfb-run -a timeout 20 /opt/kontor-buero/bin/Kontor-Buero > app.log 2>&1; rc=$?; set -e
+          cat app.log; test $rc -eq 124
+          pacman -R --noconfirm kontor-buero
+          test ! -e /opt/kontor-buero
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCH_NAME }}-arch
           path: out/
           retention-days: 30
 

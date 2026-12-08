@@ -14,7 +14,7 @@ plugins {
  * Builds are named CHC-KON-App-Windows-Buero-<yymmdd>-v<version>.zip and CHC-KON-App-Linux-Buero-<yymmdd>-v<version>.tar.gz/.deb
  * – one counter for both systems, the same code state has the same number (D-W9). App 2 Verwaltung counts separately.
  */
-val bueroVersion = "0.2.2"
+val bueroVersion = "0.2.3"
 version = bueroVersion
 
 kotlin {
@@ -99,7 +99,7 @@ sourceSets.main { resources.srcDir(layout.buildDirectory.dir("generated/brand"))
 tasks.named("processResources") { dependsOn(syncBrandResources) }
 
 /**
- * Linux .tar.gz (D-W9): the app folder (own Java runtime) plus a small per-user menu-entry script and a German
+ * Linux .tar.gz (D-W9): the app folder (own Java runtime) plus a per-user install script (D-W10) and a German
  * read-me. Name: CHC-KON-App-Linux-Buero-<yymmdd>-v<version>.tar.gz. Build on Linux: ./gradlew -p desktop :buero:linuxTarGz
  */
 val linuxTarGz by tasks.registering(Tar::class) {
@@ -110,6 +110,6 @@ val linuxTarGz by tasks.registering(Tar::class) {
     compression = Compression.GZIP
     into("Kontor-Buero") {
         from(layout.buildDirectory.dir("compose/binaries/main/app/Kontor-Buero"))
-        from("packaging/linux") { include("kontor-einrichten.sh", "LIESMICH.txt") }
+        from("packaging/linux") { include("kontor-installieren.sh", "LIESMICH.txt") }
     }
 }
