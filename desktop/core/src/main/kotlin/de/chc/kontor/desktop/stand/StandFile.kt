@@ -51,7 +51,14 @@ data class PcIndex(
     val seriesCode: String,
     val appVersion: String,
     val documents: List<PcDocument>,
+    /** Level B (change-file format §6): what the tablet did with the PC's change files. Optional; empty before. */
+    val applied: List<AppliedChangeFile> = emptyList(),
+    /** The index as written, for the TEST tablet simulator that adds to it. */
+    val raw: String = "",
 )
+
+data class AppliedChangeFile(val id: String, val pcDeviceId: String, val appliedAt: String, val results: List<AppliedResult>)
+data class AppliedResult(val cid: String, val seq: Int, val result: String, val newId: Long?, val customerNumber: String?, val why: String?)
 
 /** A decrypted, checked backup file: the tablet's own [BackupContents] plus the optional PC part. */
 class StandFileContents(
@@ -155,10 +162,21 @@ object StandFile {
                 file = d.optString("file"), sha256 = d.optString("sha256").ifBlank { null }, zugferd = d.optBoolean("zugferd", false),
             )
         }
+        val acks = o.optJSONArray("appliedChangeFiles")
+        val applied = (0 until (acks?.length() ?: 0)).map { i ->
+            val a = acks!!.getJSONObject(i)
+            val rs = a.optJSONArray("results")
+            AppliedChangeFile(a.optString("id"), a.optString("pcDeviceId"), a.optString("appliedAt"),
+                (0 until (rs?.length() ?: 0)).map { j ->
+                    val r = rs!!.getJSONObject(j)
+                    AppliedResult(r.optString("cid"), r.optInt("seq"), r.optString("result"),
+                        if (r.has("newId")) r.optLong("newId") else null, r.optString("customerNumber").ifBlank { null }, r.optString("why").ifBlank { null })
+                })
+        }
         return PcIndex(
             version = o.optInt("pcExportVersion", 1), createdAt = o.optString("createdAt"),
             deviceLabel = o.optString("deviceLabel"), seriesCode = o.optString("seriesCode"),
-            appVersion = o.optString("appVersion"), documents = list,
+            appVersion = o.optString("appVersion"), documents = list, applied = applied, raw = json,
         )
     }
 }

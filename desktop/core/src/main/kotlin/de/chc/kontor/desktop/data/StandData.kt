@@ -43,6 +43,8 @@ class StandData(
     val received: List<ReceivedInvoice>,
     val expenses: List<Expense>,
     val statements: List<BankStatement>,
+    /** Level B: id of the tablet installation that wrote the Stand (device_info, schema 25+); null before. */
+    val tabletDeviceId: String? = null,
 ) {
     val customerById: Map<Long, Customer> = customers.associateBy { it.id }
     val invoiceById: Map<Long, Invoice> = invoices.associateBy { it.id }
@@ -53,6 +55,13 @@ class StandData(
     val itemsByOffer: Map<Long, List<OfferLineItem>> = offerItems.groupBy { it.offerId }.mapValues { (_, v) -> v.sortedBy { it.position } }
 
     fun customerName(id: Long): String = customerById[id]?.name ?: "–"
+
+    /** A copy with some lists replaced (Level B overlay of the PC's pending changes). */
+    fun with(
+        customers: List<Customer> = this.customers, invoices: List<Invoice> = this.invoices, orders: List<Order> = this.orders,
+        offers: List<Offer> = this.offers, expenses: List<Expense> = this.expenses,
+    ) = StandData(customers, products, invoices, invoiceItems, payments, orders, orderItems, offers, offerItems, units,
+        priceGroups, categories, options, reminders, received, expenses, statements, tabletDeviceId)
 
     companion object {
         /** Opens [dbFile] read-only and loads every table the desktop shows. */
@@ -80,14 +89,16 @@ class StandData(
             received = RowMapper.readAll(c, ReceivedInvoice::class),
             expenses = RowMapper.readAll(c, Expense::class),
             statements = RowMapper.readAll(c, BankStatement::class),
+            tabletDeviceId = RowMapper.readAll(c, de.chc.rechnung.data.DeviceInfo::class).firstOrNull()?.deviceId?.ifBlank { null },
         )
+
 
         /** Entity classes the desktop reads – the schema contract test checks each against the Room schema JSON. */
         val ENTITY_CLASSES = listOf(
             Customer::class, Product::class, Invoice::class, InvoiceLineItem::class, Payment::class, Order::class,
             OrderLineItem::class, Offer::class, OfferLineItem::class, UnitEntity::class, PriceMatrixGroup::class,
             AttributeCategory::class, AttributeOption::class, Reminder::class, ReceivedInvoice::class, Expense::class,
-            BankStatement::class,
+            BankStatement::class, de.chc.rechnung.data.DeviceInfo::class,
         )
     }
 }

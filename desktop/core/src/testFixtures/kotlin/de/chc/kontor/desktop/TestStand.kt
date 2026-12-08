@@ -175,6 +175,8 @@ object TestStand {
         ByteArrayOutputStream().also { javax.imageio.ImageIO.write(img, "jpg", it) }.toByteArray()
     }
 
+    const val TABLET_DEVICE_ID = "android-7e57a001"
+
     /** Fills a fresh schema-24 DB with a small, realistic TEST business. Returns the DB bytes. */
     fun sampleDb(dir: File, version: Int = 24): ByteArray {
         val f = File(dir, "sample.db")
@@ -236,6 +238,8 @@ object TestStand {
             insert(c, Expense(id = 1, date = LocalDate.of(2026, 11, 8), supplier = "TEST Tankstelle", gross = 80.5, category = "FUEL",
                 paidWith = PaidWith.CARD.name, fileName = "beleg_1.jpg", createdAt = 0))
             insert(c, Expense(id = 2, date = LocalDate.of(2026, 11, 15), supplier = "TEST Baumarkt", gross = 23.9, category = "TOOLS", createdAt = 0))
+            // Level B (schema 25+): the tablet installation that wrote this Stand.
+            insert(c, de.chc.rechnung.data.DeviceInfo(deviceId = TABLET_DEVICE_ID))
             insert(c, BankStatement(id = 1, year = 2026, month = 11, fileName = "kontoauszug_2026-11.pdf", addedAt = 0))
             insert(c, ReceivedInvoice(id = 1, storedName = "1_TEST-RE-4711.xml", originalName = "TEST-RE-4711.xml", receivedAt = 0,
                 sellerName = "TEST Sägewerk Beispiel GmbH", number = "TEST-RE-4711", issueDate = LocalDate.of(2026, 11, 20), dueDate = LocalDate.of(2026, 12, 4),

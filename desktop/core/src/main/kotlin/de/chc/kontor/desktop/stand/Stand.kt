@@ -51,6 +51,12 @@ class Stand(
         return bytes
     }
 
+    /** Level B: the same Stand with the PC's pending changes laid over its data (see changes.Overlay). */
+    fun withData(newData: StandData) = Stand(manifest, settings, newData, files, pcIndex, pcFiles)
+
+    /** Everything below `pc/` except the index (for the TEST tablet simulator, which writes a new Stand). */
+    val pcEntries: Map<String, ByteArray> get() = pcFiles
+
     fun documentInfo(type: String, id: Long): PcDocument? = pcIndex?.documents?.firstOrNull { it.type == type && it.id == id }
 
     /**
