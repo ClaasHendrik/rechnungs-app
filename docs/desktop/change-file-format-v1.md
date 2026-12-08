@@ -189,3 +189,47 @@ simulator and the unit tests named in §7). Planned under `docs/desktop/tests/ae
 - the expected tablet result per case (JSON).
 
 Both sides test against them.
+
+## 9. Format v2 (Kontor Verwaltung, 08.12.2026)
+
+`formatVersion: 2` is written only when a file contains one of the changes below; otherwise the PC keeps writing 1.
+A tablet that only knows v1 refuses a v2 file as a whole (it never applies part of it). `owners` additionally lists
+`products` and `settings` (always `"tablet"` under option B).
+
+### 9.1 `entity: "product"` – update and create
+Fields: `name`, `description`, `unit`, `unitId`, `defaultUnitPriceNet` (decimal string), `defaultTaxRate` (enum name),
+`catalogGroup`. `unit` and `unitId` travel together (the tablet keeps the text label in step with its unit list).
+Products have **no revision**: an update carries no `baseRev`, and the tablet decides per field by `old` (equal to the
+tablet's value → apply; else conflict). Price-table cells (products with attribute values) are not sent.
+
+### 9.2 `entity: "settings"` – update
+One virtual record, `id: 1`, no `baseRev`. Field names are the keys of the backup's `settings.json`:
+`businessName, ownerName, street, houseNumber, postalCode, city, country, email, phone, taxNumber, vatId, iban, bic,
+bankName, datev_beraterNr, datev_mandantNr, datev_skr, datev_fiscalYearStartMonth, datev_accountLength` (all text).
+Never sent: number series and counters, `isKleinunternehmer`, app options (`ui_font` etc.). Checked like 9.1.
+
+### 9.3 `op: "merge"` (customers)
+```json
+{ "seq": 3, "cid": "…", "at": 1796…, "entity": "customer", "op": "merge", "id": 1, "baseRev": 0, "mergeIds": [3, 7] }
+```
+`id` = the customer that stays; `mergeIds` = customers merged into it. Proposed tablet behaviour (as simulated):
+offers, orders and **draft** invoices of the `mergeIds` move to `id` (every table with a `customerId` column; invoices
+only while `status = DRAFT`); a merged customer without issued invoices is deleted; one with issued invoices stays,
+because an issued invoice's address must not change. Ack: `applied`, or `partial` with `why: "issuedInvoices"` and
+`keptIds`; `discarded` / `why: "deleted"` when the kept customer or all `mergeIds` are gone. Pending PC edits of a
+merged customer are dropped on the PC when the merge is made.
+
+### 9.4 Device list in `pc/index.json`
+```json
+"devices": [
+  { "deviceId": "…", "label": "Hauptgerät", "kind": "tablet", "app": "Kontor 0.9.x", "seriesCode": "A", "lastSeen": "2026-12-08T20:46:00+01:00" },
+  { "deviceId": "pc-1a2b3c4d", "label": "Büro-PC", "kind": "pc", "app": "Kontor Verwaltung 0.1.0-pre1", "seriesCode": "", "lastSeen": "…" }
+],
+"owners": { "customers": "tablet", "receipts": "tablet", "notes": "tablet", "products": "tablet", "settings": "tablet" }
+```
+The tablet adds/updates a PC entry (label and app from the change file's `pc` block) whenever it applies a file from
+it. `owners` values are `"tablet"` or a device id; today always `"tablet"`.
+
+### 9.5 PC side
+The PC's pending store (`offen.kpen`) carries `storeVersion: 2`; an older Kontor refuses a newer store instead of
+treating it as empty.

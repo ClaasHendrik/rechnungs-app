@@ -403,3 +403,46 @@ and internal notes, 722: postalConfirmed, 723: catalogGroup). So a Stand from to
 - **Still plain (flag):** the PC export log (`protokoll/export-protokoll.txt`, file names and e-mail recipients) and
   the watched-folder list (paths only). Same as the tablet's own log; candidate for sealing later.
 - Version 0.3.0-pre2 (deb 0.3.0~pre2, Arch 0.3.0pre2).
+
+## 08.12.2026 · D-W16 App 2 „Verwaltung" 0.1.0-pre1 + change-file format v2; Büro 0.3.0-pre3
+
+- **Brief (Claas):** „build app 2 as far as possible and simulate the missing tablet information / inputs / data".
+  Everything the tablet cannot do yet is played by the TEST tablet simulator, under option B (tablet stays master).
+- **New module** `desktop/verwaltung` (own counter 0.1.0-preN, Linux first; own MSI upgrade id for later Windows
+  builds). Shared code moved out of Büro: `:ui` (theme, components, form fields, brand resources), customer form rules
+  (`CustomerForm`, core), the simulator's preparation incl. conflict staging (`TabletSimulator.prepare`, core).
+- **Screens:** Prüfen (data check), Kunden (table, multi-select, bulk edit, merge, CSV import with preview, duplicate
+  hints), Artikel, Einstellungen, Geräte, Änderungen (+ TEST simulator). No documents/printing – that stays Büro.
+- **One PC = one sender:** Büro and Verwaltung share the Stand store, the PC id and the pending changes (one file per
+  tablet). Every change re-reads the store first (`ChangeSession.reload`), so two open apps do not overwrite each
+  other. The pending file carries `storeVersion` 2; an app that finds a newer or unreadable one refuses it
+  (`PendingStore.Unreadable`) instead of treating it as empty.
+- **Format v2** (spec §9 in change-file-format-v1.md): `product` update/create (name, description, unit + unitId,
+  price, tax rate, group – no revision, so the tablet compares old values), `settings` update (one virtual record,
+  keys of settings.json; not numbering, not Kleinunternehmer, not app options), `merge` of customers,
+  `devices` + `owners` in `pc/index.json`. A file without v2 content is still written as `formatVersion` 1, so Büro's
+  files stay readable by a v1 tablet import.
+- **Merge rule (proposal, GoBD):** offers, orders and draft invoices move to the kept customer; issued invoices stay
+  with the customer they were written to, because the tablet renders an invoice's address from the customer record
+  (no address snapshot on `Invoice`). A dropped customer with issued invoices therefore stays; ack `partial`,
+  `why: issuedInvoices`. **Flag:** the cleaner fix is an address snapshot on issued invoices on the tablet – asked in
+  the Android request.
+- **Checks (Prüfen):** customer drafts/incomplete/PLZ↔Ort/e-mail/phone/no number/duplicate numbers, likely duplicates
+  (same name after folding legal forms and umlauts, same e-mail, same phone, same address + shared name word),
+  invoice-number gaps per year and series (all years), drafts older than 30 days, orphaned rows, receipts without file,
+  months without bank statement (last 12 finished months), Stand older than 7 days, unsent changes older than 3 days.
+- **CSV import:** UTF-8 (BOM or not) or Windows-1252, separator `;` `,` or tab, loose German headers; one-column
+  street „Waldweg 3" is split. Rows breaking hard rules cannot be taken; missing address parts → draft; likely
+  duplicates start unticked. Old customer numbers are never taken over (the tablet numbers); optional „Alte
+  Kundennummer: …" line in the notes (default on – taste-level, could become a setting).
+- **Büro 0.3.0-pre3:** same features as pre2 plus the shared store/v2 awareness. **pre2 is not handed over**: it
+  cannot read Verwaltung's changes and would overwrite them. **Büro pre1 (delivered) has the same problem – Claas must
+  update Büro to pre3 before using Verwaltung.**
+- **Flags / gaps:**
+  - The tablet import for v2 does not exist; the simulator is the only counterpart (Android request
+    `CHC-KON-Anfrage-Android-Format-v2-261208-v1.md`).
+  - Main device per area is shown, not switchable: under option B the tablet decides; whether a PC may ever own an
+    area is an open question to the tablet side.
+  - Price-table cells (products with attribute values) are listed as a count only; editing them stays on the tablet.
+  - Bulk edit covers country, city, PLZ, Leitweg-ID and „append to notes" only.
+  - Verwaltung reuses Büro's icon for now (own icon still to design).

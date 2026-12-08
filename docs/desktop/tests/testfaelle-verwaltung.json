@@ -1,0 +1,342 @@
+{
+ "app": "Kontor Verwaltung",
+ "hinweis": "Testfälle für App 2 Verwaltung (D-W16). IDs bleiben stabil. Nur TEST-Daten verwenden (Firmenname beginnt mit „TEST“, sonst kein Simulator).",
+ "bereiche": [
+  {
+   "id": "START",
+   "name": "Start & Stand öffnen"
+  },
+  {
+   "id": "PR",
+   "name": "Prüfen"
+  },
+  {
+   "id": "KU",
+   "name": "Kunden"
+  },
+  {
+   "id": "IMP",
+   "name": "CSV-Import"
+  },
+  {
+   "id": "ZF",
+   "name": "Zusammenführen"
+  },
+  {
+   "id": "AR",
+   "name": "Artikel"
+  },
+  {
+   "id": "EI",
+   "name": "Einstellungen"
+  },
+  {
+   "id": "GE",
+   "name": "Geräte"
+  },
+  {
+   "id": "AE",
+   "name": "Änderungen & TEST-Tablet"
+  },
+  {
+   "id": "ZS",
+   "name": "Zusammenspiel mit Kontor Büro"
+  }
+ ],
+ "faelle": [
+  {
+   "id": "V-START-01",
+   "bereich": "START",
+   "titel": "Programm startet",
+   "schritte": [
+    "Kontor Verwaltung über das Startmenü (Bereich „Büro“) oder per Doppelklick starten."
+   ],
+   "erwartet": "Das Fenster öffnet sich bildschirmfüllend mit „Willkommen bei Kontor Verwaltung“, Kontor-Logo und „Stand vom Tablet öffnen“. Unten steht die Version 0.1.0-pre1 und „Vorabversion“.",
+   "bild": "V01-willkommen"
+  },
+  {
+   "id": "V-START-02",
+   "bereich": "START",
+   "titel": "Letzte Stände aus Kontor Büro",
+   "schritte": [
+    "Vorher in Kontor Büro einen TEST-Stand geöffnet haben.",
+    "Kontor Verwaltung starten."
+   ],
+   "erwartet": "Unter „Letzte Stände auf diesem PC (auch aus Kontor Büro)“ steht derselbe Stand. Ein Klick fragt nach dem Passwort und öffnet ihn.",
+   "bild": null
+  },
+  {
+   "id": "V-START-03",
+   "bereich": "START",
+   "titel": "Stand öffnen mit Passwort",
+   "schritte": [
+    "„Stand vom Tablet öffnen“, TEST-Stand wählen, Passwort eingeben."
+   ],
+   "erwartet": "Oben steht „Stand vom … – vom Tablet „…““. Links die Bereiche Prüfen, Kunden, Artikel, Einstellungen, Geräte, Änderungen. Es öffnet sich „Prüfen“.",
+   "bild": "V02-pruefen"
+  },
+  {
+   "id": "V-START-04",
+   "bereich": "START",
+   "titel": "Falsches Passwort",
+   "schritte": [
+    "Stand öffnen, falsches Passwort eingeben."
+   ],
+   "erwartet": "Rote Meldung „Passwort falsch oder Datei beschädigt.“ – das Fenster bleibt offen, ein neuer Versuch geht.",
+   "bild": null
+  },
+  {
+   "id": "V-PR-01",
+   "bereich": "PR",
+   "titel": "Prüfliste",
+   "schritte": [
+    "Bereich „Prüfen“ ansehen.",
+    "Die Filter (Alle, Kunden, Belege …) durchklicken."
+   ],
+   "erwartet": "Oben „n wichtig · m Hinweise“. Jede Zeile hat „wichtig“ oder „Hinweis“, den Bereich und einen verständlichen Satz. Wichtiges steht oben.",
+   "bild": "V02-pruefen"
+  },
+  {
+   "id": "V-PR-02",
+   "bereich": "PR",
+   "titel": "Vom Hinweis zum Kunden",
+   "schritte": [
+    "Bei einem Kunden-Hinweis auf „Öffnen →“ klicken."
+   ],
+   "erwartet": "Kontor wechselt zu „Kunden“ und zeigt nur die betroffenen Kunden (bereits angehakt). „Alle zeigen“ hebt die Einschränkung auf.",
+   "bild": null
+  },
+  {
+   "id": "V-PR-03",
+   "bereich": "PR",
+   "titel": "Stand zu alt",
+   "schritte": [
+    "Einen Stand öffnen, der älter als 7 Tage ist (falls vorhanden)."
+   ],
+   "erwartet": "Das Band oben ist gelblich mit „älter als 7 Tage“, und unter „Prüfen“ steht dazu ein wichtiger Eintrag.",
+   "bild": null
+  },
+  {
+   "id": "V-KU-01",
+   "bereich": "KU",
+   "titel": "Kundenliste",
+   "schritte": [
+    "Bereich „Kunden“.",
+    "Suchen, Filter „Entwürfe“, „Unvollständig“, „Mögliche Doppelte“ ausprobieren."
+   ],
+   "erwartet": "Tabelle mit Nummer, Name, Adresse, Telefon/E-Mail und Hinweis (Entwurf, doppelt?, am PC geändert). Suche und Filter wirken sofort.",
+   "bild": "V03-kunden"
+  },
+  {
+   "id": "V-KU-02",
+   "bereich": "KU",
+   "titel": "Mehrere auswählen",
+   "schritte": [
+    "Mehrere Kunden anklicken.",
+    "„Angezeigte auswählen“ und „Auswahl aufheben“ probieren."
+   ],
+   "erwartet": "Angeklickte Zeilen bekommen einen Haken; oben steht „n ausgewählt“. „Bearbeiten“ geht nur bei genau einem, „Zusammenführen…“ ab zwei.",
+   "bild": null
+  },
+  {
+   "id": "V-KU-03",
+   "bereich": "KU",
+   "titel": "Kunde bearbeiten",
+   "schritte": [
+    "Einen Kunden auswählen → „Bearbeiten“.",
+    "Telefon ändern → „Speichern“."
+   ],
+   "erwartet": "Gleiches Formular wie in Kontor Büro (PLZ↔Ort-Prüfung, „Meine Eingabe ist richtig“). In der Liste steht danach „am PC geändert“, oben „1 Änderung wartet aufs Tablet“.",
+   "bild": "V05-kunde-bearbeiten"
+  },
+  {
+   "id": "V-KU-04",
+   "bereich": "KU",
+   "titel": "Neuer Kunde mit Doppel-Hinweis",
+   "schritte": [
+    "„Neuer Kunde“, als Namen einen vorhandenen Kunden eintippen."
+   ],
+   "erwartet": "Unter dem Namen erscheint „Gibt es schon? … – gleicher Name“. Speichern geht trotzdem; der Kunde steht als „neu am PC“ in der Liste.",
+   "bild": null
+  },
+  {
+   "id": "V-KU-05",
+   "bereich": "KU",
+   "titel": "Mehrere Kunden gemeinsam ändern",
+   "schritte": [
+    "Zwei oder mehr Kunden auswählen → „Mehrere ändern…“.",
+    "„Notiz anhängen“ ausfüllen → „Ändern“."
+   ],
+   "erwartet": "Meldung „n Kunde(n) geändert.“ Wer dadurch eine Regel verletzen würde (z. B. PLZ passt nicht zum Ort), bleibt unverändert und wird in der Meldung genannt.",
+   "bild": "V04-mehrere-aendern"
+  },
+  {
+   "id": "V-IMP-01",
+   "bereich": "IMP",
+   "titel": "CSV-Datei einlesen",
+   "schritte": [
+    "„CSV importieren…“ und eine Kundenliste wählen (z. B. aus Excel „CSV (Trennzeichen-getrennt)“, Spalten Name; Straße; PLZ; Ort; Telefon; E-Mail). Nur TEST-Namen verwenden."
+   ],
+   "erwartet": "Vorschau mit jeder Zeile: „vollständig“, „als Entwurf“, „doppelt?“ oder „geht nicht“ mit Grund. Umlaute stimmen. Unbekannte Spalten werden genannt.",
+   "bild": "V06-csv-vorschau"
+  },
+  {
+   "id": "V-IMP-02",
+   "bereich": "IMP",
+   "titel": "Übernehmen",
+   "schritte": [
+    "In der Vorschau Haken prüfen → „n übernehmen“."
+   ],
+   "erwartet": "Meldung „n Kunde(n) übernommen“. Die Kunden stehen als „neu am PC“ in der Liste, ohne Nummer. War eine alte Kundennummer in der Datei, steht sie in der Notiz.",
+   "bild": null
+  },
+  {
+   "id": "V-IMP-03",
+   "bereich": "IMP",
+   "titel": "Datei ohne Namensspalte",
+   "schritte": [
+    "Eine CSV ohne Spalte „Name“/„Firma“/„Kunde“ wählen."
+   ],
+   "erwartet": "Klare Meldung, dass die Spalte „Name“ fehlt. Nichts wird übernommen.",
+   "bild": null
+  },
+  {
+   "id": "V-ZF-01",
+   "bereich": "ZF",
+   "titel": "Kunden zusammenführen",
+   "schritte": [
+    "Zwei Kunden auswählen (vom Tablet, nicht „neu am PC“) → „Zusammenführen…“.",
+    "Wählen, wer bleibt → „Zusammenführen“."
+   ],
+   "erwartet": "Der Dialog zeigt je Kunde Rechnungen, Entwürfe, Angebote, Aufträge und erklärt die Regel. Danach: Meldung „vorgemerkt“; ein Kunde ohne geschriebene Rechnungen verschwindet aus der Liste.",
+   "bild": "V07-zusammenfuehren"
+  },
+  {
+   "id": "V-ZF-02",
+   "bereich": "ZF",
+   "titel": "Geschriebene Rechnungen bleiben",
+   "schritte": [
+    "Einen Kunden mit geschriebener Rechnung in einen anderen zusammenführen.",
+    "Änderungsdatei speichern und im Simulator einspielen (V-AE-02)."
+   ],
+   "erwartet": "Der Kunde mit geschriebener Rechnung bleibt bestehen (Rechnungsanschrift ändert sich nicht); seine Angebote, Aufträge und Rechnungsentwürfe hängen jetzt am anderen Kunden. Der Simulator meldet „… bleiben wegen geschriebener Rechnungen bestehen“.",
+   "bild": null
+  },
+  {
+   "id": "V-AR-01",
+   "bereich": "AR",
+   "titel": "Artikelliste",
+   "schritte": [
+    "Bereich „Artikel“."
+   ],
+   "erwartet": "Artikel nach Warengruppe mit Einheit, Preis netto und Steuersatz. Oben steht, wie viele Preistabellen-Felder es gibt (die bleiben am Tablet).",
+   "bild": "V08-artikel"
+  },
+  {
+   "id": "V-AR-02",
+   "bereich": "AR",
+   "titel": "Artikel ändern und neu anlegen",
+   "schritte": [
+    "Einen Artikel anklicken, Preis ändern → „Speichern“.",
+    "„Neuer Artikel“ anlegen."
+   ],
+   "erwartet": "Geänderter/neuer Artikel steht sofort in der Liste mit „am PC geändert“ bzw. „neu am PC“. Ein Preis wie „12,5“ wird als 12,50 € gezeigt; Buchstaben im Preis lehnt Kontor ab.",
+   "bild": "V09-artikel-bearbeiten"
+  },
+  {
+   "id": "V-EI-01",
+   "bereich": "EI",
+   "titel": "Firmendaten ändern",
+   "schritte": [
+    "Bereich „Einstellungen“, Telefon und Bank ändern → „Übernehmen“."
+   ],
+   "erwartet": "Meldung „vorgemerkt“. Oben steht „Am PC geändert, noch nicht am Tablet: …“. „Zurücksetzen“ verwirft ungespeicherte Eingaben.",
+   "bild": "V10-einstellungen"
+  },
+  {
+   "id": "V-EI-02",
+   "bereich": "EI",
+   "titel": "Prüfung von IBAN & Co.",
+   "schritte": [
+    "Eine IBAN mit Tippfehler eingeben."
+   ],
+   "erwartet": "Das Feld zeigt „IBAN-Prüfziffer stimmt nicht …“, „Übernehmen“ ist gesperrt, bis es stimmt. Nummernkreis und Kleinunternehmer stehen nur als Hinweis unten (am Tablet zu ändern).",
+   "bild": null
+  },
+  {
+   "id": "V-GE-01",
+   "bereich": "GE",
+   "titel": "Geräte vor dem ersten Abgleich",
+   "schritte": [
+    "Bereich „Geräte“ mit einem Stand direkt vom Tablet."
+   ],
+   "erwartet": "Hinweis, dass die Tablet-App die Geräteliste noch nicht liefert; „Hauptgerät je Bereich“ zeigt überall das Tablet.",
+   "bild": "V11-geraete-ohne-liste"
+  },
+  {
+   "id": "V-GE-02",
+   "bereich": "GE",
+   "titel": "Geräte nach dem Simulator",
+   "schritte": [
+    "Nach V-AE-02 den Bereich „Geräte“ öffnen."
+   ],
+   "erwartet": "Liste mit dem Tablet und diesem PC („(dieser PC)“, App „Kontor Verwaltung 0.1.0-pre1“, zuletzt …).",
+   "bild": "V15-geraete"
+  },
+  {
+   "id": "V-AE-01",
+   "bereich": "AE",
+   "titel": "Änderungen ansehen und speichern",
+   "schritte": [
+    "Bereich „Änderungen“.",
+    "„Als Datei speichern…“ → Ort wählen."
+   ],
+   "erwartet": "Alle Änderungen dieses PCs stehen da (Kunden, Artikel, Einstellungen, Zusammenführen). Nach dem Speichern: Meldung mit Dateipfad (….kaen); die Einträge zeigen „gespeichert, wartet aufs Tablet“.",
+   "bild": "V12-aenderungen"
+  },
+  {
+   "id": "V-AE-02",
+   "bereich": "AE",
+   "titel": "Rundweg mit dem TEST-Tablet-Simulator",
+   "schritte": [
+    "„Zuletzt gespeicherte Änderungsdatei einspielen“.",
+    "Ansehen → „Einspielen und neuen Stand öffnen“."
+   ],
+   "erwartet": "Der Dialog zeigt „Format 2“ und je Änderung, was das Tablet tun würde. Danach öffnet sich der neue Stand: neue Kunden haben Nummern, Artikel und Einstellungen sind übernommen, „Änderungen“ ist leer.",
+   "bild": "V13-simulator"
+  },
+  {
+   "id": "V-AE-03",
+   "bereich": "AE",
+   "titel": "Konflikt bei Einstellungen",
+   "schritte": [
+    "Ein Feld in „Einstellungen“ ändern, speichern.",
+    "Simulator mit Haken „Konflikt nachstellen“ einspielen; einmal „PC übernehmen“ wählen."
+   ],
+   "erwartet": "Das Feld erscheint als „Konflikt“ mit beiden Werten. Mit „PC übernehmen“ gilt im neuen Stand der PC-Wert, sonst „TEST Tablet-Änderung“.",
+   "bild": "V16-konflikt"
+  },
+  {
+   "id": "V-ZS-01",
+   "bereich": "ZS",
+   "titel": "Beide Programme gleichzeitig",
+   "schritte": [
+    "Kontor Büro (mindestens 0.3.0-pre3) und Kontor Verwaltung mit demselben Stand öffnen.",
+    "In Büro einen Kunden ändern, in Verwaltung einen Artikel.",
+    "In beiden „Änderungen“ ansehen (in Büro ggf. den Bereich neu öffnen)."
+   ],
+   "erwartet": "Beide Programme zeigen dieselben offenen Änderungen; keine geht verloren. Eine Änderungsdatei enthält alles.",
+   "bild": null
+  },
+  {
+   "id": "V-ZS-02",
+   "bereich": "ZS",
+   "titel": "Alte Büro-Version",
+   "schritte": [
+    "Nur falls noch installiert: Büro 0.3.0-pre1 nicht zusammen mit Verwaltung verwenden."
+   ],
+   "erwartet": "Hinweis für den Test: Büro vorher auf 0.3.0-pre3 aktualisieren. pre1 kann die neuen Änderungsarten nicht lesen.",
+   "bild": null
+  }
+ ]
+}
