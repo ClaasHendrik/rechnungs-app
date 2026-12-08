@@ -1627,3 +1627,7 @@ From `docs/handover-branchenpakete.md` (industry-package session); Claas: "go" f
   `dbVersion` = 27.
 - **Tests:** `round723/BulkPriceChangeTest` (maths, scopes, groups), `round723/Round723Test` (VAT card, switch to 19 %,
   KU not asked, TEST product count, screenshots `build/guide-shots/723/`), `MigrationTest.migrate26To27`.
+- **Build 723 (0.9.10):** full suite 219 tests, 2 failed in the full run and both pass alone: `R096DatenschutzTest`
+  (known timing flake) and `Round722ShotsTest.customerFormPostalCheck` (typed before the async form had loaded –
+  now waits for the field; test-only change, app code identical to the build). aapt: versionCode 723, versionName
+  0.9.10, no INTERNET permission. **Not tested on a real device:** bulk price dialog with a long list, VAT card flow.
