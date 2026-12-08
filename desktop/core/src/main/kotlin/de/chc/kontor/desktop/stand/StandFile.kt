@@ -89,7 +89,7 @@ object StandFile {
         val db = manifestJson?.optInt("dbVersion", -1) ?: -1
         if (manifestJson == null) throw StandException("Die Datei ist keine Datensicherung von Kontor.", StandException.Kind.NOT_A_BACKUP)
         if (format > StandVersions.MAX_FORMAT_VERSION || db > StandVersions.MAX_DB_VERSION) throw StandException(
-            "Dieser Stand ist neuer als Kontor für Windows. Bitte aktualisieren Sie Kontor für Windows.", StandException.Kind.TOO_NEW
+            "Dieser Stand ist neuer als dieses Programm. Bitte aktualisieren Sie Kontor auf diesem Computer.", StandException.Kind.TOO_NEW
         )
         if (db < StandVersions.MIN_DB_VERSION) throw StandException(
             "Dieser Stand stammt aus einer älteren Version der Tablet-App. Bitte aktualisieren Sie die Tablet-App und stellen Sie den Stand neu bereit.",
@@ -104,7 +104,7 @@ object StandFile {
         val pcFiles = readPcEntries(zip)
         val index = pcFiles["pc/index.json"]?.let { parseIndex(String(it, Charsets.UTF_8)) }
         if (index != null && index.version > StandVersions.MAX_PC_EXPORT_VERSION) throw StandException(
-            "Dieser Stand ist neuer als Kontor für Windows. Bitte aktualisieren Sie Kontor für Windows.", StandException.Kind.TOO_NEW
+            "Dieser Stand ist neuer als dieses Programm. Bitte aktualisieren Sie Kontor auf diesem Computer.", StandException.Kind.TOO_NEW
         )
         return StandFileContents(backup, index, pcFiles - "pc/index.json")
     }

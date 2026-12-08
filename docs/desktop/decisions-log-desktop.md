@@ -208,3 +208,27 @@ R3 signature note, fixture step 1 (placeholder PDFs; step 2 with real PDFs after
 - **Flag for Claas:** the tablet code changed after the first 720 commit but `versionCode` stayed 720. If the earlier
   720 already reached a device, two different builds now share one number (CLAUDE.md rule) – worth checking with the
   Android session. For the PC it does not matter.
+
+## 08.12.2026 · D-W9 · Linux build of App 1 Büro (Claas, multiple choice + comments)
+
+- **Why:** Claas runs Linux (Manjaro KDE/Plasma) and wants to test UI and workflow there first – "mostly for my own
+  purpose and fun"; Windows stays the product and still needs its own test (print, mail via MAPI, scaling).
+- **No port needed:** Windows and Linux are built from the **same code**; every feature lands in both builds at once.
+  Only the OS layer differs: `core/platform/Os.kt` (data folder, opening a folder, e-mail).
+- **Scope:** Büro now; App 2 Verwaltung on Linux decided later.
+- **Systems:** Manjaro KDE (Claas), Ubuntu and Linux Mint equally; Fedora lowest priority (untested). 64-bit x86.
+- **Packages:** `.tar.gz` (app folder with own Java runtime, every distro – the one for Manjaro) **and** `.deb`
+  (Ubuntu/Mint, installs to /opt/kontor-buero with menu entry). The .deb is built on **Ubuntu 22.04** in CI so it also
+  installs on 22.04/Mint 21 (a .deb built on 24.04 needs the new `t64` package names). The .tar.gz brings
+  `kontor-einrichten.sh`: start-menu entry for the current user, no admin rights, `--entfernen` removes it.
+- **Versioning:** one counter for both systems (same code = same number): `CHC-KON-App-Linux-Buero-<yymmdd>-v<ver>`.
+  First Linux build 0.2.2.
+- **E-mail on Linux:** Thunderbird (or Betterbird) `-compose` with the PDF attached; else the desktop default via
+  `xdg-email` (KMail, Evolution …); else save + open folder (`xdg-open`), as on Windows.
+- **Data folder:** `$XDG_DATA_HOME/Kontor`, normally `~/.local/share/Kontor` (Windows unchanged: `%LOCALAPPDATA%\Kontor`).
+- **Texts:** footer says „für Linux“/„für Windows“; the „Stand zu neu“ message no longer names Windows.
+- **Checked here:** 43 tests green (incl. fake Thunderbird/xdg-email); the packaged program starts on a virtual
+  Linux screen (software rendering) and shows the start screen; the menu script writes a correct entry.
+- **Flags:** printing uses Java's own print dialog on Linux (not the KDE one) – works via CUPS, looks plainer.
+  Screen scaling on KDE: if text looks too small, start with `GDK_SCALE=2`; to be checked on Claas's PC. Wayland
+  sessions run the app through XWayland (normal for Java). No .deb maintainer address set (none invented).

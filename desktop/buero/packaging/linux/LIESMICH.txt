@@ -1,0 +1,19 @@
+Kontor Büro für Linux
+=====================
+
+Starten:
+  Doppelklick auf bin/Kontor-Buero (oder im Terminal: ./bin/Kontor-Buero).
+
+Ins Startmenü aufnehmen (nur für Sie, ohne Administratorrechte):
+  ./kontor-einrichten.sh
+Wieder entfernen:
+  ./kontor-einrichten.sh --entfernen
+
+Ihre Daten (geöffnete Stände, Einstellungen, Protokoll) liegen in ~/.local/share/Kontor.
+Der Ordner Kontor-Buero kann an einen beliebigen Ort verschoben werden, z. B. nach ~/Programme.
+
+E-Mail: Ist Thunderbird installiert, öffnet Kontor die E-Mail dort mit dem PDF als Anhang.
+Sonst wird das Standard-E-Mail-Programm Ihres Systems verwendet (z. B. KMail).
+
+Getestet für: Manjaro KDE, Ubuntu, Linux Mint (64 Bit). Fedora: sollte laufen, noch nicht geprüft.
+Für Ubuntu und Linux Mint gibt es zusätzlich ein Installationspaket (.deb).

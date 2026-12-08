@@ -14,6 +14,7 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import de.chc.kontor.desktop.documents.Documents
+import de.chc.kontor.desktop.platform.Os
 import de.chc.kontor.desktop.ui.AppState
 import de.chc.kontor.desktop.ui.DocAction
 import de.chc.kontor.desktop.ui.KontorApp
@@ -22,7 +23,7 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 
-/** Windows-side actions: file dialogs, print, mail (technical spec §5). */
+/** Desktop-side actions: file dialogs, print, mail (technical spec §5); OS differences live in core `Os`. */
 class DesktopPlatform(private val state: AppState, private val frame: () -> Frame?) : Platform {
 
     override fun pickStandFile(): File? {
@@ -50,8 +51,7 @@ class DesktopPlatform(private val state: AppState, private val frame: () -> Fram
                     action.docs.forEach { log.record(if (r is Documents.MailResult.Opened) "Per E-Mail übergeben (PC)" else "Für E-Mail abgelegt (PC)", it.fileName + (it.mailTo.takeIf { m -> m.isNotBlank() }?.let { m -> " an $m" } ?: ""), it.bytes) }
                     if (r is Documents.MailResult.Saved) state.message =
                         "Es wurde kein E-Mail-Programm gefunden, das Anhänge übernehmen kann. Die Datei liegt im geöffneten Ordner – " +
-                            "ziehen Sie sie in Ihre E-Mail.\n\nTipp für Thunderbird: In Thunderbird unter Einstellungen → Allgemein " +
-                            "„Als Standard festlegen“ wählen, dann öffnet Kontor die E-Mail direkt.\n\n${r.folder.absolutePath}"
+                            "ziehen Sie sie in Ihre E-Mail.\n\n" + mailTip() + "\n\n${r.folder.absolutePath}"
                 }
                 is DocAction.SaveAs -> saveDialog(action.doc.fileName)?.let {
                     Documents.saveTo(it, action.doc)
@@ -69,6 +69,14 @@ class DesktopPlatform(private val state: AppState, private val frame: () -> Fram
             state.message = "Das hat nicht geklappt: ${e.message}"
         }
     }
+}
+
+/** OS-specific hint when no mail program took the attachment. */
+private fun mailTip(): String = when (Os.kind) {
+    Os.Kind.LINUX -> "Tipp: Ist Thunderbird installiert, öffnet Kontor die E-Mail dort direkt. Sonst wird das " +
+        "Standard-E-Mail-Programm aus den Systemeinstellungen verwendet."
+    else -> "Tipp für Thunderbird: In Thunderbird unter Einstellungen → Allgemein „Als Standard festlegen“ wählen, " +
+        "dann öffnet Kontor die E-Mail direkt."
 }
 
 fun main() {

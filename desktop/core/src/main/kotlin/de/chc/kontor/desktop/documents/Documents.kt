@@ -5,6 +5,7 @@ import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.Structure
 import com.sun.jna.WString
+import de.chc.kontor.desktop.platform.Os
 import de.chc.kontor.desktop.stand.StandStore
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDPageContentStream
@@ -14,7 +15,6 @@ import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
 import org.apache.pdfbox.printing.PDFPageable
 import org.apache.pdfbox.rendering.ImageType
 import org.apache.pdfbox.rendering.PDFRenderer
-import java.awt.Desktop
 import java.awt.image.BufferedImage
 import java.awt.print.PrinterJob
 import java.io.ByteArrayOutputStream
@@ -58,7 +58,7 @@ object Documents {
     }
 
     // ------------------------------------------------------------ print (Ctrl+P)
-    /** One Windows print dialog for all [docs]; returns false if the user cancelled. */
+    /** One print dialog for all [docs]; returns false if the user cancelled. */
     fun print(docs: List<Doc>): Boolean {
         if (docs.isEmpty()) return false
         val attrs = HashPrintRequestAttributeSet()
@@ -113,16 +113,22 @@ object Documents {
     }
 
     /**
-     * "Per E-Mail senden": Simple MAPI (classic Outlook, Thunderbird, …) with the original PDF attached; otherwise
+     * "Per E-Mail senden": Windows – Simple MAPI (classic Outlook, Thunderbird, …); Linux – Thunderbird, else the
+     * default mail program via xdg-email (D-W9). The original PDF is attached; otherwise
      * save the file and open its folder (technical spec §5). The attachment must exist as a file for MAPI, so it is
-     * written to %LOCALAPPDATA%\Kontor\Versand (emptied at every start).
+     * written to <data folder>/Versand (emptied at every start).
      */
     fun mail(docs: List<Doc>, store: StandStore = StandStore()): MailResult {
         val folder = File(store.home, "Versand").apply { mkdirs() }
         val files = docs.map { d -> File(folder, d.fileName).also { it.writeBytes(d.bytes) } }
-        val windows = System.getProperty("os.name").lowercase().contains("win")
-        if (windows && runCatching { Mapi.send(docs.first().mailTo, docs.first().subject, files) }.getOrDefault(false)) return MailResult.Opened
-        runCatching { if (Desktop.isDesktopSupported()) Desktop.getDesktop().open(folder) }
+        val to = docs.first().mailTo; val subject = docs.first().subject
+        val opened = when (Os.kind) {
+            Os.Kind.WINDOWS -> runCatching { Mapi.send(to, subject, files) }.getOrDefault(false)
+            Os.Kind.LINUX -> Os.mailLinux(to, subject, files)
+            Os.Kind.MAC -> false
+        }
+        if (opened) return MailResult.Opened
+        Os.openFolder(folder)
         return MailResult.Saved(folder)
     }
 

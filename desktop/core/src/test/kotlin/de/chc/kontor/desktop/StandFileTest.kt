@@ -68,7 +68,7 @@ class StandFileTest {
     @Test fun newerSchemaOrFormatIsRefused() {
         val e = assertFailsWith<StandException> { open(TestStand.standFile(encrypted = false, dbVersion = 25)) }
         assertEquals(StandException.Kind.TOO_NEW, e.kind)
-        assertTrue(e.message!!.contains("Bitte aktualisieren Sie Kontor für Windows"))
+        assertTrue(e.message!!.contains("Bitte aktualisieren Sie Kontor auf diesem Computer"))
         assertEquals(StandException.Kind.TOO_NEW, assertFailsWith<StandException> { open(TestStand.standFile(encrypted = false, formatVersion = 3)) }.kind)
     }
 

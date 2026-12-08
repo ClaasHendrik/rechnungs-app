@@ -9,7 +9,7 @@ import java.time.LocalDateTime
  * with the backup password), plus a small sidecar with what the start screen lists. The password is never
  * stored (D-W5). This doubles as an extra copy of the tablet's backup.
  *
- * Location: %LOCALAPPDATA%\Kontor (per user, no admin rights); tests set `kontor.home`.
+ * Location: Os.dataHome() – %LOCALAPPDATA%\Kontor or ~/.local/share/Kontor (per user); tests set `kontor.home`.
  */
 class StandStore(val home: File = defaultHome()) {
 
@@ -69,8 +69,7 @@ class StandStore(val home: File = defaultHome()) {
 
         fun defaultHome(): File {
             System.getProperty("kontor.home")?.let { return File(it) }
-            val base = System.getenv("LOCALAPPDATA")?.let(::File) ?: File(System.getProperty("user.home"), ".kontor-desktop")
-            return File(base, "Kontor")
+            return de.chc.kontor.desktop.platform.Os.dataHome()
         }
     }
 }

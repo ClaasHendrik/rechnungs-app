@@ -1,3 +1,5 @@
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -9,9 +11,10 @@ plugins {
 
 /**
  * App 1 "Büro" – own version counter (D-W5, D-W8): bump on every build handed over.
- * Builds are named CHC-KON-App-Windows-Buero-<yymmdd>-v<version>.zip. App 2 Verwaltung counts separately.
+ * Builds are named CHC-KON-App-Windows-Buero-<yymmdd>-v<version>.zip and CHC-KON-App-Linux-Buero-<yymmdd>-v<version>.tar.gz/.deb
+ * – one counter for both systems, the same code state has the same number (D-W9). App 2 Verwaltung counts separately.
  */
-val bueroVersion = "0.2.1"
+val bueroVersion = "0.2.2"
 version = bueroVersion
 
 kotlin {
@@ -47,10 +50,10 @@ compose.desktop {
     application {
         mainClass = "de.chc.kontor.desktop.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Msi)
+            targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Kontor-Buero"
             packageVersion = bueroVersion.let { if (it.startsWith("0.")) "1.0.0" else it }
-            description = "Kontor für Windows – Büro"
+            description = "Kontor Büro – Rechnungen, Kunden und Belege vom Tablet am Computer"
             vendor = "Coors Software"
             modules("java.sql", "java.naming", "jdk.crypto.ec", "java.desktop", "jdk.unsupported")
             windows {
@@ -58,6 +61,15 @@ compose.desktop {
                 menuGroup = "Kontor"
                 // Own upgrade id: App 2 Verwaltung gets a different one, so the two never replace each other.
                 upgradeUuid = "6f3d1c2e-8a4b-4c5d-9e7f-0a1b2c3d4e5f"
+            }
+            // Linux (D-W9; Claas runs Manjaro KDE, also Ubuntu/Mint, Fedora lowest): .deb for Debian/Ubuntu/Mint,
+            // the app folder as .tar.gz (task linuxTarGz) for every distro. .deb takes the real 0.x version.
+            linux {
+                debPackageVersion = bueroVersion
+                menuGroup = "Office"
+                appCategory = "Office"
+                shortcut = true
+                iconFile.set(project.file("packaging/linux/kontor-buero.png"))
             }
         }
     }
@@ -85,3 +97,19 @@ val syncBrandResources by tasks.registering(Sync::class) {
 }
 sourceSets.main { resources.srcDir(layout.buildDirectory.dir("generated/brand")) }
 tasks.named("processResources") { dependsOn(syncBrandResources) }
+
+/**
+ * Linux .tar.gz (D-W9): the app folder (own Java runtime) plus a small per-user menu-entry script and a German
+ * read-me. Name: CHC-KON-App-Linux-Buero-<yymmdd>-v<version>.tar.gz. Build on Linux: ./gradlew -p desktop :buero:linuxTarGz
+ */
+val linuxTarGz by tasks.registering(Tar::class) {
+    dependsOn("createDistributable")
+    val date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
+    archiveFileName.set("CHC-KON-App-Linux-Buero-$date-v$bueroVersion.tar.gz")
+    destinationDirectory.set(layout.buildDirectory.dir("linux"))
+    compression = Compression.GZIP
+    into("Kontor-Buero") {
+        from(layout.buildDirectory.dir("compose/binaries/main/app/Kontor-Buero"))
+        from("packaging/linux") { include("kontor-einrichten.sh", "LIESMICH.txt") }
+    }
+}

@@ -149,7 +149,7 @@ fun WelcomeScreen(state: AppState, platform: Platform) {
             }
         }
         Spacer(Modifier.height(24.dp))
-        Text("Kontor ${BuildInfo.APP} ${BuildInfo.VERSION} für Windows · Ihre Daten bleiben auf Ihren Geräten – kein Konto, keine Cloud.",
+        Text("Kontor ${BuildInfo.APP} ${BuildInfo.VERSION} für ${de.chc.kontor.desktop.platform.Os.displayName} · Ihre Daten bleiben auf Ihren Geräten – kein Konto, keine Cloud.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
