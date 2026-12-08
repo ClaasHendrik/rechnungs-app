@@ -4,6 +4,8 @@ Status: 08.12.2026, v2 · Basis: CHC-KON-M11-IndustryPackages v3, CHC-KON-M11-Us
 
 **Changes v1 → v2 (Claas, 08.12.):** delivery is a separate item with four flat-rate tiers, no km billing (F3); general terms (F4); default unit Ster; Stapeln as flat fee; app gaps F2, F6, F12 go on the main-app list; setup questions and verification record adopted for all packages (alternatives recorded in section 0a). New finding F13 (price table needs two dimensions).
 
+**Correction (08.12., after reading the main-app branch `claude/eager-ride-0wcwep`, app 0.9.9):** v1/v2 were checked against an older code state (0.6.2). In 0.9.9: price tables have 1–3 dimensions (**F13 is already solved**); delivery is already a separate line with four zones (Lieferzonen, since 0.7.1: „Lieferung bis 10 km (frei)“, „bis 25 km“, „bis 50 km“, „über 50 km“, pauschal); e-invoice output (ZUGFeRD, XRechnung with buyer reference) exists; Angebote and Aufträge are in progress. Still missing in 0.9.9: F2 (product category field), F6 (practice products – PracticeData keeps prices), F12 (bulk price change). **New risk (F14):** 0.9.9 sets **7 % (REDUCED)** as the default rate of the Brennholz price table and of the four delivery zones. That is exactly expert item 1/3 and not yet verified. No effect for Kleinunternehmer (Steven), but a wrong default for every non-KU firewood seller.
+
 **Purpose:** P1 written out in all parts, as the test of whether the package structure is complete before P2 and P6 are written. Section 0 lists what this exercise found; the parts follow in Claas's priority order (08.12.):
 
 1. VAT/legal defaults and legal text blocks (parts 8, 7) – input for the expert review (Dr. Henke, Jens and others).
@@ -35,9 +37,10 @@ Status: 08.12.2026, v2 · Basis: CHC-KON-M11-IndustryPackages v3, CHC-KON-M11-Us
 | F10 | **No record of who verified what.** Trust depends on it, and packages will be updated when the law changes | part 1 | Identity carries a verification record and a „Rechtsstand“ date (see part 1) |
 | F11 | **M8 Einkauf & Bezugsquellen is missing** from the P1 module suggestions, although ModuleProfiles v7 names G01 as a strong M8 group | part 10 | Added (provisional part 10) |
 | F12 | **Bulk price change is missing** in the app. Guide P1-05 today means editing every entry one by one | guide P1-05 | **Decided:** main-app gap, before P1 is published |
-| F13 | **The app's price table needs exactly three dimensions** („Für die Preismatrix braucht jede der drei Listen mindestens einen Eintrag“). Without Lieferart, P1 has two (Holzart × Trocknungsgrad) | part 3 | Main-app gap: price table with 1–3 dimensions (fits the 0.7 spec „max. 3 properties“). **New** |
+| F14 | **Unverified VAT default in the main app:** Brennholz price table and delivery zones default to 7 % (0.9.9) | part 8 | Until the experts answer: no rate preset for non-KU users, or ask at setup (Q2). Hand to the main-app instance |
+| F13 | **Solved in 0.9.9** (finding was based on 0.6.2). ~~The app's price table needs exactly three dimensions~~ („Für die Preismatrix braucht jede der drei Listen mindestens einen Eintrag“). Without Lieferart, P1 has two (Holzart × Trocknungsgrad) | part 3 | Main-app gap: price table with 1–3 dimensions (fits the 0.7 spec „max. 3 properties“). **New** |
 
-**Overall answer to "is the package comprehensive?":** the 13 parts cover the content well. What was missing is (a) the setup logic (F7, F8), (b) maintenance data (F10), and (c) content beyond guides (story, glossary, FAQ, practice data → parts 14–17). Four findings are app gaps that block loading P1 completely: F2 (category field), F6 (practice products), F12 (bulk price change), F13 (two-dimension price table) – all on the main-app list (Claas, 08.12.). F3 and F4 are decided.
+**Overall answer to "is the package comprehensive?":** the 13 parts cover the content well. What was missing is (a) the setup logic (F7, F8), (b) maintenance data (F10), and (c) content beyond guides (story, glossary, FAQ, practice data → parts 14–17). Three findings are app gaps that block loading P1 completely: F2 (category field), F6 (practice products), F12 (bulk price change) – on the main-app list (Claas, 08.12.); F13 was already solved in 0.9.9. F14 (unverified 7 % default) must be resolved before any non-KU user gets P1. F3 and F4 are decided.
 
 ## 0a. Alternatives to the two adopted rules (recorded for later review)
 
@@ -171,7 +174,7 @@ v3 named „Zubehör“; „Anzünden & Briketts“ is clearer for the user (pro
 | Holzbriketts | Paket | Anzünden & Briketts | V3 | Q3 Briketts | |
 | Holzbriketts | Palette | Anzünden & Briketts | V3 | Q3 Briketts | |
 | Holzpellets | Sack | Anzünden & Briketts | V3 | Q3 Pellets | **new** – the package is called „Heizmaterial“ |
-| Lieferung Stufe 1 | pauschal | Lieferung | V4 | Q4 Ja | four flat-rate tiers (F3, decided); the user names them, e.g. „Lieferung bis 5 km“; Beschreibung suggests „Ort/Gebiet“ |
+| Lieferung Stufe 1 | pauschal | Lieferung | V4 | Q4 Ja | four flat-rate tiers (F3, decided); suggested names as in the app: „Lieferung bis 10 km (frei)“, „bis 25 km“, „bis 50 km“, „über 50 km“; Beschreibung suggests „Ort/Gebiet“ |
 | Lieferung Stufe 2 | pauschal | Lieferung | V4 | Q4 Ja | |
 | Lieferung Stufe 3 | pauschal | Lieferung | V4 | Q4 Ja | |
 | Lieferung Stufe 4 | pauschal | Lieferung | V4 | Q4 Ja | |
@@ -384,7 +387,8 @@ Waits for open decision 5 (price table as the entry vehicle). Content as of toda
 
 - Group „Brennholz“: **Holzart** (Buche, Eiche, Esche, Birke, Nadelholz, Mischholz) × **Trocknungsgrad** (frisch, luftgetrocknet, kammergetrocknet) = 18 entries. **No Lieferart dimension** – delivery is a separate item (F3, decided). Needs F13.
 - No piece length (decided 08.12.); a different piece length with a different price is a separate product.
-- **Check with Steven:** his current app setup (and the guide seed) still has Lieferart (Abholung/Lieferung) with different wood prices. If delivery is a separate item for him too, his price table can drop that dimension once F13 exists; nothing changes automatically.
+- Steven: already done in 0.7.1 (Lieferzonen migration removed the Lieferart dimension and kept the pickup prices).
+- Delivery zones in the package: use the app's four zone names as the suggestion (editable).
 - If decision 5 goes for single entry as default: the same three properties become a generator („Preistabelle erzeugen“) the user can skip; guide P1-01 is rewritten.
 
 ## Part 10 · Module suggestions – provisional
@@ -424,5 +428,5 @@ Decided 08.12. (Claas): F3 delivery as four flat-rate tiers · F4 general terms 
 
 Still open:
 1. Conversion numbers in the glossary: ship none (proposal) or Steven's practice rule (part 15)?
-2. Steven's own price table: drop Lieferart once delivery is a separate item (part 3)?
+2. ~~Steven's own price table~~ – already done in 0.7.1.
 3. Verification record: roles in the file, names in an internal register (recommendation in 0a)?
