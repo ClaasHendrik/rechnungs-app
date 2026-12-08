@@ -185,6 +185,7 @@ class AppState(
     /** Re-reads the overlay after every change. */
     fun refresh() {
         val s = session ?: return
+        runCatching { s.reload() }
         logic = StandLogic(s.overlaid(), today)
         changeTick++
     }

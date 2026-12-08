@@ -20,5 +20,6 @@ rootProject.name = "kontor-desktop"
 // Two separate Windows apps / offerings (Claas 06.12.2026, D-W8): a shared core plus one module per app.
 //   core  – Stand reader, tablet code reuse, logic, documents (no UI)
 //   buero – App 1 "Büro" (owner: look up, print, send, small edits)
-//   App 2 "Verwaltung" will be added later as its own module next to buero.
-include(":core", ":buero")
+//   ui    – shared Compose theme, components, form fields (no app state)
+//   verwaltung – App 2 "Verwaltung" (master data, checks, devices, settings)
+include(":core", ":ui", ":buero")

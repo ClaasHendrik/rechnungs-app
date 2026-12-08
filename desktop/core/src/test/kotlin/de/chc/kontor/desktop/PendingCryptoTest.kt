@@ -72,4 +72,16 @@ class PendingCryptoTest {
         assertTrue(s.pending.isEmpty)
         assertNull(s.pending.record(Entity.CUSTOMER, 2))
     }
+
+    /** Büro and Verwaltung open at the same time: both write into the same store, nothing gets lost. */
+    @Test fun twoAppsShareOneStore() {
+        val buero = ChangeSession(stand, PendingStore(home, pw), "pc-crypt")
+        val verwaltung = ChangeSession(stand, PendingStore(home, pw), "pc-crypt")
+        buero.edit(Entity.CUSTOMER, 2, mapOf("email" to secret))
+        verwaltung.edit(Entity.CUSTOMER, 1, mapOf("phone" to "+49 6201 999"))
+        buero.edit(Entity.INVOICE, 2, mapOf("internalNote" to "TEST Notiz"))
+        val again = ChangeSession(stand, PendingStore(home, pw), "pc-crypt")
+        assertEquals(3, again.pending.records.size)
+        buero.reload(); assertEquals(3, buero.pending.records.size)
+    }
 }

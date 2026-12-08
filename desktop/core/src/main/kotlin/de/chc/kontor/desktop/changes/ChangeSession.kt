@@ -26,6 +26,12 @@ class ChangeSession(
 
     private fun commit(p: Pending) { pending = p; store.save(tabletKey, p) }
 
+    /**
+     * Re-reads the open changes from disk. Büro and Verwaltung on the same PC share one store (one PC = one sender for
+     * the tablet), so every change starts from what is on disk, never from a stale copy in memory.
+     */
+    fun reload() { pending = store.load(tabletKey) ?: Pending(baseOf(original), nextTemp = pending.nextTemp) }
+
     // ------------------------------------------------------------------------------------------- edits
     private fun originalOf(entity: Entity, id: Long): Any? = when (entity) {
         Entity.CUSTOMER -> original.data.customerById[id]
@@ -45,6 +51,7 @@ class ChangeSession(
      * again; no field left drops the record. Returns false if the record is not in the Stand or a field is not editable.
      */
     fun edit(entity: Entity, id: Long, values: Map<String, Any?>, reason: String = ""): Boolean {
+        reload()
         val row = originalOf(entity, id) ?: return false
         require(values.keys.all { it in editable(entity) }) { "not editable on the PC: ${values.keys - editable(entity)}" }
         val existing = pending.record(entity, id)
@@ -73,6 +80,7 @@ class ChangeSession(
 
     /** A new customer or receipt (all values JSON). Returns its temp id "pc-<n>". */
     fun create(entity: Entity, values: Map<String, Any?>): String {
+        reload()
         require(entity == Entity.CUSTOMER || entity == Entity.EXPENSE)
         require(values.keys.all { it in editable(entity) })
         val tempId = "pc-${pending.nextTemp}"
@@ -84,6 +92,7 @@ class ChangeSession(
 
     /** Changes a record created on the PC (it is still entirely the PC's, so no old values). */
     fun editCreated(tempId: String, values: Map<String, Any?>) {
+        reload()
         val r = pending.created(tempId) ?: return
         val fields = r.fields.toMutableMap()
         for ((f, v) in values) if (v == null || v == "") fields.remove(f) else fields[f] = FieldEdit(null, v)
@@ -93,6 +102,7 @@ class ChangeSession(
 
     /** Stores a receipt file for a new or changed receipt and returns the name to put into `fileName`. */
     fun storeFile(originalName: String, bytes: ByteArray): String {
+        reload()
         val ext = originalName.substringAfterLast('.', "").lowercase().takeIf { it in FILE_TYPES } ?: "jpg"
         val name = "$pcDeviceId-${clock()}-${pending.nextTemp}.$ext"
         store.storeFile(tabletKey, name, bytes)
@@ -103,14 +113,16 @@ class ChangeSession(
 
     /** Removes the PC's changes to one record (a PC-created record disappears – allowed until synced, decided 06.12.). */
     fun discard(key: String) {
+        reload()
         val r = pending.records.firstOrNull { it.key == key } ?: return
         commit(pending.copy(records = pending.records - r, exportedTempIds = pending.exportedTempIds - listOfNotNull(r.tempId).toSet()))
     }
 
-    fun discardAll() { commit(Pending(baseOf(original), nextTemp = pending.nextTemp)) }
+    fun discardAll() { reload(); commit(Pending(baseOf(original), nextTemp = pending.nextTemp)) }
 
     /** Receipts that went into a tax-advisor ZIP made on this PC (format §3.3). */
     fun markExported(ids: Collection<Long>) {
+        reload()
         val real = ids.filter { it > 0 }.filter { id -> original.data.expenses.firstOrNull { it.id == id }?.exportedAt == null }
         val temps = ids.filter { it < 0 }.map { "pc-${-it}" }
         if (real.isEmpty() && temps.isEmpty()) return
@@ -119,12 +131,14 @@ class ChangeSession(
     }
 
     fun addLogLines(lines: List<String>) {
+        reload()
         if (lines.isEmpty()) return
         commit(pending.copy(logLines = pending.logLines + lines, logSentIn = null))
     }
 
     /** After a change file was written: everything in it is "saved for the tablet" (still pending until acknowledged). */
     fun markSent(fileId: String) {
+        reload()
         commit(pending.copy(
             records = pending.records.map { if (it.sentIn == null) it.copy(sentIn = fileId) else it },
             exportedSentIn = if (pending.exportedIds.isNotEmpty() || pending.exportedTempIds.isNotEmpty()) (pending.exportedSentIn ?: fileId) else null,
@@ -138,6 +152,7 @@ class ChangeSession(
 
     /** Clears what the tablet confirmed in [stand]'s index (by change id). Returns what to tell the user. */
     fun reconcile(stand: Stand = original): Reconciled {
+        reload()
         val files = stand.pcIndex?.applied.orEmpty().filter { it.pcDeviceId == pcDeviceId }
         if (files.isEmpty()) return Reconciled(0, emptyList(), emptyList())
         val byCid = files.flatMap { it.results }.associateBy { it.cid }
@@ -171,6 +186,7 @@ class ChangeSession(
      * dropped and returned.
      */
     fun rebase(): List<String> {
+        reload()
         val dropped = mutableListOf<String>()
         val recs = pending.records.mapNotNull { r ->
             if (r.isNew) return@mapNotNull r

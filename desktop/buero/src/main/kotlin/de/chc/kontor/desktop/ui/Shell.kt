@@ -119,16 +119,6 @@ fun KontorApp(state: AppState, platform: Platform) {
     }
 }
 
-@Composable
-fun KontorLockup(height: Int = 56) {
-    val painter = remember {
-        val stream = Thread.currentThread().contextClassLoader.getResourceAsStream("logos/kontor-lockup-light.svg")
-        stream?.use { loadSvgPainter(it, Density(1f)) }
-    }
-    if (painter != null) Image(painter, "Kontor", Modifier.height(height.dp))
-    else Text("Kontor", style = MaterialTheme.typography.headlineLarge)
-}
-
 // ------------------------------------------------------------------------------------------------ welcome
 @Composable
 fun WelcomeScreen(state: AppState, platform: Platform) {

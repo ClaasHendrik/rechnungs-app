@@ -32,6 +32,7 @@ java {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":ui"))
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation(compose.materialIconsExtended)
@@ -100,14 +101,8 @@ val genVersion by tasks.registering {
 sourceSets.main { kotlin.srcDir(layout.buildDirectory.dir("generated/version")) }
 tasks.named("compileKotlin") { dependsOn(genVersion) }
 
-/** Fonts and logos come from the repo itself (app fonts, website logos) – copied at build time, not duplicated. */
-val syncBrandResources by tasks.registering(Sync::class) {
-    from(rootDir.resolve("../app/src/main/res/font")) { include("dm_sans_*.ttf", "dm_mono_*.ttf", "atkinson_*.ttf"); into("fonts") }
-    from(rootDir.resolve("../website/coors-software/src/assets/logos")) { include("kontor-*.svg", "module/*.svg"); into("logos") }
-    into(layout.buildDirectory.dir("generated/brand"))
-}
-sourceSets.main { resources.srcDir(layout.buildDirectory.dir("generated/brand")) }
-tasks.named("processResources") { dependsOn(syncBrandResources) }
+// Fonts and logos: provided by :ui (shared with App 2).
+
 
 /**
  * Linux .tar.gz (D-W9): the app folder (own Java runtime) plus a per-user install script (D-W10) and a German
