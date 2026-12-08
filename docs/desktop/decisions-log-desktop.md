@@ -253,3 +253,7 @@ resolve Ubuntu dependency names). Decision: both of
 - Found while testing: the install script aborted silently before its final message on systems without KDE's
   `kbuildsycoca` – fixed before any hand-over.
 - Version **0.2.3** (packaging changes only; app code as 0.2.2).
+- **CI test install caught a .deb problem:** jpackage's postinst calls `xdg-desktop-menu`, which aborts the whole
+  installation where no writable menu directory exists. `fix-deb.sh` now ships the menu entry (shared
+  `packaging/linux/kontor-buero.desktop`, same as Arch) and icon as normal package files under /usr/share and replaces
+  postinst/prerm by cache refreshes that never fail. Nothing from the failed run was handed over; 0.2.3 stays.

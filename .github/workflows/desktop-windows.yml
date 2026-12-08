@@ -84,11 +84,12 @@ jobs:
       - name: Test-install the .deb, start the app, remove
         run: |
           sudo apt-get install -y "./out/$LINUX_NAME.deb" xvfb
-          grep -q "Name=Kontor Büro" /opt/kontor-buero/lib/*.desktop
+          grep -q "Name=Kontor Büro" /usr/share/applications/kontor-buero.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/kontor-buero.png
           set +e; xvfb-run -a timeout 20 /opt/kontor-buero/bin/Kontor-Buero > app.log 2>&1; rc=$?; set -e
           cat app.log; test $rc -eq 124
           sudo apt-get remove -y kontor-buero
-          test ! -e /opt/kontor-buero/bin/Kontor-Buero
+          test ! -e /opt/kontor-buero/bin/Kontor-Buero && test ! -e /usr/share/applications/kontor-buero.desktop
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.LINUX_NAME }}
@@ -115,7 +116,7 @@ jobs:
           version=$(sed -n 's/^val bueroVersion = "\(.*\)"/\1/p' desktop/buero/build.gradle.kts)
           useradd -m builder
           mkdir /home/builder/pkg
-          cp desktop/buero/packaging/linux/arch/PKGBUILD desktop/buero/packaging/linux/arch/kontor-buero.desktop /home/builder/pkg/
+          cp desktop/buero/packaging/linux/arch/PKGBUILD desktop/buero/packaging/linux/kontor-buero.desktop /home/builder/pkg/
           cp linux/*.tar.gz /home/builder/pkg/Kontor-Buero.tar.gz
           chown -R builder /home/builder/pkg
           su builder -c "cd /home/builder/pkg && KONTOR_VERSION=$version makepkg --nodeps --noconfirm"

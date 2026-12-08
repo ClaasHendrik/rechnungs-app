@@ -1,14 +1,29 @@
 #!/bin/sh
-# Post-processes the .deb from jpackage (D-W10): menu name „Kontor Büro“ (jpackage uses „Kontor-Buero“) and the
-# window class, so KDE/GNOME show the Kontor icon in the taskbar too. Usage: fix-deb.sh <in.deb> <out.deb>
+# Post-processes the .deb from jpackage (D-W10). The menu entry „Kontor Büro“ (packaging/linux/kontor-buero.desktop,
+# with StartupWMClass for the taskbar icon) and the icon become ordinary package files under /usr/share, like in the
+# Arch package. jpackage's postinst/prerm called xdg-desktop-menu, which aborts the whole install on systems without
+# a writable menu directory; they are replaced by scripts that only refresh caches and never fail.
+# Usage: fix-deb.sh <in.deb> <out.deb>
 set -e
+HERE="$(cd "$(dirname "$0")" && pwd)"
 IN="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; OUT="$2"
 WORK="$(mktemp -d)"
+cat > "$WORK/refresh" <<'SCRIPT'
+#!/bin/sh
+# Refresh menu and icon caches; never fails (D-W10).
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications || true
+command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t /usr/share/icons/hicolor || true
+exit 0
+SCRIPT
 fakeroot sh -c "
+  set -e
   dpkg-deb -R '$IN' '$WORK/d'
-  f=\$(ls '$WORK'/d/opt/kontor-buero/lib/*.desktop)
-  sed -i 's/^Name=.*/Name=Kontor Büro/' \"\$f\"
-  grep -q '^StartupWMClass=' \"\$f\" || echo 'StartupWMClass=de-chc-kontor-desktop-MainKt' >> \"\$f\"
+  rm -f '$WORK'/d/opt/kontor-buero/lib/*.desktop
+  install -Dm644 '$HERE/kontor-buero.desktop' '$WORK/d/usr/share/applications/kontor-buero.desktop'
+  install -Dm644 '$WORK/d/opt/kontor-buero/lib/Kontor-Buero.png' '$WORK/d/usr/share/icons/hicolor/256x256/apps/kontor-buero.png'
+  install -m755 '$WORK/refresh' '$WORK/d/DEBIAN/postinst'
+  install -m755 '$WORK/refresh' '$WORK/d/DEBIAN/postrm'
+  rm -f '$WORK/d/DEBIAN/prerm'
   dpkg-deb -Zxz -b '$WORK/d' '$OUT' >/dev/null
 "
 rm -rf "$WORK"
