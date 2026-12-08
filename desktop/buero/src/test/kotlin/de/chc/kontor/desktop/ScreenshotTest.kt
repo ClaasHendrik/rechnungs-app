@@ -69,6 +69,14 @@ class ScreenshotTest {
             s.area = Area.RECEIVED; s.selectedReceived = 1; shoot(size, "13-e-rechnung", s)
             s.area = Area.EXPORT; shoot(size, "14-steuerberater", s)
             s.setLegible(true); s.area = Area.HOME; shoot(size, "15-home-gut-lesbar", s); s.setLegible(null)
+            // Extra states for the test-case page (D-W11).
+            s.area = Area.INVOICES; s.selectedInvoice = 4; shoot(size, "18-rechnung-storniert", s)
+            s.selectedInvoice = 5; shoot(size, "19-stornorechnung", s)
+            s.setHelp(false); s.selectedInvoice = 2; shoot(size, "20-ohne-hilfetexte", s); s.setHelp(true)
+            s.area = Area.CUSTOMERS; s.selectedCustomer = null; shoot(size, "21-kunden-liste", s)
+            s.area = Area.OFFERS; s.selectedOffer = null; shoot(size, "22-angebote-liste", s)
+            s.area = Area.BELEGE; s.selectedExpense = null; shoot(size, "23-belege-liste", s)
+            s.close(); shoot(size, "24-willkommen-letzte-staende", s)
         }
     }
 

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testprotokoll Kontor Büro</title>
+<meta name="claude:search" content="Testprotokoll für die Desktop-App Kontor Büro: jeder Testfall mit Schritten, erwartetem Ergebnis und Bildschirmfoto aus dem aktuellen Build. Man wählt sein System, markiert jeden Fall als bestanden, fehlerhaft oder blockiert und schreibt eine Notiz dazu. Oben zeigt ein Raster aus farbigen Feldern den Fortschritt, wie ein Prüfprotokoll oder eine Abnahme-Checkliste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an acceptance test sheet, calm and exact
+   IDEA the printed inspection protocol a workshop fills in before handing over a machine
+   PICTURE the progress grid: one square per test case, grouped by area, coloured by result
+   COLOUR Kontor navy band, white sheet, coral for faults, mint for passed, amber for blocked
+   TYPE DM Sans throughout (the app's own face)
+   LAYOUT navy band with title, system and counts; grid full width beneath; filters; one column of cases with the screenshot beside each */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#0f1424);--sheet:light-dark(#ffffff,#171e33);--ink:light-dark(#141b2e,#e8ebf4);--soft:light-dark(#5b6478,#a3abc0);--line:light-dark(#dfe3ec,#2a3350);--navy:#141c33;--coral:#e4574a;--ok:#2f9e6e;--warn:#d99a12;--open:light-dark(#c9cfdb,#3a4563)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--navy);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{color:#b9c1d6;margin:8px 0 0}
+.sys{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#b9c1d6}
+select,input[type=search],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+header select{background:#222b47;color:#fff;border-color:#3a4566;min-height:44px}
+.counts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.count b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.count span{font-size:14px;color:#b9c1d6}
+.count.ok b{color:#6fd3a5}.count.bad b{color:#ff8a7e}.count.blk b{color:#f3c55a}
+.grid{background:var(--sheet);border-bottom:1px solid var(--line)}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:12px;align-items:center}
+.row h3{margin:0;font-size:14px;font-weight:500;color:var(--soft)}
+.cells{display:flex;flex-wrap:wrap;gap:6px}
+.cell{width:30px;height:30px;border-radius:7px;border:0;background:var(--open);cursor:pointer;position:relative;padding:0}
+.cell:focus-visible,.chip:focus-visible,.st button:focus-visible{outline:3px solid #5b7cff;outline-offset:2px}
+.cell[data-s=ok]{background:var(--ok)}.cell[data-s=fehler]{background:var(--coral)}.cell[data-s=blockiert]{background:var(--warn)}
+.cell[data-prev=fehler]::after{content:"";position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--coral);border:2px solid var(--sheet)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.chip{min-height:40px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.tools input{flex:1 1 220px}
+.copy{margin-left:auto}
+.banner{border-radius:10px;padding:12px 14px;margin-bottom:16px;background:light-dark(#fff4d6,#3a2f12);display:none}
+.area{margin:30px 0 10px;font-size:22px;letter-spacing:-.01em}
+.case{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px}
+.case[data-s=ok]{border-left:6px solid var(--ok)}.case[data-s=fehler]{border-left:6px solid var(--coral)}.case[data-s=blockiert]{border-left:6px solid var(--warn)}
+.case h4{margin:0 0 6px;font-size:19px;line-height:1.25}
+.id{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.case ol{margin:6px 0 10px;padding-left:22px}
+.exp{background:light-dark(#f2f5fb,#1e2640);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.exp b{font-weight:500}
+.need{font-size:14px;color:var(--soft);margin:0 0 10px}
+.prev{font-size:14px;margin:0 0 10px;color:var(--soft)}
+.prev.bad{color:var(--coral)}
+.shot{margin:0}
+.shot button{display:block;width:100%;border:1px solid var(--line);border-radius:10px;padding:0;background:none;cursor:zoom-in;overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+.shot,.noshot{align-self:start}
+.noshot{font-size:14px;color:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:16px;text-align:center}
+.st{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.st button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.st button[aria-pressed=true][data-v=ok]{background:var(--ok);border-color:var(--ok);color:#fff}
+.st button[aria-pressed=true][data-v=fehler]{background:var(--coral);border-color:var(--coral);color:#fff}
+.st button[aria-pressed=true][data-v=blockiert]{background:var(--warn);border-color:var(--warn);color:#1b1400}
+textarea{width:100%;min-height:72px;resize:vertical}
+.att{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--soft)}
+.att img{width:72px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
+.att label{cursor:pointer;color:var(--coral);font-weight:500}
+.att input{display:none}
+.saved{font-size:13px;color:var(--soft)}
+dialog{border:0;padding:0;max-width:min(96vw,1400px);background:transparent}
+dialog::backdrop{background:rgba(10,14,28,.82)}
+dialog img{display:block;max-width:100%;max-height:88vh;border-radius:8px}
+dialog p{color:#fff;margin:8px 0 0;font-size:14px}
+.empty{color:var(--soft);padding:20px 0}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:760px){.case{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.copy{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.cell{transition:background .25s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Testprotokoll Kontor Büro <span id="ver"></span></h1><p class="sub" id="meta">Testfälle werden geladen …</p></div>
+    <label class="sys">Ich teste auf
+      <select id="sys"><option value="windows">Windows</option><option value="manjaro">Manjaro / Arch</option><option value="ubuntu">Ubuntu / Linux Mint</option><option value="fedora">Fedora</option><option value="andere">anderes System</option></select>
+    </label>
+  </div>
+  <div class="counts" id="counts"></div>
+</div></header>
+<section class="grid band"><div class="wrap"><div class="rows" id="rows"></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>bestanden</span><span><i style="background:var(--coral)"></i>Fehler</span><span><i style="background:var(--warn)"></i>blockiert</span><span><i style="background:var(--open)"></i>noch offen</span><span><i style="background:var(--coral);border-radius:50%"></i>im letzten Build fehlerhaft</span></div>
+</div></section>
+<main class="band"><div class="wrap">
+  <div class="banner" id="banner"></div>
+  <div class="tools" role="toolbar" aria-label="Filter">
+    <span id="chips"></span>
+    <input type="search" id="q" placeholder="Suchen: Titel, Schritt, ID" aria-label="Testfälle durchsuchen">
+    <button class="chip copy" id="copy">Zusammenfassung kopieren</button>
+  </div>
+  <div id="list"><p class="empty">Testfälle werden geladen …</p></div>
+  <footer><p>Nur TEST-Daten verwenden. Ergebnisse werden zusammen mit dieser Seite gespeichert; Claude liest sie beim nächsten Build und prüft Fehler und Blockiertes zuerst.</p></footer>
+</div></main>
+<dialog id="dlg"><img id="dimg" alt=""><p id="dcap"></p></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS=[['ok','Bestanden'],['fehler','Fehler'],['blockiert','Blockiert']];
+const FILTERS=[['alle','Alle'],['offen','Offen'],['fehler','Fehler'],['blockiert','Blockiert'],['ok','Bestanden'],['frueher','Zuletzt fehlerhaft']];
+let data=null,db=null,assets=null,filter='alle',query='';
+let results={};      // all stored rows, by doc id
+const local=(()=>{try{return JSON.parse(localStorage.getItem('kontor-tests')||'{}')}catch(e){return {}}})();
+const saveLocal=()=>{try{localStorage.setItem('kontor-tests',JSON.stringify(local))}catch(e){}};
+let sys=local.sys||'windows';$('#sys').value=sys;
+const vnum=v=>String(v).split('.').map(n=>parseInt(n,10)||0);
+const vcmp=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0};
+const docId=(fall)=>(data.version+'__'+fall+'__'+sys).replace(/[^A-Za-z0-9_-]/g,'-');
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const cur=fall=>results[docId(fall)]||null;
+const prev=fall=>{let best=null;for(const r of Object.values(results)){if(r.fall!==fall||r.system!==sys||vcmp(r.version,data.version)>=0)continue;if(!best||vcmp(r.version,best.version)>0)best=r}return best};
+const stOf=fall=>cur(fall)?.status||'offen';
+const label=s=>({ok:'bestanden',fehler:'Fehler',blockiert:'blockiert',offen:'offen'}[s]||s);
+
+function counts(){const c={ok:0,fehler:0,blockiert:0,offen:0};for(const f of data.faelle)c[stOf(f.id)]++;return c}
+function renderTop(){
+  const c=counts();
+  $('#counts').innerHTML=[['ok','bestanden',c.ok],['bad','Fehler',c.fehler],['blk','blockiert',c.blockiert],['','noch offen',c.offen]].map(([k,t,n])=>`<div class="count ${k}"><b>${n}</b><span>${t}</span></div>`).join('')+`<div class="count"><b>${Math.round((data.faelle.length-c.offen)/data.faelle.length*100)} %</b><span>von ${data.faelle.length} geprüft</span></div>`;
+  $('#rows').innerHTML=data.bereiche.map(b=>{const fs=data.faelle.filter(f=>f.bereich===b.id);if(!fs.length)return '';return `<div class="row"><h3>${esc(b.name)}</h3><div class="cells">${fs.map(f=>`<button class="cell" data-go="${esc(f.id)}" data-s="${stOf(f.id)}" data-prev="${prev(f.id)?.status||''}" title="${esc(f.id+' · '+f.titel+' · '+label(stOf(f.id)))}" aria-label="${esc(f.id+' '+f.titel+', '+label(stOf(f.id)))}"></button>`).join('')}</div></div>`}).join('');
+}
+function visible(f){
+  const s=stOf(f.id);
+  if(filter==='frueher'){if(prev(f.id)?.status!=='fehler')return false}
+  else if(filter!=='alle'&&s!==filter)return false;
+  if(!query)return true;
+  return (f.id+' '+f.titel+' '+f.schritte.join(' ')+' '+f.erwartet).toLowerCase().includes(query);
+}
+function caseHtml(f){
+  const r=cur(f.id)||{},p=prev(f.id),s=r.status||'offen';
+  const shot=f.bild?`<figure class="shot"><button data-zoom="bilder/${esc(f.bild)}.jpg" data-cap="${esc(f.id+' · '+f.titel)}" aria-label="Bildschirmfoto vergrößern"><img loading="lazy" src="bilder/${esc(f.bild)}.jpg" alt="Erwartete Ansicht: ${esc(f.titel)}" width="1366" height="768"></button><figcaption>So sieht es mit den TEST-Daten aus (Build ${esc(data.version)}).</figcaption></figure>`:`<div class="noshot">Kein Bildschirmfoto – dieser Schritt läuft in einem Fenster des Systems oder außerhalb von Kontor.</div>`;
+  const prevTxt=p?`<p class="prev ${p.status==='fehler'?'bad':''}">Build ${esc(p.version)}: ${esc(label(p.status))}${p.notiz?' – „'+esc(p.notiz)+'“':''}</p>`:'';
+  const pics=(r.bilder||[]).map(b=>`<img src="${esc(b.url)}" alt="Angehängtes Bildschirmfoto" data-zoom="${esc(b.url)}" data-cap="${esc(f.id)}: Ihr Bildschirmfoto">`).join('');
+  return `<article class="case" id="c-${esc(f.id)}" data-s="${s}"><div>
+    <div class="id">${esc(f.id)}</div><h4>${esc(f.titel)}</h4>
+    <ol>${f.schritte.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <p class="exp"><b>Erwartet:</b> ${esc(f.erwartet)}</p>
+    ${f.braucht?`<p class="need">Braucht: ${esc(f.braucht)}</p>`:''}${prevTxt}
+    <div class="st" role="group" aria-label="Ergebnis">${STATUS.map(([v,t])=>`<button data-set="${v}" data-v="${v}" data-f="${esc(f.id)}" aria-pressed="${s===v}">${t}</button>`).join('')}</div>
+    <textarea data-note="${esc(f.id)}" placeholder="Notiz: Was ist passiert? Was haben Sie erwartet?" aria-label="Notiz zu ${esc(f.id)}">${esc(r.notiz||'')}</textarea>
+    <div class="att">${pics}${assets?`<label>Bildschirmfoto anhängen<input type="file" accept="image/*" data-att="${esc(f.id)}"></label>`:''}<span class="saved" id="sv-${esc(f.id)}">${r.am?'gespeichert '+esc(r.am):''}</span></div>
+  </div>${shot}</article>`;
+}
+function renderList(){
+  const fs=data.faelle.filter(visible);
+  if(!fs.length){$('#list').innerHTML='<p class="empty">Keine Testfälle für diesen Filter.</p>';return}
+  $('#list').innerHTML=data.bereiche.map(b=>{const x=fs.filter(f=>f.bereich===b.id);return x.length?`<h2 class="area">${esc(b.name)}</h2>`+x.map(caseHtml).join(''):''}).join('');
+}
+function renderChips(){$('#chips').innerHTML=FILTERS.map(([k,t])=>`<button class="chip" data-filter="${k}" aria-pressed="${filter===k}">${t}</button>`).join(' ')}
+function renderAll(){renderTop();renderChips();renderList()}
+
+async function store(fall,patch){
+  const id=docId(fall),old=results[id]||{};
+  const row={version:data.version,fall,system:sys,status:old.status||'offen',notiz:old.notiz||'',bilder:old.bilder||[],...patch,am:now()};
+  results[id]=row;
+  if(db){try{await db.doc('ergebnisse/'+id).set(row);flash(fall,'gespeichert '+row.am)}catch(e){flash(fall,'Nicht gespeichert – bitte erneut versuchen');banner('Speichern hat nicht geklappt: '+(e&&e.message||e))}}
+  else{local.rows=local.rows||{};local.rows[id]=row;saveLocal();flash(fall,'nur in diesem Browser gespeichert')}
+}
+function flash(fall,t){const el=document.getElementById('sv-'+fall);if(el)el.textContent=t}
+function banner(t){const b=$('#banner');b.textContent=t;b.style.display=t?'block':'none'}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-set],[data-filter],[data-go],[data-zoom],#copy');if(!t)return;
+  if(t.dataset.set){const f=t.dataset.f,v=cur(f)?.status===t.dataset.set?'offen':t.dataset.set;const n=document.querySelector(`[data-note="${CSS.escape(f)}"]`);store(f,{status:v,notiz:n?n.value:''}).then(()=>{renderTop();const a=document.getElementById('c-'+f);if(a){a.dataset.s=v;a.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===v))}});return}
+  if(t.dataset.filter){filter=t.dataset.filter;renderChips();renderList();return}
+  if(t.dataset.go){if(filter!=='alle'){filter='alle';renderChips();renderList()}document.getElementById('c-'+t.dataset.go)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+  if(t.dataset.zoom){$('#dimg').src=t.dataset.zoom;$('#dcap').textContent=t.dataset.cap||'';$('#dlg').showModal();return}
+  if(t.id==='copy'){copySummary(t)}
+});
+$('#dlg').addEventListener('click',()=>$('#dlg').close());
+const timers={};
+document.addEventListener('input',e=>{const f=e.target.dataset.note;if(!f)return;clearTimeout(timers[f]);flash(f,'…');timers[f]=setTimeout(()=>store(f,{notiz:e.target.value}),900)});
+document.addEventListener('change',async e=>{const f=e.target.dataset.att;if(!f||!e.target.files[0])return;flash(f,'Bild wird hochgeladen …');try{const a=await assets.upload(e.target.files[0]);const list=[...(cur(f)?.bilder||[]),{id:a.id,url:a.url}];await store(f,{bilder:list});renderList()}catch(err){flash(f,'Hochladen hat nicht geklappt')}});
+$('#sys').addEventListener('change',e=>{sys=e.target.value;local.sys=sys;saveLocal();renderAll()});
+$('#q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();renderList()});
+async function copySummary(btn){
+  const c=counts(),sysName=$('#sys').selectedOptions[0].textContent;
+  const lines=[`Testprotokoll Kontor Büro ${data.version} – ${sysName}`,`bestanden ${c.ok} · Fehler ${c.fehler} · blockiert ${c.blockiert} · offen ${c.offen}`,''];
+  for(const f of data.faelle){const r=cur(f.id);if(r&&(r.status==='fehler'||r.status==='blockiert'||r.notiz))lines.push(`${f.id} ${f.titel}: ${label(r.status)}${r.notiz?' – '+r.notiz:''}`)}
+  try{await navigator.clipboard.writeText(lines.join('\n'));btn.textContent='Kopiert'}catch(e){btn.textContent='Kopieren nicht möglich'}
+  setTimeout(()=>btn.textContent='Zusammenfassung kopieren',2000);
+}
+
+async function start(){
+  try{const r=await fetch('testfaelle.json');data=await r.json()}catch(e){$('#list').innerHTML='<p class="empty">Die Testfälle konnten nicht geladen werden. Bitte Seite neu laden.</p>';return}
+  $('#ver').textContent=data.version;
+  $('#meta').textContent=`${data.faelle.length} Testfälle · Build vom ${data.erstellt} · Bildschirmfotos mit TEST-Daten`;
+  for(const [id,row] of Object.entries(local.rows||{}))results[id]=row;
+  renderAll();
+  if(!window.claude?.use){banner('Ergebnisse werden nur in diesem Browser gespeichert.');return}
+  const timer=setTimeout(()=>banner('Die Verbindung zum Speicher dauert ungewöhnlich lange. Ergebnisse werden vorerst nur in diesem Browser gespeichert.'),10000);
+  try{assets=await window.claude.use('assets')}catch(e){assets=null}
+  try{db=await window.claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);banner('Ergebnisse werden nur in diesem Browser gespeichert (Speicher nicht erreichbar).');renderList();return}
+  db.collection('ergebnisse').onSnapshot(snap=>{
+    clearTimeout(timer);banner('');
+    const next={};for(const d of snap.docs)next[d.id]=d.data();
+    const focused=document.activeElement?.dataset?.note;
+    results=next;renderTop();
+    if(!focused)renderList();
+  },err=>{clearTimeout(timer);banner('Gespeicherte Ergebnisse konnten nicht geladen werden: '+(err&&err.message||err))});
+}
+start();
+}
+</script>
+</body>
+</html>

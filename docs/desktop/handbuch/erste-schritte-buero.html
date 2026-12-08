@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Kontor Büro – Erste Schritte</title>
+<style>
+@page{size:A4;margin:16mm 16mm 18mm}
+body{font:10.5pt/1.5 "DM Sans",Arial,sans-serif;color:#141b2e;margin:0}
+h1{font-size:24pt;line-height:1.1;margin:0 0 4pt;letter-spacing:-.01em}
+.lead{font-size:11.5pt;color:#3d4659;margin:0 0 12pt}
+h2{font-size:14pt;margin:16pt 0 5pt;color:#141c33;break-after:avoid}
+h3{font-size:11pt;margin:9pt 0 3pt;break-after:avoid}
+p,li{margin:0 0 4pt}ul,ol{padding-left:16pt;margin:0 0 6pt}
+img.big{width:62%;display:block;margin-left:auto;margin-right:auto}
+img{width:100%;border:0.5pt solid #ccd2de;border-radius:4pt;margin:4pt 0 2pt}
+.cap{font-size:8.5pt;color:#5b6478;margin:0 0 8pt;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10pt}
+table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:4pt 0 8pt}
+td,th{border-bottom:0.5pt solid #dfe3ec;padding:3pt 4pt;text-align:left;vertical-align:top}
+th{font-weight:700;background:#f2f5fb}
+.box{background:#fff1ef;border-left:3pt solid #e4574a;padding:6pt 9pt;margin:6pt 0 8pt;border-radius:3pt}
+.note{background:#f2f5fb;padding:6pt 9pt;border-radius:3pt;margin:6pt 0}
+kbd{font:9pt "DM Sans",Arial;border:0.5pt solid #b9c1d6;border-radius:3pt;padding:0 3pt;background:#f8f9fc}
+.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2pt solid #141c33;padding-bottom:8pt;margin-bottom:10pt}
+.top img{width:44pt;border:0;margin:0}
+.ver{font-size:9pt;color:#5b6478}
+.pb{break-before:page}
+.fig{margin:0;break-inside:avoid}
+</style></head><body>
+<div class="top"><div><h1>Kontor Büro – Erste Schritte</h1><p class="ver">Version {{VERSION}} für Windows und Linux · Stand {{DATUM}}</p></div><img src="bilder/kontor-icon.png" alt=""></div>
+<p class="lead">Mit Kontor Büro sehen Sie am Computer, was auf Ihrem Tablet in Kontor steht: Rechnungen, Kunden, Zahlungen, Angebote, Aufträge, Belege. Sie drucken, versenden und speichern die Dokumente vom Tablet und erstellen den Export für Ihren Steuerberater. Geändert wird weiterhin am Tablet – der Computer kann nichts kaputt machen.</p>
+
+<h2>1. Installieren</h2>
+<table>
+<tr><th style="width:24%">System</th><th>So geht es</th></tr>
+<tr><td>Windows</td><td>ZIP-Datei entpacken (Rechtsklick → „Alle extrahieren“), im Ordner <b>Kontor-Buero.exe</b> doppelklicken. Beim ersten Start warnt Windows, weil das Programm noch nicht signiert ist: „Weitere Informationen“ → „Trotzdem ausführen“.</td></tr>
+<tr><td>Manjaro / Arch</td><td>Die Datei <b>….pkg.tar.zst</b> doppelklicken – Pamac öffnet sich, „Installieren“ bestätigen. Danach steht „Kontor Büro“ im Startmenü unter „Büro“.</td></tr>
+<tr><td>Ubuntu / Linux Mint</td><td>Die <b>.deb</b>-Datei doppelklicken und in der Softwareverwaltung installieren.</td></tr>
+<tr><td>andere Linux-Systeme</td><td><b>.tar.gz</b> entpacken, im Ordner <b>./kontor-installieren.sh</b> ausführen – installiert nur für Sie, ohne Administratorrechte.</td></tr>
+</table>
+
+<h2>2. Daten vom Tablet holen</h2>
+<div class="two"><div>
+<ol>
+<li><b>Am Tablet:</b> Optionen → PC → „Für den PC bereitstellen“. Kontor speichert eine verschlüsselte Datei – den <b>Stand</b>.</li>
+<li><b>Datei bringen:</b> per USB-Stick, Kabel oder einen Ordner, den Sie ohnehin synchronisieren.</li>
+<li><b>Am Computer:</b> „Stand vom Tablet öffnen“ (<kbd>Strg</kbd>+<kbd>O</kbd>), Datei wählen, Passwort Ihrer Datensicherung eingeben.</li>
+</ol>
+<div class="note">Ein Stand ist eine Momentaufnahme. Was Sie danach am Tablet ändern, sehen Sie am Computer erst mit dem nächsten Stand. Oben im Fenster steht immer, von wann der Stand ist.</div>
+</div><div><img src="bilder/02-passwort.png" alt=""><p class="cap">Passwort eingeben – es ist dasselbe wie für die Datensicherung am Tablet.</p></div></div>
+
+<h2>3. Die Bereiche</h2>
+<figure class="fig"><img class="big" src="bilder/03-home.png" alt=""><p class="cap">Die Startseite zeigt, was zu tun ist. Links wählen Sie die Bereiche – wie am Tablet.</p></figure>
+<table>
+<tr><th style="width:24%">Bereich</th><th>Was Sie dort finden</th></tr>
+<tr><td>Rechnungen</td><td>Alle Rechnungen mit Status, Suche (<kbd>Strg</kbd>+<kbd>F</kbd>) und Filtern; rechts die Rechnung mit dem PDF vom Tablet.</td></tr>
+<tr><td>Zahlungen</td><td>Eingänge, offene und überfällige Beträge – praktisch zum Abgleich mit dem Kontoauszug.</td></tr>
+<tr><td>Angebote, Aufträge</td><td>Angebote mit PDF, Aufträge mit Lieferschein.</td></tr>
+<tr><td>Kunden</td><td>Kontaktdaten und alles zu einem Kunden auf einen Blick.</td></tr>
+<tr><td>Artikel & Leistungen</td><td>Preise und Preistabellen zum Nachsehen, etwa am Telefon.</td></tr>
+<tr><td>Belege, E-Rechnungen</td><td>Belegfotos groß, Kontoauszüge, empfangene E-Rechnungen lesbar aufbereitet.</td></tr>
+<tr><td>Steuerberater</td><td>Zeitraum wählen, prüfen, ZIP-Datei speichern – derselbe Inhalt wie vom Tablet.</td></tr>
+</table>
+
+<h2>4. Drucken, versenden, speichern</h2>
+<figure class="fig"><img class="big" src="bilder/05-rechnung-detail.png" alt=""><p class="cap">Rechnung anklicken: rechts stehen Drucken, E-Mail und Speichern.</p></figure>
+<ul>
+<li><b>Drucken</b> (<kbd>Strg</kbd>+<kbd>P</kbd>): Ausdrucke von Rechnungen tragen den Vermerk „Kopie“ – das Original ist das, was Sie am Tablet ausgestellt haben. Mehrere Rechnungen auf einmal: in der Liste Häkchen setzen.</li>
+<li><b>Per E-Mail senden:</b> öffnet Ihr E-Mail-Programm mit dem PDF im Anhang. Unter Windows das Standard-Mailprogramm (Thunderbird: dort unter Einstellungen → Allgemein „Als Standard festlegen“). Unter Linux Thunderbird, sonst das Standardprogramm (z. B. KMail). Findet Kontor kein passendes Programm, öffnet sich der Ordner mit der Datei – ziehen Sie sie in Ihre E-Mail.</li>
+<li><b>Speichern unter…</b> speichert das unveränderte Original, bei E-Rechnungen zusätzlich die XML-Datei.</li>
+<li><b>Liste für Excel</b> bei Rechnungen, Kunden, Zahlungen und Belegen – öffnet sich in Excel oder LibreOffice.</li>
+</ul>
+
+<h2>5. Bedienung</h2>
+<table>
+<tr><td style="width:24%"><kbd>Strg</kbd>+<kbd>O</kbd></td><td>Stand öffnen</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>F</kbd></td><td>Suchen in der aktuellen Liste</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>P</kbd></td><td>Drucken</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Zum vorigen / nächsten Eintrag der Liste</td></tr>
+<tr><td>„Ansicht“ (oben)</td><td>Schrift wie am Tablet, Standard oder besonders gut lesbar; Hilfetexte ein- oder ausschalten.</td></tr>
+</table>
+
+<h2>6. Ihre Daten</h2>
+<ul>
+<li>Alles bleibt auf Ihren Geräten – kein Konto, keine Cloud.</li>
+<li>Kontor bewahrt die letzten 5 Stände <b>verschlüsselt</b> auf dem Computer auf; zum Öffnen brauchen Sie jedes Mal das Passwort.</li>
+<li>Ablage: Windows <b>%LOCALAPPDATA%\Kontor</b>, Linux <b>~/.local/share/Kontor</b>. Dort liegt auch das Export-Protokoll, das festhält, was der Computer gedruckt, versendet oder gespeichert hat.</li>
+</ul>
+
+<h2>7. Wenn etwas nicht klappt</h2>
+<table>
+<tr><th style="width:38%">Was passiert</th><th>Was Sie tun können</th></tr>
+<tr><td>„Passwort passt nicht“</td><td>Gemeint ist das Passwort Ihrer <b>Datensicherung</b> am Tablet. Groß- und Kleinschreibung beachten.</td></tr>
+<tr><td>„Dieser Stand ist neuer als dieses Programm“</td><td>Die neueste Version von Kontor Büro installieren.</td></tr>
+<tr><td>Bei Dokumenten steht „Datei fehlt im Stand.“</td><td>Der Stand ist eine normale Datensicherung. Am Tablet „Für den PC bereitstellen“ verwenden.</td></tr>
+<tr><td>E-Mail öffnet sich nicht</td><td>Die Datei liegt im geöffneten Ordner; ziehen Sie sie in Ihre E-Mail. Siehe Abschnitt 4.</td></tr>
+<tr><td>Schrift zu klein (Linux, großer Bildschirm)</td><td>Bitte melden – die Skalierung unter Linux wird noch geprüft.</td></tr>
+</table>
+<div class="box">Version {{VERSION}} ist eine Testversion. Bitte nur mit TEST-Daten ausprobieren und Auffälligkeiten im Testprotokoll notieren.</div>
+</body></html>

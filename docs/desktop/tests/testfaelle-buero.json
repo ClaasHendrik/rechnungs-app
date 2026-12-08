@@ -1,0 +1,569 @@
+{
+ "app": "Kontor Büro",
+ "hinweis": "Testfälle für App 1 Büro (D-W11). IDs bleiben stabil, damit Ergebnisse über Builds vergleichbar sind. Nur TEST-Daten verwenden.",
+ "bereiche": [
+  {
+   "id": "START",
+   "name": "Start & Stand öffnen"
+  },
+  {
+   "id": "HOME",
+   "name": "Startseite"
+  },
+  {
+   "id": "RE",
+   "name": "Rechnungen"
+  },
+  {
+   "id": "DOK",
+   "name": "Drucken, E-Mail, Speichern"
+  },
+  {
+   "id": "ZA",
+   "name": "Zahlungen"
+  },
+  {
+   "id": "AN",
+   "name": "Angebote & Aufträge"
+  },
+  {
+   "id": "KU",
+   "name": "Kunden"
+  },
+  {
+   "id": "AR",
+   "name": "Artikel & Preistabellen"
+  },
+  {
+   "id": "BE",
+   "name": "Belege & E-Rechnungen"
+  },
+  {
+   "id": "ST",
+   "name": "Steuerberater-Export"
+  },
+  {
+   "id": "AN-SICHT",
+   "name": "Ansicht & Bedienung"
+  }
+ ],
+ "faelle": [
+  {
+   "id": "START-01",
+   "bereich": "START",
+   "titel": "Programm startet",
+   "schritte": [
+    "Kontor Büro über das Startmenü oder per Doppelklick starten."
+   ],
+   "erwartet": "Das Fenster öffnet sich bildschirmfüllend mit „Willkommen bei Kontor Büro“, Kontor-Logo und dem Knopf „Stand vom Tablet öffnen“. Unten steht die Version und „für Windows“ bzw. „für Linux“.",
+   "bild": "01-willkommen"
+  },
+  {
+   "id": "START-02",
+   "bereich": "START",
+   "titel": "Symbol in Startmenü und Taskleiste",
+   "schritte": [
+    "Im Startmenü nach „Kontor Büro“ suchen.",
+    "Programm starten und auf die Taskleiste schauen."
+   ],
+   "erwartet": "Startmenü und Taskleiste zeigen das Kontor-Symbol (dunkles Quadrat mit farbigen Ecken und „k“), kein Java- oder Standard-Symbol.",
+   "bild": null
+  },
+  {
+   "id": "START-03",
+   "bereich": "START",
+   "titel": "Stand-Datei auswählen",
+   "schritte": [
+    "„Stand vom Tablet öffnen“ klicken (oder Strg+O).",
+    "Die TEST-Datei (.rabk) auswählen."
+   ],
+   "erwartet": "Der Dateidialog zeigt nur .rabk- und .zip-Dateien. Nach der Auswahl fragt Kontor nach dem Passwort der Datensicherung.",
+   "bild": "02-passwort"
+  },
+  {
+   "id": "START-04",
+   "bereich": "START",
+   "titel": "Falsches Passwort",
+   "schritte": [
+    "Ein falsches Passwort eingeben und „Öffnen“ klicken."
+   ],
+   "erwartet": "Eine verständliche Meldung, dass das Passwort nicht passt. Kein Absturz; Sie können es erneut versuchen.",
+   "bild": "17-falsches-passwort"
+  },
+  {
+   "id": "START-05",
+   "bereich": "START",
+   "titel": "Richtiges Passwort",
+   "schritte": [
+    "Das richtige Passwort eingeben (im TEST-Stand: siehe Passwort.txt).",
+    "„Passwort anzeigen“ einmal an- und wieder ausschalten."
+   ],
+   "erwartet": "Der Stand öffnet sich mit der Startseite. Oben steht, von wann und von welchem Tablet der Stand ist.",
+   "bild": "03-home"
+  },
+  {
+   "id": "START-06",
+   "bereich": "START",
+   "titel": "Stand ohne Passwort (.zip)",
+   "schritte": [
+    "Am Tablet ohne Sicherungspasswort „Für den PC bereitstellen“ (ergibt .zip).",
+    "Die .zip-Datei in Kontor öffnen."
+   ],
+   "erwartet": "Der Stand öffnet sich ohne Passwortabfrage.",
+   "bild": null,
+   "braucht": "Tablet mit Build 720 ohne Sicherungspasswort"
+  },
+  {
+   "id": "START-07",
+   "bereich": "START",
+   "titel": "Alter Stand ohne PDFs",
+   "schritte": [
+    "Einen älteren Stand öffnen (normale Datensicherung statt „Für den PC bereitstellen“)."
+   ],
+   "erwartet": "Ein Hinweis, dass der Stand älter ist bzw. keine Dokumente enthält. Listen funktionieren; bei Dokumenten steht, dass das PDF fehlt – kein Absturz.",
+   "bild": "16-alter-stand-ohne-pdf"
+  },
+  {
+   "id": "START-08",
+   "bereich": "START",
+   "titel": "Letzte Stände",
+   "schritte": [
+    "Oben „Schließen“ klicken.",
+    "Auf der Willkommensseite unter „Letzte Stände auf diesem PC“ den Stand anklicken."
+   ],
+   "erwartet": "Die Liste zeigt die zuletzt geöffneten Stände mit Datum und Gerät. Ein Klick fragt wieder nach dem Passwort und öffnet den Stand.",
+   "bild": "24-willkommen-letzte-staende"
+  },
+  {
+   "id": "START-09",
+   "bereich": "START",
+   "titel": "Anderen Stand öffnen",
+   "schritte": [
+    "Bei geöffnetem Stand oben „Anderen Stand öffnen“ klicken und eine andere Datei wählen."
+   ],
+   "erwartet": "Der neue Stand ersetzt den alten; das Band oben zeigt das neue Datum.",
+   "bild": null
+  },
+  {
+   "id": "START-10",
+   "bereich": "START",
+   "titel": "Neustart behält Einstellungen",
+   "schritte": [
+    "Unter „Ansicht“ die Hilfetexte ausschalten.",
+    "Programm schließen und neu starten."
+   ],
+   "erwartet": "Die Einstellung bleibt erhalten. Der zuletzt geöffnete Stand steht unter „Letzte Stände“.",
+   "bild": null
+  },
+  {
+   "id": "HOME-01",
+   "bereich": "HOME",
+   "titel": "Startseite zeigt, was zu tun ist",
+   "schritte": [
+    "Nach dem Öffnen die Startseite ansehen."
+   ],
+   "erwartet": "Links „Zu erledigen“ mit Überfälligem, Entwürfen, bestätigten Aufträgen, bald ablaufenden Angeboten und unvollständigen Kunden. Rechts „Dieses Jahr“ (Umsatz, noch offen) und die Kleinunternehmer-Grenze (§ 19 UStG) mit Balken. Zahlen stimmen mit dem Tablet überein.",
+   "bild": "03-home"
+  },
+  {
+   "id": "HOME-02",
+   "bereich": "HOME",
+   "titel": "Einträge öffnen",
+   "schritte": [
+    "Auf der Startseite einen überfälligen Eintrag anklicken."
+   ],
+   "erwartet": "Kontor springt direkt zur passenden Rechnung.",
+   "bild": null
+  },
+  {
+   "id": "HOME-03",
+   "bereich": "HOME",
+   "titel": "Bereiche wechseln",
+   "schritte": [
+    "Links nacheinander alle Bereiche anklicken."
+   ],
+   "erwartet": "Jeder Bereich öffnet sich ohne Fehlermeldung; der gewählte Bereich ist links markiert.",
+   "bild": null
+  },
+  {
+   "id": "RE-01",
+   "bereich": "RE",
+   "titel": "Rechnungsliste",
+   "schritte": [
+    "Links „Rechnungen“ wählen."
+   ],
+   "erwartet": "Alle Rechnungen mit Nummer, Kunde, Datum, Betrag und Status (Bezahlt, Überfällig, Storniert, Entwurf …). Oben die Anzahl.",
+   "bild": "04-rechnungen"
+  },
+  {
+   "id": "RE-02",
+   "bereich": "RE",
+   "titel": "Filter",
+   "schritte": [
+    "Nacheinander die Filter Offen, Überfällig, Bezahlt, Entwürfe, Storniert, Importiert anklicken."
+   ],
+   "erwartet": "Die Liste zeigt jeweils nur passende Rechnungen; die Zahl am Filter stimmt mit der Liste überein.",
+   "bild": "04-rechnungen"
+  },
+  {
+   "id": "RE-03",
+   "bereich": "RE",
+   "titel": "Suchen",
+   "schritte": [
+    "Strg+F drücken.",
+    "Nach einer Rechnungsnummer, dann nach einem Kundennamen, dann nach einer Kundennummer suchen."
+   ],
+   "erwartet": "Strg+F setzt den Cursor ins Suchfeld. Die Liste filtert beim Tippen.",
+   "bild": null
+  },
+  {
+   "id": "RE-04",
+   "bereich": "RE",
+   "titel": "Sortieren",
+   "schritte": [
+    "„Sortieren“ öffnen und nach Datum, Nummer, Kunde, Betrag und offenem Betrag sortieren, jeweils auf- und absteigend."
+   ],
+   "erwartet": "Die Reihenfolge ändert sich entsprechend.",
+   "bild": null
+  },
+  {
+   "id": "RE-05",
+   "bereich": "RE",
+   "titel": "Rechnung mit PDF",
+   "schritte": [
+    "Rechnung 2026-002 anklicken."
+   ],
+   "erwartet": "Rechts: Kunde, Positionen, Summe, Zahlungen und das PDF vom Tablet. Teilzahlung und offener Rest stimmen.",
+   "bild": "05-rechnung-detail"
+  },
+  {
+   "id": "RE-06",
+   "bereich": "RE",
+   "titel": "Stornierte Rechnung und Stornorechnung",
+   "schritte": [
+    "Rechnung 2026-003 anklicken.",
+    "„Storniert durch 2026-004“ anklicken."
+   ],
+   "erwartet": "2026-003 ist als storniert markiert; der Link führt zur Stornorechnung 2026-004 mit negativem Betrag und zurück.",
+   "bild": "18-rechnung-storniert"
+  },
+  {
+   "id": "RE-07",
+   "bereich": "RE",
+   "titel": "Importierte Altrechnung",
+   "schritte": [
+    "Die Altrechnung „Alt 2026-17“ anklicken."
+   ],
+   "erwartet": "Hinweis „Vor Kontor geschrieben und nachträglich erfasst“, der Scan wird groß angezeigt.",
+   "bild": "06-altrechnung-scan"
+  },
+  {
+   "id": "RE-08",
+   "bereich": "RE",
+   "titel": "Zum Kunden springen",
+   "schritte": [
+    "In einer Rechnung „Kunde … öffnen“ klicken."
+   ],
+   "erwartet": "Der Kunde öffnet sich mit seinen Rechnungen.",
+   "bild": null
+  },
+  {
+   "id": "RE-09",
+   "bereich": "RE",
+   "titel": "Liste für Excel",
+   "schritte": [
+    "„Liste für Excel“ klicken und speichern.",
+    "Die Datei in Excel bzw. LibreOffice öffnen."
+   ],
+   "erwartet": "Umlaute und Beträge stimmen, Spalten sind getrennt, Entwürfe fehlen.",
+   "bild": null,
+   "braucht": "Excel oder LibreOffice Calc"
+  },
+  {
+   "id": "DOK-01",
+   "bereich": "DOK",
+   "titel": "Drucken",
+   "schritte": [
+    "Eine Rechnung öffnen, „Drucken“ (oder Strg+P).",
+    "Drucker wählen und drucken."
+   ],
+   "erwartet": "Der Druckdialog erscheint; der Ausdruck entspricht dem Tablet-PDF und trägt den Vermerk „Kopie“.",
+   "bild": "05-rechnung-detail",
+   "braucht": "Drucker (oder PDF-Drucker)"
+  },
+  {
+   "id": "DOK-02",
+   "bereich": "DOK",
+   "titel": "Mehrere Rechnungen drucken",
+   "schritte": [
+    "In der Liste bei drei Rechnungen das Häkchen setzen.",
+    "Drucken."
+   ],
+   "erwartet": "Ein einziger Druckdialog; alle drei werden gedruckt.",
+   "bild": null,
+   "braucht": "Drucker (oder PDF-Drucker)"
+  },
+  {
+   "id": "DOK-03",
+   "bereich": "DOK",
+   "titel": "Per E-Mail senden",
+   "schritte": [
+    "Eine Rechnung öffnen und „Per E-Mail senden“ klicken."
+   ],
+   "erwartet": "Windows: das Standard-Mailprogramm öffnet eine neue E-Mail mit dem PDF im Anhang. Linux: Thunderbird (oder das Standard-Mailprogramm, z. B. KMail). Empfänger und Betreff sind vorausgefüllt. Ohne Mailprogramm: Hinweis und der Ordner mit der Datei öffnet sich.",
+   "bild": null,
+   "braucht": "E-Mail-Programm (Thunderbird)"
+  },
+  {
+   "id": "DOK-04",
+   "bereich": "DOK",
+   "titel": "Speichern unter",
+   "schritte": [
+    "„Speichern unter…“ klicken, Ort wählen, speichern.",
+    "Die Datei öffnen."
+   ],
+   "erwartet": "Das PDF ist das unveränderte Original vom Tablet (ohne „Kopie“).",
+   "bild": null
+  },
+  {
+   "id": "DOK-05",
+   "bereich": "DOK",
+   "titel": "E-Rechnung (XML) speichern",
+   "schritte": [
+    "Bei einer E-Rechnung „E-Rechnung (XML) speichern…“ klicken und speichern."
+   ],
+   "erwartet": "Eine XML-Datei mit den Rechnungsdaten wird gespeichert.",
+   "bild": "05-rechnung-detail",
+   "braucht": "Stand mit echten Tablet-PDFs (Build 720)"
+  },
+  {
+   "id": "DOK-06",
+   "bereich": "DOK",
+   "titel": "Lieferschein drucken",
+   "schritte": [
+    "Unter Aufträge den Auftrag mit Lieferschein öffnen und drucken."
+   ],
+   "erwartet": "Der Lieferschein LS-… wird gedruckt.",
+   "bild": "09-auftrag-lieferschein",
+   "braucht": "Drucker (oder PDF-Drucker)"
+  },
+  {
+   "id": "ZA-01",
+   "bereich": "ZA",
+   "titel": "Zahlungsübersicht",
+   "schritte": [
+    "Links „Zahlungen“ wählen."
+   ],
+   "erwartet": "Oben: Eingänge diesen Monat, noch offen, davon überfällig. Darunter die Eingänge, neueste zuerst.",
+   "bild": "07-zahlungen"
+  },
+  {
+   "id": "ZA-02",
+   "bereich": "ZA",
+   "titel": "Offen und überfällig",
+   "schritte": [
+    "Zwischen „Eingänge“, „Offen“ und „Überfällig“ wechseln.",
+    "Eine Zeile anklicken."
+   ],
+   "erwartet": "Überfällige zeigen die Tage seit Fälligkeit; ein Klick öffnet die Rechnung.",
+   "bild": "07-zahlungen"
+  },
+  {
+   "id": "ZA-03",
+   "bereich": "ZA",
+   "titel": "Zahlungen für Excel",
+   "schritte": [
+    "„Liste für Excel“ bei Zahlungen speichern und öffnen."
+   ],
+   "erwartet": "Alle Zahlungen mit Datum, Rechnung, Kunde, Betrag.",
+   "bild": null,
+   "braucht": "Excel oder LibreOffice Calc"
+  },
+  {
+   "id": "AN-01",
+   "bereich": "AN",
+   "titel": "Angebote",
+   "schritte": [
+    "Links „Angebote“ wählen und das Angebot anklicken."
+   ],
+   "erwartet": "Positionen, Summe und das PDF vom Tablet; Drucken und E-Mail funktionieren wie bei Rechnungen.",
+   "bild": "08-angebot"
+  },
+  {
+   "id": "AN-02",
+   "bereich": "AN",
+   "titel": "Aufträge und Lieferschein",
+   "schritte": [
+    "Links „Aufträge“ wählen und den Auftrag anklicken."
+   ],
+   "erwartet": "Positionen, Status und der Lieferschein; Link zur Rechnung, falls vorhanden.",
+   "bild": "09-auftrag-lieferschein"
+  },
+  {
+   "id": "KU-01",
+   "bereich": "KU",
+   "titel": "Kundenliste und Suche",
+   "schritte": [
+    "Links „Kunden“ wählen.",
+    "Nach Name, Ort und Telefonnummer suchen.",
+    "„Sortieren“ nach Name, Nummer und Ort ausprobieren."
+   ],
+   "erwartet": "Die Liste filtert beim Tippen und sortiert wie gewählt.",
+   "bild": "21-kunden-liste"
+  },
+  {
+   "id": "KU-02",
+   "bereich": "KU",
+   "titel": "Kunde im Detail",
+   "schritte": [
+    "Einen Kunden anklicken."
+   ],
+   "erwartet": "Kontaktdaten und alle Rechnungen, Angebote, Aufträge und Zahlungen dieses Kunden; Klick auf eine Rechnung öffnet sie.",
+   "bild": "10-kunde"
+  },
+  {
+   "id": "KU-03",
+   "bereich": "KU",
+   "titel": "Kunden für Excel",
+   "schritte": [
+    "„Liste für Excel“ bei Kunden speichern und öffnen."
+   ],
+   "erwartet": "Alle Kunden mit Nummer, Name, Adresse; Umlaute korrekt.",
+   "bild": null,
+   "braucht": "Excel oder LibreOffice Calc"
+  },
+  {
+   "id": "AR-01",
+   "bereich": "AR",
+   "titel": "Preistabelle",
+   "schritte": [
+    "Links „Artikel & Leistungen“ wählen."
+   ],
+   "erwartet": "Die Preistabelle „Brennholz“ als Raster (Holzart × Lieferart); fehlende Preise als „fehlt“.",
+   "bild": "11-artikel-preistabelle"
+  },
+  {
+   "id": "AR-02",
+   "bereich": "AR",
+   "titel": "Weitere Artikel",
+   "schritte": [
+    "„Weitere Artikel“ anklicken."
+   ],
+   "erwartet": "Artikel außerhalb der Preistabellen mit Preis und Einheit.",
+   "bild": null
+  },
+  {
+   "id": "BE-01",
+   "bereich": "BE",
+   "titel": "Belege",
+   "schritte": [
+    "Links „Belege & Ausgaben“ wählen und einen Beleg anklicken."
+   ],
+   "erwartet": "Das Belegfoto groß, dazu Lieferant, Betrag, Datum, Kategorie. „Speichern unter…“ speichert das Original.",
+   "bild": "12-beleg"
+  },
+  {
+   "id": "BE-02",
+   "bereich": "BE",
+   "titel": "Belegliste und Kontoauszug",
+   "schritte": [
+    "Die Belegliste ansehen; die Monatszeile anklicken."
+   ],
+   "erwartet": "Die Monatszeile zeigt, ob der Kontoauszug vorhanden ist; der Kontoauszug öffnet sich.",
+   "bild": "23-belege-liste"
+  },
+  {
+   "id": "BE-03",
+   "bereich": "BE",
+   "titel": "Empfangene E-Rechnung",
+   "schritte": [
+    "Links „E-Rechnungen“ wählen und die E-Rechnung TEST-RE-4711 anklicken."
+   ],
+   "erwartet": "Lesbar aufbereitet: Lieferant, Positionen, Steuern, Gesamt 416,50 €, IBAN; „Original speichern unter…“ speichert die XML-Datei.",
+   "bild": "13-e-rechnung"
+  },
+  {
+   "id": "ST-01",
+   "bereich": "ST",
+   "titel": "Zeitraum und Prüfung",
+   "schritte": [
+    "Links „Steuerberater“ wählen.",
+    "Zeitraum November 2026 wählen, „Weiter: Prüfen“."
+   ],
+   "erwartet": "Die Prüfung listet fehlende Kontoauszüge, offene Eingangsrechnungen usw. – oder „Alles vollständig“.",
+   "bild": "14-steuerberater"
+  },
+  {
+   "id": "ST-02",
+   "bereich": "ST",
+   "titel": "ZIP speichern",
+   "schritte": [
+    "„Weiter: Speichern“, „ZIP speichern unter…“, speichern.",
+    "Die ZIP-Datei öffnen."
+   ],
+   "erwartet": "Enthält Rechnungsliste, Positionen, Zahlungen, Zusammenfassung, PDFs, Belege, Kontoauszüge, E-Rechnungen (und DATEV, falls am Tablet eingerichtet) – wie der Export vom Tablet.",
+   "bild": null
+  },
+  {
+   "id": "ST-03",
+   "bereich": "ST",
+   "titel": "Export-Protokoll",
+   "schritte": [
+    "„Export-Protokoll dieses PCs“ einblenden."
+   ],
+   "erwartet": "Jeder Druck, jede E-Mail und jedes Speichern aus diesem Test steht mit Uhrzeit drin; die Prüfung meldet das Protokoll als unverändert.",
+   "bild": null
+  },
+  {
+   "id": "AN-SICHT-01",
+   "bereich": "AN-SICHT",
+   "titel": "Schrift besonders gut lesbar",
+   "schritte": [
+    "„Ansicht“ → „Besonders gut lesbar“."
+   ],
+   "erwartet": "Alle Texte wechseln in die gut lesbare Schrift; „Schrift wie am Tablet“ stellt zurück.",
+   "bild": "15-home-gut-lesbar"
+  },
+  {
+   "id": "AN-SICHT-02",
+   "bereich": "AN-SICHT",
+   "titel": "Hilfetexte aus",
+   "schritte": [
+    "„Ansicht“ → „Hilfetexte anzeigen“ ausschalten."
+   ],
+   "erwartet": "Die blauen Hinweiszeilen verschwinden auf allen Seiten.",
+   "bild": "20-ohne-hilfetexte"
+  },
+  {
+   "id": "AN-SICHT-03",
+   "bereich": "AN-SICHT",
+   "titel": "Pfeiltasten",
+   "schritte": [
+    "In Rechnungen, Kunden, Angeboten und Belegen mit ↑ ↓ blättern."
+   ],
+   "erwartet": "Die Auswahl wandert durch die Liste, rechts wechselt die Anzeige; am Ende bleibt sie stehen.",
+   "bild": null
+  },
+  {
+   "id": "AN-SICHT-04",
+   "bereich": "AN-SICHT",
+   "titel": "Fenstergröße und Skalierung",
+   "schritte": [
+    "Fenster verkleinern, vergrößern, auf einen zweiten Bildschirm ziehen.",
+    "Bei 125 %/150 % Anzeigeskalierung ansehen."
+   ],
+   "erwartet": "Nichts wird abgeschnitten oder überlappt; Schrift ist scharf und nicht zu klein. (Linux/KDE: notieren, ob GDK_SCALE nötig war.)",
+   "bild": null
+  },
+  {
+   "id": "AN-SICHT-05",
+   "bereich": "AN-SICHT",
+   "titel": "Dunkles Systemdesign",
+   "schritte": [
+    "Das Betriebssystem auf dunkles Design stellen und Kontor neu starten."
+   ],
+   "erwartet": "Kontor bleibt gut lesbar (helles Design ist gewollt).",
+   "bild": null
+  }
+ ]
+}

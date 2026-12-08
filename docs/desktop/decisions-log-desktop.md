@@ -262,3 +262,27 @@ resolve Ubuntu dependency names). Decision: both of
   `….tar.gz` (any distro, `kontor-installieren.sh`), `….zip` (contains the `.deb`). Embedded BuildInfo 0.2.3 verified
   in all three. Windows 0.2.3 built in the same run, not handed over. Artifact hosts approved so far: sa1, sa19,
   sa30, sa10.
+
+## 08.12.2026 · D-W11 · Test cases, test page with stored results, „Erste Schritte“ (Claas, multiple choice)
+
+- **Test cases** for all of App 1 Büro: `docs/desktop/tests/testfaelle-buero.json` (49 cases, 11 areas, stable IDs
+  like `RE-05`, steps, expected result, screenshot, what a case needs). Source of truth; checked against the code
+  (labels, sort options, help texts). Installation cases were not chosen for now.
+- **Test page = Claude artifact** „Testprotokoll Kontor Büro“ (private to Claas; slug
+  `5b495852-d4d0-4b84-8395-cb11efb7a254`): per case Bestanden/Fehler/Blockiert, note, optional screenshot upload; the
+  tester picks the system (Windows, Manjaro/Arch, Ubuntu/Mint, Fedora, other). Results are stored with the page
+  (`db` collection `ergebnisse`, one document per version × case × system; read view, write interact) – no file to
+  send back. The page shows each case's result from the previous build (red dot on the progress grid = failed last
+  time) and has a „Zusammenfassung kopieren“ fallback. Without storage it falls back to the browser only and says so.
+- **Every build:** `./gradlew -p desktop :buero:test` (screenshots) → `python3 desktop/tools/testseite/erzeugen.py`
+  → republish the page folder `desktop/buero/build/testseite` to the same slug (version + date + screenshots update,
+  results stay). Before building, read the stored results (`db_query` on `ergebnisse`, current version) and fix
+  Fehler/Blockiert first; record the summary in `docs/desktop/tests/ergebnisse-<version>.md`.
+- New screenshot states for the page: 18–24 (cancelled invoice, Stornorechnung, help off, customer list, offers
+  list, receipts list, welcome screen with recent Stände).
+- **„Erste Schritte“** (Claas: now, short): `docs/desktop/handbuch/erste-schritte-buero.html`, rendered with
+  `node desktop/tools/handbuch/pdf.js <out.pdf>` (embeds DM Sans from the app's fonts, current screenshots, version).
+  3 pages: installing per system, getting a Stand, areas, print/mail/save, keys, data, troubleshooting. Marked as
+  test version. To be revised when Level A is closed.
+- Noticed while writing (nit, not fixed yet): at 1366×768 the „E-Rechnung (XML) speichern…“ link in the invoice
+  detail wraps into three lines next to the buttons.
