@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Kontor Verwaltung – Erste Schritte</title>
+<style>
+@page{size:A4;margin:16mm 16mm 18mm}
+body{font:10.5pt/1.5 "DM Sans",Arial,sans-serif;color:#141b2e;margin:0}
+h1{font-size:24pt;line-height:1.1;margin:0 0 4pt;letter-spacing:-.01em}
+.lead{font-size:11.5pt;color:#3d4659;margin:0 0 12pt}
+h2{font-size:14pt;margin:16pt 0 5pt;color:#141c33;break-after:avoid}
+h3{font-size:11pt;margin:9pt 0 3pt;break-after:avoid}
+p,li{margin:0 0 4pt}ul,ol{padding-left:16pt;margin:0 0 6pt}
+img.big{width:62%;display:block;margin-left:auto;margin-right:auto}
+img{width:100%;border:0.5pt solid #ccd2de;border-radius:4pt;margin:4pt 0 2pt}
+.cap{font-size:8.5pt;color:#5b6478;margin:0 0 8pt;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10pt}
+table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:4pt 0 8pt}
+td,th{border-bottom:0.5pt solid #dfe3ec;padding:3pt 4pt;text-align:left;vertical-align:top}
+th{font-weight:700;background:#f2f5fb}
+.box{background:#fff1ef;border-left:3pt solid #e4574a;padding:6pt 9pt;margin:6pt 0 8pt;border-radius:3pt}
+.note{background:#f2f5fb;padding:6pt 9pt;border-radius:3pt;margin:6pt 0}
+kbd{font:9pt "DM Sans",Arial;border:0.5pt solid #b9c1d6;border-radius:3pt;padding:0 3pt;background:#f8f9fc}
+.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2pt solid #141c33;padding-bottom:8pt;margin-bottom:10pt}
+.top img{width:44pt;border:0;margin:0}
+.ver{font-size:9pt;color:#5b6478}
+.pb{break-before:page}
+.fig{margin:0;break-inside:avoid}
+.small{font-size:.9em;color:#555}
+</style></head><body>
+<div class="top"><div><h1>Kontor Verwaltung – Erste Schritte</h1><p class="ver">Version {{VERSION}} für Linux · Vorabversion · Stand {{DATUM}}</p></div><img src="bilder/kontor-icon.png" alt=""></div>
+<p class="lead">Kontor Verwaltung ist das zweite Programm neben Kontor Büro. Hier prüfen und pflegen Sie die Daten vom Tablet am großen Bildschirm: Kunden (auch viele auf einmal), Artikel und Firmeneinstellungen. Alles, was Sie ändern, geht als Änderungsdatei ans Tablet. Das Tablet bleibt das Hauptgerät und prüft jede Angabe.</p>
+
+<div class="box"><b>Vorabversion:</b> Die Tablet-App kann Artikel, Einstellungen und das Zusammenführen von Kunden noch nicht einspielen. Zum Ausprobieren gibt es unter „Änderungen“ den <b>TEST-Tablet-Simulator</b> – nur mit Testdaten (Firmenname beginnt mit „TEST“). <b>Wichtig:</b> Kontor Büro vorher auf 0.3.0-pre3 oder neuer aktualisieren; ältere Büro-Versionen können die neuen Änderungen nicht lesen.</div>
+
+<h2>1. Installieren</h2>
+<table>
+<tr><th style="width:24%">System</th><th>So geht es</th></tr>
+<tr><td>Manjaro / Arch</td><td>Die Datei <b>….pkg.tar.zst</b> doppelklicken – Pamac öffnet sich, „Installieren“ bestätigen. Danach steht „Kontor Verwaltung“ im Startmenü unter „Büro“.</td></tr>
+<tr><td>Ubuntu / Linux Mint</td><td>Die <b>.deb</b>-Datei doppelklicken und in der Softwareverwaltung installieren.</td></tr>
+<tr><td>andere Linux-Systeme</td><td><b>.tar.gz</b> entpacken, im Ordner <b>./kontor-installieren.sh</b> ausführen.</td></tr>
+</table>
+<p>Kontor Büro und Kontor Verwaltung nutzen dieselben Stände auf diesem PC. Ein Stand, den Sie in Büro geöffnet haben, steht in Verwaltung unter „Letzte Stände“.</p>
+
+<h2>2. Prüfen</h2>
+<figure class="fig"><img class="big" src="bilder/V02-pruefen.png" alt=""><p class="cap">Nach dem Öffnen zeigt „Prüfen“, was im Stand einen Blick wert ist.</p></figure>
+<p>„Wichtig“ sollten Sie bald erledigen, Hinweise bei Gelegenheit. Kontor prüft unter anderem: unvollständige Kunden und Entwürfe, PLZ und Ort, E-Mail und Telefon, mögliche doppelte Kunden, Lücken in den Rechnungsnummern, Belege ohne Foto, fehlende Kontoauszüge und das Alter des Stands. Ein Klick auf einen Kunden-Hinweis öffnet genau diese Kunden.</p>
+
+<h2 class="pb">3. Kunden</h2>
+<figure class="fig"><img class="big" src="bilder/V03-kunden.png" alt=""><p class="cap">Kunden anklicken, um mehrere auszuwählen.</p></figure>
+<table>
+<tr><th style="width:24%">Knopf</th><th>Was passiert</th></tr>
+<tr><td>Bearbeiten</td><td>Ein Kunde, dasselbe Formular wie am Tablet (PLZ↔Ort-Prüfung, Entwurf).</td></tr>
+<tr><td>Mehrere ändern…</td><td>Land, Ort, PLZ, Leitweg-ID für alle Ausgewählten setzen oder eine Notiz anhängen. Wer dadurch eine Regel verletzen würde, bleibt unverändert – Kontor sagt, wer.</td></tr>
+<tr><td>Zusammenführen…</td><td>Doppelte Kunden zu einem machen. Angebote, Aufträge und Rechnungsentwürfe gehen auf den Kunden über, der bleibt. Geschriebene Rechnungen bleiben beim Kunden, an den sie gingen – dieser Kunde bleibt dann bestehen.</td></tr>
+<tr><td>CSV importieren…</td><td>Kundenliste aus Excel oder einem alten Programm. Erst eine Vorschau: jede Zeile mit „vollständig“, „als Entwurf“, „doppelt?“ oder „geht nicht“. Kundennummern vergibt das Tablet.</td></tr>
+</table>
+<div class="two"><div><img src="bilder/V06-csv-vorschau.png" alt=""><p class="cap">CSV-Import: Vorschau mit Prüfung jeder Zeile.</p></div><div><img src="bilder/V07-zusammenfuehren.png" alt=""><p class="cap">Zusammenführen: Sie wählen, wer bleibt.</p></div></div>
+
+<h2>4. Artikel und Einstellungen</h2>
+<div class="two"><div><img src="bilder/V09-artikel-bearbeiten.png" alt=""><p class="cap">Artikel: Name, Preis, Einheit, Steuersatz, Warengruppe.</p></div><div><img src="bilder/V10-einstellungen.png" alt=""><p class="cap">Einstellungen: Firma, Steuer & Bank, DATEV.</p></div></div>
+<p>Preistabellen, Rechnungsnummern, die Kleinunternehmer-Regelung und die App-Optionen ändern Sie weiterhin am Tablet – dort hängt mehr daran.</p>
+
+<h2>5. Änderungen ans Tablet geben</h2>
+<ol>
+<li>Bereich „Änderungen“: Hier steht alles, was dieser PC geändert hat – auch aus Kontor Büro. Einzelnes können Sie verwerfen.</li>
+<li>„Als Datei speichern…“ – Kontor speichert eine verschlüsselte Datei (…kaen), mit demselben Passwort wie der Stand.</li>
+<li>Die Datei zum Tablet bringen und dort einspielen (Optionen → PC → „Änderungen vom PC übernehmen“ – sobald die Tablet-App das kann).</li>
+<li>Am Tablet einen neuen Stand bereitstellen und am PC öffnen. Was das Tablet übernommen hat, verschwindet aus „Änderungen“; wo am Tablet inzwischen anders geändert wurde, sagt Kontor Bescheid.</li>
+</ol>
+<figure class="fig"><img class="big" src="bilder/V13-simulator.png" alt=""><p class="cap">TEST-Tablet-Simulator: zeigt, was das Tablet mit jeder Änderung tun würde.</p></figure>
+
+<h2>6. Geräte</h2>
+<p>Unter „Geräte“ steht, wer mit diesem Tablet arbeitet, und welches Gerät für welchen Bereich das Hauptgerät ist (heute immer das Tablet). Die Liste kommt mit dem Stand vom Tablet.</p>
+<p class="small">Ihre Daten bleiben auf Ihren Geräten – kein Konto, keine Cloud. Offene Änderungen sind auf dem PC mit dem Passwort Ihrer Datensicherung verschlüsselt.</p>
+</body></html>
