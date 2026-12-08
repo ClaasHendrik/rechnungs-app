@@ -122,7 +122,8 @@ class VState(val store: StandStore = StandStore(), private val fixedNow: LocalDa
         pendingLocked = false; simRun = null; editCustomer = null; editProduct = null; bulkEdit = false; mergeDialog = false; importPreview = null
         selected = emptySet(); focus = null
         val cs = try { ChangeSession(s, PendingStore(store.home, password), pcDeviceId) }
-            catch (e: PendingStore.Locked) { pendingLocked = true; null } catch (e: Exception) { null }
+            catch (e: PendingStore.Locked) { pendingLocked = true; null }
+            catch (e: PendingStore.Unreadable) { message = e.message; null } catch (e: Exception) { null }
         session = cs
         val notes = mutableListOf<String>()
         if (cs != null) {

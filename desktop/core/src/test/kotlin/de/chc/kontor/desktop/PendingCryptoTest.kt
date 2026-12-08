@@ -73,6 +73,18 @@ class PendingCryptoTest {
         assertNull(s.pending.record(Entity.CUSTOMER, 2))
     }
 
+    /** Changes written by a newer Kontor are refused, never read as "nothing pending" and overwritten. */
+    @Test fun newerStoreIsRefusedNotOverwritten() {
+        val store = PendingStore(home, null)
+        val s = ChangeSession(stand, store, "pc-0000test")
+        s.edit(de.chc.kontor.desktop.changes.Entity.CUSTOMER, 2, mapOf("phone" to "0000"))
+        val f = File(dir, PendingStore.LEGACY_FILE)
+        f.writeText(org.json.JSONObject(f.readText()).put("storeVersion", PendingStore.STORE_VERSION + 1).toString())
+        val before = f.readText()
+        kotlin.test.assertFailsWith<PendingStore.Unreadable> { ChangeSession(stand, PendingStore(home, null), "pc-0000test") }
+        kotlin.test.assertEquals(before, f.readText())
+    }
+
     /** Büro and Verwaltung open at the same time: both write into the same store, nothing gets lost. */
     @Test fun twoAppsShareOneStore() {
         val buero = ChangeSession(stand, PendingStore(home, pw), "pc-crypt")

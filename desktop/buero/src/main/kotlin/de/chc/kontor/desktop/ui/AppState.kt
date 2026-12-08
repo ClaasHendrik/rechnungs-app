@@ -231,6 +231,8 @@ class AppState(
             ChangeSession(s, PendingStore(store.home, password), pcDeviceId)
         } catch (e: PendingStore.Locked) {
             pendingLocked = true; null
+        } catch (e: PendingStore.Unreadable) {
+            message = e.message; null
         } catch (e: Exception) { null }
         session = cs
         val notes = mutableListOf<String>()

@@ -108,6 +108,13 @@ class PendingStore(val home: File, private val password: String? = null) {
     /** The open changes are locked with another password (the backup password was changed on the tablet). */
     class Locked : Exception("Die offenen Änderungen sind mit einem anderen Passwort gesichert.")
 
+    /**
+     * The open changes exist but cannot be read (written by a newer Kontor, or damaged). Never treated as "nothing
+     * pending": that would let the next save overwrite them (an older Büro next to a newer Verwaltung, D-W16).
+     */
+    class Unreadable : Exception("Die offenen Änderungen stammen aus einer neueren Kontor-Version oder sind beschädigt. " +
+        "Bitte aktualisieren Sie Kontor Büro und Kontor Verwaltung auf diesem PC.")
+
     private fun dir(tabletKey: String) = File(home, "Aenderungen/" + tabletKey.replace(Regex("[^A-Za-z0-9_.-]"), "_")).apply { mkdirs() }
     fun filesDir(tabletKey: String) = File(dir(tabletKey), "dateien").apply { mkdirs() }
 
@@ -164,8 +171,8 @@ class PendingStore(val home: File, private val password: String? = null) {
         if (enc.exists() && k == null) throw Locked()   // never overwrite sealed changes from an unencrypted Stand
         val p = when {
             enc.exists() -> runCatching { fromJson(JSONObject(String(open(k, enc.readBytes()), Charsets.UTF_8))) }
-                .getOrElse { if (it is Locked) throw it; null }
-            plain.exists() -> runCatching { fromJson(JSONObject(plain.readText())) }.getOrNull()
+                .getOrElse { if (it is Locked) throw it; throw Unreadable() }
+            plain.exists() -> runCatching { fromJson(JSONObject(plain.readText())) }.getOrElse { throw Unreadable() }
             else -> null
         } ?: return null
         if (k != null && plain.exists()) {   // migrate pre1 plain files
@@ -205,7 +212,10 @@ class PendingStore(val home: File, private val password: String? = null) {
 
         fun newCid() = UUID.randomUUID().toString()
 
-        fun toJson(p: Pending): JSONObject = JSONObject()
+        /** 2 = format-v2 entities (product, settings) and merges. A reader refuses a higher one ([Unreadable]). */
+        const val STORE_VERSION = 2
+
+        fun toJson(p: Pending): JSONObject = JSONObject().put("storeVersion", STORE_VERSION)
             .put("base", JSONObject().put("createdAt", p.base.createdAt).put("tabletDeviceId", p.base.tabletDeviceId)
                 .put("deviceLabel", p.base.deviceLabel).put("dbVersion", p.base.dbVersion))
             .put("records", JSONArray(p.records.map { r ->
@@ -225,6 +235,7 @@ class PendingStore(val home: File, private val password: String? = null) {
         private fun JSONObject.value(k: String): Any? = if (!has(k) || isNull(k)) null else get(k)
 
         fun fromJson(o: JSONObject): Pending {
+            if (o.optInt("storeVersion", 1) > STORE_VERSION) throw Unreadable()
             val b = o.getJSONObject("base")
             val recs = o.optJSONArray("records") ?: JSONArray()
             return Pending(
