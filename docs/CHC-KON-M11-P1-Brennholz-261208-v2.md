@@ -1,6 +1,8 @@
 # CHC-KON-M11-P1-Brennholz – package P1 „Brennholz & Heizmaterial“, complete
 
-Status: 08.12.2026, v1 · Basis: CHC-KON-M11-IndustryPackages v3, CHC-KON-M11-UseCases v1, app code 0.6.2 (branch state 08.12.) · From: Claude · **Specs only, no screens.**
+Status: 08.12.2026, v2 · Basis: CHC-KON-M11-IndustryPackages v3, CHC-KON-M11-UseCases v1, app code 0.6.2 (branch state 08.12.) · From: Claude · **Specs only, no screens.**
+
+**Changes v1 → v2 (Claas, 08.12.):** delivery is a separate item with four flat-rate tiers, no km billing (F3); general terms (F4); default unit Ster; Stapeln as flat fee; app gaps F2, F6, F12 go on the main-app list; setup questions and verification record adopted for all packages (alternatives recorded in section 0a). New finding F13 (price table needs two dimensions).
 
 **Purpose:** P1 written out in all parts, as the test of whether the package structure is complete before P2 and P6 are written. Section 0 lists what this exercise found; the parts follow in Claas's priority order (08.12.):
 
@@ -23,8 +25,8 @@ Status: 08.12.2026, v1 · Basis: CHC-KON-M11-IndustryPackages v3, CHC-KON-M11-Us
 |---|---|---|---|
 | F1 | **Unit „Stunde“ is missing** from the v3 unit list, but the item „Sägen vor Ort“ is billed per hour | parts 2/4 | Add „Stunde“ (done in part 2 below) |
 | F2 | **The app has no product category field.** Product = name, unit, price, VAT rate, attributes. The „Kategorien“ in the app are attribute categories (Holzart …), not catalogue categories | part 5 | Main-app gap: a category field on Product (small migration). Until then, part 5 cannot be loaded |
-| F3 | **Delivery is counted twice.** The price table has „Lieferart: geliefert“ with its own price, and the items include „Lieferung bis 20 km (pauschal)“ | parts 3/4 | Rule: the „geliefert“ price includes delivery within the base radius; the separate items are only „Lieferung je weiterer km“ and „Anfahrt“ for services. **Decision for Claas** |
-| F4 | **Terms differ between v3 and the app.** v3: frisch / luftgetrocknet / kammergetrocknet, Nadelholz, Mischholz, ab Hof / geliefert. App seed (Steven): ofenfertig (trocken) / lagernd (anhin) / frisch (grün), Fichte/Kiefer, Abholung / Lieferung, plus „Stücklänge“ | parts 3/4 | The package uses the neutral v3 terms; Steven keeps his own. The button „Beispielkategorien für Brennholz laden“ is replaced by the package (it still creates „Stücklänge“, which v3 decided against). **Decision for Claas** |
+| F3 | **Delivery is counted twice.** The price table has „Lieferart: geliefert“ with its own price, and the items include „Lieferung bis 20 km (pauschal)“ | parts 3/4 | **Decided (Claas, 08.12.):** delivery is a separate item with four flat-rate tiers (Stufe 1–4), no km billing. The price table has no Lieferart dimension any more |
+| F4 | **Terms differ between v3 and the app.** v3: frisch / luftgetrocknet / kammergetrocknet, Nadelholz, Mischholz, ab Hof / geliefert. App seed (Steven): ofenfertig (trocken) / lagernd (anhin) / frisch (grün), Fichte/Kiefer, Abholung / Lieferung, plus „Stücklänge“ | parts 3/4 | **Decided (Claas, 08.12.):** as general as possible – neutral terms; Steven keeps his own. The package replaces the button „Beispielkategorien für Brennholz laden“ |
 | F5 | **Mixed payment (part cash, rest transfer) has no proper payment type.** Zahlungsart is one value per invoice (Überweisung / Bar / Sonstiges) and is printed | guide P1-04 | Short term: the guide uses „Bar“ and records the transfer as a second payment. Later: payment type per payment, not per invoice |
 | F6 | **Practice products are not removed** by „Übungsdaten löschen“ (only invoices, payments and TEST customers) | part 17 | Practice products get the prefix „TEST“ and PracticeData removes them too (small change) |
 | F7 | **Part 8 is a questionnaire, not a list of defaults.** Whether VAT applies at all depends on the KU answer, and which items are offered depends on what the business sells | part 8 | Part 8 becomes „Einrichtungsfragen“: question → effect (see 8.1) |
@@ -32,9 +34,34 @@ Status: 08.12.2026, v1 · Basis: CHC-KON-M11-IndustryPackages v3, CHC-KON-M11-Us
 | F9 | **No place for the invoice layout.** Firewood sellers often want the paper-form style (Formular-Layout), which the app has | part 6 | Part 6 also names the default layout |
 | F10 | **No record of who verified what.** Trust depends on it, and packages will be updated when the law changes | part 1 | Identity carries a verification record and a „Rechtsstand“ date (see part 1) |
 | F11 | **M8 Einkauf & Bezugsquellen is missing** from the P1 module suggestions, although ModuleProfiles v7 names G01 as a strong M8 group | part 10 | Added (provisional part 10) |
-| F12 | **Bulk price change is missing** in the app. Guide P1-05 today means editing up to 36 entries one by one | guide P1-05 | Confirms bulk price change as a main-app gap before P1 is published |
+| F12 | **Bulk price change is missing** in the app. Guide P1-05 today means editing every entry one by one | guide P1-05 | **Decided:** main-app gap, before P1 is published |
+| F13 | **The app's price table needs exactly three dimensions** („Für die Preismatrix braucht jede der drei Listen mindestens einen Eintrag“). Without Lieferart, P1 has two (Holzart × Trocknungsgrad) | part 3 | Main-app gap: price table with 1–3 dimensions (fits the 0.7 spec „max. 3 properties“). **New** |
 
-**Overall answer to "is the package comprehensive?":** the 13 parts cover the content well. What was missing is (a) the setup logic (F7, F8), (b) maintenance data (F10), and (c) content beyond guides (story, glossary, FAQ, practice data → parts 14–17). Three findings are app gaps that block loading P1 completely: F2 (category field), F12 (bulk price change), F6 (practice products). F3 and F4 are content decisions.
+**Overall answer to "is the package comprehensive?":** the 13 parts cover the content well. What was missing is (a) the setup logic (F7, F8), (b) maintenance data (F10), and (c) content beyond guides (story, glossary, FAQ, practice data → parts 14–17). Four findings are app gaps that block loading P1 completely: F2 (category field), F6 (practice products), F12 (bulk price change), F13 (two-dimension price table) – all on the main-app list (Claas, 08.12.). F3 and F4 are decided.
+
+## 0a. Alternatives to the two adopted rules (recorded for later review)
+
+Adopted (Claas, 08.12.): **setup questions** for part 8 and a **verification record** in part 1, for all packages. The alternatives considered:
+
+**Setup logic (how VAT/legal defaults reach the user):**
+
+| Option | How | For | Against |
+|---|---|---|---|
+| **A. Setup questions** (adopted) | 3–5 questions when the package loads; answers set the defaults | User decides consciously; wrong VAT default impossible without a "yes" | One more screen at first start |
+| B. Review page | All defaults on one page, pre-filled, „Übernehmen“ | Fastest start | Users tap „Übernehmen“ without reading – the risk Claas named |
+| C. Just-in-time | No setup; the app asks when it first matters (KU at the first invoice, rate at the first non-KU line) | Nothing before the first use | Questions come in the middle of work (e.g. on the phone with a customer) |
+| D. Package variants | Separate files, e.g. „Brennholz – Kleinunternehmer“ and „Brennholz – mit Umsatzsteuer“ | No logic in the package | Double maintenance; wrong file = wrong VAT for everything |
+
+**Verification record (where the proof of the expert check lives):**
+
+| Option | How | For | Against |
+|---|---|---|---|
+| **A. In the package file** (adopted) | Per verify item: checked by (role), date, source; plus „Rechtsstand“ shown to users | Travels with the package; updates are traceable | File gets longer; names of experts in a shipped file (consent needed) |
+| B. Separate register | Internal list per package version (KB/Drive); package carries only „Rechtsstand“ | Expert names stay internal | Can drift from the file; not visible in the app |
+| C. Public statement | Users see „Geprüft von Steuerberater … am …“ | Strongest trust signal | Needs the expert's consent; liability questions for the expert; must be renewed on every change |
+| D. Nothing in the package | Only internal docs | Least effort | No way to tell in the app whether a package is current |
+
+Recommendation inside A: record **roles** in the file („Steuerberater“, „Fachanwalt“), keep names in the internal register (B), and decide C only with the experts' consent.
 
 ---
 
@@ -47,7 +74,7 @@ Status: 08.12.2026, v1 · Basis: CHC-KON-M11-IndustryPackages v3, CHC-KON-M11-Us
 | Q1 | „Sind Sie Kleinunternehmer nach § 19 UStG (keine Umsatzsteuer auf Ihren Rechnungen)?“ | Ja → switch „Kleinunternehmer (§19 UStG)“ on; VAT rates per item are ignored; § 19 note printed. Nein → Q2 | **No default** – the user must answer. Help text: „Wenn Sie unsicher sind: Ihre Steuerberatung weiß es. Sie können das später unter Optionen ändern.“ |
 | Q2 | (only if Nein) „Bitte prüfen Sie die vorgeschlagenen Steuersätze.“ → list from 8.2 | User confirms or changes each rate | From 8.2, **only verified values** |
 | Q3 | „Was verkaufen Sie außer Brennholz?“ (several) – Anzündholz · Holzbriketts · Holzpellets · Dienstleistungen vor Ort (Sägen, Stapeln) | Hides items of part 4 that are not ticked | Anzündholz and Dienstleistungen ticked |
-| Q4 | „Liefern Sie aus?“ | Nein → hide Lieferart „geliefert“ and the km item | Ja |
+| Q4 | „Liefern Sie aus?“ | Ja → show the four delivery tiers (Lieferung Stufe 1–4), names and prices set by the user. Nein → hide them | Ja |
 | Q5 | „Wie bezahlen Ihre Kunden meistens?“ – bar bei Lieferung · Überweisung | Default Zahlungsart and payment term (part 9) | bar bei Lieferung |
 
 ### 8.2 VAT rate per item group (only relevant if Q1 = Nein) – **all verify, expert input**
@@ -56,10 +83,10 @@ The package proposes no rate until the experts answer. Until then, the field sho
 
 | Group | Items | Expert question | Pointer |
 |---|---|---|---|
-| V1 Brennholz | Scheitholz/Brennholz of all types, ab Hof and geliefert | Reduced or regular rate **today**? Has the treatment of firewood changed in recent years (EU VAT directive 2022/542 allows phasing out reduced rates for wood)? From which date? | § 12 Abs. 2 Nr. 1 UStG, Anlage 2 (wood entry) |
+| V1 Brennholz | Scheitholz/Brennholz of all types | Reduced or regular rate **today**? Has the treatment of firewood changed in recent years (EU VAT directive 2022/542 allows phasing out reduced rates for wood)? From which date? | § 12 Abs. 2 Nr. 1 UStG, Anlage 2 (wood entry) |
 | V2 Anzündholz | Sack Anzündholz | Same rate as V1? | as V1 |
 | V3 Holzbriketts, Holzpellets | Paket, Palette, Sack | Same as V1 or different? (Claude's memory: the treatment of pellets/briquettes may differ from logs. **Not used without verification.**) | as V1 |
-| V4 Lieferung | km beyond the base radius | Ancillary to the delivery of wood (shares its rate) or separate (regular rate)? | UStAE on ancillary services (Nebenleistung) |
+| V4 Lieferung | Lieferung Stufe 1–4 (flat rate) | Ancillary to the delivery of wood (shares its rate) or separate (regular rate)? Does it matter that it is a separate line on the invoice? | UStAE on ancillary services (Nebenleistung) |
 | V5 Dienstleistungen | Sägen vor Ort, Stapeln | Separate service at the regular rate, or ancillary to the wood delivery when sold together? | as V4 |
 | V6 Palettenpfand (optional, see part 4) | Pfand Europalette | Deposit: part of the price, or a separate non-taxable item? | UStAE on Pfand |
 
@@ -111,19 +138,18 @@ Before the first invoice is finalized, the package checks the business data and 
 
 | Unit | Short form on invoice | In list | Note |
 |---|---|---|---|
-| Raummeter | rm | yes | **default unit for firewood** pending L1 |
-| Ster | Ster | yes | traditional synonym of Raummeter; kept because customers say it; if L1 says "not alone" → hidden |
+| Ster | Ster | yes | **default unit for firewood** (Claas, 08.12.); expert item 9 still checks whether „Ster“ may stand alone – if not, printed as „Ster (rm)“ |
+| Raummeter | rm | yes | synonym of Ster |
 | Schüttraummeter | srm | yes | loose wood |
 | Festmeter | fm | yes | mainly when buying from forestry (M8) |
 | Sack | Sack | yes | Anzündholz, pellets |
 | Paket | Paket | yes | **new** – briquettes are sold per pack |
 | Palette | Palette | yes | |
 | Stunde | Std. | yes | **new (F1)** – Sägen vor Ort |
-| km | km | yes | |
 | pauschal | pauschal | yes | |
 | Stück | Stück | yes | app standard |
 
-Decision for Claas: Raummeter or Ster as the default unit (the app currently uses „Ster“).
+Default unit: **Ster** (decided, Claas, 08.12.; matches the app). „km“ removed – no km billing in P1.
 
 ## Part 5 · Categories
 
@@ -131,7 +157,7 @@ Decision for Claas: Raummeter or Ster as the default unit (the app currently use
 |---|---|
 | Brennholz | all price-table entries |
 | Anzünden & Briketts | Anzündholz, Holzbriketts, Holzpellets |
-| Lieferung | km beyond the base radius, Anfahrt |
+| Lieferung | Lieferung Stufe 1–4 |
 | Dienstleistung | Sägen vor Ort, Stapeln |
 
 v3 named „Zubehör“; „Anzünden & Briketts“ is clearer for the user (proposal). **Blocked by F2** (no category field on products yet).
@@ -140,17 +166,20 @@ v3 named „Zubehör“; „Anzünden & Briketts“ is clearer for the user (pro
 
 | Item (Bezeichnung) | Unit | Category | VAT group | Shown if (Q) | Note |
 |---|---|---|---|---|---|
-| Brennholz (price table) | rm | Brennholz | V1 | always | from part 3 |
+| Brennholz (price table) | Ster | Brennholz | V1 | always | from part 3 |
 | Anzündholz | Sack | Anzünden & Briketts | V2 | Q3 Anzündholz | Beschreibung: „ca. {x} l“ (user fills in) |
 | Holzbriketts | Paket | Anzünden & Briketts | V3 | Q3 Briketts | |
 | Holzbriketts | Palette | Anzünden & Briketts | V3 | Q3 Briketts | |
 | Holzpellets | Sack | Anzünden & Briketts | V3 | Q3 Pellets | **new** – the package is called „Heizmaterial“ |
-| Lieferung je weiterer km | km | Lieferung | V4 | Q4 Ja | beyond the radius included in „geliefert“ (F3) |
+| Lieferung Stufe 1 | pauschal | Lieferung | V4 | Q4 Ja | four flat-rate tiers (F3, decided); the user names them, e.g. „Lieferung bis 5 km“; Beschreibung suggests „Ort/Gebiet“ |
+| Lieferung Stufe 2 | pauschal | Lieferung | V4 | Q4 Ja | |
+| Lieferung Stufe 3 | pauschal | Lieferung | V4 | Q4 Ja | |
+| Lieferung Stufe 4 | pauschal | Lieferung | V4 | Q4 Ja | |
 | Sägen vor Ort | Stunde | Dienstleistung | V5 | Q3 Dienstleistungen | |
-| Stapeln beim Kunden | rm | Dienstleistung | V5 | Q3 Dienstleistungen | **changed** from „pauschal“ to „rm“: the effort grows with the quantity. Both possible; decision for Claas |
+| Stapeln beim Kunden | pauschal | Dienstleistung | V5 | Q3 Dienstleistungen | flat fee (decided, Claas, 08.12.) |
 | Palettenpfand (optional) | Stück | Lieferung | V6 | off by default | only after V6 is answered |
 
-Removed compared with v3 (F3): „Lieferung bis 20 km (pauschal)“ – it is part of the „geliefert“ price.
+Changed compared with v3 (F3): „Lieferung bis 20 km“ and „Lieferung je weiterer km“ are replaced by four flat-rate tiers; no km billing.
 
 ---
 
@@ -206,12 +235,13 @@ Recordable today with the current price table („Preismatrix“).
 2. **Basisdaten ändern** antippen.
 3. Unter „Preismatrix“: **Holzarten** antippen. Die Liste zeigt die Holzarten des Pakets.
 4. Eine Holzart, die Sie nicht verkaufen, löschen; eine fehlende über **Neuer Eintrag** → **Hinzufügen** ergänzen.
-5. Mit **Zurück** zur Übersicht. Die Karte zeigt jetzt z. B. „6 × 3 × 2 = 36 Kombinationen“ und rot „Noch ohne Preis: 36“.
+5. Mit **Zurück** zur Übersicht. Die Karte zeigt jetzt z. B. „6 × 3 = 18 Kombinationen“ und rot „Noch ohne Preis: 18“. (Needs F13; today the app still asks for a third list.)
 6. **Preise unter Produkte eintragen** antippen.
-7. Einen Eintrag ohne Preis antippen, z. B. „Buche, luftgetrocknet, geliefert“.
+7. Einen Eintrag ohne Preis antippen, z. B. „Buche, luftgetrocknet“.
 8. Als Kleinunternehmer **Netto** lassen (es gibt keine Steuer). Sonst wählen: **Brutto** = Endpreis für den Kunden.
 9. Preis eintragen und **Speichern**.
 10. Wiederholen, bis „Noch ohne Preis“ verschwindet.
+11. Die vier Lieferstufen: unter **Produkte** „Lieferung Stufe 1“ antippen, Namen anpassen (z. B. „Lieferung bis 5 km“), Preis eintragen, **Speichern**. Für Stufe 2–4 wiederholen.
 
 Tip at the end: „Preise, die Sie hier ändern, gelten nur für neue Rechnungen. Fertige Rechnungen bleiben, wie sie sind.“
 
@@ -221,8 +251,9 @@ Without M1, the order is a **draft invoice**. With M1, the same guide continues 
 
 1. Leiste links: **Rechnungen**, dann **Neue Rechnung** (Plus).
 2. Feld **Kunde** antippen. Bekannte Anrufer wählen Sie aus der Liste. Neue Anrufer legen Sie direkt hier an (Name und **Telefon** genügen fürs Erste).
-3. **Aus Katalog** antippen → „Buche, luftgetrocknet, geliefert“ wählen.
-4. **Menge**: „2“ eingeben (Raummeter).
+3. **Aus Katalog** antippen → „Buche, luftgetrocknet“ wählen.
+4. **Menge**: „2“ eingeben (Ster).
+4a. Noch einmal **Aus Katalog** → die passende Lieferstufe wählen, z. B. „Lieferung Stufe 2“. Und **Aus Katalog** → „Anzündholz“, Menge 1.
 5. Liefert die Kundin an eine andere Adresse (z. B. Ferienhaus): **Abweichende Lieferadresse** einschalten und ausfüllen.
 6. **Leistungsdatum**: den vereinbarten Liefertag wählen.
 7. **Notizen (intern, nicht gedruckt)**: z. B. „Sa. vormittags, Einfahrt hinten“.
@@ -237,7 +268,7 @@ Without M1, the order is a **draft invoice**. With M1, the same guide continues 
 4. Unter „Zahlung“, **Zahlungsart**: **Bar** antippen.
 5. **Rechnung abschließen (Nummer vergeben)**, dann im Dialog **Abschließen**.
 6. Die fertige Rechnung öffnet sich. **+ Zahlung erfassen** antippen.
-7. Der offene Betrag (216,00 €) ist schon eingetragen. Bei **Notiz** „bar“ eintragen, **Speichern**.
+7. Der offene Betrag (211,00 €) ist schon eingetragen. Bei **Notiz** „bar“ eintragen, **Speichern**.
 8. Ergebnis: „Vollständig bezahlt“.
 9. Rechnung übergeben: **Drucken**, oder über **Weitere Aktionen** (⋮) **Als PDF speichern** bzw. **Per E-Mail senden**.
 
@@ -249,9 +280,9 @@ Starting point: the delivery from P1-03, but the customer only pays 100 € in c
 
 1. Rechnung abschließen wie in P1-03, Schritte 1–5 (**Zahlungsart: Bar**, see F5).
 2. **+ Zahlung erfassen**: den vorgeschlagenen Betrag mit „100“ überschreiben, **Notiz** „bar“, **Speichern**.
-3. In der Liste **Rechnungen** zeigt die Rechnung jetzt den offenen Rest (116,00 €).
+3. In der Liste **Rechnungen** zeigt die Rechnung jetzt den offenen Rest (111,00 €).
 4. Eine Woche später kommt die Überweisung: Rechnung öffnen, **+ Zahlung erfassen**.
-5. Der Rest (116,00 €) ist schon eingetragen. **Datum** auf den Tag des Zahlungseingangs setzen, **Notiz** „Überweisung“, **Speichern**.
+5. Der Rest (111,00 €) ist schon eingetragen. **Datum** auf den Tag des Zahlungseingangs setzen, **Notiz** „Überweisung“, **Speichern**.
 6. Ergebnis: „Vollständig bezahlt“.
 
 ### P1-05 „Preise zum Saisonstart erhöhen“ – needs bulk price change (F12)
@@ -259,16 +290,16 @@ Starting point: the delivery from P1-03, but the customer only pays 100 € in c
 **Today (one by one):**
 
 1. Leiste links: **Produkte**.
-2. „Buche, luftgetrocknet, geliefert“ antippen.
-3. Preis von 105 auf 110 ändern, **Speichern**.
+2. „Buche, luftgetrocknet“ antippen.
+3. Preis von 90 auf 95 ändern, **Speichern**.
 4. Für jeden Eintrag wiederholen.
 5. Kontrolle: Eine alte Rechnung öffnen – dort steht weiter der alte Preis. Fertige Rechnungen ändern sich nie.
 
-**With the bulk feature (target):** Produkte → „Alle Preise ändern“ → „+ 5 %“ or „+ 5 €“ per rm → choose groups (e.g. only Buche) → preview old/new → Übernehmen. Steps are written when the feature exists. **P1 should not be published with the one-by-one version** (36 entries).
+**With the bulk feature (target):** Produkte → „Alle Preise ändern“ → „+ 5 %“ or „+ 5 €“ per Ster → choose groups (e.g. only Buche) → preview old/new → Übernehmen. Steps are written when the feature exists. **P1 is not published with the one-by-one version** (18 wood entries + 4 delivery tiers + items; decided as main-app gap).
 
 ### Checklists (guides without screenshots)
 
-- **„Vor dem Saisonstart“:** Preise prüfen (P1-05) · Lieferradius und km-Preis prüfen · Kleinunternehmer-Status prüfen (Optionen) · Datensicherung machen.
+- **„Vor dem Saisonstart“:** Preise prüfen (P1-05) · Lieferstufen und ihre Preise prüfen · Kleinunternehmer-Status prüfen (Optionen) · Datensicherung machen.
 - **„Nach jedem Liefertag“:** alle Entwürfe des Tages abschließen · Barzahlungen eintragen · offene Rechnungen ansehen.
 - **„Zum Jahresende“:** Export für den Steuerberater · Umsatz des Jahres ansehen (Kleinunternehmer-Grenze) · Datensicherung.
 
@@ -276,9 +307,9 @@ Starting point: the delivery from P1-03, but the customer only pays 100 € in c
 
 | TC | Covers | Steps | Expected |
 |---|---|---|---|
-| P1-TC1 | P1-02 + P1-03 | Draft: 2 rm Buche luftgetrocknet geliefert (105,00) + 1 Sack Anzündholz (6,00); finalize with Bar; payment = suggestion | Total 216,00 €; note „Gemäß § 19 Abs. 1 UStG …“; number YYYY-001; „Vollständig bezahlt“ |
-| P1-TC2 | P1-04 | Same invoice; payment 100,00 „bar“; then 116,00 „Überweisung“ | After 1st payment: open 116,00 €; after 2nd: „Vollständig bezahlt“; 3rd payment of 10 € → overpayment warning |
-| P1-TC3 | P1-05 | Invoice from TC1 finalized; change Buche luftgetrocknet geliefert to 110,00; new draft with 2 rm | Old invoice still 210,00 € for the wood line; new draft 220,00 € |
+| P1-TC1 | P1-02 + P1-03 | Draft: 2 Ster Buche luftgetrocknet (90,00) + Lieferung Stufe 2 (25,00) + 1 Sack Anzündholz (6,00); finalize with Bar; payment = suggestion | Total 211,00 €; note „Gemäß § 19 Abs. 1 UStG …“; number YYYY-001; „Vollständig bezahlt“ |
+| P1-TC2 | P1-04 | Same invoice; payment 100,00 „bar“; then 111,00 „Überweisung“ | After 1st payment: open 111,00 €; after 2nd: „Vollständig bezahlt“; 3rd payment of 10 € → overpayment warning |
+| P1-TC3 | P1-05 | Invoice from TC1 finalized; change Buche luftgetrocknet to 95,00; new draft with 2 Ster | Old invoice still 180,00 € for the wood line; new draft 190,00 € |
 
 Variant to add after 8.2 is verified: **P1-TC4** with KU off and two VAT groups on one invoice (wood + briquettes, if their rates differ).
 
@@ -288,22 +319,23 @@ Variant to add after 8.2 is verified: **P1-TC4** with KU off and two VAT groups 
 
 **„So arbeitet ein Brennholzhandel mit der App“** (German, for package selection and the website):
 
-> Im September klingelt das Telefon: Frau Beispiel möchte zwei Raummeter Buche, geliefert. Noch während des Gesprächs legen Sie in der App einen Entwurf an – Kunde, Holz, Menge, Liefertag. Am Samstag laden Sie auf, liefern, und Frau Beispiel zahlt die Hälfte bar. Sie schließen die Rechnung direkt im Hof ab und tragen die Barzahlung ein. Den Rest überweist sie in der Woche darauf; ein Tipp, und die Rechnung ist bezahlt. Vor der nächsten Saison passen Sie Ihre Preise an – alte Rechnungen bleiben dabei unverändert.
+> Im September klingelt das Telefon: Frau Beispiel möchte zwei Ster Buche, geliefert. Noch während des Gesprächs legen Sie in der App einen Entwurf an – Kunde, Holz, Menge, Lieferstufe, Liefertag. Am Samstag laden Sie auf, liefern, und Frau Beispiel zahlt die Hälfte bar. Sie schließen die Rechnung direkt im Hof ab und tragen die Barzahlung ein. Den Rest überweist sie in der Woche darauf; ein Tipp, und die Rechnung ist bezahlt. Vor der nächsten Saison passen Sie Ihre Preise an – alte Rechnungen bleiben dabei unverändert.
 
 ## Part 15 · Glossary (new)
 
 | Begriff | Erklärung (German, as shown) | Status |
 |---|---|---|
-| Raummeter (rm) | 1 m³ geschichtetes Holz einschließlich Zwischenräumen. | free (unit name: L1) |
-| Ster | Alte Bezeichnung für Raummeter. | **verify** (L1) |
+| Ster | 1 m³ geschichtetes Holz einschließlich Zwischenräumen; gleichbedeutend mit Raummeter (rm). | **verify** (L1) |
+| gesetzter / geschütteter Ster | Gesetzt = von Hand geschichtet, geschüttet = lose abgekippt. Ein geschütteter Ster braucht für dieselbe Holzmenge etwas mehr Platz. | free; **open:** whether to ship a number, see below |
 | Schüttraummeter (srm) | 1 m³ lose geschüttetes Holz. | free |
 | Festmeter (fm) | 1 m³ feste Holzmasse ohne Zwischenräume – so wird im Wald gemessen. | free |
-| Umrechnung (Richtwert) | 1 fm ≈ 1,4 rm ≈ 2 bis 2,5 srm (je nach Scheitlänge). Nur zur Orientierung, die App rechnet nicht um. | free (Richtwert, clearly labelled) |
 | frisch / luftgetrocknet / kammergetrocknet | Trocknungsgrad des Holzes; bestimmt den Preis. | free |
 | ofenfertig | Trocken genug zum Verbrennen. Ob und wie Sie das angeben, siehe FAQ. | **verify** (L2) |
 | Leistungsdatum | Der Tag der Lieferung. Muss auf der Rechnung stehen. | free |
 | Entwurf | Rechnung ohne Nummer. Lässt sich noch ändern oder löschen. | free (app term) |
 | Kleinunternehmer | Wer unter den Umsatzgrenzen des § 19 UStG bleibt, berechnet keine Umsatzsteuer. | **verify** (thresholds after 2025) |
+
+**Open (conversion numbers):** Claas/Steven's practice: a „gesetzter“ Ster holds the same amount of wood as a „geschütteter“ one and is filled about 10 % less. Commonly published conversion tables give a larger difference between Raummeter and Schüttraummeter (and v1 of this file used such a table: 1 fm ≈ 1.4 rm ≈ 2–2.5 srm). The difference probably depends on piece length and how the wood is poured. Proposal: **ship no conversion number** in the general package, only the two definitions; each seller adds their own rule as a text block if they want one. **Decision for Claas.**
 
 ## Part 16 · FAQ and limits (new)
 
@@ -329,18 +361,18 @@ Loaded only on request („Übungsdaten laden“), removed completely by „Übu
 - TEST Familie Schneider – private, pickup
 - TEST Gasthof Zur Linde GmbH – business customer (for L4)
 
-**Practice prices** (net = gross under KU; invented, only for guides and tests; adapted from the existing guide seed):
+**Practice prices** per Ster (net = gross under KU; invented, only for guides and tests; adapted from the existing guide seed):
 
-| Holzart | frisch ab Hof / geliefert | luftgetrocknet ab Hof / geliefert | kammergetrocknet ab Hof / geliefert |
+| Holzart | frisch | luftgetrocknet | kammergetrocknet |
 |---|---|---|---|
-| Buche | 75 / 90 | 90 / 105 | 110 / 125 |
-| Eiche | 70 / 85 | 85 / 100 | 105 / 120 |
-| Esche | 73 / 88 | 88 / 103 | 108 / 123 |
-| Birke | 80 / 95 | 95 / 110 | 115 / 130 |
-| Nadelholz | 60 / 75 | 70 / 85 | 85 / 100 |
-| Mischholz | 65 / 80 | 80 / 95 | 95 / 110 |
+| Buche | 75 | 90 | 110 |
+| Eiche | 70 | 85 | 105 |
+| Esche | 73 | 88 | 108 |
+| Birke | 80 | 95 | 115 |
+| Nadelholz | 60 | 70 | 85 |
+| Mischholz | 65 | 80 | 95 |
 
-Other items: Anzündholz 6,00/Sack · Holzbriketts 4,50/Paket, 290,00/Palette · Holzpellets 7,00/Sack · Lieferung je weiterer km 1,50 · Sägen vor Ort 45,00/Std. · Stapeln 15,00/rm.
+Other items: Lieferung Stufe 1–4: 15,00 / 25,00 / 35,00 / 45,00 · Anzündholz 6,00/Sack · Holzbriketts 4,50/Paket, 290,00/Palette · Holzpellets 7,00/Sack · Sägen vor Ort 45,00/Std. · Stapeln beim Kunden 30,00 pauschal.
 
 **Practice business** (exists in the guide tests): Brennholz Mustermann, KU on.
 
@@ -350,9 +382,9 @@ Other items: Anzündholz 6,00/Sack · Holzbriketts 4,50/Paket, 290,00/Palette ·
 
 Waits for open decision 5 (price table as the entry vehicle). Content as of today:
 
-- Group „Brennholz“: **Holzart** (Buche, Eiche, Esche, Birke, Nadelholz, Mischholz) × **Trocknungsgrad** (frisch, luftgetrocknet, kammergetrocknet) × **Lieferart** (ab Hof, geliefert) = 36 entries.
+- Group „Brennholz“: **Holzart** (Buche, Eiche, Esche, Birke, Nadelholz, Mischholz) × **Trocknungsgrad** (frisch, luftgetrocknet, kammergetrocknet) = 18 entries. **No Lieferart dimension** – delivery is a separate item (F3, decided). Needs F13.
 - No piece length (decided 08.12.); a different piece length with a different price is a separate product.
-- „geliefert“ includes delivery within the base radius (F3, to be decided).
+- **Check with Steven:** his current app setup (and the guide seed) still has Lieferart (Abholung/Lieferung) with different wood prices. If delivery is a separate item for him too, his price table can drop that dimension once F13 exists; nothing changes automatically.
 - If decision 5 goes for single entry as default: the same three properties become a generator („Preistabelle erzeugen“) the user can skip; guide P1-01 is rewritten.
 
 ## Part 10 · Module suggestions – provisional
@@ -361,7 +393,7 @@ M1 Aufträge & Lieferscheine (signature at the door) · **M8 Einkauf & Bezugsque
 
 ## Part 13 · Dashboard focus – provisional
 
-Waits for the dashboard decision (A/B/C). Candidates: Umsatz diesen Monat · offene Zahlungen · Kleinunternehmer-Zähler (Umsatz des Jahres gegen die Grenze) · **Entwürfe noch nicht abgeschlossen** (new: phone orders waiting for delivery).
+Waits for the dashboard decision (A/B/C). Candidates: Umsatz diesen Monat · Ster verkauft diesen Monat (new, trade figure) · offene Zahlungen · Kleinunternehmer-Zähler (Umsatz des Jahres gegen die Grenze) · **Entwürfe noch nicht abgeschlossen** (new: phone orders waiting for delivery).
 
 ---
 
@@ -373,7 +405,7 @@ One list, all P1 questions, in priority order (VAT first):
 |---|---|---|---|
 | 1 | VAT rate today for firewood (logs, split), and since when | § 12 Abs. 2 Nr. 1, Anlage 2 UStG | 8.2 V1 |
 | 2 | Same for kindling, wood briquettes, wood pellets | as 1 | V2, V3 |
-| 3 | Delivery charge (km beyond the radius): ancillary or separate | UStAE, Nebenleistung | V4 |
+| 3 | Delivery charge (four flat-rate tiers, separate line): ancillary or separate | UStAE, Nebenleistung | V4 |
 | 4 | Sawing on site, stacking: separate service or ancillary | as 3 | V5 |
 | 5 | Pallet deposit | UStAE, Pfand | V6 |
 | 6 | § 19 note wording after the KU reform 2025; KU thresholds | § 19 UStG, § 34a UStDV | TB-08, glossary |
@@ -388,9 +420,9 @@ One list, all P1 questions, in priority order (VAT first):
 
 ## Decisions for Claas (P1)
 
-1. **F3:** „geliefert“ price includes delivery within the base radius; only km beyond it is a separate item?
-2. **F4:** package uses the neutral terms (frisch/luftgetrocknet/kammergetrocknet, Nadelholz, Mischholz, ab Hof/geliefert); the old „Beispielkategorien für Brennholz laden“ button is replaced by the package?
-3. Default unit **Raummeter** or **Ster** (pending expert item 9)?
-4. „Stapeln“ per **rm** or **pauschal**?
-5. App gaps before P1 can be published: **category field on products (F2)**, **bulk price change (F12)**, **practice products removable (F6)**. Agree to put them on the main-app list?
-6. Part 8 as setup questions (F7, F8) and verification record in part 1 (F10) – adopt for all packages?
+Decided 08.12. (Claas): F3 delivery as four flat-rate tiers · F4 general terms · default unit Ster · Stapeln flat fee · F2, F6, F12 (+ F13) on the main-app list · setup questions and verification record for all packages (alternatives in 0a).
+
+Still open:
+1. Conversion numbers in the glossary: ship none (proposal) or Steven's practice rule (part 15)?
+2. Steven's own price table: drop Lieferart once delivery is a separate item (part 3)?
+3. Verification record: roles in the file, names in an internal register (recommendation in 0a)?
