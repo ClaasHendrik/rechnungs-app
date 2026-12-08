@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P1 Brennholz Use Cases</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1712;--mute:#6b5f53;--line:#e6ddd2;--panel:#faf6f0;--ok:#3f7d3a;--prov:#5d7186;--ver:#c1121f;--gap:#d98b00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:#fff;font:13px/1.45 Archivo,system-ui,sans-serif}
+.page{width:182mm;margin:0 auto;padding:4mm 0}
+.uc{break-before:page}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0 0 8px}
+h2{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.1;margin:0}
+h3{font-size:13px;font-weight:800;margin:10px 0 3px}
+p{margin:3px 0 6px}
+.meta{color:var(--mute);font-size:12px;margin:2px 0 8px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;color:#fff;background:var(--c);white-space:nowrap;vertical-align:3px;margin-left:6px}
+.ok{--c:var(--ok)}.prov{--c:var(--prov)}.ver{--c:var(--ver)}.gap{--c:var(--gap)}.mod{--c:var(--prov)}
+.body{break-inside:avoid;display:grid;grid-template-columns:420px minmax(0,1fr);gap:16px;margin-top:8px}
+.txt{font-size:11.8px;line-height:1.38}.txt h3{margin-top:7px}.txt ol{margin:2px 0 4px;padding-left:2.1em}
+.txt ol li{margin:2px 0}
+.txt ul{margin:2px 0 6px;padding-left:1.2em}
+.txt li::marker{font-weight:600}
+.flag{border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);padding:5px 8px;margin:4px 0;border-radius:0 6px 6px 0}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:10px 0 14px}
+.legend svg{vertical-align:middle;margin-right:8px}
+.intro{max-width:none;font-size:13px}
+.cover table{font-size:11.5px}.cover th,.cover td{padding:4px 6px}.cover .legend{margin:6px 0 10px;gap:4px 18px}.cover h1{font-size:27px}
+svg text{font-family:Archivo,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div class="page cover">
+<p class="meta">KONTOR · Branchenpaket P1 „Brennholz &amp; Heizmaterial“ · Use cases · 08.12.2026, v1 · Basis: P1 spec v2, app 0.9.9</p>
+<h1>P1 Brennholz: the use cases as process flows</h1>
+<p class="intro">Each use case is one guide and one test case („Test = Schulung = Anleitung“). One page per use case: the flowchart on the left shows who does what, in order; the text on the right gives goal, trigger, preconditions, the same numbered steps, the result, variants and open points. The ship set (P1-01 to P1-05) comes with the package; the others follow with modules or after the expert check. App labels are in German, as the user sees them.</p>
+<h3>How to read the flowcharts</h3>
+<div class="legend" id="legend"></div>
+<h3>Overview</h3>
+<table><thead><tr><th>ID</th><th>Use case</th><th>Set</th><th>Status</th><th>Needs</th></tr></thead><tbody id="ov"></tbody></table>
+<p class="meta" style="margin-top:10px">P1-07 („Lieferpauschale und Mehr-km“) from the use-case list v1 is dropped: no km billing (Claas, 08.12.); choosing a delivery zone is part of P1-02. Prices in the examples are the invented practice prices of the package (Kleinunternehmer on).</p>
+</div>
+<div id="ucs"></div>
+
+<script>
+{
+const ACT={K:['Kunde','#fde7c2','#b8862b'],S:['Sie (Betrieb)','#e4efe1','#3f7d3a'],A:['App','#e7edf4','#5d7186']};
+const FL={gap:['App-Lücke','#d98b00'],ver:['wartet auf Prüfung','#c1121f'],mod:['braucht Modul','#5d7186']};
+const ST={ok:'ready',prov:'provisional',ver:'waits for experts',gap:'app gap',mod:'needs module'};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+const U=[
+{id:'P1-01',t:'Preistabelle einrichten',en:'Set up the price table',set:'Ship',st:'prov',needs:'Decision on the price table as the way in (part 3)',
+goal:'Every wood combination and every delivery zone has the seller\'s own price before the first invoice.',
+trig:'The package has just been loaded, or a new seller starts.',pre:['Package P1 loaded, setup questions answered.','Wood types and drying states from the package (6 × 3 = 18 entries).'],
+n:[['1',0,0,'start','S','Paket geladen, Einrichtungsfragen beantwortet'],
+['2',1,0,'task','A','Preistabelle zeigt 18 Einträge „– fehlt –“ und 4 Lieferzonen'],
+['3',2,0,'dec','S','Passen die Holzarten zu Ihrem Angebot?'],
+['3a',2,1,'task','S','Optionen → Basisdaten ändern → Holzarten: löschen oder ergänzen'],
+['4',3,0,'task','S','Eintrag ohne Preis antippen, Preis eintragen (Netto/Brutto), Speichern'],
+['5',4,0,'dec','A','Noch Einträge ohne Preis?'],
+['5a',4,1,'task','S','Nächsten Eintrag wählen'],
+['6',5,0,'task','S','Die 4 Lieferzonen benennen und mit Preisen versehen'],
+['7',6,0,'end','A','Katalog vollständig, erste Rechnung möglich']],
+e:[['1','2'],['2','3'],['3','4','ja'],['3','3a','nein'],['3a','2'],['4','5'],['5','5a','ja'],['5a','4'],['5','6','nein'],['6','7']],
+res:'No entry shows „– fehlt –“; the counter „Noch ohne Preis“ is gone.',
+var:['Kleinunternehmer enter one price (no VAT); others choose Netto or Brutto (= price the customer pays).','Deleting a wood type removes its price entries; finished invoices keep their copy.'],
+open:[['prov','If the price-table decision goes for single entry as default, the table becomes an optional generator and this flow is rewritten.']]},
+
+{id:'P1-02',t:'Bestellung am Telefon aufnehmen',en:'Take a phone order',set:'Ship',st:'ok',needs:'— (as draft invoice; as order with M1)',
+goal:'Record the order while the customer is on the phone, so nothing is written twice later.',
+trig:'A customer calls to order firewood.',pre:['Prices entered (P1-01).'],
+n:[['1',0,0,'start','K','Kunde ruft an und bestellt'],
+['2',1,0,'dec','S','Kunde schon bekannt?'],
+['2a',1,1,'task','S','Im Feld „Kunde“ neu anlegen: Name und Telefon genügen'],
+['3',2,0,'task','S','Rechnungen → Neue Rechnung, Kunde wählen'],
+['4',3,0,'task','S','Aus Katalog: z. B. „Buche, luftgetrocknet“, Menge 2 Ster'],
+['5',4,0,'dec','K','Lieferung gewünscht?'],
+['5a',4,1,'task','S','Abholung ab Hof: keine Lieferzone'],
+['6',5,0,'task','S','Aus Katalog: Lieferzone; andere Adresse? → Abweichende Lieferadresse'],
+['7',6,0,'task','S','Leistungsdatum = vereinbarter Liefertag; Notiz (intern)'],
+['8',7,0,'task','S','Entwurf speichern (noch keine Nummer)'],
+['9',8,0,'end','A','In der Liste: „Entwurf · Name“, ohne Nummer']],
+e:[['1','2'],['2','3','ja'],['2','2a','nein'],['2a','3'],['3','4'],['4','5'],['5','6','ja'],['5','5a','nein'],['5a','7'],['6','7'],['7','8'],['8','9']],
+res:'A draft with customer, wood, quantity, delivery zone and delivery day. No invoice number yet, so the numbering stays gap-free.',
+var:['Kindling or briquettes are added the same way (Aus Katalog).','With module M1 the same flow creates an order (Auftrag) instead of a draft; see P1-06.'],
+open:[]},
+
+{id:'P1-03',t:'Barzahlung bei Lieferung erfassen',en:'Record cash payment on delivery',set:'Ship',st:'ok',needs:'—',
+goal:'Finish the invoice at the customer\'s door and record the cash at once.',
+trig:'Delivery day for a draft from P1-02.',pre:['Draft exists (P1-02).'],
+n:[['1',0,0,'start','S','Liefertag: aufladen und ausliefern'],
+['2',1,0,'task','S','Rechnungen: den Entwurf öffnen'],
+['3',2,0,'dec','K','Menge wie bestellt?'],
+['3a',2,1,'task','S','Menge im Entwurf ändern'],
+['4',3,0,'task','S','Leistungsdatum = heute, Zahlungsart: Bar'],
+['5',4,0,'task','S','Rechnung abschließen (Nummer vergeben) → Abschließen'],
+['6',5,0,'task','A','Vergibt die Nummer (z. B. 2027-001), öffnet die Rechnung'],
+['7',6,0,'task','K','Zahlt den Betrag bar (211,00 €)'],
+['8',7,0,'task','S','+ Zahlung erfassen: Betrag ist eingetragen, Notiz „bar“, Speichern'],
+['9',8,0,'task','A','Status „Vollständig bezahlt“'],
+['10',9,0,'end','S','Übergeben: Drucken, Als PDF speichern oder Per E-Mail senden']],
+e:[['1','2'],['2','3'],['3','4','ja'],['3','3a','nein'],['3a','4'],['4','5'],['5','6'],['6','7'],['7','8'],['8','9'],['9','10']],
+res:'A numbered invoice, paid in full, handed to the customer. Test case P1-TC1: 2 Ster Buche luftgetrocknet 180,00 € + Lieferzone 25,00 € + Anzündholz 6,00 € = 211,00 €.',
+var:['Customer pays only part in cash → P1-04.','No printer at the door: PDF or e-mail, or print in the evening.'],
+open:[['ver','Cash without a cash register: is a cash book needed (§ 146a AO, GoBD)? Expert item 11. The guide will say „Die App ersetzt keine Kasse“.']]},
+
+{id:'P1-04',t:'Teilzahlung: Rest per Überweisung',en:'Part payment, rest by transfer',set:'Ship',st:'ok',needs:'— (payment type per payment later, F5)',
+goal:'Keep track of what is still open when a customer pays in two steps.',
+trig:'At the door the customer pays only part of the amount.',pre:['Invoice finalized as in P1-03, steps 1–6.'],
+n:[['1',0,0,'start','S','Rechnung an der Haustür abgeschlossen'],
+['2',1,0,'task','K','Zahlt einen Teil bar (100,00 €)'],
+['3',2,0,'task','S','+ Zahlung erfassen: „100“, Notiz „bar“'],
+['4',3,0,'task','A','Liste zeigt den offenen Rest (111,00 €)'],
+['5',4,0,'task','K','Überweist den Rest eine Woche später'],
+['6',5,0,'task','S','Sieht den Eingang auf dem Konto'],
+['7',6,0,'task','S','+ Zahlung erfassen: Rest ist eingetragen, Datum = Eingang, „Überweisung“'],
+['8',7,0,'dec','A','Betrag höher als der offene Rest?'],
+['8a',7,1,'task','A','Warnung „trotzdem speichern?“ – Betrag korrigieren'],
+['9',8,0,'end','A','„Vollständig bezahlt“']],
+e:[['1','2'],['2','3'],['3','4'],['4','5'],['5','6'],['6','7'],['7','8'],['8','8a','ja'],['8a','7'],['8','9','nein']],
+res:'Both payments are recorded with date and note; the invoice is paid. Test case P1-TC2.',
+var:['The rest does not arrive: payment reminder (module M2, or by hand today).'],
+open:[['gap','F5: the payment type is one value per invoice and is printed („Barzahlung“), although part came by transfer. Later: payment type per payment.']]},
+
+{id:'P1-05',t:'Preise zum Saisonstart erhöhen',en:'Raise prices at season start',set:'Ship',st:'gap',needs:'Bulk price change „Alle Preise ändern“ (F12)',
+goal:'Change all prices for the new season in one step, without touching finished invoices.',
+trig:'Before the season (e.g. August).',pre:['Price table and items have prices (P1-01).'],
+n:[['1',0,0,'start','S','Vor der Saison'],
+['2',1,0,'task','S','Neue Preise festlegen: alle + x % oder je Holzart'],
+['3',2,0,'task','S','Produkte → „Alle Preise ändern“: + % oder + € je Ster, Gruppen wählen','gap'],
+['4',3,0,'task','A','Vorschau: alter Preis → neuer Preis','gap'],
+['5',4,0,'dec','S','Vorschau in Ordnung?'],
+['5a',4,1,'task','S','Änderung anpassen'],
+['6',5,0,'task','S','Übernehmen','gap'],
+['7',6,0,'task','A','Neue Preise gelten nur für neue Rechnungen'],
+['8',7,0,'task','S','Lieferzonen und übrige Positionen prüfen'],
+['9',8,0,'end','S','Saisonpreise stehen']],
+e:[['1','2'],['2','3'],['3','4'],['4','5'],['5','6','ja'],['5','5a','nein'],['5a','3'],['6','7'],['7','8'],['8','9']],
+res:'New prices in the catalogue; every finished invoice still shows its old price. Test case P1-TC3: Buche luftgetrocknet 90 → 95 €; old invoice line stays 180,00 €, new draft 190,00 €.',
+var:['Only some wood types change: choose those groups in step 3.','Today (without F12): change each entry under Produkte one by one – 18 wood entries + 4 zones + items.'],
+open:[['gap','F12 bulk price change is a main-app gap (decided 08.12.). P1 is not published with the one-by-one version.']]},
+
+{id:'P1-06',t:'Lieferung mit Unterschrift (Lieferschein)',en:'Delivery with signed delivery note',set:'Later',st:'mod',needs:'Module M1 Aufträge & Lieferscheine',
+goal:'Proof of delivery signed at the door, and an invoice from the delivery note without retyping.',
+trig:'An order (from P1-02 in M1) is due for delivery.',pre:['Module M1 active; order recorded.'],
+n:[['1',0,0,'start','K','Bestellung liegt als Auftrag vor'],
+['2',1,0,'task','S','Liefertag planen (Status „geplant“)','mod'],
+['3',2,0,'task','S','Aufladen, Lieferschein aus dem Auftrag','mod'],
+['4',3,0,'task','K','Unterschreibt auf dem Tablet an der Tür','mod'],
+['5',4,0,'dec','K','Alles geliefert?'],
+['5a',4,1,'task','S','Teillieferung: Rest bleibt im Auftrag offen','mod'],
+['6',5,0,'task','S','„In Rechnung umwandeln“','mod'],
+['7',6,0,'end','A','Rechnungsentwurf aus dem Lieferschein – weiter mit P1-03']],
+e:[['1','2'],['2','3'],['3','4'],['4','5'],['5','6','ja'],['5','5a','nein'],['5a','6'],['6','7']],
+res:'A signed delivery note and an invoice draft with the delivered quantities.',
+var:['Several delivery notes into one invoice (e.g. a Gasthof with weekly deliveries).'],
+open:[['ver','Is an on-screen signature sufficient proof of delivery? (ModuleProfiles M1, open, low risk.)']]},
+
+{id:'P1-08',t:'Abholung ab Hof',en:'Pickup at the yard',set:'Later',st:'ok',needs:'— (small-amount rule after expert check)',
+goal:'Sell to a customer who collects the wood, and take the money on the spot.',
+trig:'A customer comes to the yard.',pre:['Prices entered (P1-01).'],
+n:[['1',0,0,'start','K','Kunde kommt auf den Hof'],
+['2',1,0,'task','S','Holz gemeinsam aufladen'],
+['3',2,0,'task','S','Neue Rechnung, Holz aus Katalog, keine Lieferzone'],
+['4',3,0,'dec','S','Kleiner Verkauf (z. B. ein Sack Anzündholz)?'],
+['4a',3,1,'task','S','Kurze Rechnung bis 250 € (Angaben: nach Prüfung)','ver'],
+['5',4,0,'task','S','Abschließen, Zahlungsart Bar'],
+['6',5,0,'task','K','Zahlt bar'],
+['7',6,0,'task','S','+ Zahlung erfassen „bar“'],
+['8',7,0,'end','S','Gedruckte Rechnung mitgeben']],
+e:[['1','2'],['2','3'],['3','4'],['4','5','nein'],['4','4a','ja'],['4a','5'],['5','6'],['6','7'],['7','8']],
+res:'Paid invoice, handed over at the yard.',
+var:['Regular pickup customers: see P1-09 for repeat orders.'],
+open:[['ver','Small-amount invoices up to 250 € (§ 33 UStDV): which fields may be left out? Expert item 8.']]},
+
+{id:'P1-09',t:'Stammkunde bestellt wie letztes Jahr',en:'Regular customer orders like last year',set:'Later',st:'prov',needs:'Check how „duplizieren“ handles prices',
+goal:'Repeat last year\'s order in a few taps.',
+trig:'A regular customer says „wie letztes Jahr“.',pre:['Last year\'s invoice exists in the app.'],
+n:[['1',0,0,'start','K','„Bitte wie letztes Jahr“'],
+['2',1,0,'task','S','Kunden → Verlauf: Rechnung vom Vorjahr öffnen'],
+['3',2,0,'task','S','⋮ → Als neue Rechnung duplizieren'],
+['4',3,0,'dec','A','Preise im Entwurf aktuell?'],
+['4a',3,1,'task','S','Positionen neu aus Katalog wählen','prov'],
+['5',4,0,'task','S','Menge und Liefertag anpassen'],
+['6',5,0,'end','S','Entwurf speichern – weiter mit P1-03']],
+e:[['1','2'],['2','3'],['3','4'],['4','5','ja'],['4','4a','nein'],['4a','5'],['5','6']],
+res:'A draft like last year\'s, with this season\'s prices.',
+var:['Customer wants more or less: change the quantity in step 5.'],
+open:[['prov','To check in 0.9.9: does „Als neue Rechnung duplizieren“ copy last year\'s prices (snapshot) or take today\'s catalogue prices? If it copies old prices, step 4 is the important one in the guide.']]},
+
+{id:'P1-10',t:'Zubehör mit anderem Steuersatz',en:'Accessories with a different VAT rate',set:'Later',st:'ver',needs:'Expert answers 1–4; sellers with VAT only',
+goal:'One invoice with wood, briquettes and delivery, each at its correct VAT rate.',
+trig:'A seller who charges VAT (not Kleinunternehmer) sells wood and accessories together.',pre:['Setup question Q1 = Nein; rates confirmed in Q2.'],
+n:[['1',0,0,'start','S','Verkäufer mit Umsatzsteuer'],
+['2',1,0,'task','S','Rechnung: Holz + Briketts + Lieferzone'],
+['3',2,0,'dec','A','Steuersätze von den Fachleuten bestätigt?'],
+['3a',2,1,'end','A','Paket zeigt „– bitte prüfen –“: Steuerberatung fragen','ver'],
+['4',3,0,'task','A','Steuersatz je Position aus dem Katalog'],
+['5',4,0,'task','A','Rechnung zeigt Netto, USt. je Satz, Brutto'],
+['6',5,0,'end','S','Abschließen wie gewohnt']],
+e:[['1','2'],['2','3'],['3','4','ja'],['3','3a','nein'],['4','5'],['5','6']],
+res:'Correct VAT per line and per rate on the invoice. Becomes test case P1-TC4.',
+var:['If all items share one rate, the invoice shows a single VAT line.'],
+open:[['ver','VAT rates for firewood, kindling, briquettes, pellets, delivery and services: expert items 1–4.'],['ver','F14: the main app currently presets 7 % for firewood and the delivery zones – unverified.']]},
+
+{id:'P1-11',t:'Kleinunternehmer-Grenze im Blick',en:'Watch the Kleinunternehmer threshold',set:'Later',st:'prov',needs:'Dashboard decision (A/B/C); thresholds after expert check',
+goal:'Notice early when turnover approaches the Kleinunternehmer limit.',
+trig:'During the year, especially in the busy season.',pre:['Kleinunternehmer switched on.'],
+n:[['1',0,0,'start','S','Im Laufe des Jahres'],
+['2',1,0,'task','A','Übersicht: Umsatz des Jahres gegen die Grenze','prov'],
+['3',2,0,'dec','A','Nahe an der Grenze?'],
+['3a',2,1,'task','S','Mit der Steuerberatung sprechen, Wechsel planen','ver'],
+['3b',3,1,'end','S','Ab Datum X: Kleinunternehmer aus, Paket fragt Steuersätze ab (Q2)'],
+['4',3,0,'end','S','Weiter als Kleinunternehmer']],
+e:[['1','2'],['2','3'],['3','4','nein'],['3','3a','ja'],['3a','3b']],
+res:'The seller knows in time whether the next year (or the current one) needs VAT.',
+var:['The dashboard figure can also feed the checklist „Zum Jahresende“.'],
+open:[['ver','Thresholds and rules after the reform 2025 (§ 19 UStG): expert item 6.'],['prov','Dashboard focus waits for the dashboard decision.']]}
+];
+
+/* flowchart: main column (c=0) and side column (c=1), rows top-down */
+const W=420,RH=70,TOP=14,COL=[{x:12,w:236},{x:272,w:142}];
+const wrap=(s,w)=>{const max=Math.floor((w-26)/6.3),out=[];let line='';for(const word of s.split(' ')){if((line+' '+word).trim().length>max&&line){out.push(line);line=word}else line=(line+' '+word).trim()}if(line)out.push(line);return out};
+function chart(u){
+const rows=Math.max(...u.n.map(n=>n[1]))+1,H=TOP+rows*RH+6,N={};
+let s='';
+u.n.forEach(([id,r,c,t,a,x,f])=>{const col=COL[c],lines=wrap(x,col.w),h=Math.max(44,30+lines.length*14),y=TOP+r*RH+(RH-12-h)/2;N[id]={x:col.x,y,w:col.w,h,cx:col.x+col.w/2,cy:y+h/2,c,r}});
+const edge=(a,b,lab)=>{const A=N[a],B=N[b];let d,lx,ly,anc='start';
+if(A.c===B.c&&B.r>A.r){d=`M${A.cx},${A.y+A.h} V${B.y}`;lx=A.cx+6;ly=A.y+A.h+12}
+else if(A.c===0&&B.c===1){const y=Math.max(A.cy,B.cy);d=`M${A.x+A.w},${A.cy} H${(A.x+A.w+B.x)/2} V${B.cy} H${B.x}`;lx=A.x+A.w+3;ly=A.cy-5}
+else if(A.c===1&&B.c===0&&B.r>A.r){d=`M${A.cx},${A.y+A.h} V${B.cy} H${B.x+B.w}`;lx=0}
+else if(A.c===1&&B.c===0){d=`M${A.cx},${A.y} V${B.cy} H${B.x+B.w}`;lx=0}
+else{d=`M${A.x+A.w},${A.cy} H${W-4} V${B.cy} H${B.x+B.w}`;lx=0}
+s+=`<path d="${d}" fill="none" stroke="#7a6e62" stroke-width="1.4" marker-end="url(#ar)"/>`;
+if(lab&&lx)s+=`<text x="${lx}" y="${ly}" font-size="11" font-weight="600" fill="#6b5f53" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${lab}</text>`};
+u.e.forEach(e=>edge(...e));
+u.n.forEach(([id,r,c,t,a,x,f])=>{const n=N[id],[an,fill,str]=ACT[a],lines=wrap(x,n.w);
+const fs=f?FL[f]?FL[f][1]:'#5d7186':str,dash=f?' stroke-dasharray="5 3"':'',sw=f?2:1.3;
+let shape;
+if(t==='dec'){const k=12;shape=`<path d="M${n.x+k},${n.y} H${n.x+n.w-k} L${n.x+n.w},${n.cy} L${n.x+n.w-k},${n.y+n.h} H${n.x+k} L${n.x},${n.cy} Z" fill="${fill}" stroke="${fs}" stroke-width="${sw}"${dash}/>`}
+else{const rr=(t==='start'||t==='end')?n.h/2:6;shape=`<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${Math.min(rr,22)}" fill="${fill}" stroke="${fs}" stroke-width="${t==='end'?2.6:sw}"${dash}/>`}
+s+=shape;
+const tx=t==='dec'?n.x+16:n.x+(t==='task'?10:16);
+s+=`<text x="${tx}" y="${n.y+14}" font-size="10" font-weight="600" fill="${str}">${an}${f?' · '+(FL[f]?FL[f][0]:'vorläufig'):''}</text>`;
+lines.forEach((l,i)=>s+=`<text x="${tx}" y="${n.y+29+i*14}" font-size="12" fill="#1d1712">${esc(l)}</text>`);
+s+=`<circle cx="${n.x}" cy="${n.y}" r="9" fill="#1d1712"/><text x="${n.x}" y="${n.y+3.5}" font-size="9.5" font-weight="800" fill="#fff" text-anchor="middle">${id}</text>`;});
+return `<svg width="${W}" height="${H}" viewBox="-10 -4 ${W+14} ${H+6}"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a6e62"/></marker></defs>${s}</svg>`}
+
+document.getElementById('ov').innerHTML=U.map(u=>`<tr><td>${u.id}</td><td><b>${u.en}</b><br><span style="color:#6b5f53">„${u.t}“</span></td><td>${u.set}</td><td><span class="pill ${u.st}" style="margin:0">${ST[u.st]}</span></td><td>${u.needs}</td></tr>`).join('');
+const sw=(f,s,d)=>`<svg width="46" height="24">${s}</svg>${d}`;
+document.getElementById('legend').innerHTML=[
+sw(0,'<rect x="1" y="3" width="44" height="18" rx="9" fill="#fff" stroke="#1d1712"/>','<b>Start / end</b> – the event that starts the case, and its result (thick edge)'),
+sw(0,'<rect x="1" y="3" width="44" height="18" rx="4" fill="#fff" stroke="#1d1712"/>','<b>Step</b> – one action; the number matches the list on the right'),
+sw(0,'<path d="M9,3 H37 L45,12 L37,21 H9 L1,12 Z" fill="#fff" stroke="#1d1712"/>','<b>Decision</b> – „ja“ continues down, the other answer branches right'),
+sw(0,`<rect x="1" y="3" width="13" height="18" fill="${ACT.K[1]}" stroke="${ACT.K[2]}"/><rect x="16" y="3" width="13" height="18" fill="${ACT.S[1]}" stroke="${ACT.S[2]}"/><rect x="31" y="3" width="13" height="18" fill="${ACT.A[1]}" stroke="${ACT.A[2]}"/>`,'<b>Who acts</b> – Kunde (ochre), Sie/Betrieb (green), App (blue-grey)'),
+sw(0,'<rect x="1" y="3" width="44" height="18" rx="4" fill="#fff" stroke="#d98b00" stroke-width="2" stroke-dasharray="5 3"/>','<b>App-Lücke</b> – step needs a main-app feature not built yet'),
+sw(0,'<rect x="1" y="3" width="44" height="18" rx="4" fill="#fff" stroke="#c1121f" stroke-width="2" stroke-dasharray="5 3"/>','<b>wartet auf Prüfung</b> – legal/tax point for the experts'),
+sw(0,'<rect x="1" y="3" width="44" height="18" rx="4" fill="#fff" stroke="#5d7186" stroke-width="2" stroke-dasharray="5 3"/>','<b>braucht Modul / vorläufig</b> – needs a module or a pending decision')].map(x=>`<div>${x}</div>`).join('');
+
+document.getElementById('ucs').innerHTML=U.map(u=>`<div class="page uc">
+<p class="meta">KONTOR · P1 Brennholz · Use case ${u.id} · ${u.set==='Ship'?'ships with the package':'later'}</p>
+<h2>${u.id} ${u.en}<span class="pill ${u.st}">${ST[u.st]}</span></h2>
+<p class="meta">Guide „${u.t}“ · Needs: ${u.needs}</p>
+<div class="body"><div>${chart(u)}</div><div class="txt">
+<h3>Goal</h3><p>${u.goal}</p>
+<h3>Trigger</h3><p>${u.trig}</p>
+<h3>Preconditions</h3><ul>${u.pre.map(x=>`<li>${x}</li>`).join('')}</ul>
+<h3>Flow</h3><ol>${u.n.map(n=>`<li value="${parseInt(n[0])}"${/[a-z]/.test(n[0])?' style="list-style:none;margin-left:-1.6em"':''}>${/[a-z]/.test(n[0])?`<b>${n[0]}.</b> `:''}${esc(n[5])}</li>`).join('')}</ol>
+<h3>Result</h3><p>${u.res}</p>
+<h3>Variants and exceptions</h3><ul>${u.var.map(x=>`<li>${x}</li>`).join('')}</ul>
+${u.open.length?'<h3>Open points</h3>'+u.open.map(([c,x])=>`<div class="flag ${c}">${x}</div>`).join(''):''}
+</div></div></div>`).join('');
+}
+</script>
+</body>
+</html>
