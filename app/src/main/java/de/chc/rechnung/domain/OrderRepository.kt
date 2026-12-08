@@ -60,6 +60,7 @@ class InvoiceFromOrderCreator(private val invoiceRepository: InvoiceRepository) 
             deliveryHouseNumber = order.deliveryHouseNumber,
             deliveryPostalCode = order.deliveryPostalCode,
             deliveryCity = order.deliveryCity,
+            deliveryPostalConfirmed = order.deliveryPostalConfirmed,
             notes = order.notes
         )
         val invoiceLines = lineItems.map {
@@ -110,8 +111,10 @@ class OrderRepository(
         val kept = stored?.let { old ->
             order.copy(deliveryNoteNumber = old.deliveryNoteNumber, deliveryNoteYear = old.deliveryNoteYear,
                 deliveryNoteSeq = old.deliveryNoteSeq, deliveryNoteSeries = old.deliveryNoteSeries,
-                cancelledAt = old.cancelledAt)
-        } ?: order
+                cancelledAt = old.cancelledAt,
+                // Level B: the internal note is changed only through setInternalNote.
+                internalNote = old.internalNote)
+        } ?: order.copy(internalNote = "")
         val returned = db.orderDao().upsert(kept)
         val id = if (order.id != 0L) order.id else returned
         db.orderLineItemDao().deleteForOrder(id)
@@ -137,6 +140,7 @@ class OrderRepository(
             db.orderDao().upsert(order.copy(cancelledAt = order.cancelledAt ?: today, invoiceId = if (removed) null else order.invoiceId))
             val copy = order.copy(
                 id = 0, orderDate = today, bestaetigtAt = null, unterwegsAt = null, geliefertAt = null, cancelledAt = null,
+                internalNote = "", // Level B: an internal note belongs to its own document, never copied
                 invoiceId = null, deliveryNoteNumber = null, deliveryNoteYear = null, deliveryNoteSeq = null, deliveryNoteSeries = ""
             )
             val newId = db.orderDao().upsert(copy)
@@ -150,11 +154,16 @@ class OrderRepository(
      * highest issued in that year and series + 1, so the series has no gaps. Asking again returns the
      * same number (a reprinted delivery note keeps it).
      */
-    suspend fun deliveryNoteNumber(orderId: Long, series: String, today: java.time.LocalDate = java.time.LocalDate.now()): String = db.withTransaction {
+    suspend fun deliveryNoteNumber(
+        orderId: Long, series: String, today: java.time.LocalDate = java.time.LocalDate.now(),
+        format: NumberFormat = NumberFormat.DELIVERY_NOTE_DEFAULT,
+    ): String = db.withTransaction {
         val order = db.orderDao().getById(orderId) ?: error("Order $orderId not found")
         order.deliveryNoteNumber?.let { return@withTransaction it }
-        val seq = InvoiceNumbers.nextSequence(db.orderDao().maxDeliveryNoteSeqForYear(today.year, series), 1)
-        val number = "LS-" + InvoiceNumbers.format(today.year, seq, series)
+        val (seq, number) = NumberFormats.firstFree(format, today.year,
+            NumberFormats.next(format, db.orderDao().maxDeliveryNoteSeqForYear(today.year, series), db.orderDao().maxDeliveryNoteSeqAll(series), 1), series) {
+            db.orderDao().countWithDeliveryNoteNumber(it) > 0
+        }
         db.orderDao().upsert(order.copy(deliveryNoteNumber = number, deliveryNoteYear = today.year, deliveryNoteSeq = seq, deliveryNoteSeries = series))
         number
     }

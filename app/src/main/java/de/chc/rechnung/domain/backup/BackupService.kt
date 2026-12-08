@@ -40,9 +40,19 @@ object BackupService {
     const val TARGET_KEEP = 10
     const val FILE_PREFIX = "RechnungsApp_Backup_"
     const val SAFETY_PREFIX = "Sicherheitskopie_vor_Wiederherstellung_"
+    const val MANUAL_MARK = "_manuell"
+    const val AUTO_MARK = "_auto"
+
+    /** Label for a local copy (721, test finding #4). Files from before 721 cannot tell, so they are just "Sicherung". */
+    fun label(fileName: String): String = when {
+        fileName.startsWith(SAFETY_PREFIX) -> "Sicherheitskopie vor Wiederherstellung"
+        fileName.contains(MANUAL_MARK) -> "Manuelle Sicherung"
+        fileName.contains(AUTO_MARK) -> "Automatische Sicherung"
+        else -> "Sicherung"
+    }
 
     /** Top-level entries of filesDir that are never part of a backup. */
-    private val SKIP_TOP_LEVEL = setOf("datastore", LOCAL_DIR, "restore_tmp", "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")
+    private val SKIP_TOP_LEVEL = setOf("datastore", LOCAL_DIR, "restore_tmp", PcExport.CACHE_DIR, "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")
 
     private val mutex = Mutex()
     private val nameFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm")
@@ -104,8 +114,12 @@ object BackupService {
         return null
     }
 
-    fun fileName(encrypted: Boolean, now: LocalDateTime = LocalDateTime.now()): String =
-        FILE_PREFIX + now.format(nameFmt) + if (encrypted) ".rabk" else ".zip"
+    /**
+     * 721 (test finding #4): the name says whether the backup was started by the user ("_manuell") or by the schedule
+     * ("_auto"); older files carry neither. The date stays right after the prefix, so sorting by name still sorts by time.
+     */
+    fun fileName(encrypted: Boolean, now: LocalDateTime = LocalDateTime.now(), manual: Boolean? = null): String =
+        FILE_PREFIX + now.format(nameFmt) + (when (manual) { true -> MANUAL_MARK; false -> AUTO_MARK; null -> "" }) + if (encrypted) ".rabk" else ".zip"
 
     fun mimeType(fileName: String): String = if (fileName.endsWith(".zip")) "application/zip" else "application/octet-stream"
 
@@ -127,7 +141,7 @@ object BackupService {
      * One backup run. Without [force] nothing is written when the data is
      * unchanged since the last successful run (daily automatic backup).
      */
-    suspend fun run(app: RechnungApp, force: Boolean): RunResult = mutex.withLock {
+    suspend fun run(app: RechnungApp, force: Boolean, manual: Boolean = force): RunResult = mutex.withLock {
         val config = BackupConfig(app)
         val now = System.currentTimeMillis()
         try {
@@ -138,7 +152,7 @@ object BackupService {
                 return@withLock RunResult.Unchanged
             }
             val password = config.password
-            val name = fileName(encrypted = password != null)
+            val name = fileName(encrypted = password != null, manual = manual)
             val bytes = encode(contents, password)
             // 0.7.1: an empty or unreadable backup must never pass silently (it happened once in 0.6.1).
             verify(contents, bytes, password)?.let { problem -> throw IllegalStateException(problem) }
@@ -290,6 +304,8 @@ object BackupService {
             // 3. App files: remove ours, write the backup's.
             // The export log (ExportLog.DIR) is never replaced by an older copy from a backup.
             app.filesDir.listFiles()?.filter { it.name !in SKIP_TOP_LEVEL && it.name != de.chc.rechnung.domain.ExportLog.DIR }?.forEach { it.deleteRecursively() }
+            // Cached PC PDFs belong to the old data (ids could now name other documents).
+            PcExport.clearCache(app)
             for ((path, data) in contents.files) {
                 if (path.startsWith(de.chc.rechnung.domain.ExportLog.DIR + "/")) continue
                 val target = File(app.filesDir, path)

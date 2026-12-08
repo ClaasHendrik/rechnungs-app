@@ -1,10 +1,13 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.SelectField
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.Switch
 import de.chc.rechnung.ui.components.OutlinedButton
+import kotlinx.coroutines.flow.first
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.Checkbox
 
@@ -17,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -37,10 +41,13 @@ fun SettingsScreen(
     onOpenReceived: () -> Unit = {},
     onOpenContacts: () -> Unit = {},
     onOpenTaxExport: () -> Unit = {},
+    onOpenPc: () -> Unit = {},
+    onOpenNumberFormats: () -> Unit = {},
     onOpenDatev: () -> Unit = {},
     onOpenBelege: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
-    onOpenTestArea: () -> Unit = {}
+    onOpenTestArea: () -> Unit = {},
+    onBack: (() -> Unit)? = null
 ) {
     val app = rechnungApp()
     val context = LocalContext.current
@@ -49,10 +56,10 @@ fun SettingsScreen(
 
     // 0.8.0: unsaved edits survive settings saved elsewhere (start screen, projection switch on Home):
     // the form only follows the stored settings while it has no own changes.
-    var base by remember { mutableStateOf<BusinessSettings?>(null) }
-    var form by remember { mutableStateOf(settings) }
+    var base by retain { mutableStateOf<BusinessSettings?>(null) }
+    var form by retain { mutableStateOf(settings) }
     // The day count as typed, so the field can be cleared completely while editing (0.7.1).
-    var termsDaysText by remember { mutableStateOf(settings.defaultPaymentTermsDays.toString()) }
+    var termsDaysText by retain { mutableStateOf(settings.defaultPaymentTermsDays.toString()) }
     LaunchedEffect(settings) {
         if (base == null || form == base) {
             form = settings
@@ -63,8 +70,8 @@ fun SettingsScreen(
         base = settings
     }
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var savedJustNow by remember { mutableStateOf(false) }
-    var showPracticeDialog by remember { mutableStateOf(false) }
+    var savedJustNow by retain { mutableStateOf(false) }
+    var showPracticeDialog by retain { mutableStateOf(false) }
     val backupConfig = remember { de.chc.rechnung.domain.backup.BackupConfig(app) }
     val V = de.chc.rechnung.domain.Validation
     // Rules of the company data (D20; 0.9.5 with switchable presentation, see ui/checks). The own USt-IdNr. is
@@ -76,6 +83,7 @@ fun SettingsScreen(
         val daysOk = form.defaultPaymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS || termsDaysText.trim().toIntOrNull()?.takeIf { it in 0..365 } != null
         return listOf(
             c("postalCode", "PLZ", V.postalCode(form.postalCode, form.country), de.chc.rechnung.ui.checks.Weight.MUST),
+            de.chc.rechnung.ui.components.PostalCheck.fieldCheck(form.country, form.postalCode, form.city, form.postalConfirmed),
             // 0.9.5 (Claas): house number required once a street is entered – unless there is none.
             c("houseNumber", "Hausnummer", "bitte eintragen – oder „Keine Hausnummer“ ankreuzen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS,
                 form.street.isBlank() || form.houseNumber.isNotBlank() || form.noHouseNumber),
@@ -96,13 +104,20 @@ fun SettingsScreen(
                 checkState.logExplicit("houseNumber", "Hausnummer", de.chc.rechnung.domain.testing.TestLog.Outcome.EXPLICIT_NONE)
             // A changed number series starts its own count (the stored counter belonged to the old series).
             if (toSave.numberSeriesCode != settings.numberSeriesCode) app.settingsRepository.resetCounter()
-            app.settingsRepository.save(toSave.copy(phone = V.internationalPhone(toSave.phone, toSave.country), noHouseNumber = toSave.noHouseNumber && toSave.houseNumber.isBlank()))
+            // Number formats are owned by their own screen (locked, triple confirmation) – never overwritten from this form.
+            val latest = app.settingsRepository.settingsFlow.first()
+            app.settingsRepository.save(toSave.copy(phone = V.internationalPhone(toSave.phone, toSave.country),
+                postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(toSave.country, toSave.postalCode, toSave.city, toSave.postalConfirmed), noHouseNumber = toSave.noHouseNumber && toSave.houseNumber.isBlank(),
+                invoiceNumberFormat = latest.invoiceNumberFormat, offerNumberFormat = latest.offerNumberFormat, deliveryNoteNumberFormat = latest.deliveryNoteNumberFormat))
             savedJustNow = true
         }
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE) { saveSettings() }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Einstellungen") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Einstellungen") }, navigationIcon = {
+        // 721 (test finding #2): a visible way back, although Einstellungen is a main screen.
+        if (onBack != null) de.chc.rechnung.ui.components.IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") }
+    }) }) { padding ->
       Column(Modifier.fillMaxSize().padding(padding)) {
         // 0.8.0: two areas - what belongs to the business (printed on documents) and what belongs to the app/device.
         TabRow(selectedTabIndex = tab) {
@@ -157,6 +172,7 @@ fun SettingsScreen(
             NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)
             NavCard("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge für den Steuerberater", onOpenBelege)
             NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP, auf Wunsch DATEV", onOpenTaxExport)
+            NavCard("PC", "Alle Daten und fertigen Dokumente als Datei für Kontor am PC", onOpenPc)
             NavCard("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", onOpenDatev)
             NavCard("Rechtliches & Über die App", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", onOpenLegal)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -210,8 +226,13 @@ fun SettingsScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ", hint("postalCode"), Modifier.width(150.dp).focusRequester(checkState.requester("postalCode")), number = true)
-                OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(1f),
+                    selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus(form.country, form.postalCode, form.city))
             }
+            de.chc.rechnung.ui.components.PostalCityHint(
+                country = form.country, postalCode = form.postalCode, city = form.city, confirmed = form.postalConfirmed,
+                onCity = { form = form.copy(city = it) }, onConfirmed = { form = form.copy(postalConfirmed = it) }
+            )
             de.chc.rechnung.ui.components.SelectField(
                 label = "Land", options = V.countries.map { it.name }.dropLast(1), selected = V.country(form.country).name,
                 optionLabel = { it }, onSelect = { form = form.copy(country = it) }, modifier = Modifier.fillMaxWidth()
@@ -278,11 +299,14 @@ fun SettingsScreen(
             val year = java.time.LocalDate.now().year
             var nextNumber by remember { mutableStateOf("") }
             LaunchedEffect(settings) { nextNumber = app.invoiceRepository.previewNextNumber() }
+            val invoiceFormat = de.chc.rechnung.domain.NumberFormats.invoice(settings)
             Text(
-                "Format Jahr-Nummer, z. B. $year-001. Die Zählung beginnt jedes Jahr am 1. Januar neu bei 001. " +
+                "Format: ${invoiceFormat.format(year, 1)}. " +
+                    (if (invoiceFormat.restartsYearly) "Die Zählung beginnt jedes Jahr am 1. Januar neu. " else "Die Zählung läuft über die Jahre weiter. ") +
                     "Nächste Nummer: $nextNumber — sie wird erst beim Abschließen einer Rechnung vergeben und nie wiederverwendet.",
                 style = MaterialTheme.typography.bodySmall
             )
+            OutlinedButton(onClick = onOpenNumberFormats, modifier = Modifier.fillMaxWidth()) { Text("Nummernformat (Rechnungen, Angebote, Lieferscheine) …") }
             // 0.7.1: a dropdown instead of typing a letter (Steven's test round).
             SelectField(
                 label = "Dieses Gerät",
@@ -306,7 +330,7 @@ fun SettingsScreen(
             OutlinedTextField(
                 value = form.sequenceFloorFor(year).toString(),
                 onValueChange = { v -> v.toIntOrNull()?.takeIf { it >= 1 }?.let { form = form.copy(nextInvoiceSequence = it, numberSequenceYear = year) } },
-                label = { Text("Nächste laufende Nr. für $year (mindestens)") },
+                label = { Text(if (de.chc.rechnung.domain.NumberFormats.invoice(settings).restartsYearly) "Nächste laufende Nr. für $year (mindestens)" else "Nächste laufende Nr. (mindestens)") },
                 supportingText = { Text("Nur nötig, wenn Sie in diesem Jahr schon Rechnungen außerhalb der App geschrieben haben. Niedriger als die letzte vergebene Nummer geht nicht.") },
                 modifier = Modifier.fillMaxWidth()
             )
@@ -407,7 +431,7 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
                     val p = preview
                     Text(
                         if (p == null) "Wird gezählt …"
-                        else "Gelöscht werden: ${p.invoices} Rechnungen/Entwürfe mit ${p.payments} Zahlungen, ${p.offers} Angebote und ${p.testCustomers} TEST-Kunden.\n\nVorher wird eine Datensicherung gemacht. Das Löschen lässt sich danach nur über „Wiederherstellen“ rückgängig machen."
+                        else "Gelöscht werden: ${p.invoices} Rechnungen/Entwürfe mit ${p.payments} Zahlungen, ${p.offers} Angebote, ${p.testCustomers} TEST-Kunden und ${p.testProducts} TEST-Artikel.\n\nVorher wird eine Datensicherung gemacht. Das Löschen lässt sich danach nur über „Wiederherstellen“ rückgängig machen."
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = understood, onCheckedChange = { understood = it })
@@ -427,7 +451,7 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
                     scope.launch {
                         result = when (val r = de.chc.rechnung.domain.PracticeData.delete(app)) {
                             is de.chc.rechnung.domain.PracticeData.Result.Deleted ->
-                                "Erledigt: ${r.invoices} Rechnungen und ${r.testCustomers} TEST-Kunden gelöscht. Sicherung: ${r.backupFile}. Die nächste Rechnung erhält wieder die Nummer …-001."
+                                "Erledigt: ${r.invoices} Rechnungen, ${r.testCustomers} TEST-Kunden und ${r.testProducts} TEST-Artikel gelöscht. Sicherung: ${r.backupFile}. Die nächste Rechnung erhält wieder die Nummer …-001."
                             is de.chc.rechnung.domain.PracticeData.Result.BackupFailed ->
                                 "Nichts gelöscht – die Datensicherung hat nicht geklappt: ${r.message}"
                             is de.chc.rechnung.domain.PracticeData.Result.Refused -> r.message

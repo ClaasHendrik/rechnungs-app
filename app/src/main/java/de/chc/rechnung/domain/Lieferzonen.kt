@@ -20,6 +20,9 @@ import kotlinx.coroutines.flow.first
 object Lieferzonen {
     const val FLAG = "lieferzonen_v1"
 
+    /** F2: catalogue group ("Warengruppe") of the zone products. */
+    const val GROUP = "Lieferung"
+
     val ZONES = listOf(
         "Lieferung bis 10 km (frei)",
         "Lieferung bis 25 km",
@@ -75,7 +78,7 @@ object Lieferzonen {
         for (zone in ZONES) {
             if (zone in existing) continue
             db.productDao().upsert(
-                Product(name = zone, unit = unit?.label ?: "pauschal", unitId = unit?.id ?: 0L, defaultUnitPriceNet = 0.0, defaultTaxRate = taxRate)
+                Product(name = zone, unit = unit?.label ?: "pauschal", unitId = unit?.id ?: 0L, defaultUnitPriceNet = 0.0, defaultTaxRate = taxRate, catalogGroup = GROUP)
             )
         }
     }

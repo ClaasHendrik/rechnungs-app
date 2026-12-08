@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
 import androidx.compose.material.icons.filled.Description
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
@@ -104,32 +106,33 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    var loaded by remember { mutableStateOf(false) }
-    var savedId by remember(orderId) { mutableLongStateOf(orderId) }
+    var loaded by retain { mutableStateOf(false) }
+    var savedId by retain(orderId) { mutableLongStateOf(orderId) }
 
-    var customerId by remember { mutableStateOf<Long?>(null) }
-    var orderDate by remember { mutableStateOf(LocalDate.now()) }
-    var notes by remember { mutableStateOf("") }
-    var deliveryAddressEnabled by remember { mutableStateOf(false) }
-    var deliveryName by remember { mutableStateOf("") }
-    var deliveryStreet by remember { mutableStateOf("") }
-    var deliveryHouseNumber by remember { mutableStateOf("") }
-    var deliveryPostalCode by remember { mutableStateOf("") }
-    var deliveryCity by remember { mutableStateOf("") }
-    var bestaetigtAt by remember { mutableStateOf<LocalDate?>(null) }
-    var unterwegsAt by remember { mutableStateOf<LocalDate?>(null) }
-    var geliefertAt by remember { mutableStateOf<LocalDate?>(null) }
-    var invoiceId by remember { mutableStateOf<Long?>(null) }
-    var deliveryNoteNumber by remember { mutableStateOf<String?>(null) }
-    var cancelledAt by remember { mutableStateOf<LocalDate?>(null) }
-    var showFixDialog by remember { mutableStateOf(false) }
-    var showCancelDialog by remember { mutableStateOf(false) }
+    var customerId by retain { mutableStateOf<Long?>(null) }
+    var orderDate by retain { mutableStateOf(LocalDate.now()) }
+    var notes by retain { mutableStateOf("") }
+    var deliveryAddressEnabled by retain { mutableStateOf(false) }
+    var deliveryName by retain { mutableStateOf("") }
+    var deliveryStreet by retain { mutableStateOf("") }
+    var deliveryHouseNumber by retain { mutableStateOf("") }
+    var deliveryPostalCode by retain { mutableStateOf("") }
+    var deliveryCity by retain { mutableStateOf("") }
+    var deliveryPostalConfirmed by retain { mutableStateOf("") }
+    var bestaetigtAt by retain { mutableStateOf<LocalDate?>(null) }
+    var unterwegsAt by retain { mutableStateOf<LocalDate?>(null) }
+    var geliefertAt by retain { mutableStateOf<LocalDate?>(null) }
+    var invoiceId by retain { mutableStateOf<Long?>(null) }
+    var deliveryNoteNumber by retain { mutableStateOf<String?>(null) }
+    var cancelledAt by retain { mutableStateOf<LocalDate?>(null) }
+    var showFixDialog by retain { mutableStateOf(false) }
+    var showCancelDialog by retain { mutableStateOf(false) }
     // 0.9.4: confirmed, delivery note printed or cancelled → content can no longer change (see Order.isFixed).
     val fixed = bestaetigtAt != null || deliveryNoteNumber != null || cancelledAt != null
-    val lines = remember { mutableStateListOf<EditableOrderLine>() }
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var showProductPicker by remember { mutableStateOf(false) }
-    var showQuickCustomer by remember { mutableStateOf(false) }
+    val lines = retain { mutableStateListOf<EditableOrderLine>() }
+    var showDeleteDialog by retain { mutableStateOf(false) }
+    var showProductPicker by retain { mutableStateOf(false) }
+    var showQuickCustomer by retain { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
@@ -139,7 +142,9 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         .collectAsState(initial = emptyMap())
     val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
+    val draftLoaded = retain { booleanArrayOf(false) }
     LaunchedEffect(orderId) {
+        if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (orderId != 0L) {
             app.orderRepository.getOrderWithLineItems(orderId)?.let { (order, items) ->
                 customerId = order.customerId
@@ -151,6 +156,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 deliveryHouseNumber = order.deliveryHouseNumber
                 deliveryPostalCode = order.deliveryPostalCode
                 deliveryCity = order.deliveryCity
+                deliveryPostalConfirmed = order.deliveryPostalConfirmed
                 bestaetigtAt = order.bestaetigtAt
                 unterwegsAt = order.unterwegsAt
                 geliefertAt = order.geliefertAt
@@ -162,6 +168,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             }
         }
         loaded = true
+        draftLoaded[0] = true
     }
 
     val totals = remember(lines.toList(), businessSettings.isKleinunternehmer) {
@@ -175,6 +182,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             deliveryAddressEnabled = deliveryAddressEnabled, deliveryName = deliveryName,
             deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
             deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
+            deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed),
             bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt,
             invoiceId = invoiceId
         )
@@ -260,8 +268,14 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, enabled = !fixed, label = { Text("PLZ") }, modifier = Modifier.width(150.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !fixed, label = { Text("Ort") }, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !fixed, label = { Text("Ort") }, modifier = Modifier.weight(1f),
+                                selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus("Deutschland", deliveryPostalCode, deliveryCity))
                         }
+                        // 722: PLZ ↔ Ort check, as in every address form (delivery addresses are German addresses here).
+                        de.chc.rechnung.ui.components.PostalCityHint(
+                            country = "Deutschland", postalCode = deliveryPostalCode, city = deliveryCity, confirmed = deliveryPostalConfirmed,
+                            onCity = { deliveryCity = it }, onConfirmed = { deliveryPostalConfirmed = it }, enabled = !fixed
+                        )
                     }
                 }
             }
@@ -287,6 +301,11 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             Text("Gesamt: ${eurFmtOrder.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
 
             OutlinedTextField(value = notes, onValueChange = { notes = it }, enabled = !fixed, label = { Text("Notizen") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            if (savedId != 0L) de.chc.rechnung.ui.components.InternalNoteCard(
+                key = savedId,
+                load = { app.database.orderDao().getById(savedId)?.internalNote.orEmpty() },
+                save = { app.database.orderDao().setInternalNote(savedId, it) }
+            )
 
             if (savedId != 0L) {
                 HorizontalDivider()

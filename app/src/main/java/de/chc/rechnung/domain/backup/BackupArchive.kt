@@ -102,7 +102,11 @@ object BackupArchive {
     class WrongPasswordException : Exception("Passwort falsch oder Datei beschädigt.")
     class InvalidBackupException(message: String) : Exception(message)
 
-    fun write(contents: BackupContents): ByteArray {
+    /**
+     * [extra] adds entries outside the backup's own layout (e.g. `pc/…` for the "Für den PC" file).
+     * [read] ignores every entry it does not know, so a restore never sees them.
+     */
+    fun write(contents: BackupContents, extra: Map<String, ByteArray> = emptyMap()): ByteArray {
         val bos = ByteArrayOutputStream()
         ZipOutputStream(bos).use { zip ->
             fun put(name: String, data: ByteArray) {
@@ -113,6 +117,7 @@ object BackupArchive {
             put(ENTRY_SETTINGS, contents.settingsJson.toByteArray())
             contents.readableJson?.let { put(ENTRY_READABLE, it.toByteArray()) }
             for ((path, data) in contents.files.toSortedMap()) put(FILES_PREFIX + path, data)
+            for ((name, data) in extra) put(name, data)
         }
         return bos.toByteArray()
     }

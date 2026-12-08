@@ -213,7 +213,7 @@ object TaxAdvisorExport {
         if (options.includePdfs) appendLine("- PDF/: jede Rechnung als PDF; PDF/Importiert: Scans von Altrechnungen, die nachträglich erfasst wurden.")
         appendLine("- Belege/ und Belege.csv (falls vorhanden): Ausgabenbelege (Foto/PDF) mit Datum, Lieferant, Kategorie, Steuersatz, Brutto/Netto/Vorsteuer und Zahlungsweg. Die Papieroriginale bewahrt der Betrieb auf.")
         appendLine("- Kontoauszuege/ (falls vorhanden): Kontoauszüge der Monate im Zeitraum.")
-        appendLine("- Eingangsrechnungen/ und Eingangsrechnungen.csv (falls vorhanden): empfangene E-Rechnungen von Lieferanten als unveränderte Originaldateien (XRechnung/ZUGFeRD), Rechnungsdatum im Zeitraum.")
+        appendLine("- Eingangsrechnungen/ und Eingangsrechnungen.csv (falls vorhanden): empfangene E-Rechnungen von Lieferanten als unveränderte Originaldateien (XRechnung/ZUGFeRD), Rechnungsdatum im Zeitraum. Zu reinen XML-Rechnungen liegt jeweils eine Lesefassung (…_Lesefassung.pdf) zum Ausdrucken bei – maßgeblich bleibt die Originaldatei.")
         appendLine()
         appendLine("Hinweise")
         appendLine("- CSV: Trennzeichen Semikolon, Zeichensatz UTF-8, Dezimalkomma, Datum TT.MM.JJJJ.")
@@ -289,6 +289,7 @@ object TaxAdvisorExport {
             AttributeFormatter.describe(li.description, summary)
         }
         val bom = "﻿"
+        var exportedReceipts = emptyList<Long>()
         withContext(Dispatchers.IO) {
             ZipOutputStream(out.outputStream().buffered()).use { zip ->
                 fun put(name: String, data: ByteArray) { zip.putNextEntry(ZipEntry(name)); zip.write(data); zip.closeEntry() }
@@ -305,6 +306,9 @@ object TaxAdvisorExport {
                 if (datev.files.isNotEmpty()) put("DATEV/Liesmich_DATEV.txt", DatevExport.readme(datevSettings, datev).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
                 // 0.9.6: receipts and bank statements ("Belege & Ausgaben").
                 if (belege.expenses.isNotEmpty()) putText("Belege.csv", de.chc.rechnung.belege.Belege.expensesCsv(belege.expenses))
+                exportedReceipts = belege.expenses.map { it.id }
+                val corrections = app.database.expenseDao().allCorrections().filter { c -> belege.expenses.any { it.id == c.expenseId } }
+                if (corrections.isNotEmpty()) putText("Belege_Korrekturen.csv", de.chc.rechnung.belege.Belege.correctionsCsv(belege.expenses, corrections))
                 for (e in belege.expenses) {
                     val f = e.fileName?.let(belege.fileFor) ?: continue
                     if (f.exists()) put(de.chc.rechnung.belege.Belege.exportName(e), f.readBytes())
@@ -341,9 +345,15 @@ object TaxAdvisorExport {
                     for (r in received) {
                         val f = ReceivedInvoices.file(app, r)
                         if (f.exists()) put("Eingangsrechnungen/" + r.storedName, f.readBytes())
+                        // 722 (Claas 07.12.2026): an XML e-invoice gets a readable PDF next to it; the original stays the document.
+                        if (f.exists() && r.sourceKind != "PDF") ReceivedInvoices.printView(app, r)?.let {
+                            put("Eingangsrechnungen/" + de.chc.rechnung.print.ReceivedInvoicePdfRenderer.fileName(r.storedName), it)
+                        }
                     }
                 }
             }
+            // Level B (schema 25): receipts that went out are locked – booking fields change only as a documented correction.
+            if (exportedReceipts.isNotEmpty()) app.database.expenseDao().markExported(exportedReceipts, System.currentTimeMillis())
         }
     }
 

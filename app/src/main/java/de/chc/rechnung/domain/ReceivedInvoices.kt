@@ -3,6 +3,7 @@ package de.chc.rechnung.domain
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.ReceivedInvoice
 import de.chc.rechnung.einvoice.EInvoiceReader
+import kotlinx.coroutines.flow.first
 import java.io.File
 import java.time.LocalDate
 
@@ -51,6 +52,19 @@ object ReceivedInvoices {
 
     /** Parses the stored original again (nothing but the file is the source of truth). */
     fun read(app: RechnungApp, r: ReceivedInvoice): EInvoiceReader.Invoice = EInvoiceReader.read(file(app, r).readBytes())
+
+    /** 722: plausibility findings (warnings only) – against the own business data under Optionen → Betrieb. */
+    suspend fun findings(app: RechnungApp, inv: EInvoiceReader.Invoice): List<de.chc.rechnung.einvoice.EInvoicePlausibility.Finding> {
+        PostalDirectory.init(app)
+        val own = runCatching { app.settingsRepository.settingsFlow.first() }.getOrNull()
+        return de.chc.rechnung.einvoice.EInvoicePlausibility.check(inv, own)
+    }
+
+    /** 722: the print view ("Lesefassung") as PDF bytes, or null when the original cannot be read. */
+    suspend fun printView(app: RechnungApp, r: ReceivedInvoice): ByteArray? = runCatching {
+        val inv = read(app, r)
+        de.chc.rechnung.print.ReceivedInvoicePdfRenderer.renderBytes(inv, r.originalName, findings(app, inv))
+    }.getOrNull()
 
     /** Last day of the retention period: 31.12. of (year of the invoice + 8). */
     fun keepUntil(r: ReceivedInvoice): LocalDate {

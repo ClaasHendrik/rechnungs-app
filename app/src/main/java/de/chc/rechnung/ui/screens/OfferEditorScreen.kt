@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -77,27 +79,28 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    var loaded by remember { mutableStateOf(false) }
-    var savedId by remember(offerId) { mutableLongStateOf(offerId) }
-    var current by remember { mutableStateOf<Offer?>(null) }
+    var loaded by retain { mutableStateOf(false) }
+    var savedId by retain(offerId) { mutableLongStateOf(offerId) }
+    var current by retain { mutableStateOf<Offer?>(null) }
 
-    var customerId by remember { mutableStateOf<Long?>(null) }
-    var offerDate by remember { mutableStateOf(LocalDate.now()) }
-    var validUntil by remember { mutableStateOf(LocalDate.now()) }
-    var introText by remember { mutableStateOf("") }
-    var closingText by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
-    var deliveryAddressEnabled by remember { mutableStateOf(false) }
-    var deliveryName by remember { mutableStateOf("") }
-    var deliveryStreet by remember { mutableStateOf("") }
-    var deliveryHouseNumber by remember { mutableStateOf("") }
-    var deliveryPostalCode by remember { mutableStateOf("") }
-    var deliveryCity by remember { mutableStateOf("") }
-    val lines = remember { mutableStateListOf<EditableOrderLine>() }
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var showFinalizeDialog by remember { mutableStateOf(false) }
-    var showProductPicker by remember { mutableStateOf(false) }
-    var showQuickCustomer by remember { mutableStateOf(false) }
+    var customerId by retain { mutableStateOf<Long?>(null) }
+    var offerDate by retain { mutableStateOf(LocalDate.now()) }
+    var validUntil by retain { mutableStateOf(LocalDate.now()) }
+    var introText by retain { mutableStateOf("") }
+    var closingText by retain { mutableStateOf("") }
+    var notes by retain { mutableStateOf("") }
+    var deliveryAddressEnabled by retain { mutableStateOf(false) }
+    var deliveryName by retain { mutableStateOf("") }
+    var deliveryStreet by retain { mutableStateOf("") }
+    var deliveryHouseNumber by retain { mutableStateOf("") }
+    var deliveryPostalCode by retain { mutableStateOf("") }
+    var deliveryCity by retain { mutableStateOf("") }
+    var deliveryPostalConfirmed by retain { mutableStateOf("") }
+    val lines = retain { mutableStateListOf<EditableOrderLine>() }
+    var showDeleteDialog by retain { mutableStateOf(false) }
+    var showFinalizeDialog by retain { mutableStateOf(false) }
+    var showProductPicker by retain { mutableStateOf(false) }
+    var showQuickCustomer by retain { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
@@ -121,6 +124,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         deliveryHouseNumber = offer.deliveryHouseNumber
         deliveryPostalCode = offer.deliveryPostalCode
         deliveryCity = offer.deliveryCity
+        deliveryPostalConfirmed = offer.deliveryPostalConfirmed
         lines.clear()
         lines.addAll(items.map { it.toEditableLine() })
     }
@@ -130,10 +134,13 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         app.offerRepository.getOfferWithLineItems(id)?.let { apply(it.offer, it.lineItems) }
     }
 
+    val draftLoaded = retain { booleanArrayOf(false) }
     LaunchedEffect(offerId) {
+        if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (offerId != 0L) reload(offerId)
         else apply(app.offerRepository.newDraft(customerId = 0L), emptyList())
         loaded = true
+        draftLoaded[0] = true
     }
 
     val locked = current?.isDraft == false
@@ -148,7 +155,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             introText = introText, closingText = closingText, notes = notes,
             deliveryAddressEnabled = deliveryAddressEnabled, deliveryName = deliveryName,
             deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
-            deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity
+            deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
+            deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed)
         )
         return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it }
     }
@@ -206,8 +214,14 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, enabled = !locked, label = { Text("PLZ") }, modifier = Modifier.width(150.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !locked, label = { Text("Ort") }, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !locked, label = { Text("Ort") }, modifier = Modifier.weight(1f),
+                                selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus("Deutschland", deliveryPostalCode, deliveryCity))
                         }
+                        // 722: PLZ ↔ Ort check, as in every address form (delivery addresses are German addresses here).
+                        de.chc.rechnung.ui.components.PostalCityHint(
+                            country = "Deutschland", postalCode = deliveryPostalCode, city = deliveryCity, confirmed = deliveryPostalConfirmed,
+                            onCity = { deliveryCity = it }, onConfirmed = { deliveryPostalConfirmed = it }, enabled = !locked
+                        )
                     }
                 }
             }
@@ -244,6 +258,11 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             Text("Gesamt: ${eurFmtOffer.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
 
             OutlinedTextField(value = notes, onValueChange = { notes = it }, enabled = !locked, label = { Text("Bedingungen / Hinweise") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            if (savedId != 0L) de.chc.rechnung.ui.components.InternalNoteCard(
+                key = savedId,
+                load = { app.database.offerDao().getById(savedId)?.internalNote.orEmpty() },
+                save = { app.database.offerDao().setInternalNote(savedId, it) }
+            )
             OutlinedTextField(value = closingText, onValueChange = { closingText = it }, enabled = !locked, label = { Text("Schlusstext") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
 
             Spacer(Modifier.height(8.dp))

@@ -51,7 +51,18 @@ data class Customer(
      * invoices, offers or orders until it is completed and saved normally (Claas 05.12.2026).
      */
     @ColumnInfo(defaultValue = "0")
-    val isDraft: Boolean = false
+    val isDraft: Boolean = false,
+    /**
+     * 722 (schema 26): the user answered „Meine Eingabe ist richtig“ for an address the PLZ directory does not
+     * confirm. Holds [de.chc.rechnung.domain.PostalDirectory.confirmationKey] of exactly that address ("DE|12345|ort"),
+     * so a later change of PLZ or Ort is checked again. Empty = nothing confirmed.
+     */
+    @ColumnInfo(defaultValue = "''")
+    val postalConfirmed: String = "",
+    // Level B change stamps (schema 25) – maintained by SQLite triggers (data/ChangeStamps.kt), never set by hand.
+    @ColumnInfo(defaultValue = "0") val rev: Int = 0,
+    @ColumnInfo(defaultValue = "0") val changedAt: Long = 0,
+    @ColumnInfo(defaultValue = "") val changedBy: String = ""
 ) {
     /** "Hauptstraße 1" – street and house number for printing. */
     val streetLine: String get() = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
@@ -84,7 +95,15 @@ data class Product(
      * [de.chc.rechnung.domain.PriceMatrix] need to know about [unitId].
      */
     @ColumnInfo(defaultValue = "0")
-    val unitId: Long = 0
+    val unitId: Long = 0,
+    /**
+     * 0.9.10 (F2): "Warengruppe" - a free-text catalogue group such as "Brennholz",
+     * "Anzünden & Briketts", "Lieferung" or "Dienstleistung". Used to group the product
+     * list and as a scope for "Alle Preise ändern" (F12); later for reports. Empty = none.
+     * Price-table cells normally leave it empty: their table is their group.
+     */
+    @ColumnInfo(defaultValue = "''")
+    val catalogGroup: String = ""
 )
 
 /**
@@ -158,6 +177,9 @@ data class Invoice(
     val deliveryPostalCode: String = "",
     @ColumnInfo(defaultValue = "''")
     val deliveryCity: String = "",
+    /** 722 (schema 26): confirmation key of the delivery address the user marked as correct, see [Customer.postalConfirmed]. */
+    @ColumnInfo(defaultValue = "''")
+    val deliveryPostalConfirmed: String = "",
     val notes: String = "",
     /**
      * True for an older invoice written outside this app and entered afterwards
@@ -231,7 +253,13 @@ data class Invoice(
      * an option would otherwise change how an issued invoice reprints. Null for drafts and
      * for invoices finalized before this field existed (live read, as before).
      */
-    val attributeSnapshotJson: String? = null
+    val attributeSnapshotJson: String? = null,
+    /** Level B (schema 25): internal note – never printed, never in PDF/ZUGFeRD/CSV/DATEV; editable after finalising. */
+    @ColumnInfo(defaultValue = "") val internalNote: String = "",
+    // Change stamps of [internalNote] – maintained by SQLite triggers (data/ChangeStamps.kt).
+    @ColumnInfo(defaultValue = "0") val internalNoteRev: Int = 0,
+    @ColumnInfo(defaultValue = "0") val internalNoteChangedAt: Long = 0,
+    @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = ""
 ) {
     val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
 }
@@ -319,6 +347,8 @@ data class Order(
     val deliveryHouseNumber: String = "",
     val deliveryPostalCode: String = "",
     val deliveryCity: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val deliveryPostalConfirmed: String = "",
     val bestaetigtAt: LocalDate? = null,
     val unterwegsAt: LocalDate? = null,
     val geliefertAt: LocalDate? = null,
@@ -333,7 +363,13 @@ data class Order(
     val deliveryNoteNumber: String? = null,
     val deliveryNoteYear: Int? = null,
     val deliveryNoteSeq: Int? = null,
-    val deliveryNoteSeries: String = ""
+    val deliveryNoteSeries: String = "",
+    /** Level B (schema 25): internal note – never printed, never in PDF/ZUGFeRD/CSV/DATEV; editable after finalising. */
+    @ColumnInfo(defaultValue = "") val internalNote: String = "",
+    // Change stamps of [internalNote] – maintained by SQLite triggers (data/ChangeStamps.kt).
+    @ColumnInfo(defaultValue = "0") val internalNoteRev: Int = 0,
+    @ColumnInfo(defaultValue = "0") val internalNoteChangedAt: Long = 0,
+    @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = ""
 ) {
     val isCancelled: Boolean get() = cancelledAt != null
 
@@ -407,6 +443,8 @@ data class Offer(
     val deliveryHouseNumber: String = "",
     val deliveryPostalCode: String = "",
     val deliveryCity: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val deliveryPostalConfirmed: String = "",
     val offerNumber: String? = null,
     val offerYear: Int? = null,
     val offerSeq: Int? = null,
@@ -416,7 +454,13 @@ data class Offer(
     /** The draft invoice created by "In Rechnung umwandeln"; null until converted. */
     val invoiceId: Long? = null,
     /** 0.9.3: § 19 status frozen when the offer is finished (like invoices); null for drafts and older offers (read live). */
-    val kleinunternehmerAtIssue: Boolean? = null
+    val kleinunternehmerAtIssue: Boolean? = null,
+    /** Level B (schema 25): internal note – never printed, never in PDF/ZUGFeRD/CSV/DATEV; editable after finalising. */
+    @ColumnInfo(defaultValue = "") val internalNote: String = "",
+    // Change stamps of [internalNote] – maintained by SQLite triggers (data/ChangeStamps.kt).
+    @ColumnInfo(defaultValue = "0") val internalNoteRev: Int = 0,
+    @ColumnInfo(defaultValue = "0") val internalNoteChangedAt: Long = 0,
+    @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = ""
 ) {
     val isDraft: Boolean get() = offerNumber == null
 
@@ -452,4 +496,16 @@ data class OfferLineItem(
     @ColumnInfo(defaultValue = "'{}'")
     val attributeValuesJson: String = "{}",
     val sourceProductId: Long? = null
+)
+
+/**
+ * Level B (schema 25): one row (id 1) naming the device that writes to this database. Rewritten on every open from
+ * this installation's own id ([ChangeStamps.deviceId]), so a restored backup never keeps the other device's id.
+ * [writingAs] is set while changes from another device (the PC's change file) are applied, so the stamps name it.
+ */
+@Entity(tableName = "device_info")
+data class DeviceInfo(
+    @PrimaryKey val id: Int = 1,
+    val deviceId: String,
+    val writingAs: String? = null
 )

@@ -210,19 +210,5 @@ private fun StatusChip(status: InvoiceStatus) {
  * not succeeded for 3 days — a silent cloud problem should not go unnoticed.
  */
 @Composable
-private fun BackupWarning(onOpenBackup: () -> Unit) {
-    val app = rechnungApp()
-    val config = remember { de.chc.rechnung.domain.backup.BackupConfig(app) }
-    val threeDays = 3L * 24 * 60 * 60 * 1000
-    val stale = config.targetKind != null && config.lastSuccessAt > 0 && System.currentTimeMillis() - config.lastSuccessAt > threeDays
-    if (config.targetKind == null || (config.lastError == null && !stale)) return
-    Card(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).clickable(onClick = onOpenBackup),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-    ) {
-        Text(
-            "Datensicherung: " + (config.lastError ?: "seit über 3 Tagen keine erfolgreiche Sicherung.") + " Tippen zum Prüfen.",
-            modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall
-        )
-    }
-}
+private fun BackupWarning(onOpenBackup: () -> Unit) =
+    BackupAlert(onOpenBackup, showNotSetUp = false, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp))

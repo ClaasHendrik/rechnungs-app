@@ -13,6 +13,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -52,7 +53,7 @@ private fun isoText(iso: String) = runCatching { LocalDateTime.parse(iso).format
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
+fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> Unit = {}) {
     val app = rechnungApp()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -71,6 +72,19 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
     var confirm by remember { mutableStateOf<Pair<BackupContents, BackupManifest>?>(null) }
 
     val localBackups = remember(refresh) { BackupService.listLocalBackups(app) }
+    var showPasswordChoice by remember { mutableStateOf(false) }
+
+    fun backupNow() {
+        scope.launch {
+            busy = true
+            message = when (val r = BackupService.run(app, force = true, manual = true)) {
+                is BackupService.RunResult.Done -> if (r.target != null) "Gesichert: ${r.fileName} → ${r.target}" else "Gesichert auf diesem Gerät: ${r.fileName}"
+                is BackupService.RunResult.Failed -> r.message
+                BackupService.RunResult.Unchanged -> "Keine Änderungen seit der letzten Sicherung."
+            }
+            busy = false; refresh++
+        }
+    }
 
     fun inspectAndConfirm(bytes: ByteArray, password: String?) {
         scope.launch {
@@ -98,7 +112,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
             refresh++
             // M1/M2 (pre-launch audit): encryption is the default once a target is picked -
             // ask for a password right away instead of requiring a separate step to turn it on.
-            if (config.password == null) showPasswordSetup = true
+            if (config.password == null) showPasswordChoice = true
             else message = "Ordner gespeichert. Tipp: einmal „Jetzt sichern“ tippen, um es zu testen."
         }
     }
@@ -109,7 +123,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
             }
             config.setTarget(BackupConfig.TargetKind.FILE, uri, BackupService.describeTarget(context, BackupConfig.TargetKind.FILE, uri))
             refresh++
-            if (config.password == null) showPasswordSetup = true
+            if (config.password == null) showPasswordChoice = true
             else message = "Datei gespeichert. Tipp: einmal „Jetzt sichern“ tippen, um es zu testen."
         }
     }
@@ -139,17 +153,42 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
             // Config lives in SharedPreferences; reading the counter makes this block redraw after changes.
             @Suppress("UNUSED_VARIABLE") val redraw = refresh
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_BACKUP)
+            // ---------------------------------------------------- setup wizard (722, D-9)
+            if (config.targetKind == null) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Datensicherung einrichten", fontWeight = FontWeight.Bold)
+                        Text("Schritt für Schritt: Cloud oder SD-Karte wählen, Test-Sicherung, fertig. Dauert etwa 3 Minuten.", style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = onSetUp, modifier = Modifier.fillMaxWidth()) { Text("Einrichtung starten") }
+                    }
+                }
+            }
             if (config.targetKind != null && config.password == null) {
                 InfoNote(de.chc.rechnung.ui.legal.LegalTexts.WARN_UNENCRYPTED, warning = true)
             }
-            // ---------------------------------------------------- status
+            // ---------------------------------------------------- missed run (721, Claas 07.12.2026)
+            val overdue = de.chc.rechnung.domain.backup.BackupScheduler.isOverdue(config)
+            if (overdue || config.lastError != null) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(if (config.lastError != null) "Die letzte Sicherung hat nicht geklappt" else "Die geplante Sicherung ist ausgefallen", fontWeight = FontWeight.Bold)
+                        Text(
+                            config.lastError ?: ("Geplant war: ${de.chc.rechnung.domain.backup.BackupScheduler.describe(config)}. " +
+                                "Android hat sie nicht ausgeführt – z. B. weil das Gerät aus war oder im Energiesparmodus. Sichern Sie am besten jetzt."),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Button(onClick = { backupNow() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Jetzt sichern") }
+                    }
+                }
+            }
+            // ---------------------------------------------------- status + schedule
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Automatische Sicherung", fontWeight = FontWeight.Bold)
                     Text(
-                        if (de.chc.rechnung.ui.components.LocalScreenshotMode.current) "Täglich im Hintergrund – Kunden, Rechnungen, Zahlungen, Preise und Einstellungen." else
-                        "Täglich im Hintergrund, aber nur wenn sich etwas geändert hat. Gesichert wird alles: Kunden, " +
-                            "Rechnungen, Zahlungen, Preise, Vordrucke, Einstellungen und die Scans alter Rechnungen.",
+                        if (de.chc.rechnung.ui.components.LocalScreenshotMode.current) "Kunden, Rechnungen, Zahlungen, Preise und Einstellungen." else
+                        "Gesichert wird immer alles: Kunden, Rechnungen, Zahlungen, Preise, Vordrucke, Einstellungen und die Scans " +
+                            "alter Rechnungen – aber nur, wenn sich seit der letzten Sicherung etwas geändert hat.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     val last = config.lastSuccessAt
@@ -157,25 +196,147 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
                         if (last > 0) "Letzte Sicherung: ${millisText(last)}" else "Noch keine Sicherung erstellt.",
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    config.lastError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    // The warning above already offers it.
+                    if (!overdue && config.lastError == null) Button(onClick = { backupNow() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Jetzt sichern") }
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    Text("Wann?", fontWeight = FontWeight.Bold)
+                    de.chc.rechnung.ui.components.SelectField(
+                        label = "Wie oft", options = BackupConfig.Frequency.entries.toList(), selected = config.frequency,
+                        optionLabel = { it.label },
+                        onSelect = { config.frequency = it; de.chc.rechnung.domain.backup.BackupScheduler.reschedule(context); refresh++ },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (config.frequency == BackupConfig.Frequency.WEEKLY) de.chc.rechnung.ui.components.SelectField(
+                        label = "Wochentag", options = (1..7).toList(), selected = config.weekday,
+                        optionLabel = { de.chc.rechnung.domain.backup.BackupScheduler.WEEKDAYS[it - 1] },
+                        onSelect = { config.weekday = it; de.chc.rechnung.domain.backup.BackupScheduler.reschedule(context); refresh++ },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    de.chc.rechnung.ui.components.SelectField(
+                        label = "Uhrzeit (ungefähr)", options = (0..23).toList(), selected = config.hour,
+                        optionLabel = { "gegen $it Uhr" },
+                        onSelect = { config.hour = it; de.chc.rechnung.domain.backup.BackupScheduler.reschedule(context); refresh++ },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        "Geplant: ${de.chc.rechnung.domain.backup.BackupScheduler.describe(config)}. Android startet die Sicherung " +
+                            "ungefähr zu dieser Zeit, manchmal etwas später (z. B. im Energiesparmodus). Fällt sie aus, sehen Sie hier " +
+                            "und auf der Startseite einen Hinweis.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+
+            // ---------------------------------------------------- target
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Wohin? (Backup-Ziel)", fontWeight = FontWeight.Bold)
+                    when (config.targetKind) {
+                        BackupConfig.TargetKind.FOLDER -> Text("Ordner: ${config.targetLabel} – die letzten ${BackupService.TARGET_KEEP} Sicherungen bleiben dort.")
+                        BackupConfig.TargetKind.FILE -> Text("Datei: ${config.targetLabel} – wird bei jeder Sicherung überschrieben.")
+                        null -> Text(
+                            "Kein Ziel gewählt. Sicherungen liegen nur auf diesem Gerät und helfen nicht, wenn es verloren geht oder kaputt ist.",
+                            color = de.chc.rechnung.ui.theme.AppColors.current.danger
+                        )
+                    }
+                    if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
+                        "Cloud (Google Drive, OneDrive, Dropbox …): Die App der Cloud muss auf diesem Gerät installiert sein – Kontor " +
+                            "selbst geht nie ins Internet. Tippen Sie auf „Als Datei speichern“ und wählen Sie im Auswahlfenster " +
+                            "(Menü ☰ oben links) Ihre Cloud-App. Google Drive bewahrt ältere Versionen der Datei auf.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
                     Button(
+                        onClick = { pickFile.launch(if (config.password != null) "Kontor_Backup.rabk" else "Kontor_Backup.zip") },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Als Datei speichern (auch Cloud) …") }
+                    OutlinedButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.fillMaxWidth()) { Text("In einem Ordner speichern …") }
+                    if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
+                        "Ordner: z. B. Gerätespeicher, SD-Karte, Nextcloud oder OneDrive – dort bleiben die letzten ${BackupService.TARGET_KEEP} " +
+                            "Sicherungen. Google Drive und Dropbox bieten meist keine Ordnerauswahl an. Erscheint Ihre Cloud-App " +
+                            "nirgends, nutzen Sie unten „Einmalig sichern über Teilen“.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    if (config.targetKind != null) {
+                        Row {
+                            TextButton(onClick = onSetUp) { Text("Mit Assistent neu einrichten") }
+                            TextButton(onClick = { config.clearTarget(); refresh++ }) { Text("Ziel entfernen") }
+                        }
+                    }
+                }
+            }
+
+            // ---------------------------------------------------- password
+            Card(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Mit Passwort verschlüsseln", fontWeight = FontWeight.Bold)
+                        Text(
+                            if (de.chc.rechnung.ui.components.LocalScreenshotMode.current) "Niemand ohne Passwort kann die Sicherung öffnen." else
+                            "Freiwillig. Empfohlen, wenn die Sicherung in einer Cloud liegt: dort stehen Namen und Adressen Ihrer Kunden. " +
+                                "Ohne das Passwort kann niemand die Sicherung öffnen – auch Sie nicht. Gut aufbewahren!",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Switch(
+                        checked = config.password != null,
+                        onCheckedChange = { on -> if (on) showPasswordSetup = true else showPasswordOff = true }
+                    )
+                }
+            }
+
+            // ---------------------------------------------------- share (always shows every installed cloud app)
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Einmalig sichern über Teilen", fontWeight = FontWeight.Bold)
+                    Text(
+                        "Erstellt jetzt eine Sicherung und öffnet das Teilen-Fenster: dort erscheinen alle installierten Apps – " +
+                            "z. B. „In Drive speichern“, Dropbox, OneDrive oder E-Mail. Nur von Hand, nicht automatisch.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedButton(
                         onClick = {
                             scope.launch {
                                 busy = true
-                                message = when (val r = BackupService.run(app, force = true)) {
-                                    is BackupService.RunResult.Done -> if (r.target != null) "Gesichert: ${r.fileName} → ${r.target}" else "Gesichert auf diesem Gerät: ${r.fileName}"
-                                    is BackupService.RunResult.Failed -> r.message
-                                    BackupService.RunResult.Unchanged -> "Keine Änderungen seit der letzten Sicherung."
-                                }
-                                busy = false; refresh++
+                                runCatching {
+                                    val password = config.password
+                                    val name = BackupService.fileName(encrypted = password != null, manual = true)
+                                    val file = withContext(Dispatchers.IO) {
+                                        ShareHelper.cacheFile(context, name).apply { writeBytes(BackupService.encode(BackupService.collect(app), password)) }
+                                    }
+                                    ShareHelper.share(context, file, BackupService.mimeType(name), "Kontor-Sicherung", "Vollständige Sicherung von Kontor im Anhang.")
+                                }.onFailure { message = "Backup fehlgeschlagen: ${it.message}" }
+                                busy = false
                             }
                         },
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Jetzt sichern") }
+                    ) { Text("Sichern und teilen …") }
                 }
             }
 
+            HorizontalDivider()
+
+            // ---------------------------------------------------- restore
+            Text("Wiederherstellen", fontWeight = FontWeight.Bold)
+            if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
+                "Ersetzt ALLE Daten in der App durch den Stand des Backups (kein Zusammenführen). Vorher wird automatisch " +
+                    "eine Sicherheitskopie auf diesem Gerät gespeichert. Der Rechnungszähler wird nie zurückgesetzt.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Button(onClick = { pickRestoreFile.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text("Backup-Datei auswählen …")
+            }
+            if (localBackups.isNotEmpty()) {
+                Text("Sicherungen auf diesem Gerät", style = MaterialTheme.typography.titleSmall)
+                localBackups.forEach { f -> LocalBackupRow(f, enabled = !busy) {
+                    scope.launch {
+                        val bytes = withContext(Dispatchers.IO) { f.readBytes() }
+                        inspectAndConfirm(bytes, null)
+                    }
+                } }
+            }
+
+            HorizontalDivider()
             // ---------------------------------------------------- support copy (0.7.2)
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -203,99 +364,6 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
                 }
             }
 
-            // ---------------------------------------------------- target
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Wohin? (Backup-Ziel)", fontWeight = FontWeight.Bold)
-                    when (config.targetKind) {
-                        BackupConfig.TargetKind.FOLDER -> Text("Ordner: ${config.targetLabel} – die letzten ${BackupService.TARGET_KEEP} Sicherungen bleiben dort.")
-                        BackupConfig.TargetKind.FILE -> Text("Datei: ${config.targetLabel} – wird bei jeder Sicherung überschrieben.")
-                        null -> Text(
-                            "Kein Ziel gewählt. Sicherungen liegen nur auf diesem Gerät und helfen nicht, wenn es verloren geht oder kaputt ist.",
-                            color = de.chc.rechnung.ui.theme.AppColors.current.danger
-                        )
-                    }
-                    if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
-                        "Ordner: z. B. Gerätespeicher, SD-Karte, OneDrive oder Nextcloud. Google Drive erscheint hier oft nicht als " +
-                            "Ordner – dann „Einzelne Datei“ wählen und im Auswahlfenster Google Drive antippen; Drive bewahrt ältere " +
-                            "Versionen der Datei auf. Dropbox bietet meist keine Ordnerauswahl an. Es wird kein Konto in der App " +
-                            "gespeichert – die Verbindung läuft über die jeweilige App auf dem Gerät.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.weight(1f)) { Text("Ordner") }
-                        OutlinedButton(
-                            onClick = { pickFile.launch(if (config.password != null) "RechnungsApp_Backup.rabk" else "RechnungsApp_Backup.zip") },
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Einzelne Datei") }
-                    }
-                    if (config.targetKind != null) {
-                        TextButton(onClick = { config.clearTarget(); refresh++ }) { Text("Ziel entfernen") }
-                    }
-                }
-            }
-
-            // ---------------------------------------------------- password
-            Card(Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Mit Passwort verschlüsseln", fontWeight = FontWeight.Bold)
-                        Text(
-                            if (de.chc.rechnung.ui.components.LocalScreenshotMode.current) "Niemand ohne Passwort kann die Sicherung öffnen." else
-                            "Empfohlen, wenn die Sicherung in einer Cloud liegt: dort stehen Namen und Adressen Ihrer Kunden. " +
-                                "Ohne das Passwort kann niemand die Sicherung öffnen – auch Sie nicht. Gut aufbewahren!",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                    Switch(
-                        checked = config.password != null,
-                        onCheckedChange = { on -> if (on) showPasswordSetup = true else showPasswordOff = true }
-                    )
-                }
-            }
-
-            // ---------------------------------------------------- share
-            OutlinedButton(
-                onClick = {
-                    scope.launch {
-                        busy = true
-                        runCatching {
-                            val password = config.password
-                            val name = BackupService.fileName(encrypted = password != null)
-                            val file = withContext(Dispatchers.IO) {
-                                ShareHelper.cacheFile(context, name).apply { writeBytes(BackupService.encode(BackupService.collect(app), password)) }
-                            }
-                            ShareHelper.share(context, file, BackupService.mimeType(name), "Rechnungs-App Backup", "Vollständige Sicherung der Rechnungs-App im Anhang.")
-                        }.onFailure { message = "Backup fehlgeschlagen: ${it.message}" }
-                        busy = false
-                    }
-                },
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Backup per E-Mail / Teilen …") }
-
-            HorizontalDivider()
-
-            // ---------------------------------------------------- restore
-            Text("Wiederherstellen", fontWeight = FontWeight.Bold)
-            if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
-                "Ersetzt ALLE Daten in der App durch den Stand des Backups (kein Zusammenführen). Vorher wird automatisch " +
-                    "eine Sicherheitskopie auf diesem Gerät gespeichert. Der Rechnungszähler wird nie zurückgesetzt.",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Button(onClick = { pickRestoreFile.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                Text("Backup-Datei auswählen …")
-            }
-            if (localBackups.isNotEmpty()) {
-                Text("Sicherungen auf diesem Gerät", style = MaterialTheme.typography.titleSmall)
-                localBackups.forEach { f -> LocalBackupRow(f, enabled = !busy) {
-                    scope.launch {
-                        val bytes = withContext(Dispatchers.IO) { f.readBytes() }
-                        inspectAndConfirm(bytes, null)
-                    }
-                } }
-            }
-
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             // 0.9.2: deliberately low-key — an emergency/forensic tool, not for everyday use.
@@ -304,6 +372,25 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
         }
     }
 
+    // 721 (test finding #6, Claas): the password is optional – two equal choices instead of a dialog that looks mandatory.
+    if (showPasswordChoice) {
+        AlertDialog(
+            onDismissRequest = { showPasswordChoice = false },
+            title = { Text("Sicherung mit Passwort schützen?") },
+            text = {
+                Text("Ziel gespeichert. Mit Passwort kann niemand ohne das Passwort die Sicherung öffnen – auch Sie nicht. " +
+                    "Ohne Passwort ist die Sicherung eine normale ZIP-Datei, die jeder öffnen kann, der Zugriff auf das Ziel hat. " +
+                    "Sie können das später jederzeit ändern.")
+            },
+            confirmButton = { OutlinedButton(onClick = { showPasswordChoice = false; showPasswordSetup = true }) { Text("Mit Passwort") } },
+            dismissButton = {
+                OutlinedButton(onClick = {
+                    showPasswordChoice = false
+                    message = "Ziel gespeichert, ohne Passwort. Tipp: einmal „Jetzt sichern“ tippen, um es zu testen."
+                }) { Text("Ohne Passwort") }
+            }
+        )
+    }
     if (showPasswordSetup) {
         PasswordSetupDialog(
             onDismiss = { showPasswordSetup = false },
@@ -385,8 +472,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}) {
 private fun LocalBackupRow(file: File, enabled: Boolean, onRestore: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            val safety = file.name.startsWith(BackupService.SAFETY_PREFIX)
-            Text(if (safety) "Sicherheitskopie vor Wiederherstellung" else "Automatische Sicherung", style = MaterialTheme.typography.bodyMedium)
+            Text(BackupService.label(file.name), style = MaterialTheme.typography.bodyMedium)
             Text("${millisText(file.lastModified())} · ${"%.1f".format(file.length() / 1024.0 / 1024.0)} MB", style = MaterialTheme.typography.bodySmall)
         }
         TextButton(onClick = onRestore, enabled = enabled) { Text("Wiederherstellen") }
@@ -394,7 +480,7 @@ private fun LocalBackupRow(file: File, enabled: Boolean, onRestore: () -> Unit) 
 }
 
 @Composable
-private fun PasswordSetupDialog(onDismiss: () -> Unit, onSet: (String) -> Unit) {
+internal fun PasswordSetupDialog(onDismiss: () -> Unit, onSet: (String) -> Unit) {
     var a by remember { mutableStateOf("") }
     var b by remember { mutableStateOf("") }
     // M1 (pre-launch audit): raised from 6 - long enough to resist offline guessing even
@@ -461,4 +547,50 @@ private fun RestoreConfirmDialog(
         confirmButton = { TextButton(onClick = onConfirm, enabled = compatible && !busy) { Text("Ersetzen & neu starten") } },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Abbrechen") } }
     )
+}
+
+/**
+ * Warning on Home and in the Rechnungen list (721, Claas 07.12.2026): the last backup failed, or a planned automatic
+ * backup was missed ([de.chc.rechnung.domain.backup.BackupScheduler.isOverdue]) – with "Jetzt sichern" right there.
+ * [showNotSetUp]: also remind when no backup target is chosen yet (Home only).
+ */
+@Composable
+fun BackupAlert(onOpenBackup: () -> Unit, showNotSetUp: Boolean, modifier: Modifier = Modifier.fillMaxWidth(), onSetUp: (() -> Unit)? = null) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    var refresh by remember { mutableIntStateOf(0) }
+    var busy by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<String?>(null) }
+    val config = remember(refresh) { BackupConfig(app) }
+    val notSetUp = config.targetKind == null
+    val overdue = de.chc.rechnung.domain.backup.BackupScheduler.isOverdue(config)
+    val error = config.lastError
+    if (result == null && error == null && !overdue && !(showNotSetUp && notSetUp)) return
+    val onClick = if (result == null && error == null && !overdue && notSetUp && onSetUp != null) onSetUp else onOpenBackup
+    Card(modifier.clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                result ?: when {
+                    error != null -> "Datensicherung: $error"
+                    overdue -> "Datensicherung: Die geplante Sicherung (${de.chc.rechnung.domain.backup.BackupScheduler.describe(config)}) ist ausgefallen."
+                    else -> "Datensicherung ist noch nicht eingerichtet. Tippen zum Einrichten."
+                },
+                style = MaterialTheme.typography.bodyMedium
+            )
+            if (result == null && (error != null || overdue)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = !busy, onClick = {
+                    scope.launch {
+                        busy = true
+                        result = when (val r = BackupService.run(app, force = true, manual = true)) {
+                            is BackupService.RunResult.Done -> "Gesichert: ${r.fileName}" + (r.target?.let { " → $it" } ?: " (nur auf diesem Gerät)")
+                            is BackupService.RunResult.Failed -> r.message
+                            BackupService.RunResult.Unchanged -> "Keine Änderungen seit der letzten Sicherung."
+                        }
+                        busy = false; refresh++
+                    }
+                }) { Text("Jetzt sichern") }
+                TextButton(onClick = onOpenBackup) { Text("Einstellungen") }
+            }
+        }
+    }
 }

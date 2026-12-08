@@ -20,7 +20,9 @@ import java.time.LocalDate
  */
 class InvoiceRepository(
     private val db: AppDatabase,
-    private val settingsRepo: BusinessSettingsRepository
+    private val settingsRepo: BusinessSettingsRepository,
+    /** Called after an invoice was finalized (721: backup "after every finished invoice"). */
+    private val onFinalized: () -> Unit = {}
 ) {
     fun observeInvoices(): Flow<List<Invoice>> = db.invoiceDao().observeAll()
 
@@ -46,7 +48,9 @@ class InvoiceRepository(
                 val stored = db.invoiceDao().getById(invoice.id)
                 check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
             }
-            val returned = db.invoiceDao().upsert(invoice)
+            // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
+            val stored = if (invoice.id != 0L) db.invoiceDao().getById(invoice.id) else null
+            val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.
             val id = if (invoice.id != 0L) invoice.id else returned
@@ -80,11 +84,13 @@ class InvoiceRepository(
             // M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory invoice content - refuse rather
             // than issue a document that can't legally stand as an invoice.
             InvoiceMandatory.firstProblem(settings, customer)?.let { error(it) }
-            val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
+            val fmt = NumberFormats.invoice(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, year,
+                NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
             // A due date chosen in the draft keeps its distance to the invoice date.
             val shift = java.time.temporal.ChronoUnit.DAYS.between(current.invoiceDate, today)
             val result = current.copy(
-                invoiceNumber = InvoiceNumbers.format(year, seq, series),
+                invoiceNumber = number,
                 invoiceYear = year,
                 invoiceSeq = seq,
                 numberSeries = series,
@@ -123,6 +129,7 @@ class InvoiceRepository(
             result
         }
         settingsRepo.ensureCounterAtLeast(year, finalized.invoiceSeq!! + 1)
+        runCatching { onFinalized() }
         return finalized
     }
 
@@ -131,7 +138,9 @@ class InvoiceRepository(
         val settings = settingsRepo.settingsFlow.first()
         val floor = settings.sequenceFloorFor(today.year)
         val series = settings.numberSeriesCode
-        return InvoiceNumbers.format(today.year, InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(today.year, series), floor), series)
+        val fmt = NumberFormats.invoice(settings)
+        return NumberFormats.firstFree(fmt, today.year,
+            NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(today.year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }.second
     }
 
     /**
@@ -152,10 +161,13 @@ class InvoiceRepository(
             val source = db.invoiceDao().getWithLineItems(invoiceId) ?: error("Invoice $invoiceId not found")
             val original = source.invoice
             check(original.status == InvoiceStatus.FINALIZED && !original.isImported && !original.isStornoInvoice) { "Only a finalized invoice can be cancelled" }
-            val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
+            val fmt = NumberFormats.invoice(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, year,
+                NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
             val stornoInvoice = original.copy(
                 id = 0,
-                invoiceNumber = InvoiceNumbers.format(year, seq, series),
+                internalNote = "", // Level B: an internal note belongs to its own document, never copied
+                invoiceNumber = number,
                 invoiceYear = year,
                 invoiceSeq = seq,
                 numberSeries = series,
@@ -222,6 +234,7 @@ class InvoiceRepository(
         val source = db.invoiceDao().getWithLineItems(sourceInvoiceId) ?: return null
         val draft = source.invoice.copy(
             id = 0,
+            internalNote = "", // Level B: an internal note belongs to its own document, never copied
             invoiceNumber = null,
             invoiceYear = null,
             invoiceSeq = null,

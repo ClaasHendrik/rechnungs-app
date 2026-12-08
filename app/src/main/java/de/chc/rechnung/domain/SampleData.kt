@@ -14,9 +14,9 @@ import kotlinx.coroutines.flow.first
  */
 object SampleData {
     val CUSTOMERS = listOf(
-        Customer(customerNumber = "90001", name = "TEST Familie Beispiel", street = "Musterweg", houseNumber = "1", postalCode = "12345", city = "Musterstadt"),
-        Customer(customerNumber = "90002", name = "TEST Gasthaus Zum Wald", street = "Waldstraße", houseNumber = "12", postalCode = "12345", city = "Musterstadt"),
-        Customer(customerNumber = "90003", name = "TEST Erika Muster", street = "Am Bach", houseNumber = "5", postalCode = "12346", city = "Beispieldorf")
+        Customer(customerNumber = "90001", name = "TEST Familie Beispiel", street = "Musterweg", houseNumber = "1", postalCode = "10115", city = "Berlin"),
+        Customer(customerNumber = "90002", name = "TEST Gasthaus Zum Wald", street = "Waldstraße", houseNumber = "12", postalCode = "80331", city = "München"),
+        Customer(customerNumber = "90003", name = "TEST Erika Muster", street = "Am Bach", houseNumber = "5", postalCode = "50667", city = "Köln")
     )
 
     /** True when the app holds no customers and no invoices and has not gone live yet. */

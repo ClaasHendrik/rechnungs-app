@@ -53,12 +53,15 @@ sealed class Screen(val route: String) {
     }
     data object Backup : Screen("settings/backup")
     data object ExportLog : Screen("settings/backup/log")
+    data object BackupWizard : Screen("settings/backup/setup")
     data object TestArea : Screen("settings/test")
     data object ReceivedInvoices : Screen("settings/received")
     data object ReceivedInvoice : Screen("settings/received/{id}") {
         fun withId(id: Long) = "settings/received/$id"
     }
     data object TaxExport : Screen("settings/tax-export")
+    data object PcExport : Screen("settings/pc-export")
+    data object NumberFormats : Screen("settings/number-formats")
     data object Datev : Screen("settings/datev")
     data object Belege : Screen("belege")
     data object BelegeStatements : Screen("belege/statements")

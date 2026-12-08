@@ -1,5 +1,6 @@
 package de.chc.rechnung.belege
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Index
@@ -62,6 +63,12 @@ data class Expense(
     /** Frozen at entry: false for a Kleinunternehmer (no input-tax deduction). */
     val inputTaxDeductible: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
+    // Level B change stamps (schema 25) – maintained by SQLite triggers (data/ChangeStamps.kt), never set by hand.
+    @ColumnInfo(defaultValue = "0") val rev: Int = 0,
+    @ColumnInfo(defaultValue = "0") val changedAt: Long = 0,
+    @ColumnInfo(defaultValue = "") val changedBy: String = "",
+    /** Level B (schema 25): first time this receipt went out in a tax-advisor export; from then on booking fields only change as an [ExpenseCorrection]. */
+    val exportedAt: Long? = null
 ) {
     val categoryEnum: ExpenseCategory get() = ExpenseCategory.parse(category)
     val paidWithEnum: PaidWith get() = PaidWith.parse(paidWith)
@@ -98,6 +105,23 @@ interface ExpenseDao {
 
     @Query("DELETE FROM expenses WHERE id = :id")
     suspend fun delete(id: Long)
+
+    /** Level B: marks receipts as exported (first export only – an earlier date is kept). */
+    @Query("UPDATE expenses SET exportedAt = :at WHERE id IN (:ids) AND exportedAt IS NULL")
+    suspend fun markExported(ids: List<Long>, at: Long)
+
+    @Query("SELECT * FROM expense_corrections WHERE expenseId = :expenseId ORDER BY at, id")
+    suspend fun corrections(expenseId: Long): List<ExpenseCorrection>
+
+    @Query("SELECT * FROM expense_corrections ORDER BY at, id")
+    suspend fun allCorrections(): List<ExpenseCorrection>
+
+    @androidx.room.Insert
+    suspend fun insertCorrection(c: ExpenseCorrection): Long
+
+    /** Only for practice data being removed (Belege.deleteExpense with force). */
+    @Query("DELETE FROM expense_corrections WHERE expenseId = :expenseId")
+    suspend fun deleteCorrections(expenseId: Long)
 }
 
 @Dao
@@ -117,3 +141,19 @@ interface BankStatementDao {
     @Query("DELETE FROM bank_statements WHERE id = :id")
     suspend fun delete(id: Long)
 }
+
+/**
+ * Level B (schema 25): a documented change to a booking field of an already exported receipt
+ * (old value, new value, when, which device, short reason). Never edited or deleted.
+ */
+@Entity(tableName = "expense_corrections", indices = [Index("expenseId")])
+data class ExpenseCorrection(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val expenseId: Long,
+    val field: String,
+    val oldValue: String,
+    val newValue: String,
+    val at: Long,
+    val device: String,
+    val reason: String
+)

@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -170,10 +172,10 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
 fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (Long) -> Unit = {}) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by remember { mutableStateOf(false) }
+    var loaded by retain { mutableStateOf(false) }
 
-    var form by remember { mutableStateOf(CustomerForm()) }
-    var numberProblem by remember { mutableStateOf<String?>(null) }
+    var form by retain { mutableStateOf(CustomerForm()) }
+    var numberProblem by retain { mutableStateOf<String?>(null) }
     val checkState = de.chc.rechnung.ui.checks.rememberFormChecks("Kunde")
     val checks = form.checks(numberProblem)
     de.chc.rechnung.ui.checks.LeaveTracker(checkState) { form.checks(numberProblem) }
@@ -209,13 +211,16 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { save() }
 
+    val draftLoaded = retain { booleanArrayOf(false) }
     LaunchedEffect(customerId) {
+        if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (customerId != 0L) {
             app.database.customerDao().getById(customerId)?.let { c -> form = CustomerForm.of(c) }
         } else {
             form = CustomerForm(customerNumber = de.chc.rechnung.domain.CustomerNumbers.nextFree(app.database))
         }
         loaded = true
+        draftLoaded[0] = true
     }
 
     Scaffold(
@@ -371,7 +376,9 @@ internal data class CustomerForm(
     /** 0.9.5 test experiment: address typed as free text (parsed into the fields). */
     val freeAddressText: String? = null,
     /** 0.9.5: the stored record is a draft ("Als Entwurf speichern"). */
-    val isDraft: Boolean = false
+    val isDraft: Boolean = false,
+    /** 722: „Meine Eingabe ist richtig“ for an address the PLZ directory does not confirm. */
+    val postalConfirmed: String = ""
 ) {
     fun postalError() = de.chc.rechnung.domain.Validation.postalCode(postalCode, country)
     fun numberFormatError() = de.chc.rechnung.domain.Validation.customerNumber(customerNumber.trim())
@@ -393,6 +400,7 @@ internal data class CustomerForm(
             c("houseNumber", "Hausnummer", "bitte eintragen – oder „Keine Hausnummer“ ankreuzen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, houseNumber.isNotBlank() || noHouseNumber),
             c("postalCode", "PLZ", postalError() ?: "bitte eintragen", de.chc.rechnung.ui.checks.Weight.MUST, postalError() == null && (postalCode.isNotBlank() || postalRule == null)),
             c("city", "Ort", "bitte eintragen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, city.isNotBlank()),
+            de.chc.rechnung.ui.components.PostalCheck.fieldCheck(country, postalCode, city, postalConfirmed),
             if (taxStatus == CustomerTaxStatus.EU_BUSINESS_REVERSE_CHARGE) c("vatId", "USt-IdNr.", vatError() ?: "", de.chc.rechnung.ui.checks.Weight.FORMAT, vatError() == null) else null
         )
     }
@@ -426,7 +434,8 @@ internal data class CustomerForm(
         country = country, email = email.trim(),
         phone = de.chc.rechnung.domain.Validation.internationalPhone(phone, country),
         vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes,
-        buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank(), isDraft = draft
+        buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank(), isDraft = draft,
+        postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(country, postalCode.trim().uppercase(), city.trim(), postalConfirmed)
     )
 
     fun streetLineForFree(): String = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
@@ -449,7 +458,8 @@ internal data class CustomerForm(
             postalCode = c.postalCode, city = c.city,
             country = de.chc.rechnung.domain.Validation.country(c.country).name.takeIf { it != "Anderes Land" } ?: c.country,
             email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes,
-            buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber, isDraft = c.isDraft
+            buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber, isDraft = c.isDraft,
+            postalConfirmed = c.postalConfirmed
         )
     }
 }
@@ -528,10 +538,15 @@ internal fun CustomerFormFields(
             )
             OutlinedTextField(
                 value = form.city, onValueChange = { onChange(form.copy(city = it)) }, label = { Text("Ort") },
+                selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus(form.country, form.postalCode, form.city),
                 isError = hint("city") != null, supportingText = hint("city")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1f).focusRequester(checkState.requester("city"))
             )
         }
     }
+    de.chc.rechnung.ui.components.PostalCityHint(
+        country = form.country, postalCode = form.postalCode, city = form.city, confirmed = form.postalConfirmed,
+        onCity = { onChange(form.copy(city = it)) }, onConfirmed = { onChange(form.copy(postalConfirmed = it)) }
+    )
     if (!compact) {
         val countries = de.chc.rechnung.domain.Validation.countries.map { it.name }
         SelectField(

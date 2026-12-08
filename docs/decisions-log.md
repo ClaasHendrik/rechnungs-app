@@ -1401,3 +1401,233 @@ disruptive updates, so the next build is signed with the key that the Play Store
   `docs/desktop/decisions-log-desktop.md`). **Main-session duty:** log every change to DB schema, backup format or
   `settings.json` keys here, since the desktop app reads them. Tablet-side work for the PC ("Für den PC
   bereitstellen" incl. finalised-document PDFs, applying change files, PC customer-number range) stays here.
+
+## 06.12.2026 · „Für den PC bereitstellen“ – pcExportVersion 1 (desktop request R1–R3; Claas: into 720) → build 720
+
+- **Contract `pcExportVersion` 1** (the desktop refuses higher versions): the PC file is a normal backup (format 2) plus
+  `pc/index.json` (pcExportVersion, createdAt `yyyy-MM-ddTHH:mm:ss`, deviceLabel, seriesCode, appVersion, dbVersion,
+  `documents[{type, id, number, file, sha256, zugferd?, level?}]`) and `pc/pdf/<type-lowercase>-<id>.pdf` for finalised
+  invoices/Stornorechnungen (ZUGFeRD file as shared), finished offers, delivery notes and reminders. Reminders: number =
+  invoice number, plus `level`. No drafts, no imported old invoices. Restore ignores `pc/` (tested).
+- **Encryption like the backup (Claas):** backup password set → `.rabk`; none → **plain `.zip`** (screen warns). The
+  desktop must accept both.
+- **PDF cache (Claas: yes):** first rendering of each finished document is kept in `filesDir/pc_pdf_cache` (in
+  `SKIP_TOP_LEVEL`, so never in backups; cleared on restore and on deleting practice data) → stable hashes, fast repeats.
+- **R3 signature note:** `BackupArchive.write(contents, extra = emptyMap())` gained an optional parameter. No schema,
+  backup-format or settings-key change. Desktop also reads `ui_font` (STANDARD/LEGIBLE).
+- **Fixture step 1:** `app/src/test/resources/pc-fixture/` (generator `pc/PcFixtureGenerator.kt`, placeholder PDFs).
+  Step 2: a real TEST Stand made by Claas on a tablet with 720.
+
+## 06.12.2026 · Level B items 1–3 on the tablet (Claas: Go) → schema 25, for build 721
+
+Desktop request `CHC-KON-Anfrage-Android-Level-B-261206-v2` items 1–3. Items 4–8 (applying the change file, conflict
+dialog, PC customers, log merge) wait for the desktop session's change-file format.
+
+- **Contract change – DB schema 24 → 25** (`MIGRATION_24_25`, `data/ChangeStamps.kt`):
+  - `customers`, `expenses`: `rev` INTEGER (0 = untouched since stamps exist), `changedAt` INTEGER (epoch ms UTC),
+    `changedBy` TEXT (device id).
+  - `invoices`, `offers`, `orders`: `internalNote` TEXT plus `internalNoteRev` / `internalNoteChangedAt` /
+    `internalNoteChangedBy`.
+  - `expenses.exportedAt` INTEGER NULL (first tax-advisor export that contained the receipt).
+  - New tables `device_info` (one row id 1: `deviceId` of the writing installation, `writingAs` while applying another
+    device's changes) and `expense_corrections` (expenseId, field, oldValue, newValue, at, device, reason).
+- **Stamps are kept by SQLite triggers** (`stamp_*`), not by Kotlin code, so every write path is covered. Triggers:
+  insert → rev + 1; tracked content changed → rev + 1, now, device; same content with stale stamps → stamps restored.
+  Android's SQLite runs triggers recursively; the "restore" trigger only fires for `NEW.rev <= OLD.rev`, so it never
+  undoes the triggers' own updates (found by the tests). Triggers are recreated on every open, so a restored backup always has them.
+- **Device id:** `android-` + 8 hex, kept in SharedPreferences (never in a backup), written to `device_info` on every
+  open, so a restored backup gets the local id.
+- **Internal notes:** card „Interne Notiz“ on invoice view, offer and order editor; editable on finalised documents
+  (via `setInternalNote` only – editor saves keep the stored note); never copied (duplicate, Storno, cancel-and-copy);
+  never in PDF, ZUGFeRD, CSV, DATEV; cleared in the anonymised support copy.
+- **Receipt lock (Claas: after the tax-advisor export; to confirm with the tax advisor):** the export sets
+  `exportedAt`. After that, changes to date, supplier, amount, VAT rate, category, paid-with, receipt number or the
+  photo/file need a short reason and are logged in `expense_corrections`; the old photo is kept; deleting is refused
+  (practice data excepted). The note stays free. The next export adds `Belege_Korrekturen.csv`.
+  **Flag:** this goes beyond common small-business apps (most let you edit freely) – it is the GoBD-safe reading.
+- **R3 signature notes (desktop compiles these files):** `Entities.kt` (new fields on Customer, Invoice, Order, Offer;
+  new `DeviceInfo`), `belege/BelegeModels.kt` (new Expense fields, new `ExpenseCorrection`, ExpenseDao gained queries
+  incl. a fully-qualified `@androidx.room.Insert`), `Daos.kt` (`setInternalNote` on Invoice/Order/OfferDao),
+  `AppDatabase` now version 25 with `ChangeStamps.callback`. No backup-format or settings-key change.
+
+## 06.12.2026 · Number formats (Claas: Go for the plan of 05.12.2026) → build 721
+
+- **What:** Optionen → Betrieb → „Nummernformat …“ (`ui/screens/NumberFormatScreen.kt`, `domain/NumberFormats.kt`). One
+  format each for invoices (Stornorechnungen share it), offers and delivery notes. Building blocks: prefix (letters/
+  digits, ≤ 8), year (2026 / 26 / none), separator ("-" / "/" / none), minimum digits 2–6, yearly restart or
+  continuous counting. Live preview. Defaults reproduce the old fixed formats exactly (tested), so nothing changes
+  unless the user changes it. Device series code is still inserted automatically after the year.
+- **Counting:** year + running number stay stored on every document; the next number is one above the highest of the
+  year (yearly restart) or of all years (continuous; always so without a year). Never below the counter floor.
+- **Lock:** a format is locked once a document of its kind has a number (imported old invoices don't count).
+  Changing it needs three separate confirmations (old numbers stay; counter continues; best at year start after
+  asking the tax advisor) and is written to the activity log. Deleting practice data removes the numbers and so
+  unlocks it again.
+- **Safety:** a format is refused when its very next number already exists (e.g. an old number typed in by hand looks
+  the same) or numbers could exceed 36 characters (DATEV Belegfeld 1). At issue time an existing text is skipped,
+  never duplicated (safety net; would show as a gap in the handover check).
+- **Paper forms:** the short "running number only" form is used only for numbers in the plain YYYY-… shape; any other
+  format prints the full number.
+- **Steven:** format „2 Stellen“ + start number 36 → **2026-36** (tested). His „Erste Schritte“ guide gets this step in
+  the 721 test package.
+- **Contract (R3):** new `settings.json` keys `invoiceNumberFormat`, `offerNumberFormat`, `deliveryNoteNumberFormat`
+  (string; "" = default; else JSON `{prefix, year: FULL|SHORT|NONE, separator, digits, yearlyRestart}`).
+  `InvoiceNumbers.kt` (desktop compiles it): signatures unchanged; `runningPart` now returns the full number for
+  non-default shapes. No schema change for this feature.
+- **Market check:** lexoffice / sevDesk offer prefix, year, digits and start number too; the lock with triple
+  confirmation is stricter than they are – fine for this audience.
+
+## 07.12.2026 · Claas's test findings on 720 (Galaxy A13) → build 721 (0.9.8)
+
+Findings, causes and decisions D-1 … D-10 are in `docs/testing/test-findings-0.9.7.md`. Implemented for 721:
+
+- **Navigation (#1, #8, D-10):** cause was the standard `popUpTo(start) { saveState = true }; restoreState = true`
+  pattern in a flat graph whose start page is itself a tab: Navigation also maps the saved stack to the start
+  destination, so "Home" restored the last sub-screen (backup screen, draft invoice). New `ui/navigation/TabNavigation`:
+  Home = pop to start (saving the left tab); other tabs restore; re-tap of the active tab = its start page; everything
+  opened from Home goes into its owning tab (invoices → Rechnungen, backup/Belege → Optionen, …). Bottom-bar highlight
+  now follows the current tab on sub-screens too. No user setting (Claas chose the behaviour, D-10).
+- **Unsaved input (D-1):** `ui/components/DraftRetention.kt` — `DraftScope` (a ViewModel on the editor's back stack
+  entry) + `retain {}` instead of `remember {}` for top-level editor state in Invoice/Order/Offer/Customer/Product/
+  Expense/Statement editors and Einstellungen; the load effect is skipped when a kept draft exists. Lifetime: until the
+  editor is closed or the process ends. **Gaps:** if Android kills the app in the background, the draft is gone (not
+  persisted to disk – matches "until the app is closed" only approximately); editors inside the tablet two-pane layout
+  are not covered (plain `remember` there).
+- **Back arrow in Einstellungen (#2).**
+- **Backup (#3–#6, #9, #10, D-10):** `BackupScheduler` now uses a self-rescheduling one-time job "around" a chosen
+  local hour (daily / weekly + weekday / daily + ~1 min after every finalized invoice via an `onFinalized` hook on
+  `InvoiceRepository`); the old periodic job `daily-backup` is cancelled; no battery constraint any more. Exact times
+  were rejected (exact-alarm permission, Play policy). Missed-run rule: no error-free run (new backup or "unchanged")
+  since the last planned time + 12 h → warning on Home, Rechnungen and the backup screen with "Jetzt sichern"
+  (`BackupAlert`). This also fixes the old 3-day rule, which warned when nothing had changed. File names carry
+  `_manuell` / `_auto` (older: neither → "Sicherung"). Password: two equal choices after picking a target. Screen
+  reordered; cloud via „Als Datei speichern“ + „Einmalig sichern über Teilen“.
+- **New keys** (device-only SharedPreferences `backup_config`, not in backups, no settings.json change): `frequency`,
+  `hour` (default 21), `weekday` (default 5), `scheduleSince`, `lastOkAt`. Backup format unchanged; schema unchanged (25).
+- **Desktop (R3):** backup file names gained a suffix before the extension (`RechnungsApp_Backup_<date>_manuell.zip`);
+  the prefix and date position are unchanged.
+- **Not in 721 (D-10 split):** setup wizard (#11) and PLZ-Verzeichnis → 722; Straßenverzeichnis → 723+.
+- **Build 721 (0.9.8):** full suite 194 tests: 193 green in the full run; the remaining one (`R095EntwurfTest`, in a
+  repeat run `R095BegleitendTest`: "ActiveParent with no focused child") is the known Compose/Robolectric timing flake
+  and passes alone. The first full run had found a real crash (bottom bar read the nav graph before it existed) –
+  fixed before the build. Still no INTERNET permission; version checked with aapt.
+
+## 07.12.2026 — Build 722 (0.9.9): PLZ-Verzeichnis, backup setup wizard, received e-invoice check + print view
+
+Claas: "go for 722, combine the two databases for PLZ" + clarifications (PLZ rule: a pair is correct if EITHER
+source lists it; wizard only in the backup area + Home hint, option 2a; print PDF in the tax-advisor ZIP; PLZ check
+everywhere – "one address with the match function and another without feels inconsistent").
+
+- **PLZ data (D-3/D-4/D-6):** `assets/plz/{DE,AT,CH}.tsv` (≈ 0.7 MB text: DE 10,826 PLZ, AT 2,501, CH 3,362), built
+  by `tools/plz/build_plz.py` from GeoNames (CC BY 4.0) + OpenPLZ API (`tools/plz/fetch_openplz.py`; DE from
+  OpenStreetMap/ODbL, AT Statistik Austria, CH swisstopo). The suggested OSM source (suche-postleitzahl.org) was not
+  reachable from the cloud session; OpenPLZ is OSM-based for DE and official for AT/CH, so it is the better second
+  source anyway. **Findings while merging:** GeoNames has ≈ 2,700 DE PLZ that OpenPLZ lacks (large-customer / PO-box
+  PLZ) and lists many of them under the *organisation's* name ("12345 Krankenhaus Neukölln") – those are mapped to the
+  city from GeoNames admin3 or, where that is only a district, kept as "known PLZ, any Ort accepted" (607 PLZ).
+  OpenPLZ has current merged municipalities (Ebersbach-Neugersdorf), GeoNames old names – both are accepted.
+- **Licence:** the merged table is a derivative of OSM data → stays under ODbL 1.0; attribution for GeoNames (CC BY),
+  OSM (ODbL), Statistik Austria, swisstopo added to „Open-Source-Lizenzen“. No internet permission (D-8 unchanged).
+- **Matching (`domain/PostalDirectory`):** lenient name comparison (case, umlauts/ß, accents, punctuation, St./Sankt,
+  leading "Stadt"/"Markt", one name continuing the other: "Frankfurt" ↔ "Frankfurt am Main"). Results: Match /
+  Mismatch(places) / UnknownPostalCode / NotChecked (country other than DE/AT/CH, field empty, format wrong).
+- **Forms (`ui/components/PostalCheck`):** customer form and company data: a failing PLZ↔Ort check is a MUST rule
+  (blocks saving); the way out is „Meine Eingabe ist richtig“ right under the fields (no generic "Trotzdem
+  speichern"). Ort is filled only when empty and the PLZ has exactly one place; otherwise places are offered as
+  chips. **Delivery addresses** (invoice/order/offer, assumed German as before): same hint, chips and confirmation,
+  but **not blocking** – those editors save drafts without a check list. Flag for Claas: make it block at
+  finalize/confirm? (open question, see below).
+- **Confirmation stored per record** (D-4): `customers.postalConfirmed`, `invoices/orders/offers.deliveryPostalConfirmed`
+  (schema **26**, `MIGRATION_25_26`, defaults ''), company: DataStore key `postalConfirmed`. Value = `CC|PLZ|normalised
+  Ort`; valid only for exactly that address, so a later change is checked again. Kept on offer→invoice and
+  order→invoice. Cleared in the anonymised support copy.
+- **Sample data** ("Beispieldaten laden") now uses real PLZ/town pairs (10115 Berlin, 80331 München, 50667 Köln) with
+  invented TEST names/streets – the fake "12345 Musterstadt" would have tripped the new check.
+- **Backup setup wizard (#11, D-9, 2a):** `ui/screens/BackupWizardScreen` (route `settings/backup/setup`): provider
+  (Google Drive, OneDrive, Dropbox, Nextcloud, SD-Karte/USB/Gerät, andere Cloud-App) → app installed? (package check;
+  manifest `<queries>` for the 4 packages – no permission; Play Store link; "trotzdem weiter") → password yes/no →
+  guided picker route (file for Drive/Dropbox/other, folder for OneDrive/Nextcloud/device; "erscheint nicht" switches
+  to the other kind once, then points to „Einmalig sichern über Teilen“) → test backup → „Sehen Sie die Datei …?“
+  (open the provider app; "Nein" → checklist). New device-only keys in `backup_config`: `provider`, `setupConfirmedAt`.
+  Entry points: card on the backup screen while no target is set, „Mit Assistent neu einrichten“ next to the target,
+  and the Home "nicht eingerichtet" hint opens the wizard directly. Package names are the providers' public Play
+  Store ids; real-device check of each picker route still open (no emulator here).
+- **Received e-invoices:** `einvoice/EInvoicePlausibility` – warnings/hints only: line sum, qty × price (hint, price
+  base quantity can explain it), net = lines − allowances + charges, VAT per rate (±1 ct), VAT sum, gross, payable;
+  § 14 Abs. 4 details (seller/buyer name+address, seller tax id – not for Kleinbetragsrechnung ≤ 250 €, number, date,
+  delivery date as hint, line names, VAT info), IBAN check digits, "addressed to me" (name/PLZ/USt-IdNr. vs Optionen →
+  Betrieb), seller address vs PLZ directory (hint). Explicitly *not* a formal EN 16931/KoSIT validation – the UI says so.
+  `print/ReceivedInvoicePdfRenderer` – multi-page A4 "Lesefassung" with header "Maßgeblich ist die Originaldatei" and
+  the check result; action on the detail screen; in the tax-advisor ZIP next to every XML-only original
+  (`…_Lesefassung.pdf`; ZUGFeRD PDFs are readable already, no extra file).
+- **Desktop (R3):** `Entities.kt` gained `Customer.postalConfirmed` and `Invoice/Order/Offer.deliveryPostalConfirmed`
+  (named params with defaults, at the end of the address block) – desktop-compiled code using positional constructor
+  calls would need a look; schema 26 for PC fixtures. `BusinessSettings` gained `postalConfirmed`.
+- **Open for Claas:** (1) delivery-address check blocking at finalize/confirm or stay a hint? (2) guide for first
+  start after installation (Claas, 07.12.: "let's think about a complete guide to present the app when it is first
+  opened") – backlog, not in 722. (3) Straßenverzeichnis 723+ (OpenPLZ also has streets – same source, D-7).
+- **Found by the guide test T03 (fixed before the build):** typing the PLZ fills the Ort; a user who then types the
+  Ort anyway got "ElmsteinElmstein". Fix: when the Ort equals the directory's place, entering the field selects it
+  (typing replaces it) – same pattern as the number fields (D33). R095 tests moved from the fake "12345 Musterstadt"
+  to 02730 (two places → no automatic fill), PcExportTest expects dbVersion 26.
+- **Build 722 (0.9.9):** full suite 201 tests: after the fixes above, every test that had failed passes; the only
+  remaining one in a full run is the known Compose/Robolectric focus flake (`R095BegleitendTest`, "ActiveParent with
+  no focused child"), green when run alone. Screenshots `build/guide-shots/722/` (PLZ autofill/mismatch/confirmed,
+  wizard steps 1–4) checked. aapt: versionCode 722, versionName 0.9.9, no INTERNET permission, `assets/plz/*` in the APK
+  (+0.7 MB uncompressed). **Not tested on a real device:** wizard picker routes per provider, Play Store link, the
+  "is the app installed" check on Android 11+ (relies on the `<queries>` entries).
+
+## 07.12.2026 — D-11: PLZ matching only, no street list
+
+Claas (after talking to a trusted friend): the street list (D-7, planned for 723+) is dropped. A key target group
+are Handwerker, who often work in Neubaugebiete: the street is named on the plan but missing from OSM/official data
+or not physically there yet. For them a street list would be wrong far more often than for a parcel service working
+mostly on existing streets – noise, false doubt and 10–25 MB for little value. The PLZ check stays: a new area almost
+always gets an existing PLZ, and „Meine Eingabe ist richtig“ covers the rare exception. Related existing pieces that
+already fit Neubaugebiete: „Keine Hausnummer“ on customers, delivery address separate from the billing address.
+
+## 08.12.2026 — Check of the desktop flag "two different builds share versionCode 720": no conflict
+
+The desktop session (decisions-log-desktop, 06.12., "Final tablet build 720 checked") flagged that the tablet code
+changed after the first 720 commit (58d0866, 13:41) – da9b9b8 at 15:34 (PcExport index `file` = full `pc/pdf/…` path)
+and 51da135 (fixture only) – while versionCode stayed 720. Checked against this session's history: an APK with 720 was
+built and handed over **exactly once**, 06.12. 15:49 (`CHC-KON-App-General-261206-v0.9.7-720-unsigniert.apk`, aapt
+720/0.9.7), i.e. **after** da9b9b8. The 58d0866 state was committed but never built for anyone. So exactly one 720
+exists, and it writes full PDF paths. No renumbering needed. 721 and 722 likewise: each built once, after their last
+code change. Desktop side: nothing to change either (the PC reads both path forms since 0.2.1); the flag in their log
+can be closed.
+
+## 08.12.2026 — 723 (0.9.10): F2 Warengruppe, F6 TEST products, F12 bulk price change, F14 option b
+
+From `docs/handover-branchenpakete.md` (industry-package session); Claas: "go" for F2/F6/F12, F14 option b
+("7 % is standard, with the option to switch to 19 %").
+
+- **F2 – schema 27:** `Product.catalogGroup: String = ""` (UI: „Warengruppe“, the usual German term), free text with
+  suggestions (groups in use + presets Lieferung, Dienstleistung). `MIGRATION_26_27` adds the column and puts the four
+  Lieferzonen products into "Lieferung"; new zone products get it too. Price-table cells leave it empty – their table
+  is their group. The free-product list is grouped by Warengruppe once one exists ("Ohne Warengruppe" last). Readable
+  backup JSON carries `catalogGroup`. Chosen over a separate group table: no rename/merge UI needed yet; can be
+  normalised later if reports need it.
+- **F6:** „Übungsdaten löschen“ also deletes products named "TEST…", counted in the preview. Safe: every line table
+  references products with ON DELETE SET NULL and keeps its own copy.
+- **F12 „Alle Preise ändern“** (`domain/BulkPriceChange`, dialog in `PriceToolsUi.kt`): scope all / price table /
+  Warengruppe / without group; + % or + € per unit; preview old → new; one transaction; ExportLog entry. Computed on
+  the price the user sees: net for Kleinunternehmer, gross end price otherwise (+ € differs by basis, + % does not);
+  rounded to cents, stored net back-calculated with 4 decimals (same as gross entry). 0,00 € prices and results ≤ 0
+  are skipped and shown as such.
+- **F14 option b** (`domain/FirewoodVat`): 7 % stays the preset for the Brennholz table and the zones. A non-KU user
+  sees a card on Artikel & Leistungen until they confirm 7 % or switch to 19 % (table default rate, its cells, zones;
+  net prices kept, so end prices rise – the dialog says so and points to „Alle Preise ändern“). Settings flag
+  `firewood_vat_confirmed_v1`. KU users are not asked; the card appears if they later leave § 19. **Flag:** the
+  handover lists the firewood rate (and whether delivery follows it) as not yet confirmed by the expert sheet; the
+  card text asks the user to check with their tax advisor. My understanding: firewood is Anlage 2 Nr. 48 UStG (7 %)
+  and delivery as an ancillary service follows the main supply – to be confirmed by the experts, not by me.
+- **Desktop (R3):** `Entities.kt`: `Product.catalogGroup` added as last named param with default. `ProductDao` gained
+  `suspend fun getAll()`. `SettingsRepository.clearFlag` (internal). Schema 27 for PC fixtures; PcExport index
+  `dbVersion` = 27.
+- **Tests:** `round723/BulkPriceChangeTest` (maths, scopes, groups), `round723/Round723Test` (VAT card, switch to 19 %,
+  KU not asked, TEST product count, screenshots `build/guide-shots/723/`), `MigrationTest.migrate26To27`.
+- **Build 723 (0.9.10):** full suite 219 tests, 2 failed in the full run and both pass alone: `R096DatenschutzTest`
+  (known timing flake) and `Round722ShotsTest.customerFormPostalCheck` (typed before the async form had loaded –
+  now waits for the field; test-only change, app code identical to the build). aapt: versionCode 723, versionName
+  0.9.10, no INTERNET permission. **Not tested on a real device:** bulk price dialog with a long list, VAT card flow.

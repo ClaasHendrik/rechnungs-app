@@ -45,6 +45,9 @@ interface ProductDao {
     @Query("SELECT * FROM products ORDER BY name COLLATE NOCASE")
     fun observeAll(): Flow<List<Product>>
 
+    @Query("SELECT * FROM products ORDER BY name COLLATE NOCASE")
+    suspend fun getAll(): List<Product>
+
     @Query("SELECT * FROM products WHERE id = :id")
     suspend fun getById(id: Long): Product?
 
@@ -96,6 +99,10 @@ data class InvoiceWithLineItems(
 
 @Dao
 interface InvoiceDao {
+    /** Level B: internal note – the only way it changes (also on finalised documents). Stamps follow by trigger. */
+    @Query("UPDATE invoices SET internalNote = :note WHERE id = :id")
+    suspend fun setInternalNote(id: Long, note: String)
+
 
     @Query("SELECT * FROM invoices ORDER BY invoiceDate DESC, COALESCE(invoiceYear, 0) DESC, COALESCE(invoiceSeq, 0) DESC, id DESC")
     fun observeAll(): Flow<List<Invoice>>
@@ -123,6 +130,17 @@ interface InvoiceDao {
     /** Highest running number already issued in [year] in number series [series] (finalized or cancelled — numbers are never reused). */
     @Query("SELECT MAX(invoiceSeq) FROM invoices WHERE invoiceYear = :year AND numberSeries = :series")
     suspend fun maxSeqForYear(year: Int, series: String = ""): Int?
+
+    /** Highest running number of [series] over all years (formats that count on across years). */
+    @Query("SELECT MAX(invoiceSeq) FROM invoices WHERE numberSeries = :series")
+    suspend fun maxSeqAll(series: String = ""): Int?
+
+    /** Invoices that have a number of this app (imported old invoices excluded) – locks the number format. */
+    @Query("SELECT COUNT(*) FROM invoices WHERE invoiceNumber IS NOT NULL AND isImported = 0")
+    suspend fun countNumbered(): Int
+
+    @Query("SELECT COUNT(*) FROM invoices WHERE invoiceNumber = :number")
+    suspend fun countWithNumber(number: String): Int
 
     @Query("SELECT * FROM invoices")
     suspend fun getAll(): List<Invoice>
@@ -192,6 +210,10 @@ data class OrderWithLineItems(
 
 @Dao
 interface OrderDao {
+    /** Level B: internal note – the only way it changes (also on finalised documents). Stamps follow by trigger. */
+    @Query("UPDATE orders SET internalNote = :note WHERE id = :id")
+    suspend fun setInternalNote(id: Long, note: String)
+
     @Query("SELECT * FROM orders ORDER BY orderDate DESC, id DESC")
     fun observeAll(): Flow<List<Order>>
 
@@ -200,6 +222,15 @@ interface OrderDao {
 
     @Query("SELECT MAX(deliveryNoteSeq) FROM orders WHERE deliveryNoteYear = :year AND deliveryNoteSeries = :series")
     suspend fun maxDeliveryNoteSeqForYear(year: Int, series: String): Int?
+
+    @Query("SELECT MAX(deliveryNoteSeq) FROM orders WHERE deliveryNoteSeries = :series")
+    suspend fun maxDeliveryNoteSeqAll(series: String): Int?
+
+    @Query("SELECT COUNT(*) FROM orders WHERE deliveryNoteNumber IS NOT NULL")
+    suspend fun countDeliveryNotes(): Int
+
+    @Query("SELECT COUNT(*) FROM orders WHERE deliveryNoteNumber = :number")
+    suspend fun countWithDeliveryNoteNumber(number: String): Int
 
     @Query("SELECT COUNT(*) FROM orders WHERE customerId = :customerId")
     suspend fun countForCustomer(customerId: Long): Int
@@ -242,6 +273,10 @@ data class OfferWithLineItems(
 
 @Dao
 interface OfferDao {
+    /** Level B: internal note – the only way it changes (also on finalised documents). Stamps follow by trigger. */
+    @Query("UPDATE offers SET internalNote = :note WHERE id = :id")
+    suspend fun setInternalNote(id: Long, note: String)
+
     @Query("SELECT * FROM offers ORDER BY offerDate DESC, id DESC")
     fun observeAll(): Flow<List<Offer>>
 
@@ -268,6 +303,15 @@ interface OfferDao {
     /** Highest running number already issued in [year] in number series [series]. */
     @Query("SELECT MAX(offerSeq) FROM offers WHERE offerYear = :year AND numberSeries = :series")
     suspend fun maxSeqForYear(year: Int, series: String = ""): Int?
+
+    @Query("SELECT MAX(offerSeq) FROM offers WHERE numberSeries = :series")
+    suspend fun maxSeqAll(series: String = ""): Int?
+
+    @Query("SELECT COUNT(*) FROM offers WHERE offerNumber IS NOT NULL")
+    suspend fun countNumbered(): Int
+
+    @Query("SELECT COUNT(*) FROM offers WHERE offerNumber = :number")
+    suspend fun countWithNumber(number: String): Int
 }
 
 @Dao

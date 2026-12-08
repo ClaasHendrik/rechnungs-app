@@ -49,6 +49,8 @@ fun HomeScreen(
     onOpenOrder: (Long) -> Unit,
     onOpenOffer: (Long) -> Unit,
     onOpenBackup: () -> Unit,
+    /** 722: the "nicht eingerichtet" hint opens the setup wizard directly. */
+    onSetUpBackup: () -> Unit = onOpenBackup,
     onOpenCustomer: (Long) -> Unit = {},
     onNewExpense: () -> Unit = {},
     onOpenBelege: () -> Unit = {}
@@ -96,7 +98,7 @@ fun HomeScreen(
             // 3 · To Do
             if (s != null) {
                 Text("To Do", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                BackupWarningLine(onOpenBackup)
+                BackupWarningLine(onOpenBackup, onSetUpBackup)
                 if (s.todoCount == 0) {
                     Text("Alles erledigt – nichts überfällig, keine offenen Entwürfe.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -203,29 +205,9 @@ private fun Figure(label: String, value: String, note: String, modifier: Modifie
     }
 }
 
-/** Same rule as the Rechnungen list: only when backups are set up but failing or stale for 3 days. */
+/** 721: shared with the Rechnungen list – failed or missed backup (with "Jetzt sichern"), or not set up yet. */
 @Composable
-private fun BackupWarningLine(onOpenBackup: () -> Unit) {
-    val app = rechnungApp()
-    val config = remember { de.chc.rechnung.domain.backup.BackupConfig(app) }
-    val threeDays = 3L * 24 * 60 * 60 * 1000
-    val stale = config.targetKind != null && config.lastSuccessAt > 0 && System.currentTimeMillis() - config.lastSuccessAt > threeDays
-    val notSetUp = config.targetKind == null
-    if (!notSetUp && config.lastError == null && !stale) return
-    Card(
-        Modifier.fillMaxWidth().clickable(onClick = onOpenBackup),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-    ) {
-        Text(
-            when {
-                notSetUp -> "Datensicherung ist noch nicht eingerichtet. Tippen zum Einrichten."
-                config.lastError != null -> "Datensicherung: ${config.lastError} Tippen zum Prüfen."
-                else -> "Datensicherung: seit über 3 Tagen keine erfolgreiche Sicherung. Tippen zum Prüfen."
-            },
-            modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium
-        )
-    }
-}
+private fun BackupWarningLine(onOpenBackup: () -> Unit, onSetUp: () -> Unit) = BackupAlert(onOpenBackup, showNotSetUp = true, onSetUp = onSetUp)
 
 /** Shown while the app holds no customers and no invoices yet. */
 @Composable

@@ -59,8 +59,12 @@ object InvoiceNumbers {
         return "%02d-".format(year % 100) + (if (series.isEmpty()) "" else "$series-") + seq.toString().padStart(MIN_DIGITS, '0')
     }
 
-    /** Running number only ("001", or "B-001"), for paper forms that have the year pre-printed. */
+    /**
+     * Running number only ("001", or "B-001"), for paper forms that have the year pre-printed. Numbers in a
+     * user-chosen format without the plain "YYYY-…" shape (prefix, no year, other separator) are printed in full.
+     */
     fun runningPart(number: String): String {
+        if (parse(number) == null) return number
         val series = seriesOf(number)
         val seq = number.substringAfterLast('-')
         return if (series.isEmpty()) seq else "$series-$seq"

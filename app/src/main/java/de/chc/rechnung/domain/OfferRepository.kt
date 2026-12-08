@@ -14,11 +14,14 @@ import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** Offer numbers: "AN-" + the invoice scheme, e.g. "AN-2027-001" / "AN-2027-B-001". A separate series, so invoice numbers stay gap-free. */
+/**
+ * Offer numbers in the default format: "AN-" + the invoice scheme, e.g. "AN-2027-001" / "AN-2027-B-001". A separate
+ * series, so invoice numbers stay gap-free. The format can be changed ([NumberFormats]); this is the default.
+ */
 object OfferNumbers {
     const val PREFIX = "AN-"
 
-    fun format(year: Int, sequence: Int, series: String = ""): String = PREFIX + InvoiceNumbers.format(year, sequence, series)
+    fun format(year: Int, sequence: Int, series: String = ""): String = NumberFormat.OFFER_DEFAULT.format(year, sequence, series)
 }
 
 /**
@@ -44,6 +47,7 @@ class InvoiceFromOfferCreator(private val invoiceRepository: InvoiceRepository) 
             deliveryHouseNumber = offer.deliveryHouseNumber,
             deliveryPostalCode = offer.deliveryPostalCode,
             deliveryCity = offer.deliveryCity,
+            deliveryPostalConfirmed = offer.deliveryPostalConfirmed,
             notes = offer.notes
         )
         val invoiceLines = lineItems.map {
@@ -95,7 +99,9 @@ class OfferRepository(
     suspend fun saveDraft(offer: Offer, lineItems: List<OfferLineItem>): Long = db.withTransaction {
         if (offer.id != 0L) check(db.offerDao().getById(offer.id)?.isDraft != false) { "Only a draft offer can be edited" }
         check(offer.isDraft) { "Only a draft offer can be edited" }
-        val returned = db.offerDao().upsert(offer)
+        // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
+        val stored = if (offer.id != 0L) db.offerDao().getById(offer.id) else null
+        val returned = db.offerDao().upsert(offer.copy(internalNote = stored?.internalNote ?: ""))
         val id = if (offer.id != 0L) offer.id else returned
         db.offerLineItemDao().deleteForOffer(id)
         db.offerLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(offerId = id, position = index) })
@@ -122,9 +128,11 @@ class OfferRepository(
             val offer = current.offer
             check(offer.isDraft) { "Only a draft offer can be finalized" }
             check(current.lineItems.isNotEmpty()) { "An offer needs at least one position" }
-            val seq = InvoiceNumbers.nextSequence(db.offerDao().maxSeqForYear(today.year, series), 1)
+            val fmt = NumberFormats.offer(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, today.year,
+                NumberFormats.next(fmt, db.offerDao().maxSeqForYear(today.year, series), db.offerDao().maxSeqAll(series), 1), series) { db.offerDao().countWithNumber(it) > 0 }
             val result = offer.copy(
-                offerNumber = OfferNumbers.format(today.year, seq, series),
+                offerNumber = number,
                 offerYear = today.year,
                 offerSeq = seq,
                 numberSeries = series,
@@ -147,6 +155,7 @@ class OfferRepository(
         val fresh = newDraft(source.offer.customerId, today)
         val copy = source.offer.copy(
             id = 0, offerDate = today, validUntil = fresh.validUntil,
+            internalNote = "", // Level B: an internal note belongs to its own document, never copied
             offerNumber = null, offerYear = null, offerSeq = null, numberSeries = "", kleinunternehmerAtIssue = null,
             acceptedAt = null, rejectedAt = null, invoiceId = null
         )

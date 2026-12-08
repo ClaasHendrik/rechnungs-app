@@ -203,4 +203,42 @@ class MigrationTest {
         db.query("SELECT COUNT(*) FROM expenses").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
         db.query("SELECT COUNT(*) FROM bank_statements").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
+
+    @Test fun migrate24To25() {
+        helper.createDatabase("m16.db", 24).apply {
+            execSQL("INSERT INTO customers (name, street, houseNumber, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes, customerNumber, buyerReference, noHouseNumber, isDraft) VALUES ('TEST Alt', '', '', '', '', 'DE', '', '', '', 'DOMESTIC_PRIVATE', 1, '', '10001', '', 0, 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m16.db", 25, true, de.chc.rechnung.data.MIGRATION_24_25)
+        // Existing rows start at rev 0; the triggers exist and stamp the first change.
+        db.query("SELECT rev FROM customers").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+        db.execSQL("INSERT INTO device_info (id, deviceId) VALUES (1, 'android-test')")
+        db.execSQL("UPDATE customers SET phone = '+49 1' WHERE name = 'TEST Alt'")
+        db.query("SELECT rev, changedBy, changedAt > 0 FROM customers").use { c ->
+            c.moveToFirst(); assertEquals(1, c.getInt(0)); assertEquals("android-test", c.getString(1)); assertEquals(1, c.getInt(2))
+        }
+    }
+
+    @Test fun migrate25To26() {
+        helper.createDatabase("m17.db", 25).apply {
+            execSQL("INSERT INTO customers (name, street, houseNumber, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes, customerNumber, buyerReference, noHouseNumber, isDraft) VALUES ('TEST Alt', '', '', '12345', 'TEST Ort', 'DE', '', '', '', 'DOMESTIC_PRIVATE', 1, '', '10001', '', 0, 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m17.db", 26, true, de.chc.rechnung.data.MIGRATION_25_26)
+        db.query("SELECT postalConfirmed FROM customers").use { c -> c.moveToFirst(); assertEquals("", c.getString(0)) }
+        for (t in listOf("invoices", "orders", "offers")) db.query("SELECT COUNT(deliveryPostalConfirmed) FROM $t").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
+
+    @Test fun migrate26To27() {
+        helper.createDatabase("m18.db", 26).apply {
+            execSQL("INSERT INTO products (name, description, unit, defaultUnitPriceNet, defaultTaxRate, attributeValuesJson, unitId) VALUES ('Lieferung bis 25 km', '', 'pauschal', 0.0, 'REDUCED', '{}', 0)")
+            execSQL("INSERT INTO products (name, description, unit, defaultUnitPriceNet, defaultTaxRate, attributeValuesJson, unitId) VALUES ('TEST Anzünder', '', 'Stück', 2.5, 'STANDARD', '{}', 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m18.db", 27, true, de.chc.rechnung.data.MIGRATION_26_27)
+        db.query("SELECT name, catalogGroup FROM products ORDER BY name").use { c ->
+            c.moveToFirst(); assertEquals("Lieferung bis 25 km", c.getString(0)); assertEquals("Lieferung", c.getString(1))
+            c.moveToNext(); assertEquals("", c.getString(1))
+        }
+    }
 }

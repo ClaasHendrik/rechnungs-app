@@ -79,14 +79,62 @@ class BackupConfig(context: Context) {
     val lastError: String? get() = prefs.getString("lastError", null)
     val lastAttemptAt: Long get() = prefs.getLong("lastAttemptAt", 0L)
 
+    /** Last run that ended without an error – a new backup or "nothing changed" (721: missed-backup warning). */
+    val lastOkAt: Long get() = prefs.getLong("lastOkAt", 0L).takeIf { it > 0 } ?: lastSuccessAt
+
     fun recordSuccess(hash: String, at: Long, fileName: String) {
         prefs.edit().putString("lastHash", hash).putLong("lastSuccessAt", at).putLong("lastAttemptAt", at)
-            .putString("lastFileName", fileName).remove("lastError").apply()
+            .putLong("lastOkAt", at).putString("lastFileName", fileName).remove("lastError").apply()
     }
 
     fun recordUnchanged(at: Long) {
-        prefs.edit().putLong("lastAttemptAt", at).remove("lastError").apply()
+        prefs.edit().putLong("lastAttemptAt", at).putLong("lastOkAt", at).remove("lastError").apply()
     }
+
+    // ------------------------------------------------- schedule (721, Claas 07.12.2026)
+
+    /** How often the automatic backup runs. */
+    enum class Frequency(val label: String) {
+        DAILY("Täglich"),
+        WEEKLY("Wöchentlich"),
+        /** Daily as well, plus right after every finished invoice. */
+        AFTER_INVOICE("Täglich und nach jeder abgeschlossenen Rechnung")
+    }
+
+    var frequency: Frequency
+        get() = prefs.getString("frequency", null)?.let { runCatching { Frequency.valueOf(it) }.getOrNull() } ?: Frequency.DAILY
+        set(v) = prefs.edit().putString("frequency", v.name).putLong("scheduleSince", System.currentTimeMillis()).apply()
+
+    /** Local hour of day (0–23) the backup runs around. Android may run it somewhat later. */
+    var hour: Int
+        get() = prefs.getInt("hour", DEFAULT_HOUR).coerceIn(0, 23)
+        set(v) = prefs.edit().putInt("hour", v.coerceIn(0, 23)).putLong("scheduleSince", System.currentTimeMillis()).apply()
+
+    /** Weekday for [Frequency.WEEKLY], 1 = Monday … 7 = Sunday. */
+    var weekday: Int
+        get() = prefs.getInt("weekday", 5).coerceIn(1, 7)
+        set(v) = prefs.edit().putInt("weekday", v.coerceIn(1, 7)).putLong("scheduleSince", System.currentTimeMillis()).apply()
+
+    /** When the current schedule was set (or first seen) – the missed-backup check does not count time before it. */
+    val scheduleSince: Long get() {
+        val v = prefs.getLong("scheduleSince", 0L)
+        if (v > 0) return v
+        val now = System.currentTimeMillis()
+        prefs.edit().putLong("scheduleSince", now).apply()
+        return now
+    }
+
+    // ------------------------------------------------- setup wizard (722, D-9)
+
+    /** Provider chosen in the setup wizard ([de.chc.rechnung.ui.screens.BackupProvider] name), for texts and "open app". */
+    var provider: String?
+        get() = prefs.getString("provider", null)
+        set(v) = prefs.edit().putString("provider", v).apply()
+
+    /** When the user answered "Ja, ich sehe sie" at the end of the wizard; 0 = never. */
+    var setupConfirmedAt: Long
+        get() = prefs.getLong("setupConfirmedAt", 0L)
+        set(v) = prefs.edit().putLong("setupConfirmedAt", v).apply()
 
     fun recordError(message: String, at: Long) {
         prefs.edit().putString("lastError", message).putLong("lastAttemptAt", at).apply()
@@ -94,6 +142,7 @@ class BackupConfig(context: Context) {
 
     companion object {
         const val PREFS_NAME = "backup_config"
+        const val DEFAULT_HOUR = 21
     }
 }
 

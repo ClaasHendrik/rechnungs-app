@@ -1,0 +1,80 @@
+package de.chc.rechnung.domain
+
+import androidx.room.withTransaction
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.Product
+import java.math.BigDecimal
+import java.math.RoundingMode
+
+/**
+ * 0.9.10 (F12): "Alle Preise ändern" - season price change in one go.
+ *
+ * The change is computed on the price the user sees: net for a Kleinunternehmer,
+ * the gross end price otherwise (the same basis as the price tables' default
+ * "Brutto (Endpreis)" entry). + % gives the same result on either basis; + € per
+ * unit does not, which is why the basis matters. The new shown price is rounded
+ * to cents and converted back to the stored net price.
+ *
+ * Only catalogue prices change. Invoices, offers and orders keep their own copy
+ * of every line, so nothing already written changes.
+ * Products priced 0,00 € (e.g. "Lieferung bis 10 km (frei)") are left alone, and
+ * so is any product whose new price would be 0,00 € or less.
+ */
+object BulkPriceChange {
+
+    enum class Mode { PERCENT, AMOUNT }
+
+    /** What to change: all products, one price table, one Warengruppe, or products without one. */
+    sealed class Scope {
+        abstract val label: String
+        data object All : Scope() { override val label = "Alle Artikel" }
+        data class Table(val groupId: Long, val name: String) : Scope() { override val label = "Preistabelle „$name“" }
+        data class Group(val name: String) : Scope() { override val label = "Warengruppe „$name“" }
+        data object NoGroup : Scope() { override val label = "Ohne Warengruppe" }
+    }
+
+    data class Change(val product: Product, val oldShown: BigDecimal, val newShown: BigDecimal, val newNet: Double, val skipped: Boolean) {
+        val changes get() = !skipped && newShown.compareTo(oldShown) != 0
+    }
+
+    /** [tableOf] maps a product id to its price table's id, for products that are a table cell. */
+    fun select(products: List<Product>, scope: Scope, tableOf: Map<Long, Long>): List<Product> = when (scope) {
+        Scope.All -> products
+        is Scope.Table -> products.filter { tableOf[it.id] == scope.groupId }
+        is Scope.Group -> products.filter { it.catalogGroup.trim().equals(scope.name, ignoreCase = true) && it.id !in tableOf }
+        Scope.NoGroup -> products.filter { it.catalogGroup.isBlank() && it.id !in tableOf }
+    }
+
+    fun compute(products: List<Product>, mode: Mode, value: BigDecimal, kleinunternehmer: Boolean): List<Change> =
+        products.sortedBy { it.name.lowercase() }.map { p ->
+            val net = BigDecimal.valueOf(p.defaultUnitPriceNet)
+            val old = if (kleinunternehmer) net.setScale(2, RoundingMode.HALF_UP)
+                else TaxCalculator.grossFromNet(net, p.defaultTaxRate, kleinunternehmer = false)
+            val raw = when (mode) {
+                Mode.PERCENT -> old * (BigDecimal("100") + value).divide(BigDecimal("100"), 10, RoundingMode.HALF_UP)
+                Mode.AMOUNT -> old + value
+            }.setScale(2, RoundingMode.HALF_UP)
+            val skipped = old.signum() <= 0 || raw.signum() <= 0
+            val newNet = when {
+                skipped -> p.defaultUnitPriceNet
+                kleinunternehmer -> raw.toDouble()
+                else -> TaxCalculator.unitNetFromGross(raw, p.defaultTaxRate, kleinunternehmer = false).toDouble()
+            }
+            Change(p, old, if (skipped) old else raw, newNet, skipped)
+        }
+
+    /** Writes every real change in one transaction and notes it in the export log. Returns the count. */
+    suspend fun apply(app: RechnungApp, changes: List<Change>, description: String): Int {
+        val todo = changes.filter { it.changes }
+        if (todo.isEmpty()) return 0
+        val db = app.database
+        db.withTransaction {
+            todo.forEach { c ->
+                val current = db.productDao().getById(c.product.id) ?: return@forEach
+                db.productDao().upsert(current.copy(defaultUnitPriceNet = c.newNet))
+            }
+        }
+        ExportLog.record(app, "Preise geändert", "$description: ${todo.size} Artikel")
+        return todo.size
+    }
+}
