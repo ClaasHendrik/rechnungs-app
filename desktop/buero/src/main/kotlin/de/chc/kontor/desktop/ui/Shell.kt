@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.RequestQuote
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.outlined.WorkOutline
+import androidx.compose.material.icons.outlined.SyncAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -55,6 +56,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draganddrop.dragData
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -77,13 +80,19 @@ import java.time.format.DateTimeFormatter
 interface Platform {
     fun pickStandFile(): java.io.File?
     fun runDocAction(action: DocAction)
+    /** Level B: receipt photos/PDFs (JPG, PNG, PDF). */
+    fun pickReceiptFiles(multiple: Boolean): List<java.io.File> = emptyList()
+    fun pickFolder(title: String): java.io.File? = null
+    fun pickChangeFile(): java.io.File? = null
+    /** Save dialog for [bytes]; the file written, or null when cancelled. */
+    fun saveBytes(suggestedName: String, bytes: ByteArray): java.io.File? = null
 }
 
 sealed interface DocAction {
     data class Print(val docs: List<de.chc.kontor.desktop.documents.Doc>) : DocAction
     data class Mail(val docs: List<de.chc.kontor.desktop.documents.Doc>) : DocAction
     data class SaveAs(val doc: de.chc.kontor.desktop.documents.Doc, val csv: Boolean = false) : DocAction
-    data class SaveExport(val suggestedName: String, val write: (java.io.OutputStream) -> Unit) : DocAction
+    data class SaveExport(val suggestedName: String, val onSaved: () -> Unit = {}, val write: (java.io.OutputStream) -> Unit) : DocAction
 }
 
 object NoPlatform : Platform {
@@ -97,6 +106,11 @@ fun KontorApp(state: AppState, platform: Platform) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             if (state.stand == null) WelcomeScreen(state, platform) else MainScreen(state, platform)
             state.pending?.takeIf { it.encrypted }?.let { PasswordDialog(state) }
+            if (state.stand != null) {
+                CustomerEditDialog(state)
+                ReceiptDialog(state, platform)
+                DecisionDialog(state, platform)
+            }
             state.message?.let { m ->
                 AlertDialog(onDismissRequest = { state.message = null }, confirmButton = { TextButton({ state.message = null }) { Text("OK") } }, text = { Text(m) })
             }
@@ -121,7 +135,7 @@ fun WelcomeScreen(state: AppState, platform: Platform) {
         KontorLockup(64)
         Spacer(Modifier.height(24.dp))
         Text("Willkommen bei Kontor ${BuildInfo.APP}", style = MaterialTheme.typography.headlineMedium)
-        Text("Hier sehen, drucken und versenden Sie Ihre Daten vom Tablet – am großen Bildschirm.",
+        Text("Hier sehen, drucken und versenden Sie Ihre Daten vom Tablet – am großen Bildschirm. Kunden, Notizen und Belege können Sie auch hier pflegen.",
             style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
         Button(onClick = { platform.pickStandFile()?.let { state.pick(it) } }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 28.dp, vertical = 16.dp),
@@ -196,6 +210,7 @@ private fun Area.icon(): ImageVector = when (this) {
     Area.HOME -> Icons.Outlined.Home; Area.INVOICES -> Icons.Outlined.ReceiptLong; Area.PAYMENTS -> Icons.Outlined.Payments; Area.OFFERS -> Icons.Outlined.RequestQuote
     Area.ORDERS -> Icons.Outlined.LocalShipping; Area.CUSTOMERS -> Icons.Outlined.People; Area.PRODUCTS -> Icons.Outlined.Inventory2
     Area.BELEGE -> Icons.Outlined.Savings; Area.RECEIVED -> Icons.Outlined.MarkEmailRead; Area.EXPORT -> Icons.Outlined.WorkOutline
+    Area.CHANGES -> Icons.Outlined.SyncAlt
 }
 
 @Composable
@@ -204,9 +219,31 @@ private fun Area.dot(): Color? = when (this) {
     Area.ORDERS -> K.colors.moduleOrders; Area.BELEGE -> K.colors.moduleBelege; else -> null
 }
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun MainScreen(state: AppState, platform: Platform) {
-    Row(Modifier.fillMaxSize()) {
+    // Receipt way 3: the watched folder is checked every 3 seconds while a Stand is open.
+    LaunchedEffect(state.watchFolder, state.session) {
+        while (state.watchFolder != null && state.session != null) {
+            runCatching { state.pollWatchFolder() }
+            kotlinx.coroutines.delay(3000)
+        }
+    }
+    // Receipt way 2: files dropped anywhere on the window. A Stand file opens instead.
+    val drop = remember(state) {
+        object : androidx.compose.ui.draganddrop.DragAndDropTarget {
+            override fun onDrop(event: androidx.compose.ui.draganddrop.DragAndDropEvent): Boolean {
+                val data = event.dragData() as? androidx.compose.ui.draganddrop.DragData.FilesList ?: return false
+                val files = data.readFiles().mapNotNull { runCatching { java.io.File(java.net.URI(it)) }.getOrNull() }.filter { it.isFile }
+                if (files.isEmpty()) return false
+                files.firstOrNull { it.extension.lowercase() in setOf("rabk", "zip") }?.let { state.pick(it); return true }
+                if (state.session == null) return false
+                state.addIncoming(files.map { IncomingFile(it.name, it.readBytes(), "hereingezogen") })
+                return true
+            }
+        }
+    }
+    Row(Modifier.fillMaxSize().dragAndDropTarget(shouldStartDragAndDrop = { true }, target = drop)) {
         NavigationRail(Modifier.fillMaxHeight().width(112.dp), containerColor = K.colors.card) {
             Spacer(Modifier.height(8.dp))
             for (a in Area.entries) NavigationRailItem(
@@ -220,7 +257,7 @@ fun MainScreen(state: AppState, platform: Platform) {
         Column(Modifier.fillMaxSize()) {
             DataAgeBand(state, platform)
             Box(Modifier.fillMaxSize().padding(20.dp)) {
-                if (state.area in setOf(Area.HOME, Area.PAYMENTS, Area.PRODUCTS, Area.EXPORT)) state.listNav = null
+                if (state.area in setOf(Area.HOME, Area.PAYMENTS, Area.PRODUCTS, Area.EXPORT, Area.CHANGES)) state.listNav = null
                 when (state.area) {
                     Area.HOME -> HomeScreen(state)
                     Area.INVOICES -> InvoicesScreen(state, platform)
@@ -232,6 +269,7 @@ fun MainScreen(state: AppState, platform: Platform) {
                     Area.BELEGE -> BelegeScreen(state, platform)
                     Area.RECEIVED -> ReceivedScreen(state, platform)
                     Area.EXPORT -> ExportScreen(state, platform)
+                    Area.CHANGES -> ChangesScreen(state, platform)
                 }
             }
         }
@@ -252,10 +290,11 @@ fun DataAgeBand(state: AppState, platform: Platform) {
             Text(s.bandText(), style = MaterialTheme.typography.titleSmall)
             Text(
                 if (old) "Dieser Stand ist ${s.ageDays(state.now)} Tage alt. Neuen Stand vom Tablet holen, damit Sie aktuelle Zahlen sehen."
-                else "Nur ansehen, drucken und versenden – Änderungen machen Sie am Tablet." + if (!s.hasDocuments) " Dieser Stand enthält keine PDFs." else "",
+                else "Kunden, interne Notizen und Belege können Sie hier ändern – alles andere am Tablet." + if (!s.hasDocuments) " Dieser Stand enthält keine PDFs." else "",
                 style = MaterialTheme.typography.bodySmall, color = if (old) K.colors.warning else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        PendingChip(state)
         FontMenu(state)
         OutlinedButton({ platform.pickStandFile()?.let { state.pick(it) } }) { Icon(Icons.Outlined.FolderOpen, null); Spacer(Modifier.width(6.dp)); Text("Anderen Stand öffnen") }
         TextButton({ state.close() }) { Icon(Icons.Outlined.Close, null); Spacer(Modifier.width(4.dp)); Text("Schließen") }

@@ -358,3 +358,34 @@ and internal notes, 722: postalConfirmed, 723: catalogGroup). So a Stand from to
 - **Flag:** "settings centre … pushed to all devices" and "main device per area" under option B mean App 2 *proposes*
   changes that the tablet applies. Under B, App 2 never owns data. This keeps App 2 inside the same change-file
   mechanism.
+
+## 08.12.2026 · D-W14 Büro 0.3.0-pre1: Level B, Linux only
+
+- **Scope (all in one step, Claas: „go“):** PC edits of customer contact data and new customers (tablet form rules:
+  name, PLZ format, PLZ↔Ort check with „Meine Eingabe ist richtig“, draft only for new/draft customers), internal
+  notes on invoices/offers/orders, receipt fields and new receipts; change file `.kaen` (format v1 + `cid`); area
+  „Änderungen“ with discard; decision „senden / behalten / verwerfen“ when a newer Stand meets unsent changes;
+  TEST-only tablet simulator incl. simulated conflicts with per-field choice.
+- **Receipts, all four ways:** file dialog (multi), drag & drop anywhere on the window (a dropped `.rabk` opens as
+  Stand), watched folder (poll every 3 s, files older than 2 s, remembered in `Aenderungen/ordner-uebernommen.txt`
+  once captured or rejected), direct scan via SANE `scanimage` (PNG, 200 dpi, colour; clear message when missing).
+  All four end in the same receipt form; „Später“ keeps the file in „Noch nicht erfasst“ (memory only).
+- **Storage:** `<home>/Aenderungen/<tablet device id>/offen.json` + `dateien/`; `<home>/geraet.txt` holds the PC id.
+  The Stand's password stays in memory only (encrypts the change file, feeds the simulator).
+- **Exported receipts:** booking-field changes need a reason (tablet rule); the PC's own tax-advisor export queues an
+  `exported` change for the receipts in the period; the PC's export-log lines travel as `logLines`. Saving the change
+  file itself is logged on the PC only (otherwise every save would create a new pending line).
+- **Reconcile:** by `cid`; the „tablet kept its value“ message is computed per field against the new Stand, because
+  the acknowledgement is per record.
+- **Versions:** `0.3.0-pre1`; deb `0.3.0~pre1`, Arch `0.3.0pre1` (both sort before 0.3.0), MSI `1.3.0` (Windows
+  built by CI but not handed over).
+- **Fixture:** TEST receipt 1 now has `exportedAt` (exported-receipt cases).
+- **Flags / gaps:**
+  - The Android import does not exist yet; the TEST simulator is the only counterpart. Shared test files (format §8)
+    are not created yet.
+  - Simulator does not merge log lines into the tablet's log (it only reports them).
+  - The receipt inbox („Später“) is not persisted; watched-folder files come back after a restart, picked/dropped/scanned
+    ones do not.
+  - Watched folder: polling, not a file-system watcher (simple and reliable on network shares; up to ~5 s delay).
+  - Scan settings (dpi, colour) fixed; taste-level → candidate for a setting later.
+  - Windows: no scanning (WIA) yet; Level B is not handed over for Windows until Claas has tested on Linux.

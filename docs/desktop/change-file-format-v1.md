@@ -82,6 +82,11 @@ way round, a backup picked in „Änderungen übernehmen“ needs the same kind 
 | `fields` | Column name → `{ "old": v, "new": v }` (`old` omitted for `create`). Only fields that differ. |
 | `reason` | `expense` `update` of a booking field when `exportedAt` is set in the Stand: required short reason (goes into `expense_corrections.reason`). |
 
+### 3.1a Change id (`cid`, added 08.12.2026)
+
+Every entry in `changes` has `"cid"`: a UUID for `update`/`create`, `"exported-<file id>"` and `"log-<file id>"` for
+the special changes. The tablet copies it into its acknowledgement (section 6).
+
 ### 3.2 Fields and value encoding
 
 Column names and encodings are those of the tablet's database (schema 27). In JSON: text as string, Boolean as `true`/`false`, `LocalDate` as ISO
@@ -90,7 +95,7 @@ enums by `name`.
 
 | Entity | `update` may carry | `create` |
 |---|---|---|
-| `customer` | `name`, `street`, `houseNumber`, `noHouseNumber`, `postalCode`, `city`, `country`, `email`, `phone`, `vatId`, `buyerReference`, `notes`, `isDraft` (only `true → false`) | same fields; **never** `customerNumber` (the tablet assigns it on take-over, decided 06.12.) |
+| `customer` | `name`, `street`, `houseNumber`, `noHouseNumber`, `postalCode`, `city`, `country`, `email`, `phone`, `vatId`, `buyerReference`, `notes`, `isDraft` (only `true → false`), `postalConfirmed` (722 key `"DE|12345|ort"` or empty) | same fields; **never** `customerNumber` (the tablet assigns it on take-over, decided 06.12.) |
 | `invoice` / `offer` / `order` | `internalNote` only | – |
 | `expense` | `date`, `supplier`, `receiptNumber`, `gross`, `taxRate`, `category`, `paidWith`, `note`, `fileName` (new file in `files/belege/`) | same; `fileName` points into `files/belege/` |
 
@@ -102,10 +107,12 @@ enums by `name`.
 ### 3.3 Special changes
 
 ```json
-{ "seq": 9, "at": …, "entity": "expense", "op": "exported", "ids": [3, 4, 7], "exportedAt": 1796736000000, "tempIds": ["pc-2"] }
-{ "seq": 10, "at": …, "op": "logLines", "lines": [ "<line in ExportLog format>", … ] }
+{ "seq": 9, "cid": "exported-<file id>", "at": …, "entity": "expense", "op": "exported", "ids": [3, 4, 7], "exportedAt": 1796736000000, "tempIds": ["pc-2"] }
+{ "seq": 10, "cid": "log-<file id>", "at": …, "op": "logLines", "lines": [ "<line in ExportLog format>", … ] }
 ```
 
+- `tempIds` in `exported` are receipts created on the PC in the same file (`create` with that `tempId`); the tablet
+  maps them to the ids it assigned while applying.
 - `exported`: receipts that went into a tax-advisor ZIP made **on the PC**. The tablet sets `exportedAt` if it is still
   null (the lock then applies from now on). This closes the D-W13 gap.
 - `logLines`: the PC's export-log lines since the last take-over, in the tablet's `ExportLog` line format. The tablet
@@ -142,22 +149,28 @@ The next „Für den PC bereitstellen“ file reports in `pc/index.json`:
 ```json
 "appliedChangeFiles": [
   { "id": "6d1f0a52-…", "pcDeviceId": "pc-3fa81c09", "appliedAt": "…",
-    "results": [ { "seq": 1, "result": "applied" },
-                 { "seq": 2, "result": "applied", "newId": 41, "customerNumber": "10045" },
-                 { "seq": 3, "result": "keptTablet" }, { "seq": 4, "result": "tookPc" },
-                 { "seq": 5, "result": "discarded", "why": "deleted" } ] }
+    "results": [ { "cid": "…", "seq": 1, "result": "applied" },
+                 { "cid": "…", "seq": 2, "result": "applied", "newId": 41, "customerNumber": "10045" },
+                 { "cid": "…", "seq": 3, "result": "keptTablet" }, { "cid": "…", "seq": 4, "result": "tookPc" },
+                 { "cid": "…", "seq": 5, "result": "discarded", "why": "deleted" } ] }
 ]
 ```
 
-The PC clears every pending change whose file id and `seq` appear. It also shows which ones the tablet kept its own
+**Results are matched by `cid`** (added 08.12., see 3.1a): every change carries a `cid` (UUID) that stays the same
+while the PC resends an unchanged record, and changes when the PC edits the record again after sending. The PC clears
+every pending change whose `cid` appears, so a resent file or a later edit can never be cleared by an older
+acknowledgement. `seq` is informational. For a record with several conflicting fields the result is per record
+(`keptTablet` only if the tablet kept every conflicting field); the PC therefore compares field by field with the new
+Stand when it tells the user which values the tablet kept. It also shows which ones the tablet kept its own
 value for. The field is **optional and additive**: `pcExportVersion` stays 1, and Büro 0.2.x ignores unknown index
 fields. A version bump would make every installed 0.2.x refuse the tablet's next Stand. The tablet keeps the last 20
 entries.
 
 ## 7. PC-side rules (Büro)
 
-- **Pending changes** are stored on the PC under `<data>/aenderungen/<base id>.json`, per Stand. They are shown with a
-  „nicht übertragen“ badge.
+- **Pending changes** are stored on the PC under `<data>/Aenderungen/<tablet device id>/offen.json` (receipt files
+  next to it in `dateien/`), per tablet, so they survive a restart and a newer Stand. Badges: „geändert – noch nicht
+  am Tablet“, „neu – Nummer folgt“, „gesendet – wartet aufs Tablet“.
 - **Newer Stand opened while changes are pending:** ask „senden / behalten / verwerfen“ (decided 06.12.). „Behalten“
   re-bases the changes: `old`/`baseRev` are taken from the new Stand, and changes the tablet already made identically
   are dropped.
@@ -165,11 +178,12 @@ entries.
   take-over log: the tablet warns if a second PC id appears.
 - **TEST simulator** (Büro, TEST Stände only): applies a change file to the TEST Stand with the rules of §4. It writes
   the acknowledgement of §6 into a new TEST Stand, so the round trip can be tested before the tablet import exists.
-  The simulator is not the reference: the tablet's import is. Results must match the examples in `docs/desktop/tests/aenderungen/`.
+  The simulator is not the reference: the tablet's import is. Its behaviour is pinned by `desktop/core/src/test/.../LevelBTest.kt` and `desktop/buero/src/test/.../LevelBUiTest.kt`.
 
 ## 8. Test files
 
-`docs/desktop/tests/aenderungen/` (TEST data only):
+**Status 08.12.: not created yet** (open item for the Android import; Büro 0.3.0-pre1 is tested with the TEST
+simulator and the unit tests named in §7). Planned under `docs/desktop/tests/aenderungen/` (TEST data only):
 - one change file per case (update without conflict, update with conflict, new customer, new receipt with photo,
   correction of an exported receipt, exported, log lines);
 - the expected tablet result per case (JSON).

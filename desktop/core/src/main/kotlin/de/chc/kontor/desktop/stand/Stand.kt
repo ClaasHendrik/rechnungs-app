@@ -52,7 +52,8 @@ class Stand(
     }
 
     /** Level B: the same Stand with the PC's pending changes laid over its data (see changes.Overlay). */
-    fun withData(newData: StandData) = Stand(manifest, settings, newData, files, pcIndex, pcFiles)
+    fun withData(newData: StandData, extraFiles: Map<String, ByteArray> = emptyMap()) =
+        Stand(manifest, settings, newData, if (extraFiles.isEmpty()) files else files + extraFiles, pcIndex, pcFiles)
 
     /** Everything below `pc/` except the index (for the TEST tablet simulator, which writes a new Stand). */
     val pcEntries: Map<String, ByteArray> get() = pcFiles

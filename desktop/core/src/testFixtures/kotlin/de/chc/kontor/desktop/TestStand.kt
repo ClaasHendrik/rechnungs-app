@@ -236,7 +236,9 @@ object TestStand {
                 deliveryNoteNumber = "LS-2026-001", deliveryNoteYear = 2026, deliveryNoteSeq = 1))
             insert(c, OrderLineItem(orderId = 1, position = 1, description = "Brennholz Buche", quantity = 2.0, unit = "Raummeter", unitPriceNet = 95.0, taxRateType = TaxRateType.REDUCED))
             insert(c, Expense(id = 1, date = LocalDate.of(2026, 11, 8), supplier = "TEST Tankstelle", gross = 80.5, category = "FUEL",
-                paidWith = PaidWith.CARD.name, fileName = "beleg_1.jpg", createdAt = 0))
+                paidWith = PaidWith.CARD.name, fileName = "beleg_1.jpg", createdAt = 0,
+                // Already handed to the tax advisor (schema 25+): booking changes need a reason.
+                exportedAt = 1_764_000_000_000L))
             insert(c, Expense(id = 2, date = LocalDate.of(2026, 11, 15), supplier = "TEST Baumarkt", gross = 23.9, category = "TOOLS", createdAt = 0))
             // Level B (schema 25+): the tablet installation that wrote this Stand.
             insert(c, de.chc.rechnung.data.DeviceInfo(deviceId = TABLET_DEVICE_ID))

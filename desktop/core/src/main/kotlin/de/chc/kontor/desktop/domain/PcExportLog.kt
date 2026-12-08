@@ -15,6 +15,9 @@ class PcExportLog(home: File) {
     private val file = File(File(home, "protokoll").apply { mkdirs() }, "export-protokoll.txt")
     private val ts = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
+    /** Level B: called with every line written, so the PC's lines can travel to the tablet in the change file. */
+    @Volatile var listener: ((String) -> Unit)? = null
+
     data class Entry(val time: String, val action: String, val detail: String, val fileHash: String, val chain: String)
 
     /** Never throws – logging must not break an export. */
@@ -24,9 +27,11 @@ class PcExportLog(home: File) {
                 val prev = file.takeIf { it.exists() }?.useLines { l -> l.lastOrNull { it.isNotBlank() } }?.let { parse(it)?.chain } ?: "0"
                 val clean = { s: String -> s.replace("\n", " ").replace("\r", " ").replace(SEP, " / ") }
                 val body = listOf(now.format(ts), clean(action), clean(detail), content?.let { sha256(it) } ?: "-").joinToString(SEP)
-                file.appendText(body + SEP + sha256((prev + SEP + body).toByteArray(Charsets.UTF_8)).take(16) + "\n", Charsets.UTF_8)
+                val line = body + SEP + sha256((prev + SEP + body).toByteArray(Charsets.UTF_8)).take(16)
+                file.appendText(line + "\n", Charsets.UTF_8)
+                line
             }
-        }
+        }.getOrNull()?.let { line -> runCatching { listener?.invoke(line) } }
     }
 
     fun entries(): List<Entry> =

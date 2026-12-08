@@ -3,6 +3,9 @@ package de.chc.kontor.desktop.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import de.chc.kontor.desktop.changes.ChangeSession
+import de.chc.kontor.desktop.changes.PcDevice
+import de.chc.kontor.desktop.changes.PendingStore
 import de.chc.kontor.desktop.domain.StandLogic
 import de.chc.kontor.desktop.stand.Stand
 import de.chc.kontor.desktop.stand.StandException
@@ -16,7 +19,12 @@ import java.time.LocalDateTime
 enum class Area(val label: String) {
     HOME("Home"), INVOICES("Rechnungen"), PAYMENTS("Zahlungen"), OFFERS("Angebote"), ORDERS("Aufträge"), CUSTOMERS("Kunden"),
     PRODUCTS("Artikel & Leistungen"), BELEGE("Belege & Ausgaben"), RECEIVED("E-Rechnungen"), EXPORT("Steuerberater"),
+    /** Level B: the PC's changes waiting for the tablet. */
+    CHANGES("Änderungen"),
 }
+
+/** A receipt file waiting to become a Beleg (picked, dropped, found in the watched folder or scanned). */
+class IncomingFile(val name: String, val bytes: ByteArray, val source: String, val folderKey: String? = null)
 
 /** A file picked but not yet opened (waiting for the password). */
 class PendingFile(val name: String, val bytes: ByteArray, val encrypted: Boolean)
@@ -89,7 +97,7 @@ class AppState(
         return try {
             val s = Stand.open(StandFile.read(p.bytes, password), store.tmpDir)
             runCatching { store.keep(p.bytes, s, p.name) }
-            show(s)
+            show(s, p.bytes, password)
             pending = null
             recent = runCatching { store.list() }.getOrDefault(emptyList())
             true
@@ -100,15 +108,126 @@ class AppState(
         }
     }
 
-    fun show(s: Stand) {
+    // ------------------------------------------------------------------------------------------- Level B
+    val pcDeviceId: String = runCatching { PcDevice.id(store.home) }.getOrDefault("pc-unbekannt")
+    var session by mutableStateOf<ChangeSession?>(null); private set
+    /** Bytes and password of the open Stand – memory only (change file encryption, TEST simulator). */
+    var standBytes: ByteArray? = null; private set
+    var standPassword: String? = null; private set
+    /** Bumped on every change so screens recompose. */
+    var changeTick by mutableStateOf(0); private set
+    /** True while the dialog „senden / behalten / verwerfen“ is due (newer Stand, unsent changes). */
+    var decisionDue by mutableStateOf(false)
+    var receiptInbox by mutableStateOf<List<IncomingFile>>(emptyList())
+    /** Receipt whose form is open: an incoming file (new) or null. */
+    var receiptForm by mutableStateOf<IncomingFile?>(null)
+    var editCustomer by mutableStateOf<Long?>(null)   // 0 = new
+    var editExpense by mutableStateOf<Long?>(null)
+    /** Last change file written (memory only) – the TEST simulator's default input. */
+    var lastChangeFile by mutableStateOf<ByteArray?>(null)
+    /** Open TEST-simulator run (dialog). */
+    var simRun by mutableStateOf<SimRun?>(null)
+    var watchFolder by mutableStateOf(runCatching { store.readPref("watchFolder") }.getOrNull()?.takeIf { it.isNotBlank() })
+        private set
+
+
+    private val forward: (String) -> Unit = { line -> session?.let { s -> runCatching { s.addLogLines(listOf(line)); changeTick++ } } }
+
+    init {
+        exportLog.listener = forward
+    }
+
+    /** An export-log line that stays on this PC (not sent to the tablet). */
+    fun logLocally(action: String, detail: String, bytes: ByteArray?) {
+        synchronized(exportLog) { exportLog.listener = null; try { exportLog.record(action, detail, bytes) } finally { exportLog.listener = forward } }
+    }
+
+    fun setWatchFolder(dir: File?) { watchFolder = dir?.absolutePath; runCatching { store.writePref("watchFolder", dir?.absolutePath ?: "") } }
+
+    private val folderRegistry get() = File(store.home, "Aenderungen/ordner-uebernommen.txt")
+    private fun folderKey(f: File) = f.absolutePath + "|" + f.length() + "|" + f.lastModified()
+    private fun knownKeys(): Set<String> = runCatching { folderRegistry.readLines().toSet() }.getOrDefault(emptySet())
+    private fun rememberDone(key: String?) {
+        if (key == null) return
+        runCatching { folderRegistry.parentFile.mkdirs(); folderRegistry.appendText(key + "\n") }
+    }
+
+    /** Watched folder (receipt way 3): new PDF/JPG/PNG files go to the inbox. Called by a timer while a Stand is open. */
+    fun pollWatchFolder() {
+        val dir = watchFolder?.let(::File)?.takeIf { it.isDirectory } ?: return
+        if (session == null) return
+        val known = knownKeys() + receiptInbox.mapNotNull { it.folderKey }
+        val fresh = dir.listFiles().orEmpty().filter { it.isFile && it.extension.lowercase() in ChangeSession.FILE_TYPES }
+            .filter { System.currentTimeMillis() - it.lastModified() > 2000 }   // still being written by the scanner app
+            .filter { folderKey(it) !in known }.sortedBy { it.lastModified() }
+        if (fresh.isEmpty()) return
+        addIncoming(fresh.map { IncomingFile(it.name, it.readBytes(), "Ordner", folderKey(it)) })
+    }
+
+    fun addIncoming(files: List<IncomingFile>) {
+        val ok = files.filter { it.name.substringAfterLast('.', "").lowercase() in ChangeSession.FILE_TYPES }
+        if (ok.size < files.size) message = "Nur Fotos (JPG, PNG) und PDFs können Belege werden. " +
+            files.filterNot { it in ok }.joinToString(", ") { it.name } + " wurde nicht übernommen."
+        if (ok.isEmpty()) return
+        receiptInbox = receiptInbox + ok
+        if (receiptForm == null) { area = Area.BELEGE; receiptForm = receiptInbox.first() }
+    }
+
+    /** The incoming file is done (became a Beleg) or set aside for good. */
+    fun incomingDone(f: IncomingFile) {
+        rememberDone(f.folderKey)
+        receiptInbox = receiptInbox - f
+        receiptForm = null
+    }
+
+    fun later() { receiptForm = null }
+
+    /** Re-reads the overlay after every change. */
+    fun refresh() {
+        val s = session ?: return
+        logic = StandLogic(s.overlaid(), today)
+        changeTick++
+    }
+
+    fun change(block: (ChangeSession) -> Unit) {
+        val s = session ?: return
+        try { block(s) } catch (e: Exception) { message = "Das hat nicht geklappt: ${e.message}" }
+        refresh()
+    }
+
+    /** Opens a Stand produced in memory (TEST simulator). */
+    fun openBytes(name: String, bytes: ByteArray, password: String?) {
+        pending = PendingFile(name, bytes, StandFile.isEncrypted(bytes))
+        open(password)
+    }
+
+    fun show(s: Stand) = show(s, null, null)
+
+    fun show(s: Stand, bytes: ByteArray?, password: String?) {
         listNav = null
         stand = s
-        logic = StandLogic(s, today)
+        standBytes = bytes; standPassword = password
+        receiptForm = null; editCustomer = null; editExpense = null; simRun = null
+        val cs = runCatching { ChangeSession(s, PendingStore(store.home), pcDeviceId) }.getOrNull()
+        session = cs
+        val notes = mutableListOf<String>()
+        if (cs != null) {
+            val r = runCatching { cs.reconcile() }.getOrNull()
+            if (r != null && (r.applied > 0 || r.keptTablet.isNotEmpty() || r.discarded.isNotEmpty())) {
+                if (r.applied > 0) notes += "Das Tablet hat ${if (r.applied == 1) "1 Änderung" else "${r.applied} Änderungen"} vom PC übernommen."
+                if (r.keptTablet.isNotEmpty()) notes += "Am Tablet wurde inzwischen anders geändert – dort gilt die Angabe des Tablets:\n" + r.keptTablet.joinToString("\n") { "• $it" }
+                if (r.discarded.isNotEmpty()) notes += "Nicht mehr übernommen (am Tablet gelöscht):\n" + r.discarded.joinToString("\n") { "• $it" }
+            }
+            decisionDue = cs.needsDecision && cs.pending.unsent > 0
+        }
+        logic = StandLogic(cs?.overlaid() ?: s, today)
+        changeTick++
+        if (notes.isNotEmpty()) message = notes.joinToString("\n\n")
         area = Area.HOME
         selectedInvoice = null; selectedCustomer = null; selectedOffer = null; selectedOrder = null; selectedExpense = null; selectedReceived = null
     }
 
-    fun close() { stand = null; logic = null; pending = null; error = null }
+    fun close() { stand = null; logic = null; pending = null; error = null; session = null; standBytes = null; standPassword = null; receiptForm = null; decisionDue = false; simRun = null }
 
     /** Jump from Home / customer detail to a record. */
     fun goInvoice(id: Long) { area = Area.INVOICES; selectedInvoice = id }

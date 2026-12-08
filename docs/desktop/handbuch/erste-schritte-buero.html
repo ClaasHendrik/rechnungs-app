@@ -78,20 +78,36 @@ kbd{font:9pt "DM Sans",Arial;border:0.5pt solid #b9c1d6;border-radius:3pt;paddin
 <tr><td>„Ansicht“ (oben)</td><td>Schrift wie am Tablet, Standard oder besonders gut lesbar; Hilfetexte ein- oder ausschalten.</td></tr>
 </table>
 
-<h2>6. Ihre Daten</h2>
+<h2>6. Am PC ändern und ans Tablet geben</h2>
+<p>Ab Version 0.3 können Sie am PC <b>Kunden</b> (Kontaktdaten, neue Kunden), <b>interne Notizen</b> und <b>Belege</b> pflegen. Alles andere ändern Sie weiter am Tablet. Das Tablet bleibt das Hauptgerät: Ihre Änderungen gelten am PC sofort und gehen mit einer <b>Änderungsdatei</b> ans Tablet, das jede Angabe prüft.</p>
+<figure class="fig"><img class="big" src="bilder/38-aenderungen.png" alt=""><p class="cap">Links „Änderungen“: alles, was noch nicht am Tablet ist – einzeln verwerfbar.</p></figure>
+<ul>
+<li><b>Kunde ändern:</b> Kunden → Kunde wählen → „Bearbeiten“. <b>Neuer Kunde:</b> Knopf neben der Suche. Die Kundennummer vergibt das Tablet („neu – Nummer folgt“).</li>
+<li><b>Interne Notiz:</b> bei Rechnung, Angebot oder Auftrag „Bearbeiten“ bzw. „Interne Notiz hinzufügen“. Sie erscheint nie auf dem Dokument.</li>
+<li><b>Neuer Beleg</b> auf vier Wegen: „Datei wählen…“, Datei ins Kontor-Fenster ziehen, einen <b>Ordner überwachen</b> lassen (z. B. den Zielordner Ihres Scanprogramms) oder direkt <b>„Scannen“</b> (Linux: Programm „sane“ nötig). Danach Datum, Lieferant und Betrag ausfüllen.</li>
+<li>Belege, die schon beim Steuerberater sind, ändern Sie bei Datum, Betrag und anderen Buchungsangaben nur <b>mit Begründung</b>.</li>
+</ul>
+<figure class="fig"><img class="big" src="bilder/35-neuer-beleg.png" alt=""><p class="cap">Jeder neue Beleg landet in diesem Formular – egal auf welchem Weg.</p></figure>
+<p><b>So kommt es ans Tablet:</b> „Änderungen“ → „Änderungsdatei speichern…“ (z. B. auf den USB-Stick). Am Tablet: Optionen → PC → „Änderungen vom PC übernehmen“. Danach am Tablet einen neuen Stand bereitstellen und hier öffnen – Kontor zeigt, was übernommen wurde und wo das Tablet seinen eigenen Wert behalten hat.</p>
+<p><b>Neuerer Stand, Änderungen noch nicht gesendet?</b> Kontor fragt: <i>Senden</i> (Änderungsdatei jetzt speichern), <i>Behalten</i> (auf den neuen Stand übertragen) oder <i>Verwerfen</i>.</p>
+<div class="box">Testversion: Am Tablet gibt es „Änderungen vom PC übernehmen“ noch nicht. Mit TEST-Daten können Sie den ganzen Weg trotzdem ausprobieren: „Änderungen“ → <b>TEST-Tablet-Simulator</b>. Er spielt die Datei so ein, wie es das Tablet tun wird, und öffnet den neuen Stand.</div>
+
+<h2>7. Ihre Daten</h2>
 <ul>
 <li>Alles bleibt auf Ihren Geräten – kein Konto, keine Cloud.</li>
 <li>Kontor bewahrt die letzten 5 Stände <b>verschlüsselt</b> auf dem Computer auf; zum Öffnen brauchen Sie jedes Mal das Passwort.</li>
+<li>Änderungen, die noch nicht am Tablet sind, bewahrt Kontor im Ordner „Aenderungen“ auf – sie überstehen einen Neustart.</li>
 <li>Ablage: Windows <b>%LOCALAPPDATA%\Kontor</b>, Linux <b>~/.local/share/Kontor</b>. Dort liegt auch das Export-Protokoll, das festhält, was der Computer gedruckt, versendet oder gespeichert hat.</li>
 </ul>
 
-<h2>7. Wenn etwas nicht klappt</h2>
+<h2>8. Wenn etwas nicht klappt</h2>
 <table>
 <tr><th style="width:38%">Was passiert</th><th>Was Sie tun können</th></tr>
 <tr><td>„Passwort passt nicht“</td><td>Gemeint ist das Passwort Ihrer <b>Datensicherung</b> am Tablet. Groß- und Kleinschreibung beachten.</td></tr>
 <tr><td>„Dieser Stand ist neuer als dieses Programm“</td><td>Die neueste Version von Kontor Büro installieren.</td></tr>
 <tr><td>Bei Dokumenten steht „Datei fehlt im Stand.“</td><td>Der Stand ist eine normale Datensicherung. Am Tablet „Für den PC bereitstellen“ verwenden.</td></tr>
 <tr><td>E-Mail öffnet sich nicht</td><td>Die Datei liegt im geöffneten Ordner; ziehen Sie sie in Ihre E-Mail. Siehe Abschnitt 4.</td></tr>
+<tr><td>„Scannen“ meldet, dass „scanimage“ fehlt</td><td>Unter Manjaro das Paket „sane“ installieren (Pamac), Scanner anschließen, Kontor neu starten. Oder mit Ihrem Scanprogramm in einen überwachten Ordner scannen.</td></tr>
 <tr><td>Schrift zu klein (Linux, großer Bildschirm)</td><td>Bitte melden – die Skalierung unter Linux wird noch geprüft.</td></tr>
 </table>
 <div class="box">Version {{VERSION}} ist eine Testversion. Bitte nur mit TEST-Daten ausprobieren und Auffälligkeiten im Testprotokoll notieren.</div>

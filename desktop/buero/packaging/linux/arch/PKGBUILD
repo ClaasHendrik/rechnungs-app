@@ -2,7 +2,9 @@
 #   KONTOR_VERSION=0.2.3 makepkg   (with Kontor-Buero.tar.gz and kontor-buero.desktop next to this file)
 # Install: double-click in Pamac, or  sudo pacman -U kontor-buero-<ver>-1-x86_64.pkg.tar.zst
 pkgname=kontor-buero
+# pkgver may not contain "-": "0.3.0-pre1" → "0.3.0pre1" (pacman sorts it before 0.3.0).
 pkgver=${KONTOR_VERSION:-0.0.0}
+pkgver=${pkgver//-/}
 pkgrel=1
 pkgdesc="Kontor Büro – Rechnungen, Kunden und Belege vom Tablet am Computer"
 arch=('x86_64')

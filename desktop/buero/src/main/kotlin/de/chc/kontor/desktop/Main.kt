@@ -33,6 +33,25 @@ class DesktopPlatform(private val state: AppState, private val frame: () -> Fram
         return d.file?.let { File(d.directory, it) }
     }
 
+    private fun load(title: String, multiple: Boolean, exts: Set<String>): List<File> {
+        val d = FileDialog(frame(), title, FileDialog.LOAD)
+        d.isMultipleMode = multiple
+        d.setFilenameFilter { _, name -> name.substringAfterLast('.', "").lowercase() in exts }
+        d.isVisible = true
+        return d.files.orEmpty().toList()
+    }
+
+    override fun pickReceiptFiles(multiple: Boolean): List<File> = load("Beleg wählen (Foto oder PDF)", multiple, setOf("jpg", "jpeg", "png", "pdf"))
+
+    override fun pickChangeFile(): File? = load("Änderungsdatei wählen", false, setOf("kaen")).firstOrNull()
+
+    override fun pickFolder(title: String): File? {
+        val c = javax.swing.JFileChooser().apply { dialogTitle = title; fileSelectionMode = javax.swing.JFileChooser.DIRECTORIES_ONLY }
+        return if (c.showOpenDialog(frame()) == javax.swing.JFileChooser.APPROVE_OPTION) c.selectedFile else null
+    }
+
+    override fun saveBytes(suggestedName: String, bytes: ByteArray): File? = saveDialog(suggestedName)?.also { it.writeBytes(bytes) }
+
     private fun saveDialog(suggested: String): File? {
         val d = FileDialog(frame(), "Speichern unter", FileDialog.SAVE)
         d.file = suggested
@@ -62,6 +81,7 @@ class DesktopPlatform(private val state: AppState, private val frame: () -> Fram
                     val bytes = java.io.ByteArrayOutputStream().also { action.write(it) }.toByteArray()
                     f.writeBytes(bytes)
                     log.record("Steuerberater-Export (PC)", f.name + " → " + f.absolutePath, bytes)
+                    action.onSaved()
                     state.message = "Export gespeichert: ${f.absolutePath}"
                 }
             }

@@ -146,7 +146,7 @@ jobs:
           su builder -c "cd /home/builder/pkg && KONTOR_VERSION=$version makepkg --nodeps --noconfirm"
           name=$(basename linux/*.tar.gz .tar.gz)
           mkdir out
-          cp /home/builder/pkg/kontor-buero-$version-1-x86_64.pkg.tar.zst "out/$name.pkg.tar.zst"
+          cp /home/builder/pkg/kontor-buero-$(echo "$version" | tr -d -)-1-x86_64.pkg.tar.zst "out/$name.pkg.tar.zst"
           echo "ARCH_NAME=$name" >> "$GITHUB_ENV"
       - name: Test install, start the app, remove
         run: |

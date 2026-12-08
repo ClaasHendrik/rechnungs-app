@@ -45,6 +45,10 @@
   {
    "id": "AN-SICHT",
    "name": "Ansicht & Bedienung"
+  },
+  {
+   "id": "B",
+   "name": "Stufe B: Ändern am PC & Abgleich"
   }
  ],
  "faelle": [
@@ -656,6 +660,201 @@
     "Das Betriebssystem auf dunkles Design stellen und Kontor neu starten."
    ],
    "erwartet": "Kontor bleibt gut lesbar (helles Design ist gewollt).",
+   "bild": null
+  },
+  {
+   "id": "B-01",
+   "bereich": "B",
+   "titel": "Kontaktdaten eines Kunden ändern",
+   "schritte": [
+    "Kunden → TEST Gasthaus Linde GmbH → „Bearbeiten“.",
+    "E-Mail und Telefon ändern, „Speichern“."
+   ],
+   "erwartet": "Die neuen Werte stehen sofort in der Kundenansicht. Am Kunden und in der Liste steht „geändert – noch nicht am Tablet“. Oben erscheint „1 Änderung fürs Tablet“.",
+   "bild": "31-kunde-geaendert"
+  },
+  {
+   "id": "B-02",
+   "bereich": "B",
+   "titel": "Regeln im Kundenformular",
+   "schritte": [
+    "„Bearbeiten“ an einem vollständigen Kunden: Name leeren, „Speichern“.",
+    "PLZ „6946“ eintragen.",
+    "PLZ 69469 mit Ort „Mannheim“ eintragen.",
+    "Ungültige E-Mail „test@“ eintragen."
+   ],
+   "erwartet": "Ohne Name wird nicht gespeichert. Falsche PLZ wird rot angemerkt. Bei PLZ/Ort-Widerspruch erscheint der Hinweis mit Ortsvorschlägen und „Meine Eingabe ist richtig“; erst danach lässt sich speichern. Die E-Mail bekommt nur einen gelben Hinweis, Speichern geht trotzdem.",
+   "bild": "30-kunde-bearbeiten"
+  },
+  {
+   "id": "B-03",
+   "bereich": "B",
+   "titel": "Neuen Kunden anlegen",
+   "schritte": [
+    "Kunden → „Neuer Kunde“.",
+    "Nur Name und Ort eintragen → „Als Entwurf speichern“.",
+    "Einen zweiten Kunden vollständig mit Adresse anlegen → „Speichern“."
+   ],
+   "erwartet": "Beide erscheinen sofort in der Liste mit „neu – Nummer folgt“; der unvollständige zusätzlich als Entwurf. Rechts steht „Kundennummer folgt vom Tablet“. „Neuen Kunden verwerfen“ entfernt ihn wieder.",
+   "bild": "33-neuer-kunde-nummer-folgt"
+  },
+  {
+   "id": "B-04",
+   "bereich": "B",
+   "titel": "Interne Notiz bearbeiten",
+   "schritte": [
+    "Rechnung 2026-002 öffnen → bei „Interne Notiz“ „Bearbeiten“.",
+    "Text ändern, „Speichern“.",
+    "Bei einer Rechnung ohne Notiz „Interne Notiz hinzufügen“."
+   ],
+   "erwartet": "Die Notiz ist sofort geändert, mit Hinweis „geändert – noch nicht am Tablet“. Sie erscheint nie im PDF oder Druck.",
+   "bild": "34-interne-notiz-bearbeitet"
+  },
+  {
+   "id": "B-05",
+   "bereich": "B",
+   "titel": "Beleg per „Datei wählen…“",
+   "schritte": [
+    "Belege & Ausgaben → „Datei wählen…“ → ein Foto oder PDF wählen (auch mehrere).",
+    "Datum, Lieferant, Betrag ausfüllen → „Als Beleg speichern“."
+   ],
+   "erwartet": "Das Formular zeigt die Datei rechts groß. Ohne Lieferant oder Betrag wird nicht gespeichert. Danach steht der Beleg im richtigen Monat mit „neu – noch nicht am Tablet“; Foto/PDF ist zu sehen.",
+   "bild": "35-neuer-beleg"
+  },
+  {
+   "id": "B-06",
+   "bereich": "B",
+   "titel": "Beleg per Ziehen & Ablegen",
+   "schritte": [
+    "Eine JPG/PNG/PDF-Datei aus dem Dateimanager (Dolphin) irgendwo ins Kontor-Fenster ziehen.",
+    "Zum Vergleich: eine .txt-Datei hineinziehen."
+   ],
+   "erwartet": "Das Belegformular öffnet sich mit der Datei. Die .txt-Datei wird mit einem verständlichen Hinweis abgelehnt. (Eine .rabk-Datei hineinziehen öffnet sie als Stand.)",
+   "bild": null
+  },
+  {
+   "id": "B-07",
+   "bereich": "B",
+   "titel": "Überwachter Ordner",
+   "schritte": [
+    "Belege & Ausgaben → „Ordner überwachen…“ → einen leeren Testordner wählen.",
+    "Ein PDF oder Foto in diesen Ordner kopieren und ein paar Sekunden warten.",
+    "Beleg erfassen. Danach Kontor neu starten und denselben Stand öffnen."
+   ],
+   "erwartet": "Nach wenigen Sekunden öffnet sich das Belegformular mit der Datei. Bei mehreren Dateien zählt der Titel „1 von n“; „Später“ lässt sie unter „Noch nicht erfasst“ stehen. Eine erfasste oder mit „Nicht übernehmen“ abgelehnte Datei kommt nicht noch einmal. Der Ordner bleibt nach dem Neustart eingestellt.",
+   "bild": null
+  },
+  {
+   "id": "B-08",
+   "bereich": "B",
+   "titel": "Direkt scannen (Linux, SANE)",
+   "schritte": [
+    "Scanner anschließen und einschalten (Test im Terminal: scanimage -L).",
+    "Belege & Ausgaben → „Scannen“.",
+    "Ohne Scanner bzw. ohne installiertes „sane“ noch einmal versuchen."
+   ],
+   "erwartet": "Mit Scanner: nach dem Scan öffnet sich das Belegformular mit dem Bild. Ohne Scanner/sane: verständliche Meldung, was fehlt – kein Absturz, kein Hängen.",
+   "bild": null
+  },
+  {
+   "id": "B-09",
+   "bereich": "B",
+   "titel": "Exportierten Beleg korrigieren",
+   "schritte": [
+    "Belege → TEST Tankstelle (schon beim Steuerberater) → „Bearbeiten“.",
+    "Nur die Notiz ändern → „Speichern“.",
+    "Dann den Betrag ändern."
+   ],
+   "erwartet": "Ein gelber Hinweis erklärt die Sperre. Die Notiz lässt sich ohne Begründung speichern. Beim Betrag erscheint das Feld „Begründung der Korrektur“; ohne Begründung wird nicht gespeichert. In „Änderungen“ steht die Begründung mit dabei.",
+   "bild": "37-beleg-exportiert-bearbeiten"
+  },
+  {
+   "id": "B-10",
+   "bereich": "B",
+   "titel": "Übersicht „Änderungen“",
+   "schritte": [
+    "Links „Änderungen“ wählen (oder oben auf „n Änderungen fürs Tablet“).",
+    "Einen Eintrag anklicken; einen anderen „Verwerfen“."
+   ],
+   "erwartet": "Alle offenen Änderungen stehen in der Reihenfolge, in der Sie sie gemacht haben, mit den neuen Werten. Klick springt zum Eintrag. „Verwerfen“ nimmt die Änderung zurück – die Anzeige zeigt wieder den Tablet-Wert.",
+   "bild": "38-aenderungen"
+  },
+  {
+   "id": "B-11",
+   "bereich": "B",
+   "titel": "Änderungsdatei speichern",
+   "schritte": [
+    "„Änderungsdatei speichern…“ → Ort wählen (z. B. USB-Stick)."
+   ],
+   "erwartet": "Datei „Kontor_Aenderungen_vom_PC_<Datum>_<Uhrzeit>.kaen“ wird gespeichert; Meldung mit Pfad und den nächsten Schritten am Tablet. Die Einträge stehen jetzt auf „gesendet – wartet aufs Tablet“, oben „Änderungen gesendet“.",
+   "bild": null
+  },
+  {
+   "id": "B-12",
+   "bereich": "B",
+   "titel": "Rundweg mit dem TEST-Tablet-Simulator",
+   "schritte": [
+    "Nach B-11: im Bereich „Änderungen“ unten „Zuletzt gespeicherte Änderungsdatei einspielen“.",
+    "Prüfen, was das simulierte Tablet anzeigt → „Einspielen und neuen Stand öffnen“."
+   ],
+   "erwartet": "Kontor öffnet einen neuen Stand „TEST_Simulator“. Meldung: wie viele Änderungen übernommen wurden. Neuer Kunde hat jetzt eine Kundennummer, der neue Beleg ist da, die Liste „Änderungen“ ist leer.",
+   "bild": "40-zurueck-vom-tablet"
+  },
+  {
+   "id": "B-13",
+   "bereich": "B",
+   "titel": "Konflikt entscheiden (Simulator)",
+   "schritte": [
+    "Einen Kunden ändern, Änderungsdatei speichern.",
+    "Im Simulator „Konflikt nachstellen“ anhaken → einspielen.",
+    "Bei einem Feld „PC übernehmen“, beim anderen „Tablet behalten“ wählen → einspielen."
+   ],
+   "erwartet": "Der Simulator zeigt pro Feld „Konflikt“ mit beiden Werten. Im neuen Stand gilt pro Feld die gewählte Seite; die Meldung nennt die Felder, bei denen das Tablet seinen Wert behalten hat.",
+   "bild": "39-simulator-konflikt"
+  },
+  {
+   "id": "B-14",
+   "bereich": "B",
+   "titel": "Neuerer Stand mit offenen Änderungen",
+   "schritte": [
+    "Etwas ändern, aber keine Änderungsdatei speichern.",
+    "Einen neueren Stand öffnen (z. B. einen vom Simulator mit einer anderen Änderungsdatei, oder einen frischen vom Tablet).",
+    "Nacheinander „Behalten“, bei einem weiteren Versuch „Senden…“ und „Verwerfen…“ ausprobieren."
+   ],
+   "erwartet": "Die Frage „Neuer Stand – Ihre Änderungen sind noch nicht am Tablet“ erscheint mit der Liste. Behalten: Änderungen bleiben und gelten auf dem neuen Stand. Senden: Änderungsdatei wird gespeichert. Verwerfen: fragt noch einmal nach, dann sind die Änderungen weg.",
+   "bild": "41-neuer-stand-entscheiden"
+  },
+  {
+   "id": "B-15",
+   "bereich": "B",
+   "titel": "Änderungen überstehen einen Neustart",
+   "schritte": [
+    "Etwas ändern, Kontor schließen (Fenster zu).",
+    "Kontor starten, denselben Stand öffnen."
+   ],
+   "erwartet": "Die Änderungen sind noch da (gleiche Liste unter „Änderungen“). Es kommt keine Frage nach „senden/behalten/verwerfen“.",
+   "bild": null
+  },
+  {
+   "id": "B-16",
+   "bereich": "B",
+   "titel": "Steuerberater-Export am PC sperrt Belege",
+   "schritte": [
+    "Steuerberater → Zeitraum mit Belegen → ZIP speichern.",
+    "„Änderungen“ ansehen; Änderungsdatei speichern und im Simulator einspielen.",
+    "Im neuen Stand einen der Belege bearbeiten."
+   ],
+   "erwartet": "Unter „Änderungen“ steht „n Beleg(e) am PC an den Steuerberater gegeben“ und die Protokollzeilen. Nach dem Rundweg verlangt eine Betragsänderung an diesen Belegen eine Begründung.",
+   "bild": null
+  },
+  {
+   "id": "B-17",
+   "bereich": "B",
+   "titel": "Simulator nur mit Testdaten",
+   "schritte": [
+    "Einen Stand mit echtem Firmennamen (ohne „TEST“ am Anfang) öffnen – nur falls vorhanden, sonst überspringen."
+   ],
+   "erwartet": "Der Bereich „TEST-Tablet-Simulator“ erscheint nicht.",
    "bild": null
   }
  ]

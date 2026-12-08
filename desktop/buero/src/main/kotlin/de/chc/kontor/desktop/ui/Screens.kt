@@ -1,5 +1,8 @@
 package de.chc.kontor.desktop.ui
 
+import de.chc.kontor.desktop.changes.Entity
+import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -81,6 +84,9 @@ import java.math.BigDecimal
 import javax.imageio.ImageIO
 
 private fun eur(d: Double) = Amounts.euro(d)
+
+/** Bank statements share the Belege selection with receipts; receipts created on the PC have small negative ids. */
+private const val STATEMENT_BASE = -1_000_000_000L
 
 /** A6: "Liste für Excel speichern…" – always the whole list (Claas, 06.12.). */
 @Composable
@@ -346,7 +352,7 @@ private fun InvoiceDetail(state: AppState, platform: Platform, logic: StandLogic
         }
         inv.cancelsInvoiceId?.let { id -> TextButton({ state.selectedInvoice = id }) { Text("Storniert Rechnung ${d.invoiceById[id]?.invoiceNumber}") } }
         d.invoices.firstOrNull { it.cancelsInvoiceId == inv.id }?.let { s -> TextButton({ state.selectedInvoice = s.id }) { Text("Storniert durch ${s.invoiceNumber}") } }
-        InternalNoteCard(inv.internalNote)
+        InternalNoteEditor(state, Entity.INVOICE, inv.id, inv.internalNote)
         if (inv.isImported) {
             val scan = inv.attachmentPath?.let { logic.stand.file(it) }
             if (scan != null) ImageOrPdf(scan, inv.attachmentPath!!) else Text("Kein Scan vorhanden.")
@@ -397,7 +403,7 @@ fun OffersScreen(state: AppState, platform: Platform) {
             ScreenTitle("Angebot ${o.offerNumber ?: "(Entwurf)"}", "vom ${o.offerDate.de()} · gültig bis ${o.validUntil.de()}")
             Card { Field("Kunde", d.customerName(o.customerId)); Field("Status", o.statusOn(state.today).label); o.invoiceId?.let { id -> TextButton({ state.goInvoice(id) }) { Text("Zur Rechnung") } } }
             LinesCard(d.itemsByOffer[o.id].orEmpty().map { it.toInvoiceLine() }, o.kleinunternehmerAtIssue ?: logic.stand.settings.isKleinunternehmer)
-            InternalNoteCard(o.internalNote)
+            InternalNoteEditor(state, Entity.OFFER, o.id, o.internalNote)
             val pdf = logic.stand.document(PcDocument.OFFER, o.id)
             DocumentPane(state, platform, pdf?.let { Doc("Angebot_${o.offerNumber}.pdf", it, false, d.customerById[o.customerId]?.email.orEmpty(), "Angebot ${o.offerNumber}") }, noPdfText(logic, o.isDraft))
         }
@@ -463,7 +469,7 @@ fun OrdersScreen(state: AppState, platform: Platform) {
                 o.invoiceId?.let { id -> TextButton({ state.goInvoice(id) }) { Text("Zur Rechnung") } }
             }
             LinesCard(d.itemsByOrder[o.id].orEmpty().map { it.toInvoiceLine() }, logic.stand.settings.isKleinunternehmer)
-            InternalNoteCard(o.internalNote)
+            InternalNoteEditor(state, Entity.ORDER, o.id, o.internalNote)
             Text("Lieferschein ${o.deliveryNoteNumber ?: ""}", style = MaterialTheme.typography.titleMedium)
             val pdf = logic.stand.document(PcDocument.DELIVERY_NOTE, o.id)
             DocumentPane(state, platform, pdf?.let { Doc("Lieferschein_${o.deliveryNoteNumber}.pdf", it, false, d.customerById[o.customerId]?.email.orEmpty(), "Lieferschein ${o.deliveryNoteNumber}") },
@@ -495,7 +501,10 @@ fun CustomersScreen(state: AppState, platform: Platform) {
             CsvButton(platform, "Kunden", state.today) { CsvLists.customers(logic) }
         }
         ScreenHelp(state, "Suchen Sie nach Name, Nummer, Ort, Telefon oder E-Mail (Strg+F). Rechts steht alles zu diesem Kunden – Rechnungen, Angebote, Aufträge, Zahlungen.")
-        SearchField(query, { query = it }, "Suchen: Name, Nummer, Ort, Telefon, E-Mail", focus)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SearchField(query, { query = it }, "Suchen: Name, Nummer, Ort, Telefon, E-Mail", focus, Modifier.weight(1f))
+            if (state.session != null) Button({ state.editCustomer = 0L }) { Icon(Icons.Outlined.PersonAdd, null); Spacer(Modifier.width(6.dp)); Text("Neuer Kunde") }
+        }
         Spacer(Modifier.height(8.dp))
         val nav = rememberNavList(state, rows.map { it.id }, state.selectedCustomer) { state.selectedCustomer = it }
         LazyList(Modifier.weight(1f), nav) {
@@ -503,6 +512,7 @@ fun CustomersScreen(state: AppState, platform: Platform) {
                 ListRow(state.selectedCustomer == c.id, { state.selectedCustomer = c.id }) {
                     TwoLines(c.name, listOf(c.customerNumber.orEmpty(), "${c.postalCode} ${c.city}".trim()).filter { it.isNotBlank() }.joinToString(" · "))
                     if (c.isDraft) StatusLabel(Status.DRAFT)
+                    ChangeBadge(state, Entity.CUSTOMER, c.id)
                 }
             }
             if (rows.isEmpty()) item { EmptyHint("Kein Kunde gefunden.") }
@@ -517,12 +527,14 @@ fun CustomersScreen(state: AppState, platform: Platform) {
 private fun CustomerDetail(state: AppState, logic: StandLogic, c: Customer) {
     val d = logic.stand.data
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ScreenTitle(c.name, c.customerNumber?.let { "Kundennummer $it" })
-        if (c.isDraft) HelpLine("Kunde als Entwurf gespeichert – am Tablet vervollständigen, dann ist er für Rechnungen wählbar.")
+        ScreenTitle(c.name, c.customerNumber?.let { "Kundennummer $it" } ?: if (c.id < 0) "Kundennummer folgt vom Tablet" else null) { ChangeBadge(state, Entity.CUSTOMER, c.id) }
+        CustomerEditActions(state, c)
+        if (c.isDraft) HelpLine("Kunde als Entwurf gespeichert – vervollständigen, dann ist er am Tablet für Rechnungen wählbar.")
         Card(title = "Kontakt") {
             Field("Anschrift", listOf(c.streetLine, "${c.postalCode} ${c.city}".trim(), c.country.takeIf { it != "Deutschland" }.orEmpty()).filter { it.isNotBlank() }.joinToString(", "))
             Field("Telefon", c.phone); Field("E-Mail", c.email); Field("Art", c.taxStatus.label); Field("USt-IdNr.", c.vatId)
             Field("Leitweg-ID", c.buyerReference); Field("Notiz", c.notes)
+            if (c.postalConfirmed.isNotBlank()) Field("Adresse", "von Ihnen bestätigt („Meine Eingabe ist richtig“)")
         }
         val invoices = d.invoices.filter { it.customerId == c.id }.sortedByDescending { it.invoiceDate }
         val open = invoices.mapNotNull { logic.paymentStatus(it) }.fold(BigDecimal.ZERO) { a, s -> a + s.amountDue }
@@ -676,8 +688,10 @@ fun BelegeScreen(state: AppState, platform: Platform) {
     val rows = d.expenses.sortedWith(compareByDescending<de.chc.rechnung.belege.Expense> { it.date }.thenByDescending { it.id })
     MasterDetail(list = {
         ScreenTitle("Belege & Ausgaben", actions = { CsvButton(platform, "Belege", state.today) { CsvLists.receipts(logic) } }, subtitle = (if (rows.size == 1) "1 Beleg" else "${rows.size} Belege") + " · " + (if (d.statements.size == 1) "1 Kontoauszug" else "${d.statements.size} Kontoauszüge"))
-        ScreenHelp(state, "Belegfotos und PDFs in groß. In der Monatszeile sehen Sie, ob der Kontoauszug fehlt. Neue Belege fotografieren Sie am Tablet.")
-        val navIds = rows.map { it.id } + d.statements.sortedWith(compareByDescending<de.chc.rechnung.belege.BankStatement> { it.year }.thenByDescending { it.month }).map { -it.id }
+        ScreenHelp(state, "Belegfotos und PDFs in groß. In der Monatszeile sehen Sie, ob der Kontoauszug fehlt. Neue Belege erfassen Sie am Tablet oder hier: Datei wählen, hereinziehen, Ordner überwachen oder scannen.")
+        ReceiptIntakeCard(state, platform)
+        Spacer(Modifier.height(8.dp))
+        val navIds = rows.map { it.id } + d.statements.sortedWith(compareByDescending<de.chc.rechnung.belege.BankStatement> { it.year }.thenByDescending { it.month }).map { STATEMENT_BASE - it.id }
         state.listNav = AppState.ListNav(navIds, state.selectedExpense) { state.selectedExpense = it }
         LazyList(Modifier.weight(1f)) {
             val byMonth = rows.groupBy { java.time.YearMonth.from(it.date) }
@@ -687,6 +701,7 @@ fun BelegeScreen(state: AppState, platform: Platform) {
                     ListRow(state.selectedExpense == e.id, { state.selectedExpense = e.id }) {
                         TwoLines(e.supplier, "${e.date.de()} · ${e.categoryEnum.label} · ${e.paidWithEnum.label}")
                         if (e.fileName == null) StatusLabel(Status.INFO, "ohne Foto")
+                        ChangeBadge(state, Entity.EXPENSE, e.id)
                         Amount(eur(e.gross), bold = true)
                     }
                 }
@@ -694,24 +709,31 @@ fun BelegeScreen(state: AppState, platform: Platform) {
             if (d.statements.isNotEmpty()) {
                 item { SectionHeader("Kontoauszüge") }
                 items(d.statements.sortedWith(compareByDescending<de.chc.rechnung.belege.BankStatement> { it.year }.thenByDescending { it.month }), key = { "s${it.id}" }) { s ->
-                    ListRow(state.selectedExpense == -s.id, { state.selectedExpense = -s.id }) { TwoLines("Kontoauszug %02d/%d".format(s.month, s.year), s.accountLabel) }
+                    ListRow(state.selectedExpense == STATEMENT_BASE - s.id, { state.selectedExpense = STATEMENT_BASE - s.id }) { TwoLines("Kontoauszug %02d/%d".format(s.month, s.year), s.accountLabel) }
                 }
             }
             if (rows.isEmpty() && d.statements.isEmpty()) item { EmptyHint("Keine Belege im Stand.") }
         }
     }, detail = {
         val sel = state.selectedExpense
-        val e = sel?.takeIf { it > 0 }?.let { id -> d.expenses.firstOrNull { it.id == id } }
-        val s = sel?.takeIf { it < 0 }?.let { id -> d.statements.firstOrNull { it.id == -id } }
+        val e = sel?.takeIf { it > STATEMENT_BASE }?.let { id -> d.expenses.firstOrNull { it.id == id } }
+        val s = sel?.takeIf { it <= STATEMENT_BASE }?.let { id -> d.statements.firstOrNull { it.id == STATEMENT_BASE - id } }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when {
                 e != null -> {
-                    ScreenTitle(e.supplier, "Beleg vom ${e.date.de()}")
+                    ScreenTitle(e.supplier, "Beleg vom ${e.date.de()}") { ChangeBadge(state, Entity.EXPENSE, e.id) }
+                    if (state.session != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton({ state.editExpense = e.id }) { Icon(Icons.Outlined.Edit, null); Spacer(Modifier.width(6.dp)); Text("Bearbeiten") }
+                        if (e.id < 0) TextButton({ state.change { it.discard("expense:pc-${-e.id}") }; state.selectedExpense = null }) { Text("Neuen Beleg verwerfen") }
+                    }
+                    val orig = state.session?.original?.data?.expenses?.firstOrNull { it.id == e.id }
+                    if (orig?.exportedAt != null) HelpLine("Schon an den Steuerberater gegeben – Änderungen an Buchungsangaben nur mit Begründung.")
                     Card {
                         val (net, tax) = Belege.split(e)
                         Field("Betrag (brutto)", eur(e.gross)); Field("Steuersatz", "${(e.taxRate.rate * 100).toInt()} %")
                         if (e.inputTaxDeductible) { Field("Netto", net.euro()); Field("Vorsteuer", tax.euro()) } else Field("Vorsteuer", "kein Abzug (Kleinunternehmer)")
                         Field("Kategorie", e.categoryEnum.label); Field("Bezahlt mit", e.paidWithEnum.label); Field("Beleg-Nr.", e.receiptNumber); Field("Notiz", e.note)
+                        if (e.id < 0) Field("Vorsteuer", "legt das Tablet beim Übernehmen fest")
                     }
                     val bytes = e.fileName?.let { logic.stand.file("belege/$it") }
                     if (bytes != null) {
@@ -926,7 +948,12 @@ fun ExportScreen(state: AppState, platform: Platform) {
                 val datev = remember(period) { TaxAdvisorExport.datevFor(logic.exportSource, period, TaxAdvisorExport.select(logic.exportSource.all, period, TaxAdvisorExport.Options()).first) }
                 Text("Inhalt: Rechnungsliste, Positionen, Zahlungen, Zusammenfassung, PDFs, Belege, Kontoauszüge, empfangene E-Rechnungen" +
                     if (datev.files.isNotEmpty()) ", DATEV-Dateien (Vorschau – bitte mit Ihrem Steuerberater prüfen)." else ". DATEV: nicht enthalten (Einstellungen am Tablet).")
-                Button({ platform.runDocAction(DocAction.SaveExport(TaxAdvisorExport.fileName(period)) { out -> TaxAdvisorExport.writeZip(logic.exportSource, period, TaxAdvisorExport.Options(), out) }) },
+                Button({
+                    val ids = TaxAdvisorExport.belegeFor(logic.exportSource, period).expenses.map { it.id }
+                    platform.runDocAction(DocAction.SaveExport(TaxAdvisorExport.fileName(period), onSaved = { if (ids.isNotEmpty()) state.change { it.markExported(ids) } }) { out ->
+                        TaxAdvisorExport.writeZip(logic.exportSource, period, TaxAdvisorExport.Options(), out)
+                    })
+                },
                     colors = ButtonDefaults.buttonColors(containerColor = K.colors.accentFill, contentColor = K.colors.onAccent)) {
                     Icon(Icons.Outlined.Save, null); Spacer(Modifier.width(6.dp)); Text("ZIP speichern unter…")
                 }
@@ -947,7 +974,7 @@ private fun ExportLogCard(state: AppState) {
     val broken = remember(state.message) { state.exportLog.verify() }
     Card(title = "Export-Protokoll dieses PCs") {
         Text("Hält fest, welche Datei der PC wann gedruckt, gespeichert oder versendet hat – für Notfälle und Nachweise. " +
-            "Mit Stufe B wandert es zum Tablet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            "Neue Zeilen gehen mit der nächsten Änderungsdatei ans Tablet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (broken != null) StatusLabel(Status.OVERDUE, "Das Protokoll wurde ab Zeile $broken verändert.")
         if (entries.isEmpty()) Text("Noch keine Einträge.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         for (e in entries.take(200)) Row(Modifier.fillMaxWidth()) {

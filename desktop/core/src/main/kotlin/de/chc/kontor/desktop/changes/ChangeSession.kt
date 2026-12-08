@@ -133,6 +133,7 @@ class ChangeSession(
     }
 
     // ------------------------------------------------------------------------------------------- tablet answer (§6)
+    /** [applied]: fully taken over; [keptTablet]: "Kunde X: Telefon" – fields where the tablet's value stands. */
     data class Reconciled(val applied: Int, val keptTablet: List<String>, val discarded: List<String>)
 
     /** Clears what the tablet confirmed in [stand]'s index (by change id). Returns what to tell the user. */
@@ -141,8 +142,13 @@ class ChangeSession(
         if (files.isEmpty()) return Reconciled(0, emptyList(), emptyList())
         val byCid = files.flatMap { it.results }.associateBy { it.cid }
         val done = pending.records.filter { it.cid in byCid }
-        val kept = done.filter { byCid[it.cid]!!.result == "keptTablet" }.map { describe(it) }
-        val gone = done.filter { byCid[it.cid]!!.result == "discarded" }.map { describe(it) }
+        val gone = done.filter { byCid[it.cid]!!.result == "discarded" }
+        // Per field, not per record: a record can be partly taken (e-mail from the PC, phone kept on the tablet).
+        val kept = done.filter { it !in gone && !it.isNew }.mapNotNull { r ->
+            val row = originalOf(r.entity, r.id!!) ?: return@mapNotNull null
+            val fields = r.fields.filter { (f, e) -> !same(Values.get(row, f), e.new) }.keys
+            if (fields.isEmpty()) null else describe(r.copy(fields = r.fields.filterKeys { it in fields }))
+        }
         val fileIds = files.map { it.id }.toSet()
         val exportedDone = pending.exportedSentIn != null && pending.exportedSentIn in fileIds
         val logDone = pending.logSentIn != null && pending.logSentIn in fileIds
@@ -155,7 +161,7 @@ class ChangeSession(
             logSentIn = if (logDone) null else pending.logSentIn,
         ))
         if (pending.count == 0) commit(pending.copy(base = baseOf(original)))
-        return Reconciled(done.size, kept, gone)
+        return Reconciled(done.size - kept.size - gone.size, kept, gone.map { describe(it) })
     }
 
     // ------------------------------------------------------------------------------------------- newer Stand (§7)
@@ -200,7 +206,7 @@ class ChangeSession(
             invoices = d.invoices.map { i -> ie[i.id]?.let { Values.copyWith(i, newValues(it)) } ?: i },
             offers = d.offers.map { o -> oe[o.id]?.let { Values.copyWith(o, newValues(it)) } ?: o },
             orders = d.orders.map { o -> re[o.id]?.let { Values.copyWith(o, newValues(it)) } ?: o },
-        ))
+        ), p.records.mapNotNull { r -> (r.fields["fileName"]?.new as? String)?.let { n -> file(n)?.let { "belege/$n" to it } } }.toMap())
     }
 
     private fun tempNumber(r: RecordEdit): Long = -(r.tempId!!.removePrefix("pc-").toLong())

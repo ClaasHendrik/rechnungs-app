@@ -68,7 +68,7 @@ class LevelBTest {
         s.create(Entity.EXPENSE, mapOf("date" to "2026-12-01", "supplier" to "TEST Sägewerk", "gross" to "120.00", "taxRate" to "STANDARD",
             "category" to "MATERIAL", "paidWith" to "BANK", "fileName" to file))
         s.edit(Entity.EXPENSE, 1, mapOf("gross" to "80.90"))
-        s.markExported(listOf(1L, -1L))
+        s.markExported(listOf(1L, 2L, -1L))   // 1 was already exported on the tablet → only 2 and the new one
         s.addLogLines(listOf("TEST-Zeile"))
         val w = ChangeFile.write(s, "TEST-PC", "Kontor Büro TEST", pw, now = clock)
         assertTrue(w.fileName.startsWith("Kontor_Aenderungen_vom_PC_") && w.fileName.endsWith(".kaen"))
@@ -86,7 +86,7 @@ class LevelBTest {
         assertEquals(stand.data.customerById.getValue(2).email, cust.fields.getValue("email").old)
         assertEquals("rechnung@linde.example", cust.fields.getValue("email").new)
         assertEquals("80.50", ch[2].fields.getValue("gross").old)
-        assertEquals(listOf(1L), ch[3].ids); assertEquals(listOf("pc-1"), ch[3].tempIds)
+        assertEquals(listOf(2L), ch[3].ids); assertEquals(listOf("pc-1"), ch[3].tempIds)
         assertTrue(ChangeFile.FILES_PREFIX + file in c.files)
         // Everything is now "saved for the tablet" but still pending.
         s.markSent(w.id)

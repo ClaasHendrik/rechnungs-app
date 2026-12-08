@@ -14,8 +14,12 @@ plugins {
  * Builds are named CHC-KON-App-Windows-Buero-<yymmdd>-v<version>.zip and CHC-KON-App-Linux-Buero-<yymmdd>-v<version>.tar.gz/.deb
  * – one counter for both systems, the same code state has the same number (D-W9). App 2 Verwaltung counts separately.
  */
-val bueroVersion = "0.2.5"
-val msiVersion = bueroVersion.split('.').let { (ma, mi, pa) -> "${ma.toInt() + 1}.$mi.$pa" }
+val bueroVersion = "0.3.0-pre1"
+/** Numeric part only ("0.3.0-pre1" → "0.3.0"); MSI wants MAJOR+1 (D-W12). */
+val numericVersion = bueroVersion.substringBefore('-')
+val msiVersion = numericVersion.split('.').let { (ma, mi, pa) -> "${ma.toInt() + 1}.$mi.$pa" }
+/** Debian: "~" sorts a pre-release before the release ("0.3.0~pre1" < "0.3.0"). */
+val debVersion = bueroVersion.replace('-', '~')
 version = bueroVersion
 
 kotlin {
@@ -72,7 +76,7 @@ compose.desktop {
             // Linux (D-W9; Claas runs Manjaro KDE, also Ubuntu/Mint, Fedora lowest): .deb for Debian/Ubuntu/Mint,
             // the app folder as .tar.gz (task linuxTarGz) for every distro. .deb takes the real 0.x version.
             linux {
-                debPackageVersion = bueroVersion
+                debPackageVersion = debVersion
                 menuGroup = "Office"
                 appCategory = "Office"
                 shortcut = true
