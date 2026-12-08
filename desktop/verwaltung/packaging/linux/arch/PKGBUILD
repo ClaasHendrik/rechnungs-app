@@ -1,0 +1,24 @@
+# Arch / Manjaro package of Kontor Verwaltung (D-W10). Built in CI inside archlinux:base-devel from the Linux .tar.gz:
+#   KONTOR_VERSION=0.2.3 makepkg   (with Kontor-Verwaltung.tar.gz and kontor-verwaltung.desktop next to this file)
+# Install: double-click in Pamac, or  sudo pacman -U kontor-verwaltung-<ver>-1-x86_64.pkg.tar.zst
+pkgname=kontor-verwaltung
+# pkgver may not contain "-": "0.3.0-pre1" → "0.3.0pre1" (pacman sorts it before 0.3.0).
+pkgver=${KONTOR_VERSION:-0.0.0}
+pkgver=${pkgver//-/}
+pkgrel=1
+pkgdesc="Kontor Verwaltung – Kunden, Artikel und Einstellungen vom Tablet am Computer prüfen und pflegen"
+arch=('x86_64')
+license=('LicenseRef-proprietary')
+# Own Java runtime is included; these are the system libraries it and the UI need.
+depends=('glibc' 'zlib' 'alsa-lib' 'fontconfig' 'freetype2' 'libglvnd' 'libx11' 'libxext' 'libxi' 'libxrender' 'libxtst' 'xdg-utils')
+options=('!strip' '!debug')
+source=("Kontor-Verwaltung.tar.gz" "kontor-verwaltung.desktop")
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+    install -d "$pkgdir/opt"
+    cp -a "$srcdir/Kontor-Verwaltung" "$pkgdir/opt/kontor-verwaltung"
+    rm -f "$pkgdir/opt/kontor-verwaltung/kontor-installieren.sh"
+    install -Dm644 "$srcdir/kontor-verwaltung.desktop" "$pkgdir/usr/share/applications/kontor-verwaltung.desktop"
+    install -Dm644 "$pkgdir/opt/kontor-verwaltung/lib/Kontor-Verwaltung.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/kontor-verwaltung.png"
+}

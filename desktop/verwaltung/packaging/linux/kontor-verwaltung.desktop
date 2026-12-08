@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kontor Verwaltung
+GenericName=Stammdaten und Prüfung
+Comment=Kunden, Artikel und Einstellungen vom Tablet am Computer prüfen und pflegen
+Exec=/opt/kontor-verwaltung/bin/Kontor-Verwaltung
+Icon=kontor-verwaltung
+Terminal=false
+Categories=Office;Finance;
+StartupWMClass=de-chc-kontor-verwaltung-MainKt

@@ -581,28 +581,12 @@ private fun SimulatorCard(state: AppState, platform: Platform, onRun: (SimRun) -
 internal fun startSim(state: AppState, fileBytes: ByteArray?, conflict: Boolean): SimRun? {
     val bytes = state.standBytes ?: return null.also { state.message = "Der Stand liegt nicht mehr im Speicher – bitte neu öffnen." }
     fileBytes ?: return null
-    val pw = state.standPassword
     return try {
-        val content = ChangeFile.read(fileBytes, pw)
-        var standBytes = bytes
-        if (conflict) {
-            val stand = state.session!!.original
-            val dir = File(state.store.tmpDir, "sim-tablet-" + System.nanoTime())
-            val tablet = ChangeSession(stand, PendingStore(dir), "tablet-sim")
-            var any = false
-            for (ch in content.changes.filter { it.op == "update" }) {
-                val entity = Entity.entries.first { it.json == ch.entity }
-                val texts = ch.fields.keys.filter { k -> k != "postalConfirmed" && k != "fileName" && k != "postalCode" && (ch.fields[k]?.old is String || ch.fields[k]?.new is String) && !k.endsWith("Rate") && k !in setOf("date", "gross", "category", "paidWith", "taxRate") }
-                if (texts.isNotEmpty()) { any = tablet.edit(entity, ch.id!!, texts.associateWith { "TEST Tablet-Änderung" }) || any }
-            }
-            if (!any) { state.message = "In dieser Änderungsdatei gibt es kein Textfeld eines vorhandenen Eintrags – dafür lässt sich kein Konflikt nachstellen."; return null }
-            val w = ChangeFile.write(tablet, "TEST-Tablet", "Simulator", pw)
-            standBytes = TabletSimulator(bytes, pw, state.store.tmpDir).apply(ChangeFile.read(w.bytes, pw), emptySet()).standBytes
-            dir.deleteRecursively()
-        }
-        val sim = TabletSimulator(standBytes, pw, state.store.tmpDir)
-        SimRun(sim, content, sim.analyze(content))
+        val p = TabletSimulator.prepare(bytes, state.standPassword, state.store.tmpDir, state.session!!.original, fileBytes, conflict)
+        SimRun(p.sim, p.content, p.steps)
     } catch (e: ChangeFile.NotAChangeFile) {
+        state.message = e.message; null
+    } catch (e: TabletSimulator.NoConflictPossible) {
         state.message = e.message; null
     } catch (e: Exception) {
         state.message = "Der Simulator konnte die Datei nicht einspielen: ${e.message}"; null

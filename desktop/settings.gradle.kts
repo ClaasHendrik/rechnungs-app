@@ -22,4 +22,4 @@ rootProject.name = "kontor-desktop"
 //   buero – App 1 "Büro" (owner: look up, print, send, small edits)
 //   ui    – shared Compose theme, components, form fields (no app state)
 //   verwaltung – App 2 "Verwaltung" (master data, checks, devices, settings)
-include(":core", ":ui", ":buero")
+include(":core", ":ui", ":buero", ":verwaltung")

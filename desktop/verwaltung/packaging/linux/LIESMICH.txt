@@ -1,0 +1,29 @@
+Kontor Verwaltung für Linux
+===========================
+
+Kontor Verwaltung ist das zweite Programm neben Kontor Büro: Hier prüfen und pflegen Sie Kunden,
+Artikel und Firmeneinstellungen vom Tablet am großen Bildschirm (auch viele auf einmal, CSV-Import,
+doppelte Kunden zusammenführen). Beide Programme nutzen dieselben Stände und dieselbe Liste
+„Änderungen fürs Tablet“ – Sie können sie nebeneinander verwenden.
+
+Installieren (nur für Sie, ohne Administratorrechte, mit Eintrag im Startmenü):
+  ./kontor-installieren.sh
+  Danach können Sie diesen entpackten Ordner löschen.
+Auf eine neue Version aktualisieren:
+  Neue Version entpacken und dort ./kontor-installieren.sh starten.
+Entfernen:
+  ~/.local/share/kontor-verwaltung/kontor-installieren.sh --entfernen
+
+Ohne Installation ausprobieren:
+  Doppelklick auf bin/Kontor-Verwaltung (oder im Terminal: ./bin/Kontor-Verwaltung).
+
+Ihre Daten liegen in ~/.local/share/Kontor (gemeinsam mit Kontor Büro) und bleiben beim
+Aktualisieren und Entfernen erhalten.
+
+Andere Pakete derselben Version:
+  Manjaro / Arch:   kontor-verwaltung-…-x86_64.pkg.tar.zst  – Doppelklick öffnet Pamac
+  Ubuntu / Mint:    …deb                                    – Doppelklick öffnet die Softwareverwaltung
+
+Hinweis zur Vorabversion: Das Tablet kann Artikel, Einstellungen und das Zusammenführen von Kunden
+noch nicht einspielen. Zum Ausprobieren gibt es unter „Änderungen“ den TEST-Tablet-Simulator
+(nur mit Testdaten).

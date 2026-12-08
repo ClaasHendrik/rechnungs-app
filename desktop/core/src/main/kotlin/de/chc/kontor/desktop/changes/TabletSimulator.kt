@@ -226,7 +226,7 @@ class TabletSimulator(private val standBytes: ByteArray, private val password: S
             .put("label", index.optString("deviceLabel").ifBlank { "TEST-Tablet" }).put("kind", "tablet").put("app", "Kontor (Tablet, Simulator)")
             .put("seriesCode", index.optString("seriesCode").ifBlank { "A" }).put("lastSeen", iso))
         val known = (0 until devices.length()).map { devices.getJSONObject(it) }
-        (known.firstOrNull { it.optString("deviceId") == pcId } ?: JSONObject().put("deviceId", pcId).put("kind", "pc").also { devices.put(it) })
+        if (change.pcApp != SIM_APP) (known.firstOrNull { it.optString("deviceId") == pcId } ?: JSONObject().put("deviceId", pcId).put("kind", "pc").also { devices.put(it) })
             .put("label", change.pcLabel).put("app", change.pcApp).put("lastSeen", iso).put("seriesCode", "")
         known.firstOrNull { it.optString("kind") == "tablet" }?.put("lastSeen", iso)
         index.put("devices", devices)
@@ -345,8 +345,45 @@ class TabletSimulator(private val standBytes: ByteArray, private val password: S
         return c.createStatement().use { st -> st.executeQuery("SELECT last_insert_rowid()").use { it.next(); it.getLong(1) } }
     }
 
+    /** A run ready for the dialog: the simulator (on the possibly pre-changed Stand), the file and the tablet's check. */
+    class Prepared(val sim: TabletSimulator, val content: ChangeFile.Content, val steps: List<Step>)
+
+    class NoConflictPossible : Exception("In dieser Änderungsdatei gibt es kein Textfeld eines vorhandenen Eintrags – dafür lässt sich kein Konflikt nachstellen.")
+
     companion object {
+        /** pc.app of the simulated tablet's own edits (conflict) – not a device of the business. */
+        const val SIM_APP = "Simulator"
+
         fun isTest(businessName: String) = businessName.trim().uppercase().startsWith("TEST")
+
+        /**
+         * Reads [fileBytes] and prepares a run on [standBytes]. With [conflict] the simulated tablet first changes every
+         * text field of the file's updates itself ("TEST Tablet-Änderung"), so the PC's values meet a conflict.
+         */
+        fun prepare(standBytes: ByteArray, password: String?, tmpDir: File, original: de.chc.kontor.desktop.stand.Stand,
+                    fileBytes: ByteArray, conflict: Boolean): Prepared {
+            val content = ChangeFile.read(fileBytes, password)
+            var bytes = standBytes
+            if (conflict) {
+                val dir = File(tmpDir, "sim-tablet-" + System.nanoTime())
+                try {
+                    val tablet = ChangeSession(original, PendingStore(dir), "tablet-sim")
+                    var any = false
+                    val notText = setOf("date", "gross", "category", "paidWith", "taxRate", "postalConfirmed", "fileName", "postalCode",
+                        "defaultUnitPriceNet", "defaultTaxRate", "unitId", "datev_skr", "datev_fiscalYearStartMonth", "datev_accountLength", "iban", "bic")
+                    for (ch in content.changes.filter { it.op == "update" }) {
+                        val entity = Entity.of(ch.entity)
+                        val texts = ch.fields.keys.filter { k -> k !in notText && (ch.fields[k]?.old is String || ch.fields[k]?.new is String) }
+                        if (texts.isNotEmpty()) any = tablet.edit(entity, ch.id!!, texts.associateWith { "TEST Tablet-Änderung" }) || any
+                    }
+                    if (!any) throw NoConflictPossible()
+                    val w = ChangeFile.write(tablet, "TEST-Tablet", SIM_APP, password)
+                    bytes = TabletSimulator(standBytes, password, tmpDir).apply(ChangeFile.read(w.bytes, password), emptySet()).standBytes
+                } finally { dir.deleteRecursively() }
+            }
+            val sim = TabletSimulator(bytes, password, tmpDir)
+            return Prepared(sim, content, sim.analyze(content))
+        }
 
         /** Areas and their main device (format v2 §6.2); "tablet" = the tablet that writes the Stand. */
         val DEFAULT_OWNERS = mapOf("customers" to "tablet", "receipts" to "tablet", "notes" to "tablet", "products" to "tablet", "settings" to "tablet")

@@ -168,3 +168,88 @@ jobs:
           path: out/
           retention-days: 30
 
+  # App 2 Verwaltung (D-W16): same packaging as Büro; tests already ran in the linux job.
+  linux-verwaltung:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Packaging tools
+        run: sudo apt-get install -y fakeroot
+      - name: Package .tar.gz and .deb (unsigned)
+        run: ./gradlew -p desktop :verwaltung:linuxTarGz :verwaltung:packageDeb --no-daemon
+      - name: CHC-KON names
+        run: |
+          version=$(sed -n 's/^val appVersion = "\(.*\)"/\1/p' desktop/verwaltung/build.gradle.kts)
+          name="CHC-KON-App-Linux-Verwaltung-$(date +%y%m%d)-v$version"
+          mkdir out
+          cp desktop/verwaltung/build/linux/*.tar.gz "out/$name.tar.gz"
+          sh desktop/verwaltung/packaging/linux/fix-deb.sh desktop/verwaltung/build/compose/binaries/main/deb/*.deb "out/$name.deb"
+          echo "LINUX_NAME=$name" >> "$GITHUB_ENV"
+      - name: Test-install the .deb, start the app, remove
+        run: |
+          sudo apt-get install -y "./out/$LINUX_NAME.deb" xvfb
+          grep -q "Name=Kontor Verwaltung" /usr/share/applications/kontor-verwaltung.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/kontor-verwaltung.png
+          set +e; xvfb-run -a timeout 20 /opt/kontor-verwaltung/bin/Kontor-Verwaltung > app.log 2>&1; rc=$?; set -e
+          cat app.log; test $rc -eq 124
+          sudo apt-get remove -y kontor-verwaltung
+          test ! -e /opt/kontor-verwaltung/bin/Kontor-Verwaltung && test ! -e /usr/share/applications/kontor-verwaltung.desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.LINUX_NAME }}
+          path: out/
+          retention-days: 30
+
+  arch-verwaltung:
+    needs: linux-verwaltung
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: CHC-KON-App-Linux-Verwaltung-*
+          merge-multiple: true
+          path: linux
+      - name: Update system
+        run: pacman -Syu --noconfirm
+      - name: Build package (makepkg, as non-root user)
+        run: |
+          version=$(sed -n 's/^val appVersion = "\(.*\)"/\1/p' desktop/verwaltung/build.gradle.kts)
+          useradd -m builder
+          mkdir /home/builder/pkg
+          cp desktop/verwaltung/packaging/linux/arch/PKGBUILD desktop/verwaltung/packaging/linux/kontor-verwaltung.desktop /home/builder/pkg/
+          cp linux/*.tar.gz /home/builder/pkg/Kontor-Verwaltung.tar.gz
+          chown -R builder /home/builder/pkg
+          su builder -c "cd /home/builder/pkg && KONTOR_VERSION=$version makepkg --nodeps --noconfirm"
+          name=$(basename linux/*.tar.gz .tar.gz)
+          mkdir out
+          cp /home/builder/pkg/kontor-verwaltung-$(echo "$version" | tr -d -)-1-x86_64.pkg.tar.zst "out/$name.pkg.tar.zst"
+          echo "ARCH_NAME=$name" >> "$GITHUB_ENV"
+      - name: Test install, start the app, remove
+        run: |
+          pacman -U --noconfirm out/*.pkg.tar.zst
+          pacman -Qi kontor-verwaltung | grep -E "Version|Depends"
+          test -x /opt/kontor-verwaltung/bin/Kontor-Verwaltung
+          grep -q "Name=Kontor Verwaltung" /usr/share/applications/kontor-verwaltung.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/kontor-verwaltung.png
+          ! ldd /opt/kontor-verwaltung/bin/Kontor-Verwaltung /opt/kontor-verwaltung/lib/runtime/lib/server/libjvm.so | grep "not found"
+          # Real start on a virtual screen: the app must still be running after 20 s (timeout exit code 124).
+          pacman -S --noconfirm --needed xorg-server-xvfb xorg-xauth
+          set +e; xvfb-run -a timeout 20 /opt/kontor-verwaltung/bin/Kontor-Verwaltung > app.log 2>&1; rc=$?; set -e
+          cat app.log; test $rc -eq 124
+          pacman -R --noconfirm kontor-verwaltung
+          test ! -e /opt/kontor-verwaltung
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCH_NAME }}-arch
+          path: out/
+          retention-days: 30
+
