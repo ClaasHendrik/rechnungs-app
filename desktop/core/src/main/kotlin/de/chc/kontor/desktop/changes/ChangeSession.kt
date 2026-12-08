@@ -15,7 +15,7 @@ class ChangeSession(
     val pcDeviceId: String,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    val tabletKey: String = original.data.tabletDeviceId ?: ("tablet-" + original.deviceLabel)
+    val tabletKey: String = tabletKeyOf(original)
 
     private fun baseOf(s: Stand) = Base(s.manifest.createdAt, s.data.tabletDeviceId ?: "", s.deviceLabel, s.manifest.dbVersion)
 
@@ -229,6 +229,8 @@ class ChangeSession(
     }
 
     companion object {
+        fun tabletKeyOf(s: Stand): String = s.data.tabletDeviceId ?: ("tablet-" + s.deviceLabel)
+
         val CUSTOMER_FIELDS = listOf("name", "street", "houseNumber", "noHouseNumber", "postalCode", "city", "country", "email",
             "phone", "vatId", "buyerReference", "notes", "isDraft", "postalConfirmed")
         val EXPENSE_FIELDS = listOf("date", "supplier", "receiptNumber", "gross", "taxRate", "category", "paidWith", "note", "fileName")

@@ -203,12 +203,34 @@ class AppState(
 
     fun show(s: Stand) = show(s, null, null)
 
+    /** The PC's open changes are sealed with an older backup password (password changed on the tablet). */
+    var pendingLocked by mutableStateOf(false); private set
+
+    /** „Altes Passwort“: re-seal the open changes with the current password and continue. */
+    fun unlockPending(oldPassword: String): Boolean {
+        val s = stand ?: return false
+        if (!PendingStore(store.home, standPassword).unlock(ChangeSession.tabletKeyOf(s), oldPassword)) return false
+        show(s, standBytes, standPassword); return true
+    }
+
+    /** „Verwerfen“ when the old password is not known. */
+    fun wipePending() {
+        val s = stand ?: return
+        PendingStore(store.home, standPassword).wipe(ChangeSession.tabletKeyOf(s))
+        show(s, standBytes, standPassword)
+    }
+
     fun show(s: Stand, bytes: ByteArray?, password: String?) {
         listNav = null
         stand = s
         standBytes = bytes; standPassword = password
         receiptForm = null; editCustomer = null; editExpense = null; simRun = null
-        val cs = runCatching { ChangeSession(s, PendingStore(store.home), pcDeviceId) }.getOrNull()
+        pendingLocked = false
+        val cs = try {
+            ChangeSession(s, PendingStore(store.home, password), pcDeviceId)
+        } catch (e: PendingStore.Locked) {
+            pendingLocked = true; null
+        } catch (e: Exception) { null }
         session = cs
         val notes = mutableListOf<String>()
         if (cs != null) {
@@ -227,7 +249,7 @@ class AppState(
         selectedInvoice = null; selectedCustomer = null; selectedOffer = null; selectedOrder = null; selectedExpense = null; selectedReceived = null
     }
 
-    fun close() { stand = null; logic = null; pending = null; error = null; session = null; standBytes = null; standPassword = null; receiptForm = null; decisionDue = false; simRun = null }
+    fun close() { stand = null; logic = null; pending = null; error = null; session = null; standBytes = null; standPassword = null; receiptForm = null; decisionDue = false; simRun = null; pendingLocked = false }
 
     /** Jump from Home / customer detail to a record. */
     fun goInvoice(id: Long) { area = Area.INVOICES; selectedInvoice = id }

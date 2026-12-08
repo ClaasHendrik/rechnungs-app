@@ -389,3 +389,17 @@ and internal notes, 722: postalConfirmed, 723: catalogGroup). So a Stand from to
   - Watched folder: polling, not a file-system watcher (simple and reliable on network shares; up to ~5 s delay).
   - Scan settings (dpi, colour) fixed; taste-level → candidate for a setting later.
   - Windows: no scanning (WIA) yet; Level B is not handed over for Windows until Claas has tested on Linux.
+
+## 08.12.2026 · D-W15 Büro 0.3.0-pre2: open changes encrypted at rest
+
+- **Gap closed:** pre1 kept the PC's open changes (`offen.json`) and new receipt files in plain text, unlike the
+  encrypted Stände (spec §7 "data at rest").
+- **How:** a random 256-bit data key per tablet folder (`Aenderungen/<tablet>/schluessel.bin`), wrapped with the
+  Stand's backup password in the RAPPBAK1 format (PBKDF2 once per session). `offen.kpen` and every file in `dateien/`
+  are AES-GCM sealed with that key (`KPEN1` + 12-byte IV). pre1 plain files are sealed on the first load.
+- **Password changed on the tablet:** the next Stand opens with the new password; the PC asks once for the previous
+  one and re-wraps the key („Passwort unbekannt – verwerfen…“ as the way out).
+- **Unencrypted TEST Stände:** stay plain (`offen.json`); they never overwrite sealed changes of the same tablet.
+- **Still plain (flag):** the PC export log (`protokoll/export-protokoll.txt`, file names and e-mail recipients) and
+  the watched-folder list (paths only). Same as the tablet's own log; candidate for sealing later.
+- Version 0.3.0-pre2 (deb 0.3.0~pre2, Arch 0.3.0pre2).

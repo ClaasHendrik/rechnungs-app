@@ -450,6 +450,37 @@ fun ReceiptIntakeCard(state: AppState, platform: Platform) {
     }
 }
 
+// ================================================================================================ locked pending changes
+/** The backup password was changed on the tablet: the PC's open changes are still sealed with the old one. */
+@Composable
+fun PendingLockedDialog(state: AppState) {
+    if (!state.pendingLocked) return
+    var pw by remember { mutableStateOf("") }
+    var wrong by remember { mutableStateOf(false) }
+    var confirmWipe by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text(if (confirmWipe) "Offene Änderungen wirklich verwerfen?" else "Offene Änderungen mit altem Passwort gesichert") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (confirmWipe) Text("Die Änderungen, die Sie am PC gemacht und noch nicht ans Tablet gegeben haben, gehen verloren.")
+                else {
+                    Text("Am Tablet wurde das Passwort der Datensicherung geändert. Ihre noch nicht gesendeten Änderungen am PC sind mit dem " +
+                        "bisherigen Passwort gesichert. Geben Sie das bisherige Passwort ein, dann übernimmt Kontor sie.")
+                    OutlinedTextField(pw, { pw = it; wrong = false }, Modifier.fillMaxWidth(), label = { Text("Bisheriges Passwort") }, singleLine = true,
+                        isError = wrong, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                    if (wrong) Text("Dieses Passwort passt nicht.", color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            if (confirmWipe) Button({ state.wipePending() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Verwerfen") }
+            else Button({ wrong = !state.unlockPending(pw) }) { Text("Übernehmen") }
+        },
+        dismissButton = { TextButton({ confirmWipe = !confirmWipe }) { Text(if (confirmWipe) "Zurück" else "Passwort unbekannt – verwerfen…") } },
+    )
+}
+
 // ================================================================================================ decision on a newer Stand
 @Composable
 fun DecisionDialog(state: AppState, platform: Platform) {

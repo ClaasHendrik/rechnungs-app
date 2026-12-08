@@ -25,7 +25,7 @@ class LevelBTest {
     private val pw = TestStand.PASSWORD
     private var clock = 1_796_700_000_000L
     private fun open(bytes: ByteArray) = Stand.open(StandFile.read(bytes, pw), tmp)
-    private fun session(stand: Stand) = ChangeSession(stand, PendingStore(home), "pc-0000test", { clock++ })
+    private fun session(stand: Stand) = ChangeSession(stand, PendingStore(home, pw), "pc-0000test", { clock++ })
 
     private val standBytes = TestStand.standFile()
 

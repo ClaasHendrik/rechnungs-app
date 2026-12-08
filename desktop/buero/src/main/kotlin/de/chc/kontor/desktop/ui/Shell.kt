@@ -110,6 +110,7 @@ fun KontorApp(state: AppState, platform: Platform) {
                 CustomerEditDialog(state)
                 ReceiptDialog(state, platform)
                 DecisionDialog(state, platform)
+                PendingLockedDialog(state)
             }
             state.message?.let { m ->
                 AlertDialog(onDismissRequest = { state.message = null }, confirmButton = { TextButton({ state.message = null }) { Text("OK") } }, text = { Text(m) })

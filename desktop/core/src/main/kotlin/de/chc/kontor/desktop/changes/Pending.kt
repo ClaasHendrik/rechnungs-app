@@ -2,8 +2,12 @@ package de.chc.kontor.desktop.changes
 
 import org.json.JSONArray
 import org.json.JSONObject
+import de.chc.rechnung.domain.backup.BackupArchive
 import java.io.File
 import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 import java.util.UUID
 
 /*
@@ -85,35 +89,113 @@ object PcDevice {
 }
 
 /**
- * Persists [Pending] per tablet under `<home>/Aenderungen/<tablet>/` (`offen.json` + `dateien/` for new receipt files).
+ * Persists [Pending] per tablet under `<home>/Aenderungen/<tablet>/` (`offen.kpen` + `dateien/` for new receipt files).
  * One PC sends changes per tablet (decided 06.12.), so one pending set per tablet is enough.
+ *
+ * Encryption (0.3.0-pre2): with a [password] (the Stand's backup password) everything is AES-GCM encrypted with a random
+ * data key per tablet folder; the key is stored wrapped with the password in `schluessel.bin` (RAPPBAK1 format, so the
+ * slow PBKDF2 runs once per session, not on every edit). Without a password (unencrypted TEST Stand) files stay plain.
+ * pre1 left plain `offen.json` / files behind: they are encrypted on the first load with a password.
  */
-class PendingStore(val home: File) {
+class PendingStore(val home: File, private val password: String? = null) {
+    /** The open changes are locked with another password (the backup password was changed on the tablet). */
+    class Locked : Exception("Die offenen Änderungen sind mit einem anderen Passwort gesichert.")
+
     private fun dir(tabletKey: String) = File(home, "Aenderungen/" + tabletKey.replace(Regex("[^A-Za-z0-9_.-]"), "_")).apply { mkdirs() }
     fun filesDir(tabletKey: String) = File(dir(tabletKey), "dateien").apply { mkdirs() }
 
+    private val keys = HashMap<String, SecretKeySpec>()
+
+    /** Data key of [tabletKey]'s folder; created on first use. Throws [Locked] if [password] does not open it. */
+    private fun key(tabletKey: String): SecretKeySpec? {
+        val pw = password ?: return null
+        keys[tabletKey]?.let { return it }
+        val f = File(dir(tabletKey), KEY_FILE)
+        val raw = if (f.exists()) {
+            try { BackupArchive.decrypt(f.readBytes(), pw) } catch (e: BackupArchive.WrongPasswordException) { throw Locked() }
+        } else ByteArray(32).also { SecureRandom().nextBytes(it); f.writeBytes(BackupArchive.encrypt(it, pw)) }
+        return SecretKeySpec(raw, "AES").also { keys[tabletKey] = it }
+    }
+
+    /** Re-wraps the data key with this store's password, given the [old] one. False if [old] is wrong. */
+    fun unlock(tabletKey: String, old: String): Boolean {
+        val pw = password ?: return false
+        val f = File(dir(tabletKey), KEY_FILE)
+        val raw = try { BackupArchive.decrypt(f.readBytes(), old) } catch (e: Exception) { return false }
+        f.writeBytes(BackupArchive.encrypt(raw, pw)); keys.remove(tabletKey)
+        return true
+    }
+
+    /** Throws away everything pending for [tabletKey] (used when the old password is unknown). */
+    fun wipe(tabletKey: String) { dir(tabletKey).deleteRecursively(); keys.remove(tabletKey) }
+
+    private fun seal(k: SecretKeySpec?, plain: ByteArray): ByteArray {
+        if (k == null) return plain
+        val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
+        val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, k, GCMParameterSpec(128, iv)) }
+        return MAGIC + iv + c.doFinal(plain)
+    }
+
+    private fun sealed(b: ByteArray) = b.size > MAGIC.size + 12 && b.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)
+
+    private fun open(k: SecretKeySpec?, data: ByteArray): ByteArray {
+        if (!sealed(data)) return data
+        k ?: throw Locked()
+        val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, data, MAGIC.size, 12)) }
+        return c.doFinal(data, MAGIC.size + 12, data.size - MAGIC.size - 12)
+    }
+
+    private fun writeAtomic(f: File, bytes: ByteArray) {
+        val tmp = File(f.path + ".tmp"); tmp.writeBytes(bytes)
+        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+    }
+
     fun load(tabletKey: String): Pending? {
-        val f = File(dir(tabletKey), "offen.json")
-        if (!f.exists()) return null
-        return runCatching { fromJson(JSONObject(f.readText())) }.getOrNull()
+        val k = key(tabletKey)
+        val enc = File(dir(tabletKey), PENDING_FILE)
+        val plain = File(dir(tabletKey), LEGACY_FILE)
+        if (enc.exists() && k == null) throw Locked()   // never overwrite sealed changes from an unencrypted Stand
+        val p = when {
+            enc.exists() -> runCatching { fromJson(JSONObject(String(open(k, enc.readBytes()), Charsets.UTF_8))) }
+                .getOrElse { if (it is Locked) throw it; null }
+            plain.exists() -> runCatching { fromJson(JSONObject(plain.readText())) }.getOrNull()
+            else -> null
+        } ?: return null
+        if (k != null && plain.exists()) {   // migrate pre1 plain files
+            save(tabletKey, p)
+            plain.delete()
+            filesDir(tabletKey).listFiles()?.filter { it.isFile && !sealed(it.readBytes()) }?.forEach { writeAtomic(it, seal(k, it.readBytes())) }
+        }
+        return p
     }
 
     fun save(tabletKey: String, p: Pending) {
-        val f = File(dir(tabletKey), "offen.json")
-        if (p.isEmpty) { f.delete(); filesDir(tabletKey).listFiles()?.forEach { it.delete() }; return }
-        val tmp = File(f.path + ".tmp"); tmp.writeText(toJson(p).toString(2)); tmp.renameTo(f).also { if (!it) { f.delete(); tmp.renameTo(f) } }
+        val k = key(tabletKey)
+        // Encrypted → offen.kpen; without a password (unencrypted TEST Stand) → plain offen.json.
+        val f = File(dir(tabletKey), if (k != null) PENDING_FILE else LEGACY_FILE)
+        if (p.isEmpty) {
+            File(dir(tabletKey), PENDING_FILE).delete(); File(dir(tabletKey), LEGACY_FILE).delete()
+            filesDir(tabletKey).listFiles()?.forEach { it.delete() }; return
+        }
+        writeAtomic(f, seal(k, toJson(p).toString(2).toByteArray(Charsets.UTF_8)))
         // Files of receipts that are no longer pending.
         val used = p.records.mapNotNull { r -> (r.fields["fileName"]?.new as? String) }.toSet()
         filesDir(tabletKey).listFiles()?.filter { it.name !in used }?.forEach { it.delete() }
     }
 
     fun storeFile(tabletKey: String, name: String, bytes: ByteArray): String {
-        File(filesDir(tabletKey), name).writeBytes(bytes); return name
+        writeAtomic(File(filesDir(tabletKey), name), seal(key(tabletKey), bytes)); return name
     }
 
-    fun file(tabletKey: String, name: String): ByteArray? = File(filesDir(tabletKey), name).takeIf { it.exists() }?.readBytes()
+    fun file(tabletKey: String, name: String): ByteArray? =
+        File(filesDir(tabletKey), name).takeIf { it.exists() }?.let { runCatching { open(key(tabletKey), it.readBytes()) }.getOrNull() }
 
     companion object {
+        const val PENDING_FILE = "offen.kpen"
+        const val LEGACY_FILE = "offen.json"
+        const val KEY_FILE = "schluessel.bin"
+        private val MAGIC = "KPEN1".toByteArray(Charsets.US_ASCII)
+
         fun newCid() = UUID.randomUUID().toString()
 
         fun toJson(p: Pending): JSONObject = JSONObject()

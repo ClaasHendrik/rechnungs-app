@@ -1,0 +1,75 @@
+package de.chc.kontor.desktop
+
+import de.chc.kontor.desktop.changes.ChangeSession
+import de.chc.kontor.desktop.changes.Entity
+import de.chc.kontor.desktop.changes.PendingStore
+import de.chc.kontor.desktop.stand.Stand
+import de.chc.kontor.desktop.stand.StandFile
+import java.io.File
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** 0.3.0-pre2: the PC's open changes and receipt files are encrypted at rest (D-W15). */
+class PendingCryptoTest {
+    private val home: File = Files.createTempDirectory("kontor-crypt").toFile()
+    private val pw = TestStand.PASSWORD
+    private val stand = Stand.open(StandFile.read(TestStand.standFile(), pw), File(home, "tmp"))
+    private val key = ChangeSession.tabletKeyOf(stand)
+    private val dir get() = File(home, "Aenderungen/" + key.replace(Regex("[^A-Za-z0-9_.-]"), "_"))
+    private val secret = "geheim@linde.example"
+    private val photo = "TEST-FOTO-INHALT".toByteArray()
+
+    private fun edit(store: PendingStore): String {
+        val s = ChangeSession(stand, store, "pc-crypt")
+        s.edit(Entity.CUSTOMER, 2, mapOf("email" to secret))
+        return s.storeFile("quittung.jpg", photo)
+    }
+
+    private fun anyFileContains(text: ByteArray): Boolean =
+        dir.walkTopDown().filter { it.isFile }.any { f -> String(f.readBytes(), Charsets.ISO_8859_1).contains(String(text, Charsets.ISO_8859_1)) }
+
+    @Test fun nothingReadableOnDisk() {
+        val name = edit(PendingStore(home, pw))
+        assertTrue(File(dir, PendingStore.PENDING_FILE).exists())
+        assertFalse(File(dir, PendingStore.LEGACY_FILE).exists())
+        assertFalse(anyFileContains(secret.toByteArray()), "e-mail must not be on disk in clear text")
+        assertFalse(anyFileContains(photo), "receipt file must not be on disk in clear text")
+        // …but a new store with the password reads it all back.
+        val again = ChangeSession(stand, PendingStore(home, pw), "pc-crypt")
+        assertEquals(secret, again.pending.record(Entity.CUSTOMER, 2)!!.fields.getValue("email").new)
+        assertTrue(photo.contentEquals(again.file(name)!!))
+    }
+
+    @Test fun pre1PlainFilesAreEncryptedOnFirstLoad() {
+        edit(PendingStore(home, null))   // what pre1 wrote
+        assertTrue(File(dir, PendingStore.LEGACY_FILE).exists())
+        assertTrue(anyFileContains(secret.toByteArray()))
+        val s = ChangeSession(stand, PendingStore(home, pw), "pc-crypt")
+        assertEquals(1 + 0, s.pending.records.size)
+        assertFalse(File(dir, PendingStore.LEGACY_FILE).exists())
+        assertFalse(anyFileContains(secret.toByteArray()))
+        assertFalse(anyFileContains(photo))
+    }
+
+    @Test fun changedPasswordLocksUntilTheOldOneIsGiven() {
+        edit(PendingStore(home, pw))
+        assertFailsWith<PendingStore.Locked> { ChangeSession(stand, PendingStore(home, "TEST-neu"), "pc-crypt") }
+        assertFalse(PendingStore(home, "TEST-neu").unlock(key, "falsch"))
+        assertTrue(PendingStore(home, "TEST-neu").unlock(key, pw))
+        val s = ChangeSession(stand, PendingStore(home, "TEST-neu"), "pc-crypt")
+        assertEquals(secret, s.pending.record(Entity.CUSTOMER, 2)!!.fields.getValue("email").new)
+    }
+
+    @Test fun wipeWhenOldPasswordUnknown() {
+        edit(PendingStore(home, pw))
+        PendingStore(home, "TEST-neu").wipe(key)
+        val s = ChangeSession(stand, PendingStore(home, "TEST-neu"), "pc-crypt")
+        assertTrue(s.pending.isEmpty)
+        assertNull(s.pending.record(Entity.CUSTOMER, 2))
+    }
+}

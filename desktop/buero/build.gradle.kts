@@ -14,7 +14,7 @@ plugins {
  * Builds are named CHC-KON-App-Windows-Buero-<yymmdd>-v<version>.zip and CHC-KON-App-Linux-Buero-<yymmdd>-v<version>.tar.gz/.deb
  * – one counter for both systems, the same code state has the same number (D-W9). App 2 Verwaltung counts separately.
  */
-val bueroVersion = "0.3.0-pre1"
+val bueroVersion = "0.3.0-pre2"
 /** Numeric part only ("0.3.0-pre1" → "0.3.0"); MSI wants MAJOR+1 (D-W12). */
 val numericVersion = bueroVersion.substringBefore('-')
 val msiVersion = numericVersion.split('.').let { (ma, mi, pa) -> "${ma.toInt() + 1}.$mi.$pa" }
