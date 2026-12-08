@@ -2,6 +2,7 @@ package de.chc.kontor.desktop
 
 import de.chc.kontor.desktop.stand.Stand
 import de.chc.kontor.desktop.stand.StandException
+import de.chc.kontor.desktop.stand.StandVersions
 import de.chc.kontor.desktop.stand.StandFile
 import de.chc.kontor.desktop.stand.StandStore
 import de.chc.rechnung.data.InvoiceStatus
@@ -66,10 +67,15 @@ class StandFileTest {
     }
 
     @Test fun newerSchemaOrFormatIsRefused() {
-        val e = assertFailsWith<StandException> { open(TestStand.standFile(encrypted = false, dbVersion = 25)) }
+        val e = assertFailsWith<StandException> { open(TestStand.standFile(encrypted = false, dbVersion = StandVersions.MAX_DB_VERSION + 1)) }
         assertEquals(StandException.Kind.TOO_NEW, e.kind)
         assertTrue(e.message!!.contains("Bitte aktualisieren Sie Kontor auf diesem Computer"))
         assertEquals(StandException.Kind.TOO_NEW, assertFailsWith<StandException> { open(TestStand.standFile(encrypted = false, formatVersion = 3)) }.kind)
+    }
+
+    /** Tablet 721–723 (schema 25 change stamps, 26 postalConfirmed, 27 catalogGroup) – new columns are not read yet. */
+    @Test fun schema25To27Open() {
+        for (v in 25..27) assertEquals(6, open(TestStand.standFile(encrypted = false, dbVersion = v)).data.invoices.size, "schema $v")
     }
 
     @Test fun olderSchemaThan22IsRefused() {

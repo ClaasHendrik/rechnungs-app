@@ -95,6 +95,8 @@ class ScreenshotTest {
         s.open(TestStand.PASSWORD)
         s.area = Area.INVOICES; s.selectedInvoice = 1
         shoot(Size("1366x768", 1366, 1700, 1f), "25-rechnung-dokument-knoepfe", s)
+        s.selectedInvoice = 2
+        shoot(Size("1366x768", 1366, 1700, 1f), "26-rechnung-interne-notiz", s)
     }
 
     @Test fun wrongPassword() {

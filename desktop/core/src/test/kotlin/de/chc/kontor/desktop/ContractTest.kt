@@ -75,4 +75,14 @@ class ContractTest {
             .joinToString("\n").trim()
         assertEquals(norm(app), norm(port), "EInvoiceReader.kt changed on the tablet – re-run the port (see header of the desktop copy)")
     }
+
+    /** D-W13: the PC's "Lesefassung" must say what the tablet's says – every text literal of the tablet renderer is in the port. */
+    @Test fun receivedPrintViewTextsHaveNotDrifted() {
+        val root = TestStand.repoRoot
+        val app = File(root, "app/src/main/java/de/chc/rechnung/print/ReceivedInvoicePdfRenderer.kt").readText()
+        val port = File(root, "desktop/core/src/main/kotlin/de/chc/kontor/desktop/documents/ReceivedPrintView.kt").readText()
+        val literals = Regex("\"([^\"\\\\]|\\\\.)*\"").findAll(app).map { it.value }.filter { it.length > 3 }.toSet()
+        val missing = literals.filterNot { port.contains(it) }
+        assertTrue(missing.isEmpty(), "ReceivedInvoicePdfRenderer.kt changed on the tablet – update ReceivedPrintView: $missing")
+    }
 }

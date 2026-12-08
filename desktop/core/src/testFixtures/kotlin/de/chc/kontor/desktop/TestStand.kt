@@ -186,7 +186,7 @@ object TestStand {
             insert(c, AttributeOption(id = 2, categoryId = 1, label = "Eiche"))
             insert(c, Product(id = 1, name = "Brennholz Buche", unit = "Raummeter", defaultUnitPriceNet = 95.0, unitId = 1,
                 attributeValuesJson = AttributeJson.encode(mapOf(1L to AttributeValue.SelectOption(1)))))
-            insert(c, Product(id = 2, name = "Lieferung bis 10 km (frei)", unit = "pauschal", defaultUnitPriceNet = 0.0))
+            insert(c, Product(id = 2, name = "Lieferung bis 10 km (frei)", unit = "pauschal", defaultUnitPriceNet = 0.0, catalogGroup = "Lieferung"))
             // A two-axis price table (Holzart × Lieferart) as the tablet's PriceMatrix creates it; one cell without a price.
             insert(c, AttributeCategory(id = 2, name = "Lieferart"))
             insert(c, AttributeOption(id = 3, categoryId = 2, label = "Abholung", sortOrder = 0))
@@ -209,7 +209,8 @@ object TestStand {
                 unitPriceNet = 95.0, taxRateType = TaxRateType.REDUCED, attributeValuesJson = AttributeJson.encode(mapOf(1L to AttributeValue.SelectOption(1))), sourceProductId = 1))
             insert(c, Payment(invoiceId = 1, amount = 285.0, date = LocalDate.of(2026, 11, 10), note = "bar"))
             insert(c, Invoice(id = 2, invoiceNumber = "2026-002", customerId = 2, templateId = 1, invoiceDate = LocalDate.of(2026, 11, 5),
-                status = InvoiceStatus.FINALIZED, invoiceYear = 2026, invoiceSeq = 2, customerNumber = "10002", paymentType = PaymentType.TRANSFER))
+                status = InvoiceStatus.FINALIZED, invoiceYear = 2026, invoiceSeq = 2, customerNumber = "10002", paymentType = PaymentType.TRANSFER,
+                internalNote = "TEST: Zahlt meist nach Erinnerung – anrufen statt mahnen."))
             insert(c, InvoiceLineItem(invoiceId = 2, position = 1, description = "Brennholz Eiche", quantity = 2.0, unit = "Raummeter", unitPriceNet = 110.0, taxRateType = TaxRateType.REDUCED))
             insert(c, InvoiceLineItem(invoiceId = 2, position = 2, description = "Lieferung bis 25 km", quantity = 1.0, unit = "pauschal", unitPriceNet = 25.0, taxRateType = TaxRateType.REDUCED))
             insert(c, Payment(invoiceId = 2, amount = 100.0, date = LocalDate.of(2026, 11, 20)))
@@ -260,18 +261,18 @@ object TestStand {
                 .put("sha256", MessageDigest.getInstance("SHA-256").digest(pdf).joinToString("") { "%02x".format(it) }).put("zugferd", type == "INVOICE"))
         }
         out["pc/index.json"] = JSONObject().put("pcExportVersion", 1).put("createdAt", "2026-12-05T18:40:00+01:00")
-            .put("deviceLabel", "Hauptgerät").put("seriesCode", "").put("appVersion", "0.9.7").put("dbVersion", 24)
+            .put("deviceLabel", "Hauptgerät").put("seriesCode", "").put("appVersion", "0.9.10").put("dbVersion", 27)
             .put("documents", list).toString(2).toByteArray()
         return out
     }
 
     /** A complete Stand file. [encrypted] uses [PASSWORD]. */
     fun standFile(
-        encrypted: Boolean = true, dbVersion: Int = 24, formatVersion: Int = 2, withPc: Boolean = true,
+        encrypted: Boolean = true, dbVersion: Int = 27, formatVersion: Int = 2, withPc: Boolean = true,
         settings: String = settingsJson(), createdAt: String = "2026-12-05T18:40:00",
     ): ByteArray {
         val dir = Files.createTempDirectory("teststand").toFile()
-        val db = sampleDb(dir, dbVersion.coerceIn(22, 24))
+        val db = sampleDb(dir, dbVersion.coerceIn(22, 27))
         dir.deleteRecursively()
         val manifest = BackupManifest(formatVersion = formatVersion, createdAt = createdAt, appVersion = "0.9.7", dbVersion = dbVersion,
             customers = 3, invoices = 6, finalizedInvoices = 5, lastInvoiceNumber = "2026-004", nextInvoiceSequence = 5, nextInvoiceYear = 2026)

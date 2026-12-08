@@ -60,6 +60,15 @@ class LogicTest {
         assertTrue(invoices.contains("2026-002;05.11.2026;05.11.2026;Abgeschlossen;TEST Gasthaus Linde GmbH"), invoices)
         val positions = String(entries.getValue("Positionen.csv"), Charsets.UTF_8)
         assertTrue(positions.contains("Brennholz Buche"), positions) // attribute summary from the frozen/live catalogue
+        // D-W13 (tablet 722): readable PDF next to the XML original, with the tablet's header and the check result.
+        val lf = entries["Eingangsrechnungen/1_TEST-RE-4711_Lesefassung.pdf"]
+        assertTrue(lf != null, "Lesefassung missing: ${entries.keys}")
+        System.getProperty("kontor.shotsDir")?.let { java.io.File(it).apply { mkdirs() }.resolve("lesefassung-test.pdf").writeBytes(lf!!) }
+        val text = org.apache.pdfbox.Loader.loadPDF(lf).use { org.apache.pdfbox.text.PDFTextStripper().getText(it) }
+        assertTrue(text.contains("Maßgeblich ist die Originaldatei"), text)
+        assertTrue(text.contains("Plausibilitätsprüfung durch Kontor"), text)
+        assertTrue(text.contains("Original: TEST-RE-4711.xml"), text)
+        assertTrue(String(entries.getValue("Liesmich.txt"), Charsets.UTF_8).contains("_Lesefassung.pdf"))
     }
 
     @Test fun completenessCheck() {

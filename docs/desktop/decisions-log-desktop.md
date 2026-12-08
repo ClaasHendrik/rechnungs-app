@@ -310,3 +310,51 @@ Claas: "go" for Level A items 1, 4, 6.
   - At 1366×768 the „E-Rechnung (XML) speichern…“ link moves whole onto its own line instead of wrapping into 3 lines.
   - New screenshot 25 (1366 wide, tall) shows it.
 - **Item 6:** „Erste Schritte“ v2 describes the MSI install, update and uninstall. New test cases INST-01..03.
+
+## D-W13 — Büro 0.2.5: parity with tablet 723 (08.12.2026)
+
+Found while preparing Level B: Büro 0.2.4 only accepted DB schema ≤ 24. The tablet is at **schema 27** (721: change stamps
+and internal notes, 722: postalConfirmed, 723: catalogGroup). So a Stand from today's tablet would have been refused
+(„Dieser Stand ist neuer …“). Level A fix → **0.2.5 for Windows and Linux**.
+
+- **Merged `claude/eager-ride-0wcwep` into `claude/desktop-app-windows`** (40 commits) so the shared code compiles
+  against the current tablet sources. Nothing was edited in `app/**`, and nothing was pushed to the tablet branch.
+- `MAX_DB_VERSION` = 27. The TEST Stand is now built from the tablet's real schema-27 JSON.
+- **Tablet 722 parity:**
+  - The e-invoice plausibility check is **shared code**. `EInvoicePlausibility.kt` is compiled with one mechanical
+    import rewrite (`BusinessSettings` → `DesktopSettings as BusinessSettings`, done by `syncShared`).
+  - `PostalDirectory.kt` is shared too: `android.content.Context` is stubbed, and the PLZ data comes from the tablet's
+    `assets/plz` as classpath resources.
+  - The „Lesefassung“ is ported to PDFBox (`ReceivedPrintView`, DM Sans). It keeps the same content, wording, file name
+    and geometry. A drift test checks every text literal of the tablet renderer.
+  - In the e-invoice view: plausibility card and „Lesefassung drucken“.
+  - In the tax-advisor ZIP: `…_Lesefassung.pdf` next to each XML-only e-invoice, plus the tablet's README sentence.
+- **Tablet 721/723 parity:**
+  - „Interne Notiz“ card on invoices, offers and orders (read-only, tablet wording).
+  - Product list grouped by Warengruppe (`CatalogGroups.kt` shared).
+- **R2 fixture:** the tablet's `pc-fixture` is still from 720, so its ZIP has no Lesefassung. The parity test allows
+  exactly that addition (1 PDF + 1 README sentence).
+  - **Request for the Android session:** regenerate `app/src/test/resources/pc-fixture` with build 723+.
+- **Flags:**
+  - The PC's tax-advisor export does **not** set `exportedAt` on the tablet's receipts, because the PC never writes into
+    the Stand. Receipts exported from the PC are therefore not locked on the tablet. This will go into the Level B
+    change file as an „exported on PC“ event.
+  - Shot 26 / test cases START-11, RE-10, BE-04, ST-04, AR-03 added.
+
+## 08.12.2026 · Level B and App 2: Claas's decisions (multiple choice)
+
+- **Order:** Büro Level B first (0.3.0-preN, **Linux only** until the workflow is tested; no Windows builds handed
+  over in between; Windows stays on 0.2.x for Level A fixes). Then **App 2 Verwaltung** (`desktop/verwaltung`, own
+  counter 0.1.0-preN, Linux first).
+- **Master question (spec ch. 9): option B, the main tablet stays master.** The PC is a more comfortable editor of
+  the tablet's data; every PC change goes back as a change file and is checked on the tablet. The per-area
+  main-device switch (prepared in B) lives in App 2.
+- **App 2 first build covers all four areas:** master data, consistency checks, devices + main device per area,
+  settings centre.
+- **Receipts on the PC (Level B):** all four ways in the first Linux builds: pick a file, drag & drop, watch a folder,
+  scan directly (Linux: SANE/`scanimage`; Windows later: WIA).
+- **Tablet side:** a **TEST-only tablet simulator** on the PC applies a change file to a TEST Stand, conflicts
+  included, so the round trip can be tested before the Android import exists.
+- **Flag:** "settings centre … pushed to all devices" and "main device per area" under option B mean App 2 *proposes*
+  changes that the tablet applies. Under B, App 2 never owns data. This keeps App 2 inside the same change-file
+  mechanism.

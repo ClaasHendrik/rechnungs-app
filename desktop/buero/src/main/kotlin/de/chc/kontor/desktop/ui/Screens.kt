@@ -59,7 +59,10 @@ import de.chc.kontor.desktop.domain.de
 import de.chc.kontor.desktop.domain.euro
 import de.chc.kontor.desktop.stand.PcDocument
 import de.chc.rechnung.belege.Belege
+import de.chc.rechnung.einvoice.EInvoicePlausibility
 import de.chc.rechnung.einvoice.EInvoiceReader
+import de.chc.kontor.desktop.documents.EInvoiceCheck
+import de.chc.kontor.desktop.documents.ReceivedPrintView
 import java.time.LocalDate
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Invoice
@@ -343,6 +346,7 @@ private fun InvoiceDetail(state: AppState, platform: Platform, logic: StandLogic
         }
         inv.cancelsInvoiceId?.let { id -> TextButton({ state.selectedInvoice = id }) { Text("Storniert Rechnung ${d.invoiceById[id]?.invoiceNumber}") } }
         d.invoices.firstOrNull { it.cancelsInvoiceId == inv.id }?.let { s -> TextButton({ state.selectedInvoice = s.id }) { Text("Storniert durch ${s.invoiceNumber}") } }
+        InternalNoteCard(inv.internalNote)
         if (inv.isImported) {
             val scan = inv.attachmentPath?.let { logic.stand.file(it) }
             if (scan != null) ImageOrPdf(scan, inv.attachmentPath!!) else Text("Kein Scan vorhanden.")
@@ -393,6 +397,7 @@ fun OffersScreen(state: AppState, platform: Platform) {
             ScreenTitle("Angebot ${o.offerNumber ?: "(Entwurf)"}", "vom ${o.offerDate.de()} · gültig bis ${o.validUntil.de()}")
             Card { Field("Kunde", d.customerName(o.customerId)); Field("Status", o.statusOn(state.today).label); o.invoiceId?.let { id -> TextButton({ state.goInvoice(id) }) { Text("Zur Rechnung") } } }
             LinesCard(d.itemsByOffer[o.id].orEmpty().map { it.toInvoiceLine() }, o.kleinunternehmerAtIssue ?: logic.stand.settings.isKleinunternehmer)
+            InternalNoteCard(o.internalNote)
             val pdf = logic.stand.document(PcDocument.OFFER, o.id)
             DocumentPane(state, platform, pdf?.let { Doc("Angebot_${o.offerNumber}.pdf", it, false, d.customerById[o.customerId]?.email.orEmpty(), "Angebot ${o.offerNumber}") }, noPdfText(logic, o.isDraft))
         }
@@ -458,6 +463,7 @@ fun OrdersScreen(state: AppState, platform: Platform) {
                 o.invoiceId?.let { id -> TextButton({ state.goInvoice(id) }) { Text("Zur Rechnung") } }
             }
             LinesCard(d.itemsByOrder[o.id].orEmpty().map { it.toInvoiceLine() }, logic.stand.settings.isKleinunternehmer)
+            InternalNoteCard(o.internalNote)
             Text("Lieferschein ${o.deliveryNoteNumber ?: ""}", style = MaterialTheme.typography.titleMedium)
             val pdf = logic.stand.document(PcDocument.DELIVERY_NOTE, o.id)
             DocumentPane(state, platform, pdf?.let { Doc("Lieferschein_${o.deliveryNoteNumber}.pdf", it, false, d.customerById[o.customerId]?.email.orEmpty(), "Lieferschein ${o.deliveryNoteNumber}") },
@@ -564,11 +570,19 @@ fun ProductsScreen(state: AppState, @Suppress("UNUSED_PARAMETER") platform: Plat
             Spacer(Modifier.height(8.dp))
             val rows = d.products.filter { it.id !in inTables && (query.isBlank() || it.name.contains(query.trim(), true)) }.sortedBy { it.name.lowercase() }
             LazyList(Modifier.weight(1f)) {
-                items(rows, key = { it.id }) { p ->
-                    ListRow(false, {}) {
-                        TwoLines(p.name, listOf(p.unit, p.description).filter { it.isNotBlank() }.joinToString(" · "))
-                        if (PriceHints.missingPrice(p)) StatusLabel(Status.INFO, "Preis noch nicht eingetragen")
-                        else Amount(eur(p.defaultUnitPriceNet), bold = true)
+                // Tablet 723 (F2): grouped by Warengruppe once at least one product has one; ungrouped last.
+                val sections = de.chc.rechnung.domain.CatalogGroups.sections(rows)
+                sections.forEach { (group, list) ->
+                    if (sections.size > 1 || group.isNotEmpty()) item(key = "g-$group") {
+                        Text(group.ifEmpty { "Ohne Warengruppe" }, Modifier.padding(start = 16.dp, top = 12.dp, bottom = 2.dp),
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    }
+                    items(list, key = { it.id }) { p ->
+                        ListRow(false, {}) {
+                            TwoLines(p.name, listOf(p.unit, p.description).filter { it.isNotBlank() }.joinToString(" · "))
+                            if (PriceHints.missingPrice(p)) StatusLabel(Status.INFO, "Preis noch nicht eingetragen")
+                            else Amount(eur(p.defaultUnitPriceNet), bold = true)
+                        }
                     }
                 }
                 if (rows.isEmpty()) item { EmptyHint("Keine weiteren Artikel.") }
@@ -746,7 +760,17 @@ fun ReceivedScreen(state: AppState, platform: Platform) {
         if (r == null) EmptyHint("Wählen Sie links eine Rechnung.") else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val bytes = remember(r.id) { logic.stand.file("received/${r.storedName}") }
             val parsed = remember(r.id) { bytes?.let { runCatching { EInvoiceReader.read(it) } } }
-            ScreenTitle(r.sellerName, (parsed?.getOrNull()?.title ?: if (r.isCreditNote) "Gutschrift" else "Rechnung") + " ${r.number}") {
+            val inv = parsed?.getOrNull()
+            // Tablet 722 (D-W13): plausibility check and the printable "Lesefassung".
+            val findings = remember(r.id) { inv?.let { runCatching { EInvoiceCheck.findings(it, logic.stand.settings) }.getOrNull() } }
+            val printView = remember(r.id) { if (inv != null && findings != null) runCatching { ReceivedPrintView.renderBytes(inv, r.originalName, findings) }.getOrNull() else null }
+            ScreenTitle(r.sellerName, (inv?.title ?: if (r.isCreditNote) "Gutschrift" else "Rechnung") + " ${r.number}") {
+                if (printView != null) {
+                    val lf = Doc(ReceivedPrintView.fileName(r.storedName), printView, false)
+                    OutlinedButton({ platform.runDocAction(DocAction.Print(listOf(lf))) }) {
+                        Icon(Icons.Outlined.Print, null); Spacer(Modifier.width(6.dp)); Text("Lesefassung drucken")
+                    }
+                }
                 if (bytes != null) OutlinedButton({ platform.runDocAction(DocAction.SaveAs(Doc(r.originalName, bytes, false))) }) {
                     Icon(Icons.Outlined.Save, null); Spacer(Modifier.width(6.dp)); Text("Original speichern unter…")
                 }
@@ -754,7 +778,7 @@ fun ReceivedScreen(state: AppState, platform: Platform) {
             when {
                 bytes == null -> HelpLine("Die Datei dieser E-Rechnung ist im Stand nicht enthalten.")
                 parsed!!.isFailure -> HelpLine("Die gespeicherte Datei konnte nicht gelesen werden: ${parsed.exceptionOrNull()?.message.orEmpty()}")
-                else -> ReceivedInvoiceBody(parsed.getOrThrow())
+                else -> { findings?.let { PlausibilityCard(it) }; ReceivedInvoiceBody(parsed.getOrThrow()) }
             }
             Text(
                 (if (r.paid) "Am Tablet als bezahlt markiert" else "Am Tablet noch nicht als bezahlt markiert") + " (Merkhilfe) · Original: ${r.originalName}" +
@@ -767,6 +791,43 @@ fun ReceivedScreen(state: AppState, platform: Platform) {
 
 private fun money(v: BigDecimal?, currency: String): String = if (v == null) "–" else
     java.text.NumberFormat.getCurrencyInstance(java.util.Locale.GERMANY).apply { runCatching { this.currency = java.util.Currency.getInstance(currency.ifBlank { "EUR" }) } }.format(v)
+
+/** Tablet 721 (Level B prep): the internal note – never printed, never in PDF or e-invoice. Shown only when set. */
+@Composable
+fun InternalNoteCard(note: String?) {
+    if (note.isNullOrBlank()) return
+    Card(title = "Interne Notiz") {
+        Text(note)
+        Text("Nur für Sie – erscheint nie auf dem Dokument, im PDF oder im Export.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Tablet 722: result of the plausibility check – warnings only, never blocks. Same wording as the tablet's card. */
+@Composable
+fun PlausibilityCard(findings: List<EInvoicePlausibility.Finding>) {
+    val warnings = findings.count { it.level == EInvoicePlausibility.Level.WARNING }
+    Column(
+        Modifier.fillMaxWidth().background(if (warnings > 0) MaterialTheme.colorScheme.errorContainer else K.colors.card, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .border(1.dp, K.colors.hairline, androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            when {
+                findings.isEmpty() -> "✓ Beträge und Pflichtangaben sind plausibel."
+                warnings == 0 -> "Beträge und Pflichtangaben sind plausibel – mit Hinweisen:"
+                warnings == 1 -> "Bitte prüfen – 1 Auffälligkeit:"
+                else -> "Bitte prüfen – $warnings Auffälligkeiten:"
+            },
+            fontWeight = FontWeight.Bold,
+        )
+        findings.forEach { f -> Text((if (f.level == EInvoicePlausibility.Level.WARNING) "⚠ " else "• ") + f.text, style = MaterialTheme.typography.bodySmall) }
+        Text(
+            "Kontor rechnet nach und prüft die Pflichtangaben nach § 14 UStG. Das ist keine formale Prüfung der E-Rechnung; " +
+                "bei Zweifeln fragen Sie den Absender oder Ihre Steuerberatung.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
 
 /** A3: readable view of a supplier e-invoice – same sections and wording as the tablet's ReceivedInvoiceBody. */
 @Composable

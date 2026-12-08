@@ -53,7 +53,16 @@ class TabletFixtureTest {
     @Test fun taxAdvisorZipMatchesTheTablet() {
         val out = ByteArrayOutputStream()
         TaxAdvisorExport.writeZip(StandLogic(stand, LocalDate.of(2026, 12, 6)).exportSource, nov, TaxAdvisorExport.Options(), out)
-        val pc = entries(out.toByteArray()); val tablet = entries(res("Steuerberater_TEST_2026-11.zip"))
+        val pc = entries(out.toByteArray()).toMutableMap(); val tablet = entries(res("Steuerberater_TEST_2026-11.zip"))
+        // The fixture is from tablet 720; 722 added a "Lesefassung" PDF per XML e-invoice and one README sentence
+        // (D-W13). Until the Android session regenerates the fixture, exactly that addition is allowed – nothing else.
+        val since722 = " Zu reinen XML-Rechnungen liegt jeweils eine Lesefassung (…_Lesefassung.pdf) zum Ausdrucken bei – maßgeblich bleibt die Originaldatei."
+        if (tablet.keys.none { it.endsWith("_Lesefassung.pdf") }) {
+            val added = pc.keys.filter { it.endsWith("_Lesefassung.pdf") }
+            assertEquals(1, added.size, "one XML e-invoice in the fixture → one Lesefassung")
+            added.forEach { pc.remove(it) }
+            pc["Liesmich.txt"] = String(pc.getValue("Liesmich.txt"), Charsets.UTF_8).also { assertTrue(since722 in it) }.replace(since722, "").toByteArray(Charsets.UTF_8)
+        }
         assertEquals(tablet.keys, pc.keys)
         assertTrue(tablet.keys.any { it.startsWith("PDF/") })
         tablet.forEach { (k, v) -> assertEquals(normalise(k, v), normalise(k, pc.getValue(k)), k) }

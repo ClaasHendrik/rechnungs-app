@@ -14,7 +14,7 @@ plugins {
  * Builds are named CHC-KON-App-Windows-Buero-<yymmdd>-v<version>.zip and CHC-KON-App-Linux-Buero-<yymmdd>-v<version>.tar.gz/.deb
  * – one counter for both systems, the same code state has the same number (D-W9). App 2 Verwaltung counts separately.
  */
-val bueroVersion = "0.2.4"
+val bueroVersion = "0.2.5"
 val msiVersion = bueroVersion.split('.').let { (ma, mi, pa) -> "${ma.toInt() + 1}.$mi.$pa" }
 version = bueroVersion
 

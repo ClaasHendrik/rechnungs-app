@@ -206,7 +206,7 @@ object TaxAdvisorExport {
         if (options.includePdfs) appendLine("- PDF/: jede Rechnung als PDF; PDF/Importiert: Scans von Altrechnungen, die nachträglich erfasst wurden.")
         appendLine("- Belege/ und Belege.csv (falls vorhanden): Ausgabenbelege (Foto/PDF) mit Datum, Lieferant, Kategorie, Steuersatz, Brutto/Netto/Vorsteuer und Zahlungsweg. Die Papieroriginale bewahrt der Betrieb auf.")
         appendLine("- Kontoauszuege/ (falls vorhanden): Kontoauszüge der Monate im Zeitraum.")
-        appendLine("- Eingangsrechnungen/ und Eingangsrechnungen.csv (falls vorhanden): empfangene E-Rechnungen von Lieferanten als unveränderte Originaldateien (XRechnung/ZUGFeRD), Rechnungsdatum im Zeitraum.")
+        appendLine("- Eingangsrechnungen/ und Eingangsrechnungen.csv (falls vorhanden): empfangene E-Rechnungen von Lieferanten als unveränderte Originaldateien (XRechnung/ZUGFeRD), Rechnungsdatum im Zeitraum. Zu reinen XML-Rechnungen liegt jeweils eine Lesefassung (…_Lesefassung.pdf) zum Ausdrucken bei – maßgeblich bleibt die Originaldatei.")
         appendLine()
         appendLine("Hinweise")
         appendLine("- CSV: Trennzeichen Semikolon, Zeichensatz UTF-8, Dezimalkomma, Datum TT.MM.JJJJ.")
@@ -348,6 +348,12 @@ object TaxAdvisorExport {
                 for (r in received) {
                     val bytes = source.file("received/" + r.storedName) ?: continue
                     put("Eingangsrechnungen/" + r.storedName, bytes)
+                    // Tablet 722 (D-W13): an XML e-invoice gets a readable PDF next to it; the original stays the document.
+                    if (r.sourceKind != "PDF") runCatching {
+                        val inv = de.chc.rechnung.einvoice.EInvoiceReader.read(bytes)
+                        de.chc.kontor.desktop.documents.ReceivedPrintView.renderBytes(inv, r.originalName,
+                            de.chc.kontor.desktop.documents.EInvoiceCheck.findings(inv, settings))
+                    }.getOrNull()?.let { put("Eingangsrechnungen/" + de.chc.kontor.desktop.documents.ReceivedPrintView.fileName(r.storedName), it) }
                 }
             }
         }

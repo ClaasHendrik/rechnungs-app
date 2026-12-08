@@ -156,6 +156,18 @@
    "bild": null
   },
   {
+   "id": "START-11",
+   "bereich": "START",
+   "titel": "Stand vom aktuellen Tablet (ab 723)",
+   "schritte": [
+    "Am Tablet mit Build 723 oder neuer „Für den PC bereitstellen“.",
+    "Die Datei in Kontor öffnen."
+   ],
+   "erwartet": "Der Stand öffnet sich ohne die Meldung „Dieser Stand ist neuer als dieses Programm“.",
+   "bild": "03-home",
+   "braucht": "Tablet mit Build 723"
+  },
+  {
    "id": "INST-01",
    "bereich": "START",
    "titel": "Windows: Installation (.msi)",
@@ -313,6 +325,17 @@
    "erwartet": "Umlaute und Beträge stimmen, Spalten sind getrennt, Entwürfe fehlen.",
    "bild": null,
    "braucht": "Excel oder LibreOffice Calc"
+  },
+  {
+   "id": "RE-10",
+   "bereich": "RE",
+   "titel": "Interne Notiz",
+   "schritte": [
+    "Am Tablet bei einer Rechnung eine interne Notiz eintragen, Stand bereitstellen und am PC öffnen.",
+    "Die Rechnung am PC anklicken."
+   ],
+   "erwartet": "Die Karte „Interne Notiz“ zeigt den Text und den Hinweis, dass er nie auf dem Dokument erscheint. Im PDF steht die Notiz nicht.",
+   "bild": "26-rechnung-interne-notiz"
   },
   {
    "id": "DOK-01",
@@ -488,6 +511,18 @@
    "bild": null
   },
   {
+   "id": "AR-03",
+   "bereich": "AR",
+   "titel": "Artikel nach Warengruppe",
+   "schritte": [
+    "Am Tablet Artikeln eine Warengruppe geben, Stand am PC öffnen.",
+    "Artikel & Leistungen → „Weitere Artikel“."
+   ],
+   "erwartet": "Die Artikel stehen unter Überschriften je Warengruppe, „Ohne Warengruppe“ zuletzt – wie am Tablet.",
+   "bild": null,
+   "braucht": "Tablet mit Build 723"
+  },
+  {
    "id": "BE-01",
    "bereich": "BE",
    "titel": "Belege",
@@ -516,6 +551,18 @@
    ],
    "erwartet": "Lesbar aufbereitet: Lieferant, Positionen, Steuern, Gesamt 416,50 €, IBAN; „Original speichern unter…“ speichert die XML-Datei.",
    "bild": "13-e-rechnung"
+  },
+  {
+   "id": "BE-04",
+   "bereich": "BE",
+   "titel": "Prüfung und Lesefassung",
+   "schritte": [
+    "Unter E-Rechnungen eine empfangene XRechnung anklicken.",
+    "„Lesefassung drucken“ klicken."
+   ],
+   "erwartet": "Oben steht das Prüfergebnis wie am Tablet (plausibel / Hinweise / Auffälligkeiten). Gedruckt wird eine lesbare Fassung mit dem Kopf „Maßgeblich ist die Originaldatei“.",
+   "bild": "13-e-rechnung",
+   "braucht": "Drucker (oder PDF-Drucker)"
   },
   {
    "id": "ST-01",
@@ -547,6 +594,17 @@
     "„Export-Protokoll dieses PCs“ einblenden."
    ],
    "erwartet": "Jeder Druck, jede E-Mail und jedes Speichern aus diesem Test steht mit Uhrzeit drin; die Prüfung meldet das Protokoll als unverändert.",
+   "bild": null
+  },
+  {
+   "id": "ST-04",
+   "bereich": "ST",
+   "titel": "Lesefassung im Steuerberater-Export",
+   "schritte": [
+    "Einen Zeitraum mit einer empfangenen XRechnung exportieren.",
+    "Die ZIP-Datei öffnen, Ordner Eingangsrechnungen."
+   ],
+   "erwartet": "Neben der XML-Datei liegt …_Lesefassung.pdf; Liesmich.txt erwähnt sie. Wie am Tablet.",
    "bild": null
   },
   {

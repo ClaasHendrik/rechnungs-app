@@ -15,7 +15,7 @@ import java.util.zip.ZipInputStream
 object StandVersions {
     const val MAX_FORMAT_VERSION = BackupArchive.FORMAT_VERSION
     const val MIN_DB_VERSION = 22
-    const val MAX_DB_VERSION = 24
+    const val MAX_DB_VERSION = 27
     /** Highest "Für den PC" index version understood (see technical spec §9, R1). */
     const val MAX_PC_EXPORT_VERSION = 1
 }

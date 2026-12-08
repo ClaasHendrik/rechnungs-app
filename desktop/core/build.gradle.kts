@@ -36,15 +36,30 @@ val sharedFromApp = listOf(
     "de/chc/rechnung/domain/AttributeFormatter.kt",
     "de/chc/rechnung/domain/PriceHints.kt",
     "de/chc/rechnung/domain/DatevExport.kt",
+    // Tablet 722/723 parity (D-W13): PLZ directory (Context stubbed, data via initFrom) and the e-invoice check.
+    "de/chc/rechnung/domain/PostalDirectory.kt",
+    "de/chc/rechnung/domain/CatalogGroups.kt",
+)
+// Shared with one mechanical rewrite (D-W13): the tablet's BusinessSettings needs DataStore; the desktop reads the same
+// keys into DesktopSettings (same property names), so only the import is swapped. Everything else stays verbatim.
+val sharedRewritten = mapOf(
+    "de/chc/rechnung/einvoice/EInvoicePlausibility.kt" to listOf(
+        "import de.chc.rechnung.data.BusinessSettings" to "import de.chc.kontor.desktop.data.DesktopSettings as BusinessSettings"
+    ),
 )
 val appSrc = rootDir.resolve("../app/src/main/java")
 val sharedDir = layout.buildDirectory.dir("generated/shared")
 
 val syncShared by tasks.registering(Sync::class) {
     from(appSrc) { include(sharedFromApp) }
+    for ((file, rewrites) in sharedRewritten) from(appSrc) {
+        include(file)
+        filter { line -> rewrites.fold(line) { l, (a, b) -> if (l.trim() == a) b else l } }
+    }
     into(sharedDir)
+    inputs.property("rewrites", sharedRewritten.toString())
     doFirst {
-        val missing = sharedFromApp.filterNot { appSrc.resolve(it).exists() }
+        val missing = (sharedFromApp + sharedRewritten.keys).filterNot { appSrc.resolve(it).exists() }
         check(missing.isEmpty()) { "Shared file(s) missing in app/src/main/java: $missing – update sharedFromApp." }
     }
 }
@@ -56,6 +71,13 @@ sourceSets {
     }
 }
 tasks.named("compileKotlin") { dependsOn(syncShared) }
+// The tablet's PLZ directory data (assets/plz/*.tsv) as classpath resources plz/DE.tsv … (D-W13).
+tasks.named<ProcessResources>("processResources") {
+    from(rootDir.resolve("../app/src/main/assets/plz")) { into("plz") }
+    // DM Sans (OFL, as in the app) for PDFs the PC draws itself, e.g. the e-invoice "Lesefassung".
+    from(rootDir.resolve("../app/src/main/res/font")) { include("dm_sans_regular.ttf", "dm_sans_bold.ttf"); into("fonts") }
+    from(rootDir.resolve("../app/src/main/assets/licenses")) { include("OFL-DM-Sans.txt"); into("fonts") }
+}
 
 kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
@@ -89,4 +111,5 @@ tasks.test {
     useJUnit()
     systemProperty("kontor.repoRoot", rootDir.resolve("..").canonicalPath)
     systemProperty("java.awt.headless", "true")
+    systemProperty("kontor.shotsDir", layout.buildDirectory.dir("shots").get().asFile.path)
 }
