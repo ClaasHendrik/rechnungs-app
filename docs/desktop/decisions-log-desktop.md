@@ -446,3 +446,20 @@ and internal notes, 722: postalConfirmed, 723: catalogGroup). So a Stand from to
   - Price-table cells (products with attribute values) are listed as a count only; editing them stays on the tablet.
   - Bulk edit covers country, city, PLZ, Leitweg-ID and „append to notes" only.
   - Verwaltung reuses Büro's icon for now (own icon still to design).
+
+## 08.12.2026 · D-W17 Windows builds of Büro 0.3.0-pre3 and Verwaltung 0.1.0-pre1 (Claas: „go")
+
+- **Same code as the Linux builds handed over today**, so the version numbers stay (a version is a code state; only
+  the CI file changed). MSI versions: Büro 1.3.0, Verwaltung 1.1.0 (D-W12 mapping).
+- **CI:** new job `windows-verwaltung` (ZIP + per-user MSI, own upgrade id). Both Windows jobs now also start the
+  installed app and check it is still running after 20 s (before: install/uninstall only).
+- **Windows gaps (flag):**
+  - No direct scanning (WIA) – the scan button explains the other three ways (file, drag & drop, watched folder).
+  - Verwaltung uses Büro's icon (no own icon yet), so the two start-menu entries look the same apart from the name.
+  - **MSI pre-release versions:** every `0.3.0-preN` maps to MSI 1.3.0. The first install is fine (1.2.x → 1.3.0),
+    but a later pre4 with the same MSI version may not replace pre3 in place. Fix with the next pre bump: MSI build
+    field = patch × 100 + preN (release = patch × 100 + 99), e.g. 0.3.0-pre4 → 1.3.4, 0.3.0 → 1.3.99,
+    0.3.1 → 1.3.199 – monotonic. Until then: uninstall the old pre version before installing a new one.
+  - „Erste Schritte – Verwaltung" describes the Linux install only; the Windows install is the same as Büro's
+    (Büro guide, MSI section).
+  - Still unsigned (SmartScreen warning, Smart App Control may block).

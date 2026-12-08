@@ -1,5 +1,5 @@
-# Kontor Büro (App 1) – builds the unsigned Windows app on a Windows runner, the Linux app (D-W9) on Ubuntu 22.04
-# and the Arch/Manjaro package (D-W10) in an Arch Linux container. (technical spec §10, D-W3).
+# Kontor Büro (App 1) and Kontor Verwaltung (App 2, D-W16) – builds the unsigned Windows apps on a Windows runner,
+# the Linux apps (D-W9) on Ubuntu 22.04 and the Arch/Manjaro packages (D-W10) in an Arch Linux container. (technical spec §10, D-W3).
 # Runs the desktop tests first, then packages a self-contained app folder (own Java runtime) as a ZIP.
 # No signing keys here: signing comes later, outside the repo.
 name: Desktop Windows + Linux
@@ -60,6 +60,12 @@ jobs:
           $lnk = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu" -Recurse -Filter *.lnk | Where-Object { $_.Name -like "*Kontor*" }
           if (-not $lnk) { throw "No start menu entry" }
           $lnk | ForEach-Object { "Start menu: $($_.FullName)" }
+          # Real start: the app must still be running after 20 s.
+          $app = Start-Process $exe.FullName -PassThru
+          Start-Sleep -Seconds 20
+          if ($app.HasExited) { throw "App exited early with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id -Force
+          Start-Sleep -Seconds 2
           $p = Start-Process msiexec -ArgumentList "/x `"$PWD\$env:ZIP_NAME.msi`" /qn" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "MSI uninstall failed: $($p.ExitCode)" }
           if (Test-Path $exe.FullName) { throw "Still there after uninstall" }
@@ -78,6 +84,62 @@ jobs:
           name: screenshots-windows-buero
           path: desktop/buero/build/shots
           retention-days: 14
+
+  # App 2 Verwaltung on Windows (D-W17): ZIP + per-user MSI, same checks as Büro; tests already ran in the build job.
+  windows-verwaltung:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Package app and MSI (unsigned)
+        shell: bash
+        run: ./gradlew -p desktop :verwaltung:createDistributable :verwaltung:packageMsi --no-daemon
+
+      - name: ZIP and MSI with CHC-KON name
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path desktop/verwaltung/build.gradle.kts -Pattern 'appVersion = "([^"]+)"').Matches[0].Groups[1].Value
+          $date = Get-Date -Format "yyMMdd"
+          $name = "CHC-KON-App-Windows-Verwaltung-$date-v$version"
+          Compress-Archive -Path desktop/verwaltung/build/compose/binaries/main/app/Kontor-Verwaltung -DestinationPath "$name.zip"
+          $msi = Get-ChildItem desktop/verwaltung/build/compose/binaries/main/msi/*.msi | Select-Object -First 1
+          Copy-Item $msi.FullName "$name.msi"
+          "ZIP_NAME=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Test install, start the app, uninstall
+        shell: pwsh
+        run: |
+          $p = Start-Process msiexec -ArgumentList "/i `"$PWD\$env:ZIP_NAME.msi`" /qn /l*v install.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 60; throw "MSI install failed: $($p.ExitCode)" }
+          $exe = Get-ChildItem -Path $env:LOCALAPPDATA, $env:ProgramFiles -Recurse -Filter Kontor-Verwaltung.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw "Kontor-Verwaltung.exe not found after install" }
+          "Installed: $($exe.FullName)"
+          $lnk = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu" -Recurse -Filter *.lnk | Where-Object { $_.Name -like "*Verwaltung*" }
+          if (-not $lnk) { throw "No start menu entry" }
+          $lnk | ForEach-Object { "Start menu: $($_.FullName)" }
+          # Real start: the app must still be running after 20 s.
+          $app = Start-Process $exe.FullName -PassThru
+          Start-Sleep -Seconds 20
+          if ($app.HasExited) { throw "App exited early with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id -Force
+          Start-Sleep -Seconds 2
+          $p = Start-Process msiexec -ArgumentList "/x `"$PWD\$env:ZIP_NAME.msi`" /qn" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "MSI uninstall failed: $($p.ExitCode)" }
+          if (Test-Path $exe.FullName) { throw "Still there after uninstall" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP_NAME }}
+          path: |
+            ${{ env.ZIP_NAME }}.zip
+            ${{ env.ZIP_NAME }}.msi
+          retention-days: 30
 
   # Linux (D-W9): Ubuntu 22.04 on purpose – jpackage takes the .deb dependencies from the build system, and 22.04
   # package names also install on newer systems (24.04/Mint 22 provide the old names), not the other way round.
