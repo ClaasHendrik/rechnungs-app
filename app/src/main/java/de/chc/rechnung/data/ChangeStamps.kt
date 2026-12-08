@@ -118,3 +118,17 @@ val MIGRATION_25_26 = object : Migration(25, 26) {
         }
     }
 }
+
+/**
+ * 0.9.10 (F2): product "Warengruppe". The four delivery-zone products of
+ * [de.chc.rechnung.domain.Lieferzonen] start in the group "Lieferung".
+ */
+val MIGRATION_26_27 = object : Migration(26, 27) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `products` ADD COLUMN `catalogGroup` TEXT NOT NULL DEFAULT ''")
+        db.execSQL(
+            "UPDATE `products` SET `catalogGroup` = 'Lieferung' WHERE `name` IN (" +
+                de.chc.rechnung.domain.Lieferzonen.ZONES.joinToString(",") { "'" + it.replace("'", "''") + "'" } + ")"
+        )
+    }
+}

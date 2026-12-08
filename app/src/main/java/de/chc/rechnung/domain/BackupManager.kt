@@ -90,7 +90,7 @@ object BackupManager {
                 put(JSONObject().apply {
                     put("id", p.id); put("name", p.name); put("description", p.description); put("unit", p.unit)
                     put("defaultUnitPriceNet", p.defaultUnitPriceNet); put("defaultTaxRate", p.defaultTaxRate.name)
-                    put("attributeValuesJson", p.attributeValuesJson)
+                    put("attributeValuesJson", p.attributeValuesJson); put("catalogGroup", p.catalogGroup)
                 })
             }
         })

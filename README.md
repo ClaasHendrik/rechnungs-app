@@ -7,6 +7,18 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.10 (08.12.2026) — Warengruppen, alle Preise auf einmal ändern, Steuersatz Brennholz
+
+- **Alle Preise ändern:** Unter Artikel & Leistungen ändern Sie zum Saisonwechsel viele Preise auf einmal – alle,
+  eine Preistabelle oder eine Warengruppe, um % oder um € je Einheit. Vorher sehen Sie für jeden Artikel alt → neu.
+  Bereits geschriebene Rechnungen, Angebote und Aufträge ändern sich nicht. Preise von 0,00 € (z. B. freie Lieferung)
+  bleiben, wie sie sind.
+- **Warengruppen:** Jeder Artikel kann eine Warengruppe bekommen (z. B. Lieferung, Dienstleistung, Anzünden &
+  Briketts). Die Liste ist danach geordnet. Die vier Lieferzonen stehen schon in „Lieferung“.
+- **Steuersatz für Brennholz prüfen:** Wer Umsatzsteuer ausweist (keine Kleinunternehmer-Regel), wird einmal gefragt,
+  ob die vorbelegten 7 % für Brennholz und die Lieferzonen stimmen – „7 % bestätigen“ oder „Auf 19 % ändern“.
+- **Übungsdaten löschen** entfernt jetzt auch Artikel, deren Name mit „TEST“ beginnt.
+
 ## Neu in 0.9.9 (07.12.2026) — PLZ-Prüfung, Einrichtungs-Assistent, Prüfung empfangener E-Rechnungen
 
 - **PLZ-Verzeichnis für Deutschland, Österreich und die Schweiz:** Überall, wo Sie eine Adresse eingeben (Kunden,

@@ -1596,3 +1596,34 @@ built and handed over **exactly once**, 06.12. 15:49 (`CHC-KON-App-General-26120
 exists, and it writes full PDF paths. No renumbering needed. 721 and 722 likewise: each built once, after their last
 code change. Desktop side: nothing to change either (the PC reads both path forms since 0.2.1); the flag in their log
 can be closed.
+
+## 08.12.2026 — 723 (0.9.10): F2 Warengruppe, F6 TEST products, F12 bulk price change, F14 option b
+
+From `docs/handover-branchenpakete.md` (industry-package session); Claas: "go" for F2/F6/F12, F14 option b
+("7 % is standard, with the option to switch to 19 %").
+
+- **F2 – schema 27:** `Product.catalogGroup: String = ""` (UI: „Warengruppe“, the usual German term), free text with
+  suggestions (groups in use + presets Lieferung, Dienstleistung). `MIGRATION_26_27` adds the column and puts the four
+  Lieferzonen products into "Lieferung"; new zone products get it too. Price-table cells leave it empty – their table
+  is their group. The free-product list is grouped by Warengruppe once one exists ("Ohne Warengruppe" last). Readable
+  backup JSON carries `catalogGroup`. Chosen over a separate group table: no rename/merge UI needed yet; can be
+  normalised later if reports need it.
+- **F6:** „Übungsdaten löschen“ also deletes products named "TEST…", counted in the preview. Safe: every line table
+  references products with ON DELETE SET NULL and keeps its own copy.
+- **F12 „Alle Preise ändern“** (`domain/BulkPriceChange`, dialog in `PriceToolsUi.kt`): scope all / price table /
+  Warengruppe / without group; + % or + € per unit; preview old → new; one transaction; ExportLog entry. Computed on
+  the price the user sees: net for Kleinunternehmer, gross end price otherwise (+ € differs by basis, + % does not);
+  rounded to cents, stored net back-calculated with 4 decimals (same as gross entry). 0,00 € prices and results ≤ 0
+  are skipped and shown as such.
+- **F14 option b** (`domain/FirewoodVat`): 7 % stays the preset for the Brennholz table and the zones. A non-KU user
+  sees a card on Artikel & Leistungen until they confirm 7 % or switch to 19 % (table default rate, its cells, zones;
+  net prices kept, so end prices rise – the dialog says so and points to „Alle Preise ändern“). Settings flag
+  `firewood_vat_confirmed_v1`. KU users are not asked; the card appears if they later leave § 19. **Flag:** the
+  handover lists the firewood rate (and whether delivery follows it) as not yet confirmed by the expert sheet; the
+  card text asks the user to check with their tax advisor. My understanding: firewood is Anlage 2 Nr. 48 UStG (7 %)
+  and delivery as an ancillary service follows the main supply – to be confirmed by the experts, not by me.
+- **Desktop (R3):** `Entities.kt`: `Product.catalogGroup` added as last named param with default. `ProductDao` gained
+  `suspend fun getAll()`. `SettingsRepository.clearFlag` (internal). Schema 27 for PC fixtures; PcExport index
+  `dbVersion` = 27.
+- **Tests:** `round723/BulkPriceChangeTest` (maths, scopes, groups), `round723/Round723Test` (VAT card, switch to 19 %,
+  KU not asked, TEST product count, screenshots `build/guide-shots/723/`), `MigrationTest.migrate26To27`.

@@ -228,4 +228,17 @@ class MigrationTest {
         db.query("SELECT postalConfirmed FROM customers").use { c -> c.moveToFirst(); assertEquals("", c.getString(0)) }
         for (t in listOf("invoices", "orders", "offers")) db.query("SELECT COUNT(deliveryPostalConfirmed) FROM $t").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
+
+    @Test fun migrate26To27() {
+        helper.createDatabase("m18.db", 26).apply {
+            execSQL("INSERT INTO products (name, description, unit, defaultUnitPriceNet, defaultTaxRate, attributeValuesJson, unitId) VALUES ('Lieferung bis 25 km', '', 'pauschal', 0.0, 'REDUCED', '{}', 0)")
+            execSQL("INSERT INTO products (name, description, unit, defaultUnitPriceNet, defaultTaxRate, attributeValuesJson, unitId) VALUES ('TEST Anzünder', '', 'Stück', 2.5, 'STANDARD', '{}', 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("m18.db", 27, true, de.chc.rechnung.data.MIGRATION_26_27)
+        db.query("SELECT name, catalogGroup FROM products ORDER BY name").use { c ->
+            c.moveToFirst(); assertEquals("Lieferung bis 25 km", c.getString(0)); assertEquals("Lieferung", c.getString(1))
+            c.moveToNext(); assertEquals("", c.getString(1))
+        }
+    }
 }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import de.chc.rechnung.ui.components.OutlinedTextField
 import de.chc.rechnung.domain.PriceMatrix
 import de.chc.rechnung.domain.CatalogCategories
+import de.chc.rechnung.domain.CatalogGroups
 import de.chc.rechnung.data.BusinessSettings
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.KeyboardOptions
@@ -124,6 +125,11 @@ fun ProductsScreen(
     }
     val matrixReady = tables.any { it.combinations > 0 }
     val kleinunternehmer = settings.isKleinunternehmer
+    var showBulkPrice by remember { mutableStateOf(false) }
+    // F14 (0.9.10): non-Kleinunternehmer confirm the 7 % preset for firewood and delivery once.
+    var vatQuestion by remember { mutableStateOf(false) }
+    var vatTick by remember { mutableStateOf(0) }
+    LaunchedEffect(products, groups, kleinunternehmer, vatTick) { vatQuestion = de.chc.rechnung.domain.FirewoodVat.needsConfirmation(app) }
 
     Scaffold(
         topBar = {
@@ -145,6 +151,9 @@ fun ProductsScreen(
         }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+            if (vatQuestion) item(key = "vat") {
+                FirewoodVatCard(onDone = { vatTick++ })
+            }
             item {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Preistabellen", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
@@ -224,6 +233,9 @@ fun ProductsScreen(
             item {
                 Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { tableDialog = null to null }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Neue Preistabelle") }
+                    if (products.any { it.defaultUnitPriceNet > 0.0 }) OutlinedButton(onClick = { showBulkPrice = true }) { Text("Alle Preise ändern") }
+                }
+                Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (matrixReady) TextButton(onClick = { showMatrixAsList = !showMatrixAsList }) {
                         Text(if (showMatrixAsList) "Einzelansicht ausblenden" else "Tabellen-Einträge einzeln bearbeiten")
                     }
@@ -247,12 +259,28 @@ fun ProductsScreen(
             if (otherProducts.isEmpty()) {
                 item { Text("Noch keine Leistungen angelegt. Tipp: Legen Sie Lieferung, Anfahrt & Co. hier an, statt sie jedes Mal als freie Zeile zu tippen – so vergessen Sie nichts und der Preis stimmt immer.", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium) }
             } else {
-                items(otherProducts, key = { "o-${it.id}" }) { product ->
-                    ProductListRow(product, categories, optionsByCategory, product.id == selectedId, onClick = { onOpenProduct(product.id) }, onDuplicate = { onOpenProduct(-product.id) })
+                // F2: grouped by Warengruppe once at least one product has one; ungrouped last.
+                val sections = CatalogGroups.sections(otherProducts)
+                sections.forEach { (group, list) ->
+                    if (sections.size > 1 || group.isNotEmpty()) item(key = "g-$group") {
+                        Text(
+                            group.ifEmpty { "Ohne Warengruppe" },
+                            Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp),
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    items(list, key = { "o-${it.id}" }) { product ->
+                        ProductListRow(product, categories, optionsByCategory, product.id == selectedId, onClick = { onOpenProduct(product.id) }, onDuplicate = { onOpenProduct(-product.id) })
+                    }
                 }
             }
         }
     }
+    if (showBulkPrice) BulkPriceDialog(
+        products = products, tables = tables.map { it.group.id to it.group.name },
+        tableOf = productsByTable.flatMap { (gid, m) -> m.values.map { it.id to gid } }.toMap(),
+        kleinunternehmer = kleinunternehmer, onDismiss = { showBulkPrice = false }
+    )
     tableDialog?.let { (existing, prefill) ->
         PriceTableDialog(existing = existing, prefill = prefill, onDismiss = { tableDialog = null }, onDone = { tableDialog = null })
     }
@@ -462,6 +490,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     var grossPriceText by retain { mutableStateOf("0,00") }
     var taxRate by retain { mutableStateOf(TaxRateType.STANDARD) }
     var attributeValues by retain { mutableStateOf<Map<Long, AttributeValue>>(emptyMap()) }
+    var catalogGroup by retain { mutableStateOf("") }
     // productId < 0 means "new product, prefilled as a duplicate of -productId" (F3) — nothing
     // is saved under that source id; Speichern always inserts a fresh row (see saveProduct below).
     var isDuplicate by retain { mutableStateOf(false) }
@@ -474,6 +503,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
         .collectAsState(initial = emptyMap())
     val units by app.database.unitDao().observeAll().collectAsState(initial = emptyList())
     val settings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
+    val allProducts by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    val groupSuggestions = remember(allProducts) { CatalogGroups.suggestions(allProducts) }
 
     fun selectUnit(u: UnitEntity) {
         unitId = u.id; unit = u.label; unitTypeFilter = u.type
@@ -488,7 +519,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                     id = if (productId > 0L) productId else 0L,
                     name = name, description = description, unit = unit, unitId = unitId,
                     defaultUnitPriceNet = price, defaultTaxRate = taxRate,
-                    attributeValuesJson = AttributeJson.encode(attributeValues)
+                    attributeValuesJson = AttributeJson.encode(attributeValues),
+                    catalogGroup = catalogGroup.trim()
                 )
             )
             onDone()
@@ -506,6 +538,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 priceText = String.format(Locale.GERMANY, "%.2f", p.defaultUnitPriceNet)
                 taxRate = p.defaultTaxRate
                 attributeValues = AttributeJson.decode(p.attributeValuesJson)
+                catalogGroup = p.catalogGroup
                 unitId = p.unitId
                 app.database.unitDao().getById(p.unitId)?.let { unitTypeFilter = it.type }
             }
@@ -516,6 +549,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 attributeValues = de.chc.rechnung.domain.ProductDuplication.freeStandingAttributeValues(app.database, source)
                 unitId = source.unitId
                 app.database.unitDao().getById(source.unitId)?.let { unit = it.label; unitTypeFilter = it.type }
+                catalogGroup = source.catalogGroup
                 isDuplicate = true; duplicateSourceName = source.name
             }
             else -> // New product: default to whatever unit is already selected (first load: the seeded "Stück").
@@ -553,6 +587,18 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().focusRequester(nameFocus)
             )
             OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Beschreibung (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+
+            // F2 (0.9.10): Warengruppe - groups the list and is a scope for "Alle Preise ändern".
+            OutlinedTextField(
+                value = catalogGroup, onValueChange = { catalogGroup = it },
+                label = { Text("Warengruppe (optional)") },
+                supportingText = { Text("Zum Ordnen der Liste und für „Alle Preise ändern“, z. B. Lieferung oder Dienstleistung.") },
+                singleLine = true, modifier = Modifier.fillMaxWidth()
+            )
+            val chips = groupSuggestions.filter { !it.equals(catalogGroup.trim(), ignoreCase = true) }
+            if (chips.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                chips.forEach { g -> FilterChip(selected = false, onClick = { catalogGroup = g }, label = { Text(g) }) }
+            }
 
             Text("Einheit", style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

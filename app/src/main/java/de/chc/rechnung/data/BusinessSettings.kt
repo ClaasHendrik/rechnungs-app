@@ -299,6 +299,11 @@ class BusinessSettingsRepository(private val context: Context) {
         return already
     }
 
+    /** Clears a [markOnce] flag. Tests only so far (the DataStore outlives a single Robolectric test). */
+    internal suspend fun clearFlag(flag: String) {
+        context.dataStore.edit { it.remove(booleanPreferencesKey(flag)) }
+    }
+
     /** 0.8.0: small remembered UI choices (list view and sort order per list), stored with the settings. */
     fun uiChoice(key: String, default: String): Flow<String> = context.dataStore.data.map { it[stringPreferencesKey("ui_" + key)] ?: default }
 

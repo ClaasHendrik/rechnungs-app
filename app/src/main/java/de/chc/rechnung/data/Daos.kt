@@ -45,6 +45,9 @@ interface ProductDao {
     @Query("SELECT * FROM products ORDER BY name COLLATE NOCASE")
     fun observeAll(): Flow<List<Product>>
 
+    @Query("SELECT * FROM products ORDER BY name COLLATE NOCASE")
+    suspend fun getAll(): List<Product>
+
     @Query("SELECT * FROM products WHERE id = :id")
     suspend fun getById(id: Long): Product?
 

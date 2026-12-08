@@ -95,7 +95,15 @@ data class Product(
      * [de.chc.rechnung.domain.PriceMatrix] need to know about [unitId].
      */
     @ColumnInfo(defaultValue = "0")
-    val unitId: Long = 0
+    val unitId: Long = 0,
+    /**
+     * 0.9.10 (F2): "Warengruppe" - a free-text catalogue group such as "Brennholz",
+     * "Anzünden & Briketts", "Lieferung" or "Dienstleistung". Used to group the product
+     * list and as a scope for "Alle Preise ändern" (F12); later for reports. Empty = none.
+     * Price-table cells normally leave it empty: their table is their group.
+     */
+    @ColumnInfo(defaultValue = "''")
+    val catalogGroup: String = ""
 )
 
 /**
