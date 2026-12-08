@@ -88,6 +88,15 @@ class ScreenshotTest {
         shoot(sizes[0], "16-alter-stand-ohne-pdf", s)
     }
 
+    /** 1366 wide but tall, so the document buttons below the invoice are visible (XML link must not wrap, D-W12). */
+    @Test fun documentButtonsAt1366() {
+        val s = newState()
+        s.pick("TEST-Stand.rabk", TestStand.standFile())
+        s.open(TestStand.PASSWORD)
+        s.area = Area.INVOICES; s.selectedInvoice = 1
+        shoot(Size("1366x768", 1366, 1700, 1f), "25-rechnung-dokument-knoepfe", s)
+    }
+
     @Test fun wrongPassword() {
         val s = newState()
         s.pick("TEST-Stand.rabk", TestStand.standFile())

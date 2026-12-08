@@ -42,10 +42,34 @@ jobs:
           Compress-Archive -Path desktop/buero/build/compose/binaries/main/app/Kontor-Buero -DestinationPath "$name.zip"
           "ZIP_NAME=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
 
+      # Installer (D-W12): per-user MSI, no admin rights; Compose fetches WiX itself.
+      - name: Package MSI installer (unsigned)
+        shell: bash
+        run: ./gradlew -p desktop :buero:packageMsi --no-daemon
+
+      - name: Rename MSI and test install / uninstall
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem desktop/buero/build/compose/binaries/main/msi/*.msi | Select-Object -First 1
+          Copy-Item $msi.FullName "$env:ZIP_NAME.msi"
+          $p = Start-Process msiexec -ArgumentList "/i `"$PWD\$env:ZIP_NAME.msi`" /qn /l*v install.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 60; throw "MSI install failed: $($p.ExitCode)" }
+          $exe = Get-ChildItem -Path $env:LOCALAPPDATA, $env:ProgramFiles -Recurse -Filter Kontor-Buero.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw "Kontor-Buero.exe not found after install" }
+          "Installed: $($exe.FullName)"
+          $lnk = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu" -Recurse -Filter *.lnk | Where-Object { $_.Name -like "*Kontor*" }
+          if (-not $lnk) { throw "No start menu entry" }
+          $lnk | ForEach-Object { "Start menu: $($_.FullName)" }
+          $p = Start-Process msiexec -ArgumentList "/x `"$PWD\$env:ZIP_NAME.msi`" /qn" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "MSI uninstall failed: $($p.ExitCode)" }
+          if (Test-Path $exe.FullName) { throw "Still there after uninstall" }
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.ZIP_NAME }}
-          path: ${{ env.ZIP_NAME }}.zip
+          path: |
+            ${{ env.ZIP_NAME }}.zip
+            ${{ env.ZIP_NAME }}.msi
           retention-days: 30
 
       - uses: actions/upload-artifact@v4

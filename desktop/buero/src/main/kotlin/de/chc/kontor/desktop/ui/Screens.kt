@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -150,6 +152,7 @@ private fun LimitCard(st: KleinunternehmerLimit.Status, state: AppState) {
 
 // ================================================================================================ documents
 /** The tablet's PDF with Drucken / Per E-Mail senden / Speichern unter… (spec §5). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DocumentPane(state: AppState, platform: Platform, doc: Doc?, missingText: String) {
     if (doc == null) {
@@ -160,7 +163,8 @@ fun DocumentPane(state: AppState, platform: Platform, doc: Doc?, missingText: St
         return
     }
     state.currentDocs = listOf(doc)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    // FlowRow: on narrow windows (1366×768) a whole button moves to the next line instead of its text wrapping (D-W12).
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Button({ platform.runDocAction(DocAction.Print(listOf(doc))) }, colors = ButtonDefaults.buttonColors(containerColor = K.colors.accentFill, contentColor = K.colors.onAccent)) {
             Icon(Icons.Outlined.Print, null); Spacer(Modifier.width(6.dp)); Text("Drucken")
         }
@@ -168,7 +172,7 @@ fun DocumentPane(state: AppState, platform: Platform, doc: Doc?, missingText: St
         OutlinedButton({ platform.runDocAction(DocAction.SaveAs(doc)) }) { Icon(Icons.Outlined.Save, null); Spacer(Modifier.width(6.dp)); Text("Speichern unter…") }
         val xml = remember(doc.bytes) { if (doc.isFinalInvoice || doc.fileName.startsWith("Storno")) Documents.embeddedXml(doc.bytes) else null }
         if (xml != null) TextButton({ platform.runDocAction(DocAction.SaveAs(Doc(doc.fileName.removeSuffix(".pdf") + ".xml", xml.second, false))) }) {
-            Text("E-Rechnung (XML) speichern…")
+            Text("E-Rechnung (XML) speichern…", maxLines = 1, softWrap = false)
         }
     }
     if (doc.isFinalInvoice) Text("Ausdrucke tragen den Vermerk „Kopie“. Per E-Mail und „Speichern unter…“ geht das unveränderte Original (E-Rechnung) hinaus.",

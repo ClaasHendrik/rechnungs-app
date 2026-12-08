@@ -156,6 +156,41 @@
    "bild": null
   },
   {
+   "id": "INST-01",
+   "bereich": "START",
+   "titel": "Windows: Installation (.msi)",
+   "schritte": [
+    "Die .msi-Datei doppelklicken; bei der Warnung „Weitere Informationen“ → „Trotzdem ausführen“.",
+    "Installation abwarten."
+   ],
+   "erwartet": "Keine Abfrage nach Administratorrechten. Danach gibt es im Startmenü den Ordner „Kontor“ mit Kontor-Symbol und ein Symbol auf dem Desktop.",
+   "bild": null,
+   "braucht": "Windows-PC"
+  },
+  {
+   "id": "INST-02",
+   "bereich": "START",
+   "titel": "Windows: neue Version drüber installieren",
+   "schritte": [
+    "Eine neuere .msi installieren (später bei 0.2.5).",
+    "Kontor starten und unter „Letzte Stände“ schauen."
+   ],
+   "erwartet": "Die neue Version ersetzt die alte (unten steht die neue Versionsnummer, nur ein Eintrag unter Einstellungen → Apps). Die letzten Stände sind noch da.",
+   "bild": null,
+   "braucht": "Windows-PC, zwei Versionen"
+  },
+  {
+   "id": "INST-03",
+   "bereich": "START",
+   "titel": "Windows: Deinstallieren",
+   "schritte": [
+    "Einstellungen → Apps → „Kontor-Buero“ → Deinstallieren."
+   ],
+   "erwartet": "Programm, Startmenü-Eintrag und Desktop-Symbol sind weg. Ihre Stände unter %LOCALAPPDATA%\\Kontor bleiben (bewusst).",
+   "bild": null,
+   "braucht": "Windows-PC"
+  },
+  {
    "id": "HOME-01",
    "bereich": "HOME",
    "titel": "Startseite zeigt, was zu tun ist",
@@ -332,8 +367,8 @@
    "schritte": [
     "Bei einer E-Rechnung „E-Rechnung (XML) speichern…“ klicken und speichern."
    ],
-   "erwartet": "Eine XML-Datei mit den Rechnungsdaten wird gespeichert.",
-   "bild": "05-rechnung-detail",
+   "erwartet": "Eine XML-Datei mit den Rechnungsdaten wird gespeichert. Auch bei kleinem Bildschirm (1366×768) steht der Link einzeilig – notfalls in eigener Zeile unter den Knöpfen.",
+   "bild": "25-rechnung-dokument-knoepfe",
    "braucht": "Stand mit echten Tablet-PDFs (Build 720)"
   },
   {

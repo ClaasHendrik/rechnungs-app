@@ -14,7 +14,8 @@ plugins {
  * Builds are named CHC-KON-App-Windows-Buero-<yymmdd>-v<version>.zip and CHC-KON-App-Linux-Buero-<yymmdd>-v<version>.tar.gz/.deb
  * – one counter for both systems, the same code state has the same number (D-W9). App 2 Verwaltung counts separately.
  */
-val bueroVersion = "0.2.3"
+val bueroVersion = "0.2.4"
+val msiVersion = bueroVersion.split('.').let { (ma, mi, pa) -> "${ma.toInt() + 1}.$mi.$pa" }
 version = bueroVersion
 
 kotlin {
@@ -52,7 +53,9 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Kontor-Buero"
-            packageVersion = bueroVersion.let { if (it.startsWith("0.")) "1.0.0" else it }
+            // MSI needs MAJOR > 0 (D-W12): the MSI version is always our version with MAJOR + 1
+            // (0.2.4 -> 1.2.4, a later 1.0.0 -> 2.0.0), so every build is a higher MSI version and upgrades in place.
+            packageVersion = msiVersion
             description = "Kontor Büro – Rechnungen, Kunden und Belege vom Tablet am Computer"
             vendor = "Coors Software"
             modules("java.sql", "java.naming", "jdk.crypto.ec", "java.desktop", "jdk.unsupported")
@@ -61,6 +64,10 @@ compose.desktop {
                 menuGroup = "Kontor"
                 // Own upgrade id: App 2 Verwaltung gets a different one, so the two never replace each other.
                 upgradeUuid = "6f3d1c2e-8a4b-4c5d-9e7f-0a1b2c3d4e5f"
+                msiPackageVersion = msiVersion
+                menu = true
+                shortcut = true
+                iconFile.set(project.file("packaging/windows/kontor-buero.ico"))
             }
             // Linux (D-W9; Claas runs Manjaro KDE, also Ubuntu/Mint, Fedora lowest): .deb for Debian/Ubuntu/Mint,
             // the app folder as .tar.gz (task linuxTarGz) for every distro. .deb takes the real 0.x version.

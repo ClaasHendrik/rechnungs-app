@@ -286,3 +286,27 @@ resolve Ubuntu dependency names). Decision: both of
   test version. To be revised when Level A is closed.
 - Noticed while writing (nit, not fixed yet): at 1366×768 the „E-Rechnung (XML) speichern…“ link in the invoice
   detail wraps into three lines next to the buttons.
+
+## D-W12 — Windows installer (.msi), Büro 0.2.4 (08.12.2026)
+
+Claas: "go" for Level A items 1, 4, 6.
+
+- **Installer:** per-user MSI from Compose/jpackage (WiX fetched by the Gradle plugin in CI).
+  - No admin rights. Start-menu group „Kontor“ and a desktop shortcut.
+  - Own upgrade UUID, so a newer MSI replaces the older one. Uninstall via Einstellungen → Apps.
+  - The data folder `%LOCALAPPDATA%\Kontor` stays on uninstall (on purpose).
+  - The portable ZIP stays as an alternative.
+  - CI installs the MSI quietly, checks the exe and the start-menu link, uninstalls, and checks that the files are gone.
+- **MSI version mapping:** MSI requires MAJOR > 0, and an MSI upgrade only works if the version rises.
+  - Rule: MSI version = our version with MAJOR + 1 (0.2.4 → 1.2.4; a later 1.0.0 → 2.0.0). This is monotonic forever.
+  - **Flag:** Windows „Apps“ shows 1.2.4 while the app itself shows 0.2.4. This is acceptable for test builds; to revisit before release (e.g. move to 1.x then).
+  - The old hack (all 0.x → 1.0.0) would have blocked upgrades.
+- **Flag:** the start-menu/app name is the jpackage package name „Kontor-Buero“ (no umlaut/space, which is safer for paths).
+  - Decide before release whether „Kontor Büro“ is worth the packaging risk.
+- **Unsigned:** SmartScreen still warns („Weitere Informationen → Trotzdem ausführen“).
+  - Smart App Control (new Windows 11 installs) may block unsigned apps entirely; only code signing fixes that (item 2, open).
+- **Icon:** a multi-size `.ico` (16–256 px), rendered from the website logo SVG (`packaging/windows/kontor-buero.ico`).
+- **Item 4:** document buttons now in a FlowRow.
+  - At 1366×768 the „E-Rechnung (XML) speichern…“ link moves whole onto its own line instead of wrapping into 3 lines.
+  - New screenshot 25 (1366 wide, tall) shows it.
+- **Item 6:** „Erste Schritte“ v2 describes the MSI install, update and uninstall. New test cases INST-01..03.
