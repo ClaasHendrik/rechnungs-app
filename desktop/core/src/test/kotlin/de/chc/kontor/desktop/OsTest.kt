@@ -19,13 +19,16 @@ class OsTest {
         assertEquals(File("/home/test/Library/Application Support/Kontor"), Os.dataHome({ null }, "/home/test", Os.Kind.MAC))
     }
 
+    // The Linux mail helpers are only used on Linux; their expected values use Linux paths.
     @Test fun thunderbirdComposeArgument() {
+        if (Os.kind != Os.Kind.LINUX) return
         val a = Os.thunderbirdCompose("test@example.com", "Rechnung TEST 2026-001, Tom's", listOf(File("/tmp/Ordner mit Leer/Rechnung 1.pdf"), File("/tmp/b.pdf")))
         assertEquals("to='test@example.com',subject='Rechnung TEST 2026-001  Tom’s',attachment='file:///tmp/Ordner%20mit%20Leer/Rechnung%201.pdf,file:///tmp/b.pdf'", a)
         assertEquals("attachment='file:///tmp/b.pdf'", Os.thunderbirdCompose("", "", listOf(File("/tmp/b.pdf"))))
     }
 
     @Test fun xdgEmailArguments() {
+        if (Os.kind != Os.Kind.LINUX) return
         assertEquals(listOf("xdg-email", "--subject", "S", "--attach", "/tmp/a.pdf", "x@example.com"),
             Os.xdgEmail("x@example.com", "S", listOf(File("/tmp/a.pdf"))))
     }
