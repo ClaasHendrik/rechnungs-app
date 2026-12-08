@@ -257,3 +257,8 @@ resolve Ubuntu dependency names). Decision: both of
   installation where no writable menu directory exists. `fix-deb.sh` now ships the menu entry (shared
   `packaging/linux/kontor-buero.desktop`, same as Arch) and icon as normal package files under /usr/share and replaces
   postinst/prerm by cache refreshes that never fail. Nothing from the failed run was handed over; 0.2.3 stays.
+- **Handed over 08.12.: 0.2.3 for Linux** (CI run 48017369995, commit 8d0c123, all three jobs green incl. test
+  installs on Ubuntu 22.04 and Arch): `CHC-KON-App-Linux-Buero-261208-v0.2.3.pkg.tar.zst` (Manjaro/Pamac),
+  `….tar.gz` (any distro, `kontor-installieren.sh`), `….zip` (contains the `.deb`). Embedded BuildInfo 0.2.3 verified
+  in all three. Windows 0.2.3 built in the same run, not handed over. Artifact hosts approved so far: sa1, sa19,
+  sa30, sa10.
