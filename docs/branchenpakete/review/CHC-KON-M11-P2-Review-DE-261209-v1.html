@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paket P2 Handwerk – Übersicht</title>
+<meta name="claude:search" content="Review page for an industry package of an invoicing app. Shows the package parts as a stacked pile of logs coloured by status, a playable setup questionnaire, the item catalogue with units and product groups, the price table, text blocks, guides with numbered steps, glossary, FAQ, practice data and a printable checklist for tax experts. Like a product spec sheet or catalogue proof.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal review document, dense and calm, German package texts verbatim
+   IDEA the stacked Ster at the yard: every package part is one log, its end grain shows its status
+   PICTURE a pile of 17 log ends (rows 6/6/5), coloured rings by status, each one a link to its part
+   COLOUR white ground, near-black bark ink, ochre end grain; status: green ready, slate provisional, carmine verify, amber app gap
+   TYPE Archivo 800 for titles, Archivo 400/600 for text
+   LAYOUT laptop: title + counts left, pile right; then one column of sections with a section bar. Phone: title, pile, sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110d);--ink:light-dark(#1d1712,#efe7dc);--mute:light-dark(#6b5f53,#b5a796);--line:light-dark(#e6ddd2,#3a3029);--panel:light-dark(#faf6f0,#1f1913);--grain:light-dark(#e3b866,#b98a3c);--bark:light-dark(#6b4423,#8a5a31);--ok:#3f7d3a;--prov:#5d7186;--ver:#c1121f;--gap:#d98b00}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-top:.2em}
+h3{font-size:19px;margin-top:1.4em}
+p{max-width:70ch;margin:.4em 0 .8em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+.lede{font-size:17px;color:var(--mute)}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.count{border-left:4px solid var(--c);padding:4px 10px}
+.count b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.count span{font-size:14px;color:var(--mute)}
+.pile{display:flex;flex-direction:column-reverse;align-items:center;padding:10px 0 0}
+.row{display:flex;gap:4px;margin-top:-6px}
+.log{--s:clamp(46px,7.2vw,78px);width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;text-decoration:none;color:#2a1b0e;font-weight:800;font-size:clamp(13px,1.6vw,17px);background:radial-gradient(circle at 46% 44%,#f3d9a4 0 14%,var(--grain) 15% 26%,#f0cf8e 27% 38%,var(--grain) 39% 50%,#eac584 51% 62%,var(--grain) 63% 72%,var(--bark) 73% 100%);box-shadow:0 0 0 4px var(--c),0 6px 0 -1px color-mix(in srgb,var(--bark) 60%,#000);position:relative;transition:transform .15s}
+.log:hover,.log:focus-visible{transform:translateY(-4px);outline:none}
+.log small{position:absolute;bottom:-1.6em;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;opacity:0;transition:opacity .15s}
+.log:hover small,.log:focus-visible small{opacity:1}
+.ground{height:10px;width:min(100%,560px);background:color-mix(in srgb,var(--bark) 35%,transparent);border-radius:6px;margin:6px auto 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:14px;margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;padding:8px 12px;border-radius:20px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
+nav a:hover{background:var(--panel)}
+.scroll{overflow-x:auto}
+section{border-bottom:1px solid var(--line)}
+.pill{display:inline-block;padding:1px 9px;border-radius:12px;font-size:13px;font-weight:600;color:#fff;background:var(--c);white-space:nowrap;vertical-align:2px}
+.ok{--c:var(--ok)}.prov{--c:var(--prov)}.ver{--c:var(--ver)}.gap{--c:var(--gap)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.de{font-style:italic}
+.miss{color:var(--ver);font-weight:600;white-space:nowrap}
+.q{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(16em,1fr))}
+.qc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.qc h4{margin:0 0 8px;font-size:16px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;cursor:pointer}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--bark);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.card h3{margin-top:0}
+ol.steps{padding-left:1.4em;margin:.4em 0}
+ol.steps li{margin:.35em 0}
+.note{font-size:14px;color:var(--mute)}
+.flag{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.pt td,.pt th{text-align:right;white-space:nowrap}
+.pt td:first-child,.pt th:first-child{text-align:left}
+button.tg{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.tg[aria-pressed=true]{background:var(--bark);color:#fff;border-color:var(--bark)}
+blockquote{margin:0;padding:14px 18px;background:var(--panel);border-radius:10px;font-size:17px;max-width:75ch}
+.expert-only{display:none}
+@media(max-width:1000px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.log{transition:none}}
+body.expert .band:not(#pruefliste),body.expert nav{display:none}
+body.expert .expert-only{display:block}
+body.expert #ex td:last-child,body.expert #pruefliste th:last-child{width:32%}
+body.expert #ex td{padding-bottom:22px}
+@media print{nav{display:none}.log small{display:none}tr,.card{break-inside:avoid}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div>
+<h1 id="h1"></h1>
+<p class="lede" id="lede"></p>
+<div class="counts" id="counts"></div>
+</div>
+<div>
+<div class="pile" id="pile"></div>
+<div class="ground"></div>
+<div class="legend"><span class="ok"><i></i>fertig</span><span class="prov"><i></i>vorläufig</span><span class="ver"><i></i>wartet auf Prüfung</span><span class="gap"><i></i>App-Lücke</span></div>
+</div>
+</header>
+
+<nav><div class="scroll">
+<a href="#einrichtung">Einrichtung</a><a href="#recht">Steuer &amp; Recht</a><a href="#texte">Textbausteine</a><a href="#katalog">Katalog</a><a href="#belege">Belege, Kunden, Identität</a><a href="#anleitungen">Anleitungen</a><a href="#wissen">Wissen</a><a href="#uebung">Übungsdaten</a><a href="#offen">Offen</a><a href="#pruefliste">Prüfliste</a>
+</div></nav>
+
+<section class="band" id="einrichtung"><div class="wrap">
+<h2>Einrichtungsfragen bestimmen die Vorgaben (Teil 8)</h2>
+<p>Beantworten Sie die Fragen so, wie es eine Nutzerin oder ein Nutzer täte. Katalog, Steuerspalte und Kundenvorgaben weiter unten ändern sich mit Ihren Antworten.</p>
+<div class="q" id="qs"></div>
+<div class="flag ver" id="q2" hidden></div>
+</div></section>
+
+<section class="band" id="recht"><div class="wrap">
+<h2>Steuer- und Rechtsvorgaben warten auf die Fachleute (Teile 8.2–8.4) <span class="pill ver">wartet auf Prüfung</span></h2>
+<div id="riskFlags"></div>
+<h3>Umsatzsteuer je Gruppe (nur wenn Q1 = Nein)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Gruppe</th><th>Positionen</th><th>Vorschlag</th><th>Frage an die Fachleute</th><th>Fundstelle</th></tr></thead><tbody id="vat"></tbody></table></div>
+<h3>Prüfung der Pflichtangaben vor der ersten Rechnung</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Feld in der App</th><th>Warum</th><th>Prüfung</th></tr></thead><tbody id="mand"></tbody></table></div>
+<h3>Weitere Rechtsfragen</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Thema</th><th>Frage</th><th>Fundstelle</th></tr></thead><tbody id="legal"></tbody></table></div>
+</div></section>
+
+<section class="band" id="texte"><div class="wrap">
+<h2 id="tbTitle"></h2>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Where</th><th>Text</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section class="band" id="katalog"><div class="wrap">
+<h2>Der Katalog ist gefüllt, die Preise bleiben leer (Teile 4, 2, 5, 3)</h2>
+<p>So sähe der Katalog aus, nachdem das Paket mit Ihren Antworten oben geladen wurde. Preise sind im Paket immer leer: „– fehlt –“.</p>
+<div id="catFlags"></div>
+<div id="cat"></div>
+<h3 id="ptTitle"></h3>
+<p class="note" id="ptNote"></p>
+<p><button class="tg" id="ptBtn" aria-pressed="false">Übungspreise zeigen</button></p>
+<div class="scroll"><table class="pt" id="pt"></table></div>
+<h3>Einheiten (Teil 2)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Einheit</th><th>Kurz</th><th>Hinweis</th></tr></thead><tbody id="units"></tbody></table></div>
+</div></section>
+
+<section class="band" id="belege"><div class="wrap">
+<h2>Belege, Kunden und Identität (Teile 6, 9, 1)</h2>
+<div class="grid" id="kv"></div>
+</div></section>
+
+<section class="band" id="anleitungen"><div class="wrap">
+<h2 id="gTitle"></h2>
+<div id="gFlags"></div>
+<div class="grid" id="guides"></div>
+<h3>Testfälle</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Schritte</th><th>Erwartet</th></tr></thead><tbody id="tc"></tbody></table></div>
+<h3>Checklisten</h3>
+<div class="grid" id="checks"></div>
+</div></section>
+
+<section class="band" id="wissen"><div class="wrap">
+<h2>Geschichte, Glossar, FAQ und Grenzen gehören zum Paket (Teile 14–16)</h2>
+<h3 id="storyTitle"></h3>
+<blockquote class="de" id="story"></blockquote>
+<h3>Glossar</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Begriff</th><th>Erklärung</th><th>Status</th></tr></thead><tbody id="glos"></tbody></table></div>
+<div class="grid" style="margin-top:16px">
+<div class="card"><h3>FAQ</h3><p class="note">Die Antworten werden nach der Prüfung durch die Fachleute geschrieben; bis dahin steht überall „Fragen Sie Ihre Steuerberatung.“</p><ul id="faq"></ul></div>
+<div class="card"><h3>Was die App nicht ist</h3><ul class="de" id="limits"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="uebung"><div class="wrap">
+<h2 id="uTitle"></h2>
+<p>Nur auf Wunsch geladen und mit „Übungsdaten löschen“ wieder entfernt (TEST-Kunden und TEST-Produkte). Die Preise sind erfunden und nur für Anleitungen und Tests gedacht.</p>
+<div class="grid">
+<div class="card"><h3>Kunden</h3><ul id="pcust"></ul></div>
+<div class="card"><h3>Weitere Übungspreise</h3><ul id="extra"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="offen"><div class="wrap">
+<h2 id="oTitle"></h2>
+<div class="grid">
+<div class="card"><h3>Entscheidungen für Claas</h3><ol id="dec"></ol></div>
+<div class="card"><h3>App-Lücken</h3><ul id="gaps"></ul><p class="note">Für die Haupt-App gelistet in docs/handover-branchenpakete.md.</p></div>
+<div class="card"><h3>Entschieden</h3><ul id="done"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="pruefliste"><div class="wrap">
+<div class="expert-only"><p class="note" id="exHead"></p></div>
+<h2>Prüfliste für die Fachleute</h2>
+<p>Bitte prüfen Sie diese Punkte anhand der Primärquellen. Die App schlägt erst nach Ihrer Antwort einen Wert oder Text vor. Paragrafen sind Hinweise, wo zu prüfen ist, keine zitierten Rechtsaussagen.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Nr.</th><th>Frage</th><th>Fundstelle (Hinweis)</th><th>Antwort / geprüft von, am</th></tr></thead><tbody id="ex"></tbody></table></div>
+<p class="note" id="exNote"></p>
+</div></section>
+
+<script>
+{
+const PKG={"id":"P2","short":"Handwerk","name":"Handwerk (Elektro, Maler & Co.)","date":"09.12.2026","ver":1,"basis":"P2-Spezifikation v1, App 0.9.10 (Build 723)","lede":"Was das Paket einem Handwerksbetrieb mitbringt – so, wie Nutzer es bekommen – und was noch auf die Fachleute oder die Haupt-App wartet. Spezifikation v1, geprüft gegen App 0.9.10. Abschlags- und Schlussrechnungen (H1) fehlen in der App und blockieren die Veröffentlichung. Alle Preise sind mit Absicht leer.","parts":[["Identität","prov"],["Einheiten","ok"],["Preistabelle","prov"],["Positionen","prov"],["Warengruppen","ok"],["Belege","gap"],["Textbausteine","ver"],["Steuer & Recht","ver"],["Kunden","ok"],["Module","prov"],["Anleitungen","gap"],["Testfälle","gap"],["Dashboard","prov"],["Geschichte","ok"],["Glossar","ver"],["FAQ","ver"],["Übungsdaten","ok"]],"questions":[{"id":"Q1","q":"Sind Sie Kleinunternehmer nach § 19 UStG?","opts":[["ja","Ja"],["nein","Nein",1]],"note":"In der App gibt es keine Vorgabe: Nutzer müssen antworten. Hier mit „Nein“ gezeigt – Handwerksbetriebe mit Angestellten sind selten Kleinunternehmer."},{"id":"Q3","q":"Welches Gewerk?","opts":[["elektro","Elektro"],["maler","Maler & Lackierer",1],["shk","Sanitär/Heizung"],["tischler","Tischler"],["fliesen","Fliesen"],["anderes","anderes"]],"note":"Für Sanitär/Heizung, Tischler und Fliesen gibt es noch keine Positionsliste (Entscheidung 3)."},{"id":"Q4","q":"Arbeiten Sie als Subunternehmer für andere Baufirmen?","opts":[["ja","Ja"],["nein","Nein",1]]},{"id":"Q5","q":"Haben Sie Privatkunden (Hausbesitzer, Mieter)?","opts":[["ja","Ja",1],["nein","Nein"]]},{"id":"Q6","q":"Wie berechnen Sie die Anfahrt?","opts":[["pauschal","pauschal",1],["zonen","nach Zonen"],["keine","gar nicht"]]}],"q2":"\u003cb>Q2 erscheint:\u003c/b> „Bitte prüfen Sie die vorgeschlagenen Steuersätze.“ Das Paket schlägt 19 % für Arbeitszeit, Material, Anfahrt, Entsorgung und Fremdleistung vor (Frage 1 an die Fachleute, geringes Risiko). Photovoltaik zeigt „– bitte prüfen –“ (0 %? Frage 7).","riskFlags":[["gap","\u003cb>H1 blockiert die Veröffentlichung:\u003c/b> 0.9.10 hat keine Abschlagsrechnung und keine Schlussrechnung, die Abschläge abzieht. Anleitung P2-03 und Testfall P2-TC2 warten darauf."],["ver","\u003cb>§ 13b geht heute schon\u003c/b> mit dem Steuersatz „Reverse Charge“ und dem gedruckten Hinweis (H5). Offen ist nur die Prüfung: Wann zählen Maler- oder Elektroarbeiten als Bauleistung, und wie lautet der Hinweis?"]],"vatProposal":{"V1":"19 %","V2":"19 %","V3":"19 %","V5":"19 %"},"vat":[["V1 Arbeitszeit","Meister, Geselle, Helfer; Pauschalleistungen","19 %","bestätigen","§ 12 Abs. 1 UStG"],["V2 Material","Kleinmaterial, Material laut Aufstellung","19 %","bestätigen","§ 12 Abs. 1 UStG"],["V3 Anfahrt, Entsorgung","Anfahrtspauschale, Zonen, Entsorgung","19 %","bestätigen","—"],["V4 Bauleistung an Bauunternehmer","alle Positionen einer solchen Rechnung","Reverse Charge (keine USt., Hinweis)","Voraussetzungen beim Kunden (Nachweis USt 1 TG)? Zählen Maler- und Elektroarbeiten im Bestand dazu?","§ 13b Abs. 2 Nr. 4, Abs. 5 UStG"],["V5 Fremdleistung","weiterberechnete Arbeit von Subunternehmern","19 %","bestätigen","—"],["V6 Photovoltaik (Elektro)","Module und Installation, Wohngebäude","– bitte prüfen –","0 % seit 1.1.2023? Voraussetzungen, Hinweistext","§ 12 Abs. 3 UStG"]],"mandatory":[["Firmenname, Anschrift","Name und Anschrift des Ausstellers","nicht leer"],["Steuernummer oder USt-IdNr.","Steuernummer des Ausstellers","mindestens eine"],["Leistungsdatum (Leistungszeitraum nach H3)","Zeitpunkt der Arbeit","bis H3 lehren die Anleitungen „= letzter Arbeitstag“"],["Bankverbindung","Überweisung ist die Vorgabe (§ 35a)","nur Warnung"],["Privatkunde + Arbeiten am Grundstück","Rechnung binnen sechs Monaten, Aufbewahrungshinweis","Erinnerung? (L4)"]],"legal":[["L1 § 13b","siehe V4; Wortlaut des Hinweises","§ 13b, § 14a Abs. 5 UStG"],["L2 Abschlag/Schluss","Wie zeigt die Schlussrechnung die abgezogenen Abschläge und ihre Umsatzsteuer? Grundlage für Abschläge","§ 14 Abs. 5 UStG; § 632a BGB"],["L3 § 35a Arbeitskosten","Was muss auf der Rechnung stehen? Schadet Barzahlung?","§ 35a EStG, BMF-Schreiben"],["L4 Privatkunden, Grundstück","Sechs-Monats-Frist; Wortlaut des Hinweises auf die zweijährige Aufbewahrung","§ 14 Abs. 2 Nr. 1, Abs. 4 Nr. 9 UStG"],["L5 Bauabzugsteuer","15 % Einbehalt ohne Freistellungsbescheinigung – Text auf der Rechnung?","§§ 48, 48b EStG"],["L6 Kostenvoranschlag","Unterschied zum Angebot; wie weit darf die Rechnung darüber liegen?","§ 649 BGB"],["L7 E-Rechnung","Ab wann für Handwerksbetriebe mit Umsatzsteuer? Kleinunternehmer ausgenommen?","§ 14 UStG, BMF-Schreiben"],["L8 Hinweis § 19","Wortlaut nach der Reform 2025","§ 19 UStG, § 34a UStDV"],["L9 Abrechnungstakt","„je angefangene 15 Minuten“ zulässig?","BGB, AGB-Recht"],["L10 Photovoltaik 0 %","siehe V6","§ 12 Abs. 3 UStG"]],"tbTitle":"Textbausteine: acht sind frei formuliert, sechs brauchen die Fachleute (Teil 7)","tb":[["TB-01","Einleitung Rechnung","Für die ausgeführten Arbeiten erlauben wir uns zu berechnen:","ok"],["TB-02","Einleitung Angebot","Gerne bieten wir Ihnen die folgenden Arbeiten an:","ok"],["TB-03","Angebot, Gültigkeit","Dieses Angebot gilt 30 Tage ab Datum.","ok"],["TB-04","Zahlung","Zahlbar innerhalb von {Tage} Tagen ohne Abzug.","ok"],["TB-05","Skonto (optional)","Bei Zahlung innerhalb von 7 Tagen gewähren wir 2 % Skonto.","ok"],["TB-06","Leistungszeitraum","Leistungszeitraum: {von} bis {bis}","gap"],["TB-07","§ 35a (Privatkunden)","In diesem Rechnungsbetrag sind Arbeits- und Fahrtkosten von {Betrag} € (inkl. USt.) enthalten.","ver"],["TB-08","Aufbewahrung (Privatkunden)","Sie sind gesetzlich verpflichtet, diese Rechnung zwei Jahre lang aufzubewahren.","ver"],["TB-09","§ 13b (druckt die App)","Steuerschuldnerschaft des Leistungsempfängers (§13b UStG).","ver"],["TB-10","Freistellung (optional)","Eine Freistellungsbescheinigung nach § 48b EStG liegt Ihnen vor.","ver"],["TB-11","Abschlagsrechnung","{n}. Abschlagsrechnung für {Bauvorhaben}, Leistungsstand {Datum}","gap"],["TB-12","Schlussrechnung","Schlussrechnung für {Bauvorhaben}. Bereits gezahlte Abschläge sind abgezogen.","ver"],["TB-13","Hinweis § 19","Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.","ver"],["TB-14","Schlusstext","Vielen Dank für Ihren Auftrag.","ok"]],"catFlags":[["prov","Positionslisten gibt es nur für Elektro und Maler. Sanitär/Heizung, Tischler und Fliesen bekommen die allgemeinen Positionen, bis jemand aus dem Gewerk ihre Liste schreibt (Entscheidung 3)."]],"items":[["Arbeitszeit (Preistabelle, 9 Einträge)","Stunde","Arbeitszeit","V1",null],["Anfahrtspauschale","pauschal","Anfahrt","V3",["Q6","pauschal"]],["Anfahrt Zone 1","pauschal","Anfahrt","V3",["Q6","zonen"]],["Anfahrt Zone 2","pauschal","Anfahrt","V3",["Q6","zonen"]],["Anfahrt Zone 3","pauschal","Anfahrt","V3",["Q6","zonen"]],["Kleinmaterial","pauschal","Material","V2",null],["Material laut Aufstellung","pauschal","Material","V2",null],["Entsorgung","pauschal","Entsorgung","V3",null],["Fremdleistung","pauschal","Fremdleistung","V5",null],["Steckdose setzen","Stück","Elektroinstallation","V1",["Q3","elektro"]],["Schalter setzen","Stück","Elektroinstallation","V1",["Q3","elektro"]],["Leitung verlegen","m","Elektroinstallation","V1",["Q3","elektro"]],["Sicherungsautomat tauschen","Stück","Elektroinstallation","V1",["Q3","elektro"]],["FI-Schutzschalter einbauen","Stück","Elektroinstallation","V1",["Q3","elektro"]],["Leuchte montieren","Stück","Elektroinstallation","V1",["Q3","elektro"]],["E-Check / Prüfung nach DGUV V3","pauschal","Elektroinstallation","V1",["Q3","elektro"]],["Photovoltaik-Anlage (erst nach Prüfung)","pauschal","Elektroinstallation","V6",["Q3","elektro"]],["Wand streichen","m²","Malerarbeiten","V1",["Q3","maler"]],["Decke streichen","m²","Malerarbeiten","V1",["Q3","maler"]],["Abkleben/Abdecken","m","Malerarbeiten","V1",["Q3","maler"]],["Spachteln","m²","Malerarbeiten","V1",["Q3","maler"]],["Tapezieren","m²","Malerarbeiten","V1",["Q3","maler"]],["Lackieren Tür","Stück","Malerarbeiten","V1",["Q3","maler"]],["Fassade streichen","m²","Malerarbeiten","V1",["Q3","maler"]]],"priceTable":{"title":"Preistabelle „Arbeitszeit“: Tätigkeit × Zeit, Einheit Stunde","note":"Zwei Merkmale, 9 Einträge, Warengruppe Arbeitszeit. Gewerkpositionen (Wand streichen …) sind Einzeleinträge. Ob „Auszubildender“ eine vierte Zeile wird, ist Entscheidung 5. Teil 3 wartet auf die Entscheidung zur Preistabelle.","rowHead":"Tätigkeit","rows":["Meister","Geselle","Helfer"],"cols":["normal","Überstunden","Wochenende/Feiertag"],"prices":[[65,80,95],[52,65,78],[38,48,57]]},"units":[["Stunde","Std.","Vorgabe für Arbeitszeit"],["Stück","Stück","Steckdosen, Schalter, Türen"],["m","m","Leitungen, Abkleben"],["m²","m²","Streichen, Spachteln"],["pauschal","pauschal","Anfahrt, Kleinmaterial, Entsorgung"],["Tag","Tag","selten"],["km","km","nur bei Anfahrt nach km – nicht vorgeschlagen"]],"cards":[{"t":"Belege (6)","s":"gap","rows":[["Angebot","an, an erster Stelle (vorhanden)"],["Rechnung, Stornorechnung","an"],["Abschlags-/Schlussrechnung","an, sobald H1 da ist"],["Auftrag","optional; Lieferschein ausgeblendet"],["Wiederkehrend","ausgeblendet (Wartungsverträge später)"],["Layout","Vollständiges Layout"],["E-Rechnung","an für Geschäftskunden (vorhanden)"]]},{"t":"Kunden (9)","s":"ok","rows":[["Steuerstatus neu","Privatperson (Inland)"],["Zahlungsart","Überweisung (Barzahlung kann den Abzug nach § 35a kosten, L3)"],["Zahlungsziel","14 Tage"],["Merkmal § 13b","„Bauleistender Unternehmer“ (neu, H5)",["Q4","ja"]],["Betont","Baustellenadresse (= abweichende Lieferadresse), E-Mail"]]},{"t":"Identität (1)","s":"prov","rows":[["ID","\u003cspan style=\"overflow-wrap:anywhere\">de.coors.kontor.paket.handwerk\u003c/span>"],["Name","Handwerk (Elektro, Maler &amp; Co.) – Entscheidung 1"],["Kurz","\u003cspan class=\"de\">„Für Handwerksbetriebe: Angebot, Rechnung, Abschläge, Arbeitskosten für Privatkunden und § 13b.“\u003c/span>"],["Gruppe, Version","G02 · 1.0.0"],["Rechtsstand, Prüfnachweis","wie P1"]]}],"gTitle":"Fünf Anleitungen: zwei heute aufnehmbar, drei warten auf die App (Teile 11, 12)","gFlags":[["prov","Bezeichnungen aus 0.9.10, soweit bekannt; geprüft, wenn eine Anleitung als Screenshot-Test aufgenommen wird."]],"guides":[["P2-01","Angebot schreiben und in Rechnung umwandeln","ok","heute aufnehmbar (Angebote vorhanden)",["Angebote → Neues Angebot.","Kunde wählen (TEST Familie Sommer).","Aus Katalog: „Wand streichen“ 42 m², „Arbeitszeit Geselle, normal“ 6 Std., Anfahrtspauschale, Kleinmaterial.","Angebot speichern, als PDF senden.","Kunde sagt zu → Angebot öffnen → „In Rechnung umwandeln“.","Leistungsdatum setzen, Mengen nach Aufmaß anpassen.","Rechnung abschließen."]],["P2-02","Arbeitskosten für Privatkunden ausweisen","gap","getrennte Positionen heute; gedruckter Hinweis braucht H2, automatischer Betrag H4",["Rechnung an Privatkunden: Arbeitszeit, Anfahrt und Material als eigene Positionen.","Warengruppen prüfen (Arbeitszeit / Material).","Hinweis „Enthaltene Arbeitskosten“ wählen – Betrag kommt von der App (H2/H4).","Zahlungsart Überweisung.","Abschließen."]],["P2-03","Abschlagsrechnung und Schlussrechnung","gap","blockiert durch H1",["Auftrag/Angebot mit Gesamtsumme.","1. Abschlag über 2.000 € netto.","Kunde zahlt.","Arbeiten fertig → Schlussrechnung: alle Leistungen, Abschläge mit USt. abgezogen.","Restbetrag offen."]],["P2-04","Rechnung mit § 13b an einen Bauunternehmer","ver","geht heute mit „Reverse Charge“; Voraussetzungen und Wortlaut: Fachleute",["Kunde TEST Bau GmbH (Unternehmen Inland).","Positionen; Steuersatz je Position „Reverse Charge (§13b)“.","Vorschau: keine USt., Hinweis „Steuerschuldnerschaft des Leistungsempfängers“.","Abschließen, als E-Rechnung senden."]],["P2-05","Stundenzettel abrechnen","ok","heute aufnehmbar mit einem Leistungsdatum; Zeitraum nach H3",["Stundenzettel der Woche (Papier) bereitlegen.","Neue Rechnung, je Person und Satz eine Position aus der Preistabelle.","Menge = Stunden laut Zettel.","Leistungsdatum = letzter Arbeitstag (später Leistungszeitraum).","Abschließen."]]],"tc":[["P2-TC1","Familie Sommer: Wand streichen 42 m² × 9,50 = 399,00; Geselle 6 Std. × 52,00 = 312,00; Anfahrt 35,00; Kleinmaterial 15,00","Netto 761,00 · USt. 144,59 · Brutto 905,59; Rechnungspositionen = Angebotspositionen"],["P2-TC2","nach H1: Auftrag 5.000,00 netto; 1. Abschlag 2.000,00 netto","Abschlag 2.380,00 brutto. Schluss: 5.000,00 + 950,00 − 2.000,00 − 380,00 = 3.570,00 offen"],["P2-TC3","TEST Bau GmbH: Geselle 16 Std. × 52,00 = 832,00; Meister 4 Std. × 65,00 = 260,00; Material 410,00","1.502,00 €, keine USt., Hinweis § 13b gedruckt, E-Rechnung Kategorie AE"]],"checks":[["Vor dem Angebot",["Privat oder Firma?","Bauunternehmer → § 13b prüfen","Baustellenadresse erfassen"]],["Bei Auftragsende",["Aufmaß vollständig","Alle Abschläge erfasst","Schlussrechnung zieht alle ab"]],["Privatkunde",["Arbeitskosten getrennt","Zahlung per Überweisung","Aufbewahrungshinweis"]]],"storyTitle":"So arbeitet ein Handwerksbetrieb mit der App","story":"Familie Sommer will das Bad streichen und zwei Steckdosen versetzen lassen. Sie schreiben vor Ort das Angebot auf dem Tablet und schicken es als PDF. Nach der Zusage wandeln Sie es mit einem Tipp in die Rechnung um und passen nur die Mengen nach Aufmaß an. Arbeitszeit und Material stehen getrennt, damit die Familie die Arbeitskosten bei der Steuer angeben kann. Für die Bau GmbH arbeiten Sie als Subunternehmer: Dort steht keine Umsatzsteuer auf der Rechnung, sondern der Hinweis, dass der Kunde sie schuldet.","glossary":[["Angebot","Ihr verbindlicher Preis für eine beschriebene Arbeit. Nach der Zusage wird daraus die Rechnung.","ok"],["Kostenvoranschlag","Eine Schätzung der Kosten. Wie weit die Rechnung davon abweichen darf, siehe FAQ.","ver"],["Aufmaß","Die tatsächlich ausgeführten Mengen, vor Ort gemessen.","ok"],["Regiearbeit / Stundenlohnarbeit","Arbeit, die nach Stunden statt nach Menge abgerechnet wird.","ok"],["Abschlagsrechnung","Rechnung über einen Teil der Leistung, bevor der Auftrag fertig ist.","ok"],["Schlussrechnung","Rechnung über den ganzen Auftrag; bereits gezahlte Abschläge werden abgezogen.","ver"],["Leistungszeitraum","Von wann bis wann Sie gearbeitet haben.","ok"],["Nachtrag","Zusätzliche Arbeit, die im Angebot nicht enthalten war.","ok"],["Subunternehmer","Sie arbeiten im Auftrag einer anderen Firma für deren Kunden.","ok"],["§ 13b / Steuerschuldnerschaft des Leistungsempfängers","Bei Bauleistungen an bestimmte Bauunternehmen zahlt der Kunde die Umsatzsteuer ans Finanzamt, nicht Sie.","ver"],["Freistellungsbescheinigung","Bescheinigung des Finanzamts; damit behält der Kunde keine Bauabzugsteuer ein.","ver"],["Arbeitskosten nach § 35a","Den Arbeitsanteil einer Handwerkerrechnung können Privatkunden teilweise von der Steuer absetzen.","ver"]],"faq":["Wann gilt § 13b für mich?","Was muss für Privatkunden auf der Rechnung stehen?","Darf der Privatkunde bar zahlen?","Wie hoch dürfen Abschläge sein?","Darf die Rechnung den Kostenvoranschlag übersteigen?","Muss ich E-Rechnungen schreiben?","Darf ich je angefangene Viertelstunde abrechnen?"],"limits":["keine Kalkulationssoftware (keine Materiallisten-Kalkulation)","kein Bautagebuch (Baustellendoku kommt später)","keine Lohnabrechnung","keine Zeiterfassung ohne das Modul Zeiten & Projekte"],"uTitle":"Übungsdaten zeigen in den Anleitungen echte Summen (Teil 17)","practiceCustomers":["TEST Familie Sommer – privat","TEST Bau GmbH – Unternehmen, bauleistend (§ 13b)","TEST Hausverwaltung Ost GmbH – Unternehmen, E-Rechnung"],"practicePrices":["Anfahrtspauschale 35,00 €","Kleinmaterial 15,00 €; Entsorgung 25,00 €","Wand streichen 9,50 €/m²; Decke streichen 11,00 €/m²; Abkleben 2,20 €/m","Steckdose setzen 28,00 €; Leitung verlegen 12,00 €/m; Sicherungsautomat tauschen 45,00 €"],"oTitle":"Fünf Entscheidungen und sieben App-Lücken sind offen","decisions":["Name und Umfang: „Handwerk (Elektro, Maler & Co.)“ mit Gewerkslisten, gewählt in Q3?","Anfahrt: standardmäßig pauschal, Zonen als Möglichkeit (Mechanismus aus P1)?","Listen für Sanitär/Heizung, Tischler, Fliesen: mit jemandem aus dem Gewerk schreiben (wer?), oder nur Elektro und Maler ausliefern?","Liste für die Haupt-App (rechts): einverstanden?","Preistabelle Arbeitszeit: „Auszubildender“ aufnehmen?"],"gaps":["\u003cb>H1\u003c/b> Abschlags- und Schlussrechnung – blockiert die Veröffentlichung","\u003cb>H2\u003c/b> gedruckter Hinweis je Rechnung (mit P6)","\u003cb>H3\u003c/b> Leistungszeitraum von–bis (mit P6)","\u003cb>H4\u003c/b> automatische Arbeitskosten-Zeile aus der Warengruppe","\u003cb>H5\u003c/b> Kundenmerkmal „Bauleistender Unternehmer“ schlägt Reverse Charge vor","\u003cb>H8\u003c/b> Steuersatz 0 % (§ 12 Abs. 3) – erst nach Bestätigung der Fachleute","\u003cb>H9\u003c/b> prüfen, ob Skonto berechnet wird"],"decided":["Eigene Inhalte, keine gemeinsamen Einheiten oder Texte mit P1 (08.12.)","Einrichtungsfragen und Prüfnachweis wie für alle Pakete (08.12.)"],"expert":[["Regelsteuersatz 19 % für Arbeitszeit, Material, Anfahrt, Entsorgung im Handwerk – Ausnahmen?","§ 12 UStG"],["§ 13b bei Bauleistungen: Voraussetzungen beim Kunden, Nachweis (USt 1 TG), zählen Maler- und Elektroarbeiten im Bestand dazu? Wortlaut des Hinweises","§ 13b Abs. 2 Nr. 4, Abs. 5; § 14a Abs. 5 UStG"],["Abschlags- und Schlussrechnung: Pflichtangaben, Abzug der Abschläge samt Umsatzsteuer","§ 14 Abs. 5 UStG; § 632a BGB"],["§ 35a EStG: Was muss auf der Rechnung stehen (Arbeits- und Fahrtkosten getrennt, inkl. USt.)? Ist Barzahlung schädlich? Wortlaut des Hinweises","§ 35a EStG, BMF-Schreiben"],["Privatkunden, Leistungen im Zusammenhang mit einem Grundstück: Rechnung binnen sechs Monaten; Wortlaut des Aufbewahrungshinweises","§ 14 Abs. 2 Nr. 1, Abs. 4 Nr. 9 UStG"],["Bauabzugsteuer und Freistellungsbescheinigung: Hinweis auf der Rechnung sinnvoll oder nötig?","§§ 48, 48b EStG"],["Photovoltaik: 0 % für Lieferung und Installation, Voraussetzungen und Hinweis","§ 12 Abs. 3 UStG"],["Kostenvoranschlag und Angebot: Unterschied; zulässige Überschreitung","§ 649 BGB"],["E-Rechnung an Geschäftskunden: ab wann Pflicht für Handwerksbetriebe mit Umsatzsteuer; Kleinunternehmer ausgenommen?","§ 14 UStG, BMF-Schreiben"],["Hinweis bei Kleinunternehmern nach der Reform 2025","§ 19 UStG, § 34a UStDV"],["Abrechnung „je angefangene 15 Minuten“ zulässig?","BGB, AGB-Recht"]],"expertNote":"Hintergrund: Die meisten Handwerksbetriebe berechnen Umsatzsteuer. Die wichtigsten Vorschläge des Pakets sind deshalb § 13b, die Arbeitskosten für Privatkunden und die Abschlagsrechnung.","shipset":"P2-01 bis P2-05","ucNote":"Übungspreise, Umsatzsteuer 19 %, Kleinunternehmer aus. P2-10 (Zahlungserinnerung) läuft genau wie P6-05 und wird hier nicht wiederholt.","uc":[{"id":"P2-01","t":"Angebot schreiben und in Rechnung umwandeln","en":"Quote, then convert to invoice","set":"Ship","st":"ok","needs":"— (Angebote gibt es in 0.9.10)","goal":"Das Angebot einmal vor Ort schreiben und ohne Abtippen in die Rechnung verwandeln.","trig":"Ein Privatkunde bittet um ein Angebot.","pre":["Paket P2 geladen, Übungspreise oder eigene Preise eingetragen."],"n":[["1",0,0,"start","K","Familie Sommer fragt nach einem Angebot"],["2",1,0,"task","S","Vor Ort aufmessen: Wandfläche, Steckdosen"],["3",2,0,"task","S","Angebote → Neues Angebot, Kunde wählen"],["4",3,0,"task","S","Aus Katalog: Wand streichen 42 m², Geselle 6 Std., Anfahrt, Kleinmaterial"],["5",4,0,"task","S","Angebot speichern, als PDF senden"],["6",5,0,"dec","K","Sagt der Kunde zu?"],["6a",5,1,"end","S","Angebot bleibt offen: nachfassen oder als abgelehnt markieren"],["7",6,0,"task","S","Angebot öffnen → In Rechnung umwandeln"],["8",7,0,"task","S","Mengen nach Aufmaß anpassen, Leistungsdatum setzen","gap"],["9",8,0,"task","S","Rechnung abschließen"],["10",9,0,"end","A","Rechnung mit den Positionen des Angebots"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6"],["6","7","ja"],["6","6a","nein"],["7","8"],["8","9"],["9","10"]],"res":"Testfall P2-TC1: 399,00 + 312,00 + 35,00 + 15,00 = 761,00 netto, 144,59 USt., 905,59 brutto. Die Rechnungspositionen sind die Angebotspositionen.","var":["Der Kunde will Änderungen: Angebot ändern und vor dem Umwandeln erneut senden.","Zusätzliche Arbeit (Nachtrag): Positionen vor dem Abschließen in der Rechnung ergänzen."],"open":[["gap","H3: Ein Auftrag über mehrere Tage braucht einen Leistungszeitraum; heute gibt es ein Leistungsdatum (den letzten Arbeitstag)."]]},{"id":"P2-02","t":"Arbeitskosten für Privatkunden ausweisen","en":"Show labour costs for private customers","set":"Ship","st":"gap","needs":"H2 gedruckter Hinweis je Rechnung, H4 automatischer Betrag; Fragen 4, 5 an die Fachleute","goal":"Der Privatkunde kann den Arbeitsanteil der Rechnung in der Steuererklärung angeben.","trig":"Arbeiten an Haus oder Wohnung eines Privatkunden sind fertig.","pre":["Positionen haben die Warengruppen Arbeitszeit, Anfahrt, Material."],"n":[["1",0,0,"start","K","Privatkunde, Arbeiten an Haus oder Wohnung"],["2",1,0,"task","S","Neue Rechnung, Kunde: Privatperson"],["3",2,0,"task","S","Arbeitszeit, Anfahrt und Material als eigene Positionen"],["4",3,0,"task","A","Warengruppen: Arbeitszeit und Anfahrt = Arbeitskosten, Material nicht"],["5",4,0,"dec","K","Will der Kunde die Arbeitskosten absetzen?"],["5a",4,1,"task","S","Ohne Hinweis weiter"],["6",5,0,"task","A","Hinweis „Enthaltene Arbeitskosten: … €“ aus den Warengruppen","gap"],["7",6,0,"task","S","Zahlungsart: Überweisung (nicht bar)","ver"],["8",7,0,"task","S","Aufbewahrungshinweis wählen, abschließen","gap"],["9",8,0,"end","K","Rechnung mit getrennt ausgewiesenen Arbeitskosten"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6","ja"],["5","5a","nein"],["5a","7"],["6","7"],["7","8"],["8","9"]],"res":"Mit TC1: Arbeitsanteil Geselle 312,00 + Anfahrt 35,00 = 347,00 netto, 412,93 € inkl. USt., als eine Zeile gedruckt.","var":["Heute, ohne H2/H4: Die Positionen sind getrennt, der Kunde rechnet selbst zusammen; kein gedruckter Hinweis."],"open":[["gap","H2 gedruckter Hinweis je Rechnung und H4 automatischer Betrag aus der Warengruppe (Liste für die Haupt-App)."],["ver","Was genau muss ausgewiesen werden, und kostet Barzahlung den Abzug? Frage 4. Aufbewahrungshinweis: Frage 5."]]},{"id":"P2-03","t":"Abschlagsrechnung und Schlussrechnung","en":"Partial and final invoices","set":"Ship","st":"gap","needs":"H1 Abschlags-/Schlussrechnung (blockiert die Veröffentlichung); Frage 3 an die Fachleute","goal":"Während eines langen Auftrags Geld bekommen und am Ende jeden Abschlag richtig abziehen.","trig":"Ein größerer Auftrag (hier 5.000 € netto) läuft über Wochen.","pre":["Angebot angenommen (P2-01)."],"n":[["1",0,0,"start","K","Auftrag über 5.000 € netto erteilt"],["2",1,0,"task","S","Aus dem Auftrag: 1. Abschlagsrechnung über 2.000 € netto","gap"],["3",2,0,"task","A","Abschlag 2.380,00 € brutto, eigene Nummer","gap"],["4",3,0,"task","K","Zahlt den Abschlag"],["5",4,0,"task","S","+ Zahlung erfassen"],["6",5,0,"dec","S","Arbeiten fertig?"],["6a",5,1,"task","S","Nächsten Abschlag stellen","gap"],["7",6,0,"task","S","Schlussrechnung: alle Leistungen, Abschläge mit USt. abgezogen","gap"],["8",7,0,"task","A","5.000 + 950 − 2.000 − 380 = 3.570,00 € offen","gap"],["9",8,0,"end","K","Zahlt den Rest"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6"],["6","7","ja"],["6","6a","nein"],["6a","4"],["7","8"],["8","9"]],"res":"Testfall P2-TC2: Abschlag 2.380,00 € brutto; Schlussrechnung 3.570,00 € offen.","var":["Mehrere Abschläge: Jeder wird in der Schlussrechnung mit seiner eigenen Umsatzsteuer abgezogen.","Der Kunde zahlt weniger als den Abschlag: Der Rest bleibt auf dieser Rechnung offen."],"open":[["gap","H1: Abschlags- und Schlussrechnungen gibt es in 0.9.10 nicht. Ohne sie wird P2 nicht veröffentlicht."],["ver","Wie zeigt die Schlussrechnung die abgezogenen Zahlungen und ihre Umsatzsteuer? Frage 3."]]},{"id":"P2-04","t":"Rechnung mit § 13b an einen Bauunternehmer","en":"Reverse charge for construction (§ 13b)","set":"Ship","st":"ver","needs":"Frage 2 an die Fachleute; Kundenmerkmal H5 später","goal":"Eine Rechnung ohne Umsatzsteuer, mit dem Hinweis, dass der Kunde sie schuldet.","trig":"Sie arbeiten als Subunternehmer für eine Baufirma.","pre":["Kunde TEST Bau GmbH, Unternehmen (Inland)."],"n":[["1",0,0,"start","K","TEST Bau GmbH beauftragt Sie als Subunternehmer"],["2",1,0,"dec","S","Erbringt der Kunde selbst Bauleistungen (Nachweis)?","ver"],["2a",1,1,"end","S","Normale Rechnung mit 19 %"],["3",2,0,"task","S","Kunde wählen (später Merkmal „Bauleistender Unternehmer“)","gap"],["4",3,0,"task","S","Positionen; Steuersatz je Position „Reverse Charge (§13b)“"],["5",4,0,"task","A","Vorschau: keine USt., Hinweis „Steuerschuldnerschaft des Leistungsempfängers“","ver"],["6",5,0,"task","S","Abschließen, als E-Rechnung senden"],["7",6,0,"end","K","Kunde führt die Umsatzsteuer selbst ab"]],"e":[["1","2"],["2","3","ja"],["2","2a","nein"],["3","4"],["4","5"],["5","6"],["6","7"]],"res":"Testfall P2-TC3: 832,00 + 260,00 + 410,00 = 1.502,00 €, keine USt., Hinweis § 13b gedruckt, E-Rechnung Kategorie AE.","var":["Derselbe Kunde, Arbeit ohne Bauleistung: normale Rechnung mit 19 %."],"open":[["ver","Wann zählen Maler- und Elektroarbeiten als Bauleistung, welcher Nachweis ist nötig, und wie lautet der Hinweis: Frage 2."],["gap","H5: Ein Kundenmerkmal würde den Satz für neue Positionen vorschlagen; heute wählt man ihn je Position."]]},{"id":"P2-05","t":"Stundenzettel abrechnen","en":"Bill the weekly time sheets","set":"Ship","st":"ok","needs":"— (Leistungszeitraum nach H3; automatisch mit Zeiten & Projekte)","goal":"Die Stundenzettel der Woche in eine Rechnung mit dem richtigen Satz je Person verwandeln.","trig":"Wochenende bei einem Auftrag nach Stunden.","pre":["Preistabelle Arbeitszeit hat Preise."],"n":[["1",0,0,"start","S","Stundenzettel der Woche liegen vor"],["2",1,0,"task","S","Neue Rechnung für den Kunden"],["3",2,0,"task","S","Je Person eine Position aus der Preistabelle (z. B. Geselle, normal)"],["4",3,0,"task","S","Menge = Stunden laut Zettel"],["5",4,0,"dec","S","Nur normale Arbeitszeit?"],["5a",4,1,"task","S","Weitere Position mit Satz „Überstunden“ oder „Wochenende“"],["6",5,0,"task","S","Leistungsdatum = letzter Arbeitstag (später Leistungszeitraum)","gap"],["7",6,0,"task","S","Abschließen"],["8",7,0,"end","A","Rechnung mit Stunden je Person und Satz"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6","ja"],["5","5a","nein"],["5a","6"],["6","7"],["7","8"]],"res":"Eine Position je Person und Satz; die Summen stimmen mit den Stundenzetteln überein.","var":["Mit dem Modul Zeiten & Projekte werden die Stunden automatisch übernommen."],"open":[["gap","H3 Leistungszeitraum."],["ver","Abrechnung „je angefangene 15 Minuten“: Frage 11."]]},{"id":"P2-06","t":"Kleinauftrag: Reparatur beim Privatkunden","en":"Small repair job","set":"Later","st":"ver","needs":"Frage 4 an die Fachleute (Barzahlung und § 35a)","goal":"Eine schnelle Rechnung für eine kleine Reparatur, gleich vor Ort.","trig":"Ein Kunde ruft an: Eine Steckdose ist defekt.","pre":["Kunde bekannt oder vor Ort angelegt."],"n":[["1",0,0,"start","K","Kunde ruft an: Steckdose defekt"],["2",1,0,"task","S","Vor Ort reparieren, Zeit notieren"],["3",2,0,"task","S","Neue Rechnung: Anfahrtspauschale, Geselle 0,5 Std., Kleinmaterial"],["4",3,0,"dec","K","Zahlung per Überweisung?"],["4a",3,1,"task","S","Bar: Hinweis, dass die Steuerermäßigung entfallen kann","ver"],["5",4,0,"task","S","Abschließen, per E-Mail senden oder ausdrucken"],["6",5,0,"end","A","Rechnung offen bis zum Zahlungseingang"]],"e":[["1","2"],["2","3"],["3","4"],["4","5","ja"],["4","4a","nein"],["4a","5"],["5","6"]],"res":"Eine fertige Rechnung in wenigen Minuten; Arbeit und Material stehen getrennt.","var":["Der Kunde zahlt bar: Zahlung sofort erfassen (wie P1-03)."],"open":[["ver","Schadet Barzahlung dem Abzug nach § 35a? Frage 4."]]},{"id":"P2-08","t":"E-Rechnung an die Hausverwaltung","en":"E-invoice to a property manager","set":"Later","st":"ok","needs":"— (E-Rechnung vorhanden; Fristen: Frage 9)","goal":"Ein Geschäftskunde bekommt eine Rechnung, die sein Programm lesen kann.","trig":"Eine Hausverwaltung beauftragt Malerarbeiten.","pre":["Kunde TEST Hausverwaltung Ost GmbH, Unternehmen (Inland), E-Mail für Rechnungen."],"n":[["1",0,0,"start","K","Hausverwaltung beauftragt Malerarbeiten"],["2",1,0,"task","S","Kunde: Unternehmen (Inland), E-Mail für Rechnungen"],["3",2,0,"task","S","Rechnung wie gewohnt, Baustellenadresse als abweichende Adresse"],["4",3,0,"task","S","Abschließen"],["5",4,0,"task","A","Vorschau: „Wird als E-Rechnung ausgegeben (ZUGFeRD, EN 16931)“"],["6",5,0,"task","S","Per E-Mail senden: PDF mit eingebetteter XML"],["7",6,0,"end","K","Hausverwaltung liest die Rechnung in ihr System ein"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6"],["6","7"]],"res":"Eine ZUGFeRD-Rechnung (PDF mit XML), für Menschen und Programme lesbar.","var":["Öffentlicher Auftraggeber mit Leitweg-ID: XRechnung (siehe P6-08)."],"open":[["ver","Ab wann müssen Handwerksbetriebe mit Umsatzsteuer E-Rechnungen ausstellen; Kleinunternehmer ausgenommen? Frage 9."]]}],"lang":"de"};
+const P=PKG,$=id=>document.getElementById(id),names={ok:'fertig',prov:'vorläufig',ver:'wartet auf Prüfung',gap:'App-Lücke'};
+const tr=r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+const pill=s=>`<span class="pill ${s}">${names[s]}</span>`;
+const flags=a=>(a||[]).map(([c,h])=>`<div class="flag ${c}">${h}</div>`).join('');
+$('h1').textContent=`Paket ${P.id} · ${P.name}`;$('lede').textContent=P.lede;
+const target={1:'belege',2:'katalog',3:'katalog',4:'katalog',5:'katalog',6:'belege',7:'texte',8:'recht',9:'belege',10:'offen',11:'anleitungen',12:'anleitungen',13:'offen',14:'wissen',15:'wissen',16:'wissen',17:'uebung'};
+const parts=P.parts.map((p,i)=>[i+1,p[0],p[1]]);
+$('pile').innerHTML=[parts.slice(0,6),parts.slice(6,12),parts.slice(12)].map(r=>'<div class="row">'+r.map(([n,t,s])=>`<a class="log ${s}" href="#${target[n]}" title="${n} ${t}">${n}<small>${t}</small></a>`).join('')+'</div>').join('');
+$('counts').innerHTML=['ok','ver','gap','prov'].map(s=>`<div class="count ${s}"><b>${parts.filter(p=>p[2]===s).length}</b><span>${names[s]}</span></div>`).join('');
+$('qs').innerHTML=P.questions.map(q=>`<div class="qc"><h4>${q.id} „${q.q}“</h4>`+q.opts.map(([v,l,d])=>`<label><input type="${q.multi?'checkbox':'radio'}" name="${q.id}" value="${v}"${d?' checked':''}> ${l}</label>`).join('')+(q.note?`<p class="note">${q.note}</p>`:'')+'</div>').join('');
+$('q2').innerHTML=P.q2;
+$('riskFlags').innerHTML=flags(P.riskFlags);
+$('vat').innerHTML=P.vat.map(tr).join('');$('mand').innerHTML=P.mandatory.map(tr).join('');$('legal').innerHTML=P.legal.map(tr).join('');
+$('tbTitle').textContent=P.tbTitle;
+$('tb').innerHTML=P.tb.map(([i,w,t,s])=>`<tr><td>${i}</td><td>${w}</td><td class="de">„${t}“</td><td><span class="pill ${s}">${s==='ok'?'frei':s==='ver'?'prüfen':'App-Lücke'}</span></td></tr>`).join('');
+$('catFlags').innerHTML=flags(P.catFlags);
+$('units').innerHTML=P.units.map(tr).join('');
+const pt=P.priceTable;$('ptTitle').innerHTML=pt.title+' '+pill('prov');$('ptNote').textContent=pt.note;
+const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const drawPT=()=>{const on=$('ptBtn').getAttribute('aria-pressed')==='true';
+$('pt').innerHTML='<thead><tr><th>'+pt.rowHead+'</th>'+pt.cols.map(d=>`<th>${d}</th>`).join('')+'</tr></thead><tbody>'+pt.rows.map((w,i)=>`<tr><td>${w}</td>`+pt.cols.map((d,j)=>on?`<td>${eur(pt.prices[i][j])}</td>`:'<td class="miss">– fehlt –</td>').join('')+'</tr>').join('')+'</tbody>';};
+$('ptBtn').addEventListener('click',()=>{const b=$('ptBtn');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');drawPT();});
+const ans=id=>[...document.querySelectorAll(`input[name="${id}"]:checked`)].map(e=>e.value);
+const ok=c=>!c||ans(c[0]).includes(c[1]);
+const render=()=>{const ku=ans('Q1')[0]==='ja';$('q2').hidden=ku;
+const shown=P.items.filter(i=>ok(i[4]));const groups=[...new Set(P.items.map(i=>i[2]))];
+$('cat').innerHTML='<div class="scroll"><table class="stack"><thead><tr><th>Bezeichnung</th><th>Einheit</th><th>Warengruppe</th><th>Preis</th><th>Steuer</th></tr></thead><tbody>'+
+groups.map(g=>shown.filter(i=>i[2]===g).map(i=>`<tr><td>${i[0]}</td><td>${i[1]}</td><td>${i[2]}</td><td class="miss">– fehlt –</td><td>${ku?'keine USt (§ 19)':(P.vatProposal[i[3]]?`${P.vatProposal[i[3]]} <span class="note">${i[3]}</span>`:`<span class="miss">– bitte prüfen –</span> <span class="note">${i[3]}</span>`)}</td></tr>`).join('')).join('')+
+'</tbody></table></div>'+`<p class="note">${shown.length} von ${P.items.length} Einträgen bei diesen Antworten angezeigt.</p>`;
+const val=v=>typeof v==='string'?v:(v[ans(v.by)[0]]??v.def);
+$('kv').innerHTML=P.cards.map(c=>`<div class="card"><h3>${c.t} ${pill(c.s)}</h3><table><tbody>`+c.rows.filter(r=>ok(r[2])).map(r=>`<tr><td>${r[0]}</td><td>${val(r[1])}</td></tr>`).join('')+'</tbody></table></div>').join('');};
+document.querySelectorAll('#qs input').forEach(e=>e.addEventListener('change',render));
+$('gTitle').textContent=P.gTitle;$('gFlags').innerHTML=flags(P.gFlags);
+$('guides').innerHTML=P.guides.map(([id,t,s,n,st])=>`<div class="card"><h3>${id} „${t}“</h3><p>${pill(s)} <span class="note">${n}</span></p><ol class="steps de">${st.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('');
+$('tc').innerHTML=P.tc.map(tr).join('');
+$('checks').innerHTML=P.checks.map(([t,l])=>`<div class="card"><h3 class="de">„${t}“</h3><ul class="de">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+$('storyTitle').textContent=P.storyTitle;$('story').textContent=P.story;
+$('glos').innerHTML=P.glossary.map(([b,e,s])=>`<tr><td><b>${b}</b></td><td class="de">${e}</td><td>${pill(s)}</td></tr>`).join('');
+$('faq').innerHTML=P.faq.map(x=>`<li class="de">${x}</li>`).join('');$('limits').innerHTML=P.limits.map(x=>`<li>${x}</li>`).join('');
+$('uTitle').innerHTML=P.uTitle;$('pcust').innerHTML=P.practiceCustomers.map(x=>`<li>${x}</li>`).join('');$('extra').innerHTML=P.practicePrices.map(x=>`<li>${x}</li>`).join('');
+$('oTitle').textContent=P.oTitle;$('dec').innerHTML=P.decisions.map(x=>`<li>${x}</li>`).join('');
+$('gaps').innerHTML=P.gaps.length?P.gaps.map(x=>`<li>${x}</li>`).join(''):'<li>keine – alle geschlossen</li>';$('done').innerHTML=P.decided.map(x=>`<li>${x}</li>`).join('');
+$('exHead').textContent=`KONTOR · Branchenpaket ${P.id} „${P.name}“ · Stand ${P.date}`;
+$('ex').innerHTML=P.expert.map(([q,f],i)=>`<tr><td>${i+1}</td><td>${q}</td><td>${f}</td><td></td></tr>`).join('');
+$('exNote').textContent=P.expertNote;
+drawPT();render();
+if(location.hash==='#expert')document.body.classList.add('expert');
+}
+</script>
+</body>
+</html>

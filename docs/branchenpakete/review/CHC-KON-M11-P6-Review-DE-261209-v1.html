@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paket P6 IT & Beratung – Übersicht</title>
+<meta name="claude:search" content="Review page for an industry package of an invoicing app. Shows the package parts as a stacked pile of logs coloured by status, a playable setup questionnaire, the item catalogue with units and product groups, the price table, text blocks, guides with numbered steps, glossary, FAQ, practice data and a printable checklist for tax experts. Like a product spec sheet or catalogue proof.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal review document, dense and calm, German package texts verbatim
+   IDEA the stacked Ster at the yard: every package part is one log, its end grain shows its status
+   PICTURE a pile of 17 log ends (rows 6/6/5), coloured rings by status, each one a link to its part
+   COLOUR white ground, near-black bark ink, ochre end grain; status: green ready, slate provisional, carmine verify, amber app gap
+   TYPE Archivo 800 for titles, Archivo 400/600 for text
+   LAYOUT laptop: title + counts left, pile right; then one column of sections with a section bar. Phone: title, pile, sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110d);--ink:light-dark(#1d1712,#efe7dc);--mute:light-dark(#6b5f53,#b5a796);--line:light-dark(#e6ddd2,#3a3029);--panel:light-dark(#faf6f0,#1f1913);--grain:light-dark(#e3b866,#b98a3c);--bark:light-dark(#6b4423,#8a5a31);--ok:#3f7d3a;--prov:#5d7186;--ver:#c1121f;--gap:#d98b00}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-top:.2em}
+h3{font-size:19px;margin-top:1.4em}
+p{max-width:70ch;margin:.4em 0 .8em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+.lede{font-size:17px;color:var(--mute)}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.count{border-left:4px solid var(--c);padding:4px 10px}
+.count b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.count span{font-size:14px;color:var(--mute)}
+.pile{display:flex;flex-direction:column-reverse;align-items:center;padding:10px 0 0}
+.row{display:flex;gap:4px;margin-top:-6px}
+.log{--s:clamp(46px,7.2vw,78px);width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;text-decoration:none;color:#2a1b0e;font-weight:800;font-size:clamp(13px,1.6vw,17px);background:radial-gradient(circle at 46% 44%,#f3d9a4 0 14%,var(--grain) 15% 26%,#f0cf8e 27% 38%,var(--grain) 39% 50%,#eac584 51% 62%,var(--grain) 63% 72%,var(--bark) 73% 100%);box-shadow:0 0 0 4px var(--c),0 6px 0 -1px color-mix(in srgb,var(--bark) 60%,#000);position:relative;transition:transform .15s}
+.log:hover,.log:focus-visible{transform:translateY(-4px);outline:none}
+.log small{position:absolute;bottom:-1.6em;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;opacity:0;transition:opacity .15s}
+.log:hover small,.log:focus-visible small{opacity:1}
+.ground{height:10px;width:min(100%,560px);background:color-mix(in srgb,var(--bark) 35%,transparent);border-radius:6px;margin:6px auto 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:14px;margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;padding:8px 12px;border-radius:20px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
+nav a:hover{background:var(--panel)}
+.scroll{overflow-x:auto}
+section{border-bottom:1px solid var(--line)}
+.pill{display:inline-block;padding:1px 9px;border-radius:12px;font-size:13px;font-weight:600;color:#fff;background:var(--c);white-space:nowrap;vertical-align:2px}
+.ok{--c:var(--ok)}.prov{--c:var(--prov)}.ver{--c:var(--ver)}.gap{--c:var(--gap)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.de{font-style:italic}
+.miss{color:var(--ver);font-weight:600;white-space:nowrap}
+.q{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(16em,1fr))}
+.qc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.qc h4{margin:0 0 8px;font-size:16px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;cursor:pointer}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--bark);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.card h3{margin-top:0}
+ol.steps{padding-left:1.4em;margin:.4em 0}
+ol.steps li{margin:.35em 0}
+.note{font-size:14px;color:var(--mute)}
+.flag{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.pt td,.pt th{text-align:right;white-space:nowrap}
+.pt td:first-child,.pt th:first-child{text-align:left}
+button.tg{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.tg[aria-pressed=true]{background:var(--bark);color:#fff;border-color:var(--bark)}
+blockquote{margin:0;padding:14px 18px;background:var(--panel);border-radius:10px;font-size:17px;max-width:75ch}
+.expert-only{display:none}
+@media(max-width:1000px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.log{transition:none}}
+body.expert .band:not(#pruefliste),body.expert nav{display:none}
+body.expert .expert-only{display:block}
+body.expert #ex td:last-child,body.expert #pruefliste th:last-child{width:32%}
+body.expert #ex td{padding-bottom:22px}
+@media print{nav{display:none}.log small{display:none}tr,.card{break-inside:avoid}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div>
+<h1 id="h1"></h1>
+<p class="lede" id="lede"></p>
+<div class="counts" id="counts"></div>
+</div>
+<div>
+<div class="pile" id="pile"></div>
+<div class="ground"></div>
+<div class="legend"><span class="ok"><i></i>fertig</span><span class="prov"><i></i>vorläufig</span><span class="ver"><i></i>wartet auf Prüfung</span><span class="gap"><i></i>App-Lücke</span></div>
+</div>
+</header>
+
+<nav><div class="scroll">
+<a href="#einrichtung">Einrichtung</a><a href="#recht">Steuer &amp; Recht</a><a href="#texte">Textbausteine</a><a href="#katalog">Katalog</a><a href="#belege">Belege, Kunden, Identität</a><a href="#anleitungen">Anleitungen</a><a href="#wissen">Wissen</a><a href="#uebung">Übungsdaten</a><a href="#offen">Offen</a><a href="#pruefliste">Prüfliste</a>
+</div></nav>
+
+<section class="band" id="einrichtung"><div class="wrap">
+<h2>Einrichtungsfragen bestimmen die Vorgaben (Teil 8)</h2>
+<p>Beantworten Sie die Fragen so, wie es eine Nutzerin oder ein Nutzer täte. Katalog, Steuerspalte und Kundenvorgaben weiter unten ändern sich mit Ihren Antworten.</p>
+<div class="q" id="qs"></div>
+<div class="flag ver" id="q2" hidden></div>
+</div></section>
+
+<section class="band" id="recht"><div class="wrap">
+<h2>Steuer- und Rechtsvorgaben warten auf die Fachleute (Teile 8.2–8.4) <span class="pill ver">wartet auf Prüfung</span></h2>
+<div id="riskFlags"></div>
+<h3>Umsatzsteuer je Gruppe (nur wenn Q1 = Nein)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Gruppe</th><th>Positionen</th><th>Vorschlag</th><th>Frage an die Fachleute</th><th>Fundstelle</th></tr></thead><tbody id="vat"></tbody></table></div>
+<h3>Prüfung der Pflichtangaben vor der ersten Rechnung</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Feld in der App</th><th>Warum</th><th>Prüfung</th></tr></thead><tbody id="mand"></tbody></table></div>
+<h3>Weitere Rechtsfragen</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Thema</th><th>Frage</th><th>Fundstelle</th></tr></thead><tbody id="legal"></tbody></table></div>
+</div></section>
+
+<section class="band" id="texte"><div class="wrap">
+<h2 id="tbTitle"></h2>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Where</th><th>Text</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section class="band" id="katalog"><div class="wrap">
+<h2>Der Katalog ist gefüllt, die Preise bleiben leer (Teile 4, 2, 5, 3)</h2>
+<p>So sähe der Katalog aus, nachdem das Paket mit Ihren Antworten oben geladen wurde. Preise sind im Paket immer leer: „– fehlt –“.</p>
+<div id="catFlags"></div>
+<div id="cat"></div>
+<h3 id="ptTitle"></h3>
+<p class="note" id="ptNote"></p>
+<p><button class="tg" id="ptBtn" aria-pressed="false">Übungspreise zeigen</button></p>
+<div class="scroll"><table class="pt" id="pt"></table></div>
+<h3>Einheiten (Teil 2)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Einheit</th><th>Kurz</th><th>Hinweis</th></tr></thead><tbody id="units"></tbody></table></div>
+</div></section>
+
+<section class="band" id="belege"><div class="wrap">
+<h2>Belege, Kunden und Identität (Teile 6, 9, 1)</h2>
+<div class="grid" id="kv"></div>
+</div></section>
+
+<section class="band" id="anleitungen"><div class="wrap">
+<h2 id="gTitle"></h2>
+<div id="gFlags"></div>
+<div class="grid" id="guides"></div>
+<h3>Testfälle</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Schritte</th><th>Erwartet</th></tr></thead><tbody id="tc"></tbody></table></div>
+<h3>Checklisten</h3>
+<div class="grid" id="checks"></div>
+</div></section>
+
+<section class="band" id="wissen"><div class="wrap">
+<h2>Geschichte, Glossar, FAQ und Grenzen gehören zum Paket (Teile 14–16)</h2>
+<h3 id="storyTitle"></h3>
+<blockquote class="de" id="story"></blockquote>
+<h3>Glossar</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Begriff</th><th>Erklärung</th><th>Status</th></tr></thead><tbody id="glos"></tbody></table></div>
+<div class="grid" style="margin-top:16px">
+<div class="card"><h3>FAQ</h3><p class="note">Die Antworten werden nach der Prüfung durch die Fachleute geschrieben; bis dahin steht überall „Fragen Sie Ihre Steuerberatung.“</p><ul id="faq"></ul></div>
+<div class="card"><h3>Was die App nicht ist</h3><ul class="de" id="limits"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="uebung"><div class="wrap">
+<h2 id="uTitle"></h2>
+<p>Nur auf Wunsch geladen und mit „Übungsdaten löschen“ wieder entfernt (TEST-Kunden und TEST-Produkte). Die Preise sind erfunden und nur für Anleitungen und Tests gedacht.</p>
+<div class="grid">
+<div class="card"><h3>Kunden</h3><ul id="pcust"></ul></div>
+<div class="card"><h3>Weitere Übungspreise</h3><ul id="extra"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="offen"><div class="wrap">
+<h2 id="oTitle"></h2>
+<div class="grid">
+<div class="card"><h3>Entscheidungen für Claas</h3><ol id="dec"></ol></div>
+<div class="card"><h3>App-Lücken</h3><ul id="gaps"></ul><p class="note">Für die Haupt-App gelistet in docs/handover-branchenpakete.md.</p></div>
+<div class="card"><h3>Entschieden</h3><ul id="done"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="pruefliste"><div class="wrap">
+<div class="expert-only"><p class="note" id="exHead"></p></div>
+<h2>Prüfliste für die Fachleute</h2>
+<p>Bitte prüfen Sie diese Punkte anhand der Primärquellen. Die App schlägt erst nach Ihrer Antwort einen Wert oder Text vor. Paragrafen sind Hinweise, wo zu prüfen ist, keine zitierten Rechtsaussagen.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Nr.</th><th>Frage</th><th>Fundstelle (Hinweis)</th><th>Antwort / geprüft von, am</th></tr></thead><tbody id="ex"></tbody></table></div>
+<p class="note" id="exNote"></p>
+</div></section>
+
+<script>
+{
+const PKG={"id":"P6","short":"IT & Beratung","name":"IT & Beratung","date":"09.12.2026","ver":1,"basis":"P6-Spezifikation v1, App 0.9.10 (Build 723)","lede":"Was das Paket IT-Dienstleistern, Entwicklern und Beratern mitbringt – und was noch auf die Fachleute oder die Haupt-App wartet. Spezifikation v1, geprüft gegen App 0.9.10. Leistungszeitraum (I1) und wiederkehrende Rechnungen (I2) fehlen in der App und blockieren die Grundausstattung. Alle Preise sind mit Absicht leer.","parts":[["Identität","ok"],["Einheiten","gap"],["Preistabelle","prov"],["Positionen","ok"],["Warengruppen","ok"],["Belege","gap"],["Textbausteine","ver"],["Steuer & Recht","ver"],["Kunden","ok"],["Module","prov"],["Anleitungen","gap"],["Testfälle","gap"],["Dashboard","prov"],["Geschichte","ok"],["Glossar","ver"],["FAQ","ver"],["Übungsdaten","ok"]],"questions":[{"id":"Q1","q":"Sind Sie Kleinunternehmer nach § 19 UStG?","opts":[["ja","Ja"],["nein","Nein",1]],"note":"In der App gibt es keine Vorgabe: Nutzer müssen antworten (viele Freiberufler sind Kleinunternehmer)."},{"id":"Q3","q":"Haben Sie Geschäftskunden im EU-Ausland?","opts":[["ja","Ja"],["nein","Nein",1]]},{"id":"Q4","q":"Haben Sie Kunden außerhalb der EU?","opts":[["ja","Ja"],["nein","Nein",1]]},{"id":"Q5","q":"Arbeiten Sie für Behörden oder öffentliche Auftraggeber?","opts":[["ja","Ja"],["nein","Nein",1]]},{"id":"Q6","q":"Wie rechnen Sie meistens ab?","opts":[["stunden","nach Stunden",1],["tage","nach Tagessätzen"],["pauschale","monatliche Pauschale"],["fest","Festpreis"]]},{"id":"Q7","q":"Verkaufen Sie digitale Produkte an Privatkunden im EU-Ausland?","opts":[["ja","Ja"],["nein","Nein",1]],"note":"Ja → nur ein Hinweis: „Dafür gelten besondere Regeln (OSS). Bitte mit der Steuerberatung klären.“"}],"q2":"\u003cb>Q2 erscheint:\u003c/b> „Bitte prüfen Sie die vorgeschlagenen Steuersätze.“ Das Paket schlägt 19 % für Leistungen an deutsche Kunden, Schulungen, Lizenzen und Reisekosten vor. Kunden in der EU und außerhalb werden je Kunde behandelt, nicht je Position (Teil 8.2).","riskFlags":[["ver","\u003cb>Dringend, Frage 1:\u003c/b> Wer muss ab 1.1.2027, wer ab 1.1.2028 E-Rechnungen an deutsche Unternehmen ausstellen, und sind Kleinunternehmer ausgenommen? Das betrifft einen vorhandenen Text der App und die Website."],["gap","\u003cb>EU-Kunden (I4, I5):\u003c/b> Der Kundenstatus „EU-Unternehmen“ schlägt für neue Positionen kein Reverse Charge vor, und die USt-IdNr. des Kunden steht nicht auf dem PDF (nur in der XML)."]],"vatProposal":{"V1":"19 %","V5":"19 %","V6":"19 %","V7":"19 %"},"vat":[["V1 Leistungen, deutsche Kunden","Stunden, Tagessätze, Retainer, Festpreis","19 %","bestätigen","§ 12 Abs. 1 UStG"],["V2 Geschäftskunden in der EU","alle Positionen","Reverse Charge, Hinweis, beide USt-IdNr., ZM","Wortlaut des Hinweises, Pflichtangaben, Pflicht zur ZM","§ 3a Abs. 2, § 13b Abs. 1, § 14a Abs. 1, § 18a UStG"],["V3 Geschäftskunden außerhalb der EU","alle Positionen","– bitte prüfen –","„nicht im Inland steuerbar“? Behandlung und Hinweis","§ 3a Abs. 2 UStG"],["V4 Digitale Leistungen, EU-Privatkunden","Software, Online-Kurse","– bitte prüfen –","OSS-Schwelle; darf ein kleiner Betrieb bei deutscher Umsatzsteuer bleiben?","§ 3a Abs. 5, § 18j UStG"],["V5 Schulung","Schulungstage","19 %","Befreiung für zertifizierte Schulungen möglich?","§ 4 Nr. 21 UStG"],["V6 Lizenzen","Weiterverkauf von Lizenzen","19 %","bestätigen","—"],["V7 Reisekosten","km, Reisezeit, Hotel, Spesen","19 % auf den weiterberechneten Betrag","bestätigen: Teil des Entgelts, kein durchlaufender Posten","§ 10 UStG"]],"mandatory":[["Firmenname, Anschrift","Name und Anschrift des Ausstellers","nicht leer"],["Steuernummer oder USt-IdNr.","Steuernummer des Ausstellers","mindestens eine"],["Leistungsdatum (Leistungszeitraum nach I1)","Zeitpunkt der Leistung","Monatsabrechnung braucht einen Zeitraum (I1)"],["Bankverbindung","Überweisung ist die Vorgabe","nur Warnung"],["USt-IdNr. des Kunden","Reverse Charge in der EU","Formatprüfung vorhanden; Druck fehlt (I5)"],["Leitweg-ID","Behörden, XRechnung","ausgefüllt, wenn der Status Behörde ist"]],"legal":[["L1 E-Rechnung (dringend)","Wer ab 1.1.2027, wer ab 1.1.2028? Kleinunternehmer ausgenommen?","§ 14 UStG, § 27 Abs. 38 UStG, BMF-Schreiben"],["L2 Behörden","XRechnung-Pflicht und Leitweg-ID (Bund, Länder)","E-Rechnungsverordnung, Landesregeln"],["L3 Leistungszeitraum","Genügt „01.11.–30.11.2026“ als Zeitpunkt der Leistung?","§ 14 Abs. 4 Nr. 6 UStG"],["L4 Stundenaufstellung","Teil der Rechnung? Aufbewahrung?","§ 14, § 14b UStG, GoBD"],["L5 Hinweis § 19","Wortlaut nach der Reform 2025","§ 19 UStG, § 34a UStDV"],["L6 Kleinbetragsrechnung","bis 250 €, wie P1","§ 33 UStDV"]],"tbTitle":"Textbausteine: sechs sind frei formuliert, vier brauchen die Fachleute (Teil 7)","tb":[["TB-01","Einleitung (Stunden)","Für die im Zeitraum {von} bis {bis} erbrachten Leistungen berechne ich:","gap"],["TB-02","Einleitung (Projekt)","Für das Projekt {Projekt} berechne ich gemäß Angebot {Angebotsnr.}:","gap"],["TB-03","Retainer","Monatliche Pauschale gemäß Vereinbarung vom {Datum} für {Monat}.","gap"],["TB-04","Zahlung","Zahlbar innerhalb von {Tage} Tagen ohne Abzug.","ok"],["TB-05","Stundenaufstellung","Die Stundenaufstellung ist Teil dieser Rechnung.","ver"],["TB-06","Reverse Charge EU (druckt die App)","Steuerschuldnerschaft des Leistungsempfängers (§13b UStG).","ver"],["TB-07","Nicht-EU (Entwurf)","Nicht im Inland steuerbare Leistung.","ver"],["TB-08","Hinweis § 19","Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.","ver"],["TB-09","Angebot, Gültigkeit","Dieses Angebot gilt 30 Tage.","ok"],["TB-10","Schlusstext","Vielen Dank für die gute Zusammenarbeit.","ok"]],"catFlags":[["gap","Der Retainer braucht die Einheit „Monat“, die 0.9.10 noch nicht hat (I3, klein)."]],"items":[["Stundensätze (Preistabelle, 6 Einträge)","Stunde","Beratung & Entwicklung / Support","V1",["Q6","stunden"]],["Tagessatz Beratung","Tag","Beratung & Entwicklung","V1",["Q6","tage"]],["Tagessatz Entwicklung","Tag","Beratung & Entwicklung","V1",["Q6","tage"]],["Monatliche Pauschale (Retainer)","Monat","Support","V1",["Q6","pauschale"]],["Festpreis Projekt","pauschal","Beratung & Entwicklung","V1",["Q6","fest"]],["Schulung (Tag)","Tag","Schulung","V5",null],["Fahrtkosten","km","Reisekosten","V7",null],["Reisezeit","Stunde","Reisekosten","V7",null],["Übernachtung","Stück","Reisekosten","V7",null],["Spesen","pauschal","Reisekosten","V7",null],["Softwarelizenz (Weiterberechnung)","Stück","Lizenzen","V6",null]],"priceTable":{"title":"Preistabelle „Stundensätze“: Leistung × Satz, Einheit Stunde","note":"Zwei Merkmale, 6 Einträge. Tagessätze sind Einzeleinträge. Teil 3 wartet auf die Entscheidung zur Preistabelle.","rowHead":"Leistung","rows":["Beratung","Entwicklung","Support"],"cols":["Standard","Express/Wochenende"],"prices":[[120,180],[100,150],[95,140]]},"units":[["Stunde","Std.","Vorgabe"],["Tag","Tag","Tagessätze, Schulungen"],["Monat","Monat","neu (I3): Retainer, Hosting, Wartung"],["pauschal","pauschal","Festpreis, Spesen"],["km","km","Fahrtkosten"],["Stück","Stück","Lizenzen, Übernachtungen"]],"cards":[{"t":"Belege (6)","s":"gap","rows":[["Angebot","an (Projekte)"],["Rechnung, Stornorechnung","an"],["Wiederkehrende Rechnung","an, sobald I2 da ist"],["Abschlag/Schluss","später (Festpreisprojekte)"],["Auftrag, Lieferschein","ausgeblendet"],["E-Rechnung","standardmäßig an (meist Geschäftskunden)"],["Layout","Vollständiges Layout"]]},{"t":"Kunden (9)","s":"ok","rows":[["Steuerstatus neu","Unternehmen (Inland) – anders als P1/P2"],["Zahlungsart","Überweisung"],["Zahlungsziel","14 Tage"],["Betont","E-Mail für Rechnungen, Ansprechpartner"],["USt-IdNr.","betont bei EU-Kunden",["Q3","ja"]],["Leitweg-ID","betont bei Behörden",["Q5","ja"]]]},{"t":"Identität (1)","s":"ok","rows":[["ID","\u003cspan style=\"overflow-wrap:anywhere\">de.coors.kontor.paket.it-beratung\u003c/span>"],["Name","IT &amp; Beratung"],["Kurz","\u003cspan class=\"de\">„Für IT-Dienstleister, Entwickler und Berater: Stunden und Tagessätze, E-Rechnung, Kunden im EU-Ausland.“\u003c/span>"],["Gruppe, Version","G06 · 1.0.0"],["Rechtsstand, Prüfnachweis","wie P1"]]}],"gTitle":"Fünf Anleitungen: zwei heute aufnehmbar, drei warten auf die App (Teile 11, 12)","gFlags":[["prov","Bezeichnungen aus 0.9.10, soweit bekannt; geprüft, wenn eine Anleitung als Screenshot-Test aufgenommen wird."]],"guides":[["P6-01","Stunden des Monats abrechnen","gap","braucht I1 (Leistungszeitraum); sonst heute",["Neue Rechnung, Kunde TEST Kanzlei Nord GmbH.","Leistungszeitraum 01.11.–30.11. (I1).","Aus Katalog „Support, Standard“, Menge 23 Std.; Beschreibung: Stichworte der Tätigkeiten.","Vorschau prüfen.","Abschließen, als E-Rechnung senden."]],["P6-02","E-Rechnung an Geschäftskunden","ok","heute aufnehmbar",["Kunde: Unternehmen (Inland), E-Mail hinterlegt.","Rechnung abschließen.","Vorschau zeigt „Wird als E-Rechnung ausgegeben (ZUGFeRD, EN 16931)“.","Per E-Mail senden: PDF mit eingebetteter XML.","Was der Kunde bekommt, kurz erklärt."]],["P6-03","Rechnung an EU-Kunden (Reverse Charge)","gap","geht heute zum Teil; Vorschlag I4 und USt-IdNr. auf dem PDF (I5) fehlen",["Kunde anlegen: Steuerstatus „Unternehmen (EU, Reverse-Charge mit USt-IdNr.)“, USt-IdNr. eintragen.","Neue Rechnung, Positionen.","Je Position Steuersatz „Reverse Charge“ (später automatisch vorgeschlagen).","Vorschau: keine USt., Hinweis, beide USt-IdNr. (I5).","Abschließen.","Rechnung für die Zusammenfassende Meldung vormerken."]],["P6-04","Monatlicher Retainer","gap","blockiert durch I2 (und I3)",["Kunde wählen → „Wiederkehrende Rechnung“: Monatliche Pauschale, monatlich am 1., ab Januar.","Am Fälligkeitstag erscheint ein Entwurf.","Prüfen, abschließen und senden."]],["P6-05","Zahlungserinnerung Stufe 1","ok","heute aufnehmbar (Mahnwesen vorhanden)",["Rechnung ist 14 Tage überfällig (Liste „Offen“).","Rechnung öffnen → Karte „Zahlungserinnerung & Mahnung“.","Zahlungserinnerung erstellen (ohne Gebühr), neue Frist.","Per E-Mail senden.","Zahlung kommt → erfassen."]]],"tc":[["P6-TC1","Kanzlei Nord GmbH: Support Standard 23 Std. × 95,00","Netto 2.185,00 · USt. 415,15 · Brutto 2.600,15; Leistungszeitraum gedruckt (I1); ZUGFeRD EN 16931"],["P6-TC2","TEST Studio Lyon SARL (FR, Test-USt-IdNr.): Tagessatz Beratung 2 × 880,00","1.760,00 €, keine USt., Hinweis gedruckt, beide USt-IdNr. auf dem PDF (I5), XML-Kategorie AE"],["P6-TC3","Rechnung aus TC1, 14 Tage überfällig","Zahlungserinnerung: offen 2.600,15 €, keine Gebühr, neue Frist"]],"checks":[["Neuer Geschäftskunde",["Vollständiger Firmenname, Anschrift","E-Mail für Rechnungen","USt-IdNr. bei EU-Kunden","Leitweg-ID bei Behörden"]],["Monatsende",["Alle Stunden abgerechnet","Retainer-Entwürfe geprüft","Erinnerungen verschickt"]],["Quartalsende",["Reverse-Charge-Rechnungen für die Zusammenfassende Meldung zusammenstellen – die App meldet nichts selbst"]]],"storyTitle":"So arbeitet ein IT-Dienstleister mit der App","story":"Am Monatsende schreiben Sie der Kanzlei Nord die Rechnung über 23 Stunden Support im November – mit Leistungszeitraum, als E-Rechnung, in zwei Minuten. Ein Kunde in Lyon bekommt seine Rechnung ohne deutsche Umsatzsteuer, mit dem Hinweis auf die Steuerschuld des Kunden und beiden USt-IdNr. Der Wartungsvertrag mit den Stadtwerken läuft jeden Monat von selbst als Entwurf auf, mit Leitweg-ID als XRechnung. Und wer nicht zahlt, bekommt mit zwei Tipps eine freundliche Erinnerung.","glossary":[["Stundensatz / Tagessatz","Ihr Preis für eine Stunde oder einen Arbeitstag.","ok"],["Leistungszeitraum","Von wann bis wann Sie die Leistung erbracht haben, z. B. ein Monat.","ok"],["Retainer","Monatliche Pauschale für eine vereinbarte Bereitschaft oder Leistung.","ok"],["Reverse Charge / Steuerschuldnerschaft des Leistungsempfängers","Bei Leistungen an Unternehmen im EU-Ausland zahlt der Kunde die Umsatzsteuer in seinem Land, nicht Sie.","ver"],["USt-IdNr.","Umsatzsteuer-Identifikationsnummer, z. B. DE123456789. Bei EU-Kunden gehören beide auf die Rechnung.","ok"],["Zusammenfassende Meldung","Meldung ans Bundeszentralamt für Steuern über Leistungen an EU-Unternehmen.","ver"],["E-Rechnung, ZUGFeRD, XRechnung","Rechnung, die ein Programm lesen kann. ZUGFeRD: PDF mit eingebetteten Daten. XRechnung: nur Daten, für Behörden.","ok"],["Leitweg-ID","Adresse einer Behörde für E-Rechnungen. Sie bekommen sie vom Auftraggeber.","ok"],["OSS","One-Stop-Shop: Verfahren für Umsatzsteuer anderer EU-Länder bei Privatkunden.","ver"]],"faq":["Muss ich ab 2027 E-Rechnungen schreiben?","Was gehört auf eine Rechnung an einen EU-Kunden?","Kunde in der Schweiz – mit oder ohne Umsatzsteuer?","Muss die Stundenaufstellung mit auf die Rechnung?","Was ist eine Leitweg-ID und woher bekomme ich sie?","Ich verkaufe Online-Kurse an Privatleute in Österreich – was gilt?"],"limits":["keine Projektverwaltung, kein Ticketsystem","keine Zeiterfassung ohne das Modul Zeiten & Projekte","keine Zusammenfassende Meldung und kein OSS – die App listet die Rechnungen, meldet aber nichts","keine ausländischen Steuersätze"],"uTitle":"Übungsdaten zeigen in den Anleitungen echte Summen (Teil 17)","practiceCustomers":["TEST Kanzlei Nord GmbH – Inland, E-Rechnung","TEST Studio Lyon SARL – Frankreich, EU-Unternehmen, Test-USt-IdNr.","TEST Stadtwerke Beispielstadt – Behörde, Test-Leitweg-ID","TEST Webshop Meier – Kleinunternehmer-Kunde, Inland"],"practicePrices":["Tagessatz Beratung 880,00 €; Tagessatz Entwicklung 760,00 €","Schulung 900,00 € je Tag","Retainer 1.200,00 € je Monat","Fahrtkosten 0,50 € je km","Lizenz 49,00 € je Stück"],"oTitle":"Vier Entscheidungen und acht App-Lücken sind offen","decisions":["Liste für die Haupt-App (rechts): einverstanden?","Q7 / OSS: nur als Grenze („klären Sie das mit Ihrer Steuerberatung“), keine Funktion?","Kundenstatus „Unternehmen (Inland)“ als Vorgabe für dieses Paket (anders als P1/P2)?","Frage 1 (Fristen der E-Rechnung) vorab an die Fachleute schicken? Sie betrifft einen Text der App und die Website."],"gaps":["\u003cb>I1\u003c/b> Leistungszeitraum – blockiert die Grundausstattung (= P2 H3)","\u003cb>I2\u003c/b> wiederkehrende Rechnungen – blockiert Anleitung P6-04","\u003cb>I3\u003c/b> Einheit „Monat“ (sehr klein)","\u003cb>I4\u003c/b> Kundenstatus schlägt den Steuersatz vor (mit P2 H5)","\u003cb>I5\u003c/b> USt-IdNr. des Kunden auf dem PDF","\u003cb>I6\u003c/b> Satz/Hinweis für Kunden außerhalb der EU – nach den Fachleuten","\u003cb>I7\u003c/b> gedruckter Hinweis je Rechnung (= P2 H2)","\u003cb>I8\u003c/b> Stundenaufstellung als Anlage – später"],"decided":["Eigene Inhalte, keine gemeinsamen Einheiten oder Texte mit P1/P2 (08.12.)","Einrichtungsfragen und Prüfnachweis wie für alle Pakete (08.12.)"],"expert":[["\u003cb>Dringend:\u003c/b> E-Rechnung an inländische Geschäftskunden – wer muss ab 1.1.2027, wer ab 1.1.2028 ausstellen? Sind Kleinunternehmer ausgenommen?","§ 14 UStG, § 27 Abs. 38 UStG, BMF-Schreiben"],["Reverse Charge für sonstige Leistungen an EU-Unternehmer: Wortlaut des Hinweises, beide USt-IdNr. auf der Rechnung, Pflicht zur Zusammenfassenden Meldung","§ 3a Abs. 2, § 13b Abs. 1, § 14a Abs. 1, § 18a UStG"],["Leistungen an Unternehmer außerhalb der EU (Schweiz, UK, USA): Behandlung und Hinweis","§ 3a Abs. 2 UStG"],["Digitale Leistungen an Privatkunden im EU-Ausland: OSS, Schwelle, Wahlrecht","§ 3a Abs. 5, § 18j UStG"],["Schulungen: Steuerbefreiung nach § 4 Nr. 21 möglich, Voraussetzungen","§ 4 Nr. 21 UStG"],["Weiterberechnete Reisekosten und Lizenzen: gleicher Steuersatz wie die Leistung?","§ 10 UStG"],["Leistungszeitraum statt Leistungsdatum: Angabe „01.11.–30.11.2026“ ausreichend?","§ 14 Abs. 4 Nr. 6 UStG"],["Stundenaufstellung als Anlage: Teil der Rechnung, Aufbewahrung?","§ 14, § 14b UStG, GoBD"],["XRechnung und Leitweg-ID bei öffentlichen Auftraggebern (Bund, Länder)","E-Rechnungsverordnung"],["Hinweis bei Kleinunternehmern nach der Reform 2025","§ 19 UStG, § 34a UStDV"]],"expertNote":"Hintergrund: Die Kunden dieser Branche sind fast immer Unternehmen, oft im EU-Ausland oder Behörden. Die wichtigsten Punkte sind deshalb die E-Rechnung, Reverse Charge und die Behandlung von Kunden außerhalb der EU.","shipset":"P6-01 bis P6-05","ucNote":"Übungspreise, Umsatzsteuer 19 %, Kleinunternehmer aus. Weitere Fälle folgen mit der App: P6-07 Lizenzen (läuft wie P6-06), P6-10 Festpreis mit Anzahlung (nach Abschlagsrechnungen, P2 H1), P6-11 Stunden aus Zeiten & Projekte (Modul).","uc":[{"id":"P6-01","t":"Stunden des Monats abrechnen","en":"Bill the month’s hours","set":"Ship","st":"gap","needs":"I1 Leistungszeitraum (blockiert die Grundausstattung)","goal":"Alle Stunden eines Monats für einen Kunden in wenigen Minuten abrechnen.","trig":"Monatsende.","pre":["Kunde TEST Kanzlei Nord GmbH, Unternehmen (Inland).","Stunden notiert (Papier, Tabelle oder später Zeiten & Projekte)."],"n":[["1",0,0,"start","S","Monatsende: Stunden je Kunde zusammenzählen"],["2",1,0,"task","S","Neue Rechnung, Kunde wählen"],["3",2,0,"task","S","Leistungszeitraum 01.11.–30.11.","gap"],["4",3,0,"task","S","Aus Katalog „Support, Standard“, Menge 23 Std."],["5",4,0,"task","S","Beschreibung: Stichworte der Tätigkeiten"],["6",5,0,"dec","K","Will der Kunde eine Stundenaufstellung?"],["6a",5,1,"task","S","Stunden als einzelne Positionen mit Datum (Anlage später, I8)"],["7",6,0,"task","S","Vorschau prüfen, abschließen"],["8",7,0,"task","A","Gibt die Rechnung als E-Rechnung aus"],["9",8,0,"end","K","Erhält die Rechnung per E-Mail"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6"],["6","7","nein"],["6","6a","ja"],["6a","7"],["7","8"],["8","9"]],"res":"Testfall P6-TC1: 23 Std. × 95,00 = 2.185,00 netto, 415,15 USt., 2.600,15 brutto; ZUGFeRD EN 16931.","var":["Express- oder Wochenendstunden: eine zweite Position mit dem Satz „Express/Wochenende“."],"open":[["gap","I1: Die App hat ein Leistungsdatum; die Monatsabrechnung braucht „01.11.–30.11.“."],["ver","Genügt der Zeitraum als Zeitpunkt der Leistung (Frage 7)? Ist eine Stundenaufstellung Teil der Rechnung (Frage 8)?"]]},{"id":"P6-02","t":"E-Rechnung an Geschäftskunden","en":"E-invoice to a business customer","set":"Ship","st":"ok","needs":"— (E-Rechnung vorhanden; Fristen: Frage 1)","goal":"Der Kunde bekommt eine Rechnung, die sein Buchhaltungsprogramm lesen kann.","trig":"Eine Rechnung an ein deutsches Unternehmen ist fertig.","pre":["Kundenstatus Unternehmen (Inland), E-Mail für Rechnungen ausgefüllt."],"n":[["1",0,0,"start","S","Rechnung an ein Unternehmen ist fertig"],["2",1,0,"task","S","Rechnung abschließen"],["3",2,0,"task","A","Vorschau: „Wird als E-Rechnung ausgegeben (ZUGFeRD, EN 16931)“"],["4",3,0,"dec","A","Leitweg-ID beim Kunden hinterlegt?"],["4a",3,1,"task","A","XRechnung statt ZUGFeRD (siehe P6-08)"],["5",4,0,"task","S","Per E-Mail senden: PDF mit eingebetteter XML"],["6",5,0,"end","K","Liest die Rechnung ein oder öffnet das PDF"]],"e":[["1","2"],["2","3"],["3","4"],["4","5","nein"],["4","4a","ja"],["4a","5"],["5","6"]],"res":"Eine ZUGFeRD-Rechnung: für Menschen lesbar (PDF) und für Programme (XML).","var":["Der Kunde will eine XRechnung, ohne Behörde zu sein: eine Käuferreferenz eintragen."],"open":[["ver","Wer muss ab 2027/2028 E-Rechnungen ausstellen, und sind Kleinunternehmer ausgenommen? Frage 1 (dringend)."]]},{"id":"P6-03","t":"Rechnung an EU-Kunden (Reverse Charge)","en":"Invoice to an EU business (reverse charge)","set":"Ship","st":"gap","needs":"I4 Vorschlag des Satzes, I5 USt-IdNr. des Kunden auf dem PDF; Frage 2","goal":"Eine Rechnung ohne deutsche Umsatzsteuer, die der Kunde im Ausland verwenden kann.","trig":"Ein Geschäftskunde in einem anderen EU-Land bestellt eine Leistung.","pre":["USt-IdNr. des Kunden bekannt."],"n":[["1",0,0,"start","K","TEST Studio Lyon SARL bucht zwei Beratungstage"],["2",1,0,"task","S","Kunde: Steuerstatus „Unternehmen (EU, Reverse-Charge)“, USt-IdNr."],["3",2,0,"task","A","Prüft das Format der USt-IdNr."],["4",3,0,"task","S","Neue Rechnung: Tagessatz Beratung, Menge 2"],["5",4,0,"task","S","Steuersatz je Position „Reverse Charge“","gap"],["6",5,0,"task","A","Vorschau: keine USt., Hinweis, beide USt-IdNr.","gap"],["7",6,0,"task","S","Abschließen und senden"],["8",7,0,"end","S","Für die Zusammenfassende Meldung vormerken","ver"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6"],["6","7"],["7","8"]],"res":"Testfall P6-TC2: 2 × 880,00 = 1.760,00 €, keine USt., Hinweis gedruckt, XML-Kategorie AE.","var":["Privatkunde in der EU: normale deutsche Umsatzsteuer, außer bei digitalen Leistungen (OSS, siehe Grenzen)."],"open":[["gap","I4: Der Status schlägt den Satz nicht vor; man wählt ihn je Position. I5: Die USt-IdNr. des Kunden steht nur in der XML, nicht auf dem PDF."],["ver","Wortlaut des Hinweises, Pflichtangaben, Pflicht zur ZM: Frage 2."]]},{"id":"P6-04","t":"Monatlicher Retainer","en":"Monthly retainer","set":"Ship","st":"gap","needs":"I2 wiederkehrende Rechnungen, I3 Einheit „Monat“","goal":"Eine monatliche Pauschale wird berechnet, ohne sie jeden Monat neu zu schreiben.","trig":"Ein Wartungs- oder Supportvertrag mit Monatspauschale beginnt.","pre":["Position „Monatliche Pauschale (Retainer)“ mit Preis."],"n":[["1",0,0,"start","K","Wartungsvertrag: 1.200 € im Monat"],["2",1,0,"task","S","Kunde → Wiederkehrende Rechnung anlegen","gap"],["3",2,0,"task","S","Retainer, monatlich am 1., ab Januar","gap"],["4",3,0,"task","A","Legt am Fälligkeitstag einen Entwurf an","gap"],["5",4,0,"dec","S","Entwurf in Ordnung?"],["5a",4,1,"task","S","Zusatzleistungen ergänzen"],["6",5,0,"task","S","Abschließen und senden"],["7",6,0,"end","A","Nächster Entwurf im Folgemonat"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6","ja"],["5","5a","nein"],["5a","6"],["6","7"]],"res":"Jeden Monat eine Rechnung über 1.200,00 € netto, mit dem Monat im Text (TB-03).","var":["Der Vertrag endet: wiederkehrende Rechnung beenden; fertige Rechnungen bleiben."],"open":[["gap","I2: Wiederkehrende Rechnungen sind für die Haupt-App entschieden, aber nicht gebaut. I3: Die Einheit „Monat“ fehlt."]]},{"id":"P6-05","t":"Zahlungserinnerung Stufe 1","en":"First payment reminder","set":"Ship","st":"ok","needs":"— (Mahnwesen vorhanden)","goal":"Eine freundliche Erinnerung mit zwei Tipps, ohne Gebühr.","trig":"Eine Rechnung ist 14 Tage überfällig.","pre":["Rechnung abgeschlossen und versandt (P6-01)."],"n":[["1",0,0,"start","A","Rechnung erscheint in der Liste „Offen“ als überfällig"],["2",1,0,"task","S","Rechnung öffnen → Karte „Zahlungserinnerung & Mahnung“"],["3",2,0,"task","S","Zahlungserinnerung erstellen (ohne Gebühr), neue Frist"],["4",3,0,"task","S","Per E-Mail senden"],["5",4,0,"dec","K","Zahlt der Kunde bis zur neuen Frist?"],["5a",4,1,"task","S","1. Mahnung (Gebühr möglich)"],["6",5,0,"task","S","+ Zahlung erfassen"],["7",6,0,"end","A","„Vollständig bezahlt“"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6","ja"],["5","5a","nein"],["5a","6"],["6","7"]],"res":"Testfall P6-TC3: Erinnerung über 2.600,15 €, keine Gebühr, neue Frist.","var":["Zweite Mahnung genauso."],"open":[]},{"id":"P6-06","t":"Reisekosten weiterberechnen","en":"Re-bill travel costs","set":"Later","st":"ok","needs":"— (Steuer auf weiterberechnete Kosten: Frage 6)","goal":"Die Reise zum Kunden wird zusammen mit der Arbeit berechnet.","trig":"Ein Vor-Ort-Tag beim Kunden.","pre":["Positionen Fahrtkosten, Reisezeit, Übernachtung, Spesen mit Preisen."],"n":[["1",0,0,"start","S","Vor-Ort-Termin beim Kunden"],["2",1,0,"task","S","Rechnung: Leistung wie gewohnt"],["3",2,0,"task","S","Fahrtkosten in km, Reisezeit in Std."],["4",3,0,"dec","S","Übernachtung?"],["4a",3,1,"task","S","Übernachtung (Stück), Spesen"],["5",4,0,"task","S","Abschließen"],["6",5,0,"end","K","Rechnung mit Leistung und Reisekosten"]],"e":[["1","2"],["2","3"],["3","4"],["4","5","nein"],["4","4a","ja"],["4a","5"],["5","6"]],"res":"Reisekosten als eigene Positionen mit eigener Warengruppe Reisekosten.","var":["Lizenzen werden genauso weiterberechnet (P6-07)."],"open":[["ver","Derselbe Steuersatz wie die Leistung? Frage 6."]]},{"id":"P6-08","t":"Rechnung an eine Behörde (XRechnung)","en":"Invoice to a public body (XRechnung)","set":"Later","st":"ok","needs":"— (XRechnung mit Leitweg-ID vorhanden)","goal":"Ein öffentlicher Auftraggeber bekommt die XRechnung, die er verlangt.","trig":"Stadtwerke bestellen eine Leistung.","pre":["Leitweg-ID vom Auftraggeber."],"n":[["1",0,0,"start","K","TEST Stadtwerke Beispielstadt beauftragen Sie"],["2",1,0,"task","S","Kunde: Leitweg-ID eintragen"],["3",2,0,"task","S","Rechnung wie gewohnt, abschließen"],["4",3,0,"task","A","Gibt XRechnung aus (Leitweg-ID als Käuferreferenz)"],["5",4,0,"task","S","Über das Portal der Behörde oder per E-Mail einreichen"],["6",5,0,"end","K","Prüft und bezahlt"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6"]],"res":"Eine XRechnung mit Leitweg-ID, die die Behörde annimmt.","var":["Monatliche Wartung für dieselbe Behörde: mit P6-04 verbinden, sobald es wiederkehrende Rechnungen gibt."],"open":[["ver","XRechnung-Pflicht und Leitweg-ID bei Bund und Ländern: Frage 9."]]},{"id":"P6-09","t":"Kunde außerhalb der EU","en":"Customer outside the EU","set":"Later","st":"ver","needs":"I6 Satz/Hinweis; Frage 3","goal":"Eine Rechnung an ein Unternehmen in der Schweiz, in Großbritannien oder den USA mit dem richtigen Hinweis.","trig":"Ein Geschäftskunde außerhalb der EU bestellt eine Leistung.","pre":["Kunde mit Land außerhalb der EU."],"n":[["1",0,0,"start","K","Kunde in Zürich bestellt eine Beratung"],["2",1,0,"dec","S","Geschäftskunde (kein Privatkunde)?","ver"],["2a",1,1,"end","S","Steuerberatung fragen"],["3",2,0,"task","S","Neue Rechnung, Positionen"],["4",3,0,"task","S","Steuersatz „nicht im Inland steuerbar“","gap"],["5",4,0,"task","A","Hinweis „Nicht im Inland steuerbare Leistung.“","ver"],["6",5,0,"end","S","Abschließen und senden"]],"e":[["1","2"],["2","3","ja"],["2","2a","nein"],["3","4"],["4","5"],["5","6"]],"res":"Eine Rechnung ohne deutsche Umsatzsteuer, mit dem Hinweis, den die Fachleute bestätigen.","var":["Heute gibt es keinen richtigen Satz; „steuerfrei (§4 UStG)“ hat eine andere Rechtsgrundlage und darf nicht verwendet werden."],"open":[["gap","I6: Satz und Hinweis fehlen in der App."],["ver","Behandlung und Wortlaut: Frage 3."]]}],"lang":"de"};
+const P=PKG,$=id=>document.getElementById(id),names={ok:'fertig',prov:'vorläufig',ver:'wartet auf Prüfung',gap:'App-Lücke'};
+const tr=r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+const pill=s=>`<span class="pill ${s}">${names[s]}</span>`;
+const flags=a=>(a||[]).map(([c,h])=>`<div class="flag ${c}">${h}</div>`).join('');
+$('h1').textContent=`Paket ${P.id} · ${P.name}`;$('lede').textContent=P.lede;
+const target={1:'belege',2:'katalog',3:'katalog',4:'katalog',5:'katalog',6:'belege',7:'texte',8:'recht',9:'belege',10:'offen',11:'anleitungen',12:'anleitungen',13:'offen',14:'wissen',15:'wissen',16:'wissen',17:'uebung'};
+const parts=P.parts.map((p,i)=>[i+1,p[0],p[1]]);
+$('pile').innerHTML=[parts.slice(0,6),parts.slice(6,12),parts.slice(12)].map(r=>'<div class="row">'+r.map(([n,t,s])=>`<a class="log ${s}" href="#${target[n]}" title="${n} ${t}">${n}<small>${t}</small></a>`).join('')+'</div>').join('');
+$('counts').innerHTML=['ok','ver','gap','prov'].map(s=>`<div class="count ${s}"><b>${parts.filter(p=>p[2]===s).length}</b><span>${names[s]}</span></div>`).join('');
+$('qs').innerHTML=P.questions.map(q=>`<div class="qc"><h4>${q.id} „${q.q}“</h4>`+q.opts.map(([v,l,d])=>`<label><input type="${q.multi?'checkbox':'radio'}" name="${q.id}" value="${v}"${d?' checked':''}> ${l}</label>`).join('')+(q.note?`<p class="note">${q.note}</p>`:'')+'</div>').join('');
+$('q2').innerHTML=P.q2;
+$('riskFlags').innerHTML=flags(P.riskFlags);
+$('vat').innerHTML=P.vat.map(tr).join('');$('mand').innerHTML=P.mandatory.map(tr).join('');$('legal').innerHTML=P.legal.map(tr).join('');
+$('tbTitle').textContent=P.tbTitle;
+$('tb').innerHTML=P.tb.map(([i,w,t,s])=>`<tr><td>${i}</td><td>${w}</td><td class="de">„${t}“</td><td><span class="pill ${s}">${s==='ok'?'frei':s==='ver'?'prüfen':'App-Lücke'}</span></td></tr>`).join('');
+$('catFlags').innerHTML=flags(P.catFlags);
+$('units').innerHTML=P.units.map(tr).join('');
+const pt=P.priceTable;$('ptTitle').innerHTML=pt.title+' '+pill('prov');$('ptNote').textContent=pt.note;
+const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const drawPT=()=>{const on=$('ptBtn').getAttribute('aria-pressed')==='true';
+$('pt').innerHTML='<thead><tr><th>'+pt.rowHead+'</th>'+pt.cols.map(d=>`<th>${d}</th>`).join('')+'</tr></thead><tbody>'+pt.rows.map((w,i)=>`<tr><td>${w}</td>`+pt.cols.map((d,j)=>on?`<td>${eur(pt.prices[i][j])}</td>`:'<td class="miss">– fehlt –</td>').join('')+'</tr>').join('')+'</tbody>';};
+$('ptBtn').addEventListener('click',()=>{const b=$('ptBtn');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');drawPT();});
+const ans=id=>[...document.querySelectorAll(`input[name="${id}"]:checked`)].map(e=>e.value);
+const ok=c=>!c||ans(c[0]).includes(c[1]);
+const render=()=>{const ku=ans('Q1')[0]==='ja';$('q2').hidden=ku;
+const shown=P.items.filter(i=>ok(i[4]));const groups=[...new Set(P.items.map(i=>i[2]))];
+$('cat').innerHTML='<div class="scroll"><table class="stack"><thead><tr><th>Bezeichnung</th><th>Einheit</th><th>Warengruppe</th><th>Preis</th><th>Steuer</th></tr></thead><tbody>'+
+groups.map(g=>shown.filter(i=>i[2]===g).map(i=>`<tr><td>${i[0]}</td><td>${i[1]}</td><td>${i[2]}</td><td class="miss">– fehlt –</td><td>${ku?'keine USt (§ 19)':(P.vatProposal[i[3]]?`${P.vatProposal[i[3]]} <span class="note">${i[3]}</span>`:`<span class="miss">– bitte prüfen –</span> <span class="note">${i[3]}</span>`)}</td></tr>`).join('')).join('')+
+'</tbody></table></div>'+`<p class="note">${shown.length} von ${P.items.length} Einträgen bei diesen Antworten angezeigt.</p>`;
+const val=v=>typeof v==='string'?v:(v[ans(v.by)[0]]??v.def);
+$('kv').innerHTML=P.cards.map(c=>`<div class="card"><h3>${c.t} ${pill(c.s)}</h3><table><tbody>`+c.rows.filter(r=>ok(r[2])).map(r=>`<tr><td>${r[0]}</td><td>${val(r[1])}</td></tr>`).join('')+'</tbody></table></div>').join('');};
+document.querySelectorAll('#qs input').forEach(e=>e.addEventListener('change',render));
+$('gTitle').textContent=P.gTitle;$('gFlags').innerHTML=flags(P.gFlags);
+$('guides').innerHTML=P.guides.map(([id,t,s,n,st])=>`<div class="card"><h3>${id} „${t}“</h3><p>${pill(s)} <span class="note">${n}</span></p><ol class="steps de">${st.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('');
+$('tc').innerHTML=P.tc.map(tr).join('');
+$('checks').innerHTML=P.checks.map(([t,l])=>`<div class="card"><h3 class="de">„${t}“</h3><ul class="de">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+$('storyTitle').textContent=P.storyTitle;$('story').textContent=P.story;
+$('glos').innerHTML=P.glossary.map(([b,e,s])=>`<tr><td><b>${b}</b></td><td class="de">${e}</td><td>${pill(s)}</td></tr>`).join('');
+$('faq').innerHTML=P.faq.map(x=>`<li class="de">${x}</li>`).join('');$('limits').innerHTML=P.limits.map(x=>`<li>${x}</li>`).join('');
+$('uTitle').innerHTML=P.uTitle;$('pcust').innerHTML=P.practiceCustomers.map(x=>`<li>${x}</li>`).join('');$('extra').innerHTML=P.practicePrices.map(x=>`<li>${x}</li>`).join('');
+$('oTitle').textContent=P.oTitle;$('dec').innerHTML=P.decisions.map(x=>`<li>${x}</li>`).join('');
+$('gaps').innerHTML=P.gaps.length?P.gaps.map(x=>`<li>${x}</li>`).join(''):'<li>keine – alle geschlossen</li>';$('done').innerHTML=P.decided.map(x=>`<li>${x}</li>`).join('');
+$('exHead').textContent=`KONTOR · Branchenpaket ${P.id} „${P.name}“ · Stand ${P.date}`;
+$('ex').innerHTML=P.expert.map(([q,f],i)=>`<tr><td>${i+1}</td><td>${q}</td><td>${f}</td><td></td></tr>`).join('');
+$('exNote').textContent=P.expertNote;
+drawPT();render();
+if(location.hash==='#expert')document.body.classList.add('expert');
+}
+</script>
+</body>
+</html>
