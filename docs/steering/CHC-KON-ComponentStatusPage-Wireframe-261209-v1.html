@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Component detail status page – wireframe</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@page{size:13.333in 7.5in;margin:0}
+:root{--ink:#0b0b0b;--mute:#6b6b6b;--box:#f3f4f6;--edge:#c9ccd1;--mark:#2563eb}
+*{box-sizing:border-box;margin:0}
+body{font:12px/1.35 Archivo,system-ui,sans-serif;color:var(--ink)}
+.slide{width:13.333in;height:7.5in;padding:.32in .45in .26in;display:flex;flex-direction:column;break-after:page;overflow:hidden;position:relative}
+.wm{position:absolute;top:.14in;right:.45in;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--mark);text-transform:uppercase}
+.b{background:var(--box);border:1.5px dashed var(--edge);border-radius:8px;padding:8px 10px;position:relative;overflow:hidden}
+.b h3{font-size:11.5px;font-weight:800;margin-bottom:5px;color:#333}
+.n{position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--mark);color:#fff;font-weight:800;font-size:11px;display:grid;place-items:center}
+.ph{height:7px;background:#dfe2e6;border-radius:4px;margin:6px 0}
+.ph.s{width:55%}.ph.m{width:75%}
+.t{color:var(--mute);font-size:10.5px}
+/* page 1 grid */
+.head{display:grid;grid-template-columns:1fr auto auto auto;gap:12px;align-items:stretch;margin-bottom:9px}
+.head .b{padding:7px 10px}
+.title{font-size:24px;font-weight:800;color:#9aa0a6}
+.pill{display:inline-block;border:1.5px dashed var(--edge);border-radius:14px;padding:3px 12px;font-weight:700;color:var(--mute);background:#fff;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:auto;gap:9px;flex:1;min-height:0}
+.ring{width:52px;height:52px;font-size:11px;border-radius:50%;border:7px solid #dfe2e6;border-top-color:#9aa0a6;border-right-color:#9aa0a6;display:grid;place-items:center;font-weight:800;color:#9aa0a6;margin:2px auto 0}
+.dims{display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:11px;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;border:1.5px dashed #9aa0a6;background:#fff}
+.tl{position:relative;height:46px;margin-top:4px}
+.tl .ln{position:absolute;left:0;right:0;top:20px;height:2px;background:#c9ccd1}
+.tl .ms{position:absolute;top:13px;width:16px;height:16px;transform:rotate(45deg);border:1.5px solid #9aa0a6;background:#fff}
+.tl .ms.f{background:#9aa0a6}
+.tl .lb{position:absolute;top:33px;font-size:9.5px;color:var(--mute);transform:translateX(-30%)}
+.tl .today{position:absolute;top:2px;bottom:6px;width:0;border-left:1.5px dashed var(--mark)}
+.tl .today span{position:absolute;top:-2px;left:4px;font-size:9px;color:var(--mark);font-weight:700}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.kpi{background:#fff;border:1px solid #e3e5e8;border-radius:6px;padding:5px 7px}
+.kpi b{display:block;font-size:17px;color:#9aa0a6}
+table{border-collapse:collapse;width:100%;font-size:10.5px}
+th,td{text-align:left;padding:3px 5px;border-bottom:1px solid #e1e3e6}
+th{color:var(--mute);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1.5px dashed var(--edge);background:#fff;border-radius:10px;padding:1px 8px;font-size:10.5px;color:var(--mute)}
+.spark{height:44px;border-left:1px solid #c9ccd1;border-bottom:1px solid #c9ccd1;position:relative;margin-top:4px}
+.spark svg{position:absolute;inset:0}
+.foot{font-size:9.5px;color:var(--mute);margin-top:7px;display:flex;justify-content:space-between}
+/* page 2 */
+h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.lede{color:var(--mute);font-size:12px;margin-bottom:10px;max-width:none}
+.spec th,.spec td{font-size:10.8px;padding:4px 6px;vertical-align:top}
+.spec td:first-child{width:24px}
+.spec .num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--mark);color:#fff;font-weight:800;font-size:10px}
+.req{font-weight:700}.opt{color:var(--mute)}
+</style>
+</head>
+<body>
+
+<section class="slide">
+<div class="wm">Wireframe · component detail page · template</div>
+<div class="head">
+ <div class="b"><span class="n">1</span><div class="title">[Component name]</div><div class="t">Area · owner · phase · report date · component version / build</div></div>
+ <div class="b" style="text-align:center;width:150px"><span class="n">2</span><h3>Overall RAG</h3><span class="pill">G / A / R</span><div class="t">trend vs last report ↑ → ↓</div></div>
+ <div class="b" style="text-align:center;width:130px"><span class="n">3</span><h3>% complete</h3><div class="ring">60%</div></div>
+ <div class="b" style="width:160px"><span class="n">4</span><h3>Next milestone</h3><div class="t">name</div><div class="ph"></div><div class="t">due date · on time / late</div></div>
+</div>
+<div class="grid">
+ <div class="b" style="grid-column:span 6"><span class="n">5</span><h3>Status in one sentence + what changed since last report</h3><div class="ph"></div><div class="ph m"></div><div class="ph s"></div></div>
+ <div class="b" style="grid-column:span 3"><span class="n">6</span><h3>RAG by dimension</h3>
+  <div class="dims"><span>Scope</span><span class="dot"></span><span>Schedule</span><span class="dot"></span><span>Effort / budget</span><span class="dot"></span><span>Quality</span><span class="dot"></span><span>Resources</span><span class="dot"></span></div></div>
+ <div class="b" style="grid-column:span 3"><span class="n">7</span><h3>Progress over time</h3>
+  <div class="spark"><svg viewBox="0 0 100 44" preserveAspectRatio="none"><polyline points="0,40 25,34 50,26 75,22 100,14" fill="none" stroke="#9aa0a6" stroke-width="2" vector-effect="non-scaling-stroke"/><polyline points="0,40 25,30 50,20 75,12 100,4" fill="none" stroke="#c9ccd1" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/></svg></div>
+  <div class="t">actual % (solid) vs plan (dashed), per report</div></div>
+
+ <div class="b" style="grid-column:span 12"><span class="n">8</span><h3>Milestones: plan vs forecast</h3>
+  <div class="tl"><div class="ln"></div>
+   <div class="ms f" style="left:4%"></div><div class="lb" style="left:4%">M1 done</div>
+   <div class="ms f" style="left:22%"></div><div class="lb" style="left:22%">M2 done</div>
+   <div class="today" style="left:38%"><span>today</span></div>
+   <div class="ms" style="left:50%"></div><div class="lb" style="left:50%">M3 plan · forecast</div>
+   <div class="ms" style="left:72%"></div><div class="lb" style="left:72%">M4 plan · forecast</div>
+   <div class="ms" style="left:93%"></div><div class="lb" style="left:93%">Release</div></div></div>
+
+ <div class="b" style="grid-column:span 4"><span class="n">9</span><h3>Done since last report</h3><div class="ph"></div><div class="ph m"></div><div class="ph s"></div></div>
+ <div class="b" style="grid-column:span 4"><span class="n">10</span><h3>Next steps (until next report)</h3><div class="ph"></div><div class="ph m"></div><div class="ph s"></div></div>
+ <div class="b" style="grid-column:span 4"><span class="n">11</span><h3>Decisions needed from the steering committee</h3><div class="ph"></div><div class="ph m"></div><div class="t">decision · options · needed by</div></div>
+
+ <div class="b" style="grid-column:span 6"><span class="n">12</span><h3>Top risks &amp; issues</h3>
+  <table><thead><tr><th>Risk / issue</th><th>Impact</th><th>Likelihood</th><th>Mitigation</th><th>Owner</th></tr></thead>
+  <tbody><tr><td><div class="ph"></div></td><td>H/M/L</td><td>H/M/L</td><td><div class="ph"></div></td><td>—</td></tr><tr><td><div class="ph m"></div></td><td>H/M/L</td><td>H/M/L</td><td><div class="ph m"></div></td><td>—</td></tr></tbody></table></div>
+ <div class="b" style="grid-column:span 3"><span class="n">13</span><h3>Component KPIs (2–3)</h3>
+  <div class="kpis"><div class="kpi"><b>##</b><span class="t">KPI 1</span></div><div class="kpi"><b>##</b><span class="t">KPI 2</span></div><div class="kpi"><b>##</b><span class="t">KPI 3</span></div></div>
+  <div class="t" style="margin-top:4px">value · target · trend</div></div>
+ <div class="b" style="grid-column:span 3"><span class="n">14</span><h3>Dependencies &amp; USP contribution</h3>
+  <div class="t">needs / blocks:</div><div class="chips" style="margin:3px 0 6px"><span class="chip">← component</span><span class="chip">→ component</span></div>
+  <div class="t">supports USPs:</div><div class="chips" style="margin-top:3px"><span class="chip">Data control</span><span class="chip">Ease of use</span><span class="chip">Mobile focus</span><span class="chip">Conforming</span></div></div>
+</div>
+<div class="foot"><span>Blue numbers refer to the field list on page 2. Grey content is placeholder.</span><span>1 / 2</span></div>
+</section>
+
+<section class="slide">
+<div class="wm">Wireframe · field list</div>
+<h1>What each block shows, and what I need from you per component</h1>
+<p class="lede">Required = the page doesn't work without it. Optional = the block is left out or shown as „n/a“ when empty. Blocks marked ◆ are a matter of taste; see the notes in the right column.</p>
+<table class="spec">
+<thead><tr><th></th><th>Block</th><th>Shows</th><th>Information needed from you</th><th>Format</th><th>Need</th><th>Note</th></tr></thead>
+<tbody id="spec"></tbody>
+</table>
+<div class="foot"><span>Per component that is one short questionnaire (about 15 answers); the overview page (status of components) stays as it is and links to these pages.</span><span>2 / 2</span></div>
+</section>
+
+<script>
+const spec = [
+ ['Header','Name, area, owner, phase, date, version','Owner (role or name), phase (e.g. idea / build / test / live), current version or build','text','req',''],
+ ['Overall RAG + trend','Traffic light and arrow vs last report','RAG; trend is computed from the last report','G/A/R','req','first report: no arrow'],
+ ['% complete','Ring with the figure from the overview','% (already given)','0–100','req','definition of 100 % per component (scope of the current release?)'],
+ ['Next milestone','Name, due date, on time or late','Milestone name, planned date, forecast date','text + dates','req',''],
+ ['Status sentence','What the component is, where it stands, what changed','1–2 sentences','text','req',''],
+ ['RAG by dimension','Scope, schedule, effort/budget, quality, resources','A RAG per dimension','G/A/R × 5','opt','◆ budget may not apply to a one-person project; could be 3 dimensions'],
+ ['Progress over time','% per report, actual vs plan','Planned % per report date (actual comes from the reports)','numbers','opt','◆ empty until 2–3 reports exist; alternative: drop it'],
+ ['Milestones','Plan vs forecast on a time line, today marker','3–6 milestones with planned and forecast date, done yes/no','list','req',''],
+ ['Done since last report','Achievements','3–5 bullets','bullets','req',''],
+ ['Next steps','Plan until next report','3–5 bullets','bullets','req',''],
+ ['Decisions needed','What the committee must decide','Decision, options, needed by','text','opt','left out when none'],
+ ['Risks & issues','Top 2–3, with impact, likelihood, mitigation, owner','Per risk: text, H/M/L, H/M/L, mitigation, owner','table','req',''],
+ ['KPIs','2–3 component-specific figures','KPI name, value, target (e.g. builds, open bugs, visitors, test coverage)','numbers','opt','◆ per component different; tell me which matter'],
+ ['Dependencies & USPs','Which components it needs or blocks; which USPs it supports','Dependencies (component names); USP ticks','chips','req','USPs from the overview: data control, ease of use, mobile focus, conforming'],
+];
+document.getElementById('spec').innerHTML = spec.map((r, i) => `<tr><td><span class="num">${i + 1}</span></td><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="${r[4]}">${r[4] === 'req' ? 'required' : 'optional'}</td><td class="t">${r[5]}</td></tr>`).join('');
+</script>
+</body>
+</html>

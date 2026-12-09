@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bruce – component status input</title>
+<meta name="claude:search" content="Input form for project component status reports: a list of components on the left with a completeness counter, and on the right a form per component with owner, phase, RAG traffic light, percent complete, status sentence, RAG per dimension, milestones, done and next steps, decisions, risks, KPIs, dependencies and USPs. Saves automatically; export and import as JSON. Like a project status report questionnaire.">
+<style>
+/* VOICE: a quiet internal tool; labels short, help text only where a field is unclear
+   LAYOUT: laptop = component list left, one form right; phone = list on top as a scroll row */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151515);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#aaa);--line:light-dark(#e3e3e3,#333);--panel:light-dark(#f6f7f9,#1d1f22);--acc:light-dark(#2f4b63,#8fb3d1);--G:#0aac23;--A:#fbb315;--R:#dc3c3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px max(3vw,14px);border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0}
+.save{font-size:13px;color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 70px)}
+nav{border-right:1px solid var(--line);padding:10px}
+nav button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;min-height:44px}
+nav button[aria-current=true]{background:var(--panel);font-weight:700}
+nav .area{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:12px 10px 4px}
+.cnt{font-size:12px;color:var(--mute);white-space:nowrap}
+.cnt.full{color:#067a18;font-weight:700}
+main{padding:18px max(3vw,16px) 60px;max-width:980px}
+section{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+section h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+section h2 small{font-weight:400;color:var(--mute);font-size:12px}
+.req::after{content:" *";color:var(--R)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+textarea{min-height:76px;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+.help{font-size:12px;color:var(--mute);margin-top:3px}
+.rag{display:flex;gap:6px;flex-wrap:wrap}
+.rag button{min-width:44px;font-weight:700}
+.rag button[aria-pressed=true][data-v=G]{background:var(--G);color:#fff;border-color:var(--G)}
+.rag button[aria-pressed=true][data-v=A]{background:var(--A);color:#111;border-color:var(--A)}
+.rag button[aria-pressed=true][data-v=R]{background:var(--R);color:#fff;border-color:var(--R)}
+.rag button[aria-pressed=true][data-v=na]{background:var(--mute);color:var(--bg)}
+.dims{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+.pct{display:flex;gap:10px;align-items:center}.pct input[type=range]{flex:1;min-height:0;padding:0}.pct input[type=number]{width:86px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;padding:2px 6px}
+td{padding:3px 4px;vertical-align:top}
+td.x{width:44px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);min-height:40px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px}
+.add{margin-top:6px;font-size:13px;min-height:36px}
+.del{min-height:36px;padding:0 10px}
+.source{font-size:12px;color:var(--mute);background:var(--panel);border-radius:8px;padding:8px 10px;margin-bottom:14px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);max-width:min(640px,92vw)}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;gap:4px}nav .area{display:none}nav button{width:auto;flex:none;white-space:nowrap}
+ .stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-bottom:1px solid var(--line);padding:6px 0}.stack td.w{grid-column:1/-1}.stack td.x{width:auto}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Bruce – component status input</h1><div class="save" id="save" aria-live="polite">Loading…</div></div>
+ <div class="tools">
+  <button id="copy" title="Copy all entries as JSON, e.g. to paste into the chat">Copy all as JSON</button>
+  <button id="export">Export file</button>
+  <label class="btn" style="display:inline-flex;align-items:center;margin:0;color:var(--ink);font-size:14px">Import file<input type="file" id="import" accept=".json,application/json" hidden></label>
+ </div>
+</header>
+<div class="wrap">
+ <nav id="nav" aria-label="Components"></nav>
+ <main id="form"></main>
+</div>
+
+<script>
+{
+// ---------- base data: the status notes of 09.12.2026 (never written to storage on load) ----------
+const BASE = [
+ ['main-android','Main app (Android)','Product',90,'G'],['modules','Modules','Product',5,'A'],['industry','Industry packages','Product',10,'G'],
+ ['desktop','Desktop app','Product',25,'G'],['ios','iOS app','Product',0,'A'],
+ ['website','Website','Reach & distribution',70,'G'],['android-store','Android Store','Reach & distribution',0,'A'],['apple-store','Apple Store','Reach & distribution',0,'G',true],
+ ['support','Support decks / material','Marketing & partners',60,'G'],['collabs','Collabs','Marketing & partners',50,'G'],
+ ['legal-review','Legal review','Reviews',null,''],['code-review','Code review','Reviews',null,''],
+];
+const SOURCE = {'apple-store':'Source note: RAG written in brackets, „(G)“ – shown as tentative.','support':'Source note: Ads 90 % G · Promo decks 30 % G (audiences: users, investors, SBs, …).','legal-review':'Source note: flagged critical (warning signs), no % or RAG.','code-review':'Source note: flagged critical (warning signs), no % or RAG.'};
+const USPS = ['Data control','Ease of use','Mobile focus','Conforming'];
+const PHASES = ['','Idea','Planning','Build','Test','Live','On hold'];
+const DIMS = [['scope','Scope'],['schedule','Schedule'],['effort','Effort / budget'],['quality','Quality'],['resources','Resources']];
+const blank = ([id,name,area,pct,rag,tent]) => ({id,name,area,pct,rag,ragTentative:!!tent,owner:'',phase:'',version:'',status:'',
+ dims:{},milestones:[],done:'',next:'',decisions:[],risks:[],noRisks:false,kpis:[],needs:[],blocks:[],usps:[],note:'',updatedAt:''});
+const state = {}; BASE.forEach(b => state[b[0]] = blank(b));
+const ids = BASE.map(b => b[0]);
+let current = ids[0], db = null, mode = 'starting', ready = false;
+const $ = id => document.getElementById(id);
+const LS = 'bruce-component-status-v1';
+
+// ---------- completeness: the required blocks of the field list ----------
+const CHECKS = [c=>c.owner, c=>c.phase, c=>c.rag, c=>c.pct!==null&&c.pct!=='', c=>c.status.trim(), c=>c.milestones.some(m=>m.name&&m.plan),
+ c=>c.done.trim(), c=>c.next.trim(), c=>c.noRisks||c.risks.some(r=>r.text), c=>c.usps.length];
+const filled = c => CHECKS.filter(f => f(c)).length;
+
+// ---------- storage ----------
+const timers = {};
+function setSave(t){ $('save').textContent = t; }
+function persist(id){
+ const c = state[id]; c.updatedAt = new Date().toISOString();
+ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {}
+ if (mode !== 'db') { setSave(mode === 'local' ? 'Saved in this browser · export the file to keep a copy' : 'Saved in this browser'); return; }
+ clearTimeout(timers[id]); setSave('Saving…');
+ timers[id] = setTimeout(async () => {
+  try { await db.doc('components/' + id).set(JSON.parse(JSON.stringify(state[id]))); setSave('All changes saved'); }
+  catch(e) { setSave('Could not save to claude.ai – kept in this browser. Try again or export.'); }
+ }, 700);
+}
+function merge(id, data){ if (state[id] && data) state[id] = Object.assign(blank(BASE.find(b=>b[0]===id)), data, {id}); }
+
+function startLocal(msg){
+ if (ready) return; ready = true; mode = 'local';
+ try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s) for (const id of ids) merge(id, s[id]); } catch(e) {}
+ setSave(msg); render();
+}
+async function startDb(){
+ let use; try { use = window.claude && window.claude.use; } catch(e) {}
+ if (!use) return startLocal('Offline file · entries are kept in this browser; use Export to send them');
+ const timer = setTimeout(() => startLocal('Saved entries could not be loaded – working in this browser only'), 10000);
+ try { db = await window.claude.use('db'); } catch(e) { db = null; }
+ if (!db) { clearTimeout(timer); return startLocal('Not signed in · entries are kept in this browser'); }
+ db.collection('components').onSnapshot(snap => {
+  if (snap.metadata && snap.metadata.fromCache && !ready) return;
+  clearTimeout(timer);
+  const first = !ready; ready = true; mode = 'db';
+  let activeChanged = false;
+  snap.docs.forEach(d => { if (ids.includes(d.id) && !timers[d.id] ) { if (d.id === current && !first) activeChanged = JSON.stringify(d.data()) !== JSON.stringify(state[d.id]); merge(d.id, d.data()); } });
+  if (first) { setSave('All changes saved'); render(); } else { renderNav(); if (activeChanged && !document.activeElement.closest('main')) renderForm(); }
+ }, () => { clearTimeout(timer); startLocal('Saved entries could not be loaded – working in this browser only'); });
+}
+
+// ---------- rendering ----------
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k,v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v); } kids.flat().forEach(k => e.append(k)); return e; };
+function renderNav(){
+ const nav = $('nav'); nav.textContent = ''; let area = '';
+ for (const id of ids) { const c = state[id];
+  if (c.area !== area) { area = c.area; nav.append(el('div', {class:'area'}, area)); }
+  const n = filled(c);
+  nav.append(el('button', {'aria-current': String(id === current), onclick: () => { current = id; render(); }}, el('span', {}, c.name), el('span', {class:'cnt' + (n === CHECKS.length ? ' full' : '')}, `${n}/${CHECKS.length}`)));
+ }
+}
+function changed(){ persist(current); renderNav(); }
+function field(label, input, opts = {}){ return el('div', {}, el('label', {class: opts.req ? 'req' : ''}, label), input, opts.help ? el('div', {class:'help'}, opts.help) : ''); }
+function text(obj, key, opts = {}){ const i = el(opts.area ? 'textarea' : 'input', {value: obj[key] ?? '', placeholder: opts.ph || '', oninput: e => { obj[key] = e.target.value; changed(); }}); if (opts.type) i.type = opts.type; return i; }
+function ragButtons(obj, key, withNa){
+ const box = el('div', {class:'rag', role:'group'});
+ const vals = withNa ? ['G','A','R','na'] : ['G','A','R'];
+ vals.forEach(v => box.append(el('button', {type:'button', 'data-v': v, 'aria-pressed': String(obj[key] === v), textContent: v === 'na' ? 'n/a' : v,
+  onclick: () => { obj[key] = obj[key] === v ? '' : v; changed(); box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(obj[key] === b.dataset.v))); }})));
+ return box;
+}
+function rows(c, key, cols, empty){
+ // cols: [key, header, type('text'|'date'|'select'|'check'), options, wide]
+ const wrap = el('div'), draw = () => {
+  wrap.textContent = '';
+  if (c[key].length) {
+   const t = el('table', {class:'stack'}, el('thead', {}, el('tr', {}, cols.map(col => el('th', {}, col[1])), el('th', {}))));
+   const tb = el('tbody');
+   c[key].forEach((r, i) => tb.append(el('tr', {}, cols.map(([k, h, type, opts, wide]) => {
+     let inp;
+     if (type === 'select') { inp = el('select', {'aria-label': h, onchange: e => { r[k] = e.target.value; changed(); }}, opts.map(o => el('option', {value:o, textContent:o || '–'}))); inp.value = r[k] || ''; }
+     else if (type === 'check') { inp = el('label', {class:'chk'}, el('input', {type:'checkbox', checked: !!r[k], onchange: e => { r[k] = e.target.checked; changed(); }}), h); }
+     else { inp = el('input', {'aria-label': h, value: r[k] || '', oninput: e => { r[k] = e.target.value; changed(); }}); inp.type = type; }
+     return el('td', {class: wide ? 'w' : ''}, inp);
+    }), el('td', {class:'x'}, el('button', {class:'del', type:'button', title:'Remove row', 'aria-label':'Remove row', textContent:'✕', onclick: () => { c[key].splice(i, 1); changed(); draw(); }})))));
+   t.append(tb); wrap.append(t);
+  }
+  wrap.append(el('button', {class:'add', type:'button', textContent: '+ ' + empty, onclick: () => { c[key].push({}); changed(); draw(); wrap.querySelector('tbody tr:last-child input, tbody tr:last-child select')?.focus(); }}));
+ };
+ draw(); return wrap;
+}
+function checks(c, key, list, labelOf = x => x){
+ const box = el('div', {class:'chips'});
+ list.forEach(v => box.append(el('label', {class:'chk'}, el('input', {type:'checkbox', checked: c[key].includes(v), onchange: e => { c[key] = e.target.checked ? [...c[key], v] : c[key].filter(x => x !== v); changed(); }}), labelOf(v))));
+ return box;
+}
+function sec(title, hint, ...kids){ return el('section', {}, el('h2', {}, el('span', {}, title), hint ? el('small', {}, hint) : ''), ...kids); }
+
+function renderForm(){
+ const c = state[current], f = $('form'); f.textContent = '';
+ f.append(el('h2', {style:'font-size:22px;margin:0 0 4px', textContent: c.name}), el('div', {class:'help', style:'margin-bottom:12px', textContent: `${c.area} · fields marked * are needed for the status page · ${c.updatedAt ? 'last change ' + new Date(c.updatedAt).toLocaleString() : 'not edited yet'}`}));
+ if (SOURCE[current]) f.append(el('div', {class:'source', textContent: SOURCE[current]}));
+ const pctNum = el('input', {type:'number', min:0, max:100, step:5, value: c.pct ?? '', 'aria-label':'% complete'}), pctRange = el('input', {type:'range', min:0, max:100, step:5, value: c.pct ?? 0, 'aria-label':'% complete slider'});
+ const setPct = v => { c.pct = v === '' ? null : Math.max(0, Math.min(100, Number(v))); pctNum.value = c.pct ?? ''; pctRange.value = c.pct ?? 0; changed(); };
+ pctNum.oninput = e => setPct(e.target.value); pctRange.oninput = e => setPct(e.target.value);
+ f.append(sec('1–4 · Header, RAG, progress', '',
+  el('div', {class:'row'},
+   field('Owner', text(c, 'owner', {ph:'role or name'}), {req:1}),
+   field('Phase', (() => { const s = el('select', {onchange: e => { c.phase = e.target.value; changed(); }}, PHASES.map(p => el('option', {value:p, textContent:p || '– choose –'}))); s.value = c.phase; return s; })(), {req:1}),
+   field('Version / build', text(c, 'version', {ph:'e.g. 0.9.10 (723)'}))),
+  el('div', {class:'row', style:'margin-top:10px'},
+   field('Overall RAG', el('div', {}, ragButtons(c, 'rag'), el('label', {class:'chk'}, el('input', {type:'checkbox', checked:c.ragTentative, onchange: e => { c.ragTentative = e.target.checked; changed(); }}), 'tentative')), {req:1}),
+   field('% complete', el('div', {class:'pct'}, pctRange, pctNum), {req:1, help:'What counts as 100 %? Say it in the status sentence if unclear.'}))));
+ f.append(sec('5 · Status', 'required', field('Status in one or two sentences, and what changed since the last report', text(c, 'status', {area:1, ph:'Where does it stand? What changed?'}), {req:1})));
+ const dims = el('div', {class:'dims'}); DIMS.forEach(([k, l]) => dims.append(el('span', {}, l), ragButtons(c.dims, k, true)));
+ f.append(sec('6 · RAG by dimension', 'optional – leave empty to drop the block', dims));
+ f.append(sec('8 · Milestones', 'required: at least one with a planned date', rows(c, 'milestones', [['name','Milestone','text',0,1],['plan','Planned','date'],['forecast','Forecast','date'],['done','done','check']], 'milestone')));
+ f.append(sec('9–10 · Done and next', 'one point per line',
+  el('div', {class:'row'}, field('Done since last report', text(c, 'done', {area:1, ph:'one point per line'}), {req:1}), field('Next steps until next report', text(c, 'next', {area:1, ph:'one point per line'}), {req:1}))));
+ f.append(sec('11 · Decisions needed from the steering committee', 'optional', rows(c, 'decisions', [['text','Decision','text',0,1],['options','Options','text',0,1],['by','Needed by','date']], 'decision')));
+ f.append(sec('12 · Risks & issues', 'required: top 2–3, or tick „none“',
+  el('label', {class:'chk'}, el('input', {type:'checkbox', checked:c.noRisks, onchange: e => { c.noRisks = e.target.checked; changed(); }}), 'No relevant risks or issues'),
+  rows(c, 'risks', [['text','Risk / issue','text',0,1],['impact','Impact','select',['','H','M','L']],['likelihood','Likelihood','select',['','H','M','L']],['mitigation','Mitigation','text',0,1],['owner','Owner','text']], 'risk')));
+ f.append(sec('13 · KPIs', 'optional, 2–3', rows(c, 'kpis', [['name','KPI','text',0,1],['value','Value','text'],['target','Target','text']], 'KPI')));
+ const others = ids.filter(i => i !== current), nameOf = i => state[i].name;
+ f.append(sec('14 · Dependencies & USPs', '',
+  field('Needs (depends on)', checks(c, 'needs', others, nameOf)),
+  el('div', {style:'height:8px'}), field('Blocks (others wait for it)', checks(c, 'blocks', others, nameOf)),
+  el('div', {style:'height:8px'}), field('Supports USPs', checks(c, 'usps', USPS), {req:1})));
+ f.append(sec('Note for Claude', 'optional', text(c, 'note', {area:1, ph:'Anything else for the page, or questions'})));
+}
+function render(){ renderNav(); renderForm(); }
+
+// ---------- export / import ----------
+const dump = () => JSON.stringify({schema:'bruce-component-status/1', exportedAt:new Date().toISOString(), components:ids.map(i => state[i])}, null, 1);
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(dump()); setSave('Copied – paste it into the chat'); } catch(e) { setSave('Copy not allowed here – use Export file'); } };
+$('export').onclick = async () => {
+ const name = 'CHC-KON-ComponentStatus-' + new Date().toISOString().slice(2,10).replace(/-/g,'') + '.json';
+ let dl = null; try { dl = window.claude ? await window.claude.use('downloads') : null; } catch(e) {}
+ if (dl) { try { await dl.save({filename:name, data:dump()}); return; } catch(e) {} }
+ const a = el('a', {href: URL.createObjectURL(new Blob([dump()], {type:'application/json'})), download: name}); document.body.append(a); a.click(); a.remove();
+};
+$('import').onchange = async e => {
+ const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+ try {
+  const data = JSON.parse(await file.text()), list = data.components || [];
+  if (!list.length || !confirm(`Replace the entries of ${list.length} components with the file „${file.name}“?`)) return;
+  for (const c of list) if (ids.includes(c.id)) { merge(c.id, c); persist(c.id); }
+  render();
+ } catch(err) { alert('This file could not be read. It must be an export of this page.'); }
+};
+
+// the form opens only once stored entries have answered (or local mode is certain), so no edit is overwritten
+renderNav(); $('form').append(el('p', {class:'help', textContent:'Loading saved entries…'}));
+startDb();
+}
+</script>
+</body>
+</html>

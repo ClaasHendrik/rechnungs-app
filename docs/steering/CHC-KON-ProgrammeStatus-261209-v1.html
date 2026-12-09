@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bruce – status of components, 09.12.2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@page{size:13.333in 7.5in;margin:0}
+:root{--ink:#0b0b0b;--mute:#5c5c5c;--line:#e7e7e7;--axis:#c2c2c2;--bar:#2f4b63;--track:#eef0f2;--G:#0aac23;--A:#fbb315;--R:#dc3c3d}
+*{box-sizing:border-box;margin:0}
+body{font:13px/1.4 Archivo,system-ui,sans-serif;color:var(--ink)}
+.slide{width:13.333in;height:7.5in;padding:.42in .5in .32in;display:flex;flex-direction:column;break-after:page;overflow:hidden}
+.kicker{font-size:12px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:2px 0 14px}
+h2{font-size:14px;font-weight:800;margin:0 0 8px}
+.main{display:grid;grid-template-columns:1.75fr 1fr;gap:.38in;flex:1;min-height:0}
+/* bar chart */
+.chart{display:grid;grid-template-columns:210px 1fr 46px 92px;column-gap:12px;align-items:center}
+.ghead{grid-column:1/-1;font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);padding:10px 0 3px;margin-bottom:3px}
+.ghead:first-child{padding-top:0}
+.lab{font-weight:600;font-size:13.5px;padding:4px 0}
+.lab.sub{font-weight:400;padding-left:16px;font-size:12.5px;color:#333}
+.lab small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.track{height:14px;background:var(--track);border-radius:0 4px 4px 0;position:relative}
+.sub+.track{height:9px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:0 4px 4px 0}
+.sub+.track .fill{background:#6f8aa3}
+.tick{position:absolute;top:-3px;bottom:-3px;width:1px;background:#fff}
+.pct{font-weight:800;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.sub~.pct{font-size:13px}
+.rag{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;flex:none}
+.dot.G{background:var(--G)}.dot.A{background:var(--A);color:#0b0b0b}.dot.R{background:var(--R)}
+.dot.t{background:#fff;border:2px dashed var(--G);color:#067a18}
+.axis{grid-column:2;display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);border-top:1px solid var(--axis);padding-top:3px;margin-top:6px}
+/* right column */
+.panel{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.big{display:flex;gap:18px;align-items:flex-end;margin-bottom:10px}
+.big b{font-size:34px;font-weight:800;line-height:1}
+.big span{font-size:12px;color:var(--mute);display:block}
+.stack{display:flex;height:22px;gap:2px;margin:4px 0 6px}
+.stack div{border-radius:3px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.warn{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
+.warn:first-of-type{border-top:0}
+.tri{flex:none;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:19px solid var(--R);position:relative;margin-top:1px}
+.tri:after{content:"!";position:absolute;left:-3px;top:4px;color:#fff;font-weight:800;font-size:12px}
+.warn b{display:block;font-size:13.5px}
+.warn span{font-size:11.5px;color:var(--mute)}
+.usps{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.usp{background:#f4f6f8;border-radius:8px;padding:7px 10px;font-weight:600;font-size:13px}
+.foot{font-size:10.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:6px;margin-top:8px;display:flex;justify-content:space-between;gap:20px}
+/* appendix table */
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:5px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;width:70px}
+tr.l1 td:first-child{padding-left:28px}tr.l2 td:first-child{padding-left:46px;color:var(--mute)}
+tr.sec td{font-weight:800;background:#f4f6f8}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:.4in;flex:1;min-height:0}
+</style>
+</head>
+<body>
+
+<section class="slide">
+<div class="kicker">Bruce · programme status · steering committee · 09.12.2026</div>
+<h1>Android app is nearly done; the reviews, modules and app stores carry the risk</h1>
+<div class="main">
+<div>
+<h2>Progress per component (% complete, self-assessed) and RAG</h2>
+<div class="chart" id="chart"></div>
+</div>
+<div>
+<div class="panel">
+<h2>Overall RAG</h2>
+<div class="big"><div><b>10</b><span>components rated</span></div><div><b style="color:#067a18">7</b><span>green (1 tentative)</span></div><div><b style="color:#9a6a00">3</b><span>amber</span></div><div><b>0</b><span>red</span></div></div>
+<div class="stack"><div style="flex:6;background:var(--G)">6</div><div style="flex:1;background:#fff;border:2px dashed var(--G);color:#067a18">1</div><div style="flex:3;background:var(--A);color:#0b0b0b">3</div></div>
+<div class="legend"><span><i style="background:var(--G)"></i>G on track</span><span><i style="background:#fff;border:2px dashed var(--G)"></i>(G) tentative</span><span><i style="background:var(--A)"></i>A at risk</span><span><i style="background:var(--R)"></i>R off track</span></div>
+</div>
+<div class="panel">
+<h2>Flagged for attention</h2>
+<div class="warn"><div class="tri"></div><div><b>Legal review</b><span>flagged critical; no % or RAG yet</span></div></div>
+<div class="warn"><div class="tri"></div><div><b>Code review</b><span>flagged critical; no % or RAG yet</span></div></div>
+<div class="warn"><div class="dot A">A</div><div><b>Modules · iOS app · Android Store</b><span>amber; together the path to a store release</span></div></div>
+</div>
+<div class="panel" style="margin-bottom:0">
+<h2>USPs the programme delivers on</h2>
+<div class="usps"><div class="usp">Data control</div><div class="usp">Ease of use</div><div class="usp">Mobile focus</div><div class="usp">Conforming</div></div>
+</div>
+</div>
+</div>
+<div class="foot"><span>Source: component status notes, 09.12.2026. % complete and RAG are self-assessments; the % values are estimates, not effort-weighted. Components are not comparable in size, so no overall % is shown.</span><span>Raw data: page 2</span></div>
+</section>
+
+<section class="slide">
+<div class="kicker">Bruce · programme status · appendix · 09.12.2026</div>
+<h1>Raw data as recorded</h1>
+<div class="cols">
+<div><table id="raw"><thead><tr><th>Component</th><th>Area</th><th style="text-align:right">% complete</th><th>RAG</th></tr></thead><tbody></tbody></table></div>
+<div>
+<table><thead><tr><th>Item</th><th>Recorded</th></tr></thead><tbody>
+<tr class="sec"><td colspan="2">Reviews</td></tr>
+<tr><td>Legal review</td><td>⚠ flagged critical (no % / RAG)</td></tr>
+<tr><td>Code review</td><td>⚠ flagged critical (no % / RAG)</td></tr>
+<tr class="sec"><td colspan="2">USPs</td></tr>
+<tr><td>Data control</td><td>—</td></tr><tr><td>Ease of use</td><td>—</td></tr><tr><td>Mobile focus</td><td>—</td></tr><tr><td>Conforming</td><td>—</td></tr>
+</tbody></table>
+<p style="font-size:11.5px;color:var(--mute);margin-top:14px">Notes: Apple Store RAG is written in brackets in the source and is shown as tentative green. Promo-deck audiences (users, investors, SBs, …) have no separate figures. The grouping into areas (product, reach and distribution, marketing and partners) is added for readability only.</p>
+</div>
+</div>
+<div class="foot"><span>Source: component status notes, 09.12.2026.</span><span>2 / 2</span></div>
+</section>
+
+<script>
+// [label, % complete, RAG, level (0 main, 1 sub), note]; RAG 'Gt' = tentative green
+const groups = [
+  ['Product', [['Main app (Android)', 90, 'G'], ['Modules', 5, 'A'], ['Industry packages', 10, 'G'], ['Desktop app', 25, 'G'], ['iOS app', 0, 'A']]],
+  ['Reach & distribution', [['Website', 70, 'G'], ['Android Store', 0, 'A'], ['Apple Store', 0, 'Gt']]],
+  ['Marketing & partners', [['Support decks / material', 60, 'G'], ['Ads', 90, 'G', 1], ['Promo decks', 30, 'G', 1, 'users, investors, SBs, …'], ['Collabs', 50, 'G']]],
+];
+const ragText = { G: 'on track', A: 'at risk', R: 'off track', Gt: 'tentative' };
+const dot = r => `<span class="dot ${r === 'Gt' ? 'G t' : r}">${r === 'Gt' ? 'G' : r}</span>`;
+let h = '';
+for (const [g, rows] of groups) {
+  h += `<div class="ghead">${g}</div>`;
+  for (const [l, p, r, lvl, note] of rows) {
+    h += `<div class="lab${lvl ? ' sub' : ''}">${l}${note ? `<small>${note}</small>` : ''}</div>`
+      + `<div class="track"><div class="fill" style="width:${p}%"></div>${[25, 50, 75].map(t => `<div class="tick" style="left:${t}%"></div>`).join('')}</div>`
+      + `<div class="pct">${p}%</div><div class="rag">${dot(r)}${ragText[r]}</div>`;
+  }
+}
+h += '<div></div><div class="axis"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>';
+document.getElementById('chart').innerHTML = h;
+document.querySelector('#raw tbody').innerHTML = groups.map(([g, rows]) =>
+  rows.map(([l, p, r, lvl, note]) => `<tr class="${lvl ? 'l1' : ''}"><td>${l}</td><td>${g}</td><td class="n">${p}</td><td>${r === 'Gt' ? '(G)' : r}</td></tr>`
+    + (note ? note.split(', ').map(a => `<tr class="l2"><td>${a}</td><td>${g}</td><td class="n">—</td><td>—</td></tr>`).join('') : '')).join('')).join('');
+</script>
+</body>
+</html>
