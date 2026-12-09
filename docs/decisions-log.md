@@ -1631,3 +1631,14 @@ From `docs/handover-branchenpakete.md` (industry-package session); Claas: "go" f
   (known timing flake) and `Round722ShotsTest.customerFormPostalCheck` (typed before the async form had loaded –
   now waits for the field; test-only change, app code identical to the build). aapt: versionCode 723, versionName
   0.9.10, no INTERNET permission. **Not tested on a real device:** bulk price dialog with a long list, VAT card flow.
+
+## 09.12.2026 — Test protocol for 723 with phone/tablet switch; phone layout finding
+
+The shared test protocol (claude.ai artifact „Kontor Testprotokoll“) is updated from 718 to 723: 12 new cases
+(TF 47–58, 0.9.6–0.9.10), results stored per build (`723__<case>`; older results stay in the store, unseen), and a
+„Telefon / Tablet“ switch. Phone shots come from running the guide tests at `w360dp-h740dp-xhdpi` in a throwaway
+worktree (64 tests, 28 stopped part-way because tablet flows tap the side rail; those steps show the tablet shot with
+a „Tablet-Ansicht“ note). Installation guide for phone testers: `CHC-KON-Installationsanleitung-Telefon-261209-v1.pdf`
+(no developer mode needed; optional adb section).
+**Finding (phone, 360 dp):** bottom bar label „Rechnungen“ is cut to „Rechnunger“; the instalment dropdown shows
+„1 (einma“. To fix in the next build. Follow-up option: make the guide tests phone-aware so all phone shots exist.
