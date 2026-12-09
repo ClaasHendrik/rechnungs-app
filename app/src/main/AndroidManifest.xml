@@ -8,10 +8,11 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
-    <!-- Only used to photograph a blank Vordruck as a calibration background
-         (Basisdaten → Vordrucke). Asked for at the moment the button is
-         tapped, never at app start; the app works fully without it. -->
-    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- M5 (pre-launch audit): photo capture (Vordruck-Kalibrierung, Beleg-Import) goes
+         through ActivityResultContracts.TakePicture(), which hands off to the system
+         camera app via an implicit intent - the calling app never touches the camera
+         hardware directly, so it needs no CAMERA permission (that's only required for
+         direct Camera2/CameraX access). -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Only for "Aus Telefonkontakten übernehmen" when creating a customer: asked
@@ -23,6 +24,11 @@
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
+        <!-- 722 backup setup wizard: "is the cloud app installed?" and "open it" (no internet for Kontor itself). -->
+        <package android:name="com.google.android.apps.docs" />
+        <package android:name="com.microsoft.skydrive" />
+        <package android:name="com.dropbox.android" />
+        <package android:name="com.nextcloud.client" />
     </queries>
 
     <application
@@ -31,7 +37,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="@string/app_name_full"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.RechnungsApp">
@@ -42,10 +48,19 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
             android:windowSoftInputMode="adjustResize"
             android:label="@string/app_name"
-            android:theme="@style/Theme.RechnungsApp">
+            android:theme="@style/Theme.RechnungsApp.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 0.9.4: open a received e-invoice (XRechnung XML, ZUGFeRD PDF) straight from the mail or files app. -->
+            <intent-filter android:label="Als E-Rechnung öffnen">
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="text/xml" />
             </intent-filter>
         </activity>
 

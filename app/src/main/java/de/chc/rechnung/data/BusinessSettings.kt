@@ -31,8 +31,12 @@ data class BusinessSettings(
     val street: String = "",
     /** Own house number (separate field since 0.6.1). */
     val houseNumber: String = "",
+    /** 0.9.5: the own address has no house number (confirmed by the user). */
+    val noHouseNumber: Boolean = false,
     val postalCode: String = "",
     val city: String = "",
+    /** 722: „Meine Eingabe ist richtig“ for the own address (see [de.chc.rechnung.domain.PostalDirectory.confirmationKey]). */
+    val postalConfirmed: String = "",
     val country: String = "Deutschland",
     val email: String = "",
     val phone: String = "",
@@ -43,6 +47,22 @@ data class BusinessSettings(
     val bankName: String = "",
     val isKleinunternehmer: Boolean = true,
     val defaultPaymentTermsDays: Int = 14,
+    /** Default Zahlungsziel of a new invoice (0.7.1). */
+    val defaultPaymentTerms: PaymentTerms = PaymentTerms.DAYS,
+    /**
+     * 0.7.1: prices are entered including VAT by default ("Brutto"); off = entered plus VAT ("Netto").
+     * Only matters without the Kleinunternehmer rule. Stored prices stay net either way.
+     */
+    val pricesIncludeVat: Boolean = true,
+    /** 0.9.0: finalized invoices leave the device as ZUGFeRD e-invoices (PDF with embedded XML). */
+    val eInvoice: Boolean = true,
+    /** 0.7.2: show the crude year-end projection under the Kleinunternehmer limit. */
+    val showLimitProjection: Boolean = false,
+    /**
+     * 0.7.2: screen the app opens on - "HOME" (default) or "INVOICES". Not offered in the
+     * options yet (planned before roll-out); screenshot tests set INVOICES.
+     */
+    val landingPage: String = "HOME",
     /** Legacy (≤ 0.5.0): free prefix. No longer used for new numbers, kept so old backups still load. */
     val invoiceNumberPrefix: String = "",
     /**
@@ -67,7 +87,15 @@ data class BusinessSettings(
     /** Bottom-right line on the invoice, e.g. for signing on delivery. Empty = not printed. */
     val confirmationText: String = DEFAULT_CONFIRMATION_TEXT,
     /** Number series of THIS device: "" on the main device (2027-001), "B", "C" … on further devices (2027-B-001). */
-    val numberSeriesCode: String = ""
+    val numberSeriesCode: String = "",
+    /** Number formats (JSON of [de.chc.rechnung.domain.NumberFormat]; "" = default). See domain/NumberFormats.kt. */
+    val invoiceNumberFormat: String = "",
+    val offerNumberFormat: String = "",
+    val deliveryNoteNumberFormat: String = "",
+    /** Angebote: default "gültig bis" distance in days, and default intro/closing text of a new offer. */
+    val offerValidityDays: Int = DEFAULT_OFFER_VALIDITY_DAYS,
+    val offerIntroText: String = DEFAULT_OFFER_INTRO_TEXT,
+    val offerClosingText: String = DEFAULT_OFFER_CLOSING_TEXT
 ) {
     /** "Waldweg 1" for printing. */
     val streetLine: String get() = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
@@ -76,14 +104,24 @@ data class BusinessSettings(
         const val DEFAULT_INTRO_TEXT = "Für geliefertes Holz berechne ich Ihnen wie folgt:"
         const val DEFAULT_CLOSING_TEXT = "Danke für Ihren Auftrag.\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen."
         const val DEFAULT_CONFIRMATION_TEXT = "Betrag erhalten. / Lieferung erhalten."
+        const val DEFAULT_OFFER_VALIDITY_DAYS = 30
+        const val DEFAULT_OFFER_INTRO_TEXT = "Vielen Dank für Ihre Anfrage. Gerne biete ich Ihnen an:"
+        const val DEFAULT_OFFER_CLOSING_TEXT = "Dieses Angebot ist unverbindlich und bis zum angegebenen Datum gültig.\nÜber Ihren Auftrag würde ich mich freuen."
     }
 
-    /** Counter floor for [year]: the stored value if it belongs to that year, otherwise 1. */
-    fun sequenceFloorFor(year: Int): Int = if (numberSequenceYear == year) nextInvoiceSequence.coerceAtLeast(1) else 1
+    /**
+     * Counter floor for [year]: the stored value if it belongs to that year, otherwise 1. With an invoice format
+     * that counts on across years, the stored value always applies.
+     */
+    fun sequenceFloorFor(year: Int): Int = when {
+        !de.chc.rechnung.domain.NumberFormats.invoice(this).restartsYearly -> nextInvoiceSequence.coerceAtLeast(1)
+        numberSequenceYear == year -> nextInvoiceSequence.coerceAtLeast(1)
+        else -> 1
+    }
 
     /** The next invoice number as it will most likely be issued (e.g. "2027-001"), without consuming it. */
     fun previewNextInvoiceNumber(year: Int = java.time.LocalDate.now().year): String =
-        de.chc.rechnung.domain.InvoiceNumbers.format(year, sequenceFloorFor(year), numberSeriesCode)
+        de.chc.rechnung.domain.NumberFormats.invoice(this).format(year, sequenceFloorFor(year), numberSeriesCode)
 
     /** The legally required note for the invoice footer, if any. */
     fun kleinunternehmerNote(): String? =
@@ -97,9 +135,14 @@ class BusinessSettingsRepository(private val context: Context) {
         val ownerName = stringPreferencesKey("ownerName")
         val street = stringPreferencesKey("street")
         val houseNumber = stringPreferencesKey("houseNumber")
+        val noHouseNumber = booleanPreferencesKey("noHouseNumber")
         val numberSeriesCode = stringPreferencesKey("numberSeriesCode")
+        val invoiceNumberFormat = stringPreferencesKey("invoiceNumberFormat")
+        val offerNumberFormat = stringPreferencesKey("offerNumberFormat")
+        val deliveryNoteNumberFormat = stringPreferencesKey("deliveryNoteNumberFormat")
         val postalCode = stringPreferencesKey("postalCode")
         val city = stringPreferencesKey("city")
+        val postalConfirmed = stringPreferencesKey("postalConfirmed")
         val country = stringPreferencesKey("country")
         val email = stringPreferencesKey("email")
         val phone = stringPreferencesKey("phone")
@@ -110,6 +153,11 @@ class BusinessSettingsRepository(private val context: Context) {
         val bankName = stringPreferencesKey("bankName")
         val isKleinunternehmer = booleanPreferencesKey("isKleinunternehmer")
         val defaultPaymentTermsDays = intPreferencesKey("defaultPaymentTermsDays")
+        val defaultPaymentTerms = stringPreferencesKey("defaultPaymentTerms")
+        val pricesIncludeVat = booleanPreferencesKey("pricesIncludeVat")
+        val eInvoice = booleanPreferencesKey("eInvoice")
+        val showLimitProjection = booleanPreferencesKey("showLimitProjection")
+        val landingPage = stringPreferencesKey("landingPage")
         val invoiceNumberPrefix = stringPreferencesKey("invoiceNumberPrefix")
         val nextInvoiceSequence = intPreferencesKey("nextInvoiceSequence")
         val invoiceNumberDigits = intPreferencesKey("invoiceNumberDigits")
@@ -120,6 +168,9 @@ class BusinessSettingsRepository(private val context: Context) {
         val introText = stringPreferencesKey("introText")
         val closingText = stringPreferencesKey("closingText")
         val confirmationText = stringPreferencesKey("confirmationText")
+        val offerValidityDays = intPreferencesKey("offerValidityDays")
+        val offerIntroText = stringPreferencesKey("offerIntroText")
+        val offerClosingText = stringPreferencesKey("offerClosingText")
         val formTemplatesSeeded = booleanPreferencesKey("formTemplatesSeeded")
     }
 
@@ -132,9 +183,14 @@ class BusinessSettingsRepository(private val context: Context) {
             ownerName = prefs[Keys.ownerName] ?: "",
             street = street,
             houseNumber = houseNumber,
+            noHouseNumber = prefs[Keys.noHouseNumber] ?: false,
             numberSeriesCode = prefs[Keys.numberSeriesCode] ?: "",
+            invoiceNumberFormat = prefs[Keys.invoiceNumberFormat] ?: "",
+            offerNumberFormat = prefs[Keys.offerNumberFormat] ?: "",
+            deliveryNoteNumberFormat = prefs[Keys.deliveryNoteNumberFormat] ?: "",
             postalCode = prefs[Keys.postalCode] ?: "",
             city = prefs[Keys.city] ?: "",
+            postalConfirmed = prefs[Keys.postalConfirmed] ?: "",
             country = prefs[Keys.country] ?: "Deutschland",
             email = prefs[Keys.email] ?: "",
             phone = prefs[Keys.phone] ?: "",
@@ -145,6 +201,11 @@ class BusinessSettingsRepository(private val context: Context) {
             bankName = prefs[Keys.bankName] ?: "",
             isKleinunternehmer = prefs[Keys.isKleinunternehmer] ?: true,
             defaultPaymentTermsDays = prefs[Keys.defaultPaymentTermsDays] ?: 14,
+            defaultPaymentTerms = PaymentTerms.parse(prefs[Keys.defaultPaymentTerms]),
+            pricesIncludeVat = prefs[Keys.pricesIncludeVat] ?: true,
+            eInvoice = prefs[Keys.eInvoice] ?: true,
+            showLimitProjection = prefs[Keys.showLimitProjection] ?: false,
+            landingPage = prefs[Keys.landingPage] ?: "HOME",
             invoiceNumberPrefix = prefs[Keys.invoiceNumberPrefix] ?: "",
             nextInvoiceSequence = prefs[Keys.nextInvoiceSequence] ?: 1,
             invoiceNumberDigits = prefs[Keys.invoiceNumberDigits] ?: 4,
@@ -154,7 +215,10 @@ class BusinessSettingsRepository(private val context: Context) {
             accountHolder = prefs[Keys.accountHolder] ?: "",
             introText = prefs[Keys.introText] ?: BusinessSettings.DEFAULT_INTRO_TEXT,
             closingText = prefs[Keys.closingText] ?: BusinessSettings.DEFAULT_CLOSING_TEXT,
-            confirmationText = prefs[Keys.confirmationText] ?: BusinessSettings.DEFAULT_CONFIRMATION_TEXT
+            confirmationText = prefs[Keys.confirmationText] ?: BusinessSettings.DEFAULT_CONFIRMATION_TEXT,
+            offerValidityDays = prefs[Keys.offerValidityDays] ?: BusinessSettings.DEFAULT_OFFER_VALIDITY_DAYS,
+            offerIntroText = prefs[Keys.offerIntroText] ?: BusinessSettings.DEFAULT_OFFER_INTRO_TEXT,
+            offerClosingText = prefs[Keys.offerClosingText] ?: BusinessSettings.DEFAULT_OFFER_CLOSING_TEXT
         )
     }
 
@@ -164,9 +228,14 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.ownerName] = settings.ownerName
             prefs[Keys.street] = settings.street
             prefs[Keys.houseNumber] = settings.houseNumber
+            prefs[Keys.noHouseNumber] = settings.noHouseNumber
             prefs[Keys.numberSeriesCode] = settings.numberSeriesCode
+            prefs[Keys.invoiceNumberFormat] = settings.invoiceNumberFormat
+            prefs[Keys.offerNumberFormat] = settings.offerNumberFormat
+            prefs[Keys.deliveryNoteNumberFormat] = settings.deliveryNoteNumberFormat
             prefs[Keys.postalCode] = settings.postalCode
             prefs[Keys.city] = settings.city
+            prefs[Keys.postalConfirmed] = settings.postalConfirmed
             prefs[Keys.country] = settings.country
             prefs[Keys.email] = settings.email
             prefs[Keys.phone] = settings.phone
@@ -177,6 +246,11 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.bankName] = settings.bankName
             prefs[Keys.isKleinunternehmer] = settings.isKleinunternehmer
             prefs[Keys.defaultPaymentTermsDays] = settings.defaultPaymentTermsDays
+            prefs[Keys.defaultPaymentTerms] = settings.defaultPaymentTerms.name
+            prefs[Keys.pricesIncludeVat] = settings.pricesIncludeVat
+            prefs[Keys.eInvoice] = settings.eInvoice
+            prefs[Keys.showLimitProjection] = settings.showLimitProjection
+            prefs[Keys.landingPage] = settings.landingPage
             prefs[Keys.invoiceNumberPrefix] = settings.invoiceNumberPrefix
             prefs[Keys.nextInvoiceSequence] = settings.nextInvoiceSequence
             prefs[Keys.invoiceNumberDigits] = settings.invoiceNumberDigits
@@ -187,6 +261,9 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.introText] = settings.introText
             prefs[Keys.closingText] = settings.closingText
             prefs[Keys.confirmationText] = settings.confirmationText
+            prefs[Keys.offerValidityDays] = settings.offerValidityDays
+            prefs[Keys.offerIntroText] = settings.offerIntroText
+            prefs[Keys.offerClosingText] = settings.offerClosingText
         }
     }
 
@@ -221,6 +298,33 @@ class BusinessSettingsRepository(private val context: Context) {
         }
         return already
     }
+
+    /** Clears a [markOnce] flag. Tests only so far (the DataStore outlives a single Robolectric test). */
+    internal suspend fun clearFlag(flag: String) {
+        context.dataStore.edit { it.remove(booleanPreferencesKey(flag)) }
+    }
+
+    /** 0.8.0: small remembered UI choices (list view and sort order per list), stored with the settings. */
+    fun uiChoice(key: String, default: String): Flow<String> = context.dataStore.data.map { it[stringPreferencesKey("ui_" + key)] ?: default }
+
+    suspend fun setUiChoice(key: String, value: String) {
+        context.dataStore.edit { it[stringPreferencesKey("ui_" + key)] = value }
+    }
+
+    /** 0.9.6: DATEV export settings (keys "datev_*"; carried in every backup by [exportRaw]). */
+    val datevFlow: Flow<DatevSettings> = context.dataStore.data.map { prefs ->
+        val m = prefs.asMap().mapNotNull { (k, v) ->
+            if (k.name.startsWith("datev_") && v is String) k.name.removePrefix("datev_") to v else null
+        }.toMap()
+        DatevSettings.fromMap(m)
+    }
+
+    suspend fun saveDatev(s: DatevSettings) {
+        context.dataStore.edit { prefs -> s.toMap().forEach { (k, v) -> prefs[stringPreferencesKey("datev_$k")] = v.trim() } }
+    }
+
+    /** Reads a flag set by [markOnce] without setting it. */
+    suspend fun isMarked(flag: String): Boolean = context.dataStore.data.first()[booleanPreferencesKey(flag)] == true
 
     /** One-time flag: the two templates modelled on the paper invoice were created (see DefaultTemplates). */
     suspend fun markFormTemplatesSeeded(): Boolean {

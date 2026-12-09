@@ -1,3 +1,6 @@
 <resources>
+    <!-- Label under the launcher icon (short, ~10–12 characters visible). Also used for the recent-apps screen. -->
     <string name="app_name">Rechnungen</string>
+    <!-- System name: app info, settings, app search. Carries the brand so a search for "Kontor" finds the app. -->
+    <string name="app_name_full">Kontor – Kunden &amp; Rechnungen</string>
 </resources>

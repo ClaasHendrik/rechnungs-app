@@ -12,14 +12,25 @@ object InvoiceRenderDataLoader {
     suspend fun load(app: RechnungApp, invoiceId: Long): Pair<InvoiceTemplate, InvoiceRenderData>? {
         val withItems = app.invoiceRepository.getInvoiceWithLineItems(invoiceId) ?: return null
         val invoice = withItems.invoice
-        val customer = app.database.customerDao().getById(invoice.customerId) ?: return null
         val template = app.database.invoiceTemplateDao().getById(invoice.templateId) ?: return null
-        val business = app.settingsRepository.settingsFlow.first()
+        // H1 (pre-launch audit): a finalized/cancelled invoice renders from its own frozen
+        // snapshot, not a live read - so a later address correction or changed business
+        // settings can't silently change how an already-issued invoice prints. Drafts (which
+        // have no snapshot yet) and invoices finalized before this field existed fall back to
+        // a live read, same as before.
+        val isLocked = invoice.status != InvoiceStatus.DRAFT
+        val snapshotCustomer = if (isLocked) invoice.customerSnapshotJson?.let {
+            InvoiceSnapshots.decodeCustomer(it, invoice.customerId, invoice.customerNumber)
+        } else null
+        val snapshotIssuer = if (isLocked) invoice.issuerSnapshotJson?.let { InvoiceSnapshots.decodeIssuer(it) } else null
+        val customer = snapshotCustomer ?: app.database.customerDao().getById(invoice.customerId) ?: return null
+        val business = snapshotIssuer ?: app.settingsRepository.settingsFlow.first()
         // Finalized and cancelled invoices keep the setting they were issued with.
         val effectiveKleinunternehmer = if (invoice.status != InvoiceStatus.DRAFT) invoice.kleinunternehmerAtIssue else business.isKleinunternehmer
         val original = invoice.cancelsInvoiceId?.let { app.database.invoiceDao().getById(it) }
-        val categories = app.database.attributeCategoryDao().getAll()
-        val optionsByCategory = app.database.attributeOptionDao().getAll().groupBy { it.categoryId }
+        val frozen = attributesFor(app, invoice)
+        val categories = frozen.categories
+        val optionsByCategory = frozen.optionsByCategory
         val data = InvoiceRenderData(
             invoiceNumberOrDraftLabel = invoice.invoiceNumber ?: "ENTWURF",
             invoiceDate = invoice.invoiceDate,
@@ -39,6 +50,7 @@ object InvoiceRenderDataLoader {
             attributeCategories = categories,
             attributeOptionsByCategory = optionsByCategory,
             paymentType = invoice.paymentType,
+            paymentTerms = invoice.paymentTerms,
             installmentCount = invoice.installmentCount,
             installmentInterval = invoice.installmentInterval,
             firstDueDate = invoice.firstDueDate,
@@ -49,6 +61,20 @@ object InvoiceRenderDataLoader {
             deliveryHouseNumber = invoice.deliveryHouseNumber
         )
         return template to data
+    }
+
+    /**
+     * Attribute categories/options to print [invoice]'s lines with: the snapshot frozen at
+     * finalization when there is one, otherwise (drafts, older invoices) the current catalog.
+     */
+    suspend fun attributesFor(app: RechnungApp, invoice: de.chc.rechnung.data.Invoice): InvoiceSnapshots.Attributes {
+        if (invoice.status != InvoiceStatus.DRAFT) {
+            invoice.attributeSnapshotJson?.let { InvoiceSnapshots.decodeAttributes(it) }?.let { return it }
+        }
+        return InvoiceSnapshots.Attributes(
+            app.database.attributeCategoryDao().getAll(),
+            app.database.attributeOptionDao().getAll().groupBy { it.categoryId }
+        )
     }
 
     /**
@@ -65,8 +91,12 @@ object InvoiceRenderDataLoader {
             ?: InvoiceTemplate(name = "Komplette Rechnung", mode = de.chc.rechnung.data.TemplateMode.FORM_LAYOUT)
     }
 
-    /** The invoice as PDF bytes, always as a complete invoice (see [pdfTemplate]). */
-    suspend fun renderPdf(app: RechnungApp, invoiceId: Long): ByteArray? {
+    /** The invoice as it leaves the device (tax export): ZUGFeRD e-invoice where applicable (0.9.0). */
+    suspend fun renderPdf(app: RechnungApp, invoiceId: Long): ByteArray? =
+        de.chc.rechnung.einvoice.EInvoiceExport.pdfFor(app, invoiceId)?.bytes
+
+    /** The invoice as plain PDF bytes, always as a complete invoice (see [pdfTemplate]). */
+    suspend fun renderPlainPdf(app: RechnungApp, invoiceId: Long): ByteArray? {
         val (template, data) = load(app, invoiceId) ?: return null
         val doc = InvoicePdfRenderer.render(pdfTemplate(app, template), data)
         return try {

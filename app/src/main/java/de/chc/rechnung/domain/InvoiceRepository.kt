@@ -20,7 +20,9 @@ import java.time.LocalDate
  */
 class InvoiceRepository(
     private val db: AppDatabase,
-    private val settingsRepo: BusinessSettingsRepository
+    private val settingsRepo: BusinessSettingsRepository,
+    /** Called after an invoice was finalized (721: backup "after every finished invoice"). */
+    private val onFinalized: () -> Unit = {}
 ) {
     fun observeInvoices(): Flow<List<Invoice>> = db.invoiceDao().observeAll()
 
@@ -39,7 +41,16 @@ class InvoiceRepository(
     suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long {
         require(invoice.status == InvoiceStatus.DRAFT) { "saveDraft can only be used while status == DRAFT" }
         return db.withTransaction {
-            val returned = db.invoiceDao().upsert(invoice)
+            // Pre-launch audit (H2): check the *stored* row's status, not the status on the
+            // object the caller happened to pass in - a caller could otherwise overwrite a
+            // finalized invoice by constructing one with status = DRAFT and the right id.
+            if (invoice.id != 0L) {
+                val stored = db.invoiceDao().getById(invoice.id)
+                check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
+            }
+            // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
+            val stored = if (invoice.id != 0L) db.invoiceDao().getById(invoice.id) else null
+            val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.
             val id = if (invoice.id != 0L) invoice.id else returned
@@ -70,24 +81,55 @@ class InvoiceRepository(
             check(current.status == InvoiceStatus.DRAFT) { "Only a draft invoice can be finalized" }
             val customer = db.customerDao().getById(current.customerId)
             check(!customer?.customerNumber.isNullOrBlank()) { "Customer number missing" }
-            val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
+            // M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory invoice content - refuse rather
+            // than issue a document that can't legally stand as an invoice.
+            InvoiceMandatory.firstProblem(settings, customer)?.let { error(it) }
+            val fmt = NumberFormats.invoice(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, year,
+                NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
             // A due date chosen in the draft keeps its distance to the invoice date.
             val shift = java.time.temporal.ChronoUnit.DAYS.between(current.invoiceDate, today)
             val result = current.copy(
-                invoiceNumber = InvoiceNumbers.format(year, seq, series),
+                invoiceNumber = number,
                 invoiceYear = year,
                 invoiceSeq = seq,
                 numberSeries = series,
                 customerNumber = customer?.customerNumber,
                 invoiceDate = today,
-                firstDueDate = current.firstDueDate?.plusDays(shift),
+                // Sofort / nach Erhalt / bar: due on the invoice date itself.
+                firstDueDate = if (current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS) today else current.firstDueDate?.plusDays(shift),
                 status = InvoiceStatus.FINALIZED,
-                kleinunternehmerAtIssue = settings.isKleinunternehmer
+                kleinunternehmerAtIssue = settings.isKleinunternehmer,
+                // H1 (pre-launch audit): freeze recipient/issuer data so a reprint stays
+                // reproducible even if the customer record or business settings change later.
+                customerSnapshotJson = customer?.let { de.chc.rechnung.print.InvoiceSnapshots.encodeCustomer(it) },
+                issuerSnapshotJson = de.chc.rechnung.print.InvoiceSnapshots.encodeIssuer(settings),
+                // Same for the attribute labels the lines print with (renaming an option later
+                // must not change an issued invoice).
+                attributeSnapshotJson = de.chc.rechnung.print.InvoiceSnapshots.encodeAttributes(
+                    db.invoiceLineItemDao().getForInvoice(invoiceId),
+                    db.attributeCategoryDao().getAll(),
+                    db.attributeOptionDao().getAll()
+                )
             )
             db.invoiceDao().upsert(result)
+            // 0.7.1: "Bar bei Lieferung" means the money is already in hand - record it right away.
+            if (result.paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY && !result.isImported) {
+                val lines = db.invoiceLineItemDao().getForInvoice(invoiceId)
+                val gross = TaxCalculator.totalsFor(result, lines).grossTotal
+                if (gross.signum() > 0) {
+                    db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = gross.toDouble(), date = today, note = "bar bei Lieferung"))
+                }
+            }
+            // B3 (pre-launch audit): the first real (non-TEST) finalized invoice is the point of
+            // no return for "Übungsdaten löschen" - see PracticeData.delete().
+            if (customer != null && !PracticeData.isTestCustomer(customer.name)) {
+                settingsRepo.markOnce(PracticeData.ECHTSTART_FLAG)
+            }
             result
         }
         settingsRepo.ensureCounterAtLeast(year, finalized.invoiceSeq!! + 1)
+        runCatching { onFinalized() }
         return finalized
     }
 
@@ -96,7 +138,9 @@ class InvoiceRepository(
         val settings = settingsRepo.settingsFlow.first()
         val floor = settings.sequenceFloorFor(today.year)
         val series = settings.numberSeriesCode
-        return InvoiceNumbers.format(today.year, InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(today.year, series), floor), series)
+        val fmt = NumberFormats.invoice(settings)
+        return NumberFormats.firstFree(fmt, today.year,
+            NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(today.year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }.second
     }
 
     /**
@@ -117,10 +161,13 @@ class InvoiceRepository(
             val source = db.invoiceDao().getWithLineItems(invoiceId) ?: error("Invoice $invoiceId not found")
             val original = source.invoice
             check(original.status == InvoiceStatus.FINALIZED && !original.isImported && !original.isStornoInvoice) { "Only a finalized invoice can be cancelled" }
-            val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
+            val fmt = NumberFormats.invoice(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, year,
+                NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
             val stornoInvoice = original.copy(
                 id = 0,
-                invoiceNumber = InvoiceNumbers.format(year, seq, series),
+                internalNote = "", // Level B: an internal note belongs to its own document, never copied
+                invoiceNumber = number,
                 invoiceYear = year,
                 invoiceSeq = seq,
                 numberSeries = series,
@@ -153,7 +200,12 @@ class InvoiceRepository(
 
     suspend fun deleteDraft(invoice: Invoice) {
         check(invoice.status == InvoiceStatus.DRAFT) { "Only a draft invoice can be deleted; finalized invoices must be cancelled instead" }
-        db.invoiceDao().delete(invoice)
+        db.withTransaction {
+            // Pre-launch audit (H2): re-check against the stored row, same reasoning as saveDraft above.
+            val stored = db.invoiceDao().getById(invoice.id)
+            check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be deleted" }
+            db.invoiceDao().delete(invoice)
+        }
     }
 
     // ------------------------------------------------------------ payments
@@ -182,6 +234,7 @@ class InvoiceRepository(
         val source = db.invoiceDao().getWithLineItems(sourceInvoiceId) ?: return null
         val draft = source.invoice.copy(
             id = 0,
+            internalNote = "", // Level B: an internal note belongs to its own document, never copied
             invoiceNumber = null,
             invoiceYear = null,
             invoiceSeq = null,

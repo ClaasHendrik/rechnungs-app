@@ -48,8 +48,9 @@ class GuideT04Test : GuideHarness() {
         tap(text("Aus Katalog"))
 
         // 6: product list.
-        waitForText("Produkt wählen")
-        val buche = compose.onAllNodes(hasText("Buche, ofenfertig", substring = true) and hasClickAction())[0]
+        waitForText("Artikel wählen")
+        val buche = compose.onAllNodes(hasText("Buche · ofenfertig", substring = true) and hasClickAction())[0]
+        scrollTo(buche) // 0.8.1: picker rows are taller (price line), so the row may start below the fold
         shot("T04_06_produkt", 6, buche)
         tap(buche)
 
@@ -64,7 +65,7 @@ class GuideT04Test : GuideHarness() {
         // 8: total + tax line (§ 19).
         val gesamt = text("Gesamt:", substring = true)
         scrollTo(text("Entwurf speichern (noch keine Nummer)"))
-        shot("T04_08_gesamt", 8, gesamt, text("Steuer: steuerfrei", substring = true))
+        shot("T04_08_gesamt", 8, gesamt, text("Kleinunternehmer nach § 19 UStG", substring = true))
 
         // 9: save draft (outlined button; the filled one below would finalize).
         scrollTo(text("Rechnung abschließen (Nummer vergeben)"))

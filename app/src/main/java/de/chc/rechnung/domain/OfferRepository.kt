@@ -1,0 +1,195 @@
+package de.chc.rechnung.domain
+
+import androidx.room.withTransaction
+import de.chc.rechnung.data.AppDatabase
+import de.chc.rechnung.data.BusinessSettingsRepository
+import de.chc.rechnung.data.Invoice
+import de.chc.rechnung.data.InvoiceLineItem
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.Offer
+import de.chc.rechnung.data.OfferLineItem
+import de.chc.rechnung.data.OfferWithLineItems
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+/**
+ * Offer numbers in the default format: "AN-" + the invoice scheme, e.g. "AN-2027-001" / "AN-2027-B-001". A separate
+ * series, so invoice numbers stay gap-free. The format can be changed ([NumberFormats]); this is the default.
+ */
+object OfferNumbers {
+    const val PREFIX = "AN-"
+
+    fun format(year: Int, sequence: Int, series: String = ""): String = NumberFormat.OFFER_DEFAULT.format(year, sequence, series)
+}
+
+/**
+ * Creates the linked draft invoice for an accepted offer. An interface, not a
+ * direct call into [InvoiceRepository], so the offers domain depends only on
+ * this contract (same pattern as [DraftInvoiceFromOrder]).
+ */
+fun interface DraftInvoiceFromOffer {
+    suspend fun create(offer: Offer, lineItems: List<OfferLineItem>, templateId: Long): Long
+}
+
+/** The invoicing side of [DraftInvoiceFromOffer]: a normal draft (no number yet, fully editable). */
+class InvoiceFromOfferCreator(private val invoiceRepository: InvoiceRepository) : DraftInvoiceFromOffer {
+    override suspend fun create(offer: Offer, lineItems: List<OfferLineItem>, templateId: Long): Long {
+        val invoice = Invoice(
+            customerId = offer.customerId,
+            templateId = templateId,
+            invoiceDate = LocalDate.now(),
+            status = InvoiceStatus.DRAFT,
+            deliveryAddressEnabled = offer.deliveryAddressEnabled,
+            deliveryName = offer.deliveryName,
+            deliveryStreet = offer.deliveryStreet,
+            deliveryHouseNumber = offer.deliveryHouseNumber,
+            deliveryPostalCode = offer.deliveryPostalCode,
+            deliveryCity = offer.deliveryCity,
+            deliveryPostalConfirmed = offer.deliveryPostalConfirmed,
+            notes = offer.notes
+        )
+        val invoiceLines = lineItems.map {
+            InvoiceLineItem(
+                invoiceId = 0,
+                position = it.position,
+                description = it.description,
+                quantity = it.quantity,
+                unit = it.unit,
+                unitPriceNet = it.unitPriceNet,
+                taxRateType = it.taxRateType,
+                attributeValuesJson = it.attributeValuesJson,
+                sourceProductId = it.sourceProductId
+            )
+        }
+        return invoiceRepository.saveDraft(invoice, invoiceLines)
+    }
+}
+
+/**
+ * Offers (Angebote): a draft is editable and has no number; [finalize] assigns
+ * the next "AN-YYYY-NNN" number and locks it. Accepting is either explicit
+ * ([markAccepted]) or implied by [convertToInvoice].
+ */
+class OfferRepository(
+    private val db: AppDatabase,
+    private val settingsRepo: BusinessSettingsRepository,
+    private val draftInvoiceFromOffer: DraftInvoiceFromOffer
+) {
+    fun observeOffers(): Flow<List<Offer>> = db.offerDao().observeAll()
+
+    fun observeOfferWithLineItems(id: Long): Flow<OfferWithLineItems?> = db.offerDao().observeWithLineItems(id)
+
+    suspend fun getOfferWithLineItems(id: Long): OfferWithLineItems? = db.offerDao().getWithLineItems(id)
+
+    /** A new offer for [customerId], pre-filled from the settings (validity, intro/closing text). */
+    suspend fun newDraft(customerId: Long, today: LocalDate = LocalDate.now()): Offer {
+        val s = settingsRepo.settingsFlow.first()
+        return Offer(
+            customerId = customerId,
+            offerDate = today,
+            validUntil = today.plusDays(s.offerValidityDays.toLong()),
+            introText = s.offerIntroText,
+            closingText = s.offerClosingText
+        )
+    }
+
+    /** Creates or updates a draft and replaces its line items in one transaction. A finalized offer is locked. */
+    suspend fun saveDraft(offer: Offer, lineItems: List<OfferLineItem>): Long = db.withTransaction {
+        if (offer.id != 0L) check(db.offerDao().getById(offer.id)?.isDraft != false) { "Only a draft offer can be edited" }
+        check(offer.isDraft) { "Only a draft offer can be edited" }
+        // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
+        val stored = if (offer.id != 0L) db.offerDao().getById(offer.id) else null
+        val returned = db.offerDao().upsert(offer.copy(internalNote = stored?.internalNote ?: ""))
+        val id = if (offer.id != 0L) offer.id else returned
+        db.offerLineItemDao().deleteForOffer(id)
+        db.offerLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(offerId = id, position = index) })
+        id
+    }
+
+    /** Only drafts can be deleted; a numbered offer stays (reject it instead). */
+    suspend fun deleteDraft(offerId: Long) = db.withTransaction {
+        val offer = db.offerDao().getById(offerId) ?: return@withTransaction
+        check(offer.isDraft) { "Only a draft offer can be deleted" }
+        db.offerDao().delete(offer)
+    }
+
+    /**
+     * Assigns the next number of the year (highest issued + 1, in this device's
+     * number series), sets the offer date to [today] and keeps "gültig bis" at
+     * its distance to the offer date, like the due date of an invoice.
+     */
+    suspend fun finalize(offerId: Long, today: LocalDate = LocalDate.now()): Offer {
+        val settings = settingsRepo.settingsFlow.first()
+        val series = settings.numberSeriesCode
+        return db.withTransaction {
+            val current = db.offerDao().getWithLineItems(offerId) ?: error("Offer $offerId not found")
+            val offer = current.offer
+            check(offer.isDraft) { "Only a draft offer can be finalized" }
+            check(current.lineItems.isNotEmpty()) { "An offer needs at least one position" }
+            val fmt = NumberFormats.offer(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, today.year,
+                NumberFormats.next(fmt, db.offerDao().maxSeqForYear(today.year, series), db.offerDao().maxSeqAll(series), 1), series) { db.offerDao().countWithNumber(it) > 0 }
+            val result = offer.copy(
+                offerNumber = number,
+                offerYear = today.year,
+                offerSeq = seq,
+                numberSeries = series,
+                offerDate = today,
+                kleinunternehmerAtIssue = settings.isKleinunternehmer,
+                validUntil = offer.validUntil.plusDays(ChronoUnit.DAYS.between(offer.offerDate, today))
+            )
+            db.offerDao().upsert(result)
+            result
+        }
+    }
+
+    /**
+     * A new draft with the same customer, texts, delivery address and positions
+     * (no number, not accepted, no invoice link); dated [today] with the default validity.
+     * Works for any offer, e.g. to re-quote a rejected or expired one.
+     */
+    suspend fun duplicateAsDraft(offerId: Long, today: LocalDate = LocalDate.now()): Long = db.withTransaction {
+        val source = db.offerDao().getWithLineItems(offerId) ?: error("Offer $offerId not found")
+        val fresh = newDraft(source.offer.customerId, today)
+        val copy = source.offer.copy(
+            id = 0, offerDate = today, validUntil = fresh.validUntil,
+            internalNote = "", // Level B: an internal note belongs to its own document, never copied
+            offerNumber = null, offerYear = null, offerSeq = null, numberSeries = "", kleinunternehmerAtIssue = null,
+            acceptedAt = null, rejectedAt = null, invoiceId = null
+        )
+        saveDraft(copy, source.lineItems.map { it.copy(id = 0) })
+    }
+
+    suspend fun markAccepted(offerId: Long, on: LocalDate = LocalDate.now()): Offer = decide(offerId) { it.copy(acceptedAt = on, rejectedAt = null) }
+
+    suspend fun markRejected(offerId: Long, on: LocalDate = LocalDate.now()): Offer = decide(offerId) { it.copy(rejectedAt = on, acceptedAt = null) }
+
+    /** Undoes an accept/reject tapped by mistake; not possible once an invoice was created from the offer. */
+    suspend fun reopen(offerId: Long): Offer = decide(offerId) { it.copy(acceptedAt = null, rejectedAt = null) }
+
+    private suspend fun decide(offerId: Long, change: (Offer) -> Offer): Offer = db.withTransaction {
+        val offer = db.offerDao().getById(offerId) ?: error("Offer $offerId not found")
+        check(!offer.isDraft) { "Finalize the offer first" }
+        check(offer.invoiceId == null) { "The offer was already converted to an invoice" }
+        change(offer).also { db.offerDao().upsert(it) }
+    }
+
+    /**
+     * "In Rechnung umwandeln": creates a draft invoice (same customer, positions,
+     * delivery address, notes) and links it. Marks the offer accepted if it was
+     * not yet. Converting again returns the existing invoice instead of a second one.
+     */
+    suspend fun convertToInvoice(offerId: Long, today: LocalDate = LocalDate.now()): Long = db.withTransaction {
+        val existing = db.offerDao().getWithLineItems(offerId) ?: error("Offer $offerId not found")
+        val offer = existing.offer
+        offer.invoiceId?.let { return@withTransaction it }
+        check(!offer.isDraft) { "Finalize the offer first" }
+        check(offer.rejectedAt == null) { "A rejected offer cannot be converted" }
+        val templateId = db.invoiceTemplateDao().getDefault()?.id ?: error("No default Vordruck configured")
+        val invoiceId = draftInvoiceFromOffer.create(offer, existing.lineItems, templateId)
+        db.offerDao().upsert(offer.copy(acceptedAt = offer.acceptedAt ?: today, invoiceId = invoiceId))
+        invoiceId
+    }
+}

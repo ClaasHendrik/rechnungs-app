@@ -1,0 +1,4 @@
+<resources>
+    <!-- Dark mode: Nordlicht "sunken" Midnight, so the Midnight icon circle and the logo tile stay visible. -->
+    <color name="splash_background">#0B1226</color>
+</resources>

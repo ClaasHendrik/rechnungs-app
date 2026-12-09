@@ -3,7 +3,12 @@ package de.chc.rechnung
 import android.app.Application
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.BusinessSettingsRepository
+import de.chc.rechnung.domain.InvoiceFromOfferCreator
+import de.chc.rechnung.domain.InvoiceFromOrderCreator
 import de.chc.rechnung.domain.InvoiceRepository
+import de.chc.rechnung.domain.OfferRepository
+import de.chc.rechnung.domain.OrderRepository
+import java.io.File
 
 /**
  * Simple hand-rolled dependency container (no Hilt/Dagger) — the object
@@ -13,8 +18,20 @@ import de.chc.rechnung.domain.InvoiceRepository
  */
 class RechnungApp : Application() {
 
+    override fun onCreate() {
+        super.onCreate()
+        // L2 (pre-launch audit): shared exports (backup copies, Steuerberater-Export, vCards)
+        // sit in the cache dir only long enough for the share sheet to read them (see
+        // ShareHelper.cacheFile) - clear any left over from a previous run (e.g. the app was
+        // killed before the share completed) on every cold start instead of letting them
+        // accumulate indefinitely with customer data inside.
+        runCatching { File(cacheDir, "exports").deleteRecursively() }
+    }
+
     /** Not cached here: a backup restore closes and replaces the database (see AppDatabase.closeAndReset). */
     val database: AppDatabase get() = AppDatabase.getInstance(this)
     val settingsRepository: BusinessSettingsRepository by lazy { BusinessSettingsRepository(this) }
-    val invoiceRepository: InvoiceRepository get() = InvoiceRepository(database, settingsRepository)
+    val invoiceRepository: InvoiceRepository get() = InvoiceRepository(database, settingsRepository) { de.chc.rechnung.domain.backup.BackupScheduler.afterInvoiceFinalized(this) }
+    val orderRepository: OrderRepository get() = OrderRepository(database, InvoiceFromOrderCreator(invoiceRepository), de.chc.rechnung.domain.InvoiceDraftDiscarder(invoiceRepository, database))
+    val offerRepository: OfferRepository get() = OfferRepository(database, settingsRepository, InvoiceFromOfferCreator(invoiceRepository))
 }

@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.IconButton
@@ -22,9 +24,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.data.AttributeCategory
+import de.chc.rechnung.data.AttributeJson
 import de.chc.rechnung.data.AttributeOption
+import de.chc.rechnung.data.AttributeValue
+import de.chc.rechnung.data.Product
 import de.chc.rechnung.domain.CatalogCategories
 import de.chc.rechnung.domain.PriceMatrix
+import de.chc.rechnung.domain.PriceMatrixGroups
 import de.chc.rechnung.ui.rechnungApp
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -46,33 +52,20 @@ fun BasisdatenScreen(
     val app = rechnungApp()
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
     val allOptions by app.database.attributeOptionDao().observeAll().collectAsState(initial = emptyList())
-    val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    val groups by app.database.priceMatrixGroupDao().observeAll().collectAsState(initial = emptyList())
+    val units by app.database.unitDao().observeAll().collectAsState(initial = emptyList())
+    var newTable by remember { mutableStateOf(false) }
     // Keep the price list in step whenever the catalogs change (also when they were edited elsewhere, e.g. under Merkmale).
-    LaunchedEffect(allOptions, categories) { PriceMatrix.sync(app.database) }
-
-    fun countFor(name: String): Int {
-        val cat = CatalogCategories.find(categories, name) ?: return 0
-        return allOptions.count { it.categoryId == cat.id }
+    LaunchedEffect(allOptions, categories) {
+        PriceMatrixGroups.ensureBrennholz(app.database)
+        PriceMatrix.syncAll(app.database)
     }
-
-    val woodCount = countFor(CatalogCategories.WOOD_TYPE)
-    val qualityCount = countFor(CatalogCategories.QUALITY)
-    val deliveryCount = countFor(CatalogCategories.DELIVERY_OPTION)
-    val combinations = woodCount * qualityCount * deliveryCount
-    val missingPrices = remember(products, categories, allOptions) {
-        val wood = CatalogCategories.find(categories, CatalogCategories.WOOD_TYPE)
-        val quality = CatalogCategories.find(categories, CatalogCategories.QUALITY)
-        val delivery = CatalogCategories.find(categories, CatalogCategories.DELIVERY_OPTION)
-        if (wood == null || quality == null || delivery == null) 0 else {
-            val axes = PriceMatrix.Axes(wood, quality, delivery, emptyList(), emptyList(), emptyList())
-            products.count { PriceMatrix.keyOf(it, axes) != null && it.defaultUnitPriceNet <= 0.0 }
-        }
-    }
+    fun countFor(id: Long?) = if (id == null) 1 else allOptions.count { it.categoryId == id }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Basisdaten ändern") },
+                title = { Text("Preistabellen, Merkmale & Vordrucke") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
             )
         }
@@ -89,38 +82,42 @@ fun BasisdatenScreen(
             )
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text("Preismatrix", fontWeight = FontWeight.Bold)
+            Text("Preistabellen", fontWeight = FontWeight.Bold)
             Text(
-                "Jede Kombination aus Holzart × Qualität × Lieferart wird zu einem eigenen Eintrag in der Preisliste (Produkte), dem Sie dort einen Preis geben.",
+                "Eine Preistabelle bildet aus 1 bis 3 Merkmalen alle Kombinationen – z. B. Holzart × Qualität oder Sorte × Größe. " +
+                    "Jede Kombination wird ein Eintrag in der Preisliste (Artikel & Leistungen), dem Sie dort einen Preis geben.",
                 style = MaterialTheme.typography.bodySmall
             )
-            HubCard("Holzarten", entriesLabel(woodCount)) { onOpenCatalog(CatalogCategories.WOOD_TYPE) }
-            HubCard("Qualitäten", entriesLabel(qualityCount)) { onOpenCatalog(CatalogCategories.QUALITY) }
-            HubCard("Lieferarten", entriesLabel(deliveryCount)) { onOpenCatalog(CatalogCategories.DELIVERY_OPTION) }
-
-            Card {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        if (combinations > 0) "$woodCount × $qualityCount × $deliveryCount = $combinations Kombinationen"
-                        else "Für die Preismatrix braucht jede der drei Listen mindestens einen Eintrag.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    if (combinations > 0 && missingPrices > 0) {
+            if (groups.isEmpty()) Text("Noch keine Preistabelle.", style = MaterialTheme.typography.bodyMedium)
+            groups.forEach { g ->
+                val ids = listOfNotNull(g.axis0CategoryId, g.axis1CategoryId, g.axis2CategoryId)
+                val combos = ids.fold(1) { acc, id -> acc * countFor(id) }
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(g.name, fontWeight = FontWeight.Bold)
                         Text(
-                            "Noch ohne Preis: $missingPrices",
-                            color = MaterialTheme.colorScheme.error,
+                            ids.joinToString(" × ") { id -> "${categories.firstOrNull { it.id == id }?.name ?: "?"} (${countFor(id)})" } +
+                                " = $combos Kombinationen · € je ${units.firstOrNull { it.id == g.unitId }?.label ?: "?"}",
                             style = MaterialTheme.typography.bodySmall
                         )
+                        ids.forEach { id ->
+                            val cat = categories.firstOrNull { it.id == id } ?: return@forEach
+                            HubCard(cat.name, entriesLabel(countFor(id))) { onOpenCatalog(cat.name) }
+                        }
                     }
-                    Text(
-                        "Die Preisliste unter \"Produkte\" passt sich automatisch an: neue Einträge erscheinen dort sofort, umbenannte werden umbenannt, gelöschte verschwinden. Bereits eingetragene Preise bleiben erhalten.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Button(onClick = onOpenProducts, enabled = combinations > 0, modifier = Modifier.fillMaxWidth()) { Text("Preise unter Produkte eintragen") }
                 }
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { newTable = true }) { Text("Neue Preistabelle") }
+                Button(onClick = onOpenProducts, enabled = groups.isNotEmpty()) { Text("Preise unter Artikel & Leistungen eintragen") }
+            }
+            Text(
+                "Die Preisliste unter „Artikel & Leistungen“ passt sich automatisch an: neue Einträge erscheinen dort sofort, umbenannte werden umbenannt, gelöschte verschwinden. Bereits eingetragene Preise bleiben erhalten.",
+                style = MaterialTheme.typography.bodySmall
+            )
         }
     }
+    if (newTable) PriceTableDialog(onDismiss = { newTable = false }, onDone = { newTable = false })
 }
 
 private fun entriesLabel(n: Int) = when (n) {
@@ -163,11 +160,12 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
     var renaming by remember { mutableStateOf<AttributeOption?>(null) }
     var deleting by remember { mutableStateOf<AttributeOption?>(null) }
 
+    // Firewood examples for the template's characteristics; any other characteristic shows its own name (0.8.0).
     val (title, example) = when (catalogName) {
         CatalogCategories.WOOD_TYPE -> "Holzarten" to "z. B. Buche"
         CatalogCategories.QUALITY -> "Qualitäten" to "z. B. ofenfertig (trocken)"
         CatalogCategories.DELIVERY_OPTION -> "Lieferarten" to "z. B. Lieferung bis 20 km"
-        else -> catalogName to ""
+        else -> catalogName to "z. B. ein neuer Eintrag"
     }
 
     Scaffold(
@@ -204,7 +202,7 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
                         scope.launch {
                             val order = app.database.attributeOptionDao().nextSortOrder(c.id)
                             app.database.attributeOptionDao().upsert(AttributeOption(categoryId = c.id, label = label, sortOrder = order))
-                            PriceMatrix.sync(app.database)
+                            PriceMatrix.syncAll(app.database)
                             newLabel = ""
                         }
                     },
@@ -243,7 +241,7 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Text(
-                        "Die passenden Einträge unter Produkte werden automatisch mit umbenannt; ihre Preise bleiben erhalten.",
+                        "Die passenden Einträge unter Artikel & Leistungen werden automatisch mit umbenannt; ihre Preise bleiben erhalten.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -253,7 +251,7 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
                     onClick = {
                         scope.launch {
                             app.database.attributeOptionDao().upsert(option.copy(label = text.trim()))
-                            PriceMatrix.sync(app.database)
+                            PriceMatrix.syncAll(app.database)
                             renaming = null
                         }
                     },
@@ -275,7 +273,7 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
                 TextButton(onClick = {
                     scope.launch {
                         app.database.attributeOptionDao().delete(option)
-                        PriceMatrix.sync(app.database)
+                        PriceMatrix.syncAll(app.database)
                         deleting = null
                     }
                 }) { Text("Löschen") }

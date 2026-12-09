@@ -1,0 +1,74 @@
+# Bruce — project primer
+
+"Bruce" is the internal working name for this app suite (Bruce Springsteen —
+honesty, humility, adaptability, consideration for people, respect,
+consistent delivery, "working man attitude", fairness; **not** the public
+product name — that's still open, see D46 in the decisions log).
+
+Offline Android app suite for German/DACH micro businesses (≤10 people)
+still running on paper/Word/Excel. Core promise: all data stays on the
+device — no account, no cloud required, simple enough for non-technical
+users. First user: a firewood dealer (Brennholzhandel), Kleinunternehmer
+§19 UStG.
+
+**Shipped:** Rechnungen (invoicing, customers, products, payments, PDF,
+backup) — see `README.md` and `docs/rebuild-specification.md`.
+**In progress:** Aufträge & Lieferungen (orders/deliveries).
+**In progress:** Angebote (data, domain, UI, PDF done; polish open).
+**Planned, priority order as of 04.11.2026:** Angebote + Zeiten & Projekte
+(parallel) → Termine & Einsatzplanung → Lager & Einkauf → Team & Abgleich →
+Archiv (tbd). Belege & Ausgaben / Auswertungen placement: still open.
+
+**Architecture:** one shared Room `AppDatabase` for every module (not one
+DB per module). Modules are Gradle feature modules designed so one could
+later be extracted into its own standalone app (e.g. a future driver app).
+A cross-module need is built as an explicit interface owned by the module
+that has the data — never a direct dependency on another module's
+internals (see `OrderRepository`/`DraftInvoiceFromOrder` for the pattern).
+
+**Working style:** chat in English; app UI, README and end-user text in
+German ("Sie" form), plain language; code comments/tech docs in English;
+short answers, executive summary first for complex ones; ask up to ~4
+clarifying questions before building anything non-trivial, wait for "Go";
+flag anything that deviates from market standards;
+**preference questions (Claas, 07.12.2026):** when a design choice is (or might be) a matter of taste with roughly
+equal pros and cons, flag it as such and, where feasible, offer a third option: a user setting so each user decides;
+**"fit for purpose" honesty (Claas, 28.11.2026):** code, internal docs and anything between
+Claas and Claude = full disclosure, flag every gap; external communication (website, decks,
+marketing) = goal-oriented framing, positive wording and generous framing of status/successes
+are fine — no outright false statements, and keep legal texts and anything with figures for
+investors/authorities factually exact; **never** use real
+customer data in code, tests, or screenshots (`TEST` prefix only).
+
+**Deliverable naming & versioning — every file handed to Claas, every
+build, no exceptions:**
+- Filenames: `CHC-KON-<Content>-<yymmdd>-v<#>.<ext>`; a build specifically:
+  `CHC-KON-App-<Flavour>-<yymmdd>-v<SemVer>.apk`.
+- A version number identifies a *state of the code*, never a deployment
+  event — "did this reach a device" is not the deciding factor, "did the
+  code change" is. Two genuinely different builds must never share one
+  version number. Bump `versionCode` (app/build.gradle.kts) on **every**
+  build handed over, with no exceptions, even between visibly-identical
+  builds a day apart; `versionName` is the human-readable round label and
+  can stay put while that round is ongoing. Jumping straight to a higher
+  number when unsure what's next is fine (e.g. skipping a step that was
+  never actually shipped to anyone); sitting still on a number while the
+  code keeps changing is not. See `docs/decisions-log.md`, 21.11.2026, for
+  the full story of how this slipped once already.
+- Every file handed over must be **downloadable**: send it as an attachment (download card). File types the
+  app only previews or can't handle (e.g. `.jar`) go inside a `.zip` with the same name (Claas, 05.12.2026).
+- Before sending a built APK, verify its actual embedded version matches
+  the filename (`aapt dump badging <apk> | grep package:`) rather than
+  trusting the filename alone.
+
+**Before doing anything else in a new session, read `docs/decisions-log.md`
+in full** — it is the running source of truth for architecture and module
+decisions and is updated continuously; treat anything here that conflicts
+with it as stale. Also useful: `docs/rebuild-specification.md`
+(machine-readable app description for other chats/AI).
+
+**Before building or testing anything, read `docs/dev-environment-setup.md`**
+— Android SDK + Maven Central mirror setup for a cold cloud session, no
+emulator/KVM here (use the Robolectric/Roborazzi screenshot harness
+instead), and the current flavor-qualified Gradle task names. None of this
+is automated yet; skipping it means rediscovering it by trial and error.

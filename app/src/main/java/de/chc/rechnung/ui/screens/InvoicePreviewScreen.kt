@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.IconButton
 
@@ -117,10 +119,12 @@ fun InvoicePreviewScreen(
     }
 
     /** PDF for saving/sharing/e-mail: always the complete invoice, never the bare overlay (D16). */
-    suspend fun pdfFor(): Pair<InvoiceRenderData, android.graphics.pdf.PdfDocument>? {
-        val (template, data) = buildRenderData() ?: return null
-        val pdfTemplate = de.chc.rechnung.print.InvoiceRenderDataLoader.pdfTemplate(app, template)
-        return data to InvoicePdfRenderer.render(pdfTemplate, data)
+    suspend fun pdfFor(): Pair<InvoiceRenderData, ByteArray>? {
+        buildRenderData() ?: return null
+        // 0.9.0: issued invoices leave the device as ZUGFeRD e-invoices (setting in Optionen → Betrieb).
+        val result = de.chc.rechnung.einvoice.EInvoiceExport.pdfFor(app, invoiceId) ?: return null
+        result.eInvoiceError?.let { snackbarHostState.showSnackbar("E-Rechnung konnte nicht erzeugt werden, es wird ein normales PDF verwendet ($it).") }
+        return result.data to result.bytes
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.PRINT) { print() }
 
@@ -131,11 +135,12 @@ fun InvoicePreviewScreen(
                 title = { Text(renderData?.let { if (it.isDraft) "Vorschau Entwurf" else "${it.title} ${it.invoiceNumberOrDraftLabel}" } ?: "Vorschau") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
-                    IconButton(onClick = { print() }) { Icon(Icons.Filled.Print, contentDescription = "Drucken") }
+                    // 0.7.1: a labelled button instead of a bare icon (Steven: "more direct print option").
+                    de.chc.rechnung.ui.components.TopBarAction(Icons.Filled.Print, "Drucken", { print() })
                     IconButton(onClick = {
                         scope.launch {
                             val (data, document) = pdfFor() ?: return@launch
-                            val uri = InvoicePrinting.exportToUri(context, data.fileBaseName, document)
+                            val uri = InvoicePrinting.exportBytesToUri(context, data.fileBaseName, document)
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "application/pdf"
                                 putExtra(Intent.EXTRA_STREAM, uri)
@@ -156,7 +161,7 @@ fun InvoicePreviewScreen(
                         scope.launch {
                             val (data, document) = pdfFor() ?: return@launch
                             runCatching {
-                                InvoicePrinting.saveToDownloads(context, data.fileBaseName, document)
+                                InvoicePrinting.saveBytesToDownloads(context, data.fileBaseName, document)
                             }.onSuccess {
                                 snackbarHostState.showSnackbar("Als PDF im Downloads-Ordner gespeichert: ${data.fileBaseName}.pdf")
                             }.onFailure { e ->
@@ -170,6 +175,42 @@ fun InvoicePreviewScreen(
                             leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null) },
                             onClick = { showMenu = false; showEmailDialog = true }
                         )
+                        // 0.9.1: the e-invoice as pure XML — public-authority portals often accept only this.
+                        val inv1 = loadedInvoice
+                        if (inv1 != null && inv1.invoiceNumber != null && !inv1.isImported && inv1.status != de.chc.rechnung.data.InvoiceStatus.DRAFT) {
+                            val xr = renderData?.customer?.buyerReference?.isNotBlank() == true
+                            val what = if (xr) "XRechnung (XML)" else "E-Rechnung (XML)"
+                            DropdownMenuItem(
+                                text = { Text("$what teilen") },
+                                leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                                onClick = {
+                                    showMenu = false
+                                    scope.launch {
+                                        val r = de.chc.rechnung.einvoice.EInvoiceExport.xmlFor(app, invoiceId) ?: return@launch
+                                        val uri = InvoicePrinting.exportXmlToUri(context, r.fileBaseName, r.xml)
+                                        val intent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "application/xml"
+                                            putExtra(Intent.EXTRA_STREAM, uri)
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        }
+                                        context.startActivity(Intent.createChooser(intent, "$what teilen"))
+                                    }
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("$what speichern") },
+                                leadingIcon = { Icon(Icons.Filled.Save, contentDescription = null) },
+                                onClick = {
+                                    showMenu = false
+                                    scope.launch {
+                                        val r = de.chc.rechnung.einvoice.EInvoiceExport.xmlFor(app, invoiceId) ?: return@launch
+                                        runCatching { InvoicePrinting.saveXmlToDownloads(context, r.fileBaseName, r.xml) }
+                                            .onSuccess { snackbarHostState.showSnackbar("Im Downloads-Ordner gespeichert: ${r.fileBaseName}.xml") }
+                                            .onFailure { e -> snackbarHostState.showSnackbar("Speichern fehlgeschlagen: ${e.message}") }
+                                    }
+                                }
+                            )
+                        }
                         if (loadedInvoice?.status == de.chc.rechnung.data.InvoiceStatus.FINALIZED && loadedInvoice?.isImported == false) {
                             DropdownMenuItem(
                                 text = { Text("Stornieren …") },
@@ -237,6 +278,32 @@ fun InvoicePreviewScreen(
                             canAdd = loadedInvoice?.status == de.chc.rechnung.data.InvoiceStatus.FINALIZED
                         )
                     }
+                    if (loadedInvoice?.status == de.chc.rechnung.data.InvoiceStatus.FINALIZED && loadedInvoice?.isImported == false && loadedInvoice?.isStornoInvoice != true) {
+                        ReminderCard(
+                            invoiceId = invoiceId,
+                            invoiceNumber = loadedInvoice?.invoiceNumber,
+                            isOpen = paymentStatus?.isFullyPaid == false,
+                            isOverdue = paymentStatus?.isOverdue == true,
+                            onMessage = { m -> scope.launch { snackbarHostState.showSnackbar(m) } }
+                        )
+                    }
+                    val eInvoiceOn by app.settingsRepository.settingsFlow.collectAsState(initial = null)
+                    val inv0 = loadedInvoice
+                    if (eInvoiceOn?.eInvoice == true && inv0 != null && inv0.invoiceNumber != null && !inv0.isImported && inv0.status != de.chc.rechnung.data.InvoiceStatus.DRAFT) {
+                        de.chc.rechnung.ui.components.StatusLabel(
+                            if (renderData?.customer?.buyerReference?.isNotBlank() == true) "Wird als E-Rechnung ausgegeben (XRechnung in ZUGFeRD)" else "Wird als E-Rechnung ausgegeben (ZUGFeRD, EN 16931)",
+                            de.chc.rechnung.ui.components.StatusKind.SUCCESS
+                        )
+                        renderData?.let { d ->
+                            val hints = remember(d) { de.chc.rechnung.einvoice.EInvoiceCheck.problems(d) }
+                            hints.forEach { h -> de.chc.rechnung.ui.components.StatusLabel(h, de.chc.rechnung.ui.components.StatusKind.WARNING) }
+                        }
+                    }
+                    de.chc.rechnung.ui.components.InternalNoteCard(
+                        key = invoiceId,
+                        load = { app.database.invoiceDao().getById(invoiceId)?.internalNote.orEmpty() },
+                        save = { app.database.invoiceDao().setInternalNote(invoiceId, it) }
+                    )
                     if (!screenshotMode) {
                         Text(
                             "Layout: $templateName · Weitergeben: ⋮ → „Als PDF speichern“ oder Teilen-Symbol oben.",
@@ -315,7 +382,7 @@ fun InvoicePreviewScreen(
                 showEmailDialog = false
                 scope.launch {
                     val (data, document) = pdfFor() ?: return@launch
-                    val uri = InvoicePrinting.exportToUri(context, data.fileBaseName, document)
+                    val uri = InvoicePrinting.exportBytesToUri(context, data.fileBaseName, document)
                     val intent = InvoicePrinting.buildEmailIntent(recipients, subject, body, uri)
                     context.startActivity(Intent.createChooser(intent, "Rechnung per E-Mail senden"))
                 }
@@ -412,7 +479,7 @@ internal fun PaymentsCard(
                 Text("Rechnungsbetrag: ${eurFmt2.format(totals.grossTotal)}")
                 Text("Bezahlt: ${eurFmt2.format(status.amountPaid)}")
                 if (status.isFullyPaid) {
-                    Text("Vollständig bezahlt", color = Color(0xFF1B4332), style = MaterialTheme.typography.labelLarge)
+                    de.chc.rechnung.ui.components.StatusLabel("Vollständig bezahlt", de.chc.rechnung.ui.components.StatusKind.SUCCESS)
                 } else {
                     val label = if (status.isOverdue)
                         "Offen: ${eurFmt2.format(status.amountDue)} — davon überfällig ${eurFmt2.format(status.overdueAmount)}"
@@ -425,7 +492,7 @@ internal fun PaymentsCard(
                     status.installments.forEach { st ->
                         val inst = st.installment
                         val (stateText, stateColor) = when {
-                            st.isPaid -> "bezahlt" to Color(0xFF1B4332)
+                            st.isPaid -> "bezahlt" to de.chc.rechnung.ui.theme.AppColors.current.success
                             st.isOverdue -> "überfällig" to MaterialTheme.colorScheme.error
                             st.paid.signum() > 0 -> "teilweise (${eurFmt2.format(st.paid)})" to MaterialTheme.colorScheme.secondary
                             else -> "offen" to MaterialTheme.colorScheme.secondary
@@ -520,7 +587,11 @@ internal fun AddPaymentDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("Notiz (optional, z.B. \"1. Rate\", \"bar\")") },
+                    // Short label + example as placeholder: a label that wraps to two lines at phone
+                    // width made OutlinedTextField re-measure endlessly (Compose never got idle).
+                    label = { Text("Notiz (optional)") },
+                    placeholder = { Text("z. B. „1. Rate“, „bar“") },
+                    singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (confirmOverpay) {
@@ -577,33 +648,43 @@ private fun DocumentStatusCard(
 
 /** The invoice page as an image (same drawing code as the PDF, complete layout), rendered off the main thread. */
 @Composable
-private fun rememberInvoicePage(template: de.chc.rechnung.data.InvoiceTemplate?, data: InvoiceRenderData?): androidx.compose.ui.graphics.ImageBitmap? {
+private fun rememberInvoicePage(template: de.chc.rechnung.data.InvoiceTemplate?, data: InvoiceRenderData?): List<androidx.compose.ui.graphics.ImageBitmap>? {
     val app = rechnungApp()
-    var image by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    var images by remember { mutableStateOf<List<androidx.compose.ui.graphics.ImageBitmap>?>(null) }
     LaunchedEffect(template, data) {
         if (template == null || data == null) return@LaunchedEffect
         val pageTemplate = de.chc.rechnung.print.InvoiceRenderDataLoader.pdfTemplate(app, template)
-        image = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        images = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching {
-                val scale = 2f
-                val bmp = android.graphics.Bitmap.createBitmap((pageTemplate.pageWidthMm / 25.4f * 72f * scale).toInt(), (pageTemplate.pageHeightMm / 25.4f * 72f * scale).toInt(), android.graphics.Bitmap.Config.ARGB_8888)
-                android.graphics.Canvas(bmp).apply { drawColor(android.graphics.Color.WHITE); scale(scale, scale) }
-                    .let { InvoicePdfRenderer.drawPage(it, pageTemplate, data) }
-                bmp.asImageBitmap()
+                // 0.9.4: every page of the document, same drawing code as the PDF.
+                (0 until InvoicePdfRenderer.pageCount(pageTemplate, data)).map { index ->
+                    val scale = 2f
+                    val bmp = android.graphics.Bitmap.createBitmap((pageTemplate.pageWidthMm / 25.4f * 72f * scale).toInt(), (pageTemplate.pageHeightMm / 25.4f * 72f * scale).toInt(), android.graphics.Bitmap.Config.ARGB_8888)
+                    android.graphics.Canvas(bmp).apply { drawColor(android.graphics.Color.WHITE); scale(scale, scale) }
+                        .let { InvoicePdfRenderer.drawPage(it, pageTemplate, data, index) }
+                    bmp.asImageBitmap()
+                }
             }.getOrNull()
         }
     }
-    return image
+    return images
 }
 
 @Composable
-private fun InvoicePageView(image: androidx.compose.ui.graphics.ImageBitmap?) {
+private fun InvoicePageView(images: List<androidx.compose.ui.graphics.ImageBitmap>?) {
     val ratio = 210f / 297f
-    Surface(
-        shadowElevation = 3.dp,
-        modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().aspectRatio(ratio)
-    ) {
-        if (image != null) androidx.compose.foundation.Image(image, contentDescription = "Rechnung als Seite", modifier = Modifier.fillMaxSize())
-        else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        (images ?: listOf(null)).forEachIndexed { i, image ->
+            Surface(
+                shadowElevation = 3.dp,
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().aspectRatio(ratio)
+            ) {
+                // 0.7.1: pinch to zoom, double tap for 2.5×.
+                if (image != null) de.chc.rechnung.ui.components.ZoomableBox(Modifier.fillMaxSize()) {
+                    androidx.compose.foundation.Image(image, contentDescription = if (images!!.size > 1) "Rechnung, Seite ${i + 1} von ${images.size}" else "Rechnung als Seite", modifier = Modifier.fillMaxSize())
+                }
+                else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            }
+        }
     }
 }

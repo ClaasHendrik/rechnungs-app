@@ -86,7 +86,23 @@ object ImportedInvoices {
         return id
     }
 
-    /** Imported invoices are not part of the app's legal number series, so they may simply be deleted (with their payments and scan). */
+    /**
+     * M4 (pre-launch audit): conservative estimate of the statutory retention period for
+     * business records in Germany (8 years, § 147 Abs. 3 AO since the "Vierte Bürokratie-
+     * entlastungsgesetz" shortened it from 10; the clock legally starts at the end of that
+     * calendar year, not the invoice date itself - the extra year here covers that). Not a
+     * legal determination, just the threshold for the extra confirmation in [delete]'s caller;
+     * the retention obligation is on the original document itself, not on this app's copy of
+     * it, but deleting the only digital record kept here (scan + payment status) is still
+     * something the user should do deliberately, not by an easily-missed single tap.
+     */
+    private const val RETENTION_YEARS = 8
+    fun isWithinRetentionPeriod(invoice: Invoice, today: LocalDate = LocalDate.now()): Boolean =
+        invoice.invoiceDate.plusYears(RETENTION_YEARS.toLong() + 1).isAfter(today)
+
+    /** Imported invoices are not part of the app's legal number series, so deleting them
+     * doesn't leave a gap there - but see [isWithinRetentionPeriod] for the separate question
+     * of whether it's still too early to delete the only digital record of one. */
     suspend fun delete(app: RechnungApp, invoice: Invoice) {
         require(invoice.isImported) { "Only imported invoices can be deleted this way" }
         invoice.attachmentPath?.let { withContext(Dispatchers.IO) { File(it).delete() } }

@@ -1,21 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android's own system backup (Google account, end-to-end encrypted with the
-     screen lock on Android 9+). Restores automatically when the app is installed
-     on a new phone with the same account. Comes on top of the app's own backup.
-     Not included: the app's local backup copies (size), the backup settings
-     (folder permission is device-specific, the password must not travel along),
-     WorkManager's internal database. -->
+<!-- Pre-launch audit (H3): no <cloud-backup> block, on purpose. The app's welcome
+     text and marketing both say "all data stays on the device, no cloud" - having
+     Android's own Google-account cloud backup silently upload the whole customer/
+     invoice database (as this file used to allow) made that claim not quite true.
+     Only <device-transfer> stays: phone-to-phone moves (same physical transfer,
+     not a cloud upload), still excluding the backup password. This split (API 31+
+     only) is why backup_rules.xml below still looks like the old unified rules -
+     API 26-30 has no separate cloud-backup/device-transfer concept at all, so on
+     those older versions "allowBackup" is one on/off switch; there's no way to
+     keep device-transfer there without also permitting Google's cloud auto-backup
+     if the user has it turned on. Decide with Claas whether that residual gap on
+     very old Android versions needs addressing (e.g. minSdk bump) or is accepted. -->
 <data-extraction-rules>
-    <cloud-backup>
-        <include domain="database" path="rechnungen.db" />
-        <include domain="database" path="rechnungen.db-wal" />
-        <include domain="database" path="rechnungen.db-shm" />
-        <include domain="sharedpref" path="." />
-        <exclude domain="sharedpref" path="backup_config.xml" />
-        <include domain="file" path="datastore/" />
-        <include domain="file" path="imported_invoices/" />
-        <include domain="file" path="vordruck_backgrounds/" />
-    </cloud-backup>
     <device-transfer>
         <include domain="database" path="rechnungen.db" />
         <include domain="database" path="rechnungen.db-wal" />

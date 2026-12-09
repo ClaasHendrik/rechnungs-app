@@ -10,24 +10,26 @@ package de.chc.rechnung.ui.legal
  * confirm again on the next start.
  *
  * No business data of the app user is stored here; [Provider] is the seller
- * of the app (placeholder until the seller's details are fixed).
+ * of the app (standard details filled 29.11.2026, VERSION 2; lawyer review still pending).
  */
 object LegalTexts {
 
     /** Raise whenever the terms change in substance — users must confirm again. */
-    const val VERSION = 1
+    const val VERSION = 2
 
     const val IS_DRAFT = true
 
     const val DRAFT_NOTE = "ENTWURF – Texte werden vor dem Verkaufsstart rechtlich geprüft."
 
     object Provider {
-        const val NAME = "[Name des Anbieters]"
-        const val ADDRESS = "[Anschrift des Anbieters]"
-        const val EMAIL = "[E-Mail des Anbieters]"
-        const val SECURITY_EMAIL = "[Sicherheitskontakt, z. B. security@…]"
-        const val SUPPORT_END = "[Ende des Supportzeitraums – wird vor Verkaufsstart festgelegt]"
-        const val COURT = "[Sitz des Anbieters]"
+        // Standard wording, filled 29.11.2026 (Claas's details as on coors-software.com/impressum);
+        // still subject to the lawyer's review together with the texts below.
+        const val NAME = "Coors Software, Inhaber Claas Coors"
+        const val ADDRESS = "Zehntstraße 33, 68519 Viernheim"
+        const val EMAIL = "webmaster@coors-software.com"
+        const val SECURITY_EMAIL = "webmaster@coors-software.com (Betreff „Sicherheit“)"
+        const val SUPPORT_END = "31. Dezember 2028"
+        const val COURT = "Viernheim"
     }
 
     // ------------------------------------------------------------ first start
@@ -62,8 +64,8 @@ object LegalTexts {
 
     const val NOTE_BACKUP =
         "Sichern Sie Ihre Daten regelmäßig – das liegt in Ihrer Verantwortung. Für Cloud-Ordner empfehlen wir ein " +
-            "Sicherungspasswort. Ist die Android-Systemsicherung auf dem Gerät eingeschaltet, sichert Android die " +
-            "App-Daten zusätzlich verschlüsselt in Ihrem Google-Konto."
+            "Sicherungspasswort. Auf Geräten mit Android 11 oder älter kann die Android-Systemsicherung die " +
+            "App-Daten zusätzlich verschlüsselt in Ihrem Google-Konto sichern, wenn sie eingeschaltet ist."
 
     const val WARN_UNENCRYPTED =
         "Diese Sicherung ist nicht verschlüsselt. Jeder mit Zugriff auf den Speicherort kann Ihre Kunden- und Rechnungsdaten lesen."
@@ -122,7 +124,7 @@ Mängel sind unverzüglich nach Entdeckung in Textform mitzuteilen. Der Anbieter
 Der Nutzer stellt den Anbieter von Ansprüchen Dritter frei, die auf einer rechtswidrigen Nutzung der App oder einer Verletzung der Pflichten nach § 3 durch den Nutzer beruhen, soweit der Nutzer dies zu vertreten hat.
 
 § 9 Schlussbestimmungen
-Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Gerichtsstand ist ${Provider.COURT}. Änderungen dieser Bedingungen werden in der App angezeigt und erfordern eine erneute Zustimmung.
+Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Ist der Nutzer Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist Gerichtsstand der Sitz des Anbieters (${Provider.COURT}); gesetzliche ausschließliche Gerichtsstände bleiben unberührt. Änderungen dieser Bedingungen werden in der App angezeigt und erfordern eine erneute Zustimmung.
         """.trimIndent()
     )
 
@@ -136,13 +138,13 @@ Ihre Rolle
 Für die personenbezogenen Daten Ihrer Kunden sind Sie Verantwortlicher im Sinne von Art. 4 Nr. 7 DSGVO. Dazu gehören insbesondere die Information Ihrer Kunden, die Löschung nach Ablauf der Aufbewahrungsfristen und angemessene Sicherheitsmaßnahmen (z. B. Bildschirmsperre, verschlüsselte Datensicherung).
 
 Berechtigungen
-Kamera: nur auf Ihre Aktion, zum Abfotografieren von Papierrechnungen und Rechnungsvordrucken.
+Fotos: Zum Abfotografieren von Papierrechnungen und Rechnungsvordrucken öffnet die App auf Ihre Aktion die Kamera-App Ihres Geräts. Die App selbst hat keine Kamera-Berechtigung.
 Kontakte: nur wenn Sie „Aus Telefonkontakten übernehmen“ wählen; gelesen wird nur der ausgewählte Kontakt.
 Alle Verarbeitungen finden lokal auf dem Gerät statt.
 
 Drittanbieter, die Sie selbst nutzen
 (1) Google Play: Kauf, Download und Lizenzprüfung erfolgen über Google; dafür ist Google verantwortlich.
-(2) Android-Systemsicherung: Ist sie auf Ihrem Gerät aktiv, sichert Android die App-Daten verschlüsselt in Ihrem Google-Konto.
+(2) Android-Systemsicherung: Ab Android 12 ist die automatische Sicherung der App-Daten in Ihrem Google-Konto abgeschaltet; ein direkter Umzug auf ein neues Gerät bleibt möglich. Auf älteren Geräten kann Android die App-Daten verschlüsselt in Ihrem Google-Konto sichern, wenn die Gerätesicherung eingeschaltet ist.
 (3) Speicherorte und Teilen: Wenn Sie Sicherungen oder Exporte in Cloud-Ordnern speichern oder per E-Mail versenden, gelten die Bedingungen des jeweiligen Anbieters.
 Der Anbieter der App erhält in keinem dieser Fälle Daten.
 
@@ -167,6 +169,9 @@ Gemeldete Schwachstellen werden geprüft und mit einem Update behoben.
 
 Sicherheitsupdates
 Kostenlos mindestens bis ${Provider.SUPPORT_END}.
+
+Umsatzsteuer
+Kleinunternehmer nach § 19 UStG – keine Umsatzsteuer-Identifikationsnummer.
         """.trimIndent()
     )
 

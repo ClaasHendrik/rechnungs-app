@@ -1,7 +1,12 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton
 import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.Checkbox
 import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.Switch
 import de.chc.rechnung.ui.components.FloatingActionButton
@@ -57,12 +62,22 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SEARCH) { runCatching { searchFocus.requestFocus() } }
 
-    val filtered = remember(customers, query) {
+    // 0.8.0: sort Name / Kundennummer / PLZ-Ort, remembered.
+    val sortScope = rememberCoroutineScope()
+    val custSort by app.settingsRepository.uiChoice("customers_sort", "NAME").collectAsState(initial = "NAME")
+    val custDesc by app.settingsRepository.uiChoice("customers_desc", "false").collectAsState(initial = "false")
+    val filtered = remember(customers, query, custSort, custDesc) {
         val q = query.trim()
-        if (q.isBlank()) customers
+        val hits = if (q.isBlank()) customers
         else customers.filter { c ->
             listOf(c.name, c.city, c.postalCode, c.street, c.email, c.phone, c.customerNumber.orEmpty()).any { it.contains(q, ignoreCase = true) }
         }
+        val cmp: Comparator<de.chc.rechnung.data.Customer> = when (custSort) {
+            "NUMBER" -> compareBy({ it.customerNumber?.toLongOrNull() ?: Long.MAX_VALUE }, { it.customerNumber.orEmpty() })
+            "PLACE" -> compareBy({ it.postalCode }, { it.city.lowercase() }, { it.name.lowercase() })
+            else -> compareBy { it.name.lowercase() }
+        }
+        hits.sortedWith(if (custDesc == "true") cmp.reversed() else cmp)
     }
     val totalOutstanding = summaries.values.fold(BigDecimal.ZERO) { acc, s -> acc + s.totalOutstanding }
     val totalOverdue = summaries.values.fold(BigDecimal.ZERO) { acc, s -> acc + s.totalOverdue }
@@ -72,6 +87,11 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
             TopAppBar(
                 title = { Text("Kundendatenbank") },
                 actions = {
+                    de.chc.rechnung.ui.components.SortMenu(
+                        options = listOf("NAME", "NUMBER", "PLACE"), selected = custSort, descending = custDesc == "true",
+                        label = { when (it) { "NUMBER" -> "Kundennummer"; "PLACE" -> "PLZ / Ort"; else -> "Name" } },
+                        onChange = { s, d -> sortScope.launch { app.settingsRepository.setUiChoice("customers_sort", s); app.settingsRepository.setUiChoice("customers_desc", d.toString()) } }
+                    )
                     IconButton(onClick = onOpenContactsTransfer) { Icon(Icons.Filled.ImportExport, contentDescription = "Kontakte exportieren / importieren") }
                 }
             )
@@ -107,7 +127,12 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
                 items(filtered, key = { it.id }) { customer ->
                     val s = summaries[customer.id]
                     ListItem(
-                        headlineContent = { Text(customer.name) },
+                        headlineContent = {
+                            if (customer.isDraft) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(customer.name)
+                                de.chc.rechnung.ui.components.StatusLabel("Entwurf", de.chc.rechnung.ui.components.StatusKind.WARNING)
+                            } else Text(customer.name)
+                        },
                         supportingContent = {
                             Column {
                                 Text(
@@ -119,7 +144,7 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
                                         if (s.totalOverdue.signum() > 0 && s.totalOverdue.compareTo(s.totalOutstanding) != 0) "Überfällig: ${custEur.format(s.totalOverdue)} (offen ${custEur.format(s.totalOutstanding)})"
                                         else if (s.totalOverdue.signum() > 0) "Überfällig: ${custEur.format(s.totalOverdue)}"
                                         else "Offen: ${custEur.format(s.totalOutstanding)}",
-                                        color = if (s.totalOverdue.signum() > 0) Color(0xFFB00020) else Color(0xFF757575),
+                                        color = if (s.totalOverdue.signum() > 0) de.chc.rechnung.ui.theme.AppColors.current.danger else de.chc.rechnung.ui.theme.AppColors.current.subtle,
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 }
@@ -147,31 +172,55 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
 fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (Long) -> Unit = {}) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by remember { mutableStateOf(false) }
+    var loaded by retain { mutableStateOf(false) }
 
-    var form by remember { mutableStateOf(CustomerForm()) }
-    var numberProblem by remember { mutableStateOf<String?>(null) }
-    var showErrors by remember { mutableStateOf(false) }
+    var form by retain { mutableStateOf(CustomerForm()) }
+    var numberProblem by retain { mutableStateOf<String?>(null) }
+    val checkState = de.chc.rechnung.ui.checks.rememberFormChecks("Kunde")
+    val checks = form.checks(numberProblem)
+    de.chc.rechnung.ui.checks.LeaveTracker(checkState) { form.checks(numberProblem) }
 
     val pickContact = rememberPhoneContactPicker { c -> form = form.fromContact(c) }
 
-    fun save() {
+    fun save(force: Boolean = false) {
         scope.launch {
             numberProblem = de.chc.rechnung.domain.CustomerNumbers.problem(app.database, form.customerNumber, customerId)
-            if (form.hardErrors().isNotEmpty() || numberProblem != null) { showErrors = true; return@launch }
-            app.database.customerDao().upsert(form.toCustomer(customerId))
-            onDone()
+            val toSave = form
+            checkState.attemptSave(scope, toSave.checks(numberProblem), force) {
+                toSave.logExplicitChoices(checkState)
+                app.database.customerDao().upsert(toSave.toCustomer(customerId))
+                onDone()
+            }
+        }
+    }
+
+    /** 0.9.5: "Als Entwurf speichern" – only name and a unique customer number are needed. */
+    fun saveDraft() {
+        scope.launch {
+            numberProblem = de.chc.rechnung.domain.CustomerNumbers.problem(app.database, form.customerNumber, customerId)
+            val toSave = form
+            val all = toSave.checks(numberProblem)
+            val must = all.filter { it.weight == de.chc.rechnung.ui.checks.Weight.MUST && it.id != "postalCode" }
+            if (must.any { !it.ok }) { checkState.attemptSave(scope, must) {}; return@launch }
+            checkState.saveDraft(scope, all) {
+                toSave.logExplicitChoices(checkState)
+                app.database.customerDao().upsert(toSave.toCustomer(customerId, draft = true))
+                onDone()
+            }
         }
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { save() }
 
+    val draftLoaded = retain { booleanArrayOf(false) }
     LaunchedEffect(customerId) {
+        if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (customerId != 0L) {
             app.database.customerDao().getById(customerId)?.let { c -> form = CustomerForm.of(c) }
         } else {
             form = CustomerForm(customerNumber = de.chc.rechnung.domain.CustomerNumbers.nextFree(app.database))
         }
         loaded = true
+        draftLoaded[0] = true
     }
 
     Scaffold(
@@ -193,9 +242,11 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                 Text("Aus Telefonkontakten übernehmen")
             }
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_CUSTOMERS)
-            CustomerFormFields(form, onChange = { form = it; numberProblem = null }, showErrors = showErrors, numberProblem = numberProblem)
+            de.chc.rechnung.ui.checks.ChecklistCard(checkState, checks, "der Kunde", onOverride = { save(force = true) })
+            CustomerFormFields(form, onChange = { form = it; numberProblem = null }, checks = checks, checkState = checkState)
 
-            Card {
+            // 0.7.1: no longer offered; shown only for a customer still set to "off" (legacy).
+            if (!form.taxRelevant) Card {
                 Row(
                     Modifier.fillMaxWidth().padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -215,14 +266,19 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             OutlinedTextField(value = form.notes, onValueChange = { form = form.copy(notes = it) }, label = { Text("Notizen") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
 
             Spacer(Modifier.height(8.dp))
-            if (showErrors && (form.hardErrors().isNotEmpty() || numberProblem != null)) {
-                Text("Bitte die rot markierten Felder prüfen.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            // 0.9.5: never greyed out – problems are explained in the style chosen in the test area.
+            de.chc.rechnung.ui.checks.SaveProblems(checkState, checks, onOverride = { save(force = true) })
+            if (form.isDraft) {
+                Text("Dieser Kunde ist ein Entwurf: Er kann erst für Rechnungen, Angebote und Aufträge gewählt werden, wenn er vollständig gespeichert ist.",
+                    style = MaterialTheme.typography.bodySmall)
             }
-            Button(
-                onClick = { save() },
-                enabled = form.name.isNotBlank(),
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Speichern") }
+            de.chc.rechnung.ui.checks.SaveButton(checkState, checks, "Speichern", onClick = { save() })
+            de.chc.rechnung.ui.checks.MissingCounter(checkState, checks)
+            // 0.9.5 (Claas): keep what is there without making the customer usable yet. Only for new customers or drafts –
+            // an existing, complete customer may already be on invoices.
+            if ((customerId == 0L || form.isDraft) && checks.any { !it.ok }) {
+                OutlinedButton(onClick = { saveDraft() }, modifier = Modifier.fillMaxWidth()) { Text("Als Entwurf speichern (später vervollständigen)") }
+            }
 
             if (customerId != 0L) {
                 OutlinedButton(onClick = { onOpenHistory(customerId) }, modifier = Modifier.fillMaxWidth()) {
@@ -239,7 +295,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                     AlertDialog(
                         onDismissRequest = { showDeleteConfirm = false },
                         title = { Text("Kunde löschen?") },
-                        text = { Text("\"${form.name}\" wird endgültig gelöscht. Kunden mit Rechnungen (auch Entwürfen) können nicht gelöscht werden — Rechnungen müssen aus rechtlichen Gründen erhalten bleiben.") },
+                        text = { Text("\"${form.name}\" wird endgültig gelöscht. Kunden mit Rechnungen (auch Entwürfen), Angeboten oder Aufträgen können nicht gelöscht werden — Rechnungen müssen aus rechtlichen Gründen erhalten bleiben.") },
                         confirmButton = {
                             TextButton(onClick = {
                                 showDeleteConfirm = false
@@ -248,7 +304,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                                         app.database.customerDao().getById(customerId)?.let { app.database.customerDao().delete(it) }
                                         onDone()
                                     } catch (e: Exception) {
-                                        deleteError = "Kunde kann nicht gelöscht werden, solange Rechnungen auf ihn verweisen."
+                                        deleteError = "Kunde kann nicht gelöscht werden, solange Rechnungen, Angebote oder Aufträge auf ihn verweisen."
                                     }
                                 }
                             }) { Text("Löschen") }
@@ -265,6 +321,35 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                     Text("Kunde löschen")
                 }
                 deleteError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+
+                // 0.9.4: GDPR erasure request while invoices must still be kept.
+                var showAnonymise by remember { mutableStateOf(false) }
+                if (showAnonymise) {
+                    AlertDialog(
+                        onDismissRequest = { showAnonymise = false },
+                        title = { Text("Kontaktdaten löschen (Datenschutz)?") },
+                        text = {
+                            Text(
+                                "Für Kunden, die die Löschung ihrer Daten verlangen: E-Mail, Telefon und Notizen werden gelöscht. " +
+                                    "Name und Anschrift bleiben, weil Rechnungen 8 Jahre aufbewahrt werden müssen – das erlaubt die DSGVO " +
+                                    "(Art. 17 Abs. 3). Abgeschlossene Rechnungen bleiben unverändert."
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showAnonymise = false
+                                scope.launch {
+                                    de.chc.rechnung.domain.CustomerPrivacy.anonymise(app, customerId)
+                                    form = form.copy(email = "", phone = "", notes = "")
+                                }
+                            }) { Text("Löschen") }
+                        },
+                        dismissButton = { TextButton(onClick = { showAnonymise = false }) { Text("Abbrechen") } }
+                    )
+                }
+                TextButton(onClick = { showAnonymise = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Kontaktdaten löschen (Datenschutz-Anfrage)")
+                }
             }
         }
     }
@@ -284,20 +369,76 @@ internal data class CustomerForm(
     val vatId: String = "",
     val taxStatus: CustomerTaxStatus = CustomerTaxStatus.DOMESTIC_PRIVATE,
     val taxRelevant: Boolean = true,
-    val notes: String = ""
+    val notes: String = "",
+    val buyerReference: String = "",
+    /** 0.9.5: "Keine Hausnummer" ticked. */
+    val noHouseNumber: Boolean = false,
+    /** 0.9.5 test experiment: address typed as free text (parsed into the fields). */
+    val freeAddressText: String? = null,
+    /** 0.9.5: the stored record is a draft ("Als Entwurf speichern"). */
+    val isDraft: Boolean = false,
+    /** 722: „Meine Eingabe ist richtig“ for an address the PLZ directory does not confirm. */
+    val postalConfirmed: String = ""
 ) {
     fun postalError() = de.chc.rechnung.domain.Validation.postalCode(postalCode, country)
     fun numberFormatError() = de.chc.rechnung.domain.Validation.customerNumber(customerNumber.trim())
     fun vatError() = if (taxStatus == CustomerTaxStatus.EU_BUSINESS_REVERSE_CHARGE) de.chc.rechnung.domain.Validation.vatId(vatId) else null
-    fun hardErrors() = listOfNotNull(postalError(), numberFormatError(), vatError(), if (name.isBlank()) "Name fehlt" else null)
 
-    fun toCustomer(id: Long) = Customer(
+    /**
+     * All rules of the customer form (0.9.5), passed or not. Name, PLZ and a duplicate customer number can never be
+     * overridden; the address is required, the house number unless "Keine Hausnummer" is ticked (Claas 05.12.2026).
+     * No format check on street or house number: "N6" + "3" (Mannheim), "12–14", "3a" are all fine.
+     */
+    fun checks(numberProblem: String?): List<de.chc.rechnung.ui.checks.FieldCheck> {
+        fun c(id: String, field: String, msg: String, w: de.chc.rechnung.ui.checks.Weight, ok: Boolean) = de.chc.rechnung.ui.checks.FieldCheck(id, field, msg, w, ok)
+        val postalRule = de.chc.rechnung.domain.Validation.country(country).postalRule
+        val numberMsg = numberFormatError() ?: numberProblem
+        return listOfNotNull(
+            c("name", "Name", "bitte eintragen", de.chc.rechnung.ui.checks.Weight.MUST, name.isNotBlank()),
+            c("customerNumber", "Kundennummer", numberMsg ?: "", if (numberProblem != null) de.chc.rechnung.ui.checks.Weight.MUST else de.chc.rechnung.ui.checks.Weight.FORMAT, numberMsg == null),
+            c("street", "Straße", "bitte eintragen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, street.isNotBlank()),
+            c("houseNumber", "Hausnummer", "bitte eintragen – oder „Keine Hausnummer“ ankreuzen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, houseNumber.isNotBlank() || noHouseNumber),
+            c("postalCode", "PLZ", postalError() ?: "bitte eintragen", de.chc.rechnung.ui.checks.Weight.MUST, postalError() == null && (postalCode.isNotBlank() || postalRule == null)),
+            c("city", "Ort", "bitte eintragen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, city.isNotBlank()),
+            de.chc.rechnung.ui.components.PostalCheck.fieldCheck(country, postalCode, city, postalConfirmed),
+            if (taxStatus == CustomerTaxStatus.EU_BUSINESS_REVERSE_CHARGE) c("vatId", "USt-IdNr.", vatError() ?: "", de.chc.rechnung.ui.checks.Weight.FORMAT, vatError() == null) else null
+        )
+    }
+
+    /** Test log: explicit "gibt es nicht" choices and the free-address experiment. */
+    fun logExplicitChoices(state: de.chc.rechnung.ui.checks.FormCheckState) {
+        if (noHouseNumber && houseNumber.isBlank()) state.logExplicit("houseNumber", "Hausnummer", de.chc.rechnung.domain.testing.TestLog.Outcome.EXPLICIT_NONE)
+        if (freeAddressText != null) state.logExplicit(
+            "freeAddress", "Adresse (frei)",
+            if (street.isNotBlank() && postalCode.isNotBlank() && city.isNotBlank()) de.chc.rechnung.domain.testing.TestLog.Outcome.FREE_ADDRESS_OK
+            else de.chc.rechnung.domain.testing.TestLog.Outcome.FREE_ADDRESS_FAILED
+        )
+    }
+
+    /** Free-text address experiment: "Musterweg 1\n12345 Musterstadt" → fields. Best effort; the fields show the result. */
+    fun withFreeAddress(text: String): CustomerForm {
+        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val last = lines.lastOrNull().orEmpty()
+        val m = Regex("""^([A-Z]{0,2}-?\d[\d A-Z-]*?)\s+(\D.*)$""").matchEntire(last)
+        val streetLine = if (lines.size >= 2) lines[lines.size - 2] else if (m == null) last else ""
+        val (st, no) = de.chc.rechnung.domain.Address.split(streetLine)
+        return copy(
+            freeAddressText = text, street = st, houseNumber = no,
+            postalCode = m?.groupValues?.get(1)?.trim().orEmpty(), city = m?.groupValues?.get(2)?.trim().orEmpty()
+        )
+    }
+
+    fun toCustomer(id: Long, draft: Boolean = false) = Customer(
         id = id, customerNumber = customerNumber.trim().ifEmpty { null }, name = name.trim(),
         street = street.trim(), houseNumber = houseNumber.trim(), postalCode = postalCode.trim().uppercase(), city = city.trim(),
         country = country, email = email.trim(),
         phone = de.chc.rechnung.domain.Validation.internationalPhone(phone, country),
-        vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes
+        vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes,
+        buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank(), isDraft = draft,
+        postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(country, postalCode.trim().uppercase(), city.trim(), postalConfirmed)
     )
+
+    fun streetLineForFree(): String = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
 
     fun fromContact(c: de.chc.rechnung.domain.VCard.Contact): CustomerForm {
         val (st, no) = de.chc.rechnung.domain.Address.split(c.street)
@@ -316,45 +457,96 @@ internal data class CustomerForm(
             customerNumber = c.customerNumber.orEmpty(), name = c.name, street = c.street, houseNumber = c.houseNumber,
             postalCode = c.postalCode, city = c.city,
             country = de.chc.rechnung.domain.Validation.country(c.country).name.takeIf { it != "Anderes Land" } ?: c.country,
-            email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes
+            email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes,
+            buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber, isDraft = c.isDraft,
+            postalConfirmed = c.postalConfirmed
         )
     }
 }
 
 /** The address/contact block shared by the customer editor and the quick "new customer" dialog. */
 @Composable
-internal fun CustomerFormFields(form: CustomerForm, onChange: (CustomerForm) -> Unit, showErrors: Boolean, numberProblem: String?, compact: Boolean = false) {
-    val numberError = form.numberFormatError() ?: numberProblem
+internal fun CustomerFormFields(
+    form: CustomerForm, onChange: (CustomerForm) -> Unit,
+    checks: List<de.chc.rechnung.ui.checks.FieldCheck>, checkState: de.chc.rechnung.ui.checks.FormCheckState,
+    compact: Boolean = false
+) {
+    fun hint(id: String) = checkState.inline(checks, id)
+    val numberError = hint("customerNumber")
     OutlinedTextField(
         value = form.customerNumber, onValueChange = { onChange(form.copy(customerNumber = it.filter { ch -> ch.isDigit() })) },
         label = { Text("Kundennummer") },
         isError = numberError != null,
         supportingText = { Text(numberError ?: "Pflicht vor dem Abschließen einer Rechnung. Vorschlag: nächste freie Nummer.") },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().focusRequester(checkState.requester("customerNumber"))
     )
     OutlinedTextField(
         value = form.name, onValueChange = { onChange(form.copy(name = it)) },
         label = { Text(if (compact) "Name *" else "Name") }, maxLines = 3,
-        isError = showErrors && form.name.isBlank(),
-        modifier = Modifier.fillMaxWidth()
+        isError = hint("name") != null, supportingText = hint("name")?.let { m -> { Text(m) } },
+        modifier = Modifier.fillMaxWidth().focusRequester(checkState.requester("name"))
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(value = form.street, onValueChange = { onChange(form.copy(street = it)) }, label = { Text("Straße") }, modifier = Modifier.weight(1f))
-        OutlinedTextField(value = form.houseNumber, onValueChange = { onChange(form.copy(houseNumber = it)) }, label = { Text("Hausnr.") }, modifier = Modifier.width(110.dp))
+    // 0.9.5 test experiment (Testbereich): the whole address as free text.
+    if (checkState.config.freeAddressOffered) {
+        val toggleFree = { on: Boolean ->
+            onChange(if (on) form.copy(freeAddressText = listOf(form.streetLineForFree(), "${form.postalCode} ${form.city}".trim()).filter { it.isNotBlank() }.joinToString("\n")) else form.copy(freeAddressText = null))
+        }
+        Row(Modifier.clickable { toggleFree(form.freeAddressText == null) }, verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = form.freeAddressText != null, onCheckedChange = { toggleFree(it) })
+            Text("Adresse frei eingeben (Test)", style = MaterialTheme.typography.bodyMedium)
+        }
     }
-    val postalError = form.postalError()
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (form.freeAddressText != null) {
         OutlinedTextField(
-            value = form.postalCode, onValueChange = { onChange(form.copy(postalCode = it)) }, label = { Text("PLZ") },
-            isError = postalError != null,
-            supportingText = (postalError ?: if (showErrors) de.chc.rechnung.domain.Validation.postalCodeWarning(form.postalCode) else null)?.let { msg -> { Text(msg) } },
-            keyboardOptions = KeyboardOptions(keyboardType = if (de.chc.rechnung.domain.Validation.country(form.country).isoCode in setOf("DE", "AT", "CH", "FR", "IT", "BE", "DK")) KeyboardType.Number else KeyboardType.Text),
-            selectAllOnFocus = false,
-            modifier = Modifier.width(150.dp)
+            value = form.freeAddressText, onValueChange = { onChange(form.withFreeAddress(it)) },
+            label = { Text("Adresse (Straße Nr., dann PLZ Ort)") }, minLines = 2,
+            supportingText = { Text("Erkannt: Straße „${form.street}“, Nr. „${form.houseNumber}“, PLZ „${form.postalCode}“, Ort „${form.city}“") },
+            modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(value = form.city, onValueChange = { onChange(form.copy(city = it)) }, label = { Text("Ort") }, modifier = Modifier.weight(1f))
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = form.street, onValueChange = { onChange(form.copy(street = it)) }, label = { Text("Straße") },
+                isError = hint("street") != null, supportingText = hint("street")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1f).focusRequester(checkState.requester("street"))
+            )
+            OutlinedTextField(
+                value = form.houseNumber, onValueChange = { onChange(form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber)) },
+                label = { Text("Hausnr.") }, enabled = !form.noHouseNumber,
+                isError = hint("houseNumber") != null, modifier = Modifier.width(110.dp).focusRequester(checkState.requester("houseNumber"))
+            )
+        }
+        // 0.9.5 (Claas): the house number is required – unless there really is none (farm, "Am Sportplatz").
+        val toggleNone = { on: Boolean -> onChange(form.copy(noHouseNumber = on, houseNumber = if (on) "" else form.houseNumber)) }
+        Row(Modifier.clickable { toggleNone(!form.noHouseNumber) }, verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = form.noHouseNumber, onCheckedChange = { toggleNone(it) })
+            Text(
+                if (hint("houseNumber") != null) "Keine Hausnummer (gibt es bei dieser Adresse nicht) – sonst bitte oben eintragen" else "Keine Hausnummer (gibt es bei dieser Adresse nicht)",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (hint("houseNumber") != null) MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified
+            )
+        }
+        val postalHint = hint("postalCode")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = form.postalCode, onValueChange = { onChange(form.copy(postalCode = it)) }, label = { Text("PLZ") },
+                isError = postalHint != null,
+                supportingText = postalHint?.let { msg -> { Text(msg) } },
+                keyboardOptions = KeyboardOptions(keyboardType = if (de.chc.rechnung.domain.Validation.country(form.country).isoCode in setOf("DE", "AT", "CH", "FR", "IT", "BE", "DK")) KeyboardType.Number else KeyboardType.Text),
+                selectAllOnFocus = false,
+                modifier = Modifier.width(150.dp).focusRequester(checkState.requester("postalCode"))
+            )
+            OutlinedTextField(
+                value = form.city, onValueChange = { onChange(form.copy(city = it)) }, label = { Text("Ort") },
+                selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus(form.country, form.postalCode, form.city),
+                isError = hint("city") != null, supportingText = hint("city")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1f).focusRequester(checkState.requester("city"))
+            )
+        }
     }
+    de.chc.rechnung.ui.components.PostalCityHint(
+        country = form.country, postalCode = form.postalCode, city = form.city, confirmed = form.postalConfirmed,
+        onCity = { onChange(form.copy(city = it)) }, onConfirmed = { onChange(form.copy(postalConfirmed = it)) }
+    )
     if (!compact) {
         val countries = de.chc.rechnung.domain.Validation.countries.map { it.name }
         SelectField(
@@ -383,10 +575,17 @@ internal fun CustomerFormFields(form: CustomerForm, onChange: (CustomerForm) -> 
     )
     TaxStatusDropdown(form.taxStatus) { onChange(form.copy(taxStatus = it)) }
     if (form.taxStatus == CustomerTaxStatus.EU_BUSINESS_REVERSE_CHARGE) {
-        val vatError = form.vatError()
+        val vatError = hint("vatId")
         OutlinedTextField(
             value = form.vatId, onValueChange = { onChange(form.copy(vatId = it)) }, label = { Text("USt-IdNr. des Kunden") },
             isError = vatError != null, supportingText = vatError?.let { { Text(it) } },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+    if (form.taxStatus == CustomerTaxStatus.DOMESTIC_BUSINESS || form.buyerReference.isNotBlank()) {
+        OutlinedTextField(
+            value = form.buyerReference, onValueChange = { onChange(form.copy(buyerReference = it)) }, label = { Text("Leitweg-ID (nur bei Behörden)") },
+            supportingText = { Text("Nur für Rechnungen an Behörden und öffentliche Auftraggeber. Mit Leitweg-ID wird die E-Rechnung als XRechnung ausgegeben.") },
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -416,8 +615,23 @@ fun QuickCustomerDialog(onDismiss: () -> Unit, onCreated: (id: Long, taxRelevant
     val scope = rememberCoroutineScope()
     var form by remember { mutableStateOf(CustomerForm()) }
     var numberProblem by remember { mutableStateOf<String?>(null) }
-    var showErrors by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
+    val checkState = de.chc.rechnung.ui.checks.rememberFormChecks("Neuer Kunde (kurz)")
+    val checks = form.checks(numberProblem)
+    de.chc.rechnung.ui.checks.LeaveTracker(checkState) { form.checks(numberProblem) }
+    fun create(force: Boolean = false) {
+        scope.launch {
+            numberProblem = de.chc.rechnung.domain.CustomerNumbers.problem(app.database, form.customerNumber, 0L)
+            val toSave = form
+            checkState.attemptSave(scope, toSave.checks(numberProblem), force) {
+                saving = true
+                toSave.logExplicitChoices(checkState)
+                val customer = toSave.toCustomer(0L)
+                val id = app.database.customerDao().upsert(customer)
+                onCreated(id, customer.taxRelevant)
+            }
+        }
+    }
     LaunchedEffect(Unit) { form = form.copy(customerNumber = de.chc.rechnung.domain.CustomerNumbers.nextFree(app.database)) }
     val pickContact = rememberPhoneContactPicker { c -> form = form.fromContact(c) }
 
@@ -431,24 +645,15 @@ fun QuickCustomerDialog(onDismiss: () -> Unit, onCreated: (id: Long, taxRelevant
                     Spacer(Modifier.width(6.dp))
                     Text("Aus Telefonkontakten")
                 }
-                CustomerFormFields(form, onChange = { form = it; numberProblem = null }, showErrors = showErrors, numberProblem = numberProblem, compact = true)
+                de.chc.rechnung.ui.checks.ChecklistCard(checkState, checks, "der Kunde", onOverride = { create(force = true) })
+                CustomerFormFields(form, onChange = { form = it; numberProblem = null }, checks = checks, checkState = checkState, compact = true)
                 Text("Weitere Angaben später in der Kundendatenbank.", style = MaterialTheme.typography.bodySmall)
+                de.chc.rechnung.ui.checks.SaveProblems(checkState, checks, onOverride = { create(force = true) })
+                de.chc.rechnung.ui.checks.MissingCounter(checkState, checks)
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = {
-                    scope.launch {
-                        numberProblem = de.chc.rechnung.domain.CustomerNumbers.problem(app.database, form.customerNumber, 0L)
-                        if (form.hardErrors().isNotEmpty() || numberProblem != null) { showErrors = true; return@launch }
-                        saving = true
-                        val customer = form.toCustomer(0L)
-                        val id = app.database.customerDao().upsert(customer)
-                        onCreated(id, customer.taxRelevant)
-                    }
-                },
-                enabled = form.name.isNotBlank() && !saving
-            ) { Text("Anlegen") }
+            TextButton(onClick = { create() }, enabled = !saving) { Text("Anlegen") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
     )

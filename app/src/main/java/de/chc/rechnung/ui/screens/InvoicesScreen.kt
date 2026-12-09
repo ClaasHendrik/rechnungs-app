@@ -1,8 +1,11 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.FloatingActionButton
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,6 +27,7 @@ import de.chc.rechnung.domain.TaxCalculator
 import de.chc.rechnung.ui.rechnungApp
 import de.chc.rechnung.ui.components.focusFrame
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -44,20 +48,36 @@ fun InvoicesScreen(
 ) {
     val app = rechnungApp()
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
+    val kleinunternehmer by app.settingsRepository.settingsFlow.map { it.isKleinunternehmer }.collectAsState(initial = false)
     val customersById by app.database.customerDao().observeAll()
         .map { list -> list.associateBy { it.id } }
         .collectAsState(initial = emptyMap())
+    // 0.8.0: views + sorting, remembered per list.
+    val scope = rememberCoroutineScope()
+    val allItems by app.database.invoiceLineItemDao().observeAll().collectAsState(initial = emptyList())
+    val allPayments by app.database.paymentDao().observeAll().collectAsState(initial = emptyList())
+    val viewName by app.settingsRepository.uiChoice("invoices_view", "ALL").collectAsState(initial = "ALL")
+    val sortName by app.settingsRepository.uiChoice("invoices_sort", "DATE").collectAsState(initial = "DATE")
+    val descName by app.settingsRepository.uiChoice("invoices_desc", "true").collectAsState(initial = "true")
+    val view = de.chc.rechnung.domain.InvoiceListView.parseView(viewName)
+    val sort = de.chc.rechnung.domain.InvoiceListView.parseSort(sortName)
+    val desc = descName == "true"
+    val rows = remember(invoices, allItems, allPayments, customersById) {
+        de.chc.rechnung.domain.InvoiceListView.rows(invoices, allItems, allPayments, customersById.mapValues { it.value.name })
+    }
+    val shown = remember(rows, view, sort, desc) { de.chc.rechnung.domain.InvoiceListView.apply(rows, view, sort, desc) }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Rechnungen") },
                 actions = {
-                    TextButton(onClick = onImport) {
-                        Icon(Icons.Filled.UploadFile, contentDescription = null)
-                        Spacer(Modifier.width(4.dp))
-                        Text("Alte importieren")
-                    }
+                    de.chc.rechnung.ui.components.SortMenu(
+                        options = de.chc.rechnung.domain.InvoiceListView.Sort.values().toList(), selected = sort, descending = desc,
+                        label = { it.label },
+                        onChange = { s, d -> scope.launch { app.settingsRepository.setUiChoice("invoices_sort", s.name); app.settingsRepository.setUiChoice("invoices_desc", d.toString()) } }
+                    )
+                    de.chc.rechnung.ui.components.TopBarAction(Icons.Filled.UploadFile, "Alte importieren", onImport)
                 }
             )
         },
@@ -67,12 +87,49 @@ fun InvoicesScreen(
     ) { padding ->
         if (invoices.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Noch keine Rechnung angelegt.")
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(24.dp)) {
+                    Text("Noch keine Rechnung angelegt.")
+                    // 0.7.1: on a fresh install, offer sample data to try things out (removable via "Übungsdaten löschen").
+                    val scope = rememberCoroutineScope()
+                    var offerSample by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) { offerSample = de.chc.rechnung.domain.SampleData.canOffer(app) }
+                    if (offerSample) {
+                        OutlinedButton(onClick = { scope.launch { de.chc.rechnung.domain.SampleData.load(app); offerSample = false } }) {
+                            Text("Beispieldaten zum Ausprobieren laden")
+                        }
+                        Text(
+                            "Legt drei TEST-Kunden und zwei Rechnungsentwürfe an. Vor dem echten Start entfernen Sie alles mit Optionen → „Übungsdaten löschen“.",
+                            style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                }
             }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding)) {
                 item { BackupWarning(onOpenBackup) }
-                items(invoices, key = { it.id }) { invoice ->
+                // § 19 UStG limit: only from 80 % of 25,000 € (full view under Optionen → Basisdaten).
+                if (kleinunternehmer) item {
+                    de.chc.rechnung.ui.components.KleinunternehmerLimitCard(
+                        refreshKey = invoices, onlyWhenWarning = true,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+                item {
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        de.chc.rechnung.domain.InvoiceListView.View.values().forEach { v ->
+                            val n = rows.count { de.chc.rechnung.domain.InvoiceListView.matches(it, v) }
+                            FilterChip(
+                                selected = v == view,
+                                onClick = { scope.launch { app.settingsRepository.setUiChoice("invoices_view", v.name) } },
+                                label = { Text("${v.label} ($n)") }
+                            )
+                        }
+                    }
+                }
+                if (shown.isEmpty()) item {
+                    Text("Keine Rechnungen in der Ansicht „${view.label}“.", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
+                }
+                items(shown.map { it.invoice }, key = { it.id }) { invoice ->
                     InvoiceRow(invoice, customersById[invoice.customerId]?.name ?: "–", app, selected = invoice.id == selectedId) {
                         when {
                             invoice.isImported -> onOpenImported(invoice.id)
@@ -108,28 +165,28 @@ private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechn
             Column {
                 Text("$customerName · ${invoice.invoiceDate.format(dateFmt)}")
                 paymentStatus?.let { ps ->
-                    val (text, color) = when {
-                        ps.isFullyPaid -> "Bezahlt" to Color(0xFF1B4332)
+                    val (text, kind) = when {
+                        ps.isFullyPaid -> "Bezahlt" to de.chc.rechnung.ui.components.StatusKind.SUCCESS
                         ps.isOverdue && ps.overdueAmount.compareTo(ps.amountDue) != 0 ->
-                            "Überfällig: ${eurFmt.format(ps.overdueAmount)} (offen ${eurFmt.format(ps.amountDue)})" to Color(0xFFB00020)
-                        ps.isOverdue -> "Überfällig: ${eurFmt.format(ps.amountDue)}" to Color(0xFFB00020)
-                        else -> "Offen: ${eurFmt.format(ps.amountDue)}" to Color(0xFF9E9E9E)
+                            "Überfällig: ${eurFmt.format(ps.overdueAmount)} (offen ${eurFmt.format(ps.amountDue)})" to de.chc.rechnung.ui.components.StatusKind.DANGER
+                        ps.isOverdue -> "Überfällig: ${eurFmt.format(ps.amountDue)}" to de.chc.rechnung.ui.components.StatusKind.DANGER
+                        else -> "Offen: ${eurFmt.format(ps.amountDue)}" to de.chc.rechnung.ui.components.StatusKind.NEUTRAL
                     }
-                    Text(text, color = color, style = MaterialTheme.typography.labelSmall)
+                    de.chc.rechnung.ui.components.StatusLabel(text, kind)
                 }
                 if (invoice.installmentCount > 1) {
                     Text("${invoice.installmentCount} Raten ${invoice.installmentInterval.label}", style = MaterialTheme.typography.labelSmall)
                 }
                 if (!invoice.taxRelevant) {
-                    Text("Nicht steuerrelevant", color = Color(0xFFB00020), style = MaterialTheme.typography.labelSmall)
+                    de.chc.rechnung.ui.components.StatusLabel("Nicht steuerrelevant", de.chc.rechnung.ui.components.StatusKind.WARNING)
                 }
             }
         },
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {
                 Text(totals?.grossTotal?.let { eurFmt.format(it) } ?: "…")
-                if (invoice.isImported) Text("Importiert", color = Color(0xFF455A64), style = MaterialTheme.typography.labelSmall)
-                else if (invoice.isStornoInvoice) Text("Storno", color = Color(0xFFB00020), style = MaterialTheme.typography.labelSmall)
+                if (invoice.isImported) de.chc.rechnung.ui.components.StatusLabel("Importiert", de.chc.rechnung.ui.components.StatusKind.NEUTRAL)
+                else if (invoice.isStornoInvoice) de.chc.rechnung.ui.components.StatusLabel("Storno", de.chc.rechnung.ui.components.StatusKind.DANGER)
                 else StatusChip(invoice.status)
             }
         },
@@ -140,12 +197,12 @@ private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechn
 
 @Composable
 private fun StatusChip(status: InvoiceStatus) {
-    val (label, color) = when (status) {
-        InvoiceStatus.DRAFT -> "Entwurf" to Color(0xFF9E9E9E)
-        InvoiceStatus.FINALIZED -> "Abgeschlossen" to Color(0xFF1B4332)
-        InvoiceStatus.CANCELLED -> "Storniert" to Color(0xFFB00020)
+    val (label, kind) = when (status) {
+        InvoiceStatus.DRAFT -> "Entwurf" to de.chc.rechnung.ui.components.StatusKind.NEUTRAL
+        InvoiceStatus.FINALIZED -> "Abgeschlossen" to de.chc.rechnung.ui.components.StatusKind.SUCCESS
+        InvoiceStatus.CANCELLED -> "Storniert" to de.chc.rechnung.ui.components.StatusKind.DANGER
     }
-    Text(label, color = color, style = MaterialTheme.typography.labelSmall)
+    de.chc.rechnung.ui.components.StatusLabel(label, kind)
 }
 
 /**
@@ -153,19 +210,5 @@ private fun StatusChip(status: InvoiceStatus) {
  * not succeeded for 3 days — a silent cloud problem should not go unnoticed.
  */
 @Composable
-private fun BackupWarning(onOpenBackup: () -> Unit) {
-    val app = rechnungApp()
-    val config = remember { de.chc.rechnung.domain.backup.BackupConfig(app) }
-    val threeDays = 3L * 24 * 60 * 60 * 1000
-    val stale = config.targetKind != null && config.lastSuccessAt > 0 && System.currentTimeMillis() - config.lastSuccessAt > threeDays
-    if (config.targetKind == null || (config.lastError == null && !stale)) return
-    Card(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).clickable(onClick = onOpenBackup),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-    ) {
-        Text(
-            "Datensicherung: " + (config.lastError ?: "seit über 3 Tagen keine erfolgreiche Sicherung.") + " Tippen zum Prüfen.",
-            modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall
-        )
-    }
-}
+private fun BackupWarning(onOpenBackup: () -> Unit) =
+    BackupAlert(onOpenBackup, showNotSetUp = false, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp))

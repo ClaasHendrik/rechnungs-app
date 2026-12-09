@@ -1,17 +1,26 @@
 package de.chc.rechnung.ui.screens
+
+import de.chc.rechnung.ui.components.retain
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.AlertDialog
+import de.chc.rechnung.ui.components.SelectField
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.Switch
 import de.chc.rechnung.ui.components.OutlinedButton
+import kotlinx.coroutines.flow.first
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.Checkbox
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.focus.focusRequester
 import de.chc.rechnung.ui.components.OutlinedTextField
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,76 +38,201 @@ import java.util.Locale
 fun SettingsScreen(
     onOpenBasisdaten: () -> Unit = {},
     onOpenBackup: () -> Unit = {},
+    onOpenReceived: () -> Unit = {},
     onOpenContacts: () -> Unit = {},
     onOpenTaxExport: () -> Unit = {},
-    onOpenLegal: () -> Unit = {}
+    onOpenPc: () -> Unit = {},
+    onOpenNumberFormats: () -> Unit = {},
+    onOpenDatev: () -> Unit = {},
+    onOpenBelege: () -> Unit = {},
+    onOpenLegal: () -> Unit = {},
+    onOpenTestArea: () -> Unit = {},
+    onBack: (() -> Unit)? = null
 ) {
     val app = rechnungApp()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val settings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
-    var form by remember(settings) { mutableStateOf(settings) }
-    var savedJustNow by remember { mutableStateOf(false) }
-    var showErrors by remember { mutableStateOf(false) }
-    var showPracticeDialog by remember { mutableStateOf(false) }
+    // 0.8.0: unsaved edits survive settings saved elsewhere (start screen, projection switch on Home):
+    // the form only follows the stored settings while it has no own changes.
+    var base by retain { mutableStateOf<BusinessSettings?>(null) }
+    var form by retain { mutableStateOf(settings) }
+    // The day count as typed, so the field can be cleared completely while editing (0.7.1).
+    var termsDaysText by retain { mutableStateOf(settings.defaultPaymentTermsDays.toString()) }
+    LaunchedEffect(settings) {
+        if (base == null || form == base) {
+            form = settings
+            termsDaysText = settings.defaultPaymentTermsDays.toString()
+        } else {
+            form = form.copy(landingPage = settings.landingPage, showLimitProjection = settings.showLimitProjection)
+        }
+        base = settings
+    }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var savedJustNow by retain { mutableStateOf(false) }
+    var showPracticeDialog by retain { mutableStateOf(false) }
     val backupConfig = remember { de.chc.rechnung.domain.backup.BackupConfig(app) }
     val V = de.chc.rechnung.domain.Validation
-    // Hard rules (D20): with an error the settings are not saved.
-    val errors = listOfNotNull(
-        V.postalCode(form.postalCode, form.country), V.iban(form.iban), V.bic(form.bic), V.taxNumber(form.taxNumber), V.vatId(form.vatId),
-        if (de.chc.rechnung.domain.InvoiceNumbers.isValidSeries(form.numberSeriesCode)) null else "Nummernkreis"
-    )
-    fun saveSettings() {
-        if (errors.isNotEmpty()) { showErrors = true; savedJustNow = false; return }
-        scope.launch {
+    // Rules of the company data (D20; 0.9.5 with switchable presentation, see ui/checks). The own USt-IdNr. is
+    // optional and only checked softly (hint below the field, never blocks saving).
+    val checkState = de.chc.rechnung.ui.checks.rememberFormChecks("Firmendaten")
+    fun settingsChecks(): List<de.chc.rechnung.ui.checks.FieldCheck> {
+        fun c(id: String, field: String, msg: String?, w: de.chc.rechnung.ui.checks.Weight, ok: Boolean = msg == null) =
+            de.chc.rechnung.ui.checks.FieldCheck(id, field, msg ?: "", w, ok)
+        val daysOk = form.defaultPaymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS || termsDaysText.trim().toIntOrNull()?.takeIf { it in 0..365 } != null
+        return listOf(
+            c("postalCode", "PLZ", V.postalCode(form.postalCode, form.country), de.chc.rechnung.ui.checks.Weight.MUST),
+            de.chc.rechnung.ui.components.PostalCheck.fieldCheck(form.country, form.postalCode, form.city, form.postalConfirmed),
+            // 0.9.5 (Claas): house number required once a street is entered – unless there is none.
+            c("houseNumber", "Hausnummer", "bitte eintragen – oder „Keine Hausnummer“ ankreuzen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS,
+                form.street.isBlank() || form.houseNumber.isNotBlank() || form.noHouseNumber),
+            c("taxNumber", "Steuernummer", V.taxNumber(form.taxNumber), de.chc.rechnung.ui.checks.Weight.FORMAT),
+            c("iban", "IBAN", V.iban(form.iban), de.chc.rechnung.ui.checks.Weight.FORMAT),
+            c("bic", "BIC", V.bic(form.bic), de.chc.rechnung.ui.checks.Weight.FORMAT),
+            c("paymentDays", "Zahlungsziel", "Bitte eine Zahl von 0 bis 365 eingeben.", de.chc.rechnung.ui.checks.Weight.MUST, daysOk),
+            c("numberSeries", "Nummernkreis", "ungültig", de.chc.rechnung.ui.checks.Weight.MUST, de.chc.rechnung.domain.InvoiceNumbers.isValidSeries(form.numberSeriesCode))
+        )
+    }
+    val checks = settingsChecks()
+    fun hint(id: String) = checkState.inline(checks, id)
+    fun saveSettings(force: Boolean = false) {
+        savedJustNow = false
+        val toSave = form
+        checkState.attemptSave(scope, settingsChecks(), force) {
+            if (toSave.noHouseNumber && toSave.houseNumber.isBlank())
+                checkState.logExplicit("houseNumber", "Hausnummer", de.chc.rechnung.domain.testing.TestLog.Outcome.EXPLICIT_NONE)
             // A changed number series starts its own count (the stored counter belonged to the old series).
-            if (form.numberSeriesCode != settings.numberSeriesCode) app.settingsRepository.resetCounter()
-            app.settingsRepository.save(form.copy(phone = V.internationalPhone(form.phone, form.country)))
+            if (toSave.numberSeriesCode != settings.numberSeriesCode) app.settingsRepository.resetCounter()
+            // Number formats are owned by their own screen (locked, triple confirmation) – never overwritten from this form.
+            val latest = app.settingsRepository.settingsFlow.first()
+            app.settingsRepository.save(toSave.copy(phone = V.internationalPhone(toSave.phone, toSave.country),
+                postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(toSave.country, toSave.postalCode, toSave.city, toSave.postalConfirmed), noHouseNumber = toSave.noHouseNumber && toSave.houseNumber.isBlank(),
+                invoiceNumberFormat = latest.invoiceNumberFormat, offerNumberFormat = latest.offerNumberFormat, deliveryNoteNumberFormat = latest.deliveryNoteNumberFormat))
             savedJustNow = true
         }
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE) { saveSettings() }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Einstellungen") }) }) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+    Scaffold(topBar = { TopAppBar(title = { Text("Einstellungen") }, navigationIcon = {
+        // 721 (test finding #2): a visible way back, although Einstellungen is a main screen.
+        if (onBack != null) de.chc.rechnung.ui.components.IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") }
+    }) }) { padding ->
+      Column(Modifier.fillMaxSize().padding(padding)) {
+        // 0.8.0: two areas - what belongs to the business (printed on documents) and what belongs to the app/device.
+        TabRow(selectedTabIndex = tab) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Betrieb") })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("App") })
+        }
+        if (tab == 1) {
+          Column(
+            Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Card(Modifier.fillMaxWidth().clickable(onClick = onOpenBasisdaten)) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Basisdaten ändern", fontWeight = FontWeight.Bold)
-                        Text("Vordrucke, Holzarten, Qualitäten, Lieferarten & Preismatrix", style = MaterialTheme.typography.bodySmall)
-                    }
-                    Icon(Icons.Filled.ChevronRight, contentDescription = null)
-                }
-            }
+          ) {
+            Text("Startseite", fontWeight = FontWeight.Bold)
+            SelectField(
+                label = "Die App öffnet mit",
+                options = listOf("HOME", "INVOICES"),
+                selected = settings.landingPage,
+                optionLabel = { if (it == "INVOICES") "Rechnungen" else "Home (Übersicht und To Do)" },
+                onSelect = { v -> scope.launch { app.settingsRepository.save(settings.copy(landingPage = v)) } },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text("Gilt ab dem nächsten Öffnen der App.", style = MaterialTheme.typography.bodySmall)
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            // 0.8.2 (Claas): legibility before style guide — optional hyperlegible font.
+            Text("Schrift", fontWeight = FontWeight.Bold)
+            val fontChoice by app.settingsRepository.uiChoice(de.chc.rechnung.ui.theme.FontChoice.KEY, de.chc.rechnung.ui.theme.FontChoice.STANDARD)
+                .collectAsState(initial = de.chc.rechnung.ui.theme.FontChoice.STANDARD)
+            SelectField(
+                label = "Schriftart in der App",
+                options = listOf(de.chc.rechnung.ui.theme.FontChoice.STANDARD, de.chc.rechnung.ui.theme.FontChoice.LEGIBLE),
+                selected = fontChoice,
+                optionLabel = { if (it == de.chc.rechnung.ui.theme.FontChoice.LEGIBLE) "Besonders gut lesbar" else "Standard" },
+                onSelect = { v -> scope.launch { app.settingsRepository.setUiChoice(de.chc.rechnung.ui.theme.FontChoice.KEY, v) } },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                "„Besonders gut lesbar“ nutzt eine Schrift mit klar unterscheidbaren Buchstaben (z. B. I, l und 1) und etwas mehr Abstand – " +
+                    "hilfreich bei Sehschwäche oder Leseschwierigkeiten. Die Schriftgröße stellen Sie wie gewohnt in den Android-Einstellungen ein. " +
+                    "Rechnungen und andere PDFs bleiben unverändert.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text("Daten", fontWeight = FontWeight.Bold)
             val backupLine = when {
                 backupConfig.lastError != null -> "⚠ " + backupConfig.lastError
-                backupConfig.targetKind == null -> "⚠ Kein Backup-Ziel – Daten nur auf diesem Handy"
+                backupConfig.targetKind == null -> "⚠ Kein Backup-Ziel – Daten nur auf diesem Gerät"
                 backupConfig.lastSuccessAt > 0 -> "Letzte Sicherung: " + java.time.Instant.ofEpochMilli(backupConfig.lastSuccessAt)
                     .atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
                 else -> "Täglich automatisch, Wiederherstellen"
             }
             NavCard("Datensicherung", backupLine, onOpenBackup)
             NavCard("Kontakte exportieren / importieren", "vCard für Google, Outlook, Apple – ohne Rechnungsdaten", onOpenContacts)
-            NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP", onOpenTaxExport)
+            NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)
+            NavCard("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge für den Steuerberater", onOpenBelege)
+            NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP, auf Wunsch DATEV", onOpenTaxExport)
+            NavCard("PC", "Alle Daten und fertigen Dokumente als Datei für Kontor am PC", onOpenPc)
+            NavCard("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", onOpenDatev)
             NavCard("Rechtliches & Über die App", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", onOpenLegal)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            PracticeDataCard(onClick = { showPracticeDialog = true })
+            // 0.9.5 (Claas): test area – the very last entry, so removing it for the release changes nothing else.
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            val testCfg by remember { de.chc.rechnung.domain.testing.TestMode.flow(app.settingsRepository) }.collectAsState(initial = de.chc.rechnung.domain.testing.TestMode.OFF)
+            TextButton(onClick = onOpenTestArea, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "Testbereich (für Tester)" + if (testCfg.enabled) " · an" else "",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+          }
+        } else {
+          Column(
+            Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+          ) {
+            Card(Modifier.fillMaxWidth().clickable(onClick = onOpenBasisdaten)) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Preistabellen, Merkmale & Vordrucke", fontWeight = FontWeight.Bold)
+                        Text("Preistabellen anlegen, Merkmale (z. B. Sorte, Größe) pflegen, Papiervordrucke einrichten", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Icon(Icons.Filled.ChevronRight, contentDescription = null)
+                }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
+            de.chc.rechnung.ui.checks.ChecklistCard(checkState, checks, "die Firmendaten", onOverride = { saveSettings(force = true) })
             Text("Firmendaten (erscheinen auf jeder Rechnung)", fontWeight = FontWeight.Bold)
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_COMPANY_DATA)
             OutlinedTextField(value = form.businessName, onValueChange = { form = form.copy(businessName = it) }, label = { Text("Firmen-/Freiberuflername") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = form.ownerName, onValueChange = { form = form.copy(ownerName = it) }, label = { Text("Ansprechpartner (optional)") }, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = form.street, onValueChange = { form = form.copy(street = it) }, label = { Text("Straße") }, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = form.houseNumber, onValueChange = { form = form.copy(houseNumber = it) }, label = { Text("Hausnr.") }, modifier = Modifier.width(110.dp))
+                OutlinedTextField(
+                    value = form.houseNumber, onValueChange = { form = form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber) },
+                    label = { Text("Hausnr.") }, enabled = !form.noHouseNumber, isError = hint("houseNumber") != null,
+                    modifier = Modifier.width(110.dp).focusRequester(checkState.requester("houseNumber"))
+                )
+            }
+            Row(Modifier.clickable { form = form.copy(noHouseNumber = !form.noHouseNumber, houseNumber = if (!form.noHouseNumber) "" else form.houseNumber) }, verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = form.noHouseNumber, onCheckedChange = { form = form.copy(noHouseNumber = it, houseNumber = if (it) "" else form.houseNumber) })
+                Text(
+                    if (hint("houseNumber") != null) "Keine Hausnummer (gibt es bei dieser Adresse nicht) – sonst bitte oben eintragen" else "Keine Hausnummer (gibt es bei dieser Adresse nicht)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (hint("houseNumber") != null) MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ", V.postalCode(form.postalCode, form.country), Modifier.width(150.dp), number = true)
-                OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(1f))
+                ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ", hint("postalCode"), Modifier.width(150.dp).focusRequester(checkState.requester("postalCode")), number = true)
+                OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(1f),
+                    selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus(form.country, form.postalCode, form.city))
             }
+            de.chc.rechnung.ui.components.PostalCityHint(
+                country = form.country, postalCode = form.postalCode, city = form.city, confirmed = form.postalConfirmed,
+                onCity = { form = form.copy(city = it) }, onConfirmed = { form = form.copy(postalConfirmed = it) }
+            )
             de.chc.rechnung.ui.components.SelectField(
                 label = "Land", options = V.countries.map { it.name }.dropLast(1), selected = V.country(form.country).name,
                 optionLabel = { it }, onSelect = { form = form.copy(country = it) }, modifier = Modifier.fillMaxWidth()
@@ -135,15 +269,23 @@ fun SettingsScreen(
                     Switch(checked = form.isKleinunternehmer, onCheckedChange = { form = form.copy(isKleinunternehmer = it) })
                 }
             }
+            if (form.isKleinunternehmer) {
+                de.chc.rechnung.ui.components.KleinunternehmerLimitCard(refreshKey = Unit, onlyWhenWarning = false)
+            }
 
-            ValidatedField(form.taxNumber, { form = form.copy(taxNumber = it) }, "Steuernummer", V.taxNumber(form.taxNumber))
-            ValidatedField(form.vatId, { form = form.copy(vatId = it) }, "USt-IdNr. (falls vorhanden)", V.vatId(form.vatId))
+            ValidatedField(form.taxNumber, { form = form.copy(taxNumber = it) }, "Steuernummer", hint("taxNumber"), Modifier.fillMaxWidth().focusRequester(checkState.requester("taxNumber")))
+            OutlinedTextField(
+                value = form.vatId, onValueChange = { form = form.copy(vatId = it) },
+                label = { Text("USt-IdNr. (falls vorhanden)") },
+                supportingText = { Text(V.vatId(form.vatId)?.let { "Hinweis: $it – Speichern ist trotzdem möglich." } ?: "Optional. Kleinunternehmer haben meist keine – dann leer lassen.") },
+                modifier = Modifier.fillMaxWidth()
+            )
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Bankverbindung", fontWeight = FontWeight.Bold)
             OutlinedTextField(value = form.bankName, onValueChange = { form = form.copy(bankName = it) }, label = { Text("Bank") }, modifier = Modifier.fillMaxWidth())
-            ValidatedField(form.iban, { form = form.copy(iban = it) }, "IBAN", V.iban(form.iban))
-            ValidatedField(form.bic, { form = form.copy(bic = it) }, "BIC", V.bic(form.bic))
+            ValidatedField(form.iban, { form = form.copy(iban = it) }, "IBAN", hint("iban"), Modifier.fillMaxWidth().focusRequester(checkState.requester("iban")))
+            ValidatedField(form.bic, { form = form.copy(bic = it) }, "BIC", hint("bic"), Modifier.fillMaxWidth().focusRequester(checkState.requester("bic")))
             OutlinedTextField(value = form.accountHolder, onValueChange = { form = form.copy(accountHolder = it) }, label = { Text("Kontoinhaber (falls abweichend)") }, modifier = Modifier.fillMaxWidth())
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -157,60 +299,113 @@ fun SettingsScreen(
             val year = java.time.LocalDate.now().year
             var nextNumber by remember { mutableStateOf("") }
             LaunchedEffect(settings) { nextNumber = app.invoiceRepository.previewNextNumber() }
+            val invoiceFormat = de.chc.rechnung.domain.NumberFormats.invoice(settings)
             Text(
-                "Format Jahr-Nummer, z. B. $year-001. Die Zählung beginnt jedes Jahr am 1. Januar neu bei 001. " +
+                "Format: ${invoiceFormat.format(year, 1)}. " +
+                    (if (invoiceFormat.restartsYearly) "Die Zählung beginnt jedes Jahr am 1. Januar neu. " else "Die Zählung läuft über die Jahre weiter. ") +
                     "Nächste Nummer: $nextNumber — sie wird erst beim Abschließen einer Rechnung vergeben und nie wiederverwendet.",
                 style = MaterialTheme.typography.bodySmall
             )
-            OutlinedTextField(
-                value = form.numberSeriesCode,
-                onValueChange = { v -> form = form.copy(numberSeriesCode = v.trim().uppercase().take(1)) },
-                label = { Text("Nummernkreis dieses Geräts") },
-                isError = !de.chc.rechnung.domain.InvoiceNumbers.isValidSeries(form.numberSeriesCode),
-                supportingText = {
-                    Text(
-                        if (!de.chc.rechnung.domain.InvoiceNumbers.isValidSeries(form.numberSeriesCode)) "Nur leer oder ein Buchstabe B bis Z"
-                        else "Hauptgerät: leer lassen ($year-001). Ein zweites Gerät bekommt B ($year-B-001), ein drittes C. So vergeben zwei Geräte nie dieselbe Nummer."
-                    )
+            OutlinedButton(onClick = onOpenNumberFormats, modifier = Modifier.fillMaxWidth()) { Text("Nummernformat (Rechnungen, Angebote, Lieferscheine) …") }
+            // 0.7.1: a dropdown instead of typing a letter (Steven's test round).
+            SelectField(
+                label = "Dieses Gerät",
+                options = listOf("") + de.chc.rechnung.domain.InvoiceNumbers.SERIES_CODES,
+                selected = form.numberSeriesCode,
+                optionLabel = { c ->
+                    when (c) {
+                        "" -> "Einziges Gerät ($year-001)"
+                        "A" -> "Hauptgerät bei mehreren Geräten ($year-A-001)"
+                        else -> "Weiteres Gerät $c ($year-$c-001)"
+                    }
                 },
+                onSelect = { c -> form = form.copy(numberSeriesCode = c) },
                 modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                "Arbeiten Sie mit mehreren Geräten, bekommt jedes eine eigene Nummernreihe – das Hauptgerät „A“, die anderen je einen " +
+                    "eigenen Buchstaben oder eine Ziffer. So vergeben zwei Geräte nie dieselbe Rechnungsnummer. Mit nur einem Gerät: „Einziges Gerät“.",
+                style = MaterialTheme.typography.bodySmall
             )
             OutlinedTextField(
                 value = form.sequenceFloorFor(year).toString(),
                 onValueChange = { v -> v.toIntOrNull()?.takeIf { it >= 1 }?.let { form = form.copy(nextInvoiceSequence = it, numberSequenceYear = year) } },
-                label = { Text("Nächste laufende Nr. für $year (mindestens)") },
+                label = { Text(if (de.chc.rechnung.domain.NumberFormats.invoice(settings).restartsYearly) "Nächste laufende Nr. für $year (mindestens)" else "Nächste laufende Nr. (mindestens)") },
                 supportingText = { Text("Nur nötig, wenn Sie in diesem Jahr schon Rechnungen außerhalb der App geschrieben haben. Niedriger als die letzte vergebene Nummer geht nicht.") },
                 modifier = Modifier.fillMaxWidth()
             )
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_E_INVOICE)
-            OutlinedTextField(
-                value = form.defaultPaymentTermsDays.toString(),
-                onValueChange = { v -> v.toIntOrNull()?.let { form = form.copy(defaultPaymentTermsDays = it) } },
-                label = { Text("Standard-Zahlungsziel (Tage)") },
+            SelectField(
+                label = "Standard-Zahlungsziel neuer Rechnungen",
+                options = de.chc.rechnung.data.PaymentTerms.values().toList(),
+                selected = form.defaultPaymentTerms,
+                optionLabel = { it.label },
+                onSelect = { form = form.copy(defaultPaymentTerms = it) },
                 modifier = Modifier.fillMaxWidth()
             )
-
-            Spacer(Modifier.height(8.dp))
-            if (showErrors && errors.isNotEmpty()) {
-                Text("Nicht gespeichert: bitte die rot markierten Felder prüfen.", color = MaterialTheme.colorScheme.error)
+            if (form.defaultPaymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) {
+                val daysError = hint("paymentDays") != null
+                OutlinedTextField(
+                    value = termsDaysText,
+                    onValueChange = { v ->
+                        termsDaysText = v.filter { it.isDigit() }.take(3)
+                        termsDaysText.toIntOrNull()?.let { form = form.copy(defaultPaymentTermsDays = it) }
+                    },
+                    label = { Text("Tage bis zur Fälligkeit") },
+                    isError = daysError,
+                    supportingText = { Text(if (daysError) "Bitte eine Zahl von 0 bis 365 eingeben." else "Wird als Fälligkeitsdatum auf die Rechnung gedruckt, z. B. „Zahlbar bis zum …“. Für Raten wählen Sie die Raten in der Rechnung selbst.") },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-            Button(onClick = { saveSettings() }, modifier = Modifier.fillMaxWidth()) { Text(if (savedJustNow) "Gespeichert ✓" else "Speichern") }
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text("Vor dem Echtstart", fontWeight = FontWeight.Bold)
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Übungsdaten löschen", fontWeight = FontWeight.Bold)
-                    Text(
-                        "Löscht alle in der App geschriebenen Rechnungen (auch Entwürfe und Stornos), ihre Zahlungen und gespeicherten PDFs " +
-                            "sowie Kunden, deren Name mit „TEST“ beginnt. Echte Kunden, importierte Altrechnungen, Preise, Layouts und " +
-                            "Einstellungen bleiben. Vorher wird automatisch eine Datensicherung gemacht. Danach beginnt die Nummerierung wieder bei 001.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    OutlinedButton(onClick = { showPracticeDialog = true }, modifier = Modifier.fillMaxWidth()) { Text("Übungsdaten löschen …") }
+            if (!form.isKleinunternehmer) {
+                Card {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Preise inklusive Umsatzsteuer eingeben")
+                            Text(
+                                if (form.pricesIncludeVat) "An: Sie tippen den Preis, den der Kunde zahlt (brutto). Die App rechnet die enthaltene USt heraus."
+                                else "Aus: Sie tippen Nettopreise, die USt kommt obendrauf.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        Switch(checked = form.pricesIncludeVat, onCheckedChange = { form = form.copy(pricesIncludeVat = it) })
+                    }
                 }
             }
+
+            Card {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Rechnungen als E-Rechnung (ZUGFeRD) ausgeben")
+                        Text(
+                            if (form.eInvoice) "An: Jede abgeschlossene Rechnung, die Sie teilen, speichern oder per E-Mail senden, enthält zusätzlich die Rechnungsdaten für die Buchhaltungssoftware Ihres Kunden (ZUGFeRD, Profil EN 16931; bei Behörden mit Leitweg-ID: XRechnung). Für den Kunden sieht sie aus wie bisher."
+                            else "Aus: Rechnungen gehen als normales PDF hinaus.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Switch(checked = form.eInvoice, onCheckedChange = { form = form.copy(eInvoice = it) })
+                }
+            }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text("Angebote", fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = form.offerValidityDays.toString(),
+                onValueChange = { v -> v.toIntOrNull()?.takeIf { it in 1..365 }?.let { form = form.copy(offerValidityDays = it) } },
+                label = { Text("Angebot gültig (Tage)") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(value = form.offerIntroText, onValueChange = { form = form.copy(offerIntroText = it) }, label = { Text("Einleitung bei neuen Angeboten") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = form.offerClosingText, onValueChange = { form = form.copy(offerClosingText = it) }, label = { Text("Schlusstext bei neuen Angeboten") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+
+            Spacer(Modifier.height(8.dp))
+            de.chc.rechnung.ui.checks.SaveProblems(checkState, checks, onOverride = { saveSettings(force = true) })
+            de.chc.rechnung.ui.checks.SaveButton(checkState, checks, if (savedJustNow) "Gespeichert ✓" else "Speichern", onClick = { saveSettings() })
+            de.chc.rechnung.ui.checks.MissingCounter(checkState, checks)
+          }
         }
+      }
     }
 
     if (showPracticeDialog) PracticeDataDialog(onDismiss = { showPracticeDialog = false })
@@ -236,7 +431,7 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
                     val p = preview
                     Text(
                         if (p == null) "Wird gezählt …"
-                        else "Gelöscht werden: ${p.invoices} Rechnungen/Entwürfe mit ${p.payments} Zahlungen und ${p.testCustomers} TEST-Kunden.\n\nVorher wird eine Datensicherung gemacht. Das Löschen lässt sich danach nur über „Wiederherstellen“ rückgängig machen."
+                        else "Gelöscht werden: ${p.invoices} Rechnungen/Entwürfe mit ${p.payments} Zahlungen, ${p.offers} Angebote, ${p.testCustomers} TEST-Kunden und ${p.testProducts} TEST-Artikel.\n\nVorher wird eine Datensicherung gemacht. Das Löschen lässt sich danach nur über „Wiederherstellen“ rückgängig machen."
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = understood, onCheckedChange = { understood = it })
@@ -256,9 +451,10 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
                     scope.launch {
                         result = when (val r = de.chc.rechnung.domain.PracticeData.delete(app)) {
                             is de.chc.rechnung.domain.PracticeData.Result.Deleted ->
-                                "Erledigt: ${r.invoices} Rechnungen und ${r.testCustomers} TEST-Kunden gelöscht. Sicherung: ${r.backupFile}. Die nächste Rechnung erhält wieder die Nummer …-001."
+                                "Erledigt: ${r.invoices} Rechnungen, ${r.testCustomers} TEST-Kunden und ${r.testProducts} TEST-Artikel gelöscht. Sicherung: ${r.backupFile}. Die nächste Rechnung erhält wieder die Nummer …-001."
                             is de.chc.rechnung.domain.PracticeData.Result.BackupFailed ->
                                 "Nichts gelöscht – die Datensicherung hat nicht geklappt: ${r.message}"
+                            is de.chc.rechnung.domain.PracticeData.Result.Refused -> r.message
                         }
                         running = false
                     }
@@ -281,6 +477,23 @@ private fun ValidatedField(value: String, onChange: (String) -> Unit, label: Str
     )
 }
 
+
+@Composable
+private fun PracticeDataCard(onClick: () -> Unit) {
+    Text("Vor dem Echtstart", fontWeight = FontWeight.Bold)
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Übungsdaten löschen", fontWeight = FontWeight.Bold)
+            Text(
+                "Löscht alle in der App geschriebenen Rechnungen (auch Entwürfe und Stornos), ihre Zahlungen, alle Angebote und gespeicherten PDFs " +
+                    "sowie Kunden, deren Name mit „TEST“ beginnt. Echte Kunden, importierte Altrechnungen, Preise, Layouts und " +
+                    "Einstellungen bleiben. Vorher wird automatisch eine Datensicherung gemacht. Danach beginnt die Nummerierung wieder bei 001.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text("Übungsdaten löschen …") }
+        }
+    }
+}
 
 @Composable
 private fun NavCard(title: String, subtitle: String, onClick: () -> Unit) {

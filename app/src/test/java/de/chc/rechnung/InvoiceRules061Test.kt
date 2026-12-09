@@ -8,6 +8,7 @@ import de.chc.rechnung.guide.GuideSeed
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -100,6 +101,97 @@ class PracticeDataTest {
         assertEquals(0, app.database.invoiceDao().getAll().size)
         assertEquals(before - 1, app.database.customerDao().getAll().size)
         assertEquals("$year-001", app.invoiceRepository.previewNextNumber())
+    }
+}
+
+/** H2 (pre-launch audit): immutability is enforced against the stored row, not the status on whatever object a caller passes in. */
+@RunWith(AndroidJUnit4::class)
+class FinalizedInvoiceCannotBeOverwrittenOrDeletedTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun savingOrDeletingAFinalizedInvoiceAsADraftIsRefused() = runBlocking {
+        GuideSeed.base(app)
+        val customerId = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        val id = GuideSeed.draft(app, customerId)
+        val finalized = app.invoiceRepository.finalize(id)
+        assertEquals(InvoiceStatus.FINALIZED, finalized.status)
+
+        // A caller claiming status = DRAFT (e.g. a stale in-memory copy) must not succeed either way.
+        val forgedDraft = finalized.copy(status = InvoiceStatus.DRAFT, notes = "tampered")
+        assertTrue(runCatching { app.invoiceRepository.saveDraft(forgedDraft, emptyList()) }.isFailure)
+        assertTrue(runCatching { app.invoiceRepository.deleteDraft(forgedDraft) }.isFailure)
+
+        val stillThere = app.database.invoiceDao().getById(id)!!
+        assertEquals(InvoiceStatus.FINALIZED, stillThere.status)
+        assertEquals("", stillThere.notes)
+    }
+}
+
+/** M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory fields are checked at finalize. */
+@RunWith(AndroidJUnit4::class)
+class FinalizeRefusesWithoutMandatoryFieldsTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun missingCustomerAddressRefusesFinalize() = runBlocking {
+        GuideSeed.base(app)
+        val incomplete = de.chc.rechnung.data.Customer(customerNumber = "10008", name = "TEST Ohne Adresse")
+        app.database.customerDao().upsert(incomplete)
+        val customerId = app.database.customerDao().getByNumber("10008")!!.id
+        val id = GuideSeed.draft(app, customerId)
+
+        val error = runCatching { app.invoiceRepository.finalize(id) }.exceptionOrNull()
+        assertTrue(error is IllegalStateException)
+        assertTrue(error!!.message!!.contains("Anschrift des Kunden"))
+        assertEquals(InvoiceStatus.DRAFT, app.database.invoiceDao().getById(id)!!.status)
+    }
+}
+
+/** H1 (pre-launch audit): a finalized invoice re-renders from its own snapshot, unaffected by later changes to the customer record or business settings. */
+@RunWith(AndroidJUnit4::class)
+class FinalizedInvoiceReprintIsUnaffectedByLaterChangesTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun addressAndBusinessSettingsChangesDoNotAlterAnIssuedInvoicesPrintout() = runBlocking {
+        GuideSeed.base(app)
+        val customerId = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        val id = GuideSeed.draft(app, customerId)
+        app.invoiceRepository.finalize(id)
+
+        // The customer moves, and the business corrects its own tax number - both after the fact.
+        val movedCustomer = app.database.customerDao().getById(customerId)!!.copy(city = "Nirgendwo", street = "Neue Straße")
+        app.database.customerDao().upsert(movedCustomer)
+        val settings = app.settingsRepository.settingsFlow.first()
+        app.settingsRepository.save(settings.copy(taxNumber = "99/999/99999-CHANGED"))
+
+        val (_, data) = de.chc.rechnung.print.InvoiceRenderDataLoader.load(app, id)!!
+        assertEquals("Elmstein", data.customer.city)
+        assertTrue(data.customer.street.isNotBlank() && data.customer.street != "Neue Straße")
+        assertNotEquals("99/999/99999-CHANGED", data.business.taxNumber)
+    }
+}
+
+/** B3 (pre-launch audit): once a real (non-TEST) invoice is finalized, "Übungsdaten löschen" must refuse, permanently. */
+@RunWith(AndroidJUnit4::class)
+class EchtstartBlocksPracticeDataDeleteTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun finalizingARealInvoiceRefusesPracticeDataDeleteFromThenOn() = runBlocking {
+        GuideSeed.base(app)
+        // "Mustermann" - the standard German placeholder name, not a real customer - deliberately
+        // not TEST-prefixed, since that's exactly the distinction this test exercises.
+        val real = de.chc.rechnung.data.Customer(customerNumber = "20001", name = "Mustermann GmbH", street = "Musterweg", houseNumber = "1", postalCode = "12345", city = "Musterstadt")
+        app.database.customerDao().upsert(real)
+        val realId = app.database.customerDao().getByNumber("20001")!!.id
+        app.invoiceRepository.finalize(GuideSeed.draft(app, realId))
+
+        assertTrue(app.settingsRepository.isMarked(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG))
+
+        val maria = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        GuideSeed.draft(app, maria)
+        val result = de.chc.rechnung.domain.PracticeData.delete(app)
+        assertTrue(result.toString(), result is de.chc.rechnung.domain.PracticeData.Result.Refused)
+        // Nothing was touched: both invoices (real and TEST) are still there.
+        assertEquals(2, app.database.invoiceDao().getAll().size)
     }
 }
 

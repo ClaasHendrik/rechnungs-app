@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton
 import de.chc.rechnung.ui.components.IconButton
@@ -8,6 +9,7 @@ import de.chc.rechnung.ui.components.Switch
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,7 +36,14 @@ private val taxEur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun TaxAdvisorExportScreen(onBack: () -> Unit) {
+fun TaxAdvisorExportScreen(
+    onBack: () -> Unit,
+    onOpenInvoice: (Long) -> Unit = {},
+    onOpenReceived: (Long) -> Unit = {},
+    onOpenBackup: () -> Unit = {},
+    onOpenDatev: () -> Unit = {},
+    onOpenBelege: () -> Unit = {}
+) {
     val app = rechnungApp()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -44,7 +53,6 @@ fun TaxAdvisorExportScreen(onBack: () -> Unit) {
     var from by remember { mutableStateOf(presets[1].from) }
     var to by remember { mutableStateOf(presets[1].to) }
     var includePdfs by remember { mutableStateOf(true) }
-    var onlyTaxRelevant by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var all by remember { mutableStateOf<List<TaxAdvisorExport.InvoiceBundle>?>(null) }
@@ -55,8 +63,15 @@ fun TaxAdvisorExportScreen(onBack: () -> Unit) {
         if (selectedPreset in presets.indices && presets[selectedPreset].from == from && presets[selectedPreset].to == to) presets[selectedPreset]
         else TaxAdvisorExport.Period(from, to, "${from}_bis_${to}")
     }
-    val options = TaxAdvisorExport.Options(includePdfs = includePdfs, onlyTaxRelevant = onlyTaxRelevant)
-    val summary = remember(all, period, onlyTaxRelevant) { all?.let { TaxAdvisorExport.summarize(it, period, options) } }
+    val options = TaxAdvisorExport.Options(includePdfs = includePdfs)
+    val summary = remember(all, period) { all?.let { TaxAdvisorExport.summarize(it, period, options) } }
+
+    // 0.9.4: completeness check for the chosen period (step 2), recomputed when the period changes.
+    var findings by remember { mutableStateOf<List<de.chc.rechnung.domain.HandoverCheck.Finding>?>(null) }
+    LaunchedEffect(period) {
+        findings = null
+        findings = runCatching { de.chc.rechnung.domain.HandoverCheck.check(app, period) }.getOrDefault(emptyList())
+    }
 
     suspend fun build(): File {
         val file = ShareHelper.cacheFile(context, TaxAdvisorExport.fileName(period))
@@ -91,7 +106,7 @@ fun TaxAdvisorExportScreen(onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall
             )
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_TAX_EXPORT)
-            Text("Zeitraum", fontWeight = FontWeight.Bold)
+            Text("1 · Zeitraum wählen", fontWeight = FontWeight.Bold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 presetNames.forEachIndexed { i, label ->
                     FilterChip(
@@ -111,17 +126,6 @@ fun TaxAdvisorExportScreen(onBack: () -> Unit) {
                 Text("Rechnungen als PDF beifügen", Modifier.weight(1f))
                 Switch(checked = includePdfs, onCheckedChange = { includePdfs = it })
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Nur steuerrelevante Rechnungen")
-                    Text(
-                        "Standard: aus – alle Rechnungen kommen in den Export, mit Spalte „Steuerrelevant“. " +
-                            "Weglassen nur nach Absprache mit dem Steuerberater.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Switch(checked = onlyTaxRelevant, onCheckedChange = { onlyTaxRelevant = it })
-            }
 
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -130,11 +134,48 @@ fun TaxAdvisorExportScreen(onBack: () -> Unit) {
                     else {
                         Text("${summary.invoiceCount} Rechnungen · Brutto (ohne Stornos) ${taxEur.format(summary.grossTotal)}")
                         Text("${summary.paymentCount} Zahlungseingänge im Zeitraum")
-                        if (summary.excludedNotTaxRelevant > 0) Text("${summary.excludedNotTaxRelevant} als nicht steuerrelevant markierte Rechnung(en) werden weggelassen.", color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
 
+            Text("2 · Vollständigkeit prüfen", fontWeight = FontWeight.Bold)
+            val f = findings
+            when {
+                f == null -> Text("Wird geprüft …", style = MaterialTheme.typography.bodySmall)
+                f.isEmpty() -> de.chc.rechnung.ui.components.StatusLabel("Alles vollständig – nichts gefunden, was fehlt.", de.chc.rechnung.ui.components.StatusKind.SUCCESS)
+                else -> {
+                    Text(
+                        "Bitte vor dem Senden ansehen. Sie können trotzdem exportieren – die Hinweise helfen, Rückfragen zu vermeiden. Antippen öffnet den Eintrag.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    f.forEach { finding ->
+                        val clickable = finding.invoiceId != null || finding.receivedId != null || finding.aboutBackup || finding.aboutDatev || finding.aboutBelege
+                        Card(
+                            Modifier.fillMaxWidth().then(
+                                if (clickable) Modifier.clickable {
+                                    when {
+                                        finding.invoiceId != null -> onOpenInvoice(finding.invoiceId)
+                                        finding.receivedId != null -> onOpenReceived(finding.receivedId)
+                                        finding.aboutDatev -> onOpenDatev()
+                                        finding.aboutBelege -> onOpenBelege()
+                                        else -> onOpenBackup()
+                                    }
+                                } else Modifier
+                            )
+                        ) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                de.chc.rechnung.ui.components.StatusLabel(
+                                    if (finding.level == de.chc.rechnung.domain.HandoverCheck.Level.WARNING) "Bitte prüfen" else "Hinweis",
+                                    if (finding.level == de.chc.rechnung.domain.HandoverCheck.Level.WARNING) de.chc.rechnung.ui.components.StatusKind.WARNING else de.chc.rechnung.ui.components.StatusKind.INFO
+                                )
+                                Text(finding.text, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text("3 · An den Steuerberater senden", fontWeight = FontWeight.Bold)
             val canExport = !busy && !to.isBefore(from) && summary != null
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { saveLauncher.launch(TaxAdvisorExport.fileName(period)) }, enabled = canExport, modifier = Modifier.weight(1f)) {
@@ -157,10 +198,13 @@ fun TaxAdvisorExportScreen(onBack: () -> Unit) {
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            val datev by app.settingsRepository.datevFlow.collectAsState(initial = null)
             Text(
-                "DATEV-Format ist noch nicht enthalten – falls der Steuerberater es braucht, bitte nachfragen, welcher Kontenrahmen (SKR03/SKR04) gilt.",
+                if (datev?.isConfigured == true) "Enthält DATEV-Dateien (Ordner „DATEV“, Vorschau – bitte mit Ihrem Steuerberater prüfen)."
+                else "Ohne DATEV-Datei: Berater- und Mandantennummer fehlen noch. Die Listen (CSV) und PDFs sind trotzdem dabei.",
                 style = MaterialTheme.typography.bodySmall
             )
+            TextButton(onClick = onOpenDatev) { Text("DATEV-Einstellungen") }
         }
     }
 }

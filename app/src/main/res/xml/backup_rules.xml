@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Same content as data_extraction_rules.xml, for Android 11 and older. -->
+<!-- For Android 11 and older (API ≤ 30): this OS range has no cloud-backup/device-transfer
+     split (that arrived with data_extraction_rules.xml at API 31) - "allowBackup" there is one
+     on/off switch covering both Google's cloud auto-backup and local/device-transfer backup.
+     See the H3 comment in data_extraction_rules.xml: on these older versions specifically,
+     there is no way to keep device-transfer without also permitting cloud backup if the user
+     has that turned on for their Google account. -->
 <full-backup-content>
     <include domain="database" path="rechnungen.db" />
     <include domain="database" path="rechnungen.db-wal" />

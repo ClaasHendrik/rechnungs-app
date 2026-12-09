@@ -73,6 +73,15 @@ object TaxCalculator {
         return money(gross.divide(divisor, 10, RoundingMode.HALF_UP))
     }
 
+    /**
+     * Unit price behind a gross unit price, kept to 4 decimals (0.7.1): with only 2 decimals,
+     * 3 × "10,00 € brutto" came out as 29,99 €. Totals are still rounded to cents per line.
+     */
+    fun unitNetFromGross(gross: BigDecimal, rate: TaxRateType, kleinunternehmer: Boolean): BigDecimal {
+        val divisor = BigDecimal.ONE + effectiveRate(rate, kleinunternehmer)
+        return gross.divide(divisor, 4, RoundingMode.HALF_UP)
+    }
+
     /** The inverse of [netFromGross]: what a net amount becomes once [rate]'s tax is added. */
     fun grossFromNet(net: BigDecimal, rate: TaxRateType, kleinunternehmer: Boolean): BigDecimal =
         money(net * (BigDecimal.ONE + effectiveRate(rate, kleinunternehmer)))

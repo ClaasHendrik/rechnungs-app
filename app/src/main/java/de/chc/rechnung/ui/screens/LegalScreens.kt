@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton
 import de.chc.rechnung.ui.components.TextButton
@@ -49,6 +51,10 @@ fun ConsentScreen(onAccepted: () -> Unit) {
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.kontor_lockup), contentDescription = "Kontor",
+                    modifier = Modifier.height(64.dp)
+                )
                 Text(LegalTexts.WELCOME_TITLE, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 if (LegalTexts.IS_DRAFT) DraftBanner()
                 Text(LegalTexts.WELCOME_TEXT, style = MaterialTheme.typography.bodyLarge)
@@ -139,6 +145,10 @@ fun LegalScreen(onBack: () -> Unit, onOpenDoc: (String) -> Unit) {
             LegalNavCard("Open-Source-Lizenzen", "Verwendete Bibliotheken und ihre Lizenzen") { onOpenDoc("licenses") }
             HorizontalDivider(Modifier.padding(vertical = 6.dp))
             Text("Über die App", fontWeight = FontWeight.Bold)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.kontor_lockup), contentDescription = "Kontor",
+                modifier = Modifier.height(48.dp)
+            )
             Text("Version ${BuildConfig.VERSION_NAME}")
             Text("Sicherheitsupdates: kostenlos mindestens bis ${LegalTexts.Provider.SUPPORT_END}", style = MaterialTheme.typography.bodySmall)
             Text("Sicherheitslücken melden: ${LegalTexts.Provider.SECURITY_EMAIL}", style = MaterialTheme.typography.bodySmall)
@@ -164,7 +174,7 @@ fun LegalScreen(onBack: () -> Unit, onOpenDoc: (String) -> Unit) {
 
 val SHORTCUT_HELP = listOf(
     "Strg + S" to "Speichern",
-    "Strg + N" to "Neu (Rechnung, Kunde, Produkt – je nach Liste)",
+    "Strg + N" to "Neu (Rechnung, Kunde, Artikel – je nach Liste)",
     "Strg + P" to "Vorschau / Drucken",
     "Strg + F" to "Suchen",
     "Esc" to "Zurück / Detail schließen",
@@ -221,6 +231,19 @@ private fun licensesText(context: android.content.Context): String {
     return buildString {
         append("Diese App verwendet folgende Open-Source-Bibliotheken, alle unter der Apache License, Version 2.0:\n\n")
         LIBRARIES.forEach { append("• ").append(it).append('\n') }
+        append("\nSchriften unter der SIL Open Font License, Version 1.1:\n\n")
+        append("• DM Sans und DM Mono – The DM Sans Project Authors / Colophon Foundry\n")
+        append("• Atkinson Hyperlegible – Braille Institute of America, Inc.\n")
+        // 722: PLZ directory (assets/plz) – attribution required by CC BY 4.0 and ODbL.
+        append("\nPLZ-Verzeichnis (Deutschland, Österreich, Schweiz), zusammengeführt aus:\n\n")
+        append("• GeoNames (geonames.org), Postleitzahlen – Lizenz: Creative Commons Namensnennung 4.0 (CC BY 4.0)\n")
+        append("• OpenPLZ API (openplzapi.org): Deutschland auf Basis von OpenStreetMap – © OpenStreetMap-Mitwirkende, " +
+            "Lizenz: Open Database License (ODbL) 1.0; Österreich: Statistik Austria; Schweiz: Bundesamt für Landestopografie swisstopo\n")
+        append("Das daraus erstellte PLZ-Verzeichnis in dieser App steht ebenfalls unter der Open Database License (ODbL) 1.0 " +
+            "(opendatacommons.org/licenses/odbl/1-0/). Es liegt als Textdatei im App-Paket (assets/plz).\n")
         append("\n").append(apache)
+        listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt").forEach { f ->
+            runCatching { context.assets.open(f).bufferedReader().use { it.readText() } }.getOrNull()?.let { append("\n\n").append(it) }
+        }
     }
 }

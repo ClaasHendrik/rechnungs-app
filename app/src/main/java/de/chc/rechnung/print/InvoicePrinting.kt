@@ -73,6 +73,7 @@ class InvoicePrintDocumentAdapter(
 object InvoicePrinting {
 
     fun print(context: Context, jobName: String, template: InvoiceTemplate, buildDocument: () -> PdfDocument) {
+        de.chc.rechnung.domain.ExportLog.record(context, "Drucken", jobName)
         val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
         val attributesBuilder = PrintAttributes.Builder()
             .setMediaSize(if (template.pageWidthMm > template.pageHeightMm) PrintAttributes.MediaSize.ISO_A4.asLandscape() else PrintAttributes.MediaSize.ISO_A4)
@@ -81,12 +82,75 @@ object InvoicePrinting {
         printManager.print(jobName, InvoicePrintDocumentAdapter(jobName, buildDocument), attributesBuilder.build())
     }
 
+    /** Writes an XML e-invoice to the cache for sharing (0.9.1). */
+    fun exportXmlToUri(context: Context, fileName: String, xml: String): Uri {
+        de.chc.rechnung.domain.ExportLog.record(context, "E-Rechnung (XML) zum Teilen", "$fileName.xml", xml.toByteArray(Charsets.UTF_8))
+        val dir = File(context.cacheDir, "invoices").apply { mkdirs() }
+        val file = File(dir, "$fileName.xml").apply { writeText(xml, Charsets.UTF_8) }
+        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+    }
+
+    /** Saves an XML e-invoice into Downloads (0.9.1). */
+    fun saveXmlToDownloads(context: Context, fileName: String, xml: String): Uri {
+        de.chc.rechnung.domain.ExportLog.record(context, "E-Rechnung (XML) in Downloads gespeichert", "$fileName.xml", xml.toByteArray(Charsets.UTF_8))
+        val safeName = "$fileName.xml"
+        val bytes = xml.toByteArray(Charsets.UTF_8)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/xml")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            }
+            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: error("Konnte die Datei nicht im Downloads-Ordner anlegen.")
+            context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+            return uri
+        }
+        @Suppress("DEPRECATION")
+        val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).apply { mkdirs() }
+        val file = File(dir, safeName).apply { writeBytes(bytes) }
+        MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/xml"), null)
+        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+    }
+
+    /** Like [exportToUri] for PDF bytes (e.g. a ZUGFeRD e-invoice, 0.9.0). */
+    fun exportBytesToUri(context: Context, fileName: String, bytes: ByteArray): Uri {
+        de.chc.rechnung.domain.ExportLog.record(context, "PDF zum Teilen/Senden", "$fileName.pdf", bytes)
+        val dir = File(context.cacheDir, "invoices").apply { mkdirs() }
+        val file = File(dir, "$fileName.pdf")
+        file.writeBytes(bytes)
+        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+    }
+
+    /** Like [saveToDownloads] for PDF bytes. */
+    fun saveBytesToDownloads(context: Context, fileName: String, bytes: ByteArray): Uri {
+        de.chc.rechnung.domain.ExportLog.record(context, "PDF in Downloads gespeichert", "$fileName.pdf", bytes)
+        val safeName = "$fileName.pdf"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            }
+            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: error("Konnte die Datei nicht im Downloads-Ordner anlegen.")
+            context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+            return uri
+        }
+        @Suppress("DEPRECATION")
+        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).apply { mkdirs() }
+        val file = File(downloadsDir, safeName).apply { writeBytes(bytes) }
+        MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/pdf"), null)
+        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+    }
+
     /** Writes the invoice PDF to the app's cache and returns a content:// Uri suitable for sharing/viewing. */
     fun exportToUri(context: Context, fileName: String, document: PdfDocument): Uri {
         val dir = File(context.cacheDir, "invoices").apply { mkdirs() }
         val file = File(dir, "$fileName.pdf")
         FileOutputStream(file).use { document.writeTo(it) }
         document.close()
+        de.chc.rechnung.domain.ExportLog.record(context, "PDF zum Teilen/Senden", "$fileName.pdf", file)
         return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
     }
 
@@ -98,6 +162,7 @@ object InvoicePrinting {
      * Uri (mainly useful for logging; there is no need to keep it around).
      */
     fun saveToDownloads(context: Context, fileName: String, document: PdfDocument): Uri {
+        de.chc.rechnung.domain.ExportLog.record(context, "PDF in Downloads gespeichert", "$fileName.pdf")
         val safeName = "$fileName.pdf"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = context.contentResolver
@@ -160,6 +225,7 @@ object InvoicePrinting {
      * getting a copy onto a second device.
      */
     fun saveJsonToDownloads(context: Context, fileName: String, json: String): Uri {
+        de.chc.rechnung.domain.ExportLog.record(context, "Daten (JSON) in Downloads gespeichert", "$fileName.json", json.toByteArray())
         val safeName = "$fileName.json"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = context.contentResolver
@@ -185,6 +251,7 @@ object InvoicePrinting {
 
     /** Writes a backup JSON to the app's cache and returns a content:// Uri suitable for sharing (e.g. via [buildBackupShareIntent]). */
     fun exportJsonToCacheUri(context: Context, fileName: String, json: String): Uri {
+        de.chc.rechnung.domain.ExportLog.record(context, "Daten (JSON) zum Teilen", "$fileName.json", json.toByteArray())
         val dir = File(context.cacheDir, "backups").apply { mkdirs() }
         val file = File(dir, "$fileName.json")
         file.writeText(json)

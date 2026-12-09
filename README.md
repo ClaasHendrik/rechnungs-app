@@ -7,7 +7,233 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.10 (08.12.2026) — Warengruppen, alle Preise auf einmal ändern, Steuersatz Brennholz
+
+- **Alle Preise ändern:** Unter Artikel & Leistungen ändern Sie zum Saisonwechsel viele Preise auf einmal – alle,
+  eine Preistabelle oder eine Warengruppe, um % oder um € je Einheit. Vorher sehen Sie für jeden Artikel alt → neu.
+  Bereits geschriebene Rechnungen, Angebote und Aufträge ändern sich nicht. Preise von 0,00 € (z. B. freie Lieferung)
+  bleiben, wie sie sind.
+- **Warengruppen:** Jeder Artikel kann eine Warengruppe bekommen (z. B. Lieferung, Dienstleistung, Anzünden &
+  Briketts). Die Liste ist danach geordnet. Die vier Lieferzonen stehen schon in „Lieferung“.
+- **Steuersatz für Brennholz prüfen:** Wer Umsatzsteuer ausweist (keine Kleinunternehmer-Regel), wird einmal gefragt,
+  ob die vorbelegten 7 % für Brennholz und die Lieferzonen stimmen – „7 % bestätigen“ oder „Auf 19 % ändern“.
+- **Übungsdaten löschen** entfernt jetzt auch Artikel, deren Name mit „TEST“ beginnt.
+
+## Neu in 0.9.9 (07.12.2026) — PLZ-Prüfung, Einrichtungs-Assistent, Prüfung empfangener E-Rechnungen
+
+- **PLZ-Verzeichnis für Deutschland, Österreich und die Schweiz:** Überall, wo Sie eine Adresse eingeben (Kunden,
+  Ihr Betrieb, Lieferadressen in Rechnungen, Aufträgen und Angeboten), prüft die App, ob PLZ und Ort zusammenpassen.
+  Ist das Feld „Ort“ leer, trägt sie den Ort ein – gibt es mehrere Orte zu einer PLZ, können Sie einen antippen.
+  Passt etwas nicht, sehen Sie, welcher Ort laut Verzeichnis dazugehört. Stimmt Ihre Eingabe trotzdem, tippen Sie
+  „Meine Eingabe ist richtig“ – die App merkt sich das für genau diese Adresse. Die App überschreibt nie etwas, das
+  Sie eingetippt haben. Das Verzeichnis ist in der App enthalten; sie geht dafür nicht ins Internet.
+- **Datensicherung einrichten – Schritt für Schritt:** Unter Optionen → Datensicherung und über den Hinweis auf der
+  Startseite führt ein Assistent durch die Einrichtung: Cloud oder SD-Karte wählen, prüfen, ob die App der Cloud
+  installiert ist, Passwort ja oder nein, Speicherort wählen (mit Anleitung), Test-Sicherung und zum Schluss die
+  Frage „Sehen Sie die Datei in Ihrer Cloud?“.
+- **Empfangene E-Rechnungen werden geprüft:** Die App rechnet nach (Positionen, Umsatzsteuer, Gesamt- und
+  Zahlbetrag), prüft die Pflichtangaben einer Rechnung und ob die Rechnung an Sie adressiert ist. Auffälligkeiten
+  erscheinen als Hinweis – die Rechnung bleibt unverändert. Neu ist außerdem eine **Lesefassung als PDF** zum
+  Ausdrucken (Symbol „Drucken“ oben). Im Paket für die Steuerberatung liegt sie neben jeder reinen XML-Rechnung.
+
+## Neu in 0.9.8 (07.12.2026) — Navigation, Datensicherung, Nummernformat, interne Notizen
+
+- **„Home“ heißt Startseite:** Ein Tipp auf „Home“ zeigt immer die Startseite. Was Sie von der Startseite aus öffnen
+  (z. B. einen Rechnungsentwurf), gehört zu seinem Bereich (hier „Rechnungen“). Die anderen Bereiche öffnen dort, wo Sie
+  zuletzt waren; ein zweiter Tipp auf den aktiven Bereich führt zu dessen Anfang. Nach einem Neustart der App beginnt
+  alles auf der jeweiligen Startseite.
+- **Eingaben bleiben erhalten:** Was Sie in Rechnungen, Kunden, Angeboten, Aufträgen, Artikeln, Belegen oder den
+  Firmendaten eingetippt, aber noch nicht gespeichert haben, bleibt beim Wechseln in einen anderen Bereich und im
+  Hintergrund erhalten – bis Sie den Eintrag schließen oder die App ganz schließen.
+- **Einstellungen:** oben links jetzt ein Zurück-Pfeil.
+- **Datensicherung übersichtlicher:**
+  - Sie wählen, wie oft gesichert wird (täglich, wöchentlich, oder täglich und zusätzlich nach jeder abgeschlossenen
+    Rechnung) und ungefähr wann („gegen 21 Uhr“). Android startet die Sicherung ungefähr zu dieser Zeit.
+  - Fällt eine geplante Sicherung aus, erscheint ein Hinweis auf der Startseite, in „Rechnungen“ und in der
+    Datensicherung – mit „Jetzt sichern“.
+  - Sicherungen auf dem Gerät heißen jetzt richtig „Manuelle Sicherung“ oder „Automatische Sicherung“.
+  - Das Passwort ist freiwillig: Nach der Wahl des Ziels fragt die App „Mit Passwort“ oder „Ohne Passwort“.
+  - Cloud (Google Drive, OneDrive, Dropbox …): über „Als Datei speichern“; erscheint die Cloud-App dort nicht,
+    über „Einmalig sichern über Teilen“ – dort erscheinen alle installierten Apps. Die App selbst geht nie ins Internet.
+- **Nummernformat (neu):** Unter Optionen → Betrieb → „Nummernformat …“ legen Sie fest, wie Rechnungs-, Angebots- und
+  Lieferscheinnummern aussehen (Präfix, Jahr, Trennzeichen, Stellen, jährlich neu oder fortlaufend). Die Vorgabe bleibt
+  wie bisher. Sind schon Nummern vergeben, braucht eine Änderung drei Bestätigungen und wird im Protokoll vermerkt.
+- **Interne Notizen (neu):** Rechnungen, Angebote und Aufträge haben ein Feld „Interne Notiz“, das nie gedruckt wird.
+- **Belege nach dem Steuerberater-Export:** Ein Beleg, der schon an den Steuerberater ging, lässt sich nicht mehr
+  löschen; Änderungen daran brauchen einen Grund und werden in `Belege_Korrekturen.csv` aufgeführt.
+
+## Neu in 0.9.7 (06.12.2026) — Startbildschirm, neues Symbol, Daten für den PC
+
+- **Neues App-Symbol und Startbildschirm:** Das Symbol „Kunden & Rechnungen“ im Kontor-Stil. Beim Start der App
+  erscheint kurz (ca. ¾ Sekunde) ein Startbildschirm mit dem Rechnungen-Symbol und dem Kontor-Schriftzug – nur beim
+  echten Start, nicht beim Zurückwechseln in die App.
+- **Name:** Auf dem Startbildschirm des Geräts heißt die App kurz „Rechnungen“, in den Einstellungen des Geräts
+  „Kontor – Kunden & Rechnungen“.
+- **Für den PC bereitstellen (neu):** Unter Optionen → App → „PC“ erstellt die App eine Datei mit allen Daten und allen
+  fertigen Dokumenten als PDF (Rechnungen, Stornorechnungen, Angebote, Lieferscheine, Mahnungen) – für das kommende
+  Kontor für Windows. Die Datei ist wie ein Backup mit dem Backup-Passwort geschützt und zugleich eine vollständige
+  Datensicherung. Fertige PDFs werden einmal erzeugt und dann wiederverwendet; sie sind nicht Teil normaler Backups.
+- **Wortwahl:** „Handy“ heißt in den letzten drei Stellen jetzt ebenfalls „Gerät“.
+
+## Neu in 0.9.6 (05.12.2026) — DATEV-Format (Vorschau), Belege & Ausgaben
+
+- **Belege & Ausgaben (neu):** Auf der Startseite „Beleg erfassen“: Tankquittung, Baumarkt-Bon oder Rechnung eines
+  Lieferanten fotografieren (oder als PDF wählen), dazu Datum, Lieferant, Betrag, MwSt.-Satz, Kategorie und „Bezahlt mit“.
+  Unter „Belege & Ausgaben ansehen“ stehen alle Belege und – im zweiten Reiter – die Kontoauszüge: je Monat das PDF aus dem
+  Online-Banking oder ein Foto des Papierauszugs.
+- **Alles im Steuerberater-Export:** Der ZIP enthält jetzt auch `Belege/` (Fotos/PDFs), `Belege.csv`, `Kontoauszuege/`
+  und – mit DATEV-Einstellungen – die Ausgaben als DATEV-Buchungen. „Liesmich.txt“ beginnt mit einer Inhaltsübersicht
+  zum Abhaken (was drin ist, was fehlt). Die Prüfung vor dem Export meldet fehlende Kontoauszüge und Belege ohne Foto.
+- **Kleinunternehmer:** Die MwSt. auf dem Beleg wird nur notiert, keine Vorsteuer gebucht.
+
+- **DATEV-Dateien im Steuerberater-Export:** Unter Optionen → „DATEV-Einstellungen“ einmal Berater- und Mandantennummer
+  eintragen (Kontenrahmen SKR 03 ist vorgewählt, Konten sind übliche Standardwerte – bitte vom Steuerberater bestätigen
+  lassen). Danach enthält der „Export für Steuerberater“ zusätzlich einen Ordner `DATEV/` mit Buchungen je Monat
+  (Rechnungen inkl. Stornorechnungen) und den Kundenstammdaten (Debitoren, ohne Telefon/E-Mail). Zahlungen gehen nur
+  mit, wenn Sie das einstellen („Nein“ / „Nur Barzahlungen“ / „Alle“); in `Zahlungen.csv` stehen sie immer.
+- Ohne Berater-/Mandantennummer funktioniert der Export wie bisher – nur ohne DATEV-Ordner, mit Hinweis.
+- **Vorschau:** bis der Steuerberater eine Datei testweise eingelesen hat, bitte die erste Datei gemeinsam prüfen.
+
+## Neu in 0.9.5 (05.12.2026)
+
+- **Mehr Geräte möglich:** Jedes Gerät bekommt ein eigenes Kürzel für die Rechnungsnummern – jetzt A–Z und 0–9 ohne die leicht
+  verwechselbaren O, I und 1 (33 Geräte). Mit nur einem Gerät bleibt es bei 2027-001; bei mehreren Geräten nimmt das Hauptgerät „A“.
+- **Hausnummer:** Beim Kunden und in den eigenen Firmendaten ist die Hausnummer jetzt Pflicht – außer Sie kreuzen
+  „Keine Hausnummer“ an (z. B. Hof, „Am Sportplatz“). Straße und Hausnummer dürfen jede Form haben, z. B. „N6“ und „3“.
+- **Kundenanschrift:** Straße, PLZ und Ort sind beim Speichern eines Kunden Pflicht.
+- **Rechnung abschließen:** Fehlt etwas Vorgeschriebenes, nennt die App jetzt alle fehlenden Angaben auf einmal.
+- **„Noch offen“ unter „Speichern“:** Eine Zeile direkt unter dem Knopf nennt, was noch fehlt. Solange etwas
+  fehlt, wirkt der Knopf blass – antippen springt zum ersten fehlenden Feld.
+- **Kunde als Entwurf speichern:** Fehlt noch etwas, lässt sich ein neuer Kunde mit „Als Entwurf speichern
+  (später vervollständigen)“ sichern. Entwürfe stehen mit „Entwurf“ in der Liste und auf Home unter „Zu erledigen“,
+  sind aber für Rechnungen, Angebote und Aufträge erst wählbar, wenn sie vollständig sind.
+- **Testbereich (für Tester):** ganz unten unter Optionen → App. Dort lässt sich einstellen, wie streng die App prüft
+  und wie sie auf Fehlendes hinweist; die App merkt sich, welche Hinweise erschienen sind und was damit geschah
+  (nur Feldnamen, keine Inhalte). Ist er aus, verhält sich die App wie gewohnt.
+
+## Neu in 0.9.4 (03.12.2026)
+
+- **Mehrseitige Dokumente:** Rechnungen (alle Vordruck-Arten), Angebote und Lieferscheine laufen über
+  so viele Seiten wie nötig – mit „Seite 1 von 2“. Summen, Zahlungs- und Bankangaben stehen auf der
+  letzten Seite. Die Vorschau zeigt alle Seiten.
+- **Aufträge festschreiben:** Mit „Bestätigt“ wird ein Auftrag festgeschrieben und kann nicht mehr
+  geändert werden – Rechnung und Lieferschein zeigen immer genau diesen Stand. Muss doch etwas anders
+  sein: „Stornieren und als neuen Auftrag kopieren“.
+- **Export für Steuerberater in drei Schritten:** Zeitraum wählen → Vollständigkeit prüfen (Entwürfe,
+  Nummernlücken, fehlende E-Rechnungsangaben, Überfälliges, Datensicherung) → senden.
+- **E-Rechnungen direkt öffnen:** Im E-Mail-Programm den Anhang antippen → „Öffnen mit“ → Kontor.
+- **Datenschutz-Anfrage eines Kunden:** E-Mail, Telefon und Notizen mit einem Tipp löschen; Rechnungen
+  bleiben erhalten.
+
+## Neu in 0.9.3 (02.12.2026)
+
+- **Keine abgeschnittenen Rechnungen mehr:** Lange Rechnungen wurden vorher still abgeschnitten; in 0.9.3
+  ließen sie sich nicht abschließen, seit 0.9.4 laufen sie über mehrere Seiten.
+- **Lieferscheine** haben jetzt eine eigene, lückenlose Nummer pro Jahr: LS-2026-001, LS-2026-002 …
+- **Angebote** merken sich beim Abschließen, ob Sie Kleinunternehmer sind – wie Rechnungen.
+- **Export für Steuerberater:** die Option „Nur steuerrelevante Rechnungen“ entfällt; es kommen immer
+  alle Rechnungen des Zeitraums mit.
+
+## Neu in 0.9.2 (02.12.2026)
+
+- **Export-Protokoll (für Notfälle):** Die App hält fest, wann sie welche Datei herausgegeben hat
+  (Rechnungen, E-Rechnungen, XML, Exporte, Sicherungen) und welche E-Rechnungen empfangen oder gelöscht
+  wurden – mit Prüfsumme je Datei. Bewusst versteckt: Optionen → App → Datensicherung → ganz unten
+  „Export-Protokoll (für Notfälle)“. Im Alltag nicht nötig; hilfreich bei Rückfragen vom Finanzamt oder
+  wenn unklar ist, welche Fassung einer Rechnung verschickt wurde.
+
+## Neu in 0.9.1 (01.12.2026)
+
+- **E-Rechnungen empfangen:** Optionen → App → „Empfangene E-Rechnungen“. Mit „+“ öffnen Sie eine
+  E-Rechnung von einem Lieferanten (XRechnung als XML-Datei oder ZUGFeRD-PDF). Die App zeigt sie in
+  Klarschrift (Absender, Positionen, Beträge, Bankverbindung) und bewahrt die Originaldatei unverändert
+  auf – sie ist Teil der Datensicherung und kommt in den Export für den Steuerberater
+  (Ordner „Eingangsrechnungen“). Seit 2025 muss jeder Betrieb E-Rechnungen empfangen können.
+- **E-Rechnung als XML-Datei:** In der Rechnungsvorschau (Menü) lässt sich die E-Rechnung zusätzlich als
+  reine XML-Datei teilen oder speichern – für Behördenportale, die nur XRechnung-XML annehmen.
+- **Hinweise auf fehlende Angaben:** Fehlt etwas, das eine E-Rechnung braucht (z. B. Steuernummer,
+  IBAN, bei XRechnung die E-Mail des Kunden), zeigt die Vorschau einen Hinweis.
+
+## Neu in 0.9.0 (01.12.2026)
+
+- **E-Rechnung (ZUGFeRD):** Jede abgeschlossene Rechnung, die Sie teilen, speichern oder per E-Mail
+  senden, ist jetzt eine E-Rechnung: ein normales PDF mit eingebetteten Rechnungsdaten (ZUGFeRD,
+  Profil EN 16931) für die Buchhaltungssoftware Ihres Kunden. Für Rechnungen an Behörden: Leitweg-ID
+  beim Kunden eintragen, dann wird die E-Rechnung als XRechnung ausgegeben. Abschaltbar unter
+  Optionen → Betrieb. Gedruckte Rechnungen bleiben wie bisher.
+
+## Neu in 0.8.2 (30.11.2026)
+
+- **Neues Aussehen** nach dem Kontor-Markenstil: ruhige Flächen, dunkle Schrift, Akzentfarbe
+  Koralle; Dunkelmodus folgt der Geräte-Einstellung. Status (bezahlt, überfällig …) immer mit
+  Symbol und Wort.
+- **Schrift wählbar:** Optionen → App → „Schrift“: Standard oder **„Besonders gut lesbar“**.
+- Große Schrift (Android-Einstellung) wird durchgehend unterstützt; Titelzeilen bleiben lesbar.
+
+## Neu in 0.8.1 (29.11.2026)
+
+- „Produkte“ heißt jetzt **„Artikel & Leistungen“**: Waren und Leistungen wie Lieferung oder
+  Anfahrt gehören gleichermaßen in den Katalog. Artikel ohne Preis (0,00 €) sind markiert, die
+  Auswahl „Aus Katalog“ zeigt Preise, und bei einer freien Zeile wie „Lieferung“ gibt es einmalig
+  einen Tipp zu „Als Artikel speichern“.
+
+## Neu in 0.8.0 (29.11.2026)
+
+Davor (0.7.1/0.7.2): Zahlungsziel sofort/bar/nach Erhalt, Preise brutto oder netto, Lieferzonen,
+Zoom, Beispieldaten, Home-Seite, anonymisierte Support-Kopie – Details im `docs/decisions-log.md`.
+
+- **Optionen** in zwei Reitern: „Betrieb“ und „App“. Unter „App“ lässt sich die **Startseite**
+  wählen (Home oder Rechnungen).
+- **Sortieren und Filtern** in den Listen (Rechnungen mit Filtern Offen/Überfällig/Bezahlt/…);
+  die Auswahl bleibt gespeichert.
+- **Preistabellen** für beliebige Artikel: „Neue Preistabelle“ mit 1–3 Merkmalen, bearbeiten,
+  löschen, „Neue Tabelle aus dieser“. Ein Merkmal gehört höchstens zu einer Tabelle.
+- **Zahlungserinnerung, 1. und 2. Mahnung** aus der Rechnung heraus: neue Frist (Vorschlag
+  10 Tage), freiwillige Mahngebühr, Brief als PDF. Keine Zinsberechnung. Home zeigt, welche Stufe
+  fällig ist.
+- **Lieferschein** aus einem Auftrag: Positionen und Mengen ohne Preise, mit Unterschriftsfeld.
+
+## In Arbeit für 0.7 (noch nicht veröffentlicht) — Produkt- und Preiserfassung
+
+- **Einheiten** (F5): Produkte verweisen jetzt auf eine Einheiten-Tabelle (Anzahl/Zeit/Länge/Fläche/
+  Volumen/Gewicht/Pauschal) statt auf freien Text; vorbelegt mit den gängigen deutschen Einheiten
+  (Stück, Sack, Palette, Stunde, Tag, m, km, m², m³, Ster, Raummeter, Schüttraummeter, l, kg, t,
+  pauschal). Im Produkt-Editor: zwei Chip-Reihen (Typ, dann Einheit dieses Typs) plus „+ eigene“.
+  Bestehende Produkte werden beim Update automatisch zugeordnet (Migration 12 → 13); ein unbekanntes
+  Einheiten-Kürzel wird zu einer neuen eigenen Einheit statt die Migration scheitern zu lassen.
+- **Preismatrix ist jetzt generisch** (F1): Die Holzart-/Qualität-/Lieferart-Matrix ist kein fest
+  programmierter Sonderfall mehr, sondern die erste von künftig beliebig vielen benannten
+  „Preistabellen-Gruppen“ über 1–3 frei wählbaren Merkmal-Kategorien (Migration 13 → 14 erkennt die
+  bestehenden drei Kategorien automatisch und legt dafür eine Gruppe „Brennholz“ an — alle
+  vorhandenen Preise und Produkt-IDs bleiben erhalten). Eine Oberfläche, um *weitere* Gruppen anzulegen
+  oder ihre Kategorien nachträglich zu ändern, gibt es noch nicht — Werte (z. B. neue Holzarten)
+  lassen sich wie bisher über Basisdaten → Holzarten/Qualitäten/Lieferarten verwalten.
+- **Preise per Tastatur eintragen** (F2): Tab/Umschalt+Tab und Enter springen jetzt über die
+  gesamte Matrix hinweg von Zelle zu Zelle (Tab nach rechts, dann in die nächste Zeile, dann in die
+  nächste Holzart-Karte; Enter eine Zeile tiefer) — ohne den Bildschirm zu berühren, mit der
+  Bluetooth-Tastatur. Eine wirklich fehlende Zelle (normalerweise nur kurz, bis die Matrix
+  nachgezogen hat) zeigt „– fehlt –“ statt „…“.
+- **Produkt duplizieren** (F3): „⋮“ in der Produktliste → „Duplizieren“ öffnet den Editor mit einer
+  neuen, noch nicht gespeicherten Kopie (Name + „ (Kopie)“, Bezeichnung fokussiert und markiert);
+  „Abbrechen“/Zurück hinterlässt keinen Eintrag. Eine Matrix-Preiszelle wird dabei zu einer
+  gewöhnlichen freien Position, nicht zu einer zweiten Zelle derselben Kombination.
+- **Freie Rechnungsposition als Produkt speichern** (F4): bei einer freien Position im
+  Rechnungsentwurf öffnet „Als Produkt speichern“ einen Dialog mit Bezeichnung/Einheit/Preis,
+  vorbelegt aus der Position; die Rechnung selbst bleibt unverändert. Ein Namens-/Einheiten-Konflikt
+  fragt vor dem Überschreiben noch einmal nach. (Nur im Entwurf — bei einer bereits abgeschlossenen
+  Rechnung zeigt die Vorschau die fertige Seite als Zeichnung, keine einzeln antippbaren Positionen.)
+- Nicht Teil dieser Runde: „Alle Preise ändern“ (F6, Massenänderung mit %/€ und Rundung) — verschoben
+  auf 0.7.1.
+
 ## In Arbeit für 0.6.2 (noch nicht veröffentlicht)
+- **Angebote (neues Modul)**: Tab „Angebote“ (auf dem Telefon bleiben vier Tabs sichtbar, der Rest steht unter „Mehr“).
+  Ein Angebot hat eine eigene Nummer `AN-2027-001` (getrennt von den Rechnungsnummern, vergeben erst beim Abschließen),
+  „Gültig bis“ (Standard 30 Tage, einstellbar unter Optionen → Angebote), Einleitung, Schlusstext und Bedingungen.
+  Nach dem Abschließen ist es gesperrt und kann angenommen, abgelehnt oder mit **„In Rechnung umwandeln“** in einen
+  Rechnungsentwurf (gleicher Kunde und Positionen) übernommen werden. **„Als neues Angebot duplizieren“** erzeugt einen neuen Entwurf.
+  Das PDF heißt „Angebot“ und enthält weder Bankverbindung noch Zahlungsaufforderung; Drucken, Teilen und „PDF speichern“ stehen im Angebot.
+  Technik: Datenbank Version 12 (Migration 11 → 12, geprüft mit `MigrationTest`); Tests `OfferRepositoryTest`, `OfferRulesTest`,
+  `OfferPdfLayoutTest`, `OfferUiTest`, `PhoneNavUiTest`. „Übungsdaten löschen“ entfernt auch Angebote.
 - **Vorschau zeigt die Rechnung selbst** als Seite (gleiche Zeichnung wie das PDF), auf dem Tablet links die Seite, rechts Status und Zahlungen. Hinweistext auf eine Zeile gekürzt.
 - **Durchgehend „Sie“** in allen App-Texten (vorher an 8 Stellen „du“).
 - Entwurf zeigt den Kunden im Titel („Entwurf · Name“).
@@ -513,11 +739,14 @@ eine lesbare Kopie, können aber nicht automatisch wiederhergestellt werden.
 Seit 0.5.0 wird beim Abschließen einer Rechnung keine JSON-Datei mehr in
 Downloads geschrieben (ersetzt durch die tägliche Sicherung).
 
-**Android-Systemsicherung:** bleibt zusätzlich eingeschaltet (Google-Konto des
-Nutzers, ab Android 9 mit der Displaysperre Ende-zu-Ende-verschlüsselt; wird
-bei Neuinstallation auf einem neuen Handy automatisch eingespielt). Nicht
-enthalten: die lokalen Sicherungskopien und die Backup-Einstellungen
-(Ordnerberechtigung ist gerätegebunden, Passwort soll nicht mitreisen).
+**Android-Systemsicherung:** nur noch die direkte Übertragung beim Einrichten
+eines neuen Handys (Kabel/WLAN, "Daten vom alten Gerät übernehmen") ist
+eingeschaltet — **keine** Sicherung ins Google-Konto/die Cloud mehr (Stand
+21.11.2026, vorher wurde das versehentlich zusätzlich erlaubt, was der eigenen
+Aussage "alle Daten bleiben auf dem Gerät" widersprach). Auch bei der
+Geräteübertragung nicht enthalten: die lokalen Sicherungskopien und die
+Backup-Einstellungen (Ordnerberechtigung ist gerätegebunden, Passwort soll
+nicht mitreisen).
 
 ## Kontakte exportieren / importieren (seit 0.5.0)
 
@@ -558,8 +787,13 @@ Zeitraum (Stornos gelistet, aber nicht summiert), nie Entwürfe. CSV:
 Semikolon, UTF-8 mit BOM, Dezimalkomma — öffnet direkt in Excel/LibreOffice.
 Standardmäßig sind **alle** Rechnungen enthalten (Spalte „Steuerrelevant“);
 der Schalter „Nur steuerrelevante Rechnungen“ lässt markierte weg — nur nach
-Absprache mit dem Steuerberater. **DATEV-Format ist noch nicht enthalten**
-(bräuchte Kontenrahmen SKR03/SKR04 und Kontonummern vom Steuerberater).
+Absprache mit dem Steuerberater. **DATEV-Format (ab 0.9.6, Vorschau):** sind unter
+„DATEV-Einstellungen“ Berater- und Mandantennummer eingetragen, liegt zusätzlich
+`DATEV/` bei: `EXTF_Buchungsstapel_Rechnungen_JJJJ-MM.csv` (je Monat, brutto je
+Steuersatz, Debitor an Erlöskonto, Storno als Haben-Buchung), auf Wunsch
+`EXTF_Buchungsstapel_Zahlungen_JJJJ-MM.csv` und `EXTF_Debitoren_Kreditoren.csv`
+(Kundennummer = Debitorenkonto, z. B. 10001). Zeichensatz Windows-1252, nicht
+festgeschrieben. Importierte Altrechnungen sind nicht enthalten (nur Bruttobetrag).
 
 ## App-Symbol (seit 0.5.0)
 
@@ -642,8 +876,8 @@ Ein Bereich für die Stammdaten, auf denen der Rest der App aufbaut. Bewusst
 **Vordrucke — Foto/PDF-Import:** Im Vordruck-Editor (Modus "Auf Vordruck
 drucken") gibt es den Abschnitt "Vordruck-Foto (optional)":
 
-- "Foto aufnehmen" öffnet die Kamera (die Berechtigung wird erst beim ersten
-  Tippen abgefragt; ohne sie funktioniert alles andere weiter).
+- "Foto aufnehmen" öffnet die auf dem Gerät installierte Kamera-App; die
+  Rechnungs-App selbst braucht dafür keine Kamera-Berechtigung.
 - "Datei importieren" nimmt ein Bild (JPG/PNG) oder eine PDF (nur Seite 1).
 - Das Bild erscheint blass hinter der Kalibrierungsfläche, damit die Felder
   direkt auf das echte Formular gezogen werden können. Es wird **nie
@@ -790,7 +1024,7 @@ Store zu vertreiben:
 
 - Der Play Store verlangt eine einmalige Entwickler-Registrierungsgebühr
   (aktuell 25 USD) und für neue/persönliche Entwicklerkonten zusätzlich eine
-  verpflichtende **geschlossene Testphase** (mind. 20 Tester, mind. 14 Tage),
+  verpflichtende **geschlossene Testphase** (mind. 12 Tester, mind. 14 Tage),
   bevor überhaupt eine Produktivveröffentlichung möglich ist.
 - Sobald eine App personenbezogene Daten verarbeitet — Kundenname/-adresse
   zählt bereits dazu, auch wenn nur lokal gespeichert und nie übertragen — ist
@@ -831,9 +1065,10 @@ Store zu vertreiben:
   Vordrucks ohne Jahr (Positionen noch nicht kalibriert).
 - Ein Backup vom Hauptgerät auf einem zweiten Gerät wiederherstellen übernimmt auch dessen
   (leeren) Nummernkreis. Danach unter Optionen „B“ eintragen.
-- Für eine spätere Veröffentlichung bei Google Play muss die Ziel-Android-Version (aktuell 34)
-  auf das dann geltende Minimum angehoben werden. (Der dauerhafte Release-Schlüssel
-  existiert seit 0.6.0-beta.1.)
+- Ziel-Android-Version seit 0.7.0: 36 (Play verlangt seit 31.08.2026 mindestens 36 für
+  neue Einreichungen/Updates) — noch **nicht** auf einem echten Gerät nachgeprüft, ob
+  Edge-to-edge (seit API 36 nicht mehr abschaltbar) und Predictive Back auf allen
+  Bildschirmen sauber aussehen. (Der dauerhafte Release-Schlüssel existiert seit 0.6.0-beta.1.)
 - Vordruck-Foto wird nicht perspektivisch entzerrt (schräg fotografiert →
   passt nur ungefähr); die Freiflächen-Erkennung ist eine Heuristik, siehe
   Abschnitt "Basisdaten ändern".

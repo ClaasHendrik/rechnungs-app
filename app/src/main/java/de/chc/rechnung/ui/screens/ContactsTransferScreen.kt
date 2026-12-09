@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton
 import de.chc.rechnung.ui.components.IconButton
@@ -106,7 +107,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                     Text("vCard-Datei auswählen …")
                 }
                 Text(
-                    "Einzelne Kontakte direkt vom Handy: beim Anlegen eines Kunden „Aus Telefonkontakten übernehmen“ tippen.",
+                    "Einzelne Kontakte direkt aus den Telefonkontakten des Geräts: beim Anlegen eines Kunden „Aus Telefonkontakten übernehmen“ tippen.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 message?.let { Text(it) }

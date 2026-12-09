@@ -73,9 +73,54 @@ enum class PaymentType(val label: String, val printed: String) {
     OTHER("Sonstiges", "Sonstige")
 }
 
+/**
+ * Zahlungsziel (0.7.1, Steven's test round): when the invoice is due. [DAYS] uses the due date
+ * (invoice date + n days, or the chosen first due date / installments); the other three are due
+ * on the invoice date and print their own sentence. [CASH_ON_DELIVERY] also records the full
+ * payment at finalization ("Betrag bar erhalten").
+ */
+enum class PaymentTerms(val label: String) {
+    DAYS("In X Tagen"),
+    IMMEDIATE("Sofort ohne Abzug"),
+    ON_RECEIPT("Nach Erhalt der Rechnung"),
+    CASH_ON_DELIVERY("Bar bei Lieferung");
+
+    companion object {
+        fun parse(name: String?): PaymentTerms = values().firstOrNull { it.name == name } ?: DAYS
+    }
+}
+
 /** Spacing of installments when an invoice is paid in more than one rate. */
 enum class InstallmentInterval(val label: String, val adjective: String) {
     WEEKLY("wöchentlich", "wöchentlichen"),
     BIWEEKLY("14-tägig", "zweiwöchentlichen"),
     MONTHLY("monatlich", "monatlichen")
+}
+
+/**
+ * Derived (not stored) coarse status of an [Order] — the highest of its
+ * independently markable stages ([Order.bestaetigtAt], [Order.unterwegsAt],
+ * [Order.geliefertAt]), or STORNIERT once cancelled. Several stages can be
+ * marked complete at once (e.g. entering an order that was already
+ * delivered), so the stored truth is the set of stage dates, not this enum.
+ */
+enum class OrderStatus(val label: String) {
+    OFFEN("Offen"),
+    BESTAETIGT("Bestätigt"),
+    UNTERWEGS("Unterwegs"),
+    GELIEFERT("Geliefert"),
+    STORNIERT("Storniert")
+}
+
+/**
+ * Display status of an Angebot, derived from the stored facts (offer number,
+ * acceptance/rejection dates, validity date) — never stored itself. [ENTWURF]
+ * = no number yet; [ABGELAUFEN] = still undecided after "gültig bis".
+ */
+enum class OfferStatus(val label: String) {
+    ENTWURF("Entwurf"),
+    OFFEN("Offen"),
+    ANGENOMMEN("Angenommen"),
+    ABGELEHNT("Abgelehnt"),
+    ABGELAUFEN("Abgelaufen")
 }

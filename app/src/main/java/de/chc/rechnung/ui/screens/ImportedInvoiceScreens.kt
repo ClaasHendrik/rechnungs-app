@@ -1,14 +1,14 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.RadioButton
 
-import android.Manifest
 import de.chc.rechnung.ui.components.OutlinedTextField
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -35,7 +35,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import de.chc.rechnung.data.Invoice
 import de.chc.rechnung.domain.ImportedInvoices
 import de.chc.rechnung.domain.PaymentEvaluator
@@ -100,13 +99,6 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
             if (bmp == null) message = "Foto konnte nicht geladen werden." else { attachment = ImportedInvoices.Attachment.Image(bmp); preview = bmp; message = null }
         }
     }
-    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) {
-            val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
-            pendingCameraUri = uri
-            takePicture.launch(uri)
-        } else message = "Ohne Kamera-Berechtigung kein Foto — alternativ \"Datei wählen\"."
-    }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             val isPdf = context.contentResolver.getType(uri) == "application/pdf"
@@ -141,12 +133,9 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
                     Text("Original (optional)", fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = {
-                            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-                            if (granted) {
-                                val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
-                                pendingCameraUri = uri
-                                takePicture.launch(uri)
-                            } else cameraPermission.launch(Manifest.permission.CAMERA)
+                            val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
+                            pendingCameraUri = uri
+                            takePicture.launch(uri)
                         }) { Text("Foto aufnehmen") }
                         OutlinedButton(onClick = { pickFile.launch(arrayOf("image/*", "application/pdf")) }) { Text("Datei wählen") }
                     }
@@ -297,10 +286,9 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
             if (path != null) {
                 preview?.let { bmp ->
                     val img = remember(bmp) { bmp.asImageBitmap() }
-                    Image(
-                        bitmap = img, contentDescription = "Original", contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxWidth().border(1.dp, Color.LightGray)
-                    )
+                    de.chc.rechnung.ui.components.ZoomableBox(Modifier.fillMaxWidth().border(1.dp, Color.LightGray)) {
+                        Image(bitmap = img, contentDescription = "Original", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth())
+                    }
                 }
                 OutlinedButton(onClick = {
                     val uri = ImportedInvoices.shareUri(context, path)
@@ -332,15 +320,39 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
         )
     }
     if (showDelete && inv != null) {
+        // M4 (pre-launch audit): still within the statutory retention period for business
+        // records - require an explicit acknowledgement instead of a single tap, since this
+        // deletes the only digital record of it kept in the app (scan + payment status).
+        val withinRetention = ImportedInvoices.isWithinRetentionPeriod(inv)
+        var acknowledged by remember(inv.id) { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { showDelete = false },
             title = { Text("Import löschen?") },
-            text = { Text("Entfernt diese importierte Rechnung samt erfasster Zahlungen und gespeichertem Original aus der App. Das Papier-Original ist davon nicht betroffen.") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Entfernt diese importierte Rechnung samt erfasster Zahlungen und gespeichertem Original aus der App. Das Papier-Original ist davon nicht betroffen.")
+                    if (withinRetention) {
+                        Text(
+                            "Für Geschäftsunterlagen gilt in Deutschland in der Regel eine gesetzliche Aufbewahrungspflicht von " +
+                                "8 Jahren. Diese Rechnung fällt noch in diesen Zeitraum - das in der App gespeicherte Original " +
+                                "und die erfassten Zahlungen sind danach nicht mehr vorhanden.",
+                            color = de.chc.rechnung.ui.theme.AppColors.current.danger, style = MaterialTheme.typography.bodySmall
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = acknowledged, onCheckedChange = { acknowledged = it })
+                            Text("Mir ist bewusst, dass diese Rechnung noch aufbewahrt werden muss.", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            },
             confirmButton = {
-                TextButton(onClick = {
-                    showDelete = false
-                    scope.launch { ImportedInvoices.delete(app, inv); onBack() }
-                }) { Text("Löschen") }
+                TextButton(
+                    onClick = {
+                        showDelete = false
+                        scope.launch { ImportedInvoices.delete(app, inv); onBack() }
+                    },
+                    enabled = !withinRetention || acknowledged
+                ) { Text("Löschen") }
             },
             dismissButton = { TextButton(onClick = { showDelete = false }) { Text("Abbrechen") } }
         )

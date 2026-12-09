@@ -1,0 +1,89 @@
+package de.chc.rechnung.domain.backup
+
+import android.database.sqlite.SQLiteDatabase
+import de.chc.rechnung.RechnungApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+/**
+ * "Anonymisierte Kopie für den Support" (0.7.2): the same archive format as a backup, but every
+ * personal or business-identifying field replaced, so a user can send it to us for analysing a
+ * problem. Kept: amounts, dates, invoice/offer numbers, quantities, product names and catalogs,
+ * statuses and all non-identifying settings. Replaced or cleared: customer names, addresses,
+ * phone, e-mail, USt-IdNr., notes, delivery addresses, payment notes, the snapshots frozen on
+ * issued invoices, own business data, bank details, tax number, all photos/scans. Never
+ * encrypted (it is meant to be sent), never restorable over real data by accident: the
+ * manifest marks it as anonymised.
+ */
+object SupportExport {
+
+    private val nameFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm")
+
+    /** Business setting keys that identify the business; replaced with neutral placeholders. */
+    private val SETTINGS_PLACEHOLDERS = mapOf(
+        "businessName" to "Beispielbetrieb", "ownerName" to "Inhaber", "street" to "Musterstraße", "houseNumber" to "1",
+        "postalCode" to "00000", "city" to "Musterstadt", "email" to "", "phone" to "", "taxNumber" to "00/000/00000",
+        "vatId" to "", "iban" to "", "bic" to "", "bankName" to "", "accountHolder" to "", "headerExtraLine" to ""
+    )
+
+    suspend fun create(app: RechnungApp): File = withContext(Dispatchers.IO) {
+        val contents = BackupService.collect(app)
+        val tmp = File(app.cacheDir, "support_anon.db").apply { delete(); writeBytes(contents.database) }
+        SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE).use { db -> anonymize(db) }
+        val anonDb = tmp.readBytes(); tmp.delete()
+
+        val settings = JSONObject(contents.settingsJson)
+        for ((key, value) in SETTINGS_PLACEHOLDERS) {
+            if (settings.has(key)) settings.put(key, JSONObject().put("t", "s").put("v", value))
+        }
+        val manifest = contents.manifest.copy(appVersion = contents.manifest.appVersion + " (anonymisiert)")
+        val anon = BackupContents(manifest, anonDb, settings.toString(), emptyMap(), null)
+        val name = "RechnungsApp_Support_anonymisiert_" + LocalDateTime.now().format(nameFmt) + ".zip"
+        de.chc.rechnung.ui.ShareHelper.cacheFile(app, name).apply { writeBytes(BackupArchive.write(anon)) }
+    }
+
+    /** All replacements, in SQL so nothing has to be loaded into memory. Public for the test. */
+    fun anonymize(db: SQLiteDatabase) {
+        // Overwrite old values on disk too, then compact - deleted text must not linger in free pages.
+        db.rawQuery("PRAGMA secure_delete = ON", null).use { it.moveToFirst() }
+        // Level B: drop the change-stamp triggers in this copy, so anonymising stamps nothing and the stamps can be
+        // cleared below (the app recreates the triggers whenever it opens a database).
+        db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'stamp_%'", null).use { c ->
+            val names = buildList { while (c.moveToNext()) add(c.getString(0)) }
+            names.forEach { db.execSQL("DROP TRIGGER IF EXISTS `$it`") }
+        }
+        db.execSQL(
+            "UPDATE customers SET name = 'Kunde ' || id, street = 'Musterstraße', houseNumber = CAST(id AS TEXT), " +
+                "postalCode = '00000', city = 'Musterstadt', email = '', phone = '', vatId = CASE WHEN vatId = '' THEN '' ELSE 'XX000000000' END, notes = ''"
+        )
+        for (table in listOf("invoices", "orders", "offers")) {
+            db.execSQL(
+                "UPDATE $table SET deliveryName = CASE WHEN deliveryName = '' THEN '' ELSE 'Lieferadresse' END, deliveryStreet = '', " +
+                    "deliveryHouseNumber = '', deliveryPostalCode = '', deliveryCity = '', notes = ''"
+            )
+        }
+        db.execSQL("UPDATE invoices SET attachmentPath = NULL, customerSnapshotJson = NULL, issuerSnapshotJson = NULL")
+        db.execSQL("UPDATE invoice_templates SET backgroundImagePath = NULL")
+        db.execSQL("UPDATE payments SET note = ''")
+        // 0.9.6 receipts / bank statements: supplier names and notes out, files are never part of the support copy anyway.
+        runCatching { db.execSQL("UPDATE expenses SET supplier = 'Lieferant ' || id, receiptNumber = '', note = '', fileName = NULL") }
+        runCatching { db.execSQL("UPDATE bank_statements SET accountLabel = 'Konto', fileName = 'entfernt'") }
+        // Level B (schema 25): internal notes, correction texts and device ids out (stamp triggers were dropped above).
+        runCatching {
+            for (t in listOf("invoices", "orders", "offers")) db.execSQL("UPDATE $t SET internalNote = '', internalNoteChangedBy = CASE WHEN internalNoteChangedBy = '' THEN '' ELSE 'Gerät' END")
+            for (t in listOf("customers", "expenses")) db.execSQL("UPDATE $t SET changedBy = CASE WHEN changedBy = '' THEN '' ELSE 'Gerät' END")
+            db.execSQL("UPDATE expense_corrections SET oldValue = '', newValue = '', reason = '', device = 'Gerät'")
+            db.execSQL("UPDATE device_info SET deviceId = 'Gerät', writingAs = NULL")
+        }
+        // 722 (schema 26): confirmed-address keys contain PLZ and Ort.
+        runCatching {
+            db.execSQL("UPDATE customers SET postalConfirmed = ''")
+            for (t in listOf("invoices", "orders", "offers")) db.execSQL("UPDATE $t SET deliveryPostalConfirmed = ''")
+        }
+        db.execSQL("VACUUM")
+    }
+}

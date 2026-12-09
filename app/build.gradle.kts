@@ -14,19 +14,39 @@ val keystoreProps = Properties().apply { if (keystorePropsFile.exists()) keystor
 
 android {
     namespace = "de.chc.rechnung"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "de.chc.rechnung"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 9
-        versionName = "0.6.1"
-        // Preset data for the first user (customer list, see domain/PresetCustomers). Empty in the marketable version.
-        buildConfigField("String", "PRESET", "\"loechner\"")
+        targetSdk = 36
+        // versionCode: +1 for every build handed over (the old MAJOR*10000 formula was dropped), +1 per build
+        // within a round (every build gets its own number - see CLAUDE.md).
+        versionCode = 723
+        versionName = "0.9.10"
 
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+    // Keeps Steven's real customer list (a pre-launch audit finding, B1) out of every build
+    // except the one deliberately produced for his own device: the "general" flavor has no
+    // preset assets at all (the file isn't merely unloaded, it's physically absent from the
+    // package), while "loechner" is the only flavor whose source set includes
+    // src/loechner/assets/preset/kunden.csv and whose PRESET flag auto-loads it. Never build
+    // the "loechner" flavor for anyone but Steven - a tester, a demo or a reviewer must only
+    // ever get a "general" build. Same applicationId for both (no suffix), so either one
+    // still updates in place over whatever Steven already has installed.
+    flavorDimensions += "data"
+    productFlavors {
+        create("general") {
+            dimension = "data"
+            buildConfigField("String", "PRESET", "\"\"")
+        }
+        create("loechner") {
+            dimension = "data"
+            buildConfigField("String", "PRESET", "\"loechner\"")
         }
     }
 
@@ -95,6 +115,7 @@ dependencies {
     androidTestImplementation(composeBom)
 
     implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.4")
     implementation("androidx.activity:activity-compose:1.9.1")
@@ -120,6 +141,8 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     // Writing backups into a folder the user picked (Storage Access Framework)
     implementation("androidx.documentfile:documentfile:1.0.1")
+    // ZUGFeRD / Factur-X (0.9.0): PDF/A-3 with embedded XML. Apache License 2.0.
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
 
     // Kotlin coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
@@ -146,4 +169,15 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     systemProperty("shots.dir", rootProject.file("build/guide-shots").absolutePath)
     forkEvery = 1
+}
+
+// E-invoice validator (Mustang, Apache 2.0, includes veraPDF) — deliberately NOT on the unit-test
+// classpath: its print/graphics stack (FOP, Batik, Saxon) breaks Robolectric's font loading. ZugferdTest
+// loads it in an isolated class loader from this configuration instead (system property below).
+val eInvoiceValidator by configurations.creating
+dependencies { eInvoiceValidator("org.mustangproject:validator:2.26.0") }
+tasks.withType<Test>().configureEach {
+    val cp = eInvoiceValidator
+    inputs.files(cp)
+    doFirst { systemProperty("einvoice.validator.classpath", cp.files.joinToString(System.getProperty("path.separator"))) }
 }

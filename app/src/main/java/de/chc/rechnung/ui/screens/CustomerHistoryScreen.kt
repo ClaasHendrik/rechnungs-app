@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+import androidx.compose.material.icons.filled.UploadFile
+import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.IconButton
 
@@ -27,9 +29,9 @@ import java.util.Locale
 
 private val historyEur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 private val historyDate = DateTimeFormatter.ofPattern("dd.MM.yyyy")
-private val colorOk = Color(0xFF1B4332)
-private val colorOverdue = Color(0xFFB00020)
-private val colorMuted = Color(0xFF757575)
+private val colorOk: Color @androidx.compose.runtime.Composable get() = de.chc.rechnung.ui.theme.AppColors.current.success
+private val colorOverdue: Color @androidx.compose.runtime.Composable get() = de.chc.rechnung.ui.theme.AppColors.current.danger
+private val colorMuted: Color @androidx.compose.runtime.Composable get() = de.chc.rechnung.ui.theme.AppColors.current.subtle
 
 /**
  * Rechnungshistorie of one customer: totals (billed / paid / outstanding /
@@ -67,7 +69,7 @@ fun CustomerHistoryScreen(
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
-                    TextButton(onClick = { onImport(customerId) }) { Text("Alte erfassen") }
+                    de.chc.rechnung.ui.components.TopBarAction(androidx.compose.material.icons.Icons.Filled.UploadFile, "Alte erfassen", { onImport(customerId) })
                 }
             )
         }

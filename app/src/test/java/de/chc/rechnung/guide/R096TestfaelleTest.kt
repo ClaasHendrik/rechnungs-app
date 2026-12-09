@@ -1,0 +1,64 @@
+package de.chc.rechnung.guide
+
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Screenshots for the 0.9.3–0.9.5 test cases in the Testprotokoll (tablet). */
+private const val TAB96 = "w1333dp-h800dp-land-hdpi"
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB96)
+class R096ExportTest : GuideHarness() {
+    @Test fun export() {
+        seedBase()
+        runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")) }
+        startApp()
+        tap(rail("Optionen")); waitForText("Betrieb")
+        tap(compose.onAllNodes(hasText("App") and isSelectable())[0])
+        scrollTo(text("Export für Steuerberater")); tap(text("Export für Steuerberater"))
+        waitForText("1 · Zeitraum wählen")
+        shot("R96_Export_01_zeitraum", 1, text("1 · Zeitraum wählen"))
+        scrollTo(text("2 · Vollständigkeit prüfen"))
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(hasText("Wird geprüft …")).fetchSemanticsNodes().isEmpty() }
+        shot("R96_Export_02_pruefen", 1, text("2 · Vollständigkeit prüfen"))
+        scrollTo(text("3 · An den Steuerberater senden"))
+        shot("R96_Export_03_senden", 1, text("3 · An den Steuerberater senden"))
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB96)
+class R096DatenschutzTest : GuideHarness() {
+    @Test fun datenschutz() {
+        seedBase()
+        startApp()
+        tap(rail("Kunden")); waitForText("Kundendatenbank")
+        tap(text("Anna Krüger"))
+        waitForText("Kontaktdaten löschen (Datenschutz-Anfrage)")
+        scrollTo(text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
+        shot("R96_Datenschutz_01_knopf", 1, text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
+        tap(text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
+        waitForText("Kontaktdaten löschen (Datenschutz)?")
+        shot("R96_Datenschutz_02_frage", 1, text("Kontaktdaten löschen (Datenschutz)?"))
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB96)
+class R096GeraetTest : GuideHarness() {
+    @Test fun geraet() {
+        seedBase()
+        runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")) }
+        startApp()
+        tap(rail("Optionen")); waitForText("Betrieb")
+        scrollTo(text("Dieses Gerät"))
+        tap(compose.onAllNodes(hasText("Dieses Gerät") and hasClickAction())[0])
+        waitForText("Hauptgerät bei mehreren Geräten", substring = true)
+        shot("R96_Geraet_01_auswahl", 1, text("Hauptgerät bei mehreren Geräten", substring = true))
+    }
+}
