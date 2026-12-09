@@ -90,7 +90,7 @@ const blank = ([id,name,area,pct,rag,tent]) => ({id,name,area,pct,rag,ragTentati
  dims:{},milestones:[],done:'',next:'',decisions:[],risks:[],noRisks:false,kpis:[],needs:[],blocks:[],usps:[],note:'',updatedAt:''});
 const state = {}; BASE.forEach(b => state[b[0]] = blank(b));
 const ids = BASE.map(b => b[0]);
-let current = ids[0], db = null, mode = 'starting', ready = false;
+let current = ids[0], db = null, usr = null, me = null, mode = 'starting', ready = false;
 const $ = id => document.getElementById(id);
 const LS = 'bruce-component-status-v1';
 
@@ -103,13 +103,13 @@ const filled = c => CHECKS.filter(f => f(c)).length;
 const timers = {};
 function setSave(t){ $('save').textContent = t; }
 function persist(id){
- const c = state[id]; c.updatedAt = new Date().toISOString();
+ const c = state[id]; c.updatedAt = new Date().toISOString(); if (me) c.updatedBy = me;
  try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {}
  if (mode !== 'db') { setSave(mode === 'local' ? 'Saved in this browser · export the file to keep a copy' : 'Saved in this browser'); return; }
  clearTimeout(timers[id]); setSave('Saving…');
  timers[id] = setTimeout(async () => {
   try { await db.doc('components/' + id).set(JSON.parse(JSON.stringify(state[id]))); setSave('All changes saved'); }
-  catch(e) { setSave('Could not save to claude.ai – kept in this browser. Try again or export.'); }
+  catch(e) { setSave(usr && (await usr.can('data.write')) === false ? 'You can view but not edit this page – ask the owner for edit access. Your change is only in this browser.' : 'Could not save to claude.ai – kept in this browser. Try again or export.'); }
  }, 700);
 }
 function merge(id, data){ if (state[id] && data) state[id] = Object.assign(blank(BASE.find(b=>b[0]===id)), data, {id}); }
@@ -125,6 +125,7 @@ async function startDb(){
  const timer = setTimeout(() => startLocal('Saved entries could not be loaded – working in this browser only'), 10000);
  try { db = await window.claude.use('db'); } catch(e) { db = null; }
  if (!db) { clearTimeout(timer); return startLocal('Not signed in · entries are kept in this browser'); }
+ try { usr = await window.claude.use('user'); me = usr ? await usr.id() : null; } catch(e) { usr = null; }
  db.collection('components').onSnapshot(snap => {
   if (snap.metadata && snap.metadata.fromCache && !ready) return;
   clearTimeout(timer);
@@ -184,7 +185,9 @@ function sec(title, hint, ...kids){ return el('section', {}, el('h2', {}, el('sp
 
 function renderForm(){
  const c = state[current], f = $('form'); f.textContent = '';
- f.append(el('h2', {style:'font-size:22px;margin:0 0 4px', textContent: c.name}), el('div', {class:'help', style:'margin-bottom:12px', textContent: `${c.area} · fields marked * are needed for the status page · ${c.updatedAt ? 'last change ' + new Date(c.updatedAt).toLocaleString() : 'not edited yet'}`}));
+ const by = el('span');
+ f.append(el('h2', {style:'font-size:22px;margin:0 0 4px', textContent: c.name}), el('div', {class:'help', style:'margin-bottom:12px'}, `${c.area} · fields marked * are needed for the status page · ${c.updatedAt ? 'last change ' + new Date(c.updatedAt).toLocaleString() : 'not edited yet'}`, by));
+ if (c.updatedBy && usr) usr.profiles([c.updatedBy]).then(ps => { const n = ps && ps[c.updatedBy] && ps[c.updatedBy].name; by.textContent = ' by ' + (c.updatedBy === me ? 'you' : (n || 'someone')); }).catch(() => {});
  if (SOURCE[current]) f.append(el('div', {class:'source', textContent: SOURCE[current]}));
  const pctNum = el('input', {type:'number', min:0, max:100, step:5, value: c.pct ?? '', 'aria-label':'% complete'}), pctRange = el('input', {type:'range', min:0, max:100, step:5, value: c.pct ?? 0, 'aria-label':'% complete slider'});
  const setPct = v => { c.pct = v === '' ? null : Math.max(0, Math.min(100, Number(v))); pctNum.value = c.pct ?? ''; pctRange.value = c.pct ?? 0; changed(); };
