@@ -28,3 +28,29 @@ Package mechanism (load file, setup questions, verification record per package) 
 ## 5. Content decisions that touch the app (Claas, 08.12.2026)
 
 Default unit „Ster“ · Stapeln as flat fee · delivery = four flat-rate zones, no km billing · general terms in the package (frisch / luftgetrocknet / kammergetrocknet; Nadelholz, Mischholz) – Steven keeps his own · the package replaces the button „Beispielkategorien für Brennholz laden“ · setup questions + verification record for all packages.
+
+
+---
+
+# Update 09.12.2026 — P2 Handwerk and P6 IT & Beratung (checked against 0.9.10, build 723)
+
+Thanks for 723: F2 (Warengruppe), F6, F12 and F14 (option b) close all P1 gaps. Specs: `docs/branchenpakete/` on branch `claude/sharp-ride-u4hvcl` (this branch merges `claude/eager-ride-0wcwep`; nothing is pushed to the dev branch any more).
+
+**Not yet decided by Claas** – these are the gaps the two specs found; Claas confirms the list per package (decisions at the end of each spec).
+
+| ID | Gap | Packages | Blocks | Code in 0.9.10 |
+|---|---|---|---|---|
+| H1 | Abschlags- und Schlussrechnung (final invoice deducts partial invoices incl. VAT) | P2 (P6 later) | **P2 release** | none |
+| H3 = I1 | „Leistungszeitraum von–bis“ instead of / besides Leistungsdatum | P2, P6 | **P6 ship set** | `Invoice.performanceDate` only |
+| I2 | Wiederkehrende Rechnungen (M12, decided as main app 06.12.) | P6 | guide P6-04 | none |
+| H2 = I7 | Printed note per invoice („Hinweis auf der Rechnung“), filled from package text blocks | P2, P6 | several guides | `Invoice.notes` is internal only |
+| I5 | Print the **customer's** USt-IdNr. on the PDF (EU reverse charge) | P6 | correct RC invoice (verify § 14a) | only in ZUGFeRD XML (`ZugferdXml.kt:155`) |
+| I4 / H5 | Customer status → VAT suggestion on new lines (EU-Unternehmen → Reverse Charge; new flag „Bauleistender Unternehmer (§ 13b)“) | P6, P2 | — | status is informational |
+| I3 | Unit „Monat“ in `UnitSeeds` (+ migration seed list) | P6 | retainer items | missing |
+| H4 | Automatic line „Enthaltene Arbeitskosten: … €“ from Warengruppen Arbeitszeit + Anfahrt (§ 35a) | P2 | — | builds on F2 |
+| I6 | Rate/note „nicht im Inland steuerbar“ for non-EU B2B services | P6 | after expert check | ZERO is labelled „§4 UStG“ |
+| H8 | Rate „0 % (§ 12 Abs. 3 UStG)“ for photovoltaic installations | P2 (Elektro) | after expert check | — |
+| H9 | Check: does the app compute Skonto? | P2 | — | unknown |
+| I8 | Time-sheet attachment to an outgoing invoice (later) | P6 | — | — |
+
+Placeholders in text blocks ({Tage}, {von}, {bis}, {Monat}) and the package mechanism (load file, setup questions, verification record) remain as listed above.
