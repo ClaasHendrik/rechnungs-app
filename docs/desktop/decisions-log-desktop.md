@@ -463,3 +463,6 @@ and internal notes, 722: postalConfirmed, 723: catalogGroup). So a Stand from to
   - „Erste Schritte – Verwaltung" describes the Linux install only; the Windows install is the same as Büro's
     (Büro guide, MSI section).
   - Still unsigned (SmartScreen warning, Smart App Control may block).
+- **Handed over:** `CHC-KON-App-Windows-Buero-261208-v0.3.0-pre3` and `CHC-KON-App-Windows-Verwaltung-261208-v0.1.0-pre1`
+  (.msi + .zip each; CI run 48164131443, commit 5a3c123, all 6 jobs green incl. install → start 20 s → uninstall;
+  embedded BuildInfo 0.3.0-pre3 / 0.1.0-pre1 verified; PE32+ exes). Artifact host sa4 added to the allowlist.
