@@ -37,7 +37,12 @@ equal pros and cons, flag it as such and, where feasible, offer a third option: 
 Claas and Claude = full disclosure, flag every gap; external communication (website, decks,
 marketing) = goal-oriented framing, positive wording and generous framing of status/successes
 are fine — no outright false statements, and keep legal texts and anything with figures for
-investors/authorities factually exact; **never** use real
+investors/authorities factually exact; **licences (Claas, 10.12.2026):** nobody may be able to lay claim to the app's code or demand royalties —
+only permissive components in anything shipped (Apache 2.0, MIT, BSD, ISC, zlib, OFL for fonts, public domain/CC0);
+**no** GPL/LGPL/AGPL/MPL/EPL/CDDL/SSPL, no "non-commercial", no paid/royalty licences, no code copied from
+unlicensed sources. Test-only tools are fine if never distributed. Data with share-alike (the PLZ list, ODbL) stays a
+separate file under its own licence, never mixed into code. Every new dependency: check its licence first and add it to
+the in-app „Open-Source-Lizenzen“ list; **never** use real
 customer data in code, tests, or screenshots (`TEST` prefix only).
 
 **Deliverable naming & versioning — every file handed to Claas, every

@@ -223,14 +223,28 @@ private val LIBRARIES = listOf(
     "Jetpack Compose (UI, Material 3, Material Icons) – Google LLC",
     "Kotlin Standard Library – JetBrains s.r.o.",
     "kotlinx.coroutines – JetBrains s.r.o.",
-    "Guava ListenableFuture (über WorkManager) – Google LLC"
+    "Guava ListenableFuture (über WorkManager) – Google LLC",
+    "PdfBox-Android (PDF/A-3, ZUGFeRD) – Tom Roush, auf Basis von Apache PDFBox – The Apache Software Foundation",
+    "Okio – Square, Inc."
 )
+
+/** Bouncy Castle (pulled in by PdfBox-Android) is MIT-licensed, not Apache: its notice must ship with the app. */
+private const val BOUNCY_CASTLE_LICENSE = """Copyright (c) 2000-2022 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."""
 
 private fun licensesText(context: android.content.Context): String {
     val apache = runCatching { context.resources.openRawResource(R.raw.apache_license_2_0).bufferedReader().use { it.readText() } }.getOrDefault("")
     return buildString {
         append("Diese App verwendet folgende Open-Source-Bibliotheken, alle unter der Apache License, Version 2.0:\n\n")
         LIBRARIES.forEach { append("• ").append(it).append('\n') }
+        append("\nUnter der MIT-Lizenz (Text unten):\n\n")
+        append("• Bouncy Castle (Verschlüsselungsbausteine, über PdfBox-Android) – The Legion of the Bouncy Castle Inc.\n")
+        append("\nFarbprofil sRGB2014 – International Color Consortium (frei verwendbar und weitergebbar)\n")
         append("\nSchriften unter der SIL Open Font License, Version 1.1:\n\n")
         append("• DM Sans und DM Mono – The DM Sans Project Authors / Colophon Foundry\n")
         append("• Atkinson Hyperlegible – Braille Institute of America, Inc.\n")
@@ -242,6 +256,7 @@ private fun licensesText(context: android.content.Context): String {
         append("Das daraus erstellte PLZ-Verzeichnis in dieser App steht ebenfalls unter der Open Database License (ODbL) 1.0 " +
             "(opendatacommons.org/licenses/odbl/1-0/). Es liegt als Textdatei im App-Paket (assets/plz).\n")
         append("\n").append(apache)
+        append("\n\nMIT-Lizenz (Bouncy Castle):\n\n").append(BOUNCY_CASTLE_LICENSE)
         listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt").forEach { f ->
             runCatching { context.assets.open(f).bufferedReader().use { it.readText() } }.getOrNull()?.let { append("\n\n").append(it) }
         }

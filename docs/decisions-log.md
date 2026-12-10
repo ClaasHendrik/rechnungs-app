@@ -1796,3 +1796,22 @@ Source: `CHC-KON-Review-Build726-261210-v1.md` (external code review, not in the
 - **Still exposed:** GitHub keeps old commits reachable by SHA (e.g. `20b2838`) until GitHub garbage-collects them;
   only GitHub Support can purge them ("remove sensitive data" request). The repo was public — clones made before
   can't be recalled. Data-protection assessment (DSGVO Art. 33/34) is for the lawyer.
+
+## 10.12.2026 — Licence rule and audit (Claas: "so that nobody can lay claim to the code or demand royalties")
+
+- **Rule** (also in CLAUDE.md): shipped code only under permissive licences (Apache 2.0, MIT, BSD, ISC, zlib, OFL,
+  public domain/CC0). No copyleft (GPL/LGPL/AGPL/MPL/EPL/CDDL/SSPL), no non-commercial or royalty licences. Test-only
+  tools that are never distributed are fine (JUnit EPL, Robolectric MIT, Mustang/veraPDF validator).
+- **Android app audit** (211 runtime artifacts of `generalRelease`): AndroidX/Compose, Kotlin, coroutines, Guava
+  ListenableFuture, Okio, PdfBox-Android → Apache 2.0. **Bouncy Castle 1.72** (transitive via PdfBox-Android) → MIT;
+  the in-app licence screen wrongly listed everything as Apache and missed PdfBox-Android, Okio and Bouncy Castle —
+  fixed, MIT text added. Fonts DM Sans/DM Mono/Atkinson Hyperlegible → OFL 1.1 (fine; fonts can't be sold on their
+  own, irrelevant here). sRGB2014.icc → ICC, free to copy/distribute/embed. PLZ list → ODbL 1.0 (OSM-derived) + CC BY
+  4.0 (GeoNames): attribution + the PLZ *data file* stays ODbL; no effect on the app code. Already credited in-app.
+- **Own code:** written in these sessions; no copied third-party sources found. The APK-signing tool bundles AOSP
+  `apksig` (Apache 2.0, NOTICE present).
+- **Desktop (owned by the desktop session, only read):** pdfbox 3 (Apache), sqlite-jdbc (Apache; SQLite public
+  domain), org.json 20240303 (public domain), Compose Desktop (Apache), JNA 5.15 (dual LGPL 2.1/Apache 2.0 → use under
+  Apache 2.0, say so in its notice). A bundled Java runtime (OpenJDK) is GPLv2 *with Classpath Exception* — no claim on
+  our code, but the runtime's own licence files must ship with it. Desktop session: please confirm its notices.
+- **Not legal advice;** a lawyer's look at the final notice texts before sale is still advisable.
