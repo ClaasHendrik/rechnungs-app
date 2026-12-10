@@ -68,6 +68,10 @@ class Round722ShotsTest {
         compose.onNodeWithText("Sie ist installiert – trotzdem weiter").performClick(); compose.waitForIdle()
         captureScreenRoboImage("$dir/wizard_3_password.png")
         compose.onNodeWithText("Ohne Passwort").performClick(); compose.waitForIdle()
+        // 728: a cloud without password is warned about first (the user still decides).
+        compose.onNodeWithText("Ohne Passwort in die Cloud?").assertExists()
+        captureScreenRoboImage("$dir/wizard_3b_no_password_warning.png")
+        compose.onNodeWithText("Trotzdem ohne").performClick(); compose.waitForIdle()
         compose.onAllNodesWithText("Auswahlfenster öffnen")[0].assertExists()
         captureScreenRoboImage("$dir/wizard_4_route.png")
     }

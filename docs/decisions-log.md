@@ -1853,3 +1853,6 @@ Source: `CHC-KON-Review-Build726-261210-v1.md` (external code review, not in the
 - **Still open, need Claas:** M7 (DATEV docs in the repo/history), M10 (`FLAG_SECURE`; Android 8–11 Google backup:
   minSdk 31 vs. `allowBackup=false`), M11 (block deletes within retention vs. keep-archive), L2 (DB encryption),
   L5 (Play declaration — at listing time), L7/L8 (known decisions).
+- **Full suite on 729:** 261 tests, 2 failed: Round722ShotsTest (wizard now shows the cloud-without-password warning
+  — test updated, new shot `wizard_3b_no_password_warning.png`) and R095Begleitend (known flaky focus error, passed
+  on rerun). Both pass alone. Not tested on a real device.
