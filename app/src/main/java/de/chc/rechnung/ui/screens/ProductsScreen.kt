@@ -498,8 +498,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     val nameFocus = remember { FocusRequester() }
 
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
-    val optionsByCategory by app.database.attributeOptionDao().observeAll()
-        .map { list -> list.groupBy { it.categoryId } }
+    val optionsByCategory by androidx.compose.runtime.remember(app.database) { app.database.attributeOptionDao().observeAll().map { list -> list.groupBy { it.categoryId } } }
         .collectAsState(initial = emptyMap())
     val units by app.database.unitDao().observeAll().collectAsState(initial = emptyList())
     val settings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())

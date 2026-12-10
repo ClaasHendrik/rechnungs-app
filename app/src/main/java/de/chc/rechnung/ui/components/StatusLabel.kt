@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.Schedule
@@ -18,7 +19,8 @@ import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.theme.AppColors
 
 /** Kinds of status, mapped to the Nordlicht II status tokens. */
-enum class StatusKind { SUCCESS, WARNING, DANGER, INFO, NEUTRAL }
+/** OPEN (724): something that still needs a step from the user, e.g. an order not yet confirmed. */
+enum class StatusKind { SUCCESS, WARNING, DANGER, INFO, OPEN, NEUTRAL }
 
 /**
  * A status word with its colour and — as the guide requires for status colours — an icon, so the
@@ -32,6 +34,7 @@ fun StatusLabel(text: String, kind: StatusKind, modifier: Modifier = Modifier) {
         StatusKind.WARNING -> p.warning to Icons.Filled.Schedule
         StatusKind.DANGER -> p.danger to Icons.Filled.Error
         StatusKind.INFO -> p.info to Icons.Filled.LocalShipping
+        StatusKind.OPEN -> MaterialTheme.colorScheme.primary to Icons.Filled.Edit
         StatusKind.NEUTRAL -> p.subtle to null
     }
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

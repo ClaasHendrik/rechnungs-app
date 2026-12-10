@@ -60,6 +60,7 @@ class MainActivity : ComponentActivity() {
             RechnungTheme {
                 CompositionLocalProvider(LocalShortcuts provides shortcuts) {
                     LegalGate { RechnungAppRoot() }
+                    CrashReportDialog()
                 }
             }
         }
@@ -136,7 +137,7 @@ internal fun RechnungAppRoot() {
     // Lowest-priority Esc: one step back within the app (screens/panes registered later win).
     OnShortcut(Shortcut.ESCAPE) { if (navController.previousBackStackEntry != null) navController.popBackStack() }
     // 0.7.2: the app opens on Home; "landingPage" (not offered in Optionen yet) can switch it to Rechnungen.
-    val landing by app.settingsRepository.settingsFlow.map { it.landingPage }.collectAsState(initial = null)
+    val landing by androidx.compose.runtime.remember { app.settingsRepository.settingsFlow.map { it.landingPage } }.collectAsState(initial = null)
     val start = when (landing) { null -> return; "INVOICES" -> Screen.Invoices.route; else -> Screen.Home.route }
     AppScaffoldWithBottomNav(navController) { modifier ->
         NavHost(navController = navController, startDestination = start, modifier = modifier) {
@@ -396,6 +397,7 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
                         "editor" -> InvoiceEditorScreen(
                             invoiceId = id,
                             onDone = { stack.pop() },
+                            onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.select(navController, Screen.Settings.route) },
                             onPreview = { previewId ->
                                 // A new invoice now has an id: keep the editor below the preview pointing at it.
                                 if (id == 0L) stack.replaceTop("editor:$previewId")
@@ -548,6 +550,7 @@ private fun InvoiceEditorScreenRoute(navController: NavHostController) {
     InvoiceEditorScreen(
         invoiceId = id,
         onDone = { navController.popBackStack() },
+        onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.select(navController, Screen.Settings.route) },
         onPreview = { previewId ->
             // A new invoice now has an id: replace "new" by that invoice, so "back" from the preview returns to it.
             if (id == 0L) navController.navigate(Screen.InvoiceEditor.withId(previewId)) { popUpTo(Screen.InvoiceEditor.route) { inclusive = true } }

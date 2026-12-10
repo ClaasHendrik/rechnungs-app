@@ -72,3 +72,17 @@ object PriceTables {
         return c.copy(id = db.attributeCategoryDao().upsert(c))
     }
 }
+
+/**
+ * 724 (tester): a price table whose characteristics have no entries yet produces no items, so it
+ * never shows up under "Artikel wählen" - the picker names such tables instead of staying silent.
+ */
+object PriceTableHints {
+    fun withoutItems(groups: List<PriceMatrixGroup>, optionsByCategory: Map<Long, List<*>>): List<String> =
+        groups.filter { g ->
+            listOfNotNull(g.axis0CategoryId, g.axis1CategoryId, g.axis2CategoryId).any { optionsByCategory[it].isNullOrEmpty() }
+        }.map { it.name }
+
+    fun text(name: String) =
+        "Preistabelle „$name“: noch keine Artikel. Tragen Sie unter Artikel & Leistungen → Merkmale die Einträge ein (z. B. Holzarten), dann erscheinen hier die Artikel."
+}

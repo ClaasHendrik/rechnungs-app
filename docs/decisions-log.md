@@ -1661,3 +1661,33 @@ entered once per tester; both storage modes, picked automatically.
   level another tester's subtree reads empty.
 - **Not verified:** a real invited tester writing their own `{self}` subtree; `navigator.share` inside the
   claude.ai app on Android (it may be blocked there, in which case the clipboard fallback is used).
+
+## 10.12.2026 — Build 724 (0.9.11): second tester's feedback (Moto G7 Power, Android 10, 360 dp)
+
+Feedback came as 9 Telegram screenshots plus a crash video. Claas's decisions (10.12.): A crash report, B confirm
+before „Unterwegs/Geliefert“, C remove nav dots – all as recommended.
+- **A – crash report (`CrashReport.kt`):** default uncaught-exception handler writes `filesDir/crash/last.txt`
+  (stack trace, app/Android version, device). Next start: dialog „Die App wurde unerwartet beendet“ with „Bericht
+  ansehen“, „Fehlerbericht teilen“ (ACTION_SEND, user-initiated), „Verwerfen“, „Später“. No INTERNET (D-8 holds).
+  Exception messages can contain entered text, hence the „Bericht ansehen“ option before sharing.
+- **The crash itself is not found yet.** The tester's video (new customer → number „2“ → typing „fkl“ in Name → app
+  closes ~1 s later, before saving) does not reproduce on Robolectric API 29 or 34 (`FlorianCrashReproTest`), nor on
+  Claas's Galaxy A13. Android Lint: no NewApi findings. Working hypothesis: keyboard (IME) interaction (Gboard with
+  suggestions; „Undo“ chip visible right before the crash); second guess memory. Tester asked to try: update Gboard,
+  suggestions off, other keyboard. The 724 crash report should deliver the stack trace. adb/logcat only if needed.
+- **B:** `OrderEditorScreen` – „Unterwegs“/„Geliefert“ on an unconfirmed order open the confirm dialog („Festschreiben
+  und „Geliefert““); before, both could be set without confirming (no draft invoice, order still editable).
+  `markStage` failures (e.g. no default Vordruck → `error()`) now show a toast and roll back instead of crashing.
+- **C:** module-colour dots on nav icons removed (read as unread badges).
+- **UI fixes:** `DatePickerField` takes a modifier; date pairs share the row (two fixed 170 dp fields overflowed
+  360 dp). Instalment option „1 (einmalige Zahlung)“ → „Einmalig“. New `FitText` (shrink-to-fit, Compose 1.7 has no
+  auto-size) for nav labels and the offer button row. `SelectField` entries with descriptions: bold title, padding,
+  dividers. Order list „Offen“ uses new `StatusKind.OPEN` (primary colour + pen icon). Finalize dialog: duplicate
+  problems line removed, button „Zu den Betriebsdaten (Optionen)“ (`InvoiceEditorScreen(onOpenSettings)`). Offer
+  intro default „… Gerne biete ich Ihnen Folgendes an:“; a stored copy of the old default reads as the new one
+  (settings-read mapping, no migration). Item pickers (invoice/offer/order) name price tables without items
+  (`PriceTableHints`).
+- **Performance:** the 9 lint `FlowOperatorInvokedInComposition` sites wrapped in `remember` (keyed on
+  `app.database` so a backup restore still re-subscribes).
+- **Backlog (Claas D):** app tour on first start before CSV import of items/price tables (after Zeiten & Projekte).
+- **Not tested on a real device:** everything above; share sheet from the crash dialog.

@@ -105,8 +105,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
-    val optionsByCategory by app.database.attributeOptionDao().observeAll()
-        .map { list -> list.groupBy { it.categoryId } }
+    val optionsByCategory by androidx.compose.runtime.remember(app.database) { app.database.attributeOptionDao().observeAll().map { list -> list.groupBy { it.categoryId } } }
         .collectAsState(initial = emptyMap())
     val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
@@ -195,8 +194,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
             CustomerPicker(customers, customerId, enabled = !locked, onCreateNew = { showQuickCustomer = true }) { customerId = it }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DatePickerField("Angebotsdatum", offerDate, enabled = !locked) { offerDate = it }
-                DatePickerField("Gültig bis", validUntil, enabled = !locked) { validUntil = it }
+                DatePickerField("Angebotsdatum", offerDate, enabled = !locked, modifier = Modifier.weight(1f)) { offerDate = it }
+                DatePickerField("Gültig bis", validUntil, enabled = !locked, modifier = Modifier.weight(1f)) { validUntil = it }
             }
             OutlinedTextField(value = introText, onValueChange = { introText = it }, label = { Text("Einleitung") }, enabled = !locked, modifier = Modifier.fillMaxWidth(), minLines = 2)
 
@@ -326,7 +325,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                                 OfferPdfRenderer.render(data)
                             }
                         }
-                    }, modifier = Modifier.weight(1f)) { Text("Drucken") }
+                    }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("Drucken") }
                     OutlinedButton(onClick = {
                         scope.launch {
                             val (data, document) = renderOffer() ?: return@launch
@@ -340,7 +339,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                             }
                             context.startActivity(android.content.Intent.createChooser(intent, "Angebot teilen"))
                         }
-                    }, modifier = Modifier.weight(1f)) { Text("Teilen") }
+                    }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("Teilen") }
                     OutlinedButton(onClick = {
                         scope.launch {
                             val (data, document) = renderOffer() ?: return@launch
@@ -348,7 +347,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                                 .onSuccess { toast("Als PDF im Downloads-Ordner gespeichert: ${data.fileBaseName}.pdf") }
                                 .onFailure { toast("Speichern fehlgeschlagen: ${it.message}") }
                         }
-                    }, modifier = Modifier.weight(1f)) { Text("PDF speichern") }
+                    }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("PDF speichern") }
                 }
             }
         }
@@ -363,7 +362,12 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             onDismissRequest = { showProductPicker = false },
             title = { Text("Artikel wählen") },
             text = {
+                val priceGroups by app.database.priceMatrixGroupDao().observeAll().collectAsState(initial = emptyList())
+                val emptyTables = remember(priceGroups, optionsByCategory) { de.chc.rechnung.domain.PriceTableHints.withoutItems(priceGroups, optionsByCategory) }
                 Column(Modifier.verticalScroll(rememberScrollState())) {
+                    emptyTables.forEach { name ->
+                        Text(de.chc.rechnung.domain.PriceTableHints.text(name), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 6.dp))
+                    }
                     products.forEach { product ->
                         val values = remember(product.attributeValuesJson) { AttributeJson.decode(product.attributeValuesJson) }
                         val summary = AttributeFormatter.compactSummary(values, categories, optionsByCategory)

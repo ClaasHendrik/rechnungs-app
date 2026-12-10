@@ -129,7 +129,7 @@ private fun formatQty(q: Double): String = if (q == q.toLong().toDouble()) q.toL
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -> Unit) {
+fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -> Unit, onOpenSettings: () -> Unit = {}) {
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -173,8 +173,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     val templates by app.database.invoiceTemplateDao().observeAll().collectAsState(initial = emptyList())
     val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
-    val optionsByCategory by app.database.attributeOptionDao().observeAll()
-        .map { list -> list.groupBy { it.categoryId } }
+    val optionsByCategory by androidx.compose.runtime.remember(app.database) { app.database.attributeOptionDao().observeAll().map { list -> list.groupBy { it.categoryId } } }
         .collectAsState(initial = emptyMap())
     val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
@@ -304,12 +303,12 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             TemplatePicker(templates, templateId, enabled = isEditable) { templateId = it }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DatePickerField("Rechnungsdatum", invoiceDate, isEditable) {
+                DatePickerField("Rechnungsdatum", invoiceDate, isEditable, Modifier.weight(1f)) {
                     invoiceDate = it
                     // Until the due date was set by hand, it moves along with the invoice date.
                     if (!firstDueTouched) firstDueDate = it.plusDays(defaultTermsDays.toLong())
                 }
-                DatePickerField("Leistungsdatum", performanceDate, isEditable) { performanceDate = it }
+                DatePickerField("Leistungsdatum", performanceDate, isEditable, Modifier.weight(1f)) { performanceDate = it }
             }
             if (isEditable && !de.chc.rechnung.ui.components.LocalScreenshotMode.current) {
                 Text(
@@ -548,8 +547,12 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
-                    de.chc.rechnung.ui.checks.SaveProblems(finalizeState, finalizeChecks, onOverride = {})
+                    // 724 (tester): the missing items were listed twice (problems line + "Noch offen"); keep only the
+                    // red "Noch offen" line, and offer the way to where own business data is entered.
                     if (finalizeChecks.any { !it.ok }) de.chc.rechnung.ui.checks.MissingCounter(finalizeState, finalizeChecks)
+                    if (finalizeChecks.any { !it.ok && it.id in setOf("ownName", "ownAddress", "ownTaxId") }) {
+                        OutlinedButton(onClick = { showFinalizeDialog = false; onOpenSettings() }) { Text("Zu den Betriebsdaten (Optionen)") }
+                    }
                 }
             },
             confirmButton = {
@@ -593,7 +596,12 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             onDismissRequest = { showProductPicker = false },
             title = { Text("Artikel wählen") },
             text = {
+                val priceGroups by app.database.priceMatrixGroupDao().observeAll().collectAsState(initial = emptyList())
+                val emptyTables = remember(priceGroups, optionsByCategory) { de.chc.rechnung.domain.PriceTableHints.withoutItems(priceGroups, optionsByCategory) }
                 Column(Modifier.verticalScroll(rememberScrollState())) {
+                    emptyTables.forEach { name ->
+                        Text(de.chc.rechnung.domain.PriceTableHints.text(name), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 6.dp))
+                    }
                     products.forEach { product ->
                         val values = remember(product.attributeValuesJson) { AttributeJson.decode(product.attributeValuesJson) }
                         val summary = AttributeFormatter.compactSummary(values, categories, optionsByCategory)
@@ -716,12 +724,12 @@ private fun PaymentPlanSection(
                 de.chc.rechnung.data.PaymentTerms.DAYS -> Unit
             }
             if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                DatePickerField("Erste Fälligkeit", firstDueDate, enabled, onFirstDueDate)
+                DatePickerField("Erste Fälligkeit", firstDueDate, enabled, Modifier.weight(1f), onFirstDueDate)
                 SelectField(
                     label = "Anzahl Raten",
                     options = installmentChoices,
                     selected = installmentCount,
-                    optionLabel = { n -> if (n == 1) "1 (einmalige Zahlung)" else "$n Raten" },
+                    optionLabel = { n -> if (n == 1) "Einmalig" else "$n Raten" },
                     onSelect = onInstallmentCount,
                     enabled = enabled,
                     modifier = Modifier.weight(1f)
@@ -760,7 +768,7 @@ private fun PaymentPlanSection(
 }
 
 @Composable
-internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, onChange: (LocalDate) -> Unit) {
+internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, modifier: Modifier = Modifier.width(170.dp), onChange: (LocalDate) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     OutlinedTextField(
         value = date.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")),
@@ -768,7 +776,7 @@ internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, o
         readOnly = true,
         enabled = enabled,
         label = { Text(label) },
-        modifier = Modifier.width(170.dp),
+        modifier = modifier,
         trailingIcon = {
             IconButton(onClick = {
                 if (!enabled) return@IconButton

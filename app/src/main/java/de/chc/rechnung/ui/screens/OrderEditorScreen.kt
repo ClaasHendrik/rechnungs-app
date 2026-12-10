@@ -126,6 +126,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     var deliveryNoteNumber by retain { mutableStateOf<String?>(null) }
     var cancelledAt by retain { mutableStateOf<LocalDate?>(null) }
     var showFixDialog by retain { mutableStateOf(false) }
+    // 724 (decision B): "Unterwegs"/"Geliefert" on an unconfirmed order first asks to confirm it.
+    var pendingStage by retain { mutableStateOf<String?>(null) }
     var showCancelDialog by retain { mutableStateOf(false) }
     // 0.9.4: confirmed, delivery note printed or cancelled → content can no longer change (see Order.isFixed).
     val fixed = bestaetigtAt != null || deliveryNoteNumber != null || cancelledAt != null
@@ -137,8 +139,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
-    val optionsByCategory by app.database.attributeOptionDao().observeAll()
-        .map { list -> list.groupBy { it.categoryId } }
+    val optionsByCategory by androidx.compose.runtime.remember(app.database) { app.database.attributeOptionDao().observeAll().map { list -> list.groupBy { it.categoryId } } }
         .collectAsState(initial = emptyMap())
     val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
@@ -191,14 +192,21 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     fun markStage(set: (LocalDate) -> Unit) {
         scope.launch {
-            val id = persist() ?: return@launch
-            val today = LocalDate.now()
-            set(today)
-            val updated = app.orderRepository.markStages(
-                id,
-                bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt
-            )
-            invoiceId = updated.invoiceId
+            // 724: a refusal (e.g. no default Vordruck) shows a message instead of closing the app.
+            val before = Triple(bestaetigtAt, unterwegsAt, geliefertAt)
+            runCatching {
+                val id = persist() ?: return@launch
+                val today = LocalDate.now()
+                set(today)
+                val updated = app.orderRepository.markStages(
+                    id,
+                    bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt
+                )
+                invoiceId = updated.invoiceId
+            }.onFailure { e ->
+                bestaetigtAt = before.first; unterwegsAt = before.second; geliefertAt = before.third
+                android.widget.Toast.makeText(context, "Status nicht gesetzt: " + (e.message ?: "unbekannter Fehler"), android.widget.Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -311,9 +319,13 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 HorizontalDivider()
                 Text("Status", fontWeight = FontWeight.Bold)
                 Text("Einmal gesetzt, lässt sich eine Stufe hier nicht mehr zurücknehmen.", style = MaterialTheme.typography.bodySmall)
-                StageRow("Bestätigt (festschreiben)", bestaetigtAt) { showFixDialog = true }
-                StageRow("Unterwegs", unterwegsAt) { markStage { unterwegsAt = it } }
-                StageRow("Geliefert", geliefertAt) { markStage { geliefertAt = it } }
+                StageRow("Bestätigt (festschreiben)", bestaetigtAt) { pendingStage = null; showFixDialog = true }
+                StageRow("Unterwegs", unterwegsAt) {
+                    if (bestaetigtAt == null) { pendingStage = "Unterwegs"; showFixDialog = true } else markStage { unterwegsAt = it }
+                }
+                StageRow("Geliefert", geliefertAt) {
+                    if (bestaetigtAt == null) { pendingStage = "Geliefert"; showFixDialog = true } else markStage { geliefertAt = it }
+                }
                 if (invoiceId != null) {
                     Text(
                         "Entwurfsrechnung wurde erstellt (Nr. folgt beim Abschließen unter Rechnungen). Sie enthält genau die Positionen dieses Auftrags.",
@@ -342,17 +354,28 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     if (showFixDialog) {
         AlertDialog(
-            onDismissRequest = { showFixDialog = false },
+            onDismissRequest = { showFixDialog = false; pendingStage = null },
             title = { Text("Auftrag bestätigen und festschreiben?") },
             text = {
                 Text(
+                    (pendingStage?.let { "Bevor der Auftrag auf „$it“ gesetzt wird, muss er bestätigt und festgeschrieben werden.\n\n" } ?: "") +
                     "Danach lässt sich der Auftrag nicht mehr ändern. So zeigen Rechnung und Lieferschein immer genau das, " +
                         "was Sie hier sehen. Es wird eine Entwurfsrechnung mit diesen Positionen angelegt.\n\n" +
                         "Muss später doch etwas geändert werden: „Stornieren und als neuen Auftrag kopieren“."
                 )
             },
-            confirmButton = { TextButton(onClick = { showFixDialog = false; markStage { bestaetigtAt = it } }) { Text("Festschreiben") } },
-            dismissButton = { TextButton(onClick = { showFixDialog = false }) { Text("Abbrechen") } }
+            confirmButton = {
+                val stage = pendingStage
+                TextButton(onClick = {
+                    showFixDialog = false; pendingStage = null
+                    markStage {
+                        bestaetigtAt = it
+                        if (stage == "Unterwegs") unterwegsAt = it
+                        if (stage == "Geliefert") geliefertAt = it
+                    }
+                }) { Text(if (stage == null) "Festschreiben" else "Festschreiben und „$stage“") }
+            },
+            dismissButton = { TextButton(onClick = { showFixDialog = false; pendingStage = null }) { Text("Abbrechen") } }
         )
     }
 
@@ -390,7 +413,12 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             onDismissRequest = { showProductPicker = false },
             title = { Text("Artikel wählen") },
             text = {
+                val priceGroups by app.database.priceMatrixGroupDao().observeAll().collectAsState(initial = emptyList())
+                val emptyTables = remember(priceGroups, optionsByCategory) { de.chc.rechnung.domain.PriceTableHints.withoutItems(priceGroups, optionsByCategory) }
                 Column(Modifier.verticalScroll(rememberScrollState())) {
+                    emptyTables.forEach { name ->
+                        Text(de.chc.rechnung.domain.PriceTableHints.text(name), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 6.dp))
+                    }
                     products.forEach { product ->
                         val values = remember(product.attributeValuesJson) { AttributeJson.decode(product.attributeValuesJson) }
                         val summary = AttributeFormatter.compactSummary(values, categories, optionsByCategory)

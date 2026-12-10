@@ -35,8 +35,7 @@ fun OrdersScreen(
 ) {
     val app = rechnungApp()
     val orders by app.database.orderDao().observeAll().collectAsState(initial = emptyList())
-    val customersById by app.database.customerDao().observeAll()
-        .map { list -> list.associateBy { it.id } }
+    val customersById by androidx.compose.runtime.remember(app.database) { app.database.customerDao().observeAll().map { list -> list.associateBy { it.id } } }
         .collectAsState(initial = emptyMap())
     // 0.8.0: sort by date or customer, remembered.
     val sortScope = rememberCoroutineScope()
@@ -91,7 +90,7 @@ private fun OrderRow(order: Order, customerName: String, selected: Boolean = fal
 @Composable
 private fun StatusChip(status: OrderStatus) {
     val kind = when (status) {
-        OrderStatus.OFFEN -> de.chc.rechnung.ui.components.StatusKind.NEUTRAL
+        OrderStatus.OFFEN -> de.chc.rechnung.ui.components.StatusKind.OPEN // 724: tester wanted "Offen" to stand out
         OrderStatus.BESTAETIGT -> de.chc.rechnung.ui.components.StatusKind.WARNING
         OrderStatus.UNTERWEGS -> de.chc.rechnung.ui.components.StatusKind.INFO
         OrderStatus.GELIEFERT -> de.chc.rechnung.ui.components.StatusKind.SUCCESS

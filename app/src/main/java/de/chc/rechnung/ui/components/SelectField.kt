@@ -3,6 +3,8 @@ package de.chc.rechnung.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.DropdownMenuItem
@@ -150,10 +152,15 @@ fun <T> SelectField(
             }
             options.forEachIndexed { i, option ->
                 val description = optionDescription?.invoke(option)
+                // 724 (tester): options with a description were hard to tell apart - title in bold,
+                // a little air around each entry and a divider between them.
+                if (optionDescription != null && i > 0) HorizontalDivider()
                 MenuEntry(highlighted = highlight == i, onClick = { choose(i) }) {
-                    Column {
+                    if (description.isNullOrBlank()) {
                         Text(optionLabel(option), fontWeight = if (option == selected) FontWeight.Bold else FontWeight.Normal)
-                        if (!description.isNullOrBlank()) Text(description, style = MaterialTheme.typography.bodySmall)
+                    } else Column(Modifier.padding(vertical = 6.dp)) {
+                        Text(optionLabel(option), fontWeight = FontWeight.Bold)
+                        Text(description, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

@@ -57,23 +57,12 @@ private val bottomItems = listOf(
     BottomItem(Screen.Settings, "Optionen", Icons.Filled.Settings)
 )
 
-/** Module colour as a small, muted marker next to the icon (Nordlicht II, Claas: "present but very muted"). */
+/** Bottom bar / rail icon. */
 @Composable
 private fun NavIcon(item: BottomItem) {
-    val p = de.chc.rechnung.ui.theme.AppColors.current
-    val marker = when (item.screen) {
-        Screen.Invoices, Screen.Customers -> p.moduleInvoices
-        Screen.Offers -> p.moduleOffers
-        Screen.Orders -> p.moduleOrders
-        else -> null
-    }
-    androidx.compose.foundation.layout.Box {
-        Icon(item.icon, contentDescription = item.label)
-        if (marker != null) androidx.compose.foundation.layout.Box(
-            Modifier.align(androidx.compose.ui.Alignment.TopEnd).offset(x = 5.dp, y = (-2).dp).size(6.dp)
-                .background(marker.copy(alpha = 0.75f), androidx.compose.foundation.shape.CircleShape)
-        )
-    }
+    // 724 (decision C, Claas 10.12.2026): the small module-colour dots were removed. Testers read
+    // them as "unread" badges (the common meaning of a dot on a nav icon), which they were not.
+    Icon(item.icon, contentDescription = item.label)
 }
 
 /** Navigation labels keep their size (the bar has fixed slots; larger labels get cut off); the icons carry the meaning. */
@@ -131,7 +120,7 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                         selected = isSelected(item),
                         onClick = { go(item) },
                         icon = { NavIcon(item) },
-                        label = { NavLabel { androidx.compose.material3.Text(item.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp, fontSize = 10.sp)) } }
+                        label = { NavLabel { FitText(item.label, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp, fontSize = 10.sp)) } }
                     )
                 }
                 NavigationBarItem(

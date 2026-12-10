@@ -48,9 +48,8 @@ fun InvoicesScreen(
 ) {
     val app = rechnungApp()
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
-    val kleinunternehmer by app.settingsRepository.settingsFlow.map { it.isKleinunternehmer }.collectAsState(initial = false)
-    val customersById by app.database.customerDao().observeAll()
-        .map { list -> list.associateBy { it.id } }
+    val kleinunternehmer by androidx.compose.runtime.remember { app.settingsRepository.settingsFlow.map { it.isKleinunternehmer } }.collectAsState(initial = false)
+    val customersById by androidx.compose.runtime.remember(app.database) { app.database.customerDao().observeAll().map { list -> list.associateBy { it.id } } }
         .collectAsState(initial = emptyMap())
     // 0.8.0: views + sorting, remembered per list.
     val scope = rememberCoroutineScope()

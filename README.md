@@ -7,6 +7,22 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.11 (10.12.2026) — Fehlerbericht, Aufträge, besser lesbar auf kleinen Telefonen
+
+- **Fehlerbericht nach einem Absturz:** Wird die App unerwartet beendet, fragt sie beim nächsten Start, ob Sie einen
+  Fehlerbericht teilen möchten (z. B. per Telegram oder E-Mail). Sie können ihn vorher ansehen. Ohne Ihr Zutun
+  verlässt nichts das Gerät.
+- **Aufträge:** „Unterwegs“ oder „Geliefert“ bei einem noch nicht bestätigten Auftrag fragt zuerst, ob der Auftrag
+  festgeschrieben werden soll. In der Auftragsliste ist „Offen“ jetzt farbig markiert.
+- **Kleine Telefone:** Datumsfelder, „Anzahl Raten“, die Leiste unten und die Knöpfe unter dem Angebot werden nicht
+  mehr abgeschnitten.
+- **Rechnung abschließen:** Fehlende Angaben stehen nur noch einmal da; ein Knopf führt direkt zu den Betriebsdaten.
+- **Vordruck-Auswahl:** Die Möglichkeiten sind deutlicher voneinander getrennt.
+- **Angebote:** Die Einleitung lautet jetzt „Gerne biete ich Ihnen Folgendes an:“ (eigene Texte bleiben).
+- **Artikel wählen:** Hat eine Preistabelle noch keine Einträge, steht dort ein Hinweis, statt dass sie fehlt.
+- **Leiste unten:** Die kleinen farbigen Punkte an den Symbolen sind weg – sie sahen aus wie ungelesene Nachrichten.
+- **Schneller** auf älteren Geräten: einige Listen und Eingabeseiten rechnen beim Anzeigen weniger.
+
 ## Neu in 0.9.10 (08.12.2026) — Warengruppen, alle Preise auf einmal ändern, Steuersatz Brennholz
 
 - **Alle Preise ändern:** Unter Artikel & Leistungen ändern Sie zum Saisonwechsel viele Preise auf einmal – alle,

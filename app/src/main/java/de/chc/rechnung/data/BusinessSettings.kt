@@ -105,7 +105,9 @@ data class BusinessSettings(
         const val DEFAULT_CLOSING_TEXT = "Danke für Ihren Auftrag.\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen."
         const val DEFAULT_CONFIRMATION_TEXT = "Betrag erhalten. / Lieferung erhalten."
         const val DEFAULT_OFFER_VALIDITY_DAYS = 30
-        const val DEFAULT_OFFER_INTRO_TEXT = "Vielen Dank für Ihre Anfrage. Gerne biete ich Ihnen an:"
+        const val DEFAULT_OFFER_INTRO_TEXT = "Vielen Dank für Ihre Anfrage. Gerne biete ich Ihnen Folgendes an:"
+        /** Default up to 0.9.10 (object missing, tester 09.12.2026); a stored copy of it reads as the new default. */
+        const val OLD_OFFER_INTRO_TEXT = "Vielen Dank für Ihre Anfrage. Gerne biete ich Ihnen an:"
         const val DEFAULT_OFFER_CLOSING_TEXT = "Dieses Angebot ist unverbindlich und bis zum angegebenen Datum gültig.\nÜber Ihren Auftrag würde ich mich freuen."
     }
 
@@ -217,7 +219,7 @@ class BusinessSettingsRepository(private val context: Context) {
             closingText = prefs[Keys.closingText] ?: BusinessSettings.DEFAULT_CLOSING_TEXT,
             confirmationText = prefs[Keys.confirmationText] ?: BusinessSettings.DEFAULT_CONFIRMATION_TEXT,
             offerValidityDays = prefs[Keys.offerValidityDays] ?: BusinessSettings.DEFAULT_OFFER_VALIDITY_DAYS,
-            offerIntroText = prefs[Keys.offerIntroText] ?: BusinessSettings.DEFAULT_OFFER_INTRO_TEXT,
+            offerIntroText = (prefs[Keys.offerIntroText] ?: BusinessSettings.DEFAULT_OFFER_INTRO_TEXT).let { if (it == BusinessSettings.OLD_OFFER_INTRO_TEXT) BusinessSettings.DEFAULT_OFFER_INTRO_TEXT else it },
             offerClosingText = prefs[Keys.offerClosingText] ?: BusinessSettings.DEFAULT_OFFER_CLOSING_TEXT
         )
     }

@@ -20,6 +20,8 @@ class RechnungApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 724: keep the stack trace of an uncaught crash for the share dialog on the next start.
+        CrashReport.install(this)
         // L2 (pre-launch audit): shared exports (backup copies, Steuerberater-Export, vCards)
         // sit in the cache dir only long enough for the share sheet to read them (see
         // ShareHelper.cacheFile) - clear any left over from a previous run (e.g. the app was

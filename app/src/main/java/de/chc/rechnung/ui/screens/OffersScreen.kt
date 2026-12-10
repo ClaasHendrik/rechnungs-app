@@ -32,8 +32,7 @@ fun OffersScreen(
 ) {
     val app = rechnungApp()
     val offers by app.database.offerDao().observeAll().collectAsState(initial = emptyList())
-    val customersById by app.database.customerDao().observeAll()
-        .map { list -> list.associateBy { it.id } }
+    val customersById by androidx.compose.runtime.remember(app.database) { app.database.customerDao().observeAll().map { list -> list.associateBy { it.id } } }
         .collectAsState(initial = emptyMap())
     // 0.8.0: sort by date or customer, remembered.
     val sortScope = rememberCoroutineScope()
