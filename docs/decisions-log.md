@@ -1691,3 +1691,6 @@ before „Unterwegs/Geliefert“, C remove nav dots – all as recommended.
   `app.database` so a backup restore still re-subscribes).
 - **Backlog (Claas D):** app tour on first start before CSV import of items/price tables (after Zeiten & Projekte).
 - **Not tested on a real device:** everything above; share sheet from the crash dialog.
+- **Test protocol for 724** (artifact version 15): 10 new cases TF 59–68 (group „Neu in 0.9.11 (724)“; the 0.9.5–0.9.10
+  cases keep their own group). Results are stored per build (`r724`, local key `kontor-r724-results`). Testers with
+  unsent local 723 results get a button „Ältere Ergebnisse (0.9.10 · 723) senden“.
