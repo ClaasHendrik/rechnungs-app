@@ -29,9 +29,11 @@ fun ExportLogScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var entries by remember { mutableStateOf<List<ExportLog.Entry>?>(null) }
     var broken by remember { mutableStateOf<Int?>(null) }
+    var tailMissing by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             broken = ExportLog.verify(context)
+            tailMissing = ExportLog.missingTail(context)
             entries = ExportLog.entries(context).asReversed()
         }
     }
@@ -63,6 +65,7 @@ fun ExportLogScreen(onBack: () -> Unit) {
                 val e = entries
                 when {
                     e == null -> Text("Wird geladen …")
+                    broken == null && tailMissing -> StatusLabel("Achtung: Die letzten Einträge fehlen – das Protokoll wurde am Ende gekürzt oder ersetzt.", StatusKind.DANGER)
                     e.isEmpty() -> Text("Noch keine Einträge.")
                     broken == null -> StatusLabel("Protokoll vollständig und unverändert (${e.size} Einträge)", StatusKind.SUCCESS)
                     else -> StatusLabel("Achtung: Ab Eintrag $broken passt das Protokoll nicht mehr zusammen – es wurde verändert oder ist beschädigt.", StatusKind.DANGER)

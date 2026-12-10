@@ -7,6 +7,26 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.13 (10.12.2026) — Rechnungen sicher aufbewahrt (GoBD)
+
+- **Archiv:** Beim Abschließen legt die App die Rechnung als PDF (und als E-Rechnung) unveränderlich ab. Erneutes
+  Teilen oder Drucken liefert genau diese Fassung – auch wenn Sie später Vordruck oder Firmendaten ändern. Ältere
+  Rechnungen werden beim nächsten Start einmal nachträglich abgelegt.
+- **Abgeschlossen heißt abgeschlossen:** Eine abgeschlossene Rechnung, ihre Positionen und ihre Zahlungen lassen sich
+  nicht mehr ändern oder löschen – auch nicht über Umwege. Korrigieren Sie mit einer Stornorechnung.
+- **Zahlungen stornieren statt löschen:** Eine falsch erfasste Zahlung wird mit Grund storniert. Die App bucht einen
+  Gegenbetrag; beide Einträge bleiben sichtbar.
+- **Leistungsdatum:** Beim Abschließen zeigt die App das Leistungsdatum an und fragt, ob es stimmt. Rechnungen aus
+  einem Auftrag übernehmen das Lieferdatum.
+- **Steuerberater-Export:** Stornierte Rechnungen und Stornorechnungen werden jeweils in ihrem eigenen Zeitraum
+  gezählt; die Übersicht weist sie getrennt aus.
+- **Datensicherung:** Kann das Sicherungs-Passwort nicht gelesen werden, sichert die App nur noch auf dem Gerät und
+  meldet das – nie mehr unverschlüsselt in die Cloud.
+- **Nummernkreis bleibt beim Gerät:** Eine Sicherung von einem anderen Gerät übernimmt dessen Rechnungsnummern nicht.
+- **Empfangene E-Rechnungen:** Die App fragt nach, bevor sie eine geöffnete Datei übernimmt, und lehnt verdächtig
+  aufgebaute Dateien ab.
+- **Protokoll:** Fehlen die letzten Einträge im Export-Protokoll, weist die App darauf hin.
+
 ## Neu in 0.9.12 (10.12.2026) — Klare Ordnung auf allen Seiten
 
 - **Gemeinsame Kanten:** Felder, Karten und Knöpfe beginnen und enden auf derselben Linie – auf Telefon und Tablet.

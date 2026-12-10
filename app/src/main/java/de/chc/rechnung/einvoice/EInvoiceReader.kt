@@ -85,7 +85,20 @@ object EInvoiceReader {
         ef.toByteArray()
     }
 
+    /**
+     * 727 (review M5): Android's built-in parser ignores most security features, so the `setFeature` below may do
+     * nothing on a device. A DOCTYPE is therefore rejected before parsing: real e-invoices never carry one, and this
+     * rules out entity expansion ("billion laughs") and local entity tricks whatever the parser supports.
+     */
+    fun hasDoctype(bytes: ByteArray): Boolean {
+        val head = String(bytes, 0, minOf(bytes.size, 64 * 1024), Charsets.ISO_8859_1)
+        val utf16 = bytes.size >= 2 && ((bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()) || (bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte()))
+        val text = if (utf16) String(bytes, 0, minOf(bytes.size, 128 * 1024), Charsets.UTF_16) else head
+        return text.contains("<!DOCTYPE", ignoreCase = true) || text.contains("<!ENTITY", ignoreCase = true)
+    }
+
     private fun parseXml(bytes: ByteArray, source: String): Invoice {
+        if (hasDoctype(bytes)) throw NotAnEInvoice("Die Datei enthält eine DOCTYPE-Angabe. Aus Sicherheitsgründen werden solche Dateien nicht gelesen.")
         val f = DocumentBuilderFactory.newInstance()
         f.isNamespaceAware = true
         runCatching { f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }

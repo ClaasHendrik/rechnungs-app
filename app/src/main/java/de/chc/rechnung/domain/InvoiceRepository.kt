@@ -22,7 +22,11 @@ class InvoiceRepository(
     private val db: AppDatabase,
     private val settingsRepo: BusinessSettingsRepository,
     /** Called after an invoice was finalized (721: backup "after every finished invoice"). */
-    private val onFinalized: () -> Unit = {}
+    private val onFinalized: () -> Unit = {},
+    /** 727 (review H1): archives an issued invoice (finalize, Storno) – see [IssuedArchive.ensure]. */
+    private val onIssued: suspend (Long) -> Unit = {},
+    /** 727 (review H5): writes a legally relevant event to the export log (action, detail). */
+    private val log: (String, String) -> Unit = { _, _ -> }
 ) {
     fun observeInvoices(): Flow<List<Invoice>> = db.invoiceDao().observeAll()
 
@@ -96,6 +100,9 @@ class InvoiceRepository(
                 numberSeries = series,
                 customerNumber = customer?.customerNumber,
                 invoiceDate = today,
+                // 727 (review M9): the date of supply is always stored explicitly on an issued invoice, never left to a
+                // print-time fallback. The editor always sends one (shown again in the finalize dialog).
+                performanceDate = current.performanceDate ?: today,
                 // Sofort / nach Erhalt / bar: due on the invoice date itself.
                 firstDueDate = if (current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS) today else current.firstDueDate?.plusDays(shift),
                 status = InvoiceStatus.FINALIZED,
@@ -129,6 +136,8 @@ class InvoiceRepository(
             result
         }
         settingsRepo.ensureCounterAtLeast(year, finalized.invoiceSeq!! + 1)
+        log("Rechnung abgeschlossen", "${finalized.invoiceNumber} · Kunde ${finalized.customerNumber ?: "?"} · Rechnungsdatum ${finalized.invoiceDate}")
+        runCatching { onIssued(finalized.id) }
         runCatching { onFinalized() }
         return finalized
     }
@@ -175,16 +184,22 @@ class InvoiceRepository(
                 performanceDate = original.performanceDate ?: original.invoiceDate,
                 firstDueDate = today,
                 installmentCount = 1,
-                status = InvoiceStatus.CANCELLED,
+                // 727: written as a draft first, so its lines can be added; the GoBD triggers freeze it right after.
+                status = InvoiceStatus.DRAFT,
                 cancelsInvoiceId = original.id,
-                notes = ""
+                notes = "",
+                issuedPdfSha256 = null, issuedXmlSha256 = null, issuedEInvoice = false
             )
             val newId = db.invoiceDao().upsert(stornoInvoice)
             db.invoiceLineItemDao().upsertAll(source.lineItems.map { it.copy(id = 0, invoiceId = newId, quantity = -it.quantity) })
-            db.invoiceDao().upsert(original.copy(status = InvoiceStatus.CANCELLED))
-            stornoInvoice.copy(id = newId)
+            db.invoiceDao().setStatus(newId, InvoiceStatus.CANCELLED)
+            db.invoiceDao().setStatus(original.id, InvoiceStatus.CANCELLED)
+            stornoInvoice.copy(id = newId, status = InvoiceStatus.CANCELLED)
         }
         settingsRepo.ensureCounterAtLeast(year, storno.invoiceSeq!! + 1)
+        val originalNumber = db.invoiceDao().getById(invoiceId)?.invoiceNumber
+        log("Rechnung storniert", "$originalNumber durch Stornorechnung ${storno.invoiceNumber} vom ${storno.invoiceDate}")
+        runCatching { onIssued(storno.id) }
         return storno.id
     }
 
@@ -214,9 +229,30 @@ class InvoiceRepository(
 
     suspend fun addPayment(invoiceId: Long, amount: Double, date: LocalDate, note: String) {
         db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = amount, date = date, note = note))
+        log("Zahlung erfasst", "${numberOf(invoiceId)} · ${money(amount)} € · $date" + if (note.isNotBlank()) " · $note" else "")
     }
 
-    suspend fun deletePayment(payment: Payment) = db.paymentDao().delete(payment)
+    /**
+     * 727 (review H2): a payment is never deleted. It is reversed by a counter-entry with the negative amount, dated
+     * [today], pointing at the original ([Payment.reversesPaymentId]) and carrying the [reason]. Both stay visible and in
+     * every export; together they add up to zero.
+     */
+    suspend fun reversePayment(payment: Payment, reason: String, today: LocalDate = LocalDate.now()) {
+        require(reason.isNotBlank()) { "Bitte einen Grund angeben." }
+        db.withTransaction {
+            val all = db.paymentDao().getForInvoice(payment.invoiceId)
+            val stored = all.firstOrNull { it.id == payment.id } ?: error("Zahlung nicht gefunden")
+            check(stored.reversesPaymentId == null) { "Eine Stornobuchung kann nicht storniert werden." }
+            check(all.none { it.reversesPaymentId == stored.id }) { "Diese Zahlung ist bereits storniert." }
+            db.paymentDao().upsert(Payment(invoiceId = stored.invoiceId, amount = -stored.amount, date = today,
+                note = "Storno der Zahlung vom ${stored.date.format(DE_DATE)}: ${reason.trim()}", reversesPaymentId = stored.id))
+        }
+        log("Zahlung storniert", "${numberOf(payment.invoiceId)} · ${money(payment.amount)} € vom ${payment.date} · Grund: ${reason.trim()}")
+    }
+
+    private suspend fun numberOf(invoiceId: Long) = db.invoiceDao().getById(invoiceId)?.invoiceNumber ?: "Entwurf #$invoiceId"
+    private fun money(v: Double) = java.math.BigDecimal.valueOf(v).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',')
+    private val DE_DATE = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
     // --------------------------------------------------------- duplication
 
@@ -244,7 +280,9 @@ class InvoiceRepository(
             // Same payment term as the original, counted from the new date.
             firstDueDate = newDate.plusDays(source.invoice.paymentTermsDays.toLong()),
             isImported = false, importedGrossTotal = null, attachmentPath = null,
-            numberSeries = "", customerNumber = null, cancelsInvoiceId = null
+            numberSeries = "", customerNumber = null, cancelsInvoiceId = null,
+            customerSnapshotJson = null, issuerSnapshotJson = null, attributeSnapshotJson = null,
+            issuedPdfSha256 = null, issuedXmlSha256 = null, issuedEInvoice = false
         )
         // A Stornorechnung has negative quantities; its copy is meant as a normal invoice again.
         val copiedLines = source.lineItems.map { it.copy(id = 0, invoiceId = 0, quantity = if (source.invoice.isStornoInvoice) -it.quantity else it.quantity) }

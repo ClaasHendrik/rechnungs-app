@@ -41,6 +41,9 @@ object ExportLog {
                 val body = listOf(now.format(ts), clean(action), clean(detail), content?.let { sha256(it) } ?: "-").joinToString(SEP)
                 val chain = sha256((prev + SEP + body).toByteArray(Charsets.UTF_8)).take(16)
                 f.appendText(body + SEP + chain + "\n", Charsets.UTF_8)
+                // 727 (review H5): the newest chain value is kept a second time, outside the log file, so cutting
+                // off the last lines is noticed ([missingTail]).
+                context.getSharedPreferences(HEAD_PREFS, Context.MODE_PRIVATE).edit().putString(HEAD_KEY, chain).apply()
             }
         }
     }
@@ -55,6 +58,18 @@ object ExportLog {
 
     fun entries(context: Context): List<Entry> =
         file(context).takeIf { it.exists() }?.readLines(Charsets.UTF_8)?.filter { it.isNotBlank() }?.mapNotNull { parse(it) }.orEmpty()
+
+    private const val HEAD_PREFS = "export_log"
+    private const val HEAD_KEY = "head"
+
+    /**
+     * 727 (review H5): true when the newest entry this app wrote is no longer in the file – the end of the log was cut
+     * off (or the file replaced). False when nothing was recorded on this installation yet.
+     */
+    fun missingTail(context: Context): Boolean {
+        val head = context.getSharedPreferences(HEAD_PREFS, Context.MODE_PRIVATE).getString(HEAD_KEY, null) ?: return false
+        return entries(context).lastOrNull()?.chain != head
+    }
 
     /** Null when the chain is intact, otherwise the 1-based number of the first line that does not fit. */
     fun verify(context: Context): Int? {

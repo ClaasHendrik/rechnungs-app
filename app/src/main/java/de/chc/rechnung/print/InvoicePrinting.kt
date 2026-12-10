@@ -70,7 +70,33 @@ class InvoicePrintDocumentAdapter(
     }
 }
 
+/** 727: prints finished PDF bytes (an archived invoice) unchanged. */
+class BytesPrintDocumentAdapter(private val jobName: String, private val bytes: ByteArray) : PrintDocumentAdapter() {
+    override fun onLayout(oldAttributes: PrintAttributes?, newAttributes: PrintAttributes, cancellationSignal: CancellationSignal?,
+                          callback: LayoutResultCallback, extras: android.os.Bundle?) {
+        if (cancellationSignal?.isCanceled == true) { callback.onLayoutCancelled(); return }
+        callback.onLayoutFinished(PrintDocumentInfo.Builder("$jobName.pdf").setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(), oldAttributes != newAttributes)
+    }
+
+    override fun onWrite(pages: Array<out PageRange>, destination: ParcelFileDescriptor, cancellationSignal: CancellationSignal?, callback: WriteResultCallback) {
+        try {
+            FileOutputStream(destination.fileDescriptor).use { it.write(bytes) }
+            callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+        } catch (e: Exception) {
+            callback.onWriteFailed(e.message)
+        }
+    }
+}
+
 object InvoicePrinting {
+
+    fun printBytes(context: Context, jobName: String, bytes: ByteArray) {
+        de.chc.rechnung.domain.ExportLog.record(context, "Drucken (Archivfassung)", jobName, bytes)
+        val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
+        val attributes = PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+            .setMinMargins(PrintAttributes.Margins(0, 0, 0, 0)).build()
+        printManager.print(jobName, BytesPrintDocumentAdapter(jobName, bytes), attributes)
+    }
 
     fun print(context: Context, jobName: String, template: InvoiceTemplate, buildDocument: () -> PdfDocument) {
         de.chc.rechnung.domain.ExportLog.record(context, "Drucken", jobName)

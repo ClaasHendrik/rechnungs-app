@@ -104,7 +104,10 @@ fun SettingsScreen(
             if (toSave.noHouseNumber && toSave.houseNumber.isBlank())
                 checkState.logExplicit("houseNumber", "Hausnummer", de.chc.rechnung.domain.testing.TestLog.Outcome.EXPLICIT_NONE)
             // A changed number series starts its own count (the stored counter belonged to the old series).
-            if (toSave.numberSeriesCode != settings.numberSeriesCode) app.settingsRepository.resetCounter()
+            if (toSave.numberSeriesCode != settings.numberSeriesCode) {
+                app.settingsRepository.resetCounter()
+                de.chc.rechnung.domain.ExportLog.record(app, "Nummernkreis geändert", "„${settings.numberSeriesCode.ifBlank { "Hauptgerät" }}“ → „${toSave.numberSeriesCode.ifBlank { "Hauptgerät" }}“")
+            }
             // Number formats are owned by their own screen (locked, triple confirmation) – never overwritten from this form.
             val latest = app.settingsRepository.settingsFlow.first()
             app.settingsRepository.save(toSave.copy(phone = V.internationalPhone(toSave.phone, toSave.country),

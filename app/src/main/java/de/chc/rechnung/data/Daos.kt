@@ -103,6 +103,17 @@ interface InvoiceDao {
     @Query("UPDATE invoices SET internalNote = :note WHERE id = :id")
     suspend fun setInternalNote(id: Long, note: String)
 
+    /** 727 (H1): records the archived copy once; a second call changes nothing (write-once, see GobdGuards). */
+    @Query("UPDATE invoices SET issuedPdfSha256 = :pdf, issuedXmlSha256 = :xml, issuedEInvoice = :eInvoice WHERE id = :id AND issuedPdfSha256 IS NULL")
+    suspend fun setIssued(id: Long, pdf: String, xml: String?, eInvoice: Boolean): Int
+
+    /** 727 (H1): issued invoices of this app without an archived copy yet (issued before 727). */
+    @Query("SELECT id FROM invoices WHERE status <> 'DRAFT' AND isImported = 0 AND invoiceNumber IS NOT NULL AND issuedPdfSha256 IS NULL ORDER BY id")
+    suspend fun idsWithoutArchive(): List<Long>
+
+    @Query("UPDATE invoices SET status = :status WHERE id = :id")
+    suspend fun setStatus(id: Long, status: InvoiceStatus)
+
 
     @Query("SELECT * FROM invoices ORDER BY invoiceDate DESC, COALESCE(invoiceYear, 0) DESC, COALESCE(invoiceSeq, 0) DESC, id DESC")
     fun observeAll(): Flow<List<Invoice>>

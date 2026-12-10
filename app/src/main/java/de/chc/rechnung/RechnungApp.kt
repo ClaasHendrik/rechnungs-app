@@ -33,7 +33,12 @@ class RechnungApp : Application() {
     /** Not cached here: a backup restore closes and replaces the database (see AppDatabase.closeAndReset). */
     val database: AppDatabase get() = AppDatabase.getInstance(this)
     val settingsRepository: BusinessSettingsRepository by lazy { BusinessSettingsRepository(this) }
-    val invoiceRepository: InvoiceRepository get() = InvoiceRepository(database, settingsRepository) { de.chc.rechnung.domain.backup.BackupScheduler.afterInvoiceFinalized(this) }
+    val invoiceRepository: InvoiceRepository get() = InvoiceRepository(
+        database, settingsRepository,
+        onFinalized = { de.chc.rechnung.domain.backup.BackupScheduler.afterInvoiceFinalized(this) },
+        onIssued = { id -> de.chc.rechnung.domain.IssuedArchive.ensure(this, id) },
+        log = { action, detail -> de.chc.rechnung.domain.ExportLog.record(this, action, detail) }
+    )
     val orderRepository: OrderRepository get() = OrderRepository(database, InvoiceFromOrderCreator(invoiceRepository), de.chc.rechnung.domain.InvoiceDraftDiscarder(invoiceRepository, database))
     val offerRepository: OfferRepository get() = OfferRepository(database, settingsRepository, InvoiceFromOfferCreator(invoiceRepository))
 }

@@ -1735,3 +1735,45 @@ before „Unterwegs/Geliefert“, C remove nav dots – all as recommended.
 - Full suite on 726: 247 tests, 2 failed only inside the full run, both pass alone: StevenLieferzonen (second time in
   a full run → now also scrolls to the zone it photographs) and R096Datenschutz (30 s wait timeout, first time; not
   changed, watch it).
+
+## 10.12.2026 — Build 727 (0.9.13): GoBD hardening after the external review (Claas: "go" for 727)
+
+Source: `CHC-KON-Review-Build726-261210-v1.md` (external code review, not in the repo). Findings taken up:
+- **H1 archive of issued documents:** on finalize/storno the PDF and XML are written once to `filesDir/issued/<id>.pdf|.xml`
+  (`domain/IssuedArchive.kt`); their SHA-256 go write-once into `invoices.issuedPdfSha256/issuedXmlSha256` (+
+  `issuedEInvoice`). `EInvoiceExport.pdfFor/xmlFor` serve the archive for issued invoices and verify the hash; a missing
+  or altered copy is logged („Archivkopie fehlt“), the user sees a notice and gets a live render. Pre-727 invoices are
+  archived once at startup („nachträglich archiviert“ — honest: that copy reflects the template *at that time*, not at
+  issue). Printing uses the archived bytes, except overlay (pre-printed paper) templates, which still print live.
+  `filesDir/issued` is in every backup automatically. Robolectric cannot write real PDFs, so `IssuedArchive.pdfRenderer`
+  is a test seam.
+- **H2 payment reversal:** `deletePayment` is gone. `reversePayment(payment, reason)` writes a negative counter-entry
+  (`payments.reversesPaymentId`), only once, never for a reversal; logged.
+- **H3 one storno rule:** tax-advisor summary counts every chosen invoice in its own period — the cancelled original
+  where it was issued, the storno (negative) where it was issued. New summary rows; readme line. **Changes exported
+  totals vs. ≤726** where an original and its storno fall into different periods.
+- **H4 backup fails closed:** an unreadable backup password no longer falls back to an in-memory key (only in
+  Robolectric). The run writes a local unencrypted copy only, records an error, logs „Datensicherung angehalten“.
+- **H5 database guards:** SQLite BEFORE triggers (`data/GobdGuards.kt`) on invoices/lines/payments of non-draft,
+  non-imported invoices abort with "GoBD: …". Allowed: FINALIZED→CANCELLED, internal note (+stamps), archive hashes
+  NULL→value, a line's `sourceProductId`→NULL. Installed in onCreate/onOpen with the change stamps. Übungsdaten löschen
+  lifts them inside its transaction (`withoutGuards`). Fuller log: abgeschlossen, storniert, Zahlung erfasst/storniert,
+  archiviert, Nummernkreis geändert/beibehalten, Drucken (Archivfassung).
+- **M1 (partial):** triggers in the main schema that are not ours are dropped on every open (a tampered backup can't
+  plant one). Atomic restore itself is still open.
+- **M2:** restore keeps the device's number series; a foreign series is reset and logged.
+- **M4:** incoming files only via content://, max 20 MB, parsed first, then „E-Rechnung übernehmen?“.
+- **M5:** XML with DOCTYPE/ENTITY (also UTF-16) is rejected before parsing.
+- **M9:** finalize sets `performanceDate` to today when empty and the dialog shows it; invoice from an order uses
+  geliefert/unterwegs date.
+- **ExportLog:** chain head mirrored in prefs; a missing tail is shown on the log screen.
+- **L1:** `fallbackToDestructiveMigrationOnDowngrade()` removed — an older APK over a newer DB now crashes instead of
+  wiping data.
+- **Schema 27 → 28** (`MIGRATION_27_28`: 3 invoice columns, `payments.reversesPaymentId`). Backup format unchanged
+  (new columns travel with the DB; archive files with filesDir). No settings change.
+- **Known gaps (honest):** overlay printing still live; tax rates still in code; template lock not built (the archive
+  makes it unnecessary for re-issue); cloud backup without password: policy question open; the log hash is not keyed
+  (anyone with root can rewrite the whole chain + prefs head); M3, M6, M7, M8, M10, M11, L2–L8 not done.
+- **Not done, needs Claas:** C1 — the repo is public and `app/src/loechner/assets/preset/kunden.csv` (real customers)
+  is in its history. Make the repo private now; history rewrite only with Claas's explicit go (and after the lawyer).
+- **Not tested on a real device.**

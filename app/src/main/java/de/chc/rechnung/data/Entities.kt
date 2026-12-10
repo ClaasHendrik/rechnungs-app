@@ -259,7 +259,17 @@ data class Invoice(
     // Change stamps of [internalNote] – maintained by SQLite triggers (data/ChangeStamps.kt).
     @ColumnInfo(defaultValue = "0") val internalNoteRev: Int = 0,
     @ColumnInfo(defaultValue = "0") val internalNoteChangedAt: Long = 0,
-    @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = ""
+    @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = "",
+    /**
+     * 727 (schema 28, review H1): SHA-256 of the PDF / XML e-invoice as issued, stored once in
+     * `filesDir/issued/` (see [de.chc.rechnung.domain.IssuedArchive]). Every reprint, share and export serves
+     * that file. Null for drafts, imported invoices and (until archived) invoices issued before 727.
+     * Write-once: the GoBD triggers reject any change once set (see [GobdGuards]).
+     */
+    val issuedPdfSha256: String? = null,
+    val issuedXmlSha256: String? = null,
+    /** True when the archived PDF is a ZUGFeRD e-invoice (XML embedded). */
+    @ColumnInfo(defaultValue = "0") val issuedEInvoice: Boolean = false
 ) {
     val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
 }
@@ -310,7 +320,12 @@ data class Payment(
     val invoiceId: Long,
     val amount: Double,
     val date: LocalDate = LocalDate.now(),
-    val note: String = ""
+    val note: String = "",
+    /**
+     * 727 (schema 28, review H2): payments are never deleted. A mistaken payment is reversed by a second row
+     * with the negative amount and this field pointing at the original; the reason is in [note].
+     */
+    val reversesPaymentId: Long? = null
 )
 
 /**

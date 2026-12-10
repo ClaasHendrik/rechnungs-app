@@ -47,16 +47,22 @@ class BackupConfig(context: Context) {
      * while it sits on this device; it is unrelated to the PBKDF2-derived key that
      * encrypts the backup *files* themselves (see BackupArchive).
      */
+    /**
+     * 727 (review H4): a password was set but can no longer be read (lost Keystore key). Backups then **fail closed**:
+     * nothing is written to the external target until the user sets the password again (see BackupService.run).
+     */
+    val passwordUnreadable: Boolean
+        get() = prefs.getString("password_enc", null)?.let { runCatching { BackupPasswordCrypto.decrypt(it) }.isFailure } ?: false
+
     var password: String?
         get() {
             prefs.getString("password_enc", null)?.let {
                 // A corrupted/lost Keystore key is extremely rare on a real device (the
                 // SharedPreferences file itself is excluded from any OS-level device backup,
                 // see the class doc), but decrypt() must never crash this read - it runs
-                // inside plain Composable property reads with no try/catch around them. If it
-                // ever happens, the next automatic backup is written unencrypted and the
-                // existing "nicht verschlüsselt" warning on this screen tells the user to
-                // reset the password - safer than the whole settings screen crashing.
+                // inside plain Composable property reads with no try/catch around them. 727 (H4):
+                // BackupService checks [passwordUnreadable] first and writes nothing to the
+                // external target in that case (fail closed).
                 return try { BackupPasswordCrypto.decrypt(it) } catch (e: Exception) { null }
             }
             // Migration: versions before the pre-launch audit stored the password in plain
@@ -164,6 +170,10 @@ private object BackupPasswordCrypto {
     // encrypt()/decrypt() still round-trip correctly there without touching real Keystore APIs.
     private val fallbackKey: SecretKey by lazy { KeyGenerator.getInstance("AES").apply { init(256) }.generateKey() }
 
+    // 727 (review H4): the in-memory key only in the Robolectric test runtime. On a device a Keystore failure is an
+    // error (setting the password fails visibly) instead of a key that is lost when the process ends.
+    private val isTestRuntime: Boolean get() = android.os.Build.FINGERPRINT == "robolectric"
+
     private fun secretKey(): SecretKey = try {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (keyStore.getKey(KEY_ALIAS, null) as? SecretKey) ?: run {
@@ -178,7 +188,7 @@ private object BackupPasswordCrypto {
             generator.generateKey()
         }
     } catch (e: Exception) {
-        fallbackKey
+        if (isTestRuntime) fallbackKey else throw e
     }
 
     fun encrypt(plain: String): String {

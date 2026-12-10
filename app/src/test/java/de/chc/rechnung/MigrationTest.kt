@@ -241,4 +241,10 @@ class MigrationTest {
             c.moveToNext(); assertEquals("", c.getString(1))
         }
     }
+
+    @Test fun migrate27To28() {
+        helper.createDatabase("m19.db", 27).apply { close() }
+        val db = helper.runMigrationsAndValidate("m19.db", 28, true, de.chc.rechnung.data.MIGRATION_27_28)
+        db.query("SELECT COUNT(issuedPdfSha256), COUNT(reversesPaymentId) FROM invoices, payments").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
 }

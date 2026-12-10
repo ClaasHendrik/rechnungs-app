@@ -19,9 +19,25 @@ import java.io.ByteArrayOutputStream
 object EInvoiceExport {
 
     /** The pure XML e-invoice (XRechnung with Leitweg-ID, otherwise EN 16931), 0.9.1. Null for drafts/imports. */
-    data class XmlResult(val data: InvoiceRenderData, val xml: String, val fileBaseName: String, val profile: ZugferdXml.Profile)
+    data class XmlResult(val data: InvoiceRenderData, val xml: String, val fileBaseName: String, val profile: ZugferdXml.Profile, val archiveProblem: String? = null)
 
+    /**
+     * 727 (H1): for an issued invoice the archived XML ([de.chc.rechnung.domain.IssuedArchive]); if that copy is missing
+     * or altered, a fresh one with [XmlResult.archiveProblem] set (the caller tells the user).
+     */
     suspend fun xmlFor(app: RechnungApp, invoiceId: Long): XmlResult? {
+        val live = renderXml(app, invoiceId) ?: return null
+        val inv = de.chc.rechnung.domain.IssuedArchive.ensure(app, invoiceId) ?: return live
+        val archived = de.chc.rechnung.domain.IssuedArchive.readXml(app, inv)
+        if (archived != null) return live.copy(xml = String(archived, Charsets.UTF_8))
+        de.chc.rechnung.domain.ExportLog.record(app, "Archivkopie fehlt", "${inv.invoiceNumber} (XML) – neu erzeugt")
+        return live.copy(archiveProblem = ARCHIVE_PROBLEM)
+    }
+
+    const val ARCHIVE_PROBLEM = "Die archivierte Fassung dieser Rechnung fehlt oder wurde verändert. Es wurde eine neue Fassung erzeugt – bitte prüfen."
+
+    /** The XML as the current code builds it (live). Used once, at issue time, and as fallback. */
+    suspend fun renderXml(app: RechnungApp, invoiceId: Long): XmlResult? {
         val (_, data) = InvoiceRenderDataLoader.load(app, invoiceId) ?: return null
         val inv = app.database.invoiceDao().getById(invoiceId) ?: return null
         if (data.isDraft || inv.isImported || inv.invoiceNumber == null || inv.status == InvoiceStatus.DRAFT) return null
@@ -39,9 +55,24 @@ object EInvoiceExport {
         )
     }
 
-    data class Result(val data: InvoiceRenderData, val bytes: ByteArray, val isEInvoice: Boolean, val eInvoiceError: String? = null)
+    data class Result(val data: InvoiceRenderData, val bytes: ByteArray, val isEInvoice: Boolean, val eInvoiceError: String? = null, val archiveProblem: String? = null)
 
+    /**
+     * The PDF that leaves the device. 727 (H1): an issued invoice is served from its archived copy, never re-rendered;
+     * drafts are rendered live. If the archived copy is missing or altered, a fresh PDF with [Result.archiveProblem].
+     */
     suspend fun pdfFor(app: RechnungApp, invoiceId: Long): Result? {
+        val inv = de.chc.rechnung.domain.IssuedArchive.ensure(app, invoiceId)
+        if (inv == null || !de.chc.rechnung.domain.IssuedArchive.isIssued(inv)) return renderPdf(app, invoiceId)
+        val (_, data) = InvoiceRenderDataLoader.load(app, invoiceId) ?: return null
+        val archived = de.chc.rechnung.domain.IssuedArchive.readPdf(app, inv)
+        if (archived != null) return Result(data, archived, inv.issuedEInvoice)
+        de.chc.rechnung.domain.ExportLog.record(app, "Archivkopie fehlt", "${inv.invoiceNumber} (PDF) – neu erzeugt")
+        return de.chc.rechnung.domain.IssuedArchive.pdfRenderer(app, invoiceId)?.copy(archiveProblem = ARCHIVE_PROBLEM)
+    }
+
+    /** The PDF as the current code renders it (live). Used once, at issue time, for drafts, and as fallback. */
+    suspend fun renderPdf(app: RechnungApp, invoiceId: Long): Result? {
         val (template, data) = InvoiceRenderDataLoader.load(app, invoiceId) ?: return null
         val doc = InvoicePdfRenderer.render(InvoiceRenderDataLoader.pdfTemplate(app, template), data)
         val plain = try { ByteArrayOutputStream().also { doc.writeTo(it) }.toByteArray() } finally { doc.close() }

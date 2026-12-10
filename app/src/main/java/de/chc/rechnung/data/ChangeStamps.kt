@@ -36,10 +36,13 @@ object ChangeStamps {
     }
 
     fun callback(context: Context) = object : RoomDatabase.Callback() {
-        override fun onCreate(db: SupportSQLiteDatabase) = createTriggers(db)
+        override fun onCreate(db: SupportSQLiteDatabase) { createTriggers(db); GobdGuards.create(db) }
         override fun onOpen(db: SupportSQLiteDatabase) {
+            // 727: a restored database may not carry foreign triggers (review M1); then (re)create ours.
+            GobdGuards.dropForeignTriggers(db)
             // Also repairs a database restored from a backup made before the triggers existed.
             createTriggers(db)
+            GobdGuards.create(db)
             db.execSQL("INSERT OR REPLACE INTO device_info (id, deviceId, writingAs) VALUES (1, ?, NULL)", arrayOf<Any>(deviceId(context)))
         }
     }

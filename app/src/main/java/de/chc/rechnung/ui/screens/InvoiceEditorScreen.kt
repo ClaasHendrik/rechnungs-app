@@ -539,6 +539,14 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             "${LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))} (heute). " +
                             "Danach kann sie nicht mehr geändert werden – Korrekturen nur per Storno."
                     )
+                    // 727 (review M9, § 14 Abs. 4 Nr. 6 UStG): the date of supply is shown for an explicit check – it is
+                    // often not today (delivery last week, invoice today).
+                    Text(
+                        "Leistungsdatum: ${performanceDate.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))}" +
+                            (if (performanceDate == LocalDate.now()) " (heute)" else "") +
+                            " – stimmt das? Sonst bitte oben ändern.",
+                        fontWeight = FontWeight.Bold
+                    )
                     if (needsNumber) {
                         Text("${customer?.name} hat noch keine Kundennummer. Sie wird jetzt beim Kunden gespeichert:", fontWeight = FontWeight.Bold)
                         OutlinedTextField(

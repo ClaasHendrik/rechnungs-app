@@ -171,8 +171,14 @@ object TaxAdvisorExport {
             }
     }
 
+    /**
+     * 727 (review H3): one rule for cancellations in every report, the same as DATEV, the § 19 counter and Home: an
+     * issued invoice always counts in the period of its own date – also after it was cancelled – and its
+     * Stornorechnung counts with the negative amount in the period of *its* date. A Storno in a later year therefore
+     * never changes a period that was already reported.
+     */
     fun summaryCsv(bundles: List<InvoiceBundle>, allBundles: List<InvoiceBundle>, period: Period, settings: BusinessSettings, excluded: Int): String = buildString {
-        val active = bundles.filter { it.invoice.status != InvoiceStatus.CANCELLED }
+        val active = bundles
         fun sumNet(r: TaxRateType) = active.filter { !it.invoice.kleinunternehmerAtIssue && !it.invoice.isImported }.fold(BigDecimal.ZERO) { a, b -> a + (split(b).net[r] ?: BigDecimal.ZERO) }
         fun sumTax(r: TaxRateType) = active.filter { !it.invoice.kleinunternehmerAtIssue && !it.invoice.isImported }.fold(BigDecimal.ZERO) { a, b -> a + (split(b).tax[r] ?: BigDecimal.ZERO) }
         val ku = active.filter { it.invoice.kleinunternehmerAtIssue && !it.invoice.isImported }.fold(BigDecimal.ZERO) { a, b -> a + TaxCalculator.totalsFor(b.invoice, b.items).grossTotal }
@@ -185,8 +191,9 @@ object TaxAdvisorExport {
         append(row("Steuernummer", text(settings.taxNumber)))
         append(row("Zeitraum", "${date(period.from)} – ${date(period.to)}"))
         append(row("Erstellt am", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))))
-        append(row("Rechnungen (ohne Stornos)", active.size.toString()))
-        append(row("Davon storniert (nicht summiert)", (bundles.size - active.size).toString()))
+        append(row("Rechnungen", active.count { !it.invoice.isStornoInvoice }.toString()))
+        append(row("Davon später storniert (im Zeitraum mitgezählt)", active.count { !it.invoice.isStornoInvoice && it.invoice.status == InvoiceStatus.CANCELLED }.toString()))
+        append(row("Stornorechnungen (negativ mitgezählt)", active.count { it.invoice.isStornoInvoice }.toString()))
         if (excluded > 0) append(row("Nicht enthalten: als nicht steuerrelevant markiert", excluded.toString()))
         append(row("Netto 19 %", num(sumNet(TaxRateType.STANDARD))))
         append(row("USt 19 %", num(sumTax(TaxRateType.STANDARD))))
@@ -210,6 +217,7 @@ object TaxAdvisorExport {
         appendLine("- Positionen.csv: alle Rechnungspositionen.")
         appendLine("- Zahlungen.csv: alle Zahlungseingänge mit Zahlungsdatum im Zeitraum (auch zu älteren Rechnungen).")
         appendLine("- Zusammenfassung.csv: Summen.")
+        appendLine("  Stornos: Eine Rechnung zählt immer im Zeitraum ihres Rechnungsdatums, auch wenn sie später storniert wurde. Die Stornorechnung zählt mit negativem Betrag im Zeitraum ihres eigenen Datums – wie in den DATEV-Dateien.")
         if (options.includePdfs) appendLine("- PDF/: jede Rechnung als PDF; PDF/Importiert: Scans von Altrechnungen, die nachträglich erfasst wurden.")
         appendLine("- Belege/ und Belege.csv (falls vorhanden): Ausgabenbelege (Foto/PDF) mit Datum, Lieferant, Kategorie, Steuersatz, Brutto/Netto/Vorsteuer und Zahlungsweg. Die Papieroriginale bewahrt der Betrieb auf.")
         appendLine("- Kontoauszuege/ (falls vorhanden): Kontoauszüge der Monate im Zeitraum.")
@@ -268,7 +276,7 @@ object TaxAdvisorExport {
 
     fun summarize(all: List<InvoiceBundle>, period: Period, options: Options): Summary {
         val (chosen, excluded) = select(all, period, options)
-        val active = chosen.filter { it.invoice.status != InvoiceStatus.CANCELLED }
+        val active = chosen // 727 (H3): see summaryCsv
         val gross = active.fold(BigDecimal.ZERO) { a, b -> a + TaxCalculator.totalsFor(b.invoice, b.items).grossTotal }
         val payments = all.filter { it.invoice.status != InvoiceStatus.DRAFT }.flatMap { it.payments }.count { !it.date.isBefore(period.from) && !it.date.isAfter(period.to) }
         return Summary(chosen.size, excluded, money(gross), payments)

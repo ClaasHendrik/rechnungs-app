@@ -305,7 +305,7 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
             PaymentsCard(
                 totals = totals, status = status, payments = payments,
                 onAddPayment = { showAddPayment = true },
-                onDeletePayment = { p -> scope.launch { app.invoiceRepository.deletePayment(p) } }
+                onReversePayment = { p, reason -> scope.launch { runCatching { app.invoiceRepository.reversePayment(p, reason) } } }
             )
         }
     }

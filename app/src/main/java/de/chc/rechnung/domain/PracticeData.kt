@@ -63,6 +63,9 @@ object PracticeData {
         var deletedCustomers = 0
         var deletedProducts = 0
         db.withTransaction {
+          // 727: the GoBD triggers forbid deleting issued invoices – practice data before the first real invoice is the
+          // one deliberate exception (checked above), so they are lifted for this transaction only.
+          de.chc.rechnung.data.GobdGuards.withoutGuards(db.openHelper.writableDatabase) {
             val invoices = db.invoiceDao().getAll().filter { !it.isImported }
             // Stornorechnungen first (nothing references them), then the rest; line items and payments cascade.
             invoices.sortedByDescending { it.isStornoInvoice }.forEach { db.invoiceDao().delete(it); deletedInvoices++ }
@@ -74,7 +77,9 @@ object PracticeData {
             // F6 (0.9.10): practice products. Line items keep their own copy of name/price and
             // reference the product with ON DELETE SET NULL, so remaining orders stay intact.
             db.productDao().getAll().filter { isTestCustomer(it.name) }.forEach { db.productDao().delete(it); deletedProducts++ }
+          }
         }
+        runCatching { java.io.File(app.filesDir, IssuedArchive.DIR).deleteRecursively() }
         // 0.9.6: practice receipts (supplier starting with "TEST") go too, with their photos.
         db.expenseDao().getAll().filter { isTestCustomer(it.supplier) }.forEach { de.chc.rechnung.belege.Belege.deleteExpense(app, it.id, force = true) }
         app.settingsRepository.resetCounter()

@@ -8,6 +8,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Modifier
@@ -102,24 +104,75 @@ internal fun RechnungAppRoot() {
     // 0.9.4: a PDF/XML opened or shared from another app goes into "Empfangene E-Rechnungen".
     val incoming by IncomingFiles.uri.collectAsState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    // 727 (review M4): an incoming file is shown first and only saved after "Speichern" – no app on the device can plant
+    // a supplier invoice in the books unnoticed. Only content:// links (no file://), at most 20 MB (review L6).
+    var pendingIncoming by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<IncomingFiles.Pending?>(null) }
+    val incomingScope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(incoming) {
         val uri = incoming ?: return@LaunchedEffect
         IncomingFiles.uri.value = null
+        if (uri.scheme != android.content.ContentResolver.SCHEME_CONTENT) {
+            android.widget.Toast.makeText(ctx, "Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.", android.widget.Toast.LENGTH_LONG).show()
+            return@LaunchedEffect
+        }
         val (bytes, name) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val b = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+            val size = runCatching {
+                ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)
+                    ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+            }.getOrNull()
+            val b = if (size != null && size > IncomingFiles.MAX_BYTES) null
+                else runCatching { ctx.contentResolver.openInputStream(uri)?.use { IncomingFiles.readCapped(it) } }.getOrNull()
             val n = runCatching {
                 ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
                     ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
             }.getOrNull().orEmpty()
             b to n
         }
-        val message = if (bytes == null) "Die Datei konnte nicht gelesen werden." else
-            when (val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { de.chc.rechnung.domain.ReceivedInvoices.add(app, bytes, name) }) {
-                is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Added -> { navController.navigate(Screen.ReceivedInvoice.withId(r.id)); "E-Rechnung gespeichert." }
-                is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Duplicate -> { navController.navigate(Screen.ReceivedInvoice.withId(r.existingId)); "Diese Rechnung ist schon gespeichert." }
-                is de.chc.rechnung.domain.ReceivedInvoices.AddResult.NotAnEInvoice -> r.reason
+        if (bytes == null) {
+            android.widget.Toast.makeText(ctx, "Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).", android.widget.Toast.LENGTH_LONG).show()
+            return@LaunchedEffect
+        }
+        val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { de.chc.rechnung.einvoice.EInvoiceReader.read(bytes) }
+        }
+        parsed.fold(
+            onSuccess = { pendingIncoming = IncomingFiles.Pending(bytes, name, it) },
+            onFailure = { e ->
+                val msg = (e as? de.chc.rechnung.einvoice.EInvoiceReader.NotAnEInvoice)?.message ?: "Die Datei konnte nicht gelesen werden."
+                android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
             }
-        android.widget.Toast.makeText(ctx, message, android.widget.Toast.LENGTH_LONG).show()
+        )
+    }
+    pendingIncoming?.let { p ->
+        val inv = p.invoice
+        de.chc.rechnung.ui.components.AlertDialog(
+            onDismissRequest = { pendingIncoming = null },
+            title = { androidx.compose.material3.Text("E-Rechnung übernehmen?") },
+            text = {
+                androidx.compose.material3.Text(
+                    "Von: ${inv.seller.name.ifBlank { "unbekannt" }}\n" +
+                        "Rechnungsnummer: ${inv.number.ifBlank { "–" }}\n" +
+                        "Datum: ${inv.issueDate?.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")) ?: "–"}\n" +
+                        "Betrag: ${(inv.duePayable ?: inv.grandTotal)?.let { it.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',') + " " + inv.currency.ifBlank { "EUR" } } ?: "–"}\n" +
+                        "Datei: ${p.name.ifBlank { "ohne Namen" }}\n\n" +
+                        "Speichern Sie die Rechnung nur, wenn Sie sie erwartet haben. Sie wird dann aufbewahrt und beim Export an den Steuerberater mitgegeben."
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    pendingIncoming = null
+                    incomingScope.launch {
+                        val message = when (val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { de.chc.rechnung.domain.ReceivedInvoices.add(app, p.bytes, p.name) }) {
+                            is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Added -> { navController.navigate(Screen.ReceivedInvoice.withId(r.id)); "E-Rechnung gespeichert." }
+                            is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Duplicate -> { navController.navigate(Screen.ReceivedInvoice.withId(r.existingId)); "Diese Rechnung ist schon gespeichert." }
+                            is de.chc.rechnung.domain.ReceivedInvoices.AddResult.NotAnEInvoice -> r.reason
+                        }
+                        android.widget.Toast.makeText(ctx, message, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }) { androidx.compose.material3.Text("Speichern") }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingIncoming = null }) { androidx.compose.material3.Text("Verwerfen") } }
+        )
     }
     val tablet = isTablet()
     val landscape = isLandscape()
@@ -132,6 +185,8 @@ internal fun RechnungAppRoot() {
         de.chc.rechnung.domain.PriceMatrixGroups.ensureBrennholz(app.database)
         de.chc.rechnung.domain.Lieferzonen.migrateOnce(app)
         de.chc.rechnung.domain.PriceMatrix.syncAll(app.database)
+        // 727 (review H1): invoices issued before 727 get their archived copy once. Not in Robolectric tests (they archive at finalize).
+        if (android.os.Build.FINGERPRINT != "robolectric") kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { de.chc.rechnung.domain.IssuedArchive.archiveMissing(app) }
     }
     val listWidth = if (landscape) 400.dp else 320.dp
     // Lowest-priority Esc: one step back within the app (screens/panes registered later win).
@@ -611,6 +666,27 @@ private fun Bundle.getIdArg(): Long {
 
 /** Files handed to the app by other apps ("Öffnen mit", "Teilen"), picked up by [RechnungAppRoot]. */
 internal object IncomingFiles {
+    /** 727 (review L6): incoming files above this size are refused instead of read into memory. */
+    const val MAX_BYTES = 20L * 1024 * 1024
+
+    /** A parsed incoming file waiting for "Speichern / Verwerfen" (review M4). */
+    class Pending(val bytes: ByteArray, val name: String, val invoice: de.chc.rechnung.einvoice.EInvoiceReader.Invoice)
+
+    /** Reads at most [MAX_BYTES]; null if the stream is longer. */
+    fun readCapped(input: java.io.InputStream): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(64 * 1024)
+        var total = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            total += n
+            if (total > MAX_BYTES) return null
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+
     val uri = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)
 
     fun offer(intent: android.content.Intent?) {

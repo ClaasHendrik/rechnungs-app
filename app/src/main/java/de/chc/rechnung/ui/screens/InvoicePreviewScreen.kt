@@ -112,6 +112,16 @@ fun InvoicePreviewScreen(
     fun print() {
         scope.launch {
             val (template, data) = buildRenderData() ?: return@launch
+            // 727 (review H1): an issued invoice on plain paper is printed from its archived copy. Printing onto a
+            // pre-printed paper form (overlay) can only place the fields, so that mode keeps drawing them.
+            if (!data.isDraft && template.mode != de.chc.rechnung.data.TemplateMode.OVERLAY_ON_BLANK) {
+                val result = de.chc.rechnung.einvoice.EInvoiceExport.pdfFor(app, invoiceId)
+                if (result != null) {
+                    result.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
+                    InvoicePrinting.printBytes(context, data.fileBaseName, result.bytes)
+                    return@launch
+                }
+            }
             InvoicePrinting.print(context, data.fileBaseName, template) {
                 InvoicePdfRenderer.render(template, data)
             }
@@ -124,6 +134,7 @@ fun InvoicePreviewScreen(
         // 0.9.0: issued invoices leave the device as ZUGFeRD e-invoices (setting in Optionen → Betrieb).
         val result = de.chc.rechnung.einvoice.EInvoiceExport.pdfFor(app, invoiceId) ?: return null
         result.eInvoiceError?.let { snackbarHostState.showSnackbar("E-Rechnung konnte nicht erzeugt werden, es wird ein normales PDF verwendet ($it).") }
+        result.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
         return result.data to result.bytes
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.PRINT) { print() }
@@ -187,6 +198,7 @@ fun InvoicePreviewScreen(
                                     showMenu = false
                                     scope.launch {
                                         val r = de.chc.rechnung.einvoice.EInvoiceExport.xmlFor(app, invoiceId) ?: return@launch
+                                        r.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
                                         val uri = InvoicePrinting.exportXmlToUri(context, r.fileBaseName, r.xml)
                                         val intent = Intent(Intent.ACTION_SEND).apply {
                                             type = "application/xml"
@@ -204,6 +216,7 @@ fun InvoicePreviewScreen(
                                     showMenu = false
                                     scope.launch {
                                         val r = de.chc.rechnung.einvoice.EInvoiceExport.xmlFor(app, invoiceId) ?: return@launch
+                                        r.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
                                         runCatching { InvoicePrinting.saveXmlToDownloads(context, r.fileBaseName, r.xml) }
                                             .onSuccess { snackbarHostState.showSnackbar("Im Downloads-Ordner gespeichert: ${r.fileBaseName}.xml") }
                                             .onFailure { e -> snackbarHostState.showSnackbar("Speichern fehlgeschlagen: ${e.message}") }
@@ -274,7 +287,7 @@ fun InvoicePreviewScreen(
                             status = paymentStatus,
                             payments = payments,
                             onAddPayment = { showAddPaymentDialog = true },
-                            onDeletePayment = { p -> scope.launch { app.invoiceRepository.deletePayment(p) } },
+                            onReversePayment = { p, reason -> scope.launch { runCatching { app.invoiceRepository.reversePayment(p, reason) }.onFailure { e -> snackbarHostState.showSnackbar(e.message ?: "Storno nicht möglich") } } },
                             canAdd = loadedInvoice?.status == de.chc.rechnung.data.InvoiceStatus.FINALIZED
                         )
                     }
@@ -466,9 +479,29 @@ internal fun PaymentsCard(
     status: de.chc.rechnung.domain.PaymentStatus?,
     payments: List<Payment>,
     onAddPayment: () -> Unit,
-    onDeletePayment: (Payment) -> Unit,
+    onReversePayment: (Payment, String) -> Unit,
     canAdd: Boolean = true
 ) {
+    // 727 (review H2): a payment is never deleted, only reversed with a reason (negative counter-entry).
+    var reverseCandidate by remember { mutableStateOf<Payment?>(null) }
+    reverseCandidate?.let { p ->
+        var reason by remember(p.id) { mutableStateOf("") }
+        de.chc.rechnung.ui.components.AlertDialog(
+            onDismissRequest = { reverseCandidate = null },
+            title = { Text("Zahlung stornieren?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${eurFmt2.format(p.amount)} vom ${p.date.format(dateFmt2)}")
+                    Text("Die Zahlung bleibt sichtbar und wird durch eine Gegenbuchung mit gleichem Betrag aufgehoben. " +
+                        "So bleibt nachvollziehbar, was geändert wurde (GoBD).", style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Grund (z. B. doppelt erfasst)") },
+                        singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
+            },
+            confirmButton = { TextButton(enabled = reason.isNotBlank(), onClick = { onReversePayment(p, reason); reverseCandidate = null }) { Text("Stornieren") } },
+            dismissButton = { TextButton(onClick = { reverseCandidate = null }) { Text("Abbrechen") } }
+        )
+    }
     de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -506,13 +539,17 @@ internal fun PaymentsCard(
             }
             if (payments.isNotEmpty()) {
                 HorizontalDivider()
+                val reversedIds = payments.mapNotNull { it.reversesPaymentId }.toSet()
                 payments.forEach { p ->
+                    val reversed = p.id in reversedIds
+                    val isReversal = p.reversesPaymentId != null
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column {
-                            Text(eurFmt2.format(p.amount))
+                        Column(Modifier.weight(1f)) {
+                            Text(eurFmt2.format(p.amount) + when { reversed -> " · storniert"; isReversal -> " · Stornobuchung"; else -> "" },
+                                color = if (reversed || isReversal) MaterialTheme.colorScheme.onSurfaceVariant else androidx.compose.ui.graphics.Color.Unspecified)
                             Text("${p.date.format(dateFmt2)}${if (p.note.isNotBlank()) " · ${p.note}" else ""}", style = MaterialTheme.typography.bodySmall)
                         }
-                        IconButton(onClick = { onDeletePayment(p) }) { Icon(Icons.Filled.Delete, contentDescription = "Zahlung löschen") }
+                        if (!reversed && !isReversal) TextButton(onClick = { reverseCandidate = p }) { Text("Stornieren") }
                     }
                 }
             }

@@ -413,6 +413,11 @@ class BusinessSettingsRepository(private val context: Context) {
         }
     }
 
+    /** 727 (review M2): puts this device's number series back after a restore. */
+    suspend fun setNumberSeries(code: String) {
+        context.dataStore.edit { prefs -> prefs[Keys.numberSeriesCode] = code }
+    }
+
     /** Forgets the stored counter (after deleting the practice data, or when the device's number series changes). */
     suspend fun resetCounter() {
         context.dataStore.edit { prefs ->

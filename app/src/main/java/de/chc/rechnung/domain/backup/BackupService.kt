@@ -151,6 +151,19 @@ object BackupService {
                 config.recordUnchanged(now)
                 return@withLock RunResult.Unchanged
             }
+            // 727 (review H4): fail closed – a password that was set but cannot be read never leads to an
+            // unencrypted copy outside the device. The local copy (app-private, like the database itself) is kept.
+            if (config.passwordUnreadable) {
+                val name = fileName(encrypted = false, manual = manual)
+                val bytes = encode(contents, null)
+                verify(contents, bytes, null)?.let { problem -> throw IllegalStateException(problem) }
+                withContext(Dispatchers.IO) { saveLocal(app, name, bytes) }
+                val msg = "Das Backup-Passwort kann auf diesem Gerät nicht mehr gelesen werden. Auf das Sicherungsziel wurde deshalb nichts geschrieben " +
+                    "(keine unverschlüsselte Kopie außerhalb des Geräts). Lokale Kopie wurde gespeichert. Bitte unter Datensicherung das Passwort neu festlegen."
+                config.recordError(msg, now)
+                de.chc.rechnung.domain.ExportLog.record(app, "Datensicherung angehalten", "Passwort nicht lesbar – nur lokale Kopie $name")
+                return@withLock RunResult.Failed(msg)
+            }
             val password = config.password
             val name = fileName(encrypted = password != null, manual = manual)
             val bytes = encode(contents, password)
@@ -297,7 +310,18 @@ object BackupService {
             // happened on this device survives restoring an older (pre-go-live) backup.
             val (yearBefore, nextBefore) = app.settingsRepository.currentCounter()
             val wasLive = app.settingsRepository.isMarked(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG)
+            // 727 (review M2): the number series belongs to this device, like the device id – never taken from a backup.
+            // Otherwise a second device restoring the main device's backup would issue the main device's numbers twice.
+            val seriesBefore = app.settingsRepository.settingsFlow.first().numberSeriesCode
             app.settingsRepository.importRaw(JSONObject(contents.settingsJson))
+            val seriesInBackup = app.settingsRepository.settingsFlow.first().numberSeriesCode
+            if (seriesInBackup != seriesBefore) {
+                app.settingsRepository.setNumberSeries(seriesBefore)
+                // The backup's counter belongs to the other series: keep this device's own.
+                app.settingsRepository.resetCounter()
+                de.chc.rechnung.domain.ExportLog.record(app, "Nummernkreis beibehalten",
+                    "Sicherung stammt aus Nummernkreis „${seriesInBackup.ifBlank { "Hauptgerät" }}“, dieses Gerät bleibt bei „${seriesBefore.ifBlank { "Hauptgerät" }}“")
+            }
             if (yearBefore > 0) app.settingsRepository.ensureCounterAtLeast(yearBefore, nextBefore)
             if (wasLive) app.settingsRepository.markOnce(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG)
 

@@ -53,6 +53,8 @@ class InvoiceFromOrderCreator(private val invoiceRepository: InvoiceRepository) 
             customerId = order.customerId,
             templateId = templateId,
             invoiceDate = LocalDate.now(),
+            // 727 (review M9): the date of supply is the delivery day, not the day the invoice is written.
+            performanceDate = order.geliefertAt ?: order.unterwegsAt ?: LocalDate.now(),
             status = InvoiceStatus.DRAFT,
             deliveryAddressEnabled = order.deliveryAddressEnabled,
             deliveryName = order.deliveryName,
