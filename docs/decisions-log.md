@@ -1694,3 +1694,9 @@ before „Unterwegs/Geliefert“, C remove nav dots – all as recommended.
 - **Test protocol for 724** (artifact version 15): 10 new cases TF 59–68 (group „Neu in 0.9.11 (724)“; the 0.9.5–0.9.10
   cases keep their own group). Results are stored per build (`r724`, local key `kontor-r724-results`). Testers with
   unsent local 723 results get a button „Ältere Ergebnisse (0.9.10 · 723) senden“.
+- **Protocol v16 – one list per tester name on a shared device:** local results now live under
+  `kontor-r<build>-results::<name, lower-case>`; „Ändern“ to another name switches to that person's own list, the old
+  name brings the old list back, and other names used on the device appear as quick-switch buttons. Results saved
+  before v16 move once to the tester named at that time. Online mode is unchanged (one area per claude.ai account; the
+  name is only a label). Imports of sent reports go to `testers/import-<name>-<device>`, so two testers with the same
+  name stay apart. Checked locally (Playwright): migration, switching back and forth, separate counts.
