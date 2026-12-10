@@ -182,6 +182,8 @@ class InvoiceRepository(
                 numberSeries = series,
                 invoiceDate = today,
                 performanceDate = original.performanceDate ?: original.invoiceDate,
+                // 730: the storno names the same Leistungszeitraum (performanceEndDate is copied); it is no recurring draft.
+                recurringId = null,
                 firstDueDate = today,
                 installmentCount = 1,
                 // 727: written as a draft first, so its lines can be added; the GoBD triggers freeze it right after.
@@ -282,7 +284,8 @@ class InvoiceRepository(
             isImported = false, importedGrossTotal = null, attachmentPath = null,
             numberSeries = "", customerNumber = null, cancelsInvoiceId = null,
             customerSnapshotJson = null, issuerSnapshotJson = null, attributeSnapshotJson = null,
-            issuedPdfSha256 = null, issuedXmlSha256 = null, issuedEInvoice = false
+            issuedPdfSha256 = null, issuedXmlSha256 = null, issuedEInvoice = false,
+            performanceEndDate = null, recurringId = null
         )
         // A Stornorechnung has negative quantities; its copy is meant as a normal invoice again.
         val copiedLines = source.lineItems.map { it.copy(id = 0, invoiceId = 0, quantity = if (source.invoice.isStornoInvoice) -it.quantity else it.quantity) }

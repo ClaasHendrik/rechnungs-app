@@ -71,6 +71,8 @@ object PracticeData {
             invoices.sortedByDescending { it.isStornoInvoice }.forEach { db.invoiceDao().delete(it); deletedInvoices++ }
             // Offers are written in the app too, so they are practice data like the invoices; they would also block deleting their customer.
             db.offerDao().getAll().forEach { db.offerDao().delete(it) }
+            // 730: recurring invoices set up during practice would keep producing drafts.
+            db.recurringInvoiceDao().getAll().forEach { db.recurringInvoiceDao().delete(it) }
             db.customerDao().getAll().filter { isTestCustomer(it.name) }.forEach { c ->
                 if (db.invoiceDao().countForCustomer(c.id) == 0 && db.orderDao().countForCustomer(c.id) == 0) { db.customerDao().delete(c); deletedCustomers++ }
             }

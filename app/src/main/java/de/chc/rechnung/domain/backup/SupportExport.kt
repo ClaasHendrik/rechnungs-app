@@ -64,7 +64,7 @@ object SupportExport {
             "UPDATE customers SET name = 'Kunde ' || id, street = 'Musterstraße', houseNumber = CAST(id AS TEXT), " +
                 "postalCode = '00000', city = 'Musterstadt', email = '', phone = '', vatId = CASE WHEN vatId = '' THEN '' ELSE 'XX000000000' END, notes = ''"
         )
-        for (table in listOf("invoices", "orders", "offers")) {
+        for (table in listOf("invoices", "orders", "offers", "recurring_invoices")) {
             db.execSQL(
                 "UPDATE $table SET deliveryName = CASE WHEN deliveryName = '' THEN '' ELSE 'Lieferadresse' END, deliveryStreet = '', " +
                     "deliveryHouseNumber = '', deliveryPostalCode = '', deliveryCity = '', notes = ''"
@@ -95,8 +95,10 @@ object SupportExport {
         runCatching {
             db.execSQL("UPDATE received_invoices SET sellerName = 'Lieferant ' || id, number = 'R-' || id, originalName = 'Datei-' || id")
         }
+        // 730: plan names often carry an address ("Treppenhaus Lindenweg 8").
+        runCatching { db.execSQL("UPDATE recurring_invoices SET name = 'Wiederkehrend ' || id") }
         // A line linked to a product gets the product's name (kept anyway); a free line becomes "Position n".
-        for (t in listOf("invoice_line_items", "order_line_items", "offer_line_items")) runCatching {
+        for (t in listOf("invoice_line_items", "order_line_items", "offer_line_items", "recurring_invoice_lines")) runCatching {
             db.execSQL(
                 "UPDATE $t SET description = COALESCE((SELECT p.name FROM products p WHERE p.id = $t.sourceProductId), " +
                     "'Position ' || (position + 1))"

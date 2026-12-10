@@ -37,7 +37,7 @@ object GobdGuards {
         "deliveryStreet", "deliveryHouseNumber", "deliveryPostalCode", "deliveryCity", "notes", "isImported",
         "importedGrossTotal", "paymentType", "installmentCount", "installmentInterval", "paymentTerms", "firstDueDate",
         "invoiceYear", "invoiceSeq", "numberSeries", "customerNumber", "cancelsInvoiceId", "customerSnapshotJson",
-        "issuerSnapshotJson", "attributeSnapshotJson"
+        "issuerSnapshotJson", "attributeSnapshotJson", "performanceEndDate"
     )
 
     private val LINE_COLUMNS = listOf("invoiceId", "position", "description", "quantity", "unit", "unitPriceNet", "taxRateType", "attributeValuesJson")
@@ -107,3 +107,20 @@ val MIGRATION_27_28 = object : Migration(27, 28) {
         db.execSQL("ALTER TABLE `payments` ADD COLUMN `reversesPaymentId` INTEGER")
     }
 }
+
+/** 730 (M12): recurring invoices; Leistungszeitraum and origin on invoices. */
+val MIGRATION_28_29 = object : Migration(28, 29) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `performanceEndDate` INTEGER")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `recurringId` INTEGER")
+        RECURRING_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+internal val RECURRING_SQL = listOf(
+    "CREATE TABLE IF NOT EXISTS `recurring_invoices` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `customerId` INTEGER NOT NULL, `templateId` INTEGER NOT NULL, `interval` TEXT NOT NULL, `monthsMask` INTEGER NOT NULL DEFAULT 4095, `nextPeriodStart` INTEGER NOT NULL, `endDate` INTEGER, `active` INTEGER NOT NULL DEFAULT 1, `paymentTermsDays` INTEGER NOT NULL DEFAULT 14, `paymentType` TEXT NOT NULL DEFAULT 'TRANSFER', `discountPercent` INTEGER NOT NULL DEFAULT 0, `taxRelevant` INTEGER NOT NULL DEFAULT 1, `deliveryAddressEnabled` INTEGER NOT NULL DEFAULT 0, `deliveryName` TEXT NOT NULL DEFAULT '', `deliveryStreet` TEXT NOT NULL DEFAULT '', `deliveryHouseNumber` TEXT NOT NULL DEFAULT '', `deliveryPostalCode` TEXT NOT NULL DEFAULT '', `deliveryCity` TEXT NOT NULL DEFAULT '', `notes` TEXT NOT NULL DEFAULT '', `createdFromInvoiceId` INTEGER, FOREIGN KEY(`customerId`) REFERENCES `customers`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+    "CREATE INDEX IF NOT EXISTS `index_recurring_invoices_customerId` ON `recurring_invoices` (`customerId`)",
+    "CREATE TABLE IF NOT EXISTS `recurring_invoice_lines` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `recurringId` INTEGER NOT NULL, `position` INTEGER NOT NULL, `description` TEXT NOT NULL, `quantity` REAL NOT NULL, `unit` TEXT NOT NULL, `unitPriceNet` REAL NOT NULL, `taxRateType` TEXT NOT NULL, `attributeValuesJson` TEXT NOT NULL DEFAULT '{}', `sourceProductId` INTEGER, FOREIGN KEY(`recurringId`) REFERENCES `recurring_invoices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`sourceProductId`) REFERENCES `products`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+    "CREATE INDEX IF NOT EXISTS `index_recurring_invoice_lines_recurringId` ON `recurring_invoice_lines` (`recurringId`)",
+    "CREATE INDEX IF NOT EXISTS `index_recurring_invoice_lines_sourceProductId` ON `recurring_invoice_lines` (`sourceProductId`)"
+)

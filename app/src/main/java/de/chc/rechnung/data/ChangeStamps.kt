@@ -42,6 +42,8 @@ object ChangeStamps {
             GobdGuards.dropForeignTriggers(db)
             // Also repairs a database restored from a backup made before the triggers existed.
             createTriggers(db)
+            // 730: drop + create, so a changed guard definition (new frozen column) reaches existing databases.
+            GobdGuards.drop(db)
             GobdGuards.create(db)
             db.execSQL("INSERT OR REPLACE INTO device_info (id, deviceId, writingAs) VALUES (1, ?, NULL)", arrayOf<Any>(deviceId(context)))
         }

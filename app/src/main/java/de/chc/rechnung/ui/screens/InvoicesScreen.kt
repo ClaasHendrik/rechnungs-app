@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -42,6 +43,7 @@ fun InvoicesScreen(
     onOpenImported: (Long) -> Unit = {},
     onImport: () -> Unit = {},
     onOpenBackup: () -> Unit = {},
+    onOpenRecurring: () -> Unit = {},
     selectedId: Long? = null,
     /** Finalized and cancelled invoices open in the preview (payments, PDF, sharing), drafts in the editor (D11). */
     onOpenPreview: (Long) -> Unit = onOpenInvoice
@@ -76,6 +78,7 @@ fun InvoicesScreen(
                         label = { it.label },
                         onChange = { s, d -> scope.launch { app.settingsRepository.setUiChoice("invoices_sort", s.name); app.settingsRepository.setUiChoice("invoices_desc", d.toString()) } }
                     )
+                    de.chc.rechnung.ui.components.TopBarAction(Icons.Filled.Repeat, "Wiederkehrende Rechnungen", onOpenRecurring)
                     de.chc.rechnung.ui.components.TopBarAction(Icons.Filled.UploadFile, "Alte importieren", onImport)
                 }
             )

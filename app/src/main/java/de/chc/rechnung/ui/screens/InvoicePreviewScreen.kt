@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -71,6 +72,7 @@ fun InvoicePreviewScreen(
     var showMenu by remember { mutableStateOf(false) }
     var showAddPaymentDialog by remember { mutableStateOf(false) }
     var showStornoDialog by remember { mutableStateOf(false) }
+    var showRecurringDialog by remember { mutableStateOf(false) }
     var relatedNumber by remember { mutableStateOf<Pair<Long, String>?>(null) }
     var loadedInvoice by remember { mutableStateOf<de.chc.rechnung.data.Invoice?>(null) }
     val payments by app.invoiceRepository.observePayments(invoiceId).collectAsState(initial = emptyList())
@@ -238,6 +240,11 @@ fun InvoicePreviewScreen(
                                 onClick = { showMenu = false; onOpenDetails() }
                             )
                         }
+                        if (loadedInvoice?.isStornoInvoice != true && loadedInvoice?.isImported != true) DropdownMenuItem(
+                            text = { Text("Als wiederkehrend einrichten …") },
+                            leadingIcon = { Icon(Icons.Filled.Repeat, contentDescription = null) },
+                            onClick = { showMenu = false; showRecurringDialog = true }
+                        )
                         if (loadedInvoice?.isStornoInvoice != true) DropdownMenuItem(
                             text = { Text("Als neue Rechnung duplizieren") },
                             leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
@@ -350,6 +357,11 @@ fun InvoicePreviewScreen(
         }
     }
 
+    if (showRecurringDialog) RecurringSetupDialog(
+        invoiceId = invoiceId,
+        onDismiss = { showRecurringDialog = false },
+        onCreated = { msg -> showRecurringDialog = false; scope.launch { snackbarHostState.showSnackbar(msg) } }
+    )
     if (showStornoDialog) {
         AlertDialog(
             onDismissRequest = { showStornoDialog = false },

@@ -269,7 +269,11 @@ data class Invoice(
     val issuedPdfSha256: String? = null,
     val issuedXmlSha256: String? = null,
     /** True when the archived PDF is a ZUGFeRD e-invoice (XML embedded). */
-    @ColumnInfo(defaultValue = "0") val issuedEInvoice: Boolean = false
+    @ColumnInfo(defaultValue = "0") val issuedEInvoice: Boolean = false,
+    /** 730: last day of the Leistungszeitraum; null = a single Leistungsdatum ([performanceDate]). */
+    val performanceEndDate: LocalDate? = null,
+    /** 730: the recurring invoice this draft was created from (informational; never changes the invoice). */
+    val recurringId: Long? = null
 ) {
     val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
 }

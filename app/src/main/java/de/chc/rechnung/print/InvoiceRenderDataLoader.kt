@@ -35,6 +35,7 @@ object InvoiceRenderDataLoader {
             invoiceNumberOrDraftLabel = invoice.invoiceNumber ?: "ENTWURF",
             invoiceDate = invoice.invoiceDate,
             performanceDate = invoice.performanceDate,
+            performanceEndDate = invoice.performanceEndDate,
             paymentTermsDays = invoice.paymentTermsDays,
             customer = customer,
             lineItems = withItems.lineItems,

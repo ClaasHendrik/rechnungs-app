@@ -11,6 +11,11 @@ sealed class Screen(val route: String) {
     data object InvoicePreview : Screen("invoices/{invoiceId}/preview") {
         fun withId(invoiceId: Long) = "invoices/$invoiceId/preview"
     }
+    /** 730: recurring invoices ("recurring" prefix avoids clashing with "invoices/{invoiceId}"). */
+    data object Recurring : Screen("recurring")
+    data object RecurringEditor : Screen("recurring/{id}") {
+        fun withId(id: Long) = "recurring/$id"
+    }
     data object Orders : Screen("orders")
     data object OrderEditor : Screen("orders/{orderId}") {
         fun withId(orderId: Long) = "orders/$orderId"

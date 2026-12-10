@@ -163,7 +163,8 @@ object ZugferdXml {
             address(sb, data.deliveryPostalCode, de.chc.rechnung.domain.Address.streetLine(data.deliveryStreet, data.deliveryHouseNumber), data.deliveryCity, countryCode(c.country))
             t("</ram:ShipToTradeParty>")
         }
-        t("<ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format=\"102\">${date(data.performanceDate ?: data.invoiceDate)}</udt:DateTimeString></ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>")
+        // 730: a Leistungszeitraum goes into BillingSpecifiedPeriod (BG-14) instead of a single delivery date.
+        if (data.performanceEndDate == null) t("<ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format=\"102\">${date(data.performanceDate ?: data.invoiceDate)}</udt:DateTimeString></ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>")
         t("</ram:ApplicableHeaderTradeDelivery>")
 
         // --- settlement
@@ -203,6 +204,10 @@ object ZugferdXml {
             t("<ram:BasisAmount>${money(bk.basis)}</ram:BasisAmount><ram:CategoryCode>${bk.cat.code}</ram:CategoryCode>")
             if (bk.cat.code == "AE") t("<ram:ExemptionReasonCode>VATEX-EU-AE</ram:ExemptionReasonCode>")
             t("<ram:RateApplicablePercent>${pct(bk.cat.percent)}</ram:RateApplicablePercent></ram:ApplicableTradeTax>")
+        }
+        data.performanceEndDate?.let { end ->
+            t("<ram:BillingSpecifiedPeriod><ram:StartDateTime><udt:DateTimeString format=\"102\">${date(data.performanceDate ?: data.invoiceDate)}</udt:DateTimeString></ram:StartDateTime>")
+            t("<ram:EndDateTime><udt:DateTimeString format=\"102\">${date(end)}</udt:DateTimeString></ram:EndDateTime></ram:BillingSpecifiedPeriod>")
         }
         for (bk in buckets.values) if (bk.allowance.signum() != 0) {
             t("<ram:SpecifiedTradeAllowanceCharge><ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>")

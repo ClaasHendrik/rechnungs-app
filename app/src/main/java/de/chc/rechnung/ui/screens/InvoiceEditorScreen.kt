@@ -147,6 +147,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     var templateId by retain { mutableStateOf<Long?>(null) }
     var invoiceDate by retain { mutableStateOf(LocalDate.now()) }
     var performanceDate by retain { mutableStateOf(LocalDate.now()) }
+    // 730: Leistungszeitraum (end date) and the recurring invoice a draft came from.
+    var performanceEndDate by retain { mutableStateOf<LocalDate?>(null) }
+    var recurringId by retain { mutableStateOf<Long?>(null) }
     var defaultTermsDays by retain { mutableIntStateOf(14) }
     var firstDueDate by retain { mutableStateOf(LocalDate.now().plusDays(14)) }
     var firstDueTouched by retain { mutableStateOf(false) }
@@ -191,6 +194,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 templateId = invoice.templateId
                 invoiceDate = invoice.invoiceDate
                 performanceDate = invoice.performanceDate ?: invoice.invoiceDate
+                performanceEndDate = invoice.performanceEndDate
+                recurringId = invoice.recurringId
                 firstDueDate = invoice.firstDue()
                 firstDueTouched = true
                 paymentType = invoice.paymentType
@@ -240,6 +245,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         val invoice = Invoice(
             id = savedId, customerId = cust, templateId = templ, invoiceDate = invoiceDate,
             performanceDate = performanceDate,
+            performanceEndDate = performanceEndDate?.takeIf { it.isAfter(performanceDate) },
+            recurringId = recurringId,
             // Kept in step with the explicit due date for anything that still reads the day count.
             paymentTermsDays = java.time.temporal.ChronoUnit.DAYS.between(invoiceDate, firstDueDate).toInt().coerceAtLeast(0),
             status = InvoiceStatus.DRAFT,
@@ -311,7 +318,24 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     // Until the due date was set by hand, it moves along with the invoice date.
                     if (!firstDueTouched) firstDueDate = it.plusDays(defaultTermsDays.toLong())
                 }
-                DatePickerField("Leistungsdatum", performanceDate, isEditable, Modifier.weight(1f)) { performanceDate = it }
+                DatePickerField(if (performanceEndDate != null) "Leistung von" else "Leistungsdatum", performanceDate, isEditable, Modifier.weight(1f)) { performanceDate = it }
+            }
+            // 730: a Leistungszeitraum (e.g. a month of cleaning) instead of a single day.
+            val endDate = performanceEndDate
+            if (endDate != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    DatePickerField("Leistung bis", endDate, isEditable, Modifier.weight(1f)) { performanceEndDate = it }
+                    if (isEditable) TextButton(onClick = { performanceEndDate = null }, modifier = Modifier.weight(1f)) { Text("Nur ein Tag") }
+                    else Spacer(Modifier.weight(1f))
+                }
+                if (isEditable && !endDate.isAfter(performanceDate)) Text(
+                    "„Leistung bis“ muss nach „Leistung von“ liegen – sonst gilt nur der eine Tag.",
+                    style = MaterialTheme.typography.bodySmall, color = de.chc.rechnung.ui.theme.AppColors.current.danger
+                )
+            } else if (isEditable) {
+                TextButton(onClick = { performanceEndDate = performanceDate.withDayOfMonth(performanceDate.lengthOfMonth()).let { if (it.isAfter(performanceDate)) it else performanceDate.plusDays(1) } }) {
+                    Text("Zeitraum statt Tag angeben")
+                }
             }
             if (isEditable && !de.chc.rechnung.ui.components.LocalScreenshotMode.current) {
                 Text(
@@ -541,9 +565,11 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     )
                     // 727 (review M9, § 14 Abs. 4 Nr. 6 UStG): the date of supply is shown for an explicit check – it is
                     // often not today (delivery last week, invoice today).
+                    val df = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
+                    val periodEnd = performanceEndDate?.takeIf { it.isAfter(performanceDate) }
                     Text(
-                        "Leistungsdatum: ${performanceDate.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))}" +
-                            (if (performanceDate == LocalDate.now()) " (heute)" else "") +
+                        (if (periodEnd != null) "Leistungszeitraum: ${performanceDate.format(df)} – ${periodEnd.format(df)}"
+                        else "Leistungsdatum: ${performanceDate.format(df)}" + (if (performanceDate == LocalDate.now()) " (heute)" else "")) +
                             " – stimmt das? Sonst bitte oben ändern.",
                         fontWeight = FontWeight.Bold
                     )

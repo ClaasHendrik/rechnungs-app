@@ -187,7 +187,29 @@ internal fun RechnungAppRoot() {
         de.chc.rechnung.domain.PriceMatrix.syncAll(app.database)
         // 727 (review H1): invoices issued before 727 get their archived copy once. Not in Robolectric tests (they archive at finalize).
         if (android.os.Build.FINGERPRINT != "robolectric") kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { de.chc.rechnung.domain.IssuedArchive.archiveMissing(app) }
+        // 730: drafts for recurring invoices whose period has ended (catches up missed periods).
+        if (android.os.Build.FINGERPRINT != "robolectric") runCatching { de.chc.rechnung.domain.RecurringInvoices.createDue(app) }
     }
+    val recurringCreated by de.chc.rechnung.domain.RecurringInvoices.lastCreated.collectAsState()
+    if (recurringCreated > 0) de.chc.rechnung.ui.components.AlertDialog(
+        onDismissRequest = { de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0 },
+        title = { androidx.compose.material3.Text("Wiederkehrende Rechnungen") },
+        text = {
+            androidx.compose.material3.Text(
+                (if (recurringCreated == 1) "1 Entwurf wurde" else "$recurringCreated Entwürfe wurden") +
+                    " erstellt. Bitte prüfen und abschließen – es wurde noch nichts verschickt."
+            )
+        },
+        confirmButton = {
+            de.chc.rechnung.ui.components.TextButton(onClick = {
+                de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0
+                navController.navigate(Screen.Recurring.route)
+            }) { androidx.compose.material3.Text("Jetzt prüfen") }
+        },
+        dismissButton = {
+            de.chc.rechnung.ui.components.TextButton(onClick = { de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0 }) { androidx.compose.material3.Text("Später") }
+        }
+    )
     val listWidth = if (landscape) 400.dp else 320.dp
     // Lowest-priority Esc: one step back within the app (screens/panes registered later win).
     OnShortcut(Shortcut.ESCAPE) { if (navController.previousBackStackEntry != null) navController.popBackStack() }
@@ -248,9 +270,20 @@ internal fun RechnungAppRoot() {
                         onOpenPreview = { id -> navController.navigate(Screen.InvoicePreview.withId(id)) },
                         onOpenImported = { id -> navController.navigate(Screen.ImportedInvoice.withId(id)) },
                         onImport = { navController.navigate(Screen.ImportInvoice.withCustomer(0L)) },
-                        onOpenBackup = { navController.navigate(Screen.Backup.route) }
+                        onOpenBackup = { navController.navigate(Screen.Backup.route) },
+                        onOpenRecurring = { navController.navigate(Screen.Recurring.route) }
                     )
                 }
+            }
+            composable(Screen.Recurring.route) {
+                de.chc.rechnung.ui.screens.RecurringListScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenPlan = { id -> navController.navigate(Screen.RecurringEditor.withId(id)) },
+                    onOpenDraft = { id -> navController.navigate(Screen.InvoiceEditor.withId(id)) }
+                )
+            }
+            composable(Screen.RecurringEditor.route) {
+                de.chc.rechnung.ui.screens.RecurringEditScreen(planId = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { navController.popBackStack() })
             }
             composable(Screen.ImportInvoice.route) {
                 val customerId = it.arguments?.getIdArg() ?: 0L
@@ -440,6 +473,7 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
                 onOpenImported = { id -> stack.reset("imported:$id") },
                 onImport = { stack.reset("import:0") },
                 onOpenBackup = { navController.navigate(Screen.Backup.route) },
+                onOpenRecurring = { navController.navigate(Screen.Recurring.route) },
                 selectedId = stack.selectedId
             )
         },

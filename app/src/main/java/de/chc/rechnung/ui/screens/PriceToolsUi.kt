@@ -103,6 +103,13 @@ internal fun BulkPriceDialog(
         else BulkPriceChange.compute(BulkPriceChange.select(products, selected, tableOf), mode, value, kleinunternehmer)
     }
     val effective = changes.count { it.changes }
+    // 730 (R9): recurring invoices using a changed product; the user ticks which take over the new price.
+    var impacts by remember { mutableStateOf<List<BulkPriceChange.PlanImpact>>(emptyList()) }
+    val ticked = remember { mutableStateMapOf<Long, Boolean>() }
+    LaunchedEffect(changes) {
+        impacts = BulkPriceChange.recurringImpact(app, changes)
+        impacts.forEach { if (it.plan.id !in ticked) ticked[it.plan.id] = !it.ownPrice }
+    }
     val basis = if (kleinunternehmer) "den Nettopreis" else "den Endpreis inkl. USt."
 
     AlertDialog(
@@ -145,7 +152,21 @@ internal fun BulkPriceDialog(
                         "Preise von 0,00 € (z. B. freie Lieferung) und Preise, die auf 0,00 € oder darunter fallen würden, bleiben unverändert.",
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Text("Rechnungen, Angebote und Aufträge ändern sich nicht – jede Position hat ihren eigenen Preis.", style = MaterialTheme.typography.bodySmall)
+                    if (impacts.isNotEmpty()) {
+                        Text("Wiederkehrende Rechnungen mit diesen Artikeln", style = MaterialTheme.typography.labelLarge)
+                        impacts.forEach { im ->
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                Checkbox(checked = ticked[im.plan.id] == true, onCheckedChange = { ticked[im.plan.id] = it })
+                                Column(Modifier.weight(1f)) {
+                                    Text(im.plan.name, style = MaterialTheme.typography.bodySmall)
+                                    if (im.ownPrice) Text("hat einen eigenen (vereinbarten) Preis", style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                        Text("Angehakte übernehmen den neuen Preis für die nächsten Entwürfe.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text("Bereits geschriebene Rechnungen, Angebote und Aufträge ändern sich nicht – jede Position hat ihren eigenen Preis.", style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
@@ -155,8 +176,9 @@ internal fun BulkPriceDialog(
                 running = true
                 val description = "${selected.label}, " + (if (mode == BulkPriceChange.Mode.PERCENT) "${valueText.trim()} %" else "${valueText.trim()} € je Einheit")
                 scope.launch {
-                    val n = BulkPriceChange.apply(app, changes, description)
-                    done = "Erledigt: $n Preise geändert."
+                    val chosen = impacts.filter { ticked[it.plan.id] == true }
+                    val n = BulkPriceChange.apply(app, changes, description, chosen)
+                    done = "Erledigt: $n Preise geändert." + (if (chosen.isNotEmpty()) " ${chosen.size} wiederkehrende Rechnung(en) angepasst." else "")
                     running = false
                 }
             }) { Text(if (effective > 0) "$effective Preise ändern" else "Preise ändern") }

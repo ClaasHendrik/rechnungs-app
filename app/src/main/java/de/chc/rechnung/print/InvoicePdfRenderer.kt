@@ -64,7 +64,9 @@ data class InvoiceRenderData(
     val stornoOfDate: java.time.LocalDate? = null,
     /** Customer number as printed (snapshot on finalized invoices, D15). */
     val customerNumber: String? = null,
-    val deliveryHouseNumber: String = ""
+    val deliveryHouseNumber: String = "",
+    /** 730: last day of the Leistungszeitraum; null = single Leistungsdatum. */
+    val performanceEndDate: java.time.LocalDate? = null
 ) {
     val isStorno: Boolean get() = stornoOfNumber != null
     /** Document title: "Rechnung", "Stornorechnung" or, for drafts, "Rechnungsentwurf". */
@@ -222,7 +224,7 @@ object InvoicePdfRenderer {
         draw(TemplateField.DELIVERY_ADDRESS, deliveryAddressBlock(data))
         draw(TemplateField.INVOICE_NUMBER, data.invoiceNumberOrDraftLabel)
         draw(TemplateField.INVOICE_DATE, data.invoiceDate.format(dateFmt))
-        draw(TemplateField.PERFORMANCE_DATE, data.performanceDate?.format(dateFmt) ?: data.invoiceDate.format(dateFmt))
+        draw(TemplateField.PERFORMANCE_DATE, performanceText(data))
         if (!slice.isLast) {
             // Continuation sheet: header fields again, the rows of this page, no totals or payment block.
             positions[TemplateField.LINE_ITEMS_TABLE]?.let { anchor ->
@@ -428,7 +430,11 @@ object InvoicePdfRenderer {
         b.taxNumber.ifBlank { null }?.let { notes += "Steuernummer: $it" }
         b.vatId.ifBlank { null }?.let { notes += "USt-IdNr.: $it" }
         val perf = data.performanceDate ?: data.invoiceDate
-        notes += if (perf == data.invoiceDate) "Rechnungsdatum entspricht dem Leistungsdatum." else "Leistungsdatum: ${perf.format(dateFmt)}"
+        notes += when {
+            data.performanceEndDate != null -> "Leistungszeitraum: ${performanceText(data)}"
+            perf == data.invoiceDate -> "Rechnungsdatum entspricht dem Leistungsdatum."
+            else -> "Leistungsdatum: ${perf.format(dateFmt)}"
+        }
         notes.forEach { canvas.drawTextMm(it, left, y, small); y += 4.8f }
         y += 4f
         when {
@@ -535,7 +541,7 @@ object InvoicePdfRenderer {
         data.customerNumber?.let { canvas.drawTextMm("Kundennummer: $it", marginMm, yMm, textPaint); yMm += 5f }
         canvas.drawTextMm("Rechnungsdatum: ${data.invoiceDate.format(dateFmt)}", marginMm, yMm, textPaint)
         yMm += 5f
-        canvas.drawTextMm("Leistungsdatum: ${(data.performanceDate ?: data.invoiceDate).format(dateFmt)}", marginMm, yMm, textPaint)
+        canvas.drawTextMm((if (data.performanceEndDate != null) "Leistungszeitraum: " else "Leistungsdatum: ") + performanceText(data), marginMm, yMm, textPaint)
         yMm += 10f
 
         // Table header
@@ -790,6 +796,13 @@ object InvoicePdfRenderer {
     private fun discountLine(totals: InvoiceTotals): String? {
         if (totals.discountPercent <= 0) return null
         return "Rabatt (${totals.discountPercent}%): -${eurFmt.format(totals.discountAmount)}"
+    }
+
+    /** 730: "12.05.2027" or, for a Leistungszeitraum, "01.05.2027 – 31.05.2027". */
+    internal fun performanceText(data: InvoiceRenderData): String {
+        val start = data.performanceDate ?: data.invoiceDate
+        val end = data.performanceEndDate ?: return start.format(dateFmt)
+        return if (end == start) start.format(dateFmt) else "${start.format(dateFmt)} – ${end.format(dateFmt)}"
     }
 
     private fun taxNote(data: InvoiceRenderData): String? {
