@@ -22,6 +22,10 @@ als PDF.
   gezählt; die Übersicht weist sie getrennt aus.
 - **Datensicherung:** Kann das Sicherungs-Passwort nicht gelesen werden, sichert die App nur noch auf dem Gerät und
   meldet das – nie mehr unverschlüsselt in die Cloud.
+- **Cloud ohne Passwort:** Sie entscheiden weiterhin selbst. Wählen Sie eine Cloud ohne Passwort, weist die App
+  einmal deutlich auf das Risiko hin, und auf der Seite „Datensicherung“ bleibt ein Hinweis stehen, bis ein Passwort
+  gesetzt ist.
+- **Lizenzen:** Die Liste „Open-Source-Lizenzen“ ist jetzt vollständig.
 - **Nummernkreis bleibt beim Gerät:** Eine Sicherung von einem anderen Gerät übernimmt dessen Rechnungsnummern nicht.
 - **Empfangene E-Rechnungen:** Die App fragt nach, bevor sie eine geöffnete Datei übernimmt, und lehnt verdächtig
   aufgebaute Dateien ab.

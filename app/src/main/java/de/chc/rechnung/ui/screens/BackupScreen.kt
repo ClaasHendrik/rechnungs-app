@@ -268,6 +268,12 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
 
             // ---------------------------------------------------- password
             de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+                if (backupCloudWithoutPassword(config)) Text(
+                    "⚠ Ihre Sicherung geht ohne Passwort in die Cloud. " + NO_PASSWORD_CLOUD_WARNING,
+                    color = de.chc.rechnung.ui.theme.AppColors.current.danger,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(start = de.chc.rechnung.ui.components.Gap.cardBleed, end = de.chc.rechnung.ui.components.Gap.cardBleed, top = 12.dp)
+                )
                 Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Mit Passwort verschlüsseln", fontWeight = FontWeight.Bold)

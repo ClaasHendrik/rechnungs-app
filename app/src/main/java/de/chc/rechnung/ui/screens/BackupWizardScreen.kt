@@ -105,6 +105,7 @@ fun BackupWizardScreen(onDone: () -> Unit) {
     var testResult by rememberSaveable { mutableStateOf<String?>(null) }
     var testOk by rememberSaveable { mutableStateOf(false) }
     var showPasswordSetup by remember { mutableStateOf(false) }
+    var confirmNoPassword by remember { mutableStateOf(false) }
     var notSeen by rememberSaveable { mutableStateOf(false) }
 
     fun targetChosen(k: BackupConfig.TargetKind, uri: Uri) {
@@ -202,7 +203,10 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                     Text(if (config.password != null) "Zurzeit: mit Passwort." else "Zurzeit: ohne Passwort.", fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(onClick = { if (config.password == null) showPasswordSetup = true else go(WizardStep.ROUTE) }, modifier = Modifier.weight(1f)) { Text("Mit Passwort") }
-                        OutlinedButton(onClick = { config.password = null; go(WizardStep.ROUTE) }, modifier = Modifier.weight(1f)) { Text("Ohne Passwort") }
+                        OutlinedButton(onClick = {
+                            // Claas 10.12.2026: the user decides, but a cloud target without a password gets a warning first.
+                            if (provider.isCloud) confirmNoPassword = true else { config.password = null; go(WizardStep.ROUTE) }
+                        }, modifier = Modifier.weight(1f)) { Text("Ohne Passwort") }
                     }
                 }
 
@@ -280,6 +284,19 @@ fun BackupWizardScreen(onDone: () -> Unit) {
             }
         }
     }
+    if (confirmNoPassword) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmNoPassword = false },
+            title = { Text("Ohne Passwort in die Cloud?") },
+            text = { Text(NO_PASSWORD_CLOUD_WARNING) },
+            confirmButton = {
+                TextButton(onClick = { confirmNoPassword = false; showPasswordSetup = true }) { Text("Passwort festlegen") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmNoPassword = false; config.password = null; go(WizardStep.ROUTE) }) { Text("Trotzdem ohne") }
+            }
+        )
+    }
     if (showPasswordSetup) {
         PasswordSetupDialog(
             onDismiss = { showPasswordSetup = false },
@@ -287,6 +304,17 @@ fun BackupWizardScreen(onDone: () -> Unit) {
         )
     }
 }
+
+/** Shown when a cloud target is chosen without a password (wizard) and on the backup screen while that is the case. */
+const val NO_PASSWORD_CLOUD_WARNING =
+    "Ohne Passwort liegen Namen, Adressen und Rechnungen Ihrer Kunden lesbar beim Cloud-Anbieter. Wer Zugang zu Ihrem " +
+        "Cloud-Konto bekommt, kann alles öffnen. Als Unternehmer sind Sie für den Schutz dieser Daten verantwortlich (DSGVO). " +
+        "Wir empfehlen ein Passwort – Sie entscheiden."
+
+/** True when backups go to a cloud app without a password (provider unknown counts as cloud: we cannot tell). */
+fun backupCloudWithoutPassword(config: BackupConfig): Boolean =
+    config.targetKind != null && config.password == null && !config.passwordUnreadable &&
+        BackupProvider.byName(config.provider ?: "")?.isCloud != false
 
 /** The steps in the Android picker for this provider and kind of target. */
 internal fun routeSteps(p: BackupProvider, kind: BackupConfig.TargetKind): List<String> {

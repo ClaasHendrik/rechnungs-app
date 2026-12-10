@@ -1815,3 +1815,14 @@ Source: `CHC-KON-Review-Build726-261210-v1.md` (external code review, not in the
   Apache 2.0, say so in its notice). A bundled Java runtime (OpenJDK) is GPLv2 *with Classpath Exception* — no claim on
   our code, but the runtime's own licence files must ship with it. Desktop session: please confirm its notices.
 - **Not legal advice;** a lawyer's look at the final notice texts before sale is still advisable.
+
+## 10.12.2026 — Build 728 (0.9.13): cloud backup without password = user's choice, with a warning
+
+- Claas: "let user choose then warn if no password set". The choice already existed (password optional). New: in the
+  wizard, „Ohne Passwort“ for a cloud provider opens „Ohne Passwort in die Cloud?“ (Passwort festlegen / Trotzdem
+  ohne); the backup screen shows a red line while a target is set, no password, and the provider is a cloud or
+  unknown (targets set up before the wizard have no provider → treated as cloud, we can't tell). Device/SD card: no
+  warning. `backupCloudWithoutPassword()` + `round728/CloudWithoutPasswordTest`.
+- **Taste flag:** the warning stays visible permanently (not dismissible). If that annoys, a „nicht mehr anzeigen“ is
+  easy to add. No schema, backup-format or settings change.
+- Licence screen completed (see licence entry above). versionName stays 0.9.13 (same round, same day).
