@@ -1777,3 +1777,6 @@ Source: `CHC-KON-Review-Build726-261210-v1.md` (external code review, not in the
 - **Not done, needs Claas:** C1 — the repo is public and `app/src/loechner/assets/preset/kunden.csv` (real customers)
   is in its history. Make the repo private now; history rewrite only with Claas's explicit go (and after the lawyer).
 - **Not tested on a real device.**
+- **Full suite on 727:** 258 tests, 3 failed, all fixed: SupportExport anonymised its copy with the new GoBD triggers
+  still in it (real bug — the support copy now drops *all* triggers in the throw-away copy); PcExportTest expected
+  dbVersion 27. PC companion: index now says dbVersion 28 — desktop session should check it accepts 28.

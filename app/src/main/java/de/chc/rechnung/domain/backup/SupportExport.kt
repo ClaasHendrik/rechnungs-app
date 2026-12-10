@@ -50,9 +50,9 @@ object SupportExport {
     fun anonymize(db: SQLiteDatabase) {
         // Overwrite old values on disk too, then compact - deleted text must not linger in free pages.
         db.rawQuery("PRAGMA secure_delete = ON", null).use { it.moveToFirst() }
-        // Level B: drop the change-stamp triggers in this copy, so anonymising stamps nothing and the stamps can be
-        // cleared below (the app recreates the triggers whenever it opens a database).
-        db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'stamp_%'", null).use { c ->
+        // Drop every trigger in this copy (Level B change stamps, 727 GoBD guards): anonymising must stamp nothing and
+        // may overwrite issued invoices. Only this throw-away copy is affected; the app recreates them on every open.
+        db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'trigger'", null).use { c ->
             val names = buildList { while (c.moveToNext()) add(c.getString(0)) }
             names.forEach { db.execSQL("DROP TRIGGER IF EXISTS `$it`") }
         }
