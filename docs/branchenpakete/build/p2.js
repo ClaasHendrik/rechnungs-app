@@ -2,7 +2,7 @@
 // Source of truth for content: ../CHC-KON-M11-P2-Handwerk-261209-v1.md (keep both in step).
 const L = 'Leistungsdatum';
 module.exports = {
-  id: 'P2', short: 'Handwerk', name: 'Handwerk (Elektro, Maler & Co.)', date: '09.12.2026', ver: 1,
+  id: 'P2', short: 'Handwerk', name: 'Handwerk (Elektro, Maler & Co.)', date: '10.12.2026', ver: 2,
   basis: 'P2 spec v1, app 0.9.10 (build 723)',
   lede: 'What the package brings to a craft business, as a user would get it, and what still waits for the experts or the main app. Spec v1, checked against app 0.9.10. Partial and final invoices (H1) are missing in the app and block publication. Every price is empty on purpose.',
   parts: [['Identität','prov'],['Einheiten','ok'],['Preistabelle','prov'],['Positionen','prov'],['Warengruppen','ok'],['Belege','gap'],
@@ -59,7 +59,7 @@ module.exports = {
   cards: [
     { t: 'Belege (6)', s: 'gap', rows: [['Angebot','on, first in the order (exists)'],['Rechnung, Stornorechnung','on'],['Abschlags-/Schlussrechnung','on once H1 exists'],['Auftrag','optional; Lieferschein hidden'],['Wiederkehrend','hidden (maintenance contracts later)'],['Layout','Vollständiges Layout'],['E-Rechnung','on for business customers (exists)']] },
     { t: 'Kunden (9)', s: 'ok', rows: [['Steuerstatus neu','Privatperson (Inland)'],['Zahlungsart','Überweisung (cash may cost the § 35a deduction, L3)'],['Zahlungsziel','14 Tage'],['Merkmal § 13b','„Bauleistender Unternehmer“ (new, H5)',['Q4','ja']],['Betont','Baustellenadresse (= abweichende Lieferadresse), E-Mail']] },
-    { t: 'Identität (1)', s: 'prov', rows: [['ID','<span style="overflow-wrap:anywhere">de.coors.kontor.paket.handwerk</span>'],['Name','Handwerk (Elektro, Maler &amp; Co.) – decision 1'],['Kurz','<span class="de">„Für Handwerksbetriebe: Angebot, Rechnung, Abschläge, Arbeitskosten für Privatkunden und § 13b.“</span>'],['Gruppe, Version','G02 · 1.0.0'],['Rechtsstand, Prüfnachweis','as P1']] }],
+    { t: 'Identität (1)', s: 'prov', rows: [['ID','<span style="overflow-wrap:anywhere">de.coors.kontor.paket.handwerk</span>'],['Name','Handwerk (Elektro, Maler &amp; Co.) – decision 1'],['Kurz','<span class="de">„Für Handwerksbetriebe: Angebot, Rechnung, Abschläge, Arbeitskosten für Privatkunden und § 13b.“</span>'],['Berufsgruppe, Version','G02 · 1.0.0'],['Rechtsstand, Prüfnachweis','as P1']] }],
   gTitle: 'Five guides: two recordable today, three wait for the app (parts 11, 12)',
   gFlags: [['prov','Labels from 0.9.10 where known; checked when each guide is recorded as a screenshot test.']],
   guides: [['P2-01','Angebot schreiben und in Rechnung umwandeln','ok','recordable today (Angebote exist)',['Angebote → Neues Angebot.','Kunde wählen (TEST Familie Sommer).','Aus Katalog: „Wand streichen“ 42 m², „Arbeitszeit Geselle, normal“ 6 Std., Anfahrtspauschale, Kleinmaterial.','Angebot speichern, als PDF senden.','Kunde sagt zu → Angebot öffnen → „In Rechnung umwandeln“.','Leistungsdatum setzen, Mengen nach Aufmaß anpassen.','Rechnung abschließen.']],

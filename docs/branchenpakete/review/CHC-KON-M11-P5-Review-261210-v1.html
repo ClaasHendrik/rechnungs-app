@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paket P5 Fotografie & Design – Review</title>
+<meta name="claude:search" content="Review page for an industry package of an invoicing app. Shows the package parts as a stacked pile of logs coloured by status, a playable setup questionnaire, the item catalogue with units and product groups, the price table, text blocks, guides with numbered steps, glossary, FAQ, practice data and a printable checklist for tax experts. Like a product spec sheet or catalogue proof.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal review document, dense and calm, German package texts verbatim
+   IDEA the stacked Ster at the yard: every package part is one log, its end grain shows its status
+   PICTURE a pile of 17 log ends (rows 6/6/5), coloured rings by status, each one a link to its part
+   COLOUR white ground, near-black bark ink, ochre end grain; status: green ready, slate provisional, carmine verify, amber app gap
+   TYPE Archivo 800 for titles, Archivo 400/600 for text
+   LAYOUT laptop: title + counts left, pile right; then one column of sections with a section bar. Phone: title, pile, sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110d);--ink:light-dark(#1d1712,#efe7dc);--mute:light-dark(#6b5f53,#b5a796);--line:light-dark(#e6ddd2,#3a3029);--panel:light-dark(#faf6f0,#1f1913);--grain:light-dark(#e3b866,#b98a3c);--bark:light-dark(#6b4423,#8a5a31);--ok:#3f7d3a;--prov:#5d7186;--ver:#c1121f;--gap:#d98b00}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-top:.2em}
+h3{font-size:19px;margin-top:1.4em}
+p{max-width:70ch;margin:.4em 0 .8em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+.lede{font-size:17px;color:var(--mute)}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.count{border-left:4px solid var(--c);padding:4px 10px}
+.count b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.count span{font-size:14px;color:var(--mute)}
+.pile{display:flex;flex-direction:column-reverse;align-items:center;padding:10px 0 0}
+.row{display:flex;gap:4px;margin-top:-6px}
+.log{--s:clamp(46px,7.2vw,78px);width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;text-decoration:none;color:#2a1b0e;font-weight:800;font-size:clamp(13px,1.6vw,17px);background:radial-gradient(circle at 46% 44%,#f3d9a4 0 14%,var(--grain) 15% 26%,#f0cf8e 27% 38%,var(--grain) 39% 50%,#eac584 51% 62%,var(--grain) 63% 72%,var(--bark) 73% 100%);box-shadow:0 0 0 4px var(--c),0 6px 0 -1px color-mix(in srgb,var(--bark) 60%,#000);position:relative;transition:transform .15s}
+.log:hover,.log:focus-visible{transform:translateY(-4px);outline:none}
+.log small{position:absolute;bottom:-1.6em;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;opacity:0;transition:opacity .15s}
+.log:hover small,.log:focus-visible small{opacity:1}
+.ground{height:10px;width:min(100%,560px);background:color-mix(in srgb,var(--bark) 35%,transparent);border-radius:6px;margin:6px auto 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:14px;margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;padding:8px 12px;border-radius:20px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
+nav a:hover{background:var(--panel)}
+.scroll{overflow-x:auto}
+section{border-bottom:1px solid var(--line)}
+.pill{display:inline-block;padding:1px 9px;border-radius:12px;font-size:13px;font-weight:600;color:#fff;background:var(--c);white-space:nowrap;vertical-align:2px}
+.ok{--c:var(--ok)}.prov{--c:var(--prov)}.ver{--c:var(--ver)}.gap{--c:var(--gap)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.de{font-style:italic}
+.miss{color:var(--ver);font-weight:600;white-space:nowrap}
+.q{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(16em,1fr))}
+.qc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.qc h4{margin:0 0 8px;font-size:16px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;cursor:pointer}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--bark);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.card h3{margin-top:0}
+ol.steps{padding-left:1.4em;margin:.4em 0}
+ol.steps li{margin:.35em 0}
+.note{font-size:14px;color:var(--mute)}
+.flag{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.pt td,.pt th{text-align:right;white-space:nowrap}
+.pt td:first-child,.pt th:first-child{text-align:left}
+button.tg{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.tg[aria-pressed=true]{background:var(--bark);color:#fff;border-color:var(--bark)}
+blockquote{margin:0;padding:14px 18px;background:var(--panel);border-radius:10px;font-size:17px;max-width:75ch}
+.expert-only{display:none}
+@media(max-width:1000px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.log{transition:none}}
+body.expert .band:not(#pruefliste),body.expert nav{display:none}
+body.expert .expert-only{display:block}
+body.expert #ex td:last-child,body.expert #pruefliste th:last-child{width:32%}
+body.expert #ex td{padding-bottom:22px}
+@media print{nav{display:none}.log small{display:none}tr,.card{break-inside:avoid}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div>
+<h1 id="h1"></h1>
+<p class="lede" id="lede"></p>
+<div class="counts" id="counts"></div>
+</div>
+<div>
+<div class="pile" id="pile"></div>
+<div class="ground"></div>
+<div class="legend"><span class="ok"><i></i>fertig</span><span class="prov"><i></i>vorläufig</span><span class="ver"><i></i>wartet auf Prüfung</span><span class="gap"><i></i>App-Lücke</span></div>
+</div>
+</header>
+
+<nav><div class="scroll">
+<a href="#einrichtung">Einrichtung</a><a href="#recht">Steuer &amp; Recht</a><a href="#texte">Textbausteine</a><a href="#katalog">Katalog</a><a href="#belege">Belege, Kunden, Identität</a><a href="#anleitungen">Anleitungen</a><a href="#wissen">Wissen</a><a href="#uebung">Übungsdaten</a><a href="#offen">Offen</a><a href="#pruefliste">Prüfliste</a>
+</div></nav>
+
+<section class="band" id="einrichtung"><div class="wrap">
+<h2>Setup questions decide the defaults (part 8)</h2>
+<p>Answer the questions as a user would. The catalogue, the VAT column and the customer defaults further down change with your answers.</p>
+<div class="q" id="qs"></div>
+<div class="flag ver" id="q2" hidden></div>
+</div></section>
+
+<section class="band" id="recht"><div class="wrap">
+<h2>VAT and legal defaults wait for the experts (parts 8.2–8.4) <span class="pill ver">wartet auf Prüfung</span></h2>
+<div id="riskFlags"></div>
+<h3>VAT per item group (only if Q1 = Nein)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Group</th><th>Items</th><th>Proposal</th><th>Question for the experts</th><th>Pointer</th></tr></thead><tbody id="vat"></tbody></table></div>
+<h3>Mandatory-fields check before the first invoice</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Field in the app</th><th>Why</th><th>Check</th></tr></thead><tbody id="mand"></tbody></table></div>
+<h3>Other legal points</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Topic</th><th>Question</th><th>Pointer</th></tr></thead><tbody id="legal"></tbody></table></div>
+</div></section>
+
+<section class="band" id="texte"><div class="wrap">
+<h2 id="tbTitle"></h2>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Where</th><th>Text</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section class="band" id="katalog"><div class="wrap">
+<h2>The catalogue starts filled, prices stay empty (parts 4, 2, 5, 3)</h2>
+<p>As the catalogue would look after loading the package with your answers above. Prices are always empty in the package: „– fehlt –“.</p>
+<div id="catFlags"></div>
+<div id="cat"></div>
+<h3 id="ptTitle"></h3>
+<p class="note" id="ptNote"></p>
+<p><button class="tg" id="ptBtn" aria-pressed="false">Übungspreise zeigen</button></p>
+<div class="scroll"><table class="pt" id="pt"></table></div>
+<h3>Units (part 2)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Unit</th><th>Short</th><th>Note</th></tr></thead><tbody id="units"></tbody></table></div>
+</div></section>
+
+<section class="band" id="belege"><div class="wrap">
+<h2>Documents, customers and identity (parts 6, 9, 1)</h2>
+<div class="grid" id="kv"></div>
+</div></section>
+
+<section class="band" id="anleitungen"><div class="wrap">
+<h2 id="gTitle"></h2>
+<div id="gFlags"></div>
+<div class="grid" id="guides"></div>
+<h3>Test cases</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Steps</th><th>Expected</th></tr></thead><tbody id="tc"></tbody></table></div>
+<h3>Checklists</h3>
+<div class="grid" id="checks"></div>
+</div></section>
+
+<section class="band" id="wissen"><div class="wrap">
+<h2>Story, glossary, FAQ and limits ship with the package (parts 14–16)</h2>
+<h3 id="storyTitle"></h3>
+<blockquote class="de" id="story"></blockquote>
+<h3>Glossar</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Begriff</th><th>Erklärung</th><th>Status</th></tr></thead><tbody id="glos"></tbody></table></div>
+<div class="grid" style="margin-top:16px">
+<div class="card"><h3>FAQ</h3><p class="note">Answers are written after the expert check; until then each says „Fragen Sie Ihre Steuerberatung.“</p><ul id="faq"></ul></div>
+<div class="card"><h3>Was die App nicht ist</h3><ul class="de" id="limits"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="uebung"><div class="wrap">
+<h2 id="uTitle"></h2>
+<p>Loaded only on request, removed by „Übungsdaten löschen“ (TEST customers and TEST products). Prices are invented, only for guides and tests.</p>
+<div class="grid">
+<div class="card"><h3>Kunden</h3><ul id="pcust"></ul></div>
+<div class="card"><h3>Weitere Übungspreise</h3><ul id="extra"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="offen"><div class="wrap">
+<h2 id="oTitle"></h2>
+<div class="grid">
+<div class="card"><h3>Decisions for Claas</h3><ol id="dec"></ol></div>
+<div class="card"><h3>App gaps</h3><ul id="gaps"></ul><p class="note">Listed for the main app in docs/handover-branchenpakete.md.</p></div>
+<div class="card"><h3>Decided</h3><ul id="done"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="pruefliste"><div class="wrap">
+<div class="expert-only"><p class="note" id="exHead"></p></div>
+<h2>Prüfliste für die Fachleute</h2>
+<p>Bitte prüfen Sie diese Punkte anhand der Primärquellen. Die App schlägt erst nach Ihrer Antwort einen Wert oder Text vor. Paragrafen sind Hinweise, wo zu prüfen ist, keine zitierten Rechtsaussagen.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Nr.</th><th>Frage</th><th>Fundstelle (Hinweis)</th><th>Antwort / geprüft von, am</th></tr></thead><tbody id="ex"></tbody></table></div>
+<p class="note" id="exNote"></p>
+</div></section>
+
+<script>
+{
+const PKG={"id":"P5","short":"Fotografie & Design","name":"Fotografie & Design","date":"10.12.2026","ver":1,"basis":"P5 spec v1, app 0.9.13 (commit „729“)","lede":"What the package brings to photographers and designers, and what still waits for the experts or the main app. Spec v1, checked against app 0.9.13. Deposit and final invoices (D1) are missing in the app and block the ship set. Whether usage rights may be billed at 7 % is the core expert question, so the package sets no rate for them. Every price is empty on purpose.","parts":[["Identität","ok"],["Einheiten","ok"],["Preistabelle","prov"],["Positionen","ok"],["Warengruppen","ok"],["Belege","gap"],["Textbausteine","ver"],["Steuer & Recht","ver"],["Kunden","ok"],["Module","prov"],["Anleitungen","gap"],["Testfälle","gap"],["Dashboard","prov"],["Geschichte","ok"],["Glossar","ver"],["FAQ","ver"],["Übungsdaten","ok"]],"questions":[{"id":"Q1","q":"Sind Sie Kleinunternehmer nach § 19 UStG?","opts":[["ja","Ja"],["nein","Nein",1]],"note":"No default in the app: the user must answer (many photographers and designers are Kleinunternehmer)."},{"id":"Q3","q":"Was machen Sie hauptsächlich?","multi":1,"opts":[["foto","Fotografie",1],["design","Grafik-/Webdesign"]]},{"id":"Q4","q":"Für wen arbeiten Sie hauptsächlich?","opts":[["privat","Privatkunden"],["firma","Unternehmen"],["beides","beides",1]]},{"id":"Q5","q":"Verlangen Sie bei der Buchung eine Anzahlung?","opts":[["ja","Ja",1],["nein","Nein"]]},{"id":"Q6","q":"Berechnen Sie Nutzungsrechte gesondert?","opts":[["ja","Ja"],["nein","Nein",1]]},{"id":"Q7","q":"Fotografieren Sie auch im Ausland (z. B. Hochzeiten)?","opts":[["ja","Ja"],["nein","Nein",1]],"note":"Ja → note only: „Für Aufträge im Ausland können andere Steuerregeln gelten. Bitte mit der Steuerberatung klären.“"}],"q2":"\u003cb>Q2 appears:\u003c/b> „Bitte prüfen Sie die vorgeschlagenen Steuersätze.“ The package proposes 19 % for shooting, design, editing, prints and travel costs. Usage rights (V2), private wedding jobs (V3) and cancellation fees (V6) get no rate until the experts answer.","riskFlags":[["ver","\u003cb>Core expert question 1:\u003c/b> may usage rights for business customers be billed at 7 % next to a 19 % shooting, or is the job one 19 % service? v3 assumed the split. A wrong rate here is the biggest risk of this package."],["gap","\u003cb>D1 blocks the ship set:\u003c/b> 0.9.13 has no deposit invoice and no final invoice that deducts it. Wedding photographers book against a deposit months ahead (= P2 H1)."]],"vatProposal":{"V1":"19 %","V4":"19 %","V5":"19 %"},"vat":[["V1 Fotografie/Design (Dienstleistung)","shooting, editing, design, correction rounds","19 %","confirm","§ 12 Abs. 1 UStG"],["V2 Nutzungsrechte an Unternehmen","advertising, website, print","– bitte prüfen – (7 %?)","7 % for granting rights? Main performance or part of a 19 % service? Both rates on one invoice?","§ 12 Abs. 2 Nr. 7 c UStG; single supply (UStAE 3.10)"],["V3 Bilder an Privatkunden","wedding, family – digital or prints","– bitte prüfen – (19 %?)","one 19 % service even if usage rights are mentioned?","§ 12 Abs. 1 / Abs. 2 Nr. 7 c UStG"],["V4 Abzüge, Alben","prints, albums, canvases","19 %","confirm (signed art photographs: info only)","§ 12 Abs. 2 Nr. 13, Anlage 2 UStG"],["V5 Reisekosten","km, hotel","19 % on the re-billed amount","confirm: part of the fee","§ 10 UStG"],["V6 Ausfallhonorar","cancellation by the customer","– bitte prüfen –","taxable fee or non-taxable compensation?","§ 1 Abs. 1 Nr. 1 UStG, BMF letter"],["V7 Nutzungsrechte, EU-Unternehmen","all lines","Reverse Charge, note, both VAT IDs, ZM","as P6 V2","§ 3a Abs. 2, § 13b, § 14a, § 18a UStG"]],"mandatory":[["Firmenname, Anschrift","Issuer’s name and address","not empty"],["Steuernummer or USt-IdNr.","Issuer’s tax number","at least one"],["Leistungsdatum","Shooting day","one date fits; design projects need a period (D5)"],["Bankverbindung","transfer is the default","warning only"],["Anzahlung (after D1)","deposit invoice: amount and VAT; final invoice: deducted deposits with VAT","expert items 3, 4"],["Nutzungsrechte","line description with the clause (TB-03)","not empty"]],"legal":[["L1 Anzahlung","VAT due on receipt? Content of a deposit invoice?","§ 13 Abs. 1 Nr. 1 a S. 4, § 14 Abs. 5 UStG"],["L2 Schlussrechnung","How are deposits and their VAT deducted?","§ 14 Abs. 5 S. 2 UStG"],["L3 Ausland","Place of supply for a wedding/event shoot abroad (private customer)?","§ 3a Abs. 3 Nr. 3 a UStG"],["L4 KSK","Information: who pays the Künstlersozialabgabe?","KSVG"],["L5 § 19 note","wording after the 2025 reform","§ 19 UStG, § 34a UStDV"],["L6 E-Rechnung","as P6 item 1","§ 14 UStG, § 27 Abs. 38 UStG"]],"tbTitle":"Text blocks: six are free wording, three need the experts, one needs the deposit feature (part 7)","tb":[["TB-01","Einleitung (Shooting)","Für das Shooting am {Datum} ({Anlass}) berechne ich Ihnen:","gap"],["TB-02","Einleitung (Design)","Für das Projekt {Projekt} berechne ich gemäß Angebot {Angebotsnr.}:","gap"],["TB-03","Nutzungsrechte (line description)","Einfaches Nutzungsrecht für {Nutzungsart} ({Medium}), Gebiet {Gebiet}, Dauer {Dauer}. Weitergabe an Dritte nur nach Absprache.","ver"],["TB-04","Zahlung","Zahlbar innerhalb von {Tage} Tagen ohne Abzug.","ok"],["TB-05","Anzahlung","Mit der Anzahlung ist der Termin verbindlich reserviert. Die Anzahlung wird mit der Schlussrechnung verrechnet.","gap"],["TB-06","Schlussrechnung","Abzüglich Anzahlung vom {Datum}: {Betrag} € (darin USt. {USt} €).","ver"],["TB-07","Lieferung","Die Bilder erhalten Sie als Download-Link.","ok"],["TB-08","§ 19 note","Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.","ver"],["TB-09","Angebot, Gültigkeit","Dieses Angebot gilt 14 Tage. Der Termin ist erst mit der Anzahlung reserviert.","ok"],["TB-10","Schlusstext","Vielen Dank für Ihr Vertrauen – ich freue mich auf die Bilder mit Ihnen.","ok"]],"catFlags":[["ok","No new unit needed: packages are „pauschal“, images and prints „Stück“ (D11)."]],"items":[["Pakete (Preistabelle, 9 Einträge)","pauschal","Shooting & Gestaltung","V3",["Q3","foto"]],["Fotografie nach Stunden","Stunde","Shooting & Gestaltung","V1",["Q3","foto"]],["Produktfoto je Bild","Stück","Shooting & Gestaltung","V1",["Q3","foto"]],["Gestaltung/Entwurf nach Stunden","Stunde","Shooting & Gestaltung","V1",["Q3","design"]],["Festpreis Design-Projekt","pauschal","Shooting & Gestaltung","V1",["Q3","design"]],["Zusätzliche Korrekturschleife","Stunde","Shooting & Gestaltung","V1",["Q3","design"]],["Ausfallhonorar","pauschal","Shooting & Gestaltung","V6",null],["Bildbearbeitung je Bild","Stück","Bildbearbeitung","V1",null],["Nutzungsrechte","pauschal","Nutzungsrechte","V2",["Q6","ja"]],["Abzug/Print","Stück","Abzüge & Produkte","V4",["Q3","foto"]],["Fotoalbum","Stück","Abzüge & Produkte","V4",["Q3","foto"]],["Fahrtkosten","km","Reisekosten","V5",null],["Übernachtung","Stück","Reisekosten","V5",null]],"priceTable":{"title":"Price table „Pakete“: Anlass × Umfang, unit pauschal","note":"Two dimensions, 9 entries. Product photos and design stay single entries (D12). Part 3 waits for the price-table decision.","rowHead":"Anlass","rows":["Hochzeit","Porträt/Business","Event"],"cols":["S","M","L"],"prices":[[1600,2400,3200],[250,450,650],[500,900,1400]]},"units":[["Stunde","Std.","default"],["Tag","Tag","full-day shoots"],["pauschal","pauschal","packages, fixed-price projects, usage rights"],["Stück","Stück","images, prints, albums, hotel nights"],["km","km","travel"]],"cards":[{"t":"Belege (6)","s":"gap","rows":[["Angebot","on (packages, projects)"],["Rechnung, Stornorechnung","on"],["Anzahlung + Schlussrechnung","on once D1 exists",["Q5","ja"]],["Wiederkehrende Rechnung","off (designer retainers later)"],["Auftrag, Lieferschein","hidden"],["E-Rechnung",{"by":"Q4","privat":"off by default","firma":"on by default","def":"on for business customers"}],["Layout","Vollständiges Layout"]]},{"t":"Kunden (9)","s":"ok","rows":[["Steuerstatus neu",{"by":"Q4","firma":"Unternehmen (Inland)","def":"Privatperson (Inland)"}],["Zahlungsart","Überweisung"],["Zahlungsziel","7 Tage (Anzahlung bei Buchung)"],["Betont","E-Mail, Telefon; bei Hochzeiten beide Namen"],["Firmenkunden","Ansprechpartner, E-Mail für Rechnungen",["Q4","firma"]]]},{"t":"Identität (1)","s":"ok","rows":[["ID","\u003cspan style=\"overflow-wrap:anywhere\">de.coors.kontor.paket.fotografie-design\u003c/span>"],["Name","Fotografie &amp; Design"],["Kurz","\u003cspan class=\"de\">„Für Fotografen und Designer: Pakete mit Anzahlung, Nutzungsrechte, Privat- und Firmenkunden.“\u003c/span>"],["Berufsgruppe, Version","G05 · 1.0.0"],["Rechtsstand, Prüfnachweis","as P1"]]}],"gTitle":"Five guides: two recordable today, one waits for the experts, two wait for the app (parts 11, 12)","gFlags":[["prov","Labels from 0.9.13 where known; checked when each guide is recorded as a screenshot test."]],"guides":[["P5-01","Paketangebot für eine Hochzeit","ok","recordable today (Angebote exist)",["Neues Angebot, Kunde TEST Anna und Ben Beispiel.","Aus Katalog „Hochzeit, M“ (Paket).","Fahrtkosten 60 km.","Text TB-09.","Als PDF senden."]],["P5-02","Anzahlung bei der Buchung","gap","blocked by D1",["Angebot angenommen → „Anzahlungsrechnung“ (30 %).","Vorschau: Anzahlung und USt.","Abschließen, senden.","Zahlung erfassen – Termin reserviert."]],["P5-03","Schlussrechnung abzüglich Anzahlung","gap","blocked by D1",["Nach der Hochzeit: Angebot → Schlussrechnung.","Zusatzleistungen ergänzen (Album, Mehrstunden).","Die App zieht die Anzahlung mit USt. ab.","Abschließen, senden."]],["P5-04","Nutzungsrechte separat ausweisen","ver","works today; the rate waits for expert item 1",["Rechnung an TEST Agentur Blickpunkt GmbH.","Position „Business-Shooting, halber Tag“.","Position „Nutzungsrechte“, Beschreibung mit TB-03.","Steuersatz je Position laut Prüfung.","Abschließen, als E-Rechnung senden."]],["P5-05","Design-Projekt nach Angebot abrechnen","ok","recordable today (period: D5)",["Angebot „Logo und Geschäftsausstattung“ → Rechnung.","Zusätzliche Korrekturschleife 2 Std.","Nutzungsrechte wie P5-04.","Abschließen."]]],"tc":[["P5-TC1","Angebot TEST Anna und Ben Beispiel: Hochzeit M 2.400,00 + 60 km × 0,50","Netto 2.430,00 · USt. 461,70 · Brutto 2.891,70 (KU: 2.430,00 with § 19 note)"],["P5-TC2","Anzahlung 30 % = 729,00 netto; Schluss: 2.430,00 + Album 180,00","Schluss brutto 3.105,90 − Anzahlung 867,51 = 2.238,39 open (after D1)"],["P5-TC3","TEST Agentur Blickpunkt GmbH: Shooting 650,00 (19 %) + Nutzungsrechte 400,00 (rate per item 1)","if 7 %: USt. 123,50 + 28,00 = 151,50 · Brutto 1.201,50; two VAT lines on PDF and XML"]],"checks":[["Vor dem Shooting",["Anzahlung eingegangen","Ablauf und Orte geklärt","Fahrtstrecke notiert"]],["Nach dem Auftrag",["Bilder geliefert","Schlussrechnung geschrieben","Nutzungsrechte beschrieben"]],["Firmenkunde",["Vollständiger Firmenname, E-Mail für Rechnungen","Nutzungsumfang schriftlich","USt-IdNr. bei EU-Kunden"]]],"storyTitle":"So arbeiten Fotografen und Designer mit der App","story":"Ein Paar fragt nach einem Termin im Juni. Sie schicken das Angebot „Hochzeit M“ mit Anfahrt in zwei Minuten; mit der Anzahlung ist der Tag fest gebucht. Nach der Hochzeit wird aus dem Angebot die Schlussrechnung – das Album kommt dazu, die Anzahlung ist schon abgezogen. Für die Agentur schreiben Sie Shooting und Nutzungsrechte getrennt auf die Rechnung, mit genauem Nutzungsumfang, als E-Rechnung.","glossary":[["Paket","Festpreis für ein Shooting mit festgelegtem Umfang (Stunden, Bilder).","ok"],["Anzahlung","Teil des Preises, den der Kunde bei der Buchung zahlt. Er wird in der Schlussrechnung abgezogen.","ok"],["Schlussrechnung","Die letzte Rechnung eines Auftrags; sie zieht alle Anzahlungen ab.","ok"],["Nutzungsrecht (einfach / ausschließlich)","Erlaubnis, Ihre Bilder oder Entwürfe zu verwenden – einfach: auch andere dürfen sie nutzen; ausschließlich: nur dieser Kunde.","ver"],["Nutzungsumfang","Wofür, wo und wie lange die Bilder verwendet werden dürfen (Medium, Gebiet, Dauer).","ok"],["Ausfallhonorar","Betrag, den Sie berechnen, wenn der Kunde kurzfristig absagt.","ver"],["Künstlersozialkasse / Künstlersozialabgabe","Sozialversicherung für selbstständige Künstler und Publizisten; Firmen, die regelmäßig künstlerische Leistungen einkaufen, zahlen eine Abgabe.","ver"],["E-Rechnung","Rechnung, die ein Programm lesen kann (ZUGFeRD oder XRechnung).","ok"]],"faq":["Nutzungsrechte mit 7 % – wann darf ich das?","Wie hoch darf die Anzahlung sein, und muss ich darauf Umsatzsteuer zahlen?","Das Paar sagt ab – was darf ich berechnen?","Hochzeit in Italien – mit deutscher Umsatzsteuer?","Muss ich als Kleinunternehmer Nutzungsrechte anders schreiben?","Was ist die Künstlersozialabgabe und wer zahlt sie?"],"limits":["keine Bildergalerie und kein Bildversand","kein Terminkalender (Modul Termine & Einsatzplanung, geplant)","keine Verträge/AGB-Verwaltung, keine Model-Releases","keine ausländischen Steuersätze, keine Berechnung der Künstlersozialabgabe"],"uTitle":"Practice data makes the guides show real totals (part 17)","practiceCustomers":["TEST Anna und Ben Beispiel – Privat, Hochzeit","TEST Agentur Blickpunkt GmbH – Unternehmen Inland, E-Rechnung","TEST Bäckerei Korn – Unternehmen Inland, Logo-Projekt","TEST Familie Muster – Privat, Familienshooting"],"practicePrices":["Fotografie 120,00 € je Std.; Produktfoto 35,00 € je Bild","Gestaltung 85,00 € je Std.; Bildbearbeitung 15,00 € je Bild","Nutzungsrechte 400,00 € pauschal","Abzug 3,50 € je Stück; Album 180,00 €","Fahrtkosten 0,50 € je km"],"oTitle":"Four decisions and four app gaps are open","decisions":["Main-app list for P5 (right): agree?","Usage rights: no VAT preset until expert item 1 is answered (v3 assumed 7 %)?","No „Paket“ unit – packages are „pauschal“ (D11)?","Events abroad and KSK: information and limit only, no feature?"],"gaps":["\u003cb>D1\u003c/b> Anzahlung + Schlussrechnung – blocks the ship set (= P2 H1)","\u003cb>D3\u003c/b> printed note per invoice (= P2 H2, P6 I7); workaround: line description","\u003cb>D4\u003c/b> intro text per invoice + placeholders {Datum}, {Anlass}","\u003cb>D5\u003c/b> Leistungszeitraum for design projects (= P6 I1)"],"decided":["Own content, no shared units or texts with P1/P2/P6 (08.12.)","Setup questions and Prüfnachweis as for all packages (08.12.)","P5 in wave 2, prepared now (Claas, 10.12.)"],"expert":[["\u003cb>Kernfrage:\u003c/b> Einräumung von Nutzungsrechten an Unternehmen – 7 %? Wann ist sie Hauptleistung, wann Teil einer Fotografie-/Designleistung zu 19 %? Darf eine Rechnung beides getrennt ausweisen?","§ 12 Abs. 2 Nr. 7 Buchst. c UStG; Einheitlichkeit der Leistung (UStAE 3.10)"],["Hochzeits- und Familienfotografie für Privatkunden: einheitlich 19 %, auch wenn Nutzungsrechte erwähnt werden? Abzüge/Alben als Lieferung?","§ 12 Abs. 1, Abs. 2 Nr. 7 c UStG"],["Anzahlung: Umsatzsteuer bei Zahlungseingang (auch ohne Rechnung)? Pflichtangaben der Anzahlungsrechnung?","§ 13 Abs. 1 Nr. 1 a S. 4, § 14 Abs. 5 UStG"],["Schlussrechnung: Abzug der Anzahlungen samt Umsatzsteuer – Form?","§ 14 Abs. 5 S. 2 UStG"],["Ausfallhonorar bei Absage: steuerbares Entgelt oder nicht steuerbarer Schadensersatz?","§ 1 Abs. 1 Nr. 1 UStG, BMF-Schreiben zu Stornogebühren"],["Hochzeit/Event im EU-Ausland für Privatkunden: Ort der Leistung, ausländische Umsatzsteuer?","§ 3a Abs. 3 Nr. 3 a UStG"],["Nutzungsrechte an Unternehmen im EU-Ausland: Reverse Charge, Hinweis, ZM (wie P6)","§ 3a Abs. 2, § 13b, § 14a, § 18a UStG"],["Weiterberechnete Reisekosten: gleicher Steuersatz wie die Leistung (auch bei 7 %-Nutzungsrechten)?","§ 10 UStG"],["Künstlersozialabgabe: kurzer Informationstext für Fotografen/Designer und ihre Firmenkunden","KSVG"],["Hinweis bei Kleinunternehmern nach der Reform 2025","§ 19 UStG, § 34a UStDV"]],"expertNote":"Hintergrund: Fotografen und Designer arbeiten für Privatkunden (Hochzeiten) und Firmen (Werbung). Die wichtigste Frage ist, ob Nutzungsrechte mit 7 % neben einer Leistung mit 19 % berechnet werden dürfen. Danach kommen Anzahlungen und Absagen.","shipset":"P5-01 to P5-05","ucNote":"Practice prices, VAT 19 % (usage rights shown at 7 % only as the case to check), Kleinunternehmer off. Further use cases follow: P5-08 Kunde im EU-Ausland (as P6-03), P5-09 Fotogutschein (after vouchers, P4), P5-10 Nachbestellung Abzüge (today).","uc":[{"id":"P5-01","t":"Paketangebot für eine Hochzeit","en":"Package quote for a wedding","set":"Ship","st":"ok","needs":"— (Angebote exist)","goal":"A couple gets a clear quote for their wedding within minutes.","trig":"A couple asks for a date.","pre":["Price table „Pakete“ with prices.","Customer TEST Anna und Ben Beispiel, Privatperson."],"n":[["1",0,0,"start","K","Paar fragt nach einem Termin im Juni"],["2",1,0,"task","S","Neues Angebot, Kunde wählen"],["3",2,0,"task","S","Aus Katalog „Hochzeit, M“"],["4",3,0,"task","S","Fahrtkosten 60 km"],["5",4,0,"dec","S","Zusatzwünsche (Album, Mehrstunden)?"],["5a",4,1,"task","S","Positionen ergänzen"],["6",5,0,"task","A","Angebot als PDF mit TB-09"],["7",6,0,"end","K","Erhält das Angebot per E-Mail"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6","nein"],["5","5a","ja"],["5a","6"],["6","7"]],"res":"Test case P5-TC1: 2.400,00 + 30,00 = 2.430,00 netto, 461,70 USt., 2.891,70 brutto.","var":["Kleinunternehmer: 2.430,00 € without VAT, § 19 note."],"open":[]},{"id":"P5-02","t":"Anzahlung bei der Buchung","en":"Deposit at booking","set":"Ship","st":"gap","needs":"D1 Anzahlungsrechnung (blocks the ship set)","goal":"The date is booked bindingly against a deposit.","trig":"The couple accepts the quote.","pre":["Quote P5-01 accepted."],"n":[["1",0,0,"start","K","Paar nimmt das Angebot an"],["2",1,0,"task","S","Angebot → Anzahlungsrechnung 30 %","gap"],["3",2,0,"task","A","Rechnet Anzahlung und USt.","gap"],["4",3,0,"task","S","Abschließen und senden"],["5",4,0,"dec","K","Zahlt die Anzahlung?"],["5a",4,1,"end","S","Termin nicht reserviert, nachfragen"],["6",5,0,"task","S","+ Zahlung erfassen"],["7",6,0,"end","A","Anzahlung als bezahlt; Termin reserviert"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6","ja"],["5","5a","nein"],["6","7"]],"res":"A deposit invoice over 729,00 € netto + 138,51 € USt. = 867,51 €.","var":["Kleinunternehmer: deposit without VAT, § 19 note."],"open":[["gap","D1: deposit invoices do not exist in 0.9.13."],["ver","VAT due on receipt, content of the deposit invoice: expert item 3."]]},{"id":"P5-03","t":"Schlussrechnung abzüglich Anzahlung","en":"Final invoice less deposit","set":"Ship","st":"gap","needs":"D1 Schlussrechnung (blocks the ship set)","goal":"The final invoice shows the whole job and deducts the deposit with its VAT.","trig":"The wedding is done, images delivered.","pre":["Deposit P5-02 paid."],"n":[["1",0,0,"start","S","Hochzeit fotografiert, Bilder geliefert"],["2",1,0,"task","S","Angebot → Schlussrechnung","gap"],["3",2,0,"dec","S","Zusatzleistungen?"],["3a",2,1,"task","S","Album, Mehrstunden ergänzen"],["4",3,0,"task","A","Zieht die Anzahlung mit USt. ab","gap"],["5",4,0,"task","S","Abschließen und senden"],["6",5,0,"end","K","Zahlt den Restbetrag"]],"e":[["1","2"],["2","3"],["3","4","nein"],["3","3a","ja"],["3a","4"],["4","5"],["5","6"]],"res":"Test case P5-TC2: 3.105,90 brutto − 867,51 Anzahlung = 2.238,39 € open.","var":["Two deposits (booking and four weeks before): both deducted."],"open":[["gap","D1: no final invoice that deducts deposits."],["ver","Form of the deduction: expert item 4."]]},{"id":"P5-04","t":"Nutzungsrechte separat ausweisen","en":"Usage rights as a separate line","set":"Ship","st":"ver","needs":"expert item 1 (rate); D3 printed note (workaround: line description)","goal":"A business customer sees exactly what they may do with the images.","trig":"An agency books a business shoot for an advertising campaign.","pre":["Customer TEST Agentur Blickpunkt GmbH, Unternehmen (Inland).","Usage scope agreed in writing."],"n":[["1",0,0,"start","K","Agentur bucht ein Business-Shooting"],["2",1,0,"task","S","Rechnung: Shooting, halber Tag"],["3",2,0,"task","S","Position Nutzungsrechte mit Nutzungsumfang (TB-03)"],["4",3,0,"dec","S","Steuersatz der Nutzungsrechte?","ver"],["4a",3,1,"task","S","laut Prüfung (7 % oder 19 %)","ver"],["5",4,0,"task","A","Getrennte Steuerzeilen in PDF und XML"],["6",5,0,"end","K","Erhält die E-Rechnung"]],"e":[["1","2"],["2","3"],["3","4"],["4","4a"],["4a","5"],["5","6"]],"res":"Test case P5-TC3: if 7 % is confirmed, 1.201,50 € brutto with two VAT lines.","var":["Exclusive rights or longer duration: higher price for the same line.","Agency in another EU country: Reverse Charge (P5-08)."],"open":[["ver","Core expert question 1: may the job be split into 19 % + 7 %?"],["gap","D3: no printed note per invoice; the clause goes into the line description."]]},{"id":"P5-05","t":"Design-Projekt nach Angebot abrechnen","en":"Bill a design project from the quote","set":"Ship","st":"ok","needs":"— (Angebote exist; period: D5)","goal":"A design project is billed from its quote, with extra correction rounds.","trig":"The bakery approves the final logo.","pre":["Quote „Logo und Geschäftsausstattung“ accepted."],"n":[["1",0,0,"start","K","TEST Bäckerei Korn gibt das Logo frei"],["2",1,0,"task","S","Angebot → Rechnung"],["3",2,0,"dec","S","Mehr Korrekturschleifen als vereinbart?"],["3a",2,1,"task","S","Zusätzliche Korrekturschleife 2 Std."],["4",3,0,"task","S","Nutzungsrechte wie P5-04"],["5",4,0,"task","S","Abschließen, senden"],["6",5,0,"end","K","Erhält die Rechnung"]],"e":[["1","2"],["2","3"],["3","4","nein"],["3","3a","ja"],["3a","4"],["4","5"],["5","6"]],"res":"An invoice from the quote, with the extra hours as their own line.","var":["Project over several weeks: Leistungszeitraum (D5) instead of one date."],"open":[["gap","D5: one Leistungsdatum only."]]},{"id":"P5-07","t":"Absage mit Ausfallhonorar","en":"Cancellation with a fee","set":"Later","st":"ver","needs":"expert item 5 (VAT on the fee)","goal":"A late cancellation is billed fairly and correctly.","trig":"The couple cancels six weeks before the wedding.","pre":["Deposit paid (P5-02)."],"n":[["1",0,0,"start","K","Paar sagt die Hochzeit ab"],["2",1,0,"task","S","Vertrag: welches Ausfallhonorar gilt?"],["3",2,0,"task","S","Rechnung: Ausfallhonorar","ver"],["4",3,0,"task","S","Anzahlung verrechnen (nach D1)","gap"],["5",4,0,"end","K","Erhält die Rechnung"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"]],"res":"An invoice for the cancellation fee, with or without VAT as the experts say.","var":["Cancellation early enough: deposit refunded – correction of the deposit invoice."],"open":[["ver","Taxable fee or compensation: expert item 5."],["gap","Deduction of the deposit needs D1."]]}]};
+const P=PKG,$=id=>document.getElementById(id),names={ok:'fertig',prov:'vorläufig',ver:'wartet auf Prüfung',gap:'App-Lücke'};
+const tr=r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+const pill=s=>`<span class="pill ${s}">${names[s]}</span>`;
+const flags=a=>(a||[]).map(([c,h])=>`<div class="flag ${c}">${h}</div>`).join('');
+$('h1').textContent=`Paket ${P.id} · ${P.name}`;$('lede').textContent=P.lede;
+const target={1:'belege',2:'katalog',3:'katalog',4:'katalog',5:'katalog',6:'belege',7:'texte',8:'recht',9:'belege',10:'offen',11:'anleitungen',12:'anleitungen',13:'offen',14:'wissen',15:'wissen',16:'wissen',17:'uebung'};
+const parts=P.parts.map((p,i)=>[i+1,p[0],p[1]]);
+$('pile').innerHTML=[parts.slice(0,6),parts.slice(6,12),parts.slice(12)].map(r=>'<div class="row">'+r.map(([n,t,s])=>`<a class="log ${s}" href="#${target[n]}" title="${n} ${t}">${n}<small>${t}</small></a>`).join('')+'</div>').join('');
+$('counts').innerHTML=['ok','ver','gap','prov'].map(s=>`<div class="count ${s}"><b>${parts.filter(p=>p[2]===s).length}</b><span>${names[s]}</span></div>`).join('');
+$('qs').innerHTML=P.questions.map(q=>`<div class="qc"><h4>${q.id} „${q.q}“</h4>`+q.opts.map(([v,l,d])=>`<label><input type="${q.multi?'checkbox':'radio'}" name="${q.id}" value="${v}"${d?' checked':''}> ${l}</label>`).join('')+(q.note?`<p class="note">${q.note}</p>`:'')+'</div>').join('');
+$('q2').innerHTML=P.q2;
+$('riskFlags').innerHTML=flags(P.riskFlags);
+$('vat').innerHTML=P.vat.map(tr).join('');$('mand').innerHTML=P.mandatory.map(tr).join('');$('legal').innerHTML=P.legal.map(tr).join('');
+$('tbTitle').textContent=P.tbTitle;
+$('tb').innerHTML=P.tb.map(([i,w,t,s])=>`<tr><td>${i}</td><td>${w}</td><td class="de">„${t}“</td><td><span class="pill ${s}">${s==='ok'?'frei':s==='ver'?'prüfen':'App-Lücke'}</span></td></tr>`).join('');
+$('catFlags').innerHTML=flags(P.catFlags);
+$('units').innerHTML=P.units.map(tr).join('');
+const pt=P.priceTable;$('ptTitle').innerHTML=pt.title+' '+pill('prov');$('ptNote').textContent=pt.note;
+const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const drawPT=()=>{const on=$('ptBtn').getAttribute('aria-pressed')==='true';
+$('pt').innerHTML='<thead><tr><th>'+pt.rowHead+'</th>'+pt.cols.map(d=>`<th>${d}</th>`).join('')+'</tr></thead><tbody>'+pt.rows.map((w,i)=>`<tr><td>${w}</td>`+pt.cols.map((d,j)=>on?`<td>${eur(pt.prices[i][j])}</td>`:'<td class="miss">– fehlt –</td>').join('')+'</tr>').join('')+'</tbody>';};
+$('ptBtn').addEventListener('click',()=>{const b=$('ptBtn');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');drawPT();});
+const ans=id=>[...document.querySelectorAll(`input[name="${id}"]:checked`)].map(e=>e.value);
+const ok=c=>!c||ans(c[0]).includes(c[1]);
+const render=()=>{const ku=ans('Q1')[0]==='ja';$('q2').hidden=ku;
+const shown=P.items.filter(i=>ok(i[4]));const groups=[...new Set(P.items.map(i=>i[2]))];
+$('cat').innerHTML='<div class="scroll"><table class="stack"><thead><tr><th>Bezeichnung</th><th>Einheit</th><th>Warengruppe</th><th>Preis</th><th>Steuer</th></tr></thead><tbody>'+
+groups.map(g=>shown.filter(i=>i[2]===g).map(i=>`<tr><td>${i[0]}</td><td>${i[1]}</td><td>${i[2]}</td><td class="miss">– fehlt –</td><td>${ku?'keine USt (§ 19)':(P.vatProposal[i[3]]?`${P.vatProposal[i[3]]} <span class="note">${i[3]}</span>`:`<span class="miss">– bitte prüfen –</span> <span class="note">${i[3]}</span>`)}</td></tr>`).join('')).join('')+
+'</tbody></table></div>'+`<p class="note">${shown.length} of ${P.items.length} entries shown with these answers.</p>`;
+const val=v=>typeof v==='string'?v:(v[ans(v.by)[0]]??v.def);
+$('kv').innerHTML=P.cards.map(c=>`<div class="card"><h3>${c.t} ${pill(c.s)}</h3><table><tbody>`+c.rows.filter(r=>ok(r[2])).map(r=>`<tr><td>${r[0]}</td><td>${val(r[1])}</td></tr>`).join('')+'</tbody></table></div>').join('');};
+document.querySelectorAll('#qs input').forEach(e=>e.addEventListener('change',render));
+$('gTitle').textContent=P.gTitle;$('gFlags').innerHTML=flags(P.gFlags);
+$('guides').innerHTML=P.guides.map(([id,t,s,n,st])=>`<div class="card"><h3>${id} „${t}“</h3><p>${pill(s)} <span class="note">${n}</span></p><ol class="steps de">${st.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('');
+$('tc').innerHTML=P.tc.map(tr).join('');
+$('checks').innerHTML=P.checks.map(([t,l])=>`<div class="card"><h3 class="de">„${t}“</h3><ul class="de">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+$('storyTitle').textContent=P.storyTitle;$('story').textContent=P.story;
+$('glos').innerHTML=P.glossary.map(([b,e,s])=>`<tr><td><b>${b}</b></td><td class="de">${e}</td><td>${pill(s)}</td></tr>`).join('');
+$('faq').innerHTML=P.faq.map(x=>`<li class="de">${x}</li>`).join('');$('limits').innerHTML=P.limits.map(x=>`<li>${x}</li>`).join('');
+$('uTitle').innerHTML=P.uTitle;$('pcust').innerHTML=P.practiceCustomers.map(x=>`<li>${x}</li>`).join('');$('extra').innerHTML=P.practicePrices.map(x=>`<li>${x}</li>`).join('');
+$('oTitle').textContent=P.oTitle;$('dec').innerHTML=P.decisions.map(x=>`<li>${x}</li>`).join('');
+$('gaps').innerHTML=P.gaps.length?P.gaps.map(x=>`<li>${x}</li>`).join(''):'<li>none – all closed</li>';$('done').innerHTML=P.decided.map(x=>`<li>${x}</li>`).join('');
+$('exHead').textContent=`KONTOR · Branchenpaket ${P.id} „${P.name}“ · Stand ${P.date}`;
+$('ex').innerHTML=P.expert.map(([q,f],i)=>`<tr><td>${i+1}</td><td>${q}</td><td>${f}</td><td></td></tr>`).join('');
+$('exNote').textContent=P.expertNote;
+drawPT();render();
+if(location.hash==='#expert')document.body.classList.add('expert');
+}
+</script>
+</body>
+</html>

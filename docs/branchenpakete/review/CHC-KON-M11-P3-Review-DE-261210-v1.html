@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paket P3 Garten & Hausmeister – Übersicht</title>
+<meta name="claude:search" content="Review page for an industry package of an invoicing app. Shows the package parts as a stacked pile of logs coloured by status, a playable setup questionnaire, the item catalogue with units and product groups, the price table, text blocks, guides with numbered steps, glossary, FAQ, practice data and a printable checklist for tax experts. Like a product spec sheet or catalogue proof.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal review document, dense and calm, German package texts verbatim
+   IDEA the stacked Ster at the yard: every package part is one log, its end grain shows its status
+   PICTURE a pile of 17 log ends (rows 6/6/5), coloured rings by status, each one a link to its part
+   COLOUR white ground, near-black bark ink, ochre end grain; status: green ready, slate provisional, carmine verify, amber app gap
+   TYPE Archivo 800 for titles, Archivo 400/600 for text
+   LAYOUT laptop: title + counts left, pile right; then one column of sections with a section bar. Phone: title, pile, sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110d);--ink:light-dark(#1d1712,#efe7dc);--mute:light-dark(#6b5f53,#b5a796);--line:light-dark(#e6ddd2,#3a3029);--panel:light-dark(#faf6f0,#1f1913);--grain:light-dark(#e3b866,#b98a3c);--bark:light-dark(#6b4423,#8a5a31);--ok:#3f7d3a;--prov:#5d7186;--ver:#c1121f;--gap:#d98b00}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-top:.2em}
+h3{font-size:19px;margin-top:1.4em}
+p{max-width:70ch;margin:.4em 0 .8em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+.lede{font-size:17px;color:var(--mute)}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.count{border-left:4px solid var(--c);padding:4px 10px}
+.count b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.count span{font-size:14px;color:var(--mute)}
+.pile{display:flex;flex-direction:column-reverse;align-items:center;padding:10px 0 0}
+.row{display:flex;gap:4px;margin-top:-6px}
+.log{--s:clamp(46px,7.2vw,78px);width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;text-decoration:none;color:#2a1b0e;font-weight:800;font-size:clamp(13px,1.6vw,17px);background:radial-gradient(circle at 46% 44%,#f3d9a4 0 14%,var(--grain) 15% 26%,#f0cf8e 27% 38%,var(--grain) 39% 50%,#eac584 51% 62%,var(--grain) 63% 72%,var(--bark) 73% 100%);box-shadow:0 0 0 4px var(--c),0 6px 0 -1px color-mix(in srgb,var(--bark) 60%,#000);position:relative;transition:transform .15s}
+.log:hover,.log:focus-visible{transform:translateY(-4px);outline:none}
+.log small{position:absolute;bottom:-1.6em;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;opacity:0;transition:opacity .15s}
+.log:hover small,.log:focus-visible small{opacity:1}
+.ground{height:10px;width:min(100%,560px);background:color-mix(in srgb,var(--bark) 35%,transparent);border-radius:6px;margin:6px auto 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:14px;margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;padding:8px 12px;border-radius:20px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
+nav a:hover{background:var(--panel)}
+.scroll{overflow-x:auto}
+section{border-bottom:1px solid var(--line)}
+.pill{display:inline-block;padding:1px 9px;border-radius:12px;font-size:13px;font-weight:600;color:#fff;background:var(--c);white-space:nowrap;vertical-align:2px}
+.ok{--c:var(--ok)}.prov{--c:var(--prov)}.ver{--c:var(--ver)}.gap{--c:var(--gap)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.de{font-style:italic}
+.miss{color:var(--ver);font-weight:600;white-space:nowrap}
+.q{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(16em,1fr))}
+.qc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.qc h4{margin:0 0 8px;font-size:16px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;cursor:pointer}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--bark);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.card h3{margin-top:0}
+ol.steps{padding-left:1.4em;margin:.4em 0}
+ol.steps li{margin:.35em 0}
+.note{font-size:14px;color:var(--mute)}
+.flag{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.pt td,.pt th{text-align:right;white-space:nowrap}
+.pt td:first-child,.pt th:first-child{text-align:left}
+button.tg{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.tg[aria-pressed=true]{background:var(--bark);color:#fff;border-color:var(--bark)}
+blockquote{margin:0;padding:14px 18px;background:var(--panel);border-radius:10px;font-size:17px;max-width:75ch}
+.expert-only{display:none}
+@media(max-width:1000px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.log{transition:none}}
+body.expert .band:not(#pruefliste),body.expert nav{display:none}
+body.expert .expert-only{display:block}
+body.expert #ex td:last-child,body.expert #pruefliste th:last-child{width:32%}
+body.expert #ex td{padding-bottom:22px}
+@media print{nav{display:none}.log small{display:none}tr,.card{break-inside:avoid}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div>
+<h1 id="h1"></h1>
+<p class="lede" id="lede"></p>
+<div class="counts" id="counts"></div>
+</div>
+<div>
+<div class="pile" id="pile"></div>
+<div class="ground"></div>
+<div class="legend"><span class="ok"><i></i>fertig</span><span class="prov"><i></i>vorläufig</span><span class="ver"><i></i>wartet auf Prüfung</span><span class="gap"><i></i>App-Lücke</span></div>
+</div>
+</header>
+
+<nav><div class="scroll">
+<a href="#einrichtung">Einrichtung</a><a href="#recht">Steuer &amp; Recht</a><a href="#texte">Textbausteine</a><a href="#katalog">Katalog</a><a href="#belege">Belege, Kunden, Identität</a><a href="#anleitungen">Anleitungen</a><a href="#wissen">Wissen</a><a href="#uebung">Übungsdaten</a><a href="#offen">Offen</a><a href="#pruefliste">Prüfliste</a>
+</div></nav>
+
+<section class="band" id="einrichtung"><div class="wrap">
+<h2>Einrichtungsfragen bestimmen die Vorgaben (Teil 8)</h2>
+<p>Beantworten Sie die Fragen so, wie es eine Nutzerin oder ein Nutzer täte. Katalog, Steuerspalte und Kundenvorgaben weiter unten ändern sich mit Ihren Antworten.</p>
+<div class="q" id="qs"></div>
+<div class="flag ver" id="q2" hidden></div>
+</div></section>
+
+<section class="band" id="recht"><div class="wrap">
+<h2>Steuer- und Rechtsvorgaben warten auf die Fachleute (Teile 8.2–8.4) <span class="pill ver">wartet auf Prüfung</span></h2>
+<div id="riskFlags"></div>
+<h3>Umsatzsteuer je Gruppe (nur wenn Q1 = Nein)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Gruppe</th><th>Positionen</th><th>Vorschlag</th><th>Frage an die Fachleute</th><th>Fundstelle</th></tr></thead><tbody id="vat"></tbody></table></div>
+<h3>Prüfung der Pflichtangaben vor der ersten Rechnung</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Feld in der App</th><th>Warum</th><th>Prüfung</th></tr></thead><tbody id="mand"></tbody></table></div>
+<h3>Weitere Rechtsfragen</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Thema</th><th>Frage</th><th>Fundstelle</th></tr></thead><tbody id="legal"></tbody></table></div>
+</div></section>
+
+<section class="band" id="texte"><div class="wrap">
+<h2 id="tbTitle"></h2>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Where</th><th>Text</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section class="band" id="katalog"><div class="wrap">
+<h2>Der Katalog ist gefüllt, die Preise bleiben leer (Teile 4, 2, 5, 3)</h2>
+<p>So sähe der Katalog aus, nachdem das Paket mit Ihren Antworten oben geladen wurde. Preise sind im Paket immer leer: „– fehlt –“.</p>
+<div id="catFlags"></div>
+<div id="cat"></div>
+<h3 id="ptTitle"></h3>
+<p class="note" id="ptNote"></p>
+<p><button class="tg" id="ptBtn" aria-pressed="false">Übungspreise zeigen</button></p>
+<div class="scroll"><table class="pt" id="pt"></table></div>
+<h3>Einheiten (Teil 2)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Einheit</th><th>Kurz</th><th>Hinweis</th></tr></thead><tbody id="units"></tbody></table></div>
+</div></section>
+
+<section class="band" id="belege"><div class="wrap">
+<h2>Belege, Kunden und Identität (Teile 6, 9, 1)</h2>
+<div class="grid" id="kv"></div>
+</div></section>
+
+<section class="band" id="anleitungen"><div class="wrap">
+<h2 id="gTitle"></h2>
+<div id="gFlags"></div>
+<div class="grid" id="guides"></div>
+<h3>Testfälle</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Schritte</th><th>Erwartet</th></tr></thead><tbody id="tc"></tbody></table></div>
+<h3>Checklisten</h3>
+<div class="grid" id="checks"></div>
+</div></section>
+
+<section class="band" id="wissen"><div class="wrap">
+<h2>Geschichte, Glossar, FAQ und Grenzen gehören zum Paket (Teile 14–16)</h2>
+<h3 id="storyTitle"></h3>
+<blockquote class="de" id="story"></blockquote>
+<h3>Glossar</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Begriff</th><th>Erklärung</th><th>Status</th></tr></thead><tbody id="glos"></tbody></table></div>
+<div class="grid" style="margin-top:16px">
+<div class="card"><h3>FAQ</h3><p class="note">Die Antworten werden nach der Prüfung durch die Fachleute geschrieben; bis dahin steht überall „Fragen Sie Ihre Steuerberatung.“</p><ul id="faq"></ul></div>
+<div class="card"><h3>Was die App nicht ist</h3><ul class="de" id="limits"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="uebung"><div class="wrap">
+<h2 id="uTitle"></h2>
+<p>Nur auf Wunsch geladen und mit „Übungsdaten löschen“ wieder entfernt (TEST-Kunden und TEST-Produkte). Die Preise sind erfunden und nur für Anleitungen und Tests gedacht.</p>
+<div class="grid">
+<div class="card"><h3>Kunden</h3><ul id="pcust"></ul></div>
+<div class="card"><h3>Weitere Übungspreise</h3><ul id="extra"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="offen"><div class="wrap">
+<h2 id="oTitle"></h2>
+<div class="grid">
+<div class="card"><h3>Entscheidungen für Claas</h3><ol id="dec"></ol></div>
+<div class="card"><h3>App-Lücken</h3><ul id="gaps"></ul><p class="note">Für die Haupt-App gelistet in docs/handover-branchenpakete.md.</p></div>
+<div class="card"><h3>Entschieden</h3><ul id="done"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="pruefliste"><div class="wrap">
+<div class="expert-only"><p class="note" id="exHead"></p></div>
+<h2>Prüfliste für die Fachleute</h2>
+<p>Bitte prüfen Sie diese Punkte anhand der Primärquellen. Die App schlägt erst nach Ihrer Antwort einen Wert oder Text vor. Paragrafen sind Hinweise, wo zu prüfen ist, keine zitierten Rechtsaussagen.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Nr.</th><th>Frage</th><th>Fundstelle (Hinweis)</th><th>Antwort / geprüft von, am</th></tr></thead><tbody id="ex"></tbody></table></div>
+<p class="note" id="exNote"></p>
+</div></section>
+
+<script>
+{
+const PKG={"id":"P3","short":"Garten & Hausmeister","name":"Garten & Hausmeister","date":"10.12.2026","ver":1,"basis":"P3-Spezifikation v1, App 0.9.13 (Commit „729“)","lede":"Was das Paket Hausmeister-, Garten- und Winterdiensten mitbringt – und was noch auf die Fachleute oder die Haupt-App wartet. Spezifikation v1, geprüft gegen App 0.9.13. Wiederkehrende Rechnungen mit Saisonmonaten (G1) fehlen und blockieren die Grundausstattung. Gartenbau ist in v1 nicht enthalten. Alle Preise sind mit Absicht leer.","parts":[["Identität","ok"],["Einheiten","gap"],["Preistabelle","prov"],["Positionen","ok"],["Warengruppen","ok"],["Belege","gap"],["Textbausteine","ver"],["Steuer & Recht","ver"],["Kunden","ok"],["Module","prov"],["Anleitungen","gap"],["Testfälle","gap"],["Dashboard","prov"],["Geschichte","ok"],["Glossar","ver"],["FAQ","ver"],["Übungsdaten","ok"]],"questions":[{"id":"Q1","q":"Sind Sie Kleinunternehmer nach § 19 UStG?","opts":[["ja","Ja"],["nein","Nein",1]],"note":"In der App gibt es keine Vorgabe: Nutzer müssen antworten (viele Hausmeisterdienste sind Kleinunternehmer)."},{"id":"Q3","q":"Was bieten Sie an?","multi":1,"opts":[["garten","Gartenpflege",1],["hm","Hausmeisterdienste",1],["winter","Winterdienst",1],["pflanzen","Pflanzen liefern und setzen"]]},{"id":"Q4","q":"Für wen arbeiten Sie?","multi":1,"opts":[["privat","Privatkunden",1],["hv","Hausverwaltungen/Vermieter",1],["firma","Firmen"]]},{"id":"Q5","q":"Haben Sie Verträge mit einer festen Monats- oder Saisonpauschale?","opts":[["ja","Ja",1],["nein","Nein"]]},{"id":"Q6","q":"Ziehen Sie Beträge per Lastschrift ein?","opts":[["ja","Ja"],["nein","Nein",1]],"note":"Ja → Textbaustein TB-05, sobald die App die Zahlungsart „Lastschrift“ kennt (G9)."}],"q2":"\u003cb>Q2 erscheint:\u003c/b> „Bitte prüfen Sie die vorgeschlagenen Steuersätze.“ Das Paket schlägt 19 % für Garten-, Hausmeister- und Winterdienst, Entsorgung und Material vor. Pflanzen (V3) bekommen keinen Satz, bis die Fachleute geantwortet haben.","riskFlags":[["gap","\u003cb>G1 blockiert die Grundausstattung:\u003c/b> 0.9.13 hat keine wiederkehrenden Rechnungen, und P3 braucht mehr als P8: Verträge, die nur in Saisonmonaten laufen (Garten April–Oktober, Winterdienst November–März)."],["ver","\u003cb>Grenze zum Handwerk (G8):\u003c/b> Hausmeister dürfen nur einfache Tätigkeiten anbieten; Arbeiten eines eintragungspflichtigen Handwerks (Elektro, Sanitär) nicht ohne Eintragung. Das Paket bietet nur einfache Tätigkeiten an – Frage 4 (Handwerksrecht, nicht Steuer)."]],"vatProposal":{"V1":"19 %","V2":"19 %"},"vat":[["V1 Garten, Hausmeister, Winterdienst","Pflege, Einsätze, Monatspauschalen, Kleinreparaturen, Maschinen, Anfahrt","19 %","bestätigen","§ 12 Abs. 1 UStG"],["V2 Entsorgung, Streumittel, Material","Grünschnitt, Streumittel","19 %","bestätigen","—"],["V3 Pflanzen","gelieferte (und gepflanzte) Pflanzen","– bitte prüfen – (7 %?)","Pflanzen 7 % und Pflanzarbeit 19 % als zwei Leistungen, oder eine Leistung zu 19 %?","§ 12 Abs. 2 Nr. 1, Anlage 2 UStG; Einheitlichkeit der Leistung"],["V4 Gartenbau für Baufirmen (später)","Pflaster, Neuanlage","– bitte prüfen –","Bauleistung nach § 13b?","§ 13b Abs. 2 Nr. 4 UStG"]],"mandatory":[["Firmenname, Anschrift","Name und Anschrift des Ausstellers","nicht leer"],["Steuernummer oder USt-IdNr.","Steuernummer des Ausstellers","mindestens eine"],["Leistungszeitraum (nach G3)","Monats- und Saisonpauschalen","heute ein Leistungsdatum"],["Objektadresse","abweichende Lieferadresse","ausgefüllt, wenn das Objekt nicht die Rechnungsadresse ist"],["Winterdienst","jeder Einsatz mit Datum","im Positionstext"],["Bankverbindung","Überweisung (nötig für § 35a)","nur Warnung"]],"legal":[["L1 § 35a","Welche Leistungen zählen als haushaltsnahe Dienstleistung oder Handwerkerleistung? Rechnungsinhalt, Überweisung Pflicht? Winterdienst auf dem öffentlichen Gehweg?","§ 35a Abs. 2, 3, 5 EStG, BMF-Schreiben"],["L2 Handwerksrecht","Welche Hausmeistertätigkeiten sind ohne Eintragung erlaubt?","§ 1 HwO, Anlage A HwO"],["L3 Leistungszeitraum","Genügen „01.12.–31.12.2026“ und Saisonpauschalen als Zeitpunkt der Leistung?","§ 14 Abs. 4 Nr. 6 UStG"],["L4 E-Rechnung","wie P6 Frage 1; WEG und private Vermieter als Empfänger?","§ 14 UStG, § 27 Abs. 38 UStG"],["L5 Hinweis § 19","Wortlaut nach der Reform 2025","§ 19 UStG, § 34a UStDV"]],"tbTitle":"Textbausteine: vier sind frei formuliert, zwei brauchen die Fachleute, drei die App (Teil 7)","tb":[["TB-01","Einleitung (Vertrag)","Wir berechnen Ihnen die vereinbarte Pauschale für das Objekt {Objekt}, {Monat}:","gap"],["TB-02","Einleitung (Winterdienst)","Winterdienst im {Monat} – Einsätze laut Aufstellung:","gap"],["TB-03","Zusatzarbeit","Zusätzliche Arbeiten nach Ihrem Auftrag vom {Datum}. Fotos vorher/nachher haben wir Ihnen per E-Mail gesendet.","ok"],["TB-04","Zahlung","Zahlbar innerhalb von {Tage} Tagen ohne Abzug.","ok"],["TB-05","Lastschrift","Der Betrag wird am {Datum} mit der Mandatsreferenz {Mandat} von Ihrem Konto eingezogen.","gap"],["TB-06","§ 35a","In diesem Betrag sind Arbeitskosten von {Betrag} € (inkl. USt.) enthalten.","ver"],["TB-07","Hinweis § 19","Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.","ver"],["TB-08","Saisonende","Mit dieser Rechnung endet die Gartensaison {Jahr}. Wir melden uns im März für die neue Saison.","ok"],["TB-09","Schlusstext","Vielen Dank für Ihren Auftrag.","ok"]],"catFlags":[["gap","Monatspauschalen und Winterdienst-Einsätze brauchen die Einheiten „Monat“ und „Einsatz“, die 0.9.13 noch nicht hat (G2, klein)."]],"items":[["Stundensätze (Preistabelle, 4 Einträge)","Stunde","Gartenpflege / Hausmeisterdienst","V1",null],["Monatspauschale Gartenpflege (Saison)","Monat","Gartenpflege","V1",["Q3","garten"]],["Rasenmähen","m²","Gartenpflege","V1",["Q3","garten"]],["Heckenschnitt","Stunde","Gartenpflege","V1",["Q3","garten"]],["Laub entfernen","Stunde","Gartenpflege","V1",["Q3","garten"]],["Maschineneinsatz (Vertikutierer, Häcksler)","Stunde","Gartenpflege","V1",["Q3","garten"]],["Pflanzarbeiten","Stunde","Gartenpflege","V1",["Q3","pflanzen"]],["Monatspauschale Objektbetreuung","Monat","Hausmeisterdienst","V1",["Q5","ja"]],["Kleinreparatur (einfache Tätigkeiten)","Stunde","Hausmeisterdienst","V1",["Q3","hm"]],["Anfahrt","pauschal","Hausmeisterdienst","V1",null],["Winterdienst je Einsatz","Einsatz","Winterdienst","V1",["Q3","winter"]],["Winterdienst Saisonpauschale","pauschal","Winterdienst","V1",["Q3","winter"]],["Streumittel","Sack","Pflanzen & Material","V2",["Q3","winter"]],["Pflanzen","Stück","Pflanzen & Material","V3",["Q3","pflanzen"]],["Grünschnitt-Entsorgung","m³","Entsorgung","V2",["Q3","garten"]]],"priceTable":{"title":"Preistabelle „Stundensätze“: Tätigkeit × Zeit, Einheit Stunde","note":"Zwei Merkmale, 4 Einträge. Rasen (m²), Winterdienst-Einsätze und Monatspauschalen sind Einzeleinträge (G12). Teil 3 wartet auf die Entscheidung zur Preistabelle.","rowHead":"Tätigkeit","rows":["Gartenpflege","Hausmeisterdienst"],"cols":["werktags","Wochenende/Feiertag"],"prices":[[42,52],[38,48]]},"units":[["Stunde","Std.","Vorgabe"],["Monat","Monat","neu (G2): Monats- und Saisonpauschalen"],["Einsatz","Einsatz","neu (G2): Winterdienst"],["m²","m²","Rasen"],["m","m","Hecke (laufender Meter)"],["m³","m³","Grünschnitt"],["Sack","Sack","Streumittel"],["Stück","Stück","Pflanzen"],["pauschal","pauschal","Anfahrt, Saisonpauschale"]],"cards":[{"t":"Belege (6)","s":"gap","rows":[["Angebot","an"],["Rechnung, Stornorechnung","an"],["Wiederkehrende Rechnung","an – Kernfunktion, mit Saisonmonaten – sobald G1 da ist",["Q5","ja"]],["Auftrag, Lieferschein","ausgeblendet"],["Abschlag/Schluss","ausgeblendet (Gartenbau nicht enthalten)"],["E-Rechnung","an für Hausverwaltungen und Firmen"],["Layout","Vollständiges Layout"]]},{"t":"Kunden (9)","s":"ok","rows":[["Steuerstatus neu",{"by":"Q4","hv":"Unternehmen (Inland)","firma":"Unternehmen (Inland)","def":"Privatperson (Inland)"}],["Zahlungsart","Überweisung (Barzahlung schadet bei § 35a)"],["Zahlungsziel","14 Tage"],["Betont","Objektadresse, E-Mail, Ansprechpartner bei der Hausverwaltung"],["§ 35a-Angaben","angeboten für Privatkunden",["Q4","privat"]]]},{"t":"Identität (1)","s":"ok","rows":[["ID","\u003cspan style=\"overflow-wrap:anywhere\">de.coors.kontor.paket.garten-hausmeister\u003c/span>"],["Name","Garten &amp; Hausmeister"],["Kurz","\u003cspan class=\"de\">„Für Hausmeister- und Gartendienste: Monats- und Saisonpauschalen, Winterdienst, Arbeitskosten für Privatkunden und Hausverwaltungen.“\u003c/span>"],["Berufsgruppe, Version","G03 · 1.0.0"],["Rechtsstand, Prüfnachweis","wie P1"]]}],"gTitle":"Fünf Anleitungen: zwei heute aufnehmbar, zwei zum Teil, eine wartet auf wiederkehrende Rechnungen (Teile 11, 12)","gFlags":[["prov","Bezeichnungen aus 0.9.13, soweit bekannt; geprüft, wenn eine Anleitung als Screenshot-Test aufgenommen wird."]],"guides":[["P3-01","Vertrag mit Monatspauschale anlegen","gap","blockiert durch G1 (und G2, G3)",["Kunde TEST Hausverwaltung Ost GmbH, Objekt Lindenweg 4.","„Wiederkehrende Rechnung“: Objektbetreuung monatlich ab Januar; Gartenpflege nur April–Oktober.","Am Monatsende liegt der Entwurf bereit.","Prüfen, abschließen, als E-Rechnung senden."]],["P3-02","Zusatzarbeit abrechnen","ok","heute aufnehmbar (Fotos getrennt, G5)",["Neue Rechnung, Kunde, Objektadresse.","Laub entfernen 3 Std., Grünschnitt-Entsorgung 2 m³.","Text TB-03.","Abschließen, senden; Fotos per E-Mail."]],["P3-03","Rechnung an Privatkunden mit Arbeitskosten","gap","geht zum Teil; Zeile für § 35a fehlt (G4)",["Kunde TEST Familie Muster (Privatperson).","Heckenschnitt 5 Std.","Grünschnitt-Entsorgung als eigene Position.","Arbeitskosten für § 35a angeben (heute in der Beschreibung).","Zahlung per Überweisung."]],["P3-04","Winterdienst-Einsätze des Monats abrechnen","ok","heute aufnehmbar (Zeitraum: G3)",["Neue Rechnung, Kunde TEST Hausverwaltung Ost GmbH, Objektadresse.","Je Einsatz eine Position „Winterdienst je Einsatz“, Beschreibung: Datum, Uhrzeit, geräumt/gestreut.","Streumittel in Sack.","Abschließen."]],["P3-05","Pflanzen liefern und einsetzen","ver","geht heute; der Satz für Pflanzen wartet auf Frage 3",["Neue Rechnung, Privatkunde.","Pflanzen 3 Stück (Steuersatz laut Prüfung).","Pflanzarbeiten 2 Std. (19 %).","Vorschau: zwei Steuersätze getrennt ausgewiesen.","Abschließen."]]],"tc":[["P3-TC1","TEST Hausverwaltung Ost GmbH, Lindenweg 4: Objektbetreuung 220,00/Monat; Gartenpflege 150,00/Monat April–Oktober","November: 220,00 netto · 41,80 USt. · 261,80 brutto (ohne Garten); Mai: 370,00 · 70,30 · 440,30 (nach G1)"],["P3-TC2","Winterdienst Dezember: 4 Einsätze × 45,00 + Streumittel 2 Sack × 9,00","Netto 198,00 · USt. 37,62 · Brutto 235,62"],["P3-TC3","TEST Familie Muster: Heckenschnitt 5 Std. × 42,00 + Grünschnitt 1 m³ × 35,00","Netto 245,00 · USt. 46,55 · Brutto 291,55 · Arbeitskosten 249,90 inkl. USt. (nach G4)"],["P3-TC4","Pflanzen 3 × 24,00 (7 %, falls bestätigt) + Pflanzarbeiten 2 Std. × 42,00 (19 %)","Netto 156,00 · USt. 5,04 + 15,96 = 21,00 · Brutto 177,00"]],"checks":[["Neues Objekt",["Objektadresse, Ansprechpartner","Leistungen und Turnus, Saisonmonate","Zahlungsweg"]],["Monatsende",["Verträge abgerechnet","Winterdienst-Einsätze erfasst","Zusatzarbeiten berechnet"]],["Saisonwechsel",["Gartenverträge pausieren oder aufnehmen","Winterdienst-Verträge prüfen","Preise prüfen"]],["Privatkunde",["Arbeitskosten getrennt","Zahlung per Überweisung"]]],"storyTitle":"So arbeitet ein Hausmeister- und Gartendienst mit der App","story":"Für die Hausverwaltung laufen die Objekte jeden Monat als Entwurf auf – die Gartenpflege nur von April bis Oktober, der Winterdienst nur im Winter. Nach einer Frostnacht tragen Sie den Einsatz mit Datum ein; am Monatsende ist die Winterdienst-Rechnung fertig. Familie Muster bekommt ihre Rechnung für den Heckenschnitt mit den Arbeitskosten, die sie in der Steuererklärung angeben kann.","glossary":[["Objektbetreuung","Regelmäßige Hausmeisterleistungen für ein Haus zu einer festen Monatspauschale.","ok"],["Monats- / Saisonpauschale","Fester Betrag je Monat oder für eine ganze Saison.","ok"],["Winterdienst, Einsatz","Schnee räumen und streuen; ein Einsatz ist ein Ausrücken nach Schnee oder Glätte.","ok"],["Grünschnitt","Abgeschnittene Äste, Hecken- und Rasenschnitt, der entsorgt wird.","ok"],["Haushaltsnahe Dienstleistung / Handwerkerleistung (§ 35a)","Privatleute können einen Teil der Arbeitskosten von der Steuer abziehen – dafür müssen die Arbeitskosten auf der Rechnung stehen.","ver"],["Hausverwaltung / WEG","Verwaltet Häuser für Eigentümer; die Wohnungseigentümergemeinschaft (WEG) ist oft der eigentliche Kunde.","ok"],["Verkehrssicherungspflicht","Pflicht, Wege sicher zu halten – z. B. im Winter räumen und streuen.","ok"],["Einfache Tätigkeiten","Arbeiten, für die keine Eintragung in die Handwerksrolle nötig ist.","ver"]],"faq":["Welche Arbeiten kann mein Kunde nach § 35a absetzen?","Darf ich als Hausmeister kleine Reparaturen machen?","Pflanzen mit 7 %?","Winterdienst auf dem Gehweg vor dem Haus – zählt das für § 35a?","Muss ich ab 2027 E-Rechnungen schreiben?","Darf der Privatkunde bar zahlen?"],"limits":["kein Einsatzplan für Winterdienst-Touren (Modul Termine, geplant)","kein Räumprotokoll mit Uhrzeit für die Haftung – nur in der Rechnungsbeschreibung","keine Fotos an der Rechnung (G5)","kein Gartenbau mit Abschlagsrechnungen in v1; keine handwerklichen Arbeiten, für die eine Eintragung nötig ist"],"uTitle":"Übungsdaten zeigen in den Anleitungen echte Summen (Teil 17)","practiceCustomers":["TEST Hausverwaltung Ost GmbH – Unternehmen Inland, Objekte Lindenweg 4 und Birkenallee 9 (wie in P8)","TEST Familie Muster – Privat","TEST Autohaus Weber – Unternehmen Inland, Winterdienst","TEST Herr Beispiel – Privat, Vermieter"],"practicePrices":["Objektbetreuung 220,00 € je Monat; Gartenpflege Saison 150,00 € je Monat","Rasenmähen 0,25 € je m²; Winterdienst 45,00 € je Einsatz; Saisonpauschale 600,00 €","Streumittel 9,00 € je Sack; Grünschnitt 35,00 € je m³; Pflanzen 24,00 € je Stück","Maschineneinsatz 25,00 € je Std.; Anfahrt 12,00 €"],"oTitle":"Vier Entscheidungen und sechs App-Lücken sind offen","decisions":["Wiederkehrende Rechnungen (M12) müssen Saisonmonate können (G1): in die M12-Spezifikation?","Preistabelle: Stundensätze (Tätigkeit × Zeit) statt „Leistung × Fläche“ (G12)?","Gartenbau in v1 nicht enthalten (G10)?","Grenze zum Handwerk (G8): Wer beantwortet Frage 4 (Handwerkskammer)?"],"gaps":["\u003cb>G1\u003c/b> wiederkehrende Rechnungen mit Saisonmonaten – blockiert die Grundausstattung","\u003cb>G2\u003c/b> Einheiten „Monat“, „Einsatz“ (sehr klein, = P8 R3)","\u003cb>G3\u003c/b> Leistungszeitraum (= P6 I1)","\u003cb>G4\u003c/b> Zeile Arbeitskosten § 35a (= P2 H2/H4)","\u003cb>G5\u003c/b> Fotos als Nachweis – später (M10)","\u003cb>G9\u003c/b> Zahlungsart Lastschrift (= P8 R8)"],"decided":["Eigene Inhalte; teilt App-Lücken mit P8, keine Texte (10.12.)","Einrichtungsfragen und Prüfnachweis wie für alle Pakete (08.12.)","P3 vor P4 gezogen (Claas: go, 10.12.)"],"expert":[["§ 35a EStG: Welche Leistungen sind haushaltsnahe Dienstleistungen, welche Handwerkerleistungen (Gartenpflege, Hausmeister, Winterdienst, Kleinreparatur)? Pflichtangaben auf der Rechnung, unbare Zahlung","§ 35a Abs. 2, 3, 5 EStG, BMF-Schreiben"],["Winterdienst auf dem öffentlichen Gehweg vor dem Grundstück: begünstigt nach § 35a?","§ 35a EStG, BMF-Schreiben"],["Pflanzen liefern und einsetzen: zwei Leistungen (7 % / 19 %) oder eine einheitliche Leistung zu 19 %?","§ 12 Abs. 2 Nr. 1, Anlage 2 UStG; Einheitlichkeit der Leistung"],["Handwerksrecht: Welche Hausmeistertätigkeiten sind ohne Eintragung erlaubt (einfache Tätigkeiten), wo ist die Grenze?","§ 1 HwO, Anlage A HwO"],["Gartenbau/Pflasterarbeiten für eine Baufirma: Bauleistung nach § 13b? Reine Pflege?","§ 13b Abs. 2 Nr. 4 UStG"],["Leistungszeitraum „01.12.–31.12.2026“ für Monats- und Saisonpauschalen ausreichend?","§ 14 Abs. 4 Nr. 6 UStG"],["E-Rechnung: WEG und private Vermieter als Empfänger? Wer muss ab 2027/2028 ausstellen?","§ 14 UStG, § 27 Abs. 38 UStG"],["Hinweis bei Kleinunternehmern nach der Reform 2025","§ 19 UStG, § 34a UStDV"]],"expertNote":"Hintergrund: Hausmeister- und Gartendienste arbeiten für Privatleute und Hausverwaltungen, oft mit Monats- oder Saisonpauschalen. Die wichtigsten Punkte sind § 35a (was Kunden absetzen können) und die Grenze zum Handwerk.","shipset":"P3-01 bis P3-05","ucNote":"Übungspreise, Umsatzsteuer 19 % (Pflanzen mit 7 % nur als zu prüfender Fall), Kleinunternehmer aus. Weitere Fälle folgen: P3-07 Lastschrift (G9), P3-08 Fotos als Nachweis (G5), P3-09 Saisonpauschale Winterdienst (nach G1), P3-10 Gartenbau für Baufirmen (nach V4).","uc":[{"id":"P3-01","t":"Vertrag mit Monatspauschale anlegen","en":"Contract with a monthly fee","set":"Ship","st":"gap","needs":"G1 wiederkehrende Rechnungen mit Saisonmonaten (blockiert die Grundausstattung), G2, G3","goal":"Vertragspauschalen werden jeden Monat berechnet – Gartenpflege nur in der Saison –, ohne Abtippen.","trig":"Eine Hausverwaltung schließt einen Betreuungsvertrag für ein Objekt.","pre":["Kunde TEST Hausverwaltung Ost GmbH, Objekt Lindenweg 4."],"n":[["1",0,0,"start","K","Hausverwaltung vergibt die Objektbetreuung"],["2",1,0,"task","S","Wiederkehrende Rechnung: Objektbetreuung, monatlich","gap"],["3",2,0,"task","S","Gartenpflege nur April–Oktober","gap"],["4",3,0,"task","A","Legt am Monatsende den Entwurf an","gap"],["5",4,0,"dec","S","Zusatzarbeit in diesem Monat?"],["5a",4,1,"task","S","Positionen ergänzen"],["6",5,0,"task","S","Abschließen, als E-Rechnung senden"],["7",6,0,"end","A","Nächster Entwurf im Folgemonat"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6","nein"],["5","5a","ja"],["5a","6"],["6","7"]],"res":"Testfall P3-TC1: November 261,80 € brutto (ohne Garten), Mai 440,30 €.","var":["Winterdienst als Saisonvertrag November–März (P3-09)."],"open":[["gap","G1: Keine wiederkehrenden Rechnungen, auch keine mit Saisonmonaten. G2: Einheiten „Monat“, „Einsatz“. G3: Nur ein Leistungsdatum."]]},{"id":"P3-02","t":"Zusatzarbeit abrechnen","en":"Bill extra work","set":"Ship","st":"ok","needs":"— (Fotos getrennt, G5)","goal":"Zusatzarbeit an einem Objekt wird am selben Tag berechnet, mit Nachweis.","trig":"Nach einem Sturm bestellt die Hausverwaltung das Entfernen von Laub und Ästen.","pre":["Objektadresse hinterlegt."],"n":[["1",0,0,"start","K","Hausverwaltung bestellt Zusatzarbeit"],["2",1,0,"task","S","Fotos vorher/nachher"],["3",2,0,"task","S","Neue Rechnung, Objektadresse"],["4",3,0,"task","S","Laub entfernen 3 Std., Grünschnitt 2 m³"],["5",4,0,"task","S","Text TB-03, abschließen, senden"],["6",5,0,"task","S","Fotos per E-Mail","gap"],["7",6,0,"end","K","Prüft und zahlt"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6"],["6","7"]],"res":"Eine Rechnung mit Arbeit und Entsorgung als getrennte Positionen.","var":["Privatkunde: Arbeitskosten für § 35a (P3-03)."],"open":[["gap","G5: Fotos lassen sich nicht an die Rechnung hängen."]]},{"id":"P3-03","t":"Rechnung an Privatkunden mit Arbeitskosten","en":"Invoice to a private customer with labour costs","set":"Ship","st":"gap","needs":"G4 Zeile § 35a (Behelf: Beschreibung); Frage 1","goal":"Der Privatkunde kann die Arbeitskosten in der Steuererklärung angeben.","trig":"Heckenschnitt an einem Privathaus.","pre":["Kunde TEST Familie Muster, Privatperson."],"n":[["1",0,0,"start","K","Familie Muster bestellt Heckenschnitt"],["2",1,0,"task","S","Rechnung: Heckenschnitt 5 Std."],["3",2,0,"task","S","Grünschnitt-Entsorgung als eigene Position"],["4",3,0,"task","A","Arbeitskosten inkl. USt. ausweisen","gap"],["5",4,0,"dec","K","Zahlt per Überweisung?"],["5a",4,1,"task","S","Hinweis: Barzahlung schadet dem Steuerabzug","ver"],["6",5,0,"end","K","Gibt die Arbeitskosten in der Steuererklärung an"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6","ja"],["5","5a","nein"],["5a","6"]],"res":"Testfall P3-TC3: 291,55 € brutto, Arbeitskosten 249,90 € inkl. USt.","var":["Kleinunternehmer: Arbeitskosten ohne Umsatzsteuer."],"open":[["gap","G4: Kein gedruckter Hinweis und keine automatische Zeile für Arbeitskosten (= P2 H2/H4)."],["ver","Welche Leistungen zählen, Überweisung Pflicht: Fragen 1 und 2."]]},{"id":"P3-04","t":"Winterdienst-Einsätze des Monats abrechnen","en":"Bill the month’s winter call-outs","set":"Ship","st":"ok","needs":"— (Zeitraum: G3; Einheit „Einsatz“: G2)","goal":"Alle Einsätze eines Monats auf einer Rechnung, jeder mit Datum.","trig":"Ende eines Wintermonats.","pre":["Einsätze mit Datum und Uhrzeit notiert."],"n":[["1",0,0,"start","S","Monatsende im Winter"],["2",1,0,"task","S","Neue Rechnung, Objektadresse"],["3",2,0,"task","S","Je Einsatz eine Position mit Datum, Uhrzeit, geräumt/gestreut"],["4",3,0,"task","S","Streumittel in Sack"],["5",4,0,"task","S","Abschließen, senden"],["6",5,0,"end","K","Prüft die Einsätze und zahlt"]],"e":[["1","2"],["2","3"],["3","4"],["4","5"],["5","6"]],"res":"Testfall P3-TC2: 198,00 netto, 37,62 USt., 235,62 brutto.","var":["Saisonpauschale statt je Einsatz: eine Position „Winterdienst Saisonpauschale“."],"open":[["gap","G2: Einheit „Einsatz“ fehlt (bis dahin „pauschal“)."]]},{"id":"P3-05","t":"Pflanzen liefern und einsetzen","en":"Deliver and plant","set":"Ship","st":"ver","needs":"Frage 3 (Steuersatz für Pflanzen)","goal":"Pflanzen und Pflanzarbeit auf einer Rechnung mit den richtigen Steuersätzen.","trig":"Ein Kunde bestellt drei Sträucher mit Pflanzung.","pre":["Positionen „Pflanzen“ und „Pflanzarbeiten“ mit Preisen."],"n":[["1",0,0,"start","K","Kunde bestellt drei Sträucher mit Pflanzung"],["2",1,0,"task","S","Pflanzen 3 Stück"],["3",2,0,"dec","S","Steuersatz Pflanzen?","ver"],["3a",2,1,"task","S","laut Prüfung (7 % oder 19 %)","ver"],["4",3,0,"task","S","Pflanzarbeiten 2 Std. (19 %)"],["5",4,0,"task","A","Zwei Steuersätze getrennt ausgewiesen"],["6",5,0,"end","K","Erhält die Rechnung"]],"e":[["1","2"],["2","3"],["3","3a"],["3a","4"],["4","5"],["5","6"]],"res":"Testfall P3-TC4: wenn 7 % bestätigt wird, 177,00 € brutto mit zwei Steuerzeilen.","var":["Die Pflanzarbeit zählt auch für § 35a (Handwerkerleistung? Frage 1)."],"open":[["ver","Zwei Leistungen oder eine: Frage 3."]]}],"lang":"de"};
+const P=PKG,$=id=>document.getElementById(id),names={ok:'fertig',prov:'vorläufig',ver:'wartet auf Prüfung',gap:'App-Lücke'};
+const tr=r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+const pill=s=>`<span class="pill ${s}">${names[s]}</span>`;
+const flags=a=>(a||[]).map(([c,h])=>`<div class="flag ${c}">${h}</div>`).join('');
+$('h1').textContent=`Paket ${P.id} · ${P.name}`;$('lede').textContent=P.lede;
+const target={1:'belege',2:'katalog',3:'katalog',4:'katalog',5:'katalog',6:'belege',7:'texte',8:'recht',9:'belege',10:'offen',11:'anleitungen',12:'anleitungen',13:'offen',14:'wissen',15:'wissen',16:'wissen',17:'uebung'};
+const parts=P.parts.map((p,i)=>[i+1,p[0],p[1]]);
+$('pile').innerHTML=[parts.slice(0,6),parts.slice(6,12),parts.slice(12)].map(r=>'<div class="row">'+r.map(([n,t,s])=>`<a class="log ${s}" href="#${target[n]}" title="${n} ${t}">${n}<small>${t}</small></a>`).join('')+'</div>').join('');
+$('counts').innerHTML=['ok','ver','gap','prov'].map(s=>`<div class="count ${s}"><b>${parts.filter(p=>p[2]===s).length}</b><span>${names[s]}</span></div>`).join('');
+$('qs').innerHTML=P.questions.map(q=>`<div class="qc"><h4>${q.id} „${q.q}“</h4>`+q.opts.map(([v,l,d])=>`<label><input type="${q.multi?'checkbox':'radio'}" name="${q.id}" value="${v}"${d?' checked':''}> ${l}</label>`).join('')+(q.note?`<p class="note">${q.note}</p>`:'')+'</div>').join('');
+$('q2').innerHTML=P.q2;
+$('riskFlags').innerHTML=flags(P.riskFlags);
+$('vat').innerHTML=P.vat.map(tr).join('');$('mand').innerHTML=P.mandatory.map(tr).join('');$('legal').innerHTML=P.legal.map(tr).join('');
+$('tbTitle').textContent=P.tbTitle;
+$('tb').innerHTML=P.tb.map(([i,w,t,s])=>`<tr><td>${i}</td><td>${w}</td><td class="de">„${t}“</td><td><span class="pill ${s}">${s==='ok'?'frei':s==='ver'?'prüfen':'App-Lücke'}</span></td></tr>`).join('');
+$('catFlags').innerHTML=flags(P.catFlags);
+$('units').innerHTML=P.units.map(tr).join('');
+const pt=P.priceTable;$('ptTitle').innerHTML=pt.title+' '+pill('prov');$('ptNote').textContent=pt.note;
+const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const drawPT=()=>{const on=$('ptBtn').getAttribute('aria-pressed')==='true';
+$('pt').innerHTML='<thead><tr><th>'+pt.rowHead+'</th>'+pt.cols.map(d=>`<th>${d}</th>`).join('')+'</tr></thead><tbody>'+pt.rows.map((w,i)=>`<tr><td>${w}</td>`+pt.cols.map((d,j)=>on?`<td>${eur(pt.prices[i][j])}</td>`:'<td class="miss">– fehlt –</td>').join('')+'</tr>').join('')+'</tbody>';};
+$('ptBtn').addEventListener('click',()=>{const b=$('ptBtn');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');drawPT();});
+const ans=id=>[...document.querySelectorAll(`input[name="${id}"]:checked`)].map(e=>e.value);
+const ok=c=>!c||ans(c[0]).includes(c[1]);
+const render=()=>{const ku=ans('Q1')[0]==='ja';$('q2').hidden=ku;
+const shown=P.items.filter(i=>ok(i[4]));const groups=[...new Set(P.items.map(i=>i[2]))];
+$('cat').innerHTML='<div class="scroll"><table class="stack"><thead><tr><th>Bezeichnung</th><th>Einheit</th><th>Warengruppe</th><th>Preis</th><th>Steuer</th></tr></thead><tbody>'+
+groups.map(g=>shown.filter(i=>i[2]===g).map(i=>`<tr><td>${i[0]}</td><td>${i[1]}</td><td>${i[2]}</td><td class="miss">– fehlt –</td><td>${ku?'keine USt (§ 19)':(P.vatProposal[i[3]]?`${P.vatProposal[i[3]]} <span class="note">${i[3]}</span>`:`<span class="miss">– bitte prüfen –</span> <span class="note">${i[3]}</span>`)}</td></tr>`).join('')).join('')+
+'</tbody></table></div>'+`<p class="note">${shown.length} von ${P.items.length} Einträgen bei diesen Antworten angezeigt.</p>`;
+const val=v=>typeof v==='string'?v:(v[ans(v.by)[0]]??v.def);
+$('kv').innerHTML=P.cards.map(c=>`<div class="card"><h3>${c.t} ${pill(c.s)}</h3><table><tbody>`+c.rows.filter(r=>ok(r[2])).map(r=>`<tr><td>${r[0]}</td><td>${val(r[1])}</td></tr>`).join('')+'</tbody></table></div>').join('');};
+document.querySelectorAll('#qs input').forEach(e=>e.addEventListener('change',render));
+$('gTitle').textContent=P.gTitle;$('gFlags').innerHTML=flags(P.gFlags);
+$('guides').innerHTML=P.guides.map(([id,t,s,n,st])=>`<div class="card"><h3>${id} „${t}“</h3><p>${pill(s)} <span class="note">${n}</span></p><ol class="steps de">${st.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('');
+$('tc').innerHTML=P.tc.map(tr).join('');
+$('checks').innerHTML=P.checks.map(([t,l])=>`<div class="card"><h3 class="de">„${t}“</h3><ul class="de">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+$('storyTitle').textContent=P.storyTitle;$('story').textContent=P.story;
+$('glos').innerHTML=P.glossary.map(([b,e,s])=>`<tr><td><b>${b}</b></td><td class="de">${e}</td><td>${pill(s)}</td></tr>`).join('');
+$('faq').innerHTML=P.faq.map(x=>`<li class="de">${x}</li>`).join('');$('limits').innerHTML=P.limits.map(x=>`<li>${x}</li>`).join('');
+$('uTitle').innerHTML=P.uTitle;$('pcust').innerHTML=P.practiceCustomers.map(x=>`<li>${x}</li>`).join('');$('extra').innerHTML=P.practicePrices.map(x=>`<li>${x}</li>`).join('');
+$('oTitle').textContent=P.oTitle;$('dec').innerHTML=P.decisions.map(x=>`<li>${x}</li>`).join('');
+$('gaps').innerHTML=P.gaps.length?P.gaps.map(x=>`<li>${x}</li>`).join(''):'<li>keine – alle geschlossen</li>';$('done').innerHTML=P.decided.map(x=>`<li>${x}</li>`).join('');
+$('exHead').textContent=`KONTOR · Branchenpaket ${P.id} „${P.name}“ · Stand ${P.date}`;
+$('ex').innerHTML=P.expert.map(([q,f],i)=>`<tr><td>${i+1}</td><td>${q}</td><td>${f}</td><td></td></tr>`).join('');
+$('exNote').textContent=P.expertNote;
+drawPT();render();
+if(location.hash==='#expert')document.body.classList.add('expert');
+}
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 // Package P6 „IT & Beratung“ – data for the review page and the use-case PDF.
 // Source of truth for content: ../CHC-KON-M11-P6-IT-Beratung-261209-v1.md (keep both in step).
 module.exports = {
-  id: 'P6', short: 'IT & Beratung', name: 'IT & Beratung', date: '09.12.2026', ver: 1,
+  id: 'P6', short: 'IT & Beratung', name: 'IT & Beratung', date: '10.12.2026', ver: 2,
   basis: 'P6 spec v1, app 0.9.10 (build 723)',
   lede: 'What the package brings to IT service providers, developers and consultants, and what still waits for the experts or the main app. Spec v1, checked against app 0.9.10. Service period (I1) and recurring invoices (I2) are missing in the app and block the ship set. Every price is empty on purpose.',
   parts: [['Identität','ok'],['Einheiten','gap'],['Preistabelle','prov'],['Positionen','ok'],['Warengruppen','ok'],['Belege','gap'],
@@ -50,7 +50,7 @@ module.exports = {
   cards: [
     { t: 'Belege (6)', s: 'gap', rows: [['Angebot','on (projects)'],['Rechnung, Stornorechnung','on'],['Wiederkehrende Rechnung','on once I2 exists'],['Abschlag/Schluss','later (fixed-price projects)'],['Auftrag, Lieferschein','hidden'],['E-Rechnung','on by default (mostly B2B)'],['Layout','Vollständiges Layout']] },
     { t: 'Kunden (9)', s: 'ok', rows: [['Steuerstatus neu','Unternehmen (Inland) – unlike P1/P2'],['Zahlungsart','Überweisung'],['Zahlungsziel','14 Tage'],['Betont','E-Mail für Rechnungen, Ansprechpartner'],['USt-IdNr.','stressed for EU customers',['Q3','ja']],['Leitweg-ID','stressed for public bodies',['Q5','ja']]] },
-    { t: 'Identität (1)', s: 'ok', rows: [['ID','<span style="overflow-wrap:anywhere">de.coors.kontor.paket.it-beratung</span>'],['Name','IT &amp; Beratung'],['Kurz','<span class="de">„Für IT-Dienstleister, Entwickler und Berater: Stunden und Tagessätze, E-Rechnung, Kunden im EU-Ausland.“</span>'],['Gruppe, Version','G06 · 1.0.0'],['Rechtsstand, Prüfnachweis','as P1']] }],
+    { t: 'Identität (1)', s: 'ok', rows: [['ID','<span style="overflow-wrap:anywhere">de.coors.kontor.paket.it-beratung</span>'],['Name','IT &amp; Beratung'],['Kurz','<span class="de">„Für IT-Dienstleister, Entwickler und Berater: Stunden und Tagessätze, E-Rechnung, Kunden im EU-Ausland.“</span>'],['Berufsgruppe, Version','G06 · 1.0.0'],['Rechtsstand, Prüfnachweis','as P1']] }],
   gTitle: 'Five guides: two recordable today, three wait for the app (parts 11, 12)',
   gFlags: [['prov','Labels from 0.9.10 where known; checked when each guide is recorded as a screenshot test.']],
   guides: [['P6-01','Stunden des Monats abrechnen','gap','needs I1 (Leistungszeitraum); otherwise today',['Neue Rechnung, Kunde TEST Kanzlei Nord GmbH.','Leistungszeitraum 01.11.–30.11. (I1).','Aus Katalog „Support, Standard“, Menge 23 Std.; Beschreibung: Stichworte der Tätigkeiten.','Vorschau prüfen.','Abschließen, als E-Rechnung senden.']],

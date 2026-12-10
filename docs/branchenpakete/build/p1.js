@@ -1,7 +1,7 @@
 // Package P1 „Brennholz & Heizmaterial“ – data for the review page and the use-case PDF.
 // Source of truth for content: ../CHC-KON-M11-P1-Brennholz-261208-v2.md (keep both in step).
 module.exports = {
-  id: 'P1', short: 'Brennholz', name: 'Brennholz & Heizmaterial', date: '09.12.2026', ver: 2,
+  id: 'P1', short: 'Brennholz', name: 'Brennholz & Heizmaterial', date: '10.12.2026', ver: 3,
   file: 'P1', basis: 'P1 spec v2, app 0.9.10 (build 723)',
   lede: 'What the package brings, as a user would get it, and what still waits for the experts. Spec v2, checked against app 0.9.10 (build 723): all P1 app gaps are closed. Every price is empty on purpose.',
   parts: [['Identität','ok'],['Einheiten','ver'],['Preistabelle','prov'],['Positionen','ok'],['Warengruppen','ok'],['Belege','ok'],
@@ -47,7 +47,7 @@ module.exports = {
   cards: [
     { t: 'Belege (6)', s: 'ok', rows: [['Shown','Rechnung, Stornorechnung'],['Angebot','hidden, can be switched on'],['Auftrag, Lieferschein','with Aufträge (in progress)'],['Abschlag, wiederkehrend','hidden'],['Layout','Formular-Layout (wie Papiervorlage)'],['Bestätigung','„Betrag erhalten. / Lieferung erhalten.“']] },
     { t: 'Kunden (9)', s: 'ok', rows: [['Steuerstatus neu','Privatperson (Inland)'],['Zahlungsart',{by:'Q5',bar:'Bar',def:'Überweisung'}],['Zahlungsziel',{by:'Q5',bar:'0 Tage (sofort)',def:'14 Tage'}],['Zahlungstext',{by:'Q5',bar:'TB-04',def:'TB-05'}],['Betont','Telefon, Lieferadresse']] },
-    { t: 'Identität (1)', s: 'ok', rows: [['ID','<span style="overflow-wrap:anywhere">de.coors.kontor.paket.brennholz</span>'],['Name','Brennholz &amp; Heizmaterial'],['Kurz','<span class="de">„Für den Verkauf von Brennholz, Anzündholz und Briketts – mit Preistabelle nach Holzart und Trocknung.“</span>'],['Gruppe, Version','G01 · 1.0.0'],['Rechtsstand','date of the last expert check'],['Prüfnachweis','per item: role, date, source']] }],
+    { t: 'Identität (1)', s: 'ok', rows: [['ID','<span style="overflow-wrap:anywhere">de.coors.kontor.paket.brennholz</span>'],['Name','Brennholz &amp; Heizmaterial'],['Kurz','<span class="de">„Für den Verkauf von Brennholz, Anzündholz und Briketts – mit Preistabelle nach Holzart und Trocknung.“</span>'],['Berufsgruppe, Version','G01 · 1.0.0'],['Rechtsstand','date of the last expert check'],['Prüfnachweis','per item: role, date, source']] }],
   gTitle: 'Five guides and four test cases, all recordable in 0.9.10 (parts 11, 12)',
   gFlags: [['prov','Steps use the labels known today. They are checked when each guide is recorded as a screenshot test; the step is corrected, not the app.']],
   guides: [['P1-01','Preistabelle einrichten','prov','provisional: depends on the price-table decision',['Leiste links: Optionen antippen.','Basisdaten ändern antippen.','Unter „Preismatrix“: Holzarten antippen.','Nicht verkaufte Holzart löschen, fehlende über Neuer Eintrag → Hinzufügen ergänzen.','Zurück: die Karte zeigt „6 × 3 = 18 Kombinationen“ und „Noch ohne Preis: 18“.','Preise unter Produkte eintragen antippen.','Einen Eintrag ohne Preis antippen, z. B. „Buche, luftgetrocknet“.','Als Kleinunternehmer Netto lassen, sonst Brutto = Endpreis.','Preis eintragen und Speichern.','Wiederholen, bis „Noch ohne Preis“ verschwindet.','Die vier Lieferzonen unter Produkte genauso mit Preisen versehen.']],

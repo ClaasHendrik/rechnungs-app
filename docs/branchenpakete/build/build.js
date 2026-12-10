@@ -1,5 +1,5 @@
 // Builds the review outputs of the industry packages from one data file per package.
-// Usage: node build.js [p1 p2 p6]   (default: all)
+// Usage: node build.js [p1 p2 p3 p5 p6 p8]   (default: all)
 // Writes to ../review/:
 //   CHC-KON-M11-<ID>-Review-<yymmdd>-v<n>.html      interactive review page (offline, self-contained except the web font)
 //   CHC-KON-M11-<ID>-Pruefliste-<yymmdd>-v<n>.pdf   expert checklist (German), the review page in #expert mode
@@ -10,7 +10,7 @@
 // Needs Playwright with Chromium (preinstalled in the cloud sessions).
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const here = __dirname, out = path.join(here, '..', 'review');
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['p1', 'p2', 'p6'];
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['p1', 'p2', 'p3', 'p5', 'p6', 'p8'];
 
 const dict = require('./i18n.de.js');
 const inline = (tpl, pkg, title, lang) => {
