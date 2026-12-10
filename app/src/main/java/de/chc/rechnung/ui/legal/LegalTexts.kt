@@ -132,7 +132,7 @@ Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Ist der Nutzer Kaufm
         "privacy", "Datenschutzhinweis",
         """
 Kurzfassung
-Der Anbieter verarbeitet bei der Nutzung der App keine personenbezogenen Daten. Alle Kunden- und Rechnungsdaten werden ausschließlich auf Ihrem Gerät gespeichert. Die App besitzt keine Berechtigung für den Internetzugriff und enthält keine Analyse-, Werbe- oder Absturzberichts-Komponenten.
+Der Anbieter verarbeitet bei der Nutzung der App keine personenbezogenen Daten. Alle Kunden- und Rechnungsdaten werden ausschließlich auf Ihrem Gerät gespeichert. Die App besitzt keine Berechtigung für den Internetzugriff und enthält keine Analyse-, Werbe- oder Absturzberichts-Komponenten von Drittanbietern.
 
 Ihre Rolle
 Für die personenbezogenen Daten Ihrer Kunden sind Sie Verantwortlicher im Sinne von Art. 4 Nr. 7 DSGVO. Dazu gehören insbesondere die Information Ihrer Kunden, die Löschung nach Ablauf der Aufbewahrungsfristen und angemessene Sicherheitsmaßnahmen (z. B. Bildschirmsperre, verschlüsselte Datensicherung).
@@ -142,8 +142,14 @@ Fotos: Zum Abfotografieren von Papierrechnungen und Rechnungsvordrucken öffnet 
 Kontakte: nur wenn Sie „Aus Telefonkontakten übernehmen“ wählen; gelesen wird nur der ausgewählte Kontakt.
 Alle Verarbeitungen finden lokal auf dem Gerät statt.
 
+Protokoll (GoBD)
+Die App führt auf dem Gerät ein Protokoll über abgeschlossene und stornierte Rechnungen, Zahlungen, Exporte und Sicherungen. Es kann Namen von Lieferanten, Rechnungsnummern und Dateinamen enthalten. Weil es den Aufbewahrungspflichten dient, löscht die App es nicht – auch nicht, wenn ein Kunde die Löschung seiner Daten verlangt.
+
+Fehlerbericht
+Wird die App unerwartet beendet, bietet sie beim nächsten Start einen Fehlerbericht an. Er bleibt auf dem Gerät, bis Sie ihn selbst teilen, und kann zuletzt eingegebenen Text enthalten. Sie sehen ihn vor dem Teilen vollständig.
+
 Drittanbieter, die Sie selbst nutzen
-(1) Google Play: Kauf, Download und Lizenzprüfung erfolgen über Google; dafür ist Google verantwortlich.
+(1) Google Play: Kauf und Download erfolgen über Google; dafür ist Google verantwortlich. Die App selbst prüft keine Lizenz und stellt keine Verbindung ins Internet her.
 (2) Android-Systemsicherung: Ab Android 12 ist die automatische Sicherung der App-Daten in Ihrem Google-Konto abgeschaltet; ein direkter Umzug auf ein neues Gerät bleibt möglich. Auf älteren Geräten kann Android die App-Daten verschlüsselt in Ihrem Google-Konto sichern, wenn die Gerätesicherung eingeschaltet ist.
 (3) Speicherorte und Teilen: Wenn Sie Sicherungen oder Exporte in Cloud-Ordnern speichern oder per E-Mail versenden, gelten die Bedingungen des jeweiligen Anbieters.
 Der Anbieter der App erhält in keinem dieser Fälle Daten.

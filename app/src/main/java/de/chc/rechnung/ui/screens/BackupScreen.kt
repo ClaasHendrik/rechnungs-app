@@ -131,10 +131,16 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
     val pickRestoreFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
+                var tooBig = false
                 val bytes = withContext(Dispatchers.IO) {
-                    runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.use {
+                            de.chc.rechnung.IncomingFiles.readCapped(it, de.chc.rechnung.IncomingFiles.MAX_BACKUP_BYTES).also { b -> tooBig = b == null }
+                        }
+                    }.getOrNull()
                 }
-                if (bytes == null) message = "Datei konnte nicht gelesen werden." else inspectAndConfirm(bytes, null)
+                if (tooBig) message = "Die Datei ist größer als 200 MB – das ist keine Sicherung dieser App."
+                else if (bytes == null) message = "Datei konnte nicht gelesen werden." else inspectAndConfirm(bytes, null)
             }
         }
     }

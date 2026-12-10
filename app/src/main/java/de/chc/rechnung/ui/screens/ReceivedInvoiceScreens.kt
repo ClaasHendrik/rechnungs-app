@@ -70,13 +70,14 @@ fun ReceivedInvoicesScreen(onBack: () -> Unit, onOpen: (Long) -> Unit) {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val (bytes, name) = withContext(Dispatchers.IO) {
-                val b = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+                // 729 (review L6): same 20 MB cap as files opened from other apps.
+                val b = runCatching { context.contentResolver.openInputStream(uri)?.use { de.chc.rechnung.IncomingFiles.readCapped(it) } }.getOrNull()
                 val n = runCatching {
                     context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
                 }.getOrNull().orEmpty()
                 b to n
             }
-            if (bytes == null) { message = "Die Datei konnte nicht gelesen werden."; return@launch }
+            if (bytes == null) { message = "Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB)."; return@launch }
             when (val r = withContext(Dispatchers.IO) { ReceivedInvoices.add(app, bytes, name) }) {
                 is ReceivedInvoices.AddResult.Added -> onOpen(r.id)
                 is ReceivedInvoices.AddResult.Duplicate -> { message = "Diese Rechnung ist schon gespeichert."; onOpen(r.existingId) }

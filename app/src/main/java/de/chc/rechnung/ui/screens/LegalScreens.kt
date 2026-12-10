@@ -248,6 +248,9 @@ private fun licensesText(context: android.content.Context): String {
         append("\nSchriften unter der SIL Open Font License, Version 1.1:\n\n")
         append("• DM Sans und DM Mono – The DM Sans Project Authors / Colophon Foundry\n")
         append("• Atkinson Hyperlegible – Braille Institute of America, Inc.\n")
+        append("• Liberation Sans (Ersatzschrift in PdfBox-Android) – Google Corporation, Red Hat, Inc.\n")
+        append("\nPdfBox-Android enthält außerdem Schriftmaße und Zeichenlisten von Adobe und Daten des Unicode-Konsortiums " +
+            "(Hinweise und Lizenzen unten).\n")
         // 722: PLZ directory (assets/plz) – attribution required by CC BY 4.0 and ODbL.
         append("\nPLZ-Verzeichnis (Deutschland, Österreich, Schweiz), zusammengeführt aus:\n\n")
         append("• GeoNames (geonames.org), Postleitzahlen – Lizenz: Creative Commons Namensnennung 4.0 (CC BY 4.0)\n")
@@ -257,6 +260,9 @@ private fun licensesText(context: android.content.Context): String {
             "(opendatacommons.org/licenses/odbl/1-0/). Es liegt als Textdatei im App-Paket (assets/plz).\n")
         append("\n").append(apache)
         append("\n\nMIT-Lizenz (Bouncy Castle):\n\n").append(BOUNCY_CASTLE_LICENSE)
+        // 729 (review M6): Apache 2.0 §4(d) – the NOTICE of PdfBox/PDFBox, plus the Adobe and Unicode data licences.
+        runCatching { context.assets.open("licenses/PdfBox-Android-NOTICE.txt").bufferedReader().use { it.readText() } }.getOrNull()
+            ?.let { append("\n\n").append(it) }
         listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt").forEach { f ->
             runCatching { context.assets.open(f).bufferedReader().use { it.readText() } }.getOrNull()?.let { append("\n\n").append(it) }
         }

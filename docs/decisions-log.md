@@ -1826,3 +1826,30 @@ Source: `CHC-KON-Review-Build726-261210-v1.md` (external code review, not in the
 - **Taste flag:** the warning stays visible permanently (not dismissible). If that annoys, a „nicht mehr anzeigen“ is
   easy to add. No schema, backup-format or settings change.
 - Licence screen completed (see licence entry above). versionName stays 0.9.13 (same round, same day).
+
+## 10.12.2026 — Build 729 (0.9.14): review backlog (Claas: "go" for small items)
+
+- **M1 restore:** the backup's DB is written to `rechnungen.db.restore` and checked *before* anything changes:
+  opens, `PRAGMA integrity_check` = ok, `user_version` ≤ ours, same version ⇒ `room_master_table` identity hash equal
+  to the live DB's. All triggers and views in it are dropped (ours are recreated on open). Only then: safety copy,
+  settings, files, and the DB swapped in by `rename`. Errors → `InvalidBackupException`, German message, nothing
+  changed. Remaining window: a crash between "files written" and "rename" (small; safety copy exists).
+  Tests `round729/SafeRestoreTest`, `PlantedTriggerRestoreTest`.
+- **M3 support copy:** also clears DATEV Berater-/Mandantennummer, `postalConfirmed`, all default texts (invoice/offer
+  intro/closing, confirmation, payment terms), offer intro/closing, invoice payment terms and attribute snapshot,
+  `buyerReference`, received e-invoices' seller/number/original file name; line texts become the product name or
+  "Position n". Renamed in the UI to „Geschwärzte Kopie für den Support“ and says it is not fully anonymous (it keeps
+  amounts, dates, numbers — pseudonymised, not anonymised). Filename/manifest marker unchanged.
+- **M6 rest:** `assets/licenses/PdfBox-Android-NOTICE.txt` (Apache PDFBox NOTICE, Adobe Glyph List BSD licence, Adobe
+  Core-14 AFM paragraph, Unicode data licence, Liberation Sans OFL credit) shown in „Open-Source-Lizenzen“. The
+  review's "generate from the dependency tree (AboutLibraries)" was not done: a manual list plus the CLAUDE.md rule
+  is enough at this size; revisit if dependencies grow.
+- **M8 website (sources only, not deployed):** privacy page no longer claims a Google licence check; „E-Rechnung“
+  no longer "in Entwicklung" (module chip → „Zum Start verfügbar“); GoBD line now matches 727 (archive, storno for
+  payments). Caveat: the e-invoice PDF from a real device is still not externally validated (M10).
+- **L3/L4:** privacy text (app + website) explains the GoBD log (kept despite erasure requests, retention) and the
+  crash report. `LegalTexts.VERSION` stays 2 (informational addition; texts are still drafts) — lawyer to confirm.
+- **L6:** received e-invoice picker capped at 20 MB, restore file at 200 MB (`IncomingFiles.readCapped(max)`).
+- **Still open, need Claas:** M7 (DATEV docs in the repo/history), M10 (`FLAG_SECURE`; Android 8–11 Google backup:
+  minSdk 31 vs. `allowBackup=false`), M11 (block deletes within retention vs. keep-archive), L2 (DB encryption),
+  L5 (Play declaration — at listing time), L7/L8 (known decisions).

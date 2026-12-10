@@ -7,6 +7,19 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.14 (10.12.2026) — Sicherer wiederherstellen, ehrlichere Support-Kopie
+
+- **Wiederherstellen:** Die App prüft eine Sicherung jetzt zuerst vollständig. Ist sie beschädigt, verändert oder
+  stammt sie aus einer neueren App-Version, wird nichts angefasst und Sie erhalten eine klare Meldung.
+- **Support-Kopie heißt jetzt „Geschwärzte Kopie“:** Zusätzlich entfernt werden DATEV-Berater- und Mandantennummer,
+  Lieferanten empfangener E-Rechnungen, Leitweg-IDs, Angebotstexte und frei eingetippte Positionstexte. Beträge,
+  Daten und Rechnungsnummern bleiben – ganz anonym ist die Kopie damit nicht, das steht jetzt auch so da.
+- **Größenbegrenzung:** Eingangsrechnungen bis 20 MB, Sicherungen bis 200 MB – größere Dateien lehnt die App mit
+  Hinweis ab, statt abzustürzen.
+- **Datenschutzhinweis:** ergänzt um das GoBD-Protokoll und den Fehlerbericht.
+- **Lizenzen:** vollständige Hinweise für PdfBox-Android (Apache-NOTICE, Adobe-Schriftmaße, Unicode-Daten,
+  Schrift Liberation Sans).
+
 ## Neu in 0.9.13 (10.12.2026) — Rechnungen sicher aufbewahrt (GoBD)
 
 - **Archiv:** Beim Abschließen legt die App die Rechnung als PDF (und als E-Rechnung) unveränderlich ab. Erneutes

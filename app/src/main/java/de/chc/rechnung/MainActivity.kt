@@ -672,8 +672,11 @@ internal object IncomingFiles {
     /** A parsed incoming file waiting for "Speichern / Verwerfen" (review M4). */
     class Pending(val bytes: ByteArray, val name: String, val invoice: de.chc.rechnung.einvoice.EInvoiceReader.Invoice)
 
-    /** Reads at most [MAX_BYTES]; null if the stream is longer. */
-    fun readCapped(input: java.io.InputStream): ByteArray? {
+    /** 729 (review L6): a backup file to restore may be larger (scans, archived PDFs), but not unbounded. */
+    const val MAX_BACKUP_BYTES = 200L * 1024 * 1024
+
+    /** Reads at most [max] bytes; null if the stream is longer. */
+    fun readCapped(input: java.io.InputStream, max: Long = MAX_BYTES): ByteArray? {
         val out = java.io.ByteArrayOutputStream()
         val buf = ByteArray(64 * 1024)
         var total = 0L
@@ -681,7 +684,7 @@ internal object IncomingFiles {
             val n = input.read(buf)
             if (n < 0) break
             total += n
-            if (total > MAX_BYTES) return null
+            if (total > max) return null
             out.write(buf, 0, n)
         }
         return out.toByteArray()
