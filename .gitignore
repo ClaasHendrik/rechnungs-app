@@ -66,3 +66,7 @@ lint/reports/
 
 # Handed-over files (APKs, JARs); rebuilt from source, not tracked
 deliverables/
+
+# Steven's real customer list (loechner flavor preset) - never in git (C1, 10.12.2026).
+# Claas keeps it locally; place it here only to build a "loechner" APK for a fresh install on Steven's device.
+app/src/loechner/assets/preset/kunden.csv

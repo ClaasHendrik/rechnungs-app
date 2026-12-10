@@ -1780,3 +1780,19 @@ Source: `CHC-KON-Review-Build726-261210-v1.md` (external code review, not in the
 - **Full suite on 727:** 258 tests, 3 failed, all fixed: SupportExport anonymised its copy with the new GoBD triggers
   still in it (real bug — the support copy now drops *all* triggers in the throw-away copy); PcExportTest expected
   dbVersion 27. PC companion: index now says dbVersion 28 — desktop session should check it accepts 28.
+
+## 10.12.2026 — C1 done: real customer list removed from the whole git history (Claas: "yes!!!")
+
+- `git filter-repo --invert-paths` for `app/src/main/assets/preset/kunden.csv` and
+  `app/src/loechner/assets/preset/kunden.csv` on a mirror clone; all 7 branches force-pushed with lease (master,
+  desktop-app-windows, eager-ride, lieferschein-pdf, sharp-ride, youthful-gauss, zen-lamport). Every commit SHA changed
+  (master's initial commit held the file). Verified per branch: the only tree difference is that one 45-line file.
+- The file is now gitignored. Claas keeps it locally; it is only needed to build a `loechner` APK for a *fresh* install
+  on Steven's device. Steven's installed app is unaffected: his customers are in the app's database, updates are
+  matched by applicationId + signing key (Claas's keystore, never in git), not by git history. `general` builds have
+  the same applicationId and update in place.
+- **Other sessions/clones** still hold the old history. Before anyone continues on another branch: `git fetch origin`
+  and `git reset --hard origin/<branch>` — never merge the old local branch (it would bring the file back).
+- **Still exposed:** GitHub keeps old commits reachable by SHA (e.g. `20b2838`) until GitHub garbage-collects them;
+  only GitHub Support can purge them ("remove sensitive data" request). The repo was public — clones made before
+  can't be recalled. Data-protection assessment (DSGVO Art. 33/34) is for the lawyer.
