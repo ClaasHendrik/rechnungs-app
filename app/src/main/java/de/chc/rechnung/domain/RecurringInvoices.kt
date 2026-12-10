@@ -49,9 +49,15 @@ object RecurringInvoices {
         if (mask and RecurringInvoice.ALL_MONTHS == RecurringInvoice.ALL_MONTHS) return "ganzjährig"
         val months = (1..12).filter { inSeason(mask, it) }
         if (months.isEmpty()) return "keine Monate"
-        val contiguous = months.zipWithNext().all { (a, b) -> b == a + 1 }
-        return if (contiguous && months.size > 2) "${monthName(months.first())}–${monthName(months.last())}"
-        else months.joinToString(", ") { java.time.Month.of(it).getDisplayName(TextStyle.SHORT, Locale.GERMANY) }
+        // One run of months, also across the turn of the year (winter season "Oktober–März").
+        val prev = { m: Int -> if (m == 1) 12 else m - 1 }
+        val runStarts = months.filter { !inSeason(mask, prev(it)) }
+        if (runStarts.size == 1 && months.size > 2) {
+            val first = runStarts.single()
+            val last = generateSequence(first) { if (it == 12) 1 else it + 1 }.take(months.size).last()
+            return "${monthName(first)}–${monthName(last)}"
+        }
+        return months.joinToString(", ") { java.time.Month.of(it).getDisplayName(TextStyle.SHORT, Locale.GERMANY) }
     }
 
     fun periodLabel(start: LocalDate, end: LocalDate): String =

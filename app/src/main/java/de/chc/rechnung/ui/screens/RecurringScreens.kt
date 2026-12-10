@@ -71,7 +71,7 @@ private fun MonthStepper(label: String, value: LocalDate, onChange: (LocalDate) 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlanFields(form: PlanForm, onChange: (PlanForm) -> Unit) {
+private fun PlanFields(form: PlanForm, startLabel: String = "Erster Zeitraum", onChange: (PlanForm) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Gap.s)) {
         OutlinedTextField(
             value = form.name, onValueChange = { onChange(form.copy(name = it)) },
@@ -80,7 +80,7 @@ private fun PlanFields(form: PlanForm, onChange: (PlanForm) -> Unit) {
         )
         Text("Wie oft?", style = MaterialTheme.typography.labelLarge)
         ChoiceRow(RecurringInterval.entries, form.interval, { it.label.replaceFirstChar(Char::uppercase) }, { onChange(form.copy(interval = it)) }, maxPerRow = 2)
-        MonthStepper("Erster Zeitraum", form.start) { onChange(form.copy(start = it.withDayOfMonth(1))) }
+        MonthStepper(startLabel, form.start) { onChange(form.copy(start = it.withDayOfMonth(1))) }
         Text("In welchen Monaten? (${RecurringInvoices.seasonLabel(form.mask)})", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             (1..12).forEach { m ->
@@ -314,9 +314,9 @@ fun RecurringEditScreen(planId: Long, onBack: () -> Unit) {
                 Text("Aktiv (sonst pausiert)", Modifier.weight(1f))
                 Switch(checked = active, onCheckedChange = { active = it })
             }
-            PlanFields(f.copy()) { form = it }
+            PlanFields(f, startLabel = "Nächster Zeitraum") { form = it }
             Text(
-                "„Erster Zeitraum“ ist hier der nächste Zeitraum, für den noch kein Entwurf erstellt wurde.",
+                "„Nächster Zeitraum“: der erste Zeitraum, für den noch kein Entwurf erstellt wurde.",
                 style = MaterialTheme.typography.bodySmall
             )
             HorizontalDivider()

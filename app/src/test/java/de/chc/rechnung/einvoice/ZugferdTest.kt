@@ -73,6 +73,12 @@ class ZugferdTest {
         results += "cash" to check("cash", data(true, listOf(line("Fichte frisch", 1.0, "Ster", 60.0, TaxRateType.REDUCED)), terms = PaymentTerms.CASH_ON_DELIVERY), ZugferdXml.Extras(prepaid = BigDecimal("60.00")))
         results += "storno" to check("storno", data(true, listOf(line("Buche, ofenfertig 33 cm", -2.0, "Ster", 110.0, TaxRateType.REDUCED)), storno = true))
         results += "xrechnung" to check("xrechnung", data(false, listOf(line("Brennholz Buche", 4.0, "Ster", 95.0, TaxRateType.REDUCED)), biz = vatBiz), ZugferdXml.Extras(buyerReference = "991-12345-67"))
+        // 730: Leistungszeitraum (recurring invoice) → BillingSpecifiedPeriod instead of a delivery date.
+        val period = data(true, listOf(line("Treppenhausreinigung", 1.0, "pauschal", 80.0, TaxRateType.STANDARD)))
+            .copy(performanceDate = LocalDate.of(2026, 11, 1), performanceEndDate = LocalDate.of(2026, 11, 30))
+        results += "period" to check("period", period)
+        val periodXml = ZugferdXml.build(period, ZugferdXml.Extras())
+        assertTrue(periodXml.contains("BillingSpecifiedPeriod") && periodXml.contains("20261130") && !periodXml.contains("ActualDeliverySupplyChainEvent"))
         // The overall verdict is the last <summary> (after the PDF and the XML part).
         // Pure XML (as shared for public-authority portals), validated on its own.
         val xr = data(false, listOf(line("Brennholz Buche", 4.0, "Ster", 95.0, TaxRateType.REDUCED)), biz = vatBiz)

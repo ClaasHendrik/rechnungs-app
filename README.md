@@ -7,6 +7,23 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.15 (10.12.2026) — Wiederkehrende Rechnungen
+
+- **Wiederkehrende Rechnungen:** Rechnung öffnen → ⋮ → „Als wiederkehrend einrichten“. Kunde, Positionen, Preise und
+  Zahlungsart werden übernommen; Sie wählen monatlich, vierteljährlich, halbjährlich oder jährlich, den ersten
+  Zeitraum, die Monate (z. B. nur Oktober–März) und auf Wunsch einen letzten Monat.
+- **Nur Entwürfe:** Am Ende jedes Zeitraums legt die App einen Entwurf an. Sie prüfen ihn und schließen ihn ab –
+  einzeln oder mit „Alle abschließen“. Es geht nichts von allein hinaus.
+- **Verpasste Monate:** War die App länger nicht geöffnet, werden die fehlenden Zeiträume beim nächsten Start
+  nachgeholt, mit Hinweis.
+- **Leistungszeitraum:** Auf der Rechnung steht z. B. „Leistungszeitraum: 01.05.2027 – 31.05.2027“; auch in jeder
+  normalen Rechnung können Sie jetzt statt eines Tages einen Zeitraum angeben. Die E-Rechnung enthält ihn ebenfalls.
+- **Preise ändern:** Bei „Preise anpassen“ sehen Sie, welche wiederkehrenden Rechnungen den Artikel enthalten, und
+  entscheiden per Häkchen, ob sie den neuen Preis bekommen. Wiederkehrende Rechnungen mit eigenem (Vertrags-)Preis
+  sind zunächst nicht angehakt.
+- Übersicht unter Rechnungen → Symbol „Wiederkehrende Rechnungen“ (oben rechts): Entwürfe zum Prüfen, Pläne
+  bearbeiten, pausieren oder löschen. Bereits erstellte Rechnungen bleiben beim Löschen erhalten.
+
 ## Neu in 0.9.14 (10.12.2026) — Sicherer wiederherstellen, ehrlichere Support-Kopie
 
 - **Wiederherstellen:** Die App prüft eine Sicherung jetzt zuerst vollständig. Ist sie beschädigt, verändert oder

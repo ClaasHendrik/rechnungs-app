@@ -1867,3 +1867,34 @@ Source: `CHC-KON-Review-Build726-261210-v1.md` (external code review, not in the
 - **Next on the main-app list (Claas 10.12.):** recurring invoices (M12) with season months, month-end drafts, end
   date, covered by the bulk price change; then units „Monat“/„Einsatz“ + labels if the app adapts to the Berufsgruppe.
   Clarifying questions before building.
+
+## 10.12.2026 — Build 730 (0.9.15): recurring invoices (M12) — schema 29
+
+Claas said "go" without answering the four clarifying questions, so my recommendations were built (each can change):
+1. **Drafts only**, never auto-issued: at the end of each period a draft is created; the user checks and finalizes
+   (single, or „Alle N abschließen“ with a confirmation; failures, e.g. missing customer number, are listed).
+2. **Catch-up:** periods missed while the app was closed are created on the next start (MainActivity, skipped in
+   Robolectric) and when the list opens; a dialog says how many. One transaction per period together with advancing
+   `nextPeriodStart`, so a crash can neither skip nor double a period; mutex against parallel runs; cap 120 periods.
+3. **Leistungszeitraum** printed as "01.05.2027 – 31.05.2027" (PDF field, notes line, simple layout). Invoices get
+   `performanceEndDate` (any invoice can now have a period, editor „Zeitraum statt Tag angeben“). ZUGFeRD/XRechnung:
+   `BillingSpecifiedPeriod` instead of `ActualDeliverySupplyChainEvent` when a period is set — Mustang validator
+   passes (new scenario "period" in ZugferdTest). `performanceEndDate` is GoBD-frozen like `performanceDate`.
+4. **Bulk price change** lists active plans containing the changed products, with ticks; a plan whose line price
+   differs from the old catalogue price (contract price) starts unticked. Ticked plan lines are updated in the same
+   transaction and logged.
+- Also built as asked: season months (bitmask; a period counts by its start month; winter season shown as
+  "Oktober–März"), end date (last period cut to that day), month-end drafts (a period's draft appears on its last day).
+- **Schema 29** (`MIGRATION_28_29`): `invoices.performanceEndDate INTEGER`, `invoices.recurringId INTEGER` (no FK:
+  invoices outlive plans), new tables `recurring_invoices` (FK customer CASCADE) and `recurring_invoice_lines`
+  (FK plan CASCADE, product SET NULL). Storno and „duplizieren“ clear `recurringId`.
+- **GobdGuards:** `ChangeStamps.onOpen` now drops and recreates the triggers on every open, so a changed trigger
+  definition (here: frozen column list) reaches existing databases.
+- Covered elsewhere: plans are in the DB file (backup/restore), in `daten_lesbar.json`, removed by „Übungsdaten
+  löschen“, and pseudonymised in the „Geschwärzte Kopie“ (name, delivery address, notes, line texts).
+- Log entries: „Wiederkehrende Rechnung eingerichtet/gelöscht“, „Wiederkehrende Entwürfe erstellt“.
+- **Gaps (full disclosure):** the invoice list itself does not mark recurring drafts (they show in the recurring
+  list); no Android notification when the app is closed (drafts appear on the next start — by design, no background
+  job); editing a plan cannot add new lines (only change/remove; set up a new plan from an invoice instead); the
+  desktop app does not know the new tables/columns yet (desktop session to pick up schema 29). Not tested on a device.
+
