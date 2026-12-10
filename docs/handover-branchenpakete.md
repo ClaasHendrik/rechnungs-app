@@ -1,7 +1,7 @@
 # Handover — Branchenpakete (M11, industry packages): main-app gaps
 
 From: the industry-package session (branch `claude/sharp-ride-u4hvcl`), 08.12.2026. Checked against this branch at commit 8258f81 (0.9.9, build 722).
-Full package spec: `docs/strategy/CHC-KON-M11-P1-Brennholz-261208-v2.md` (copied here; section 0 = findings, end = expert sheet).
+Full package spec: `docs/branchenpakete/CHC-KON-M11-P1-Brennholz-261208-v2.md` on branch `claude/sharp-ride-u4hvcl` (the package branch is the source; the stale copy in `docs/strategy/` was removed 10.12.2026). The current version of this handover, incl. the update of 10.12.2026, is on that branch too.
 
 **Decided by Claas (08.12.2026): F2, F6 and F12 go on the main-app list. P1 Brennholz (the first industry package) cannot be published before they exist.** Packages are free and are the onboarding (M11, ModuleProfiles v7).
 

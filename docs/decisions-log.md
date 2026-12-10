@@ -1856,3 +1856,14 @@ Source: `CHC-KON-Review-Build726-261210-v1.md` (external code review, not in the
 - **Full suite on 729:** 261 tests, 2 failed: Round722ShotsTest (wizard now shows the cloud-without-password warning
   — test updated, new shot `wizard_3b_no_password_warning.png`) and R095Begleitend (known flaky focus error, passed
   on rerun). Both pass alone. Not tested on a real device.
+
+## 10.12.2026 — Package handover (sharp-ride) applied; requests done
+
+- Claas's patch `CHC-KON-M11-Handover-Commit-261210-v1` applied with `git am` on `claude/sharp-ride-u4hvcl` (docs only,
+  62 files) and pushed (31cc40a).
+- Requests from its handover update: stale `docs/strategy/CHC-KON-M11-P1-Brennholz-261208-v2.md` removed (package
+  branch is the source); versionCode was already 729 in the 729 build; **X1** (rate ZERO prints no exemption note,
+  `InvoicePdfRenderer.taxNote()`) is parked until the exemption cases (P6 V5, P4, P7) come, as the request says.
+- **Next on the main-app list (Claas 10.12.):** recurring invoices (M12) with season months, month-end drafts, end
+  date, covered by the bulk price change; then units „Monat“/„Einsatz“ + labels if the app adapts to the Berufsgruppe.
+  Clarifying questions before building.
