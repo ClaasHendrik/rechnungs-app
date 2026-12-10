@@ -482,8 +482,8 @@ private fun ValidatedField(value: String, onChange: (String) -> Unit, label: Str
 @Composable
 private fun PracticeDataCard(onClick: () -> Unit) {
     Text("Vor dem Echtstart", fontWeight = FontWeight.Bold)
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Übungsdaten löschen", fontWeight = FontWeight.Bold)
             Text(
                 "Löscht alle in der App geschriebenen Rechnungen (auch Entwürfe und Stornos), ihre Zahlungen, alle Angebote und gespeicherten PDFs " +

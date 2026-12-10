@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.components.TopAppBar
 
 import kotlinx.coroutines.launch
@@ -90,7 +91,7 @@ private fun OfferRow(offer: Offer, customerName: String, selected: Boolean = fal
 }
 
 @Composable
-internal fun OfferStatusChip(status: OfferStatus) {
+internal fun OfferStatusChip(status: OfferStatus, style: androidx.compose.ui.text.TextStyle = androidx.compose.material3.MaterialTheme.typography.labelSmall) {
     val kind = when (status) {
         OfferStatus.ENTWURF -> de.chc.rechnung.ui.components.StatusKind.NEUTRAL
         OfferStatus.OFFEN -> de.chc.rechnung.ui.components.StatusKind.WARNING
@@ -98,5 +99,5 @@ internal fun OfferStatusChip(status: OfferStatus) {
         OfferStatus.ABGELEHNT -> de.chc.rechnung.ui.components.StatusKind.DANGER
         OfferStatus.ABGELAUFEN -> de.chc.rechnung.ui.components.StatusKind.NEUTRAL
     }
-    de.chc.rechnung.ui.components.StatusLabel(status.label, kind)
+    de.chc.rechnung.ui.components.StatusLabel(status.label, kind, style = style, iconSize = if (style.fontSize.value > 14f) 20.dp else 14.dp)
 }

@@ -192,7 +192,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         if (!loaded) return@Scaffold
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
-            current?.let { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Text("Status:"); OfferStatusChip(it.status) } }
+            current?.let { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Text("Status:", style = MaterialTheme.typography.bodyLarge); OfferStatusChip(it.status, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)) } }
 
             CustomerPicker(customers, customerId, enabled = !locked, onCreateNew = { showQuickCustomer = true }) { customerId = it }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

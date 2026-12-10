@@ -27,7 +27,7 @@ enum class StatusKind { SUCCESS, WARNING, DANGER, INFO, OPEN, NEUTRAL }
  * colour is never the only signal (0.8.2). Neutral statuses ("Entwurf", "Offen") have no icon.
  */
 @Composable
-fun StatusLabel(text: String, kind: StatusKind, modifier: Modifier = Modifier) {
+fun StatusLabel(text: String, kind: StatusKind, modifier: Modifier = Modifier, style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.labelSmall, iconSize: androidx.compose.ui.unit.Dp = 14.dp) {
     val p = AppColors.current
     val (color, icon) = when (kind) {
         StatusKind.SUCCESS -> p.success to Icons.Filled.CheckCircle
@@ -38,7 +38,7 @@ fun StatusLabel(text: String, kind: StatusKind, modifier: Modifier = Modifier) {
         StatusKind.NEUTRAL -> p.subtle to null
     }
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
-        Text(text, color = color, style = MaterialTheme.typography.labelSmall)
+        if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(iconSize))
+        Text(text, color = color, style = style)
     }
 }

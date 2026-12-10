@@ -184,8 +184,8 @@ private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDele
     var newOptionLabel by remember { mutableStateOf("") }
     var deleteOptionCandidate by remember { mutableStateOf<AttributeOption?>(null) }
 
-    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
-        Column(Modifier.padding(12.dp)) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 6.dp)) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(category.name, fontWeight = FontWeight.Bold)

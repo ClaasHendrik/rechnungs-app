@@ -1721,5 +1721,14 @@ before „Unterwegs/Geliefert“, C remove nav dots – all as recommended.
 - **Test harness:** `GuideHarness.type` retries once on Robolectric's "ActiveParent with no focused child"
   (R095Begleitend failed ~1 in 4 runs, also seen once with the code unchanged in a single run; passed on HEAD in one
   run). StevenLieferzonen failed once in the full suite and passed alone — flaky, not changed.
-- **Known leftovers:** „Positionen“ header alignment, one errorContainer card in Settings not converted, „Status:
-  Entwurf“ label size in the offer editor. Not tested on a real device.
+- **Not tested on a real device.**
+
+## 10.12.2026 — Build 726 (0.9.12): 725 leftovers fixed
+
+- Offer editor: „Status: Entwurf“ – the status now uses the same text size as „Status:“ (`StatusLabel` and
+  `OfferStatusChip` got optional `style`/`iconSize`; lists keep the small label).
+- Optionen: the „Übungsdaten löschen“ warning card is an `AlignedCard` too.
+- Artikel (price-table cards) and Kategorien list cards: 8 dp card edge + 8 dp inset, so content sits at 16 dp like
+  everywhere else (was 12 + 12 = 24 dp).
+- „Positionen“ header: already aligned after the 725 changes to „Frei“/delete button (checked in the survey); no
+  further change.

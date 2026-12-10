@@ -16,6 +16,7 @@ als PDF.
   ihre Beschriftung bleibt einzeilig.
 - **Adressen:** Straße/Hausnummer und PLZ/Ort teilen sich die Zeile immer im gleichen Verhältnis.
 - **Startseite:** Die Schnellaktionen stehen in einem gleichmäßigen Raster, die Kennzahlen-Karten sind gleich hoch.
+- **Angebot:** Der Status („Entwurf“, „Offen“ …) ist so groß wie die übrige Schrift.
 
 ## Neu in 0.9.11 (10.12.2026) — Fehlerbericht, Aufträge, besser lesbar auf kleinen Telefonen
 

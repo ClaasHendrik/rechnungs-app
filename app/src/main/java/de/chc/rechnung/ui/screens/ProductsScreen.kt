@@ -381,8 +381,8 @@ private fun PriceMatrixCard(
     val table = layout.table
     val rowsOpts = layout.rowAxis.options
     val colLabels = layout.colAxis?.options?.map { it.label } ?: listOf("Preis")
-    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 6.dp)) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text((layout.cardAxis?.options?.get(cardIndex)?.label ?: table.group.name) + " · € je ${table.unit.label}", fontWeight = FontWeight.Bold)
             // Column headings may wrap onto up to 3 lines (D25); all share the height of the longest.
             val headerLines = colLabels.maxOfOrNull { d -> ((d.length + 11) / 12).coerceIn(1, 3) } ?: 1
