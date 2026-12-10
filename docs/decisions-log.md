@@ -1642,3 +1642,22 @@ a „Tablet-Ansicht“ note). Installation guide for phone testers: `CHC-KON-Ins
 (no developer mode needed; optional adb section).
 **Finding (phone, 360 dp):** bottom bar label „Rechnungen“ is cut to „Rechnunger“; the instalment dropdown shows
 „1 (einma“. To fix in the next build. Follow-up option: make the guide tests phone-aware so all phone shots exist.
+
+## 10.12.2026 — Test protocol: one protocol per tester (artifact version 14)
+
+Claas found that all testers wrote into one shared result per case, so a second tester overwrote the first. Decided
+(Claas): tester identified by a typed name; each tester sees only their own results; device and Android version
+entered once per tester; both storage modes, picked automatically.
+- **Tester box** (name, device, Android version), kept in the browser and stored with every result.
+- **Online mode** (viewer may write data, i.e. invited Contributor/Editor with a claude.ai account): results under
+  `testers/<id>/r723/<case>`, profile at `testers/<id>`. Rules: `testers` read/write owner only,
+  `testers/{self}` read/write interact. Only the owner sees the „Alle Tester“ overview.
+- **Local mode** (everyone else, e.g. public-link visitors, who can only view): results stay in the browser's
+  local storage. „Ergebnisse senden“ opens the phone's share menu (Telegram, e-mail), or copies to the clipboard
+  as a fallback, plus „Als Datei“. The text ends with a `KONTOR-TEST {json}` line; Claude imports it under
+  `testers/import-<name>` so it appears in the owner overview.
+- Old shared `results/723__*` docs are left untouched (none existed).
+- **Verified:** local-mode save, reload and report (Playwright). Owner write and read work; at admin and interact
+  level another tester's subtree reads empty.
+- **Not verified:** a real invited tester writing their own `{self}` subtree; `navigator.share` inside the
+  claude.ai app on Android (it may be blocked there, in which case the clipboard fallback is used).
