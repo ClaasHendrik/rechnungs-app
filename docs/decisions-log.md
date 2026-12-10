@@ -1732,3 +1732,6 @@ before „Unterwegs/Geliefert“, C remove nav dots – all as recommended.
   everywhere else (was 12 + 12 = 24 dp).
 - „Positionen“ header: already aligned after the 725 changes to „Frei“/delete button (checked in the survey); no
   further change.
+- Full suite on 726: 247 tests, 2 failed only inside the full run, both pass alone: StevenLieferzonen (second time in
+  a full run → now also scrolls to the zone it photographs) and R096Datenschutz (30 s wait timeout, first time; not
+  changed, watch it).

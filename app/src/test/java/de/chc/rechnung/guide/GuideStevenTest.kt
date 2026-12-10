@@ -121,6 +121,10 @@ class StevenLieferzonenTest : GuideHarness() {
         compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0]
             .performScrollToNode(hasText("Lieferung über 50 km", substring = true))
         compose.waitForIdle()
+        // 0.9.12: on a loaded test JVM the first zone could already be scrolled out again – bring it back into view.
+        compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0]
+            .performScrollToNode(hasText("Lieferung bis 10 km (frei)", substring = true))
+        compose.waitForIdle()
         shot("ST07_lieferzonen", 1, text("Lieferung bis 10 km (frei)", substring = true))
     }
 }
