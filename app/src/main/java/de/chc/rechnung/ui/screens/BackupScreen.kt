@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -155,11 +156,11 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_BACKUP)
             // ---------------------------------------------------- setup wizard (722, D-9)
             if (config.targetKind == null) {
-                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Datensicherung einrichten", fontWeight = FontWeight.Bold)
                         Text("Schritt für Schritt: Cloud oder SD-Karte wählen, Test-Sicherung, fertig. Dauert etwa 3 Minuten.", style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = onSetUp, modifier = Modifier.fillMaxWidth()) { Text("Einrichtung starten") }
+                        Button(onClick = onSetUp, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Einrichtung starten") }
                     }
                 }
             }
@@ -169,21 +170,21 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
             // ---------------------------------------------------- missed run (721, Claas 07.12.2026)
             val overdue = de.chc.rechnung.domain.backup.BackupScheduler.isOverdue(config)
             if (overdue || config.lastError != null) {
-                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(if (config.lastError != null) "Die letzte Sicherung hat nicht geklappt" else "Die geplante Sicherung ist ausgefallen", fontWeight = FontWeight.Bold)
                         Text(
                             config.lastError ?: ("Geplant war: ${de.chc.rechnung.domain.backup.BackupScheduler.describe(config)}. " +
                                 "Android hat sie nicht ausgeführt – z. B. weil das Gerät aus war oder im Energiesparmodus. Sichern Sie am besten jetzt."),
                             style = MaterialTheme.typography.bodySmall
                         )
-                        Button(onClick = { backupNow() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Jetzt sichern") }
+                        Button(onClick = { backupNow() }, enabled = !busy, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Jetzt sichern") }
                     }
                 }
             }
             // ---------------------------------------------------- status + schedule
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Automatische Sicherung", fontWeight = FontWeight.Bold)
                     Text(
                         if (de.chc.rechnung.ui.components.LocalScreenshotMode.current) "Kunden, Rechnungen, Zahlungen, Preise und Einstellungen." else
@@ -197,7 +198,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                         style = MaterialTheme.typography.bodyMedium
                     )
                     // The warning above already offers it.
-                    if (!overdue && config.lastError == null) Button(onClick = { backupNow() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Jetzt sichern") }
+                    if (!overdue && config.lastError == null) Button(onClick = { backupNow() }, enabled = !busy, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Jetzt sichern") }
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
                     Text("Wann?", fontWeight = FontWeight.Bold)
                     de.chc.rechnung.ui.components.SelectField(
@@ -228,8 +229,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
             }
 
             // ---------------------------------------------------- target
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Wohin? (Backup-Ziel)", fontWeight = FontWeight.Bold)
                     when (config.targetKind) {
                         BackupConfig.TargetKind.FOLDER -> Text("Ordner: ${config.targetLabel} – die letzten ${BackupService.TARGET_KEEP} Sicherungen bleiben dort.")
@@ -247,9 +248,9 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                     )
                     Button(
                         onClick = { pickFile.launch(if (config.password != null) "Kontor_Backup.rabk" else "Kontor_Backup.zip") },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Als Datei speichern (auch Cloud) …") }
-                    OutlinedButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.fillMaxWidth()) { Text("In einem Ordner speichern …") }
+                        modifier = Modifier.actionButton()
+                    ) { de.chc.rechnung.ui.components.FitText("Als Datei speichern (auch Cloud) …") }
+                    OutlinedButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("In einem Ordner speichern …") }
                     if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
                         "Ordner: z. B. Gerätespeicher, SD-Karte, Nextcloud oder OneDrive – dort bleiben die letzten ${BackupService.TARGET_KEEP} " +
                             "Sicherungen. Google Drive und Dropbox bieten meist keine Ordnerauswahl an. Erscheint Ihre Cloud-App " +
@@ -266,8 +267,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
             }
 
             // ---------------------------------------------------- password
-            Card(Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Mit Passwort verschlüsseln", fontWeight = FontWeight.Bold)
                         Text(
@@ -285,8 +286,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
             }
 
             // ---------------------------------------------------- share (always shows every installed cloud app)
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Einmalig sichern über Teilen", fontWeight = FontWeight.Bold)
                     Text(
                         "Erstellt jetzt eine Sicherung und öffnet das Teilen-Fenster: dort erscheinen alle installierten Apps – " +
@@ -323,7 +324,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                     "eine Sicherheitskopie auf diesem Gerät gespeichert. Der Rechnungszähler wird nie zurückgesetzt.",
                 style = MaterialTheme.typography.bodySmall
             )
-            Button(onClick = { pickRestoreFile.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { pickRestoreFile.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.actionButton()) {
                 Text("Backup-Datei auswählen …")
             }
             if (localBackups.isNotEmpty()) {
@@ -338,8 +339,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
 
             HorizontalDivider()
             // ---------------------------------------------------- support copy (0.7.2)
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Anonymisierte Kopie für den Support", fontWeight = FontWeight.Bold)
                     Text(
                         "Für die Fehlersuche: eine Kopie Ihrer Daten, in der Namen, Anschriften, Telefon, E-Mail, Bankdaten, Steuernummer, Notizen und Fotos ersetzt bzw. entfernt sind. " +
@@ -567,8 +568,8 @@ fun BackupAlert(onOpenBackup: () -> Unit, showNotSetUp: Boolean, modifier: Modif
     val error = config.lastError
     if (result == null && error == null && !overdue && !(showNotSetUp && notSetUp)) return
     val onClick = if (result == null && error == null && !overdue && notSetUp && onSetUp != null) onSetUp else onOpenBackup
-    Card(modifier.clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(modifier.clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 result ?: when {
                     error != null -> "Datensicherung: $error"

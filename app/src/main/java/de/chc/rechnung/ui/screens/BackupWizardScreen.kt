@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.actionButton
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -171,7 +172,7 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                     Button(onClick = {
                         alternativeRoute = false
                         go(if (provider.packageName != null) WizardStep.APP_CHECK else WizardStep.PASSWORD)
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Weiter") }
+                    }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Weiter") }
                 }
 
                 WizardStep.APP_CHECK -> {
@@ -179,15 +180,15 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                     val installed = BackupProvider.isInstalled(context, provider) == true
                     if (installed) {
                         Text("✓ „${provider.label}“ ist auf diesem Gerät installiert. Bitte prüfen Sie kurz, dass Sie in der App angemeldet sind – sonst kann sie nichts hochladen.")
-                        Button(onClick = { go(WizardStep.PASSWORD) }, modifier = Modifier.fillMaxWidth()) { Text("Weiter") }
+                        Button(onClick = { go(WizardStep.PASSWORD) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Weiter") }
                     } else {
                         Text(
                             "„${provider.label}“ ist auf diesem Gerät nicht installiert. Bitte installieren Sie die App aus dem Play Store, " +
                                 "melden Sie sich darin an und kommen Sie dann hierher zurück.",
                             color = MaterialTheme.colorScheme.error
                         )
-                        Button(onClick = { openStore(context, provider.packageName!!) }, modifier = Modifier.fillMaxWidth()) { Text("Im Play Store öffnen") }
-                        OutlinedButton(onClick = { refresh++ }, modifier = Modifier.fillMaxWidth()) { Text("Erneut prüfen") }
+                        Button(onClick = { openStore(context, provider.packageName!!) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Im Play Store öffnen") }
+                        OutlinedButton(onClick = { refresh++ }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Erneut prüfen") }
                         TextButton(onClick = { go(WizardStep.PASSWORD) }) { Text("Sie ist installiert – trotzdem weiter") }
                     }
                 }
@@ -212,7 +213,7 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                     Button(onClick = {
                         if (kind == BackupConfig.TargetKind.FILE) pickFile.launch(if (config.password != null) "Kontor_Backup.rabk" else "Kontor_Backup.zip")
                         else pickFolder.launch(null)
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Auswahlfenster öffnen") }
+                    }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Auswahlfenster öffnen") }
                     InfoCard(
                         "„${provider.pickerName}“ erscheint dort nicht?",
                         if (!alternativeRoute)
@@ -231,12 +232,12 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                     StepTitle("Test-Sicherung")
                     Text("Ziel: ${config.targetLabel.ifBlank { "–" }}")
                     Text("Jetzt einmal sichern und prüfen, ob es klappt.")
-                    Button(onClick = { runTest() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (testResult == null) "Test-Sicherung starten" else "Noch einmal sichern") }
+                    Button(onClick = { runTest() }, enabled = !busy, modifier = Modifier.actionButton()) { Text(if (testResult == null) "Test-Sicherung starten" else "Noch einmal sichern") }
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     testResult?.let { msg ->
                         Text(msg, color = if (testOk) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
-                        if (testOk) Button(onClick = { notSeen = false; go(WizardStep.CHECK) }, modifier = Modifier.fillMaxWidth()) { Text("Weiter") }
-                        else OutlinedButton(onClick = { go(WizardStep.ROUTE) }, modifier = Modifier.fillMaxWidth()) { Text("Anderen Speicherort wählen") }
+                        if (testOk) Button(onClick = { notSeen = false; go(WizardStep.CHECK) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Weiter") }
+                        else OutlinedButton(onClick = { go(WizardStep.ROUTE) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Anderen Speicherort wählen") }
                     }
                 }
 
@@ -248,7 +249,7 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                         else "Öffnen Sie z. B. die App „Dateien“ und schauen Sie in den gewählten Ordner. Dort sollte eine Datei liegen, die mit „Kontor“ beginnt."
                     )
                     BackupProvider.launchIntent(context, provider)?.let { intent ->
-                        OutlinedButton(onClick = { runCatching { context.startActivity(intent) } }, modifier = Modifier.fillMaxWidth()) { Text("„${provider.pickerName}“ öffnen") }
+                        OutlinedButton(onClick = { runCatching { context.startActivity(intent) } }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("„${provider.pickerName}“ öffnen") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(onClick = {
@@ -274,7 +275,7 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                     Text("Ziel: ${config.targetLabel}")
                     Text("Automatische Sicherung: ${BackupScheduler.describe(config)}. Gesichert wird nur, wenn sich etwas geändert hat.")
                     Text("Uhrzeit und Häufigkeit ändern Sie unter Optionen → Datensicherung. Fällt eine Sicherung aus, sehen Sie dort und auf der Startseite einen Hinweis.", style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Fertig") }
+                    Button(onClick = onDone, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Fertig") }
                 }
             }
         }
@@ -314,8 +315,8 @@ private fun StepTitle(text: String) = Text(text, style = MaterialTheme.typograph
 
 @Composable
 private fun InfoCard(title: String, body: String, actions: @Composable () -> Unit = {}) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, fontWeight = FontWeight.Bold)
             Text(body, style = MaterialTheme.typography.bodySmall)
             actions()

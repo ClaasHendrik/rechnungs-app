@@ -127,8 +127,8 @@ fun TaxAdvisorExportScreen(
                 Switch(checked = includePdfs, onCheckedChange = { includePdfs = it })
             }
 
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("${period.from.format(dFmt)} – ${period.to.format(dFmt)}", fontWeight = FontWeight.Bold)
                     if (summary == null) Text("Wird berechnet …")
                     else {

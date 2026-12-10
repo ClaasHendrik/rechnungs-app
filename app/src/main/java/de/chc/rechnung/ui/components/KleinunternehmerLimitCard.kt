@@ -46,13 +46,13 @@ fun KleinunternehmerLimitCard(refreshKey: Any?, onlyWhenWarning: Boolean, modifi
     val s = status ?: return
     if (onlyWhenWarning && !s.warn) return
     val danger = s.nextYearAtRisk || s.lastYearExceeded
-    Card(
+    de.chc.rechnung.ui.components.AlignedCard(
         modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it },
         colors = CardDefaults.cardColors(
             containerColor = if (s.warn) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(horizontal = Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Kleinunternehmer-Grenze (§ 19 UStG)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
             Text("Umsatz ${s.year} bisher: ${eur0.format(s.thisYear)} von ${eur0.format(KleinunternehmerLimit.NEXT_YEAR_LIMIT)}", style = MaterialTheme.typography.bodyMedium)
             LinearProgressIndicator(

@@ -7,6 +7,16 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.12 (10.12.2026) — Klare Ordnung auf allen Seiten
+
+- **Gemeinsame Kanten:** Felder, Karten und Knöpfe beginnen und enden auf derselben Linie – auf Telefon und Tablet.
+- **Gleich große Auswahlfelder:** Zahlungsart, Netto/Brutto, Einheiten, Ratenabstand und Vordruck-Art stehen in gleich
+  breiten Feldern nebeneinander statt in unterschiedlich langen Knöpfchen.
+- **Gleich große Knöpfe:** Untereinander stehende Knöpfe (z. B. „Entwurf speichern“) sind gleich breit und gleich hoch,
+  ihre Beschriftung bleibt einzeilig.
+- **Adressen:** Straße/Hausnummer und PLZ/Ort teilen sich die Zeile immer im gleichen Verhältnis.
+- **Startseite:** Die Schnellaktionen stehen in einem gleichmäßigen Raster, die Kennzahlen-Karten sind gleich hoch.
+
 ## Neu in 0.9.11 (10.12.2026) — Fehlerbericht, Aufträge, besser lesbar auf kleinen Telefonen
 
 - **Fehlerbericht nach einem Absturz:** Wird die App unerwartet beendet, fragt sie beim nächsten Start, ob Sie einen

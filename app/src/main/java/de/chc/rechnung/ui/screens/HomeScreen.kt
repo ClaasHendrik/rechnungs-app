@@ -1,4 +1,8 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.bleed
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import de.chc.rechnung.ui.components.TopAppBar
 
 import de.chc.rechnung.ui.components.AlertDialog
@@ -81,15 +85,22 @@ fun HomeScreen(
             }
 
             // 2 · Quick actions
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                QuickAction("Neue Rechnung", Icons.Filled.Add, primary = true, onClick = onNewInvoice)
-                QuickAction("Zahlung erfassen", Icons.Filled.Euro, onClick = { showPaymentPicker = true })
-                QuickAction("Neuer Kunde", Icons.Filled.PersonAdd, onClick = onNewCustomer)
-                QuickAction("Neues Angebot", Icons.Filled.RequestQuote, onClick = onNewOffer)
-                QuickAction("Neuer Auftrag", Icons.Filled.LocalShipping, onClick = onNewOrder)
-                QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, onClick = onNewExpense)
+            // 725: two equal columns, so the six actions read as one block (alignment pass).
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                de.chc.rechnung.ui.components.EqualRow {
+                    QuickAction("Neue Rechnung", Icons.Filled.Add, primary = true, modifier = Modifier.weight(1f), onClick = onNewInvoice)
+                    QuickAction("Zahlung erfassen", Icons.Filled.Euro, modifier = Modifier.weight(1f), onClick = { showPaymentPicker = true })
+                }
+                de.chc.rechnung.ui.components.EqualRow {
+                    QuickAction("Neuer Kunde", Icons.Filled.PersonAdd, modifier = Modifier.weight(1f), onClick = onNewCustomer)
+                    QuickAction("Neues Angebot", Icons.Filled.RequestQuote, modifier = Modifier.weight(1f), onClick = onNewOffer)
+                }
+                de.chc.rechnung.ui.components.EqualRow {
+                    QuickAction("Neuer Auftrag", Icons.Filled.LocalShipping, modifier = Modifier.weight(1f), onClick = onNewOrder)
+                    QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, modifier = Modifier.weight(1f), onClick = onNewExpense)
+                }
             }
-            TextButton(onClick = onOpenBelege) { Text("Belege & Ausgaben ansehen") }
+            TextButton(onClick = onOpenBelege, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Belege & Ausgaben ansehen") }
 
             if (s != null && !s.hasAnyData) {
                 GettingStarted(onDone = { refresh++ })
@@ -110,7 +121,7 @@ fun HomeScreen(
 
                 // 4 · This year
                 Text("Dieses Jahr", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.bleed(de.chc.rechnung.ui.components.Gap.cardBleed).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Figure("Umsatz ${LocalDate.now().year} bisher", eurHome.format(s.revenueThisYear), "alle abgeschlossenen Rechnungen, bezahlt oder nicht", Modifier.weight(1f))
                     Figure("Offen", eurHome.format(s.openAmount), "${s.openInvoices.size} Rechnung(en) noch nicht bezahlt", Modifier.weight(1f))
                 }
@@ -152,15 +163,16 @@ fun HomeScreen(
 }
 
 @Composable
-private fun QuickAction(label: String, icon: ImageVector, primary: Boolean = false, onClick: () -> Unit) {
-    // Compact, so two fit side by side on a phone.
-    val pad = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+private fun QuickAction(label: String, icon: ImageVector, primary: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    // Compact, so two fit side by side on a phone; equal width and height (725).
+    val pad = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
     val content: @Composable RowScope.() -> Unit = {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        de.chc.rechnung.ui.components.FitText(label, style = MaterialTheme.typography.labelLarge)
     }
-    if (primary) Button(onClick = onClick, contentPadding = pad, content = content)
-    else OutlinedButton(onClick = onClick, contentPadding = pad, content = content)
+    val m = modifier.height(48.dp)
+    if (primary) Button(onClick = onClick, modifier = m, contentPadding = pad, content = content)
+    else OutlinedButton(onClick = onClick, modifier = m, contentPadding = pad, content = content)
 }
 
 @Composable
@@ -170,23 +182,23 @@ private fun TodoGroup(title: String, items: List<HomeSummary.Item>, highlight: B
     val shown = if (expanded) items else items.take(3)
     Card(
         colors = CardDefaults.cardColors(containerColor = if (highlight) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().bleed(de.chc.rechnung.ui.components.Gap.cardBleed)
     ) {
+        // 725: title and rows start on the page's text edge (card reaches into the page margin).
+        val inset = de.chc.rechnung.ui.components.Gap.cardBleed
         Column(Modifier.padding(vertical = 8.dp)) {
             Text(
                 "$title: ${items.size}" + (total?.let { " · ${eurHome.format(it)}" } ?: ""),
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = inset, vertical = 4.dp)
             )
             shown.forEach { item ->
-                ListItem(
-                    headlineContent = { Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    supportingContent = { Text(item.detail) },
-                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                    modifier = Modifier.clickable { onOpen(item.id) }
-                )
+                Column(Modifier.fillMaxWidth().clickable { onOpen(item.id) }.padding(horizontal = inset, vertical = 8.dp)) {
+                    Text(item.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(item.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             if (items.size > 3) {
-                TextButton(onClick = { expanded = !expanded }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(horizontal = inset, vertical = 8.dp)) {
                     Text(if (expanded) "Weniger anzeigen" else "Alle ${items.size} anzeigen")
                 }
             }
@@ -196,8 +208,8 @@ private fun TodoGroup(title: String, items: List<HomeSummary.Item>, highlight: B
 
 @Composable
 private fun Figure(label: String, value: String, note: String, modifier: Modifier = Modifier) {
-    Card(modifier) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Card(modifier.fillMaxHeight()) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -216,8 +228,8 @@ private fun GettingStarted(onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     var canOfferSample by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { canOfferSample = de.chc.rechnung.domain.SampleData.canOffer(app) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("So fangen Sie an", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text("1. Optionen: eigene Firmendaten, Steuernummer und Bankverbindung eintragen.", style = MaterialTheme.typography.bodyMedium)
             Text("2. Artikel & Leistungen: Ihre Preisliste anlegen – auch Lieferung, Anfahrt & Co.", style = MaterialTheme.typography.bodyMedium)

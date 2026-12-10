@@ -1,5 +1,8 @@
 package de.chc.rechnung.ui.screens
 
+import androidx.compose.foundation.layout.offset
+import de.chc.rechnung.ui.components.actionButton
+import de.chc.rechnung.ui.components.halfWidth
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
@@ -336,8 +339,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             )
             DiscountPicker(discountPercent, enabled = isEditable) { discountPercent = it }
 
-            Card {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            de.chc.rechnung.ui.components.AlignedCard {
+                Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -358,24 +361,24 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
                                 value = deliveryStreet, onValueChange = { deliveryStreet = it },
-                                label = { Text("Straße") }, enabled = isEditable, modifier = Modifier.weight(1f)
+                                label = { Text("Straße") }, enabled = isEditable, modifier = Modifier.weight(2f)
                             )
                             OutlinedTextField(
                                 value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it },
-                                label = { Text("Hausnr.") }, enabled = isEditable, modifier = Modifier.width(110.dp)
+                                label = { Text("Hausnr.") }, enabled = isEditable, modifier = Modifier.weight(1f)
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
                                 value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it },
-                                label = { Text("PLZ") }, enabled = isEditable, modifier = Modifier.width(150.dp),
+                                label = { Text("PLZ") }, enabled = isEditable, modifier = Modifier.weight(1f),
                                 isError = de.chc.rechnung.domain.Validation.postalCode(deliveryPostalCode, "Deutschland") != null,
                                 supportingText = de.chc.rechnung.domain.Validation.postalCode(deliveryPostalCode, "Deutschland")?.let { { Text(it) } },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), selectAllOnFocus = false
                             )
                             OutlinedTextField(
                                 value = deliveryCity, onValueChange = { deliveryCity = it },
-                                label = { Text("Ort") }, enabled = isEditable, modifier = Modifier.weight(1f),
+                                label = { Text("Ort") }, enabled = isEditable, modifier = Modifier.weight(2f),
                                 selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus("Deutschland", deliveryPostalCode, deliveryCity)
                             )
                         }
@@ -421,7 +424,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                                 Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog")
                             }
                         }
-                        TextButton(onClick = { lines.add(EditableLine().let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it }) }) {
+                        TextButton(onClick = { lines.add(EditableLine().let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it }) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 8.dp)) {
                             Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei")
                         }
                     }
@@ -464,14 +467,14 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                         }
                     },
                     enabled = customerId != null && templateId != null,
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Entwurf speichern (noch keine Nummer)") }
+                    modifier = Modifier.actionButton()
+                ) { de.chc.rechnung.ui.components.FitText("Entwurf speichern (noch keine Nummer)") }
 
                 Button(
                     onClick = { showFinalizeDialog = true },
                     enabled = customerId != null && templateId != null && lines.isNotEmpty(),
-                    modifier = Modifier.fillMaxWidth().height(52.dp)
-                ) { Text("Rechnung abschließen (Nummer vergeben)", fontWeight = FontWeight.Bold) }
+                    modifier = Modifier.actionButton()
+                ) { de.chc.rechnung.ui.components.FitText("Rechnung abschließen (Nummer vergeben)", fontWeight = FontWeight.Bold) }
 
                 if (savedId != 0L) {
                     TextButton(
@@ -705,8 +708,8 @@ private fun PaymentPlanSection(
     onInterval: (InstallmentInterval) -> Unit,
     grossTotal: BigDecimal
 ) {
-    Card {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Zahlung", fontWeight = FontWeight.Bold)
             SelectField(
                 label = "Zahlungsziel",
@@ -736,18 +739,10 @@ private fun PaymentPlanSection(
                 )
             }
             Text("Zahlungsart", style = MaterialTheme.typography.labelMedium)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PaymentType.values().forEach { t ->
-                    FilterChip(selected = paymentType == t, onClick = { if (enabled) onPaymentType(t) }, label = { Text(t.label) }, enabled = enabled)
-                }
-            }
+            de.chc.rechnung.ui.components.ChoiceRow(PaymentType.values().toList(), paymentType, { it.label }, onPaymentType, enabled = enabled)
             if (installmentCount > 1 && paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) {
                 Text("Abstand der Raten", style = MaterialTheme.typography.labelMedium)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    InstallmentInterval.values().forEach { i ->
-                        FilterChip(selected = interval == i, onClick = { if (enabled) onInterval(i) }, label = { Text(i.label) }, enabled = enabled)
-                    }
-                }
+                de.chc.rechnung.ui.components.ChoiceRow(InstallmentInterval.values().toList(), interval, { it.label }, onInterval, enabled = enabled)
                 val schedule = remember(grossTotal, installmentCount, interval, firstDueDate) {
                     de.chc.rechnung.domain.InstallmentPlan.schedule(grossTotal, installmentCount, interval, firstDueDate)
                 }
@@ -768,7 +763,7 @@ private fun PaymentPlanSection(
 }
 
 @Composable
-internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, modifier: Modifier = Modifier.width(170.dp), onChange: (LocalDate) -> Unit) {
+internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, modifier: Modifier = Modifier.halfWidth(), onChange: (LocalDate) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     OutlinedTextField(
         value = date.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")),
@@ -884,8 +879,8 @@ private fun LineItemEditor(
     }
     var savedAsProduct by remember(line.uiKey) { mutableStateOf(false) }
 
-    Card {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = line.description, onValueChange = { onChange(line.copy(description = it)) },
                 label = { Text("Beschreibung") }, enabled = enabled, maxLines = 3, modifier = Modifier.fillMaxWidth()
@@ -922,7 +917,7 @@ private fun LineItemEditor(
                         color = MaterialTheme.colorScheme.secondary
                     )
                     if (enabled) {
-                        TextButton(onClick = { showAttributeEditor = !showAttributeEditor }) {
+                        TextButton(onClick = { showAttributeEditor = !showAttributeEditor }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 8.dp)) {
                             Text(if (showAttributeEditor) "Fertig" else "Merkmale")
                         }
                     }
@@ -982,7 +977,7 @@ private fun LineItemEditor(
                 val net = Amounts.parseOrZero(line.quantity) * Amounts.parseOrZero(line.unitPriceNet)
                 Text(eurFmt.format(net), fontWeight = FontWeight.Bold)
                 if (enabled) {
-                    IconButton(onClick = onRemove) { Icon(Icons.Filled.Delete, contentDescription = "Position entfernen") }
+                    IconButton(onClick = onRemove, modifier = Modifier.offset(x = 12.dp)) { Icon(Icons.Filled.Delete, contentDescription = "Position entfernen") }
                 }
             }
         }
@@ -1000,24 +995,16 @@ private fun LineItemEditor(
 private fun PriceEntryField(line: EditableLine, enabled: Boolean, kleinunternehmer: Boolean, onChange: (EditableLine) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // Under § 19 net and gross are the same — no toggle needed (D35).
-        if (!kleinunternehmer) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Preis eingeben als:", style = MaterialTheme.typography.bodySmall)
-            FilterChip(
-                selected = line.priceEntryMode == PriceEntryMode.NET,
-                enabled = enabled,
-                onClick = { onChange(line.copy(priceEntryMode = PriceEntryMode.NET)) },
-                label = { Text("Netto") }
-            )
-            FilterChip(
-                selected = line.priceEntryMode == PriceEntryMode.GROSS,
-                enabled = enabled,
-                onClick = {
+        if (!kleinunternehmer) {
+            Text("Preis eingeben als", style = MaterialTheme.typography.labelMedium)
+            de.chc.rechnung.ui.components.ChoiceRow(listOf(PriceEntryMode.NET, PriceEntryMode.GROSS), line.priceEntryMode, { if (it == PriceEntryMode.NET) "Netto" else "Brutto" }, { m ->
+                if (m == PriceEntryMode.NET) onChange(line.copy(priceEntryMode = PriceEntryMode.NET))
+                else {
                     val netVal = Amounts.parseOrZero(line.unitPriceNet)
                     val gross = TaxCalculator.grossFromNet(BigDecimal.valueOf(netVal), line.taxRateType, kleinunternehmer)
                     onChange(line.copy(priceEntryMode = PriceEntryMode.GROSS, grossPriceText = String.format(Locale.GERMANY, "%.2f", gross)))
-                },
-                label = { Text("Brutto") }
-            )
+                }
+            }, enabled = enabled)
         }
         if (kleinunternehmer || line.priceEntryMode == PriceEntryMode.NET) {
             OutlinedTextField(

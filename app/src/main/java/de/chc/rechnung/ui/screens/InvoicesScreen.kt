@@ -110,7 +110,7 @@ fun InvoicesScreen(
                 if (kleinunternehmer) item {
                     de.chc.rechnung.ui.components.KleinunternehmerLimitCard(
                         refreshKey = invoices, onlyWhenWarning = true,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     )
                 }
                 item {
@@ -210,4 +210,4 @@ private fun StatusChip(status: InvoiceStatus) {
  */
 @Composable
 private fun BackupWarning(onOpenBackup: () -> Unit) =
-    BackupAlert(onOpenBackup, showNotSetUp = false, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp))
+    BackupAlert(onOpenBackup, showNotSetUp = false, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))

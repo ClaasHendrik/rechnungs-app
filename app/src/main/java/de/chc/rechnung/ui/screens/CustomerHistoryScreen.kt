@@ -99,8 +99,8 @@ fun CustomerHistoryScreen(
 
 @Composable
 private fun CustomerHistorySummaryCard(s: CustomerBilling.Summary) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Übersicht", fontWeight = FontWeight.Bold)
             SummaryLine("Abgerechnet (${s.finalizedCount} Rechnung${if (s.finalizedCount == 1) "" else "en"})", s.totalBilled)
             SummaryLine("Bezahlt", s.totalPaid, colorOk)
@@ -133,8 +133,8 @@ private fun SummaryLine(label: String, amount: BigDecimal, color: Color = Color.
 private fun HistoryInvoiceCard(entry: CustomerBilling.InvoiceEntry, onClick: () -> Unit) {
     val inv = entry.invoice
     val ps = entry.paymentStatus
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(inv.invoiceNumber ?: "Entwurf", fontWeight = FontWeight.Bold)
                 Text(historyEur.format(entry.totals.grossTotal), fontWeight = FontWeight.Bold)

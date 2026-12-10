@@ -1,5 +1,7 @@
 package de.chc.rechnung.ui.screens
 
+import androidx.compose.foundation.layout.offset
+import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
 import androidx.compose.material.icons.filled.Description
 import de.chc.rechnung.ui.components.TopAppBar
@@ -262,8 +264,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             CustomerPicker(customers, customerId, enabled = !fixed, onCreateNew = { showQuickCustomer = true }) { customerId = it }
             DatePickerField("Auftragsdatum", orderDate, enabled = !fixed) { orderDate = it }
 
-            Card {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            de.chc.rechnung.ui.components.AlignedCard {
+                Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Abweichende Lieferadresse")
                         Switch(checked = deliveryAddressEnabled, enabled = !fixed, onCheckedChange = { deliveryAddressEnabled = it })
@@ -271,12 +273,12 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     if (deliveryAddressEnabled) {
                         OutlinedTextField(value = deliveryName, onValueChange = { deliveryName = it }, enabled = !fixed, label = { Text("Name (Lieferadresse)") }, modifier = Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = deliveryStreet, onValueChange = { deliveryStreet = it }, enabled = !fixed, label = { Text("Straße") }, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it }, enabled = !fixed, label = { Text("Hausnr.") }, modifier = Modifier.width(110.dp))
+                            OutlinedTextField(value = deliveryStreet, onValueChange = { deliveryStreet = it }, enabled = !fixed, label = { Text("Straße") }, modifier = Modifier.weight(2f))
+                            OutlinedTextField(value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it }, enabled = !fixed, label = { Text("Hausnr.") }, modifier = Modifier.weight(1f))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, enabled = !fixed, label = { Text("PLZ") }, modifier = Modifier.width(150.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !fixed, label = { Text("Ort") }, modifier = Modifier.weight(1f),
+                            OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, enabled = !fixed, label = { Text("PLZ") }, modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !fixed, label = { Text("Ort") }, modifier = Modifier.weight(2f),
                                 selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus("Deutschland", deliveryPostalCode, deliveryCity))
                         }
                         // 722: PLZ ↔ Ort check, as in every address form (delivery addresses are German addresses here).
@@ -295,7 +297,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     if (products.isNotEmpty()) {
                         TextButton(onClick = { showProductPicker = true }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog") }
                     }
-                    TextButton(onClick = { lines.add(EditableOrderLine()) }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei") }
+                    TextButton(onClick = { lines.add(EditableOrderLine()) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 8.dp)) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei") }
                 }
             }
             lines.forEachIndexed { index, line ->
@@ -339,8 +341,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             if (!fixed) Button(
                 onClick = { scope.launch { if (persist() != null) onDone() } },
                 enabled = customerId != null,
-                modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) { Text("Speichern", fontWeight = FontWeight.Bold) }
+                modifier = Modifier.actionButton()
+            ) { de.chc.rechnung.ui.components.FitText("Speichern", fontWeight = FontWeight.Bold) }
 
             if (savedId != 0L && !fixed) {
                 TextButton(
@@ -463,8 +465,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 @Composable
 private fun FixedOrderCard(cancelledAt: LocalDate?, confirmedAt: LocalDate?, deliveryNoteNumber: String?, onCancelAndCopy: () -> Unit) {
     val df = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (cancelledAt != null) {
                 de.chc.rechnung.ui.components.StatusLabel("Storniert am ${cancelledAt.format(df)}", de.chc.rechnung.ui.components.StatusKind.DANGER)
                 Text("Dieser Auftrag ist storniert und bleibt nur zur Nachverfolgung erhalten.", style = MaterialTheme.typography.bodySmall)
@@ -526,13 +528,13 @@ internal fun OrderLineItemEditor(
     val attributeSummary = remember(line.attributeValues, categories, optionsByCategory) {
         AttributeFormatter.compactSummary(line.attributeValues, categories, optionsByCategory)
     }
-    Card {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(value = line.description, onValueChange = { onChange(line.copy(description = it)) }, label = { Text("Beschreibung") }, maxLines = 3, modifier = Modifier.fillMaxWidth())
             if (categories.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(attributeSummary.ifBlank { "Keine Merkmale gewählt" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-                    TextButton(onClick = { showAttributeEditor = !showAttributeEditor }) { Text(if (showAttributeEditor) "Fertig" else "Merkmale") }
+                    TextButton(onClick = { showAttributeEditor = !showAttributeEditor }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 8.dp)) { Text(if (showAttributeEditor) "Fertig" else "Merkmale") }
                 }
                 if (showAttributeEditor) {
                     AttributeValuesEditor(categories = categories, optionsByCategory = optionsByCategory, values = line.attributeValues, onValuesChange = { onChange(line.copy(attributeValues = it)) })
@@ -547,10 +549,9 @@ internal fun OrderLineItemEditor(
                 )
                 OutlinedTextField(value = line.unit, onValueChange = { onChange(line.copy(unit = it)) }, label = { Text("Einheit") }, modifier = Modifier.weight(1f))
             }
-            if (!kleinunternehmer) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Preis eingeben als:", style = MaterialTheme.typography.bodySmall)
-                FilterChip(selected = !grossMode, onClick = { grossMode = false }, label = { Text("Netto") })
-                FilterChip(selected = grossMode, onClick = { grossText = grossFromLine(line); grossMode = true }, label = { Text("Brutto") })
+            if (!kleinunternehmer) {
+                Text("Preis eingeben als", style = MaterialTheme.typography.labelMedium)
+                de.chc.rechnung.ui.components.ChoiceRow(listOf(false, true), grossMode, { if (it) "Brutto" else "Netto" }, { g -> if (g) { grossText = grossFromLine(line); grossMode = true } else grossMode = false })
             }
             if (!kleinunternehmer && grossMode) OutlinedTextField(
                 value = grossText,
@@ -586,7 +587,7 @@ internal fun OrderLineItemEditor(
                 )
                 val net = Amounts.parseOrZero(line.quantity) * Amounts.parseOrZero(line.unitPriceNet)
                 Text(eurFmtOrder.format(net), fontWeight = FontWeight.Bold)
-                IconButton(onClick = onRemove) { Icon(Icons.Filled.Delete, contentDescription = "Position entfernen") }
+                IconButton(onClick = onRemove, modifier = Modifier.offset(x = 12.dp)) { Icon(Icons.Filled.Delete, contentDescription = "Position entfernen") }
             }
         }
     }

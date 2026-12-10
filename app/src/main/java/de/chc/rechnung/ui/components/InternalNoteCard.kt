@@ -24,8 +24,8 @@ fun InternalNoteCard(key: Any, load: suspend () -> String, save: suspend (String
     var text by remember(key) { mutableStateOf("") }
     LaunchedEffect(key) { load().let { stored = it; text = it } }
     if (stored == null) return
-    Card(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Interne Notiz", fontWeight = FontWeight.Bold)
             Text("Nur für Sie – erscheint nie auf dem Dokument, im PDF oder im Export.", style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Notiz") }, modifier = Modifier.fillMaxWidth(), minLines = 2)

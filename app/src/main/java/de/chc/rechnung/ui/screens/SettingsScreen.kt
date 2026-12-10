@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
@@ -192,8 +193,8 @@ fun SettingsScreen(
             Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
           ) {
-            Card(Modifier.fillMaxWidth().clickable(onClick = onOpenBasisdaten)) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth().clickable(onClick = onOpenBasisdaten)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Preistabellen, Merkmale & Vordrucke", fontWeight = FontWeight.Bold)
                         Text("Preistabellen anlegen, Merkmale (z. B. Sorte, Größe) pflegen, Papiervordrucke einrichten", style = MaterialTheme.typography.bodySmall)
@@ -209,11 +210,11 @@ fun SettingsScreen(
             OutlinedTextField(value = form.businessName, onValueChange = { form = form.copy(businessName = it) }, label = { Text("Firmen-/Freiberuflername") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = form.ownerName, onValueChange = { form = form.copy(ownerName = it) }, label = { Text("Ansprechpartner (optional)") }, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = form.street, onValueChange = { form = form.copy(street = it) }, label = { Text("Straße") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = form.street, onValueChange = { form = form.copy(street = it) }, label = { Text("Straße") }, modifier = Modifier.weight(2f))
                 OutlinedTextField(
                     value = form.houseNumber, onValueChange = { form = form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber) },
                     label = { Text("Hausnr.") }, enabled = !form.noHouseNumber, isError = hint("houseNumber") != null,
-                    modifier = Modifier.width(110.dp).focusRequester(checkState.requester("houseNumber"))
+                    modifier = Modifier.weight(1f).focusRequester(checkState.requester("houseNumber"))
                 )
             }
             Row(Modifier.clickable { form = form.copy(noHouseNumber = !form.noHouseNumber, houseNumber = if (!form.noHouseNumber) "" else form.houseNumber) }, verticalAlignment = Alignment.CenterVertically) {
@@ -225,8 +226,8 @@ fun SettingsScreen(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ", hint("postalCode"), Modifier.width(150.dp).focusRequester(checkState.requester("postalCode")), number = true)
-                OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(1f),
+                ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ", hint("postalCode"), Modifier.weight(1f).focusRequester(checkState.requester("postalCode")), number = true)
+                OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(2f),
                     selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus(form.country, form.postalCode, form.city))
             }
             de.chc.rechnung.ui.components.PostalCityHint(
@@ -242,7 +243,7 @@ fun SettingsScreen(
                 supportingText = V.emailWarning(form.email)?.let { { Text(it) } }, modifier = Modifier.fillMaxWidth()
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = form.phoneLabel, onValueChange = { form = form.copy(phoneLabel = it) }, label = { Text("Bezeichnung") }, singleLine = true, modifier = Modifier.width(140.dp))
+                OutlinedTextField(value = form.phoneLabel, onValueChange = { form = form.copy(phoneLabel = it) }, label = { Text("Bezeichnung") }, singleLine = true, modifier = Modifier.weight(1f))
                 OutlinedTextField(value = form.phone, onValueChange = { form = form.copy(phone = it) }, label = { Text("Telefon") }, modifier = Modifier.weight(1f))
             }
             OutlinedTextField(
@@ -306,7 +307,7 @@ fun SettingsScreen(
                     "Nächste Nummer: $nextNumber — sie wird erst beim Abschließen einer Rechnung vergeben und nie wiederverwendet.",
                 style = MaterialTheme.typography.bodySmall
             )
-            OutlinedButton(onClick = onOpenNumberFormats, modifier = Modifier.fillMaxWidth()) { Text("Nummernformat (Rechnungen, Angebote, Lieferscheine) …") }
+            OutlinedButton(onClick = onOpenNumberFormats, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Nummernformat (Rechnungen, Angebote, Lieferscheine) …") }
             // 0.7.1: a dropdown instead of typing a letter (Steven's test round).
             SelectField(
                 label = "Dieses Gerät",
@@ -359,8 +360,8 @@ fun SettingsScreen(
                 )
             }
             if (!form.isKleinunternehmer) {
-                Card {
-                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                de.chc.rechnung.ui.components.AlignedCard {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(Modifier.weight(1f)) {
                             Text("Preise inklusive Umsatzsteuer eingeben")
                             Text(
@@ -374,8 +375,8 @@ fun SettingsScreen(
                 }
             }
 
-            Card {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            de.chc.rechnung.ui.components.AlignedCard {
+                Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
                         Text("Rechnungen als E-Rechnung (ZUGFeRD) ausgeben")
                         Text(
@@ -490,15 +491,15 @@ private fun PracticeDataCard(onClick: () -> Unit) {
                     "Einstellungen bleiben. Vorher wird automatisch eine Datensicherung gemacht. Danach beginnt die Nummerierung wieder bei 001.",
                 style = MaterialTheme.typography.bodySmall
             )
-            OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text("Übungsdaten löschen …") }
+            OutlinedButton(onClick = onClick, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Übungsdaten löschen …") }
         }
     }
 }
 
 @Composable
 private fun NavCard(title: String, subtitle: String, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.Bold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall)

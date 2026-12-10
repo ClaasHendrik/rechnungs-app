@@ -75,8 +75,8 @@ private fun FormatCard(kind: NumberFormats.Kind, current: NumberFormat, series: 
     }
     val editable = locked == false || unlocked
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(kind.label, fontWeight = FontWeight.Bold)
             Text(
                 "Aktuell: ${current.format(year, 1, series)} · " +

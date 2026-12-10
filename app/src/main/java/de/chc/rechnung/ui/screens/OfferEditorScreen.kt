@@ -1,5 +1,7 @@
 package de.chc.rechnung.ui.screens
 
+import androidx.compose.foundation.layout.offset
+import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
@@ -199,8 +201,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             }
             OutlinedTextField(value = introText, onValueChange = { introText = it }, label = { Text("Einleitung") }, enabled = !locked, modifier = Modifier.fillMaxWidth(), minLines = 2)
 
-            Card {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            de.chc.rechnung.ui.components.AlignedCard {
+                Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Abweichende Lieferadresse")
                         Switch(checked = deliveryAddressEnabled, enabled = !locked, onCheckedChange = { deliveryAddressEnabled = it })
@@ -208,12 +210,12 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     if (deliveryAddressEnabled) {
                         OutlinedTextField(value = deliveryName, onValueChange = { deliveryName = it }, enabled = !locked, label = { Text("Name (Lieferadresse)") }, modifier = Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = deliveryStreet, onValueChange = { deliveryStreet = it }, enabled = !locked, label = { Text("Straße") }, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it }, enabled = !locked, label = { Text("Hausnr.") }, modifier = Modifier.width(110.dp))
+                            OutlinedTextField(value = deliveryStreet, onValueChange = { deliveryStreet = it }, enabled = !locked, label = { Text("Straße") }, modifier = Modifier.weight(2f))
+                            OutlinedTextField(value = deliveryHouseNumber, onValueChange = { deliveryHouseNumber = it }, enabled = !locked, label = { Text("Hausnr.") }, modifier = Modifier.weight(1f))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, enabled = !locked, label = { Text("PLZ") }, modifier = Modifier.width(150.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !locked, label = { Text("Ort") }, modifier = Modifier.weight(1f),
+                            OutlinedTextField(value = deliveryPostalCode, onValueChange = { deliveryPostalCode = it }, enabled = !locked, label = { Text("PLZ") }, modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                            OutlinedTextField(value = deliveryCity, onValueChange = { deliveryCity = it }, enabled = !locked, label = { Text("Ort") }, modifier = Modifier.weight(2f),
                                 selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus("Deutschland", deliveryPostalCode, deliveryCity))
                         }
                         // 722: PLZ ↔ Ort check, as in every address form (delivery addresses are German addresses here).
@@ -233,14 +235,14 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         if (products.isNotEmpty()) {
                             TextButton(onClick = { showProductPicker = true }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog") }
                         }
-                        TextButton(onClick = { lines.add(EditableOrderLine()) }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei") }
+                        TextButton(onClick = { lines.add(EditableOrderLine()) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 8.dp)) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei") }
                     }
                 }
             }
             lines.forEachIndexed { index, line ->
                 if (locked) {
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(12.dp)) {
+                    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp)) {
                             Text(line.description)
                             val net = Amounts.parseOrZero(line.quantity) * Amounts.parseOrZero(line.unitPriceNet)
                             Text("${line.quantity} ${line.unit} × ${line.unitPriceNet} € = ${eurFmtOffer.format(net)}", style = MaterialTheme.typography.bodySmall)
@@ -269,13 +271,13 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 OutlinedButton(
                     onClick = { scope.launch { if (persist() != null) onDone() } },
                     enabled = customerId != null,
-                    modifier = Modifier.fillMaxWidth().height(52.dp)
-                ) { Text("Entwurf speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
+                    modifier = Modifier.actionButton()
+                ) { de.chc.rechnung.ui.components.FitText("Entwurf speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
                 Button(
                     onClick = { showFinalizeDialog = true },
                     enabled = customerId != null && lines.isNotEmpty(),
-                    modifier = Modifier.fillMaxWidth().height(52.dp)
-                ) { Text("Angebot abschließen", fontWeight = FontWeight.Bold) }
+                    modifier = Modifier.actionButton()
+                ) { de.chc.rechnung.ui.components.FitText("Angebot abschließen", fontWeight = FontWeight.Bold) }
                 if (savedId != 0L) {
                     TextButton(
                         onClick = { showDeleteDialog = true },
@@ -287,14 +289,14 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 val offer = current!!
                 val status = offer.status
                 if (offer.invoiceId != null) {
-                    Button(onClick = { onOpenInvoice(offer.invoiceId!!) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Rechnungsentwurf öffnen", fontWeight = FontWeight.Bold) }
+                    Button(onClick = { onOpenInvoice(offer.invoiceId!!) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Rechnungsentwurf öffnen", fontWeight = FontWeight.Bold) }
                     Text("Aus diesem Angebot wurde ein Rechnungsentwurf erstellt. Änderungen am Angebot werden nicht übernommen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                 } else {
                     if (status != OfferStatus.ABGELEHNT) {
                         Button(
                             onClick = { scope.launch { val invoiceId = app.offerRepository.convertToInvoice(savedId); reload(savedId); withContext(Dispatchers.Main) { onOpenInvoice(invoiceId) } } },
-                            modifier = Modifier.fillMaxWidth().height(52.dp)
-                        ) { Text("In Rechnung umwandeln", fontWeight = FontWeight.Bold) }
+                            modifier = Modifier.actionButton()
+                        ) { de.chc.rechnung.ui.components.FitText("In Rechnung umwandeln", fontWeight = FontWeight.Bold) }
                     }
                     if (offer.acceptedAt == null && offer.rejectedAt == null) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -302,7 +304,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                             OutlinedButton(onClick = { scope.launch { app.offerRepository.markRejected(savedId); reload(savedId) } }, modifier = Modifier.weight(1f)) { Text("Abgelehnt") }
                         }
                     } else {
-                        TextButton(onClick = { scope.launch { app.offerRepository.reopen(savedId); reload(savedId) } }, modifier = Modifier.fillMaxWidth()) {
+                        TextButton(onClick = { scope.launch { app.offerRepository.reopen(savedId); reload(savedId) } }, modifier = Modifier.actionButton()) {
                             Text("Entscheidung zurücknehmen (${offer.acceptedAt?.let { "angenommen am " + it.format(offerEditorDateFmt) } ?: "abgelehnt am " + offer.rejectedAt!!.format(offerEditorDateFmt)})")
                         }
                     }

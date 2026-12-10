@@ -176,8 +176,8 @@ fun LeaveTracker(state: FormCheckState, checks: () -> List<FieldCheck>) {
 fun ChecklistCard(state: FormCheckState, checks: List<FieldCheck>, what: String, onOverride: () -> Unit, modifier: Modifier = Modifier) {
     if (state.style != TestMode.Style.BEGLEITEND) return
     val open = checks.filter { !it.ok }
-    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 when (open.size) {
                     0 -> "✓ Datensatz ist vollständig."

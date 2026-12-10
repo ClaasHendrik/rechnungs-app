@@ -60,8 +60,8 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
         }
     }
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Zahlungserinnerung & Mahnung", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             if (reminders.isEmpty()) {
                 Text(

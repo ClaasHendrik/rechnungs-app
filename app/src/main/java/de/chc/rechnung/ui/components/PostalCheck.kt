@@ -125,7 +125,7 @@ fun PostalCityHint(
                 }
                 OutlinedButton(
                     onClick = { onConfirmed(PostalDirectory.confirmationKey(country, postalCode, city)) },
-                    modifier = Modifier.padding(top = 2.dp)
+                    modifier = Modifier.padding(top = 2.dp).actionButton()
                 ) { Text("Meine Eingabe ist richtig") }
             }
         }

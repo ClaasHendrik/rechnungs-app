@@ -1700,3 +1700,26 @@ before „Unterwegs/Geliefert“, C remove nav dots – all as recommended.
   before v16 move once to the tester named at that time. Online mode is unchanged (one area per claude.ai account; the
   name is only a label). Imports of sent reports go to `testers/import-<name>-<device>`, so two testers with the same
   name stay apart. Checked locally (Playwright): migration, switching back and forth, separate counts.
+
+## 10.12.2026 — Build 725 (0.9.12): alignment pass (Claas: "things are aligned" is what makes a UI calm)
+
+- **Rules:** page edge 16 dp everywhere. Cards "bleed" 8 dp into the page margin (`Modifier.bleed`) and pad their
+  content by 8 dp, so card content lines up with page content at 16 dp. Stacked action buttons: full width, min 52 dp,
+  one-line `FitText` label (`Modifier.actionButton()`). Choices in equal-width segments (`ChoiceRow`, 3 per row, 2 when a
+  label exceeds 12 characters). Address rows 2:1 (Straße/Hausnr.) and 1:2 (PLZ/Ort) instead of fixed widths. A single
+  date field is half width (`Modifier.halfWidth()`).
+- **New file** `ui/components/Layout.kt`: `Gap` tokens, `bleed`, `actionButton`, `AlignedCard`, `EqualRow`,
+  `ChoiceRow`, `halfWidth`, `SectionCard`/`SectionSpacer` (prepared, not used yet). ~40 cards converted to
+  `AlignedCard`; FilterChip rows replaced in invoice, order, product, category and template editors. Home: quick
+  actions 3×2 grid, equal-height figure cards, to-do rows aligned to the card inset.
+- **Taste flag:** `ChoiceRow` segments have no check icon (filled = selected). Material's FilterChip shows one; it
+  clipped „Überweisung“ on 360 dp. If wanted, a setting could bring the check back; not built.
+- **No schema, backup-format or settings change.** Room stays at 27.
+- **Evidence:** `round725/AlignmentSurveyTest` (10 screens × phone 360 dp / tablet 800 dp);
+  `deliverables/261210/CHC-KON-Ausrichtung-Vorher-Nachher-261210-v1.pdf`. Deck „Produktvorstellung v3“ got a
+  before/after slide.
+- **Test harness:** `GuideHarness.type` retries once on Robolectric's "ActiveParent with no focused child"
+  (R095Begleitend failed ~1 in 4 runs, also seen once with the code unchanged in a single run; passed on HEAD in one
+  run). StevenLieferzonen failed once in the full suite and passed alone — flaky, not changed.
+- **Known leftovers:** „Positionen“ header alignment, one errorContainer card in Settings not converted, „Status:
+  Entwurf“ label size in the offer editor. Not tested on a real device.

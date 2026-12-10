@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
@@ -169,11 +170,8 @@ fun ProductsScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
                         if (!kleinunternehmer) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Preise als:", style = MaterialTheme.typography.bodySmall)
-                                FilterChip(selected = priceMode == ProductPriceEntryMode.GROSS, onClick = { priceMode = ProductPriceEntryMode.GROSS }, label = { Text("Brutto (Endpreis)") })
-                                FilterChip(selected = priceMode == ProductPriceEntryMode.NET, onClick = { priceMode = ProductPriceEntryMode.NET }, label = { Text("Netto") })
-                            }
+                            Text("Preise als", style = MaterialTheme.typography.labelMedium)
+                            de.chc.rechnung.ui.components.ChoiceRow(listOf(ProductPriceEntryMode.GROSS, ProductPriceEntryMode.NET), priceMode, { if (it == ProductPriceEntryMode.GROSS) "Brutto (Endpreis)" else "Netto" }, { priceMode = it })
                         }
                     }
                 }
@@ -600,11 +598,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
             }
 
             Text("Einheit", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                UnitType.values().forEach { type ->
-                    FilterChip(selected = unitTypeFilter == type, onClick = { unitTypeFilter = type }, label = { Text(type.label) })
-                }
-            }
+            de.chc.rechnung.ui.components.ChoiceRow(UnitType.values().toList(), unitTypeFilter, { it.label }, { unitTypeFilter = it })
+            Spacer(Modifier.height(de.chc.rechnung.ui.components.Gap.s))
             UnitPicker(units = units.filter { it.type == unitTypeFilter }, selectedId = unitId, onSelect = { selectUnit(it) }, onAddCustom = { label ->
                 scope.launch {
                     val newUnit = UnitEntity(label = label, type = unitTypeFilter, isCustom = true, sortOrder = app.database.unitDao().nextSortOrder(unitTypeFilter))
@@ -613,24 +608,15 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 }
             })
 
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Preis eingeben als:", style = MaterialTheme.typography.bodySmall)
-                FilterChip(
-                    selected = priceEntryMode == ProductPriceEntryMode.NET,
-                    onClick = { priceEntryMode = ProductPriceEntryMode.NET },
-                    label = { Text("Netto") }
-                )
-                FilterChip(
-                    selected = priceEntryMode == ProductPriceEntryMode.GROSS,
-                    onClick = {
-                        val netVal = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)
-                        val gross = TaxCalculator.grossFromNet(BigDecimal.valueOf(netVal), taxRate, kleinunternehmer = false)
-                        grossPriceText = String.format(Locale.GERMANY, "%.2f", gross)
-                        priceEntryMode = ProductPriceEntryMode.GROSS
-                    },
-                    label = { Text("Brutto") }
-                )
-            }
+            Text("Preis eingeben als", style = MaterialTheme.typography.labelMedium)
+            de.chc.rechnung.ui.components.ChoiceRow(listOf(ProductPriceEntryMode.NET, ProductPriceEntryMode.GROSS), priceEntryMode, { if (it == ProductPriceEntryMode.NET) "Netto" else "Brutto" }, { m ->
+                if (m == ProductPriceEntryMode.GROSS) {
+                    val netVal = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)
+                    val gross = TaxCalculator.grossFromNet(BigDecimal.valueOf(netVal), taxRate, kleinunternehmer = false)
+                    grossPriceText = String.format(Locale.GERMANY, "%.2f", gross)
+                }
+                priceEntryMode = m
+            })
             if (priceEntryMode == ProductPriceEntryMode.NET) {
                 OutlinedTextField(
                     value = priceText,
@@ -695,8 +681,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
             Button(
                 onClick = { saveProduct() },
                 enabled = name.isNotBlank(),
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Speichern") }
+                modifier = Modifier.actionButton()
+            ) { de.chc.rechnung.ui.components.FitText("Speichern") }
 
             if (productId > 0L) {
                 OutlinedButton(
@@ -706,7 +692,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                             onDone()
                         }
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.actionButton()
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
@@ -722,12 +708,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
 @Composable
 private fun UnitPicker(units: List<UnitEntity>, selectedId: Long, onSelect: (UnitEntity) -> Unit, onAddCustom: (String) -> Unit) {
     var showAddDialog by remember { mutableStateOf(false) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        units.forEach { u ->
-            FilterChip(selected = u.id == selectedId, onClick = { onSelect(u) }, label = { Text(u.label) })
-        }
-        FilterChip(selected = false, onClick = { showAddDialog = true }, label = { Text("+ eigene") })
-    }
+    de.chc.rechnung.ui.components.ChoiceRow(units, units.firstOrNull { it.id == selectedId }, { it.label }, onSelect, extraLabel = "+ eigene", onExtra = { showAddDialog = true })
     if (showAddDialog) {
         var label by remember { mutableStateOf("") }
         AlertDialog(

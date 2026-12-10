@@ -25,7 +25,8 @@ fun FitText(
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
     textAlign: TextAlign? = null,
-    minScale: Float = 0.7f
+    minScale: Float = 0.7f,
+    fontWeight: androidx.compose.ui.text.font.FontWeight? = null
 ) {
     val base: TextUnit = if (style.fontSize.isSpecified) style.fontSize else LocalTextStyle.current.fontSize
     var scale by remember(text, base) { mutableStateOf(1f) }
@@ -35,6 +36,7 @@ fun FitText(
         modifier = modifier.drawWithContent { if (ready) drawContent() },
         style = if (base.isSpecified) style.copy(fontSize = base * scale) else style,
         textAlign = textAlign,
+        fontWeight = fontWeight,
         maxLines = 1,
         softWrap = false,
         onTextLayout = { r ->

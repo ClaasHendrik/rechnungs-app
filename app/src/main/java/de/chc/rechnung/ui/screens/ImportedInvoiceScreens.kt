@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -128,8 +129,8 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall
             )
 
-            Card {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            de.chc.rechnung.ui.components.AlignedCard {
+                Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Original (optional)", fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = {
@@ -274,8 +275,8 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Importierte Rechnung", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(customerName, fontWeight = FontWeight.Bold)
                     Text("Rechnungsdatum ${inv.invoiceDate.format(importDate)} · Zahlungsziel ${inv.paymentTermsDays} Tage")
@@ -297,7 +298,7 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
                     runCatching { context.startActivity(Intent.createChooser(intent, "Original öffnen")) }
-                }, modifier = Modifier.fillMaxWidth()) { Text("Original in voller Größe öffnen") }
+                }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Original in voller Größe öffnen") }
             } else {
                 Text("Kein Original hinterlegt.", style = MaterialTheme.typography.bodySmall)
             }

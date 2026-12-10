@@ -295,11 +295,7 @@ private fun CategoryEditDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name (z. B. Holzart)") }, modifier = Modifier.fillMaxWidth())
                 Text("Werttyp", style = MaterialTheme.typography.labelMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CategoryValueType.values().forEach { t ->
-                        FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) })
-                    }
-                }
+                de.chc.rechnung.ui.components.ChoiceRow(CategoryValueType.values().toList(), type, { it.label }, { type = it })
                 if (type == CategoryValueType.NUMBER) {
                     OutlinedTextField(
                         value = unit, onValueChange = { unit = it },

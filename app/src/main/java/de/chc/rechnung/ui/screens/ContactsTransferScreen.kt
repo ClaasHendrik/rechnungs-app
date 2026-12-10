@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton
@@ -103,7 +104,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                         "und entscheiden, wer übernommen wird. Wer schon in der Kundendatenbank steht (gleicher Name, E-Mail oder Telefon), ist nicht angehakt.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                Button(onClick = { openLauncher.launch(arrayOf("text/x-vcard", "text/vcard", "text/directory", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { openLauncher.launch(arrayOf("text/x-vcard", "text/vcard", "text/directory", "*/*")) }, modifier = Modifier.actionButton()) {
                     Text("vCard-Datei auswählen …")
                 }
                 Text(

@@ -186,7 +186,17 @@ abstract class GuideHarness {
     // ---------------------------------------------------------------- acting
 
     protected fun tap(node: SemanticsNodeInteraction) { node.performClick(); compose.waitForIdle() }
-    protected fun type(node: SemanticsNodeInteraction, value: String) { node.performTextInput(value); compose.waitForIdle() }
+    /**
+     * 0.9.12: Robolectric occasionally reports "ActiveParent with no focused child" when focus moves between
+     * fields of a long scrolling form (~1 in 4 runs of R095Begleitend). Settle once and retry, only for that case.
+     */
+    protected fun type(node: SemanticsNodeInteraction, value: String) {
+        try { node.performTextInput(value) } catch (e: IllegalArgumentException) {
+            if (e.message?.contains("ActiveParent") != true) throw e
+            compose.waitForIdle(); node.performClick(); compose.waitForIdle(); node.performTextInput(value)
+        }
+        compose.waitForIdle()
+    }
     protected fun scrollTo(node: SemanticsNodeInteraction) = apply { runCatching { node.performScrollTo() }; compose.waitForIdle() }
     protected fun shortcut(s: Shortcut) { compose.runOnUiThread { shortcuts.dispatch(s) }; compose.waitForIdle() }
 

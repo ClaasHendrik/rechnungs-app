@@ -92,8 +92,8 @@ fun BasisdatenScreen(
             groups.forEach { g ->
                 val ids = listOfNotNull(g.axis0CategoryId, g.axis1CategoryId, g.axis2CategoryId)
                 val combos = ids.fold(1) { acc, id -> acc * countFor(id) }
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(g.name, fontWeight = FontWeight.Bold)
                         Text(
                             ids.joinToString(" × ") { id -> "${categories.firstOrNull { it.id == id }?.name ?: "?"} (${countFor(id)})" } +
@@ -128,8 +128,8 @@ private fun entriesLabel(n: Int) = when (n) {
 
 @Composable
 private fun HubCard(title: String, subtitle: String, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.Bold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall)

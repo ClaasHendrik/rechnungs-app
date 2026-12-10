@@ -469,8 +469,8 @@ internal fun PaymentsCard(
     onDeletePayment: (Payment) -> Unit,
     canAdd: Boolean = true
 ) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Zahlungen", fontWeight = FontWeight.Bold)
                 if (canAdd) TextButton(onClick = onAddPayment) { Text("+ Zahlung erfassen") }

@@ -120,8 +120,8 @@ fun ReceivedInvoicesScreen(onBack: () -> Unit, onOpen: (Long) -> Unit) {
 @Composable
 private fun ReceivedRow(r: ReceivedInvoice, onClick: () -> Unit) {
     val today = LocalDate.now()
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(r.sellerName.ifBlank { "Unbekannter Absender" }, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Text(money(r.grandTotal, r.currency), fontWeight = FontWeight.Bold)
@@ -332,8 +332,8 @@ private fun unitWord(code: String) = when (code) {
 
 @Composable
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             content()
         }

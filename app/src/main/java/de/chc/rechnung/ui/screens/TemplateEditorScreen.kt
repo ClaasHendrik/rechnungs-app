@@ -268,11 +268,7 @@ fun TemplateEditorScreen(templateId: Long, onDone: () -> Unit) {
             val controlsBlock: @Composable (Boolean) -> Unit = { includeCanvas ->
             OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name des Vordrucks") }, modifier = Modifier.fillMaxWidth())
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                FilterChip(selected = mode == TemplateMode.OVERLAY_ON_BLANK, onClick = { mode = TemplateMode.OVERLAY_ON_BLANK }, label = { Text("Auf Vordruck drucken") })
-                FilterChip(selected = mode == TemplateMode.FORM_LAYOUT, onClick = { mode = TemplateMode.FORM_LAYOUT }, label = { Text("Formular-Layout") })
-                FilterChip(selected = mode == TemplateMode.FULL_LAYOUT, onClick = { mode = TemplateMode.FULL_LAYOUT }, label = { Text("Eigenes Layout") })
-            }
+            de.chc.rechnung.ui.components.ChoiceRow(listOf(TemplateMode.OVERLAY_ON_BLANK, TemplateMode.FORM_LAYOUT, TemplateMode.FULL_LAYOUT), mode, { when (it) { TemplateMode.OVERLAY_ON_BLANK -> "Auf Vordruck drucken"; TemplateMode.FORM_LAYOUT -> "Formular-Layout"; else -> "Eigenes Layout" } }, { mode = it })
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MmField("Seitenbreite (mm)", pageWidthMm) { pageWidthMm = it }
@@ -511,8 +507,8 @@ private fun TemplateCanvas(
 
 @Composable
 private fun FieldInspector(field: TemplateField, pos: FieldPosition, onChange: (FieldPosition) -> Unit, onRemove: () -> Unit) {
-    Card {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(field.label, fontWeight = FontWeight.Bold)
                 IconButton(onClick = onRemove) { Icon(Icons.Filled.Delete, contentDescription = "Feld entfernen") }

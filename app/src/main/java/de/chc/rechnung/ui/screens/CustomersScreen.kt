@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
@@ -236,7 +237,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            OutlinedButton(onClick = pickContact, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = pickContact, modifier = Modifier.actionButton()) {
                 Icon(Icons.Filled.Contacts, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("Aus Telefonkontakten übernehmen")
@@ -277,11 +278,11 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             // 0.9.5 (Claas): keep what is there without making the customer usable yet. Only for new customers or drafts –
             // an existing, complete customer may already be on invoices.
             if ((customerId == 0L || form.isDraft) && checks.any { !it.ok }) {
-                OutlinedButton(onClick = { saveDraft() }, modifier = Modifier.fillMaxWidth()) { Text("Als Entwurf speichern (später vervollständigen)") }
+                OutlinedButton(onClick = { saveDraft() }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Als Entwurf speichern (später vervollständigen)") }
             }
 
             if (customerId != 0L) {
-                OutlinedButton(onClick = { onOpenHistory(customerId) }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { onOpenHistory(customerId) }, modifier = Modifier.actionButton()) {
                     Icon(Icons.Filled.ReceiptLong, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text("Rechnungshistorie anzeigen")
@@ -314,7 +315,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                 }
                 OutlinedButton(
                     onClick = { showDeleteConfirm = true },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.actionButton()
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
@@ -508,12 +509,12 @@ internal fun CustomerFormFields(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = form.street, onValueChange = { onChange(form.copy(street = it)) }, label = { Text("Straße") },
-                isError = hint("street") != null, supportingText = hint("street")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1f).focusRequester(checkState.requester("street"))
+                isError = hint("street") != null, supportingText = hint("street")?.let { m -> { Text(m) } }, modifier = Modifier.weight(2f).focusRequester(checkState.requester("street"))
             )
             OutlinedTextField(
                 value = form.houseNumber, onValueChange = { onChange(form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber)) },
                 label = { Text("Hausnr.") }, enabled = !form.noHouseNumber,
-                isError = hint("houseNumber") != null, modifier = Modifier.width(110.dp).focusRequester(checkState.requester("houseNumber"))
+                isError = hint("houseNumber") != null, modifier = Modifier.weight(1f).focusRequester(checkState.requester("houseNumber"))
             )
         }
         // 0.9.5 (Claas): the house number is required – unless there really is none (farm, "Am Sportplatz").
@@ -534,12 +535,12 @@ internal fun CustomerFormFields(
                 supportingText = postalHint?.let { msg -> { Text(msg) } },
                 keyboardOptions = KeyboardOptions(keyboardType = if (de.chc.rechnung.domain.Validation.country(form.country).isoCode in setOf("DE", "AT", "CH", "FR", "IT", "BE", "DK")) KeyboardType.Number else KeyboardType.Text),
                 selectAllOnFocus = false,
-                modifier = Modifier.width(150.dp).focusRequester(checkState.requester("postalCode"))
+                modifier = Modifier.weight(1f).focusRequester(checkState.requester("postalCode"))
             )
             OutlinedTextField(
                 value = form.city, onValueChange = { onChange(form.copy(city = it)) }, label = { Text("Ort") },
                 selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus(form.country, form.postalCode, form.city),
-                isError = hint("city") != null, supportingText = hint("city")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1f).focusRequester(checkState.requester("city"))
+                isError = hint("city") != null, supportingText = hint("city")?.let { m -> { Text(m) } }, modifier = Modifier.weight(2f).focusRequester(checkState.requester("city"))
             )
         }
     }
