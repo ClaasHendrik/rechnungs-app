@@ -41,6 +41,9 @@ class R096DatenschutzTest : GuideHarness() {
         tap(rail("Kunden")); waitForText("Kundendatenbank")
         tap(text("Anna Krüger"))
         waitForText("Kontaktdaten löschen (Datenschutz-Anfrage)")
+        // 730: the PLZ hint can appear after the first scroll and push the button down; scroll again once settled.
+        waitForText("Datensatz ist vollständig", substring = true)
+        scrollTo(text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
         scrollTo(text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
         shot("R96_Datenschutz_01_knopf", 1, text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
         tap(text("Kontaktdaten löschen (Datenschutz-Anfrage)"))

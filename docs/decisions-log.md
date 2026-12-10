@@ -1897,4 +1897,8 @@ Claas said "go" without answering the four clarifying questions, so my recommend
   list); no Android notification when the app is closed (drafts appear on the next start — by design, no background
   job); editing a plan cannot add new lines (only change/remove; set up a new plan from an invoice instead); the
   desktop app does not know the new tables/columns yet (desktop session to pick up schema 29). Not tested on a device.
-
+- **Full suite on 730:** 269 tests, 2 failed. R095Begleitend: known flaky, passes alone. R096Datenschutz failed
+  reliably, and it passes on the 729 code. In the screenshot the screen had not scrolled far enough to reach
+  „Kontaktdaten löschen“. My guess (not verified): the database guards are now dropped and recreated on every open,
+  which shifts the timing, so the PLZ hint appears after the first scroll and pushes the button down. Test fix:
+  wait until the form has settled, then scroll again. Passes twice in a row. The app is unchanged.
