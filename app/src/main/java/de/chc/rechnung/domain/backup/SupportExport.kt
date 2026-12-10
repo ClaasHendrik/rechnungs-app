@@ -27,7 +27,11 @@ object SupportExport {
     private val SETTINGS_PLACEHOLDERS = mapOf(
         "businessName" to "Beispielbetrieb", "ownerName" to "Inhaber", "street" to "Musterstraße", "houseNumber" to "1",
         "postalCode" to "00000", "city" to "Musterstadt", "email" to "", "phone" to "", "taxNumber" to "00/000/00000",
-        "vatId" to "", "iban" to "", "bic" to "", "bankName" to "", "accountHolder" to "", "headerExtraLine" to ""
+        "vatId" to "", "iban" to "", "bic" to "", "bankName" to "", "accountHolder" to "", "headerExtraLine" to "",
+        // 729 (review M3): numbers that identify the business at its tax office, and free texts that may name people.
+        "datev_beraterNr" to "", "datev_mandantNr" to "", "postalConfirmed" to "",
+        "introText" to "(Text entfernt)", "closingText" to "(Text entfernt)", "confirmationText" to "(Text entfernt)",
+        "offerIntroText" to "(Text entfernt)", "offerClosingText" to "(Text entfernt)", "defaultPaymentTerms" to "(Text entfernt)"
     )
 
     suspend fun create(app: RechnungApp): File = withContext(Dispatchers.IO) {
@@ -83,6 +87,20 @@ object SupportExport {
         runCatching {
             db.execSQL("UPDATE customers SET postalConfirmed = ''")
             for (t in listOf("invoices", "orders", "offers")) db.execSQL("UPDATE $t SET deliveryPostalConfirmed = ''")
+        }
+        // 729 (review M3): Leitweg-ID, offer texts, supplier data of received e-invoices, and free line texts.
+        runCatching { db.execSQL("UPDATE customers SET buyerReference = CASE WHEN buyerReference = '' THEN '' ELSE 'LEITWEG-ID' END") }
+        runCatching { db.execSQL("UPDATE offers SET introText = '', closingText = ''") }
+        runCatching { db.execSQL("UPDATE invoices SET paymentTerms = '', attributeSnapshotJson = NULL") }
+        runCatching {
+            db.execSQL("UPDATE received_invoices SET sellerName = 'Lieferant ' || id, number = 'R-' || id, originalName = 'Datei-' || id")
+        }
+        // A line linked to a product gets the product's name (kept anyway); a free line becomes "Position n".
+        for (t in listOf("invoice_line_items", "order_line_items", "offer_line_items")) runCatching {
+            db.execSQL(
+                "UPDATE $t SET description = COALESCE((SELECT p.name FROM products p WHERE p.id = $t.sourceProductId), " +
+                    "'Position ' || (position + 1))"
+            )
         }
         db.execSQL("VACUUM")
     }

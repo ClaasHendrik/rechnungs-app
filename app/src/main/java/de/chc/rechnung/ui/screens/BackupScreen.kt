@@ -347,10 +347,11 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
             // ---------------------------------------------------- support copy (0.7.2)
             de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Anonymisierte Kopie für den Support", fontWeight = FontWeight.Bold)
+                    Text("Geschwärzte Kopie für den Support", fontWeight = FontWeight.Bold)
                     Text(
-                        "Für die Fehlersuche: eine Kopie Ihrer Daten, in der Namen, Anschriften, Telefon, E-Mail, Bankdaten, Steuernummer, Notizen und Fotos ersetzt bzw. entfernt sind. " +
-                            "Beträge, Daten, Nummern und Artikel bleiben erhalten. Prüfen Sie bitte freie Positionstexte – was Sie dort selbst eingetippt haben, bleibt stehen.",
+                        "Für die Fehlersuche: eine Kopie Ihrer Daten, in der Namen, Anschriften, Telefon, E-Mail, Bankdaten, Steuer- und " +
+                            "DATEV-Nummern, Lieferanten, freie Texte, Notizen und Fotos ersetzt bzw. entfernt sind. Beträge, Daten, Rechnungsnummern " +
+                            "und Artikel bleiben erhalten – ganz anonym ist die Kopie damit nicht. Senden Sie sie nur an den Support.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     OutlinedButton(
@@ -359,9 +360,9 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                                 busy = true
                                 message = runCatching {
                                     val file = de.chc.rechnung.domain.backup.SupportExport.create(app)
-                                    de.chc.rechnung.ui.ShareHelper.share(context, file, "application/zip", "Anonymisierte Daten für den Support")
-                                    "Anonymisierte Kopie erstellt: ${file.name}"
-                                }.getOrElse { "Anonymisierte Kopie fehlgeschlagen: ${it.message}" }
+                                    de.chc.rechnung.ui.ShareHelper.share(context, file, "application/zip", "Geschwärzte Daten für den Support")
+                                    "Geschwärzte Kopie erstellt: ${file.name}"
+                                }.getOrElse { "Geschwärzte Kopie fehlgeschlagen: ${it.message}" }
                                 busy = false
                             }
                         },

@@ -301,6 +301,20 @@ object BackupService {
      */
     suspend fun restore(app: RechnungApp, contents: BackupContents): String = mutex.withLock {
         withContext(Dispatchers.IO) {
+            // 0. 729 (review M1): check the backup's database in a side file before anything is changed.
+            val dbFile = app.getDatabasePath(DB_NAME)
+            dbFile.parentFile?.mkdirs()
+            val staged = File(dbFile.parentFile, "$DB_NAME.restore")
+            for (suffix in listOf("", "-wal", "-shm", "-journal")) File(staged.path + suffix).delete()
+            staged.writeBytes(contents.database)
+            try {
+                verifyAndClean(app, staged)
+            } catch (e: Exception) {
+                for (suffix in listOf("", "-wal", "-shm", "-journal")) File(staged.path + suffix).delete()
+                throw e
+            }
+            fixFilePaths(staged, app.filesDir)
+
             // 1. Safety copy of the current state (local, unencrypted, app-private).
             val safetyName = SAFETY_PREFIX + LocalDateTime.now().format(nameFmt) + ".zip"
             File(localDir(app), safetyName).writeBytes(BackupArchive.write(collect(app)))
@@ -338,15 +352,49 @@ object BackupService {
                 target.writeBytes(data)
             }
 
-            // 4. Database file.
+            // 4. Database file: the checked copy replaces the old one by a rename (one step, no half-written file).
             de.chc.rechnung.data.AppDatabase.closeAndReset()
-            val dbFile = app.getDatabasePath(DB_NAME)
             for (suffix in listOf("", "-wal", "-shm", "-journal")) File(dbFile.path + suffix).delete()
-            dbFile.parentFile?.mkdirs()
-            dbFile.writeBytes(contents.database)
-            fixFilePaths(dbFile, app.filesDir)
+            for (suffix in listOf("-wal", "-shm", "-journal")) File(staged.path + suffix).delete()
+            if (!staged.renameTo(dbFile)) { staged.copyTo(dbFile, overwrite = true); staged.delete() }
             de.chc.rechnung.domain.ExportLog.record(app, "Wiederherstellung", "Sicherung vom ${contents.manifest.createdAt}, vorher Sicherheitskopie $safetyName")
             safetyName
+        }
+    }
+
+    /**
+     * 729 (review M1): a backup's database is only accepted when SQLite finds it intact, it is not from a newer app
+     * version, and (same version) its schema identity matches this app's. Triggers and views are dropped – the app
+     * creates its own (change stamps, GoBD guards) on every open, so nothing planted in an edited backup survives.
+     */
+    private fun verifyAndClean(app: RechnungApp, staged: File) {
+        val live = app.database.openHelper.readableDatabase
+        val ourVersion = live.version
+        val ourIdentity = runCatching {
+            live.query("SELECT identity_hash FROM room_master_table WHERE id = 42").use { c -> if (c.moveToFirst()) c.getString(0) else null }
+        }.getOrNull()
+        val db = try {
+            SQLiteDatabase.openDatabase(staged.path, null, SQLiteDatabase.OPEN_READWRITE)
+        } catch (e: Exception) {
+            throw BackupArchive.InvalidBackupException("Die Datenbank in der Sicherung lässt sich nicht öffnen. Es wurde nichts verändert.")
+        }
+        db.use {
+            val integrity = runCatching { it.rawQuery("PRAGMA integrity_check", null).use { c -> if (c.moveToFirst()) c.getString(0) else "" } }.getOrDefault("")
+            if (integrity != "ok") throw BackupArchive.InvalidBackupException("Die Datenbank in der Sicherung ist beschädigt. Es wurde nichts verändert.")
+            if (it.version > ourVersion) throw BackupArchive.InvalidBackupException(
+                "Die Sicherung stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren. Es wurde nichts verändert.")
+            if (it.version == ourVersion && ourIdentity != null) {
+                val theirs = runCatching {
+                    it.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                }.getOrNull()
+                if (theirs != ourIdentity) throw BackupArchive.InvalidBackupException(
+                    "Die Datenbank in der Sicherung passt nicht zu dieser App-Version. Es wurde nichts verändert.")
+            }
+            val extras = mutableListOf<Pair<String, String>>()
+            it.rawQuery("SELECT type, name FROM sqlite_master WHERE type IN ('trigger', 'view')", null).use { c ->
+                while (c.moveToNext()) extras += c.getString(0) to c.getString(1)
+            }
+            for ((type, name) in extras) it.execSQL("DROP ${type.uppercase()} IF EXISTS `${name.replace("`", "``")}`")
         }
     }
 

@@ -9,6 +9,7 @@ import de.chc.rechnung.domain.KleinunternehmerLimit
 import de.chc.rechnung.domain.backup.BackupArchive
 import de.chc.rechnung.domain.backup.SupportExport
 import de.chc.rechnung.guide.GuideSeed
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,8 +28,17 @@ class SupportExportTest {
 
     @Test fun nothingPersonalSurvives() = runBlocking {
         GuideSeed.base(app)
-        val c = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
-        app.invoiceRepository.finalize(GuideSeed.draft(app, c, qty = 2.0))
+        val c = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA.copy(buyerReference = "TEST-991-LEITWEG"))
+        val draftId = GuideSeed.draft(app, c, qty = 2.0)
+        // 729 (review M3): a free line text, DATEV numbers, an offer text and a received e-invoice must not survive.
+        val db0 = app.database
+        db0.openHelper.writableDatabase.execSQL("INSERT INTO invoice_line_items (invoiceId, position, description, quantity, unit, unitPriceNet, taxRateType, attributeValuesJson) " +
+            "VALUES ($draftId, 1, 'TEST Frei Gartenhaus Familie Zwiebelmann', 0, 'Stück', 0, 'REDUCED', '{}')")
+        app.invoiceRepository.finalize(draftId)
+        app.settingsRepository.saveDatev(de.chc.rechnung.data.DatevSettings(beraterNr = "1234567", mandantNr = "98765"))
+        app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(introText = "TEST Hallo Frau Zwiebelmann"))
+        app.database.openHelper.writableDatabase.execSQL("INSERT INTO received_invoices (storedName, originalName, receivedAt, sellerName, number, currency, syntax, sourceKind, isCreditNote, paid) " +
+            "VALUES ('x.xml', 'TEST_Zwiebelmann_Rechnung.xml', 0, 'TEST Zwiebelmann Holz GmbH', 'ZW-4711', 'EUR', 'CII', 'XML', 0, 0)")
         val file = SupportExport.create(app)
         val contents = BackupArchive.read(file.readBytes())
         assertFalse(contents.settingsJson.contains("Mustermann"))
@@ -51,6 +61,8 @@ class SupportExportTest {
         }
         val raw = String(contents.database, Charsets.ISO_8859_1)
         assertFalse(raw.contains("Maria Beispiel"))
+        for (secret in listOf("Zwiebelmann", "TEST-991", "ZW-4711")) assertFalse(secret, raw.contains(secret))
+        for (secret in listOf("1234567", "98765", "Zwiebelmann")) assertFalse(secret, contents.settingsJson.contains(secret))
     }
 }
 
