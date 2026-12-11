@@ -87,3 +87,36 @@ Specs: `docs/branchenpakete/CHC-KON-M11-P5-Fotografie-Design-261210-v1.md`, `…
 - `docs/strategy/CHC-KON-M11-P1-Brennholz-261208-v2.md` is an older P1 copy with the same name and version as the package-branch file but without the 09.12. update. Remove it (the package branch is the source).
 - Commit „729“ (`b905f4a`) left `versionCode = 728`. Bump it before any 729 APK is handed over.
 - X1: rate ZERO prints no exemption note on the PDF (`InvoicePdfRenderer.taxNote()`); please check against § 14 Abs. 4 Nr. 8 UStG when the exemption cases come (P6 V5, P4, P7).
+
+# Update 11.12.2026 — P4 Massage & Kosmetik, P7 Musik- & Nachhilfeunterricht (P4 checked against 0.9.13; P7 v2 and this section re-checked against 0.9.15, build 730 `f70b32f`)
+
+Specs: `docs/branchenpakete/CHC-KON-M11-P4-Massage-Kosmetik-261211-v1.md`, `…-P7-Unterricht-261211-v2.md`.
+
+**Build 730 closes package gaps – thank you.** Recurring invoices close R1 = G1 = I2 = U1 in large part: monthly plans, season months, end date, month-end drafts, „Alle abschließen“, bulk price change for plans. `performanceEndDate` closes R2 = I1 (Leistungszeitraum, also in the XRechnung). Still open for the packages:
+- **U1a – bill at the start of the period** (option per plan). Lesson fees (P7) and many contracts are paid in advance; today a draft appears on the period's last day.
+- **Proration of a shortened last period:** the end date shortens the Leistungszeitraum but not the price, with no hint (Claude's review of 730, R2).
+- **Double-billing guard:** nothing checks whether an invoice for a period already exists, e.g. after restoring an older backup or on a second device (review of 730, R1). Please fix this before the catch-up is relied on.
+- Editing a plan cannot add lines (your gap list); bulk price change covers only lines linked to a product.
+- Units „Monat“/„Einsatz“/„Einheit“/„Behandlung“ (R3 = G2 = I3 = U7 = K8) and the exemption note X1 are unchanged in 730. With these, all eight packages are specified. **Not yet decided by Claas** – the decisions at the end of each spec are open.
+
+**Two cross-cutting findings (all packages, not only P4/P7):**
+- **K1 – cash-register question.** The app records cash payments (PaymentType CASH, P1 „bar bei Lieferung“). Whether that makes it an „elektronisches Aufzeichnungssystem mit Kassenfunktion“ under § 146a AO / KassenSichV (TSE, receipt duty, registration) is P4 expert item 1 and goes to the experts first. No code change until answered – but if the answer is „yes“, the main app must react, not only P4.
+- **K4 – gross prices off by 1 cent.** The product editor accepts a gross price and stores net with 4 decimals; the invoice rounds net per line to cents and then adds VAT. A 45,00 € gross price prints 45,01 €; at 19 %, 24 of 141 whole-euro prices from 10 € to 150 € are off by ±1 cent (e.g. 13 → 12,99, 24,90 → 24,89). Proposal: invoice mode „Endpreise (brutto)“ that keeps the gross line amount and takes VAT out of it (expert item P4-6 checks it is allowed). Matters for every package with private customers.
+
+| ID | Gap | Packages | Blocks | Code in 0.9.13 |
+|---|---|---|---|---|
+| K1 | Cash-register question (§ 146a AO) – expert answer first | all, P4 | **P4 ship set** | PaymentType CASH exists |
+| K4 | Invoice mode „Endpreise (brutto)“ | P4, P7, private customers of P3/P5/P8 | — | gross entry in the product editor only |
+| K2 | Walk-in customer („Laufkundschaft“) without personal data, never printed as an address (small-amount invoice ≤ 250 €, verify § 33 UStDV) | P4 | P4-01 in part | `Invoice.customerId` not null |
+| K3 | Payment type „Karte (EC/Kredit)“ | P4 | — | TRANSFER / CASH / OTHER |
+| K5 | Vouchers (sale, number, remaining value, redemption, expiry; single- vs multi-purpose VAT) | P4, P5-09 | P4-03 | none |
+| K6 | Multi-visit cards (10er-Karte, counted down) | P4 | P4-02 | none |
+| K8 / U7 | Units „Behandlung“ (P4), „Einheit“ = 45 min lesson (P7), „Monat“ (= R3) | P4, P7 | — | missing |
+| U1a | Recurring invoices: bill at the start of the period; proration; double-billing guard | P7 (and P8/P3 contracts paid in advance) | — | recurring invoices since 730 (drafts at period end) |
+| U3 | Pupils as persons under a customer (payer ≠ participant) – later; workaround: name in the line text | P7 | — | — |
+| X1 | Exemption note for rate ZERO – now also P4 (§ 4 Nr. 14 a, prescriptions) and P7 (§ 4 Nr. 21, teaching) | P4, P6, P7 | P4-04, P7-05 | `taxNote()` § 19/§ 13b only |
+| H2 | Printed note per invoice – P7 needs it for the approval reference (Bildung und Teilhabe) | P2, P7 | — | — |
+
+**Good news found while writing P7 (U2):** one annual invoice with 12 monthly instalments (`installmentCount` 12, monthly) already covers the most common music-school model. P7's main guide works today. With recurring invoices in 730 the stop-gap role for P8/P3 is no longer needed; for fees paid in advance it stays the way until U1a.
+
+**Content rules (no code):** P4 adds no health-data fields (Art. 9 GDPR, K9); P7 stores no data about children beyond the name on the line (U11).
