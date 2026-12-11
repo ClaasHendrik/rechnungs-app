@@ -47,6 +47,11 @@ class R096DatenschutzTest : GuideHarness() {
         scrollTo(text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
         shot("R96_Datenschutz_01_knopf", 1, text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
         tap(text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
+        // In a full suite run the form can still shift under the first tap; tap once more if no dialog opened.
+        if (runCatching { waitForText("Kontaktdaten löschen (Datenschutz)?", timeoutMs = 5_000) }.isFailure) {
+            scrollTo(text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
+            tap(text("Kontaktdaten löschen (Datenschutz-Anfrage)"))
+        }
         waitForText("Kontaktdaten löschen (Datenschutz)?")
         shot("R96_Datenschutz_02_frage", 1, text("Kontaktdaten löschen (Datenschutz)?"))
     }

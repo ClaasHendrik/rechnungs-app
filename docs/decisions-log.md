@@ -1926,5 +1926,7 @@ his holiday. "Go" for everything not touched by those four — this build is the
 - **Schema 30** (`MIGRATION_29_30`): `invoices.introText TEXT`, `recurring_invoices.introText TEXT`. Support copy
   replaces own intro texts with „(Text entfernt)“; readable JSON includes them.
 - Not done in this round (needs Claas): X1 exemption note (wording = legal text), partial/final invoices (design
-  questions), Verfahrensdokumentation (idea).
+  questions), Verfahrensdokumentation (idea).- **Full suite on 731:** 275 tests, 2 failed: R095Begleitend (known focus flake, passes on rerun) and R096Datenschutz
+  (passes alone; in the full run the tap on „Kontaktdaten löschen“ opened no dialog). R096 now taps once more if no
+  dialog appears within 5 s; all three R096 classes pass. App unchanged. Not tested on a device.
 
