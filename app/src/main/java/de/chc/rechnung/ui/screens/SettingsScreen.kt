@@ -295,6 +295,7 @@ fun SettingsScreen(
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Texte auf der Rechnung (Formular-Layout)", fontWeight = FontWeight.Bold)
             OutlinedTextField(value = form.introText, onValueChange = { form = form.copy(introText = it) }, label = { Text("Einleitung über der Tabelle") }, modifier = Modifier.fillMaxWidth())
+            Text("Standard für jede Rechnung; in einer Rechnung können Sie einen eigenen Text eintragen. " + de.chc.rechnung.domain.TextPlaceholders.HELP, style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(value = form.closingText, onValueChange = { form = form.copy(closingText = it) }, label = { Text("Schlusstext") }, minLines = 2, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = form.confirmationText, onValueChange = { form = form.copy(confirmationText = it) }, label = { Text("Zeile unten rechts (leer = keine)") }, modifier = Modifier.fillMaxWidth())
 

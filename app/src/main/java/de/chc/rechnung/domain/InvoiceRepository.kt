@@ -88,6 +88,9 @@ class InvoiceRepository(
             // M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory invoice content - refuse rather
             // than issue a document that can't legally stand as an invoice.
             InvoiceMandatory.firstProblem(settings, customer)?.let { error(it) }
+            // 731: never issue an invoice with a placeholder the app cannot fill (e.g. "{Objekt}").
+            val open = TextPlaceholders.unfilled((current.introText ?: settings.introText) + "\n" + settings.closingText)
+            if (open.isNotEmpty()) error("Bitte im Einleitungs- oder Schlusstext noch ersetzen: ${open.joinToString(", ")}")
             val fmt = NumberFormats.invoice(settings)
             val (seq, number) = NumberFormats.firstFree(fmt, year,
                 NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }

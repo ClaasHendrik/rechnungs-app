@@ -127,7 +127,7 @@ object RecurringInvoices {
             deliveryAddressEnabled = plan.deliveryAddressEnabled, deliveryName = plan.deliveryName,
             deliveryStreet = plan.deliveryStreet, deliveryHouseNumber = plan.deliveryHouseNumber,
             deliveryPostalCode = plan.deliveryPostalCode, deliveryCity = plan.deliveryCity,
-            notes = plan.notes, recurringId = plan.id
+            notes = plan.notes, recurringId = plan.id, introText = plan.introText
         )
         val items = lines.map {
             InvoiceLineItem(
@@ -160,7 +160,7 @@ object RecurringInvoices {
                     deliveryAddressEnabled = inv.deliveryAddressEnabled, deliveryName = inv.deliveryName,
                     deliveryStreet = inv.deliveryStreet, deliveryHouseNumber = inv.deliveryHouseNumber,
                     deliveryPostalCode = inv.deliveryPostalCode, deliveryCity = inv.deliveryCity,
-                    notes = inv.notes, createdFromInvoiceId = inv.id
+                    notes = inv.notes, introText = inv.introText, createdFromInvoiceId = inv.id
                 )
             )
             db.recurringInvoiceDao().upsertLines(items.mapIndexed { i, it ->

@@ -68,6 +68,8 @@ data class RecurringInvoice(
     val deliveryCity: String = "",
     @ColumnInfo(defaultValue = "''")
     val notes: String = "",
+    /** 731: intro text for the drafts (placeholders such as {Monat} are filled per period); null = default. */
+    val introText: String? = null,
     val createdFromInvoiceId: Long? = null
 ) {
     companion object { const val ALL_MONTHS = 4095 }

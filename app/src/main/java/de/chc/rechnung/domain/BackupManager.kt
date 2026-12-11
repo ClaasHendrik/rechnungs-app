@@ -119,7 +119,7 @@ object BackupManager {
                 put("id", inv.id); put("invoiceNumber", inv.invoiceNumber)
                 put("customerId", inv.customerId); put("templateId", inv.templateId)
                 put("invoiceDate", inv.invoiceDate.toString())
-                put("performanceDate", inv.performanceDate?.toString()); put("performanceEndDate", inv.performanceEndDate?.toString()); put("recurringId", inv.recurringId)
+                put("performanceDate", inv.performanceDate?.toString()); put("performanceEndDate", inv.performanceEndDate?.toString()); put("recurringId", inv.recurringId); put("introText", inv.introText)
                 put("paymentTermsDays", inv.paymentTermsDays); put("status", inv.status.name)
                 put("kleinunternehmerAtIssue", inv.kleinunternehmerAtIssue)
                 put("discountPercent", inv.discountPercent)
@@ -163,7 +163,7 @@ object BackupManager {
             for (plan in rdao.getAll()) put(JSONObject().apply {
                 put("id", plan.id); put("name", plan.name); put("customerId", plan.customerId); put("templateId", plan.templateId)
                 put("interval", plan.interval.name); put("monthsMask", plan.monthsMask); put("nextPeriodStart", plan.nextPeriodStart.toString())
-                put("endDate", plan.endDate?.toString()); put("active", plan.active); put("notes", plan.notes)
+                put("endDate", plan.endDate?.toString()); put("active", plan.active); put("notes", plan.notes); put("introText", plan.introText)
                 put("lineItems", JSONArray().apply {
                     rdao.linesFor(plan.id).forEach { li ->
                         put(JSONObject().apply {

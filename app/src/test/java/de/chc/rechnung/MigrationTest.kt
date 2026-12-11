@@ -254,4 +254,11 @@ class MigrationTest {
         db.query("SELECT COUNT(performanceEndDate), COUNT(recurringId) FROM invoices").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
         db.query("SELECT COUNT(*) FROM recurring_invoices, recurring_invoice_lines").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
+
+    @Test fun migrate29To30() {
+        helper.createDatabase("m21.db", 29).apply { close() }
+        val db = helper.runMigrationsAndValidate("m21.db", 30, true, de.chc.rechnung.data.MIGRATION_29_30)
+        db.query("SELECT COUNT(introText) FROM invoices").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+        db.query("SELECT COUNT(introText) FROM recurring_invoices").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
 }

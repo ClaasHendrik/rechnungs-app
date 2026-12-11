@@ -1902,3 +1902,29 @@ Claas said "go" without answering the four clarifying questions, so my recommend
   „Kontaktdaten löschen“. My guess (not verified): the database guards are now dropped and recreated on every open,
   which shifts the timing, so the PLZ hint appears after the first scroll and pushes the button down. Test fix:
   wait until the form has settled, then scroll again. Passes twice in a row. The app is unchanged.
+
+## 11.12.2026 — Build 731 (0.9.16): intro text per invoice + placeholders (D4), units „Monat“/„Einsatz“ — schema 30
+
+Claas 11.12.: F14 (VAT default for firewood) stays as is for now; package mechanism (how a package reaches the user) and
+"app adapts to the Berufsgruppe" are larger decisions, later; DATEV: Jens (tax advisor) is involved next week after
+his holiday. "Go" for everything not touched by those four — this build is the first part.
+- **Intro text per invoice (D4):** `Invoice.introText` (null = default from the settings, as before). Editor:
+  „Eigener Einleitungstext für diese Rechnung“ (tick → prefilled with the default). Frozen once issued (GoBD trigger
+  column list + `introText`). Recurring plans carry it too (`RecurringInvoice.introText`), copied into each draft.
+- **Placeholders** (`domain/TextPlaceholders`), filled at render time from the invoice's own (frozen) data in intro
+  and closing text: {Monat}, {von}, {bis}, {Leistungsdatum}, {Rechnungsdatum}, {Tage}. Any other `{…}` must be replaced
+  by the user: shown red in the editor, and `finalize()` refuses ("Bitte … noch ersetzen: {Objekt}").
+  **{Datum} is deliberately NOT automatic:** the package texts use it for different dates (shooting day, contract
+  date, order date, direct-debit date). Packages should use {Leistungsdatum} where the service day is meant; the
+  rest stays for the user to fill. To pass on to the package session.
+- **Layouts:** form layout prints the intro (now wrapped over several lines if long). Full layout never printed the
+  default intro text — it now prints an invoice's *own* intro only, so existing full-layout invoices look the same.
+  Overlay (pre-printed paper) has no intro field — unchanged; flag if a package needs it there.
+- **Units:** „Monat“ (time) and „Einsatz“ (count) in `UnitSeeds`; existing installs get them once
+  (`UnitSeeds.addNewDefaults`, flag `unitsMonatEinsatz_731`; a unit deleted afterwards stays deleted). Not added to
+  the old `MIGRATION_12_13` seed list (history), so the "keep in sync" note there now means "same as of 0.x".
+- **Schema 30** (`MIGRATION_29_30`): `invoices.introText TEXT`, `recurring_invoices.introText TEXT`. Support copy
+  replaces own intro texts with „(Text entfernt)“; readable JSON includes them.
+- Not done in this round (needs Claas): X1 exemption note (wording = legal text), partial/final invoices (design
+  questions), Verfahrensdokumentation (idea).
+

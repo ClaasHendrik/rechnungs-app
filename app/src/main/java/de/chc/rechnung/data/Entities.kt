@@ -273,7 +273,9 @@ data class Invoice(
     /** 730: last day of the Leistungszeitraum; null = a single Leistungsdatum ([performanceDate]). */
     val performanceEndDate: LocalDate? = null,
     /** 730: the recurring invoice this draft was created from (informational; never changes the invoice). */
-    val recurringId: Long? = null
+    val recurringId: Long? = null,
+    /** 731 (D4): intro text of this invoice; null = the default text from the settings. May hold placeholders. */
+    val introText: String? = null
 ) {
     val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
 }

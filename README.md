@@ -7,6 +7,18 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.16 (11.12.2026) — Eigener Einleitungstext, Platzhalter, neue Einheiten
+
+- **Einleitungstext je Rechnung:** In der Rechnung „Eigener Einleitungstext für diese Rechnung“ anhaken und z. B.
+  „Pflege für das Objekt Lindenweg 8 im {Monat}:“ schreiben. Ohne Häkchen gilt wie bisher der Standardtext aus den
+  Optionen.
+- **Platzhalter, die die App selbst füllt:** {Monat} (z. B. „Mai 2027“), {von} und {bis} (Leistungszeitraum),
+  {Leistungsdatum}, {Rechnungsdatum}, {Tage} (Zahlungsziel). Das gilt auch für den Standard- und den Schlusstext.
+- **Eigene Platzhalter** wie {Objekt} oder {Anlass} ersetzen Sie selbst – solange einer im Text steht, lässt sich die
+  Rechnung nicht abschließen. So landet nie „{Objekt}“ auf einer Rechnung.
+- **Wiederkehrende Rechnungen** übernehmen den Einleitungstext; {Monat} wird in jedem Entwurf passend gefüllt.
+- **Neue Einheiten:** „Monat“ und „Einsatz“.
+
 ## Neu in 0.9.15 (10.12.2026) — Wiederkehrende Rechnungen
 
 - **Wiederkehrende Rechnungen:** Rechnung öffnen → ⋮ → „Als wiederkehrend einrichten“. Kunde, Positionen, Preise und

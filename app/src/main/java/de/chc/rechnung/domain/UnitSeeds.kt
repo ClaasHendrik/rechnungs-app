@@ -17,13 +17,25 @@ import de.chc.rechnung.data.UnitType
 object UnitSeeds {
     private val defaults = listOf(
         "Stück" to UnitType.COUNT, "Sack" to UnitType.COUNT, "Palette" to UnitType.COUNT,
-        "Stunde" to UnitType.TIME, "Tag" to UnitType.TIME,
+        "Stunde" to UnitType.TIME, "Tag" to UnitType.TIME, "Monat" to UnitType.TIME,
         "m" to UnitType.LENGTH, "km" to UnitType.LENGTH,
         "m²" to UnitType.AREA,
         "m³" to UnitType.VOLUME, "Ster" to UnitType.VOLUME, "Raummeter" to UnitType.VOLUME, "Schüttraummeter" to UnitType.VOLUME, "l" to UnitType.VOLUME,
         "kg" to UnitType.WEIGHT, "t" to UnitType.WEIGHT,
-        "pauschal" to UnitType.FLAT
+        "pauschal" to UnitType.FLAT, "Einsatz" to UnitType.COUNT
     )
+
+    /** 731: units added after the first seeding; existing installs get them once (a unit deleted later stays deleted). */
+    private val ADDED_731 = listOf("Monat" to UnitType.TIME, "Einsatz" to UnitType.COUNT)
+    const val FLAG_731 = "unitsMonatEinsatz_731"
+
+    suspend fun addNewDefaults(db: AppDatabase, settings: de.chc.rechnung.data.BusinessSettingsRepository) {
+        if (settings.markOnce(FLAG_731)) return
+        for ((label, type) in ADDED_731) {
+            if (db.unitDao().findByLabel(label) != null) continue
+            db.unitDao().upsert(UnitEntity(label = label, type = type, isCustom = false, sortOrder = db.unitDao().nextSortOrder(type)))
+        }
+    }
 
     suspend fun ensureSeeded(db: AppDatabase) {
         if (db.unitDao().count() > 0) return

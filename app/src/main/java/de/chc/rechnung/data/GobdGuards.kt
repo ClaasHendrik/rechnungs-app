@@ -37,7 +37,7 @@ object GobdGuards {
         "deliveryStreet", "deliveryHouseNumber", "deliveryPostalCode", "deliveryCity", "notes", "isImported",
         "importedGrossTotal", "paymentType", "installmentCount", "installmentInterval", "paymentTerms", "firstDueDate",
         "invoiceYear", "invoiceSeq", "numberSeries", "customerNumber", "cancelsInvoiceId", "customerSnapshotJson",
-        "issuerSnapshotJson", "attributeSnapshotJson", "performanceEndDate"
+        "issuerSnapshotJson", "attributeSnapshotJson", "performanceEndDate", "introText"
     )
 
     private val LINE_COLUMNS = listOf("invoiceId", "position", "description", "quantity", "unit", "unitPriceNet", "taxRateType", "attributeValuesJson")
@@ -114,6 +114,14 @@ val MIGRATION_28_29 = object : Migration(28, 29) {
         db.execSQL("ALTER TABLE `invoices` ADD COLUMN `performanceEndDate` INTEGER")
         db.execSQL("ALTER TABLE `invoices` ADD COLUMN `recurringId` INTEGER")
         RECURRING_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** 731: intro text per invoice (D4) and per recurring invoice. */
+val MIGRATION_29_30 = object : Migration(29, 30) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `introText` TEXT")
+        db.execSQL("ALTER TABLE `recurring_invoices` ADD COLUMN `introText` TEXT")
     }
 }
 

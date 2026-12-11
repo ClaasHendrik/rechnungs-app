@@ -168,6 +168,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     var deliveryCity by retain { mutableStateOf("") }
     var deliveryPostalConfirmed by retain { mutableStateOf("") }
     var notes by retain { mutableStateOf("") }
+    // 731 (D4): own intro text for this invoice; null = the default text from the settings.
+    var introText by retain { mutableStateOf<String?>(null) }
     var kleinunternehmerAtIssue by retain { mutableStateOf(true) }
     val lines = retain { mutableStateListOf<EditableLine>() }
     var showFinalizeDialog by retain { mutableStateOf(false) }
@@ -213,6 +215,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 deliveryCity = invoice.deliveryCity
                 deliveryPostalConfirmed = invoice.deliveryPostalConfirmed
                 notes = invoice.notes
+                introText = invoice.introText
                 kleinunternehmerAtIssue = invoice.kleinunternehmerAtIssue
                 lines.clear()
                 val st = app.settingsRepository.settingsFlow.first()
@@ -260,7 +263,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             deliveryName = deliveryName, deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
             deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
             deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed),
-            notes = notes
+            notes = notes,
+            introText = introText?.takeIf { it.isNotBlank() }
         )
         return app.invoiceRepository.saveDraft(invoice, lines.mapIndexed { i, l -> l.toLineItem(0, i) }).also { savedId = it }
     }
@@ -476,6 +480,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
 
             HorizontalDivider()
             TotalsSummary(totals, effectiveKleinunternehmer)
+
+            IntroTextField(introText, businessSettings.introText, isEditable) { introText = it }
 
             OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notizen (intern, nicht gedruckt)") }, modifier = Modifier.fillMaxWidth(), enabled = isEditable, minLines = 2)
 
@@ -1089,5 +1095,35 @@ private fun TotalsSummary(totals: de.chc.rechnung.domain.InvoiceTotals, kleinunt
             Text("USt. (§19 UStG): 0,00 €")
         }
         Text("Gesamt: ${eurFmt.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+/** 731 (D4): the intro text above the positions – the default from the settings, or this invoice's own. */
+@Composable
+private fun IntroTextField(value: String?, defaultText: String, editable: Boolean, onChange: (String?) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            de.chc.rechnung.ui.components.Checkbox(
+                checked = value != null, enabled = editable,
+                onCheckedChange = { on -> onChange(if (on) defaultText else null) }
+            )
+            Text("Eigener Einleitungstext für diese Rechnung", Modifier.weight(1f))
+        }
+        if (value == null) Text(
+            if (defaultText.isBlank()) "Kein Einleitungstext (Standard in den Optionen ist leer)." else "Standard: „$defaultText“",
+            style = MaterialTheme.typography.bodySmall
+        ) else {
+            OutlinedTextField(
+                value = value, onValueChange = { onChange(it) }, label = { Text("Einleitungstext") },
+                modifier = Modifier.fillMaxWidth(), enabled = editable, minLines = 2
+            )
+            val open = de.chc.rechnung.domain.TextPlaceholders.unfilled(value)
+            Text(
+                if (open.isEmpty()) de.chc.rechnung.domain.TextPlaceholders.HELP
+                else "Bitte noch ersetzen: ${open.joinToString(", ")}",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (open.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else de.chc.rechnung.ui.theme.AppColors.current.danger
+            )
+        }
     }
 }

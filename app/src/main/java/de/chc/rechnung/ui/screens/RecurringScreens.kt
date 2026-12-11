@@ -279,6 +279,7 @@ fun RecurringEditScreen(planId: Long, onBack: () -> Unit) {
     var plan by remember { mutableStateOf<RecurringInvoice?>(null) }
     var form by remember { mutableStateOf<PlanForm?>(null) }
     var active by remember { mutableStateOf(true) }
+    var intro by remember { mutableStateOf("") }
     val lineForms = remember { mutableStateListOf<LineForm>() }
     var customerName by remember { mutableStateOf("") }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -289,6 +290,7 @@ fun RecurringEditScreen(planId: Long, onBack: () -> Unit) {
         val p = app.database.recurringInvoiceDao().getById(planId) ?: return@LaunchedEffect
         plan = p
         active = p.active
+        intro = p.introText.orEmpty()
         customerName = app.database.customerDao().getById(p.customerId)?.name.orEmpty()
         form = PlanForm(p.name, p.interval, p.nextPeriodStart, p.monthsMask, p.endDate?.withDayOfMonth(1))
         lineForms.clear()
@@ -319,6 +321,12 @@ fun RecurringEditScreen(planId: Long, onBack: () -> Unit) {
                 "„Nächster Zeitraum“: der erste Zeitraum, für den noch kein Entwurf erstellt wurde.",
                 style = MaterialTheme.typography.bodySmall
             )
+            OutlinedTextField(
+                value = intro, onValueChange = { intro = it },
+                label = { Text("Einleitungstext (leer = Standard aus den Optionen)") },
+                modifier = Modifier.fillMaxWidth(), minLines = 2
+            )
+            Text("Zum Beispiel „Reinigung im {Monat} laut Vertrag:“. " + de.chc.rechnung.domain.TextPlaceholders.HELP, style = MaterialTheme.typography.bodySmall)
             HorizontalDivider()
             Text("Positionen (Preise ${if (kleinunternehmer?.isKleinunternehmer == false) "netto, ohne USt." else "netto"})", style = MaterialTheme.typography.titleMedium)
             lineForms.forEachIndexed { i, lf ->
@@ -350,7 +358,7 @@ fun RecurringEditScreen(planId: Long, onBack: () -> Unit) {
                     scope.launch {
                         val updated = p.copy(
                             name = f.name.trim(), interval = f.interval, nextPeriodStart = f.start, monthsMask = f.mask,
-                            endDate = f.endDate, active = active
+                            endDate = f.endDate, active = active, introText = intro.trim().ifBlank { null }
                         )
                         RecurringInvoices.save(app, updated, lineForms.map { it.line.copy(quantity = parse(it.qty)!!, unitPriceNet = parse(it.price)!!) })
                         plan = updated

@@ -66,7 +66,9 @@ data class InvoiceRenderData(
     val customerNumber: String? = null,
     val deliveryHouseNumber: String = "",
     /** 730: last day of the Leistungszeitraum; null = single Leistungsdatum. */
-    val performanceEndDate: java.time.LocalDate? = null
+    val performanceEndDate: java.time.LocalDate? = null,
+    /** 731 (D4): this invoice's own intro text (with placeholders); null = the default text from the settings. */
+    val introText: String? = null
 ) {
     val isStorno: Boolean get() = stornoOfNumber != null
     /** Document title: "Rechnung", "Stornorechnung" or, for drafts, "Rechnungsentwurf". */
@@ -372,7 +374,10 @@ object InvoicePdfRenderer {
         data.customerNumber?.let { canvas.drawTextMmAligned("Kundennr.: $it", right, y, text, HAlign.RIGHT) }
         if (data.isStorno) { y += 6f; canvas.drawTextMm(stornoLine(data), left, y, text) }
         y += 11f
-        if (!data.isStorno) b.introText.ifBlank { null }?.let { canvas.drawTextMm(it, left, y, text); y += 10f }
+        if (!data.isStorno) introTextFor(data)?.let { intro ->
+            wrapLines(intro, text, right - left).forEach { canvas.drawTextMm(it, left, y, text); y += 5.2f }
+            y += 4.8f
+        }
 
         // Table: Menge | Sorte | Einzelpreis | Gesamtpreis — only lines actually sold
         val colQtyRight = left + 20f
@@ -445,7 +450,7 @@ object InvoicePdfRenderer {
         y += 6f
 
         // Closing
-        if (!data.isStorno) b.closingText.split("\n").filter { it.isNotBlank() }.forEach { canvas.drawTextMm(it, left, y, text); y += 5.2f }
+        if (!data.isStorno) placeholders(b.closingText, data).split("\n").filter { it.isNotBlank() }.forEach { canvas.drawTextMm(it, left, y, text); y += 5.2f }
         y += 5f
         canvas.drawTextMm("Mit freundlichen Grüßen", left, y, text)
         y += 5.2f
@@ -543,6 +548,11 @@ object InvoicePdfRenderer {
         yMm += 5f
         canvas.drawTextMm((if (data.performanceEndDate != null) "Leistungszeitraum: " else "Leistungsdatum: ") + performanceText(data), marginMm, yMm, textPaint)
         yMm += 10f
+        // 731: this layout never printed the default intro text; it prints an invoice's own one (D4).
+        if (!data.isStorno && data.introText != null) introTextFor(data)?.let { intro ->
+            wrapLines(intro, textPaint, pageWidthMm - 2 * marginMm).forEach { canvas.drawTextMm(it, marginMm, yMm, textPaint); yMm += 5f }
+            yMm += 4f
+        }
 
         // Table header
         val columns = TemplateJson.defaultColumns()
@@ -797,6 +807,14 @@ object InvoicePdfRenderer {
         if (totals.discountPercent <= 0) return null
         return "Rabatt (${totals.discountPercent}%): -${eurFmt.format(totals.discountAmount)}"
     }
+
+    /** 731: placeholders ({Monat}, {von}, …) filled from the invoice. */
+    internal fun placeholders(text: String, data: InvoiceRenderData): String = de.chc.rechnung.domain.TextPlaceholders.fill(
+        text, de.chc.rechnung.domain.TextPlaceholders.Context(data.invoiceDate, data.performanceDate, data.performanceEndDate, data.paymentTermsDays)
+    )
+
+    /** 731: the intro text to print – the invoice's own, else the default – with placeholders filled; null = none. */
+    internal fun introTextFor(data: InvoiceRenderData): String? = placeholders(data.introText ?: data.business.introText, data).trim().ifBlank { null }
 
     /** 730: "12.05.2027" or, for a Leistungszeitraum, "01.05.2027 – 31.05.2027". */
     internal fun performanceText(data: InvoiceRenderData): String {
