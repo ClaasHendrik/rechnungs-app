@@ -1963,3 +1963,8 @@ for micro businesses; legally allowed as long as numbers stay unique.)
   taxation in the middle of a job is not handled specially (the deduction then carries the partial invoice's 0 VAT
   as issued) — rare, flag for Jens/DATEV round. No editor tests for the offer dialog beyond the domain test.
 
+- **Full suite on 732:** 282 tests, 0 failed. APK verified with aapt (versionCode 732, 0.9.17). Not tested on a device.
+- **Open after Claas's questions (12.12.):** final invoice layout B (full job + full VAT, deductions below the totals,
+  as § 14 Abs. 5 S. 2 UStG reads) recommended over the built A; partial invoices hidden unless switched on (user
+  setting / package); title row on the pre-printed-paper layout. UStAE 14.8 only partly verified (Abs. 1–4 verbatim,
+  rest from a summary); "vereinnahmte" (received) vs. issued partials = question for Jens.
