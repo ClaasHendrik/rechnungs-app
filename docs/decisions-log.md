@@ -2011,3 +2011,9 @@ for micro businesses; legally allowed as long as numbers stay unique.)
   the deductions as lines (layout A style), not layout B; XML ActualDelivery of a partial invoice carries the expected
   date; "vereinnahmte" vs. issued partials and booking of layout B in DATEV → Jens (A2); KU→regular VAT mid-job
   not handled. Layouts checked as rendered images (full, form, partial, KU, combined); not on a device or printer.
+
+## 12.12.2026 — Recurring invoices: month choice and due day (Claas; decide before the next build)
+
+Claas's review of the edit screen: the season months (Okt–März) read ambiguously (which year?), and the due day inside
+the month should be settable (default first working day, „Genauer Tag“ only shown when chosen). Recorded as C12/C13 in
+`docs/open-questions.md` with options and my view. Not built; may move to a later build.
