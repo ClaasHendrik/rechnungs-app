@@ -2006,6 +2006,7 @@ for micro businesses; legally allowed as long as numbers stay unique.)
   layout), all lines go on their own pages and the totals get a page without a table. Before, the forced last page
   let the closing text run into the bank-details footer. Applies to all invoices, not just final ones.
 - **List:** subline „n. Abschlag · Vorhaben“ / „Schlussrechnung · Vorhaben“.
+- **Full suite on 733:** 287 tests, 0 failed. APK verified with aapt (versionCode 733, 0.9.18).
 - **Gaps (known, flagged):** overlay forms with fixed rows (Steven's type) get no title row; the overlay still prints
   the deductions as lines (layout A style), not layout B; XML ActualDelivery of a partial invoice carries the expected
   date; "vereinnahmte" vs. issued partials and booking of layout B in DATEV → Jens (A2); KU→regular VAT mid-job
