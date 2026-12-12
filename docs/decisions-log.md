@@ -2082,3 +2082,6 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
 - **Onboarding input (Claas, 12.12.):** walkthrough ≤ 7 × 3, wording „Üblich“ / „In Ausnahmefällen“, industry switch,
   free-text business entry with package suggestions → open-questions C19–C22, built with the package engine.
 
+- **Trigger fix found by the 734 suite:** `ChangeStamps.createTriggers` now only references columns that exist at
+  that moment. Before, `MIGRATION_24_25` (users upgrading from schema ≤ 24) created customer triggers naming the new
+  `federalState` column, and every customer update in later migration steps would have failed.

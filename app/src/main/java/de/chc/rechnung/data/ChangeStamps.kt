@@ -65,7 +65,13 @@ object ChangeStamps {
 
     private fun changed(cols: List<String>) = cols.joinToString(" OR ") { "NEW.`$it` IS NOT OLD.`$it`" }
 
-    private fun rowTriggers(db: SupportSQLiteDatabase, table: String, cols: List<String>) {
+    /** Columns of [table] as they exist right now — a migration step from an older schema must not reference later columns. */
+    private fun existing(db: SupportSQLiteDatabase, table: String): Set<String> =
+        db.query("PRAGMA table_info(`$table`)").use { c -> buildSet { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("name"))) } }
+
+    private fun rowTriggers(db: SupportSQLiteDatabase, table: String, all: List<String>) {
+        val present = existing(db, table)
+        val cols = all.filter { it in present }
         // NEW.rev <= OLD.rev: a stale copy never carries a higher rev, while the triggers' own updates always raise it –
         // so this trigger never undoes them (Android's SQLite runs triggers recursively).
         val stale = "NEW.rev <= OLD.rev AND (NEW.rev IS NOT OLD.rev OR NEW.changedAt IS NOT OLD.changedAt OR NEW.changedBy IS NOT OLD.changedBy)"
