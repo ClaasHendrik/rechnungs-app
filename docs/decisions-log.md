@@ -2022,3 +2022,4 @@ the month should be settable (default first working day, „Genauer Tag“ only 
   season's first month, preview „Nächste Entwürfe“ with years. No "ends after n invoices" option: the plan repeats
   yearly until paused or until the optional last month (month + year, already how the end works in 730). Next build.
   C13 (due day) still waits for its three questions.
+- Decided (Claas, 12.12., provisional): public holidays for due dates are computed offline (Easter rule + own per-state table, no external calendar). The four town-level holidays (Augsburger Friedensfest; Mariä Himmelfahrt in Catholic BY towns; Fronleichnam in parts of SN and TH) become a checkbox shown only for BY/SN/TH, not a town list. See open-questions C13.
