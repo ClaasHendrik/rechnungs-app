@@ -268,4 +268,10 @@ class MigrationTest {
         db.query("SELECT COUNT(*) FROM invoices WHERE invoiceKind <> 'NORMAL' OR advanceLabel <> ''").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
         db.query("SELECT COUNT(deductsInvoiceId) FROM invoice_line_items").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
+
+    @Test fun migrate31To32() {
+        helper.createDatabase("m23.db", 31).apply { close() }
+        val db = helper.runMigrationsAndValidate("m23.db", 32, true, de.chc.rechnung.data.MIGRATION_31_32)
+        db.query("SELECT COUNT(*) FROM invoices WHERE deductionsCombined <> 0").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
 }

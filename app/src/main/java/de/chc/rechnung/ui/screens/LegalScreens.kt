@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -60,9 +61,9 @@ fun ConsentScreen(onAccepted: () -> Unit) {
                 Text(LegalTexts.WELCOME_TEXT, style = MaterialTheme.typography.bodyLarge)
                 ConsentCheck(business, { business = it }, LegalTexts.CONFIRM_BUSINESS)
                 ConsentCheck(terms, { terms = it }, LegalTexts.CONFIRM_TERMS)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    OutlinedButton(onClick = { showDoc = LegalTexts.TERMS }) { Text("Nutzungsbedingungen lesen") }
-                    OutlinedButton(onClick = { showDoc = LegalTexts.PRIVACY }) { Text("Datenschutzhinweis") }
+                Column(verticalArrangement = Arrangement.spacedBy(de.chc.rechnung.ui.components.Gap.s)) {
+                    OutlinedButton(onClick = { showDoc = LegalTexts.TERMS }, modifier = Modifier.actionButton()) { Text("Nutzungsbedingungen lesen") }
+                    OutlinedButton(onClick = { showDoc = LegalTexts.PRIVACY }, modifier = Modifier.actionButton()) { Text("Datenschutzhinweis") }
                 }
                 ConsentCheck(responsibility, { responsibility = it }, LegalTexts.CONFIRM_RESPONSIBILITY)
                 Button(

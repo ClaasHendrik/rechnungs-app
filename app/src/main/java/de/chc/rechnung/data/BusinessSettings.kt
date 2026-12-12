@@ -56,6 +56,9 @@ data class BusinessSettings(
     val pricesIncludeVat: Boolean = true,
     /** 0.9.0: finalized invoices leave the device as ZUGFeRD e-invoices (PDF with embedded XML). */
     val eInvoice: Boolean = true,
+    /** 733: show „Art der Rechnung“ (Abschlags-/Schlussrechnung) in the invoice editor. Off by default; an industry
+     *  package may switch it on. */
+    val advanceInvoices: Boolean = false,
     /** 0.7.2: show the crude year-end projection under the Kleinunternehmer limit. */
     val showLimitProjection: Boolean = false,
     /**
@@ -158,6 +161,7 @@ class BusinessSettingsRepository(private val context: Context) {
         val defaultPaymentTerms = stringPreferencesKey("defaultPaymentTerms")
         val pricesIncludeVat = booleanPreferencesKey("pricesIncludeVat")
         val eInvoice = booleanPreferencesKey("eInvoice")
+        val advanceInvoices = booleanPreferencesKey("advanceInvoices")
         val showLimitProjection = booleanPreferencesKey("showLimitProjection")
         val landingPage = stringPreferencesKey("landingPage")
         val invoiceNumberPrefix = stringPreferencesKey("invoiceNumberPrefix")
@@ -206,6 +210,7 @@ class BusinessSettingsRepository(private val context: Context) {
             defaultPaymentTerms = PaymentTerms.parse(prefs[Keys.defaultPaymentTerms]),
             pricesIncludeVat = prefs[Keys.pricesIncludeVat] ?: true,
             eInvoice = prefs[Keys.eInvoice] ?: true,
+            advanceInvoices = prefs[Keys.advanceInvoices] ?: false,
             showLimitProjection = prefs[Keys.showLimitProjection] ?: false,
             landingPage = prefs[Keys.landingPage] ?: "HOME",
             invoiceNumberPrefix = prefs[Keys.invoiceNumberPrefix] ?: "",
@@ -251,6 +256,7 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.defaultPaymentTerms] = settings.defaultPaymentTerms.name
             prefs[Keys.pricesIncludeVat] = settings.pricesIncludeVat
             prefs[Keys.eInvoice] = settings.eInvoice
+            prefs[Keys.advanceInvoices] = settings.advanceInvoices
             prefs[Keys.showLimitProjection] = settings.showLimitProjection
             prefs[Keys.landingPage] = settings.landingPage
             prefs[Keys.invoiceNumberPrefix] = settings.invoiceNumberPrefix

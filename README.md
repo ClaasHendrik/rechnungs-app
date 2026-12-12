@@ -7,6 +7,23 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.18 (12.12.2026) — Schlussrechnung übersichtlicher, Abschläge nur bei Bedarf
+
+- **Nur bei Bedarf sichtbar:** Abschlags- und Schlussrechnungen erscheinen im Rechnungsentwurf erst, wenn Sie sie unter
+  Optionen → „Abschlags- und Schlussrechnungen verwenden“ einschalten. Bereits angelegte bleiben immer sichtbar.
+- **Neue Schlussrechnung:** Oben steht die gesamte Leistung mit voller Umsatzsteuer. Darunter folgen die Abschläge
+  (netto, USt, brutto) und zum Schluss „Noch zu zahlen“. Pro Schlussrechnung wählen Sie, ob die Abschläge
+  **einzeln** (Standard) oder **zusammengefasst** in einer Zeile stehen.
+- **Abschlagsrechnung:** Das Datum heißt jetzt „Voraussichtliches Leistungsdatum“ bzw. „Voraussichtlicher
+  Leistungszeitraum“ – so verlangt es die Finanzverwaltung für Rechnungen vor der Leistung.
+- **Vordruck (Druck auf Ihr Papier):** Über den Positionen steht eine Titelzeile, z. B. „2. Abschlagsrechnung ·
+  Vorhaben: Badsanierung“.
+- **Rechnungsliste:** Unter Kunde und Datum steht „2. Abschlag · …“ bzw. „Schlussrechnung · …“.
+- **Ruhigere Auswahl:** Die Monate bei wiederkehrenden Rechnungen und weitere Auswahlfelder sind jetzt gleich groß
+  und in Reihen ausgerichtet.
+- **Seitenumbruch:** Passt die Summe nicht mehr auf die Seite, kommt sie vollständig auf eine eigene Seite, statt in
+  die Bankverbindung zu laufen.
+
 ## Neu in 0.9.17 (12.12.2026) — Abschlags- und Schlussrechnungen
 
 - **Art der Rechnung:** Im Rechnungsentwurf wählen Sie „Rechnung“, „Abschlagsrechnung“ oder „Schlussrechnung“.

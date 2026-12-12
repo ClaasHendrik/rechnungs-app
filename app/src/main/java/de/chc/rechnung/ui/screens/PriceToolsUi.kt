@@ -49,9 +49,9 @@ internal fun FirewoodVatCard(onDone: () -> Unit) {
                     "Bitte prüfen Sie, ob das für Ihre Ware gilt – im Zweifel mit Ihrer Steuerberatung.",
                 style = MaterialTheme.typography.bodyMedium
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                de.chc.rechnung.ui.components.Button(onClick = { scope.launch { FirewoodVat.confirmReduced(app); onDone() } }) { Text("7 % bestätigen") }
-                OutlinedButton(onClick = { askSwitch = true }) { Text("Auf 19 % ändern") }
+            de.chc.rechnung.ui.components.EqualRow {
+                de.chc.rechnung.ui.components.Button(onClick = { scope.launch { FirewoodVat.confirmReduced(app); onDone() } }, modifier = Modifier.weight(1f)) { Text("7 % bestätigen") }
+                OutlinedButton(onClick = { askSwitch = true }, modifier = Modifier.weight(1f)) { Text("Auf 19 % ändern") }
             }
         }
     }
@@ -120,13 +120,11 @@ internal fun BulkPriceDialog(
             if (d != null) Text(d)
             else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Welche Preise?", style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    scopes.forEach { sc -> FilterChip(selected = selected == sc, onClick = { selected = sc }, label = { Text(sc.label) }) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FilterChip(selected = mode == BulkPriceChange.Mode.PERCENT, onClick = { mode = BulkPriceChange.Mode.PERCENT }, label = { Text("um %") })
-                    FilterChip(selected = mode == BulkPriceChange.Mode.AMOUNT, onClick = { mode = BulkPriceChange.Mode.AMOUNT }, label = { Text("um € je Einheit") })
-                }
+                de.chc.rechnung.ui.components.ChoiceRow(scopes, selected, { it.label }, { selected = it }, maxPerRow = 2)
+                de.chc.rechnung.ui.components.ChoiceRow(
+                    listOf(BulkPriceChange.Mode.PERCENT, BulkPriceChange.Mode.AMOUNT), mode,
+                    { if (it == BulkPriceChange.Mode.PERCENT) "um %" else "um € je Einheit" }, { mode = it }, maxPerRow = 2
+                )
                 OutlinedTextField(
                     value = valueText, onValueChange = { valueText = it },
                     label = { Text(if (mode == BulkPriceChange.Mode.PERCENT) "Änderung in % (z. B. 5 oder -3)" else "Änderung in € (z. B. 2,50 oder -1)") },

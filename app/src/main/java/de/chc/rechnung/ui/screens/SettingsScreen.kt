@@ -393,6 +393,20 @@ fun SettingsScreen(
                 }
             }
 
+            de.chc.rechnung.ui.components.AlignedCard {
+                Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Abschlags- und Schlussrechnungen verwenden")
+                        Text(
+                            if (form.advanceInvoices) "An: Im Rechnungsentwurf wählen Sie „Rechnung“, „Abschlagsrechnung“ oder „Schlussrechnung“. Für größere Aufträge, die Sie in Teilen abrechnen."
+                            else "Aus: Jede Rechnung ist eine normale Rechnung. Einschalten, wenn Sie größere Aufträge in Teilen abrechnen.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Switch(checked = form.advanceInvoices, onCheckedChange = { form = form.copy(advanceInvoices = it) })
+                }
+            }
+
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Angebote", fontWeight = FontWeight.Bold)
             OutlinedTextField(

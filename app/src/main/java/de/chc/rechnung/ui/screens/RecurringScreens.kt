@@ -82,16 +82,13 @@ private fun PlanFields(form: PlanForm, startLabel: String = "Erster Zeitraum", o
         ChoiceRow(RecurringInterval.entries, form.interval, { it.label.replaceFirstChar(Char::uppercase) }, { onChange(form.copy(interval = it)) }, maxPerRow = 2)
         MonthStepper(startLabel, form.start) { onChange(form.copy(start = it.withDayOfMonth(1))) }
         Text("In welchen Monaten? (${RecurringInvoices.seasonLabel(form.mask)})", style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            (1..12).forEach { m ->
-                val on = RecurringInvoices.inSeason(form.mask, m)
-                FilterChip(
-                    selected = on,
-                    onClick = { onChange(form.copy(mask = form.mask xor (1 shl (m - 1)))) },
-                    label = { Text(java.time.Month.of(m).getDisplayName(java.time.format.TextStyle.SHORT, Locale.GERMANY)) }
-                )
-            }
-        }
+        de.chc.rechnung.ui.components.ToggleGrid(
+            options = (1..12).toList(),
+            isSelected = { m -> RecurringInvoices.inSeason(form.mask, m) },
+            label = { m -> java.time.Month.of(m).getDisplayName(java.time.format.TextStyle.SHORT, Locale.GERMANY) },
+            onToggle = { m -> onChange(form.copy(mask = form.mask xor (1 shl (m - 1)))) },
+            perRow = 4
+        )
         if (form.interval != RecurringInterval.MONTHLY) Text(
             "Bei „${form.interval.label}“ zählt der Monat, in dem ein Zeitraum beginnt.",
             style = MaterialTheme.typography.bodySmall

@@ -166,6 +166,14 @@ private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechn
         supportingContent = {
             Column {
                 Text("$customerName · ${invoice.invoiceDate.format(dateFmt)}")
+                // 733: "2. Abschlag · Badsanierung Lindenweg 8" / "Schlussrechnung · …"
+                if (invoice.invoiceKind != de.chc.rechnung.data.InvoiceKind.NORMAL && !invoice.isStornoInvoice) Text(
+                    listOfNotNull(
+                        if (invoice.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL) (invoice.partialNo?.let { "$it. " } ?: "") + "Abschlag" else "Schlussrechnung",
+                        invoice.advanceLabel.ifBlank { null }
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium
+                )
                 paymentStatus?.let { ps ->
                     val (text, kind) = when {
                         ps.isFullyPaid -> "Bezahlt" to de.chc.rechnung.ui.components.StatusKind.SUCCESS

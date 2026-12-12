@@ -283,7 +283,9 @@ data class Invoice(
     /** 732: links the partial invoices of one job and its final invoice – the id of the job's first partial invoice. */
     val advanceGroupId: Long? = null,
     /** 732: name of the job („Badsanierung Lindenweg 8“), printed on partial and final invoices. */
-    @ColumnInfo(defaultValue = "''") val advanceLabel: String = ""
+    @ColumnInfo(defaultValue = "''") val advanceLabel: String = "",
+    /** 733: final invoice lists its partial invoices in one combined line (false = one line each). */
+    @ColumnInfo(defaultValue = "0") val deductionsCombined: Boolean = false
 ) {
     val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
 }

@@ -11,7 +11,7 @@ Status as found in `decisions-log.md` on 12.12.2026 — items marked *(check)* m
 | # | Question | Who | My view |
 |---|---|---|---|
 | A1 | **DATEV export:** account plan (SKR03/04), posting format (EXTF CSV vs. DATEV XML online), what Jens actually imports. | J | Ask Jens what he uses today; build exactly that first. Brief deferred by Claas (12.12.) until more questions are collected. |
-| A2 | **Final invoice layout B** (full job + full VAT, partials deducted below the totals) — confirm it is what Jens expects; also how he wants it booked (full revenue vs. remainder). | J | B, because it reads like § 14 Abs. 5 S. 2 UStG. Option "einzeln / zusammengefasst" per final invoice (Claas 12.12.). UStAE 14.8 only partly verified (Abs. 1–4 verbatim). |
+| A2 | **Final invoice layout B** (full job + full VAT, partials deducted below the totals) — confirm it is what Jens expects; also how he wants it booked (full revenue vs. remainder). | J | B, because it reads like § 14 Abs. 5 S. 2 UStG. Option "einzeln / zusammengefasst" per final invoice (Claas 12.12.). UStAE 14.8 only partly verified (Abs. 1–4 verbatim). Built in 733; DB/DATEV still book the remainder (deduction lines), XML shows full job + prepaid — ask Jens if DATEV should see the full revenue instead. |
 | A3 | **Deduct issued or only paid partial invoices?** The law says "vereinnahmte" (received). | J | Deduct issued ones (common in software), show unpaid ones as still open in the payment status. Needs Jens's yes. |
 | A4 | **F14: 7 % for firewood and for the delivery fee** (Anlage 2 Nr. 48; delivery as ancillary service). | J, X | I believe 7 % is right for both; safety card exists since 723. Jens confirms → card can stay as is. |
 | A5 | **Kleinunternehmer → regular VAT in the middle of a job** (partial invoice without VAT, final with VAT). | J | Rare; leave as issued and show a hint. Jens to say how it must look. |
@@ -42,7 +42,7 @@ Status as found in `decisions-log.md` on 12.12.2026 — items marked *(check)* m
 | C8 | **First-start guide** presenting the app (07.12.). *(check)* | C | Backlog; after the packages decide what a new user sees. |
 | C9 | **Street directory** (OpenPLZ streets). *(check)* | C | Later; PLZ check is enough for now. |
 | C10 | **More than 36 devices / other numbering scheme** for a larger prospect. | C | Only when such a prospect appears. |
-| C11 | **Invoice list subline** for partial/final invoices ("2. Abschlag · Badsanierung …"). | C | Yes, small; with 733. |
+| C11 | ~~**Invoice list subline** for partial/final invoices.~~ **Done in 733.** | C | — |
 
 ## D. Industry packages (with the package session)
 

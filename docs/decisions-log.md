@@ -1981,3 +1981,32 @@ for micro businesses; legally allowed as long as numbers stay unique.)
 - New: `docs/open-questions.md`, a running list of open questions with my view, grouped by who answers.
 - Found while making the examples: an Abschlagsrechnung must show the *expected* service date or period (UStAE 14.8
   Abs. 4, verified verbatim); 732 prints it under the plain „Leistungsdatum“ label. Planned for 733.
+
+## 12.12.2026 — 733 (0.9.18): alignment rule, partial-invoice switch, final invoice layout B
+
+- **Standing rule (Claas, 12.12.):** choices and toggles are laid out in an equal-width grid (`ChoiceRow` for one-of,
+  new `ToggleGrid` for many-of), as in the 725 "calmer" pass. Applied: recurring months (4 per row, setup + edit),
+  tax-advisor export presets, price tools (scope, %/€, firewood VAT buttons), legal screen buttons (stacked).
+  **Exception:** suggestion chips with free text (PLZ place suggestions, Warengruppe suggestions) stay as a flowing row.
+- **Setting:** `advanceInvoices` (DataStore, default off). The kind selector in the editor shows only when it is on or
+  the invoice already is a partial/final one. Packages will switch it on via the same key (to tell the package session).
+- **Schema 32:** `invoices.deductionsCombined` (GoBD-frozen once issued; backup JSON carries it). Choice per final
+  invoice „Einzeln“ (default) / „Zusammengefasst“. Duplicating resets it.
+- **Layout B (full + form layouts):** table without deduction lines → „Gesamtleistung netto / USt / brutto“ →
+  table „abzüglich“ (netto, USt, brutto; Kleinunternehmer: Betrag) with „Summe der Abschläge“ → „Noch zu zahlen
+  netto / USt / brutto“. Storage unchanged: deduction lines (qty −1) remain in the DB, so payments, open amounts and
+  DATEV keep working on the remainder.
+- **E-invoice:** lines and VAT breakdown = full job; deductions go to TotalPrepaidAmount (BT-113), due = remainder;
+  a note lists each deducted partial invoice. Mustang: valid.
+- **Partial invoices:** expected date wording (UStAE 14.8 Abs. 4): „Voraussichtliches Leistungsdatum / Voraussichtlicher
+  Leistungszeitraum“ (form), „Voraussichtl. …“ (full, overlay, editor label).
+- **Overlay (pre-printed paper):** title row „n. Abschlagsrechnung · Vorhaben: X“ / „Schlussrechnung · …“ in the first
+  item row, items move down two rows (rows per sheet reduced accordingly).
+- **Page planner fix:** when the totals block does not fit below even one line (seen with a final invoice on the form
+  layout), all lines go on their own pages and the totals get a page without a table. Before, the forced last page
+  let the closing text run into the bank-details footer. Applies to all invoices, not just final ones.
+- **List:** subline „n. Abschlag · Vorhaben“ / „Schlussrechnung · Vorhaben“.
+- **Gaps (known, flagged):** overlay forms with fixed rows (Steven's type) get no title row; the overlay still prints
+  the deductions as lines (layout A style), not layout B; XML ActualDelivery of a partial invoice carries the expected
+  date; "vereinnahmte" vs. issued partials and booking of layout B in DATEV → Jens (A2); KU→regular VAT mid-job
+  not handled. Layouts checked as rendered images (full, form, partial, KU, combined); not on a device or printer.

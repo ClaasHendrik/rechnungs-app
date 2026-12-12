@@ -7,6 +7,7 @@ import de.chc.rechnung.data.TaxRateType
 import de.chc.rechnung.domain.AttributeFormatter
 import de.chc.rechnung.domain.TaxCalculator
 import de.chc.rechnung.domain.Validation
+import de.chc.rechnung.print.InvoicePdfRenderer
 import de.chc.rechnung.print.InvoiceRenderData
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -89,7 +90,11 @@ object ZugferdXml {
         val ku = data.kleinunternehmer
         val b = data.business
         val c = data.customer
-        val totals = TaxCalculator.calculateInvoiceTotals(data.lineItems, ku, data.discountPercent)
+        // 733 (layout B): a final invoice carries the whole job as lines and totals; the partial invoices already
+        // billed go into TotalPrepaidAmount (BT-113), so DuePayableAmount is what is still owed.
+        val items = data.tableItems
+        val totals = TaxCalculator.calculateInvoiceTotals(items, ku, data.discountPercent)
+        val deducted = if (data.isFinalWithDeductions) InvoicePdfRenderer.deductionRows(data.copy(deductionsCombined = false)).fold(BigDecimal.ZERO) { a, r -> a + r.gross } else BigDecimal.ZERO
         val profile = profileFor(extras)
         val sb = StringBuilder()
         fun t(s: String) { sb.append(s) }
@@ -108,11 +113,18 @@ object ZugferdXml {
         t("<ram:IssueDateTime><udt:DateTimeString format=\"102\">${date(data.invoiceDate)}</udt:DateTimeString></ram:IssueDateTime>")
         if (ku) t("<ram:IncludedNote><ram:Content>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</ram:Content><ram:SubjectCode>REG</ram:SubjectCode></ram:IncludedNote>")
         if (data.isStorno) t("<ram:IncludedNote><ram:Content>${esc("Stornorechnung zu Rechnung ${data.stornoOfNumber}")}</ram:Content></ram:IncludedNote>")
+        if (data.isFinalWithDeductions) {
+            val eur = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.GERMANY)
+            val text = "Schlussrechnung. Abgezogen: " + InvoicePdfRenderer.deductionRows(data.copy(deductionsCombined = false)).joinToString("; ") {
+                "${it.label}: netto ${eur.format(it.net)}, USt ${eur.format(it.tax)}, brutto ${eur.format(it.gross)}"
+            }
+            t("<ram:IncludedNote><ram:Content>${esc(text)}</ram:Content></ram:IncludedNote>")
+        }
         t("</rsm:ExchangedDocument>")
 
         t("<rsm:SupplyChainTradeTransaction>")
         // --- lines
-        data.lineItems.forEachIndexed { i, item ->
+        items.forEachIndexed { i, item ->
             val line = TaxCalculator.calculateLine(item, ku)
             val cat = category(item.taxRateType, ku)
             t("<ram:IncludedSupplyChainTradeLineItem>")
@@ -188,7 +200,7 @@ object ZugferdXml {
         val buckets = linkedMapOf<String, Bucket>()
         val factor = BigDecimal.ONE - BigDecimal.valueOf(data.discountPercent.toLong(), 2)
         val rawByRate = linkedMapOf<TaxRateType, BigDecimal>()
-        data.lineItems.forEach { rawByRate[it.taxRateType] = (rawByRate[it.taxRateType] ?: BigDecimal.ZERO) + TaxCalculator.calculateLine(it, ku).netTotal }
+        items.forEach { rawByRate[it.taxRateType] = (rawByRate[it.taxRateType] ?: BigDecimal.ZERO) + TaxCalculator.calculateLine(it, ku).netTotal }
         for ((rate, raw) in rawByRate) {
             val cat = category(rate, ku)
             val discounted = raw.multiply(factor).setScale(2, RoundingMode.HALF_UP)
@@ -228,7 +240,7 @@ object ZugferdXml {
 
         val lineTotal = buckets.values.fold(BigDecimal.ZERO) { a, bk -> a + bk.lines }
         val allowanceTotal = buckets.values.fold(BigDecimal.ZERO) { a, bk -> a + bk.allowance }
-        val prepaid = extras.prepaid.min(totals.grossTotal).max(BigDecimal.ZERO)
+        val prepaid = (extras.prepaid + deducted).min(totals.grossTotal).max(BigDecimal.ZERO)
         t("<ram:SpecifiedTradeSettlementHeaderMonetarySummation>")
         t("<ram:LineTotalAmount>${money(lineTotal)}</ram:LineTotalAmount>")
         if (allowanceTotal.signum() != 0) t("<ram:AllowanceTotalAmount>${money(allowanceTotal)}</ram:AllowanceTotalAmount>")

@@ -86,9 +86,13 @@ class ZugferdTest {
         assertTrue(ZugferdXml.build(partial, ZugferdXml.Extras()).contains("<ram:TypeCode>326</ram:TypeCode>"))
         val final = data(false, listOf(
             line("Badsanierung gesamt", 1.0, "pauschal", 10000.0, TaxRateType.STANDARD),
-            line("abzüglich 1. Abschlagsrechnung 2026-001 vom 01.10.2026 (netto 3.000,00 €, darin USt 19 %: 570,00 €)", -1.0, "pauschal", 3000.0, TaxRateType.STANDARD)
+            line("abzüglich 1. Abschlagsrechnung 2026-001 vom 01.10.2026 (netto 3.000,00 €, darin USt 19 %: 570,00 €)", -1.0, "pauschal", 3000.0, TaxRateType.STANDARD).copy(deductsInvoiceId = 91)
         ), biz = vatBiz).copy(kind = de.chc.rechnung.data.InvoiceKind.FINAL, advanceLabel = "TEST Badsanierung")
         results += "final" to check("final", final)
+        // 733 (layout B): whole job as lines and VAT, the partial invoice as prepaid amount.
+        val finalXml = ZugferdXml.build(final, ZugferdXml.Extras())
+        assertTrue(finalXml, finalXml.contains("<ram:GrandTotalAmount>11900.00</ram:GrandTotalAmount>") && finalXml.contains("<ram:TotalPrepaidAmount>3570.00</ram:TotalPrepaidAmount>") &&
+            finalXml.contains("<ram:DuePayableAmount>8330.00</ram:DuePayableAmount>") && !finalXml.contains("<ram:LineID>2</ram:LineID>"))
         // The overall verdict is the last <summary> (after the PDF and the XML part).
         // Pure XML (as shared for public-authority portals), validated on its own.
         val xr = data(false, listOf(line("Brennholz Buche", 4.0, "Ster", 95.0, TaxRateType.REDUCED)), biz = vatBiz)

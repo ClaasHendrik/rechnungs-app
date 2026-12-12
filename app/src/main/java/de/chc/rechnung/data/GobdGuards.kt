@@ -37,7 +37,7 @@ object GobdGuards {
         "deliveryStreet", "deliveryHouseNumber", "deliveryPostalCode", "deliveryCity", "notes", "isImported",
         "importedGrossTotal", "paymentType", "installmentCount", "installmentInterval", "paymentTerms", "firstDueDate",
         "invoiceYear", "invoiceSeq", "numberSeries", "customerNumber", "cancelsInvoiceId", "customerSnapshotJson",
-        "issuerSnapshotJson", "attributeSnapshotJson", "performanceEndDate", "introText", "invoiceKind", "partialNo", "advanceGroupId", "advanceLabel"
+        "issuerSnapshotJson", "attributeSnapshotJson", "performanceEndDate", "introText", "invoiceKind", "partialNo", "advanceGroupId", "advanceLabel", "deductionsCombined"
     )
 
     private val LINE_COLUMNS = listOf("invoiceId", "position", "description", "quantity", "unit", "unitPriceNet", "taxRateType", "attributeValuesJson", "deductsInvoiceId")
@@ -133,6 +133,13 @@ val MIGRATION_30_31 = object : Migration(30, 31) {
         db.execSQL("ALTER TABLE `invoices` ADD COLUMN `advanceGroupId` INTEGER")
         db.execSQL("ALTER TABLE `invoices` ADD COLUMN `advanceLabel` TEXT NOT NULL DEFAULT ''")
         db.execSQL("ALTER TABLE `invoice_line_items` ADD COLUMN `deductsInvoiceId` INTEGER")
+    }
+}
+
+/** 733: one line per partial invoice or one combined line in a final invoice. */
+val MIGRATION_31_32 = object : Migration(31, 32) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `deductionsCombined` INTEGER NOT NULL DEFAULT 0")
     }
 }
 

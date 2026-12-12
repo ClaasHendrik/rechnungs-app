@@ -133,6 +133,30 @@ fun <T> ChoiceRow(
 private object ExtraItem
 
 /**
+ * Several on/off choices (e.g. months) as the same equal-width segments as [ChoiceRow], in a grid with
+ * [perRow] columns. Pick [perRow] so it divides the number of options (12 months → 4), then every row is full.
+ */
+@Composable
+fun <T> ToggleGrid(
+    options: List<T>,
+    isSelected: (T) -> Boolean,
+    label: (T) -> String,
+    onToggle: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    perRow: Int = 4,
+    enabled: Boolean = true
+) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Gap.xs)) {
+        options.chunked(perRow).forEach { row ->
+            EqualRow {
+                row.forEach { o -> Segment(label(o), isSelected(o), enabled, Modifier.weight(1f)) { onToggle(o) } }
+                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+/**
  * One part of a [ChoiceRow]: selected = filled accent with bold text, otherwise outlined. No check icon,
  * so a label like "Überweisung" fits a third of a phone row (725; filled vs. outlined reads without colour).
  */

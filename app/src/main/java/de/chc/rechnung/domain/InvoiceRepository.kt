@@ -300,7 +300,9 @@ class InvoiceRepository(
             // 732: a copied Abschlagsrechnung is the next one of the same job; a copied Schlussrechnung becomes a normal invoice.
             invoiceKind = if (source.invoice.invoiceKind == de.chc.rechnung.data.InvoiceKind.FINAL || source.invoice.isStornoInvoice) de.chc.rechnung.data.InvoiceKind.NORMAL else source.invoice.invoiceKind,
             partialNo = null,
-            advanceGroupId = if (source.invoice.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL && !source.invoice.isStornoInvoice) (source.invoice.advanceGroupId ?: source.invoice.id) else null
+            advanceGroupId = if (source.invoice.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL && !source.invoice.isStornoInvoice) (source.invoice.advanceGroupId ?: source.invoice.id) else null,
+            advanceLabel = if (source.invoice.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL && !source.invoice.isStornoInvoice) source.invoice.advanceLabel else "",
+            deductionsCombined = false
         )
         // A Stornorechnung has negative quantities; its copy is meant as a normal invoice again.
         val copiedLines = source.lineItems.filter { it.deductsInvoiceId == null }.map { it.copy(id = 0, invoiceId = 0, quantity = if (source.invoice.isStornoInvoice) -it.quantity else it.quantity) }

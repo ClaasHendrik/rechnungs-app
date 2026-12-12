@@ -107,15 +107,10 @@ fun TaxAdvisorExportScreen(
             )
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_TAX_EXPORT)
             Text("1 · Zeitraum wählen", fontWeight = FontWeight.Bold)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                presetNames.forEachIndexed { i, label ->
-                    FilterChip(
-                        selected = selectedPreset == i,
-                        onClick = { selectedPreset = i; from = presets[i].from; to = presets[i].to },
-                        label = { Text(label) }
-                    )
-                }
-            }
+            de.chc.rechnung.ui.components.ChoiceRow(
+                presetNames.indices.toList(), selectedPreset.takeIf { it >= 0 }, { presetNames[it] },
+                { i -> selectedPreset = i; from = presets[i].from; to = presets[i].to }, maxPerRow = 2
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f)) { DatePickerField("Von", from, enabled = !busy) { from = it; selectedPreset = -1 } }
                 Box(Modifier.weight(1f)) { DatePickerField("Bis", to, enabled = !busy) { to = it; selectedPreset = -1 } }

@@ -178,6 +178,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     var advanceLabel by retain { mutableStateOf("") }
     var partialNo by retain { mutableStateOf<Int?>(null) }
     val deductions = retain { mutableStateListOf<InvoiceLineItem>() }
+    var deductionsCombined by retain { mutableStateOf(false) }
     var showFinalizeDialog by retain { mutableStateOf(false) }
     var showDeleteDialog by retain { mutableStateOf(false) }
     var showProductPicker by retain { mutableStateOf(false) }
@@ -227,6 +228,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 advanceGroupId = invoice.advanceGroupId
                 advanceLabel = invoice.advanceLabel
                 partialNo = invoice.partialNo
+                deductionsCombined = invoice.deductionsCombined
                 deductions.clear()
                 deductions.addAll(items.filter { it.deductsInvoiceId != null })
                 lines.clear()
@@ -279,7 +281,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             introText = introText?.takeIf { it.isNotBlank() },
             invoiceKind = invoiceKind,
             advanceGroupId = advanceGroupId,
-            advanceLabel = advanceLabel.trim()
+            advanceLabel = advanceLabel.trim(),
+            deductionsCombined = deductionsCombined
         )
         val items = lines.mapIndexed { i, l -> l.toLineItem(0, i) } +
             (if (invoiceKind == de.chc.rechnung.data.InvoiceKind.FINAL) deductions.mapIndexed { i, d -> d.copy(id = 0, invoiceId = 0, position = lines.size + i) } else emptyList())
@@ -332,9 +335,10 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 customerId = id
             }
             TemplatePicker(templates, templateId, enabled = isEditable) { templateId = it }
-            AdvanceSection(
+            if (businessSettings.advanceInvoices || invoiceKind != de.chc.rechnung.data.InvoiceKind.NORMAL) AdvanceSection(
                 customerId = customerId, ownId = savedId, editable = isEditable, kind = invoiceKind, groupId = advanceGroupId,
                 label = advanceLabel, partialNo = partialNo,
+                combined = deductionsCombined, onCombined = { deductionsCombined = it },
                 onKind = { k ->
                     invoiceKind = k
                     if (k == de.chc.rechnung.data.InvoiceKind.NORMAL) { advanceGroupId = null; advanceLabel = "" }
@@ -355,7 +359,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     // Until the due date was set by hand, it moves along with the invoice date.
                     if (!firstDueTouched) firstDueDate = it.plusDays(defaultTermsDays.toLong())
                 }
-                DatePickerField(if (performanceEndDate != null) "Leistung von" else "Leistungsdatum", performanceDate, isEditable, Modifier.weight(1f)) { performanceDate = it }
+                DatePickerField(
+                    (if (invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL) "Voraussichtl. " else "") + (if (performanceEndDate != null) "Leistung von" else "Leistungsdatum"),
+                    performanceDate, isEditable, Modifier.weight(1f)) { performanceDate = it }
             }
             // 730: a Leistungszeitraum (e.g. a month of cleaning) instead of a single day.
             val endDate = performanceEndDate
@@ -1166,6 +1172,7 @@ private fun IntroTextField(value: String?, defaultText: String, editable: Boolea
 @Composable
 private fun AdvanceSection(
     customerId: Long?, ownId: Long, editable: Boolean, kind: de.chc.rechnung.data.InvoiceKind, groupId: Long?, label: String, partialNo: Int?,
+    combined: Boolean, onCombined: (Boolean) -> Unit,
     onKind: (de.chc.rechnung.data.InvoiceKind) -> Unit, onGroup: (Long?, String) -> Unit, onLabel: (String) -> Unit,
     onDeduct: (List<InvoiceLineItem>) -> Unit, onOfferLines: (List<InvoiceLineItem>) -> Unit
 ) {
@@ -1228,6 +1235,8 @@ private fun AdvanceSection(
                             "Nettobetrag und Umsatzsteuer abgezogen.",
                         style = MaterialTheme.typography.bodySmall
                     )
+                    Text("Abschläge auf der Rechnung", style = MaterialTheme.typography.labelLarge)
+                    de.chc.rechnung.ui.components.ChoiceRow(listOf(false, true), combined, { if (it) "Zusammengefasst" else "Einzeln" }, onCombined, maxPerRow = 2)
                     OutlinedButton(enabled = current != null, onClick = {
                         val job = current ?: return@OutlinedButton
                         scope.launch { onDeduct(de.chc.rechnung.domain.AdvanceInvoices.deductionLines(app.database, job, 0)) }
