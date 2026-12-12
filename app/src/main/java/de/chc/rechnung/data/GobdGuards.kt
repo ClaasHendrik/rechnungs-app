@@ -37,10 +37,10 @@ object GobdGuards {
         "deliveryStreet", "deliveryHouseNumber", "deliveryPostalCode", "deliveryCity", "notes", "isImported",
         "importedGrossTotal", "paymentType", "installmentCount", "installmentInterval", "paymentTerms", "firstDueDate",
         "invoiceYear", "invoiceSeq", "numberSeries", "customerNumber", "cancelsInvoiceId", "customerSnapshotJson",
-        "issuerSnapshotJson", "attributeSnapshotJson", "performanceEndDate", "introText", "invoiceKind", "partialNo", "advanceGroupId", "advanceLabel", "deductionsCombined"
+        "issuerSnapshotJson", "attributeSnapshotJson", "performanceEndDate", "introText", "invoiceKind", "partialNo", "advanceGroupId", "advanceLabel", "deductionsCombined", "fixedDueDate"
     )
 
-    private val LINE_COLUMNS = listOf("invoiceId", "position", "description", "quantity", "unit", "unitPriceNet", "taxRateType", "attributeValuesJson", "deductsInvoiceId")
+    private val LINE_COLUMNS = listOf("invoiceId", "position", "description", "quantity", "unit", "unitPriceNet", "taxRateType", "attributeValuesJson", "deductsInvoiceId", "grossPricing")
 
     private const val ABORT = "SELECT RAISE(ABORT, '$MESSAGE');"
     private const val PARENT_ISSUED = "(SELECT 1 FROM invoices i WHERE i.id = %s AND i.status <> 'DRAFT' AND i.isImported = 0)"
@@ -140,6 +140,23 @@ val MIGRATION_30_31 = object : Migration(30, 31) {
 val MIGRATION_31_32 = object : Migration(31, 32) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE `invoices` ADD COLUMN `deductionsCombined` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+/** 734: due-day rule on recurring plans (C13), gross pricing (D6), fixed due date, customer's federal state. */
+val MIGRATION_32_33 = object : Migration(32, 33) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `fixedDueDate` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `invoice_line_items` ADD COLUMN `grossPricing` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `recurring_invoice_lines` ADD COLUMN `grossPricing` INTEGER NOT NULL DEFAULT 0")
+        // Existing plans keep their payment term; new plans default to the 1st of the month (DueRule default).
+        db.execSQL("ALTER TABLE `recurring_invoices` ADD COLUMN `dueRule` TEXT NOT NULL DEFAULT 'PAYMENT_TERM'")
+        db.execSQL("ALTER TABLE `recurring_invoices` ADD COLUMN `dueDay` INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("ALTER TABLE `recurring_invoices` ADD COLUMN `dueWeekday` INTEGER NOT NULL DEFAULT 4")
+        db.execSQL("ALTER TABLE `customers` ADD COLUMN `federalState` TEXT")
+        // The change-stamp triggers list their columns; dropped here, recreated with federalState on open.
+        db.execSQL("DROP TRIGGER IF EXISTS stamp_customers_update")
+        db.execSQL("DROP TRIGGER IF EXISTS stamp_customers_keep")
     }
 }
 

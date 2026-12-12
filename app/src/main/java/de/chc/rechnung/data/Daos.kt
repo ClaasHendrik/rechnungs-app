@@ -99,6 +99,10 @@ data class InvoiceWithLineItems(
 
 @Dao
 interface InvoiceDao {
+    /** 734 (D5): invoices already made for one period of a recurring plan (storno invoices not counted). */
+    @Query("SELECT COUNT(*) FROM invoices WHERE recurringId = :planId AND performanceDate = :periodStart AND cancelsInvoiceId IS NULL")
+    suspend fun countForRecurringPeriod(planId: Long, periodStart: java.time.LocalDate): Int
+
     /** Level B: internal note – the only way it changes (also on finalised documents). Stamps follow by trigger. */
     @Query("UPDATE invoices SET internalNote = :note WHERE id = :id")
     suspend fun setInternalNote(id: Long, note: String)

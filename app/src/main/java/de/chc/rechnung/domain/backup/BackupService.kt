@@ -338,6 +338,8 @@ object BackupService {
             }
             if (yearBefore > 0) app.settingsRepository.ensureCounterAtLeast(yearBefore, nextBefore)
             if (wasLive) app.settingsRepository.markOnce(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG)
+            // 734 (D5): recurring drafts for periods before today may already have been billed in the lost data.
+            app.settingsRepository.setUiChoice(de.chc.rechnung.domain.RecurringInvoices.RESTORED_ON_KEY, java.time.LocalDate.now().toString())
 
             // 3. App files: remove ours, write the backup's.
             // The export log (ExportLog.DIR) is never replaced by an older copy from a backup.

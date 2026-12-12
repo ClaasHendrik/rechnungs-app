@@ -21,6 +21,19 @@ enum class RecurringInterval(val months: Int, val label: String) {
 }
 
 /**
+ * 734 (C13, Claas 12.12.2026): when the payment of a recurring draft is due. The day is looked up in the month after
+ * the billed period; a weekend or public holiday moves it to the next working day ([de.chc.rechnung.domain.DueDates]).
+ */
+enum class DueRule {
+    /** Invoice date + [RecurringInvoice.paymentTermsDays] (the 730 behaviour; plans from before 734 keep it). */
+    PAYMENT_TERM,
+    /** Fixed day [RecurringInvoice.dueDay] (1–31; past the month's end = its last day). Day 1 is the default. */
+    DAY_OF_MONTH,
+    /** The [RecurringInvoice.dueDay]-th (1–4, 5 = last) [RecurringInvoice.dueWeekday] (1 = Monday … 7 = Sunday) of the month. */
+    NTH_WEEKDAY
+}
+
+/**
  * 730 (M12, Claas 10.12.2026): a contract that is billed again and again (cleaning, garden care, rent of a
  * machine …). The app creates a *draft* for every period once that period has ended ("drafts at month end"); the
  * user checks and finalizes it. Periods whose start month is not in [monthsMask] are skipped (season months, e.g.
@@ -70,7 +83,13 @@ data class RecurringInvoice(
     val notes: String = "",
     /** 731: intro text for the drafts (placeholders such as {Monat} are filled per period); null = default. */
     val introText: String? = null,
-    val createdFromInvoiceId: Long? = null
+    val createdFromInvoiceId: Long? = null,
+    @ColumnInfo(defaultValue = "'PAYMENT_TERM'")
+    val dueRule: DueRule = DueRule.DAY_OF_MONTH,
+    @ColumnInfo(defaultValue = "1")
+    val dueDay: Int = 1,
+    @ColumnInfo(defaultValue = "4")
+    val dueWeekday: Int = 4
 ) {
     companion object { const val ALL_MONTHS = 4095 }
 }
@@ -94,7 +113,9 @@ data class RecurringInvoiceLine(
     val taxRateType: TaxRateType,
     @ColumnInfo(defaultValue = "'{}'")
     val attributeValuesJson: String = "{}",
-    val sourceProductId: Long? = null
+    val sourceProductId: Long? = null,
+    @ColumnInfo(defaultValue = "0")
+    val grossPricing: Boolean = false
 )
 
 @Dao

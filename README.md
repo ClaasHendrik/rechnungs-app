@@ -7,6 +7,24 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.19 (12.12.2026) — Fälligkeitstag, Feiertage, Endpreise
+
+- **Wiederkehrende Rechnungen – Monate wählen:** Ganzjährig, Winter (Okt–März), Sommer (Apr–Sep) oder eigene Monate.
+  Darunter sehen Sie, für welche Monate die nächsten Entwürfe entstehen.
+- **Wann ist die Zahlung fällig?** Neu: „Am 1. des Monats“ (Standard), ein genauer Tag (z. B. der 15.) oder ein
+  Wochentag (z. B. „2. Donnerstag“, „letzter Freitag“) – oder wie bisher „Tage nach Rechnung“. Fällt der Tag auf ein
+  Wochenende oder einen Feiertag, gilt der nächste Werktag.
+- **Feiertage:** Unter Einstellungen → Feiertage wählen Sie das Bundesland Ihres Betriebs. Für Bayern, Sachsen und
+  Thüringen gibt es Häkchen für örtliche Feiertage (z. B. Mariä Himmelfahrt, Augsburger Friedensfest). Auf Wunsch
+  gelten die Feiertage am Ort des Kunden.
+- **Fälligkeit vor heute:** Liegt ein Fälligkeitstag schon in der Vergangenheit, fragt die App nach, bevor sie den Plan
+  speichert, und legt die Entwürfe dafür sofort an.
+- **Keine doppelten Rechnungen:** Für einen Zeitraum, den ein Plan schon berechnet hat, entsteht kein zweiter Entwurf.
+  Nach dem Wiederherstellen einer Sicherung tragen neue Entwürfe einen Prüfhinweis.
+- **Endpreise (brutto):** Wer Preise inklusive Umsatzsteuer nennt (z. B. 45,00 €), kann unter Einstellungen
+  „Endpreise (brutto) auf der Rechnung“ einschalten. Dann steht auf der Rechnung genau dieser Betrag – ohne
+  Cent-Abweichung –, darunter „darin netto“ und „darin 19 % USt.“. Standard: aus. Für Kleinunternehmer ohne Wirkung.
+
 ## Neu in 0.9.18 (12.12.2026) — Schlussrechnung übersichtlicher, Abschläge nur bei Bedarf
 
 - **Nur bei Bedarf sichtbar:** Abschlags- und Schlussrechnungen erscheinen im Rechnungsentwurf erst, wenn Sie sie unter

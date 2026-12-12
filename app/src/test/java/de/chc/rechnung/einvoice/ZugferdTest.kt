@@ -93,6 +93,13 @@ class ZugferdTest {
         val finalXml = ZugferdXml.build(final, ZugferdXml.Extras())
         assertTrue(finalXml, finalXml.contains("<ram:GrandTotalAmount>11900.00</ram:GrandTotalAmount>") && finalXml.contains("<ram:TotalPrepaidAmount>3570.00</ram:TotalPrepaidAmount>") &&
             finalXml.contains("<ram:DuePayableAmount>8330.00</ram:DuePayableAmount>") && !finalXml.contains("<ram:LineID>2</ram:LineID>"))
+        // 734 (D6) „Endpreise (brutto)“: gross lines, mixed rates, with and without discount.
+        fun g(desc: String, qty: Double, gross: String, rate: TaxRateType) = line(desc, qty, "Stück",
+            de.chc.rechnung.domain.TaxCalculator.unitNetFromGross(BigDecimal(gross), rate, false).toDouble(), rate).copy(grossPricing = true)
+        val grossLines = listOf(g("Massage 60 Minuten", 3.0, "45.00", TaxRateType.STANDARD), g("Gutschein Buch", 1.0, "24.90", TaxRateType.REDUCED), g("Pflegeöl", 2.0, "13.00", TaxRateType.STANDARD))
+        results += "gross" to check("gross", data(false, grossLines, biz = vatBiz))
+        results += "gross-discount" to check("gross-discount", data(false, grossLines, discount = 10, biz = vatBiz))
+        assertTrue(ZugferdXml.build(data(false, grossLines, biz = vatBiz), ZugferdXml.Extras()).contains("<ram:GrandTotalAmount>185.90</ram:GrandTotalAmount>"))
         // The overall verdict is the last <summary> (after the PDF and the XML part).
         // Pure XML (as shared for public-authority portals), validated on its own.
         val xr = data(false, listOf(line("Brennholz Buche", 4.0, "Ster", 95.0, TaxRateType.REDUCED)), biz = vatBiz)

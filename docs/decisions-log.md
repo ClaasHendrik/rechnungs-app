@@ -2057,3 +2057,28 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
   (cash-register question § 146a AO, experts first), K4 (gross prices off by 1 cent → „Endpreise (brutto)“ mode),
   K2 walk-in customer, K3 card payment, K5 vouchers, K6 multi-visit cards, units „Behandlung“/„Einheit“, X1, H2.
 
+## 12.12.2026 — Build 734 (0.9.19): C12 option C, C13, D5, D6
+
+- **Schema 33** (`MIGRATION_32_33`): `invoices.fixedDueDate`, `invoice_line_items.grossPricing`,
+  `recurring_invoice_lines.grossPricing`, `recurring_invoices.dueRule` (DB default `PAYMENT_TERM` so existing plans
+  keep their payment term; new plans default to `DAY_OF_MONTH` day 1), `dueDay`, `dueWeekday`,
+  `customers.federalState`. `fixedDueDate` frozen after issue, `grossPricing` frozen per line (GobdGuards). The two
+  customer change-stamp triggers are dropped in the migration so they are recreated with the new column.
+- **Settings** (carried by backup via raw prefs): `endPrices` (off), `federalState`, `holidayMariaeHimmelfahrt` (on,
+  BY only), `holidayAugsburg`, `holidayFronleichnamLocal` (SN/TH), `holidaysByCustomer`. UI choice
+  `recurring_restored_on` is set on every restore.
+- **Due date (C13):** due month = the month after the period end. Weekends and holidays move it to the next working
+  day; the payment-term rule keeps its old unshifted behaviour. Holidays computed offline (Easter algorithm + state
+  table), Germany only. Finalizing keeps a fixed due date instead of recomputing it.
+- **Double billing (D5):** a period is generated only if no non-cancelled invoice of the plan has that period start.
+  Gap: invoices on a second device aren't visible; after a restore, drafts for periods that ended before the restore
+  date get an internal check note instead.
+- **Endpreise (D6):** per-line flag set from the setting when the invoice is created; excluded for Kleinunternehmer,
+  partial and final invoices. Line gross = qty × rounded unit gross, net derived per line; with a discount the net per
+  rate is derived from the discounted gross. The e-invoice keeps net semantics; the document-level allowance is the
+  gap between line net and that derived net, so it may differ by a cent from percent × basis. Mustang/EN16931 valid
+  for gross and gross + discount (ZugferdTest). Rendering: „Rechnungsbetrag“ first, then „darin netto“ / „darin x %
+  USt.“.
+- **Onboarding input (Claas, 12.12.):** walkthrough ≤ 7 × 3, wording „Üblich“ / „In Ausnahmefällen“, industry switch,
+  free-text business entry with package suggestions → open-questions C19–C22, built with the package engine.
+

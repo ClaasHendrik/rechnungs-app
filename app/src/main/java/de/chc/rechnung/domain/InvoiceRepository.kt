@@ -110,7 +110,12 @@ class InvoiceRepository(
                 // print-time fallback. The editor always sends one (shown again in the finalize dialog).
                 performanceDate = current.performanceDate ?: today,
                 // Sofort / nach Erhalt / bar: due on the invoice date itself.
-                firstDueDate = if (current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS) today else current.firstDueDate?.plusDays(shift),
+                firstDueDate = when {
+                    current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS -> today
+                    // 734 (C13): a due date from a recurring plan's due-day rule is a calendar date, not a distance.
+                    current.fixedDueDate -> current.firstDueDate
+                    else -> current.firstDueDate?.plusDays(shift)
+                },
                 status = InvoiceStatus.FINALIZED,
                 kleinunternehmerAtIssue = settings.isKleinunternehmer,
                 // 732: a partial invoice gets its number within the job; the first one starts the job.

@@ -59,6 +59,18 @@ data class BusinessSettings(
     /** 733: show „Art der Rechnung“ (Abschlags-/Schlussrechnung) in the invoice editor. Off by default; an industry
      *  package may switch it on. */
     val advanceInvoices: Boolean = false,
+    /** 734 (D6): new invoices use „Endpreise (brutto)“ – the gross amount per line is kept exactly. Off by default. */
+    val endPrices: Boolean = false,
+    /** 734 (C13): federal state of the business ("HE", "BY" …; "" = not set → only nationwide holidays). */
+    val federalState: String = "",
+    /** 734: Bavaria – 15 August is a holiday here (true in most Bavarian towns). */
+    val holidayMariaeHimmelfahrt: Boolean = true,
+    /** 734: Bavaria – the business is in the city of Augsburg (Hohes Friedensfest, 8 August). */
+    val holidayAugsburg: Boolean = false,
+    /** 734: Saxony/Thuringia – Fronleichnam is a holiday in the business's town. */
+    val holidayFronleichnamLocal: Boolean = false,
+    /** 734: due dates of recurring invoices skip the holidays of the customer's federal state (if stored) instead. */
+    val holidaysByCustomer: Boolean = false,
     /** 0.7.2: show the crude year-end projection under the Kleinunternehmer limit. */
     val showLimitProjection: Boolean = false,
     /**
@@ -162,6 +174,12 @@ class BusinessSettingsRepository(private val context: Context) {
         val pricesIncludeVat = booleanPreferencesKey("pricesIncludeVat")
         val eInvoice = booleanPreferencesKey("eInvoice")
         val advanceInvoices = booleanPreferencesKey("advanceInvoices")
+        val endPrices = booleanPreferencesKey("endPrices")
+        val federalState = stringPreferencesKey("federalState")
+        val holidayMariaeHimmelfahrt = booleanPreferencesKey("holidayMariaeHimmelfahrt")
+        val holidayAugsburg = booleanPreferencesKey("holidayAugsburg")
+        val holidayFronleichnamLocal = booleanPreferencesKey("holidayFronleichnamLocal")
+        val holidaysByCustomer = booleanPreferencesKey("holidaysByCustomer")
         val showLimitProjection = booleanPreferencesKey("showLimitProjection")
         val landingPage = stringPreferencesKey("landingPage")
         val invoiceNumberPrefix = stringPreferencesKey("invoiceNumberPrefix")
@@ -211,6 +229,12 @@ class BusinessSettingsRepository(private val context: Context) {
             pricesIncludeVat = prefs[Keys.pricesIncludeVat] ?: true,
             eInvoice = prefs[Keys.eInvoice] ?: true,
             advanceInvoices = prefs[Keys.advanceInvoices] ?: false,
+            endPrices = prefs[Keys.endPrices] ?: false,
+            federalState = prefs[Keys.federalState] ?: "",
+            holidayMariaeHimmelfahrt = prefs[Keys.holidayMariaeHimmelfahrt] ?: true,
+            holidayAugsburg = prefs[Keys.holidayAugsburg] ?: false,
+            holidayFronleichnamLocal = prefs[Keys.holidayFronleichnamLocal] ?: false,
+            holidaysByCustomer = prefs[Keys.holidaysByCustomer] ?: false,
             showLimitProjection = prefs[Keys.showLimitProjection] ?: false,
             landingPage = prefs[Keys.landingPage] ?: "HOME",
             invoiceNumberPrefix = prefs[Keys.invoiceNumberPrefix] ?: "",
@@ -257,6 +281,12 @@ class BusinessSettingsRepository(private val context: Context) {
             prefs[Keys.pricesIncludeVat] = settings.pricesIncludeVat
             prefs[Keys.eInvoice] = settings.eInvoice
             prefs[Keys.advanceInvoices] = settings.advanceInvoices
+            prefs[Keys.endPrices] = settings.endPrices
+            prefs[Keys.federalState] = settings.federalState
+            prefs[Keys.holidayMariaeHimmelfahrt] = settings.holidayMariaeHimmelfahrt
+            prefs[Keys.holidayAugsburg] = settings.holidayAugsburg
+            prefs[Keys.holidayFronleichnamLocal] = settings.holidayFronleichnamLocal
+            prefs[Keys.holidaysByCustomer] = settings.holidaysByCustomer
             prefs[Keys.showLimitProjection] = settings.showLimitProjection
             prefs[Keys.landingPage] = settings.landingPage
             prefs[Keys.invoiceNumberPrefix] = settings.invoiceNumberPrefix

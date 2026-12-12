@@ -372,6 +372,8 @@ internal data class CustomerForm(
     val taxRelevant: Boolean = true,
     val notes: String = "",
     val buyerReference: String = "",
+    /** 734: federal state for public holidays ("" = not set). */
+    val federalState: String = "",
     /** 0.9.5: "Keine Hausnummer" ticked. */
     val noHouseNumber: Boolean = false,
     /** 0.9.5 test experiment: address typed as free text (parsed into the fields). */
@@ -436,6 +438,7 @@ internal data class CustomerForm(
         phone = de.chc.rechnung.domain.Validation.internationalPhone(phone, country),
         vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes,
         buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank(), isDraft = draft,
+        federalState = federalState.ifBlank { null },
         postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(country, postalCode.trim().uppercase(), city.trim(), postalConfirmed)
     )
 
@@ -460,6 +463,7 @@ internal data class CustomerForm(
             country = de.chc.rechnung.domain.Validation.country(c.country).name.takeIf { it != "Anderes Land" } ?: c.country,
             email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes,
             buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber, isDraft = c.isDraft,
+            federalState = c.federalState.orEmpty(),
             postalConfirmed = c.postalConfirmed
         )
     }
@@ -589,6 +593,11 @@ internal fun CustomerFormFields(
             supportingText = { Text("Nur für Rechnungen an Behörden und öffentliche Auftraggeber. Mit Leitweg-ID wird die E-Rechnung als XRechnung ausgegeben.") },
             modifier = Modifier.fillMaxWidth()
         )
+    }
+    // 734 (C13): only asked when due dates follow the customer's holidays.
+    val byCustomer by de.chc.rechnung.ui.rechnungApp().settingsRepository.settingsFlow.collectAsState(initial = null)
+    if (byCustomer?.holidaysByCustomer == true || form.federalState.isNotBlank()) {
+        FederalStatePicker(form.federalState, label = "Bundesland (für Feiertage)") { onChange(form.copy(federalState = it)) }
     }
 }
 

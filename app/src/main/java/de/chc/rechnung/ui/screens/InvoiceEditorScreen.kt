@@ -150,6 +150,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     // 730: Leistungszeitraum (end date) and the recurring invoice a draft came from.
     var performanceEndDate by retain { mutableStateOf<LocalDate?>(null) }
     var recurringId by retain { mutableStateOf<Long?>(null) }
+    // 734: due date from a recurring plan's rule (kept on finalize) and „Endpreise (brutto)“ for this invoice.
+    var fixedDueDate by retain { mutableStateOf(false) }
+    var endPrices by retain { mutableStateOf(false) }
     var defaultTermsDays by retain { mutableIntStateOf(14) }
     var firstDueDate by retain { mutableStateOf(LocalDate.now().plusDays(14)) }
     var firstDueTouched by retain { mutableStateOf(false) }
@@ -205,6 +208,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 performanceDate = invoice.performanceDate ?: invoice.invoiceDate
                 performanceEndDate = invoice.performanceEndDate
                 recurringId = invoice.recurringId
+                fixedDueDate = invoice.fixedDueDate
+                endPrices = items.any { it.grossPricing }
                 firstDueDate = invoice.firstDue()
                 firstDueTouched = true
                 paymentType = invoice.paymentType
@@ -242,6 +247,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             if (paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY) paymentType = PaymentType.CASH
             firstDueDate = if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) invoiceDate.plusDays(settings.defaultPaymentTermsDays.toLong()) else invoiceDate
             kleinunternehmerAtIssue = settings.isKleinunternehmer
+            endPrices = settings.endPrices
             templateId = app.database.invoiceTemplateDao().getDefault()?.id
                 ?: app.database.invoiceTemplateDao().observeAll().first().firstOrNull()?.id
         }
@@ -252,8 +258,10 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     val isEditable = status == InvoiceStatus.DRAFT
 
     val effectiveKleinunternehmer = if (isEditable) businessSettings.isKleinunternehmer else kleinunternehmerAtIssue
-    val totals = remember(lines.toList(), deductions.toList(), effectiveKleinunternehmer, discountPercent) {
-        TaxCalculator.calculateInvoiceTotals(lines.map { it.toLineItem(0, 0) } + deductions, effectiveKleinunternehmer, discountPercent)
+    // 734 (D6): not for partial/final invoices (their deductions are net amounts) and not without VAT.
+    val grossPricingNow = endPrices && !effectiveKleinunternehmer && invoiceKind == de.chc.rechnung.data.InvoiceKind.NORMAL
+    val totals = remember(lines.toList(), deductions.toList(), effectiveKleinunternehmer, discountPercent, grossPricingNow) {
+        TaxCalculator.calculateInvoiceTotals(lines.map { it.toLineItem(0, 0).copy(grossPricing = grossPricingNow) } + deductions, effectiveKleinunternehmer, discountPercent)
     }
 
     suspend fun persistDraft(): Long? {
@@ -282,9 +290,10 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             invoiceKind = invoiceKind,
             advanceGroupId = advanceGroupId,
             advanceLabel = advanceLabel.trim(),
-            deductionsCombined = deductionsCombined
+            deductionsCombined = deductionsCombined,
+            fixedDueDate = fixedDueDate
         )
-        val items = lines.mapIndexed { i, l -> l.toLineItem(0, i) } +
+        val items = lines.mapIndexed { i, l -> l.toLineItem(0, i).copy(grossPricing = grossPricingNow) } +
             (if (invoiceKind == de.chc.rechnung.data.InvoiceKind.FINAL) deductions.mapIndexed { i, d -> d.copy(id = 0, invoiceId = 0, position = lines.size + i) } else emptyList())
         return app.invoiceRepository.saveDraft(invoice, items).also { savedId = it }
     }

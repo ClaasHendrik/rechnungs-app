@@ -529,8 +529,9 @@ object InvoicePdfRenderer {
             if (index > 0) canvas.drawLineMm(left, y - 4.6f, right, y - 4.6f, light = true)
             canvas.drawTextMmAligned("${qtyFmt.format(item.quantity)} ${item.unit}".trim(), colQtyRight, y, text, HAlign.RIGHT)
             descLines.forEachIndexed { i, line -> canvas.drawTextMm(line, colDesc, y + i * lineStep, text) }
-            canvas.drawTextMmAligned(eurFmt.format(item.unitPriceNet), colPriceRight, y, text, HAlign.RIGHT)
-            canvas.drawTextMmAligned(eurFmt.format(calc.netTotal), colTotalRight, y, text, HAlign.RIGHT)
+            val gross = item.grossPricing && !data.kleinunternehmer
+            canvas.drawTextMmAligned(eurFmt.format(if (gross) TaxCalculator.unitGross(item) else java.math.BigDecimal.valueOf(item.unitPriceNet)), colPriceRight, y, text, HAlign.RIGHT)
+            canvas.drawTextMmAligned(eurFmt.format(if (gross) calc.grossTotal else calc.netTotal), colTotalRight, y, text, HAlign.RIGHT)
             y += (descLines.size - 1) * lineStep + 7.5f
         }
         canvas.drawLineMm(left, y - 3.5f, right, y - 3.5f)
@@ -548,6 +549,17 @@ object InvoicePdfRenderer {
         if (data.isFinalWithDeductions) {
             val full = TaxCalculator.calculateInvoiceTotals(data.tableItems, data.kleinunternehmer, data.discountPercent)
             y = drawFinalSettlement(canvas, data, full, totals, left, right, y, 10.5f) + 8f
+        } else if (isGross(data)) {
+            // 734 (D6) „Endpreise“: the gross amounts lead, the VAT is shown as contained.
+            val before = data.lineItems.fold(java.math.BigDecimal.ZERO) { a, it -> a + TaxCalculator.calculateLine(it, false).grossTotal }
+            if (totals.discountPercent > 0) {
+                totalLine("Gesamtsumme:", eurFmt.format(before))
+                totalLine("Rabatt (${totals.discountPercent} %):", "-" + eurFmt.format(before - totals.grossTotal))
+            }
+            totalLine(if (data.isStorno) "Stornobetrag:" else "Rechnungsbetrag:", eurFmt.format(totals.grossTotal), bold = true)
+            totalLine("darin netto:", eurFmt.format(totals.netSubtotal))
+            for ((rate, amount) in totals.taxByRate) totalLine("darin ${(rate.rate * 100).toInt()} % USt.:", eurFmt.format(amount))
+            y += 8f
         } else {
         totalLine("Gesamtsumme:", eurFmt.format(totals.netSubtotalBeforeDiscount))
         if (totals.discountPercent > 0) totalLine("Rabatt (${totals.discountPercent} %):", "-" + eurFmt.format(totals.discountAmount))
@@ -722,6 +734,21 @@ object InvoicePdfRenderer {
         if (data.isFinalWithDeductions) {
             val full = TaxCalculator.calculateInvoiceTotals(data.tableItems, data.kleinunternehmer, data.discountPercent)
             yMm = drawFinalSettlement(canvas, data, full, totals, marginMm, rightX, yMm, 10f) + 8f
+        } else if (isGross(data)) {
+            // 734 (D6) „Endpreise“: the gross amounts lead, the VAT is shown as contained.
+            val before = data.lineItems.fold(java.math.BigDecimal.ZERO) { a, it -> a + TaxCalculator.calculateLine(it, false).grossTotal }
+            if (totals.discountPercent > 0) {
+                canvas.drawTextMmAligned("Zwischensumme: ${eurFmt.format(before)}", rightX, yMm, textPaint, HAlign.RIGHT); yMm += 5f
+                canvas.drawTextMmAligned("Rabatt (${totals.discountPercent}%): -${eurFmt.format(before - totals.grossTotal)}", rightX, yMm, textPaint, HAlign.RIGHT); yMm += 5f
+                yMm += 2f
+            }
+            canvas.drawTextMmAligned("${if (data.isStorno) "Stornobetrag" else "Gesamtbetrag"}: ${eurFmt.format(totals.grossTotal)}", rightX, yMm, paint(11f, bold = true), HAlign.RIGHT)
+            yMm += 6f
+            canvas.drawTextMmAligned("darin Nettobetrag: ${eurFmt.format(totals.netSubtotal)}", rightX, yMm, textPaint, HAlign.RIGHT); yMm += 5f
+            for ((rate, amount) in totals.taxByRate) {
+                canvas.drawTextMmAligned("darin ${rate.label}: ${eurFmt.format(amount)}", rightX, yMm, textPaint, HAlign.RIGHT); yMm += 5f
+            }
+            yMm += 7f
         } else {
         if (totals.discountPercent > 0) {
             canvas.drawTextMmAligned("Zwischensumme: ${eurFmt.format(totals.netSubtotalBeforeDiscount)}", rightX, yMm, textPaint, HAlign.RIGHT)
@@ -768,6 +795,9 @@ object InvoicePdfRenderer {
         HAlign.CENTER -> col.widthMm / 2f
         HAlign.RIGHT -> col.widthMm
     }
+
+    /** 734 (D6): the invoice uses „Endpreise (brutto)“. */
+    private fun isGross(data: InvoiceRenderData) = !data.kleinunternehmer && data.lineItems.any { it.grossPricing }
 
     internal fun drawTableHeaderRow(canvas: Canvas, originXMm: Float, yMm: Float, columns: Map<LineItemColumnKey, LineItemColumn>, p: Paint) {
         val labels = mapOf(
@@ -827,9 +857,10 @@ object InvoicePdfRenderer {
             put(LineItemColumnKey.DESCRIPTION, printedDescription)
             put(LineItemColumnKey.QUANTITY, qtyFmt.format(item.quantity))
             put(LineItemColumnKey.UNIT, item.unit)
-            put(LineItemColumnKey.UNIT_PRICE, eurFmt.format(item.unitPriceNet))
+            val gross = item.grossPricing && !kleinunternehmer
+            put(LineItemColumnKey.UNIT_PRICE, eurFmt.format(if (gross) TaxCalculator.unitGross(item) else java.math.BigDecimal.valueOf(item.unitPriceNet)))
             put(LineItemColumnKey.TAX_LABEL, if (kleinunternehmer) "–" else "${(item.taxRateType.rate * 100).toInt()}%")
-            put(LineItemColumnKey.LINE_TOTAL, eurFmt.format(calc.netTotal))
+            put(LineItemColumnKey.LINE_TOTAL, eurFmt.format(if (gross) calc.grossTotal else calc.netTotal))
             rowY += if (growRows) (rowLines - 1) * lineStep + rowHeightMm else rowHeightMm
         }
         return rowY

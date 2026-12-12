@@ -23,7 +23,9 @@ data class InvoiceTotals(
     /** Tax amount grouped by the rate that produced it, e.g. 19% -> 45.60 EUR, calculated on the discounted amount. Empty entries (0.00) are still listed for transparency. */
     val taxByRate: Map<TaxRateType, BigDecimal>,
     val taxTotal: BigDecimal,
-    val grossTotal: BigDecimal
+    val grossTotal: BigDecimal,
+    /** Net after discount per rate, filled only in „Endpreise“ mode where it is derived from gross (the e-invoice must use exactly these). */
+    val netByRate: Map<TaxRateType, BigDecimal> = emptyMap()
 )
 
 /**
@@ -56,11 +58,29 @@ object TaxCalculator {
         if (kleinunternehmer) BigDecimal.ZERO else BigDecimal.valueOf(rate.rate)
 
     fun calculateLine(item: InvoiceLineItem, kleinunternehmer: Boolean): LineCalculation {
+        if (item.grossPricing && !kleinunternehmer) return grossLine(item)
         val net = money(BigDecimal.valueOf(item.quantity) * BigDecimal.valueOf(item.unitPriceNet))
         val rate = effectiveRate(item.taxRateType, kleinunternehmer)
         val tax = money(net * rate)
         return LineCalculation(netTotal = net, taxAmount = tax, grossTotal = money(net + tax))
     }
+
+    /**
+     * 734 (D6) „Endpreise (brutto)“: the customer price is fixed to the cent – unit gross = unit net × (1 + rate)
+     * rounded to cents, line gross = quantity × unit gross, and the VAT is taken out of it. 45,00 € stays 45,00 €
+     * (net-first rounding printed 45,01 €).
+     */
+    private fun grossLine(item: InvoiceLineItem): LineCalculation {
+        val factor = BigDecimal.ONE + BigDecimal.valueOf(item.taxRateType.rate)
+        val unitGross = money(BigDecimal.valueOf(item.unitPriceNet) * factor)
+        val gross = money(BigDecimal.valueOf(item.quantity) * unitGross)
+        val net = money(gross.divide(factor, 10, RoundingMode.HALF_UP))
+        return LineCalculation(netTotal = net, taxAmount = gross - net, grossTotal = gross)
+    }
+
+    /** Unit price incl. VAT as printed in „Endpreise“ mode. */
+    fun unitGross(item: InvoiceLineItem): BigDecimal =
+        money(BigDecimal.valueOf(item.unitPriceNet) * (BigDecimal.ONE + BigDecimal.valueOf(item.taxRateType.rate)))
 
     /**
      * Given a price that already includes tax (e.g. the amount you actually
@@ -103,6 +123,7 @@ object TaxCalculator {
     }
 
     fun calculateInvoiceTotals(items: List<InvoiceLineItem>, kleinunternehmer: Boolean, discountPercent: Int = 0): InvoiceTotals {
+        if (!kleinunternehmer && items.any { it.grossPricing }) return grossTotals(items, discountPercent)
         val rawNetByRate = linkedMapOf<TaxRateType, BigDecimal>()
         for (item in items) {
             val calc = calculateLine(item, kleinunternehmer)
@@ -130,6 +151,41 @@ object TaxCalculator {
             taxByRate = taxByRate,
             taxTotal = taxTotal,
             grossTotal = money(netSubtotal + taxTotal)
+        )
+    }
+
+    /**
+     * 734 (D6): totals in „Endpreise“ mode. Per rate: the gross sum is what the customer pays; the net is the sum of the
+     * line nets (so the e-invoice's line amounts add up exactly) and the VAT is the difference. A discount is taken
+     * off the gross sum; its net then follows from the gross.
+     */
+    private fun grossTotals(items: List<InvoiceLineItem>, discountPercent: Int): InvoiceTotals {
+        val grossBy = linkedMapOf<TaxRateType, BigDecimal>()
+        val netBy = linkedMapOf<TaxRateType, BigDecimal>()
+        for (item in items) {
+            val c = calculateLine(item, false)
+            grossBy[item.taxRateType] = (grossBy[item.taxRateType] ?: BigDecimal.ZERO) + c.grossTotal
+            netBy[item.taxRateType] = (netBy[item.taxRateType] ?: BigDecimal.ZERO) + c.netTotal
+        }
+        val netBefore = money(netBy.values.fold(BigDecimal.ZERO) { a, v -> a + v })
+        val factor = BigDecimal.ONE - BigDecimal.valueOf(discountPercent.toLong(), 2)
+        val taxBy = linkedMapOf<TaxRateType, BigDecimal>()
+        val dNetBy = linkedMapOf<TaxRateType, BigDecimal>()
+        var net = BigDecimal.ZERO
+        var gross = BigDecimal.ZERO
+        for ((rate, g) in grossBy) {
+            val dGross = if (discountPercent == 0) money(g) else money(g * factor)
+            val dNet = if (discountPercent == 0) money(netBy.getValue(rate))
+                else money(dGross.divide(BigDecimal.ONE + BigDecimal.valueOf(rate.rate), 10, RoundingMode.HALF_UP))
+            taxBy[rate] = dGross - dNet
+            dNetBy[rate] = dNet
+            net += dNet; gross += dGross
+        }
+        val taxTotal = money(taxBy.values.fold(BigDecimal.ZERO) { a, v -> a + v })
+        return InvoiceTotals(
+            netSubtotalBeforeDiscount = netBefore, discountPercent = discountPercent,
+            discountAmount = money(netBefore - net), netSubtotal = money(net), taxByRate = taxBy,
+            taxTotal = taxTotal, grossTotal = money(gross), netByRate = dNetBy
         )
     }
 

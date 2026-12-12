@@ -59,6 +59,8 @@ data class Customer(
      */
     @ColumnInfo(defaultValue = "''")
     val postalConfirmed: String = "",
+    /** 734 (C13): federal state code ("HE", "BY" …) for public holidays when „Feiertage nach Kundenadresse“ is on; null = company's state. */
+    val federalState: String? = null,
     // Level B change stamps (schema 25) – maintained by SQLite triggers (data/ChangeStamps.kt), never set by hand.
     @ColumnInfo(defaultValue = "0") val rev: Int = 0,
     @ColumnInfo(defaultValue = "0") val changedAt: Long = 0,
@@ -285,7 +287,9 @@ data class Invoice(
     /** 732: name of the job („Badsanierung Lindenweg 8“), printed on partial and final invoices. */
     @ColumnInfo(defaultValue = "''") val advanceLabel: String = "",
     /** 733: final invoice lists its partial invoices in one combined line (false = one line each). */
-    @ColumnInfo(defaultValue = "0") val deductionsCombined: Boolean = false
+    @ColumnInfo(defaultValue = "0") val deductionsCombined: Boolean = false,
+    /** 734 (C13): the due date came from a recurring plan's due-day rule; finalizing keeps it instead of shifting it. */
+    @ColumnInfo(defaultValue = "0") val fixedDueDate: Boolean = false
 ) {
     val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
 }
@@ -313,7 +317,10 @@ data class InvoiceLineItem(
     /** Which Product this line was created from, purely informational (e.g. to re-open it for editing); never used to recompute price/attributes after the fact. Null for a free-form line. */
     val sourceProductId: Long? = null,
     /** 732: on a Schlussrechnung, this negative line deducts the partial invoice with this id (one line per tax rate). */
-    val deductsInvoiceId: Long? = null
+    val deductsInvoiceId: Long? = null,
+    /** 734 (D6): „Endpreise (brutto)“ – the gross line amount is kept and the VAT taken out of it (see [de.chc.rechnung.domain.TaxCalculator]). */
+    @ColumnInfo(defaultValue = "0")
+    val grossPricing: Boolean = false
 )
 
 /**

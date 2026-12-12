@@ -203,7 +203,8 @@ object ZugferdXml {
         items.forEach { rawByRate[it.taxRateType] = (rawByRate[it.taxRateType] ?: BigDecimal.ZERO) + TaxCalculator.calculateLine(it, ku).netTotal }
         for ((rate, raw) in rawByRate) {
             val cat = category(rate, ku)
-            val discounted = raw.multiply(factor).setScale(2, RoundingMode.HALF_UP)
+            // „Endpreise“: the discounted net comes from the discounted gross, so the allowance is whatever closes the gap.
+            val discounted = totals.netByRate[rate] ?: raw.multiply(factor).setScale(2, RoundingMode.HALF_UP)
             val bucket = buckets.getOrPut(cat.code + "|" + pct(cat.percent)) { Bucket(cat) }
             bucket.lines += raw
             bucket.allowance += raw - discounted

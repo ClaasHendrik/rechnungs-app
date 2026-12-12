@@ -26,6 +26,10 @@ import java.util.Locale
  * - Months missed while the app was not opened are caught up on the next start.
  * - [RecurringInvoice.endDate] ends the plan; a period cut by it is billed up to that day.
  * - The draft carries the period as Leistungszeitraum (performanceDate … performanceEndDate).
+ * - 734 (C13): the due date follows the plan's [de.chc.rechnung.data.DueRule] (default: 1st of the month after the
+ *   period, moved to the next working day); see [DueDates].
+ * - 734 (D5): a period that already has an invoice from this plan is never billed twice. Drafts for periods that
+ *   ended before a backup was restored get an internal note asking to check them (the lost data may have billed them).
  */
 object RecurringInvoices {
     private val mutex = Mutex()
@@ -34,6 +38,11 @@ object RecurringInvoices {
 
     /** Set after a start that created drafts, so the UI can say so once. */
     val lastCreated = MutableStateFlow(0)
+
+    /** Ui-choice key: date of the last restore (set by BackupService.restore). */
+    const val RESTORED_ON_KEY = "recurring_restored_on"
+
+    const val RESTORE_NOTE = "Nach dem Wiederherstellen einer Sicherung angelegt. Bitte prüfen Sie, ob dieser Zeitraum schon berechnet wurde."
 
     /** Safety stop for a plan started far in the past (10 years of monthly periods). */
     private const val MAX_PERIODS_PER_RUN = 120
@@ -84,7 +93,9 @@ object RecurringInvoices {
         val db = app.database
         val dao = db.recurringInvoiceDao()
         val created = mutableListOf<Long>()
-        val kleinunternehmer = app.settingsRepository.settingsFlow.first().isKleinunternehmer
+        val settings = app.settingsRepository.settingsFlow.first()
+        val kleinunternehmer = settings.isKleinunternehmer
+        val restoredOn = app.settingsRepository.uiChoice(RESTORED_ON_KEY, "").first().let { runCatching { LocalDate.parse(it) }.getOrNull() }
         for (stale in dao.getActive()) {
             var guard = 0
             while (guard++ < MAX_PERIODS_PER_RUN) {
@@ -97,8 +108,12 @@ object RecurringInvoices {
                 if (end.isAfter(today)) break
                 val next = start.plusMonths(plan.interval.months.toLong())
                 db.withTransaction {
-                    if (inSeason(plan.monthsMask, start.monthValue)) {
-                        created += createDraft(app, plan, dao.linesFor(plan.id), start, end, today, kleinunternehmer)
+                    // D5: never a second invoice for the same period of the same plan.
+                    if (inSeason(plan.monthsMask, start.monthValue) && db.invoiceDao().countForRecurringPeriod(plan.id, start) == 0) {
+                        val cal = calendarFor(app, settings, plan.customerId)
+                        val id = createDraft(app, plan, dao.linesFor(plan.id), start, end, today, kleinunternehmer, cal)
+                        if (restoredOn != null && end.isBefore(restoredOn)) db.invoiceDao().setInternalNote(id, RESTORE_NOTE)
+                        created += id
                     }
                     dao.upsert(plan.copy(nextPeriodStart = next))
                 }
@@ -111,9 +126,51 @@ object RecurringInvoices {
         created
     }
 
+    /** Holiday calendar for a plan's due dates: the company's state, or the customer's if so set and stored. */
+    suspend fun calendarFor(app: RechnungApp, settings: de.chc.rechnung.data.BusinessSettings, customerId: Long): Holidays.Calendar {
+        val own = Holidays.calendarOf(settings)
+        if (!settings.holidaysByCustomer) return own
+        val state = app.database.customerDao().getById(customerId)?.federalState?.takeIf { it in Holidays.STATES }
+        return if (state == null || state == own.state) own else Holidays.Calendar(state)
+    }
+
+    /**
+     * The periods that would get a draft right away if a plan like [plan] were saved [today], with their due dates.
+     * For the warning „Zahlung vor heute fällig“ (C13).
+     */
+    fun immediateDrafts(plan: RecurringInvoice, today: LocalDate, cal: Holidays.Calendar): List<Pair<LocalDate, LocalDate>> {
+        val out = mutableListOf<Pair<LocalDate, LocalDate>>()
+        var start = plan.nextPeriodStart
+        var guard = 0
+        while (guard++ < MAX_PERIODS_PER_RUN) {
+            if (plan.endDate != null && start.isAfter(plan.endDate)) break
+            val fullEnd = periodEnd(start, plan.interval)
+            val end = plan.endDate?.let { if (it.isBefore(fullEnd)) it else fullEnd } ?: fullEnd
+            if (end.isAfter(today)) break
+            if (inSeason(plan.monthsMask, start.monthValue)) out += end to DueDates.dueDate(plan, end, today, cal)
+            start = start.plusMonths(plan.interval.months.toLong())
+        }
+        return out
+    }
+
+    /** The next [count] billed periods from [plan]'s next period, as (start, end) – for the preview „Nächste Entwürfe“. */
+    fun upcoming(plan: RecurringInvoice, count: Int): List<Pair<LocalDate, LocalDate>> {
+        val out = mutableListOf<Pair<LocalDate, LocalDate>>()
+        var start = plan.nextPeriodStart
+        var guard = 0
+        while (out.size < count && guard++ < 60) {
+            if (plan.endDate != null && start.isAfter(plan.endDate)) break
+            val fullEnd = periodEnd(start, plan.interval)
+            val end = plan.endDate?.let { if (it.isBefore(fullEnd)) it else fullEnd } ?: fullEnd
+            if (inSeason(plan.monthsMask, start.monthValue)) out += start to end
+            start = start.plusMonths(plan.interval.months.toLong())
+        }
+        return out
+    }
+
     private suspend fun createDraft(
         app: RechnungApp, plan: RecurringInvoice, lines: List<RecurringInvoiceLine>,
-        start: LocalDate, end: LocalDate, today: LocalDate, kleinunternehmer: Boolean
+        start: LocalDate, end: LocalDate, today: LocalDate, kleinunternehmer: Boolean, cal: Holidays.Calendar
     ): Long {
         val db = app.database
         val template = db.invoiceTemplateDao().getById(plan.templateId) ?: db.invoiceTemplateDao().getDefault()
@@ -121,7 +178,8 @@ object RecurringInvoices {
         val invoice = Invoice(
             customerId = plan.customerId, templateId = template.id, invoiceDate = today,
             performanceDate = start, performanceEndDate = end,
-            paymentTermsDays = plan.paymentTermsDays, firstDueDate = today.plusDays(plan.paymentTermsDays.toLong()),
+            paymentTermsDays = plan.paymentTermsDays, firstDueDate = DueDates.dueDate(plan, end, today, cal),
+            fixedDueDate = plan.dueRule != de.chc.rechnung.data.DueRule.PAYMENT_TERM,
             status = InvoiceStatus.DRAFT, kleinunternehmerAtIssue = kleinunternehmer,
             discountPercent = plan.discountPercent, taxRelevant = plan.taxRelevant, paymentType = plan.paymentType,
             deliveryAddressEnabled = plan.deliveryAddressEnabled, deliveryName = plan.deliveryName,
@@ -133,7 +191,7 @@ object RecurringInvoices {
             InvoiceLineItem(
                 invoiceId = 0, position = it.position, description = it.description, quantity = it.quantity, unit = it.unit,
                 unitPriceNet = it.unitPriceNet, taxRateType = it.taxRateType, attributeValuesJson = it.attributeValuesJson,
-                sourceProductId = it.sourceProductId
+                sourceProductId = it.sourceProductId, grossPricing = it.grossPricing && !kleinunternehmer
             )
         }
         return app.invoiceRepository.saveDraft(invoice, items)
@@ -146,7 +204,9 @@ object RecurringInvoices {
     /** Creates a plan from an invoice (draft or issued): customer, template, payment, delivery address and all lines. */
     suspend fun createFromInvoice(
         app: RechnungApp, invoiceId: Long, name: String, interval: RecurringInterval, firstStart: LocalDate,
-        monthsMask: Int, endDate: LocalDate?
+        monthsMask: Int, endDate: LocalDate?,
+        dueRule: de.chc.rechnung.data.DueRule = de.chc.rechnung.data.DueRule.DAY_OF_MONTH, dueDay: Int = 1, dueWeekday: Int = 4,
+        paymentTermsDays: Int? = null
     ): Long {
         val db = app.database
         val (inv, items) = app.invoiceRepository.getInvoiceWithLineItems(invoiceId) ?: error("Rechnung nicht gefunden")
@@ -155,7 +215,8 @@ object RecurringInvoices {
                 RecurringInvoice(
                     name = name.trim(), customerId = inv.customerId, templateId = inv.templateId, interval = interval,
                     monthsMask = monthsMask, nextPeriodStart = firstStart.withDayOfMonth(1), endDate = endDate,
-                    paymentTermsDays = inv.paymentTermsDays.coerceAtLeast(0), paymentType = inv.paymentType,
+                    paymentTermsDays = (paymentTermsDays ?: inv.paymentTermsDays).coerceAtLeast(0), paymentType = inv.paymentType,
+                    dueRule = dueRule, dueDay = dueDay, dueWeekday = dueWeekday,
                     discountPercent = inv.discountPercent, taxRelevant = inv.taxRelevant,
                     deliveryAddressEnabled = inv.deliveryAddressEnabled, deliveryName = inv.deliveryName,
                     deliveryStreet = inv.deliveryStreet, deliveryHouseNumber = inv.deliveryHouseNumber,
@@ -163,11 +224,11 @@ object RecurringInvoices {
                     notes = inv.notes, introText = inv.introText, createdFromInvoiceId = inv.id
                 )
             )
-            db.recurringInvoiceDao().upsertLines(items.mapIndexed { i, it ->
+            db.recurringInvoiceDao().upsertLines(items.filter { it.deductsInvoiceId == null }.mapIndexed { i, it ->
                 RecurringInvoiceLine(
                     recurringId = id, position = i, description = it.description, quantity = it.quantity, unit = it.unit,
                     unitPriceNet = it.unitPriceNet, taxRateType = it.taxRateType, attributeValuesJson = it.attributeValuesJson,
-                    sourceProductId = it.sourceProductId
+                    sourceProductId = it.sourceProductId, grossPricing = it.grossPricing
                 )
             })
             ExportLog.record(app, "Wiederkehrende Rechnung eingerichtet", "${name.trim()}, ${interval.label}, ab ${firstStart.format(monthFmt)}")

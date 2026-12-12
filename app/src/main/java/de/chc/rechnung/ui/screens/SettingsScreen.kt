@@ -377,7 +377,35 @@ fun SettingsScreen(
                         Switch(checked = form.pricesIncludeVat, onCheckedChange = { form = form.copy(pricesIncludeVat = it) })
                     }
                 }
+                de.chc.rechnung.ui.components.AlignedCard {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Endpreise (brutto) auf der Rechnung")
+                            Text(
+                                if (form.endPrices) "An: Neue Rechnungen zeigen Bruttopreise. Der Betrag je Position bleibt auf den Cent genau (45,00 € bleibt 45,00 €), die USt wird herausgerechnet und als „darin enthalten“ ausgewiesen. Üblich bei Privatkunden."
+                                else "Aus: Nettopreise, die USt kommt obendrauf. Dabei kann ein Bruttopreis um 1 Cent abweichen (45,00 € wird 45,01 €).",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        Switch(checked = form.endPrices, onCheckedChange = { form = form.copy(endPrices = it) })
+                    }
+                }
             }
+
+            Text("Feiertage", fontWeight = FontWeight.Bold)
+            Text(
+                "Fällt eine Zahlung wiederkehrender Rechnungen auf ein Wochenende oder einen Feiertag, gilt der nächste Werktag. Dafür braucht die App Ihr Bundesland.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            FederalStatePicker(form.federalState) { form = form.copy(federalState = it) }
+            if (form.federalState == "BY") {
+                CheckRow("Mariä Himmelfahrt (15. August) ist bei uns Feiertag", form.holidayMariaeHimmelfahrt) { form = form.copy(holidayMariaeHimmelfahrt = it) }
+                CheckRow("Augsburg (Hohes Friedensfest, 8. August)", form.holidayAugsburg) { form = form.copy(holidayAugsburg = it) }
+            }
+            if (form.federalState == "SN" || form.federalState == "TH") {
+                CheckRow("Fronleichnam ist bei uns Feiertag", form.holidayFronleichnamLocal) { form = form.copy(holidayFronleichnamLocal = it) }
+            }
+            CheckRow("Feiertage nach Kundenadresse (wenn beim Kunden ein Bundesland eingetragen ist)", form.holidaysByCustomer) { form = form.copy(holidaysByCustomer = it) }
 
             de.chc.rechnung.ui.components.AlignedCard {
                 Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -524,5 +552,30 @@ private fun NavCard(title: String, subtitle: String, onClick: () -> Unit) {
             }
             Icon(Icons.Filled.ChevronRight, contentDescription = null)
         }
+    }
+}
+
+/** 734 (C13): federal state of the business, „—“ = not set (only nationwide holidays). */
+@Composable
+internal fun FederalStatePicker(value: String, label: String = "Bundesland Ihres Betriebs", onChange: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        de.chc.rechnung.ui.components.OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("$label: " + (de.chc.rechnung.domain.Holidays.STATES[value] ?: "nicht gewählt"))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text("nicht gewählt (nur bundesweite Feiertage)") }, onClick = { onChange(""); open = false })
+            de.chc.rechnung.domain.Holidays.STATES.forEach { (code, name) ->
+                DropdownMenuItem(text = { Text(name) }, onClick = { onChange(code); open = false })
+            }
+        }
+    }
+}
+
+@Composable
+private fun CheckRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked = checked, onCheckedChange = onChange)
+        Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }
