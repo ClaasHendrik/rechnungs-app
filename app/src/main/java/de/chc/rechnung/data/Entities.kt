@@ -275,7 +275,15 @@ data class Invoice(
     /** 730: the recurring invoice this draft was created from (informational; never changes the invoice). */
     val recurringId: Long? = null,
     /** 731 (D4): intro text of this invoice; null = the default text from the settings. May hold placeholders. */
-    val introText: String? = null
+    val introText: String? = null,
+    /** 732: normal invoice, Abschlagsrechnung or Schlussrechnung. */
+    @ColumnInfo(defaultValue = "'NORMAL'") val invoiceKind: InvoiceKind = InvoiceKind.NORMAL,
+    /** 732: the n of „n. Abschlagsrechnung“, given at issue (numbers within a job never repeat). */
+    val partialNo: Int? = null,
+    /** 732: links the partial invoices of one job and its final invoice – the id of the job's first partial invoice. */
+    val advanceGroupId: Long? = null,
+    /** 732: name of the job („Badsanierung Lindenweg 8“), printed on partial and final invoices. */
+    @ColumnInfo(defaultValue = "''") val advanceLabel: String = ""
 ) {
     val isStornoInvoice: Boolean get() = cancelsInvoiceId != null
 }
@@ -301,7 +309,9 @@ data class InvoiceLineItem(
     @ColumnInfo(defaultValue = "'{}'")
     val attributeValuesJson: String = "{}",
     /** Which Product this line was created from, purely informational (e.g. to re-open it for editing); never used to recompute price/attributes after the fact. Null for a free-form line. */
-    val sourceProductId: Long? = null
+    val sourceProductId: Long? = null,
+    /** 732: on a Schlussrechnung, this negative line deducts the partial invoice with this id (one line per tax rate). */
+    val deductsInvoiceId: Long? = null
 )
 
 /**

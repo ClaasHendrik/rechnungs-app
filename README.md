@@ -7,6 +7,19 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.17 (12.12.2026) — Abschlags- und Schlussrechnungen
+
+- **Art der Rechnung:** Im Rechnungsentwurf wählen Sie „Rechnung“, „Abschlagsrechnung“ oder „Schlussrechnung“.
+  Alle laufen über denselben Nummernkreis wie Ihre übrigen Rechnungen.
+- **Abschlagsrechnung:** Geben Sie dem Vorhaben einen Namen (z. B. „Badsanierung Lindenweg 8“) oder wählen Sie ein
+  laufendes Vorhaben. Den Betrag tragen Sie frei ein – oder lassen ihn mit „Betrag aus Angebot berechnen …“ als
+  Prozentsatz eines Angebots ausrechnen. Die App nummeriert mit: „1. Abschlagsrechnung“, „2. Abschlagsrechnung“ …
+- **Schlussrechnung:** Vorhaben wählen, die gesamte Leistung eintragen und „Abschläge abziehen“ tippen. Jede
+  Abschlagsrechnung wird mit Nummer, Datum, Nettobetrag und Umsatzsteuer abgezogen. Stornierte Abschläge zählen nicht.
+- **Schutz vor Fehlern:** Die App lässt eine Schlussrechnung nur abschließen, wenn alle Abschläge abgezogen sind,
+  kein Entwurf einer Abschlagsrechnung mehr offen ist und das Ergebnis nicht negativ ist.
+- **E-Rechnung:** Abschlagsrechnungen tragen den Code 326 („Teilrechnung“), Schlussrechnungen den normalen Code 380.
+
 ## Neu in 0.9.16 (11.12.2026) — Eigener Einleitungstext, Platzhalter, neue Einheiten
 
 - **Einleitungstext je Rechnung:** In der Rechnung „Eigener Einleitungstext für diese Rechnung“ anhaken und z. B.

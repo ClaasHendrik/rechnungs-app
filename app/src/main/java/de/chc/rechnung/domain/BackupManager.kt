@@ -135,6 +135,7 @@ object BackupManager {
                 put("installmentCount", inv.installmentCount)
                 put("installmentInterval", inv.installmentInterval.name)
                 put("firstDueDate", inv.firstDueDate?.toString())
+                put("invoiceKind", inv.invoiceKind.name); put("partialNo", inv.partialNo); put("advanceGroupId", inv.advanceGroupId); put("advanceLabel", inv.advanceLabel)
                 // The scan itself (attachmentPath) stays on the device: a JSON backup can't carry it.
                 put("lineItems", JSONArray().apply {
                     lineItems.forEach { li ->
@@ -142,7 +143,7 @@ object BackupManager {
                             put("id", li.id); put("position", li.position); put("description", li.description)
                             put("quantity", li.quantity); put("unit", li.unit); put("unitPriceNet", li.unitPriceNet)
                             put("taxRateType", li.taxRateType.name); put("attributeValuesJson", li.attributeValuesJson)
-                            put("sourceProductId", li.sourceProductId)
+                            put("sourceProductId", li.sourceProductId); put("deductsInvoiceId", li.deductsInvoiceId)
                         })
                     }
                 })

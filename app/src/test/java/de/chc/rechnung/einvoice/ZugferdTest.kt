@@ -79,6 +79,16 @@ class ZugferdTest {
         results += "period" to check("period", period)
         val periodXml = ZugferdXml.build(period, ZugferdXml.Extras())
         assertTrue(periodXml.contains("BillingSpecifiedPeriod") && periodXml.contains("20261130") && !periodXml.contains("ActualDeliverySupplyChainEvent"))
+        // 732: Abschlagsrechnung (TypeCode 326) and a Schlussrechnung with negative deduction lines (380), both with VAT.
+        val partial = data(false, listOf(line("Abschlag 30 % von Angebot A-2026-004", 1.0, "pauschal", 3000.0, TaxRateType.STANDARD)), biz = vatBiz)
+            .copy(kind = de.chc.rechnung.data.InvoiceKind.PARTIAL, partialNo = 1, advanceLabel = "TEST Badsanierung")
+        results += "partial" to check("partial", partial)
+        assertTrue(ZugferdXml.build(partial, ZugferdXml.Extras()).contains("<ram:TypeCode>326</ram:TypeCode>"))
+        val final = data(false, listOf(
+            line("Badsanierung gesamt", 1.0, "pauschal", 10000.0, TaxRateType.STANDARD),
+            line("abzüglich 1. Abschlagsrechnung 2026-001 vom 01.10.2026 (netto 3.000,00 €, darin USt 19 %: 570,00 €)", -1.0, "pauschal", 3000.0, TaxRateType.STANDARD)
+        ), biz = vatBiz).copy(kind = de.chc.rechnung.data.InvoiceKind.FINAL, advanceLabel = "TEST Badsanierung")
+        results += "final" to check("final", final)
         // The overall verdict is the last <summary> (after the PDF and the XML part).
         // Pure XML (as shared for public-authority portals), validated on its own.
         val xr = data(false, listOf(line("Brennholz Buche", 4.0, "Ster", 95.0, TaxRateType.REDUCED)), biz = vatBiz)

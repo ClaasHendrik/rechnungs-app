@@ -172,6 +172,12 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     var introText by retain { mutableStateOf<String?>(null) }
     var kleinunternehmerAtIssue by retain { mutableStateOf(true) }
     val lines = retain { mutableStateListOf<EditableLine>() }
+    // 732: Abschlags-/Schlussrechnung; deductions are app-made lines, shown read-only and kept apart from [lines].
+    var invoiceKind by retain { mutableStateOf(de.chc.rechnung.data.InvoiceKind.NORMAL) }
+    var advanceGroupId by retain { mutableStateOf<Long?>(null) }
+    var advanceLabel by retain { mutableStateOf("") }
+    var partialNo by retain { mutableStateOf<Int?>(null) }
+    val deductions = retain { mutableStateListOf<InvoiceLineItem>() }
     var showFinalizeDialog by retain { mutableStateOf(false) }
     var showDeleteDialog by retain { mutableStateOf(false) }
     var showProductPicker by retain { mutableStateOf(false) }
@@ -217,9 +223,15 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 notes = invoice.notes
                 introText = invoice.introText
                 kleinunternehmerAtIssue = invoice.kleinunternehmerAtIssue
+                invoiceKind = invoice.invoiceKind
+                advanceGroupId = invoice.advanceGroupId
+                advanceLabel = invoice.advanceLabel
+                partialNo = invoice.partialNo
+                deductions.clear()
+                deductions.addAll(items.filter { it.deductsInvoiceId != null })
                 lines.clear()
                 val st = app.settingsRepository.settingsFlow.first()
-                lines.addAll(items.map { it.toEditable().let { l -> if (st.pricesIncludeVat) l.asGrossEntry(st.isKleinunternehmer) else l } })
+                lines.addAll(items.filter { it.deductsInvoiceId == null }.map { it.toEditable().let { l -> if (st.pricesIncludeVat) l.asGrossEntry(st.isKleinunternehmer) else l } })
             }
         } else {
             val settings = app.settingsRepository.settingsFlow.first()
@@ -238,8 +250,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     val isEditable = status == InvoiceStatus.DRAFT
 
     val effectiveKleinunternehmer = if (isEditable) businessSettings.isKleinunternehmer else kleinunternehmerAtIssue
-    val totals = remember(lines.toList(), effectiveKleinunternehmer, discountPercent) {
-        TaxCalculator.calculateInvoiceTotals(lines.map { it.toLineItem(0, 0) }, effectiveKleinunternehmer, discountPercent)
+    val totals = remember(lines.toList(), deductions.toList(), effectiveKleinunternehmer, discountPercent) {
+        TaxCalculator.calculateInvoiceTotals(lines.map { it.toLineItem(0, 0) } + deductions, effectiveKleinunternehmer, discountPercent)
     }
 
     suspend fun persistDraft(): Long? {
@@ -264,9 +276,14 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
             deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed),
             notes = notes,
-            introText = introText?.takeIf { it.isNotBlank() }
+            introText = introText?.takeIf { it.isNotBlank() },
+            invoiceKind = invoiceKind,
+            advanceGroupId = advanceGroupId,
+            advanceLabel = advanceLabel.trim()
         )
-        return app.invoiceRepository.saveDraft(invoice, lines.mapIndexed { i, l -> l.toLineItem(0, i) }).also { savedId = it }
+        val items = lines.mapIndexed { i, l -> l.toLineItem(0, i) } +
+            (if (invoiceKind == de.chc.rechnung.data.InvoiceKind.FINAL) deductions.mapIndexed { i, d -> d.copy(id = 0, invoiceId = 0, position = lines.size + i) } else emptyList())
+        return app.invoiceRepository.saveDraft(invoice, items).also { savedId = it }
     }
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && isEditable) {
@@ -315,6 +332,22 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 customerId = id
             }
             TemplatePicker(templates, templateId, enabled = isEditable) { templateId = it }
+            AdvanceSection(
+                customerId = customerId, ownId = savedId, editable = isEditable, kind = invoiceKind, groupId = advanceGroupId,
+                label = advanceLabel, partialNo = partialNo,
+                onKind = { k ->
+                    invoiceKind = k
+                    if (k == de.chc.rechnung.data.InvoiceKind.NORMAL) { advanceGroupId = null; advanceLabel = "" }
+                    if (k != de.chc.rechnung.data.InvoiceKind.FINAL) deductions.clear()
+                    if (k == de.chc.rechnung.data.InvoiceKind.FINAL) advanceGroupId = null
+                },
+                onGroup = { gid, lbl -> advanceGroupId = gid; advanceLabel = lbl; deductions.clear() },
+                onLabel = { advanceLabel = it },
+                onDeduct = { deductions.clear(); deductions.addAll(it) },
+                onOfferLines = { items ->
+                    lines.addAll(items.map { it.toEditable().let { l -> if (businessSettings.pricesIncludeVat) l.asGrossEntry(businessSettings.isKleinunternehmer) else l } })
+                }
+            )
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DatePickerField("Rechnungsdatum", invoiceDate, isEditable, Modifier.weight(1f)) {
@@ -478,6 +511,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 )
             }
 
+            if (deductions.isNotEmpty()) DeductionList(deductions)
             HorizontalDivider()
             TotalsSummary(totals, effectiveKleinunternehmer)
 
@@ -1124,6 +1158,140 @@ private fun IntroTextField(value: String?, defaultText: String, editable: Boolea
                 style = MaterialTheme.typography.bodySmall,
                 color = if (open.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else de.chc.rechnung.ui.theme.AppColors.current.danger
             )
+        }
+    }
+}
+
+/** 732: invoice kind (Rechnung / Abschlagsrechnung / Schlussrechnung) and the job it belongs to. */
+@Composable
+private fun AdvanceSection(
+    customerId: Long?, ownId: Long, editable: Boolean, kind: de.chc.rechnung.data.InvoiceKind, groupId: Long?, label: String, partialNo: Int?,
+    onKind: (de.chc.rechnung.data.InvoiceKind) -> Unit, onGroup: (Long?, String) -> Unit, onLabel: (String) -> Unit,
+    onDeduct: (List<InvoiceLineItem>) -> Unit, onOfferLines: (List<InvoiceLineItem>) -> Unit
+) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    var jobs by remember { mutableStateOf<List<de.chc.rechnung.domain.AdvanceInvoices.Job>>(emptyList()) }
+    var showOffer by remember { mutableStateOf(false) }
+    LaunchedEffect(customerId, kind) {
+        jobs = customerId?.let { de.chc.rechnung.domain.AdvanceInvoices.jobsFor(app.database, it) }.orEmpty()
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Art der Rechnung", style = MaterialTheme.typography.labelLarge)
+        de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.InvoiceKind.entries, kind, { it.label }, onKind, enabled = editable, maxPerRow = 3)
+        if (!editable) {
+            if (kind != de.chc.rechnung.data.InvoiceKind.NORMAL && label.isNotBlank()) Text("Vorhaben: $label")
+            return@Column
+        }
+        when (kind) {
+            de.chc.rechnung.data.InvoiceKind.NORMAL -> Unit
+            de.chc.rechnung.data.InvoiceKind.PARTIAL -> {
+                // Jobs that already have an issued partial invoice and no final invoice yet.
+                val open = jobs.filter { !it.settled && it.issued.isNotEmpty() && it.groupId != ownId }
+                val current = open.firstOrNull { it.groupId == groupId }
+                if (open.isNotEmpty()) SelectField(
+                    label = "Vorhaben",
+                    options = listOf<de.chc.rechnung.domain.AdvanceInvoices.Job?>(null) + open,
+                    selected = current,
+                    optionLabel = { it?.let { j -> "${j.label} (${j.issued.size} bisher)" } ?: "Neues Vorhaben" },
+                    onSelect = { j -> onGroup(j?.groupId, j?.label ?: "") },
+                    placeholder = "Neues Vorhaben",
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (current == null) OutlinedTextField(
+                    value = label, onValueChange = onLabel, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Vorhaben (z. B. „Badsanierung Lindenweg 8“)") }
+                )
+                Text(
+                    "Wird beim Abschließen die ${partialNo ?: current?.nextNo ?: 1}. Abschlagsrechnung zu diesem Vorhaben. " +
+                        "Betrag frei eintragen oder aus einem Angebot berechnen.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                OutlinedButton(onClick = { showOffer = true }, enabled = customerId != null) { Text("Betrag aus Angebot berechnen …") }
+            }
+            de.chc.rechnung.data.InvoiceKind.FINAL -> {
+                val candidates = jobs.filter { !it.settled && it.issued.any { i -> i.status == InvoiceStatus.FINALIZED } }
+                val current = candidates.firstOrNull { it.groupId == groupId }
+                if (candidates.isEmpty()) Text(
+                    "Für diesen Kunden gibt es keine offene Abschlagsrechnung. Eine Schlussrechnung braucht mindestens eine abgeschlossene Abschlagsrechnung.",
+                    color = de.chc.rechnung.ui.theme.AppColors.current.danger, style = MaterialTheme.typography.bodySmall
+                ) else {
+                    SelectField(
+                        label = "Vorhaben, das abgeschlossen wird",
+                        options = candidates, selected = current,
+                        optionLabel = { j -> "${j.label} (${j.issued.count { it.status == InvoiceStatus.FINALIZED }} Abschläge)" },
+                        onSelect = { j -> onGroup(j.groupId, j.label) },
+                        placeholder = "Vorhaben wählen", modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        "Tragen Sie unten die gesamte Leistung ein. Die Abschlagsrechnungen werden danach mit Nummer, Datum, " +
+                            "Nettobetrag und Umsatzsteuer abgezogen.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedButton(enabled = current != null, onClick = {
+                        val job = current ?: return@OutlinedButton
+                        scope.launch { onDeduct(de.chc.rechnung.domain.AdvanceInvoices.deductionLines(app.database, job, 0)) }
+                    }) { Text("Abschläge abziehen") }
+                }
+            }
+        }
+    }
+    if (showOffer && customerId != null) OfferPercentDialog(customerId, onDismiss = { showOffer = false }) { items -> showOffer = false; onOfferLines(items) }
+}
+
+@Composable
+private fun OfferPercentDialog(customerId: Long, onDismiss: () -> Unit, onDone: (List<InvoiceLineItem>) -> Unit) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    var offers by remember { mutableStateOf<List<de.chc.rechnung.data.Offer>?>(null) }
+    var offer by remember { mutableStateOf<de.chc.rechnung.data.Offer?>(null) }
+    var percent by remember { mutableStateOf("30") }
+    LaunchedEffect(customerId) { offers = de.chc.rechnung.domain.AdvanceInvoices.offersFor(app.database, customerId).also { offer = it.firstOrNull() } }
+    val pct = percent.replace(',', '.').toBigDecimalOrNull()?.takeIf { it.signum() > 0 && it <= java.math.BigDecimal(100) }
+    de.chc.rechnung.ui.components.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Betrag aus Angebot") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val list = offers
+                when {
+                    list == null -> CircularProgressIndicator()
+                    list.isEmpty() -> Text("Für diesen Kunden gibt es kein abgeschlossenes Angebot.")
+                    else -> {
+                        SelectField(
+                            label = "Angebot", options = list, selected = offer,
+                            optionLabel = { "${it.offerNumber} vom ${it.offerDate.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))}" },
+                            onSelect = { offer = it }, modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = percent, onValueChange = { percent = it }, label = { Text("Prozent der Angebotssumme") }, singleLine = true,
+                            isError = pct == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            de.chc.rechnung.ui.components.TextButton(enabled = offer != null && pct != null, onClick = {
+                val o = offer ?: return@TextButton; val p = pct ?: return@TextButton
+                scope.launch { onDone(de.chc.rechnung.domain.AdvanceInvoices.linesFromOffer(app.database, o.id, p)) }
+            }) { Text("Übernehmen") }
+        },
+        dismissButton = { de.chc.rechnung.ui.components.TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+    )
+}
+
+/** 732: the deductions of a Schlussrechnung (made by the app, not editable). */
+@Composable
+private fun DeductionList(deductions: List<InvoiceLineItem>) {
+    val eur = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.GERMANY)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Abzüge", style = MaterialTheme.typography.titleSmall)
+        deductions.forEach { d ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(d.description, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                Text(eur.format(d.unitPriceNet * d.quantity), style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }

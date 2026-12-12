@@ -124,3 +124,8 @@ enum class OfferStatus(val label: String) {
     ABGELEHNT("Abgelehnt"),
     ABGELAUFEN("Abgelaufen")
 }
+
+/** 732: kind of invoice – a normal one, an Abschlagsrechnung (partial) or the Schlussrechnung (final) of a job. */
+enum class InvoiceKind(val label: String) {
+    NORMAL("Rechnung"), PARTIAL("Abschlagsrechnung"), FINAL("Schlussrechnung")
+}

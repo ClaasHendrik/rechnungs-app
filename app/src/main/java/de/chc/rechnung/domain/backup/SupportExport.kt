@@ -99,6 +99,8 @@ object SupportExport {
         runCatching { db.execSQL("UPDATE recurring_invoices SET name = 'Wiederkehrend ' || id") }
         // 731: own intro texts can name an object or an occasion.
         for (t in listOf("invoices", "recurring_invoices")) runCatching { db.execSQL("UPDATE $t SET introText = CASE WHEN introText IS NULL THEN NULL ELSE '(Text entfernt)' END") }
+        // 732: the job label may name a site or a customer ("Badsanierung Müller").
+        runCatching { db.execSQL("UPDATE invoices SET advanceLabel = CASE WHEN advanceLabel = '' THEN '' ELSE 'Vorhaben ' || COALESCE(advanceGroupId, id) END") }
         // A line linked to a product gets the product's name (kept anyway); a free line becomes "Position n".
         for (t in listOf("invoice_line_items", "order_line_items", "offer_line_items", "recurring_invoice_lines")) runCatching {
             db.execSQL(

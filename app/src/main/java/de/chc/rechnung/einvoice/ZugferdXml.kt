@@ -104,7 +104,7 @@ object ZugferdXml {
         // --- document header
         t("<rsm:ExchangedDocument>")
         t("<ram:ID>${esc(data.invoiceNumberOrDraftLabel)}</ram:ID>")
-        t("<ram:TypeCode>${if (data.isStorno) "384" else "380"}</ram:TypeCode>")
+        t("<ram:TypeCode>${when { data.isStorno -> "384"; data.kind == de.chc.rechnung.data.InvoiceKind.PARTIAL -> "326"; else -> "380" }}</ram:TypeCode>")
         t("<ram:IssueDateTime><udt:DateTimeString format=\"102\">${date(data.invoiceDate)}</udt:DateTimeString></ram:IssueDateTime>")
         if (ku) t("<ram:IncludedNote><ram:Content>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</ram:Content><ram:SubjectCode>REG</ram:SubjectCode></ram:IncludedNote>")
         if (data.isStorno) t("<ram:IncludedNote><ram:Content>${esc("Stornorechnung zu Rechnung ${data.stornoOfNumber}")}</ram:Content></ram:IncludedNote>")

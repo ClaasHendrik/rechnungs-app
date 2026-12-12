@@ -160,6 +160,10 @@ interface InvoiceDao {
     @Query("SELECT * FROM invoices WHERE cancelsInvoiceId = :invoiceId LIMIT 1")
     suspend fun getStornoFor(invoiceId: Long): Invoice?
 
+    /** 732: every invoice of one customer (for Abschlags-/Schlussrechnungen). */
+    @Query("SELECT * FROM invoices WHERE customerId = :customerId ORDER BY id")
+    suspend fun getAllForCustomer(customerId: Long): List<Invoice>
+
     @Query("SELECT COUNT(*) FROM invoices WHERE customerId = :customerId")
     suspend fun countForCustomer(customerId: Long): Int
 

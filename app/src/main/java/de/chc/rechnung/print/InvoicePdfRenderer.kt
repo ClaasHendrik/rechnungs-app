@@ -68,16 +68,25 @@ data class InvoiceRenderData(
     /** 730: last day of the Leistungszeitraum; null = single Leistungsdatum. */
     val performanceEndDate: java.time.LocalDate? = null,
     /** 731 (D4): this invoice's own intro text (with placeholders); null = the default text from the settings. */
-    val introText: String? = null
+    val introText: String? = null,
+    /** 732: Abschlags-/Schlussrechnung, the n of a partial invoice, and the job's name. */
+    val kind: de.chc.rechnung.data.InvoiceKind = de.chc.rechnung.data.InvoiceKind.NORMAL,
+    val partialNo: Int? = null,
+    val advanceLabel: String = ""
 ) {
     val isStorno: Boolean get() = stornoOfNumber != null
     /** Document title: "Rechnung", "Stornorechnung" or, for drafts, "Rechnungsentwurf". */
-    val title: String get() = when { isDraft -> "Rechnungsentwurf"; isStorno -> "Stornorechnung"; else -> "Rechnung" }
+    val title: String get() = when { isDraft -> "Rechnungsentwurf"; isStorno -> "Stornorechnung"; else -> de.chc.rechnung.domain.AdvanceInvoices.title(kind, partialNo) }
+    /** 732: headline of a draft, naming its kind. */
+    val draftHeadline: String get() = when (kind) {
+        de.chc.rechnung.data.InvoiceKind.NORMAL -> "Rechnungsentwurf – keine gültige Rechnung"
+        else -> "Entwurf ${kind.label} – keine gültige Rechnung"
+    }
     /** File name without ".pdf": Rechnung_2027-001, Stornorechnung_2027-004, Entwurf_Maier_2027-01-05. */
     val fileBaseName: String get() = when {
         isDraft -> "Entwurf_" + customer.name.replace(Regex("""[^\p{L}\p{N}]+"""), "_").trim('_').take(30) + "_" + invoiceDate
         isStorno -> "Stornorechnung_$invoiceNumberOrDraftLabel"
-        else -> "Rechnung_$invoiceNumberOrDraftLabel"
+        else -> "${kind.label}_$invoiceNumberOrDraftLabel"
     }
 
     val effectiveFirstDue: java.time.LocalDate get() = firstDueDate ?: invoiceDate.plusDays(paymentTermsDays.toLong())
@@ -367,12 +376,13 @@ object InvoicePdfRenderer {
 
         // Invoice heading + date
         y = maxOf(y + 14f, 88f)
-        canvas.drawTextMm(if (data.isDraft) "Rechnungsentwurf – keine gültige Rechnung" else data.title, left, y, paint(14f, bold = true))
+        canvas.drawTextMm(if (data.isDraft) data.draftHeadline else data.title, left, y, paint(14f, bold = true))
         canvas.drawTextMmAligned("Datum: ${data.invoiceDate.format(dateFmt)}", right, y, text, HAlign.RIGHT)
         y += 6.5f
         canvas.drawTextMm(if (data.isDraft) "Rechnungsnr.: wird beim Abschluss vergeben" else "Rechnungsnr.: ${data.invoiceNumberOrDraftLabel}", left, y, text)
         data.customerNumber?.let { canvas.drawTextMmAligned("Kundennr.: $it", right, y, text, HAlign.RIGHT) }
         if (data.isStorno) { y += 6f; canvas.drawTextMm(stornoLine(data), left, y, text) }
+        advanceLine(data)?.let { y += 6f; canvas.drawTextMm(it, left, y, text) }
         y += 11f
         if (!data.isStorno) introTextFor(data)?.let { intro ->
             wrapLines(intro, text, right - left).forEach { canvas.drawTextMm(it, left, y, text); y += 5.2f }
@@ -538,7 +548,7 @@ object InvoicePdfRenderer {
         yMm = maxOf(yMm, ryMm) + 12f
 
         canvas.drawTextMm(
-            if (data.isDraft) "Rechnungsentwurf – keine gültige Rechnung" else "${data.title} ${data.invoiceNumberOrDraftLabel}",
+            if (data.isDraft) data.draftHeadline else "${data.title} ${data.invoiceNumberOrDraftLabel}",
             marginMm, yMm, paint(15f, bold = true)
         )
         yMm += 8f
@@ -547,6 +557,7 @@ object InvoicePdfRenderer {
         canvas.drawTextMm("Rechnungsdatum: ${data.invoiceDate.format(dateFmt)}", marginMm, yMm, textPaint)
         yMm += 5f
         canvas.drawTextMm((if (data.performanceEndDate != null) "Leistungszeitraum: " else "Leistungsdatum: ") + performanceText(data), marginMm, yMm, textPaint)
+        advanceLine(data)?.let { yMm += 5f; canvas.drawTextMm(it, marginMm, yMm, textPaint) }
         yMm += 10f
         // 731: this layout never printed the default intro text; it prints an invoice's own one (D4).
         if (!data.isStorno && data.introText != null) introTextFor(data)?.let { intro ->
@@ -807,6 +818,10 @@ object InvoicePdfRenderer {
         if (totals.discountPercent <= 0) return null
         return "Rabatt (${totals.discountPercent}%): -${eurFmt.format(totals.discountAmount)}"
     }
+
+    /** 732: „Vorhaben: Badsanierung Lindenweg 8“ on partial and final invoices. */
+    internal fun advanceLine(data: InvoiceRenderData): String? =
+        if (data.kind == de.chc.rechnung.data.InvoiceKind.NORMAL || data.isStorno || data.advanceLabel.isBlank()) null else "Vorhaben: ${data.advanceLabel}"
 
     /** 731: placeholders ({Monat}, {von}, …) filled from the invoice. */
     internal fun placeholders(text: String, data: InvoiceRenderData): String = de.chc.rechnung.domain.TextPlaceholders.fill(

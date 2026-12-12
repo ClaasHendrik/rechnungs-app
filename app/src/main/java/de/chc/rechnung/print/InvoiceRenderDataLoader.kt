@@ -37,6 +37,7 @@ object InvoiceRenderDataLoader {
             performanceDate = invoice.performanceDate,
             performanceEndDate = invoice.performanceEndDate,
             introText = invoice.introText,
+            kind = invoice.invoiceKind, partialNo = invoice.partialNo, advanceLabel = invoice.advanceLabel,
             paymentTermsDays = invoice.paymentTermsDays,
             customer = customer,
             lineItems = withItems.lineItems,

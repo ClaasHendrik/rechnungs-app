@@ -91,6 +91,9 @@ class InvoiceRepository(
             // 731: never issue an invoice with a placeholder the app cannot fill (e.g. "{Objekt}").
             val open = TextPlaceholders.unfilled((current.introText ?: settings.introText) + "\n" + settings.closingText)
             if (open.isNotEmpty()) error("Bitte im Einleitungs- oder Schlusstext noch ersetzen: ${open.joinToString(", ")}")
+            // 732: Abschlags-/Schlussrechnung rules (job named, all partial invoices deducted, …).
+            AdvanceInvoices.problem(db, current, db.invoiceLineItemDao().getForInvoice(invoiceId), settings.isKleinunternehmer)?.let { error(it) }
+            val advanceJob = current.advanceGroupId?.let { AdvanceInvoices.job(db, current.customerId, it) }
             val fmt = NumberFormats.invoice(settings)
             val (seq, number) = NumberFormats.firstFree(fmt, year,
                 NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
@@ -110,6 +113,9 @@ class InvoiceRepository(
                 firstDueDate = if (current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS) today else current.firstDueDate?.plusDays(shift),
                 status = InvoiceStatus.FINALIZED,
                 kleinunternehmerAtIssue = settings.isKleinunternehmer,
+                // 732: a partial invoice gets its number within the job; the first one starts the job.
+                partialNo = if (current.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL) (advanceJob?.nextNo ?: 1) else null,
+                advanceGroupId = if (current.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL) (current.advanceGroupId ?: current.id) else current.advanceGroupId,
                 // H1 (pre-launch audit): freeze recipient/issuer data so a reprint stays
                 // reproducible even if the customer record or business settings change later.
                 customerSnapshotJson = customer?.let { de.chc.rechnung.print.InvoiceSnapshots.encodeCustomer(it) },
@@ -187,6 +193,8 @@ class InvoiceRepository(
                 performanceDate = original.performanceDate ?: original.invoiceDate,
                 // 730: the storno names the same Leistungszeitraum (performanceEndDate is copied); it is no recurring draft.
                 recurringId = null,
+                // 732: a Stornorechnung is never part of a job (the cancelled partial/final invoice keeps its place).
+                invoiceKind = de.chc.rechnung.data.InvoiceKind.NORMAL, partialNo = null, advanceGroupId = null,
                 firstDueDate = today,
                 installmentCount = 1,
                 // 727: written as a draft first, so its lines can be added; the GoBD triggers freeze it right after.
@@ -288,10 +296,14 @@ class InvoiceRepository(
             numberSeries = "", customerNumber = null, cancelsInvoiceId = null,
             customerSnapshotJson = null, issuerSnapshotJson = null, attributeSnapshotJson = null,
             issuedPdfSha256 = null, issuedXmlSha256 = null, issuedEInvoice = false,
-            performanceEndDate = null, recurringId = null
+            performanceEndDate = null, recurringId = null,
+            // 732: a copied Abschlagsrechnung is the next one of the same job; a copied Schlussrechnung becomes a normal invoice.
+            invoiceKind = if (source.invoice.invoiceKind == de.chc.rechnung.data.InvoiceKind.FINAL || source.invoice.isStornoInvoice) de.chc.rechnung.data.InvoiceKind.NORMAL else source.invoice.invoiceKind,
+            partialNo = null,
+            advanceGroupId = if (source.invoice.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL && !source.invoice.isStornoInvoice) (source.invoice.advanceGroupId ?: source.invoice.id) else null
         )
         // A Stornorechnung has negative quantities; its copy is meant as a normal invoice again.
-        val copiedLines = source.lineItems.map { it.copy(id = 0, invoiceId = 0, quantity = if (source.invoice.isStornoInvoice) -it.quantity else it.quantity) }
+        val copiedLines = source.lineItems.filter { it.deductsInvoiceId == null }.map { it.copy(id = 0, invoiceId = 0, quantity = if (source.invoice.isStornoInvoice) -it.quantity else it.quantity) }
         return saveDraft(draft, copiedLines)
     }
 }

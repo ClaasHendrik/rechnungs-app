@@ -22,8 +22,8 @@ android {
         targetSdk = 36
         // versionCode: +1 for every build handed over (the old MAJOR*10000 formula was dropped), +1 per build
         // within a round (every build gets its own number - see CLAUDE.md).
-        versionCode = 731
-        versionName = "0.9.16"
+        versionCode = 732
+        versionName = "0.9.17"
 
         vectorDrawables {
             useSupportLibrary = true

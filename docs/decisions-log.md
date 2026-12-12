@@ -1926,7 +1926,40 @@ his holiday. "Go" for everything not touched by those four — this build is the
 - **Schema 30** (`MIGRATION_29_30`): `invoices.introText TEXT`, `recurring_invoices.introText TEXT`. Support copy
   replaces own intro texts with „(Text entfernt)“; readable JSON includes them.
 - Not done in this round (needs Claas): X1 exemption note (wording = legal text), partial/final invoices (design
-  questions), Verfahrensdokumentation (idea).- **Full suite on 731:** 275 tests, 2 failed: R095Begleitend (known focus flake, passes on rerun) and R096Datenschutz
+  questions), Verfahrensdokumentation (idea).
+- **Full suite on 731:** 275 tests, 2 failed: R095Begleitend (known focus flake, passes on rerun) and R096Datenschutz
   (passes alone; in the full run the tap on „Kontaktdaten löschen“ opened no dialog). R096 now taps once more if no
   dialog appears within 5 s; all three R096 classes pass. App unchanged. Not tested on a device.
+
+## 12.12.2026 — Build 732 (0.9.17): Abschlags- und Schlussrechnungen (P2 Handwerk H1) — schema 31
+
+Claas 12.12.: (1) partial invoices are entered freely like any invoice, plus an optional "amount from offer";
+(2) yes, the final invoice deducts all partial invoices automatically; (3) advance payments made without an invoice
+are left out; (4) same number range as every other invoice. (Asked whether a separate range is common: my assessment, not researched — uncommon
+for micro businesses; legally allowed as long as numbers stay unique.)
+- **Data (schema 31, `MIGRATION_30_31`):** `invoices.invoiceKind` (TEXT, NORMAL/PARTIAL/FINAL, default NORMAL),
+  `partialNo` (n. Abschlagsrechnung, set at finalize), `advanceGroupId` (the job = id of its first partial invoice),
+  `advanceLabel` (job name, required for partial/final); `invoice_line_items.deductsInvoiceId`. All frozen once issued
+  (GoBD trigger column lists).
+- **Design choice: deductions are ordinary line items** with quantity −1 and a positive net price, one per partial
+  invoice and tax rate, text „abzüglich n. Abschlagsrechnung NR vom TT.MM.JJJJ (netto X, darin USt 19 %: Y)“ (§ 14
+  Abs. 5 Satz 2 UStG; no VAT detail under § 19). So totals, VAT, payments, DATEV export and the e-invoice need no
+  special case. Quantity carries the sign because EN 16931 BR-27 forbids negative unit prices (Mustang caught this;
+  same pattern as storno invoices). The editor shows them read-only under „Abzüge“; „Abschläge abziehen“ recalculates.
+- **`domain/AdvanceInvoices`:** `jobsFor`/`job`, `deductionLines`, `problem` (finalize refuses: partial without job
+  name or for a settled job; final without job, with stale/missing deductions, with an open draft partial of the job,
+  with a discount — it would shrink the deductions too —, or with a negative total; deductions on any other kind),
+  `linesFromOffer` (percent of an issued offer's net sum, one line per tax rate, rounded to cents), `title`.
+- **Numbering within a job** never repeats: a cancelled partial invoice keeps its number and is not deducted.
+  Storno invoice = NORMAL. Duplicate: partial stays in its job (new number at finalize); final becomes a normal draft
+  without deductions. Cancelling the final invoice reopens the job.
+- **Print:** title „n. Abschlagsrechnung“ / „Schlussrechnung“, draft headline, file name `<Art>_<Nummer>`, line
+  „Vorhaben: …“ in full and form layouts. **Gap:** the overlay (pre-printed paper) layout has no title/intro field,
+  so it prints neither the kind nor the job — flag if a Handwerk package uses overlays.
+- **E-invoice:** TypeCode 326 (partial invoice) for PARTIAL, 380 for FINAL; both scenarios validated with Mustang.
+  Not checked against a real recipient's system (e.g. an authority portal's view of 326).
+- **Backup/support:** readable JSON carries the new fields; support copy replaces job names with „Vorhaben <id>“.
+- **Gaps / not done:** advance payments without an invoice (decided: out). Switching from Kleinunternehmer to regular
+  taxation in the middle of a job is not handled specially (the deduction then carries the partial invoice's 0 VAT
+  as issued) — rare, flag for Jens/DATEV round. No editor tests for the offer dialog beyond the domain test.
 

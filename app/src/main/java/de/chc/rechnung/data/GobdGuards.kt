@@ -37,10 +37,10 @@ object GobdGuards {
         "deliveryStreet", "deliveryHouseNumber", "deliveryPostalCode", "deliveryCity", "notes", "isImported",
         "importedGrossTotal", "paymentType", "installmentCount", "installmentInterval", "paymentTerms", "firstDueDate",
         "invoiceYear", "invoiceSeq", "numberSeries", "customerNumber", "cancelsInvoiceId", "customerSnapshotJson",
-        "issuerSnapshotJson", "attributeSnapshotJson", "performanceEndDate", "introText"
+        "issuerSnapshotJson", "attributeSnapshotJson", "performanceEndDate", "introText", "invoiceKind", "partialNo", "advanceGroupId", "advanceLabel"
     )
 
-    private val LINE_COLUMNS = listOf("invoiceId", "position", "description", "quantity", "unit", "unitPriceNet", "taxRateType", "attributeValuesJson")
+    private val LINE_COLUMNS = listOf("invoiceId", "position", "description", "quantity", "unit", "unitPriceNet", "taxRateType", "attributeValuesJson", "deductsInvoiceId")
 
     private const val ABORT = "SELECT RAISE(ABORT, '$MESSAGE');"
     private const val PARENT_ISSUED = "(SELECT 1 FROM invoices i WHERE i.id = %s AND i.status <> 'DRAFT' AND i.isImported = 0)"
@@ -122,6 +122,17 @@ val MIGRATION_29_30 = object : Migration(29, 30) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE `invoices` ADD COLUMN `introText` TEXT")
         db.execSQL("ALTER TABLE `recurring_invoices` ADD COLUMN `introText` TEXT")
+    }
+}
+
+/** 732: Abschlags- und Schlussrechnungen. */
+val MIGRATION_30_31 = object : Migration(30, 31) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `invoiceKind` TEXT NOT NULL DEFAULT 'NORMAL'")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `partialNo` INTEGER")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `advanceGroupId` INTEGER")
+        db.execSQL("ALTER TABLE `invoices` ADD COLUMN `advanceLabel` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `invoice_line_items` ADD COLUMN `deductsInvoiceId` INTEGER")
     }
 }
 
