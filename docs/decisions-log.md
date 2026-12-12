@@ -1968,3 +1968,16 @@ for micro businesses; legally allowed as long as numbers stay unique.)
   as § 14 Abs. 5 S. 2 UStG reads) recommended over the built A; partial invoices hidden unless switched on (user
   setting / package); title row on the pre-printed-paper layout. UStAE 14.8 only partly verified (Abs. 1–4 verbatim,
   rest from a summary); "vereinnahmte" (received) vs. issued partials = question for Jens.
+
+## 12.12.2026 — Decisions on partial/final invoices; open-questions list
+
+- **Partial/final invoices are hidden unless switched on:** by a user setting in Optionen, or by an industry package
+  (Claas: both, as proposed).
+- **Final invoice:** layout B (full job + full VAT, partial invoices deducted below the totals). Whether the partials
+  are listed one per line or summed into one is a **choice per final invoice** (Claas). Default: one per line.
+- **Industry adaptation (big 4, #3):** presets + hiding, „Alle Funktionen zeigen“ as a user setting (Claas: fine).
+- **Package mechanism (big 4, #2):** stays open in the big 4. **Jens briefing:** wait; more questions will come.
+- Example invoices (TEST data) for Claas: https://claude.ai/artifact/79yDtnqKBLQD1yMPTHZ1Ec
+- New: `docs/open-questions.md`, a running list of open questions with my view, grouped by who answers.
+- Found while making the examples: an Abschlagsrechnung must show the *expected* service date or period (UStAE 14.8
+  Abs. 4, verified verbatim); 732 prints it under the plain „Leistungsdatum“ label. Planned for 733.
