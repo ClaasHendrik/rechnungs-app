@@ -2040,3 +2040,20 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
   Switzerland later as their own packages (VAT, holidays, legal texts).
 - **Packages are free (decided).** Slide 11 of the Jens deck („Kostenlose Startpakete“) stays as it is.
 
+## 12.12.2026 — Big 4, round 2 (Claas)
+
+- **C18 (decided):** the "package out of date" warning has both triggers: (a) an app update brings a newer package
+  version, (b) the package Stand is older than the current calendar year. Shown on the Startseite and the package
+  screen until the user updates.
+- **One package per business (decided):** before choosing, users may preview as many packages as they like in the
+  standard interface. Once they decide on their industry, only that package applies (documents, training material,
+  texts) and, if trade adaptation goes ahead, the interface follows that industry's standards. Mixed businesses pick
+  one and add their other items by hand. Switching later stays possible (issued invoices unchanged).
+- **734 defaults (agreed):** holidays by the company's federal state, „Feiertage nach Kundenadresse“ as a setting;
+  „2. Donnerstag im Monat“ (and „letzter Freitag“) now, „alle 2 Wochen“ later; past due dates create their drafts at
+  once and the confirm dialog says so.
+- **P4/P7 handover applied** to `claude/sharp-ride-u4hvcl` (commit 48ac589, `git am` of Claas's zip). Its handover
+  update lists main-app requests: U1a (bill at the start of the period, proration, double-billing guard), K1
+  (cash-register question § 146a AO, experts first), K4 (gross prices off by 1 cent → „Endpreise (brutto)“ mode),
+  K2 walk-in customer, K3 card payment, K5 vouchers, K6 multi-visit cards, units „Behandlung“/„Einheit“, X1, H2.
+

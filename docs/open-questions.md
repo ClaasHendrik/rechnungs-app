@@ -48,8 +48,8 @@ Status as found in `decisions-log.md` on 12.12.2026 — items marked *(check)* m
 | C14 | ~~**Market scope for 1.0:**~~ **Decided 12.12.: by country, 1.0 = Germany.** Germany only, or DACH? Affects holidays (AT/CH), packages (German VAT law), legal texts, e-invoice. | C | Germany first; AT/CH later as own packages. PLZ data for AT/CH already ships. |
 | C15 | **„Alle 2 Wochen“ as a billing rhythm** (from C13 Q2) — when? | C | After 734; doesn't fit the month grid. |
 | C16 | ~~**Packages free or paid?**~~ **Decided 12.12.: free.** Deck v2 slide 11 says „Kostenlose Startpakete“ — ties to pricing (A6). | C, J | Decide before Jens sees the deck, or drop the word „Kostenlose“. |
-| C17 | **Big 4 cross-cutting** (rule A, built in, linked decided 12.12.; still open: one or several packages per business): rule A (package proposes, user confirms, experts verify); package = one-time copy or stays linked; built in vs file; one or several packages per business. | C | A: yes · linked with suggestions (after copy) · built in · one main package, a second addable later. |
-| C18 | **„Package out of date“ warning without internet:** trigger = (a) app update brings a newer package version, and/or (b) package Stand older than a cut-off (e.g. after 1 January, when tax rules change). Warning stays until updated. | C | Both; (b) as a fixed rule "new calendar year" since most tax changes start 1.1. Show on Startseite and package screen only, not on every screen. |
+| C17 | ~~**Big 4 cross-cutting**~~ **Decided 12.12.** (one package per business after preview): rule A (package proposes, user confirms, experts verify); package = one-time copy or stays linked; built in vs file; one or several packages per business. | C | A: yes · linked with suggestions (after copy) · built in · one main package, a second addable later. |
+| C18 | ~~**„Package out of date“~~ **Decided 12.12.: both triggers.** warning without internet:** trigger = (a) app update brings a newer package version, and/or (b) package Stand older than a cut-off (e.g. after 1 January, when tax rules change). Warning stays until updated. | C | Both; (b) as a fixed rule "new calendar year" since most tax changes start 1.1. Show on Startseite and package screen only, not on every screen. |
 
 ## D. Industry packages (with the package session)
 
@@ -57,5 +57,9 @@ Status as found in `decisions-log.md` on 12.12.2026 — items marked *(check)* m
 |---|---|---|---|
 | D1 | Which Berufsgruppen get **Abschlags-/Schlussrechnungen** switched on by their package. | C, P | Handwerk/Bau, Garten- und Landschaftsbau; others off (user can switch on). |
 | D2 | Which features each group **hides** (presets + hiding, decided 12.12.). | C, P | One table per package: feature → on/off; „Alle Funktionen zeigen“ always available. |
-| D4 | Apply the P4/P7 handover patch (zip of 11.12.) to the package branch. | C | Yes, as on 10.12. |
+| D4 | ~~Apply the P4/P7~~ **Done 12.12. (48ac589).** Apply the P4/P7 handover patch (zip of 11.12.) to the package branch. | C | Yes, as on 10.12. |
 | D3 | `{Datum}` placeholder is manual — packages should use `{Leistungsdatum}`. | P | Pass on with the next handover. |
+| D5 | **U1a + double-billing guard** (P4/P7 handover): bill at the *start* of the period; prorate a shortened last period; never create a second draft for a period that already has one (backup restore, second device). | C | Guard is a must before 734's catch-up (past drafts at once). Start-of-period ties to C13 (due 1st of month). |
+| D6 | **K4: gross prices off by 1 cent** (45,00 € brutto prints 45,01 €). Mode „Endpreise (brutto)“. | C, J | Real bug for private-customer trades; fix soon, Jens confirms it is allowed. |
+| D7 | **K1: is the app a cash register** (§ 146a AO, KassenSichV, TSE) because it records cash payments? | J, L | Expert answer first; a "yes" would affect the whole app. Put on the Jens list. |
+| D8 | K2 walk-in customer, K3 card payment, K5 vouchers, K6 multi-visit cards, units „Behandlung“/„Einheit“, H2 note per invoice. | C | Batch for P4/P7 after the package engine. |
