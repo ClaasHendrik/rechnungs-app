@@ -2017,3 +2017,8 @@ for micro businesses; legally allowed as long as numbers stay unique.)
 Claas's review of the edit screen: the season months (Okt–März) read ambiguously (which year?), and the due day inside
 the month should be settable (default first working day, „Genauer Tag“ only shown when chosen). Recorded as C12/C13 in
 `docs/open-questions.md` with options and my view. Not built; may move to a later build.
+- **Decided (Claas, 12.12.): C12 = option C** (mock-up https://claude.ai/artifact/2SZCx9nzbRaM4gNUgzekGs). Wording
+  „Jedes Jahr in diesen Monaten“, presets (Ganzjährig / Winter Okt–März / Sommer Apr–Sep / Eigene), grid ordered from the
+  season's first month, preview „Nächste Entwürfe“ with years. No "ends after n invoices" option: the plan repeats
+  yearly until paused or until the optional last month (month + year, already how the end works in 730). Next build.
+  C13 (due day) still waits for its three questions.
