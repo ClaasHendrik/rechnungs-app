@@ -2023,3 +2023,20 @@ the month should be settable (default first working day, „Genauer Tag“ only 
   yearly until paused or until the optional last month (month + year, already how the end works in 730). Next build.
   C13 (due day): answered 12.12., details in open-questions C13.
 - Decided (Claas, 12.12., provisional): public holidays for due dates are computed offline (Easter rule + own per-state table, no external calendar). The four town-level holidays (Augsburger Friedensfest; Mariä Himmelfahrt in Catholic BY towns; Fronleichnam in parts of SN and TH) become a checkbox shown only for BY/SN/TH, not a town list. See open-questions C13.
+
+## 12.12.2026 — Big 4, round 1: package principles (Claas)
+
+Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcCGifPpFu
+- **Rule A (decided):** every VAT rate and legal text a package brings is a suggestion the user confirms at setup,
+  labelled „von Fachleuten geprüft“ / „noch nicht geprüft“. The rate can always be changed afterwards (product, price
+  table, invoice line); only issued invoices are frozen (GoBD). F14 is settled by this rule; Jens's answer only
+  changes its label.
+- **Delivery (decided):** all packages built into the app, fully usable offline (option A). Package files (B) later.
+  Play Store download (C) rejected: Google's Play Core library is not under a permissive licence.
+- **Stays linked (decided, Claas's variant):** a package keeps its id/version; when its material is out of date a
+  warning stays visible until the user has updated it. Open: how the app learns it is out of date without internet
+  (D-8) — see open-questions C18.
+- **Market scope (decided):** limited by country, because federal law dictates content. 1.0 = Germany; Austria and
+  Switzerland later as their own packages (VAT, holidays, legal texts).
+- **Packages are free (decided).** Slide 11 of the Jens deck („Kostenlose Startpakete“) stays as it is.
+
