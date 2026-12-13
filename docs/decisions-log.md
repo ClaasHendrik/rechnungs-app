@@ -2031,7 +2031,7 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
   labelled „von Fachleuten geprüft“ / „noch nicht geprüft“. The rate can always be changed afterwards (product, price
   table, invoice line); only issued invoices are frozen (GoBD). F14 is settled by this rule; Jens's answer only
   changes its label.
-- **Delivery (decided):** all packages built into the app, fully usable offline (option A). Package files (B) later.
+- **Delivery (decided):** all packages built into the app, fully usable offline (option A). Package files (B) dropped too (Claas 13.12.: anything else breaks ease of use) — new package versions arrive only with app updates.
   Play Store download (C) rejected: Google's Play Core library is not under a permissive licence.
 - **Stays linked (decided, Claas's variant):** a package keeps its id/version; when its material is out of date a
   warning stays visible until the user has updated it. Open: how the app learns it is out of date without internet
@@ -2085,3 +2085,10 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
 - **Trigger fix found by the 734 suite:** `ChangeStamps.createTriggers` now only references columns that exist at
   that moment. Before, `MIGRATION_24_25` (users upgrading from schema ≤ 24) created customer triggers naming the new
   `federalState` column, and every customer update in later migration steps would have failed.
+
+## 13.12.2026 — Package delivery: built in only (Claas)
+
+- „Wege in die App“: packages ship **inside the app only** (option A). Package files (B) are dropped as well as the
+  Play Store download (C) — both too complicated for the ease-of-use promise. Consequence: a new package version
+  reaches users only with an app update, so the out-of-date warning (C18) works through trigger (a) app update and
+  (b) new calendar year; there is no import screen to build.
