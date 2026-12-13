@@ -2092,3 +2092,14 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
   Play Store download (C) — both too complicated for the ease-of-use promise. Consequence: a new package version
   reaches users only with an app update, so the out-of-date warning (C18) works through trigger (a) app update and
   (b) new calendar year; there is no import screen to build.
+
+## 13.12.2026 — `loechner` build variant removed (Claas)
+
+- Steven gets the same `general` build as everyone else; his customers are already in his database. Removed: the
+  `loechner` flavor, `BuildConfig.PRESET`, `PresetCustomers` (loader + its call at start) and its test — that test
+  also held an address-like sample without the TEST prefix, which goes with it. `.gitignore` keeps the kunden.csv
+  entry as a safety net. Task and APK names unchanged (`general` stays as the single flavor).
+- **Updates keep his data** because `applicationId` (`de.chc.rechnung`) is unchanged and the data lives in the app's
+  database, not in the build. Two conditions: the APK is signed with the **same release key** as his installed
+  version, and the versionCode is higher. A wrongly signed APK is refused by Android ("App nicht installiert")
+  without touching data — the danger is only uninstalling to get around that, which deletes everything.

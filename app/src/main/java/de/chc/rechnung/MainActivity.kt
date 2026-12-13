@@ -180,7 +180,6 @@ internal fun RechnungAppRoot() {
     LaunchedEffect(Unit) {
         de.chc.rechnung.domain.backup.BackupScheduler.ensureScheduled(app)
         de.chc.rechnung.domain.DefaultTemplates.ensure(app)
-        de.chc.rechnung.domain.PresetCustomers.ensure(app)
         de.chc.rechnung.domain.UnitSeeds.ensureSeeded(app.database)
         de.chc.rechnung.domain.UnitSeeds.addNewDefaults(app.database, app.settingsRepository)
         de.chc.rechnung.domain.PriceMatrixGroups.ensureBrennholz(app.database)

@@ -87,10 +87,9 @@ Two gotchas from building `OrderUiTest.kt` worth not re-learning the hard way:
   in `OrderEditorScreen.kt` (and siblings) saves without closing, which is usually what a test
   actually wants when it needs to keep interacting with the same screen afterward.
 
-## Gradle task names (flavor-aware since the 21.11. `general`/`loechner` split, B1)
+## Gradle task names (flavor-qualified; only `general` since 13.12.2026)
 
 The bare `compileDebugKotlin` / `testDebugUnitTest` task names no longer resolve — use the
 flavor-qualified ones: `./gradlew compileGeneralDebugKotlin`, `./gradlew testGeneralDebugUnitTest`,
-`./gradlew assembleGeneralDebug`. (`assembleDebug` alone still works as an aggregate lifecycle
-task across all flavors.) `general` is the flavor to build/test against unless the task is
-specifically about the `loechner` (Steven-only, real customer data) variant.
+`./gradlew assembleGeneralDebug`. The `loechner` flavor (Steven's preloaded customer list) was removed on
+13.12.2026; `general` is the only flavor.

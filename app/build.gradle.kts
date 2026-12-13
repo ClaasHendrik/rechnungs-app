@@ -30,23 +30,13 @@ android {
         }
     }
 
-    // Keeps Steven's real customer list (a pre-launch audit finding, B1) out of every build
-    // except the one deliberately produced for his own device: the "general" flavor has no
-    // preset assets at all (the file isn't merely unloaded, it's physically absent from the
-    // package), while "loechner" is the only flavor whose source set includes
-    // src/loechner/assets/preset/kunden.csv and whose PRESET flag auto-loads it. Never build
-    // the "loechner" flavor for anyone but Steven - a tester, a demo or a reviewer must only
-    // ever get a "general" build. Same applicationId for both (no suffix), so either one
-    // still updates in place over whatever Steven already has installed.
+    // One flavor only since 13.12.2026: the "loechner" flavor (preloaded customer list for the pilot user) was
+    // removed - everyone, the pilot user included, gets the same "general" build. The flavor itself is kept so
+    // task names (assembleGeneralRelease etc.) and APK names stay unchanged.
     flavorDimensions += "data"
     productFlavors {
         create("general") {
             dimension = "data"
-            buildConfigField("String", "PRESET", "\"\"")
-        }
-        create("loechner") {
-            dimension = "data"
-            buildConfigField("String", "PRESET", "\"loechner\"")
         }
     }
 

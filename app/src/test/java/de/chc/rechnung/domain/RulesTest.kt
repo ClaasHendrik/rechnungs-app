@@ -93,14 +93,4 @@ class RulesTest {
         assertEquals("10001", CustomerNumbers.nextFree(emptyList()))
         assertEquals("10044", CustomerNumbers.nextFree(listOf("10000", "10043", "10002")))
     }
-
-    @Test fun presetCsvIsRead() {
-        val csv = "﻿Kundennummer;Name;Straße;Hausnr.;PLZ;Ort;Unsicher / Hinweis\n10000;Barverkauf;;;;;Sammelkunde\n10001;Schmitt;Breitenstein;3;67466;Breitenstein;\n"
-        val list = PresetCustomers.parse(csv)
-        assertEquals(2, list.size)
-        assertEquals("10001", list[1].customerNumber)
-        assertEquals("3", list[1].houseNumber)
-        assertEquals("Bitte prüfen: Sammelkunde", list[0].notes)
-        assertEquals("", list[1].notes)
-    }
 }

@@ -416,10 +416,6 @@ Zoom, Beispieldaten, Home-Seite, anonymisierte Support-Kopie – Details im `doc
   10000 = „Barverkauf“). Sie ist Pflicht vor dem Abschließen einer Rechnung. Fehlt sie, fragt der
   Abschluss-Dialog direkt danach. Sie wird beim Abschließen auf die Rechnung kopiert und gedruckt.
   Die Suche findet auch Kundennummern.
-- **Kundenliste vorgeladen** (nur im Build für den ersten Nutzer, `BuildConfig.PRESET`): Beim
-  ersten Start nach dem Update werden die 44 Kunden aus `assets/preset/kunden.csv` angelegt
-  (Nummern 10000–10043). Bereits vorhandene Nummern werden übersprungen. Unsichere Einträge
-  haben die Notiz „Bitte prüfen: …“. Die nächste freie Nummer ist dann 10044.
 - **Straße und Hausnummer getrennt** (D36), auch bei Lieferadresse und eigener Firma.
   Vorhandene Einträge werden beim Update automatisch geteilt („Hauptstraße 1a“ → „Hauptstraße“ / „1a“).
 - **Telefon international** (D37): „0123 456789“ wird als „+49 123 456789“ gespeichert
