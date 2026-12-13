@@ -21,6 +21,8 @@ als PDF.
   speichert, und legt die Entwürfe dafür sofort an.
 - **Keine doppelten Rechnungen:** Für einen Zeitraum, den ein Plan schon berechnet hat, entsteht kein zweiter Entwurf.
   Nach dem Wiederherstellen einer Sicherung tragen neue Entwürfe einen Prüfhinweis.
+- **Ein Build für alle (Build 735):** Es gibt keine Sonderfassung mit vorgeladener Kundenliste mehr. Ihre
+  vorhandenen Kunden bleiben beim Update erhalten.
 - **Endpreise (brutto):** Wer Preise inklusive Umsatzsteuer nennt (z. B. 45,00 €), kann unter Einstellungen
   „Endpreise (brutto) auf der Rechnung“ einschalten. Dann steht auf der Rechnung genau dieser Betrag – ohne
   Cent-Abweichung –, darunter „darin netto“ und „darin 19 % USt.“. Standard: aus. Für Kleinunternehmer ohne Wirkung.
