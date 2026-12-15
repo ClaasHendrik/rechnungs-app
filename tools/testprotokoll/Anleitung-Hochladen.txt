@@ -1,0 +1,58 @@
+Kontor Testprotokoll – Anleitung zum Hochladen (STRATO, FileZilla)
+====================================================================
+
+INHALT DES PAKETS
+  testing/            -> dieser Ordner kommt auf Ihren Webspace
+  Tester-Links.txt    -> NUR auf Ihrem Computer aufbewahren, NIE hochladen
+  Anleitung-Hochladen.txt (diese Datei)
+
+
+A) ERSTES HOCHLADEN (einmalig)
+------------------------------
+1. FileZilla öffnen. Server: ssh.strato.de, Protokoll SFTP, Benutzer und Passwort wie im
+   STRATO-Kundenbereich (SFTP/SSH-Zugang). Port 22.
+2. In FileZilla: Server -> "Versteckte Dateien anzeigen erzwingen" einschalten
+   (sonst sehen Sie die Datei .htaccess nicht).
+3. Rechts (Server) in den Ordner Ihrer Website wechseln – dort, wo z. B. index.html Ihrer Seite liegt.
+4. Links (Ihr Computer) den entpackten Ordner "testing" suchen und nach rechts ziehen.
+   Fertig. Der Ordner "daten" entsteht beim ersten Speichern von selbst.
+5. Prüfen:
+   a) https://IHRE-DOMAIN/testing/            -> "Bitte verwenden Sie Ihren persönlichen Link."
+   b) Ihren ADMIN-Link aus Tester-Links.txt   -> Übersicht (noch leer)
+   c) einen Tester-Link öffnen, einen Testfall auf "Nicht getestet" setzen, Speichern
+   d) https://IHRE-DOMAIN/testing/daten/      -> muss "Forbidden"/"Zugriff verweigert" zeigen
+   e) https://IHRE-DOMAIN/testing/codes.php   -> muss ebenfalls gesperrt sein
+   Erscheint beim Speichern "Ordner daten/ konnte nicht angelegt werden": in FileZilla Rechtsklick
+   auf "testing" -> Dateiberechtigungen -> 755. Danach erneut speichern.
+   Den Test-Eintrag aus c) können Sie stehen lassen; er ist in der Übersicht als Ihr Test erkennbar.
+
+Links verschicken: In Tester-Links.txt steht vor jedem Link nur "/testing/?t=...". Setzen Sie Ihre
+Adresse davor, z. B. https://www.ihre-domain.de/testing/?t=07-ABCDEFGHJK. Notieren Sie sich, welche
+Nummer Sie wem gegeben haben – mehr ist nicht nötig. Nicht vergebene Links sind einfach unbenutzt.
+
+
+B) NEUE VERSION DES PROTOKOLLS (bei jedem neuen App-Build)
+---------------------------------------------------------
+Sie bekommen ein Paket "...-Update-...". Darin ist nur der Ordner "testing" OHNE "daten" und OHNE
+"codes.php". Einfach wie oben nach rechts ziehen und bei der Frage "Datei existiert bereits"
+"Überschreiben" wählen (gern "Immer diese Aktion verwenden").
+
+Dabei passiert:
+  - Neue Testfälle kommen dazu (nächste freie Nummer).
+  - Nicht mehr gültige Testfälle stehen unter "Nicht mehr aktiv". Nummern ändern sich nie.
+  - Alle bisherigen Einträge der Tester bleiben erhalten (Ordner "daten" wird nicht angefasst).
+  - Die Links bleiben gleich.
+
+Nicht tun: den Ordner "testing" auf dem Server vorher löschen – damit wären die Ergebnisse weg.
+Zur Sicherheit können Sie den Ordner "daten" vorher nach links (auf Ihren Computer) ziehen.
+
+
+C) ERGEBNISSE ANSEHEN
+---------------------
+Admin-Link öffnen: Übersicht je Testfall und Tester (Punkt = Ergebnis, Sprechblase = Notiz),
+oben Build wählen, "Alle Einträge als CSV" lädt alles für Excel herunter.
+
+
+D) SPÄTER: MEHR TESTER
+----------------------
+Weitere Links gibt es als zusätzliche Datei (codes-2.php). Die vorhandenen Links bleiben gültig.

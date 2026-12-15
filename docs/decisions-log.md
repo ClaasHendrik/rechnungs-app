@@ -2132,3 +2132,26 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
 - Test protocol: hosted on Claas's website (STRATO Hosting Basic, PHP 8.4) in a hidden folder `/testing/`, one tool,
   pre-generated numbered personal links (number + random part, stored hashed), results saved per tester as files,
   admin link with CSV download, noindex + no directory listing, not listed in robots.txt.
+
+
+## 15.12.2026 — Web test protocol built as a "running protocol" (Claas)
+
+- **Claas:** a new protocol version is "just uploaded", keeps every earlier entry alive and only adds cases; old cases
+  can be marked inactive without ever breaking the numbering.
+- **Built:** `tools/testprotokoll/` (see its README). Case ids/numbers are permanent and recorded in the append-only
+  `nummern.txt`; `build.py` refuses to drop or renumber a published case. Retired cases stay as
+  `"active": false, "retired": "<build>"` and show under „Nicht mehr aktiv“.
+- **Storage:** `api.php` appends every save to the tester's log (`daten/tester-<nr>.json`, `.bak` kept before each
+  write, file lock). Result shown = latest entry per (case, build); history visible to the tester and in the CSV.
+- **Updates can't touch results:** `api.php` creates `daten/` and its deny-all `.htaccess` itself, so packages never
+  contain `daten/`; update packages also omit `codes.php` (links stay valid). More testers later = extra
+  `codes-2.php`.
+- **Privacy:** no cookies, no external fonts/scripts (system fonts – avoids sending visitor IPs to Google Fonts);
+  `localStorage` only remembers the Tablet/Telefon choice. Codes are 10 random characters, stored as SHA-256 only.
+- **Content (first version, build 735):** 81 cases. TF 0–68 taken over from the earlier protocol **without
+  re-checking each against 735** (stated in „Vor dem Start“); Steven-specific cases dropped (general-versions rule);
+  new TF 69–80 for builds 725–735 with new tablet + phone screenshots (`guide/Guide735Test.kt`).
+- **Seen while shooting (not fixed, no build):** phone invoice preview title wraps mid-word („Rechnun / g“); month
+  chips „Winter/Sommer/Eigene“ render with much smaller text than „Ganzjährig“; the „Als wiederkehrend einrichten“
+  dialog sometimes stayed on its loading spinner under Robolectric (phone and once tablet) – probably test timing,
+  checked on a real device via TF 69.

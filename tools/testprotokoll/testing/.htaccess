@@ -1,0 +1,10 @@
+# Kontor test protocol: not listed, not indexed.
+Options -Indexes
+DirectoryIndex index.html
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Referrer-Policy "no-referrer"
+</IfModule>
+<FilesMatch "^codes.*\.php$">
+  Require all denied
+</FilesMatch>

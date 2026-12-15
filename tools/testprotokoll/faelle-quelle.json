@@ -1,0 +1,685 @@
+{
+ "title": "Kontor Testprotokoll",
+ "build": "735",
+ "app": "0.9.19",
+ "cases": [
+  {
+   "id": "info-start",
+   "title": "Vor dem Start",
+   "section": "Hinweise",
+   "html": "<p>Willkommen beim Testprotokoll für <b>Kontor</b>. Diese Seite gehört zu Ihrem persönlichen Link – bitte nicht weitergeben.</p>\n<h3>Installation</h3><ol>\n<li>Die APK-Datei von Claas (<b>Version 0.9.19, Build 735</b>) aufs Gerät laden und öffnen. Einmalig erlauben, dass der Browser bzw. die Dateien-App Apps installieren darf (kein Entwicklermodus nötig).</li>\n<li>Ist schon eine Testversion installiert: die neue <b>darüber</b> installieren, <b>nicht</b> deinstallieren (das löscht alle Daten).</li>\n<li>Android 8.0 oder neuer.</li></ol>\n<h3>Nur mit Testdaten arbeiten</h3>\n<p>Bitte für alle Tests Kunden anlegen, deren Name mit <b>„TEST“</b> beginnt (z. B. „TEST Maria Beispiel“). Diese Version ist noch kein fertiges Produkt.</p>\n<h3>So funktioniert dieses Protokoll</h3><ul>\n<li>Links (auf dem Telefon über „Testfälle“) stehen alle Testfälle. Der Punkt davor zeigt Ihr Ergebnis für den aktuellen Build: grün = bestanden, gelb = teilweise, rot = nicht bestanden, grau = nicht getestet.</li>\n<li>Unter jedem Testfall wählen Sie ein Ergebnis, schreiben bei Bedarf eine Notiz und tippen „Speichern“. Sie können jederzeit unterbrechen und später weitermachen.</li>\n<li>Kommt eine neue App-Version, wird dieses Protokoll ergänzt. Ihre bisherigen Einträge bleiben erhalten; Sie sehen sie unter jedem Testfall.</li>\n<li>Testfälle, die nicht mehr gelten, stehen unten unter „Nicht mehr aktiv“. Die Nummern ändern sich nie.</li>\n<li>Sie müssen nicht alles testen. Lieber wenige Testfälle gründlich als viele flüchtig.</li></ul>\n<p class=\"msg\">Hinweis: Die Testfälle TF 1 bis TF 68 stammen aus früheren Versionen und wurden für Build 735 nicht einzeln neu geschrieben. Weicht die App von einem Bild oder Text ab (z. B. startet sie jetzt auf „Home“), ist das kein Fehler – bitte nur melden, wenn etwas nicht funktioniert.</p>"
+  },
+  {
+   "id": "info-aufdemtelefo",
+   "title": "Auf dem Telefon testen",
+   "section": "Hinweise",
+   "html": "<p>Oben „Telefon“ wählen – dann zeigen die Testfälle, wo vorhanden, Bildschirmfotos vom Telefon. Bilder mit dem Hinweis „Tablet-Ansicht“ gibt es noch nicht als Telefon-Foto.</p><p>Auf dem Telefon liegen die Bereiche <b>unten</b> in der Leiste (Home, Rechnungen, Kunden, …); Artikel &amp; Leistungen, Vordrucke und Optionen öffnen Sie über <b>„Mehr“</b>. Wo ein Testfall „links in der Leiste“ sagt, ist auf dem Telefon die untere Leiste bzw. „Mehr“ gemeint.</p>"
+  },
+  {
+   "id": "info-wasgehrtinde",
+   "title": "Was gehört in den Katalog „Artikel & Leistungen“?",
+   "section": "Hinweise",
+   "html": "<p><b>Alles, was Sie regelmäßig auf eine Rechnung schreiben – nicht nur Ihre Waren.</b> Für die App ist eine Lieferung genauso ein Artikel wie ein Ster Buchenholz: z. B. Lieferung (nach Entfernung), Anfahrt, Arbeitsstunde, Aufbau, Entsorgung, Pfand.</p><p><b>Warum?</b> Der Preis steht einmal fest, jede Rechnung ist gleich aufgebaut, nichts wird vergessen. Freie Zeilen bleiben für Einzelfälle und lassen sich mit „Als Artikel speichern“ übernehmen.</p><p><b>Wo?</b> Oben die Preistabellen (z. B. Holzart × Qualität), darunter „Leistungen &amp; Zusatzkosten“. 0,00 € ist rot markiert („Preis noch nicht eingetragen“), außer der Name sagt „frei“ oder „kostenlos“.</p><img src=\"img/R81_01_artikel_leistungen.jpg\" alt=\"Artikel & Leistungen\" />"
+  },
+  {
+   "id": "info-fehlerfeedba",
+   "title": "Fehler/Feedback melden",
+   "section": "Hinweise",
+   "html": "<p><b>Am einfachsten:</b> beim Testfall „Nicht bestanden“ oder „Teilweise“ wählen und in die Notiz schreiben, was passiert ist und was Sie erwartet haben.</p><ul>\n<li><strong>Screenshots sind in dieser Version möglich</strong> — bei\neinem Fehler gerne einen Screenshot machen und mitschicken.</li>\n<li>Bitte dazuschreiben: welcher Testfall/Schritt aus diesem Protokoll,\nwas erwartet wurde, was tatsächlich passiert ist.</li>\n<li>Rückmeldungen bitte an Claas:\n<strong>webmaster@coors-software.com</strong></li>\n</ul>\n<p><b>Neu in 0.9.11:</b> Geht die App unerwartet zu, bietet sie beim nächsten Start „Fehlerbericht teilen“ an. Bitte diesen Bericht mitschicken – er zeigt genau die Stelle im Programm.</p>"
+  },
+  {
+   "id": "info-bekanntelcke",
+   "title": "Bekannte Lücken in dieser Version (keine Fehler, bitte nicht separat melden)",
+   "section": "Hinweise",
+   "html": "<ul><li>„Drucken“ nutzt den normalen Android-Druckdialog; Spaltenbreiten der Positionstabelle sind fest.</li><li>Noch nicht auf einem echten Gerät geprüft: Bedienung mit Bluetooth-Tastatur, der Datensicherungs-Assistent mit jeder Cloud-App.</li><li>E-Rechnung (ZUGFeRD/XRechnung): die Prüfung mit den offiziellen Prüfwerkzeugen steht noch aus. Die Prüfung empfangener E-Rechnungen ist eine Plausibilitätsprüfung, keine formale Validierung.</li><li>DATEV-Dateien sind eine Vorschau, bis ein Steuerberater sie eingelesen hat. Keine Registrierkasse.</li><li>Alte Rechnungen lassen sich nur einzeln erfassen, nicht als Stapel.</li><li>Rechtstexte in der App sind Standardtexte; die rechtliche Prüfung steht noch aus („ENTWURF“).</li><li>Die Screenshots stammen aus einer Testumgebung (Telefon 360 × 740 dp, Tablet 1333 × 800 dp); auf Ihrem Gerät können Abstände und Schriftgrößen leicht abweichen.</li></ul>"
+  },
+  {
+   "id": "tf00",
+   "nr": "TF 0",
+   "title": "Erster Start nach Installation/Update",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p>Beim allerersten Öffnen der App müssen drei Bestätigungen angehakt\nwerden, bevor es weitergeht.</p>\n<figure>\n<img src=\"img/Erststart_01_Bestaetigungen.jpg\"\nalt=\"Erststart: Bestätigungen\" />\n<figcaption aria-hidden=\"true\">Erststart: Bestätigungen</figcaption>\n</figure>\n<p>Alle drei Kästchen anhaken, dann “Weiter” (unten) antippen.</p>\n<figure>\n<img src=\"img/Erststart_02_Weiter.jpg\" alt=\"Erststart: Weiter\" />\n<figcaption aria-hidden=\"true\">Erststart: Weiter</figcaption>\n</figure>\n"
+  },
+  {
+   "id": "tf01",
+   "nr": "TF 1",
+   "title": "Die App kennenlernen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> sich auf der Startseite und in der Navigation\nzurechtfinden.</p>\n<p><strong>1.</strong> Die App öffnet sich auf der Rechnungsliste.</p>\n<figure>\n<img src=\"img/T01_01_app_offen.jpg\" alt=\"App offen\" />\n<figcaption aria-hidden=\"true\">App offen</figcaption>\n</figure>\n<p><strong>2.</strong> Links die Navigationsleiste mit sieben Bereichen:\nRechnungen, Angebote, Aufträge, Kunden, Artikel &amp; Leistungen, Vordrucke,\nOptionen.</p>\n<figure>\n<img src=\"img/T01_02_leiste.jpg\" alt=\"Navigationsleiste\" />\n<figcaption aria-hidden=\"true\">Navigationsleiste</figcaption>\n</figure>\n<p><strong>3.</strong> “Kunden” antippen.</p>\n<figure>\n<img src=\"img/T01_03_kunden.jpg\" alt=\"Kunden-Reiter\" />\n<figcaption aria-hidden=\"true\">Kunden-Reiter</figcaption>\n</figure>\n<p><strong>4.</strong> Das “+”-Symbol oben rechts öffnet einen neuen,\nleeren Kunden.</p>\n<figure>\n<img src=\"img/T01_04_plus.jpg\" alt=\"Neuer Kunde\" />\n<figcaption aria-hidden=\"true\">Neuer Kunde</figcaption>\n</figure>\n<p><strong>5.</strong> Im Feld “Name” tippen — der Cursor blinkt direkt\ndort.</p>\n<figure>\n<img src=\"img/T01_05_name.jpg\" alt=\"Namensfeld\" />\n<figcaption aria-hidden=\"true\">Namensfeld</figcaption>\n</figure>\n<p><strong>7.</strong> Der Pfeil oben links bricht ohne Speichern\nab.</p>\n<figure>\n<img src=\"img/T01_07_zurueck.jpg\" alt=\"Zurück\" />\n<figcaption aria-hidden=\"true\">Zurück</figcaption>\n</figure>\n<p><em>Erwartet:</em> Zurück in der (unveränderten) Kundenliste, kein\nneuer Eintrag.</p>\n"
+  },
+  {
+   "id": "tf02",
+   "nr": "TF 2",
+   "title": "Mit der Tastatur arbeiten (Tablet + Bluetooth-Tastatur)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> die App ist für Tastaturbedienung ausgelegt,\nnicht nur für Touch.</p>\n<p><strong>Enter</strong> springt automatisch ins nächste Feld:</p>\n<figure>\n<img src=\"img/T02_03_enter.jpg\" alt=\"Enter springt weiter\" />\n<figcaption aria-hidden=\"true\">Enter springt weiter</figcaption>\n</figure>\n<p>Beim Scrollen bis “Speichern” zeigt ein dicker <strong>oranger\nRahmen</strong>, welches Feld gerade per Tastatur ausgewählt ist:</p>\n<figure>\n<img src=\"img/T02_06_rahmen.jpg\" alt=\"Oranger Fokus-Rahmen\" />\n<figcaption aria-hidden=\"true\">Oranger Fokus-Rahmen</figcaption>\n</figure>\n<p><em>Weitere Tasten:</em> ↑/↓ zwischen Feldern, in Auswahllisten (z.\nB. “Steuerstatus”) öffnet Enter die Liste, ↓/↑ wählt, Enter bestätigt.\nEsc schließt/geht einen Schritt zurück.</p>\n"
+  },
+  {
+   "id": "tf03",
+   "nr": "TF 3",
+   "title": "Einen neuen Kunden anlegen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> einen vollständigen Testkunden anlegen – und sehen, wie die App bei Fehlendem hilft.</p><p><strong>1.</strong> Kunden-Reiter antippen, dann „+“. Die nächste freie Kundennummer ist schon eingetragen.</p><figure><img src=\"img/T03_03_kundennummer.jpg\" alt=\"Kundennummer vorgeschlagen\" /><figcaption>Kundennummer vorgeschlagen</figcaption></figure><p><strong>2.</strong> Name eingeben – <strong>immer mit „TEST“ beginnen</strong>, solange getestet wird.</p><figure><img src=\"img/T03_04_name.jpg\" alt=\"Name\" /><figcaption>Name</figcaption></figure><p><strong>3.</strong> Nur den Namen eintragen und nach unten scrollen: unter „Speichern“ steht <strong>„Noch offen: Straße, Hausnummer, PLZ, Ort“</strong>, der Knopf wirkt blass.</p><figure><img src=\"img/R95_Entwurf_01_zaehler.jpg\" alt=\"„Noch offen“ unter dem Speichern-Knopf\" /><figcaption>„Noch offen“ unter dem Speichern-Knopf</figcaption></figure><p><strong>4.</strong> Den blassen Knopf trotzdem antippen: nichts wird gespeichert, der Cursor springt ins erste fehlende Feld.</p><p><strong>5.</strong> Straße, Hausnummer, PLZ und Ort eintragen. Gibt es keine Hausnummer (z. B. ein Hof): Häkchen „Keine Hausnummer (gibt es bei dieser Adresse nicht)“. Straße und Nummer dürfen jede Form haben, z. B. „N6“ und „3“.</p><figure><img src=\"img/T03_06_plz_ort.jpg\" alt=\"PLZ und Ort\" /><figcaption>PLZ und Ort</figcaption></figure><p><strong>6.</strong> Telefonnummer eingeben – wird ins internationale Format umgewandelt („0123 456789“ → „+49 123 456789“).</p><figure><img src=\"img/T03_07_telefon.jpg\" alt=\"Telefon\" /><figcaption>Telefon</figcaption></figure><p><strong>7.</strong> Unter „Speichern“ steht jetzt „✓ Datensatz ist vollständig.“ – „Speichern“ antippen.</p><figure><img src=\"img/T03_09_ergebnis.jpg\" alt=\"Ergebnis: der Kunde in der Liste\" /><figcaption>Ergebnis: der Kunde in der Liste</figcaption></figure><p><strong>Erwartet:</strong> der Kunde erscheint in der Liste mit seiner Nummer. Ein Kunde ohne PLZ oder Anschrift lässt sich <strong>nicht</strong> normal speichern – dafür gibt es den Entwurf (TF 45).</p>"
+  },
+  {
+   "id": "tf04",
+   "nr": "TF 4",
+   "title": "Eine Rechnung schreiben (als Entwurf)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> eine Rechnung mit einer Position anlegen, aber\nnoch nicht abschließen.</p>\n<p><strong>1.</strong> Rechnungen-Reiter.</p>\n<figure>\n<img src=\"img/T04_01_rechnungen.jpg\" alt=\"Rechnungen\" />\n<figcaption aria-hidden=\"true\">Rechnungen</figcaption>\n</figure>\n<p><strong>2.</strong> “+”-Symbol für eine neue Rechnung.</p>\n<figure>\n<img src=\"img/T04_02_plus.jpg\" alt=\"Neue Rechnung\" />\n<figcaption aria-hidden=\"true\">Neue Rechnung</figcaption>\n</figure>\n<p><strong>3.</strong> Kundenfeld antippen, Testkunden aus der Liste\nwählen.</p>\n<figure>\n<img src=\"img/T04_03_kunde.jpg\" alt=\"Kunde wählen\" />\n<figcaption aria-hidden=\"true\">Kunde wählen</figcaption>\n</figure>\n<p><strong>4.</strong> Vordruck/Layout bleibt zunächst auf der\nStandardeinstellung.</p>\n<figure>\n<img src=\"img/T04_04_vordruck.jpg\" alt=\"Vordruck\" />\n<figcaption aria-hidden=\"true\">Vordruck</figcaption>\n</figure>\n<p><strong>5.</strong> “Aus Katalog” antippen, um einen Artikel aus der\nPreisliste zu übernehmen.</p>\n<figure>\n<img src=\"img/T04_05_aus_katalog.jpg\" alt=\"Aus Katalog\" />\n<figcaption aria-hidden=\"true\">Aus Katalog</figcaption>\n</figure>\n<p><strong>6.</strong> Artikel aus der Liste wählen.</p>\n<figure>\n<img src=\"img/T04_06_produkt.jpg\" alt=\"Artikel wählen\" />\n<figcaption aria-hidden=\"true\">Artikel wählen</figcaption>\n</figure>\n<p><strong>7.</strong> Menge eintippen — antippen markiert die Vorgabe\n“1”, direktes Tippen ersetzt sie.</p>\n<figure>\n<img src=\"img/T04_07_menge.jpg\" alt=\"Menge\" />\n<figcaption aria-hidden=\"true\">Menge</figcaption>\n</figure>\n<p><strong>8.</strong> Unten erscheinen Gesamtbetrag und Steuerzeile\n(bei Kleinunternehmerregelung: “Steuer: steuerfrei”).</p>\n<figure>\n<img src=\"img/T04_08_gesamt.jpg\" alt=\"Gesamt\" />\n<figcaption aria-hidden=\"true\">Gesamt</figcaption>\n</figure>\n<p><strong>9.</strong> “Entwurf speichern (noch keine Nummer)” — der\nzweite, ausgefüllte Button darunter würde die Rechnung bereits endgültig\nabschließen; hier bewusst noch <strong>nicht</strong> antippen.</p>\n<figure>\n<img src=\"img/T04_09_entwurf_speichern.jpg\" alt=\"Entwurf speichern\" />\n<figcaption aria-hidden=\"true\">Entwurf speichern</figcaption>\n</figure>\n<p><strong>Ergebnis:</strong> die Rechnung erscheint in der Liste, noch\nohne Nummer.</p>\n<figure>\n<img src=\"img/T04_10_ergebnis.jpg\" alt=\"Ergebnis\" />\n<figcaption aria-hidden=\"true\">Ergebnis</figcaption>\n</figure>\n"
+  },
+  {
+   "id": "tf05",
+   "nr": "TF 5",
+   "title": "Rechnung abschließen und als PDF speichern",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> aus dem Entwurf eine gültige, nummerierte\nRechnung machen.</p>\n<p><strong>1.</strong> Den Entwurf in der Liste antippen.</p>\n<figure>\n<img src=\"img/T05_01_entwurf.jpg\" alt=\"Entwurf öffnen\" />\n<figcaption aria-hidden=\"true\">Entwurf öffnen</figcaption>\n</figure>\n<p><strong>2.</strong> Kunde, Menge und Betrag noch einmal prüfen.</p>\n<figure>\n<img src=\"img/T05_02_pruefen.jpg\" alt=\"Prüfen\" />\n<figcaption aria-hidden=\"true\">Prüfen</figcaption>\n</figure>\n<p><strong>3.</strong> “Rechnung abschließen (Nummer vergeben)”\nantippen.</p>\n<figure>\n<img src=\"img/T05_03_abschliessen.jpg\" alt=\"Abschließen\" />\n<figcaption aria-hidden=\"true\">Abschließen</figcaption>\n</figure>\n<p><strong>4.</strong> Bestätigungsdialog mit Nummer und Datum —\n“Abschließen” antippen.</p>\n<figure>\n<img src=\"img/T05_04_dialog.jpg\" alt=\"Dialog\" />\n<figcaption aria-hidden=\"true\">Dialog</figcaption>\n</figure>\n<p><strong>5.</strong> Die Rechnung öffnet sich in der Vorschau. Über\n“⋮” (weitere Aktionen) erreicht man Drucken, Teilen, Stornieren.</p>\n<figure>\n<img src=\"img/T05_05_vorschau_menue.jpg\" alt=\"Vorschau-Menü\" />\n<figcaption aria-hidden=\"true\">Vorschau-Menü</figcaption>\n</figure>\n<p><strong>6.</strong> “Als PDF speichern” legt die Datei in den\nDownloads-Ordner.</p>\n<figure>\n<img src=\"img/T05_06_als_pdf.jpg\" alt=\"Als PDF\" />\n<figcaption aria-hidden=\"true\">Als PDF</figcaption>\n</figure>\n<p><strong>Erwartet:</strong> die Rechnung ist jetzt <strong>nicht mehr\nbearbeitbar oder löschbar</strong> — nur noch über eine Stornorechnung\nrückgängig zu machen (siehe Testfall 7).</p>\n<h3>Zusätzlich testen: Pflichtangaben beim Abschließen</h3><p>Unter Optionen → Betrieb vorübergehend die eigene Steuernummer leeren und eine Rechnung abschließen wollen.</p><p><em>Erwartet:</em> Das Fenster nennt <strong>alle</strong> fehlenden Pflichtangaben auf einmal (nicht nur die erste) und darunter „Noch offen: …“. Die Rechnung bleibt ein Entwurf. Das ist <strong>Absicht</strong> – § 14 Abs. 4 UStG schreibt diese Angaben vor. Danach die Steuernummer wieder eintragen!</p>"
+  },
+  {
+   "id": "tf06",
+   "nr": "TF 6",
+   "title": "Eine Zahlung eintragen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> Zahlungen erfassen und den Status\n(offen/teilweise/bezahlt) beobachten.</p>\n<p><strong>1.</strong> Eine abgeschlossene Rechnung antippen — öffnet\ndirekt in der Vorschau, Status “Offen”.</p>\n<figure>\n<img src=\"img/T06_01_rechnung.jpg\" alt=\"Rechnung\" />\n<figcaption aria-hidden=\"true\">Rechnung</figcaption>\n</figure>\n<p><strong>2.</strong> “+ Zahlung erfassen”.</p>\n<figure>\n<img src=\"img/T06_02_zahlung_erfassen.jpg\" alt=\"Zahlung erfassen\" />\n<figcaption aria-hidden=\"true\">Zahlung erfassen</figcaption>\n</figure>\n<p><strong>3.</strong> Der Dialog zeigt und schlägt den offenen Betrag\nvor.</p>\n<figure>\n<img src=\"img/T06_03_vorschlag.jpg\" alt=\"Vorschlag\" />\n<figcaption aria-hidden=\"true\">Vorschlag</figcaption>\n</figure>\n<p><strong>4.</strong> Hier probeweise nur die Hälfte eintragen (plus\nNotiz “bar”).</p>\n<figure>\n<img src=\"img/T06_04_betrag.jpg\" alt=\"Betrag\" />\n<figcaption aria-hidden=\"true\">Betrag</figcaption>\n</figure>\n<p><strong>5./6.</strong> Nach “Speichern” zeigt die Liste den\nverbleibenden offenen Rest.</p>\n<figure>\n<img src=\"img/T06_05_offen.jpg\" alt=\"Offener Rest\" />\n<figcaption aria-hidden=\"true\">Offener Rest</figcaption>\n</figure>\n<p><strong>7.</strong> Zweite Zahlung: der Rest ist bereits\nvorausgefüllt.</p>\n<figure>\n<img src=\"img/T06_06_rest.jpg\" alt=\"Restbetrag\" />\n<figcaption aria-hidden=\"true\">Restbetrag</figcaption>\n</figure>\n<p>Nach “Speichern”: vollständig bezahlt.</p>\n<figure>\n<img src=\"img/T06_07_bezahlt.jpg\" alt=\"Bezahlt\" />\n<figcaption aria-hidden=\"true\">Bezahlt</figcaption>\n</figure>\n<p><strong>8. Zur Probe:</strong> noch eine weitere Zahlung eintragen\n(z. B. 10 €, obwohl schon alles bezahlt ist) und “Speichern”\nantippen.</p>\n<p><em>Erwartet:</em> Rückfrage “… trotzdem speichern?” statt\nkommentarlos zu übernehmen.</p>\n<figure>\n<img src=\"img/T06_08_zu_viel.jpg\" alt=\"Rückfrage bei zu hohem Betrag\" />\n<figcaption aria-hidden=\"true\">Rückfrage bei zu hohem\nBetrag</figcaption>\n</figure>\n"
+  },
+  {
+   "id": "tf07",
+   "nr": "TF 7",
+   "title": "Rechnung stornieren",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> eine abgeschlossene Rechnung korrigieren, ohne\nsie zu löschen.</p>\n<p><strong>2.</strong> In der Vorschau über “⋮” → “Stornieren …”.</p>\n<figure>\n<img src=\"img/T18_02_stornieren.jpg\" alt=\"Stornieren\" />\n<figcaption aria-hidden=\"true\">Stornieren</figcaption>\n</figure>\n<p><strong>3.</strong> Bestätigungsdialog — “Stornorechnung\nerstellen”.</p>\n<figure>\n<img src=\"img/T18_03_dialog.jpg\" alt=\"Dialog\" />\n<figcaption aria-hidden=\"true\">Dialog</figcaption>\n</figure>\n<p><strong>4.</strong> Es entsteht eine neue Stornorechnung mit eigener\nNummer, die auf die Original-Rechnung verweist und deren Mengen negiert\nzeigt.</p>\n<figure>\n<img src=\"img/T18_04_stornorechnung.jpg\" alt=\"Stornorechnung\" />\n<figcaption aria-hidden=\"true\">Stornorechnung</figcaption>\n</figure>\n<p><strong>5.</strong> In der Liste erscheinen jetzt beide — Original\nund Storno, beide als “storniert” markiert, keine zählt mehr zu offenen\nBeträgen.</p>\n<figure>\n<img src=\"img/T18_05_liste.jpg\" alt=\"Liste\" />\n<figcaption aria-hidden=\"true\">Liste</figcaption>\n</figure>\n<p><strong>Korrektur:</strong> über “Duplizieren” aus der stornierten\nRechnung einen neuen, korrigierten Entwurf erzeugen und erneut\nabschließen.</p>\n"
+  },
+  {
+   "id": "tf08",
+   "nr": "TF 8",
+   "title": "Produkte & Preise",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> die Preisliste (Preistabelle) kennenlernen und\nbearbeiten.</p>\n<p>„Artikel &amp; Leistungen“ zeigt die Preistabelle — eine Zelle antippen und einen\nneuen Preis eintippen, Enter bestätigt direkt (kein separater\nSpeichern-Schritt nötig).</p>\n<figure>\n<img src=\"img/F07_01_preismatrix.jpg\" alt=\"Preistabelle\" />\n<figcaption aria-hidden=\"true\">Preistabelle</figcaption>\n</figure>\n<p>Eine neue, freie Position anlegen und die Einheit per Chip-Auswahl\nfestlegen:</p>\n<figure>\n<img src=\"img/F07_02_einheit_chips.jpg\" alt=\"Einheit per Chips\" />\n<figcaption aria-hidden=\"true\">Einheit per Chips</figcaption>\n</figure>\n<p>In einer Rechnung eine freie Position (nicht aus der Liste) eintragen\n→ “Als Artikel speichern” übernimmt sie in die Preisliste:</p>\n<figure>\n<img src=\"img/F07_04_freie_position.jpg\" alt=\"Als Artikel speichern\" />\n<figcaption aria-hidden=\"true\">Als Artikel speichern</figcaption>\n</figure>\n"
+  },
+  {
+   "id": "tf09",
+   "nr": "TF 9",
+   "title": "Angebot erstellen und in Rechnung umwandeln",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> vor einer Rechnung erst einen Preis\nzusagen.</p>\n<p>Angebote-Reiter → neues Angebot → Kunde, Position wie bei einer\nRechnung:</p>\n<figure>\n<img src=\"img/OFFER_02_entwurf.jpg\" alt=\"Angebot, Entwurf\" />\n<figcaption aria-hidden=\"true\">Angebot, Entwurf</figcaption>\n</figure>\n<p>Nach “Angebot abschließen” ist das Angebot nummeriert (Format\n“AN-JJJJ-NNN”) und gesperrt; “In Rechnung umwandeln” erstellt daraus\neinen neuen Rechnungsentwurf:</p>\n<figure>\n<img src=\"img/OFFER_03_abgeschlossen.jpg\" alt=\"Angebot abgeschlossen\" />\n<figcaption aria-hidden=\"true\">Angebot abgeschlossen</figcaption>\n</figure>\n<p><em>Zur Probe:</em> dasselbe Angebot ein zweites Mal “In Rechnung\numwandeln” — es sollte <strong>keine</strong> zweite Rechnung entstehen,\nsondern dieselbe wieder geöffnet werden.</p>\n"
+  },
+  {
+   "id": "tf10",
+   "nr": "TF 10",
+   "title": "Auftrag erstellen und bestätigen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> eine Bestellung erfassen und sehen, wie daraus\nautomatisch eine Rechnung entsteht.</p>\n<p>Aufträge-Reiter → neuer Auftrag → Kunde, Position:</p>\n<figure>\n<img src=\"img/ORDER_02_entwurf.jpg\" alt=\"Auftrag, Entwurf\" />\n<figcaption aria-hidden=\"true\">Auftrag, Entwurf</figcaption>\n</figure>\n<p>Status “Bestätigt” einschalten — die App legt automatisch einen\nRechnungsentwurf an:</p>\n<figure>\n<img src=\"img/ORDER_03_bestaetigt.jpg\" alt=\"Auftrag bestätigt\" />\n<figcaption aria-hidden=\"true\">Auftrag bestätigt</figcaption>\n</figure>\n<p>“Rechnung öffnen” springt direkt zu diesem neu angelegten\nEntwurf.</p>\n<p><em>Wichtig:</em> Wird der Auftrag danach noch geändert, überträgt\nsich das <strong>nicht</strong> mehr auf die bereits angelegte Rechnung\n— das ist bekannt und so gewollt, kein Fehler.</p>\n"
+  },
+  {
+   "id": "tf11",
+   "nr": "TF 11",
+   "title": "Telefon-Ansicht",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p>Auf einem Telefon (statt Tablet) zeigt die Navigation unten nur vier\nReiter plus “Mehr”:</p>\n<figure>\n<img src=\"img/PHONE_01_mehr.jpg\" alt=\"Mehr-Menü\" />\n<figcaption aria-hidden=\"true\">Mehr-Menü</figcaption>\n</figure>\n<p>“Mehr” öffnet ein Blatt mit den restlichen Bereichen (Artikel &amp; Leistungen,\nVordrucke, Optionen).</p>\n"
+  },
+  {
+   "id": "tf12",
+   "nr": "TF 12",
+   "title": "Datensicherung einrichten",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> die automatische/manuelle Sicherung einrichten\nund verstehen.</p>\n<p>Optionen → Datensicherung zeigt Status, Ziel und Verschlüsselung:</p>\n<figure>\n<img src=\"img/marketing_06_backup.jpg\" alt=\"Datensicherung\" />\n<figcaption aria-hidden=\"true\">Datensicherung</figcaption>\n</figure>\n<p><strong>Ziel wählen</strong> (“Ordner” oder “Einzelne Datei”):\n<strong>Direkt danach öffnet sich automatisch ein\nPasswort-Dialog</strong> — das ist neu in dieser Version.\nVerschlüsselung ist jetzt Standard, sobald ein Ziel gewählt wird, nicht\nmehr ein separater, leicht übersehener Schritt.</p>\n<p><em>Zur Probe:</em> im Passwort-Dialog ein Passwort mit weniger als\n10 Zeichen eingeben — “Festlegen” bleibt deaktiviert (“Mindestens 10\nZeichen.”).</p>\n<p>“Jetzt sichern” führt eine Sicherung sofort aus; “Wiederherstellen”\nlädt eine vorhandene Sicherung zurück (vorher immer eine automatische\nSicherheitskopie des aktuellen Standes, App startet danach neu,\nRechnungszähler geht nie zurück).</p>\n"
+  },
+  {
+   "id": "tf13",
+   "nr": "TF 13",
+   "title": "Alte Rechnung importieren (vor der App geschrieben)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> eine Rechnung erfassen, die es schon vor der\nApp gab.</p>\n<p>Rechnungen → “Alte importieren” → Kunde, Originalnummer, Datum,\nBetrag, Zahlstatus eintragen, optional Foto/PDF des Originals\nanhängen.</p>\n<p><em>Erwartet:</em> erscheint in der Rechnungshistorie und den\noffenen/überfälligen Summen, mit einer eigenen Nummer (“Alt …”), ohne\ndie normale Rechnungsnummerierung zu beeinflussen.</p>\n<p><strong>“Foto aufnehmen” antippen:</strong> die Kamera-App des\nTelefons öffnet sich <strong>direkt</strong>, ohne vorherigen\nBerechtigungsdialog der Rechnungs-App — das ist eine bewusste Änderung\nin dieser Version, kein Fehler, falls kein Berechtigungs-Popup mehr\nerscheint.</p>\n<p><strong>Löschen einer frisch importierten Rechnung (Datum z. B.\ndieses Jahr) versuchen:</strong></p>\n<p><em>Erwartet:</em> zusätzliche Warnung zur gesetzlichen\nAufbewahrungspflicht (8 Jahre) mit einer Checkbox-Bestätigung, bevor\n“Löschen” aktiv wird. Bei einer sehr alten (über 9 Jahre) importierten\nRechnung reicht normales Löschen ohne diese Checkbox.</p>\n"
+  },
+  {
+   "id": "tf14",
+   "nr": "TF 14",
+   "title": "Übungsdaten löschen (nur vor dem echten Betrieb)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> verstehen, wie das Gerät nach dem Testen\nwieder “leer” gemacht wird.</p>\n<p>Optionen → “Übungsdaten löschen” zeigt eine Vorschau der Anzahl zu\nlöschender Datensätze, verlangt eine Bestätigungs-Checkbox, macht vorher\nautomatisch eine Sicherung und löscht dann Rechnungen, Angebote, TEST-Kunden, TEST-Belege und – neu – Artikel, deren Name mit „TEST“ beginnt; echte\nKunden/Rechnungen bleiben unberührt.</p>\n<blockquote>\n<p><strong>Zur Probe nur auf einem Gerät, das danach nicht mehr für\nweitere Tests gebraucht wird:</strong> eine Rechnung an einen\n<strong>nicht</strong> mit “TEST” beginnenden Kunden abschließen, danach\nerneut “Übungsdaten löschen” versuchen. <em>Erwartet:</em> <strong>wird\ndauerhaft verweigert</strong> (“Nicht mehr möglich: Es wurde bereits\neine echte Rechnung abgeschlossen.”), lässt sich <strong>nicht</strong>\nzurücksetzen.</p>\n</blockquote>\n"
+  },
+  {
+   "id": "tf15",
+   "nr": "TF 15",
+   "title": "Kleinunternehmer-Grenze im Blick (neu)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> sehen, wie viel Umsatz in diesem Jahr schon\nzusammengekommen ist – gemessen an der Grenze von 25.000 € für\nKleinunternehmer (§ 19 UStG).</p>\n<ol type=\"1\">\n<li>Optionen → nach unten zu „Steuerliches“. Unter dem\nKleinunternehmer-Schalter steht die Karte mit dem Umsatz des Jahres,\neinem Balken und dem Vorjahr.</li>\n</ol>\n<figure>\n<img src=\"img/T19_02_optionen.jpg\"\nalt=\"Optionen: Kleinunternehmer-Grenze\" />\n<figcaption aria-hidden=\"true\">Optionen:\nKleinunternehmer-Grenze</figcaption>\n</figure>\n<ol start=\"2\" type=\"1\">\n<li>Ab 80 % der Grenze (20.000 €) erscheint die Karte zusätzlich oben in\nder Rechnungsliste. <em>Zum Testen:</em> eine Rechnung an einen\nTEST-Kunden mit großer Menge abschließen (z. B. 192 Ster).</li>\n</ol>\n<figure>\n<img src=\"img/T19_01_liste_hinweis.jpg\"\nalt=\"Rechnungsliste mit Hinweis\" />\n<figcaption aria-hidden=\"true\">Rechnungsliste mit Hinweis</figcaption>\n</figure>\n<p><em>Erwartet:</em> Entwürfe zählen nicht. Eine stornierte Rechnung\nund ihre Stornorechnung heben sich auf. Über 25.000 € steht der Hinweis,\ndass die Regelung im nächsten Jahr voraussichtlich nicht mehr gilt.</p>\n"
+  },
+  {
+   "id": "tf16",
+   "nr": "TF 16",
+   "title": "Zahlung auf dem Telefon (neu)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> prüfen, dass Eingabefenster auf dem Telefon\nfunktionieren. In der Vorversion konnte die App beim Öffnen von „Zahlung\nerfassen“ auf einem Telefon hängen bleiben.</p>\n<ol type=\"1\">\n<li>Auf dem Telefon eine abgeschlossene Rechnung öffnen, nach unten zu\n„Zahlungen“, dann „+ Zahlung erfassen“.</li>\n</ol>\n<figure>\n<img src=\"img/T20_01_telefon_zahlung.jpg\"\nalt=\"Telefon: Zahlung erfassen\" />\n<figcaption aria-hidden=\"true\">Telefon: Zahlung erfassen</figcaption>\n</figure>\n<ol start=\"2\" type=\"1\">\n<li>Das Fenster öffnet sich sofort; Betrag ist vorgeschlagen.\nSpeichern.</li>\n</ol>\n<figure>\n<img src=\"img/T20_02_telefon_dialog.jpg\"\nalt=\"Telefon: Fenster Zahlung erfassen\" />\n<figcaption aria-hidden=\"true\">Telefon: Fenster Zahlung\nerfassen</figcaption>\n</figure>\n<p><em>Erwartet:</em> kein Hängen, alles lesbar. Bitte auch andere\nFenster mit Eingabefeldern auf dem Telefon kurz öffnen (z. B. ⋮ → „Per\nE-Mail senden“).</p>\n"
+  },
+  {
+   "id": "tf17",
+   "nr": "TF 17",
+   "title": "Zahlungsziel: sofort, bar, nach Erhalt, in X Tagen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><b>Ziel:</b> das neue Zahlungsziel prüfen.</p>\n<ol><li>Optionen → „Standard-Zahlungsziel neuer Rechnungen“: Auswahlliste mit <i>In X Tagen</i>, <i>Sofort ohne Abzug</i>, <i>Nach Erhalt der Rechnung</i>, <i>Bar bei Lieferung</i>. Bei „In X Tagen“ lässt sich die Tageszahl komplett löschen und neu eintippen.</li>\n<li>Neue Rechnung: im Bereich „Zahlung“ das Zahlungsziel wählen. Bei allem außer „In X Tagen“ verschwinden Fälligkeitsdatum und Raten; darunter steht, was auf der Rechnung gedruckt wird.</li>\n<li>Je eine Rechnung mit „Sofort“, „Nach Erhalt“ und „Bar bei Lieferung“ abschließen und als PDF ansehen.</li></ol>\n<p><b>Erwartet:</b> Auf der Rechnung steht „Zahlbar sofort ohne Abzug.“, „Zahlbar nach Erhalt der Rechnung ohne Abzug.“ bzw. „Betrag bar erhalten.“ Bei „Bar bei Lieferung“ ist die Rechnung nach dem Abschließen sofort <b>bezahlt</b> (Zahlung automatisch eingetragen).</p>"
+  },
+  {
+   "id": "tf18",
+   "nr": "TF 18",
+   "title": "Preise inklusive Umsatzsteuer (nur ohne Kleinunternehmer)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><b>Ziel:</b> Bruttopreise eingeben. Nur prüfbar, wenn unter Optionen die Kleinunternehmerregelung <b>aus</b> ist – danach bitte wieder einschalten!</p>\n<ol><li>Optionen: Kleinunternehmer aus → neuer Schalter „Preise inklusive Umsatzsteuer eingeben“ (an).</li>\n<li>Neue Rechnung, freie Position: Menge 3, Preis „10,00“. Das Feld heißt „Preis brutto – enthält 19 % USt“.</li></ol>\n<p><b>Erwartet:</b> Gesamt <b>30,00 €</b> (nicht 29,99 €), darin 19 % USt ausgewiesen. Mit Kleinunternehmer an steht beim Preis „ohne USt (§ 19 UStG)“ und statt Steuersatz „Keine Umsatzsteuer – Kleinunternehmer nach § 19 UStG“ – auch in Angeboten und Aufträgen.</p>"
+  },
+  {
+   "id": "tf19",
+   "nr": "TF 19",
+   "title": "Lieferung nach Entfernung statt Lieferart",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><b>Ziel:</b> die neue Preisliste prüfen (Umstellung passiert einmal automatisch beim ersten Start von 705).</p>\n<ol><li>Artikel &amp; Leistungen: Die Preistabelle hat nur noch Holzart × Qualität. Die Preise sind die bisherigen „Abholung“-Preise.</li>\n<li>Darunter vier neue Artikel: „Lieferung bis 10 km (frei)“, „bis 25 km“, „bis 50 km“, „über 50 km“ – Preise eintragen (bis 10 km bleibt 0,00 €).</li>\n<li>Rechnung mit Holz + passender Lieferung als zweite Position schreiben.</li>\n<li>Optionen → Basisdaten: „Lieferarten“ ist verschwunden.</li></ol>\n<p><b>Erwartet:</b> Alte Rechnungen sind unverändert. Neue Rechnungen zeigen Holz und Lieferung als getrennte Positionen.</p>"
+  },
+  {
+   "id": "tf20",
+   "nr": "TF 20",
+   "title": "Vorschau, Drucken, Zoom und weitere Kleinigkeiten",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Im Rechnungsentwurf oben: Schaltfläche mit dem Wort <b>„Vorschau“</b> (statt Auge).</li>\n<li>Abgeschlossene Rechnung: oben Schaltfläche <b>„Drucken“</b>.</li>\n<li>In der Vorschau mit zwei Fingern in die Rechnung zoomen, mit einem Finger verschieben, Doppeltipp = 2,5-fach / zurück. Ebenso beim Foto einer importierten alten Rechnung.</li>\n<li>Kunde bearbeiten: „Steuerlich relevant“ ist weg.</li>\n<li>Optionen: „Dieses Gerät“ ist eine Auswahlliste (Einziges Gerät / Hauptgerät bei mehreren Geräten / Weiteres Gerät B …, siehe TF 44). Eigene USt-IdNr. mit Tippfehler: nur Hinweis, Speichern klappt.</li></ol>\n<p><b>Erwartet:</b> alles wie beschrieben; Zoomen stört das normale Scrollen nicht.</p>"
+  },
+  {
+   "id": "tf21",
+   "nr": "TF 21",
+   "title": "Beispieldaten und Datensicherungs-Prüfung",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Nur auf einem frischen Gerät (keine Kunden, keine Rechnungen, noch nicht im echten Betrieb): Rechnungen zeigt „Beispieldaten zum Ausprobieren laden“. Antippen → 3 TEST-Kunden und 2 Entwürfe. Danach Optionen → „Übungsdaten löschen“ entfernt alles wieder.</li>\n<li>Optionen → Datensicherung → „Jetzt sichern“.</li></ol>\n<p><b>Erwartet:</b> Die Sicherung klappt wie bisher. Neu prüft die App jede Sicherung nach dem Schreiben; eine leere oder unlesbare Sicherung wird als Fehler gemeldet statt still gespeichert.</p>"
+  },
+  {
+   "id": "tf22",
+   "nr": "TF 22",
+   "title": "Optionen: Betrieb und App, Startseite wählen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen öffnen: oben zwei Reiter „Betrieb“ und „App“.</li><li>„App“ → „Startseite“ auf „Rechnungen“ stellen, App schließen und neu öffnen.</li><li>Wieder auf „Home“ zurückstellen.</li></ol><p><b>Erwartet:</b> Firmendaten, Nummern, Zahlungsziel und Preise stehen unter „Betrieb“; Datensicherung, Kontakte, Steuerberater, Rechtliches und Übungsdaten unter „App“. Die App startet mit der gewählten Seite.</p><img src=\"img/ST00_optionen_app.jpg\" alt=\"Optionen, Reiter App\" />"
+  },
+  {
+   "id": "tf23",
+   "nr": "TF 23",
+   "title": "Listen sortieren und filtern",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Rechnungen: die Filter „Offen“, „Überfällig“, „Bezahlt“, „Entwürfe“ … antippen – die Zahl in Klammern stimmt mit der Liste überein.</li><li>Oben das Sortier-Symbol: nach Datum, Nummer, Kunde, Betrag, Offen; auf- oder absteigend.</li><li>Kunden (Name, Nummer, Ort), Angebote und Aufträge (Datum, Kunde), Artikel &amp; Leistungen → „Leistungen &amp; Zusatzkosten“ (Name, Preis) ebenso.</li><li>App schließen und neu öffnen.</li></ol><p><b>Erwartet:</b> Sortierung und Filter wirken sofort und sind nach dem Neustart noch eingestellt.</p><img src=\"img/R80_01_liste_filter.jpg\" alt=\"Rechnungen mit Filtern und Sortier-Symbol\" />"
+  },
+  {
+   "id": "tf24",
+   "nr": "TF 24",
+   "title": "Neue Preistabelle anlegen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Artikel &amp; Leistungen → „Neue Preistabelle“ (oder Optionen → Betrieb → „Preistabellen, Merkmale & Vordrucke“).</li><li>Name „TEST Anzündholz“, Einheit, Steuersatz, 1–2 Merkmale wählen oder neu anlegen (z. B. „TEST Größe“ mit Werten klein/groß).</li><li>Preise eintragen, dann über das Menü der Tabelle „Bearbeiten“, „Neue Tabelle aus dieser“ und „Löschen“ ausprobieren.</li><li>Prüfen, dass Ihre Brennholz-Tabelle (Holzart × Qualität) als Raster erscheint.</li></ol><p><b>Erwartet:</b> Die neue Tabelle erscheint mit ihren Preisen; ein Merkmal, das schon in einer anderen Tabelle steckt, wird nicht angeboten (sonst wäre der Preis nicht eindeutig).</p><img src=\"img/ST13_preistabelle.jpg\" alt=\"Preistabelle als Raster\" />"
+  },
+  {
+   "id": "tf25",
+   "nr": "TF 25",
+   "title": "Zahlungserinnerung und Mahnungen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Eine abgeschlossene, noch nicht bezahlte TEST-Rechnung öffnen.</li><li>Karte „Zahlungserinnerung &amp; Mahnung“ → „Zahlungserinnerung erstellen …“: Frist 10 Tage, Gebühr leer lassen → „Erstellen“. Der Brief öffnet sich zum Drucken/Teilen.</li><li>Danach „1. Mahnung erstellen …“ und „2. Mahnung erstellen …“, gern mit einer kleinen Gebühr.</li><li>Home ansehen: bei überfälligen Rechnungen steht, welche Stufe fällig ist oder läuft.</li><li>Die Rechnung voll bezahlen: es lässt sich keine weitere Stufe mehr erstellen.</li></ol><p><b>Erwartet:</b> Drei Stufen, jede mit neuer Frist; die Briefe nennen die früheren Schreiben; Zinsen rechnet die App nicht.</p><img src=\"img/R80_02_mahnwesen.jpg\" alt=\"Mahnwesen in der Rechnung\" /><img src=\"img/R80_03_mahnung_dialog.jpg\" alt=\"Mahnung erstellen\" /><img src=\"img/MAHN_02_brief.jpg\" alt=\"Brief: 2. Mahnung\" />"
+  },
+  {
+   "id": "tf26",
+   "nr": "TF 26",
+   "title": "Lieferschein aus einem Auftrag",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Aufträge → einen TEST-Auftrag öffnen (mit Positionen).</li><li>Oben „Lieferschein“ antippen und drucken oder als PDF teilen.</li></ol><p><b>Erwartet:</b> Positionen, Mengen und Einheiten, <b>keine Preise</b>, Lieferdatum, ggf. Lieferadresse und Hinweise, unten ein Feld für die Unterschrift des Empfängers.</p><img src=\"img/R80_04_lieferschein_knopf.jpg\" alt=\"Knopf Lieferschein im Auftrag\" /><img src=\"img/LS_01_lieferschein.jpg\" alt=\"Lieferschein\" />"
+  },
+  {
+   "id": "tf27",
+   "nr": "TF 27",
+   "title": "Artikel & Leistungen: Lieferung wie eine Ware",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Links „Artikel &amp; Leistungen“ öffnen (früher „Produkte“). Oben die Preistabelle, darunter „Leistungen &amp; Zusatzkosten“ mit den Lieferzonen.</li><li>Einträge mit 0,00 € tragen rot „Preis noch nicht eingetragen“ – „Lieferung bis 10 km (frei)“ nicht. Einen Preis eintragen: die Markierung verschwindet.</li><li>Neue Rechnung → „Aus Katalog“: Preise stehen dabei, fehlende sind markiert.</li><li>„Frei“ → als Beschreibung „Lieferung 20 km“ tippen: ein Tipp erscheint. „Verstanden“ antippen – der Tipp kommt nicht wieder.</li><li>„Als Artikel speichern“: die Lieferung steht danach unter Leistungen &amp; Zusatzkosten.</li></ol><p><b>Erwartet:</b> Überall heißt es „Artikel“ statt „Produkt“; Leistungen werden genauso ausgewählt wie Waren.</p><img src=\"img/R81_01_artikel_leistungen.jpg\" alt=\"Artikel & Leistungen\" /><img src=\"img/R81_02_artikel_waehlen.jpg\" alt=\"Artikel wählen mit Preis\" /><img src=\"img/R81_03_tipp_freie_zeile.jpg\" alt=\"Tipp bei freier Zeile\" />"
+  },
+  {
+   "id": "tf28",
+   "nr": "TF 28",
+   "title": "Neues Aussehen, Schrift „Besonders gut lesbar“, große Schrift",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>App öffnen: neues Aussehen im Kontor-Stil (helle Flächen, dunkle Schrift, Akzentfarbe Koralle). Status wie „bezahlt“ oder „überfällig“ immer mit Symbol und Wort.</li><li>Am Gerät den Dunkelmodus einschalten (Android-Einstellungen → Display): die App wechselt mit.</li><li>Optionen → App → „Schrift“ → „Besonders gut lesbar“: die ganze App wechselt die Schrift (die Null hat einen Schrägstrich, damit sie nicht mit O verwechselt wird). Wieder auf „Standard“ stellen.</li><li>Android-Einstellungen → Schriftgröße auf groß stellen: Texte werden größer; Titelzeilen bleiben lesbar, Knöpfe wie „Drucken“ zeigen dann nur noch ihr Symbol.</li><li>Rechnung drucken: das PDF sieht aus wie bisher.</li></ol><p><b>Erwartet:</b> Alles lesbar, nichts abgeschnitten oder überlappend. <b>Bitte auch sagen, wie Ihnen das neue Aussehen gefällt.</b></p><img src=\"img/S1_hell_01_home.jpg\" alt=\"Home im neuen Aussehen\" /><img src=\"img/S2_dunkel_02_rechnung.jpg\" alt=\"Dunkelmodus\" /><img src=\"img/S3_lesbar_03_optionen.jpg\" alt=\"Schrift „Besonders gut lesbar“\" /><img src=\"img/S5_gross150_phone_03_rechnung.jpg\" alt=\"Telefon mit großer Schrift\" />"
+  },
+  {
+   "id": "tf29",
+   "nr": "TF 29",
+   "title": "E-Rechnung (ZUGFeRD) ausgeben",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → Betrieb: „Rechnungen als E-Rechnung (ZUGFeRD) ausgeben“ ist eingeschaltet.</li><li>Eine TEST-Rechnung abschließen und öffnen: in der Vorschau steht „Wird als E-Rechnung ausgegeben (ZUGFeRD, EN 16931)“.</li><li>Teilen → das PDF an sich selbst schicken (E-Mail). Es sieht aus wie bisher.</li><li><b>Wichtig:</b> Dieses PDF bitte an Claas weiterleiten – es wird einmal mit den offiziellen Prüfwerkzeugen kontrolliert.</li><li>Optional: einen TEST-Kunden als „Unternehmen (Inland)“ mit Leitweg-ID (z. B. 991-12345-67) anlegen, Rechnung abschließen: die Vorschau zeigt „XRechnung in ZUGFeRD“.</li><li>Schalter in Optionen ausschalten: die Rechnung geht als normales PDF hinaus.</li></ol><p><b>Erwartet:</b> Für den Kunden ändert sich am Aussehen nichts; die Buchhaltungssoftware des Kunden kann die Rechnungsdaten automatisch einlesen. Ausdrucke bleiben wie bisher.</p>"
+  },
+  {
+   "id": "tf30",
+   "nr": "TF 30",
+   "title": "E-Rechnung empfangen und lesen; E-Rechnung als XML",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → App → „Empfangene E-Rechnungen“ öffnen. Oben steht kurz, wozu das dient.</li><li>Eine E-Rechnung als Datei auf das Gerät holen: z. B. die Beispieldatei <code>CHC-KON-Beispiel-Eingangsrechnung-261201-v1.xml</code> (von Claas) aus der E-Mail in „Downloads“ speichern – oder eine echte E-Rechnung eines Lieferanten.</li><li>Auf „+“ tippen und die Datei wählen: die Rechnung öffnet sich in Klarschrift – Absender, Positionen, Beträge, Bankverbindung.</li><li>Zurück: die Rechnung steht in der Liste mit Betrag und „Zahlen bis …“. Öffnen, „Habe ich bezahlt“ anhaken: in der Liste steht „Bezahlt“.</li><li>Dieselbe Datei noch einmal mit „+“ öffnen: Hinweis „schon gespeichert“, kein zweiter Eintrag.</li><li>Eine normale PDF (z. B. einen Scan) wählen: Hinweis, dass es keine E-Rechnung ist.</li><li>Eine eigene abgeschlossene TEST-Rechnung öffnen → Menü → „E-Rechnung (XML) teilen“: es entsteht eine XML-Datei. Fehlt eine Angabe (z. B. IBAN), steht in der Vorschau ein Hinweis.</li><li>Optional: die eigene ZUGFeRD-PDF (aus TF 29) mit „+“ in „Empfangene E-Rechnungen“ öffnen – die App liest auch ZUGFeRD-PDFs.</li></ol><p><b>Erwartet:</b> Alles verständlich lesbar, Beträge stimmen mit der Datei überein. Die Originaldatei bleibt erhalten („Original teilen“) und kommt in den Export für den Steuerberater.</p><img src=\"img/R91_02_liste.jpg\" alt=\"Liste der empfangenen E-Rechnungen\"><img src=\"img/R91_03_ansicht.jpg\" alt=\"E-Rechnung in Klarschrift\">"
+  },
+  {
+   "id": "tf31",
+   "nr": "TF 31",
+   "title": "Dateiformate: E-Rechnungen aller Arten empfangen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><b>Testdateien:</b> <code>CHC-KON-Testdateien-Dateiformate-261202-v1.zip</code> (von Claas per E-Mail; enthält eine LIESMICH-Datei). Die ZIP-Datei auf dem Gerät entpacken (Dateien-App → ZIP antippen → „Entpacken“).</p><p>Welche Formate gibt es? <b>XRechnung</b> ist eine reine Datendatei (XML) in einer von zwei „Schreibweisen“ (UBL oder CII). <b>ZUGFeRD</b> ist eine normale PDF, in der dieselben Daten unsichtbar stecken. Die App muss alle lesen können.</p><table><tr><th>Datei</th><th>Format</th><th>Erwartet</th></tr><tr><td>01_E-Rechnung_XRechnung_UBL.xml</td><td>XRechnung, UBL</td><td>TEST Sägewerk, Nr. TEST-RE-4711, 416,50 €</td></tr><tr><td>02_E-Gutschrift_XRechnung_UBL.xml</td><td>XRechnung-Gutschrift, UBL</td><td>Titel „Gutschrift“, Nr. TEST-GS-0815</td></tr><tr><td>03_E-Rechnung_XRechnung_CII.xml</td><td>XRechnung, CII</td><td>TEST Brennholz Mustermann, Nr. 2026-001, 406,60 €</td></tr><tr><td>04_E-Rechnung_ZUGFeRD.pdf</td><td>ZUGFeRD-PDF (EN 16931)</td><td>Positionen mit 7 % und 19 %, Rabatt</td></tr><tr><td>05_E-Rechnung_XRechnung_in_PDF.pdf</td><td>ZUGFeRD-PDF mit XRechnung</td><td>„Ihre Referenz“ 991-12345-67</td></tr></table><ol><li>Optionen → App → „Empfangene E-Rechnungen“ → „+“ → Datei 01 wählen.</li><li>Prüfen: Absender, Positionen, Beträge, IBAN stimmen mit der Tabelle überein; unten „Format“ nennt XRechnung · UBL.</li><li>Dasselbe mit 02, 03, 04 und 05.</li><li>Liste ansehen: fünf Einträge, die Gutschrift ist als „Gutschrift“ markiert.</li><li>Eine Rechnung öffnen → „Original teilen“ → an sich selbst mailen: die Datei kommt unverändert an (gleicher Name, gleiche Größe).</li></ol><p><b>Erwartet:</b> Alle fünf öffnen sich und sind verständlich lesbar; nichts fehlt oder ist doppelt.</p>"
+  },
+  {
+   "id": "tf32",
+   "nr": "TF 32",
+   "title": "Dateiformate: falsche und kaputte Dateien",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><b>Testdateien:</b> <code>CHC-KON-Testdateien-Dateiformate-261202-v1.zip</code> (von Claas per E-Mail; enthält eine LIESMICH-Datei). Die ZIP-Datei auf dem Gerät entpacken (Dateien-App → ZIP antippen → „Entpacken“).</p><ol><li>„+“ → <code>06_normale_PDF_keine_E-Rechnung.pdf</code>: Hinweis „normale PDF-Rechnung“, kein neuer Eintrag.</li><li><code>07_ZUGFeRD_1.0_altes_Format.xml</code>: Hinweis „ZUGFeRD-1.0 … altes Format“.</li><li><code>08_Bestellung_keine_Rechnung.xml</code>: Hinweis „keine bekannte E-Rechnung“.</li><li><code>09_beschaedigte_Datei.xml</code>: Hinweis „kein gültiges XML“.</li><li>Datei 01 ein zweites Mal öffnen: Hinweis „schon gespeichert“, die vorhandene Rechnung öffnet sich, kein zweiter Eintrag.</li><li>Optional: ein Foto oder eine Word-Datei wählen – die App darf nicht abstürzen.</li></ol><p><b>Erwartet:</b> Jede falsche Datei bekommt einen verständlichen Hinweis; die App stürzt nie ab und legt nichts Falsches an.</p>"
+  },
+  {
+   "id": "tf33",
+   "nr": "TF 33",
+   "title": "Dateiformate: was die App selbst herausgibt",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p>Eine abgeschlossene TEST-Rechnung und einen TEST-Auftrag nehmen und jede Datei einmal erzeugen und an sich selbst mailen:</p><table><tr><th>Wo</th><th>Datei</th><th>Format</th></tr><tr><td>Rechnung → Teilen / Speichern</td><td>Rechnung_….pdf</td><td>ZUGFeRD-PDF (E-Rechnung)</td></tr><tr><td>Rechnung → Menü → „E-Rechnung (XML) teilen“</td><td>E-Rechnung_….xml</td><td>CII-XML (bei Leitweg-ID: XRechnung_….xml)</td></tr><tr><td>Rechnung → Mahnwesen → Teilen-Symbol neben dem Brief</td><td>…Mahnung….pdf</td><td>normale PDF</td></tr><tr><td>Auftrag → „Lieferschein“</td><td>Lieferschein_LS-….pdf</td><td>normale PDF, ohne Preise</td></tr><tr><td>Angebot → Teilen</td><td>Angebot_….pdf</td><td>normale PDF</td></tr></table><ol><li>Jede Datei am PC öffnen: Inhalt richtig, Umlaute (ä, ö, ü, ß) korrekt.</li><li>Die Rechnungs-PDF und die XML-Datei <b>an Claas weiterleiten</b> – sie werden mit den offiziellen Prüfwerkzeugen kontrolliert (ersetzt die Prüfung aus TF 29).</li><li>Die eigene Rechnungs-PDF in „Empfangene E-Rechnungen“ öffnen: die App liest ihre eigene E-Rechnung.</li></ol><p><b>Erwartet:</b> Jede Datei öffnet sich ohne Fehlermeldung (Adobe Reader, Browser, Handy). Nur Rechnungen sind E-Rechnungen; Mahnung, Lieferschein und Angebot sind bewusst normale PDFs.</p>"
+  },
+  {
+   "id": "tf34",
+   "nr": "TF 34",
+   "title": "Dateiformate: Export für den Steuerberater (ZIP, CSV)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → App → „Export für Steuerberater“ → Zeitraum „Dieses Jahr“ → „Per E-Mail senden“ (an sich selbst).</li><li>ZIP am PC entpacken. Enthalten: <code>Rechnungen.csv</code>, <code>Positionen.csv</code>, <code>Zahlungen.csv</code>, <code>Zusammenfassung.csv</code>, <code>Liesmich.txt</code>, Ordner <code>PDF</code>; wenn in TF 31 Rechnungen mit Datum im Zeitraum empfangen wurden: Ordner <code>Eingangsrechnungen</code> und <code>Eingangsrechnungen.csv</code>.</li><li>Jede CSV mit Excel (oder LibreOffice) per Doppelklick öffnen: Spalten getrennt, Umlaute richtig, Beträge mit Komma (z. B. 416,50), Datum TT.MM.JJJJ.</li><li>Eine PDF aus dem Ordner <code>PDF</code> öffnen: es ist dieselbe E-Rechnung wie beim Teilen.</li></ol><p><b>Erwartet:</b> Excel zeigt alles ohne Nacharbeit richtig an. Hinweis: das DATEV-Format kommt später (nach den Antworten des Steuerbüros).</p>"
+  },
+  {
+   "id": "tf35",
+   "nr": "TF 35",
+   "title": "Dateiformate: Kontakte als vCard (.vcf)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → App → „Kontakte exportieren / importieren“ → Export → „Teilen / E-Mail“: Datei <code>Kunden_….vcf</code> an sich selbst mailen.</li><li>Die .vcf-Datei am Handy (Kontakte-App) oder in Google Kontakte / Outlook importieren: TEST-Kunden erscheinen mit Adresse, Telefon, E-Mail.</li><li>Dieselbe .vcf in Kontor wieder importieren: die App erkennt die vorhandenen Kunden als Doppelte.</li></ol><p><b>Erwartet:</b> Namen mit Umlauten bleiben richtig; keine Rechnungsdaten in der Datei.</p>"
+  },
+  {
+   "id": "tf36",
+   "nr": "TF 36",
+   "title": "Dateiformate: Datensicherung (.zip / .rabk) zurückspielen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → App → „Datensicherung“ → „Jetzt sichern“. Mit Passwort entsteht eine <code>.rabk</code>-Datei (verschlüsselt), ohne Passwort eine <code>.zip</code>.</li><li>Danach eine TEST-Rechnung als Entwurf anlegen.</li><li>„Backup-Datei auswählen …“ → die eben erstellte Sicherung wählen → Wiederherstellen (mit Passwort, falls gesetzt).</li><li>Prüfen: der Entwurf aus Schritt 2 ist weg, alles andere ist da – auch die empfangenen E-Rechnungen aus TF 31.</li><li>Die .rabk-Datei am PC öffnen versuchen: sie ist ohne Passwort nicht lesbar.</li></ol><p><b>Erwartet:</b> Wiederherstellen klappt; das Export-Protokoll (TF 37) bleibt erhalten und hat einen neuen Eintrag „Wiederherstellung“.</p>"
+  },
+  {
+   "id": "tf37",
+   "nr": "TF 37",
+   "title": "Export-Protokoll (versteckt, für Notfälle)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p>Das Protokoll ist bewusst versteckt: man braucht es nur im Notfall (Rückfrage vom Finanzamt, Streit über eine Rechnungsfassung).</p><ol><li>Optionen → App → „Datensicherung“ → ganz nach unten → kleiner Link „Export-Protokoll (für Notfälle)“.</li><li>Oben steht in Grün „Protokoll vollständig und unverändert“.</li><li>Prüfen: jede Datei aus TF 31–36 steht drin (Zeit, Art, Dateiname, Prüfsumme) – auch empfangene und gelöschte E-Rechnungen, Sicherungen und die Wiederherstellung.</li><li>„Protokoll teilen“ → Textdatei an sich selbst mailen und am PC öffnen.</li></ol><p><b>Erwartet:</b> Nichts fehlt; im Alltag fällt das Protokoll nicht auf.</p><img src=\"img/R92_02_protokoll.jpg\" alt=\"Export-Protokoll\">"
+  },
+  {
+   "id": "tf38",
+   "nr": "TF 38",
+   "title": "Lange Rechnungen über mehrere Seiten",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> sehen, dass nichts mehr abgeschnitten wird.</p><ol><li>Neue Rechnung an einen TEST-Kunden mit <strong>25 Positionen</strong> (z. B. 25 × „Aus Katalog“ oder freie Zeilen).</li><li>„Vorschau“ antippen und nach unten blättern.</li><li>Dasselbe mit einem Angebot und einem Lieferschein.</li></ol><p><strong>Erwartet:</strong> zwei Seiten, unten „Seite 1 von 2 · Fortsetzung auf der nächsten Seite“. Summen, Zahlungs- und Bankangaben stehen auf der letzten Seite. Keine Zeile fehlt.</p>"
+  },
+  {
+   "id": "tf39",
+   "nr": "TF 39",
+   "title": "Auftrag festschreiben",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> ein bestätigter Auftrag ändert sich nicht mehr heimlich.</p><ol><li>Aufträge → TEST-Auftrag anlegen → „Bestätigt“.</li><li>Versuchen, eine Position zu ändern.</li></ol><figure><img src=\"img/ORDER_03_bestaetigt.jpg\" alt=\"Bestätigter Auftrag\" /><figcaption>Bestätigter Auftrag</figcaption></figure><p><strong>Erwartet:</strong> Der Auftrag ist gesperrt. Rechnung und Lieferschein zeigen genau diesen Stand. Für Änderungen: „Stornieren und als neuen Auftrag kopieren“ – es entsteht ein neuer, änderbarer Auftrag.</p>"
+  },
+  {
+   "id": "tf40",
+   "nr": "TF 40",
+   "title": "Export für den Steuerberater in drei Schritten",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → App → „Export für Steuerberater“. <b>1 · Zeitraum wählen</b> (z. B. „Letztes Quartal“).</li></ol><figure><img src=\"img/R96_Export_01_zeitraum.jpg\" alt=\"Schritt 1: Zeitraum\" /><figcaption>Schritt 1: Zeitraum</figcaption></figure><ol start=\"2\"><li><b>2 · Vollständigkeit prüfen</b>: die App nennt offene Punkte (Entwürfe, Nummernlücken, fehlende E-Rechnungsangaben, Überfälliges, Datensicherung). Einen Hinweis antippen öffnet den Eintrag.</li></ol><figure><img src=\"img/R96_Export_02_pruefen.jpg\" alt=\"Schritt 2: Vollständigkeit\" /><figcaption>Schritt 2: Vollständigkeit</figcaption></figure><ol start=\"3\"><li><b>3 · Senden</b>: „Als Datei speichern“ oder „Per E-Mail senden“ – an sich selbst schicken.</li></ol><figure><img src=\"img/R96_Export_03_senden.jpg\" alt=\"Schritt 3: Senden\" /><figcaption>Schritt 3: Senden</figcaption></figure><p><strong>Erwartet:</strong> Eine ZIP-Datei mit Listen (öffnen in Excel) und allen Rechnungen als PDF. Exportieren geht auch mit offenen Hinweisen.</p>"
+  },
+  {
+   "id": "tf41",
+   "nr": "TF 41",
+   "title": "E-Rechnung direkt aus der E-Mail öffnen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Die Beispieldatei <code>CHC-KON-Beispiel-Eingangsrechnung-261201-v1.xml</code> (von Claas) per E-Mail aufs Tablet schicken.</li><li>Im E-Mail-Programm den Anhang antippen → „Öffnen mit“ → <b>Kontor</b>.</li></ol><p><strong>Erwartet:</strong> Die Rechnung öffnet sich in Klarschrift und steht danach unter „Empfangene E-Rechnungen“. Ein zweites Öffnen legt keinen zweiten Eintrag an.</p>"
+  },
+  {
+   "id": "tf42",
+   "nr": "TF 42",
+   "title": "Datenschutz-Anfrage eines Kunden",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Einen TEST-Kunden mit E-Mail und Telefon öffnen.</li><li>Ganz unten „Kontaktdaten löschen (Datenschutz-Anfrage)“ antippen.</li></ol><figure><img src=\"img/R96_Datenschutz_01_knopf.jpg\" alt=\"Der Knopf ganz unten\" /><figcaption>Der Knopf ganz unten</figcaption></figure><figure><img src=\"img/R96_Datenschutz_02_frage.jpg\" alt=\"Die Rückfrage\" /><figcaption>Die Rückfrage</figcaption></figure><p><strong>Erwartet:</strong> Nach „Löschen“ sind E-Mail, Telefon und Notizen leer. Name, Anschrift und alle abgeschlossenen Rechnungen bleiben – die müssen 8 Jahre aufbewahrt werden.</p>"
+  },
+  {
+   "id": "tf43",
+   "nr": "TF 43",
+   "title": "Lieferscheine mit eigener Nummer",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Aus zwei TEST-Aufträgen je einen Lieferschein erstellen.</li></ol><figure><img src=\"img/LS_01_lieferschein.jpg\" alt=\"Lieferschein\" /><figcaption>Lieferschein</figcaption></figure><p><strong>Erwartet:</strong> eigene, lückenlose Nummern pro Jahr: LS-2026-001, LS-2026-002 … Ein zweites Mal denselben Lieferschein öffnen behält die Nummer.</p>"
+  },
+  {
+   "id": "tf44",
+   "nr": "TF 44",
+   "title": "Rechnungsnummern bei mehreren Geräten",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → Betrieb → „Rechnungsnummerierung“ → „Dieses Gerät“ antippen.</li></ol><figure><img src=\"img/R96_Geraet_01_auswahl.jpg\" alt=\"Auswahl „Dieses Gerät“\" /><figcaption>Auswahl „Dieses Gerät“</figcaption></figure><p><strong>Erwartet:</strong> Oben „Einziges Gerät (2026-001)“ – das bleibt bei nur einem Tablet. Darunter „Hauptgerät bei mehreren Geräten (2026-A-001)“ und „Weiteres Gerät B, C …“. Die leicht verwechselbaren O, I und 1 fehlen absichtlich (33 Geräte möglich). Auf „Einziges Gerät“ lassen.</p>"
+  },
+  {
+   "id": "tf45",
+   "nr": "TF 45",
+   "title": "Kunde als Entwurf speichern",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> einen Kunden sichern, obwohl noch nicht alles bekannt ist.</p><ol><li>Neuer Kunde, nur den Namen „TEST Entwurf“ eintragen.</li><li>Unten „Als Entwurf speichern (später vervollständigen)“ antippen.</li></ol><figure><img src=\"img/R95_Entwurf_02_knopf.jpg\" alt=\"„Als Entwurf speichern“\" /><figcaption>„Als Entwurf speichern“</figcaption></figure><ol start=\"3\"><li>Die Kundenliste: der Kunde steht mit „Entwurf“ da. Home: unter „Zu erledigen“ steht „Kunden unvollständig (Entwurf)“.</li></ol><figure><img src=\"img/R95_Entwurf_03_liste.jpg\" alt=\"Der Entwurf in der Kundenliste\" /><figcaption>Der Entwurf in der Kundenliste</figcaption></figure><ol start=\"4\"><li>Neue Rechnung → Kunde wählen: der Entwurf ist <b>nicht</b> wählbar, darunter steht ein Hinweis.</li><li>Den Entwurf öffnen, Anschrift ergänzen, „Speichern“: jetzt ist er ein normaler Kunde.</li></ol><p><strong>Erwartet:</strong> Ein Entwurf kommt nie auf eine Rechnung, ein Angebot oder einen Auftrag.</p>"
+  },
+  {
+   "id": "tf46",
+   "nr": "TF 46",
+   "title": "Testbereich (nur auf Bitte von Claas)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p>Optionen → App → ganz unten „Testbereich (für Tester)“. Hier lässt sich ausprobieren, wie streng die App prüft und wie sie auf Fehlendes hinweist. Ausführlich in der Anleitung <code>CHC-KON-Testbereich-Anleitung-261205-v2.pdf</code>.</p><figure><img src=\"img/R95_03_an.jpg\" alt=\"Der Testbereich\" /><figcaption>Der Testbereich</figcaption></figure><p><strong>Erwartet:</strong> Ist der Testbereich aus, verhält sich die App wie gewohnt.</p>"
+  },
+  {
+   "id": "tf47",
+   "nr": "TF 47",
+   "title": "Belege & Ausgaben erfassen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p><strong>Ziel:</strong> Ausgaben mit Foto festhalten.</p><ol><li>Startseite → „Beleg erfassen“: einen Kassenbon fotografieren (oder ein PDF wählen).</li><li>Datum, Lieferant <b>„TEST Baumarkt“</b>, Betrag, MwSt.-Satz, Kategorie und „Bezahlt mit“ eintragen, speichern.</li><li>Startseite → „Belege &amp; Ausgaben ansehen“: der Beleg steht in der Liste. Zweiter Reiter „Kontoauszüge“: einen Monat mit Foto oder PDF anlegen.</li></ol><p><strong>Erwartet:</strong> Foto und Angaben bleiben erhalten. Als Kleinunternehmer wird die MwSt. nur notiert.</p><figure><img src=\"img/phone/R97_Belege_01_home.jpg\" alt=\"Startseite: Beleg erfassen\" /><figcaption>Startseite: Beleg erfassen</figcaption></figure><figure><img src=\"img/phone/R97_Belege_05_beleg_neu.jpg\" alt=\"Neuer Beleg\" /><figcaption>Neuer Beleg</figcaption></figure><figure><img src=\"img/phone/R97_Belege_02_liste.jpg\" alt=\"Belege-Liste\" /><figcaption>Belege-Liste</figcaption></figure><figure><img src=\"img/phone/R97_Belege_03_kontoauszuege.jpg\" alt=\"Kontoauszüge\" /><figcaption>Kontoauszüge</figcaption></figure>"
+  },
+  {
+   "id": "tf48",
+   "nr": "TF 48",
+   "title": "Export für den Steuerberater mit Belegen und DATEV (Vorschau)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → „DATEV-Einstellungen“: Beraternummer <b>1234567</b> und Mandantennummer <b>12345</b> (Testwerte) eintragen.</li><li>Export für den Steuerberater ausführen und die ZIP-Datei an sich selbst schicken.</li><li>ZIP am PC öffnen: Ordner <code>Belege/</code>, <code>Kontoauszuege/</code>, <code>DATEV/</code> und <code>Liesmich.txt</code> mit Inhaltsübersicht.</li></ol><p><strong>Erwartet:</strong> alles vorhanden; fehlende Kontoauszüge oder Belege ohne Foto meldet die Prüfung vor dem Export. Danach die DATEV-Nummern wieder löschen.</p>"
+  },
+  {
+   "id": "tf49",
+   "nr": "TF 49",
+   "title": "Neues Symbol, Startbildschirm, Datei für den PC",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Auf dem Startbildschirm des Geräts heißt die App „Rechnungen“ mit neuem Symbol. Beim Öffnen erscheint kurz (unter 1 Sekunde) ein Startbild.</li><li>Optionen → App → „PC“: die Datei für das kommende Kontor für Windows erstellen.</li></ol><p><strong>Erwartet:</strong> Das Startbild erscheint nur beim echten Start, nicht beim Zurückwechseln in die App. Die PC-Datei wird ohne Fehler erstellt.</p>"
+  },
+  {
+   "id": "tf50",
+   "nr": "TF 50",
+   "title": "Navigation: Home, Bereiche, Eingaben bleiben erhalten",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Eine neue Rechnung beginnen, Kunde wählen, <b>nicht</b> speichern.</li><li>Zu „Kunden“ wechseln, dann zurück zu „Rechnungen“: die angefangene Rechnung ist noch da.</li><li>Ein Tipp auf „Home“ zeigt immer die Startseite. Ein zweiter Tipp auf den gerade aktiven Bereich führt an dessen Anfang.</li><li>App ganz schließen (aus der Übersicht wischen) und neu öffnen.</li></ol><p><strong>Erwartet:</strong> Beim Wechseln geht nichts verloren; nach dem kompletten Schließen beginnt alles wieder auf der Startseite.</p>"
+  },
+  {
+   "id": "tf51",
+   "nr": "TF 51",
+   "title": "Datensicherung: Zeitplan und Hinweis bei Ausfall",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → Datensicherung: wie oft (täglich, wöchentlich, täglich + nach jeder Rechnung) und ungefähr wann („gegen 21 Uhr“) wählen.</li><li>Nach der Wahl des Ziels fragt die App „Mit Passwort“ oder „Ohne Passwort“.</li><li>„Jetzt sichern“.</li></ol><p><strong>Erwartet:</strong> Die Sicherung heißt „Manuelle Sicherung“. Fällt eine geplante Sicherung aus, steht ein Hinweis mit „Jetzt sichern“ auf der Startseite.</p>"
+  },
+  {
+   "id": "tf52",
+   "nr": "TF 52",
+   "title": "Nummernformat und interne Notizen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → Betrieb → „Nummernformat …“ ansehen: Präfix, Jahr, Trennzeichen, Stellen. <b>Nur ansehen, nicht ändern</b>, wenn schon Rechnungen abgeschlossen sind (sonst drei Bestätigungen).</li><li>In einer Rechnung, einem Angebot und einem Auftrag eine „Interne Notiz“ eintragen.</li><li>PDF ansehen.</li></ol><p><strong>Erwartet:</strong> Die interne Notiz erscheint nie auf dem PDF.</p>"
+  },
+  {
+   "id": "tf53",
+   "nr": "TF 53",
+   "title": "PLZ und Ort werden geprüft",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Neuer Kunde „TEST Kunde PLZ“, Ort leer lassen, PLZ <b>24937</b> eintippen: der Ort „Flensburg“ wird eingetragen.</li><li>Ort in „TEST Musterstadt“ ändern: ein Hinweis zeigt, welcher Ort zur PLZ gehört, mit „Meine Eingabe ist richtig“.</li><li>„Meine Eingabe ist richtig“ antippen, dann speichern. Später „Bestätigung zurücknehmen“ ausprobieren.</li><li>PLZ <b>02730</b>: zwei Orte zur Auswahl, einen antippen.</li><li>Dasselbe bei einer Lieferadresse in einer Rechnung.</li></ol><p><strong>Erwartet:</strong> Die App überschreibt nie etwas, das Sie selbst getippt haben. Kein Internet nötig.</p><figure><img src=\"img/phone/V722_plz_1_autofill.jpg\" alt=\"Ort aus der PLZ\" /><figcaption>Ort aus der PLZ</figcaption></figure><figure><img src=\"img/phone/V722_plz_2_mismatch.jpg\" alt=\"PLZ und Ort passen nicht\" /><figcaption>PLZ und Ort passen nicht</figcaption></figure><figure><img src=\"img/phone/V722_plz_3_confirmed.jpg\" alt=\"Eingabe bestätigt\" /><figcaption>Eingabe bestätigt</figcaption></figure>"
+  },
+  {
+   "id": "tf54",
+   "nr": "TF 54",
+   "title": "Datensicherung mit dem Assistenten einrichten",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → Datensicherung → „Mit Assistent neu einrichten“ (oder der Hinweis auf der Startseite).</li><li>Ziel wählen (z. B. Google Drive oder „Auf diesem Gerät“). Die App prüft, ob die Cloud-App installiert ist.</li><li>Passwort ja/nein, Speicherort wählen, Test-Sicherung, zum Schluss: „Sehen Sie die Datei in Ihrer Cloud?“</li></ol><p><strong>Erwartet:</strong> Jeder Schritt ist verständlich. Bitte notieren, welche Cloud-App Sie nutzen und ob der Speicherort-Schritt auf Ihrem Gerät so aussah wie beschrieben.</p><figure><img src=\"img/phone/V722_wizard_1_provider.jpg\" alt=\"Ziel wählen\" /><figcaption>Ziel wählen</figcaption></figure><figure><img src=\"img/phone/V722_wizard_2_appcheck.jpg\" alt=\"Ist die App installiert?\" /><figcaption>Ist die App installiert?</figcaption></figure><figure><img src=\"img/phone/V722_wizard_3_password.jpg\" alt=\"Passwort\" /><figcaption>Passwort</figcaption></figure><figure><img src=\"img/phone/V722_wizard_4_route.jpg\" alt=\"Speicherort wählen\" /><figcaption>Speicherort wählen</figcaption></figure>"
+  },
+  {
+   "id": "tf55",
+   "nr": "TF 55",
+   "title": "Empfangene E-Rechnung: Prüfung und Lesefassung",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Optionen → App → „Empfangene E-Rechnungen“ → eine Testdatei aus TF 31 öffnen.</li><li>Oben steht das Ergebnis der Prüfung (Summen, Umsatzsteuer, Pflichtangaben, „an Sie adressiert?“). Auffälligkeiten erscheinen als Hinweis.</li><li>Oben „Drucken“: eine Lesefassung als PDF.</li></ol><p><strong>Erwartet:</strong> Die Rechnung selbst bleibt unverändert; die Lesefassung trägt den Hinweis „Maßgeblich ist die Originaldatei“.</p>"
+  },
+  {
+   "id": "tf56",
+   "nr": "TF 56",
+   "title": "Warengruppen",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Artikel &amp; Leistungen → „+“: neuer Artikel „TEST Anzündholz Netz“, im Feld „Warengruppe“ <b>„Anzünden &amp; Briketts“</b> eintragen, speichern.</li><li>Einen zweiten Artikel anlegen: die Warengruppe erscheint als Vorschlag zum Antippen.</li><li>Die Liste „Leistungen &amp; Zusatzkosten“ ist nach Warengruppen geordnet; die Lieferzonen stehen unter „Lieferung“.</li></ol><figure><img src=\"img/phone/V723_5_editor_group.jpg\" alt=\"Warengruppe im Artikel\" /><figcaption>Warengruppe im Artikel</figcaption></figure><figure><img src=\"img/phone/V723_4_list_groups.jpg\" alt=\"Liste nach Warengruppen\" /><figcaption>Liste nach Warengruppen</figcaption></figure>"
+  },
+  {
+   "id": "tf57",
+   "nr": "TF 57",
+   "title": "Alle Preise ändern",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Artikel &amp; Leistungen → „Alle Preise ändern“.</li><li>„Preistabelle „Brennholz““ wählen, „um %“, <b>5</b> eintippen.</li><li>Vorschau prüfen: alt → neu für jeden Eintrag. „… Preise ändern“ antippen.</li><li>Danach mit <b>-5</b> nicht genau zurück – das ist richtig (5 % von mehr ist mehr). Stattdessen „um € je Einheit“ ausprobieren.</li><li>Eine schon abgeschlossene Rechnung öffnen.</li></ol><p><strong>Erwartet:</strong> Preise von 0,00 € (z. B. „Lieferung bis 10 km (frei)“) bleiben. Die abgeschlossene Rechnung hat ihre alten Preise.</p><figure><img src=\"img/phone/V723_3_bulk_preview.jpg\" alt=\"Vorschau alt → neu\" /><figcaption>Vorschau alt → neu</figcaption></figure>"
+  },
+  {
+   "id": "tf58",
+   "nr": "TF 58",
+   "title": "Steuersatz für Brennholz bestätigen (nur ohne Kleinunternehmer)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p>Nur prüfbar mit Kleinunternehmerregelung <b>aus</b> (Optionen → Betrieb) – danach wieder einschalten!</p><ol><li>Artikel &amp; Leistungen öffnen: oben die Karte „Steuersatz für Brennholz prüfen“.</li><li>„Auf 19 % ändern“ antippen: Rückfrage lesen, „Abbrechen“.</li><li>„7 % bestätigen“: die Karte verschwindet und kommt nicht wieder.</li></ol><p><strong>Erwartet:</strong> Mit Kleinunternehmerregelung erscheint die Karte nie.</p><figure><img src=\"img/phone/V723_1_vat_question.jpg\" alt=\"Steuersatz prüfen\" /><figcaption>Steuersatz prüfen</figcaption></figure><figure><img src=\"img/phone/V723_2_vat_switch_dialog.jpg\" alt=\"Rückfrage 19 %\" /><figcaption>Rückfrage 19 %</figcaption></figure>"
+  },
+  {
+   "id": "tf59",
+   "nr": "TF 59",
+   "title": "Fehlerbericht nach einem Absturz",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p>Nur prüfbar, wenn die App unerwartet zugeht (zurück zum Startbildschirm des Telefons).</p><ol><li>App wieder öffnen.</li><li>Es erscheint „Die App wurde unerwartet beendet“.</li><li>„Bericht ansehen“ antippen: Der Text erscheint (App-Version, Android-Version, Gerät, Fehlerstelle).</li><li>„Fehlerbericht teilen“ antippen: Das Teilen-Menü des Telefons öffnet sich. Bericht per Telegram oder E-Mail an Claas senden.</li></ol><p><strong>Erwartet:</strong> Der Hinweis kommt nur einmal je Absturz. „Später“ zeigt ihn beim nächsten Start noch einmal, „Verwerfen“ löscht ihn. Ohne Ihr Zutun wird nichts gesendet.</p><figure><img src=\"img/V724_1_crash_dialog.jpg\" alt=\"Hinweis nach einem Absturz\" /><figcaption>Hinweis nach einem Absturz</figcaption></figure>"
+  },
+  {
+   "id": "tf60",
+   "nr": "TF 60",
+   "title": "Neuen Kunden anlegen (Absturz auf Android 10 prüfen)",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p>Auf dem Moto G7 Power ging die App hier zu. Bitte genau so wiederholen:</p><ol><li>Kunden → „+“ (Neuer Kunde).</li><li>Die vorgeschlagene Kundennummer löschen und „2“ eingeben.</li><li>Ins Feld „Name“ tippen und z. B. „TEST fkl“ schreiben, kurz warten.</li><li>Weiter mit Straße, PLZ, Ort und Speichern.</li></ol><p><strong>Erwartet:</strong> Die App bleibt offen. Falls sie zugeht: beim nächsten Start „Fehlerbericht teilen“ (TF 59) und im Kommentar notieren, welche Tastatur Sie benutzen (z. B. Gboard, mit oder ohne Wortvorschläge).</p>"
+  },
+  {
+   "id": "tf61",
+   "nr": "TF 61",
+   "title": "Auftrag: „Geliefert“ erst nach Bestätigung",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Aufträge → „+“, Kunde und eine Position eintragen, Speichern.</li><li>Unten bei Status den Schalter „Geliefert“ antippen, ohne vorher „Bestätigt“ zu setzen.</li><li>Es erscheint „Auftrag bestätigen und festschreiben?“ mit dem Knopf „Festschreiben und ‚Geliefert‘“.</li><li>Einmal „Abbrechen“: nichts ist gesetzt. Dann noch einmal und „Festschreiben und ‚Geliefert‘“.</li></ol><p><strong>Erwartet:</strong> Danach sind „Bestätigt“ und „Geliefert“ gesetzt, eine Entwurfsrechnung ist angelegt. Gleiches gilt für „Unterwegs“.</p><figure><img src=\"img/V724_3_order_confirm.jpg\" alt=\"Rückfrage vor „Geliefert“\" /><figcaption>Rückfrage vor „Geliefert“</figcaption></figure>"
+  },
+  {
+   "id": "tf62",
+   "nr": "TF 62",
+   "title": "Auftragsliste: „Offen“ ist farbig",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Aufträge öffnen.</li><li>Einen noch nicht bestätigten Auftrag ansehen.</li></ol><p><strong>Erwartet:</strong> „Offen“ steht farbig mit einem Stift-Symbol da und hebt sich von „Bestätigt“, „Unterwegs“ und „Geliefert“ ab.</p>"
+  },
+  {
+   "id": "tf63",
+   "nr": "TF 63",
+   "title": "Kleine Telefone: nichts abgeschnitten",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Rechnungen → „+“: „Rechnungsdatum“ und „Leistungsdatum“ stehen nebeneinander, beide Daten vollständig (auch die erste Ziffer).</li><li>Bei „Zahlung“: „Anzahl Raten“ zeigt „Einmalig“ vollständig.</li><li>Die Leiste unten: „Rechnungen“ ist vollständig lesbar (darf etwas kleiner sein).</li><li>Angebote → ein Angebot mit Kunde und Position: die Knöpfe „Drucken“, „Teilen“, „PDF speichern“ stehen jeweils auf einer Zeile.</li></ol><p><strong>Erwartet:</strong> Kein Text ist abgeschnitten oder mitten im Wort umgebrochen. Gilt auch bei vergrößerter Schrift oder Anzeigegröße.</p><figure><img src=\"img/V724_2_invoice_dates.jpg\" alt=\"Datumsfelder auf einem 360-dp-Telefon\" /><figcaption>Datumsfelder auf einem 360-dp-Telefon</figcaption></figure>"
+  },
+  {
+   "id": "tf64",
+   "nr": "TF 64",
+   "title": "Rechnung abschließen: fehlende Betriebsdaten",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<p>Am besten mit leerer Steuernummer und USt-IdNr. (Optionen → Betrieb), danach wieder eintragen.</p><ol><li>Eine Rechnung mit Kunde und Position anlegen, „Rechnung abschließen“.</li><li>Im Fenster steht der fehlende Punkt nur noch <b>einmal</b> (rot, „Noch offen: …“).</li><li>Knopf „Zu den Betriebsdaten (Optionen)“ antippen.</li></ol><p><strong>Erwartet:</strong> Die Optionen öffnen sich. Nach dem Eintragen ist die Rechnung beim Zurückgehen unverändert da (Entwurf).</p>"
+  },
+  {
+   "id": "tf65",
+   "nr": "TF 65",
+   "title": "Vordruck-Auswahl deutlicher",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Rechnungen → „+“, Feld „Vordruck / Layout“ öffnen.</li></ol><p><strong>Erwartet:</strong> Jede Möglichkeit hat einen fetten Titel, darunter die Erklärung, und zwischen den Möglichkeiten eine Trennlinie mit etwas Abstand.</p>"
+  },
+  {
+   "id": "tf66",
+   "nr": "TF 66",
+   "title": "Angebot: Einleitung „Gerne biete ich Ihnen Folgendes an:“",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Angebote → „+“: das Feld „Einleitung“ ansehen.</li><li>PDF-Vorschau oder Drucken: die Einleitung im Angebot lesen.</li></ol><p><strong>Erwartet:</strong> „Vielen Dank für Ihre Anfrage. Gerne biete ich Ihnen Folgendes an:“. Wer den Text in den Optionen selbst geändert hat, behält seinen eigenen Text.</p>"
+  },
+  {
+   "id": "tf67",
+   "nr": "TF 67",
+   "title": "Artikel wählen: Hinweis bei Preistabelle ohne Einträge",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Artikel &amp; Leistungen → „Neue Preistabelle“, Namen „TEST Tabelle“ und ein Merkmal ohne Einträge wählen.</li><li>Rechnungen → „+“ → Position → „Artikel wählen“.</li></ol><p><strong>Erwartet:</strong> Oben steht in Rot: „Preistabelle ‚TEST Tabelle‘: noch keine Artikel …“ mit dem Hinweis, wo die Einträge hingehören. Dasselbe in Angeboten und Aufträgen. Danach die TEST-Tabelle wieder löschen.</p>"
+  },
+  {
+   "id": "tf68",
+   "nr": "TF 68",
+   "title": "Leiste unten ohne Punkte",
+   "section": "Testfälle aus früheren Versionen",
+   "since": "723",
+   "html": "<ol><li>Die Leiste unten (Telefon) bzw. links (Tablet) ansehen.</li></ol><p><strong>Erwartet:</strong> An den Symbolen sind keine kleinen farbigen Punkte mehr – Punkte bedeuten sonst „ungelesen“.</p>"
+  },
+  {
+   "id": "tf69",
+   "nr": "TF 69",
+   "title": "Wiederkehrende Rechnung einrichten",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>Ziel:</b> aus einer Rechnung einen Plan machen, der jeden Monat einen Entwurf anlegt.</p>\n<p><b>1.</b> Eine abgeschlossene Rechnung für einen TEST-Kunden öffnen, oben rechts ⋮ tippen, dann „Als wiederkehrend einrichten …“.</p><figure><img src=\"img/N735_04_menue_wiederkehrend.jpg\" alt=\"Menü der Rechnung\"><figcaption>Menü der Rechnung</figcaption></figure>\n<p><b>2.</b> Bezeichnung prüfen, „Monatlich“ lassen. Bei „Jedes Jahr in diesen Monaten“ einmal „Winter“, „Sommer“ und eigene Monate ausprobieren. Darunter steht, für welche Monate die nächsten Entwürfe entstehen.</p><figure><img src=\"img/N735_05_monate.jpg\" alt=\"Monate wählen\"><figcaption>Monate wählen</figcaption></figure>\n<p><b>3.</b> Bei „Wann ist die Zahlung fällig?“ „Genauer Tag“ wählen und z. B. den 15. einstellen. Der Text darunter nennt das nächste Fälligkeitsdatum.</p><figure><img src=\"img/N735_06_faellig.jpg\" alt=\"Fälligkeit\"><figcaption>Fälligkeit</figcaption></figure>\n<p><b>4.</b> „Einrichten“ tippen.</p>\n<p><em>Erwartet:</em> Meldung „Eingerichtet: …“ mit dem Datum des ersten Entwurfs. Es wird nichts verschickt; die App legt nur Entwürfe an.</p>"
+  },
+  {
+   "id": "tf70",
+   "nr": "TF 70",
+   "title": "Wiederkehrende Rechnungen: Liste und Entwürfe prüfen",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>1.</b> In „Rechnungen“ oben das Symbol „Wiederkehrende Rechnungen“ (zwei Pfeile im Kreis) tippen.</p><figure><img src=\"img/N735_07_liste_knopf.jpg\" alt=\"Knopf Wiederkehrende Rechnungen\"><figcaption>Knopf Wiederkehrende Rechnungen</figcaption></figure>\n<p><b>2.</b> Der Plan aus TF 69 steht in der Liste, mit Kunde, Monaten, Betrag je Zeitraum und Fälligkeit.</p><figure><img src=\"img/N735_08_wiederkehrend_liste.jpg\" alt=\"Liste der Pläne\"><figcaption>Liste der Pläne</figcaption></figure>\n<p><b>3.</b> Plan antippen, z. B. den Preis ändern, „Speichern“. Danach „Aktiv (sonst pausiert)“ ausschalten und wieder einschalten.</p>\n<p><b>4.</b> Gibt es Entwürfe („Zu prüfen“): einen öffnen, prüfen, abschließen.</p>\n<p><em>Erwartet:</em> Änderungen gelten für die nächsten Entwürfe; bereits abgeschlossene Rechnungen bleiben unverändert.</p>"
+  },
+  {
+   "id": "tf71",
+   "nr": "TF 71",
+   "title": "Fälligkeit: Wochenende und Feiertage",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>1.</b> Optionen → Betrieb → „Feiertage“: Ihr Bundesland wählen.</p><figure><img src=\"img/N735_02_feiertage.jpg\" alt=\"Feiertage in den Optionen\"><figcaption>Feiertage in den Optionen</figcaption></figure>\n<p><b>2.</b> Bei Bayern, Sachsen oder Thüringen erscheinen Häkchen für örtliche Feiertage – kurz prüfen, dann zurück zum eigenen Bundesland.</p>\n<p><b>3.</b> Einen wiederkehrenden Plan öffnen, bei „Wann ist die Zahlung fällig?“ „Genauer Tag“ → „Tag im Monat“ wählen und einen Tag einstellen, der im nächsten Monat auf einen Samstag, Sonntag oder Feiertag fällt.</p>\n<p><em>Erwartet:</em> Der Text unter „Wann ist die Zahlung fällig?“ nennt den nächsten Werktag und das Bundesland.</p>"
+  },
+  {
+   "id": "tf72",
+   "nr": "TF 72",
+   "title": "Zahlung vor heute fällig: Rückfrage",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>1.</b> Eine Rechnung als wiederkehrend einrichten und den ersten Zeitraum auf einen Monat in der Vergangenheit stellen.</p>\n<p><b>2.</b> „Einrichten“ tippen.</p>\n<p><em>Erwartet:</em> Die App fragt „Zahlung vor heute fällig“ und nennt die Daten. „Ändern“ führt zurück, „Ja, so übernehmen“ legt die Entwürfe für die vergangenen Zeiträume sofort an.</p>"
+  },
+  {
+   "id": "tf73",
+   "nr": "TF 73",
+   "title": "Keine doppelten Entwürfe nach einer Wiederherstellung",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>Ziel:</b> Nach dem Zurückspielen einer älteren Datensicherung entsteht für einen schon berechneten Zeitraum kein zweiter Entwurf.</p>\n<p><b>1.</b> Optionen → Datensicherung → „Jetzt sichern“.</p>\n<p><b>2.</b> Einen wiederkehrenden Plan einrichten, dessen erster Entwurf sofort entsteht (siehe TF 72), und den Entwurf abschließen.</p>\n<p><b>3.</b> Die Sicherung aus Schritt 1 wiederherstellen.</p>\n<p><em>Erwartet:</em> Keine doppelte Rechnung für denselben Zeitraum. Wo die App unsicher ist, steht am Entwurf „Nach Wiederherstellung angelegt – bitte prüfen, ob schon berechnet“.</p>"
+  },
+  {
+   "id": "tf74",
+   "nr": "TF 74",
+   "title": "Endpreise (brutto) auf der Rechnung (nur ohne Kleinunternehmer)",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>Voraussetzung:</b> In Optionen → Betrieb ist „Kleinunternehmer“ <b>aus</b> (nur zum Testen; danach wieder zurückstellen).</p>\n<p><b>1.</b> „Endpreise (brutto) auf der Rechnung“ einschalten.</p><figure><img src=\"img/N735_01_endpreise.jpg\" alt=\"Endpreise in den Optionen\"><figcaption>Endpreise in den Optionen</figcaption></figure>\n<p><b>2.</b> Neue Rechnung mit einer Position zu 45,00 € (19 %) und einer zu 24,90 € (7 %).</p>\n<p><em>Erwartet:</em> Auf der Rechnung stehen 45,00 € und 24,90 € genau so (nicht 45,01 €). Die enthaltene Umsatzsteuer wird je Steuersatz als „darin enthalten“ ausgewiesen; die Summe stimmt.</p>\n<p><b>3.</b> Einmal mit 10 % Rabatt wiederholen und die Summen nachrechnen.</p>"
+  },
+  {
+   "id": "tf75",
+   "nr": "TF 75",
+   "title": "Abschlags- und Schlussrechnungen",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>1.</b> Optionen → Betrieb → „Abschlags- und Schlussrechnungen verwenden“ einschalten.</p><figure><img src=\"img/N735_03_abschlag_option.jpg\" alt=\"Schalter in den Optionen\"><figcaption>Schalter in den Optionen</figcaption></figure>\n<p><b>2.</b> Neue Rechnung: oben erscheint „Art der Rechnung“ mit „Rechnung“, „Abschlagsrechnung“, „Schlussrechnung“.</p><figure><img src=\"img/N735_09_art_der_rechnung.jpg\" alt=\"Art der Rechnung\"><figcaption>Art der Rechnung</figcaption></figure>\n<p><b>3.</b> „Schlussrechnung“ ohne vorherige Abschlagsrechnung wählen.</p><figure><img src=\"img/N735_10_schluss_ohne_abschlag.jpg\" alt=\"Hinweis ohne Abschlag\"><figcaption>Hinweis ohne Abschlag</figcaption></figure>\n<p><em>Erwartet:</em> Hinweis, dass eine Schlussrechnung mindestens eine abgeschlossene Abschlagsrechnung braucht.</p>\n<p><b>4.</b> Für einen TEST-Kunden zwei Abschlagsrechnungen zu einem Vorhaben (z. B. „TEST Badsanierung“) abschließen, dann eine Schlussrechnung mit der gesamten Leistung anlegen und „Abschläge abziehen“ tippen.</p>\n<p><em>Erwartet:</em> Beide Abschläge stehen mit Nummer, Datum, netto, USt und brutto darunter; „Noch zu zahlen“ stimmt. In der Rechnungsliste steht „1. Abschlag · …“ bzw. „Schlussrechnung · …“.</p>"
+  },
+  {
+   "id": "tf76",
+   "nr": "TF 76",
+   "title": "Einleitungstext je Rechnung, Platzhalter, Einheiten „Monat“ und „Einsatz“",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>1.</b> Neue Rechnung → „Eigener Einleitungstext für diese Rechnung“ anhaken und schreiben: „Pflege im {Monat} für {Objekt}:“.</p>\n<p><b>2.</b> Versuchen, die Rechnung abzuschließen.</p>\n<p><em>Erwartet:</em> Die App verhindert das Abschließen, solange „{Objekt}“ im Text steht. {Monat} füllt sie selbst.</p>\n<p><b>3.</b> {Objekt} durch einen Text ersetzen, eine Position mit der Einheit „Monat“ oder „Einsatz“ anlegen, abschließen und die Vorschau ansehen.</p>"
+  },
+  {
+   "id": "tf77",
+   "nr": "TF 77",
+   "title": "Datensicherung in die Cloud: mit oder ohne Passwort",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>1.</b> Optionen → Datensicherung → Assistent: ein Cloud-Ziel wählen und kein Passwort setzen.</p>\n<p><em>Erwartet:</em> Die App erlaubt das, weist aber deutlich darauf hin („⚠ Ihre Sicherung geht ohne Passwort in die Cloud.“), und unter der Sicherung steht „Zurzeit: ohne Passwort.“</p>\n<p><b>2.</b> Ein Passwort setzen. Erwartet: Hinweis, dass ohne dieses Passwort keine Wiederherstellung möglich ist.</p>"
+  },
+  {
+   "id": "tf78",
+   "nr": "TF 78",
+   "title": "Wiederherstellen wird vorher geprüft; geschwärzte Kopie für den Support",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>1.</b> Eine Sicherung wiederherstellen. Erwartet: Die App prüft die Datei zuerst; danach sind alle Daten da.</p>\n<p><b>2.</b> Eine beliebige andere Datei (z. B. ein Foto, umbenannt auf .zip) zum Wiederherstellen wählen.</p>\n<p><em>Erwartet:</em> Klare Meldung, nichts wird verändert, die App läuft normal weiter.</p>\n<p><b>3.</b> „Geschwärzte Kopie für den Support“ erstellen. Erwartet: Vor dem Teilen wird erklärt, was entfernt wird und was bleibt.</p>"
+  },
+  {
+   "id": "tf79",
+   "nr": "TF 79",
+   "title": "Abgeschlossene Rechnungen bleiben unveränderbar",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>1.</b> Eine abgeschlossene Rechnung öffnen und versuchen, Betrag, Kunde oder Datum zu ändern.</p>\n<p><em>Erwartet:</em> Nicht möglich. Korrekturen nur über „Stornieren …“ und eine neue Rechnung. Zahlungen eintragen geht weiterhin.</p>"
+  },
+  {
+   "id": "tf80",
+   "nr": "TF 80",
+   "title": "Ein Build für alle",
+   "section": "Neu in den Builds 725–735",
+   "since": "735",
+   "html": "<p><b>Ziel:</b> Es gibt nur noch eine App-Version für alle Tester.</p>\n<p><b>1.</b> Build 735 über die vorhandene Version installieren (nicht deinstallieren).</p>\n<p><em>Erwartet:</em> Alle bisherigen Kunden, Rechnungen und Einstellungen sind noch da. Optionen → App zeigt Version 0.9.19 (735).</p>"
+  }
+ ]
+}
