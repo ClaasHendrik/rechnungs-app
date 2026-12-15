@@ -104,7 +104,7 @@ private fun OrderLineItem.toEditable() = EditableOrderLine(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit = {}, onOpenOrder: (Long) -> Unit = {}) {
+fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit = {}, onOpenOrder: (Long) -> Unit = {}, onOpenProject: (Long) -> Unit = {}) {
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -334,6 +334,15 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary
                     )
                     TextButton(onClick = { invoiceId?.let(onOpenInvoice) }) { Text("Rechnung öffnen") }
+                }
+                // 738: hours for this order are recorded in "Zeiten & Projekte" – the project takes customer and address from here.
+                if (cancelledAt == null) {
+                    var projectId by remember(savedId) { mutableStateOf<Long?>(null) }
+                    LaunchedEffect(savedId) { projectId = de.chc.rechnung.zeiten.ZeitenSource.projectForOrder(app, savedId)?.id }
+                    OutlinedButton(
+                        onClick = { scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, savedId); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onOpenProject(pid) } } },
+                        modifier = Modifier.actionButton()
+                    ) { de.chc.rechnung.ui.components.FitText(if (projectId != null) "Projekt öffnen (Zeiten)" else "Zeiten erfassen – Projekt anlegen") }
                 }
             }
 

@@ -268,7 +268,8 @@ internal fun RechnungAppRoot() {
                     onNewEntry = { navController.navigate(Screen.ZeitenEntry.withId(0L, id)) },
                     onOpenEntry = { entryId -> navController.navigate(Screen.ZeitenEntry.withId(entryId, id)) },
                     onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) },
-                    onOpenOffer = { offerId -> navController.navigate(Screen.OfferEditor.withId(offerId)) }
+                    onOpenOffer = { offerId -> navController.navigate(Screen.OfferEditor.withId(offerId)) },
+                    onOpenOrder = { orderId -> navController.navigate(Screen.OrderEditor.withId(orderId)) }
                 )
             }
             composable(Screen.ZeitenProjectEdit.route) { de.chc.rechnung.ui.components.DraftScope {
@@ -387,7 +388,8 @@ internal fun RechnungAppRoot() {
                     orderId = id,
                     onDone = { navController.popBackStack() },
                     onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
-                    onOpenOrder = { newId -> navController.popBackStack(); navController.navigate(Screen.OrderEditor.withId(newId)) }
+                    onOpenOrder = { newId -> navController.popBackStack(); navController.navigate(Screen.OrderEditor.withId(newId)) },
+                    onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
                 )
             } }
 
@@ -613,7 +615,8 @@ private fun OrdersTwoPane(navController: NavHostController, listWidth: androidx.
                         orderId = id,
                         onDone = { stack.pop() },
                         onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
-                        onOpenOrder = { newId -> stack.reset("editor:$newId") }
+                        onOpenOrder = { newId -> stack.reset("editor:$newId") },
+                        onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
                     )
                 }
             }

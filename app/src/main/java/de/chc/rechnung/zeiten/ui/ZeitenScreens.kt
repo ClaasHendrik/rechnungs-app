@@ -26,6 +26,8 @@ import de.chc.rechnung.data.Invoice
 import de.chc.rechnung.data.InvoiceStatus
 import de.chc.rechnung.data.Offer
 import de.chc.rechnung.data.OfferStatus
+import de.chc.rechnung.data.Order
+import de.chc.rechnung.data.OrderWithLineItems
 import de.chc.rechnung.data.Product
 import de.chc.rechnung.data.TaxRateType
 import de.chc.rechnung.domain.Amounts
@@ -87,7 +89,15 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
     val entries by app.database.timeEntryDao().observeAll().collectAsState(initial = emptyList())
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val offers by app.database.offerDao().observeAll().collectAsState(initial = emptyList())
+    val orders by app.database.orderDao().observeAll().collectAsState(initial = emptyList())
     val today = LocalDate.now()
+    // 738: ordered hours per running order (not cancelled, not delivered yet) – only orders with hour lines are listed.
+    var ordered by remember { mutableStateOf<Map<Long, Double>>(emptyMap()) }
+    LaunchedEffect(orders) {
+        ordered = orders.filter { !it.isCancelled && it.geliefertAt == null }.associate { o ->
+            o.id to app.database.orderDao().getWithLineItems(o.id)?.lineItems.orEmpty().filter { Zeiten.isHourUnit(it.unit) }.sumOf { it.quantity }
+        }.filterValues { it > 0 }
+    }
     // Offered hours per offer (hour lines of the offer), read from the offers module – never typed again here.
     var offered by remember { mutableStateOf<Map<Long, Double>>(emptyMap()) }
     LaunchedEffect(offers) {
@@ -101,6 +111,8 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
     val running = projects.filter { !it.isClosed }
     val closed = projects.filter { it.isClosed }
     val linkedOffers = projects.mapNotNull { it.offerId }.toSet()
+    val linkedOrders = projects.mapNotNull { it.orderId }.toSet()
+    val ordersWithoutProject = orders.filter { it.id in ordered && it.id !in linkedOrders }
     val offersWithoutProject = offers.filter { it.isLive(today) && it.id !in linkedOffers }
         .sortedByDescending { it.offerDate }
 
@@ -143,7 +155,7 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
             }
             if (running.isNotEmpty()) item { Text("Laufende Projekte", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
             items(running, key = { "p" + it.id }) { p ->
-                ProjectCard(p, customerName(p.customerId), byProject[p.id].orEmpty(), p.offerId?.let { id -> offers.firstOrNull { it.id == id } }, p.offerId?.let { offered[it] }) { onOpenProject(p.id) }
+                ProjectCard(p, customerName(p.customerId), byProject[p.id].orEmpty(), p.offerId?.let { id -> offers.firstOrNull { it.id == id } }, p.offerId?.let { offered[it] }, p.orderId?.let { id -> orders.firstOrNull { it.id == id } }) { onOpenProject(p.id) }
             }
             if (offersWithoutProject.isNotEmpty()) {
                 item {
@@ -167,12 +179,32 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                     }
                 }
             }
+            if (ordersWithoutProject.isNotEmpty()) {
+                item {
+                    Column(Modifier.padding(top = 8.dp)) {
+                        Text("Aufträge ohne Projekt", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Light("Aufträge mit Stunden, zu denen noch keine Zeiten erfasst werden. Ein Tipp legt das Projekt mit Kunde und Adresse aus dem Auftrag an.")
+                    }
+                }
+                items(ordersWithoutProject, key = { "a" + it.id }) { o ->
+                    OutlinedCard(Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Auftrag vom ${o.orderDate.format(dFmt)} · ${customerName(o.customerId).orEmpty()}", style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Light(Zeiten.hoursLabel(ordered[o.id] ?: 0.0) + " beauftragt" + (if (o.bestaetigtAt != null) " · bestätigt" else ""))
+                            }
+                            TextButton(onClick = { scope.launch { val pid = Zeiten.projectFromOrder(app, o.id); onMain { onOpenProject(pid) } } }) { Text("Projekt anlegen") }
+                        }
+                    }
+                }
+            }
             if (closed.isNotEmpty()) {
                 item {
                     TextButton(onClick = { showClosed = !showClosed }) { Text((if (showClosed) "Abgeschlossene ausblenden" else "Abgeschlossene Projekte anzeigen") + " (${closed.size})") }
                 }
                 if (showClosed) items(closed, key = { "c" + it.id }) { p ->
-                    ProjectCard(p, customerName(p.customerId), byProject[p.id].orEmpty(), p.offerId?.let { id -> offers.firstOrNull { it.id == id } }, p.offerId?.let { offered[it] }) { onOpenProject(p.id) }
+                    ProjectCard(p, customerName(p.customerId), byProject[p.id].orEmpty(), p.offerId?.let { id -> offers.firstOrNull { it.id == id } }, p.offerId?.let { offered[it] }, p.orderId?.let { id -> orders.firstOrNull { it.id == id } }) { onOpenProject(p.id) }
                 }
             }
         }
@@ -180,7 +212,7 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
 }
 
 @Composable
-private fun ProjectCard(p: Project, customer: String?, entries: List<TimeEntry>, offer: Offer?, offeredHours: Double?, onClick: () -> Unit) {
+private fun ProjectCard(p: Project, customer: String?, entries: List<TimeEntry>, offer: Offer?, offeredHours: Double?, order: Order? = null, onClick: () -> Unit) {
     val t = Zeiten.totals(entries)
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -193,6 +225,7 @@ private fun ProjectCard(p: Project, customer: String?, entries: List<TimeEntry>,
                 style = MaterialTheme.typography.bodyMedium
             )
             if (offer != null) Light("Angebot ${offer.offerNumber ?: "(Entwurf)"}" + (offeredHours?.takeIf { it > 0 }?.let { ": ${Zeiten.hoursLabel(it)} angeboten" } ?: ""))
+            if (order != null && !p.name.contains("Auftrag vom ${order.orderDate.format(dFmt)}")) Light("Auftrag vom ${order.orderDate.format(dFmt)}")
             if (p.isClosed) Light("Abgeschlossen am ${p.closedAt!!.format(dFmt)}")
         }
     }
@@ -206,7 +239,7 @@ private fun ProjectCard(p: Project, customer: String?, entries: List<TimeEntry>,
 @Composable
 fun ProjectScreen(
     id: Long, onBack: () -> Unit, onEdit: () -> Unit, onNewEntry: () -> Unit, onOpenEntry: (Long) -> Unit,
-    onOpenInvoice: (Long) -> Unit, onOpenOffer: (Long) -> Unit,
+    onOpenInvoice: (Long) -> Unit, onOpenOffer: (Long) -> Unit, onOpenOrder: (Long) -> Unit = {},
 ) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
@@ -215,12 +248,14 @@ fun ProjectScreen(
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
     var customer by remember { mutableStateOf<Customer?>(null) }
     var offer by remember { mutableStateOf<de.chc.rechnung.data.OfferWithLineItems?>(null) }
+    var order by remember { mutableStateOf<OrderWithLineItems?>(null) }
     var billDialog by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
-    LaunchedEffect(project?.customerId, project?.offerId) {
+    LaunchedEffect(project?.customerId, project?.offerId, project?.orderId) {
         customer = project?.customerId?.let { app.database.customerDao().getById(it) }
         offer = project?.offerId?.let { app.database.offerDao().getWithLineItems(it) }
+        order = project?.orderId?.let { app.database.orderDao().getWithLineItems(it) }
     }
     val p = project
     Scaffold(topBar = {
@@ -263,6 +298,9 @@ fun ProjectScreen(
                     }
                 }
             }
+
+            // The order, with less weight – like the offer. An order bills its own lines through its draft invoice.
+            order?.let { o -> OrderCard(o, entries, t, onOpenOrder) }
 
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -314,6 +352,29 @@ fun ProjectScreen(
 }
 
 @Composable
+private fun OrderCard(o: OrderWithLineItems, entries: List<TimeEntry>, t: Zeiten.Totals, onOpenOrder: (Long) -> Unit) {
+    val lines = Zeiten.orderedHours(o.lineItems, entries)
+    val billedByOrder = Zeiten.orderBillsHours(o.order.invoiceId != null, o.lineItems)
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Laut Auftrag vom ${o.order.orderDate.format(dFmt)} – beauftragt, nicht erfasst",
+                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (lines.isEmpty()) Light("Der Auftrag enthält keine Positionen in Stunden.")
+            lines.forEach { l ->
+                Light("${l.description}: ${Zeiten.hoursLabel(l.offeredHours)} beauftragt" + (l.recordedMinutes?.let { " · ${Zeiten.hoursLabel(it)} erfasst" } ?: ""))
+            }
+            if (lines.size > 1) Light("Zusammen: ${Zeiten.hoursLabel(lines.sumOf { it.offeredHours })} beauftragt · ${Zeiten.hoursLabel(t.minutes - t.internalMinutes)} abrechenbar erfasst")
+            if (billedByOrder > 0) Text(
+                "Achtung: Der Auftrag hat schon einen Rechnungsentwurf mit seinen Positionen (davon ${Zeiten.hoursLabel(billedByOrder)}). " +
+                    "Rechnen Sie hier nur Stunden ab, die dort nicht schon stehen – oder stellen Sie die Zeiten auf „intern“.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error
+            )
+            TextButton(onClick = { onOpenOrder(o.order.id) }, contentPadding = PaddingValues(0.dp)) { Text("Auftrag öffnen") }
+        }
+    }
+}
+
+@Composable
 private fun EntryRow(e: TimeEntry, invoice: Invoice?, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -345,11 +406,13 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     val scope = rememberCoroutineScope()
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val offers by app.database.offerDao().observeAll().collectAsState(initial = emptyList())
+    val orders by app.database.orderDao().observeAll().collectAsState(initial = emptyList())
     var loaded by retain { mutableStateOf(id == 0L) }
     var existing by retain { mutableStateOf<Project?>(null) }
     var name by retain { mutableStateOf("") }
     var customerId by retain { mutableStateOf<Long?>(null) }
     var offerId by retain { mutableStateOf<Long?>(null) }
+    var orderId by retain { mutableStateOf<Long?>(null) }
     var siteEnabled by retain { mutableStateOf(false) }
     var street by retain { mutableStateOf("") }
     var houseNumber by retain { mutableStateOf("") }
@@ -361,12 +424,13 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     LaunchedEffect(id) {
         if (done[0]) return@LaunchedEffect
         if (id != 0L) app.database.projectDao().getById(id)?.let { p ->
-            existing = p; name = p.name; customerId = p.customerId; offerId = p.offerId; siteEnabled = p.siteAddressEnabled
+            existing = p; name = p.name; customerId = p.customerId; offerId = p.offerId; orderId = p.orderId; siteEnabled = p.siteAddressEnabled
             street = p.siteStreet; houseNumber = p.siteHouseNumber; postalCode = p.sitePostalCode; city = p.siteCity; notes = p.notes
         }
         loaded = true; done[0] = true
     }
     val today = LocalDate.now()
+    val customerOrders = orders.filter { it.customerId == customerId && (!it.isCancelled || it.id == orderId) }
     val customerOffers = offers.filter { it.customerId == customerId && !it.isDraft && (it.isLive(today) || it.id == offerId) }
 
     Scaffold(topBar = {
@@ -378,7 +442,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
         if (!loaded) return@Scaffold
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CustomerPicker(customers = customers, selectedId = customerId, enabled = true, onCreateNew = onNewCustomer) { cid ->
-                if (cid != customerId) offerId = null
+                if (cid != customerId) { offerId = null; orderId = null }
                 customerId = cid
                 if (name.isBlank()) name = customers.firstOrNull { it.id == cid }?.name.orEmpty()
             }
@@ -403,6 +467,26 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
                     },
                     placeholder = "Kein Angebot",
                     emptyText = "Keine offenen oder angenommenen Angebote für diesen Kunden",
+                    modifier = Modifier.fillMaxWidth()
+                )
+                SelectField(
+                    label = "Zu Auftrag (optional)",
+                    options = listOf<Order?>(null) + customerOrders,
+                    selected = customerOrders.firstOrNull { it.id == orderId },
+                    optionLabel = { o -> o?.let { "Auftrag vom ${it.orderDate.format(dFmt)}" } ?: "Kein Auftrag" },
+                    optionDescription = { o -> o?.let { if (it.bestaetigtAt != null) "bestätigt" else "noch nicht bestätigt" } },
+                    onSelect = { o ->
+                        orderId = o?.id
+                        if (o != null) {
+                            if (name.isBlank() || name == customers.firstOrNull { it.id == customerId }?.name)
+                                name = Zeiten.projectNameFromOrder(o.orderDate, customers.firstOrNull { it.id == customerId }?.name)
+                            if (!siteEnabled && o.deliveryAddressEnabled) {
+                                siteEnabled = true; street = o.deliveryStreet; houseNumber = o.deliveryHouseNumber; postalCode = o.deliveryPostalCode; city = o.deliveryCity
+                            }
+                        }
+                    },
+                    placeholder = "Kein Auftrag",
+                    emptyText = "Keine Aufträge für diesen Kunden",
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -434,7 +518,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
                         try {
                             val base = existing ?: Project(name = "")
                             val saved = Zeiten.saveProject(app, base.copy(
-                                name = name, customerId = customerId, offerId = offerId, siteAddressEnabled = siteEnabled,
+                                name = name, customerId = customerId, offerId = offerId, orderId = orderId, siteAddressEnabled = siteEnabled,
                                 siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
                             ))
                             onMain { onDone(saved) }
@@ -689,12 +773,22 @@ fun InvoiceFromProjectDialog(projectId: Long, onDismiss: () -> Unit, onCreated: 
     val scope = rememberCoroutineScope()
     var mode by remember { mutableStateOf(Zeiten.InvoiceMode.GROUPED) }
     var busy by remember { mutableStateOf(false) }
+    // 738: an order bills its own lines – warn before its hours land on a second invoice.
+    var orderHours by remember { mutableStateOf(0.0) }
+    LaunchedEffect(projectId) {
+        val o = app.database.projectDao().getById(projectId)?.orderId?.let { app.database.orderDao().getWithLineItems(it) }
+        orderHours = o?.let { Zeiten.orderBillsHours(it.order.invoiceId != null, it.lineItems) } ?: 0.0
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Rechnung erstellen") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Alle abrechenbaren, noch nicht abgerechneten Zeiten kommen in einen Rechnungsentwurf. Sie können ihn danach wie jeden Entwurf prüfen und ändern.")
+                if (orderHours > 0) Text(
+                    "Achtung: Der Auftrag zu diesem Projekt hat schon einen Rechnungsentwurf (darin ${Zeiten.hoursLabel(orderHours)}). Bitte nichts doppelt berechnen.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error
+                )
                 Zeiten.InvoiceMode.entries.forEach { m ->
                     Row(Modifier.fillMaxWidth().clickable { mode = m }, verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = mode == m, onClick = { mode = m })

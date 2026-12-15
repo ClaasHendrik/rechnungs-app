@@ -7,6 +7,16 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.22 (15.12.2026, Build 738) — Zeiten & Projekte: Aufträge
+
+- **Projekt zum Auftrag:** im Auftrag „Zeiten erfassen – Projekt anlegen“ (bzw. „Projekt öffnen (Zeiten)“). Kunde,
+  Lieferadresse und Notiz kommen aus dem Auftrag, nichts wird neu eingetippt. Beim Bearbeiten eines Projekts lässt sich
+  ein Auftrag auch nachträglich wählen.
+- **Stunden laut Auftrag:** das Projekt zeigt, heller, die Stunden-Positionen des Auftrags neben den erfassten Stunden.
+  In der Übersicht stehen „Aufträge ohne Projekt“ (Aufträge mit Stunden, nicht storniert, noch nicht geliefert).
+- **Nichts doppelt berechnen:** ein bestätigter Auftrag hat schon einen eigenen Rechnungsentwurf mit seinen Positionen.
+  Das Projekt und „Rechnung erstellen“ weisen darauf hin, wenn darin Stunden stehen.
+
 ## Neu in 0.9.21 (15.12.2026, Build 737) — Zeiten & Projekte: offene Stunden
 
 - **Nicht abgerechnete Stunden:** eine Liste aller Projekte mit abrechenbaren Zeiten, die noch auf keiner Rechnung

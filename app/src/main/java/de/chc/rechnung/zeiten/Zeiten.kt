@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.OfferLineItem
+import de.chc.rechnung.data.OrderLineItem
 import de.chc.rechnung.data.TaxRateType
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -157,6 +158,24 @@ object Zeiten {
         )
     }
 
+    /**
+     * 738: the same for an order's hour lines ("beauftragt"). An order bills its own lines through its draft invoice,
+     * so these hours are already on an invoice once the order is confirmed – see [orderBillsHours].
+     */
+    fun orderedHours(orderLines: List<OrderLineItem>, entries: List<TimeEntry>): List<OfferedHours> =
+        offeredHours(orderLines.map {
+            OfferLineItem(offerId = 0, position = it.position, description = it.description, quantity = it.quantity, unit = it.unit,
+                unitPriceNet = it.unitPriceNet, taxRateType = it.taxRateType, sourceProductId = it.sourceProductId)
+        }, entries)
+
+    /** Hours the order itself already bills (its hour lines), when it has an invoice; 0 otherwise. */
+    fun orderBillsHours(orderHasInvoice: Boolean, orderLines: List<OrderLineItem>): Double =
+        if (!orderHasInvoice) 0.0 else orderLines.filter { isHourUnit(it.unit) }.sumOf { it.quantity }
+
+    /** Name suggestion for a project made from an order (orders have no number): "Auftrag vom 03.12.2026 – TEST Kunde". */
+    fun projectNameFromOrder(orderDate: LocalDate, customerName: String?): String =
+        listOfNotNull("Auftrag vom " + orderDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")), customerName?.takeIf { it.isNotBlank() }).joinToString(" – ")
+
     /** One project with billable time that is not on any invoice yet („Nicht abgerechnete Stunden“). */
     data class OpenProject(val project: Project, val minutes: Int, val net: Double, val oldest: LocalDate, val entries: Int)
 
@@ -268,6 +287,27 @@ object Zeiten {
         )
     }
 
+    /**
+     * 738: a project for an order (from the order screen): customer, delivery address, notes and the order link are
+     * taken over. Returns the existing project when the order already has one.
+     */
+    suspend fun projectFromOrder(app: RechnungApp, orderId: Long): Long = app.database.withTransaction {
+        val db = app.database
+        db.projectDao().forOrder(orderId)?.let { return@withTransaction it.id }
+        val order = db.orderDao().getById(orderId) ?: error("Order $orderId not found")
+        val customer = db.customerDao().getById(order.customerId)
+        db.projectDao().upsert(
+            Project(
+                name = projectNameFromOrder(order.orderDate, customer?.name),
+                customerId = order.customerId, orderId = order.id,
+                siteAddressEnabled = order.deliveryAddressEnabled,
+                siteStreet = order.deliveryStreet, siteHouseNumber = order.deliveryHouseNumber,
+                sitePostalCode = order.deliveryPostalCode, siteCity = order.deliveryCity,
+                notes = order.notes
+            )
+        )
+    }
+
     /** Rate products: catalogue items priced per hour. */
     suspend fun rateProducts(app: RechnungApp) = app.database.productDao().getAll().filter { isHourUnit(it.unit) }
 
@@ -297,6 +337,9 @@ object ZeitenSource {
     data class ProjectSummary(val project: Project, val totals: Zeiten.Totals)
 
     suspend fun projectForOffer(app: RechnungApp, offerId: Long): Project? = app.database.projectDao().forOffer(offerId)
+
+    /** 738: the project for an order, if there is one (order screen). */
+    suspend fun projectForOrder(app: RechnungApp, orderId: Long): Project? = app.database.projectDao().forOrder(orderId)
 
     suspend fun forCustomer(app: RechnungApp, customerId: Long): List<ProjectSummary> =
         app.database.projectDao().forCustomer(customerId).map { ProjectSummary(it, Zeiten.totals(app.database.timeEntryDao().forProject(it.id))) }

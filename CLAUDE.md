@@ -15,7 +15,7 @@ users. First user: a firewood dealer (Brennholzhandel), Kleinunternehmer
 backup) — see `README.md` and `docs/rebuild-specification.md`.
 **In progress:** Aufträge & Lieferungen (orders/deliveries).
 **In progress:** Angebote (data, domain, UI, PDF done; polish open).
-**Built, first version (736, 15.12.2026):** Zeiten & Projekte (package `zeiten/`, schema 34); 737: open hours over all projects, projects in the customer history.
+**Built, first version (736, 15.12.2026):** Zeiten & Projekte (package `zeiten/`, schema 34); 737: open hours over all projects, projects in the customer history; 738: projects for orders (schema 35).
 **Planned, priority order as of 04.11.2026:** Angebote + Zeiten & Projekte
 (parallel) → Termine & Einsatzplanung → Lager & Einkauf → Team & Abgleich →
 Archiv (tbd). Belege & Ausgaben / Auswertungen placement: still open.

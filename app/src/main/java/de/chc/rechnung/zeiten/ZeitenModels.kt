@@ -10,6 +10,7 @@ import androidx.room.Upsert
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Invoice
 import de.chc.rechnung.data.Offer
+import de.chc.rechnung.data.Order
 import de.chc.rechnung.data.Product
 import de.chc.rechnung.data.TaxRateType
 import kotlinx.coroutines.flow.Flow
@@ -35,8 +36,10 @@ import java.time.LocalDate
         ForeignKey(entity = Customer::class, parentColumns = ["id"], childColumns = ["customerId"], onDelete = ForeignKey.RESTRICT),
         // The offer is only a reference; removing it (practice data) keeps the project.
         ForeignKey(entity = Offer::class, parentColumns = ["id"], childColumns = ["offerId"], onDelete = ForeignKey.SET_NULL),
+        // 738: the order, likewise only a reference.
+        ForeignKey(entity = Order::class, parentColumns = ["id"], childColumns = ["orderId"], onDelete = ForeignKey.SET_NULL),
     ],
-    indices = [Index("customerId"), Index("offerId")]
+    indices = [Index("customerId"), Index("offerId"), Index("orderId")]
 )
 data class Project(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -44,6 +47,8 @@ data class Project(
     val customerId: Long? = null,
     /** The offer this project carries out; its hour lines are shown as "angeboten" next to the recorded hours. */
     val offerId: Long? = null,
+    /** 738: the order this project carries out; its hour lines are shown as "beauftragt" next to the recorded hours. */
+    val orderId: Long? = null,
     /** If false, the work happens at the customer's address. If true, the site address below is used (and becomes the invoice's delivery address). */
     val siteAddressEnabled: Boolean = false,
     val siteStreet: String = "",
@@ -121,6 +126,9 @@ interface ProjectDao {
 
     @Query("SELECT * FROM projects WHERE offerId = :offerId ORDER BY id LIMIT 1")
     suspend fun forOffer(offerId: Long): Project?
+
+    @Query("SELECT * FROM projects WHERE orderId = :orderId ORDER BY id LIMIT 1")
+    suspend fun forOrder(orderId: Long): Project?
 
     @Query("SELECT * FROM projects WHERE customerId = :customerId ORDER BY (closedAt IS NOT NULL), name COLLATE NOCASE")
     suspend fun forCustomer(customerId: Long): List<Project>

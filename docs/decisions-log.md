@@ -2239,3 +2239,22 @@ data, offers visible in the time overview with less weight, nothing entered twic
 - **Fix:** module screens return to the main thread before navigating after a database call (as the offer screen
   does); the Robolectric run showed a navigation off the main thread after creating the draft invoice.
 - **Tests:** `round737/ZeitenOpenTest.kt`, `guide/Guide737Test.kt` (N737_01–04, tablet + phone).
+
+## 2026-12-15 — Build 738 (0.9.22): Zeiten & Projekte – projects for orders, schema 35 (Claas: "Yes, link orders")
+
+- **Schema 34 → 35 (for the desktop session):** `projects.orderId INTEGER NULL`, FK → `orders(id)` ON DELETE SET NULL,
+  index `index_projects_orderId`. `MIGRATION_34_35` (in `zeiten/ZeitenMigration.kt`) adds the column; no data changed.
+  Backup format and `settings.json` unchanged. `PcExportTest` now expects dbVersion 35.
+- **Order → project:** `Zeiten.projectFromOrder` (customer, delivery address → site address, notes, link; a second tap
+  opens the same project). Name „Auftrag vom dd.MM.yyyy – Kunde“ (orders have no number, decision 03.11.).
+- **Order screen (main app):** button „Zeiten erfassen – Projekt anlegen“ / „Projekt öffnen (Zeiten)“ on saved, not
+  cancelled orders (`OrderEditorScreen(onOpenProject)`, wired in both places in `MainActivity`). Project screen gets
+  „Auftrag öffnen“ (`ProjectScreen(onOpenOrder)`).
+- **Less weight, as for offers:** project shows „Laut Auftrag … – beauftragt, nicht erfasst“; overview lists „Aufträge
+  ohne Projekt“ (with hour lines, not cancelled, not delivered). The project editor can pick an order.
+- **Double billing — open decision for Claas:** a confirmed order already has its own draft invoice with all its lines.
+  If those include hours, billing the recorded time from the project would charge them twice. For now the project
+  screen and the invoice dialog show a red note. Options for later: (a) order projects bill only time beyond the
+  order's hours, (b) recorded hours replace the order's hour lines in its draft, (c) leave it with the note.
+- **Tests:** `round738/ZeitenOrderTest.kt` (rules, order → project → confirm, migration 34 → 35 validated),
+  `guide/Guide738Test.kt` (N738_01–04, tablet + phone).

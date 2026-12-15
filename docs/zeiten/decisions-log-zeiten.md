@@ -13,3 +13,8 @@
 
 - „Nicht abgerechnete Stunden“: grouped by customer, longest waiting first; drafts not issued yet shown apart.
 - Main-app wiring allowed on `claude/eager-ride-0wcwep` (fast-forward only); details in the main log, entry 15.12. "Build 737".
+
+## 2026-12-15 — Build 738: projects for orders (Claas: "Yes, link orders")
+
+- `projects.orderId` (schema 35). Order hours shown with less weight; red note against billing an order's hours twice.
+- Open: how an order project's hours and the order's own draft invoice should work together (options in the main log).

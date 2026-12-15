@@ -7,5 +7,5 @@
 |---|---|---|---|
 | Z1 | When menu option B (15.12.2026) is built: put „Zeiten & Projekte“ under **Verkauf** and remove the NavCard in Optionen → App. | Planned place; Optionen is a stopgap. | open |
 | Z2 | Customer screen: show the customer's projects (use `ZeitenSource.forCustomer(app, customerId)`). | Information entered once, visible everywhere. | done in 737 (Rechnungshistorie) |
-| Z3 | Order screen (Aufträge): button „Zeiten erfassen“ that creates/opens a project for the order (an `orderId` column would be added by the Zeiten session on request). | Same as from an offer. | open, needs Claas |
+| Z3 | Order screen (Aufträge): button „Zeiten erfassen“ that creates/opens a project for the order (an `orderId` column would be added by the Zeiten session on request). | Same as from an offer. | done in 738 (Claas: yes); double billing note, see main log 15.12. "Build 738" |
 | Z4 | Abschlags-/Schlussrechnung: offer the project name as „Vorhaben“ (`advanceLabel`). | Same job, entered twice today. | open, needs Claas |

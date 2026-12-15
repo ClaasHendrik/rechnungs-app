@@ -10,6 +10,14 @@ val MIGRATION_33_34 = object : Migration(33, 34) {
     }
 }
 
+/** 738: a project can point at the order it carries out (`projects.orderId`, SET NULL). One new column, no data changed. */
+val MIGRATION_34_35 = object : Migration(34, 35) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `projects` ADD COLUMN `orderId` INTEGER DEFAULT NULL REFERENCES `orders`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_projects_orderId` ON `projects` (`orderId`)")
+    }
+}
+
 internal val ZEITEN_SQL = listOf(
     "CREATE TABLE IF NOT EXISTS `projects` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `customerId` INTEGER, `offerId` INTEGER, `siteAddressEnabled` INTEGER NOT NULL, `siteStreet` TEXT NOT NULL, `siteHouseNumber` TEXT NOT NULL, `sitePostalCode` TEXT NOT NULL, `siteCity` TEXT NOT NULL, `notes` TEXT NOT NULL, `closedAt` INTEGER, `createdAt` INTEGER NOT NULL, FOREIGN KEY(`customerId`) REFERENCES `customers`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`offerId`) REFERENCES `offers`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
     "CREATE INDEX IF NOT EXISTS `index_projects_customerId` ON `projects` (`customerId`)",
