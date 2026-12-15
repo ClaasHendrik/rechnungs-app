@@ -46,6 +46,7 @@ fun SettingsScreen(
     onOpenNumberFormats: () -> Unit = {},
     onOpenDatev: () -> Unit = {},
     onOpenBelege: () -> Unit = {},
+    onOpenZeiten: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
     onOpenTestArea: () -> Unit = {},
     onBack: (() -> Unit)? = null
@@ -175,6 +176,7 @@ fun SettingsScreen(
             NavCard("Kontakte exportieren / importieren", "vCard für Google, Outlook, Apple – ohne Rechnungsdaten", onOpenContacts)
             NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)
             NavCard("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge für den Steuerberater", onOpenBelege)
+            NavCard("Zeiten & Projekte", "Arbeitszeiten je Projekt oder Baustelle erfassen und abrechnen", onOpenZeiten)
             NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP, auf Wunsch DATEV", onOpenTaxExport)
             NavCard("PC", "Alle Daten und fertigen Dokumente als Datei für Kontor am PC", onOpenPc)
             NavCard("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", onOpenDatev)

@@ -235,9 +235,53 @@ internal fun RechnungAppRoot() {
                     onSetUpBackup = { inTab(Screen.Settings, Screen.BackupWizard.route) },
                     onOpenCustomer = { id -> inTab(Screen.Customers, Screen.CustomerEditor.withId(id)) },
                     onNewExpense = { inTab(Screen.Settings, Screen.Expense.withId(0L)) },
-                    onOpenBelege = { inTab(Screen.Settings, Screen.Belege.route) }
+                    onOpenBelege = { inTab(Screen.Settings, Screen.Belege.route) },
+                    onNewTimeEntry = { inTab(Screen.Settings, Screen.ZeitenEntry.withId(0L)) },
+                    onOpenZeiten = { inTab(Screen.Settings, Screen.Zeiten.route) }
                 )
             }
+            // 736: module "Zeiten & Projekte".
+            composable(Screen.Zeiten.route) {
+                de.chc.rechnung.zeiten.ui.ZeitenScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenProject = { id -> navController.navigate(Screen.ZeitenProject.withId(id)) },
+                    onNewProject = { navController.navigate(Screen.ZeitenProjectEdit.withId(0L)) },
+                    onNewEntry = { navController.navigate(Screen.ZeitenEntry.withId(0L)) }
+                )
+            }
+            composable(Screen.ZeitenProject.route) {
+                val id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L
+                de.chc.rechnung.zeiten.ui.ProjectScreen(
+                    id = id,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate(Screen.ZeitenProjectEdit.withId(id)) },
+                    onNewEntry = { navController.navigate(Screen.ZeitenEntry.withId(0L, id)) },
+                    onOpenEntry = { entryId -> navController.navigate(Screen.ZeitenEntry.withId(entryId, id)) },
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) },
+                    onOpenOffer = { offerId -> navController.navigate(Screen.OfferEditor.withId(offerId)) }
+                )
+            }
+            composable(Screen.ZeitenProjectEdit.route) { de.chc.rechnung.ui.components.DraftScope {
+                val id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L
+                de.chc.rechnung.zeiten.ui.ProjectEditorScreen(
+                    id = id,
+                    onDone = { saved ->
+                        // A new project opens right away; an edited one goes back to where it was opened.
+                        if (id == 0L && saved != null && navController.previousBackStackEntry?.destination?.route != Screen.ZeitenEntry.route) {
+                            navController.navigate(Screen.ZeitenProject.withId(saved)) { popUpTo(Screen.ZeitenProjectEdit.route) { inclusive = true } }
+                        } else navController.popBackStack()
+                    },
+                    onNewCustomer = { navController.navigate(Screen.CustomerEditor.withId(0L)) }
+                )
+            } }
+            composable(Screen.ZeitenEntry.route) { de.chc.rechnung.ui.components.DraftScope {
+                de.chc.rechnung.zeiten.ui.TimeEntryEditorScreen(
+                    id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L,
+                    projectId = it.arguments?.getString("projectId")?.toLongOrNull() ?: 0L,
+                    onDone = { navController.popBackStack() },
+                    onNewProject = { navController.navigate(Screen.ZeitenProjectEdit.withId(0L)) }
+                )
+            } }
             // 0.9.6: module "Belege & Ausgaben".
             composable(Screen.Belege.route) {
                 de.chc.rechnung.belege.ui.BelegeScreen(
@@ -315,7 +359,8 @@ internal fun RechnungAppRoot() {
                     onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) },
                     onOpenOffer = { newId ->
                         navController.navigate(Screen.OfferEditor.withId(newId)) { popUpTo(Screen.OfferEditor.route) { inclusive = true } }
-                    }
+                    },
+                    onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
                 )
             } }
 
@@ -400,6 +445,7 @@ internal fun RechnungAppRoot() {
                     onOpenPc = { navController.navigate(Screen.PcExport.route) },
                     onOpenNumberFormats = { navController.navigate(Screen.NumberFormats.route) },
                     onOpenBelege = { navController.navigate(Screen.Belege.route) },
+                    onOpenZeiten = { navController.navigate(Screen.Zeiten.route) },
                     onOpenDatev = { navController.navigate(Screen.Datev.route) },
                     onOpenReceived = { navController.navigate(Screen.ReceivedInvoices.route) },
                     onOpenLegal = { navController.navigate(Screen.Legal.route) },

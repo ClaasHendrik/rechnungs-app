@@ -57,7 +57,10 @@ fun HomeScreen(
     onSetUpBackup: () -> Unit = onOpenBackup,
     onOpenCustomer: (Long) -> Unit = {},
     onNewExpense: () -> Unit = {},
-    onOpenBelege: () -> Unit = {}
+    onOpenBelege: () -> Unit = {},
+    /** 736: module "Zeiten & Projekte". */
+    onNewTimeEntry: () -> Unit = {},
+    onOpenZeiten: () -> Unit = {}
 ) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
@@ -100,7 +103,16 @@ fun HomeScreen(
                     QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, modifier = Modifier.weight(1f), onClick = onNewExpense)
                 }
             }
-            TextButton(onClick = onOpenBelege, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Belege & Ausgaben ansehen") }
+            // 736: "Zeit erfassen" sits with the links, so the six actions stay one even block.
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                TextButton(onClick = onOpenBelege, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Belege & Ausgaben ansehen") }
+                TextButton(onClick = onNewTimeEntry, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Zeit erfassen") }
+            }
+            if (s != null && s.openBillableMinutes > 0) {
+                TextButton(onClick = onOpenZeiten, contentPadding = PaddingValues(vertical = 0.dp)) {
+                    Text("Zeiten & Projekte: ${de.chc.rechnung.zeiten.Zeiten.hoursLabel(s.openBillableMinutes)} noch nicht abgerechnet")
+                }
+            }
 
             if (s != null && !s.hasAnyData) {
                 GettingStarted(onDone = { refresh++ })

@@ -15,9 +15,12 @@ users. First user: a firewood dealer (Brennholzhandel), Kleinunternehmer
 backup) — see `README.md` and `docs/rebuild-specification.md`.
 **In progress:** Aufträge & Lieferungen (orders/deliveries).
 **In progress:** Angebote (data, domain, UI, PDF done; polish open).
+**Built, first version (736, 15.12.2026):** Zeiten & Projekte (package `zeiten/`, schema 34).
 **Planned, priority order as of 04.11.2026:** Angebote + Zeiten & Projekte
 (parallel) → Termine & Einsatzplanung → Lager & Einkauf → Team & Abgleich →
 Archiv (tbd). Belege & Ausgaben / Auswertungen placement: still open.
+(Since then built as well: E-Rechnung, Belege & Ausgaben, Mahnwesen basic, recurring and partial invoices –
+see `docs/strategy/CHC-KON-Modulstatus-261201-v1.md` and the decisions log.)
 
 **Architecture:** one shared Room `AppDatabase` for every module (not one
 DB per module). Modules are Gradle feature modules designed so one could

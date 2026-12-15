@@ -2155,3 +2155,62 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
   chips „Winter/Sommer/Eigene“ render with much smaller text than „Ganzjährig“; the „Als wiederkehrend einrichten“
   dialog sometimes stayed on its loading spinner under Robolectric (phone and once tablet) – probably test timing,
   checked on a real device via TF 69.
+
+## 15.12.2026 — Aufträge & Lieferungen counts as part of the main app (Claas)
+
+- Claas: "Aufträge & Lieferungen is in my mind part of the main app." Claude agreed: it is built, uses the shared
+  customer record and picker, and the 15.12. menu (option B) lists it under Verkauf without brackets. Still to align:
+  deck and website (where it is a module / „in Entwicklung“) and decision 2 of the module status file (core vs. paid
+  module). Nothing changed in the code for this.
+
+## 15.12.2026 — Build 736 (0.9.20): module "Zeiten & Projekte", first version — schema 34 (Claas: Go)
+
+Scope as proposed and confirmed (Claas: "go" for the first build, with the condition: seamless integration, shared
+data, offers visible in the time overview with less weight, nothing entered twice).
+
+- **Package `zeiten/`** (`ZeitenModels.kt`, `Zeiten.kt`, `ZeitenMigration.kt`, `ui/ZeitenScreens.kt`), same shape as
+  `belege/`. Tables in the **one shared AppDatabase**:
+  - `projects`: name, `customerId` (FK customers, **RESTRICT** – a customer with projects cannot be deleted, like
+    invoices/offers/orders), `offerId` (FK offers, SET NULL), optional site address (`siteAddressEnabled`, street,
+    house number, PLZ, city), notes, `closedAt`, `createdAt`.
+  - `time_entries`: `projectId` (FK, CASCADE), `date`, `startMinute`/`endMinute` (minutes after midnight, null for a
+    typed duration), `breakMinutes`, `minutes`, `worker` (free text), `productId` (FK products, SET NULL), snapshots
+    `activity`, `hourlyRateNet`, `taxRateType`, `billable`, `description`, `invoiceId` (FK invoices, **SET NULL**:
+    deleting the draft invoice releases the entries), `createdAt`.
+  - `MIGRATION_33_34`: new tables only; SQL copied from the generated schema `34.json`; migration test included.
+  - **Desktop session:** schema 34 adds these two tables; nothing existing changed. No change to the backup format or
+    settings keys (the tables travel inside the database file).
+- **Nothing typed twice (how):** customer = the customer record (shared picker, draft customers not selectable); rates =
+  catalogue items with unit „Stunde“ (also „Std.“, „h“) in „Artikel & Leistungen“, copied onto the entry as a snapshot
+  like invoice lines; project from an offer takes customer, delivery address, notes and the link (`Zeiten.projectFromOffer`,
+  from the offer screen and from the overview); a new entry starts with the last person and the last billable
+  activity/rate; earlier names are offered as chips; one entry per person when several are chosen.
+- **Offers with less weight:** overview lists „Angebote ohne Projekt“ (open or accepted, finished, no project yet)
+  below the projects in light text with offered hours and a „Projekt anlegen“ button; project cards show the linked
+  offer's hours in light text; the project screen shows „Laut Angebot … – angeboten, nicht erfasst“ per hour line with
+  the recorded billable hours of the same catalogue item next to it. Internal time does not count against the offer.
+- **Invoice:** `DraftInvoiceFromProject` (owned by the module) / `InvoiceFromProjectCreator` (invoicing side), same
+  pattern as orders/offers. Normal draft, default Vordruck, customer's `taxRelevant`, site address → delivery address,
+  first/last day → Leistungsdatum / Leistungszeitraum (`performanceEndDate`). Lines: grouped (activity + rate + VAT,
+  "Geselle – <Projekt> (03.–05.12.2026)") or one per entry (date, time, person, activity, text); hours with two
+  decimals, unit „Stunde“. Entries are linked to the invoice and locked; deleting the draft frees them.
+- **Other modules touched:** Home (link „Zeit erfassen“, line „Zeiten & Projekte: x Std. noch nicht abgerechnet“ when
+  > 0, via `ZeitenSource`), Optionen → App (NavCard), offer screen (button „Zeiten erfassen – Projekt anlegen“ /
+  „Projekt öffnen (Zeiten)“ on finished, not rejected offers), customer delete text, „Übungsdaten löschen“ (all
+  projects go, like offers), support copy (project names/addresses/notes, person names, texts anonymised).
+- **Tests:** `round736/ZeitenTest.kt` (rules, offer → project → crew entries → invoice → lock → release → delete,
+  customer delete blocked, migration 33 → 34); `guide/Guide736Test.kt` screenshots tablet + phone (N736_01–07).
+
+**Flags (full disclosure):**
+- Not seen on a real device; Robolectric/Roborazzi screenshots only.
+- No APK handed over from this session: the release key is not here. A debug-signed APK must not be installed over
+  the pilot user's app (Android refuses it; uninstalling to get round that deletes all data).
+- Not built yet: timer (start/stop), project link from Aufträge, projects in the customer's history
+  (`ZeitenSource.forCustomer` exists, no screen yet), Baustellendoku/photos (M10), a person list (names are free text
+  until Team & Abgleich), hours in the tax-advisor export (not bookings – left out on purpose).
+- Overlap to decide: the 732 „Vorhaben“ of Abschlags-/Schlussrechnungen (`advanceLabel`) and a project describe the same
+  job. Not linked yet; candidate: the project offers its name as the Vorhaben.
+- Menu: lives under Optionen → App and Home until the 15.12. menu (option B) is built; there its place is
+  Verkauf › Zeiten & Projekte.
+- A changed rate in „Artikel & Leistungen“ does not change entries already recorded (snapshot, as with invoice lines).
+- Editing a billed entry needs the draft invoice deleted first; after issuing, entries stay locked for good.

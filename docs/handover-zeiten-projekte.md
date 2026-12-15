@@ -8,6 +8,13 @@ Work hours and projects/Baustellen. One of the two modules chosen to start along
 
 ## 2. Current state
 
+**Update 15.12.2026 – first version built (build 736, 0.9.20, schema 34).** Claas gave the "Go" on the proposals
+below (manual entry; one person enters for several; optional site address; grouped or per-entry invoice lines;
+billable switch; menu place Verkauf › Zeiten & Projekte once the new menu is built). What was built and what is open:
+see `docs/decisions-log.md`, entry 15.12.2026 "Build 736". The text below is the original draft of 05.11. and stays
+as it was.
+
+
 **Nothing built.** No session, no branch, no code exists for this module anywhere — confirmed by session/repo scans on 05.11. This is the first real scoping pass.
 
 ## 3. Draft proposal (unconfirmed — see open questions before building any of this)

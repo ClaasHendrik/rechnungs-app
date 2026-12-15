@@ -7,6 +7,25 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.20 (15.12.2026, Build 736) — Modul „Zeiten & Projekte“
+
+- **Zeiten & Projekte:** Arbeitszeiten je Projekt, Baustelle oder Objekt erfassen – unter Optionen → App →
+  „Zeiten & Projekte“ oder auf der Startseite mit „Zeit erfassen“.
+- **Nichts doppelt eintippen:** Kunde, Adresse und Stundensätze kommen aus dem, was schon in der App steht. Stundensätze
+  legen Sie einmal unter „Artikel & Leistungen“ mit der Einheit „Stunde“ an (z. B. „Geselle“ 55 €). Aus einem
+  abgeschlossenen Angebot entsteht das Projekt mit einem Tipp („Zeiten erfassen – Projekt anlegen“), mit Kunde und
+  Baustellenadresse aus dem Angebot.
+- **Angeboten und erfasst nebeneinander:** Im Projekt stehen die Stunden laut Angebot in heller Schrift neben den
+  erfassten Stunden. Angebote ohne Projekt erscheinen in der Übersicht ebenfalls hell, darunter.
+- **Für mehrere Personen auf einmal:** Wer für die Kolonne erfasst, wählt mehrere Namen – die App speichert einen Eintrag
+  je Person. Früher verwendete Namen stehen zum Antippen bereit.
+- **Von–Bis mit Pause oder nur die Dauer** („2,5“ oder „2:30“). Interne Zeit (Werkstatt, Verwaltung) wird erfasst,
+  aber nie abgerechnet.
+- **Rechnung erstellen:** Ein Tipp macht aus allen offenen abrechenbaren Zeiten einen normalen Rechnungsentwurf –
+  zusammengefasst je Tätigkeit und Satz oder jeder Eintrag einzeln. Leistungszeitraum und Baustellenadresse werden
+  übernommen. Abgerechnete Zeiten sind gesperrt; löschen Sie den Entwurf, sind sie wieder frei.
+- **Kunden mit Projekten** können – wie Kunden mit Rechnungen, Angeboten oder Aufträgen – nicht gelöscht werden.
+
 ## Neu in 0.9.19 (12.12.2026) — Fälligkeitstag, Feiertage, Endpreise
 
 - **Wiederkehrende Rechnungen – Monate wählen:** Ganzjährig, Winter (Okt–März), Sommer (Apr–Sep) oder eigene Monate.

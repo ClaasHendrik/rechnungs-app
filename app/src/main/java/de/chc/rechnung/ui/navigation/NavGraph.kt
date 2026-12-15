@@ -76,6 +76,17 @@ sealed class Screen(val route: String) {
     data object Statement : Screen("belege/statement/{id}") {
         fun withId(id: Long) = "belege/statement/$id"
     }
+    /** 736: module "Zeiten & Projekte". */
+    data object Zeiten : Screen("zeiten")
+    data object ZeitenProject : Screen("zeiten/project/{id}") {
+        fun withId(id: Long) = "zeiten/project/$id"
+    }
+    data object ZeitenProjectEdit : Screen("zeiten/project/{id}/edit") {
+        fun withId(id: Long) = "zeiten/project/$id/edit"
+    }
+    data object ZeitenEntry : Screen("zeiten/entry/{id}/{projectId}") {
+        fun withId(id: Long, projectId: Long = 0L) = "zeiten/entry/$id/$projectId"
+    }
     data object ContactsTransfer : Screen("contacts-transfer")
     data object Legal : Screen("settings/legal")
     data object LegalDoc : Screen("settings/legal/{docId}") {

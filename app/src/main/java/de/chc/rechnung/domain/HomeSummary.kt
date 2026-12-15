@@ -28,7 +28,9 @@ object HomeSummary {
         /** 0.9.5: customers saved as drafts, still to be completed. */
         val draftCustomers: List<Item>,
         val revenueThisYear: BigDecimal,
-        val hasAnyData: Boolean
+        val hasAnyData: Boolean,
+        /** 736: billable hours not on an invoice yet (module "Zeiten & Projekte"). */
+        val openBillableMinutes: Int = 0
     ) {
         val todoCount get() = overdue.size + drafts.size + ordersToDeliver.size + offersExpiring.size + draftCustomers.size
     }
@@ -89,7 +91,8 @@ object HomeSummary {
             draftCustomers = customers.values.filter { it.isDraft }.sortedBy { it.name }
                 .map { Item(it.id, it.name, "Entwurf – noch nicht für Rechnungen wählbar") },
             revenueThisYear = revenue,
-            hasAnyData = customers.isNotEmpty() || invoices.isNotEmpty()
+            hasAnyData = customers.isNotEmpty() || invoices.isNotEmpty(),
+            openBillableMinutes = de.chc.rechnung.zeiten.ZeitenSource.openBillableMinutes(app)
         )
     }
 

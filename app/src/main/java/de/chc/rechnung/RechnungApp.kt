@@ -41,4 +41,6 @@ class RechnungApp : Application() {
     )
     val orderRepository: OrderRepository get() = OrderRepository(database, InvoiceFromOrderCreator(invoiceRepository), de.chc.rechnung.domain.InvoiceDraftDiscarder(invoiceRepository, database))
     val offerRepository: OfferRepository get() = OfferRepository(database, settingsRepository, InvoiceFromOfferCreator(invoiceRepository))
+    /** 736: module "Zeiten & Projekte" – billing hours goes through this interface, owned by the module. */
+    val draftInvoiceFromProject: de.chc.rechnung.zeiten.DraftInvoiceFromProject get() = de.chc.rechnung.domain.InvoiceFromProjectCreator(invoiceRepository, database)
 }

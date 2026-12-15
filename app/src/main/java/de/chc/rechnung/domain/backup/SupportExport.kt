@@ -97,6 +97,9 @@ object SupportExport {
         }
         // 730: plan names often carry an address ("Treppenhaus Lindenweg 8").
         runCatching { db.execSQL("UPDATE recurring_invoices SET name = 'Wiederkehrend ' || id") }
+        // 736: project names, site addresses and notes, the names of the people and what they did.
+        runCatching { db.execSQL("UPDATE projects SET name = 'Projekt ' || id, siteStreet = '', siteHouseNumber = '', sitePostalCode = '', siteCity = '', notes = ''") }
+        runCatching { db.execSQL("UPDATE time_entries SET worker = CASE WHEN worker = '' THEN '' ELSE 'Person' END, activity = COALESCE((SELECT p.name FROM products p WHERE p.id = time_entries.productId), CASE WHEN activity = '' THEN '' ELSE 'Tätigkeit' END), description = ''") }
         // 731: own intro texts can name an object or an occasion.
         for (t in listOf("invoices", "recurring_invoices")) runCatching { db.execSQL("UPDATE $t SET introText = CASE WHEN introText IS NULL THEN NULL ELSE '(Text entfernt)' END") }
         // 732: the job label may name a site or a customer ("Badsanierung Müller").

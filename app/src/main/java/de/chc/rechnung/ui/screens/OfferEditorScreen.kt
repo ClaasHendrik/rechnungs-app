@@ -77,7 +77,7 @@ private fun OfferLineItem.toEditableLine() = EditableOrderLine(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit, onOpenOffer: (Long) -> Unit) {
+fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit, onOpenOffer: (Long) -> Unit, onOpenProject: (Long) -> Unit = {}) {
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -311,6 +311,15 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 }
             }
 
+            // 736: hours for this offer are recorded in "Zeiten & Projekte" – the project takes customer and address from here.
+            if (locked && current?.status != OfferStatus.ABGELEHNT) {
+                var projectId by remember(savedId) { mutableStateOf<Long?>(null) }
+                LaunchedEffect(savedId) { projectId = de.chc.rechnung.zeiten.ZeitenSource.projectForOffer(app, savedId)?.id }
+                OutlinedButton(
+                    onClick = { scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOffer(app, savedId); withContext(Dispatchers.Main) { onOpenProject(pid) } } },
+                    modifier = Modifier.actionButton()
+                ) { de.chc.rechnung.ui.components.FitText(if (projectId != null) "Projekt öffnen (Zeiten)" else "Zeiten erfassen – Projekt anlegen") }
+            }
             if (locked) {
                 TextButton(
                     onClick = { scope.launch { val copyId = app.offerRepository.duplicateAsDraft(savedId); withContext(Dispatchers.Main) { onOpenOffer(copyId) } } },
