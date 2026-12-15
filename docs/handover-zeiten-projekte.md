@@ -37,6 +37,30 @@ This is a reasonable-looking shape by analogy with the other two modules, **not 
 
 ## 5. Coordination note
 
+**Update 15.12.2026 – ownership (Claas):** the Zeiten session is a **side developer**. It works on this module only;
+all main-app development is done by the **main session**, which is never overruled. Rules:
+
+| Area | Owner |
+|---|---|
+| `app/src/main/java/de/chc/rechnung/zeiten/**`, `domain/InvoiceFromProjectCreator.kt`, `app/src/test/**/round736/**` and later `roundNNN` Zeiten tests, `docs/handover-zeiten-projekte.md`, `docs/zeiten/**` | **Zeiten session** |
+| Everything else in `app/**` – including the 736 wiring in `MainActivity.kt`, `NavGraph.kt`, `HomeScreen.kt`, `HomeSummary.kt`, `SettingsScreen.kt`, `OfferEditorScreen.kt`, `CustomersScreen.kt`, `PracticeData.kt`, `SupportExport.kt`, `RechnungApp.kt`, `AppDatabase.kt` –, `versionCode`/`versionName`, `README.md`, `CLAUDE.md`, `docs/decisions-log.md` | **Main session** |
+
+- **Branch:** from now on the Zeiten session works on its own branch `claude/zeiten-projekte` (based on
+  `claude/eager-ride-0wcwep`) and does not push to `claude/eager-ride-0wcwep`. The main session merges it when it
+  suits; the Zeiten session merges `claude/eager-ride-0wcwep` into its branch regularly. Build 736 (`5dfadae`) and the
+  docs commit recording these rules were the only pushes to the main branch.
+- **Build numbers and versions belong to the main session.** The Zeiten session does not bump them; 736 was the one
+  exception. The main session continues with 737.
+- **Schema:** module tables (`projects`, `time_entries`) are designed by the Zeiten session, but a new DB version and
+  its registration in `AppDatabase.kt` are done by the main session (the Zeiten session supplies the migration SQL and
+  a test). Schema now: **34**.
+- **Main-app needs go as requests** to `docs/zeiten/requests-main.md` (precise, one per item); Claas passes them on.
+  The main session decides if and when. The Zeiten session does not build them itself.
+- **Zeiten decisions** go to `docs/zeiten/decisions-log-zeiten.md`; the main log only gets a pointer.
+- **Nothing for the main session to do now:** build 736 is complete and tested (314 tests green); continue as usual.
+
+### Original note (05.11.)
+
 Same as the other two handovers: **check the current migration version in `AppDatabase.kt` before adding one.** As of 05.11. (after merging Angebote), the database is at **v12** — this module's migration would be v13, *unless* another module has merged in the meantime. Don't assume; check.
 
 ## 6. Files worth reading before starting

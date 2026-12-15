@@ -2214,3 +2214,12 @@ data, offers visible in the time overview with less weight, nothing entered twic
   Verkauf › Zeiten & Projekte.
 - A changed rate in „Artikel & Leistungen“ does not change entries already recorded (snapshot, as with invoice lines).
 - Editing a billed entry needs the draft invoice deleted first; after issuing, entries stay locked for good.
+
+## 2026-12-15 — Zeiten & Projekte: side-developer rule (Claas)
+
+- The Zeiten session is a **side developer**: module code only, never overrules the main session. All main-app work,
+  build numbers (next: **737**), schema version registration, README and CLAUDE.md stay with the main session; the
+  736 wiring in main-app files is now the main session's like any other code.
+- From now on the Zeiten session works on `claude/zeiten-projekte` and does not push here; the main session merges.
+- **Nothing to do for the main session now.** Details: `docs/handover-zeiten-projekte.md` §5; requests:
+  `docs/zeiten/requests-main.md`; module decisions: `docs/zeiten/decisions-log-zeiten.md`.
