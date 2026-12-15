@@ -2103,3 +2103,20 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
   database, not in the build. Two conditions: the APK is signed with the **same release key** as his installed
   version, and the versionCode is higher. A wrongly signed APK is refused by Android ("App nicht installiert")
   without touching data — the danger is only uninstalling to get around that, which deletes everything.
+
+## 15.12.2026 — Menu structure: option B (Claas)
+
+- **Level 0 (decided):** Start · Verkauf · Kunden · Geld · Betrieb — five entries, all visible on a phone, no „Mehr“.
+  Options page: https://claude.ai/artifact/Dgzqkjjt5QXQw5knvCzcmg. Same top level for every industry; packages only
+  hide or reorder level 1.
+- **Level 1 (as proposed):** Verkauf = Angebote, Aufträge & Lieferungen, Rechnungen, Wiederkehrende Rechnungen,
+  [Termine], [Zeiten & Projekte]. Kunden = Kundenliste (with each customer's documents), Kontakte übertragen,
+  [Lieferanten]. Geld = Offene Posten & Zahlungen, Belege & Ausgaben (incl. Kontoauszüge), Empfangene E-Rechnungen,
+  Export für Steuerberater, [Auswertungen]. Betrieb = Mein Betrieb, Was ich verkaufe (Artikel, Preistabellen &
+  Merkmale, Vordrucke & Texte, [Lager]), Daten (Datensicherung, Module & Verbindungen, [Archiv]), Hilfe.
+- **Betrieb takes everything set up once and rarely touched**, which keeps Verkauf, Kunden and Geld short (Claas).
+- **Start is an add-on, not a menu level (Claas):** it combines „Jetzt tun“, „Schnell anlegen“ and „Überblick“ and is
+  the only place allowed to duplicate a path; everything else has exactly one menu home.
+- **Customers are one of the two or three main axes** around which modules and suite extensions are designed (Claas).
+- **Not built yet** (Claas: no build yet). Open: level 2 and below, the other main axes.
+
