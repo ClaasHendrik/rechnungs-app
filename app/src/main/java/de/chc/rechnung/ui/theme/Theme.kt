@@ -44,7 +44,9 @@ data class AppPalette(
     val moduleInvoices: Color,
     val moduleOffers: Color,
     val moduleOrders: Color,
-    val moduleNeutral: Color
+    val moduleNeutral: Color,
+    /** 740: module "Zeiten" – Purple (brand Nordlicht II). Graphic only, never text on Snow. */
+    val moduleZeiten: Color = Color(0xFFB6A7F2)
 )
 
 private val LightPalette = AppPalette(

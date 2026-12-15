@@ -120,7 +120,8 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Zeiten & Projekte") },
+                // Brand: the module tile (Midnight, clock, Purple ticks) next to the name.
+                title = { Row(verticalAlignment = Alignment.CenterVertically) { ZeitenTile(28.dp); Spacer(Modifier.width(10.dp)); Text("Zeiten & Projekte") } },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = { TextButton(onClick = onNewProject) { Text("Neues Projekt") } }
             )
@@ -156,7 +157,7 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
             }
             if (running.isNotEmpty()) item { Text("Laufende Projekte", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
             items(running, key = { "p" + it.id }) { p ->
-                ProjectCard(p, customerName(p.customerId), byProject[p.id].orEmpty(), p.offerId?.let { id -> offers.firstOrNull { it.id == id } }, p.offerId?.let { offered[it] }, p.orderId?.let { id -> orders.firstOrNull { it.id == id } }) { onOpenProject(p.id) }
+                ProjectCard(p, customerName(p.customerId), byProject[p.id].orEmpty(), p.offerId?.let { id -> offers.firstOrNull { it.id == id } }, p.offerId?.let { offered[it] }, p.orderId?.let { id -> orders.firstOrNull { it.id == id } }, p.orderId?.let { ordered[it] }) { onOpenProject(p.id) }
             }
             if (offersWithoutProject.isNotEmpty()) {
                 item {
@@ -205,7 +206,7 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                     TextButton(onClick = { showClosed = !showClosed }) { Text((if (showClosed) "Abgeschlossene ausblenden" else "Abgeschlossene Projekte anzeigen") + " (${closed.size})") }
                 }
                 if (showClosed) items(closed, key = { "c" + it.id }) { p ->
-                    ProjectCard(p, customerName(p.customerId), byProject[p.id].orEmpty(), p.offerId?.let { id -> offers.firstOrNull { it.id == id } }, p.offerId?.let { offered[it] }, p.orderId?.let { id -> orders.firstOrNull { it.id == id } }) { onOpenProject(p.id) }
+                    ProjectCard(p, customerName(p.customerId), byProject[p.id].orEmpty(), p.offerId?.let { id -> offers.firstOrNull { it.id == id } }, p.offerId?.let { offered[it] }, p.orderId?.let { id -> orders.firstOrNull { it.id == id } }, p.orderId?.let { ordered[it] }) { onOpenProject(p.id) }
                 }
             }
         }
@@ -213,7 +214,7 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
 }
 
 @Composable
-private fun ProjectCard(p: Project, customer: String?, entries: List<TimeEntry>, offer: Offer?, offeredHours: Double?, order: Order? = null, onClick: () -> Unit) {
+private fun ProjectCard(p: Project, customer: String?, entries: List<TimeEntry>, offer: Offer?, offeredHours: Double?, order: Order? = null, plannedHours: Double? = null, onClick: () -> Unit) {
     val t = Zeiten.totals(entries)
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -226,6 +227,8 @@ private fun ProjectCard(p: Project, customer: String?, entries: List<TimeEntry>,
                 style = MaterialTheme.typography.bodyMedium
             )
             if (offer != null) Light("Angebot ${offer.offerNumber ?: "(Entwurf)"}" + (offeredHours?.takeIf { it > 0 }?.let { ": ${Zeiten.hoursLabel(it)} angeboten" } ?: ""))
+            // Recorded billable hours against what was offered or ordered (Purple bar, square ends).
+            (plannedHours ?: offeredHours)?.takeIf { it > 0 }?.let { HoursBar(t.minutes - t.internalMinutes, it, Modifier.padding(top = 4.dp)) }
             if (order != null && !p.name.contains("Auftrag vom ${order.orderDate.format(dFmt)}")) Light("Auftrag vom ${order.orderDate.format(dFmt)}")
             if (p.isClosed) Light("Abgeschlossen am ${p.closedAt!!.format(dFmt)}")
         }
@@ -296,6 +299,7 @@ fun ProjectScreen(
                         if (lines.size > 1) {
                             Light("Zusammen: ${Zeiten.hoursLabel(lines.sumOf { it.offeredHours })} angeboten · ${Zeiten.hoursLabel(t.minutes - t.internalMinutes)} abrechenbar erfasst")
                         }
+                        HoursBar(t.minutes - t.internalMinutes, lines.sumOf { it.offeredHours }, Modifier.padding(vertical = 4.dp))
                         TextButton(onClick = { onOpenOffer(o.offer.id) }, contentPadding = PaddingValues(0.dp)) { Text("Angebot öffnen") }
                     }
                 }
@@ -367,6 +371,7 @@ private fun OrderCard(o: OrderWithLineItems, entries: List<TimeEntry>, t: Zeiten
                 Light("${l.description}: ${Zeiten.hoursLabel(l.offeredHours)} beauftragt" + (l.recordedMinutes?.let { " · ${Zeiten.hoursLabel(it)} erfasst" } ?: ""))
             }
             if (lines.size > 1) Light("Zusammen: ${Zeiten.hoursLabel(lines.sumOf { it.offeredHours })} beauftragt · ${Zeiten.hoursLabel(t.minutes - t.internalMinutes)} abrechenbar erfasst")
+            HoursBar(t.minutes - t.internalMinutes, lines.sumOf { it.offeredHours }, Modifier.padding(vertical = 4.dp))
             if (billedByOrder > 0) Text(
                 "Die ${Zeiten.hoursLabel(billedByOrder)} laut Auftrag rechnet der Auftrag selbst ab. Erfasste Zeiten füllen sie zuerst auf " +
                     "(bisher ${Zeiten.hoursLabel(covered)}); hier abgerechnet wird nur, was darüber hinausgeht.",

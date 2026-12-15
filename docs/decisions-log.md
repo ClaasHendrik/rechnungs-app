@@ -2272,3 +2272,30 @@ data, offers visible in the time overview with less weight, nothing entered twic
   once it is issued they are locked like any billed entry. Deleting the order's draft frees them (SET NULL).
 - **No schema change** (35). Replaces the red note of 738 with a plain explanation.
 - **Tests:** `round739/ZeitenOrderCoverTest.kt` (rules, oldest first, split, edit while draft, invoice has only extra hours).
+
+## 2026-12-15 — Build 740 (0.9.24): Zeiten & Projekte follows the brand system Nordlicht II (Claas)
+
+- **Source:** "Coors · CHC Brand System", Nordlicht II, version 3.0, November 2026 (PDF from Claas, 15.12.). Section 06:
+  module **Zeiten = Purple `#B6A7F2`**; module icon = Kontor tile (Midnight, 24 % corners) with a white symbol (clock)
+  and two ticks, top left and bottom right, in the module colour. Purple is graphic only – never text on Snow.
+- **Module:** `zeiten/ui/ZeitenBrand.kt` – `ZeitenTile` (drawn in code, proportions as `tools/splash/make_splash_icon.py`)
+  in the module's top bar; `HoursBar` (4 dp, square ends, Purple fill) for recorded vs. offered/ordered hours on project
+  cards and in the offer/order card of a project. Actions stay in the app's accent (Coral), as everywhere.
+- **Main app:** `AppPalette.moduleZeiten` (`#B6A7F2`, both themes; default value, so nothing else changes). No other
+  main-app change – module tiles in Optionen / the new menu and the "3 px bar of the active module" (brand, "In the
+  app") are request **Z5** for the main session, so all modules get them at once.
+- No schema change (35).
+
+## 2026-12-15 — Note for the main session: flaky test `R095BegleitendTest` (from the Zeiten session, Claas asked for it)
+
+- **What:** `app/src/test/java/de/chc/rechnung/guide/R095TestbereichTest.kt`, class `R095BegleitendTest`, test
+  `begleitend`, fails now and then with `IllegalArgumentException: ActiveParent with no focused child` at line 94
+  (`type(field("Straße"), …)` → `GuideHarness.type`, line ~196).
+- **Not caused by the Zeiten builds:** on a clean copy of build 738 it passed once and failed once in two runs alone.
+  In the full runs of 737 and 739 it was one of the failures; on 739 it then also failed twice in a row on its own.
+- **Known since 0.9.12:** `GuideHarness.type` already retries once for exactly this message ("~1 in 4 runs"). One retry
+  is evidently not enough any more. It is a Robolectric focus problem while typing into a long scrolling form, not an
+  app bug – the customer form itself works.
+- **Suggestion (not done, main session's code):** before typing, scroll the field into view and wait until it has the
+  focus (`assertIsFocused` / `waitUntil` on `SemanticsProperties.Focused`), or retry a few times with `waitForIdle`
+  in between. Request **Z6** in `docs/zeiten/requests-main.md`.

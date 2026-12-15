@@ -7,6 +7,13 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.24 (15.12.2026, Build 740) — Zeiten & Projekte im Markenauftritt
+
+- **Modulfarbe Lila und Modul-Kachel:** „Zeiten & Projekte“ zeigt oben die Kachel des Moduls (Uhr auf Midnight, Ecken
+  in Lila) – wie im Markenhandbuch Nordlicht II festgelegt.
+- **Stunden-Balken:** bei Projekten mit Angebot oder Auftrag zeigt ein schmaler lila Balken, wie viel der angebotenen
+  bzw. beauftragten Stunden schon erfasst ist.
+
 ## Neu in 0.9.23 (15.12.2026, Build 739) — Zeiten & Projekte: Auftragsstunden nicht doppelt
 
 - **Nur Mehrstunden aus dem Projekt:** ein bestätigter Auftrag rechnet seine Stunden-Positionen selbst ab (über seinen
