@@ -80,6 +80,7 @@ abstract class Guide737Base : GuideHarness() {
         compose.onAllNodes(hasText("noch nicht abgerechnet", substring = true) and hasClickAction())[0].performScrollTo().performClick()
         compose.waitForIdle()
         waitForText("Abrechenbar, noch auf keiner Rechnung")
+        waitFor(hasText("Rechnung erstellen") and hasClickAction())
         shot(n("N737_02_offene_stunden"), 2, text("Rechnung erstellen"))
         tap(compose.onAllNodes(hasText("Rechnung erstellen") and hasClickAction())[0])
         waitForText("Entwurf erstellen")

@@ -106,6 +106,7 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
         }
     }
     var showClosed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { Zeiten.applyAllOrderCovers(app) }
     val byProject = entries.groupBy { it.projectId }
     val customerName = { id: Long? -> customers.firstOrNull { it.id == id }?.name }
     val running = projects.filter { !it.isClosed }
@@ -252,6 +253,7 @@ fun ProjectScreen(
     var billDialog by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    LaunchedEffect(id) { Zeiten.applyOrderCover(app, id) }
     LaunchedEffect(project?.customerId, project?.offerId, project?.orderId) {
         customer = project?.customerId?.let { app.database.customerDao().getById(it) }
         offer = project?.offerId?.let { app.database.offerDao().getWithLineItems(it) }
@@ -321,7 +323,7 @@ fun ProjectScreen(
             if (entries.isEmpty()) Light("Noch keine Zeiten erfasst.")
             entries.groupBy { it.date }.forEach { (date, list) ->
                 Text(date.format(dayFmt) + " · " + Zeiten.hoursLabel(list.sumOf { it.minutes }), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                list.forEach { e -> EntryRow(e, invoices.firstOrNull { it.id == e.invoiceId }) { onOpenEntry(e.id) } }
+                list.forEach { e -> EntryRow(e, invoices.firstOrNull { it.id == e.invoiceId }, byOrder = e.invoiceId != null && e.invoiceId == order?.order?.invoiceId) { onOpenEntry(e.id) } }
             }
 
             HorizontalDivider()
@@ -355,6 +357,7 @@ fun ProjectScreen(
 private fun OrderCard(o: OrderWithLineItems, entries: List<TimeEntry>, t: Zeiten.Totals, onOpenOrder: (Long) -> Unit) {
     val lines = Zeiten.orderedHours(o.lineItems, entries)
     val billedByOrder = Zeiten.orderBillsHours(o.order.invoiceId != null, o.lineItems)
+    val covered = Zeiten.coveredByOrder(entries, o.order.invoiceId)
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Laut Auftrag vom ${o.order.orderDate.format(dFmt)} – beauftragt, nicht erfasst",
@@ -365,9 +368,12 @@ private fun OrderCard(o: OrderWithLineItems, entries: List<TimeEntry>, t: Zeiten
             }
             if (lines.size > 1) Light("Zusammen: ${Zeiten.hoursLabel(lines.sumOf { it.offeredHours })} beauftragt · ${Zeiten.hoursLabel(t.minutes - t.internalMinutes)} abrechenbar erfasst")
             if (billedByOrder > 0) Text(
-                "Achtung: Der Auftrag hat schon einen Rechnungsentwurf mit seinen Positionen (davon ${Zeiten.hoursLabel(billedByOrder)}). " +
-                    "Rechnen Sie hier nur Stunden ab, die dort nicht schon stehen – oder stellen Sie die Zeiten auf „intern“.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error
+                "Die ${Zeiten.hoursLabel(billedByOrder)} laut Auftrag rechnet der Auftrag selbst ab. Erfasste Zeiten füllen sie zuerst auf " +
+                    "(bisher ${Zeiten.hoursLabel(covered)}); hier abgerechnet wird nur, was darüber hinausgeht.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            else if (o.order.invoiceId == null && lines.isNotEmpty()) Light(
+                "Sobald der Auftrag bestätigt ist, rechnet er seine Stunden selbst ab; hier wird dann nur abgerechnet, was darüber hinausgeht."
             )
             TextButton(onClick = { onOpenOrder(o.order.id) }, contentPadding = PaddingValues(0.dp)) { Text("Auftrag öffnen") }
         }
@@ -375,7 +381,7 @@ private fun OrderCard(o: OrderWithLineItems, entries: List<TimeEntry>, t: Zeiten
 }
 
 @Composable
-private fun EntryRow(e: TimeEntry, invoice: Invoice?, onClick: () -> Unit) {
+private fun EntryRow(e: TimeEntry, invoice: Invoice?, byOrder: Boolean = false, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             val time = if (e.startMinute != null && e.endMinute != null)
@@ -384,6 +390,7 @@ private fun EntryRow(e: TimeEntry, invoice: Invoice?, onClick: () -> Unit) {
             if (e.description.isNotBlank()) Text(e.description, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val status = when {
                 !e.billable -> "intern, wird nicht abgerechnet"
+                byOrder -> "laut Auftrag – steht auf dessen Rechnung" + (invoice?.invoiceNumber?.let { " $it" } ?: " (Entwurf)")
                 invoice != null && invoice.invoiceNumber != null -> "abgerechnet · Rechnung ${invoice.invoiceNumber}"
                 invoice != null -> "im Rechnungsentwurf"
                 else -> null
@@ -609,7 +616,9 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         if (knownProjects.isNotEmpty() && project == null) (ids - knownProjects).maxOrNull()?.let { project = it }
         knownProjects.clear(); knownProjects.addAll(ids.ifEmpty { setOf(-1L) })
     }
-    val locked = existing?.isBilled == true
+    var editableCovered by retain { mutableStateOf(false) }
+    LaunchedEffect(existing) { editableCovered = existing?.let { Zeiten.coveredByOrderDraft(app, it) } ?: false }
+    val locked = existing?.isBilled == true && !editableCovered
     val start = Zeiten.parseClock(fromText)
     val end = Zeiten.parseClock(toText)
     val breakMin = breakText.trim().ifEmpty { "0" }.toIntOrNull()
@@ -627,6 +636,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     }) { padding ->
         if (!loaded) return@Scaffold
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (editableCovered) Light("Diese Zeit zählt zu den Stunden laut Auftrag (auf dessen Rechnungsentwurf). Änderungen werden neu verrechnet.")
             if (locked) InfoNote("Dieser Eintrag ist schon abgerechnet und kann nicht mehr geändert werden. Wird der Rechnungsentwurf gelöscht, ist er wieder frei.")
             val selectable = projects.filter { !it.isClosed || it.id == project }
             SelectField(
@@ -786,8 +796,8 @@ fun InvoiceFromProjectDialog(projectId: Long, onDismiss: () -> Unit, onCreated: 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Alle abrechenbaren, noch nicht abgerechneten Zeiten kommen in einen Rechnungsentwurf. Sie können ihn danach wie jeden Entwurf prüfen und ändern.")
                 if (orderHours > 0) Text(
-                    "Achtung: Der Auftrag zu diesem Projekt hat schon einen Rechnungsentwurf (darin ${Zeiten.hoursLabel(orderHours)}). Bitte nichts doppelt berechnen.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error
+                    "Die ${Zeiten.hoursLabel(orderHours)} laut Auftrag rechnet der Auftrag selbst ab – auf diese Rechnung kommen nur die Stunden darüber hinaus.",
+                    style = MaterialTheme.typography.bodySmall
                 )
                 Zeiten.InvoiceMode.entries.forEach { m ->
                     Row(Modifier.fillMaxWidth().clickable { mode = m }, verticalAlignment = Alignment.CenterVertically) {
@@ -830,6 +840,7 @@ fun OpenHoursScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onOpenInv
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
     var billFor by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(Unit) { Zeiten.applyAllOrderCovers(app) }
     var message by remember { mutableStateOf<String?>(null) }
     val today = LocalDate.now()
     val open = Zeiten.openByProject(projects, entries)

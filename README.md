@@ -7,6 +7,15 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.23 (15.12.2026, Build 739) — Zeiten & Projekte: Auftragsstunden nicht doppelt
+
+- **Nur Mehrstunden aus dem Projekt:** ein bestätigter Auftrag rechnet seine Stunden-Positionen selbst ab (über seinen
+  Rechnungsentwurf). Erfasste Zeiten im Projekt füllen diese Stunden zuerst auf – die ältesten zuerst, je Artikel –
+  und gelten damit als über den Auftrag abgerechnet. „Rechnung erstellen“ im Projekt nimmt nur, was darüber hinausgeht.
+  Ein Eintrag, der über die Grenze geht, wird geteilt (Dauer bleibt, Uhrzeiten entfallen).
+- Solange die Rechnung des Auftrags ein Entwurf ist, lassen sich diese Einträge noch ändern oder löschen; die Verteilung
+  wird dann neu berechnet.
+
 ## Neu in 0.9.22 (15.12.2026, Build 738) — Zeiten & Projekte: Aufträge
 
 - **Projekt zum Auftrag:** im Auftrag „Zeiten erfassen – Projekt anlegen“ (bzw. „Projekt öffnen (Zeiten)“). Kunde,

@@ -18,3 +18,7 @@
 
 - `projects.orderId` (schema 35). Order hours shown with less weight; red note against billing an order's hours twice.
 - Open: how an order project's hours and the order's own draft invoice should work together (options in the main log).
+
+## 2026-12-15 — Build 739: only extra hours (Claas: option (a))
+
+- Order hours are billed by the order; the project's time fills them first and only the rest is billed from the project.

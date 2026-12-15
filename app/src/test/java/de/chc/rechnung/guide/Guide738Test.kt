@@ -71,9 +71,9 @@ abstract class Guide738Base : GuideHarness() {
         scrollTo(text("Aufträge ohne Projekt"))
         shot(n("N738_03_uebersicht"), 3, text("Aufträge ohne Projekt"))
         tap(compose.onAllNodes(hasText("Projekt anlegen") and hasClickAction())[0])
-        waitForText("Achtung: Der Auftrag hat schon einen Rechnungsentwurf", substring = true)
-        scrollTo(text("Achtung: Der Auftrag hat schon einen Rechnungsentwurf", substring = true))
-        shot(n("N738_04_warnung"), 4, text("Achtung: Der Auftrag hat schon einen Rechnungsentwurf", substring = true))
+        waitForText("rechnet der Auftrag selbst ab", substring = true)
+        scrollTo(text("rechnet der Auftrag selbst ab", substring = true))
+        shot(n("N739_01_auftragsstunden"), 4, text("rechnet der Auftrag selbst ab", substring = true))
     }
 }
 

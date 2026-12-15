@@ -2258,3 +2258,17 @@ data, offers visible in the time overview with less weight, nothing entered twic
   order's hours, (b) recorded hours replace the order's hour lines in its draft, (c) leave it with the note.
 - **Tests:** `round738/ZeitenOrderTest.kt` (rules, order → project → confirm, migration 34 → 35 validated),
   `guide/Guide738Test.kt` (N738_01–04, tablet + phone).
+
+## 2026-12-15 — Build 739 (0.9.23): order projects bill only extra hours (Claas: option (a) "Only extra hours")
+
+- **Rule:** a confirmed order bills its hour lines through its own draft invoice. Recorded billable time of an order's
+  project fills those hours first (oldest first; per catalogue item, lines without item ↔ entries without item) and is
+  linked to the **order's invoice** (`time_entries.invoiceId` = `orders.invoiceId`) – so it counts as billed and never
+  comes up as open. Only the rest is billed from the project. An entry crossing the limit is split in two (duration kept,
+  from/to dropped). `Zeiten.orderCover` (pure) / `applyOrderCover` / `applyAllOrderCovers`.
+- Applied when entries are saved or deleted, before „Rechnung erstellen“, when the project/overview/open-hours screens
+  open, and counted (not saved) in `ZeitenSource.openBillableMinutes` (Home stays read-only) – so an order confirmed after time was recorded is picked up.
+- While the order's invoice is a **draft**, covered entries may still be changed or deleted (cover worked out again);
+  once it is issued they are locked like any billed entry. Deleting the order's draft frees them (SET NULL).
+- **No schema change** (35). Replaces the red note of 738 with a plain explanation.
+- **Tests:** `round739/ZeitenOrderCoverTest.kt` (rules, oldest first, split, edit while draft, invoice has only extra hours).
