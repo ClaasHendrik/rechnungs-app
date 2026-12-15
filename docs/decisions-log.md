@@ -2120,3 +2120,15 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
 - **Customers are one of the two or three main axes** around which modules and suite extensions are designed (Claas).
 - **Not built yet** (Claas: no build yet). Open: level 2 and below, the other main axes.
 
+
+## 15.12.2026 — General versions by default (Claas, standing rule)
+
+- Everything is built as a **general version usable by everybody**: app builds, test cases, test protocol, guides.
+  Individual versions only on Claas's explicit request.
+- A **tester number or name only identifies a tester** (whose results are whose). It never means a tester-specific
+  build, test case set or document.
+- Possible later, only when Claas triggers it: a „Was aus Ihrem Feedback wurde“ document per tester and extra test
+  cases outside the protocol tool.
+- Test protocol: hosted on Claas's website (STRATO Hosting Basic, PHP 8.4) in a hidden folder `/testing/`, one tool,
+  pre-generated numbered personal links (number + random part, stored hashed), results saved per tester as files,
+  admin link with CSV download, noindex + no directory listing, not listed in robots.txt.
