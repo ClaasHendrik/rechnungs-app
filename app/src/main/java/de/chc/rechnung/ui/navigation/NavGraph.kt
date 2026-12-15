@@ -84,6 +84,8 @@ sealed class Screen(val route: String) {
     data object ZeitenProjectEdit : Screen("zeiten/project/{id}/edit") {
         fun withId(id: Long) = "zeiten/project/$id/edit"
     }
+    /** 737: „Nicht abgerechnete Stunden“ over all projects. */
+    data object ZeitenOpen : Screen("zeiten/open")
     data object ZeitenEntry : Screen("zeiten/entry/{id}/{projectId}") {
         fun withId(id: Long, projectId: Long = 0L) = "zeiten/entry/$id/$projectId"
     }

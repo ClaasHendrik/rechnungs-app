@@ -45,7 +45,9 @@ fun CustomerHistoryScreen(
     onBack: () -> Unit,
     onOpenInvoice: (Long) -> Unit,
     onOpenImported: (Long) -> Unit = {},
-    onImport: (customerId: Long) -> Unit = {}
+    onImport: (customerId: Long) -> Unit = {},
+    /** 737: the customer's projects (module "Zeiten & Projekte"). */
+    onOpenProject: (Long) -> Unit = {}
 ) {
     val app = rechnungApp()
     var customer by remember { mutableStateOf<Customer?>(null) }
@@ -85,6 +87,7 @@ fun CustomerHistoryScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item { CustomerHistorySummaryCard(s) }
+            item { de.chc.rechnung.zeiten.ui.CustomerProjectsCard(customerId, onOpenProject) }
             if (s.entries.isEmpty()) {
                 item { Text("Für diesen Kunden gibt es noch keine Rechnungen.", Modifier.padding(8.dp)) }
             }

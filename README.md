@@ -7,6 +7,16 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.21 (15.12.2026, Build 737) — Zeiten & Projekte: offene Stunden
+
+- **Nicht abgerechnete Stunden:** eine Liste aller Projekte mit abrechenbaren Zeiten, die noch auf keiner Rechnung
+  stehen – nach Kunde, die am längsten wartenden zuerst, mit Stunden, Betrag netto und „Seit …“. Jeweils mit
+  „Rechnung erstellen“. Darunter, heller, Stunden, die schon in einem Rechnungsentwurf stehen, der noch nicht
+  abgeschlossen ist. Zu öffnen über die Zeile „… noch nicht abgerechnet“ auf der Startseite oder „Alle ansehen ›“ in
+  „Zeiten & Projekte“.
+- **Projekte beim Kunden:** die Rechnungshistorie eines Kunden zeigt seine Projekte mit erfassten und noch nicht
+  abgerechneten Stunden; ein Tipp öffnet das Projekt.
+
 ## Neu in 0.9.20 (15.12.2026, Build 736) — Modul „Zeiten & Projekte“
 
 - **Zeiten & Projekte:** Arbeitszeiten je Projekt, Baustelle oder Objekt erfassen – unter Optionen → App →

@@ -60,7 +60,9 @@ fun HomeScreen(
     onOpenBelege: () -> Unit = {},
     /** 736: module "Zeiten & Projekte". */
     onNewTimeEntry: () -> Unit = {},
-    onOpenZeiten: () -> Unit = {}
+    onOpenZeiten: () -> Unit = {},
+    /** 737: the "noch nicht abgerechnet" line opens the list of open hours. */
+    onOpenZeitenOpen: () -> Unit = onOpenZeiten
 ) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
@@ -109,7 +111,7 @@ fun HomeScreen(
                 TextButton(onClick = onNewTimeEntry, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Zeit erfassen") }
             }
             if (s != null && s.openBillableMinutes > 0) {
-                TextButton(onClick = onOpenZeiten, contentPadding = PaddingValues(vertical = 0.dp)) {
+                TextButton(onClick = onOpenZeitenOpen, contentPadding = PaddingValues(vertical = 0.dp)) {
                     Text("Zeiten & Projekte: ${de.chc.rechnung.zeiten.Zeiten.hoursLabel(s.openBillableMinutes)} noch nicht abgerechnet")
                 }
             }

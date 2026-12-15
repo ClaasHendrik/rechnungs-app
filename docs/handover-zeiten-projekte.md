@@ -59,6 +59,11 @@ all main-app development is done by the **main session**, which is never overrul
 - **Zeiten decisions** go to `docs/zeiten/decisions-log-zeiten.md`; the main log only gets a pointer.
 - **Nothing for the main session to do now:** build 736 is complete and tested (314 tests green); continue as usual.
 
+**Update 15.12.2026, build 737 (Claas):** main-app work the module needs may be done by the Zeiten session as well,
+but only on `claude/eager-ride-0wcwep` (fast-forward on top of the newest state, never over the main session's
+work), with the next build number and an entry in `docs/decisions-log.md`. Module-only work stays on
+`claude/zeiten-projekte`.
+
 ### Original note (05.11.)
 
 Same as the other two handovers: **check the current migration version in `AppDatabase.kt` before adding one.** As of 05.11. (after merging Angebote), the database is at **v12** — this module's migration would be v13, *unless* another module has merged in the meantime. Don't assume; check.

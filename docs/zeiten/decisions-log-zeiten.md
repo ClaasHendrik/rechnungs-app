@@ -8,3 +8,8 @@
 - Works on the module only; main-app development is done by the main session, which is never overruled.
 - Own branch `claude/zeiten-projekte`; no further pushes to `claude/eager-ride-0wcwep`.
 - Main-app needs go to `docs/zeiten/requests-main.md`. Ownership table: `docs/handover-zeiten-projekte.md` §5.
+
+## 2026-12-15 — Build 737: open hours over all projects (Claas: Go)
+
+- „Nicht abgerechnete Stunden“: grouped by customer, longest waiting first; drafts not issued yet shown apart.
+- Main-app wiring allowed on `claude/eager-ride-0wcwep` (fast-forward only); details in the main log, entry 15.12. "Build 737".

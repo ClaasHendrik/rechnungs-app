@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Invoice
+import de.chc.rechnung.data.InvoiceStatus
 import de.chc.rechnung.data.Offer
 import de.chc.rechnung.data.OfferStatus
 import de.chc.rechnung.data.Product
@@ -54,8 +55,12 @@ import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+
+/** Navigation after a database call: back on the main thread (as in the offer screen). */
+private suspend fun onMain(block: () -> Unit) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { block() }
 
 private val dFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private val dayFmt = DateTimeFormatter.ofPattern("EEEE, d. MMMM yyyy", Locale.GERMANY)
@@ -75,7 +80,7 @@ private fun Offer.isLive(today: LocalDate) = statusOn(today).let { it == OfferSt
 /** Entry point of the module: running projects, offers without a project (less weight), closed projects. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject: () -> Unit, onNewEntry: () -> Unit) {
+fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject: () -> Unit, onNewEntry: () -> Unit, onOpenOpenHours: () -> Unit = {}) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     val projects by app.database.projectDao().observeAll().collectAsState(initial = emptyList())
@@ -127,10 +132,11 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                             Text("Diese Woche", style = MaterialTheme.typography.bodySmall)
                             Text(Zeiten.hoursLabel(week), fontWeight = FontWeight.Bold)
                         }
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).clickable(enabled = t.billableOpenMinutes > 0, onClick = onOpenOpenHours)) {
                             Text("Noch nicht abgerechnet", style = MaterialTheme.typography.bodySmall)
                             Text(Zeiten.hoursLabel(t.billableOpenMinutes), fontWeight = FontWeight.Bold)
                             if (t.billableOpenNet > 0) Text(Amounts.euro(t.billableOpenNet) + " netto", style = MaterialTheme.typography.bodySmall)
+                            if (t.billableOpenMinutes > 0) Text("Alle ansehen ›", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -156,7 +162,7 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                                 Light((if (h > 0) Zeiten.hoursLabel(h) + " angeboten · " else "") + o.statusOn(today).label +
                                     (if (o.acceptedAt == null) " · gültig bis ${o.validUntil.format(dFmt)}" else ""))
                             }
-                            TextButton(onClick = { scope.launch { onOpenProject(Zeiten.projectFromOffer(app, o.id)) } }) { Text("Projekt anlegen") }
+                            TextButton(onClick = { scope.launch { val pid = Zeiten.projectFromOffer(app, o.id); onMain { onOpenProject(pid) } } }) { Text("Projekt anlegen") }
                         }
                     }
                 }
@@ -210,7 +216,6 @@ fun ProjectScreen(
     var customer by remember { mutableStateOf<Customer?>(null) }
     var offer by remember { mutableStateOf<de.chc.rechnung.data.OfferWithLineItems?>(null) }
     var billDialog by remember { mutableStateOf(false) }
-    var mode by remember { mutableStateOf(Zeiten.InvoiceMode.GROUPED) }
     var message by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     LaunchedEffect(project?.customerId, project?.offerId) {
@@ -293,30 +298,7 @@ fun ProjectScreen(
             }
         }
     }
-    if (billDialog) AlertDialog(
-        onDismissRequest = { billDialog = false },
-        title = { Text("Rechnung erstellen") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Alle abrechenbaren, noch nicht abgerechneten Zeiten kommen in einen Rechnungsentwurf. Sie können ihn danach wie jeden Entwurf prüfen und ändern.")
-                Zeiten.InvoiceMode.entries.forEach { m ->
-                    Row(Modifier.fillMaxWidth().clickable { mode = m }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = mode == m, onClick = { mode = m })
-                        Column { Text(m.label); Text(m.hint, style = MaterialTheme.typography.bodySmall) }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                billDialog = false
-                scope.launch {
-                    try { onOpenInvoice(Zeiten.createInvoice(app, id, mode)) } catch (e: Zeiten.Locked) { message = e.message }
-                }
-            }) { Text("Entwurf erstellen") }
-        },
-        dismissButton = { TextButton(onClick = { billDialog = false }) { Text("Abbrechen") } }
-    )
+    if (billDialog) InvoiceFromProjectDialog(id, onDismiss = { billDialog = false }, onCreated = onOpenInvoice, onError = { message = it })
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         title = { Text("Projekt löschen?") },
@@ -324,7 +306,7 @@ fun ProjectScreen(
         confirmButton = {
             TextButton(onClick = {
                 confirmDelete = false
-                scope.launch { try { Zeiten.deleteProject(app, id); onBack() } catch (e: Zeiten.Locked) { message = e.message } }
+                scope.launch { try { Zeiten.deleteProject(app, id); onMain { onBack() } } catch (e: Zeiten.Locked) { message = e.message } }
             }) { Text("Löschen") }
         },
         dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } }
@@ -455,7 +437,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
                                 name = name, customerId = customerId, offerId = offerId, siteAddressEnabled = siteEnabled,
                                 siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
                             ))
-                            onDone(saved)
+                            onMain { onDone(saved) }
                         } catch (e: IllegalArgumentException) { message = e.message }
                     }
                 },
@@ -673,7 +655,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                                 productId = productId, activity = activity.trim(), hourlyRateNet = if (billable) rate else 0.0,
                                 taxRateType = taxRate, billable = billable, description = description.trim()
                             ), workers + listOfNotNull(newWorker.trim().takeIf { it.isNotEmpty() && workers.isEmpty() }))
-                            onDone()
+                            onMain { onDone() }
                         } catch (e: Zeiten.Locked) { message = e.message } catch (e: IllegalArgumentException) { message = e.message }
                     }
                 },
@@ -689,9 +671,174 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         confirmButton = {
             TextButton(onClick = {
                 confirmDelete = false
-                scope.launch { try { Zeiten.deleteEntry(app, id); onDone() } catch (e: Zeiten.Locked) { message = e.message } }
+                scope.launch { try { Zeiten.deleteEntry(app, id); onMain { onDone() } } catch (e: Zeiten.Locked) { message = e.message } }
             }) { Text("Löschen") }
         },
         dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } }
     )
+}
+
+// =====================================================================================================================
+// Shared: invoice from a project
+// =====================================================================================================================
+
+/** „Rechnung erstellen“ for one project: choose grouped or per-entry lines, then the draft opens. */
+@Composable
+fun InvoiceFromProjectDialog(projectId: Long, onDismiss: () -> Unit, onCreated: (Long) -> Unit, onError: (String?) -> Unit) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    var mode by remember { mutableStateOf(Zeiten.InvoiceMode.GROUPED) }
+    var busy by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Rechnung erstellen") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Alle abrechenbaren, noch nicht abgerechneten Zeiten kommen in einen Rechnungsentwurf. Sie können ihn danach wie jeden Entwurf prüfen und ändern.")
+                Zeiten.InvoiceMode.entries.forEach { m ->
+                    Row(Modifier.fillMaxWidth().clickable { mode = m }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = mode == m, onClick = { mode = m })
+                        Column { Text(m.label); Text(m.hint, style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            // The dialog stays until the draft exists: its scope would be cancelled if it closed first.
+            TextButton(onClick = {
+                if (busy) return@TextButton
+                busy = true
+                scope.launch {
+                    try { onError(null); val id = Zeiten.createInvoice(app, projectId, mode); onMain { onDismiss(); onCreated(id) } }
+                    catch (e: Zeiten.Locked) { onMain { onError(e.message); onDismiss() } }
+                }
+            }, enabled = !busy) { Text("Entwurf erstellen") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+    )
+}
+
+// =====================================================================================================================
+// Open hours over all projects
+// =====================================================================================================================
+
+/**
+ * „Nicht abgerechnete Stunden“: every project with billable time not on an invoice yet, the longest waiting first,
+ * grouped by customer, each with „Rechnung erstellen“. Below, with less weight, hours already in a draft invoice that
+ * was not issued yet – so nothing is forgotten between „erfasst“ and „verschickt“.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OpenHoursScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onOpenInvoice: (Long) -> Unit) {
+    val app = rechnungApp()
+    val projects by app.database.projectDao().observeAll().collectAsState(initial = emptyList())
+    val entries by app.database.timeEntryDao().observeAll().collectAsState(initial = emptyList())
+    val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
+    val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
+    var billFor by remember { mutableStateOf<Long?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val today = LocalDate.now()
+    val open = Zeiten.openByProject(projects, entries)
+    val drafts = Zeiten.hoursInDrafts(entries, invoices.filter { it.status == InvoiceStatus.DRAFT }.map { it.id }.toSet())
+    val customerName = { id: Long? -> customers.firstOrNull { it.id == id }?.name }
+    // Customers in the order of their longest waiting project; projects without a customer last.
+    val groups = open.groupBy { it.project.customerId }.entries.sortedWith(compareBy({ it.key == null }, { g -> g.value.minOf { it.oldest } }))
+
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text("Nicht abgerechnete Stunden") },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+        )
+    }) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("Abrechenbar, noch auf keiner Rechnung", style = MaterialTheme.typography.bodySmall)
+                        Text(Zeiten.hoursLabel(open.sumOf { it.minutes }) + " · " + Amounts.euro(open.sumOf { it.net }) + " netto", fontWeight = FontWeight.Bold)
+                        if (open.isNotEmpty()) Text("${open.size} Projekt" + (if (open.size == 1) "" else "e") + " · ältester Tag ${open.minOf { it.oldest }.format(dFmt)}",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            message?.let { m -> item { Text(m, color = MaterialTheme.colorScheme.error) } }
+            if (open.isEmpty()) item { InfoNote("Alles abgerechnet – es gibt keine abrechenbaren Zeiten, die noch auf keiner Rechnung stehen.") }
+            groups.forEach { (customerId, list) ->
+                item(key = "c$customerId") {
+                    Column(Modifier.padding(top = 8.dp)) {
+                        Text(customerName(customerId) ?: "Ohne Kunde", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        if (list.size > 1) Light(Zeiten.hoursLabel(list.sumOf { it.minutes }) + " · " + Amounts.euro(list.sumOf { it.net }) + " netto")
+                    }
+                }
+                items(list, key = { "p" + it.project.id }) { o ->
+                    val days = ChronoUnit.DAYS.between(o.oldest, today)
+                    Card(Modifier.fillMaxWidth().clickable { onOpenProject(o.project.id) }) {
+                        // Button below the text, so the name keeps the full width on a phone.
+                        Column(Modifier.padding(12.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(o.project.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(Zeiten.hoursLabel(o.minutes) + " · " + Amounts.euro(o.net) + " netto · ${o.entries} Eintr" + (if (o.entries == 1) "ag" else "äge"))
+                                Light("Seit ${o.oldest.format(dFmt)}" + when { days <= 0 -> " (heute)"; days == 1L -> " (gestern)"; else -> " ($days Tage)" } +
+                                    (if (o.project.isClosed) " · Projekt abgeschlossen" else ""))
+                                if (o.project.customerId == null) Light("Ohne Kunde – zum Abrechnen im Projekt einen Kunden zuordnen.")
+                            }
+                            if (o.project.customerId != null) TextButton(onClick = { billFor = o.project.id }, modifier = Modifier.align(Alignment.End)) { Text("Rechnung erstellen") }
+                        }
+                    }
+                }
+            }
+            if (drafts.isNotEmpty()) {
+                item {
+                    Column(Modifier.padding(top = 12.dp)) {
+                        Text("In Rechnungsentwürfen", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Light("Schon in einem Entwurf, aber noch nicht abgeschlossen und verschickt.")
+                    }
+                }
+                items(drafts, key = { "d${it.invoiceId}_${it.projectId}" }) { d ->
+                    val p = projects.firstOrNull { it.id == d.projectId }
+                    OutlinedCard(Modifier.fillMaxWidth().clickable { onOpenInvoice(d.invoiceId) }) {
+                        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                            Text(p?.name.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Light(Zeiten.hoursLabel(d.minutes) + " · " + (customerName(p?.customerId) ?: "") + " · Entwurf öffnen")
+                        }
+                    }
+                }
+            }
+        }
+    }
+    billFor?.let { pid -> InvoiceFromProjectDialog(pid, onDismiss = { billFor = null }, onCreated = onOpenInvoice, onError = { message = it }) }
+}
+
+// =====================================================================================================================
+// For other modules: a customer's projects
+// =====================================================================================================================
+
+/**
+ * The customer's projects with recorded and open hours – for the customer's screens (main app). Shows nothing when
+ * the customer has no project. Read-only; tapping opens the project.
+ */
+@Composable
+fun CustomerProjectsCard(customerId: Long, onOpenProject: (Long) -> Unit, modifier: Modifier = Modifier) {
+    val app = rechnungApp()
+    val projects by app.database.projectDao().observeAll().collectAsState(initial = emptyList())
+    val entries by app.database.timeEntryDao().observeAll().collectAsState(initial = emptyList())
+    val mine = projects.filter { it.customerId == customerId }.sortedWith(compareBy({ it.isClosed }, { it.name }))
+    if (mine.isEmpty()) return
+    val byProject = entries.groupBy { it.projectId }
+    // Same card as the customer history around it.
+    de.chc.rechnung.ui.components.AlignedCard(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Projekte (Zeiten)", fontWeight = FontWeight.Bold)
+            mine.forEach { p ->
+                val t = Zeiten.totals(byProject[p.id].orEmpty())
+                Column(Modifier.fillMaxWidth().clickable { onOpenProject(p.id) }.padding(vertical = 4.dp)) {
+                    Text(p.name + (if (p.isClosed) " (abgeschlossen)" else ""), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Light(
+                        if (t.minutes == 0) "Noch keine Zeiten erfasst"
+                        else Zeiten.hoursLabel(t.minutes) + " erfasst" + (if (t.billableOpenMinutes > 0) " · ${Zeiten.hoursLabel(t.billableOpenMinutes)} nicht abgerechnet" else "")
+                    )
+                }
+            }
+        }
+    }
 }

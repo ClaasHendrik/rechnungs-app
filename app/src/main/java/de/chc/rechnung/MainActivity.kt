@@ -237,7 +237,8 @@ internal fun RechnungAppRoot() {
                     onNewExpense = { inTab(Screen.Settings, Screen.Expense.withId(0L)) },
                     onOpenBelege = { inTab(Screen.Settings, Screen.Belege.route) },
                     onNewTimeEntry = { inTab(Screen.Settings, Screen.ZeitenEntry.withId(0L)) },
-                    onOpenZeiten = { inTab(Screen.Settings, Screen.Zeiten.route) }
+                    onOpenZeiten = { inTab(Screen.Settings, Screen.Zeiten.route) },
+                    onOpenZeitenOpen = { inTab(Screen.Settings, Screen.ZeitenOpen.route) }
                 )
             }
             // 736: module "Zeiten & Projekte".
@@ -246,7 +247,16 @@ internal fun RechnungAppRoot() {
                     onBack = { navController.popBackStack() },
                     onOpenProject = { id -> navController.navigate(Screen.ZeitenProject.withId(id)) },
                     onNewProject = { navController.navigate(Screen.ZeitenProjectEdit.withId(0L)) },
-                    onNewEntry = { navController.navigate(Screen.ZeitenEntry.withId(0L)) }
+                    onNewEntry = { navController.navigate(Screen.ZeitenEntry.withId(0L)) },
+                    onOpenOpenHours = { navController.navigate(Screen.ZeitenOpen.route) }
+                )
+            }
+            // 737: open hours over all projects.
+            composable(Screen.ZeitenOpen.route) {
+                de.chc.rechnung.zeiten.ui.OpenHoursScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenProject = { id -> navController.navigate(Screen.ZeitenProject.withId(id)) },
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) }
                 )
             }
             composable(Screen.ZeitenProject.route) {
@@ -402,7 +412,8 @@ internal fun RechnungAppRoot() {
                     onBack = { navController.popBackStack() },
                     onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
                     onOpenImported = { invoiceId -> navController.navigate(Screen.ImportedInvoice.withId(invoiceId)) },
-                    onImport = { cid -> navController.navigate(Screen.ImportInvoice.withCustomer(cid)) }
+                    onImport = { cid -> navController.navigate(Screen.ImportInvoice.withCustomer(cid)) },
+                    onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
                 )
             }
 
@@ -641,7 +652,8 @@ private fun CustomersTwoPane(navController: NavHostController, listWidth: androi
                             onBack = { stack.pop() },
                             onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
                             onOpenImported = { invoiceId -> navController.navigate(Screen.ImportedInvoice.withId(invoiceId)) },
-                            onImport = { cid -> navController.navigate(Screen.ImportInvoice.withCustomer(cid)) }
+                            onImport = { cid -> navController.navigate(Screen.ImportInvoice.withCustomer(cid)) },
+                            onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
                         )
                     }
                 }

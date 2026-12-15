@@ -2223,3 +2223,19 @@ data, offers visible in the time overview with less weight, nothing entered twic
 - From now on the Zeiten session works on `claude/zeiten-projekte` and does not push here; the main session merges.
 - **Nothing to do for the main session now.** Details: `docs/handover-zeiten-projekte.md` §5; requests:
   `docs/zeiten/requests-main.md`; module decisions: `docs/zeiten/decisions-log-zeiten.md`.
+
+## 2026-12-15 — Build 737 (0.9.21): Zeiten & Projekte – open hours, projects at the customer (Claas: Go)
+
+- **Claas's rule, refined:** module work still on `claude/zeiten-projekte`; what the module needs in the main app may be
+  built by the Zeiten session too, but only on this branch (`claude/eager-ride-0wcwep`), fast-forward, with a build
+  number and an entry here. So the main session always continues from the newest state. **Next build: 738.**
+- **No schema change** (still 34). No backup/settings change.
+- **Module:** `Zeiten.openByProject` / `Zeiten.hoursInDrafts` (pure), `OpenHoursScreen` („Nicht abgerechnete Stunden“:
+  per customer, longest waiting first, „Rechnung erstellen“ each; hours in not-yet-issued drafts in light text),
+  `InvoiceFromProjectDialog` (shared by project and open-hours screen), `CustomerProjectsCard` (for the main app).
+- **Main app (small wiring):** route `Screen.ZeitenOpen` ("zeiten/open") in `NavGraph.kt`/`MainActivity.kt`; Home line
+  „… noch nicht abgerechnet“ opens it (`onOpenZeitenOpen`); `CustomerHistoryScreen` shows `CustomerProjectsCard` after
+  the summary (`onOpenProject`, wired in both places). Request Z2 done.
+- **Fix:** module screens return to the main thread before navigating after a database call (as the offer screen
+  does); the Robolectric run showed a navigation off the main thread after creating the draft invoice.
+- **Tests:** `round737/ZeitenOpenTest.kt`, `guide/Guide737Test.kt` (N737_01–04, tablet + phone).

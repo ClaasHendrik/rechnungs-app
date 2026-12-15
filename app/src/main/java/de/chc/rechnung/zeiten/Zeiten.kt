@@ -157,6 +157,28 @@ object Zeiten {
         )
     }
 
+    /** One project with billable time that is not on any invoice yet („Nicht abgerechnete Stunden“). */
+    data class OpenProject(val project: Project, val minutes: Int, val net: Double, val oldest: LocalDate, val entries: Int)
+
+    /** Projects with open billable time, the longest waiting first (oldest unbilled day). */
+    fun openByProject(projects: List<Project>, entries: List<TimeEntry>): List<OpenProject> {
+        val open = entries.filter { it.billable && !it.isBilled }.groupBy { it.projectId }
+        return projects.mapNotNull { p ->
+            val list = open[p.id] ?: return@mapNotNull null
+            val t = totals(list)
+            OpenProject(p, t.billableOpenMinutes, t.billableOpenNet, list.minOf { it.date }, list.size)
+        }.sortedWith(compareBy({ it.oldest }, { it.project.name }))
+    }
+
+    /** Hours already in a draft invoice that was not issued yet – billed in the app's sense, but not sent. */
+    data class DraftHours(val invoiceId: Long, val projectId: Long, val minutes: Int)
+
+    fun hoursInDrafts(entries: List<TimeEntry>, draftInvoiceIds: Set<Long>): List<DraftHours> =
+        entries.filter { it.invoiceId != null && it.invoiceId in draftInvoiceIds }
+            .groupBy { it.invoiceId!! to it.projectId }
+            .map { (k, list) -> DraftHours(k.first, k.second, list.sumOf { it.minutes }) }
+            .sortedBy { it.invoiceId }
+
     /** Name suggestion for a project made from an offer: "Angebot AN-2026-003 – TEST Kunde". */
     fun projectNameFromOffer(offerNumber: String?, customerName: String?): String =
         listOfNotNull(offerNumber?.let { "Angebot $it" }, customerName?.takeIf { it.isNotBlank() }).joinToString(" – ").ifBlank { "Neues Projekt" }
