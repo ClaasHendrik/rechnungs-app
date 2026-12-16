@@ -40,7 +40,8 @@ object TaxAdvisorExport {
 
     data class Period(val from: LocalDate, val to: LocalDate, val label: String)
 
-    data class Options(val includePdfs: Boolean = true, val onlyTaxRelevant: Boolean = false)
+    /** 0.9.3: the "only tax-relevant invoices" option is gone — every issued invoice of the period is exported (spec v3 §4.7). */
+    data class Options(val includePdfs: Boolean = true)
 
     class InvoiceBundle(val invoice: Invoice, val items: List<InvoiceLineItem>, val payments: List<Payment>, val customer: Customer?)
 
@@ -75,7 +76,7 @@ object TaxAdvisorExport {
         val inPeriod = all.filter { b ->
             b.invoice.status != InvoiceStatus.DRAFT && !b.invoice.invoiceDate.isBefore(period.from) && !b.invoice.invoiceDate.isAfter(period.to)
         }
-        val chosen = if (options.onlyTaxRelevant) inPeriod.filter { it.invoice.taxRelevant } else inPeriod
+        val chosen = inPeriod
         return chosen.sortedWith(compareBy({ it.invoice.invoiceDate }, { it.invoice.invoiceYear ?: 0 }, { it.invoice.invoiceSeq ?: 0 }, { it.invoice.invoiceNumber ?: "" })) to (inPeriod.size - chosen.size)
     }
 
@@ -170,8 +171,14 @@ object TaxAdvisorExport {
             }
     }
 
+    /**
+     * 727 (review H3): one rule for cancellations in every report, the same as DATEV, the § 19 counter and Home: an
+     * issued invoice always counts in the period of its own date – also after it was cancelled – and its
+     * Stornorechnung counts with the negative amount in the period of *its* date. A Storno in a later year therefore
+     * never changes a period that was already reported.
+     */
     fun summaryCsv(bundles: List<InvoiceBundle>, allBundles: List<InvoiceBundle>, period: Period, settings: BusinessSettings, excluded: Int): String = buildString {
-        val active = bundles.filter { it.invoice.status != InvoiceStatus.CANCELLED }
+        val active = bundles
         fun sumNet(r: TaxRateType) = active.filter { !it.invoice.kleinunternehmerAtIssue && !it.invoice.isImported }.fold(BigDecimal.ZERO) { a, b -> a + (split(b).net[r] ?: BigDecimal.ZERO) }
         fun sumTax(r: TaxRateType) = active.filter { !it.invoice.kleinunternehmerAtIssue && !it.invoice.isImported }.fold(BigDecimal.ZERO) { a, b -> a + (split(b).tax[r] ?: BigDecimal.ZERO) }
         val ku = active.filter { it.invoice.kleinunternehmerAtIssue && !it.invoice.isImported }.fold(BigDecimal.ZERO) { a, b -> a + TaxCalculator.totalsFor(b.invoice, b.items).grossTotal }
@@ -184,8 +191,9 @@ object TaxAdvisorExport {
         append(row("Steuernummer", text(settings.taxNumber)))
         append(row("Zeitraum", "${date(period.from)} – ${date(period.to)}"))
         append(row("Erstellt am", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))))
-        append(row("Rechnungen (ohne Stornos)", active.size.toString()))
-        append(row("Davon storniert (nicht summiert)", (bundles.size - active.size).toString()))
+        append(row("Rechnungen", active.count { !it.invoice.isStornoInvoice }.toString()))
+        append(row("Davon später storniert (im Zeitraum mitgezählt)", active.count { !it.invoice.isStornoInvoice && it.invoice.status == InvoiceStatus.CANCELLED }.toString()))
+        append(row("Stornorechnungen (negativ mitgezählt)", active.count { it.invoice.isStornoInvoice }.toString()))
         if (excluded > 0) append(row("Nicht enthalten: als nicht steuerrelevant markiert", excluded.toString()))
         append(row("Netto 19 %", num(sumNet(TaxRateType.STANDARD))))
         append(row("USt 19 %", num(sumTax(TaxRateType.STANDARD))))
@@ -209,15 +217,51 @@ object TaxAdvisorExport {
         appendLine("- Positionen.csv: alle Rechnungspositionen.")
         appendLine("- Zahlungen.csv: alle Zahlungseingänge mit Zahlungsdatum im Zeitraum (auch zu älteren Rechnungen).")
         appendLine("- Zusammenfassung.csv: Summen.")
+        appendLine("  Stornos: Eine Rechnung zählt immer im Zeitraum ihres Rechnungsdatums, auch wenn sie später storniert wurde. Die Stornorechnung zählt mit negativem Betrag im Zeitraum ihres eigenen Datums – wie in den DATEV-Dateien.")
         if (options.includePdfs) appendLine("- PDF/: jede Rechnung als PDF; PDF/Importiert: Scans von Altrechnungen, die nachträglich erfasst wurden.")
+        appendLine("- Belege/ und Belege.csv (falls vorhanden): Ausgabenbelege (Foto/PDF) mit Datum, Lieferant, Kategorie, Steuersatz, Brutto/Netto/Vorsteuer und Zahlungsweg. Die Papieroriginale bewahrt der Betrieb auf.")
+        appendLine("- Kontoauszuege/ (falls vorhanden): Kontoauszüge der Monate im Zeitraum.")
+        appendLine("- Eingangsrechnungen/ und Eingangsrechnungen.csv (falls vorhanden): empfangene E-Rechnungen von Lieferanten als unveränderte Originaldateien (XRechnung/ZUGFeRD), Rechnungsdatum im Zeitraum. Zu reinen XML-Rechnungen liegt jeweils eine Lesefassung (…_Lesefassung.pdf) zum Ausdrucken bei – maßgeblich bleibt die Originaldatei.")
         appendLine()
         appendLine("Hinweise")
         appendLine("- CSV: Trennzeichen Semikolon, Zeichensatz UTF-8, Dezimalkomma, Datum TT.MM.JJJJ.")
         appendLine("- Entwürfe sind nie enthalten. Stornierte Rechnungen stehen mit Status \"Storniert\" in der Liste, werden aber nicht summiert.")
         appendLine("- Bei Kleinunternehmer-Rechnungen (§ 19 UStG) wird keine USt ausgewiesen; der Betrag steht in der Spalte \"Umsatz §19\".")
         appendLine("- \"Importiert (Altrechnung)\": vor der App geschriebene Rechnung, nur mit Bruttobetrag erfasst (keine Aufteilung nach Steuersätzen).")
-        if (options.onlyTaxRelevant) appendLine("- Auf Wunsch NICHT enthalten: $excluded Rechnung(en), die in der App als \"nicht steuerrelevant\" markiert sind. Diese Einstufung bitte mit dem Steuerberater abstimmen.")
-        else appendLine("- Spalte \"Steuerrelevant\": Markierung aus der App; alle Rechnungen des Zeitraums sind enthalten.")
+        appendLine("- Spalte \"Steuerrelevant\": Markierung aus der App; alle Rechnungen des Zeitraums sind enthalten.")
+    }
+
+    /**
+     * 0.9.6 (Claas: "leverage towards the tax advisor"): a plain checklist at the top of Liesmich.txt – what is in this
+     * package and what is not, so nothing has to be asked for twice.
+     */
+    fun contentsOverview(
+        period: Period, chosen: List<InvoiceBundle>, all: List<InvoiceBundle>, belege: de.chc.rechnung.belege.BelegeExportSource.Bundle,
+        receivedCount: Int, datev: DatevExport.Result,
+    ) = buildString {
+        val payments = all.filter { it.invoice.status != InvoiceStatus.DRAFT }.flatMap { it.payments }.count { !it.date.isBefore(period.from) && !it.date.isAfter(period.to) }
+        val missing = de.chc.rechnung.belege.Belege.monthsWithoutStatement(belege.statements, period.from, period.to)
+        fun line(ok: Boolean, text: String) = appendLine((if (ok) "[x] " else "[ ] ") + text)
+        appendLine("INHALT AUF EINEN BLICK (${date(period.from)} – ${date(period.to)})")
+        line(true, "Ausgangsrechnungen: ${chosen.size} (Liste, Positionen, PDF)")
+        line(true, "Zahlungseingänge: $payments (Zahlungen.csv)")
+        line(true, "Belege/Ausgaben: ${belege.expenses.size}" + if (belege.expenses.any { it.fileName == null }) " (davon ${belege.expenses.count { it.fileName == null }} ohne Foto)" else "")
+        line(missing.isEmpty(), "Kontoauszüge: ${belege.statements.size}" +
+            if (missing.isEmpty()) " – alle Monate vorhanden" else " – fehlen für ${missing.joinToString(", ") { de.chc.rechnung.belege.Belege.monthLabel(it) }}")
+        line(true, "Empfangene E-Rechnungen: $receivedCount (Originaldateien)")
+        line(datev.files.isNotEmpty(), if (datev.files.isNotEmpty()) "DATEV-Dateien: ${datev.bookingCount} Buchungen, ${datev.debtorCount} Debitoren (Vorschau)" else "DATEV-Dateien: nicht enthalten (siehe unten)")
+        appendLine()
+    }
+
+    private fun datevReadme(r: DatevExport.Result) = buildString {
+        appendLine()
+        if (r.files.isNotEmpty()) {
+            appendLine("DATEV (Vorschau – bitte mit Ihrem Steuerberater prüfen)")
+            appendLine("- DATEV/: Buchungsstapel und Debitoren im DATEV-Format (EXTF) zum Import in DATEV Rechnungswesen; Details in DATEV/Liesmich_DATEV.txt.")
+        } else {
+            appendLine("DATEV")
+            appendLine("- Keine DATEV-Datei enthalten. " + r.notes.joinToString(" ") { it.text })
+        }
     }
 
     // ------------------------------------------------------------ build
@@ -232,7 +276,7 @@ object TaxAdvisorExport {
 
     fun summarize(all: List<InvoiceBundle>, period: Period, options: Options): Summary {
         val (chosen, excluded) = select(all, period, options)
-        val active = chosen.filter { it.invoice.status != InvoiceStatus.CANCELLED }
+        val active = chosen // 727 (H3): see summaryCsv
         val gross = active.fold(BigDecimal.ZERO) { a, b -> a + TaxCalculator.totalsFor(b.invoice, b.items).grossTotal }
         val payments = all.filter { it.invoice.status != InvoiceStatus.DRAFT }.flatMap { it.payments }.count { !it.date.isBefore(period.from) && !it.date.isAfter(period.to) }
         return Summary(chosen.size, excluded, money(gross), payments)
@@ -244,14 +288,16 @@ object TaxAdvisorExport {
     suspend fun writeZip(app: RechnungApp, period: Period, options: Options, out: File, renderPdf: suspend (Long) -> ByteArray?) {
         val all = loadAll(app)
         val settings = app.settingsRepository.settingsFlow.first()
-        val categories = app.database.attributeCategoryDao().getAll()
-        val optionsByCategory = app.database.attributeOptionDao().getAll().groupBy { it.categoryId }
         val (chosen, excluded) = select(all, period, options)
+        // Each invoice's lines are described with the attribute labels frozen on that invoice.
+        val attributesByInvoice = chosen.associate { it.invoice.id to de.chc.rechnung.print.InvoiceRenderDataLoader.attributesFor(app, it.invoice) }
         val describe: (InvoiceLineItem) -> String = { li ->
-            val summary = AttributeFormatter.compactSummary(AttributeJson.decode(li.attributeValuesJson), categories, optionsByCategory)
+            val attrs = attributesByInvoice[li.invoiceId]
+            val summary = if (attrs == null) "" else AttributeFormatter.compactSummary(AttributeJson.decode(li.attributeValuesJson), attrs.categories, attrs.optionsByCategory)
             AttributeFormatter.describe(li.description, summary)
         }
         val bom = "﻿"
+        var exportedReceipts = emptyList<Long>()
         withContext(Dispatchers.IO) {
             ZipOutputStream(out.outputStream().buffered()).use { zip ->
                 fun put(name: String, data: ByteArray) { zip.putNextEntry(ZipEntry(name)); zip.write(data); zip.closeEntry() }
@@ -260,7 +306,27 @@ object TaxAdvisorExport {
                 putText("Positionen.csv", linesCsv(chosen, describe))
                 putText("Zahlungen.csv", paymentsCsv(all, period))
                 putText("Zusammenfassung.csv", summaryCsv(chosen, all, period, settings, excluded))
-                put("Liesmich.txt", readme(period, settings, options, excluded).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
+                // 0.9.6: DATEV-Format files (preview until the tax advisor confirmed a test import).
+                val datevSettings = app.settingsRepository.datevFlow.first()
+                val belege = de.chc.rechnung.belege.BelegeExportSource.forPeriod(app, period.from, period.to)
+                val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings, expenses = belege.expenses)
+                for ((name, bytes) in datev.files) put("DATEV/$name", bytes)
+                if (datev.files.isNotEmpty()) put("DATEV/Liesmich_DATEV.txt", DatevExport.readme(datevSettings, datev).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
+                // 0.9.6: receipts and bank statements ("Belege & Ausgaben").
+                if (belege.expenses.isNotEmpty()) putText("Belege.csv", de.chc.rechnung.belege.Belege.expensesCsv(belege.expenses))
+                exportedReceipts = belege.expenses.map { it.id }
+                val corrections = app.database.expenseDao().allCorrections().filter { c -> belege.expenses.any { it.id == c.expenseId } }
+                if (corrections.isNotEmpty()) putText("Belege_Korrekturen.csv", de.chc.rechnung.belege.Belege.correctionsCsv(belege.expenses, corrections))
+                for (e in belege.expenses) {
+                    val f = e.fileName?.let(belege.fileFor) ?: continue
+                    if (f.exists()) put(de.chc.rechnung.belege.Belege.exportName(e), f.readBytes())
+                }
+                for (st in belege.statements) {
+                    val f = belege.fileFor(st.fileName)
+                    if (f.exists()) put(de.chc.rechnung.belege.Belege.exportName(st), f.readBytes())
+                }
+                val received = receivedIn(app, period)
+                put("Liesmich.txt", (contentsOverview(period, chosen, all, belege, received.size, datev) + readme(period, settings, options, excluded) + datevReadme(datev)).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
                 if (options.includePdfs) {
                     val used = mutableSetOf<String>()
                     fun unique(base: String, ext: String): String {
@@ -281,7 +347,35 @@ object TaxAdvisorExport {
                         }
                     }
                 }
+                // 0.9.1: received e-invoices (originals, unchanged) with issue date in the period, plus a list.
+                if (received.isNotEmpty()) {
+                    putText("Eingangsrechnungen.csv", receivedCsv(received))
+                    for (r in received) {
+                        val f = ReceivedInvoices.file(app, r)
+                        if (f.exists()) put("Eingangsrechnungen/" + r.storedName, f.readBytes())
+                        // 722 (Claas 07.12.2026): an XML e-invoice gets a readable PDF next to it; the original stays the document.
+                        if (f.exists() && r.sourceKind != "PDF") ReceivedInvoices.printView(app, r)?.let {
+                            put("Eingangsrechnungen/" + de.chc.rechnung.print.ReceivedInvoicePdfRenderer.fileName(r.storedName), it)
+                        }
+                    }
+                }
             }
+            // Level B (schema 25): receipts that went out are locked – booking fields change only as a documented correction.
+            if (exportedReceipts.isNotEmpty()) app.database.expenseDao().markExported(exportedReceipts, System.currentTimeMillis())
         }
+    }
+
+    suspend fun receivedIn(app: RechnungApp, period: Period): List<de.chc.rechnung.data.ReceivedInvoice> =
+        app.database.receivedInvoiceDao().getAll().filter { r ->
+            val d = r.issueDate ?: return@filter false
+            !d.isBefore(period.from) && !d.isAfter(period.to)
+        }.sortedBy { it.issueDate }
+
+    fun receivedCsv(list: List<de.chc.rechnung.data.ReceivedInvoice>): String = buildString {
+        append(row("Rechnungsdatum", "Lieferant", "Rechnungsnummer", "Art", "Betrag", "Währung", "Fällig", "Bezahlt (Merker)", "Format", "Datei"))
+        for (r in list) append(row(
+            date(r.issueDate), text(r.sellerName), text(r.number), if (r.isCreditNote) "Gutschrift" else "Rechnung",
+            r.grandTotal?.let { num(it) } ?: "", r.currency, date(r.dueDate), if (r.paid) "ja" else "nein", "${r.syntax}/${r.sourceKind}", text("Eingangsrechnungen/" + r.storedName)
+        ))
     }
 }

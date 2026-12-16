@@ -40,9 +40,19 @@ object BackupService {
     const val TARGET_KEEP = 10
     const val FILE_PREFIX = "RechnungsApp_Backup_"
     const val SAFETY_PREFIX = "Sicherheitskopie_vor_Wiederherstellung_"
+    const val MANUAL_MARK = "_manuell"
+    const val AUTO_MARK = "_auto"
+
+    /** Label for a local copy (721, test finding #4). Files from before 721 cannot tell, so they are just "Sicherung". */
+    fun label(fileName: String): String = when {
+        fileName.startsWith(SAFETY_PREFIX) -> "Sicherheitskopie vor Wiederherstellung"
+        fileName.contains(MANUAL_MARK) -> "Manuelle Sicherung"
+        fileName.contains(AUTO_MARK) -> "Automatische Sicherung"
+        else -> "Sicherung"
+    }
 
     /** Top-level entries of filesDir that are never part of a backup. */
-    private val SKIP_TOP_LEVEL = setOf("datastore", LOCAL_DIR, "restore_tmp", "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")
+    private val SKIP_TOP_LEVEL = setOf("datastore", LOCAL_DIR, "restore_tmp", PcExport.CACHE_DIR, "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")
 
     private val mutex = Mutex()
     private val nameFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm")
@@ -89,8 +99,27 @@ object BackupService {
         return out
     }
 
-    fun fileName(encrypted: Boolean, now: LocalDateTime = LocalDateTime.now()): String =
-        FILE_PREFIX + now.format(nameFmt) + if (encrypted) ".rabk" else ".zip"
+    /**
+     * Reads the finished backup back and checks it really holds the data (0.7.1). Returns a
+     * problem description, or null when the backup is complete.
+     */
+    fun verify(contents: BackupContents, bytes: ByteArray, password: String?): String? {
+        val header = "SQLite format 3".toByteArray()
+        if (contents.database.size < 1024 || !contents.database.copyOfRange(0, header.size).contentEquals(header)) {
+            return "Sicherung unvollständig: Die Datenbank konnte nicht gelesen werden. Bitte die App neu starten und erneut sichern."
+        }
+        val back = runCatching { BackupArchive.read(if (password.isNullOrEmpty()) bytes else BackupArchive.decrypt(bytes, password)) }.getOrNull()
+            ?: return "Sicherung unvollständig: Die Datei lässt sich nicht wieder öffnen. Bitte erneut sichern."
+        if (!back.database.contentEquals(contents.database)) return "Sicherung unvollständig: Die Datenbank fehlt in der Datei. Bitte erneut sichern."
+        return null
+    }
+
+    /**
+     * 721 (test finding #4): the name says whether the backup was started by the user ("_manuell") or by the schedule
+     * ("_auto"); older files carry neither. The date stays right after the prefix, so sorting by name still sorts by time.
+     */
+    fun fileName(encrypted: Boolean, now: LocalDateTime = LocalDateTime.now(), manual: Boolean? = null): String =
+        FILE_PREFIX + now.format(nameFmt) + (when (manual) { true -> MANUAL_MARK; false -> AUTO_MARK; null -> "" }) + if (encrypted) ".rabk" else ".zip"
 
     fun mimeType(fileName: String): String = if (fileName.endsWith(".zip")) "application/zip" else "application/octet-stream"
 
@@ -112,7 +141,7 @@ object BackupService {
      * One backup run. Without [force] nothing is written when the data is
      * unchanged since the last successful run (daily automatic backup).
      */
-    suspend fun run(app: RechnungApp, force: Boolean): RunResult = mutex.withLock {
+    suspend fun run(app: RechnungApp, force: Boolean, manual: Boolean = force): RunResult = mutex.withLock {
         val config = BackupConfig(app)
         val now = System.currentTimeMillis()
         try {
@@ -122,9 +151,24 @@ object BackupService {
                 config.recordUnchanged(now)
                 return@withLock RunResult.Unchanged
             }
+            // 727 (review H4): fail closed – a password that was set but cannot be read never leads to an
+            // unencrypted copy outside the device. The local copy (app-private, like the database itself) is kept.
+            if (config.passwordUnreadable) {
+                val name = fileName(encrypted = false, manual = manual)
+                val bytes = encode(contents, null)
+                verify(contents, bytes, null)?.let { problem -> throw IllegalStateException(problem) }
+                withContext(Dispatchers.IO) { saveLocal(app, name, bytes) }
+                val msg = "Das Backup-Passwort kann auf diesem Gerät nicht mehr gelesen werden. Auf das Sicherungsziel wurde deshalb nichts geschrieben " +
+                    "(keine unverschlüsselte Kopie außerhalb des Geräts). Lokale Kopie wurde gespeichert. Bitte unter Datensicherung das Passwort neu festlegen."
+                config.recordError(msg, now)
+                de.chc.rechnung.domain.ExportLog.record(app, "Datensicherung angehalten", "Passwort nicht lesbar – nur lokale Kopie $name")
+                return@withLock RunResult.Failed(msg)
+            }
             val password = config.password
-            val name = fileName(encrypted = password != null)
+            val name = fileName(encrypted = password != null, manual = manual)
             val bytes = encode(contents, password)
+            // 0.7.1: an empty or unreadable backup must never pass silently (it happened once in 0.6.1).
+            verify(contents, bytes, password)?.let { problem -> throw IllegalStateException(problem) }
             withContext(Dispatchers.IO) { saveLocal(app, name, bytes) }
             val target = config.targetUri
             val kind = config.targetKind
@@ -138,6 +182,7 @@ object BackupService {
                 }
             }
             config.recordSuccess(hash, now, name)
+            de.chc.rechnung.domain.ExportLog.record(app, "Datensicherung", name + (if (target != null) " → " + config.targetLabel else " (nur auf diesem Gerät)"), bytes)
             RunResult.Done(name, if (target != null) config.targetLabel else null)
         } catch (e: Exception) {
             val msg = "Backup fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}"
@@ -256,33 +301,102 @@ object BackupService {
      */
     suspend fun restore(app: RechnungApp, contents: BackupContents): String = mutex.withLock {
         withContext(Dispatchers.IO) {
+            // 0. 729 (review M1): check the backup's database in a side file before anything is changed.
+            val dbFile = app.getDatabasePath(DB_NAME)
+            dbFile.parentFile?.mkdirs()
+            val staged = File(dbFile.parentFile, "$DB_NAME.restore")
+            for (suffix in listOf("", "-wal", "-shm", "-journal")) File(staged.path + suffix).delete()
+            staged.writeBytes(contents.database)
+            try {
+                verifyAndClean(app, staged)
+            } catch (e: Exception) {
+                for (suffix in listOf("", "-wal", "-shm", "-journal")) File(staged.path + suffix).delete()
+                throw e
+            }
+            fixFilePaths(staged, app.filesDir)
+
             // 1. Safety copy of the current state (local, unencrypted, app-private).
             val safetyName = SAFETY_PREFIX + LocalDateTime.now().format(nameFmt) + ".zip"
             File(localDir(app), safetyName).writeBytes(BackupArchive.write(collect(app)))
             prune(localDir(app).listFiles()?.filter { it.name.startsWith(SAFETY_PREFIX) }.orEmpty(), 3)
 
-            // 2. Settings — but the invoice counter never goes back.
+            // 2. Settings — but the invoice counter never goes back, and a go-live that already
+            // happened on this device survives restoring an older (pre-go-live) backup.
             val (yearBefore, nextBefore) = app.settingsRepository.currentCounter()
+            val wasLive = app.settingsRepository.isMarked(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG)
+            // 727 (review M2): the number series belongs to this device, like the device id – never taken from a backup.
+            // Otherwise a second device restoring the main device's backup would issue the main device's numbers twice.
+            val seriesBefore = app.settingsRepository.settingsFlow.first().numberSeriesCode
             app.settingsRepository.importRaw(JSONObject(contents.settingsJson))
+            val seriesInBackup = app.settingsRepository.settingsFlow.first().numberSeriesCode
+            if (seriesInBackup != seriesBefore) {
+                app.settingsRepository.setNumberSeries(seriesBefore)
+                // The backup's counter belongs to the other series: keep this device's own.
+                app.settingsRepository.resetCounter()
+                de.chc.rechnung.domain.ExportLog.record(app, "Nummernkreis beibehalten",
+                    "Sicherung stammt aus Nummernkreis „${seriesInBackup.ifBlank { "Hauptgerät" }}“, dieses Gerät bleibt bei „${seriesBefore.ifBlank { "Hauptgerät" }}“")
+            }
             if (yearBefore > 0) app.settingsRepository.ensureCounterAtLeast(yearBefore, nextBefore)
+            if (wasLive) app.settingsRepository.markOnce(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG)
+            // 734 (D5): recurring drafts for periods before today may already have been billed in the lost data.
+            app.settingsRepository.setUiChoice(de.chc.rechnung.domain.RecurringInvoices.RESTORED_ON_KEY, java.time.LocalDate.now().toString())
 
             // 3. App files: remove ours, write the backup's.
-            app.filesDir.listFiles()?.filter { it.name !in SKIP_TOP_LEVEL }?.forEach { it.deleteRecursively() }
+            // The export log (ExportLog.DIR) is never replaced by an older copy from a backup.
+            app.filesDir.listFiles()?.filter { it.name !in SKIP_TOP_LEVEL && it.name != de.chc.rechnung.domain.ExportLog.DIR }?.forEach { it.deleteRecursively() }
+            // Cached PC PDFs belong to the old data (ids could now name other documents).
+            PcExport.clearCache(app)
             for ((path, data) in contents.files) {
+                if (path.startsWith(de.chc.rechnung.domain.ExportLog.DIR + "/")) continue
                 val target = File(app.filesDir, path)
                 if (!target.canonicalPath.startsWith(app.filesDir.canonicalPath + File.separator)) continue
                 target.parentFile?.mkdirs()
                 target.writeBytes(data)
             }
 
-            // 4. Database file.
+            // 4. Database file: the checked copy replaces the old one by a rename (one step, no half-written file).
             de.chc.rechnung.data.AppDatabase.closeAndReset()
-            val dbFile = app.getDatabasePath(DB_NAME)
             for (suffix in listOf("", "-wal", "-shm", "-journal")) File(dbFile.path + suffix).delete()
-            dbFile.parentFile?.mkdirs()
-            dbFile.writeBytes(contents.database)
-            fixFilePaths(dbFile, app.filesDir)
+            for (suffix in listOf("-wal", "-shm", "-journal")) File(staged.path + suffix).delete()
+            if (!staged.renameTo(dbFile)) { staged.copyTo(dbFile, overwrite = true); staged.delete() }
+            de.chc.rechnung.domain.ExportLog.record(app, "Wiederherstellung", "Sicherung vom ${contents.manifest.createdAt}, vorher Sicherheitskopie $safetyName")
             safetyName
+        }
+    }
+
+    /**
+     * 729 (review M1): a backup's database is only accepted when SQLite finds it intact, it is not from a newer app
+     * version, and (same version) its schema identity matches this app's. Triggers and views are dropped – the app
+     * creates its own (change stamps, GoBD guards) on every open, so nothing planted in an edited backup survives.
+     */
+    private fun verifyAndClean(app: RechnungApp, staged: File) {
+        val live = app.database.openHelper.readableDatabase
+        val ourVersion = live.version
+        val ourIdentity = runCatching {
+            live.query("SELECT identity_hash FROM room_master_table WHERE id = 42").use { c -> if (c.moveToFirst()) c.getString(0) else null }
+        }.getOrNull()
+        val db = try {
+            SQLiteDatabase.openDatabase(staged.path, null, SQLiteDatabase.OPEN_READWRITE)
+        } catch (e: Exception) {
+            throw BackupArchive.InvalidBackupException("Die Datenbank in der Sicherung lässt sich nicht öffnen. Es wurde nichts verändert.")
+        }
+        db.use {
+            val integrity = runCatching { it.rawQuery("PRAGMA integrity_check", null).use { c -> if (c.moveToFirst()) c.getString(0) else "" } }.getOrDefault("")
+            if (integrity != "ok") throw BackupArchive.InvalidBackupException("Die Datenbank in der Sicherung ist beschädigt. Es wurde nichts verändert.")
+            if (it.version > ourVersion) throw BackupArchive.InvalidBackupException(
+                "Die Sicherung stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren. Es wurde nichts verändert.")
+            if (it.version == ourVersion && ourIdentity != null) {
+                val theirs = runCatching {
+                    it.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                }.getOrNull()
+                if (theirs != ourIdentity) throw BackupArchive.InvalidBackupException(
+                    "Die Datenbank in der Sicherung passt nicht zu dieser App-Version. Es wurde nichts verändert.")
+            }
+            val extras = mutableListOf<Pair<String, String>>()
+            it.rawQuery("SELECT type, name FROM sqlite_master WHERE type IN ('trigger', 'view')", null).use { c ->
+                while (c.moveToNext()) extras += c.getString(0) to c.getString(1)
+            }
+            for ((type, name) in extras) it.execSQL("DROP ${type.uppercase()} IF EXISTS `${name.replace("`", "``")}`")
         }
     }
 

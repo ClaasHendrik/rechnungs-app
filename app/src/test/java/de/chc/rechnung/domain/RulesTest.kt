@@ -71,21 +71,26 @@ class RulesTest {
         assertEquals("27-B-012", InvoiceNumbers.compact("2027-B-012"))
         assertEquals("012", InvoiceNumbers.runningPart("2027-012"))
         assertEquals(true, InvoiceNumbers.isValidSeries(""))
-        assertEquals(false, InvoiceNumbers.isValidSeries("A"))
+        // 0.9.5 (Claas): "A" = main device when there are several, B–Z and 0–9 without O, I, 1 (33 codes).
+        assertEquals(true, InvoiceNumbers.isValidSeries("A"))
+        assertEquals(true, InvoiceNumbers.isValidSeries("7"))
+        assertEquals(false, InvoiceNumbers.isValidSeries("a"))
+        assertEquals(false, InvoiceNumbers.isValidSeries("AB"))
+        assertEquals(33, InvoiceNumbers.SERIES_CODES.size)
+        assertEquals(false, InvoiceNumbers.isValidSeries("O"))
+        assertEquals(false, InvoiceNumbers.isValidSeries("I"))
+        assertEquals(false, InvoiceNumbers.isValidSeries("1"))
+        assertEquals("2027-7-003", InvoiceNumbers.format(2027, 3, "7"))
+        assertEquals(2027 to 3, InvoiceNumbers.parse("2027-7-003"))
+        assertEquals("7", InvoiceNumbers.seriesOf("2027-7-003"))
+        assertEquals("7-003", InvoiceNumbers.runningPart("2027-7-003"))
+        // Future-proof: up to 3 characters are read back (no migration needed beyond 36 devices).
+        assertEquals("AB1", InvoiceNumbers.seriesOf("2027-AB1-003"))
+        assertEquals(2027 to 1000, InvoiceNumbers.parse("2027-1000"))
     }
 
     @Test fun customerNumberSuggestion() {
         assertEquals("10001", CustomerNumbers.nextFree(emptyList()))
         assertEquals("10044", CustomerNumbers.nextFree(listOf("10000", "10043", "10002")))
-    }
-
-    @Test fun presetCsvIsRead() {
-        val csv = "﻿Kundennummer;Name;Straße;Hausnr.;PLZ;Ort;Unsicher / Hinweis\n10000;Barverkauf;;;;;Sammelkunde\n10001;Schmitt;Breitenstein;3;67466;Breitenstein;\n"
-        val list = PresetCustomers.parse(csv)
-        assertEquals(2, list.size)
-        assertEquals("10001", list[1].customerNumber)
-        assertEquals("3", list[1].houseNumber)
-        assertEquals("Bitte prüfen: Sammelkunde", list[0].notes)
-        assertEquals("", list[1].notes)
     }
 }

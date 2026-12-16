@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEST: a valid XML file that is not an invoice. Expected: "keine bekannte E-Rechnung". -->
+<Bestellung><Nummer>TEST-B-1</Nummer><Artikel>Buche 33 cm</Artikel></Bestellung>

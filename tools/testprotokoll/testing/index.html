@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Kontor Testprotokoll</title>
+<style>
+/* System fonts only: no external font service (no visitor IP sent to third parties). */
+:root{--bg:#faf8f5;--card:#fff;--ink:#1f1d1a;--muted:#6b665f;--line:#e4dfd7;--accent:#c2412f;--accent-soft:#f6e3df;
+--ok:#2e7d4f;--ok-soft:#e1f1e7;--part:#a86b00;--part-soft:#fbefd6;--bad:#b3261e;--bad-soft:#f9dedc;--open:#6b665f;--open-soft:#eeebe6}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--card:#211f1c;--ink:#ece8e1;--muted:#a39d94;--line:#36332e;--accent:#e2735f;--accent-soft:#3a2420;
+--ok:#7cc79a;--ok-soft:#1c3226;--part:#e0b45c;--part-soft:#3a2f17;--bad:#f08b83;--bad-soft:#3d1f1d;--open:#a39d94;--open-soft:#2c2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+header h1{font-size:17px;margin:0;font-weight:650}
+header .meta{color:var(--muted);font-size:14px}
+header .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-width:84px}
+.seg button.on{background:var(--accent);color:#fff}
+main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 56px)}
+nav{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 56px);position:sticky;top:56px;padding:8px}
+nav .grp{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 8px 4px}
+nav a{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;color:inherit;text-decoration:none;font-size:15px}
+nav a:hover{background:var(--open-soft)}
+nav a.on{background:var(--accent-soft)}
+nav a .nr{font-variant-numeric:tabular-nums;color:var(--muted);min-width:46px;font-size:13px}
+nav a .t{flex:1}
+nav a.inactive{opacity:.6}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;border:1.5px solid var(--line)}
+.dot.ok{background:var(--ok);border-color:var(--ok)}.dot.teilweise{background:var(--part);border-color:var(--part)}
+.dot.fehler{background:var(--bad);border-color:var(--bad)}.dot.offen{background:var(--open);border-color:var(--open)}
+details.old summary{cursor:pointer;color:var(--muted);font-size:14px;margin:14px 8px 4px}
+article{padding:20px 28px 80px;max-width:980px}
+article h2{margin:0 0 4px;font-size:24px}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--open-soft);color:var(--muted);margin-left:6px;vertical-align:middle}
+.badge.new{background:var(--accent-soft);color:var(--accent)}
+.body img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+.body.phone img{max-width:360px}
+.body figure{margin:12px 0 20px}
+.body figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.body .tabletonly::after{content:"Tablet-Ansicht";font-size:12px;color:var(--muted)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:20px 0}
+.box h3{margin:0 0 10px;font-size:16px}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.choices button{font:inherit;font-size:15px;padding:10px 6px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.choices button.on[data-s=ok]{background:var(--ok-soft);border-color:var(--ok)}
+.choices button.on[data-s=teilweise]{background:var(--part-soft);border-color:var(--part)}
+.choices button.on[data-s=fehler]{background:var(--bad-soft);border-color:var(--bad)}
+.choices button.on[data-s=offen]{background:var(--open-soft);border-color:var(--open)}
+textarea{width:100%;min-height:90px;margin-top:10px;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.btn{font:inherit;padding:9px 18px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{font-size:14px;color:var(--muted)}
+.hist{font-size:14px;margin:8px 0 0;padding:0;list-style:none}
+.hist li{padding:6px 0;border-top:1px solid var(--line)}
+.hist .when{color:var(--muted)}
+.center{max-width:520px;margin:18vh auto;padding:0 16px;text-align:center;color:var(--muted)}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{position:sticky;top:56px;background:var(--card)}
+td.c{text-align:center}
+.menu-btn{display:none}
+@media (max-width:760px){
+  main{grid-template-columns:1fr}
+  nav{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  nav.open{display:block}
+  .menu-btn{display:inline-block}
+  article{padding:16px 16px 80px}
+  .choices{grid-template-columns:repeat(2,1fr)}
+  .body.phone img{max-width:100%}
+}
+</style>
+</head>
+<body>
+<div id="app"><p class="center">Wird geladen …</p></div>
+<script>
+"use strict";
+const STATUS = {ok: "Bestanden", teilweise: "Teilweise", fehler: "Nicht bestanden", offen: "Nicht getestet"};
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const code = new URLSearchParams(location.search).get("t") || "";
+const app = $("#app");
+let data, me, cur, device = "tablet";
+try { device = localStorage.getItem("kontor-device") || "tablet"; } catch (e) {}
+
+function center(t) { app.innerHTML = `<p class="center">${esc(t)}</p>`; }
+
+async function api(a, body) {
+  const r = body
+    ? await fetch(`api.php?a=${a}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({t: code, ...body})})
+    : await fetch(`api.php?a=${a}&t=${encodeURIComponent(code)}`);
+  const j = await r.json().catch(() => ({error: "Keine Verbindung"}));
+  if (!r.ok) throw new Error(j.error || "Fehler");
+  return j;
+}
+
+/** Latest entry per case for one build (the log is append-only; later entries win). */
+function latest(log, build) {
+  const m = {};
+  for (const e of log) if (e.build === build) m[e.case] = e;
+  return m;
+}
+
+async function start() {
+  if (!code) return center("Bitte verwenden Sie Ihren persönlichen Link.");
+  try {
+    const [f, who] = await Promise.all([fetch("faelle.json", {cache: "no-store"}).then(r => r.json()), api("load")]);
+    data = f;
+    if (who.role === "admin") return admin();
+    me = who;
+    const first = location.hash.slice(1);
+    cur = data.cases.find(c => c.id === first) ? first : data.cases[0].id;
+    render();
+  } catch (e) {
+    center(e.message === "Link ungültig" ? "Link ungültig." : "Das Protokoll konnte nicht geladen werden: " + e.message);
+  }
+}
+
+function render() {
+  const last = latest(me.log, data.build);
+  const active = data.cases.filter(c => c.active !== false);
+  const inactive = data.cases.filter(c => c.active === false);
+  const done = active.filter(c => c.nr && last[c.id] && last[c.id].status !== "offen").length;
+  const total = active.filter(c => c.nr).length;
+  let lastGroup = null;
+  const link = c => {
+    const s = last[c.id]?.status;
+    return `<a href="#${c.id}" data-id="${c.id}" class="${c.id === cur ? "on" : ""} ${c.active === false ? "inactive" : ""}">
+      ${c.nr ? `<span class="dot ${s || ""}" title="${s ? esc(STATUS[s]) : "noch kein Ergebnis"}"></span>` : `<span class="dot" style="visibility:hidden"></span>`}
+      <span class="nr">${esc(c.nr || "")}</span><span class="t">${esc(c.title)}</span></a>`;
+  };
+  const navHtml = active.map(c => {
+    const g = c.section && c.section !== lastGroup ? `<div class="grp">${esc(c.section)}</div>` : "";
+    lastGroup = c.section || lastGroup;
+    return g + link(c);
+  }).join("") + (inactive.length ? `<details class="old"><summary>Nicht mehr aktiv (${inactive.length})</summary>${inactive.map(link).join("")}</details>` : "");
+  app.innerHTML = `
+  <header>
+    <button class="btn ghost menu-btn" id="menu">Testfälle</button>
+    <h1>Kontor Testprotokoll</h1>
+    <span class="meta">Build ${esc(data.build)} · Tester ${esc(me.tester)}${me.name ? " (" + esc(me.name) + ")" : ""} · ${done} von ${total} erledigt</span>
+    <span class="sp"></span>
+    <div class="seg" role="group" aria-label="Gerät">
+      <button data-d="tablet" class="${device === "tablet" ? "on" : ""}">Tablet</button>
+      <button data-d="phone" class="${device === "phone" ? "on" : ""}">Telefon</button>
+    </div>
+  </header>
+  <main><nav id="nav">${navHtml}</nav><article id="art"></article></main>`;
+  $("#menu").onclick = () => $("#nav").classList.toggle("open");
+  app.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+    device = b.dataset.d; try { localStorage.setItem("kontor-device", device); } catch (e) {}
+    render();
+  });
+  app.querySelectorAll("nav a").forEach(a => a.onclick = ev => {
+    ev.preventDefault(); cur = a.dataset.id; history.replaceState(null, "", "#" + cur);
+    $("#nav").classList.remove("open"); render(); window.scrollTo(0, 0);
+  });
+  article(last);
+}
+
+function article(last) {
+  const c = data.cases.find(x => x.id === cur);
+  const art = $("#art");
+  const mine = me.log.filter(e => e.case === c.id);
+  const now = last[c.id];
+  art.innerHTML = `
+    <h2>${c.nr ? esc(c.nr) + " · " : ""}${esc(c.title)}
+      ${c.active === false ? `<span class="badge">nicht mehr aktiv seit Build ${esc(c.retired || "?")}</span>` : ""}
+      ${c.since === data.build ? `<span class="badge new">neu in Build ${esc(c.since)}</span>` : ""}</h2>
+    ${c.retiredNote ? `<p class="msg">${esc(c.retiredNote)}</p>` : ""}
+    <div class="body ${device}">${c.html}</div>
+    ${!me.name && !c.nr ? nameBox() : ""}
+    ${c.nr && c.active !== false ? resultBox(now) : ""}
+    ${mine.length ? `<div class="box"><h3>Ihre bisherigen Einträge zu diesem Testfall</h3><ul class="hist">${mine.slice().reverse().map(e =>
+      `<li><b>${esc(STATUS[e.status])}</b> · Build ${esc(e.build)}${e.device ? " · " + (e.device === "phone" ? "Telefon" : "Tablet") : ""} · <span class="when">${esc(new Date(e.time).toLocaleString("de-DE"))}</span>${e.note ? `<br>${esc(e.note)}` : ""}</li>`).join("")}</ul></div>` : ""}`;
+  // Phone mode: swap to the phone screenshot where one exists.
+  art.querySelectorAll("img[data-phone]").forEach(i => { if (device === "phone") i.src = i.dataset.phone; });
+  if (device === "phone") art.querySelectorAll("img:not([data-phone])").forEach(i => i.closest("figure")?.classList.add("tabletonly"));
+  wireResult(c, now);
+  wireName();
+}
+
+function nameBox() {
+  return `<div class="box"><h3>Ihr Vorname oder Ihre Initialen (freiwillig)</h3>
+    <p class="msg">Damit Claas Ihre Rückmeldungen zuordnen kann. Sie können das Feld auch leer lassen.</p>
+    <div class="row"><input id="nm" maxlength="40" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+    <button class="btn" id="nmsave">Speichern</button><span class="msg" id="nmmsg"></span></div></div>`;
+}
+function wireName() {
+  const b = $("#nmsave"); if (!b) return;
+  b.onclick = async () => {
+    try { await api("name", {name: $("#nm").value}); me.name = $("#nm").value.trim(); render(); }
+    catch (e) { $("#nmmsg").textContent = "Nicht gespeichert: " + e.message; }
+  };
+}
+
+function resultBox(now) {
+  return `<div class="box"><h3>Ihr Ergebnis für Build ${esc(data.build)}</h3>
+    <div class="choices">${Object.entries(STATUS).map(([k, v]) => `<button data-s="${k}" class="${now?.status === k ? "on" : ""}">${v}</button>`).join("")}</div>
+    <textarea id="note" maxlength="4000" placeholder="Was ist passiert? Was haben Sie erwartet? (bei „Teilweise“ und „Nicht bestanden“ bitte ausfüllen)">${esc(now?.note || "")}</textarea>
+    <div class="row"><button class="btn" id="save" disabled>Speichern</button><span class="msg" id="msg">${now ? "Zuletzt gespeichert: " + esc(new Date(now.time).toLocaleString("de-DE")) : ""}</span></div>
+    <p class="msg">Jede Speicherung wird mit Datum festgehalten; frühere Einträge bleiben erhalten.</p></div>`;
+}
+function wireResult(c, now) {
+  const save = $("#save"); if (!save) return;
+  let pick = now?.status || null;
+  const dirty = () => { save.disabled = !pick || (now && pick === now.status && $("#note").value.trim() === (now.note || "")); };
+  app.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
+    pick = b.dataset.s; app.querySelectorAll(".choices button").forEach(x => x.classList.toggle("on", x === b)); dirty();
+  });
+  $("#note").oninput = dirty;
+  save.onclick = async () => {
+    save.disabled = true; $("#msg").textContent = "Wird gespeichert …";
+    try {
+      const r = await api("save", {case: c.id, build: data.build, status: pick, note: $("#note").value, device});
+      me.log.push(r.entry); render();
+    } catch (e) { $("#msg").textContent = "Nicht gespeichert: " + e.message; save.disabled = false; }
+  };
+}
+
+async function admin() {
+  const {testers} = await api("all");
+  const builds = [...new Set([data.build, ...testers.flatMap(t => t.log.map(e => e.build))])].sort((a, b) => b - a);
+  let build = data.build;
+  const draw = () => {
+    const cases = data.cases.filter(c => c.nr);
+    const L = testers.map(t => latest(t.log, build));
+    app.innerHTML = `<header><h1>Kontor Testprotokoll · Übersicht</h1>
+      <span class="meta">${testers.length} Tester mit Einträgen</span><span class="sp"></span>
+      <label class="meta">Build <select id="b">${builds.map(b => `<option ${b === build ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></label>
+      <a class="btn" href="api.php?a=csv&t=${encodeURIComponent(code)}">Alle Einträge als CSV</a></header>
+      <article style="max-width:none"><table><thead><tr><th>Testfall</th>${testers.map(t => `<th class="c">${esc(t.tester)}${t.name ? "<br>" + esc(t.name) : ""}</th>`).join("")}</tr></thead><tbody>
+      ${cases.map(c => `<tr style="${c.active === false ? "opacity:.55" : ""}"><td>${esc(c.nr)} · ${esc(c.title)}${c.active === false ? " (inaktiv)" : ""}</td>${L.map(l => {
+        const e = l[c.id];
+        return `<td class="c" title="${e ? esc(STATUS[e.status] + (e.note ? ": " + e.note : "")) : ""}">${e ? `<span class="dot ${e.status}" style="display:inline-block"></span>${e.note ? " 💬" : ""}` : ""}</td>`;
+      }).join("")}</tr>`).join("")}
+      </tbody></table>
+      <h3 style="margin-top:28px">Notizen (Build ${esc(build)})</h3><ul class="hist">${testers.flatMap(t => Object.values(latest(t.log, build)).filter(e => e.note).map(e =>
+        `<li><b>${esc(data.cases.find(c => c.id === e.case)?.nr || e.case)}</b> · Tester ${esc(t.tester)} · ${esc(STATUS[e.status])}<br>${esc(e.note)}</li>`)).join("") || "<li>Keine.</li>"}</ul></article>`;
+    $("#b").onchange = ev => { build = ev.target.value; draw(); };
+  };
+  draw();
+}
+
+start();
+</script>
+</body>
+</html>

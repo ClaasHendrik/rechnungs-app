@@ -20,7 +20,13 @@ import java.time.LocalDate
  */
 class InvoiceRepository(
     private val db: AppDatabase,
-    private val settingsRepo: BusinessSettingsRepository
+    private val settingsRepo: BusinessSettingsRepository,
+    /** Called after an invoice was finalized (721: backup "after every finished invoice"). */
+    private val onFinalized: () -> Unit = {},
+    /** 727 (review H1): archives an issued invoice (finalize, Storno) – see [IssuedArchive.ensure]. */
+    private val onIssued: suspend (Long) -> Unit = {},
+    /** 727 (review H5): writes a legally relevant event to the export log (action, detail). */
+    private val log: (String, String) -> Unit = { _, _ -> }
 ) {
     fun observeInvoices(): Flow<List<Invoice>> = db.invoiceDao().observeAll()
 
@@ -39,7 +45,16 @@ class InvoiceRepository(
     suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long {
         require(invoice.status == InvoiceStatus.DRAFT) { "saveDraft can only be used while status == DRAFT" }
         return db.withTransaction {
-            val returned = db.invoiceDao().upsert(invoice)
+            // Pre-launch audit (H2): check the *stored* row's status, not the status on the
+            // object the caller happened to pass in - a caller could otherwise overwrite a
+            // finalized invoice by constructing one with status = DRAFT and the right id.
+            if (invoice.id != 0L) {
+                val stored = db.invoiceDao().getById(invoice.id)
+                check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
+            }
+            // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
+            val stored = if (invoice.id != 0L) db.invoiceDao().getById(invoice.id) else null
+            val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.
             val id = if (invoice.id != 0L) invoice.id else returned
@@ -70,24 +85,74 @@ class InvoiceRepository(
             check(current.status == InvoiceStatus.DRAFT) { "Only a draft invoice can be finalized" }
             val customer = db.customerDao().getById(current.customerId)
             check(!customer?.customerNumber.isNullOrBlank()) { "Customer number missing" }
-            val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
+            // M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory invoice content - refuse rather
+            // than issue a document that can't legally stand as an invoice.
+            InvoiceMandatory.firstProblem(settings, customer)?.let { error(it) }
+            // 731: never issue an invoice with a placeholder the app cannot fill (e.g. "{Objekt}").
+            val open = TextPlaceholders.unfilled((current.introText ?: settings.introText) + "\n" + settings.closingText)
+            if (open.isNotEmpty()) error("Bitte im Einleitungs- oder Schlusstext noch ersetzen: ${open.joinToString(", ")}")
+            // 732: Abschlags-/Schlussrechnung rules (job named, all partial invoices deducted, …).
+            AdvanceInvoices.problem(db, current, db.invoiceLineItemDao().getForInvoice(invoiceId), settings.isKleinunternehmer)?.let { error(it) }
+            val advanceJob = current.advanceGroupId?.let { AdvanceInvoices.job(db, current.customerId, it) }
+            val fmt = NumberFormats.invoice(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, year,
+                NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
             // A due date chosen in the draft keeps its distance to the invoice date.
             val shift = java.time.temporal.ChronoUnit.DAYS.between(current.invoiceDate, today)
             val result = current.copy(
-                invoiceNumber = InvoiceNumbers.format(year, seq, series),
+                invoiceNumber = number,
                 invoiceYear = year,
                 invoiceSeq = seq,
                 numberSeries = series,
                 customerNumber = customer?.customerNumber,
                 invoiceDate = today,
-                firstDueDate = current.firstDueDate?.plusDays(shift),
+                // 727 (review M9): the date of supply is always stored explicitly on an issued invoice, never left to a
+                // print-time fallback. The editor always sends one (shown again in the finalize dialog).
+                performanceDate = current.performanceDate ?: today,
+                // Sofort / nach Erhalt / bar: due on the invoice date itself.
+                firstDueDate = when {
+                    current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS -> today
+                    // 734 (C13): a due date from a recurring plan's due-day rule is a calendar date, not a distance.
+                    current.fixedDueDate -> current.firstDueDate
+                    else -> current.firstDueDate?.plusDays(shift)
+                },
                 status = InvoiceStatus.FINALIZED,
-                kleinunternehmerAtIssue = settings.isKleinunternehmer
+                kleinunternehmerAtIssue = settings.isKleinunternehmer,
+                // 732: a partial invoice gets its number within the job; the first one starts the job.
+                partialNo = if (current.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL) (advanceJob?.nextNo ?: 1) else null,
+                advanceGroupId = if (current.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL) (current.advanceGroupId ?: current.id) else current.advanceGroupId,
+                // H1 (pre-launch audit): freeze recipient/issuer data so a reprint stays
+                // reproducible even if the customer record or business settings change later.
+                customerSnapshotJson = customer?.let { de.chc.rechnung.print.InvoiceSnapshots.encodeCustomer(it) },
+                issuerSnapshotJson = de.chc.rechnung.print.InvoiceSnapshots.encodeIssuer(settings),
+                // Same for the attribute labels the lines print with (renaming an option later
+                // must not change an issued invoice).
+                attributeSnapshotJson = de.chc.rechnung.print.InvoiceSnapshots.encodeAttributes(
+                    db.invoiceLineItemDao().getForInvoice(invoiceId),
+                    db.attributeCategoryDao().getAll(),
+                    db.attributeOptionDao().getAll()
+                )
             )
             db.invoiceDao().upsert(result)
+            // 0.7.1: "Bar bei Lieferung" means the money is already in hand - record it right away.
+            if (result.paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY && !result.isImported) {
+                val lines = db.invoiceLineItemDao().getForInvoice(invoiceId)
+                val gross = TaxCalculator.totalsFor(result, lines).grossTotal
+                if (gross.signum() > 0) {
+                    db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = gross.toDouble(), date = today, note = "bar bei Lieferung"))
+                }
+            }
+            // B3 (pre-launch audit): the first real (non-TEST) finalized invoice is the point of
+            // no return for "Übungsdaten löschen" - see PracticeData.delete().
+            if (customer != null && !PracticeData.isTestCustomer(customer.name)) {
+                settingsRepo.markOnce(PracticeData.ECHTSTART_FLAG)
+            }
             result
         }
         settingsRepo.ensureCounterAtLeast(year, finalized.invoiceSeq!! + 1)
+        log("Rechnung abgeschlossen", "${finalized.invoiceNumber} · Kunde ${finalized.customerNumber ?: "?"} · Rechnungsdatum ${finalized.invoiceDate}")
+        runCatching { onIssued(finalized.id) }
+        runCatching { onFinalized() }
         return finalized
     }
 
@@ -96,7 +161,9 @@ class InvoiceRepository(
         val settings = settingsRepo.settingsFlow.first()
         val floor = settings.sequenceFloorFor(today.year)
         val series = settings.numberSeriesCode
-        return InvoiceNumbers.format(today.year, InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(today.year, series), floor), series)
+        val fmt = NumberFormats.invoice(settings)
+        return NumberFormats.firstFree(fmt, today.year,
+            NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(today.year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }.second
     }
 
     /**
@@ -117,27 +184,40 @@ class InvoiceRepository(
             val source = db.invoiceDao().getWithLineItems(invoiceId) ?: error("Invoice $invoiceId not found")
             val original = source.invoice
             check(original.status == InvoiceStatus.FINALIZED && !original.isImported && !original.isStornoInvoice) { "Only a finalized invoice can be cancelled" }
-            val seq = InvoiceNumbers.nextSequence(db.invoiceDao().maxSeqForYear(year, series), floor)
+            val fmt = NumberFormats.invoice(settings)
+            val (seq, number) = NumberFormats.firstFree(fmt, year,
+                NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
             val stornoInvoice = original.copy(
                 id = 0,
-                invoiceNumber = InvoiceNumbers.format(year, seq, series),
+                internalNote = "", // Level B: an internal note belongs to its own document, never copied
+                invoiceNumber = number,
                 invoiceYear = year,
                 invoiceSeq = seq,
                 numberSeries = series,
                 invoiceDate = today,
                 performanceDate = original.performanceDate ?: original.invoiceDate,
+                // 730: the storno names the same Leistungszeitraum (performanceEndDate is copied); it is no recurring draft.
+                recurringId = null,
+                // 732: a Stornorechnung is never part of a job (the cancelled partial/final invoice keeps its place).
+                invoiceKind = de.chc.rechnung.data.InvoiceKind.NORMAL, partialNo = null, advanceGroupId = null,
                 firstDueDate = today,
                 installmentCount = 1,
-                status = InvoiceStatus.CANCELLED,
+                // 727: written as a draft first, so its lines can be added; the GoBD triggers freeze it right after.
+                status = InvoiceStatus.DRAFT,
                 cancelsInvoiceId = original.id,
-                notes = ""
+                notes = "",
+                issuedPdfSha256 = null, issuedXmlSha256 = null, issuedEInvoice = false
             )
             val newId = db.invoiceDao().upsert(stornoInvoice)
             db.invoiceLineItemDao().upsertAll(source.lineItems.map { it.copy(id = 0, invoiceId = newId, quantity = -it.quantity) })
-            db.invoiceDao().upsert(original.copy(status = InvoiceStatus.CANCELLED))
-            stornoInvoice.copy(id = newId)
+            db.invoiceDao().setStatus(newId, InvoiceStatus.CANCELLED)
+            db.invoiceDao().setStatus(original.id, InvoiceStatus.CANCELLED)
+            stornoInvoice.copy(id = newId, status = InvoiceStatus.CANCELLED)
         }
         settingsRepo.ensureCounterAtLeast(year, storno.invoiceSeq!! + 1)
+        val originalNumber = db.invoiceDao().getById(invoiceId)?.invoiceNumber
+        log("Rechnung storniert", "$originalNumber durch Stornorechnung ${storno.invoiceNumber} vom ${storno.invoiceDate}")
+        runCatching { onIssued(storno.id) }
         return storno.id
     }
 
@@ -153,7 +233,12 @@ class InvoiceRepository(
 
     suspend fun deleteDraft(invoice: Invoice) {
         check(invoice.status == InvoiceStatus.DRAFT) { "Only a draft invoice can be deleted; finalized invoices must be cancelled instead" }
-        db.invoiceDao().delete(invoice)
+        db.withTransaction {
+            // Pre-launch audit (H2): re-check against the stored row, same reasoning as saveDraft above.
+            val stored = db.invoiceDao().getById(invoice.id)
+            check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be deleted" }
+            db.invoiceDao().delete(invoice)
+        }
     }
 
     // ------------------------------------------------------------ payments
@@ -162,9 +247,30 @@ class InvoiceRepository(
 
     suspend fun addPayment(invoiceId: Long, amount: Double, date: LocalDate, note: String) {
         db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = amount, date = date, note = note))
+        log("Zahlung erfasst", "${numberOf(invoiceId)} · ${money(amount)} € · $date" + if (note.isNotBlank()) " · $note" else "")
     }
 
-    suspend fun deletePayment(payment: Payment) = db.paymentDao().delete(payment)
+    /**
+     * 727 (review H2): a payment is never deleted. It is reversed by a counter-entry with the negative amount, dated
+     * [today], pointing at the original ([Payment.reversesPaymentId]) and carrying the [reason]. Both stay visible and in
+     * every export; together they add up to zero.
+     */
+    suspend fun reversePayment(payment: Payment, reason: String, today: LocalDate = LocalDate.now()) {
+        require(reason.isNotBlank()) { "Bitte einen Grund angeben." }
+        db.withTransaction {
+            val all = db.paymentDao().getForInvoice(payment.invoiceId)
+            val stored = all.firstOrNull { it.id == payment.id } ?: error("Zahlung nicht gefunden")
+            check(stored.reversesPaymentId == null) { "Eine Stornobuchung kann nicht storniert werden." }
+            check(all.none { it.reversesPaymentId == stored.id }) { "Diese Zahlung ist bereits storniert." }
+            db.paymentDao().upsert(Payment(invoiceId = stored.invoiceId, amount = -stored.amount, date = today,
+                note = "Storno der Zahlung vom ${stored.date.format(DE_DATE)}: ${reason.trim()}", reversesPaymentId = stored.id))
+        }
+        log("Zahlung storniert", "${numberOf(payment.invoiceId)} · ${money(payment.amount)} € vom ${payment.date} · Grund: ${reason.trim()}")
+    }
+
+    private suspend fun numberOf(invoiceId: Long) = db.invoiceDao().getById(invoiceId)?.invoiceNumber ?: "Entwurf #$invoiceId"
+    private fun money(v: Double) = java.math.BigDecimal.valueOf(v).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',')
+    private val DE_DATE = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
     // --------------------------------------------------------- duplication
 
@@ -182,6 +288,7 @@ class InvoiceRepository(
         val source = db.invoiceDao().getWithLineItems(sourceInvoiceId) ?: return null
         val draft = source.invoice.copy(
             id = 0,
+            internalNote = "", // Level B: an internal note belongs to its own document, never copied
             invoiceNumber = null,
             invoiceYear = null,
             invoiceSeq = null,
@@ -191,10 +298,19 @@ class InvoiceRepository(
             // Same payment term as the original, counted from the new date.
             firstDueDate = newDate.plusDays(source.invoice.paymentTermsDays.toLong()),
             isImported = false, importedGrossTotal = null, attachmentPath = null,
-            numberSeries = "", customerNumber = null, cancelsInvoiceId = null
+            numberSeries = "", customerNumber = null, cancelsInvoiceId = null,
+            customerSnapshotJson = null, issuerSnapshotJson = null, attributeSnapshotJson = null,
+            issuedPdfSha256 = null, issuedXmlSha256 = null, issuedEInvoice = false,
+            performanceEndDate = null, recurringId = null,
+            // 732: a copied Abschlagsrechnung is the next one of the same job; a copied Schlussrechnung becomes a normal invoice.
+            invoiceKind = if (source.invoice.invoiceKind == de.chc.rechnung.data.InvoiceKind.FINAL || source.invoice.isStornoInvoice) de.chc.rechnung.data.InvoiceKind.NORMAL else source.invoice.invoiceKind,
+            partialNo = null,
+            advanceGroupId = if (source.invoice.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL && !source.invoice.isStornoInvoice) (source.invoice.advanceGroupId ?: source.invoice.id) else null,
+            advanceLabel = if (source.invoice.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL && !source.invoice.isStornoInvoice) source.invoice.advanceLabel else "",
+            deductionsCombined = false
         )
         // A Stornorechnung has negative quantities; its copy is meant as a normal invoice again.
-        val copiedLines = source.lineItems.map { it.copy(id = 0, invoiceId = 0, quantity = if (source.invoice.isStornoInvoice) -it.quantity else it.quantity) }
+        val copiedLines = source.lineItems.filter { it.deductsInvoiceId == null }.map { it.copy(id = 0, invoiceId = 0, quantity = if (source.invoice.isStornoInvoice) -it.quantity else it.quantity) }
         return saveDraft(draft, copiedLines)
     }
 }

@@ -6,8 +6,9 @@ import de.chc.rechnung.data.AttributeJson
 import de.chc.rechnung.data.AttributeOption
 import de.chc.rechnung.data.AttributeValue
 import de.chc.rechnung.data.CategoryValueType
+import de.chc.rechnung.data.PriceMatrixGroup
 import de.chc.rechnung.data.Product
-import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.data.UnitEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -57,97 +58,100 @@ object CatalogCategories {
 
 /**
  * Keeps the price list (normal [Product] rows on the "Produkte" screen) in
- * step with the three catalogs automatically: one entry per combination of
- * Holzart × Qualität × Lieferart, matched by the option IDs stored in the
- * product's attributes — not by name — so renaming "Buche" renames its
- * entries instead of creating new ones.
+ * step with a [PriceMatrixGroup]'s 1–3 axis categories automatically: one
+ * entry per combination of their options, matched by the option IDs stored
+ * in the product's attributes — not by name — so renaming "Buche" renames
+ * its entries instead of creating new ones.
  *
  * - A new option creates its missing combinations (price 0,00 € until set).
  * - A renamed option renames the matching entries; prices are kept.
  * - A deleted option deletes its entries. Invoices that used them are not
  *   affected: every invoice line keeps its own copy of description and price
  *   (the line's link to the product is simply cleared).
- * Products that don't carry all three values are "Weitere Positionen" and
- * are never touched.
+ * Products that don't carry all of a group's axis values are "Weitere
+ * Positionen" (or belong to a different group) and are never touched.
+ *
+ * Generic over 1–3 [AttributeCategory] axes (0.7, F1) — any number of named
+ * [PriceMatrixGroup]s can exist side by side; nothing here is hard-coded to
+ * Holzart/Qualität/Lieferart any more (see [PriceMatrixGroups]).
  */
 object PriceMatrix {
 
-    data class Axes(
-        val wood: AttributeCategory, val quality: AttributeCategory, val delivery: AttributeCategory,
-        val woods: List<AttributeOption>, val qualities: List<AttributeOption>, val deliveries: List<AttributeOption>
-    ) {
-        val combinations get() = woods.size * qualities.size * deliveries.size
+    data class Axis(val category: AttributeCategory, val options: List<AttributeOption>)
+
+    data class Axes(val group: PriceMatrixGroup, val unit: UnitEntity, val axes: List<Axis>) {
+        val combinations get() = axes.fold(1) { acc, a -> acc * a.options.size }
     }
 
-    data class Key(val wood: Long, val quality: Long, val delivery: Long)
+    /** One option id per axis, in axis order. */
+    data class Key(val optionIds: List<Long>)
 
     private val mutex = Mutex()
 
-    /** Null if one of the three catalogs doesn't exist yet (option lists may be empty). */
-    suspend fun axes(db: AppDatabase): Axes? {
-        val categories = db.attributeCategoryDao().getAll()
-        val wood = CatalogCategories.find(categories, CatalogCategories.WOOD_TYPE) ?: return null
-        val quality = CatalogCategories.find(categories, CatalogCategories.QUALITY) ?: return null
-        val delivery = CatalogCategories.find(categories, CatalogCategories.DELIVERY_OPTION) ?: return null
-        val options = db.attributeOptionDao()
-        return Axes(wood, quality, delivery, options.getForCategory(wood.id), options.getForCategory(quality.id), options.getForCategory(delivery.id))
+    /** Null if the group's unit or any of its axis categories no longer exists. */
+    suspend fun axesFor(db: AppDatabase, group: PriceMatrixGroup): Axes? {
+        val unit = db.unitDao().getById(group.unitId) ?: return null
+        val categoryIds = listOfNotNull(group.axis0CategoryId, group.axis1CategoryId, group.axis2CategoryId)
+        val axes = categoryIds.map { id ->
+            val category = db.attributeCategoryDao().getById(id) ?: return null
+            Axis(category, db.attributeOptionDao().getForCategory(category.id))
+        }
+        return Axes(group, unit, axes)
     }
 
-    /** The matrix cell a product belongs to, or null for a "Weitere Position". */
+    /** The matrix cell a product belongs to under [axes], or null for a "Weitere Position". */
     fun keyOf(product: Product, axes: Axes): Key? {
         val values = AttributeJson.decode(product.attributeValuesJson)
-        val w = (values[axes.wood.id] as? AttributeValue.SelectOption)?.optionId ?: return null
-        val q = (values[axes.quality.id] as? AttributeValue.SelectOption)?.optionId ?: return null
-        val d = (values[axes.delivery.id] as? AttributeValue.SelectOption)?.optionId ?: return null
-        return Key(w, q, d)
+        val ids = axes.axes.map { axis -> (values[axis.category.id] as? AttributeValue.SelectOption)?.optionId ?: return null }
+        return Key(ids)
     }
 
-    fun nameFor(w: AttributeOption, q: AttributeOption, d: AttributeOption) = "${w.label}, ${q.label}, ${d.label}"
+    fun nameFor(options: List<AttributeOption>) = options.joinToString(" · ") { it.label }
 
     data class SyncResult(val created: Int, val renamed: Int, val removed: Int)
 
-    suspend fun sync(db: AppDatabase): SyncResult = mutex.withLock {
-        val axes = axes(db) ?: return@withLock SyncResult(0, 0, 0)
+    suspend fun sync(db: AppDatabase, group: PriceMatrixGroup): SyncResult = mutex.withLock {
+        val axes = axesFor(db, group) ?: return@withLock SyncResult(0, 0, 0)
         val products = db.productDao().observeAll().first()
         val byKey = LinkedHashMap<Key, MutableList<Product>>()
         for (p in products) keyOf(p, axes)?.let { byKey.getOrPut(it) { mutableListOf() }.add(p) }
 
         var created = 0; var renamed = 0; var removed = 0
         val valid = HashSet<Key>()
-        for (w in axes.woods) for (q in axes.qualities) for (d in axes.deliveries) {
-            val key = Key(w.id, q.id, d.id)
-            valid += key
-            val name = nameFor(w, q, d)
-            val existing = byKey[key]?.firstOrNull()
-            if (existing == null) {
-                // Same unit as the wood type's other entries, if the user changed it there.
-                val unit = byKey.entries.firstOrNull { it.key.wood == w.id }?.value?.firstOrNull()?.unit ?: "Ster"
-                db.productDao().upsert(
-                    Product(
-                        name = name,
-                        unit = unit,
-                        defaultUnitPriceNet = 0.0,
-                        // Brennholz falls under the 7% reduced rate (Anlage 2 Nr. 48 UStG);
-                        // editable per entry, and irrelevant while Kleinunternehmer is on.
-                        defaultTaxRate = TaxRateType.REDUCED,
-                        attributeValuesJson = AttributeJson.encode(
-                            mapOf(
-                                axes.wood.id to AttributeValue.SelectOption(w.id),
-                                axes.quality.id to AttributeValue.SelectOption(q.id),
-                                axes.delivery.id to AttributeValue.SelectOption(d.id)
-                            )
+
+        suspend fun combine(axisIndex: Int, chosen: List<AttributeOption>) {
+            if (axisIndex == axes.axes.size) {
+                val key = Key(chosen.map { it.id })
+                valid += key
+                val name = nameFor(chosen)
+                val existing = byKey[key]?.firstOrNull()
+                if (existing == null) {
+                    val values = axes.axes.mapIndexed { i, axis -> axis.category.id to (AttributeValue.SelectOption(chosen[i].id) as AttributeValue) }.toMap()
+                    db.productDao().upsert(
+                        Product(
+                            name = name, unit = axes.unit.label, unitId = axes.unit.id,
+                            defaultUnitPriceNet = 0.0, defaultTaxRate = group.defaultTaxRate,
+                            attributeValuesJson = AttributeJson.encode(values)
                         )
                     )
-                )
-                created++
-            } else if (existing.name != name) {
-                db.productDao().upsert(existing.copy(name = name))
-                renamed++
+                    created++
+                } else if (existing.name != name) {
+                    db.productDao().upsert(existing.copy(name = name))
+                    renamed++
+                }
+                return
             }
+            for (option in axes.axes[axisIndex].options) combine(axisIndex + 1, chosen + option)
         }
+        combine(0, emptyList())
+
         for ((key, list) in byKey) {
             if (key !in valid) list.forEach { db.productDao().delete(it); removed++ }
         }
         SyncResult(created, renamed, removed)
     }
+
+    /** Runs [sync] for every [PriceMatrixGroup] that currently exists. */
+    suspend fun syncAll(db: AppDatabase): List<SyncResult> =
+        db.priceMatrixGroupDao().getAll().map { sync(db, it) }
 }

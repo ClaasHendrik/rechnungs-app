@@ -1,6 +1,8 @@
 package de.chc.rechnung.ui.navigation
 
 sealed class Screen(val route: String) {
+    /** 0.7.2: start screen ("Home"). */
+    data object Home : Screen("home")
     data object Invoices : Screen("invoices")
     data object InvoiceEditor : Screen("invoices/{invoiceId}") {
         fun withId(invoiceId: Long) = "invoices/$invoiceId"
@@ -8,6 +10,21 @@ sealed class Screen(val route: String) {
     }
     data object InvoicePreview : Screen("invoices/{invoiceId}/preview") {
         fun withId(invoiceId: Long) = "invoices/$invoiceId/preview"
+    }
+    /** 730: recurring invoices ("recurring" prefix avoids clashing with "invoices/{invoiceId}"). */
+    data object Recurring : Screen("recurring")
+    data object RecurringEditor : Screen("recurring/{id}") {
+        fun withId(id: Long) = "recurring/$id"
+    }
+    data object Orders : Screen("orders")
+    data object OrderEditor : Screen("orders/{orderId}") {
+        fun withId(orderId: Long) = "orders/$orderId"
+        const val NEW_ID = 0L
+    }
+    data object Offers : Screen("offers")
+    data object OfferEditor : Screen("offers/{offerId}") {
+        fun withId(offerId: Long) = "offers/$offerId"
+        const val NEW_ID = 0L
     }
     data object Customers : Screen("customers")
     data object CustomerEditor : Screen("customers/{customerId}") {
@@ -40,7 +57,38 @@ sealed class Screen(val route: String) {
         fun withId(customerId: Long) = "customers/$customerId/history"
     }
     data object Backup : Screen("settings/backup")
+    data object ExportLog : Screen("settings/backup/log")
+    data object BackupWizard : Screen("settings/backup/setup")
+    data object TestArea : Screen("settings/test")
+    data object ReceivedInvoices : Screen("settings/received")
+    data object ReceivedInvoice : Screen("settings/received/{id}") {
+        fun withId(id: Long) = "settings/received/$id"
+    }
     data object TaxExport : Screen("settings/tax-export")
+    data object PcExport : Screen("settings/pc-export")
+    data object NumberFormats : Screen("settings/number-formats")
+    data object Datev : Screen("settings/datev")
+    data object Belege : Screen("belege")
+    data object BelegeStatements : Screen("belege/statements")
+    data object Expense : Screen("belege/expense/{id}") {
+        fun withId(id: Long) = "belege/expense/$id"
+    }
+    data object Statement : Screen("belege/statement/{id}") {
+        fun withId(id: Long) = "belege/statement/$id"
+    }
+    /** 736: module "Zeiten & Projekte". */
+    data object Zeiten : Screen("zeiten")
+    data object ZeitenProject : Screen("zeiten/project/{id}") {
+        fun withId(id: Long) = "zeiten/project/$id"
+    }
+    data object ZeitenProjectEdit : Screen("zeiten/project/{id}/edit") {
+        fun withId(id: Long) = "zeiten/project/$id/edit"
+    }
+    /** 737: „Nicht abgerechnete Stunden“ over all projects. */
+    data object ZeitenOpen : Screen("zeiten/open")
+    data object ZeitenEntry : Screen("zeiten/entry/{id}/{projectId}") {
+        fun withId(id: Long, projectId: Long = 0L) = "zeiten/entry/$id/$projectId"
+    }
     data object ContactsTransfer : Screen("contacts-transfer")
     data object Legal : Screen("settings/legal")
     data object LegalDoc : Screen("settings/legal/{docId}") {

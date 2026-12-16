@@ -1,13 +1,13 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.OutlinedButton
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.FilterChip
 import de.chc.rechnung.ui.components.Checkbox
 
-import android.Manifest
 import de.chc.rechnung.ui.components.OutlinedTextField
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import de.chc.rechnung.data.*
 import de.chc.rechnung.domain.BlankAreaDetector
 import de.chc.rechnung.print.InvoicePdfRenderer
@@ -159,14 +158,6 @@ fun TemplateEditorScreen(templateId: Long, onDone: () -> Unit) {
             }
         }
     }
-    val cameraPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) importMessage = "Ohne Kamera-Berechtigung kein Foto — alternativ \"Datei importieren\" nutzen."
-        if (granted) {
-            val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
-            pendingCameraUri = uri
-            takePictureLauncher.launch(uri)
-        }
-    }
     val importFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
@@ -178,14 +169,9 @@ fun TemplateEditorScreen(templateId: Long, onDone: () -> Unit) {
     }
 
     fun startCameraCapture() {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-        if (granted) {
-            val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
-            pendingCameraUri = uri
-            takePictureLauncher.launch(uri)
-        } else {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-        }
+        val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
+        pendingCameraUri = uri
+        takePictureLauncher.launch(uri)
     }
 
     fun buildTemplate(): InvoiceTemplate = InvoiceTemplate(
@@ -282,11 +268,7 @@ fun TemplateEditorScreen(templateId: Long, onDone: () -> Unit) {
             val controlsBlock: @Composable (Boolean) -> Unit = { includeCanvas ->
             OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name des Vordrucks") }, modifier = Modifier.fillMaxWidth())
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                FilterChip(selected = mode == TemplateMode.OVERLAY_ON_BLANK, onClick = { mode = TemplateMode.OVERLAY_ON_BLANK }, label = { Text("Auf Vordruck drucken") })
-                FilterChip(selected = mode == TemplateMode.FORM_LAYOUT, onClick = { mode = TemplateMode.FORM_LAYOUT }, label = { Text("Formular-Layout") })
-                FilterChip(selected = mode == TemplateMode.FULL_LAYOUT, onClick = { mode = TemplateMode.FULL_LAYOUT }, label = { Text("Eigenes Layout") })
-            }
+            de.chc.rechnung.ui.components.ChoiceRow(listOf(TemplateMode.OVERLAY_ON_BLANK, TemplateMode.FORM_LAYOUT, TemplateMode.FULL_LAYOUT), mode, { when (it) { TemplateMode.OVERLAY_ON_BLANK -> "Auf Vordruck drucken"; TemplateMode.FORM_LAYOUT -> "Formular-Layout"; else -> "Eigenes Layout" } }, { mode = it })
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MmField("Seitenbreite (mm)", pageWidthMm) { pageWidthMm = it }
@@ -505,7 +487,7 @@ private fun TemplateCanvas(
                     Modifier
                         .offset(x = xDp, y = yDp)
                         .background(if (isSelected) Color(0xFFBFE3D0) else Color(0xFFEFEFEF))
-                        .border(1.dp, if (isSelected) Color(0xFF1B4332) else Color.LightGray)
+                        .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.LightGray)
                         .pointerInput(field) {
                             detectDragGestures(
                                 onDragStart = { onSelect(field) }
@@ -525,8 +507,8 @@ private fun TemplateCanvas(
 
 @Composable
 private fun FieldInspector(field: TemplateField, pos: FieldPosition, onChange: (FieldPosition) -> Unit, onRemove: () -> Unit) {
-    Card {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    de.chc.rechnung.ui.components.AlignedCard {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(field.label, fontWeight = FontWeight.Bold)
                 IconButton(onClick = onRemove) { Icon(Icons.Filled.Delete, contentDescription = "Feld entfernen") }

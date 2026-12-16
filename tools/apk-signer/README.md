@@ -1,0 +1,14 @@
+# Kontor-Signierwerkzeug
+
+Small desktop tool (Java 17+, Swing) for Claas: signs the unsigned Kontor release APK with the release key,
+which stays on Claas's computer only (decision 04.12.2026, "safer option"). See the German user guide
+`CHC-KON-Signierwerkzeug-Anleitung-*.txt` handed over with the JAR.
+
+- Checks before signing: package is `de.chc.rechnung`, build is not debuggable; refuses otherwise.
+- Signs with apksig (v2 + v3; minSdk 26), writes `…-unsigniert.apk` → `….apk` next to the input, never overwrites the input.
+- Verifies the result with `ApkVerifier` and checks the certificate is the one from the key file.
+- Remembers the certificate SHA-256 of the first key used (java.util.prefs) and warns loudly on a different key.
+- Test mode without window: `java -jar Kontor-Signierwerkzeug.jar --cli <apk> <keyfile> <password>`.
+
+Build: `./build.sh /opt/android-sdk/build-tools/36.0.0/lib/apksigner.jar` → `out/Kontor-Signierwerkzeug.jar`.
+No key material belongs in this directory or the repository.

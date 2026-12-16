@@ -8,7 +8,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.components.DetailStack
@@ -23,6 +26,7 @@ import de.chc.rechnung.ui.input.ShortcutRegistry
 import de.chc.rechnung.ui.legal.LegalTexts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -33,19 +37,40 @@ import de.chc.rechnung.ui.navigation.Screen
 import de.chc.rechnung.ui.screens.*
 import de.chc.rechnung.ui.theme.RechnungTheme
 
+private const val SPLASH_MIN_MS = 750L
+
 class MainActivity : ComponentActivity() {
     /** Keyboard shortcuts of the visible screens (see ui.input.Keyboard). */
     private val shortcuts = ShortcutRegistry()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Start screen (0.9.7, Claas 06.12.2026): Android shows it only on a real start. On a fresh start it stays
+        // at least 0.75 s so the logos register; after a configuration change / restored state it is not held.
+        val splash = installSplashScreen()
+        if (savedInstanceState == null) {
+            val shownAt = android.os.SystemClock.uptimeMillis()
+            splash.setKeepOnScreenCondition { android.os.SystemClock.uptimeMillis() - shownAt < SPLASH_MIN_MS }
+        }
         super.onCreate(savedInstanceState)
+        // L1 (pre-launch audit): deliberately NOT set during the current testing phase - it
+        // would also block testers' own screenshots of bugs, which they need to report them.
+        // Re-add before public launch (see docs/decisions-log.md, 21.11.2026) - needs
+        // `import android.view.WindowManager` back plus:
+        // window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        IncomingFiles.offer(intent)
         setContent {
             RechnungTheme {
                 CompositionLocalProvider(LocalShortcuts provides shortcuts) {
                     LegalGate { RechnungAppRoot() }
+                    CrashReportDialog()
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        IncomingFiles.offer(intent)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -76,20 +101,220 @@ internal fun LegalGate(content: @Composable () -> Unit) {
 internal fun RechnungAppRoot() {
     val navController = rememberNavController()
     val app = de.chc.rechnung.ui.rechnungApp()
+    // 0.9.4: a PDF/XML opened or shared from another app goes into "Empfangene E-Rechnungen".
+    val incoming by IncomingFiles.uri.collectAsState()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // 727 (review M4): an incoming file is shown first and only saved after "Speichern" – no app on the device can plant
+    // a supplier invoice in the books unnoticed. Only content:// links (no file://), at most 20 MB (review L6).
+    var pendingIncoming by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<IncomingFiles.Pending?>(null) }
+    val incomingScope = androidx.compose.runtime.rememberCoroutineScope()
+    LaunchedEffect(incoming) {
+        val uri = incoming ?: return@LaunchedEffect
+        IncomingFiles.uri.value = null
+        if (uri.scheme != android.content.ContentResolver.SCHEME_CONTENT) {
+            android.widget.Toast.makeText(ctx, "Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.", android.widget.Toast.LENGTH_LONG).show()
+            return@LaunchedEffect
+        }
+        val (bytes, name) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val size = runCatching {
+                ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)
+                    ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+            }.getOrNull()
+            val b = if (size != null && size > IncomingFiles.MAX_BYTES) null
+                else runCatching { ctx.contentResolver.openInputStream(uri)?.use { IncomingFiles.readCapped(it) } }.getOrNull()
+            val n = runCatching {
+                ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                    ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            }.getOrNull().orEmpty()
+            b to n
+        }
+        if (bytes == null) {
+            android.widget.Toast.makeText(ctx, "Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).", android.widget.Toast.LENGTH_LONG).show()
+            return@LaunchedEffect
+        }
+        val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { de.chc.rechnung.einvoice.EInvoiceReader.read(bytes) }
+        }
+        parsed.fold(
+            onSuccess = { pendingIncoming = IncomingFiles.Pending(bytes, name, it) },
+            onFailure = { e ->
+                val msg = (e as? de.chc.rechnung.einvoice.EInvoiceReader.NotAnEInvoice)?.message ?: "Die Datei konnte nicht gelesen werden."
+                android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
+            }
+        )
+    }
+    pendingIncoming?.let { p ->
+        val inv = p.invoice
+        de.chc.rechnung.ui.components.AlertDialog(
+            onDismissRequest = { pendingIncoming = null },
+            title = { androidx.compose.material3.Text("E-Rechnung übernehmen?") },
+            text = {
+                androidx.compose.material3.Text(
+                    "Von: ${inv.seller.name.ifBlank { "unbekannt" }}\n" +
+                        "Rechnungsnummer: ${inv.number.ifBlank { "–" }}\n" +
+                        "Datum: ${inv.issueDate?.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")) ?: "–"}\n" +
+                        "Betrag: ${(inv.duePayable ?: inv.grandTotal)?.let { it.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',') + " " + inv.currency.ifBlank { "EUR" } } ?: "–"}\n" +
+                        "Datei: ${p.name.ifBlank { "ohne Namen" }}\n\n" +
+                        "Speichern Sie die Rechnung nur, wenn Sie sie erwartet haben. Sie wird dann aufbewahrt und beim Export an den Steuerberater mitgegeben."
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    pendingIncoming = null
+                    incomingScope.launch {
+                        val message = when (val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { de.chc.rechnung.domain.ReceivedInvoices.add(app, p.bytes, p.name) }) {
+                            is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Added -> { navController.navigate(Screen.ReceivedInvoice.withId(r.id)); "E-Rechnung gespeichert." }
+                            is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Duplicate -> { navController.navigate(Screen.ReceivedInvoice.withId(r.existingId)); "Diese Rechnung ist schon gespeichert." }
+                            is de.chc.rechnung.domain.ReceivedInvoices.AddResult.NotAnEInvoice -> r.reason
+                        }
+                        android.widget.Toast.makeText(ctx, message, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }) { androidx.compose.material3.Text("Speichern") }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingIncoming = null }) { androidx.compose.material3.Text("Verwerfen") } }
+        )
+    }
     val tablet = isTablet()
     val landscape = isLandscape()
     // Bring the price list in line with the catalogs once per app start (cheap; also catches edits made under "Merkmale").
     LaunchedEffect(Unit) {
         de.chc.rechnung.domain.backup.BackupScheduler.ensureScheduled(app)
         de.chc.rechnung.domain.DefaultTemplates.ensure(app)
-        de.chc.rechnung.domain.PresetCustomers.ensure(app)
-        de.chc.rechnung.domain.PriceMatrix.sync(app.database)
+        de.chc.rechnung.domain.UnitSeeds.ensureSeeded(app.database)
+        de.chc.rechnung.domain.UnitSeeds.addNewDefaults(app.database, app.settingsRepository)
+        de.chc.rechnung.domain.PriceMatrixGroups.ensureBrennholz(app.database)
+        de.chc.rechnung.domain.Lieferzonen.migrateOnce(app)
+        de.chc.rechnung.domain.PriceMatrix.syncAll(app.database)
+        // 727 (review H1): invoices issued before 727 get their archived copy once. Not in Robolectric tests (they archive at finalize).
+        if (android.os.Build.FINGERPRINT != "robolectric") kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { de.chc.rechnung.domain.IssuedArchive.archiveMissing(app) }
+        // 730: drafts for recurring invoices whose period has ended (catches up missed periods).
+        if (android.os.Build.FINGERPRINT != "robolectric") runCatching { de.chc.rechnung.domain.RecurringInvoices.createDue(app) }
     }
+    val recurringCreated by de.chc.rechnung.domain.RecurringInvoices.lastCreated.collectAsState()
+    if (recurringCreated > 0) de.chc.rechnung.ui.components.AlertDialog(
+        onDismissRequest = { de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0 },
+        title = { androidx.compose.material3.Text("Wiederkehrende Rechnungen") },
+        text = {
+            androidx.compose.material3.Text(
+                (if (recurringCreated == 1) "1 Entwurf wurde" else "$recurringCreated Entwürfe wurden") +
+                    " erstellt. Bitte prüfen und abschließen – es wurde noch nichts verschickt."
+            )
+        },
+        confirmButton = {
+            de.chc.rechnung.ui.components.TextButton(onClick = {
+                de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0
+                navController.navigate(Screen.Recurring.route)
+            }) { androidx.compose.material3.Text("Jetzt prüfen") }
+        },
+        dismissButton = {
+            de.chc.rechnung.ui.components.TextButton(onClick = { de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0 }) { androidx.compose.material3.Text("Später") }
+        }
+    )
     val listWidth = if (landscape) 400.dp else 320.dp
     // Lowest-priority Esc: one step back within the app (screens/panes registered later win).
     OnShortcut(Shortcut.ESCAPE) { if (navController.previousBackStackEntry != null) navController.popBackStack() }
+    // 0.7.2: the app opens on Home; "landingPage" (not offered in Optionen yet) can switch it to Rechnungen.
+    val landing by androidx.compose.runtime.remember { app.settingsRepository.settingsFlow.map { it.landingPage } }.collectAsState(initial = null)
+    val start = when (landing) { null -> return; "INVOICES" -> Screen.Invoices.route; else -> Screen.Home.route }
     AppScaffoldWithBottomNav(navController) { modifier ->
-        NavHost(navController = navController, startDestination = Screen.Invoices.route, modifier = modifier) {
+        NavHost(navController = navController, startDestination = start, modifier = modifier) {
+
+            composable(Screen.Home.route) {
+                // 721: everything opened from Home lives in its own tab, so "Home" always means the start page.
+                fun inTab(tab: Screen, route: String) = de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, tab.route, route)
+                HomeScreen(
+                    onNewInvoice = { inTab(Screen.Invoices, Screen.InvoiceEditor.withId(0L)) },
+                    onNewCustomer = { inTab(Screen.Customers, Screen.CustomerEditor.withId(0L)) },
+                    onNewOffer = { inTab(Screen.Offers, Screen.OfferEditor.withId(0L)) },
+                    onNewOrder = { inTab(Screen.Orders, Screen.OrderEditor.withId(0L)) },
+                    onOpenInvoice = { id -> inTab(Screen.Invoices, Screen.InvoicePreview.withId(id)) },
+                    onOpenDraft = { id -> inTab(Screen.Invoices, Screen.InvoiceEditor.withId(id)) },
+                    onOpenOrder = { id -> inTab(Screen.Orders, Screen.OrderEditor.withId(id)) },
+                    onOpenOffer = { id -> inTab(Screen.Offers, Screen.OfferEditor.withId(id)) },
+                    onOpenBackup = { inTab(Screen.Settings, Screen.Backup.route) },
+                    onSetUpBackup = { inTab(Screen.Settings, Screen.BackupWizard.route) },
+                    onOpenCustomer = { id -> inTab(Screen.Customers, Screen.CustomerEditor.withId(id)) },
+                    onNewExpense = { inTab(Screen.Settings, Screen.Expense.withId(0L)) },
+                    onOpenBelege = { inTab(Screen.Settings, Screen.Belege.route) },
+                    onNewTimeEntry = { inTab(Screen.Settings, Screen.ZeitenEntry.withId(0L)) },
+                    onOpenZeiten = { inTab(Screen.Settings, Screen.Zeiten.route) },
+                    onOpenZeitenOpen = { inTab(Screen.Settings, Screen.ZeitenOpen.route) }
+                )
+            }
+            // 736: module "Zeiten & Projekte".
+            composable(Screen.Zeiten.route) {
+                de.chc.rechnung.zeiten.ui.ZeitenScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenProject = { id -> navController.navigate(Screen.ZeitenProject.withId(id)) },
+                    onNewProject = { navController.navigate(Screen.ZeitenProjectEdit.withId(0L)) },
+                    onNewEntry = { navController.navigate(Screen.ZeitenEntry.withId(0L)) },
+                    onOpenOpenHours = { navController.navigate(Screen.ZeitenOpen.route) }
+                )
+            }
+            // 737: open hours over all projects.
+            composable(Screen.ZeitenOpen.route) {
+                de.chc.rechnung.zeiten.ui.OpenHoursScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenProject = { id -> navController.navigate(Screen.ZeitenProject.withId(id)) },
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) }
+                )
+            }
+            composable(Screen.ZeitenProject.route) {
+                val id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L
+                de.chc.rechnung.zeiten.ui.ProjectScreen(
+                    id = id,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate(Screen.ZeitenProjectEdit.withId(id)) },
+                    onNewEntry = { navController.navigate(Screen.ZeitenEntry.withId(0L, id)) },
+                    onOpenEntry = { entryId -> navController.navigate(Screen.ZeitenEntry.withId(entryId, id)) },
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) },
+                    onOpenOffer = { offerId -> navController.navigate(Screen.OfferEditor.withId(offerId)) },
+                    onOpenOrder = { orderId -> navController.navigate(Screen.OrderEditor.withId(orderId)) }
+                )
+            }
+            composable(Screen.ZeitenProjectEdit.route) { de.chc.rechnung.ui.components.DraftScope {
+                val id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L
+                de.chc.rechnung.zeiten.ui.ProjectEditorScreen(
+                    id = id,
+                    onDone = { saved ->
+                        // A new project opens right away; an edited one goes back to where it was opened.
+                        if (id == 0L && saved != null && navController.previousBackStackEntry?.destination?.route != Screen.ZeitenEntry.route) {
+                            navController.navigate(Screen.ZeitenProject.withId(saved)) { popUpTo(Screen.ZeitenProjectEdit.route) { inclusive = true } }
+                        } else navController.popBackStack()
+                    },
+                    onNewCustomer = { navController.navigate(Screen.CustomerEditor.withId(0L)) }
+                )
+            } }
+            composable(Screen.ZeitenEntry.route) { de.chc.rechnung.ui.components.DraftScope {
+                de.chc.rechnung.zeiten.ui.TimeEntryEditorScreen(
+                    id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L,
+                    projectId = it.arguments?.getString("projectId")?.toLongOrNull() ?: 0L,
+                    onDone = { navController.popBackStack() },
+                    onNewProject = { navController.navigate(Screen.ZeitenProjectEdit.withId(0L)) }
+                )
+            } }
+            // 0.9.6: module "Belege & Ausgaben".
+            composable(Screen.Belege.route) {
+                de.chc.rechnung.belege.ui.BelegeScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenExpense = { id -> navController.navigate(Screen.Expense.withId(id)) },
+                    onOpenStatement = { id -> navController.navigate(Screen.Statement.withId(id)) }
+                )
+            }
+            composable(Screen.BelegeStatements.route) {
+                de.chc.rechnung.belege.ui.BelegeScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenExpense = { id -> navController.navigate(Screen.Expense.withId(id)) },
+                    onOpenStatement = { id -> navController.navigate(Screen.Statement.withId(id)) },
+                    initialTab = 1
+                )
+            }
+            composable(Screen.Expense.route) { de.chc.rechnung.ui.components.DraftScope {
+                de.chc.rechnung.belege.ui.ExpenseEditorScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
+            } }
+            composable(Screen.Statement.route) { de.chc.rechnung.ui.components.DraftScope {
+                de.chc.rechnung.belege.ui.StatementEditorScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
+            } }
 
             composable(Screen.Invoices.route) {
                 if (tablet) InvoicesTwoPane(navController, listWidth)
@@ -100,9 +325,20 @@ internal fun RechnungAppRoot() {
                         onOpenPreview = { id -> navController.navigate(Screen.InvoicePreview.withId(id)) },
                         onOpenImported = { id -> navController.navigate(Screen.ImportedInvoice.withId(id)) },
                         onImport = { navController.navigate(Screen.ImportInvoice.withCustomer(0L)) },
-                        onOpenBackup = { navController.navigate(Screen.Backup.route) }
+                        onOpenBackup = { navController.navigate(Screen.Backup.route) },
+                        onOpenRecurring = { navController.navigate(Screen.Recurring.route) }
                     )
                 }
+            }
+            composable(Screen.Recurring.route) {
+                de.chc.rechnung.ui.screens.RecurringListScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenPlan = { id -> navController.navigate(Screen.RecurringEditor.withId(id)) },
+                    onOpenDraft = { id -> navController.navigate(Screen.InvoiceEditor.withId(id)) }
+                )
+            }
+            composable(Screen.RecurringEditor.route) {
+                de.chc.rechnung.ui.screens.RecurringEditScreen(planId = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { navController.popBackStack() })
             }
             composable(Screen.ImportInvoice.route) {
                 val customerId = it.arguments?.getIdArg() ?: 0L
@@ -112,12 +348,50 @@ internal fun RechnungAppRoot() {
                 val id = it.arguments?.getIdArg() ?: 0L
                 ImportedInvoiceScreen(invoiceId = id, onBack = { navController.popBackStack() })
             }
-            composable(Screen.InvoiceEditor.route) {
+            composable(Screen.InvoiceEditor.route) { de.chc.rechnung.ui.components.DraftScope {
                 InvoiceEditorScreenRoute(navController)
-            }
+            } }
             composable(Screen.InvoicePreview.route) {
                 InvoicePreviewScreenRoute(navController)
             }
+
+            composable(Screen.Offers.route) {
+                if (tablet) OffersTwoPane(navController, listWidth)
+                else {
+                    OnShortcut(Shortcut.NEW) { navController.navigate(Screen.OfferEditor.withId(0L)) }
+                    OffersScreen(onOpenOffer = { id -> navController.navigate(Screen.OfferEditor.withId(id)) })
+                }
+            }
+            composable(Screen.OfferEditor.route) { de.chc.rechnung.ui.components.DraftScope {
+                val id = it.arguments?.getIdArg() ?: 0L
+                OfferEditorScreen(
+                    offerId = id,
+                    onDone = { navController.popBackStack() },
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) },
+                    onOpenOffer = { newId ->
+                        navController.navigate(Screen.OfferEditor.withId(newId)) { popUpTo(Screen.OfferEditor.route) { inclusive = true } }
+                    },
+                    onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
+                )
+            } }
+
+            composable(Screen.Orders.route) {
+                if (tablet) OrdersTwoPane(navController, listWidth)
+                else {
+                    OnShortcut(Shortcut.NEW) { navController.navigate(Screen.OrderEditor.withId(0L)) }
+                    OrdersScreen(onOpenOrder = { id -> navController.navigate(Screen.OrderEditor.withId(id)) })
+                }
+            }
+            composable(Screen.OrderEditor.route) { de.chc.rechnung.ui.components.DraftScope {
+                val id = it.arguments?.getIdArg() ?: 0L
+                OrderEditorScreen(
+                    orderId = id,
+                    onDone = { navController.popBackStack() },
+                    onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
+                    onOpenOrder = { newId -> navController.popBackStack(); navController.navigate(Screen.OrderEditor.withId(newId)) },
+                    onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
+                )
+            } }
 
             composable(Screen.Customers.route) {
                 if (tablet) CustomersTwoPane(navController, listWidth)
@@ -130,9 +404,9 @@ internal fun RechnungAppRoot() {
                     )
                 }
             }
-            composable(Screen.CustomerEditor.route) {
+            composable(Screen.CustomerEditor.route) { de.chc.rechnung.ui.components.DraftScope {
                 CustomerEditorScreenRoute(navController)
-            }
+            } }
             composable(Screen.CustomerHistory.route) {
                 val id = it.arguments?.getIdArg() ?: 0L
                 CustomerHistoryScreen(
@@ -140,7 +414,8 @@ internal fun RechnungAppRoot() {
                     onBack = { navController.popBackStack() },
                     onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
                     onOpenImported = { invoiceId -> navController.navigate(Screen.ImportedInvoice.withId(invoiceId)) },
-                    onImport = { cid -> navController.navigate(Screen.ImportInvoice.withCustomer(cid)) }
+                    onImport = { cid -> navController.navigate(Screen.ImportInvoice.withCustomer(cid)) },
+                    onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
                 )
             }
 
@@ -158,9 +433,9 @@ internal fun RechnungAppRoot() {
                     )
                 }
             }
-            composable(Screen.ProductEditor.route) {
+            composable(Screen.ProductEditor.route) { de.chc.rechnung.ui.components.DraftScope {
                 ProductEditorScreenRoute(navController)
-            }
+            } }
             composable(Screen.Categories.route) {
                 CategoriesScreen(onBack = { navController.popBackStack() })
             }
@@ -174,23 +449,52 @@ internal fun RechnungAppRoot() {
                 TemplateEditorScreenRoute(navController)
             }
 
-            composable(Screen.Settings.route) {
+            composable(Screen.Settings.route) { de.chc.rechnung.ui.components.DraftScope {
                 SettingsScreen(
                     onOpenBasisdaten = { navController.navigate(Screen.Basisdaten.route) },
                     onOpenBackup = { navController.navigate(Screen.Backup.route) },
                     onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) },
                     onOpenTaxExport = { navController.navigate(Screen.TaxExport.route) },
-                    onOpenLegal = { navController.navigate(Screen.Legal.route) }
+                    onOpenPc = { navController.navigate(Screen.PcExport.route) },
+                    onOpenNumberFormats = { navController.navigate(Screen.NumberFormats.route) },
+                    onOpenBelege = { navController.navigate(Screen.Belege.route) },
+                    onOpenZeiten = { navController.navigate(Screen.Zeiten.route) },
+                    onOpenDatev = { navController.navigate(Screen.Datev.route) },
+                    onOpenReceived = { navController.navigate(Screen.ReceivedInvoices.route) },
+                    onOpenLegal = { navController.navigate(Screen.Legal.route) },
+                    onOpenTestArea = { navController.navigate(Screen.TestArea.route) },
+                    onBack = if (navController.previousBackStackEntry != null) ({ navController.popBackStack() }) else null
                 )
-            }
+            } }
             composable(Screen.Legal.route) {
                 LegalScreen(onBack = { navController.popBackStack() }, onOpenDoc = { doc -> navController.navigate(Screen.LegalDoc.withDoc(doc)) })
             }
             composable(Screen.LegalDoc.route) {
                 LegalDocScreen(docId = it.arguments?.getString("docId").orEmpty(), onBack = { navController.popBackStack() })
             }
-            composable(Screen.Backup.route) { BackupScreen(onBack = { navController.popBackStack() }) }
-            composable(Screen.TaxExport.route) { TaxAdvisorExportScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.Backup.route) { BackupScreen(onBack = { navController.popBackStack() }, onOpenLog = { navController.navigate(Screen.ExportLog.route) }, onSetUp = { navController.navigate(Screen.BackupWizard.route) }) }
+            composable(Screen.BackupWizard.route) { de.chc.rechnung.ui.screens.BackupWizardScreen(onDone = { navController.popBackStack() }) }
+            composable(Screen.ExportLog.route) { de.chc.rechnung.ui.screens.ExportLogScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.TestArea.route) { de.chc.rechnung.ui.screens.TestAreaScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.ReceivedInvoices.route) {
+                de.chc.rechnung.ui.screens.ReceivedInvoicesScreen(onBack = { navController.popBackStack() }, onOpen = { id -> navController.navigate(Screen.ReceivedInvoice.withId(id)) })
+            }
+            composable(Screen.ReceivedInvoice.route) {
+                de.chc.rechnung.ui.screens.ReceivedInvoiceScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onBack = { navController.popBackStack() })
+            }
+            composable(Screen.TaxExport.route) {
+                TaxAdvisorExportScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenInvoice = { id -> navController.navigate(Screen.InvoicePreview.withId(id)) },
+                    onOpenReceived = { id -> navController.navigate(Screen.ReceivedInvoice.withId(id)) },
+                    onOpenBackup = { navController.navigate(Screen.Backup.route) },
+                    onOpenDatev = { navController.navigate(Screen.Datev.route) },
+                    onOpenBelege = { navController.navigate(Screen.BelegeStatements.route) }
+                )
+            }
+            composable(Screen.NumberFormats.route) { de.chc.rechnung.ui.screens.NumberFormatScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.PcExport.route) { de.chc.rechnung.ui.screens.PcExportScreen(onBack = { navController.popBackStack() }, onOpenBackup = { navController.navigate(Screen.Backup.route) }) }
+            composable(Screen.Datev.route) { de.chc.rechnung.ui.screens.DatevSettingsScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.ContactsTransfer.route) { ContactsTransferScreen(onBack = { navController.popBackStack() }) }
             composable(Screen.Basisdaten.route) {
                 BasisdatenScreen(
@@ -228,6 +532,7 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
                 onOpenImported = { id -> stack.reset("imported:$id") },
                 onImport = { stack.reset("import:0") },
                 onOpenBackup = { navController.navigate(Screen.Backup.route) },
+                onOpenRecurring = { navController.navigate(Screen.Recurring.route) },
                 selectedId = stack.selectedId
             )
         },
@@ -240,6 +545,7 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
                         "editor" -> InvoiceEditorScreen(
                             invoiceId = id,
                             onDone = { stack.pop() },
+                            onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.select(navController, Screen.Settings.route) },
                             onPreview = { previewId ->
                                 // A new invoice now has an id: keep the editor below the preview pointing at it.
                                 if (id == 0L) stack.replaceTop("editor:$previewId")
@@ -261,6 +567,61 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
             }
         },
         emptyText = "Rechnung links auswählen oder mit + (Strg + N) eine neue anlegen."
+    )
+}
+
+@Composable
+private fun OffersTwoPane(navController: NavHostController, listWidth: androidx.compose.ui.unit.Dp) {
+    val stack = rememberDetailStack("offers")
+    OnShortcut(Shortcut.NEW) { stack.reset("editor:0") }
+    ListDetailLayout(
+        listWidth = listWidth,
+        list = {
+            OffersScreen(onOpenOffer = { id -> stack.reset("editor:$id") }, selectedId = stack.selectedId)
+        },
+        detail = stack.top?.let { entry ->
+            {
+                DetailPaneShortcuts(stack)
+                val id = DetailStack.idOf(entry)
+                key(entry) {
+                    OfferEditorScreen(
+                        offerId = id,
+                        onDone = { stack.pop() },
+                        onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) },
+                        onOpenOffer = { newId -> stack.reset("editor:$newId") }
+                    )
+                }
+            }
+        },
+        emptyText = "Angebot links auswählen oder mit + (Strg + N) ein neues anlegen."
+    )
+}
+
+@Composable
+private fun OrdersTwoPane(navController: NavHostController, listWidth: androidx.compose.ui.unit.Dp) {
+    val stack = rememberDetailStack("orders")
+    OnShortcut(Shortcut.NEW) { stack.reset("editor:0") }
+    ListDetailLayout(
+        listWidth = listWidth,
+        list = {
+            OrdersScreen(onOpenOrder = { id -> stack.reset("editor:$id") }, selectedId = stack.selectedId)
+        },
+        detail = stack.top?.let { entry ->
+            {
+                DetailPaneShortcuts(stack)
+                val id = DetailStack.idOf(entry)
+                key(entry) {
+                    OrderEditorScreen(
+                        orderId = id,
+                        onDone = { stack.pop() },
+                        onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
+                        onOpenOrder = { newId -> stack.reset("editor:$newId") },
+                        onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
+                    )
+                }
+            }
+        },
+        emptyText = "Auftrag links auswählen oder mit + (Strg + N) einen neuen anlegen."
     )
 }
 
@@ -294,7 +655,8 @@ private fun CustomersTwoPane(navController: NavHostController, listWidth: androi
                             onBack = { stack.pop() },
                             onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
                             onOpenImported = { invoiceId -> navController.navigate(Screen.ImportedInvoice.withId(invoiceId)) },
-                            onImport = { cid -> navController.navigate(Screen.ImportInvoice.withCustomer(cid)) }
+                            onImport = { cid -> navController.navigate(Screen.ImportInvoice.withCustomer(cid)) },
+                            onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
                         )
                     }
                 }
@@ -325,7 +687,7 @@ private fun ProductsTwoPane(navController: NavHostController, onBack: (() -> Uni
                 key(entry) { ProductEditorScreen(productId = DetailStack.idOf(entry), onDone = { stack.pop() }) }
             }
         },
-        emptyText = "Preise links direkt in der Matrix eintippen.\nEine Position antippen, um Einheit und Steuersatz zu bearbeiten, oder mit + eine neue anlegen."
+        emptyText = "Preise links direkt in der Preistabelle eintippen.\nEine Position antippen, um Einheit und Steuersatz zu bearbeiten, oder mit + eine neue anlegen."
     )
 }
 
@@ -338,6 +700,7 @@ private fun InvoiceEditorScreenRoute(navController: NavHostController) {
     InvoiceEditorScreen(
         invoiceId = id,
         onDone = { navController.popBackStack() },
+        onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.select(navController, Screen.Settings.route) },
         onPreview = { previewId ->
             // A new invoice now has an id: replace "new" by that invoice, so "back" from the preview returns to it.
             if (id == 0L) navController.navigate(Screen.InvoiceEditor.withId(previewId)) { popUpTo(Screen.InvoiceEditor.route) { inclusive = true } }
@@ -390,8 +753,49 @@ private fun Bundle.getIdArg(): Long {
     // Navigation-Compose exposes as a String argument named after the segment
     // placeholder. Since every route below only has one placeholder, we can
     // fetch it generically by trying the known argument names.
-    for (key in listOf("invoiceId", "customerId", "productId", "templateId")) {
+    for (key in listOf("invoiceId", "orderId", "offerId", "customerId", "productId", "templateId")) {
         getString(key)?.toLongOrNull()?.let { return it }
     }
     return 0L
+}
+
+/** Files handed to the app by other apps ("Öffnen mit", "Teilen"), picked up by [RechnungAppRoot]. */
+internal object IncomingFiles {
+    /** 727 (review L6): incoming files above this size are refused instead of read into memory. */
+    const val MAX_BYTES = 20L * 1024 * 1024
+
+    /** A parsed incoming file waiting for "Speichern / Verwerfen" (review M4). */
+    class Pending(val bytes: ByteArray, val name: String, val invoice: de.chc.rechnung.einvoice.EInvoiceReader.Invoice)
+
+    /** 729 (review L6): a backup file to restore may be larger (scans, archived PDFs), but not unbounded. */
+    const val MAX_BACKUP_BYTES = 200L * 1024 * 1024
+
+    /** Reads at most [max] bytes; null if the stream is longer. */
+    fun readCapped(input: java.io.InputStream, max: Long = MAX_BYTES): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(64 * 1024)
+        var total = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            total += n
+            if (total > max) return null
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+
+    val uri = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)
+
+    fun offer(intent: android.content.Intent?) {
+        intent ?: return
+        val u: android.net.Uri? = when (intent.action) {
+            android.content.Intent.ACTION_VIEW -> intent.data
+            android.content.Intent.ACTION_SEND ->
+                if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri::class.java)
+                else @Suppress("DEPRECATION") intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM)
+            else -> null
+        }
+        if (u != null) uri.value = u
+    }
 }

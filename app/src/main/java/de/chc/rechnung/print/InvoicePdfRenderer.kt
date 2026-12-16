@@ -51,6 +51,8 @@ data class InvoiceRenderData(
     val attributeCategories: List<AttributeCategory> = emptyList(),
     val attributeOptionsByCategory: Map<Long, List<AttributeOption>> = emptyMap(),
     val paymentType: de.chc.rechnung.data.PaymentType = de.chc.rechnung.data.PaymentType.TRANSFER,
+    /** Zahlungsziel (0.7.1); anything but DAYS prints its own sentence and ignores the due date. */
+    val paymentTerms: de.chc.rechnung.data.PaymentTerms = de.chc.rechnung.data.PaymentTerms.DAYS,
     val installmentCount: Int = 1,
     val installmentInterval: de.chc.rechnung.data.InstallmentInterval = de.chc.rechnung.data.InstallmentInterval.MONTHLY,
     /** Null = invoiceDate + paymentTermsDays (invoices from before the field existed, test prints). */
@@ -62,20 +64,46 @@ data class InvoiceRenderData(
     val stornoOfDate: java.time.LocalDate? = null,
     /** Customer number as printed (snapshot on finalized invoices, D15). */
     val customerNumber: String? = null,
-    val deliveryHouseNumber: String = ""
+    val deliveryHouseNumber: String = "",
+    /** 730: last day of the Leistungszeitraum; null = single Leistungsdatum. */
+    val performanceEndDate: java.time.LocalDate? = null,
+    /** 731 (D4): this invoice's own intro text (with placeholders); null = the default text from the settings. */
+    val introText: String? = null,
+    /** 732: Abschlags-/Schlussrechnung, the n of a partial invoice, and the job's name. */
+    val kind: de.chc.rechnung.data.InvoiceKind = de.chc.rechnung.data.InvoiceKind.NORMAL,
+    val partialNo: Int? = null,
+    val advanceLabel: String = "",
+    /** 733: final invoice lists its partial invoices in one combined line instead of one line each. */
+    val deductionsCombined: Boolean = false
 ) {
+    /** 733: lines that deduct a partial invoice (a final invoice only). */
+    val deductionItems: List<InvoiceLineItem> get() = lineItems.filter { it.deductsInvoiceId != null }
+    /** 733 (layout B): a final invoice shows the whole job first and deducts the partial invoices below the totals. */
+    val isFinalWithDeductions: Boolean get() = kind == de.chc.rechnung.data.InvoiceKind.FINAL && deductionItems.isNotEmpty()
+    /** Lines of the item table on plain paper; in layout B without the deductions (they get their own block). */
+    val tableItems: List<InvoiceLineItem> get() = if (isFinalWithDeductions) lineItems.filter { it.deductsInvoiceId == null } else lineItems
+    /** 733 (UStAE 14.8 Abs. 4): a partial invoice names the *expected* date or period of the service. */
+    val isPartial: Boolean get() = kind == de.chc.rechnung.data.InvoiceKind.PARTIAL
     val isStorno: Boolean get() = stornoOfNumber != null
     /** Document title: "Rechnung", "Stornorechnung" or, for drafts, "Rechnungsentwurf". */
-    val title: String get() = when { isDraft -> "Rechnungsentwurf"; isStorno -> "Stornorechnung"; else -> "Rechnung" }
+    val title: String get() = when { isDraft -> "Rechnungsentwurf"; isStorno -> "Stornorechnung"; else -> de.chc.rechnung.domain.AdvanceInvoices.title(kind, partialNo) }
+    /** 732: headline of a draft, naming its kind. */
+    val draftHeadline: String get() = when (kind) {
+        de.chc.rechnung.data.InvoiceKind.NORMAL -> "Rechnungsentwurf – keine gültige Rechnung"
+        else -> "Entwurf ${kind.label} – keine gültige Rechnung"
+    }
     /** File name without ".pdf": Rechnung_2027-001, Stornorechnung_2027-004, Entwurf_Maier_2027-01-05. */
     val fileBaseName: String get() = when {
         isDraft -> "Entwurf_" + customer.name.replace(Regex("""[^\p{L}\p{N}]+"""), "_").trim('_').take(30) + "_" + invoiceDate
         isStorno -> "Stornorechnung_$invoiceNumberOrDraftLabel"
-        else -> "Rechnung_$invoiceNumberOrDraftLabel"
+        else -> "${kind.label}_$invoiceNumberOrDraftLabel"
     }
 
     val effectiveFirstDue: java.time.LocalDate get() = firstDueDate ?: invoiceDate.plusDays(paymentTermsDays.toLong())
 }
+
+/** One page of a document: lines [start, start+count) of the full list; totals only on the last page. */
+data class PageSlice(val start: Int, val count: Int, val isLast: Boolean, val pageNo: Int, val pageCount: Int)
 
 private val dateFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private val eurFmt = NumberFormat.getCurrencyInstance(Locale.GERMANY)
@@ -91,25 +119,98 @@ private val bareFmt = NumberFormat.getNumberInstance(Locale.GERMANY).apply { min
  */
 object InvoicePdfRenderer {
 
+
+
     fun render(template: InvoiceTemplate, data: InvoiceRenderData): PdfDocument {
         val document = PdfDocument()
         val widthPt = mmToPt(template.pageWidthMm).toInt()
         val heightPt = mmToPt(template.pageHeightMm).toInt()
-        val pageInfo = PdfDocument.PageInfo.Builder(widthPt, heightPt, 1).create()
-        val page = document.startPage(pageInfo)
-        drawPage(page.canvas, template, data)
-        document.finishPage(page)
+        val pages = planPages(template, data)
+        pages.forEachIndexed { i, slice ->
+            val page = document.startPage(PdfDocument.PageInfo.Builder(widthPt, heightPt, i + 1).create())
+            drawSlice(page.canvas, template, data, slice)
+            document.finishPage(page)
+        }
         return document
     }
 
-    /** Draws one page in PDF points (1/72 inch); also used to check the layout as an image in tests. */
-    fun drawPage(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData) {
+    /** Number of pages this invoice needs (0.9.4: documents run over as many pages as their lines need). */
+    fun pageCount(template: InvoiceTemplate, data: InvoiceRenderData): Int = planPages(template, data).size
+
+    /** Draws page [pageIndex] (0-based) in PDF points (1/72 inch); also used for the preview and in tests. */
+    fun drawPage(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData, pageIndex: Int = 0) {
+        val pages = planPages(template, data)
+        drawSlice(canvas, template, data, pages[pageIndex.coerceIn(0, pages.lastIndex)])
+    }
+
+    private fun drawSlice(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData, slice: PageSlice): Float {
         if (data.isDraft) drawDraftWatermark(canvas, template)
-        when (template.mode) {
-            TemplateMode.OVERLAY_ON_BLANK -> drawOverlay(canvas, template, data)
-            TemplateMode.FULL_LAYOUT -> drawFullLayout(canvas, template, data)
-            TemplateMode.FORM_LAYOUT -> drawFormLayout(canvas, template, data)
+        val bottom = when (template.mode) {
+            TemplateMode.OVERLAY_ON_BLANK -> drawOverlay(canvas, template, data, slice)
+            TemplateMode.FULL_LAYOUT -> drawFullLayout(canvas, template, data, slice)
+            TemplateMode.FORM_LAYOUT -> drawFormLayout(canvas, template, data, slice)
         }
+        drawPageLabel(canvas, template.pageWidthMm, template.pageHeightMm, slice)
+        return bottom
+    }
+
+    /**
+     * Splits the lines into pages. Overlay: a fixed number of rows per sheet of the pre-printed form.
+     * Plain layouts: measured — as many lines as fit; the last page must also hold the totals, notes
+     * and bank details, which appear only there.
+     */
+    internal fun planPages(template: InvoiceTemplate, data: InvoiceRenderData): List<PageSlice> {
+        val n = if (template.mode == TemplateMode.OVERLAY_ON_BLANK) data.lineItems.size else data.tableItems.size
+        if (template.mode == TemplateMode.OVERLAY_ON_BLANK) {
+            val options = TemplateJson.decodeOverlayOptions(template.overlayOptionsJson)
+            val perPage = (template.lineItemsMaxRows - overlayTitleRows(data, options)).coerceAtLeast(1)
+            if (options.fixedRows.isNotEmpty() || n <= perPage) return listOf(PageSlice(0, n, true, 1, 1))
+            val chunks = (0 until n step perPage).map { it to minOf(perPage, n - it) }
+            return chunks.mapIndexed { i, (start, count) -> PageSlice(start, count, i == chunks.lastIndex, i + 1, chunks.size) }
+        }
+        val scratch = Canvas(android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888))
+        val formFooterTop = template.pageHeightMm - 36f
+        val plainBottom = template.pageHeightMm - 15f
+        val fits = { start: Int, count: Int, isLast: Boolean ->
+            val slice = PageSlice(start, count, isLast, 1, 2)
+            val end = when (template.mode) {
+                TemplateMode.FORM_LAYOUT -> drawFormLayout(scratch, template, data, slice)
+                else -> drawFullLayout(scratch, template, data, slice)
+            }
+            end <= if (isLast && template.mode == TemplateMode.FORM_LAYOUT) formFooterTop else plainBottom
+        }
+        val pages = planByMeasure(n, fits)
+        val last = pages.last()
+        if (n == 0 || fits(last.start, last.count, true)) return pages
+        // The totals block (e.g. a final invoice's deduction table) does not fit even below a
+        // single line: put all lines on pages of their own and the totals on a page without a table,
+        // instead of letting the closing text run into the footer.
+        val itemPages = planByMeasure(n) { start, count, _ -> count <= 1 || fits(start, count, false) }
+            .map { it.start to it.count }
+        val all = itemPages.map { (s, c) -> Triple(s, c, false) } + Triple(n, 0, true)
+        return all.mapIndexed { i, (s, c, isLast) -> PageSlice(s, c, isLast, i + 1, all.size) }
+    }
+
+    /** Generic page planner used by invoices, offers and delivery notes. */
+    internal fun planByMeasure(n: Int, fits: (start: Int, count: Int, isLast: Boolean) -> Boolean): List<PageSlice> {
+        val ranges = mutableListOf<Triple<Int, Int, Boolean>>()
+        var start = 0
+        while (true) {
+            val remaining = n - start
+            if (remaining <= 1 || fits(start, remaining, true)) { ranges += Triple(start, remaining, true); break }
+            var k = 1
+            while (k + 1 < remaining && fits(start, k + 1, false)) k++
+            ranges += Triple(start, k, false)
+            start += k
+        }
+        return ranges.mapIndexed { i, (s, c, last) -> PageSlice(s, c, last, i + 1, ranges.size) }
+    }
+
+    /** "Seite 1 von 2 · Fortsetzung auf der nächsten Seite" at the bottom; nothing on a single-page document. */
+    internal fun drawPageLabel(canvas: Canvas, pageWidthMm: Float, pageHeightMm: Float, slice: PageSlice) {
+        if (slice.pageCount <= 1) return
+        val text = "Seite ${slice.pageNo} von ${slice.pageCount}" + if (!slice.isLast) " · Fortsetzung auf der nächsten Seite" else ""
+        canvas.drawTextMmAligned(text, pageWidthMm - 20f, pageHeightMm - 8f, paint(8.5f), HAlign.RIGHT)
     }
 
     /** Large light-grey diagonal "ENTWURF" across the page, drawn first so the text stays readable on top. */
@@ -130,7 +231,7 @@ object InvoicePdfRenderer {
 
     // ---------------------------------------------------------------- overlay
 
-    private fun drawOverlay(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData) {
+    private fun drawOverlay(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData, slice: PageSlice): Float {
         val positions = TemplateJson.decodeFieldPositions(template.fieldPositionsJson)
         val columns = TemplateJson.decodeColumns(template.lineItemColumnsJson)
         val totals = TaxCalculator.calculateInvoiceTotals(data.lineItems, data.kleinunternehmer, data.discountPercent)
@@ -154,7 +255,24 @@ object InvoicePdfRenderer {
         draw(TemplateField.DELIVERY_ADDRESS, deliveryAddressBlock(data))
         draw(TemplateField.INVOICE_NUMBER, data.invoiceNumberOrDraftLabel)
         draw(TemplateField.INVOICE_DATE, data.invoiceDate.format(dateFmt))
-        draw(TemplateField.PERFORMANCE_DATE, data.performanceDate?.format(dateFmt) ?: data.invoiceDate.format(dateFmt))
+        draw(TemplateField.PERFORMANCE_DATE, (if (data.isPartial) "voraussichtl. " else "") + performanceText(data))
+        // 733: the paper form has its own printed title ("Rechnung"); the kind and the job go into the first row
+        // of the item table, followed by an empty row, and the items move down by two rows.
+        val titleRows = overlayTitleRows(data, options)
+        val rowsTop = template.lineItemsStartYMm + titleRows * template.lineItemsRowHeightMm
+        if (titleRows > 0) positions[TemplateField.LINE_ITEMS_TABLE]?.let { anchor ->
+            val descX = columns[LineItemColumnKey.DESCRIPTION]?.let { columnX(anchor.xMm, it) } ?: anchor.xMm
+            drawText(canvas, overlayTitleText(data), FieldPosition(descX, template.lineItemsStartYMm, anchor.fontSizePt))
+        }
+        if (!slice.isLast) {
+            // Continuation sheet: header fields again, the rows of this page, no totals or payment block.
+            positions[TemplateField.LINE_ITEMS_TABLE]?.let { anchor ->
+                drawLineItemRows(canvas, anchor.xMm, rowsTop, template.lineItemsRowHeightMm, slice.count, columns,
+                    data.lineItems.subList(slice.start, slice.start + slice.count), anchor.fontSizePt, data.kleinunternehmer,
+                    data.attributeCategories, data.attributeOptionsByCategory)
+            }
+            return rowsTop + slice.count * template.lineItemsRowHeightMm
+        }
         if (!data.isDraft && !data.isStorno) draw(TemplateField.PAYMENT_TERMS, paymentTermsText(data, totals.grossTotal))
         draw(
             TemplateField.SUBTOTAL,
@@ -178,17 +296,103 @@ object InvoicePdfRenderer {
             drawLineItemRows(
                 canvas = canvas,
                 originXMm = tableAnchor.xMm,
-                startYMm = template.lineItemsStartYMm,
+                startYMm = rowsTop,
                 rowHeightMm = template.lineItemsRowHeightMm,
-                maxRows = template.lineItemsMaxRows,
+                maxRows = slice.count,
                 columns = columns,
-                items = data.lineItems,
+                items = data.lineItems.subList(slice.start, slice.start + slice.count),
                 fontSizePt = tableAnchor.fontSizePt,
                 kleinunternehmer = data.kleinunternehmer,
                 categories = data.attributeCategories,
                 optionsByCategory = data.attributeOptionsByCategory
             )
         }
+        return rowsTop + slice.count * template.lineItemsRowHeightMm
+    }
+
+    /** 733: rows the title line takes on a pre-printed form (title + one empty row); none for normal invoices
+     *  and none on forms with pre-printed product rows (no free row there — documented gap). */
+    private fun overlayTitleRows(data: InvoiceRenderData, options: OverlayOptions): Int =
+        if (data.kind != de.chc.rechnung.data.InvoiceKind.NORMAL && !data.isStorno && options.fixedRows.isEmpty()) 2 else 0
+
+    internal fun overlayTitleText(data: InvoiceRenderData): String =
+        listOfNotNull(if (data.isDraft) "Entwurf ${data.kind.label}" else data.title, data.advanceLabel.ifBlank { null }?.let { "Vorhaben: $it" }).joinToString(" · ")
+
+    /** 733: one printed row of the deduction block: label, net, VAT, gross (positive amounts). */
+    internal data class DeductionRow(val label: String, val net: java.math.BigDecimal, val tax: java.math.BigDecimal) {
+        val gross: java.math.BigDecimal get() = net + tax
+    }
+
+    /** 733: deduction rows, one per partial invoice (all its tax rates added up), or one combined row. */
+    internal fun deductionRows(data: InvoiceRenderData): List<DeductionRow> {
+        val per = data.deductionItems.groupBy { it.deductsInvoiceId }.values.map { ls ->
+            val calc = ls.map { TaxCalculator.calculateLine(it, data.kleinunternehmer) }
+            DeductionRow(
+                ls.first().description.substringBefore(" (").removePrefix("abzüglich ").trim(),
+                calc.fold(java.math.BigDecimal.ZERO) { a, c -> a + c.netTotal }.negate(),
+                calc.fold(java.math.BigDecimal.ZERO) { a, c -> a + c.taxAmount }.negate()
+            )
+        }
+        if (!data.deductionsCombined || per.size < 2) return per
+        val refs = per.joinToString(", ") { it.label.substringAfter("Abschlagsrechnung ").trim() }
+        return listOf(DeductionRow("${per.size} Abschlagsrechnungen ($refs)", per.fold(java.math.BigDecimal.ZERO) { a, r -> a + r.net }, per.fold(java.math.BigDecimal.ZERO) { a, r -> a + r.tax }))
+    }
+
+    /**
+     * 733 (layout B): "Gesamtleistung" (whole job with its VAT), the partial invoices deducted with net, VAT and gross,
+     * then "Noch zu zahlen". Draws from [startY] between [left] and [right]; returns the next y. [full] = totals of the
+     * job lines, [due] = totals of all lines (what is owed).
+     */
+    internal fun drawFinalSettlement(
+        canvas: Canvas, data: InvoiceRenderData, full: InvoiceTotals, due: InvoiceTotals,
+        left: Float, right: Float, startY: Float, size: Float
+    ): Float {
+        var y = startY
+        val p = paint(size); val bold = paint(size, bold = true)
+        val labelX = right - 85f
+        fun line(label: String, value: String, pp: Paint = p) {
+            canvas.drawTextMm(label, labelX, y, pp); canvas.drawTextMmAligned(value, right, y, pp, HAlign.RIGHT); y += size * 0.55f
+        }
+        val ku = data.kleinunternehmer
+        if (!ku) {
+            line("Gesamtleistung netto:", eurFmt.format(full.netSubtotal))
+            for ((rate, amount) in full.taxByRate) line("zzgl. ${(rate.rate * 100).toInt()} % USt.:", eurFmt.format(amount))
+        }
+        line("Gesamtleistung${if (ku) "" else " brutto"}:", eurFmt.format(full.grossTotal), bold)
+        y += size * 0.5f
+        // Deduction table: label | netto | USt | brutto (Kleinunternehmer: label | Betrag)
+        val cGross = right; val cTax = right - 24f; val cNet = right - 50f
+        canvas.drawTextMm("abzüglich", left, y, bold)
+        if (ku) canvas.drawTextMmAligned("Betrag", cGross, y, bold, HAlign.RIGHT)
+        else { canvas.drawTextMmAligned("netto", cNet, y, bold, HAlign.RIGHT); canvas.drawTextMmAligned("USt", cTax, y, bold, HAlign.RIGHT); canvas.drawTextMmAligned("brutto", cGross, y, bold, HAlign.RIGHT) }
+        canvas.drawLineMm(left, y + 1.8f, right, y + 1.8f)
+        y += size * 0.62f
+        val rows = deductionRows(data)
+        val labelWidth = (if (ku) cGross - 30f else cNet - 24f) - left
+        fun row(r: DeductionRow, pp: Paint) {
+            val lines = wrapLines(r.label, pp, labelWidth)
+            lines.forEachIndexed { i, l -> canvas.drawTextMm(l, left, y + i * size * 0.45f, pp) }
+            if (ku) canvas.drawTextMmAligned(eurFmt.format(r.gross), cGross, y, pp, HAlign.RIGHT)
+            else {
+                canvas.drawTextMmAligned(eurFmt.format(r.net), cNet, y, pp, HAlign.RIGHT)
+                canvas.drawTextMmAligned(eurFmt.format(r.tax), cTax, y, pp, HAlign.RIGHT)
+                canvas.drawTextMmAligned(eurFmt.format(r.gross), cGross, y, pp, HAlign.RIGHT)
+            }
+            y += (lines.size - 1) * size * 0.45f + size * 0.58f
+        }
+        rows.forEach { row(it, p) }
+        if (rows.size > 1) {
+            canvas.drawLineMm(left, y - size * 0.38f, right, y - size * 0.38f, light = true)
+            row(DeductionRow("Summe der Abschläge", rows.fold(java.math.BigDecimal.ZERO) { a, r -> a + r.net }, rows.fold(java.math.BigDecimal.ZERO) { a, r -> a + r.tax }), bold)
+        }
+        canvas.drawLineMm(left, y - size * 0.38f, right, y - size * 0.38f)
+        y += size * 0.3f
+        if (!ku) {
+            line("Noch zu zahlen netto:", eurFmt.format(due.netSubtotal))
+            for ((rate, amount) in due.taxByRate) line("zzgl. ${(rate.rate * 100).toInt()} % USt.:", eurFmt.format(amount))
+        }
+        line("Noch zu zahlen:", eurFmt.format(due.grossTotal), paint(size + 1f, bold = true))
+        return y
     }
 
     /**
@@ -245,7 +449,7 @@ object InvoicePdfRenderer {
      * tax and payment notes, closing text, bank details bottom left and a
      * confirmation line bottom right. All business texts come from Optionen.
      */
-    private fun drawFormLayout(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData) {
+    private fun drawFormLayout(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData, slice: PageSlice): Float {
         val b = data.business
         val totals = TaxCalculator.calculateInvoiceTotals(data.lineItems, data.kleinunternehmer, data.discountPercent)
         val left = 22f
@@ -285,16 +489,22 @@ object InvoicePdfRenderer {
 
         // Invoice heading + date
         y = maxOf(y + 14f, 88f)
-        canvas.drawTextMm(if (data.isDraft) "Rechnungsentwurf – keine gültige Rechnung" else data.title, left, y, paint(14f, bold = true))
+        canvas.drawTextMm(if (data.isDraft) data.draftHeadline else data.title, left, y, paint(14f, bold = true))
         canvas.drawTextMmAligned("Datum: ${data.invoiceDate.format(dateFmt)}", right, y, text, HAlign.RIGHT)
         y += 6.5f
         canvas.drawTextMm(if (data.isDraft) "Rechnungsnr.: wird beim Abschluss vergeben" else "Rechnungsnr.: ${data.invoiceNumberOrDraftLabel}", left, y, text)
         data.customerNumber?.let { canvas.drawTextMmAligned("Kundennr.: $it", right, y, text, HAlign.RIGHT) }
         if (data.isStorno) { y += 6f; canvas.drawTextMm(stornoLine(data), left, y, text) }
+        advanceLine(data)?.let { y += 6f; canvas.drawTextMm(it, left, y, text) }
         y += 11f
-        if (!data.isStorno) b.introText.ifBlank { null }?.let { canvas.drawTextMm(it, left, y, text); y += 10f }
+        if (!data.isStorno) introTextFor(data)?.let { intro ->
+            wrapLines(intro, text, right - left).forEach { canvas.drawTextMm(it, left, y, text); y += 5.2f }
+            y += 4.8f
+        }
 
         // Table: Menge | Sorte | Einzelpreis | Gesamtpreis — only lines actually sold
+        // (none on a totals-only last page, see planPages)
+        if (slice.count > 0) {
         val colQtyRight = left + 20f
         val colDesc = left + 25f
         val colPriceRight = 150f
@@ -311,7 +521,7 @@ object InvoicePdfRenderer {
         // and a light rule separates the rows.
         val descWidthMm = colPriceRight - colDesc - 26f
         val lineStep = 4.8f
-        data.lineItems.take(18).forEachIndexed { index, item ->
+        data.tableItems.subList(slice.start, slice.start + slice.count).forEachIndexed { index, item ->
             val calc = TaxCalculator.calculateLine(item, data.kleinunternehmer)
             val summary = AttributeFormatter.compactSummary(AttributeJson.decode(item.attributeValuesJson), data.attributeCategories, data.attributeOptionsByCategory)
             val desc = AttributeFormatter.describe(item.description, summary)
@@ -319,12 +529,15 @@ object InvoicePdfRenderer {
             if (index > 0) canvas.drawLineMm(left, y - 4.6f, right, y - 4.6f, light = true)
             canvas.drawTextMmAligned("${qtyFmt.format(item.quantity)} ${item.unit}".trim(), colQtyRight, y, text, HAlign.RIGHT)
             descLines.forEachIndexed { i, line -> canvas.drawTextMm(line, colDesc, y + i * lineStep, text) }
-            canvas.drawTextMmAligned(eurFmt.format(item.unitPriceNet), colPriceRight, y, text, HAlign.RIGHT)
-            canvas.drawTextMmAligned(eurFmt.format(calc.netTotal), colTotalRight, y, text, HAlign.RIGHT)
+            val gross = item.grossPricing && !data.kleinunternehmer
+            canvas.drawTextMmAligned(eurFmt.format(if (gross) TaxCalculator.unitGross(item) else java.math.BigDecimal.valueOf(item.unitPriceNet)), colPriceRight, y, text, HAlign.RIGHT)
+            canvas.drawTextMmAligned(eurFmt.format(if (gross) calc.grossTotal else calc.netTotal), colTotalRight, y, text, HAlign.RIGHT)
             y += (descLines.size - 1) * lineStep + 7.5f
         }
         canvas.drawLineMm(left, y - 3.5f, right, y - 3.5f)
         y += 4f
+        }
+        if (!slice.isLast) return y
 
         // Totals: "Gesamtsumme" = sum of lines, "Rechnungsbetrag" = what is owed
         val labelX = 118f
@@ -333,6 +546,21 @@ object InvoicePdfRenderer {
             canvas.drawTextMmAligned(value, right, y, paint(10.5f, bold), HAlign.RIGHT)
             y += 6f
         }
+        if (data.isFinalWithDeductions) {
+            val full = TaxCalculator.calculateInvoiceTotals(data.tableItems, data.kleinunternehmer, data.discountPercent)
+            y = drawFinalSettlement(canvas, data, full, totals, left, right, y, 10.5f) + 8f
+        } else if (isGross(data)) {
+            // 734 (D6) „Endpreise“: the gross amounts lead, the VAT is shown as contained.
+            val before = data.lineItems.fold(java.math.BigDecimal.ZERO) { a, it -> a + TaxCalculator.calculateLine(it, false).grossTotal }
+            if (totals.discountPercent > 0) {
+                totalLine("Gesamtsumme:", eurFmt.format(before))
+                totalLine("Rabatt (${totals.discountPercent} %):", "-" + eurFmt.format(before - totals.grossTotal))
+            }
+            totalLine(if (data.isStorno) "Stornobetrag:" else "Rechnungsbetrag:", eurFmt.format(totals.grossTotal), bold = true)
+            totalLine("darin netto:", eurFmt.format(totals.netSubtotal))
+            for ((rate, amount) in totals.taxByRate) totalLine("darin ${(rate.rate * 100).toInt()} % USt.:", eurFmt.format(amount))
+            y += 8f
+        } else {
         totalLine("Gesamtsumme:", eurFmt.format(totals.netSubtotalBeforeDiscount))
         if (totals.discountPercent > 0) totalLine("Rabatt (${totals.discountPercent} %):", "-" + eurFmt.format(totals.discountAmount))
         if (!data.kleinunternehmer) {
@@ -342,6 +570,7 @@ object InvoicePdfRenderer {
         y += 1.5f
         totalLine(if (data.isStorno) "Stornobetrag:" else "Rechnungsbetrag:", eurFmt.format(totals.grossTotal), bold = true)
         y += 8f
+        }
 
         // Notes: tax, Leistungsdatum, payment
         val notes = mutableListOf<String>()
@@ -349,7 +578,12 @@ object InvoicePdfRenderer {
         b.taxNumber.ifBlank { null }?.let { notes += "Steuernummer: $it" }
         b.vatId.ifBlank { null }?.let { notes += "USt-IdNr.: $it" }
         val perf = data.performanceDate ?: data.invoiceDate
-        notes += if (perf == data.invoiceDate) "Rechnungsdatum entspricht dem Leistungsdatum." else "Leistungsdatum: ${perf.format(dateFmt)}"
+        notes += when {
+            data.isPartial -> (if (data.performanceEndDate != null) "Voraussichtlicher Leistungszeitraum: " else "Voraussichtliches Leistungsdatum: ") + performanceText(data)
+            data.performanceEndDate != null -> "Leistungszeitraum: ${performanceText(data)}"
+            perf == data.invoiceDate -> "Rechnungsdatum entspricht dem Leistungsdatum."
+            else -> "Leistungsdatum: ${perf.format(dateFmt)}"
+        }
         notes.forEach { canvas.drawTextMm(it, left, y, small); y += 4.8f }
         y += 4f
         when {
@@ -360,7 +594,7 @@ object InvoicePdfRenderer {
         y += 6f
 
         // Closing
-        if (!data.isStorno) b.closingText.split("\n").filter { it.isNotBlank() }.forEach { canvas.drawTextMm(it, left, y, text); y += 5.2f }
+        if (!data.isStorno) placeholders(b.closingText, data).split("\n").filter { it.isNotBlank() }.forEach { canvas.drawTextMm(it, left, y, text); y += 5.2f }
         y += 5f
         canvas.drawTextMm("Mit freundlichen Grüßen", left, y, text)
         y += 5.2f
@@ -379,6 +613,7 @@ object InvoicePdfRenderer {
             canvas.drawLineMm(right - 70f, footerY + 4f, right, footerY + 4f)
             canvas.drawTextMmAligned(it, right, footerY + 9f, small, HAlign.RIGHT)
         }
+        return y
     }
 
     /** Payment sentence(s) for the form layout, worded like the paper form, plus the installment list if any. */
@@ -386,7 +621,10 @@ object InvoicePdfRenderer {
         var y = startY
         val due = data.effectiveFirstDue
         val lines = mutableListOf<String>()
-        if (data.installmentCount > 1) {
+        val special = termsSentence(data)
+        if (special != null) {
+            lines += special
+        } else if (data.installmentCount > 1) {
             lines += "Zahlbar in ${data.installmentCount} ${data.installmentInterval.adjective} Raten (${data.paymentType.printed}):"
             schedule(data, gross).forEach { lines += "${it.number}. Rate: ${eurFmt.format(it.amount)} fällig am ${it.dueDate.format(dateFmt)}" }
         } else {
@@ -404,7 +642,7 @@ object InvoicePdfRenderer {
 
     // ------------------------------------------------------------ full layout
 
-    private fun drawFullLayout(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData) {
+    private fun drawFullLayout(canvas: Canvas, template: InvoiceTemplate, data: InvoiceRenderData, slice: PageSlice): Float {
         val totals = TaxCalculator.calculateInvoiceTotals(data.lineItems, data.kleinunternehmer, data.discountPercent)
         val marginMm = 20f
         val pageWidthMm = template.pageWidthMm
@@ -444,7 +682,7 @@ object InvoicePdfRenderer {
         yMm = maxOf(yMm, ryMm) + 12f
 
         canvas.drawTextMm(
-            if (data.isDraft) "Rechnungsentwurf – keine gültige Rechnung" else "${data.title} ${data.invoiceNumberOrDraftLabel}",
+            if (data.isDraft) data.draftHeadline else "${data.title} ${data.invoiceNumberOrDraftLabel}",
             marginMm, yMm, paint(15f, bold = true)
         )
         yMm += 8f
@@ -452,10 +690,20 @@ object InvoicePdfRenderer {
         data.customerNumber?.let { canvas.drawTextMm("Kundennummer: $it", marginMm, yMm, textPaint); yMm += 5f }
         canvas.drawTextMm("Rechnungsdatum: ${data.invoiceDate.format(dateFmt)}", marginMm, yMm, textPaint)
         yMm += 5f
-        canvas.drawTextMm("Leistungsdatum: ${(data.performanceDate ?: data.invoiceDate).format(dateFmt)}", marginMm, yMm, textPaint)
+        canvas.drawTextMm(
+            (if (data.isPartial) "Voraussichtl. " else "") + (if (data.performanceEndDate != null) "Leistungszeitraum: " else "Leistungsdatum: ") + performanceText(data),
+            marginMm, yMm, textPaint
+        )
+        advanceLine(data)?.let { yMm += 5f; canvas.drawTextMm(it, marginMm, yMm, textPaint) }
         yMm += 10f
+        // 731: this layout never printed the default intro text; it prints an invoice's own one (D4).
+        if (!data.isStorno && data.introText != null) introTextFor(data)?.let { intro ->
+            wrapLines(intro, textPaint, pageWidthMm - 2 * marginMm).forEach { canvas.drawTextMm(it, marginMm, yMm, textPaint); yMm += 5f }
+            yMm += 4f
+        }
 
-        // Table header
+        // Table header (none on a totals-only last page, see planPages)
+        if (slice.count > 0) {
         val columns = TemplateJson.defaultColumns()
         val tableTop = yMm
         drawTableHeaderRow(canvas, marginMm, tableTop, columns, paint(9f, bold = true))
@@ -468,9 +716,9 @@ object InvoicePdfRenderer {
             originXMm = marginMm,
             startYMm = yMm,
             rowHeightMm = 7f,
-            maxRows = 30,
+            maxRows = slice.count,
             columns = columns,
-            items = data.lineItems,
+            items = data.tableItems.subList(slice.start, slice.start + slice.count),
             fontSizePt = 9.5f,
             kleinunternehmer = data.kleinunternehmer,
             categories = data.attributeCategories,
@@ -480,7 +728,28 @@ object InvoicePdfRenderer {
         ) - 3f
         canvas.drawLineMm(marginMm, yMm, pageWidthMm - marginMm, yMm)
         yMm += 8f
+        }
+        if (!slice.isLast) return yMm
 
+        if (data.isFinalWithDeductions) {
+            val full = TaxCalculator.calculateInvoiceTotals(data.tableItems, data.kleinunternehmer, data.discountPercent)
+            yMm = drawFinalSettlement(canvas, data, full, totals, marginMm, rightX, yMm, 10f) + 8f
+        } else if (isGross(data)) {
+            // 734 (D6) „Endpreise“: the gross amounts lead, the VAT is shown as contained.
+            val before = data.lineItems.fold(java.math.BigDecimal.ZERO) { a, it -> a + TaxCalculator.calculateLine(it, false).grossTotal }
+            if (totals.discountPercent > 0) {
+                canvas.drawTextMmAligned("Zwischensumme: ${eurFmt.format(before)}", rightX, yMm, textPaint, HAlign.RIGHT); yMm += 5f
+                canvas.drawTextMmAligned("Rabatt (${totals.discountPercent}%): -${eurFmt.format(before - totals.grossTotal)}", rightX, yMm, textPaint, HAlign.RIGHT); yMm += 5f
+                yMm += 2f
+            }
+            canvas.drawTextMmAligned("${if (data.isStorno) "Stornobetrag" else "Gesamtbetrag"}: ${eurFmt.format(totals.grossTotal)}", rightX, yMm, paint(11f, bold = true), HAlign.RIGHT)
+            yMm += 6f
+            canvas.drawTextMmAligned("darin Nettobetrag: ${eurFmt.format(totals.netSubtotal)}", rightX, yMm, textPaint, HAlign.RIGHT); yMm += 5f
+            for ((rate, amount) in totals.taxByRate) {
+                canvas.drawTextMmAligned("darin ${rate.label}: ${eurFmt.format(amount)}", rightX, yMm, textPaint, HAlign.RIGHT); yMm += 5f
+            }
+            yMm += 7f
+        } else {
         if (totals.discountPercent > 0) {
             canvas.drawTextMmAligned("Zwischensumme: ${eurFmt.format(totals.netSubtotalBeforeDiscount)}", rightX, yMm, textPaint, HAlign.RIGHT)
             yMm += 5f
@@ -497,6 +766,7 @@ object InvoicePdfRenderer {
         yMm += 2f
         canvas.drawTextMmAligned("${if (data.isStorno) "Stornobetrag" else "Gesamtbetrag"}: ${eurFmt.format(totals.grossTotal)}", rightX, yMm, paint(11f, bold = true), HAlign.RIGHT)
         yMm += 12f
+        }
 
         taxNote(data)?.let {
             canvas.drawTextMm(it, marginMm, yMm, paint(8.5f))
@@ -516,6 +786,7 @@ object InvoicePdfRenderer {
             canvas.drawTextMm(line, marginMm, yMm, paint(8f))
             yMm += 4.5f
         }
+        return yMm
     }
 
     /** Anchor x for a column's text: left edge, centre, or right edge depending on its alignment. */
@@ -525,7 +796,10 @@ object InvoicePdfRenderer {
         HAlign.RIGHT -> col.widthMm
     }
 
-    private fun drawTableHeaderRow(canvas: Canvas, originXMm: Float, yMm: Float, columns: Map<LineItemColumnKey, LineItemColumn>, p: Paint) {
+    /** 734 (D6): the invoice uses „Endpreise (brutto)“. */
+    private fun isGross(data: InvoiceRenderData) = !data.kleinunternehmer && data.lineItems.any { it.grossPricing }
+
+    internal fun drawTableHeaderRow(canvas: Canvas, originXMm: Float, yMm: Float, columns: Map<LineItemColumnKey, LineItemColumn>, p: Paint) {
         val labels = mapOf(
             LineItemColumnKey.DESCRIPTION to "Bezeichnung",
             LineItemColumnKey.QUANTITY to "Menge",
@@ -540,7 +814,7 @@ object InvoicePdfRenderer {
         }
     }
 
-    private fun drawLineItemRows(
+    internal fun drawLineItemRows(
         canvas: Canvas,
         originXMm: Float,
         startYMm: Float,
@@ -583,16 +857,17 @@ object InvoicePdfRenderer {
             put(LineItemColumnKey.DESCRIPTION, printedDescription)
             put(LineItemColumnKey.QUANTITY, qtyFmt.format(item.quantity))
             put(LineItemColumnKey.UNIT, item.unit)
-            put(LineItemColumnKey.UNIT_PRICE, eurFmt.format(item.unitPriceNet))
+            val gross = item.grossPricing && !kleinunternehmer
+            put(LineItemColumnKey.UNIT_PRICE, eurFmt.format(if (gross) TaxCalculator.unitGross(item) else java.math.BigDecimal.valueOf(item.unitPriceNet)))
             put(LineItemColumnKey.TAX_LABEL, if (kleinunternehmer) "–" else "${(item.taxRateType.rate * 100).toInt()}%")
-            put(LineItemColumnKey.LINE_TOTAL, eurFmt.format(calc.netTotal))
+            put(LineItemColumnKey.LINE_TOTAL, eurFmt.format(if (gross) calc.grossTotal else calc.netTotal))
             rowY += if (growRows) (rowLines - 1) * lineStep + rowHeightMm else rowHeightMm
         }
         return rowY
     }
 
     /** Breaks [text] into lines that fit [maxWidthMm] (words longer than a line are kept whole). */
-    private fun wrapLines(text: String, p: Paint, maxWidthMm: Float): List<String> {
+    internal fun wrapLines(text: String, p: Paint, maxWidthMm: Float): List<String> {
         val maxWidthPt = mmToPt(maxWidthMm)
         val out = mutableListOf<String>()
         for (paragraph in text.split("\n")) {
@@ -608,18 +883,18 @@ object InvoicePdfRenderer {
 
     // --------------------------------------------------------------- helpers
 
-    private fun senderLine(business: BusinessSettings): String =
+    internal fun senderLine(business: BusinessSettings): String =
         listOf(business.businessName, business.streetLine, "${business.postalCode} ${business.city}".trim())
             .filter { it.isNotBlank() }.joinToString(" · ")
 
-    private fun businessAddressBlock(business: BusinessSettings): String = listOfNotNull(
+    internal fun businessAddressBlock(business: BusinessSettings): String = listOfNotNull(
         business.streetLine.ifBlank { null },
         "${business.postalCode} ${business.city}".trim().ifBlank { null },
         business.email.ifBlank { null },
         business.phone.ifBlank { null }
     ).joinToString("\n")
 
-    private fun customerAddressBlock(customer: Customer): String = listOfNotNull(
+    internal fun customerAddressBlock(customer: Customer): String = listOfNotNull(
         customer.streetLine.ifBlank { null },
         "${customer.postalCode} ${customer.city}".trim().ifBlank { null },
         customer.country.takeIf { it.isNotBlank() && it != "Deutschland" }
@@ -652,13 +927,21 @@ object InvoicePdfRenderer {
     private fun schedule(data: InvoiceRenderData, gross: java.math.BigDecimal) =
         de.chc.rechnung.domain.InstallmentPlan.schedule(gross, data.installmentCount, data.installmentInterval, data.effectiveFirstDue)
 
+    /** The sentence for a Zahlungsziel other than "in X Tagen", or null for DAYS. */
+    private fun termsSentence(data: InvoiceRenderData): String? = when (data.paymentTerms) {
+        de.chc.rechnung.data.PaymentTerms.DAYS -> null
+        de.chc.rechnung.data.PaymentTerms.IMMEDIATE -> "Zahlbar sofort ohne Abzug."
+        de.chc.rechnung.data.PaymentTerms.ON_RECEIPT -> "Zahlbar nach Erhalt der Rechnung ohne Abzug."
+        de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY -> "Betrag bar erhalten."
+    }
+
     private fun paymentHeadline(data: InvoiceRenderData): String =
-        if (data.installmentCount <= 1) "Zahlbar bis zum ${data.effectiveFirstDue.format(dateFmt)} ohne Abzug. Zahlungsart: ${data.paymentType.printed}."
+        termsSentence(data) ?: if (data.installmentCount <= 1) "Zahlbar bis zum ${data.effectiveFirstDue.format(dateFmt)} ohne Abzug. Zahlungsart: ${data.paymentType.printed}."
         else "Zahlbar in ${data.installmentCount} ${data.installmentInterval.adjective} Raten. Zahlungsart: ${data.paymentType.printed}."
 
     /** Plain multi-line text (overlay mode prints it at the calibrated PAYMENT_TERMS position). */
     private fun paymentTermsText(data: InvoiceRenderData, gross: java.math.BigDecimal): String {
-        if (data.installmentCount <= 1) return paymentHeadline(data)
+        if (data.installmentCount <= 1 || data.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS) return paymentHeadline(data)
         val rates = schedule(data, gross).joinToString("\n") { "${it.number}. Rate: ${eurFmt.format(it.amount)} fällig am ${it.dueDate.format(dateFmt)}" }
         return paymentHeadline(data) + "\n" + rates
     }
@@ -699,6 +982,25 @@ object InvoicePdfRenderer {
         return "Rabatt (${totals.discountPercent}%): -${eurFmt.format(totals.discountAmount)}"
     }
 
+    /** 732: „Vorhaben: Badsanierung Lindenweg 8“ on partial and final invoices. */
+    internal fun advanceLine(data: InvoiceRenderData): String? =
+        if (data.kind == de.chc.rechnung.data.InvoiceKind.NORMAL || data.isStorno || data.advanceLabel.isBlank()) null else "Vorhaben: ${data.advanceLabel}"
+
+    /** 731: placeholders ({Monat}, {von}, …) filled from the invoice. */
+    internal fun placeholders(text: String, data: InvoiceRenderData): String = de.chc.rechnung.domain.TextPlaceholders.fill(
+        text, de.chc.rechnung.domain.TextPlaceholders.Context(data.invoiceDate, data.performanceDate, data.performanceEndDate, data.paymentTermsDays)
+    )
+
+    /** 731: the intro text to print – the invoice's own, else the default – with placeholders filled; null = none. */
+    internal fun introTextFor(data: InvoiceRenderData): String? = placeholders(data.introText ?: data.business.introText, data).trim().ifBlank { null }
+
+    /** 730: "12.05.2027" or, for a Leistungszeitraum, "01.05.2027 – 31.05.2027". */
+    internal fun performanceText(data: InvoiceRenderData): String {
+        val start = data.performanceDate ?: data.invoiceDate
+        val end = data.performanceEndDate ?: return start.format(dateFmt)
+        return if (end == start) start.format(dateFmt) else "${start.format(dateFmt)} – ${end.format(dateFmt)}"
+    }
+
     private fun taxNote(data: InvoiceRenderData): String? {
         if (data.kleinunternehmer) return "Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet."
         if (TaxCalculator.requiresReverseChargeNote(data.lineItems, false)) {
@@ -707,7 +1009,7 @@ object InvoicePdfRenderer {
         return null
     }
 
-    private fun paint(sizePt: Float, bold: Boolean = false): Paint = Paint().apply {
+    internal fun paint(sizePt: Float, bold: Boolean = false): Paint = Paint().apply {
         isAntiAlias = true
         textSize = sizePt
         color = Color.BLACK
@@ -750,11 +1052,11 @@ object InvoicePdfRenderer {
         }
     }
 
-    private fun Canvas.drawTextMm(text: String, xMm: Float, yMm: Float, p: Paint) {
+    internal fun Canvas.drawTextMm(text: String, xMm: Float, yMm: Float, p: Paint) {
         drawText(text, mmToPt(xMm), mmToPt(yMm), p)
     }
 
-    private fun Canvas.drawTextMmAligned(text: String, xMm: Float, yMm: Float, p: Paint, align: HAlign) {
+    internal fun Canvas.drawTextMmAligned(text: String, xMm: Float, yMm: Float, p: Paint, align: HAlign) {
         val xPt = mmToPt(xMm)
         val yPt = mmToPt(yMm)
         val width = p.measureText(text)
@@ -766,7 +1068,7 @@ object InvoicePdfRenderer {
         drawText(text, drawX, yPt, p)
     }
 
-    private fun Canvas.drawLineMm(x1Mm: Float, y1Mm: Float, x2Mm: Float, y2Mm: Float, light: Boolean = false) {
+    internal fun Canvas.drawLineMm(x1Mm: Float, y1Mm: Float, x2Mm: Float, y2Mm: Float, light: Boolean = false) {
         val p = Paint().apply { color = if (light) Color.rgb(200, 200, 200) else Color.DKGRAY; strokeWidth = if (light) 0.4f else 0.75f }
         drawLine(mmToPt(x1Mm), mmToPt(y1Mm), mmToPt(x2Mm), mmToPt(y2Mm), p)
     }

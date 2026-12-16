@@ -42,6 +42,12 @@ class Converters {
     fun toPaymentType(value: String): PaymentType = PaymentType.valueOf(value)
 
     @TypeConverter
+    fun fromPaymentTerms(value: PaymentTerms): String = value.name
+
+    @TypeConverter
+    fun toPaymentTerms(value: String): PaymentTerms = PaymentTerms.parse(value)
+
+    @TypeConverter
     fun fromInstallmentInterval(value: InstallmentInterval): String = value.name
 
     @TypeConverter
@@ -52,4 +58,10 @@ class Converters {
 
     @TypeConverter
     fun toCategoryValueType(value: String): CategoryValueType = CategoryValueType.valueOf(value)
+
+    @TypeConverter
+    fun fromUnitType(value: UnitType): String = value.name
+
+    @TypeConverter
+    fun toUnitType(value: String): UnitType = UnitType.valueOf(value)
 }

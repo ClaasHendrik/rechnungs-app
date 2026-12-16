@@ -94,6 +94,14 @@ abstract class GuideHarness {
             key(resetKey) { AppShell() }
         }
         compose.waitForIdle()
+        // 0.9.3: the shell draws nothing until the start page setting has loaded; wait for the navigation
+        // so a test's first tap cannot land before (and be overridden by) the start-page navigation.
+        runCatching {
+            compose.waitUntil(UI_TIMEOUT_MS) {
+                compose.onAllNodes(androidx.compose.ui.test.isSelectable()).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        compose.waitForIdle()
     }
 
     /** Throws the UI state away (like closing and reopening the app); the data stays. */
@@ -115,25 +123,39 @@ abstract class GuideHarness {
     /** Marketing shots: hide long help texts (see LocalScreenshotMode). */
     protected open val screenshotMode: Boolean = false
 
+    /** Simulates the Android text-size setting (e.g. 1.3f = 130 %); null = device default. */
+    protected open val fontScaleOverride: Float? = null
+
     @Composable
     private fun AppShell() {
         inputModes = androidx.compose.ui.platform.LocalInputModeManager.current
+        val baseDensity = androidx.compose.ui.platform.LocalDensity.current
+        val density = fontScaleOverride?.let { androidx.compose.ui.unit.Density(baseDensity.density, it) } ?: baseDensity
+        CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides density) {
         RechnungTheme {
             CompositionLocalProvider(LocalShortcuts provides shortcuts, de.chc.rechnung.ui.components.LocalScreenshotMode provides screenshotMode) {
                 LegalGate { RechnungAppRoot() }
             }
         }
+        }
     }
 
     // ---------------------------------------------------------------- finding
 
-    protected fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = 10_000) {
+    /**
+     * 30 s, not 10 s (0.9.3): a cold test JVM drawing its first Compose screen under Robolectric can take
+     * longer than 10 s when the machine is busy with other work. Two tests timed out that way once in the
+     * 0.9.1 full run and passed on re-run. A real hang still fails, just later.
+     */
+    protected val UI_TIMEOUT_MS = 30_000L
+
+    protected fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = UI_TIMEOUT_MS) {
         compose.waitUntil(timeoutMs) {
             compose.onAllNodesWithText(text, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    protected fun waitFor(matcher: SemanticsMatcher, timeoutMs: Long = 10_000) {
+    protected fun waitFor(matcher: SemanticsMatcher, timeoutMs: Long = UI_TIMEOUT_MS) {
         compose.waitUntil(timeoutMs) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -150,7 +172,12 @@ abstract class GuideHarness {
     protected fun field(label: String): SemanticsNodeInteraction =
         compose.onAllNodes(hasSetTextAction() and hasText(label)).onFirstVisible()
 
+    /**
+     * Waits (up to [UI_TIMEOUT_MS]) for the node instead of failing at once: right after start a cold test
+     * JVM may not have drawn the first screen yet (0.9.3, same flakiness as the 10 s waits).
+     */
     private fun androidx.compose.ui.test.SemanticsNodeInteractionCollection.onFirstVisible(): SemanticsNodeInteraction {
+        runCatching { compose.waitUntil(UI_TIMEOUT_MS) { fetchSemanticsNodes().isNotEmpty() } }
         val nodes = fetchSemanticsNodes()
         check(nodes.isNotEmpty()) { "no node found: $this" }
         return get(0)
@@ -159,7 +186,17 @@ abstract class GuideHarness {
     // ---------------------------------------------------------------- acting
 
     protected fun tap(node: SemanticsNodeInteraction) { node.performClick(); compose.waitForIdle() }
-    protected fun type(node: SemanticsNodeInteraction, value: String) { node.performTextInput(value); compose.waitForIdle() }
+    /**
+     * 0.9.12: Robolectric occasionally reports "ActiveParent with no focused child" when focus moves between
+     * fields of a long scrolling form (~1 in 4 runs of R095Begleitend). Settle once and retry, only for that case.
+     */
+    protected fun type(node: SemanticsNodeInteraction, value: String) {
+        try { node.performTextInput(value) } catch (e: IllegalArgumentException) {
+            if (e.message?.contains("ActiveParent") != true) throw e
+            compose.waitForIdle(); node.performClick(); compose.waitForIdle(); node.performTextInput(value)
+        }
+        compose.waitForIdle()
+    }
     protected fun scrollTo(node: SemanticsNodeInteraction) = apply { runCatching { node.performScrollTo() }; compose.waitForIdle() }
     protected fun shortcut(s: Shortcut) { compose.runOnUiThread { shortcuts.dispatch(s) }; compose.waitForIdle() }
 
@@ -271,6 +308,8 @@ object Markers {
 /** Invented sample data only — never the friend's real data. */
 object GuideSeed {
     val COMPANY = BusinessSettings(
+        // The guide/marketing shots start on the Rechnungen list (pre-0.7.2 behaviour); Home has its own test.
+        landingPage = "INVOICES",
         businessName = "Brennholz Mustermann",
         ownerName = "Max Mustermann",
         street = "Waldweg",
@@ -311,16 +350,20 @@ object GuideSeed {
     suspend fun base(app: RechnungApp) {
         // Never load the first user's real customer list into screenshots or tests.
         app.settingsRepository.markOnce("presetCustomersLoaded_v1")
+        // These shots still use the pre-0.7.1 Lieferart axis; skip the one-time Lieferzonen conversion.
+        app.settingsRepository.markOnce(de.chc.rechnung.domain.Lieferzonen.FLAG)
         app.settingsRepository.save(COMPANY)
         val db = app.database
-        seedFirewoodCategories(db)
-        PriceMatrix.sync(db)
-        val axes = PriceMatrix.axes(db)!!
+        seedFirewoodCategories(db, withDeliveryOption = true)
+        de.chc.rechnung.domain.UnitSeeds.ensureSeeded(db)
+        val group = de.chc.rechnung.domain.PriceMatrixGroups.ensureBrennholz(db)!!
+        PriceMatrix.sync(db, group)
+        val axes = PriceMatrix.axesFor(db, group)!!
         for (p in db.productDao().observeAll().first()) {
             val key = PriceMatrix.keyOf(p, axes) ?: continue
-            val wood = axes.woods.first { it.id == key.wood }.label
-            val qi = axes.qualities.indexOfFirst { it.id == key.quality }
-            val pickup = axes.deliveries.first().id == key.delivery
+            val wood = axes.axes[0].options.first { it.id == key.optionIds[0] }.label
+            val qi = axes.axes[1].options.indexOfFirst { it.id == key.optionIds[1] }
+            val pickup = axes.axes[2].options.first().id == key.optionIds[2]
             val pair = PRICES[wood]?.getOrNull(qi) ?: continue
             db.productDao().upsert(p.copy(defaultUnitPriceNet = if (pickup) pair.first else pair.second))
         }
@@ -333,7 +376,7 @@ object GuideSeed {
     /** Draft for [customerId]: [qty] Ster Buche ofenfertig, Abholung. */
     suspend fun draft(app: RechnungApp, customerId: Long, qty: Double = 2.0): Long {
         val db = app.database
-        val product = db.productDao().observeAll().first().first { it.name.startsWith("Buche, ofenfertig") && it.name.endsWith("Abholung") }
+        val product = db.productDao().observeAll().first().first { it.name.startsWith("Buche · ofenfertig") && it.name.endsWith("Abholung") }
         val template = db.invoiceTemplateDao().getDefault() ?: db.invoiceTemplateDao().observeAll().first().first()
         val invoice = Invoice(customerId = customerId, templateId = template.id, kleinunternehmerAtIssue = true)
         val line = InvoiceLineItem(

@@ -8,6 +8,9 @@
 .cxx/
 out/
 
+# Kotlin compiler cache
+.kotlin/
+
 # Local configuration file (contains SDK paths, may contain secrets)
 local.properties
 
@@ -60,3 +63,10 @@ lint/generated/
 lint/outputs/
 lint/tmp/
 lint/reports/
+
+# Handed-over files (APKs, JARs); rebuilt from source, not tracked
+deliverables/
+
+# Steven's real customer list - never in git (C1, 10.12.2026). The "loechner" flavor that used it was removed
+# 13.12.2026; the entry stays as a safety net.
+app/src/loechner/assets/preset/kunden.csv

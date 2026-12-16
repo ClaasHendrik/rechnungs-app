@@ -90,7 +90,7 @@ object BackupManager {
                 put(JSONObject().apply {
                     put("id", p.id); put("name", p.name); put("description", p.description); put("unit", p.unit)
                     put("defaultUnitPriceNet", p.defaultUnitPriceNet); put("defaultTaxRate", p.defaultTaxRate.name)
-                    put("attributeValuesJson", p.attributeValuesJson)
+                    put("attributeValuesJson", p.attributeValuesJson); put("catalogGroup", p.catalogGroup)
                 })
             }
         })
@@ -119,7 +119,7 @@ object BackupManager {
                 put("id", inv.id); put("invoiceNumber", inv.invoiceNumber)
                 put("customerId", inv.customerId); put("templateId", inv.templateId)
                 put("invoiceDate", inv.invoiceDate.toString())
-                put("performanceDate", inv.performanceDate?.toString())
+                put("performanceDate", inv.performanceDate?.toString()); put("performanceEndDate", inv.performanceEndDate?.toString()); put("recurringId", inv.recurringId); put("introText", inv.introText)
                 put("paymentTermsDays", inv.paymentTermsDays); put("status", inv.status.name)
                 put("kleinunternehmerAtIssue", inv.kleinunternehmerAtIssue)
                 put("discountPercent", inv.discountPercent)
@@ -135,6 +135,7 @@ object BackupManager {
                 put("installmentCount", inv.installmentCount)
                 put("installmentInterval", inv.installmentInterval.name)
                 put("firstDueDate", inv.firstDueDate?.toString())
+                put("invoiceKind", inv.invoiceKind.name); put("partialNo", inv.partialNo); put("advanceGroupId", inv.advanceGroupId); put("advanceLabel", inv.advanceLabel); put("deductionsCombined", inv.deductionsCombined)
                 // The scan itself (attachmentPath) stays on the device: a JSON backup can't carry it.
                 put("lineItems", JSONArray().apply {
                     lineItems.forEach { li ->
@@ -142,7 +143,7 @@ object BackupManager {
                             put("id", li.id); put("position", li.position); put("description", li.description)
                             put("quantity", li.quantity); put("unit", li.unit); put("unitPriceNet", li.unitPriceNet)
                             put("taxRateType", li.taxRateType.name); put("attributeValuesJson", li.attributeValuesJson)
-                            put("sourceProductId", li.sourceProductId)
+                            put("sourceProductId", li.sourceProductId); put("deductsInvoiceId", li.deductsInvoiceId)
                         })
                     }
                 })
@@ -156,6 +157,51 @@ object BackupManager {
             })
         }
         root.put("invoices", invoicesJson)
+
+        // 730: recurring invoices (plans + positions).
+        root.put("recurringInvoices", JSONArray().apply {
+            val rdao = db.recurringInvoiceDao()
+            for (plan in rdao.getAll()) put(JSONObject().apply {
+                put("id", plan.id); put("name", plan.name); put("customerId", plan.customerId); put("templateId", plan.templateId)
+                put("interval", plan.interval.name); put("monthsMask", plan.monthsMask); put("nextPeriodStart", plan.nextPeriodStart.toString())
+                put("endDate", plan.endDate?.toString()); put("active", plan.active); put("notes", plan.notes); put("introText", plan.introText)
+                put("lineItems", JSONArray().apply {
+                    rdao.linesFor(plan.id).forEach { li ->
+                        put(JSONObject().apply {
+                            put("position", li.position); put("description", li.description); put("quantity", li.quantity)
+                            put("unit", li.unit); put("unitPriceNet", li.unitPriceNet); put("taxRateType", li.taxRateType.name)
+                            put("sourceProductId", li.sourceProductId)
+                        })
+                    }
+                })
+            })
+        })
+
+        val offersJson = JSONArray()
+        for (offer in db.offerDao().getAll()) {
+            offersJson.put(JSONObject().apply {
+                put("id", offer.id); put("offerNumber", offer.offerNumber); put("customerId", offer.customerId)
+                put("offerDate", offer.offerDate.toString()); put("validUntil", offer.validUntil.toString())
+                put("introText", offer.introText); put("closingText", offer.closingText); put("notes", offer.notes)
+                put("deliveryAddressEnabled", offer.deliveryAddressEnabled)
+                put("deliveryName", offer.deliveryName); put("deliveryStreet", offer.deliveryStreet); put("deliveryHouseNumber", offer.deliveryHouseNumber)
+                put("deliveryPostalCode", offer.deliveryPostalCode); put("deliveryCity", offer.deliveryCity)
+                put("numberSeries", offer.numberSeries)
+                put("acceptedAt", offer.acceptedAt?.toString()); put("rejectedAt", offer.rejectedAt?.toString())
+                put("invoiceId", offer.invoiceId)
+                put("lineItems", JSONArray().apply {
+                    db.offerLineItemDao().getForOffer(offer.id).forEach { li ->
+                        put(JSONObject().apply {
+                            put("id", li.id); put("position", li.position); put("description", li.description)
+                            put("quantity", li.quantity); put("unit", li.unit); put("unitPriceNet", li.unitPriceNet)
+                            put("taxRateType", li.taxRateType.name); put("attributeValuesJson", li.attributeValuesJson)
+                            put("sourceProductId", li.sourceProductId)
+                        })
+                    }
+                })
+            })
+        }
+        root.put("offers", offersJson)
 
         return root.toString(2)
     }

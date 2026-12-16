@@ -1,0 +1,438 @@
+package de.chc.rechnung.zeiten
+
+import androidx.room.withTransaction
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.InvoiceLineItem
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.OfferLineItem
+import de.chc.rechnung.data.OrderLineItem
+import de.chc.rechnung.data.TaxRateType
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/**
+ * Rules of the module "Zeiten & Projekte". Pure helpers (unit-tested) first, then the operations that write.
+ */
+object Zeiten {
+
+    // ------------------------------------------------------------------ pure helpers
+
+    private val HOUR_UNITS = setOf("stunde", "stunden", "std", "std.", "h")
+
+    /** Whether a unit label means hours – used for catalogue items offered as rates and for offer lines. */
+    fun isHourUnit(unit: String): Boolean = unit.trim().lowercase(Locale.GERMANY) in HOUR_UNITS
+
+    /**
+     * Reads a clock time: "7:30", "7.30", "07:30", "730", "0730", "7", "17". Returns minutes after midnight or null.
+     * 24:00 is allowed as an end of day.
+     */
+    fun parseClock(text: String): Int? {
+        val t = text.trim().replace('.', ':').replace(',', ':').replace(" ", "")
+        if (t.isEmpty()) return null
+        val (h, m) = when {
+            t.contains(':') -> t.substringBefore(':').toIntOrNull() to t.substringAfter(':').ifEmpty { "0" }.toIntOrNull()
+            t.length <= 2 -> t.toIntOrNull() to 0
+            t.length in 3..4 -> t.dropLast(2).toIntOrNull() to t.takeLast(2).toIntOrNull()
+            else -> null to null
+        }
+        if (h == null || m == null || m !in 0..59 || h !in 0..24 || (h == 24 && m != 0)) return null
+        return h * 60 + m
+    }
+
+    /** Reads a duration: "2,5" / "2.5" (hours) or "2:30" (hours:minutes). Returns minutes or null; 0 is not a duration. */
+    fun parseDuration(text: String): Int? {
+        val t = text.trim().replace(" ", "").removeSuffix("h").removeSuffix("Std.").removeSuffix("Std")
+        if (t.isEmpty()) return null
+        val minutes = if (t.contains(':')) {
+            val h = t.substringBefore(':').ifEmpty { "0" }.toIntOrNull() ?: return null
+            val m = t.substringAfter(':').toIntOrNull() ?: return null
+            if (m !in 0..59) return null
+            h * 60 + m
+        } else {
+            val hours = t.replace(',', '.').toBigDecimalOrNull() ?: return null
+            hours.multiply(BigDecimal(60)).setScale(0, RoundingMode.HALF_UP).toInt()
+        }
+        return minutes.takeIf { it in 1..(24 * 60) }
+    }
+
+    /** Worked minutes from a start and end time minus a break; null when the times do not make sense. */
+    fun workedMinutes(start: Int, end: Int, breakMinutes: Int): Int? {
+        val span = end - start
+        if (span <= 0 || breakMinutes < 0 || breakMinutes >= span) return null
+        return span - breakMinutes
+    }
+
+    fun clock(minutes: Int): String = "%d:%02d".format(minutes / 60, minutes % 60)
+
+    /** Hours as a decimal with two places, as they go onto an invoice line (rounded half up). */
+    fun hours(minutes: Int): Double = BigDecimal(minutes).divide(BigDecimal(60), 2, RoundingMode.HALF_UP).toDouble()
+
+    private val hoursFmt = java.text.NumberFormat.getNumberInstance(Locale.GERMANY).apply { maximumFractionDigits = 2; minimumFractionDigits = 0 }
+
+    /** "12,5 Std." */
+    fun hoursLabel(minutes: Int): String = hoursFmt.format(hours(minutes)) + " Std."
+
+    fun hoursLabel(hours: Double): String = hoursFmt.format(hours) + " Std."
+
+    /** How billable hours become invoice lines (chosen when the invoice is created). */
+    enum class InvoiceMode(val label: String, val hint: String) {
+        GROUPED("Zusammengefasst", "Eine Zeile je Tätigkeit und Stundensatz, z. B. „Geselle – 12,5 Stunden“"),
+        PER_ENTRY("Jeder Eintrag einzeln", "Eine Zeile je Eintrag mit Datum und Person")
+    }
+
+    private val dShort = DateTimeFormatter.ofPattern("dd.MM.")
+    private val dFull = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+    /** "03.–05.12.2026" or "05.12.2026". */
+    fun periodLabel(from: LocalDate, to: LocalDate): String = when {
+        from == to -> from.format(dFull)
+        from.year == to.year && from.month == to.month -> "%02d.–%s".format(from.dayOfMonth, to.format(dFull))
+        else -> from.format(dShort) + "–" + to.format(dFull)
+    }
+
+    /**
+     * The invoice lines for [entries] (only billable, not yet billed entries are passed in).
+     * Grouped: one line per activity + rate + VAT rate, in the order the activity first appears.
+     * Per entry: one line per entry, by date.
+     * Quantity is in hours with two decimals, unit "Stunde", the price is the rate stored on the entry.
+     */
+    fun invoiceLines(project: Project, entries: List<TimeEntry>, mode: InvoiceMode): List<InvoiceLineItem> {
+        val sorted = entries.sortedWith(compareBy<TimeEntry>({ it.date }, { it.startMinute ?: 0 }, { it.id }))
+        return when (mode) {
+            InvoiceMode.GROUPED -> sorted
+                .groupBy { Triple(it.activity.trim(), it.hourlyRateNet, it.taxRateType) }
+                .entries.mapIndexed { i, (key, list) ->
+                    val minutes = list.sumOf { it.minutes }
+                    val from = list.minOf { it.date }
+                    val to = list.maxOf { it.date }
+                    InvoiceLineItem(
+                        invoiceId = 0, position = i,
+                        description = "${key.first.ifBlank { "Arbeitszeit" }} – ${project.name} (${periodLabel(from, to)})",
+                        quantity = hours(minutes), unit = "Stunde",
+                        unitPriceNet = key.second, taxRateType = key.third,
+                        sourceProductId = list.map { it.productId }.distinct().singleOrNull()
+                    )
+                }
+            InvoiceMode.PER_ENTRY -> sorted.mapIndexed { i, e ->
+                val time = if (e.startMinute != null && e.endMinute != null) " ${clock(e.startMinute)}–${clock(e.endMinute)}" else ""
+                val text = listOf(e.worker, e.activity.ifBlank { "Arbeitszeit" }).filter { it.isNotBlank() }.joinToString(", ") +
+                    (if (e.description.isNotBlank()) ": ${e.description}" else "")
+                InvoiceLineItem(
+                    invoiceId = 0, position = i,
+                    description = "${e.date.format(dFull)}$time · $text",
+                    quantity = hours(e.minutes), unit = "Stunde",
+                    unitPriceNet = e.hourlyRateNet, taxRateType = e.taxRateType,
+                    sourceProductId = e.productId
+                )
+            }
+        }
+    }
+
+    /** One hour line of the linked offer, shown with less weight next to what was recorded. */
+    data class OfferedHours(val description: String, val offeredHours: Double, val recordedMinutes: Int?, val productId: Long?)
+
+    /**
+     * Offered vs. recorded hours. Offer lines in hours are matched to billable entries by catalogue item (internal time
+     * was never offered); a line typed by hand (no catalogue item) has no match ([OfferedHours.recordedMinutes] = null).
+     * Other offer lines (material, flat fees) are not hours and are left out.
+     */
+    fun offeredHours(offerLines: List<OfferLineItem>, entries: List<TimeEntry>): List<OfferedHours> =
+        offerLines.filter { isHourUnit(it.unit) }.sortedBy { it.position }.map { line ->
+            val recorded = line.sourceProductId?.let { pid -> entries.filter { it.billable && it.productId == pid }.sumOf { it.minutes } }
+            OfferedHours(line.description, line.quantity, recorded, line.sourceProductId)
+        }
+
+    data class Totals(val minutes: Int, val billableOpenMinutes: Int, val billableOpenNet: Double, val billedMinutes: Int, val internalMinutes: Int)
+
+    fun totals(entries: List<TimeEntry>): Totals {
+        val open = entries.filter { it.billable && !it.isBilled }
+        val net = open.sumOf { BigDecimal(it.hourlyRateNet).multiply(BigDecimal(hours(it.minutes))) }.setScale(2, RoundingMode.HALF_UP).toDouble()
+        return Totals(
+            minutes = entries.sumOf { it.minutes },
+            billableOpenMinutes = open.sumOf { it.minutes },
+            billableOpenNet = net,
+            billedMinutes = entries.filter { it.isBilled }.sumOf { it.minutes },
+            internalMinutes = entries.filter { !it.billable }.sumOf { it.minutes },
+        )
+    }
+
+    /**
+     * 738: the same for an order's hour lines ("beauftragt"). An order bills its own lines through its draft invoice,
+     * so these hours are already on an invoice once the order is confirmed – see [orderBillsHours].
+     */
+    fun orderedHours(orderLines: List<OrderLineItem>, entries: List<TimeEntry>): List<OfferedHours> =
+        offeredHours(orderLines.map {
+            OfferLineItem(offerId = 0, position = it.position, description = it.description, quantity = it.quantity, unit = it.unit,
+                unitPriceNet = it.unitPriceNet, taxRateType = it.taxRateType, sourceProductId = it.sourceProductId)
+        }, entries)
+
+    /** Hours the order itself already bills (its hour lines), when it has an invoice; 0 otherwise. */
+    fun orderBillsHours(orderHasInvoice: Boolean, orderLines: List<OrderLineItem>): Double =
+        if (!orderHasInvoice) 0.0 else orderLines.filter { isHourUnit(it.unit) }.sumOf { it.quantity }
+
+    /**
+     * 739 (Claas: „only extra hours“): what an order's own invoice already covers. The order's hour lines cover the
+     * recorded billable hours of the same catalogue item (lines without item cover entries without item), the oldest
+     * first. Entries already linked to [orderInvoiceId] count as covered. Returns entries to link completely and one
+     * entry per item to split (covered minutes; the rest stays open and is billed from the project).
+     */
+    data class CoverPlan(val link: List<Long>, val split: List<Pair<Long, Int>>) { val isEmpty get() = link.isEmpty() && split.isEmpty() }
+
+    fun orderCover(entries: List<TimeEntry>, orderLines: List<OrderLineItem>, orderInvoiceId: Long?): CoverPlan {
+        if (orderInvoiceId == null) return CoverPlan(emptyList(), emptyList())
+        val cover = orderLines.filter { isHourUnit(it.unit) }.groupBy { it.sourceProductId }
+            .mapValues { (_, l) -> BigDecimal(l.sumOf { it.quantity }).multiply(BigDecimal(60)).setScale(0, RoundingMode.HALF_UP).toInt() }
+        val link = mutableListOf<Long>(); val split = mutableListOf<Pair<Long, Int>>()
+        cover.forEach { (pid, minutes) ->
+            val same = entries.filter { it.billable && it.productId == pid }
+            var remaining = minutes - same.filter { it.invoiceId == orderInvoiceId }.sumOf { it.minutes }
+            for (e in same.filter { it.invoiceId == null }.sortedWith(compareBy({ it.date }, { it.startMinute ?: 0 }, { it.id }))) {
+                if (remaining <= 0) break
+                if (e.minutes <= remaining) { link += e.id; remaining -= e.minutes } else { split += e.id to remaining; remaining = 0 }
+            }
+        }
+        return CoverPlan(link, split)
+    }
+
+    /** Minutes of [entries] covered by the order's own invoice. */
+    fun coveredByOrder(entries: List<TimeEntry>, orderInvoiceId: Long?): Int =
+        if (orderInvoiceId == null) 0 else entries.filter { it.invoiceId == orderInvoiceId }.sumOf { it.minutes }
+
+    /** Name suggestion for a project made from an order (orders have no number): "Auftrag vom 03.12.2026 – TEST Kunde". */
+    fun projectNameFromOrder(orderDate: LocalDate, customerName: String?): String =
+        listOfNotNull("Auftrag vom " + orderDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")), customerName?.takeIf { it.isNotBlank() }).joinToString(" – ")
+
+    /** One project with billable time that is not on any invoice yet („Nicht abgerechnete Stunden“). */
+    data class OpenProject(val project: Project, val minutes: Int, val net: Double, val oldest: LocalDate, val entries: Int)
+
+    /** Projects with open billable time, the longest waiting first (oldest unbilled day). */
+    fun openByProject(projects: List<Project>, entries: List<TimeEntry>): List<OpenProject> {
+        val open = entries.filter { it.billable && !it.isBilled }.groupBy { it.projectId }
+        return projects.mapNotNull { p ->
+            val list = open[p.id] ?: return@mapNotNull null
+            val t = totals(list)
+            OpenProject(p, t.billableOpenMinutes, t.billableOpenNet, list.minOf { it.date }, list.size)
+        }.sortedWith(compareBy({ it.oldest }, { it.project.name }))
+    }
+
+    /** Hours already in a draft invoice that was not issued yet – billed in the app's sense, but not sent. */
+    data class DraftHours(val invoiceId: Long, val projectId: Long, val minutes: Int)
+
+    fun hoursInDrafts(entries: List<TimeEntry>, draftInvoiceIds: Set<Long>): List<DraftHours> =
+        entries.filter { it.invoiceId != null && it.invoiceId in draftInvoiceIds }
+            .groupBy { it.invoiceId!! to it.projectId }
+            .map { (k, list) -> DraftHours(k.first, k.second, list.sumOf { it.minutes }) }
+            .sortedBy { it.invoiceId }
+
+    /** Name suggestion for a project made from an offer: "Angebot AN-2026-003 – TEST Kunde". */
+    fun projectNameFromOffer(offerNumber: String?, customerName: String?): String =
+        listOfNotNull(offerNumber?.let { "Angebot $it" }, customerName?.takeIf { it.isNotBlank() }).joinToString(" – ").ifBlank { "Neues Projekt" }
+
+    // ------------------------------------------------------------------ writing
+
+    class Locked(message: String) : Exception(message)
+
+    /** Saves a project and returns its id. */
+    suspend fun saveProject(app: RechnungApp, p: Project): Long {
+        require(p.name.isNotBlank()) { "Bitte einen Namen für das Projekt eingeben." }
+        val returned = app.database.projectDao().upsert(p.copy(name = p.name.trim()))
+        return if (p.id != 0L) p.id else returned
+    }
+
+    /** Deletes a project with its time entries. Not possible once an entry was billed – close the project instead. */
+    suspend fun deleteProject(app: RechnungApp, id: Long) = app.database.withTransaction {
+        if (app.database.timeEntryDao().forProject(id).any { it.isBilled })
+            throw Locked("Zu diesem Projekt gibt es abgerechnete Zeiten. Es kann nicht gelöscht werden – schließen Sie es stattdessen ab.")
+        app.database.projectDao().delete(id)
+    }
+
+    /**
+     * Saves one entry; for a new entry with several [workers] (a foreman entering for the crew) one entry per person
+     * with the same times. Returns the ids. A billed entry is locked ([Locked]).
+     */
+    suspend fun saveEntries(app: RechnungApp, entry: TimeEntry, workers: List<String>): List<Long> = app.database.withTransaction {
+        require(entry.minutes > 0) { "Bitte eine Zeit eingeben." }
+        val dao = app.database.timeEntryDao()
+        if (entry.id != 0L) {
+            val stored = dao.getById(entry.id)
+            if (stored?.isBilled == true && !coveredByOrderDraft(app, stored))
+                throw Locked("Dieser Eintrag ist schon abgerechnet und kann nicht mehr geändert werden.")
+            dao.upsert(entry.copy(invoiceId = null, worker = workers.firstOrNull()?.trim() ?: entry.worker))
+            listOf(entry.id)
+        } else {
+            val names = workers.map { it.trim() }.filter { it.isNotEmpty() }.distinct().ifEmpty { listOf("") }
+            names.map { dao.upsert(entry.copy(id = 0, worker = it, invoiceId = null, createdAt = System.currentTimeMillis())) }
+        }.also { applyOrderCover(app, entry.projectId) }
+    }
+
+    suspend fun deleteEntry(app: RechnungApp, id: Long) {
+        val dao = app.database.timeEntryDao()
+        val e = dao.getById(id) ?: return
+        if (e.isBilled && !coveredByOrderDraft(app, e)) throw Locked("Dieser Eintrag ist schon abgerechnet und kann nicht gelöscht werden.")
+        dao.delete(id)
+        // Another entry may now fall under the order's hours.
+        if (e.invoiceId != null) {
+            app.database.timeEntryDao().forProject(e.projectId).filter { it.invoiceId == e.invoiceId }.map { it.id }
+                .let { ids -> ids.forEach { dao.getById(it)?.let { x -> dao.upsert(x.copy(invoiceId = null)) } } }
+            applyOrderCover(app, e.projectId)
+        }
+    }
+
+    /**
+     * „Rechnung erstellen“: a normal draft invoice (customer, site address as delivery address, service period) from the
+     * project's billable entries that are not billed yet, through [DraftInvoiceFromProject]. The entries are then linked
+     * to the draft; deleting the draft releases them again (ON DELETE SET NULL). Returns the invoice id.
+     */
+    suspend fun createInvoice(app: RechnungApp, projectId: Long, mode: InvoiceMode, creator: DraftInvoiceFromProject = app.draftInvoiceFromProject): Long {
+        val db = app.database
+        return db.withTransaction {
+            val project = db.projectDao().getById(projectId) ?: error("Project $projectId not found")
+            val customerId = project.customerId ?: throw Locked("Bitte dem Projekt zuerst einen Kunden zuordnen.")
+            val customer = db.customerDao().getById(customerId) ?: throw Locked("Der Kunde des Projekts fehlt.")
+            applyOrderCover(app, projectId)
+            if (customer.isDraft) throw Locked("Der Kunde ist noch als Entwurf gespeichert. Bitte erst unter „Kunden“ vervollständigen.")
+            val open = db.timeEntryDao().forProject(projectId).filter { it.billable && !it.isBilled }
+            if (open.isEmpty()) throw Locked("Es gibt keine offenen abrechenbaren Zeiten.")
+            val templateId = db.invoiceTemplateDao().getDefault()?.id ?: error("No default Vordruck configured")
+            val invoiceId = creator.create(project, customerId, invoiceLines(project, open, mode), open.minOf { it.date }, open.maxOf { it.date }, templateId)
+            db.timeEntryDao().markBilled(open.map { it.id }, invoiceId)
+            invoiceId
+        }
+    }
+
+    /**
+     * A project for an offer (from the offer screen): customer, delivery address and the offer link are taken over,
+     * nothing is typed again. Returns the existing project when the offer already has one.
+     */
+    suspend fun projectFromOffer(app: RechnungApp, offerId: Long): Long = app.database.withTransaction {
+        val db = app.database
+        db.projectDao().forOffer(offerId)?.let { return@withTransaction it.id }
+        val offer = db.offerDao().getById(offerId) ?: error("Offer $offerId not found")
+        val customer = db.customerDao().getById(offer.customerId)
+        db.projectDao().upsert(
+            Project(
+                name = projectNameFromOffer(offer.offerNumber, customer?.name),
+                customerId = offer.customerId, offerId = offer.id,
+                siteAddressEnabled = offer.deliveryAddressEnabled,
+                siteStreet = offer.deliveryStreet, siteHouseNumber = offer.deliveryHouseNumber,
+                sitePostalCode = offer.deliveryPostalCode, siteCity = offer.deliveryCity,
+                notes = offer.notes
+            )
+        )
+    }
+
+    /**
+     * 738: a project for an order (from the order screen): customer, delivery address, notes and the order link are
+     * taken over. Returns the existing project when the order already has one.
+     */
+    suspend fun projectFromOrder(app: RechnungApp, orderId: Long): Long = app.database.withTransaction {
+        val db = app.database
+        db.projectDao().forOrder(orderId)?.let { return@withTransaction it.id }
+        val order = db.orderDao().getById(orderId) ?: error("Order $orderId not found")
+        val customer = db.customerDao().getById(order.customerId)
+        db.projectDao().upsert(
+            Project(
+                name = projectNameFromOrder(order.orderDate, customer?.name),
+                customerId = order.customerId, orderId = order.id,
+                siteAddressEnabled = order.deliveryAddressEnabled,
+                siteStreet = order.deliveryStreet, siteHouseNumber = order.deliveryHouseNumber,
+                sitePostalCode = order.deliveryPostalCode, siteCity = order.deliveryCity,
+                notes = order.notes
+            )
+        )
+    }
+
+    /**
+     * Applies [orderCover] for one project: covered entries are linked to the order's invoice (so they count as billed
+     * through the order and are never billed again); an entry crossing the limit is split in two (times are dropped,
+     * the duration stays). Does nothing without an order or before the order has its invoice.
+     */
+    suspend fun applyOrderCover(app: RechnungApp, projectId: Long) = app.database.withTransaction {
+        val db = app.database
+        val orderId = db.projectDao().getById(projectId)?.orderId ?: return@withTransaction
+        val order = db.orderDao().getWithLineItems(orderId) ?: return@withTransaction
+        val invoiceId = order.order.invoiceId ?: return@withTransaction
+        val dao = db.timeEntryDao()
+        val plan = orderCover(dao.forProject(projectId), order.lineItems, invoiceId)
+        if (plan.isEmpty) return@withTransaction
+        if (plan.link.isNotEmpty()) dao.markBilled(plan.link, invoiceId)
+        plan.split.forEach { (id, covered) ->
+            val e = dao.getById(id) ?: return@forEach
+            dao.upsert(e.copy(minutes = covered, startMinute = null, endMinute = null, breakMinutes = 0, invoiceId = invoiceId))
+            dao.upsert(e.copy(id = 0, minutes = e.minutes - covered, startMinute = null, endMinute = null, breakMinutes = 0, invoiceId = null, createdAt = System.currentTimeMillis()))
+        }
+    }
+
+    /** [applyOrderCover] for every project with an order (before showing open hours). */
+    suspend fun applyAllOrderCovers(app: RechnungApp) {
+        app.database.projectDao().getAll().filter { it.orderId != null }.forEach { applyOrderCover(app, it.id) }
+    }
+
+    /**
+     * True when [e] is only "billed" by covering it with its order's invoice and that invoice is still a draft – then it
+     * may be changed or deleted (the cover is applied again afterwards).
+     */
+    suspend fun coveredByOrderDraft(app: RechnungApp, e: TimeEntry): Boolean {
+        val db = app.database
+        val invoiceId = e.invoiceId ?: return false
+        val orderId = db.projectDao().getById(e.projectId)?.orderId ?: return false
+        if (db.orderDao().getById(orderId)?.invoiceId != invoiceId) return false
+        return db.invoiceDao().getById(invoiceId)?.status == InvoiceStatus.DRAFT
+    }
+
+    /** Rate products: catalogue items priced per hour. */
+    suspend fun rateProducts(app: RechnungApp) = app.database.productDao().getAll().filter { isHourUnit(it.unit) }
+
+    /**
+     * What a new entry starts with: the last entry of the same project, else of any project. With [billableOnly] the
+     * last billable one – activity and rate come from there, so one internal hour does not turn the next entry internal.
+     */
+    suspend fun lastEntry(app: RechnungApp, projectId: Long?, billableOnly: Boolean = false): TimeEntry? {
+        val dao = app.database.timeEntryDao()
+        fun pick(list: List<TimeEntry>) = list.filter { !billableOnly || it.billable }.maxByOrNull { it.id }
+        return projectId?.let { pick(dao.forProject(it)) } ?: pick(dao.getAll())
+    }
+
+    val RATES = listOf(TaxRateType.STANDARD, TaxRateType.REDUCED, TaxRateType.ZERO)
+}
+
+/**
+ * Creates the draft invoice for a project. Owned by this module, implemented by invoicing
+ * ([de.chc.rechnung.domain.InvoiceFromProjectCreator]) – the same pattern as DraftInvoiceFromOrder / DraftInvoiceFromOffer.
+ */
+fun interface DraftInvoiceFromProject {
+    suspend fun create(project: Project, customerId: Long, lines: List<InvoiceLineItem>, from: LocalDate, to: LocalDate, templateId: Long): Long
+}
+
+/** What other modules read from this one (customers' history, offers, Home). Read-only. */
+object ZeitenSource {
+    data class ProjectSummary(val project: Project, val totals: Zeiten.Totals)
+
+    suspend fun projectForOffer(app: RechnungApp, offerId: Long): Project? = app.database.projectDao().forOffer(offerId)
+
+    /** 738: the project for an order, if there is one (order screen). */
+    suspend fun projectForOrder(app: RechnungApp, orderId: Long): Project? = app.database.projectDao().forOrder(orderId)
+
+    suspend fun forCustomer(app: RechnungApp, customerId: Long): List<ProjectSummary> =
+        app.database.projectDao().forCustomer(customerId).map { ProjectSummary(it, Zeiten.totals(app.database.timeEntryDao().forProject(it.id))) }
+
+    /**
+     * Billable hours not on an invoice yet, over all projects (Home). Hours an order already bills are not counted.
+     * Read-only: the cover is worked out here, not saved (Home must not write; saving happens in the module's screens).
+     */
+    suspend fun openBillableMinutes(app: RechnungApp): Int {
+        val db = app.database
+        val all = db.timeEntryDao().getAll()
+        val open = all.filter { it.billable && !it.isBilled }.sumOf { it.minutes }
+        val pendingCover = db.projectDao().getAll().filter { it.orderId != null }.sumOf { p ->
+            val order = db.orderDao().getWithLineItems(p.orderId!!) ?: return@sumOf 0
+            val entries = all.filter { it.projectId == p.id }
+            val plan = Zeiten.orderCover(entries, order.lineItems, order.order.invoiceId)
+            entries.filter { it.id in plan.link }.sumOf { it.minutes } + plan.split.sumOf { it.second }
+        }
+        return open - pendingCover
+    }
+}

@@ -12,7 +12,7 @@ import de.chc.rechnung.data.CategoryValueType
  * concrete starting point rather than an empty form, not to be the "correct"
  * set of categories for every business.
  */
-suspend fun seedFirewoodCategories(db: AppDatabase) {
+suspend fun seedFirewoodCategories(db: AppDatabase, withDeliveryOption: Boolean = false) {
     val dao = db.attributeCategoryDao()
     val optionDao = db.attributeOptionDao()
 
@@ -25,6 +25,7 @@ suspend fun seedFirewoodCategories(db: AppDatabase) {
 
     addSelectCategory("Holzart", listOf("Buche", "Eiche", "Birke", "Esche", "Fichte/Kiefer"), sortOrder = 0)
     addSelectCategory("Trocknungsgrad", listOf("ofenfertig (trocken)", "lagernd (anhin)", "frisch (grün)"), sortOrder = 1)
-    addSelectCategory("Lieferart", listOf("Abholung", "Lieferung"), sortOrder = 2)
+    // 0.7.1: delivery is priced as its own line by distance (Lieferzonen); only old test setups still use the axis.
+    if (withDeliveryOption) addSelectCategory("Lieferart", listOf("Abholung", "Lieferung"), sortOrder = 2)
     dao.upsert(AttributeCategory(name = "Stücklänge", valueType = CategoryValueType.NUMBER, unit = "cm", sortOrder = 3))
 }
