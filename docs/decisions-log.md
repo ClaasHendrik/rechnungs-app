@@ -2299,3 +2299,20 @@ data, offers visible in the time overview with less weight, nothing entered twic
 - **Suggestion (not done, main session's code):** before typing, scroll the field into view and wait until it has the
   focus (`assertIsFocused` / `waitUntil` on `SemanticsProperties.Focused`), or retry a few times with `waitForIdle`
   in between. Request **Z6** in `docs/zeiten/requests-main.md`.
+
+## 2026-12-16 — Brand system "Drive-In" (v4.0) and website v22 in that style (Claas)
+
+- **Brand:** new brand system "Drive-In" in `brand/` (generator `brand/tools/`, guide + PDF + logos in
+  `brand/drive-in/`), built from Claas' retro diner style sheet, same structure as Nordlicht II. Nordlicht II stays
+  the brand of the **app** for now; nothing in `app/` changed. Moving the app over is a separate decision.
+- **CHC monogram:** two nested Cs facing each other (large outer C opens right, small Ketchup C inside opens left),
+  taken 1:1 from Claas' master monogram (16.12.); only the surround (Drive-In seal: pin-line, dotted ring, Mustard
+  star) is ours and may change. A back-to-back interlocking CC was rejected: too close to a well-known fashion trademark.
+- **Module colours (Drive-In):** Ketchup, Cherry, Sky, Tangerine, Seafoam, Palm, Mustard, Grape – mapped 1:1 from the
+  Nordlicht module colours of the website (coral, pink, sky, orange, mint, lime, mustard, purple). Module tiles use the
+  website's line glyphs (24 grid).
+- **Website:** `website/coors-software-drive-in/` = v21 (static output, from the other session of 16.12.) restyled:
+  new `site.css` tokens and styles, Titan One / Yellowtail / Roboto Condensed / Roboto Mono (SIL OFL, subset woff2),
+  Drive-In logos, favicons, and the 12 comic strips redrawn in the Drive-In style (Gemini, from Claas) under the same
+  file names and alt texts. Texts unchanged. Delivered as `CHC-KON-Website-coors-software-261216-v22.zip`.
+  `website/coors-software/` (older source with `build.py`) is untouched and now behind v21/v22.

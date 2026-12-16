@@ -2,6 +2,7 @@
 
 Text is converted to paths with fontTools, so the files need no fonts.
 """
+import html
 import math
 import os
 from fontTools.ttLib import TTFont
@@ -112,6 +113,7 @@ COND_B = Font("RobotoCondensed-Bold.ttf")
 
 def svg(w, h, body, vb=None, title=""):
     vb = vb or f"0 0 {w:g} {h:g}"
+    title = html.escape(title, quote=True)
     t = f"<title>{title}</title>" if title else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" width="{w:g}" height="{h:g}" '
             f'role="img" aria-label="{title}">{t}{body}</svg>')
@@ -168,17 +170,19 @@ def arc(cx, cy, rad, a1, a2):
 
 
 def chc_seal_body(dark=False):
-    """Round seal with two nested Cs that face each other: a large outer C opening right and a
-    small Ketchup C inside it opening left. Geometry taken 1:1 from Claas' reference monogram
-    (1024 px master, scaled to the 120 grid): rings r 48.9 / 41.8, C centre radii 27.6 / 14.3,
-    both strokes 7.2, openings +-37 deg (outer) and +-50 deg (inner)."""
+    """The CHC monogram: two nested Cs facing each other, a large outer C opening right and a small
+    Ketchup C inside it opening left. The two Cs are Claas' master monogram 1:1 (relative radii,
+    shared stroke width, openings +-37 deg / +-50 deg), only scaled as a pair. The surround is the
+    Drive-In seal (pin-line, dotted ring, Mustard star) and may change; the Cs may not."""
     disc, fg = (C["cream"], C["ink"]) if dark else (C["ink"], C["cream"])
-    sw = 7.2  # reference scaled so its 1024 px square maps onto the r58 disc
+    k = 1.1                       # pair scale; master: radii 27.6 / 14.3, stroke 7.2 on the r58 disc
+    sw = 7.2 * k
     b = f'<circle cx="60" cy="60" r="58" fill="{disc}"/>'
-    b += f'<circle cx="60" cy="60" r="48.9" fill="none" stroke="{fg}" stroke-width="3.2"/>'
-    b += f'<circle cx="60" cy="60" r="41.8" fill="none" stroke="{fg}" stroke-width="1.6"/>'
-    b += f'<path d="{arc(60, 60, 27.6, 37, 323)}" fill="none" stroke="{fg}" stroke-width="{sw}" stroke-linecap="round"/>'
-    b += f'<path d="{arc(60, 60, 14.3, 230, 130)}" fill="none" stroke="{C["red"]}" stroke-width="{sw}" stroke-linecap="round"/>'
+    b += f'<circle cx="60" cy="60" r="51" fill="none" stroke="{fg}" stroke-width="2.4"/>'
+    b += f'<circle cx="60" cy="60" r="46.5" fill="none" stroke="{fg}" stroke-width="1" stroke-dasharray="1.2 3.2"/>'
+    b += f'<path d="{arc(60, 60, 27.6 * k, 37, 323)}" fill="none" stroke="{fg}" stroke-width="{r(sw)}" stroke-linecap="round"/>'
+    b += f'<path d="{arc(60, 60, 14.3 * k, 230, 130)}" fill="none" stroke="{C["red"]}" stroke-width="{r(sw)}" stroke-linecap="round"/>'
+    b += star(60, 9.5, 4.6, C["mustard"])
     return b
 
 
@@ -249,6 +253,16 @@ def big_k(cx, base, size):
     b = f'<path d="{d}" transform="translate(3.2 3.2)" fill="{C["ink"]}" stroke="{C["ink"]}" stroke-width="6" stroke-linejoin="round"/>'
     b += f'<path d="{d}" fill="{C["ink"]}" stroke="{C["ink"]}" stroke-width="6" stroke-linejoin="round"/>'
     b += f'<path d="{d}" fill="{C["red"]}" stroke="{C["cream"]}" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/>'
+    return b
+
+
+def favicon_body():
+    """32 px and below: tile, frame and the K only (no checker floor, no stars)."""
+    b = f'<rect x="0" y="0" width="120" height="120" rx="28.8" fill="{C["ink"]}"/>'
+    b += f'<rect x="7" y="7" width="106" height="106" rx="22" fill="{C["red"]}"/>'
+    b += f'<rect x="17" y="17" width="86" height="86" rx="13" fill="{C["cream"]}" stroke="{C["ink"]}" stroke-width="3"/>'
+    d = TITAN.path("K", 60, 90, 74, "middle")
+    b += f'<path d="{d}" fill="{C["red"]}" stroke="{C["ink"]}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>'
     return b
 
 
@@ -479,6 +493,7 @@ def all_files():
             f[f"coors-{co}-endorsed-{t}"] = endorsed_lockup(co, dark)
             f[f"coors-{co}-mark-{t}"] = company_mark(co, dark)
     f["kontor-icon"] = kontor_icon()
+    f["kontor-favicon"] = svg(120, 120, favicon_body(), title="Kontor")
     for key, name, _, col, _ in MODULES:
         f[f"kontor-{key}-icon"] = module_icon(key, col, name)
     for co in COMPANY:
