@@ -2340,3 +2340,16 @@ data, offers visible in the time overview with less weight, nothing entered twic
 - **Open, waiting for Claas:** which styles go into the app; menu place (proposal: Betrieb › Darstellung, next to
   Schrift and Hell/Dunkel); scope (look only vs. also app icon); who builds it (proposal: hand-over to the
   main-app session after the menu rework, to avoid conflicts in `Theme.kt`). Nothing in `app/` changed.
+
+## 2026-12-16 — Style samples round 2: 7 more styles from Claas' poster sheets (Claas)
+
+- Same four screens, own PDF `brand/styles/Kontor-Style-Samples-2.pdf` (`python3 brand/tools/mockups_styles.py 2 && node brand/tools/render_styles.js 2`).
+- New: **Nordlicht Noir** (luxury spy-film mood: black, gold hairlines), **Arkana** (fantasy: star night, violet, gilded frames with
+  crystal gems), **Expedition** (1930s adventure: leather straps, stamps, wax seal).
+- Four posters were already the sources of round 1; their round-2 versions stay closer to the poster and are near-twins:
+  **Menhir** ↔ Dorfschmiede, **Ligne Claire** ↔ Klare Linie, **Schutzraum** ↔ Atomzeit, **Anstoß** ↔ Flutlicht. Recommendation: keep
+  one per pair.
+- Own names and artwork only; the posters quote films/games (Bond, Asterix, Tintin, Fallout, Indiana Jones, EA FIFA) — no
+  characters, logos, names or marks of those are used, and they must not be in anything shipped.
+- New fonts (all permissive): Cinzel, Cinzel Decorative, Jost, Alfa Slab One, Lilita One, Patrick Hand, Passion One, Exo 2,
+  Alegreya Sans (OFL); Special Elite, Luckiest Guy (Apache 2.0).
