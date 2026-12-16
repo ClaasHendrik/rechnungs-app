@@ -70,3 +70,4 @@ deliverables/
 # Steven's real customer list - never in git (C1, 10.12.2026). The "loechner" flavor that used it was removed
 # 13.12.2026; the entry stays as a safety net.
 app/src/loechner/assets/preset/kunden.csv
+__pycache__/
