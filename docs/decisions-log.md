@@ -2317,3 +2317,10 @@ data, offers visible in the time overview with less weight, nothing entered twic
   Drive-In logos, favicons, and the 12 comic strips redrawn in the Drive-In style (Gemini, from Claas) under the same
   file names and alt texts. Texts unchanged. Delivered as `CHC-KON-Website-coors-software-261216-v22.zip`.
   `website/coors-software/` (older source with `build.py`) is untouched and now behind v21/v22.
+
+## 2026-12-16 — Drive-In app screens: style test only (Claas)
+
+- Ten phone screens of the app drawn in Drive-In (Start, Rechnungen, Rechnung, Neue Rechnung, Kunden, Kunde,
+  Angebot, Zahlungen, E-Rechnung, Zeiten & Projekte), light and dark, TEST data only. Source
+  `brand/tools/mockups.py` + `render_mockups.js`; output `brand/drive-in/mockups/` (PDF, PNGs). Also on a design
+  canvas for Claas. **Style test only** – the website v22 and these screens test the look; the app stays on Nordlicht II.
