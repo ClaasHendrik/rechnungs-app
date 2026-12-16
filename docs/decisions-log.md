@@ -2304,7 +2304,8 @@ data, offers visible in the time overview with less weight, nothing entered twic
 
 - **Brand:** new brand system "Drive-In" in `brand/` (generator `brand/tools/`, guide + PDF + logos in
   `brand/drive-in/`), built from Claas' retro diner style sheet, same structure as Nordlicht II. Nordlicht II stays
-  the brand of the **app** for now; nothing in `app/` changed. Moving the app over is a separate decision.
+  the brand of the **app**; nothing in `app/` changed. Claas decided (16.12.): the app stays on Nordlicht II,
+  no migration to Drive-In for now. Drive-In applies to the website and brand material.
 - **CHC monogram:** two nested Cs facing each other (large outer C opens right, small Ketchup C inside opens left),
   taken 1:1 from Claas' master monogram (16.12.); only the surround (Drive-In seal: pin-line, dotted ring, Mustard
   star) is ours and may change. A back-to-back interlocking CC was rejected: too close to a well-known fashion trademark.
