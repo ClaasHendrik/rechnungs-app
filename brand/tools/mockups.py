@@ -18,7 +18,7 @@ FONTS = [("Titan One", 400, "titan-one-400"), ("Yellowtail", 400, "yellowtail-40
 
 # ------------------------------------------------------------------ phone CSS (shared by canvas and PDF)
 PHONE_CSS = """
-.ph{--bg:#F6EEDC;--raised:#FFFBF2;--sunk:#EFE4CC;--ink:#22282B;--mut:#5E605C;--sub:#6B6A63;--line:#DCCFB3;--ls:#22282B;--acc:#C8312B;--link:#A3241F;--onacc:#F6EEDC;--sh:#22282B;--ok:#2E7045;--warn:#8A5A0E;--bar:#22282B;--chk:#EADFC6;--on:#22282B;--onink:#F6EEDC;width:390px;height:844px;background:var(--bg);color:var(--ink);font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-size:16px;line-height:1.35;display:flex;flex-direction:column;overflow:hidden;position:relative;box-sizing:border-box}
+.ph{--bg:#F6EEDC;--raised:#FFFBF2;--sunk:#EFE4CC;--ink:#22282B;--mut:#5E605C;--sub:#6B6A63;--line:#DCCFB3;--ls:#22282B;--acc:#C8312B;--link:#A3241F;--onacc:#F6EEDC;--sh:#22282B;--ok:#2E7045;--warn:#8A5A0E;--bar:#22282B;--chk:#EADFC6;--on:#22282B;--onink:#F6EEDC;--zeit:#8467B0;--greet:#C8312B;--odb:#22282B;--tsub:#BDB6A6;width:390px;height:844px;background:var(--bg);color:var(--ink);font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-size:16px;line-height:1.35;display:flex;flex-direction:column;overflow:hidden;position:relative;box-sizing:border-box}
 .ph.dark{--bg:#22282B;--raised:#2D3438;--sunk:#1A1F21;--ink:#F6EEDC;--mut:#BDB6A6;--sub:#A39D90;--line:#3A4246;--ls:#BDB6A6;--acc:#F0806F;--link:#F0806F;--onacc:#22282B;--sh:#0C0F10;--ok:#7CC79A;--warn:#EDB443;--bar:#1A1F21;--chk:#2D3438;--on:#F6EEDC;--onink:#22282B}
 .ph *{box-sizing:border-box}.ph svg{flex:none}.ph p{margin:0}.ph h1,.ph h2,.ph h3{margin:0;font-weight:400}
 .bar{background:var(--bar);color:#F6EEDC;padding:12px 14px;min-height:64px;border-bottom:4px solid #EDB443;box-shadow:0 4px 0 #C8312B;display:flex;align-items:center;gap:10px;margin-bottom:4px;flex:none}
@@ -60,7 +60,7 @@ PHONE_CSS = """
 .kpi .card{padding:12px;display:flex;flex-direction:column;gap:2px}
 .big{font-family:'Roboto Mono',monospace;font-weight:500;font-size:21px}
 .hb{height:14px;border-radius:7px;border:2px solid var(--ls);background:var(--sunk);overflow:hidden}
-.hb i{display:block;height:100%;background:#8467B0}
+.hb i{display:block;height:100%;background:var(--zeit)}
 .seg{display:flex;border:2px solid var(--ls);border-radius:10px;overflow:hidden}
 .seg span{flex:1;text-align:center;padding:10px 4px;font-weight:700;font-size:14px;border-left:2px solid var(--ls)}
 .seg span:first-child{border-left:0}.seg span.on{background:var(--on);color:var(--onink)}
@@ -69,7 +69,7 @@ PHONE_CSS = """
 .rad{width:22px;height:22px;border-radius:50%;border:2px solid var(--ls);flex:none;margin-top:1px;display:grid;place-items:center}
 .opt.on .rad::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
 .note{font-size:13px;color:var(--mut);border:2px dashed var(--line);border-radius:10px;padding:10px 12px}
-.timer{background:#22282B;color:#F6EEDC;border:2px solid #22282B;border-radius:14px;box-shadow:4px 4px 0 #8467B0;padding:14px;display:flex;align-items:center;gap:12px}
+.timer{background:#22282B;color:#F6EEDC;border:2px solid #22282B;border-radius:14px;box-shadow:4px 4px 0 var(--zeit);padding:14px;display:flex;align-items:center;gap:12px}
 .ph.dark .timer{background:#1A1F21;border-color:#BDB6A6}
 """
 
@@ -134,10 +134,10 @@ def st(kind, text):
 # ------------------------------------------------------------------ the ten screens
 def s_start():
     return bar("Kontor", back=False, right=("search", "bell")) + f"""<main class="cnt">
-<div><p class="ye" style="color:#C8312B;font-size:26px">Guten Morgen!</p><h2 class="h2" style="font-size:24px;margin-top:2px">TEST Holzhandel Muster</h2></div>
+<div><p class="ye greet" style="color:var(--greet);font-size:26px">Guten Morgen!</p><h2 class="h2" style="font-size:24px;margin-top:2px">TEST Holzhandel Muster</h2></div>
 <div class="kpi">
 <div class="card"><span class="lbl">Offen</span><span class="big">1.482,50 €</span><span class="sub">3 Rechnungen</span></div>
-<div class="card" style="background:var(--acc);color:var(--onacc);border-color:#22282B"><span class="lbl" style="color:inherit">Überfällig</span><span class="big">368,00 €</span><span style="font-size:13px">1 Rechnung · seit 9 Tagen</span></div>
+<div class="card odc" style="background:var(--acc);color:var(--onacc);border-color:var(--odb)"><span class="lbl" style="color:inherit">Überfällig</span><span class="big">368,00 €</span><span style="font-size:13px">1 Rechnung · seit 9 Tagen</span></div>
 <div class="card"><span class="lbl">Bezahlt im Dezember</span><span class="big">4.210,00 €</span><span class="sub">11 Rechnungen</span></div>
 <div class="card"><span class="lbl">Angebote offen</span><span class="big">2</span><span class="sub">gültig bis 31.12.</span></div>
 </div>
@@ -279,16 +279,16 @@ def s_zeiten():
     entries = [("Mo 14.12.", "Holz spalten, Polter 3", "3:30"), ("Di 15.12.", "Anlieferung Hotel, 1. Fahrt", "2:15"), ("Mi 16.12.", "Anlieferung Hotel, 2. Fahrt", "2:00")]
     rows = "".join(f'<div class="row"><div class="grow"><p class="nm" style="font-size:15px">{t}</p><p class="sub m" style="font-size:12px">{d}</p></div><p class="amt">{h} Std.</p></div>' for d, t, h in entries)
     return bar("Zeiten & Projekte", back=False, right=("more",)) + f"""<main class="cnt" style="gap:12px">
-<div class="timer"><a class="ib" href="#" aria-label="Stoppen" style="background:#8467B0;border:2px solid #F6EEDC;color:#F6EEDC">{ic("stop", 22)}</a>
-<div class="grow"><p style="font-size:13px;color:#BDB6A6">Läuft seit 08:12 · Wintervorrat Hotel</p><p class="m" style="font-size:30px;line-height:1.1">1:47:12</p></div></div>
-<div class="card" style="display:flex;flex-direction:column;gap:10px;box-shadow:4px 4px 0 #8467B0">
-<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="lbl" style="color:#8467B0">Projekt</span><h2 class="h2" style="font-size:19px">Wintervorrat Hotel</h2><p class="sub">TEST Hotel Seeblick · Auftrag AU-2026-018</p></div>{st("wa", "Läuft")}</div>
+<div class="timer"><a class="ib" href="#" aria-label="Stoppen" style="background:var(--zeit);border:2px solid #F6EEDC;color:#F6EEDC">{ic("stop", 22)}</a>
+<div class="grow"><p style="font-size:13px;color:var(--tsub)">Läuft seit 08:12 · Wintervorrat Hotel</p><p class="m" style="font-size:30px;line-height:1.1">1:47:12</p></div></div>
+<div class="card" style="display:flex;flex-direction:column;gap:10px;box-shadow:4px 4px 0 var(--zeit)">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="lbl" style="color:var(--zeit)">Projekt</span><h2 class="h2" style="font-size:19px">Wintervorrat Hotel</h2><p class="sub">TEST Hotel Seeblick · Auftrag AU-2026-018</p></div>{st("wa", "Läuft")}</div>
 <div class="hb"><i style="width:65%"></i></div>
 <div style="display:flex;justify-content:space-between" class="sub"><span><span class="m" style="color:var(--ink)">7:45</span> von 12:00 Std. laut Auftrag</span><span>65 %</span></div></div>
 <span class="lbl">Diese Woche</span>
 <div class="card" style="padding:2px 14px">{rows}</div>
 <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px"><div><p style="font-weight:700">Offen zum Abrechnen</p><p class="sub">über alle Projekte</p></div><p class="amt" style="font-size:18px">11:15 Std.</p></div>
-</main><a class="fab" href="#" aria-label="Zeit erfassen" style="box-shadow:4px 4px 0 #8467B0">{ic("play", 26, 2.4)}</a>""" + nav("mehr")
+</main><a class="fab" href="#" aria-label="Zeit erfassen" style="box-shadow:4px 4px 0 var(--zeit)">{ic("play", 26, 2.4)}</a>""" + nav("mehr")
 
 
 SCREENS = [

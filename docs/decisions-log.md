@@ -2324,3 +2324,19 @@ data, offers visible in the time overview with less weight, nothing entered twic
   Angebot, Zahlungen, E-Rechnung, Zeiten & Projekte), light and dark, TEST data only. Source
   `brand/tools/mockups.py` + `render_mockups.js`; output `brand/drive-in/mockups/` (PDF, PNGs). Also on a design
   canvas for Claas. **Style test only** – the website v22 and these screens test the look; the app stays on Nordlicht II.
+
+## 2026-12-16 — Style samples for an in-app style setting: 7 further styles (Claas)
+
+- Claas wants several UI styles in the app as a **hidden setting deep in the menu** (selling point, must not
+  complicate the app). Nordlicht II stays the default; Drive-In is one style. Seven further styles from his
+  brand-system PDFs were mocked up with four screens each (Start, Rechnungen, Neue Rechnung, Zeiten & Projekte):
+  Acid Rave, Neon Nights, Werk 17, Atomzeit, Klare Linie, Dorfschmiede, Flutlicht.
+- Files: `brand/styles/` (PDF `Kontor-Style-Samples.pdf`, 28 PNGs, fonts), generator
+  `brand/tools/mockups_styles.py` + `render_styles.js`. Same screens and components in every style; only
+  colours, fonts, corners, lines and decoration change — the scope a style setting would have.
+- All fonts are Google Fonts under OFL (permissive, allowed). The TTFs here are full files for mock-ups only;
+  for the app they would be subset (~0.1–0.3 MB per style).
+- No third-party marks: the FIFA and Half-Life posters only informed mood (Flutlicht, Werk 17).
+- **Open, waiting for Claas:** which styles go into the app; menu place (proposal: Betrieb › Darstellung, next to
+  Schrift and Hell/Dunkel); scope (look only vs. also app icon); who builds it (proposal: hand-over to the
+  main-app session after the menu rework, to avoid conflicts in `Theme.kt`). Nothing in `app/` changed.
