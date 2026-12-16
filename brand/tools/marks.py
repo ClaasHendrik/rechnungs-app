@@ -23,6 +23,10 @@ C = dict(
     palm="#3E8657",       # Palm
     palm_light="#7CC79A",  # Palm light
     seafoam="#6DBAB1",    # Seafoam
+    cherry="#E7849E",     # Cherry (milkshake pink)
+    sky="#6FA8DC",        # Sky
+    tangerine="#E8833A",  # Tangerine
+    grape="#8467B0",      # Grape
     slate="#5E605C",      # Slate
     dust="#BDB6A6",       # Dust
     check="#EADFC6",      # Checker
@@ -164,13 +168,17 @@ def arc(cx, cy, rad, a1, a2):
 
 
 def chc_seal_body(dark=False):
+    """Round seal with two nested Cs that face each other: a large outer C opening right and a
+    small Ketchup C inside it opening left. Geometry taken 1:1 from Claas' reference monogram
+    (1024 px master, scaled to the 120 grid): rings r 48.9 / 41.8, C centre radii 27.6 / 14.3,
+    both strokes 7.2, openings +-37 deg (outer) and +-50 deg (inner)."""
     disc, fg = (C["cream"], C["ink"]) if dark else (C["ink"], C["cream"])
+    sw = 7.2  # reference scaled so its 1024 px square maps onto the r58 disc
     b = f'<circle cx="60" cy="60" r="58" fill="{disc}"/>'
-    b += f'<circle cx="60" cy="60" r="51" fill="none" stroke="{fg}" stroke-width="2.4"/>'
-    b += f'<circle cx="60" cy="60" r="46.5" fill="none" stroke="{fg}" stroke-width="1" stroke-dasharray="1.2 3.2"/>'
-    b += f'<path d="{arc(60, 60, 32, 42, 318)}" fill="none" stroke="{fg}" stroke-width="11" stroke-linecap="round"/>'
-    b += f'<path d="{arc(60, 60, 15.5, 52, 308)}" fill="none" stroke="{C["red"]}" stroke-width="9" stroke-linecap="round"/>'
-    b += star(60, 9.5, 4.6, C["mustard"])
+    b += f'<circle cx="60" cy="60" r="48.9" fill="none" stroke="{fg}" stroke-width="3.2"/>'
+    b += f'<circle cx="60" cy="60" r="41.8" fill="none" stroke="{fg}" stroke-width="1.6"/>'
+    b += f'<path d="{arc(60, 60, 27.6, 37, 323)}" fill="none" stroke="{fg}" stroke-width="{sw}" stroke-linecap="round"/>'
+    b += f'<path d="{arc(60, 60, 14.3, 230, 130)}" fill="none" stroke="{C["red"]}" stroke-width="{sw}" stroke-linecap="round"/>'
     return b
 
 
@@ -205,12 +213,25 @@ def company_mark(co, dark=False):
 
 # ---------------------------------------------------------------- Kontor tile (tile = product)
 MODULES = [
-    # key, name, colour name, colour
-    ("rechnungen", "Rechnungen", "Ketchup", C["red"]),
-    ("kunden", "Kunden", "Palm", C["palm"]),
-    ("lager", "Lager", "Mustard", C["mustard"]),
-    ("zeiten", "Zeiten", "Seafoam", C["seafoam"]),
+    # key (file name on the website), name, colour name, colour, part of the app at launch?
+    ("kunden-rechnungen", "Kunden & Rechnungen", "Ketchup", C["red"], True),
+    ("e-rechnung", "E-Rechnung", "Ketchup", C["red"], True),
+    ("angebote", "Angebote", "Cherry", C["cherry"], True),
+    ("auftraege-lieferscheine", "Aufträge & Lieferscheine", "Sky", C["sky"], True),
+    ("belege-steuerexport", "Belege, Ausgaben & Steuerexport", "Tangerine", C["tangerine"], True),
+    ("wiederkehrende-rechnungen", "Wiederkehrende Rechnungen", "Ketchup", C["red"], True),
+    ("mahnwesen-zahlungsabgleich", "Zahlungen & Erinnerungen", "Tangerine", C["tangerine"], True),
+    ("branchenpakete", "Branchenpakete", "Seafoam", C["seafoam"], True),
+    ("desktop-begleiter", "Desktop-Begleiter", "Palm", C["palm"], True),
+    ("einkauf-lieferanten", "Einkauf & Bezugsquellen", "Mustard", C["mustard"], False),
+    ("zeiterfassung", "Zeiterfassung", "Grape", C["grape"], False),
+    ("bankabgleich", "Bankabgleich", "Tangerine", C["tangerine"], False),
+    ("baustellendoku", "Projekt- & Baustellendoku", "Sky", C["sky"], False),
+    ("kontakte-crm", "Kontakte & Kundennotizen", "Cherry", C["cherry"], False),
+    ("lager-bestand", "Lager & Bestand", "Mustard", C["mustard"], False),
+    ("team-sync", "Team & Sync", "Grape", C["grape"], False),
 ]
+GLYPHS = __import__("json").load(open(os.path.join(HERE, "module_glyphs.json")))
 
 
 def tile_frame(frame_col, uid):
@@ -306,7 +327,13 @@ SYMBOLS = dict(rechnungen=sym_rechnungen, kunden=sym_kunden, lager=sym_lager, ze
 
 
 def module_tile_body(key, col):
-    return tile_frame(col, key) + SYMBOLS[key]()
+    """Module tile: frame in the module colour, the module's line symbol in Asphalt on the Cream panel."""
+    if key in GLYPHS:
+        sym = (f'<g transform="translate(30 27) scale(2.5)" fill="none" stroke="{C["ink"]}" stroke-width="2.3" '
+               f'stroke-linecap="round" stroke-linejoin="round">{GLYPHS[key]}</g>')
+    else:
+        sym = SYMBOLS[key]()
+    return tile_frame(col, key) + sym
 
 
 def kontor_icon():
@@ -452,7 +479,7 @@ def all_files():
             f[f"coors-{co}-endorsed-{t}"] = endorsed_lockup(co, dark)
             f[f"coors-{co}-mark-{t}"] = company_mark(co, dark)
     f["kontor-icon"] = kontor_icon()
-    for key, name, _, col in MODULES:
+    for key, name, _, col, _ in MODULES:
         f[f"kontor-{key}-icon"] = module_icon(key, col, name)
     for co in COMPANY:
         f[f"coors-{co}-icon"] = company_icon(co)

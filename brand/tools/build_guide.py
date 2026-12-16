@@ -105,7 +105,7 @@ pages.append(page(f"""
 arch = [
     ("chc-solutions-lockup-light", "CHC Solutions", "chc-solutions.com",
      "Group / holding. Owner of the Coors companies; contracts across both, legal footer, investor and bank contact.",
-     "Round seal with CC monogram", "Ketchup inner C, Mustard star"),
+     "Round seal with CC monogram", "Ketchup inner C facing the outer C"),
     ("coors-software-lockup-light", "Coors Software", "coors-software.com",
      "Develops, sells and supports Kontor and future products.", "Enamel plate around cs", "Ketchup bar and script"),
     ("coors-advisory-lockup-light", "Coors Advisory", "coors-advisory.com",
@@ -197,9 +197,9 @@ SW = [
     ("Ketchup", C["red"], "Pantone 7626 C (approx.)", "Coors Software, Kontor, the CHC inner C. Bars, buttons (Cream text), stripes, headlines. Passes AA on Cream (4.6:1)."),
     ("Ketchup deep", C["red_deep"], "Pantone 7621 C (approx.)", "Small text and links on light grounds; script descriptor of Coors Software; errors."),
     ("Ketchup light", C["red_light"], "Screen only — use Ketchup in print", "Ketchup on Asphalt: links, bars, focus, script on dark. Screen only."),
-    ("Mustard", C["mustard"], "Pantone 142 C (approx.)", "Neon arrow, banner tails, stars, rivets, pinstripes. Kontor module “Lager”. Graphic only on Cream — never text."),
-    ("Palm", C["palm"], "Pantone 7741 C (approx.)", "Coors Advisory. Bars, palms, Kontor module “Kunden”. Text only from 24 px on Cream (3.8:1)."),
-    ("Seafoam", C["seafoam"], "Pantone 7472 C (approx.)", "Kontor module “Zeiten”; charts and topic coding. Graphic only on Cream."),
+    ("Mustard", C["mustard"], "Pantone 142 C (approx.)", "Neon arrow, banner tails, stars, rivets, pinstripes. Modules Einkauf, Lager. Graphic only on Cream — never text."),
+    ("Palm", C["palm"], "Pantone 7741 C (approx.)", "Coors Advisory. Bars, palms, module Desktop-Begleiter. Text only from 24 px on Cream (3.8:1)."),
+    ("Seafoam", C["seafoam"], "Pantone 7472 C (approx.)", "Module Branchenpakete; charts and topic coding. Graphic only on Cream."),
     ("Slate", C["slate"], "Pantone Cool Gray 11 C (approx.)", "Secondary text, descriptor lines, captions on light."),
     ("Dust", C["dust"], "Match from a swatch book", "Secondary text and descriptor lines on Asphalt."),
     ("Checker", C["check"], "Tint — 30 % Mustard + 10 % Asphalt", "Checkerboard floors, sunken areas, table stripes."),
@@ -219,6 +219,10 @@ def swatch(n, h, p, use):
 pages.append(page(head("03", "Colour", "Asphalt and Cream carry the identity; Ketchup and Palm say which company; Mustard is the neon. Click any value to copy it. Pantone references are approximations — confirm against a physical swatch before ordering print.")
                   + '<div class="g3 sws">' + "".join(swatch(*s) for s in SW[:6]) + '</div>', label="Colour"))
 
+
+# module colours (screen only, graphic use: tile frames, chips, bars)
+modstrip = '<h2>Module colours</h2><p class="sub">Screen colours for tile frames, chips and bars only — never text. Tile frames in Ketchup, Cherry, Sky, Tangerine, Seafoam, Palm, Mustard, Grape.</p><div class="mstrip">' + "".join(
+    f'<span style="background:{h};color:{C["ink"] if lum(h) > 0.25 else C["cream"]}"><b>{n}</b>{h}</span>' for n, h in [("Ketchup", C["red"]), ("Cherry", C["cherry"]), ("Sky", C["sky"]), ("Tangerine", C["tangerine"]), ("Seafoam", C["seafoam"]), ("Palm", C["palm"]), ("Mustard", C["mustard"]), ("Grape", C["grape"])]) + '</div>'
 
 # proportion + contrast
 prop = (f'<div class="prop"><span style="flex:62;background:{C["cream"]}">Cream 62 %</span>'
@@ -241,7 +245,7 @@ def ctile(n, fg, bg):
 
 
 pages.append(page('<h2 class="top">Contrast</h2><p class="sub">Text needs 4.5:1 (AA). 3:1 is enough for text from 24 px and for icons, bars and borders. Ratios computed from the hex values.</p>'
-                  + '<div class="g5">' + "".join(ctile(*p) for p in pairs_l) + "".join(ctile(*p) for p in pairs_d) + '</div>',
+                  + '<div class="g5">' + "".join(ctile(*p) for p in pairs_l) + "".join(ctile(*p) for p in pairs_d) + '</div>' + modstrip,
                   label="Colour"))
 
 # UI tokens
@@ -341,7 +345,7 @@ slide_content = f"""<div class="sl-c"><div class="checks sl-ck"></div><span clas
 <div class="sl-opts"><span>Tablet &amp; Smartphone</span><span>Am Schreibtisch</span><span class="on">Auch offline</span></div>
 <div class="sl-f"><span>Kontor · Rechnungen 2</span><b>Intern · Entwurf</b>{inline("coors-software-lockup-light")}</div></div>"""
 nav = "".join(
-    f'<li class="{"on" if k == "rechnungen" else ""}" style="--m:{col}">{inline(f"kontor-{k}-icon")}{n}</li>' for k, n, _, col in MODULES)
+    f'<li class="{"on" if k == "kunden-rechnungen" else ""}" style="--m:{col}">{inline(f"kontor-{k}-icon")}{n}</li>' for k, n, _, col, live in MODULES[:5])
 ui = f"""<div class="ui"><div class="ui-top">{inline("kontor-lockup-dark")}<span>Bäckerei Lind &amp; Co. · Dezember</span></div>
 <div class="ui-b"><ul class="ui-nav">{nav}</ul><div class="ui-main"><div class="ui-h"><h4>Rechnungen</h4><span class="star">{marks.svg(18, 18, marks.star(9, 9, 9, C["mustard"]))} 2 offen</span></div>
 <table><tr><td class="m">RE-2026-0481</td><td>Bäckerei Lind</td><td class="n">1.284,50 €</td><td><span class="st ok">Bezahlt</span></td></tr>
@@ -353,22 +357,22 @@ pages.append(page(f'<h2 class="top">Presentations</h2><div class="g2 slides">{sl
 
 # 06 Kontor and modules ---------------------------------------------------------------
 fam = f'<div class="fam"><div>{inline("kontor-icon")}<b>Kontor</b><small>Platform · all colours</small></div>' + "".join(
-    f'<div>{inline(f"kontor-{k}-icon")}<b>{n}</b><small>{cn}</small></div>' for k, n, cn, _ in MODULES) + "</div>"
+    f'<div{"" if live else ' class="later"'}>{inline(f"kontor-{k}-icon")}<b>{n}</b><small>{cn}{"" if live else " · später"}</small></div>' for k, n, cn, _, live in MODULES) + "</div>"
 pages.append(page(head("06", "Kontor and its modules") + '<div class="g2">'
                   + logo_card("kontor-lockup-light", "Kontor compact — on light", h=92)
                   + logo_card("kontor-lockup-dark", "Kontor compact — on dark", True, h=92)
                   + '</div><h2>The app family</h2>' + fam, label="Kontor"))
-files = "".join(logo_card(n, t, h=58) for n, t in [("kontor-icon", "Kontor icon")] + [(f"kontor-{k}-icon", f"{n} icon") for k, n, _, _ in MODULES])
+files = "".join(logo_card(n, t, h=58) for n, t in [("kontor-icon", "Kontor icon")] + [(f"kontor-{k}-icon", f"{n} icon") for k, n, _, _, _ in MODULES[:9]])
 sizes = "".join(f'<div><svg viewBox="0 0 120 120" style="width:{s}px;height:{s}px">{marks.kontor_tile_body("s" + str(s))}</svg><small>{s} px</small></div>' for s in (128, 64, 48, 32, 16))
 pages.append(page(f'<h2 class="top">Icon files</h2><div class="g5">{files}</div><div class="sizes">{sizes}</div>' + notes([
     ("Icon", "Asphalt tile (24 % corners), Ketchup frame, Cream panel with a checker floor, a three-layer K and four stars — one per module colour, clockwise from top right: Ketchup, Palm, Mustard, Seafoam. The platform visibly contains its modules."),
-    ("Modules", "Each module gets the same tile with its frame in the module colour and its own symbol: Rechnungen Ketchup (scroll and quill), Kunden Palm (two guests), Lager Mustard (delivery van), Zeiten Seafoam (diner clock)."),
+    ("Modules", "Each module gets the same tile with its frame in the module colour and its own line symbol in Asphalt. The symbols are the website’s module glyphs (24 grid), drawn at 2.3 px on the tile. All 16 files are in logos/; the grid above shows the modules available at launch."),
     ("At 32 px and below", "Drop the checker floor and the stars; keep tile, frame and symbol. A 16 px favicon is the frame and the K only."),
     ("Lockup", "Tile + “Kontor” in Titan One + “by Coors Software” in Yellowtail. Drop the endorsement inside the app; keep it on the website, in app stores and in sales material."),
 ]), label="Kontor"))
 next_mod = marks.module_icon("auftraege", C["mustard"], "Aufträge").replace("<svg ", '<svg style="width:96px;height:96px" ', 1)
 pages.append(page('<h2 class="top">Adding a module</h2>'
-                  f'<div class="addm">{next_mod}<div><b>Example: Aufträge</b><p>Hammer and folding rule, from the style sample. A new module takes the next colour from the extended palette and a simple, recognisable object drawn in the same line weight (3 px at 120 px), with Asphalt outlines and one Ketchup or Mustard detail. Keep the family to six colours at most; beyond that, modules share a colour and are told apart by symbol.</p></div></div>'
+                  f'<div class="addm">{next_mod}<div><b>Example: Aufträge</b><p>Hammer and folding rule, from the style sample — the illustrated variant for posters and the van. In the app and on the website a module uses a line glyph on the 24 grid. Module colours come from eight: Ketchup (invoicing), Cherry (offers, contacts), Sky (orders, site documentation), Tangerine (receipts, payments, bank), Seafoam (industry packs), Palm (desktop), Mustard (purchasing, stock), Grape (time, team). Related modules share a colour and are told apart by symbol.</p></div></div>'
                   + notes([("In the app", "Both themes are built from the UI tokens. One primary action per view in accent-fill with Cream text. The active module shows its colour as a 4 px bar on the left of the navigation item."),
                            ("In the store", "Screenshots on Cream with the racing stripe across the top third; headline in Titan One, one sentence in Roboto Condensed. No device mock-ups at angles.")]),
                   label="Kontor"))
@@ -377,7 +381,7 @@ pages.append(page('<h2 class="top">Adding a module</h2>'
 pages.append(page(head("07", "The CHC seal") + '<div class="seal">'
                   f'<div class="art lt">{inline("chc-solutions-mark-light")}</div><div class="art dk">{inline("chc-solutions-mark-dark")}</div>'
                   f'<div class="art lt wide">{inline("chc-solutions-lockup-light")}</div></div>'
-                  + notes([("The CHC mark", "Two interlocking Cs in a round seal with a pin-line, a dotted inner ring and one Mustard star at twelve o’clock. Asphalt disc with Cream outer C on light; Cream disc with Asphalt outer C on dark. The inner C is Ketchup in both."),
+                  + notes([("The CHC mark", "Two nested Cs facing each other inside a double ring: the large outer C opens right, the small Ketchup C inside it opens left. Both Cs share one stroke width; the outer ring is twice as heavy as the inner one. Asphalt disc with Cream outer C and rings on light; Cream disc with Asphalt on dark. The inner C is Ketchup in both. Proportions follow the master monogram exactly — never redraw them."),
                            ("Seal and signature", "As the group mark it works as a seal: on contracts and offers next to the signature, on certificates, as a blind emboss on business cards and folders."),
                            ("Profile picture", "For online accounts use the supplied profile file: the seal fills the square, so platforms that crop to a circle show it cleanly."),
                            ("Not for", "Product UIs, Coors company headers, app icons of Coors companies, merchandise with the mascot.")]),
