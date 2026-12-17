@@ -198,8 +198,8 @@ internal fun RechnungAppRoot() {
         title = { androidx.compose.material3.Text("Wiederkehrende Rechnungen") },
         text = {
             androidx.compose.material3.Text(
-                (if (recurringCreated == 1) "1 Entwurf wurde" else "$recurringCreated Entwürfe wurden") +
-                    " erstellt. Bitte prüfen und abschließen – es wurde noch nichts verschickt."
+                (if (recurringCreated == 1) "1 Rechnung zum Prüfen wurde" else "$recurringCreated Rechnungen zum Prüfen wurden") +
+                    " angelegt. Bitte ansehen und abschließen – es wurde noch nichts verschickt."
             )
         },
         confirmButton = {

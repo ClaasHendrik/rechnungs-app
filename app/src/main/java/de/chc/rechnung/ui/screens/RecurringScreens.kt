@@ -239,7 +239,8 @@ private suspend fun pastDueText(app: de.chc.rechnung.RechnungApp, plan: Recurrin
  * address and all positions are copied; the app then creates a draft at the end of every period.
  */
 @Composable
-fun RecurringSetupDialog(invoiceId: Long, onDismiss: () -> Unit, onCreated: (String) -> Unit) {
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+fun RecurringSetupPage(invoiceId: Long, onDismiss: () -> Unit, onCreated: (String) -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     var form by remember { mutableStateOf<PlanForm?>(null) }
@@ -260,33 +261,42 @@ fun RecurringSetupDialog(invoiceId: Long, onDismiss: () -> Unit, onCreated: (Str
             val first = RecurringInvoices.nextBilledPeriod(f.asPlan())
             saving = false
             onCreated(
-                "Eingerichtet: ${f.name.trim()}." + (first?.let { (s, e) -> " Erster Entwurf am ${maxOf(e, LocalDate.now()).format(dayFmt)} (${RecurringInvoices.periodLabel(s, e)})." } ?: "")
+                "Eingerichtet: ${f.name.trim()}." + (first?.let { (s, e) -> " Erste Rechnung zum Prüfen am ${maxOf(e, LocalDate.now()).format(dayFmt)} (${RecurringInvoices.periodLabel(s, e)})." } ?: "")
             )
         }
     }
-    AlertDialog(
-        onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text("Als wiederkehrend einrichten") },
-        text = {
-            val f = form
-            if (f == null) CircularProgressIndicator()
-            else Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Gap.s)) {
-                Text(
-                    "Kunde, Positionen, Preise und Zahlungsart werden übernommen. Am Ende jedes Zeitraums legt die App " +
-                        "einen Entwurf an – Sie prüfen ihn und schließen ihn ab. Es geht nichts von allein hinaus.",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                PlanFields(f) { form = it }
+    // 743 (interface rule 10, Claas 17.12.2026): about ten inputs – a page, not a dialog. Back arrow, the bottom
+    // bar stays visible; on a tablet it fills the detail pane next to the list.
+    androidx.activity.compose.BackHandler(enabled = !saving) { onDismiss() }
+    androidx.compose.material3.Scaffold(topBar = {
+        androidx.compose.material3.TopAppBar(
+            title = { Text("Wiederkehrend einrichten") },
+            navigationIcon = {
+                de.chc.rechnung.ui.components.IconButton(onClick = { if (!saving) onDismiss() }) {
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                }
             }
-        },
-        confirmButton = {
-            TextButton(enabled = form?.valid == true && !saving, onClick = {
-                val f = form ?: return@TextButton
-                scope.launch { pastDue = pastDueText(app, f.asPlan(), customerId); if (pastDue == null) create(f) }
-            }) { Text("Einrichten") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !saving) { Text("Abbrechen") } }
-    )
+        )
+    }) { padding ->
+        val f = form
+        if (f == null) CircularProgressIndicator(Modifier.padding(padding).padding(16.dp))
+        else Column(
+            Modifier.padding(padding).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Gap.s)
+        ) {
+            Text(
+                "Kunde, Positionen, Preise und Zahlungsart werden übernommen. Am Ende jedes Zeitraums legt die App " +
+                    "eine Rechnung zum Prüfen an – Sie sehen sie an und schließen sie ab. Es geht nichts von allein hinaus.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            PlanFields(f) { form = it }
+            de.chc.rechnung.ui.components.Button(
+                enabled = f.valid && !saving,
+                onClick = { scope.launch { pastDue = pastDueText(app, f.asPlan(), customerId); if (pastDue == null) create(f) } },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Einrichten") }
+        }
+    }
     pastDue?.let { text ->
         PastDueDialog(text, onChange = { pastDue = null }, onConfirm = { pastDue = null; form?.let { create(it) } })
     }
@@ -341,7 +351,7 @@ fun RecurringListScreen(onBack: () -> Unit, onOpenPlan: (Long) -> Unit, onOpenDr
                             Text(names[inv.customerId] ?: "–", fontWeight = FontWeight.Bold)
                             val s = inv.performanceDate; val e = inv.performanceEndDate
                             Text(
-                                "Entwurf" + (if (s != null && e != null) " · ${RecurringInvoices.periodLabel(s, e)}" else "") + " · zum Prüfen antippen",
+                                "Zum Prüfen" + (if (s != null && e != null) " · ${RecurringInvoices.periodLabel(s, e)}" else "") + " · antippen zum Ansehen",
                                 style = MaterialTheme.typography.bodySmall
                             )
                             if (inv.internalNote == RecurringInvoices.RESTORE_NOTE) Text(

@@ -141,11 +141,20 @@ fun InvoicePreviewScreen(
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.PRINT) { print() }
 
+    // 743 (rule 10): the recurring setup is a page in place of the preview (detail pane on a tablet).
+    if (showRecurringDialog) {
+        RecurringSetupPage(
+            invoiceId = invoiceId,
+            onDismiss = { showRecurringDialog = false },
+            onCreated = { msg -> showRecurringDialog = false; scope.launch { snackbarHostState.showSnackbar(msg) } }
+        )
+        return
+    }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { de.chc.rechnung.ui.components.FitText(renderData?.let { if (it.isDraft) "Vorschau Entwurf" else "${it.title} ${it.invoiceNumberOrDraftLabel}" } ?: "Vorschau") },
+                title = { de.chc.rechnung.ui.components.FitText(renderData?.let { if (it.isDraft) "Vorschau (noch ohne Nummer)" else "${it.title} ${it.invoiceNumberOrDraftLabel}" } ?: "Vorschau") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
                     // 0.7.1: a labelled button instead of a bare icon (Steven: "more direct print option").
@@ -357,11 +366,6 @@ fun InvoicePreviewScreen(
         }
     }
 
-    if (showRecurringDialog) RecurringSetupDialog(
-        invoiceId = invoiceId,
-        onDismiss = { showRecurringDialog = false },
-        onCreated = { msg -> showRecurringDialog = false; scope.launch { snackbarHostState.showSnackbar(msg) } }
-    )
     if (showStornoDialog) {
         // Module "Zeiten & Projekte": hours billed on this invoice become billable again after the Storno.
         var stornoHoursNote by remember { mutableStateOf("") }
@@ -369,28 +373,25 @@ fun InvoicePreviewScreen(
             val minutes = de.chc.rechnung.zeiten.Zeiten.minutesOnInvoice(app, invoiceId)
             stornoHoursNote = if (minutes > 0) "\n\n${de.chc.rechnung.zeiten.Zeiten.hoursLabel(minutes)} aus „Zeiten & Projekte“ stehen auf dieser Rechnung. Sie werden wieder abrechenbar." else ""
         }
-        AlertDialog(
-            onDismissRequest = { showStornoDialog = false },
-            title = { Text("Rechnung stornieren?") },
-            text = {
-                Text(
-                    "Die App erstellt eine Stornorechnung mit eigener Nummer, die diese Rechnung (${renderData?.invoiceNumberOrDraftLabel}) aufhebt. " +
-                        "Beide bleiben gespeichert und zählen nicht mehr zu den offenen Beträgen. Das lässt sich nicht rückgängig machen.\n\n" +
-                        "Geben Sie die Stornorechnung dem Kunden. Für eine korrigierte Rechnung danach ⋮ → „Als neue Rechnung duplizieren“." +
-                        stornoHoursNote
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showStornoDialog = false
-                    scope.launch {
-                        val stornoId = runCatching { app.invoiceRepository.cancelWithStornoInvoice(invoiceId) }.getOrNull()
-                        if (stornoId != null) onOpenInvoice(stornoId) else snackbarHostState.showSnackbar("Stornieren fehlgeschlagen.")
-                    }
-                }) { Text("Stornorechnung erstellen") }
-            },
-            dismissButton = { TextButton(onClick = { showStornoDialog = false }) { Text("Abbrechen") } }
-        )
+        // 743 (rule 7): loud warning – a Storno can't be undone.
+        de.chc.rechnung.ui.components.LoudConfirmDialog(
+            title = "Rechnung stornieren?",
+            confirmLabel = "Stornorechnung erstellen",
+            onDismiss = { showStornoDialog = false },
+            onConfirm = {
+                showStornoDialog = false
+                scope.launch {
+                    val stornoId = runCatching { app.invoiceRepository.cancelWithStornoInvoice(invoiceId) }.getOrNull()
+                    if (stornoId != null) onOpenInvoice(stornoId) else snackbarHostState.showSnackbar("Stornieren fehlgeschlagen.")
+                }
+            }
+        ) {
+            de.chc.rechnung.ui.components.CannotBeUndone()
+            Text("• Es entsteht eine Stornorechnung mit eigener Nummer. Sie hebt die Rechnung ${renderData?.invoiceNumberOrDraftLabel} auf.")
+            Text("• Beide bleiben gespeichert und zählen nicht mehr zu den offenen Beträgen.")
+            Text("Geben Sie die Stornorechnung dem Kunden. Für eine korrigierte Rechnung danach ⋮ → „Als neue Rechnung duplizieren“." + stornoHoursNote,
+                style = MaterialTheme.typography.bodySmall)
+        }
     }
 
     if (showAddPaymentDialog) {
@@ -505,21 +506,21 @@ internal fun PaymentsCard(
     var reverseCandidate by remember { mutableStateOf<Payment?>(null) }
     reverseCandidate?.let { p ->
         var reason by remember(p.id) { mutableStateOf("") }
-        de.chc.rechnung.ui.components.AlertDialog(
-            onDismissRequest = { reverseCandidate = null },
-            title = { Text("Zahlung stornieren?") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${eurFmt2.format(p.amount)} vom ${p.date.format(dateFmt2)}")
-                    Text("Die Zahlung bleibt sichtbar und wird durch eine Gegenbuchung mit gleichem Betrag aufgehoben. " +
-                        "So bleibt nachvollziehbar, was geändert wurde (GoBD).", style = MaterialTheme.typography.bodySmall)
-                    OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Grund (z. B. doppelt erfasst)") },
-                        singleLine = true, modifier = Modifier.fillMaxWidth())
-                }
-            },
-            confirmButton = { TextButton(enabled = reason.isNotBlank(), onClick = { onReversePayment(p, reason); reverseCandidate = null }) { Text("Stornieren") } },
-            dismissButton = { TextButton(onClick = { reverseCandidate = null }) { Text("Abbrechen") } }
-        )
+        // 743 (rule 7): loud warning – the counter-booking stays for good (GoBD).
+        de.chc.rechnung.ui.components.LoudConfirmDialog(
+            title = "Zahlung stornieren?",
+            confirmLabel = "Zahlung stornieren",
+            confirmEnabled = reason.isNotBlank(),
+            onDismiss = { reverseCandidate = null },
+            onConfirm = { onReversePayment(p, reason); reverseCandidate = null }
+        ) {
+            de.chc.rechnung.ui.components.CannotBeUndone()
+            Text("${eurFmt2.format(p.amount)} vom ${p.date.format(dateFmt2)}")
+            Text("Die Zahlung bleibt sichtbar und wird durch eine Gegenbuchung mit gleichem Betrag aufgehoben. " +
+                "So bleibt nachvollziehbar, was geändert wurde (GoBD).", style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Grund (z. B. doppelt erfasst)") },
+                singleLine = true, modifier = Modifier.fillMaxWidth())
+        }
     }
     de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {

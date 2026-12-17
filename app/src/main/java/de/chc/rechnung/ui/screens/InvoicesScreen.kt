@@ -166,7 +166,7 @@ private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechn
         else null
     }
     ListItem(
-        headlineContent = { Text(if (invoice.isStornoInvoice) "${invoice.invoiceNumber} (Stornorechnung)" else invoice.invoiceNumber ?: "Entwurf") },
+        headlineContent = { Text(if (invoice.isStornoInvoice) "${invoice.invoiceNumber} (Stornorechnung)" else invoice.invoiceNumber ?: "Noch ohne Nummer") },
         supportingContent = {
             Column {
                 Text("$customerName · ${invoice.invoiceDate.format(dateFmt)}")
@@ -212,7 +212,7 @@ private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechn
 @Composable
 private fun StatusChip(status: InvoiceStatus) {
     val (label, kind) = when (status) {
-        InvoiceStatus.DRAFT -> "Entwurf" to de.chc.rechnung.ui.components.StatusKind.NEUTRAL
+        InvoiceStatus.DRAFT -> "Zum Prüfen" to de.chc.rechnung.ui.components.StatusKind.NEUTRAL
         InvoiceStatus.FINALIZED -> "Abgeschlossen" to de.chc.rechnung.ui.components.StatusKind.SUCCESS
         InvoiceStatus.CANCELLED -> "Storniert" to de.chc.rechnung.ui.components.StatusKind.DANGER
     }
