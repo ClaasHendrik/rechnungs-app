@@ -47,3 +47,8 @@ Hours billed on an invoice that is later cancelled are released inside the Storn
    - P1 glossary: **Steven's conversion rule** (Ster / Raummeter / Schüttraummeter) goes in, labelled as a rough guide. Claas supplies it later; Steven is having planned eye surgeries and may not be available for testing or questions for a while. Until then the glossary has no numbers.
    - Trade lists for Sanitär/Heizung, Tischler, Fliesen: **open**. Claas first wants an overview of the main German trades (number of businesses, small businesses, turnover). Until then P2 keeps Elektro and Maler items only.
    - Verification record (roles vs. names in the app): **open**. Claas asked whether it's legally required at all; I'm explaining that to him.
+
+## 2026-12-17 13:00 #6 Handwerk: four priority-one trades (Claas)
+1. **Claas, 17.12.:** Elektro, Installateur und Heizungsbauer, Maler und Lackierer, Tischler/Schreiner are **priority one** for the Handwerk package. Basis: the craft figures page I made for him (Ausbaugewerbe is the largest trade group, 213,306 companies, about 213 bn € in 2024; regional counts put these four on top).
+2. Commit `45f6415`: item lists for Sanitär/Heizung (11 items) and Tischler (9 items) added, no prices, marked in the code as drafts for review by someone from each trade. The trade question lists the four first. Fliesen keeps the general items for now. Package tests pass (`round742`, `Guide742`).
+3. Claas asked next which other trades could be grouped with similar units and workflows. My answer and any decision follow in a later message.
