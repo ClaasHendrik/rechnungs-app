@@ -2631,6 +2631,7 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - New: `domain/PaymentBooking.book(...)` – the one way a module books a payment onto an invoice.
 - Build 746 sent: 429/429 (one style walk flaky at start, green on rerun).
 
+<<<<<<< HEAD
 
 ## 2026-12-17 — Full style look, step a (S, build 747 candidate)
 - **Mechanism:** each `AppStyle` now carries a `StyleSpec` (shapes of buttons/chips/cards/inputs/"+", outline width, hard
@@ -2648,3 +2649,54 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - Not possible in Compose without touching every text: automatic capitals (`text-transform`); the styles use fonts and
   letter spacing instead. Figure fonts (Roboto Mono etc.) are not wired – the app has no separate figure style.
 - Kontor icon ≠ launcher icon (Claas, 17.12.): the launcher keeps the module mark; the Kontor icon is the suite mark.
+=======
+## 17.12.2026 — „Modul“ = separate app; Belege and Zeiten become separate apps (Claas)
+- **Terms:** **Modul** = a separate app (own icon, own Play Store entry) that works with the main app on the device,
+  offline. **Zusatzbereich** = area inside the main app that can be switched on/off. Claas: modules are also the one
+  consistent way to *buy* extra features; keep the main app clean. (The earlier loose use of „Modul“ for in-app areas
+  explains part of the scope creep.)
+- **Separate apps:** Belege & Ausgaben, Zeiten & Projekte (both today inside the main app – to be extracted), Scanner/OCR
+  (planned; 3–5 free scans a month, pricing later), Bank (FinTS, the only online part, user's choice) → **parked**,
+  driver app (idea). Main app opens installed modules (else their Play page) from a button, likely under „Mehr“ (C26).
+- **Consequences to work out before extraction (M):** data access between apps via a signature-protected ContentProvider
+  (only apps signed with our key), versioned contract and compatibility tests; which tables move to the module's own
+  database vs. stay in the main DB (CLAUDE.md "one shared AppDatabase" is superseded for modules once this is designed);
+  subscription state shared across apps (Play has no cross-app subscription); backup and tax export must still cover
+  module data. Until then: modules keep living in their packages (`belege/`, `zeiten/`) with no new direct links into
+  main-app internals, so extraction stays mechanical.
+- Overview for the website chat: `docs/strategy/CHC-KON-Modulstruktur-261217-v1.md`.
+
+## 17.12.2026 — App icon family (Claas, preferred draft v3)
+- Guide: `brand/icons/CHC-KON-Icon-Familie-261217-v3.md` (Variant B: midnight tile #101A33, corner ticks + bar in the
+  app colour, white 24-grid line symbol; launcher content at 74 %). Use it for every new Modul app and area icon.
+- App colours: main app coral #E85A4A, Belege orange #F59A4A, Zeiten purple #B6A7F2, Scanner sky #6FB8F0, Bank mustard
+  #F2C94C (parked), Fahrer-App green #A8DC6A. Coral/purple match the in-app module colours in `Theme.kt`.
+- Some area colours repeat Modul colours (Aufträge sky = Scanner, Offene Posten orange = Belege, Kunden green =
+  Fahrer-App, Umstieg/Erste Schritte purple = Zeiten). Claas: fine – area colours live inside the app, app icons outside. The icon source lives only in the other session
+  (`/home/claude/icons2/build.py`) – needs committing (SVG + script) before that session ends.
+- **Confirmed (Claas, 17.12.):** the separate app is Belege & Ausgaben; „Offene Posten“ (payments on own invoices) stays
+  in the main app. Scanner/OCR free quota: **5 per month in total**, across all document types and import ways
+  (photo, PDF, batch). Pricing beyond that later.
+- **Refined (Claas, 17.12.):** the Scanner free quota is **5 pages per month** (not documents). Receipts/invoices: one
+  per page – if a page seems to hold several, the app asks which one is meant. Customer and price lists: no per-item
+  rule; a page counts as one page, readability is the natural limit. A two-page invoice = 2 pages.
+- **Decided (Claas, 17.12.):** Excel/CSV and e-invoice imports stay free in the main app. The Scanner module (and its
+  quota) is for OCR only: a photo taken or a photo/image imported. PDFs with a text layer need no OCR (read by the
+  text engine, not counted); a PDF that is only a scanned image goes through OCR like a photo.
+- **Scanner feature + counting (Claas, 17.12.):** multi-page scanning of one invoice, both directions (own invoices
+  sent, e.g. old ones for Umstieg; bills received). Pages are captured one after another („Seite hinzufügen“, retake,
+  reorder) and stored as one document. **Counting unit for the free quota: 5 invoices/bills per month** – one invoice
+  counts once however many pages it has. Guard: if the pages seem to hold more than one invoice (several invoice
+  numbers or totals), the app asks which one is meant / to split. Lists (customers, prices) still count per page.
+  Proposed sanity cap (M): about 10 pages per invoice, to confirm with Claas when the Scanner is built.
+  Tech note: own capture via CameraX (Apache 2.0); Google's ML Kit document scanner is ruled out (not open source).
+- **Tone of the quota (Claas, 17.12.): usability over strictness.** No hard page cap per invoice. If pages seem to hold
+  several invoices, the app only *offers* to split them (helpful, not a check); when in doubt it counts one. No
+  warnings, no blocking mid-scan; reaching the limit is shown calmly with the way to continue.
+
+## 17.12.2026 — Working principle: generosity over strictness (Claas)
+„A user who sometimes gets a little more for free costs us less than a frustrated user.“ Applies to every limit,
+quota, check and validation: lenient and calm, when in doubt in the user's favour, no policing, no alarms; design for
+the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Bruce: fairness, consideration for people).
+
+>>>>>>> origin/claude/eager-ride-0wcwep

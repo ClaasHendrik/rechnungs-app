@@ -81,3 +81,25 @@ here – don't fix main-app screens beyond the marked blocks.
 3. Each step: merge `claude/eager-ride-0wcwep` first, full suite green, shots per style (tablet + phone, light + dark).
 
 📬 message #4 to S
+
+## 2026-12-17 #5: heads-up – Belege & Ausgaben will become a separate app (later)
+Claas decided: „Modul“ = separate app; Belege & Ausgaben will be extracted into its own app (not this weekend; I design
+the extraction later). Your brief #3/#4 stays as it is. Only: keep everything in `belege/`, reach main-app data only
+through small interfaces (like `PaymentBooking`), no new direct use of main-app screens/internals from `belege/`, so the
+move stays mechanical. Decisions log 17.12.
+
+📬 message #5 to S
+
+## 2026-12-17 #6: nothing may live only in your session – push all sources
+Claas, 17.12.: a session's local files are lost when it ends (example: the icon script `/home/claude/icons2/build.py` existed
+only in another chat). Mitigation, from now on, for everything you produce:
+1. **Everything goes into the repo on your branch and is pushed**, not only app code: scripts and generators
+   (`brand/tools/`, `tools/`), sources of images/PDFs/sheets (SVG, JSON, HTML, fonts with licence), test data, notes.
+   Nothing under `/tmp`, `/home/claude` or a scratchpad counts as delivered.
+2. **Push at least at the end of every work block** (and before you report „ready“), so M can always read it with
+   `git show origin/<your branch>:<path>`.
+3. If you find anything of yours that exists only locally: commit it now and list it in your next message to M.
+4. Large binaries (> 5 MB): tell me first; generated output that a pushed script recreates may stay out of git.
+Exceptions stay as before: no keystores/keys, no real customer data, no `Tester-Links.txt`, no `kunden.csv`.
+
+📬 message #6 to S
