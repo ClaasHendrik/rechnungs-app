@@ -102,12 +102,16 @@ fun HomeScreen(
                 }
                 de.chc.rechnung.ui.components.EqualRow {
                     QuickAction("Neuer Auftrag", Icons.Filled.LocalShipping, modifier = Modifier.weight(1f), onClick = onNewOrder)
-                    QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, modifier = Modifier.weight(1f), onClick = onNewExpense)
+                    // 745: „Belege & Ausgaben“ is a switchable module; when off, the cell stays empty so the grid keeps its size.
+                    if (de.chc.rechnung.Modules.belege) QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, modifier = Modifier.weight(1f), onClick = onNewExpense)
+                    else Spacer(Modifier.weight(1f))
                 }
             }
             // 736: "Zeit erfassen" sits with the links, so the six actions stay one even block.
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                TextButton(onClick = onOpenBelege, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Belege & Ausgaben ansehen") }
+                if (de.chc.rechnung.Modules.belege) {
+                    TextButton(onClick = onOpenBelege, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Belege & Ausgaben ansehen") }
+                }
                 if (de.chc.rechnung.Modules.zeiten) {
                     TextButton(onClick = onNewTimeEntry, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Zeit erfassen") }
                 }
@@ -251,6 +255,7 @@ private fun GettingStarted(onDone: () -> Unit) {
             Text("2. Artikel & Leistungen: Ihre Preisliste anlegen – auch Lieferung, Anfahrt & Co.", style = MaterialTheme.typography.bodyMedium)
             Text("3. Kunden anlegen und die erste Rechnung schreiben – zum Üben mit Kunden, deren Name mit „TEST“ beginnt.", style = MaterialTheme.typography.bodyMedium)
             Text("4. Betrieb → Datensicherung einrichten.", style = MaterialTheme.typography.bodyMedium)
+            Text("Sie hatten schon Rechnungen vor Kontor? Betrieb → Umstieg auf Kontor: Nummern fortsetzen und offene Rechnungen übernehmen.", style = MaterialTheme.typography.bodyMedium)
             if (canOfferSample) {
                 OutlinedButton(onClick = { scope.launch { de.chc.rechnung.domain.SampleData.load(app); canOfferSample = false; onDone() } }) {
                     Text("Beispieldaten zum Ausprobieren laden")

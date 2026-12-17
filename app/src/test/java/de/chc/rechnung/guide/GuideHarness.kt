@@ -79,9 +79,13 @@ abstract class GuideHarness {
     /** 741 (Z7): module UI is hidden unless a test covers that module. */
     protected open val zeitenModule: Boolean = false
 
+    /** 745: „Belege & Ausgaben“ is switchable; on by default in tests so existing receipt tests keep their paths. */
+    protected open val belegeModule: Boolean = true
+
     @Before
     fun initWorkManager() {
         de.chc.rechnung.Modules.zeiten = zeitenModule
+        de.chc.rechnung.Modules.belege = belegeModule
         val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
         WorkManagerTestInitHelper.initializeTestWorkManager(app, config)
     }
