@@ -283,13 +283,15 @@ fun ProductsScreen(
         PriceTableDialog(existing = existing, prefill = prefill, onDismiss = { tableDialog = null }, onDone = { tableDialog = null })
     }
     deleting?.let { g ->
-        de.chc.rechnung.ui.components.AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text("Preistabelle „${g.name}“ löschen?") },
-            text = { Text("Alle Einträge dieser Tabelle verschwinden aus der Preisliste. Rechnungen, Angebote und Aufträge bleiben unverändert – jede Position hat ihre eigene Kopie. Die Merkmale selbst bleiben erhalten.") },
-            confirmButton = { TextButton(onClick = { val gg = g; deleting = null; scope2.launch { de.chc.rechnung.domain.PriceTables.delete(app.database, gg) } }) { Text("Löschen") } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Abbrechen") } }
-        )
+        de.chc.rechnung.ui.components.LoudConfirmDialog(
+            title = "Preistabelle „${g.name}“ löschen?",
+            confirmLabel = "Preistabelle löschen",
+            onConfirm = { val gg = g; deleting = null; scope2.launch { de.chc.rechnung.domain.PriceTables.delete(app.database, gg) } },
+            onDismiss = { deleting = null }
+        ) {
+            de.chc.rechnung.ui.components.CannotBeUndone()
+            Text("Alle Einträge dieser Tabelle verschwinden aus der Preisliste. Rechnungen, Angebote und Aufträge bleiben unverändert – jede Position hat ihre eigene Kopie. Die Merkmale selbst bleiben erhalten.")
+        }
     }
 }
 

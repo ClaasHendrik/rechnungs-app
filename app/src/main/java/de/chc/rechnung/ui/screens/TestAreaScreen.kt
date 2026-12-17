@@ -136,13 +136,15 @@ fun TestAreaScreen(onBack: () -> Unit) {
             if (entries.isNotEmpty()) item { TextButton(onClick = { confirmClear = true }) { Text("Test-Protokoll leeren") } }
         }
     }
-    if (confirmClear) AlertDialog(
-        onDismissRequest = { confirmClear = false },
-        title = { Text("Test-Protokoll leeren?") },
-        text = { Text("Alle Einträge werden gelöscht. Vorher am besten oben über „Teilen“ verschicken.") },
-        confirmButton = { TextButton(onClick = { TestLog.clear(context); confirmClear = false; refresh++ }) { Text("Leeren") } },
-        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Abbrechen") } }
-    )
+    if (confirmClear) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Test-Protokoll leeren?",
+        confirmLabel = "Test-Protokoll leeren",
+        onConfirm = { TestLog.clear(context); confirmClear = false; refresh++ },
+        onDismiss = { confirmClear = false }
+    ) {
+        de.chc.rechnung.ui.components.CannotBeUndone()
+        Text("Alle Einträge werden gelöscht. Vorher am besten oben über „Teilen“ verschicken.")
+    }
 }
 
 @Composable

@@ -214,24 +214,22 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
     if (confirmDelete) {
         val r = row
         val stillKeep = r != null && LocalDate.now() <= ReceivedInvoices.keepUntil(r)
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text("E-Rechnung löschen?") },
-            text = {
+        de.chc.rechnung.ui.components.LoudConfirmDialog(
+            title = "E-Rechnung löschen?",
+            confirmLabel = "E-Rechnung löschen",
+            onConfirm = {
+                confirmDelete = false
+                if (r != null) scope.launch { ReceivedInvoices.delete(app, r); onBack() }
+            },
+            onDismiss = { confirmDelete = false }
+        ) {
+                de.chc.rechnung.ui.components.CannotBeUndone()
                 Text(
                     if (stillKeep) "Achtung: Rechnungen müssen 8 Jahre aufbewahrt werden – diese bis ${ReceivedInvoices.keepUntil(r!!).format(rDate)}. " +
                         "Löschen Sie sie nur, wenn sie doppelt ist, falsch war oder Sie das Original woanders aufbewahren."
                     else "Die Datei wird aus der App gelöscht."
                 )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmDelete = false
-                    if (r != null) scope.launch { ReceivedInvoices.delete(app, r); onBack() }
-                }) { Text("Löschen") }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } }
-        )
+        }
     }
 }
 

@@ -326,10 +326,17 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
         // deletes the only digital record of it kept in the app (scan + payment status).
         val withinRetention = ImportedInvoices.isWithinRetentionPeriod(inv)
         var acknowledged by remember(inv.id) { mutableStateOf(false) }
-        AlertDialog(
-            onDismissRequest = { showDelete = false },
-            title = { Text("Import löschen?") },
-            text = {
+        de.chc.rechnung.ui.components.LoudConfirmDialog(
+            title = "Import löschen?",
+            confirmLabel = "Import löschen",
+            confirmEnabled = !withinRetention || acknowledged,
+            onConfirm = {
+                showDelete = false
+                scope.launch { ImportedInvoices.delete(app, inv); onBack() }
+            },
+            onDismiss = { showDelete = false }
+        ) {
+                de.chc.rechnung.ui.components.CannotBeUndone()
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Entfernt diese importierte Rechnung samt erfasster Zahlungen und gespeichertem Original aus der App. Das Papier-Original ist davon nicht betroffen.")
                     if (withinRetention) {
@@ -345,17 +352,6 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
                         }
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDelete = false
-                        scope.launch { ImportedInvoices.delete(app, inv); onBack() }
-                    },
-                    enabled = !withinRetention || acknowledged
-                ) { Text("Löschen") }
-            },
-            dismissButton = { TextButton(onClick = { showDelete = false }) { Text("Abbrechen") } }
-        )
+        }
     }
 }
