@@ -71,3 +71,10 @@ Status as found in `decisions-log.md` on 12.12.2026 — items marked *(check)* m
 | D6 | **K4: gross prices off by 1 cent** (45,00 € brutto prints 45,01 €). Mode „Endpreise (brutto)“. | C, J | **Built in 734** (setting, off by default; Mustang-valid). Jens still to confirm. Real bug for private-customer trades; fix soon, Jens confirms it is allowed. |
 | D7 | **K1: is the app a cash register** (§ 146a AO, KassenSichV, TSE) because it records cash payments? | J, L | Expert answer first; a "yes" would affect the whole app. Put on the Jens list. |
 | D8 | K2 walk-in customer, K3 card payment, K5 vouchers, K6 multi-visit cards, units „Behandlung“/„Einheit“, H2 note per invoice. | C | Batch for P4/P7 after the package engine. |
+
+## Parking lot (bring up when module development resumes)
+
+- **Bank module (separate app):** fetch statements via FinTS, automatic payment matching. Needs DK product registration
+  (Claas), own FinTS client (common libraries are LGPL), real-account tests, security review. Features decided later.
+- **Module extraction design:** ContentProvider contract, data ownership per module, cross-app subscription, backup/export.
+
