@@ -47,6 +47,7 @@ fun SettingsScreen(
     onOpenDatev: () -> Unit = {},
     onOpenBelege: () -> Unit = {},
     onOpenZeiten: () -> Unit = {},
+    onOpenPakete: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
     onOpenTestArea: () -> Unit = {},
     onBack: (() -> Unit)? = null
@@ -172,6 +173,8 @@ fun SettingsScreen(
                     .atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
                 else -> "Täglich automatisch, Wiederherstellen"
             }
+            // 742 (stream B, module session): industry package.
+            NavCard("Branchenpaket", "Texte, Warengruppen, typische Artikel und Einstellungen für Ihre Branche", onOpenPakete)
             NavCard("Datensicherung", backupLine, onOpenBackup)
             NavCard("Kontakte exportieren / importieren", "vCard für Google, Outlook, Apple – ohne Rechnungsdaten", onOpenContacts)
             NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)

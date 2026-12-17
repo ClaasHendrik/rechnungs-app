@@ -89,6 +89,11 @@ sealed class Screen(val route: String) {
     data object ZeitenEntry : Screen("zeiten/entry/{id}/{projectId}") {
         fun withId(id: Long, projectId: Long = 0L) = "zeiten/entry/$id/$projectId"
     }
+    /** 742 (stream B): industry packages – choice (C22) and setup questions. */
+    data object Pakete : Screen("pakete")
+    data object PaketSetup : Screen("pakete/{id}") {
+        fun withId(id: String) = "pakete/" + android.net.Uri.encode(id)
+    }
     data object ContactsTransfer : Screen("contacts-transfer")
     data object Legal : Screen("settings/legal")
     data object LegalDoc : Screen("settings/legal/{docId}") {

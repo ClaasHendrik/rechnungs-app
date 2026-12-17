@@ -241,6 +241,22 @@ internal fun RechnungAppRoot() {
                     onOpenZeitenOpen = { inTab(Screen.Settings, Screen.ZeitenOpen.route) }
                 )
             }
+            // 742 (stream B, module session): industry packages.
+            composable(Screen.Pakete.route) {
+                de.chc.rechnung.pakete.ui.PaketWahlScreen(
+                    onBack = { navController.popBackStack() },
+                    onChoose = { id -> navController.navigate(Screen.PaketSetup.withId(id)) },
+                    onSkip = { navController.popBackStack() },
+                    skipLabel = "Ohne Paket weiter"
+                )
+            }
+            composable(Screen.PaketSetup.route) {
+                de.chc.rechnung.pakete.ui.PaketEinrichtungScreen(
+                    packageId = it.arguments?.getString("id").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                    onDone = { navController.popBackStack(Screen.Pakete.route, inclusive = true) }
+                )
+            }
             // 736: module "Zeiten & Projekte".
             composable(Screen.Zeiten.route) {
                 de.chc.rechnung.zeiten.ui.ZeitenScreen(
@@ -459,6 +475,7 @@ internal fun RechnungAppRoot() {
                     onOpenNumberFormats = { navController.navigate(Screen.NumberFormats.route) },
                     onOpenBelege = { navController.navigate(Screen.Belege.route) },
                     onOpenZeiten = { navController.navigate(Screen.Zeiten.route) },
+                    onOpenPakete = { navController.navigate(Screen.Pakete.route) },
                     onOpenDatev = { navController.navigate(Screen.Datev.route) },
                     onOpenReceived = { navController.navigate(Screen.ReceivedInvoices.route) },
                     onOpenLegal = { navController.navigate(Screen.Legal.route) },
