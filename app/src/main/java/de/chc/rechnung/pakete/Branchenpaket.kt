@@ -1,5 +1,6 @@
 package de.chc.rechnung.pakete
 
+import de.chc.rechnung.data.PaymentTerms
 import de.chc.rechnung.data.TaxRateType
 
 /**
@@ -34,9 +35,15 @@ data class Branchenpaket(
     /** Warengruppen offered in the product editor (F2). */
     val catalogGroups: List<String> = emptyList(),
     val items: List<PaketArtikel> = emptyList(),
+    /** Price tables (Preistabellen) created without prices; skipped if a table of that name exists (e.g. Steven's own). */
+    val priceTables: List<PaketPreistabelle> = emptyList(),
     val texts: List<Textbaustein> = emptyList(),
     val documents: Dokumente = Dokumente(),
     val customers: Kundenvorgaben = Kundenvorgaben(),
+    /** Customer defaults that depend on the answers (P1 Q5: bar → „Bar bei Lieferung“); wins over [customers]. */
+    val customersBy: ((Antworten) -> Kundenvorgaben)? = null,
+    /** Glossary for the package info and the training (spec part 15). */
+    val glossary: List<Begriff> = emptyList(),
     /** Practice data (TEST prefix, practice prices) – only loaded on request, removed by „Übungsdaten löschen“. */
     val practice: Uebungsdaten = Uebungsdaten(),
     /** Verification record: one entry per point the experts must confirm (Prüfliste). */
@@ -53,8 +60,11 @@ data class Branchenpaket(
     fun isCleared(checkId: String?): Boolean = checkId == null || check(checkId)?.confirmedOn != null
 }
 
-/** Answers to the setup questions: question id → option id. */
+/** Answers to the setup questions: question id → option id (several ids comma-separated for a [SetupFrage.multi] question). */
 typealias Antworten = Map<String, String>
+
+/** True if [option] is (one of) the answer(s) to [question]. */
+fun Antworten.has(question: String, option: String): Boolean = this[question]?.split(',')?.contains(option) == true
 
 /**
  * One setup question (spec part 8.1). [showIf] hides follow-up questions (Q2 only if Q1 = Nein).
@@ -66,7 +76,9 @@ data class SetupFrage(
     val options: List<Option>,
     val default: String? = null,
     val help: String = "",
-    val showIf: (Antworten) -> Boolean = { true }
+    val showIf: (Antworten) -> Boolean = { true },
+    /** Several answers possible (checkboxes); [default] then lists option ids comma-separated, "" = none. */
+    val multi: Boolean = false
 ) {
     data class Option(val id: String, val label: String)
 
@@ -86,8 +98,36 @@ data class PaketArtikel(
     /** Shown only for these answers (e.g. Q3 = Elektro, Q6 = pauschal). */
     val showIf: (Antworten) -> Boolean = { true },
     /** Item that stays off until this verification point is confirmed (e.g. Photovoltaik 0 %). */
-    val needsCheck: String? = null
-)
+    val needsCheck: String? = null,
+    /** Question whose answer ("7" / "19") sets the VAT rate (decision S3: firewood VAT is asked, not preset). */
+    val taxFrom: String? = null
+) {
+    fun taxRate(answers: Antworten): TaxRateType = rateFor(answers, taxFrom) ?: taxRate
+}
+
+internal fun rateFor(answers: Antworten, question: String?): TaxRateType? = when (question?.let { answers[it] }) {
+    "7" -> TaxRateType.REDUCED
+    "19" -> TaxRateType.STANDARD
+    else -> null
+}
+
+/**
+ * A price table (spec part 3): two option lists, one entry per combination, all without price. Built with the app's
+ * own price-table mechanism (PriceMatrix), so the user edits it like a table made by hand.
+ */
+data class PaketPreistabelle(
+    val name: String,
+    val unit: String,
+    val axes: List<Pair<String, List<String>>>,
+    val taxRate: TaxRateType = TaxRateType.STANDARD,
+    val taxFrom: String? = null
+) {
+    fun taxRate(answers: Antworten): TaxRateType = rateFor(answers, taxFrom) ?: taxRate
+    val entries: Int get() = axes.fold(1) { acc, a -> acc * a.second.size }
+}
+
+/** A glossary entry (spec part 15); entries waiting for the expert check stay hidden like texts. */
+data class Begriff(val term: String, val text: String, val needsCheck: String? = null)
 
 /** Where a text block goes. Only the targets the app has a field for today; the others wait for H2 (note per invoice). */
 enum class TextZiel(val label: String) {
@@ -118,7 +158,7 @@ data class Dokumente(
 )
 
 /** Spec part 9. */
-data class Kundenvorgaben(val paymentTermsDays: Int? = null)
+data class Kundenvorgaben(val paymentTermsDays: Int? = null, val paymentTerms: PaymentTerms? = null)
 
 data class Uebungsdaten(
     val customers: List<UebungsKunde> = emptyList()

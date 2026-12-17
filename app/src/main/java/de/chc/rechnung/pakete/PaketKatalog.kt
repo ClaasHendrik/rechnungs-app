@@ -1,8 +1,11 @@
 package de.chc.rechnung.pakete
 
+import de.chc.rechnung.data.PaymentTerms
+import de.chc.rechnung.data.TaxRateType
+
 /**
  * The industry packages built into this version of the app. Launch set (S2, confirmed by the main session 17.12.):
- * neutral + P2 Handwerk now, P1 Brennholz in sprint 2. Content follows the specs in docs/branchenpakete
+ * neutral + P2 Handwerk + P1 Brennholz. Content follows the specs in docs/branchenpakete
  * (P2: CHC-KON-M11-P2-Handwerk-261209-v1); all texts German, no real prices.
  */
 object PaketKatalog {
@@ -217,8 +220,128 @@ object PaketKatalog {
         )
     )
 
+    // --- P1 Brennholz (spec CHC-KON-M11-P1-Brennholz-261208-v2) -----------------------------------------------------
+    // Decision S3: no VAT rate is preset. Businesses that charge VAT pick 7 % or 19 % per group at setup; the help text
+    // says the expert check (P1-1 … P1-4) is still open. Kleinunternehmer are not asked; their rate is irrelevant until
+    // they switch, and then the existing F14 card („7 % für Brennholz?“) asks once.
+    const val SORTIMENT = "sortiment"
+    private const val LIEFERN = "liefern"
+    private const val ZAHLUNG = "zahlung"
+    const val UST_HOLZ = "ust_holz"
+    private const val UST_BRIKETT = "ust_brikett"
+    private const val UST_LIEFERUNG = "ust_lieferung"
+    private const val UST_DIENST = "ust_dienst"
+    private fun sells(option: String): (Antworten) -> Boolean = { it.has(SORTIMENT, option) }
+    private val vatAsked: (Antworten) -> Boolean = { it[KU] == "nein" }
+    private val rateOptions = listOf(SetupFrage.Option("7", "7 %"), SetupFrage.Option("19", "19 %"))
+    private const val RATE_HELP = "Der Satz wird gerade von Fachleuten geprüft. Bis dahin entscheiden Sie selbst – im Zweifel fragen Sie Ihren Steuerberater. Sie können den Satz später bei jedem Artikel ändern."
+    private fun rateQuestion(id: String, text: String, showIf: (Antworten) -> Boolean = vatAsked) =
+        SetupFrage(id, text, rateOptions, default = null, help = RATE_HELP, showIf = showIf)
+
+    val BRENNHOLZ = Branchenpaket(
+        id = "de.coors.kontor.paket.brennholz",
+        name = "Brennholz & Heizmaterial",
+        shortText = "Für den Verkauf von Brennholz, Anzündholz und Briketts – mit Preistabelle nach Holzart, Trocknung und Lieferung.",
+        version = "1.0.0",
+        rechtsstand = null,
+        keywords = listOf("brennholz", "feuerholz", "kaminholz", "ofenholz", "scheitholz", "holzhandel", "holzhändler", "brennholzhandel",
+            "brennholzverkauf", "anzündholz", "anzuendholz", "briketts", "holzbriketts", "pellets", "holzpellets", "heizmaterial", "forst",
+            "forstwirt", "forstbetrieb", "waldbesitzer", "wald", "landwirt", "landwirtschaft", "holz"),
+        questions = listOf(
+            kuQuestion,
+            SetupFrage(SORTIMENT, "Was verkaufen Sie außer Brennholz?", listOf(
+                SetupFrage.Option("anzuend", "Anzündholz"), SetupFrage.Option("briketts", "Holzbriketts"),
+                SetupFrage.Option("pellets", "Holzpellets"), SetupFrage.Option("dienst", "Arbeiten beim Kunden (Sägen, Stapeln)")
+            ), default = "anzuend,dienst", multi = true),
+            SetupFrage(LIEFERN, "Liefern Sie aus?", listOf(SetupFrage.Option("ja", "Ja"), SetupFrage.Option("nein", "Nein, nur Abholung")), default = "ja"),
+            SetupFrage(ZAHLUNG, "Wie bezahlen Ihre Kunden meistens?", listOf(
+                SetupFrage.Option("bar", "Bar bei Lieferung oder Abholung"), SetupFrage.Option("ueberweisung", "Per Überweisung")
+            ), default = "bar"),
+            rateQuestion(UST_HOLZ, "Umsatzsteuer für Brennholz und Anzündholz?"),
+            rateQuestion(UST_BRIKETT, "Umsatzsteuer für Holzbriketts und Pellets?") { vatAsked(it) && (sells("briketts")(it) || sells("pellets")(it)) },
+            rateQuestion(UST_LIEFERUNG, "Umsatzsteuer für die Lieferung?") { vatAsked(it) && it[LIEFERN] != "nein" },
+            rateQuestion(UST_DIENST, "Umsatzsteuer für Sägen und Stapeln beim Kunden?") { vatAsked(it) && sells("dienst")(it) },
+            formQuestion
+        ),
+        units = listOf("Ster", "Raummeter", "Schüttraummeter", "Festmeter", "Sack", "Paket", "Palette", "Stunde", "pauschal", "Stück"),
+        catalogGroups = listOf("Brennholz", "Anzünden & Briketts", "Lieferung", "Dienstleistung"),
+        items = listOf(
+            PaketArtikel("Anzündholz", "Sack", "Anzünden & Briketts", TaxRateType.REDUCED, practicePrice = 6.0, showIf = sells("anzuend"), taxFrom = UST_HOLZ),
+            PaketArtikel("Holzbriketts (Paket)", "Paket", "Anzünden & Briketts", TaxRateType.REDUCED, practicePrice = 4.5, showIf = sells("briketts"), taxFrom = UST_BRIKETT),
+            PaketArtikel("Holzbriketts (Palette)", "Palette", "Anzünden & Briketts", TaxRateType.REDUCED, practicePrice = 290.0, showIf = sells("briketts"), taxFrom = UST_BRIKETT),
+            PaketArtikel("Holzpellets", "Sack", "Anzünden & Briketts", TaxRateType.REDUCED, practicePrice = 7.0, showIf = sells("pellets"), taxFrom = UST_BRIKETT),
+        ) + de.chc.rechnung.domain.Lieferzonen.ZONES.mapIndexed { i, zone ->
+            PaketArtikel(zone, "pauschal", "Lieferung", TaxRateType.REDUCED, practicePrice = listOf(15.0, 25.0, 35.0, 45.0)[i],
+                showIf = { it[LIEFERN] != "nein" }, taxFrom = UST_LIEFERUNG)
+        } + listOf(
+            PaketArtikel("Sägen vor Ort", "Stunde", "Dienstleistung", practicePrice = 45.0, showIf = sells("dienst"), taxFrom = UST_DIENST),
+            PaketArtikel("Stapeln beim Kunden", "pauschal", "Dienstleistung", practicePrice = 30.0, showIf = sells("dienst"), taxFrom = UST_DIENST),
+            PaketArtikel("Palettenpfand", "Stück", "Anzünden & Briketts", needsCheck = "P1-5", showIf = sells("briketts"))
+        ),
+        priceTables = listOf(PaketPreistabelle(
+            name = "Brennholz",
+            unit = "Ster",
+            axes = listOf(
+                "Holzart" to listOf("Buche", "Eiche", "Esche", "Birke", "Nadelholz", "Mischholz"),
+                "Trocknungsgrad" to listOf("frisch", "luftgetrocknet", "kammergetrocknet")
+            ),
+            taxRate = TaxRateType.REDUCED,
+            taxFrom = UST_HOLZ
+        )),
+        texts = listOf(
+            Textbaustein("TB-01", TextZiel.INVOICE_INTRO, "Für geliefertes Holz berechne ich Ihnen wie folgt:", showIf = ich),
+            Textbaustein("TB-02", TextZiel.INVOICE_INTRO, "Vielen Dank für Ihren Auftrag. Wir berechnen Ihnen wie folgt:", showIf = wir),
+            Textbaustein("TB-04", TextZiel.NOTE, "Betrag bar erhalten.", showIf = { it[ZAHLUNG] == "bar" }),
+            Textbaustein("TB-05", TextZiel.NOTE, "Bitte überweisen Sie den Betrag innerhalb von 14 Tagen.", showIf = { it[ZAHLUNG] == "ueberweisung" }),
+            Textbaustein("TB-08", TextZiel.NOTE, "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.", needsCheck = "P1-6", showIf = { it[KU] == "ja" }),
+            Textbaustein("TB-09", TextZiel.NOTE, "Mengenangabe in Raummeter (Ster), gesetzt.", needsCheck = "P1-9"),
+            Textbaustein("TB-10", TextZiel.NOTE, "Restfeuchte bei Lieferung unter 20 %.", needsCheck = "P1-10"),
+            Textbaustein("TB-11", TextZiel.NOTE, "Das Holz wurde beim Kunden gestapelt.", showIf = sells("dienst"))
+        ),
+        customersBy = { a ->
+            if (a[ZAHLUNG] == "ueberweisung") Kundenvorgaben(paymentTermsDays = 14, paymentTerms = PaymentTerms.DAYS)
+            else Kundenvorgaben(paymentTerms = PaymentTerms.CASH_ON_DELIVERY)
+        },
+        practice = Uebungsdaten(listOf(
+            UebungsKunde("TEST Maria Beispiel", street = "Hauptstraße", houseNumber = "1", postalCode = "67471", city = "Elmstein"),
+            UebungsKunde("TEST Familie Schneider", street = "Waldweg", houseNumber = "7", postalCode = "67468", city = "Frankenstein"),
+            UebungsKunde("TEST Gasthof Zur Linde GmbH", business = true, street = "Dorfplatz", houseNumber = "3", postalCode = "67471", city = "Elmstein")
+        )),
+        glossary = listOf(
+            Begriff("Ster / Raummeter", "Ein Würfel von 1 × 1 × 1 m mit geschichtetem Holz samt Zwischenräumen.", needsCheck = "P1-9"),
+            Begriff("Gesetzter und geschütteter Ster", "Gesetzt heißt ordentlich gestapelt, geschüttet heißt lose. Geschüttet braucht mehr Platz für dieselbe Holzmenge."),
+            Begriff("Schüttraummeter", "1 m³ lose geschüttetes Holz."),
+            Begriff("Festmeter", "1 m³ reine Holzmasse ohne Zwischenräume."),
+            Begriff("Trocknungsgrad", "Frisch: gerade geschlagen. Luftgetrocknet: lange im Freien gelagert. Kammergetrocknet: in der Trockenkammer getrocknet."),
+            Begriff("Ofenfertig", "Auf Ofenlänge gesägt, gespalten und trocken genug zum Verfeuern.", needsCheck = "P1-10"),
+            Begriff("Leistungsdatum", "Der Tag der Lieferung oder Abholung. Er gehört auf jede Rechnung."),
+            Begriff("Entwurf", "Eine Rechnung, die noch nicht abgeschlossen ist. Sie können sie ändern oder löschen."),
+            Begriff("Kleinunternehmer", "Wer unter den Umsatzgrenzen des § 19 UStG bleibt, berechnet keine Umsatzsteuer.", needsCheck = "P1-6")
+        ),
+        checks = listOf(
+            Pruefpunkt("P1-1", "Umsatzsteuer für Brennholz und Anzündholz: 7 % oder 19 %?", "§ 12 Abs. 2 Nr. 1 UStG, Anlage 2 Nr. 48"),
+            Pruefpunkt("P1-2", "Umsatzsteuer für Holzbriketts und Pellets", "§ 12 Abs. 2 Nr. 1 UStG, Anlage 2 Nr. 48"),
+            Pruefpunkt("P1-3", "Lieferung als Nebenleistung: gleicher Satz wie das Holz?", "Abschn. 3.10 UStAE"),
+            Pruefpunkt("P1-4", "Sägen und Stapeln beim Kunden: eigene Leistung mit 19 %?", "§ 12 UStG, Abschn. 3.10 UStAE"),
+            Pruefpunkt("P1-5", "Palettenpfand: Entgelt oder durchlaufender Posten, welcher Satz?", "Abschn. 10.1 UStAE"),
+            Pruefpunkt("P1-6", "Wortlaut des Hinweises für Kleinunternehmer", "§ 19 UStG, § 34a UStDV"),
+            Pruefpunkt("P1-7", "Pflichtangaben der Rechnung", "§ 14 Abs. 4 UStG"),
+            Pruefpunkt("P1-8", "Kleinbetragsrechnung bis 250 €", "§ 33 UStDV"),
+            Pruefpunkt("P1-9", "Ster und Raummeter als Mengenangabe zulässig?", "Mess- und Eichrecht, Fertigpackungsverordnung"),
+            Pruefpunkt("P1-10", "Angaben zur Restfeuchte und „ofenfertig“: Haftung bei falscher Angabe?", "BGB, UWG"),
+            Pruefpunkt("P1-11", "Barverkauf: Kassenbuch oder Einzelaufzeichnung nötig?", "§ 146a AO, GoBD"),
+            Pruefpunkt("P1-12", "E-Rechnung an Geschäftskunden (z. B. Gasthof)", "§ 14 UStG, BMF-Schreiben")
+        ),
+        limits = listOf(
+            "Keine Kasse: Barverkäufe werden als Rechnung erfasst.",
+            "Keine Lagerverwaltung und keine Tourenplanung.",
+            "Keine Buchhaltung: Die Rechnungen gehen an Ihren Steuerberater.",
+            "Umrechnung zwischen Ster, Schüttraummeter und Festmeter folgt mit einem Update."
+        )
+    )
+
     /** Order in „Alle Pakete ansehen“: trades first, the neutral package last. */
-    val ALL: List<Branchenpaket> = listOf(HANDWERK, NEUTRAL)
+    val ALL: List<Branchenpaket> = listOf(HANDWERK, BRENNHOLZ, NEUTRAL)
 
     fun byId(id: String?): Branchenpaket? = ALL.firstOrNull { it.id == id }
 }

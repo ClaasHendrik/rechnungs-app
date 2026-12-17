@@ -67,6 +67,36 @@ abstract class Guide742Base : GuideHarness() {
         tap(text("Fertig"))
         waitForText("Branchenpaket")
     }
+
+    /**
+     * Sprint 2, P1: Brennholz with a multi-answer question (checkboxes). The seed is Steven's setup with its own
+     * „Brennholz“ table: the package keeps that table and its prices instead of creating a second one.
+     */
+    @Test fun branchenpaketBrennholz() {
+        seedBase()
+        startApp()
+        goTo("Branchenpaket")
+        typeNoFocus(field("Ihr Beruf oder Ihre Branche"), "Kaminholz")
+        waitForText("Brennholz & Heizmaterial")
+        tap(text("Brennholz & Heizmaterial"))
+        waitForText("Was verkaufen Sie außer Brennholz?")
+        tap(text("Ja – ich berechne keine Umsatzsteuer"))
+        scrollTo(text("Holzbriketts")); tap(text("Holzbriketts"))
+        val before = runBlocking { app.database.productDao().getAll().filter { it.defaultUnitPriceNet > 0 }.map { it.id to it.defaultUnitPriceNet } }
+        shot(n("N742_10_brennholz_fragen"), 2, text("Was verkaufen Sie außer Brennholz?"))
+        scrollTo(text("Preistabelle „Brennholz“"))
+        shot(n("N742_11_brennholz_vorschau"), 2, text("Preistabelle „Brennholz“"))
+        scrollTo(text("Paket übernehmen")); tap(text("Paket übernehmen"))
+        waitForText("Übernommen: Brennholz & Heizmaterial")
+        runBlocking {
+            val db = app.database
+            assertTrue(db.productDao().getAll().any { it.name == "Holzbriketts (Palette)" })
+            assertEquals(1, db.priceMatrixGroupDao().getAll().size)
+            val after = db.productDao().getAll().associate { it.id to it.defaultUnitPriceNet }
+            before.forEach { (id, price) -> assertEquals("own price kept", price, after[id]!!, 0.0) }
+            assertEquals(de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY, app.settingsRepository.settingsFlow.first().defaultPaymentTerms)
+        }
+    }
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
