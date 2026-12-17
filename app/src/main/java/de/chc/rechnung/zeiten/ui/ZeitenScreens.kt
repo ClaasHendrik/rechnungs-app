@@ -433,6 +433,8 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     var notes by retain(id = "ZeitenScreens.ProjectEditorScreen.notes") { mutableStateOf("") }
     var message by retain(id = "ZeitenScreens.ProjectEditorScreen.message") { mutableStateOf<String?>(null) }
     val done = retain(id = "ZeitenScreens.ProjectEditorScreen.done") { booleanArrayOf(false) }
+    // Rule 3 (744): unfinished input is kept; after saving it is no longer needed.
+    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
     LaunchedEffect(id) {
         if (done[0]) return@LaunchedEffect
         if (id != 0L) app.database.projectDao().getById(id)?.let { p ->
@@ -441,6 +443,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
         }
         loaded = true; done[0] = true
     }
+    de.chc.rechnung.ui.components.DraftBaseline(loaded)
     val today = LocalDate.now()
     val customerOrders = orders.filter { it.customerId == customerId && (!it.isCancelled || it.id == orderId) }
     val customerOffers = offers.filter { it.customerId == customerId && !it.isDraft && (it.isLive(today) || it.id == offerId) }
@@ -533,7 +536,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
                                 name = name, customerId = customerId, offerId = offerId, orderId = orderId, siteAddressEnabled = siteEnabled,
                                 siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
                             ))
-                            onMain { onDone(saved) }
+                            onMain { discardUnfinished(); onDone(saved) }
                         } catch (e: IllegalArgumentException) { message = e.message }
                     }
                 },
@@ -572,8 +575,9 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     var durationText by retain(id = "ZeitenScreens.TimeEntryEditorScreen.durationText") { mutableStateOf("") }
     var workers by retain(id = "ZeitenScreens.TimeEntryEditorScreen.workers") { mutableStateOf<List<String>>(emptyList()) }
     var newWorker by retain(id = "ZeitenScreens.TimeEntryEditorScreen.newWorker") { mutableStateOf("") }
-    var recent by retain(id = "ZeitenScreens.TimeEntryEditorScreen.recent") { mutableStateOf<List<String>>(emptyList()) }
-    var products by retain(id = "ZeitenScreens.TimeEntryEditorScreen.products") { mutableStateOf<List<Product>>(emptyList()) }
+    // Lists read from the database: kept in memory only (not part of the user's input), reloaded on every open.
+    var recent by retain { mutableStateOf<List<String>>(emptyList()) }
+    var products by retain { mutableStateOf<List<Product>>(emptyList()) }
     var productId by retain(id = "ZeitenScreens.TimeEntryEditorScreen.productId") { mutableStateOf<Long?>(null) }
     var activity by retain(id = "ZeitenScreens.TimeEntryEditorScreen.activity") { mutableStateOf("") }
     var rateText by retain(id = "ZeitenScreens.TimeEntryEditorScreen.rateText") { mutableStateOf("") }
@@ -584,12 +588,14 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     var confirmDelete by retain(id = "ZeitenScreens.TimeEntryEditorScreen.confirmDelete") { mutableStateOf(false) }
     var kleinunternehmer by retain(id = "ZeitenScreens.TimeEntryEditorScreen.kleinunternehmer") { mutableStateOf(false) }
     val done = retain(id = "ZeitenScreens.TimeEntryEditorScreen.done") { booleanArrayOf(false) }
+    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
 
     LaunchedEffect(id) {
-        if (done[0]) return@LaunchedEffect
         kleinunternehmer = app.settingsRepository.settingsFlow.first().isKleinunternehmer
         products = Zeiten.rateProducts(app)
         recent = app.database.timeEntryDao().recentWorkers()
+        // Restored unfinished input (rule 3) already holds what the user typed: do not load over it.
+        if (done[0]) return@LaunchedEffect
         val e = if (id != 0L) app.database.timeEntryDao().getById(id) else null
         // A new entry starts from the last one (same project if given): person, activity, rate, billable.
         val template = e ?: Zeiten.lastEntry(app, project)
@@ -612,6 +618,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         }
         loaded = true; done[0] = true
     }
+    de.chc.rechnung.ui.components.DraftBaseline(loaded)
 
     // A project created with "+ Neues Projekt" is selected on return, so it is not picked a second time.
     val knownProjects = retain(id = "ZeitenScreens.TimeEntryEditorScreen.knownProjects") { mutableSetOf<Long>() }
@@ -754,7 +761,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                                 productId = productId, activity = activity.trim(), hourlyRateNet = if (billable) rate else 0.0,
                                 taxRateType = taxRate, billable = billable, description = description.trim()
                             ), workers + listOfNotNull(newWorker.trim().takeIf { it.isNotEmpty() && workers.isEmpty() }))
-                            onMain { onDone() }
+                            onMain { discardUnfinished(); onDone() }
                         } catch (e: Zeiten.Locked) { message = e.message } catch (e: IllegalArgumentException) { message = e.message }
                     }
                 },
@@ -770,7 +777,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         confirmButton = {
             TextButton(onClick = {
                 confirmDelete = false
-                scope.launch { try { Zeiten.deleteEntry(app, id); onMain { onDone() } } catch (e: Zeiten.Locked) { message = e.message } }
+                scope.launch { try { Zeiten.deleteEntry(app, id); onMain { discardUnfinished(); onDone() } } catch (e: Zeiten.Locked) { message = e.message } }
             }) { Text("Löschen") }
         },
         dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } }

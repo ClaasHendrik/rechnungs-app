@@ -426,7 +426,11 @@ fun interface DraftInvoiceFromProject {
     suspend fun create(project: Project, customerId: Long, lines: List<InvoiceLineItem>, from: LocalDate, to: LocalDate, templateId: Long): Long
 }
 
-/** What other modules read from this one (customers' history, offers, Home). Read-only. */
+/**
+ * What other modules read from this one (customers' history, offers, Home). Read-only. While the module is switched
+ * off ([de.chc.rechnung.Modules.zeiten], v1.0) the reads for Home and the customer's history return nothing without
+ * touching the database, so a hidden module costs no queries.
+ */
 object ZeitenSource {
     data class ProjectSummary(val project: Project, val totals: Zeiten.Totals)
 
@@ -436,13 +440,14 @@ object ZeitenSource {
     suspend fun projectForOrder(app: RechnungApp, orderId: Long): Project? = app.database.projectDao().forOrder(orderId)
 
     suspend fun forCustomer(app: RechnungApp, customerId: Long): List<ProjectSummary> =
-        app.database.projectDao().forCustomer(customerId).map { ProjectSummary(it, Zeiten.totals(app.database.timeEntryDao().forProject(it.id))) }
+        if (!de.chc.rechnung.Modules.zeiten) emptyList() else app.database.projectDao().forCustomer(customerId).map { ProjectSummary(it, Zeiten.totals(app.database.timeEntryDao().forProject(it.id))) }
 
     /**
      * Billable hours not on an invoice yet, over all projects (Home). Hours an order already bills are not counted.
      * Read-only: the cover is worked out here, not saved (Home must not write; saving happens in the module's screens).
      */
     suspend fun openBillableMinutes(app: RechnungApp): Int {
+        if (!de.chc.rechnung.Modules.zeiten) return 0
         val db = app.database
         val all = db.timeEntryDao().getAll()
         val open = all.filter { it.billable && !it.isBilled }.sumOf { it.minutes }
