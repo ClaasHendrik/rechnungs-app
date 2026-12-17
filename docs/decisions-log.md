@@ -2449,3 +2449,6 @@ side developer (rule of 15.12.): stream D, flags in section 5 of the sprint file
 - **Outside design work arrives in `design/eingang/`**, one note per file: what it is for, who made it, licence.
   The main session checks it (licence, contrast, size) before anything goes into the app.
 - **B4 trademark "Kontor":** checked by Claas, no blocker for now.
+
+### 17.12.2026 – Interface rules v1 confirmed
+Claas confirmed the 16 interface rules in `docs/ui-rules.md` (his rules 1–4 plus 5–16) and the four open points: dialogs only for one short decision (≤3 inputs, no scrolling), the first area is „Start“, „Einstellungen“ is the first section inside Betrieb, Mahnungen live under Geld. Every new or changed screen is checked against the list; the screen audit and the fixes go into build 743 together with menu B.
