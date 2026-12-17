@@ -1,6 +1,6 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "743",
+ "build": "744",
  "app": "0.9.26",
  "cases": [
   {
@@ -74,10 +74,10 @@
   {
    "id": "tf04",
    "nr": "TF 4",
-   "title": "Eine Rechnung schreiben (als Entwurf)",
+   "title": "Eine Rechnung schreiben (noch nicht abschließen)",
    "section": "Testfälle aus früheren Versionen",
    "since": "723",
-   "html": "<p><strong>Ziel:</strong> eine Rechnung mit einer Position anlegen, aber\nnoch nicht abschließen.</p>\n<p><strong>1.</strong> Rechnungen-Reiter.</p>\n<figure>\n<img src=\"img/T04_01_rechnungen.jpg\" alt=\"Rechnungen\" />\n<figcaption aria-hidden=\"true\">Rechnungen</figcaption>\n</figure>\n<p><strong>2.</strong> “+”-Symbol für eine neue Rechnung.</p>\n<figure>\n<img src=\"img/T04_02_plus.jpg\" alt=\"Neue Rechnung\" />\n<figcaption aria-hidden=\"true\">Neue Rechnung</figcaption>\n</figure>\n<p><strong>3.</strong> Kundenfeld antippen, Testkunden aus der Liste\nwählen.</p>\n<figure>\n<img src=\"img/T04_03_kunde.jpg\" alt=\"Kunde wählen\" />\n<figcaption aria-hidden=\"true\">Kunde wählen</figcaption>\n</figure>\n<p><strong>4.</strong> Vordruck/Layout bleibt zunächst auf der\nStandardeinstellung.</p>\n<figure>\n<img src=\"img/T04_04_vordruck.jpg\" alt=\"Vordruck\" />\n<figcaption aria-hidden=\"true\">Vordruck</figcaption>\n</figure>\n<p><strong>5.</strong> “Aus Katalog” antippen, um einen Artikel aus der\nPreisliste zu übernehmen.</p>\n<figure>\n<img src=\"img/T04_05_aus_katalog.jpg\" alt=\"Aus Katalog\" />\n<figcaption aria-hidden=\"true\">Aus Katalog</figcaption>\n</figure>\n<p><strong>6.</strong> Artikel aus der Liste wählen.</p>\n<figure>\n<img src=\"img/T04_06_produkt.jpg\" alt=\"Artikel wählen\" />\n<figcaption aria-hidden=\"true\">Artikel wählen</figcaption>\n</figure>\n<p><strong>7.</strong> Menge eintippen — antippen markiert die Vorgabe\n“1”, direktes Tippen ersetzt sie.</p>\n<figure>\n<img src=\"img/T04_07_menge.jpg\" alt=\"Menge\" />\n<figcaption aria-hidden=\"true\">Menge</figcaption>\n</figure>\n<p><strong>8.</strong> Unten erscheinen Gesamtbetrag und Steuerzeile\n(bei Kleinunternehmerregelung: “Steuer: steuerfrei”).</p>\n<figure>\n<img src=\"img/T04_08_gesamt.jpg\" alt=\"Gesamt\" />\n<figcaption aria-hidden=\"true\">Gesamt</figcaption>\n</figure>\n<p><strong>9.</strong> “Entwurf speichern (noch keine Nummer)” — der\nzweite, ausgefüllte Button darunter würde die Rechnung bereits endgültig\nabschließen; hier bewusst noch <strong>nicht</strong> antippen.</p>\n<figure>\n<img src=\"img/T04_09_entwurf_speichern.jpg\" alt=\"Entwurf speichern\" />\n<figcaption aria-hidden=\"true\">Entwurf speichern</figcaption>\n</figure>\n<p><strong>Ergebnis:</strong> die Rechnung erscheint in der Liste, noch\nohne Nummer.</p>\n<figure>\n<img src=\"img/T04_10_ergebnis.jpg\" alt=\"Ergebnis\" />\n<figcaption aria-hidden=\"true\">Ergebnis</figcaption>\n</figure>\n"
+   "html": "<p><strong>Ziel:</strong> eine Rechnung mit einer Position anlegen, aber\nnoch nicht abschließen.</p>\n<p><strong>1.</strong> Rechnungen-Reiter.</p>\n<figure>\n<img src=\"img/T04_01_rechnungen.jpg\" alt=\"Rechnungen\" />\n<figcaption aria-hidden=\"true\">Rechnungen</figcaption>\n</figure>\n<p><strong>2.</strong> “+”-Symbol für eine neue Rechnung.</p>\n<figure>\n<img src=\"img/T04_02_plus.jpg\" alt=\"Neue Rechnung\" />\n<figcaption aria-hidden=\"true\">Neue Rechnung</figcaption>\n</figure>\n<p><strong>3.</strong> Kundenfeld antippen, Testkunden aus der Liste\nwählen.</p>\n<figure>\n<img src=\"img/T04_03_kunde.jpg\" alt=\"Kunde wählen\" />\n<figcaption aria-hidden=\"true\">Kunde wählen</figcaption>\n</figure>\n<p><strong>4.</strong> Vordruck/Layout bleibt zunächst auf der\nStandardeinstellung.</p>\n<figure>\n<img src=\"img/T04_04_vordruck.jpg\" alt=\"Vordruck\" />\n<figcaption aria-hidden=\"true\">Vordruck</figcaption>\n</figure>\n<p><strong>5.</strong> “Aus Katalog” antippen, um einen Artikel aus der\nPreisliste zu übernehmen.</p>\n<figure>\n<img src=\"img/T04_05_aus_katalog.jpg\" alt=\"Aus Katalog\" />\n<figcaption aria-hidden=\"true\">Aus Katalog</figcaption>\n</figure>\n<p><strong>6.</strong> Artikel aus der Liste wählen.</p>\n<figure>\n<img src=\"img/T04_06_produkt.jpg\" alt=\"Artikel wählen\" />\n<figcaption aria-hidden=\"true\">Artikel wählen</figcaption>\n</figure>\n<p><strong>7.</strong> Menge eintippen — antippen markiert die Vorgabe\n“1”, direktes Tippen ersetzt sie.</p>\n<figure>\n<img src=\"img/T04_07_menge.jpg\" alt=\"Menge\" />\n<figcaption aria-hidden=\"true\">Menge</figcaption>\n</figure>\n<p><strong>8.</strong> Unten erscheinen Gesamtbetrag und Steuerzeile\n(bei Kleinunternehmerregelung: “Steuer: steuerfrei”).</p>\n<figure>\n<img src=\"img/T04_08_gesamt.jpg\" alt=\"Gesamt\" />\n<figcaption aria-hidden=\"true\">Gesamt</figcaption>\n</figure>\n<p><strong>9.</strong> Unter den Positionen steht „Ihre Eingaben werden automatisch gemerkt …“. Einen Knopf „Entwurf speichern“ gibt es nicht mehr (seit Build 744). Den ausgefüllten Knopf „Rechnung abschließen (Nummer vergeben)“ hier bewusst noch <strong>nicht</strong> antippen.</p>\n<figure>\n<img src=\"img/T04_09_automatisch_gemerkt.jpg\" alt=\"Automatisch gemerkt\" />\n<figcaption aria-hidden=\"true\">Automatisch gemerkt</figcaption>\n</figure>\n<p><strong>10.</strong> Mit dem Pfeil oben links zurückgehen.</p>\n<p><strong>Ergebnis:</strong> Die Rechnung steht <strong>nicht</strong> in der Liste – sie ist noch angefangen. Bei „+“ (neue Rechnung) fragt die App „Weiter bearbeiten“ oder „Neu beginnen“ (weiter in Testfall 5).</p>\n"
   },
   {
    "id": "tf05",
@@ -85,7 +85,7 @@
    "title": "Rechnung abschließen und als PDF speichern",
    "section": "Testfälle aus früheren Versionen",
    "since": "723",
-   "html": "<p><strong>Ziel:</strong> aus dem Entwurf eine gültige, nummerierte\nRechnung machen.</p>\n<p><strong>1.</strong> Den Entwurf in der Liste antippen.</p>\n<figure>\n<img src=\"img/T05_01_entwurf.jpg\" alt=\"Entwurf öffnen\" />\n<figcaption aria-hidden=\"true\">Entwurf öffnen</figcaption>\n</figure>\n<p><strong>2.</strong> Kunde, Menge und Betrag noch einmal prüfen.</p>\n<figure>\n<img src=\"img/T05_02_pruefen.jpg\" alt=\"Prüfen\" />\n<figcaption aria-hidden=\"true\">Prüfen</figcaption>\n</figure>\n<p><strong>3.</strong> “Rechnung abschließen (Nummer vergeben)”\nantippen.</p>\n<figure>\n<img src=\"img/T05_03_abschliessen.jpg\" alt=\"Abschließen\" />\n<figcaption aria-hidden=\"true\">Abschließen</figcaption>\n</figure>\n<p><strong>4.</strong> Bestätigungsdialog mit Nummer und Datum —\n“Abschließen” antippen.</p>\n<figure>\n<img src=\"img/T05_04_dialog.jpg\" alt=\"Dialog\" />\n<figcaption aria-hidden=\"true\">Dialog</figcaption>\n</figure>\n<p><strong>5.</strong> Die Rechnung öffnet sich in der Vorschau. Über\n“⋮” (weitere Aktionen) erreicht man Drucken, Teilen, Stornieren.</p>\n<figure>\n<img src=\"img/T05_05_vorschau_menue.jpg\" alt=\"Vorschau-Menü\" />\n<figcaption aria-hidden=\"true\">Vorschau-Menü</figcaption>\n</figure>\n<p><strong>6.</strong> “Als PDF speichern” legt die Datei in den\nDownloads-Ordner.</p>\n<figure>\n<img src=\"img/T05_06_als_pdf.jpg\" alt=\"Als PDF\" />\n<figcaption aria-hidden=\"true\">Als PDF</figcaption>\n</figure>\n<p><strong>Erwartet:</strong> die Rechnung ist jetzt <strong>nicht mehr\nbearbeitbar oder löschbar</strong> — nur noch über eine Stornorechnung\nrückgängig zu machen (siehe Testfall 7).</p>\n<h3>Zusätzlich testen: Pflichtangaben beim Abschließen</h3><p>Unter Betrieb → „Firmendaten &amp; Steuer“ vorübergehend die eigene Steuernummer leeren und eine Rechnung abschließen wollen.</p><p><em>Erwartet:</em> Das Fenster nennt <strong>alle</strong> fehlenden Pflichtangaben auf einmal (nicht nur die erste) und darunter „Noch offen: …“. Die Rechnung bleibt ein Entwurf. Das ist <strong>Absicht</strong> – § 14 Abs. 4 UStG schreibt diese Angaben vor. Danach die Steuernummer wieder eintragen!</p>"
+   "html": "<p><strong>Ziel:</strong> aus der angefangenen Rechnung eine gültige, nummerierte Rechnung machen.</p>\n<p><strong>1.</strong> „+“ (neue Rechnung) antippen und „Weiter bearbeiten“ wählen – die Rechnung aus Testfall 4 ist wieder da. (Alternativ: eine Rechnung unter „Rechnungen zum Prüfen“ antippen, so wie im Bild.)</p>\n<figure>\n<img src=\"img/T05_01_entwurf.jpg\" alt=\"Entwurf öffnen\" />\n<figcaption aria-hidden=\"true\">Entwurf öffnen</figcaption>\n</figure>\n<p><strong>2.</strong> Kunde, Menge und Betrag noch einmal prüfen.</p>\n<figure>\n<img src=\"img/T05_02_pruefen.jpg\" alt=\"Prüfen\" />\n<figcaption aria-hidden=\"true\">Prüfen</figcaption>\n</figure>\n<p><strong>3.</strong> “Rechnung abschließen (Nummer vergeben)”\nantippen.</p>\n<figure>\n<img src=\"img/T05_03_abschliessen.jpg\" alt=\"Abschließen\" />\n<figcaption aria-hidden=\"true\">Abschließen</figcaption>\n</figure>\n<p><strong>4.</strong> Bestätigungsdialog mit Nummer und Datum —\n“Abschließen” antippen.</p>\n<figure>\n<img src=\"img/T05_04_dialog.jpg\" alt=\"Dialog\" />\n<figcaption aria-hidden=\"true\">Dialog</figcaption>\n</figure>\n<p><strong>5.</strong> Die Rechnung öffnet sich in der Vorschau. Über\n“⋮” (weitere Aktionen) erreicht man Drucken, Teilen, Stornieren.</p>\n<figure>\n<img src=\"img/T05_05_vorschau_menue.jpg\" alt=\"Vorschau-Menü\" />\n<figcaption aria-hidden=\"true\">Vorschau-Menü</figcaption>\n</figure>\n<p><strong>6.</strong> “Als PDF speichern” legt die Datei in den\nDownloads-Ordner.</p>\n<figure>\n<img src=\"img/T05_06_als_pdf.jpg\" alt=\"Als PDF\" />\n<figcaption aria-hidden=\"true\">Als PDF</figcaption>\n</figure>\n<p><strong>Erwartet:</strong> die Rechnung ist jetzt <strong>nicht mehr\nbearbeitbar oder löschbar</strong> — nur noch über eine Stornorechnung\nrückgängig zu machen (siehe Testfall 7).</p>\n<h3>Zusätzlich testen: Pflichtangaben beim Abschließen</h3><p>Unter Betrieb → „Firmendaten &amp; Steuer“ vorübergehend die eigene Steuernummer leeren und eine Rechnung abschließen wollen.</p><p><em>Erwartet:</em> Das Fenster nennt <strong>alle</strong> fehlenden Pflichtangaben auf einmal (nicht nur die erste) und darunter „Noch offen: …“. Die Rechnung bleibt ohne Nummer. Das ist <strong>Absicht</strong> – § 14 Abs. 4 UStG schreibt diese Angaben vor. Danach die Steuernummer wieder eintragen!</p>"
   },
   {
    "id": "tf06",
@@ -409,7 +409,9 @@
    "title": "Kunde als Entwurf speichern",
    "section": "Testfälle aus früheren Versionen",
    "since": "723",
-   "html": "<p><strong>Ziel:</strong> einen Kunden sichern, obwohl noch nicht alles bekannt ist.</p><ol><li>Neuer Kunde, nur den Namen „TEST Entwurf“ eintragen.</li><li>Unten „Als Entwurf speichern (später vervollständigen)“ antippen.</li></ol><figure><img src=\"img/R95_Entwurf_02_knopf.jpg\" alt=\"„Als Entwurf speichern“\" /><figcaption>„Als Entwurf speichern“</figcaption></figure><ol start=\"3\"><li>Die Kundenliste: der Kunde steht mit „Entwurf“ da. Home: unter „Zu erledigen“ steht „Kunden unvollständig (Entwurf)“.</li></ol><figure><img src=\"img/R95_Entwurf_03_liste.jpg\" alt=\"Der Entwurf in der Kundenliste\" /><figcaption>Der Entwurf in der Kundenliste</figcaption></figure><ol start=\"4\"><li>Neue Rechnung → Kunde wählen: der Entwurf ist <b>nicht</b> wählbar, darunter steht ein Hinweis.</li><li>Den Entwurf öffnen, Anschrift ergänzen, „Speichern“: jetzt ist er ein normaler Kunde.</li></ol><p><strong>Erwartet:</strong> Ein Entwurf kommt nie auf eine Rechnung, ein Angebot oder einen Auftrag.</p>"
+   "html": "<p><strong>Ziel:</strong> einen Kunden sichern, obwohl noch nicht alles bekannt ist.</p><ol><li>Neuer Kunde, nur den Namen „TEST Entwurf“ eintragen.</li><li>Unten „Als Entwurf speichern (später vervollständigen)“ antippen.</li></ol><figure><img src=\"img/R95_Entwurf_02_knopf.jpg\" alt=\"„Als Entwurf speichern“\" /><figcaption>„Als Entwurf speichern“</figcaption></figure><ol start=\"3\"><li>Die Kundenliste: der Kunde steht mit „Entwurf“ da. Home: unter „Zu erledigen“ steht „Kunden unvollständig (Entwurf)“.</li></ol><figure><img src=\"img/R95_Entwurf_03_liste.jpg\" alt=\"Der Entwurf in der Kundenliste\" /><figcaption>Der Entwurf in der Kundenliste</figcaption></figure><ol start=\"4\"><li>Neue Rechnung → Kunde wählen: der Entwurf ist <b>nicht</b> wählbar, darunter steht ein Hinweis.</li><li>Den Entwurf öffnen, Anschrift ergänzen, „Speichern“: jetzt ist er ein normaler Kunde.</li></ol><p><strong>Erwartet:</strong> Ein Entwurf kommt nie auf eine Rechnung, ein Angebot oder einen Auftrag.</p>",
+   "active": false,
+   "retired": "744"
   },
   {
    "id": "tf46",
@@ -802,6 +804,62 @@
    "section": "Neu in Build 743",
    "since": "743",
    "html": "<p><b>1.</b> Vor dem Update notieren: Anzahl der Kunden, letzte Rechnungsnummer, ein offener Betrag auf der Startseite, die gewählte Startseite.</p><p><b>2.</b> Build 743 <b>über</b> die vorhandene Version installieren (nicht deinstallieren) und öffnen.</p><p><em>Erwartet:</em> Keine Fehlermeldung. Kunden, Rechnungen, Zahlungen, wiederkehrende Rechnungen, Branchenpaket und Einstellungen sind unverändert. Bisherige Entwürfe stehen jetzt als „Zum Prüfen“ oben in der Rechnungsliste – keiner fehlt. Betrieb → „Rechtliches &amp; Lizenzen“ zeigt Version 0.9.27.</p><p><b>3.</b> Eine neue Rechnung schreiben und abschließen.</p><p><em>Erwartet:</em> Sie bekommt die nächste Nummer nach der notierten.</p>"
+  },
+  {
+   "id": "tf94",
+   "nr": "TF 94",
+   "title": "Angefangene Rechnung kommt wieder – auch nach dem Schließen der App",
+   "section": "Neu in Build 744",
+   "since": "744",
+   "html": "<p><b>1.</b> Verkauf → Rechnungen → „+“. Kunde wählen und bei „Notizen“ etwas eintippen, z. B. „TEST Holz“. <b>Nicht</b> abschließen.</p><p><b>2.</b> Die App ganz schließen (aus der Liste der zuletzt geöffneten Apps wegwischen) und neu öffnen.</p><p><b>3.</b> Verkauf → Rechnungen → „+“.</p><figure><img src=\"img/N744_01_angefangen.jpg\" alt=\"Angefangene Rechnung\" /><figcaption>Angefangene Rechnung</figcaption></figure><p><em>Erwartet:</em> Die Seite „Angefangen: Rechnung“ mit Datum und Uhrzeit. „Weiter bearbeiten“ zeigt Kunde und Notiz wieder.</p><p><b>4.</b> Dasselbe kurz mit einem neuen <b>Angebot</b>, einem neuen <b>Auftrag</b>, einem neuen <b>Artikel</b> und einem neuen <b>Beleg</b> probieren (beim Beleg kommt das Foto nicht mit zurück – das ist so gewollt).</p><p><em>Erwartet:</em> Jedes Mal kommt die Eingabe zurück. Ein Bereich „Entwürfe“ existiert nirgends.</p>"
+  },
+  {
+   "id": "tf95",
+   "nr": "TF 95",
+   "title": "„Neu beginnen“ fragt deutlich nach",
+   "section": "Neu in Build 744",
+   "since": "744",
+   "html": "<p><b>1.</b> Wie in TF 94 eine Rechnung anfangen, mit dem Pfeil zurück, dann wieder „+“.</p><p><b>2.</b> „Neu beginnen“ antippen.</p><figure><img src=\"img/N744_02_neu_beginnen.jpg\" alt=\"Rote Warnung\" /><figcaption>Rote Warnung</figcaption></figure><p><em>Erwartet:</em> Rote Warnung „Eingaben verwerfen?“ mit „Das lässt sich nicht rückgängig machen.“ „Abbrechen“ führt zurück zur Auswahl; „Verwerfen und neu beginnen“ öffnet eine leere Rechnung.</p><p><b>3.</b> Im leeren Formular etwas eintippen und unten „Eingaben verwerfen“ antippen.</p><p><em>Erwartet:</em> Dieselbe rote Warnung; danach ist die Eingabe weg, beim nächsten „+“ kommt keine Frage.</p>"
+  },
+  {
+   "id": "tf96",
+   "nr": "TF 96",
+   "title": "Kunde „Unvollständig speichern“",
+   "section": "Neu in Build 744",
+   "since": "744",
+   "html": "<p><b>1.</b> Kunden → „+“. Nur den Namen „TEST Unvollständig“ eintragen.</p><figure><img src=\"img/N744_03_unvollstaendig.jpg\" alt=\"Unvollständig speichern\" /><figcaption>Unvollständig speichern</figcaption></figure><p><b>2.</b> Unten „Unvollständig speichern“ antippen.</p><p><em>Erwartet:</em> Der Kunde steht in der Liste mit dem Hinweis „Unvollständig“. Start: unter „Jetzt tun“ steht „Kunden unvollständig“.</p><p><b>3.</b> Neue Rechnung → Kunde wählen.</p><p><em>Erwartet:</em> „TEST Unvollständig“ ist <b>nicht</b> wählbar; darunter steht „… unvollständig, noch nicht wählbar – erst unter „Kunden“ vervollständigen.“</p><p><b>4.</b> Den Kunden öffnen, Anschrift ergänzen, „Speichern“.</p><p><em>Erwartet:</em> Jetzt ist er ein normaler Kunde und auf Rechnungen wählbar.</p>"
+  },
+  {
+   "id": "tf97",
+   "nr": "TF 97",
+   "title": "Nicht gespeicherte Änderungen an einem vorhandenen Kunden",
+   "section": "Neu in Build 744",
+   "since": "744",
+   "html": "<p><b>1.</b> Einen vorhandenen TEST-Kunden öffnen, die Telefonnummer ändern, <b>nicht</b> speichern, mit dem Pfeil zurück.</p><p><b>2.</b> Denselben Kunden wieder öffnen.</p><p><em>Erwartet:</em> Seite „Nicht gespeicherte Änderungen“ mit „Weiter bearbeiten“ und „Änderungen verwerfen“. „Weiter bearbeiten“ zeigt die geänderte Nummer; erst „Speichern“ übernimmt sie.</p><p><b>3.</b> Noch einmal ändern, zurück, wieder öffnen, „Änderungen verwerfen“ (rote Warnung) bestätigen.</p><p><em>Erwartet:</em> Die alte Nummer steht wieder da.</p><p><b>4.</b> Eine Rechnung unter „Rechnungen zum Prüfen“ öffnen, etwas ändern, zurück, dann die Rechnung über „⋮“ bzw. „Rechnung abschließen“ abschließen und erneut öffnen.</p><p><em>Erwartet:</em> Bei einer abgeschlossenen Rechnung kommt <b>keine</b> Frage – alte Änderungen landen nie auf einer Rechnung mit Nummer.</p>"
+  },
+  {
+   "id": "tf98",
+   "nr": "TF 98",
+   "title": "Rote Warnung vor dem Löschen",
+   "section": "Neu in Build 744",
+   "since": "744",
+   "html": "<p><b>1.</b> Einen TEST-Kunden ohne Rechnungen öffnen, unten „Kunde löschen“.</p><figure><img src=\"img/N744_04_kunde_loeschen.jpg\" alt=\"Kunde löschen\" /><figcaption>Kunde löschen</figcaption></figure><p><em>Erwartet:</em> Rote Warnung mit „Das lässt sich nicht rückgängig machen.“ und einem Knopf, der die Handlung nennt („Kunde löschen“), darunter „Abbrechen“.</p><p><b>2.</b> Stichprobe – dieselbe rote Warnung erscheint bei: Angebot oder Auftrag ohne Nummer löschen, Beleg löschen, Preistabelle löschen, wiederkehrende Rechnung löschen, Test-Protokoll leeren, Backup wiederherstellen.</p><p><em>Erwartet:</em> Überall rot und eindeutig beschriftet. Jeweils „Abbrechen“ wählen.</p>"
+  },
+  {
+   "id": "tf99",
+   "nr": "TF 99",
+   "title": "Neue Stile und Branchenpaket „Brennholz“",
+   "section": "Neu in Build 744",
+   "since": "744",
+   "html": "<p><b>1.</b> Betrieb → „Darstellung“ → Stil.</p><p><em>Erwartet:</em> Neben „Nordlicht II“ stehen weitere Stile (z. B. „Klare Linie“, „Nordlicht Noir“, „Drive-In“, „Werk 17“, „Anstoß“, „Neon Nights“, „Schutzraum“). Jeder Stil ist hell und dunkel lesbar; Titel passen auf dem Telefon in eine Zeile. Danach wieder „Nordlicht II“ wählen.</p><p><b>2.</b> Betrieb → „Branchenpaket“, „Brennholz“ suchen.</p><p><em>Erwartet:</em> „Brennholz &amp; Heizmaterial“ wird vorgeschlagen. Vor dem Übernehmen zeigt die App, was sich ändert; eine vorhandene Preistabelle „Brennholz“ bleibt unverändert („Das bleibt“). Nur auf einem Testgerät übernehmen.</p>"
+  },
+  {
+   "id": "tf100",
+   "nr": "TF 100",
+   "title": "Update von Build 743 auf 744: alle Daten bleiben",
+   "section": "Neu in Build 744",
+   "since": "744",
+   "html": "<p><b>1.</b> Vor dem Update notieren: Anzahl der Kunden, letzte Rechnungsnummer, Anzahl „Rechnungen zum Prüfen“, ob es Kunden „Entwurf“ gibt.</p><p><b>2.</b> Build 744 <b>über</b> die vorhandene Version installieren und öffnen.</p><p><em>Erwartet:</em> Keine Fehlermeldung, alle Daten unverändert. Frühere Kunden-Entwürfe heißen jetzt „Unvollständig“. Betrieb → „Rechtliches &amp; Lizenzen“ zeigt Version 0.9.28.</p><p><b>3.</b> Eine neue Rechnung schreiben und abschließen.</p><p><em>Erwartet:</em> Sie bekommt die nächste Nummer nach der notierten.</p>"
   }
  ]
 }
