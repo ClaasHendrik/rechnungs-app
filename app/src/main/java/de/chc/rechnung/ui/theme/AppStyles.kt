@@ -39,7 +39,16 @@ object AppStyles {
     )
 
     /** In the order shown in the setting. Only complete styles (both looks, contrast checked) go in here. */
-    val all: List<AppStyle> = listOf(NORDLICHT_II, de.chc.rechnung.ui.theme.styles.KLARE_LINIE, de.chc.rechnung.ui.theme.styles.NORDLICHT_NOIR)
+    val all: List<AppStyle> = listOf(
+        NORDLICHT_II,
+        de.chc.rechnung.ui.theme.styles.KLARE_LINIE,
+        de.chc.rechnung.ui.theme.styles.NORDLICHT_NOIR,
+        de.chc.rechnung.ui.theme.styles.DRIVE_IN,
+        de.chc.rechnung.ui.theme.styles.SCHUTZRAUM,
+        de.chc.rechnung.ui.theme.styles.WERK_17,
+        de.chc.rechnung.ui.theme.styles.ANSTOSS,
+        de.chc.rechnung.ui.theme.styles.NEON_NIGHTS
+    )
 
     fun byId(id: String): AppStyle = all.firstOrNull { it.id == id } ?: NORDLICHT_II
 }

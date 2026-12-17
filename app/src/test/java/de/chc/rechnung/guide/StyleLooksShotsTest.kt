@@ -63,3 +63,53 @@ class StyleNordlichtNoirDarkTabletTest : StyleLooksWalk() { override val styleId
 class StyleNordlichtNoirLightPhoneTest : StyleLooksWalk() { override val styleId = "NORDLICHT_NOIR"; override val dark = false; override val phone = true }
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
 class StyleNordlichtNoirDarkPhoneTest : StyleLooksWalk() { override val styleId = "NORDLICHT_NOIR"; override val dark = true; override val phone = true }
+
+// ---------------------------------------------------------------- DRIVE_IN
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleDriveInLightTabletTest : StyleLooksWalk() { override val styleId = "DRIVE_IN"; override val dark = false; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleDriveInLightPhoneTest : StyleLooksWalk() { override val styleId = "DRIVE_IN"; override val dark = false; override val phone = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleDriveInDarkTabletTest : StyleLooksWalk() { override val styleId = "DRIVE_IN"; override val dark = true; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleDriveInDarkPhoneTest : StyleLooksWalk() { override val styleId = "DRIVE_IN"; override val dark = true; override val phone = true }
+
+// ---------------------------------------------------------------- SCHUTZRAUM
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleSchutzraumLightTabletTest : StyleLooksWalk() { override val styleId = "SCHUTZRAUM"; override val dark = false; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleSchutzraumLightPhoneTest : StyleLooksWalk() { override val styleId = "SCHUTZRAUM"; override val dark = false; override val phone = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleSchutzraumDarkTabletTest : StyleLooksWalk() { override val styleId = "SCHUTZRAUM"; override val dark = true; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleSchutzraumDarkPhoneTest : StyleLooksWalk() { override val styleId = "SCHUTZRAUM"; override val dark = true; override val phone = true }
+
+// ---------------------------------------------------------------- WERK_17
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleWerk17LightTabletTest : StyleLooksWalk() { override val styleId = "WERK_17"; override val dark = false; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleWerk17LightPhoneTest : StyleLooksWalk() { override val styleId = "WERK_17"; override val dark = false; override val phone = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleWerk17DarkTabletTest : StyleLooksWalk() { override val styleId = "WERK_17"; override val dark = true; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleWerk17DarkPhoneTest : StyleLooksWalk() { override val styleId = "WERK_17"; override val dark = true; override val phone = true }
+
+// ---------------------------------------------------------------- ANSTOSS
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleAnstossLightTabletTest : StyleLooksWalk() { override val styleId = "ANSTOSS"; override val dark = false; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleAnstossLightPhoneTest : StyleLooksWalk() { override val styleId = "ANSTOSS"; override val dark = false; override val phone = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleAnstossDarkTabletTest : StyleLooksWalk() { override val styleId = "ANSTOSS"; override val dark = true; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleAnstossDarkPhoneTest : StyleLooksWalk() { override val styleId = "ANSTOSS"; override val dark = true; override val phone = true }
+
+// ---------------------------------------------------------------- NEON_NIGHTS
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleNeonNightsLightTabletTest : StyleLooksWalk() { override val styleId = "NEON_NIGHTS"; override val dark = false; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleNeonNightsLightPhoneTest : StyleLooksWalk() { override val styleId = "NEON_NIGHTS"; override val dark = false; override val phone = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleNeonNightsDarkTabletTest : StyleLooksWalk() { override val styleId = "NEON_NIGHTS"; override val dark = true; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleNeonNightsDarkPhoneTest : StyleLooksWalk() { override val styleId = "NEON_NIGHTS"; override val dark = true; override val phone = true }
