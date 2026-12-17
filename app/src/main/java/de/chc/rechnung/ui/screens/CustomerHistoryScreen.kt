@@ -87,7 +87,7 @@ fun CustomerHistoryScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item { CustomerHistorySummaryCard(s) }
-            item { de.chc.rechnung.zeiten.ui.CustomerProjectsCard(customerId, onOpenProject) }
+            if (de.chc.rechnung.Modules.zeiten) item { de.chc.rechnung.zeiten.ui.CustomerProjectsCard(customerId, onOpenProject) }
             if (s.entries.isEmpty()) {
                 item { Text("Für diesen Kunden gibt es noch keine Rechnungen.", Modifier.padding(8.dp)) }
             }

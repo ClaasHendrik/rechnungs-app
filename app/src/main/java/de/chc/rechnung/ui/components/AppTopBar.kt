@@ -38,7 +38,8 @@ fun TopAppBar(
 ) {
     val density = LocalDensity.current
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val compact = maxWidth < 340.dp * density.fontScale
+        // 741: 340 → 480 dp – on a 360 dp phone a title plus "Drucken" plus two icons wrapped the title mid-word.
+        val compact = maxWidth < 480.dp * density.fontScale
         val titleDensity = Density(density.density, minOf(density.fontScale, TITLE_MAX_FONT_SCALE))
         CompositionLocalProvider(LocalTopBarCompact provides compact) {
             androidx.compose.material3.TopAppBar(

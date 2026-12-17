@@ -26,6 +26,7 @@ import java.time.LocalDate
  * Home) and the customer's projects in the Rechnungshistorie. Tablet and phone. TEST data only.
  */
 abstract class Guide737Base : GuideHarness() {
+    override val zeitenModule = true
     protected abstract val phone: Boolean
     private fun n(name: String) = if (phone) "phone__$name" else name
 
