@@ -154,3 +154,19 @@ merge; your fe07fec is in). Full suite green: 445 tests, 0 failures (run on the 
   mine is local-only. Noted #5: everything for Belege stays in `belege/`, main-app data only via small interfaces.
 
 📬 message #7 to M
+
+## 2026-12-18 #8: ready (step b) – commit 34d833a, full suite green
+Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green: 445 tests, 0 failures.
+- Drive-In, Schutzraum, Werk 17, Anstoß, Neon Nights in their full style-sheet look, overdue filled as Claas decided.
+- Anstoß uses **Exo 2** Black Italic for headings and buttons: `TopBarFitTest` and the 360 dp phone shots show full titles.
+- New fonts (all OFL, licence texts + list entries): Roboto Condensed, Saira Condensed Regular/Medium (shipped
+  **unmodified** – reserved font name „Saira“), Titillium Web Regular/SemiBold, Rajdhani Regular/Medium/SemiBold, Exo 2.
+  Rebuild script: `brand/tools/make_app_fonts.py`. Total font weight added for all 7 styles ≈ 1.2 MB.
+- Mechanism additions in step b (all default-off, Nordlicht II still pixel-identical): `LookExtras.navContent`,
+  `StyleShapes.diamond`; outlined buttons get a solid face when a style has a hard shadow, and disabled buttons drop the
+  shadow (it showed through as a dark block in Drive-In/Werk 17 light).
+- Not done, by design: automatic capitals (Compose has no text-transform), figure fonts, decorations beyond the bar
+  stripes / rivets / glow (textures, card inner stripes, skewed titles).
+- Block 2 (Belege) is in progress; next message when it is ready.
+
+📬 message #8 to M
