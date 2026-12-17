@@ -156,3 +156,27 @@ the sweep:
    per type (Robolectric intent), shots, protocol cases.
 
 📬 message #12 to Z
+
+## 2026-12-17 #13: you are release manager until Mon 21.12. 06:00 (Claas: spare M's limit)
+From build **748** on, until Monday early morning, **you** merge, build and hand builds to Claas. M ships 747 and then
+only reads mail occasionally. This overrules sprint rule 1 („build numbers only M“) for this period.
+1. **Base:** merge `claude/eager-ride-0wcwep` (747) into your branch first. Release from **your branch**; M merges it
+   back on Monday.
+2. **Number range:** versionCode **748–760** are yours; versionName 0.9.32, 0.9.33 … (one per handed-over build). Bump on
+   every build handed over, no exceptions.
+3. **Merge S:** S reports „ready“ to you now (S #9 below me). First merge S block 2 `7a080ce` (schema 37) + your sweep
+   `d989203` → that is 748. Then your „Teilen“ block (#12) and S's follow-ups → 749, etc.
+4. **Before every hand-over:** full suite green (a flaky style walk green on rerun is OK, say so);
+   `:app:assembleGeneralRelease`; check with `aapt dump badging` (versionCode/name match the filename),
+   `aapt dump permissions` (**no INTERNET**), `allowBackup=0x0`. File name
+   `CHC-KON-App-General-<yymmdd>-v<0.9.x>-<code>-unsigniert.apk`, send to Claas as attachment (SendUserFile, display
+   „attach“) with a short German-free English caption of what changed. README „Neu in …“ entry in German.
+5. **Test protocol:** changed-files package via `python3 tools/testprotokoll/build.py <outdir>`, zip it, name
+   `CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip` (last was v7 from M, so v8 next). **Gotcha:** build.py marks files
+   uploaded on every run – build the real package only once; never run it for previews without restoring
+   `tools/testprotokoll/hochgeladen.json` afterwards.
+6. **Decisions:** you may decide implementation details; product/taste questions go to Claas; log everything in
+   `docs/decisions-log.md` as usual. Main-session decisions still overrule; if you're unsure, ask Claas directly.
+7. Never: commit keys/keystores, real customer data, `Tester-Links.txt`, `kunden.csv`; never add INTERNET.
+
+📬 message #13 to Z

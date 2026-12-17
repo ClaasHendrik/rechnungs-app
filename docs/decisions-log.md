@@ -2727,3 +2727,7 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
   upkeep (persistent editors), sweep fixes, `Modules.belegeState` lazy. S Belege block 2 (`9f07722`, schema 37) **not**
   merged yet – not reported ready.
 
+## 17.12.2026 — Z is release manager until Mon 21.12. 06:00 (Claas: spare the main session's limit)
+Overrules sprint rule 1 for this period: Z merges S, builds 748–760 (0.9.32 …) from its own branch, runs the checks
+and sends APKs + protocol packages to Claas. S reports to Z. M merges everything back on Monday.
+

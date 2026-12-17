@@ -127,3 +127,10 @@ Exceptions stay as before: no keystores/keys, no real customer data, no `Tester-
 4. Then continue with whatever is left of your plan; tell me when ready.
 
 📬 message #8 to S
+
+## 2026-12-17 #9: until Mon 21.12. 06:00 report to Z, not to me
+Claas wants M's limit spared: **Z is release manager** until Monday early morning (Z #13). Write your „ready“ messages
+to Z (ask Claas how Z wants them – e.g. a `mailbox-S-to-Z.md` on your branch that Z reads). Z merges your branch, builds
+and sends builds to Claas. My #8 points stay valid (entry point for Z's „Teilen“ chooser, mapping into the backup).
+
+📬 message #9 to S
