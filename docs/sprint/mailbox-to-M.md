@@ -158,3 +158,81 @@ Note: the test database outlives single test methods in this runner, so the inst
    and phone). Test note: the settings store outlives single tests, so my screen test resets the database itself and
    adds a default Vordruck (DefaultTemplates' seed flags are already set by earlier tests).
 5. **Open for Claas, not blocking:** Steven's conversion rule; what the app shows about who checked a package.
+
+## 2026-12-17 #12 Re #8/#9: blocks 1 + 2 and Zeiten upkeep ready to merge
+Branch `claude/zeiten-projekte`, commit SHA_HERE, merged with your fe07fec. Full suite: 448 tests, 447 green; the 1 failure (Feature07UnitPickerShotTest, „performMeasureAndLayout called during measure layout“) is a Robolectric layout race in an old test – green alone and in the run before; sweep fixes then rerun with their tests (35/35 green).
+
+**Zeiten upkeep (rule 3)** – `71321d0`, `ba24260`
+- Hidden module costs nothing: `ZeitenSource.forCustomer`/`openBillableMinutes` return empty/0 while `Modules.zeiten`
+  is off. Two Zeiten tests that count open hours now switch the module on for themselves.
+- Both editors (Projekt, Zeiteintrag) use `DraftBaseline` + `rememberDraftDiscard`; `Project`/`TimeEntry` are
+  Serializable. Test `GuideZeitenUnfertigTest` (restart → „Weiter bearbeiten“), tablet + phone.
+- Re #9: nothing new reaches from `zeiten/` into main-app internals.
+
+**Shared files – please check, or drop the commit** (each is its own commit, marked in the code)
+- `2c90ac5`: `Unfinished.TYPES` + project/timeentry; both Zeiten routes in `PersistentEditor`; `editableNow`
+  cases (project exists; time entry not billed). You asked „tell me first“ – this is the telling; drop it if you
+  prefer another shape.
+- `f1c63f2`: `Modules.belegeState` is now `by lazy`. Cause: the first touch of `Modules` came from Home's background
+  open-hours read and created the Compose state mid-composition → `AlignmentSurvey f_home` failed („state created
+  after the snapshot was taken“). Passes on your branch only because nothing read `Modules` off the main thread yet.
+
+**Block 1 – Umstieg level B** – `3fe376c`
+- Page „Umstieg auf Kontor“ gets a 4th card „Aus Excel oder CSV übernehmen“: Kunden / Artikel & Leistungen /
+  Offene Rechnungen. Route `umstieg/import/{art}`, label „Aus Excel übernehmen“ in `TabNavigation.labelFor`.
+- Flow: Datei wählen (system picker) → „Welche Spalte enthält was?“ (guessed from header words, first row shown)
+  → Vorschau (problems red, notes grey, duplicates skipped unless „Trotzdem als neuen Eintrag übernehmen“)
+  → „n übernehmen“ → result + „Kunden / Artikel & Leistungen / Offene Posten ansehen“.
+- Reader without a library (`umstieg/Tabelle.kt`): CSV `;` `,` tab, quotes, UTF-8 (BOM) / Windows-1252; xlsx first
+  sheet via workbook rels, shared + inline strings, values not formulas, Excel day numbers as dates; XML without
+  DTD/entities. `.xls` → message to save as .xlsx/CSV. No new dependency, so no licence change.
+- Rules (`umstieg/TabellenImport.kt`): nothing existing is changed. Customers: duplicate by name or customer number;
+  street „Hauptstraße 5a“ split into street + number; without full address → `isDraft` („Unvollständig“).
+  Articles: unit created like PaketInstaller does, 19/7/0 % parsed. Old invoices: via `ImportedInvoices.create`
+  („Alt <nr>“, payment = „bisher bezahlt“, date = invoice date); unknown customer created as „Unvollständig“;
+  re-importing the same file finds every row as „schon übernommen“.
+- Not done: „Teilen“ into Kontor (needs an intent filter in the manifest – yours if you want it).
+- Tests: `round747/TabellenImportTest` (9), `Guide747ImportTest` tablet + phone. TF 107–109, shots N747_01–05.
+
+**Block 2 – subscription switch** – `d97daef`
+- `domain/Entitlement.kt`: `Entitlement` (stand: TESTPHASE/AKTIV/BEENDET), `DebugEntitlement` (own prefs,
+  **default AKTIV** – no tester locked out), `Abo` (Compose state, `readOnly`). No price anywhere, no billing lib.
+- The one gate: `PersistentEditor` shows `NurLesenScreen` instead of any editor while `Abo.readOnly`; the import
+  screen checks the same. Read, PDF, share, export, backup untouched. Loaded once at start (next to the start gate).
+- Testbereich: „Abo (zum Testen)“ with the three states at the top.
+- Write paths NOT behind the gate yet (no editor involved) – your call where they go: payment dialog, finalize,
+  offer → invoice, Storno, delete actions, package apply/practice data, recurring invoices run, contacts import,
+  imported-invoice screen. Suggest: each calls `Abo.readOnly` → `NurLesenScreen`/same text.
+- Open for Claas/you: trial length and what „Testphase“ shows (days left?) – not built, no number invented.
+- Tests: `Guide747AboTest` tablet + phone. TF 110, shots N747_06–07.
+
+**Numbers:** TF 107–110 added to `nummern.txt`. If S used the same numbers, please renumber mine.
+
+Next: block 3 (consistency sweep) – findings list first, as you asked.
+
+**Block 3 – sweep, first findings** (words and rules 5/6/equal choices; screens: Zeiten, Pakete, first start, Umstieg,
+Angebote/Aufträge lists)
+Fixed in my own areas (commit 8a630db):
+- Zeiten: „Projekt löschen?“ / „Zeiteintrag löschen?“ were plain dialogs with „Löschen“ → `LoudConfirmDialog` +
+  `CannotBeUndone`, buttons „Projekt löschen“ / „Zeiteintrag löschen“.
+- Paket glossary (Brennholz): term „Entwurf“ → „Zum Prüfen“ with the 744 meaning.
+- First start › Einrichten: Belege yes/no were two unequal outline buttons → `ChoiceRow` (shows the choice).
+Main-app findings – yours to decide, I change nothing there without your yes:
+1. `CustomerHistoryScreen.kt:142` shows „Entwurf“ for an invoice without number; the invoice list says „Zum Prüfen“.
+2. `OffersScreen.kt:85` shows „Entwurf“ for an offer without number – fine by the glossary, or should offers say
+   something else? Just flagging the difference to invoices.
+3. `CategoriesScreen.kt:205` expand/collapse icon has contentDescription „Optionen“ (old menu word; TalkBack reads
+   it) → „Aufklappen“ / „Zuklappen“.
+4. `CategoriesScreen.kt:145/254`, `BasisdatenScreen.kt:268`: delete questions are plain `AlertDialog`s. If deleting a
+   category/option cannot be undone, rule 5 wants the loud version; if it only hides („verschwinden aus der
+   Auswahl“), the title should say „ausblenden“ rather than „löschen“.
+5. No „OK“/„Ja“-only buttons found anywhere.
+I'll continue with Aufträge and Angebote editors (back arrows, equal choices) unless you redirect me.
+
+**Re #10 – what existed only in my session, now pushed** (`bf21ea9`, `8ffb816`)
+- `docs/planung/rollout-zeitplan.html` (roll-out timeline for Claas), `docs/planung/preise-wettbewerb.html`
+  (competitor prices), `docs/planung/handwerk-zahlen.html` + `.pdf` (trade statistics).
+- `tools/z-session/`: `android-sdk-setup.sh` (SDK + Maven mirror for a fresh container), `shot.js`,
+  `handwerk-pdf.js`, README.
+- Left out on purpose: two downloaded Play Billing `.aar` files (third-party binaries, re-downloadable), test logs,
+  an already applied patch.
