@@ -53,3 +53,13 @@ class StyleKlareLinieDarkTabletTest : StyleLooksWalk() { override val styleId = 
 class StyleKlareLinieLightPhoneTest : StyleLooksWalk() { override val styleId = "KLARE_LINIE"; override val dark = false; override val phone = true }
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
 class StyleKlareLinieDarkPhoneTest : StyleLooksWalk() { override val styleId = "KLARE_LINIE"; override val dark = true; override val phone = true }
+
+// ---------------------------------------------------------------- Nordlicht Noir
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleNordlichtNoirLightTabletTest : StyleLooksWalk() { override val styleId = "NORDLICHT_NOIR"; override val dark = false; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleNordlichtNoirDarkTabletTest : StyleLooksWalk() { override val styleId = "NORDLICHT_NOIR"; override val dark = true; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleNordlichtNoirLightPhoneTest : StyleLooksWalk() { override val styleId = "NORDLICHT_NOIR"; override val dark = false; override val phone = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleNordlichtNoirDarkPhoneTest : StyleLooksWalk() { override val styleId = "NORDLICHT_NOIR"; override val dark = true; override val phone = true }
