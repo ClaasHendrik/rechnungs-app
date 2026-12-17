@@ -2638,4 +2638,7 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - Some area colours repeat Modul colours (Aufträge sky = Scanner, Offene Posten orange = Belege, Kunden green =
   Fahrer-App, Umstieg/Erste Schritte purple = Zeiten). Claas: fine – area colours live inside the app, app icons outside. The icon source lives only in the other session
   (`/home/claude/icons2/build.py`) – needs committing (SVG + script) before that session ends.
+- **Confirmed (Claas, 17.12.):** the separate app is Belege & Ausgaben; „Offene Posten“ (payments on own invoices) stays
+  in the main app. Scanner/OCR free quota: **5 per month in total**, across all document types and import ways
+  (photo, PDF, batch). Pricing beyond that later.
 
