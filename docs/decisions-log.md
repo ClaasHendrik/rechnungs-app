@@ -2353,3 +2353,152 @@ data, offers visible in the time overview with less weight, nothing entered twic
   characters, logos, names or marks of those are used, and they must not be in anything shipped.
 - New fonts (all permissive): Cinzel, Cinzel Decorative, Jost, Alfa Slab One, Lilita One, Patrick Hand, Passion One, Exo 2,
   Alegreya Sans (OFL); Special Elite, Luckiest Guy (Apache 2.0).
+## 2026-12-17 — Roll-out decisions by Claas (for the main session; written by the Zeiten session, Claas asked for it)
+
+Claas is planning the roll-out on Google Play **no later than end of March 2027**. His decisions:
+
+1. **Play developer account:** open a personal account now, request the D-U-N-S number for Coors Software in
+   parallel, and switch the same account to an organisation account later. No second account.
+2. **Beta and closed test are separate:** first a beta with at least 20 external testers, then — with an app that
+   is known to work — Google's closed test (at least 12 testers, 14 days). Not combined.
+3. **v1.0 = everything except Zeiten & Projekte.** Zeiten & Projekte comes later as a module. Its code (builds
+   736–740, schema 34/35) stays in the app, but it must **not be visible in v1.0**. Request **Z7** in
+   `docs/zeiten/requests-main.md`: one switch that hides all its entry points; the Zeiten session suggested it and
+   builds it on Claas's go.
+4. **Subscription model** for the main app and for later modules. Consequence for the main app: Google Play
+   Billing has to be built in before the feature freeze. Two points to check first:
+   - **Internet permission:** the app declares no `INTERNET` today. Checked on 17.12.: Google's billing library
+     9.2.1 itself only adds `com.android.vending.BILLING` and talks to the Play Store app on the device; payment,
+     renewals and the subscription check run in the Play Store app. But its dependency
+     `com.google.android.datatransport:transport-backend-cct` (Google's usage-log upload) adds `INTERNET` and
+     `ACCESS_NETWORK_STATE`. Removing `INTERNET` again in the manifest (`tools:node="remove"`) looks possible but
+     is **not tested** — needs a test on a real device with a real test subscription. Wording in the privacy
+     texts and the data safety form depends on the result; lawyer to see it.
+   - **After a subscription ends,** issued invoices must stay readable and exportable (GoBD, 8–10 years).
+     Suggestion: read-only mode. To confirm with the lawyer and Jens.
+5. **Name: Kontor** stays, regardless of the trademark check, unless something blocks it at go-live.
+
+## 2026-12-17 — Working price: 7,99 € a month for the base app (Claas)
+
+- **Kontor base app (everything in v1.0): 7,99 € a month including VAT** (6,71 € net; about 5,71 € per
+  subscriber after Google's 15 % service fee). Claas: "that number should be the working basis from now on";
+  it may still be adjusted before roll-out based on how testers react.
+- Basis: comparison of sevdesk, Lexware Office, Accountable, Odoo, invoicing programs and trades software
+  (entry tiers about 8–12 € net; cloud bookkeeping 20–35 €; trades software 59–75 € per user).
+- **Still open, as proposals only** (not decided): yearly price 79,99 €; later modules 2,99–3,99 € each;
+  "Kontor Komplett" upper limit about 14,99 €; free trial 30 days; founding-customer price for testers and first
+  customers. Build Play Billing so that these can be added as further subscription products / offers without
+  changing the base product.
+
+## 2026-12-17 — Website and app design: Nordlicht II is decided (Claas)
+
+- **The website goes with the Nordlicht II page:** `website/coors-software/` on this branch (brand system
+  "Coors · CHC Brand System Nordlicht II", v3.0). This is the version for roll-out (Impressum, Datenschutz,
+  app privacy page, product and pricing pages build on it).
+- **The app keeps Nordlicht II as well:** Claas wants the app to have his own design, not a copy of another
+  brand's style.
+- **Everything else is "playing around", not a decision:** the "Drive-In" website on branch
+  `claude/eloquent-sagan-kr435w` (`website/coors-software-drive-in/`). Do not take colours, layouts or texts from
+  there into the roll-out website unless Claas says so.
+- **Exception, see the next entry:** the app gets a style setting, and the style samples on that branch
+  (`brand/drive-in/`, `brand/styles/`) are the candidates for its optional styles. Nordlicht II stays the default.
+- Claas may still change small details, or later even the whole design; until he does, Nordlicht II applies.
+
+## 2026-12-17 — Wanted in v1.0 at roll-out (Claas; for the main session)
+
+Claas wants these in the app at roll-out (end of March 2027), in addition to everything already built, Play Billing
+(7,99 €) and the hidden Zeiten module (Z7). "More to come possibly." Background that already exists is named per item.
+
+1. **Style setting: 5 styles, each light and dark (5–10 designs).** Nordlicht II is the default. Builds on the style
+   session's decisions of 16.12. on `claude/eloquent-sagan-kr435w` (hidden setting deep in the menu, proposal
+   Betrieb › Darstellung; samples in `brand/styles/`, 14 styles incl. Drive-In; fonts all OFL/Apache). **Open:**
+   which 5 styles.
+2. **Industry packages** (units, workflow, terminology, training cases, sample data …) **and a good way to choose one
+   at the start.** Specs P1–P8 on `claude/sharp-ride-u4hvcl` (`docs/branchenpakete/`); packages ship inside the app
+   only (13.12.); free-text entry with package suggestions (C22); changing the industry later allowed (C21).
+   The package mechanism itself (setup questions, verification record per package) is not built yet.
+3. **Training for first-time users** with the chosen package's practice cases, or a neutral version. **Start with
+   P2 Handwerk** and differentiate further (units, products …). Builds on the practice data (`TEST` prefix,
+   „Übungsdaten löschen“, Echtstart flag) and the Testbereich.
+4. **Short intro walkthrough, 5–10 screens/points.** C19 (12.12.) said ≤ 7 screens × ≤ 3 points, after setup,
+   skippable, re-openable from Hilfe — now shortened to 5–10 points.
+5. **Setup wizard** so first-time users set the app up to suit them. Order still to decide (proposal from the Zeiten
+   session: a short part before the training — business type and package — and the rest after it, at the real
+   start: own business data, number range, backup wizard).
+
+**Effect on the timeline:** together with Play Billing this is clearly more than the 4 weeks to the feature freeze on
+29.01.2027 in the roll-out timeline. Claas decides how to fit it (scope, parallel sessions, or dates).
+
+## 2026-12-17 — Parallel sprint until Sunday 20.12. (Claas)
+
+Claas can run parallel sessions until Sunday 20.12.2026. Plan, owners, merge order and collision rules:
+**`docs/sprint/sprint-2026-12-17-20.md`** — every session reads it first. In short: A billing base (main session),
+B package mechanism + neutral/Handwerk/Brennholz (package session), C style setting with 5 styles (style session),
+D Z7 + first-start flow (Zeiten session). Only the main session assigns build numbers; schema 36 is reserved for B;
+the main session merges in the order D (Z7) → C → B → D (onboarding) → A.
+
+## 2026-12-17 — ~~Sprint lead: the Zeiten session decides the plan~~ (WITHDRAWN by Claas the same day, see below)
+
+Claas: "YOU decide on the plan, the sprint logic and everything else. The other instance may flag issues but only you
+are allowed to adjust the plan OR give the other instance to act on its own, if you trust it to do the right thing."
+→ The Zeiten session owns `docs/sprint/sprint-2026-12-17-20.md` (sections 0–3). Other sessions flag issues in its
+section 5 and carry on with the plan meanwhile; inside their own stream they decide implementation details
+themselves. Sprint decisions S1–S5 are made there as working defaults (5 styles, packages at launch, firewood VAT
+asked at setup, first-start order, 7 walkthrough points). Claas can overrule anything.
+
+## 2026-12-17 — The main session is the guiding instance (Claas; withdraws the "sprint lead" entry above)
+
+Claas: "The other instance is the guiding instance, please forget all statements I made lately regarding guiding
+principles." → The **main session** owns the sprint plan (`docs/sprint/sprint-2026-12-17-20.md`) and decides. The
+Zeiten session's choices S1–S5 there (5 styles, packages at launch, firewood VAT asked at setup, first-start order,
+walkthrough points) are **proposals** for the main session (or Claas) to confirm or change. The Zeiten session stays a
+side developer (rule of 15.12.): stream D, flags in section 5 of the sprint file.
+
+## 2026-12-17 — Build 741 (0.9.25): main app only for testers (Z7 and three fixes)
+
+- **Z7, module switch:** `Modules.zeiten` (default `BuildConfig.MODULE_ZEITEN`, `false` in every build for now) hides
+  every way into "Zeiten & Projekte" from the main app: Home link and open-hours line, Optionen card, offer and order
+  buttons, customer history projects, and the word "Projekte" in the customer delete texts. Code, schema (35), backup,
+  migrations and support copy are unchanged, so an update later only flips the switch. Tests for the module UI
+  (Guide736–738) turn it on themselves; GuideHarness resets it before each test. `round741/Z7HiddenModulesTest`
+  checks the default and the hidden entry points.
+- **Title bar:** labelled actions become icons below **480 dp** (was 340 dp) – on a 360 dp phone the invoice
+  title wrapped mid-word („Rechnun/g“). The invoice preview title is also a single shrinking line (FitText).
+- **ChoiceRow segments:** a label `"Word\nsubline"` shows as two lines (word in the normal label size, subline small).
+  Before, the one-line FitText shrank it and cut the second line, so „Winter“/„Sommer“/„Eigene“ looked much smaller
+  than „Ganzjährig“. „Ganzjährig“ got the subline „Jan–Dez“.
+- **Flaky tests (Z6):** R095Begleitend failed about every second run, also on unchanged 740 ("ActiveParent with no
+  focused child" from Robolectric's focus handling after scrolling a long form). The test now types the fields after
+  the scroll through the SetText action (`typeNoFocus`, no click); 4 of 4 runs passed. StevenBeispieldaten failed
+  once in the 740 full suite and passes on its own (load timing); left as is.
+- **Not in 741, on purpose:** C4 (`FLAG_SECURE`) – testers get release builds and need screenshots for bug reports;
+  it goes in right before the Play closed test. `allowBackup` goes with it.
+- **Test protocol:** TF 81–83 (update 735 → 741 without data loss, phone title bar, month buttons); TF 80 ("one
+  build for all", 735) inactive since 741. No module cases.
+
+## 2026-12-17 — Style setting: Nordlicht II plus 7 optional styles (Claas; decides S1)
+
+- **Nordlicht II is "the app"** – the default look, not counted among the optional styles.
+- **Optional styles (7, Claas knows it is more than the 5 planned):** Drive-In, Nordlicht Noir, Klare Linie,
+  Schutzraum, Anstoß, Werk 17, Neon Nights. Samples on `claude/eloquent-sagan-kr435w` (`brand/styles/`,
+  `brand/drive-in/`). Not chosen: Arkana, Expedition, Menhir, Ligne Claire, Acid Rave, Atomzeit, Dorfschmiede,
+  Flutlicht.
+- **Main session's build rules (proposal, see chat 17.12.):** a style changes colours, shapes and the heading
+  font only. Body text, numbers and amounts stay in the app's normal, plain font, so every style stays readable.
+  Each style must pass a contrast check (WCAG AA) before it ships; one that fails gets its colours adjusted, not
+  dropped silently. Fonts only under OFL/Apache, listed in „Open-Source-Lizenzen“.
+- **Decided (Claas 17.12.): light and dark for every style** – 8 styles × 2 = 16 looks (Nordlicht II included).
+  Design work roughly doubles; styles ship as they get done, each one complete with both looks.
+
+## 2026-12-17 — Menu B gets built; closed test by early February; design inbox (Claas)
+
+- **C23 menu option B is built now** (Start · Verkauf · Kunden · Geld · Betrieb), no "where would you look?" test
+  first. Claas: create facts to measure later work against, readjust if it doesn't work. Planned for build 743, after
+  Sprint 2 (Billing base, styles, merges of B and D in 742).
+- **Play closed test starts at the latest early February 2027**, depending on Claas being accepted as a new developer.
+  C4 (`FLAG_SECURE`, `allowBackup` off) goes into the last tester build before that. Note: new personal Play
+  developer accounts must run a closed test with at least 12 testers for 14 days in a row before production access –
+  early February fits a roll-out at the end of March.
+- **Outside design work arrives in `design/eingang/`**, one note per file: what it is for, who made it, licence.
+  The main session checks it (licence, contrast, size) before anything goes into the app.
+- **B4 trademark "Kontor":** checked by Claas, no blocker for now.

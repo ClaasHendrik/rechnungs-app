@@ -2,7 +2,9 @@
 """
 Builds the upload folder of the web test protocol ("running protocol", Claas 15.12.2026).
 
-  python3 tools/testprotokoll/build.py <out-dir>              -> update package (no codes)
+  python3 tools/testprotokoll/build.py <out-dir>              -> update package: ONLY files changed since the last
+                                                                 package (hochgeladen.json); never daten/ or codes
+  --dry  -> build without recording the result in hochgeladen.json (for a look before handing over)
   python3 tools/testprotokoll/build.py <out-dir> --codes 50   -> first install: also codes.php + Tester-Links.txt
 
 Rules enforced here so an update can never break earlier results:
@@ -19,6 +21,9 @@ import hashlib, json, os, re, secrets, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "faelle-quelle.json")
 LEDGER = os.path.join(HERE, "nummern.txt")
+# sha256 of every file as it is on Claas's server (written after each package; committed). An update package
+# contains only files whose content differs from this, so FileZilla "overwrite all" never touches anything else.
+MANIFEST = os.path.join(HERE, "hochgeladen.json")
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I
 
 
@@ -124,9 +129,33 @@ def main():
             f.write("Vor jeden Link Ihre Internetadresse setzen, z. B. https://www.ihre-domain.de/testing/?t=...\n\n")
             f.write(f"ADMIN (nur für Sie)\t/testing/?t={a}\n\n")
             f.write("\n".join(lines) + "\n")
+    # Changed-files-only package (Claas 17.12.2026): drop every file identical to what is already on the server.
+    old = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
+    now, changed = {}, []
+    for root, _, files in os.walk(t):
+        for f in files:
+            full = os.path.join(root, f)
+            rel = os.path.relpath(full, t).replace(os.sep, "/")
+            if rel.startswith("codes"):
+                continue
+            h = hashlib.sha256(open(full, "rb").read()).hexdigest()
+            now[rel] = h
+            if old.get(rel) == h and "--full" not in sys.argv:
+                os.remove(full)
+            else:
+                changed.append(rel)
+    for root, dirs, _ in os.walk(t, topdown=False):
+        for d in dirs:
+            if not os.listdir(os.path.join(root, d)):
+                os.rmdir(os.path.join(root, d))
+    with open(os.path.join(out, "Geaenderte-Dateien.txt"), "w", encoding="utf-8") as f:
+        f.write("Dateien in diesem Paket (nur geänderte oder neue):\n" + "\n".join(sorted(changed)) + "\n")
+    if "--dry" not in sys.argv:
+        old.update(now)
+        json.dump(old, open(MANIFEST, "w"), indent=0, sort_keys=True)
     commit_ledger()
     total = sum(1 for c in data["cases"] if c.get("nr"))
-    print(f"OK: {total} Testfälle, {added} neu im Nummernbuch, {len(used)} Bilder -> {t}" + (f", {ncodes} Codes" if ncodes else ""))
+    print(f"OK: {total} Testfälle, {added} neu im Nummernbuch, {len(changed)} geänderte Dateien -> {t}" + (f", {ncodes} Codes" if ncodes else ""))
 
 
 main()

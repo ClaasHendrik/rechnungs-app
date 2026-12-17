@@ -22,8 +22,10 @@ android {
         targetSdk = 36
         // versionCode: +1 for every build handed over (the old MAJOR*10000 formula was dropped), +1 per build
         // within a round (every build gets its own number - see CLAUDE.md).
-        versionCode = 740
-        versionName = "0.9.24"
+        versionCode = 741
+        versionName = "0.9.25"
+        // 741 (Z7): module "Zeiten & Projekte" hidden in the main app until it is released to testers.
+        buildConfigField("boolean", "MODULE_ZEITEN", "false")
 
         vectorDrawables {
             useSupportLibrary = true

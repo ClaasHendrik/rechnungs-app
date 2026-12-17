@@ -47,6 +47,7 @@ fun SettingsScreen(
     onOpenDatev: () -> Unit = {},
     onOpenBelege: () -> Unit = {},
     onOpenZeiten: () -> Unit = {},
+    onOpenPakete: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
     onOpenTestArea: () -> Unit = {},
     onBack: (() -> Unit)? = null
@@ -145,6 +146,30 @@ fun SettingsScreen(
             )
             Text("Gilt ab dem nächsten Öffnen der App.", style = MaterialTheme.typography.bodySmall)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            // 742 (Claas 17.12.): light/dark – follows Android by default, can be fixed per app.
+            Text("Darstellung", fontWeight = FontWeight.Bold)
+            val darkChoice by app.settingsRepository.uiChoice(de.chc.rechnung.ui.theme.DarkChoice.KEY, de.chc.rechnung.ui.theme.DarkChoice.SYSTEM)
+                .collectAsState(initial = de.chc.rechnung.ui.theme.DarkChoice.SYSTEM)
+            de.chc.rechnung.ui.components.ChoiceRow(
+                de.chc.rechnung.ui.theme.DarkChoice.all, darkChoice, { de.chc.rechnung.ui.theme.DarkChoice.label(it) },
+                { v -> scope.launch { app.settingsRepository.setUiChoice(de.chc.rechnung.ui.theme.DarkChoice.KEY, v) } },
+                maxPerRow = 3
+            )
+            // 742 (S1): style choice – shown once there is more than Nordlicht II to choose from.
+            if (de.chc.rechnung.ui.theme.AppStyles.all.size > 1) {
+                val styleChoice by app.settingsRepository.uiChoice(de.chc.rechnung.ui.theme.StyleChoice.KEY, de.chc.rechnung.ui.theme.StyleChoice.DEFAULT)
+                    .collectAsState(initial = de.chc.rechnung.ui.theme.StyleChoice.DEFAULT)
+                SelectField(
+                    label = "Stil der App",
+                    options = de.chc.rechnung.ui.theme.AppStyles.all.map { it.id },
+                    selected = de.chc.rechnung.ui.theme.AppStyles.byId(styleChoice).id,
+                    optionLabel = { id -> de.chc.rechnung.ui.theme.AppStyles.byId(id).let { "${it.name} – ${it.description}" } },
+                    onSelect = { v -> scope.launch { app.settingsRepository.setUiChoice(de.chc.rechnung.ui.theme.StyleChoice.KEY, v) } },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text("Ändert nur Farben, Ecken und Überschriften. Rechnungen und andere PDFs bleiben unverändert.", style = MaterialTheme.typography.bodySmall)
+            }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             // 0.8.2 (Claas): legibility before style guide — optional hyperlegible font.
             Text("Schrift", fontWeight = FontWeight.Bold)
             val fontChoice by app.settingsRepository.uiChoice(de.chc.rechnung.ui.theme.FontChoice.KEY, de.chc.rechnung.ui.theme.FontChoice.STANDARD)
@@ -172,11 +197,13 @@ fun SettingsScreen(
                     .atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
                 else -> "Täglich automatisch, Wiederherstellen"
             }
+            // 742 (stream B, module session): industry package.
+            NavCard("Branchenpaket", "Texte, Warengruppen, typische Artikel und Einstellungen für Ihre Branche", onOpenPakete)
             NavCard("Datensicherung", backupLine, onOpenBackup)
             NavCard("Kontakte exportieren / importieren", "vCard für Google, Outlook, Apple – ohne Rechnungsdaten", onOpenContacts)
             NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)
             NavCard("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge für den Steuerberater", onOpenBelege)
-            NavCard("Zeiten & Projekte", "Arbeitszeiten je Projekt oder Baustelle erfassen und abrechnen", onOpenZeiten)
+            if (de.chc.rechnung.Modules.zeiten) NavCard("Zeiten & Projekte", "Arbeitszeiten je Projekt oder Baustelle erfassen und abrechnen", onOpenZeiten)
             NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP, auf Wunsch DATEV", onOpenTaxExport)
             NavCard("PC", "Alle Daten und fertigen Dokumente als Datei für Kontor am PC", onOpenPc)
             NavCard("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", onOpenDatev)

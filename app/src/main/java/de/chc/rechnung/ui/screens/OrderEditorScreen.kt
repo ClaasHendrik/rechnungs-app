@@ -336,7 +336,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     TextButton(onClick = { invoiceId?.let(onOpenInvoice) }) { Text("Rechnung öffnen") }
                 }
                 // 738: hours for this order are recorded in "Zeiten & Projekte" – the project takes customer and address from here.
-                if (cancelledAt == null) {
+                if (de.chc.rechnung.Modules.zeiten && cancelledAt == null) {
                     var projectId by remember(savedId) { mutableStateOf<Long?>(null) }
                     LaunchedEffect(savedId) { projectId = de.chc.rechnung.zeiten.ZeitenSource.projectForOrder(app, savedId)?.id }
                     OutlinedButton(

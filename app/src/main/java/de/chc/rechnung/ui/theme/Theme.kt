@@ -49,7 +49,7 @@ data class AppPalette(
     val moduleZeiten: Color = Color(0xFFB6A7F2)
 )
 
-private val LightPalette = AppPalette(
+internal val NordlichtLightPalette = AppPalette(
     accentFill = Color(0xFFE85A4A), onAccent = Color(0xFF101A33),
     success = Color(0xFF2B7449), warning = Color(0xFF8A5A12), danger = Color(0xFFA8322A),
     info = Color(0xFF1F5F94), subtle = Color(0xFF5D677C),
@@ -57,7 +57,7 @@ private val LightPalette = AppPalette(
     moduleNeutral = Color(0xFFA9B2C3)
 )
 
-private val DarkPalette = AppPalette(
+internal val NordlichtDarkPalette = AppPalette(
     accentFill = Color(0xFFF2826F), onAccent = Color(0xFF101A33),
     success = Color(0xFF86C79B), warning = Color(0xFFE6B566), danger = Color(0xFFF0948A),
     info = Color(0xFF6FB8F0), subtle = Color(0xFF8C96A8),
@@ -65,14 +65,14 @@ private val DarkPalette = AppPalette(
     moduleNeutral = Color(0xFF4C566B)
 )
 
-val LocalAppPalette = staticCompositionLocalOf { LightPalette }
+val LocalAppPalette = staticCompositionLocalOf { NordlichtLightPalette }
 
 /** Shorthand: `AppColors.success` etc. inside composables. */
 object AppColors {
     val current: AppPalette @Composable get() = LocalAppPalette.current
 }
 
-private val LightColors = lightColorScheme(
+internal val NordlichtLightColors = lightColorScheme(
     primary = Color(0xFFC2412F),            // accent: active state, links, focus
     onPrimary = Color.White,                // on the darker accent (5.5:1); the guide's "never white" is for accent-fill
     primaryContainer = Color(0xFFFBE3DE),   // muted coral tint (selection, FAB)
@@ -101,7 +101,7 @@ private val LightColors = lightColorScheme(
     onErrorContainer = Color(0xFF5A1712)
 )
 
-private val DarkColors = darkColorScheme(
+internal val NordlichtDarkColors = darkColorScheme(
     primary = Color(0xFFF2826F),
     onPrimary = Color(0xFF101A33),
     primaryContainer = Color(0xFF4A2E3A),
@@ -163,13 +163,15 @@ private fun TextStyle.withFamily(family: FontFamily, legible: Boolean): TextStyl
     // so the text still follows the Android text-size setting.
     else copy(fontFamily = family, letterSpacing = 0.02.em, lineHeight = if (fontSize.isSp) (fontSize.value * 1.5f).let { androidx.compose.ui.unit.TextUnit(it, androidx.compose.ui.unit.TextUnitType.Sp) } else lineHeight)
 
-private fun typographyFor(legible: Boolean): Typography {
+internal fun typographyFor(legible: Boolean, headingFont: FontFamily? = null): Typography {
     val base = Typography()
     val f = if (legible) Hyperlegible else DmSans
+    // 742: a style's heading font only for display/headline/titleLarge, never when "Besonders gut lesbar" is on.
+    val h = if (legible || headingFont == null) f else headingFont
     return Typography(
-        displayLarge = base.displayLarge.withFamily(f, legible), displayMedium = base.displayMedium.withFamily(f, legible), displaySmall = base.displaySmall.withFamily(f, legible),
-        headlineLarge = base.headlineLarge.withFamily(f, legible), headlineMedium = base.headlineMedium.withFamily(f, legible), headlineSmall = base.headlineSmall.withFamily(f, legible),
-        titleLarge = base.titleLarge.withFamily(f, legible), titleMedium = base.titleMedium.withFamily(f, legible), titleSmall = base.titleSmall.withFamily(f, legible),
+        displayLarge = base.displayLarge.withFamily(h, legible), displayMedium = base.displayMedium.withFamily(h, legible), displaySmall = base.displaySmall.withFamily(h, legible),
+        headlineLarge = base.headlineLarge.withFamily(h, legible), headlineMedium = base.headlineMedium.withFamily(h, legible), headlineSmall = base.headlineSmall.withFamily(h, legible),
+        titleLarge = base.titleLarge.withFamily(h, legible), titleMedium = base.titleMedium.withFamily(f, legible), titleSmall = base.titleSmall.withFamily(f, legible),
         bodyLarge = base.bodyLarge.withFamily(f, legible), bodyMedium = base.bodyMedium.withFamily(f, legible), bodySmall = base.bodySmall.withFamily(f, legible),
         labelLarge = base.labelLarge.withFamily(f, legible), labelMedium = base.labelMedium.withFamily(f, legible), labelSmall = base.labelSmall.withFamily(f, legible)
     )
@@ -177,13 +179,34 @@ private fun typographyFor(legible: Boolean): Typography {
 
 @Composable
 fun RechnungTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme() // Claas: follow the device setting
+    val systemDark = isSystemInDarkTheme() // Claas: follow the device setting (default of DarkChoice)
     val app = LocalContext.current.applicationContext as? de.chc.rechnung.RechnungApp
     val fontFlow = remember(app) { app?.settingsRepository?.uiChoice(FontChoice.KEY, FontChoice.STANDARD) ?: flowOf(FontChoice.STANDARD) }
+    val styleFlow = remember(app) { app?.settingsRepository?.uiChoice(StyleChoice.KEY, StyleChoice.DEFAULT) ?: flowOf(StyleChoice.DEFAULT) }
+    val darkFlow = remember(app) { app?.settingsRepository?.uiChoice(DarkChoice.KEY, DarkChoice.SYSTEM) ?: flowOf(DarkChoice.SYSTEM) }
     val font by fontFlow.collectAsState(initial = FontChoice.STANDARD)
+    val styleId by styleFlow.collectAsState(initial = StyleChoice.DEFAULT)
+    val darkMode by darkFlow.collectAsState(initial = DarkChoice.SYSTEM)
+    val dark = when (darkMode) { DarkChoice.LIGHT -> false; DarkChoice.DARK -> true; else -> systemDark }
+    val style = AppStyles.byId(styleId)
+    val look = if (dark) style.dark else style.light
     val legible = font == FontChoice.LEGIBLE
-    val typography = remember(legible) { typographyFor(legible) }
-    CompositionLocalProvider(LocalAppPalette provides if (dark) DarkPalette else LightPalette) {
-        MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, typography = typography, content = content)
+    val typography = remember(legible, style) { typographyFor(legible, style.headingFont) }
+    val shapes = remember(style) {
+        val r = style.corner
+        if (r == null) androidx.compose.material3.Shapes()
+        else androidx.compose.material3.Shapes(
+            extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(r / 3),
+            small = androidx.compose.foundation.shape.RoundedCornerShape(r / 2),
+            medium = androidx.compose.foundation.shape.RoundedCornerShape(r),
+            large = androidx.compose.foundation.shape.RoundedCornerShape(r),
+            extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(r * 2)
+        )
+    }
+    CompositionLocalProvider(LocalAppPalette provides look.palette, LocalDarkTheme provides dark) {
+        MaterialTheme(colorScheme = look.colors, typography = typography, shapes = shapes, content = content)
     }
 }
+
+/** 742: true when the app shows its dark look (Android setting or the in-app choice). Use instead of isSystemInDarkTheme(). */
+val LocalDarkTheme = staticCompositionLocalOf { false }

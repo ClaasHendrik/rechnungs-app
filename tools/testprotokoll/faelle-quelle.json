@@ -1,13 +1,13 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "735",
- "app": "0.9.19",
+ "build": "741",
+ "app": "0.9.25",
  "cases": [
   {
    "id": "info-start",
    "title": "Vor dem Start",
    "section": "Hinweise",
-   "html": "<p>Willkommen beim Testprotokoll für <b>Kontor</b>. Diese Seite gehört zu Ihrem persönlichen Link – bitte nicht weitergeben.</p>\n<h3>Installation</h3><ol>\n<li>Die APK-Datei von Claas (<b>Version 0.9.19, Build 735</b>) aufs Gerät laden und öffnen. Einmalig erlauben, dass der Browser bzw. die Dateien-App Apps installieren darf (kein Entwicklermodus nötig).</li>\n<li>Ist schon eine Testversion installiert: die neue <b>darüber</b> installieren, <b>nicht</b> deinstallieren (das löscht alle Daten).</li>\n<li>Android 8.0 oder neuer.</li></ol>\n<h3>Nur mit Testdaten arbeiten</h3>\n<p>Bitte für alle Tests Kunden anlegen, deren Name mit <b>„TEST“</b> beginnt (z. B. „TEST Maria Beispiel“). Diese Version ist noch kein fertiges Produkt.</p>\n<h3>So funktioniert dieses Protokoll</h3><ul>\n<li>Links (auf dem Telefon über „Testfälle“) stehen alle Testfälle. Der Punkt davor zeigt Ihr Ergebnis für den aktuellen Build: grün = bestanden, gelb = teilweise, rot = nicht bestanden, grau = nicht getestet.</li>\n<li>Unter jedem Testfall wählen Sie ein Ergebnis, schreiben bei Bedarf eine Notiz und tippen „Speichern“. Sie können jederzeit unterbrechen und später weitermachen.</li>\n<li>Kommt eine neue App-Version, wird dieses Protokoll ergänzt. Ihre bisherigen Einträge bleiben erhalten; Sie sehen sie unter jedem Testfall.</li>\n<li>Testfälle, die nicht mehr gelten, stehen unten unter „Nicht mehr aktiv“. Die Nummern ändern sich nie.</li>\n<li>Sie müssen nicht alles testen. Lieber wenige Testfälle gründlich als viele flüchtig.</li></ul>\n<p class=\"msg\">Hinweis: Die Testfälle TF 1 bis TF 68 stammen aus früheren Versionen und wurden für Build 735 nicht einzeln neu geschrieben. Weicht die App von einem Bild oder Text ab (z. B. startet sie jetzt auf „Home“), ist das kein Fehler – bitte nur melden, wenn etwas nicht funktioniert.</p>"
+   "html": "<p>Willkommen beim Testprotokoll für <b>Kontor</b>. Diese Seite gehört zu Ihrem persönlichen Link – bitte nicht weitergeben.</p>\n<h3>Installation</h3><ol>\n<li>Die APK-Datei von Claas (<b>Version 0.9.25, Build 741</b>) aufs Gerät laden und öffnen. Einmalig erlauben, dass der Browser bzw. die Dateien-App Apps installieren darf (kein Entwicklermodus nötig).</li>\n<li>Ist schon eine Testversion installiert: die neue <b>darüber</b> installieren, <b>nicht</b> deinstallieren (das löscht alle Daten).</li>\n<li>Android 8.0 oder neuer.</li></ol>\n<h3>Nur mit Testdaten arbeiten</h3>\n<p>Bitte für alle Tests Kunden anlegen, deren Name mit <b>„TEST“</b> beginnt (z. B. „TEST Maria Beispiel“). Diese Version ist noch kein fertiges Produkt.</p>\n<h3>So funktioniert dieses Protokoll</h3><ul>\n<li>Links (auf dem Telefon über „Testfälle“) stehen alle Testfälle. Der Punkt davor zeigt Ihr Ergebnis für den aktuellen Build: grün = bestanden, gelb = teilweise, rot = nicht bestanden, grau = nicht getestet.</li>\n<li>Unter jedem Testfall wählen Sie ein Ergebnis, schreiben bei Bedarf eine Notiz und tippen „Speichern“. Sie können jederzeit unterbrechen und später weitermachen.</li>\n<li>Kommt eine neue App-Version, wird dieses Protokoll ergänzt. Ihre bisherigen Einträge bleiben erhalten; Sie sehen sie unter jedem Testfall.</li>\n<li>Testfälle, die nicht mehr gelten, stehen unten unter „Nicht mehr aktiv“. Die Nummern ändern sich nie.</li>\n<li>Sie müssen nicht alles testen. Lieber wenige Testfälle gründlich als viele flüchtig.</li></ul>\n<p class=\"msg\">Hinweis: Die Testfälle TF 1 bis TF 68 stammen aus früheren Versionen und wurden für die Builds 735 und 741 nicht einzeln neu geschrieben. Weicht die App von einem Bild oder Text ab (z. B. startet sie jetzt auf „Home“), ist das kein Fehler – bitte nur melden, wenn etwas nicht funktioniert.</p>"
   },
   {
    "id": "info-aufdemtelefo",
@@ -679,7 +679,33 @@
    "title": "Ein Build für alle",
    "section": "Neu in den Builds 725–735",
    "since": "735",
-   "html": "<p><b>Ziel:</b> Es gibt nur noch eine App-Version für alle Tester.</p>\n<p><b>1.</b> Build 735 über die vorhandene Version installieren (nicht deinstallieren).</p>\n<p><em>Erwartet:</em> Alle bisherigen Kunden, Rechnungen und Einstellungen sind noch da. Optionen → App zeigt Version 0.9.19 (735).</p>"
+   "html": "<p><b>Ziel:</b> Es gibt nur noch eine App-Version für alle Tester.</p>\n<p><b>1.</b> Build 735 über die vorhandene Version installieren (nicht deinstallieren).</p>\n<p><em>Erwartet:</em> Alle bisherigen Kunden, Rechnungen und Einstellungen sind noch da. Optionen → App zeigt Version 0.9.19 (735).</p>",
+   "active": false,
+   "retired": "741"
+  },
+  {
+   "id": "tf81",
+   "nr": "TF 81",
+   "title": "Update von Build 735 auf 741: alle Daten bleiben",
+   "section": "Neu in Build 741",
+   "since": "741",
+   "html": "<p><b>Ziel:</b> Das Update ändert intern die Datenbank. Dabei darf nichts verloren gehen.</p>\n<p><b>1.</b> Vor dem Update kurz notieren: Anzahl der Kunden, die letzte Rechnungsnummer, ein offener Betrag auf der Startseite.</p>\n<p><b>2.</b> Build 741 <b>über</b> die vorhandene Version installieren (nicht deinstallieren) und die App öffnen.</p>\n<p><em>Erwartet:</em> Die App startet ohne Fehlermeldung. Kunden, Rechnungen, Zahlungen, wiederkehrende Rechnungen und Einstellungen sind unverändert da. Optionen → App zeigt Version 0.9.25 (741).</p>\n<p><b>3.</b> Eine neue Rechnung schreiben und abschließen.</p>\n<p><em>Erwartet:</em> Sie bekommt die nächste Nummer nach der notierten letzten Nummer.</p>"
+  },
+  {
+   "id": "tf82",
+   "nr": "TF 82",
+   "title": "Telefon: Kopfzeile der Rechnung bleibt lesbar",
+   "section": "Neu in Build 741",
+   "since": "741",
+   "html": "<p><b>Nur auf dem Telefon, im Hochformat.</b></p>\n<p><b>1.</b> Eine abgeschlossene Rechnung öffnen.</p><figure><img src=\"img/N735_04_menue_wiederkehrend.jpg\" alt=\"Rechnung mit Kopfzeile\"><figcaption>Rechnung mit Kopfzeile</figcaption></figure>\n<p><em>Erwartet:</em> „Rechnung“ und die Nummer stehen in einer Zeile, nicht über mehrere Zeilen umbrochen. Rechts stehen nur Symbole (Drucker, Teilen, ⋮); „Drucken“ ist als Symbol erreichbar.</p>\n<p><b>2.</b> In Android die Schriftgröße auf „groß“ stellen und die Rechnung erneut öffnen.</p>\n<p><em>Erwartet:</em> Die Kopfzeile bleibt einzeilig; ist der Platz knapp, wird die Schrift etwas kleiner.</p>"
+  },
+  {
+   "id": "tf83",
+   "nr": "TF 83",
+   "title": "Wiederkehrende Rechnung: Monatsauswahl gut lesbar",
+   "section": "Neu in Build 741",
+   "since": "741",
+   "html": "<p><b>1.</b> Wie in TF 69 „Als wiederkehrend einrichten …“ öffnen.</p><figure><img src=\"img/N735_05_monate.jpg\" alt=\"Monate wählen\"><figcaption>Monate wählen</figcaption></figure>\n<p><em>Erwartet:</em> Die vier Knöpfe „Ganzjährig“, „Winter“, „Sommer“, „Eigene“ haben gleich große Schrift. Darunter steht klein der Zeitraum (z. B. „Okt–März“) bzw. „Monate wählen“. Nichts ist abgeschnitten.</p>\n<p><b>2.</b> Jeden der vier Knöpfe einmal antippen.</p>\n<p><em>Erwartet:</em> Die Monate darunter wechseln passend; bei „Eigene“ können Sie einzelne Monate an- und abwählen.</p>"
   }
  ]
 }

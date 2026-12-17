@@ -33,8 +33,9 @@ Nummer Sie wem gegeben haben – mehr ist nicht nötig. Nicht vergebene Links si
 
 B) NEUE VERSION DES PROTOKOLLS (bei jedem neuen App-Build)
 ---------------------------------------------------------
-Sie bekommen ein Paket "...-Update-...". Darin ist nur der Ordner "testing" OHNE "daten" und OHNE
-"codes.php". Einfach wie oben nach rechts ziehen und bei der Frage "Datei existiert bereits"
+Sie bekommen ein Paket "...-Update-...". Darin ist der Ordner "testing" mit NUR den Dateien, die
+sich seit dem letzten Paket geändert haben oder neu sind (Liste: Geaenderte-Dateien.txt) – nie "daten",
+nie "codes.php". Einfach wie oben nach rechts ziehen und bei der Frage "Datei existiert bereits"
 "Überschreiben" wählen (gern "Immer diese Aktion verwenden").
 
 Dabei passiert:

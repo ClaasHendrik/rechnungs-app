@@ -260,7 +260,7 @@ fun ProjectScreen(
     LaunchedEffect(project?.customerId, project?.offerId, project?.orderId) {
         customer = project?.customerId?.let { app.database.customerDao().getById(it) }
         offer = project?.offerId?.let { app.database.offerDao().getWithLineItems(it) }
-        order = project?.orderId?.let { app.database.orderDao().getWithLineItems(it) }
+        order = project?.orderId?.let { Zeiten.loadOrder(app, it) }
     }
     val p = project
     Scaffold(topBar = {
@@ -791,7 +791,7 @@ fun InvoiceFromProjectDialog(projectId: Long, onDismiss: () -> Unit, onCreated: 
     // 738: an order bills its own lines – warn before its hours land on a second invoice.
     var orderHours by remember { mutableStateOf(0.0) }
     LaunchedEffect(projectId) {
-        val o = app.database.projectDao().getById(projectId)?.orderId?.let { app.database.orderDao().getWithLineItems(it) }
+        val o = app.database.projectDao().getById(projectId)?.orderId?.let { Zeiten.loadOrder(app, it) }
         orderHours = o?.let { Zeiten.orderBillsHours(it.order.invoiceId != null, it.lineItems) } ?: 0.0
     }
     AlertDialog(

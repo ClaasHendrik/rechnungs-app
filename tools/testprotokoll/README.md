@@ -14,6 +14,7 @@ General for all testers; testers are identified only by a pre-assigned number in
 | `testing/api.php` | PHP 8 storage API. One JSON file per tester in `daten/`; saves **append** to a log, never overwrite. Creates `daten/` + deny-all `.htaccess` itself. |
 | `testing/.htaccess` | No listing, `X-Robots-Tag: noindex`, blocks `codes*.php`. |
 | `build.py` | Assembles the upload folder. `--codes N` only for the first install (writes `codes.php` with SHA-256 hashes and `Tester-Links.txt` next to `testing/`). |
+| `hochgeladen.json` | SHA-256 of every file as it is on the server. Update packages contain only files that differ (Claas 17.12.: copy "everything" in FileZilla without risk). Updated by each `build.py` run unless `--dry`. |
 | `Anleitung-Hochladen.txt` | German upload guide for Claas (goes into the zip). |
 
 ## Workflow for a new build
@@ -21,7 +22,7 @@ General for all testers; testers are identified only by a pre-assigned number in
 1. Add new cases to `faelle-quelle.json` with the next free `TF n`, `"since": "<build>"`, `"section"`.
 2. Outdated case: set `"active": false, "retired": "<build>"` (optional `"retiredNote"`). Never delete, never renumber.
 3. Set top-level `"build"` / `"app"`. Update the "Vor dem Start" info page (version number).
-4. `python3 tools/testprotokoll/build.py <out>` → zip `<out>/testing` as `CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip`.
+4. `python3 tools/testprotokoll/build.py <out>` (changed files only; check `Geaenderte-Dateien.txt`) → zip `<out>/testing` as `CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip`.
 5. Commit `faelle-quelle.json`, `nummern.txt`, new images.
 
 **Never commit** `Tester-Links.txt` or a generated `codes.php` that is tied to links you do not keep (the hashes alone are

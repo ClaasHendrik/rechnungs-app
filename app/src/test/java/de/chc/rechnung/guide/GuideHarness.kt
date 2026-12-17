@@ -25,6 +25,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
 import androidx.work.testing.SynchronousExecutor
@@ -74,8 +76,12 @@ abstract class GuideHarness {
 
     private val outDir: File = File(System.getProperty("shots.dir") ?: "build/guide-shots").also { it.mkdirs() }
 
+    /** 741 (Z7): module UI is hidden unless a test covers that module. */
+    protected open val zeitenModule: Boolean = false
+
     @Before
     fun initWorkManager() {
+        de.chc.rechnung.Modules.zeiten = zeitenModule
         val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
         WorkManagerTestInitHelper.initializeTestWorkManager(app, config)
     }
@@ -195,6 +201,16 @@ abstract class GuideHarness {
             if (e.message?.contains("ActiveParent") != true) throw e
             compose.waitForIdle(); node.performClick(); compose.waitForIdle(); node.performTextInput(value)
         }
+        compose.waitForIdle()
+    }
+    /**
+     * 741 (Z6): sets text through the field's SetText action – no click, so no focus request. For long scrolling
+     * forms where Robolectric's focus bookkeeping throws "ActiveParent with no focused child" (R095Begleitend).
+     */
+    protected fun typeNoFocus(node: SemanticsNodeInteraction, value: String) {
+        val current = node.fetchSemanticsNode().config
+            .getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text.orEmpty()
+        node.performTextReplacement(current + value)
         compose.waitForIdle()
     }
     protected fun scrollTo(node: SemanticsNodeInteraction) = apply { runCatching { node.performScrollTo() }; compose.waitForIdle() }

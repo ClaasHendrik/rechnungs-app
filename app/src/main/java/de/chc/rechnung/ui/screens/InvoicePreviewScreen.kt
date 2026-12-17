@@ -145,7 +145,7 @@ fun InvoicePreviewScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(renderData?.let { if (it.isDraft) "Vorschau Entwurf" else "${it.title} ${it.invoiceNumberOrDraftLabel}" } ?: "Vorschau") },
+                title = { de.chc.rechnung.ui.components.FitText(renderData?.let { if (it.isDraft) "Vorschau Entwurf" else "${it.title} ${it.invoiceNumberOrDraftLabel}" } ?: "Vorschau") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
                     // 0.7.1: a labelled button instead of a bare icon (Steven: "more direct print option").
@@ -363,6 +363,12 @@ fun InvoicePreviewScreen(
         onCreated = { msg -> showRecurringDialog = false; scope.launch { snackbarHostState.showSnackbar(msg) } }
     )
     if (showStornoDialog) {
+        // Module "Zeiten & Projekte": hours billed on this invoice become billable again after the Storno.
+        var stornoHoursNote by remember { mutableStateOf("") }
+        LaunchedEffect(invoiceId) {
+            val minutes = de.chc.rechnung.zeiten.Zeiten.minutesOnInvoice(app, invoiceId)
+            stornoHoursNote = if (minutes > 0) "\n\n${de.chc.rechnung.zeiten.Zeiten.hoursLabel(minutes)} aus „Zeiten & Projekte“ stehen auf dieser Rechnung. Sie werden wieder abrechenbar." else ""
+        }
         AlertDialog(
             onDismissRequest = { showStornoDialog = false },
             title = { Text("Rechnung stornieren?") },
@@ -370,7 +376,8 @@ fun InvoicePreviewScreen(
                 Text(
                     "Die App erstellt eine Stornorechnung mit eigener Nummer, die diese Rechnung (${renderData?.invoiceNumberOrDraftLabel}) aufhebt. " +
                         "Beide bleiben gespeichert und zählen nicht mehr zu den offenen Beträgen. Das lässt sich nicht rückgängig machen.\n\n" +
-                        "Geben Sie die Stornorechnung dem Kunden. Für eine korrigierte Rechnung danach ⋮ → „Als neue Rechnung duplizieren“."
+                        "Geben Sie die Stornorechnung dem Kunden. Für eine korrigierte Rechnung danach ⋮ → „Als neue Rechnung duplizieren“." +
+                        stornoHoursNote
                 )
             },
             confirmButton = {

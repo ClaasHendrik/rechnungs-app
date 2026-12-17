@@ -91,9 +91,10 @@ class R095BegleitendTest : R095StyleBase(TestMode.Style.BEGLEITEND, TestMode.Str
         // STRENG: nothing saved, the card stays.
         runBlocking { assertTrue(app.database.customerDao().observeAll().first().none { it.name == "TEST Hof Beispiel" }) }
         // "Keine Hausnummer" + the rest → saved, corrections logged.
-        type(field("Straße"), "Am Sportplatz")
+        // 741 (Z6): no click into the fields after the scroll – that click made the test fail about every second run.
+        typeNoFocus(field("Straße"), "Am Sportplatz")
         tap(text("Keine Hausnummer (gibt es bei dieser Adresse nicht)", substring = true))
-        type(field("PLZ"), "02730"); type(field("Ort"), "Ebersbach-Neugersdorf")
+        typeNoFocus(field("PLZ"), "02730"); typeNoFocus(field("Ort"), "Ebersbach-Neugersdorf")
         shot("R95_Begleitend_03_vollstaendig", 1, text("Datensatz ist vollständig", substring = true))
         scrollTo(text("Speichern")); tap(text("Speichern"))
         compose.waitUntil(UI_TIMEOUT_MS) { ("houseNumber" to "EXPLICIT_NONE") in outcomes() }

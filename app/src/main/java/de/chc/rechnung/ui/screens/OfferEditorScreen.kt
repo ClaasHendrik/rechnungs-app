@@ -312,7 +312,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             }
 
             // 736: hours for this offer are recorded in "Zeiten & Projekte" – the project takes customer and address from here.
-            if (locked && current?.status != OfferStatus.ABGELEHNT) {
+            if (de.chc.rechnung.Modules.zeiten && locked && current?.status != OfferStatus.ABGELEHNT) {
                 var projectId by remember(savedId) { mutableStateOf<Long?>(null) }
                 LaunchedEffect(savedId) { projectId = de.chc.rechnung.zeiten.ZeitenSource.projectForOffer(app, savedId)?.id }
                 OutlinedButton(
