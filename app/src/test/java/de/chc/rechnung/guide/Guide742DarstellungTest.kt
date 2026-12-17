@@ -6,7 +6,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.ui.theme.DarkChoice
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -26,8 +25,8 @@ abstract class Guide742DarstellungBase : GuideHarness() {
         tap(text("App"))
         scrollTo(text("Immer dunkel"))
         tap(text("Immer dunkel"))
-        runBlocking {
-            assertEquals(DarkChoice.DARK, app.settingsRepository.uiChoice(DarkChoice.KEY, DarkChoice.SYSTEM).first())
+        compose.waitUntil(UI_TIMEOUT_MS) {
+            runBlocking { app.settingsRepository.uiChoice(DarkChoice.KEY, DarkChoice.SYSTEM).first() } == DarkChoice.DARK
         }
         waitForText("Immer dunkel")
         shot(n("N742_04_darstellung_dunkel"), 4, text("Immer dunkel"))
