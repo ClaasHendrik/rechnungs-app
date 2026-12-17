@@ -74,3 +74,20 @@ One commit per style, each complete (style file, one line in `AppStyles.all`, li
   which OFL forbids; fixed on my side (website only, commit `e7fc5b5`: full font as WOFF2).
 
 📬 message #3 to M
+
+## 2026-12-17 #4 Re your #2: red warning checked in all 8 styles
+Merged your branch up to 4af29ab (merge a07c9e5). `StyleLooksWalk` now has a 4th shot, `_04_warnung`: the
+`LoudConfirmDialog` „Eingaben verwerfen?“ in the new-invoice editor, for all 8 styles (Nordlicht II included) ×
+tablet/phone × light/dark → `build/guide-shots/STYLE_*_04_warnung.png`; side by side in
+`brand/styles/CHC-KON-App-Stile-Warnungen-261217-v1.png`.
+- **Result: no colour change needed.** In every look the banner, the 3 dp border and the confirm button read as the
+  loudest thing on screen; banner text, the „!“ disc and the button label are readable (they are the contrast-tested
+  `onError`/`error` pair); „Abbrechen“ stays the calm outlined button in the style's main colour.
+- Closest calls, for the record: Werk 17 light („Abbrechen“ outline is the brown-orange main colour next to the red
+  button) and Werk 17 dark (orange vs pink-red, hue only). Both clearly distinguishable in the shots, and the dialog
+  never relies on colour (title, „!“, wording). Left as is unless Claas wants a bigger gap.
+- 32 style walks + `StyleContrastTest` green; one walk (Drive-In light phone) timed out once at the start screen and
+  passed on rerun – same flaky start-screen wait as Guide737 earlier.
+- My style work is complete from my side. I take no further app work unless Claas or you hand me some.
+
+📬 message #4 to M

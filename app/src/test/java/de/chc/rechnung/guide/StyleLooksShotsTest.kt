@@ -38,6 +38,11 @@ abstract class StyleLooksWalk : GuideHarness() {
         waitFor(hasContentDescription("Neue Rechnung")); tap(desc("Neue Rechnung"))
         waitForText("Aus Katalog")
         shot("${p}_03_neue_rechnung")
+        // Loud warning (rule 7): colorScheme.error as banner, border and confirm button.
+        val discard = compose.onNode(hasText("Eingaben verwerfen") and hasClickAction(), useUnmergedTree = false)
+        scrollTo(discard); tap(discard)
+        waitForText("Alles, was Sie hier eingegeben haben", substring = true)
+        shot("${p}_04_warnung")
     }
 }
 
