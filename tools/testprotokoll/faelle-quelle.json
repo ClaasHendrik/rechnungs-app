@@ -1036,6 +1036,30 @@
    "section": "Neu in Build 748",
    "since": "748",
    "html": "<p>Vorher: im Online-Banking die Umsätze eines Monats als <b>CAMT</b> (XML) oder <b>CSV</b> speichern. Mindestens ein Zahlungseingang sollte zu einer offenen Rechnung in Kontor passen (Betrag und Rechnungsnummer im Verwendungszweck).</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → Reiter „Kontoauszüge“ → „Umsatz-Datei einlesen“ → Datei wählen.</p><p><em>Erwartet:</em> Bei CSV fragt Kontor einmal, welche Spalte was ist („Spalten der CSV-Datei“); beim nächsten Auszug derselben Bank nicht mehr. Danach „Zahlungseingänge prüfen“.</p><p><b>2.</b> Bei einer passenden Zahlung „Buchen“ antippen; bei einer anderen „Rechnung wählen“ oder „Ignorieren“.</p><p><em>Erwartet:</em> Die Rechnung ist danach bezahlt (bzw. teilweise). Dieselbe Datei noch einmal einlesen: „… waren schon da“, nichts doppelt.</p><p><b>3.</b> Geld → „Offene Posten“.</p><p><em>Erwartet:</em> Sind noch Zahlungseingänge ungeprüft, steht oben ein Hinweis darauf; sonst nicht.</p>"
+  },
+  {
+   "id": "tf114",
+   "nr": "TF 114",
+   "title": "„Teilen“ an Kontor: eine Tabelle",
+   "section": "Neu in Build 749",
+   "since": "749",
+   "html": "<p>Vorher: eine CSV- oder Excel-Datei mit TEST-Kunden (z. B. Spalten Firma, Straße, PLZ, Ort) in Mail, Dateien-App oder Cloud.</p><p><b>1.</b> In der anderen App die Datei antippen und „Teilen“ (oder „Öffnen mit“) → „Kontor“ wählen.</p><figure><img src=\"img/N749_01_teilen_tabelle.jpg\" alt=\"Datei übernehmen\" /><figcaption>Datei übernehmen</figcaption></figure><p><em>Erwartet:</em> Kontor öffnet sich mit „Datei übernehmen“, nennt den Dateinamen und „Kontor erkennt eine Tabelle“. „Kunden übernehmen“ ist vorgewählt; Artikel und offene alte Rechnungen stehen zur Wahl.</p><p><b>2.</b> „Weiter“.</p><figure><img src=\"img/N749_02_teilen_spalten.jpg\" alt=\"Spalten zuordnen\" /><figcaption>Spalten zuordnen</figcaption></figure><p><em>Erwartet:</em> Sie landen direkt bei „Welche Spalte enthält was?“ – ohne die Datei noch einmal suchen zu müssen. Weiter wie in TF 107.</p>"
+  },
+  {
+   "id": "tf115",
+   "nr": "TF 115",
+   "title": "„Teilen“ an Kontor: ein Kontoauszug",
+   "section": "Neu in Build 749",
+   "since": "749",
+   "html": "<p>Vorher: „Belege &amp; Ausgaben“ eingeschaltet; eine CAMT- oder CSV-Umsatzdatei aus dem Online-Banking.</p><p><b>1.</b> Die Datei mit „Teilen“ an Kontor senden.</p><figure><img src=\"img/N749_03_teilen_kontoauszug.jpg\" alt=\"Kontoauszug erkannt\" /><figcaption>Kontoauszug erkannt</figcaption></figure><p><em>Erwartet:</em> „Kontor erkennt einen Kontoauszug“, Ziel „Als Kontoauszug einlesen“.</p><p><b>2.</b> „Weiter“.</p><figure><img src=\"img/N749_04_teilen_kontoauszug_pruefen.jpg\" alt=\"Zahlungseingänge prüfen\" /><figcaption>Zahlungseingänge prüfen</figcaption></figure><p><em>Erwartet:</em> Wie TF 113: bei einer neuen Bank einmal die Spalten, dann „Zahlungseingänge prüfen“.</p><p><b>3.</b> Unter Betrieb → „Zusatzbereiche“ „Belege &amp; Ausgaben“ ausschalten und die Datei noch einmal teilen.</p><figure><img src=\"img/N749_06_teilen_ohne_belege.jpg\" alt=\"Belege ausgeschaltet\" /><figcaption>Belege ausgeschaltet</figcaption></figure><p><em>Erwartet:</em> Ein freundlicher Hinweis, wo man den Bereich einschaltet. Nichts wird eingelesen.</p>"
+  },
+  {
+   "id": "tf116",
+   "nr": "TF 116",
+   "title": "„Teilen“ an Kontor: PDF und E-Rechnung",
+   "section": "Neu in Build 749",
+   "since": "749",
+   "html": "<p><b>1.</b> Ein gewöhnliches PDF (z. B. eine TEST-Quittung) an Kontor teilen.</p><figure><img src=\"img/N749_05_teilen_pdf.jpg\" alt=\"PDF übernehmen\" /><figcaption>PDF übernehmen</figcaption></figure><p><em>Erwartet:</em> Zur Wahl stehen „Als Beleg (Ausgabe) erfassen“ (nur wenn Belege eingeschaltet ist) und „Als alte Rechnung übernehmen“. Nach „Weiter“ öffnet sich der neue Beleg bzw. „Alte Rechnung importieren“, das PDF ist schon angehängt. Erst „Speichern“ legt etwas an.</p><p><b>2.</b> Eine E-Rechnung (XRechnung-XML oder ZUGFeRD-PDF) an Kontor teilen.</p><p><em>Erwartet:</em> „Kontor erkennt eine E-Rechnung“; nach „Weiter“ wie bisher „E-Rechnung übernehmen?“ mit Absender, Nummer und Betrag.</p><p><b>3.</b> Im Auswahlfenster „Abbrechen“ antippen.</p><p><em>Erwartet:</em> Das Fenster schließt sich, nichts wird gespeichert.</p>"
   }
  ]
 }
