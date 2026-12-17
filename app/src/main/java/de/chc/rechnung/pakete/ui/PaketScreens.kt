@@ -21,7 +21,6 @@ import de.chc.rechnung.pakete.PaketEntwurf
 import de.chc.rechnung.pakete.PaketInstaller
 import de.chc.rechnung.pakete.PaketKatalog
 import de.chc.rechnung.pakete.PaketSuche
-import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.OutlinedButton
@@ -157,16 +156,15 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
                         OutlinedButton(onClick = { confirmRestart = true }, modifier = Modifier.fillMaxWidth()) { Text("Neu beginnen") }
                     }
                 }
-                if (confirmRestart) AlertDialog(
-                    onDismissRequest = { confirmRestart = false },
-                    title = { Text("! Antworten verwerfen?", color = MaterialTheme.colorScheme.error) },
-                    text = { Text("Ihre bisherigen Antworten zu diesem Paket gehen verloren. Das lässt sich nicht rückgängig machen.") },
-                    confirmButton = {
-                        Button(onClick = { PaketEntwurf.clear(app, paket.id); confirmRestart = false; resumeOpen = false },
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)) { Text("Antworten verwerfen") }
-                    },
-                    dismissButton = { TextButton(onClick = { confirmRestart = false }) { Text("Abbrechen") } }
-                )
+                if (confirmRestart) de.chc.rechnung.ui.components.LoudConfirmDialog(
+                    title = "Antworten verwerfen?",
+                    confirmLabel = "Antworten verwerfen",
+                    onConfirm = { PaketEntwurf.clear(app, paket.id); confirmRestart = false; resumeOpen = false },
+                    onDismiss = { confirmRestart = false }
+                ) {
+                    de.chc.rechnung.ui.components.CannotBeUndone()
+                    Text("Ihre bisherigen Antworten zu diesem Paket gehen verloren.")
+                }
                 return@Column
             }
 

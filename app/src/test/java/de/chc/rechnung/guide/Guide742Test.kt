@@ -24,18 +24,10 @@ abstract class Guide742Base : GuideHarness() {
     protected abstract val phone: Boolean
     private fun n(name: String) = if (phone) "phone__$name" else name
 
-    private fun openOptions() {
-        goTo("Optionen")
-        waitForText("Betrieb")
-        tap(text("App"))
-        waitForText("Datensicherung")
-    }
-
     @Test fun branchenpaketHandwerk() {
         seedBase()
         startApp()
-        openOptions()
-        scrollTo(text("Branchenpaket")); tap(text("Branchenpaket"))
+        goTo("Branchenpaket")
         waitForText("Welche Branche passt zu Ihnen?")
         typeNoFocus(field("Ihr Beruf oder Ihre Branche"), "Malermeister")
         waitForText("Handwerk & Bau")
@@ -73,7 +65,7 @@ abstract class Guide742Base : GuideHarness() {
             assertEquals("answers are cleared once applied", null, de.chc.rechnung.pakete.PaketEntwurf.load(app, PaketKatalog.HANDWERK.id))
         }
         tap(text("Fertig"))
-        waitForText("Datensicherung")
+        waitForText("Branchenpaket")
     }
 }
 
