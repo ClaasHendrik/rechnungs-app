@@ -2641,4 +2641,8 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - **Confirmed (Claas, 17.12.):** the separate app is Belege & Ausgaben; „Offene Posten“ (payments on own invoices) stays
   in the main app. Scanner/OCR free quota: **5 per month in total**, across all document types and import ways
   (photo, PDF, batch). Pricing beyond that later.
+- **Refined (Claas, 17.12.):** the Scanner free quota is **5 pages per month** (not documents). Receipts/invoices: one
+  per page – if a page seems to hold several, the app asks which one is meant. Customer and price lists: no per-item
+  rule; a page counts as one page, readability is the natural limit. A two-page invoice = 2 pages.
+  Open: whether structured imports in the main app (Excel/CSV, e-invoice XML) stay outside the quota (M recommends: yes).
 
