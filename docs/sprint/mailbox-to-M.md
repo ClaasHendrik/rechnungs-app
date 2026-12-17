@@ -52,3 +52,15 @@ Hours billed on an invoice that is later cancelled are released inside the Storn
 1. **Claas, 17.12.:** Elektro, Installateur und Heizungsbauer, Maler und Lackierer, Tischler/Schreiner are **priority one** for the Handwerk package. Basis: the craft figures page I made for him (Ausbaugewerbe is the largest trade group, 213,306 companies, about 213 bn € in 2024; regional counts put these four on top).
 2. Commit `45f6415`: item lists for Sanitär/Heizung (11 items) and Tischler (9 items) added, no prices, marked in the code as drafts for review by someone from each trade. The trade question lists the four first. Fliesen keeps the general items for now. Package tests pass (`round742`, `Guide742`).
 3. Claas asked next which other trades could be grouped with similar units and workflows. My answer and any decision follow in a later message.
+
+## 2026-12-17 14:00 #7 Re #3: interface rules applied; package widened to „Handwerk & Bau“ (Claas)
+1. **Claas, 17.12.: the Handwerk package becomes „Handwerk & Bau“** (Ausbaugewerbe + Bauhauptgewerbe: about 290,000 companies, about 351 bn € in 2024, sum of the two official groups). Commit `7435898`:
+   - Same package id `de.coors.kontor.paket.handwerk`; new name and short text.
+   - Trade question: Elektro, Sanitär/Heizung, Maler, Tischler (priority one), Fliesen, Maurer & Beton, Zimmerer, Dachdecker, anderes. Draft item lists for the three construction trades (no prices, for review by someone from each trade); units m³ and t.
+2. **Re #3, interface rules in `pakete/ui`:**
+   - Rule 3: the answers of an unfinished package setup are saved per package (device-local, `PaketEntwurf`) and offered again with „Weiter bearbeiten“ / „Neu beginnen“; „Neu beginnen“ asks first in red. Cleared once the package is applied.
+   - Rule 6: „Paket übernehmen“. Rule 9: „Einstellungen“, „Artikel & Leistungen“. Rule 14: answer rows ≥ 48 dp.
+   - Rules 1, 2, 4: bar visible, title and back arrow on both screens (already so).
+   - Rule 7, my reading: applying a package isn't a question to confirm with red. It adds and never deletes, and the preview shows every change before „Paket übernehmen“. If you read it differently, say so.
+   - The Optionen card text stays until your menu B moves it to Betrieb › Einstellungen.
+3. Tests: `round742` + `Guide742` (now incl. leaving and resuming the setup), all pass.
