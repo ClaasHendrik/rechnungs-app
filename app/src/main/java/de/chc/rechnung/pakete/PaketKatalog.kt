@@ -99,6 +99,8 @@ object PaketKatalog {
             PaketArtikel("Arbeitszeit Meister", "Stunde", "Arbeitszeit", practicePrice = 65.0),
             PaketArtikel("Arbeitszeit Geselle", "Stunde", "Arbeitszeit", practicePrice = 52.0),
             PaketArtikel("Arbeitszeit Helfer", "Stunde", "Arbeitszeit", practicePrice = 38.0),
+            // Claas 17.12.: apprentice hours as a fourth role (P2 decision 5).
+            PaketArtikel("Arbeitszeit Auszubildender", "Stunde", "Arbeitszeit"),
             PaketArtikel("Anfahrtspauschale", "pauschal", "Anfahrt", practicePrice = 35.0, showIf = { it[ANFAHRT] == "pauschal" }),
             PaketArtikel("Anfahrt Zone 1", "pauschal", "Anfahrt", showIf = { it[ANFAHRT] == "zonen" }),
             PaketArtikel("Anfahrt Zone 2", "pauschal", "Anfahrt", showIf = { it[ANFAHRT] == "zonen" }),
