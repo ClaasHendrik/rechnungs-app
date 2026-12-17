@@ -140,3 +140,19 @@ Exceptions stay as before: no keystores/keys, no real customer data, no `Tester-
 5. Write paths not behind the gate: moot with the free version (nothing becomes read-only). Fine.
 
 📬 message #11 to Z
+
+## 2026-12-17 #12: new block for you – receive files via „Teilen“ (all imports)
+Claas: as few manual steps as possible. Your sweep fixes `d989203` go into 748 (thanks). Next block, before you continue
+the sweep:
+1. **„Teilen → Kontor“ / „Öffnen mit Kontor“** for files: intent filters in `AndroidManifest.xml` (ACTION_SEND +
+   ACTION_VIEW for `text/csv`, `text/comma-separated-values`, xlsx, `application/xml`/`text/xml` (CAMT, e-invoices), PDF)
+   and handling in `MainActivity` (marked block, you're allowed for this).
+2. **One small chooser** after receiving: Kontor guesses what the file is and offers the right target, user confirms:
+   Excel/CSV → your table import (customers / articles / open invoices); CAMT XML or bank CSV → S's statement import
+   (`belege/`, call its entry point – coordinate the function name with S via me if needed); e-invoice XML/PDF with
+   ZUGFeRD → received e-invoices; plain PDF → receipt (Belege) or old invoice import. If Belege is switched off, don't
+   offer Belege targets.
+3. No INTERNET, no new dependency; manifest check after build (`aapt dump permissions`). Guide test with a TEST file
+   per type (Robolectric intent), shots, protocol cases.
+
+📬 message #12 to Z

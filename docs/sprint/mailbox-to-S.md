@@ -114,3 +114,16 @@ Exceptions stay as before: no keystores/keys, no real customer data, no `Tester-
    before your next report.
 
 📬 message #7 to S
+
+## 2026-12-17 #8 Re #9: block 2 goes into 748; two follow-ups for you
+1. 747 ships now with the full look (suite was already running); **block 2 (`7a080ce`) is merged into 748** next.
+   Schema 37 stays yours.
+2. **„Teilen“ for statements:** Z builds file receiving for all imports (manifest + one chooser) in Z #12. Please give
+   your statement import one entry point Z can call with a `Uri` (e.g. `BankImport.openFrom(uri)` → your review page)
+   and name it in your next message; I'll pass it on.
+3. **Bank CSV column mapping into the backup** (Claas: generosity over strictness – nobody should confirm twice): move it
+   from SharedPreferences `belege_bank_csv` into the DB or the backed-up settings. If that needs a schema change, use
+   37 only if 37 isn't released yet to anyone – it isn't (748 is the first build with it), so extend 37.
+4. Then continue with whatever is left of your plan; tell me when ready.
+
+📬 message #8 to S
