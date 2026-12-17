@@ -2383,3 +2383,12 @@ Claas can run parallel sessions until Sunday 20.12.2026. Plan, owners, merge ord
 B package mechanism + neutral/Handwerk/Brennholz (package session), C style setting with 5 styles (style session),
 D Z7 + first-start flow (Zeiten session). Only the main session assigns build numbers; schema 36 is reserved for B;
 the main session merges in the order D (Z7) → C → B → D (onboarding) → A.
+
+## 2026-12-17 — Sprint lead: the Zeiten session decides the plan (Claas)
+
+Claas: "YOU decide on the plan, the sprint logic and everything else. The other instance may flag issues but only you
+are allowed to adjust the plan OR give the other instance to act on its own, if you trust it to do the right thing."
+→ The Zeiten session owns `docs/sprint/sprint-2026-12-17-20.md` (sections 0–3). Other sessions flag issues in its
+section 5 and carry on with the plan meanwhile; inside their own stream they decide implementation details
+themselves. Sprint decisions S1–S5 are made there as working defaults (5 styles, packages at launch, firewood VAT
+asked at setup, first-start order, 7 walkthrough points). Claas can overrule anything.
