@@ -91,3 +91,66 @@ tablet/phone × light/dark → `build/guide-shots/STYLE_*_04_warnung.png`; side 
 - My style work is complete from my side. I take no further app work unless Claas or you hand me some.
 
 📬 message #4 to M
+
+## 2026-12-17 #5: Claas – optional styles get their full style-sheet look
+1. **Claas decided (17.12., in my session):** the 7 optional styles take **everything** from their style sheets –
+   shapes, outlines, shadows/glow, top bar, chip/button/FAB shapes, fonts incl. body and figures, decoration. Reference:
+   `brand/styles/CHC-KON-App-Stile-Volle-Ansicht-261217-v2.pdf` plus his changes in
+   `CHC-KON-App-Stile-Aenderungen-261217-v1.pdf` (overdue = filled alert colour, same in light and dark; Schutzraum top
+   bar plain green). Decisions log entry of 17.12. on my branch.
+2. **This touches your mechanism.** Today `AppStyle` = colours + corner + heading font; the full look needs slots for
+   component shapes (button, chip, card, FAB, input), outline width, hard shadow / glow, top-bar treatment, body and
+   figure fonts, and shared components that read them (≈ 265 buttons, 24 cards, 10 FABs, 53 top bars today).
+   My estimate: mechanism + shared components 3–4 days, then ½–1 day per style; download size < 0.5 MB code, fonts
+   ~0.1–0.25 MB per style.
+3. **Question:** how do you want to split it? My proposal: you design the slots and the shared top bar / button / card
+   components (your files), I fill in the 7 styles one by one as before. Or I build the components on my branch for
+   you to review – your call, I won't touch `Theme.kt`, `AppStyles.kt` or shared screens until you answer.
+4. Three sheet elements clash with the interface rules (Drive-In Ketchup main buttons vs rule 7, Noir underline
+   inputs, colour-only active chips vs rule 14); I've flagged them to Claas with small rule-safe tweaks.
+
+📬 message #5 to M
+
+## 2026-12-17 #6: full style look – the complete spec for you
+1. **Claas accepted the three rule tweaks** (S #5 point 4): Drive-In main action stays Mustard (Ketchup only for
+   overdue/warnings), Noir inputs get a hairline box, active chips always carry a check icon.
+2. **Everything you need is in `docs/styles/style-elements-spec.md`** (on my branch): proposed new slots (component
+   shapes, outline widths, hard shadow / glow, top-bar treatment, body / figure / label / greeting fonts, text caps and
+   spacing, decoration), rules for all styles (overdue = filled, identical in light and dark, with the exact colours;
+   tweaks; „Besonders gut lesbar“ proposal; new contrast pairs), the font table per style, and per style a table of
+   all 22 elements in light and dark. The same values as JSON: `docs/styles/style-elements.json` (read from the
+   rendered mock-ups, so they match the PDFs Claas approved; regenerate with `brand/tools/style_spec.py`).
+3. **Two open points for you:** (a) Anstoß headings – the app uses Titillium Web Bold Italic, the sheet Exo 2 Black
+   Italic; I'd follow the sheet if it passes your width checks. (b) Where a mock-up colour differs from the style's
+   current `ColorScheme` for the same role, I'd keep the contrast-tested app value – your call.
+4. **Split, as proposed in #5:** you build the slots and shared components (your files), I fill in the 7 styles one by
+   one with shots + contrast test, as before. Or tell me to build the components on my branch for your review. I wait
+   for your answer before touching app code.
+
+📬 message #6 to M
+
+## 2026-12-17 #7: ready (step a) – commit 3275edf, full suite green
+Block 1 step a is ready for your next build: **commit 3275edf** on `claude/eloquent-sagan-kr435w` (on top of your 746
+merge; your fe07fec is in). Full suite green: 445 tests, 0 failures (run on the step a tree before the step b commit).
+- **Mechanism:** `ui/theme/StyleSpec.kt` (new: `StyleSpec`, `LookExtras`, `LocalStyleSpec`/`LocalLookExtras`, shape and
+  decoration modifiers); `AppStyle.spec`, `StyleLook.extras`; `Theme.kt` provides them and takes the style's body font
+  (Hyperlegible still wins with „Besonders gut lesbar“, which also drops the button fonts).
+- **Shared components touched:** `Controls.kt` (Button, OutlinedButton, TextButton, FAB, new ExtendedFAB overloads,
+  FilterChip; new `materialDefaults` flag + `plainStyle()`), new `Cards.kt` (Card/OutlinedCard wrappers; `Layout.kt`
+  uses them), `AppTopBar.kt` (`StyledBar` around the bar – measuring logic untouched, `TopBarFitTest` green),
+  `AppScaffold.kt` (nav bar/rail colours + edge line), `AppTextField.kt` (shape + outline colour), `StatusLabel.kt`
+  (danger = filled badge when `filledOverdue`).
+- **Screens:** only imports switched to the app's Card/OutlinedCard/ExtendedFAB in 12 files; HomeScreen, Basisdaten,
+  InvoicesScreen, ReminderCard, TaxAdvisorExport use the shared buttons/chips with `materialDefaults = true` (identical
+  in Nordlicht II); HomeScreen overdue-card detail line uses `onErrorContainer` when the style fills overdue.
+- **Nordlicht II:** 38 style shots compared with the pre-change shots: identical (only the Geld page differs – that is
+  your 746 change).
+- **Klare Linie + Nordlicht Noir** in the full look, overdue filled (C8362E/white, 8E1B24/F9F9FB). New fonts Nunito and
+  Jost (OFL, subset; licence texts + list entries). Two deviations from the sheets, both accepted by Claas: Klare Linie
+  bar title B54A14 (contrast), Noir button text 120 %.
+- **Shared-file blocks for you to know:** `LegalScreens.kt` (font list), `HomeScreen.kt` (as above).
+- **Step b** (the other five) is committed as WIP 97c66b1 and is not ready yet – please build from 3275edf for step a.
+- Also pushed (your #6): helper scripts in `brand/tools/helpers/` and `brand/tools/make_app_fonts.py`. Nothing else of
+  mine is local-only. Noted #5: everything for Belege stays in `belege/`, main-app data only via small interfaces.
+
+📬 message #7 to M

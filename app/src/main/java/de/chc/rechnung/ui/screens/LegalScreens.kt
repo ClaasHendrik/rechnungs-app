@@ -251,9 +251,13 @@ private fun licensesText(context: android.content.Context): String {
         append("• Atkinson Hyperlegible – Braille Institute of America, Inc.\n")
         append("• Fredoka – The Fredoka Project Authors (Stil „Klare Linie“)\n")
         append("• Cormorant – The Cormorant Project Authors (Stil „Nordlicht Noir“)\n")
+        append("• Nunito – The Nunito Project Authors (Stil „Klare Linie“)\n")
+        append("• Jost – The Jost Project Authors (Stil „Nordlicht Noir“)\n")
+        append("• Roboto Condensed – The Roboto Project Authors (Stil „Drive-In“)\n")
+        append("• Exo 2 – The Exo 2 Project Authors (Stil „Anstoß“)\n")
         append("• Titan One – Rodrigo Fuenzalida (Stil „Drive-In“)\n")
         append("• Passion One – Fontstage (Stil „Schutzraum“)\n")
-        append("• Saira – The Saira Project Authors (Stil „Werk 17“)\n")
+        append("• Saira – The Saira Project Authors (Stile „Werk 17“ und „Schutzraum“)\n")
         append("• Titillium Web – Accademia di Belle Arti di Urbino (Stil „Anstoß“)\n")
         append("• Rajdhani – Indian Type Foundry (Stil „Neon Nights“)\n")
         append("• Liberation Sans (Ersatzschrift in PdfBox-Android) – Google Corporation, Red Hat, Inc.\n")
@@ -271,7 +275,7 @@ private fun licensesText(context: android.content.Context): String {
         // 729 (review M6): Apache 2.0 §4(d) – the NOTICE of PdfBox/PDFBox, plus the Adobe and Unicode data licences.
         runCatching { context.assets.open("licenses/PdfBox-Android-NOTICE.txt").bufferedReader().use { it.readText() } }.getOrNull()
             ?.let { append("\n\n").append(it) }
-        listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt", "licenses/OFL-Fredoka.txt", "licenses/OFL-Cormorant.txt", "licenses/OFL-Titan-One.txt", "licenses/OFL-Passion-One.txt", "licenses/OFL-Saira.txt", "licenses/OFL-Titillium-Web.txt", "licenses/OFL-Rajdhani.txt").forEach { f ->
+        listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt", "licenses/OFL-Fredoka.txt", "licenses/OFL-Cormorant.txt", "licenses/OFL-Titan-One.txt", "licenses/OFL-Passion-One.txt", "licenses/OFL-Saira.txt", "licenses/OFL-Titillium-Web.txt", "licenses/OFL-Rajdhani.txt", "licenses/OFL-Nunito.txt", "licenses/OFL-Jost.txt", "licenses/OFL-Roboto-Condensed.txt", "licenses/OFL-Exo-2.txt").forEach { f ->
             runCatching { context.assets.open(f).bufferedReader().use { it.readText() } }.getOrNull()?.let { append("\n\n").append(it) }
         }
     }

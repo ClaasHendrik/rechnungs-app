@@ -2588,6 +2588,23 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
   `antwort` = „Beantwortet“, added to `api.php` STATUSES). **Gotcha:** `build.py` marks files as uploaded on every
   run – build previews into a scratch dir only after restoring `hochgeladen.json`, or the next real package misses files.
 
+## 2026-12-17 — Optional styles get their full style-sheet look (Claas)
+- **Decision (Claas, 17.12.):** after the decision sheet `brand/styles/CHC-KON-App-Stile-Volle-Ansicht-261217-v2.pdf`
+  (7 optional styles, full style-sheet look, light + dark, 10 screens each): "Keep everything in, all shapes, fonts,
+  colors, relations." Each optional style goes beyond colours/corners/heading font: top bar, outlines, shadows/glow,
+  chip/button/FAB shapes, fonts (incl. body and figures) and decoration as in the sheet. Nordlicht II stays as is.
+- **Changes Claas asked for (shown in `CHC-KON-App-Stile-Aenderungen-261217-v1.pdf`):** the overdue/"negative"
+  highlight (overdue card, „Überfällig“ chip, „Tage überfällig“) is a **filled** alert colour, the **same in light and
+  dark**: Klare Linie red C8362E / white, Schutzraum BE3A14 / white, Drive-In Ketchup C8312B / cream (dark used salmon
+  with dark text before), Nordlicht Noir wine red 8E1B24 / white (quieter than a signal red), Neon Nights pink D6116E /
+  white. Schutzraum's top bar is plain green, no grey frame or bolts.
+- **Rule clashes – tweaks accepted by Claas (17.12.):** Drive-In main buttons stay Mustard (Ketchup red only for
+  overdue and warnings, rule 7); Nordlicht Noir inputs get a hairline box instead of the underline only; active chips
+  carry a check icon in every style (rule 14).
+- **Hand-over to M:** `docs/styles/style-elements-spec.md` + `docs/styles/style-elements.json` (all element values,
+  light/dark, fonts, rules), mailbox S #6.
+- **Build:** this widens what a style may change, so the mechanism (M's `AppStyle`) needs new slots for shapes,
+  outlines, shadows and fonts. Who builds what and when is agreed between M and S via the mailbox (S #5).
 ## 17.12.2026 — Build 746: „Offene Posten“ as its own page (Claas)
 
 - Claas: Geld › „Offene Posten & Zahlungen“ was the invoice list with a preset filter, i.e. the same feature twice under
@@ -2675,3 +2692,20 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
   price** (premium look, quality and honesty; fair, affordable price). **Intended:** Play Console price experiments
   after launch to measure real acceptance (price level and round vs. ,99) – planned as part of the billing work.
 
+
+## 2026-12-17 — Full style look, step a (S, build 747 candidate)
+- **Mechanism:** each `AppStyle` now carries a `StyleSpec` (shapes of buttons/chips/cards/inputs/"+", outline width, hard
+  shadow offset, button font + spacing + size factor, body font, filled overdue, rivets) and each look a `LookExtras`
+  (outline/shadow/glow colours, top-bar background/rules/stripes/title colour, bottom-bar colours, card ring). The shared
+  components read them; every field defaults to "as before", so **Nordlicht II is pixel-identical** (style shots checked).
+- Screens that used Material's own buttons/chips directly (start quick actions, Basisdaten, invoice filter chips,
+  reminder card, DATEV link) now use the shared ones with `materialDefaults = true`: identical in Nordlicht II, styled in
+  the optional styles.
+- **Klare Linie:** ink outline 2 dp, Fredoka on buttons, Nunito body text, ink line under the bar and on top of the nav.
+  Bar title in a darker orange B54A14 instead of the sheet's E2662A (3.0:1 fails once the title shrinks on small phones)
+  – **accepted by Claas 17.12.**
+- **Nordlicht Noir:** hairline frames + outer ring on cards, black bar with double gold rule, round gold "+", Jost body,
+  Cormorant SC on buttons at **120 %** of the normal size (small capitals were too small to read) – **accepted by Claas.**
+- Not possible in Compose without touching every text: automatic capitals (`text-transform`); the styles use fonts and
+  letter spacing instead. Figure fonts (Roboto Mono etc.) are not wired – the app has no separate figure style.
+- Kontor icon ≠ launcher icon (Claas, 17.12.): the launcher keeps the module mark; the Kontor icon is the suite mark.

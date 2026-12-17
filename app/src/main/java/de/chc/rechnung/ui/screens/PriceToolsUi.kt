@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
+import de.chc.rechnung.ui.components.Card
 
 private val eur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 

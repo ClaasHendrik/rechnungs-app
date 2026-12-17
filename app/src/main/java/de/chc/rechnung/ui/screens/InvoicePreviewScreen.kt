@@ -45,6 +45,7 @@ import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import de.chc.rechnung.ui.components.Card
 
 private val eurFmt2 = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 private val dateFmt2 = DateTimeFormatter.ofPattern("dd.MM.yyyy")

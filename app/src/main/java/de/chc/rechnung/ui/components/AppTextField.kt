@@ -151,7 +151,8 @@ fun OutlinedTextField(
         maxLines = if (single) 1 else if (multiLine) Int.MAX_VALUE else maxLines,
         minLines = minLines,
         interactionSource = interactionSource,
-        shape = shape,
-        colors = colors
+        // 747 (full style look): the style's input shape and outline colour, unless the caller set its own.
+        shape = if (shape === OutlinedTextFieldDefaults.shape) de.chc.rechnung.ui.theme.LocalStyleSpec.current.inputShape ?: shape else shape,
+        colors = de.chc.rechnung.ui.theme.LocalLookExtras.current.outlineColor?.let { c -> if (colors == OutlinedTextFieldDefaults.colors()) OutlinedTextFieldDefaults.colors(unfocusedBorderColor = c) else null } ?: colors
     )
 }

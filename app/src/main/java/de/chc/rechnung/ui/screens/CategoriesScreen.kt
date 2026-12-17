@@ -36,6 +36,7 @@ import de.chc.rechnung.domain.AttributeUsage
 import de.chc.rechnung.domain.seedFirewoodCategories
 import de.chc.rechnung.ui.rechnungApp
 import kotlinx.coroutines.launch
+import de.chc.rechnung.ui.components.Card
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -40,6 +40,7 @@ import de.chc.rechnung.ui.navigation.Screen
 import de.chc.rechnung.ui.rechnungApp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import de.chc.rechnung.ui.components.Card
 
 /**
  * Called first thing in RechnungAppRoot: on a fresh install the full-screen first start (welcome → package →

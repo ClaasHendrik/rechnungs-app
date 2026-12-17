@@ -46,6 +46,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Currency
 import java.util.Locale
+import de.chc.rechnung.ui.components.Card
 
 private val rDate = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private fun money(v: BigDecimal?, currency: String): String = if (v == null) "–" else

@@ -12,6 +12,13 @@ import de.chc.rechnung.ui.theme.NordlichtDarkPalette
 import de.chc.rechnung.ui.theme.NordlichtLightColors
 import de.chc.rechnung.ui.theme.NordlichtLightPalette
 import de.chc.rechnung.ui.theme.StyleLook
+import de.chc.rechnung.ui.theme.LookExtras
+import de.chc.rechnung.ui.theme.StyleSpec
+import de.chc.rechnung.ui.theme.StyleShapes
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.sp
 
 /*
  * Optional style "Werk 17" (S1, Claas 17.12.2026; source: brand/styles/, style samples).
@@ -22,6 +29,13 @@ import de.chc.rechnung.ui.theme.StyleLook
  */
 
 val SairaHeading = FontFamily(Font(R.font.saira_condensed_bold, FontWeight.Bold))
+
+val SairaCondensedText = FontFamily(
+    Font(R.font.saira_condensed_regular, FontWeight.Normal),
+    Font(R.font.saira_condensed_medium, FontWeight.Medium),
+    Font(R.font.saira_condensed_bold, FontWeight.SemiBold),
+    Font(R.font.saira_condensed_bold, FontWeight.Bold)
+)
 
 private val Werk17Light = StyleLook(
     colors = NordlichtLightColors.copy(
@@ -36,12 +50,18 @@ private val Werk17Light = StyleLook(
         surfaceContainerHigh = Color(0xFFFFFFFF), surfaceContainerHighest = Color(0xFFFFFFFF),
         outline = Color(0xFF4A5058), outlineVariant = Color(0xFFD0D4D9),
         error = Color(0xFFC8102E), onError = Color(0xFFFFFFFF),
-        errorContainer = Color(0xFFFADBDF), onErrorContainer = Color(0xFF5A1020)
+        errorContainer = Color(0xFFFF6B00), onErrorContainer = Color(0xFF121417)
     ),
     palette = NordlichtLightPalette.copy(
         accentFill = Color(0xFFFF6B00), onAccent = Color(0xFF121417),
         success = Color(0xFF1E7A3C), warning = Color(0xFF7A5200), danger = Color(0xFFC8102E),
         info = Color(0xFF1F5F94), subtle = Color(0xFF555B63)
+    ),
+    extras = LookExtras(
+        outlineColor = Color(0xFF8A9098), shadowColor = Color.Black, buttonBorder = Color(0xFFB07F00),
+        barBrush = Brush.verticalGradient(listOf(Color(0xFF2A2E33), Color(0xFF1C1F23))), barContent = Color(0xFFF6EEDC), barTitle = Color(0xFFE8E4DC),
+        barStripes = Color(0xFFE5A910) to Color(0xFF1C1F23),
+        navColor = Color.White, navRule = Color(0xFFD5D8DC), navIndicator = Color(0xFFFF6B00), navActiveContent = Color(0xFF121417)
     )
 )
 
@@ -58,12 +78,18 @@ private val Werk17Dark = StyleLook(
         surfaceContainerHigh = Color(0xFF1C1F23), surfaceContainerHighest = Color(0xFF1C1F23),
         outline = Color(0xFF7A828C), outlineVariant = Color(0xFF2A2E33),
         error = Color(0xFFFF5C7A), onError = Color(0xFF121417),
-        errorContainer = Color(0xFF5A1020), onErrorContainer = Color(0xFFFADBDF)
+        errorContainer = Color(0xFFFF6B00), onErrorContainer = Color(0xFF121417)
     ),
     palette = NordlichtDarkPalette.copy(
         accentFill = Color(0xFFFF6B00), onAccent = Color(0xFF121417),
         success = Color(0xFF3DDC84), warning = Color(0xFFE5A910), danger = Color(0xFFFF5C7A),
         info = Color(0xFF6FB8F0), subtle = Color(0xFF959CA6)
+    ),
+    extras = LookExtras(
+        outlineColor = Color(0xFF6C727A), shadowColor = Color.Black, buttonBorder = Color(0xFFE5A910),
+        barBrush = Brush.verticalGradient(listOf(Color(0xFF2A2E33), Color(0xFF1C1F23))), barContent = Color(0xFFF6EEDC), barTitle = Color(0xFFF6EEDC),
+        barStripes = Color(0xFFE5A910) to Color(0xFF1C1F23),
+        navColor = Color(0xFF1C1F23), navRule = Color(0xFF2A2E33), navIndicator = Color(0xFFFF6B00), navActiveContent = Color(0xFF121417)
     )
 )
 
@@ -74,5 +100,12 @@ val WERK_17 = AppStyle(
     light = Werk17Light,
     dark = Werk17Dark,
     headingFont = SairaHeading,
-    corner = 2.dp
+    corner = 2.dp,
+    // 747: full style-sheet look (Claas 17.12.2026): steel bar with hazard stripes, rivets on cards, hard black
+    // shadows, square corners, Saira on buttons. Overdue: signal orange with dark text (both looks).
+    spec = StyleSpec(
+        buttonShape = RoundedCornerShape(2.dp), chipShape = RoundedCornerShape(2.dp), cardShape = RoundedCornerShape(4.dp),
+        inputShape = RoundedCornerShape(2.dp), fabShape = RoundedCornerShape(6.dp), outline = 2.dp, shadowOffset = 3.dp,
+        buttonFont = SairaHeading, buttonLetterSpacing = 1.3.sp, bodyFont = SairaCondensedText, filledOverdue = true, rivets = true
+    )
 )

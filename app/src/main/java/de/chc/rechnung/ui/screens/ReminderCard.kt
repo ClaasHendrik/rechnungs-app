@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.OutlinedButton
 import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -84,7 +85,7 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
             }
             val next = (reminders.maxOfOrNull { it.level } ?: 0) + 1
             if (isOpen && next <= Reminder.MAX_LEVEL) {
-                OutlinedButton(onClick = { showCreate = true }) { Text("${Reminder.levelTitle(next)} erstellen …") }
+                OutlinedButton(materialDefaults = true, onClick = { showCreate = true }) { Text("${Reminder.levelTitle(next)} erstellen …") }
             } else if (isOpen) {
                 Text("Alle drei Stufen sind verschickt. Weitere Schritte (z. B. gerichtliches Mahnverfahren) außerhalb der App.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

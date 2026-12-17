@@ -6,14 +6,14 @@ import androidx.compose.ui.unit.Dp
 
 /*
  * 742 (S1, Claas 17.12.2026): style setting. Nordlicht II is the app itself (default); optional styles follow,
- * each with a light and a dark look. A style changes colours, corner shapes and the heading font only – body
- * text, numbers and amounts always stay in the app's plain font (DM Sans, or Atkinson Hyperlegible when
- * "Besonders gut lesbar" is on, which also wins over a heading font). Every look must pass the contrast check
+ * each with a light and a dark look. 747 (Claas 17.12.2026, "keep everything in"): a style may also set its
+ * full style-sheet look – component shapes, outlines, shadows, top and bottom bar, body font ([StyleSpec],
+ * [LookExtras]). „Besonders gut lesbar“ (Atkinson Hyperlegible) always wins over a style's fonts. Every look must pass the contrast check
  * in StyleContrastTest before it is added to [AppStyles.all].
  */
 
 /** One look (light or dark) of a style. */
-data class StyleLook(val colors: ColorScheme, val palette: AppPalette)
+data class StyleLook(val colors: ColorScheme, val palette: AppPalette, val extras: LookExtras = LookExtras())
 
 data class AppStyle(
     /** Stored in the settings – never change an id once a style has shipped. */
@@ -26,7 +26,9 @@ data class AppStyle(
     /** Headlines and large titles only; null = the app font. */
     val headingFont: FontFamily? = null,
     /** Corner radius of cards, buttons and dialogs; null = Material default. */
-    val corner: Dp? = null
+    val corner: Dp? = null,
+    /** 747: the full style-sheet look (shapes, outlines, shadows, body font …); default = as before. */
+    val spec: StyleSpec = StyleSpec()
 )
 
 object AppStyles {

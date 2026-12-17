@@ -12,6 +12,13 @@ import de.chc.rechnung.ui.theme.NordlichtDarkPalette
 import de.chc.rechnung.ui.theme.NordlichtLightColors
 import de.chc.rechnung.ui.theme.NordlichtLightPalette
 import de.chc.rechnung.ui.theme.StyleLook
+import de.chc.rechnung.ui.theme.LookExtras
+import de.chc.rechnung.ui.theme.StyleSpec
+import de.chc.rechnung.ui.theme.StyleShapes
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.sp
 
 /*
  * Optional style "Neon Nights" (S1, Claas 17.12.2026; source: brand/styles/, style samples).
@@ -22,6 +29,13 @@ import de.chc.rechnung.ui.theme.StyleLook
  */
 
 val RajdhaniHeading = FontFamily(Font(R.font.rajdhani_bold, FontWeight.Bold))
+
+val RajdhaniBody = FontFamily(
+    Font(R.font.rajdhani_regular, FontWeight.Normal),
+    Font(R.font.rajdhani_medium, FontWeight.Medium),
+    Font(R.font.rajdhani_semibold, FontWeight.SemiBold),
+    Font(R.font.rajdhani_bold, FontWeight.Bold)
+)
 
 private val NeonNightsLight = StyleLook(
     colors = NordlichtLightColors.copy(
@@ -36,12 +50,18 @@ private val NeonNightsLight = StyleLook(
         surfaceContainerHigh = Color(0xFFFFFFFF), surfaceContainerHighest = Color(0xFFFFFFFF),
         outline = Color(0xFF5B4F73), outlineVariant = Color(0xFFE2D8F0),
         error = Color(0xFFC2185B), onError = Color(0xFFFFFFFF),
-        errorContainer = Color(0xFFFFD6EA), onErrorContainer = Color(0xFF5A0F38)
+        errorContainer = Color(0xFFD6116E), onErrorContainer = Color.White
     ),
     palette = NordlichtLightPalette.copy(
         accentFill = Color(0xFF18E0FF), onAccent = Color(0xFF1A0B33),
         success = Color(0xFF1E7A4C), warning = Color(0xFF7A5200), danger = Color(0xFFC2185B),
         info = Color(0xFF1F5F94), subtle = Color(0xFF5B4F73)
+    ),
+    extras = LookExtras(
+        outlineColor = Color(0xFFCDBDE6), buttonBorder = Color(0xFF6A2BC2),
+        barBrush = SolidColor(Color(0xFFF7F3FC)), barContent = Color(0xFF1E0B36), barTitle = Color(0xFF1E0B36),
+        barRules = listOf(2.dp to Color(0xFFC2185B)),
+        navColor = Color(0xFFF7F3FC), navRule = Color(0xFFCDBDE6), navIndicator = Color(0xFFE5D6FA), navActiveContent = Color(0xFF6A2BC2)
     )
 )
 
@@ -58,12 +78,18 @@ private val NeonNightsDark = StyleLook(
         surfaceContainerHigh = Color(0xFF1E0B36), surfaceContainerHighest = Color(0xFF1E0B36),
         outline = Color(0xFF8A78AD), outlineVariant = Color(0xFF3B1673),
         error = Color(0xFFFF4FA8), onError = Color(0xFF12061F),
-        errorContainer = Color(0xFF5A0F38), onErrorContainer = Color(0xFFFFD6EA)
+        errorContainer = Color(0xFFD6116E), onErrorContainer = Color.White
     ),
     palette = NordlichtDarkPalette.copy(
         accentFill = Color(0xFF18E0FF), onAccent = Color(0xFF12061F),
         success = Color(0xFF4BE38F), warning = Color(0xFFFFC266), danger = Color(0xFFFF4FA8),
         info = Color(0xFF7FC8FF), subtle = Color(0xFFA898C4)
+    ),
+    extras = LookExtras(
+        outlineColor = Color(0xFF3B1673), buttonBorder = Color(0xFF18E0FF), glow = Color(0x7318E0FF),
+        barBrush = SolidColor(Color(0xFF12002B)), barContent = Color(0xFFFFF1F8), barTitle = Color(0xFFFFF1F8),
+        barRules = listOf(2.dp to Color(0xFFFF2E97)),
+        navColor = Color(0xFF12002B), navRule = Color(0xFF3B1673), navIndicator = Color(0xFF3B1673), navActiveContent = Color(0xFF18E0FF)
     )
 )
 
@@ -74,5 +100,12 @@ val NEON_NIGHTS = AppStyle(
     light = NeonNightsLight,
     dark = NeonNightsDark,
     headingFont = RajdhaniHeading,
-    corner = 14.dp
+    corner = 14.dp,
+    // 747: full style-sheet look (Claas 17.12.2026): neon lines, glow on actions and active chips in the dark
+    // look, Rajdhani throughout. Overdue: filled magenta in both looks.
+    spec = StyleSpec(
+        buttonShape = RoundedCornerShape(12.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(14.dp),
+        inputShape = RoundedCornerShape(12.dp), fabShape = StyleShapes.circle, outline = 2.dp,
+        buttonFont = RajdhaniHeading, buttonLetterSpacing = 1.5.sp, bodyFont = RajdhaniBody, filledOverdue = true
+    )
 )

@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -108,8 +110,8 @@ fun BasisdatenScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { newTable = true }) { Text("Neue Preistabelle") }
-                Button(onClick = onOpenProducts, enabled = groups.isNotEmpty()) { Text("Preise unter Artikel & Leistungen eintragen") }
+                OutlinedButton(materialDefaults = true, onClick = { newTable = true }) { Text("Neue Preistabelle") }
+                Button(onClick = onOpenProducts, enabled = groups.isNotEmpty(), materialDefaults = true) { Text("Preise unter Artikel & Leistungen eintragen") }
             }
             Text(
                 "Die Preisliste unter „Artikel & Leistungen“ passt sich automatisch an: neue Einträge erscheinen dort sofort, umbenannte werden umbenannt, gelöschte verschwinden. Bereits eingetragene Preise bleiben erhalten.",

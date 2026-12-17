@@ -12,6 +12,12 @@ import de.chc.rechnung.ui.theme.NordlichtDarkPalette
 import de.chc.rechnung.ui.theme.NordlichtLightColors
 import de.chc.rechnung.ui.theme.NordlichtLightPalette
 import de.chc.rechnung.ui.theme.StyleLook
+import de.chc.rechnung.ui.theme.LookExtras
+import de.chc.rechnung.ui.theme.StyleSpec
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.sp
 
 /*
  * Optional style "Nordlicht Noir" (S1, Claas 17.12.2026; source: brand/styles/, style samples round 2).
@@ -27,6 +33,13 @@ private val IceWhite = Color(0xFFF9F9FB)
 private val Gold = Color(0xFFD4AF37)
 
 /** Cormorant SC Bold instead of Cinzel (style sample): Cinzel is ~23 % wider than the app font and broke phone titles. */
+val JostBody = FontFamily(
+    Font(R.font.jost_regular, FontWeight.Normal),
+    Font(R.font.jost_medium, FontWeight.Medium),
+    Font(R.font.jost_bold, FontWeight.SemiBold),
+    Font(R.font.jost_bold, FontWeight.Bold)
+)
+
 val CormorantHeading = FontFamily(Font(R.font.cormorant_sc_bold, FontWeight.Bold))
 
 private val NoirLight = StyleLook(
@@ -42,12 +55,18 @@ private val NoirLight = StyleLook(
         surfaceContainerHigh = Color.White, surfaceContainerHighest = Color.White,
         outline = Color(0xFF4A525A), outlineVariant = Color(0xFFDCD6C8),
         error = Color(0xFFC1121F), onError = Color.White,
-        errorContainer = Color(0xFFFADBD7), onErrorContainer = Color(0xFF5A1712)
+        errorContainer = Color(0xFF8E1B24), onErrorContainer = Color(0xFFF9F9FB)
     ),
     palette = NordlichtLightPalette.copy(
         accentFill = Gold, onAccent = Tuxedo,
         success = Color(0xFF2B6E45), warning = Color(0xFF7A5A0E), danger = Color(0xFFC1121F),
         info = Color(0xFF1F4F8A), subtle = Color(0xFF5A6068)
+    ),
+    extras = LookExtras(
+        outlineColor = Color(0xFFA08A5C), buttonBorder = Color(0xFFA8862A), cardRing = Color(0xFFDCD6C8),
+        barBrush = SolidColor(Color(0xFF0B0B0C)), barContent = IceWhite, barTitle = Gold,
+        barRules = listOf(1.dp to Gold, 3.dp to Color(0xFF0B0B0C), 1.dp to Color(0xFF8C7853)),
+        navColor = Color.White, navRule = Color(0xFFA08A5C), navIndicator = Color(0xFFEFE3BF)
     )
 )
 
@@ -64,12 +83,18 @@ private val NoirDark = StyleLook(
         surfaceContainerHigh = Color(0xFF15171B), surfaceContainerHighest = Color(0xFF15171B),
         outline = Color(0xFF8C7853), outlineVariant = Color(0xFF2A2E33),
         error = Color(0xFFFF4D4F), onError = Tuxedo,
-        errorContainer = Color(0xFF4A1214), onErrorContainer = Color(0xFFFADBD7)
+        errorContainer = Color(0xFF8E1B24), onErrorContainer = Color(0xFFF9F9FB)
     ),
     palette = NordlichtDarkPalette.copy(
         accentFill = Gold, onAccent = Tuxedo,
         success = Color(0xFF8FC9A2), warning = Color(0xFFF0B860), danger = Color(0xFFFF4D4F),
         info = Color(0xFF7FA6D9), subtle = Color(0xFF9AA0A8)
+    ),
+    extras = LookExtras(
+        outlineColor = Color(0xFF8C7853), buttonBorder = Gold, cardRing = Color(0xFF2E2A20),
+        barBrush = SolidColor(Color(0xFF050505)), barContent = IceWhite, barTitle = Gold,
+        barRules = listOf(1.dp to Gold, 3.dp to Color(0xFF050505), 1.dp to Color(0xFF8C7853)),
+        navColor = Color(0xFF050505), navRule = Color(0xFF8C7853), navIndicator = Color(0xFF2E2714), navActiveContent = Gold
     )
 )
 
@@ -80,5 +105,12 @@ val NORDLICHT_NOIR = AppStyle(
     light = NoirLight,
     dark = NoirDark,
     headingFont = CormorantHeading,
-    corner = 2.dp
+    corner = 2.dp,
+    // 747: full style-sheet look (Claas 17.12.2026): hairline frames, a second ring around cards, engraved capitals
+    // on buttons, a round gold "+" and a black bar with a double gold rule. Inputs get a hairline box (tweak).
+    spec = StyleSpec(
+        buttonShape = RoundedCornerShape(2.dp), chipShape = RoundedCornerShape(2.dp), cardShape = RoundedCornerShape(2.dp),
+        inputShape = RoundedCornerShape(2.dp), fabShape = CircleShape, outline = 1.dp,
+        buttonFont = CormorantHeading, buttonLetterSpacing = 0.8.sp, buttonFontScale = 1.2f, bodyFont = JostBody, filledOverdue = true
+    )
 )
