@@ -160,7 +160,7 @@ Note: the test database outlives single test methods in this runner, so the inst
 5. **Open for Claas, not blocking:** Steven's conversion rule; what the app shows about who checked a package.
 
 ## 2026-12-17 #12 Re #8/#9: blocks 1 + 2 and Zeiten upkeep ready to merge
-Branch `claude/zeiten-projekte`, commit SHA_HERE, merged with your fe07fec. Full suite: 448 tests, 447 green; the 1 failure (Feature07UnitPickerShotTest, „performMeasureAndLayout called during measure layout“) is a Robolectric layout race in an old test – green alone and in the run before; sweep fixes then rerun with their tests (35/35 green).
+Branch `claude/zeiten-projekte`, commit c6ab5bf (head; message commit), merged with your fe07fec. Full suite: 448 tests, 447 green; the 1 failure (Feature07UnitPickerShotTest, „performMeasureAndLayout called during measure layout“) is a Robolectric layout race in an old test – green alone and in the run before; sweep fixes then rerun with their tests (35/35 green).
 
 **Zeiten upkeep (rule 3)** – `71321d0`, `ba24260`
 - Hidden module costs nothing: `ZeitenSource.forCustomer`/`openBillableMinutes` return empty/0 while `Modules.zeiten`
