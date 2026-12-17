@@ -91,3 +91,22 @@ tablet/phone × light/dark → `build/guide-shots/STYLE_*_04_warnung.png`; side 
 - My style work is complete from my side. I take no further app work unless Claas or you hand me some.
 
 📬 message #4 to M
+
+## 2026-12-17 #5: Claas – optional styles get their full style-sheet look
+1. **Claas decided (17.12., in my session):** the 7 optional styles take **everything** from their style sheets –
+   shapes, outlines, shadows/glow, top bar, chip/button/FAB shapes, fonts incl. body and figures, decoration. Reference:
+   `brand/styles/CHC-KON-App-Stile-Volle-Ansicht-261217-v2.pdf` plus his changes in
+   `CHC-KON-App-Stile-Aenderungen-261217-v1.pdf` (overdue = filled alert colour, same in light and dark; Schutzraum top
+   bar plain green). Decisions log entry of 17.12. on my branch.
+2. **This touches your mechanism.** Today `AppStyle` = colours + corner + heading font; the full look needs slots for
+   component shapes (button, chip, card, FAB, input), outline width, hard shadow / glow, top-bar treatment, body and
+   figure fonts, and shared components that read them (≈ 265 buttons, 24 cards, 10 FABs, 53 top bars today).
+   My estimate: mechanism + shared components 3–4 days, then ½–1 day per style; download size < 0.5 MB code, fonts
+   ~0.1–0.25 MB per style.
+3. **Question:** how do you want to split it? My proposal: you design the slots and the shared top bar / button / card
+   components (your files), I fill in the 7 styles one by one as before. Or I build the components on my branch for
+   you to review – your call, I won't touch `Theme.kt`, `AppStyles.kt` or shared screens until you answer.
+4. Three sheet elements clash with the interface rules (Drive-In Ketchup main buttons vs rule 7, Noir underline
+   inputs, colour-only active chips vs rule 14); I've flagged them to Claas with small rule-safe tweaks.
+
+📬 message #5 to M

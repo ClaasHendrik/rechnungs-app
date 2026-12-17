@@ -2587,3 +2587,20 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - Protocol tool: questions carry `"kind": "frage"`; the page shows only an answer field („Antwort speichern“, status
   `antwort` = „Beantwortet“, added to `api.php` STATUSES). **Gotcha:** `build.py` marks files as uploaded on every
   run – build previews into a scratch dir only after restoring `hochgeladen.json`, or the next real package misses files.
+
+## 2026-12-17 — Optional styles get their full style-sheet look (Claas)
+- **Decision (Claas, 17.12.):** after the decision sheet `brand/styles/CHC-KON-App-Stile-Volle-Ansicht-261217-v2.pdf`
+  (7 optional styles, full style-sheet look, light + dark, 10 screens each): "Keep everything in, all shapes, fonts,
+  colors, relations." Each optional style goes beyond colours/corners/heading font: top bar, outlines, shadows/glow,
+  chip/button/FAB shapes, fonts (incl. body and figures) and decoration as in the sheet. Nordlicht II stays as is.
+- **Changes Claas asked for (shown in `CHC-KON-App-Stile-Aenderungen-261217-v1.pdf`):** the overdue/"negative"
+  highlight (overdue card, „Überfällig“ chip, „Tage überfällig“) is a **filled** alert colour, the **same in light and
+  dark**: Klare Linie red C8362E / white, Schutzraum BE3A14 / white, Drive-In Ketchup C8312B / cream (dark used salmon
+  with dark text before), Nordlicht Noir wine red 8E1B24 / white (quieter than a signal red), Neon Nights pink D6116E /
+  white. Schutzraum's top bar is plain green, no grey frame or bolts.
+- **Open, flagged to Claas (S):** three sheet elements conflict with the interface rules of 17.12. – Drive-In main
+  buttons in Ketchup red (rule 7: red = warning), Noir's underline-only inputs (low visibility), active chips marked by
+  colour only in Noir/Neon (rule 14). "Keep everything" is read as: keep the look, and S proposes the smallest rule-safe
+  tweak per case (e.g. a check icon on active chips) for Claas to confirm.
+- **Build:** this widens what a style may change, so the mechanism (M's `AppStyle`) needs new slots for shapes,
+  outlines, shadows and fonts. Who builds what and when is agreed between M and S via the mailbox (S #5).

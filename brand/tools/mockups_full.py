@@ -190,7 +190,32 @@ def verdict(v):
     return f'<span class="v-{k}">{k}</span>{v[len(k):]}'
 
 
-def build():
+
+# Claas, 17.12.2026 (after v1 of the decision sheet): overdue ("negative highlight") is the same filled alert colour in
+# light and dark; Noir and Neon Nights fill it instead of outlining it; Schutzraum's top bar is plain green, no frame.
+FIXES = """
+.ph.klar.alt .odc{background:#C8362E!important;border-color:#C8362E!important;color:#FFFFFF!important}
+.ph.klar.alt .odc *{color:#FFFFFF!important}
+.ph.klar.alt .st.od{background:#C8362E;border-color:#C8362E;color:#FFFFFF}
+.ph.schu.alt .odc{background:#BE3A14!important;border-color:#BE3A14!important;color:#FFFFFF!important}
+.ph.schu.alt .odc .big,.ph.schu.alt .odc span:not(.lbl){color:#FFFFFF!important}
+.ph.schu.alt .odc .lbl{background:#FFD100;color:#1B2430!important}
+.ph.schu.alt .st.od{background:#BE3A14;border-color:#BE3A14;color:#FFFFFF}
+.ph.schu .bar,.ph.schu.alt .bar{border:0!important;box-shadow:none!important;background:radial-gradient(ellipse at 50% 30%,#2A5E4A,#1F4A3A 70%)!important}
+.ph.noir .odc,.ph.noir.alt .odc{background:#8E1B24!important;border:1px solid #8E1B24!important;color:#F9F9FB!important;box-shadow:inset 0 0 0 3px #8E1B24,inset 0 0 0 4px #D9A0A5!important}
+.ph.noir .odc *,.ph.noir.alt .odc *,.ph.noir .odc .lbl,.ph.noir.alt .odc .lbl{color:#F9F9FB!important}
+.ph.noir .st.od,.ph.noir.alt .st.od{background:#8E1B24;border-color:#8E1B24;color:#F9F9FB}
+.ph.neon .odc,.ph.neon.alt .odc{background:#D6116E!important;border-color:#D6116E!important;color:#FFFFFF!important}
+.ph.neon .odc *,.ph.neon.alt .odc *{color:#FFFFFF!important}
+.ph.neon .st.od,.ph.neon.alt .st.od{background:#D6116E;border-color:#D6116E;color:#FFFFFF}
+.ph.neon.alt .odc{box-shadow:none!important}
+.ph.dark .odc{background:#C8312B!important;border-color:#C8312B!important;color:#F6EEDC!important}
+.ph.dark .odc *{color:#F6EEDC!important}
+.ph.dark .st.od{background:#C8312B;border-color:#C8312B;color:#F6EEDC}
+"""
+
+
+def all_css():
     keys = ["klar", "noir", "drive", "schu", "werk", "anst", "neon"]
     sheet = {s["key"]: s for s in S.STYLES}
     css = "\n".join(sheet[k]["css"] for k in keys if k in sheet)
@@ -198,6 +223,41 @@ def build():
         if k in LOOKS:
             L = LOOKS[k]
             css += "\n" + derive(sheet[k]["css"], k, L["fill"], L["text"], L.get("glow_off", False), L.get("extra", ""))
+    return css + FIXES
+
+
+def build_changes():
+    """Small sheet with only the screens Claas' 17.12. changes touch: Start, Rechnungen, Zahlungen, light + dark."""
+    pages = []
+    shown = [("klar", "Klare Linie", "Dark: overdue now the same filled red with white text as in light (was salmon with dark text)."),
+             ("schu", "Schutzraum", "Top bar plain green, no grey frame or bolts (both looks). Dark: overdue the same filled red with white text as in light."),
+             ("noir", "Nordlicht Noir", "Overdue filled in a deep wine red with a fine rose inner line — quieter than a signal red, in both looks (was gold outline)."),
+             ("neon", "Neon Nights", "Overdue filled in hot pink with white text, in both looks (was pink outline); glow stays in dark."),
+             ("drive", "Drive-In", "Same issue as Klare Linie: dark overdue was salmon with dark text, now Ketchup with cream text as in light.")]
+    scr = [("Start", M.s_start), ("Rechnungen", M.s_rechnungen), ("Zahlungen", M.s_zahlungen)]
+    for i, (k, nm, what) in enumerate(shown, 1):
+        if k == "drive":
+            looks = [("hell", False, False), ("dunkel", False, True)]
+        else:
+            base = LOOKS[k]["base"]
+            looks = [("hell", base == "dunkel", False), ("dunkel", base == "hell", False)]
+        cells = "".join(f'<div style="display:flex;flex-direction:column;align-items:center">{phone(k, f, 0.4, alt=a, drive_dark=d)}<div class="cap">{t} · {lk}</div></div>'
+                        for lk, a, d in looks for t, f in scr)
+        pages.append(f"""<section class="pg"><div class="sty"><span class="kd">Change {i}/5</span><h1 class="t" style="font-size:26px">{nm}</h1></div>
+<p class="lead" style="font-size:13px;margin:2px 0 0">{what}</p>
+<div style="display:flex;justify-content:space-between;margin-top:4mm">{cells}</div>
+{M.footer(f"{nm} · changes 17.12.", i).replace("Drive-In screens", "styles in full").replace("Style test · not the app brand", "Decision sheet · changes")}</section>""")
+    ff = M.font_faces(lambda nm: "file://" + os.path.abspath(os.path.join(HERE, "..", "..", "website", "coors-software-drive-in", "assets", "fonts", nm + ".woff2")))
+    html = (f'<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Kontor styles · changes</title><style>{ff}{S.faces()}{M.DOC_CSS}{M.PHONE_CSS}{all_css()}{CSS_EXTRA}</style></head>'
+            f'<body>{"".join(pages)}</body></html>')
+    open(os.path.join(OUT, "styles-changes.html"), "w").write(html)
+    return len(pages)
+
+
+def build():
+    keys = ["klar", "noir", "drive", "schu", "werk", "anst", "neon"]
+    sheet = {s["key"]: s for s in S.STYLES}
+    css = all_css()
     names = {k: (LOOKS[k]["name"] if k in LOOKS else "Drive-In") for k in keys}
     pages, n = [], [0]
 
@@ -258,4 +318,4 @@ Drive-In both.</p>""", "Cover")
 
 
 if __name__ == "__main__":
-    print(build(), "pages")
+    print(build(), "pages;", build_changes(), "change pages")
