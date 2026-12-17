@@ -2375,3 +2375,11 @@ Claas wants these in the app at roll-out (end of March 2027), in addition to eve
 
 **Effect on the timeline:** together with Play Billing this is clearly more than the 4 weeks to the feature freeze on
 29.01.2027 in the roll-out timeline. Claas decides how to fit it (scope, parallel sessions, or dates).
+
+## 2026-12-17 — Parallel sprint until Sunday 20.12. (Claas)
+
+Claas can run parallel sessions until Sunday 20.12.2026. Plan, owners, merge order and collision rules:
+**`docs/sprint/sprint-2026-12-17-20.md`** — every session reads it first. In short: A billing base (main session),
+B package mechanism + neutral/Handwerk/Brennholz (package session), C style setting with 5 styles (style session),
+D Z7 + first-start flow (Zeiten session). Only the main session assigns build numbers; schema 36 is reserved for B;
+the main session merges in the order D (Z7) → C → B → D (onboarding) → A.
