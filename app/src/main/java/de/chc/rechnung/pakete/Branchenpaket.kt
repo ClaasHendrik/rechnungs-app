@@ -15,7 +15,7 @@ import de.chc.rechnung.data.TaxRateType
 data class Branchenpaket(
     /** Stable id, e.g. "de.coors.kontor.paket.handwerk". Stored in [PaketInstallation]; never change it. */
     val id: String,
-    /** Name shown in the choice, e.g. „Handwerk (Elektro, Maler & Co.)“. */
+    /** Name shown in the choice, e.g. „Handwerk & Bau“. */
     val name: String,
     /** One sentence under the name. */
     val shortText: String,

@@ -28,8 +28,9 @@ abstract class Guide736Base : GuideHarness() {
     private fun n(name: String) = if (phone) "phone__$name" else name
 
     private fun openOptions() {
-        goTo("Optionen")
-        waitForText("Betrieb")
+        // 743: Zeiten & Projekte sits under Verkauf (menu B)
+        goTo("Verkauf")
+        waitForText("Rechnungen")
     }
 
     private fun seed() = runBlocking {
@@ -67,7 +68,6 @@ abstract class Guide736Base : GuideHarness() {
         seedBase(); seed()
         startApp()
         openOptions()
-        tap(text("App"))
         scrollTo(text("Zeiten & Projekte"))
         shot(n("N736_01_optionen"), 1, text("Zeiten & Projekte"))
         tap(text("Zeiten & Projekte"))

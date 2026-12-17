@@ -204,7 +204,7 @@ private fun PlanFields(form: PlanForm, startLabel: String = "Erster Zeitraum", o
                 append("Fällig " + de.chc.rechnung.domain.DueDates.describe(form.dueRule, form.dueDay, form.dueWeekday, form.termDays) + ".")
                 if (form.dueRule != DueRule.PAYMENT_TERM) {
                     append(" Fällt der Tag auf ein Wochenende oder einen Feiertag, gilt der nächste Werktag")
-                    append(if (cal.state.isBlank()) " (Feiertage: nur bundesweite – Bundesland in den Optionen wählen)." else " (${de.chc.rechnung.domain.Holidays.STATES[cal.state]}).")
+                    append(if (cal.state.isBlank()) " (Feiertage: nur bundesweite – Bundesland in den Einstellungen wählen)." else " (${de.chc.rechnung.domain.Holidays.STATES[cal.state]}).")
                 }
                 nextPeriod?.let { (s, e) ->
                     val due = de.chc.rechnung.domain.DueDates.dueDate(form.dueRule, form.dueDay, form.dueWeekday, form.termDays, e, maxOf(e, LocalDate.now()), cal)
@@ -485,7 +485,7 @@ fun RecurringEditScreen(planId: Long, onBack: () -> Unit) {
             )
             OutlinedTextField(
                 value = intro, onValueChange = { intro = it },
-                label = { Text("Einleitungstext (leer = Standard aus den Optionen)") },
+                label = { Text("Einleitungstext (leer = Standard aus den Einstellungen)") },
                 modifier = Modifier.fillMaxWidth(), minLines = 2
             )
             Text("Zum Beispiel „Reinigung im {Monat} laut Vertrag:“. " + de.chc.rechnung.domain.TextPlaceholders.HELP, style = MaterialTheme.typography.bodySmall)

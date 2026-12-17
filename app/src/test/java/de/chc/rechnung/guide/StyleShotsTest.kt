@@ -65,7 +65,7 @@ class StyleBigTextPhoneTest : GuideHarness() {
         startApp()
         waitForText("To Do")
         shot("S5_gross150_phone_01_home")
-        tap(compose.onAllNodes(hasText("Rechnungen") and androidx.compose.ui.test.isSelectable())[0])
+        goTo("Rechnungen")
         waitFor(hasText("-001", substring = true) and hasClickAction())
         shot("S5_gross150_phone_02_liste")
         tap(compose.onAllNodes(hasText("-001", substring = true) and hasClickAction())[0])

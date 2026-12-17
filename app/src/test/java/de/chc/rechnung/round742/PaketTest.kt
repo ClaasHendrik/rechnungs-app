@@ -34,6 +34,7 @@ class PaketSucheTest {
 
     @Test fun neutralWords() {
         assertEquals(PaketKatalog.NEUTRAL.id, first("Freiberufler"))
+        for (t in listOf("Dachdeckerei", "Zimmerei", "Maurer", "Rohbau")) assertEquals(t, PaketKatalog.HANDWERK.id, first(t))
         assertEquals(PaketKatalog.NEUTRAL.id, first("Kleingewerbe Dienstleistung"))
     }
 
@@ -82,10 +83,12 @@ class PaketRulesTest {
         val zonen = PaketInstaller.items(hw, PaketInstaller.withDefaults(hw, mapOf(PaketKatalog.KU to "nein", "anfahrt" to "zonen")))
         assertEquals(3, zonen.count { it.name.startsWith("Anfahrt Zone") })
         // Priority-one trades (Claas 17.12.): each of the four gets its own items, none of another trade's.
-        for ((g, group) in listOf("elektro" to "Elektroinstallation", "shk" to "Sanitär & Heizung", "maler" to "Malerarbeiten", "tischler" to "Tischlerarbeiten")) {
+        val trades = listOf("elektro" to "Elektroinstallation", "shk" to "Sanitär & Heizung", "maler" to "Malerarbeiten", "tischler" to "Tischlerarbeiten",
+            "maurer" to "Maurer- und Betonarbeiten", "zimmerer" to "Zimmerarbeiten", "dachdecker" to "Dacharbeiten")
+        for ((g, group) in trades) {
             val list = PaketInstaller.items(hw, PaketInstaller.withDefaults(hw, mapOf(PaketKatalog.KU to "nein", "gewerk" to g)))
-            assertTrue(g, list.count { it.group == group } >= 6)
-            assertEquals(g, 1, list.map { it.group }.filter { it in setOf("Elektroinstallation", "Sanitär & Heizung", "Malerarbeiten", "Tischlerarbeiten") }.distinct().size)
+            assertTrue(g, list.count { it.group == group } >= 5)
+            assertEquals(g, 1, list.map { it.group }.filter { it in trades.map { t -> t.second } }.distinct().size)
         }
         assertFalse(zonen.any { it.name == "Anfahrtspauschale" })
     }

@@ -31,8 +31,9 @@ abstract class Guide737Base : GuideHarness() {
     private fun n(name: String) = if (phone) "phone__$name" else name
 
     private fun openOptions() {
-        goTo("Optionen")
-        waitForText("Betrieb")
+        // 743: Zeiten & Projekte sits under Verkauf (menu B)
+        goTo("Verkauf")
+        waitForText("Rechnungen")
     }
 
     private fun seed() = runBlocking {
@@ -90,7 +91,6 @@ abstract class Guide737Base : GuideHarness() {
         compose.waitForIdle()
         restartApp()
         openOptions()
-        tap(text("App"))
         scrollTo(text("Zeiten & Projekte"))
         tap(text("Zeiten & Projekte"))
         waitForText("Alle ansehen ›")

@@ -18,9 +18,7 @@ class R091EmpfangTest : GuideHarness() {
             ReceivedInvoices.add(app, bytes, "TEST-RE-4711.xml")
         }
         startApp()
-        goTo("Optionen"); waitForText("Betrieb")
-        tap(compose.onAllNodes(androidx.compose.ui.test.hasText("App") and androidx.compose.ui.test.isSelectable())[0]); waitForText("Startseite")
-        scrollTo(text("Empfangene E-Rechnungen"))
+        goTo("Geld"); waitForText("Empfangene E-Rechnungen") // 743: Geld › Empfangene E-Rechnungen
         shot("R91_01_optionen_empfang", 1, text("Empfangene E-Rechnungen"))
         tap(text("Empfangene E-Rechnungen"))
         waitForText("TEST Sägewerk Beispiel GmbH")
@@ -44,9 +42,7 @@ class R092ProtokollTest : GuideHarness() {
             ReceivedInvoices.add(app, javaClass.classLoader!!.getResourceAsStream("einvoice/ubl-xrechnung-sample.xml")!!.readBytes(), "TEST-RE-4711.xml")
         }
         startApp()
-        goTo("Optionen"); waitForText("Betrieb")
-        tap(compose.onAllNodes(androidx.compose.ui.test.hasText("App") and androidx.compose.ui.test.isSelectable())[0]); waitForText("Startseite")
-        scrollTo(text("Datensicherung")); tap(text("Datensicherung"))
+        goTo("Datensicherung")
         waitForText("Export-Protokoll (für Notfälle)")
         scrollTo(text("Export-Protokoll (für Notfälle)"))
         shot("R92_01_link", 1, text("Export-Protokoll (für Notfälle)"))

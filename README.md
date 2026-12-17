@@ -7,6 +7,22 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.27 (17.12.2026, Build 743) — Neue Menüleiste
+
+- **Fünf Bereiche:** unten (Telefon) bzw. links (Tablet) stehen jetzt immer „Start“, „Verkauf“, „Kunden“, „Geld“ und
+  „Betrieb“. „Mehr“ und „Optionen“ gibt es nicht mehr.
+  - **Verkauf:** Angebote, Aufträge & Lieferungen, Rechnungen, Wiederkehrende Rechnungen.
+  - **Geld:** Offene Posten & Zahlungen, Mahnungen, Belege & Ausgaben, Empfangene E-Rechnungen, Export für Steuerberater.
+  - **Betrieb:** Einstellungen (Firmendaten & Steuer, Branchenpaket, Nummernformate, Darstellung), Artikel & Leistungen,
+    Vordrucke & Texte, Datensicherung, DATEV, Kontor am PC, Kontakte, Rechtliches.
+- **Zweimal tippen:** ein Bereich zeigt die zuletzt geöffnete Seite; nochmal tippen führt zur Übersicht des Bereichs.
+  Jede Unterseite hat oben links einen Pfeil zurück.
+- **Deutliche Warnung:** vor dem Stornieren einer Rechnung oder Zahlung erscheint eine rote Warnung „Das lässt sich
+  nicht rückgängig machen.“
+- **„Zum Prüfen“ statt „Entwurf“:** Rechnungen ohne Nummer (z. B. von wiederkehrenden Rechnungen) stehen oben in der
+  Liste und auf der Startseite unter „Rechnungen zum Prüfen“. Der Filter „Entwürfe“ entfällt.
+- **Wiederkehrend einrichten** öffnet jetzt eine eigene Seite statt eines Fensters.
+
 ## Neu in 0.9.26 (17.12.2026, Build 742) — Branchenpaket und Hell/Dunkel
 
 - **Branchenpaket:** unter Optionen → App → „Branchenpaket“ geben Sie Ihren Beruf ein (z. B. „Malermeister“); die App

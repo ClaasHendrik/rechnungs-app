@@ -91,7 +91,7 @@ object HandoverCheck {
         val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings)
         for (n in datev.notes) out += Finding(
             if (n.level == DatevExport.Level.WARNING) Level.WARNING else Level.INFO,
-            if (!datevSettings.isConfigured) "DATEV-Datei wird nicht erstellt: Berater- und Mandantennummer fehlen (Optionen → DATEV). Die übrigen Listen sind trotzdem dabei." else n.text,
+            if (!datevSettings.isConfigured) "DATEV-Datei wird nicht erstellt: Berater- und Mandantennummer fehlen (Betrieb → DATEV-Einstellungen). Die übrigen Listen sind trotzdem dabei." else n.text,
             invoiceId = n.invoiceId, aboutDatev = n.invoiceId == null
         )
 

@@ -25,7 +25,7 @@ object PaketKatalog {
         text = "Sind Sie Kleinunternehmer nach § 19 UStG?",
         options = listOf(SetupFrage.Option("ja", "Ja – ich berechne keine Umsatzsteuer"), SetupFrage.Option("nein", "Nein – ich berechne Umsatzsteuer")),
         default = null,
-        help = "Wenn Sie unsicher sind, fragen Sie Ihren Steuerberater. Sie können das später unter Optionen ändern."
+        help = "Wenn Sie unsicher sind, fragen Sie Ihren Steuerberater. Sie können das später unter Einstellungen ändern."
     )
 
     val NEUTRAL = Branchenpaket(
@@ -64,22 +64,25 @@ object PaketKatalog {
 
     val HANDWERK = Branchenpaket(
         id = "de.coors.kontor.paket.handwerk",
-        name = "Handwerk (Elektro, Maler & Co.)",
-        shortText = "Für Handwerksbetriebe: Angebot, Rechnung, Abschläge, Arbeitskosten für Privatkunden und § 13b.",
+        name = "Handwerk & Bau",
+        shortText = "Für Ausbau- und Bauhandwerk: Angebot, Aufmaß, Abschläge, Arbeitskosten für Privatkunden und § 13b.",
         version = "1.0.0",
         rechtsstand = null,
         keywords = listOf("handwerk", "handwerker", "handwerksbetrieb", "meisterbetrieb", "elektro", "elektriker", "elektroinstallateur",
             "elektroinstallation", "elektrotechnik", "maler", "lackierer", "anstreicher", "malerbetrieb", "tapezierer", "sanitär", "sanitaer",
             "heizung", "installateur", "klempner", "shk", "gas wasser", "tischler", "schreiner", "möbelbau", "fliesen", "fliesenleger",
             "bodenleger", "trockenbau", "trockenbauer", "maurer", "bau", "baustelle", "renovierung", "sanierung", "ausbau", "montage",
-            "photovoltaik", "solar", "dachdecker", "zimmerer", "glaser", "raumausstatter"),
+            "photovoltaik", "solar", "dachdecker", "dach", "zimmerer", "zimmerei", "holzbau", "glaser", "raumausstatter", "betonbauer", "beton",
+            "rohbau", "hochbau", "bauunternehmen", "bauunternehmer", "gerüstbau", "straßenbau", "estrich", "abbruch"),
         questions = listOf(
             kuQuestion,
             SetupFrage(GEWERK, "Welches Gewerk?", listOf(
                 SetupFrage.Option("elektro", "Elektro"), SetupFrage.Option("shk", "Sanitär / Heizung"),
                 SetupFrage.Option("maler", "Maler & Lackierer"), SetupFrage.Option("tischler", "Tischler / Schreiner"),
-                SetupFrage.Option("fliesen", "Fliesen"), SetupFrage.Option("anderes", "Anderes Gewerk")
-            ), default = "anderes", help = "Für Elektro, Sanitär/Heizung, Maler und Tischler legt das Paket typische Artikel an. Für Fliesen und andere Gewerke folgen die Listen mit einem Update."),
+                SetupFrage.Option("fliesen", "Fliesen"), SetupFrage.Option("maurer", "Maurer & Beton"),
+                SetupFrage.Option("zimmerer", "Zimmerer"), SetupFrage.Option("dachdecker", "Dachdecker"),
+                SetupFrage.Option("anderes", "Anderes Gewerk")
+            ), default = "anderes", help = "Für die genannten Gewerke außer Fliesen legt das Paket typische Artikel an. Für Fliesen und andere Gewerke folgen die Listen mit einem Update."),
             SetupFrage(SUB, "Arbeiten Sie als Subunternehmer für andere Baufirmen?", listOf(
                 SetupFrage.Option("nein", "Nein"), SetupFrage.Option("ja", "Ja")
             ), default = "nein", help = "Dann schuldet oft der Auftraggeber die Umsatzsteuer (§ 13b UStG). Den Steuersatz „Reverse Charge“ wählen Sie je Rechnung.",
@@ -92,7 +95,7 @@ object PaketKatalog {
             ), default = "pauschal"),
             formQuestion
         ),
-        units = listOf("Stunde", "Stück", "m", "m²", "pauschal", "Tag"),
+        units = listOf("Stunde", "Stück", "m", "m²", "m³", "t", "pauschal", "Tag"),
         catalogGroups = listOf("Arbeitszeit", "Material", "Anfahrt", "Entsorgung", "Fremdleistung"),
         items = listOf(
             // All trades (part 4). Labour rates come from the price table (part 3, provisional): one entry per role for now.
@@ -140,6 +143,28 @@ object PaketKatalog {
             PaketArtikel("Dielen / Parkett verlegen", "m²", "Tischlerarbeiten", showIf = gewerk("tischler")),
             PaketArtikel("Einbauschrank nach Maß", "pauschal", "Tischlerarbeiten", showIf = gewerk("tischler")),
             PaketArtikel("Möbel nach Maß", "pauschal", "Tischlerarbeiten", showIf = gewerk("tischler")),
+            // Bau (Claas 17.12.: package widened to „Handwerk & Bau“); draft lists, to be reviewed by someone from each trade.
+            PaketArtikel("Gerüst stellen und vorhalten", "m²", "Baustelle", showIf = gewerk("maurer", "zimmerer", "dachdecker")),
+            PaketArtikel("Container stellen", "Stück", "Entsorgung", showIf = gewerk("maurer", "zimmerer", "dachdecker")),
+            PaketArtikel("Bauschutt entsorgen", "t", "Entsorgung", showIf = gewerk("maurer", "dachdecker")),
+            PaketArtikel("Mauerwerk erstellen", "m²", "Maurer- und Betonarbeiten", showIf = gewerk("maurer")),
+            PaketArtikel("Fundament herstellen", "m³", "Maurer- und Betonarbeiten", showIf = gewerk("maurer")),
+            PaketArtikel("Beton einbringen", "m³", "Maurer- und Betonarbeiten", showIf = gewerk("maurer")),
+            PaketArtikel("Wanddurchbruch herstellen", "Stück", "Maurer- und Betonarbeiten", showIf = gewerk("maurer")),
+            PaketArtikel("Innenputz aufbringen", "m²", "Maurer- und Betonarbeiten", showIf = gewerk("maurer")),
+            PaketArtikel("Abbrucharbeiten", "Stunde", "Maurer- und Betonarbeiten", showIf = gewerk("maurer")),
+            PaketArtikel("Dachstuhl erstellen", "m²", "Zimmerarbeiten", showIf = gewerk("zimmerer")),
+            PaketArtikel("Holzbalken einbauen", "m", "Zimmerarbeiten", showIf = gewerk("zimmerer")),
+            PaketArtikel("Holzrahmenwand erstellen", "m²", "Zimmerarbeiten", showIf = gewerk("zimmerer")),
+            PaketArtikel("Dämmung einbauen", "m²", "Zimmerarbeiten", showIf = gewerk("zimmerer")),
+            PaketArtikel("Carport errichten", "pauschal", "Zimmerarbeiten", showIf = gewerk("zimmerer")),
+            PaketArtikel("Kranstunde", "Stunde", "Zimmerarbeiten", showIf = gewerk("zimmerer")),
+            PaketArtikel("Dach eindecken", "m²", "Dacharbeiten", showIf = gewerk("dachdecker")),
+            PaketArtikel("Dachrinne montieren", "m", "Dacharbeiten", showIf = gewerk("dachdecker")),
+            PaketArtikel("Fallrohr montieren", "m", "Dacharbeiten", showIf = gewerk("dachdecker")),
+            PaketArtikel("Dachfenster einbauen", "Stück", "Dacharbeiten", showIf = gewerk("dachdecker")),
+            PaketArtikel("Dachreparatur", "pauschal", "Dacharbeiten", showIf = gewerk("dachdecker")),
+            PaketArtikel("Dach dämmen", "m²", "Dacharbeiten", showIf = gewerk("dachdecker")),
             // Maler & Lackierer
             PaketArtikel("Wand streichen", "m²", "Malerarbeiten", practicePrice = 9.5, showIf = gewerk("maler")),
             PaketArtikel("Decke streichen", "m²", "Malerarbeiten", practicePrice = 11.0, showIf = gewerk("maler")),

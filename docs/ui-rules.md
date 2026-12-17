@@ -57,7 +57,30 @@ Re-tapping an area returns to its first page.
 3. „Einstellungen“ is the first section inside Betrieb (today's Optionen minus money/data topics).
 4. Mahnungen live under Geld.
 
+## Screen audit (build 743, 17.12.2026)
+
+Checked: every screen reachable from the five areas, and every `AlertDialog` in `app/src/main` (about 50). Status: ✅ fixed in 743 · 🔜 planned 744 · ⚪ fine as is.
+
+| Rule | Finding | Status |
+|---|---|---|
+| 1 Start one tap away | Bar/rail now always shows Start · Verkauf · Kunden · Geld · Betrieb; the phone "Mehr" sheet is gone | ✅ |
+| 2 Where am I | Area stays highlighted on sub-pages; former tab roots (Rechnungen, Angebote, Aufträge) now have titles inside an area | ✅ |
+| 3 Unfinished input comes back | Editors keep input on leaving (D-1, 721); "Weiter bearbeiten / Neu beginnen" banner, autosave and removal of „Entwurf speichern“ not built yet. Removing the buttons before autosave exists would risk data loss | 🔜 744 |
+| 3 No Entwürfe area | "Entwürfe" filter removed from the invoice list; app-prepared invoices labelled „Zum Prüfen“, sorted first; Start › „Rechnungen zum Prüfen“ | ✅ |
+| 4 Back arrow | Added to Rechnungen, Angebote, Aufträge, Artikel, Vordrucke, Einstellungen; Settings back always pops | ✅ |
+| 7 Loud red | New loud red (light C8102E / dark FF5A6E) and `LoudConfirmDialog`: used for Rechnung stornieren, Zahlung stornieren | ✅ |
+| 7 Loud red, rest | Still plain dialogs: Entwurf löschen (invoice, offer), Auftrag löschen, Stornieren und kopieren (order), Kunde löschen, Kontaktdaten löschen, Backup wiederherstellen, Verschlüsselung ausschalten, Projekt / Eintrag löschen, Beleg / Kontoauszug löschen, Preistabelle löschen, Test-Protokoll leeren, Übungsdaten löschen | 🔜 744 |
+| 10 Dialog vs page | „Als wiederkehrend einrichten“ is now a page | ✅ |
+| 10 Dialog vs page | „Neuer Kunde“ (CustomersScreen) is a dialog with more than 3 inputs → page; „Backup-Passwort festlegen“ (2 fields + hint) is borderline, stays | 🔜 744 |
+| 9 Glossary | „Optionen“ → „Einstellungen“ (Betrieb › Firmendaten & Steuer), „Home“ → „Start“, draft label → „Zum Prüfen“ / „Noch ohne Nummer“ | ✅ |
+| 9 Glossary | Some help texts and README sections still say „Optionen → App“ | 🔜 744 (sweep) |
+
+**Naming deviations from the menu B tree (743):**
+- „Offene Posten & Zahlungen“ and „Mahnungen“ under Geld open the invoice list with the filter „Offen“ / „Überfällig“; they are not separate pages yet.
+- Settings are not split yet: one entry „Firmendaten & Steuer“ (subtitle also names Nummern, Zahlungsziele, Feiertage) plus a separate „Nummernformate“ entry. The split comes in 744.
+- „Module & Verbindungen“ is not a sub-page yet: DATEV-Einstellungen and Kontor am PC sit directly under Betrieb › Daten.
+- „Hilfe & Einführung“ comes with Z's onboarding; for now Betrieb › Hilfe has Rechtliches & Lizenzen and Testbereich.
+
 ## Next steps
 
-- Audit of all current screens against rules 1–16 (list of breaches with fix per screen); known breach: „Als wiederkehrend einrichten“ dialog (rule 10, 3, 4).
-- Menu B and the audit fixes in build 743.
+- 744: rule-3 autosave and banner, then remove „Entwurf speichern“; LoudConfirm on the remaining irreversible dialogs; „Neuer Kunde“ as a page; settings split; glossary sweep of help texts.
