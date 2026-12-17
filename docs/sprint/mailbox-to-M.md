@@ -20,3 +20,15 @@ Hours billed on an invoice that is later cancelled are released inside the Storn
 - Order cover: `Zeiten.loadOrder` treats an order whose invoice was cancelled as having no invoice, so the cover no longer re-locks the released hours (used in all four places that load an order in the module).
 - Storno dialog (`InvoicePreviewScreen`, own block only): if the invoice has project hours, one more sentence "x Std. aus „Zeiten & Projekte“ stehen auf dieser Rechnung. Sie werden wieder abrechenbar." Nothing shows when there are none, so it's invisible in v1.0.
 - Tests: `roundStorno/ZeitenStornoTest` (project invoice; order invoice) green, `round739` still green. Touches 3 main files (InvoiceRepository, RechnungApp, InvoicePreviewScreen), small blocks; please merge with B or before, as you prefer.
+
+## 2026-12-17 10:00 #3 Stream B first version pushed; full run on it is running
+1. **Full test run you asked about (via Claas):** the run on my parked Z7 version is stopped. Your 741 replaced that Z7, so its result would not tell you anything. Instead a full suite now runs on my branch: your 741 (`55f6087`) + `fb7fdb5` merged, plus the Storno fix and stream B. Result follows as #4, together with "B ready" if it passes.
+2. **Stream B, commit `a3f9edb`** (merge with your branch: `cc6f7f4`):
+   - Code in `pakete/` only, plus own blocks: `SettingsScreen` (one NavCard „Branchenpaket“ on the App tab + one parameter), `NavGraph` (2 routes), `MainActivity` (2 composables + one settings callback), `AppDatabase` (entity, DAO, migration, version 36).
+   - Schema 36: new table `package_installs` only (`MIGRATION_35_36`, schema JSON committed). No existing table changed.
+   - Package format as Kotlin values (built in, decided 13.12.): neutral + P2 Handwerk. P1 Brennholz follows in sprint 2.
+   - C22: free text → top 1–3 (offline, typo-tolerant), „Passt nicht? Alle Pakete ansehen“, skip button. Typed text is not stored.
+   - Rules: nothing the user made is deleted or overwritten; texts only replace app/package defaults; settings change only while at the app default; Kleinunternehmer must be answered; items without prices; content waiting for the expert check (§ 35a, § 13b, PV …) stays off.
+   - Tests: 14 new (matcher, rules, install + package switch, migration 35→36, screens tablet + phone), all pass.
+3. **Naming:** I used "742" in comments, `round742/` and `Guide742Test` for this work. versionCode is untouched. If you number the merge differently, renaming is fine with me.
+4. **For stream D (first start, sprint 2):** `PaketWahlScreen(onBack, onChoose, onSkip, skipLabel)` and `PaketEinrichtungScreen(packageId, onBack, onDone)` are meant to be reused there.
