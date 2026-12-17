@@ -1,13 +1,13 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "747",
- "app": "0.9.29",
+ "build": "748",
+ "app": "0.9.32",
  "cases": [
   {
    "id": "info-start",
    "title": "Vor dem Start",
    "section": "Hinweise",
-   "html": "<p>Willkommen beim Testprotokoll für <b>Kontor</b>. Diese Seite gehört zu Ihrem persönlichen Link – bitte nicht weitergeben.</p>\n<h3>Installation</h3><ol>\n<li>Die APK-Datei von Claas (<b>Version 0.9.25, Build 741</b>) aufs Gerät laden und öffnen. Einmalig erlauben, dass der Browser bzw. die Dateien-App Apps installieren darf (kein Entwicklermodus nötig).</li>\n<li>Ist schon eine Testversion installiert: die neue <b>darüber</b> installieren, <b>nicht</b> deinstallieren (das löscht alle Daten).</li>\n<li>Android 8.0 oder neuer.</li></ol>\n<h3>Nur mit Testdaten arbeiten</h3>\n<p>Bitte für alle Tests Kunden anlegen, deren Name mit <b>„TEST“</b> beginnt (z. B. „TEST Maria Beispiel“). Diese Version ist noch kein fertiges Produkt.</p>\n<h3>So funktioniert dieses Protokoll</h3><ul>\n<li>Links (auf dem Telefon über „Testfälle“) stehen alle Testfälle. Der Punkt davor zeigt Ihr Ergebnis für den aktuellen Build: grün = bestanden, gelb = teilweise, rot = nicht bestanden, grau = nicht getestet.</li>\n<li>Unter jedem Testfall wählen Sie ein Ergebnis, schreiben bei Bedarf eine Notiz und tippen „Speichern“. Sie können jederzeit unterbrechen und später weitermachen.</li>\n<li>Kommt eine neue App-Version, wird dieses Protokoll ergänzt. Ihre bisherigen Einträge bleiben erhalten; Sie sehen sie unter jedem Testfall.</li>\n<li>Testfälle, die nicht mehr gelten, stehen unten unter „Nicht mehr aktiv“. Die Nummern ändern sich nie.</li>\n<li>Sie müssen nicht alles testen. Lieber wenige Testfälle gründlich als viele flüchtig.</li></ul>\n<p class=\"msg\">Hinweis: Die Testfälle TF 1 bis TF 68 stammen aus früheren Versionen und wurden für die Builds 735 und 741 nicht einzeln neu geschrieben. Weicht die App von einem Bild oder Text ab (z. B. startet sie jetzt auf „Home“), ist das kein Fehler – bitte nur melden, wenn etwas nicht funktioniert.</p>"
+   "html": "<p>Willkommen beim Testprotokoll für <b>Kontor</b>. Diese Seite gehört zu Ihrem persönlichen Link – bitte nicht weitergeben.</p>\n<h3>Installation</h3><ol>\n<li>Die APK-Datei von Claas (<b>Version 0.9.32, Build 748</b>) aufs Gerät laden und öffnen. Einmalig erlauben, dass der Browser bzw. die Dateien-App Apps installieren darf (kein Entwicklermodus nötig).</li>\n<li>Ist schon eine Testversion installiert: die neue <b>darüber</b> installieren, <b>nicht</b> deinstallieren (das löscht alle Daten).</li>\n<li>Android 8.0 oder neuer.</li></ol>\n<h3>Nur mit Testdaten arbeiten</h3>\n<p>Bitte für alle Tests Kunden anlegen, deren Name mit <b>„TEST“</b> beginnt (z. B. „TEST Maria Beispiel“). Diese Version ist noch kein fertiges Produkt.</p>\n<h3>So funktioniert dieses Protokoll</h3><ul>\n<li>Links (auf dem Telefon über „Testfälle“) stehen alle Testfälle. Der Punkt davor zeigt Ihr Ergebnis für den aktuellen Build: grün = bestanden, gelb = teilweise, rot = nicht bestanden, grau = nicht getestet.</li>\n<li>Unter jedem Testfall wählen Sie ein Ergebnis, schreiben bei Bedarf eine Notiz und tippen „Speichern“. Sie können jederzeit unterbrechen und später weitermachen.</li>\n<li>Kommt eine neue App-Version, wird dieses Protokoll ergänzt. Ihre bisherigen Einträge bleiben erhalten; Sie sehen sie unter jedem Testfall.</li>\n<li>Testfälle, die nicht mehr gelten, stehen unten unter „Nicht mehr aktiv“. Die Nummern ändern sich nie.</li>\n<li>Sie müssen nicht alles testen. Lieber wenige Testfälle gründlich als viele flüchtig.</li></ul>\n<p class=\"msg\">Hinweis: Die Testfälle TF 1 bis TF 68 stammen aus früheren Versionen und wurden für die Builds 735 und 741 nicht einzeln neu geschrieben. Weicht die App von einem Bild oder Text ab (z. B. startet sie jetzt auf „Home“), ist das kein Fehler – bitte nur melden, wenn etwas nicht funktioniert.</p>"
   },
   {
    "id": "info-aufdemtelefo",
@@ -1012,6 +1012,30 @@
    "section": "Neu in Build 747",
    "since": "747",
    "html": "<p><b>1.</b> Betrieb → „Testbereich“, oben unter „Abo (zum Testen)“ „Kostenlos“ antippen.</p><figure><img src=\"img/N747_06_abo_testbereich.jpg\" alt=\"Abo zum Testen\" /><figcaption>Abo zum Testen</figcaption></figure><p><b>2.</b> Zur Startseite.</p><figure><img src=\"img/N747_07_start_kostenlos.jpg\" alt=\"Startseite kostenlos\" /><figcaption>Startseite kostenlos</figcaption></figure><p><em>Erwartet:</em> Unter dem Datum steht ruhig, wie viele der 3 kostenlosen Kunden noch frei sind. Übungskunden (TEST …) zählen nicht.</p><p><b>3.</b> So viele Kunden anlegen, bis es 3 sind (ohne TEST im Namen), dann noch einen.</p><figure><img src=\"img/N747_08_kostenlos_kunden.jpg\" alt=\"Kostenloses Kontor\" /><figcaption>Kostenloses Kontor</figcaption></figure><p><em>Erwartet:</em> Statt des Formulars erklärt „Kostenloses Kontor“ freundlich die Grenze. Nichts geht verloren.</p><p><b>4.</b> Für einen Kunden 3 Rechnungen abschließen, dann eine 4. schreiben und „Abschließen“.</p><p><em>Erwartet:</em> Ein Hinweis erklärt die Grenze; die Rechnung bleibt unter „Zum Prüfen“ gespeichert. Entwürfe, alte übernommene Rechnungen und Stornos zählen nicht mit. Angebote, Aufträge, Artikel sind ohne Grenze.</p><p><b>5.</b> Im Testbereich „Abo“ wählen.</p><p><em>Erwartet:</em> Keine Grenzen mehr; die 4. Rechnung lässt sich abschließen.</p><p><b>6.</b> Ihre Meinung: Sind die Hinweise freundlich und verständlich? Bitte bei „Allgemeine Fragen“ notieren.</p>"
+  },
+  {
+   "id": "tf111",
+   "nr": "TF 111",
+   "title": "Beleg mit mehreren Steuersätzen aufteilen",
+   "section": "Neu in Build 748",
+   "since": "748",
+   "html": "<p>Vorher: Betrieb → „Zusatzbereiche“ → „Belege &amp; Ausgaben“ einschalten (falls aus). Unter „Firmendaten &amp; Steuer“ <b>nicht</b> Kleinunternehmer – Kleinunternehmer ziehen keine Vorsteuer ab und sehen die Aufteilung nicht.</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → neuen Beleg anlegen, „Betrag brutto“ z. B. 30,00 € eintragen, dann „Mehrere Steuersätze auf dem Beleg?“ antippen.</p><p><b>2.</b> Unter „Beträge je Steuersatz“: Teil 1 19,00 € mit 19 %, Teil 2 11,00 € mit 7 %, je Teil eine Kategorie. Mit „Weiteren Teil hinzufügen“ geht auch ein dritter Teil.</p><p><em>Erwartet:</em> Unten steht „Summe: 30,00 €“. Speichern; beim erneuten Öffnen sind beide Teile da. „Doch nur ein Steuersatz“ macht wieder einen Betrag daraus.</p><p><b>3.</b> Geld → „Export für Steuerberater“ für diesen Monat.</p><p><em>Erwartet:</em> Im Export stehen beide Teile mit ihrem Steuersatz.</p>"
+  },
+  {
+   "id": "tf112",
+   "nr": "TF 112",
+   "title": "Beleg aus PDF: Vorschlag für Datum, Betrag und Lieferant",
+   "section": "Neu in Build 748",
+   "since": "748",
+   "html": "<p><b>1.</b> Neuen Beleg anlegen und eine PDF-Rechnung (TEST oder eine eigene Lieferantenrechnung ohne Kundendaten) über „Datei wählen“ anhängen.</p><p><em>Erwartet:</em> Eine Karte „Vorschlag …“ nennt erkanntes Datum, Betrag und Lieferant. „Übernehmen“ füllt die Felder, „Verwerfen“ lässt alles, wie es ist. Nichts wird ohne Ihr Tippen eingetragen.</p><p><b>2.</b> Ein PDF ohne Text (nur eingescannt) anhängen.</p><p><em>Erwartet:</em> Kein Vorschlag, keine Fehlermeldung.</p>"
+  },
+  {
+   "id": "tf113",
+   "nr": "TF 113",
+   "title": "Kontoauszug einlesen und Zahlungen Rechnungen zuordnen",
+   "section": "Neu in Build 748",
+   "since": "748",
+   "html": "<p>Vorher: im Online-Banking die Umsätze eines Monats als <b>CAMT</b> (XML) oder <b>CSV</b> speichern. Mindestens ein Zahlungseingang sollte zu einer offenen Rechnung in Kontor passen (Betrag und Rechnungsnummer im Verwendungszweck).</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → Reiter „Kontoauszüge“ → „Umsatz-Datei einlesen“ → Datei wählen.</p><p><em>Erwartet:</em> Bei CSV fragt Kontor einmal, welche Spalte was ist („Spalten der CSV-Datei“); beim nächsten Auszug derselben Bank nicht mehr. Danach „Zahlungseingänge prüfen“.</p><p><b>2.</b> Bei einer passenden Zahlung „Buchen“ antippen; bei einer anderen „Rechnung wählen“ oder „Ignorieren“.</p><p><em>Erwartet:</em> Die Rechnung ist danach bezahlt (bzw. teilweise). Dieselbe Datei noch einmal einlesen: „… waren schon da“, nichts doppelt.</p><p><b>3.</b> Geld → „Offene Posten“.</p><p><em>Erwartet:</em> Sind noch Zahlungseingänge ungeprüft, steht oben ein Hinweis darauf; sonst nicht.</p>"
   }
  ]
 }
