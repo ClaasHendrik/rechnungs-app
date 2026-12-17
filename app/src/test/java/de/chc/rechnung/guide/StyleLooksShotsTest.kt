@@ -74,6 +74,15 @@ class StyleDriveInDarkTabletTest : StyleLooksWalk() { override val styleId = "DR
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
 class StyleDriveInDarkPhoneTest : StyleLooksWalk() { override val styleId = "DRIVE_IN"; override val dark = true; override val phone = true }
 
+// ---------------------------------------------------------------- SCHUTZRAUM
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleSchutzraumLightTabletTest : StyleLooksWalk() { override val styleId = "SCHUTZRAUM"; override val dark = false; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleSchutzraumLightPhoneTest : StyleLooksWalk() { override val styleId = "SCHUTZRAUM"; override val dark = false; override val phone = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleSchutzraumDarkTabletTest : StyleLooksWalk() { override val styleId = "SCHUTZRAUM"; override val dark = true; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleSchutzraumDarkPhoneTest : StyleLooksWalk() { override val styleId = "SCHUTZRAUM"; override val dark = true; override val phone = true }
 
 
 
