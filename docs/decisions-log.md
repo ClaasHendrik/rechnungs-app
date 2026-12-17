@@ -2663,3 +2663,12 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 quota, check and validation: lenient and calm, when in doubt in the user's favour, no policing, no alarms; design for
 the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Bruce: fairness, consideration for people).
 
+## 17.12.2026 — Pricing ideas (Claas; direction, nothing decided, no figures final)
+- **Yearly paid up front:** about 10–15 % cheaper than monthly (market often uses „2 Monate geschenkt“ ≈ 16.7 %).
+- **Bundles:** main app + modules cheaper together (example: 8 + 2 + 5 = 15 €/month → about 12 €). Note: Google Play has
+  no cross-app subscription – a bundle is sold in one app (likely the main app) and the module apps learn the
+  entitlement through our local interface (part of the module extraction design).
+- **Round prices** (8,00 € rather than 7,99 €) preferred by Claas as the honest choice (Bruce: honesty, fairness); he is
+  unsure whether it costs sign-ups. Option to settle with data instead of taste: Play Console price experiments.
+- Open: net vs. gross display (Play shows gross incl. VAT; Kleinunternehmer can't reclaim VAT), actual figures.
+
