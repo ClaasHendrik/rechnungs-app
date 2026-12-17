@@ -72,6 +72,9 @@ build, no exceptions:**
   the filename (`aapt dump badging <apk> | grep package:`) rather than
   trusting the filename alone.
 
+**Decision precedence (Claas, 17.12.2026):** decisions logged by the main session (branch `claude/eager-ride-0wcwep`)
+overrule decisions logged elsewhere; the main session tells the other sessions whenever it overrules one.
+
 **Before doing anything else in a new session, read `docs/decisions-log.md`
 in full** — it is the running source of truth for architecture and module
 decisions and is updated continuously; treat anything here that conflicts

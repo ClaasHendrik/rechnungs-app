@@ -2712,9 +2712,18 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
 
 ## 17.12.2026 — Free version instead of a time-limited trial (Claas, via module session Z)
 - No time trial. Kontor is free up to **3 customers and 3 invoices per customer** (9 in total); everything else
-  (offers, orders, articles & services, exports, backup) has no limit. The subscription (7,99 €/month) lifts both.
+  (offers, orders, articles & services, exports, backup) has no limit. The subscription lifts both (price: see round-prices decision below – the earlier 7,99 € working price is superseded).
 - Counted generously (principle „generosity over strictness“): practice data (TEST …), drafts / „Zum Prüfen“,
   imported old invoices and cancellations do not count. An ended subscription falls back to the free version –
   nothing becomes read-only, nothing is hidden, typed input is never lost (finalising waits, the draft stays).
 - Code: `domain/Kostenlos.kt` (numbers in one place), `domain/Entitlement.kt` (states Kostenlos / Abo; debug
   default „Abo“ until Play Billing is in). Supersedes the trial/active/ended states of mailbox #8, block 2.
+
+## 17.12.2026 — Build 747 merge note (M)
+- The working price „7,99 €“ (entry of 17.12. above) is **superseded** by the round-prices decision: figures are round
+  (e.g. 8,00 €), final numbers open. No price is hard-coded in the app.
+- Merged into 747: S style look steps a+b (`34d833a`, all 8 styles in full look); Z Umstieg level B (Excel/CSV import),
+  free version (`Kostenlos.kt`: 3 customers, 3 invoices per customer, generous counting) + `Entitlement`, Zeiten
+  upkeep (persistent editors), sweep fixes, `Modules.belegeState` lazy. S Belege block 2 (`9f07722`, schema 37) **not**
+  merged yet – not reported ready.
+

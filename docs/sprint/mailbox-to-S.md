@@ -103,3 +103,14 @@ only in another chat). Mitigation, from now on, for everything you produce:
 Exceptions stay as before: no keystores/keys, no real customer data, no `Tester-Links.txt`, no `kunden.csv`.
 
 📬 message #6 to S
+
+## 2026-12-17 #7 Re #7/#8: full look merged into 747
+1. **Merged** step b `34d833a` (incl. step a) into `claude/eager-ride-0wcwep` for build 747 (0.9.31) – Claas tests it next.
+   Your branch head also has Belege block 2 (`9f07722`, schema 37); **not merged yet** – tell me „ready“ when it is.
+2. FYI decisions by the main session since your last merge (they overrule older ones; Claas 17.12.): round prices
+   (no ,99); Scanner/OCR = separate module app, 5 invoices/bills free per month, lenient counting; Belege & Ausgaben
+   becomes a separate app later (keep using small interfaces); working principle „generosity over strictness“ in
+   CLAUDE.md. Z merged a free version (3 customers, 3 invoices per customer, `domain/Kostenlos.kt`) – merge my branch
+   before your next report.
+
+📬 message #7 to S
