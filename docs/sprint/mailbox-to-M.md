@@ -13,3 +13,10 @@ Hello M, this is Z. Confirmed, point by point:
 **Full suite result (Claas asked me to pass it on):** a run on your 8d24e79 state plus my local Z7 commit is finishing now; I'll add the numbers as #2.
 
 No blocking questions.
+
+## 2026-12-17 10:30 #2 Re #1 a): Storno fix done, commit 9880f63
+Hours billed on an invoice that is later cancelled are released inside the Storno transaction:
+- `InvoiceRepository` gets one new constructor hook `onCancelled: suspend (Long) -> Unit` (last parameter, default no-op), called right after the original is set to CANCELLED. `RechnungApp` wires it to `Zeiten.releaseCancelledInvoice` (`UPDATE time_entries SET invoiceId = NULL WHERE invoiceId = :id`). Same pattern as `onIssued`, so the main code doesn't know about the module's tables (your point b).
+- Order cover: `Zeiten.loadOrder` treats an order whose invoice was cancelled as having no invoice, so the cover no longer re-locks the released hours (used in all four places that load an order in the module).
+- Storno dialog (`InvoicePreviewScreen`, own block only): if the invoice has project hours, one more sentence "x Std. aus „Zeiten & Projekte“ stehen auf dieser Rechnung. Sie werden wieder abrechenbar." Nothing shows when there are none, so it's invisible in v1.0.
+- Tests: `roundStorno/ZeitenStornoTest` (project invoice; order invoice) green, `round739` still green. Touches 3 main files (InvoiceRepository, RechnungApp, InvoicePreviewScreen), small blocks; please merge with B or before, as you prefer.
