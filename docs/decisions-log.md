@@ -2631,7 +2631,6 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - New: `domain/PaymentBooking.book(...)` – the one way a module books a payment onto an invoice.
 - Build 746 sent: 429/429 (one style walk flaky at start, green on rerun).
 
-<<<<<<< HEAD
 
 ## 2026-12-17 — Full style look, step a (S, build 747 candidate)
 - **Mechanism:** each `AppStyle` now carries a `StyleSpec` (shapes of buttons/chips/cards/inputs/"+", outline width, hard
@@ -2649,7 +2648,6 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - Not possible in Compose without touching every text: automatic capitals (`text-transform`); the styles use fonts and
   letter spacing instead. Figure fonts (Roboto Mono etc.) are not wired – the app has no separate figure style.
 - Kontor icon ≠ launcher icon (Claas, 17.12.): the launcher keeps the module mark; the Kontor icon is the suite mark.
-=======
 ## 17.12.2026 — „Modul“ = separate app; Belege and Zeiten become separate apps (Claas)
 - **Terms:** **Modul** = a separate app (own icon, own Play Store entry) that works with the main app on the device,
   offline. **Zusatzbereich** = area inside the main app that can be switched on/off. Claas: modules are also the one
@@ -2699,4 +2697,3 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 quota, check and validation: lenient and calm, when in doubt in the user's favour, no policing, no alarms; design for
 the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Bruce: fairness, consideration for people).
 
->>>>>>> origin/claude/eager-ride-0wcwep
