@@ -203,7 +203,7 @@ abstract class GuideHarness {
             "Optionen", "Einstellungen" -> entry("Betrieb", "Firmendaten & Steuer")
             "Darstellung", "Branchenpaket", "Datensicherung", "Testbereich", "Preistabellen & Merkmale", "Rechtliches & Lizenzen",
             "DATEV-Einstellungen", "Kontor am PC", "Nummernformate", "Kontakte exportieren / importieren",
-            "Zusatzbereiche", "Umstieg auf Kontor" -> entry("Betrieb", dest)
+            "Zusatzbereiche", "Umstieg auf Kontor", "Erste Schritte" -> entry("Betrieb", dest)
             "Belege & Ausgaben", "Empfangene E-Rechnungen", "Export für Steuerberater", "Offene Posten & Zahlungen", "Mahnungen" -> entry("Geld", dest)
             else -> error("goTo: unknown destination $dest")
         }

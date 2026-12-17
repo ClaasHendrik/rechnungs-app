@@ -44,6 +44,8 @@ data class Branchenpaket(
     val customersBy: ((Antworten) -> Kundenvorgaben)? = null,
     /** Glossary for the package info and the training (spec part 15). */
     val glossary: List<Begriff> = emptyList(),
+    /** Stream D (S5): own wording for walkthrough points, by point id (see onboarding/ErsterStartTexte). Same seven points. */
+    val walkthrough: Map<String, String> = emptyMap(),
     /** Practice data (TEST prefix, practice prices) – only loaded on request, removed by „Übungsdaten löschen“. */
     val practice: Uebungsdaten = Uebungsdaten(),
     /** Verification record: one entry per point the experts must confirm (Prüfliste). */

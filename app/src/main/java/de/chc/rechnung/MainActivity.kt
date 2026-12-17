@@ -195,6 +195,9 @@ internal fun RechnungAppRoot() {
         // 730: drafts for recurring invoices whose period has ended (catches up missed periods).
         if (android.os.Build.FINGERPRINT != "robolectric") runCatching { de.chc.rechnung.domain.RecurringInvoices.createDue(app) }
     }
+    // Stream D (module session): on a fresh install the first start (welcome → package → walkthrough) comes first –
+    // after the start-up jobs above (default Vordruck, units, backup schedule), before the app shell.
+    if (de.chc.rechnung.onboarding.ui.ErsterStartGate(navController)) return
     val recurringCreated by de.chc.rechnung.domain.RecurringInvoices.lastCreated.collectAsState()
     if (recurringCreated > 0) de.chc.rechnung.ui.components.AlertDialog(
         onDismissRequest = { de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0 },
@@ -307,6 +310,7 @@ internal fun RechnungAppRoot() {
                             de.chc.rechnung.ui.screens.AreaEntry("Kontor am PC", "Alle Daten und fertigen Dokumente als Datei für den PC", Icons.Filled.Computer) { go(Screen.PcExport.route) }
                         )),
                         de.chc.rechnung.ui.screens.AreaSection("Hilfe", listOf(
+                            de.chc.rechnung.ui.screens.AreaEntry("Erste Schritte", "Rundgang, Üben mit Beispieldaten, Einrichten", Icons.Filled.School) { go(Screen.ErsteSchritte.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Rechtliches & Lizenzen", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", Icons.Filled.Gavel) { go(Screen.Legal.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Testbereich", "Für Tester: Prüfregeln umschalten, Testprotokoll", Icons.Filled.Science) { go(Screen.TestArea.route) }
                         ))
@@ -324,6 +328,21 @@ internal fun RechnungAppRoot() {
                     onOpenNumberFormats = { navController.navigate(Screen.NumberFormats.route) },
                     onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) }
                 )
+            }
+            // Stream D (module session): first start pages.
+            composable(Screen.ErsteSchritte.route) {
+                de.chc.rechnung.onboarding.ui.ErsteSchritteScreen(onBack = { navController.popBackStack() }, onOpen = { navController.navigate(it) })
+            }
+            composable(Screen.Rundgang.route) {
+                de.chc.rechnung.onboarding.ui.RundgangScreen(onBack = { navController.popBackStack() }, onOpen = { navController.navigate(it) })
+            }
+            composable(Screen.Training.route) {
+                de.chc.rechnung.onboarding.ui.TrainingScreen(onBack = { navController.popBackStack() }, onOpen = { navController.navigate(it) },
+                    onNext = { navController.navigate(Screen.Einrichtung.route) })
+            }
+            composable(Screen.Einrichtung.route) {
+                de.chc.rechnung.onboarding.ui.EinrichtungScreen(onBack = { navController.popBackStack() }, onOpen = { navController.navigate(it) },
+                    onDone = { navController.navigate(Screen.Home.route) { popUpTo(Screen.Home.route) { inclusive = true } } })
             }
             // 742 (stream B, module session): industry packages.
             composable(Screen.Pakete.route) {
