@@ -2384,7 +2384,7 @@ B package mechanism + neutral/Handwerk/Brennholz (package session), C style sett
 D Z7 + first-start flow (Zeiten session). Only the main session assigns build numbers; schema 36 is reserved for B;
 the main session merges in the order D (Z7) → C → B → D (onboarding) → A.
 
-## 2026-12-17 — Sprint lead: the Zeiten session decides the plan (Claas)
+## 2026-12-17 — ~~Sprint lead: the Zeiten session decides the plan~~ (WITHDRAWN by Claas the same day, see below)
 
 Claas: "YOU decide on the plan, the sprint logic and everything else. The other instance may flag issues but only you
 are allowed to adjust the plan OR give the other instance to act on its own, if you trust it to do the right thing."
@@ -2392,3 +2392,11 @@ are allowed to adjust the plan OR give the other instance to act on its own, if 
 section 5 and carry on with the plan meanwhile; inside their own stream they decide implementation details
 themselves. Sprint decisions S1–S5 are made there as working defaults (5 styles, packages at launch, firewood VAT
 asked at setup, first-start order, 7 walkthrough points). Claas can overrule anything.
+
+## 2026-12-17 — The main session is the guiding instance (Claas; withdraws the "sprint lead" entry above)
+
+Claas: "The other instance is the guiding instance, please forget all statements I made lately regarding guiding
+principles." → The **main session** owns the sprint plan (`docs/sprint/sprint-2026-12-17-20.md`) and decides. The
+Zeiten session's choices S1–S5 there (5 styles, packages at launch, firewood VAT asked at setup, first-start order,
+walkthrough points) are **proposals** for the main session (or Claas) to confirm or change. The Zeiten session stays a
+side developer (rule of 15.12.): stream D, flags in section 5 of the sprint file.
