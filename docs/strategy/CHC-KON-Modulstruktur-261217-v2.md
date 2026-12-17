@@ -33,7 +33,7 @@
 |---|---|---|---|
 | **Belege & Ausgaben** | Receipts, expenses, bank statements; later: reading text from PDFs, bank statement import with payment matching | built **inside** the main app today; will be moved into its own app | Further development (several VAT rates per receipt, PDF text reading, statement file import) under way now |
 | **Zeiten & Projekte** | Working hours per project/site, billed via invoices | first version built **inside** the main app (hidden); will be moved into its own app | |
-| **Scanner (OCR)** | Read text from photographed receipts and documents | planned | Idea: 5 pages per month free (one receipt/invoice per page; lists count per page), more with a paid plan; pricing open |
+| **Scanner (OCR)** | Read text from photographed receipts and documents | planned | Multi-page scanning of invoices sent and received. Idea: 5 invoices/bills per month free (any number of pages each; lists count per page), more with a paid plan; pricing open |
 | **Bank** | Fetch bank statements directly from the bank (FinTS), payments matched automatically | **parked** (later) | The only part that would go online, by the user's choice; the main app stays offline |
 | **Fahrer-App** (driver app) | Deliveries on the road | idea | |
 

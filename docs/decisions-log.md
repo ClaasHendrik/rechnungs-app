@@ -2647,4 +2647,11 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - **Decided (Claas, 17.12.):** Excel/CSV and e-invoice imports stay free in the main app. The Scanner module (and its
   quota) is for OCR only: a photo taken or a photo/image imported. PDFs with a text layer need no OCR (read by the
   text engine, not counted); a PDF that is only a scanned image goes through OCR like a photo.
+- **Scanner feature + counting (Claas, 17.12.):** multi-page scanning of one invoice, both directions (own invoices
+  sent, e.g. old ones for Umstieg; bills received). Pages are captured one after another („Seite hinzufügen“, retake,
+  reorder) and stored as one document. **Counting unit for the free quota: 5 invoices/bills per month** – one invoice
+  counts once however many pages it has. Guard: if the pages seem to hold more than one invoice (several invoice
+  numbers or totals), the app asks which one is meant / to split. Lists (customers, prices) still count per page.
+  Proposed sanity cap (M): about 10 pages per invoice, to confirm with Claas when the Scanner is built.
+  Tech note: own capture via CameraX (Apache 2.0); Google's ML Kit document scanner is ruled out (not open source).
 
