@@ -221,12 +221,6 @@ internal fun RechnungAppRoot() {
     val start = when (landing) { null -> return; else -> Screen.Home.route }
     val openedLanding = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     AppScaffoldWithBottomNav(navController) { modifier ->
-        androidx.compose.runtime.LaunchedEffect(Unit) {
-            if (landing == "INVOICES" && !openedLanding.value) {
-                openedLanding.value = true
-                de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, Screen.Verkauf.route, Screen.Invoices.route)
-            }
-        }
         NavHost(navController = navController, startDestination = start, modifier = modifier) {
 
             composable(Screen.Home.route) {
@@ -270,7 +264,8 @@ internal fun RechnungAppRoot() {
             composable(Screen.Geld.route) {
                 val gScope = androidx.compose.runtime.rememberCoroutineScope()
                 fun go(r: String) = navController.navigate(r)
-                fun invoicesIn(view: String) { gScope.launch { app.settingsRepository.setUiChoice("invoices_view", view); go(Screen.Invoices.route) } }
+                // Navigate at once (main thread), the list follows the stored view as soon as it is saved.
+                fun invoicesIn(view: String) { go(Screen.Invoices.route); gScope.launch { app.settingsRepository.setUiChoice("invoices_view", view) } }
                 de.chc.rechnung.ui.screens.AreaScreen(
                     title = "Geld",
                     intro = "Was offen ist, was hereinkommt, was hinausgeht – und alles für den Steuerberater.",
@@ -599,6 +594,15 @@ internal fun RechnungAppRoot() {
             composable(Screen.Catalog.route) {
                 val name = it.arguments?.getString("catalogName").orEmpty()
                 CatalogOptionsScreen(catalogName = name, onBack = { navController.popBackStack() })
+            }
+        }
+        // 743 (menu B): Start stays at the bottom of the stack; the landing page "Rechnungen" opens Verkauf →
+        // Rechnungen in the same frame the graph is set (SideEffect, not a later LaunchedEffect), so nothing can
+        // run in between.
+        androidx.compose.runtime.SideEffect {
+            if (landing == "INVOICES" && !openedLanding.value) {
+                openedLanding.value = true
+                de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, Screen.Verkauf.route, Screen.Invoices.route)
             }
         }
     }

@@ -25,7 +25,7 @@ class StevenOptionenTest : GuideHarness() {
         seedBase()
         runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")) }
         startApp()
-        tap(rail("Optionen")); waitForText("Betrieb")
+        goTo("Optionen"); waitForText("Betrieb")
         scrollTo(text("Dieses Gerät"))
         shot("ST02_geraet", 1, text("Dieses Gerät"))
         scrollTo(text("Standard-Zahlungsziel neuer Rechnungen"))
@@ -101,7 +101,7 @@ class StevenKundeTest : GuideHarness() {
 class StevenAngebotTest : GuideHarness() {
     @Test fun angebot() {
         seedBase(); startApp()
-        tap(rail("Angebote")); waitFor(hasContentDescription("Neues Angebot")); tap(desc("Neues Angebot"))
+        goTo("Angebote"); waitFor(hasContentDescription("Neues Angebot")); tap(desc("Neues Angebot"))
         waitForText("Frei")
         scrollTo(text("Frei")); tap(text("Frei"))
         waitForText("Keine Umsatzsteuer – Kleinunternehmer nach § 19 UStG")
@@ -116,7 +116,7 @@ class StevenLieferzonenTest : GuideHarness() {
         seedBase()
         runBlocking { de.chc.rechnung.domain.Lieferzonen.migrate(app.database) }
         startApp()
-        tap(rail("Artikel & Leistungen")); waitForText("Preistabellen")
+        goTo("Artikel & Leistungen"); waitForText("Preistabellen")
         // The product list is lazy: scroll the list itself until the zone products are composed.
         compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0]
             .performScrollToNode(hasText("Lieferung über 50 km", substring = true))
@@ -151,7 +151,7 @@ class StevenPreistabelleTest : GuideHarness() {
         seedBase()
         runBlocking { de.chc.rechnung.domain.Lieferzonen.migrate(app.database) }
         startApp()
-        tap(rail("Artikel & Leistungen")); waitForText("Preistabellen")
+        goTo("Artikel & Leistungen"); waitForText("Preistabellen")
         waitForText("Brennholz · € je Ster", substring = true)
         Thread.sleep(300); compose.waitForIdle()
         shot("ST13_preistabelle", 1, text("Brennholz · € je Ster", substring = true))

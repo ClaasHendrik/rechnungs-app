@@ -22,8 +22,7 @@ abstract class Guide735Base : GuideHarness() {
     private fun n(name: String) = if (phone) "phone__$name" else name
 
     private fun openOptions() {
-        if (phone) { waitFor(hasText("Mehr") and isSelectable()); tap(rail("Mehr")); tap(text("Optionen")) }
-        else tap(rail("Optionen"))
+        goTo("Optionen")
         waitForText("Betrieb")
     }
 
@@ -77,7 +76,7 @@ abstract class Guide735Base : GuideHarness() {
         tap(text("Genauer Tag"))
         scrollTo(text("Fällig ", substring = true))
         shot(n("N735_06_faellig"), 3, text("Genauer Tag"))
-        tap(text("Einrichten"))
+        scrollTo(text("Einrichten")); tap(text("Einrichten"))
         waitForText("Eingerichtet", substring = true)
         compose.waitForIdle()
     }
@@ -94,7 +93,7 @@ abstract class Guide735Base : GuideHarness() {
         }
         seedRegular()
         startApp()
-        if (phone) { waitFor(hasText("Rechnungen") and isSelectable()); tap(rail("Rechnungen")) }
+        goTo("Rechnungen")
         // Tablet: text button; compact top bar (phone): icon with content description.
         val btn = (hasText("Wiederkehrende Rechnungen") or hasContentDescription("Wiederkehrende Rechnungen")) and hasClickAction()
         waitFor(btn)
@@ -108,7 +107,7 @@ abstract class Guide735Base : GuideHarness() {
         seedBase(); seedRegular()
         runBlocking { GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA) }
         startApp()
-        if (phone) { waitFor(hasText("Rechnungen") and isSelectable()); tap(rail("Rechnungen")) }
+        goTo("Rechnungen")
         waitFor(hasContentDescription("Neue Rechnung")); tap(desc("Neue Rechnung"))
         waitForText("Art der Rechnung")
         scrollTo(text("Art der Rechnung"))

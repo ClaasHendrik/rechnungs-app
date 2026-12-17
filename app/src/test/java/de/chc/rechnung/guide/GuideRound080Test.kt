@@ -30,7 +30,7 @@ class R080MahnungTest : GuideHarness() {
             Reminders.create(app, id, LocalDate.now(), Reminders.DEFAULT_DEADLINE_DAYS, 0.0)
         }
         startApp()
-        tap(rail("Rechnungen"))
+        goTo("Rechnungen")
         waitFor(hasText("-001", substring = true) and hasClickAction())
         shot("R80_01_liste_filter", 1, compose.onAllNodes(hasContentDescription("Sortieren", substring = true))[0])
         tap(compose.onAllNodes(hasText("-001", substring = true) and hasClickAction())[0])
@@ -55,7 +55,7 @@ class R080LieferscheinTest : GuideHarness() {
             )
         }
         startApp()
-        tap(rail("Aufträge"))
+        goTo("Aufträge")
         waitFor(hasText("TEST Maria Beispiel", substring = true) and hasClickAction())
         tap(compose.onAllNodes(hasText("TEST Maria Beispiel", substring = true) and hasClickAction())[0])
         waitForText("Lieferschein")
@@ -69,13 +69,13 @@ class R081ArtikelTest : GuideHarness() {
         seedBase()
         runBlocking { de.chc.rechnung.domain.Lieferzonen.migrate(app.database); GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA) }
         startApp()
-        tap(rail("Artikel & Leistungen"))
+        goTo("Artikel & Leistungen")
         waitFor(hasContentDescription("Neuen Artikel anlegen"))
         compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0]
             .performScrollToNode(hasText("Lieferung bis 25 km"))
         compose.waitForIdle()
         shot("R81_01_artikel_leistungen", 1, text("Leistungen & Zusatzkosten (z. B. Lieferung, Anfahrt)"))
-        tap(rail("Rechnungen"))
+        goTo("Rechnungen")
         waitFor(hasContentDescription("Neue Rechnung")); tap(desc("Neue Rechnung"))
         waitFor(hasText("Kunde"))
         tap(compose.onAllNodes(hasText("Kunde") and hasClickAction())[0])

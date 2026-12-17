@@ -21,7 +21,7 @@ class R095TestbereichTest : GuideHarness() {
     @Test fun testbereich() {
         seedBase()
         startApp()
-        tap(rail("Optionen")); waitForText("Betrieb")
+        goTo("Optionen"); waitForText("Betrieb")
         tap(compose.onAllNodes(hasText("App") and androidx.compose.ui.test.isSelectable())[0]); waitForText("Startseite")
         scrollTo(text("Testbereich (für Tester)"))
         shot("R95_01_eintrag", 1, text("Testbereich (für Tester)"))

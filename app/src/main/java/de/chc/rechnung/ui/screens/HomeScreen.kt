@@ -73,7 +73,7 @@ fun HomeScreen(
     LaunchedEffect(invoices, refresh) { summary = HomeSummary.compute(app) }
     var showPaymentPicker by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Home") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Start") }) }) { padding -> // 743: "Start" (menu B)
         val s = summary
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),

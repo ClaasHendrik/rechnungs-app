@@ -19,8 +19,7 @@ abstract class Guide742DarstellungBase : GuideHarness() {
     @Test fun immerDunkel() {
         seedBase()
         startApp()
-        if (phone) { waitFor(hasText("Mehr") and isSelectable()); tap(rail("Mehr")); tap(text("Optionen")) }
-        else { waitFor(hasText("Optionen") and isSelectable()); tap(rail("Optionen")) }
+        goTo("Optionen")
         waitForText("Betrieb")
         tap(text("App"))
         scrollTo(text("Immer dunkel"))

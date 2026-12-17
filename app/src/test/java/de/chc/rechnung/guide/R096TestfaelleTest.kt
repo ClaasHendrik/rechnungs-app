@@ -20,7 +20,7 @@ class R096ExportTest : GuideHarness() {
         seedBase()
         runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")) }
         startApp()
-        tap(rail("Optionen")); waitForText("Betrieb")
+        goTo("Optionen"); waitForText("Betrieb")
         tap(compose.onAllNodes(hasText("App") and isSelectable())[0])
         scrollTo(text("Export für Steuerberater")); tap(text("Export für Steuerberater"))
         waitForText("1 · Zeitraum wählen")
@@ -63,7 +63,7 @@ class R096GeraetTest : GuideHarness() {
         seedBase()
         runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")) }
         startApp()
-        tap(rail("Optionen")); waitForText("Betrieb")
+        goTo("Optionen"); waitForText("Betrieb")
         scrollTo(text("Dieses Gerät"))
         tap(compose.onAllNodes(hasText("Dieses Gerät") and hasClickAction())[0])
         waitForText("Hauptgerät bei mehreren Geräten", substring = true)
