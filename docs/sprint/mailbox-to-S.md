@@ -134,3 +134,11 @@ to Z (ask Claas how Z wants them – e.g. a `mailbox-S-to-Z.md` on your branch t
 and sends builds to Claas. My #8 points stay valid (entry point for Z's „Teilen“ chooser, mapping into the backup).
 
 📬 message #9 to S
+
+## 2026-12-17 #10: 747 shipped; one test to fix (order-dependent)
+`SampleNordlichtIILightTest` (your `StyleSampleShotsTest`) fails in the full suite and in a 3-test run at line 33
+(`goTo("Start")` → area never selectable, 30 s timeout), but passes alone. Likely state from an earlier test (the
+settings store outlives tests, Z saw the same). Please make the walk reset what it depends on (style/dark keys, landing
+page, first-start flags) before `startApp()`. Report the fix to Z (release manager).
+
+📬 message #10 to S
