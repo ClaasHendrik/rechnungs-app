@@ -2299,3 +2299,28 @@ data, offers visible in the time overview with less weight, nothing entered twic
 - **Suggestion (not done, main session's code):** before typing, scroll the field into view and wait until it has the
   focus (`assertIsFocused` / `waitUntil` on `SemanticsProperties.Focused`), or retry a few times with `waitForIdle`
   in between. Request **Z6** in `docs/zeiten/requests-main.md`.
+
+## 2026-12-17 — Roll-out decisions by Claas (for the main session; written by the Zeiten session, Claas asked for it)
+
+Claas is planning the roll-out on Google Play **no later than end of March 2027**. His decisions:
+
+1. **Play developer account:** open a personal account now, request the D-U-N-S number for Coors Software in
+   parallel, and switch the same account to an organisation account later. No second account.
+2. **Beta and closed test are separate:** first a beta with at least 20 external testers, then — with an app that
+   is known to work — Google's closed test (at least 12 testers, 14 days). Not combined.
+3. **v1.0 = everything except Zeiten & Projekte.** Zeiten & Projekte comes later as a module. Its code (builds
+   736–740, schema 34/35) stays in the app, but it must **not be visible in v1.0**. Request **Z7** in
+   `docs/zeiten/requests-main.md`: one switch that hides all its entry points; the Zeiten session suggested it and
+   builds it on Claas's go.
+4. **Subscription model** for the main app and for later modules. Consequence for the main app: Google Play
+   Billing has to be built in before the feature freeze. Two points to check first:
+   - **Internet permission:** the app declares no `INTERNET` today. Checked on 17.12.: Google's billing library
+     9.2.1 itself only adds `com.android.vending.BILLING` and talks to the Play Store app on the device; payment,
+     renewals and the subscription check run in the Play Store app. But its dependency
+     `com.google.android.datatransport:transport-backend-cct` (Google's usage-log upload) adds `INTERNET` and
+     `ACCESS_NETWORK_STATE`. Removing `INTERNET` again in the manifest (`tools:node="remove"`) looks possible but
+     is **not tested** — needs a test on a real device with a real test subscription. Wording in the privacy
+     texts and the data safety form depends on the result; lawyer to see it.
+   - **After a subscription ends,** issued invoices must stay readable and exportable (GoBD, 8–10 years).
+     Suggestion: read-only mode. To confirm with the lawyer and Jens.
+5. **Name: Kontor** stays, regardless of the trademark check, unless something blocks it at go-live.
