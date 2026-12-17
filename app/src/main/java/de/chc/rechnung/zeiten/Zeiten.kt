@@ -293,7 +293,7 @@ object Zeiten {
             val customerId = project.customerId ?: throw Locked("Bitte dem Projekt zuerst einen Kunden zuordnen.")
             val customer = db.customerDao().getById(customerId) ?: throw Locked("Der Kunde des Projekts fehlt.")
             applyOrderCover(app, projectId)
-            if (customer.isDraft) throw Locked("Der Kunde ist noch als Entwurf gespeichert. Bitte erst unter „Kunden“ vervollständigen.")
+            if (customer.isDraft) throw Locked("Der Kunde ist noch unvollständig. Bitte erst unter „Kunden“ vervollständigen.")
             val open = db.timeEntryDao().forProject(projectId).filter { it.billable && !it.isBilled }
             if (open.isEmpty()) throw Locked("Es gibt keine offenen abrechenbaren Zeiten.")
             val templateId = db.invoiceTemplateDao().getDefault()?.id ?: error("No default Vordruck configured")

@@ -250,7 +250,7 @@ private fun licensesText(context: android.content.Context): String {
         append("• DM Sans und DM Mono – The DM Sans Project Authors / Colophon Foundry\n")
         append("• Atkinson Hyperlegible – Braille Institute of America, Inc.\n")
         append("• Fredoka – The Fredoka Project Authors (Stil „Klare Linie“)\n")
-        append("• Cinzel – The Cinzel Project Authors (Stil „Nordlicht Noir“)\n")
+        append("• Cormorant – The Cormorant Project Authors (Stil „Nordlicht Noir“)\n")
         append("• Liberation Sans (Ersatzschrift in PdfBox-Android) – Google Corporation, Red Hat, Inc.\n")
         append("\nPdfBox-Android enthält außerdem Schriftmaße und Zeichenlisten von Adobe und Daten des Unicode-Konsortiums " +
             "(Hinweise und Lizenzen unten).\n")
@@ -266,7 +266,7 @@ private fun licensesText(context: android.content.Context): String {
         // 729 (review M6): Apache 2.0 §4(d) – the NOTICE of PdfBox/PDFBox, plus the Adobe and Unicode data licences.
         runCatching { context.assets.open("licenses/PdfBox-Android-NOTICE.txt").bufferedReader().use { it.readText() } }.getOrNull()
             ?.let { append("\n\n").append(it) }
-        listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt", "licenses/OFL-Fredoka.txt", "licenses/OFL-Cinzel.txt").forEach { f ->
+        listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt", "licenses/OFL-Fredoka.txt", "licenses/OFL-Cormorant.txt").forEach { f ->
             runCatching { context.assets.open(f).bufferedReader().use { it.readText() } }.getOrNull()?.let { append("\n\n").append(it) }
         }
     }

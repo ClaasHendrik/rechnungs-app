@@ -2300,6 +2300,59 @@ data, offers visible in the time overview with less weight, nothing entered twic
   focus (`assertIsFocused` / `waitUntil` on `SemanticsProperties.Focused`), or retry a few times with `waitForIdle`
   in between. Request **Z6** in `docs/zeiten/requests-main.md`.
 
+## 2026-12-16 — Brand system "Drive-In" (v4.0) and website v22 in that style (Claas)
+
+- **Brand:** new brand system "Drive-In" in `brand/` (generator `brand/tools/`, guide + PDF + logos in
+  `brand/drive-in/`), built from Claas' retro diner style sheet, same structure as Nordlicht II. Nordlicht II stays
+  the brand of the **app**; nothing in `app/` changed. Claas decided (16.12.): the app stays on Nordlicht II,
+  no migration to Drive-In for now. Drive-In applies to the website and brand material.
+- **CHC monogram:** two nested Cs facing each other (large outer C opens right, small Ketchup C inside opens left),
+  taken 1:1 from Claas' master monogram (16.12.); only the surround (Drive-In seal: pin-line, dotted ring, Mustard
+  star) is ours and may change. A back-to-back interlocking CC was rejected: too close to a well-known fashion trademark.
+- **Module colours (Drive-In):** Ketchup, Cherry, Sky, Tangerine, Seafoam, Palm, Mustard, Grape – mapped 1:1 from the
+  Nordlicht module colours of the website (coral, pink, sky, orange, mint, lime, mustard, purple). Module tiles use the
+  website's line glyphs (24 grid).
+- **Website:** `website/coors-software-drive-in/` = v21 (static output, from the other session of 16.12.) restyled:
+  new `site.css` tokens and styles, Titan One / Yellowtail / Roboto Condensed / Roboto Mono (SIL OFL, subset woff2),
+  Drive-In logos, favicons, and the 12 comic strips redrawn in the Drive-In style (Gemini, from Claas) under the same
+  file names and alt texts. Texts unchanged. Delivered as `CHC-KON-Website-coors-software-261216-v22.zip`.
+  `website/coors-software/` (older source with `build.py`) is untouched and now behind v21/v22.
+
+## 2026-12-16 — Drive-In app screens: style test only (Claas)
+
+- Ten phone screens of the app drawn in Drive-In (Start, Rechnungen, Rechnung, Neue Rechnung, Kunden, Kunde,
+  Angebot, Zahlungen, E-Rechnung, Zeiten & Projekte), light and dark, TEST data only. Source
+  `brand/tools/mockups.py` + `render_mockups.js`; output `brand/drive-in/mockups/` (PDF, PNGs). Also on a design
+  canvas for Claas. **Style test only** – the website v22 and these screens test the look; the app stays on Nordlicht II.
+
+## 2026-12-16 — Style samples for an in-app style setting: 7 further styles (Claas)
+
+- Claas wants several UI styles in the app as a **hidden setting deep in the menu** (selling point, must not
+  complicate the app). Nordlicht II stays the default; Drive-In is one style. Seven further styles from his
+  brand-system PDFs were mocked up with four screens each (Start, Rechnungen, Neue Rechnung, Zeiten & Projekte):
+  Acid Rave, Neon Nights, Werk 17, Atomzeit, Klare Linie, Dorfschmiede, Flutlicht.
+- Files: `brand/styles/` (PDF `Kontor-Style-Samples.pdf`, 28 PNGs, fonts), generator
+  `brand/tools/mockups_styles.py` + `render_styles.js`. Same screens and components in every style; only
+  colours, fonts, corners, lines and decoration change — the scope a style setting would have.
+- All fonts are Google Fonts under OFL (permissive, allowed). The TTFs here are full files for mock-ups only;
+  for the app they would be subset (~0.1–0.3 MB per style).
+- No third-party marks: the FIFA and Half-Life posters only informed mood (Flutlicht, Werk 17).
+- **Open, waiting for Claas:** which styles go into the app; menu place (proposal: Betrieb › Darstellung, next to
+  Schrift and Hell/Dunkel); scope (look only vs. also app icon); who builds it (proposal: hand-over to the
+  main-app session after the menu rework, to avoid conflicts in `Theme.kt`). Nothing in `app/` changed.
+
+## 2026-12-16 — Style samples round 2: 7 more styles from Claas' poster sheets (Claas)
+
+- Same four screens, own PDF `brand/styles/Kontor-Style-Samples-2.pdf` (`python3 brand/tools/mockups_styles.py 2 && node brand/tools/render_styles.js 2`).
+- New: **Nordlicht Noir** (luxury spy-film mood: black, gold hairlines), **Arkana** (fantasy: star night, violet, gilded frames with
+  crystal gems), **Expedition** (1930s adventure: leather straps, stamps, wax seal).
+- Four posters were already the sources of round 1; their round-2 versions stay closer to the poster and are near-twins:
+  **Menhir** ↔ Dorfschmiede, **Ligne Claire** ↔ Klare Linie, **Schutzraum** ↔ Atomzeit, **Anstoß** ↔ Flutlicht. Recommendation: keep
+  one per pair.
+- Own names and artwork only; the posters quote films/games (Bond, Asterix, Tintin, Fallout, Indiana Jones, EA FIFA) — no
+  characters, logos, names or marks of those are used, and they must not be in anything shipped.
+- New fonts (all permissive): Cinzel, Cinzel Decorative, Jost, Alfa Slab One, Lilita One, Patrick Hand, Passion One, Exo 2,
+  Alegreya Sans (OFL); Special Elite, Luckiest Guy (Apache 2.0).
 ## 2026-12-17 — Roll-out decisions by Claas (for the main session; written by the Zeiten session, Claas asked for it)
 
 Claas is planning the roll-out on Google Play **no later than end of March 2027**. His decisions:

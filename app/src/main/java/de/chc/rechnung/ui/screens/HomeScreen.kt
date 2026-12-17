@@ -133,7 +133,7 @@ fun HomeScreen(
                 TodoGroup("Rechnungen zum Prüfen (noch ohne Nummer)", s.drafts, onOpen = onOpenDraft)
                 TodoGroup("Aufträge bestätigt, noch nicht geliefert", s.ordersToDeliver, onOpen = onOpenOrder)
                 TodoGroup("Angebote laufen bald ab (${HomeSummary.OFFER_WARN_DAYS} Tage)", s.offersExpiring, onOpen = onOpenOffer)
-                TodoGroup("Kunden unvollständig (Entwurf)", s.draftCustomers, onOpen = onOpenCustomer)
+                TodoGroup("Kunden unvollständig", s.draftCustomers, onOpen = onOpenCustomer)
 
                 // 4 · This year
                 Text("Dieses Jahr", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)

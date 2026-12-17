@@ -61,10 +61,10 @@ fun SettingsScreen(
 
     // 0.8.0: unsaved edits survive settings saved elsewhere (start screen, projection switch on Home):
     // the form only follows the stored settings while it has no own changes.
-    var base by retain { mutableStateOf<BusinessSettings?>(null) }
-    var form by retain { mutableStateOf(settings) }
+    var base by retain(id = "SettingsScreen.SettingsScreen.base") { mutableStateOf<BusinessSettings?>(null) }
+    var form by retain(id = "SettingsScreen.SettingsScreen.form") { mutableStateOf(settings) }
     // The day count as typed, so the field can be cleared completely while editing (0.7.1).
-    var termsDaysText by retain { mutableStateOf(settings.defaultPaymentTermsDays.toString()) }
+    var termsDaysText by retain(id = "SettingsScreen.SettingsScreen.termsDaysText") { mutableStateOf(settings.defaultPaymentTermsDays.toString()) }
     LaunchedEffect(settings) {
         if (base == null || form == base) {
             form = settings
@@ -75,8 +75,8 @@ fun SettingsScreen(
         base = settings
     }
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
-    var savedJustNow by retain { mutableStateOf(false) }
-    var showPracticeDialog by retain { mutableStateOf(false) }
+    var savedJustNow by retain(id = "SettingsScreen.SettingsScreen.savedJustNow") { mutableStateOf(false) }
+    var showPracticeDialog by retain(id = "SettingsScreen.SettingsScreen.showPracticeDialog") { mutableStateOf(false) }
     val backupConfig = remember { de.chc.rechnung.domain.backup.BackupConfig(app) }
     val V = de.chc.rechnung.domain.Validation
     // Rules of the company data (D20; 0.9.5 with switchable presentation, see ui/checks). The own USt-IdNr. is

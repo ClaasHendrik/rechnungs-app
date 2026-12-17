@@ -321,7 +321,7 @@ data class InvoiceLineItem(
     /** 734 (D6): „Endpreise (brutto)“ – the gross line amount is kept and the VAT taken out of it (see [de.chc.rechnung.domain.TaxCalculator]). */
     @ColumnInfo(defaultValue = "0")
     val grossPricing: Boolean = false
-)
+) : java.io.Serializable
 
 /**
  * One payment received against an invoice. Deliberately a simple running
@@ -501,7 +501,7 @@ data class Offer(
     @ColumnInfo(defaultValue = "0") val internalNoteRev: Int = 0,
     @ColumnInfo(defaultValue = "0") val internalNoteChangedAt: Long = 0,
     @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = ""
-) {
+) : java.io.Serializable {
     val isDraft: Boolean get() = offerNumber == null
 
     fun statusOn(today: LocalDate): OfferStatus = when {

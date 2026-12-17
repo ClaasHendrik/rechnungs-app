@@ -69,7 +69,7 @@ data class Expense(
     @ColumnInfo(defaultValue = "") val changedBy: String = "",
     /** Level B (schema 25): first time this receipt went out in a tax-advisor export; from then on booking fields only change as an [ExpenseCorrection]. */
     val exportedAt: Long? = null
-) {
+) : java.io.Serializable {
     val categoryEnum: ExpenseCategory get() = ExpenseCategory.parse(category)
     val paidWithEnum: PaidWith get() = PaidWith.parse(paidWith)
 }
@@ -156,4 +156,4 @@ data class ExpenseCorrection(
     val at: Long,
     val device: String,
     val reason: String
-)
+) : java.io.Serializable

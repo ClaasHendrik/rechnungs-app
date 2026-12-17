@@ -191,28 +191,28 @@ private fun AttachmentCard(
 fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by retain { mutableStateOf(id == 0L) }
-    var existing by retain { mutableStateOf<Expense?>(null) }
-    var date by retain { mutableStateOf(LocalDate.now()) }
-    var supplier by retain { mutableStateOf("") }
-    var receiptNumber by retain { mutableStateOf("") }
-    var amountText by retain { mutableStateOf("") }
-    var rate by retain { mutableStateOf(TaxRateType.STANDARD) }
-    var category by retain { mutableStateOf(ExpenseCategory.FUEL) }
-    var paidWith by retain { mutableStateOf(PaidWith.CASH) }
-    var note by retain { mutableStateOf("") }
-    var attachment by retain { mutableStateOf<Belege.Attachment?>(null) }
-    var preview by retain { mutableStateOf<Bitmap?>(null) }
-    var message by retain { mutableStateOf<String?>(null) }
-    var saving by retain { mutableStateOf(false) }
-    var confirmDelete by retain { mutableStateOf(false) }
-    var kleinunternehmer by retain { mutableStateOf(true) }
+    var loaded by retain(id = "BelegeScreens.ExpenseEditorScreen.loaded") { mutableStateOf(id == 0L) }
+    var existing by retain(id = "BelegeScreens.ExpenseEditorScreen.existing") { mutableStateOf<Expense?>(null) }
+    var date by retain(id = "BelegeScreens.ExpenseEditorScreen.date") { mutableStateOf(LocalDate.now()) }
+    var supplier by retain(id = "BelegeScreens.ExpenseEditorScreen.supplier") { mutableStateOf("") }
+    var receiptNumber by retain(id = "BelegeScreens.ExpenseEditorScreen.receiptNumber") { mutableStateOf("") }
+    var amountText by retain(id = "BelegeScreens.ExpenseEditorScreen.amountText") { mutableStateOf("") }
+    var rate by retain(id = "BelegeScreens.ExpenseEditorScreen.rate") { mutableStateOf(TaxRateType.STANDARD) }
+    var category by retain(id = "BelegeScreens.ExpenseEditorScreen.category") { mutableStateOf(ExpenseCategory.FUEL) }
+    var paidWith by retain(id = "BelegeScreens.ExpenseEditorScreen.paidWith") { mutableStateOf(PaidWith.CASH) }
+    var note by retain(id = "BelegeScreens.ExpenseEditorScreen.note") { mutableStateOf("") }
+    var attachment by retain(id = "BelegeScreens.ExpenseEditorScreen.attachment") { mutableStateOf<Belege.Attachment?>(null) }
+    var preview by retain(id = "BelegeScreens.ExpenseEditorScreen.preview") { mutableStateOf<Bitmap?>(null) }
+    var message by retain(id = "BelegeScreens.ExpenseEditorScreen.message") { mutableStateOf<String?>(null) }
+    var saving by retain(id = "BelegeScreens.ExpenseEditorScreen.saving") { mutableStateOf(false) }
+    var confirmDelete by retain(id = "BelegeScreens.ExpenseEditorScreen.confirmDelete") { mutableStateOf(false) }
+    var kleinunternehmer by retain(id = "BelegeScreens.ExpenseEditorScreen.kleinunternehmer") { mutableStateOf(true) }
     // Level B item 3: exported receipts – corrections with a reason.
-    var corrections by retain { mutableStateOf<List<de.chc.rechnung.belege.ExpenseCorrection>>(emptyList()) }
-    var reasonFor by retain { mutableStateOf<List<Belege.Change>?>(null) }
-    var reason by retain { mutableStateOf("") }
+    var corrections by retain(id = "BelegeScreens.ExpenseEditorScreen.corrections") { mutableStateOf<List<de.chc.rechnung.belege.ExpenseCorrection>>(emptyList()) }
+    var reasonFor by retain(id = "BelegeScreens.ExpenseEditorScreen.reasonFor") { mutableStateOf<List<Belege.Change>?>(null) }
+    var reason by retain(id = "BelegeScreens.ExpenseEditorScreen.reason") { mutableStateOf("") }
 
-    val draftLoaded = retain { booleanArrayOf(false) }
+    val draftLoaded = retain(id = "BelegeScreens.ExpenseEditorScreen.draftLoaded") { booleanArrayOf(false) }
     LaunchedEffect(id) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         kleinunternehmer = app.settingsRepository.settingsFlow.first().isKleinunternehmer
@@ -231,6 +231,14 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
         }
         draftLoaded[0] = true
     }
+    // 744: after coming back from a stored slot the picture is not part of it – load the stored one again.
+    LaunchedEffect(existing?.fileName) {
+        val name = existing?.fileName ?: return@LaunchedEffect
+        if (preview == null && attachment == null) preview = withContext(Dispatchers.IO) { de.chc.rechnung.domain.ImportedInvoices.loadPreview(Belege.file(app, name).path) }
+    }
+    // 744 (rule 3): unfinished input comes back; saving or deleting ends it.
+    de.chc.rechnung.ui.components.DraftBaseline(loaded)
+    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
     val amount = de.chc.rechnung.domain.Amounts.parse(amountText)
     val canSave = loaded && !saving && amount != null && amount > 0 && supplier.isNotBlank()
 
@@ -305,7 +313,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                         val e = base.copy(date = date, supplier = supplier.trim(), receiptNumber = receiptNumber.trim(), gross = amount ?: 0.0,
                             taxRate = rate, category = category.name, paidWith = paidWith.name, note = note.trim())
                         runCatching { Belege.saveExpense(app, e, attachment) }
-                            .onSuccess { onDone() }
+                            .onSuccess { discardUnfinished(); onDone() }
                             .onFailure {
                                 if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else message = "Speichern fehlgeschlagen: ${it.message}"
                                 saving = false
@@ -336,7 +344,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                         val e = base.copy(date = date, supplier = supplier.trim(), receiptNumber = receiptNumber.trim(), gross = amount ?: 0.0,
                             taxRate = rate, category = category.name, paidWith = paidWith.name, note = note.trim())
                         runCatching { Belege.saveExpense(app, e, attachment, reason) }
-                            .onSuccess { onDone() }
+                            .onSuccess { discardUnfinished(); onDone() }
                             .onFailure { message = "Speichern fehlgeschlagen: ${it.message}"; saving = false }
                     }
                 }) { Text("Korrektur speichern") }
@@ -344,13 +352,15 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             dismissButton = { TextButton(onClick = { reasonFor = null }) { Text("Abbrechen") } },
         )
     }
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text("Beleg löschen?") },
-        text = { Text("Der Beleg und sein Foto werden aus der App entfernt. Das Papieroriginal bleibt davon unberührt.") },
-        confirmButton = { TextButton(onClick = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id) }.onSuccess { onDone() }.onFailure { message = it.message } } }) { Text("Löschen") } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } },
-    )
+    if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Beleg löschen?",
+        confirmLabel = "Beleg löschen",
+        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id) }.onSuccess { discardUnfinished(); onDone() }.onFailure { message = it.message } } },
+        onDismiss = { confirmDelete = false },
+    ) {
+        de.chc.rechnung.ui.components.CannotBeUndone()
+        Text("Der Beleg und sein Foto werden aus der App entfernt. Das Papieroriginal bleibt davon unberührt.")
+    }
 }
 
 /** Add or replace one bank statement. [id] 0 = new. */
@@ -360,17 +370,17 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     val last = YearMonth.now().minusMonths(1)
-    var existing by retain { mutableStateOf<BankStatement?>(null) }
-    var yearText by retain { mutableStateOf(last.year.toString()) }
-    var month by retain { mutableIntStateOf(last.monthValue) }
-    var account by retain { mutableStateOf("Geschäftskonto") }
-    var attachment by retain { mutableStateOf<Belege.Attachment?>(null) }
-    var preview by retain { mutableStateOf<Bitmap?>(null) }
-    var message by retain { mutableStateOf<String?>(null) }
-    var saving by retain { mutableStateOf(false) }
-    var confirmDelete by retain { mutableStateOf(false) }
+    var existing by retain(id = "BelegeScreens.StatementEditorScreen.existing") { mutableStateOf<BankStatement?>(null) }
+    var yearText by retain(id = "BelegeScreens.StatementEditorScreen.yearText") { mutableStateOf(last.year.toString()) }
+    var month by retain(id = "BelegeScreens.StatementEditorScreen.month") { mutableIntStateOf(last.monthValue) }
+    var account by retain(id = "BelegeScreens.StatementEditorScreen.account") { mutableStateOf("Geschäftskonto") }
+    var attachment by retain(id = "BelegeScreens.StatementEditorScreen.attachment") { mutableStateOf<Belege.Attachment?>(null) }
+    var preview by retain(id = "BelegeScreens.StatementEditorScreen.preview") { mutableStateOf<Bitmap?>(null) }
+    var message by retain(id = "BelegeScreens.StatementEditorScreen.message") { mutableStateOf<String?>(null) }
+    var saving by retain(id = "BelegeScreens.StatementEditorScreen.saving") { mutableStateOf(false) }
+    var confirmDelete by retain(id = "BelegeScreens.StatementEditorScreen.confirmDelete") { mutableStateOf(false) }
 
-    val draftLoaded = retain { booleanArrayOf(false) }
+    val draftLoaded = retain(id = "BelegeScreens.StatementEditorScreen.draftLoaded") { booleanArrayOf(false) }
     LaunchedEffect(id) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (id != 0L) app.database.bankStatementDao().getById(id)?.let { s ->
@@ -422,11 +432,13 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
             ) { Text("Kontoauszug speichern") }
         }
     }
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text("Kontoauszug löschen?") },
-        text = { Text("Die Datei wird aus der App entfernt.") },
-        confirmButton = { TextButton(onClick = { confirmDelete = false; scope.launch { Belege.deleteStatement(app, id); onDone() } }) { Text("Löschen") } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } },
-    )
+    if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Kontoauszug löschen?",
+        confirmLabel = "Kontoauszug löschen",
+        onConfirm = { confirmDelete = false; scope.launch { Belege.deleteStatement(app, id); onDone() } },
+        onDismiss = { confirmDelete = false },
+    ) {
+        de.chc.rechnung.ui.components.CannotBeUndone()
+        Text("Die Datei wird aus der App entfernt.")
+    }
 }

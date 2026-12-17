@@ -81,28 +81,28 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    var loaded by retain { mutableStateOf(false) }
-    var savedId by retain(offerId) { mutableLongStateOf(offerId) }
-    var current by retain { mutableStateOf<Offer?>(null) }
+    var loaded by retain(id = "OfferEditorScreen.OfferEditorScreen.loaded") { mutableStateOf(false) }
+    var savedId by retain(offerId, id = "OfferEditorScreen.OfferEditorScreen.savedId") { mutableLongStateOf(offerId) }
+    var current by retain(id = "OfferEditorScreen.OfferEditorScreen.current") { mutableStateOf<Offer?>(null) }
 
-    var customerId by retain { mutableStateOf<Long?>(null) }
-    var offerDate by retain { mutableStateOf(LocalDate.now()) }
-    var validUntil by retain { mutableStateOf(LocalDate.now()) }
-    var introText by retain { mutableStateOf("") }
-    var closingText by retain { mutableStateOf("") }
-    var notes by retain { mutableStateOf("") }
-    var deliveryAddressEnabled by retain { mutableStateOf(false) }
-    var deliveryName by retain { mutableStateOf("") }
-    var deliveryStreet by retain { mutableStateOf("") }
-    var deliveryHouseNumber by retain { mutableStateOf("") }
-    var deliveryPostalCode by retain { mutableStateOf("") }
-    var deliveryCity by retain { mutableStateOf("") }
-    var deliveryPostalConfirmed by retain { mutableStateOf("") }
-    val lines = retain { mutableStateListOf<EditableOrderLine>() }
-    var showDeleteDialog by retain { mutableStateOf(false) }
-    var showFinalizeDialog by retain { mutableStateOf(false) }
-    var showProductPicker by retain { mutableStateOf(false) }
-    var showQuickCustomer by retain { mutableStateOf(false) }
+    var customerId by retain(id = "OfferEditorScreen.OfferEditorScreen.customerId") { mutableStateOf<Long?>(null) }
+    var offerDate by retain(id = "OfferEditorScreen.OfferEditorScreen.offerDate") { mutableStateOf(LocalDate.now()) }
+    var validUntil by retain(id = "OfferEditorScreen.OfferEditorScreen.validUntil") { mutableStateOf(LocalDate.now()) }
+    var introText by retain(id = "OfferEditorScreen.OfferEditorScreen.introText") { mutableStateOf("") }
+    var closingText by retain(id = "OfferEditorScreen.OfferEditorScreen.closingText") { mutableStateOf("") }
+    var notes by retain(id = "OfferEditorScreen.OfferEditorScreen.notes") { mutableStateOf("") }
+    var deliveryAddressEnabled by retain(id = "OfferEditorScreen.OfferEditorScreen.deliveryAddressEnabled") { mutableStateOf(false) }
+    var deliveryName by retain(id = "OfferEditorScreen.OfferEditorScreen.deliveryName") { mutableStateOf("") }
+    var deliveryStreet by retain(id = "OfferEditorScreen.OfferEditorScreen.deliveryStreet") { mutableStateOf("") }
+    var deliveryHouseNumber by retain(id = "OfferEditorScreen.OfferEditorScreen.deliveryHouseNumber") { mutableStateOf("") }
+    var deliveryPostalCode by retain(id = "OfferEditorScreen.OfferEditorScreen.deliveryPostalCode") { mutableStateOf("") }
+    var deliveryCity by retain(id = "OfferEditorScreen.OfferEditorScreen.deliveryCity") { mutableStateOf("") }
+    var deliveryPostalConfirmed by retain(id = "OfferEditorScreen.OfferEditorScreen.deliveryPostalConfirmed") { mutableStateOf("") }
+    val lines = retain(id = "OfferEditorScreen.OfferEditorScreen.lines") { mutableStateListOf<EditableOrderLine>() }
+    var showDeleteDialog by retain(id = "OfferEditorScreen.OfferEditorScreen.showDeleteDialog") { mutableStateOf(false) }
+    var showFinalizeDialog by retain(id = "OfferEditorScreen.OfferEditorScreen.showFinalizeDialog") { mutableStateOf(false) }
+    var showProductPicker by retain(id = "OfferEditorScreen.OfferEditorScreen.showProductPicker") { mutableStateOf(false) }
+    var showQuickCustomer by retain(id = "OfferEditorScreen.OfferEditorScreen.showQuickCustomer") { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
@@ -135,7 +135,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         app.offerRepository.getOfferWithLineItems(id)?.let { apply(it.offer, it.lineItems) }
     }
 
-    val draftLoaded = retain { booleanArrayOf(false) }
+    val draftLoaded = retain(id = "OfferEditorScreen.OfferEditorScreen.draftLoaded") { booleanArrayOf(false) }
     LaunchedEffect(offerId) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (offerId != 0L) reload(offerId)
@@ -143,6 +143,9 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         loaded = true
         draftLoaded[0] = true
     }
+    // 744 (rule 3): unfinished input is kept on disk once it differs from what was loaded; saving ends that.
+    de.chc.rechnung.ui.components.DraftBaseline(loaded)
+    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
 
     val locked = current?.isDraft == false
     val totals = remember(lines.toList(), businessSettings.isKleinunternehmer) {
@@ -159,7 +162,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
             deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed)
         )
-        return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it }
+        return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it; discardUnfinished() }
     }
 
     fun toast(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
@@ -171,10 +174,10 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         return data to OfferPdfRenderer.render(data)
     }
 
-    de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked) {
+    de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked && savedId != 0L) {
         scope.launch {
             val ok = persist() != null
-            toast(if (ok) "Angebot gespeichert" else "Bitte zuerst einen Kunden wählen")
+            toast(if (ok) "Änderungen gespeichert" else "Bitte zuerst einen Kunden wählen")
         }
     }
 
@@ -183,7 +186,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             TopAppBar(
                 title = {
                     val customerName = customers.find { it.id == customerId }?.name
-                    Text((current?.offerNumber ?: if (savedId == 0L) "Neues Angebot" else "Angebotsentwurf") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
+                    Text((current?.offerNumber ?: if (savedId == 0L) "Neues Angebot" else "Angebot ohne Nummer") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
                 },
                 navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } }
             )
@@ -268,23 +271,25 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
             Spacer(Modifier.height(8.dp))
             if (!locked) {
-                OutlinedButton(
+                // 744 (rule 3): a new offer is kept automatically until it is finished; a stored one saves changes.
+                if (savedId == 0L) Text(
+                    "Ihre Eingaben werden automatisch gemerkt – auch wenn Sie die Seite verlassen. Eine Nummer bekommt das Angebot erst beim Abschließen.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                ) else OutlinedButton(
                     onClick = { scope.launch { if (persist() != null) onDone() } },
                     enabled = customerId != null,
                     modifier = Modifier.actionButton()
-                ) { de.chc.rechnung.ui.components.FitText("Entwurf speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
+                ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
                 Button(
                     onClick = { showFinalizeDialog = true },
                     enabled = customerId != null && lines.isNotEmpty(),
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Angebot abschließen", fontWeight = FontWeight.Bold) }
-                if (savedId != 0L) {
-                    TextButton(
-                        onClick = { showDeleteDialog = true },
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Icon(Icons.Filled.Delete, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Entwurf löschen") }
-                }
+                TextButton(
+                    onClick = { showDeleteDialog = true },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Icon(Icons.Filled.Delete, contentDescription = null); Spacer(Modifier.width(6.dp)); Text(if (savedId != 0L) "Angebot löschen" else "Eingaben verwerfen") }
             } else {
                 val offer = current!!
                 val status = offer.status
@@ -410,6 +415,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         val problem = runCatching { app.offerRepository.finalize(id) }.exceptionOrNull()?.message
                         if (problem != null) android.widget.Toast.makeText(context, problem, android.widget.Toast.LENGTH_LONG).show()
                         reload(id)
+                        discardUnfinished()
                     }
                 }) { Text("Abschließen") }
             },
@@ -418,20 +424,17 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Entwurf löschen?") },
-            text = { Text("Der Angebotsentwurf wird endgültig gelöscht.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteDialog = false
-                        scope.launch { app.offerRepository.deleteDraft(savedId); onDone() }
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) { Text("Löschen") }
+        de.chc.rechnung.ui.components.LoudConfirmDialog(
+            title = if (savedId != 0L) "Angebot löschen?" else "Eingaben verwerfen?",
+            confirmLabel = if (savedId != 0L) "Angebot löschen" else "Eingaben verwerfen",
+            onConfirm = {
+                showDeleteDialog = false
+                scope.launch { if (savedId != 0L) app.offerRepository.deleteDraft(savedId); discardUnfinished(); onDone() }
             },
-            dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Abbrechen") } }
-        )
+            onDismiss = { showDeleteDialog = false }
+        ) {
+            de.chc.rechnung.ui.components.CannotBeUndone()
+            Text(if (savedId != 0L) "Das Angebot hat noch keine Nummer und wird gelöscht." else "Alles, was Sie hier eingegeben haben, wird gelöscht.")
+        }
     }
 }
