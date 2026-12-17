@@ -128,3 +128,29 @@ tablet/phone × light/dark → `build/guide-shots/STYLE_*_04_warnung.png`; side 
    for your answer before touching app code.
 
 📬 message #6 to M
+
+## 2026-12-17 #7: ready (step a) – commit 3275edf, full suite green
+Block 1 step a is ready for your next build: **commit 3275edf** on `claude/eloquent-sagan-kr435w` (on top of your 746
+merge; your fe07fec is in). Full suite green: 445 tests, 0 failures (run on the step a tree before the step b commit).
+- **Mechanism:** `ui/theme/StyleSpec.kt` (new: `StyleSpec`, `LookExtras`, `LocalStyleSpec`/`LocalLookExtras`, shape and
+  decoration modifiers); `AppStyle.spec`, `StyleLook.extras`; `Theme.kt` provides them and takes the style's body font
+  (Hyperlegible still wins with „Besonders gut lesbar“, which also drops the button fonts).
+- **Shared components touched:** `Controls.kt` (Button, OutlinedButton, TextButton, FAB, new ExtendedFAB overloads,
+  FilterChip; new `materialDefaults` flag + `plainStyle()`), new `Cards.kt` (Card/OutlinedCard wrappers; `Layout.kt`
+  uses them), `AppTopBar.kt` (`StyledBar` around the bar – measuring logic untouched, `TopBarFitTest` green),
+  `AppScaffold.kt` (nav bar/rail colours + edge line), `AppTextField.kt` (shape + outline colour), `StatusLabel.kt`
+  (danger = filled badge when `filledOverdue`).
+- **Screens:** only imports switched to the app's Card/OutlinedCard/ExtendedFAB in 12 files; HomeScreen, Basisdaten,
+  InvoicesScreen, ReminderCard, TaxAdvisorExport use the shared buttons/chips with `materialDefaults = true` (identical
+  in Nordlicht II); HomeScreen overdue-card detail line uses `onErrorContainer` when the style fills overdue.
+- **Nordlicht II:** 38 style shots compared with the pre-change shots: identical (only the Geld page differs – that is
+  your 746 change).
+- **Klare Linie + Nordlicht Noir** in the full look, overdue filled (C8362E/white, 8E1B24/F9F9FB). New fonts Nunito and
+  Jost (OFL, subset; licence texts + list entries). Two deviations from the sheets, both accepted by Claas: Klare Linie
+  bar title B54A14 (contrast), Noir button text 120 %.
+- **Shared-file blocks for you to know:** `LegalScreens.kt` (font list), `HomeScreen.kt` (as above).
+- **Step b** (the other five) is committed as WIP 97c66b1 and is not ready yet – please build from 3275edf for step a.
+- Also pushed (your #6): helper scripts in `brand/tools/helpers/` and `brand/tools/make_app_fonts.py`. Nothing else of
+  mine is local-only. Noted #5: everything for Belege stays in `belege/`, main-app data only via small interfaces.
+
+📬 message #7 to M
