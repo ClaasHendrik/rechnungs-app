@@ -2644,5 +2644,22 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - **Refined (Claas, 17.12.):** the Scanner free quota is **5 pages per month** (not documents). Receipts/invoices: one
   per page – if a page seems to hold several, the app asks which one is meant. Customer and price lists: no per-item
   rule; a page counts as one page, readability is the natural limit. A two-page invoice = 2 pages.
-  Open: whether structured imports in the main app (Excel/CSV, e-invoice XML) stay outside the quota (M recommends: yes).
+- **Decided (Claas, 17.12.):** Excel/CSV and e-invoice imports stay free in the main app. The Scanner module (and its
+  quota) is for OCR only: a photo taken or a photo/image imported. PDFs with a text layer need no OCR (read by the
+  text engine, not counted); a PDF that is only a scanned image goes through OCR like a photo.
+- **Scanner feature + counting (Claas, 17.12.):** multi-page scanning of one invoice, both directions (own invoices
+  sent, e.g. old ones for Umstieg; bills received). Pages are captured one after another („Seite hinzufügen“, retake,
+  reorder) and stored as one document. **Counting unit for the free quota: 5 invoices/bills per month** – one invoice
+  counts once however many pages it has. Guard: if the pages seem to hold more than one invoice (several invoice
+  numbers or totals), the app asks which one is meant / to split. Lists (customers, prices) still count per page.
+  Proposed sanity cap (M): about 10 pages per invoice, to confirm with Claas when the Scanner is built.
+  Tech note: own capture via CameraX (Apache 2.0); Google's ML Kit document scanner is ruled out (not open source).
+- **Tone of the quota (Claas, 17.12.): usability over strictness.** No hard page cap per invoice. If pages seem to hold
+  several invoices, the app only *offers* to split them (helpful, not a check); when in doubt it counts one. No
+  warnings, no blocking mid-scan; reaching the limit is shown calmly with the way to continue.
+
+## 17.12.2026 — Working principle: generosity over strictness (Claas)
+„A user who sometimes gets a little more for free costs us less than a frustrated user.“ Applies to every limit,
+quota, check and validation: lenient and calm, when in doubt in the user's favour, no policing, no alarms; design for
+the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Bruce: fairness, consideration for people).
 
