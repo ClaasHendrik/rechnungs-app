@@ -24,6 +24,8 @@ als PDF.
   Belegen, Kontoauszügen, Preistabellen, wiederkehrenden Rechnungen, E-Rechnungen, Importen, dem Test-Protokoll und
   vor dem Wiederherstellen eines Backups.
 - **Branchenpaket „Brennholz & Heizmaterial“** und weitere wählbare Stile unter Betrieb › Darstellung.
+- **Keine Google-Sicherung mehr, auch nicht auf älteren Geräten (Android 8–11):** Die App-Daten verlassen das Gerät
+  nur über Ihre eigene Datensicherung in der App. Ab Android 12 bleibt der direkte Umzug auf ein neues Gerät möglich.
 - Hinweis: Angefangene Eingaben sind nicht Teil der Datensicherung. Ein angefangener Beleg merkt sich das Foto nicht –
   bitte nach „Weiter bearbeiten“ neu aufnehmen.
 

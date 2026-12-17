@@ -64,8 +64,8 @@ object LegalTexts {
 
     const val NOTE_BACKUP =
         "Sichern Sie Ihre Daten regelmäßig – das liegt in Ihrer Verantwortung. Für Cloud-Ordner empfehlen wir ein " +
-            "Sicherungspasswort. Auf Geräten mit Android 11 oder älter kann die Android-Systemsicherung die " +
-            "App-Daten zusätzlich verschlüsselt in Ihrem Google-Konto sichern, wenn sie eingeschaltet ist."
+            "Sicherungspasswort. Die Android-Systemsicherung im Google-Konto ist für diese App abgeschaltet – Ihre " +
+            "Datensicherung in der App ist also die einzige Kopie."
 
     const val WARN_UNENCRYPTED =
         "Diese Sicherung ist nicht verschlüsselt. Jeder mit Zugriff auf den Speicherort kann Ihre Kunden- und Rechnungsdaten lesen."
@@ -150,7 +150,7 @@ Wird die App unerwartet beendet, bietet sie beim nächsten Start einen Fehlerber
 
 Drittanbieter, die Sie selbst nutzen
 (1) Google Play: Kauf und Download erfolgen über Google; dafür ist Google verantwortlich. Die App selbst prüft keine Lizenz und stellt keine Verbindung ins Internet her.
-(2) Android-Systemsicherung: Ab Android 12 ist die automatische Sicherung der App-Daten in Ihrem Google-Konto abgeschaltet; ein direkter Umzug auf ein neues Gerät bleibt möglich. Auf älteren Geräten kann Android die App-Daten verschlüsselt in Ihrem Google-Konto sichern, wenn die Gerätesicherung eingeschaltet ist.
+(2) Android-Systemsicherung: Die automatische Sicherung der App-Daten in Ihrem Google-Konto ist für diese App abgeschaltet, auf allen Android-Versionen. Ab Android 12 bleibt ein direkter Umzug von Gerät zu Gerät (Kabel oder WLAN-Direktverbindung) möglich; auf älteren Geräten nutzen Sie dafür die Datensicherung der App.
 (3) Speicherorte und Teilen: Wenn Sie Sicherungen oder Exporte in Cloud-Ordnern speichern oder per E-Mail versenden, gelten die Bedingungen des jeweiligen Anbieters.
 Der Anbieter der App erhält in keinem dieser Fälle Daten.
 
