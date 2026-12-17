@@ -139,7 +139,7 @@ private fun HistoryInvoiceCard(entry: CustomerBilling.InvoiceEntry, onClick: () 
     de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(inv.invoiceNumber ?: "Entwurf", fontWeight = FontWeight.Bold)
+                Text(inv.invoiceNumber ?: "Zum Prüfen", fontWeight = FontWeight.Bold) // Sweep 747 (module session, M #11 yes): same word as the invoice list
                 Text(historyEur.format(entry.totals.grossTotal), fontWeight = FontWeight.Bold)
             }
             Text(

@@ -141,10 +141,18 @@ fun CategoriesScreen(onBack: () -> Unit) {
                 },
                 confirmButton = { TextButton(onClick = { deleteCandidate = null }) { Text("Verstanden") } }
             )
-            else -> AlertDialog(
-                onDismissRequest = { deleteCandidate = null },
-                title = { Text("\"${category.name}\" löschen?") },
-                text = {
+            else -> de.chc.rechnung.ui.components.LoudConfirmDialog( // Sweep 747 (module session, M #11 yes): deleting cannot be undone
+                title = "\"${category.name}\" löschen?",
+                confirmLabel = "Kategorie löschen",
+                confirmEnabled = groups != null,
+                onConfirm = {
+                    scope.launch {
+                        runCatching { app.database.attributeCategoryDao().delete(category) }
+                        deleteCandidate = null
+                    }
+                },
+                onDismiss = { deleteCandidate = null }
+            ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Die Kategorie und ihre Optionen verschwinden aus der Auswahl.")
                         when {
@@ -158,20 +166,8 @@ fun CategoriesScreen(onBack: () -> Unit) {
                             )
                         }
                     }
-                },
-                confirmButton = {
-                    TextButton(
-                        enabled = groups != null,
-                        onClick = {
-                            scope.launch {
-                                runCatching { app.database.attributeCategoryDao().delete(category) }
-                                deleteCandidate = null
-                            }
-                        }
-                    ) { Text("Löschen") }
-                },
-                dismissButton = { TextButton(onClick = { deleteCandidate = null }) { Text("Abbrechen") } }
-            )
+                de.chc.rechnung.ui.components.CannotBeUndone()
+            }
         }
     }
 }
@@ -203,7 +199,7 @@ private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDele
                 IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Löschen") }
                 if (category.valueType == CategoryValueType.SINGLE_SELECT) {
                     IconButton(onClick = { expanded = !expanded }) {
-                        Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = "Optionen")
+                        Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (expanded) "Zuklappen" else "Aufklappen") // Sweep 747 (module session, M #11 yes): TalkBack reads it
                     }
                 }
             }
@@ -250,10 +246,17 @@ private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDele
     deleteOptionCandidate?.let { option ->
         var usage by remember(option.id) { mutableStateOf<AttributeUsage.Counts?>(null) }
         LaunchedEffect(option.id) { usage = AttributeUsage.forOption(app.database, category.id, option.id) }
-        AlertDialog(
-            onDismissRequest = { deleteOptionCandidate = null },
-            title = { Text("\"${option.label}\" löschen?") },
-            text = {
+        de.chc.rechnung.ui.components.LoudConfirmDialog( // Sweep 747 (module session, M #11 yes): deleting cannot be undone
+            title = "\"${option.label}\" löschen?",
+            confirmLabel = "Option löschen",
+            onConfirm = {
+                scope.launch {
+                    app.database.attributeOptionDao().delete(option)
+                    deleteOptionCandidate = null
+                }
+            },
+            onDismiss = { deleteOptionCandidate = null }
+        ) {
                 val u = usage
                 when {
                     u == null -> Text("Wird gezählt …", style = MaterialTheme.typography.bodySmall)
@@ -265,17 +268,8 @@ private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDele
                     )
                     else -> Text("Verschwindet aus der Auswahl.")
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    scope.launch {
-                        app.database.attributeOptionDao().delete(option)
-                        deleteOptionCandidate = null
-                    }
-                }) { Text("Löschen") }
-            },
-            dismissButton = { TextButton(onClick = { deleteOptionCandidate = null }) { Text("Abbrechen") } }
-        )
+            de.chc.rechnung.ui.components.CannotBeUndone()
+        }
     }
 }
 

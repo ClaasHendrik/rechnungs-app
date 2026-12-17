@@ -265,22 +265,20 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
     }
 
     deleting?.let { option ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text("\"${option.label}\" löschen?") },
-            text = {
-                Text("Verschwindet aus der Auswahl, und die zugehörigen Einträge der Preisliste werden entfernt. Bereits geschriebene Rechnungen bleiben unverändert.")
+        de.chc.rechnung.ui.components.LoudConfirmDialog( // Sweep 747 (module session, M #11 yes): deleting cannot be undone
+            title = "\"${option.label}\" löschen?",
+            confirmLabel = "Eintrag löschen",
+            onConfirm = {
+                scope.launch {
+                    app.database.attributeOptionDao().delete(option)
+                    PriceMatrix.syncAll(app.database)
+                    deleting = null
+                }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    scope.launch {
-                        app.database.attributeOptionDao().delete(option)
-                        PriceMatrix.syncAll(app.database)
-                        deleting = null
-                    }
-                }) { Text("Löschen") }
-            },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Abbrechen") } }
-        )
+            onDismiss = { deleting = null }
+        ) {
+            Text("Verschwindet aus der Auswahl, und die zugehörigen Einträge der Preisliste werden entfernt. Bereits geschriebene Rechnungen bleiben unverändert.")
+            de.chc.rechnung.ui.components.CannotBeUndone()
+        }
     }
 }
