@@ -2436,3 +2436,16 @@ side developer (rule of 15.12.): stream D, flags in section 5 of the sprint file
   dropped silently. Fonts only under OFL/Apache, listed in „Open-Source-Lizenzen“.
 - **Open (taste question for Claas):** light and dark per style (up to 14 looks) or one fixed look per style
   (8 looks, Nordlicht II keeps light + dark).
+
+## 2026-12-17 — Menu B gets built; closed test by early February; design inbox (Claas)
+
+- **C23 menu option B is built now** (Start · Verkauf · Kunden · Geld · Betrieb), no "where would you look?" test
+  first. Claas: create facts to measure later work against, readjust if it doesn't work. Planned for build 743, after
+  Sprint 2 (Billing base, styles, merges of B and D in 742).
+- **Play closed test starts at the latest early February 2027**, depending on Claas being accepted as a new developer.
+  C4 (`FLAG_SECURE`, `allowBackup` off) goes into the last tester build before that. Note: new personal Play
+  developer accounts must run a closed test with at least 12 testers for 14 days in a row before production access –
+  early February fits a roll-out at the end of March.
+- **Outside design work arrives in `design/eingang/`**, one note per file: what it is for, who made it, licence.
+  The main session checks it (licence, contrast, size) before anything goes into the app.
+- **B4 trademark "Kontor":** checked by Claas, no blocker for now.
