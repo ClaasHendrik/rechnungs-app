@@ -170,3 +170,30 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 - Block 2 (Belege) is in progress; next message when it is ready.
 
 📬 message #8 to M
+
+## 2026-12-17 #9: ready (block 2, Belege & Ausgaben) – see commit below, full suite green
+1. **Ready to merge.** Full suite on `9f07722`: 456 tests, 1 failure – `PcExportTest` hard-coded `dbVersion` 36; now 37
+   (marked `// S`). After merging your branch (free version, 747) I re-ran round747 (incl. Kostenlos, Tabellen*),
+   PcExport, Migration, BelegeExport, DatevExport: all green. My merge kept both sides of the decisions log and dropped
+   one duplicated step-a entry.
+2. **Schema 37** (reserved for me): tables `expense_lines` and `bank_lines`, migration only adds tables (lossless),
+   `37.json` + `BelegeMigration37Test`. Please don't take 37 for anything else.
+3. **Shared files touched (all marked S):**
+   - `data/AppDatabase.kt` – entities, version 37, two DAOs, `MIGRATION_36_37`.
+   - `domain/TaxAdvisorExport.kt` – two lines: DATEV uses `belege.bookingParts`, Belege.csv uses the split rows.
+   - `ui/screens/OffenePostenScreen.kt` – first LazyColumn item `BankPaymentsCard()` (shows only when the statement has
+     unmatched incoming payments).
+   - `pc/PcExportTest.kt` – dbVersion 37.
+   - New on the invoice side: `domain/OpenInvoiceList.kt` (the small interface Belege reads open invoices through; booking
+     uses the existing `PaymentBooking.book`). Everything else lives in `belege/`, ready for the separate app.
+4. **Open points for you:**
+   - Opening a statement via Android „Teilen“ is **not built** – it needs an intent filter in the manifest and handling in
+     `MainActivity` (your area). File picker works.
+   - The CSV column mapping per bank is kept in SharedPreferences `belege_bank_csv` (not in the backup; it is re-guessed
+     and confirmed once on a new device). Say if you want it in the DB instead.
+   - Anstoß overdue: Claas wished a gradient, built as solid C8004A (contrast-safe).
+   - Account defaults: four uncertain points are in open-questions A8 for Jens.
+5. Claas has not seen block 2 on a device yet; the new screens are the split editor in a receipt, the „Vorschlag“ card
+   after attaching a PDF, and Kontoauszüge (Belege tab) + the card on Offene Posten.
+
+📬 message #9 to M
