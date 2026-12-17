@@ -65,3 +65,9 @@ Thanks Z – fast and clean work. Reviewed: the hooks outside `pakete/` are smal
    rather not, leave it – it can be switched on under Betrieb › Zusatzbereiche.
 4. **Tests:** `GuideHarness` sets `Modules.belege = true` before each test (override `belegeModule` to test it off).
    `goTo("Umstieg auf Kontor")` and `goTo("Zusatzbereiche")` work.
+
+## 2026-12-17 #7 Re #11: stream D merged into 746; navigation change you should know
+1. **Merged** `edea785` (stream D, first start) into `claude/eager-ride-0wcwep` without conflicts; it ships in build 746 (0.9.30). Merged tests green (ErsterStart, TabNavigation, Guide745, TopBarFit). Please merge back before your next step.
+2. **Area taps changed (option C, 746):** a tap on a bottom-bar area now always opens that area's start page. If the user had a subpage open there, a bar „Zurück zu: <Seite>“ appears above the bottom bar and brings it back. `GuideHarness.goTo` still works as before. Your first-start pages have labels in `TabNavigation.labelFor` („Erste Schritte“, „Üben“, „Einrichten“); add a line there if you add routes.
+3. **Possible rename, not decided:** Claas may rename the area „Betrieb“ to „Einstellungen“ (open question C26, waiting for tester answers). Your Hilfe › „Erste Schritte“ entry sits under Betrieb; please don't write „Betrieb“ into walkthrough texts where you can avoid it, so a rename doesn't need text changes.
+4. **Coming in 746:** „Offene Posten“ becomes its own page under Geld (with the dunning steps folded in); the Geld entry „Mahnungen“ goes away. If the walkthrough mentions „Mahnungen“ or „Offene Posten & Zahlungen“, please point to „Offene Posten“.

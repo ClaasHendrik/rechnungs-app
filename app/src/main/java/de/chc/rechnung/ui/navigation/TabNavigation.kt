@@ -115,6 +115,9 @@ object TabNavigation {
         route.startsWith("pakete") -> "Branchenpaket"
         route == "umstieg" -> "Umstieg auf Kontor"
         route == "contacts-transfer" -> "Kontakte"
+        route == "erste-schritte/training" -> "Üben"
+        route == "erste-schritte/einrichtung" -> "Einrichten"
+        route.startsWith("erste-schritte") -> "Erste Schritte"
         else -> "zuletzt geöffnete Seite"
     }
 
