@@ -253,6 +253,7 @@ private fun licensesText(context: android.content.Context): String {
         append("• Cormorant – The Cormorant Project Authors (Stil „Nordlicht Noir“)\n")
         append("• Titan One – Rodrigo Fuenzalida (Stil „Drive-In“)\n")
         append("• Passion One – Fontstage (Stil „Schutzraum“)\n")
+        append("• Saira – The Saira Project Authors (Stil „Werk 17“)\n")
         append("• Liberation Sans (Ersatzschrift in PdfBox-Android) – Google Corporation, Red Hat, Inc.\n")
         append("\nPdfBox-Android enthält außerdem Schriftmaße und Zeichenlisten von Adobe und Daten des Unicode-Konsortiums " +
             "(Hinweise und Lizenzen unten).\n")
@@ -268,7 +269,7 @@ private fun licensesText(context: android.content.Context): String {
         // 729 (review M6): Apache 2.0 §4(d) – the NOTICE of PdfBox/PDFBox, plus the Adobe and Unicode data licences.
         runCatching { context.assets.open("licenses/PdfBox-Android-NOTICE.txt").bufferedReader().use { it.readText() } }.getOrNull()
             ?.let { append("\n\n").append(it) }
-        listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt", "licenses/OFL-Fredoka.txt", "licenses/OFL-Cormorant.txt", "licenses/OFL-Titan-One.txt", "licenses/OFL-Passion-One.txt").forEach { f ->
+        listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt", "licenses/OFL-Fredoka.txt", "licenses/OFL-Cormorant.txt", "licenses/OFL-Titan-One.txt", "licenses/OFL-Passion-One.txt", "licenses/OFL-Saira.txt").forEach { f ->
             runCatching { context.assets.open(f).bufferedReader().use { it.readText() } }.getOrNull()?.let { append("\n\n").append(it) }
         }
     }
