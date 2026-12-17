@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import de.chc.rechnung.domain.PracticeData
 import de.chc.rechnung.pakete.Antworten
 import de.chc.rechnung.pakete.Branchenpaket
+import de.chc.rechnung.pakete.PaketEntwurf
 import de.chc.rechnung.pakete.PaketInstaller
 import de.chc.rechnung.pakete.PaketKatalog
 import de.chc.rechnung.pakete.PaketSuche
@@ -107,6 +108,10 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
     val paket = PaketKatalog.byId(packageId) ?: run { LaunchedEffect(Unit) { onBack() }; return }
     val scope = rememberCoroutineScope()
     var answers by remember { mutableStateOf<Antworten>(PaketInstaller.withDefaults(paket, emptyMap())) }
+    // Rule 3: answers from an unfinished setup come back – the user chooses „Weiter bearbeiten“ or „Neu beginnen“.
+    val saved = remember { PaketEntwurf.load(app, paket.id) }
+    var resumeOpen by remember { mutableStateOf(saved != null) }
+    var confirmRestart by remember { mutableStateOf(false) }
     var plan by remember { mutableStateOf<PaketInstaller.Plan?>(null) }
     var applied by remember { mutableStateOf<PaketInstaller.Plan?>(null) }
     var practiceAdded by remember { mutableStateOf<Int?>(null) }
@@ -126,7 +131,7 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
                 Text("Übernommen: ${paket.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 if (done.changes.isEmpty() && done.newItems.isEmpty()) Text("Es war schon alles so eingestellt.")
                 done.changes.forEach { c -> Line(c.title, c.detail) }
-                if (done.newItems.isNotEmpty()) Line("${done.newItems.size} typische Artikel angelegt", "Ohne Preis – die Preise tragen Sie unter Artikel ein.")
+                if (done.newItems.isNotEmpty()) Line("${done.newItems.size} typische Artikel und Leistungen angelegt", "Ohne Preis – die Preise tragen Sie unter „Artikel & Leistungen“ ein.")
                 if (done.waitingForCheck.isNotEmpty()) Line("Kommt nach der fachlichen Prüfung", "${done.waitingForCheck.size} Hinweise und Artikel")
                 if (paket.practice.customers.isNotEmpty() && canPractice) {
                     if (practiceAdded == null) {
@@ -142,6 +147,26 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
             Text(paket.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(paket.shortText)
             Text("Version ${paket.version} · " + rechtsstandLabel(paket), style = MaterialTheme.typography.bodySmall)
+            if (resumeOpen && saved != null) {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Unfertige Eingabe", fontWeight = FontWeight.Bold)
+                        Text("Sie haben die Einrichtung dieses Pakets schon begonnen. Ihre Antworten sind gespeichert.")
+                        Button(onClick = { answers = PaketInstaller.withDefaults(paket, saved); resumeOpen = false }, modifier = Modifier.fillMaxWidth()) { Text("Weiter bearbeiten") }
+                        OutlinedButton(onClick = { confirmRestart = true }, modifier = Modifier.fillMaxWidth()) { Text("Neu beginnen") }
+                    }
+                }
+                if (confirmRestart) de.chc.rechnung.ui.components.LoudConfirmDialog(
+                    title = "Antworten verwerfen?",
+                    confirmLabel = "Antworten verwerfen",
+                    onConfirm = { PaketEntwurf.clear(app, paket.id); confirmRestart = false; resumeOpen = false },
+                    onDismiss = { confirmRestart = false }
+                ) {
+                    de.chc.rechnung.ui.components.CannotBeUndone()
+                    Text("Ihre bisherigen Antworten zu diesem Paket gehen verloren.")
+                }
+                return@Column
+            }
 
             paket.questions.filter { it.showIf(answers) }.forEach { q ->
                 Card(Modifier.fillMaxWidth()) {
@@ -150,9 +175,10 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
                         if (q.help.isNotEmpty()) Text(q.help, style = MaterialTheme.typography.bodySmall)
                         q.options.forEach { o ->
                             val selected = answers[q.id] == o.id
-                            Row(Modifier.fillMaxWidth().selectable(selected = selected, onClick = {
+                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected, onClick = {
                                 answers = PaketInstaller.withDefaults(paket, answers + (q.id to o.id))
-                            }).padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                PaketEntwurf.save(app, paket.id, answers)
+                            }), verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = selected, onClick = null)
                                 Spacer(Modifier.width(8.dp))
                                 Text(o.label)
@@ -171,8 +197,8 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
                 p.changes.forEach { c -> Line(c.title, c.detail) }
                 if (p.newUnits.isNotEmpty()) Line("Neue Einheiten", p.newUnits.joinToString())
                 if (p.newItems.isNotEmpty()) {
-                    Line("${p.newItems.size} typische Artikel, ohne Preis", p.newItems.groupBy { it.group }.entries.joinToString("\n") { (g, l) -> "$g: " + l.joinToString { it.name } })
-                    Text("Die Preise tragen Sie unter Artikel selbst ein.", style = MaterialTheme.typography.bodySmall)
+                    Line("${p.newItems.size} typische Artikel und Leistungen, ohne Preis", p.newItems.groupBy { it.group }.entries.joinToString("\n") { (g, l) -> "$g: " + l.joinToString { it.name } })
+                    Text("Die Preise tragen Sie unter „Artikel & Leistungen“ selbst ein.", style = MaterialTheme.typography.bodySmall)
                 }
                 if (p.kept.isNotEmpty()) {
                     Text("Das bleibt, wie Sie es eingestellt haben", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -186,9 +212,10 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
                 Button(onClick = {
                     scope.launch {
                         PaketInstaller.apply(app, p)
+                        PaketEntwurf.clear(app, paket.id)
                         withContext(Dispatchers.Main) { applied = p }
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text("Übernehmen") }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Paket übernehmen") }
             }
         }
     }
