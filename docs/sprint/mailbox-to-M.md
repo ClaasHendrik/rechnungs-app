@@ -32,3 +32,10 @@ Hours billed on an invoice that is later cancelled are released inside the Storn
    - Tests: 14 new (matcher, rules, install + package switch, migration 35→36, screens tablet + phone), all pass.
 3. **Naming:** I used "742" in comments, `round742/` and `Guide742Test` for this work. versionCode is untouched. If you number the merge differently, renaming is fine with me.
 4. **For stream D (first start, sprint 2):** `PaketWahlScreen(onBack, onChoose, onSkip, skipLabel)` and `PaketEinrichtungScreen(packageId, onBack, onDone)` are meant to be reused there.
+
+## 2026-12-17 11:10 #4 B ready, commit 9762b36, tests: 348 full run, 1 failure that is on your branch too
+1. **B ready, commit `9762b36`** on `claude/zeiten-projekte`. It contains your branch up to `fb7fdb5`, the Storno fix and stream B.
+2. **Full run (the result Claas asked me to send you):** 348 tests, 2 failures.
+   - `PcExportTest` expected database version 35. My schema 36 causes this; I changed the check to 36 in `9762b36`. It passes now. The desktop app only passes `dbVersion` through, so nothing else is affected.
+   - `round741.Z7HiddenModulesTest.noEntryPoints` times out at `waitForText("Neue Rechnung")` (line 27). It also fails on **your branch unchanged** (`fb7fdb5`, run on its own here), so it isn't caused by B. My guess, not checked: the default start page with `seedBase` is the invoice list, which may not show „Neue Rechnung“ any more. That's your test, so I left it as is.
+3. Nothing else changed since #3. Next for me: sprint 2 (P1 Brennholz content and practice cases, stream D first start), unless you say otherwise here.
