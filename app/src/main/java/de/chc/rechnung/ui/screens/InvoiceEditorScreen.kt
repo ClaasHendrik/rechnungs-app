@@ -52,7 +52,7 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
 private val eurFmt = NumberFormat.getCurrencyInstance(Locale.GERMANY)
-private val uiKeyCounter = AtomicLong(1)
+private val uiKeyCounter = AtomicLong(System.currentTimeMillis() * 1000) // 744: never repeats keys of lines restored from a slot
 
 /** Discount steps offered on the invoice-level discount picker: 0, 5, 10, …, 50. */
 private val discountSteps = (0..50 step 5).toList()
@@ -74,7 +74,7 @@ private data class EditableLine(
     /** {categoryId -> AttributeValue}, copied from the chosen product when this line was added. Empty for a free-form line. */
     val attributeValues: Map<Long, AttributeValue> = emptyMap(),
     val sourceProductId: Long? = null
-) {
+) : java.io.Serializable {
     fun toLineItem(invoiceId: Long, position: Int) = InvoiceLineItem(
         invoiceId = invoiceId,
         position = position,
@@ -747,7 +747,7 @@ internal fun CustomerPicker(
         placeholder = "Kunde auswählen",
         action = onCreateNew?.let { SelectAction("+ Neuer Kunde", it) },
         emptyText = "Noch keine Kunden angelegt",
-        supportingText = if (drafts > 0) "$drafts Kunde(n) als Entwurf nicht wählbar – erst unter „Kunden“ vervollständigen." else null,
+        supportingText = if (drafts > 0) "$drafts Kunde(n) unvollständig, noch nicht wählbar – erst unter „Kunden“ vervollständigen." else null,
         modifier = Modifier.fillMaxWidth()
     )
 }

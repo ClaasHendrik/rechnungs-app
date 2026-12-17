@@ -131,7 +131,7 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
                         headlineContent = {
                             if (customer.isDraft) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(customer.name)
-                                de.chc.rechnung.ui.components.StatusLabel("Entwurf", de.chc.rechnung.ui.components.StatusKind.WARNING)
+                                de.chc.rechnung.ui.components.StatusLabel("Unvollständig", de.chc.rechnung.ui.components.StatusKind.WARNING)
                             } else Text(customer.name)
                         },
                         supportingContent = {
@@ -183,6 +183,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
 
     val pickContact = rememberPhoneContactPicker { c -> form = form.fromContact(c) }
 
+    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
     fun save(force: Boolean = false) {
         scope.launch {
             numberProblem = de.chc.rechnung.domain.CustomerNumbers.problem(app.database, form.customerNumber, customerId)
@@ -190,12 +191,13 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             checkState.attemptSave(scope, toSave.checks(numberProblem), force) {
                 toSave.logExplicitChoices(checkState)
                 app.database.customerDao().upsert(toSave.toCustomer(customerId))
+                discardUnfinished()
                 onDone()
             }
         }
     }
 
-    /** 0.9.5: "Als Entwurf speichern" – only name and a unique customer number are needed. */
+    /** 0.9.5: "Als Entwurf speichern" (744: „Unvollständig speichern“) – only name and a unique customer number are needed. */
     fun saveDraft() {
         scope.launch {
             numberProblem = de.chc.rechnung.domain.CustomerNumbers.problem(app.database, form.customerNumber, customerId)
@@ -206,6 +208,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             checkState.saveDraft(scope, all) {
                 toSave.logExplicitChoices(checkState)
                 app.database.customerDao().upsert(toSave.toCustomer(customerId, draft = true))
+                discardUnfinished()
                 onDone()
             }
         }
@@ -223,6 +226,8 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
         loaded = true
         draftLoaded[0] = true
     }
+    // 744 (rule 3): unfinished input comes back; saving or deleting ends it.
+    de.chc.rechnung.ui.components.DraftBaseline(loaded)
 
     Scaffold(
         topBar = {
@@ -270,7 +275,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             // 0.9.5: never greyed out – problems are explained in the style chosen in the test area.
             de.chc.rechnung.ui.checks.SaveProblems(checkState, checks, onOverride = { save(force = true) })
             if (form.isDraft) {
-                Text("Dieser Kunde ist ein Entwurf: Er kann erst für Rechnungen, Angebote und Aufträge gewählt werden, wenn er vollständig gespeichert ist.",
+                Text("Dieser Kunde ist unvollständig: Er kann erst für Rechnungen, Angebote und Aufträge gewählt werden, wenn er vollständig gespeichert ist.",
                     style = MaterialTheme.typography.bodySmall)
             }
             de.chc.rechnung.ui.checks.SaveButton(checkState, checks, "Speichern", onClick = { save() })
@@ -278,7 +283,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             // 0.9.5 (Claas): keep what is there without making the customer usable yet. Only for new customers or drafts –
             // an existing, complete customer may already be on invoices.
             if ((customerId == 0L || form.isDraft) && checks.any { !it.ok }) {
-                OutlinedButton(onClick = { saveDraft() }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Als Entwurf speichern (später vervollständigen)") }
+                OutlinedButton(onClick = { saveDraft() }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Unvollständig speichern") }
             }
 
             if (customerId != 0L) {
@@ -293,25 +298,26 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                 var showDeleteConfirm by remember { mutableStateOf(false) }
                 var deleteError by remember { mutableStateOf<String?>(null) }
                 if (showDeleteConfirm) {
-                    AlertDialog(
-                        onDismissRequest = { showDeleteConfirm = false },
-                        title = { Text("Kunde löschen?") },
-                        text = { Text("\"${form.name}\" wird endgültig gelöscht. Kunden mit Rechnungen (auch Entwürfen), Angeboten, Aufträgen${if (de.chc.rechnung.Modules.zeiten) " oder Projekten" else ""} können nicht gelöscht werden — Rechnungen müssen aus rechtlichen Gründen erhalten bleiben.") },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                showDeleteConfirm = false
-                                scope.launch {
-                                    try {
-                                        app.database.customerDao().getById(customerId)?.let { app.database.customerDao().delete(it) }
-                                        onDone()
-                                    } catch (e: Exception) {
-                                        deleteError = "Kunde kann nicht gelöscht werden, solange Rechnungen, Angebote, Aufträge" + (if (de.chc.rechnung.Modules.zeiten) " oder Projekte" else "") + " auf ihn verweisen."
-                                    }
+                    de.chc.rechnung.ui.components.LoudConfirmDialog(
+                        title = "Kunde löschen?",
+                        confirmLabel = "Kunde löschen",
+                        onConfirm = {
+                            showDeleteConfirm = false
+                            scope.launch {
+                                try {
+                                    app.database.customerDao().getById(customerId)?.let { app.database.customerDao().delete(it) }
+                                    discardUnfinished()
+                                    onDone()
+                                } catch (e: Exception) {
+                                    deleteError = "Kunde kann nicht gelöscht werden, solange Rechnungen, Angebote, Aufträge" + (if (de.chc.rechnung.Modules.zeiten) " oder Projekte" else "") + " auf ihn verweisen."
                                 }
-                            }) { Text("Löschen") }
+                            }
                         },
-                        dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Abbrechen") } }
-                    )
+                        onDismiss = { showDeleteConfirm = false }
+                    ) {
+                        de.chc.rechnung.ui.components.CannotBeUndone()
+                        Text("\"${form.name}\" wird gelöscht. Kunden mit Rechnungen (auch solchen ohne Nummer), Angeboten, Aufträgen${if (de.chc.rechnung.Modules.zeiten) " oder Projekten" else ""} können nicht gelöscht werden – Rechnungen müssen aus rechtlichen Gründen erhalten bleiben.")
+                    }
                 }
                 OutlinedButton(
                     onClick = { showDeleteConfirm = true },
@@ -326,27 +332,21 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                 // 0.9.4: GDPR erasure request while invoices must still be kept.
                 var showAnonymise by remember { mutableStateOf(false) }
                 if (showAnonymise) {
-                    AlertDialog(
-                        onDismissRequest = { showAnonymise = false },
-                        title = { Text("Kontaktdaten löschen (Datenschutz)?") },
-                        text = {
-                            Text(
-                                "Für Kunden, die die Löschung ihrer Daten verlangen: E-Mail, Telefon und Notizen werden gelöscht. " +
-                                    "Name und Anschrift bleiben, weil Rechnungen 8 Jahre aufbewahrt werden müssen – das erlaubt die DSGVO " +
-                                    "(Art. 17 Abs. 3). Abgeschlossene Rechnungen bleiben unverändert."
-                            )
+                    de.chc.rechnung.ui.components.LoudConfirmDialog(
+                        title = "Kontaktdaten löschen (Datenschutz)?",
+                        confirmLabel = "Kontaktdaten löschen",
+                        onConfirm = {
+                            showAnonymise = false
+                            scope.launch {
+                                de.chc.rechnung.domain.CustomerPrivacy.anonymise(app, customerId)
+                                form = form.copy(email = "", phone = "", notes = "")
+                            }
                         },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                showAnonymise = false
-                                scope.launch {
-                                    de.chc.rechnung.domain.CustomerPrivacy.anonymise(app, customerId)
-                                    form = form.copy(email = "", phone = "", notes = "")
-                                }
-                            }) { Text("Löschen") }
-                        },
-                        dismissButton = { TextButton(onClick = { showAnonymise = false }) { Text("Abbrechen") } }
-                    )
+                        onDismiss = { showAnonymise = false }
+                    ) {
+                        de.chc.rechnung.ui.components.CannotBeUndone()
+                        Text("Für Kunden, die die Löschung ihrer Daten verlangen: E-Mail, Telefon und Notizen werden gelöscht. Name und Anschrift bleiben, weil Rechnungen 8 Jahre aufbewahrt werden müssen – das erlaubt die DSGVO (Art. 17 Abs. 3). Abgeschlossene Rechnungen bleiben unverändert.")
+                    }
                 }
                 TextButton(onClick = { showAnonymise = true }, modifier = Modifier.fillMaxWidth()) {
                     Text("Kontaktdaten löschen (Datenschutz-Anfrage)")
@@ -382,7 +382,7 @@ internal data class CustomerForm(
     val isDraft: Boolean = false,
     /** 722: „Meine Eingabe ist richtig“ for an address the PLZ directory does not confirm. */
     val postalConfirmed: String = ""
-) {
+) : java.io.Serializable {
     fun postalError() = de.chc.rechnung.domain.Validation.postalCode(postalCode, country)
     fun numberFormatError() = de.chc.rechnung.domain.Validation.customerNumber(customerNumber.trim())
     fun vatError() = if (taxStatus == CustomerTaxStatus.EU_BUSINESS_REVERSE_CHARGE) de.chc.rechnung.domain.Validation.vatId(vatId) else null

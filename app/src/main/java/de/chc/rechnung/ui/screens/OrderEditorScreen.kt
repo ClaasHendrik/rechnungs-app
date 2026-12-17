@@ -44,7 +44,7 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
 private val eurFmtOrder = NumberFormat.getCurrencyInstance(Locale.GERMANY)
-private val orderLineKeyCounter = AtomicLong(1)
+private val orderLineKeyCounter = AtomicLong(System.currentTimeMillis() * 1000) // 744: never repeats keys of lines restored from a slot
 
 internal data class EditableOrderLine(
     val uiKey: Long = orderLineKeyCounter.incrementAndGet(),
@@ -55,7 +55,7 @@ internal data class EditableOrderLine(
     val taxRateType: TaxRateType = TaxRateType.STANDARD,
     val attributeValues: Map<Long, AttributeValue> = emptyMap(),
     val sourceProductId: Long? = null
-) {
+) : java.io.Serializable {
     fun toOrderLineItem(orderId: Long, position: Int) = OrderLineItem(
         orderId = orderId,
         position = position,

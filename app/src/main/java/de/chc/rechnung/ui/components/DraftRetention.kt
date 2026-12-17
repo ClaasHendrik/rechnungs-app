@@ -295,7 +295,14 @@ object Unfinished {
     fun clearAll(context: Context) { dir(context).listFiles()?.forEach { it.delete() } }
 
     /** Dialog flags and similar are never brought back (a restored editor must not pop up a dialog). */
-    fun isTransient(id: String): Boolean = id.substringAfterLast('.').let { it.startsWith("show") || it.startsWith("pending") }
+    fun isTransient(id: String): Boolean = id.substringAfterLast('.').let { n -> TRANSIENT_PREFIXES.any { n.startsWith(it) } }
+
+    /**
+     * Retained values that are never written to a slot: open dialogs, progress flags, messages, and pictures/files
+     * picked from the camera or the file manager (a bitmap is too big, and a picked file's permission does not
+     * survive a restart – the user picks it again).
+     */
+    private val TRANSIENT_PREFIXES = listOf("show", "pending", "confirm", "saving", "message", "preview", "attachment", "reasonFor")
 
     /** Form state (a value the user edits); other retained objects (focus handles …) are skipped when not storable. */
     fun isFormState(v: Any?) = v is MutableState<*> || v is SnapshotStateList<*> || v is SnapshotStateMap<*, *>

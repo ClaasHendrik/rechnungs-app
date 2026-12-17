@@ -507,6 +507,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
         unitId = u.id; unit = u.label; unitTypeFilter = u.type
     }
 
+    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
     fun saveProduct() {
         if (name.isBlank()) return
         val price = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)
@@ -520,6 +521,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                     catalogGroup = catalogGroup.trim()
                 )
             )
+            discardUnfinished()
             onDone()
         }
     }
@@ -556,6 +558,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
         if (isDuplicate) { kotlinx.coroutines.delay(30); runCatching { nameFocus.requestFocus() } }
         draftLoaded[0] = true
     }
+    // 744 (rule 3): unfinished input comes back; saving ends it.
+    de.chc.rechnung.ui.components.DraftBaseline(loaded)
 
     Scaffold(
         topBar = {

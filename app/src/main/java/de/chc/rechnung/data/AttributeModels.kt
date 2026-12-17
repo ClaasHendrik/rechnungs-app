@@ -103,7 +103,7 @@ interface AttributeOptionDao {
  * same "snapshot, don't reference back" rule used elsewhere in this app, so
  * an old invoice never changes if a category/option is edited later).
  */
-sealed class AttributeValue {
+sealed class AttributeValue : java.io.Serializable {
     data class SelectOption(val optionId: Long) : AttributeValue()
     data class Number(val value: Double) : AttributeValue()
     data class Text(val value: String) : AttributeValue()

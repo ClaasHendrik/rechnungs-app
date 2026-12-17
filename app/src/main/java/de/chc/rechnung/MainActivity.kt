@@ -812,7 +812,7 @@ private suspend fun editableNow(app: RechnungApp, type: String, id: Long): Boole
     "offer" -> app.database.offerDao().getById(id)?.isDraft == true
     "order" -> app.database.orderDao().getById(id)?.isFixed == false
     "customer" -> app.database.customerDao().getById(id) != null
-    "product" -> app.database.productDao().getById(id) != null
+    "product" -> app.database.productDao().getById(kotlin.math.abs(id)) != null // < 0: copy of that product
     "expense" -> app.database.expenseDao().getById(id) != null
     else -> true
 }

@@ -231,6 +231,14 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
         }
         draftLoaded[0] = true
     }
+    // 744: after coming back from a stored slot the picture is not part of it – load the stored one again.
+    LaunchedEffect(existing?.fileName) {
+        val name = existing?.fileName ?: return@LaunchedEffect
+        if (preview == null && attachment == null) preview = withContext(Dispatchers.IO) { de.chc.rechnung.domain.ImportedInvoices.loadPreview(Belege.file(app, name).path) }
+    }
+    // 744 (rule 3): unfinished input comes back; saving or deleting ends it.
+    de.chc.rechnung.ui.components.DraftBaseline(loaded)
+    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
     val amount = de.chc.rechnung.domain.Amounts.parse(amountText)
     val canSave = loaded && !saving && amount != null && amount > 0 && supplier.isNotBlank()
 
@@ -305,7 +313,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                         val e = base.copy(date = date, supplier = supplier.trim(), receiptNumber = receiptNumber.trim(), gross = amount ?: 0.0,
                             taxRate = rate, category = category.name, paidWith = paidWith.name, note = note.trim())
                         runCatching { Belege.saveExpense(app, e, attachment) }
-                            .onSuccess { onDone() }
+                            .onSuccess { discardUnfinished(); onDone() }
                             .onFailure {
                                 if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else message = "Speichern fehlgeschlagen: ${it.message}"
                                 saving = false
@@ -336,7 +344,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                         val e = base.copy(date = date, supplier = supplier.trim(), receiptNumber = receiptNumber.trim(), gross = amount ?: 0.0,
                             taxRate = rate, category = category.name, paidWith = paidWith.name, note = note.trim())
                         runCatching { Belege.saveExpense(app, e, attachment, reason) }
-                            .onSuccess { onDone() }
+                            .onSuccess { discardUnfinished(); onDone() }
                             .onFailure { message = "Speichern fehlgeschlagen: ${it.message}"; saving = false }
                     }
                 }) { Text("Korrektur speichern") }
@@ -344,13 +352,15 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             dismissButton = { TextButton(onClick = { reasonFor = null }) { Text("Abbrechen") } },
         )
     }
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text("Beleg löschen?") },
-        text = { Text("Der Beleg und sein Foto werden aus der App entfernt. Das Papieroriginal bleibt davon unberührt.") },
-        confirmButton = { TextButton(onClick = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id) }.onSuccess { onDone() }.onFailure { message = it.message } } }) { Text("Löschen") } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } },
-    )
+    if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Beleg löschen?",
+        confirmLabel = "Beleg löschen",
+        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id) }.onSuccess { discardUnfinished(); onDone() }.onFailure { message = it.message } } },
+        onDismiss = { confirmDelete = false },
+    ) {
+        de.chc.rechnung.ui.components.CannotBeUndone()
+        Text("Der Beleg und sein Foto werden aus der App entfernt. Das Papieroriginal bleibt davon unberührt.")
+    }
 }
 
 /** Add or replace one bank statement. [id] 0 = new. */
@@ -422,11 +432,13 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
             ) { Text("Kontoauszug speichern") }
         }
     }
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text("Kontoauszug löschen?") },
-        text = { Text("Die Datei wird aus der App entfernt.") },
-        confirmButton = { TextButton(onClick = { confirmDelete = false; scope.launch { Belege.deleteStatement(app, id); onDone() } }) { Text("Löschen") } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } },
-    )
+    if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Kontoauszug löschen?",
+        confirmLabel = "Kontoauszug löschen",
+        onConfirm = { confirmDelete = false; scope.launch { Belege.deleteStatement(app, id); onDone() } },
+        onDismiss = { confirmDelete = false },
+    ) {
+        de.chc.rechnung.ui.components.CannotBeUndone()
+        Text("Die Datei wird aus der App entfernt.")
+    }
 }
