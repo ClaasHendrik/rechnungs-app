@@ -1,4 +1,7 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.Card
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.bleed
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -191,8 +194,8 @@ private fun QuickAction(label: String, icon: ImageVector, primary: Boolean = fal
         de.chc.rechnung.ui.components.FitText(label, style = MaterialTheme.typography.labelLarge)
     }
     val m = modifier.height(48.dp)
-    if (primary) Button(onClick = onClick, modifier = m, contentPadding = pad, content = content)
-    else OutlinedButton(onClick = onClick, modifier = m, contentPadding = pad, content = content)
+    if (primary) Button(onClick = onClick, modifier = m, contentPadding = pad, materialDefaults = true, content = content)
+    else OutlinedButton(onClick = onClick, modifier = m, contentPadding = pad, materialDefaults = true, content = content)
 }
 
 @Composable
@@ -214,7 +217,8 @@ private fun TodoGroup(title: String, items: List<HomeSummary.Item>, highlight: B
             shown.forEach { item ->
                 Column(Modifier.fillMaxWidth().clickable { onOpen(item.id) }.padding(horizontal = inset, vertical = 8.dp)) {
                     Text(item.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(item.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // 747: on the filled overdue card of the optional styles the detail line uses the card's text colour.
+                    Text(item.detail, style = MaterialTheme.typography.bodyMedium, color = if (highlight && de.chc.rechnung.ui.theme.LocalStyleSpec.current.filledOverdue) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (items.size > 3) {
@@ -257,7 +261,7 @@ private fun GettingStarted(onDone: () -> Unit) {
             Text("4. Betrieb → Datensicherung einrichten.", style = MaterialTheme.typography.bodyMedium)
             Text("Sie hatten schon Rechnungen vor Kontor? Betrieb → Umstieg auf Kontor: Nummern fortsetzen und offene Rechnungen übernehmen.", style = MaterialTheme.typography.bodyMedium)
             if (canOfferSample) {
-                OutlinedButton(onClick = { scope.launch { de.chc.rechnung.domain.SampleData.load(app); canOfferSample = false; onDone() } }) {
+                OutlinedButton(materialDefaults = true, onClick = { scope.launch { de.chc.rechnung.domain.SampleData.load(app); canOfferSample = false; onDone() } }) {
                     Text("Beispieldaten zum Ausprobieren laden")
                 }
             }

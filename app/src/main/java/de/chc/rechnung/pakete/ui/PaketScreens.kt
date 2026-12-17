@@ -37,6 +37,7 @@ import de.chc.rechnung.ui.screens.InfoNote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.chc.rechnung.ui.components.Card
 
 /**
  * Stream B, C22: choose an industry package. Free text („Ihr Beruf“) → the best 1–3 packages; „Passt nicht? Alle

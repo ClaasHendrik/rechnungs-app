@@ -60,6 +60,9 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import de.chc.rechnung.ui.components.Card
+import de.chc.rechnung.ui.components.OutlinedCard
+import de.chc.rechnung.ui.components.ExtendedFloatingActionButton
 
 /** Navigation after a database call: back on the main thread (as in the offer screen). */
 private suspend fun onMain(block: () -> Unit) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { block() }

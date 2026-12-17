@@ -12,6 +12,10 @@ import de.chc.rechnung.ui.theme.NordlichtDarkPalette
 import de.chc.rechnung.ui.theme.NordlichtLightColors
 import de.chc.rechnung.ui.theme.NordlichtLightPalette
 import de.chc.rechnung.ui.theme.StyleLook
+import de.chc.rechnung.ui.theme.LookExtras
+import de.chc.rechnung.ui.theme.StyleSpec
+import de.chc.rechnung.ui.theme.StyleShapes
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /*
  * Optional style "Klare Linie" (S1, Claas 17.12.2026; source: brand/styles/, style samples round 1).
@@ -24,6 +28,13 @@ import de.chc.rechnung.ui.theme.StyleLook
 private val Ink = Color(0xFF1E1E1E)
 private val Paper = Color(0xFFF6F1E4)
 private val DarkInk = Color(0xFF1B1A17)
+
+val NunitoBody = FontFamily(
+    Font(R.font.nunito_regular, FontWeight.Normal),
+    Font(R.font.nunito_medium, FontWeight.Medium),
+    Font(R.font.nunito_bold, FontWeight.SemiBold),
+    Font(R.font.nunito_bold, FontWeight.Bold)
+)
 
 val FredokaHeading = FontFamily(Font(R.font.fredoka_semibold, FontWeight.SemiBold))
 
@@ -40,12 +51,16 @@ private val KlareLinieLight = StyleLook(
         surfaceContainerHigh = Color.White, surfaceContainerHighest = Color.White,
         outline = Ink, outlineVariant = Color(0xFFD9CFB8),
         error = Color(0xFFC4161C), onError = Color.White,
-        errorContainer = Color(0xFFFADBD7), onErrorContainer = Color(0xFF5A1712)
+        errorContainer = Color(0xFFC8362E), onErrorContainer = Color.White
     ),
     palette = NordlichtLightPalette.copy(
         accentFill = Color(0xFFE2662A), onAccent = Ink,
         success = Color(0xFF3F6B2F), warning = Color(0xFF8A5A0E), danger = Color(0xFFC4161C),
         info = Color(0xFF2A5D9A), subtle = Color(0xFF5A5650)
+    ),
+    extras = LookExtras(
+        outlineColor = Ink, barTitle = Color(0xFFB54A14), barRules = listOf(2.dp to Ink),
+        navColor = Color.White, navRule = Ink, navIndicator = Color(0xFFE2662A), navActiveContent = Ink
     )
 )
 
@@ -62,12 +77,16 @@ private val KlareLinieDark = StyleLook(
         surfaceContainerHigh = Color(0xFF2A2823), surfaceContainerHighest = Color(0xFF2A2823),
         outline = Color(0xFFCFC6B2), outlineVariant = Color(0xFF3A372F),
         error = Color(0xFFFF5A5F), onError = DarkInk,
-        errorContainer = Color(0xFF5A1712), onErrorContainer = Color(0xFFFADBD7)
+        errorContainer = Color(0xFFC8362E), onErrorContainer = Color.White
     ),
     palette = NordlichtDarkPalette.copy(
         accentFill = Color(0xFFF5A35C), onAccent = DarkInk,
         success = Color(0xFF8CC57A), warning = Color(0xFFE6B566), danger = Color(0xFFFF5A5F),
         info = Color(0xFF8DB4E8), subtle = Color(0xFFADA593)
+    ),
+    extras = LookExtras(
+        outlineColor = Color(0xFFD9D2C0), barTitle = Color(0xFFF5A35C), barRules = listOf(2.dp to Color(0xFFD9D2C0)),
+        navColor = Color(0xFF2A2823), navRule = Color(0xFFD9D2C0), navIndicator = Color(0xFFF5A35C), navActiveContent = DarkInk
     )
 )
 
@@ -78,5 +97,10 @@ val KLARE_LINIE = AppStyle(
     light = KlareLinieLight,
     dark = KlareLinieDark,
     headingFont = FredokaHeading,
-    corner = 6.dp
+    corner = 6.dp,
+    // 747: full style-sheet look (Claas 17.12.2026): one even ink line around buttons, cards, chips and fields.
+    spec = StyleSpec(
+        buttonShape = RoundedCornerShape(8.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(6.dp),
+        inputShape = RoundedCornerShape(6.dp), outline = 2.dp, buttonFont = FredokaHeading, bodyFont = NunitoBody, filledOverdue = true
+    )
 )

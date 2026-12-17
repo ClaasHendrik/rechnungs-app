@@ -1,6 +1,8 @@
 package de.chc.rechnung.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.RowScope
@@ -54,11 +56,14 @@ fun TopAppBar(
         val compact = byWidth || wideActions + reserve > maxW
         val bar = subcompose("bar") {
             CompositionLocalProvider(LocalTopBarCompact provides compact) {
-                androidx.compose.material3.TopAppBar(
-                    title = { CompositionLocalProvider(LocalDensity provides titleDensity) { title() } },
-                    navigationIcon = navigationIcon,
-                    actions = actions
-                )
+                StyledBar {
+                    androidx.compose.material3.TopAppBar(
+                        title = { CompositionLocalProvider(LocalDensity provides titleDensity) { title() } },
+                        navigationIcon = navigationIcon,
+                        actions = actions,
+                        colors = barColors()
+                    )
+                }
             }
         }.map { it.measure(constraints.copy(minWidth = maxW)) }
         val h = bar.maxOfOrNull { it.height } ?: 0
@@ -66,13 +71,59 @@ fun TopAppBar(
     }
 }
 
+/** 747 (full style look): the style's bar colours; Material's defaults for Nordlicht II. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun barColors(): androidx.compose.material3.TopAppBarColors {
+    val x = de.chc.rechnung.ui.theme.LocalLookExtras.current
+    if (x.barBrush == null && x.barContent == null && x.barTitle == null) return androidx.compose.material3.TopAppBarDefaults.topAppBarColors()
+    val d = androidx.compose.material3.TopAppBarDefaults.topAppBarColors()
+    val c = x.barContent
+    return androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+        containerColor = if (x.barBrush != null) androidx.compose.ui.graphics.Color.Transparent else d.containerColor,
+        scrolledContainerColor = if (x.barBrush != null) androidx.compose.ui.graphics.Color.Transparent else d.scrolledContainerColor,
+        titleContentColor = x.barTitle ?: c ?: d.titleContentColor,
+        navigationIconContentColor = c ?: d.navigationIconContentColor,
+        actionIconContentColor = c ?: d.actionIconContentColor
+    )
+}
+
+/** 747: the bar's background (gradient) and the style's lines or stripes under it; nothing extra for Nordlicht II. */
+@Composable
+private fun StyledBar(bar: @Composable () -> Unit) {
+    val x = de.chc.rechnung.ui.theme.LocalLookExtras.current
+    if (x.barBrush == null && x.barRules.isEmpty() && x.barStripes == null) { bar(); return }
+    androidx.compose.foundation.layout.Column(
+        if (x.barBrush != null) Modifier.background(x.barBrush) else Modifier
+    ) {
+        bar()
+        x.barRules.forEach { (h, c) ->
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(h).background(androidx.compose.ui.graphics.SolidColor(c)))
+        }
+        x.barStripes?.let { (a, b) ->
+            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(8.dp)) {
+                drawRect(b)
+                val w = 8.dp.toPx(); var px = -size.height
+                while (px < size.width) {
+                    val p = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(px, size.height); lineTo(px + w, size.height); lineTo(px + w + size.height, 0f); lineTo(px + size.height, 0f); close()
+                    }
+                    drawPath(p, a); px += 2 * w
+                }
+            }
+        }
+    }
+}
+
+
 /** A title-bar action with icon and word; icon only (word as description) when the bar is compact. */
 @Composable
 fun TopBarAction(icon: ImageVector, label: String, onClick: () -> Unit, enabled: Boolean = true) {
+    val onBar = de.chc.rechnung.ui.theme.LocalLookExtras.current.barContent
     if (LocalTopBarCompact.current) {
         IconButton(onClick = onClick, enabled = enabled) { Icon(icon, contentDescription = label) }
     } else {
-        TextButton(onClick = onClick, enabled = enabled) {
+        TextButton(onClick = onClick, enabled = enabled, colors = if (onBar != null) androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = onBar) else androidx.compose.material3.ButtonDefaults.textButtonColors()) {
             Icon(icon, contentDescription = null)
             Spacer(Modifier.width(6.dp))
             Text(label)

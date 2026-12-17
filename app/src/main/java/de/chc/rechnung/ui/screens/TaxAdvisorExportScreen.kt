@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.Card
+import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton
@@ -199,7 +201,7 @@ fun TaxAdvisorExportScreen(
                 else "Ohne DATEV-Datei: Berater- und Mandantennummer fehlen noch. Die Listen (CSV) und PDFs sind trotzdem dabei.",
                 style = MaterialTheme.typography.bodySmall
             )
-            TextButton(onClick = onOpenDatev) { Text("DATEV-Einstellungen") }
+            TextButton(onClick = onOpenDatev, materialDefaults = true) { Text("DATEV-Einstellungen") }
         }
     }
 }

@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -103,10 +104,11 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
         // Tablet: navigation rail on the left keeps the full height for content (landscape + keyboard).
         Scaffold { padding ->
             androidx.compose.foundation.layout.Row(Modifier.padding(padding)) {
-                NavigationRail {
+                NavigationRail(containerColor = navContainer(androidx.compose.material3.NavigationRailDefaults.ContainerColor), modifier = Modifier.navRule(top = false)) {
                     androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
                     bottomItems.forEach { item ->
                         NavigationRailItem(
+                            colors = railItemColors(),
                             selected = isSelected(item),
                             onClick = { go(item) },
                             icon = { NavIcon(item) },
@@ -128,9 +130,10 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
         bottomBar = {
           androidx.compose.foundation.layout.Column {
             resumeBar()
-            NavigationBar {
+            NavigationBar(containerColor = navContainer(androidx.compose.material3.NavigationBarDefaults.containerColor), modifier = Modifier.navRule(top = true)) {
                 bottomItems.forEach { item ->
                     NavigationBarItem(
+                        colors = barItemColors(),
                         selected = isSelected(item),
                         onClick = { go(item) },
                         icon = { NavIcon(item) },
@@ -162,4 +165,48 @@ private fun ResumeBar(label: String, onClick: () -> Unit) {
             androidx.compose.material3.Icon(Icons.Filled.ChevronRight, contentDescription = null)
         }
     }
+}
+
+/* 747 (full style look): bottom bar / rail colours and the line along its edge; Material's defaults for Nordlicht II. */
+@Composable
+private fun navContainer(default: androidx.compose.ui.graphics.Color) = de.chc.rechnung.ui.theme.LocalLookExtras.current.navColor ?: default
+
+@Composable
+private fun Modifier.navRule(top: Boolean): Modifier {
+    val c = de.chc.rechnung.ui.theme.LocalLookExtras.current.navRule ?: return this
+    val w = (de.chc.rechnung.ui.theme.LocalStyleSpec.current.outline.takeIf { it > 0.dp } ?: 1.dp)
+    return this.then(Modifier.drawWithContent {
+        drawContent()
+        val px = w.toPx()
+        if (top) drawRect(c, size = androidx.compose.ui.geometry.Size(size.width, px))
+        else drawRect(c, topLeft = androidx.compose.ui.geometry.Offset(size.width - px, 0f), size = androidx.compose.ui.geometry.Size(px, size.height))
+    })
+}
+
+@Composable
+private fun barItemColors(): androidx.compose.material3.NavigationBarItemColors {
+    val x = de.chc.rechnung.ui.theme.LocalLookExtras.current
+    if (x.navIndicator == null && x.navActiveContent == null && x.navContent == null) return androidx.compose.material3.NavigationBarItemDefaults.colors()
+    val d = androidx.compose.material3.NavigationBarItemDefaults.colors()
+    return androidx.compose.material3.NavigationBarItemDefaults.colors(
+        indicatorColor = x.navIndicator ?: d.selectedIndicatorColor,
+        selectedIconColor = x.navActiveContent ?: d.selectedIconColor,
+        selectedTextColor = x.navContent ?: d.selectedTextColor,
+        unselectedIconColor = x.navContent ?: d.unselectedIconColor,
+        unselectedTextColor = x.navContent ?: d.unselectedTextColor
+    )
+}
+
+@Composable
+private fun railItemColors(): androidx.compose.material3.NavigationRailItemColors {
+    val x = de.chc.rechnung.ui.theme.LocalLookExtras.current
+    if (x.navIndicator == null && x.navActiveContent == null && x.navContent == null) return androidx.compose.material3.NavigationRailItemDefaults.colors()
+    val d = androidx.compose.material3.NavigationRailItemDefaults.colors()
+    return androidx.compose.material3.NavigationRailItemDefaults.colors(
+        indicatorColor = x.navIndicator ?: d.selectedIndicatorColor,
+        selectedIconColor = x.navActiveContent ?: d.selectedIconColor,
+        selectedTextColor = x.navContent ?: d.selectedTextColor,
+        unselectedIconColor = x.navContent ?: d.unselectedIconColor,
+        unselectedTextColor = x.navContent ?: d.unselectedTextColor
+    )
 }

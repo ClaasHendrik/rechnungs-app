@@ -165,9 +165,10 @@ private fun TextStyle.withFamily(family: FontFamily, legible: Boolean): TextStyl
     // so the text still follows the Android text-size setting.
     else copy(fontFamily = family, letterSpacing = 0.02.em, lineHeight = if (fontSize.isSp) (fontSize.value * 1.5f).let { androidx.compose.ui.unit.TextUnit(it, androidx.compose.ui.unit.TextUnitType.Sp) } else lineHeight)
 
-internal fun typographyFor(legible: Boolean, headingFont: FontFamily? = null): Typography {
+internal fun typographyFor(legible: Boolean, headingFont: FontFamily? = null, bodyFont: FontFamily? = null): Typography {
     val base = Typography()
-    val f = if (legible) Hyperlegible else DmSans
+    // 747: a style's body font (full look); „Besonders gut lesbar“ always wins.
+    val f = if (legible) Hyperlegible else bodyFont ?: DmSans
     // 742: a style's heading font only for display/headline/titleLarge, never when "Besonders gut lesbar" is on.
     val h = if (legible || headingFont == null) f else headingFont
     return Typography(
@@ -193,7 +194,7 @@ fun RechnungTheme(content: @Composable () -> Unit) {
     val style = AppStyles.byId(styleId)
     val look = if (dark) style.dark else style.light
     val legible = font == FontChoice.LEGIBLE
-    val typography = remember(legible, style) { typographyFor(legible, style.headingFont) }
+    val typography = remember(legible, style) { typographyFor(legible, style.headingFont, style.spec.bodyFont) }
     val shapes = remember(style) {
         val r = style.corner
         if (r == null) androidx.compose.material3.Shapes()
@@ -205,7 +206,10 @@ fun RechnungTheme(content: @Composable () -> Unit) {
             extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(r * 2)
         )
     }
-    CompositionLocalProvider(LocalAppPalette provides look.palette, LocalDarkTheme provides dark) {
+    CompositionLocalProvider(
+        LocalAppPalette provides look.palette, LocalDarkTheme provides dark,
+        LocalStyleSpec provides style.spec, LocalLookExtras provides look.extras
+    ) {
         MaterialTheme(colorScheme = look.colors, typography = typography, shapes = shapes, content = content)
     }
 }

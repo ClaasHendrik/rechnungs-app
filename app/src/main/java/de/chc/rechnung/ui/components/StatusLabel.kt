@@ -1,6 +1,8 @@
 package de.chc.rechnung.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -37,8 +39,12 @@ fun StatusLabel(text: String, kind: StatusKind, modifier: Modifier = Modifier, s
         StatusKind.OPEN -> MaterialTheme.colorScheme.primary to Icons.Filled.Edit
         StatusKind.NEUTRAL -> p.subtle to null
     }
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(iconSize))
-        Text(text, color = color, style = style)
+    // 747 (Claas 17.12.): in the optional styles a danger status ("Überfällig") is a filled badge, the same in light and dark.
+    val filled = kind == StatusKind.DANGER && de.chc.rechnung.ui.theme.LocalStyleSpec.current.filledOverdue
+    val fg = if (filled) MaterialTheme.colorScheme.onErrorContainer else color
+    val m = if (filled) modifier.background(MaterialTheme.colorScheme.errorContainer, de.chc.rechnung.ui.theme.LocalStyleSpec.current.chipShape ?: androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp) else modifier
+    Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (icon != null) Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(iconSize))
+        Text(text, color = fg, style = style)
     }
 }

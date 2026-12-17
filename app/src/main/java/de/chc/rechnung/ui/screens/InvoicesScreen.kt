@@ -1,4 +1,6 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.FilterChip
+import de.chc.rechnung.ui.components.OutlinedButton
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.TextButton
@@ -100,7 +102,7 @@ fun InvoicesScreen(
                     var offerSample by remember { mutableStateOf(false) }
                     LaunchedEffect(Unit) { offerSample = de.chc.rechnung.domain.SampleData.canOffer(app) }
                     if (offerSample) {
-                        OutlinedButton(onClick = { scope.launch { de.chc.rechnung.domain.SampleData.load(app); offerSample = false } }) {
+                        OutlinedButton(materialDefaults = true, onClick = { scope.launch { de.chc.rechnung.domain.SampleData.load(app); offerSample = false } }) {
                             Text("Beispieldaten zum Ausprobieren laden")
                         }
                         Text(
@@ -127,7 +129,8 @@ fun InvoicesScreen(
                             FilterChip(
                                 selected = v == view,
                                 onClick = { scope.launch { app.settingsRepository.setUiChoice("invoices_view", v.name) } },
-                                label = { Text("${v.label} ($n)") }
+                                label = { Text("${v.label} ($n)") },
+                                materialDefaults = true
                             )
                         }
                     }
