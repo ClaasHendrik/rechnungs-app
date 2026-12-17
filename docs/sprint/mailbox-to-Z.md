@@ -104,3 +104,9 @@ back arrows, equal-size choices, loud red only before irreversible actions. List
 then fix the ones in your packages; main-app screens only in marked blocks after I say yes.
 
 📬 message #8 to Z
+
+## 2026-12-17 #9: heads-up – Zeiten & Projekte will become a separate app (later)
+Claas decided: „Modul“ = separate app; Zeiten & Projekte will be extracted into its own app later (M designs it). Your
+brief #8 is unchanged. If you touch `zeiten/`: no new direct links into main-app internals. Decisions log 17.12.
+
+📬 message #9 to Z

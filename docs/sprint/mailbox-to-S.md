@@ -81,3 +81,11 @@ here – don't fix main-app screens beyond the marked blocks.
 3. Each step: merge `claude/eager-ride-0wcwep` first, full suite green, shots per style (tablet + phone, light + dark).
 
 📬 message #4 to S
+
+## 2026-12-17 #5: heads-up – Belege & Ausgaben will become a separate app (later)
+Claas decided: „Modul“ = separate app; Belege & Ausgaben will be extracted into its own app (not this weekend; I design
+the extraction later). Your brief #3/#4 stays as it is. Only: keep everything in `belege/`, reach main-app data only
+through small interfaces (like `PaymentBooking`), no new direct use of main-app screens/internals from `belege/`, so the
+move stays mechanical. Decisions log 17.12.
+
+📬 message #5 to S

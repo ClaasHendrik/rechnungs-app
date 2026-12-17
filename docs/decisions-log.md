@@ -2614,3 +2614,19 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - New: `domain/PaymentBooking.book(...)` – the one way a module books a payment onto an invoice.
 - Build 746 sent: 429/429 (one style walk flaky at start, green on rerun).
 
+## 17.12.2026 — „Modul“ = separate app; Belege and Zeiten become separate apps (Claas)
+- **Terms:** **Modul** = a separate app (own icon, own Play Store entry) that works with the main app on the device,
+  offline. **Zusatzbereich** = area inside the main app that can be switched on/off. Claas: modules are also the one
+  consistent way to *buy* extra features; keep the main app clean. (The earlier loose use of „Modul“ for in-app areas
+  explains part of the scope creep.)
+- **Separate apps:** Belege & Ausgaben, Zeiten & Projekte (both today inside the main app – to be extracted), Scanner/OCR
+  (planned; 3–5 free scans a month, pricing later), Bank (FinTS, the only online part, user's choice) → **parked**,
+  driver app (idea). Main app opens installed modules (else their Play page) from a button, likely under „Mehr“ (C26).
+- **Consequences to work out before extraction (M):** data access between apps via a signature-protected ContentProvider
+  (only apps signed with our key), versioned contract and compatibility tests; which tables move to the module's own
+  database vs. stay in the main DB (CLAUDE.md "one shared AppDatabase" is superseded for modules once this is designed);
+  subscription state shared across apps (Play has no cross-app subscription); backup and tax export must still cover
+  module data. Until then: modules keep living in their packages (`belege/`, `zeiten/`) with no new direct links into
+  main-app internals, so extraction stays mechanical.
+- Overview for the website chat: `docs/strategy/CHC-KON-Modulstruktur-261217-v1.md`.
+
