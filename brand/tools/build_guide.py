@@ -170,7 +170,7 @@ cons_art = FILES["coors-software-lockup-light"].replace("<svg ", '<svg style="he
 pages.append(page(f"""<h2 class="top">Construction and use</h2>
 <div class="cons"><div class="cz"><span class="t">0.2 H</span><span class="h">H</span><span class="q">½ H clear space</span><div class="ci">{cons_art}</div></div></div>"""
                   + notes([("Clear space", "Keep free space of half the plate height (½ H) on every side. Nothing — text, edges, photos, other logos — enters it."),
-                           ("Minimum size", "Plate height at least 28 px on screen and 9 mm in print. Below that, use the app icon on its Asphalt tile. The hero wordmark starts at 60 mm / 320 px wide."),
+                           ("Minimum size", "Plate height at least 28 px on screen and 9 mm in print. Below that, use the Kontor icon on its Asphalt tile (the Android launcher icon is always the module mark, not the Kontor icon). The hero wordmark starts at 60 mm / 320 px wide."),
                            ("Construction", "Plate and word pair share one height H; gap 0.2 H. “Coors” in Titan One at 0.40 H on the plate’s centre line, the descriptor in Yellowtail at 0.36 H, set slightly in. The bar is 0.08 H high, square ends."),
                            ("Light and dark", "On Cream or Paper use the -light files (Asphalt plate, Cream letters). On Asphalt use the -dark files (Cream plate, Asphalt letters). The bar and script brighten on dark: Ketchup light, Palm light."),
                            ("Single colour", "Stamp, emboss, engraving, vinyl cut: everything in Asphalt, or everything in Cream on dark. The bar stays, in the same single colour."),
