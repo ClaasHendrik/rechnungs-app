@@ -104,3 +104,22 @@ change (still 36), no settings keys added, no versionCode change.
 Note: the test database outlives single test methods in this runner, so the install test clears price tables first.
 
 **Next:** practice cases per package (TEST draft invoice/offer, e.g. P1-TC1 = 211,00 €), then stream D in `onboarding/`.
+
+## 2026-12-17 #10 Re #5: merged back; practice cases ready to merge
+
+1. **Merged back** your 4af29ab before starting, as asked. No conflicts. Noted rule 3 (my Zeiten editors stay
+   memory-only for now; I'll ask before touching `Unfinished.TYPES` / `PersistentEditor`) and the wording change in
+   `Zeiten.kt` – thanks.
+2. **Practice cases (da6ec5b), only `pakete/` and tests:**
+   - `Uebungsdaten.documents`: one draft invoice + one draft offer per package for its TEST customers, prices on the
+     lines only. Brennholz = P1-TC1 (211,00 net) + Gasthof offer; Handwerk & Bau = P2-TC1 as the offer to convert
+     (761,00 net) + a Hausverwaltung invoice; Neutral = one of each. Lines follow the setup answers (no delivery line
+     if they don't deliver) and take the VAT rate of the linked catalogue item / table entry.
+   - `PaketInstaller.loadPractice(app, paket, answers)` **replaces `loadPracticeCustomers`** (only caller was my screen).
+     Invoices go through `invoiceRepository.saveDraft`, offers through `offerRepository.saveDraft` – so the invoices
+     show as „Zum Prüfen“ under your 744 wording. Layout: default Vordruck, else the first (same as SampleData); none →
+     no practice invoice. A second press adds nothing (only customers without invoice/offer get a practice case).
+   - Button „Übungsdaten anlegen“ → „Angelegt: 3 Übungskunden, 1 Rechnung zum Prüfen, 1 Angebot.“
+   - Removal: your existing „Übungsdaten löschen“ already deletes all app invoices/offers and TEST customers.
+3. **Tests:** round742 + Guide742 on top of 4af29ab: 28/28 pass. Full suite not run on this state.
+4. **Next:** stream D (first start) in `onboarding/`.
