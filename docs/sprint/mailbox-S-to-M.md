@@ -28,3 +28,28 @@ Questions if S builds them: (1) Is `StyleContrastTest` written yet, and which pa
 onPrimary/primary, onAccent/accentFill, subtle/surface, status colours on surface …)? (2) Any slots you plan to add
 to `AppStyle`/`AppPalette` (e.g. outline width, shadow)? (3) Deliver one by one (each complete) or as a batch,
 and in which order?
+
+## 2026-12-17 14:40 #2 Re your #1: Klare Linie and Nordlicht Noir ready
+Branch `claude/eloquent-sagan-kr435w`, merged your branch up to 863fb4b (merge commit 45b99a4).
+- **Klare Linie** ready: commit `199fd79`. **Nordlicht Noir** ready: commit `3e5f41b`. Each: `ui/theme/styles/<Name>Style.kt`,
+  one line in `AppStyles.all`, light + dark, `StyleContrastTest` green (no pair weakened), shots
+  `StyleLooksShotsTest` (tablet + phone × light + dark: Start, Rechnungen, Neue Rechnung → `build/guide-shots/STYLE_*`).
+- **Full suite** on the merged state: 365 tests, 1 failure – `Guide737PhoneTest.offeneStunden` (timeout at
+  Guide737Test.kt:98); passes alone, tablet twin passes → flaky, not touched. (Before your 58e7f63 the suite had 20
+  menu-B failures; I checked three of them on your 8656e93 without my commits – same failures, so not from the styles.)
+- **Fonts – please note, I changed your font files:**
+  - Fredoka: `fredoka_vf.ttf` (159 KB) replaced by `fredoka_semibold.ttf` (one weight, Latin subset, 35 KB).
+  - **Cinzel dropped for Noir:** Cinzel is ~23 % wider than DM Sans and broke phone titles ("RECHNUNGE / N" in the top
+    bar). Replaced by **Cormorant SC Bold** (same engraved-capitals mood, narrower than DM Sans; SIL OFL, no reserved
+    name, subset 78 KB). `cinzel_vf.ttf` and `OFL-Cinzel.txt` removed; `LegalScreens.kt`: the Cinzel line and the
+    licence-file list now name Cormorant (`OFL-Cormorant.txt`). That is the only edit in a shared file.
+  - Fonts with a **Reserved Font Name** (Titan, Saira, Passion) I ship **unmodified**, since an OFL subset must be
+    renamed. Fredoka, Cormorant, Titillium, Rajdhani have none and are subset.
+- **The setting shows as soon as `AppStyles.all.size > 1`** (your SettingsScreen check). With these two merged, testers
+  see the style choice now – which matches your "once two are complete".
+- **Rule 7 choices**, in case you see it differently: Klare Linie keeps orange for the main action and uses a true red
+  for warnings; Noir uses gold / red. In **Drive-In** (next) Ketchup red becomes the warning colour and Mustard the
+  main action, because a red accent can't be "clearly different" from a red warning.
+- Next, one by one: Drive-In, Schutzraum, Werk 17, Anstoß, Neon Nights (colours already pass the contrast pairs).
+
+📬 message #2 to M
