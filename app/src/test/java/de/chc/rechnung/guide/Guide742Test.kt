@@ -1,5 +1,6 @@
 package de.chc.rechnung.guide
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -38,19 +39,28 @@ abstract class Guide742Base : GuideHarness() {
         scrollTo(text("Branchenpaket")); tap(text("Branchenpaket"))
         waitForText("Welche Branche passt zu Ihnen?")
         typeNoFocus(field("Ihr Beruf oder Ihre Branche"), "Malermeister")
-        waitForText("Handwerk (Elektro, Maler & Co.)")
-        shot(n("N742_01_paket_suche"), 1, text("Handwerk (Elektro, Maler & Co.)"))
-        tap(text("Handwerk (Elektro, Maler & Co.)"))
+        waitForText("Handwerk & Bau")
+        shot(n("N742_01_paket_suche"), 1, text("Handwerk & Bau"))
+        tap(text("Handwerk & Bau"))
         waitForText("Sind Sie Kleinunternehmer nach § 19 UStG?")
         waitForText("Bitte beantworten Sie noch", substring = true)
         tap(text("Nein – ich berechne Umsatzsteuer"))
+        // Rule 3: leave mid-way, come back, the answer is offered again.
+        tap(desc("Zurück"))
+        waitForText("Welche Branche passt zu Ihnen?")
+        tap(text("Handwerk & Bau"))
+        waitForText("Unfertige Eingabe")
+        shot(n("N742_02a_paket_weiter"), 2, text("Unfertige Eingabe"))
+        tap(text("Weiter bearbeiten"))
+        waitForText("Arbeiten Sie als Subunternehmer für andere Baufirmen?")
+        compose.onAllNodes(hasText("Bitte beantworten Sie noch", substring = true)).assertCountEquals(0)
         scrollTo(text("Maler & Lackierer")); tap(text("Maler & Lackierer"))
         waitForText("Arbeiten Sie als Subunternehmer für andere Baufirmen?")
-        waitFor(hasText("Übernehmen") and hasClickAction())
+        waitFor(hasText("Paket übernehmen") and hasClickAction())
         scrollTo(text("Das ändert sich"))
         shot(n("N742_02_paket_vorschau"), 2, text("Das ändert sich"))
-        scrollTo(text("Übernehmen")); tap(text("Übernehmen"))
-        waitForText("Übernommen: Handwerk (Elektro, Maler & Co.)")
+        scrollTo(text("Paket übernehmen")); tap(text("Paket übernehmen"))
+        waitForText("Übernommen: Handwerk & Bau")
         tap(text("Übungskunden anlegen (3)"))
         waitForText("3 Übungskunden angelegt.")
         shot(n("N742_03_paket_uebernommen"), 3, text("3 Übungskunden angelegt."))
@@ -61,6 +71,7 @@ abstract class Guide742Base : GuideHarness() {
             val decke = app.database.productDao().getAll().single { it.name == "Decke streichen" }
             assertEquals(0.0, decke.defaultUnitPriceNet, 0.0)
             assertEquals(PaketKatalog.HANDWERK.id, app.database.paketInstallationDao().current()?.packageId)
+            assertEquals("answers are cleared once applied", null, de.chc.rechnung.pakete.PaketEntwurf.load(app, PaketKatalog.HANDWERK.id))
         }
         tap(text("Fertig"))
         waitForText("Datensicherung")
