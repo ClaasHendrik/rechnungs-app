@@ -2654,4 +2654,7 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
   numbers or totals), the app asks which one is meant / to split. Lists (customers, prices) still count per page.
   Proposed sanity cap (M): about 10 pages per invoice, to confirm with Claas when the Scanner is built.
   Tech note: own capture via CameraX (Apache 2.0); Google's ML Kit document scanner is ruled out (not open source).
+- **Tone of the quota (Claas, 17.12.): usability over strictness.** No hard page cap per invoice. If pages seem to hold
+  several invoices, the app only *offers* to split them (helpful, not a check); when in doubt it counts one. No
+  warnings, no blocking mid-scan; reaching the limit is shown calmly with the way to continue.
 
