@@ -7,6 +7,20 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.31 (17.12.2026, Build 747) — Stile in voller Ansicht, Excel-Import, kostenlose Version
+
+- **Stile in voller Ansicht** (Betrieb › Einstellungen › Darstellung): Die sieben wählbaren Stile zeigen jetzt ihr
+  ganzes Aussehen – Formen von Knöpfen, Karten und Filtern, Umrisse, Schatten oder Leuchten, Titelleiste und eigene
+  Schriften. Überfällige Beträge sind in jedem Stil gefüllt hervorgehoben. Nordlicht II bleibt unverändert.
+- **Aus Excel oder CSV übernehmen** (Betrieb › Umstieg auf Kontor): Kunden, Artikel & Leistungen und offene alte
+  Rechnungen aus einer Tabelle übernehmen. Kontor erkennt die Spalten, Sie prüfen die Zuordnung und sehen vorher,
+  was übernommen wird. Vorhandenes wird nie überschrieben; doppelte Einträge werden übersprungen.
+- **Kostenlose Version:** Kontor ist ohne Abo nutzbar bis 3 Kunden und 3 Rechnungen je Kunde. Übungsdaten,
+  übernommene alte Rechnungen und Stornos zählen nicht mit. Nichts wird gesperrt oder versteckt. (Zum Testen: Betrieb ›
+  Testbereich › „Abo (zum Testen)“.)
+- **Zeiten & Projekte** (für Tester, wenn eingeschaltet): angefangene Projekte und Zeiteinträge kommen wieder.
+- Kleinere Vereinheitlichungen in Texten und Rückfragen (z. B. lautes Rot beim Löschen von Projekten).
+
 ## Neu in 0.9.30 (17.12.2026, Build 746) — Offene Posten, Bereichsleiste, Titelleiste
 
 - **Offene Posten** (Geld › Offene Posten) ist jetzt eine eigene Seite: alle noch nicht bezahlten Rechnungen nach
