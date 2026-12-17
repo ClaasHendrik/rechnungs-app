@@ -33,6 +33,7 @@ nav a.inactive{opacity:.6}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;border:1.5px solid var(--line)}
 .dot.ok{background:var(--ok);border-color:var(--ok)}.dot.teilweise{background:var(--part);border-color:var(--part)}
 .dot.fehler{background:var(--bad);border-color:var(--bad)}.dot.offen{background:var(--open);border-color:var(--open)}
+.dot.antwort{background:var(--ok);border-color:var(--ok)}
 details.old summary{cursor:pointer;color:var(--muted);font-size:14px;margin:14px 8px 4px}
 article{padding:20px 28px 80px;max-width:980px}
 article h2{margin:0 0 4px;font-size:24px}
@@ -81,7 +82,9 @@ td.c{text-align:center}
 <div id="app"><p class="center">Wird geladen …</p></div>
 <script>
 "use strict";
-const STATUS = {ok: "Bestanden", teilweise: "Teilweise", fehler: "Nicht bestanden", offen: "Nicht getestet"};
+const STATUS = {ok: "Bestanden", teilweise: "Teilweise", fehler: "Nicht bestanden", offen: "Nicht getestet", antwort: "Beantwortet"};
+/** Results a tester can pick for a test case; a question („Allgemeine Fragen“, kind "frage") only takes an answer. */
+const PICKABLE = ["ok", "teilweise", "fehler", "offen"];
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const code = new URLSearchParams(location.search).get("t") || "";
@@ -176,7 +179,7 @@ function article(last) {
     ${c.retiredNote ? `<p class="msg">${esc(c.retiredNote)}</p>` : ""}
     <div class="body ${device}">${c.html}</div>
     ${!me.name && !c.nr ? nameBox() : ""}
-    ${c.nr && c.active !== false ? resultBox(now) : ""}
+    ${c.nr && c.active !== false ? resultBox(now, c) : ""}
     ${mine.length ? `<div class="box"><h3>Ihre bisherigen Einträge zu diesem Testfall</h3><ul class="hist">${mine.slice().reverse().map(e =>
       `<li><b>${esc(STATUS[e.status])}</b> · Build ${esc(e.build)}${e.device ? " · " + (e.device === "phone" ? "Telefon" : "Tablet") : ""} · <span class="when">${esc(new Date(e.time).toLocaleString("de-DE"))}</span>${e.note ? `<br>${esc(e.note)}` : ""}</li>`).join("")}</ul></div>` : ""}`;
   // Phone mode: swap to the phone screenshot where one exists.
@@ -200,17 +203,21 @@ function wireName() {
   };
 }
 
-function resultBox(now) {
+function resultBox(now, c) {
+  if (c && c.kind === "frage") return `<div class="box"><h3>Ihre Antwort</h3>
+    <textarea id="note" maxlength="4000" placeholder="Ihre Antwort – gern in eigenen Worten">${esc(now?.note || "")}</textarea>
+    <div class="row"><button class="btn" id="save" disabled>Antwort speichern</button><span class="msg" id="msg">${now ? "Zuletzt gespeichert: " + esc(new Date(now.time).toLocaleString("de-DE")) : ""}</span></div>
+    <p class="msg">Sie können Ihre Antwort später ergänzen; frühere Antworten bleiben erhalten.</p></div>`;
   return `<div class="box"><h3>Ihr Ergebnis für Build ${esc(data.build)}</h3>
-    <div class="choices">${Object.entries(STATUS).map(([k, v]) => `<button data-s="${k}" class="${now?.status === k ? "on" : ""}">${v}</button>`).join("")}</div>
+    <div class="choices">${PICKABLE.map(k => `<button data-s="${k}" class="${now?.status === k ? "on" : ""}">${STATUS[k]}</button>`).join("")}</div>
     <textarea id="note" maxlength="4000" placeholder="Was ist passiert? Was haben Sie erwartet? (bei „Teilweise“ und „Nicht bestanden“ bitte ausfüllen)">${esc(now?.note || "")}</textarea>
     <div class="row"><button class="btn" id="save" disabled>Speichern</button><span class="msg" id="msg">${now ? "Zuletzt gespeichert: " + esc(new Date(now.time).toLocaleString("de-DE")) : ""}</span></div>
     <p class="msg">Jede Speicherung wird mit Datum festgehalten; frühere Einträge bleiben erhalten.</p></div>`;
 }
 function wireResult(c, now) {
   const save = $("#save"); if (!save) return;
-  let pick = now?.status || null;
-  const dirty = () => { save.disabled = !pick || (now && pick === now.status && $("#note").value.trim() === (now.note || "")); };
+  let pick = c.kind === "frage" ? "antwort" : (now?.status || null);
+  const dirty = () => { save.disabled = !pick || (c.kind === "frage" && !$("#note").value.trim()) || (now && pick === now.status && $("#note").value.trim() === (now.note || "")); };
   app.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
     pick = b.dataset.s; app.querySelectorAll(".choices button").forEach(x => x.classList.toggle("on", x === b)); dirty();
   });

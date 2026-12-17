@@ -42,7 +42,7 @@ fun KleinunternehmerLimitCard(refreshKey: Any?, onlyWhenWarning: Boolean, modifi
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val settings by app.settingsRepository.settingsFlow.collectAsState(initial = null)
     var status by remember { mutableStateOf<KleinunternehmerLimit.Status?>(null) }
-    LaunchedEffect(refreshKey) { status = KleinunternehmerLimit.compute(app.database) }
+    LaunchedEffect(refreshKey) { status = KleinunternehmerLimit.compute(app) }
     val s = status ?: return
     if (onlyWhenWarning && !s.warn) return
     val danger = s.nextYearAtRisk || s.lastYearExceeded

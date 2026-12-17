@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -60,6 +61,8 @@ class MainActivity : ComponentActivity() {
         // `import android.view.WindowManager` back plus:
         // window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         IncomingFiles.offer(intent)
+        // 745: module switch „Belege & Ausgaben“ (stored choice, or "auto" = on if receipts already exist).
+        lifecycleScope.launch { Modules.loadBelege(application as RechnungApp) }
         setContent {
             RechnungTheme {
                 CompositionLocalProvider(LocalShortcuts provides shortcuts) {
@@ -269,12 +272,12 @@ internal fun RechnungAppRoot() {
                 de.chc.rechnung.ui.screens.AreaScreen(
                     title = "Geld",
                     intro = "Was offen ist, was hereinkommt, was hinausgeht – und alles für den Steuerberater.",
-                    sections = listOf(de.chc.rechnung.ui.screens.AreaSection(null, listOf(
+                    sections = listOf(de.chc.rechnung.ui.screens.AreaSection(null, listOfNotNull(
                         de.chc.rechnung.ui.screens.AreaEntry("Offene Posten & Zahlungen", "Noch nicht bezahlte Rechnungen, Zahlung eintragen", Icons.Filled.Euro) { invoicesIn("OPEN") },
                         de.chc.rechnung.ui.screens.AreaEntry("Mahnungen", "Überfällige Rechnungen, Zahlungserinnerung und Mahnung senden", Icons.Filled.NotificationImportant) { invoicesIn("OVERDUE") },
-                        de.chc.rechnung.ui.screens.AreaEntry("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge", Icons.Filled.Receipt) { go(Screen.Belege.route) },
+                        if (!de.chc.rechnung.Modules.belege) null else de.chc.rechnung.ui.screens.AreaEntry("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge", Icons.Filled.Receipt) { go(Screen.Belege.route) },
                         de.chc.rechnung.ui.screens.AreaEntry("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren", Icons.Filled.MarkEmailRead) { go(Screen.ReceivedInvoices.route) },
-                        de.chc.rechnung.ui.screens.AreaEntry("Export für Steuerberater", "Rechnungsliste, Zahlungen, Belege als ZIP – auf Wunsch DATEV", Icons.Filled.Outbox) { go(Screen.TaxExport.route) }
+                        de.chc.rechnung.ui.screens.AreaEntry("Export für Steuerberater", if (de.chc.rechnung.Modules.belege) "Rechnungsliste, Zahlungen, Belege als ZIP – auf Wunsch DATEV" else "Rechnungsliste und Zahlungen als ZIP – auf Wunsch DATEV", Icons.Filled.Outbox) { go(Screen.TaxExport.route) }
                     )))
                 )
             }
@@ -288,7 +291,8 @@ internal fun RechnungAppRoot() {
                             de.chc.rechnung.ui.screens.AreaEntry("Firmendaten & Steuer", "Adresse, Steuer, Bank, Texte, Nummern, Zahlungsziele, Feiertage", Icons.Filled.Business) { go(Screen.Settings.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Branchenpaket", "Texte, Warengruppen, typische Artikel und Einstellungen für Ihre Branche", Icons.Filled.Category) { go(Screen.Pakete.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Nummernformate", "Aufbau der Rechnungs-, Angebots- und Lieferscheinnummern", Icons.Filled.Tag) { go(Screen.NumberFormats.route) },
-                            de.chc.rechnung.ui.screens.AreaEntry("Darstellung", "Startseite, hell oder dunkel, Schrift", Icons.Filled.Palette) { go(Screen.SettingsDisplay.route) }
+                            de.chc.rechnung.ui.screens.AreaEntry("Darstellung", "Startseite, hell oder dunkel, Schrift", Icons.Filled.Palette) { go(Screen.SettingsDisplay.route) },
+                            de.chc.rechnung.ui.screens.AreaEntry("Zusatzbereiche", "Bereiche wie Belege & Ausgaben ein- oder ausschalten", Icons.Filled.Extension) { go(Screen.Zusatzbereiche.route) }
                         )),
                         de.chc.rechnung.ui.screens.AreaSection("Was ich verkaufe", listOf(
                             de.chc.rechnung.ui.screens.AreaEntry("Artikel & Leistungen", "Was Sie verkaufen, mit Preisen und Einheiten", Icons.Filled.Inventory2) { go(Screen.Products.route) },
@@ -296,6 +300,7 @@ internal fun RechnungAppRoot() {
                             de.chc.rechnung.ui.screens.AreaEntry("Vordrucke & Texte", "Papiervordrucke und Layouts für Ihre Dokumente", Icons.Filled.GridView) { go(Screen.Templates.route) }
                         )),
                         de.chc.rechnung.ui.screens.AreaSection("Daten", listOf(
+                            de.chc.rechnung.ui.screens.AreaEntry("Umstieg auf Kontor", "Nummern fortsetzen, Umsatz vor Kontor, alte Rechnungen übernehmen", Icons.Filled.MoveDown) { go(Screen.Umstieg.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Datensicherung", "Täglich automatisch sichern, wiederherstellen", Icons.Filled.Backup) { go(Screen.Backup.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", Icons.Filled.AccountBalance) { go(Screen.Datev.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Kontakte exportieren / importieren", "Kundenadressen als Datei für Telefonbuch oder andere Programme", Icons.Filled.Contacts) { go(Screen.ContactsTransfer.route) },
@@ -306,6 +311,18 @@ internal fun RechnungAppRoot() {
                             de.chc.rechnung.ui.screens.AreaEntry("Testbereich", "Für Tester: Prüfregeln umschalten, Testprotokoll", Icons.Filled.Science) { go(Screen.TestArea.route) }
                         ))
                     )
+                )
+            }
+            // 745: switchable modules and the "Umstieg auf Kontor" assistant.
+            composable(Screen.Zusatzbereiche.route) {
+                de.chc.rechnung.ui.screens.ZusatzbereicheScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Screen.Umstieg.route) {
+                de.chc.rechnung.ui.screens.UmstiegScreen(
+                    onBack = { navController.popBackStack() },
+                    onImportInvoices = { navController.navigate(Screen.ImportInvoice.withCustomer(0L)) },
+                    onOpenNumberFormats = { navController.navigate(Screen.NumberFormats.route) },
+                    onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) }
                 )
             }
             // 742 (stream B, module session): industry packages.

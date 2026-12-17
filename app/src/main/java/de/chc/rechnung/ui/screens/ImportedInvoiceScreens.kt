@@ -87,6 +87,9 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var showQuickCustomer by remember { mutableStateOf(false) }
+    var savedInSeries by remember { mutableStateOf(0) }
+    var seriesNote by remember { mutableStateOf<String?>(null) }
+    val formScroll = rememberScrollState()
 
     val amount = parseAmount(amountText)
     val partial = parseAmount(partialText)
@@ -121,9 +124,10 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
         }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(formScroll).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            seriesNote?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium) }
             Text(
                 "Für Rechnungen, die vor der App geschrieben wurden: Original fotografieren oder als PDF/Bild wählen und die wichtigsten Angaben eintragen. Die Rechnung erscheint danach in der Rechnungshistorie und in den offenen Beträgen. Ihre Originalnummer bleibt erhalten und zählt nicht zur Nummernfolge der App.",
                 style = MaterialTheme.typography.bodySmall
@@ -203,24 +207,39 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
                 DatePickerField("Bezahlt am", paidDate, enabled = true) { paidDate = it; paidDateTouched = true }
             }
 
-            Button(
-                onClick = {
-                    val cid = customerId ?: return@Button
-                    val gross = amount ?: return@Button
-                    saving = true
-                    scope.launch {
-                        runCatching {
-                            ImportedInvoices.create(
-                                app, cid, originalNumber, invoiceDate, gross, termsText.toIntOrNull() ?: 14,
-                                paidState, partial ?: 0.0, paidDate, attachment
-                            )
-                        }.onSuccess { onDone() }
-                            .onFailure { e -> message = "Speichern fehlgeschlagen: ${e.message}"; saving = false }
-                    }
-                },
-                enabled = canSave,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Importierte Rechnung speichern") }
+            // 745 (Umstieg auf Kontor): "Speichern und nächste" keeps the screen open for a pile of old invoices.
+            // Date and payment term stay (usually the same for a batch); everything specific to one invoice is cleared.
+            fun save(andNext: Boolean) {
+                val cid = customerId ?: return
+                val gross = amount ?: return
+                saving = true
+                scope.launch {
+                    runCatching {
+                        ImportedInvoices.create(
+                            app, cid, originalNumber, invoiceDate, gross, termsText.toIntOrNull() ?: 14,
+                            paidState, partial ?: 0.0, paidDate, attachment
+                        )
+                    }.onSuccess {
+                        if (!andNext) onDone() else {
+                            savedInSeries += 1
+                            customerId = presetCustomerId.takeIf { it != 0L }
+                            originalNumber = ""; amountText = ""; partialText = ""
+                            paidState = ImportedInvoices.PaidState.OPEN; paidDateTouched = false
+                            attachment = null; preview = null; saving = false
+                            message = null
+                            seriesNote = if (savedInSeries == 1) "1 alte Rechnung übernommen – jetzt die nächste eingeben."
+                                else "$savedInSeries alte Rechnungen übernommen – jetzt die nächste eingeben."
+                            formScroll.animateScrollTo(0)
+                        }
+                    }.onFailure { e -> message = "Speichern fehlgeschlagen: ${e.message}"; saving = false }
+                }
+            }
+            Button(onClick = { save(andNext = false) }, enabled = canSave, modifier = Modifier.fillMaxWidth()) {
+                Text(if (savedInSeries > 0) "Speichern und fertig" else "Importierte Rechnung speichern")
+            }
+            OutlinedButton(onClick = { save(andNext = true) }, enabled = canSave, modifier = Modifier.fillMaxWidth()) {
+                Text("Speichern und nächste")
+            }
             if (customerId == null) Text("Bitte einen Kunden wählen oder neu anlegen.", style = MaterialTheme.typography.bodySmall)
         }
     }

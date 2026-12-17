@@ -2534,3 +2534,56 @@ Claas had the 743 source (`CHC-KON-Quellcode-261217-v1.zip`) reviewed externally
 
 ### 17.12.2026 – Belege & Ausgaben becomes a switchable module (Claas)
 Claas: the main app is an invoicing tool; receipts and bank statements (paid BY the business) move into a switchable module „Belege & Ausgaben“ (`Modules.belege`, same pattern as `Modules.zeiten`), off in the plain invoicing app; entry points (Start quick action, Geld, export findings) only when on. Stays in the core: received e-invoices (legal duty to receive since 1.1.2025) and imported old invoices of the business's own (customer history, open items, § 19 limit). The tax-advisor/DATEV export keeps reading receipts through `BelegeExportSource` when the module is on. Market note (flagged): lexoffice/sevDesk bundle receipts with invoicing; without the module the advisor export covers only the outgoing side. Default: off, offered in the first-start/switch-over assistant. Not yet built (planned after 744). Also flagged: CLAUDE.md says modules are Gradle feature modules – the code has only `:app`; modules are packages. OCR: not now (ML Kit licence conflicts with the licence rule; Tesseract heavy and weak on receipts). Claas's priority instead: importing older invoices well, because a mid-year switch is a selling point of its own (design open, see open questions).
+
+### 17.12.2026 – Build 745: Belege module switch + Umstieg auf Kontor (level A)
+Claas: "Go as proposed" (Umstieg levels A–D; Belege & Ausgaben as a switchable module).
+- **Module switch.** `Modules.belege` is Compose state, loaded in `MainActivity.onCreate` from the new settings key
+  **`ui_module_belege`** (`on` / `off` / absent = `auto`). `auto` = on when receipts or bank statements exist, else off –
+  so Steven (has receipts) keeps it, a fresh install starts without it. Off hides: Home „Beleg erfassen“ (cell stays
+  empty, grid keeps its size), Home link „Belege & Ausgaben ansehen“, Geld › „Belege & Ausgaben“, the receipt words in the
+  export subtitle, and the handover receipt checks (only while no receipts exist). Routes stay, data stays, backup and
+  tax export unchanged. Page: Betrieb › Einstellungen › „Zusatzbereiche“. Tests: `GuideHarness` sets `belege = true`
+  by default (`belegeModule`). Still inside `:app` (single Gradle module; the CLAUDE.md claim of feature modules is a
+  known gap, flagged 17.12.).
+- **Umstieg page (level A)**, Betrieb › Daten › „Umstieg auf Kontor“ + one line in „So fangen Sie an“:
+  1. last running number → existing floor (`nextInvoiceSequence = n+1`, `numberSequenceYear = year`); `NumberFormats.next`
+     still takes the max with issued numbers, so it can never go backwards.
+  2. turnover before Kontor → new settings keys **`ui_umsatz_vor_kontor_<year>`** (plain decimal string, this and last
+     year). `KleinunternehmerLimit.compute(app)` adds it; for a year with a value, imported old invoices of that year
+     are skipped (no double count). Blank = not set = old behaviour.
+  3. series import: „Speichern und nächste“ on `ImportInvoiceScreen`; keeps date + payment term (and a preset customer),
+     clears the rest, counts what was saved.
+- Both new keys are DataStore `ui_` keys, so they travel with the existing settings backup like the other `ui_` choices.
+- **Not in 745 (next):** 746 = level B (CSV/Excel import of customers, articles, invoice list with template, column
+  mapping, preview, undo); 747 = level C (text from digital PDFs via PDFBox, suggestions only). Also pending: „Neuer
+  Kunde“ as a page, settings split, glossary sweep, R8 build.
+- Merged Z `e06efb7` (practice cases per package) and S `5c812ec` (style comparison sheet, website font; no app code).
+
+### 17.12.2026 – Title bar: actions measured, not guessed (Claas, Galaxy A13 screenshot of 743)
+On a phone slightly wider than the fixed 480 dp threshold, labelled title-bar actions („Wiederkehrende Rechnungen“, „Alte
+importieren“) stayed in word form; Material's TopAppBar then laid them over the back arrow and squeezed the title to
+zero width (all styles). `ui/components/AppTopBar.kt` now measures the actions with words first (SubcomposeLayout) and
+switches to icons (words as content description, long-press label unchanged) whenever they would leave less than
+navigation icon + ~140 dp for the title. The 480 dp rule stays as a lower bound. Test `guide/TopBarFitTest` (500 dp
+phone) fails on the old bar ("title has no room") and passes now.
+
+### 17.12.2026 – Area taps open the area's start page; „Zurück zu“ bar (Claas: option C)
+Claas found it confusing that tapping „Verkauf“ landed on „Rechnungen“ (D-10/721: tabs reopen where the user left off,
+re-tap → start page). Options A (always start page), B (keep), C (A + „Zurück zu: <Seite>“), D (setting) were offered;
+A/C deviate from the Android/iOS habit (B) – flagged. Claas chose **C**, to be checked in a real test (C25, TF 105).
+`TabNavigation`: leaving an area still pops it with `saveState` (so memory-only input and scroll survive), entering it
+navigates to its root without `restoreState`; the label of the page left there is kept in Compose state
+(`resumeLabel`), shown by `AppScaffold.ResumeBar`; `resume()` pops the fresh root and navigates with `restoreState`.
+Moving on inside the area (`forget`) drops the offer. Nothing is persisted beyond the running app (as before).
+Bug found by the updated `TabNavigationTest` during the build: the start page is at the bottom of every stack, so the
+„Start“ tap must be handled before the "active tab" check. Tests: `TabNavigationTest` (rewritten for 745),
+`Guide745*.areaOpensAtStartPageWithWayBack`. ui-rules: new rule 1a.
+
+### 17.12.2026 – Test protocol: section „Allgemeine Fragen“ (Claas)
+Taste questions now go to testers as numbered questions („Frage 1“…) in their own section right after „Hinweise“,
+answered in the comment field: 1 area tap / „Zurück zu“ (C25), 2 „Betrieb“ vs „Einstellungen“ + where the price list
+lives (C26), 3 the five areas (C23), 4 no drafts area (rule 3), 5 loud red warnings (rule 7), 6 styles, 7 Belege &
+Ausgaben default (C24), 8 overall impression. New taste questions are added there as „Frage n“ (ids `frage<n>`).
+- Protocol tool: questions carry `"kind": "frage"`; the page shows only an answer field („Antwort speichern“, status
+  `antwort` = „Beantwortet“, added to `api.php` STATUSES). **Gotcha:** `build.py` marks files as uploaded on every
+  run – build previews into a scratch dir only after restoring `hochgeladen.json`, or the next real package misses files.

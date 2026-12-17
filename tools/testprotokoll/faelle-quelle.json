@@ -1,7 +1,7 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "744",
- "app": "0.9.26",
+ "build": "745",
+ "app": "0.9.29",
  "cases": [
   {
    "id": "info-start",
@@ -38,6 +38,78 @@
    "title": "Bekannte Lücken in dieser Version (keine Fehler, bitte nicht separat melden)",
    "section": "Hinweise",
    "html": "<ul><li>„Drucken“ nutzt den normalen Android-Druckdialog; Spaltenbreiten der Positionstabelle sind fest.</li><li>Noch nicht auf einem echten Gerät geprüft: Bedienung mit Bluetooth-Tastatur, der Datensicherungs-Assistent mit jeder Cloud-App.</li><li>E-Rechnung (ZUGFeRD/XRechnung): die Prüfung mit den offiziellen Prüfwerkzeugen steht noch aus. Die Prüfung empfangener E-Rechnungen ist eine Plausibilitätsprüfung, keine formale Validierung.</li><li>DATEV-Dateien sind eine Vorschau, bis ein Steuerberater sie eingelesen hat. Keine Registrierkasse.</li><li>Alte Rechnungen lassen sich nur einzeln erfassen, nicht als Stapel.</li><li>Rechtstexte in der App sind Standardtexte; die rechtliche Prüfung steht noch aus („ENTWURF“).</li><li>Die Screenshots stammen aus einer Testumgebung (Telefon 360 × 740 dp, Tablet 1333 × 800 dp); auf Ihrem Gerät können Abstände und Schriftgrößen leicht abweichen.</li></ul>"
+  },
+  {
+   "id": "frage1",
+   "nr": "Frage 1",
+   "title": "Bereich unten antippen: Übersicht oder letzte Seite?",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Wenn Sie unten auf „Verkauf“ (oder „Geld“, „Betrieb“) tippen: Was erwarten Sie – die Übersicht des Bereichs oder die Seite, auf der Sie dort zuletzt waren?</p><p>Ab Build 746 öffnet sich immer die Übersicht; darüber steht „Zurück zu: …“ (siehe TF 105). Hilft diese Leiste, stört sie, oder übersehen Sie sie?</p><p><small>Bitte unten antworten. Intern: C25</small></p>",
+   "kind": "frage"
+  },
+  {
+   "id": "frage2",
+   "nr": "Frage 2",
+   "title": "„Betrieb“ oder „Einstellungen“?",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Wo würden Sie suchen: a) Ihre Firmendaten und Steuernummer, b) Ihre Preisliste (Artikel &amp; Leistungen), c) die Datensicherung?</p><p>Wäre „Einstellungen“ (mit Zahnrad) statt „Betrieb“ für Sie klarer? Und gehört die Preisliste eher zu „Verkauf“?</p><p><small>Bitte unten antworten. Intern: C26</small></p>",
+   "kind": "frage"
+  },
+  {
+   "id": "frage3",
+   "nr": "Frage 3",
+   "title": "Finden Sie sich in den fünf Bereichen zurecht?",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Unten stehen Start · Verkauf · Kunden · Geld · Betrieb. Was haben Sie gesucht und nicht (oder erst spät) gefunden? Wo haben Sie es zuerst vermutet?</p><p><small>Bitte unten antworten. Intern: C23</small></p>",
+   "kind": "frage"
+  },
+  {
+   "id": "frage4",
+   "nr": "Frage 4",
+   "title": "Angefangene Eingaben ohne „Entwürfe“-Bereich",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Kontor merkt sich pro Art (Rechnung, Angebot, Kunde …) eine angefangene Eingabe und fragt beim nächsten Öffnen „Weiter bearbeiten“ oder „Neu beginnen“. Einen Bereich „Entwürfe“ gibt es nicht.</p><p>Vermissen Sie eine Liste mit Entwürfen? Ist die Frage beim Öffnen hilfreich oder lästig?</p><p><small>Bitte unten antworten. Intern: Regel 3</small></p>",
+   "kind": "frage"
+  },
+  {
+   "id": "frage5",
+   "nr": "Frage 5",
+   "title": "Rote Warnungen vor dem Löschen",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Vor allem, was sich nicht rückgängig machen lässt, warnt Kontor rot. Erscheint das passend, zu oft oder zu selten? Hat Sie eine Warnung überrascht?</p><p><small>Bitte unten antworten. Intern: Regel 7</small></p>",
+   "kind": "frage"
+  },
+  {
+   "id": "frage6",
+   "nr": "Frage 6",
+   "title": "Welcher Stil gefällt Ihnen?",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Betrieb → „Darstellung“ → Stil. Welcher Stil gefällt Ihnen am besten, welcher gar nicht – und warum (Lesbarkeit, Farben, Schrift)?</p><p><small>Bitte unten antworten. Intern: Stile</small></p>",
+   "kind": "frage"
+  },
+  {
+   "id": "frage7",
+   "nr": "Frage 7",
+   "title": "Brauchen Sie „Belege &amp; Ausgaben“?",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Kassenbons, Quittungen und Kontoauszüge lassen sich in Kontor sammeln (Betrieb → „Zusatzbereiche“). Bei neuen Nutzern ist das zunächst ausgeschaltet.</p><p>Würden Sie es nutzen? Sollte es von Anfang an eingeschaltet sein?</p><p><small>Bitte unten antworten. Intern: C24</small></p>",
+   "kind": "frage"
+  },
+  {
+   "id": "frage8",
+   "nr": "Frage 8",
+   "title": "Ihr Gesamteindruck",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Was hat Sie beim Testen am meisten gestört? Was hat Ihnen gefallen? Gibt es etwas, das Sie in Kontor erwartet und nicht gefunden haben?</p><p><small>Bitte unten antworten. Intern: allgemein</small></p>",
+   "kind": "frage"
   },
   {
    "id": "tf00",
@@ -860,6 +932,46 @@
    "section": "Neu in Build 744",
    "since": "744",
    "html": "<p><b>1.</b> Vor dem Update notieren: Anzahl der Kunden, letzte Rechnungsnummer, Anzahl „Rechnungen zum Prüfen“, ob es Kunden „Entwurf“ gibt.</p><p><b>2.</b> Build 744 <b>über</b> die vorhandene Version installieren und öffnen.</p><p><em>Erwartet:</em> Keine Fehlermeldung, alle Daten unverändert. Frühere Kunden-Entwürfe heißen jetzt „Unvollständig“. Betrieb → „Rechtliches &amp; Lizenzen“ zeigt Version 0.9.28.</p><p><b>3.</b> Eine neue Rechnung schreiben und abschließen.</p><p><em>Erwartet:</em> Sie bekommt die nächste Nummer nach der notierten.</p>"
+  },
+  {
+   "id": "tf101",
+   "nr": "TF 101",
+   "title": "Zusatzbereiche: „Belege & Ausgaben“ aus- und einschalten",
+   "section": "Neu in Build 745",
+   "since": "745",
+   "html": "<p><b>1.</b> Betrieb → „Zusatzbereiche“.</p><figure><img src=\"img/N745_01_zusatzbereiche.jpg\" alt=\"Zusatzbereiche\" /><figcaption>Zusatzbereiche</figcaption></figure><p><em>Erwartet:</em> Ein Schalter „Belege &amp; Ausgaben“. Auf einem Gerät, auf dem schon Belege gespeichert sind, ist er eingeschaltet, und ein Hinweis sagt, dass die Belege beim Ausschalten erhalten bleiben.</p><p><b>2.</b> Schalter ausschalten, dann zur Startseite.</p><figure><img src=\"img/N745_02_start_ohne_belege.jpg\" alt=\"Startseite ohne Belege\" /><figcaption>Startseite ohne Belege</figcaption></figure><p><em>Erwartet:</em> „Beleg erfassen“ und „Belege &amp; Ausgaben ansehen“ sind weg; die Schaltflächen behalten ihre Größe. Unter Geld fehlt „Belege &amp; Ausgaben“.</p><p><b>3.</b> Geld → „Export für Steuerberater“ prüfen (nur ansehen, nicht exportieren müssen).</p><p><em>Erwartet:</em> Vorhandene Belege würden weiter mit exportiert.</p><p><b>4.</b> Schalter wieder einschalten.</p><p><em>Erwartet:</em> Alles ist wieder da, kein Beleg fehlt.</p>"
+  },
+  {
+   "id": "tf102",
+   "nr": "TF 102",
+   "title": "Umstieg auf Kontor: Rechnungsnummern fortsetzen und Umsatz vor Kontor",
+   "section": "Neu in Build 745",
+   "since": "745",
+   "html": "<p><b>1.</b> Betrieb → „Umstieg auf Kontor“. Nur auf einem Testgerät!</p><p><b>2.</b> Bei „Laufende Nummer Ihrer letzten Rechnung“ eine Zahl eintragen, die höher ist als Ihre bisherigen Testrechnungen, z. B. 42.</p><figure><img src=\"img/N745_03_umstieg_nummer.jpg\" alt=\"Nummer fortsetzen\" /><figcaption>Nummer fortsetzen</figcaption></figure><p><em>Erwartet:</em> Darunter steht, welche Nummer die nächste Rechnung bekommt (z. B. „…-043“). Nach „Nummer übernehmen“: „Übernommen. Kontor zählt ab 43 weiter.“ Eine danach abgeschlossene Testrechnung trägt diese Nummer.</p><p><b>3.</b> Eine kleinere Zahl eintragen als eine schon vergebene Nummer und übernehmen.</p><p><em>Erwartet:</em> Die nächste Rechnung bekommt trotzdem keine Nummer, die es schon gibt.</p><p><b>4.</b> Bei „Umsatz … vor Kontor“ z. B. 12.500,00 eintragen, „Umsatz übernehmen“.</p><figure><img src=\"img/N745_04_umstieg_umsatz.jpg\" alt=\"Umsatz vor Kontor\" /><figcaption>Umsatz vor Kontor</figcaption></figure><p><em>Erwartet:</em> Die Meldung nennt den Umsatz dieses Jahres zusammen. Unter Betrieb → Firmendaten &amp; Steuer (Kleinunternehmer-Grenze) ist der Betrag mitgezählt. Danach das Feld leeren und erneut übernehmen.</p>"
+  },
+  {
+   "id": "tf103",
+   "nr": "TF 103",
+   "title": "Alte Rechnungen nacheinander übernehmen („Speichern und nächste“)",
+   "section": "Neu in Build 745",
+   "since": "745",
+   "html": "<p><b>1.</b> Betrieb → „Umstieg auf Kontor“ → „Alte Rechnungen eingeben“.</p><p><b>2.</b> TEST-Kunde wählen, Nummer „TEST-1“, Betrag eintragen, „Speichern und nächste“.</p><p><em>Erwartet:</em> Die Seite bleibt offen und ist leer; oben steht „1 alte Rechnung übernommen – jetzt die nächste eingeben.“ Datum und Zahlungsziel sind stehen geblieben.</p><p><b>3.</b> Eine zweite eintragen, „Speichern und nächste“.</p><figure><img src=\"img/N745_05_serie.jpg\" alt=\"Zwei alte Rechnungen übernommen\" /><figcaption>Zwei alte Rechnungen übernommen</figcaption></figure><p><em>Erwartet:</em> „2 alte Rechnungen übernommen …“. Der Hauptknopf heißt jetzt „Speichern und fertig“.</p><p><b>4.</b> Zurück, Verkauf → Rechnungen.</p><p><em>Erwartet:</em> Beide stehen als importierte Rechnungen in der Liste und bei den offenen Posten. Danach die Testimporte wieder löschen.</p>"
+  },
+  {
+   "id": "tf104",
+   "nr": "TF 104",
+   "title": "Update von Build 744 auf 745: alle Daten bleiben",
+   "section": "Neu in Build 745",
+   "since": "745",
+   "html": "<p><b>1.</b> Build 745 über die vorhandene App installieren (nicht vorher deinstallieren).</p><p><em>Erwartet:</em> Alle Rechnungen, Kunden, Artikel und Belege sind da. Wer schon Belege hatte, sieht „Beleg erfassen“ weiter auf der Startseite. Eine angefangene Eingabe aus 744 kommt wieder.</p>"
+  },
+  {
+   "id": "tf105",
+   "nr": "TF 105",
+   "title": "Bereich antippen: immer dessen Startseite, mit „Zurück zu“",
+   "section": "Neu in Build 746",
+   "since": "746",
+   "html": "<p><b>1.</b> Verkauf → „Rechnungen“ öffnen. Dann unten „Kunden“ antippen, danach wieder „Verkauf“.</p><figure><img src=\"img/N745_06_zurueck_zu.jpg\" alt=\"Zurück zu: Rechnungen\" /><figcaption>Zurück zu: Rechnungen</figcaption></figure><p><em>Erwartet:</em> Es erscheint die Seite „Verkauf“ (nicht „Rechnungen“). Über der unteren Leiste steht „Zurück zu: Rechnungen“. Ein Tipp darauf öffnet wieder die Rechnungen.</p><p><b>2.</b> Eine neue Rechnung anfangen, etwas eintippen, zu „Geld“ wechseln, dann „Verkauf“ und „Zurück zu: Rechnung“.</p><p><em>Erwartet:</em> Die angefangene Rechnung ist mit allem Eingetippten wieder da.</p><p><b>3.</b> Ihre Meinung dazu bitte bei „Allgemeine Fragen“ → Frage 1.</p>"
   }
  ]
 }

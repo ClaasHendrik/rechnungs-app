@@ -54,20 +54,27 @@ class TabNavigationTest {
     private fun current() = nav.currentDestination?.route
     private fun act(block: () -> Unit) { rule.runOnIdle(block); rule.waitForIdle() }
 
+    private val tabs = listOf("home", "invoices", "settings")
+    private fun select(r: String) = TabNavigation.select(nav, r, tabs)
+
     @Test fun homeAlwaysShowsHome() {
         setUp()
         // Backup opened from Home lives in the Optionen tab; Home then really shows Home (finding #1).
         act { TabNavigation.openInTab(nav, "settings", "backup") }
         assertEquals("backup", current())
-        act { TabNavigation.select(nav, "home") }
+        act { select("home") }
         assertEquals("home", current())
-        act { TabNavigation.select(nav, "home") }
+        act { select("home") }
         assertEquals("home", current())
-        // Optionen reopens where the user left off.
-        act { TabNavigation.select(nav, "settings") }
+        // 745 (option C): the area opens at its start page and offers the page left there.
+        act { select("settings") }
+        assertEquals("settings", current())
+        assertEquals("zuletzt geöffnete Seite", TabNavigation.resumeLabel("settings"))
+        act { TabNavigation.resume(nav, "settings") }
         assertEquals("backup", current())
+        assertEquals(null, TabNavigation.resumeLabel("settings"))
         // Tapping the active tab again: its start page.
-        act { TabNavigation.select(nav, "settings") }
+        act { select("settings") }
         assertEquals("settings", current())
     }
 
@@ -76,11 +83,13 @@ class TabNavigationTest {
         // Finding #8: draft opened from Home, switch to Optionen, Home → Home (not the editor).
         act { TabNavigation.openInTab(nav, "invoices", "editor") }
         act { type("TEST Entwurf") }
-        act { TabNavigation.select(nav, "settings") }
-        act { TabNavigation.select(nav, "home") }
+        act { select("settings") }
+        act { select("home") }
         assertEquals("home", current())
-        // The editor is in Rechnungen, with what was typed (D-1).
-        act { TabNavigation.select(nav, "invoices") }
+        // 745: Rechnungen opens at its start page; „Zurück zu“ brings the editor back with what was typed (D-1).
+        act { select("invoices") }
+        assertEquals("invoices", current())
+        act { TabNavigation.resume(nav, "invoices") }
         assertEquals("editor", current())
         assertEquals("TEST Entwurf", shown)
         // Closing the editor drops the draft; a new editor starts empty.

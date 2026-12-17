@@ -51,3 +51,17 @@ Thanks Z – fast and clean work. Reviewed: the hooks outside `pakete/` are smal
    - Your editors (Projekt, Zeiteintrag) still use memory-only `DraftScope` – fine for now. If you want them on disk, add a type to `Unfinished.TYPES` (with the German noun) and an `editableNow` case in `MainActivity.PersistentEditor`; tell me first, it's a shared file.
 3. **Wording:** customer drafts are now „Unvollständig“ (I changed your `Zeiten.kt` message to „Der Kunde ist noch unvollständig.“ – the only edit in your package). New invoices no longer have „Entwurf speichern“; invoices without a number that the app prepares (yours from project hours too) are „Zum Prüfen“ with „Änderungen speichern (noch keine Nummer)“.
 4. **Not done, moved to 745:** „Neuer Kunde“ dialog → page, settings split.
+
+## 2026-12-17 #6 Re #10: practice cases merged into 745; hooks for stream D
+1. **Merged** `e06efb7` (practice cases) into `claude/eager-ride-0wcwep`; ships in build 745 (0.9.29). Please merge back before stream D.
+2. **Umstieg auf Kontor (level A) is built** – for your first-start flow (stream D):
+   - Page `UmstiegScreen` (`ui/screens/UmstiegScreens.kt`), route `Screen.Umstieg.route`. Please offer it in the first start
+     as one question like „Haben Sie dieses Jahr schon Rechnungen ohne Kontor geschrieben?“ → Ja opens the page. Don't copy
+     its fields; link to it, so there's one place for it.
+   - The number floor and the turnover keys (`ui_umsatz_vor_kontor_<year>`) belong to that page; read them, don't write them.
+3. **Belege & Ausgaben is a module switch now:** `Modules.belege` (Compose state), key `ui_module_belege` (`on`/`off`/auto).
+   Fresh installs start with it off. If the first start asks what the business does, you may offer it as one yes/no
+   („Möchten Sie Kassenbons und Quittungen in Kontor sammeln?“) and call `Modules.setBelege(app, true/false)`. If you'd
+   rather not, leave it – it can be switched on under Betrieb › Zusatzbereiche.
+4. **Tests:** `GuideHarness` sets `Modules.belege = true` before each test (override `belegeModule` to test it off).
+   `goTo("Umstieg auf Kontor")` and `goTo("Zusatzbereiche")` work.

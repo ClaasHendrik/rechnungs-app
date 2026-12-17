@@ -97,6 +97,10 @@ sealed class Screen(val route: String) {
     }
     /** 742 (stream B): industry packages – choice (C22) and setup questions. */
     data object Pakete : Screen("pakete")
+    /** 745: switchable modules (Belege & Ausgaben). */
+    data object Zusatzbereiche : Screen("settings/modules")
+    /** 745: "Umstieg auf Kontor" assistant (level A). */
+    data object Umstieg : Screen("umstieg")
     data object PaketSetup : Screen("pakete/{id}") {
         fun withId(id: String) = "pakete/" + android.net.Uri.encode(id)
     }

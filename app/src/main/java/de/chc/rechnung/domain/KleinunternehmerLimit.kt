@@ -3,6 +3,7 @@ package de.chc.rechnung.domain
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.InvoiceStatus
 import java.math.BigDecimal
+import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 
 /**
@@ -42,14 +43,42 @@ object KleinunternehmerLimit {
         return status.thisYear.multiply(BigDecimal(today.lengthOfYear())).divide(BigDecimal(day), 0, java.math.RoundingMode.HALF_UP)
     }
 
-    suspend fun compute(db: AppDatabase, today: LocalDate = LocalDate.now()): Status {
+    /** 745 (Umstieg auf Kontor): settings key for the turnover a business made in [year] before it used Kontor. */
+    fun beforeKontorKey(year: Int) = "umsatz_vor_kontor_$year"
+
+    /** Reads the stored turnover-before-Kontor for this and last year (if entered) and computes the status. */
+    suspend fun compute(app: de.chc.rechnung.RechnungApp, today: LocalDate = LocalDate.now()): Status {
+        val before = buildMap {
+            for (y in listOf(today.year, today.year - 1)) {
+                val raw = app.settingsRepository.uiChoice(beforeKontorKey(y), "").first()
+                parseAmount(raw)?.let { put(y, it) }
+            }
+        }
+        return compute(app.database, today, before)
+    }
+
+    /** "12.345,67" / "12345.67" / "12345" → amount; blank or unreadable → null. */
+    fun parseAmount(raw: String): BigDecimal? {
+        val t = raw.trim().replace(" ", "").replace("€", "")
+        if (t.isEmpty()) return null
+        val normalised = if (t.contains(',')) t.replace(".", "").replace(',', '.') else t
+        return normalised.toBigDecimalOrNull()?.takeIf { it.signum() >= 0 }
+    }
+
+    /**
+     * [beforeKontor]: turnover per year entered in the Umstieg assistant. For a year that has it, that sum
+     * replaces the imported old invoices of the same year (otherwise they would count twice); invoices
+     * written in Kontor always count.
+     */
+    suspend fun compute(db: AppDatabase, today: LocalDate = LocalDate.now(), beforeKontor: Map<Int, BigDecimal> = emptyMap()): Status {
         val itemsByInvoice = db.invoiceLineItemDao().getAll().groupBy { it.invoiceId }
-        var thisYear = BigDecimal.ZERO
-        var lastYear = BigDecimal.ZERO
+        var thisYear = beforeKontor[today.year] ?: BigDecimal.ZERO
+        var lastYear = beforeKontor[today.year - 1] ?: BigDecimal.ZERO
         for (inv in db.invoiceDao().getAll()) {
             if (inv.status == InvoiceStatus.DRAFT) continue
             val year = inv.invoiceDate.year
             if (year != today.year && year != today.year - 1) continue
+            if (inv.isImported && beforeKontor.containsKey(year)) continue
             val amount = TaxCalculator.totalsFor(inv, itemsByInvoice[inv.id].orEmpty()).netSubtotal
             if (year == today.year) thisYear += amount else lastYear += amount
         }

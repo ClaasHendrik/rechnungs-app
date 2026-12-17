@@ -12,6 +12,11 @@ import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.RequestQuote
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
@@ -84,7 +89,16 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
     @Suppress("UNUSED_VARIABLE") val redraw = currentDestination
     val activeTab = de.chc.rechnung.ui.navigation.TabNavigation.currentTab(navController, bottomItems.map { it.screen.route })
     fun isSelected(item: BottomItem) = item.screen.route == activeTab
-    fun go(item: BottomItem) = de.chc.rechnung.ui.navigation.TabNavigation.select(navController, item.screen.route)
+    fun go(item: BottomItem) = de.chc.rechnung.ui.navigation.TabNavigation.select(navController, item.screen.route, bottomItems.map { it.screen.route })
+    // 745 (option C): moving on inside an area drops the „Zurück zu“ offer for it.
+    val currentRoute = currentDestination?.route
+    LaunchedEffect(currentRoute, activeTab) {
+        if (activeTab != null && currentRoute != null && currentRoute != activeTab) de.chc.rechnung.ui.navigation.TabNavigation.forget(activeTab)
+    }
+    val resumeLabel = activeTab?.takeIf { it == currentRoute }?.let { de.chc.rechnung.ui.navigation.TabNavigation.resumeLabel(it) }
+    val resumeBar: @Composable () -> Unit = {
+        if (resumeLabel != null && activeTab != null) ResumeBar(resumeLabel) { de.chc.rechnung.ui.navigation.TabNavigation.resume(navController, activeTab) }
+    }
     if (isTablet()) {
         // Tablet: navigation rail on the left keeps the full height for content (landscape + keyboard).
         Scaffold { padding ->
@@ -101,7 +115,10 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                         )
                     }
                 }
-                androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { content(Modifier) }
+                androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                    androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { content(Modifier) }
+                    resumeBar()
+                }
             }
         }
         return
@@ -109,6 +126,8 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
     // Phone: the same five areas in the bottom bar.
     Scaffold(
         bottomBar = {
+          androidx.compose.foundation.layout.Column {
+            resumeBar()
             NavigationBar {
                 bottomItems.forEach { item ->
                     NavigationBarItem(
@@ -119,8 +138,28 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                     )
                 }
             }
+          }
         }
     ) { padding ->
         content(Modifier.padding(padding))
+    }
+}
+
+/** 745 (option C): „Zurück zu: <Seite>“ – one tap back to the pages the user left in this area. */
+@Composable
+private fun ResumeBar(label: String, onClick: () -> Unit) {
+    androidx.compose.material3.Surface(
+        color = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+    ) {
+        androidx.compose.foundation.layout.Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+        ) {
+            androidx.compose.material3.Icon(Icons.Filled.History, contentDescription = null)
+            androidx.compose.material3.Text("Zurück zu: $label", modifier = Modifier.weight(1f), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            androidx.compose.material3.Icon(Icons.Filled.ChevronRight, contentDescription = null)
+        }
     }
 }

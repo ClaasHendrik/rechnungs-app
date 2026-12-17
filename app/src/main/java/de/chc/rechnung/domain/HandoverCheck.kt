@@ -101,7 +101,9 @@ object HandoverCheck {
         val lastFinished = minOf(period.to, today.withDayOfMonth(1).minusDays(1))
         val missing = if (lastFinished.isBefore(period.from)) emptyList()
             else de.chc.rechnung.belege.Belege.monthsWithoutStatement(belege.statements, period.from, lastFinished)
-        if (missing.isNotEmpty()) out += Finding(Level.INFO,
+        // 745: with the module switched off and no receipts stored, the receipt checks are noise.
+        val belegeRelevant = de.chc.rechnung.Modules.belege || belege.expenses.isNotEmpty() || belege.statements.isNotEmpty()
+        if (belegeRelevant && missing.isNotEmpty()) out += Finding(Level.INFO,
             "Kontoauszug fehlt für ${missing.joinToString(", ") { de.chc.rechnung.belege.Belege.monthLabel(it) }} – unter „Belege & Ausgaben“ als PDF oder Foto hinzufügen.",
             aboutBelege = true)
         val noPhoto = belege.expenses.count { it.fileName == null }

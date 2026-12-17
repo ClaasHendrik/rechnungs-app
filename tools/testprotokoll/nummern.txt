@@ -106,3 +106,16 @@ tf97	TF 97
 tf98	TF 98
 tf99	TF 99
 tf100	TF 100
+tf101	TF 101
+tf102	TF 102
+tf103	TF 103
+tf104	TF 104
+frage1	Frage 1
+frage2	Frage 2
+frage3	Frage 3
+frage4	Frage 4
+frage5	Frage 5
+frage6	Frage 6
+frage7	Frage 7
+frage8	Frage 8
+tf105	TF 105

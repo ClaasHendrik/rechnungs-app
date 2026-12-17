@@ -79,9 +79,13 @@ abstract class GuideHarness {
     /** 741 (Z7): module UI is hidden unless a test covers that module. */
     protected open val zeitenModule: Boolean = false
 
+    /** 745: „Belege & Ausgaben“ is switchable; on by default in tests so existing receipt tests keep their paths. */
+    protected open val belegeModule: Boolean = true
+
     @Before
     fun initWorkManager() {
         de.chc.rechnung.Modules.zeiten = zeitenModule
+        de.chc.rechnung.Modules.belege = belegeModule
         val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
         WorkManagerTestInitHelper.initializeTestWorkManager(app, config)
     }
@@ -184,7 +188,7 @@ abstract class GuideHarness {
      * before: Start · Verkauf · Kunden · Geld · Betrieb. "Optionen" = Betrieb → Firmendaten & Steuer (Einstellungen).
      */
     protected fun goTo(dest: String) {
-        // A tab restores the last page of its area; the second tap returns to the area page itself (rule 1).
+        // 745 (option C): a tab tap opens the area page itself; the second tap is harmless (active tab → its start page).
         fun area(a: String) { waitFor(hasText(a) and androidx.compose.ui.test.isSelectable()); tap(rail(a)); tap(rail(a)) }
         fun entry(area: String, e: String) { area(area); waitForText(e); scrollTo(text(e)); tap(text(e)) }
         when (dest) {
@@ -198,7 +202,8 @@ abstract class GuideHarness {
             "Vordrucke" -> entry("Betrieb", "Vordrucke & Texte")
             "Optionen", "Einstellungen" -> entry("Betrieb", "Firmendaten & Steuer")
             "Darstellung", "Branchenpaket", "Datensicherung", "Testbereich", "Preistabellen & Merkmale", "Rechtliches & Lizenzen",
-            "DATEV-Einstellungen", "Kontor am PC", "Nummernformate", "Kontakte exportieren / importieren" -> entry("Betrieb", dest)
+            "DATEV-Einstellungen", "Kontor am PC", "Nummernformate", "Kontakte exportieren / importieren",
+            "Zusatzbereiche", "Umstieg auf Kontor" -> entry("Betrieb", dest)
             "Belege & Ausgaben", "Empfangene E-Rechnungen", "Export für Steuerberater", "Offene Posten & Zahlungen", "Mahnungen" -> entry("Geld", dest)
             else -> error("goTo: unknown destination $dest")
         }
