@@ -132,6 +132,8 @@ object TabellenImport {
         val products = db.productDao().getAll().groupBy { key(it.name) }
         val invoiceNumbers = db.invoiceDao().observeAll().first().mapNotNull { it.invoiceNumber }.toSet()
         val seen = mutableSetOf<String>()
+        // 747 free version (Claas 17.12.): new customers only up to the free ones; imported invoices never count.
+        var freeCustomers = de.chc.rechnung.domain.Kostenlos.freieKunden(app)
         val rows = table.rows.mapIndexed { i, r ->
             val v = felder(art).associate { f -> f.key to table.cell(r, mapping[f.key]) }
             val line = i + 2 // header is line 1
@@ -147,6 +149,9 @@ object TabellenImport {
                         ?: if (!seen.add("c:" + key(name)) && name.isNotBlank()) "steht in der Datei schon weiter oben" else null
                     if (v.getValue("street").isBlank() || v.getValue("zip").isBlank() || v.getValue("city").isBlank())
                         notes += "Adresse unvollständig – wird als „Unvollständig“ gespeichert"
+                    if (dup == null && problems.isEmpty() && !de.chc.rechnung.domain.PracticeData.isTestCustomer(name)) {
+                        if (freeCustomers > 0) freeCustomers-- else problems += "nur mit dem Kontor-Abo (kostenlos: ${de.chc.rechnung.domain.Kostenlos.KUNDEN} Kunden)"
+                    }
                     val (street, house) = streetAndHouse(v)
                     Zeile(line, name, listOf("$street $house".trim(), "${v["zip"]} ${v["city"]}".trim()).filter { it.isNotBlank() }.joinToString(", "),
                         v, problems, notes, dup)
@@ -175,9 +180,12 @@ object TabellenImport {
                     if (termsText.isNotBlank() && termsText.filter(Char::isDigit).toIntOrNull() == null) problems += "Zahlungsziel „$termsText“ nicht lesbar"
                     val cname = v.getValue("customer")
                     if (cname.isNotBlank() && byName[key(cname)] == null && byNumber[cname] == null && !seen.contains("n:" + key(cname))) {
-                        notes += "Kunde „$cname“ ist neu – wird als „Unvollständig“ angelegt"
-                        seen += "n:" + key(cname)
-                    }
+                        if (freeCustomers > 0 || de.chc.rechnung.domain.PracticeData.isTestCustomer(cname)) {
+                            if (!de.chc.rechnung.domain.PracticeData.isTestCustomer(cname)) freeCustomers--
+                            notes += "Kunde „$cname“ ist neu – wird als „Unvollständig“ angelegt"
+                            seen += "n:" + key(cname)
+                        } else problems += "Kunde „$cname“ ist neu – neue Kunden nur mit dem Kontor-Abo (kostenlos: ${de.chc.rechnung.domain.Kostenlos.KUNDEN})"
+                    } else if (cname.isNotBlank() && seen.contains("n:" + key(cname))) notes += "Kunde „$cname“ wird mit angelegt"
                     if (gross != null && paid != null && paid >= gross) notes += "schon ganz bezahlt – kommt nicht in die offenen Posten"
                     val number = v.getValue("number")
                     val stored = "Alt " + number.ifBlank { date?.toString().orEmpty() }

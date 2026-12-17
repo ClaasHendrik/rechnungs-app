@@ -6,21 +6,20 @@ import androidx.compose.runtime.mutableStateOf
 /**
  * 747 (module session, block 2): what the user's subscription allows – the base for Stream A (Play Billing).
  *
- * Three states: trial, active, ended. „Ended“ makes the app read-only: reading, PDF, sharing, export and backup
- * always stay possible; creating and changing are blocked with one calm explanation page ([Abo.readOnly], checked in
- * one place – the editor wrapper in MainActivity). No price here: the price comes from the store later.
+ * Claas 17.12.2026: no time-limited trial. Two states: the free version with limits ([Kostenlos]: 3 customers,
+ * 3 invoices each) and the subscription without limits. An ended subscription is the free version again – nothing
+ * becomes read-only, nothing is hidden. No price here: the price comes from the store later.
  *
  * Until a billing library is in (separate build, after the INTERNET/manifest decision D-8) the only source is the
- * debug switch under Betrieb › Testbereich, and the default is „aktiv“ – no tester is ever locked out by accident.
+ * debug switch under Betrieb › Testbereich, and the default is „Abo“ – no tester meets a limit by accident.
  */
 interface Entitlement {
     enum class Stand(val label: String, val explanation: String) {
-        TESTPHASE("Testphase", "Alles nutzbar, bis die Testphase endet."),
-        AKTIV("Aktiv", "Abo läuft – alles nutzbar."),
-        BEENDET("Beendet", "Nur noch Lesen: ansehen, PDF, teilen, exportieren und sichern geht; Neues anlegen und Ändern nicht.")
+        KOSTENLOS("Kostenlos", "Bis zu ${Kostenlos.KUNDEN} Kunden und je Kunde ${Kostenlos.RECHNUNGEN_JE_KUNDE} Rechnungen; alles andere ohne Grenze."),
+        AKTIV("Abo", "Alles ohne Grenze.")
     }
 
-    /** The current state; a real store implementation answers from its last known purchase. */
+    /** The current state; a real store implementation answers from its last known purchase (none or ended = KOSTENLOS). */
     fun stand(context: Context): Stand
 }
 
@@ -40,11 +39,8 @@ object DebugEntitlement : Entitlement {
 /** The app's view of the subscription. Compose state, so screens follow a change at once. */
 object Abo {
     var source: Entitlement = DebugEntitlement
-    private val state = mutableStateOf(Entitlement.Stand.AKTIV)
+    private val state by lazy { mutableStateOf(Entitlement.Stand.AKTIV) }
     val stand: Entitlement.Stand get() = state.value
-
-    /** True when creating and changing are blocked (subscription ended). The one check editors go through. */
-    val readOnly: Boolean get() = state.value == Entitlement.Stand.BEENDET
 
     fun load(context: Context) { state.value = source.stand(context) }
 

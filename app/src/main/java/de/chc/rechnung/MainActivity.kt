@@ -872,9 +872,16 @@ private fun ProductsTwoPane(navController: NavHostController, onBack: (() -> Uni
  */
 @Composable
 private fun PersistentEditor(type: String, id: Long, onBack: () -> Unit, storeKey: String? = null, content: @Composable () -> Unit) {
-    // 747 block 2 (module session): the one read-only gate – with an ended subscription no editor opens.
-    if (de.chc.rechnung.domain.Abo.readOnly) { de.chc.rechnung.ui.screens.NurLesenScreen(onBack); return }
     val app = de.chc.rechnung.ui.rechnungApp()
+    // 747 (module session, Claas 17.12.): free version – a new customer only while one of the free ones is left.
+    if (type == "customer" && id == 0L && de.chc.rechnung.domain.Kostenlos.aktiv) {
+        val free by androidx.compose.runtime.produceState<Boolean?>(null) { value = de.chc.rechnung.domain.Kostenlos.kundeMoeglich(app) }
+        when (free) {
+            null -> return
+            false -> { de.chc.rechnung.ui.screens.KostenlosGrenzeScreen(onBack); return }
+            true -> Unit
+        }
+    }
     de.chc.rechnung.ui.components.DraftScope(
         persistAs = type, recordId = id, onBack = onBack, storeKey = storeKey,
         stillEditable = { rid -> editableNow(app, type, rid) }, content = content

@@ -2,20 +2,22 @@ package de.chc.rechnung.guide
 
 import androidx.compose.ui.test.hasContentDescription
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.data.Customer
 import de.chc.rechnung.domain.Abo
 import de.chc.rechnung.domain.DebugEntitlement
 import de.chc.rechnung.domain.Entitlement
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 747 (module session, block 2): subscription switch without billing. „Beendet“ in the Testbereich makes the app
- * read-only: a new invoice shows „Nur noch Lesen“, the backup page still opens; „Aktiv“ unlocks again. TEST data only.
+ * 747 (Claas 17.12.2026): free version – „Kostenlos“ in the Testbereich; the Start page says how many customers are
+ * free; a 4th customer shows the calm „Kostenloses Kontor“ page; „Abo“ lifts it. Fictional „Testkunde“ names (counted;
+ * „TEST…“ is practice data and never counted).
  */
 abstract class Guide747AboBase : GuideHarness() {
     protected abstract val phone: Boolean
@@ -23,34 +25,34 @@ abstract class Guide747AboBase : GuideHarness() {
 
     @After fun aboBack() { Abo.setDebug(app, Entitlement.Stand.AKTIV) }
 
-    @Test fun beendetHeisstNurLesen() {
+    @Test fun kostenlosDreiKunden() {
         seedBase()
+        runBlocking { listOf("Testkunde A", "Testkunde B", "Testkunde C").forEach { app.database.customerDao().upsert(Customer(name = it, street = "Weg", houseNumber = "1", postalCode = "11111", city = "Testort")) } }
         startApp()
         assertEquals("default without billing", Entitlement.Stand.AKTIV, Abo.stand)
         goTo("Testbereich")
         waitForText("Abo (zum Testen)")
-        tap(text("Beendet"))
-        assertTrue(Abo.readOnly)
-        assertEquals(Entitlement.Stand.BEENDET, DebugEntitlement.stand(app))
-        shot(n("N747_06_abo_testbereich"), 1, text("Beendet"))
+        tap(text("Kostenlos"))
+        assertEquals(Entitlement.Stand.KOSTENLOS, DebugEntitlement.stand(app))
+        shot(n("N747_06_abo_testbereich"), 1, text("Kostenlos"))
 
-        goTo("Rechnungen")
-        waitFor(hasContentDescription("Neue Rechnung")); tap(desc("Neue Rechnung"))
-        waitForText("Nur noch Lesen")
-        waitForText("Ihr Kontor-Abo ist beendet.")
-        shot(n("N747_07_nur_lesen"))
+        goTo("Start")
+        waitForText("Kostenloses Kontor: 3 von 3 Kunden angelegt", substring = true)
+        shot(n("N747_07_start_kostenlos"), 1, text("Kostenloses Kontor", substring = true))
+
+        goTo("Kunden")
+        waitFor(hasContentDescription("Neuer Kunde")); tap(desc("Neuer Kunde"))
+        waitForText("Mit dem kostenlosen Kontor können Sie 3 Kunden anlegen", substring = true)
+        shot(n("N747_08_kostenlos_kunden"))
         tap(text("Zurück"))
-
-        goTo("Datensicherung")
-        waitForText("Datensicherung", substring = true)
 
         goTo("Testbereich")
         waitForText("Abo (zum Testen)")
-        tap(text("Aktiv"))
-        goTo("Rechnungen")
-        waitFor(hasContentDescription("Neue Rechnung")); tap(desc("Neue Rechnung"))
-        waitForText("Kunde", substring = true)
-        assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasText("Nur noch Lesen")).fetchSemanticsNodes().size)
+        tap(text("Abo"))
+        goTo("Kunden")
+        waitFor(hasContentDescription("Neuer Kunde")); tap(desc("Neuer Kunde"))
+        waitForText("Name", substring = true)
+        assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasText("Kostenloses Kontor")).fetchSemanticsNodes().size)
     }
 }
 

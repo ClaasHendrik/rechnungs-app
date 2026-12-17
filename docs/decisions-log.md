@@ -2663,3 +2663,12 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 quota, check and validation: lenient and calm, when in doubt in the user's favour, no policing, no alarms; design for
 the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Bruce: fairness, consideration for people).
 
+
+## 17.12.2026 — Free version instead of a time-limited trial (Claas, via module session Z)
+- No time trial. Kontor is free up to **3 customers and 3 invoices per customer** (9 in total); everything else
+  (offers, orders, articles & services, exports, backup) has no limit. The subscription (7,99 €/month) lifts both.
+- Counted generously (principle „generosity over strictness“): practice data (TEST …), drafts / „Zum Prüfen“,
+  imported old invoices and cancellations do not count. An ended subscription falls back to the free version –
+  nothing becomes read-only, nothing is hidden, typed input is never lost (finalising waits, the draft stays).
+- Code: `domain/Kostenlos.kt` (numbers in one place), `domain/Entitlement.kt` (states Kostenlos / Abo; debug
+  default „Abo“ until Play Billing is in). Supersedes the trial/active/ended states of mailbox #8, block 2.

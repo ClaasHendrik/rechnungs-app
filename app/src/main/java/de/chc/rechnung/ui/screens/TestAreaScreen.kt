@@ -74,7 +74,7 @@ fun TestAreaScreen(onBack: () -> Unit) {
             // 747 block 2 (module session): subscription state for testing, until Play Billing is in.
             item {
                 Text("Abo (zum Testen)", fontWeight = FontWeight.Bold)
-                Text("Stellt ein, wie sich Kontor bei Testphase, laufendem und beendetem Abo verhält. Ohne Abo-Kauf in dieser Testversion.",
+                Text("Stellt ein, ob Kontor als kostenlose Version (mit Grenzen) oder mit Abo läuft. Ohne Abo-Kauf in dieser Testversion.",
                     style = MaterialTheme.typography.bodySmall)
             }
             items(de.chc.rechnung.domain.Entitlement.Stand.entries) { st ->

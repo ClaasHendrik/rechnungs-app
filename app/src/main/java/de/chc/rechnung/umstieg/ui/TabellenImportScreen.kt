@@ -70,8 +70,6 @@ private fun beispiel(art: Art) = when (art) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TabellenImportScreen(art: Art, onBack: () -> Unit, onOpenList: () -> Unit) {
-    // 747 block 2: importing creates records, so it is blocked like any editor once the subscription has ended.
-    if (de.chc.rechnung.domain.Abo.readOnly) { de.chc.rechnung.ui.screens.NurLesenScreen(onBack); return }
     val app = rechnungApp()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
