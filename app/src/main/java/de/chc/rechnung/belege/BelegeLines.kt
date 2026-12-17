@@ -101,6 +101,27 @@ interface BankLineDao {
     suspend fun setStatus(id: Long, status: String, invoiceId: Long?)
 }
 
+/**
+ * Column layout of one bank's CSV export, confirmed once by the user (Claas: nobody should confirm twice).
+ * Kept in the database so it travels with the backup to a new device. [signature] = the CSV header layout.
+ */
+@Entity(tableName = "bank_csv_mappings")
+data class BankCsvMapping(
+    @PrimaryKey val signature: String,
+    /** [de.chc.rechnung.belege.bank.BankImport.CsvMapping.encode]. */
+    val mapping: String,
+    val savedAt: Long = System.currentTimeMillis(),
+)
+
+@Dao
+interface BankCsvMappingDao {
+    @Query("SELECT mapping FROM bank_csv_mappings WHERE signature = :signature")
+    suspend fun get(signature: String): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(m: BankCsvMapping)
+}
+
 val MIGRATION_36_37 = object : Migration(36, 37) {
     override fun migrate(db: SupportSQLiteDatabase) {
         BELEGE_37_SQL.forEach { db.execSQL(it) }
@@ -113,4 +134,5 @@ internal val BELEGE_37_SQL = listOf(
     "CREATE TABLE IF NOT EXISTS `bank_lines` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bookingDate` INTEGER NOT NULL, `amount` REAL NOT NULL, `counterparty` TEXT NOT NULL, `iban` TEXT NOT NULL, `reference` TEXT NOT NULL, `dedupeKey` TEXT NOT NULL, `source` TEXT NOT NULL, `status` TEXT NOT NULL, `invoiceId` INTEGER, `importedAt` INTEGER NOT NULL)",
     "CREATE UNIQUE INDEX IF NOT EXISTS `index_bank_lines_dedupeKey` ON `bank_lines` (`dedupeKey`)",
     "CREATE INDEX IF NOT EXISTS `index_bank_lines_bookingDate` ON `bank_lines` (`bookingDate`)",
+    "CREATE TABLE IF NOT EXISTS `bank_csv_mappings` (`signature` TEXT NOT NULL, `mapping` TEXT NOT NULL, `savedAt` INTEGER NOT NULL, PRIMARY KEY(`signature`))",
 )

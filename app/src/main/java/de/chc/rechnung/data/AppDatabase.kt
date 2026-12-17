@@ -17,7 +17,8 @@ import androidx.room.TypeConverters
         de.chc.rechnung.zeiten.Project::class, de.chc.rechnung.zeiten.TimeEntry::class,
         de.chc.rechnung.pakete.PaketInstallation::class,
         // --- S (Belege & Ausgaben), schema 37: split receipts + imported bank lines ---
-        de.chc.rechnung.belege.ExpenseLine::class, de.chc.rechnung.belege.BankLine::class
+        de.chc.rechnung.belege.ExpenseLine::class, de.chc.rechnung.belege.BankLine::class,
+        de.chc.rechnung.belege.BankCsvMapping::class
         // --- end S ---
     ],
     version = 37,
@@ -51,6 +52,7 @@ abstract class AppDatabase : RoomDatabase() {
     // --- S (Belege & Ausgaben), schema 37 ---
     abstract fun expenseLineDao(): de.chc.rechnung.belege.ExpenseLineDao
     abstract fun bankLineDao(): de.chc.rechnung.belege.BankLineDao
+    abstract fun bankCsvMappingDao(): de.chc.rechnung.belege.BankCsvMappingDao
     // --- end S ---
 
     companion object {

@@ -147,11 +147,32 @@ object BankImport {
         Parsed(date, amount, r.getOrNull(m.counterparty).orEmpty(), r.getOrNull(m.iban).orEmpty(), r.getOrNull(m.reference).orEmpty())
     }
 
-    private fun prefs(context: Context) = context.getSharedPreferences("belege_bank_csv", Context.MODE_PRIVATE)
-    fun rememberedMapping(context: Context, csv: Csv): CsvMapping? = CsvMapping.decode(prefs(context).getString(csv.signature, null))
-    fun rememberMapping(context: Context, csv: Csv, m: CsvMapping) { prefs(context).edit().putString(csv.signature, m.encode()).apply() }
+    /** The bank's confirmed CSV layout, kept in the database (travels with the backup). */
+    suspend fun rememberedMapping(app: RechnungApp, csv: Csv): CsvMapping? =
+        CsvMapping.decode(app.database.bankCsvMappingDao().get(csv.signature))
+    suspend fun rememberMapping(app: RechnungApp, csv: Csv, m: CsvMapping) =
+        app.database.bankCsvMappingDao().put(de.chc.rechnung.belege.BankCsvMapping(csv.signature, m.encode()))
 
-    // ------------------------------------------------------------------ store
+    /** Outcome of [openFrom]: either imported, or a CSV whose columns the user confirms once. */
+    sealed interface Opened {
+        data class Imported(val result: Result) : Opened
+        data class NeedsMapping(val csv: Csv) : Opened
+    }
+
+    /**
+     * Single entry point for a statement file (file picker or Android „Teilen“): reads the [uri],
+     * imports CAMT directly and CSV with a remembered mapping. Throws [NotReadable] for files it cannot use.
+     * UI callers use [de.chc.rechnung.belege.bank.BankStatementImport].
+     */
+    suspend fun openFrom(app: RechnungApp, uri: android.net.Uri): Opened {
+        val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            app.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: throw NotReadable("Die Datei konnte nicht geöffnet werden.")
+        }
+        if (isCamt(bytes)) return Opened.Imported(importCamt(app, bytes))
+        val csv = parseCsv(bytes)
+        val known = rememberedMapping(app, csv) ?: return Opened.NeedsMapping(csv)
+        return Opened.Imported(store(app, rows(csv, known), "CSV"))
+    }
 
     private fun key(p: Parsed, source: String): String {
         if (p.bankRef.isNotBlank()) return "$source:${p.bankRef}"

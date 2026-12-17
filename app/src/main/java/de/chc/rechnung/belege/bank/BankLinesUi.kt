@@ -53,34 +53,52 @@ import java.util.Locale
 private val eur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 private val dmy = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
-/** Kontoauszüge tab: read a CAMT/CSV file from online banking and open the review. */
+private fun resultText(r: BankImport.Result) =
+    "${r.added} neue Buchung(en) eingelesen" + (if (r.skipped > 0) ", ${r.skipped} waren schon da" else "") + "."
+
+/**
+ * Entry point for a statement file handed over from outside (Android „Teilen“, called by the shared file receiver):
+ * imports [uri], asks for the CSV columns once if the bank is new, then shows the review page. [onClose] when done.
+ */
 @Composable
-fun BankImportCard() {
+fun BankStatementImport(uri: android.net.Uri, onClose: () -> Unit) {
     val app = rechnungApp()
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<String?>(null) }
     var pendingCsv by remember { mutableStateOf<BankImport.Csv?>(null) }
     var review by remember { mutableStateOf(false) }
-    val open by app.database.bankLineDao().observeOpenIncoming().collectAsState(initial = emptyList())
-
-    fun result(r: BankImport.Result) {
-        message = "${r.added} neue Buchung(en) eingelesen" + (if (r.skipped > 0) ", ${r.skipped} waren schon da" else "") + "."
+    LaunchedEffect(uri) {
+        runCatching { BankImport.openFrom(app, uri) }
+            .onSuccess { when (it) {
+                is BankImport.Opened.Imported -> { message = resultText(it.result); review = true }
+                is BankImport.Opened.NeedsMapping -> pendingCsv = it.csv
+            } }
+            .onFailure { message = (it as? BankImport.NotReadable)?.message ?: "Die Datei konnte nicht gelesen werden." }
     }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch {
-            message = null
-            runCatching {
-                val bytes = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)!!.use { it.readBytes() } }
-                if (BankImport.isCamt(bytes)) result(BankImport.importCamt(app, bytes))
-                else {
-                    val csv = BankImport.parseCsv(bytes)
-                    val known = BankImport.rememberedMapping(context, csv)
-                    if (known != null) result(BankImport.store(app, BankImport.rows(csv, known), "CSV")) else pendingCsv = csv
-                }
-            }.onFailure { message = (it as? BankImport.NotReadable)?.message ?: "Die Datei konnte nicht gelesen werden." }
+    pendingCsv?.let { csv ->
+        CsvMappingDialog(csv, onDismiss = { pendingCsv = null; onClose() }) { m ->
+            pendingCsv = null
+            scope.launch {
+                BankImport.rememberMapping(app, csv, m)
+                message = resultText(BankImport.store(app, BankImport.rows(csv, m), "CSV")); review = true
+            }
         }
     }
+    if (review) BankLinesReview(onClose = onClose, notice = message)
+    else if (message != null && pendingCsv == null) AlertDialog(
+        onDismissRequest = onClose, title = { Text("Kontoauszug") }, text = { Text(message!!) },
+        confirmButton = { TextButton(onClick = onClose) { Text("OK") } },
+    )
+}
+
+/** Kontoauszüge tab: read a CAMT/CSV file from online banking and open the review. */
+@Composable
+fun BankImportCard() {
+    val app = rechnungApp()
+    var uri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var review by remember { mutableStateOf(false) }
+    val open by app.database.bankLineDao().observeOpenIncoming().collectAsState(initial = emptyList())
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) uri = it }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Zahlungseingänge aus dem Kontoauszug", fontWeight = FontWeight.Bold)
@@ -90,16 +108,9 @@ fun BankImportCard() {
                 Text("Umsatz-Datei einlesen")
             }
             if (open.isNotEmpty()) Button(onClick = { review = true }) { Text("${open.size} Zahlungseingang/-eingänge prüfen") }
-            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
-    pendingCsv?.let { csv ->
-        CsvMappingDialog(csv, onDismiss = { pendingCsv = null }) { m ->
-            pendingCsv = null
-            BankImport.rememberMapping(context, csv, m)
-            scope.launch { result(BankImport.store(app, BankImport.rows(csv, m), "CSV")) }
-        }
-    }
+    uri?.let { BankStatementImport(it, onClose = { uri = null }) }
     if (review) BankLinesReview(onClose = { review = false })
 }
 
@@ -150,7 +161,7 @@ private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (
 /** S's review page: every imported incoming payment that still waits, with the suggested invoice. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BankLinesReview(onClose: () -> Unit) {
+fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     val lines by app.database.bankLineDao().observeOpenIncoming().collectAsState(initial = emptyList())
@@ -167,6 +178,7 @@ fun BankLinesReview(onClose: () -> Unit) {
             )
         }) { padding ->
             LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                notice?.let { item { Text(it, style = MaterialTheme.typography.bodySmall) } }
                 if (lines.isEmpty()) item { Text("Alle eingelesenen Zahlungen sind erledigt.") }
                 items(lines, key = { it.id }) { line ->
                     val match = BankImport.suggest(line, openInvoices)
