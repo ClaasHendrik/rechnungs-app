@@ -14,7 +14,7 @@ als PDF.
   - **Verkauf:** Angebote, Aufträge & Lieferungen, Rechnungen, Wiederkehrende Rechnungen.
   - **Geld:** Offene Posten & Zahlungen, Mahnungen, Belege & Ausgaben, Empfangene E-Rechnungen, Export für Steuerberater.
   - **Betrieb:** Einstellungen (Firmendaten & Steuer, Branchenpaket, Nummernformate, Darstellung), Artikel & Leistungen,
-    Vordrucke & Texte, Datensicherung, DATEV, Kontor am PC, Rechtliches.
+    Vordrucke & Texte, Datensicherung, DATEV, Kontor am PC, Kontakte, Rechtliches.
 - **Zweimal tippen:** ein Bereich zeigt die zuletzt geöffnete Seite; nochmal tippen führt zur Übersicht des Bereichs.
   Jede Unterseite hat oben links einen Pfeil zurück.
 - **Deutliche Warnung:** vor dem Stornieren einer Rechnung oder Zahlung erscheint eine rote Warnung „Das lässt sich

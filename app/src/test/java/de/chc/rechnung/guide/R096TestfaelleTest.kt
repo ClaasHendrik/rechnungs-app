@@ -20,9 +20,7 @@ class R096ExportTest : GuideHarness() {
         seedBase()
         runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")) }
         startApp()
-        goTo("Optionen"); waitForText("Betrieb")
-        tap(compose.onAllNodes(hasText("App") and isSelectable())[0])
-        scrollTo(text("Export für Steuerberater")); tap(text("Export für Steuerberater"))
+        goTo("Export für Steuerberater")
         waitForText("1 · Zeitraum wählen")
         shot("R96_Export_01_zeitraum", 1, text("1 · Zeitraum wählen"))
         scrollTo(text("2 · Vollständigkeit prüfen"))

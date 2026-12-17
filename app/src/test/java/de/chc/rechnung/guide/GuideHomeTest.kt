@@ -27,7 +27,7 @@ class GuideHomeTest : GuideHarness() {
         }
         startApp()
         waitForText("To Do")
-        waitForText("Entwürfe, noch nicht abgeschlossen", substring = true)
+        waitForText("Rechnungen zum Prüfen (noch ohne Nummer)", substring = true)
         Thread.sleep(300); compose.waitForIdle()
         shot("HOME_01_start")
         scrollTo(text("Hochrechnung bis Jahresende anzeigen"))

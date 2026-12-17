@@ -278,7 +278,7 @@ fun TemplateEditorScreen(templateId: Long, onDone: () -> Unit) {
             if (mode == TemplateMode.FORM_LAYOUT) {
                 Card {
                     Text(
-                        "Im \"Formular-Layout\" druckt die App die komplette Rechnung auf Normalpapier im Stil des Papierformulars: Briefkopf, \"Kunde:\", Tabelle Menge/Sorte/Einzelpreis/Gesamtpreis (nur die verkauften Positionen), Gesamtsumme und Rechnungsbetrag, Hinweise, Schlusstext, Bankverbindung. Name, Adresse, Kontakt, Bank und die Texte kommen aus \"Optionen\". Mit dem Druck-Symbol oben eine Testrechnung ansehen.",
+                        "Im \"Formular-Layout\" druckt die App die komplette Rechnung auf Normalpapier im Stil des Papierformulars: Briefkopf, \"Kunde:\", Tabelle Menge/Sorte/Einzelpreis/Gesamtpreis (nur die verkauften Positionen), Gesamtsumme und Rechnungsbetrag, Hinweise, Schlusstext, Bankverbindung. Name, Adresse, Kontakt, Bank und die Texte kommen aus \"Firmendaten & Steuer\". Mit dem Druck-Symbol oben eine Testrechnung ansehen.",
                         Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium
                     )
                 }

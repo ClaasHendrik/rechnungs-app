@@ -51,7 +51,6 @@ abstract class Guide738Base : GuideHarness() {
     @Test fun auftrag() {
         seedBase(); seed()
         startApp()
-        if (phone) waitFor(hasText("Aufträge") and isSelectable()) else waitFor(hasText("Aufträge") and isSelectable())
         goTo("Aufträge")
         waitForText("TEST Familie Kern", substring = true)
         tap(compose.onAllNodes(hasText("TEST Familie Kern", substring = true) and hasClickAction())[0])
@@ -63,11 +62,7 @@ abstract class Guide738Base : GuideHarness() {
         compose.waitForIdle()
         waitForText("beauftragt, nicht erfasst", substring = true)
         shot(n("N738_02_projekt"), 2, text("beauftragt, nicht erfasst", substring = true))
-        goTo("Optionen")
-        waitForText("Betrieb")
-        tap(text("App"))
-        scrollTo(text("Zeiten & Projekte"))
-        tap(text("Zeiten & Projekte"))
+        goTo("Zeiten & Projekte") // 743: Verkauf › Zeiten & Projekte
         waitForText("Aufträge ohne Projekt")
         scrollTo(text("Aufträge ohne Projekt"))
         shot(n("N738_03_uebersicht"), 3, text("Aufträge ohne Projekt"))

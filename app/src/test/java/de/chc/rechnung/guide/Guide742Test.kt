@@ -24,10 +24,9 @@ abstract class Guide742Base : GuideHarness() {
     private fun n(name: String) = if (phone) "phone__$name" else name
 
     private fun openOptions() {
-        goTo("Optionen")
-        waitForText("Betrieb")
-        tap(text("App"))
-        waitForText("Datensicherung")
+        // 743: Einstellungen live under Betrieb (menu B)
+        goTo("Betrieb")
+        waitForText("Branchenpaket")
     }
 
     @Test fun branchenpaketHandwerk() {

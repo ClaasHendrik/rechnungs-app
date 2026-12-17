@@ -104,7 +104,7 @@ fun InvoicesScreen(
                             Text("Beispieldaten zum Ausprobieren laden")
                         }
                         Text(
-                            "Legt drei TEST-Kunden und zwei Rechnungsentwürfe an. Vor dem echten Start entfernen Sie alles mit Optionen → „Übungsdaten löschen“.",
+                            "Legt drei TEST-Kunden und zwei Rechnungsentwürfe an. Vor dem echten Start entfernen Sie alles mit Betrieb → Firmendaten & Steuer → „Übungsdaten löschen“.",
                             style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }

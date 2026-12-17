@@ -298,6 +298,7 @@ internal fun RechnungAppRoot() {
                         de.chc.rechnung.ui.screens.AreaSection("Daten", listOf(
                             de.chc.rechnung.ui.screens.AreaEntry("Datensicherung", "Täglich automatisch sichern, wiederherstellen", Icons.Filled.Backup) { go(Screen.Backup.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", Icons.Filled.AccountBalance) { go(Screen.Datev.route) },
+                            de.chc.rechnung.ui.screens.AreaEntry("Kontakte exportieren / importieren", "Kundenadressen als Datei für Telefonbuch oder andere Programme", Icons.Filled.Contacts) { go(Screen.ContactsTransfer.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Kontor am PC", "Alle Daten und fertigen Dokumente als Datei für den PC", Icons.Filled.Computer) { go(Screen.PcExport.route) }
                         )),
                         de.chc.rechnung.ui.screens.AreaSection("Hilfe", listOf(

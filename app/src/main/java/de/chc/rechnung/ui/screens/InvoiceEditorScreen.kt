@@ -643,7 +643,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     // red "Noch offen" line, and offer the way to where own business data is entered.
                     if (finalizeChecks.any { !it.ok }) de.chc.rechnung.ui.checks.MissingCounter(finalizeState, finalizeChecks)
                     if (finalizeChecks.any { !it.ok && it.id in setOf("ownName", "ownAddress", "ownTaxId") }) {
-                        OutlinedButton(onClick = { showFinalizeDialog = false; onOpenSettings() }) { Text("Zu den Betriebsdaten (Optionen)") }
+                        OutlinedButton(onClick = { showFinalizeDialog = false; onOpenSettings() }) { Text("Zu den Firmendaten") }
                     }
                 }
             },
@@ -662,7 +662,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             // mandatory field is missing - show that reason instead of a silent crash.
                             val problem = runCatching { app.invoiceRepository.finalize(id) }.exceptionOrNull()?.message
                             if (problem != null) { toastOnMain(context, problem); return@finalizeRun }
-                            // Backups run daily in the background (Optionen → Datensicherung).
+                            // Backups run daily in the background (Betrieb → Datensicherung).
                             showFinalizeDialog = false
                             onPreview(id)
                         }
@@ -1159,7 +1159,7 @@ private fun IntroTextField(value: String?, defaultText: String, editable: Boolea
             Text("Eigener Einleitungstext für diese Rechnung", Modifier.weight(1f))
         }
         if (value == null) Text(
-            if (defaultText.isBlank()) "Kein Einleitungstext (Standard in den Optionen ist leer)." else "Standard: „$defaultText“",
+            if (defaultText.isBlank()) "Kein Einleitungstext (Standard in den Einstellungen ist leer)." else "Standard: „$defaultText“",
             style = MaterialTheme.typography.bodySmall
         ) else {
             OutlinedTextField(
