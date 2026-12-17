@@ -266,10 +266,14 @@ fun EinrichtungScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onDone: () -
             OutlinedButton(onClick = { onOpen(Screen.Umstieg.route) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(T.NUMMERN_BUTTON) }
         }
         Step(T.BELEGE_TITEL, T.BELEGE_TEXT, status = { Status(null, if (de.chc.rechnung.Modules.belege) "Eingeschaltet" else "Ausgeschaltet") }) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { scope.launch { de.chc.rechnung.Modules.setBelege(app, true) } }, modifier = Modifier.heightIn(min = 48.dp)) { Text(T.BELEGE_JA) }
-                OutlinedButton(onClick = { scope.launch { de.chc.rechnung.Modules.setBelege(app, false) } }, modifier = Modifier.heightIn(min = 48.dp)) { Text(T.BELEGE_NEIN) }
-            }
+            // Sweep 747: a yes/no choice is the shared equal-size ChoiceRow, showing what is chosen.
+            de.chc.rechnung.ui.components.ChoiceRow(
+                options = listOf(true, false),
+                selected = de.chc.rechnung.Modules.belege,
+                label = { if (it) T.BELEGE_JA else T.BELEGE_NEIN },
+                onSelect = { on -> scope.launch { de.chc.rechnung.Modules.setBelege(app, on) } },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
         Step(T.SICHERUNG_TITEL, T.SICHERUNG_TEXT, status = { Status(s.sicherung) }) {
             OutlinedButton(onClick = { onOpen(Screen.BackupWizard.route) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(T.SICHERUNG_BUTTON) }

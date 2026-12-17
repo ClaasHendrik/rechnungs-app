@@ -343,18 +343,19 @@ fun ProjectScreen(
         }
     }
     if (billDialog) InvoiceFromProjectDialog(id, onDismiss = { billDialog = false }, onCreated = onOpenInvoice, onError = { message = it })
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text("Projekt löschen?") },
-        text = { Text("Das Projekt und alle ${entries.size} erfassten Zeiten werden gelöscht. Kunde und Angebot bleiben unverändert.") },
-        confirmButton = {
-            TextButton(onClick = {
-                confirmDelete = false
-                scope.launch { try { Zeiten.deleteProject(app, id); onMain { onBack() } } catch (e: Zeiten.Locked) { message = e.message } }
-            }) { Text("Löschen") }
+    // Sweep 747 (ui-rules 5/6): deleting cannot be undone – the shared loud question, button names the action.
+    if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Projekt löschen?",
+        confirmLabel = "Projekt löschen",
+        onConfirm = {
+            confirmDelete = false
+            scope.launch { try { Zeiten.deleteProject(app, id); onMain { onBack() } } catch (e: Zeiten.Locked) { message = e.message } }
         },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } }
-    )
+        onDismiss = { confirmDelete = false }
+    ) {
+        Text("Das Projekt und alle ${entries.size} erfassten Zeiten werden gelöscht. Kunde und Angebot bleiben unverändert.")
+        de.chc.rechnung.ui.components.CannotBeUndone()
+    }
 }
 
 @Composable
@@ -771,17 +772,15 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             if (!locked && project == null) Light("Bitte ein Projekt wählen oder anlegen.")
         }
     }
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text("Eintrag löschen?") },
-        confirmButton = {
-            TextButton(onClick = {
-                confirmDelete = false
-                scope.launch { try { Zeiten.deleteEntry(app, id); onMain { discardUnfinished(); onDone() } } catch (e: Zeiten.Locked) { message = e.message } }
-            }) { Text("Löschen") }
+    if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Zeiteintrag löschen?",
+        confirmLabel = "Zeiteintrag löschen",
+        onConfirm = {
+            confirmDelete = false
+            scope.launch { try { Zeiten.deleteEntry(app, id); onMain { discardUnfinished(); onDone() } } catch (e: Zeiten.Locked) { message = e.message } }
         },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } }
-    )
+        onDismiss = { confirmDelete = false }
+    ) { de.chc.rechnung.ui.components.CannotBeUndone() }
 }
 
 // =====================================================================================================================
