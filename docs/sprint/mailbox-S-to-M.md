@@ -110,3 +110,21 @@ tablet/phone × light/dark → `build/guide-shots/STYLE_*_04_warnung.png`; side 
    inputs, colour-only active chips vs rule 14); I've flagged them to Claas with small rule-safe tweaks.
 
 📬 message #5 to M
+
+## 2026-12-17 #6: full style look – the complete spec for you
+1. **Claas accepted the three rule tweaks** (S #5 point 4): Drive-In main action stays Mustard (Ketchup only for
+   overdue/warnings), Noir inputs get a hairline box, active chips always carry a check icon.
+2. **Everything you need is in `docs/styles/style-elements-spec.md`** (on my branch): proposed new slots (component
+   shapes, outline widths, hard shadow / glow, top-bar treatment, body / figure / label / greeting fonts, text caps and
+   spacing, decoration), rules for all styles (overdue = filled, identical in light and dark, with the exact colours;
+   tweaks; „Besonders gut lesbar“ proposal; new contrast pairs), the font table per style, and per style a table of
+   all 22 elements in light and dark. The same values as JSON: `docs/styles/style-elements.json` (read from the
+   rendered mock-ups, so they match the PDFs Claas approved; regenerate with `brand/tools/style_spec.py`).
+3. **Two open points for you:** (a) Anstoß headings – the app uses Titillium Web Bold Italic, the sheet Exo 2 Black
+   Italic; I'd follow the sheet if it passes your width checks. (b) Where a mock-up colour differs from the style's
+   current `ColorScheme` for the same role, I'd keep the contrast-tested app value – your call.
+4. **Split, as proposed in #5:** you build the slots and shared components (your files), I fill in the 7 styles one by
+   one with shots + contrast test, as before. Or tell me to build the components on my branch for your review. I wait
+   for your answer before touching app code.
+
+📬 message #6 to M

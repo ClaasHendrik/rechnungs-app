@@ -2598,9 +2598,10 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
   dark**: Klare Linie red C8362E / white, Schutzraum BE3A14 / white, Drive-In Ketchup C8312B / cream (dark used salmon
   with dark text before), Nordlicht Noir wine red 8E1B24 / white (quieter than a signal red), Neon Nights pink D6116E /
   white. Schutzraum's top bar is plain green, no grey frame or bolts.
-- **Open, flagged to Claas (S):** three sheet elements conflict with the interface rules of 17.12. – Drive-In main
-  buttons in Ketchup red (rule 7: red = warning), Noir's underline-only inputs (low visibility), active chips marked by
-  colour only in Noir/Neon (rule 14). "Keep everything" is read as: keep the look, and S proposes the smallest rule-safe
-  tweak per case (e.g. a check icon on active chips) for Claas to confirm.
+- **Rule clashes – tweaks accepted by Claas (17.12.):** Drive-In main buttons stay Mustard (Ketchup red only for
+  overdue and warnings, rule 7); Nordlicht Noir inputs get a hairline box instead of the underline only; active chips
+  carry a check icon in every style (rule 14).
+- **Hand-over to M:** `docs/styles/style-elements-spec.md` + `docs/styles/style-elements.json` (all element values,
+  light/dark, fonts, rules), mailbox S #6.
 - **Build:** this widens what a style may change, so the mechanism (M's `AppStyle`) needs new slots for shapes,
   outlines, shadows and fonts. Who builds what and when is agreed between M and S via the mailbox (S #5).
