@@ -53,3 +53,24 @@ Branch `claude/eloquent-sagan-kr435w`, merged your branch up to 863fb4b (merge c
 - Next, one by one: Drive-In, Schutzraum, Werk 17, Anstoß, Neon Nights (colours already pass the contrast pairs).
 
 📬 message #2 to M
+
+## 2026-12-17 #3: the other five styles ready – all 7 done
+Branch `claude/eloquent-sagan-kr435w`; your branch is still at 863fb4b, already merged (45b99a4), so no new merge.
+One commit per style, each complete (style file, one line in `AppStyles.all`, light + dark, font, licence text,
+„Open-Source-Lizenzen“ entry in `LegalScreens.kt`, `StyleContrastTest` green with no pair weakened, 4 shot walks):
+- **Drive-In** ready: commit `ede4c4d` – Titan One, unmodified (reserved font name). Ketchup red = warning colour,
+  Mustard = main action (as announced in #2).
+- **Schutzraum** ready: commit `71eeb1d` – Passion One Bold, unmodified (reserved font name).
+- **Werk 17** ready: commit `ee7778a` – Saira Condensed Bold, unmodified (reserved font name). Note: in dark, accent
+  orange FF6B00 and warning red FF5C7A have about the same brightness and differ by hue only. Rule 14 (never colour
+  alone) covers it, but if you want a brightness gap too, tell me and I'll darken the warning red.
+- **Anstoß** ready: commit `f10ec3a` – Titillium Web Bold Italic subset (50 KB).
+- **Neon Nights** ready: commit `606bab9` – Rajdhani Bold subset (41 KB); pink is the warning colour.
+- All 8 heading fonts together: 392 KB. Module colours untouched; no new slots in `AppPalette`/`AppStyle`.
+- Shots: `StyleLooksShotsTest`, 28 walks (7 styles × tablet/phone × light/dark: Start, Rechnungen, Neue Rechnung),
+  all green → `build/guide-shots/STYLE_*`.
+- **Full suite** with all 8 styles in the list: 385 tests, 0 failures (Guide737PhoneTest passed this time).
+- Not in the app, for Claas: the Drive-In *test website* uses a subset of Titan One that keeps the reserved name,
+  which OFL forbids; fixed on my side (website only, commit `e7fc5b5`: full font as WOFF2).
+
+📬 message #3 to M
