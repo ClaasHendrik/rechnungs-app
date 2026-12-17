@@ -980,6 +980,38 @@
    "section": "Neu in Build 746",
    "since": "746",
    "html": "<p><b>1.</b> Unten „Geld“ antippen, dann „Offene Posten“.</p><figure><img src=\"img/N746_01_offene_posten.jpg\" alt=\"Offene Posten\" /><figcaption>Offene Posten</figcaption></figure><p><em>Erwartet:</em> Oben stehen „Offen: …“ und, falls vorhanden, rot „Davon überfällig“. Darunter zuerst die überfälligen Rechnungen (älteste zuerst), dann „Noch nicht fällig“. Unter Geld gibt es keinen eigenen Eintrag „Mahnungen“ mehr.</p><p><b>2.</b> Bei einer überfälligen Rechnung „Mahnen“ antippen.</p><figure><img src=\"img/N746_02_mahnen.jpg\" alt=\"Mahnen\" /><figcaption>Mahnen</figcaption></figure><p><em>Erwartet:</em> Darunter öffnet sich „Zahlungserinnerung &amp; Mahnung“ mit der nächsten Stufe. „Mahnen schließen“ klappt es wieder zu.</p><p><b>3.</b> Bei einer Rechnung „Zahlung erfassen“ antippen und den vorgeschlagenen Betrag speichern.</p><p><em>Erwartet:</em> Die Rechnung verschwindet aus der Liste, die Summe oben wird kleiner.</p><p><b>4.</b> Danach Verkauf → „Rechnungen“ öffnen.</p><p><em>Erwartet:</em> Die Liste zeigt Ihre eigene Ansicht (z. B. „Alle“) – sie ist nicht von selbst auf „Offen“ umgestellt.</p>"
+  },
+  {
+   "id": "tf107",
+   "nr": "TF 107",
+   "title": "Umstieg: Kunden aus einer Excel- oder CSV-Liste übernehmen",
+   "section": "Neu in Build 747",
+   "since": "747",
+   "html": "<p>Vorher: eine kleine Liste am PC anlegen (Excel oder CSV) mit den Spalten <b>Name, Straße, PLZ, Ort</b> und 3 TEST-Kunden, z. B. „TEST Gärtnerei Grün“. Einen davon so nennen wie einen Kunden, den Sie in Kontor schon haben. Die Datei aufs Tablet/Telefon schicken (E-Mail, Cloud).</p><p><b>1.</b> Betrieb → „Umstieg auf Kontor“, ganz unten „Kunden aus Liste übernehmen“, dann „Datei wählen“ und die Liste wählen.</p><figure><img src=\"img/N747_01_import_datei.jpg\" alt=\"Datei wählen\" /><figcaption>Datei wählen</figcaption></figure><p><em>Erwartet:</em> Die Seite „Welche Spalte enthält was?“ erscheint. Name, Straße, PLZ und Ort sind schon richtig zugeordnet, darunter steht jeweils der Wert aus der ersten Zeile.</p><figure><img src=\"img/N747_02_import_spalten.jpg\" alt=\"Spalten prüfen\" /><figcaption>Spalten prüfen</figcaption></figure><p><b>2.</b> „Weiter zur Vorschau“.</p><figure><img src=\"img/N747_03_import_vorschau.jpg\" alt=\"Vorschau\" /><figcaption>Vorschau</figcaption></figure><p><em>Erwartet:</em> Jede Zeile ist zu sehen. Der Kunde, den es schon gibt, steht mit „Doppelt: … gibt es schon“ und wird nicht übernommen, solange Sie „Trotzdem als neuen Eintrag übernehmen“ nicht anhaken. Unten steht „2 übernehmen“.</p><p><b>3.</b> „2 übernehmen“ antippen, dann „Kunden ansehen“.</p><p><em>Erwartet:</em> Die neuen Kunden sind da, mit getrennter Straße und Hausnummer. Ihr vorhandener Kunde ist unverändert. Ein Kunde ohne Adresse steht als „Unvollständig“.</p>"
+  },
+  {
+   "id": "tf108",
+   "nr": "TF 108",
+   "title": "Umstieg: offene alte Rechnungen aus einer Liste übernehmen",
+   "section": "Neu in Build 747",
+   "since": "747",
+   "html": "<p>Vorher: eine Liste mit den Spalten <b>Rechnungsnummer, Datum, Kunde, Betrag brutto, Bezahlt</b> und 2–3 TEST-Rechnungen (Datum wie „02.11.2026“, Betrag wie „1.190,00“). Eine davon mit einem Kunden, den es in Kontor noch nicht gibt; eine teilweise bezahlt.</p><p><b>1.</b> Betrieb → „Umstieg auf Kontor“ → „Offene Rechnungen aus Liste übernehmen“ → „Datei wählen“ → „Weiter zur Vorschau“.</p><p><em>Erwartet:</em> Der neue Kunde ist mit „… ist neu – wird als „Unvollständig“ angelegt“ markiert. Eine Zeile mit falschem Datum oder Betrag ist rot und wird nicht übernommen.</p><p><b>2.</b> „… übernehmen“ antippen.</p><figure><img src=\"img/N747_05_import_rechnungen.jpg\" alt=\"Übernommen\" /><figcaption>Übernommen</figcaption></figure><p><em>Erwartet:</em> „Übernommen“ mit der Anzahl. „Offene Posten ansehen“ zeigt die Rechnungen als „Alt …“ mit dem offenen Rest.</p><p><b>3.</b> Dieselbe Datei noch einmal übernehmen.</p><p><em>Erwartet:</em> Alle Zeilen stehen als „Doppelt: … ist schon übernommen“; nichts wird doppelt angelegt.</p>"
+  },
+  {
+   "id": "tf109",
+   "nr": "TF 109",
+   "title": "Umstieg: Artikel & Leistungen aus einer Liste – und eine alte .xls-Datei",
+   "section": "Neu in Build 747",
+   "since": "747",
+   "html": "<p><b>1.</b> Eine Liste mit <b>Bezeichnung, Einheit, Preis netto, MwSt.</b> (z. B. „TEST Geselle; Stunde; 55,00; 19“) über „Artikel & Leistungen aus Liste übernehmen“ übernehmen.</p><p><em>Erwartet:</em> Die Artikel sind unter Betrieb → „Artikel & Leistungen“ mit Einheit, Preis und Steuersatz da.</p><p><b>2.</b> Falls Sie eine alte Excel-Datei (.xls) haben: diese wählen.</p><p><em>Erwartet:</em> Ein Hinweis erklärt, wie Sie sie in Excel als .xlsx oder CSV speichern. Nichts stürzt ab.</p>"
+  },
+  {
+   "id": "tf110",
+   "nr": "TF 110",
+   "title": "Kostenloses Kontor: 3 Kunden, je Kunde 3 Rechnungen (Testbereich)",
+   "section": "Neu in Build 747",
+   "since": "747",
+   "html": "<p><b>1.</b> Betrieb → „Testbereich“, oben unter „Abo (zum Testen)“ „Kostenlos“ antippen.</p><figure><img src=\"img/N747_06_abo_testbereich.jpg\" alt=\"Abo zum Testen\" /><figcaption>Abo zum Testen</figcaption></figure><p><b>2.</b> Zur Startseite.</p><figure><img src=\"img/N747_07_start_kostenlos.jpg\" alt=\"Startseite kostenlos\" /><figcaption>Startseite kostenlos</figcaption></figure><p><em>Erwartet:</em> Unter dem Datum steht ruhig, wie viele der 3 kostenlosen Kunden noch frei sind. Übungskunden (TEST …) zählen nicht.</p><p><b>3.</b> So viele Kunden anlegen, bis es 3 sind (ohne TEST im Namen), dann noch einen.</p><figure><img src=\"img/N747_08_kostenlos_kunden.jpg\" alt=\"Kostenloses Kontor\" /><figcaption>Kostenloses Kontor</figcaption></figure><p><em>Erwartet:</em> Statt des Formulars erklärt „Kostenloses Kontor“ freundlich die Grenze. Nichts geht verloren.</p><p><b>4.</b> Für einen Kunden 3 Rechnungen abschließen, dann eine 4. schreiben und „Abschließen“.</p><p><em>Erwartet:</em> Ein Hinweis erklärt die Grenze; die Rechnung bleibt unter „Zum Prüfen“ gespeichert. Entwürfe, alte übernommene Rechnungen und Stornos zählen nicht mit. Angebote, Aufträge, Artikel sind ohne Grenze.</p><p><b>5.</b> Im Testbereich „Abo“ wählen.</p><p><em>Erwartet:</em> Keine Grenzen mehr; die 4. Rechnung lässt sich abschließen.</p><p><b>6.</b> Ihre Meinung: Sind die Hinweise freundlich und verständlich? Bitte bei „Allgemeine Fragen“ notieren.</p>"
   }
  ]
 }

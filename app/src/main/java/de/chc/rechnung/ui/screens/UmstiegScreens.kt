@@ -93,7 +93,8 @@ fun UmstiegScreen(
     onBack: () -> Unit,
     onImportInvoices: () -> Unit,
     onOpenNumberFormats: () -> Unit,
-    onOpenContacts: () -> Unit
+    onOpenContacts: () -> Unit,
+    onImportFile: (String) -> Unit = {}
 ) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
@@ -233,6 +234,21 @@ fun UmstiegScreen(
                     Button(onClick = onImportInvoices, modifier = Modifier.fillMaxWidth()) { Text("Alte Rechnungen eingeben") }
                     Text("Ihre Kunden stehen schon im Telefonbuch? Dann übernehmen Sie sie von dort.", style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick = onOpenContacts, modifier = Modifier.fillMaxWidth()) { Text("Kunden aus Kontakten übernehmen") }
+                }
+            }
+
+            // 747 (module session, block 1): level B – lists from Excel or CSV.
+            AlignedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(horizontal = Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Aus Excel oder CSV übernehmen", fontWeight = FontWeight.Bold)
+                    Text(
+                        "Sie haben Ihre Kunden, Artikel oder offenen Rechnungen schon in einer Liste? Dann übernehmen Sie sie auf einmal. " +
+                            "Vor dem Speichern sehen Sie jede Zeile; was es schon gibt, wird nicht überschrieben.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedButton(onClick = { onImportFile("KUNDEN") }, modifier = Modifier.fillMaxWidth()) { Text("Kunden aus Liste übernehmen") }
+                    OutlinedButton(onClick = { onImportFile("ARTIKEL") }, modifier = Modifier.fillMaxWidth()) { Text("Artikel & Leistungen aus Liste übernehmen") }
+                    OutlinedButton(onClick = { onImportFile("RECHNUNGEN") }, modifier = Modifier.fillMaxWidth()) { Text("Offene Rechnungen aus Liste übernehmen") }
                 }
             }
         }

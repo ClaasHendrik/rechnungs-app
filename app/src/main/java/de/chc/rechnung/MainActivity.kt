@@ -208,6 +208,9 @@ internal fun RechnungAppRoot() {
     // Stream D (module session): on a fresh install the first start (welcome → package → walkthrough) comes first –
     // after the start-up jobs above (default Vordruck, units, backup schedule), before the app shell.
     if (de.chc.rechnung.onboarding.ui.ErsterStartGate(navController)) return
+    // 747 block 2 (module session): subscription state, read once at start (debug source until billing is in).
+    val aboContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) { de.chc.rechnung.domain.Abo.load(aboContext) }
     val recurringCreated by de.chc.rechnung.domain.RecurringInvoices.lastCreated.collectAsState()
     if (recurringCreated > 0) de.chc.rechnung.ui.components.AlertDialog(
         onDismissRequest = { de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0 },
@@ -339,7 +342,25 @@ internal fun RechnungAppRoot() {
                     onBack = { navController.popBackStack() },
                     onImportInvoices = { navController.navigate(Screen.ImportInvoice.withCustomer(0L)) },
                     onOpenNumberFormats = { navController.navigate(Screen.NumberFormats.route) },
-                    onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) }
+                    onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) },
+                    onImportFile = { art -> navController.navigate(Screen.UmstiegImport.of(art)) }
+                )
+            }
+            // 747 (module session, block 1): import from Excel/CSV.
+            composable(Screen.UmstiegImport.route) { entry ->
+                val art = runCatching { de.chc.rechnung.umstieg.TabellenImport.Art.valueOf(entry.arguments?.getString("art").orEmpty()) }
+                    .getOrDefault(de.chc.rechnung.umstieg.TabellenImport.Art.KUNDEN)
+                de.chc.rechnung.umstieg.ui.TabellenImportScreen(
+                    art = art,
+                    onBack = { navController.popBackStack() },
+                    onOpenList = {
+                        navController.popBackStack()
+                        navController.navigate(when (art) {
+                            de.chc.rechnung.umstieg.TabellenImport.Art.KUNDEN -> Screen.Customers.route
+                            de.chc.rechnung.umstieg.TabellenImport.Art.ARTIKEL -> Screen.Products.route
+                            de.chc.rechnung.umstieg.TabellenImport.Art.RECHNUNGEN -> Screen.OffenePosten.route
+                        })
+                    }
                 )
             }
             // Stream D (module session): first start pages.
@@ -404,8 +425,9 @@ internal fun RechnungAppRoot() {
                     onOpenOrder = { orderId -> navController.navigate(Screen.OrderEditor.withId(orderId)) }
                 )
             }
-            composable(Screen.ZeitenProjectEdit.route) { de.chc.rechnung.ui.components.DraftScope {
-                val id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L
+            // Rule 3 on disk for the module's two editors (module session; types in Unfinished.TYPES).
+            composable(Screen.ZeitenProjectEdit.route) { val id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L
+              PersistentEditor("project", id, { navController.popBackStack() }) {
                 de.chc.rechnung.zeiten.ui.ProjectEditorScreen(
                     id = id,
                     onDone = { saved ->
@@ -417,9 +439,10 @@ internal fun RechnungAppRoot() {
                     onNewCustomer = { navController.navigate(Screen.CustomerEditor.withId(0L)) }
                 )
             } }
-            composable(Screen.ZeitenEntry.route) { de.chc.rechnung.ui.components.DraftScope {
+            composable(Screen.ZeitenEntry.route) { val entryId = it.arguments?.getString("id")?.toLongOrNull() ?: 0L
+              PersistentEditor("timeentry", entryId, { navController.popBackStack() }) {
                 de.chc.rechnung.zeiten.ui.TimeEntryEditorScreen(
-                    id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L,
+                    id = entryId,
                     projectId = it.arguments?.getString("projectId")?.toLongOrNull() ?: 0L,
                     onDone = { navController.popBackStack() },
                     onNewProject = { navController.navigate(Screen.ZeitenProjectEdit.withId(0L)) }
@@ -850,6 +873,15 @@ private fun ProductsTwoPane(navController: NavHostController, onBack: (() -> Uni
 @Composable
 private fun PersistentEditor(type: String, id: Long, onBack: () -> Unit, storeKey: String? = null, content: @Composable () -> Unit) {
     val app = de.chc.rechnung.ui.rechnungApp()
+    // 747 (module session, Claas 17.12.): free version – a new customer only while one of the free ones is left.
+    if (type == "customer" && id == 0L && de.chc.rechnung.domain.Kostenlos.aktiv) {
+        val free by androidx.compose.runtime.produceState<Boolean?>(null) { value = de.chc.rechnung.domain.Kostenlos.kundeMoeglich(app) }
+        when (free) {
+            null -> return
+            false -> { de.chc.rechnung.ui.screens.KostenlosGrenzeScreen(onBack); return }
+            true -> Unit
+        }
+    }
     de.chc.rechnung.ui.components.DraftScope(
         persistAs = type, recordId = id, onBack = onBack, storeKey = storeKey,
         stillEditable = { rid -> editableNow(app, type, rid) }, content = content
@@ -863,6 +895,9 @@ private suspend fun editableNow(app: RechnungApp, type: String, id: Long): Boole
     "customer" -> app.database.customerDao().getById(id) != null
     "product" -> app.database.productDao().getById(kotlin.math.abs(id)) != null // < 0: copy of that product
     "expense" -> app.database.expenseDao().getById(id) != null
+    // Module „Zeiten & Projekte“: a billed time entry is locked, so its unfinished changes are dropped.
+    "project" -> app.database.projectDao().getById(id) != null
+    "timeentry" -> app.database.timeEntryDao().getById(id)?.let { !it.isBilled } == true
     else -> true
 }
 

@@ -78,4 +78,15 @@ Status as found in `decisions-log.md` on 12.12.2026 — items marked *(check)* m
 - **Bank module (separate app):** fetch statements via FinTS, automatic payment matching. Needs DK product registration
   (Claas), own FinTS client (common libraries are LGPL), real-account tests, security review. Features decided later.
 - **Module extraction design:** ContentProvider contract, data ownership per module, cross-app subscription, backup/export.
+- **Price experiments (intended, Claas 17.12.):** after launch, Play Console price experiments to test acceptance of
+  price level and round prices; set up with the billing work (Z's `Entitlement` base first).
+- **Module entry points in the main app (proposal M, 17.12.):** „Beleg erfassen“ on Start (and the Geld entry) show only
+  while the Belege app is installed and open it directly in capture mode – same behaviour as today's switch (745).
+  Not installed → nothing on Start; one calm entry under „Mehr“ lists the available modules (no ads, no nagging).
+  Technically offline: the main app sees installed sibling apps via a `<queries>` entry in its manifest.
+- **HR module (Personal) – idea, Claas 17.12.:** working-time recording (legally required since BAG 13.09.2022),
+  staff records, holiday/absence planning, mini-job basics, hand-over of hours to the tax advisor's payroll (DATEV Lohn
+  export). Full **payroll** (Lohnabrechnung) is a different league: certified reporting (ITSG/GKV for social insurance,
+  ELStAM/ELSTER for wage tax) = online + certification + legal liability → only via a partner/hand-over, decide later.
+  Overlap to design: Zeiten & Projekte (billable project time) vs. working time (labour law) – one entry, two uses.
 

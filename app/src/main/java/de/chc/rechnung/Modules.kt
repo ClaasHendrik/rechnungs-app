@@ -19,7 +19,9 @@ object Modules {
     @Volatile var zeiten: Boolean = BuildConfig.MODULE_ZEITEN
 
     const val BELEGE_KEY = "module_belege"
-    private val belegeState = androidx.compose.runtime.mutableStateOf(false)
+    // Module session 747: created on first use, not when the object loads – a background read of [zeiten] (Home's
+    // open-hours count) would otherwise create this state mid-composition ("state created after the snapshot").
+    private val belegeState by lazy { androidx.compose.runtime.mutableStateOf(false) }
     var belege: Boolean
         get() = belegeState.value
         set(v) { belegeState.value = v }

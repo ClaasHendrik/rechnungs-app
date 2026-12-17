@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor price models</title>
+<meta name="claude:search" content="A comparison of the monthly prices and price models of invoicing, bookkeeping, ERP and trades software for small businesses in Germany. A dot plot places every price tier of each provider on one euro scale, with a proposed price marked in coral. Below it, a table shows which price models each provider uses, such as free tiers, tiers by function, per-user pricing and trials.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F6F8,#101A33);--ink:light-dark(#101A33,#F5F6F8);--muted:light-dark(#4C566B,#A9B2C3);--line:light-dark(#DDE1E8,#26314D);--dot:light-dark(#4C566B,#A9B2C3);--coral:light-dark(#E85A4A,#F2826F);--coralInk:light-dark(#C2412F,#F2826F);--band:light-dark(#ECEEF2,#17223F);--card:light-dark(#FFFFFF,#16213D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;font-weight:800;margin:0 0 12px;max-width:26ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-weight:800;margin:0 0 14px}
+p{margin:0 0 12px;max-width:72ch}
+.lead{font-size:17px;color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--muted);margin:18px 0 6px}
+.key i{display:inline-block;vertical-align:-1px;margin-right:6px}
+.k1{width:10px;height:10px;border-radius:50%;background:var(--dot)}
+.k2{width:10px;height:10px;border-radius:50%;border:2px solid var(--dot)}
+.k3{width:26px;height:2px;background:var(--dot);vertical-align:3px!important;position:relative}
+.k4{width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.scroll{overflow-x:auto}
+.plot{min-width:860px;position:relative}
+.grp{font-weight:800;font-size:15px;padding:18px 0 2px;border-top:1px solid var(--line)}
+.grp span{font-weight:400;color:var(--muted);font-size:14px;margin-left:8px}
+.row,.axis{display:grid;grid-template-columns:170px minmax(0,1fr)}
+.row{min-height:50px;align-items:center}
+.row .n{font-size:15px;font-weight:600;padding-right:12px;line-height:1.2}
+.row .n small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.row.k .n{color:var(--coralInk)}
+.tr{position:relative;height:50px}
+.m{position:absolute;top:30px;width:10px;height:10px;border-radius:50%;background:var(--dot);transform:translate(-50%,-50%);border:2px solid var(--bg);box-sizing:content-box;cursor:default}
+.m.f{background:var(--bg);border:2px solid var(--dot)}
+.m.c{background:var(--coral)}
+.w{position:absolute;top:29px;height:2px;background:var(--dot)}
+.w.c{background:var(--coral)}
+.l{position:absolute;top:4px;font-size:13px;white-space:nowrap;transform:translateX(-50%);color:var(--muted)}
+.l.c{color:var(--coralInk);font-weight:600}
+.axis{height:30px;margin-top:6px}
+.ax{position:relative;border-top:1px solid var(--muted)}
+.ax span{position:absolute;top:4px;font-size:13px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}.ax span:last-child{transform:translateX(-100%)}
+.ref{position:absolute;top:0;bottom:30px;border-left:2px dashed var(--coral);opacity:.55;pointer-events:none}
+.grid{position:absolute;top:0;bottom:30px;border-left:1px solid var(--line);pointer-events:none}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:6px 9px;border-radius:4px;max-width:260px;display:none}
+.note{font-size:13px;color:var(--muted);margin-top:12px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td:first-child{font-weight:600}
+td.y{font-weight:600}
+td.y::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:7px;vertical-align:1px}
+tr.k td{color:var(--coralInk)}tr.k td.y::before{background:var(--coral)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 44px}
+.cols div p{color:var(--muted)}
+.cols b{color:var(--ink)}
+details{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+summary:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}td.y::before{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>At 6,71 € net, Kontor would sit below every paid entry tier</h1>
+<p class="lead">Monthly prices of invoicing, bookkeeping, ERP and trades software for small businesses in Germany, net, as of 2026. Each dot is one price tier. Even the proposed „Kontor Komplett“ upper limit of 12,60 € stays below cloud bookkeeping.</p>
+<div class="key">
+<span><i class="k1"></i>paid tier</span>
+<span><i class="k2"></i>free tier</span>
+<span><i class="k3"></i>range where sources differ</span>
+<span><i class="k4"></i>Kontor (proposal)</span>
+</div>
+<div class="scroll"><div class="plot" id="plot"></div></div>
+<p class="note">Net € per month; per user where marked. Prices from comparison sites (April–September 2026), which partly disagree; check on the providers' own pages before using any of them publicly. Odoo prices are in US$, shown 1:1. Accountable's top tier is given once as 59,90 € including VAT (about 50 € net) and once as up to 75 €. Hover or tap a dot for details.</p>
+</div>
+</header>
+
+<section class="band" style="background:var(--band)">
+<div class="wrap">
+<h2>How the providers charge: most combine several models</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Provider</th><th>Free tier</th><th>Tiers by function</th><th>Price per user</th><th>Cheaper yearly</th><th>Trial or launch discount</th></tr></thead>
+<tbody id="mx"></tbody>
+</table>
+</div>
+<p class="note">A blank cell means the sources found say nothing about it, not that the provider doesn't offer it.</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap cols">
+<div><h2>What the models say</h2>
+<p><b>Freemium is common at the bottom.</b> sevdesk, Accountable, Papierkram, easybill, Zervant and Odoo all have a free tier, mostly limited by quantity (for example 3 e-invoices a month at sevdesk).</p>
+<p><b>Tiers by function are the standard.</b> Invoicing is the entry tier at 8–12 €; bookkeeping, banking and tax returns push the price to 20–35 €, and up to about 60–75 €.</p>
+</div>
+<div><h2>&nbsp;</h2>
+<p><b>Per user is for bigger teams.</b> Odoo and the trades software charge per user, so a 3-person business pays three times.</p>
+<p><b>Kontor's place:</b> one price for the whole base app, no per-user price, modules as add-ons with an upper limit. That keeps it simple and below the entry tiers, without a free tier that makes it look cheap.</p>
+</div>
+</div>
+<div class="wrap">
+<details><summary>All prices as a table</summary>
+<div class="scroll"><table class="stack"><thead><tr><th>Provider</th><th>Tier</th><th>Net € per month</th><th>Note</th></tr></thead><tbody id="dt"></tbody></table></div>
+</details>
+<p class="note" style="margin-top:20px">Sources: <a href="https://www.fastlancer.org/fastlancer-blog/lexware-vs-sevdesk/">Fastlancer: Lexware vs. sevdesk</a> · <a href="https://www.fastlancer.org/fastlancer-blog/lexware-review/">Fastlancer: Lexware review</a> · <a href="https://www.fastlancer.org/fastlancer-blog/accountable-review/">Fastlancer: Accountable review</a> · <a href="https://trusted.de/sevdesk-kosten">Trusted: sevdesk</a> · <a href="https://trusted.de/lexware-lexoffice-kosten">Trusted: Lexware Office</a> · <a href="https://www.accountable.de/preise">Accountable: Preise</a> · <a href="https://www.fuer-gruender.de/kapital/fremdkapital/hausbank/geschaeftskonto/accountable-geschaeftskonto/">Für-Gründer: Accountable</a> · <a href="https://norman.finance/de/blog/accountable-alternativen">Norman: Accountable-Alternativen</a> · <a href="https://www.odoo.com/de_DE/pricing">Odoo: Preise</a> · <a href="https://www.g2.com/de/products/odoo-odoo-erp/pricing">G2: Odoo</a> · <a href="https://www.fuer-gruender.de/wissen/unternehmen-fuehren/buchhaltung/rechnungssoftware/">Für-Gründer: Rechnungsprogramme</a> · <a href="https://finom.co/de-de/blog/rechnungsprogramme/">Finom: Rechnungsprogramme</a> · <a href="https://findskill.ai/de/blog/handwerker-software-vergleich-2026/">findskill.ai: Plancraft, ToolTime, HERO</a> · <a href="https://www.fuer-gruender.de/wissen/unternehmen-fuehren/buchhaltung/handwerker-software-vergleich/">Für-Gründer: Handwerker-Software</a></p>
+</div>
+</section>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+{
+const MAX=80;
+const G=[
+['Kontor',' proposal, net',[
+ ['Kontor','base app',[6.71],'base app 7,99 € incl. VAT','c'],
+ ['Kontor modules','each',[2.51,3.35],'each later module, 2,99–3,99 € incl. VAT','c'],
+ ['Kontor Komplett','upper limit',[12.60],'base + all modules, at most 14,99 € incl. VAT','c']]],
+['Invoicing tools','',[
+ ['sevdesk','',[0],'Free: 3 e-invoices a month','f'],
+ ['sevdesk','Rechnung',[9.9,11.9],'Rechnung: 9,90 € yearly, 11,90 € monthly'],
+ ['Lexware Office','S',[6.9,7.9],'S: 7,90 € (one source 6,90 €); often 50 % off for 3 months'],
+ ['Lexware Office','M',[12.9],'M: with offers and banking'],
+ ['Accountable','',[0],'Free: unlimited e-invoices, 5 scanned receipts a month','f'],
+ ['Accountable','Rechnungen',[9.9],'Rechnungen tier, yearly'],
+ ['WISO MeinBüro','',[9,10.9],'entry tier, 9–10,90 € depending on source'],
+ ['Papierkram','',[0],'Free tier','f'],
+ ['Papierkram','',[9.9,12.9],'paid from 9,90–12,90 € depending on source'],
+ ['easybill','',[0],'Free tier','f'],
+ ['easybill','',[12],'paid from 12 €'],
+ ['FastBill','',[9],'about 9 €'],
+ ['Zervant','',[0],'Free tier','f'],
+ ['Zervant','',[10],'about 10 €'],
+ ['Billomat','',[8,29],'from about 8 € to 29 €; sources disagree widely'],
+ ['orgaMAX','',[12.9],'from 12,90 €, with inventory and project modules']]],
+['Cloud bookkeeping','',[
+ ['sevdesk','Buchhaltung',[22.9,25.9],'Buchhaltung: 22,90 € yearly, 25,90 € monthly'],
+ ['sevdesk','Pro',[30.9,34.9],'Buchhaltung Pro: 30,90 € yearly, 34,90 € monthly'],
+ ['Lexware Office','L',[21.9],'L: several users, extended reports'],
+ ['Lexware Office','XL',[32.9],'XL: with payroll'],
+ ['Accountable','Buchhaltung',[19.9,24.9],'Buchhaltung tier'],
+ ['Accountable','Steuer',[29.9],'Steuer tier, from 29,90 € (source is a competitor)'],
+ ['Accountable','Max',[50.3,75],'Max: 59,90 € incl. VAT yearly (about 50 € net); another source: up to 75 €']]],
+['ERP','per user',[
+ ['Odoo','',[0],'One app free, unlimited users','f'],
+ ['Odoo','Standard',[24.9],'Standard: about 24,90 US$ per user, all apps'],
+ ['Odoo','Custom',[37.4],'Custom: about 37,40 US$ per user']]],
+['Trades software','per user',[
+ ['Sage 50 Handwerk','',[14.81],'Start: from 14,81 €, 1 user'],
+ ['HERO','',[59,69],'59–69 € per user depending on tier and source'],
+ ['Plancraft','',[59.9,74.9],'59,90 € yearly, 74,90 € monthly, per user']]]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const X=v=>(v/MAX*100).toFixed(2)+'%';
+const eur=v=>v.toFixed(2).replace('.',',')+' €';
+let h='';
+for(const[gn,gs,items] of G){
+ h+='<div class="grp">'+esc(gn)+(gs?'<span>'+esc(gs)+'</span>':'')+'</div>';
+ const by=[];for(const it of items){let r=by.find(b=>b.n===it[0]);if(!r){r={n:it[0],t:[]};by.push(r)}r.t.push(it)}
+ for(const r of by){
+  const k=r.t[0][4]==='c';
+  let tr='';
+  for(const[,lab,v,tip,cls='']of r.t){
+   const c=cls==='c'?' c':'',f=cls==='f'?' f':'';
+   const mid=v.length>1?(v[0]+v[1])/2:v[0];
+   const val=v.length>1?eur(v[0])+' – '+eur(v[1]):eur(v[0]);
+   if(v.length>1)tr+='<div class="w'+c+'" style="left:'+X(v[0])+';width:'+X(v[1]-v[0])+'"></div>';
+   tr+='<div class="m'+c+f+'" style="left:'+X(mid)+'" tabindex="0" data-t="'+esc(r.n+(lab?' · '+lab:'')+': '+val+'. '+tip)+'"></div>';
+   const ltxt=cls==='f'?'free':(lab||'');
+   if(ltxt)tr+='<div class="l'+c+'" style="left:'+X(mid)+'">'+esc(ltxt)+'</div>';
+  }
+  h+='<div class="row'+(k?' k':'')+'"><div class="n">'+esc(r.n)+'</div><div class="tr">'+tr+'</div></div>';
+ }
+}
+let ax='';for(let v=0;v<=MAX;v+=10)ax+='<span style="left:'+X(v)+'">'+v+' €</span>';
+h+='<div class="axis"><div></div><div class="ax">'+ax+'</div></div>';
+let gl='';for(let v=10;v<=MAX;v+=10)gl+='<div class="grid" style="left:calc(170px + (100% - 170px) * '+(v/MAX)+')"></div>';
+gl+='<div class="ref" style="left:calc(170px + (100% - 170px) * '+(6.71/MAX)+')"></div>';
+document.getElementById('plot').innerHTML=gl+h;
+const tip=document.getElementById('tip');
+const show=e=>{const t=e.target.closest('.m');if(!t){tip.style.display='none';return}tip.textContent=t.dataset.t;tip.style.display='block';const r=t.getBoundingClientRect();let x=r.left+r.width/2-tip.offsetWidth/2;x=Math.max(8,Math.min(x,innerWidth-tip.offsetWidth-8));tip.style.left=x+'px';tip.style.top=(r.top-tip.offsetHeight-8)+'px'};
+const pl=document.getElementById('plot');
+pl.addEventListener('pointerover',show);pl.addEventListener('focusin',show);pl.addEventListener('pointerout',()=>tip.style.display='none');pl.addEventListener('focusout',()=>tip.style.display='none');
+addEventListener('scroll',()=>tip.style.display='none',{passive:true});
+const M=[
+['Kontor (proposal)','','one base app, modules as add-ons','','yes, 2 months free','30-day trial, founding-customer price',1],
+['sevdesk','yes, 3 e-invoices a month','yes','','yes','time-limited discounts'],
+['Lexware Office','','yes, S to XL','more users from L','','30-day trial, often 50 % off for 3 months'],
+['Accountable','yes','yes, five tiers','','yes','14-day trial'],
+['Papierkram','yes','yes','','',''],
+['easybill','yes','yes','','',''],
+['Zervant','yes','yes','','',''],
+['WISO MeinBüro','','yes','','yes',''],
+['Odoo','one app','apps bundled','yes','yes',''],
+['HERO','','yes','yes','',''],
+['Plancraft','','','yes','yes','switching bonus up to 1.200 €']];
+document.getElementById('mx').innerHTML=M.map(r=>'<tr'+(r[6]?' class="k"':'')+'>'+r.slice(0,6).map((c,i)=>'<td'+(i&&c?' class="y"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('');
+const rows=[];for(const[gn,,items]of G)for(const[n,lab,v,tip]of items)rows.push('<tr><td>'+esc(n)+'</td><td>'+esc(lab||'–')+'</td><td>'+esc(v.length>1?eur(v[0])+' – '+eur(v[1]):eur(v[0]))+'</td><td>'+esc(gn+': '+tip)+'</td></tr>');
+document.getElementById('dt').innerHTML=rows.join('');
+}
+</script>
+</body>
+</html>

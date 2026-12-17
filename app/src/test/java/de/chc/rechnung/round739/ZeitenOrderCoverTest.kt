@@ -91,6 +91,10 @@ class ZeitenOrderCoverFlowTest {
 
 @RunWith(AndroidJUnit4::class)
 class ZeitenOrderCoverHomeTest {
+    // The hidden module answers 0 open hours (upkeep 747); these tests count them, so the module is on here.
+    @org.junit.Before fun moduleOn() { de.chc.rechnung.Modules.zeiten = true }
+    @org.junit.After fun moduleBack() { de.chc.rechnung.Modules.zeiten = de.chc.rechnung.BuildConfig.MODULE_ZEITEN }
+
     /** Home counts open hours without writing; an order confirmed after time was recorded is already taken into account. */
     @Test fun homeCountsWithoutSaving() = runBlocking {
         GuideSeed.base(app)

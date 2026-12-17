@@ -644,6 +644,17 @@ fun QuickCustomerDialog(onDismiss: () -> Unit, onCreated: (id: Long, taxRelevant
     }
     LaunchedEffect(Unit) { form = form.copy(customerNumber = de.chc.rechnung.domain.CustomerNumbers.nextFree(app.database)) }
     val pickContact = rememberPhoneContactPicker { c -> form = form.fromContact(c) }
+    // 747 (module session, Claas 17.12.): free version – no new customer once the free ones are used; calm note instead.
+    val freeLeft by androidx.compose.runtime.produceState<Boolean?>(null) { value = de.chc.rechnung.domain.Kostenlos.kundeMoeglich(app) }
+    if (freeLeft == false) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("Kostenloses Kontor") },
+            text = { Text(de.chc.rechnung.domain.Kostenlos.KUNDEN_TEXT) },
+            confirmButton = { TextButton(onClick = onDismiss) { Text("Zurück") } }
+        )
+        return
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,

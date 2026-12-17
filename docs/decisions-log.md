@@ -2720,3 +2720,50 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
 - **Separate-app readiness:** everything lives in `belege/`; the only reach into the main app is the small interface
   `domain/OpenInvoiceList` (open invoices) plus the existing `PaymentBooking.book`.
 - **Not built:** opening a statement via Android „Teilen“ (needs a manifest/MainActivity change, M's area).
+## 17.12.2026 — Pricing ideas (Claas; direction, nothing decided, no figures final)
+- **Yearly paid up front:** about 10–15 % cheaper than monthly (market often uses „2 Monate geschenkt“ ≈ 16.7 %).
+- **Bundles:** main app + modules cheaper together (example: 8 + 2 + 5 = 15 €/month → about 12 €). Note: Google Play has
+  no cross-app subscription – a bundle is sold in one app (likely the main app) and the module apps learn the
+  entitlement through our local interface (part of the module extraction design).
+- **Round prices** (8,00 € rather than 7,99 €) preferred by Claas as the honest choice (Bruce: honesty, fairness); he is
+  unsure whether it costs sign-ups. Option to settle with data instead of taste: Play Console price experiments.
+- Open: net vs. gross display (Play shows gross incl. VAT; Kleinunternehmer can't reclaim VAT), actual figures.
+- **Decided (Claas, 17.12.):** round prices (8,00 €, no ,99). Positioning: **premium brand in everything except the
+  price** (premium look, quality and honesty; fair, affordable price). **Intended:** Play Console price experiments
+  after launch to measure real acceptance (price level and round vs. ,99) – planned as part of the billing work.
+
+
+## 2026-12-17 — Full style look, step a (S, build 747 candidate)
+- **Mechanism:** each `AppStyle` now carries a `StyleSpec` (shapes of buttons/chips/cards/inputs/"+", outline width, hard
+  shadow offset, button font + spacing + size factor, body font, filled overdue, rivets) and each look a `LookExtras`
+  (outline/shadow/glow colours, top-bar background/rules/stripes/title colour, bottom-bar colours, card ring). The shared
+  components read them; every field defaults to "as before", so **Nordlicht II is pixel-identical** (style shots checked).
+- Screens that used Material's own buttons/chips directly (start quick actions, Basisdaten, invoice filter chips,
+  reminder card, DATEV link) now use the shared ones with `materialDefaults = true`: identical in Nordlicht II, styled in
+  the optional styles.
+- **Klare Linie:** ink outline 2 dp, Fredoka on buttons, Nunito body text, ink line under the bar and on top of the nav.
+  Bar title in a darker orange B54A14 instead of the sheet's E2662A (3.0:1 fails once the title shrinks on small phones)
+  – **accepted by Claas 17.12.**
+- **Nordlicht Noir:** hairline frames + outer ring on cards, black bar with double gold rule, round gold "+", Jost body,
+  Cormorant SC on buttons at **120 %** of the normal size (small capitals were too small to read) – **accepted by Claas.**
+- Not possible in Compose without touching every text: automatic capitals (`text-transform`); the styles use fonts and
+  letter spacing instead. Figure fonts (Roboto Mono etc.) are not wired – the app has no separate figure style.
+- Kontor icon ≠ launcher icon (Claas, 17.12.): the launcher keeps the module mark; the Kontor icon is the suite mark.
+
+## 17.12.2026 — Free version instead of a time-limited trial (Claas, via module session Z)
+- No time trial. Kontor is free up to **3 customers and 3 invoices per customer** (9 in total); everything else
+  (offers, orders, articles & services, exports, backup) has no limit. The subscription lifts both (price: see round-prices decision below – the earlier 7,99 € working price is superseded).
+- Counted generously (principle „generosity over strictness“): practice data (TEST …), drafts / „Zum Prüfen“,
+  imported old invoices and cancellations do not count. An ended subscription falls back to the free version –
+  nothing becomes read-only, nothing is hidden, typed input is never lost (finalising waits, the draft stays).
+- Code: `domain/Kostenlos.kt` (numbers in one place), `domain/Entitlement.kt` (states Kostenlos / Abo; debug
+  default „Abo“ until Play Billing is in). Supersedes the trial/active/ended states of mailbox #8, block 2.
+
+## 17.12.2026 — Build 747 merge note (M)
+- The working price „7,99 €“ (entry of 17.12. above) is **superseded** by the round-prices decision: figures are round
+  (e.g. 8,00 €), final numbers open. No price is hard-coded in the app.
+- Merged into 747: S style look steps a+b (`34d833a`, all 8 styles in full look); Z Umstieg level B (Excel/CSV import),
+  free version (`Kostenlos.kt`: 3 customers, 3 invoices per customer, generous counting) + `Entitlement`, Zeiten
+  upkeep (persistent editors), sweep fixes, `Modules.belegeState` lazy. S Belege block 2 (`9f07722`, schema 37) **not**
+  merged yet – not reported ready.
+

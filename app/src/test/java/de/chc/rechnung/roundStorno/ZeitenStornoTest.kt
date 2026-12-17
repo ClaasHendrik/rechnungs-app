@@ -28,6 +28,10 @@ private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 @RunWith(AndroidJUnit4::class)
 class ZeitenStornoTest {
 
+    // The hidden module answers 0 open hours (upkeep 747); these tests count them, so the module is on here.
+    @org.junit.Before fun moduleOn() { de.chc.rechnung.Modules.zeiten = true }
+    @org.junit.After fun moduleBack() { de.chc.rechnung.Modules.zeiten = de.chc.rechnung.BuildConfig.MODULE_ZEITEN }
+
     @Test fun projectInvoiceStornoReleasesHours() = runBlocking {
         GuideSeed.base(app)
         val db = app.database

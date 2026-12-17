@@ -90,6 +90,8 @@ fun HomeScreen(
                         (s?.let { " · Nächste Rechnungsnummer: ${it.nextInvoiceNumber}" } ?: ""),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                // 747 (module session): what is left in the free version, only there (Claas 17.12.).
+                KostenlosHinweis(refreshKey = invoices)
             }
 
             // 2 · Quick actions
