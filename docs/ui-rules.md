@@ -1,0 +1,63 @@
+# Interface rules (draft v1, 17.12.2026)
+
+Status: draft under discussion with Claas. Rules 1–4 are Claas's (17.12.2026), 5–16 were proposed by Claude.
+Every new or changed screen is checked against this list. A screen that breaks a rule needs a written reason here.
+Discussion page with mock-ups: https://claude.ai/artifact/1sWyHHaFdTGWe8LVcwLN11
+
+## Rules
+
+| # | Rule | Status |
+|---|------|--------|
+| 1 | **Start is always one tap away.** Bottom bar (phone) / side rail (tablet) is visible on every screen, also on sub-pages and forms. Exceptions: full-screen PDF/print preview, camera/scan, first-run setup — they have a clear „Schließen“. | agreed (Claas) |
+| 2 | **Users always see where they are.** Every screen has a title; the active area is highlighted in bar/rail; sub-pages show their parent area as active. | agreed (Claas) |
+| 3 | **Unfinished input comes back.** Documents (Rechnung, Angebot, Auftrag): many drafts, each its own list entry, „Neu“ always starts fresh. Forms (Kunde, Artikel, settings pages with several fields): one unfinished input per form, autosaved on leave, shown on return with „Weiter bearbeiten / Neu beginnen“; „Neu beginnen“ asks first. Kept until finished or discarded; listed under „Jetzt tun“ on Start. | agreed (Claas), details open |
+| 4 | **Back arrow on every sub-page**, in the title bar top left, in addition to system back. Top-level areas have none. | agreed (Claas) |
+| 5 | One main action per screen, always in the same place (end of form / bottom right). | agreed |
+| 6 | Buttons name the action („Rechnung stornieren“, not „OK“/„Ja“). | agreed |
+| 7 | **Loud red before what can't be undone**: red frame + header with „!“, consequence in plain words, red action button, calm „Abbrechen“. Everything that can be undone: no question, a „Rückgängig“ message instead (~8 s). Red is reserved for irreversible actions and overdue money (no alarm fatigue). Each app style defines its own loud warning colour (e.g. pink in Neon Nights) that must differ from its accent and pass contrast. | agreed (Claas: „visible, loud red“), details open |
+| 8 | Visible feedback for every action (saved, sent, printed, failed). | agreed |
+| 9 | One word per thing, everywhere (glossary below). | names being settled |
+| 10 | **Dialog only for one short decision**: ≤3 inputs, no scrolling. Anything longer is a page (back arrow, bar visible, rule 3 applies). Tablet: page opens in the right pane, list stays left. | recommended, Claas to confirm |
+| 11 | Forms help while typing (format hints, errors next to the field, no data lost on error). | agreed |
+| 12 | Empty lists explain themselves and offer the first action. | agreed |
+| 13 | Every function ≤ ~3 taps from Start; no dead ends. | agreed |
+| 14 | Readability: touch targets ≥48 dp, works with large system font and „Besonders gut lesbar“, WCAG AA contrast in every style look, never colour alone. | agreed |
+| 15 | Phone and tablet share one structure; tablet only adds the second pane. | agreed |
+| 16 | „Sie“, plain German, short explanations; no jargon without explanation. | agreed |
+
+## Navigation structure (menu option B, decided 17.12.2026, build in 743)
+
+Level 0 (bar/rail, fixed for all industries): **Start · Verkauf · Kunden · Geld · Betrieb**.
+Packages may hide or reorder level-1 entries only. Level 1 is tabs or a sectioned list, never a second bottom bar.
+Re-tapping an area returns to its first page.
+
+- **Start**: Jetzt tun (overdue, drafts, unfinished input, backup warning) · Schnell anlegen (4 buttons, from the package) · Überblick (3 figures → Geld).
+- **Verkauf**: Angebote · Aufträge & Lieferungen · Rechnungen · Wiederkehrende Rechnungen · (planned) Termine & Einsatzplanung · Zeiten & Projekte (behind module switch).
+- **Kunden**: Kundenliste (customer history) · Kontakte übertragen · (planned) Lieferanten.
+- **Geld**: Offene Posten & Zahlungen · Mahnungen · Belege & Ausgaben (incl. Kontoauszüge) · Empfangene E-Rechnungen · Export für Steuerberater · (planned) Auswertungen.
+- **Betrieb**:
+  - Einstellungen: Firmendaten & Steuer · Branchenpaket · Nummern, Zahlungsziele & Feiertage · Darstellung · (planned) Team & Geräte.
+  - Was ich verkaufe: Artikel & Leistungen · Preistabellen & Merkmale · Vordrucke & Texte · (planned) Lager & Einkauf.
+  - Daten: Datensicherung · Module & Verbindungen · (planned) Archiv.
+  - Hilfe: Hilfe & Einführung · Rechtliches & Lizenzen · Testbereich.
+
+## Glossary (rule 9)
+
+| Use | Not |
+|-----|-----|
+| Einstellungen | Optionen |
+| Artikel & Leistungen | Produkte, Artikel |
+| Start (open, Claas to confirm) | Home |
+| Entwurf (documents) / unfertige Eingabe (forms) | Zwischenstand, Temp |
+
+## Open points (Claas)
+
+1. Rule 10: confirm „dialog only for short decisions“.
+2. „Start“ vs „Home“ as the name of the first area.
+3. „Einstellungen“ as the first section inside Betrieb (holds today's Optionen minus money/data topics) — OK?
+4. Mahnungen under Geld (not Verkauf).
+
+## Next steps
+
+- Audit of all current screens against rules 1–16 (list of breaches with fix per screen); known breach: „Als wiederkehrend einrichten“ dialog (rule 10, 3, 4).
+- Menu B and the audit fixes in build 743.
