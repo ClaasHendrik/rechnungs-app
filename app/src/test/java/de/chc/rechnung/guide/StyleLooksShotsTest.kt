@@ -1,0 +1,55 @@
+package de.chc.rechnung.guide
+
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.ui.theme.DarkChoice
+import de.chc.rechnung.ui.theme.StyleChoice
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Optional styles (S1, Claas 17.12.2026): every style in light and dark, phone and tablet – Start, invoice list,
+ * invoice editor – for review before the style ships. One subclass set per style; TEST data only.
+ */
+abstract class StyleLooksWalk : GuideHarness() {
+    abstract val styleId: String
+    abstract val dark: Boolean
+    abstract val phone: Boolean
+
+    @Test fun walk() {
+        seedBase(); seedStyleData(app)
+        runBlocking {
+            app.settingsRepository.setUiChoice(StyleChoice.KEY, styleId)
+            app.settingsRepository.setUiChoice(DarkChoice.KEY, if (dark) DarkChoice.DARK else DarkChoice.LIGHT)
+        }
+        val p = "STYLE_${styleId}_${if (dark) "dunkel" else "hell"}_${if (phone) "phone" else "tablet"}"
+        startApp()
+        goTo("Start"); compose.waitForIdle()
+        waitForText("Belege & Ausgaben ansehen")
+        shot("${p}_01_start")
+        goTo("Rechnungen")
+        waitFor(hasText("-001", substring = true) and hasClickAction())
+        shot("${p}_02_rechnungen")
+        waitFor(hasContentDescription("Neue Rechnung")); tap(desc("Neue Rechnung"))
+        waitForText("Aus Katalog")
+        shot("${p}_03_neue_rechnung")
+    }
+}
+
+private const val STYLE_TAB = "w1333dp-h800dp-land-hdpi"
+private const val STYLE_PHONE = "w360dp-h780dp-port-xxhdpi"
+
+// ---------------------------------------------------------------- Klare Linie
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleKlareLinieLightTabletTest : StyleLooksWalk() { override val styleId = "KLARE_LINIE"; override val dark = false; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleKlareLinieDarkTabletTest : StyleLooksWalk() { override val styleId = "KLARE_LINIE"; override val dark = true; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleKlareLinieLightPhoneTest : StyleLooksWalk() { override val styleId = "KLARE_LINIE"; override val dark = false; override val phone = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleKlareLinieDarkPhoneTest : StyleLooksWalk() { override val styleId = "KLARE_LINIE"; override val dark = true; override val phone = true }
