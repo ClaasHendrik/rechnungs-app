@@ -7,6 +7,16 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.25 (17.12.2026, Build 741) — Testversion nur mit der Haupt-App
+
+- **„Zeiten & Projekte“ ausgeblendet:** das Modul ist noch in Entwicklung. In dieser Version gibt es keinen Weg dorthin
+  (Startseite, Optionen, Angebot, Auftrag, Kundenhistorie). Daten und Datenbank bleiben unverändert; das Modul wird
+  später mit einer neuen Version wieder eingeblendet.
+- **Telefon: Kopfzeile einzeilig:** auf schmalen Bildschirmen zeigt die Kopfzeile nur Symbole statt „Drucken“ mit Text,
+  damit „Rechnung“ und Nummer nicht mitten im Wort umbrechen.
+- **Auswahlknöpfe mit zwei Zeilen:** z. B. „Winter“ mit „Okt–März“ darunter – gleich große Schrift wie „Ganzjährig“,
+  nichts abgeschnitten.
+
 ## Neu in 0.9.24 (15.12.2026, Build 740) — Zeiten & Projekte im Markenauftritt
 
 - **Modulfarbe Lila und Modul-Kachel:** „Zeiten & Projekte“ zeigt oben die Kachel des Moduls (Uhr auf Midnight, Ecken

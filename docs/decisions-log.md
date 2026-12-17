@@ -2400,3 +2400,52 @@ principles." → The **main session** owns the sprint plan (`docs/sprint/sprint-
 Zeiten session's choices S1–S5 there (5 styles, packages at launch, firewood VAT asked at setup, first-start order,
 walkthrough points) are **proposals** for the main session (or Claas) to confirm or change. The Zeiten session stays a
 side developer (rule of 15.12.): stream D, flags in section 5 of the sprint file.
+
+## 2026-12-17 — Build 741 (0.9.25): main app only for testers (Z7 and three fixes)
+
+- **Z7, module switch:** `Modules.zeiten` (default `BuildConfig.MODULE_ZEITEN`, `false` in every build for now) hides
+  every way into "Zeiten & Projekte" from the main app: Home link and open-hours line, Optionen card, offer and order
+  buttons, customer history projects, and the word "Projekte" in the customer delete texts. Code, schema (35), backup,
+  migrations and support copy are unchanged, so an update later only flips the switch. Tests for the module UI
+  (Guide736–738) turn it on themselves; GuideHarness resets it before each test. `round741/Z7HiddenModulesTest`
+  checks the default and the hidden entry points.
+- **Title bar:** labelled actions become icons below **480 dp** (was 340 dp) – on a 360 dp phone the invoice
+  title wrapped mid-word („Rechnun/g“). The invoice preview title is also a single shrinking line (FitText).
+- **ChoiceRow segments:** a label `"Word\nsubline"` shows as two lines (word in the normal label size, subline small).
+  Before, the one-line FitText shrank it and cut the second line, so „Winter“/„Sommer“/„Eigene“ looked much smaller
+  than „Ganzjährig“. „Ganzjährig“ got the subline „Jan–Dez“.
+- **Flaky tests (Z6):** R095Begleitend failed about every second run, also on unchanged 740 ("ActiveParent with no
+  focused child" from Robolectric's focus handling after scrolling a long form). The test now types the fields after
+  the scroll through the SetText action (`typeNoFocus`, no click); 4 of 4 runs passed. StevenBeispieldaten failed
+  once in the 740 full suite and passes on its own (load timing); left as is.
+- **Not in 741, on purpose:** C4 (`FLAG_SECURE`) – testers get release builds and need screenshots for bug reports;
+  it goes in right before the Play closed test. `allowBackup` goes with it.
+- **Test protocol:** TF 81–83 (update 735 → 741 without data loss, phone title bar, month buttons); TF 80 ("one
+  build for all", 735) inactive since 741. No module cases.
+
+## 2026-12-17 — Style setting: Nordlicht II plus 7 optional styles (Claas; decides S1)
+
+- **Nordlicht II is "the app"** – the default look, not counted among the optional styles.
+- **Optional styles (7, Claas knows it is more than the 5 planned):** Drive-In, Nordlicht Noir, Klare Linie,
+  Schutzraum, Anstoß, Werk 17, Neon Nights. Samples on `claude/eloquent-sagan-kr435w` (`brand/styles/`,
+  `brand/drive-in/`). Not chosen: Arkana, Expedition, Menhir, Ligne Claire, Acid Rave, Atomzeit, Dorfschmiede,
+  Flutlicht.
+- **Main session's build rules (proposal, see chat 17.12.):** a style changes colours, shapes and the heading
+  font only. Body text, numbers and amounts stay in the app's normal, plain font, so every style stays readable.
+  Each style must pass a contrast check (WCAG AA) before it ships; one that fails gets its colours adjusted, not
+  dropped silently. Fonts only under OFL/Apache, listed in „Open-Source-Lizenzen“.
+- **Open (taste question for Claas):** light and dark per style (up to 14 looks) or one fixed look per style
+  (8 looks, Nordlicht II keeps light + dark).
+
+## 2026-12-17 — Menu B gets built; closed test by early February; design inbox (Claas)
+
+- **C23 menu option B is built now** (Start · Verkauf · Kunden · Geld · Betrieb), no "where would you look?" test
+  first. Claas: create facts to measure later work against, readjust if it doesn't work. Planned for build 743, after
+  Sprint 2 (Billing base, styles, merges of B and D in 742).
+- **Play closed test starts at the latest early February 2027**, depending on Claas being accepted as a new developer.
+  C4 (`FLAG_SECURE`, `allowBackup` off) goes into the last tester build before that. Note: new personal Play
+  developer accounts must run a closed test with at least 12 testers for 14 days in a row before production access –
+  early February fits a roll-out at the end of March.
+- **Outside design work arrives in `design/eingang/`**, one note per file: what it is for, who made it, licence.
+  The main session checks it (licence, contrast, size) before anything goes into the app.
+- **B4 trademark "Kontor":** checked by Claas, no blocker for now.
