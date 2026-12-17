@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kontor module overview</title>
+<style>
+@page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.2pt; color: #101A33; line-height: 1.35; }
+h1 { font-size: 17pt; margin: 0 0 2pt; }
+.sub { color: #5A647A; margin-bottom: 10pt; }
+.note { background: #F1F3F8; border-left: 3pt solid #101A33; padding: 6pt 8pt; margin: 8pt 0 10pt; }
+.app { border: 1pt solid #D5DAE5; border-radius: 6pt; padding: 7pt 9pt; margin: 0 0 7pt; page-break-inside: avoid; }
+.app h2 { font-size: 11.5pt; margin: 0 0 3pt; display: flex; align-items: center; gap: 6pt; }
+.dot { width: 11pt; height: 11pt; border-radius: 3pt; display: inline-block; }
+.st { font-size: 8pt; font-weight: normal; color: #fff; background: #101A33; border-radius: 8pt; padding: 1pt 6pt; margin-left: auto; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4pt 12pt; }
+.lbl { font-weight: bold; font-size: 8.2pt; text-transform: uppercase; color: #5A647A; letter-spacing: .3pt; }
+ul { margin: 1pt 0 0 0; padding-left: 12pt; } li { margin: 0; }
+code { font-size: 8pt; background: #F1F3F8; padding: 0 2pt; border-radius: 2pt; }
+.foot { color: #5A647A; font-size: 8pt; margin-top: 8pt; }
+</style></head><body>
+<h1>Kontor – apps and modules</h1>
+<div class="sub">CHC-KON-Module-Uebersicht-261217-v1 · as of 17.12.2026 · work in progress, subject to change · internal</div>
+
+<div class="note"><b>Terms.</b> <b>Main app</b> = invoicing core, fully offline. <b>Modul</b> = separate app with its own icon,
+working with the main app on the same device (no cloud). <b>Data:</b> today all data sits in <b>one</b> local database in the
+main app (<code>AppDatabase</code>, SQLite/Room, schema 36). Target for separate apps <i>(proposed, design open)</i>: each module
+keeps its <b>own</b> local database for its own data and reads/writes main-app data only through a protected local
+interface (Android ContentProvider, usable only by apps signed with our key). Backup and tax export stay complete across apps.</div>
+
+<div class="app"><h2><span class="dot" style="background:#E85A4A"></span>Main app (Kontor)<span class="st">in test builds</span></h2>
+<div class="grid"><div><div class="lbl">Core features</div><ul>
+<li>Invoices (PDF, e-invoice ZUGFeRD/XRechnung, recurring, partial), quotes, orders &amp; delivery notes</li>
+<li>Customers, articles &amp; price tables, industry packages, styles</li>
+<li>Offene Posten: payments, reminder letters</li>
+<li>Received e-invoices; tax-advisor export (incl. DATEV); backup</li>
+<li>Umstieg: continue numbers, Excel/CSV and e-invoice import (free)</li></ul></div>
+<div><div class="lbl">Database</div><ul>
+<li>Owns <code>AppDatabase</code>: customers, products, units, attributes, price tables, invoices + lines, payments, reminders,
+recurring plans, offers, orders, templates, received invoices, packages</li>
+<li>Provides the interface modules use (e.g. <code>PaymentBooking</code> for booking payments)</li></ul></div></div></div>
+
+<div class="app"><h2><span class="dot" style="background:#F59A4A"></span>Belege &amp; Ausgaben<span class="st">built inside main app · to be extracted</span></h2>
+<div class="grid"><div><div class="lbl">Core features</div><ul>
+<li>Receipts and expenses with photo/PDF, categories with SKR03/04 accounts</li>
+<li>Several VAT rates per receipt (in development)</li>
+<li>Reading text from PDFs (in development); bank statements as file (CAMT.053/CSV) with payment-matching suggestions (in development)</li>
+<li>Lock after tax export (GoBD)</li></ul></div>
+<div><div class="lbl">Database</div><ul>
+<li>Today: <code>expenses</code>, <code>expense_corrections</code>, <code>bank_statements</code> in the shared DB</li>
+<li>Target: own DB in the Belege app; matched payments booked into the main app via <code>PaymentBooking</code>; tax export reads Belege data via the interface</li></ul></div></div></div>
+
+<div class="app"><h2><span class="dot" style="background:#B6A7F2"></span>Zeiten &amp; Projekte<span class="st">first version inside main app (hidden) · to be extracted</span></h2>
+<div class="grid"><div><div class="lbl">Core features</div><ul>
+<li>Projects / sites per customer, from quotes or orders</li>
+<li>Working hours (start–end or duration, breaks, worker, rate)</li>
+<li>Bill open hours as invoice draft</li></ul></div>
+<div><div class="lbl">Database</div><ul>
+<li>Today: <code>projects</code>, <code>time_entries</code> in the shared DB</li>
+<li>Target: own DB; reads customers, articles, quotes, orders from the main app; creates invoice drafts via an interface owned by the main app</li></ul></div></div></div>
+
+<div class="app"><h2><span class="dot" style="background:#6FB8F0"></span>Scanner (OCR)<span class="st">planned</span></h2>
+<div class="grid"><div><div class="lbl">Core features</div><ul>
+<li>Photo or photo import → text suggestions (supplier, date, amounts, VAT, number); user confirms</li>
+<li>Multi-page invoices, sent and received; offers to split if several invoices are found</li>
+<li>Free: 5 invoices/bills per month (lists count per page), lenient; paid beyond, pricing open</li>
+<li>Open-source engine only (e.g. Tesseract / PaddleOCR)</li></ul></div>
+<div><div class="lbl">Database</div><ul>
+<li>Own: scan files, quota counter</li>
+<li>Hands results over: received bills → Belege app; own old invoices → main app (Umstieg import)</li></ul></div></div></div>
+
+<div class="app"><h2><span class="dot" style="background:#F2C94C"></span>Bank<span class="st">parked</span></h2>
+<div class="grid"><div><div class="lbl">Core features (to be decided)</div><ul>
+<li>Fetch statements directly from the bank (FinTS), the only part that goes online, by the user's choice</li>
+<li>Automatic payment matching to open invoices</li></ul></div>
+<div><div class="lbl">Database</div><ul>
+<li>Own: statement lines, bank connection settings</li>
+<li>Books payments into the main app via <code>PaymentBooking</code></li></ul></div></div></div>
+
+<div class="app"><h2><span class="dot" style="background:#A8DC6A"></span>Fahrer-App (driver app)<span class="st">idea</span></h2>
+<div class="grid"><div><div class="lbl">Core features (idea)</div><ul>
+<li>Today's deliveries and route, delivery confirmation on site</li></ul></div>
+<div><div class="lbl">Database</div><ul>
+<li>Reads orders/deliveries from the main app; reports delivery status back via an interface</li></ul></div></div></div>
+
+<div class="foot">Not yet assigned (main app, add-on area or Modul): Termine &amp; Einsatzplanung, Lager &amp; Einkauf, Team &amp; Abgleich, Archiv, Auswertungen.
+Icons: midnight tile with app colour (icon family v3). All local, no cloud, permissive licences only.</div>
+</body></html>
