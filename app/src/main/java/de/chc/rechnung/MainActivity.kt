@@ -392,7 +392,7 @@ internal fun RechnungAppRoot() {
                     initialTab = 1
                 )
             }
-            composable(Screen.Expense.route) { de.chc.rechnung.ui.components.DraftScope {
+            composable(Screen.Expense.route) { PersistentEditor("expense", it.arguments?.getString("id")?.toLongOrNull() ?: 0L, { navController.popBackStack() }) {
                 de.chc.rechnung.belege.ui.ExpenseEditorScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
             } }
             composable(Screen.Statement.route) { de.chc.rechnung.ui.components.DraftScope {
@@ -432,7 +432,7 @@ internal fun RechnungAppRoot() {
                 val id = it.arguments?.getIdArg() ?: 0L
                 ImportedInvoiceScreen(invoiceId = id, onBack = { navController.popBackStack() })
             }
-            composable(Screen.InvoiceEditor.route) { de.chc.rechnung.ui.components.DraftScope {
+            composable(Screen.InvoiceEditor.route) { PersistentEditor("invoice", it.arguments?.getIdArg() ?: 0L, { navController.popBackStack() }) {
                 InvoiceEditorScreenRoute(navController)
             } }
             composable(Screen.InvoicePreview.route) {
@@ -446,7 +446,7 @@ internal fun RechnungAppRoot() {
                     OffersScreen(onBack = { navController.popBackStack() }, onOpenOffer = { id -> navController.navigate(Screen.OfferEditor.withId(id)) })
                 }
             }
-            composable(Screen.OfferEditor.route) { de.chc.rechnung.ui.components.DraftScope {
+            composable(Screen.OfferEditor.route) { PersistentEditor("offer", it.arguments?.getIdArg() ?: 0L, { navController.popBackStack() }) {
                 val id = it.arguments?.getIdArg() ?: 0L
                 OfferEditorScreen(
                     offerId = id,
@@ -466,7 +466,7 @@ internal fun RechnungAppRoot() {
                     OrdersScreen(onBack = { navController.popBackStack() }, onOpenOrder = { id -> navController.navigate(Screen.OrderEditor.withId(id)) })
                 }
             }
-            composable(Screen.OrderEditor.route) { de.chc.rechnung.ui.components.DraftScope {
+            composable(Screen.OrderEditor.route) { PersistentEditor("order", it.arguments?.getIdArg() ?: 0L, { navController.popBackStack() }) {
                 val id = it.arguments?.getIdArg() ?: 0L
                 OrderEditorScreen(
                     orderId = id,
@@ -488,7 +488,7 @@ internal fun RechnungAppRoot() {
                     )
                 }
             }
-            composable(Screen.CustomerEditor.route) { de.chc.rechnung.ui.components.DraftScope {
+            composable(Screen.CustomerEditor.route) { PersistentEditor("customer", it.arguments?.getIdArg() ?: 0L, { navController.popBackStack() }) {
                 CustomerEditorScreenRoute(navController)
             } }
             composable(Screen.CustomerHistory.route) {
@@ -517,7 +517,7 @@ internal fun RechnungAppRoot() {
                     )
                 }
             }
-            composable(Screen.ProductEditor.route) { de.chc.rechnung.ui.components.DraftScope {
+            composable(Screen.ProductEditor.route) { PersistentEditor("product", it.arguments?.getIdArg() ?: 0L, { navController.popBackStack() }) {
                 ProductEditorScreenRoute(navController)
             } }
             composable(Screen.Categories.route) {
@@ -640,7 +640,7 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
                 val id = DetailStack.idOf(entry)
                 key(entry) {
                     when (DetailStack.kindOf(entry)) {
-                        "editor" -> InvoiceEditorScreen(
+                        "editor" -> PersistentEditor("invoice", id, { stack.pop() }, storeKey = "draft:invoices:$entry") { InvoiceEditorScreen(
                             invoiceId = id,
                             onDone = { stack.pop() },
                             onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, Screen.Betrieb.route, Screen.Settings.route) },
@@ -649,7 +649,7 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
                                 if (id == 0L) stack.replaceTop("editor:$previewId")
                                 stack.push("preview:$previewId")
                             }
-                        )
+                        ) }
                         "preview" -> InvoicePreviewScreen(
                             invoiceId = id,
                             onBack = { stack.pop() },
@@ -682,12 +682,12 @@ private fun OffersTwoPane(navController: NavHostController, listWidth: androidx.
                 DetailPaneShortcuts(stack)
                 val id = DetailStack.idOf(entry)
                 key(entry) {
-                    OfferEditorScreen(
+                    PersistentEditor("offer", id, { stack.pop() }, storeKey = "draft:offers:$entry") { OfferEditorScreen(
                         offerId = id,
                         onDone = { stack.pop() },
                         onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoiceEditor.withId(invoiceId)) },
                         onOpenOffer = { newId -> stack.reset("editor:$newId") }
-                    )
+                    ) }
                 }
             }
         },
@@ -709,13 +709,13 @@ private fun OrdersTwoPane(navController: NavHostController, listWidth: androidx.
                 DetailPaneShortcuts(stack)
                 val id = DetailStack.idOf(entry)
                 key(entry) {
-                    OrderEditorScreen(
+                    PersistentEditor("order", id, { stack.pop() }, storeKey = "draft:orders:$entry") { OrderEditorScreen(
                         orderId = id,
                         onDone = { stack.pop() },
                         onOpenInvoice = { invoiceId -> navController.navigate(Screen.InvoicePreview.withId(invoiceId)) },
                         onOpenOrder = { newId -> stack.reset("editor:$newId") },
                         onOpenProject = { projectId -> navController.navigate(Screen.ZeitenProject.withId(projectId)) }
-                    )
+                    ) }
                 }
             }
         },
@@ -743,11 +743,11 @@ private fun CustomersTwoPane(navController: NavHostController, listWidth: androi
                 val id = DetailStack.idOf(entry)
                 key(entry) {
                     when (DetailStack.kindOf(entry)) {
-                        "customer" -> CustomerEditorScreen(
+                        "customer" -> PersistentEditor("customer", id, { stack.pop() }, storeKey = "draft:customers:$entry") { CustomerEditorScreen(
                             customerId = id,
                             onDone = { stack.pop() },
                             onOpenHistory = { cid -> stack.push("history:$cid") }
-                        )
+                        ) }
                         "history" -> CustomerHistoryScreen(
                             customerId = id,
                             onBack = { stack.pop() },
@@ -782,11 +782,39 @@ private fun ProductsTwoPane(navController: NavHostController, onBack: (() -> Uni
         detail = stack.top?.let { entry ->
             {
                 DetailPaneShortcuts(stack)
-                key(entry) { ProductEditorScreen(productId = DetailStack.idOf(entry), onDone = { stack.pop() }) }
+                key(entry) {
+                    PersistentEditor("product", DetailStack.idOf(entry), { stack.pop() }, storeKey = "draft:products:$entry") {
+                        ProductEditorScreen(productId = DetailStack.idOf(entry), onDone = { stack.pop() })
+                    }
+                }
             }
         },
         emptyText = "Preise links direkt in der Preistabelle eintippen.\nEine Position antippen, um Einheit und Steuersatz zu bearbeiten, oder mit + eine neue anlegen."
     )
+}
+
+/**
+ * 744 (interface rule 3): an editor whose unfinished input is kept on disk – one per form type – and offered again
+ * („Weiter bearbeiten / Neu beginnen“). Saved changes of an existing record are only offered while it can still be
+ * edited (an invoice without a number, an offer draft, an unconfirmed order …).
+ */
+@Composable
+private fun PersistentEditor(type: String, id: Long, onBack: () -> Unit, storeKey: String? = null, content: @Composable () -> Unit) {
+    val app = de.chc.rechnung.ui.rechnungApp()
+    de.chc.rechnung.ui.components.DraftScope(
+        persistAs = type, recordId = id, onBack = onBack, storeKey = storeKey,
+        stillEditable = { rid -> editableNow(app, type, rid) }, content = content
+    )
+}
+
+private suspend fun editableNow(app: RechnungApp, type: String, id: Long): Boolean = when (type) {
+    "invoice" -> app.database.invoiceDao().getById(id)?.status == de.chc.rechnung.data.InvoiceStatus.DRAFT
+    "offer" -> app.database.offerDao().getById(id)?.isDraft == true
+    "order" -> app.database.orderDao().getById(id)?.isFixed == false
+    "customer" -> app.database.customerDao().getById(id) != null
+    "product" -> app.database.productDao().getById(id) != null
+    "expense" -> app.database.expenseDao().getById(id) != null
+    else -> true
 }
 
 // --- Small route wrappers that pull the Long id argument out of the back stack entry. ---

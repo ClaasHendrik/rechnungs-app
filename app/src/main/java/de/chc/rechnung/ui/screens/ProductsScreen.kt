@@ -476,23 +476,23 @@ private fun PriceCell(
 fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by retain { mutableStateOf(false) }
+    var loaded by retain(id = "ProductsScreen.ProductEditorScreen.loaded") { mutableStateOf(false) }
 
-    var name by retain { mutableStateOf("") }
-    var description by retain { mutableStateOf("") }
-    var unit by retain { mutableStateOf("Stück") }
-    var unitId by retain { mutableStateOf(0L) }
-    var unitTypeFilter by retain { mutableStateOf(UnitType.COUNT) }
-    var priceText by retain { mutableStateOf("0,00") }
-    var priceEntryMode by retain { mutableStateOf(ProductPriceEntryMode.NET) }
-    var grossPriceText by retain { mutableStateOf("0,00") }
-    var taxRate by retain { mutableStateOf(TaxRateType.STANDARD) }
-    var attributeValues by retain { mutableStateOf<Map<Long, AttributeValue>>(emptyMap()) }
-    var catalogGroup by retain { mutableStateOf("") }
+    var name by retain(id = "ProductsScreen.ProductEditorScreen.name") { mutableStateOf("") }
+    var description by retain(id = "ProductsScreen.ProductEditorScreen.description") { mutableStateOf("") }
+    var unit by retain(id = "ProductsScreen.ProductEditorScreen.unit") { mutableStateOf("Stück") }
+    var unitId by retain(id = "ProductsScreen.ProductEditorScreen.unitId") { mutableStateOf(0L) }
+    var unitTypeFilter by retain(id = "ProductsScreen.ProductEditorScreen.unitTypeFilter") { mutableStateOf(UnitType.COUNT) }
+    var priceText by retain(id = "ProductsScreen.ProductEditorScreen.priceText") { mutableStateOf("0,00") }
+    var priceEntryMode by retain(id = "ProductsScreen.ProductEditorScreen.priceEntryMode") { mutableStateOf(ProductPriceEntryMode.NET) }
+    var grossPriceText by retain(id = "ProductsScreen.ProductEditorScreen.grossPriceText") { mutableStateOf("0,00") }
+    var taxRate by retain(id = "ProductsScreen.ProductEditorScreen.taxRate") { mutableStateOf(TaxRateType.STANDARD) }
+    var attributeValues by retain(id = "ProductsScreen.ProductEditorScreen.attributeValues") { mutableStateOf<Map<Long, AttributeValue>>(emptyMap()) }
+    var catalogGroup by retain(id = "ProductsScreen.ProductEditorScreen.catalogGroup") { mutableStateOf("") }
     // productId < 0 means "new product, prefilled as a duplicate of -productId" (F3) — nothing
     // is saved under that source id; Speichern always inserts a fresh row (see saveProduct below).
-    var isDuplicate by retain { mutableStateOf(false) }
-    var duplicateSourceName by retain { mutableStateOf("") }
+    var isDuplicate by retain(id = "ProductsScreen.ProductEditorScreen.isDuplicate") { mutableStateOf(false) }
+    var duplicateSourceName by retain(id = "ProductsScreen.ProductEditorScreen.duplicateSourceName") { mutableStateOf("") }
     val nameFocus = remember { FocusRequester() }
 
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
@@ -525,7 +525,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { saveProduct() }
 
-    val draftLoaded = retain { booleanArrayOf(false) }
+    val draftLoaded = retain(id = "ProductsScreen.ProductEditorScreen.draftLoaded") { booleanArrayOf(false) }
     LaunchedEffect(productId) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         de.chc.rechnung.domain.UnitSeeds.ensureSeeded(app.database)

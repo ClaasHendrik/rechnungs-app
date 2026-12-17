@@ -191,28 +191,28 @@ private fun AttachmentCard(
 fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by retain { mutableStateOf(id == 0L) }
-    var existing by retain { mutableStateOf<Expense?>(null) }
-    var date by retain { mutableStateOf(LocalDate.now()) }
-    var supplier by retain { mutableStateOf("") }
-    var receiptNumber by retain { mutableStateOf("") }
-    var amountText by retain { mutableStateOf("") }
-    var rate by retain { mutableStateOf(TaxRateType.STANDARD) }
-    var category by retain { mutableStateOf(ExpenseCategory.FUEL) }
-    var paidWith by retain { mutableStateOf(PaidWith.CASH) }
-    var note by retain { mutableStateOf("") }
-    var attachment by retain { mutableStateOf<Belege.Attachment?>(null) }
-    var preview by retain { mutableStateOf<Bitmap?>(null) }
-    var message by retain { mutableStateOf<String?>(null) }
-    var saving by retain { mutableStateOf(false) }
-    var confirmDelete by retain { mutableStateOf(false) }
-    var kleinunternehmer by retain { mutableStateOf(true) }
+    var loaded by retain(id = "BelegeScreens.ExpenseEditorScreen.loaded") { mutableStateOf(id == 0L) }
+    var existing by retain(id = "BelegeScreens.ExpenseEditorScreen.existing") { mutableStateOf<Expense?>(null) }
+    var date by retain(id = "BelegeScreens.ExpenseEditorScreen.date") { mutableStateOf(LocalDate.now()) }
+    var supplier by retain(id = "BelegeScreens.ExpenseEditorScreen.supplier") { mutableStateOf("") }
+    var receiptNumber by retain(id = "BelegeScreens.ExpenseEditorScreen.receiptNumber") { mutableStateOf("") }
+    var amountText by retain(id = "BelegeScreens.ExpenseEditorScreen.amountText") { mutableStateOf("") }
+    var rate by retain(id = "BelegeScreens.ExpenseEditorScreen.rate") { mutableStateOf(TaxRateType.STANDARD) }
+    var category by retain(id = "BelegeScreens.ExpenseEditorScreen.category") { mutableStateOf(ExpenseCategory.FUEL) }
+    var paidWith by retain(id = "BelegeScreens.ExpenseEditorScreen.paidWith") { mutableStateOf(PaidWith.CASH) }
+    var note by retain(id = "BelegeScreens.ExpenseEditorScreen.note") { mutableStateOf("") }
+    var attachment by retain(id = "BelegeScreens.ExpenseEditorScreen.attachment") { mutableStateOf<Belege.Attachment?>(null) }
+    var preview by retain(id = "BelegeScreens.ExpenseEditorScreen.preview") { mutableStateOf<Bitmap?>(null) }
+    var message by retain(id = "BelegeScreens.ExpenseEditorScreen.message") { mutableStateOf<String?>(null) }
+    var saving by retain(id = "BelegeScreens.ExpenseEditorScreen.saving") { mutableStateOf(false) }
+    var confirmDelete by retain(id = "BelegeScreens.ExpenseEditorScreen.confirmDelete") { mutableStateOf(false) }
+    var kleinunternehmer by retain(id = "BelegeScreens.ExpenseEditorScreen.kleinunternehmer") { mutableStateOf(true) }
     // Level B item 3: exported receipts – corrections with a reason.
-    var corrections by retain { mutableStateOf<List<de.chc.rechnung.belege.ExpenseCorrection>>(emptyList()) }
-    var reasonFor by retain { mutableStateOf<List<Belege.Change>?>(null) }
-    var reason by retain { mutableStateOf("") }
+    var corrections by retain(id = "BelegeScreens.ExpenseEditorScreen.corrections") { mutableStateOf<List<de.chc.rechnung.belege.ExpenseCorrection>>(emptyList()) }
+    var reasonFor by retain(id = "BelegeScreens.ExpenseEditorScreen.reasonFor") { mutableStateOf<List<Belege.Change>?>(null) }
+    var reason by retain(id = "BelegeScreens.ExpenseEditorScreen.reason") { mutableStateOf("") }
 
-    val draftLoaded = retain { booleanArrayOf(false) }
+    val draftLoaded = retain(id = "BelegeScreens.ExpenseEditorScreen.draftLoaded") { booleanArrayOf(false) }
     LaunchedEffect(id) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         kleinunternehmer = app.settingsRepository.settingsFlow.first().isKleinunternehmer
@@ -360,17 +360,17 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     val last = YearMonth.now().minusMonths(1)
-    var existing by retain { mutableStateOf<BankStatement?>(null) }
-    var yearText by retain { mutableStateOf(last.year.toString()) }
-    var month by retain { mutableIntStateOf(last.monthValue) }
-    var account by retain { mutableStateOf("Geschäftskonto") }
-    var attachment by retain { mutableStateOf<Belege.Attachment?>(null) }
-    var preview by retain { mutableStateOf<Bitmap?>(null) }
-    var message by retain { mutableStateOf<String?>(null) }
-    var saving by retain { mutableStateOf(false) }
-    var confirmDelete by retain { mutableStateOf(false) }
+    var existing by retain(id = "BelegeScreens.StatementEditorScreen.existing") { mutableStateOf<BankStatement?>(null) }
+    var yearText by retain(id = "BelegeScreens.StatementEditorScreen.yearText") { mutableStateOf(last.year.toString()) }
+    var month by retain(id = "BelegeScreens.StatementEditorScreen.month") { mutableIntStateOf(last.monthValue) }
+    var account by retain(id = "BelegeScreens.StatementEditorScreen.account") { mutableStateOf("Geschäftskonto") }
+    var attachment by retain(id = "BelegeScreens.StatementEditorScreen.attachment") { mutableStateOf<Belege.Attachment?>(null) }
+    var preview by retain(id = "BelegeScreens.StatementEditorScreen.preview") { mutableStateOf<Bitmap?>(null) }
+    var message by retain(id = "BelegeScreens.StatementEditorScreen.message") { mutableStateOf<String?>(null) }
+    var saving by retain(id = "BelegeScreens.StatementEditorScreen.saving") { mutableStateOf(false) }
+    var confirmDelete by retain(id = "BelegeScreens.StatementEditorScreen.confirmDelete") { mutableStateOf(false) }
 
-    val draftLoaded = retain { booleanArrayOf(false) }
+    val draftLoaded = retain(id = "BelegeScreens.StatementEditorScreen.draftLoaded") { booleanArrayOf(false) }
     LaunchedEffect(id) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (id != 0L) app.database.bankStatementDao().getById(id)?.let { s ->

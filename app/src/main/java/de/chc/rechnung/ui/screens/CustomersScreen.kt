@@ -173,10 +173,10 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
 fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (Long) -> Unit = {}) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by retain { mutableStateOf(false) }
+    var loaded by retain(id = "CustomersScreen.CustomerEditorScreen.loaded") { mutableStateOf(false) }
 
-    var form by retain { mutableStateOf(CustomerForm()) }
-    var numberProblem by retain { mutableStateOf<String?>(null) }
+    var form by retain(id = "CustomersScreen.CustomerEditorScreen.form") { mutableStateOf(CustomerForm()) }
+    var numberProblem by retain(id = "CustomersScreen.CustomerEditorScreen.numberProblem") { mutableStateOf<String?>(null) }
     val checkState = de.chc.rechnung.ui.checks.rememberFormChecks("Kunde")
     val checks = form.checks(numberProblem)
     de.chc.rechnung.ui.checks.LeaveTracker(checkState) { form.checks(numberProblem) }
@@ -212,7 +212,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { save() }
 
-    val draftLoaded = retain { booleanArrayOf(false) }
+    val draftLoaded = retain(id = "CustomersScreen.CustomerEditorScreen.draftLoaded") { booleanArrayOf(false) }
     LaunchedEffect(customerId) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (customerId != 0L) {

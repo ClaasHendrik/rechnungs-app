@@ -136,56 +136,56 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    var loaded by retain { mutableStateOf(false) }
+    var loaded by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.loaded") { mutableStateOf(false) }
     // Id of the stored draft: starts as [invoiceId] (0 = new) and is updated by the
     // first save, so saving a new invoice twice never creates a second draft.
-    var savedId by retain(invoiceId) { mutableLongStateOf(invoiceId) }
+    var savedId by retain(invoiceId, id = "InvoiceEditorScreen.InvoiceEditorScreen.savedId") { mutableLongStateOf(invoiceId) }
 
-    var status by retain { mutableStateOf(InvoiceStatus.DRAFT) }
-    var invoiceNumber by retain { mutableStateOf<String?>(null) }
-    var customerId by retain { mutableStateOf<Long?>(null) }
-    var templateId by retain { mutableStateOf<Long?>(null) }
-    var invoiceDate by retain { mutableStateOf(LocalDate.now()) }
-    var performanceDate by retain { mutableStateOf(LocalDate.now()) }
+    var status by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.status") { mutableStateOf(InvoiceStatus.DRAFT) }
+    var invoiceNumber by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.invoiceNumber") { mutableStateOf<String?>(null) }
+    var customerId by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.customerId") { mutableStateOf<Long?>(null) }
+    var templateId by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.templateId") { mutableStateOf<Long?>(null) }
+    var invoiceDate by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.invoiceDate") { mutableStateOf(LocalDate.now()) }
+    var performanceDate by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.performanceDate") { mutableStateOf(LocalDate.now()) }
     // 730: Leistungszeitraum (end date) and the recurring invoice a draft came from.
-    var performanceEndDate by retain { mutableStateOf<LocalDate?>(null) }
-    var recurringId by retain { mutableStateOf<Long?>(null) }
+    var performanceEndDate by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.performanceEndDate") { mutableStateOf<LocalDate?>(null) }
+    var recurringId by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.recurringId") { mutableStateOf<Long?>(null) }
     // 734: due date from a recurring plan's rule (kept on finalize) and „Endpreise (brutto)“ for this invoice.
-    var fixedDueDate by retain { mutableStateOf(false) }
-    var endPrices by retain { mutableStateOf(false) }
-    var defaultTermsDays by retain { mutableIntStateOf(14) }
-    var firstDueDate by retain { mutableStateOf(LocalDate.now().plusDays(14)) }
-    var firstDueTouched by retain { mutableStateOf(false) }
-    var paymentType by retain { mutableStateOf(PaymentType.TRANSFER) }
-    var paymentTerms by retain { mutableStateOf(de.chc.rechnung.data.PaymentTerms.DAYS) }
-    var installmentCount by retain { mutableIntStateOf(1) }
-    var installmentInterval by retain { mutableStateOf(InstallmentInterval.MONTHLY) }
-    var discountPercent by retain { mutableIntStateOf(0) }
-    var taxRelevant by retain { mutableStateOf(true) }
-    var taxRelevantTouched by retain { mutableStateOf(false) }
-    var deliveryAddressEnabled by retain { mutableStateOf(false) }
-    var deliveryName by retain { mutableStateOf("") }
-    var deliveryStreet by retain { mutableStateOf("") }
-    var deliveryHouseNumber by retain { mutableStateOf("") }
-    var deliveryPostalCode by retain { mutableStateOf("") }
-    var deliveryCity by retain { mutableStateOf("") }
-    var deliveryPostalConfirmed by retain { mutableStateOf("") }
-    var notes by retain { mutableStateOf("") }
+    var fixedDueDate by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.fixedDueDate") { mutableStateOf(false) }
+    var endPrices by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.endPrices") { mutableStateOf(false) }
+    var defaultTermsDays by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.defaultTermsDays") { mutableIntStateOf(14) }
+    var firstDueDate by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.firstDueDate") { mutableStateOf(LocalDate.now().plusDays(14)) }
+    var firstDueTouched by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.firstDueTouched") { mutableStateOf(false) }
+    var paymentType by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.paymentType") { mutableStateOf(PaymentType.TRANSFER) }
+    var paymentTerms by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.paymentTerms") { mutableStateOf(de.chc.rechnung.data.PaymentTerms.DAYS) }
+    var installmentCount by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.installmentCount") { mutableIntStateOf(1) }
+    var installmentInterval by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.installmentInterval") { mutableStateOf(InstallmentInterval.MONTHLY) }
+    var discountPercent by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.discountPercent") { mutableIntStateOf(0) }
+    var taxRelevant by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.taxRelevant") { mutableStateOf(true) }
+    var taxRelevantTouched by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.taxRelevantTouched") { mutableStateOf(false) }
+    var deliveryAddressEnabled by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deliveryAddressEnabled") { mutableStateOf(false) }
+    var deliveryName by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deliveryName") { mutableStateOf("") }
+    var deliveryStreet by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deliveryStreet") { mutableStateOf("") }
+    var deliveryHouseNumber by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deliveryHouseNumber") { mutableStateOf("") }
+    var deliveryPostalCode by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deliveryPostalCode") { mutableStateOf("") }
+    var deliveryCity by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deliveryCity") { mutableStateOf("") }
+    var deliveryPostalConfirmed by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deliveryPostalConfirmed") { mutableStateOf("") }
+    var notes by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.notes") { mutableStateOf("") }
     // 731 (D4): own intro text for this invoice; null = the default text from the settings.
-    var introText by retain { mutableStateOf<String?>(null) }
-    var kleinunternehmerAtIssue by retain { mutableStateOf(true) }
-    val lines = retain { mutableStateListOf<EditableLine>() }
+    var introText by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.introText") { mutableStateOf<String?>(null) }
+    var kleinunternehmerAtIssue by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.kleinunternehmerAtIssue") { mutableStateOf(true) }
+    val lines = retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.lines") { mutableStateListOf<EditableLine>() }
     // 732: Abschlags-/Schlussrechnung; deductions are app-made lines, shown read-only and kept apart from [lines].
-    var invoiceKind by retain { mutableStateOf(de.chc.rechnung.data.InvoiceKind.NORMAL) }
-    var advanceGroupId by retain { mutableStateOf<Long?>(null) }
-    var advanceLabel by retain { mutableStateOf("") }
-    var partialNo by retain { mutableStateOf<Int?>(null) }
-    val deductions = retain { mutableStateListOf<InvoiceLineItem>() }
-    var deductionsCombined by retain { mutableStateOf(false) }
-    var showFinalizeDialog by retain { mutableStateOf(false) }
-    var showDeleteDialog by retain { mutableStateOf(false) }
-    var showProductPicker by retain { mutableStateOf(false) }
-    var showQuickCustomer by retain { mutableStateOf(false) }
+    var invoiceKind by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.invoiceKind") { mutableStateOf(de.chc.rechnung.data.InvoiceKind.NORMAL) }
+    var advanceGroupId by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.advanceGroupId") { mutableStateOf<Long?>(null) }
+    var advanceLabel by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.advanceLabel") { mutableStateOf("") }
+    var partialNo by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.partialNo") { mutableStateOf<Int?>(null) }
+    val deductions = retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deductions") { mutableStateListOf<InvoiceLineItem>() }
+    var deductionsCombined by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deductionsCombined") { mutableStateOf(false) }
+    var showFinalizeDialog by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showFinalizeDialog") { mutableStateOf(false) }
+    var showDeleteDialog by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showDeleteDialog") { mutableStateOf(false) }
+    var showProductPicker by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showProductPicker") { mutableStateOf(false) }
+    var showQuickCustomer by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showQuickCustomer") { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val templates by app.database.invoiceTemplateDao().observeAll().collectAsState(initial = emptyList())
@@ -195,7 +195,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         .collectAsState(initial = emptyMap())
     val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
-    val draftLoaded = retain { booleanArrayOf(false) }
+    val draftLoaded = retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.draftLoaded") { booleanArrayOf(false) }
     LaunchedEffect(invoiceId) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (invoiceId != 0L) {
@@ -254,6 +254,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         loaded = true
         draftLoaded[0] = true
     }
+    // 744 (rule 3): unfinished input is kept on disk once it differs from what was loaded; saving ends that.
+    de.chc.rechnung.ui.components.DraftBaseline(loaded)
+    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
 
     val isEditable = status == InvoiceStatus.DRAFT
 
@@ -295,13 +298,14 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         )
         val items = lines.mapIndexed { i, l -> l.toLineItem(0, i).copy(grossPricing = grossPricingNow) } +
             (if (invoiceKind == de.chc.rechnung.data.InvoiceKind.FINAL) deductions.mapIndexed { i, d -> d.copy(id = 0, invoiceId = 0, position = lines.size + i) } else emptyList())
-        return app.invoiceRepository.saveDraft(invoice, items).also { savedId = it }
+        return app.invoiceRepository.saveDraft(invoice, items).also { savedId = it; discardUnfinished() }
     }
 
-    de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && isEditable) {
+    // 744: a new invoice needs no save – its input is kept automatically; a stored one („Zum Prüfen“) saves changes.
+    de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && isEditable && savedId != 0L) {
         scope.launch {
             val ok = persistDraft() != null
-            toastOnMain(context, if (ok) "Entwurf gespeichert" else "Bitte zuerst Kunde und Layout wählen")
+            toastOnMain(context, if (ok) "Änderungen gespeichert" else "Bitte zuerst Kunde und Layout wählen")
         }
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.PRINT, enabled = loaded) {
@@ -317,7 +321,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 title = {
                     // Drafts show the customer in the title, so it stays visible while scrolling to the positions.
                     val customerName = customers.find { it.id == customerId }?.name
-                    Text(invoiceNumber ?: (if (savedId == 0L) "Neue Rechnung" else "Entwurf") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
+                    Text(invoiceNumber ?: (if (savedId == 0L) "Neue Rechnung" else "Zum Prüfen") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
                 },
                 navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
@@ -536,18 +540,25 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
 
             if (isEditable) {
                 Spacer(Modifier.height(8.dp))
-                // Two clearly different buttons (D34): saving keeps a draft (outlined),
-                // finalizing assigns the number (filled, dark green).
-                OutlinedButton(
-                    onClick = {
-                        scope.launch {
-                            val ok = persistDraft() != null
-                            toastOnMain(context, if (ok) "Entwurf gespeichert" else "Bitte zuerst Kunde und Layout wählen")
-                        }
-                    },
-                    enabled = customerId != null && templateId != null,
-                    modifier = Modifier.actionButton()
-                ) { de.chc.rechnung.ui.components.FitText("Entwurf speichern (noch keine Nummer)") }
+                // 744 (rule 3): a new invoice is kept automatically until it is finished – no draft button. An invoice
+                // the app prepared („Zum Prüfen“, stored without a number) can save changes for later.
+                if (savedId == 0L) {
+                    Text(
+                        "Ihre Eingaben werden automatisch gemerkt – auch wenn Sie die Seite verlassen. Eine Nummer bekommt die Rechnung erst beim Abschließen.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                val ok = persistDraft() != null
+                                toastOnMain(context, if (ok) "Änderungen gespeichert" else "Bitte zuerst Kunde und Layout wählen")
+                            }
+                        },
+                        enabled = customerId != null && templateId != null,
+                        modifier = Modifier.actionButton()
+                    ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)") }
+                }
 
                 Button(
                     onClick = { showFinalizeDialog = true },
@@ -555,36 +566,35 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Rechnung abschließen (Nummer vergeben)", fontWeight = FontWeight.Bold) }
 
-                if (savedId != 0L) {
-                    TextButton(
-                        onClick = { showDeleteDialog = true },
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Icon(Icons.Filled.Delete, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Entwurf löschen") }
-                }
+                TextButton(
+                    onClick = { showDeleteDialog = true },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Icon(Icons.Filled.Delete, contentDescription = null); Spacer(Modifier.width(6.dp)); Text(if (savedId != 0L) "Rechnung löschen" else "Eingaben verwerfen") }
             }
         }
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Entwurf löschen?") },
-            text = { Text("Der Entwurf wird endgültig gelöscht. Es wurde noch keine Rechnungsnummer vergeben.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteDialog = false
-                        scope.launch {
-                            app.invoiceRepository.getInvoiceWithLineItems(savedId)?.invoice?.let { app.invoiceRepository.deleteDraft(it) }
-                            onDone()
-                        }
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) { Text("Löschen") }
+        de.chc.rechnung.ui.components.LoudConfirmDialog(
+            title = if (savedId != 0L) "Rechnung löschen?" else "Eingaben verwerfen?",
+            confirmLabel = if (savedId != 0L) "Rechnung löschen" else "Eingaben verwerfen",
+            onConfirm = {
+                showDeleteDialog = false
+                scope.launch {
+                    if (savedId != 0L) app.invoiceRepository.getInvoiceWithLineItems(savedId)?.invoice?.let { app.invoiceRepository.deleteDraft(it) }
+                    discardUnfinished()
+                    onDone()
+                }
             },
-            dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Abbrechen") } }
-        )
+            onDismiss = { showDeleteDialog = false }
+        ) {
+            de.chc.rechnung.ui.components.CannotBeUndone()
+            Text(
+                if (savedId != 0L) "Die Rechnung wird gelöscht. Sie hat noch keine Nummer, es entsteht also keine Lücke."
+                else "Alles, was Sie hier eingegeben haben, wird gelöscht."
+            )
+        }
     }
 
     if (showFinalizeDialog) {
