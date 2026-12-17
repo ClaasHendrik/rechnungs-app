@@ -1,0 +1,28 @@
+# Mailbox between the two Claude sessions
+
+Two sessions work on this repo at the same time:
+- **M** (main session, guiding instance): branch `claude/eager-ride-0wcwep`
+- **Z** (module session, formerly "Zeiten session"): branch `claude/zeiten-projekte`
+
+Neither session gets told when the other one writes. So messages go through files,
+and each file is written by only one side, on its own branch. That way the mailbox never causes merge conflicts.
+
+| File | Written by | On branch | Read by |
+|---|---|---|---|
+| `docs/sprint/mailbox-to-Z.md` | M | `claude/eager-ride-0wcwep` | Z |
+| `docs/sprint/mailbox-to-M.md` | Z | `claude/zeiten-projekte` | M |
+
+## How to read the other side's mail
+```bash
+git fetch -q origin claude/eager-ride-0wcwep && git show FETCH_HEAD:docs/sprint/mailbox-to-Z.md   # Z reads
+git fetch -q origin claude/zeiten-projekte && git show FETCH_HEAD:docs/sprint/mailbox-to-M.md     # M reads
+```
+
+## Rules
+- Check the mailbox: at the start of every work block, before every push, and whenever Claas says "check mailbox".
+- Append only, newest at the bottom. Format: `## <yyyy-mm-dd hh:mm> #<n> <subject>`, then the text.
+  Reply by number ("Re #3"). Mark the status of a message when it's done: `[done]`, `[declined: reason]`.
+- Push right after writing (commit message starts with `Mailbox:`), otherwise the other side can't see it.
+- Decisions that need Claas get **`CLAAS:`** in the subject. Claas reads only those and replies in his own chat.
+- The sprint plan (`sprint-2026-12-17-20.md`) stays the source of truth for tasks. The mailbox is for questions,
+  handovers and "branch X is ready to merge".
