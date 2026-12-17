@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 37,
-    "identityHash": "a69bc4fa78c553383ced6a3e503ea5f9",
+    "identityHash": "07b6ec3765d295a8d7344d6dd865d99f",
     "entities": [
       {
         "tableName": "customers",
@@ -3220,12 +3220,44 @@
           }
         ],
         "foreignKeys": []
+      },
+      {
+        "tableName": "bank_csv_mappings",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`signature` TEXT NOT NULL, `mapping` TEXT NOT NULL, `savedAt` INTEGER NOT NULL, PRIMARY KEY(`signature`))",
+        "fields": [
+          {
+            "fieldPath": "signature",
+            "columnName": "signature",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mapping",
+            "columnName": "mapping",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "savedAt",
+            "columnName": "savedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "signature"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
       }
     ],
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a69bc4fa78c553383ced6a3e503ea5f9')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '07b6ec3765d295a8d7344d6dd865d99f')"
     ]
   }
 }

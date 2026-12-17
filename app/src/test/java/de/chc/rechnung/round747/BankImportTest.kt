@@ -91,3 +91,28 @@ class BankCamtImportTest {
         assertTrue(app.database.bankLineDao().observeOpenIncoming().first().isEmpty())
     }
 }
+
+/** Belege: a statement file from „Teilen“ or the picker goes through [BankImport.openFrom]; a confirmed CSV layout is kept in the DB (backup). */
+@RunWith(AndroidJUnit4::class)
+class BankOpenFromTest {
+    private val app get() = ApplicationProvider.getApplicationContext<RechnungApp>()
+
+    @Test fun csvAskedOnceThenRemembered(): Unit = runBlocking {
+        val csv = """
+            "Buchungstag";"Verwendungszweck";"Beguenstigter/Zahlungspflichtiger";"Betrag"
+            "05.12.26";"RE TEST-1";"TEST Maria Beispiel";"120,00"
+        """.trimIndent()
+        val file = java.io.File(app.cacheDir, "TEST-umsaetze.csv").apply { writeText(csv) }
+        val uri = android.net.Uri.fromFile(file)
+
+        val first = BankImport.openFrom(app, uri)
+        assertTrue(first is BankImport.Opened.NeedsMapping)
+        val parsed = (first as BankImport.Opened.NeedsMapping).csv
+        BankImport.rememberMapping(app, parsed, BankImport.guessMapping(parsed.header)!!)
+        assertNotNull(app.database.bankCsvMappingDao().get(parsed.signature))
+
+        val second = BankImport.openFrom(app, uri) // same bank layout: no question, nothing twice
+        assertEquals(BankImport.Opened.Imported(BankImport.Result(1, 0, "CSV")), second)
+        assertEquals(BankImport.Opened.Imported(BankImport.Result(0, 1, "CSV")), BankImport.openFrom(app, uri))
+    }
+}

@@ -2719,7 +2719,10 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
   stays the parked „Bank“ module.
 - **Separate-app readiness:** everything lives in `belege/`; the only reach into the main app is the small interface
   `domain/OpenInvoiceList` (open invoices) plus the existing `PaymentBooking.book`.
-- **Not built:** opening a statement via Android „Teilen“ (needs a manifest/MainActivity change, M's area).
+- **„Teilen“:** S provides the entry point `BankStatementImport(uri, onClose)` (Composable; logic in
+  `BankImport.openFrom`); Z's shared file receiver (manifest + chooser) calls it. The confirmed CSV column layout per bank
+  is kept in table `bank_csv_mappings` (schema 37, still unreleased, so extended in place) and travels with the backup –
+  nobody confirms the same bank twice (Claas, generosity over strictness).
 ## 17.12.2026 — Pricing ideas (Claas; direction, nothing decided, no figures final)
 - **Yearly paid up front:** about 10–15 % cheaper than monthly (market often uses „2 Monate geschenkt“ ≈ 16.7 %).
 - **Bundles:** main app + modules cheaper together (example: 8 + 2 + 5 = 15 €/month → about 12 €). Note: Google Play has
