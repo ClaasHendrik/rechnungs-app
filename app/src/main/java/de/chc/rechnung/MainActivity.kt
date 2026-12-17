@@ -339,7 +339,25 @@ internal fun RechnungAppRoot() {
                     onBack = { navController.popBackStack() },
                     onImportInvoices = { navController.navigate(Screen.ImportInvoice.withCustomer(0L)) },
                     onOpenNumberFormats = { navController.navigate(Screen.NumberFormats.route) },
-                    onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) }
+                    onOpenContacts = { navController.navigate(Screen.ContactsTransfer.route) },
+                    onImportFile = { art -> navController.navigate(Screen.UmstiegImport.of(art)) }
+                )
+            }
+            // 747 (module session, block 1): import from Excel/CSV.
+            composable(Screen.UmstiegImport.route) { entry ->
+                val art = runCatching { de.chc.rechnung.umstieg.TabellenImport.Art.valueOf(entry.arguments?.getString("art").orEmpty()) }
+                    .getOrDefault(de.chc.rechnung.umstieg.TabellenImport.Art.KUNDEN)
+                de.chc.rechnung.umstieg.ui.TabellenImportScreen(
+                    art = art,
+                    onBack = { navController.popBackStack() },
+                    onOpenList = {
+                        navController.popBackStack()
+                        navController.navigate(when (art) {
+                            de.chc.rechnung.umstieg.TabellenImport.Art.KUNDEN -> Screen.Customers.route
+                            de.chc.rechnung.umstieg.TabellenImport.Art.ARTIKEL -> Screen.Products.route
+                            de.chc.rechnung.umstieg.TabellenImport.Art.RECHNUNGEN -> Screen.OffenePosten.route
+                        })
+                    }
                 )
             }
             // Stream D (module session): first start pages.
