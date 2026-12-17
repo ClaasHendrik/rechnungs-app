@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontor roll-out timeline</title>
+<meta name="claude:search" content="A roll-out timeline for an Android invoicing app, from mid-December to its Google Play launch at the end of March. Six lanes (app, testing, Google Play, legal and tax, website, promotion) show tasks as bars across the weeks, with gates as diamonds and the critical path in coral. Below it, each gate is listed with its date and what must be true to pass it. A Gantt chart or project roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F6F8,#101A33);--ink:light-dark(#101A33,#F5F6F8);--muted:light-dark(#4C566B,#A9B2C3);--line:light-dark(#DDE1E8,#26314D);--bar:light-dark(#C9CFDB,#3A4560);--coral:light-dark(#E85A4A,#F2826F);--coralInk:light-dark(#C2412F,#F2826F);--band:light-dark(#ECEEF2,#17223F);--card:light-dark(#FFFFFF,#16213D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:800;margin:0 0 12px;max-width:26ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-weight:800;margin:0 0 16px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:17px;color:var(--muted)}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin:20px 0 0}
+.figs div{display:flex;flex-direction:column}
+.figs b{font-size:clamp(30px,4vw,44px);line-height:1;font-weight:800}
+.figs b.c{color:var(--coralInk)}
+.figs span{color:var(--muted);font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--muted);margin:22px 0 10px}
+.key i{display:inline-block;vertical-align:-2px;margin-right:6px}
+.sw{width:22px;height:12px;border-radius:2px}
+.dia{width:11px;height:11px;transform:rotate(45deg);margin-inline:3px 9px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gantt{min-width:980px;position:relative}
+.head,.row{display:grid;grid-template-columns:290px minmax(0,1fr)}
+.head .lab{font-size:13px;color:var(--muted)}
+.scale{position:relative;height:40px;border-bottom:1px solid var(--line)}
+.mon{position:absolute;top:0;font-size:13px;font-weight:600;padding-left:6px;border-left:1px solid var(--muted);height:18px;line-height:18px}
+.wk{position:absolute;bottom:2px;font-size:11px;color:var(--muted);transform:translateX(-50%)}
+.lane{padding:14px 0 4px;font-weight:800;font-size:15px;border-top:1px solid var(--line)}
+.lane:first-of-type{border-top:0}
+.row{min-height:34px;align-items:center}
+.row .lab{font-size:14px;line-height:1.25;padding:5px 14px 5px 0}
+.row .lab.c{font-weight:600}
+.track{position:relative;height:34px}
+.bar{position:absolute;top:9px;height:16px;border-radius:3px;background:var(--bar)}
+.bar.c{background:var(--coral)}
+.bar.r{background:repeating-linear-gradient(135deg,var(--bar) 0 6px,transparent 6px 10px)}
+.gate{position:absolute;top:10px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:var(--ink);border:2px solid var(--bg)}
+.gate.c{background:var(--coral)}
+.gl{position:absolute;top:7px;font-size:12px;font-weight:600;white-space:nowrap;padding-left:12px}
+.gl.left{transform:translateX(-100%);padding:0 12px 0 0}
+.overlay{position:absolute;top:0;bottom:0;left:290px;right:0;pointer-events:none}
+.xmas{position:absolute;top:0;bottom:0;background:var(--band)}
+.xmas span{position:absolute;top:44px;left:6px;font-size:12px;color:var(--muted)}
+.today,.launch{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--ink)}
+.launch{border-left-color:var(--coral)}
+.today span,.launch span{position:absolute;bottom:0;left:4px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--bg);padding:0 3px}
+.launch span{left:auto;right:4px;color:var(--coralInk)}
+.track,.scale{z-index:1}
+.gates{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:8px}
+.g{background:var(--card);border-radius:6px;padding:14px 16px}
+.g .d{font-weight:800;font-size:15px}
+.g .d.c{color:var(--coralInk)}
+.g .t{font-weight:600;margin:2px 0 4px}
+.g p{font-size:14px;color:var(--muted);margin:0}
+.path{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.path li{background:var(--coral);color:#101A33;font-weight:600;font-size:14px;padding:6px 12px;border-radius:3px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 48px}
+ul.r{margin:0;padding-left:18px}ul.r li{margin-bottom:8px;max-width:62ch}
+.small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Kontor can launch on 31 March 2027 if Play Billing is done by 29 January</h1>
+<p class="lead">Roll-out plan as of 17.12.2026. The critical path, in coral, runs from the billing work through the external beta and Google's closed test to the store review. It leaves one week of buffer before launch.</p>
+<div class="figs">
+<div><b>15</b><span>weeks to launch</span></div>
+<div><b class="c">1 week</b><span>buffer on the critical path</span></div>
+<div><b>29.01.</b><span>feature freeze</span></div>
+<div><b>01.03.</b><span>closed test starts</span></div>
+</div>
+</div>
+</header>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<div class="key">
+<span><i class="sw" style="background:var(--coral)"></i>critical path</span>
+<span><i class="sw" style="background:var(--bar)"></i>other work</span>
+<span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--bar) 0 6px,transparent 6px 10px)"></i>ongoing or risk only</span>
+<span><i class="dia" style="background:var(--coral)"></i>gate on the critical path</span>
+<span><i class="dia" style="background:var(--ink)"></i>other gate</span>
+</div>
+<div class="scroll">
+<div class="gantt" id="gantt">
+<div class="overlay" id="ov"></div>
+<div class="head"><div class="lab">Calendar week</div><div class="scale" id="scale"></div></div>
+<div id="rows"></div>
+</div>
+</div>
+<p class="small" style="margin-top:12px">Dates for Google's checks are planning values: identity check about 3 working days, D-U-N-S up to 30 days, production review up to about a week. Scroll sideways on a narrow screen.</p>
+</div>
+</section>
+
+<section class="band" style="background:var(--band)">
+<div class="wrap">
+<h2>Eight gates decide whether the date holds</h2>
+<div class="gates" id="gates"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap cols">
+<div>
+<h2>Every week of delay on this chain moves the launch</h2>
+<ol class="path">
+<li>Sprint 17.–20.12.</li><li>Play Billing and v1.0 features</li><li>Feature freeze 29.01.</li><li>Beta 01.–21.02.</li><li>Fixes, release candidate 26.02.</li><li>Closed test 01.–15.03.</li><li>Production review</li><li>Launch 31.03.</li>
+</ol>
+<p style="margin-top:16px">Whatever the sprint doesn't finish by 20.12. lands in January, when the main session works alone. Every week the January work or the beta fixes slip moves the closed test and the launch by the same week. After the store review, one week is left before 31.03.</p>
+</div>
+<div>
+<h2>Where it can slip</h2>
+<ul class="r">
+<li><b>Billing without internet permission doesn't work.</b> Then the app keeps internet access for Google's component, and the privacy texts and data safety form change. Test it in the first week of January.</li>
+<li><b>The beta finds more than three weeks of fixes.</b> The release candidate, closed test and launch move with it.</li>
+<li><b>The lawyer needs longer than mid-February.</b> The final texts must be in the release candidate on 26.02.</li>
+<li><b>The D-U-N-S number is late.</b> No effect on the date: the personal account carries on and the switch comes later.</li>
+<li><b>Trademark "Kontor".</b> Shown as a risk only; the name stays unless something blocks it at launch.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer class="band" style="padding-top:0">
+<div class="wrap"><p class="small">Not in v1.0: Zeiten &amp; Projekte (hidden by a switch, request Z7). Sources: the project's decisions log and README, and the decisions of 17.12.2026.</p></div>
+</footer>
+
+<script>
+{
+const S=Date.UTC(2026,11,14),E=Date.UTC(2027,3,5),SPAN=E-S;
+const d=s=>{const[a,b,c]=s.split('.').map(Number);return Date.UTC(c,b-1,a)};
+const pc=t=>((t-S)/SPAN*100).toFixed(3)+'%';
+const lanes=[
+['App (main development)',[
+['Testing with Steven, Florian and others','14.12.2026','29.01.2027','r'],
+['Parallel sprint: billing base, packages, styles, onboarding','17.12.2026','21.12.2026','c'],
+['Decide 5 styles, packages at launch, first-start order','18.12.2026',null],
+['Finish and integrate: packages, styles, setup, walkthrough, training','04.01.2027','29.01.2027','c'],
+['Play Billing: finish, test with license testers','04.01.2027','29.01.2027','c'],
+['Test billing without internet permission','04.01.2027','09.01.2027'],
+['Switch to release key, move testers','25.01.2027','30.01.2027'],
+['Feature freeze','29.01.2027',null,'c'],
+['Fixes from the beta','08.02.2027','26.02.2027','c'],
+['Release candidate','26.02.2027',null,'c'],
+['Fixes after launch','31.03.2027','05.04.2027','r']]],
+['Testing',[
+['External beta, at least 20 testers','01.02.2027','22.02.2027','c'],
+['Google closed test, 12+ testers, 14 days','01.03.2027','15.03.2027','c']]],
+['Google Play',[
+['Personal account, identity and device check','18.12.2026','15.01.2027'],
+['Account verified','15.01.2027',null],
+['D-U-N-S number, up to 30 days','18.12.2026','29.01.2027'],
+['Switch to organisation account','01.02.2027','13.02.2027'],
+['Payments profile, subscriptions, prices','15.02.2027','27.02.2027'],
+['Store listing, data safety, content rating','15.02.2027','27.02.2027'],
+['Production access: application and review','15.03.2027','23.03.2027','c'],
+['Go / no-go','26.03.2027',null,'c'],
+['Launch on Google Play','31.03.2027',null,'c']]],
+['Legal and tax',[
+['Trial, yearly and module prices decided','15.01.2027',null],
+['Tax questions with Jens, read-only rule','04.01.2027','30.01.2027'],
+['Lawyer: legal texts incl. subscriptions','18.01.2027','13.02.2027'],
+['Final legal texts in the app','15.02.2027','27.02.2027'],
+['Trademark check "Kontor"','04.01.2027','30.01.2027','r']]],
+['Website',[
+['Website: Nordlicht II page (decided 17.12.)','17.12.2026',null],
+['Impressum, Datenschutz, app privacy page live','18.01.2027','06.02.2027'],
+['Product and pricing pages','08.02.2027','13.03.2027']]],
+['Promotion',[
+['Social media: accounts and first posts','01.02.2027','31.03.2027'],
+['Multipliers: IHK, Handwerkskammer, associations, tax advisors','15.02.2027','31.03.2027'],
+['Material: flyer, screenshots, short video','01.03.2027','27.03.2027'],
+['Launch campaign','31.03.2027','05.04.2027']]]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const R=lanes.map(([name,items])=>'<div class="lane">'+esc(name)+'</div>'+items.map(([lab,a,b,k=''])=>{
+ const c=k==='c'?' c':'';
+ let mark;
+ if(b){mark='<div class="bar '+k+'" style="left:'+pc(d(a))+';width:'+pc(S+d(b)-d(a))+'" title="'+esc(a+' – '+b)+'"></div>'}
+ else{const x=d(a),left=(x-S)/SPAN>0.78;mark='<div class="gate'+c+'" style="left:'+pc(x)+'"></div><div class="gl'+(left?' left':'')+'" style="left:'+pc(x)+'">'+esc(a.slice(0,6))+'</div>'}
+ return '<div class="row"><div class="lab'+c+'">'+esc(lab)+'</div><div class="track">'+mark+'</div></div>'}).join('')).join('');
+document.getElementById('rows').innerHTML=R;
+const mons=[['Dec','14.12.2026'],['Jan 2027','01.01.2027'],['Feb','01.02.2027'],['Mar','01.03.2027'],['Apr','01.04.2027']];
+let sc=mons.map(([m,t])=>{const x=Math.max(d(t),S);return '<div class="mon" style="left:'+pc(x)+'">'+m+'</div>'}).join('');
+const kw=[51,52,53,1,2,3,4,5,6,7,8,9,10,11,12,13];
+for(let i=0;i<16;i++){sc+='<div class="wk" style="left:'+pc(S+(i+0.5)*7*864e5)+'">'+kw[i]+'</div>'}
+document.getElementById('scale').innerHTML=sc;
+const now=new Date(),T=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+let ov='<div class="xmas" style="left:'+pc(d('21.12.2026'))+';width:'+pc(S+d('04.01.2027')-d('21.12.2026'))+'"><span>Christmas</span></div>';
+if(T>=S&&T<E)ov+='<div class="today" style="left:'+pc(T)+'"><span>Today</span></div>';
+ov+='<div class="launch" style="left:'+pc(d('31.03.2027'))+'"><span>Launch 31.03.</span></div>';
+document.getElementById('ov').innerHTML=ov;
+const gates=[
+['15.01.','Account verified',"Google has checked your identity and a device; the app can be created in Play Console.",0],
+['15.01.','Prices decided','Base price set: 7,99 € a month (working basis since 17.12.). Still open: free trial, yearly price, module prices.',0],
+['29.01.','Feature freeze','Everything for v1.0 is built, including billing and the hidden Zeiten module; signed with the release key.',1],
+['01.02.','Beta starts','At least 20 external testers have the app, through Play\u2019s internal test track.',1],
+['26.02.','Release candidate','Beta fixes done, final legal texts in the app, store listing and subscriptions set up.',1],
+['01.03.','Closed test starts','At least 12 testers opted in; they must stay in for 14 days without a break.',1],
+['26.03.','Go / no-go','Production access granted, no open blocker from the closed test, website and campaign ready.',1],
+['31.03.','Launch','Kontor is live on Google Play; fixes after launch are planned in.',1]];
+document.getElementById('gates').innerHTML=gates.map(([dt,t,p,c])=>'<div class="g"><div class="d'+(c?' c':'')+'">'+esc(dt)+'</div><div class="t">'+esc(t)+'</div><p>'+esc(p)+'</p></div>').join('');
+}
+</script>
+</body>
+</html>

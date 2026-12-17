@@ -183,6 +183,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     val deductions = retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deductions") { mutableStateListOf<InvoiceLineItem>() }
     var deductionsCombined by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.deductionsCombined") { mutableStateOf(false) }
     var showFinalizeDialog by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showFinalizeDialog") { mutableStateOf(false) }
+    var freeLimitInfo by remember { mutableStateOf(false) } // 747: free version note (not retained: transient)
     var showDeleteDialog by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showDeleteDialog") { mutableStateOf(false) }
     var showProductPicker by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showProductPicker") { mutableStateOf(false) }
     var showQuickCustomer by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showQuickCustomer") { mutableStateOf(false) }
@@ -667,6 +668,10 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             app.database.customerDao().upsert(customer.copy(customerNumber = numberText.trim()))
                         }
                         val id = persistDraft()
+                        // 747 (module session, Claas 17.12.): free version – the draft stays saved; only finalising waits.
+                        if (id != null && customer != null && !de.chc.rechnung.domain.Kostenlos.rechnungMoeglich(app, customer.id)) {
+                            showFinalizeDialog = false; freeLimitInfo = true; return@finalizeRun
+                        }
                         if (id != null) {
                             // M3 (pre-launch audit): finalize() refuses when a § 14 Abs. 4 UStG
                             // mandatory field is missing - show that reason instead of a silent crash.
@@ -682,6 +687,14 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             dismissButton = { TextButton(onClick = { showFinalizeDialog = false }) { Text("Abbrechen") } }
         )
     }
+
+    // 747 (module session): calm note when the free version's invoices for this customer are used up.
+    if (freeLimitInfo) AlertDialog(
+        onDismissRequest = { freeLimitInfo = false },
+        title = { Text("Kostenloses Kontor") },
+        text = { Text(de.chc.rechnung.domain.Kostenlos.RECHNUNGEN_TEXT) },
+        confirmButton = { TextButton(onClick = { freeLimitInfo = false }) { Text("Zurück zur Rechnung") } }
+    )
 
     if (showQuickCustomer) {
         QuickCustomerDialog(

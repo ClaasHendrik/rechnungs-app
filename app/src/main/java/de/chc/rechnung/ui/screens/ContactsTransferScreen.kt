@@ -148,9 +148,13 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                     Button(
                         onClick = {
                             scope.launch {
-                                val chosen = current.filter { it.selected }
+                                // 747 (module session): free version – as many as are still free, the rest calmly explained.
+                                val all = current.filter { it.selected }
+                                val free = de.chc.rechnung.domain.Kostenlos.freieKunden(app)
+                                val chosen = all.take(free)
                                 withContext(Dispatchers.IO) { chosen.forEach { app.database.customerDao().upsert(VCard.toCustomer(it.contact)) } }
-                                message = "${chosen.size} Kunden übernommen."
+                                message = "${chosen.size} Kunden übernommen." + if (all.size > chosen.size)
+                                    " Weitere ${all.size - chosen.size} mit dem Kontor-Abo – kostenlos sind ${de.chc.rechnung.domain.Kostenlos.KUNDEN} Kunden." else ""
                                 rows = null
                             }
                         },

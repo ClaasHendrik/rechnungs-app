@@ -1,0 +1,287 @@
+package de.chc.rechnung.umstieg
+
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.Product
+import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.data.UnitEntity
+import de.chc.rechnung.data.UnitType
+import de.chc.rechnung.domain.Amounts
+import de.chc.rechnung.domain.ImportedInvoices
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlinx.coroutines.flow.first
+
+/**
+ * 747 (Umstieg level B): customers, articles & services and open old invoices taken over from an Excel/CSV list.
+ *
+ * Steps: [guess] the column mapping from the header row → the user checks it → [preview] lists every row with its
+ * problems → [apply] saves the rows the user kept. Nothing existing is ever changed: a row that matches an existing
+ * record is a duplicate and skipped unless the user explicitly asks for it as a new record.
+ * Old invoices go through [ImportedInvoices.create], the same path as entering them by hand.
+ */
+object TabellenImport {
+
+    enum class Art(val title: String, val plural: String) {
+        KUNDEN("Kunden", "Kunden"),
+        ARTIKEL("Artikel & Leistungen", "Artikel & Leistungen"),
+        RECHNUNGEN("Offene alte Rechnungen", "alte Rechnungen")
+    }
+
+    /** One thing the import needs; [aliases] are header words it recognises (lower case, without spaces/dots). */
+    data class Feld(val key: String, val label: String, val required: Boolean, val aliases: List<String>)
+
+    fun felder(art: Art): List<Feld> = when (art) {
+        Art.KUNDEN -> listOf(
+            Feld("name", "Name", true, listOf("name", "kunde", "kundenname", "firma", "firmenname", "nachname", "empfänger")),
+            Feld("number", "Kundennummer", false, listOf("kundennummer", "kundennr", "kdnr", "nummer", "nr")),
+            Feld("street", "Straße (gern mit Hausnummer)", false, listOf("straße", "strasse", "str", "adresse", "anschrift")),
+            Feld("house", "Hausnummer", false, listOf("hausnummer", "hausnr", "hnr")),
+            Feld("zip", "PLZ", false, listOf("plz", "postleitzahl")),
+            Feld("city", "Ort", false, listOf("ort", "stadt", "wohnort")),
+            Feld("email", "E-Mail", false, listOf("email", "e-mail", "mail")),
+            Feld("phone", "Telefon", false, listOf("telefon", "tel", "telefonnummer", "handy", "mobil")),
+            Feld("vat", "USt-IdNr.", false, listOf("ustidnr", "ust-idnr", "ustid", "umsatzsteuerid"))
+        )
+        Art.ARTIKEL -> listOf(
+            Feld("name", "Bezeichnung", true, listOf("bezeichnung", "artikel", "name", "leistung", "artikelname", "produkt")),
+            Feld("desc", "Beschreibung", false, listOf("beschreibung", "text", "details")),
+            Feld("unit", "Einheit", false, listOf("einheit", "me", "mengeneinheit")),
+            Feld("price", "Preis netto (€)", false, listOf("preis", "preisnetto", "nettopreis", "netto", "ep", "einzelpreis", "vk")),
+            Feld("tax", "MwSt.-Satz", false, listOf("mwst", "ust", "steuersatz", "mwstsatz", "steuer")),
+            Feld("group", "Warengruppe", false, listOf("warengruppe", "gruppe", "kategorie"))
+        )
+        Art.RECHNUNGEN -> listOf(
+            Feld("number", "Rechnungsnummer", false, listOf("rechnungsnummer", "rechnungsnr", "renr", "nummer", "nr", "belegnr")),
+            Feld("date", "Rechnungsdatum", true, listOf("datum", "rechnungsdatum", "redatum", "belegdatum")),
+            Feld("customer", "Kunde", true, listOf("kunde", "kundenname", "name", "empfänger", "firma")),
+            Feld("gross", "Betrag brutto (€)", true, listOf("brutto", "betrag", "bruttobetrag", "summe", "gesamt", "rechnungsbetrag", "betragbrutto")),
+            Feld("paid", "Bisher bezahlt (€)", false, listOf("bezahlt", "gezahlt", "zahlung", "bishergezahlt", "bisherbezahlt", "eingang")),
+            Feld("terms", "Zahlungsziel (Tage)", false, listOf("zahlungsziel", "ziel", "tage"))
+        )
+    }
+
+    private fun norm(s: String) = s.lowercase(Locale.GERMANY).replace(Regex("[\\s._:()€-]"), "")
+
+    /** Field key → column index, from the header row. Exact alias first, then "header starts with alias"; each column used once. */
+    fun guess(art: Art, header: List<String>): Map<String, Int?> {
+        val heads = header.map(::norm)
+        val used = mutableSetOf<Int>()
+        val result = linkedMapOf<String, Int?>()
+        for (pass in 0..1) for (f in felder(art)) {
+            if (result[f.key] != null) continue
+            val idx = heads.indices.firstOrNull { i ->
+                i !in used && f.aliases.any { a -> if (pass == 0) heads[i] == norm(a) else heads[i].startsWith(norm(a)) }
+            }
+            if (idx != null) { used += idx; result[f.key] = idx }
+        }
+        return felder(art).associate { it.key to result[it.key] }
+    }
+
+    // ---- German formats ----
+
+    fun parseAmount(text: String): Double? = Amounts.parse(text.replace("EUR", "", ignoreCase = true))
+
+    private val dateFormats = listOf("d.M.yyyy", "d.M.yy", "yyyy-M-d", "d/M/yyyy", "d-M-yyyy").map { DateTimeFormatter.ofPattern(it, Locale.GERMANY) }
+
+    /** "31.12.2026", "31.12.26", "2026-12-31", or an Excel day number (xlsx stores dates as numbers). */
+    fun parseDate(text: String): LocalDate? {
+        val t = text.trim().substringBefore(' ').substringBefore('T')
+        if (t.isEmpty()) return null
+        t.toDoubleOrNull()?.let { n -> return if (n in 20000.0..80000.0) LocalDate.of(1899, 12, 30).plusDays(n.toLong()) else null }
+        for (f in dateFormats) runCatching { return LocalDate.parse(t, f) }
+        return null
+    }
+
+    fun parseTax(text: String): TaxRateType? {
+        val t = norm(text).removeSuffix("%")
+        if (t.isEmpty()) return null
+        val n = t.replace(",", ".").toDoubleOrNull()?.let { if (it < 1.0) it * 100 else it }
+        return when (n) { 19.0 -> TaxRateType.STANDARD; 7.0 -> TaxRateType.REDUCED; 0.0 -> TaxRateType.ZERO; else -> null }
+    }
+
+    /** "Hauptstraße 5a" → ("Hauptstraße", "5a"); without a number the whole text is the street. */
+    fun splitStreet(text: String): Pair<String, String> {
+        val m = Regex("^(.*?\\D)\\s*(\\d+\\s*[a-zA-Z]?(\\s*[-/]\\s*\\d+\\s*[a-zA-Z]?)?)$").find(text.trim()) ?: return text.trim() to ""
+        return m.groupValues[1].trim().trimEnd(',') to m.groupValues[2].replace(" ", "")
+    }
+
+    // ---- preview ----
+
+    /** One row of the file as it would be taken over. [values] are cleaned; [problems] block the row; [notes] don't. */
+    data class Zeile(
+        val line: Int,
+        val title: String,
+        val detail: String,
+        val values: Map<String, String>,
+        val problems: List<String>,
+        val notes: List<String>,
+        val duplicateOf: String?
+    ) {
+        val importable get() = problems.isEmpty()
+    }
+
+    data class Vorschau(val art: Art, val rows: List<Zeile>)
+
+    suspend fun preview(app: RechnungApp, art: Art, table: Tabelle, mapping: Map<String, Int?>): Vorschau {
+        val db = app.database
+        val customers = db.customerDao().getAll()
+        val byName = customers.groupBy { key(it.name) }
+        val byNumber = customers.filter { !it.customerNumber.isNullOrBlank() }.associateBy { it.customerNumber!!.trim() }
+        val products = db.productDao().getAll().groupBy { key(it.name) }
+        val invoiceNumbers = db.invoiceDao().observeAll().first().mapNotNull { it.invoiceNumber }.toSet()
+        val seen = mutableSetOf<String>()
+        // 747 free version (Claas 17.12.): new customers only up to the free ones; imported invoices never count.
+        var freeCustomers = de.chc.rechnung.domain.Kostenlos.freieKunden(app)
+        val rows = table.rows.mapIndexed { i, r ->
+            val v = felder(art).associate { f -> f.key to table.cell(r, mapping[f.key]) }
+            val line = i + 2 // header is line 1
+            val problems = mutableListOf<String>()
+            val notes = mutableListOf<String>()
+            for (f in felder(art)) if (f.required && v[f.key].isNullOrBlank()) problems += "${f.label} fehlt"
+            when (art) {
+                Art.KUNDEN -> {
+                    val name = v.getValue("name")
+                    val number = v.getValue("number")
+                    val dup = byNumber[number]?.let { "Kundennummer $number gehört schon zu „${it.name}“" }
+                        ?: byName[key(name)]?.firstOrNull()?.let { "„${it.name}“ gibt es schon" }
+                        ?: if (!seen.add("c:" + key(name)) && name.isNotBlank()) "steht in der Datei schon weiter oben" else null
+                    if (v.getValue("street").isBlank() || v.getValue("zip").isBlank() || v.getValue("city").isBlank())
+                        notes += "Adresse unvollständig – wird als „Unvollständig“ gespeichert"
+                    if (dup == null && problems.isEmpty() && !de.chc.rechnung.domain.PracticeData.isTestCustomer(name)) {
+                        if (freeCustomers > 0) freeCustomers-- else problems += "nur mit dem Kontor-Abo (kostenlos: ${de.chc.rechnung.domain.Kostenlos.KUNDEN} Kunden)"
+                    }
+                    val (street, house) = streetAndHouse(v)
+                    Zeile(line, name, listOf("$street $house".trim(), "${v["zip"]} ${v["city"]}".trim()).filter { it.isNotBlank() }.joinToString(", "),
+                        v, problems, notes, dup)
+                }
+                Art.ARTIKEL -> {
+                    val name = v.getValue("name")
+                    val priceText = v.getValue("price")
+                    val price = if (priceText.isBlank()) 0.0 else parseAmount(priceText)
+                    if (price == null) problems += "Preis „$priceText“ nicht lesbar" else if (priceText.isBlank()) notes += "ohne Preis"
+                    val taxText = v.getValue("tax")
+                    if (taxText.isNotBlank() && parseTax(taxText) == null) problems += "MwSt.-Satz „$taxText“ nicht lesbar (19, 7 oder 0)"
+                    val dup = products[key(name)]?.firstOrNull()?.let { "„${it.name}“ gibt es schon" }
+                        ?: if (!seen.add("p:" + key(name)) && name.isNotBlank()) "steht in der Datei schon weiter oben" else null
+                    val unit = v.getValue("unit").ifBlank { "Stück" }
+                    Zeile(line, name, listOfNotNull(price?.takeIf { priceText.isNotBlank() }?.let { Amounts.euro(it) + " / " + unit }).joinToString(), v, problems, notes, dup)
+                }
+                Art.RECHNUNGEN -> {
+                    val date = v.getValue("date").let { if (it.isBlank()) null else parseDate(it) }
+                    if (v.getValue("date").isNotBlank() && date == null) problems += "Datum „${v["date"]}“ nicht lesbar"
+                    val gross = v.getValue("gross").let { if (it.isBlank()) null else parseAmount(it) }
+                    if (v.getValue("gross").isNotBlank() && (gross == null || gross <= 0)) problems += "Betrag „${v["gross"]}“ nicht lesbar"
+                    val paidText = v.getValue("paid")
+                    val paid = if (paidText.isBlank()) 0.0 else parseAmount(paidText)
+                    if (paid == null) problems += "Bezahlt „$paidText“ nicht lesbar"
+                    val termsText = v.getValue("terms")
+                    if (termsText.isNotBlank() && termsText.filter(Char::isDigit).toIntOrNull() == null) problems += "Zahlungsziel „$termsText“ nicht lesbar"
+                    val cname = v.getValue("customer")
+                    if (cname.isNotBlank() && byName[key(cname)] == null && byNumber[cname] == null && !seen.contains("n:" + key(cname))) {
+                        if (freeCustomers > 0 || de.chc.rechnung.domain.PracticeData.isTestCustomer(cname)) {
+                            if (!de.chc.rechnung.domain.PracticeData.isTestCustomer(cname)) freeCustomers--
+                            notes += "Kunde „$cname“ ist neu – wird als „Unvollständig“ angelegt"
+                            seen += "n:" + key(cname)
+                        } else problems += "Kunde „$cname“ ist neu – neue Kunden nur mit dem Kontor-Abo (kostenlos: ${de.chc.rechnung.domain.Kostenlos.KUNDEN})"
+                    } else if (cname.isNotBlank() && seen.contains("n:" + key(cname))) notes += "Kunde „$cname“ wird mit angelegt"
+                    if (gross != null && paid != null && paid >= gross) notes += "schon ganz bezahlt – kommt nicht in die offenen Posten"
+                    val number = v.getValue("number")
+                    val stored = "Alt " + number.ifBlank { date?.toString().orEmpty() }
+                    val dup = if (number.isNotBlank() && stored in invoiceNumbers) "„$stored“ ist schon übernommen"
+                        else if (number.isNotBlank() && !seen.add("i:$number")) "steht in der Datei schon weiter oben" else null
+                    Zeile(line, listOf(number.ifBlank { "ohne Nummer" }, cname).filter { it.isNotBlank() }.joinToString(" · "),
+                        listOfNotNull(date?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")), gross?.let { Amounts.euro(it) }).joinToString(" · "),
+                        v, problems, notes, dup)
+                }
+            }
+        }
+        return Vorschau(art, rows)
+    }
+
+    private fun key(s: String) = s.trim().lowercase(Locale.GERMANY).replace(Regex("\\s+"), " ")
+
+    private fun streetAndHouse(v: Map<String, String>): Pair<String, String> {
+        val street = v.getValue("street")
+        val house = v.getValue("house")
+        return if (house.isNotBlank()) street to house else splitStreet(street)
+    }
+
+    // ---- apply ----
+
+    data class Ergebnis(val created: Int, val skipped: Int, val newCustomers: Int)
+
+    /**
+     * Saves every importable row; duplicates only when their line is in [takeDuplicates] (then as a new record,
+     * never overwriting the existing one).
+     */
+    suspend fun apply(app: RechnungApp, vorschau: Vorschau, takeDuplicates: Set<Int>): Ergebnis {
+        val db = app.database
+        var created = 0
+        var skipped = 0
+        var newCustomers = 0
+        for (z in vorschau.rows) {
+            if (!z.importable || (z.duplicateOf != null && z.line !in takeDuplicates)) { skipped++; continue }
+            val v = z.values
+            when (vorschau.art) {
+                Art.KUNDEN -> {
+                    val (street, house) = streetAndHouse(v)
+                    val number = v.getValue("number").ifBlank { null }?.takeIf { db.customerDao().getByNumber(it) == null }
+                    val complete = street.isNotBlank() && v.getValue("zip").isNotBlank() && v.getValue("city").isNotBlank()
+                    db.customerDao().upsert(
+                        Customer(
+                            name = v.getValue("name"), customerNumber = number, street = street, houseNumber = house,
+                            postalCode = v.getValue("zip"), city = v.getValue("city"), email = v.getValue("email"),
+                            phone = v.getValue("phone"), vatId = v.getValue("vat"), isDraft = !complete
+                        )
+                    )
+                }
+                Art.ARTIKEL -> {
+                    val unit = unit(app, v.getValue("unit").ifBlank { "Stück" })
+                    db.productDao().upsert(
+                        Product(
+                            name = v.getValue("name"), description = v.getValue("desc"), unit = unit.label, unitId = unit.id,
+                            defaultUnitPriceNet = v.getValue("price").let { if (it.isBlank()) 0.0 else parseAmount(it) ?: 0.0 },
+                            defaultTaxRate = parseTax(v.getValue("tax")) ?: TaxRateType.STANDARD,
+                            catalogGroup = v.getValue("group")
+                        )
+                    )
+                }
+                Art.RECHNUNGEN -> {
+                    val cname = v.getValue("customer")
+                    val all = db.customerDao().getAll()
+                    val customer = all.firstOrNull { key(it.name) == key(cname) } ?: all.firstOrNull { it.customerNumber == cname.trim() }
+                    val customerId = customer?.id ?: db.customerDao().upsert(Customer(name = cname.trim(), isDraft = true)).also { newCustomers++ }
+                    val date = parseDate(v.getValue("date"))!!
+                    val gross = parseAmount(v.getValue("gross"))!!
+                    val paid = v.getValue("paid").let { if (it.isBlank()) 0.0 else parseAmount(it) ?: 0.0 }
+                    val state = when { paid <= 0.0 -> ImportedInvoices.PaidState.OPEN; paid >= gross -> ImportedInvoices.PaidState.PAID; else -> ImportedInvoices.PaidState.PARTIAL }
+                    ImportedInvoices.create(
+                        app, customerId, v.getValue("number"), date, gross,
+                        v.getValue("terms").filter(Char::isDigit).toIntOrNull() ?: 14, state, paid, date, null
+                    )
+                }
+            }
+            created++
+        }
+        return Ergebnis(created, skipped, newCustomers)
+    }
+
+    private suspend fun unit(app: RechnungApp, label: String): UnitEntity {
+        val dao = app.database.unitDao()
+        dao.findByLabel(label)?.let { return it }
+        val type = when (label) {
+            "Stunde", "Std.", "h", "Tag", "Monat" -> UnitType.TIME
+            "m³", "l", "Ster", "Raummeter", "Festmeter", "Schüttraummeter" -> UnitType.VOLUME
+            "kg", "t" -> UnitType.WEIGHT
+            "m", "km" -> UnitType.LENGTH
+            "m²" -> UnitType.AREA
+            "pauschal" -> UnitType.FLAT
+            else -> UnitType.COUNT
+        }
+        val sort = dao.nextSortOrder(type)
+        val id = dao.upsert(UnitEntity(label = label, type = type, isCustom = true, sortOrder = sort))
+        return UnitEntity(id = id, label = label, type = type, isCustom = true, sortOrder = sort)
+    }
+}

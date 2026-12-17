@@ -59,7 +59,7 @@ data class Project(
     /** Set when the project is closed („abgeschlossen“); closed projects move to the bottom of the list. */
     val closedAt: LocalDate? = null,
     val createdAt: Long = System.currentTimeMillis(),
-) {
+) : java.io.Serializable {
     val isClosed: Boolean get() = closedAt != null
     val siteLine: String get() = listOf(
         de.chc.rechnung.domain.Address.streetLine(siteStreet, siteHouseNumber),
@@ -106,7 +106,7 @@ data class TimeEntry(
     /** The invoice (draft or issued) this entry was billed on; null = not billed yet. */
     val invoiceId: Long? = null,
     val createdAt: Long = System.currentTimeMillis(),
-) {
+) : java.io.Serializable {
     val isBilled: Boolean get() = invoiceId != null
 }
 

@@ -2709,3 +2709,12 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
 - Not possible in Compose without touching every text: automatic capitals (`text-transform`); the styles use fonts and
   letter spacing instead. Figure fonts (Roboto Mono etc.) are not wired – the app has no separate figure style.
 - Kontor icon ≠ launcher icon (Claas, 17.12.): the launcher keeps the module mark; the Kontor icon is the suite mark.
+
+## 17.12.2026 — Free version instead of a time-limited trial (Claas, via module session Z)
+- No time trial. Kontor is free up to **3 customers and 3 invoices per customer** (9 in total); everything else
+  (offers, orders, articles & services, exports, backup) has no limit. The subscription (7,99 €/month) lifts both.
+- Counted generously (principle „generosity over strictness“): practice data (TEST …), drafts / „Zum Prüfen“,
+  imported old invoices and cancellations do not count. An ended subscription falls back to the free version –
+  nothing becomes read-only, nothing is hidden, typed input is never lost (finalising waits, the draft stays).
+- Code: `domain/Kostenlos.kt` (numbers in one place), `domain/Entitlement.kt` (states Kostenlos / Abo; debug
+  default „Abo“ until Play Billing is in). Supersedes the trial/active/ended states of mailbox #8, block 2.

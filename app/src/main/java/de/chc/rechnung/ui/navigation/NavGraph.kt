@@ -101,6 +101,8 @@ sealed class Screen(val route: String) {
     data object Zusatzbereiche : Screen("settings/modules")
     /** 745: "Umstieg auf Kontor" assistant (level A). */
     data object Umstieg : Screen("umstieg")
+    /** 747 (module session, block 1): Umstieg level B – import from Excel/CSV; art = KUNDEN, ARTIKEL or RECHNUNGEN. */
+    data object UmstiegImport : Screen("umstieg/import/{art}") { fun of(art: String) = "umstieg/import/$art" }
     /** 746: „Offene Posten“ under Geld (replaces the preset invoice filters „Offen“/„Überfällig“ and the entry „Mahnungen“). */
     data object OffenePosten : Screen("geld/offen")
     // Stream D (module session): first start, re-openable from Hilfe.

@@ -361,7 +361,7 @@ object PaketKatalog {
             Begriff("Trocknungsgrad", "Frisch: gerade geschlagen. Luftgetrocknet: lange im Freien gelagert. Kammergetrocknet: in der Trockenkammer getrocknet."),
             Begriff("Ofenfertig", "Auf Ofenlänge gesägt, gespalten und trocken genug zum Verfeuern.", needsCheck = "P1-10"),
             Begriff("Leistungsdatum", "Der Tag der Lieferung oder Abholung. Er gehört auf jede Rechnung."),
-            Begriff("Entwurf", "Eine Rechnung, die noch nicht abgeschlossen ist. Sie können sie ändern oder löschen."),
+            Begriff("Zum Prüfen", "Eine Rechnung ohne Nummer, die Sie angefangen oder Kontor vorbereitet hat. Sie können sie noch ändern oder löschen; erst „Abschließen“ gibt ihr die Rechnungsnummer."),
             Begriff("Kleinunternehmer", "Wer unter den Umsatzgrenzen des § 19 UStG bleibt, berechnet keine Umsatzsteuer.", needsCheck = "P1-6")
         ),
         checks = listOf(
