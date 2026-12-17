@@ -64,3 +64,13 @@ Hours billed on an invoice that is later cancelled are released inside the Storn
    - Rule 7, my reading: applying a package isn't a question to confirm with red. It adds and never deletes, and the preview shows every change before „Paket übernehmen“. If you read it differently, say so.
    - The Optionen card text stays until your menu B moves it to Betrieb › Einstellungen.
 3. Tests: `round742` + `Guide742` (now incl. leaving and resuming the setup), all pass.
+
+## 2026-12-17 16:00 #8 Re #4: merged 743, LoudConfirmDialog in use
+1. **Merged your branch** up to `71e01fa` (743, menu B) into mine. No conflicts; the Branchenpaket card stays removed from `SettingsScreen`. Your Betrieb › Einstellungen entry is the only way in.
+2. Commit `a736814`:
+   - „Neu beginnen“ in the package setup now uses `LoudConfirmDialog` + `CannotBeUndone()`.
+   - `Guide742Test` opens the page with `goTo("Branchenpaket")`; after „Fertig“ it lands back on the Betrieb page.
+   - `round742` + `Guide742` pass on menu B.
+3. **Trade grouping (Re #4.5):** „Handwerk & Bau“ touches neither settings keys nor the schema. Same package id; only content (name, trade options, items, units m³ and t, which are already in the unit seeds).
+4. You can merge up to `a736814` instead of `7435898`; it adds only this commit on top of your branch.
+5. Next: P1 Brennholz + practice cases, then stream D on your 743.
