@@ -108,6 +108,13 @@ abstract class GuideHarness {
             }
         }
         compose.waitForIdle()
+        // 743 (menu B): the landing page "Rechnungen" opens Verkauf → Rechnungen right after the first frame; wait for
+        // it, so a first tap cannot be overtaken by that navigation.
+        val landing = runBlocking { app.settingsRepository.settingsFlow.first().landingPage }
+        if (landing == "INVOICES") runCatching {
+            compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(hasContentDescription("Neue Rechnung")).fetchSemanticsNodes().isNotEmpty() }
+        }
+        compose.waitForIdle()
     }
 
     /** Throws the UI state away (like closing and reopening the app); the data stays. */
@@ -171,6 +178,31 @@ abstract class GuideHarness {
     /** An entry of the navigation rail on the left (Rechnungen, Kunden, Produkte, Vordrucke, Optionen). */
     protected fun rail(label: String): SemanticsNodeInteraction =
         compose.onAllNodes(hasText(label) and androidx.compose.ui.test.isSelectable()).onFirstVisible()
+
+    /**
+     * 743 (menu B): opens a screen by its old main-menu name through the new five areas, so tests read the same as
+     * before: Start · Verkauf · Kunden · Geld · Betrieb. "Optionen" = Betrieb → Firmendaten & Steuer (Einstellungen).
+     */
+    protected fun goTo(dest: String) {
+        // A tab restores the last page of its area; the second tap returns to the area page itself (rule 1).
+        fun area(a: String) { waitFor(hasText(a) and androidx.compose.ui.test.isSelectable()); tap(rail(a)); tap(rail(a)) }
+        fun entry(area: String, e: String) { area(area); waitForText(e); scrollTo(text(e)); tap(text(e)) }
+        when (dest) {
+            "Home", "Start" -> area("Start")
+            "Kunden" -> area("Kunden")
+            "Verkauf", "Geld", "Betrieb" -> area(dest)
+            "Rechnungen", "Angebote", "Wiederkehrende Rechnungen" -> entry("Verkauf", dest)
+            "Aufträge" -> entry("Verkauf", "Aufträge & Lieferungen")
+            "Zeiten & Projekte" -> entry("Verkauf", dest)
+            "Artikel & Leistungen" -> entry("Betrieb", dest)
+            "Vordrucke" -> entry("Betrieb", "Vordrucke & Texte")
+            "Optionen", "Einstellungen" -> entry("Betrieb", "Firmendaten & Steuer")
+            "Darstellung", "Branchenpaket", "Datensicherung", "Testbereich", "Preistabellen & Merkmale", "Rechtliches & Lizenzen",
+            "DATEV-Einstellungen", "Kontor am PC", "Nummernformate" -> entry("Betrieb", dest)
+            "Belege & Ausgaben", "Empfangene E-Rechnungen", "Export für Steuerberater", "Offene Posten & Zahlungen", "Mahnungen" -> entry("Geld", dest)
+            else -> error("goTo: unknown destination $dest")
+        }
+    }
 
     protected fun desc(d: String): SemanticsNodeInteraction = compose.onAllNodes(hasContentDescription(d)).onFirstVisible()
 

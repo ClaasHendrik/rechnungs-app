@@ -50,7 +50,9 @@ fun SettingsScreen(
     onOpenPakete: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
     onOpenTestArea: () -> Unit = {},
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    /** 743: 0 = "Betrieb" (Firmendaten & Steuer), 1 = "App" (Darstellung) – the entry it was opened from. */
+    initialTab: Int = 0
 ) {
     val app = rechnungApp()
     val context = LocalContext.current
@@ -72,7 +74,7 @@ fun SettingsScreen(
         }
         base = settings
     }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     var savedJustNow by retain { mutableStateOf(false) }
     var showPracticeDialog by retain { mutableStateOf(false) }
     val backupConfig = remember { de.chc.rechnung.domain.backup.BackupConfig(app) }
@@ -146,6 +148,30 @@ fun SettingsScreen(
             )
             Text("Gilt ab dem nächsten Öffnen der App.", style = MaterialTheme.typography.bodySmall)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            // 742 (Claas 17.12.): light/dark – follows Android by default, can be fixed per app.
+            Text("Darstellung", fontWeight = FontWeight.Bold)
+            val darkChoice by app.settingsRepository.uiChoice(de.chc.rechnung.ui.theme.DarkChoice.KEY, de.chc.rechnung.ui.theme.DarkChoice.SYSTEM)
+                .collectAsState(initial = de.chc.rechnung.ui.theme.DarkChoice.SYSTEM)
+            de.chc.rechnung.ui.components.ChoiceRow(
+                de.chc.rechnung.ui.theme.DarkChoice.all, darkChoice, { de.chc.rechnung.ui.theme.DarkChoice.label(it) },
+                { v -> scope.launch { app.settingsRepository.setUiChoice(de.chc.rechnung.ui.theme.DarkChoice.KEY, v) } },
+                maxPerRow = 3
+            )
+            // 742 (S1): style choice – shown once there is more than Nordlicht II to choose from.
+            if (de.chc.rechnung.ui.theme.AppStyles.all.size > 1) {
+                val styleChoice by app.settingsRepository.uiChoice(de.chc.rechnung.ui.theme.StyleChoice.KEY, de.chc.rechnung.ui.theme.StyleChoice.DEFAULT)
+                    .collectAsState(initial = de.chc.rechnung.ui.theme.StyleChoice.DEFAULT)
+                SelectField(
+                    label = "Stil der App",
+                    options = de.chc.rechnung.ui.theme.AppStyles.all.map { it.id },
+                    selected = de.chc.rechnung.ui.theme.AppStyles.byId(styleChoice).id,
+                    optionLabel = { id -> de.chc.rechnung.ui.theme.AppStyles.byId(id).let { "${it.name} – ${it.description}" } },
+                    onSelect = { v -> scope.launch { app.settingsRepository.setUiChoice(de.chc.rechnung.ui.theme.StyleChoice.KEY, v) } },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text("Ändert nur Farben, Ecken und Überschriften. Rechnungen und andere PDFs bleiben unverändert.", style = MaterialTheme.typography.bodySmall)
+            }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             // 0.8.2 (Claas): legibility before style guide — optional hyperlegible font.
             Text("Schrift", fontWeight = FontWeight.Bold)
             val fontChoice by app.settingsRepository.uiChoice(de.chc.rechnung.ui.theme.FontChoice.KEY, de.chc.rechnung.ui.theme.FontChoice.STANDARD)
@@ -164,54 +190,17 @@ fun SettingsScreen(
                     "Rechnungen und andere PDFs bleiben unverändert.",
                 style = MaterialTheme.typography.bodySmall
             )
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text("Daten", fontWeight = FontWeight.Bold)
-            val backupLine = when {
-                backupConfig.lastError != null -> "⚠ " + backupConfig.lastError
-                backupConfig.targetKind == null -> "⚠ Kein Backup-Ziel – Daten nur auf diesem Gerät"
-                backupConfig.lastSuccessAt > 0 -> "Letzte Sicherung: " + java.time.Instant.ofEpochMilli(backupConfig.lastSuccessAt)
-                    .atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
-                else -> "Täglich automatisch, Wiederherstellen"
-            }
-            // 742 (stream B, module session): industry package.
-            NavCard("Branchenpaket", "Texte, Warengruppen, typische Artikel und Einstellungen für Ihre Branche", onOpenPakete)
-            NavCard("Datensicherung", backupLine, onOpenBackup)
-            NavCard("Kontakte exportieren / importieren", "vCard für Google, Outlook, Apple – ohne Rechnungsdaten", onOpenContacts)
-            NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)
-            NavCard("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge für den Steuerberater", onOpenBelege)
-            if (de.chc.rechnung.Modules.zeiten) NavCard("Zeiten & Projekte", "Arbeitszeiten je Projekt oder Baustelle erfassen und abrechnen", onOpenZeiten)
-            NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP, auf Wunsch DATEV", onOpenTaxExport)
-            NavCard("PC", "Alle Daten und fertigen Dokumente als Datei für Kontor am PC", onOpenPc)
-            NavCard("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", onOpenDatev)
-            NavCard("Rechtliches & Über die App", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", onOpenLegal)
+            // 743 (menu B): Branchenpaket, Datensicherung, Belege, E-Rechnungen, Export, PC, DATEV, Rechtliches and the
+            // test area moved to their areas (Betrieb, Geld, Kunden) – one place for each function (docs/ui-rules.md).
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             PracticeDataCard(onClick = { showPracticeDialog = true })
-            // 0.9.5 (Claas): test area – the very last entry, so removing it for the release changes nothing else.
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            val testCfg by remember { de.chc.rechnung.domain.testing.TestMode.flow(app.settingsRepository) }.collectAsState(initial = de.chc.rechnung.domain.testing.TestMode.OFF)
-            TextButton(onClick = onOpenTestArea, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "Testbereich (für Tester)" + if (testCfg.enabled) " · an" else "",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
           }
         } else {
           Column(
             Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
           ) {
-            de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth().clickable(onClick = onOpenBasisdaten)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Preistabellen, Merkmale & Vordrucke", fontWeight = FontWeight.Bold)
-                        Text("Preistabellen anlegen, Merkmale (z. B. Sorte, Größe) pflegen, Papiervordrucke einrichten", style = MaterialTheme.typography.bodySmall)
-                    }
-                    Icon(Icons.Filled.ChevronRight, contentDescription = null)
-                }
-            }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
+            // 743 (menu B): "Preistabellen, Merkmale & Vordrucke" moved to Betrieb → Was ich verkaufe.
             de.chc.rechnung.ui.checks.ChecklistCard(checkState, checks, "die Firmendaten", onOverride = { saveSettings(force = true) })
             Text("Firmendaten (erscheinen auf jeder Rechnung)", fontWeight = FontWeight.Bold)
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_COMPANY_DATA)

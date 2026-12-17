@@ -28,7 +28,7 @@ class GuideT04Test : GuideHarness() {
         runBlocking { GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA) }
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
-        shot("T04_01_rechnungen", 1, rail("Rechnungen"))
+        shot("T04_01_rechnungen", 1, rail("Verkauf"))
         shot("T04_02_plus", 2, desc("Neue Rechnung"))
         tap(desc("Neue Rechnung"))
 

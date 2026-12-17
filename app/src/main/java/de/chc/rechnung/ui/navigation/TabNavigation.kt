@@ -45,10 +45,17 @@ object TabNavigation {
         switchTo(nav, route)
     }
 
-    /** Opens [route] inside the tab [tabRoute] (used from Home), keeping whatever that tab already holds. */
-    fun openInTab(nav: NavHostController, tabRoute: String, route: String) {
+    /**
+     * Opens [routes] inside the area [tabRoute] (used from Start and across areas), keeping whatever that area
+     * already holds. 743 (menu B): several routes form a path, e.g. Verkauf → Rechnungen → editor, so "back" from
+     * the editor lands on the list, not on the area page. Routes already on the stack are not opened twice.
+     */
+    fun openInTab(nav: NavHostController, tabRoute: String, vararg routes: String) {
         if (!isInStack(nav, tabRoute)) switchTo(nav, tabRoute)
-        nav.navigate(route)
+        routes.forEachIndexed { i, r ->
+            val last = i == routes.lastIndex
+            if (last || !isInStack(nav, r)) nav.navigate(r)
+        }
     }
 
     private fun switchTo(nav: NavHostController, route: String) {

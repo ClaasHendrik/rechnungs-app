@@ -35,12 +35,12 @@ abstract class StyleWalk : GuideHarness() {
         startApp()
         waitForText("To Do")
         shot("${prefix}_01_home")
-        tap(rail("Rechnungen"))
+        goTo("Rechnungen")
         waitFor(hasText("-001", substring = true) and hasClickAction())
         tap(compose.onAllNodes(hasText("-001", substring = true) and hasClickAction())[0])
         waitForText("Zahlungserinnerung & Mahnung")
         shot("${prefix}_02_rechnung")
-        tap(rail("Optionen")); waitForText("Betrieb")
+        goTo("Optionen"); waitForText("Betrieb")
         shot("${prefix}_03_optionen")
     }
 }

@@ -28,8 +28,7 @@ abstract class Guide736Base : GuideHarness() {
     private fun n(name: String) = if (phone) "phone__$name" else name
 
     private fun openOptions() {
-        if (phone) { waitFor(hasText("Mehr") and isSelectable()); tap(rail("Mehr")); tap(text("Optionen")) }
-        else tap(rail("Optionen"))
+        goTo("Optionen")
         waitForText("Betrieb")
     }
 

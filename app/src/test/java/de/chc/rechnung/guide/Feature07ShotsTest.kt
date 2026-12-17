@@ -28,7 +28,7 @@ class Feature07PriceMatrixShotTest : GuideHarness() {
         seedBase()
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
-        tap(rail("Artikel & Leistungen"))
+        goTo("Artikel & Leistungen")
         waitForText("Preistabellen")
         shot("F07_01_preismatrix")
     }
@@ -44,7 +44,7 @@ class Feature07UnitPickerShotTest : GuideHarness() {
         seedBase()
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
-        tap(rail("Artikel & Leistungen"))
+        goTo("Artikel & Leistungen")
         waitForText("Preistabellen")
         tap(desc("Neuen Artikel anlegen"))
         waitForText("Einheit")

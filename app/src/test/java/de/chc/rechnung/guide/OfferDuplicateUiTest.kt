@@ -32,7 +32,7 @@ class OfferDuplicateUiTest : GuideHarness() {
         }
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
-        tap(rail("Angebote"))
+        goTo("Angebote")
         waitFor(hasText("TEST Maria Beispiel", substring = true) and hasClickAction())
         tap(compose.onAllNodes(hasText("TEST Maria Beispiel", substring = true) and hasClickAction())[0])
 

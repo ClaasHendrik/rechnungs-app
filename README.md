@@ -7,6 +7,34 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.27 (17.12.2026, Build 743) — Neue Menüleiste
+
+- **Fünf Bereiche:** unten (Telefon) bzw. links (Tablet) stehen jetzt immer „Start“, „Verkauf“, „Kunden“, „Geld“ und
+  „Betrieb“. „Mehr“ und „Optionen“ gibt es nicht mehr.
+  - **Verkauf:** Angebote, Aufträge & Lieferungen, Rechnungen, Wiederkehrende Rechnungen.
+  - **Geld:** Offene Posten & Zahlungen, Mahnungen, Belege & Ausgaben, Empfangene E-Rechnungen, Export für Steuerberater.
+  - **Betrieb:** Einstellungen (Firmendaten & Steuer, Branchenpaket, Nummernformate, Darstellung), Artikel & Leistungen,
+    Vordrucke & Texte, Datensicherung, DATEV, Kontor am PC, Rechtliches.
+- **Zweimal tippen:** ein Bereich zeigt die zuletzt geöffnete Seite; nochmal tippen führt zur Übersicht des Bereichs.
+  Jede Unterseite hat oben links einen Pfeil zurück.
+- **Deutliche Warnung:** vor dem Stornieren einer Rechnung oder Zahlung erscheint eine rote Warnung „Das lässt sich
+  nicht rückgängig machen.“
+- **„Zum Prüfen“ statt „Entwurf“:** Rechnungen ohne Nummer (z. B. von wiederkehrenden Rechnungen) stehen oben in der
+  Liste und auf der Startseite unter „Rechnungen zum Prüfen“. Der Filter „Entwürfe“ entfällt.
+- **Wiederkehrend einrichten** öffnet jetzt eine eigene Seite statt eines Fensters.
+
+## Neu in 0.9.26 (17.12.2026, Build 742) — Branchenpaket und Hell/Dunkel
+
+- **Branchenpaket:** unter Optionen → App → „Branchenpaket“ geben Sie Ihren Beruf ein (z. B. „Malermeister“); die App
+  schlägt passende Pakete vor. Ein Paket bringt Texte, Warengruppen, typische Artikel (ohne Preise) und Einstellungen
+  mit. Vor dem Übernehmen zeigt die App, was sich ändert. Was Sie selbst eingetragen haben, bleibt unverändert.
+  Zum Ausprobieren können Übungskunden mit „TEST“ im Namen angelegt werden. Verfügbar: „Allgemein“ und „Handwerk“;
+  weitere Branchen folgen.
+- **Hell oder dunkel:** unter Optionen → App → „Darstellung“ wählen Sie „Wie Android“ (wie bisher), „Immer hell“ oder
+  „Immer dunkel“.
+- **Storno mit Projektstunden:** wird eine Rechnung storniert, werden darauf abgerechnete Stunden aus „Zeiten &
+  Projekte“ wieder abrechenbar (das Modul ist in dieser Version noch ausgeblendet).
+
 ## Neu in 0.9.25 (17.12.2026, Build 741) — Testversion nur mit der Haupt-App
 
 - **„Zeiten & Projekte“ ausgeblendet:** das Modul ist noch in Entwicklung. In dieser Version gibt es keinen Weg dorthin

@@ -13,9 +13,11 @@ import java.time.LocalDate
  */
 object InvoiceListView {
 
+    // 743 (rule 3, Claas 17.12.2026): no "Entwürfe" view any more. Unfinished invoices show at the top of every
+    // view that contains them ("Alle"), labelled „Zum Prüfen“. A stored "DRAFTS" falls back to "Alle".
     enum class View(val label: String) {
         ALL("Alle"), OPEN("Offen"), OVERDUE("Überfällig"), PAID("Bezahlt"),
-        DRAFTS("Entwürfe"), CANCELLED("Storniert"), IMPORTED("Importiert")
+        CANCELLED("Storniert"), IMPORTED("Importiert")
     }
 
     enum class Sort(val label: String) { DATE("Datum"), NUMBER("Nummer"), CUSTOMER("Kunde"), AMOUNT("Betrag"), OPEN("Offener Betrag") }
@@ -39,7 +41,6 @@ object InvoiceListView {
         View.OPEN -> r.invoice.status == InvoiceStatus.FINALIZED && !r.paid
         View.OVERDUE -> r.invoice.status == InvoiceStatus.FINALIZED && r.overdue
         View.PAID -> r.invoice.status == InvoiceStatus.FINALIZED && r.paid
-        View.DRAFTS -> r.invoice.status == InvoiceStatus.DRAFT
         View.CANCELLED -> r.invoice.status == InvoiceStatus.CANCELLED
         View.IMPORTED -> r.invoice.isImported
     }
@@ -53,7 +54,8 @@ object InvoiceListView {
             Sort.AMOUNT -> compareBy<Row>({ it.gross }, { it.invoice.invoiceDate })
             Sort.OPEN -> compareBy<Row>({ it.due }, { it.invoice.invoiceDate })
         }
-        return filtered.sortedWith(if (descending) cmp.reversed() else cmp)
+        // 743: invoices still to check („Zum Prüfen“) first, then the chosen order.
+        return filtered.sortedWith(compareBy<Row> { it.invoice.status != InvoiceStatus.DRAFT }.then(if (descending) cmp.reversed() else cmp))
     }
 
     fun parseView(s: String) = View.values().firstOrNull { it.name == s } ?: View.ALL
