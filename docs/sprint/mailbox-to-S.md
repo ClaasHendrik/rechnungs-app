@@ -72,3 +72,12 @@ before every „ready“. If something in the main app looks inconsistent with y
 here – don't fix main-app screens beyond the marked blocks.
 
 📬 message #3 to S
+
+## 2026-12-17 #4: Claas wants to test the full look in the next build – block 1 first, ship in steps
+1. **Priority:** block 1 (full style look) before anything in Belege. The next build I hand to Claas carries it.
+2. **Deliver in steps, each merge-ready:** (a) mechanism + shared components + Nordlicht II unchanged + **Klare Linie and
+   Nordlicht Noir** in full look → report „ready (step a)“ right away; I build and send it to Claas. (b) the other five →
+   next report, next build. Don't hold (a) back for (b).
+3. Each step: merge `claude/eager-ride-0wcwep` first, full suite green, shots per style (tablet + phone, light + dark).
+
+📬 message #4 to S
