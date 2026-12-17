@@ -1,6 +1,8 @@
 package de.chc.rechnung.ui.components
 
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,17 +39,30 @@ fun TopAppBar(
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val density = LocalDensity.current
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        // 741: 340 → 480 dp – on a 360 dp phone a title plus "Drucken" plus two icons wrapped the title mid-word.
-        val compact = maxWidth < 480.dp * density.fontScale
-        val titleDensity = Density(density.density, minOf(density.fontScale, TITLE_MAX_FONT_SCALE))
-        CompositionLocalProvider(LocalTopBarCompact provides compact) {
-            androidx.compose.material3.TopAppBar(
-                title = { CompositionLocalProvider(LocalDensity provides titleDensity) { title() } },
-                navigationIcon = navigationIcon,
-                actions = actions
-            )
-        }
+    val titleDensity = Density(density.density, minOf(density.fontScale, TITLE_MAX_FONT_SCALE))
+    // 745 (Galaxy A13 report): a fixed width threshold alone let labelled actions overflow on phones slightly wider
+    // than it – Material then lays the actions over the back arrow and squeezes the title to nothing. So the bar
+    // measures its actions with words first and switches to icons whenever they don't leave room for arrow + title.
+    SubcomposeLayout(modifier.fillMaxWidth()) { constraints ->
+        val maxW = constraints.maxWidth
+        val byWidth = maxW < (480.dp * density.fontScale).roundToPx()
+        val wideActions = if (byWidth) Int.MAX_VALUE else subcompose("probe") {
+            CompositionLocalProvider(LocalTopBarCompact provides false) { Row(content = actions) }
+        }.maxOfOrNull { it.measure(Constraints()).width } ?: 0
+        // Room the bar needs besides the actions: navigation icon with its padding, plus a title of a few words.
+        val reserve = (64.dp + 140.dp * minOf(density.fontScale, TITLE_MAX_FONT_SCALE)).roundToPx()
+        val compact = byWidth || wideActions + reserve > maxW
+        val bar = subcompose("bar") {
+            CompositionLocalProvider(LocalTopBarCompact provides compact) {
+                androidx.compose.material3.TopAppBar(
+                    title = { CompositionLocalProvider(LocalDensity provides titleDensity) { title() } },
+                    navigationIcon = navigationIcon,
+                    actions = actions
+                )
+            }
+        }.map { it.measure(constraints.copy(minWidth = maxW)) }
+        val h = bar.maxOfOrNull { it.height } ?: 0
+        layout(maxW, h) { bar.forEach { it.placeRelative(0, 0) } }
     }
 }
 

@@ -2558,3 +2558,11 @@ Claas: "Go as proposed" (Umstieg levels A–D; Belege & Ausgaben as a switchable
   mapping, preview, undo); 747 = level C (text from digital PDFs via PDFBox, suggestions only). Also pending: „Neuer
   Kunde“ as a page, settings split, glossary sweep, R8 build.
 - Merged Z `e06efb7` (practice cases per package) and S `5c812ec` (style comparison sheet, website font; no app code).
+
+### 17.12.2026 – Title bar: actions measured, not guessed (Claas, Galaxy A13 screenshot of 743)
+On a phone slightly wider than the fixed 480 dp threshold, labelled title-bar actions („Wiederkehrende Rechnungen“, „Alte
+importieren“) stayed in word form; Material's TopAppBar then laid them over the back arrow and squeezed the title to
+zero width (all styles). `ui/components/AppTopBar.kt` now measures the actions with words first (SubcomposeLayout) and
+switches to icons (words as content description, long-press label unchanged) whenever they would leave less than
+navigation icon + ~140 dp for the title. The 480 dp rule stays as a lower bound. Test `guide/TopBarFitTest` (500 dp
+phone) fails on the old bar ("title has no room") and passes now.
