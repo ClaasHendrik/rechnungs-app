@@ -76,10 +76,10 @@ object PaketKatalog {
         questions = listOf(
             kuQuestion,
             SetupFrage(GEWERK, "Welches Gewerk?", listOf(
-                SetupFrage.Option("elektro", "Elektro"), SetupFrage.Option("maler", "Maler & Lackierer"),
-                SetupFrage.Option("shk", "Sanitär / Heizung"), SetupFrage.Option("tischler", "Tischler"),
+                SetupFrage.Option("elektro", "Elektro"), SetupFrage.Option("shk", "Sanitär / Heizung"),
+                SetupFrage.Option("maler", "Maler & Lackierer"), SetupFrage.Option("tischler", "Tischler / Schreiner"),
                 SetupFrage.Option("fliesen", "Fliesen"), SetupFrage.Option("anderes", "Anderes Gewerk")
-            ), default = "anderes", help = "Für Elektro und Maler legt das Paket typische Artikel an. Für die anderen Gewerke folgen die Listen mit einem Update."),
+            ), default = "anderes", help = "Für Elektro, Sanitär/Heizung, Maler und Tischler legt das Paket typische Artikel an. Für Fliesen und andere Gewerke folgen die Listen mit einem Update."),
             SetupFrage(SUB, "Arbeiten Sie als Subunternehmer für andere Baufirmen?", listOf(
                 SetupFrage.Option("nein", "Nein"), SetupFrage.Option("ja", "Ja")
             ), default = "nein", help = "Dann schuldet oft der Auftraggeber die Umsatzsteuer (§ 13b UStG). Den Steuersatz „Reverse Charge“ wählen Sie je Rechnung.",
@@ -118,6 +118,28 @@ object PaketKatalog {
             PaketArtikel("Leuchte montieren", "Stück", "Elektroinstallation", showIf = gewerk("elektro")),
             PaketArtikel("E-Check / Prüfung nach DGUV V3", "pauschal", "Elektroinstallation", showIf = gewerk("elektro")),
             PaketArtikel("Photovoltaik-Anlage", "pauschal", "Elektroinstallation", showIf = gewerk("elektro"), needsCheck = "P2-7"),
+            // Sanitär / Heizung – priority-one trade (Claas 17.12.); draft list, to be reviewed by someone from the trade.
+            PaketArtikel("Wartung Gasheizung", "pauschal", "Sanitär & Heizung", showIf = gewerk("shk")),
+            PaketArtikel("Wartung Ölheizung", "pauschal", "Sanitär & Heizung", showIf = gewerk("shk")),
+            PaketArtikel("Hydraulischer Abgleich", "pauschal", "Sanitär & Heizung", showIf = gewerk("shk")),
+            PaketArtikel("Heizkörper montieren", "Stück", "Sanitär & Heizung", showIf = gewerk("shk")),
+            PaketArtikel("Thermostatkopf / Heizkörperventil tauschen", "Stück", "Sanitär & Heizung", showIf = gewerk("shk")),
+            PaketArtikel("Rohrleitung verlegen", "m", "Sanitär & Heizung", showIf = gewerk("shk")),
+            PaketArtikel("WC montieren", "Stück", "Sanitär & Heizung", showIf = gewerk("shk")),
+            PaketArtikel("Waschtisch montieren", "Stück", "Sanitär & Heizung", showIf = gewerk("shk")),
+            PaketArtikel("Armatur montieren", "Stück", "Sanitär & Heizung", showIf = gewerk("shk")),
+            PaketArtikel("Verstopfung beseitigen", "pauschal", "Sanitär & Heizung", showIf = gewerk("shk")),
+            PaketArtikel("Notdienstpauschale", "pauschal", "Sanitär & Heizung", showIf = gewerk("shk")),
+            // Tischler / Schreiner – priority-one trade (Claas 17.12.); draft list, to be reviewed by someone from the trade.
+            PaketArtikel("Innentür einbauen", "Stück", "Tischlerarbeiten", showIf = gewerk("tischler")),
+            PaketArtikel("Türzarge einbauen", "Stück", "Tischlerarbeiten", showIf = gewerk("tischler")),
+            PaketArtikel("Fenster einstellen", "Stück", "Tischlerarbeiten", showIf = gewerk("tischler")),
+            PaketArtikel("Schloss / Beschlag tauschen", "Stück", "Tischlerarbeiten", showIf = gewerk("tischler")),
+            PaketArtikel("Arbeitsplatte zuschneiden und montieren", "m", "Tischlerarbeiten", showIf = gewerk("tischler")),
+            PaketArtikel("Sockelleiste montieren", "m", "Tischlerarbeiten", showIf = gewerk("tischler")),
+            PaketArtikel("Dielen / Parkett verlegen", "m²", "Tischlerarbeiten", showIf = gewerk("tischler")),
+            PaketArtikel("Einbauschrank nach Maß", "pauschal", "Tischlerarbeiten", showIf = gewerk("tischler")),
+            PaketArtikel("Möbel nach Maß", "pauschal", "Tischlerarbeiten", showIf = gewerk("tischler")),
             // Maler & Lackierer
             PaketArtikel("Wand streichen", "m²", "Malerarbeiten", practicePrice = 9.5, showIf = gewerk("maler")),
             PaketArtikel("Decke streichen", "m²", "Malerarbeiten", practicePrice = 11.0, showIf = gewerk("maler")),
@@ -166,7 +188,7 @@ object PaketKatalog {
         limits = listOf(
             "Hinweise je Rechnung (Arbeitskosten, Aufbewahrung, § 13b, Freistellung) kommen, sobald die App einen Hinweis je Rechnung drucken kann und die Fachleute den Wortlaut geprüft haben.",
             "Leistungszeitraum von–bis: noch nicht in der App, bitte im Text der Position angeben.",
-            "Artikellisten für Sanitär/Heizung, Tischler und Fliesen folgen mit einem Update."
+            "Artikelliste für Fliesen folgt mit einem Update."
         )
     )
 
