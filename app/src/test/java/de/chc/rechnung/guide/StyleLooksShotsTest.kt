@@ -94,4 +94,13 @@ class StyleWerk17DarkTabletTest : StyleLooksWalk() { override val styleId = "WER
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
 class StyleWerk17DarkPhoneTest : StyleLooksWalk() { override val styleId = "WERK_17"; override val dark = true; override val phone = true }
 
+// ---------------------------------------------------------------- ANSTOSS
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleAnstossLightTabletTest : StyleLooksWalk() { override val styleId = "ANSTOSS"; override val dark = false; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleAnstossLightPhoneTest : StyleLooksWalk() { override val styleId = "ANSTOSS"; override val dark = false; override val phone = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_TAB)
+class StyleAnstossDarkTabletTest : StyleLooksWalk() { override val styleId = "ANSTOSS"; override val dark = true; override val phone = false }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = STYLE_PHONE)
+class StyleAnstossDarkPhoneTest : StyleLooksWalk() { override val styleId = "ANSTOSS"; override val dark = true; override val phone = true }
 

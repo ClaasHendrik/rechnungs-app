@@ -45,7 +45,8 @@ object AppStyles {
         de.chc.rechnung.ui.theme.styles.NORDLICHT_NOIR,
         de.chc.rechnung.ui.theme.styles.DRIVE_IN,
         de.chc.rechnung.ui.theme.styles.SCHUTZRAUM,
-        de.chc.rechnung.ui.theme.styles.WERK_17
+        de.chc.rechnung.ui.theme.styles.WERK_17,
+        de.chc.rechnung.ui.theme.styles.ANSTOSS
     )
 
     fun byId(id: String): AppStyle = all.firstOrNull { it.id == id } ?: NORDLICHT_II
