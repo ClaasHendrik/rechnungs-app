@@ -7,6 +7,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,9 +56,10 @@ abstract class Guide743Base : GuideHarness() {
     @Test fun openItemsFromGeld() {
         seedBase()
         startApp()
-        goTo("Offene Posten & Zahlungen")
-        waitFor(hasContentDescription("Neue Rechnung"))
-        compose.waitUntil(UI_TIMEOUT_MS) { runBlocking { app.settingsRepository.uiChoice("invoices_view", "ALL").first() } == "OPEN" }
+        // 746: its own page; the invoice list's filter is left alone.
+        goTo("Offene Posten")
+        waitForText("Alles bezahlt.")
+        assertEquals("ALL", runBlocking { app.settingsRepository.uiChoice("invoices_view", "ALL").first() })
     }
 
     @Test fun loudStorno() {

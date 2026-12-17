@@ -2587,3 +2587,18 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - Protocol tool: questions carry `"kind": "frage"`; the page shows only an answer field („Antwort speichern“, status
   `antwort` = „Beantwortet“, added to `api.php` STATUSES). **Gotcha:** `build.py` marks files as uploaded on every
   run – build previews into a scratch dir only after restoring `hochgeladen.json`, or the next real package misses files.
+
+## 17.12.2026 — Build 746: „Offene Posten“ as its own page (Claas)
+
+- Claas: Geld › „Offene Posten & Zahlungen“ was the invoice list with a preset filter, i.e. the same feature twice under
+  two names, and the preset filter stuck in Verkauf › Rechnungen. Decision: writing invoices (Verkauf) and watching
+  the money come in (Geld) are two jobs → own page `OffenePostenScreen` (route `geld/offen`), domain `OpenItems`.
+- Content: issued, not fully paid invoices; overdue first, oldest due date first; totals open/overdue; per row
+  „Zahlung erfassen“ (reuses `AddPaymentDialog`) and for overdue ones „Mahnen“, which opens the existing `ReminderCard`
+  under the row. Imported old invoices open their import page. Paid/cancelled stay in Verkauf › Rechnungen.
+- The Geld entry „Mahnungen“ is gone (merged). `invoicesIn()` preset removed.
+- **Settings key:** one-time reset at start: `ui_invoices_view` → `ALL`, marker `ui_invoices_view_reset_746 = done`
+  (users who had tapped the old Geld entries kept a stuck „Offen“/„Überfällig“ view). No schema change (still 36).
+- Merged Z stream D (first start, `edea785`) and S style shots into 746; `TabNavigation.labelFor` knows the
+  first-start pages.
+

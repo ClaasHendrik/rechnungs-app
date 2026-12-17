@@ -39,7 +39,7 @@ abstract class Guide745Base : GuideHarness() {
         assertTrue(compose.onAllNodes(hasText("Beleg erfassen")).fetchSemanticsNodes().isEmpty())
         shot(n("N745_02_start_ohne_belege"), 2)
         goTo("Geld")
-        waitForText("Offene Posten & Zahlungen")
+        waitForText("Offene Posten")
         assertTrue(compose.onAllNodes(hasText("Belege & Ausgaben")).fetchSemanticsNodes().isEmpty())
     }
 

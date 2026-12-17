@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -62,7 +63,16 @@ class MainActivity : ComponentActivity() {
         // window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         IncomingFiles.offer(intent)
         // 745: module switch „Belege & Ausgaben“ (stored choice, or "auto" = on if receipts already exist).
-        lifecycleScope.launch { Modules.loadBelege(application as RechnungApp) }
+        lifecycleScope.launch {
+            val a = application as RechnungApp
+            Modules.loadBelege(a)
+            // 746: Geld › „Offene Posten“/„Mahnungen“ used to store a preset filter of the invoice list that then stuck
+            // ("Offen"/"Überfällig" under Verkauf › Rechnungen). Reset it once; afterwards only the user's own chip choice counts.
+            if (a.settingsRepository.uiChoice("invoices_view_reset_746", "").first().isEmpty()) {
+                a.settingsRepository.setUiChoice("invoices_view", "ALL")
+                a.settingsRepository.setUiChoice("invoices_view_reset_746", "done")
+            }
+        }
         setContent {
             RechnungTheme {
                 CompositionLocalProvider(LocalShortcuts provides shortcuts) {
@@ -268,16 +278,13 @@ internal fun RechnungAppRoot() {
                 )
             }
             composable(Screen.Geld.route) {
-                val gScope = androidx.compose.runtime.rememberCoroutineScope()
                 fun go(r: String) = navController.navigate(r)
-                // Navigate at once (main thread), the list follows the stored view as soon as it is saved.
-                fun invoicesIn(view: String) { go(Screen.Invoices.route); gScope.launch { app.settingsRepository.setUiChoice("invoices_view", view) } }
                 de.chc.rechnung.ui.screens.AreaScreen(
                     title = "Geld",
                     intro = "Was offen ist, was hereinkommt, was hinausgeht – und alles für den Steuerberater.",
                     sections = listOf(de.chc.rechnung.ui.screens.AreaSection(null, listOfNotNull(
-                        de.chc.rechnung.ui.screens.AreaEntry("Offene Posten & Zahlungen", "Noch nicht bezahlte Rechnungen, Zahlung eintragen", Icons.Filled.Euro) { invoicesIn("OPEN") },
-                        de.chc.rechnung.ui.screens.AreaEntry("Mahnungen", "Überfällige Rechnungen, Zahlungserinnerung und Mahnung senden", Icons.Filled.NotificationImportant) { invoicesIn("OVERDUE") },
+                        // 746: one page for what customers still owe – payments and reminder letters included (no preset invoice filter).
+                        de.chc.rechnung.ui.screens.AreaEntry("Offene Posten", "Was Kunden noch zahlen müssen: Zahlung eintragen, überfällige mahnen", Icons.Filled.Euro) { go(Screen.OffenePosten.route) },
                         if (!de.chc.rechnung.Modules.belege) null else de.chc.rechnung.ui.screens.AreaEntry("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge", Icons.Filled.Receipt) { go(Screen.Belege.route) },
                         de.chc.rechnung.ui.screens.AreaEntry("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren", Icons.Filled.MarkEmailRead) { go(Screen.ReceivedInvoices.route) },
                         de.chc.rechnung.ui.screens.AreaEntry("Export für Steuerberater", if (de.chc.rechnung.Modules.belege) "Rechnungsliste, Zahlungen, Belege als ZIP – auf Wunsch DATEV" else "Rechnungsliste und Zahlungen als ZIP – auf Wunsch DATEV", Icons.Filled.Outbox) { go(Screen.TaxExport.route) }
@@ -315,6 +322,12 @@ internal fun RechnungAppRoot() {
                             de.chc.rechnung.ui.screens.AreaEntry("Testbereich", "Für Tester: Prüfregeln umschalten, Testprotokoll", Icons.Filled.Science) { go(Screen.TestArea.route) }
                         ))
                     )
+                )
+            }
+            composable(Screen.OffenePosten.route) {
+                de.chc.rechnung.ui.screens.OffenePostenScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenInvoice = { inv -> navController.navigate(if (inv.isImported) Screen.ImportedInvoice.withId(inv.id) else Screen.InvoicePreview.withId(inv.id)) }
                 )
             }
             // 745: switchable modules and the "Umstieg auf Kontor" assistant.
