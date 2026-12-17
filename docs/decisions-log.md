@@ -2336,3 +2336,16 @@ Claas is planning the roll-out on Google Play **no later than end of March 2027*
   "Kontor Komplett" upper limit about 14,99 €; free trial 30 days; founding-customer price for testers and first
   customers. Build Play Billing so that these can be added as further subscription products / offers without
   changing the base product.
+
+## 2026-12-17 — Website and app design: Nordlicht II is decided (Claas)
+
+- **The website goes with the Nordlicht II page:** `website/coors-software/` on this branch (brand system
+  "Coors · CHC Brand System Nordlicht II", v3.0). This is the version for roll-out (Impressum, Datenschutz,
+  app privacy page, product and pricing pages build on it).
+- **The app keeps Nordlicht II as well:** Claas wants the app to have his own design, not a copy of another
+  brand's style.
+- **Everything else is "playing around", not a decision:** the "Drive-In" website and app mock-ups and the
+  style samples on branch `claude/eloquent-sagan-kr435w` (`website/coors-software-drive-in/`, `brand/drive-in/`,
+  `brand/styles/`). Do not take colours, layouts or texts from there into the app or the roll-out website
+  unless Claas says so.
+- Claas may still change small details, or later even the whole design; until he does, Nordlicht II applies.
