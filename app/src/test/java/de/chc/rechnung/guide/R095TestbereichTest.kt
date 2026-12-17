@@ -135,11 +135,11 @@ class R095EntwurfTest : GuideHarness() {
         // Soft-inactive button: a tap does not save, the cursor jumps to the first missing field.
         tap(text("Speichern"))
         runBlocking { assertTrue(app.database.customerDao().observeAll().first().none { it.name == "TEST Hof Entwurf" }) }
-        scrollTo(text("Als Entwurf speichern (später vervollständigen)"))
-        shot("R95_Entwurf_02_knopf", 1, text("Als Entwurf speichern (später vervollständigen)"))
-        tap(text("Als Entwurf speichern (später vervollständigen)"))
+        scrollTo(text("Unvollständig speichern"))
+        shot("R95_Entwurf_02_knopf", 1, text("Unvollständig speichern"))
+        tap(text("Unvollständig speichern"))
         compose.waitUntil(UI_TIMEOUT_MS) { runBlocking { app.database.customerDao().observeAll().first().any { it.name == "TEST Hof Entwurf" && it.isDraft } } }
-        waitForText("Entwurf")
+        waitForText("Unvollständig")
         shot("R95_Entwurf_03_liste", 1, text("TEST Hof Entwurf"))
         // Home lists it as a to-do.
         val s = runBlocking { de.chc.rechnung.domain.HomeSummary.compute(app) }

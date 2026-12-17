@@ -294,7 +294,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 val offer = current!!
                 val status = offer.status
                 if (offer.invoiceId != null) {
-                    Button(onClick = { onOpenInvoice(offer.invoiceId!!) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Rechnungsentwurf öffnen", fontWeight = FontWeight.Bold) }
+                    Button(onClick = { onOpenInvoice(offer.invoiceId!!) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Rechnung zum Prüfen öffnen", fontWeight = FontWeight.Bold) }
                     Text("Aus diesem Angebot wurde ein Rechnungsentwurf erstellt. Änderungen am Angebot werden nicht übernommen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                 } else {
                     if (status != OfferStatus.ABGELEHNT) {
