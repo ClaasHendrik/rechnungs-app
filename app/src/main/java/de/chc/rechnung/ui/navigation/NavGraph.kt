@@ -3,6 +3,12 @@ package de.chc.rechnung.ui.navigation
 sealed class Screen(val route: String) {
     /** 0.7.2: start screen ("Home"). */
     data object Home : Screen("home")
+    /** 743 (menu B, Claas 17.12.2026): the five areas of level 0 – Start (= Home), Verkauf, Kunden, Geld, Betrieb. */
+    data object Verkauf : Screen("verkauf")
+    data object Geld : Screen("geld")
+    data object Betrieb : Screen("betrieb")
+    /** 743: Einstellungen opened on the "App" tab (Betrieb → Darstellung). */
+    data object SettingsDisplay : Screen("settings/display")
     data object Invoices : Screen("invoices")
     data object InvoiceEditor : Screen("invoices/{invoiceId}") {
         fun withId(invoiceId: Long) = "invoices/$invoiceId"

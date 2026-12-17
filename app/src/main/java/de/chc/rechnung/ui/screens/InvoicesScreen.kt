@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.FloatingActionButton
@@ -46,7 +47,9 @@ fun InvoicesScreen(
     onOpenRecurring: () -> Unit = {},
     selectedId: Long? = null,
     /** Finalized and cancelled invoices open in the preview (payments, PDF, sharing), drafts in the editor (D11). */
-    onOpenPreview: (Long) -> Unit = onOpenInvoice
+    onOpenPreview: (Long) -> Unit = onOpenInvoice,
+    /** 743 (menu B, rule 4): the list is a page of Verkauf/Geld – back to the area page. */
+    onBack: (() -> Unit)? = null
 ) {
     val app = rechnungApp()
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
@@ -72,6 +75,7 @@ fun InvoicesScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Rechnungen") },
+                navigationIcon = { if (onBack != null) de.chc.rechnung.ui.components.IconButton(onClick = onBack) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
                     de.chc.rechnung.ui.components.SortMenu(
                         options = de.chc.rechnung.domain.InvoiceListView.Sort.values().toList(), selected = sort, descending = desc,

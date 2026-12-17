@@ -9,6 +9,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import kotlinx.coroutines.flow.map
@@ -203,7 +205,7 @@ internal fun RechnungAppRoot() {
         confirmButton = {
             de.chc.rechnung.ui.components.TextButton(onClick = {
                 de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0
-                navController.navigate(Screen.Recurring.route)
+                de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, Screen.Verkauf.route, Screen.Recurring.route)
             }) { androidx.compose.material3.Text("Jetzt prüfen") }
         },
         dismissButton = {
@@ -215,30 +217,99 @@ internal fun RechnungAppRoot() {
     OnShortcut(Shortcut.ESCAPE) { if (navController.previousBackStackEntry != null) navController.popBackStack() }
     // 0.7.2: the app opens on Home; "landingPage" (not offered in Optionen yet) can switch it to Rechnungen.
     val landing by androidx.compose.runtime.remember { app.settingsRepository.settingsFlow.map { it.landingPage } }.collectAsState(initial = null)
-    val start = when (landing) { null -> return; "INVOICES" -> Screen.Invoices.route; else -> Screen.Home.route }
+    // 743 (menu B): Start is always the bottom of the stack; "Rechnungen" as landing page opens Verkauf → Rechnungen once.
+    val start = when (landing) { null -> return; else -> Screen.Home.route }
+    val openedLanding = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     AppScaffoldWithBottomNav(navController) { modifier ->
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            if (landing == "INVOICES" && !openedLanding.value) {
+                openedLanding.value = true
+                de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, Screen.Verkauf.route, Screen.Invoices.route)
+            }
+        }
         NavHost(navController = navController, startDestination = start, modifier = modifier) {
 
             composable(Screen.Home.route) {
                 // 721: everything opened from Home lives in its own tab, so "Home" always means the start page.
-                fun inTab(tab: Screen, route: String) = de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, tab.route, route)
+                fun inTab(tab: Screen, vararg route: String) = de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, tab.route, *route)
+                val V = Screen.Verkauf; val G = Screen.Geld; val B = Screen.Betrieb
                 HomeScreen(
-                    onNewInvoice = { inTab(Screen.Invoices, Screen.InvoiceEditor.withId(0L)) },
+                    onNewInvoice = { inTab(V, Screen.Invoices.route, Screen.InvoiceEditor.withId(0L)) },
                     onNewCustomer = { inTab(Screen.Customers, Screen.CustomerEditor.withId(0L)) },
-                    onNewOffer = { inTab(Screen.Offers, Screen.OfferEditor.withId(0L)) },
-                    onNewOrder = { inTab(Screen.Orders, Screen.OrderEditor.withId(0L)) },
-                    onOpenInvoice = { id -> inTab(Screen.Invoices, Screen.InvoicePreview.withId(id)) },
-                    onOpenDraft = { id -> inTab(Screen.Invoices, Screen.InvoiceEditor.withId(id)) },
-                    onOpenOrder = { id -> inTab(Screen.Orders, Screen.OrderEditor.withId(id)) },
-                    onOpenOffer = { id -> inTab(Screen.Offers, Screen.OfferEditor.withId(id)) },
-                    onOpenBackup = { inTab(Screen.Settings, Screen.Backup.route) },
-                    onSetUpBackup = { inTab(Screen.Settings, Screen.BackupWizard.route) },
+                    onNewOffer = { inTab(V, Screen.Offers.route, Screen.OfferEditor.withId(0L)) },
+                    onNewOrder = { inTab(V, Screen.Orders.route, Screen.OrderEditor.withId(0L)) },
+                    onOpenInvoice = { id -> inTab(V, Screen.Invoices.route, Screen.InvoicePreview.withId(id)) },
+                    onOpenDraft = { id -> inTab(V, Screen.Invoices.route, Screen.InvoiceEditor.withId(id)) },
+                    onOpenOrder = { id -> inTab(V, Screen.Orders.route, Screen.OrderEditor.withId(id)) },
+                    onOpenOffer = { id -> inTab(V, Screen.Offers.route, Screen.OfferEditor.withId(id)) },
+                    onOpenBackup = { inTab(B, Screen.Backup.route) },
+                    onSetUpBackup = { inTab(B, Screen.BackupWizard.route) },
                     onOpenCustomer = { id -> inTab(Screen.Customers, Screen.CustomerEditor.withId(id)) },
-                    onNewExpense = { inTab(Screen.Settings, Screen.Expense.withId(0L)) },
-                    onOpenBelege = { inTab(Screen.Settings, Screen.Belege.route) },
-                    onNewTimeEntry = { inTab(Screen.Settings, Screen.ZeitenEntry.withId(0L)) },
-                    onOpenZeiten = { inTab(Screen.Settings, Screen.Zeiten.route) },
-                    onOpenZeitenOpen = { inTab(Screen.Settings, Screen.ZeitenOpen.route) }
+                    onNewExpense = { inTab(G, Screen.Belege.route, Screen.Expense.withId(0L)) },
+                    onOpenBelege = { inTab(G, Screen.Belege.route) },
+                    onNewTimeEntry = { inTab(V, Screen.Zeiten.route, Screen.ZeitenEntry.withId(0L)) },
+                    onOpenZeiten = { inTab(V, Screen.Zeiten.route) },
+                    onOpenZeitenOpen = { inTab(V, Screen.Zeiten.route, Screen.ZeitenOpen.route) }
+                )
+            }
+            // 743 (menu B, Claas 17.12.2026): area pages Verkauf, Geld, Betrieb (Kunden opens the customer list directly).
+            composable(Screen.Verkauf.route) {
+                fun go(r: String) = navController.navigate(r)
+                de.chc.rechnung.ui.screens.AreaScreen(
+                    title = "Verkauf",
+                    intro = "Alles vom Angebot bis zur Rechnung.",
+                    sections = listOf(de.chc.rechnung.ui.screens.AreaSection(null, listOfNotNull(
+                        de.chc.rechnung.ui.screens.AreaEntry("Angebote", "Angebote schreiben, nachfassen, in Auftrag oder Rechnung umwandeln", Icons.Filled.RequestQuote) { go(Screen.Offers.route) },
+                        de.chc.rechnung.ui.screens.AreaEntry("Aufträge & Lieferungen", "Aufträge erfassen, Lieferscheine, Lieferungen planen", Icons.Filled.LocalShipping) { go(Screen.Orders.route) },
+                        de.chc.rechnung.ui.screens.AreaEntry("Rechnungen", "Rechnungen schreiben, ansehen, Zahlungen eintragen", Icons.Filled.Description) { go(Screen.Invoices.route) },
+                        de.chc.rechnung.ui.screens.AreaEntry("Wiederkehrende Rechnungen", "Regelmäßige Rechnungen einrichten und prüfen", Icons.Filled.Repeat) { go(Screen.Recurring.route) },
+                        if (de.chc.rechnung.Modules.zeiten) de.chc.rechnung.ui.screens.AreaEntry("Zeiten & Projekte", "Arbeitszeiten je Projekt oder Baustelle erfassen und abrechnen", Icons.Filled.Schedule) { go(Screen.Zeiten.route) } else null
+                    )))
+                )
+            }
+            composable(Screen.Geld.route) {
+                val gScope = androidx.compose.runtime.rememberCoroutineScope()
+                fun go(r: String) = navController.navigate(r)
+                fun invoicesIn(view: String) { gScope.launch { app.settingsRepository.setUiChoice("invoices_view", view); go(Screen.Invoices.route) } }
+                de.chc.rechnung.ui.screens.AreaScreen(
+                    title = "Geld",
+                    intro = "Was offen ist, was hereinkommt, was hinausgeht – und alles für den Steuerberater.",
+                    sections = listOf(de.chc.rechnung.ui.screens.AreaSection(null, listOf(
+                        de.chc.rechnung.ui.screens.AreaEntry("Offene Posten & Zahlungen", "Noch nicht bezahlte Rechnungen, Zahlung eintragen", Icons.Filled.Euro) { invoicesIn("OPEN") },
+                        de.chc.rechnung.ui.screens.AreaEntry("Mahnungen", "Überfällige Rechnungen, Zahlungserinnerung und Mahnung senden", Icons.Filled.NotificationImportant) { invoicesIn("OVERDUE") },
+                        de.chc.rechnung.ui.screens.AreaEntry("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge", Icons.Filled.Receipt) { go(Screen.Belege.route) },
+                        de.chc.rechnung.ui.screens.AreaEntry("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren", Icons.Filled.MarkEmailRead) { go(Screen.ReceivedInvoices.route) },
+                        de.chc.rechnung.ui.screens.AreaEntry("Export für Steuerberater", "Rechnungsliste, Zahlungen, Belege als ZIP – auf Wunsch DATEV", Icons.Filled.Outbox) { go(Screen.TaxExport.route) }
+                    )))
+                )
+            }
+            composable(Screen.Betrieb.route) {
+                fun go(r: String) = navController.navigate(r)
+                de.chc.rechnung.ui.screens.AreaScreen(
+                    title = "Betrieb",
+                    intro = "Ihre Firmendaten, was Sie verkaufen, Ihre Daten und Hilfe.",
+                    sections = listOf(
+                        de.chc.rechnung.ui.screens.AreaSection("Einstellungen", listOf(
+                            de.chc.rechnung.ui.screens.AreaEntry("Firmendaten & Steuer", "Adresse, Steuer, Bank, Texte, Nummern, Zahlungsziele, Feiertage", Icons.Filled.Business) { go(Screen.Settings.route) },
+                            de.chc.rechnung.ui.screens.AreaEntry("Branchenpaket", "Texte, Warengruppen, typische Artikel und Einstellungen für Ihre Branche", Icons.Filled.Category) { go(Screen.Pakete.route) },
+                            de.chc.rechnung.ui.screens.AreaEntry("Nummernformate", "Aufbau der Rechnungs-, Angebots- und Lieferscheinnummern", Icons.Filled.Tag) { go(Screen.NumberFormats.route) },
+                            de.chc.rechnung.ui.screens.AreaEntry("Darstellung", "Startseite, hell oder dunkel, Schrift", Icons.Filled.Palette) { go(Screen.SettingsDisplay.route) }
+                        )),
+                        de.chc.rechnung.ui.screens.AreaSection("Was ich verkaufe", listOf(
+                            de.chc.rechnung.ui.screens.AreaEntry("Artikel & Leistungen", "Was Sie verkaufen, mit Preisen und Einheiten", Icons.Filled.Inventory2) { go(Screen.Products.route) },
+                            de.chc.rechnung.ui.screens.AreaEntry("Preistabellen & Merkmale", "Preistabellen anlegen, Merkmale wie Sorte oder Größe pflegen", Icons.Filled.TableChart) { go(Screen.Basisdaten.route) },
+                            de.chc.rechnung.ui.screens.AreaEntry("Vordrucke & Texte", "Papiervordrucke und Layouts für Ihre Dokumente", Icons.Filled.GridView) { go(Screen.Templates.route) }
+                        )),
+                        de.chc.rechnung.ui.screens.AreaSection("Daten", listOf(
+                            de.chc.rechnung.ui.screens.AreaEntry("Datensicherung", "Täglich automatisch sichern, wiederherstellen", Icons.Filled.Backup) { go(Screen.Backup.route) },
+                            de.chc.rechnung.ui.screens.AreaEntry("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", Icons.Filled.AccountBalance) { go(Screen.Datev.route) },
+                            de.chc.rechnung.ui.screens.AreaEntry("Kontor am PC", "Alle Daten und fertigen Dokumente als Datei für den PC", Icons.Filled.Computer) { go(Screen.PcExport.route) }
+                        )),
+                        de.chc.rechnung.ui.screens.AreaSection("Hilfe", listOf(
+                            de.chc.rechnung.ui.screens.AreaEntry("Rechtliches & Lizenzen", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", Icons.Filled.Gavel) { go(Screen.Legal.route) },
+                            de.chc.rechnung.ui.screens.AreaEntry("Testbereich", "Für Tester: Prüfregeln umschalten, Testprotokoll", Icons.Filled.Science) { go(Screen.TestArea.route) }
+                        ))
+                    )
                 )
             }
             // 742 (stream B, module session): industry packages.
@@ -337,6 +408,7 @@ internal fun RechnungAppRoot() {
                 else {
                     OnShortcut(Shortcut.NEW) { navController.navigate(Screen.InvoiceEditor.withId(0L)) }
                     InvoicesScreen(
+                        onBack = { navController.popBackStack() },
                         onOpenInvoice = { id -> navController.navigate(Screen.InvoiceEditor.withId(id)) },
                         onOpenPreview = { id -> navController.navigate(Screen.InvoicePreview.withId(id)) },
                         onOpenImported = { id -> navController.navigate(Screen.ImportedInvoice.withId(id)) },
@@ -375,7 +447,7 @@ internal fun RechnungAppRoot() {
                 if (tablet) OffersTwoPane(navController, listWidth)
                 else {
                     OnShortcut(Shortcut.NEW) { navController.navigate(Screen.OfferEditor.withId(0L)) }
-                    OffersScreen(onOpenOffer = { id -> navController.navigate(Screen.OfferEditor.withId(id)) })
+                    OffersScreen(onBack = { navController.popBackStack() }, onOpenOffer = { id -> navController.navigate(Screen.OfferEditor.withId(id)) })
                 }
             }
             composable(Screen.OfferEditor.route) { de.chc.rechnung.ui.components.DraftScope {
@@ -395,7 +467,7 @@ internal fun RechnungAppRoot() {
                 if (tablet) OrdersTwoPane(navController, listWidth)
                 else {
                     OnShortcut(Shortcut.NEW) { navController.navigate(Screen.OrderEditor.withId(0L)) }
-                    OrdersScreen(onOpenOrder = { id -> navController.navigate(Screen.OrderEditor.withId(id)) })
+                    OrdersScreen(onBack = { navController.popBackStack() }, onOpenOrder = { id -> navController.navigate(Screen.OrderEditor.withId(id)) })
                 }
             }
             composable(Screen.OrderEditor.route) { de.chc.rechnung.ui.components.DraftScope {
@@ -437,7 +509,7 @@ internal fun RechnungAppRoot() {
 
             composable(Screen.Products.route) {
                 // Opened from Optionen → Basisdaten (not via the rail): show ← back there (D26).
-                val back: (() -> Unit)? = if (navController.previousBackStackEntry?.destination?.route == Screen.Basisdaten.route) ({ navController.popBackStack() }) else null
+                val back: (() -> Unit)? = { navController.popBackStack() } // 743: always a page of Betrieb (rule 4)
                 if (tablet) ProductsTwoPane(navController, back)
                 else {
                     OnShortcut(Shortcut.NEW) { navController.navigate(Screen.ProductEditor.withId(0L)) }
@@ -458,7 +530,7 @@ internal fun RechnungAppRoot() {
 
             composable(Screen.Templates.route) {
                 OnShortcut(Shortcut.NEW) { navController.navigate(Screen.TemplateEditor.withId(0L)) }
-                val back: (() -> Unit)? = if (navController.previousBackStackEntry?.destination?.route == Screen.Basisdaten.route) ({ navController.popBackStack() }) else null
+                val back: (() -> Unit)? = { navController.popBackStack() } // 743: always a page of Betrieb (rule 4)
                 TemplatesScreen(onOpenTemplate = { id -> navController.navigate(Screen.TemplateEditor.withId(id)) }, onBack = back)
             }
             composable(Screen.TemplateEditor.route) {
@@ -480,8 +552,11 @@ internal fun RechnungAppRoot() {
                     onOpenReceived = { navController.navigate(Screen.ReceivedInvoices.route) },
                     onOpenLegal = { navController.navigate(Screen.Legal.route) },
                     onOpenTestArea = { navController.navigate(Screen.TestArea.route) },
-                    onBack = if (navController.previousBackStackEntry != null) ({ navController.popBackStack() }) else null
+                    onBack = { navController.popBackStack() }
                 )
+            } }
+            composable(Screen.SettingsDisplay.route) { de.chc.rechnung.ui.components.DraftScope {
+                SettingsScreen(onBack = { navController.popBackStack() }, initialTab = 1)
             } }
             composable(Screen.Legal.route) {
                 LegalScreen(onBack = { navController.popBackStack() }, onOpenDoc = { doc -> navController.navigate(Screen.LegalDoc.withDoc(doc)) })
@@ -544,6 +619,7 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
         listWidth = listWidth,
         list = {
             InvoicesScreen(
+                        onBack = { navController.popBackStack() },
                 onOpenInvoice = { id -> stack.reset("editor:$id") },
                 onOpenPreview = { id -> stack.reset("preview:$id") },
                 onOpenImported = { id -> stack.reset("imported:$id") },
@@ -562,7 +638,7 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
                         "editor" -> InvoiceEditorScreen(
                             invoiceId = id,
                             onDone = { stack.pop() },
-                            onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.select(navController, Screen.Settings.route) },
+                            onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, Screen.Betrieb.route, Screen.Settings.route) },
                             onPreview = { previewId ->
                                 // A new invoice now has an id: keep the editor below the preview pointing at it.
                                 if (id == 0L) stack.replaceTop("editor:$previewId")
@@ -594,7 +670,7 @@ private fun OffersTwoPane(navController: NavHostController, listWidth: androidx.
     ListDetailLayout(
         listWidth = listWidth,
         list = {
-            OffersScreen(onOpenOffer = { id -> stack.reset("editor:$id") }, selectedId = stack.selectedId)
+            OffersScreen(onBack = { navController.popBackStack() }, onOpenOffer = { id -> stack.reset("editor:$id") }, selectedId = stack.selectedId)
         },
         detail = stack.top?.let { entry ->
             {
@@ -621,7 +697,7 @@ private fun OrdersTwoPane(navController: NavHostController, listWidth: androidx.
     ListDetailLayout(
         listWidth = listWidth,
         list = {
-            OrdersScreen(onOpenOrder = { id -> stack.reset("editor:$id") }, selectedId = stack.selectedId)
+            OrdersScreen(onBack = { navController.popBackStack() }, onOpenOrder = { id -> stack.reset("editor:$id") }, selectedId = stack.selectedId)
         },
         detail = stack.top?.let { entry ->
             {
@@ -717,7 +793,7 @@ private fun InvoiceEditorScreenRoute(navController: NavHostController) {
     InvoiceEditorScreen(
         invoiceId = id,
         onDone = { navController.popBackStack() },
-        onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.select(navController, Screen.Settings.route) },
+        onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, Screen.Betrieb.route, Screen.Settings.route) },
         onPreview = { previewId ->
             // A new invoice now has an id: replace "new" by that invoice, so "back" from the preview returns to it.
             if (id == 0L) navController.navigate(Screen.InvoiceEditor.withId(previewId)) { popUpTo(Screen.InvoiceEditor.route) { inclusive = true } }
