@@ -2671,4 +2671,7 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
 - **Round prices** (8,00 € rather than 7,99 €) preferred by Claas as the honest choice (Bruce: honesty, fairness); he is
   unsure whether it costs sign-ups. Option to settle with data instead of taste: Play Console price experiments.
 - Open: net vs. gross display (Play shows gross incl. VAT; Kleinunternehmer can't reclaim VAT), actual figures.
+- **Decided (Claas, 17.12.):** round prices (8,00 €, no ,99). Positioning: **premium brand in everything except the
+  price** (premium look, quality and honesty; fair, affordable price). **Intended:** Play Console price experiments
+  after launch to measure real acceptance (price level and round vs. ,99) – planned as part of the billing work.
 

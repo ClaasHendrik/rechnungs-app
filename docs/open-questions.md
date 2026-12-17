@@ -77,4 +77,6 @@ Status as found in `decisions-log.md` on 12.12.2026 — items marked *(check)* m
 - **Bank module (separate app):** fetch statements via FinTS, automatic payment matching. Needs DK product registration
   (Claas), own FinTS client (common libraries are LGPL), real-account tests, security review. Features decided later.
 - **Module extraction design:** ContentProvider contract, data ownership per module, cross-app subscription, backup/export.
+- **Price experiments (intended, Claas 17.12.):** after launch, Play Console price experiments to test acceptance of
+  price level and round prices; set up with the billing work (Z's `Entitlement` base first).
 
