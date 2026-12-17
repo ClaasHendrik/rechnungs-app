@@ -2631,3 +2631,20 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - New: `domain/PaymentBooking.book(...)` – the one way a module books a payment onto an invoice.
 - Build 746 sent: 429/429 (one style walk flaky at start, green on rerun).
 
+
+## 2026-12-17 — Full style look, step a (S, build 747 candidate)
+- **Mechanism:** each `AppStyle` now carries a `StyleSpec` (shapes of buttons/chips/cards/inputs/"+", outline width, hard
+  shadow offset, button font + spacing + size factor, body font, filled overdue, rivets) and each look a `LookExtras`
+  (outline/shadow/glow colours, top-bar background/rules/stripes/title colour, bottom-bar colours, card ring). The shared
+  components read them; every field defaults to "as before", so **Nordlicht II is pixel-identical** (style shots checked).
+- Screens that used Material's own buttons/chips directly (start quick actions, Basisdaten, invoice filter chips,
+  reminder card, DATEV link) now use the shared ones with `materialDefaults = true`: identical in Nordlicht II, styled in
+  the optional styles.
+- **Klare Linie:** ink outline 2 dp, Fredoka on buttons, Nunito body text, ink line under the bar and on top of the nav.
+  Bar title in a darker orange B54A14 instead of the sheet's E2662A (3.0:1 fails once the title shrinks on small phones)
+  – **accepted by Claas 17.12.**
+- **Nordlicht Noir:** hairline frames + outer ring on cards, black bar with double gold rule, round gold "+", Jost body,
+  Cormorant SC on buttons at **120 %** of the normal size (small capitals were too small to read) – **accepted by Claas.**
+- Not possible in Compose without touching every text: automatic capitals (`text-transform`); the styles use fonts and
+  letter spacing instead. Figure fonts (Roboto Mono etc.) are not wired – the app has no separate figure style.
+- Kontor icon ≠ launcher icon (Claas, 17.12.): the launcher keeps the module mark; the Kontor icon is the suite mark.
