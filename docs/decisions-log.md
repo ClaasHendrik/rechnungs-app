@@ -2658,3 +2658,8 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
   several invoices, the app only *offers* to split them (helpful, not a check); when in doubt it counts one. No
   warnings, no blocking mid-scan; reaching the limit is shown calmly with the way to continue.
 
+## 17.12.2026 — Working principle: generosity over strictness (Claas)
+„A user who sometimes gets a little more for free costs us less than a frustrated user.“ Applies to every limit,
+quota, check and validation: lenient and calm, when in doubt in the user's favour, no policing, no alarms; design for
+the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Bruce: fairness, consideration for people).
+

@@ -34,6 +34,9 @@ German ("Sie" form), plain language; code comments/tech docs in English;
 short answers, executive summary first for complex ones; ask up to ~4
 clarifying questions before building anything non-trivial, wait for "Go";
 flag anything that deviates from market standards;
+**generosity over strictness (Claas, 17.12.2026):** a user who sometimes gets a little more for free costs us less
+than a frustrated user – design limits, checks and quotas to be lenient and calm (when in doubt, decide in the
+user's favour; no policing, no alarms; assume an emotional, not a rational user; usability over "being very German");
 **preference questions (Claas, 07.12.2026):** when a design choice is (or might be) a matter of taste with roughly
 equal pros and cons, flag it as such and, where feasible, offer a third option: a user setting so each user decides;
 **"fit for purpose" honesty (Claas, 28.11.2026):** code, internal docs and anything between
