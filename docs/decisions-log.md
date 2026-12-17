@@ -2644,5 +2644,7 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - **Refined (Claas, 17.12.):** the Scanner free quota is **5 pages per month** (not documents). Receipts/invoices: one
   per page – if a page seems to hold several, the app asks which one is meant. Customer and price lists: no per-item
   rule; a page counts as one page, readability is the natural limit. A two-page invoice = 2 pages.
-  Open: whether structured imports in the main app (Excel/CSV, e-invoice XML) stay outside the quota (M recommends: yes).
+- **Decided (Claas, 17.12.):** Excel/CSV and e-invoice imports stay free in the main app. The Scanner module (and its
+  quota) is for OCR only: a photo taken or a photo/image imported. PDFs with a text layer need no OCR (read by the
+  text engine, not counted); a PDF that is only a scanned image goes through OCR like a photo.
 
