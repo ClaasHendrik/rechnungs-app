@@ -255,7 +255,9 @@ object Unfinished {
     /** Form types with a slot and their German noun for the prompt. */
     val TYPES = mapOf(
         "invoice" to "Rechnung", "offer" to "Angebot", "order" to "Auftrag",
-        "customer" to "Kunde", "product" to "Artikel", "expense" to "Beleg"
+        "customer" to "Kunde", "product" to "Artikel", "expense" to "Beleg",
+        // Module „Zeiten & Projekte“ (module session).
+        "project" to "Projekt", "timeentry" to "Zeiteintrag"
     )
 
     class Slot(val type: String, val recordId: Long, val savedAt: Long, val payload: ByteArray)

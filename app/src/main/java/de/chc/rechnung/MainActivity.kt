@@ -404,8 +404,9 @@ internal fun RechnungAppRoot() {
                     onOpenOrder = { orderId -> navController.navigate(Screen.OrderEditor.withId(orderId)) }
                 )
             }
-            composable(Screen.ZeitenProjectEdit.route) { de.chc.rechnung.ui.components.DraftScope {
-                val id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L
+            // Rule 3 on disk for the module's two editors (module session; types in Unfinished.TYPES).
+            composable(Screen.ZeitenProjectEdit.route) { val id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L
+              PersistentEditor("project", id, { navController.popBackStack() }) {
                 de.chc.rechnung.zeiten.ui.ProjectEditorScreen(
                     id = id,
                     onDone = { saved ->
@@ -417,9 +418,10 @@ internal fun RechnungAppRoot() {
                     onNewCustomer = { navController.navigate(Screen.CustomerEditor.withId(0L)) }
                 )
             } }
-            composable(Screen.ZeitenEntry.route) { de.chc.rechnung.ui.components.DraftScope {
+            composable(Screen.ZeitenEntry.route) { val entryId = it.arguments?.getString("id")?.toLongOrNull() ?: 0L
+              PersistentEditor("timeentry", entryId, { navController.popBackStack() }) {
                 de.chc.rechnung.zeiten.ui.TimeEntryEditorScreen(
-                    id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L,
+                    id = entryId,
                     projectId = it.arguments?.getString("projectId")?.toLongOrNull() ?: 0L,
                     onDone = { navController.popBackStack() },
                     onNewProject = { navController.navigate(Screen.ZeitenProjectEdit.withId(0L)) }
@@ -863,6 +865,9 @@ private suspend fun editableNow(app: RechnungApp, type: String, id: Long): Boole
     "customer" -> app.database.customerDao().getById(id) != null
     "product" -> app.database.productDao().getById(kotlin.math.abs(id)) != null // < 0: copy of that product
     "expense" -> app.database.expenseDao().getById(id) != null
+    // Module „Zeiten & Projekte“: a billed time entry is locked, so its unfinished changes are dropped.
+    "project" -> app.database.projectDao().getById(id) != null
+    "timeentry" -> app.database.timeEntryDao().getById(id)?.let { !it.isBilled } == true
     else -> true
 }
 
