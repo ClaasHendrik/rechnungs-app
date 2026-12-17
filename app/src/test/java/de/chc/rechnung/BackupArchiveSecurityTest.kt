@@ -60,4 +60,14 @@ class BackupArchiveSecurityTest {
         assertTrue(error is BackupArchive.InvalidBackupException)
         assertEquals("Die Backup-Datei ist zu groß (vermutlich beschädigt).", error!!.message)
     }
+
+    /** 744 (external review 17.12.): entry names with "..", a leading "/" or a Windows backslash are refused. */
+    @Test fun readRejectsTraversalNames() {
+        for (bad in listOf("../evil.db", "/abs/evil.db", "database\\..\\..\\evil.db", "files\\x.txt")) {
+            val bos = ByteArrayOutputStream()
+            ZipOutputStream(bos).use { zip -> zip.putNextEntry(ZipEntry(bad)); zip.write(byteArrayOf(1)); zip.closeEntry() }
+            val error = runCatching { BackupArchive.read(bos.toByteArray()) }.exceptionOrNull()
+            assertTrue(bad, error is BackupArchive.InvalidBackupException)
+        }
+    }
 }

@@ -141,7 +141,7 @@ object BackupArchive {
                     val entry = zip.nextEntry ?: break
                     val name = entry.name
                     if (entry.isDirectory) continue
-                    if (name.startsWith("/") || name.split('/').any { it == ".." }) {
+                    if (name.startsWith("/") || name.contains('\\') || name.split('/').any { it == ".." }) { // 744: also reject Windows separators (review 17.12.)
                         throw InvalidBackupException("Ungültiger Dateipfad im Backup: $name")
                     }
                     val (data, newTotal) = readEntryCapped(zip, totalBytes)
