@@ -21,8 +21,8 @@ header('X-Content-Type-Options: nosniff');
 const DATA_DIR = __DIR__ . '/daten';
 const MAX_NOTE = 4000;
 const MAX_ENTRIES = 20000;
-const STATUSES = ['ok', 'teilweise', 'fehler', 'offen'];
-const LABELS = ['ok' => 'Bestanden', 'teilweise' => 'Teilweise', 'fehler' => 'Nicht bestanden', 'offen' => 'Nicht getestet', 'phone' => 'Telefon', 'tablet' => 'Tablet'];
+const STATUSES = ['ok', 'teilweise', 'fehler', 'offen', 'antwort'];
+const LABELS = ['ok' => 'Bestanden', 'teilweise' => 'Teilweise', 'fehler' => 'Nicht bestanden', 'offen' => 'Nicht getestet', 'antwort' => 'Beantwortet', 'phone' => 'Telefon', 'tablet' => 'Tablet'];
 
 function fail(int $code, string $msg): never {
     http_response_code($code);

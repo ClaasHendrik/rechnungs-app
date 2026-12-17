@@ -45,7 +45,8 @@
    "title": "Bereich unten antippen: Übersicht oder letzte Seite?",
    "section": "Allgemeine Fragen",
    "since": "745",
-   "html": "<p>Wenn Sie unten auf „Verkauf“ (oder „Geld“, „Betrieb“) tippen: Was erwarten Sie – die Übersicht des Bereichs oder die Seite, auf der Sie dort zuletzt waren?</p><p>Ab Build 746 öffnet sich immer die Übersicht; darüber steht „Zurück zu: …“ (siehe TF 105). Hilft diese Leiste, stört sie, oder übersehen Sie sie?</p><p><small>Bitte im Kommentar antworten. Intern: C25</small></p>"
+   "html": "<p>Wenn Sie unten auf „Verkauf“ (oder „Geld“, „Betrieb“) tippen: Was erwarten Sie – die Übersicht des Bereichs oder die Seite, auf der Sie dort zuletzt waren?</p><p>Ab Build 746 öffnet sich immer die Übersicht; darüber steht „Zurück zu: …“ (siehe TF 105). Hilft diese Leiste, stört sie, oder übersehen Sie sie?</p><p><small>Bitte unten antworten. Intern: C25</small></p>",
+   "kind": "frage"
   },
   {
    "id": "frage2",
@@ -53,7 +54,8 @@
    "title": "„Betrieb“ oder „Einstellungen“?",
    "section": "Allgemeine Fragen",
    "since": "745",
-   "html": "<p>Wo würden Sie suchen: a) Ihre Firmendaten und Steuernummer, b) Ihre Preisliste (Artikel &amp; Leistungen), c) die Datensicherung?</p><p>Wäre „Einstellungen“ (mit Zahnrad) statt „Betrieb“ für Sie klarer? Und gehört die Preisliste eher zu „Verkauf“?</p><p><small>Bitte im Kommentar antworten. Intern: C26</small></p>"
+   "html": "<p>Wo würden Sie suchen: a) Ihre Firmendaten und Steuernummer, b) Ihre Preisliste (Artikel &amp; Leistungen), c) die Datensicherung?</p><p>Wäre „Einstellungen“ (mit Zahnrad) statt „Betrieb“ für Sie klarer? Und gehört die Preisliste eher zu „Verkauf“?</p><p><small>Bitte unten antworten. Intern: C26</small></p>",
+   "kind": "frage"
   },
   {
    "id": "frage3",
@@ -61,7 +63,8 @@
    "title": "Finden Sie sich in den fünf Bereichen zurecht?",
    "section": "Allgemeine Fragen",
    "since": "745",
-   "html": "<p>Unten stehen Start · Verkauf · Kunden · Geld · Betrieb. Was haben Sie gesucht und nicht (oder erst spät) gefunden? Wo haben Sie es zuerst vermutet?</p><p><small>Bitte im Kommentar antworten. Intern: C23</small></p>"
+   "html": "<p>Unten stehen Start · Verkauf · Kunden · Geld · Betrieb. Was haben Sie gesucht und nicht (oder erst spät) gefunden? Wo haben Sie es zuerst vermutet?</p><p><small>Bitte unten antworten. Intern: C23</small></p>",
+   "kind": "frage"
   },
   {
    "id": "frage4",
@@ -69,7 +72,8 @@
    "title": "Angefangene Eingaben ohne „Entwürfe“-Bereich",
    "section": "Allgemeine Fragen",
    "since": "745",
-   "html": "<p>Kontor merkt sich pro Art (Rechnung, Angebot, Kunde …) eine angefangene Eingabe und fragt beim nächsten Öffnen „Weiter bearbeiten“ oder „Neu beginnen“. Einen Bereich „Entwürfe“ gibt es nicht.</p><p>Vermissen Sie eine Liste mit Entwürfen? Ist die Frage beim Öffnen hilfreich oder lästig?</p><p><small>Bitte im Kommentar antworten. Intern: Regel 3</small></p>"
+   "html": "<p>Kontor merkt sich pro Art (Rechnung, Angebot, Kunde …) eine angefangene Eingabe und fragt beim nächsten Öffnen „Weiter bearbeiten“ oder „Neu beginnen“. Einen Bereich „Entwürfe“ gibt es nicht.</p><p>Vermissen Sie eine Liste mit Entwürfen? Ist die Frage beim Öffnen hilfreich oder lästig?</p><p><small>Bitte unten antworten. Intern: Regel 3</small></p>",
+   "kind": "frage"
   },
   {
    "id": "frage5",
@@ -77,7 +81,8 @@
    "title": "Rote Warnungen vor dem Löschen",
    "section": "Allgemeine Fragen",
    "since": "745",
-   "html": "<p>Vor allem, was sich nicht rückgängig machen lässt, warnt Kontor rot. Erscheint das passend, zu oft oder zu selten? Hat Sie eine Warnung überrascht?</p><p><small>Bitte im Kommentar antworten. Intern: Regel 7</small></p>"
+   "html": "<p>Vor allem, was sich nicht rückgängig machen lässt, warnt Kontor rot. Erscheint das passend, zu oft oder zu selten? Hat Sie eine Warnung überrascht?</p><p><small>Bitte unten antworten. Intern: Regel 7</small></p>",
+   "kind": "frage"
   },
   {
    "id": "frage6",
@@ -85,7 +90,8 @@
    "title": "Welcher Stil gefällt Ihnen?",
    "section": "Allgemeine Fragen",
    "since": "745",
-   "html": "<p>Betrieb → „Darstellung“ → Stil. Welcher Stil gefällt Ihnen am besten, welcher gar nicht – und warum (Lesbarkeit, Farben, Schrift)?</p><p><small>Bitte im Kommentar antworten. Intern: Stile</small></p>"
+   "html": "<p>Betrieb → „Darstellung“ → Stil. Welcher Stil gefällt Ihnen am besten, welcher gar nicht – und warum (Lesbarkeit, Farben, Schrift)?</p><p><small>Bitte unten antworten. Intern: Stile</small></p>",
+   "kind": "frage"
   },
   {
    "id": "frage7",
@@ -93,7 +99,8 @@
    "title": "Brauchen Sie „Belege &amp; Ausgaben“?",
    "section": "Allgemeine Fragen",
    "since": "745",
-   "html": "<p>Kassenbons, Quittungen und Kontoauszüge lassen sich in Kontor sammeln (Betrieb → „Zusatzbereiche“). Bei neuen Nutzern ist das zunächst ausgeschaltet.</p><p>Würden Sie es nutzen? Sollte es von Anfang an eingeschaltet sein?</p><p><small>Bitte im Kommentar antworten. Intern: C24</small></p>"
+   "html": "<p>Kassenbons, Quittungen und Kontoauszüge lassen sich in Kontor sammeln (Betrieb → „Zusatzbereiche“). Bei neuen Nutzern ist das zunächst ausgeschaltet.</p><p>Würden Sie es nutzen? Sollte es von Anfang an eingeschaltet sein?</p><p><small>Bitte unten antworten. Intern: C24</small></p>",
+   "kind": "frage"
   },
   {
    "id": "frage8",
@@ -101,7 +108,8 @@
    "title": "Ihr Gesamteindruck",
    "section": "Allgemeine Fragen",
    "since": "745",
-   "html": "<p>Was hat Sie beim Testen am meisten gestört? Was hat Ihnen gefallen? Gibt es etwas, das Sie in Kontor erwartet und nicht gefunden haben?</p><p><small>Bitte im Kommentar antworten. Intern: allgemein</small></p>"
+   "html": "<p>Was hat Sie beim Testen am meisten gestört? Was hat Ihnen gefallen? Gibt es etwas, das Sie in Kontor erwartet und nicht gefunden haben?</p><p><small>Bitte unten antworten. Intern: allgemein</small></p>",
+   "kind": "frage"
   },
   {
    "id": "tf00",

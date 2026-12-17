@@ -1,7 +1,7 @@
 {
 ".htaccess": "25caa11f1b5e9a9e79d9ba82775f545f38636c7f5ee2a20e23b8f7385f492d34",
-"api.php": "2fed43bc068b5bffa4480ad4c2ef685cf1b9cc26ca52711a8ba6aed4e4e4dd13",
-"faelle.json": "ce4040b087bce559924f7d44e767471e54efeb387d8d29dd672a1033bf9d5a21",
+"api.php": "49d1edcc9ef9eb6174cf2f966496877006e2ebd92a416e9038856ed49d5e9bbb",
+"faelle.json": "9e613f256344299cf43fee35a6b237e9ac66e096a1215e94ce4d363111fbfba3",
 "img/Erststart_01_Bestaetigungen.jpg": "983ebe1aa4e2d7c00d870da3ee670c6947fb3aca2b3369106a56893933e7fdad",
 "img/Erststart_02_Weiter.jpg": "d94d162adee345b9a07191dada3f17e8b4fa66cbb9449d2942c3620c8a252468",
 "img/F07_01_preismatrix.jpg": "d04c78b999ffd083c860b9ad22a6fc2123047ac51f10cdd3caa87679bfe5d4a0",
@@ -211,5 +211,5 @@
 "img/phone/V724_2_invoice_dates.jpg": "8f99d9d4086487a4fa180c207fa5fc1f9d4700860de669c5245ac93de1d14abc",
 "img/phone/V724_3_order_confirm.jpg": "2a6a9361a8e1cdbad379738745a863e0c7f2bbcf144d4da43fd4e375437c53f0",
 "img/phone/marketing_06_backup.jpg": "3eae267aebe112d842ccbd4df79862d543dd932031a32be37162f6cc7a41ac02",
-"index.html": "4405130d2657ab631498b492b5046b15242efec761c3c96b69894251a52f7a79"
+"index.html": "e193f358123d60c9f0921f75c871fdf02696ade1bc12a2fcc2468c3e887cce14"
 }

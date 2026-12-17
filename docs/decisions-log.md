@@ -2584,3 +2584,6 @@ Taste questions now go to testers as numbered questions („Frage 1“…) in th
 answered in the comment field: 1 area tap / „Zurück zu“ (C25), 2 „Betrieb“ vs „Einstellungen“ + where the price list
 lives (C26), 3 the five areas (C23), 4 no drafts area (rule 3), 5 loud red warnings (rule 7), 6 styles, 7 Belege &
 Ausgaben default (C24), 8 overall impression. New taste questions are added there as „Frage n“ (ids `frage<n>`).
+- Protocol tool: questions carry `"kind": "frage"`; the page shows only an answer field („Antwort speichern“, status
+  `antwort` = „Beantwortet“, added to `api.php` STATUSES). **Gotcha:** `build.py` marks files as uploaded on every
+  run – build previews into a scratch dir only after restoring `hochgeladen.json`, or the next real package misses files.
