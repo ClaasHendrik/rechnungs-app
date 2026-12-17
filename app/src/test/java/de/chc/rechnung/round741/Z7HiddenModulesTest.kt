@@ -24,7 +24,7 @@ class Z7HiddenModulesTest : GuideHarness() {
     @Test fun noEntryPoints() {
         seedBase()
         startApp()
-        waitForText("Neue Rechnung")
+        tap(rail("Home")); waitForText("Belege & Ausgaben ansehen")
         compose.onAllNodes(hasText("Zeit erfassen")).assertCountEquals(0)
         compose.onAllNodes(hasText("Zeiten & Projekte", substring = true)).assertCountEquals(0)
         tap(rail("Optionen")); waitForText("Betrieb")

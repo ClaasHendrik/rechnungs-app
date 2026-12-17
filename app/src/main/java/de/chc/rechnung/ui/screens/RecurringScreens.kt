@@ -144,7 +144,10 @@ private fun PlanFields(form: PlanForm, startLabel: String = "Erster Zeitraum", o
         // 734 (C12, option C): the months repeat every year – said plainly, with presets and real dates below.
         Text("Jedes Jahr in diesen Monaten", style = MaterialTheme.typography.labelLarge)
         val preset = SEASONS.firstOrNull { it.second == form.mask } ?: SEASONS.last()
-        ChoiceRow(SEASONS, preset, { it.first }, { p -> if (p.second > 0) onChange(form.copy(mask = p.second)) }, maxPerRow = 4)
+        // 741: four two-line buttons in a row are too tight on a phone (labels shrank or got cut) – 2 × 2 there.
+        androidx.compose.foundation.layout.BoxWithConstraints {
+            ChoiceRow(SEASONS, preset, { it.first }, { p -> if (p.second > 0) onChange(form.copy(mask = p.second)) }, maxPerRow = if (maxWidth < 480.dp) 2 else 4)
+        }
         val first = seasonStart(form.mask)
         de.chc.rechnung.ui.components.ToggleGrid(
             options = (0 until 12).map { (first - 1 + it) % 12 + 1 },

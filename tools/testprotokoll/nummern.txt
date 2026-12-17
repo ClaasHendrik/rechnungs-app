@@ -85,3 +85,6 @@ tf77	TF 77
 tf78	TF 78
 tf79	TF 79
 tf80	TF 80
+tf81	TF 81
+tf82	TF 82
+tf83	TF 83
