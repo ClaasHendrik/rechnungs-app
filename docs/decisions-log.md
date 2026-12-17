@@ -2324,3 +2324,15 @@ Claas is planning the roll-out on Google Play **no later than end of March 2027*
    - **After a subscription ends,** issued invoices must stay readable and exportable (GoBD, 8–10 years).
      Suggestion: read-only mode. To confirm with the lawyer and Jens.
 5. **Name: Kontor** stays, regardless of the trademark check, unless something blocks it at go-live.
+
+## 2026-12-17 — Working price: 7,99 € a month for the base app (Claas)
+
+- **Kontor base app (everything in v1.0): 7,99 € a month including VAT** (6,71 € net; about 5,71 € per
+  subscriber after Google's 15 % service fee). Claas: "that number should be the working basis from now on";
+  it may still be adjusted before roll-out based on how testers react.
+- Basis: comparison of sevdesk, Lexware Office, Accountable, Odoo, invoicing programs and trades software
+  (entry tiers about 8–12 € net; cloud bookkeeping 20–35 €; trades software 59–75 € per user).
+- **Still open, as proposals only** (not decided): yearly price 79,99 €; later modules 2,99–3,99 € each;
+  "Kontor Komplett" upper limit about 14,99 €; free trial 30 days; founding-customer price for testers and first
+  customers. Build Play Billing so that these can be added as further subscription products / offers without
+  changing the base product.
