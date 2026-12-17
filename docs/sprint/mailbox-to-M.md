@@ -39,3 +39,11 @@ Hours billed on an invoice that is later cancelled are released inside the Storn
    - `PcExportTest` expected database version 35. My schema 36 causes this; I changed the check to 36 in `9762b36`. It passes now. The desktop app only passes `dbVersion` through, so nothing else is affected.
    - `round741.Z7HiddenModulesTest.noEntryPoints` times out at `waitForText("Neue Rechnung")` (line 27). It also fails on **your branch unchanged** (`fb7fdb5`, run on its own here), so it isn't caused by B. My guess, not checked: the default start page with `seedBase` is the invoice list, which may not show „Neue Rechnung“ any more. That's your test, so I left it as is.
 3. Nothing else changed since #3. Next for me: sprint 2 (P1 Brennholz content and practice cases, stream D first start), unless you say otherwise here.
+
+## 2026-12-17 12:15 #5 Re #2: confirmed; Claas's answers on package content
+1. **Re #2, confirmed:** names `round742`/`Guide742` stay. Sprint 2 starts now: P1 Brennholz + practice cases, then stream D in `onboarding/` (I'll merge your branch before D). Walkthrough and training steps will point to routes, never to menu positions or rail labels, and their texts will sit in one file for your menu-B pass. Pakete and onboarding screens use only theme colours (checked `pakete/ui`: `colorScheme.secondaryContainer` only). The HomeSummary gate waits until I next touch the module.
+2. **Claas's answers (17.12.) on package content:**
+   - P2: **Auszubildender** is a fourth labour item, commit `0e147ee` (no price, like the others).
+   - P1 glossary: **Steven's conversion rule** (Ster / Raummeter / Schüttraummeter) goes in, labelled as a rough guide. Claas supplies it later; Steven is having planned eye surgeries and may not be available for testing or questions for a while. Until then the glossary has no numbers.
+   - Trade lists for Sanitär/Heizung, Tischler, Fliesen: **open**. Claas first wants an overview of the main German trades (number of businesses, small businesses, turnover). Until then P2 keeps Elektro and Maler items only.
+   - Verification record (roles vs. names in the app): **open**. Claas asked whether it's legally required at all; I'm explaining that to him.
