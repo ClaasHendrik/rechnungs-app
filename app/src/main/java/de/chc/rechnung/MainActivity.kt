@@ -122,42 +122,71 @@ internal fun RechnungAppRoot() {
     // 727 (review M4): an incoming file is shown first and only saved after "Speichern" – no app on the device can plant
     // a supplier invoice in the books unnoticed. Only content:// links (no file://), at most 20 MB (review L6).
     var pendingIncoming by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<IncomingFiles.Pending?>(null) }
+    var eingangDatei by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<de.chc.rechnung.eingang.Eingang.Datei?>(null) }
     val incomingScope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(incoming) {
         val uri = incoming ?: return@LaunchedEffect
         IncomingFiles.uri.value = null
-        if (uri.scheme != android.content.ContentResolver.SCHEME_CONTENT) {
-            android.widget.Toast.makeText(ctx, "Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.", android.widget.Toast.LENGTH_LONG).show()
-            return@LaunchedEffect
-        }
-        val (bytes, name) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val size = runCatching {
-                ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)
-                    ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
-            }.getOrNull()
-            val b = if (size != null && size > IncomingFiles.MAX_BYTES) null
-                else runCatching { ctx.contentResolver.openInputStream(uri)?.use { IncomingFiles.readCapped(it) } }.getOrNull()
-            val n = runCatching {
-                ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
-                    ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-            }.getOrNull().orEmpty()
-            b to n
-        }
-        if (bytes == null) {
-            android.widget.Toast.makeText(ctx, "Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).", android.widget.Toast.LENGTH_LONG).show()
-            return@LaunchedEffect
-        }
-        val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { de.chc.rechnung.einvoice.EInvoiceReader.read(bytes) }
-        }
-        parsed.fold(
-            onSuccess = { pendingIncoming = IncomingFiles.Pending(bytes, name, it) },
-            onFailure = { e ->
-                val msg = (e as? de.chc.rechnung.einvoice.EInvoiceReader.NotAnEInvoice)?.message ?: "Die Datei konnte nicht gelesen werden."
-                android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
+        // Z 749: resetting the flow above restarts this effect; the read runs in the root scope so it is not cancelled midway.
+        incomingScope.launch {
+            if (uri.scheme != android.content.ContentResolver.SCHEME_CONTENT) {
+                android.widget.Toast.makeText(ctx, "Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.", android.widget.Toast.LENGTH_LONG).show()
+                return@launch
             }
-        )
+            val (bytes, name) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val size = runCatching {
+                    ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)
+                        ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+                }.getOrNull()
+                val b = if (size != null && size > IncomingFiles.MAX_BYTES) null
+                    else runCatching { ctx.contentResolver.openInputStream(uri)?.use { IncomingFiles.readCapped(it) } }.getOrNull()
+                val n = runCatching {
+                    ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                }.getOrNull().orEmpty()
+                b to n
+            }
+            if (bytes == null) {
+                android.widget.Toast.makeText(ctx, "Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).", android.widget.Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            // ---- Z 749 (M #12): any shared file – Kontor guesses what it is, the user picks where it goes.
+            val art = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                de.chc.rechnung.eingang.Eingang.erkenne(bytes, name,
+                    isEInvoice = { b -> runCatching { de.chc.rechnung.einvoice.EInvoiceReader.read(b) }.isSuccess },
+                    isCamt = { b -> de.chc.rechnung.belege.bank.BankImport.isCamt(b) })
+            }
+            eingangDatei = de.chc.rechnung.eingang.Eingang.Datei(uri, name, bytes, art)
+        }
     }
+    eingangDatei?.let { d ->
+        de.chc.rechnung.eingang.ui.EingangAuswahl(d, belege = de.chc.rechnung.Modules.belege, onDismiss = { eingangDatei = null }) { ziel ->
+            eingangDatei = null
+            val E = de.chc.rechnung.eingang.Eingang
+            when (ziel) {
+                de.chc.rechnung.eingang.Eingang.Ziel.E_RECHNUNG -> incomingScope.launch {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { de.chc.rechnung.einvoice.EInvoiceReader.read(d.bytes) } }.fold(
+                        onSuccess = { pendingIncoming = IncomingFiles.Pending(d.bytes, d.name, it) },
+                        onFailure = { e ->
+                            val msg = (e as? de.chc.rechnung.einvoice.EInvoiceReader.NotAnEInvoice)?.message ?: "Die Datei konnte nicht gelesen werden."
+                            android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
+                        })
+                }
+                else -> {
+                    E.uebergeben(de.chc.rechnung.eingang.Eingang.Uebergabe(ziel, d.uri, d.name, d.bytes))
+                    navController.navigate(when (ziel) {
+                        de.chc.rechnung.eingang.Eingang.Ziel.KUNDEN -> Screen.UmstiegImport.of("KUNDEN")
+                        de.chc.rechnung.eingang.Eingang.Ziel.ARTIKEL -> Screen.UmstiegImport.of("ARTIKEL")
+                        de.chc.rechnung.eingang.Eingang.Ziel.ALTE_RECHNUNGEN_TABELLE -> Screen.UmstiegImport.of("RECHNUNGEN")
+                        de.chc.rechnung.eingang.Eingang.Ziel.KONTOAUSZUG -> Screen.EingangKontoauszug.route
+                        de.chc.rechnung.eingang.Eingang.Ziel.BELEG -> Screen.Expense.withId(0L)
+                        else -> Screen.ImportInvoice.withCustomer(0L)
+                    })
+                }
+            }
+        }
+    }
+    // ---- end Z 749
     pendingIncoming?.let { p ->
         val inv = p.invoice
         de.chc.rechnung.ui.components.AlertDialog(
@@ -455,6 +484,12 @@ internal fun RechnungAppRoot() {
                     onOpenExpense = { id -> navController.navigate(Screen.Expense.withId(id)) },
                     onOpenStatement = { id -> navController.navigate(Screen.Statement.withId(id)) }
                 )
+            }
+            // Z 749: a bank statement shared to Kontor („Teilen“) – S's import and review page.
+            composable(Screen.EingangKontoauszug.route) {
+                val u = androidx.compose.runtime.remember { de.chc.rechnung.eingang.Eingang.abholen(de.chc.rechnung.eingang.Eingang.Ziel.KONTOAUSZUG) }
+                if (u == null) LaunchedEffect(Unit) { navController.popBackStack() }
+                else de.chc.rechnung.belege.bank.BankStatementImport(u.uri, onClose = { navController.popBackStack() })
             }
             composable(Screen.BelegeStatements.route) {
                 de.chc.rechnung.belege.ui.BelegeScreen(

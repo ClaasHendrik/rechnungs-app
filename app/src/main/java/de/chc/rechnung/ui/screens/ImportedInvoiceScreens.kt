@@ -115,6 +115,14 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
         }
     }
 
+    // 749: a PDF shared to Kontor („Teilen“ → „Als alte Rechnung übernehmen“) comes in already attached.
+    LaunchedEffect(Unit) {
+        val u = de.chc.rechnung.eingang.Eingang.abholen(de.chc.rechnung.eingang.Eingang.Ziel.ALTE_RECHNUNG_PDF) ?: return@LaunchedEffect
+        val bmp = withContext(Dispatchers.IO) { VordruckBackgroundImport.loadBitmap(context, u.uri, true, maxDimension = IMPORT_IMAGE_MAX_PX) }
+        if (bmp == null) message = "Datei konnte nicht gelesen werden."
+        else { attachment = ImportedInvoices.Attachment.Pdf(u.uri); preview = bmp; message = null }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(

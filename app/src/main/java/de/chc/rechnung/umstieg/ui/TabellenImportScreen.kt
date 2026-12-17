@@ -28,6 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,6 +91,16 @@ fun TabellenImportScreen(art: Art, onBack: () -> Unit, onOpenList: () -> Unit) {
                 fileName = name; table = t; mapping = TabellenImport.guess(art, t.header); messageText = null; schritt = Schritt.SPALTEN
             }
             .onFailure { e -> messageText = (e as? TabellenLeser.NichtLesbar)?.message ?: "Die Datei ließ sich nicht lesen." }
+    }
+
+    // 749: a table shared to Kontor („Teilen“) arrives here with the chosen kind – straight to the column step.
+    LaunchedEffect(art) {
+        val ziel = when (art) {
+            Art.KUNDEN -> de.chc.rechnung.eingang.Eingang.Ziel.KUNDEN
+            Art.ARTIKEL -> de.chc.rechnung.eingang.Eingang.Ziel.ARTIKEL
+            Art.RECHNUNGEN -> de.chc.rechnung.eingang.Eingang.Ziel.ALTE_RECHNUNGEN_TABELLE
+        }
+        de.chc.rechnung.eingang.Eingang.abholen(ziel)?.let { load(it.name.ifBlank { "Tabelle" }, it.bytes) }
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->

@@ -105,6 +105,7 @@ object TabNavigation {
         route == "settings/modules" -> "Zusatzbereiche"
         route.startsWith("settings/legal") -> "Rechtliches & Lizenzen"
         route == "belege/statements" -> "Kontoauszüge"
+        route == "eingang/kontoauszug" -> "Kontoauszug einlesen"
         route.startsWith("belege/expense") -> "Beleg"
         route.startsWith("belege/statement/") -> "Kontoauszug"
         route == "belege" -> "Belege & Ausgaben"

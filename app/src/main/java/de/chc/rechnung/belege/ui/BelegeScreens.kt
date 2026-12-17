@@ -294,9 +294,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                     }
                 }
             }
-            AttachmentCard(
-                "Foto oder PDF des Belegs", preview, message,
-                onAttachment = { a, bmp ->
+            val attach: (Belege.Attachment, Bitmap) -> Unit = { a, bmp ->
                     attachment = a; preview = bmp; message = null; suggestion = null
                     if (a is Belege.Attachment.FileUri) scope.launch {
                         suggestion = withContext(Dispatchers.IO) {
@@ -307,7 +305,16 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                             }.getOrNull()
                         }
                     }
-                },
+                }
+            // Z 749: a PDF shared to Kontor („Teilen“ → „Als Beleg erfassen“) comes in already attached, with the suggestion.
+            LaunchedEffect(Unit) {
+                val u = de.chc.rechnung.eingang.Eingang.abholen(de.chc.rechnung.eingang.Eingang.Ziel.BELEG) ?: return@LaunchedEffect
+                val bmp = withContext(Dispatchers.IO) { VordruckBackgroundImport.loadBitmap(context, u.uri, true, maxDimension = MAX_PX) }
+                if (bmp == null) message = "Datei konnte nicht gelesen werden." else attach(Belege.Attachment.FileUri(u.uri, "pdf"), bmp)
+            }
+            AttachmentCard(
+                "Foto oder PDF des Belegs", preview, message,
+                onAttachment = attach,
                 onError = { message = it },
                 onRemove = if (attachment != null) ({ attachment = null; preview = null }) else null,
             )

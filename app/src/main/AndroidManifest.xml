@@ -52,14 +52,21 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- 0.9.4: open a received e-invoice (XRechnung XML, ZUGFeRD PDF) straight from the mail or files app. -->
-            <intent-filter android:label="Als E-Rechnung öffnen">
+            <!-- 0.9.4: open a received e-invoice (XRechnung XML, ZUGFeRD PDF) straight from the mail or files app.
+                 749 (Z): any file Kontor can take over – tables, bank statements, e-invoices, PDFs; a chooser asks where it goes. -->
+            <intent-filter android:label="In Kontor übernehmen">
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/pdf" />
                 <data android:mimeType="application/xml" />
                 <data android:mimeType="text/xml" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+                <data android:mimeType="text/tab-separated-values" />
+                <data android:mimeType="application/csv" />
+                <data android:mimeType="application/vnd.ms-excel" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
             </intent-filter>
         </activity>
 
