@@ -2344,8 +2344,34 @@ Claas is planning the roll-out on Google Play **no later than end of March 2027*
   app privacy page, product and pricing pages build on it).
 - **The app keeps Nordlicht II as well:** Claas wants the app to have his own design, not a copy of another
   brand's style.
-- **Everything else is "playing around", not a decision:** the "Drive-In" website and app mock-ups and the
-  style samples on branch `claude/eloquent-sagan-kr435w` (`website/coors-software-drive-in/`, `brand/drive-in/`,
-  `brand/styles/`). Do not take colours, layouts or texts from there into the app or the roll-out website
-  unless Claas says so.
+- **Everything else is "playing around", not a decision:** the "Drive-In" website on branch
+  `claude/eloquent-sagan-kr435w` (`website/coors-software-drive-in/`). Do not take colours, layouts or texts from
+  there into the roll-out website unless Claas says so.
+- **Exception, see the next entry:** the app gets a style setting, and the style samples on that branch
+  (`brand/drive-in/`, `brand/styles/`) are the candidates for its optional styles. Nordlicht II stays the default.
 - Claas may still change small details, or later even the whole design; until he does, Nordlicht II applies.
+
+## 2026-12-17 — Wanted in v1.0 at roll-out (Claas; for the main session)
+
+Claas wants these in the app at roll-out (end of March 2027), in addition to everything already built, Play Billing
+(7,99 €) and the hidden Zeiten module (Z7). "More to come possibly." Background that already exists is named per item.
+
+1. **Style setting: 5 styles, each light and dark (5–10 designs).** Nordlicht II is the default. Builds on the style
+   session's decisions of 16.12. on `claude/eloquent-sagan-kr435w` (hidden setting deep in the menu, proposal
+   Betrieb › Darstellung; samples in `brand/styles/`, 14 styles incl. Drive-In; fonts all OFL/Apache). **Open:**
+   which 5 styles.
+2. **Industry packages** (units, workflow, terminology, training cases, sample data …) **and a good way to choose one
+   at the start.** Specs P1–P8 on `claude/sharp-ride-u4hvcl` (`docs/branchenpakete/`); packages ship inside the app
+   only (13.12.); free-text entry with package suggestions (C22); changing the industry later allowed (C21).
+   The package mechanism itself (setup questions, verification record per package) is not built yet.
+3. **Training for first-time users** with the chosen package's practice cases, or a neutral version. **Start with
+   P2 Handwerk** and differentiate further (units, products …). Builds on the practice data (`TEST` prefix,
+   „Übungsdaten löschen“, Echtstart flag) and the Testbereich.
+4. **Short intro walkthrough, 5–10 screens/points.** C19 (12.12.) said ≤ 7 screens × ≤ 3 points, after setup,
+   skippable, re-openable from Hilfe — now shortened to 5–10 points.
+5. **Setup wizard** so first-time users set the app up to suit them. Order still to decide (proposal from the Zeiten
+   session: a short part before the training — business type and package — and the rest after it, at the real
+   start: own business data, number range, backup wizard).
+
+**Effect on the timeline:** together with Play Billing this is clearly more than the 4 weeks to the feature freeze on
+29.01.2027 in the roll-out timeline. Claas decides how to fit it (scope, parallel sessions, or dates).
