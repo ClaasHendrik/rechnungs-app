@@ -94,6 +94,18 @@ class BrennholzRulesTest {
         assertTrue(PaketInstaller.ratesAsked(bh, answers(PaketKatalog.KU to "nein", PaketKatalog.UST_HOLZ to "7")))
     }
 
+    @Test fun practiceCasesUseOwnTestCustomers() {
+        PaketKatalog.ALL.forEach { p ->
+            val names = p.practice.customers.map { it.name }
+            p.practice.documents.forEach { d ->
+                assertTrue("${p.id} ${d.customer}", d.customer in names)
+                assertTrue(d.lines.isNotEmpty() && d.lines.all { it.price > 0 && it.quantity > 0 })
+            }
+            assertEquals(p.id, 1, p.practice.documents.count { it.kind == de.chc.rechnung.pakete.UebungsBeleg.Art.RECHNUNG })
+            assertEquals(p.id, 1, p.practice.documents.count { it.kind == de.chc.rechnung.pakete.UebungsBeleg.Art.ANGEBOT })
+        }
+    }
+
     @Test fun tableSize() {
         assertEquals(18, bh.priceTables.single().entries)
         assertEquals(6, PaketPreistabelle("x", "Ster", listOf("a" to listOf("1", "2", "3"), "b" to listOf("1", "2"))).entries)
@@ -107,6 +119,7 @@ class BrennholzInstallTest {
     @Test fun applyCreatesTableAndUnits() = runBlocking {
         val db = app.database
         UnitSeeds.ensureSeeded(db)
+        ensureTestTemplate(db)
         // The database outlives a single test in this runner: start without price tables.
         db.priceMatrixGroupDao().getAll().forEach { db.priceMatrixGroupDao().delete(it.id) }
         val a = PaketInstaller.withDefaults(PaketKatalog.BRENNHOLZ, mapOf(PaketKatalog.KU to "nein", PaketKatalog.UST_HOLZ to "7", "ust_lieferung" to "7", "ust_dienst" to "19"))
@@ -128,6 +141,21 @@ class BrennholzInstallTest {
         assertTrue(app.settingsRepository.isMarked(FirewoodVat.FLAG))
         assertEquals(PaymentTerms.CASH_ON_DELIVERY, app.settingsRepository.settingsFlow.first().defaultPaymentTerms)
 
+        // P1-TC1 as the practice invoice (draft, no number): 2 × 90 + 25 + 6 = 211,00 net, all at the chosen 7 %.
+        assertEquals(PaketInstaller.Uebung(3, 1, 1), PaketInstaller.loadPractice(app, PaketKatalog.BRENNHOLZ, a))
+        val maria = db.customerDao().getAll().single { it.name == "TEST Maria Beispiel" }
+        val inv = db.invoiceDao().getAllForCustomer(maria.id).single()
+        assertNull(inv.invoiceNumber)
+        assertEquals(PaymentTerms.CASH_ON_DELIVERY, inv.paymentTerms)
+        val lines = db.invoiceLineItemDao().getForInvoice(inv.id)
+        assertEquals(211.0, lines.sumOf { it.quantity * it.unitPriceNet }, 0.001)
+        assertTrue(lines.all { it.taxRateType == TaxRateType.REDUCED })
+        assertTrue("linked to the table entry", lines.first().sourceProductId != null)
+        // No briquettes sold: the offer has no briquette line.
+        val gasthof = db.customerDao().getAll().single { it.name == "TEST Gasthof Zur Linde GmbH" }
+        val offerLines = db.offerLineItemDao().getForOffer(db.offerDao().getAll().single { it.customerId == gasthof.id }.id)
+        assertEquals(listOf("Brennholz Buche, kammergetrocknet", "Lieferung bis 50 km"), offerLines.map { it.description })
+
         // Applying again: the existing table is kept, nothing is duplicated.
         val count = db.productDao().getAll().size
         val again = PaketInstaller.plan(app, PaketKatalog.BRENNHOLZ, a)
@@ -137,4 +165,14 @@ class BrennholzInstallTest {
         assertEquals(count, db.productDao().getAll().size)
         assertEquals(1, db.priceMatrixGroupDao().getAll().size)
     }
+}
+
+/** A plain default Vordruck, as every installed app has one (invoices need a template). */
+internal suspend fun ensureTestTemplate(db: de.chc.rechnung.data.AppDatabase) {
+    if (db.invoiceTemplateDao().getDefault() != null) return
+    db.invoiceTemplateDao().upsert(de.chc.rechnung.data.InvoiceTemplate(
+        name = "TEST Vordruck", mode = de.chc.rechnung.data.TemplateMode.FULL_LAYOUT,
+        fieldPositionsJson = de.chc.rechnung.data.TemplateJson.encodeFieldPositions(de.chc.rechnung.data.TemplateJson.defaultOverlayFieldPositions()),
+        lineItemColumnsJson = de.chc.rechnung.data.TemplateJson.encodeColumns(de.chc.rechnung.data.TemplateJson.defaultColumns()),
+        isDefault = true))
 }

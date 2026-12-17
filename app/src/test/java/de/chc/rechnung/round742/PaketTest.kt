@@ -155,9 +155,24 @@ class PaketInstallTest {
         assertEquals("", row.rechtsstand)
 
         // Practice customers: TEST only, added once.
-        assertEquals(3, PaketInstaller.loadPracticeCustomers(app, PaketKatalog.HANDWERK))
-        assertEquals(0, PaketInstaller.loadPracticeCustomers(app, PaketKatalog.HANDWERK))
+        ensureTestTemplate(db)
+        val hwAnswers = PaketInstaller.withDefaults(PaketKatalog.HANDWERK, mapOf(PaketKatalog.KU to "nein", "gewerk" to "maler"))
+        assertEquals(PaketInstaller.Uebung(3, 1, 1), PaketInstaller.loadPractice(app, PaketKatalog.HANDWERK, hwAnswers))
+        assertEquals("a second press adds nothing", PaketInstaller.Uebung(0, 0, 0), PaketInstaller.loadPractice(app, PaketKatalog.HANDWERK, hwAnswers))
         assertTrue(db.customerDao().getAll().all { it.name.startsWith("TEST") })
+        // P2-TC1 as the practice offer: netto 761,00, all at 19 % → USt. 144,59, brutto 905,59; linked to the catalogue.
+        val sommer = db.customerDao().getAll().single { it.name == "TEST Familie Sommer" }
+        val offer = db.offerDao().getAll().single { it.customerId == sommer.id }
+        assertTrue("practice offer is a draft", offer.isDraft)
+        val lines = db.offerLineItemDao().getForOffer(offer.id)
+        assertEquals(761.0, lines.sumOf { it.quantity * it.unitPriceNet }, 0.001)
+        assertTrue(lines.all { it.taxRateType == de.chc.rechnung.data.TaxRateType.STANDARD })
+        assertEquals(144.59, Math.round(lines.sumOf { it.quantity * it.unitPriceNet } * 0.19 * 100) / 100.0, 0.001)
+        assertTrue(lines.single { it.description == "Wand streichen" }.sourceProductId != null)
+        // Catalogue prices stay empty: the practice price is on the line only.
+        assertEquals(0.0, db.productDao().getAll().single { it.name == "Decke streichen" }.defaultUnitPriceNet, 0.0)
+        val hv = db.customerDao().getAll().single { it.name == "TEST Hausverwaltung Ost GmbH" }
+        assertEquals(null, db.invoiceDao().getAllForCustomer(hv.id).single().invoiceNumber)
 
         // Switching to the neutral package later (C21): nothing of Handwerk is removed; the Handwerk intro was a
         // package default, so it may be replaced; the user's own offer text still stays.

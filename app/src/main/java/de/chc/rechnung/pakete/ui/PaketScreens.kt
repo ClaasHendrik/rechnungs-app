@@ -118,7 +118,7 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
     var confirmRestart by remember { mutableStateOf(false) }
     var plan by remember { mutableStateOf<PaketInstaller.Plan?>(null) }
     var applied by remember { mutableStateOf<PaketInstaller.Plan?>(null) }
-    var practiceAdded by remember { mutableStateOf<Int?>(null) }
+    var practiceAdded by remember { mutableStateOf<PaketInstaller.Uebung?>(null) }
     var canPractice by remember { mutableStateOf(false) }
     val missing = PaketInstaller.missing(paket, answers)
     LaunchedEffect(answers) { plan = if (missing.isEmpty()) PaketInstaller.plan(app, paket, answers) else null }
@@ -139,12 +139,15 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
                 if (done.newItems.isNotEmpty()) Line("${done.newItems.size} typische Artikel und Leistungen angelegt", "Ohne Preis – die Preise tragen Sie unter „Artikel & Leistungen“ ein.")
                 if (done.waitingForCheck.isNotEmpty()) Line("Kommt nach der fachlichen Prüfung", "${done.waitingForCheck.size} Hinweise und Artikel")
                 if (paket.practice.customers.isNotEmpty() && canPractice) {
-                    if (practiceAdded == null) {
-                        Text("Zum Ausprobieren: Übungskunden mit „TEST“ im Namen. „Übungsdaten löschen“ entfernt sie vor dem echten Start.", style = MaterialTheme.typography.bodySmall)
-                        OutlinedButton(onClick = { scope.launch { practiceAdded = PaketInstaller.loadPracticeCustomers(app, paket) } }) {
-                            Text("Übungskunden anlegen (${paket.practice.customers.size})")
+                    val added = practiceAdded
+                    if (added == null) {
+                        Text("Zum Ausprobieren: Übungskunden mit „TEST“ im Namen" +
+                            (if (paket.practice.documents.isNotEmpty()) ", dazu eine Beispielrechnung und ein Beispielangebot ohne Nummer" else "") +
+                            ". „Übungsdaten löschen“ entfernt alles vor dem echten Start.", style = MaterialTheme.typography.bodySmall)
+                        OutlinedButton(onClick = { scope.launch { practiceAdded = PaketInstaller.loadPractice(app, paket, done.answers) } }) {
+                            Text("Übungsdaten anlegen")
                         }
-                    } else Text(if (practiceAdded == 0) "Die Übungskunden gibt es schon." else "$practiceAdded Übungskunden angelegt.")
+                    } else Text(practiceText(added))
                 }
                 Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Fertig") }
                 return@Column
@@ -239,6 +242,15 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
             }
         }
     }
+}
+
+private fun practiceText(u: PaketInstaller.Uebung): String {
+    val parts = listOfNotNull(
+        u.customers.takeIf { it > 0 }?.let { "$it Übungskunden" },
+        u.invoices.takeIf { it > 0 }?.let { if (it == 1) "1 Rechnung zum Prüfen" else "$it Rechnungen zum Prüfen" },
+        u.offers.takeIf { it > 0 }?.let { if (it == 1) "1 Angebot" else "$it Angebote" }
+    )
+    return if (parts.isEmpty()) "Die Übungsdaten gibt es schon." else "Angelegt: " + parts.joinToString(", ") + "."
 }
 
 @Composable
