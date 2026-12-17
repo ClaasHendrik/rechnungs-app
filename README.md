@@ -7,6 +7,26 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.28 (17.12.2026, Build 744) — Angefangenes kommt wieder
+
+- **Nichts geht verloren:** Wenn Sie eine neue Rechnung, ein Angebot, einen Auftrag, einen Kunden, einen Artikel oder
+  einen Beleg anfangen und die Seite verlassen – auch mit dem Pfeil zurück oder weil das Telefon die App schließt –,
+  merkt sich die App Ihre Eingaben. Beim nächsten Öffnen fragt sie: „Weiter bearbeiten“ oder „Neu beginnen“.
+  Pro Art wird eine angefangene Eingabe gemerkt (die neueste). Einen Bereich „Entwürfe“ gibt es nicht.
+- **Nicht gespeicherte Änderungen** an einem vorhandenen Kunden, Artikel, Beleg oder einer Rechnung ohne Nummer kommen
+  ebenso zurück („Weiter bearbeiten“ oder „Änderungen verwerfen“).
+- **Kein „Entwurf speichern“ mehr** bei neuen Rechnungen und Angeboten: Eine Nummer bekommt das Dokument erst beim
+  Abschließen. Rechnungen, die die App vorbereitet hat („Zum Prüfen“), können Sie weiter mit „Änderungen speichern“
+  ablegen.
+- **Kunden: „Unvollständig speichern“** (vorher „Als Entwurf speichern“). Solche Kunden heißen „Unvollständig“ und
+  stehen auf der Startseite zum Vervollständigen.
+- **Rote Warnung** jetzt auch vor dem Löschen von Rechnungen ohne Nummer, Angeboten, Aufträgen, Kunden, Kontaktdaten,
+  Belegen, Kontoauszügen, Preistabellen, wiederkehrenden Rechnungen, E-Rechnungen, Importen, dem Test-Protokoll und
+  vor dem Wiederherstellen eines Backups.
+- **Branchenpaket „Brennholz & Heizmaterial“** und weitere wählbare Stile unter Betrieb › Darstellung.
+- Hinweis: Angefangene Eingaben sind nicht Teil der Datensicherung. Ein angefangener Beleg merkt sich das Foto nicht –
+  bitte nach „Weiter bearbeiten“ neu aufnehmen.
+
 ## Neu in 0.9.27 (17.12.2026, Build 743) — Neue Menüleiste
 
 - **Fünf Bereiche:** unten (Telefon) bzw. links (Tablet) stehen jetzt immer „Start“, „Verkauf“, „Kunden“, „Geld“ und

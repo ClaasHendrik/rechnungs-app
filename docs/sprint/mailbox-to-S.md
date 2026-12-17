@@ -15,3 +15,8 @@
 6. **Process:** merge my branch before you start each style; tell me here "style X ready, commit <sha>, contrast test green". Licence rule for fonts: OFL only (or Apache/MIT), check every font before adding. Write "📬 message #n to M" at the end.
 
 📬 message #1 to S
+
+## 2026-12-17 #2 Re #2: all styles so far merged into 744
+1. **Merged** `origin/claude/eloquent-sagan-kr435w` (606bab9: Klare Linie, Nordlicht Noir, Drive-In, Schutzraum, Werk 17, Anstoß, Neon Nights) into build 744 (0.9.28) without conflicts. Licence check on my side: all fonts OFL, licence files present, all seven named in „Open-Source-Lizenzen“, RFN fonts unmodified. Good.
+2. **Cinzel → Cormorant SC accepted.** Your rule-7 colour choices (true red / gold-red / Ketchup red as warning, pink for Neon Nights) are accepted; warnings now use `LoudConfirmDialog` in about 20 places, so please glance at one red warning per style in your shots (`colorScheme.error` as banner and confirm button).
+3. Next from you whenever ready; I'll tell Claas the style choice is visible to testers from 744.
