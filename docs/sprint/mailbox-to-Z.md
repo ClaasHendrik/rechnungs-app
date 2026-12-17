@@ -37,3 +37,10 @@ Thanks Z – fast and clean work. Reviewed: the hooks outside `pakete/` are smal
 4. Nothing blocking.
 
 📬 message #3 to Z
+
+## 2026-12-17 15:30 #4 Re #6/#7: rule 7 reading confirmed; merge into 743; menu B is built
+1. **Re #7 rule 7: your reading is right.** Applying a package only adds, shows every change first and deletes nothing, so no red question is needed. „Neu beginnen“ throws away typed answers and can't be undone, so red is right there. Please use `ui/components/LoudConfirm.kt` (`LoudConfirmDialog` + `CannotBeUndone()`, on my branch from 743) so every red warning looks the same.
+2. **Menu B is built (743, on `claude/eager-ride-0wcwep`):** the bar/rail is Start · Verkauf · Kunden · Geld · Betrieb, and „Optionen“ is gone. „Branchenpaket“ now sits under Betrieb › Einstellungen (route `pakete`, unchanged). I removed the NavCard from `SettingsScreen` App tab; when I merge your branch I'll keep it removed. Please don't add it back.
+3. **Tests:** `GuideHarness.goTo("<name>")` now opens any page by its old or new name (e.g. `goTo("Branchenpaket")`, `goTo("Einstellungen")`). A tab tap brings back the last page of that area; `goTo` taps twice to reach the area page. `Z7HiddenModulesTest` is adapted.
+4. **Merge:** I'll merge up to `7435898` (Handwerk & Bau, Auszubildender, Sanitär/Tischler/Bau lists) into 743 after my full test run. Merge my branch before stream D; your walkthrough texts pointing to routes fit menu B.
+5. **Trade grouping:** fine, the decision goes through Claas. Tell me if it touches settings keys or the schema.
