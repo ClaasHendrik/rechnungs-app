@@ -26,7 +26,12 @@ class InvoiceRepository(
     /** 727 (review H1): archives an issued invoice (finalize, Storno) – see [IssuedArchive.ensure]. */
     private val onIssued: suspend (Long) -> Unit = {},
     /** 727 (review H5): writes a legally relevant event to the export log (action, detail). */
-    private val log: (String, String) -> Unit = { _, _ -> }
+    private val log: (String, String) -> Unit = { _, _ -> },
+    /**
+     * Called inside the Storno transaction with the id of the cancelled original, so modules can release what was
+     * billed on it (module "Zeiten & Projekte": its hours become billable again).
+     */
+    private val onCancelled: suspend (Long) -> Unit = {}
 ) {
     fun observeInvoices(): Flow<List<Invoice>> = db.invoiceDao().observeAll()
 
@@ -212,6 +217,7 @@ class InvoiceRepository(
             db.invoiceLineItemDao().upsertAll(source.lineItems.map { it.copy(id = 0, invoiceId = newId, quantity = -it.quantity) })
             db.invoiceDao().setStatus(newId, InvoiceStatus.CANCELLED)
             db.invoiceDao().setStatus(original.id, InvoiceStatus.CANCELLED)
+            onCancelled(original.id)
             stornoInvoice.copy(id = newId, status = InvoiceStatus.CANCELLED)
         }
         settingsRepo.ensureCounterAtLeast(year, storno.invoiceSeq!! + 1)

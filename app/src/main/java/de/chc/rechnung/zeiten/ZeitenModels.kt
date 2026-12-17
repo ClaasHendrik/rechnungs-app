@@ -164,6 +164,10 @@ interface TimeEntryDao {
     @Query("SELECT * FROM time_entries WHERE invoiceId = :invoiceId ORDER BY date, id")
     suspend fun forInvoice(invoiceId: Long): List<TimeEntry>
 
+    /** Storno: the hours on a cancelled invoice are no longer billed. Returns the number of entries released. */
+    @Query("UPDATE time_entries SET invoiceId = NULL WHERE invoiceId = :invoiceId")
+    suspend fun releaseInvoice(invoiceId: Long): Int
+
     /** Names used before, most recent first – offered in the entry form. */
     @Query("SELECT worker FROM time_entries WHERE worker <> '' GROUP BY worker ORDER BY MAX(id) DESC LIMIT 12")
     suspend fun recentWorkers(): List<String>

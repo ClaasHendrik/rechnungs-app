@@ -353,7 +353,7 @@ object Zeiten {
     suspend fun applyOrderCover(app: RechnungApp, projectId: Long) = app.database.withTransaction {
         val db = app.database
         val orderId = db.projectDao().getById(projectId)?.orderId ?: return@withTransaction
-        val order = db.orderDao().getWithLineItems(orderId) ?: return@withTransaction
+        val order = loadOrder(app, orderId) ?: return@withTransaction
         val invoiceId = order.order.invoiceId ?: return@withTransaction
         val dao = db.timeEntryDao()
         val plan = orderCover(dao.forProject(projectId), order.lineItems, invoiceId)
@@ -365,6 +365,25 @@ object Zeiten {
             dao.upsert(e.copy(id = 0, minutes = e.minutes - covered, startMinute = null, endMinute = null, breakMinutes = 0, invoiceId = null, createdAt = System.currentTimeMillis()))
         }
     }
+
+    /**
+     * An order as the module sees it: when the order's invoice was cancelled (Storno), the order counts as having no
+     * invoice, so it covers no hours any more and they are billed from the project.
+     */
+    suspend fun loadOrder(app: RechnungApp, orderId: Long): de.chc.rechnung.data.OrderWithLineItems? {
+        val o = app.database.orderDao().getWithLineItems(orderId) ?: return null
+        val invoiceId = o.order.invoiceId ?: return o
+        return if (app.database.invoiceDao().getById(invoiceId)?.status == InvoiceStatus.CANCELLED) o.copy(order = o.order.copy(invoiceId = null)) else o
+    }
+
+    /**
+     * Storno of an invoice (called by the invoice repository inside its transaction): every entry billed on the
+     * cancelled invoice – from the project or covered by its order – becomes billable again.
+     */
+    suspend fun releaseCancelledInvoice(app: RechnungApp, invoiceId: Long): Int = app.database.timeEntryDao().releaseInvoice(invoiceId)
+
+    /** Billable minutes on an invoice, for the Storno dialog. */
+    suspend fun minutesOnInvoice(app: RechnungApp, invoiceId: Long): Int = app.database.timeEntryDao().forInvoice(invoiceId).sumOf { it.minutes }
 
     /** [applyOrderCover] for every project with an order (before showing open hours). */
     suspend fun applyAllOrderCovers(app: RechnungApp) {
@@ -428,7 +447,7 @@ object ZeitenSource {
         val all = db.timeEntryDao().getAll()
         val open = all.filter { it.billable && !it.isBilled }.sumOf { it.minutes }
         val pendingCover = db.projectDao().getAll().filter { it.orderId != null }.sumOf { p ->
-            val order = db.orderDao().getWithLineItems(p.orderId!!) ?: return@sumOf 0
+            val order = Zeiten.loadOrder(app, p.orderId!!) ?: return@sumOf 0
             val entries = all.filter { it.projectId == p.id }
             val plan = Zeiten.orderCover(entries, order.lineItems, order.order.invoiceId)
             entries.filter { it.id in plan.link }.sumOf { it.minutes } + plan.split.sumOf { it.second }
