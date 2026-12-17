@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -16,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.domain.PracticeData
 import de.chc.rechnung.pakete.Antworten
+import de.chc.rechnung.pakete.has
 import de.chc.rechnung.pakete.Branchenpaket
 import de.chc.rechnung.pakete.PaketEntwurf
 import de.chc.rechnung.pakete.PaketInstaller
@@ -25,6 +28,7 @@ import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.OutlinedButton
 import de.chc.rechnung.ui.components.OutlinedTextField
+import de.chc.rechnung.ui.components.Checkbox
 import de.chc.rechnung.ui.components.RadioButton
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
@@ -131,6 +135,7 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
                 Text("Übernommen: ${paket.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 if (done.changes.isEmpty() && done.newItems.isEmpty()) Text("Es war schon alles so eingestellt.")
                 done.changes.forEach { c -> Line(c.title, c.detail) }
+                done.newTables.forEach { Line("Preistabelle „${it.name}“ angelegt", "Die Preise tragen Sie unter „Preistabellen & Merkmale“ ein.") }
                 if (done.newItems.isNotEmpty()) Line("${done.newItems.size} typische Artikel und Leistungen angelegt", "Ohne Preis – die Preise tragen Sie unter „Artikel & Leistungen“ ein.")
                 if (done.waitingForCheck.isNotEmpty()) Line("Kommt nach der fachlichen Prüfung", "${done.waitingForCheck.size} Hinweise und Artikel")
                 if (paket.practice.customers.isNotEmpty() && canPractice) {
@@ -173,7 +178,19 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
                     Column(Modifier.padding(12.dp)) {
                         Text(q.text, fontWeight = FontWeight.Bold)
                         if (q.help.isNotEmpty()) Text(q.help, style = MaterialTheme.typography.bodySmall)
-                        q.options.forEach { o ->
+                        if (q.multi) q.options.forEach { o ->
+                            // Several answers: stored as "a,b" in option order, "" = none ticked.
+                            val ticked = answers.has(q.id, o.id)
+                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = ticked, role = Role.Checkbox, onValueChange = { on ->
+                                val now = q.options.map { it.id }.filter { if (it == o.id) on else answers.has(q.id, it) }
+                                answers = PaketInstaller.withDefaults(paket, answers + (q.id to now.joinToString(",")))
+                                PaketEntwurf.save(app, paket.id, answers)
+                            }), verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = ticked, onCheckedChange = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(o.label)
+                            }
+                        } else q.options.forEach { o ->
                             val selected = answers[q.id] == o.id
                             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected, onClick = {
                                 answers = PaketInstaller.withDefaults(paket, answers + (q.id to o.id))
@@ -193,9 +210,12 @@ fun PaketEinrichtungScreen(packageId: String, onBack: () -> Unit, onDone: () -> 
             }
             plan?.let { p ->
                 Text("Das ändert sich", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                if (p.changes.isEmpty() && p.newItems.isEmpty() && p.newUnits.isEmpty()) Text("Nichts – alles ist schon so eingestellt.")
+                if (p.changes.isEmpty() && p.newItems.isEmpty() && p.newUnits.isEmpty() && p.newTables.isEmpty()) Text("Nichts – alles ist schon so eingestellt.")
                 p.changes.forEach { c -> Line(c.title, c.detail) }
                 if (p.newUnits.isNotEmpty()) Line("Neue Einheiten", p.newUnits.joinToString())
+                p.newTables.forEach { t ->
+                    Line("Preistabelle „${t.name}“ mit ${t.entries} Einträgen, ohne Preis", t.axes.joinToString("\n") { (axis, options) -> "$axis: " + options.joinToString() })
+                }
                 if (p.newItems.isNotEmpty()) {
                     Line("${p.newItems.size} typische Artikel und Leistungen, ohne Preis", p.newItems.groupBy { it.group }.entries.joinToString("\n") { (g, l) -> "$g: " + l.joinToString { it.name } })
                     Text("Die Preise tragen Sie unter „Artikel & Leistungen“ selbst ein.", style = MaterialTheme.typography.bodySmall)

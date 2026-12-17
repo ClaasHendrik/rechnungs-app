@@ -5,7 +5,16 @@ import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.BusinessSettings
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.CustomerTaxStatus
+import de.chc.rechnung.data.AttributeCategory
+import de.chc.rechnung.data.AttributeOption
+import de.chc.rechnung.data.CategoryValueType
+import de.chc.rechnung.data.PaymentTerms
+import de.chc.rechnung.data.PriceMatrixGroup
 import de.chc.rechnung.data.Product
+import de.chc.rechnung.data.UnitEntity
+import de.chc.rechnung.data.UnitType
+import de.chc.rechnung.domain.FirewoodVat
+import de.chc.rechnung.domain.PriceMatrix
 import de.chc.rechnung.domain.CustomerNumbers
 import de.chc.rechnung.domain.ExportLog
 import kotlinx.coroutines.flow.first
@@ -32,6 +41,8 @@ object PaketInstaller {
         val kept: List<Aenderung>,
         val newItems: List<PaketArtikel>,
         val newUnits: List<String>,
+        /** Price tables to create; tables whose name already exists are listed in [kept] instead. */
+        val newTables: List<PaketPreistabelle> = emptyList(),
         /** Content left out until the experts have checked it (shown, so nothing is silently missing). */
         val waitingForCheck: List<String>
     )
@@ -109,7 +120,14 @@ object PaketInstaller {
                 else kept += Aenderung("Angebote gültig", "Ihre ${s.offerValidityDays} Tage bleiben.")
             }
         }
-        paket.customers.paymentTermsDays?.let { d ->
+        val customers = paket.customersBy?.invoke(answers) ?: paket.customers
+        customers.paymentTerms?.let { t ->
+            if (t != s.defaultPaymentTerms) {
+                if (s.defaultPaymentTerms == PaymentTerms.DAYS) { s = s.copy(defaultPaymentTerms = t); changes += Aenderung("Zahlungsbedingung", t.label) }
+                else kept += Aenderung("Zahlungsbedingung", "Ihre Einstellung „${s.defaultPaymentTerms.label}“ bleibt.")
+            }
+        }
+        customers.paymentTermsDays?.let { d ->
             if (d != s.defaultPaymentTermsDays) {
                 if (s.defaultPaymentTermsDays == 14) { s = s.copy(defaultPaymentTermsDays = d); changes += Aenderung("Zahlungsziel", "$d Tage") }
                 else kept += Aenderung("Zahlungsziel", "Ihre ${s.defaultPaymentTermsDays} Tage bleiben.")
@@ -125,10 +143,13 @@ object PaketInstaller {
         val existing = app.database.productDao().getAll().map { it.name.trim().lowercase() }.toSet()
         val items = items(paket, answers).filter { it.name.trim().lowercase() !in existing }
         val unitsNow = app.database.unitDao().getAll().map { it.label }.toSet()
-        val units = (paket.units + items.map { it.unit }).distinct().filter { it !in unitsNow }
+        val tablesNow = app.database.priceMatrixGroupDao().getAll().map { it.name.trim().lowercase() }.toSet()
+        val (tablesKept, tables) = paket.priceTables.partition { it.name.trim().lowercase() in tablesNow }
+        val keptAll = kept + tablesKept.map { Aenderung("Preistabelle „${it.name}“", "Ihre vorhandene Preistabelle bleibt, wie sie ist.") }
+        val units = (paket.units + items.map { it.unit } + tables.map { it.unit }).distinct().filter { it !in unitsNow }
         val waiting = paket.items.filter { it.showIf(answers) && !paket.isCleared(it.needsCheck) }.map { "Artikel „${it.name}“" } +
             paket.texts.filter { it.showIf(answers) && it.needsCheck != null && !paket.isCleared(it.needsCheck) }.map { "Hinweis ${it.id}: " + it.text.take(60) + if (it.text.length > 60) "…" else "" }
-        return Plan(paket, answers, s, changes, kept, items, units, waiting)
+        return Plan(paket, answers, s, changes, keptAll, items, units, newTables = tables, waitingForCheck = waiting)
     }
 
     /** Writes [plan]. Returns the summary stored with the installation. */
@@ -137,16 +158,20 @@ object PaketInstaller {
         // Settings are in DataStore, not in Room – written first; the database part is one transaction.
         app.settingsRepository.save(plan.settings)
         db.withTransaction {
-            plan.newUnits.forEach { db.unitDao().resolveOrCreate(it) }
+            plan.newUnits.forEach { unit(db, it) }
             plan.newItems.forEach { a ->
-                val unit = db.unitDao().resolveOrCreate(a.unit)
-                db.productDao().upsert(Product(name = a.name, unit = unit.label, unitId = unit.id, defaultUnitPriceNet = 0.0, defaultTaxRate = a.taxRate, catalogGroup = a.group))
+                val unit = unit(db, a.unit)
+                db.productDao().upsert(Product(name = a.name, unit = unit.label, unitId = unit.id, defaultUnitPriceNet = 0.0, defaultTaxRate = a.taxRate(plan.answers), catalogGroup = a.group))
             }
+            plan.newTables.forEach { createTable(db, it, plan.answers) }
         }
+        // S3: the user chose the firewood rate explicitly, so the older F14 card („7 % bestätigen?“) must not ask again.
+        if (ratesAsked(plan.paket, plan.answers)) app.settingsRepository.markOnce(FirewoodVat.FLAG)
         val summary = buildList {
             plan.changes.forEach { add("${it.title}: ${it.detail.lineSequence().first()}") }
             if (plan.newItems.isNotEmpty()) add("${plan.newItems.size} Artikel ohne Preis angelegt")
             if (plan.newUnits.isNotEmpty()) add("Einheiten: " + plan.newUnits.joinToString())
+            plan.newTables.forEach { add("Preistabelle „${it.name}“ mit ${it.entries} Einträgen ohne Preis") }
             if (plan.waitingForCheck.isNotEmpty()) add("${plan.waitingForCheck.size} Inhalte warten auf die fachliche Prüfung")
         }.joinToString("\n").ifEmpty { "Keine Änderungen nötig" }
         db.paketInstallationDao().insert(PaketInstallation(packageId = plan.paket.id, packageVersion = plan.paket.version,
@@ -174,6 +199,45 @@ object PaketInstaller {
             }
         }
         return added
+    }
+
+    /** True when the user picked VAT rates in this setup (not the case for Kleinunternehmer, who are not asked). */
+    fun ratesAsked(paket: Branchenpaket, answers: Antworten): Boolean =
+        (paket.items.mapNotNull { it.taxFrom } + paket.priceTables.mapNotNull { it.taxFrom }).any { answers[it] != null }
+
+    /** Existing unit, or a new one of the right kind (resolveOrCreate alone would make every new unit a count). */
+    private suspend fun unit(db: de.chc.rechnung.data.AppDatabase, label: String): UnitEntity {
+        db.unitDao().findByLabel(label)?.let { return it }
+        val type = when (label) {
+            "Festmeter", "Raummeter", "Schüttraummeter", "Ster", "m³", "l" -> UnitType.VOLUME
+            "t", "kg" -> UnitType.WEIGHT
+            "Stunde", "Tag", "Monat" -> UnitType.TIME
+            "m", "km" -> UnitType.LENGTH
+            "m²" -> UnitType.AREA
+            "pauschal" -> UnitType.FLAT
+            else -> UnitType.COUNT
+        }
+        val sort = db.unitDao().nextSortOrder(type)
+        val id = db.unitDao().upsert(UnitEntity(label = label, type = type, isCustom = true, sortOrder = sort))
+        return UnitEntity(id = id, label = label, type = type, isCustom = true, sortOrder = sort)
+    }
+
+    /** Categories (reused by name, missing options added), the price-table group, then one entry per combination. */
+    private suspend fun createTable(db: de.chc.rechnung.data.AppDatabase, t: PaketPreistabelle, answers: Antworten) {
+        val categoryIds = t.axes.map { (name, options) ->
+            val existing = db.attributeCategoryDao().getAll().firstOrNull { it.name.trim().equals(name, ignoreCase = true) }
+            val id = existing?.id ?: db.attributeCategoryDao().upsert(AttributeCategory(name = name, valueType = CategoryValueType.SINGLE_SELECT, sortOrder = db.attributeCategoryDao().nextSortOrder()))
+            val have = db.attributeOptionDao().getForCategory(id).map { it.label.trim().lowercase() }.toSet()
+            options.filter { it.lowercase() !in have }.forEach { o ->
+                db.attributeOptionDao().upsert(AttributeOption(categoryId = id, label = o, sortOrder = db.attributeOptionDao().nextSortOrder(id)))
+            }
+            id
+        }
+        val unit = unit(db, t.unit)
+        val group = PriceMatrixGroup(name = t.name, unitId = unit.id, defaultTaxRate = t.taxRate(answers),
+            axis0CategoryId = categoryIds[0], axis1CategoryId = categoryIds.getOrNull(1), axis2CategoryId = categoryIds.getOrNull(2),
+            sortOrder = db.priceMatrixGroupDao().nextSortOrder())
+        PriceMatrix.sync(db, group.copy(id = db.priceMatrixGroupDao().upsert(group)))
     }
 
     fun encodeAnswers(a: Antworten): String = a.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}=${it.value}" }

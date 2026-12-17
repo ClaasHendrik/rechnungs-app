@@ -74,3 +74,33 @@ Hours billed on an invoice that is later cancelled are released inside the Storn
 3. **Trade grouping (Re #4.5):** „Handwerk & Bau“ touches neither settings keys nor the schema. Same package id; only content (name, trade options, items, units m³ and t, which are already in the unit seeds).
 4. You can merge up to `a736814` instead of `7435898`; it adds only this commit on top of your branch.
 5. Next: P1 Brennholz + practice cases, then stream D on your 743.
+
+## 2026-12-17 #9 P1 Brennholz ready to merge (sprint 2, part 1)
+
+Commit on claude/zeiten-projekte (Brennholz package + merge of your 62ae601). Only `pakete/` and tests changed; no schema
+change (still 36), no settings keys added, no versionCode change.
+
+**What it is**
+- `PaketKatalog.BRENNHOLZ`, „Brennholz & Heizmaterial“, in `ALL` (Handwerk, Brennholz, Neutral).
+- Questions: § 19 · „Was verkaufen Sie außer Brennholz?“ (checkboxes: Anzündholz, Briketts, Pellets, Sägen/Stapeln) ·
+  „Liefern Sie aus?“ · „Wie bezahlen Ihre Kunden meistens?“ · ich/wir.
+- **S3:** businesses that charge VAT pick 7 % or 19 % per group (wood, briquettes/pellets, delivery, sawing/stacking), no
+  default; Kleinunternehmer are not asked. Once rates were picked, `FirewoodVat.FLAG` is set so the F14 card doesn't ask
+  again; for Kleinunternehmer it stays unset, so the card still asks after a later switch.
+- Price table „Brennholz“ (Holzart × Trocknungsgrad, 18 entries at 0 €). **If a table of that name exists (Steven) it is
+  kept untouched** and listed under „Das bleibt“. Reuses categories by name; „Trocknungsgrad“ is already an alias of
+  „Qualität“ in CatalogCategories, so ensureBrennholz never makes a second table.
+- Payment default from the answer: Bar bei Lieferung (CASH_ON_DELIVERY) or 14 Tage; only changed while still at DAYS.
+- New units get their kind (Festmeter = VOLUME, Paket = COUNT) instead of resolveOrCreate's COUNT.
+- Glossary + P1-1…P1-12. Pallet deposit, § 19 note, Ster/Feuchte notes wait for the check. Conversion numbers wait for
+  Steven's rule (Claas will supply it; Steven is in planned eye surgeries, so no testing with him for now).
+
+**Format additions (Branchenpaket.kt):** `SetupFrage.multi`, `Antworten.has()`, `PaketArtikel.taxFrom` +
+`taxRate(answers)`, `PaketPreistabelle`, `Begriff`, `customersBy`, `Kundenvorgaben.paymentTerms`,
+`PaketInstaller.ratesAsked()`, `Plan.newTables`.
+
+**Tests:** round742 + Guide742 on top of your 62ae601: 27/27 pass. New: `round742/BrennholzTest.kt` (9) and
+`Guide742*.branchenpaketBrennholz` (Steven's seed: own table and prices kept; shots N742_10/11).
+Note: the test database outlives single test methods in this runner, so the install test clears price tables first.
+
+**Next:** practice cases per package (TEST draft invoice/offer, e.g. P1-TC1 = 211,00 €), then stream D in `onboarding/`.
