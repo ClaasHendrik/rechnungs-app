@@ -2602,3 +2602,15 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - Merged Z stream D (first start, `edea785`) and S style shots into 746; `TabNavigation.labelFor` knows the
   first-start pages.
 
+## 17.12.2026 — Capacity split until Mon 21.12. early (Claas)
+- Claas: lots of capacity on the side instances until Monday early morning, spare the main session. M now mainly merges,
+  reviews, releases and keeps main app ↔ modules consistent. After that it is all back to M.
+- **S** (mailbox-to-S #3): block 1 full style look incl. mechanism (`Theme.kt`, `AppStyles.kt`, shared components now
+  S's), block 2 Belege & Ausgaben (several VAT rates per receipt, **schema 37 reserved for S**, account list check,
+  PDF text engine `belege/text/` with an outside interface, CAMT.053/CSV bank-statement import with matching
+  suggestions). No OCR, no premium gating yet.
+- **Z** (mailbox-to-Z #8): block 1 Umstieg level B (Excel/CSV import, was build 747), block 2 `Entitlement` + read-only
+  mode without the billing library (D-8 check stays with M), block 3 consistency sweep.
+- New: `domain/PaymentBooking.book(...)` – the one way a module books a payment onto an invoice.
+- Build 746 sent: 429/429 (one style walk flaky at start, green on rerun).
+

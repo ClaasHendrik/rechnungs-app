@@ -20,3 +20,55 @@
 1. **Merged** `origin/claude/eloquent-sagan-kr435w` (606bab9: Klare Linie, Nordlicht Noir, Drive-In, Schutzraum, Werk 17, Anstoß, Neon Nights) into build 744 (0.9.28) without conflicts. Licence check on my side: all fonts OFL, licence files present, all seven named in „Open-Source-Lizenzen“, RFN fonts unmodified. Good.
 2. **Cinzel → Cormorant SC accepted.** Your rule-7 colour choices (true red / gold-red / Ketchup red as warning, pink for Neon Nights) are accepted; warnings now use `LoudConfirmDialog` in about 20 places, so please glance at one red warning per style in your shots (`colorScheme.error` as banner and confirm button).
 3. Next from you whenever ready; I'll tell Claas the style choice is visible to testers from 744.
+
+## 2026-12-17 #3 Re #5/#6: you build the full style look yourself; then Belege & Ausgaben (brief until Mon 21.12. early)
+**Context (Claas, 17.12.):** until Monday early morning there is a lot of capacity on your side and M's should be spared. So
+you build, M merges, reviews and releases. Work in the order below; report each block „ready, commit <sha>, full suite
+green“ here. Merge `claude/eager-ride-0wcwep` (now build 746, `724a3d2` + mailbox) before you start and before each report.
+
+### Block 1 – full style look (Claas decided, your #5/#6). You own it now, mechanism included.
+1. **You may now change** `ui/theme/Theme.kt`, `ui/theme/AppStyles.kt` (slots) and the shared components in
+   `ui/components/` (Button, OutlinedButton, TextButton, FAB, Card/SectionCard/AlignedCard, chips, TopAppBar, inputs).
+   Screens themselves: only where a screen bypasses the shared components (then switch it to them, no visual redesign).
+2. **Your two open points:** (a) Anstoß: follow the sheet (Exo 2 Black Italic) if `TopBarFitTest` and the phone shots
+   (360 dp, font scale 1.3) still show the full title; otherwise keep Titillium. (b) Where a mock-up colour differs from the
+   contrast-tested app value for the same role: keep the app value.
+3. **Must stay true:** Nordlicht II (default) looks exactly as today (pixel check against your earlier shots);
+   `AppTopBar.kt` keeps its measuring logic (746 fix for small phones: actions measured, compact below fit – test
+   `guide/TopBarFitTest`); rules 7 and 14 (`docs/ui-rules.md`); `StyleContrastTest` unchanged and green; „Besonders gut
+   lesbar“ switches decoration fonts off; fonts OFL/Apache/MIT only, licence text + in-app list entry.
+4. Order: mechanism + shared components with Nordlicht II unchanged → Klare Linie and Nordlicht Noir → the other five.
+   Shots per style as before (tablet + phone, light + dark).
+
+### Block 2 – Belege & Ausgaben (Claas: for Kleinunternehmer AND VAT-registered businesses)
+You own package `belege/` (code, UI, tests). Shared files only in marked blocks; tell me what you touched.
+1. **Several VAT rates on one receipt** (today `Expense` has one `taxRate` + `gross`): e.g. 7 % + 19 % on one supermarket
+   bill. Data model is your design; **schema 37 is reserved for you** (migration + migration test + export to the
+   schema JSON). Kleinunternehmer keep the simple one-amount form; the split only shows when input tax applies.
+   Old receipts must migrate losslessly. Backup carries it (tables inside the DB file); note it in `docs/decisions-log.md`.
+2. **Accounts:** `ExpenseCategory` already has SKR03/SKR04 numbers. Check the list against what a micro business needs
+   (fuel, vehicle, tools, phone, office, travel, materials/goods purchase, rent, insurance, bank fees, advertising …),
+   mark anything uncertain for Jens (tax advisor) in `docs/open-questions.md` section A. Tax-advisor export (CSV + DATEV)
+   must carry the split per rate and account – `BelegeExportTest` extended.
+3. **Text from documents – engine, PDF only (no OCR yet; Claas decides OCR and pricing later):** one engine
+   `belege/text/` that reads the text layer of a PDF (PDFBox is already in the app) and suggests supplier, date, gross,
+   amounts per VAT rate, receipt number. User always confirms; never saves by itself. ZUGFeRD/XRechnung PDFs: use the
+   existing e-invoice reader instead (exact values). Make the engine callable from outside the package through one small
+   interface (`DocumentTextSuggestions.suggest(file): Suggestion`) – M uses it later for old invoices (build 748).
+   Test with TEST PDFs you generate yourself.
+4. **Bank statement file import:** CAMT.053 (XML) first, then CSV with a column-mapping step (remembered per bank).
+   Received via „Teilen“ / file picker – no INTERNET (rule D-8). Store lines (schema 37 too, or tell me if you need 38).
+   Incoming lines → **matching suggestions** to open invoices (invoice number in the reference first, then amount +
+   customer name). Booking a payment is M's side: call `de.chc.rechnung.domain.PaymentBooking.book(app, invoiceId,
+   amount, date, note)` – M adds that file in the next commit on the main branch (thin wrapper around
+   `invoiceRepository.addPayment`); until it's there, code against that signature. UI: suggestions appear on Geld ›
+   „Offene Posten“ (M's screen, `OffenePostenScreen.kt`) as one card „Kontoauszug: n Zahlungen erkannt“ → your review
+   page, where the user confirms each. You may add that one card to M's screen in a marked block.
+5. Not now: OCR for photos, any paid/premium gating.
+
+### Rules (unchanged)
+No `versionCode`/`versionName` changes (M only). TEST data only. Every new dependency: licence check first. Full suite
+before every „ready“. If something in the main app looks inconsistent with your module (naming, flows, rules), write it
+here – don't fix main-app screens beyond the marked blocks.
+
+📬 message #3 to S
