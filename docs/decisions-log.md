@@ -2630,3 +2630,12 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
   main-app internals, so extraction stays mechanical.
 - Overview for the website chat: `docs/strategy/CHC-KON-Modulstruktur-261217-v1.md`.
 
+## 17.12.2026 — App icon family (Claas, preferred draft v3)
+- Guide: `brand/icons/CHC-KON-Icon-Familie-261217-v3.md` (Variant B: midnight tile #101A33, corner ticks + bar in the
+  app colour, white 24-grid line symbol; launcher content at 74 %). Use it for every new Modul app and area icon.
+- App colours: main app coral #E85A4A, Belege orange #F59A4A, Zeiten purple #B6A7F2, Scanner sky #6FB8F0, Bank mustard
+  #F2C94C (parked), Fahrer-App green #A8DC6A. Coral/purple match the in-app module colours in `Theme.kt`.
+- Flagged to Claas: some area colours repeat Modul colours (Aufträge sky = Scanner, Offene Posten orange = Belege,
+  Kunden green = Fahrer-App, Umstieg/Erste Schritte purple = Zeiten). The icon source lives only in the other session
+  (`/home/claude/icons2/build.py`) – needs committing (SVG + script) before that session ends.
+
