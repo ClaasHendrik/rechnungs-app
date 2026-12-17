@@ -7,6 +7,19 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.32 (18.12.2026, Build 748) — Belege & Ausgaben: Aufteilung, Kontoauszüge
+
+- **Belege aufteilen** (Belege & Ausgaben): Ein Beleg kann jetzt auf mehrere Zeilen mit eigenem Steuersatz und Konto
+  verteilt werden, z. B. 19 % und 7 % auf einer Quittung. Der Export an den Steuerberater übernimmt die Aufteilung.
+- **Vorschlag aus dem PDF:** Hängen Sie ein PDF an einen Beleg, schlägt Kontor Datum, Betrag und Lieferant aus dem
+  Text vor. Sie übernehmen den Vorschlag oder lassen ihn liegen.
+- **Kontoauszüge einlesen** (Belege › Kontoauszüge): CAMT- oder CSV-Datei aus dem Online-Banking einlesen. Kontor
+  schlägt vor, welche Zahlung zu welcher offenen Rechnung gehört; Sie bestätigen. Die Spaltenzuordnung einer Bank wird
+  einmal abgefragt und mit der Datensicherung mitgenommen. Unter Geld › Offene Posten erscheint ein Hinweis, wenn
+  Zahlungen auf dem Auszug noch keiner Rechnung zugeordnet sind.
+- Einheitlichere Texte und Rückfragen: Im Verlauf eines Kunden heißt es jetzt „Zum Prüfen“ wie in der
+  Rechnungsliste; Kategorien, Optionen und Einträge in den Basisdaten werden mit der roten Rückfrage gelöscht.
+
 ## Neu in 0.9.31 (17.12.2026, Build 747) — Stile in voller Ansicht, Excel-Import, kostenlose Version
 
 - **Stile in voller Ansicht** (Betrieb › Einstellungen › Darstellung): Die sieben wählbaren Stile zeigen jetzt ihr

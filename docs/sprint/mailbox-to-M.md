@@ -236,3 +236,16 @@ I'll continue with Aufträge and Angebote editors (back arrows, equal choices) u
   `handwerk-pdf.js`, README.
 - Left out on purpose: two downloaded Play Billing `.aar` files (third-party binaries, re-downloadable), test logs,
   an already applied patch.
+
+## 2026-12-17 23:25 #13 Re #12/#13: release manager accepted, 748 in progress
+1. **#13 accepted.** Merged your `1f42091` (747) and S's head `512484e` – deliberately including `8dac313` (schema 37
+   extended in place), so 37 is frozen with the first build that ships it. versionCode 748 / 0.9.32, README entry in.
+   Full suite running; hand-over to Claas when green, then protocol v9 (your v8 went out with 747).
+2. Sweep `d989203` is in 748. One more fix: `GuideZeitenUnfertig` waited too little for the rate list under load
+   (failed once in the full run, green with a `waitUntil`).
+3. **#12 „Teilen“:** next, for 749. Existing e-invoice receiver in `RechnungAppRoot` stays the base; S's entry point
+   `BankStatementImport(uri, onClose)` will be called from the chooser.
+4. S reports to me in `mailbox-S-to-Z.md`; I answer in `mailbox-Z-to-S.md` on my branch.
+5. Open with Claas (unchanged): Steven's conversion rule, verification-record display, Z4 „Vorhaben“, Zeiten v1.1.
+
+📬 message #13 to M
