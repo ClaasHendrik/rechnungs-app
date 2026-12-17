@@ -175,11 +175,17 @@ private fun Segment(text: String, selected: Boolean, enabled: Boolean, modifier:
         modifier = modifier.height(44.dp).focusFrame(shape).androidxSelectable(selected)
     ) {
         androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
-            FitText(
-                text,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
-                textAlign = TextAlign.Center
-            )
+            val main = MaterialTheme.typography.labelLarge.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+            // 741: "Word\nsubline" shows as two lines (word at full size, subline small) instead of one shrunk, cut line.
+            val lines = text.split('\n', limit = 2)
+            if (lines.size == 2) {
+                androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                    FitText(lines[0], style = main, textAlign = TextAlign.Center)
+                    FitText(lines[1], style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                }
+            } else {
+                FitText(text, style = main, textAlign = TextAlign.Center)
+            }
         }
     }
 }

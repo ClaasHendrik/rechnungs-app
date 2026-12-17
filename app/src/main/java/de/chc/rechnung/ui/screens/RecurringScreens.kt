@@ -81,7 +81,7 @@ private val dayFmt = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
 /** 734 (C12, option C): season presets – months as bits. */
 private val SEASONS = listOf(
-    "Ganzjährig" to RecurringInvoice.ALL_MONTHS,
+    "Ganzjährig\nJan–Dez" to RecurringInvoice.ALL_MONTHS,
     "Winter\nOkt–März" to listOf(10, 11, 12, 1, 2, 3).fold(0) { a, m -> a or (1 shl (m - 1)) },
     "Sommer\nApr–Sep" to (4..9).fold(0) { a, m -> a or (1 shl (m - 1)) },
     "Eigene\nMonate wählen" to -1

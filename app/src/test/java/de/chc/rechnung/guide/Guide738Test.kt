@@ -24,6 +24,7 @@ import java.time.LocalDate
  * Tablet and phone. TEST data only.
  */
 abstract class Guide738Base : GuideHarness() {
+    override val zeitenModule = true
     protected abstract val phone: Boolean
     private fun n(name: String) = if (phone) "phone__$name" else name
 

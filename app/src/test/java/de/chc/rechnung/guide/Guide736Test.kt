@@ -23,6 +23,7 @@ import java.time.LocalDate
  * offered hours next to the recorded ones, entry form, and the button on the offer. Tablet and phone. TEST data only.
  */
 abstract class Guide736Base : GuideHarness() {
+    override val zeitenModule = true
     protected abstract val phone: Boolean
     private fun n(name: String) = if (phone) "phone__$name" else name
 

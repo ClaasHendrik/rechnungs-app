@@ -108,9 +108,11 @@ fun HomeScreen(
             // 736: "Zeit erfassen" sits with the links, so the six actions stay one even block.
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TextButton(onClick = onOpenBelege, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Belege & Ausgaben ansehen") }
-                TextButton(onClick = onNewTimeEntry, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Zeit erfassen") }
+                if (de.chc.rechnung.Modules.zeiten) {
+                    TextButton(onClick = onNewTimeEntry, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Zeit erfassen") }
+                }
             }
-            if (s != null && s.openBillableMinutes > 0) {
+            if (de.chc.rechnung.Modules.zeiten && s != null && s.openBillableMinutes > 0) {
                 TextButton(onClick = onOpenZeitenOpen, contentPadding = PaddingValues(vertical = 0.dp)) {
                     Text("Zeiten & Projekte: ${de.chc.rechnung.zeiten.Zeiten.hoursLabel(s.openBillableMinutes)} noch nicht abgerechnet")
                 }
