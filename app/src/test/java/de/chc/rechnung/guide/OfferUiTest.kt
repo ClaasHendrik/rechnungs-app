@@ -22,7 +22,7 @@ class OfferUiTest : GuideHarness() {
         runBlocking { GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA) }
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
-        tap(rail("Angebote"))
+        goTo("Angebote")
         waitFor(hasContentDescription("Neues Angebot"))
         shot("OFFER_01_liste", null, desc("Neues Angebot"))
         tap(desc("Neues Angebot"))

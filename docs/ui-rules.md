@@ -1,6 +1,6 @@
-# Interface rules (draft v1, 17.12.2026)
+# Interface rules (v1, 17.12.2026)
 
-Status: draft under discussion with Claas. Rules 1–4 are Claas's (17.12.2026), 5–16 were proposed by Claude.
+Status: confirmed by Claas on 17.12.2026 (all 16 rules; the four open points below decided). Rules 1–4 are Claas's (17.12.2026), 5–16 were proposed by Claude.
 Every new or changed screen is checked against this list. A screen that breaks a rule needs a written reason here.
 Discussion page with mock-ups: https://claude.ai/artifact/1sWyHHaFdTGWe8LVcwLN11
 
@@ -10,14 +10,14 @@ Discussion page with mock-ups: https://claude.ai/artifact/1sWyHHaFdTGWe8LVcwLN11
 |---|------|--------|
 | 1 | **Start is always one tap away.** Bottom bar (phone) / side rail (tablet) is visible on every screen, also on sub-pages and forms. Exceptions: full-screen PDF/print preview, camera/scan, first-run setup — they have a clear „Schließen“. | agreed (Claas) |
 | 2 | **Users always see where they are.** Every screen has a title; the active area is highlighted in bar/rail; sub-pages show their parent area as active. | agreed (Claas) |
-| 3 | **Unfinished input comes back.** Documents (Rechnung, Angebot, Auftrag): many drafts, each its own list entry, „Neu“ always starts fresh. Forms (Kunde, Artikel, settings pages with several fields): one unfinished input per form, autosaved on leave, shown on return with „Weiter bearbeiten / Neu beginnen“; „Neu beginnen“ asks first. Kept until finished or discarded; listed under „Jetzt tun“ on Start. | agreed (Claas), details open |
+| 3 | **Unfinished input comes back.** One unfinished input per form/document type (Rechnung, Angebot, Auftrag, Kunde, Artikel …), autosaved on leave, shown on return with „Weiter bearbeiten / Neu beginnen“; „Neu beginnen“ asks first (loud warning, rule 7). Kept until finished or discarded. **No „Entwürfe“ area, filter or button anywhere** (Claas, 17.12.: draft areas clutter the interface and are rarely used). Invoices the app prepares itself (recurring, from an order, from project hours, Abschlag/Schluss) are not drafts but items „zum Prüfen“ (Start › Jetzt tun, top of the list). Decided (Claas, 17.12.): app-prepared invoices are labelled „Zum Prüfen“ (not „Entwurf“); drafts already on devices stay in the list marked „Zum Prüfen“ until finished or deleted, nothing is deleted automatically; no setting for several unfinished invoices at once (can be added later if users ask). | confirmed (Claas, 17.12.) – his discussion point 2 |
 | 4 | **Back arrow on every sub-page**, in the title bar top left, in addition to system back. Top-level areas have none. | agreed (Claas) |
 | 5 | One main action per screen, always in the same place (end of form / bottom right). | agreed |
 | 6 | Buttons name the action („Rechnung stornieren“, not „OK“/„Ja“). | agreed |
-| 7 | **Loud red before what can't be undone**: red frame + header with „!“, consequence in plain words, red action button, calm „Abbrechen“. Everything that can be undone: no question, a „Rückgängig“ message instead (~8 s). Red is reserved for irreversible actions and overdue money (no alarm fatigue). Each app style defines its own loud warning colour (e.g. pink in Neon Nights) that must differ from its accent and pass contrast. | agreed (Claas: „visible, loud red“), details open |
+| 7 | **Loud red before what can't be undone**: red frame + header with „!“, consequence in plain words, red action button, calm „Abbrechen“. Everything that can be undone: no question, a „Rückgängig“ message instead (~8 s). Red is reserved for irreversible actions and overdue money (no alarm fatigue). Each app style defines its own loud warning colour (e.g. pink in Neon Nights) that must differ from its accent and pass contrast. | confirmed (Claas, 17.12.) – his discussion point 3 |
 | 8 | Visible feedback for every action (saved, sent, printed, failed). | agreed |
 | 9 | One word per thing, everywhere (glossary below). | names being settled |
-| 10 | **Dialog only for one short decision**: ≤3 inputs, no scrolling. Anything longer is a page (back arrow, bar visible, rule 3 applies). Tablet: page opens in the right pane, list stays left. | recommended, Claas to confirm |
+| 10 | **Dialog only for one short decision**: ≤3 inputs, no scrolling. Anything longer is a page (back arrow, bar visible, rule 3 applies). Tablet: page opens in the right pane, list stays left. | confirmed (Claas, 17.12.) |
 | 11 | Forms help while typing (format hints, errors next to the field, no data lost on error). | agreed |
 | 12 | Empty lists explain themselves and offer the first action. | agreed |
 | 13 | Every function ≤ ~3 taps from Start; no dead ends. | agreed |
@@ -47,15 +47,15 @@ Re-tapping an area returns to its first page.
 |-----|-----|
 | Einstellungen | Optionen |
 | Artikel & Leistungen | Produkte, Artikel |
-| Start (open, Claas to confirm) | Home |
+| Start | Home |
 | Entwurf (documents) / unfertige Eingabe (forms) | Zwischenstand, Temp |
 
-## Open points (Claas)
+## Decided points (Claas, 17.12.2026)
 
-1. Rule 10: confirm „dialog only for short decisions“.
-2. „Start“ vs „Home“ as the name of the first area.
-3. „Einstellungen“ as the first section inside Betrieb (holds today's Optionen minus money/data topics) — OK?
-4. Mahnungen under Geld (not Verkauf).
+1. Rule 10 confirmed: dialog only for one short decision, everything else is a page.
+2. The first area is called „Start“ (not „Home“).
+3. „Einstellungen“ is the first section inside Betrieb (today's Optionen minus money/data topics).
+4. Mahnungen live under Geld.
 
 ## Next steps
 

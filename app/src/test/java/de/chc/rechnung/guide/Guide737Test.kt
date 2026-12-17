@@ -31,8 +31,7 @@ abstract class Guide737Base : GuideHarness() {
     private fun n(name: String) = if (phone) "phone__$name" else name
 
     private fun openOptions() {
-        if (phone) { waitFor(hasText("Mehr") and isSelectable()); tap(rail("Mehr")); tap(text("Optionen")) }
-        else { waitFor(hasText("Optionen") and isSelectable()); tap(rail("Optionen")) }
+        goTo("Optionen")
         waitForText("Betrieb")
     }
 
@@ -104,7 +103,7 @@ abstract class Guide737Base : GuideHarness() {
         seedBase(); seed()
         runBlocking { GuideSeed.draft(app, app.database.customerDao().getAll().first { it.customerNumber == "10737" }.id) }
         startApp()
-        if (phone) { waitFor(hasText("Kunden") and isSelectable()); tap(rail("Kunden")) } else tap(rail("Kunden"))
+        goTo("Kunden")
         tap(text("TEST Familie Bauer"))
         waitForText("Rechnungshistorie anzeigen")
         scrollTo(text("Rechnungshistorie anzeigen")); tap(text("Rechnungshistorie anzeigen"))

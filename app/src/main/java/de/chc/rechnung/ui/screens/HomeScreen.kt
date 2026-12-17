@@ -73,7 +73,7 @@ fun HomeScreen(
     LaunchedEffect(invoices, refresh) { summary = HomeSummary.compute(app) }
     var showPaymentPicker by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Home") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Start") }) }) { padding -> // 743: "Start" (menu B)
         val s = summary
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -127,10 +127,10 @@ fun HomeScreen(
                 Text("To Do", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 BackupWarningLine(onOpenBackup, onSetUpBackup)
                 if (s.todoCount == 0) {
-                    Text("Alles erledigt – nichts überfällig, keine offenen Entwürfe.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Alles erledigt – nichts überfällig, nichts zu prüfen.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TodoGroup("Überfällig", s.overdue, highlight = true, total = s.overdueAmount.takeIf { s.overdue.isNotEmpty() }, onOpen = onOpenInvoice)
-                TodoGroup("Entwürfe, noch nicht abgeschlossen", s.drafts, onOpen = onOpenDraft)
+                TodoGroup("Rechnungen zum Prüfen (noch ohne Nummer)", s.drafts, onOpen = onOpenDraft)
                 TodoGroup("Aufträge bestätigt, noch nicht geliefert", s.ordersToDeliver, onOpen = onOpenOrder)
                 TodoGroup("Angebote laufen bald ab (${HomeSummary.OFFER_WARN_DAYS} Tage)", s.offersExpiring, onOpen = onOpenOffer)
                 TodoGroup("Kunden unvollständig (Entwurf)", s.draftCustomers, onOpen = onOpenCustomer)

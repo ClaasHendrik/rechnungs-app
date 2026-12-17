@@ -3,6 +3,8 @@ package de.chc.rechnung.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Euro
+import androidx.compose.material.icons.filled.Store
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Inventory2
@@ -43,18 +45,16 @@ import de.chc.rechnung.ui.navigation.Screen
 
 private data class BottomItem(val screen: Screen, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
-/** Entries shown directly in the phone bottom bar; the rest sits behind "Mehr". */
-private const val PHONE_PRIMARY_COUNT = 4
-
+/**
+ * 743 (menu B, Claas 17.12.2026): five areas, the same on phone (bottom bar) and tablet (rail). Fixed for all
+ * industries; no "Mehr" any more (Material: at most five bar items). Rules: docs/ui-rules.md (1, 2, 15).
+ */
 private val bottomItems = listOf(
-    BottomItem(Screen.Home, "Home", Icons.Filled.Home),
-    BottomItem(Screen.Invoices, "Rechnungen", Icons.Filled.Description),
-    BottomItem(Screen.Offers, "Angebote", Icons.Filled.RequestQuote),
-    BottomItem(Screen.Orders, "Aufträge", Icons.Filled.LocalShipping),
+    BottomItem(Screen.Home, "Start", Icons.Filled.Home),
+    BottomItem(Screen.Verkauf, "Verkauf", Icons.Filled.Description),
     BottomItem(Screen.Customers, "Kunden", Icons.Filled.People),
-    BottomItem(Screen.Products, "Artikel & Leistungen", Icons.Filled.Inventory2),
-    BottomItem(Screen.Templates, "Vordrucke", Icons.Filled.GridView),
-    BottomItem(Screen.Settings, "Optionen", Icons.Filled.Settings)
+    BottomItem(Screen.Geld, "Geld", Icons.Filled.Euro),
+    BottomItem(Screen.Betrieb, "Betrieb", Icons.Filled.Store)
 )
 
 /** Bottom bar / rail icon. */
@@ -106,45 +106,21 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
         }
         return
     }
-    // Phone: four main entries plus "Mehr" (Material guideline: at most five bar items).
-    // 0.7.2: with Home added, the phone bar keeps Home, Rechnungen, Kunden, Aufträge; the rest sits under "Mehr".
-    val phoneOrder = listOf(Screen.Home, Screen.Invoices, Screen.Customers, Screen.Orders)
-    val primary = phoneOrder.mapNotNull { s -> bottomItems.firstOrNull { it.screen == s } }.take(PHONE_PRIMARY_COUNT)
-    val overflow = bottomItems.filter { it !in primary }
-    var showMore by remember { mutableStateOf(false) }
+    // Phone: the same five areas in the bottom bar.
     Scaffold(
         bottomBar = {
             NavigationBar {
-                primary.forEach { item ->
+                bottomItems.forEach { item ->
                     NavigationBarItem(
                         selected = isSelected(item),
                         onClick = { go(item) },
                         icon = { NavIcon(item) },
-                        label = { NavLabel { FitText(item.label, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp, fontSize = 10.sp)) } }
+                        label = { NavLabel { FitText(item.label, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) } }
                     )
                 }
-                NavigationBarItem(
-                    selected = overflow.any { isSelected(it) },
-                    onClick = { showMore = true },
-                    icon = { Icon(Icons.Filled.MoreHoriz, contentDescription = "Mehr") },
-                    label = { NavLabel { androidx.compose.material3.Text("Mehr", maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) } }
-                )
             }
         }
     ) { padding ->
         content(Modifier.padding(padding))
-    }
-    if (showMore) {
-        ModalBottomSheet(onDismissRequest = { showMore = false }) {
-            overflow.forEach { item ->
-                ListItem(
-                    headlineContent = { androidx.compose.material3.Text(item.label) },
-                    leadingContent = { Icon(item.icon, contentDescription = null) },
-                    colors = if (isSelected(item)) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
-                    modifier = Modifier.clickable { showMore = false; go(item) }
-                )
-            }
-            androidx.compose.foundation.layout.Spacer(Modifier.height(24.dp))
-        }
     }
 }

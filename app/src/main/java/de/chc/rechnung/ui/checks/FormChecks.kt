@@ -236,8 +236,11 @@ fun SaveButton(state: FormCheckState, checks: List<FieldCheck>, label: String, o
     val incomplete = checks.any { !it.ok }
     val mode = state.config.effectiveButton
     val looksInactive = incomplete && mode != TestMode.ButtonMode.AKTIV
+    // 742: release focus (closes the keyboard) before saving, so a hint card or dialog that appears is fully visible
+    // and no removed field keeps focus (also the cause of the R095Begleitend "ActiveParent" flake).
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     de.chc.rechnung.ui.components.Button(
-        onClick = onClick,
+        onClick = { focusManager.clearFocus(); onClick() },
         enabled = !(incomplete && mode == TestMode.ButtonMode.GESPERRT),
         colors = if (looksInactive) androidx.compose.material3.ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),

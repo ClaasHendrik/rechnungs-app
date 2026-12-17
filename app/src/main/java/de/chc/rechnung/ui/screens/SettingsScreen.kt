@@ -50,7 +50,9 @@ fun SettingsScreen(
     onOpenPakete: () -> Unit = {},
     onOpenLegal: () -> Unit = {},
     onOpenTestArea: () -> Unit = {},
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    /** 743: 0 = "Betrieb" (Firmendaten & Steuer), 1 = "App" (Darstellung) – the entry it was opened from. */
+    initialTab: Int = 0
 ) {
     val app = rechnungApp()
     val context = LocalContext.current
@@ -72,7 +74,7 @@ fun SettingsScreen(
         }
         base = settings
     }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     var savedJustNow by retain { mutableStateOf(false) }
     var showPracticeDialog by retain { mutableStateOf(false) }
     val backupConfig = remember { de.chc.rechnung.domain.backup.BackupConfig(app) }
@@ -188,54 +190,17 @@ fun SettingsScreen(
                     "Rechnungen und andere PDFs bleiben unverändert.",
                 style = MaterialTheme.typography.bodySmall
             )
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text("Daten", fontWeight = FontWeight.Bold)
-            val backupLine = when {
-                backupConfig.lastError != null -> "⚠ " + backupConfig.lastError
-                backupConfig.targetKind == null -> "⚠ Kein Backup-Ziel – Daten nur auf diesem Gerät"
-                backupConfig.lastSuccessAt > 0 -> "Letzte Sicherung: " + java.time.Instant.ofEpochMilli(backupConfig.lastSuccessAt)
-                    .atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
-                else -> "Täglich automatisch, Wiederherstellen"
-            }
-            // 742 (stream B, module session): industry package.
-            NavCard("Branchenpaket", "Texte, Warengruppen, typische Artikel und Einstellungen für Ihre Branche", onOpenPakete)
-            NavCard("Datensicherung", backupLine, onOpenBackup)
-            NavCard("Kontakte exportieren / importieren", "vCard für Google, Outlook, Apple – ohne Rechnungsdaten", onOpenContacts)
-            NavCard("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren (XRechnung, ZUGFeRD)", onOpenReceived)
-            NavCard("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge für den Steuerberater", onOpenBelege)
-            if (de.chc.rechnung.Modules.zeiten) NavCard("Zeiten & Projekte", "Arbeitszeiten je Projekt oder Baustelle erfassen und abrechnen", onOpenZeiten)
-            NavCard("Export für Steuerberater", "Rechnungsliste, Zahlungen, Summen (CSV) + PDFs als ZIP, auf Wunsch DATEV", onOpenTaxExport)
-            NavCard("PC", "Alle Daten und fertigen Dokumente als Datei für Kontor am PC", onOpenPc)
-            NavCard("DATEV-Einstellungen", "Berater-/Mandantennummer und Konten – einmal mit dem Steuerberater ausfüllen", onOpenDatev)
-            NavCard("Rechtliches & Über die App", "Nutzungsbedingungen, Datenschutz, Lizenzen, Tastenkürzel", onOpenLegal)
+            // 743 (menu B): Branchenpaket, Datensicherung, Belege, E-Rechnungen, Export, PC, DATEV, Rechtliches and the
+            // test area moved to their areas (Betrieb, Geld, Kunden) – one place for each function (docs/ui-rules.md).
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             PracticeDataCard(onClick = { showPracticeDialog = true })
-            // 0.9.5 (Claas): test area – the very last entry, so removing it for the release changes nothing else.
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            val testCfg by remember { de.chc.rechnung.domain.testing.TestMode.flow(app.settingsRepository) }.collectAsState(initial = de.chc.rechnung.domain.testing.TestMode.OFF)
-            TextButton(onClick = onOpenTestArea, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "Testbereich (für Tester)" + if (testCfg.enabled) " · an" else "",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
           }
         } else {
           Column(
             Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
           ) {
-            de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth().clickable(onClick = onOpenBasisdaten)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Preistabellen, Merkmale & Vordrucke", fontWeight = FontWeight.Bold)
-                        Text("Preistabellen anlegen, Merkmale (z. B. Sorte, Größe) pflegen, Papiervordrucke einrichten", style = MaterialTheme.typography.bodySmall)
-                    }
-                    Icon(Icons.Filled.ChevronRight, contentDescription = null)
-                }
-            }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
+            // 743 (menu B): "Preistabellen, Merkmale & Vordrucke" moved to Betrieb → Was ich verkaufe.
             de.chc.rechnung.ui.checks.ChecklistCard(checkState, checks, "die Firmendaten", onOverride = { saveSettings(force = true) })
             Text("Firmendaten (erscheinen auf jeder Rechnung)", fontWeight = FontWeight.Bold)
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_COMPANY_DATA)

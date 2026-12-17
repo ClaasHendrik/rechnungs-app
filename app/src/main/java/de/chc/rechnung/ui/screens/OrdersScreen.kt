@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import de.chc.rechnung.ui.components.TopAppBar
 import kotlinx.coroutines.launch
 import de.chc.rechnung.ui.components.FloatingActionButton
@@ -31,7 +32,8 @@ private val orderDateFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 @Composable
 fun OrdersScreen(
     onOpenOrder: (Long) -> Unit,
-    selectedId: Long? = null
+    selectedId: Long? = null,
+    onBack: (() -> Unit)? = null
 ) {
     val app = rechnungApp()
     val orders by app.database.orderDao().observeAll().collectAsState(initial = emptyList())
@@ -48,7 +50,7 @@ fun OrdersScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Aufträge") }, actions = {
+        topBar = { TopAppBar(title = { Text("Aufträge") }, navigationIcon = { if (onBack != null) de.chc.rechnung.ui.components.IconButton(onClick = onBack) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } }, actions = {
             de.chc.rechnung.ui.components.SortMenu(
                 options = listOf("DATE", "CUSTOMER"), selected = sortKey, descending = sortDesc == "true",
                 label = { if (it == "CUSTOMER") "Kunde" else "Datum" },

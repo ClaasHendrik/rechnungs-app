@@ -23,7 +23,7 @@ class GuideT19Test : GuideHarness() {
         startApp()
         waitForText("Kleinunternehmer-Grenze", substring = true)
         shot("T19_01_liste_hinweis", 1, text("Kleinunternehmer-Grenze", substring = true))
-        tap(rail("Optionen"))
+        goTo("Optionen")
         waitForText("Steuerliches")
         scrollTo(text("Gezählt werden nur Rechnungen", substring = true))
         shot("T19_02_optionen", 2, compose.onAllNodes(hasText("Kleinunternehmer-Grenze (§ 19 UStG)"))[0], text("Gezählt werden nur Rechnungen", substring = true))

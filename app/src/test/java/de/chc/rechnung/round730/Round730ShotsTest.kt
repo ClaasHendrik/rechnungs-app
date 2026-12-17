@@ -42,7 +42,7 @@ class Round730ShotsTest {
         compose.setContent {
             de.chc.rechnung.ui.theme.RechnungTheme {
                 when (screen) {
-                    "setup" -> de.chc.rechnung.ui.screens.RecurringSetupDialog(source, onDismiss = {}, onCreated = {})
+                    "setup" -> de.chc.rechnung.ui.screens.RecurringSetupPage(source, onDismiss = {}, onCreated = {})
                     "list" -> de.chc.rechnung.ui.screens.RecurringListScreen(onBack = {}, onOpenPlan = {}, onOpenDraft = {})
                     else -> de.chc.rechnung.ui.screens.RecurringEditScreen(planId, onBack = {})
                 }

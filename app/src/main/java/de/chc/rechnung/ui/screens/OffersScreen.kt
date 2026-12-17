@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.components.TopAppBar
 
@@ -29,7 +30,8 @@ private val offerDateFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 @Composable
 fun OffersScreen(
     onOpenOffer: (Long) -> Unit,
-    selectedId: Long? = null
+    selectedId: Long? = null,
+    onBack: (() -> Unit)? = null
 ) {
     val app = rechnungApp()
     val offers by app.database.offerDao().observeAll().collectAsState(initial = emptyList())
@@ -46,7 +48,7 @@ fun OffersScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Angebote") }, actions = {
+        topBar = { TopAppBar(title = { Text("Angebote") }, navigationIcon = { if (onBack != null) de.chc.rechnung.ui.components.IconButton(onClick = onBack) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } }, actions = {
             de.chc.rechnung.ui.components.SortMenu(
                 options = listOf("DATE", "CUSTOMER"), selected = sortKey, descending = sortDesc == "true",
                 label = { if (it == "CUSTOMER") "Kunde" else "Datum" },

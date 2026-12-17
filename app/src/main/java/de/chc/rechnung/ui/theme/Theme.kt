@@ -51,7 +51,7 @@ data class AppPalette(
 
 internal val NordlichtLightPalette = AppPalette(
     accentFill = Color(0xFFE85A4A), onAccent = Color(0xFF101A33),
-    success = Color(0xFF2B7449), warning = Color(0xFF8A5A12), danger = Color(0xFFA8322A),
+    success = Color(0xFF2B7449), warning = Color(0xFF8A5A12), danger = Color(0xFFC8102E),
     info = Color(0xFF1F5F94), subtle = Color(0xFF5D677C),
     moduleInvoices = Color(0xFFE85A4A), moduleOffers = Color(0xFFF28DB2), moduleOrders = Color(0xFF6FB8F0),
     moduleNeutral = Color(0xFFA9B2C3)
@@ -59,7 +59,7 @@ internal val NordlichtLightPalette = AppPalette(
 
 internal val NordlichtDarkPalette = AppPalette(
     accentFill = Color(0xFFF2826F), onAccent = Color(0xFF101A33),
-    success = Color(0xFF86C79B), warning = Color(0xFFE6B566), danger = Color(0xFFF0948A),
+    success = Color(0xFF86C79B), warning = Color(0xFFE6B566), danger = Color(0xFFFF5A6E),
     info = Color(0xFF6FB8F0), subtle = Color(0xFF8C96A8),
     moduleInvoices = Color(0xFFF2826F), moduleOffers = Color(0xFFF28DB2), moduleOrders = Color(0xFF6FB8F0),
     moduleNeutral = Color(0xFF4C566B)
@@ -95,10 +95,12 @@ internal val NordlichtLightColors = lightColorScheme(
     surfaceContainerHighest = Color.White,
     outline = Color(0xFF4C566B),            // line-strong (inputs, 3:1+)
     outlineVariant = Color(0xFFDDE1E8),     // hairlines
-    error = Color(0xFFA8322A),
+    // 743 (rule 7, Claas 17.12.2026): a loud red for warnings before anything that can't be undone, and for
+    // overdue money – clearly different from the coral accent. Was the muted brick A8322A.
+    error = Color(0xFFC8102E),
     onError = Color.White,
-    errorContainer = Color(0xFFF9E0DC),
-    onErrorContainer = Color(0xFF5A1712)
+    errorContainer = Color(0xFFFFE3E8),
+    onErrorContainer = Color(0xFF5A0A16)
 )
 
 internal val NordlichtDarkColors = darkColorScheme(
@@ -124,10 +126,10 @@ internal val NordlichtDarkColors = darkColorScheme(
     surfaceContainerHighest = Color(0xFF1A2647),
     outline = Color(0xFFA9B2C3),
     outlineVariant = Color(0xFF2A3658),
-    error = Color(0xFFF0948A),
+    error = Color(0xFFFF5A6E),               // 743: loud red, dark look
     onError = Color(0xFF101A33),
-    errorContainer = Color(0xFF5A1712),
-    onErrorContainer = Color(0xFFF9E0DC)
+    errorContainer = Color(0xFF4A0F1C),
+    onErrorContainer = Color(0xFFFFE3E8)
 )
 
 val DmSans = FontFamily(

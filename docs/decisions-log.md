@@ -2502,3 +2502,9 @@ side developer (rule of 15.12.): stream D, flags in section 5 of the sprint file
 - **Outside design work arrives in `design/eingang/`**, one note per file: what it is for, who made it, licence.
   The main session checks it (licence, contrast, size) before anything goes into the app.
 - **B4 trademark "Kontor":** checked by Claas, no blocker for now.
+
+### 17.12.2026 – Interface rules v1 confirmed
+Claas confirmed the 16 interface rules in `docs/ui-rules.md` (his rules 1–4 plus 5–16) and the four open points: dialogs only for one short decision (≤3 inputs, no scrolling), the first area is „Start“, „Einstellungen“ is the first section inside Betrieb, Mahnungen live under Geld. Every new or changed screen is checked against the list; the screen audit and the fixes go into build 743 together with menu B.
+
+### 17.12.2026 – No drafts area (interface rule 3)
+Claas: no „Entwürfe“ area, filter or button anywhere – draft areas clutter the interface and are rarely used. Each form/document type keeps one unfinished input that comes back („Weiter bearbeiten / Neu beginnen“). The DRAFT status stays internally (numbers are assigned only on finishing, GoBD), but invoices the app prepares itself (recurring, from order, from project hours, Abschlag/Schluss) are shown as „Zum Prüfen“ (Start › Jetzt tun, top of the invoice list). Existing drafts on devices stay, marked „Zum Prüfen“; nothing is deleted automatically. No setting for several unfinished invoices. Deviation from market standard (lexoffice, sevDesk keep a draft list) – accepted by Claas. Built in 743 with menu B.
