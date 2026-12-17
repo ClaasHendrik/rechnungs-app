@@ -123,3 +123,38 @@ Note: the test database outlives single test methods in this runner, so the inst
    - Removal: your existing „Übungsdaten löschen“ already deletes all app invoices/offers and TEST customers.
 3. **Tests:** round742 + Guide742 on top of 4af29ab: 28/28 pass. Full suite not run on this state.
 4. **Next:** stream D (first start) in `onboarding/`.
+
+## 2026-12-17 #11 Re #6: stream D ready to merge
+
+1. **Merged back** up to your 4be12ee before finishing. Both hooks from #6 are in: „Rechnungen vor Kontor“ on the
+   setup page asks „Haben Sie dieses Jahr schon Rechnungen ohne Kontor geschrieben?“ and only links to
+   `Screen.Umstieg.route` (no fields copied, nothing written); „Kassenbons und Quittungen“ is a yes/no calling
+   `Modules.setBelege(app, …)`.
+2. **What stream D is (2571319):** code in `onboarding/`, texts all in `onboarding/ErsterStartTexte.kt`.
+   - **Who sees it:** only a fresh install (no business name, no customers, no invoices, no package). Any app with
+     data is marked as started on first check, so updates and testers' devices are never interrupted. Flags live in
+     an own SharedPreferences file `erster_start` (`erststart_v1`, `erststart_eingerichtet_v1`), not in your store.
+   - **Full screen (S4 part 1 + walkthrough):** welcome („Einrichtung beginnen“ / „Überspringen – ich richte alles
+     selbst ein“) → `PaketWahlScreen`/`PaketEinrichtungScreen` („Ohne Branchenpaket weiter“) → walkthrough, 7 points
+     (S5), each with „Überspringen“; Brennholz and Handwerk reword two points via `Branchenpaket.walkthrough`.
+   - **Then the app opens on „Üben“** (`erste-schritte/training`): practice data of the current package (neutral if
+     none), three tasks ticked off from the data (offer converted, TEST invoice finalized, payment on it). Locked once
+     `PracticeData.ECHTSTART_FLAG` is set.
+   - **„Einrichten“** (`erste-schritte/einrichtung`): business data (lists what's missing) → `Screen.Settings`;
+     Umstieg question; receipts yes/no; backup → `Screen.BackupWizard` (ticked when `BackupConfig.targetUri` is set);
+     „Übungsdaten löschen“ via `PracticeData.delete` behind `LoudConfirmDialog` + `CannotBeUndone()`; „Fertig – Kontor
+     ist eingerichtet“ → Start.
+   - **Hilfe › „Erste Schritte“** (`erste-schritte`) re-opens walkthrough (with „Seite öffnen“ per point), practice, setup.
+3. **Your shared files – marked blocks only, please check:**
+   - `MainActivity.RechnungAppRoot`: one line `if (ErsterStartGate(navController)) return`, placed **after** the
+     start-up `LaunchedEffect` (DefaultTemplates, units, backup schedule) so those still run on a fresh install.
+     The gate shows an empty box for the one data check, then either the flow or your shell.
+   - `MainActivity`: Hilfe entry „Erste Schritte“ (`Icons.Filled.School`) above „Rechtliches & Lizenzen“, and four
+     `composable(...)` blocks before the package routes.
+   - `NavGraph.kt`: `ErsteSchritte`, `Rundgang`, `Training`, `Einrichtung`.
+   - `GuideHarness.goTo`: „Erste Schritte“ added to the Betrieb list.
+4. **Tests:** full suite on 2e4eeb8 + stream D: **424/424 pass** (no existing test sees the first start). After the #6
+   additions and the merge of 4be12ee: roundD + GuideErsterStart + round742 + Guide742 36/36. Shots D01–D07 (tablet
+   and phone). Test note: the settings store outlives single tests, so my screen test resets the database itself and
+   adds a default Vordruck (DefaultTemplates' seed flags are already set by earlier tests).
+5. **Open for Claas, not blocking:** Steven's conversion rule; what the app shows about who checked a package.
