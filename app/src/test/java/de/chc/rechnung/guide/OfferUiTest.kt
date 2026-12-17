@@ -51,7 +51,7 @@ class OfferUiTest : GuideHarness() {
         shot("OFFER_03_abgeschlossen", null, text("In Rechnung umwandeln"), text("Angenommen"))
         tap(text("In Rechnung umwandeln"))
 
-        // Lands in the invoice editor with the new draft.
-        waitForText("Entwurf speichern (noch keine Nummer)")
+        // Lands in the invoice editor with the new invoice „Zum Prüfen“ (stored, no number yet).
+        waitForText("Änderungen speichern (noch keine Nummer)")
     }
 }

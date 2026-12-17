@@ -533,11 +533,15 @@ private fun RestoreConfirmDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("Backup wiederherstellen?") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 744 (rule 7): replaces every record on the device – loud, even though a safety copy is kept.
+    de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Backup wiederherstellen?",
+        confirmLabel = "Ersetzen & neu starten",
+        confirmEnabled = compatible && !busy,
+        onConfirm = onConfirm,
+        onDismiss = { if (!busy) onDismiss() }
+    ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Backup vom ${isoText(backup.createdAt)} (App ${backup.appVersion})", fontWeight = FontWeight.Bold)
                 Text("${backup.customers} Kunden · ${backup.invoices} Rechnungen · letzte Nr. ${backup.lastInvoiceNumber ?: "–"}")
                 Text("Jetzt auf diesem Gerät", fontWeight = FontWeight.Bold)
@@ -557,10 +561,7 @@ private fun RestoreConfirmDialog(
                 }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
-        },
-        confirmButton = { TextButton(onClick = onConfirm, enabled = compatible && !busy) { Text("Ersetzen & neu starten") } },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Abbrechen") } }
-    )
+    }
 }
 
 /**

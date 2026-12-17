@@ -536,16 +536,16 @@ fun RecurringEditScreen(planId: Long, onBack: () -> Unit) {
         }
     }
 
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text("Wiederkehrende Rechnung löschen?") },
-        text = { Text("Es werden keine weiteren Entwürfe erstellt. Bereits erstellte Entwürfe und Rechnungen bleiben erhalten.") },
-        confirmButton = {
-            TextButton(onClick = {
-                confirmDelete = false
-                scope.launch { plan?.let { RecurringInvoices.delete(app, it) }; onBack() }
-            }) { Text("Löschen") }
+    if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Wiederkehrende Rechnung löschen?",
+        confirmLabel = "Wiederkehrende Rechnung löschen",
+        onConfirm = {
+            confirmDelete = false
+            scope.launch { plan?.let { RecurringInvoices.delete(app, it) }; onBack() }
         },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } }
-    )
+        onDismiss = { confirmDelete = false }
+    ) {
+        de.chc.rechnung.ui.components.CannotBeUndone()
+        Text("Es werden keine weiteren Rechnungen zum Prüfen erstellt. Bereits erstellte Rechnungen bleiben erhalten.")
+    }
 }

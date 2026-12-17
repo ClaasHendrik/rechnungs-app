@@ -419,20 +419,20 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val offers by app.database.offerDao().observeAll().collectAsState(initial = emptyList())
     val orders by app.database.orderDao().observeAll().collectAsState(initial = emptyList())
-    var loaded by retain { mutableStateOf(id == 0L) }
-    var existing by retain { mutableStateOf<Project?>(null) }
-    var name by retain { mutableStateOf("") }
-    var customerId by retain { mutableStateOf<Long?>(null) }
-    var offerId by retain { mutableStateOf<Long?>(null) }
-    var orderId by retain { mutableStateOf<Long?>(null) }
-    var siteEnabled by retain { mutableStateOf(false) }
-    var street by retain { mutableStateOf("") }
-    var houseNumber by retain { mutableStateOf("") }
-    var postalCode by retain { mutableStateOf("") }
-    var city by retain { mutableStateOf("") }
-    var notes by retain { mutableStateOf("") }
-    var message by retain { mutableStateOf<String?>(null) }
-    val done = retain { booleanArrayOf(false) }
+    var loaded by retain(id = "ZeitenScreens.ProjectEditorScreen.loaded") { mutableStateOf(id == 0L) }
+    var existing by retain(id = "ZeitenScreens.ProjectEditorScreen.existing") { mutableStateOf<Project?>(null) }
+    var name by retain(id = "ZeitenScreens.ProjectEditorScreen.name") { mutableStateOf("") }
+    var customerId by retain(id = "ZeitenScreens.ProjectEditorScreen.customerId") { mutableStateOf<Long?>(null) }
+    var offerId by retain(id = "ZeitenScreens.ProjectEditorScreen.offerId") { mutableStateOf<Long?>(null) }
+    var orderId by retain(id = "ZeitenScreens.ProjectEditorScreen.orderId") { mutableStateOf<Long?>(null) }
+    var siteEnabled by retain(id = "ZeitenScreens.ProjectEditorScreen.siteEnabled") { mutableStateOf(false) }
+    var street by retain(id = "ZeitenScreens.ProjectEditorScreen.street") { mutableStateOf("") }
+    var houseNumber by retain(id = "ZeitenScreens.ProjectEditorScreen.houseNumber") { mutableStateOf("") }
+    var postalCode by retain(id = "ZeitenScreens.ProjectEditorScreen.postalCode") { mutableStateOf("") }
+    var city by retain(id = "ZeitenScreens.ProjectEditorScreen.city") { mutableStateOf("") }
+    var notes by retain(id = "ZeitenScreens.ProjectEditorScreen.notes") { mutableStateOf("") }
+    var message by retain(id = "ZeitenScreens.ProjectEditorScreen.message") { mutableStateOf<String?>(null) }
+    val done = retain(id = "ZeitenScreens.ProjectEditorScreen.done") { booleanArrayOf(false) }
     LaunchedEffect(id) {
         if (done[0]) return@LaunchedEffect
         if (id != 0L) app.database.projectDao().getById(id)?.let { p ->
@@ -561,29 +561,29 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     val projects by app.database.projectDao().observeAll().collectAsState(initial = emptyList())
-    var loaded by retain { mutableStateOf(false) }
-    var existing by retain { mutableStateOf<TimeEntry?>(null) }
-    var project by retain { mutableStateOf<Long?>(projectId.takeIf { it != 0L }) }
-    var date by retain { mutableStateOf(LocalDate.now()) }
-    var byDuration by retain { mutableStateOf(false) }
-    var fromText by retain { mutableStateOf("") }
-    var toText by retain { mutableStateOf("") }
-    var breakText by retain { mutableStateOf("") }
-    var durationText by retain { mutableStateOf("") }
-    var workers by retain { mutableStateOf<List<String>>(emptyList()) }
-    var newWorker by retain { mutableStateOf("") }
-    var recent by retain { mutableStateOf<List<String>>(emptyList()) }
-    var products by retain { mutableStateOf<List<Product>>(emptyList()) }
-    var productId by retain { mutableStateOf<Long?>(null) }
-    var activity by retain { mutableStateOf("") }
-    var rateText by retain { mutableStateOf("") }
-    var taxRate by retain { mutableStateOf(TaxRateType.STANDARD) }
-    var billable by retain { mutableStateOf(true) }
-    var description by retain { mutableStateOf("") }
-    var message by retain { mutableStateOf<String?>(null) }
-    var confirmDelete by retain { mutableStateOf(false) }
-    var kleinunternehmer by retain { mutableStateOf(false) }
-    val done = retain { booleanArrayOf(false) }
+    var loaded by retain(id = "ZeitenScreens.TimeEntryEditorScreen.loaded") { mutableStateOf(false) }
+    var existing by retain(id = "ZeitenScreens.TimeEntryEditorScreen.existing") { mutableStateOf<TimeEntry?>(null) }
+    var project by retain(id = "ZeitenScreens.TimeEntryEditorScreen.project") { mutableStateOf<Long?>(projectId.takeIf { it != 0L }) }
+    var date by retain(id = "ZeitenScreens.TimeEntryEditorScreen.date") { mutableStateOf(LocalDate.now()) }
+    var byDuration by retain(id = "ZeitenScreens.TimeEntryEditorScreen.byDuration") { mutableStateOf(false) }
+    var fromText by retain(id = "ZeitenScreens.TimeEntryEditorScreen.fromText") { mutableStateOf("") }
+    var toText by retain(id = "ZeitenScreens.TimeEntryEditorScreen.toText") { mutableStateOf("") }
+    var breakText by retain(id = "ZeitenScreens.TimeEntryEditorScreen.breakText") { mutableStateOf("") }
+    var durationText by retain(id = "ZeitenScreens.TimeEntryEditorScreen.durationText") { mutableStateOf("") }
+    var workers by retain(id = "ZeitenScreens.TimeEntryEditorScreen.workers") { mutableStateOf<List<String>>(emptyList()) }
+    var newWorker by retain(id = "ZeitenScreens.TimeEntryEditorScreen.newWorker") { mutableStateOf("") }
+    var recent by retain(id = "ZeitenScreens.TimeEntryEditorScreen.recent") { mutableStateOf<List<String>>(emptyList()) }
+    var products by retain(id = "ZeitenScreens.TimeEntryEditorScreen.products") { mutableStateOf<List<Product>>(emptyList()) }
+    var productId by retain(id = "ZeitenScreens.TimeEntryEditorScreen.productId") { mutableStateOf<Long?>(null) }
+    var activity by retain(id = "ZeitenScreens.TimeEntryEditorScreen.activity") { mutableStateOf("") }
+    var rateText by retain(id = "ZeitenScreens.TimeEntryEditorScreen.rateText") { mutableStateOf("") }
+    var taxRate by retain(id = "ZeitenScreens.TimeEntryEditorScreen.taxRate") { mutableStateOf(TaxRateType.STANDARD) }
+    var billable by retain(id = "ZeitenScreens.TimeEntryEditorScreen.billable") { mutableStateOf(true) }
+    var description by retain(id = "ZeitenScreens.TimeEntryEditorScreen.description") { mutableStateOf("") }
+    var message by retain(id = "ZeitenScreens.TimeEntryEditorScreen.message") { mutableStateOf<String?>(null) }
+    var confirmDelete by retain(id = "ZeitenScreens.TimeEntryEditorScreen.confirmDelete") { mutableStateOf(false) }
+    var kleinunternehmer by retain(id = "ZeitenScreens.TimeEntryEditorScreen.kleinunternehmer") { mutableStateOf(false) }
+    val done = retain(id = "ZeitenScreens.TimeEntryEditorScreen.done") { booleanArrayOf(false) }
 
     LaunchedEffect(id) {
         if (done[0]) return@LaunchedEffect
@@ -614,14 +614,14 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     }
 
     // A project created with "+ Neues Projekt" is selected on return, so it is not picked a second time.
-    val knownProjects = retain { mutableSetOf<Long>() }
+    val knownProjects = retain(id = "ZeitenScreens.TimeEntryEditorScreen.knownProjects") { mutableSetOf<Long>() }
     LaunchedEffect(projects, loaded) {
         if (!loaded) return@LaunchedEffect
         val ids = projects.map { it.id }.toSet()
         if (knownProjects.isNotEmpty() && project == null) (ids - knownProjects).maxOrNull()?.let { project = it }
         knownProjects.clear(); knownProjects.addAll(ids.ifEmpty { setOf(-1L) })
     }
-    var editableCovered by retain { mutableStateOf(false) }
+    var editableCovered by retain(id = "ZeitenScreens.TimeEntryEditorScreen.editableCovered") { mutableStateOf(false) }
     LaunchedEffect(existing) { editableCovered = existing?.let { Zeiten.coveredByOrderDraft(app, it) } ?: false }
     val locked = existing?.isBilled == true && !editableCovered
     val start = Zeiten.parseClock(fromText)

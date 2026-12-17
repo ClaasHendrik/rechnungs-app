@@ -44,7 +44,7 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
 private val eurFmtOrder = NumberFormat.getCurrencyInstance(Locale.GERMANY)
-private val orderLineKeyCounter = AtomicLong(1)
+private val orderLineKeyCounter = AtomicLong(System.currentTimeMillis() * 1000) // 744: never repeats keys of lines restored from a slot
 
 internal data class EditableOrderLine(
     val uiKey: Long = orderLineKeyCounter.incrementAndGet(),
@@ -55,7 +55,7 @@ internal data class EditableOrderLine(
     val taxRateType: TaxRateType = TaxRateType.STANDARD,
     val attributeValues: Map<Long, AttributeValue> = emptyMap(),
     val sourceProductId: Long? = null
-) {
+) : java.io.Serializable {
     fun toOrderLineItem(orderId: Long, position: Int) = OrderLineItem(
         orderId = orderId,
         position = position,
@@ -108,35 +108,35 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    var loaded by retain { mutableStateOf(false) }
-    var savedId by retain(orderId) { mutableLongStateOf(orderId) }
+    var loaded by retain(id = "OrderEditorScreen.OrderEditorScreen.loaded") { mutableStateOf(false) }
+    var savedId by retain(orderId, id = "OrderEditorScreen.OrderEditorScreen.savedId") { mutableLongStateOf(orderId) }
 
-    var customerId by retain { mutableStateOf<Long?>(null) }
-    var orderDate by retain { mutableStateOf(LocalDate.now()) }
-    var notes by retain { mutableStateOf("") }
-    var deliveryAddressEnabled by retain { mutableStateOf(false) }
-    var deliveryName by retain { mutableStateOf("") }
-    var deliveryStreet by retain { mutableStateOf("") }
-    var deliveryHouseNumber by retain { mutableStateOf("") }
-    var deliveryPostalCode by retain { mutableStateOf("") }
-    var deliveryCity by retain { mutableStateOf("") }
-    var deliveryPostalConfirmed by retain { mutableStateOf("") }
-    var bestaetigtAt by retain { mutableStateOf<LocalDate?>(null) }
-    var unterwegsAt by retain { mutableStateOf<LocalDate?>(null) }
-    var geliefertAt by retain { mutableStateOf<LocalDate?>(null) }
-    var invoiceId by retain { mutableStateOf<Long?>(null) }
-    var deliveryNoteNumber by retain { mutableStateOf<String?>(null) }
-    var cancelledAt by retain { mutableStateOf<LocalDate?>(null) }
-    var showFixDialog by retain { mutableStateOf(false) }
+    var customerId by retain(id = "OrderEditorScreen.OrderEditorScreen.customerId") { mutableStateOf<Long?>(null) }
+    var orderDate by retain(id = "OrderEditorScreen.OrderEditorScreen.orderDate") { mutableStateOf(LocalDate.now()) }
+    var notes by retain(id = "OrderEditorScreen.OrderEditorScreen.notes") { mutableStateOf("") }
+    var deliveryAddressEnabled by retain(id = "OrderEditorScreen.OrderEditorScreen.deliveryAddressEnabled") { mutableStateOf(false) }
+    var deliveryName by retain(id = "OrderEditorScreen.OrderEditorScreen.deliveryName") { mutableStateOf("") }
+    var deliveryStreet by retain(id = "OrderEditorScreen.OrderEditorScreen.deliveryStreet") { mutableStateOf("") }
+    var deliveryHouseNumber by retain(id = "OrderEditorScreen.OrderEditorScreen.deliveryHouseNumber") { mutableStateOf("") }
+    var deliveryPostalCode by retain(id = "OrderEditorScreen.OrderEditorScreen.deliveryPostalCode") { mutableStateOf("") }
+    var deliveryCity by retain(id = "OrderEditorScreen.OrderEditorScreen.deliveryCity") { mutableStateOf("") }
+    var deliveryPostalConfirmed by retain(id = "OrderEditorScreen.OrderEditorScreen.deliveryPostalConfirmed") { mutableStateOf("") }
+    var bestaetigtAt by retain(id = "OrderEditorScreen.OrderEditorScreen.bestaetigtAt") { mutableStateOf<LocalDate?>(null) }
+    var unterwegsAt by retain(id = "OrderEditorScreen.OrderEditorScreen.unterwegsAt") { mutableStateOf<LocalDate?>(null) }
+    var geliefertAt by retain(id = "OrderEditorScreen.OrderEditorScreen.geliefertAt") { mutableStateOf<LocalDate?>(null) }
+    var invoiceId by retain(id = "OrderEditorScreen.OrderEditorScreen.invoiceId") { mutableStateOf<Long?>(null) }
+    var deliveryNoteNumber by retain(id = "OrderEditorScreen.OrderEditorScreen.deliveryNoteNumber") { mutableStateOf<String?>(null) }
+    var cancelledAt by retain(id = "OrderEditorScreen.OrderEditorScreen.cancelledAt") { mutableStateOf<LocalDate?>(null) }
+    var showFixDialog by retain(id = "OrderEditorScreen.OrderEditorScreen.showFixDialog") { mutableStateOf(false) }
     // 724 (decision B): "Unterwegs"/"Geliefert" on an unconfirmed order first asks to confirm it.
-    var pendingStage by retain { mutableStateOf<String?>(null) }
-    var showCancelDialog by retain { mutableStateOf(false) }
+    var pendingStage by retain(id = "OrderEditorScreen.OrderEditorScreen.pendingStage") { mutableStateOf<String?>(null) }
+    var showCancelDialog by retain(id = "OrderEditorScreen.OrderEditorScreen.showCancelDialog") { mutableStateOf(false) }
     // 0.9.4: confirmed, delivery note printed or cancelled → content can no longer change (see Order.isFixed).
     val fixed = bestaetigtAt != null || deliveryNoteNumber != null || cancelledAt != null
-    val lines = retain { mutableStateListOf<EditableOrderLine>() }
-    var showDeleteDialog by retain { mutableStateOf(false) }
-    var showProductPicker by retain { mutableStateOf(false) }
-    var showQuickCustomer by retain { mutableStateOf(false) }
+    val lines = retain(id = "OrderEditorScreen.OrderEditorScreen.lines") { mutableStateListOf<EditableOrderLine>() }
+    var showDeleteDialog by retain(id = "OrderEditorScreen.OrderEditorScreen.showDeleteDialog") { mutableStateOf(false) }
+    var showProductPicker by retain(id = "OrderEditorScreen.OrderEditorScreen.showProductPicker") { mutableStateOf(false) }
+    var showQuickCustomer by retain(id = "OrderEditorScreen.OrderEditorScreen.showQuickCustomer") { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
@@ -145,7 +145,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         .collectAsState(initial = emptyMap())
     val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
-    val draftLoaded = retain { booleanArrayOf(false) }
+    val draftLoaded = retain(id = "OrderEditorScreen.OrderEditorScreen.draftLoaded") { booleanArrayOf(false) }
     LaunchedEffect(orderId) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (orderId != 0L) {
@@ -173,6 +173,9 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         loaded = true
         draftLoaded[0] = true
     }
+    // 744 (rule 3): unfinished input is kept on disk once it differs from what was loaded; saving ends that.
+    de.chc.rechnung.ui.components.DraftBaseline(loaded)
+    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
 
     val totals = remember(lines.toList(), businessSettings.isKleinunternehmer) {
         TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
@@ -189,7 +192,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt,
             invoiceId = invoiceId
         )
-        return app.orderRepository.save(order, lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }).also { savedId = it }
+        return app.orderRepository.save(order, lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }).also { savedId = it; discardUnfinished() }
     }
 
     fun markStage(set: (LocalDate) -> Unit) {
@@ -205,6 +208,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt
                 )
                 invoiceId = updated.invoiceId
+                discardUnfinished()
             }.onFailure { e ->
                 bestaetigtAt = before.first; unterwegsAt = before.second; geliefertAt = before.third
                 android.widget.Toast.makeText(context, "Status nicht gesetzt: " + (e.message ?: "unbekannter Fehler"), android.widget.Toast.LENGTH_LONG).show()
@@ -238,6 +242,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                                 val data = de.chc.rechnung.print.DeliveryNotePdfRenderer.load(app, id) ?: return@launch
                                 if (deliveryNoteNumber == null) {
                                     deliveryNoteNumber = data.number
+                                    discardUnfinished()
                                     android.widget.Toast.makeText(context, "Lieferschein ${data.number} erstellt – der Auftrag ist jetzt festgeschrieben.", android.widget.Toast.LENGTH_LONG).show()
                                 }
                                 val uri = de.chc.rechnung.print.InvoicePrinting.exportToUri(context, data.fileBaseName, de.chc.rechnung.print.DeliveryNotePdfRenderer.render(data))
@@ -391,28 +396,24 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     }
 
     if (showCancelDialog) {
-        AlertDialog(
-            onDismissRequest = { showCancelDialog = false },
-            title = { Text("Stornieren und als neuen Auftrag kopieren?") },
-            text = {
-                Text(
-                    "Dieser Auftrag wird storniert und bleibt zur Nachverfolgung erhalten. Sie erhalten einen neuen, änderbaren Auftrag " +
-                        "mit denselben Angaben.\n\nEine noch nicht abgeschlossene Entwurfsrechnung zu diesem Auftrag wird gelöscht. " +
-                        "Eine bereits abgeschlossene Rechnung bleibt bestehen – stornieren Sie sie dann unter Rechnungen."
-                )
+        de.chc.rechnung.ui.components.LoudConfirmDialog(
+            title = "Stornieren und als neuen Auftrag kopieren?",
+            confirmLabel = "Stornieren und kopieren",
+            onConfirm = {
+                showCancelDialog = false
+                scope.launch {
+                    val r = app.orderRepository.cancelAndCopy(savedId)
+                    discardUnfinished()
+                    if (r.issuedInvoiceId != null) android.widget.Toast.makeText(context, "Die Rechnung zu diesem Auftrag ist schon abgeschlossen. Bitte unter Rechnungen stornieren.", android.widget.Toast.LENGTH_LONG).show()
+                    onOpenOrder(r.newOrderId)
+                }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    showCancelDialog = false
-                    scope.launch {
-                        val r = app.orderRepository.cancelAndCopy(savedId)
-                        if (r.issuedInvoiceId != null) android.widget.Toast.makeText(context, "Die Rechnung zu diesem Auftrag ist schon abgeschlossen. Bitte unter Rechnungen stornieren.", android.widget.Toast.LENGTH_LONG).show()
-                        onOpenOrder(r.newOrderId)
-                    }
-                }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Stornieren und kopieren") }
-            },
-            dismissButton = { TextButton(onClick = { showCancelDialog = false }) { Text("Abbrechen") } }
-        )
+            onDismiss = { showCancelDialog = false }
+        ) {
+            de.chc.rechnung.ui.components.CannotBeUndone()
+            Text("Dieser Auftrag wird storniert und bleibt zur Nachverfolgung erhalten. Sie erhalten einen neuen, änderbaren Auftrag mit denselben Angaben.")
+            Text("Eine noch nicht abgeschlossene Rechnung zu diesem Auftrag (ohne Nummer) wird gelöscht. Eine bereits abgeschlossene Rechnung bleibt bestehen – stornieren Sie sie dann unter Rechnungen.")
+        }
     }
 
     if (showQuickCustomer) {
@@ -449,24 +450,22 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Auftrag löschen?") },
-            text = { Text("Der Auftrag wird endgültig gelöscht.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteDialog = false
-                        scope.launch {
-                            app.orderRepository.getOrderWithLineItems(savedId)?.order?.let { app.orderRepository.delete(it) }
-                            onDone()
-                        }
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) { Text("Löschen") }
+        de.chc.rechnung.ui.components.LoudConfirmDialog(
+            title = "Auftrag löschen?",
+            confirmLabel = "Auftrag löschen",
+            onConfirm = {
+                showDeleteDialog = false
+                scope.launch {
+                    app.orderRepository.getOrderWithLineItems(savedId)?.order?.let { app.orderRepository.delete(it) }
+                    discardUnfinished()
+                    onDone()
+                }
             },
-            dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Abbrechen") } }
-        )
+            onDismiss = { showDeleteDialog = false }
+        ) {
+            de.chc.rechnung.ui.components.CannotBeUndone()
+            Text("Der Auftrag wird gelöscht.")
+        }
     }
 }
 

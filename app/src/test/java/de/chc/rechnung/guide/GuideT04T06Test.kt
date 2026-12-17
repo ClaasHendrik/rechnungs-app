@@ -64,17 +64,13 @@ class GuideT04Test : GuideHarness() {
 
         // 8: total + tax line (§ 19).
         val gesamt = text("Gesamt:", substring = true)
-        scrollTo(text("Entwurf speichern (noch keine Nummer)"))
+        scrollTo(text("Rechnung abschließen (Nummer vergeben)"))
         shot("T04_08_gesamt", 8, gesamt, text("Kleinunternehmer nach § 19 UStG", substring = true))
 
-        // 9: save draft (outlined button; the filled one below would finalize).
+        // 9 (744, rule 3): no draft button any more – the input is kept automatically until the invoice is finished.
         scrollTo(text("Rechnung abschließen (Nummer vergeben)"))
-        shot("T04_09_entwurf_speichern", 9, text("Entwurf speichern (noch keine Nummer)"))
-        tap(text("Entwurf speichern (noch keine Nummer)"))
-        waitFor(hasText("TEST Maria Beispiel", substring = true) and hasClickAction(), 30_000)
-        compose.waitUntil(30_000) { compose.onAllNodes(hasText("220,00", substring = true) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
-        Thread.sleep(300); compose.waitForIdle()
-        shot("T04_10_ergebnis", null, row("TEST Maria Beispiel"))
+        shot("T04_09_automatisch_gemerkt", 9, text("Ihre Eingaben werden automatisch gemerkt", substring = true))
+        compose.waitUntil(30_000) { de.chc.rechnung.ui.components.Unfinished.read(app, "invoice") != null }
     }
 }
 
@@ -98,12 +94,12 @@ class GuideT05Test : GuideHarness() {
         tap(row("TEST Maria Beispiel"))
 
         // 2: check customer, quantity, amount.
-        waitForText("Entwurf speichern (noch keine Nummer)")
-        scrollTo(text("Entwurf speichern (noch keine Nummer)"))
+        waitForText("Änderungen speichern (noch keine Nummer)")
+        scrollTo(text("Änderungen speichern (noch keine Nummer)"))
         shot("T05_02_pruefen", 2, text("Gesamt:", substring = true))
 
         // 3: finalize.
-        scrollTo(text("Entwurf löschen"))
+        scrollTo(text("Rechnung löschen"))
         shot("T05_03_abschliessen", 3, text("Rechnung abschließen (Nummer vergeben)"))
         tap(text("Rechnung abschließen (Nummer vergeben)"))
 

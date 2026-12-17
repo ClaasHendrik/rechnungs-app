@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pre-launch audit (H3): no <cloud-backup> block, on purpose. The app's welcome
-     text and marketing both say "all data stays on the device, no cloud" - having
-     Android's own Google-account cloud backup silently upload the whole customer/
-     invoice database (as this file used to allow) made that claim not quite true.
-     Only <device-transfer> stays: phone-to-phone moves (same physical transfer,
-     not a cloud upload), still excluding the backup password. This split (API 31+
-     only) is why backup_rules.xml below still looks like the old unified rules -
-     API 26-30 has no separate cloud-backup/device-transfer concept at all, so on
-     those older versions "allowBackup" is one on/off switch; there's no way to
-     keep device-transfer there without also permitting Google's cloud auto-backup
-     if the user has it turned on. Decide with Claas whether that residual gap on
-     very old Android versions needs addressing (e.g. minSdk bump) or is accepted. -->
+<!-- Pre-launch audit (H3) + external review 17.12.2026 (build 744): no <cloud-backup> block, on purpose
+     ("all data stays on the device"). Since 744 android:allowBackup="false" as well, which closes the
+     Android 8-11 gap (there allowBackup was one switch for Google cloud backup and device transfer).
+     With targetSdk >= 31, allowBackup="false" does NOT stop Android 12+ device-to-device transfer;
+     that is still governed by the <device-transfer> block below (backup password excluded). -->
 <data-extraction-rules>
     <device-transfer>
         <include domain="database" path="rechnungen.db" />
