@@ -1004,6 +1004,14 @@
    "section": "Neu in Build 747",
    "since": "747",
    "html": "<p><b>1.</b> Eine Liste mit <b>Bezeichnung, Einheit, Preis netto, MwSt.</b> (z. B. „TEST Geselle; Stunde; 55,00; 19“) über „Artikel & Leistungen aus Liste übernehmen“ übernehmen.</p><p><em>Erwartet:</em> Die Artikel sind unter Betrieb → „Artikel & Leistungen“ mit Einheit, Preis und Steuersatz da.</p><p><b>2.</b> Falls Sie eine alte Excel-Datei (.xls) haben: diese wählen.</p><p><em>Erwartet:</em> Ein Hinweis erklärt, wie Sie sie in Excel als .xlsx oder CSV speichern. Nichts stürzt ab.</p>"
+  },
+  {
+   "id": "tf110",
+   "nr": "TF 110",
+   "title": "Abo beendet: Kontor zeigt „Nur noch Lesen“ (Testbereich)",
+   "section": "Neu in Build 747",
+   "since": "747",
+   "html": "<p><b>1.</b> Betrieb → „Testbereich“, oben unter „Abo (zum Testen)“ „Beendet“ antippen.</p><figure><img src=\"img/N747_06_abo_testbereich.jpg\" alt=\"Abo zum Testen\" /><figcaption>Abo zum Testen</figcaption></figure><p><b>2.</b> Verkauf → „Rechnungen“ → neue Rechnung. Danach einen Kunden öffnen und bearbeiten.</p><figure><img src=\"img/N747_07_nur_lesen.jpg\" alt=\"Nur noch Lesen\" /><figcaption>Nur noch Lesen</figcaption></figure><p><em>Erwartet:</em> Statt des Formulars erscheint ruhig „Nur noch Lesen“ mit der Liste, was weiter geht. Rechnungen ansehen, PDF teilen, Export und Datensicherung funktionieren weiter.</p><p><b>3.</b> Im Testbereich wieder „Aktiv“ wählen.</p><p><em>Erwartet:</em> Alles ist wieder wie vorher; nichts ist verloren.</p><p><b>4.</b> Ihre Meinung: Ist der Text verständlich und freundlich genug? Bitte bei „Allgemeine Fragen“ notieren.</p>"
   }
  ]
 }

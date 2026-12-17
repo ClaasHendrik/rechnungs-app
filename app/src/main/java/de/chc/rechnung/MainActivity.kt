@@ -208,6 +208,9 @@ internal fun RechnungAppRoot() {
     // Stream D (module session): on a fresh install the first start (welcome → package → walkthrough) comes first –
     // after the start-up jobs above (default Vordruck, units, backup schedule), before the app shell.
     if (de.chc.rechnung.onboarding.ui.ErsterStartGate(navController)) return
+    // 747 block 2 (module session): subscription state, read once at start (debug source until billing is in).
+    val aboContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) { de.chc.rechnung.domain.Abo.load(aboContext) }
     val recurringCreated by de.chc.rechnung.domain.RecurringInvoices.lastCreated.collectAsState()
     if (recurringCreated > 0) de.chc.rechnung.ui.components.AlertDialog(
         onDismissRequest = { de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0 },
@@ -869,6 +872,8 @@ private fun ProductsTwoPane(navController: NavHostController, onBack: (() -> Uni
  */
 @Composable
 private fun PersistentEditor(type: String, id: Long, onBack: () -> Unit, storeKey: String? = null, content: @Composable () -> Unit) {
+    // 747 block 2 (module session): the one read-only gate – with an ended subscription no editor opens.
+    if (de.chc.rechnung.domain.Abo.readOnly) { de.chc.rechnung.ui.screens.NurLesenScreen(onBack); return }
     val app = de.chc.rechnung.ui.rechnungApp()
     de.chc.rechnung.ui.components.DraftScope(
         persistAs = type, recordId = id, onBack = onBack, storeKey = storeKey,

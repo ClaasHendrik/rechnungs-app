@@ -71,6 +71,15 @@ fun TestAreaScreen(onBack: () -> Unit) {
                         "Die gesetzlichen Pflichtangaben beim Abschließen einer Rechnung gelten immer."
                 )
             }
+            // 747 block 2 (module session): subscription state for testing, until Play Billing is in.
+            item {
+                Text("Abo (zum Testen)", fontWeight = FontWeight.Bold)
+                Text("Stellt ein, wie sich Kontor bei Testphase, laufendem und beendetem Abo verhält. Ohne Abo-Kauf in dieser Testversion.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            items(de.chc.rechnung.domain.Entitlement.Stand.entries) { st ->
+                Choice(st.label, st.explanation, de.chc.rechnung.domain.Abo.stand == st) { de.chc.rechnung.domain.Abo.setDebug(context, st) }
+            }
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
