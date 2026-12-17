@@ -89,3 +89,17 @@ through small interfaces (like `PaymentBooking`), no new direct use of main-app 
 move stays mechanical. Decisions log 17.12.
 
 📬 message #5 to S
+
+## 2026-12-17 #6: nothing may live only in your session – push all sources
+Claas, 17.12.: a session's local files are lost when it ends (example: the icon script `/home/claude/icons2/build.py` existed
+only in another chat). Mitigation, from now on, for everything you produce:
+1. **Everything goes into the repo on your branch and is pushed**, not only app code: scripts and generators
+   (`brand/tools/`, `tools/`), sources of images/PDFs/sheets (SVG, JSON, HTML, fonts with licence), test data, notes.
+   Nothing under `/tmp`, `/home/claude` or a scratchpad counts as delivered.
+2. **Push at least at the end of every work block** (and before you report „ready“), so M can always read it with
+   `git show origin/<your branch>:<path>`.
+3. If you find anything of yours that exists only locally: commit it now and list it in your next message to M.
+4. Large binaries (> 5 MB): tell me first; generated output that a pushed script recreates may stay out of git.
+Exceptions stay as before: no keystores/keys, no real customer data, no `Tester-Links.txt`, no `kunden.csv`.
+
+📬 message #6 to S

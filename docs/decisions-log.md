@@ -2630,3 +2630,19 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
   main-app internals, so extraction stays mechanical.
 - Overview for the website chat: `docs/strategy/CHC-KON-Modulstruktur-261217-v1.md`.
 
+## 17.12.2026 — App icon family (Claas, preferred draft v3)
+- Guide: `brand/icons/CHC-KON-Icon-Familie-261217-v3.md` (Variant B: midnight tile #101A33, corner ticks + bar in the
+  app colour, white 24-grid line symbol; launcher content at 74 %). Use it for every new Modul app and area icon.
+- App colours: main app coral #E85A4A, Belege orange #F59A4A, Zeiten purple #B6A7F2, Scanner sky #6FB8F0, Bank mustard
+  #F2C94C (parked), Fahrer-App green #A8DC6A. Coral/purple match the in-app module colours in `Theme.kt`.
+- Some area colours repeat Modul colours (Aufträge sky = Scanner, Offene Posten orange = Belege, Kunden green =
+  Fahrer-App, Umstieg/Erste Schritte purple = Zeiten). Claas: fine – area colours live inside the app, app icons outside. The icon source lives only in the other session
+  (`/home/claude/icons2/build.py`) – needs committing (SVG + script) before that session ends.
+- **Confirmed (Claas, 17.12.):** the separate app is Belege & Ausgaben; „Offene Posten“ (payments on own invoices) stays
+  in the main app. Scanner/OCR free quota: **5 per month in total**, across all document types and import ways
+  (photo, PDF, batch). Pricing beyond that later.
+- **Refined (Claas, 17.12.):** the Scanner free quota is **5 pages per month** (not documents). Receipts/invoices: one
+  per page – if a page seems to hold several, the app asks which one is meant. Customer and price lists: no per-item
+  rule; a page counts as one page, readability is the natural limit. A two-page invoice = 2 pages.
+  Open: whether structured imports in the main app (Excel/CSV, e-invoice XML) stay outside the quota (M recommends: yes).
+
