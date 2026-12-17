@@ -161,8 +161,39 @@ data class Dokumente(
 data class Kundenvorgaben(val paymentTermsDays: Int? = null, val paymentTerms: PaymentTerms? = null)
 
 data class Uebungsdaten(
-    val customers: List<UebungsKunde> = emptyList()
+    val customers: List<UebungsKunde> = emptyList(),
+    /** Practice cases (spec part 13): draft invoices and offers with explicit prices, all for TEST customers. */
+    val documents: List<UebungsBeleg> = emptyList()
 )
+
+/**
+ * A practice invoice or offer, created as a draft (no number) for one of the package's TEST customers. Prices are
+ * written on the lines only; the catalogue items stay without price. „Übungsdaten löschen“ removes them again.
+ */
+data class UebungsBeleg(
+    val kind: Art,
+    /** Name of a [UebungsKunde] of the same package. */
+    val customer: String,
+    val lines: List<UebungsPosition>,
+    val showIf: (Antworten) -> Boolean = { true }
+) {
+    enum class Art { RECHNUNG, ANGEBOT }
+}
+
+data class UebungsPosition(
+    val text: String,
+    val quantity: Double,
+    val unit: String,
+    val price: Double,
+    /** Catalogue item to link (its VAT rate is used); defaults to [text]. Missing item = line without link, [fallbackRate]. */
+    val product: String = text,
+    val showIf: (Antworten) -> Boolean = { true },
+    /** VAT when the item is not in the catalogue (e.g. the user's own table names its entries differently). */
+    val taxRate: TaxRateType = TaxRateType.STANDARD,
+    val taxFrom: String? = null
+) {
+    fun fallbackRate(answers: Antworten): TaxRateType = rateFor(answers, taxFrom) ?: taxRate
+}
 
 data class UebungsKunde(
     val name: String,

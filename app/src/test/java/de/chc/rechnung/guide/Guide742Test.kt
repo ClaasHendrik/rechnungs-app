@@ -52,9 +52,9 @@ abstract class Guide742Base : GuideHarness() {
         shot(n("N742_02_paket_vorschau"), 2, text("Das ändert sich"))
         scrollTo(text("Paket übernehmen")); tap(text("Paket übernehmen"))
         waitForText("Übernommen: Handwerk & Bau")
-        tap(text("Übungskunden anlegen (3)"))
-        waitForText("3 Übungskunden angelegt.")
-        shot(n("N742_03_paket_uebernommen"), 3, text("3 Übungskunden angelegt."))
+        tap(text("Übungsdaten anlegen"))
+        waitForText("Angelegt: 3 Übungskunden, 1 Rechnung zum Prüfen, 1 Angebot.")
+        shot(n("N742_03_paket_uebernommen"), 3, text("Angelegt: 3 Übungskunden, 1 Rechnung zum Prüfen, 1 Angebot."))
         runBlocking {
             val s = app.settingsRepository.settingsFlow.first()
             assertFalse(s.isKleinunternehmer)

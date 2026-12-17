@@ -55,6 +55,15 @@ object PaketKatalog {
         practice = Uebungsdaten(listOf(
             UebungsKunde("TEST Familie Beispiel", street = "Musterweg", houseNumber = "1", postalCode = "10115", city = "Berlin"),
             UebungsKunde("TEST Muster GmbH", business = true, street = "Hauptstraße", houseNumber = "10", postalCode = "50667", city = "Köln")
+        ), documents = listOf(
+            UebungsBeleg(UebungsBeleg.Art.RECHNUNG, "TEST Familie Beispiel", listOf(
+                UebungsPosition("Beratung", 2.0, "Stunde", 60.0),
+                UebungsPosition("Anfahrt", 1.0, "pauschal", 20.0)
+            )),
+            UebungsBeleg(UebungsBeleg.Art.ANGEBOT, "TEST Muster GmbH", listOf(
+                UebungsPosition("Leistung laut Absprache", 1.0, "pauschal", 450.0),
+                UebungsPosition("Material", 10.0, "Stück", 12.5)
+            ))
         ))
     )
 
@@ -199,6 +208,19 @@ object PaketKatalog {
             UebungsKunde("TEST Familie Sommer", street = "Lindenweg", houseNumber = "4", postalCode = "68519", city = "Viernheim"),
             UebungsKunde("TEST Bau GmbH", business = true, street = "Industriestraße", houseNumber = "22", postalCode = "68167", city = "Mannheim"),
             UebungsKunde("TEST Hausverwaltung Ost GmbH", business = true, street = "Ostring", houseNumber = "7", postalCode = "69115", city = "Heidelberg")
+        ), documents = listOf(
+            // P2-TC1: the offer the story converts into the invoice (netto 761,00 · USt. 144,59 · brutto 905,59).
+            UebungsBeleg(UebungsBeleg.Art.ANGEBOT, "TEST Familie Sommer", listOf(
+                UebungsPosition("Wand streichen", 42.0, "m²", 9.5),
+                UebungsPosition("Arbeitszeit Geselle", 6.0, "Stunde", 52.0),
+                UebungsPosition("Anfahrtspauschale", 1.0, "pauschal", 35.0),
+                UebungsPosition("Kleinmaterial", 1.0, "pauschal", 15.0)
+            )),
+            UebungsBeleg(UebungsBeleg.Art.RECHNUNG, "TEST Hausverwaltung Ost GmbH", listOf(
+                UebungsPosition("Arbeitszeit Geselle", 3.0, "Stunde", 52.0),
+                UebungsPosition("Kleinmaterial", 1.0, "pauschal", 15.0),
+                UebungsPosition("Anfahrtspauschale", 1.0, "pauschal", 35.0)
+            ))
         )),
         checks = listOf(
             Pruefpunkt("P2-1", "Regelsteuersatz 19 % für Arbeitszeit, Material, Anfahrt, Entsorgung im Handwerk – Ausnahmen?", "§ 12 UStG"),
@@ -306,6 +328,22 @@ object PaketKatalog {
             UebungsKunde("TEST Maria Beispiel", street = "Hauptstraße", houseNumber = "1", postalCode = "67471", city = "Elmstein"),
             UebungsKunde("TEST Familie Schneider", street = "Waldweg", houseNumber = "7", postalCode = "67468", city = "Frankenstein"),
             UebungsKunde("TEST Gasthof Zur Linde GmbH", business = true, street = "Dorfplatz", houseNumber = "3", postalCode = "67471", city = "Elmstein")
+        ), documents = listOf(
+            // P1-TC1: 2 Ster Buche luftgetrocknet + Lieferung Stufe 2 + 1 Sack Anzündholz = 211,00 € (Kleinunternehmer).
+            UebungsBeleg(UebungsBeleg.Art.RECHNUNG, "TEST Maria Beispiel", listOf(
+                UebungsPosition("Brennholz Buche, luftgetrocknet", 2.0, "Ster", 90.0, product = "Buche · luftgetrocknet",
+                    taxRate = TaxRateType.REDUCED, taxFrom = UST_HOLZ),
+                UebungsPosition(de.chc.rechnung.domain.Lieferzonen.ZONES[1], 1.0, "pauschal", 25.0, showIf = { it[LIEFERN] != "nein" },
+                    taxRate = TaxRateType.REDUCED, taxFrom = UST_LIEFERUNG),
+                UebungsPosition("Anzündholz", 1.0, "Sack", 6.0, showIf = sells("anzuend"), taxRate = TaxRateType.REDUCED, taxFrom = UST_HOLZ)
+            )),
+            UebungsBeleg(UebungsBeleg.Art.ANGEBOT, "TEST Gasthof Zur Linde GmbH", listOf(
+                UebungsPosition("Brennholz Buche, kammergetrocknet", 10.0, "Ster", 110.0, product = "Buche · kammergetrocknet",
+                    taxRate = TaxRateType.REDUCED, taxFrom = UST_HOLZ),
+                UebungsPosition(de.chc.rechnung.domain.Lieferzonen.ZONES[2], 1.0, "pauschal", 35.0, showIf = { it[LIEFERN] != "nein" },
+                    taxRate = TaxRateType.REDUCED, taxFrom = UST_LIEFERUNG),
+                UebungsPosition("Holzbriketts (Palette)", 1.0, "Palette", 290.0, showIf = sells("briketts"), taxRate = TaxRateType.REDUCED, taxFrom = UST_BRIKETT)
+            ))
         )),
         glossary = listOf(
             Begriff("Ster / Raummeter", "Ein Würfel von 1 × 1 × 1 m mit geschichtetem Holz samt Zwischenräumen.", needsCheck = "P1-9"),

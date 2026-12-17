@@ -10,7 +10,12 @@ import de.chc.rechnung.data.AttributeOption
 import de.chc.rechnung.data.CategoryValueType
 import de.chc.rechnung.data.PaymentTerms
 import de.chc.rechnung.data.PriceMatrixGroup
+import de.chc.rechnung.data.Invoice
+import de.chc.rechnung.data.InvoiceLineItem
+import de.chc.rechnung.data.Offer
+import de.chc.rechnung.data.OfferLineItem
 import de.chc.rechnung.data.Product
+import de.chc.rechnung.data.TaxRateType
 import de.chc.rechnung.data.UnitEntity
 import de.chc.rechnung.data.UnitType
 import de.chc.rechnung.domain.FirewoodVat
@@ -184,21 +189,74 @@ object PaketInstaller {
      * Practice customers of the package (TEST prefix – „Übungsdaten löschen“ removes them). Sprint 2 adds the practice
      * cases (offers, invoices). Returns how many were added; existing ones with the same name are left alone.
      */
-    suspend fun loadPracticeCustomers(app: RechnungApp, paket: Branchenpaket): Int {
+    /** What [loadPractice] added. */
+    data class Uebung(val customers: Int, val invoices: Int, val offers: Int)
+
+    /**
+     * Practice data of a package: its TEST customers (added once, by name) and its practice cases as drafts without a
+     * number. A practice case is only written for a customer that has no invoice or offer yet, so pressing the button
+     * twice adds nothing. Only before the first real invoice (the screen checks [PracticeData.ECHTSTART_FLAG]).
+     */
+    suspend fun loadPractice(app: RechnungApp, paket: Branchenpaket, answers: Antworten = emptyMap()): Uebung {
         val db = app.database
-        var added = 0
+        val settings = app.settingsRepository.settingsFlow.first()
+        var customers = 0
+        val drafts = mutableListOf<Pair<Long, UebungsBeleg>>()
         db.withTransaction {
-            val names = db.customerDao().getAll().map { it.name.trim().lowercase() }.toSet()
+            val byName = db.customerDao().getAll().associateBy { it.name.trim().lowercase() }
             for (k in paket.practice.customers) {
                 require(k.name.startsWith("TEST")) { "Practice customers must start with TEST: ${k.name}" }
-                if (k.name.lowercase() in names) continue
+                if (k.name.lowercase() in byName) continue
                 db.customerDao().upsert(Customer(customerNumber = CustomerNumbers.nextFree(db), name = k.name, street = k.street, houseNumber = k.houseNumber,
                     postalCode = k.postalCode, city = k.city,
                     taxStatus = if (k.business) CustomerTaxStatus.DOMESTIC_BUSINESS else CustomerTaxStatus.DOMESTIC_PRIVATE))
-                added++
+                customers++
+            }
+            val now = db.customerDao().getAll().associateBy { it.name.trim().lowercase() }
+            for (d in paket.practice.documents.filter { it.showIf(answers) }) {
+                val c = now[d.customer.trim().lowercase()] ?: continue
+                require(c.name.startsWith("TEST")) { "Practice documents only for TEST customers: ${c.name}" }
+                if (db.invoiceDao().countForCustomer(c.id) > 0 || db.offerDao().getAll().any { it.customerId == c.id }) continue
+                drafts += c.id to d
             }
         }
-        return added
+        // Saved through the repositories (outside the transaction above), like a draft typed in the editor.
+        val products = db.productDao().getAll().associateBy { it.name.trim().lowercase() }
+        var invoices = 0
+        var offers = 0
+        for ((customerId, d) in drafts) {
+            val customer = db.customerDao().getById(customerId) ?: continue
+            val lines = d.lines.filter { it.showIf(answers) }.mapIndexed { i, l ->
+                val p = products[l.product.trim().lowercase()]
+                Triple(i, l, p)
+            }
+            when (d.kind) {
+                UebungsBeleg.Art.RECHNUNG -> {
+                    // Same fallback as SampleData: the default Vordruck, else the first one; without any, no practice invoice.
+                    val templateId = (db.invoiceTemplateDao().getDefault() ?: db.invoiceTemplateDao().observeAll().first().firstOrNull())?.id ?: continue
+                    app.invoiceRepository.saveDraft(
+                        Invoice(customerId = customerId, templateId = templateId, performanceDate = java.time.LocalDate.now(),
+                            paymentTermsDays = settings.defaultPaymentTermsDays, paymentTerms = settings.defaultPaymentTerms,
+                            taxRelevant = customer.taxRelevant),
+                        lines.map { (i, l, p) ->
+                            InvoiceLineItem(invoiceId = 0, position = i, description = l.text, quantity = l.quantity, unit = l.unit,
+                                unitPriceNet = l.price, taxRateType = p?.defaultTaxRate ?: l.fallbackRate(answers), sourceProductId = p?.id)
+                        })
+                    invoices++
+                }
+                UebungsBeleg.Art.ANGEBOT -> {
+                    app.offerRepository.saveDraft(
+                        Offer(customerId = customerId, validUntil = java.time.LocalDate.now().plusDays(settings.offerValidityDays.toLong()),
+                            introText = settings.offerIntroText, closingText = settings.offerClosingText),
+                        lines.map { (i, l, p) ->
+                            OfferLineItem(offerId = 0, position = i, description = l.text, quantity = l.quantity, unit = l.unit,
+                                unitPriceNet = l.price, taxRateType = p?.defaultTaxRate ?: l.fallbackRate(answers), sourceProductId = p?.id)
+                        })
+                    offers++
+                }
+            }
+        }
+        return Uebung(customers, invoices, offers)
     }
 
     /** True when the user picked VAT rates in this setup (not the case for Kleinunternehmer, who are not asked). */
