@@ -2578,3 +2578,9 @@ Moving on inside the area (`forget`) drops the offer. Nothing is persisted beyon
 Bug found by the updated `TabNavigationTest` during the build: the start page is at the bottom of every stack, so the
 „Start“ tap must be handled before the "active tab" check. Tests: `TabNavigationTest` (rewritten for 745),
 `Guide745*.areaOpensAtStartPageWithWayBack`. ui-rules: new rule 1a.
+
+### 17.12.2026 – Test protocol: section „Allgemeine Fragen“ (Claas)
+Taste questions now go to testers as numbered questions („Frage 1“…) in their own section right after „Hinweise“,
+answered in the comment field: 1 area tap / „Zurück zu“ (C25), 2 „Betrieb“ vs „Einstellungen“ + where the price list
+lives (C26), 3 the five areas (C23), 4 no drafts area (rule 3), 5 loud red warnings (rule 7), 6 styles, 7 Belege &
+Ausgaben default (C24), 8 overall impression. New taste questions are added there as „Frage n“ (ids `frage<n>`).

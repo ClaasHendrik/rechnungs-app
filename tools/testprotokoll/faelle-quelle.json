@@ -40,6 +40,70 @@
    "html": "<ul><li>„Drucken“ nutzt den normalen Android-Druckdialog; Spaltenbreiten der Positionstabelle sind fest.</li><li>Noch nicht auf einem echten Gerät geprüft: Bedienung mit Bluetooth-Tastatur, der Datensicherungs-Assistent mit jeder Cloud-App.</li><li>E-Rechnung (ZUGFeRD/XRechnung): die Prüfung mit den offiziellen Prüfwerkzeugen steht noch aus. Die Prüfung empfangener E-Rechnungen ist eine Plausibilitätsprüfung, keine formale Validierung.</li><li>DATEV-Dateien sind eine Vorschau, bis ein Steuerberater sie eingelesen hat. Keine Registrierkasse.</li><li>Alte Rechnungen lassen sich nur einzeln erfassen, nicht als Stapel.</li><li>Rechtstexte in der App sind Standardtexte; die rechtliche Prüfung steht noch aus („ENTWURF“).</li><li>Die Screenshots stammen aus einer Testumgebung (Telefon 360 × 740 dp, Tablet 1333 × 800 dp); auf Ihrem Gerät können Abstände und Schriftgrößen leicht abweichen.</li></ul>"
   },
   {
+   "id": "frage1",
+   "nr": "Frage 1",
+   "title": "Bereich unten antippen: Übersicht oder letzte Seite?",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Wenn Sie unten auf „Verkauf“ (oder „Geld“, „Betrieb“) tippen: Was erwarten Sie – die Übersicht des Bereichs oder die Seite, auf der Sie dort zuletzt waren?</p><p>Ab Build 746 öffnet sich immer die Übersicht; darüber steht „Zurück zu: …“ (siehe TF 105). Hilft diese Leiste, stört sie, oder übersehen Sie sie?</p><p><small>Bitte im Kommentar antworten. Intern: C25</small></p>"
+  },
+  {
+   "id": "frage2",
+   "nr": "Frage 2",
+   "title": "„Betrieb“ oder „Einstellungen“?",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Wo würden Sie suchen: a) Ihre Firmendaten und Steuernummer, b) Ihre Preisliste (Artikel &amp; Leistungen), c) die Datensicherung?</p><p>Wäre „Einstellungen“ (mit Zahnrad) statt „Betrieb“ für Sie klarer? Und gehört die Preisliste eher zu „Verkauf“?</p><p><small>Bitte im Kommentar antworten. Intern: C26</small></p>"
+  },
+  {
+   "id": "frage3",
+   "nr": "Frage 3",
+   "title": "Finden Sie sich in den fünf Bereichen zurecht?",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Unten stehen Start · Verkauf · Kunden · Geld · Betrieb. Was haben Sie gesucht und nicht (oder erst spät) gefunden? Wo haben Sie es zuerst vermutet?</p><p><small>Bitte im Kommentar antworten. Intern: C23</small></p>"
+  },
+  {
+   "id": "frage4",
+   "nr": "Frage 4",
+   "title": "Angefangene Eingaben ohne „Entwürfe“-Bereich",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Kontor merkt sich pro Art (Rechnung, Angebot, Kunde …) eine angefangene Eingabe und fragt beim nächsten Öffnen „Weiter bearbeiten“ oder „Neu beginnen“. Einen Bereich „Entwürfe“ gibt es nicht.</p><p>Vermissen Sie eine Liste mit Entwürfen? Ist die Frage beim Öffnen hilfreich oder lästig?</p><p><small>Bitte im Kommentar antworten. Intern: Regel 3</small></p>"
+  },
+  {
+   "id": "frage5",
+   "nr": "Frage 5",
+   "title": "Rote Warnungen vor dem Löschen",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Vor allem, was sich nicht rückgängig machen lässt, warnt Kontor rot. Erscheint das passend, zu oft oder zu selten? Hat Sie eine Warnung überrascht?</p><p><small>Bitte im Kommentar antworten. Intern: Regel 7</small></p>"
+  },
+  {
+   "id": "frage6",
+   "nr": "Frage 6",
+   "title": "Welcher Stil gefällt Ihnen?",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Betrieb → „Darstellung“ → Stil. Welcher Stil gefällt Ihnen am besten, welcher gar nicht – und warum (Lesbarkeit, Farben, Schrift)?</p><p><small>Bitte im Kommentar antworten. Intern: Stile</small></p>"
+  },
+  {
+   "id": "frage7",
+   "nr": "Frage 7",
+   "title": "Brauchen Sie „Belege &amp; Ausgaben“?",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Kassenbons, Quittungen und Kontoauszüge lassen sich in Kontor sammeln (Betrieb → „Zusatzbereiche“). Bei neuen Nutzern ist das zunächst ausgeschaltet.</p><p>Würden Sie es nutzen? Sollte es von Anfang an eingeschaltet sein?</p><p><small>Bitte im Kommentar antworten. Intern: C24</small></p>"
+  },
+  {
+   "id": "frage8",
+   "nr": "Frage 8",
+   "title": "Ihr Gesamteindruck",
+   "section": "Allgemeine Fragen",
+   "since": "745",
+   "html": "<p>Was hat Sie beim Testen am meisten gestört? Was hat Ihnen gefallen? Gibt es etwas, das Sie in Kontor erwartet und nicht gefunden haben?</p><p><small>Bitte im Kommentar antworten. Intern: allgemein</small></p>"
+  },
+  {
    "id": "tf00",
    "nr": "TF 0",
    "title": "Erster Start nach Installation/Update",
@@ -899,7 +963,7 @@
    "title": "Bereich antippen: immer dessen Startseite, mit „Zurück zu“",
    "section": "Neu in Build 746",
    "since": "746",
-   "html": "<p><b>1.</b> Verkauf → „Rechnungen“ öffnen. Dann unten „Kunden“ antippen, danach wieder „Verkauf“.</p><figure><img src=\"img/N745_06_zurueck_zu.jpg\" alt=\"Zurück zu: Rechnungen\" /><figcaption>Zurück zu: Rechnungen</figcaption></figure><p><em>Erwartet:</em> Es erscheint die Seite „Verkauf“ (nicht „Rechnungen“). Über der unteren Leiste steht „Zurück zu: Rechnungen“. Ein Tipp darauf öffnet wieder die Rechnungen.</p><p><b>2.</b> Eine neue Rechnung anfangen, etwas eintippen, zu „Geld“ wechseln, dann „Verkauf“ und „Zurück zu: Rechnung“.</p><p><em>Erwartet:</em> Die angefangene Rechnung ist mit allem Eingetippten wieder da.</p><p><b>3.</b> Ihre Meinung (bitte im Kommentar): Hilft die Leiste „Zurück zu“, oder stört sie bzw. wird sie übersehen? Was hatten Sie beim Antippen von „Verkauf“ erwartet?</p>"
+   "html": "<p><b>1.</b> Verkauf → „Rechnungen“ öffnen. Dann unten „Kunden“ antippen, danach wieder „Verkauf“.</p><figure><img src=\"img/N745_06_zurueck_zu.jpg\" alt=\"Zurück zu: Rechnungen\" /><figcaption>Zurück zu: Rechnungen</figcaption></figure><p><em>Erwartet:</em> Es erscheint die Seite „Verkauf“ (nicht „Rechnungen“). Über der unteren Leiste steht „Zurück zu: Rechnungen“. Ein Tipp darauf öffnet wieder die Rechnungen.</p><p><b>2.</b> Eine neue Rechnung anfangen, etwas eintippen, zu „Geld“ wechseln, dann „Verkauf“ und „Zurück zu: Rechnung“.</p><p><em>Erwartet:</em> Die angefangene Rechnung ist mit allem Eingetippten wieder da.</p><p><b>3.</b> Ihre Meinung dazu bitte bei „Allgemeine Fragen“ → Frage 1.</p>"
   }
  ]
 }
