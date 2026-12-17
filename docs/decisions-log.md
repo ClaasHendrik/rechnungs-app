@@ -2434,8 +2434,8 @@ side developer (rule of 15.12.): stream D, flags in section 5 of the sprint file
   font only. Body text, numbers and amounts stay in the app's normal, plain font, so every style stays readable.
   Each style must pass a contrast check (WCAG AA) before it ships; one that fails gets its colours adjusted, not
   dropped silently. Fonts only under OFL/Apache, listed in „Open-Source-Lizenzen“.
-- **Open (taste question for Claas):** light and dark per style (up to 14 looks) or one fixed look per style
-  (8 looks, Nordlicht II keeps light + dark).
+- **Decided (Claas 17.12.): light and dark for every style** – 8 styles × 2 = 16 looks (Nordlicht II included).
+  Design work roughly doubles; styles ship as they get done, each one complete with both looks.
 
 ## 2026-12-17 — Menu B gets built; closed test by early February; design inbox (Claas)
 
