@@ -1,6 +1,6 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "745",
+ "build": "746",
  "app": "0.9.29",
  "cases": [
   {
@@ -54,7 +54,7 @@
    "title": "„Betrieb“ oder „Einstellungen“?",
    "section": "Allgemeine Fragen",
    "since": "745",
-   "html": "<p>Wo würden Sie suchen: a) Ihre Firmendaten und Steuernummer, b) Ihre Preisliste (Artikel &amp; Leistungen), c) die Datensicherung?</p><p>Wäre „Einstellungen“ (mit Zahnrad) statt „Betrieb“ für Sie klarer? Und gehört die Preisliste eher zu „Verkauf“?</p><p><small>Bitte unten antworten. Intern: C26</small></p>",
+   "html": "<p>Wo würden Sie suchen: a) Ihre Firmendaten und Steuernummer, b) Ihre Preisliste (Artikel &amp; Leistungen), c) die Datensicherung?</p><p>Der rechte Punkt der unteren Leiste heißt heute „Betrieb“. Welcher Name wäre für Sie am klarsten: <b>A</b> „Betrieb“, <b>B</b> „Einstellungen“ (mit Zahnrad) oder <b>C</b> „Mehr“ (mit drei Strichen ☰)? Und gehört die Preisliste eher zu „Verkauf“?</p><p><small>Bitte unten antworten. Intern: C26</small></p>",
    "kind": "frage"
   },
   {
@@ -972,6 +972,14 @@
    "section": "Neu in Build 746",
    "since": "746",
    "html": "<p><b>1.</b> Verkauf → „Rechnungen“ öffnen. Dann unten „Kunden“ antippen, danach wieder „Verkauf“.</p><figure><img src=\"img/N745_06_zurueck_zu.jpg\" alt=\"Zurück zu: Rechnungen\" /><figcaption>Zurück zu: Rechnungen</figcaption></figure><p><em>Erwartet:</em> Es erscheint die Seite „Verkauf“ (nicht „Rechnungen“). Über der unteren Leiste steht „Zurück zu: Rechnungen“. Ein Tipp darauf öffnet wieder die Rechnungen.</p><p><b>2.</b> Eine neue Rechnung anfangen, etwas eintippen, zu „Geld“ wechseln, dann „Verkauf“ und „Zurück zu: Rechnung“.</p><p><em>Erwartet:</em> Die angefangene Rechnung ist mit allem Eingetippten wieder da.</p><p><b>3.</b> Ihre Meinung dazu bitte bei „Allgemeine Fragen“ → Frage 1.</p>"
+  },
+  {
+   "id": "tf106",
+   "nr": "TF 106",
+   "title": "Offene Posten: eigene Seite unter Geld, mit Zahlung und Mahnen",
+   "section": "Neu in Build 746",
+   "since": "746",
+   "html": "<p><b>1.</b> Unten „Geld“ antippen, dann „Offene Posten“.</p><figure><img src=\"img/N746_01_offene_posten.jpg\" alt=\"Offene Posten\" /><figcaption>Offene Posten</figcaption></figure><p><em>Erwartet:</em> Oben stehen „Offen: …“ und, falls vorhanden, rot „Davon überfällig“. Darunter zuerst die überfälligen Rechnungen (älteste zuerst), dann „Noch nicht fällig“. Unter Geld gibt es keinen eigenen Eintrag „Mahnungen“ mehr.</p><p><b>2.</b> Bei einer überfälligen Rechnung „Mahnen“ antippen.</p><figure><img src=\"img/N746_02_mahnen.jpg\" alt=\"Mahnen\" /><figcaption>Mahnen</figcaption></figure><p><em>Erwartet:</em> Darunter öffnet sich „Zahlungserinnerung &amp; Mahnung“ mit der nächsten Stufe. „Mahnen schließen“ klappt es wieder zu.</p><p><b>3.</b> Bei einer Rechnung „Zahlung erfassen“ antippen und den vorgeschlagenen Betrag speichern.</p><p><em>Erwartet:</em> Die Rechnung verschwindet aus der Liste, die Summe oben wird kleiner.</p><p><b>4.</b> Danach Verkauf → „Rechnungen“ öffnen.</p><p><em>Erwartet:</em> Die Liste zeigt Ihre eigene Ansicht (z. B. „Alle“) – sie ist nicht von selbst auf „Offen“ umgestellt.</p>"
   }
  ]
 }

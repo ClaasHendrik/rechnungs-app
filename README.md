@@ -7,6 +7,19 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.30 (17.12.2026, Build 746) — Offene Posten, Bereichsleiste, Titelleiste
+
+- **Offene Posten** (Geld › Offene Posten) ist jetzt eine eigene Seite: alle noch nicht bezahlten Rechnungen nach
+  Fälligkeit, oben die Summe „Offen“ und „Davon überfällig“. Überfällige stehen zuerst, mit „Zahlung erfassen“ und
+  „Mahnen“ (Zahlungserinnerung, 1. und 2. Mahnung direkt darunter). Der frühere Eintrag „Mahnungen“ ist darin
+  aufgegangen. Die Rechnungsliste unter Verkauf behält dabei ihre eigene Ansicht – sie springt nicht mehr von selbst
+  auf „Offen“ oder „Überfällig“.
+- **Bereiche in der unteren Leiste** öffnen immer ihre Startseite. Hatten Sie dort zuletzt eine Unterseite offen,
+  erscheint „Zurück zu: …“ – ein Tipp bringt Sie genau dorthin zurück, mit allen Eingaben.
+- **Titelleiste auf kleinen Telefonen** (z. B. Galaxy A13): Symbole und Pfeil zurück überlappen nicht mehr, der Titel
+  bleibt sichtbar.
+- **Erste Schritte** (Betrieb › Hilfe): Rundgang, Üben mit Beispieldaten und Einrichten beim ersten Start.
+
 ## Neu in 0.9.29 (17.12.2026, Build 745) — Umstieg auf Kontor
 
 - **Umstieg auf Kontor** (Betrieb › Umstieg auf Kontor, Hinweis auch auf der Startseite): für alle, die mitten im Jahr

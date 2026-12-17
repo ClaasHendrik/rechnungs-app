@@ -114,7 +114,11 @@ object TabNavigation {
         route == "zeiten" -> "Zeiten & Projekte"
         route.startsWith("pakete") -> "Branchenpaket"
         route == "umstieg" -> "Umstieg auf Kontor"
+        route == "geld/offen" -> "Offene Posten"
         route == "contacts-transfer" -> "Kontakte"
+        route == "erste-schritte/training" -> "Üben"
+        route == "erste-schritte/einrichtung" -> "Einrichten"
+        route.startsWith("erste-schritte") -> "Erste Schritte"
         else -> "zuletzt geöffnete Seite"
     }
 

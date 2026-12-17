@@ -101,6 +101,13 @@ sealed class Screen(val route: String) {
     data object Zusatzbereiche : Screen("settings/modules")
     /** 745: "Umstieg auf Kontor" assistant (level A). */
     data object Umstieg : Screen("umstieg")
+    /** 746: „Offene Posten“ under Geld (replaces the preset invoice filters „Offen“/„Überfällig“ and the entry „Mahnungen“). */
+    data object OffenePosten : Screen("geld/offen")
+    // Stream D (module session): first start, re-openable from Hilfe.
+    data object ErsteSchritte : Screen("erste-schritte")
+    data object Rundgang : Screen("erste-schritte/rundgang")
+    data object Training : Screen("erste-schritte/training")
+    data object Einrichtung : Screen("erste-schritte/einrichtung")
     data object PaketSetup : Screen("pakete/{id}") {
         fun withId(id: String) = "pakete/" + android.net.Uri.encode(id)
     }

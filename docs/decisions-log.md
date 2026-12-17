@@ -2605,3 +2605,29 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
   light/dark, fonts, rules), mailbox S #6.
 - **Build:** this widens what a style may change, so the mechanism (M's `AppStyle`) needs new slots for shapes,
   outlines, shadows and fonts. Who builds what and when is agreed between M and S via the mailbox (S #5).
+## 17.12.2026 — Build 746: „Offene Posten“ as its own page (Claas)
+
+- Claas: Geld › „Offene Posten & Zahlungen“ was the invoice list with a preset filter, i.e. the same feature twice under
+  two names, and the preset filter stuck in Verkauf › Rechnungen. Decision: writing invoices (Verkauf) and watching
+  the money come in (Geld) are two jobs → own page `OffenePostenScreen` (route `geld/offen`), domain `OpenItems`.
+- Content: issued, not fully paid invoices; overdue first, oldest due date first; totals open/overdue; per row
+  „Zahlung erfassen“ (reuses `AddPaymentDialog`) and for overdue ones „Mahnen“, which opens the existing `ReminderCard`
+  under the row. Imported old invoices open their import page. Paid/cancelled stay in Verkauf › Rechnungen.
+- The Geld entry „Mahnungen“ is gone (merged). `invoicesIn()` preset removed.
+- **Settings key:** one-time reset at start: `ui_invoices_view` → `ALL`, marker `ui_invoices_view_reset_746 = done`
+  (users who had tapped the old Geld entries kept a stuck „Offen“/„Überfällig“ view). No schema change (still 36).
+- Merged Z stream D (first start, `edea785`) and S style shots into 746; `TabNavigation.labelFor` knows the
+  first-start pages.
+
+## 17.12.2026 — Capacity split until Mon 21.12. early (Claas)
+- Claas: lots of capacity on the side instances until Monday early morning, spare the main session. M now mainly merges,
+  reviews, releases and keeps main app ↔ modules consistent. After that it is all back to M.
+- **S** (mailbox-to-S #3): block 1 full style look incl. mechanism (`Theme.kt`, `AppStyles.kt`, shared components now
+  S's), block 2 Belege & Ausgaben (several VAT rates per receipt, **schema 37 reserved for S**, account list check,
+  PDF text engine `belege/text/` with an outside interface, CAMT.053/CSV bank-statement import with matching
+  suggestions). No OCR, no premium gating yet.
+- **Z** (mailbox-to-Z #8): block 1 Umstieg level B (Excel/CSV import, was build 747), block 2 `Entitlement` + read-only
+  mode without the billing library (D-8 check stays with M), block 3 consistency sweep.
+- New: `domain/PaymentBooking.book(...)` – the one way a module books a payment onto an invoice.
+- Build 746 sent: 429/429 (one style walk flaky at start, green on rerun).
+

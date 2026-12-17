@@ -222,6 +222,10 @@ object PaketKatalog {
                 UebungsPosition("Anfahrtspauschale", 1.0, "pauschal", 35.0)
             ))
         )),
+        walkthrough = mapOf(
+            "angebot" to "Ein Angebot schreiben Sie wie eine Rechnung. Sagt der Kunde zu, machen Sie mit einem Tipp eine Rechnung daraus und passen nach dem Aufmaß nur noch die Mengen an.",
+            "rechnung" to "Kunde wählen, Arbeitszeit und Material getrennt hinzufügen, prüfen. Bei größeren Aufträgen schreiben Sie Abschlags- und Schlussrechnungen."
+        ),
         checks = listOf(
             Pruefpunkt("P2-1", "Regelsteuersatz 19 % für Arbeitszeit, Material, Anfahrt, Entsorgung im Handwerk – Ausnahmen?", "§ 12 UStG"),
             Pruefpunkt("P2-2", "§ 13b bei Bauleistungen: Voraussetzungen beim Kunden, Nachweis (USt 1 TG), Maler- und Elektroarbeiten im Bestand; Wortlaut des Hinweises", "§ 13b Abs. 2 Nr. 4, Abs. 5; § 14a Abs. 5 UStG"),
@@ -345,6 +349,10 @@ object PaketKatalog {
                 UebungsPosition("Holzbriketts (Palette)", 1.0, "Palette", 290.0, showIf = sells("briketts"), taxRate = TaxRateType.REDUCED, taxFrom = UST_BRIKETT)
             ))
         )),
+        walkthrough = mapOf(
+            "rechnung" to "Kunde wählen, das Holz aus der Preistabelle und die Lieferung hinzufügen, prüfen. Erst beim Abschließen bekommt die Rechnung ihre Nummer – bis dahin können Sie alles ändern.",
+            "zahlungen" to "Zahlt der Kunde bar bei der Lieferung, tragen Sie das gleich beim Abschließen ein. Kontor zeigt Ihnen, was noch offen ist."
+        ),
         glossary = listOf(
             Begriff("Ster / Raummeter", "Ein Würfel von 1 × 1 × 1 m mit geschichtetem Holz samt Zwischenräumen.", needsCheck = "P1-9"),
             Begriff("Gesetzter und geschütteter Ster", "Gesetzt heißt ordentlich gestapelt, geschüttet heißt lose. Geschüttet braucht mehr Platz für dieselbe Holzmenge."),

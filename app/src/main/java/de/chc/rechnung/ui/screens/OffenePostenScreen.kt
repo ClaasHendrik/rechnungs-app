@@ -1,0 +1,166 @@
+package de.chc.rechnung.ui.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.domain.OpenItems
+import de.chc.rechnung.ui.components.EqualRow
+import de.chc.rechnung.ui.components.Gap
+import de.chc.rechnung.ui.components.IconButton
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.SectionCard
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.rechnungApp
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val opEur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
+private val opDate = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+/**
+ * 746 (Claas 17.12.2026): „Offene Posten“ – its own page under Geld instead of a preset filter of the
+ * invoice list. Unpaid issued invoices by due date, overdue ones first; a payment can be entered right
+ * here, and the reminder steps (former Geld entry „Mahnungen“) open under the overdue invoice.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OffenePostenScreen(onBack: () -> Unit, onOpenInvoice: (de.chc.rechnung.data.Invoice) -> Unit) {
+    val app = rechnungApp()
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = null)
+    val items by app.database.invoiceLineItemDao().observeAll().collectAsState(initial = emptyList())
+    val payments by app.database.paymentDao().observeAll().collectAsState(initial = emptyList())
+    val reminders by app.database.reminderDao().observeAll().collectAsState(initial = emptyList())
+    val names by remember(app.database) { app.database.customerDao().observeAll().map { l -> l.associate { it.id to it.name } } }
+        .collectAsState(initial = emptyMap())
+    val summary = remember(invoices, items, payments, reminders, names) {
+        OpenItems.compute(invoices.orEmpty(), items, payments, reminders, names, LocalDate.now())
+    }
+    var payFor by remember { mutableStateOf<OpenItems.Item?>(null) }
+    var dunningOpen by remember { mutableStateOf<Long?>(null) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Offene Posten") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) }
+    ) { padding ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(horizontal = Gap.page, vertical = Gap.m),
+            verticalArrangement = Arrangement.spacedBy(Gap.s)
+        ) {
+            item {
+                SectionCard {
+                    if (invoices != null && summary.all.isEmpty()) {
+                        Text("Alles bezahlt.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("Keine Rechnung ist mehr offen. Neue Rechnungen erscheinen hier, bis sie bezahlt sind.",
+                            style = MaterialTheme.typography.bodyMedium)
+                    } else {
+                        Text("Offen: ${opEur.format(summary.totalOpen)}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("${summary.all.size} ${if (summary.all.size == 1) "Rechnung" else "Rechnungen"}", style = MaterialTheme.typography.bodyMedium)
+                        if (summary.overdue.isNotEmpty()) Text(
+                            "Davon überfällig: ${opEur.format(summary.totalOverdue)} (${summary.overdue.size})",
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+            if (summary.overdue.isNotEmpty()) {
+                item { SectionTitle("Überfällig – älteste zuerst") }
+                items(summary.overdue, key = { "o" + it.invoice.id }) { item ->
+                    OpenItemCard(item, onOpen = { onOpenInvoice(item.invoice) }, onPay = { payFor = item },
+                        dunningShown = dunningOpen == item.invoice.id,
+                        onDunning = { dunningOpen = if (dunningOpen == item.invoice.id) null else item.invoice.id },
+                        onMessage = { m -> scope.launch { snackbar.showSnackbar(m) } })
+                }
+            }
+            if (summary.notDue.isNotEmpty()) {
+                item { SectionTitle("Noch nicht fällig") }
+                items(summary.notDue, key = { "n" + it.invoice.id }) { item ->
+                    OpenItemCard(item, onOpen = { onOpenInvoice(item.invoice) }, onPay = { payFor = item },
+                        dunningShown = false, onDunning = null, onMessage = {})
+                }
+            }
+            item {
+                Text(
+                    "Bezahlte und stornierte Rechnungen finden Sie unter Verkauf › Rechnungen.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Gap.s)
+                )
+            }
+        }
+    }
+
+    payFor?.let { item ->
+        AddPaymentDialog(
+            openAmount = item.open,
+            invoiceDate = item.invoice.invoiceDate,
+            onDismiss = { payFor = null },
+            onSave = { amount, date, note ->
+                payFor = null
+                scope.launch {
+                    app.invoiceRepository.addPayment(item.invoice.id, amount, date, note)
+                    snackbar.showSnackbar("Zahlung für ${item.invoice.invoiceNumber ?: "die Rechnung"} gespeichert.")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) =
+    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = Gap.s))
+
+@Composable
+private fun OpenItemCard(
+    item: OpenItems.Item,
+    onOpen: () -> Unit,
+    onPay: () -> Unit,
+    dunningShown: Boolean,
+    onDunning: (() -> Unit)?,
+    onMessage: (String) -> Unit
+) {
+    SectionCard(onClick = onOpen, spacing = 4.dp) {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text(item.customerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(opEur.format(item.open), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+        Text("Rechnung ${item.invoice.invoiceNumber ?: "–"} vom ${item.invoice.invoiceDate.format(opDate)}", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            if (item.overdue) "Fällig seit ${item.dueDate.format(opDate)} (${item.daysOverdue} ${if (item.daysOverdue == 1L) "Tag" else "Tage"})"
+            else "Fällig am ${item.dueDate.format(opDate)}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (item.overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (onDunning != null) Text(
+            item.lastReminder?.let { "Zuletzt: ${it.title} vom ${it.date.format(opDate)}" } ?: "Noch nicht gemahnt",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(4.dp))
+        EqualRow {
+            OutlinedButton(onClick = onPay, modifier = Modifier.weight(1f)) { Text("Zahlung erfassen", textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            if (onDunning != null) OutlinedButton(onClick = onDunning, modifier = Modifier.weight(1f)) {
+                Text(if (dunningShown) "Mahnen schließen" else "Mahnen", textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+        if (dunningShown) ReminderCard(item.invoice.id, item.invoice.invoiceNumber, isOpen = true, isOverdue = true, onMessage = onMessage)
+    }
+}

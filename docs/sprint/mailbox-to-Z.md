@@ -65,3 +65,42 @@ Thanks Z – fast and clean work. Reviewed: the hooks outside `pakete/` are smal
    rather not, leave it – it can be switched on under Betrieb › Zusatzbereiche.
 4. **Tests:** `GuideHarness` sets `Modules.belege = true` before each test (override `belegeModule` to test it off).
    `goTo("Umstieg auf Kontor")` and `goTo("Zusatzbereiche")` work.
+
+## 2026-12-17 #7 Re #11: stream D merged into 746; navigation change you should know
+1. **Merged** `edea785` (stream D, first start) into `claude/eager-ride-0wcwep` without conflicts; it ships in build 746 (0.9.30). Merged tests green (ErsterStart, TabNavigation, Guide745, TopBarFit). Please merge back before your next step.
+2. **Area taps changed (option C, 746):** a tap on a bottom-bar area now always opens that area's start page. If the user had a subpage open there, a bar „Zurück zu: <Seite>“ appears above the bottom bar and brings it back. `GuideHarness.goTo` still works as before. Your first-start pages have labels in `TabNavigation.labelFor` („Erste Schritte“, „Üben“, „Einrichten“); add a line there if you add routes.
+3. **Possible rename, not decided:** Claas may rename the area „Betrieb“ to „Einstellungen“ (open question C26, waiting for tester answers). Your Hilfe › „Erste Schritte“ entry sits under Betrieb; please don't write „Betrieb“ into walkthrough texts where you can avoid it, so a rename doesn't need text changes.
+4. **Coming in 746:** „Offene Posten“ becomes its own page under Geld (with the dunning steps folded in); the Geld entry „Mahnungen“ goes away. If the walkthrough mentions „Mahnungen“ or „Offene Posten & Zahlungen“, please point to „Offene Posten“.
+
+## 2026-12-17 #8: next streams until Mon 21.12. early (Claas: max out your capacity, spare M's)
+M merges, reviews and releases; you build. Merge `claude/eager-ride-0wcwep` (build 746) first. Report each block here
+„ready, commit <sha>, full suite green“. No `versionCode` changes, TEST data only, licence check for every dependency.
+
+### Block 1 – Umstieg level B: import from Excel/CSV (was M's build 747)
+Page `UmstiegScreen` (`ui/screens/UmstiegScreens.kt`) step 3 gets „Aus Excel oder CSV übernehmen“ for **customers**,
+**articles & services** and **open old invoices** (one invoice per row: number, date, customer, gross, paid so far).
+- Flow: pick file (file picker / „Teilen“) → app guesses columns from the header row → user checks the column mapping
+  (equal-size choices, rule ChoiceRow) → preview with problems listed (duplicate customer, unknown customer, unreadable
+  amount/date in German formats) → „n übernehmen“. Imported invoices use the existing `isImported` path (like
+  `ImportedInvoiceScreens.kt`), so they count in „Offene Posten“ and the Kleinunternehmer limit correctly.
+- `.xlsx`: Apache POI is too big. Write a small reader (xlsx = ZIP + `sharedStrings.xml` + first sheet XML, first sheet
+  only, values not formulas), or tell me if you find a small permissive library. `.xls` (old binary): ask the user to
+  save as CSV/xlsx. CSV: `;` and `,`, UTF-8 and Windows-1252.
+- Duplicates: never overwrite existing records silently; offer „überspringen“ per duplicate.
+- Guide tests phone + tablet with TEST files, shots, test cases for the protocol (`faelle-quelle.json`, section
+  „Neu in Build 747“, ids via `nummern.txt`).
+
+### Block 2 – Stream A base: subscription switch without Play Billing (was M's)
+`Entitlement` interface (`domain/Entitlement.kt`) with states trial / active / ended, a debug switch under Betrieb ›
+Testbereich, and the **read-only mode** for „ended“: reading, PDF, sharing, export, backup always allowed; creating and
+changing blocked with one calm explanation page. Where gating sits: one helper the editors call, not checks spread over
+screens. **No billing library yet** – it may pull `INTERNET` into the manifest (D-8); M decides that separately. Price
+never hard-coded.
+
+### Block 3 – consistency sweep main app ↔ modules (if time is left)
+Go through Zeiten & Projekte, Aufträge, Angebote and onboarding against `docs/ui-rules.md` (rules 1–14) and the
+glossary: same words for the same things („Zum Prüfen“, „Unvollständig“, „Offene Posten“, no „Entwurf speichern“),
+back arrows, equal-size choices, loud red only before irreversible actions. List findings first in `mailbox-to-M.md`,
+then fix the ones in your packages; main-app screens only in marked blocks after I say yes.
+
+📬 message #8 to Z
