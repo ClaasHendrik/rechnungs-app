@@ -67,6 +67,28 @@ abstract class Guide745Base : GuideHarness() {
         shot(n("N745_04_umstieg_umsatz"), 4, text("Alte Rechnungen eingeben"))
     }
 
+    /** Option C (Claas 17.12.): an area always opens at its own start page; „Zurück zu“ brings back the page left there. */
+    @Test fun areaOpensAtStartPageWithWayBack() {
+        seedBase()
+        startApp()
+        goTo("Rechnungen")
+        waitFor(hasContentDescription("Neue Rechnung"))
+        tap(rail("Kunden")); waitFor(hasContentDescription("Neuer Kunde"))
+        tap(rail("Verkauf"))
+        waitForText("Zurück zu: Rechnungen")
+        assertTrue(compose.onAllNodes(hasContentDescription("Neue Rechnung")).fetchSemanticsNodes().isEmpty())
+        shot(n("N745_06_zurueck_zu"), 6, text("Zurück zu: Rechnungen"))
+        tap(text("Zurück zu: Rechnungen"))
+        waitFor(hasContentDescription("Neue Rechnung"))
+        assertTrue(compose.onAllNodes(hasText("Zurück zu: Rechnungen")).fetchSemanticsNodes().isEmpty())
+        // Choosing something else in the area drops the offer.
+        tap(rail("Kunden")); waitFor(hasContentDescription("Neuer Kunde"))
+        tap(rail("Verkauf")); waitForText("Zurück zu: Rechnungen")
+        tap(text("Angebote")); waitFor(hasContentDescription("Neues Angebot"))
+        tap(rail("Verkauf")); tap(rail("Verkauf")); waitForText("Angebote")
+        assertTrue(compose.onAllNodes(hasText("Zurück zu: Rechnungen")).fetchSemanticsNodes().isEmpty())
+    }
+
     @Test fun oldInvoicesOneAfterAnother() {
         seedBase()
         startApp()

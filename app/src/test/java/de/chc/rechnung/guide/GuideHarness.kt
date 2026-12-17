@@ -188,7 +188,7 @@ abstract class GuideHarness {
      * before: Start · Verkauf · Kunden · Geld · Betrieb. "Optionen" = Betrieb → Firmendaten & Steuer (Einstellungen).
      */
     protected fun goTo(dest: String) {
-        // A tab restores the last page of its area; the second tap returns to the area page itself (rule 1).
+        // 745 (option C): a tab tap opens the area page itself; the second tap is harmless (active tab → its start page).
         fun area(a: String) { waitFor(hasText(a) and androidx.compose.ui.test.isSelectable()); tap(rail(a)); tap(rail(a)) }
         fun entry(area: String, e: String) { area(area); waitForText(e); scrollTo(text(e)); tap(text(e)) }
         when (dest) {

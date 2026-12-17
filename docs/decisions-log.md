@@ -2566,3 +2566,15 @@ zero width (all styles). `ui/components/AppTopBar.kt` now measures the actions w
 switches to icons (words as content description, long-press label unchanged) whenever they would leave less than
 navigation icon + ~140 dp for the title. The 480 dp rule stays as a lower bound. Test `guide/TopBarFitTest` (500 dp
 phone) fails on the old bar ("title has no room") and passes now.
+
+### 17.12.2026 – Area taps open the area's start page; „Zurück zu“ bar (Claas: option C)
+Claas found it confusing that tapping „Verkauf“ landed on „Rechnungen“ (D-10/721: tabs reopen where the user left off,
+re-tap → start page). Options A (always start page), B (keep), C (A + „Zurück zu: <Seite>“), D (setting) were offered;
+A/C deviate from the Android/iOS habit (B) – flagged. Claas chose **C**, to be checked in a real test (C25, TF 105).
+`TabNavigation`: leaving an area still pops it with `saveState` (so memory-only input and scroll survive), entering it
+navigates to its root without `restoreState`; the label of the page left there is kept in Compose state
+(`resumeLabel`), shown by `AppScaffold.ResumeBar`; `resume()` pops the fresh root and navigates with `restoreState`.
+Moving on inside the area (`forget`) drops the offer. Nothing is persisted beyond the running app (as before).
+Bug found by the updated `TabNavigationTest` during the build: the start page is at the bottom of every stack, so the
+„Start“ tap must be handled before the "active tab" check. Tests: `TabNavigationTest` (rewritten for 745),
+`Guide745*.areaOpensAtStartPageWithWayBack`. ui-rules: new rule 1a.

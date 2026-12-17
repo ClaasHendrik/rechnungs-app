@@ -892,6 +892,14 @@
    "section": "Neu in Build 745",
    "since": "745",
    "html": "<p><b>1.</b> Build 745 über die vorhandene App installieren (nicht vorher deinstallieren).</p><p><em>Erwartet:</em> Alle Rechnungen, Kunden, Artikel und Belege sind da. Wer schon Belege hatte, sieht „Beleg erfassen“ weiter auf der Startseite. Eine angefangene Eingabe aus 744 kommt wieder.</p>"
+  },
+  {
+   "id": "tf105",
+   "nr": "TF 105",
+   "title": "Bereich antippen: immer dessen Startseite, mit „Zurück zu“",
+   "section": "Neu in Build 746",
+   "since": "746",
+   "html": "<p><b>1.</b> Verkauf → „Rechnungen“ öffnen. Dann unten „Kunden“ antippen, danach wieder „Verkauf“.</p><figure><img src=\"img/N745_06_zurueck_zu.jpg\" alt=\"Zurück zu: Rechnungen\" /><figcaption>Zurück zu: Rechnungen</figcaption></figure><p><em>Erwartet:</em> Es erscheint die Seite „Verkauf“ (nicht „Rechnungen“). Über der unteren Leiste steht „Zurück zu: Rechnungen“. Ein Tipp darauf öffnet wieder die Rechnungen.</p><p><b>2.</b> Eine neue Rechnung anfangen, etwas eintippen, zu „Geld“ wechseln, dann „Verkauf“ und „Zurück zu: Rechnung“.</p><p><em>Erwartet:</em> Die angefangene Rechnung ist mit allem Eingetippten wieder da.</p><p><b>3.</b> Ihre Meinung (bitte im Kommentar): Hilft die Leiste „Zurück zu“, oder stört sie bzw. wird sie übersehen? Was hatten Sie beim Antippen von „Verkauf“ erwartet?</p>"
   }
  ]
 }
