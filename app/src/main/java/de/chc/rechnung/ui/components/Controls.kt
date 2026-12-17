@@ -60,9 +60,10 @@ internal fun styleBorder(): androidx.compose.foundation.BorderStroke? {
 
 /** 747: hard offset shadow (and glow, if [glow]) of the style around an element of [shape]. */
 @Composable
-internal fun Modifier.styleDecor(shape: Shape, glow: Boolean = false): Modifier {
+internal fun Modifier.styleDecor(shape: Shape, glow: Boolean = false, shadow: Boolean = true): Modifier {
     val s = LocalStyleSpec.current; val x = LocalLookExtras.current
-    return this.then(if (glow) Modifier.glow(x.glow, shape) else Modifier).hardShadow(s.shadowOffset, x.shadowColor, shape)
+    // A disabled button is see-through: no shadow under it, or the shadow would show through as a dark block.
+    return this.then(if (glow) Modifier.glow(x.glow, shape) else Modifier).let { if (shadow) it.hardShadow(s.shadowOffset, x.shadowColor, shape) else it }
 }
 
 /** 747: button labels in the style's button font (e.g. Noir's small capitals); unchanged without one. */
@@ -91,7 +92,7 @@ fun Button(
     val styled = LocalStyleSpec.current.buttonShape
     val shape = styled ?: ButtonDefaults.shape
     androidx.compose.material3.Button(
-        onClick, modifier.styleDecor(shape, glow = enabled).let { if (styled != null) it.focusFrame(shape) else it.focusFrame() }, enabled,
+        onClick, modifier.styleDecor(shape, glow = enabled, shadow = enabled).let { if (styled != null) it.focusFrame(shape) else it.focusFrame() }, enabled,
         shape = shape, colors = colors, border = styleBorder(), contentPadding = contentPadding, content = styledLabel(content)
     )
 }
@@ -112,8 +113,10 @@ fun OutlinedButton(
     val width = if (s.outline > 0.dp) s.outline else 1.5.dp
     val color = x.buttonBorder ?: x.outlineColor ?: MaterialTheme.colorScheme.primary
     androidx.compose.material3.OutlinedButton(
-        onClick, modifier.styleDecor(shape).let { if (s.buttonShape != null) it.focusFrame(shape) else it.focusFrame() }, enabled,
-        shape = shape, colors = colors, contentPadding = contentPadding,
+        onClick, modifier.styleDecor(shape, shadow = enabled).let { if (s.buttonShape != null) it.focusFrame(shape) else it.focusFrame() }, enabled,
+        shape = shape, contentPadding = contentPadding,
+        // With a hard shadow the button needs a solid face (the sheets show it on the card colour), else the shadow shows through.
+        colors = if (s.shadowOffset > 0.dp && colors == ButtonDefaults.outlinedButtonColors()) ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainer) else colors,
         border = androidx.compose.foundation.BorderStroke(width, if (enabled) color else MaterialTheme.colorScheme.outlineVariant),
         content = styledLabel(content)
     )
