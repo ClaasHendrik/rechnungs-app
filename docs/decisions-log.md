@@ -2631,6 +2631,23 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - New: `domain/PaymentBooking.book(...)` – the one way a module books a payment onto an invoice.
 - Build 746 sent: 429/429 (one style walk flaky at start, green on rerun).
 
+
+## 2026-12-17 — Full style look, step a (S, build 747 candidate)
+- **Mechanism:** each `AppStyle` now carries a `StyleSpec` (shapes of buttons/chips/cards/inputs/"+", outline width, hard
+  shadow offset, button font + spacing + size factor, body font, filled overdue, rivets) and each look a `LookExtras`
+  (outline/shadow/glow colours, top-bar background/rules/stripes/title colour, bottom-bar colours, card ring). The shared
+  components read them; every field defaults to "as before", so **Nordlicht II is pixel-identical** (style shots checked).
+- Screens that used Material's own buttons/chips directly (start quick actions, Basisdaten, invoice filter chips,
+  reminder card, DATEV link) now use the shared ones with `materialDefaults = true`: identical in Nordlicht II, styled in
+  the optional styles.
+- **Klare Linie:** ink outline 2 dp, Fredoka on buttons, Nunito body text, ink line under the bar and on top of the nav.
+  Bar title in a darker orange B54A14 instead of the sheet's E2662A (3.0:1 fails once the title shrinks on small phones)
+  – **accepted by Claas 17.12.**
+- **Nordlicht Noir:** hairline frames + outer ring on cards, black bar with double gold rule, round gold "+", Jost body,
+  Cormorant SC on buttons at **120 %** of the normal size (small capitals were too small to read) – **accepted by Claas.**
+- Not possible in Compose without touching every text: automatic capitals (`text-transform`); the styles use fonts and
+  letter spacing instead. Figure fonts (Roboto Mono etc.) are not wired – the app has no separate figure style.
+- Kontor icon ≠ launcher icon (Claas, 17.12.): the launcher keeps the module mark; the Kontor icon is the suite mark.
 ## 17.12.2026 — „Modul“ = separate app; Belege and Zeiten become separate apps (Claas)
 - **Terms:** **Modul** = a separate app (own icon, own Play Store entry) that works with the main app on the device,
   offline. **Zusatzbereich** = area inside the main app that can be switched on/off. Claas: modules are also the one
@@ -2680,6 +2697,29 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 quota, check and validation: lenient and calm, when in doubt in the user's favour, no policing, no alarms; design for
 the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Bruce: fairness, consideration for people).
 
+
+## 2026-12-17 — Belege & Ausgaben, block 2 (S)
+- **Several VAT rates on one receipt (schema 37):** new table `expense_lines` (receipt id, rate, gross, category). A receipt
+  without parts works exactly as before; with parts, their sum must equal the receipt's gross (checked on save). Migration
+  36→37 only adds tables, so it is lossless; migration test and schema JSON included. Kleinunternehmer never see the split
+  (they book no input VAT). Backup carries the new tables (Room entities). Changing the split of a locked receipt needs a
+  reason (Level B), like every other field.
+- **Exports:** DATEV gets one booking per part (same receipt number); Belege.csv one row per part with a column
+  „Aufteilung“ („Teil 1 von 2“).
+- **Account list:** categories extended (Porto, Telefon/Internet, Reisekosten, Werbung, Versicherungen, Miete,
+  Nebenkosten des Geldverkehrs) with SKR03/SKR04 defaults. Uncertain points → open-questions A8 for Jens.
+- **PDF text engine (`belege/text/`):** no OCR. An e-invoice inside the file is read first (exact data); otherwise the
+  PDF's text layer gives a suggestion (supplier, date, number, totals, VAT rates), shown as a card „Vorschlag …“. Nothing is
+  taken over until the user taps „Übernehmen“. Photos get no suggestion (that is the Scanner module).
+- **Bank statement file import (`belege/bank/`, table `bank_lines`):** CAMT.053 (XML) and CSV via the file picker. CSV
+  columns are guessed from the header; the confirmed mapping is remembered per header layout. Each line is stored once (bank
+  reference or hash), so overlapping statements import nothing twice. Matching: invoice number in the reference first, then
+  same amount + similar name; booking goes through the normal payment booking. A card „Kontoauszug: n Zahlungen erkannt“
+  on Offene Posten leads to the review page (Buchen / andere Rechnung / Ignorieren). No internet; online fetching (FinTS)
+  stays the parked „Bank“ module.
+- **Separate-app readiness:** everything lives in `belege/`; the only reach into the main app is the small interface
+  `domain/OpenInvoiceList` (open invoices) plus the existing `PaymentBooking.book`.
+- **Not built:** opening a statement via Android „Teilen“ (needs a manifest/MainActivity change, M's area).
 ## 17.12.2026 — Pricing ideas (Claas; direction, nothing decided, no figures final)
 - **Yearly paid up front:** about 10–15 % cheaper than monthly (market often uses „2 Monate geschenkt“ ≈ 16.7 %).
 - **Bundles:** main app + modules cheaper together (example: 8 + 2 + 5 = 15 €/month → about 12 €). Note: Google Play has
@@ -2691,24 +2731,6 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
 - **Decided (Claas, 17.12.):** round prices (8,00 €, no ,99). Positioning: **premium brand in everything except the
   price** (premium look, quality and honesty; fair, affordable price). **Intended:** Play Console price experiments
   after launch to measure real acceptance (price level and round vs. ,99) – planned as part of the billing work.
-
-
-## 2026-12-17 — Full style look, step a (S, build 747 candidate)
-- **Mechanism:** each `AppStyle` now carries a `StyleSpec` (shapes of buttons/chips/cards/inputs/"+", outline width, hard
-  shadow offset, button font + spacing + size factor, body font, filled overdue, rivets) and each look a `LookExtras`
-  (outline/shadow/glow colours, top-bar background/rules/stripes/title colour, bottom-bar colours, card ring). The shared
-  components read them; every field defaults to "as before", so **Nordlicht II is pixel-identical** (style shots checked).
-- Screens that used Material's own buttons/chips directly (start quick actions, Basisdaten, invoice filter chips,
-  reminder card, DATEV link) now use the shared ones with `materialDefaults = true`: identical in Nordlicht II, styled in
-  the optional styles.
-- **Klare Linie:** ink outline 2 dp, Fredoka on buttons, Nunito body text, ink line under the bar and on top of the nav.
-  Bar title in a darker orange B54A14 instead of the sheet's E2662A (3.0:1 fails once the title shrinks on small phones)
-  – **accepted by Claas 17.12.**
-- **Nordlicht Noir:** hairline frames + outer ring on cards, black bar with double gold rule, round gold "+", Jost body,
-  Cormorant SC on buttons at **120 %** of the normal size (small capitals were too small to read) – **accepted by Claas.**
-- Not possible in Compose without touching every text: automatic capitals (`text-transform`); the styles use fonts and
-  letter spacing instead. Figure fonts (Roboto Mono etc.) are not wired – the app has no separate figure style.
-- Kontor icon ≠ launcher icon (Claas, 17.12.): the launcher keeps the module mark; the Kontor icon is the suite mark.
 
 ## 17.12.2026 — Free version instead of a time-limited trial (Claas, via module session Z)
 - No time trial. Kontor is free up to **3 customers and 3 invoices per customer** (9 in total); everything else

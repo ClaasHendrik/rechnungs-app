@@ -55,7 +55,7 @@ object Belege {
 
     fun fieldLabel(field: String) = when (field) {
         "date" -> "Datum"; "supplier" -> "Lieferant"; "gross" -> "Betrag"; "taxRate" -> "MwSt.-Satz"; "category" -> "Kategorie"
-        "paidWith" -> "Bezahlt mit"; "receiptNumber" -> "Belegnummer"; "fileName" -> "Foto/Datei"; else -> field
+        "paidWith" -> "Bezahlt mit"; "receiptNumber" -> "Belegnummer"; "fileName" -> "Foto/Datei"; "lines" -> "Aufteilung"; else -> field
     }
 
     /** Booking fields (Level B item 3): what the tax advisor received. The note is not one of them. */
@@ -75,15 +75,26 @@ object Belege {
      * Level B: once the receipt was exported ([Expense.exportedAt]), changed booking fields and a new photo/file need a
      * [reason] ([ReasonRequired] otherwise) and are logged as [ExpenseCorrection]s; the old photo/file is then kept.
      */
-    suspend fun saveExpense(app: RechnungApp, e: Expense, attachment: Attachment?, reason: String? = null): Long = withContext(Dispatchers.IO) {
+    suspend fun saveExpense(app: RechnungApp, e: Expense, attachment: Attachment?, reason: String? = null, lines: List<ExpenseLine>? = null): Long = withContext(Dispatchers.IO) {
         val dao = app.database.expenseDao()
+        val lineDao = app.database.expenseLineDao()
+        // 37: [lines] null = split unchanged; fewer than two = a plain receipt (Expense fields only).
+        val newLines = lines?.takeIf { it.size >= 2 }
+        if (newLines != null) require(sameCents(newLines.sumOf { it.gross }, e.gross)) { "Die Teilbeträge ergeben nicht den Gesamtbetrag." }
         val before = if (e.id != 0L) dao.getById(e.id) else null
+        val oldLines = if (before != null) lineDao.forExpense(before.id) else emptyList()
         val locked = before?.exportedAt != null
+        val linesChanged = lines != null && splitText(oldLines) != splitText(newLines.orEmpty())
         val changes = if (!locked) emptyList() else bookingChanges(before!!, e) +
-            listOfNotNull(attachment?.let { Change("fileName", "Foto/Datei", before.fileName ?: "keine", "neue Datei") })
+            listOfNotNull(attachment?.let { Change("fileName", "Foto/Datei", before.fileName ?: "keine", "neue Datei") }) +
+            listOfNotNull(if (linesChanged) Change("lines", "Aufteilung", splitText(oldLines).ifBlank { "keine" }, splitText(newLines.orEmpty()).ifBlank { "keine" }) else null)
         if (changes.isNotEmpty() && reason.isNullOrBlank()) throw ReasonRequired(changes)
         // The export mark is never undone by a stale copy from the screen.
         val id = dao.upsert(if (before != null) e.copy(exportedAt = before.exportedAt) else e).let { if (e.id != 0L) e.id else it }
+        if (lines != null) {
+            lineDao.deleteFor(id)
+            if (newLines != null) lineDao.insertAll(newLines.map { it.copy(id = 0, expenseId = id) })
+        }
         var newFile: String? = null
         if (attachment != null) {
             val old = dao.getById(id)?.fileName
@@ -110,6 +121,7 @@ object Belege {
         e.fileName?.let { file(app, it).delete() }
         if (force) dao.corrections(id).mapNotNull { c -> c.oldValue.takeIf { c.field == "fileName" } }.forEach { file(app, it).delete() }
         dao.deleteCorrections(id)
+        app.database.expenseLineDao().deleteFor(id)
         dao.delete(id)
     }
 
@@ -136,6 +148,20 @@ object Belege {
     private val dFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
     private fun money(v: BigDecimal) = v.setScale(2, RoundingMode.HALF_UP)
     private fun num(v: BigDecimal) = money(v).toPlainString().replace('.', ',')
+
+    private fun sameCents(a: Double, b: Double) = Math.round(a * 100) == Math.round(b * 100)
+
+    /** Short text of a split for the correction log, e.g. "19 % Werkzeug & Geräte 40,00 € + 7 % Material … 10,70 €". */
+    fun splitText(lines: List<ExpenseLine>): String = lines.joinToString(" + ") {
+        "${(it.taxRate.rate * 100).toInt()} % ${it.categoryEnum.label} " + "%.2f €".format(java.util.Locale.GERMANY, it.gross)
+    }
+
+    /**
+     * 37: the bookable parts of a receipt – the receipt itself, or one copy per line of a split receipt (same id, date,
+     * supplier, number, payment and file; gross, rate and category of the line). Exports book these parts.
+     */
+    fun parts(e: Expense, lines: List<ExpenseLine>): List<Expense> =
+        if (lines.size < 2) listOf(e) else lines.map { e.copy(gross = it.gross, taxRate = it.taxRate, category = it.category) }
 
     /** Net and input tax of a gross amount (0 tax if not deductible or 0 %). */
     fun split(e: Expense): Pair<BigDecimal, BigDecimal> {
@@ -174,15 +200,18 @@ object Belege {
         }
     }
 
-    fun expensesCsv(list: List<Expense>): String = buildString {
-        append("Datum;Lieferant;Belegnummer;Kategorie;Steuersatz;Brutto;Netto;Vorsteuer;Bezahlt mit;Notiz;Datei\r\n")
-        for (e in list) {
+    /** One row per booked part; a split receipt gives one row per VAT rate / account, marked "Teil 1 von 2" etc. */
+    fun expensesCsv(list: List<Expense>, lines: Map<Long, List<ExpenseLine>> = emptyMap()): String = buildString {
+        append("Datum;Lieferant;Belegnummer;Kategorie;Steuersatz;Brutto;Netto;Vorsteuer;Bezahlt mit;Notiz;Datei;Aufteilung\r\n")
+        for (whole in list) for ((i, e) in parts(whole, lines[whole.id].orEmpty()).withIndex()) {
+            val n = lines[whole.id].orEmpty().size
             val (net, tax) = split(e)
             append(listOf(
                 e.date.format(dFmt), text(e.supplier), text(e.receiptNumber), text(e.categoryEnum.label),
                 "${(e.taxRate.rate * 100).toInt()} %" + if (!e.inputTaxDeductible) " (kein Vorsteuerabzug)" else "",
                 num(BigDecimal.valueOf(e.gross)), num(net), num(tax), text(e.paidWithEnum.label), text(e.note),
                 if (e.fileName != null) text(exportName(e)) else "kein Foto",
+                if (n >= 2) "Teil ${i + 1} von $n" else "",
             ).joinToString(";")).append("\r\n")
         }
     }
@@ -208,10 +237,21 @@ object Belege {
  * The interface other modules use (the tax-advisor export). Owned by this module, like OrderRepository for orders.
  */
 object BelegeExportSource {
-    class Bundle(val expenses: List<Expense>, val statements: List<BankStatement>, val allStatements: List<BankStatement>, val fileFor: (String) -> File)
+    /**
+     * [expenses] = the receipts (one per paper receipt: files, checklist, export mark); [lines] = their VAT split (37);
+     * [bookingParts] = what is booked (DATEV): a split receipt appears once per line.
+     */
+    class Bundle(
+        val expenses: List<Expense>, val statements: List<BankStatement>, val allStatements: List<BankStatement>, val fileFor: (String) -> File,
+        val lines: Map<Long, List<ExpenseLine>> = emptyMap(),
+    ) {
+        val bookingParts: List<Expense> get() = expenses.flatMap { Belege.parts(it, lines[it.id].orEmpty()) }
+    }
 
     suspend fun forPeriod(app: RechnungApp, from: LocalDate, to: LocalDate): Bundle = withContext(Dispatchers.IO) {
         val all = app.database.bankStatementDao().getAll()
-        Bundle(app.database.expenseDao().getBetween(from, to), Belege.statementsIn(all, from, to), all) { Belege.file(app, it) }
+        val expenses = app.database.expenseDao().getBetween(from, to)
+        val lines = if (expenses.isEmpty()) emptyMap() else app.database.expenseLineDao().forExpenses(expenses.map { it.id }).groupBy { it.expenseId }
+        Bundle(expenses, Belege.statementsIn(all, from, to), all, { Belege.file(app, it) }, lines)
     }
 }

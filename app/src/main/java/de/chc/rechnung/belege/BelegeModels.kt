@@ -19,15 +19,23 @@ import java.time.LocalDate
  */
 
 /** Expense category with the usual DATEV expense accounts (SKR 03 / SKR 04) – to be confirmed by the tax advisor. */
+// 37 (S, 18.12.2026): list checked against SKR 03 / SKR 04 and extended (Kfz-Kosten, Reisekosten, Werbung, Bankgebühren,
+// Porto separate from Büro). Stored by name, so existing receipts keep their category. Uncertain accounts are open
+// question A8 for the tax advisor (docs/open-questions.md); the user can change each account in the DATEV settings.
 enum class ExpenseCategory(val label: String, val skr03: String, val skr04: String) {
-    FUEL("Kraftstoff & Fahrzeug", "4530", "6530"),
-    TOOLS("Werkzeug & Geräte", "4985", "6845"),
+    FUEL("Kraftstoff", "4530", "6530"),
+    VEHICLE("Kfz-Kosten (Reparatur, Versicherung, Steuer)", "4500", "6500"),
+    TOOLS("Werkzeug & Kleingeräte", "4985", "6845"),
     MATERIAL("Material & Wareneinkauf", "3200", "5200"),
-    REPAIR("Reparatur & Wartung", "4805", "6470"),
-    OFFICE("Büro & Porto", "4930", "6815"),
+    REPAIR("Reparatur & Wartung (ohne Kfz)", "4805", "6470"),
+    OFFICE("Bürobedarf", "4930", "6815"),
+    POSTAGE("Porto & Versand", "4910", "6800"),
     PHONE("Telefon & Internet", "4920", "6805"),
-    INSURANCE("Versicherungen", "4360", "6400"),
+    TRAVEL("Reisekosten (Übernachtung, Fahrkarten)", "4670", "6670"),
+    ADVERTISING("Werbung", "4600", "6600"),
+    INSURANCE("Versicherungen (Betrieb)", "4360", "6400"),
     RENT("Miete & Pacht", "4210", "6310"),
+    BANK_FEES("Bankgebühren", "4970", "6855"),
     OTHER("Sonstiges", "4900", "6300");
 
     companion object { fun parse(s: String?) = entries.firstOrNull { it.name == s } ?: OTHER }
