@@ -2697,3 +2697,26 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 quota, check and validation: lenient and calm, when in doubt in the user's favour, no policing, no alarms; design for
 the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Bruce: fairness, consideration for people).
 
+
+## 2026-12-17 — Belege & Ausgaben, block 2 (S)
+- **Several VAT rates on one receipt (schema 37):** new table `expense_lines` (receipt id, rate, gross, category). A receipt
+  without parts works exactly as before; with parts, their sum must equal the receipt's gross (checked on save). Migration
+  36→37 only adds tables, so it is lossless; migration test and schema JSON included. Kleinunternehmer never see the split
+  (they book no input VAT). Backup carries the new tables (Room entities). Changing the split of a locked receipt needs a
+  reason (Level B), like every other field.
+- **Exports:** DATEV gets one booking per part (same receipt number); Belege.csv one row per part with a column
+  „Aufteilung“ („Teil 1 von 2“).
+- **Account list:** categories extended (Porto, Telefon/Internet, Reisekosten, Werbung, Versicherungen, Miete,
+  Nebenkosten des Geldverkehrs) with SKR03/SKR04 defaults. Uncertain points → open-questions A8 for Jens.
+- **PDF text engine (`belege/text/`):** no OCR. An e-invoice inside the file is read first (exact data); otherwise the
+  PDF's text layer gives a suggestion (supplier, date, number, totals, VAT rates), shown as a card „Vorschlag …“. Nothing is
+  taken over until the user taps „Übernehmen“. Photos get no suggestion (that is the Scanner module).
+- **Bank statement file import (`belege/bank/`, table `bank_lines`):** CAMT.053 (XML) and CSV via the file picker. CSV
+  columns are guessed from the header; the confirmed mapping is remembered per header layout. Each line is stored once (bank
+  reference or hash), so overlapping statements import nothing twice. Matching: invoice number in the reference first, then
+  same amount + similar name; booking goes through the normal payment booking. A card „Kontoauszug: n Zahlungen erkannt“
+  on Offene Posten leads to the review page (Buchen / andere Rechnung / Ignorieren). No internet; online fetching (FinTS)
+  stays the parked „Bank“ module.
+- **Separate-app readiness:** everything lives in `belege/`; the only reach into the main app is the small interface
+  `domain/OpenInvoiceList` (open invoices) plus the existing `PaymentBooking.book`.
+- **Not built:** opening a statement via Android „Teilen“ (needs a manifest/MainActivity change, M's area).

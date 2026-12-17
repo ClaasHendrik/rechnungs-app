@@ -66,6 +66,9 @@ fun OffenePostenScreen(onBack: () -> Unit, onOpenInvoice: (de.chc.rechnung.data.
             contentPadding = PaddingValues(horizontal = Gap.page, vertical = Gap.m),
             verticalArrangement = Arrangement.spacedBy(Gap.s)
         ) {
+            // --- S (Belege & Ausgaben, item 4): imported bank payments waiting for a decision; shows nothing otherwise ---
+            item { de.chc.rechnung.belege.bank.BankPaymentsCard() }
+            // --- end S ---
             item {
                 SectionCard {
                     if (invoices != null && summary.all.isEmpty()) {

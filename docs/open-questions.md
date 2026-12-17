@@ -17,6 +17,7 @@ Status as found in `decisions-log.md` on 12.12.2026 — items marked *(check)* m
 | A5 | **Kleinunternehmer → regular VAT in the middle of a job** (partial invoice without VAT, final with VAT). | J | Rare; leave as issued and show a hint. Jens to say how it must look. |
 | A6 | **Pricing model** for the app. | C, J | Claas works it out with Jens (decided 03.12.). |
 | A7 | **Export format tiers** (DATEV CSV, DATEV XML, GoBD index.xml, …) — which are the release minimum. *(check)* | C, J | Tier 1 as proposed on 30.11.; confirm after A1. |
+| A8 | **Ausgaben-Kategorien → Aufwandskonten** (Belege & Ausgaben, S 18.12.). Defaults SKR03/SKR04: Kraftstoff 4530/6530 · Kfz-Kosten 4500/6500 · Werkzeug & Kleingeräte 4985/6845 · Material & Wareneinkauf 3200/5200 · Reparatur (ohne Kfz) 4805/6470 · Bürobedarf 4930/6815 · Porto 4910/6800 · Telefon & Internet 4920/6805 · Reisekosten 4670/6670 · Werbung 4600/6600 · Versicherungen 4360/6400 · Miete & Pacht 4210/6310 · Bankgebühren 4970/6855 · Sonstiges 4900/6300. Unsure: (1) Wareneinkauf 3200/5200 (no automatic VAT; the app sets BU key 9/8 itself) vs. 3400/5400; (2) Reisekosten as one account vs. split Fahrt/Übernachtung/Verpflegung (4673/4676/4674); (3) Kfz-Kosten as one account vs. Versicherung/Steuer/Reparatur separately (4520/4510/4540); (4) Sonstiges 4900 vs. 4980. Each account can be changed in the DATEV settings. | J | Defaults are the usual ones for small trades; Jens confirms or names his. |
 
 ## B. Legal texts and wording (lawyer)
 

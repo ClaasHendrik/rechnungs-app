@@ -309,11 +309,11 @@ object TaxAdvisorExport {
                 // 0.9.6: DATEV-Format files (preview until the tax advisor confirmed a test import).
                 val datevSettings = app.settingsRepository.datevFlow.first()
                 val belege = de.chc.rechnung.belege.BelegeExportSource.forPeriod(app, period.from, period.to)
-                val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings, expenses = belege.expenses)
+                val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings, expenses = belege.bookingParts /* S, 37: split receipts book per VAT rate */)
                 for ((name, bytes) in datev.files) put("DATEV/$name", bytes)
                 if (datev.files.isNotEmpty()) put("DATEV/Liesmich_DATEV.txt", DatevExport.readme(datevSettings, datev).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
                 // 0.9.6: receipts and bank statements ("Belege & Ausgaben").
-                if (belege.expenses.isNotEmpty()) putText("Belege.csv", de.chc.rechnung.belege.Belege.expensesCsv(belege.expenses))
+                if (belege.expenses.isNotEmpty()) putText("Belege.csv", de.chc.rechnung.belege.Belege.expensesCsv(belege.expenses, belege.lines) /* S, 37 */)
                 exportedReceipts = belege.expenses.map { it.id }
                 val corrections = app.database.expenseDao().allCorrections().filter { c -> belege.expenses.any { it.id == c.expenseId } }
                 if (corrections.isNotEmpty()) putText("Belege_Korrekturen.csv", de.chc.rechnung.belege.Belege.correctionsCsv(belege.expenses, corrections))
