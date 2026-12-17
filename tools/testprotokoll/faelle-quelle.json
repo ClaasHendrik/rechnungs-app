@@ -1,7 +1,7 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "741",
- "app": "0.9.25",
+ "build": "742",
+ "app": "0.9.26",
  "cases": [
   {
    "id": "info-start",
@@ -689,7 +689,9 @@
    "title": "Update von Build 735 auf 741: alle Daten bleiben",
    "section": "Neu in Build 741",
    "since": "741",
-   "html": "<p><b>Ziel:</b> Das Update ändert intern die Datenbank. Dabei darf nichts verloren gehen.</p>\n<p><b>1.</b> Vor dem Update kurz notieren: Anzahl der Kunden, die letzte Rechnungsnummer, ein offener Betrag auf der Startseite.</p>\n<p><b>2.</b> Build 741 <b>über</b> die vorhandene Version installieren (nicht deinstallieren) und die App öffnen.</p>\n<p><em>Erwartet:</em> Die App startet ohne Fehlermeldung. Kunden, Rechnungen, Zahlungen, wiederkehrende Rechnungen und Einstellungen sind unverändert da. Optionen → App zeigt Version 0.9.25 (741).</p>\n<p><b>3.</b> Eine neue Rechnung schreiben und abschließen.</p>\n<p><em>Erwartet:</em> Sie bekommt die nächste Nummer nach der notierten letzten Nummer.</p>"
+   "html": "<p><b>Ziel:</b> Das Update ändert intern die Datenbank. Dabei darf nichts verloren gehen.</p>\n<p><b>1.</b> Vor dem Update kurz notieren: Anzahl der Kunden, die letzte Rechnungsnummer, ein offener Betrag auf der Startseite.</p>\n<p><b>2.</b> Build 741 <b>über</b> die vorhandene Version installieren (nicht deinstallieren) und die App öffnen.</p>\n<p><em>Erwartet:</em> Die App startet ohne Fehlermeldung. Kunden, Rechnungen, Zahlungen, wiederkehrende Rechnungen und Einstellungen sind unverändert da. Optionen → App zeigt Version 0.9.25 (741).</p>\n<p><b>3.</b> Eine neue Rechnung schreiben und abschließen.</p>\n<p><em>Erwartet:</em> Sie bekommt die nächste Nummer nach der notierten letzten Nummer.</p>",
+   "active": false,
+   "retired": "742"
   },
   {
    "id": "tf82",
@@ -706,6 +708,38 @@
    "section": "Neu in Build 741",
    "since": "741",
    "html": "<p><b>1.</b> Wie in TF 69 „Als wiederkehrend einrichten …“ öffnen.</p><figure><img src=\"img/N735_05_monate.jpg\" alt=\"Monate wählen\"><figcaption>Monate wählen</figcaption></figure>\n<p><em>Erwartet:</em> Die vier Knöpfe „Ganzjährig“, „Winter“, „Sommer“, „Eigene“ haben gleich große Schrift. Darunter steht klein der Zeitraum (z. B. „Okt–März“) bzw. „Monate wählen“. Nichts ist abgeschnitten.</p>\n<p><b>2.</b> Jeden der vier Knöpfe einmal antippen.</p>\n<p><em>Erwartet:</em> Die Monate darunter wechseln passend; bei „Eigene“ können Sie einzelne Monate an- und abwählen.</p>"
+  },
+  {
+   "id": "tf84",
+   "nr": "TF 84",
+   "title": "Update von Build 741 auf 742: alle Daten bleiben",
+   "section": "Neu in Build 742",
+   "since": "742",
+   "html": "<p><b>Ziel:</b> Das Update ändert intern die Datenbank (neue Tabelle für das Branchenpaket). Dabei darf nichts verloren gehen.</p>\n<p><b>1.</b> Vor dem Update kurz notieren: Anzahl der Kunden, die letzte Rechnungsnummer, ein offener Betrag auf der Startseite.</p>\n<p><b>2.</b> Build 742 <b>über</b> die vorhandene Version installieren (nicht deinstallieren) und die App öffnen.</p>\n<p><em>Erwartet:</em> Die App startet ohne Fehlermeldung. Kunden, Rechnungen, Zahlungen, wiederkehrende Rechnungen und Einstellungen sind unverändert da. Optionen → App zeigt Version 0.9.26 (742).</p>\n<p><b>3.</b> Eine neue Rechnung schreiben und abschließen.</p>\n<p><em>Erwartet:</em> Sie bekommt die nächste Nummer nach der notierten letzten Nummer.</p>"
+  },
+  {
+   "id": "tf85",
+   "nr": "TF 85",
+   "title": "Branchenpaket finden und übernehmen",
+   "section": "Neu in Build 742",
+   "since": "742",
+   "html": "<p><b>1.</b> Optionen → Reiter „App“ → „Branchenpaket“ öffnen. In das Feld „Ihr Beruf oder Ihre Branche“ „Malermeister“ eingeben.</p><figure><img src=\"img/N742_01_paket_suche.jpg\" alt=\"Paket-Vorschlag\"><figcaption>Paket-Vorschlag</figcaption></figure>\n<p><em>Erwartet:</em> „Handwerk (Elektro, Maler &amp; Co.)“ wird vorgeschlagen. Auch mit Tippfehler (z. B. „Malermeiser“) erscheint der Vorschlag. Darunter: „Passt nicht? Alle Pakete ansehen“.</p>\n<p><b>2.</b> „Handwerk“ antippen und die Fragen beantworten (Kleinunternehmer ja/nein, Gewerk, weitere Fragen).</p><figure><img src=\"img/N742_02_paket_vorschau.jpg\" alt=\"Vorschau\"><figcaption>Vorschau: Das ändert sich</figcaption></figure>\n<p><em>Erwartet:</em> Unter „Das ändert sich“ steht genau, was das Paket einstellt und welche Artikel neu dazukommen. „Übernehmen“ geht erst, wenn die Kleinunternehmer-Frage beantwortet ist.</p>\n<p><b>3.</b> „Übernehmen“ antippen, dann „Übungskunden anlegen“.</p><figure><img src=\"img/N742_03_paket_uebernommen.jpg\" alt=\"Übernommen\"><figcaption>Übernommen</figcaption></figure>\n<p><em>Erwartet:</em> Bestätigung „Übernommen: Handwerk …“. Unter Artikel stehen die neuen typischen Artikel <b>ohne Preise</b>. Unter Kunden stehen Übungskunden mit „TEST“ im Namen.</p>\n<p><b>Bitte notieren:</b> Passen die Artikel und Texte zu Ihrer Branche? Was fehlt, was ist überflüssig?</p>"
+  },
+  {
+   "id": "tf86",
+   "nr": "TF 86",
+   "title": "Branchenpaket überschreibt nichts Eigenes",
+   "section": "Neu in Build 742",
+   "since": "742",
+   "html": "<p><b>Ziel:</b> Ein Paket darf nichts löschen oder überschreiben, was Sie selbst eingetragen haben.</p>\n<p><b>1.</b> Vorher einen eigenen Artikel mit Preis anlegen (z. B. „TEST Eigener Artikel“, 10,00 €) und in den Optionen einen eigenen Text ändern (z. B. den Schlusstext der Rechnung).</p>\n<p><b>2.</b> Wie in TF 85 ein Branchenpaket übernehmen.</p>\n<p><em>Erwartet:</em> In der Vorschau steht Ihr geänderter Text unter „Das bleibt, wie Sie es eingestellt haben“. Nach dem Übernehmen sind Ihr Artikel (mit Preis) und Ihr Text unverändert.</p>\n<p><b>3.</b> Ein anderes Paket wählen (z. B. „Allgemein“) und übernehmen.</p>\n<p><em>Erwartet:</em> Optionen → Branchenpaket zeigt oben das neue Paket als „Ihr Paket“. Ihre eigenen Daten sind weiter unverändert.</p>"
+  },
+  {
+   "id": "tf87",
+   "nr": "TF 87",
+   "title": "Hell oder dunkel einstellen",
+   "section": "Neu in Build 742",
+   "since": "742",
+   "html": "<p><b>1.</b> Optionen → Reiter „App“ → unter „Darstellung“ „Immer dunkel“ antippen.</p><figure><img src=\"img/N742_04_darstellung_dunkel.jpg\" alt=\"Immer dunkel\"><figcaption>Immer dunkel</figcaption></figure>\n<p><em>Erwartet:</em> Die App wird sofort dunkel, auch wenn Android hell eingestellt ist. Alle Texte sind gut lesbar.</p>\n<p><b>2.</b> „Immer hell“ antippen, danach „Wie Android“.</p>\n<p><em>Erwartet:</em> „Immer hell“ bleibt hell, auch wenn Android dunkel ist. „Wie Android“ folgt wieder der Android-Einstellung (wie bisher). Die Wahl bleibt nach dem Schließen und Öffnen der App erhalten.</p>\n<p><b>3.</b> Eine Rechnung als PDF ansehen, während „Immer dunkel“ eingestellt ist.</p>\n<p><em>Erwartet:</em> Das PDF ist unverändert hell (weißes Papier).</p>"
   }
  ]
 }
