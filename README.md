@@ -7,6 +7,21 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.29 (17.12.2026, Build 745) — Umstieg auf Kontor
+
+- **Umstieg auf Kontor** (Betrieb › Umstieg auf Kontor, Hinweis auch auf der Startseite): für alle, die mitten im Jahr
+  von Papier, Word, Excel oder einem anderen Programm wechseln. Drei Schritte:
+  1. **Rechnungsnummern fortsetzen:** laufende Nummer der letzten Rechnung eintragen – Kontor zählt ab der nächsten
+     weiter und zeigt vorher, welche Nummer die nächste Rechnung bekommt.
+  2. **Umsatz vor Kontor:** Summe der Rechnungen ohne Kontor für dieses und letztes Jahr. Sie zählt zur
+     Kleinunternehmer-Grenze dazu; importierte alte Rechnungen desselben Jahres zählen dann nicht doppelt.
+  3. **Offene alte Rechnungen übernehmen:** beim Import alter Rechnungen gibt es jetzt „Speichern und nächste“ – so
+     tragen Sie einen ganzen Stapel nacheinander ein. Datum und Zahlungsziel bleiben stehen.
+- **Zusatzbereiche** (Betrieb › Einstellungen › Zusatzbereiche): „Belege & Ausgaben“ lässt sich aus- und einschalten.
+  Ausgeschaltet verschwinden „Beleg erfassen“ auf der Startseite und der Eintrag unter Geld. Vorhandene Belege bleiben
+  gespeichert, sind in der Datensicherung und gehen weiter in den Export für den Steuerberater. Wer schon Belege hat,
+  behält den Bereich eingeschaltet, bis er ihn selbst ausschaltet.
+
 ## Neu in 0.9.28 (17.12.2026, Build 744) — Angefangenes kommt wieder
 
 - **Nichts geht verloren:** Wenn Sie eine neue Rechnung, ein Angebot, einen Auftrag, einen Kunden, einen Artikel oder

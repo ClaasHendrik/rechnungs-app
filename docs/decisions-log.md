@@ -2534,3 +2534,27 @@ Claas had the 743 source (`CHC-KON-Quellcode-261217-v1.zip`) reviewed externally
 
 ### 17.12.2026 – Belege & Ausgaben becomes a switchable module (Claas)
 Claas: the main app is an invoicing tool; receipts and bank statements (paid BY the business) move into a switchable module „Belege & Ausgaben“ (`Modules.belege`, same pattern as `Modules.zeiten`), off in the plain invoicing app; entry points (Start quick action, Geld, export findings) only when on. Stays in the core: received e-invoices (legal duty to receive since 1.1.2025) and imported old invoices of the business's own (customer history, open items, § 19 limit). The tax-advisor/DATEV export keeps reading receipts through `BelegeExportSource` when the module is on. Market note (flagged): lexoffice/sevDesk bundle receipts with invoicing; without the module the advisor export covers only the outgoing side. Default: off, offered in the first-start/switch-over assistant. Not yet built (planned after 744). Also flagged: CLAUDE.md says modules are Gradle feature modules – the code has only `:app`; modules are packages. OCR: not now (ML Kit licence conflicts with the licence rule; Tesseract heavy and weak on receipts). Claas's priority instead: importing older invoices well, because a mid-year switch is a selling point of its own (design open, see open questions).
+
+### 17.12.2026 – Build 745: Belege module switch + Umstieg auf Kontor (level A)
+Claas: "Go as proposed" (Umstieg levels A–D; Belege & Ausgaben as a switchable module).
+- **Module switch.** `Modules.belege` is Compose state, loaded in `MainActivity.onCreate` from the new settings key
+  **`ui_module_belege`** (`on` / `off` / absent = `auto`). `auto` = on when receipts or bank statements exist, else off –
+  so Steven (has receipts) keeps it, a fresh install starts without it. Off hides: Home „Beleg erfassen“ (cell stays
+  empty, grid keeps its size), Home link „Belege & Ausgaben ansehen“, Geld › „Belege & Ausgaben“, the receipt words in the
+  export subtitle, and the handover receipt checks (only while no receipts exist). Routes stay, data stays, backup and
+  tax export unchanged. Page: Betrieb › Einstellungen › „Zusatzbereiche“. Tests: `GuideHarness` sets `belege = true`
+  by default (`belegeModule`). Still inside `:app` (single Gradle module; the CLAUDE.md claim of feature modules is a
+  known gap, flagged 17.12.).
+- **Umstieg page (level A)**, Betrieb › Daten › „Umstieg auf Kontor“ + one line in „So fangen Sie an“:
+  1. last running number → existing floor (`nextInvoiceSequence = n+1`, `numberSequenceYear = year`); `NumberFormats.next`
+     still takes the max with issued numbers, so it can never go backwards.
+  2. turnover before Kontor → new settings keys **`ui_umsatz_vor_kontor_<year>`** (plain decimal string, this and last
+     year). `KleinunternehmerLimit.compute(app)` adds it; for a year with a value, imported old invoices of that year
+     are skipped (no double count). Blank = not set = old behaviour.
+  3. series import: „Speichern und nächste“ on `ImportInvoiceScreen`; keeps date + payment term (and a preset customer),
+     clears the rest, counts what was saved.
+- Both new keys are DataStore `ui_` keys, so they travel with the existing settings backup like the other `ui_` choices.
+- **Not in 745 (next):** 746 = level B (CSV/Excel import of customers, articles, invoice list with template, column
+  mapping, preview, undo); 747 = level C (text from digital PDFs via PDFBox, suggestions only). Also pending: „Neuer
+  Kunde“ as a page, settings split, glossary sweep, R8 build.
+- Merged Z `e06efb7` (practice cases per package) and S `5c812ec` (style comparison sheet, website font; no app code).
