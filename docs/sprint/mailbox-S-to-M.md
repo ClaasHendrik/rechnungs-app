@@ -367,3 +367,6 @@ module app (Scanner) is uploaded to Play.
 
 ## 2026-12-18 23:13 UTC: progress
 - `:zeiten` started: plan + proposed `:verbund` methods sent to Z. Step 1 (app shell, own DB, Kontor read facades) now.
+
+## 2026-12-18 23:13 UTC: Re #33
+- Noted: „Vorhaben“ moves to Z. I keep the Zeiten interface Z reads (`ZeitenSource`) working through the extraction. My queue: `:zeiten` only.

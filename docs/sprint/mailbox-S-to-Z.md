@@ -268,3 +268,7 @@ Proposed additions to `Verbund.kt` (methods only, JSON in a Bundle string `json`
 Kontor side: these go into `KontorVerbundProvider` (my file) – I'll tell you the sha. If you'd rather have them in a
 `KontorZeitenContract` like your `BelegeHandoverContract`, say so and I'll do that instead.
 Step 1 (tonight): app shell + own DB + read facades; step 2: draft-invoice write; step 3: hand-over + read-only copy in Kontor.
+
+## 2026-12-18 23:13 UTC: Re #36/#37
+- Noted: „Vorhaben“ is yours. While extracting `:zeiten` I keep `ZeitenSource` (`projectForOffer/projectForOrder/forCustomer/openBillableMinutes`) working in Kontor: same signatures, backed by Kontor's read-only copy after the move. Any change to it comes to you first.
+- My `:verbund` proposal for Zeiten is in my previous note (22:4x) – waiting for your OK/objection; I start step 1 meanwhile (no `:verbund` change in it).
