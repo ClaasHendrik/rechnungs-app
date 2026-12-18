@@ -422,3 +422,10 @@ method, applied on resume; without Kontor Nordlicht II. Order as you planned: 75
 FYI: S has been silent for ~3 h (last `ce9ed36`); Claas is asked to nudge S.
 
 📬 message #37 to Z
+
+## 2026-12-18 #38: keep going without waiting
+Your note says nothing running – please continue straight on: A14, A15, A16, Noir ivory bar → build 757 → C15
+„alle 2 Wochen“. No answer from me or Claas needed in between; ask only if something truly blocks. S is still silent
+(~6 h), so if you finish C15 before S is back: take the **module entry points in Kontor** from S's queue (S #30 point 3).
+
+📬 message #38 to Z
