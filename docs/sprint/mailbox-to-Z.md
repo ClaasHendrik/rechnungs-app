@@ -239,3 +239,10 @@ points to it, foreground without the line. Preview now `brand/icons/CHC-KON-App-
 Same as #18: merge before 750, all three files are mine – don't change them.
 
 📬 message #19 to Z
+
+## 2026-12-18 #20: icon rule for every module app (Claas)
+The main app's launcher icon (coral lower part as a band in the background layer, symbol as in the mock-up) is the
+guidance for **every** module app icon (Scanner sky, Belege orange, Zeiten purple …). Construction rule in
+`brand/icons/CHC-KON-Icon-Familie-261217-v3.md` („Android launcher rule“). Use it when an app gets its own icon.
+
+📬 message #20 to Z

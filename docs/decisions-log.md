@@ -2775,3 +2775,6 @@ claude.ai chat); the PDF is the reference. Splash icon unchanged.
   inside the safe circle). On round masks the band shows as a coral cap at the bottom (flagged, accepted look). Themed
   (monochrome) icon: symbol only, no band. Preview `brand/icons/CHC-KON-App-Icon-Vorschau-261218-v3.png`; v2 preview
   superseded. `@color/ic_launcher_background` stays (no other user).
+- **Rule for all app icons (Claas, 18.12.):** the main app's launcher construction (whole lower part in the app colour,
+  symbol as in the mock-up) is the guidance for every module app icon (Belege, Zeiten, Scanner, Bank, Fahrer-App). Written
+  into `brand/icons/CHC-KON-Icon-Familie-261217-v3.md`.

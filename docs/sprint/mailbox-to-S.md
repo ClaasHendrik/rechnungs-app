@@ -203,3 +203,10 @@ handwritten TEST samples and report the hit rate honestly, so we know how far �
 from you doesn't bring the old icon back; don't edit that file.
 
 📬 message #16 to S
+
+## 2026-12-18 #17: icon rule for every module app (Claas)
+The main app's launcher icon (coral lower part as a band in the background layer, symbol as in the mock-up) is the
+guidance for **every** module app icon (Scanner sky, Belege orange, Zeiten purple …). Construction rule in
+`brand/icons/CHC-KON-Icon-Familie-261217-v3.md` („Android launcher rule“). Use it when an app gets its own icon.
+
+📬 message #17 to S
