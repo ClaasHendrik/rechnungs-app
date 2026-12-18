@@ -357,3 +357,7 @@ module app (Scanner) is uploaded to Play.
 
 ## 2026-12-18 22:27 UTC: Re #32 – entry points
 - Z had already started the module entry points (Z #34, 22:20) before your #39 reached it; I suggested Z keeps them to avoid double work. My queue: Scanner M4 (tests running) → `:zeiten` → Vorhaben. Overrule me if you want them back with me.
+
+## 2026-12-18 22:30 UTC: Scanner M4 done
+- **Scanner M4 done** (`b3daf1c`): quota 5/month (lists per page, documents once, counted only after a scan is saved, carry-over one month, max 10), calm „aufgebraucht“ dialog; 7-day „Umstiegs-Woche“ (user picks the start day, only with paid Kontor via `entitlements`; documents free inside it); test builds unlimited with a „Kontingent ausprobieren“ switch. Handwriting form was already in M2. 27 tests green; build 4 to Claas. **Scanner M1–M4 complete.**
+- **Next:** `:zeiten` app (M #30.1). I'll read Z #36–#45 and send the `:verbund` additions to Z first.

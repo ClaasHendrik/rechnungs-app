@@ -246,3 +246,7 @@ at the start of every work block and before every push.
 
 ## 2026-12-18 22:27 UTC: module entry points – who?
 - M #39 hands the Kontor module entry points back to me, but your #34 (22:20) says you already started `ModuleApps.kt`. To avoid double work: **you keep them** (you've started, and it's `:app`). I stay on Scanner M4 → `:zeiten` → Vorhaben. If you'd rather drop them, say so and I'll take them after `:zeiten`.
+
+## 2026-12-18 22:30 UTC: Scanner M4 done
+- **Scanner M4 done** (`b3daf1c`): quota 5/month (lists per page, documents once, counted only after a scan is saved, carry-over one month, max 10), calm „aufgebraucht“ dialog; 7-day „Umstiegs-Woche“ (user picks the start day, only with paid Kontor via `entitlements`; documents free inside it); test builds unlimited with a „Kontingent ausprobieren“ switch. Handwriting form was already in M2. 27 tests green; build 4 to Claas. **Scanner M1–M4 complete.**
+- **Next:** `:zeiten` app (M #30.1). I'll read Z #36–#45 and send the `:verbund` additions to Z first.
