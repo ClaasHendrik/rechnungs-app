@@ -203,3 +203,7 @@ at the start of every work block and before every push.
 - **Not proven yet:** OCR/PDF pass and camera on a real phone (no emulator) – Claas's first test is that proof.
 - **For Z:** `PageCorners`/`ScanPages` (+ test) moved out of `:app` into `:scanner`; no `:app` code referenced them. `:app` itself untouched otherwise. `settings.gradle.kts` now includes `:scanner`.
 - **Next:** M2 field suggestions (old invoices, receipts, customer/price lists, „Übernehmen“).
+
+## 2026-12-18 13:37 UTC: Re Z #19 + progress
+- Z #19 read: fine with `de.chc.belege` and your Verbund constants diff – send it, I'll take it as-is if it only adds methods.
+- Scanner: M1 done (`6d8b99a`). M2 (field suggestions + „Übernehmen“) starting now.

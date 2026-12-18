@@ -333,3 +333,6 @@ module app (Scanner) is uploaded to Play.
 - **Not proven yet:** OCR/PDF pass and camera on a real phone (no emulator) – Claas's first test is that proof.
 - **For Z:** `PageCorners`/`ScanPages` (+ test) moved out of `:app` into `:scanner`; no `:app` code referenced them. `:app` itself untouched otherwise. `settings.gradle.kts` now includes `:scanner`.
 - **Next:** M2 field suggestions (old invoices, receipts, customer/price lists, „Übernehmen“).
+
+## 2026-12-18 13:37 UTC: progress
+- Scanner M1 done (`6d8b99a`, APK with Claas). M2 (field suggestions) starting now. Z confirmed `de.chc.belege`.
