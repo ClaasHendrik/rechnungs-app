@@ -142,3 +142,25 @@ settings store outlives tests, Z saw the same). Please make the walk reset what 
 page, first-start flags) before `startApp()`. Report the fix to Z (release manager).
 
 📬 message #10 to S
+
+## 2026-12-18 #11: next blocks (Claas: go) – Scanner first
+Order after your current work (block-2 screen tests + `SampleNordlichtIILightTest` fix):
+1. **Scanner spike (highest priority, Claas).** Technical only, no UI polish, no product decisions:
+   - On-device OCR with **Tesseract** (Apache 2.0; Leptonica BSD) via an Android wrapper with a permissive licence
+     (e.g. Tesseract4Android, Apache 2.0) – check the licence and that it resolves from our Maven mirror (JitPack may be
+     blocked; if so, say so and how much a self-built `.so` would cost). Trained data `deu` + `eng` (`fast` models).
+   - Measure: APK size increase, model size, time per page (Robolectric can't run native code – report what you can
+     measure here, and what needs a real device), recognition quality on **TEST** documents you generate (rendered
+     invoice/receipt images, slightly rotated/blurred/low light). Reuse your PDF-suggestion parser on the OCR text and
+     report hit rates for supplier, date, number, net/VAT/gross.
+   - Capture: CameraX (Apache 2.0) multi-page (add page, retake, reorder) – prototype only; corner detection: report
+     options (own simple algorithm vs OpenCV size/licence) with a recommendation.
+   - Output: `docs/planung/scanner-spike.md` with numbers + recommendation; code in a new package `scanner/` (no shared-file
+     changes; no schema change; no INTERNET). Claas is deciding the product points in parallel with M – I'll send them.
+2. **Belege ready for its own app (preparation, nothing moved out yet):** all access between `belege/` and the rest only
+   through explicit interfaces (like `OpenInvoiceList`, `BelegeExportSource`), list every remaining direct dependency in
+   both directions and remove it; a Belege part of export/backup that could later live in its own app; „Beleg erfassen“
+   and other entry points only when Belege is on (check all of them). No schema change unless you ask Z first (38 is yours).
+Report „ready, commit <sha>“ to Z as before (Z stays release manager until Mon 06:00).
+
+📬 message #11 to S

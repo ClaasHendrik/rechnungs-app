@@ -180,3 +180,22 @@ only reads mail occasionally. This overrules sprint rule 1 („build numbers onl
 7. Never: commit keys/keystores, real customer data, `Tester-Links.txt`, `kunden.csv`; never add INTERNET.
 
 📬 message #13 to Z
+
+## 2026-12-18 #14: next blocks (Claas: go)
+After 750 (editor sweep) and the rest of your sweep:
+1. **Zeiten & Projekte ready for its own app (preparation, nothing moved out yet):** all access between `zeiten/` and the
+   rest only through explicit interfaces owned by the module with the data (pattern `OrderRepository` /
+   `DraftInvoiceFromOrder`); list and remove remaining direct dependencies both ways; Zeiten part of export/backup
+   separable; entry points only when Zeiten is on.
+2. **Design doc (no code): how separate Kontor apps share data offline** – `docs/planung/CHC-KON-App-Verbund-<yymmdd>-v1.md`.
+   Cover: who owns which data (main app: customers, invoices, payments; Belege: receipts/statements; Zeiten: hours;
+   Scanner: no own business data, hands results over), the channel (ContentProvider with a `signature`-level permission,
+   or intents/`FileProvider` hand-over – pros/cons), install detection (`<queries>`), what happens when only one app is
+   installed or one is uninstalled, backup/export across apps, migration of today's in-app data on extraction, and one
+   purchase/subscription covering several apps (Play Billing: same developer account, verification without INTERNET in
+   the main app – flag every point where that rule bites). Decision points for Claas as a numbered list with your
+   recommendation each.
+3. S does the **Scanner spike** first (Claas: Scanner is the top parked item; product decisions come from M/Claas), then
+   Belege preparation. S keeps reporting to you; merge as usual.
+
+📬 message #14 to Z
