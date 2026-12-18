@@ -255,3 +255,17 @@ Page A photos are in (see #21/#22; Claas wrote in everyday handwriting on purpos
 follows today. Good work on the Belege preparation; report „ready“ to Z as planned.
 
 📬 message #23 to S
+
+## 2026-12-18 #24: handwriting – Claas's decisions + your next task
+Thanks for the honest numbers. Claas decided:
+1. **v1 = assisted typing:** handwriting detected (confidence threshold) → „Handschrift erkannt – automatisches Lesen
+   ist in Entwicklung“, photo stays visible above a short form (customer, date, number, amounts), scan kept, counts
+   against the quota only if saved. Put this into the spike doc as the v1 design.
+2. **Your next task (research only, no build, no new dependency in the app):** offline handwriting recognition that fits
+   the licence rule (Apache/MIT/BSD… models *and* weights – check the weights' licence separately, many are
+   non-commercial) and a phone (size, speed, RAM). Candidates e.g. TrOCR-small, PaddleOCR handwriting, Kraken/Calamari
+   models (check licences!), ONNX Runtime / TFLite as runtime. Test what you can on Claas's photos (page A now, B later),
+   per field, block vs cursive. Output: section „Handwriting engines“ in `scanner-spike.md` with a recommendation.
+   Use the „rechnungs-app“ environment; if a model host is blocked, say which.
+
+📬 message #24 to S

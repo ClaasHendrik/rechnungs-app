@@ -2789,3 +2789,8 @@ not yet audited. **Decision (Claas): Z does the styles** (S stays on the Scanner
 data-sharing design → Zeiten preparation.
 - **Klare Linie light title colour (Claas, 18.12., Z's audit „ask“):** keep the app's darker orange **B54A14** (passes
   4.5:1 on F6F1E4) instead of the sheet's E2662A (3.0:1).
+- **Handwriting result + decision (Claas, 18.12.):** S measured Claas's page A (everyday handwriting): Tesseract reads
+  block 0/10, cursive 1/11 fields; handwriting is detectable (word confidence 36–39 vs 81–92 printed). **v1 behaviour:
+  assisted typing** – message „Handschrift erkannt – automatisches Lesen ist in Entwicklung“, the photo stays visible
+  above a short form (customer, date, number, amounts), scan kept; counts against the quota only if saved. **S researches**
+  (report only, no build) offline handwriting readers that fit the licence rule and phone size, tested on Claas's photos.

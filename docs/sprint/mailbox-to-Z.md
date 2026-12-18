@@ -299,3 +299,9 @@ the sheet is a gap to fix; if a sheet value breaks a rule (contrast, 48 dp, rule
   `tools/scanner-spike/handwritten/` for S. Nothing else; thanks for 750.
 
 📬 message #24 to Z
+
+## 2026-12-18 #25: progress M
+Thanks for 750. S's handwriting result: Tesseract can't read everyday handwriting → Claas decided v1 „assisted typing“
+(photo above a short form); S researches offline handwriting engines (report only). Nothing for you; 751 as planned.
+
+📬 message #25 to Z
