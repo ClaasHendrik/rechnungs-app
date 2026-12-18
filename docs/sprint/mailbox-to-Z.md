@@ -386,3 +386,18 @@ Claas can't test on his phone for now (phone is his only line today). Keep going
 APKs as milestones are green – he'll test them in a batch later. No decisions pending from Claas.
 
 📬 progress note to Z
+
+## 2026-12-18 #34: Claas – expedite the whole dev backlog into „done“
+Claas: speed over polish – cover and push every buildable item. Hard rules stay (no INTERNET in Kontor, no keys/real
+data in the repo, licence rule); "less secure" means: skip extra hardening/nice-to-have checks, not those rules. Push
+after every green step. If a full suite blocks progress, run the affected test classes first and the full suite in
+the background / at the hand-over only. Your queue (in this order):
+1. 753 hand-over → helper move → **Belege steps 1–5** (your plan) + merge S's Kontor-side receiver `88368ed`.
+2. **Remaining style audit rows** (A8 figures, A9 labels, A14–A17).
+3. **C15 „alle 2 Wochen“ as a billing rhythm** for recurring invoices (Claas 12.12.: both „alle 2 Wochen am Donnerstag“
+   and „jeden 2. Donnerstag im Monat“; the latter exists as due rule – check what's missing). Schema: next free
+   number after S's 38 – agree with S.
+S takes `:zeiten` (own app), Vorhaben and the module entry points in Kontor (S tells you before touching `:app`).
+M prepares the Monday merge (trial merge of your branch, conflict list) so Monday goes fast.
+
+📬 message #34 to Z

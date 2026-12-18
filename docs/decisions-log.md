@@ -2846,3 +2846,12 @@ the integration waits for Claas's real key. Claas communicates today via photos 
 Z's `:belege` copies `belege/**`, `ui/components/**`, `ui/theme/**` from `app/src/main` at build time (Gradle `Sync`);
 nothing moves out of `:app`. Accepted for the Sunday-noon target. A real `:ui-kit` library module follows after the
 Monday merge. `InfoNote` and `DatePickerField` move to `ui/components` (Z, on its branch).
+
+## 18.12.2026 — Expedite the dev backlog (Claas)
+Claas: cover and push every buildable dev item, speed over polish ("less secure is OK, we check the code anyway").
+M's reading: skip extra hardening and nice-to-have checks; the hard rules stay (no INTERNET in Kontor, no keys or real
+data in the repo, licence rule). Queue – **S:** Scanner M4 → `:zeiten` as own app → Zeiten „Vorhaben“ → module entry
+points in Kontor. **Z:** 753 → Belege app steps 1–5 (+ S's Kontor receiver) → remaining style rows → C15 „alle 2 Wochen“.
+**M:** trial merge of Z/S branches + conflict list for Monday. Waiting on outside input (not buildable now): Play Billing
+(Claas's phone test), handwriting engine (training data), Verfahrensdokumentation (Jens), package engine items C19/D1/D2/D8,
+C26 rename (tester answers), FLAG_SECURE (last tester build before closed test, C4), Bank module (DK registration).
