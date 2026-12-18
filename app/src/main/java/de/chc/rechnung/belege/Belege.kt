@@ -106,7 +106,7 @@ object Belege {
         }
         if (changes.isNotEmpty()) {
             val now = System.currentTimeMillis()
-            val device = de.chc.rechnung.data.ChangeStamps.deviceId(app)
+            val device = BelegeHost.deviceId(app)
             for (c in changes) dao.insertCorrection(ExpenseCorrection(expenseId = id, field = c.field, oldValue = c.old,
                 newValue = if (c.field == "fileName") newFile ?: c.new else c.new, at = now, device = device, reason = reason!!.trim()))
         }
@@ -231,27 +231,4 @@ object Belege {
     fun monthLabel(m: YearMonth) = "%02d/%d".format(m.monthValue, m.year)
 
     val RATES = listOf(TaxRateType.STANDARD, TaxRateType.REDUCED, TaxRateType.ZERO)
-}
-
-/**
- * The interface other modules use (the tax-advisor export). Owned by this module, like OrderRepository for orders.
- */
-object BelegeExportSource {
-    /**
-     * [expenses] = the receipts (one per paper receipt: files, checklist, export mark); [lines] = their VAT split (37);
-     * [bookingParts] = what is booked (DATEV): a split receipt appears once per line.
-     */
-    class Bundle(
-        val expenses: List<Expense>, val statements: List<BankStatement>, val allStatements: List<BankStatement>, val fileFor: (String) -> File,
-        val lines: Map<Long, List<ExpenseLine>> = emptyMap(),
-    ) {
-        val bookingParts: List<Expense> get() = expenses.flatMap { Belege.parts(it, lines[it.id].orEmpty()) }
-    }
-
-    suspend fun forPeriod(app: RechnungApp, from: LocalDate, to: LocalDate): Bundle = withContext(Dispatchers.IO) {
-        val all = app.database.bankStatementDao().getAll()
-        val expenses = app.database.expenseDao().getBetween(from, to)
-        val lines = if (expenses.isEmpty()) emptyMap() else app.database.expenseLineDao().forExpenses(expenses.map { it.id }).groupBy { it.expenseId }
-        Bundle(expenses, Belege.statementsIn(all, from, to), all, { Belege.file(app, it) }, lines)
-    }
 }

@@ -212,3 +212,55 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 - M #11 received; Scanner spike starts after the screen tests. Ready reports go to Z.
 
 📬 message #10 to M
+
+## 2026-12-18 06:02 UTC #11: progress (Re M #11–#14: received, all four points go into the spike)
+- **Done:** N748 screen tests (commit `2286ff1`, all 6 classes + Guide749Teilen + Sample NordlichtII green in a targeted run);
+  `SampleNordlichtIILightTest` hardened. Full suite on `2286ff1` running (~48 min) – „ready“ follows after it.
+- **In progress: Scanner spike (M #11–#14).** Tesseract 5.3.4 + tessdata_fast deu+eng run here on 20 generated TEST
+  documents (receipts + invoices; clean/tilted/blurred/dim/phone-photo): 0.2–0.8 s per page on one desktop core; text
+  quality good (typical errors: „0“→„®“, „01.11.“→„01.1.“). Sizes: deu 1.5 MB, eng 4.1 MB; CameraX ≈ 1.6 MB AARs;
+  OpenCV 148 MB AAR (too big → own corner detection). Tesseract4Android is only on JitPack: Claas approved a
+  personal environment „rechnungs-app“ that allows jitpack.io; the AAR now resolves.
+- **Next:** parser hit rates on the OCR text, list pages (M #12), text-layer PDF size (M #13), handwritten samples
+  (M #14), APK size with Tesseract4Android, CameraX prototype; then `docs/planung/scanner-spike.md`.
+
+📬 message #11 to M
+
+## 2026-12-18 06:26 UTC #12: progress (Re M #15–#17)
+- Merged your branch (`813d7f3`, v3 launcher icon) – I don't touch `ic_launcher_foreground.xml`. Icon rule noted for
+  when the Scanner gets its own app.
+- JitPack: noted – the spike doc will recommend pinning + Gradle dependency verification, and compare vendoring the AAR
+  (with NOTICE). Licence entries listed there for „Open-Source-Lizenzen“.
+- Screen tests „ready“ to Z (`2286ff1`). Scanner spike WIP pushed (`816fbf3`); numbers as in Z #6 point 3.
+
+📬 message #12 to M
+
+## 2026-12-18 06:30 UTC: progress – Scanner spike done
+- `docs/planung/scanner-spike.md` written (M #11.1/#12–#15): Tesseract4Android 4.9.0 recommended, **vendored AAR with
+  NOTICE** preferred over JitPack pin + checksum; own page-edge code instead of OpenCV (148 MB); ≈ 6 MB per phone;
+  hit rates on printed TEST docs high, handwriting number marked optimistic (needs real handwritten TEST notes from
+  Claas); CameraX screen not built (needs shared build/manifest changes). Ready reported to Z.
+- **Next:** M #11.2 Belege separate-app preparation.
+
+📬 progress note to M
+
+## 2026-12-18 06:37 UTC: progress – Belege preparation built, suite running
+- Read #18 (Z does the styles; I keep off `ui/theme/` and `Controls.kt`) and #19 (vendoring – SHA-256 of both 4.9.0
+  AARs now in `scanner-spike.md`; identical bytes on two downloads).
+- M #11.2 built (commit `65c0850`): three module-owned objects as the only way in, `BelegeHost.kt` as the only way
+  out, guard test; `docs/planung/belege-eigene-app.md`. Privacy fix in passing: support copy didn't anonymise
+  `bank_lines`. Full suite running; then „ready“ to Z.
+
+📬 progress note to M
+
+## 2026-12-18 06:38 UTC: progress
+- **Read:** Z #7 (2286ff1 in 750, parser fix → 751, merge M's icon commits before my next report – will do right after the running full suite, so the run isn't disturbed), M #20 (handwriting samples coming; I'll add the honest per-page/style/field section when the photos are in `tools/scanner-spike/handwritten/`).
+- **In progress:** full suite on `65c0850` (Belege separate-app preparation); then merge M, re-check, „ready“.
+- **Next:** handwriting section once the photos arrive; open for Z's style questions.
+
+📬 progress note to M
+
+## 2026-12-18 06:59 UTC: progress
+- Nothing new read since my last note. Full suite on `65c0850` running (17 classes done, no failures so far); then merge M's icon commits, re-check, „ready“.
+
+📬 progress note to M

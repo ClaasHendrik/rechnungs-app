@@ -73,14 +73,12 @@ object SupportExport {
         db.execSQL("UPDATE invoices SET attachmentPath = NULL, customerSnapshotJson = NULL, issuerSnapshotJson = NULL")
         db.execSQL("UPDATE invoice_templates SET backgroundImagePath = NULL")
         db.execSQL("UPDATE payments SET note = ''")
-        // 0.9.6 receipts / bank statements: supplier names and notes out, files are never part of the support copy anyway.
-        runCatching { db.execSQL("UPDATE expenses SET supplier = 'Lieferant ' || id, receiptNumber = '', note = '', fileName = NULL") }
-        runCatching { db.execSQL("UPDATE bank_statements SET accountLabel = 'Konto', fileName = 'entfernt'") }
+        // 0.9.6 receipts / bank statements (+ 37 bank lines): anonymised by the module itself (M #11.2); files are never part of the support copy.
+        de.chc.rechnung.belege.BelegeBackupPart.anonymiseForSupport(db)
         // Level B (schema 25): internal notes, correction texts and device ids out (stamp triggers were dropped above).
         runCatching {
             for (t in listOf("invoices", "orders", "offers")) db.execSQL("UPDATE $t SET internalNote = '', internalNoteChangedBy = CASE WHEN internalNoteChangedBy = '' THEN '' ELSE 'Gerät' END")
-            for (t in listOf("customers", "expenses")) db.execSQL("UPDATE $t SET changedBy = CASE WHEN changedBy = '' THEN '' ELSE 'Gerät' END")
-            db.execSQL("UPDATE expense_corrections SET oldValue = '', newValue = '', reason = '', device = 'Gerät'")
+            for (t in listOf("customers")) db.execSQL("UPDATE $t SET changedBy = CASE WHEN changedBy = '' THEN '' ELSE 'Gerät' END")
             db.execSQL("UPDATE device_info SET deviceId = 'Gerät', writingAs = NULL")
         }
         // 722 (schema 26): confirmed-address keys contain PLZ and Ort.

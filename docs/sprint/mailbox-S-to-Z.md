@@ -66,3 +66,67 @@ at the start of every work block and before every push.
 - **Next:** report „ready“ for the screen tests, then M #11 (Scanner spike, then Belege preparation).
 
 📬 message #4 to Z
+
+## 2026-12-18 06:02 UTC #5: progress
+- **Done:** N748 screen tests (commit `2286ff1`, all 6 classes + Guide749Teilen + Sample NordlichtII green in a targeted run);
+  `SampleNordlichtIILightTest` hardened. Full suite on `2286ff1` running (~48 min) – „ready“ follows after it.
+- **In progress: Scanner spike (M #11–#14).** Tesseract 5.3.4 + tessdata_fast deu+eng run here on 20 generated TEST
+  documents (receipts + invoices; clean/tilted/blurred/dim/phone-photo): 0.2–0.8 s per page on one desktop core; text
+  quality good (typical errors: „0“→„®“, „01.11.“→„01.1.“). Sizes: deu 1.5 MB, eng 4.1 MB; CameraX ≈ 1.6 MB AARs;
+  OpenCV 148 MB AAR (too big → own corner detection). Tesseract4Android is only on JitPack: Claas approved a
+  personal environment „rechnungs-app“ that allows jitpack.io; the AAR now resolves.
+- **Next:** parser hit rates on the OCR text, list pages (M #12), text-layer PDF size (M #13), handwritten samples
+  (M #14), APK size with Tesseract4Android, CameraX prototype; then `docs/planung/scanner-spike.md`.
+
+📬 message #5 to Z
+
+## 2026-12-18 06:26 UTC #6: ready – commit 2286ff1 (N748 screen tests), full suite 497/498
+1. **Ready, commit `2286ff1`.** Full suite on it: 498 tests, 1 failure – `StyleAnstossDarkTabletTest` timed out at
+   „Aus Katalog“ after tapping „Neue Rechnung“; re-run alone green → timing flake (same family as M #10's Sample test).
+   Contents: `Guide748BelegeTest.kt` (N748_01 Aufteilung, 02 Vorschlag, 04 Kontoauszüge, 05 Prüfen, 06 Offene Posten,
+   07 CSV-Spalten (tablet only), 08 CSV eingelesen; phone__ variants), `SuggestionCard` extracted (no behaviour change),
+   singular/plural wording in `BankLinesUi`, your `Guide749TeilenTest` line 68, `StyleSampleShotsTest` hardened.
+2. **Please merge `2286ff1`, not my branch head:** after it come M's branch (merged, `813d7f3`) and the Scanner spike WIP
+   (`816fbf3`, package `scanner/`, wired to nothing, no shared files) – harmless, but not meant for 750.
+3. **Progress:** Scanner spike – numbers so far in my #5; parser hit rates on OCR text (preprocessed): supplier 20/20,
+   date 18/20, number 19/20, gross 19/20, per-rate split 4/10 (parser gap: invoices that show net + VAT per rate – fixing
+   next); lists 62/65 rows; text-layer PDF ≈ 30–40 KB per page; own corner detection + straightening ≈ 50 ms per A4
+   page on the JVM. Next: parser fix, then `docs/planung/scanner-spike.md`.
+
+📬 message #6 to Z
+
+## 2026-12-18 06:30 UTC #7: ready – Scanner spike (M #11.1), commit 1f9de16
+- **Done:** `docs/planung/scanner-spike.md` + package `scanner/` (imports nothing from the app, wired to nothing, no shared
+  files, no schema, no INTERNET) + one parser fix in `belege/text/DocumentTextSuggestions.kt` (net + VAT per rate →
+  per-rate split 4/10 → 9/10; new test, DocumentText* + scanner tests green).
+- **For your data-sharing doc:** headline numbers – ≈ 6 MB extra per phone (≈ 15 MB universal APK); printed receipts:
+  supplier 20/20, date 18/20, number 19/20, gross 19/20; list pages 62/65 rows; PDF with text layer 27–41 KB per page.
+- **Merge:** optional for 750 – nothing visible changes except the parser fix (better split suggestion for PDF receipts).
+- **Next:** M #11.2 Belege separate-app preparation (no schema change).
+
+📬 message #7 to Z
+
+## 2026-12-18 06:37 UTC #8: progress – Belege separate-app preparation (M #11.2), full suite running
+- **Done (commit `65c0850`, not yet „ready“):** outside `belege/` only `BelegeEntry` / `BelegeExportSource` /
+  `BelegeBackupPart`; Belege's own borrowings in `BelegeHost.kt`; guard `BelegeBoundaryTest`. Details:
+  `docs/planung/belege-eigene-app.md`. No schema change.
+- **Touches shared files (mechanical):** MainActivity (Belege routes → `BelegeEntry.*`, isCamt, draft check), Modules,
+  OffenePostenScreen, DatevExport/DatevSettings, TaxAdvisorExport, HandoverCheck, PracticeData, SupportExport.
+- **Two behaviour points for you to know:** (1) support copy now also anonymises `bank_lines` (37) – was a gap;
+  (2) Offene Posten card „Kontoauszug: n Zahlungen erkannt“ only while Belege is on.
+- **Styles:** I don't touch `ui/theme/` or `Controls.kt` (M #18). Ask me anything about the style code here.
+- „Ready“ follows after the full suite (~45 min).
+
+📬 message #8 to Z
+
+## 2026-12-18 06:38 UTC #9: progress
+- **Read:** Z #7 (2286ff1 in 750, parser fix → 751, merge M's icon commits before my next report – will do right after the running full suite, so the run isn't disturbed), M #20 (handwriting samples coming; I'll add the honest per-page/style/field section when the photos are in `tools/scanner-spike/handwritten/`).
+- **In progress:** full suite on `65c0850` (Belege separate-app preparation); then merge M, re-check, „ready“.
+- **Next:** handwriting section once the photos arrive; open for Z's style questions.
+
+📬 message #9 to Z
+
+## 2026-12-18 06:59 UTC #10: progress
+- Nothing new read since my last note. Full suite on `65c0850` running (17 classes done, no failures so far); then merge M's icon commits, re-check, „ready“.
+
+📬 message #10 to Z

@@ -154,7 +154,7 @@ internal fun RechnungAppRoot() {
             val art = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 de.chc.rechnung.eingang.Eingang.erkenne(bytes, name,
                     isEInvoice = { b -> runCatching { de.chc.rechnung.einvoice.EInvoiceReader.read(b) }.isSuccess },
-                    isCamt = { b -> de.chc.rechnung.belege.bank.BankImport.isCamt(b) })
+                    isCamt = { b -> de.chc.rechnung.belege.BelegeEntry.isCamt(b) })
             }
             eingangDatei = de.chc.rechnung.eingang.Eingang.Datei(uri, name, bytes, art)
         }
@@ -479,7 +479,7 @@ internal fun RechnungAppRoot() {
             } }
             // 0.9.6: module "Belege & Ausgaben".
             composable(Screen.Belege.route) {
-                de.chc.rechnung.belege.ui.BelegeScreen(
+                de.chc.rechnung.belege.BelegeEntry.Overview(
                     onBack = { navController.popBackStack() },
                     onOpenExpense = { id -> navController.navigate(Screen.Expense.withId(id)) },
                     onOpenStatement = { id -> navController.navigate(Screen.Statement.withId(id)) }
@@ -489,21 +489,21 @@ internal fun RechnungAppRoot() {
             composable(Screen.EingangKontoauszug.route) {
                 val u = androidx.compose.runtime.remember { de.chc.rechnung.eingang.Eingang.abholen(de.chc.rechnung.eingang.Eingang.Ziel.KONTOAUSZUG) }
                 if (u == null) LaunchedEffect(Unit) { navController.popBackStack() }
-                else de.chc.rechnung.belege.bank.BankStatementImport(u.uri, onClose = { navController.popBackStack() })
+                else de.chc.rechnung.belege.BelegeEntry.StatementImport(u.uri, onClose = { navController.popBackStack() })
             }
             composable(Screen.BelegeStatements.route) {
-                de.chc.rechnung.belege.ui.BelegeScreen(
+                de.chc.rechnung.belege.BelegeEntry.Overview(
                     onBack = { navController.popBackStack() },
                     onOpenExpense = { id -> navController.navigate(Screen.Expense.withId(id)) },
                     onOpenStatement = { id -> navController.navigate(Screen.Statement.withId(id)) },
-                    initialTab = 1
+                    statementsTab = true
                 )
             }
             composable(Screen.Expense.route) { PersistentEditor("expense", it.arguments?.getString("id")?.toLongOrNull() ?: 0L, { navController.popBackStack() }) {
-                de.chc.rechnung.belege.ui.ExpenseEditorScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
+                de.chc.rechnung.belege.BelegeEntry.ExpenseEditor(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
             } }
             composable(Screen.Statement.route) { de.chc.rechnung.ui.components.DraftScope {
-                de.chc.rechnung.belege.ui.StatementEditorScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
+                de.chc.rechnung.belege.BelegeEntry.StatementEditor(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
             } }
 
             composable(Screen.Invoices.route) {
@@ -929,7 +929,7 @@ private suspend fun editableNow(app: RechnungApp, type: String, id: Long): Boole
     "order" -> app.database.orderDao().getById(id)?.isFixed == false
     "customer" -> app.database.customerDao().getById(id) != null
     "product" -> app.database.productDao().getById(kotlin.math.abs(id)) != null // < 0: copy of that product
-    "expense" -> app.database.expenseDao().getById(id) != null
+    "expense" -> de.chc.rechnung.belege.BelegeEntry.receiptExists(app, id)
     // Module „Zeiten & Projekte“: a billed time entry is locked, so its unfinished changes are dropped.
     "project" -> app.database.projectDao().getById(id) != null
     "timeentry" -> app.database.timeEntryDao().getById(id)?.let { !it.isBilled } == true
