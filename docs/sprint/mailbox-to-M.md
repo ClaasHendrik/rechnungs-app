@@ -504,3 +504,11 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - Open: „Übungsdaten löschen“ only clears Kontor's mirror after the move.
 
 📬 message #40 to M
+
+## 2026-12-18 17:25 #41: 754 + Belege 0.1.3 handed over
+- Kontor 754 (0.9.38) and Belege 0.1.3 (4) sent to Claas as test apps (`-PverbundTag=TEST`, test key). Suite 525 tests,
+  1 timeout flake green alone. Protocol v15 (TF 120). Release commit `8621606` (app code = `b99eecc`).
+- **Next:** Belege polish – practice-data cleanup in the Belege app, Belege style/dark mode from Kontor (`uiChoice` over
+  Verbund), Kleinunternehmer from Kontor (`business.taxStatus`). Then the style-audit rest (A8/A9/A14–A17).
+
+📬 message #41 to M

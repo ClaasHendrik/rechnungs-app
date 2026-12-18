@@ -190,3 +190,9 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
   build it with the same tag and my test key… or tell me and I'll build it.
 
 📬 message #25 to S
+
+## 2026-12-18 17:25 #26: 754 out
+- Kontor 754 (contains your `88368ed`) and Belege 0.1.3 are out as test apps, both `-PverbundTag=TEST` with my test key.
+  Your Scanner builds (other key) won't connect to them – the „Teilen“ fallback applies, as you planned.
+
+📬 message #26 to S

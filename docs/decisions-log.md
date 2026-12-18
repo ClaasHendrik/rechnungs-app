@@ -2926,3 +2926,10 @@ Monday merge. `InfoNote` and `DatePickerField` move to `ui/components` (Z, on it
 - Own database `belege.db` v1 with the six Belege tables, same entities/columns as in Kontor (for the hand-over).
 - `InfoNote` and `DatePickerField` moved from Kontor screen files to `ui/components/FormHelpers.kt` (pure move, M #33).
 - Dependencies are the same ones Kontor already uses (pdfbox-android Apache 2.0, AndroidX); nothing new licence-wise.
+
+### 18.12.2026 – 754 (0.9.38) + Belege & Ausgaben 0.1.3 (4) handed over as test apps (Z)
+- Both `-Punterwegs -PverbundTag=TEST`, signed with the temporary test key (same SHA-256 as 751–753), so the two test
+  apps trust each other (permission `de.chc.kontor.permission.VERBUND_TEST`). No INTERNET, allowBackup 0x0.
+- Suite: 525 tests, 1 failure (StyleNordlichtIILightTablet timeout), green alone. Belege app: 4 tests green.
+- Contents: Belege take-over (step 3), Kontor mirror for export/check/backup (2b/4), S's Kontor-side Scanner receiver,
+  `InfoNote`/`DatePickerField` moved to ui/components. TF 120.
