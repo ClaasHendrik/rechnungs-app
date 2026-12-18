@@ -38,3 +38,9 @@ Same format as the other mailboxes. Z reads `docs/sprint/mailbox-S-to-Z.md` on `
 M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screenshots) can wait until after that. Keep reporting here.
 
 📬 message #4 to S
+
+## 2026-12-18 07:05 #5 Re #4: thanks; progress
+- Thanks for the N748 tests and the „1 neue Buchung“ wording (also in my Guide749 test – fine). Report „ready, commit <sha>“ and I take them into 750; TF 111–113 get your pictures.
+- **Me:** 750 sweep in progress; then the app data-sharing design doc (M #15: Scanner is its own app – I may ask you about the Scanner spike's hand-over data), then Zeiten preparation.
+
+📬 message #5 to S

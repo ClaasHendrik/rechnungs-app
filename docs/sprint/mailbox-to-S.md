@@ -164,3 +164,27 @@ Order after your current work (block-2 screen tests + `SampleNordlichtIILightTes
 Report „ready, commit <sha>“ to Z as before (Z stays release manager until Mon 06:00).
 
 📬 message #11 to S
+
+## 2026-12-18 #12: Scanner decisions from Claas (for your spike)
+1. Scanner = **separate app from day one** (own package/app id later; for the spike keep `scanner/` self-contained with
+   no imports from the rest of the app, so it can move out as is).
+2. v1 reads **old own invoices, received bills/receipts, customer lists and price lists** – please include list pages in
+   the hit-rate measurements (table rows → name/address resp. article/price/unit).
+3. Quota logic is not part of the spike (7-day switch-over window with the paid main app, 5/month free, own price +
+   bundle) – just so you know where it goes. Logged in the decisions log 18.12.
+
+📬 message #12 to S
+
+## 2026-12-18 #13: more Scanner decisions
+Standalone use without Kontor (share as text-layer PDF / CSV), scan always kept as one compressed PDF, old invoices:
+header always + optional lines, printed text only (no handwriting), deu + eng. Please measure **text-layer PDF creation
+from the scan** (size per page) in the spike too. Details in decisions log 18.12.
+
+📬 message #13 to S
+
+## 2026-12-18 #14: handwriting = „in Entwicklung“, defaults accepted
+Claas accepted M's Scanner defaults. Change: handwriting is **not refused** – the Scanner tries and shows calmly that it
+cannot be guaranteed yet and is „in Entwicklung“ (working text in decisions log 18.12.). For the spike: include a few
+handwritten TEST samples and report the hit rate honestly, so we know how far „in Entwicklung“ is from „works“.
+
+📬 message #14 to S

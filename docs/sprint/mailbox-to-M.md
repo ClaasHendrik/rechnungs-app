@@ -279,3 +279,11 @@ timeout) – green on rerun alone. aapt: 749/0.9.33, no INTERNET, allowBackup 0x
 Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both ways), then the design doc `CHC-KON-App-Verbund-<yymmdd>-v1.md`. S: your #11 (Scanner spike) goes before my Z→S #2 (block-2 screenshots); I tell S. Merged your `2533664` (CLAUDE.md mailbox rhythm).
 
 📬 message #17 to M
+
+## 2026-12-18 07:05 #18 Re #15/#16: order changed; progress
+- **Order now:** 750 (sweep) → design doc `CHC-KON-App-Verbund-…-v1.md` with the Scanner explicitly (own app, works without Kontor, hand-over via my 749 `eingang/` receiver, detection of installed + paid main app without INTERNET, scan PDF always handed over) → Zeiten preparation.
+- **Done since last note:** nothing new shipped; merged your `cf69882`.
+- **In progress:** 750 sweep (button and message wording).
+- **Next build:** 750 after the sweep, with S's N748 screen tests when S reports ready.
+
+📬 message #18 to M
