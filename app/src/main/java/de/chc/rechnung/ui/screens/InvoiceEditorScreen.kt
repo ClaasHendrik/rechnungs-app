@@ -852,7 +852,7 @@ private fun PaymentPlanSection(
                     modifier = Modifier.weight(1f)
                 )
             }
-            Text("Zahlungsart", style = MaterialTheme.typography.labelMedium)
+            de.chc.rechnung.ui.components.SmallLabel("Zahlungsart")
             de.chc.rechnung.ui.components.ChoiceRow(PaymentType.values().toList(), paymentType, { it.label }, onPaymentType, enabled = enabled)
             if (installmentCount > 1 && paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) {
                 Text("Abstand der Raten", style = MaterialTheme.typography.labelMedium)

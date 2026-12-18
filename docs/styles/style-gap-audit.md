@@ -151,7 +151,8 @@ sample walk – one shot differed only by scroll position):
 - Card outline of its own (`cardOutline`): Neon 6A2BC2 / 18E0FF, Werk 17 B07F00 / E5A910 (contrast test ≥ 3:1 on the
   page); Drive-In `cardShadowOffset` 4 dp.
 - 756: **A8 done** – `figuresFont` (Drive-In Roboto Mono, Schutzraum / Werk 17 Share Tech Mono, Anstoß Teko from 22 sp, Klare Linie Nunito ExtraBold) via `figures(style)` on Start-page figures, invoice list, Offene Posten, customer history, Belege list. Fonts OFL, one static weight each (≈ 440 KB), licences in the app. **A17 done** – checked: chips, buttons, headings, body and the new figures all switch to Atkinson.
-- Still open: A7 headings, A9 labels, A10 badges, A14, A15, A16 and Noir ivory bar / navy cards (cards stay, Claas 18.12.).
+- 756: **A9 done** – `SmallLabel` (label font, CAPS, letter spacing, colour per look; Schutzraum steel plaque) on the Start-page figure captions and the form captions („Preise als“, „Preis eingeben als“, „Zahlungsart“, „Werttyp“). Hints and warnings stay normal text. All sheet colours pass 4.5:1 except Schutzraum's dark plaque end 8A9098 (white 3.2:1) → 71767D (4.6:1), the nearest grey that passes. Noir and Anstoß keep onSurfaceVariant for the caption colour (sheet colours are meant for their navy/gold KPI cards, which the app does not have).
+- Still open: A7 headings, A10 badges, A14, A15, A16 and Noir ivory bar.
 
 ## C. Order of work (751)
 

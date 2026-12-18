@@ -58,6 +58,7 @@ private val Werk17Light = StyleLook(
         info = Color(0xFF1F5F94), subtle = Color(0xFF555B63)
     ),
     extras = LookExtras(
+        labelColor = Color(0xFF7A5A00),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         cardOutline = Color(0xFFB07F00), // 752: yellow card border from the sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF6B00)), chipActiveContent = Color(0xFF121417), chipActiveBorder = Color(0xFFFF6B00),
@@ -90,6 +91,7 @@ private val Werk17Dark = StyleLook(
         info = Color(0xFF6FB8F0), subtle = Color(0xFF959CA6)
     ),
     extras = LookExtras(
+        labelColor = Color(0xFFE5A910),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         cardOutline = Color(0xFFE5A910), // 752
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF6B00)), chipActiveContent = Color(0xFF121417), chipActiveBorder = Color(0xFFFF6B00),
@@ -114,6 +116,6 @@ val WERK_17 = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(2.dp), chipShape = RoundedCornerShape(2.dp), cardShape = RoundedCornerShape(4.dp),
         inputShape = RoundedCornerShape(2.dp), fabShape = RoundedCornerShape(6.dp), outline = 2.dp, shadowOffset = 3.dp,
-        buttonFont = SairaHeading, buttonLetterSpacing = 1.3.sp, bodyFont = SairaCondensedText, figuresFont = de.chc.rechnung.ui.theme.ShareTechMonoFigures, chipFont = SairaHeading, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(2.dp), headingCaps = true, filledOverdue = true, rivets = true
+        buttonFont = SairaHeading, buttonLetterSpacing = 1.3.sp, bodyFont = SairaCondensedText, labelFont = de.chc.rechnung.ui.theme.ShareTechMonoFigures, labelCaps = true, labelLetterSpacing = 1.2.sp, figuresFont = de.chc.rechnung.ui.theme.ShareTechMonoFigures, chipFont = SairaHeading, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(2.dp), headingCaps = true, filledOverdue = true, rivets = true
     )
 )

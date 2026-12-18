@@ -559,3 +559,9 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 
 ## 2026-12-18 18:32 UTC: progress
 - Since the last note: no new commit (A8 pushed as 34a3a8e). Now: A9 small labels. Next build 756 after that, with a full suite.
+
+## 2026-12-18 18:37 UTC #47: progress – A9 small labels
+- `SmallLabel` per style (font, CAPS, spacing, colour, Schutzraum plaque) on Start figure captions and form captions; contrast test extended to label colours and plaques. One sheet colour changed for contrast: Schutzraum dark plaque end 8A9098 → 71767D (white 3.2 → 4.6:1); will tell Claas.
+- Next: full suite, then build 756 (look from Kontor, A8, A9).
+
+📬 message #47 to M

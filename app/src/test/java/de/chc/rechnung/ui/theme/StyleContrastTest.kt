@@ -66,6 +66,9 @@ class StyleContrastTest {
         face("onErrorContainer", c.onErrorContainer, x.overdueBrush, text, emptyList())
         // 753: the top-bar title on the bar (every stop of a gradient bar).
         face("barTitle", x.barTitle, x.barBrush, text, emptyList())
+        // 756 (A9): small captions on the page and on cards, or on their own plaque.
+        if (x.labelPlaque != null) face("labelColor", x.labelColor ?: c.onSurfaceVariant, x.labelPlaque, text, emptyList())
+        else x.labelColor?.let { lc -> (bgs + ("background" to c.background)).forEach { (bn, bg) -> out += "labelColor/$bn" to Triple(lc, bg, text) } }
         // 752: a card outline of its own is a non-text border on the page.
         x.cardOutline?.let { out += "cardOutline/background" to Triple(it, c.background, 3.0) }
         return out

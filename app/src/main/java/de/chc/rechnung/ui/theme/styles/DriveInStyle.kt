@@ -66,6 +66,7 @@ private val DriveInLight = StyleLook(
         info = Color(0xFF2B6A8C), subtle = Color(0xFF5E605C)
     ),
     extras = LookExtras(
+        labelColor = Color(0xFFA3241F),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF22282B)), chipActiveContent = Color(0xFFF6EEDC), chipActiveBorder = Color(0xFF22282B),
         outlineColor = Asphalt, shadowColor = Asphalt,
@@ -96,6 +97,7 @@ private val DriveInDark = StyleLook(
         info = Color(0xFF7FB8E0), subtle = Color(0xFFA9A291)
     ),
     extras = LookExtras(
+        labelColor = Color(0xFFF0806F),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFFF6EEDC)), chipActiveContent = Color(0xFF22282B), chipActiveBorder = Color(0xFFBDB6A6),
         outlineColor = Color(0xFFBDB6A6), shadowColor = Color(0xFF0C0F10),
@@ -118,6 +120,6 @@ val DRIVE_IN = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(10.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(14.dp),
         inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.circle, outline = 2.dp, shadowOffset = 3.dp, cardShadowOffset = 4.dp,
-        bodyFont = RobotoCondensedBody, figuresFont = de.chc.rechnung.ui.theme.RobotoMonoFigures, chipFont = RobotoCondensedChip, badgeShape = RoundedCornerShape(6.dp), filledOverdue = true
+        bodyFont = RobotoCondensedBody, labelFont = RobotoCondensedChip, labelCaps = true, labelLetterSpacing = 1.44.sp, figuresFont = de.chc.rechnung.ui.theme.RobotoMonoFigures, chipFont = RobotoCondensedChip, badgeShape = RoundedCornerShape(6.dp), filledOverdue = true
     )
 )

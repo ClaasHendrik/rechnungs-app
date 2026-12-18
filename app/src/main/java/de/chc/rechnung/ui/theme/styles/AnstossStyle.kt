@@ -122,6 +122,6 @@ val ANSTOSS = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(10.dp), chipShape = StyleShapes.slanted(10f), cardShape = RoundedCornerShape(12.dp),
         inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.diamond, outline = 2.dp,
-        buttonFont = Exo2Heading, buttonLetterSpacing = 0.5.sp, bodyFont = TitilliumBody, figuresFont = de.chc.rechnung.ui.theme.TekoFigures, figuresMinSp = 22f, chipFont = Exo2Heading, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(6.dp), headingCaps = true, filledOverdue = true
+        buttonFont = Exo2Heading, buttonLetterSpacing = 0.5.sp, bodyFont = TitilliumBody, labelFont = Exo2Heading, labelCaps = true, labelLetterSpacing = 0.96.sp, figuresFont = de.chc.rechnung.ui.theme.TekoFigures, figuresMinSp = 22f, chipFont = Exo2Heading, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(6.dp), headingCaps = true, filledOverdue = true
     )
 )

@@ -122,6 +122,6 @@ val NORDLICHT_NOIR = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(2.dp), chipShape = RoundedCornerShape(2.dp), cardShape = RoundedCornerShape(2.dp),
         inputShape = RoundedCornerShape(2.dp), fabShape = CircleShape, outline = 1.dp,
-        buttonFont = CormorantHeading, buttonLetterSpacing = 0.8.sp, buttonFontScale = 1.2f, bodyFont = JostBody, badgeShape = RoundedCornerShape(2.dp), filledOverdue = true
+        buttonFont = CormorantHeading, buttonLetterSpacing = 0.8.sp, buttonFontScale = 1.2f, bodyFont = JostBody, labelFont = JostBody, labelCaps = true, labelLetterSpacing = 2.64.sp, badgeShape = RoundedCornerShape(2.dp), filledOverdue = true
     )
 )

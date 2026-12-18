@@ -560,7 +560,7 @@ internal fun OrderLineItemEditor(
                 OutlinedTextField(value = line.unit, onValueChange = { onChange(line.copy(unit = it)) }, label = { Text("Einheit") }, modifier = Modifier.weight(1f))
             }
             if (!kleinunternehmer) {
-                Text("Preis eingeben als", style = MaterialTheme.typography.labelMedium)
+                de.chc.rechnung.ui.components.SmallLabel("Preis eingeben als")
                 de.chc.rechnung.ui.components.ChoiceRow(listOf(false, true), grossMode, { if (it) "Brutto" else "Netto" }, { g -> if (g) { grossText = grossFromLine(line); grossMode = true } else grossMode = false })
             }
             if (!kleinunternehmer && grossMode) OutlinedTextField(

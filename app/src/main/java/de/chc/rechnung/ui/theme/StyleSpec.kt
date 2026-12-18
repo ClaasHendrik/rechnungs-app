@@ -50,6 +50,10 @@ data class StyleSpec(
      * Only from [figuresMinSp] up (Anstoß: Teko is too narrow for small amounts). „Besonders gut lesbar“ wins.
      */
     val figuresFont: FontFamily? = null,
+    /** 756 (A9): small captions ([de.chc.rechnung.ui.components.SmallLabel]) – own font, capitals, letter spacing. */
+    val labelFont: FontFamily? = null,
+    val labelCaps: Boolean = false,
+    val labelLetterSpacing: TextUnit = TextUnit.Unspecified,
     val figuresMinSp: Float = 0f,
     /** Body, label and small-title text; null = DM Sans. „Besonders gut lesbar“ always wins (Atkinson). */
     val bodyFont: FontFamily? = null,
@@ -73,6 +77,9 @@ data class StyleSpec(
 
 /** Look-dependent parts (light / dark). Null = as before. */
 data class LookExtras(
+    /** 756 (A9): colour of small captions; null = onSurfaceVariant. With [labelPlaque] the text sits on that plate. */
+    val labelColor: Color? = null,
+    val labelPlaque: Brush? = null,
     /** Colour of the ink outline ([StyleSpec.outline]). */
     val outlineColor: Color? = null,
     /** Colour of the hard shadow ([StyleSpec.shadowOffset]). */

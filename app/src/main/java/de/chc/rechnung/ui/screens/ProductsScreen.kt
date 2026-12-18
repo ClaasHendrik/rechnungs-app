@@ -172,7 +172,7 @@ fun ProductsScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
                         if (!kleinunternehmer) {
-                            Text("Preise als", style = MaterialTheme.typography.labelMedium)
+                            de.chc.rechnung.ui.components.SmallLabel("Preise als")
                             de.chc.rechnung.ui.components.ChoiceRow(listOf(ProductPriceEntryMode.GROSS, ProductPriceEntryMode.NET), priceMode, { if (it == ProductPriceEntryMode.GROSS) "Brutto (Endpreis)" else "Netto" }, { priceMode = it })
                         }
                     }
@@ -616,7 +616,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 }
             })
 
-            Text("Preis eingeben als", style = MaterialTheme.typography.labelMedium)
+            de.chc.rechnung.ui.components.SmallLabel("Preis eingeben als")
             de.chc.rechnung.ui.components.ChoiceRow(listOf(ProductPriceEntryMode.NET, ProductPriceEntryMode.GROSS), priceEntryMode, { if (it == ProductPriceEntryMode.NET) "Netto" else "Brutto" }, { m ->
                 if (m == ProductPriceEntryMode.GROSS) {
                     val netVal = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)

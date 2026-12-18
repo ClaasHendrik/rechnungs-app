@@ -68,6 +68,8 @@ private val SchutzraumLight = StyleLook(
         info = ShelterBlue, subtle = Color(0xFF4A525A)
     ),
     extras = LookExtras(
+        labelColor = Color(0xFFFFFFFF),
+        labelPlaque = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF6A737C), Color(0xFF4A525A))),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF004B87)), chipActiveContent = Color(0xFFFFD100), chipActiveBorder = Color(0xFF002E54),
         mainButtonBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF004B87)), mainButtonContent = Color(0xFFFFD100), mainButtonBorder = Color(0xFF002E54), mainButtonInset = 5.dp to Color(0xFFFFD100),
@@ -99,6 +101,8 @@ private val SchutzraumDark = StyleLook(
         info = Color(0xFF6FB0F0), subtle = Color(0xFF98A2AD)
     ),
     extras = LookExtras(
+        labelColor = Color(0xFFFFFFFF),
+        labelPlaque = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF5A636C), Color(0xFF71767D)) /* sheet 8A9098: white only 3.2:1 → nearest grey with 4.5:1 */),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF1D5796)), chipActiveContent = Color(0xFFFFD100), chipActiveBorder = Color(0xFF0B2440),
         mainButtonBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF1D5796)), mainButtonContent = Color(0xFFFFD100), mainButtonBorder = Color(0xFF0B2440), mainButtonInset = 5.dp to Color(0xFFFFD100),
@@ -122,6 +126,6 @@ val SCHUTZRAUM = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(8.dp), chipShape = RoundedCornerShape(6.dp), cardShape = RoundedCornerShape(8.dp),
         inputShape = RoundedCornerShape(6.dp), fabShape = StyleShapes.circle, outline = 3.dp, shadowOffset = 3.dp,
-        buttonFont = PassionOneHeading, buttonLetterSpacing = 0.5.sp, bodyFont = SairaCondensedBody, figuresFont = de.chc.rechnung.ui.theme.ShareTechMonoFigures, chipFont = SairaCondensedChip, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(4.dp), filledOverdue = true
+        buttonFont = PassionOneHeading, buttonLetterSpacing = 0.5.sp, bodyFont = SairaCondensedBody, labelFont = SairaCondensedChip, labelCaps = true, labelLetterSpacing = 1.1.sp, figuresFont = de.chc.rechnung.ui.theme.ShareTechMonoFigures, chipFont = SairaCondensedChip, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(4.dp), filledOverdue = true
     )
 )

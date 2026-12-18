@@ -238,7 +238,7 @@ private fun TodoGroup(title: String, items: List<HomeSummary.Item>, highlight: B
 private fun Figure(label: String, value: String, note: String, modifier: Modifier = Modifier) {
     Card(modifier.fillMaxHeight()) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            de.chc.rechnung.ui.components.SmallLabel(label)
             Text(value, style = de.chc.rechnung.ui.theme.figures(MaterialTheme.typography.headlineSmall), fontWeight = FontWeight.Bold)
             Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

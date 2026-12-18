@@ -230,3 +230,6 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 
 ## 2026-12-18 18:32 UTC: progress
 - Since the last note: no new commit (A8 pushed as 34a3a8e). Now: A9 small labels. Next build 756 after that, with a full suite.
+
+## 2026-12-18 18:37 UTC: progress
+- A9 small labels done in shared ui (new `ui/components/SmallLabel.kt`). Next: build 756.
