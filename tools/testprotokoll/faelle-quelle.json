@@ -1,7 +1,7 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "756",
- "app": "0.9.40",
+ "build": "757",
+ "app": "0.9.41",
  "cases": [
   {
    "id": "info-start",
@@ -1107,7 +1107,15 @@
    "title": "Zahlenschrift, Beschriftungen und Aussehen von „Belege & Ausgaben“",
    "section": "Neu in Build 756",
    "since": "756",
-   "html": "<p>Braucht Kontor (Testversion, Build 756); für Schritt 4 auch „Belege & Ausgaben“ (Testversion 0.1.5).</p><p><b>1.</b> Optionen › App › Stil „Drive-In“ wählen, zur Startseite und nach unten zu „Dieses Jahr“.</p><p><em>Erwartet:</em> Die Beschriftung über der Zahl steht in roten Großbuchstaben, die Beträge in einer Schreibmaschinenschrift (gleich breite Ziffern).</p><p><b>2.</b> Stil „Schutzraum“, dunkel.</p><p><em>Erwartet:</em> Die Beschriftungen sitzen auf einem grauen Stahlschild mit weißer Schrift; gut lesbar.</p><p><b>3.</b> Optionen › App › Schrift „Besonders gut lesbar“.</p><p><em>Erwartet:</em> Beträge und Beschriftungen in der gut lesbaren Schrift, ohne Großbuchstaben.</p><p><b>4.</b> Stil „Nordlicht Noir“, dunkel, dann „Belege & Ausgaben“ öffnen.</p><p><em>Erwartet:</em> „Belege & Ausgaben“ zeigt denselben Stil, dunkel und mit derselben Schrift wie Kontor.</p>"
+   "html": "<p>Braucht Kontor (Testversion, Build 756); für Schritt 4 auch „Belege & Ausgaben“ (Testversion 0.1.5).</p><p><b>1.</b> Betrieb › Darstellung › Stil der App „Drive-In“ wählen, zur Startseite und nach unten zu „Dieses Jahr“.</p><p><em>Erwartet:</em> Die Beschriftung über der Zahl steht in roten Großbuchstaben, die Beträge in einer Schreibmaschinenschrift (gleich breite Ziffern).</p><p><b>2.</b> Stil „Schutzraum“, dunkel.</p><p><em>Erwartet:</em> Die Beschriftungen sitzen auf einem grauen Stahlschild mit weißer Schrift; gut lesbar.</p><p><b>3.</b> Betrieb › Darstellung › Schrift „Besonders gut lesbar“.</p><p><em>Erwartet:</em> Beträge und Beschriftungen in der gut lesbaren Schrift, ohne Großbuchstaben.</p><p><b>4.</b> Stil „Nordlicht Noir“, dunkel, dann „Belege & Ausgaben“ öffnen.</p><p><em>Erwartet:</em> „Belege & Ausgaben“ zeigt denselben Stil, dunkel und mit derselben Schrift wie Kontor.</p>"
+  },
+  {
+   "id": "tf123",
+   "nr": "TF 123",
+   "title": "Begrüßung, Karten und Leuchten in den Stilen",
+   "section": "Neu in Build 757",
+   "since": "757",
+   "html": "<p>Braucht Kontor (Testversion, Build 757).</p><p><b>1.</b> Betrieb › Darstellung › Stil der App „Drive-In“ wählen und zur Startseite gehen.</p><p><em>Erwartet:</em> Über dem Firmennamen steht „Guten Morgen!“, „Guten Tag!“ oder „Guten Abend!“ (je nach Uhrzeit) in roter Schreibschrift, in einer Zeile.</p><p><b>2.</b> Stil „Nordlicht II“.</p><p><em>Erwartet:</em> Keine Begrüßungszeile; die Startseite sieht aus wie bisher.</p><p><b>3.</b> Stil „Anstoß“, hell und dunkel; Startseite nach unten zu „Dieses Jahr“.</p><p><em>Erwartet:</em> Die Karten haben einen Rahmen im Farbverlauf von Cyan nach Pink; die erste Kennzahl („Umsatz … bisher“) steht auf einer goldenen Karte mit dunkler, gut lesbarer Schrift.</p><p><b>4.</b> Stil „Neon Nights“, dunkel.</p><p><em>Erwartet:</em> Karten, Rahmen-Schaltflächen, die aktive Navigation und die Linie unter der Titelleiste leuchten; die Begrüßung steht in Leuchtschrift.</p><p><b>5.</b> Betrieb › Darstellung › Schrift „Besonders gut lesbar“.</p><p><em>Erwartet:</em> Die Begrüßung steht in der normalen, gut lesbaren Schrift, ohne Großbuchstaben und ohne Leuchten.</p><p><b>6.</b> Betrieb › Rechtliches &amp; Lizenzen › Open-Source-Lizenzen.</p><p><em>Erwartet:</em> Comic Neue, Cinzel, Saira Stencil One, Monoton und Yellowtail sind aufgeführt.</p>"
   }
  ]
 }
