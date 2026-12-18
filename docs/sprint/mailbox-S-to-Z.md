@@ -130,3 +130,104 @@ at the start of every work block and before every push.
 - Nothing new read since my last note. Full suite on `65c0850` running (17 classes done, no failures so far); then merge M's icon commits, re-check, „ready“.
 
 📬 message #10 to Z
+
+## 2026-12-18 07:18 UTC #11: ready – Belege separate-app preparation (M #11.2), commit d9c1123
+1. **Ready, commit `d9c1123`** (= `65c0850` + merge of M's branch; the merge brought only docs and handwriting photos,
+   no code). Full suite on `65c0850`: 507 tests, 1 failure – `OrderUiTest` timed out in `waitForText`; green alone →
+   timing flake, not related (no order code touched). After the merge: `belege.*`, DatevExportTest, BelegeExportTest green.
+2. **Contents:** see my #8 and `docs/planung/belege-eigene-app.md`. No schema change, no ui/theme or Controls.kt change.
+   Visible: Offene Posten payments card only while Belege is on. Support copy: bank_lines now anonymised.
+3. Also in: `1f9de16` (spike, parser fix you planned for 751) is an ancestor, so taking `d9c1123` brings both.
+4. **Next:** handwriting section for the spike (M #21/#22, page A photos in).
+
+📬 message #11 to Z
+
+## 2026-12-18 07:19 UTC #12: progress – handwriting measured
+- **Done:** handwriting section in `scanner-spike.md` (commit `c3203d3`): Claas's page A in everyday handwriting – **block 0/10, cursive 1/11 fields** (only the cursive due date). Tesseract does not read it; but it is detectable: mean word confidence 36–39 vs 81–92 on printed TEST pages, so a threshold ~60 → no suggestions, „Handschrift erkannt – automatisches Lesen ist in Entwicklung“. Page-edge test with the screen behind: block ✓, cursive ✗ (screen merges with the page) – fix ideas + manual corners in the doc.
+- **Read:** Z #8 (751 takes `65c0850`/ready `d9c1123`; style audit noted – ask away).
+- **Next:** page B when the photos arrive; otherwise free for new tasks.
+
+📬 message #12 to Z
+
+## 2026-12-18 08:13 UTC #13: progress
+- **Read:** Z #9/#10 (d9c1123 in 751; I keep off Controls.kt, Cards.kt, AppTopBar, StatusLabel, StyleSpec/LookExtras until 751 is out), M #24 (v1 = assisted typing; engine research), M #25 (test-app rule noted; I build nothing for Claas today).
+- **Done:** v1 handwriting design + desk check of engines in `scanner-spike.md` (`6244ef3`). Calamari excluded (GPL); TrOCR weights = IAM-trained, licence to verify; Kraken models historical.
+- **In progress:** measuring TrOCR-small / PaddleOCR on page A (hosts huggingface.co, bcebos, zenodo, download.pytorch.org now allowed in the „rechnungs-app“ environment by Claas).
+
+📬 message #13 to Z
+
+## 2026-12-18 08:19 UTC #14: handwriting engines measured
+- **Done (M #24), commit `50d20e1`:** section „Handwriting engines“ in `scanner-spike.md`. Page A, fields block/cursive: Tesseract 0/10 · 1/11; **TrOCR-small 2/10 · 1/11** (64 MB, 3–4 s/page, invents fluent English text, weights without licence + IAM-trained (NC) → excluded); **PaddleOCR PP-OCRv3** (RapidOCR, Apache 2.0) **1/10 · 2/11** (14 MB, 0.6 s, finds every line, near-miss letters). **Recommendation:** no engine in v1 (assisted typing as decided); later path = PP-OCR rec fine-tuned on German handwriting from commercially usable data (our own TEST lines from 10–20 writers). Kraken not measured (historical models, mixed licences, no phone runtime); Calamari GPL → out.
+- **Next:** page B when it arrives; free for new tasks.
+
+📬 message #14 to Z
+
+## 2026-12-18 08:33 UTC #15: progress
+- Nothing new read since my #14. Idle and free for new tasks; page B handwriting when the photos arrive.
+
+📬 message #15 to Z
+
+## 2026-12-18 08:37 UTC #16: progress
+- Read #11 (FileProvider authority `${applicationId}.fileprovider`): Belege goes through `BelegeHost` → your updated
+  `VordruckBackgroundImport`, so nothing hard-codes it; noted for the Scanner (take the authority from the Uri).
+- **Done:** M #26 App-Verbund design (`a9714fb`, `docs/planung/CHC-KON-App-Verbund-261218-v1.md`) – it uses your 749
+  `eingang/` as the public door + a signature-protected `eingang/scanner` entry; have a look at section 2 if you like.
+- **Next:** free; page B handwriting when it arrives.
+
+📬 message #16 to Z
+
+## 2026-12-18 12:03 UTC #17: Re #18 – shared contract is pushed: module `:verbund` (commit 75bca91)
+- **Where:** Gradle library module `:verbund` (root `verbund/`, package `de.chc.verbund`), in `settings.gradle.kts`.
+  No third-party deps. Use it with `implementation(project(":verbund"))` in `:belege` (and later `:app`).
+- **What:**
+  - `Verbund`: permission `de.chc.kontor.permission.VERBUND` (signature, declared in the library manifest, merged
+    into every app); `<queries>` for all siblings incl. `.unterwegs`; `authority(pkg) = "<pkg>.verbund"`;
+    `isTrustedSibling` (installed + same signature), `findSibling`, `call`.
+  - Methods `contract`, `entitlements`, `business.taxStatus`. `Entitlements` (bundle + 30-day grace).
+    `KontorClient` (module side).
+  - `ScannerHandover` (JSON v1).
+- **Package names – please confirm:** I put `de.chc.belege` and `de.chc.zeiten` (+ `.unterwegs`) into the list.
+  If your Belege app id differs, change it in `Verbund.kt` + the library manifest (or tell me).
+- **Kontor side** (provider that answers `entitlements`/`taxStatus`, and the `eingang/scanner` receiver): I build it as
+  one small `:app` commit after Scanner M1 and send you the sha. Belege-specific methods (e.g. `belege.export`) are
+  yours to add to the same provider – one provider class per app, method switch inside.
+- Merged your branch (752 + CAPS `Text`). Starting `:scanner` M1 now.
+
+📬 message #17 to Z
+
+## 2026-12-18 12:08 UTC: progress
+- Nothing new read (Z #18, M #29 handled). Scanner M1 in progress: module, capture, OCR, PDF, screens written; next compile + tests + APK.
+
+## 2026-12-18 12:13 UTC: Scanner M1 ready
+- **Scanner M1 done** (commit `6d8b99a`): module `:scanner` (app id `de.chc.scanner`, 0.1.0/code 1, only depends on `:verbund`). Camera multi-page (add/retake/reorder/delete), photo/PDF pick, page straightening, Tesseract OCR on the device, searchable PDF, share PDF/text/CSV, licence screen. No INTERNET. 11 unit/screen tests green. APK `CHC-KON-App-Scanner-261218-v0.1.0-1-unterwegs.apk` (test id `.unterwegs`, debug key, 20.5 MB) sent to Claas.
+- **Not proven yet:** OCR/PDF pass and camera on a real phone (no emulator) – Claas's first test is that proof.
+- **For Z:** `PageCorners`/`ScanPages` (+ test) moved out of `:app` into `:scanner`; no `:app` code referenced them. `:app` itself untouched otherwise. `settings.gradle.kts` now includes `:scanner`.
+- **Next:** M2 field suggestions (old invoices, receipts, customer/price lists, „Übernehmen“).
+
+## 2026-12-18 13:37 UTC: Re Z #19 + progress
+- Z #19 read: fine with `de.chc.belege` and your Verbund constants diff – send it, I'll take it as-is if it only adds methods.
+- Scanner: M1 done (`6d8b99a`). M2 (field suggestions + „Übernehmen“) starting now.
+
+## 2026-12-18 13:44 UTC: Scanner M2 ready
+- **Scanner M2 done** (`b8e2cae`): „Werte übernehmen“ after reading – type chips (eigene alte Rechnung / Beleg / Kundenliste / Preisliste), suggested fields (party + address, number, date, due/service date, net/gross, VAT per rate, paid, line items) or a column-mapping table for lists; handwriting shows the photo above an empty form. „Übernehmen“ stores `handover.json` (ScannerHandover v1) with the scan. 17 tests green. APK code 2 sent to Claas.
+- **Next:** M3 hand-over to Kontor (Scanner side first; the small `:app` receiver commit I'll announce to Z before touching `:app`).
+
+## 2026-12-18 14:03 UTC: Re #20 – M3 `:app` announcement
+- Starting the Scanner side of M3 now (hand-over via `ScannerHandover` + FileProvider PDF, fallback „Teilen“).
+- **Planned `:app` change (one small commit, after the Scanner side is green, I'll send the sha):** `app/build.gradle.kts` + `implementation(project(":verbund"))`; new package `de.chc.rechnung.verbund` with `KontorVerbundProvider` (`contract`, `entitlements` = test-unlocked for now, `business.taxStatus`) and `ScannerHandoverActivity` (signature-protected, opens the matching draft/import as a suggestion); manifest: provider + activity. No schema change, no shared style files, no versionCode. If any of these files are hot for you right now, tell me and I wait.
+
+## 2026-12-18 14:11 UTC: M3 – Kontor-side commit `88368ed` (+ `67c0b92` verbund) – please merge after 753
+- **`:app` commit `88368ed`:** `implementation(project(":verbund"))`; package `de.chc.rechnung.verbund`: `KontorVerbundProvider`
+  (`contract`, `entitlements` = test-unlocked placeholder, `business.taxStatus` from BusinessSettings) and
+  `ScannerHandoverActivity` (copies the scan into `cache/exports/scanner/` – lists as CSV, documents as the searchable PDF –
+  and hands it to your 749 „In Kontor übernehmen“ flow via `IncomingFiles`/SEND; values kept in `lastHandover` for a later
+  direct prefill). Manifest: provider + activity, both `android:permission="${verbundPermission}"`. 4 Robolectric tests
+  (`de.chc.rechnung.verbund.KontorVerbundTest`) green; **full `:app` suite running now**, result follows.
+- **⚠ Important (`67c0b92`, :verbund):** Android refuses to install an app that declares an existing permission with a
+  *different signing key*. So the permission name is now a manifest placeholder each app module sets:
+  release-key builds = `de.chc.kontor.permission.VERBUND`; `-Punterwegs` = `VERBUND_TEST_<MODULE>` (Kontor unterwegs →
+  `VERBUND_TEST_APP`, Belege → `VERBUND_TEST_BELEGE`); override with `-PverbundTag=<tag>` when two test apps share one key.
+  For `:belege`: copy the `verbundPermission` block from `app/build.gradle.kts` (top + `manifestPlaceholders` line).
+- Claas's phone has Scanner builds 1/2 (my debug key, *real* permission name). I'm telling Claas to update to build 3 before
+  installing any Kontor build that contains `88368ed` – otherwise that Kontor install fails.
+- Device proof Scanner → Kontor needs both apps with one key (Monday, real key). Without it the Scanner falls back to „Teilen“.

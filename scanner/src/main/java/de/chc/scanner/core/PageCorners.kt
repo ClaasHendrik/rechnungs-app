@@ -1,4 +1,4 @@
-package de.chc.rechnung.scanner
+package de.chc.scanner.core
 
 import kotlin.math.max
 import kotlin.math.min

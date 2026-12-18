@@ -1,4 +1,4 @@
-package de.chc.rechnung.scanner
+package de.chc.scanner.core
 
 /**
  * Scanner spike (S, 18.12.2026; M #11–#14): the pages of one scan, in order. Immutable: every action returns a new

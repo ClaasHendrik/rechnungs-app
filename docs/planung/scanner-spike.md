@@ -17,7 +17,8 @@ the rest of the app; wired to nothing), tools in `tools/scanner-spike/`.
   detection (no OpenCV, which would add 148 MB), CameraX for the camera. Pin and checksum-verify the dependency, or
   vendor the AAR (see "Dependency" below).
 - **Not measured here (needs a real phone):** OCR time on a phone, the real APK size growth, camera handling in
-  poor light. Handwriting result is optimistic (see "Handwriting").
+  poor light. **Everyday handwriting is not readable** with Tesseract (Claas's page A: 0/10 block, 1/11 cursive); it can be
+  detected by low confidence and answered with „in Entwicklung“ (see "Handwriting").
 
 ## 1. OCR engine
 
@@ -105,12 +106,125 @@ Details per page: `build/scanner-spike/hits.md` (written by `OcrParserHitRateTes
 
 So list import (e.g. a paper customer list into Kunden) is realistic, with a check screen per row.
 
-### Handwriting (M #14)
+### Handwriting (M #14): real samples by Claas, 18.12.2026
 
-Generated with handwriting-style fonts (Caveat, Kalam; OFL, test-only): 16/16 lines right. **This is optimistic:** a
-font is regular, real handwriting is not, and Tesseract is not trained for it. Recommendation as decided: do not refuse
-handwriting, label it „in Entwicklung“, always show the recognised text for confirmation. A real measurement needs
-handwritten TEST notes (e.g. Claas writes 5–10 TEST notes by hand and photographs them).
+**First measurement with generated fonts** (Caveat, Kalam): 16/16 lines. That number was optimistic, as flagged.
+
+**Real everyday handwriting** (page A of `tools/scanner-spike/handwritten/CHC-KON-Handschrift-Vorlagen-261218-v2.pdf`:
+pangram + an invoice with 7 % and 19 %). Written on purpose in everyday handwriting, phone photo, room light, notebook
+with lines. Scored on the cropped copies against what is actually written (README in that folder).
+
+Fields found exactly, with the pipeline setting (preprocessing, page mode 3) / with the best of 4 variants
+(raw or preprocessed × mode 3 or 6):
+
+| Field | Block letters | Cursive |
+|---|---|---|
+| Supplier „TEST Brennholz & Service Quast“ | ✗ / ✗ | ✗ / ✗ |
+| Customer „TEST Bäckerei Sonntag“ | ✗ / ✗ | ✗ / ✗ |
+| Number R-TEST-0469 | ✗ / ✗ („B-TEST- 0469“) | ✗ / ✗ („0469“ only) |
+| Date 02.12.2026 | ✗ / ✗ | ✗ / ✗ |
+| Service date 28.11.2026 | – (not written) | ✗ / ✗ |
+| Due date 16.12.2026 | ✗ / ✗ („[6-[2.20%“) | **✓** / ✓ |
+| Net 333,00 | ✗ / ✗ („333, Océ“) | ✗ / ✗ |
+| VAT 7 % 19,95 | ✗ / ✗ | ✗ / ✗ |
+| VAT 19 % 9,12 | ✗ / ✗ | ✗ / ✗ („9.12%“) |
+| Gross 362,07 | ✗ / ✗ | ✗ / ✗ („362, Ort“) |
+| Line amounts 285,00 / 48,00 | ✗ / ✗ | ✗ / ✗ |
+| **Total** | **0/10** | **1/11** |
+
+**Verdict: Tesseract does not read everyday handwriting.** That is expected: its models are trained on print. Neither
+preprocessing nor page mode changes it. The pangram lines are unreadable too, so it is not only a layout problem.
+
+**What the app can do with this:**
+
+1. **Detect it automatically.** Tesseract reports a confidence per word. Average confidence on these pages was 36 (block)
+   and 39 (cursive). Printed TEST pages scored 81–92, even dim or as phone photos (receipt photo 92, invoice photo 92,
+   dim invoice 81, font „handwriting“ 91). A threshold around 60 separates the two cleanly.
+2. **Below the threshold, no suggestions.** Show „Handschrift erkannt – automatisches Lesen ist in Entwicklung. Bitte
+   tragen Sie die Werte selbst ein.“ The photo and PDF are still kept. This is calm and honest, and it avoids wrong
+   suggestions (the parser would otherwise offer 16.12.2026, the due date, as the invoice date).
+3. **Real handwriting reading** needs a model trained on handwriting. Options to evaluate later, offline and licence
+   permitting: a TrOCR-style model via ONNX Runtime (MIT) at roughly 50–300 MB (too big for now), or a smaller
+   line-recognition model trained on German handwriting. Not part of this spike.
+
+**Page edges with background noise** (originals: the printed template is visible on a screen above the notebook):
+
+- **Block photo: ✓.** Cropped to the notebook; the screen is ignored.
+- **Cursive photo: ✗.** The bright screen touches the notebook and merges into one region, so the warp is distorted.
+
+Fix ideas for the scanner app: prefer regions that do not touch two image borders, split regions at strong straight
+edges, and keep the manual corner-drag screen as the fallback (planned anyway). Page B (lists) is still to come.
+
+### Handwriting v1 design (Claas, 18.12.2026, via M #24): assisted typing
+
+1. **Detection:** after OCR, mean word confidence < ~60 (page or the receipt area) → treat as handwriting.
+2. **Screen:** „Handschrift erkannt – automatisches Lesen ist in Entwicklung.“ The photo stays visible at the top
+   (zoomable). Below it is a short form: customer/supplier, date, number, amounts (net/VAT per rate/gross, as the
+   receipt editor has them). No pre-filled guesses.
+3. **Storage:** the scan is kept as the compressed PDF, as for printed pages. It counts against the scan quota
+   **only when saved**; a scan that is cancelled costs nothing (generosity rule).
+4. Printed pages above the threshold behave as before (suggestions, the user confirms).
+
+### Handwriting engines (research, M #24, 18.12.2026)
+
+**Recommendation: no handwriting engine in v1** (keep assisted typing as decided). No candidate is both licence-clean
+and good enough. The only realistic later path is a **PaddleOCR recognition model fine-tuned on German handwriting**
+(Apache 2.0, ~14 MB, phone-ready, fast). It needs training data we may use commercially, and that is a separate project.
+
+Licences were checked against the sources where reachable (Hugging Face model cards, PyPI metadata). The rest are
+from my knowledge and marked as such.
+
+| Candidate | Code licence | Weights / training data | Handwriting fit | Phone fit | First take |
+|---|---|---|---|---|---|
+| TrOCR small handwritten (Microsoft) | MIT (unilm) | fine-tuned on **IAM** (English; non-commercial research data). Model card names **no licence** (checked 18.12.) → blocker | English line images; German umlauts and ß not trained | ~60 M params, ONNX int8 ≈ 60–70 MB; needs line segmentation first | licence risk; would need German fine-tuning on own data |
+| PaddleOCR (PP-OCRv4/v5 rec) | Apache 2.0 | Apache 2.0 | trained mainly on print; some Chinese handwriting; no German cursive | ≈ 10–16 MB, made for phones (Paddle Lite / ONNX) | licence fine, accuracy on German handwriting doubtful; worth a measurement |
+| Kraken | Apache 2.0 | models on Zenodo/HTR-United with their own licences (CC0 / CC-BY / CC-BY-SA, some NC) | historical manuscripts (incl. German Kurrent), not modern everyday handwriting | Python/PyTorch, no phone runtime | not suitable as-is |
+| Calamari | **GPL-3.0** | – | – | – | **excluded (licence)** |
+| docTR (Mindee) | Apache 2.0 | Apache 2.0 | print | ONNX possible | no handwriting |
+| EasyOCR | Apache 2.0 | Apache 2.0 | print | heavy | no handwriting |
+| Google ML Kit Digital Ink | proprietary | – | online ink (stylus strokes), not photos | – | excluded |
+| Runtimes: ONNX Runtime (MIT), LiteRT/TFLite (Apache 2.0) | | | | ≈ 3–8 MB per ABI | both fine |
+
+**Measured on Claas's page A** (cropped photos, everyday handwriting). A field counts if its value is in the text
+exactly; amounts count if the digits and decimal places are right. Same fields as the Tesseract table above:
+
+| Engine | Block letters | Cursive | Speed (desktop CPU, page) | Size | Notes |
+|---|---|---|---|---|---|
+| Tesseract 5 (tessdata_fast) | 0/10 | 1/11 | 0.3 s | 2.7 MB + 3 MB lib | baseline (above) |
+| TrOCR small handwritten (ONNX int8), own line splitting | 2/10 (number, due date) | 1/11 (due date) | 3–4 s | 64 MB (encoder 23 + decoder 41) | **invents fluent English text** („Hemispherer“ for „Beispielort“, „Hallmark since a“): dangerous for suggestions |
+| PaddleOCR PP-OCRv3 (via RapidOCR, ONNX), print model ch+en | 1/10 (due date) | 2/11 (due date, net 333.00) | 0.5–0.7 s | 13.7 MB (det 2.4 + rec 10.7 + cls 0.6) | finds every text line reliably; letters wrong but „close“ (2-TEST-0461, 02.12.2020, 36202) |
+
+What this shows:
+
+1. **None of them reads everyday German handwriting.** The best result is 2 of 10–11 fields, and the due date is the
+   only field all of them get (it stands alone on its own line).
+2. **TrOCR is the worst fit despite being a „handwriting“ model.** It was trained on English (IAM), knows no ä/ö/ü/ß,
+   and makes up plausible English words instead of failing visibly. Its weights also carry a licence problem:
+   - The Microsoft model card names no licence.
+   - The weights were fine-tuned on IAM, which is non-commercial research data (from knowledge).
+   - The ONNX conversion (Xenova) is tagged MIT, but that cannot license the underlying weights.
+   → **Excluded.**
+3. **PaddleOCR is the best basis.** Its line detection works on handwriting, its errors are near-misses, and it is
+   small and fast enough for phones. Licence: Apache 2.0 for code and models (PyPI metadata of RapidOCR: Apache-2.0;
+   PaddleOCR repo, from knowledge).
+   - A **Latin/German recognition model fine-tuned on handwriting** would likely lift the hit rate substantially;
+     that is my judgement, not measured.
+   - It needs **training data we may use commercially**: our own TEST handwriting from many writers (hundreds of
+     lines), plus permissive datasets, if any exist for German. IAM is NC, so it is excluded.
+   - It also needs a GPU for training: a few hours per run.
+4. **Kraken** was not measured. Its public models are for historical manuscripts, with mixed licences (some NC), and
+   it has no phone runtime.
+
+**Later, when worth it:** collect handwritten TEST lines from 10–20 writers (Claas's pages are the first). Then
+fine-tune PP-OCR rec (Latin character set) and re-run this table. Ship only if it clearly beats assisted typing, and
+keep the confidence gate so low-confidence results never become suggestions.
+
+Test bench (not shipped):
+- TrOCR: `tools/scanner-spike/trocr_lines.py`.
+- PaddleOCR: `pip install rapidocr_onnxruntime`, then `RapidOCR()(image)`.
+
+**Network:** the model hosts were added to the „rechnungs-app“ environment with Claas's approval: huggingface.co
+(+ cdn-lfs.hf.co, cas-bridge.xethub.hf.co, us.aws.cdn.hf.co), paddleocr.bj.bcebos.com, zenodo.org, download.pytorch.org.
 
 ## 4. Speed
 
@@ -148,7 +262,8 @@ A 10-page scan ≈ 0.3–0.4 MB. Colour would be ≈ 2–3× larger; offer greys
 
 1. Real-device run: OCR speed, memory, APK size, camera in poor light (needs a phone; no emulator here).
 2. ~~Decide pin vs vendored~~ → vendored AAR agreed (M #19); SHA-256 above.
-3. Handwritten TEST samples from Claas for an honest handwriting number.
+3. Handwriting: page A measured (0/10 block, 1/11 cursive, see above); page B still to come. Add the confidence
+   threshold (~60) to the scanner design.
 4. OCR normalisation step (letters ↔ digits in amounts, dates, IBANs).
 5. Hand-over format from the scanner app to Rechnungen/Belege (Z's data-sharing design doc).
 

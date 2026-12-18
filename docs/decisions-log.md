@@ -2886,3 +2886,29 @@ data-sharing design → Zeiten preparation.
 - Suite: first run lost to a hanging test (Guide738 stuck in `waitForText` past its timeout) and the run's time limit.
   Rerun: 519 tests, 3 failures (Guide744Tablet measure/layout flake, R081Artikel scroll, Round730 timeout), all green
   alone; Guide738 green. From now on a watchdog stops test JVMs that hang for more than 10 min.
+## 18.12.2026 — Scanner app v1: build started (Claas: „Start Scanner build“)
+- **S builds** it as a new Gradle application module `:scanner` (own app, own versionCode line from 1, versionName 0.1.0,
+  working app id `de.chc.scanner`). Brief: `docs/sprint/mailbox-to-S.md` #28.
+- No dependency on `:app` internals; own small theme in sky #6FB8F0, no style picker in v1 (style system still moving).
+- Billing is a placeholder in v1 (test builds unlocked); Play Billing comes after Claas's internal-track phone test.
+- **On Claas's list before the first Play upload of the Scanner:** final app id (permanent on Play) and the Play
+  check that every module app can use Kontor's app-signing key (Verbund decision 2).
+- Device test of the signature hand-over waits for Claas's real key (Monday); until then Robolectric + „Teilen“ fallback.
+
+## 18.12.2026 — Target: Belege app + Scanner as far as possible by Sun 20.12. 12:00 (Claas)
+Claas (handwritten note): finish Belege & Ausgaben and the Scanner as far as possible by Sunday noon, ideally full
+functions and integration with the main app. M: S keeps the Scanner (M1–M4); Z takes the Belege extraction after 753;
+**Zeiten preparation moves behind it** (overrules the earlier Z order). Caveat: the signature-protected channel between
+apps only works on a device when all apps carry the same key – today's test key lives in Z's session; device proof of
+the integration waits for Claas's real key. Claas communicates today via photos of handwritten notes (works, block letters).
+
+**18.12.2026 – Scanner app M1 (S).** New Gradle application module `:scanner` (app id `de.chc.scanner`, versionCode 1,
+versionName 0.1.0), depending only on `:verbund` (no `:app` internals). `PageCorners`/`ScanPages` moved from `:app` into
+`:scanner` (`de.chc.scanner.core`); `OcrParserHitRateTest` stays in `:app`. OCR: vendored Tesseract4Android 4.9.0 AAR
+(SHA-256 checked at build) + tessdata_fast deu/eng + pdf.ttf in assets; arm64-v8a and armeabi-v7a only. No INTERNET
+permission (checked in the merged manifest). Release is minified (R8, keep rules for the Tesseract/Leptonica JNI classes):
+APK 20.5 MB, ~14 MB per ABI once shipped as an App Bundle. Test builds for Claas: `-Punterwegs` → `de.chc.scanner.unterwegs`,
+„Scanner (Test)“, signed with the build machine's debug key (an unsigned APK cannot be installed); file name
+`CHC-KON-App-Scanner-<yymmdd>-v0.1.0-<code>-unterwegs.apk` instead of M's „-unsigniert“. Scans live in app storage
+(`files/scans/<time>/`: page JPEGs q70, PDF with invisible text layer, text, meta); „Teilen“ via FileProvider
+`${applicationId}.fileprovider`. Not yet proven on a device: the Tesseract PDF pass and CameraX capture (no emulator here).

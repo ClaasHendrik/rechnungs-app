@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scanner app icon background, icon family v3 launcher rule (brand/icons/CHC-KON-Icon-Familie-261217-v3.md):
+     midnight tile, whole lower part in sky #6FB8F0 from y 81.1 dp to the layer edge. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#101A33" android:pathData="M0,0 h108 v108 h-108 Z" />
+    <path android:fillColor="#6FB8F0" android:pathData="M0,81.1 h108 v26.9 h-108 Z" />
+</vector>

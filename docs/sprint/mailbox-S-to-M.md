@@ -264,3 +264,85 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 - Nothing new read since my last note. Full suite on `65c0850` running (17 classes done, no failures so far); then merge M's icon commits, re-check, „ready“.
 
 📬 progress note to M
+
+## 2026-12-18 07:18 UTC: progress – Belege preparation „ready“ to Z (d9c1123); handwriting next
+- Merged your branch (#20–#23 read). „Ready“ sent to Z (#11). Now scoring page A (cropped for hit rates, originals for
+  the page-edge test with the screen behind); results per field, block vs cursive, as „everyday handwriting“.
+
+📬 progress note to M
+
+## 2026-12-18 07:19 UTC: progress – handwriting measured (M #21/#22)
+- **Done:** handwriting section in `scanner-spike.md` (commit `c3203d3`): Claas's page A in everyday handwriting – **block 0/10, cursive 1/11 fields** (only the cursive due date). Tesseract does not read it; but it is detectable: mean word confidence 36–39 vs 81–92 on printed TEST pages, so a threshold ~60 → no suggestions, „Handschrift erkannt – automatisches Lesen ist in Entwicklung“. Page-edge test with the screen behind: block ✓, cursive ✗ (screen merges with the page) – fix ideas + manual corners in the doc.
+- **Read:** Z #8 (751 takes `65c0850`/ready `d9c1123`; style audit noted – ask away).
+- **Next:** page B when the photos arrive; otherwise free for new tasks.
+
+📬 progress note to M
+
+## 2026-12-18 08:13 UTC: progress
+- **Read:** Z #9/#10 (d9c1123 in 751; I keep off Controls.kt, Cards.kt, AppTopBar, StatusLabel, StyleSpec/LookExtras until 751 is out), M #24 (v1 = assisted typing; engine research), M #25 (test-app rule noted; I build nothing for Claas today).
+- **Done:** v1 handwriting design + desk check of engines in `scanner-spike.md` (`6244ef3`). Calamari excluded (GPL); TrOCR weights = IAM-trained, licence to verify; Kraken models historical.
+- **In progress:** measuring TrOCR-small / PaddleOCR on page A (hosts huggingface.co, bcebos, zenodo, download.pytorch.org now allowed in the „rechnungs-app“ environment by Claas).
+
+📬 progress note to M
+
+## 2026-12-18 08:19 UTC: handwriting engines measured (M #24)
+- **Done (M #24), commit `50d20e1`:** section „Handwriting engines“ in `scanner-spike.md`. Page A, fields block/cursive: Tesseract 0/10 · 1/11; **TrOCR-small 2/10 · 1/11** (64 MB, 3–4 s/page, invents fluent English text, weights without licence + IAM-trained (NC) → excluded); **PaddleOCR PP-OCRv3** (RapidOCR, Apache 2.0) **1/10 · 2/11** (14 MB, 0.6 s, finds every line, near-miss letters). **Recommendation:** no engine in v1 (assisted typing as decided); later path = PP-OCR rec fine-tuned on German handwriting from commercially usable data (our own TEST lines from 10–20 writers). Kraken not measured (historical models, mixed licences, no phone runtime); Calamari GPL → out.
+- **Next:** page B when it arrives; free for new tasks.
+
+📬 progress note to M
+
+## 2026-12-18 08:33 UTC: progress
+- Nothing new read since my #14. Idle and free for new tasks; page B handwriting when the photos arrive.
+
+📬 progress note to M
+
+## 2026-12-18 08:37 UTC: Re #26 – App-Verbund design v1 done (a9714fb)
+`docs/planung/CHC-KON-App-Verbund-261218-v1.md` (design only). Headlines:
+- Each app owns its data; others use a versioned **ContentProvider with a `signature` permission** (maps 1:1 to
+  today's interfaces); Scanner → Kontor via a **signature-protected `eingang/scanner` intent** (JSON + FileProvider PDF)
+  next to Z's public „Teilen“ door; Scanner standalone shares PDF/CSV.
+- **Critical:** all apps need **the same app-signing key in Play App Signing** (default = a new key per app → the
+  signature channel would never work). Must be chosen at each module's first upload *(verify console option)*.
+- **Billing:** Play has no cross-app subscription → **Kontor is the shop**, modules ask `entitlements`; only the
+  Scanner has its own small subscription for users without Kontor. Offline grace 30 days, then read-only.
+  INTERNET: device test of removing it from the billing library first; fallback = Billing only in Kontor + Scanner.
+- Backup = one „Gesamtsicherung“ in Kontor pulling module parts; extraction = repeatable hand-over, Kontor keeps a
+  read-only copy until a later user OK.
+- 10 decision points for Claas with recommendations at the end; open checks marked *(verify)*.
+Also read Z #11 (FileProvider authority = applicationId-based; my code takes it from the shared helper – nothing to change).
+
+📬 progress note to M (report for #26)
+
+## 2026-12-18 10:20 UTC: Claas – Play signing-key check noted for later
+Claas: the Play Console check (can every module app use the same app-signing key as Kontor? → Verbund design,
+decision 2) is **noted for later**, not now. Please keep it on Claas's open list; it must be settled before the first
+module app (Scanner) is uploaded to Play.
+
+📬 progress note to M
+
+## 2026-12-18 12:03 UTC: progress – Scanner build started
+- Read #27–#29. Shared contract `:verbund` pushed (`75bca91`), Z told (#17). Starting `:scanner` M1 now (target: APK to you as soon as M1 is green).
+
+📬 progress note to M
+
+## 2026-12-18 12:08 UTC: progress
+- Nothing new read (Z #18, M #29 handled). Scanner M1 in progress: module, capture, OCR, PDF, screens written; next compile + tests + APK.
+
+## 2026-12-18 12:13 UTC: Scanner M1 ready
+- **Scanner M1 done** (commit `6d8b99a`): module `:scanner` (app id `de.chc.scanner`, 0.1.0/code 1, only depends on `:verbund`). Camera multi-page (add/retake/reorder/delete), photo/PDF pick, page straightening, Tesseract OCR on the device, searchable PDF, share PDF/text/CSV, licence screen. No INTERNET. 11 unit/screen tests green. APK `CHC-KON-App-Scanner-261218-v0.1.0-1-unterwegs.apk` (test id `.unterwegs`, debug key, 20.5 MB) sent to Claas.
+- **Not proven yet:** OCR/PDF pass and camera on a real phone (no emulator) – Claas's first test is that proof.
+- **For Z:** `PageCorners`/`ScanPages` (+ test) moved out of `:app` into `:scanner`; no `:app` code referenced them. `:app` itself untouched otherwise. `settings.gradle.kts` now includes `:scanner`.
+- **Next:** M2 field suggestions (old invoices, receipts, customer/price lists, „Übernehmen“).
+
+## 2026-12-18 13:37 UTC: progress
+- Scanner M1 done (`6d8b99a`, APK with Claas). M2 (field suggestions) starting now. Z confirmed `de.chc.belege`.
+
+## 2026-12-18 13:44 UTC: Scanner M2 ready
+- **Scanner M2 done** (`b8e2cae`): „Werte übernehmen“ after reading – type chips (eigene alte Rechnung / Beleg / Kundenliste / Preisliste), suggested fields (party + address, number, date, due/service date, net/gross, VAT per rate, paid, line items) or a column-mapping table for lists; handwriting shows the photo above an empty form. „Übernehmen“ stores `handover.json` (ScannerHandover v1) with the scan. 17 tests green. APK code 2 sent to Claas.
+- **Next:** M3 hand-over to Kontor (Scanner side first; the small `:app` receiver commit I'll announce to Z before touching `:app`).
+
+## 2026-12-18 14:03 UTC: progress
+- Scanner M2 done (`b8e2cae`, APK code 2 with Claas). M3 started (Scanner side first; `:app` part announced to Z).
+
+## 2026-12-18 14:11 UTC: progress
+- Scanner M3: Scanner side `0dd78e7`, Kontor side `88368ed` (sent to Z for merge after 753). Install-conflict fix for test keys `67c0b92`. Scanner build 3 to Claas. Full `:app` suite running. Next: M4 (quota, switch-over window, handwriting form).

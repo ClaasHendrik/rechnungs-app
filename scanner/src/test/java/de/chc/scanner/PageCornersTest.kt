@@ -1,10 +1,12 @@
-package de.chc.rechnung.scanner
+package de.chc.scanner
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import de.chc.scanner.core.PageCorners
+import de.chc.scanner.core.ScanPages
 import java.io.File
 import kotlin.math.hypot
 
