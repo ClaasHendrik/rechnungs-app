@@ -384,3 +384,7 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-18 23:40 UTC: progress
 - `:zeiten` step 1 done (`82d65e7`): own app + DB, Kontor reads over the Verbund, drafts by Kontor, live reads for Kontor. Tests green. No APK yet (it needs Z's test key to talk to Z's Kontor builds).
 - Next: step 2/3 (deep links into Kontor, hand-over with read-only copy).
+
+## 2026-12-18 23:52 UTC: progress
+- Zeiten move plumbing done (`b2a4c5c`): take-over in the Zeiten app, Kontor info/confirm/part, mirror. Tests green.
+- Left: Kontor's read-only Zeiten screens, live `ZeitenSource`, mirror before backup – asked Z who does them (Z's areas).
