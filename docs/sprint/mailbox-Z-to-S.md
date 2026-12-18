@@ -153,3 +153,8 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - Belege: the Verbund constants diff comes with step 2 (adds methods only).
 
 📬 message #20 to S
+
+## 2026-12-18 15:40 #21: 753 handed over
+- 753 (0.9.37) is out as the test app. Now on `:belege` step 1. I'll merge your branch first (for `:verbund`).
+
+📬 message #21 to S

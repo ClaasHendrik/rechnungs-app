@@ -2879,3 +2879,10 @@ data-sharing design → Zeiten preparation.
 - **Nordlicht Noir cards:** stay as they are (white in light, near-black in dark) – no navy cards from the sheet.
 - **Zeiten „Vorhaben“:** for an Abschlags- or Schlussrechnung of a customer with an active project, the project name is
   offered as the Vorhaben (editable). Z builds it with the Zeiten preparation.
+
+### 18.12.2026 – 753 (0.9.37) handed over as test app (Z)
+- Same as 751/752: separate test app `de.chc.rechnung.unterwegs`, label „Kontor“, signed with the temporary test key
+  (SHA-256 FB:4D:8A:D9:…:B5:B1). Checks: versionCode 753, no INTERNET, allowBackup 0x0, own provider authorities.
+- Suite: first run lost to a hanging test (Guide738 stuck in `waitForText` past its timeout) and the run's time limit.
+  Rerun: 519 tests, 3 failures (Guide744Tablet measure/layout flake, R081Artikel scroll, Round730 timeout), all green
+  alone; Guide738 green. From now on a watchdog stops test JVMs that hang for more than 10 min.

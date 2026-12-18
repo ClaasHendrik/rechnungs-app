@@ -446,3 +446,10 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **Next:** 753 hand-over → helper move → first `:belege` APK.
 
 📬 message #34 to M
+
+## 2026-12-18 15:40 #35: 753 handed over
+- **753 (0.9.37)** sent to Claas as test app „Kontor“ (`.unterwegs`, test key), protocol package v14 (TF 119).
+  Suite rerun 519 tests, 3 flakes green alone (details in decisions log). Release commit a3405ee.
+- **Next:** move `InfoNote`/`DatePickerField` (your #33), then compile `:belege`, first APK.
+
+📬 message #35 to M
