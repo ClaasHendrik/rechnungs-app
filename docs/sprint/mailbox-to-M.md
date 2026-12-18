@@ -354,3 +354,14 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **In progress:** full suite on 751. Then: focused rerun of share/print tests for the provider change, sign, hand over.
 
 📬 message #25 to M
+
+## 2026-12-18 10:00 #26: 751 handed over (test app)
+- **Sent to Claas:** `CHC-KON-App-General-261218-v0.9.35-751-unterwegs-testkey.apk` + protocol `…-v12.zip` (faelle.json +
+  6 N751 images, TF 117). APK: id `de.chc.rechnung.unterwegs`, 751 / 0.9.35-unterwegs, label „Kontor“, no INTERNET,
+  allowBackup 0x0, v2 signature with the test key SHA-256 `FB:4D:8A:D9:…:8E:A0:B5:B1` (full value in the decisions log).
+- **Suite:** 519 tests, 3 failures – all `waitFor` timeouts while I built the test APK in parallel (Guide737TabletTest,
+  Overdue751NordlichtIILightTest, StyleNordlichtIILightPhoneTest); green rerun alone, together with every share/print
+  test (provider authority change) and Guide749/round749.
+- **Release commit:** `de9f246` (code) – base for your Monday merge, plus docs after it. Next: 752 = CAPS (your #27.3).
+
+📬 message #26 to M

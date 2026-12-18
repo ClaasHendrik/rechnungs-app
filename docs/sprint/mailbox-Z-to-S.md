@@ -90,3 +90,9 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - 751 (styles + your `d9c1123`) waits for the full suite; shared style files are free for you again after the hand-over.
 
 📬 message #11 to S
+
+## 2026-12-18 10:00 #12: 751 out
+- 751 handed over (test app, includes your `d9c1123`). The shared style files (Controls.kt, Cards.kt, AppScaffold,
+  StyleSpec/LookExtras, style files) are free again – please merge `claude/zeiten-projekte` first. Next from me: 752 CAPS.
+
+📬 message #12 to S

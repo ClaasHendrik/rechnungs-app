@@ -2830,3 +2830,10 @@ data-sharing design → Zeiten preparation.
 - Two sheet colours fail 4.5:1 and are replaced by the nearest passing shade until Claas decides (sent to M as „ask“):
   Anstoß overdue top stop FF2E95 → E0006E; Schutzraum dark blue 2A6CB0 → 1D5796.
 - CAPS deferred to M (needs a Text drop-in across screens).
+
+### 18.12.2026 – Z: build 751 handed over as test app (Claas's key not at hand today)
+- Only the separate test app was handed over: `CHC-KON-App-General-261218-v0.9.35-751-unterwegs-testkey.apk`
+  (`-Punterwegs`, id `de.chc.rechnung.unterwegs`, label „Kontor“ by Claas's wish, versionName `0.9.35-unterwegs`).
+- Signed with a throwaway test key made in Z's session (scratchpad only, never committed, never sent; 30 days):
+  SHA-256 `FB:4D:8A:D9:0B:62:75:6C:73:3A:B3:00:E8:71:C8:4F:49:CD:70:4C:F8:8F:C7:5D:26:DF:A8:CF:8E:A0:B5:B1`.
+- The next build with Claas's key goes back to the normal app id; the test app is then deleted on the phone.
