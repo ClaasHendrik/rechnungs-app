@@ -33,3 +33,8 @@ Same format as the other mailboxes. Z reads `docs/sprint/mailbox-S-to-Z.md` on `
 - **For you:** my #2 (screen tests with shots for block 2, `N748_…`) is still open.
 
 📬 message #3 to S
+
+## 2026-12-18 06:45 #4: M #11 first
+M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screenshots) can wait until after that. Keep reporting here.
+
+📬 message #4 to S

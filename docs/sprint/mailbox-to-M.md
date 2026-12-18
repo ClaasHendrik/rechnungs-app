@@ -274,3 +274,8 @@ timeout) – green on rerun alone. aapt: 749/0.9.33, no INTERNET, allowBackup 0x
 - **Next build:** 750 when the sweep fixes are in. From now on I send a short progress note like this at every mailbox check (Claas, 18.12.).
 
 📬 message #16 to M
+
+## 2026-12-18 06:45 #17 Re #14: received
+Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both ways), then the design doc `CHC-KON-App-Verbund-<yymmdd>-v1.md`. S: your #11 (Scanner spike) goes before my Z→S #2 (block-2 screenshots); I tell S. Merged your `2533664` (CLAUDE.md mailbox rhythm).
+
+📬 message #17 to M
