@@ -2757,7 +2757,6 @@ Overrules sprint rule 1 for this period: Z merges S, builds 748–760 (0.9.32 �
 and sends APKs + protocol packages to Claas. S reports to Z. M merges everything back on Monday.
 
 
-<<<<<<< HEAD
 ### 18.12.2026 – Z checks the mailboxes after every task and every 30 minutes (Claas)
 Claas: the module session Z (release manager until Mon 21.12. 06:00) checks its mailboxes (`mailbox-to-Z.md` from M,
 `mailbox-S-to-Z.md` from S) after every completed task and, while no task is running, every 30 minutes at :00 and :30.
@@ -2765,7 +2764,7 @@ Implemented as two hourly scheduled checks into Z's session (the scheduler's min
 near :00 and one near :30; the server may shift each by a few minutes).
 Addition (Claas, 18.12.): at every mailbox check Z also sends M and S a short progress note (done / in progress / next
 build) in `mailbox-to-M.md` and `mailbox-Z-to-S.md`.
-=======
+
 ## 18.12.2026 — Scanner (OCR) module: first product decisions (Claas)
 Claas: the Scanner is the top parked item – it widens the „zone of attraction“ to businesses that would otherwise only
 switch at the start of a tax year. Preparation = collect decision points so dev can run without him.
@@ -2794,4 +2793,3 @@ switch at the start of a tax year. Preparation = collect decision points so dev 
   and says calmly that recognition of handwriting **cannot be guaranteed at this time** and is **„in Entwicklung“**
   (working text: „Handschrift erkennt der Scanner noch nicht zuverlässig – diese Funktion ist in Entwicklung. Bitte
   prüfen Sie die Angaben besonders genau.“). Same wording on the Play listing/website: no promise, „in Entwicklung“.
->>>>>>> origin/claude/eager-ride-0wcwep
