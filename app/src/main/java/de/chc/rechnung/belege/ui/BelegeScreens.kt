@@ -120,7 +120,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
                                     Text("${e.date.format(dFmt)} · ${e.categoryEnum.label} · ${e.paidWithEnum.label}" + if (e.fileName == null) " · ohne Foto" else "",
                                         style = MaterialTheme.typography.bodySmall)
                                 }
-                                Text(eur.format(e.gross), fontWeight = FontWeight.Bold)
+                                Text(eur.format(e.gross), style = de.chc.rechnung.ui.theme.figures(androidx.compose.material3.LocalTextStyle.current), fontWeight = FontWeight.Bold)
                             }
                         }
                     }

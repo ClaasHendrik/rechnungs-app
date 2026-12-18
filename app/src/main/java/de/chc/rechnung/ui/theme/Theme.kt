@@ -152,6 +152,26 @@ val Hyperlegible = FontFamily(
     Font(R.font.atkinson_bold, FontWeight.Bold)
 )
 
+/** 756 (A8): figure fonts. One weight each; every weight maps to it, so a bold amount is never synthesised. */
+private fun singleWeight(res: Int) = FontFamily(listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold).map { Font(res, it) })
+val RobotoMonoFigures = singleWeight(R.font.roboto_mono_medium)
+val ShareTechMonoFigures = singleWeight(R.font.share_tech_mono_regular)
+val TekoFigures = singleWeight(R.font.teko_medium)
+val NunitoExtraBoldFigures = singleWeight(R.font.nunito_extrabold)
+
+/**
+ * 756 (A8): [base] for an amount or key figure – in the style's figures font when it has one and the text is big enough;
+ * unchanged with „Besonders gut lesbar“ (Atkinson for all text, spec rule 5).
+ */
+@Composable
+fun figures(base: TextStyle): TextStyle {
+    val spec = LocalStyleSpec.current
+    val f = spec.figuresFont ?: return base
+    if (MaterialTheme.typography.bodyLarge.fontFamily == Hyperlegible) return base
+    if (spec.figuresMinSp > 0f && (!base.fontSize.isSp || base.fontSize.value < spec.figuresMinSp)) return base
+    return base.copy(fontFamily = f)
+}
+
 /** Setting key and values for Optionen → App → Schrift. */
 object FontChoice {
     const val KEY = "font"

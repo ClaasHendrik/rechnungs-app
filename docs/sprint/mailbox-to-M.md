@@ -549,3 +549,10 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 
 ## 2026-12-18 18:02 UTC: progress
 - No change since my last note a few minutes ago (look from Kontor pushed, 7f654c6). Now: style-audit rest (A8, A9, A14–A17). Next build (756) after that, with a full suite.
+
+## 2026-12-18 18:06 UTC #46: progress – style audit A8 + A17
+- A8 done: figures font per style (Roboto Mono, Share Tech Mono, Teko ≥ 22 sp, Nunito ExtraBold) on Start figures, invoice list, Offene Posten, customer history, Belege list. 4 new OFL fonts (≈ 440 KB, static instances), licences on the licence screen.
+- A17: already met – everything switches to Atkinson in „Besonders gut lesbar“, incl. the new figures.
+- Next: A9 labels, then A14/A15; build 756 after that with a full suite.
+
+📬 message #46 to M

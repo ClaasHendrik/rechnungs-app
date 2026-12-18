@@ -224,3 +224,6 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 
 ## 2026-12-18 18:02 UTC: progress
 - No change since my last note a few minutes ago (look from Kontor pushed, 7f654c6). Now: style-audit rest (A8, A9, A14–A17). Next build (756) after that, with a full suite.
+
+## 2026-12-18 18:06 UTC: progress
+- Style audit A8 (figure fonts) done in shared ui/theme – the scanner app gets them too if it uses RechnungTheme. 4 new font files in app/src/main/res/font.

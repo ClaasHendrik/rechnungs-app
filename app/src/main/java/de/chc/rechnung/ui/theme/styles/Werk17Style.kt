@@ -114,6 +114,6 @@ val WERK_17 = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(2.dp), chipShape = RoundedCornerShape(2.dp), cardShape = RoundedCornerShape(4.dp),
         inputShape = RoundedCornerShape(2.dp), fabShape = RoundedCornerShape(6.dp), outline = 2.dp, shadowOffset = 3.dp,
-        buttonFont = SairaHeading, buttonLetterSpacing = 1.3.sp, bodyFont = SairaCondensedText, chipFont = SairaHeading, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(2.dp), headingCaps = true, filledOverdue = true, rivets = true
+        buttonFont = SairaHeading, buttonLetterSpacing = 1.3.sp, bodyFont = SairaCondensedText, figuresFont = de.chc.rechnung.ui.theme.ShareTechMonoFigures, chipFont = SairaHeading, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(2.dp), headingCaps = true, filledOverdue = true, rivets = true
     )
 )

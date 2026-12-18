@@ -150,7 +150,8 @@ sample walk – one shot differed only by scroll position):
   already draws small capitals. Schutzraum chips are CAPS on the sheet but outside the four styles M approved → ask.
 - Card outline of its own (`cardOutline`): Neon 6A2BC2 / 18E0FF, Werk 17 B07F00 / E5A910 (contrast test ≥ 3:1 on the
   page); Drive-In `cardShadowOffset` 4 dp.
-- Still open: A7 headings, A8 figures, A9 labels, A10 badges, A14, A15, A16, A17 and Noir ivory bar / navy cards.
+- 756: **A8 done** – `figuresFont` (Drive-In Roboto Mono, Schutzraum / Werk 17 Share Tech Mono, Anstoß Teko from 22 sp, Klare Linie Nunito ExtraBold) via `figures(style)` on Start-page figures, invoice list, Offene Posten, customer history, Belege list. Fonts OFL, one static weight each (≈ 440 KB), licences in the app. **A17 done** – checked: chips, buttons, headings, body and the new figures all switch to Atkinson.
+- Still open: A7 headings, A9 labels, A10 badges, A14, A15, A16 and Noir ivory bar / navy cards (cards stay, Claas 18.12.).
 
 ## C. Order of work (751)
 

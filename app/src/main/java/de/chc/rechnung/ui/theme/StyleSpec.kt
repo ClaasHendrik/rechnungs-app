@@ -45,6 +45,12 @@ data class StyleSpec(
     val buttonLetterSpacing: TextUnit = TextUnit.Unspecified,
     /** Size factor for [buttonFont], e.g. small capitals that read smaller than the body font. */
     val buttonFontScale: Float = 1f,
+    /**
+     * 756 (A8): amounts and key figures in their own font (see [de.chc.rechnung.ui.theme.figures]); null = body font.
+     * Only from [figuresMinSp] up (Anstoß: Teko is too narrow for small amounts). „Besonders gut lesbar“ wins.
+     */
+    val figuresFont: FontFamily? = null,
+    val figuresMinSp: Float = 0f,
     /** Body, label and small-title text; null = DM Sans. „Besonders gut lesbar“ always wins (Atkinson). */
     val bodyFont: FontFamily? = null,
     /** Overdue / negative highlights filled in errorContainer (cards, „Überfällig“ badges) instead of a tint. */

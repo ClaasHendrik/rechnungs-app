@@ -105,6 +105,6 @@ val KLARE_LINIE = AppStyle(
     // 747: full style-sheet look (Claas 17.12.2026): one even ink line around buttons, cards, chips and fields.
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(8.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(6.dp),
-        inputShape = RoundedCornerShape(6.dp), outline = 2.dp, buttonFont = FredokaHeading, bodyFont = NunitoBody, chipFont = FredokaHeading, badgeShape = StyleShapes.pill, filledOverdue = true
+        inputShape = RoundedCornerShape(6.dp), outline = 2.dp, buttonFont = FredokaHeading, bodyFont = NunitoBody, figuresFont = de.chc.rechnung.ui.theme.NunitoExtraBoldFigures, chipFont = FredokaHeading, badgeShape = StyleShapes.pill, filledOverdue = true
     )
 )
