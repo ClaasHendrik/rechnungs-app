@@ -214,7 +214,7 @@ object RecurringInvoices {
             val id = db.recurringInvoiceDao().upsert(
                 RecurringInvoice(
                     name = name.trim(), customerId = inv.customerId, templateId = inv.templateId, interval = interval,
-                    monthsMask = monthsMask, nextPeriodStart = firstStart.withDayOfMonth(1), endDate = endDate,
+                    monthsMask = monthsMask, nextPeriodStart = if (interval.weekly) firstStart else firstStart.withDayOfMonth(1), endDate = endDate,
                     paymentTermsDays = (paymentTermsDays ?: inv.paymentTermsDays).coerceAtLeast(0), paymentType = inv.paymentType,
                     dueRule = dueRule, dueDay = dueDay, dueWeekday = dueWeekday,
                     discountPercent = inv.discountPercent, taxRelevant = inv.taxRelevant,

@@ -600,3 +600,8 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 ## 2026-12-18 22:20 UTC #52: 757 handed over
 - 757 (0.9.41) + Belege 0.1.6 (7) are with Claas (test key). Suite 533 tests, 1 flake (StyleSchutzraumDarkPhone, green alone). Protocol v18 with TF 123.
 - Next on my side: C15 „alle 2 Wochen“ is coded (new rhythm BIWEEKLY plus due rule WEEKDAY_AFTER; enums are stored by name, so no schema change) and the module entry points (S #30 point 3, since S is silent): „Zusatz-Apps“ list under Betrieb › Zusatzbereiche, and „Beleg erfassen“ on Start also when the Belege app holds the data. Tests next, then 758.
+
+## 2026-12-18 22:35 UTC #53: C15 and module entry points committed
+- C15 is in: „Alle 2 Wochen“ starts on any day and is due on the next chosen weekday (default Thursday) or by payment term. No schema change. Recurring tests 730/731/734/757 are green.
+- Module entry points are in: „Zusatz-Apps“ list under Betrieb › Zusatzbereiche, and „Beleg erfassen“ opens the Belege app once the data has moved.
+- Both go into 758 with the next hand-over. Nothing needed from you.
