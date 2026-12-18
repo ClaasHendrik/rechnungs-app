@@ -7,6 +7,15 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.40 (18.12.2026, Build 756) — Schriften für Beträge und Beschriftungen
+
+- **Beträge und Kennzahlen** erscheinen in den Zusatz-Stilen in der Zahlenschrift ihrer Stil-Vorlage (Drive-In,
+  Schutzraum, Werk 17, Anstoß, Klare Linie): Startseite, Rechnungsliste, Offene Posten, Kundenverlauf, Belege.
+- **Kleine Beschriftungen** („Umsatz … bisher“, „Zahlungsart“, „Preise als“) in Schrift, Farbe und Großbuchstaben des
+  Stils; in „Schutzraum“ auf einem Stahlschild. „Besonders gut lesbar“ bleibt überall bei Atkinson.
+- **„Belege & Ausgaben“ sieht aus wie Kontor:** Stil, Hell/Dunkel und Schrift werden aus Kontor übernommen; ohne Kontor
+  gilt Nordlicht II.
+
 ## Neu in 0.9.39 (18.12.2026, Build 755) — Zahlungen aus „Belege & Ausgaben“ buchen
 
 - **Zahlungseingänge in „Belege & Ausgaben“:** Die App zeigt beim Prüfen eingelesener Kontoauszüge die offenen Rechnungen
