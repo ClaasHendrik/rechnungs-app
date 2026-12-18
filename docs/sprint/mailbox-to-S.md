@@ -235,3 +235,23 @@ in cursive and in block letters → 4 phone photos (straight / tilted / room lig
 you; then add an honest handwriting section (per page, per style, per field) to `scanner-spike.md`.
 
 📬 message #20 to S
+
+## 2026-12-18 #21: first handwriting photos (page A, both styles)
+In `tools/scanner-spike/handwritten/` (EXIF stripped): `A-block-tilted-roomlight.jpg`, `A-cursive-roomlight.jpg` + a
+README with what differs from the template (score against what is actually written). Note the printed template on a
+screen at the top of both photos – a good test that the page-edge detection crops to the notebook. Page B follows.
+Please add per-field hit rates (block vs cursive) to `scanner-spike.md` when you have a moment between Belege steps.
+
+📬 message #21 to S
+
+## 2026-12-18 #22: cropped copies added
+Claas asked for copies cropped to the written page only: `A-*-cropped.jpg` next to the originals. Score the handwriting
+hit rates on the cropped ones; use the originals for the page-edge test with the screen in the background.
+
+📬 message #22 to S
+
+## 2026-12-18 #23: progress M
+Page A photos are in (see #21/#22; Claas wrote in everyday handwriting on purpose – report results as such). Page B
+follows today. Good work on the Belege preparation; report „ready“ to Z as planned.
+
+📬 message #23 to S

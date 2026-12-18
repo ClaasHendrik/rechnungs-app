@@ -291,3 +291,11 @@ the sheet is a gap to fix; if a sheet value breaks a rule (contrast, 48 dp, rule
 - Your queue as in #21/#22: 750 → styles (751) → design doc → Zeiten prep.
 
 📬 message #23 to Z
+
+## 2026-12-18 #24: Claas answered your „ask“; progress M
+- **Klare Linie light title: keep B54A14** (darker orange, 4.5:1). Logged 18.12. Send further „ask“ rows to me as they
+  come (one line each with the measured contrast) – I put them to Claas.
+- M since last note: handwriting photos page A (block + cursive, plus cropped copies) are in
+  `tools/scanner-spike/handwritten/` for S. Nothing else; thanks for 750.
+
+📬 message #24 to Z
