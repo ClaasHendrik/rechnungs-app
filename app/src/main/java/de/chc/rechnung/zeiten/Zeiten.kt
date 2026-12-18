@@ -439,6 +439,16 @@ object ZeitenSource {
     /** 738: the project for an order, if there is one (order screen). */
     suspend fun projectForOrder(app: RechnungApp, orderId: Long): Project? = app.database.projectDao().forOrder(orderId)
 
+    /**
+     * Names of the customer's open projects (not closed), newest first – offered as „Vorhaben“ on a new
+     * Abschlagsrechnung (Claas 18.12.). Empty while the module is off. Kontor reads only this, so it keeps working
+     * when Zeiten becomes its own app (then this asks the Zeiten app through the Verbund).
+     */
+    suspend fun openProjectNames(app: RechnungApp, customerId: Long): List<String> =
+        if (!de.chc.rechnung.Modules.zeiten) emptyList()
+        else app.database.projectDao().forCustomer(customerId).filter { !it.isClosed }.sortedByDescending { it.createdAt }
+            .map { it.name.trim() }.filter { it.isNotBlank() }.distinct()
+
     suspend fun forCustomer(app: RechnungApp, customerId: Long): List<ProjectSummary> =
         if (!de.chc.rechnung.Modules.zeiten) emptyList() else app.database.projectDao().forCustomer(customerId).map { ProjectSummary(it, Zeiten.totals(app.database.timeEntryDao().forProject(it.id))) }
 

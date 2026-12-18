@@ -2982,3 +2982,8 @@ Claas: keep the darker grey plate (5A636C → 71767D) for small labels in Schutz
 
 ### 19.12.2026 – Hand-over 758 (0.9.42) (Z, release manager)
 Full suite 537 tests, 1 failure (StyleNordlichtIILightTablet timeout), green when rerun alone (known flake). Test key (SHA-256 fb4d8ad9…b5b1), `-Punterwegs -PverbundTag=TEST`, label „Kontor“, no INTERNET, allowBackup off. Belege stays at 0.1.6 (no shared file changed). Contents: C15 „alle 2 Wochen“, module entry points (Zusatz-Apps). Test protocol v19 with TF 124.
+### 19.12.2026 – „Vorhaben“ from Zeiten projects (Z, per M #40; Claas 18.12.)
+- On a new Abschlagsrechnung (no open Vorhaben picked), the customer's open Zeiten projects show under the Vorhaben field as one-tap suggestions („Aus Ihren Projekten:“, at most three, newest first). A tap fills the field, which stays editable. Nothing is filled in silently.
+- Closed projects, names already used by an open Vorhaben, and the name already in the field are not offered. Nothing appears while the Zeiten module is off.
+- Schlussrechnungen are unchanged: they pick the Vorhaben of their Abschlagsrechnungen.
+- Kontor reads only `ZeitenSource.openProjectNames(app, customerId)`. When Zeiten becomes its own app, S answers that one call through the Verbund and the invoice side stays as it is.

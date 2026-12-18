@@ -1181,6 +1181,7 @@ private fun IntroTextField(value: String?, defaultText: String, editable: Boolea
 }
 
 /** 732: invoice kind (Rechnung / Abschlagsrechnung / Schlussrechnung) and the job it belongs to. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun AdvanceSection(
     customerId: Long?, ownId: Long, editable: Boolean, kind: de.chc.rechnung.data.InvoiceKind, groupId: Long?, label: String, partialNo: Int?,
@@ -1192,8 +1193,12 @@ private fun AdvanceSection(
     val scope = rememberCoroutineScope()
     var jobs by remember { mutableStateOf<List<de.chc.rechnung.domain.AdvanceInvoices.Job>>(emptyList()) }
     var showOffer by remember { mutableStateOf(false) }
+    var projectNames by remember { mutableStateOf<List<String>>(emptyList()) }
     LaunchedEffect(customerId, kind) {
         jobs = customerId?.let { de.chc.rechnung.domain.AdvanceInvoices.jobsFor(app.database, it) }.orEmpty()
+        // 758: open Zeiten projects of the customer, offered as the Vorhaben of a new Abschlagsrechnung.
+        projectNames = if (kind == de.chc.rechnung.data.InvoiceKind.PARTIAL && customerId != null)
+            de.chc.rechnung.zeiten.ZeitenSource.openProjectNames(app, customerId) else emptyList()
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Art der Rechnung", style = MaterialTheme.typography.labelLarge)
@@ -1221,6 +1226,16 @@ private fun AdvanceSection(
                     value = label, onValueChange = onLabel, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     label = { Text("Vorhaben (z. B. „Badsanierung Lindenweg 8“)") }
                 )
+                // 758 (Claas 18.12.): the customer's open projects as one-tap suggestions; the text stays editable.
+                // Names already used by an open Vorhaben are left out (that one is picked above instead).
+                val used = open.map { it.label.trim() }.toSet()
+                val offered = projectNames.filter { it !in used && it != label.trim() }.take(3)
+                if (current == null && offered.isNotEmpty()) {
+                    Text("Aus Ihren Projekten:", style = MaterialTheme.typography.bodySmall)
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        offered.forEach { n -> OutlinedButton(onClick = { onLabel(n) }) { Text(n, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
+                    }
+                }
                 Text(
                     "Wird beim Abschließen die ${partialNo ?: current?.nextNo ?: 1}. Abschlagsrechnung zu diesem Vorhaben. " +
                         "Betrag frei eintragen oder aus einem Angebot berechnen.",
