@@ -113,7 +113,7 @@ object InvoicePrinting {
         de.chc.rechnung.domain.ExportLog.record(context, "E-Rechnung (XML) zum Teilen", "$fileName.xml", xml.toByteArray(Charsets.UTF_8))
         val dir = File(context.cacheDir, "invoices").apply { mkdirs() }
         val file = File(dir, "$fileName.xml").apply { writeText(xml, Charsets.UTF_8) }
-        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }
 
     /** Saves an XML e-invoice into Downloads (0.9.1). */
@@ -136,7 +136,7 @@ object InvoicePrinting {
         val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).apply { mkdirs() }
         val file = File(dir, safeName).apply { writeBytes(bytes) }
         MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/xml"), null)
-        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }
 
     /** Like [exportToUri] for PDF bytes (e.g. a ZUGFeRD e-invoice, 0.9.0). */
@@ -145,7 +145,7 @@ object InvoicePrinting {
         val dir = File(context.cacheDir, "invoices").apply { mkdirs() }
         val file = File(dir, "$fileName.pdf")
         file.writeBytes(bytes)
-        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }
 
     /** Like [saveToDownloads] for PDF bytes. */
@@ -167,7 +167,7 @@ object InvoicePrinting {
         val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).apply { mkdirs() }
         val file = File(downloadsDir, safeName).apply { writeBytes(bytes) }
         MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/pdf"), null)
-        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }
 
     /** Writes the invoice PDF to the app's cache and returns a content:// Uri suitable for sharing/viewing. */
@@ -177,7 +177,7 @@ object InvoicePrinting {
         FileOutputStream(file).use { document.writeTo(it) }
         document.close()
         de.chc.rechnung.domain.ExportLog.record(context, "PDF zum Teilen/Senden", "$fileName.pdf", file)
-        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }
 
     /**
@@ -216,7 +216,7 @@ object InvoicePrinting {
             // Without this, the new file wouldn't show up in Files/Downloads
             // apps until the next full media scan (e.g. a reboot).
             MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/pdf"), null)
-            return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+            return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
         }
     }
 
@@ -271,7 +271,7 @@ object InvoicePrinting {
             val file = File(dir, safeName)
             FileOutputStream(file).use { out -> out.write(json.toByteArray()) }
             MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/json"), null)
-            return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+            return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
         }
     }
 
@@ -281,7 +281,7 @@ object InvoicePrinting {
         val dir = File(context.cacheDir, "backups").apply { mkdirs() }
         val file = File(dir, "$fileName.json")
         file.writeText(json)
-        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }
 
     /**

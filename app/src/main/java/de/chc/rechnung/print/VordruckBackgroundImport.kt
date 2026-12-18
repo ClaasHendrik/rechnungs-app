@@ -30,7 +30,7 @@ object VordruckBackgroundImport {
     fun createCameraCaptureUri(context: Context): Uri {
         val dir = File(context.cacheDir, "camera").apply { mkdirs() }
         val file = File(dir, "capture_${System.currentTimeMillis()}.jpg")
-        return FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }
 
     /** Loads whatever the user picked (an image Uri, or a PDF Uri — only its first page is used) as one downscaled Bitmap. */

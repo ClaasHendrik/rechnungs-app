@@ -56,6 +56,13 @@ android {
     buildTypes {
         release {
             if (keystorePropsFile.exists()) signingConfig = signingConfigs.getByName("release")
+            // 751 (Claas 18.12., M #27): `-Punterwegs` builds a separate test app („Kontor (Test unterwegs)“, id
+            // de.chc.rechnung.unterwegs) for days without the release key – it installs next to the normal app and
+            // never touches its data. Normal builds (no property) are unchanged.
+            if (project.hasProperty("unterwegs")) {
+                applicationIdSuffix = ".unterwegs"
+                versionNameSuffix = "-unterwegs"
+            }
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -68,6 +75,9 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    // 751: names of the „unterwegs“ test app (overrides the main strings only with -Punterwegs).
+    if (project.hasProperty("unterwegs")) sourceSets.getByName("release").res.srcDir("src/unterwegs/res")
 
     buildFeatures {
         compose = true

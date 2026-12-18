@@ -171,5 +171,5 @@ object ImportedInvoices {
 
     /** content:// Uri for opening the stored original in another app (gallery, PDF viewer). */
     fun shareUri(context: Context, path: String): Uri =
-        FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", File(path))
+        FileProvider.getUriForFile(context, context.packageName + ".fileprovider", File(path))
 }
