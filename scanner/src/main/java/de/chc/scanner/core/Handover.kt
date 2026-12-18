@@ -43,7 +43,7 @@ object Handover {
             } catch (e: ActivityNotFoundException) {
                 // Older Kontor without the receiver: fall through to „Teilen“.
             } catch (e: SecurityException) {
-                return Outcome.Failed("Kontor hat die Übergabe abgelehnt. Bitte teilen Sie das PDF stattdessen.")
+                // Test builds with different permission names / keys: fall through to „Teilen“ as well.
             }
         }
         val (file, mime) = when (h.art) {
@@ -58,15 +58,6 @@ object Handover {
 
     private fun csvName(h: ScannerHandover) = if (h.art == ScannerHandover.Art.ARTIKEL) "Preisliste.csv" else "Kundenliste.csv"
 
-    /** The mapped list as CSV (semicolon, German Excel), header row in German. */
-    fun csv(h: ScannerHandover): String {
-        fun row(vararg c: String) = c.joinToString(";") { v ->
-            val s = if (v.isNotEmpty() && v[0] in "=+@") "'$v" else v
-            if (s.any { it == ';' || it == '"' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
-        }
-        val rows = if (h.art == ScannerHandover.Art.ARTIKEL)
-            listOf(row("Bezeichnung", "Einheit", "Preis")) + h.products.map { row(it.name, it.unit, it.price?.replace('.', ',').orEmpty()) }
-        else listOf(row("Name", "Straße", "PLZ", "Ort", "Telefon", "E-Mail")) + h.customers.map { row(it.name, it.street, it.postalCode, it.city, it.phone, it.email) }
-        return rows.joinToString("\r\n", postfix = "\r\n")
-    }
+    /** The mapped list as CSV (shared with Kontor's receiver: [ScannerHandover.toCsv]). */
+    fun csv(h: ScannerHandover): String = h.toCsv().orEmpty()
 }

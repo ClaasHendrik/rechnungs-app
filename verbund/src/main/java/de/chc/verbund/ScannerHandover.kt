@@ -57,6 +57,23 @@ data class ScannerHandover(
         if (products.isNotEmpty()) put("products", JSONArray(products.map { p -> JSONObject().apply { put("name", p.name); put("unit", p.unit); opt("price", p.price) } }))
     }.toString()
 
+    /**
+     * Lists as CSV (semicolon, CRLF, German header) – the same file the Scanner offers via „Teilen“ and Kontor's table
+     * import reads. Cells starting with = + @ get a leading apostrophe (spreadsheet formula guard). Null for documents.
+     */
+    fun toCsv(): String? {
+        fun row(vararg c: String) = c.joinToString(";") { v ->
+            val s = if (v.isNotEmpty() && v[0] in "=+@") "'$v" else v
+            if (s.any { it == ';' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+        }
+        val rows = when (art) {
+            Art.ARTIKEL -> listOf(row("Bezeichnung", "Einheit", "Preis")) + products.map { row(it.name, it.unit, it.price?.replace('.', ',').orEmpty()) }
+            Art.KUNDEN -> listOf(row("Name", "Straße", "PLZ", "Ort", "Telefon", "E-Mail")) + customers.map { row(it.name, it.street, it.postalCode, it.city, it.phone, it.email) }
+            else -> return null
+        }
+        return rows.joinToString("\r\n", postfix = "\r\n")
+    }
+
     companion object {
         const val VERSION = 1
         const val ACTION = "de.chc.kontor.action.SCANNER_HANDOVER"

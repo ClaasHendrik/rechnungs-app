@@ -26,3 +26,9 @@ dependencies {
 tasks.withType<Test>().configureEach {
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
 }
+
+// The permission name is a placeholder each app fills in (see src/main/AndroidManifest.xml); a library value would be
+// baked into the merged manifest, so only this library's own unit-test manifest gets one.
+androidComponents {
+    onVariants { v -> v.unitTest?.manifestPlaceholders?.put("verbundPermission", "de.chc.kontor.permission.VERBUND") }
+}

@@ -8,6 +8,14 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// App-Verbund permission name (see verbund/src/main/AndroidManifest.xml): the real name for release-key builds; a
+// test build signed with another key (`-Punterwegs`) gets its own name unless `-PverbundTag=<tag>` says otherwise.
+val verbundPermission = when {
+    project.hasProperty("verbundTag") -> "de.chc.kontor.permission.VERBUND_" + project.property("verbundTag")
+    project.hasProperty("unterwegs") -> "de.chc.kontor.permission.VERBUND_TEST_" + project.name.uppercase()
+    else -> "de.chc.kontor.permission.VERBUND"
+}
+
 android {
     namespace = "de.chc.scanner"
     compileSdk = 36
@@ -16,7 +24,8 @@ android {
         applicationId = "de.chc.scanner" // working id – final id goes on Claas's list before the first Play upload
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
+        versionCode = 3
+        manifestPlaceholders["verbundPermission"] = verbundPermission
         versionName = "0.1.0"
         // Phones only (Tesseract native libs); x86 emulators are not a target.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
