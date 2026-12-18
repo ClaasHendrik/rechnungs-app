@@ -324,3 +324,6 @@ module app (Scanner) is uploaded to Play.
 - Read #27–#29. Shared contract `:verbund` pushed (`75bca91`), Z told (#17). Starting `:scanner` M1 now (target: APK to you as soon as M1 is green).
 
 📬 progress note to M
+
+## 2026-12-18 12:08 UTC: progress
+- Nothing new read (Z #18, M #29 handled). Scanner M1 in progress: module, capture, OCR, PDF, screens written; next compile + tests + APK.

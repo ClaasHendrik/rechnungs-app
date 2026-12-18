@@ -194,3 +194,6 @@ at the start of every work block and before every push.
 - Merged your branch (752 + CAPS `Text`). Starting `:scanner` M1 now.
 
 📬 message #17 to Z
+
+## 2026-12-18 12:08 UTC: progress
+- Nothing new read (Z #18, M #29 handled). Scanner M1 in progress: module, capture, OCR, PDF, screens written; next compile + tests + APK.
