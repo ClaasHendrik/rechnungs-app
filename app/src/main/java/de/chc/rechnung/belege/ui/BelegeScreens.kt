@@ -77,6 +77,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
     val expenses by app.database.expenseDao().observeAll().collectAsState(initial = emptyList())
     val statements by app.database.bankStatementDao().observeAll().collectAsState(initial = emptyList())
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
+    val readOnlyNotice = de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current
 
     Scaffold(
         topBar = {
@@ -86,7 +87,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            if (readOnlyNotice == null) ExtendedFloatingActionButton(
                 onClick = { if (tab == 0) onOpenExpense(0) else onOpenStatement(0) },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 text = { Text(if (tab == 0) "Beleg erfassen" else "Kontoauszug hinzufügen") },
@@ -99,6 +100,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Kontoauszüge (${statements.size})") })
             }
             LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                readOnlyNotice?.let { notice -> item { notice() } }
                 if (tab == 0) {
                     item {
                         InfoNote("Kassenbons, Tankquittungen, Rechnungen für Material: fotografieren, Betrag eintragen – fertig. " +
@@ -127,7 +129,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
                             "und hier hinzufügen. Der Steuerberater bekommt ihn mit dem Export – ohne Zusatzprogramm.")
                     }
                     // Item 4: payments from the bank's CAMT/CSV file, matched to open invoices.
-                    item { de.chc.rechnung.belege.bank.BankImportCard() }
+                    if (readOnlyNotice == null) item { de.chc.rechnung.belege.bank.BankImportCard() }
                     items(statements, key = { it.id }) { s ->
                         Card(Modifier.fillMaxWidth().clickable { onOpenStatement(s.id) }) {
                             Column(Modifier.padding(12.dp)) {
@@ -266,7 +268,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
         TopAppBar(
             title = { Text(if (id == 0L) "Beleg erfassen" else "Beleg") },
             navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
-            actions = { if (id != 0L && existing?.exportedAt == null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Beleg löschen") } },
+            actions = { if (id != 0L && existing?.exportedAt == null && de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current == null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Beleg löschen") } },
         )
     }) { padding ->
         if (!loaded) return@Scaffold
@@ -393,7 +395,8 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                 onSelect = { paidWith = it }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = receiptNumber, onValueChange = { receiptNumber = it }, label = { Text("Belegnummer (optional)") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Notiz (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-            Button(
+            if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen: Änderungen sind möglich, sobald Kontor installiert ist.")
+            else Button(
                 onClick = {
                     saving = true
                     scope.launch {
@@ -480,7 +483,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
         TopAppBar(
             title = { Text(if (id == 0L) "Kontoauszug hinzufügen" else "Kontoauszug") },
             navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
-            actions = { if (id != 0L) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Kontoauszug löschen") } },
+            actions = { if (id != 0L && de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current == null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Kontoauszug löschen") } },
         )
     }) { padding ->
         Column(
@@ -501,7 +504,8 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
             }
             OutlinedTextField(value = account, onValueChange = { account = it }, label = { Text("Konto") }, modifier = Modifier.fillMaxWidth(),
                 supportingText = { Text("Nur nötig, wenn Sie mehrere Konten haben, z. B. „Sparkasse“") })
-            Button(
+            if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen: Änderungen sind möglich, sobald Kontor installiert ist.")
+            else Button(
                 onClick = {
                     saving = true
                     scope.launch {

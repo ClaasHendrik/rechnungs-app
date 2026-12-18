@@ -22,7 +22,8 @@ Contract module: `:verbund` (S, 75bca91). App id `de.chc.belege` (+ `.unterwegs`
 | # | Step | Status |
 |---|---|---|
 | 1 | Smallest working app: own module, own database, the three Belege screens, launcher icon (family rule, orange), no INTERNET, APK | **done 18.12.** – `de.chc.belege(.unterwegs)` 0.1.0 (1); start test green; sent to Claas as test app |
-| 2 | Verbund: provider in Belege (`contract`, `belege.export`, `backup.export`); Kontor reads export parts from it; „Kontor installieren“ when Kontor is missing | open |
+| 2 | Verbund: provider in Belege (`contract`); Kontor check on every resume; without Kontor read-only + „Kontor installieren“ (Claas 18.12.) | **done 18.12.** – 0.1.1 (2), 3 tests green |
+| 2b | `belege.export` / `backup.export` in the Belege provider; Kontor reads export parts from it | open, comes with step 3 (only needed once Belege data leaves Kontor) |
 | 3 | Hand-over Kontor → Belege (design §8): `handover.belege` in Kontor (repeatable), import + count/sum check in Belege, Kontor keeps a read-only copy | open |
 | 4 | Gesamtsicherung: Kontor's backup pulls the Belege part, restore hands it back | open |
 | 5 | Bank matching over Verbund (`invoices/open`, `payments.book`), Kleinunternehmer and look from Kontor | open |
@@ -34,5 +35,7 @@ The in-app Belege in Kontor stays as it is until the separate app is proven (M #
 - Bank matching shows no open invoices yet (they live in Kontor; step 5), so imported bank lines wait.
 - Kleinunternehmer flag and look (style, dark mode, font) are the Belege app's own until step 5 reads them from Kontor.
 - Correction records (level B) carry the Belege app's own device id.
-- Test builds: permission `VERBUND_TEST_BELEGE` (S's rule). To let the Kontor and Belege test apps (same test key) talk
-  to each other, build both with `-PverbundTag=TEST`.
+- Test builds of Kontor and Belege are built with `-PverbundTag=TEST` (permission `VERBUND_TEST`), so the two test apps
+  (same test key) can talk to each other. Kontor 753 has no Verbund yet: next to it Belege says „Kontor ist installiert,
+  antwortet aber nicht“ (read-only) until the next Kontor build.
+- Read-only mode is one hook in the shared screens: `BelegeEntry.LocalReadOnlyNotice` (Kontor never sets it).

@@ -17,6 +17,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- App-Verbund (design §2): only apps signed with our key may call it. -->
+        <provider
+            android:name="de.chc.belege.BelegeVerbundProvider"
+            android:authorities="${applicationId}.verbund"
+            android:exported="true"
+            android:permission="${verbundPermission}" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

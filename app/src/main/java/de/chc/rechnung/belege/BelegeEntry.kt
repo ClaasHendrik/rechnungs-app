@@ -14,6 +14,13 @@ import kotlinx.coroutines.withContext
  * docs/planung/belege-eigene-app.md for the list.
  */
 object BelegeEntry {
+    /**
+     * Read-only mode (Claas 18.12.: Belege without Kontor = existing data read-only + „Kontor installieren“, no new
+     * entries). When an app provides a notice here, the Belege screens show it at the top of the overview and offer no
+     * way to add, change, delete or import. Kontor never sets it; the separate Belege app does while Kontor is missing.
+     */
+    val LocalReadOnlyNotice = androidx.compose.runtime.staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
+
     /** Route-level screens. */
     @Composable fun Overview(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatement: (Long) -> Unit, statementsTab: Boolean = false) =
         de.chc.rechnung.belege.ui.BelegeScreen(onBack, onOpenExpense, onOpenStatement, initialTab = if (statementsTab) 1 else 0)
