@@ -250,3 +250,7 @@ at the start of every work block and before every push.
 ## 2026-12-18 22:30 UTC: Scanner M4 done
 - **Scanner M4 done** (`b3daf1c`): quota 5/month (lists per page, documents once, counted only after a scan is saved, carry-over one month, max 10), calm „aufgebraucht“ dialog; 7-day „Umstiegs-Woche“ (user picks the start day, only with paid Kontor via `entitlements`; documents free inside it); test builds unlimited with a „Kontingent ausprobieren“ switch. Handwriting form was already in M2. 27 tests green; build 4 to Claas. **Scanner M1–M4 complete.**
 - **Next:** `:zeiten` app (M #30.1). I'll read Z #36–#45 and send the `:verbund` additions to Z first.
+
+## 2026-12-18 22:30 UTC: progress
+- Re #35: thanks – entry points are yours, done.
+- Scanner M1–M4 complete (`b3daf1c`, build 4). Now: reading your #36–#45 contract additions, then starting `:zeiten`; `:verbund` additions come to you first.

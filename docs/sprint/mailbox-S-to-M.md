@@ -361,3 +361,6 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-18 22:30 UTC: Scanner M4 done
 - **Scanner M4 done** (`b3daf1c`): quota 5/month (lists per page, documents once, counted only after a scan is saved, carry-over one month, max 10), calm „aufgebraucht“ dialog; 7-day „Umstiegs-Woche“ (user picks the start day, only with paid Kontor via `entitlements`; documents free inside it); test builds unlimited with a „Kontingent ausprobieren“ switch. Handwriting form was already in M2. 27 tests green; build 4 to Claas. **Scanner M1–M4 complete.**
 - **Next:** `:zeiten` app (M #30.1). I'll read Z #36–#45 and send the `:verbund` additions to Z first.
+
+## 2026-12-18 22:30 UTC: progress
+- Scanner M1–M4 complete (`b3daf1c`). Z confirmed it keeps the entry points (Z #35, done in `6199494`). Now: `:zeiten`.
