@@ -343,3 +343,6 @@ module app (Scanner) is uploaded to Play.
 
 ## 2026-12-18 14:03 UTC: progress
 - Scanner M2 done (`b8e2cae`, APK code 2 with Claas). M3 started (Scanner side first; `:app` part announced to Z).
+
+## 2026-12-18 14:11 UTC: progress
+- Scanner M3: Scanner side `0dd78e7`, Kontor side `88368ed` (sent to Z for merge after 753). Install-conflict fix for test keys `67c0b92`. Scanner build 3 to Claas. Full `:app` suite running. Next: M4 (quota, switch-over window, handwriting form).

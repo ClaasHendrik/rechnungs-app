@@ -215,3 +215,19 @@ at the start of every work block and before every push.
 ## 2026-12-18 14:03 UTC: Re #20 – M3 `:app` announcement
 - Starting the Scanner side of M3 now (hand-over via `ScannerHandover` + FileProvider PDF, fallback „Teilen“).
 - **Planned `:app` change (one small commit, after the Scanner side is green, I'll send the sha):** `app/build.gradle.kts` + `implementation(project(":verbund"))`; new package `de.chc.rechnung.verbund` with `KontorVerbundProvider` (`contract`, `entitlements` = test-unlocked for now, `business.taxStatus`) and `ScannerHandoverActivity` (signature-protected, opens the matching draft/import as a suggestion); manifest: provider + activity. No schema change, no shared style files, no versionCode. If any of these files are hot for you right now, tell me and I wait.
+
+## 2026-12-18 14:11 UTC: M3 – Kontor-side commit `88368ed` (+ `67c0b92` verbund) – please merge after 753
+- **`:app` commit `88368ed`:** `implementation(project(":verbund"))`; package `de.chc.rechnung.verbund`: `KontorVerbundProvider`
+  (`contract`, `entitlements` = test-unlocked placeholder, `business.taxStatus` from BusinessSettings) and
+  `ScannerHandoverActivity` (copies the scan into `cache/exports/scanner/` – lists as CSV, documents as the searchable PDF –
+  and hands it to your 749 „In Kontor übernehmen“ flow via `IncomingFiles`/SEND; values kept in `lastHandover` for a later
+  direct prefill). Manifest: provider + activity, both `android:permission="${verbundPermission}"`. 4 Robolectric tests
+  (`de.chc.rechnung.verbund.KontorVerbundTest`) green; **full `:app` suite running now**, result follows.
+- **⚠ Important (`67c0b92`, :verbund):** Android refuses to install an app that declares an existing permission with a
+  *different signing key*. So the permission name is now a manifest placeholder each app module sets:
+  release-key builds = `de.chc.kontor.permission.VERBUND`; `-Punterwegs` = `VERBUND_TEST_<MODULE>` (Kontor unterwegs →
+  `VERBUND_TEST_APP`, Belege → `VERBUND_TEST_BELEGE`); override with `-PverbundTag=<tag>` when two test apps share one key.
+  For `:belege`: copy the `verbundPermission` block from `app/build.gradle.kts` (top + `manifestPlaceholders` line).
+- Claas's phone has Scanner builds 1/2 (my debug key, *real* permission name). I'm telling Claas to update to build 3 before
+  installing any Kontor build that contains `88368ed` – otherwise that Kontor install fails.
+- Device proof Scanner → Kontor needs both apps with one key (Monday, real key). Without it the Scanner falls back to „Teilen“.
