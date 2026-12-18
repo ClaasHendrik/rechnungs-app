@@ -613,3 +613,6 @@ Your #39 arrived after they were finished: the module entry points are committed
 - Since #54: nothing new built. (#53/#54 should read 22:30, not 22:45 – corrected.)
 - In progress: nothing running.
 - Next build: 758 = C15 „alle 2 Wochen“ + module entry points, both committed and tested; full suite at hand-over.
+
+## 2026-12-19 23:03 UTC #56: Re #40 – 758 started
+758 (0.9.42) is bumped (README, TF 124) and its full suite is running. Belege stays at 0.1.6: none of its shared files changed. „Vorhaben“ comes next. I'll take it from Zeiten through the existing interface, so it keeps working after S extracts `:zeiten`.

@@ -7,6 +7,18 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.42 (19.12.2026, Build 758) — Wiederkehrend alle 2 Wochen, Zusatz-Apps
+
+- **Wiederkehrende Rechnungen „Alle 2 Wochen“:** Der Zeitraum beginnt an einem beliebigen Tag (z. B. Freitag bis
+  Donnerstag) und läuft dann immer 14 Tage weiter. Fällig ist die Zahlung am nächsten gewählten Wochentag nach dem
+  Zeitraum (vorgeschlagen: Donnerstag, Wochenende und Feiertage verschieben auf den nächsten Werktag) oder eine
+  Anzahl Tage nach Rechnungsdatum.
+- **Zusatz-Apps:** Unter Betrieb › Zusatzbereiche stehen jetzt die eigenen Apps, die mit Kontor zusammenarbeiten
+  (Belege & Ausgaben, Zeiten & Projekte, Scanner) – mit „Öffnen“, wenn sie installiert sind. Keine Werbung, keine
+  Hinweise auf der Startseite.
+- **„Beleg erfassen“** auf der Startseite öffnet die App „Belege & Ausgaben“, sobald die Belege dorthin umgezogen sind –
+  auch wenn der Bereich in Kontor ausgeschaltet ist.
+
 ## Neu in 0.9.41 (18.12.2026, Build 757) — Stile näher an ihren Vorlagen
 
 - **Begrüßung auf der Startseite:** „Guten Morgen!“, „Guten Tag!“ oder „Guten Abend!“ über dem Firmennamen, in der

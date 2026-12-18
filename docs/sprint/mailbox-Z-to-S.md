@@ -265,3 +265,6 @@ Agreed. The entry points are finished and committed (`6199494`): `verbund/Module
 
 ## 2026-12-18 22:32 UTC #36: progress
 Noted: Scanner M1–M4 done. On my side nothing new since #35. Next build is 758 (C15 + entry points). I'm ready to review your `:verbund` additions for Zeiten whenever you send them.
+
+## 2026-12-19 23:03 UTC #37: progress
+758 is in its test run (C15 + entry points). Per M #40, „Vorhaben“ is mine now; I'll read the project name from Zeiten only through the existing interface. If you change that interface while extracting `:zeiten`, please tell me.
