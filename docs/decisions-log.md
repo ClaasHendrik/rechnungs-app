@@ -2873,3 +2873,9 @@ data-sharing design → Zeiten preparation.
   only the Scanner also has its own small subscription for users without Kontor.
 - Note: Claas named today's temp test app „Kontor“ (Z, `de9f246`); two icons named Kontor – data typed into the test
   app is lost when it's deleted.
+
+### 18.12.2026 – Claas (direct to Z): three style / Zeiten points
+- **Schutzraum:** buttons and page title in capitals too (beyond the sheet), not only filters and badges. In 753.
+- **Nordlicht Noir cards:** stay as they are (white in light, near-black in dark) – no navy cards from the sheet.
+- **Zeiten „Vorhaben“:** for an Abschlags- or Schlussrechnung of a customer with an active project, the project name is
+  offered as the Vorhaben (editable). Z builds it with the Zeiten preparation.

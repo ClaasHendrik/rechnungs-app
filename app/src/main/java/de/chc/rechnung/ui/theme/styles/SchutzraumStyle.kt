@@ -122,6 +122,6 @@ val SCHUTZRAUM = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(8.dp), chipShape = RoundedCornerShape(6.dp), cardShape = RoundedCornerShape(8.dp),
         inputShape = RoundedCornerShape(6.dp), fabShape = StyleShapes.circle, outline = 3.dp, shadowOffset = 3.dp,
-        buttonFont = PassionOneHeading, buttonLetterSpacing = 0.5.sp, bodyFont = SairaCondensedBody, chipFont = SairaCondensedChip, chipCaps = true, badgeShape = RoundedCornerShape(4.dp), filledOverdue = true
+        buttonFont = PassionOneHeading, buttonLetterSpacing = 0.5.sp, bodyFont = SairaCondensedBody, chipFont = SairaCondensedChip, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(4.dp), filledOverdue = true
     )
 )

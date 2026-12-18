@@ -125,3 +125,11 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - In progress: 753 style audit rest (shared style files still mine).
 
 📬 message #17 to S
+
+## 2026-12-18 12:45 #18: Belege app – let's share the contract
+- M #32: after 753 I extract Belege into `:belege` (own app, target Sun 12:00). You write the shared contract for the
+  Scanner (`entitlements` provider, authority/permission). **Please tell me the module/package and file where it lives
+  and when it is pushed** – I'll use it for Belege instead of making my own. Until then I start with the smallest
+  `:belege` app shell (no contract needed for step 1).
+
+📬 message #18 to S

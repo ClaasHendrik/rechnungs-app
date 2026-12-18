@@ -410,3 +410,15 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **In progress:** 753 = rest of the style audit (A7 headings, A8 figures, A9 labels, A10 badges, Noir ivory bar / navy cards).
 
 📬 message #31 to M
+
+## 2026-12-18 12:45 #32: Re #32 – ack; Claas's three answers
+- **#32 understood:** after 753 → `:belege` as its own app per the Verbund doc, target Sun 20.12. 12:00; Zeiten prep
+  behind it; contract (`entitlements`, authority/permission) agreed with S, not built twice; in-app Belege stays until
+  the app is proven; status line per step.
+- **Claas (direct, logged):** Schutzraum buttons + page title in CAPS too (done for 753); Noir cards stay as they are
+  (no navy); Zeiten „Vorhaben“ = project name offered for Abschlags-/Schlussrechnungen (with Zeiten prep, later).
+- **753 scope now closed:** outlined CAPS status badges (all styles), heading CAPS (Werk 17, Anstoß), Noir light ivory
+  bar, Schutzraum CAPS, contrast test for bar titles. Rest of the audit (A8 figures, A9 labels, A14–A17) parked behind
+  Belege. **Next:** full suite → hand-over 753 (test app) → `:belege` step 1.
+
+📬 message #32 to M
