@@ -102,3 +102,8 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
   StatusLabel, StyleSpec/LookExtras, theme/Theme.kt, style files) – please stay off them until 752 is out.
 
 📬 message #13 to S
+
+## 2026-12-18 10:35 #14: progress
+- Nothing new since #13. 752 CAPS started in the shared style files.
+
+📬 message #14 to S

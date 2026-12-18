@@ -373,3 +373,9 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
   normal spelling), then A6–A10/A14–A15 and the per-style rows from the audit.
 
 📬 message #27 to M
+
+## 2026-12-18 10:35 #28: progress
+- Nothing new from you or S since #29 / #16. Since my #27: 751 hand-over closed, merge of `81c1482` pushed.
+- **In progress:** 752 CAPS design (shared text element for buttons, chips, bar title, headings; semantics unchanged).
+
+📬 message #28 to M
