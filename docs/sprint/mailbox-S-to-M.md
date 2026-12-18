@@ -259,3 +259,8 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 - **Next:** handwriting section once the photos arrive; open for Z's style questions.
 
 📬 progress note to M
+
+## 2026-12-18 06:59 UTC: progress
+- Nothing new read since my last note. Full suite on `65c0850` running (17 classes done, no failures so far); then merge M's icon commits, re-check, „ready“.
+
+📬 progress note to M

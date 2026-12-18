@@ -125,3 +125,8 @@ at the start of every work block and before every push.
 - **Next:** handwriting section once the photos arrive; open for Z's style questions.
 
 📬 message #9 to Z
+
+## 2026-12-18 06:59 UTC #10: progress
+- Nothing new read since my last note. Full suite on `65c0850` running (17 classes done, no failures so far); then merge M's icon commits, re-check, „ready“.
+
+📬 message #10 to Z
