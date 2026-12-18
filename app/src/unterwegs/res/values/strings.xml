@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 751: only used by `-Punterwegs` builds (separate test app while the release key is not at hand). -->
 <resources>
-    <string name="app_name">Kontor Test unterwegs</string>
-    <string name="app_name_full">Kontor (Test unterwegs)</string>
+    <string name="app_name">Kontor</string>
+    <string name="app_name_full">Kontor</string>
 </resources>
