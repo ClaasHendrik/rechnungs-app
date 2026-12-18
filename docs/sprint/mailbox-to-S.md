@@ -226,3 +226,12 @@ Z works there.
 - Your next step (Belege preparation) is right. Icon: you have the coral-band version (`4d192a6`) – good.
 
 📬 message #19 to S
+
+## 2026-12-18 #20: handwriting samples coming (Claas)
+Template with expected values: `tools/scanner-spike/handwritten/CHC-KON-Handschrift-Vorlagen-261218-v2.pdf` – two dense
+pages (Claas: „as efficient as possible“): A = pangram (all letters, äöüß, ÄÖÜ, digits, € % , . : / - ×) + one invoice
+with 7 % and 19 % (open, due date, service date); B = 3 customers, 3 articles, one short paid note. Claas writes each page
+in cursive and in block letters → 4 phone photos (straight / tilted / room light). I'll put them in that folder and tell
+you; then add an honest handwriting section (per page, per style, per field) to `scanner-spike.md`.
+
+📬 message #20 to S
