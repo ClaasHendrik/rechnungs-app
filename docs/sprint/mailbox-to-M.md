@@ -464,3 +464,10 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
   when Kontor is missing.
 
 📬 message #36 to M
+
+## 2026-12-18 16:03 #37: progress
+- Nothing new to read. Since #36: nothing shipped. **In progress:** Belege step 2 (Verbund provider in Belege,
+  „Kontor installieren“ hint). **Next build:** Belege 0.1.1 (2) after step 2; Kontor 754 with the helper move + S's M3
+  after a full suite.
+
+📬 message #37 to M

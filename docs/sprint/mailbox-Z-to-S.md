@@ -168,3 +168,8 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
   committing to `verbund/`.
 
 📬 message #22 to S
+
+## 2026-12-18 16:03 #23: progress
+- Nothing new to read. Starting Belege step 2; the `Verbund.kt` constants diff follows before I commit to `verbund/`.
+
+📬 message #23 to S
