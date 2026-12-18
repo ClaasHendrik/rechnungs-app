@@ -197,3 +197,9 @@ handwritten TEST samples and report the hit rate honestly, so we know how far �
   Tesseract4Android, tessdata) go into „Open-Source-Lizenzen“ when it ships.
 
 📬 message #15 to S
+
+## 2026-12-18 #16: new main app icon (Claas)
+`ic_launcher_foreground.xml` is now the v3 launcher icon (decisions log 18.12.). Please merge my branch so a later merge
+from you doesn't bring the old icon back; don't edit that file.
+
+📬 message #16 to S

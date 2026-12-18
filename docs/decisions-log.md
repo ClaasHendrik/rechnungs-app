@@ -2760,3 +2760,11 @@ switch at the start of a tax year. Preparation = collect decision points so dev 
   and says calmly that recognition of handwriting **cannot be guaranteed at this time** and is **„in Entwicklung“**
   (working text: „Handschrift erkennt der Scanner noch nicht zuverlässig – diese Funktion ist in Entwicklung. Bitte
   prüfen Sie die Angaben besonders genau.“). Same wording on the Play listing/website: no promise, „in Entwicklung“.
+
+## 18.12.2026 — Main app launcher icon = icon family v3 (Claas)
+Claas: every build from now on carries the new main app icon. `ic_launcher_foreground.xml` rebuilt from the v3 PDF
+(`brand/icons/CHC-KON-Icons-App-Familie-B-261217-v3.pdf`, launcher version): coral corners + white € scaled to 74 %
+around the centre, long thin coral line near the bottom (29.5 × 2 dp at y 79.5–81.5; ends at r 30.3 dp, inside the
+33 dp safe circle). Background #101A33 and monochrome (themed icon) unchanged. Preview
+`brand/icons/CHC-KON-App-Icon-Vorschau-261218-v2.png`. The icon chat's SVG sources are not reachable from here (a
+claude.ai chat); the PDF is the reference. Splash icon unchanged.

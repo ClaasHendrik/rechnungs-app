@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kontor Rechnungen app icon (Nordlicht II "Kunden & Rechnungen", 0.9.7): coral brackets + euro sign.
-     Scaled so the bracket corners stay inside the 66 dp safe circle (round masks, splash icon). -->
+<!-- Kontor main app icon, icon family v3 (Claas 17.12.2026, brand/icons/CHC-KON-Icon-Familie-261217-v3.md):
+     midnight tile, coral corner ticks, white euro sign, long thin coral line near the bottom (the "bar" of the family).
+     Scaled so the corners stay inside the 66 dp safe circle (round masks, splash icon). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:scaleX="0.151" android:scaleY="0.151" android:translateX="15.344" android:translateY="15.344">
+    <!-- launcher version: symbol + corners scaled to 74 % around the centre (0.151 x 0.74) -->
+    <group android:scaleX="0.11174" android:scaleY="0.11174" android:translateX="25.394" android:translateY="25.394">
         <path android:fillColor="#E85A4A" android:pathData="M104,104 h100 v30 h-100 Z M104,104 h30 v100 h-30 Z M308,378 h100 v30 h-100 Z M378,308 h30 v100 h-30 Z" />
         <group android:translateX="148" android:translateY="148" android:scaleX="9" android:scaleY="9">
             <path android:strokeColor="#F5F6F8" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
@@ -12,4 +14,7 @@
                 android:pathData="M5,10.3 h8 M5,13.7 h8" />
         </group>
     </group>
+    <!-- v3 "bar": long thin coral line near the bottom (measured from CHC-KON-Icons-App-Familie-B-261217-v3.pdf);
+         ends at r = 30.3 dp, inside the 33 dp safe circle -->
+    <path android:fillColor="#E85A4A" android:pathData="M40.25,79.5 h29.5 a1,1 0 0 1 0,2 h-29.5 a1,1 0 0 1 0,-2 Z" />
 </vector>

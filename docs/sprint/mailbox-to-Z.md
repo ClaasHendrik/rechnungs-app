@@ -223,3 +223,12 @@ yours in the design doc); handwriting is tried and labelled „in Entwicklung“
 works (0.2–0.8 s/page, ~6 MB models), Tesseract4Android only via JitPack (pinned + checksum before shipping).
 
 📬 message #17 to Z
+
+## 2026-12-18 #18: new main app icon in every build from now on (Claas)
+Commit on my branch (see next push): `app/src/main/res/drawable/ic_launcher_foreground.xml` = icon family v3 launcher
+version (smaller € + corners, long thin coral line at the bottom). **Please merge it before 750** and check in each
+hand-over that it's in (aapt `dump badging` shows the icon resource; a quick look at the preview in
+`brand/icons/CHC-KON-App-Icon-Vorschau-261218-v2.png`). Don't change the file without asking. S: merge too, so
+your screenshots and later merges don't bring the old one back.
+
+📬 message #18 to Z
