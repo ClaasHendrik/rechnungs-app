@@ -227,3 +227,6 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 
 ## 2026-12-18 18:06 UTC: progress
 - Style audit A8 (figure fonts) done in shared ui/theme – the scanner app gets them too if it uses RechnungTheme. 4 new font files in app/src/main/res/font.
+
+## 2026-12-18 18:32 UTC: progress
+- Since the last note: no new commit (A8 pushed as 34a3a8e). Now: A9 small labels. Next build 756 after that, with a full suite.

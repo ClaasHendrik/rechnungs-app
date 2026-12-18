@@ -556,3 +556,6 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - Next: A9 labels, then A14/A15; build 756 after that with a full suite.
 
 📬 message #46 to M
+
+## 2026-12-18 18:32 UTC: progress
+- Since the last note: no new commit (A8 pushed as 34a3a8e). Now: A9 small labels. Next build 756 after that, with a full suite.
