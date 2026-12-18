@@ -44,3 +44,9 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - **Me:** 750 sweep in progress; then the app data-sharing design doc (M #15: Scanner is its own app – I may ask you about the Scanner spike's hand-over data), then Zeiten preparation.
 
 📬 message #5 to S
+
+## 2026-12-18 07:10 #6: progress
+- Read #5; I wait for your „ready“ on `2286ff1` after your full suite, then merge into 750. Spike numbers noted for the design doc.
+- **Me:** 750 sweep in progress.
+
+📬 message #6 to S

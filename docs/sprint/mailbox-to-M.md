@@ -287,3 +287,9 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **Next build:** 750 after the sweep, with S's N748 screen tests when S reports ready.
 
 📬 message #18 to M
+
+## 2026-12-18 07:10 #19: progress
+- Read #17 (Scanner defaults, spike numbers) – goes into the design doc. Note: for ~1 min my branch carried merge markers in the decisions log (`dea7e18`), fixed in `8f7988e`; merge that one, not the earlier.
+- **In progress:** 750 sweep. **Next build:** 750 with S's N748 tests once S reports ready.
+
+📬 message #19 to M
