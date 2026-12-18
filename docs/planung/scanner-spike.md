@@ -165,14 +165,18 @@ edges, and keep the manual corner-drag screen as the fallback (planned anyway). 
    **only when saved**; a scan that is cancelled costs nothing (generosity rule).
 4. Printed pages above the threshold behave as before (suggestions, the user confirms).
 
-### Handwriting engines (research, M #24): in progress
+### Handwriting engines (research, M #24, 18.12.2026)
 
-Desk check so far. The licences below are from my knowledge and still need verifying against the sources, because the
-model hosts are blocked in this environment (see the end of this section).
+**Recommendation: no handwriting engine in v1** (keep assisted typing as decided). No candidate is both licence-clean
+and good enough. The only realistic later path is a **PaddleOCR recognition model fine-tuned on German handwriting**
+(Apache 2.0, ~14 MB, phone-ready, fast). It needs training data we may use commercially, and that is a separate project.
+
+Licences were checked against the sources where reachable (Hugging Face model cards, PyPI metadata). The rest are
+from my knowledge and marked as such.
 
 | Candidate | Code licence | Weights / training data | Handwriting fit | Phone fit | First take |
 |---|---|---|---|---|---|
-| TrOCR small handwritten (Microsoft) | MIT (unilm) | fine-tuned on **IAM** (English; dataset terms: non-commercial research). Weight licence must be checked separately; likely the blocker | English line images; German umlauts and ß not trained | ~60 M params, ONNX int8 ≈ 60–70 MB; needs line segmentation first | licence risk; would need German fine-tuning on own data |
+| TrOCR small handwritten (Microsoft) | MIT (unilm) | fine-tuned on **IAM** (English; non-commercial research data). Model card names **no licence** (checked 18.12.) → blocker | English line images; German umlauts and ß not trained | ~60 M params, ONNX int8 ≈ 60–70 MB; needs line segmentation first | licence risk; would need German fine-tuning on own data |
 | PaddleOCR (PP-OCRv4/v5 rec) | Apache 2.0 | Apache 2.0 | trained mainly on print; some Chinese handwriting; no German cursive | ≈ 10–16 MB, made for phones (Paddle Lite / ONNX) | licence fine, accuracy on German handwriting doubtful; worth a measurement |
 | Kraken | Apache 2.0 | models on Zenodo/HTR-United with their own licences (CC0 / CC-BY / CC-BY-SA, some NC) | historical manuscripts (incl. German Kurrent), not modern everyday handwriting | Python/PyTorch, no phone runtime | not suitable as-is |
 | Calamari | **GPL-3.0** | – | – | – | **excluded (licence)** |
@@ -181,16 +185,46 @@ model hosts are blocked in this environment (see the end of this section).
 | Google ML Kit Digital Ink | proprietary | – | online ink (stylus strokes), not photos | – | excluded |
 | Runtimes: ONNX Runtime (MIT), LiteRT/TFLite (Apache 2.0) | | | | ≈ 3–8 MB per ABI | both fine |
 
-**Likely conclusion (to confirm by measurement):** no off-the-shelf model is both licence-clean and good at German
-everyday handwriting. Realistic path: PaddleOCR or TrOCR architecture, **fine-tuned on our own German handwriting**
-(TEST samples, permissively licensed data), exported to ONNX/LiteRT. That is a project of its own, not a v1 item.
+**Measured on Claas's page A** (cropped photos, everyday handwriting). A field counts if its value is in the text
+exactly; amounts count if the digits and decimal places are right. Same fields as the Tesseract table above:
 
-**Blocked hosts (needed for the measurement):**
+| Engine | Block letters | Cursive | Speed (desktop CPU, page) | Size | Notes |
+|---|---|---|---|---|---|
+| Tesseract 5 (tessdata_fast) | 0/10 | 1/11 | 0.3 s | 2.7 MB + 3 MB lib | baseline (above) |
+| TrOCR small handwritten (ONNX int8), own line splitting | 2/10 (number, due date) | 1/11 (due date) | 3–4 s | 64 MB (encoder 23 + decoder 41) | **invents fluent English text** („Hemispherer“ for „Beispielort“, „Hallmark since a“): dangerous for suggestions |
+| PaddleOCR PP-OCRv3 (via RapidOCR, ONNX), print model ch+en | 1/10 (due date) | 2/11 (due date, net 333.00) | 0.5–0.7 s | 13.7 MB (det 2.4 + rec 10.7 + cls 0.6) | finds every text line reliably; letters wrong but „close“ (2-TEST-0461, 02.12.2020, 36202) |
 
-- huggingface.co (TrOCR weights);
-- paddleocr.bj.bcebos.com (PaddleOCR models);
-- zenodo.org (Kraken models);
-- download.pytorch.org (CPU PyTorch for the test bench).
+What this shows:
+
+1. **None of them reads everyday German handwriting.** The best result is 2 of 10–11 fields, and the due date is the
+   only field all of them get (it stands alone on its own line).
+2. **TrOCR is the worst fit despite being a „handwriting“ model.** It was trained on English (IAM), knows no ä/ö/ü/ß,
+   and makes up plausible English words instead of failing visibly. Its weights also carry a licence problem:
+   - The Microsoft model card names no licence.
+   - The weights were fine-tuned on IAM, which is non-commercial research data (from knowledge).
+   - The ONNX conversion (Xenova) is tagged MIT, but that cannot license the underlying weights.
+   → **Excluded.**
+3. **PaddleOCR is the best basis.** Its line detection works on handwriting, its errors are near-misses, and it is
+   small and fast enough for phones. Licence: Apache 2.0 for code and models (PyPI metadata of RapidOCR: Apache-2.0;
+   PaddleOCR repo, from knowledge).
+   - A **Latin/German recognition model fine-tuned on handwriting** would likely lift the hit rate substantially;
+     that is my judgement, not measured.
+   - It needs **training data we may use commercially**: our own TEST handwriting from many writers (hundreds of
+     lines), plus permissive datasets, if any exist for German. IAM is NC, so it is excluded.
+   - It also needs a GPU for training: a few hours per run.
+4. **Kraken** was not measured. Its public models are for historical manuscripts, with mixed licences (some NC), and
+   it has no phone runtime.
+
+**Later, when worth it:** collect handwritten TEST lines from 10–20 writers (Claas's pages are the first). Then
+fine-tune PP-OCR rec (Latin character set) and re-run this table. Ship only if it clearly beats assisted typing, and
+keep the confidence gate so low-confidence results never become suggestions.
+
+Test bench (not shipped):
+- TrOCR: `tools/scanner-spike/trocr_lines.py`.
+- PaddleOCR: `pip install rapidocr_onnxruntime`, then `RapidOCR()(image)`.
+
+**Network:** the model hosts were added to the „rechnungs-app“ environment with Claas's approval: huggingface.co
+(+ cdn-lfs.hf.co, cas-bridge.xethub.hf.co, us.aws.cdn.hf.co), paddleocr.bj.bcebos.com, zenodo.org, download.pytorch.org.
 
 ## 4. Speed
 
