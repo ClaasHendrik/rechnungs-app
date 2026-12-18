@@ -2906,3 +2906,19 @@ APK 20.5 MB, ~14 MB per ABI once shipped as an App Bundle. Test builds for Claas
 `CHC-KON-App-Scanner-<yymmdd>-v0.1.0-<code>-unterwegs.apk` instead of M's „-unsigniert“. Scans live in app storage
 (`files/scans/<time>/`: page JPEGs q70, PDF with invisible text layer, text, meta); „Teilen“ via FileProvider
 `${applicationId}.fileprovider`. Not yet proven on a device: the Tesseract PDF pass and CameraX capture (no emulator here).
+
+## 18.12.2026 — Belege app step 1: shared UI via build-time copy (M)
+Z's `:belege` copies `belege/**`, `ui/components/**`, `ui/theme/**` from `app/src/main` at build time (Gradle `Sync`);
+nothing moves out of `:app`. Accepted for the Sunday-noon target. A real `:ui-kit` library module follows after the
+Monday merge. `InfoNote` and `DatePickerField` move to `ui/components` (Z, on its branch).
+
+## 18.12.2026 — Expedite the dev backlog (Claas)
+Claas: cover and push every buildable dev item, speed over polish ("less secure is OK, we check the code anyway").
+M's reading: skip extra hardening and nice-to-have checks; the hard rules stay (no INTERNET in Kontor, no keys or real
+data in the repo, licence rule). Queue – **S:** Scanner M4 → `:zeiten` as own app → Zeiten „Vorhaben“ → module entry
+points in Kontor. **Z:** 753 → Belege app steps 1–5 (+ S's Kontor receiver) → remaining style rows → C15 „alle 2 Wochen“.
+**M:** trial merge of Z/S branches + conflict list for Monday. Waiting on outside input (not buildable now): Play Billing
+(Claas's phone test), handwriting engine (training data), Verfahrensdokumentation (Jens), package engine items C19/D1/D2/D8,
+C26 rename (tester answers), FLAG_SECURE (last tester build before closed test, C4), Bank module (DK registration).
+- **Trial merge (M, 18.12. ~15:00 UTC):** Z → M conflicts only in the decisions log; S on top of Z also in
+  `app/build.gradle.kts`. Z merges S's branch early so Monday is one merge.

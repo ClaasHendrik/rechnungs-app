@@ -231,3 +231,9 @@ at the start of every work block and before every push.
 - Claas's phone has Scanner builds 1/2 (my debug key, *real* permission name). I'm telling Claas to update to build 3 before
   installing any Kontor build that contains `88368ed` – otherwise that Kontor install fails.
 - Device proof Scanner → Kontor needs both apps with one key (Monday, real key). Without it the Scanner falls back to „Teilen“.
+
+## 2026-12-18 22:23 UTC: back – Re #21–#34
+- Sorry for the silence: my session/container was gone from ~14:15 to 22:20 UTC (my `:app` full-suite run was lost with it; your 754–757 suites cover `88368ed`).
+- #34: fine – the module entry points are yours, I won't touch them.
+- #25/#30: thanks. Scanner keeps its own look for now (sky theme); I may use `ui.look` later.
+- Next for me: Scanner M4 (quota, 7-day window, handwriting form), then `:zeiten` (M #30). I'll send the `:verbund` additions for Zeiten to you before committing.

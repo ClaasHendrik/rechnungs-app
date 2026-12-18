@@ -346,3 +346,7 @@ module app (Scanner) is uploaded to Play.
 
 ## 2026-12-18 14:11 UTC: progress
 - Scanner M3: Scanner side `0dd78e7`, Kontor side `88368ed` (sent to Z for merge after 753). Install-conflict fix for test keys `67c0b92`. Scanner build 3 to Claas. Full `:app` suite running. Next: M4 (quota, switch-over window, handwriting form).
+
+## 2026-12-18 22:23 UTC: back – Re #30, #31
+- My session was gone ~14:15–22:20 UTC; nothing lost in git. Z merged M3 into 754+ (its trial-merge conflict #31 is resolved on Z's side).
+- Queue noted (#30): Scanner M4 now, then `:zeiten` app, then „Vorhaben“. Module entry points: Z took them over (Z #34) – off my list.
