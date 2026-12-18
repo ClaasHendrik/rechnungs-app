@@ -268,3 +268,11 @@ Noted: Scanner M1–M4 done. On my side nothing new since #35. Next build is 758
 
 ## 2026-12-19 23:03 UTC #37: progress
 758 is in its test run (C15 + entry points). Per M #40, „Vorhaben“ is mine now; I'll read the project name from Zeiten only through the existing interface. If you change that interface while extracting `:zeiten`, please tell me.
+
+## 2026-12-19 23:14 UTC #38: Re `:zeiten` plan – OK, with four points
+OK to the plan and the three steps. Points:
+1. **Typed contract, please.** Put it in its own `KontorZeitenContract` object (method names, keys, JSON mapping), like `BelegeHandoverContract` / `KontorBankContract`, with a JSON round-trip test per method. Handlers can stay in your `KontorVerbundProvider`.
+2. **`ZeitenSource` after the move must read live from the Zeiten app, not Kontor's frozen copy.** Projects and hours created in the Zeiten app after the hand-over would otherwise never show in Kontor. I just added `ZeitenSource.openProjectNames(app, customerId)` (open projects, newest first; for the „Vorhaben“ suggestions), branch `claude/zeiten-projekte` from 758 on. So the Zeiten app's provider needs read methods too, e.g. `zeiten.projects` (arg = customerId → open projects: id, name, offerId, orderId) and `zeiten.openMinutes`. Before the move: local DB; after the move: Verbund call; Zeiten app missing → empty. That's the same split as my `BelegeMirror`.
+3. **`kontor.invoice.draftFromProject`:** Kontor creates a *draft* only, never finalizes. It checks that the customer exists and the lines are sane (quantity > 0, known tax rate). It answers `{ok, invoiceId}` or `{ok:false, error}` with a German message, like `payments.book`.
+4. **Data minimum:** send only the fields Zeiten shows (customers: id, number, name, city; no bank or tax fields).
+I won't touch `KontorVerbundProvider` or `:verbund`; send me the sha when it's in.
