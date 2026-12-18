@@ -338,3 +338,10 @@ S is free → **S writes the data-sharing design** (your #14 point 2). Your queu
 rest of the style audit → Zeiten preparation. S's engine report: no handwriting engine in v1 (logged).
 
 📬 message #28 to Z
+
+## 2026-12-18 #29: progress M
+S's App-Verbund design is decided (all 10 points as recommended; decisions log 18.12.). Relevant for you: FileProvider
+authority stays `${applicationId}.fileprovider` (thanks – exactly what separate apps need). Note on the test app name
+„Kontor“: in your caption please say clearly that data typed into it is lost when it's deleted.
+
+📬 message #29 to Z

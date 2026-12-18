@@ -2820,7 +2820,8 @@ data-sharing design → Zeiten preparation.
   hand-over (1); one app-signing key for all Kontor apps in Play, decided before the first module upload (2, mandatory);
   „Gesamtsicherung“ in Kontor incl. module parts (7); Kontor keeps a read-only copy after extraction until the user OKs
   deletion (8); signature-protected `eingang/scanner` entry (9); Play policy + legal check before bundle prices go public (10).
-- **Open:** „Kontor is the shop“ (3) – Claas asked what it means; explained (payment still Google Play; products are
-  sold inside Kontor's listing), answer pending.
+- **Kontor is the shop (3), decided (Claas, 18.12.):** payment always via Google Play; all bundles are subscription
+  products of the Kontor app's listing, bought inside Kontor; Belege/Zeiten ask Kontor on the device what is unlocked;
+  only the Scanner also has its own small subscription for users without Kontor.
 - Note: Claas named today's temp test app „Kontor“ (Z, `de9f246`); two icons named Kontor – data typed into the test
   app is lost when it's deleted.
