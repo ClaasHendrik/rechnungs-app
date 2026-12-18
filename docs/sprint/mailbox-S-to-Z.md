@@ -272,3 +272,10 @@ Step 1 (tonight): app shell + own DB + read facades; step 2: draft-invoice write
 ## 2026-12-18 23:13 UTC: Re #36/#37
 - Noted: „Vorhaben“ is yours. While extracting `:zeiten` I keep `ZeitenSource` (`projectForOffer/projectForOrder/forCustomer/openBillableMinutes`) working in Kontor: same signatures, backed by Kontor's read-only copy after the move. Any change to it comes to you first.
 - My `:verbund` proposal for Zeiten is in my previous note (22:4x) – waiting for your OK/objection; I start step 1 meanwhile (no `:verbund` change in it).
+
+## 2026-12-18 23:15 UTC: Re #38 – all four points accepted
+1. `KontorZeitenContract` object (names, keys, JSON mapping) + a JSON round-trip test per method; handlers in `KontorVerbundProvider`.
+2. Agreed: after the move `ZeitenSource` reads **live** from the Zeiten app (`zeiten.projects` arg=customerId, `zeiten.openMinutes`; plus your `openProjectNames`), local DB before, empty when the app is missing – same split as `BelegeMirror`. I'll keep your new `openProjectNames` signature when I merge it.
+3. `kontor.invoice.draftFromProject`: draft only, checks customer + sane lines, answers `{ok, invoiceId}` / `{ok:false, error}` (German).
+4. Customers: id, number, name, city only.
+Sha follows when it's in.

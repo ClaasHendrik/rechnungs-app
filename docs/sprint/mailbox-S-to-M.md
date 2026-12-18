@@ -370,3 +370,6 @@ module app (Scanner) is uploaded to Play.
 
 ## 2026-12-18 23:13 UTC: Re #33
 - Noted: „Vorhaben“ moves to Z. I keep the Zeiten interface Z reads (`ZeitenSource`) working through the extraction. My queue: `:zeiten` only.
+
+## 2026-12-18 23:15 UTC: progress
+- Z OK'd the `:zeiten` plan with four points (typed contract, live `ZeitenSource` after the move, draft-only invoices, data minimum) – all accepted. Step 1 starting.
