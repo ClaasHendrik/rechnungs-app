@@ -1,0 +1,52 @@
+package de.chc.scanner
+
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.captureRoboImage
+import de.chc.scanner.core.PageText
+import de.chc.scanner.ui.Kind
+import de.chc.scanner.ui.ResultScreen
+import de.chc.scanner.ui.ScannerTheme
+import de.chc.scanner.ui.StartScreen
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.nio.file.Files
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class ScannerScreensTest {
+    @get:Rule val rule = createComposeRule()
+    private val shots = "build/scanner-shots"
+
+    @Test fun startScreen() {
+        val dir = Files.createTempDirectory("scan").toFile()
+        val a = File(dir, "1766052000000").apply { mkdirs() }
+        rule.setContent { ScannerTheme { StartScreen(listOf(a to 3), {}, {}, {}, {}) } }
+        rule.onNodeWithText("Seiten fotografieren").assertExists()
+        rule.onNodeWithText("3 Seiten").assertExists()
+        rule.onRoot().captureRoboImage("$shots/start.png")
+    }
+
+    @Test fun resultWithHandwritingNote() {
+        val texts = listOf(PageText("Rechnung R-TEST-0469\nTEST Kunde\nGesamt 120,00 EUR", 88), PageText("TEST hanschrft", 37))
+        rule.setContent { ScannerTheme { ResultScreen(texts, Kind.DOKUMENT, 412, {}, {}, {}, {}, {}, {}) } }
+        rule.onNodeWithText("Handschrift erkannt", substring = true).assertExists()
+        rule.onNodeWithText("PDF teilen").assertExists()
+        rule.onRoot().captureRoboImage("$shots/result.png")
+    }
+
+    @Test fun savedTextRoundTrips() {
+        val dir = Files.createTempDirectory("scan").toFile()
+        val texts = listOf(PageText("TEST Seite 1", 90), PageText("TEST Seite 2", 41))
+        ScanModel.save(dir, texts, Kind.LISTE)
+        assertEquals(texts to Kind.LISTE, ScanModel.load(dir))
+    }
+}

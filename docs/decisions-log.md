@@ -2895,3 +2895,14 @@ functions and integration with the main app. M: S keeps the Scanner (M1–M4); Z
 **Zeiten preparation moves behind it** (overrules the earlier Z order). Caveat: the signature-protected channel between
 apps only works on a device when all apps carry the same key – today's test key lives in Z's session; device proof of
 the integration waits for Claas's real key. Claas communicates today via photos of handwritten notes (works, block letters).
+
+**18.12.2026 – Scanner app M1 (S).** New Gradle application module `:scanner` (app id `de.chc.scanner`, versionCode 1,
+versionName 0.1.0), depending only on `:verbund` (no `:app` internals). `PageCorners`/`ScanPages` moved from `:app` into
+`:scanner` (`de.chc.scanner.core`); `OcrParserHitRateTest` stays in `:app`. OCR: vendored Tesseract4Android 4.9.0 AAR
+(SHA-256 checked at build) + tessdata_fast deu/eng + pdf.ttf in assets; arm64-v8a and armeabi-v7a only. No INTERNET
+permission (checked in the merged manifest). Release is minified (R8, keep rules for the Tesseract/Leptonica JNI classes):
+APK 20.5 MB, ~14 MB per ABI once shipped as an App Bundle. Test builds for Claas: `-Punterwegs` → `de.chc.scanner.unterwegs`,
+„Scanner (Test)“, signed with the build machine's debug key (an unsigned APK cannot be installed); file name
+`CHC-KON-App-Scanner-<yymmdd>-v0.1.0-<code>-unterwegs.apk` instead of M's „-unsigniert“. Scans live in app storage
+(`files/scans/<time>/`: page JPEGs q70, PDF with invisible text layer, text, meta); „Teilen“ via FileProvider
+`${applicationId}.fileprovider`. Not yet proven on a device: the Tesseract PDF pass and CameraX capture (no emulator here).

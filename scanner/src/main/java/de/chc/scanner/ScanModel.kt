@@ -1,0 +1,189 @@
+package de.chc.scanner
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import de.chc.scanner.core.Images
+import de.chc.scanner.core.Ocr
+import de.chc.scanner.core.PageText
+import de.chc.scanner.core.ScanStore
+import de.chc.scanner.ui.Kind
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** Screens of the scanner flow (simple state machine, no navigation library). */
+sealed interface Screen {
+    data object Start : Screen
+    data class Camera(val retake: Int? = null) : Screen
+    data object Pages : Screen
+    data class Working(val done: Int, val total: Int) : Screen
+    data class Result(val scan: File) : Screen
+    data object Licenses : Screen
+}
+
+/**
+ * Holds the scan in progress. Pages are straightened JPEGs in the scan folder; the finished scan keeps the PDF,
+ * the page JPEGs and `text.txt` (pages separated by form feeds) plus `meta.txt` (kind and confidences).
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class ScanModel(app: Application) : AndroidViewModel(app) {
+    private val store = ScanStore(app)
+    private val ocr = Ocr(app)
+    /** One OCR/image job at a time (Tesseract is not thread-safe). */
+    private val worker = Dispatchers.IO.limitedParallelism(1)
+
+    var screen by mutableStateOf<Screen>(Screen.Start)
+    var scans by mutableStateOf(listScans())
+        private set
+    val pages = mutableStateListOf<File>()
+    var kind by mutableStateOf(Kind.DOKUMENT)
+    var busy by mutableStateOf(false)
+        private set
+    var note by mutableStateOf<String?>(null)
+    private var scan: File? = null
+
+    private fun listScans() = store.finished().sortedByDescending { it.name }
+        .map { d -> d to d.listFiles().orEmpty().count { it.name.startsWith("page_") } }
+
+    fun refresh() { scans = listScans() }
+
+    private fun currentScan(): File = scan ?: store.newScan().also { scan = it }
+
+    fun startCamera() { newScanIfFinished(); note = null; screen = Screen.Camera() }
+
+    private fun newScanIfFinished() {
+        if (screen is Screen.Start || screen is Screen.Result) { scan = null; pages.clear(); kind = Kind.DOKUMENT; store.dropUnfinished() }
+    }
+
+    /** A raw camera file arrived: straighten it and put it at the end, or in place of the page being retaken. */
+    fun addPhoto(raw: File, retake: Int?) {
+        busy = true
+        viewModelScope.launch {
+            val result = withContext(worker) {
+                try {
+                    val photo = Images.decode(raw) ?: return@withContext null
+                    val page = Images.straighten(photo)
+                    val f = store.pageFile(currentScan(), pages.size + 1)
+                    Images.saveJpeg(page.bitmap, f)
+                    f to page.edgesFound
+                } finally { raw.delete() }
+            }
+            busy = false
+            if (result == null) { note = "Das Foto konnte nicht gelesen werden. Bitte noch einmal."; return@launch }
+            val (f, edges) = result
+            note = if (edges) null else "Blattränder nicht gefunden – das ganze Foto wird verwendet. Sie können die Seite neu aufnehmen."
+            if (retake != null && retake in pages.indices) { pages[retake].delete(); pages[retake] = f; screen = Screen.Pages }
+            else pages += f
+        }
+    }
+
+    /** Photos (each one page, straightened) or PDFs (each page rendered) picked from the device. */
+    fun addFiles(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        newScanIfFinished()
+        busy = true
+        viewModelScope.launch {
+            val cr = getApplication<Application>().contentResolver
+            var failed = 0
+            withContext(worker) {
+                for (uri in uris) try {
+                    val type = cr.getType(uri).orEmpty()
+                    if (type == "application/pdf" || uri.path.orEmpty().endsWith(".pdf", true)) {
+                        cr.openFileDescriptor(uri, "r")?.use { renderPdf(it) }
+                    } else {
+                        val photo = cr.openInputStream(uri)?.use { Images.decode(it) } ?: run { failed++; null } ?: continue
+                        val page = Images.straighten(photo)
+                        val f = store.pageFile(currentScan(), pages.size + 1)
+                        Images.saveJpeg(page.bitmap, f)
+                        withContext(Dispatchers.Main) { pages += f }
+                    }
+                } catch (e: Exception) { failed++ }
+            }
+            busy = false
+            note = if (failed > 0) "$failed Datei(en) konnten nicht geöffnet werden." else null
+            if (pages.isNotEmpty()) screen = Screen.Pages
+        }
+    }
+
+    private suspend fun renderPdf(fd: ParcelFileDescriptor) {
+        PdfRenderer(fd).use { r ->
+            for (i in 0 until r.pageCount) r.openPage(i).use { p ->
+                // ~200 dpi for A4: enough for OCR, small enough for memory.
+                val scale = 2200f / maxOf(p.width, p.height)
+                val bmp = Bitmap.createBitmap((p.width * scale).toInt(), (p.height * scale).toInt(), Bitmap.Config.ARGB_8888)
+                bmp.eraseColor(Color.WHITE)
+                p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                val f = store.pageFile(currentScan(), pages.size + 1)
+                Images.saveJpeg(bmp, f, 80)
+                withContext(Dispatchers.Main) { pages += f }
+            }
+        }
+    }
+
+    fun move(from: Int, to: Int) { if (from in pages.indices && to in pages.indices) pages.add(to, pages.removeAt(from)) }
+    fun deletePage(i: Int) { if (i in pages.indices) { pages.removeAt(i).delete(); if (pages.isEmpty()) screen = Screen.Start } }
+
+    fun read() {
+        val s = currentScan()
+        val list = kind == Kind.LISTE
+        val files = pages.toList()
+        screen = Screen.Working(0, files.size)
+        viewModelScope.launch {
+            val texts = try {
+                withContext(worker) {
+                    ocr.pdf(files, store.pdfFile(s), "Scan", list) { i -> viewModelScope.launch(Dispatchers.Main) { screen = Screen.Working(i, files.size) } }
+                }
+            } catch (e: Exception) {
+                note = "Das Lesen hat nicht geklappt (${e.message}). Bitte versuchen Sie es noch einmal."
+                screen = Screen.Pages
+                return@launch
+            }
+            withContext(Dispatchers.IO) { save(s, texts, kind) }
+            refresh()
+            screen = Screen.Result(s)
+        }
+    }
+
+    fun open(dir: File) { scan = dir; screen = Screen.Result(dir) }
+
+    fun deleteScan(dir: File) { store.delete(dir); scan = null; pages.clear(); refresh(); screen = Screen.Start }
+
+    fun back() {
+        screen = when (val s = screen) {
+            is Screen.Camera -> if (s.retake != null || pages.isNotEmpty()) Screen.Pages else Screen.Start
+            Screen.Pages, is Screen.Result, Screen.Licenses -> Screen.Start
+            else -> s
+        }
+        if (screen == Screen.Start) refresh()
+    }
+
+    fun pdfOf(dir: File) = store.pdfOf(dir)
+
+    companion object {
+        fun save(dir: File, texts: List<PageText>, kind: Kind) {
+            File(dir, "text.txt").writeText(texts.joinToString("\u000C") { it.text })
+            File(dir, "meta.txt").writeText("kind=${kind.name}\nconfidence=" + texts.joinToString(",") { it.confidence.toString() } + "\n")
+        }
+
+        fun load(dir: File): Pair<List<PageText>, Kind> {
+            val text = File(dir, "text.txt").takeIf { it.exists() }?.readText().orEmpty().split('\u000C')
+            val meta = File(dir, "meta.txt").takeIf { it.exists() }?.readLines().orEmpty()
+                .mapNotNull { l -> l.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
+            val conf = meta["confidence"].orEmpty().split(',').map { it.toIntOrNull() ?: 100 }
+            val kind = Kind.entries.firstOrNull { it.name == meta["kind"] } ?: Kind.DOKUMENT
+            return text.mapIndexed { i, t -> PageText(t, conf.getOrElse(i) { 100 }) } to kind
+        }
+    }
+}
