@@ -2778,3 +2778,12 @@ claude.ai chat); the PDF is the reference. Splash icon unchanged.
 - **Rule for all app icons (Claas, 18.12.):** the main app's launcher construction (whole lower part in the app colour,
   symbol as in the mock-up) is the guidance for every module app icon (Belege, Zeiten, Scanner, Bank, Fahrer-App). Written
   into `brand/icons/CHC-KON-Icon-Familie-261217-v3.md`.
+
+## 18.12.2026 — Styles: gaps against the style sheets; Z completes them (Claas)
+Claas on an A13 (build 749): Anstoß buttons/chips look like the default. Not the device – the code (747 style system)
+implements only part of the sheets (`docs/styles/style-elements-spec.md`). Anstoß gaps found by M: chip skew −10°,
+CAPS on button/chip labels, chip labels in the style font, gold gradient for main button / active chip / nav pill
+(active chip shows teal instead of gold), gradient card border cyan→pink, gold „player card“ KPI, gold gradient
+headings, speed stripes in the bar. Anstoß's 8 dp chips equal Material's default, so they look unchanged. Other styles
+not yet audited. **Decision (Claas): Z does the styles** (S stays on the Scanner spike); order for Z: 750 → styles →
+data-sharing design → Zeiten preparation.

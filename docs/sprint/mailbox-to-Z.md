@@ -246,3 +246,23 @@ guidance for **every** module app icon (Scanner sky, Belege orange, Zeiten purpl
 `brand/icons/CHC-KON-Icon-Familie-261217-v3.md` („Android launcher rule“). Use it when an app gets its own icon.
 
 📬 message #20 to Z
+
+## 2026-12-18 #21: new block – complete all 8 styles against their sheets (Claas: Z does it)
+Claas sees on his A13 (749) that Anstoß buttons/chips look like the default. Cause: the 747 style system covers only
+part of `docs/styles/style-elements-spec.md`. **Order now: 750 → this block (751) → data-sharing design → Zeiten prep.**
+1. **Audit first:** for each of the 8 styles, light + dark, every row of the spec table (button, main button, chip,
+   active chip, card, KPI card, overdue, top bar + title, headings, labels, badges, nav, FAB, input, decorations) →
+   `docs/styles/style-gap-audit.md` with „sheet / app / gap“. Shots of the style walk before/after.
+2. **Shared component work** (Controls.kt, AppTopBar, cards): `StyleSpec`/`LookExtras` get what's missing – e.g.
+   `chipSkew` (Anstoß −10°, text counter-skewed or skewed as the sheet shows; keep the 48 dp touch area),
+   `buttonCaps`/`chipCaps`, chip labels in the style's button/label font, `Brush` fills for main button / active chip /
+   nav pill (gradients), gradient card border, gradient heading text (keep plain text semantics), bar decoration
+   (Anstoß speed stripes). Defaults = „as before“, so Nordlicht II stays pixel-identical.
+3. **Known Anstoß gaps (M):** skew, CAPS, Exo 2 on chips, gold gradient main button / active chip (shows teal now) /
+   nav pill, cyan→pink card border, gold KPI „player card“, gold gradient headings, speed stripes.
+4. Rules still apply: contrast (extend `StyleContrastTest` for gradient fills – test against the darkest/lightest stop),
+   active chip check icon, 48 dp targets, „Besonders gut lesbar“ drops decoration fonts, glow in dark only, Nordlicht II
+   unchanged. S built the style code – ask S via `mailbox-Z-to-S.md` when unsure; S answers between spike steps.
+5. Ship as 751 with before/after shots per style in the protocol.
+
+📬 message #21 to Z
