@@ -7,6 +7,15 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.38 (18.12.2026, Build 754) — Zusammenarbeit mit der App „Belege & Ausgaben“
+
+- **Belege umziehen:** Ist die neue App „Belege & Ausgaben“ installiert, bietet sie an, die Belege und Kontoauszüge aus
+  Kontor zu übernehmen. Sie werden vollständig und geprüft übertragen; Kontor behält eine Kopie zum Ansehen.
+- **Nach dem Umzug** zeigt Kontor unter „Belege & Ausgaben“ einen Hinweis mit „Belege & Ausgaben öffnen“; „Beleg
+  erfassen“ auf der Startseite öffnet die neue App. Der Export für den Steuerberater und die Datensicherung holen sich
+  die aktuellen Belege aus der neuen App.
+- **Scanner:** Kontor nimmt Ergebnisse aus der Scanner-App entgegen (Vorbereitung, noch ohne sichtbare Änderung).
+
 ## Neu in 0.9.37 (18.12.2026, Build 753) — Status-Kästchen und Überschriften in den Zusatz-Stilen
 
 - **Status** („Abgeschlossen“, „Zum Prüfen“, „Offen: …“) in allen Zusatz-Stilen als umrandetes Kästchen in

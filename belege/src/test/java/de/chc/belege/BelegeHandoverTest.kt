@@ -49,7 +49,7 @@ class BelegeHandoverTest {
         KontorStatus.probe = { KontorStatus.State.CONNECTED }
         KontorHandover.info = { KontorHandover.Info("de.chc.rechnung.unterwegs", summary, if (confirmed > 0) 1L else 0L) }
         KontorHandover.openPart = { _, _ -> ByteArrayInputStream(part) }
-        KontorHandover.confirm = { _, _ -> confirmed++ }
+        KontorHandover.confirm = { _, _ -> confirmed++; 1L }
         compose.activityRule.scenario.recreate()
     }
 
@@ -66,6 +66,7 @@ class BelegeHandoverTest {
         waitForText("TEST Tankstelle")
         waitForText("Belege (1)")
         assertEquals(1, confirmed)
+        assertEquals(1L, KontorHandover.tookOverAt(compose.activity))
         val app = compose.activity.application as RechnungApp
         assertEquals(41L, runBlocking { app.database.expenseDao().getAll().single().id })
         compose.waitUntil(30_000) {

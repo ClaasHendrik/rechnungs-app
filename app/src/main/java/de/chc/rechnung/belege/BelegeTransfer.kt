@@ -46,6 +46,9 @@ object BelegeTransfer {
 
     class Mismatch(val expected: Summary, val actual: Summary) : Exception("Übernahme unvollständig")
 
+    /** The part comes from another take-over than expected (e.g. a reinstalled Belege app) – nothing was written. */
+    class NotPaired(val tookOverAt: Long) : Exception("Belege-Stand gehört nicht zu dieser Übernahme")
+
     fun summary(db: SupportSQLiteDatabase, filesDir: File): Summary {
         val counts = BelegeBackupPart.TABLES.associateWith { t -> db.query("SELECT COUNT(*) FROM $t").use { if (it.moveToFirst()) it.getInt(0) else 0 } }
         val gross = db.query("SELECT COALESCE(SUM(ROUND(gross * 100)), 0) FROM expenses").use { if (it.moveToFirst()) it.getLong(0) else 0L }
@@ -55,8 +58,11 @@ object BelegeTransfer {
     private fun belegeFiles(filesDir: File): List<File> =
         File(filesDir, BelegeBackupPart.FILES_DIR).listFiles()?.filter { it.isFile }?.sortedBy { it.name } ?: emptyList()
 
-    /** Writes the whole Belege part of [db] and [filesDir] to [out] (closes it). */
-    fun write(db: SupportSQLiteDatabase, filesDir: File, out: OutputStream): Summary {
+    /**
+     * Writes the whole Belege part of [db] and [filesDir] to [out] (closes it). [tookOverAt]: the Belege app's record of
+     * which take-over its data comes from (Kontor's confirm time; 0 when Kontor writes).
+     */
+    fun write(db: SupportSQLiteDatabase, filesDir: File, out: OutputStream, tookOverAt: Long = 0L): Summary {
         val summary = summary(db, filesDir)
         val tables = JSONObject()
         for (t in BelegeBackupPart.TABLES) {
@@ -66,7 +72,7 @@ object BelegeTransfer {
         }
         ZipOutputStream(out).use { zip ->
             zip.putNextEntry(ZipEntry("part.json"))
-            zip.write(JSONObject().put("format", FORMAT).put("summary", summary.toJson()).put("tables", tables).toString().toByteArray())
+            zip.write(JSONObject().put("format", FORMAT).put("tookOverAt", tookOverAt).put("summary", summary.toJson()).put("tables", tables).toString().toByteArray())
             zip.closeEntry()
             for (f in belegeFiles(filesDir)) {
                 zip.putNextEntry(ZipEntry("files/" + f.name))
@@ -97,9 +103,15 @@ object BelegeTransfer {
      * folder. All rows in one transaction. Afterwards the target must hold at least what the part says (counts per
      * table, gross total, files) – otherwise [Mismatch] and the caller does not confirm the move.
      */
-    fun read(db: SupportSQLiteDatabase, filesDir: File, input: InputStream): Summary {
+    fun read(
+        db: SupportSQLiteDatabase, filesDir: File, input: InputStream, replace: Boolean = false,
+        accept: (tookOverAt: Long) -> Boolean = { true },
+    ): Summary {
         var part: JSONObject? = null
+        // Files are staged on disk (many receipt photos would not fit in memory) and moved in after the checks.
+        val staging = File(filesDir, BelegeBackupPart.FILES_DIR + "-incoming").apply { deleteRecursively(); mkdirs() }
         val dir = File(filesDir, BelegeBackupPart.FILES_DIR).apply { mkdirs() }
+        val incoming = mutableSetOf<String>()
         ZipInputStream(input).use { zip ->
             while (true) {
                 val e = zip.nextEntry ?: break
@@ -107,13 +119,22 @@ object BelegeTransfer {
                     e.name == "part.json" -> part = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
                     e.name.startsWith("files/") && !e.isDirectory -> {
                         val name = File(e.name).name // no paths from outside
-                        if (name.isNotBlank()) File(dir, name).outputStream().use { zip.copyTo(it) }
+                        if (name.isNotBlank()) File(staging, name).outputStream().use { zip.copyTo(it) }
                     }
                 }
             }
         }
-        val p = part ?: throw IllegalArgumentException("Keine Belege-Daten im Paket")
-        require(p.getInt("format") <= FORMAT) { "Bitte aktualisieren Sie die App, um diese Belege zu übernehmen." }
+        val p = part ?: run { staging.deleteRecursively(); throw IllegalArgumentException("Keine Belege-Daten im Paket") }
+        if (p.getInt("format") > FORMAT) { staging.deleteRecursively(); throw IllegalArgumentException("Bitte aktualisieren Sie die App, um diese Belege zu übernehmen.") }
+        val tookOverAt = p.optLong("tookOverAt", 0L)
+        if (!accept(tookOverAt)) { staging.deleteRecursively(); throw NotPaired(tookOverAt) }
+        // Files only after the checks above, so a refused part leaves the folder as it was.
+        staging.listFiles()?.forEach { f ->
+            val to = File(dir, f.name)
+            if (!f.renameTo(to)) { f.copyTo(to, overwrite = true); f.delete() }
+            incoming += f.name
+        }
+        staging.deleteRecursively()
         val expected = Summary.fromJson(p.getJSONObject("summary"))
         val tables = p.getJSONObject("tables")
         db.beginTransaction()
@@ -122,6 +143,8 @@ object BelegeTransfer {
             val triggers = db.query("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name IN (" +
                 BelegeBackupPart.TABLES.joinToString { "'$it'" } + ")").use { c -> buildList { while (c.moveToNext()) add(c.getString(0) to c.getString(1)) } }
             triggers.forEach { (name, _) -> db.execSQL("DROP TRIGGER IF EXISTS `$name`") }
+            // Mirror mode (Kontor's copy after the move): the target becomes exactly the part – deleted rows go too.
+            if (replace) BelegeBackupPart.TABLES.forEach { db.execSQL("DELETE FROM $it") }
             for (t in BelegeBackupPart.TABLES) {
                 val rows = tables.optJSONArray(t) ?: continue
                 val columns = db.query("PRAGMA table_info($t)").use { c -> buildSet { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("name"))) } }
@@ -143,14 +166,18 @@ object BelegeTransfer {
                 }
             }
             triggers.forEach { (_, sql) -> db.execSQL(sql) }
+            // Checked inside the transaction: on a mismatch the rows are rolled back (files stay, they are only extra).
+            val rows = summary(db, filesDir)
+            val ok = if (replace) rows.counts == expected.counts && rows.grossCents == expected.grossCents else
+                expected.counts.all { (t, n) -> (rows.counts[t] ?: 0) >= n } &&
+                    (rows.grossCents == expected.grossCents || rows.receipts > expected.receipts)
+            if (!ok || incoming.size < expected.files) throw Mismatch(expected, rows)
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
-        val actual = summary(db, filesDir)
-        val ok = expected.counts.all { (t, n) -> (actual.counts[t] ?: 0) >= n } && actual.files >= expected.files &&
-            (actual.grossCents == expected.grossCents || actual.receipts > expected.receipts)
-        if (!ok) throw Mismatch(expected, actual)
+        // Mirror mode: files no longer in the Belege app go too (only after a checked copy).
+        if (replace) dir.listFiles()?.filter { it.isFile && it.name !in incoming }?.forEach { it.delete() }
         return expected
     }
 }
@@ -161,8 +188,12 @@ object BelegeHandoverContract {
     const val METHOD_INFO = "belege.handover.info"
     /** Kontor: the Belege app has imported and checked the part; Kontor keeps its copy read-only from now on. */
     const val METHOD_CONFIRM = "belege.handover.confirm"
-    /** Path for ContentResolver.openInputStream on Kontor's Verbund authority: the part as ZIP. */
+    /** Path for ContentResolver.openInputStream on the owner's Verbund authority (Kontor before the move, the Belege app after it): the part as ZIP. */
     const val PATH_PART = "belege/handover.zip"
+    /** Belege app: mark receipts as exported (level B) after Kontor wrote the tax-advisor ZIP: [KEY_IDS], [KEY_AT]. */
+    const val METHOD_MARK_EXPORTED = "belege.markExported"
+    const val KEY_IDS = "ids"
+    const val KEY_AT = "at"
     const val KEY_SUMMARY = "summary"
     const val KEY_MOVED_AT = "movedAt"
 }

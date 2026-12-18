@@ -8,8 +8,8 @@ import android.os.Bundle
 import de.chc.verbund.Verbund
 
 /**
- * The Belege app's end of the App-Verbund (design §2): signature-protected (manifest), calls only. Step 2 answers
- * `contract`; the export, backup and hand-over methods follow with steps 3 and 4.
+ * The Belege app's end of the App-Verbund (design §2): signature-protected (manifest). `contract`, the Belege part for
+ * Kontor's mirror (openFile, used before Kontor's export and backup) and `belege.markExported`.
  */
 class BelegeVerbundProvider : ContentProvider() {
     override fun onCreate() = true
@@ -21,8 +21,25 @@ class BelegeVerbundProvider : ContentProvider() {
                 putInt(Verbund.KEY_CONTRACT, Verbund.CONTRACT_VERSION)
                 putLong(Verbund.KEY_APP_VERSION, appVersion(ctx))
             }
+            // Level B: Kontor wrote these receipts into the tax-advisor ZIP; from now on they change only as a correction.
+            de.chc.rechnung.belege.BelegeHandoverContract.METHOD_MARK_EXPORTED -> Bundle().apply {
+                val ids = extras?.getLongArray(de.chc.rechnung.belege.BelegeHandoverContract.KEY_IDS)?.toList().orEmpty()
+                val at = extras?.getLong(de.chc.rechnung.belege.BelegeHandoverContract.KEY_AT) ?: System.currentTimeMillis()
+                kotlinx.coroutines.runBlocking { de.chc.rechnung.belege.BelegeExportSource.markExported(ctx.applicationContext as de.chc.rechnung.RechnungApp, ids, at) }
+                putInt(de.chc.rechnung.belege.BelegeHandoverContract.KEY_IDS, ids.size)
+            }
             else -> null
         }
+    }
+
+    /** This app's Belege part for Kontor's mirror (export, backup), carrying the take-over it belongs to. */
+    override fun openFile(uri: Uri, mode: String): android.os.ParcelFileDescriptor? {
+        val ctx = context ?: return null
+        if (uri.path?.trimStart('/') != de.chc.rechnung.belege.BelegeHandoverContract.PATH_PART || mode != "r") return null
+        val file = java.io.File(java.io.File(ctx.cacheDir, "verbund").apply { mkdirs() }, "belege-part.zip")
+        val db = (ctx.applicationContext as de.chc.rechnung.RechnungApp).database.openHelper.readableDatabase
+        file.outputStream().use { de.chc.rechnung.belege.BelegeTransfer.write(db, ctx.filesDir, it, KontorHandover.tookOverAt(ctx)) }
+        return android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
     private fun appVersion(ctx: android.content.Context): Long = runCatching {

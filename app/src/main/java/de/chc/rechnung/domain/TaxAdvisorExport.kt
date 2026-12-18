@@ -308,6 +308,7 @@ object TaxAdvisorExport {
                 putText("Zusammenfassung.csv", summaryCsv(chosen, all, period, settings, excluded))
                 // 0.9.6: DATEV-Format files (preview until the tax advisor confirmed a test import).
                 val datevSettings = app.settingsRepository.datevFlow.first()
+                de.chc.rechnung.verbund.BelegeMirror.refresh(app) // after the move: current receipts from the Belege app
                 val belege = de.chc.rechnung.belege.BelegeExportSource.forPeriod(app, period.from, period.to)
                 val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings, expenses = belege.bookings /* S, 37: split receipts book per VAT rate */)
                 for ((name, bytes) in datev.files) put("DATEV/$name", bytes)
@@ -352,7 +353,9 @@ object TaxAdvisorExport {
                 }
             }
             // Level B (schema 25): receipts that went out are locked – booking fields change only as a documented correction.
-            de.chc.rechnung.belege.BelegeExportSource.markExported(app, exportedReceipts)
+            val exportedAt = System.currentTimeMillis()
+            de.chc.rechnung.belege.BelegeExportSource.markExported(app, exportedReceipts, exportedAt)
+            de.chc.rechnung.verbund.BelegeMirror.markExported(app, exportedReceipts, exportedAt)
         }
     }
 

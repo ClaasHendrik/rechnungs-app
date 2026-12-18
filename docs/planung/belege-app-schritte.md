@@ -23,9 +23,9 @@ Contract module: `:verbund` (S, 75bca91). App id `de.chc.belege` (+ `.unterwegs`
 |---|---|---|
 | 1 | Smallest working app: own module, own database, the three Belege screens, launcher icon (family rule, orange), no INTERNET, APK | **done 18.12.** – `de.chc.belege(.unterwegs)` 0.1.0 (1); start test green; sent to Claas as test app |
 | 2 | Verbund: provider in Belege (`contract`); Kontor check on every resume; without Kontor read-only + „Kontor installieren“ (Claas 18.12.) | **done 18.12.** – 0.1.1 (2), 3 tests green |
-| 2b | `belege.export` / `backup.export` in the Belege provider; Kontor reads export parts from it | open, comes with step 3 (only needed once Belege data leaves Kontor) |
+| 2b | Kontor's export, export check and backup use current Belege data after the move | **done 18.12.** – Kontor mirrors the paired Belege app (below) |
 | 3 | Hand-over Kontor → Belege (design §8): part from Kontor (repeatable), import + count/sum check in Belege, confirm, Kontor keeps a read-only copy | **done 18.12.** (code + tests; needs Kontor 754 on the phone) |
-| 4 | Gesamtsicherung: Kontor's backup pulls the Belege part, restore hands it back | open |
+| 4 | Gesamtsicherung: Kontor's backup holds the Belege data | **done 18.12.** via the mirror (refreshed before every backup). Restore: Kontor gets the mirror back; an empty Belege app offers the take-over again |
 | 5 | Bank matching over Verbund (`invoices/open`, `payments.book`), Kleinunternehmer and look from Kontor | open |
 
 The in-app Belege in Kontor stays as it is until the separate app is proven (M #32).
@@ -52,7 +52,17 @@ The in-app Belege in Kontor stays as it is until the separate app is proven (M #
   entries wait (so ids cannot clash). Reinstalled Belege app with an empty database: offered again.
 - The Belege app's database now has the same receipt change stamps as Kontor (`ChangeStamps.receiptTriggers`, object
   moved to `data/ChangeStampsCore.kt` so both apps share it).
-- **Known gap until step 2b/4:** after the move, Kontor's Steuerberater export and backup still read Kontor's copy (the
-  state at the move). Receipts entered later in the Belege app are not in them yet. Next step closes this.
-- Kontor's start page „Beleg erfassen“ still opens Kontor's (now read-only) editor after the move – will point to the
-  Belege app with 2b.
+
+## Step 2b/4: Kontor's mirror (Z 18.12.)
+
+- After the move Kontor's Belege tables are a read-only **mirror** of the Belege app (`verbund/BelegeMirror.kt`). It is
+  refreshed from the Belege app's part right before the tax-advisor export, the export check and every backup, so the
+  export code and the backup stay unchanged and carry current receipts. Deleted receipts go from the mirror too.
+- **Pairing:** the Belege app records Kontor's confirm time of its take-over; Kontor mirrors only from a part carrying
+  exactly that time. A reinstalled or other Belege app never overwrites Kontor's copy (test
+  `anotherBelegeAppNeverOverwritesKontorsCopy`).
+- Unreachable Belege app: the last mirror is used, no error.
+- Exported receipts are marked in the Belege app too (`belege.markExported`, level B).
+- Kontor's start page „Beleg erfassen“ opens the Belege app after the move.
+- Checks run inside the transaction: on a mismatch the rows roll back; incoming files are staged on disk first.
+- Open: practice-data cleanup („Übungsdaten löschen“) only clears Kontor's mirror, not the Belege app.

@@ -96,6 +96,7 @@ object HandoverCheck {
         )
 
         // 7. Receipts and bank statements (0.9.6).
+        de.chc.rechnung.verbund.BelegeMirror.refresh(app)
         val belege = de.chc.rechnung.belege.BelegeExportSource.forPeriod(app, period.from, period.to)
         // Only finished months: the statement for the running month does not exist yet.
         val lastFinished = minOf(period.to, today.withDayOfMonth(1).minusDays(1))

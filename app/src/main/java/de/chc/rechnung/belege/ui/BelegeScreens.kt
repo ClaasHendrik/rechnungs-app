@@ -395,7 +395,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                 onSelect = { paidWith = it }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = receiptNumber, onValueChange = { receiptNumber = it }, label = { Text("Belegnummer (optional)") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Notiz (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-            if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen: Änderungen sind möglich, sobald Kontor installiert ist.")
+            if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen – hier lässt sich nichts ändern (siehe Hinweis auf der Übersicht).")
             else Button(
                 onClick = {
                     saving = true
@@ -504,7 +504,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
             }
             OutlinedTextField(value = account, onValueChange = { account = it }, label = { Text("Konto") }, modifier = Modifier.fillMaxWidth(),
                 supportingText = { Text("Nur nötig, wenn Sie mehrere Konten haben, z. B. „Sparkasse“") })
-            if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen: Änderungen sind möglich, sobald Kontor installiert ist.")
+            if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen – hier lässt sich nichts ändern (siehe Hinweis auf der Übersicht).")
             else Button(
                 onClick = {
                     saving = true

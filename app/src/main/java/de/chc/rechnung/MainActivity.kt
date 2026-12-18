@@ -290,7 +290,8 @@ internal fun RechnungAppRoot() {
                     onOpenBackup = { inTab(B, Screen.Backup.route) },
                     onSetUpBackup = { inTab(B, Screen.BackupWizard.route) },
                     onOpenCustomer = { id -> inTab(Screen.Customers, Screen.CustomerEditor.withId(id)) },
-                    onNewExpense = { inTab(G, Screen.Belege.route, Screen.Expense.withId(0L)) },
+                    // After the move (Z, design §8) new receipts are entered in the Belege app.
+                    onNewExpense = { if (!de.chc.rechnung.verbund.BelegeMoved.openBelegeApp(navController.context)) inTab(G, Screen.Belege.route, Screen.Expense.withId(0L)) },
                     onOpenBelege = { inTab(G, Screen.Belege.route) },
                     onNewTimeEntry = { inTab(V, Screen.Zeiten.route, Screen.ZeitenEntry.withId(0L)) },
                     onOpenZeiten = { inTab(V, Screen.Zeiten.route) },

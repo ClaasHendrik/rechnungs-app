@@ -37,6 +37,14 @@ object BelegeMoved {
         state.value = at
     }
 
+    /** After the move: opens the Belege app and returns true; false if nothing moved or the app is not there. */
+    fun openBelegeApp(context: Context): Boolean {
+        if (movedAt(context) == 0L) return false
+        val pkg = Verbund.findSibling(context, Verbund.BELEGE_PACKAGES) ?: return false
+        val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return false
+        return runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+    }
+
     /** Test hook. */
     fun reset(context: Context) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).apply(); state.value = 0L }
 
@@ -51,10 +59,7 @@ object BelegeMoved {
                     "Hier sehen Sie noch den Stand von der Übernahme. Neue Belege und Kontoauszüge erfassen Sie in Belege & Ausgaben.",
                     style = MaterialTheme.typography.bodyMedium
                 )
-                val app = Verbund.findSibling(context, Verbund.BELEGE_PACKAGES)
-                if (app != null) Button(onClick = {
-                    context.packageManager.getLaunchIntentForPackage(app)?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                }) { Text("Belege & Ausgaben öffnen") }
+                if (Verbund.findSibling(context, Verbund.BELEGE_PACKAGES) != null) Button(onClick = { openBelegeApp(context) }) { Text("Belege & Ausgaben öffnen") }
             }
         }
     }

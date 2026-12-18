@@ -34,15 +34,21 @@ object KontorHandover {
         return Info(pkg, BelegeTransfer.Summary.fromJson(JSONObject(summary)), b.getLong(BelegeHandoverContract.KEY_MOVED_AT))
     }
 
+    /** Kontor's confirm time of the take-over this app's data comes from (0 = none). Kontor mirrors only from that app. */
+    fun tookOverAt(context: Context): Long = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_TOOK_OVER, 0L)
+    private fun rememberTakeOver(context: Context, at: Long) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_TOOK_OVER, at).apply()
+    private const val PREFS = "kontor_handover"
+    private const val KEY_TOOK_OVER = "tookOverAt"
+
     fun offer(context: Context): Offer {
         val i = info(context) ?: return Offer.None
         if (i.kontor.isEmpty) return Offer.None
         val app = context.applicationContext as RechnungApp
         val here = BelegeTransfer.summary(app.database.openHelper.readableDatabase, context.filesDir)
         return when {
-            here.isEmpty -> Offer.Take(i)          // first take-over, or again after this app was reinstalled
-            i.movedAt > 0L -> Offer.None           // moved before and data is here: nothing to do
-            else -> Offer.Both(i)
+            here.isEmpty -> Offer.Take(i)                                   // first take-over, or again after a reinstall
+            i.movedAt > 0L && i.movedAt == tookOverAt(context) -> Offer.None // this app holds the moved data
+            else -> Offer.Both(i)                                            // own data next to Kontor's: no automatic merge
         }
     }
 
@@ -50,15 +56,17 @@ object KontorHandover {
     @Volatile var openPart: (Context, String) -> java.io.InputStream? = { ctx, pkg ->
         ctx.contentResolver.openInputStream(Verbund.providerUri(pkg).buildUpon().appendEncodedPath(BelegeHandoverContract.PATH_PART).build())
     }
-    @Volatile var confirm: (Context, String) -> Unit = { ctx, pkg ->
-        Verbund.call(ctx, pkg, BelegeHandoverContract.METHOD_CONFIRM) ?: error("Kontor hat die Übernahme nicht bestätigt.")
+    /** Returns Kontor's confirm time (the pairing of this take-over). */
+    @Volatile var confirm: (Context, String) -> Long = { ctx, pkg ->
+        val b = Verbund.call(ctx, pkg, BelegeHandoverContract.METHOD_CONFIRM) ?: error("Kontor hat die Übernahme nicht bestätigt.")
+        b.getLong(BelegeHandoverContract.KEY_MOVED_AT).also { check(it > 0L) { "Kontor hat die Übernahme nicht bestätigt." } }
     }
 
     fun take(context: Context, info: Info): BelegeTransfer.Summary {
         val app = context.applicationContext as RechnungApp
         val input = openPart(context, info.kontorPackage) ?: error("Kontor hat keine Belege geliefert.")
         val got = input.use { BelegeTransfer.read(app.database.openHelper.writableDatabase, context.filesDir, it) }
-        confirm(context, info.kontorPackage)
+        rememberTakeOver(context, confirm(context, info.kontorPackage))
         return got
     }
 }

@@ -33,7 +33,47 @@ class BelegeTransferTest {
     private val target = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java).addCallback(ChangeStamps.callback(app)).allowMainThreadQueries().build()
     private val targetFiles = File(app.cacheDir, "target-files").apply { deleteRecursively(); mkdirs() }
 
-    @After fun close() { target.close(); BelegeMoved.reset(app) }
+    @After fun close() {
+        target.close(); BelegeMoved.reset(app)
+        de.chc.rechnung.verbund.BelegeMirror.openPart = { _, _ -> null }
+        de.chc.rechnung.verbund.BelegeMirror.belegeApp = { null }
+    }
+
+    /** The Belege app's part (here: [target] plays the Belege app's database) with its take-over record. */
+    private fun belegePart(tookOverAt: Long): ByteArray =
+        ByteArrayOutputStream().also { BelegeTransfer.write(target.openHelper.readableDatabase, targetFiles, it, tookOverAt) }.toByteArray()
+
+    @Test fun afterTheMoveKontorMirrorsThePairedBelegeApp() = runBlocking {
+        seed()
+        BelegeTransfer.read(target.openHelper.writableDatabase, targetFiles, ByteArrayInputStream(part()))
+        BelegeMoved.confirm(app, at = 777L)
+        // In the Belege app: one new receipt, the statement deleted.
+        target.expenseDao().upsert(Expense(date = LocalDate.of(2026, 12, 3), supplier = "TEST Neu", gross = 10.0))
+        target.openHelper.writableDatabase.execSQL("DELETE FROM bank_statements")
+        de.chc.rechnung.verbund.BelegeMirror.belegeApp = { "de.chc.belege.unterwegs" }
+        de.chc.rechnung.verbund.BelegeMirror.openPart = { _, _ -> ByteArrayInputStream(belegePart(777L)) }
+        assertTrue(de.chc.rechnung.verbund.BelegeMirror.refresh(app))
+        val k = BelegeTransfer.summary(app.database.openHelper.readableDatabase, app.filesDir)
+        assertEquals(2, k.receipts); assertEquals(0, k.statements); assertEquals(12950L, k.grossCents)
+    }
+
+    @Test fun anotherBelegeAppNeverOverwritesKontorsCopy() = runBlocking {
+        seed()
+        BelegeMoved.confirm(app, at = 777L)
+        // e.g. the Belege app reinstalled: empty, no record of this take-over.
+        de.chc.rechnung.verbund.BelegeMirror.belegeApp = { "de.chc.belege.unterwegs" }
+        de.chc.rechnung.verbund.BelegeMirror.openPart = { _, _ -> ByteArrayInputStream(belegePart(0L)) }
+        assertEquals(false, de.chc.rechnung.verbund.BelegeMirror.refresh(app))
+        val k = BelegeTransfer.summary(app.database.openHelper.readableDatabase, app.filesDir)
+        assertEquals(1, k.receipts); assertEquals(1, k.statements); assertEquals(1, k.files)
+    }
+
+    @Test fun beforeTheMoveNothingIsMirrored() = runBlocking {
+        seed()
+        de.chc.rechnung.verbund.BelegeMirror.belegeApp = { "de.chc.belege.unterwegs" }
+        de.chc.rechnung.verbund.BelegeMirror.openPart = { _, _ -> error("must not be asked") }
+        assertEquals(false, de.chc.rechnung.verbund.BelegeMirror.refresh(app))
+    }
 
     private fun seed(): Long = runBlocking {
         // The app database is a process-wide singleton: start every test from empty Belege tables and folder.
