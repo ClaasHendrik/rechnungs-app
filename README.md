@@ -17,16 +17,18 @@ als PDF.
   ausgeschaltet, sagt Kontor, wo man es einschaltet.
 - Eine geteilte Datei kommt jetzt zuverlässig an (vorher konnte sie in seltenen Fällen unterwegs verloren gehen).
 
-## Neu in 0.9.32 (18.12.2026, Build 748) — Belege & Ausgaben: Aufteilung, Kontoauszüge
+## Neu in 0.9.32 (18.12.2026, Build 748) — Belege & Ausgaben: Steuersätze, Kontoauszüge
 
-- **Belege aufteilen** (Belege & Ausgaben): Ein Beleg kann jetzt auf mehrere Zeilen mit eigenem Steuersatz und Konto
-  verteilt werden, z. B. 19 % und 7 % auf einer Quittung. Der Export an den Steuerberater übernimmt die Aufteilung.
-- **Vorschlag aus dem PDF:** Hängen Sie ein PDF an einen Beleg, schlägt Kontor Datum, Betrag und Lieferant aus dem
-  Text vor. Sie übernehmen den Vorschlag oder lassen ihn liegen.
-- **Kontoauszüge einlesen** (Belege › Kontoauszüge): CAMT- oder CSV-Datei aus dem Online-Banking einlesen. Kontor
-  schlägt vor, welche Zahlung zu welcher offenen Rechnung gehört; Sie bestätigen. Die Spaltenzuordnung einer Bank wird
-  einmal abgefragt und mit der Datensicherung mitgenommen. Unter Geld › Offene Posten erscheint ein Hinweis, wenn
-  Zahlungen auf dem Auszug noch keiner Rechnung zugeordnet sind.
+- **Mehrere Steuersätze auf einem Beleg:** Enthält ein Beleg z. B. 7 % und 19 %, teilen Sie ihn in Teile auf.
+  Der Export für die Steuerberatung bucht jeden Teil einzeln.
+- **Mehr Ausgaben-Kategorien:** Porto, Telefon/Internet, Reisekosten, Werbung, Versicherungen, Miete und Bankgebühren
+  sind neu – jeweils mit passendem Konto für SKR03 und SKR04.
+- **Vorschlag aus PDF-Belegen:** Hängen Sie ein PDF an, liest die App Lieferant, Datum, Nummer und Beträge heraus.
+  Übernommen wird erst, wenn Sie auf „Übernehmen“ tippen.
+- **Kontoauszug einlesen:** Unter Belege › Kontoauszüge lesen Sie eine CAMT- oder CSV-Datei aus dem Online-Banking
+  ein. Die App schlägt vor, welche Zahlung zu welcher Rechnung gehört – Sie bestätigen jede Buchung.
+- **Zahlungen prüfen bei Offene Posten:** Erkennt die App Zahlungseingänge, erscheint dort eine Karte
+  „Kontoauszug: … Zahlungen erkannt“. Jede Bank fragt nur einmal nach ihren Spalten – auch nach einer Datensicherung.
 - Einheitlichere Texte und Rückfragen: Im Verlauf eines Kunden heißt es jetzt „Zum Prüfen“ wie in der
   Rechnungsliste; Kategorien, Optionen und Einträge in den Basisdaten werden mit der roten Rückfrage gelöscht.
 

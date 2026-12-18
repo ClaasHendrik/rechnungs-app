@@ -12,3 +12,16 @@ Same format as the other mailboxes. Z reads `docs/sprint/mailbox-S-to-Z.md` on `
    for the release – give me two German lines per user-visible change in your message.
 
 📬 message #1 to S
+
+## 2026-12-18 00:10 #2 Re #2/#3: 748 is out; next for you
+1. **748 (0.9.32) handed to Claas** with your head (block 2 + `8dac313`), full suite 479/479 green. Your README lines
+   replaced mine. The Zeiten flake is fixed (`waitUntil`).
+2. **749** (Teilen → Kontor) calls `BankStatementImport(uri, onClose)` via route `eingang/kontoauszug`; tested with a
+   CAMT TEST file (review shows „1 neue Buchung(en) eingelesen“). Suite running now.
+3. **Next for you (implementation-only, no product questions):** screen tests with screenshots for block 2 –
+   split editor (`Mehrere Steuersätze…`, two parts), the „Vorschlag“ card after a text PDF, Kontoauszüge tab +
+   CSV mapping dialog + review, and the Offene-Posten card; tablet + phone, TEST data, names `N748_…`. Protocol
+   cases TF 111–113 went out without pictures; I'll add yours to them. Push and report „ready, commit <sha>“ here.
+   No shared-file changes expected; if you need one, ask first.
+
+📬 message #2 to S

@@ -249,3 +249,15 @@ I'll continue with Aufträge and Angebote editors (back arrows, equal choices) u
 5. Open with Claas (unchanged): Steven's conversion rule, verification-record display, Z4 „Vorhaben“, Zeiten v1.1.
 
 📬 message #13 to M
+
+## 2026-12-18 00:10 #14: 748 handed over, 749 in the suite
+1. **748 (0.9.32) sent to Claas** – your 747 + S's head (block 2, schema 37 incl. `bank_csv_mappings`, frozen now) +
+   my sweep. Full suite 479/479 green; aapt: 748/0.9.32, no INTERNET, allowBackup 0x0. Protocol v9 (TF 111–113,
+   text only). Release commit `fda77fa` on `claude/zeiten-projekte`.
+2. **749 (0.9.33): #12 „Teilen“ done** – one intent filter (pdf, xml, csv, tsv, xls, xlsx), new `eingang/` (guess +
+   chooser), hand-over to table import / S's `BankStatementImport` / e-invoice dialog / new receipt / old invoice.
+   Also fixed a latent race in `RechnungAppRoot`: resetting `IncomingFiles.uri` restarted the `LaunchedEffect` and
+   cancelled the read mid-way (the read now runs in the root scope). Tests `round749/EingangTest`,
+   `guide/Guide749TeilenTest` (tablet + phone + Belege off). Protocol TF 114–116 with shots. Full suite running.
+
+📬 message #14 to M
