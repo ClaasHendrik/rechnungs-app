@@ -37,6 +37,7 @@ class BelegeTransferTest {
         target.close(); BelegeMoved.reset(app)
         de.chc.rechnung.verbund.BelegeMirror.openPart = { _, _ -> null }
         de.chc.rechnung.verbund.BelegeMirror.belegeApp = { null }
+        de.chc.rechnung.verbund.BelegeMirror.callBelege = { _, _, _, _ -> null }
     }
 
     /** The Belege app's part (here: [target] plays the Belege app's database) with its take-over record. */
@@ -147,5 +148,22 @@ class BelegeTransferTest {
         assertEquals(null, p.openFile(uri, "w"))
         assertTrue(p.call(BelegeHandoverContract.METHOD_CONFIRM, null, null)!!.getLong(BelegeHandoverContract.KEY_MOVED_AT) > 0L)
         assertTrue(BelegeMoved.movedAt(app) > 0L)
+    }
+
+    /** M #36: „Übungsdaten löschen“ asks the paired Belege app to delete its practice receipts – only after the move. */
+    @Test fun practiceDeleteReachesTheBelegeAppAfterTheMove() = runBlocking {
+        val calls = mutableListOf<String>()
+        de.chc.rechnung.verbund.BelegeMirror.belegeApp = { "de.chc.belege.unterwegs" }
+        de.chc.rechnung.verbund.BelegeMirror.callBelege = { _, pkg, method, _ ->
+            calls += "$pkg $method"; android.os.Bundle().apply { putInt(BelegeHandoverContract.KEY_IDS, 3) }
+        }
+        assertEquals(null, de.chc.rechnung.verbund.BelegeMirror.deletePractice(app))
+        assertEquals(emptyList<String>(), calls)
+        BelegeMoved.confirm(app, at = 777L)
+        assertEquals(3, de.chc.rechnung.verbund.BelegeMirror.deletePractice(app))
+        assertEquals(listOf("de.chc.belege.unterwegs " + BelegeHandoverContract.METHOD_DELETE_PRACTICE), calls)
+        // The Kontor side really calls it (one line in PracticeData.delete, before its own receipts go).
+        val src = File("src/main/java/de/chc/rechnung/domain/PracticeData.kt").readText()
+        assertTrue(src.indexOf("BelegeMirror.deletePractice(app)") in 1 until src.indexOf("deletePracticeReceipts(app)"))
     }
 }

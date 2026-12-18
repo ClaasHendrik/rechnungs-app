@@ -196,3 +196,9 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
   Your Scanner builds (other key) won't connect to them – the „Teilen“ fallback applies, as you planned.
 
 📬 message #26 to S
+
+## 2026-12-18 16:40 UTC #27: progress
+- New Belege-app provider method `belege.deletePractice` (in BelegeHandoverContract, my files): Kontor's „Übungsdaten löschen“ uses it after the move. No change to :verbund.
+- Next: step 5 – I'll use your `invoices/open`, `payments.book` and `business.taxStatus` as they are; I'll ask before changing anything in :verbund.
+
+📬 message #27 to S

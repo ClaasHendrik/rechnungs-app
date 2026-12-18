@@ -33,11 +33,27 @@ object BelegeMirror {
         }.isSuccess
     }
 
+    /** Test hook: a call into the Belege app (Robolectric has no second app). */
+    @Volatile var callBelege: (Context, String, String, android.os.Bundle?) -> android.os.Bundle? = { ctx, pkg, method, extras ->
+        Verbund.call(ctx, pkg, method, null, extras)
+    }
+
+    /**
+     * „Übungsdaten löschen“ after the move (M #36): the practice receipts live in the Belege app, so they are deleted
+     * there too. Returns the number deleted there, or null when nothing was moved or the Belege app did not answer
+     * (then the next refresh brings them back into the mirror – nothing is lost, the user can delete them in the Belege app).
+     */
+    suspend fun deletePractice(app: RechnungApp): Int? = withContext(Dispatchers.IO) {
+        if (BelegeMoved.movedAt(app) == 0L) return@withContext null
+        val pkg = belegeApp(app) ?: return@withContext null
+        runCatching { callBelege(app, pkg, BelegeHandoverContract.METHOD_DELETE_PRACTICE, null)?.getInt(BelegeHandoverContract.KEY_IDS) }.getOrNull()
+    }
+
     /** Level B: receipts that went out in the tax-advisor ZIP are marked in the Belege app too (where they can change). */
     suspend fun markExported(app: RechnungApp, ids: List<Long>, at: Long) = withContext(Dispatchers.IO) {
         if (ids.isEmpty() || BelegeMoved.movedAt(app) == 0L) return@withContext
         val pkg = belegeApp(app) ?: return@withContext
-        Verbund.call(app, pkg, BelegeHandoverContract.METHOD_MARK_EXPORTED, null,
+        callBelege(app, pkg, BelegeHandoverContract.METHOD_MARK_EXPORTED,
             android.os.Bundle().apply { putLongArray(BelegeHandoverContract.KEY_IDS, ids.toLongArray()); putLong(BelegeHandoverContract.KEY_AT, at) })
     }
 }

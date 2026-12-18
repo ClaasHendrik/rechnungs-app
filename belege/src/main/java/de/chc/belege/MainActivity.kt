@@ -74,7 +74,39 @@ fun BelegeAppRoot(onExit: () -> Unit) {
         offer !is KontorHandover.Offer.None -> { { HandoverCard(offer) { refresh++ } } }
         else -> null
     }
-    CompositionLocalProvider(BelegeEntry.LocalReadOnlyNotice provides notice) { BelegeScreens(onExit) }
+    CompositionLocalProvider(
+        BelegeEntry.LocalReadOnlyNotice provides notice,
+        BelegeEntry.LocalOverviewFooter provides { PracticeFooter() }
+    ) { BelegeScreens(onExit) }
+}
+
+/**
+ * „Übungsbelege löschen“ (M #36): the same clean-up Kontor's „Übungsdaten löschen“ does for receipts, for when Kontor
+ * is missing or the user is only in this app. Only receipts whose supplier starts with „TEST“; shown only when there are some.
+ */
+@Composable
+private fun PracticeFooter() {
+    val app = LocalContext.current.applicationContext as de.chc.rechnung.RechnungApp
+    val scope = rememberCoroutineScope()
+    var count by remember { mutableStateOf(0) }
+    var ask by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(done) { count = de.chc.rechnung.belege.BelegeExportSource.countPracticeReceipts(app) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        done?.let { n -> de.chc.rechnung.ui.components.InfoNote(if (n == 1) "1 Übungsbeleg gelöscht." else "$n Übungsbelege gelöscht.") }
+        if (count > 0) androidx.compose.material3.OutlinedButton(onClick = { ask = true }) {
+            Text(if (count == 1) "1 Übungsbeleg löschen" else "$count Übungsbelege löschen")
+        }
+    }
+    if (ask) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Übungsbelege löschen?",
+        confirmLabel = "Übungsbelege löschen",
+        onConfirm = { ask = false; scope.launch { done = de.chc.rechnung.belege.BelegeExportSource.deletePracticeReceipts(app) } },
+        onDismiss = { ask = false }
+    ) {
+        Text("Gelöscht werden nur Belege, deren Lieferant mit „TEST“ beginnt, mit ihren Fotos. Alle anderen Belege bleiben. " +
+            "Das lässt sich nicht rückgängig machen.")
+    }
 }
 
 /** Calm hint while Kontor is missing (Claas 18.12.: read-only + „Kontor installieren“). */

@@ -32,6 +32,7 @@ The in-app Belege in Kontor stays as it is until the separate app is proven (M #
 
 ## Step 1 notes
 
+- Practice data (M #36, done): Kontor's „Übungsdaten löschen“ also clears the paired Belege app (`belege.deletePractice`); the Belege app has its own „Übungsbelege löschen“ at the end of the list.
 - Bank matching shows no open invoices yet (they live in Kontor; step 5), so imported bank lines wait.
 - Kleinunternehmer flag and look (style, dark mode, font) are the Belege app's own until step 5 reads them from Kontor.
 - Correction records (level B) carry the Belege app's own device id.

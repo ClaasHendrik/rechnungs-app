@@ -78,6 +78,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
     val statements by app.database.bankStatementDao().observeAll().collectAsState(initial = emptyList())
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     val readOnlyNotice = de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current
+    val overviewFooter = de.chc.rechnung.belege.BelegeEntry.LocalOverviewFooter.current
 
     Scaffold(
         topBar = {
@@ -123,6 +124,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
                             }
                         }
                     }
+                    overviewFooter?.let { footer -> item(key = "overview-footer") { footer() } }
                 } else {
                     item {
                         InfoNote("Den Kontoauszug jedes Monats als PDF aus dem Online-Banking speichern (oder den Papierauszug fotografieren) " +

@@ -192,6 +192,8 @@ object BelegeHandoverContract {
     const val PATH_PART = "belege/handover.zip"
     /** Belege app: mark receipts as exported (level B) after Kontor wrote the tax-advisor ZIP: [KEY_IDS], [KEY_AT]. */
     const val METHOD_MARK_EXPORTED = "belege.markExported"
+    /** Belege app: delete practice receipts (supplier starting with „TEST“) with their files, for Kontor's „Übungsdaten löschen“ (M #36). Answers [KEY_IDS] = count. */
+    const val METHOD_DELETE_PRACTICE = "belege.deletePractice"
     const val KEY_IDS = "ids"
     const val KEY_AT = "at"
     const val KEY_SUMMARY = "summary"

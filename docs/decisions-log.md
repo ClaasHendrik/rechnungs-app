@@ -2933,3 +2933,6 @@ Monday merge. `InfoNote` and `DatePickerField` move to `ui/components` (Z, on it
 - Suite: 525 tests, 1 failure (StyleNordlichtIILightTablet timeout), green alone. Belege app: 4 tests green.
 - Contents: Belege take-over (step 3), Kontor mirror for export/check/backup (2b/4), S's Kontor-side Scanner receiver,
   `InfoNote`/`DatePickerField` moved to ui/components. TF 120.
+
+### 18.12.2026 – Übungsdaten after the Belege move (Z, per M #36)
+Kontor's „Übungsdaten löschen“ deletes the practice receipts (supplier „TEST…“) in the paired Belege app too, then in its mirror. The Belege app has its own „Übungsbelege löschen“ (loud confirmation) for use without Kontor. Only TEST-prefixed receipts are ever touched.

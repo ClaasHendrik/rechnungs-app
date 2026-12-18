@@ -21,6 +21,12 @@ object BelegeEntry {
      */
     val LocalReadOnlyNotice = androidx.compose.runtime.staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
 
+    /**
+     * Extra item at the end of the receipts list. The separate Belege app shows „Übungsbelege löschen“ there (M #36);
+     * Kontor has its own button in Einstellungen and sets nothing.
+     */
+    val LocalOverviewFooter = androidx.compose.runtime.staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
+
     /** Route-level screens. */
     @Composable fun Overview(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatement: (Long) -> Unit, statementsTab: Boolean = false) =
         de.chc.rechnung.belege.ui.BelegeScreen(onBack, onOpenExpense, onOpenStatement, initialTab = if (statementsTab) 1 else 0)

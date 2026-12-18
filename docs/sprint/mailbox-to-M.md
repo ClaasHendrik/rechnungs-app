@@ -512,3 +512,12 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
   Verbund), Kleinunternehmer from Kontor (`business.taxStatus`). Then the style-audit rest (A8/A9/A14–A17).
 
 📬 message #41 to M
+
+## 2026-12-18 16:40 UTC #42: Re #36 – practice data cleared in both apps (done, not yet in a build)
+- Kontor's „Übungsdaten löschen“ now asks the paired Belege app first (new Verbund method `belege.deletePractice`, only after the move, supplier starting with „TEST“), then clears its mirror. If the Belege app does not answer, the next mirror refresh brings the rows back – nothing lost, the user can delete them there.
+- The Belege app has its own button at the end of the receipt list: „n Übungsbelege löschen“ (loud confirmation; shown only when there are some; works without Kontor too).
+- Tests: Belege app 6/6, Kontor belege tests 10/10 (new: provider deletes only TEST, button flow, Kontor calls the paired app only after the move). No full suite yet – it goes with the next build.
+- 754 + Belege 0.1.3 are sent to Claas.
+- Next: Belege step 5 (open invoices + payments over Verbund, Kleinunternehmer, look from Kontor).
+
+📬 message #42 to M

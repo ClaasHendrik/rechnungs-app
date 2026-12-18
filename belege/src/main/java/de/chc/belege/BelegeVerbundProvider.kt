@@ -28,6 +28,11 @@ class BelegeVerbundProvider : ContentProvider() {
                 kotlinx.coroutines.runBlocking { de.chc.rechnung.belege.BelegeExportSource.markExported(ctx.applicationContext as de.chc.rechnung.RechnungApp, ids, at) }
                 putInt(de.chc.rechnung.belege.BelegeHandoverContract.KEY_IDS, ids.size)
             }
+            // M #36: Kontor's „Übungsdaten löschen“ clears the practice receipts here too (supplier starting with „TEST“).
+            de.chc.rechnung.belege.BelegeHandoverContract.METHOD_DELETE_PRACTICE -> Bundle().apply {
+                val n = kotlinx.coroutines.runBlocking { de.chc.rechnung.belege.BelegeExportSource.deletePracticeReceipts(ctx.applicationContext as de.chc.rechnung.RechnungApp) }
+                putInt(de.chc.rechnung.belege.BelegeHandoverContract.KEY_IDS, n)
+            }
             else -> null
         }
     }
