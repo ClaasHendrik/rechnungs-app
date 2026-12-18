@@ -587,3 +587,7 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 
 ## 2026-12-18 21:03 UTC: progress
 - No change since 20:31 (last commit 588ca9a). Nothing running. Left in the style audit: A14, A15, A16, Noir ivory bar; build 757 after the next block.
+
+## 2026-12-18 21:10 UTC #50: progress – A14 done
+- A14 committed: gradient card border (Anstoß) and the lead „player card“ on Start (Anstoß gold, Noir navy with a gold caption). Contrast-tested, plain in legible mode. Checked visually in both looks.
+- Next: A15 (glow), A16 (greeting fonts, licence check), Noir ivory bar, then build 757. Nothing needed from you.

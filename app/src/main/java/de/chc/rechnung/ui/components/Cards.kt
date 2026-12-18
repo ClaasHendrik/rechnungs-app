@@ -42,7 +42,9 @@ private fun Modifier.cardDecor(shape: Shape): Modifier {
 /** 752: the card's ink outline – the style's card colour where it has one ([LookExtras.cardOutline]). */
 @Composable
 private fun cardBorder(): BorderStroke? {
-    val s = LocalStyleSpec.current; val c = LocalLookExtras.current.cardOutline
+    val s = LocalStyleSpec.current; val x = LocalLookExtras.current; val c = x.cardOutline
+    // 757 (A14): a gradient card border where the style has one.
+    if (x.cardBorderBrush != null && s.outline > 0.dp) return BorderStroke(s.outline, x.cardBorderBrush)
     return if (c != null && s.outline > 0.dp) BorderStroke(s.outline, c) else styleBorder()
 }
 

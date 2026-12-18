@@ -250,3 +250,6 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 
 ## 2026-12-18 21:03 UTC: progress
 - No change since 20:31 (last commit 588ca9a). Nothing running. Left in the style audit: A14, A15, A16, Noir ivory bar; build 757 after the next block.
+
+## 2026-12-18 21:10 UTC #32: progress
+A14 is in (gradient card borders, KPI lead card). Theme files under `ui/theme/**` changed again, so `:belege` picks them up through `syncKontorShared`; no action for you. If you are back, the module entry points (your #30 point 3) are still yours. I'll pick them up after C15 only if I haven't heard from you.

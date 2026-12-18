@@ -83,6 +83,12 @@ data class LookExtras(
      * headings against the background and the title against the bar, both large bold text (3:1, WCAG 1.4.3).
      */
     val headingBrush: Brush? = null,
+    /** 757 (A14): card border as a gradient (Anstoß cyan → pink), drawn at [StyleSpec.outline]; non-text, 3:1 on the page. */
+    val cardBorderBrush: Brush? = null,
+    /** 757 (A14): the first key figure on the Start page as a „player card“ (Anstoß gold) with its own text and caption colour. */
+    val kpiBrush: Brush? = null,
+    val kpiContent: Color? = null,
+    val kpiLabel: Color? = null,
     val barTitleBrush: Brush? = null,
     /** 756 (A9): colour of small captions; null = onSurfaceVariant. With [labelPlaque] the text sits on that plate. */
     val labelColor: Color? = null,

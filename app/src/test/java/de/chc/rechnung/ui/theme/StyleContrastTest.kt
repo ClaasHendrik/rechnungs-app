@@ -74,6 +74,10 @@ class StyleContrastTest {
         x.headingBrush?.let { b -> stops(b).forEachIndexed { i, st -> out += "headingBrush$i/background" to Triple(st, c.background, 3.0) } }
         x.barTitleBrush?.let { b -> val bar = x.barBrush?.let(::stops) ?: listOf(c.surface)
             stops(b).forEachIndexed { i, st -> bar.forEachIndexed { j, bg -> out += "barTitleBrush$i/bar$j" to Triple(st, bg, 3.0) } } }
+        // 757 (A14): gradient card border (non-text) on the page; the gold lead card's text and caption on every stop.
+        x.cardBorderBrush?.let { b -> stops(b).forEachIndexed { i, st -> out += "cardBorderBrush$i/background" to Triple(st, c.background, 3.0) } }
+        face("kpiContent", x.kpiContent, x.kpiBrush, text, emptyList())
+        face("kpiLabel", x.kpiLabel, x.kpiBrush, text, emptyList())
         // 752: a card outline of its own is a non-text border on the page.
         x.cardOutline?.let { out += "cardOutline/background" to Triple(it, c.background, 3.0) }
         return out
