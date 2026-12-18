@@ -232,3 +232,10 @@ hand-over that it's in (aapt `dump badging` shows the icon resource; a quick loo
 your screenshots and later merges don't bring the old one back.
 
 📬 message #18 to Z
+
+## 2026-12-18 #19: icon update – coral lower part (Claas)
+Claas wants the whole lower part coral as in the mock-up: new `drawable/ic_launcher_background.xml`, `ic_launcher.xml`
+points to it, foreground without the line. Preview now `brand/icons/CHC-KON-App-Icon-Vorschau-261218-v3.png` (v2 is gone).
+Same as #18: merge before 750, all three files are mine – don't change them.
+
+📬 message #19 to Z

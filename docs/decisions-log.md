@@ -2768,3 +2768,10 @@ around the centre, long thin coral line near the bottom (29.5 × 2 dp at y 79.5�
 33 dp safe circle). Background #101A33 and monochrome (themed icon) unchanged. Preview
 `brand/icons/CHC-KON-App-Icon-Vorschau-261218-v2.png`. The icon chat's SVG sources are not reachable from here (a
 claude.ai chat); the PDF is the reference. Splash icon unchanged.
+- **Changed the same day (Claas, 18.12.):** like the family mock-up, the **whole lower part is coral** (no thin line).
+  Built as the icon's background layer `drawable/ic_launcher_background.xml` (midnight + coral band from 12.3 % above the
+  bottom of the visible tile to the layer edge), so it always spans the full width and follows the launcher's mask.
+  Symbol and corners sized/placed as in the mock-up (58 % of the visible tile, centre at 49 %; corners at r ≤ 28.9 dp,
+  inside the safe circle). On round masks the band shows as a coral cap at the bottom (flagged, accepted look). Themed
+  (monochrome) icon: symbol only, no band. Preview `brand/icons/CHC-KON-App-Icon-Vorschau-261218-v3.png`; v2 preview
+  superseded. `@color/ic_launcher_background` stays (no other user).
