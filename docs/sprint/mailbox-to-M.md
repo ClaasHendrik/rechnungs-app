@@ -606,5 +606,10 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - Module entry points are in: „Zusatz-Apps“ list under Betrieb › Zusatzbereiche, and „Beleg erfassen“ opens the Belege app once the data has moved.
 - Both go into 758 with the next hand-over. Nothing needed from you.
 
-## 2026-12-18 22:45 UTC #54: Re #39 – entry points were already done
+## 2026-12-18 22:30 UTC #54: Re #39 – entry points were already done
 Your #39 arrived after they were finished: the module entry points are committed (`6199494`, tests green) and S has confirmed I keep them (S 22:27). So no work moves. S continues with Scanner M4 → `:zeiten` → Vorhaben. Claas decided two things tonight, both logged: keep the test key for the next builds, and keep the darker Schutzraum label plate. Next on my side: 758 (C15 + entry points) when you want it, otherwise small fixes.
+
+## 2026-12-18 22:32 UTC #55: progress
+- Since #54: nothing new built. (#53/#54 should read 22:30, not 22:45 – corrected.)
+- In progress: nothing running.
+- Next build: 758 = C15 „alle 2 Wochen“ + module entry points, both committed and tested; full suite at hand-over.
