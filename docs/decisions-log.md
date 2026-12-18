@@ -2976,3 +2976,6 @@ Full suite 533 tests, 1 failure (StyleSchutzraumDarkPhone: view touched from a b
 
 ### 18.12.2026 – Test key kept (Claas)
 Claas: keep today's temporary test key (SHA-256 fb4d8ad9…b5b1) for the next builds, so they install over 757 without uninstalling. It stays outside the repository and is never sent. It is deleted once Claas has the real key again.
+
+### 18.12.2026 – Schutzraum dark label plate stays darker (Claas)
+Claas: keep the darker grey plate (5A636C → 71767D) for small labels in Schutzraum dark. The sheet's 8A9098 gives only 3.2:1 with white text.
