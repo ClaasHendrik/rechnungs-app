@@ -7,6 +7,12 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.34 (18.12.2026, Build 750) — Neues App-Symbol
+
+- **Neues App-Symbol:** das Kontor-Zeichen mit korallfarbenem unterem Teil – so sehen künftig auch die Symbole der
+  Zusatz-Apps aus, jeweils in ihrer Farbe.
+- Kontoauszüge: Texte jetzt in Einzahl und Mehrzahl richtig („1 neue Buchung eingelesen“, „1 Zahlung“).
+
 ## Neu in 0.9.33 (18.12.2026, Build 749) — Dateien mit „Teilen“ an Kontor senden
 
 - **„Teilen“ oder „Öffnen mit“ → Kontor:** Eine Datei aus Mail, Dateien-App oder Cloud direkt an Kontor senden. Kontor
