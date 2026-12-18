@@ -25,35 +25,37 @@ object KontorZeitenHandlers {
     fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
         val db = app.database
         when (method) {
-            C.CUSTOMERS -> C.bundle(C.customersJson(db.customerDao().getAll().map { C.Customer(it.id, it.customerNumber.orEmpty(), it.name, it.city) }))
+            C.CUSTOMERS -> C.bundle(C.customersJson(db.customerDao().getAll().map { C.Customer(it.id, it.customerNumber.orEmpty(), it.name, it.city, it.street, it.houseNumber, it.postalCode, it.isDraft) }))
             C.PRODUCTS_HOURLY -> C.bundle(C.productsJson(db.productDao().getAll().filter { Zeiten.isHourUnit(it.unit) }
                 .map { C.Product(it.id, it.name, it.unit, money(it.defaultUnitPriceNet), it.defaultTaxRate.name) }))
             C.OFFERS -> arg?.toLongOrNull()?.let { id ->
-                db.offerDao().getWithLineItems(id)?.let { w ->
-                    val o = w.offer
-                    C.bundle(C.docJson(C.Doc(o.id, o.offerNumber.orEmpty(), o.customerId, o.offerDate.toString(), o.status.name,
-                        o.deliveryAddressEnabled, o.deliveryStreet, o.deliveryHouseNumber, o.deliveryPostalCode, o.deliveryCity, o.invoiceId,
-                        w.lineItems.map { C.Line(it.position, it.description, qty(it.quantity), it.unit, money(it.unitPriceNet), it.taxRateType.name, it.sourceProductId) })).toString())
-                }
-            } ?: C.bundle(C.docsJson(db.offerDao().getAll().map { C.Doc(it.id, it.offerNumber.orEmpty(), it.customerId, it.offerDate.toString(), it.status.name, invoiceId = it.invoiceId) }))
+                db.offerDao().getWithLineItems(id)?.let { w -> C.bundle(C.docJson(offerDoc(w.offer, w.lineItems.map(::line))).toString()) }
+            } ?: C.bundle(C.docsJson(db.offerDao().getAll().map { offerDoc(it, emptyList()) }))
             C.ORDERS -> arg?.toLongOrNull()?.let { id ->
-                db.orderDao().getWithLineItems(id)?.let { w ->
-                    val o = w.order
-                    C.bundle(C.docJson(C.Doc(o.id, o.deliveryNoteNumber.orEmpty(), o.customerId, o.orderDate.toString(), orderStatus(o),
-                        o.deliveryAddressEnabled, o.deliveryStreet, o.deliveryHouseNumber, o.deliveryPostalCode, o.deliveryCity, o.invoiceId,
-                        w.lineItems.map { C.Line(it.position, it.description, qty(it.quantity), it.unit, money(it.unitPriceNet), it.taxRateType.name, it.sourceProductId) })).toString())
-                }
-            } ?: C.bundle(C.docsJson(db.orderDao().observeAll().first().map { C.Doc(it.id, it.deliveryNoteNumber.orEmpty(), it.customerId, it.orderDate.toString(), orderStatus(it), invoiceId = it.invoiceId) }))
+                db.orderDao().getWithLineItems(id)?.let { w -> C.bundle(C.docJson(orderDoc(w.order, w.lineItems.map(::line))).toString()) }
+            } ?: C.bundle(C.docsJson(db.orderDao().observeAll().first().map { orderDoc(it, emptyList()) }))
             C.INVOICES -> C.bundle(C.invoicesJson(db.invoiceDao().getAll().map { C.Invoice(it.id, it.invoiceNumber.orEmpty(), it.status.name, it.invoiceDate.toString(), it.customerId) }))
             C.DRAFT_FROM_PROJECT -> C.bundle(C.draftResultJson(draft(app, C.draftRequest(arg))))
             else -> null
         }
     }
 
-    private fun orderStatus(o: de.chc.rechnung.data.Order) = when {
-        o.cancelledAt != null -> "CANCELLED"; o.geliefertAt != null -> "DELIVERED"; o.unterwegsAt != null -> "UNDERWAY"
-        o.bestaetigtAt != null -> "CONFIRMED"; else -> "OPEN"
-    }
+    private fun line(it: de.chc.rechnung.data.OfferLineItem) =
+        C.Line(it.position, it.description, qty(it.quantity), it.unit, money(it.unitPriceNet), it.taxRateType.name, it.sourceProductId)
+    private fun line(it: de.chc.rechnung.data.OrderLineItem) =
+        C.Line(it.position, it.description, qty(it.quantity), it.unit, money(it.unitPriceNet), it.taxRateType.name, it.sourceProductId)
+
+    private fun offerDoc(o: de.chc.rechnung.data.Offer, lines: List<C.Line>) = C.Doc(
+        o.id, o.offerNumber.orEmpty(), o.customerId, o.offerDate.toString(), o.status.name,
+        o.deliveryAddressEnabled, o.deliveryStreet, o.deliveryHouseNumber, o.deliveryPostalCode, o.deliveryCity, o.invoiceId, lines, o.notes,
+        validUntil = o.validUntil.toString(), acceptedAt = o.acceptedAt?.toString(), rejectedAt = o.rejectedAt?.toString(),
+    )
+
+    private fun orderDoc(o: de.chc.rechnung.data.Order, lines: List<C.Line>) = C.Doc(
+        o.id, o.deliveryNoteNumber.orEmpty(), o.customerId, o.orderDate.toString(), o.status.name,
+        o.deliveryAddressEnabled, o.deliveryStreet, o.deliveryHouseNumber, o.deliveryPostalCode, o.deliveryCity, o.invoiceId, lines, o.notes,
+        confirmedAt = o.bestaetigtAt?.toString(), deliveredAt = o.geliefertAt?.toString(),
+    )
 
     /** Draft only (Z #38.3): checks the customer and that every line is sane, answers a German message otherwise. */
     suspend fun draft(app: RechnungApp, r: C.DraftRequest?): C.DraftResult {

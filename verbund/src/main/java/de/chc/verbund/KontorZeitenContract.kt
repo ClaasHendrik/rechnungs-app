@@ -33,7 +33,13 @@ object KontorZeitenContract {
     /** Billable minutes not yet invoiced, over all projects: `{"minutes": n}`. */
     const val ZEITEN_OPEN_MINUTES = "zeiten.openMinutes"
 
-    data class Customer(val id: Long, val number: String, val name: String, val city: String)
+    data class Customer(
+        val id: Long, val number: String, val name: String, val city: String,
+        /** Added 19.12. (optional): shown as „Beim Kunden: …“ on a project without its own site address. */
+        val street: String = "", val houseNumber: String = "", val postalCode: String = "",
+        /** Added 19.12. (optional): an incomplete customer cannot be chosen or invoiced (same rule as in Kontor). */
+        val draft: Boolean = false,
+    )
     data class Product(val id: Long, val name: String, val unit: String, val priceNet: String, val taxRate: String)
     data class Line(
         val position: Int, val description: String, val quantity: String, val unit: String,
@@ -45,6 +51,11 @@ object KontorZeitenContract {
         val deliveryAddressEnabled: Boolean = false, val deliveryStreet: String = "", val deliveryHouseNumber: String = "",
         val deliveryPostalCode: String = "", val deliveryCity: String = "", val invoiceId: Long? = null,
         val lines: List<Line> = emptyList(),
+        /** Added 19.12. (optional, old senders omit it): taken over as the project's notes. */
+        val notes: String = "",
+        /** Added 19.12. (optional, ISO dates): offer validity/answer, order confirmation/delivery – shown next to the hours. */
+        val validUntil: String? = null, val acceptedAt: String? = null, val rejectedAt: String? = null,
+        val confirmedAt: String? = null, val deliveredAt: String? = null,
     )
     data class Invoice(val id: Long, val number: String, val status: String, val date: String?, val customerId: Long?)
     data class DraftRequest(
@@ -54,7 +65,11 @@ object KontorZeitenContract {
         val siteAddressEnabled: Boolean = false,
     )
     data class DraftResult(val ok: Boolean, val invoiceId: Long? = null, val error: String? = null)
-    data class ProjectInfo(val id: Long, val name: String, val customerId: Long?, val offerId: Long?, val orderId: Long?, val closed: Boolean)
+    data class ProjectInfo(
+        val id: Long, val name: String, val customerId: Long?, val offerId: Long?, val orderId: Long?, val closed: Boolean,
+        /** Added 19.12. (optional): the project's totals, for the customer's history in Kontor (Zeiten.Totals). */
+        val minutes: Int = 0, val billableOpenMinutes: Int = 0, val billableOpenNet: String = "0", val billedMinutes: Int = 0, val internalMinutes: Int = 0,
+    )
 
     // ---- JSON mapping ---------------------------------------------------------------------------------------------
     fun bundle(json: String) = Bundle().apply { putString(KEY_JSON, json) }
@@ -67,8 +82,10 @@ object KontorZeitenContract {
         runCatching { JSONArray(json ?: return emptyList()).let { a -> (0 until a.length()).map { f(a.getJSONObject(it)) } } }.getOrDefault(emptyList())
     private fun <T> array(items: List<T>, f: (T) -> JSONObject) = JSONArray(items.map(f)).toString()
 
-    fun customersJson(c: List<Customer>) = array(c) { JSONObject().put("id", it.id).put("number", it.number).put("name", it.name).put("city", it.city) }
-    fun customers(json: String?) = list(json) { Customer(it.getLong("id"), it.str("number"), it.str("name"), it.str("city")) }
+    fun customersJson(c: List<Customer>) = array(c) { JSONObject().put("id", it.id).put("number", it.number).put("name", it.name).put("city", it.city)
+        .put("street", it.street).put("houseNumber", it.houseNumber).put("postalCode", it.postalCode).put("draft", it.draft) }
+    fun customers(json: String?) = list(json) { Customer(it.getLong("id"), it.str("number"), it.str("name"), it.str("city"),
+        it.str("street"), it.str("houseNumber"), it.str("postalCode"), it.optBoolean("draft")) }
 
     fun productsJson(p: List<Product>) = array(p) { JSONObject().put("id", it.id).put("name", it.name).put("unit", it.unit).put("priceNet", it.priceNet).put("taxRate", it.taxRate) }
     fun products(json: String?) = list(json) { Product(it.getLong("id"), it.str("name"), it.str("unit"), it.str("priceNet"), it.str("taxRate")) }
@@ -81,10 +98,13 @@ object KontorZeitenContract {
         .put("date", d.date ?: JSONObject.NULL).put("status", d.status).put("deliveryAddressEnabled", d.deliveryAddressEnabled)
         .put("deliveryStreet", d.deliveryStreet).put("deliveryHouseNumber", d.deliveryHouseNumber).put("deliveryPostalCode", d.deliveryPostalCode)
         .put("deliveryCity", d.deliveryCity).put("invoiceId", d.invoiceId ?: JSONObject.NULL).put("lines", JSONArray(d.lines.map(::lineJson)))
+        .put("notes", d.notes).put("validUntil", d.validUntil ?: JSONObject.NULL).put("acceptedAt", d.acceptedAt ?: JSONObject.NULL)
+        .put("rejectedAt", d.rejectedAt ?: JSONObject.NULL).put("confirmedAt", d.confirmedAt ?: JSONObject.NULL).put("deliveredAt", d.deliveredAt ?: JSONObject.NULL)
     private fun doc(o: JSONObject) = Doc(
         o.getLong("id"), o.str("number"), o.longOrNull("customerId"), o.strOrNull("date"), o.str("status"),
         o.optBoolean("deliveryAddressEnabled"), o.str("deliveryStreet"), o.str("deliveryHouseNumber"), o.str("deliveryPostalCode"),
         o.str("deliveryCity"), o.longOrNull("invoiceId"), list(o.optJSONArray("lines")?.toString(), ::line),
+        o.str("notes"), o.strOrNull("validUntil"), o.strOrNull("acceptedAt"), o.strOrNull("rejectedAt"), o.strOrNull("confirmedAt"), o.strOrNull("deliveredAt"),
     )
     fun docsJson(d: List<Doc>) = array(d, ::docJson)
     fun docs(json: String?) = list(json, ::doc)
@@ -111,8 +131,11 @@ object KontorZeitenContract {
     }.getOrDefault(DraftResult(false, error = "Kontor hat nicht verständlich geantwortet."))
 
     fun projectsJson(p: List<ProjectInfo>) = array(p) { JSONObject().put("id", it.id).put("name", it.name).put("customerId", it.customerId ?: JSONObject.NULL)
-        .put("offerId", it.offerId ?: JSONObject.NULL).put("orderId", it.orderId ?: JSONObject.NULL).put("closed", it.closed) }
-    fun projects(json: String?) = list(json) { ProjectInfo(it.getLong("id"), it.str("name"), it.longOrNull("customerId"), it.longOrNull("offerId"), it.longOrNull("orderId"), it.optBoolean("closed")) }
+        .put("offerId", it.offerId ?: JSONObject.NULL).put("orderId", it.orderId ?: JSONObject.NULL).put("closed", it.closed)
+        .put("minutes", it.minutes).put("billableOpenMinutes", it.billableOpenMinutes).put("billableOpenNet", it.billableOpenNet)
+        .put("billedMinutes", it.billedMinutes).put("internalMinutes", it.internalMinutes) }
+    fun projects(json: String?) = list(json) { ProjectInfo(it.getLong("id"), it.str("name"), it.longOrNull("customerId"), it.longOrNull("offerId"), it.longOrNull("orderId"), it.optBoolean("closed"),
+        it.optInt("minutes"), it.optInt("billableOpenMinutes"), it.str("billableOpenNet").ifBlank { "0" }, it.optInt("billedMinutes"), it.optInt("internalMinutes")) }
 
     fun openMinutesJson(m: Int) = JSONObject().put("minutes", m).toString()
     fun openMinutes(json: String?): Int = runCatching { JSONObject(json ?: return 0).getInt("minutes") }.getOrDefault(0)
