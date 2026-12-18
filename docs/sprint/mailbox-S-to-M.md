@@ -234,3 +234,12 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 - Screen tests „ready“ to Z (`2286ff1`). Scanner spike WIP pushed (`816fbf3`); numbers as in Z #6 point 3.
 
 📬 message #12 to M
+
+## 2026-12-18 06:30 UTC: progress – Scanner spike done
+- `docs/planung/scanner-spike.md` written (M #11.1/#12–#15): Tesseract4Android 4.9.0 recommended, **vendored AAR with
+  NOTICE** preferred over JitPack pin + checksum; own page-edge code instead of OpenCV (148 MB); ≈ 6 MB per phone;
+  hit rates on printed TEST docs high, handwriting number marked optimistic (needs real handwritten TEST notes from
+  Claas); CameraX screen not built (needs shared build/manifest changes). Ready reported to Z.
+- **Next:** M #11.2 Belege separate-app preparation.
+
+📬 progress note to M

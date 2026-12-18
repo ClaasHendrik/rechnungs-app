@@ -2,7 +2,7 @@
 """
 Scanner spike: scores OCR text of list pages (row = all fields on one OCR line) and handwriting samples (exact lines,
 character similarity), and measures a text-layer PDF per page (Tesseract's PDF renderer on a JPEG of the scan –
-Tesseract4Android exposes the same renderer). Writes build/scanner-spike/lists.md, hand.md, pdf.md.
+Tesseract4Android exposes the same renderer). Writes build/scanner-spike/lists-<dir>.md, hand-<dir>.md, pdf-<dir>.md.
 Usage: python3 tools/scanner-spike/score.py <docs-dir> <tessdata-dir>
 """
 import difflib
@@ -43,12 +43,14 @@ def main(docs, tessdata):
             tot["hand_lines"][0] += ok; tot["hand_lines"][1] += len(exp)
     lists.append(f"| **Summe** | {tot['rows'][0]}/{tot['rows'][1]} | {tot['fields'][0]}/{tot['fields'][1]} |")
     hand.append(f"| **Summe** | {tot['hand_lines'][0]}/{tot['hand_lines'][1]} | |")
-    (out / "lists.md").write_text("\n".join(lists) + "\n"); (out / "hand.md").write_text("\n".join(hand) + "\n")
+    tag = docs.name
+    (out / f"lists-{tag}.md").write_text("\n".join(lists) + "\n"); (out / f"hand-{tag}.md").write_text("\n".join(hand) + "\n")
 
     # Text-layer PDF per page: JPEG (grey, quality 60, ~150 dpi for A4) + invisible OCR text.
     pdf = ["| Seite | JPEG | PDF mit Textebene |", "|---|---|---|"]
     tmp = out / "pdf"; tmp.mkdir(exist_ok=True)
     for key in ("I1_holzhandel__photo", "R1_baumarkt__photo", "L1_kundenliste__clean", "I2_gartenmarkt__clean"):
+        if not (docs / f"{key}.png").exists(): continue
         im = Image.open(docs / f"{key}.png").convert("L")
         scale = 1240 / max(im.size) if max(im.size) > 1754 else 1.0  # ≈150 dpi on A4
         if scale < 1: im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
@@ -56,8 +58,8 @@ def main(docs, tessdata):
         subprocess.run(["tesseract", str(jpg), str(tmp / key), "-l", "deu+eng", "--tessdata-dir", tessdata, "pdf"],
                        capture_output=True, env={"OMP_THREAD_LIMIT": "1"})
         pdf.append(f"| {key} | {jpg.stat().st_size // 1024} KB | {(tmp / (key + '.pdf')).stat().st_size // 1024} KB |")
-    (out / "pdf.md").write_text("\n".join(pdf) + "\n")
-    for f in ("lists.md", "hand.md", "pdf.md"):
+    (out / f"pdf-{tag}.md").write_text("\n".join(pdf) + "\n")
+    for f in (f"lists-{tag}.md", f"hand-{tag}.md", f"pdf-{tag}.md"):
         print((out / f).read_text())
 
 

@@ -96,16 +96,24 @@ object DocumentTextSuggestions {
         val totals = lines.filter { TOTAL_WORDS.containsMatchIn(it) && !RATE_ROW.containsMatchIn(it) }.flatMap { amounts(it) }
         val gross = (totals.maxOrNull() ?: lines.flatMap { amounts(it) }.maxOrNull())
 
-        // Per rate: rows that name 19 % or 7 % with amounts; the largest amount on the row is taken as that rate's gross.
-        val perRate = mutableMapOf<TaxRateType, Double>()
+        // Per rate: rows that name 19 % or 7 % with amounts. Reading A (receipts): the largest amount on the rate's rows is
+        // its gross. Reading B (invoices that show „Nettobetrag 19 %“ and „zzgl. 19 % USt“ on separate rows): the largest
+        // amount is the net, gross = net + the VAT amount found on those rows (or net × rate). Whichever reading adds up
+        // to the document's total is used; if neither does, no split is suggested.
+        val onRate = mutableMapOf<TaxRateType, MutableList<Double>>()
         for (l in lines) {
             val m = RATE_ROW.find(l) ?: continue
-            val rest = l.removeRange(m.range)
-            val a = amounts(rest).maxOrNull() ?: continue
             val rate = if (m.groupValues[1] == "19") TaxRateType.STANDARD else TaxRateType.REDUCED
-            perRate[rate] = maxOf(perRate[rate] ?: 0.0, a)
+            onRate.getOrPut(rate) { mutableListOf() } += amounts(l.removeRange(m.range))
         }
-        val split = perRate.takeIf { it.size >= 2 && gross != null && Math.round(it.values.sum() * 100) == Math.round(gross * 100) }.orEmpty()
+        fun cents(d: Double) = Math.round(d * 100)
+        val readingA = onRate.mapNotNull { (r, a) -> a.maxOrNull()?.let { r to it } }.toMap()
+        val readingB = onRate.mapNotNull { (r, a) ->
+            val net = a.maxOrNull() ?: return@mapNotNull null
+            val vat = a.firstOrNull { kotlin.math.abs(it - net * r.rate) <= 0.02 && it != net } ?: (cents(net * r.rate) / 100.0)
+            r to cents(net + vat) / 100.0
+        }.toMap()
+        val split = listOf(readingA, readingB).firstOrNull { it.size >= 2 && gross != null && cents(it.values.sum()) == cents(gross) }.orEmpty()
 
         // Supplier: the first line that is mostly letters (shop name at the top), skipping greetings and document words.
         val skip = Regex("""(?i)^(rechnung|quittung|kassenbon|beleg|kundenbeleg|vielen dank|danke|willkommen|seite)\b""")

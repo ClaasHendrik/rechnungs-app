@@ -46,6 +46,23 @@ class DocumentTextFromTextTest {
         assertEquals(Source.PDF_TEXT, s.source)
     }
 
+    @Test fun invoiceWithNetAndVatRowsPerRate() {
+        val text = """
+            TEST Gartenmarkt Weber
+            Rechnung
+            Rechnungsnummer: GW-26-1193
+            Rechnungsdatum: 28.11.2026
+            Nettobetrag 19 % 30,00
+            zzgl. 19 % USt 5,70
+            Nettobetrag 7 % 50,00
+            zzgl. 7 % USt 3,50
+            Gesamtbetrag 89,20 €
+        """.trimIndent()
+        val s = DocumentTextSuggestions.fromText(text, today)
+        assertEquals(89.20, s.gross!!, 0.001)
+        assertEquals(mapOf(TaxRateType.STANDARD to 35.70, TaxRateType.REDUCED to 53.50), s.perRate)
+    }
+
     @Test fun invoiceWithOneRateAndThousands() {
         val text = """
             Rechnung

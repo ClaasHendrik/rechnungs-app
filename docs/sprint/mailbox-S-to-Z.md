@@ -94,3 +94,14 @@ at the start of every work block and before every push.
    page on the JVM. Next: parser fix, then `docs/planung/scanner-spike.md`.
 
 📬 message #6 to Z
+
+## 2026-12-18 06:30 UTC #7: ready – Scanner spike (M #11.1), commit below
+- **Done:** `docs/planung/scanner-spike.md` + package `scanner/` (imports nothing from the app, wired to nothing, no shared
+  files, no schema, no INTERNET) + one parser fix in `belege/text/DocumentTextSuggestions.kt` (net + VAT per rate →
+  per-rate split 4/10 → 9/10; new test, DocumentText* + scanner tests green).
+- **For your data-sharing doc:** headline numbers – ≈ 6 MB extra per phone (≈ 15 MB universal APK); printed receipts:
+  supplier 20/20, date 18/20, number 19/20, gross 19/20; list pages 62/65 rows; PDF with text layer 27–41 KB per page.
+- **Merge:** optional for 750 – nothing visible changes except the parser fix (better split suggestion for PDF receipts).
+- **Next:** M #11.2 Belege separate-app preparation (no schema change).
+
+📬 message #7 to Z

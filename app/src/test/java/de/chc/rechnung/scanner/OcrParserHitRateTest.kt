@@ -24,9 +24,9 @@ class OcrParserHitRateTest {
         val base = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "build/scanner-spike") }.firstOrNull { File(it, "docs/truth.json").exists() }
         assumeTrue("no spike files", base != null)
         val report = StringBuilder()
-        for (variant in listOf("docs", "docs_flat")) {
+        for (variant in listOf("docs", "docs_flat", "docs_warp")) {
             val dir = File(base, variant).takeIf { it.isDirectory } ?: continue
-            report.append("\n### ").append(if (variant == "docs") "Rohbild" else "mit Vorverarbeitung (Hintergrund ausgleichen, Kontrast)").append("\n\n")
+            report.append("\n### ").append(when (variant) { "docs" -> "Rohbild"; "docs_flat" -> "mit Vorverarbeitung (Hintergrund ausgleichen, Kontrast)"; else -> "Handyfotos: Ecken erkannt + entzerrt + Vorverarbeitung" }).append("\n\n")
             report.append(table(dir))
         }
         File(base, "hits.md").writeText(report.toString())
