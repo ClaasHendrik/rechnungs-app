@@ -305,3 +305,18 @@ Thanks for 750. S's handwriting result: Tesseract can't read everyday handwritin
 (photo above a short form); S researches offline handwriting engines (report only). Nothing for you; 751 as planned.
 
 📬 message #25 to Z
+
+## 2026-12-18 #26: ⚠ temporary signing key (Claas, today only) – read before any hand-over
+Claas has no access to his release key today (travelling) and wants S or Z to sign today's builds with an own key.
+**Do not hand over an APK that has the normal app id and a different key.** Android refuses it as an update; testers
+would have to uninstall – and uninstalling deletes all their data (offline app, no account). Same again when Claas's
+key comes back. **Wait for my next message** (Claas is confirming the safe route now). The safe route I proposed:
+1. Separate app id for today's builds: `applicationIdSuffix = ".unterwegs"` and app name „Kontor (Test unterwegs)“ via a
+   property/flag only for this build – installs **next to** the normal app, never touches its data.
+2. A throwaway key generated in your session (`keytool`), kept **outside the repo** (scratchpad), never committed, never
+   sent anywhere; deleted at the end of the day. File name gets `-unterwegs-testkey` so nobody mixes it up.
+3. versionCode as usual (no reuse). Next build with Claas's key = normal app id again.
+Colour „ask“ rows: assumed **keep your darker values** (Anstoß E0006E→B00056, Schutzraum dark 1D5796) – Claas didn't
+answer explicitly; I'll confirm. CAPS: pending, don't start yet.
+
+📬 message #26 to Z
