@@ -42,6 +42,16 @@ class ZeitenVerbundProvider : ContentProvider() {
         }
     }
 
+    /** This app's Zeiten part for Kontor's mirror (backup, Kontor's read-only screens), carrying the take-over it belongs to. */
+    override fun openFile(uri: Uri, mode: String): android.os.ParcelFileDescriptor? {
+        val ctx = context ?: return null
+        if (uri.path?.trimStart('/') != de.chc.rechnung.zeiten.ZeitenHandoverContract.PATH_PART || mode != "r") return null
+        val file = java.io.File(java.io.File(ctx.cacheDir, "verbund").apply { mkdirs() }, "zeiten-part.zip")
+        val db = (ctx.applicationContext as RechnungApp).database.openHelper.readableDatabase
+        file.outputStream().use { de.chc.rechnung.zeiten.ZeitenTransfer.write(db, it, ZeitenHandover.tookOverAt(ctx)) }
+        return android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+    }
+
     private fun appVersion(): Long = runCatching {
         val ctx = context!!
         val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)

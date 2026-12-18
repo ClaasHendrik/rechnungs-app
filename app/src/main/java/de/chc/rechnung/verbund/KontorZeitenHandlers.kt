@@ -17,7 +17,8 @@ import java.time.LocalDate
  * minimum); the one write method creates a draft invoice and never finalizes it.
  */
 object KontorZeitenHandlers {
-    val METHODS = setOf(C.CUSTOMERS, C.PRODUCTS_HOURLY, C.OFFERS, C.ORDERS, C.INVOICES, C.DRAFT_FROM_PROJECT)
+    private val H = de.chc.rechnung.zeiten.ZeitenHandoverContract
+    val METHODS = setOf(C.CUSTOMERS, C.PRODUCTS_HOURLY, C.OFFERS, C.ORDERS, C.INVOICES, C.DRAFT_FROM_PROJECT, H.METHOD_INFO, H.METHOD_CONFIRM)
 
     private fun money(d: Double) = BigDecimal.valueOf(d).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
     private fun qty(d: Double) = BigDecimal.valueOf(d).stripTrailingZeros().toPlainString()
@@ -36,6 +37,15 @@ object KontorZeitenHandlers {
             } ?: C.bundle(C.docsJson(db.orderDao().observeAll().first().map { orderDoc(it, emptyList()) }))
             C.INVOICES -> C.bundle(C.invoicesJson(db.invoiceDao().getAll().map { C.Invoice(it.id, it.invoiceNumber.orEmpty(), it.status.name, it.invoiceDate.toString(), it.customerId) }))
             C.DRAFT_FROM_PROJECT -> C.bundle(C.draftResultJson(draft(app, C.draftRequest(arg))))
+            // The move (same as the Belege move): what Kontor holds, and the Zeiten app's confirmation after a checked import.
+            H.METHOD_INFO -> Bundle().apply {
+                putString(H.KEY_SUMMARY, de.chc.rechnung.zeiten.ZeitenTransfer.summary(db.openHelper.readableDatabase).toJson().toString())
+                putLong(H.KEY_MOVED_AT, ZeitenMoved.movedAt(app))
+            }
+            H.METHOD_CONFIRM -> Bundle().apply {
+                ZeitenMoved.confirm(app)
+                putLong(H.KEY_MOVED_AT, ZeitenMoved.movedAt(app))
+            }
             else -> null
         }
     }

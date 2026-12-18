@@ -103,4 +103,32 @@ class ZeitenAppTest {
         assertTrue(error is Zeiten.Locked)
         assertTrue(app.database.timeEntryDao().forProject(pid).none { it.isBilled })
     }
+
+    /** The take-over: Kontor's part is imported and checked, then confirmed; the app remembers the pairing. */
+    @Test fun takeOverFromKontor() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<RechnungApp>()
+        val db = app.database.openHelper.writableDatabase
+        // Build "Kontor's" part from rows here, then empty this app again.
+        val pid = app.database.projectDao().upsert(Project(name = "TEST Altbau", customerId = 5))
+        app.database.timeEntryDao().upsert(TimeEntry(projectId = pid, date = LocalDate.of(2026, 11, 30), minutes = 240, hourlyRateNet = 45.0, invoiceId = 12))
+        val part = java.io.ByteArrayOutputStream().also { de.chc.rechnung.zeiten.ZeitenTransfer.write(db, it) }.toByteArray()
+        val kontor = de.chc.rechnung.zeiten.ZeitenTransfer.summary(db)
+        db.execSQL("DELETE FROM time_entries"); db.execSQL("DELETE FROM projects")
+        ZeitenHandover.info = { ZeitenHandover.Info("de.chc.rechnung", kontor, 0L) }
+        ZeitenHandover.openPart = { _, _ -> part.inputStream() }
+        ZeitenHandover.confirm = { _, _ -> 4242L }
+        try {
+            val offer = ZeitenHandover.offer(app)
+            assertTrue(offer is ZeitenHandover.Offer.Take)
+            ZeitenHandover.take(app, (offer as ZeitenHandover.Offer.Take).info)
+            val e = app.database.timeEntryDao().forProject(pid).single()
+            assertEquals(240, e.minutes); assertEquals(12L, e.invoiceId)
+            assertEquals(4242L, ZeitenHandover.tookOverAt(app))
+            // Kontor now reports the move with the same time: nothing more to offer.
+            ZeitenHandover.info = { ZeitenHandover.Info("de.chc.rechnung", kontor, 4242L) }
+            assertEquals(ZeitenHandover.Offer.None, ZeitenHandover.offer(app))
+        } finally {
+            ZeitenHandover.info = ZeitenHandover::askKontor
+        }
+    }
 }

@@ -18,6 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -71,6 +74,19 @@ fun ZeitenAppRoot(onExit: () -> Unit) {
             }
         }
     }
+    // Connected: does Kontor still hold Zeiten data that is not here yet? (checked with the Kontor state)
+    var offer by remember { mutableStateOf<ZeitenHandover.Offer>(ZeitenHandover.Offer.None) }
+    var refresh by remember { mutableStateOf(0) }
+    LaunchedEffect(kontor, refresh) {
+        offer = if (kontor == KontorStatus.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { ZeitenHandover.offer(context) }.getOrDefault(ZeitenHandover.Offer.None) }
+        else ZeitenHandover.Offer.None
+    }
+    // New entries wait for the take-over, so ids stay the same in both apps (same rule as the Belege app).
+    (offer as? ZeitenHandover.Offer.Take)?.let { take ->
+        BackHandler { onExit() }
+        Box(Modifier.fillMaxSize().statusBarsPadding().padding(12.dp)) { HandoverCard(take) { refresh++ } }
+        return
+    }
     var stack by rememberSaveable { mutableStateOf(listOf("home")) }
     val push: (String) -> Unit = { stack = stack + it }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onExit() }
@@ -81,6 +97,7 @@ fun ZeitenAppRoot(onExit: () -> Unit) {
     when (top[0]) {
         "home" -> Column(Modifier.fillMaxSize()) {
             if (kontor != null && kontor != KontorStatus.State.CONNECTED) KontorNotice(kontor!!)
+            if (offer is ZeitenHandover.Offer.Both) BothNotice((offer as ZeitenHandover.Offer.Both).info)
             Box(Modifier.weight(1f)) {
                 ZeitenScreen(
                     onBack = onExit,
@@ -131,6 +148,54 @@ private fun KontorNotice(state: KontorStatus.State) {
             Button(onClick = { KontorStatus.openPlayPage(context) }) {
                 Text(if (state == KontorStatus.State.MISSING) "Kontor installieren" else "Kontor aktualisieren")
             }
+        }
+    }
+}
+
+/** Take-over of the Zeiten data from Kontor. Kontor keeps a copy to look at; new entries happen here afterwards. */
+@Composable
+private fun HandoverCard(offer: ZeitenHandover.Offer.Take, onDone: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val k = offer.info.kontor
+    Card {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Zeiten aus Kontor übernehmen", fontWeight = FontWeight.Bold)
+            Text(
+                "In Kontor liegen ${k.projects} Projekte mit ${k.entries} Zeiteinträgen. Übernehmen Sie sie hierher – Kontor " +
+                    "behält eine Kopie zum Ansehen. Neue Projekte und Stunden erfassen Sie nach der Übernahme hier.",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            problem?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+            Button(enabled = !busy, onClick = {
+                busy = true; problem = null
+                scope.launch {
+                    val r = withContext(Dispatchers.IO) { runCatching { ZeitenHandover.take(context, offer.info) } }
+                    busy = false
+                    r.onSuccess { onDone() }.onFailure {
+                        problem = if (it is de.chc.rechnung.zeiten.ZeitenTransfer.Mismatch)
+                            "Die Übernahme war nicht vollständig. In Kontor ist nichts verändert – bitte versuchen Sie es noch einmal."
+                        else "Übernahme nicht möglich: ${it.message ?: "unbekannter Fehler"}. In Kontor ist nichts verändert."
+                    }
+                }
+            }) { Text(if (busy) "Wird übernommen …" else "Jetzt übernehmen") }
+        }
+    }
+}
+
+/** Kontor still holds Zeiten data, and this app has its own: no automatic merge yet – both stay as they are. */
+@Composable
+private fun BothNotice(info: ZeitenHandover.Info) {
+    Card(Modifier.statusBarsPadding().padding(12.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("In Kontor liegen noch Zeiten", fontWeight = FontWeight.Bold)
+            Text(
+                "Kontor enthält noch ${info.kontor.projects} Projekte, und hier gibt es schon eigene. Zusammenführen geht noch nicht " +
+                    "automatisch. Beide Stände bleiben erhalten.",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }

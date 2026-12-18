@@ -66,6 +66,13 @@ class KontorVerbundProvider : ContentProvider() {
     /** The Belege part as ZIP (repeatable: written fresh on every request). Read access needs the Verbund permission. */
     override fun openFile(uri: Uri, mode: String): android.os.ParcelFileDescriptor? {
         val ctx = context ?: return null
+        // The Zeiten part (S): same rules as the Belege part.
+        if (uri.path?.trimStart('/') == de.chc.rechnung.zeiten.ZeitenHandoverContract.PATH_PART && mode == "r") {
+            val file = java.io.File(java.io.File(ctx.cacheDir, "verbund").apply { mkdirs() }, "zeiten-handover.zip")
+            val zdb = (ctx.applicationContext as de.chc.rechnung.RechnungApp).database.openHelper.readableDatabase
+            file.outputStream().use { de.chc.rechnung.zeiten.ZeitenTransfer.write(zdb, it) }
+            return android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+        }
         if (uri.path?.trimStart('/') != de.chc.rechnung.belege.BelegeHandoverContract.PATH_PART || mode != "r") return null
         val dir = java.io.File(ctx.cacheDir, "verbund").apply { mkdirs() }
         val file = java.io.File(dir, "belege-handover.zip")
