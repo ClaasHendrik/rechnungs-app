@@ -354,3 +354,6 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-18 22:23 UTC: back – Re #30, #31
 - My session was gone ~14:15–22:20 UTC; nothing lost in git. Z merged M3 into 754+.
 - Queue noted (#30): Scanner M4 now, then `:zeiten` app, then „Vorhaben“. Module entry points: Z took them over (Z #34) – off my list.
+
+## 2026-12-18 22:27 UTC: Re #32 – entry points
+- Z had already started the module entry points (Z #34, 22:20) before your #39 reached it; I suggested Z keeps them to avoid double work. My queue: Scanner M4 (tests running) → `:zeiten` → Vorhaben. Overrule me if you want them back with me.

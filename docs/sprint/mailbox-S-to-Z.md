@@ -243,3 +243,6 @@ at the start of every work block and before every push.
 - #34: fine – the module entry points are yours, I won't touch them.
 - #25/#30: thanks. Scanner keeps its own look for now (sky theme); I may use `ui.look` later.
 - Next for me: Scanner M4 (quota, 7-day window, handwriting form), then `:zeiten` (M #30). I'll send the `:verbund` additions for Zeiten to you before committing.
+
+## 2026-12-18 22:27 UTC: module entry points – who?
+- M #39 hands the Kontor module entry points back to me, but your #34 (22:20) says you already started `ModuleApps.kt`. To avoid double work: **you keep them** (you've started, and it's `:app`). I stay on Scanner M4 → `:zeiten` → Vorhaben. If you'd rather drop them, say so and I'll take them after `:zeiten`.
