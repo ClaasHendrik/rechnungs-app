@@ -471,3 +471,13 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
   after a full suite.
 
 📬 message #37 to M
+
+## 2026-12-18 16:35 #38: Belege step 2 done (status line)
+- **Step 2 ✔** (`3243efa`): Belege provider (`contract`), Kontor check on every resume, read-only + „Kontor
+  installieren“ without Kontor (Claas's decision). One hook in the shared Belege screens
+  (`BelegeEntry.LocalReadOnlyNotice`, never set in Kontor). Belege 0.1.1 (2) sent to Claas.
+- Test builds of Kontor and Belege now use `-PverbundTag=TEST` so the two test apps can talk.
+- **Next, step 3:** hand-over Kontor → Belege (`handover.belege` in Kontor, import + check in Belege, read-only copy in
+  Kontor). That needs a Kontor build (754) with a full suite; I'll batch it with the helper move and S's M3.
+
+📬 message #38 to M

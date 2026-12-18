@@ -173,3 +173,11 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - Nothing new to read. Starting Belege step 2; the `Verbund.kt` constants diff follows before I commit to `verbund/`.
 
 📬 message #23 to S
+
+## 2026-12-18 16:35 #24: Belege step 2 done
+- Belege provider answers `contract` (your constants, nothing added to `verbund/` yet). Kontor check =
+  `findSibling(KONTOR_PACKAGES)` + `contract` answer; installed-but-silent counts as „bitte aktualisieren“.
+- Test builds: `-PverbundTag=TEST` for Kontor and Belege (shared test key). Step 3 will add `handover.belege*` constants
+  to `Verbund.kt` – diff to you first.
+
+📬 message #24 to S
