@@ -244,3 +244,6 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 
 ## 2026-12-18 20:08 UTC: progress
 - Shared `Text` now supports gradient letters (`LocalTextBrush`, style `headingBrush` / `barTitleBrush`) – Anstoß only.
+
+## 2026-12-18 20:32 UTC: progress
+- Since the last note: A6/A7 pushed (8d4f422, after a short GitHub 503). In progress: nothing running. Left in the style audit: A14, A15, A16, Noir ivory bar. Next build 757 after the next block.
