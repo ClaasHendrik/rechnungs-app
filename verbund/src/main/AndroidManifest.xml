@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Verbund (18.12.2026): every Kontor app declares the same signature permission, so it exists whichever app is
+         installed first; only apps signed with our key are granted it. Merged into each app from this library. -->
+    <permission
+        android:name="de.chc.kontor.permission.VERBUND"
+        android:label="Kontor-Apps verbinden"
+        android:description="@string/verbund_permission_description"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="de.chc.kontor.permission.VERBUND" />
+
+    <!-- Android 11+ package visibility: the sibling apps (incl. the „unterwegs“ test variants). -->
+    <queries>
+        <package android:name="de.chc.rechnung" />
+        <package android:name="de.chc.rechnung.unterwegs" />
+        <package android:name="de.chc.scanner" />
+        <package android:name="de.chc.scanner.unterwegs" />
+        <package android:name="de.chc.belege" />
+        <package android:name="de.chc.belege.unterwegs" />
+        <package android:name="de.chc.zeiten" />
+        <package android:name="de.chc.zeiten.unterwegs" />
+    </queries>
+</manifest>

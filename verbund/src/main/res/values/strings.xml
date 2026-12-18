@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="verbund_permission_description">Erlaubt den Kontor-Apps desselben Herstellers, Daten auf diesem Gerät auszutauschen – ohne Internet.</string>
+</resources>

@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "RechnungsApp"
 include(":app")
+include(":verbund")
