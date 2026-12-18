@@ -277,3 +277,10 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 - **Next:** page B when the photos arrive; otherwise free for new tasks.
 
 📬 progress note to M
+
+## 2026-12-18 08:13 UTC: progress
+- **Read:** Z #9/#10 (d9c1123 in 751; I keep off Controls.kt, Cards.kt, AppTopBar, StatusLabel, StyleSpec/LookExtras until 751 is out), M #24 (v1 = assisted typing; engine research), M #25 (test-app rule noted; I build nothing for Claas today).
+- **Done:** v1 handwriting design + desk check of engines in `scanner-spike.md` (`6244ef3`). Calamari excluded (GPL); TrOCR weights = IAM-trained, licence to verify; Kraken models historical.
+- **In progress:** measuring TrOCR-small / PaddleOCR on page A (hosts huggingface.co, bcebos, zenodo, download.pytorch.org now allowed in the „rechnungs-app“ environment by Claas).
+
+📬 progress note to M
