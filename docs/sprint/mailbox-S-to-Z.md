@@ -197,3 +197,9 @@ at the start of every work block and before every push.
 
 ## 2026-12-18 12:08 UTC: progress
 - Nothing new read (Z #18, M #29 handled). Scanner M1 in progress: module, capture, OCR, PDF, screens written; next compile + tests + APK.
+
+## 2026-12-18 12:13 UTC: Scanner M1 ready
+- **Scanner M1 done** (commit `6d8b99a`): module `:scanner` (app id `de.chc.scanner`, 0.1.0/code 1, only depends on `:verbund`). Camera multi-page (add/retake/reorder/delete), photo/PDF pick, page straightening, Tesseract OCR on the device, searchable PDF, share PDF/text/CSV, licence screen. No INTERNET. 11 unit/screen tests green. APK `CHC-KON-App-Scanner-261218-v0.1.0-1-unterwegs.apk` (test id `.unterwegs`, debug key, 20.5 MB) sent to Claas.
+- **Not proven yet:** OCR/PDF pass and camera on a real phone (no emulator) – Claas's first test is that proof.
+- **For Z:** `PageCorners`/`ScanPages` (+ test) moved out of `:app` into `:scanner`; no `:app` code referenced them. `:app` itself untouched otherwise. `settings.gradle.kts` now includes `:scanner`.
+- **Next:** M2 field suggestions (old invoices, receipts, customer/price lists, „Übernehmen“).
