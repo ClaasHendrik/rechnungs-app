@@ -21,6 +21,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import de.chc.scanner.core.ListCsv
 import de.chc.scanner.ui.CameraScreen
+import de.chc.scanner.ui.QuotaCard
+import de.chc.scanner.ui.QuotaUsedUpDialog
 import de.chc.scanner.ui.FieldsScreen
 import de.chc.verbund.ScannerHandover
 import de.chc.scanner.ui.Kind
@@ -59,8 +61,12 @@ fun ScannerApp(model: ScanModel) {
 
     BackHandler(enabled = model.screen != Screen.Start && model.screen !is Screen.Working) { model.back() }
 
+    if (model.quotaBlocked) QuotaUsedUpDialog { model.quotaBlocked = false }
     when (val s = model.screen) {
-        Screen.Start -> StartScreen(model.scans, onCamera = openCamera, onPickFiles = pick, onOpen = model::open, onLicenses = { model.screen = Screen.Licenses })
+        Screen.Start -> StartScreen(model.scans, onCamera = openCamera, onPickFiles = pick, onOpen = model::open, onLicenses = { model.screen = Screen.Licenses }) {
+            QuotaCard(model.quota, model.unlimited, model.kontorPaid, BuildConfig.TEST_UNLOCKED, model.tryQuota,
+                onTryQuota = model::changeTryQuota, onStartWindow = model::startWindow)
+        }
         is Screen.Camera -> CameraScreen(
             shutter, model.pages, s.retake, model.busy, model.note,
             onShoot = {

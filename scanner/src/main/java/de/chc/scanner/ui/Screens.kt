@@ -108,6 +108,7 @@ private fun Thumb(file: File, modifier: Modifier) {
 @Composable
 fun StartScreen(
     scans: List<Pair<File, Int>>, onCamera: () -> Unit, onPickFiles: () -> Unit, onOpen: (File) -> Unit, onLicenses: () -> Unit,
+    status: @Composable () -> Unit = {},
 ) {
     Scaffold(topBar = { ScannerBar("Scanner", actions = { IconButton(onClick = onLicenses) { Icon(Icons.Filled.Info, "Open-Source-Lizenzen") } }) }) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -125,6 +126,7 @@ fun StartScreen(
                     Icon(Icons.Filled.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text("Foto oder PDF auswählen")
                 }
             }
+            item { status() }
             if (scans.isNotEmpty()) item { Text("Ihre Scans", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
             items(scans, key = { it.first.name }) { (dir, pages) ->
                 Card(onClick = { onOpen(dir) }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
