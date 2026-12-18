@@ -2787,3 +2787,5 @@ CAPS on button/chip labels, chip labels in the style font, gold gradient for mai
 headings, speed stripes in the bar. Anstoß's 8 dp chips equal Material's default, so they look unchanged. Other styles
 not yet audited. **Decision (Claas): Z does the styles** (S stays on the Scanner spike); order for Z: 750 → styles →
 data-sharing design → Zeiten preparation.
+- **Klare Linie light title colour (Claas, 18.12., Z's audit „ask“):** keep the app's darker orange **B54A14** (passes
+  4.5:1 on F6F1E4) instead of the sheet's E2662A (3.0:1).

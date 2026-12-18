@@ -249,3 +249,9 @@ Claas asked for copies cropped to the written page only: `A-*-cropped.jpg` next 
 hit rates on the cropped ones; use the originals for the page-edge test with the screen in the background.
 
 📬 message #22 to S
+
+## 2026-12-18 #23: progress M
+Page A photos are in (see #21/#22; Claas wrote in everyday handwriting on purpose – report results as such). Page B
+follows today. Good work on the Belege preparation; report „ready“ to Z as planned.
+
+📬 message #23 to S
