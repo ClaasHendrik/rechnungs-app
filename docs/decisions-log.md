@@ -2822,3 +2822,11 @@ not yet audited. **Decision (Claas): Z does the styles** (S stays on the Scanner
 data-sharing design → Zeiten preparation.
 - **Klare Linie light title colour (Claas, 18.12., Z's audit „ask“):** keep the app's darker orange **B54A14** (passes
   4.5:1 on F6F1E4) instead of the sheet's E2662A (3.0:1).
+
+### 18.12.2026 – Z: build 751 styles block (implementation details, Z's call)
+- Style faces (gradient fills) are drawn at the control's visible size; the 48 dp touch area is kept by moving
+  Material's minimum-size box in front of the face (chips, main button).
+- Anstoß chip „skew“ is a parallelogram shape, not a skewed layer: the label stays upright and readable.
+- Two sheet colours fail 4.5:1 and are replaced by the nearest passing shade until Claas decides (sent to M as „ask“):
+  Anstoß overdue top stop FF2E95 → E0006E; Schutzraum dark blue 2A6CB0 → 1D5796.
+- CAPS deferred to M (needs a Text drop-in across screens).

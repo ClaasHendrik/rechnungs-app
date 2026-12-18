@@ -50,7 +50,9 @@ data class StyleSpec(
     /** Overdue / negative highlights filled in errorContainer (cards, „Überfällig“ badges) instead of a tint. */
     val filledOverdue: Boolean = false,
     /** Werk 17: four rivets on cards. */
-    val rivets: Boolean = false
+    val rivets: Boolean = false,
+    /** 751 (A2): filter-chip labels in their own font; null = as before. „Besonders gut lesbar“ wins. */
+    val chipFont: FontFamily? = null
 )
 
 /** Look-dependent parts (light / dark). Null = as before. */
@@ -79,7 +81,29 @@ data class LookExtras(
     /** Icons and labels of the inactive nav items, for a coloured nav bar (Schutzraum). */
     val navContent: Color? = null,
     /** Second (outer) ring around cards, e.g. Nordlicht Noir's double frame. */
-    val cardRing: Color? = null
+    val cardRing: Color? = null,
+    /* 751 (style gap audit A1, A4, A11, A12, A13) – all null = as before. */
+    /** Active filter chip: fill (colour or gradient; transparent = outline-only), label/check colour, border. */
+    val chipActiveFill: Brush? = null,
+    val chipActiveContent: Color? = null,
+    val chipActiveBorder: Color? = null,
+    /** Main action (filled) button: fill, label colour, border, and an inset bar along its bottom (height, colour). */
+    val mainButtonBrush: Brush? = null,
+    val mainButtonContent: Color? = null,
+    val mainButtonBorder: Color? = null,
+    val mainButtonInset: Pair<Dp, Color>? = null,
+    /** „+“ button: fill, icon colour, ring (width, colour) and the colour of its hard shadow. */
+    val fabBrush: Brush? = null,
+    val fabContent: Color? = null,
+    val fabRing: Pair<Dp, Color>? = null,
+    val fabShadowColor: Color? = null,
+    /** Active bottom-nav / rail item: fill (gradient or transparent), ring, corner radius of the pill. */
+    val navIndicatorBrush: Brush? = null,
+    val navIndicatorRing: Pair<Dp, Color>? = null,
+    val navIndicatorRadius: Dp? = null,
+    /** Filled overdue cards: fill instead of errorContainer (e.g. a gradient) and an inner line (Noir). */
+    val overdueBrush: Brush? = null,
+    val overdueInnerLine: Color? = null
 )
 
 val LocalStyleSpec = staticCompositionLocalOf { StyleSpec() }
@@ -137,6 +161,11 @@ object StyleShapes {
     fun round(r: Dp): Shape = RoundedCornerShape(r)
     val circle: Shape = CircleShape
     val pill: Shape = RoundedCornerShape(50)
+    /** 751 (A3): a parallelogram leaning by [degrees] (Anstoß chips, −10°) – the label stays upright, the touch area unchanged. */
+    fun slanted(degrees: Float): Shape = androidx.compose.foundation.shape.GenericShape { size, _ ->
+        val d = kotlin.math.abs(size.height * kotlin.math.tan(Math.toRadians(degrees.toDouble())).toFloat())
+        moveTo(d, 0f); lineTo(size.width, 0f); lineTo(size.width - d, size.height); lineTo(0f, size.height); close()
+    }
     /** A square standing on its corner (Anstoß's "+"). */
     val diamond: Shape = androidx.compose.foundation.shape.GenericShape { size, _ ->
         moveTo(size.width / 2f, 0f); lineTo(size.width, size.height / 2f); lineTo(size.width / 2f, size.height); lineTo(0f, size.height / 2f); close()

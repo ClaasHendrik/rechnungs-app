@@ -73,10 +73,12 @@ fun SectionCard(
     colors: CardColors = CardDefaults.cardColors(),
     onClick: (() -> Unit)? = null,
     spacing: Dp = Gap.s,
+    /** 751: filled overdue card in the optional styles (see [Card]). */
+    overdue: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val clickMod = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
-    Card(modifier.fillMaxWidth().bleed(Gap.cardBleed).then(clickMod), colors = colors) {
+    Card(modifier.fillMaxWidth().bleed(Gap.cardBleed).then(clickMod), colors = colors, overdue = overdue) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = Gap.cardBleed, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(spacing)

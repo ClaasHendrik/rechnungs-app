@@ -59,6 +59,8 @@ private val KlareLinieLight = StyleLook(
         info = Color(0xFF2A5D9A), subtle = Color(0xFF5A5650)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF2A5D9A)), chipActiveContent = Color.White, chipActiveBorder = Color(0xFF1E1E1E), navIndicatorRing = 2.dp to Color(0xFF1E1E1E),
         outlineColor = Ink, barTitle = Color(0xFFB54A14), barRules = listOf(2.dp to Ink),
         navColor = Color.White, navRule = Ink, navIndicator = Color(0xFFE2662A), navActiveContent = Ink
     )
@@ -85,6 +87,8 @@ private val KlareLinieDark = StyleLook(
         info = Color(0xFF8DB4E8), subtle = Color(0xFFADA593)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF8DB4E8)), chipActiveContent = Color(0xFF1B1A17), chipActiveBorder = Color(0xFFD9D2C0), navIndicatorRing = 2.dp to Color(0xFFD9D2C0),
         outlineColor = Color(0xFFD9D2C0), barTitle = Color(0xFFF5A35C), barRules = listOf(2.dp to Color(0xFFD9D2C0)),
         navColor = Color(0xFF2A2823), navRule = Color(0xFFD9D2C0), navIndicator = Color(0xFFF5A35C), navActiveContent = DarkInk
     )
@@ -101,6 +105,6 @@ val KLARE_LINIE = AppStyle(
     // 747: full style-sheet look (Claas 17.12.2026): one even ink line around buttons, cards, chips and fields.
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(8.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(6.dp),
-        inputShape = RoundedCornerShape(6.dp), outline = 2.dp, buttonFont = FredokaHeading, bodyFont = NunitoBody, filledOverdue = true
+        inputShape = RoundedCornerShape(6.dp), outline = 2.dp, buttonFont = FredokaHeading, bodyFont = NunitoBody, chipFont = FredokaHeading, filledOverdue = true
     )
 )

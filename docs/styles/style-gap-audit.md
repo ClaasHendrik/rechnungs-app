@@ -117,6 +117,32 @@ protocol per style.
 | Overdue | gap | A12 (fill missing on cards – Claas saw it) |
 | Greeting | gap | A16 Monoton (≥ 32 sp, never data) |
 
+## Status after build 751 (Z, 18.12.)
+
+Done in 751 (shared slots in `StyleSpec` / `LookExtras`, defaults = as before; Nordlicht II pixel-identical in the
+sample walk – one shot differed only by scroll position):
+- **A1** active chip fill / content / border per style (gradient, colour or outline-only) + check icon everywhere.
+- **A2 (font only)** chip font per style. **A3** Anstoß chips as a −10° parallelogram (label upright, 48 dp kept).
+- **A4 (fill, border, inset)** main button: Noir and Anstoß gold gradients, Schutzraum blue + yellow text + 5 dp
+  yellow inset bar, Neon magenta.
+- **A11** „+“: Noir gold coin + ring, Anstoß cyan gradient diamond + ring, Schutzraum blue + 3 dp yellow ring, Neon
+  magenta, Werk 17 ring + yellow shadow.
+- **A12** filled overdue cards (Start page group, Offene Posten), Anstoß gradient, Noir rose inner line.
+- **A13** nav pill: Anstoß gradient, Noir / Neon ring only, Klare Linie ink ring, Werk 17 radius 3.
+- `StyleContrastTest` checks every gradient stop and transparent faces against what shows through.
+- Shots: `Guide751OverdueTest` (N751_*), protocol TF 117.
+
+**Ask (Claas, via M):**
+1. Anstoß overdue gradient FF2E95→B00056: white text on FF2E95 only 3.5:1 → 751 uses **E0006E**→B00056 (4.8:1).
+2. Schutzraum dark blue 2A6CB0 (chip, main button, „+“): yellow text only 3.7:1 → 751 uses **1D5796** (5.0:1).
+
+**Deferred (not in 751):**
+- **CAPS** (A2, A5, A6, A7, A9, A10): Compose has no text transform; uppercase would need a `Text` drop-in on every
+  screen (M's area) or changed strings. Screen readers also read some all-caps words letter by letter. → M decides.
+- A6–A10, A14–A15 (titles, headings, figures, labels, badges, gradient card borders, more glow), A16–A17 (greeting
+  fonts, legible mode) and the per-style rows outside A1/A4/A11–A13 (Noir ivory bar + navy cards, Werk 17 yellow card
+  border, Neon card outline, Drive-In 4 dp card shadow, Schutzraum card inset bar).
+
 ## C. Order of work (751)
 
 1. Shared slots + components for A1–A5, A11–A13 (the most visible: chips, main button, FAB, overdue cards, nav) –

@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -111,7 +112,7 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                             colors = railItemColors(),
                             selected = isSelected(item),
                             onClick = { go(item) },
-                            icon = { NavIcon(item) },
+                            icon = { NavIndicator(isSelected(item), rail = true) { NavIcon(item) } },
                             // "Artikel & Leistungen" wraps onto two lines; the others fit on one.
                             label = { NavLabel { androidx.compose.material3.Text(item.label, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) } }
                         )
@@ -136,7 +137,7 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                         colors = barItemColors(),
                         selected = isSelected(item),
                         onClick = { go(item) },
-                        icon = { NavIcon(item) },
+                        icon = { NavIndicator(isSelected(item), rail = false) { NavIcon(item) } },
                         label = { NavLabel { FitText(item.label, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) } }
                     )
                 }
@@ -189,7 +190,7 @@ private fun barItemColors(): androidx.compose.material3.NavigationBarItemColors 
     if (x.navIndicator == null && x.navActiveContent == null && x.navContent == null) return androidx.compose.material3.NavigationBarItemDefaults.colors()
     val d = androidx.compose.material3.NavigationBarItemDefaults.colors()
     return androidx.compose.material3.NavigationBarItemDefaults.colors(
-        indicatorColor = x.navIndicator ?: d.selectedIndicatorColor,
+        indicatorColor = if (ownIndicator(x)) androidx.compose.ui.graphics.Color.Transparent else x.navIndicator ?: d.selectedIndicatorColor,
         selectedIconColor = x.navActiveContent ?: d.selectedIconColor,
         selectedTextColor = x.navContent ?: d.selectedTextColor,
         unselectedIconColor = x.navContent ?: d.unselectedIconColor,
@@ -203,10 +204,35 @@ private fun railItemColors(): androidx.compose.material3.NavigationRailItemColor
     if (x.navIndicator == null && x.navActiveContent == null && x.navContent == null) return androidx.compose.material3.NavigationRailItemDefaults.colors()
     val d = androidx.compose.material3.NavigationRailItemDefaults.colors()
     return androidx.compose.material3.NavigationRailItemDefaults.colors(
-        indicatorColor = x.navIndicator ?: d.selectedIndicatorColor,
+        indicatorColor = if (ownIndicator(x)) androidx.compose.ui.graphics.Color.Transparent else x.navIndicator ?: d.selectedIndicatorColor,
         selectedIconColor = x.navActiveContent ?: d.selectedIconColor,
         selectedTextColor = x.navContent ?: d.selectedTextColor,
         unselectedIconColor = x.navContent ?: d.unselectedIconColor,
         unselectedTextColor = x.navContent ?: d.unselectedTextColor
     )
+}
+
+/* 751 (style gap audit A13): the style's own active pill – gradient (Anstoß), ring only (Noir, Neon), square corners
+ * (Werk 17). Material's indicator is a plain colour, so it is switched off and the pill is drawn behind the icon in
+ * Material's indicator size (bar 64 × 32 dp, rail 56 × 32 dp). Nordlicht II and styles without these slots: unchanged. */
+private fun ownIndicator(x: de.chc.rechnung.ui.theme.LookExtras) = x.navIndicatorBrush != null || x.navIndicatorRing != null || x.navIndicatorRadius != null
+
+@Composable
+private fun NavIndicator(selected: Boolean, rail: Boolean, icon: @Composable () -> Unit) {
+    val x = de.chc.rechnung.ui.theme.LocalLookExtras.current
+    if (!selected || !ownIndicator(x)) { icon(); return }
+    val brush = x.navIndicatorBrush ?: androidx.compose.ui.graphics.SolidColor(x.navIndicator ?: androidx.compose.ui.graphics.Color.Transparent)
+    val ring = x.navIndicatorRing
+    val radius = x.navIndicatorRadius ?: 16.dp
+    androidx.compose.foundation.layout.Box(Modifier.drawBehind {
+        val w = (if (rail) 56.dp else 64.dp).toPx(); val h = 32.dp.toPx(); val r = androidx.compose.ui.geometry.CornerRadius(radius.toPx())
+        val tl = androidx.compose.ui.geometry.Offset((size.width - w) / 2f, (size.height - h) / 2f)
+        val sz = androidx.compose.ui.geometry.Size(w, h)
+        drawRoundRect(brush, tl, sz, r)
+        if (ring != null) {
+            val sw = ring.first.toPx()
+            drawRoundRect(ring.second, androidx.compose.ui.geometry.Offset(tl.x + sw / 2, tl.y + sw / 2), androidx.compose.ui.geometry.Size(w - sw, h - sw),
+                androidx.compose.ui.geometry.CornerRadius((radius.toPx() - sw / 2).coerceAtLeast(0f)), style = androidx.compose.ui.graphics.drawscope.Stroke(sw))
+        }
+    }) { icon() }
 }

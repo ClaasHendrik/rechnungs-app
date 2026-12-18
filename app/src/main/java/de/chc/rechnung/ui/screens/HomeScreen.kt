@@ -207,7 +207,8 @@ private fun TodoGroup(title: String, items: List<HomeSummary.Item>, highlight: B
     val shown = if (expanded) items else items.take(3)
     Card(
         colors = CardDefaults.cardColors(containerColor = if (highlight) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant),
-        modifier = Modifier.fillMaxWidth().bleed(de.chc.rechnung.ui.components.Gap.cardBleed)
+        modifier = Modifier.fillMaxWidth().bleed(de.chc.rechnung.ui.components.Gap.cardBleed),
+        overdue = highlight
     ) {
         // 725: title and rows start on the page's text edge (card reaches into the page margin).
         val inset = de.chc.rechnung.ui.components.Gap.cardBleed

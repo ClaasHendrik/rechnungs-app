@@ -49,7 +49,32 @@ class StyleContrastTest {
             out += "subtle/$bn" to Triple(p.subtle, bg, text)
             out += "outline/$bn" to Triple(c.outline, bg, 3.0)         // input borders, non-text
         }
+        // 751 (style gap audit): the style's own faces – a gradient is checked at every colour stop (darkest and
+        // lightest included); a transparent face is checked against what shows through it.
+        val x = look.extras
+        fun face(name: String, fg: Color?, brush: androidx.compose.ui.graphics.Brush?, min: Double, behind: List<Pair<String, Color>>) {
+            if (fg == null || brush == null) return
+            for ((i, stop) in stops(brush).withIndex()) {
+                if (stop.alpha == 0f) behind.forEach { (bn, bg) -> out += "$name/$bn" to Triple(fg, bg, min) }
+                else out += "$name/stop$i" to Triple(fg, stop, min)
+            }
+        }
+        face("chipActiveContent", x.chipActiveContent ?: c.onPrimary, x.chipActiveFill, text, bgs)
+        face("mainButtonContent", x.mainButtonContent ?: p.onAccent, x.mainButtonBrush, text, bgs)
+        face("fabContent", x.fabContent ?: p.onAccent, x.fabBrush, 3.0, listOf("surface" to c.surface))        // icon, non-text
+        face("navActiveContent", x.navActiveContent ?: c.onSecondaryContainer, x.navIndicatorBrush, 3.0, listOf("nav" to (x.navColor ?: c.surfaceContainer)))
+        face("onErrorContainer", c.onErrorContainer, x.overdueBrush, text, emptyList())
         return out
+    }
+
+    /** Colour stops of a brush (SolidColor or a gradient; read by reflection – the gradient keeps them private). */
+    private fun stops(b: androidx.compose.ui.graphics.Brush): List<Color> = when (b) {
+        is androidx.compose.ui.graphics.SolidColor -> listOf(b.value)
+        else -> {
+            val f = generateSequence<Class<*>>(b.javaClass) { it.superclass }.firstNotNullOf { cl -> cl.declaredFields.firstOrNull { it.name == "colors" } }
+            f.isAccessible = true
+            @Suppress("UNCHECKED_CAST") (f.get(b) as List<Color>)
+        }
     }
 
     @Test

@@ -32,6 +32,10 @@ val TitilliumHeading = FontFamily(Font(R.font.titillium_web_bold_italic, FontWei
 
 val Exo2Heading = FontFamily(Font(R.font.exo2_black_italic, FontWeight.Black, androidx.compose.ui.text.font.FontStyle.Italic))
 
+/** 751: overdue fill, gradient as decided by Claas (FF2E95→B00056). The top stop is E0006E for now: white text on
+ * FF2E95 is only 3.5:1, on E0006E 4.8:1 (ask via M). Same in light and dark. */
+val AnstossOverdue = Brush.linearGradient(listOf(Color(0xFFE0006E), Color(0xFFB00056)))
+
 val TitilliumBody = FontFamily(
     Font(R.font.titillium_web_regular, FontWeight.Normal),
     Font(R.font.titillium_web_semibold, FontWeight.Medium),
@@ -60,6 +64,11 @@ private val AnstossLight = StyleLook(
         info = Color(0xFF1F5F94), subtle = Color(0xFF4F5B78)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        chipActiveFill = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F))), chipActiveContent = Color(0xFF0A1126), chipActiveBorder = Color(0xFFFFF4C2),
+        mainButtonBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F), Color(0xFFC98A0A))), mainButtonContent = Color(0xFF0A1126), mainButtonBorder = Color(0xFFFFF4C2),
+        fabBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF2AA3BA), Color(0xFF00879E))), fabContent = Color(0xFF0A1126), fabRing = 2.dp to Color(0xFF0A1126),
+        navIndicatorBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F))), overdueBrush = AnstossOverdue,
         outlineColor = Color(0xFFB8C4DC), buttonBorder = Color(0xFF00697F),
         barBrush = Brush.verticalGradient(listOf(Color(0xFF14224A), Color(0xFF0A1126))), barContent = Color.White, barTitle = Color(0xFFF3B61F),
         barRules = listOf(2.dp to Color(0xFF00697F)),
@@ -88,6 +97,11 @@ private val AnstossDark = StyleLook(
         info = Color(0xFF6FB8F0), subtle = Color(0xFF8E9BBD)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        chipActiveFill = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F))), chipActiveContent = Color(0xFF0A1126), chipActiveBorder = Color(0xFFFFF4C2),
+        mainButtonBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F), Color(0xFFC98A0A))), mainButtonContent = Color(0xFF0A1126), mainButtonBorder = Color(0xFFFFF4C2),
+        fabBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF5FF2FF), Color(0xFF00B8D4))), fabContent = Color(0xFF0A1126), fabRing = 2.dp to Color.White,
+        navIndicatorBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F))), overdueBrush = AnstossOverdue,
         outlineColor = Color(0xFF22305A), buttonBorder = Color(0xFF00E5FF), glow = Color(0x4400E5FF),
         barBrush = Brush.verticalGradient(listOf(Color(0xFF14224A), Color(0xFF0A1126))), barContent = Color.White, barTitle = Color(0xFFF3B61F),
         barRules = listOf(2.dp to Color(0xFF00E5FF)),
@@ -106,8 +120,8 @@ val ANSTOSS = AppStyle(
     // 747: full style-sheet look (Claas 17.12.2026): navy stadium bar with a gold title, sporty italic Exo 2 on
     // headings and buttons (if the titles fit), diamond "+", magenta overdue in both looks.
     spec = StyleSpec(
-        buttonShape = RoundedCornerShape(10.dp), chipShape = RoundedCornerShape(8.dp), cardShape = RoundedCornerShape(12.dp),
+        buttonShape = RoundedCornerShape(10.dp), chipShape = StyleShapes.slanted(10f), cardShape = RoundedCornerShape(12.dp),
         inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.diamond, outline = 2.dp,
-        buttonFont = Exo2Heading, buttonLetterSpacing = 0.5.sp, bodyFont = TitilliumBody, filledOverdue = true
+        buttonFont = Exo2Heading, buttonLetterSpacing = 0.5.sp, bodyFont = TitilliumBody, chipFont = Exo2Heading, filledOverdue = true
     )
 )

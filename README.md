@@ -7,6 +7,17 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.35 (18.12.2026, Build 751) — Zusatz-Stile näher an ihren Vorlagen
+
+- **Überfällige Rechnungen** sind in allen Zusatz-Stilen jetzt ganz gefüllte Karten in der Warnfarbe des Stils – auf der
+  Startseite und unter Geld › Offene Posten, hell und dunkel gleich (Nordlicht Noir mit feiner rosa Innenlinie).
+- **Filter, Hauptknopf, „+“ und untere Leiste** in den Farben und Formen der Stil-Vorlagen: z. B. Anstoß mit goldenen,
+  schräg gestellten Filtern, goldenem Hauptknopf und cyanfarbener Raute; Nordlicht Noir mit Goldknopf und Goldmünze;
+  Schutzraum mit blauem Knopf, gelber Schrift und gelbem Streifen. Aktive Filter haben überall einen Haken.
+- Nordlicht II (Standard) bleibt unverändert.
+- Belege: Vorbereitung für eine spätere eigene Belege-App (intern, ohne sichtbare Änderung bis auf die Zahlungen-Karte
+  unter Offene Posten, nur wenn Belege eingeschaltet ist).
+
 ## Neu in 0.9.34 (18.12.2026, Build 750) — Neues App-Symbol
 
 - **Neues App-Symbol:** das Kontor-Zeichen mit korallfarbenem unterem Teil – so sehen künftig auch die Symbole der
