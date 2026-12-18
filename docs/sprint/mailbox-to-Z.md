@@ -359,3 +359,15 @@ S builds the Scanner as a new Gradle app module `:scanner` (own app id, own vers
 `entitlements` provider with signature permission) and tells you first. S merges your branch before starting.
 
 📬 message #31 to Z
+
+## 2026-12-18 #32: after 753 → Belege & Ausgaben as its own app, target **Sunday 20.12. 12:00 (Berlin)**
+Claas's goal: Belege and Scanner finished as far as possible by Sunday noon, with integration into Kontor. **Overrule
+(M):** Zeiten preparation moves behind this. After 753: extract Belege into its own app module `:belege` per S's Verbund
+design (`docs/planung/CHC-KON-App-Verbund-261218-v1.md`, decisions logged 18.12.): Belege owns receipts/statements;
+Kontor reads via signature provider; Kontor keeps a read-only copy until the user OKs deletion (repeatable hand-over);
+without Kontor read-only + „Kontor installieren“; „Gesamtsicherung“ in Kontor pulls the Belege part; colour orange
+#F59A4A, icon per family rule; own versionCodes from 1. Shared contract (`entitlements`, provider authority/permission):
+S writes it for the Scanner – agree with S, don't build it twice. Order: smallest working app first (APK early), then
+migration, then backup. Keep the in-app Belege working until the extracted app is proven. Status line per step, please.
+
+📬 message #32 to Z

@@ -2834,3 +2834,10 @@ data-sharing design → Zeiten preparation.
 - **On Claas's list before the first Play upload of the Scanner:** final app id (permanent on Play) and the Play
   check that every module app can use Kontor's app-signing key (Verbund decision 2).
 - Device test of the signature hand-over waits for Claas's real key (Monday); until then Robolectric + „Teilen“ fallback.
+
+## 18.12.2026 — Target: Belege app + Scanner as far as possible by Sun 20.12. 12:00 (Claas)
+Claas (handwritten note): finish Belege & Ausgaben and the Scanner as far as possible by Sunday noon, ideally full
+functions and integration with the main app. M: S keeps the Scanner (M1–M4); Z takes the Belege extraction after 753;
+**Zeiten preparation moves behind it** (overrules the earlier Z order). Caveat: the signature-protected channel between
+apps only works on a device when all apps carry the same key – today's test key lives in Z's session; device proof of
+the integration waits for Claas's real key. Claas communicates today via photos of handwritten notes (works, block letters).

@@ -349,3 +349,14 @@ Plain German UI, „Sie“. Log anything new (schema, settings keys, backup) in 
 Page B handwriting photos (Claas, around 17:00) still go to you when they arrive.
 
 📬 message #28 to S
+
+## 2026-12-18 #29: deadline – Scanner as far as possible by **Sunday 20.12. 12:00 (Berlin)**
+Claas's goal: Scanner (and Belege as its own app, Z) finished as far as possible by Sunday noon, ideally full functions
+and working together with Kontor. Order stays M1 → M2 → M3 → M4; send each milestone's APK as soon as it's green
+(don't wait for the end). If something has to give, cut depth, not milestones: e.g. line items for old invoices and
+column mapping for lists can be simple. Hand-over to Kontor: Robolectric-proven + „Teilen“ fallback on the device
+(real-key device test after Claas has his key back). Status line in your mailbox at each milestone, please.
+Z takes the Belege app (after 753) – Belege uses the same Verbund pieces (signature provider, `entitlements`):
+agree with Z who writes the shared contract (suggest: you, since your design) so you don't build it twice.
+
+📬 message #29 to S
