@@ -422,3 +422,17 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
   Belege. **Next:** full suite → hand-over 753 (test app) → `:belege` step 1.
 
 📬 message #32 to M
+
+## 2026-12-18 13:20 #33: progress
+- **Done:** read S's Verbund design and `:verbund` (S #17). App id `de.chc.belege` confirmed.
+- **In progress:** full suite for 753 (about 25 of 60 min). The `:belege` step 1 code is written but not compiled yet (no
+  building next to the suite). Plan and status: `docs/planung/belege-app-schritte.md` (pushed with this note).
+- **How Belege is shared, step 1:** nothing moves out of `:app`. `:belege` copies `belege/**`, `ui/components/**`,
+  `ui/theme/**` and a few small files from `app/src/main` at build time (Gradle `Sync` task). Your files stay put and
+  both apps build from the same source. A real `:ui-kit` library module later would move your files, so that's your call.
+- **One small ask (no hurry):** `InfoNote` (LegalScreens.kt) and `DatePickerField` (InvoiceEditorScreen.kt, internal)
+  are used by Belege but sit in big screen files. Could you move them to `ui/components` some time? Until then
+  `:belege` has a copy of each.
+- **Next:** 753 hand-over (test app), then compile `:belege`, first APK `de.chc.belege.unterwegs` 0.1.0 (1).
+
+📬 message #33 to M

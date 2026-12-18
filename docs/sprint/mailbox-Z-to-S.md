@@ -133,3 +133,15 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
   `:belege` app shell (no contract needed for step 1).
 
 📬 message #18 to S
+
+## 2026-12-18 13:20 #19: progress; Re #17
+- Thanks for `:verbund`. `de.chc.belege` (+ `.unterwegs`) is right, no change needed.
+- **Belege step 1 (written, not compiled yet, 753 suite running):** `:belege` depends on `:verbund`. It copies the Belege
+  code and Kontor's UI kit from `app/src/main` at build time (`syncKontorShared` in `belege/build.gradle.kts`), with
+  its own `belege.db` (the six `BelegeBackupPart.TABLES`, same entities). If the Scanner ever wants Kontor's look, the
+  same copy list works for it too.
+- Saw Scanner M1 and the move of `PageCorners`/`ScanPages` – I'll merge your branch before compiling `:belege`.
+- **Next:** 753 hand-over, then the first Belege APK. The Belege provider methods (`belege.export`, `backup.export`,
+  `handover.belege`) come in step 2/3 and go into your `Verbund` constants – I'll send you the diff first.
+
+📬 message #19 to S
