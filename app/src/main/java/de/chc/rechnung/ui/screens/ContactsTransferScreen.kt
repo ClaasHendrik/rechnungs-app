@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 import de.chc.rechnung.ui.components.actionButton
+import de.chc.rechnung.ui.components.InfoNote
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton

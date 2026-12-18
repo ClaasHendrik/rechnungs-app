@@ -113,17 +113,6 @@ fun DraftBanner() {
     }
 }
 
-/** Small grey info line used next to the places where a responsibility arises. */
-@Composable
-fun InfoNote(text: String, modifier: Modifier = Modifier, warning: Boolean = false) {
-    if (de.chc.rechnung.ui.components.LocalScreenshotMode.current) return
-    Text(
-        text,
-        modifier = modifier,
-        style = MaterialTheme.typography.bodySmall,
-        color = if (warning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-    )
-}
 
 // ------------------------------------------------------------------ "Rechtliches & Über die App"
 

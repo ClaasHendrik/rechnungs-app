@@ -51,8 +51,8 @@ import de.chc.rechnung.ui.components.SelectField
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.rechnungApp
-import de.chc.rechnung.ui.screens.DatePickerField
-import de.chc.rechnung.ui.screens.InfoNote
+import de.chc.rechnung.ui.components.DatePickerField
+import de.chc.rechnung.ui.components.InfoNote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

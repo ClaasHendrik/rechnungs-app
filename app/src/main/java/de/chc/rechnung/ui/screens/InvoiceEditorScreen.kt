@@ -1,6 +1,7 @@
 package de.chc.rechnung.ui.screens
 
 import androidx.compose.foundation.layout.offset
+import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.halfWidth
 import de.chc.rechnung.ui.components.retain
@@ -875,28 +876,6 @@ private fun PaymentPlanSection(
     }
 }
 
-@Composable
-internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, modifier: Modifier = Modifier.halfWidth(), onChange: (LocalDate) -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    OutlinedTextField(
-        value = date.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")),
-        onValueChange = {},
-        readOnly = true,
-        enabled = enabled,
-        label = { Text(label) },
-        modifier = modifier,
-        trailingIcon = {
-            IconButton(onClick = {
-                if (!enabled) return@IconButton
-                android.app.DatePickerDialog(
-                    context,
-                    { _, y, m, d -> onChange(LocalDate.of(y, m + 1, d)) },
-                    date.year, date.monthValue - 1, date.dayOfMonth
-                ).show()
-            }, enabled = enabled) { Icon(Icons.Filled.DateRange, contentDescription = "Datum wählen") }
-        }
-    )
-}
 
 private const val SERVICE_TIP_KEY = "tip_service_line_seen"
 

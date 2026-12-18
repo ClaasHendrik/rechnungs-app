@@ -2916,3 +2916,13 @@ APK 20.5 MB, ~14 MB per ABI once shipped as an App Bundle. Test builds for Claas
 Z's `:belege` copies `belege/**`, `ui/components/**`, `ui/theme/**` from `app/src/main` at build time (Gradle `Sync`);
 nothing moves out of `:app`. Accepted for the Sunday-noon target. A real `:ui-kit` library module follows after the
 Monday merge. `InfoNote` and `DatePickerField` move to `ui/components` (Z, on its branch).
+
+### 18.12.2026 – Belege & Ausgaben as its own app, step 1 (Z, M #32/#33)
+- Module `:belege`, app id `de.chc.belege` (+ `.unterwegs`), 0.1.0 (1), label „Belege & Ausgaben“, icon per family rule
+  (midnight, orange #F59A4A band and ticks, white receipt symbol). No INTERNET, allowBackup off.
+- Code sharing: the Belege code and UI kit are copied from `app/src/main` at build time (Gradle Sync, list in
+  `belege/build.gradle.kts`), no files moved out of `:app` (M #33: real `:ui-kit` after Monday). Host parts replaced by
+  same-named small files (`RechnungApp`, `BelegeHost`, `OpenInvoiceList`/`PaymentBooking` = not available yet).
+- Own database `belege.db` v1 with the six Belege tables, same entities/columns as in Kontor (for the hand-over).
+- `InfoNote` and `DatePickerField` moved from Kontor screen files to `ui/components/FormHelpers.kt` (pure move, M #33).
+- Dependencies are the same ones Kontor already uses (pdfbox-android Apache 2.0, AndroidX); nothing new licence-wise.

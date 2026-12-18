@@ -48,8 +48,8 @@ import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.rechnungApp
 import de.chc.rechnung.ui.screens.CustomerPicker
-import de.chc.rechnung.ui.screens.DatePickerField
-import de.chc.rechnung.ui.screens.InfoNote
+import de.chc.rechnung.ui.components.DatePickerField
+import de.chc.rechnung.ui.components.InfoNote
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.rechnung.zeiten.Zeiten
