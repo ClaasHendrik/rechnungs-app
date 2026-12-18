@@ -17,7 +17,8 @@ the rest of the app; wired to nothing), tools in `tools/scanner-spike/`.
   detection (no OpenCV, which would add 148 MB), CameraX for the camera. Pin and checksum-verify the dependency, or
   vendor the AAR (see "Dependency" below).
 - **Not measured here (needs a real phone):** OCR time on a phone, the real APK size growth, camera handling in
-  poor light. Handwriting result is optimistic (see "Handwriting").
+  poor light. **Everyday handwriting is not readable** with Tesseract (Claas's page A: 0/10 block, 1/11 cursive); it can be
+  detected by low confidence and answered with „in Entwicklung“ (see "Handwriting").
 
 ## 1. OCR engine
 
@@ -105,12 +106,54 @@ Details per page: `build/scanner-spike/hits.md` (written by `OcrParserHitRateTes
 
 So list import (e.g. a paper customer list into Kunden) is realistic, with a check screen per row.
 
-### Handwriting (M #14)
+### Handwriting (M #14): real samples by Claas, 18.12.2026
 
-Generated with handwriting-style fonts (Caveat, Kalam; OFL, test-only): 16/16 lines right. **This is optimistic:** a
-font is regular, real handwriting is not, and Tesseract is not trained for it. Recommendation as decided: do not refuse
-handwriting, label it „in Entwicklung“, always show the recognised text for confirmation. A real measurement needs
-handwritten TEST notes (e.g. Claas writes 5–10 TEST notes by hand and photographs them).
+**First measurement with generated fonts** (Caveat, Kalam): 16/16 lines. That number was optimistic, as flagged.
+
+**Real everyday handwriting** (page A of `tools/scanner-spike/handwritten/CHC-KON-Handschrift-Vorlagen-261218-v2.pdf`:
+pangram + an invoice with 7 % and 19 %). Written on purpose in everyday handwriting, phone photo, room light, notebook
+with lines. Scored on the cropped copies against what is actually written (README in that folder).
+
+Fields found exactly, with the pipeline setting (preprocessing, page mode 3) / with the best of 4 variants
+(raw or preprocessed × mode 3 or 6):
+
+| Field | Block letters | Cursive |
+|---|---|---|
+| Supplier „TEST Brennholz & Service Quast“ | ✗ / ✗ | ✗ / ✗ |
+| Customer „TEST Bäckerei Sonntag“ | ✗ / ✗ | ✗ / ✗ |
+| Number R-TEST-0469 | ✗ / ✗ („B-TEST- 0469“) | ✗ / ✗ („0469“ only) |
+| Date 02.12.2026 | ✗ / ✗ | ✗ / ✗ |
+| Service date 28.11.2026 | – (not written) | ✗ / ✗ |
+| Due date 16.12.2026 | ✗ / ✗ („[6-[2.20%“) | **✓** / ✓ |
+| Net 333,00 | ✗ / ✗ („333, Océ“) | ✗ / ✗ |
+| VAT 7 % 19,95 | ✗ / ✗ | ✗ / ✗ |
+| VAT 19 % 9,12 | ✗ / ✗ | ✗ / ✗ („9.12%“) |
+| Gross 362,07 | ✗ / ✗ | ✗ / ✗ („362, Ort“) |
+| Line amounts 285,00 / 48,00 | ✗ / ✗ | ✗ / ✗ |
+| **Total** | **0/10** | **1/11** |
+
+**Verdict: Tesseract does not read everyday handwriting.** That is expected: its models are trained on print. Neither
+preprocessing nor page mode changes it. The pangram lines are unreadable too, so it is not only a layout problem.
+
+**What the app can do with this:**
+
+1. **Detect it automatically.** Tesseract reports a confidence per word. Average confidence on these pages was 36 (block)
+   and 39 (cursive). Printed TEST pages scored 81–92, even dim or as phone photos (receipt photo 92, invoice photo 92,
+   dim invoice 81, font „handwriting“ 91). A threshold around 60 separates the two cleanly.
+2. **Below the threshold, no suggestions.** Show „Handschrift erkannt – automatisches Lesen ist in Entwicklung. Bitte
+   tragen Sie die Werte selbst ein.“ The photo and PDF are still kept. This is calm and honest, and it avoids wrong
+   suggestions (the parser would otherwise offer 16.12.2026, the due date, as the invoice date).
+3. **Real handwriting reading** needs a model trained on handwriting. Options to evaluate later, offline and licence
+   permitting: a TrOCR-style model via ONNX Runtime (MIT) at roughly 50–300 MB (too big for now), or a smaller
+   line-recognition model trained on German handwriting. Not part of this spike.
+
+**Page edges with background noise** (originals: the printed template is visible on a screen above the notebook):
+
+- **Block photo: ✓.** Cropped to the notebook; the screen is ignored.
+- **Cursive photo: ✗.** The bright screen touches the notebook and merges into one region, so the warp is distorted.
+
+Fix ideas for the scanner app: prefer regions that do not touch two image borders, split regions at strong straight
+edges, and keep the manual corner-drag screen as the fallback (planned anyway). Page B (lists) is still to come.
 
 ## 4. Speed
 
@@ -148,7 +191,8 @@ A 10-page scan ≈ 0.3–0.4 MB. Colour would be ≈ 2–3× larger; offer greys
 
 1. Real-device run: OCR speed, memory, APK size, camera in poor light (needs a phone; no emulator here).
 2. ~~Decide pin vs vendored~~ → vendored AAR agreed (M #19); SHA-256 above.
-3. Handwritten TEST samples from Claas for an honest handwriting number.
+3. Handwriting: page A measured (0/10 block, 1/11 cursive, see above); page B still to come. Add the confidence
+   threshold (~60) to the scanner design.
 4. OCR normalisation step (letters ↔ digits in amounts, dates, IBANs).
 5. Hand-over format from the scanner app to Rechnungen/Belege (Z's data-sharing design doc).
 
