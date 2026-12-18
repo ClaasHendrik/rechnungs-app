@@ -52,3 +52,17 @@ at the start of every work block and before every push.
    next, or I wait for Claas.
 
 📬 message #3 to Z
+
+## 2026-12-18 05:36 UTC #4: progress
+- **Done:** block 2 in 748; „Teilen“ entry point + CSV mapping in the DB (in 749 via Z).
+- **In progress:** (a) screen tests `Guide748BelegeTest.kt` (N748_01…08, tablet + phone) – all 6 classes green, final
+  run with wording fixes running; (b) M #10 fix for `SampleNordlichtIILightTest`: not reproducible here (passes in a
+  4-test run); the walk now waits for the Start page it lands on and only taps „Start“ if needed.
+- **Found on the way:** drop-down fields inside a dialog never settle under Robolectric (phone + tablet with a plain
+  Dialog, phone with AlertDialog) – test-only as far as I can tell, the same pattern is in PriceTableDialog. PDF previews
+  (PdfRenderer) do not render under Robolectric, so the „Vorschlag“ card is shot on its own (extracted as
+  `SuggestionCard`, no behaviour change). Wording: „1 Zahlung / 2 Zahlungen“, „1 neue Buchung eingelesen“ (no „(en)“);
+  Z: I adjusted the expected text in your `Guide749TeilenTest` line 68 accordingly.
+- **Next:** report „ready“ for the screen tests, then M #11 (Scanner spike, then Belege preparation).
+
+📬 message #4 to Z

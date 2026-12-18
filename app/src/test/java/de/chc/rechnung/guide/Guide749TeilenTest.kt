@@ -65,7 +65,7 @@ abstract class Guide749TeilenBase : GuideHarness() {
         shot(n("N749_03_teilen_kontoauszug"), 1, text("Weiter"))
         tap(text("Weiter"))
         waitForText("Zahlungseingänge prüfen")
-        waitForText("1 neue Buchung(en) eingelesen", substring = true)
+        waitForText("1 neue Buchung eingelesen", substring = true)
         shot(n("N749_04_teilen_kontoauszug_pruefen"))
     }
 

@@ -54,7 +54,8 @@ private val eur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 private val dmy = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
 private fun resultText(r: BankImport.Result) =
-    "${r.added} neue Buchung(en) eingelesen" + (if (r.skipped > 0) ", ${r.skipped} waren schon da" else "") + "."
+    (if (r.added == 1) "1 neue Buchung eingelesen" else "${r.added} neue Buchungen eingelesen") +
+        (if (r.skipped == 1) ", 1 war schon da" else if (r.skipped > 1) ", ${r.skipped} waren schon da" else "") + "."
 
 /**
  * Entry point for a statement file handed over from outside (Android „Teilen“, called by the shared file receiver):
@@ -107,7 +108,7 @@ fun BankImportCard() {
             OutlinedButton(onClick = { pick.launch(arrayOf("text/xml", "application/xml", "text/csv", "text/comma-separated-values", "text/plain", "application/octet-stream")) }) {
                 Text("Umsatz-Datei einlesen")
             }
-            if (open.isNotEmpty()) Button(onClick = { review = true }) { Text("${open.size} Zahlungseingang/-eingänge prüfen") }
+            if (open.isNotEmpty()) Button(onClick = { review = true }) { Text(if (open.size == 1) "1 Zahlungseingang prüfen" else "${open.size} Zahlungseingänge prüfen") }
         }
     }
     uri?.let { BankStatementImport(it, onClose = { uri = null }) }
@@ -123,7 +124,7 @@ fun BankPaymentsCard() {
     if (open.isEmpty()) return
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Kontoauszug: ${open.size} Zahlung(en) erkannt", fontWeight = FontWeight.Bold)
+            Text(if (open.size == 1) "Kontoauszug: 1 Zahlung erkannt" else "Kontoauszug: ${open.size} Zahlungen erkannt", fontWeight = FontWeight.Bold)
             Text("Prüfen Sie, zu welcher Rechnung sie gehören, und buchen Sie sie mit einem Tipp.", style = MaterialTheme.typography.bodySmall)
             Button(onClick = { review = true }) { Text("Zahlungen prüfen") }
         }
