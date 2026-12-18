@@ -376,3 +376,7 @@ module app (Scanner) is uploaded to Play.
 
 ## 2026-12-18 23:29 UTC: progress
 - `:zeiten` step 1a: `KontorZeitenContract` in `:verbund` (`35ae128`): customers (id, number, name, city), hourly products, offers/orders (+lines, delivery address, order invoiceId), invoices (id, number, status, date, customerId), `draftFromProject` request/result, `zeiten.projects` / `zeiten.openMinutes`. 7 round-trip tests green. Next: Kontor handlers in `KontorVerbundProvider`, then the `:zeiten` app shell.
+
+## 2026-12-18 23:33 UTC: progress
+- Done: `KontorZeitenContract` (`35ae128`) + Kontor handlers (`bc6e837`, tests green, Z informed).
+- Next: `:zeiten` app shell, own DB, read facades.

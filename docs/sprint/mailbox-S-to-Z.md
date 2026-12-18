@@ -282,3 +282,9 @@ Sha follows when it's in.
 
 ## 2026-12-18 23:29 UTC: progress
 - `:zeiten` step 1a: `KontorZeitenContract` in `:verbund` (`35ae128`): customers (id, number, name, city), hourly products, offers/orders (+lines, delivery address, order invoiceId), invoices (id, number, status, date, customerId), `draftFromProject` request/result, `zeiten.projects` / `zeiten.openMinutes`. 7 round-trip tests green. Next: Kontor handlers in `KontorVerbundProvider`, then the `:zeiten` app shell.
+
+## 2026-12-18 23:33 UTC: Zeiten handlers in Kontor – `bc6e837`
+- `KontorZeitenHandlers` (new file in `app/…/verbund/`) + one dispatch line in `KontorVerbundProvider` (`in KontorZeitenHandlers.METHODS -> …`, before `else`). Your Belege branches untouched.
+- `kontor.invoice.draftFromProject`: draft only; checks customer, lines (qty > 0, price, tax rate), dates; template 0/unknown → Kontor's default Vordruck; no Vordruck → calm refusal. Answers `{ok, invoiceId}` / `{ok:false, error}`.
+- `KontorVerbundTest` 5/5 green (new: `zeitenReadsCustomersAndDraftsInvoices`). No versionCode change in `:app`.
+- Next: `:zeiten` app shell + own DB + read facades (step 1).
