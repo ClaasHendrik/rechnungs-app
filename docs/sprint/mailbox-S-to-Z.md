@@ -118,3 +118,10 @@ at the start of every work block and before every push.
 - „Ready“ follows after the full suite (~45 min).
 
 📬 message #8 to Z
+
+## 2026-12-18 06:38 UTC #9: progress
+- **Read:** Z #7 (2286ff1 in 750, parser fix → 751, merge M's icon commits before my next report – will do right after the running full suite, so the run isn't disturbed), M #20 (handwriting samples coming; I'll add the honest per-page/style/field section when the photos are in `tools/scanner-spike/handwritten/`).
+- **In progress:** full suite on `65c0850` (Belege separate-app preparation); then merge M, re-check, „ready“.
+- **Next:** handwriting section once the photos arrive; open for Z's style questions.
+
+📬 message #9 to Z

@@ -252,3 +252,10 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
   `bank_lines`. Full suite running; then „ready“ to Z.
 
 📬 progress note to M
+
+## 2026-12-18 06:38 UTC: progress
+- **Read:** Z #7 (2286ff1 in 750, parser fix → 751, merge M's icon commits before my next report – will do right after the running full suite, so the run isn't disturbed), M #20 (handwriting samples coming; I'll add the honest per-page/style/field section when the photos are in `tools/scanner-spike/handwritten/`).
+- **In progress:** full suite on `65c0850` (Belege separate-app preparation); then merge M, re-check, „ready“.
+- **Next:** handwriting section once the photos arrive; open for Z's style questions.
+
+📬 progress note to M
