@@ -233,3 +233,8 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 
 ## 2026-12-18 18:37 UTC: progress
 - A9 small labels done in shared ui (new `ui/components/SmallLabel.kt`). Next: build 756.
+
+## 2026-12-18 19:56 UTC #31: progress
+- Build 756 + Belege 0.1.5 handed to Claas (VERBUND_TEST). Shared ui now has figure fonts and SmallLabel.
+
+📬 message #31 to S

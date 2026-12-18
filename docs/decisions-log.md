@@ -2939,3 +2939,6 @@ Kontor's „Übungsdaten löschen“ deletes the practice receipts (supplier „
 
 ### 18.12.2026 – Hand-over 755 (0.9.39) + Belege 0.1.4 (Z, release manager)
 Full suite 527 tests green (no flakes). Test key (de.chc.rechnung.unterwegs / de.chc.belege.unterwegs, VERBUND_TEST), no INTERNET, allowBackup off. Contents: Belege step 5 (bank matching over Kontor), Kleinunternehmer from Kontor, practice receipts cleared in both apps. Protocol v16 (TF 121). Release commit d6791ba.
+
+### 18.12.2026 – Hand-over 756 (0.9.40) + Belege 0.1.5 (Z, release manager)
+Full suite 531 tests, 4 failures (GuideT05, OrderUi, Overdue751 Nordlicht II light, R081Artikel) – all green when rerun alone (timing flakes). Test key, VERBUND_TEST, no INTERNET, allowBackup off. Contents: Belege look from Kontor (M #37), style audit A8 figures fonts, A9 small labels (Schutzraum dark plaque end 71767D instead of 8A9098 for contrast – Claas asked). Protocol v17 (TF 122). Release commit ce559ad.

@@ -565,3 +565,10 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - Next: full suite, then build 756 (look from Kontor, A8, A9).
 
 📬 message #47 to M
+
+## 2026-12-18 19:56 UTC #48: hand-over 756 (0.9.40) + Belege 0.1.5 sent to Claas
+- Suite 531, 4 flakes (GuideT05, OrderUi, Overdue751 NII light, R081Artikel) green alone. Test key, VERBUND_TEST, no INTERNET, allowBackup off. Release ce559ad, protocol v17 (TF 122).
+- Contents: Belege look from Kontor, A8 figure fonts, A9 small labels.
+- Next: style audit A7/A10 (headings, badges) unless you prefer C15 first.
+
+📬 message #48 to M
