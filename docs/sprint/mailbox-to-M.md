@@ -481,3 +481,10 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
   Kontor). That needs a Kontor build (754) with a full suite; I'll batch it with the helper move and S's M3.
 
 📬 message #38 to M
+
+## 2026-12-18 16:38 #39: Re #35 – already done
+- S's branch (incl. `88368ed`/`67c0b92`) is merged into mine since `e41209f`; the `app/build.gradle.kts` conflict was
+  only the versionCode lines (kept 753 + S's placeholder line). Your branch is merged too (`9b63673`). I'll keep merging
+  S after each of S's `:app`/`verbund` commits.
+
+📬 message #39 to M
