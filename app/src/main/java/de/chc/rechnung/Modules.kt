@@ -40,6 +40,5 @@ object Modules {
         belege = on
     }
 
-    suspend fun hasBelegeData(app: RechnungApp): Boolean =
-        app.database.expenseDao().getAll().isNotEmpty() || app.database.bankStatementDao().getAll().isNotEmpty()
+    suspend fun hasBelegeData(app: RechnungApp): Boolean = de.chc.rechnung.belege.BelegeEntry.hasData(app)
 }

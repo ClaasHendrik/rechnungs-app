@@ -99,14 +99,13 @@ object HandoverCheck {
         val belege = de.chc.rechnung.belege.BelegeExportSource.forPeriod(app, period.from, period.to)
         // Only finished months: the statement for the running month does not exist yet.
         val lastFinished = minOf(period.to, today.withDayOfMonth(1).minusDays(1))
-        val missing = if (lastFinished.isBefore(period.from)) emptyList()
-            else de.chc.rechnung.belege.Belege.monthsWithoutStatement(belege.statements, period.from, lastFinished)
+        val missing = belege.missingStatementMonths(period.from, lastFinished)
         // 745: with the module switched off and no receipts stored, the receipt checks are noise.
-        val belegeRelevant = de.chc.rechnung.Modules.belege || belege.expenses.isNotEmpty() || belege.statements.isNotEmpty()
+        val belegeRelevant = de.chc.rechnung.Modules.belege || !belege.isEmpty
         if (belegeRelevant && missing.isNotEmpty()) out += Finding(Level.INFO,
-            "Kontoauszug fehlt für ${missing.joinToString(", ") { de.chc.rechnung.belege.Belege.monthLabel(it) }} – unter „Belege & Ausgaben“ als PDF oder Foto hinzufügen.",
+            "Kontoauszug fehlt für ${missing.joinToString(", ")} – unter „Belege & Ausgaben“ als PDF oder Foto hinzufügen.",
             aboutBelege = true)
-        val noPhoto = belege.expenses.count { it.fileName == null }
+        val noPhoto = belege.receiptsWithoutFile
         if (noPhoto > 0) out += Finding(Level.INFO, "$noPhoto Beleg(e) im Zeitraum ohne Foto – bitte nachfotografieren, damit der Steuerberater sie sieht.", aboutBelege = true)
 
         // 8. Backup state.

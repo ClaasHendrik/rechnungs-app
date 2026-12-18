@@ -39,9 +39,12 @@ a re-tag upstream could change the artifact. Options:
 1. **Pin + verify:** `cz.adaptech.tesseract4android:tesseract4android:4.9.0` pinned to the exact tag, plus Gradle
    dependency verification (`gradle/verification-metadata.xml` with SHA-256 of the AAR and POM). A changed artifact
    then fails the build loudly. Needs jitpack.io in the build environment (now in the „rechnungs-app“ environment).
-2. **Vendor the AAR (safer, my recommendation for shipping):** copy the verified 4.9.0 AAR into the repo
+2. **Vendor the AAR (agreed by M, 18.12.2026, for shipping):** copy the verified 4.9.0 AAR into the repo
    (`libs/`, ~13 MB in git, once), with its LICENSE and a NOTICE listing Tesseract, Leptonica, libjpeg, libpng. No
    build-time dependency on JitPack at all, builds are reproducible offline. Updates are a deliberate file swap.
+   Verified artifact (JitPack, tag 4.9.0, downloaded twice on 18.12.2026 with identical bytes):
+   - `tesseract4android-4.9.0.aar` (12 848 454 bytes) – SHA-256 `bce5d6413a1a5ae3d7240033fbbc851ba3217d0a08d9769400e17a077f42cb2a`
+   - `tesseract4android-openmp-4.9.0.aar` (14 081 889 bytes) – SHA-256 `02b5968cc482ef6162dcdecad0000cc28f120becc089ccca2eefb8fadc12ab2b`
 3. Self-build from source with the NDK: fully under our control, but ≈ 1 GB NDK download and ≈ 30 min build per
    update; only worth it if we ever need to patch Tesseract.
 
@@ -144,7 +147,7 @@ A 10-page scan ≈ 0.3–0.4 MB. Colour would be ≈ 2–3× larger; offer greys
 ## 8. Open points / next steps
 
 1. Real-device run: OCR speed, memory, APK size, camera in poor light (needs a phone; no emulator here).
-2. Decide pin + verify vs vendored AAR (recommendation: vendored).
+2. ~~Decide pin vs vendored~~ → vendored AAR agreed (M #19); SHA-256 above.
 3. Handwritten TEST samples from Claas for an honest handwriting number.
 4. OCR normalisation step (letters ↔ digits in amounts, dates, IBANs).
 5. Hand-over format from the scanner app to Rechnungen/Belege (Z's data-sharing design doc).

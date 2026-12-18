@@ -195,7 +195,7 @@ class DatevExportTest {
             exp(2, LocalDate.of(2026, 2, 12), 49.90, de.chc.rechnung.belege.ExpenseCategory.TOOLS, de.chc.rechnung.belege.PaidWith.BANK),
             exp(3, LocalDate.of(2026, 2, 20), 12.30, de.chc.rechnung.belege.ExpenseCategory.OFFICE, de.chc.rechnung.belege.PaidWith.PRIVATE),
         )
-        val r = DatevExport.build(list, list, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31), settings.copy(payments = DatevSettings.PaymentsMode.ALL), created, expenses = ex)
+        val r = DatevExport.build(list, list, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31), settings.copy(payments = DatevSettings.PaymentsMode.ALL), created, expenses = de.chc.rechnung.belege.BelegeExportSource.bookingsOf(ex))
         val dir = File("build/datev-samples").apply { deleteRecursively(); mkdirs() }
         r.files.forEach { (name, bytes) -> File(dir, name).writeBytes(bytes) }
         File(dir, "Liesmich_DATEV.txt").writeText(DatevExport.readme(settings.copy(payments = DatevSettings.PaymentsMode.ALL), r).replace("\n", "\r\n"))
@@ -215,7 +215,7 @@ class DatevExportTest {
             exp(2, LocalDate.of(2026, 5, 3), 119.0, de.chc.rechnung.belege.ExpenseCategory.TOOLS, de.chc.rechnung.belege.PaidWith.CARD, deductible = true),
             exp(3, LocalDate.of(2026, 5, 4), 10.70, de.chc.rechnung.belege.ExpenseCategory.OFFICE, de.chc.rechnung.belege.PaidWith.PRIVATE, TaxRateType.REDUCED, deductible = true),
         )
-        val r = DatevExport.build(emptyList(), emptyList(), LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31), settings, created, expenses = list)
+        val r = DatevExport.build(emptyList(), emptyList(), LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31), settings, created, expenses = de.chc.rechnung.belege.BelegeExportSource.bookingsOf(list))
         val rows = lines(r.files.single { it.first == "EXTF_Buchungsstapel_Ausgaben_2026-05.csv" }.second).drop(2).map { it.split(";") }
         assertEquals(3, rows.size)
         rows.forEach { assertEquals(125, it.size); assertEquals("\"S\"", it[1]) }
@@ -226,8 +226,8 @@ class DatevExportTest {
         assertEquals(listOf("4930", "1890", "\"0008\""), listOf(rows[2][6], rows[2][7], rows[2][8]))
         // SKR 04 defaults and an override.
         val s4 = settings.withSkr(DatevSettings.Skr.SKR04).copy(expenseAccounts = mapOf("FUEL" to "6540"))
-        assertEquals("6540", s4.expenseAccount(de.chc.rechnung.belege.ExpenseCategory.FUEL))
-        assertEquals("6845", s4.expenseAccount(de.chc.rechnung.belege.ExpenseCategory.TOOLS))
+        assertEquals("6540", s4.expenseAccount(de.chc.rechnung.belege.BelegeExportSource.category("FUEL")))
+        assertEquals("6845", s4.expenseAccount(de.chc.rechnung.belege.BelegeExportSource.category("TOOLS")))
         assertEquals("2180", s4.privateAccount)
         assertEquals(s4, DatevSettings.fromMap(s4.toMap()))
     }

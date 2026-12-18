@@ -39,7 +39,7 @@ import de.chc.rechnung.belege.ExpenseCategory
 import de.chc.rechnung.belege.ExpenseLine
 import de.chc.rechnung.belege.PaidWith
 import de.chc.rechnung.data.TaxRateType
-import de.chc.rechnung.print.VordruckBackgroundImport
+import de.chc.rechnung.belege.BelegeHost
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.IconButton
@@ -153,14 +153,14 @@ private fun AttachmentCard(
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = pendingCameraUri
         if (ok && uri != null) scope.launch {
-            val bmp = withContext(Dispatchers.IO) { VordruckBackgroundImport.loadBitmap(context, uri, isPdf = false, maxDimension = MAX_PX) }
+            val bmp = withContext(Dispatchers.IO) { BelegeHost.loadBitmap(context, uri, isPdf = false, maxDimension = MAX_PX) }
             if (bmp == null) onError("Foto konnte nicht geladen werden.") else onAttachment(Belege.Attachment.Image(bmp), bmp)
         }
     }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             val isPdf = context.contentResolver.getType(uri) == "application/pdf"
-            val bmp = withContext(Dispatchers.IO) { VordruckBackgroundImport.loadBitmap(context, uri, isPdf, maxDimension = MAX_PX) }
+            val bmp = withContext(Dispatchers.IO) { BelegeHost.loadBitmap(context, uri, isPdf, maxDimension = MAX_PX) }
             when {
                 bmp == null -> onError("Datei konnte nicht gelesen werden.")
                 isPdf -> onAttachment(Belege.Attachment.FileUri(uri, "pdf"), bmp)
@@ -173,7 +173,7 @@ private fun AttachmentCard(
             Text(title, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
-                    val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
+                    val uri = BelegeHost.cameraCaptureUri(context)
                     pendingCameraUri = uri
                     takePicture.launch(uri)
                 }) { Text("Foto aufnehmen") }
@@ -236,7 +236,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                 splitRows = app.database.expenseLineDao().forExpense(e.id).takeIf { it.size >= 2 }.orEmpty()
                     .map { SplitRow("%.2f".format(Locale.GERMANY, it.gross), it.taxRate, it.categoryEnum) }
                 preview = e.fileName?.let { name ->
-                    withContext(Dispatchers.IO) { de.chc.rechnung.domain.ImportedInvoices.loadPreview(Belege.file(app, name).path) }
+                    withContext(Dispatchers.IO) { BelegeHost.loadPreview(Belege.file(app, name).path) }
                 }
             }
             loaded = true
@@ -246,14 +246,14 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     // 744: after coming back from a stored slot the picture is not part of it – load the stored one again.
     LaunchedEffect(existing?.fileName) {
         val name = existing?.fileName ?: return@LaunchedEffect
-        if (preview == null && attachment == null) preview = withContext(Dispatchers.IO) { de.chc.rechnung.domain.ImportedInvoices.loadPreview(Belege.file(app, name).path) }
+        if (preview == null && attachment == null) preview = withContext(Dispatchers.IO) { BelegeHost.loadPreview(Belege.file(app, name).path) }
     }
     // 744 (rule 3): unfinished input comes back; saving or deleting ends it.
     de.chc.rechnung.ui.components.DraftBaseline(loaded)
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
     val split = splitRows.size >= 2
-    val splitAmounts = splitRows.map { de.chc.rechnung.domain.Amounts.parse(it.amountText) }
-    val amount = if (split) splitAmounts.takeIf { a -> a.all { it != null && it > 0 } }?.sumOf { it!! } else de.chc.rechnung.domain.Amounts.parse(amountText)
+    val splitAmounts = splitRows.map { BelegeHost.parseAmount(it.amountText) }
+    val amount = if (split) splitAmounts.takeIf { a -> a.all { it != null && it > 0 } }?.sumOf { it!! } else BelegeHost.parseAmount(amountText)
     val canSave = loaded && !saving && amount != null && amount > 0 && supplier.isNotBlank()
     // What is saved: the receipt (rate/category of the first part when split) and its parts.
     fun built(base: Expense) = base.copy(date = date, supplier = supplier.trim(), receiptNumber = receiptNumber.trim(), gross = amount ?: 0.0,
@@ -309,7 +309,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             // Z 749: a PDF shared to Kontor („Teilen“ → „Als Beleg erfassen“) comes in already attached, with the suggestion.
             LaunchedEffect(Unit) {
                 val u = de.chc.rechnung.eingang.Eingang.abholen(de.chc.rechnung.eingang.Eingang.Ziel.BELEG) ?: return@LaunchedEffect
-                val bmp = withContext(Dispatchers.IO) { VordruckBackgroundImport.loadBitmap(context, u.uri, true, maxDimension = MAX_PX) }
+                val bmp = withContext(Dispatchers.IO) { BelegeHost.loadBitmap(context, u.uri, true, maxDimension = MAX_PX) }
                 if (bmp == null) message = "Datei konnte nicht gelesen werden." else attach(Belege.Attachment.FileUri(u.uri, "pdf"), bmp)
             }
             AttachmentCard(
@@ -467,7 +467,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (id != 0L) app.database.bankStatementDao().getById(id)?.let { s ->
             existing = s; yearText = s.year.toString(); month = s.month; account = s.accountLabel
-            preview = withContext(Dispatchers.IO) { de.chc.rechnung.domain.ImportedInvoices.loadPreview(Belege.file(app, s.fileName).path) }
+            preview = withContext(Dispatchers.IO) { BelegeHost.loadPreview(Belege.file(app, s.fileName).path) }
         }
         draftLoaded[0] = true
     }

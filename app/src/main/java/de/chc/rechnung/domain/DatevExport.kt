@@ -209,7 +209,7 @@ object DatevExport {
         val gl = mapOf("Erlöse Kleinunternehmer" to s.revenueKleinunternehmer, "Erlöse 19 %" to s.revenue19, "Erlöse 7 %" to s.revenue7,
             "Erlöse steuerfrei" to s.revenueTaxFree, "Erlöse §13b" to s.revenueReverseCharge, "Kasse" to s.cashAccount, "Bank" to s.bankAccount,
             "Privateinlage" to s.privateAccount) +
-            de.chc.rechnung.belege.ExpenseCategory.entries.associate { "Ausgaben ${it.label}" to s.expenseAccount(it) }
+            de.chc.rechnung.belege.BelegeExportSource.accountCategories.associate { "Ausgaben ${it.label}" to s.expenseAccount(it) }
         for ((label, v) in gl) if (accountOrNull(v) == null || v.trim().length != s.accountLength)
             add("$label: Kontonummer „$v“ passt nicht zur Sachkontenlänge ${s.accountLength}.")
         if (debtorAccount(s.fallbackDebtor, s.accountLength) == null)
@@ -225,7 +225,7 @@ object DatevExport {
     fun build(
         chosen: List<TaxAdvisorExport.InvoiceBundle>, all: List<TaxAdvisorExport.InvoiceBundle>,
         from: LocalDate, to: LocalDate, s: DatevSettings, created: LocalDateTime = LocalDateTime.now(),
-        expenses: List<de.chc.rechnung.belege.Expense> = emptyList(),
+        expenses: List<de.chc.rechnung.belege.BelegeExportSource.Booking> = emptyList(),
     ): Result {
         val notes = mutableListOf<Note>()
         val problems = settingsProblems(s)
@@ -331,17 +331,17 @@ object DatevExport {
      * BU key written 4-digit as the v13 field rule demands (\"0009\") – to be verified with the Prüfprogramm (flagged).
      * A card payment is booked against the bank account (debit card); a credit-card clearing account is up to the advisor.
      */
-    fun expenseBooking(e: de.chc.rechnung.belege.Expense, s: DatevSettings): Booking {
-        val contra = when (e.paidWithEnum) {
-            de.chc.rechnung.belege.PaidWith.CASH -> s.cashAccount
-            de.chc.rechnung.belege.PaidWith.BANK, de.chc.rechnung.belege.PaidWith.CARD -> s.bankAccount
-            de.chc.rechnung.belege.PaidWith.PRIVATE -> s.privateAccount
+    fun expenseBooking(e: de.chc.rechnung.belege.BelegeExportSource.Booking, s: DatevSettings): Booking {
+        val contra = when (e.contra) {
+            de.chc.rechnung.belege.BelegeExportSource.Contra.CASH -> s.cashAccount
+            de.chc.rechnung.belege.BelegeExportSource.Contra.BANK -> s.bankAccount
+            de.chc.rechnung.belege.BelegeExportSource.Contra.PRIVATE -> s.privateAccount
         }
         val bu = if (!e.inputTaxDeductible) "" else when (e.taxRate) { TaxRateType.STANDARD -> "9"; TaxRateType.REDUCED -> "8"; else -> "" }
         return Booking(
             date = e.date, amount = BigDecimal.valueOf(e.gross), debit = true,
-            account = s.expenseAccount(e.categoryEnum).trim().toLong(), contra = contra.trim().toLong(),
-            belegfeld1 = e.receiptNumber.ifBlank { "B${e.id}" }, text = "${e.categoryEnum.label} ${e.supplier}", buKey = bu,
+            account = s.expenseAccount(e.category).trim().toLong(), contra = contra.trim().toLong(),
+            belegfeld1 = e.receiptNumber.ifBlank { "B${e.receiptId}" }, text = "${e.category.label} ${e.supplier}", buKey = bu,
         )
     }
 
@@ -384,7 +384,7 @@ object DatevExport {
             "Wirtschaftsjahr ab Monat ${s.fiscalYearStartMonth}.")
         appendLine("Konten: Erlöse §19 ${s.revenueKleinunternehmer}, 19 % ${s.revenue19}, 7 % ${s.revenue7}, steuerfrei ${s.revenueTaxFree}, " +
             "§13b ${s.revenueReverseCharge}, Kasse ${s.cashAccount}, Bank ${s.bankAccount}, Privateinlage ${s.privateAccount}, Sammeldebitor ${s.fallbackDebtor}.")
-        appendLine("Aufwandskonten: " + de.chc.rechnung.belege.ExpenseCategory.entries.joinToString(", ") { "${it.label} ${s.expenseAccount(it)}" } + ".")
+        appendLine("Aufwandskonten: " + de.chc.rechnung.belege.BelegeExportSource.accountCategories.joinToString(", ") { "${it.label} ${s.expenseAccount(it)}" } + ".")
         appendLine("Zeichensatz Windows-1252 (ANSI), Buchungen nicht festgeschrieben. Belegfeld 1 = Rechnungsnummer (für den OPOS-Ausgleich).")
         if (result.notes.isNotEmpty()) {
             appendLine()

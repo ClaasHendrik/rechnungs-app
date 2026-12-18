@@ -240,14 +240,14 @@ object TaxAdvisorExport {
         receivedCount: Int, datev: DatevExport.Result,
     ) = buildString {
         val payments = all.filter { it.invoice.status != InvoiceStatus.DRAFT }.flatMap { it.payments }.count { !it.date.isBefore(period.from) && !it.date.isAfter(period.to) }
-        val missing = de.chc.rechnung.belege.Belege.monthsWithoutStatement(belege.statements, period.from, period.to)
+        val missing = belege.missingStatementMonths(period.from, period.to)
         fun line(ok: Boolean, text: String) = appendLine((if (ok) "[x] " else "[ ] ") + text)
         appendLine("INHALT AUF EINEN BLICK (${date(period.from)} – ${date(period.to)})")
         line(true, "Ausgangsrechnungen: ${chosen.size} (Liste, Positionen, PDF)")
         line(true, "Zahlungseingänge: $payments (Zahlungen.csv)")
-        line(true, "Belege/Ausgaben: ${belege.expenses.size}" + if (belege.expenses.any { it.fileName == null }) " (davon ${belege.expenses.count { it.fileName == null }} ohne Foto)" else "")
-        line(missing.isEmpty(), "Kontoauszüge: ${belege.statements.size}" +
-            if (missing.isEmpty()) " – alle Monate vorhanden" else " – fehlen für ${missing.joinToString(", ") { de.chc.rechnung.belege.Belege.monthLabel(it) }}")
+        line(true, "Belege/Ausgaben: ${belege.receiptCount}" + if (belege.receiptsWithoutFile > 0) " (davon ${belege.receiptsWithoutFile} ohne Foto)" else "")
+        line(missing.isEmpty(), "Kontoauszüge: ${belege.statementCount}" +
+            if (missing.isEmpty()) " – alle Monate vorhanden" else " – fehlen für ${missing.joinToString(", ")}")
         line(true, "Empfangene E-Rechnungen: $receivedCount (Originaldateien)")
         line(datev.files.isNotEmpty(), if (datev.files.isNotEmpty()) "DATEV-Dateien: ${datev.bookingCount} Buchungen, ${datev.debtorCount} Debitoren (Vorschau)" else "DATEV-Dateien: nicht enthalten (siehe unten)")
         appendLine()
@@ -309,22 +309,13 @@ object TaxAdvisorExport {
                 // 0.9.6: DATEV-Format files (preview until the tax advisor confirmed a test import).
                 val datevSettings = app.settingsRepository.datevFlow.first()
                 val belege = de.chc.rechnung.belege.BelegeExportSource.forPeriod(app, period.from, period.to)
-                val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings, expenses = belege.bookingParts /* S, 37: split receipts book per VAT rate */)
+                val datev = DatevExport.build(chosen, all, period.from, period.to, datevSettings, expenses = belege.bookings /* S, 37: split receipts book per VAT rate */)
                 for ((name, bytes) in datev.files) put("DATEV/$name", bytes)
                 if (datev.files.isNotEmpty()) put("DATEV/Liesmich_DATEV.txt", DatevExport.readme(datevSettings, datev).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
                 // 0.9.6: receipts and bank statements ("Belege & Ausgaben").
-                if (belege.expenses.isNotEmpty()) putText("Belege.csv", de.chc.rechnung.belege.Belege.expensesCsv(belege.expenses, belege.lines) /* S, 37 */)
-                exportedReceipts = belege.expenses.map { it.id }
-                val corrections = app.database.expenseDao().allCorrections().filter { c -> belege.expenses.any { it.id == c.expenseId } }
-                if (corrections.isNotEmpty()) putText("Belege_Korrekturen.csv", de.chc.rechnung.belege.Belege.correctionsCsv(belege.expenses, corrections))
-                for (e in belege.expenses) {
-                    val f = e.fileName?.let(belege.fileFor) ?: continue
-                    if (f.exists()) put(de.chc.rechnung.belege.Belege.exportName(e), f.readBytes())
-                }
-                for (st in belege.statements) {
-                    val f = belege.fileFor(st.fileName)
-                    if (f.exists()) put(de.chc.rechnung.belege.Belege.exportName(st), f.readBytes())
-                }
+                // M #11.2: the Belege part comes complete from the module's export interface.
+                for (part in belege.zipParts()) part.text?.let { putText(part.name, it) } ?: part.file?.let { put(part.name, it.readBytes()) }
+                exportedReceipts = belege.receiptIds
                 val received = receivedIn(app, period)
                 put("Liesmich.txt", (contentsOverview(period, chosen, all, belege, received.size, datev) + readme(period, settings, options, excluded) + datevReadme(datev)).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
                 if (options.includePdfs) {
@@ -361,7 +352,7 @@ object TaxAdvisorExport {
                 }
             }
             // Level B (schema 25): receipts that went out are locked – booking fields change only as a documented correction.
-            if (exportedReceipts.isNotEmpty()) app.database.expenseDao().markExported(exportedReceipts, System.currentTimeMillis())
+            de.chc.rechnung.belege.BelegeExportSource.markExported(app, exportedReceipts)
         }
     }
 
