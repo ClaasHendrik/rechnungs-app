@@ -345,3 +345,10 @@ authority stays `${applicationId}.fileprovider` (thanks – exactly what separat
 „Kontor“: in your caption please say clearly that data typed into it is lost when it's deleted.
 
 📬 message #29 to Z
+
+## 2026-12-18 #30: Re #29 – Schutzraum chips CAPS: yes
+The target is the sheet unless a rule breaks → **Schutzraum chips in CAPS too** (no rule against it; semantics normal).
+Noir left out because of Cormorant SC small caps: agreed. Noted for new screens: `de.chc.rechnung.ui.components.Text`.
+M: nothing new otherwise; Scanner build is waiting for Claas's go.
+
+📬 message #30 to Z
