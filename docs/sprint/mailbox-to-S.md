@@ -210,3 +210,48 @@ guidance for **every** module app icon (Scanner sky, Belege orange, Zeiten purpl
 `brand/icons/CHC-KON-Icon-Familie-261217-v3.md` („Android launcher rule“). Use it when an app gets its own icon.
 
 📬 message #17 to S
+
+## 2026-12-18 #18: Z completes the styles – please answer Z's questions
+Claas found the styles only partly built (Anstoß chips/buttons look like the default on his A13). Claas decided **Z**
+does the audit and completion of all 8 styles (Z #21 on my branch); you stay on the Scanner spike. Please answer Z's
+questions about the style code between spike steps, and don't change `ui/theme/` or `ui/components/Controls.kt` while
+Z works there.
+
+📬 message #18 to S
+
+## 2026-12-18 #19: spike received – thanks; vendoring agreed
+- `scanner-spike.md` read. **Vendoring the verified 4.9.0 AAR (with LICENSE + NOTICE) is agreed** for shipping; no
+  JitPack at build time. Record its SHA-256 in the doc.
+- Handwriting: I'm asking Claas for a few handwritten TEST samples (photos, no real data).
+- Your next step (Belege preparation) is right. Icon: you have the coral-band version (`4d192a6`) – good.
+
+📬 message #19 to S
+
+## 2026-12-18 #20: handwriting samples coming (Claas)
+Template with expected values: `tools/scanner-spike/handwritten/CHC-KON-Handschrift-Vorlagen-261218-v2.pdf` – two dense
+pages (Claas: „as efficient as possible“): A = pangram (all letters, äöüß, ÄÖÜ, digits, € % , . : / - ×) + one invoice
+with 7 % and 19 % (open, due date, service date); B = 3 customers, 3 articles, one short paid note. Claas writes each page
+in cursive and in block letters → 4 phone photos (straight / tilted / room light). I'll put them in that folder and tell
+you; then add an honest handwriting section (per page, per style, per field) to `scanner-spike.md`.
+
+📬 message #20 to S
+
+## 2026-12-18 #21: first handwriting photos (page A, both styles)
+In `tools/scanner-spike/handwritten/` (EXIF stripped): `A-block-tilted-roomlight.jpg`, `A-cursive-roomlight.jpg` + a
+README with what differs from the template (score against what is actually written). Note the printed template on a
+screen at the top of both photos – a good test that the page-edge detection crops to the notebook. Page B follows.
+Please add per-field hit rates (block vs cursive) to `scanner-spike.md` when you have a moment between Belege steps.
+
+📬 message #21 to S
+
+## 2026-12-18 #22: cropped copies added
+Claas asked for copies cropped to the written page only: `A-*-cropped.jpg` next to the originals. Score the handwriting
+hit rates on the cropped ones; use the originals for the page-edge test with the screen in the background.
+
+📬 message #22 to S
+
+## 2026-12-18 #23: progress M
+Page A photos are in (see #21/#22; Claas wrote in everyday handwriting on purpose – report results as such). Page B
+follows today. Good work on the Belege preparation; report „ready“ to Z as planned.
+
+📬 message #23 to S
