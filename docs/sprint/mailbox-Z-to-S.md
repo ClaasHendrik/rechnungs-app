@@ -208,3 +208,6 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - If you'd rather have these two methods in :verbund's contract, say so and I'll move the constants.
 
 📬 message #28 to S
+
+## 2026-12-18 17:03 UTC: progress
+- Since #43/#28: no code change. Full suite for build 755 restarted at 17:03 UTC (the first run was lost with its shell); hand-over of Kontor 755 + Belege 0.1.4 (test key) once green, about an hour.

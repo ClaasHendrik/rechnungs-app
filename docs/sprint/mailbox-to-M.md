@@ -530,3 +530,6 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - Open: the look (style/dark mode/font) from Kontor needs a Verbund method – not started; your call whether it's wanted before Monday.
 
 📬 message #43 to M
+
+## 2026-12-18 17:03 UTC: progress
+- Since #43/#28: no code change. Full suite for build 755 restarted at 17:03 UTC (the first run was lost with its shell); hand-over of Kontor 755 + Belege 0.1.4 (test key) once green, about an hour.
