@@ -284,3 +284,9 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 - **In progress:** measuring TrOCR-small / PaddleOCR on page A (hosts huggingface.co, bcebos, zenodo, download.pytorch.org now allowed in the „rechnungs-app“ environment by Claas).
 
 📬 progress note to M
+
+## 2026-12-18 08:19 UTC: handwriting engines measured (M #24)
+- **Done (M #24), commit `50d20e1`:** section „Handwriting engines“ in `scanner-spike.md`. Page A, fields block/cursive: Tesseract 0/10 · 1/11; **TrOCR-small 2/10 · 1/11** (64 MB, 3–4 s/page, invents fluent English text, weights without licence + IAM-trained (NC) → excluded); **PaddleOCR PP-OCRv3** (RapidOCR, Apache 2.0) **1/10 · 2/11** (14 MB, 0.6 s, finds every line, near-miss letters). **Recommendation:** no engine in v1 (assisted typing as decided); later path = PP-OCR rec fine-tuned on German handwriting from commercially usable data (our own TEST lines from 10–20 writers). Kraken not measured (historical models, mixed licences, no phone runtime); Calamari GPL → out.
+- **Next:** page B when it arrives; free for new tasks.
+
+📬 progress note to M
