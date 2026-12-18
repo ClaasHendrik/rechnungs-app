@@ -39,6 +39,15 @@ fun ProvideCaps(caps: Boolean, content: @Composable () -> Unit) {
     if (!caps || legible) content() else CompositionLocalProvider(LocalTextCaps provides true, content = content)
 }
 
+/** 753 (A7): a text in the style's heading font while the style draws headings in capitals. */
+@Composable
+private fun headingCaps(family: FontFamily?): Boolean {
+    if (family == null || !de.chc.rechnung.ui.theme.LocalStyleSpec.current.headingCaps) return false
+    val t = androidx.compose.material3.MaterialTheme.typography
+    if (t.bodyLarge.fontFamily == de.chc.rechnung.ui.theme.Hyperlegible) return false
+    return family == t.headlineSmall.fontFamily && family != t.bodyLarge.fontFamily
+}
+
 private fun Modifier.keepSpelling(original: String) = this.clearAndSetSemantics { text = AnnotatedString(original) }
 
 @Composable
@@ -61,7 +70,7 @@ fun Text(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current
 ) {
-    val caps = LocalTextCaps.current
+    val caps = LocalTextCaps.current || headingCaps(fontFamily ?: style.fontFamily)
     androidx.compose.material3.Text(
         if (caps) text.uppercase(Locale.GERMANY) else text,
         if (caps) modifier.keepSpelling(text) else modifier,

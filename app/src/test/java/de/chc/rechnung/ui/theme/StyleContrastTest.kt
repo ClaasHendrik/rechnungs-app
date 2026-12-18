@@ -64,6 +64,8 @@ class StyleContrastTest {
         face("fabContent", x.fabContent ?: p.onAccent, x.fabBrush, 3.0, listOf("surface" to c.surface))        // icon, non-text
         face("navActiveContent", x.navActiveContent ?: c.onSecondaryContainer, x.navIndicatorBrush, 3.0, listOf("nav" to (x.navColor ?: c.surfaceContainer)))
         face("onErrorContainer", c.onErrorContainer, x.overdueBrush, text, emptyList())
+        // 753: the top-bar title on the bar (every stop of a gradient bar).
+        face("barTitle", x.barTitle, x.barBrush, text, emptyList())
         // 752: a card outline of its own is a non-text border on the page.
         x.cardOutline?.let { out += "cardOutline/background" to Triple(it, c.background, 3.0) }
         return out

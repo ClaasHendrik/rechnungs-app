@@ -118,6 +118,6 @@ val NEON_NIGHTS = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(12.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(14.dp),
         inputShape = RoundedCornerShape(12.dp), fabShape = StyleShapes.circle, outline = 2.dp,
-        buttonFont = RajdhaniHeading, buttonLetterSpacing = 1.5.sp, bodyFont = RajdhaniBody, chipFont = RajdhaniHeading, buttonCaps = true, barTitleCaps = true, filledOverdue = true
+        buttonFont = RajdhaniHeading, buttonLetterSpacing = 1.5.sp, bodyFont = RajdhaniBody, chipFont = RajdhaniHeading, buttonCaps = true, barTitleCaps = true, badgeShape = StyleShapes.pill, filledOverdue = true
     )
 )

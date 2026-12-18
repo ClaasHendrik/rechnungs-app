@@ -58,7 +58,11 @@ data class StyleSpec(
     val chipCaps: Boolean = false,
     val barTitleCaps: Boolean = false,
     /** 752 (audit B): hard shadow under cards when it differs from buttons (Drive-In: 4 dp cards, 3 dp buttons); null = [shadowOffset]. */
-    val cardShadowOffset: Dp? = null
+    val cardShadowOffset: Dp? = null,
+    /** 753 (A10): status badges („offen“, „Abgeschlossen“ …) as an outlined box in CAPS, in this shape; null = as before. */
+    val badgeShape: Shape? = null,
+    /** 753 (A7): section headings (texts in the heading font) in capitals (Werk 17, Anstoß). */
+    val headingCaps: Boolean = false
 )
 
 /** Look-dependent parts (light / dark). Null = as before. */

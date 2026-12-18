@@ -118,6 +118,6 @@ val DRIVE_IN = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(10.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(14.dp),
         inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.circle, outline = 2.dp, shadowOffset = 3.dp, cardShadowOffset = 4.dp,
-        bodyFont = RobotoCondensedBody, chipFont = RobotoCondensedChip, filledOverdue = true
+        bodyFont = RobotoCondensedBody, chipFont = RobotoCondensedChip, badgeShape = RoundedCornerShape(6.dp), filledOverdue = true
     )
 )
