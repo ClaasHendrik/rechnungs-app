@@ -39,7 +39,7 @@ protocol per style.
 ### Klare Linie
 | Element | Status | Note |
 |---|---|---|
-| Top bar, title | ok | Fredoka title orange; title colour light is B54A14 in the app vs E2662A on the sheet → **ask** (E2662A on F6F1E4 is 3.0:1 – only just the large-text minimum, below the 4.5 the app uses) |
+| Top bar, title | ok | Fredoka title orange: light **B54A14** (4.7:1) instead of the sheet's E2662A (3.0:1) – **changed by Claas** (18.12., via M); dark F5A35C as on the sheet |
 | Cards, buttons, inputs | ok | 2 dp ink outline, radii 6/8/6 |
 | Main button | ok | E2662A / ink, outline |
 | Chips | gap | A1 (active 2A5D9A/white), A2 (Fredoka) |
