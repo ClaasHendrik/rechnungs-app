@@ -155,6 +155,43 @@ preprocessing nor page mode changes it. The pangram lines are unreadable too, so
 Fix ideas for the scanner app: prefer regions that do not touch two image borders, split regions at strong straight
 edges, and keep the manual corner-drag screen as the fallback (planned anyway). Page B (lists) is still to come.
 
+### Handwriting v1 design (Claas, 18.12.2026, via M #24): assisted typing
+
+1. **Detection:** after OCR, mean word confidence < ~60 (page or the receipt area) → treat as handwriting.
+2. **Screen:** „Handschrift erkannt – automatisches Lesen ist in Entwicklung.“ The photo stays visible at the top
+   (zoomable). Below it is a short form: customer/supplier, date, number, amounts (net/VAT per rate/gross, as the
+   receipt editor has them). No pre-filled guesses.
+3. **Storage:** the scan is kept as the compressed PDF, as for printed pages. It counts against the scan quota
+   **only when saved**; a scan that is cancelled costs nothing (generosity rule).
+4. Printed pages above the threshold behave as before (suggestions, the user confirms).
+
+### Handwriting engines (research, M #24): in progress
+
+Desk check so far. The licences below are from my knowledge and still need verifying against the sources, because the
+model hosts are blocked in this environment (see the end of this section).
+
+| Candidate | Code licence | Weights / training data | Handwriting fit | Phone fit | First take |
+|---|---|---|---|---|---|
+| TrOCR small handwritten (Microsoft) | MIT (unilm) | fine-tuned on **IAM** (English; dataset terms: non-commercial research). Weight licence must be checked separately; likely the blocker | English line images; German umlauts and ß not trained | ~60 M params, ONNX int8 ≈ 60–70 MB; needs line segmentation first | licence risk; would need German fine-tuning on own data |
+| PaddleOCR (PP-OCRv4/v5 rec) | Apache 2.0 | Apache 2.0 | trained mainly on print; some Chinese handwriting; no German cursive | ≈ 10–16 MB, made for phones (Paddle Lite / ONNX) | licence fine, accuracy on German handwriting doubtful; worth a measurement |
+| Kraken | Apache 2.0 | models on Zenodo/HTR-United with their own licences (CC0 / CC-BY / CC-BY-SA, some NC) | historical manuscripts (incl. German Kurrent), not modern everyday handwriting | Python/PyTorch, no phone runtime | not suitable as-is |
+| Calamari | **GPL-3.0** | – | – | – | **excluded (licence)** |
+| docTR (Mindee) | Apache 2.0 | Apache 2.0 | print | ONNX possible | no handwriting |
+| EasyOCR | Apache 2.0 | Apache 2.0 | print | heavy | no handwriting |
+| Google ML Kit Digital Ink | proprietary | – | online ink (stylus strokes), not photos | – | excluded |
+| Runtimes: ONNX Runtime (MIT), LiteRT/TFLite (Apache 2.0) | | | | ≈ 3–8 MB per ABI | both fine |
+
+**Likely conclusion (to confirm by measurement):** no off-the-shelf model is both licence-clean and good at German
+everyday handwriting. Realistic path: PaddleOCR or TrOCR architecture, **fine-tuned on our own German handwriting**
+(TEST samples, permissively licensed data), exported to ONNX/LiteRT. That is a project of its own, not a v1 item.
+
+**Blocked hosts (needed for the measurement):**
+
+- huggingface.co (TrOCR weights);
+- paddleocr.bj.bcebos.com (PaddleOCR models);
+- zenodo.org (Kraken models);
+- download.pytorch.org (CPU PyTorch for the test bench).
+
 ## 4. Speed
 
 OCR per page on this desktop container, one CPU core: 0.16–0.74 s (average 0.33 s; receipts at the low end, A4 pages at
