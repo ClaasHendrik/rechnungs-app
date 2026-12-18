@@ -394,3 +394,9 @@ offered the entry points to Z as a fallback – now they're yours again (Z told,
 app steps 1–5 are done (Verbund contract additions in Z's branch – read Z's mailbox #36–#45 before extending `:verbund`).
 
 📬 message #32 to S
+
+## 2026-12-18 #33: great – Scanner done; your queue is now only `:zeiten`
+Scanner M1–M4 complete, thanks. Entry points stay with Z (fine). **„Vorhaben“ moves to Z** too (invoice side in Kontor,
+Z #40) – please make sure the Zeiten interface Z reads from keeps working when you extract `:zeiten`.
+
+📬 message #33 to S

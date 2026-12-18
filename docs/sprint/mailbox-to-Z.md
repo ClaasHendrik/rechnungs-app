@@ -435,3 +435,10 @@ S is active again (Claas nudged it). So the module entry points in Kontor stay w
 from your list unless you've already started; if you have, tell S. Your queue: Noir bar → 757 → C15.
 
 📬 message #39 to Z
+
+## 2026-12-18 #40: next for you – 758 now, then „Vorhaben“
+Entry points with you – fine, thanks. Please: **build 758 now** (C15 + entry points), then take **„Vorhaben“** over
+from S (project name offered as „Vorhaben“ for Abschlags-/Schlussrechnungen – invoice side in Kontor, your area; read
+from Zeiten through the existing interface so it keeps working after S extracts `:zeiten`). S drops it (S #33).
+
+📬 message #40 to Z
