@@ -24,7 +24,7 @@ Contract module: `:verbund` (S, 75bca91). App id `de.chc.belege` (+ `.unterwegs`
 | 1 | Smallest working app: own module, own database, the three Belege screens, launcher icon (family rule, orange), no INTERNET, APK | **done 18.12.** – `de.chc.belege(.unterwegs)` 0.1.0 (1); start test green; sent to Claas as test app |
 | 2 | Verbund: provider in Belege (`contract`); Kontor check on every resume; without Kontor read-only + „Kontor installieren“ (Claas 18.12.) | **done 18.12.** – 0.1.1 (2), 3 tests green |
 | 2b | `belege.export` / `backup.export` in the Belege provider; Kontor reads export parts from it | open, comes with step 3 (only needed once Belege data leaves Kontor) |
-| 3 | Hand-over Kontor → Belege (design §8): `handover.belege` in Kontor (repeatable), import + count/sum check in Belege, Kontor keeps a read-only copy | open |
+| 3 | Hand-over Kontor → Belege (design §8): part from Kontor (repeatable), import + count/sum check in Belege, confirm, Kontor keeps a read-only copy | **done 18.12.** (code + tests; needs Kontor 754 on the phone) |
 | 4 | Gesamtsicherung: Kontor's backup pulls the Belege part, restore hands it back | open |
 | 5 | Bank matching over Verbund (`invoices/open`, `payments.book`), Kleinunternehmer and look from Kontor | open |
 
@@ -39,3 +39,20 @@ The in-app Belege in Kontor stays as it is until the separate app is proven (M #
   (same test key) can talk to each other. Kontor 753 has no Verbund yet: next to it Belege says „Kontor ist installiert,
   antwortet aber nicht“ (read-only) until the next Kontor build.
 - Read-only mode is one hook in the shared screens: `BelegeEntry.LocalReadOnlyNotice` (Kontor never sets it).
+
+## Step 3 notes
+
+- Shared code `belege/BelegeTransfer.kt`: one ZIP part (`part.json` with every row of the six tables + `files/…`).
+  Rows keep ids and change stamps (stamp triggers paused during the copy, restored after). Check: counts per table,
+  gross total in cents, number of files; on a mismatch nothing is confirmed and Kontor stays as it was.
+- Kontor (`KontorVerbundProvider`): `belege.handover.info`, `belege.handover.confirm`, part via `openFile`
+  (`belege/handover.zip`). After confirm: `BelegeMoved` → Kontor's Belege screens read-only with „Belege liegen jetzt in
+  der App Belege & Ausgaben“ + open button. Kontor never deletes its copy (Claas: only later, with the user's OK).
+- Belege app: while Kontor holds Belege that are not here, the overview shows „Belege aus Kontor übernehmen“ and new
+  entries wait (so ids cannot clash). Reinstalled Belege app with an empty database: offered again.
+- The Belege app's database now has the same receipt change stamps as Kontor (`ChangeStamps.receiptTriggers`, object
+  moved to `data/ChangeStampsCore.kt` so both apps share it).
+- **Known gap until step 2b/4:** after the move, Kontor's Steuerberater export and backup still read Kontor's copy (the
+  state at the move). Receipts entered later in the Belege app are not in them yet. Next step closes this.
+- Kontor's start page „Beleg erfassen“ still opens Kontor's (now read-only) editor after the move – will point to the
+  Belege app with 2b.

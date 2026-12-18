@@ -75,7 +75,10 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             RechnungTheme {
-                CompositionLocalProvider(LocalShortcuts provides shortcuts) {
+                // Belege moved to the separate app (Z, design §8): Kontor's Belege screens turn read-only with a pointer.
+                val belegeMovedAt by de.chc.rechnung.verbund.BelegeMoved.flow(this@MainActivity).collectAsState()
+                val belegeNotice: (@Composable () -> Unit)? = if ((belegeMovedAt ?: 0L) > 0L) { { de.chc.rechnung.verbund.BelegeMoved.Notice() } } else null
+                CompositionLocalProvider(LocalShortcuts provides shortcuts, de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice provides belegeNotice) {
                     LegalGate { RechnungAppRoot() }
                     CrashReportDialog()
                 }

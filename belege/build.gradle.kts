@@ -34,6 +34,8 @@ val syncKontorShared by tasks.registering(Sync::class) {
             "de/chc/rechnung/ui/AppAccess.kt",
             "de/chc/rechnung/ui/input/Keyboard.kt",
             "de/chc/rechnung/data/Enums.kt",
+            "de/chc/rechnung/data/ChangeStampsCore.kt",
+            "de/chc/rechnung/data/GobdGuards.kt",
             "de/chc/rechnung/domain/Amounts.kt",
             "de/chc/rechnung/eingang/Eingang.kt",
             "de/chc/rechnung/einvoice/EInvoiceReader.kt",
@@ -61,8 +63,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Own numbering from 1 (M #32).
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
         manifestPlaceholders["verbundPermission"] = verbundPermission
     }
     buildTypes {

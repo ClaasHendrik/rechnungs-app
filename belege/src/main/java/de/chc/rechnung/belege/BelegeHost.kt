@@ -8,7 +8,6 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import java.io.File
-import java.security.SecureRandom
 
 /** The Belege app's version of the host helpers (Kontor's is app/src/main/…/belege/BelegeHost.kt). */
 internal object BelegeHost {
@@ -36,12 +35,6 @@ internal object BelegeHost {
 
     fun parseAmount(text: String): Double? = de.chc.rechnung.domain.Amounts.parse(text)
 
-    /** This installation's id for level-B correction records (own id per app, same format as Kontor's). */
-    fun deviceId(context: Context): String {
-        val prefs = context.getSharedPreferences("belege_device", Context.MODE_PRIVATE)
-        prefs.getString("id", null)?.let { return it }
-        val id = "android-" + ByteArray(4).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
-        prefs.edit().putString("id", id).apply()
-        return id
-    }
+    /** This installation's id for level-B correction records – the same id the change-stamp triggers write. */
+    fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
 }

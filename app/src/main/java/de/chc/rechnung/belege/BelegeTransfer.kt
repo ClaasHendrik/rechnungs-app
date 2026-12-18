@@ -1,0 +1,168 @@
+package de.chc.rechnung.belege
+
+import android.content.ContentValues
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import android.util.Base64
+import androidx.sqlite.db.SupportSQLiteDatabase
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+/**
+ * Moving Belege data between Kontor and the separate Belege app (design §8). Shared by both apps: the part is written
+ * from one app's database and files and read into the other's. Rows keep their ids, so corrections, split lines and
+ * booked bank lines stay linked.
+ *
+ * Part = ZIP: `part.json` (format, summary, every row of [BelegeBackupPart.TABLES] as column → value) and
+ * `files/<name>` for each file in the Belege folder. Generic over columns, so both apps' identical entities match and a
+ * newer column on one side is simply skipped on the other.
+ */
+object BelegeTransfer {
+    const val FORMAT = 1
+
+    /** What a part (or a database) holds: rows per table, gross total of the receipts, number of files. */
+    data class Summary(val counts: Map<String, Int>, val grossCents: Long, val files: Int) {
+        val receipts get() = counts["expenses"] ?: 0
+        val statements get() = counts["bank_statements"] ?: 0
+        val isEmpty get() = counts.values.all { it == 0 } && files == 0
+
+        fun toJson() = JSONObject().apply {
+            put("counts", JSONObject(counts as Map<*, *>)); put("grossCents", grossCents); put("files", files)
+        }
+
+        companion object {
+            fun fromJson(o: JSONObject): Summary {
+                val c = o.getJSONObject("counts")
+                return Summary(c.keys().asSequence().associateWith { c.getInt(it) }, o.getLong("grossCents"), o.getInt("files"))
+            }
+        }
+    }
+
+    class Mismatch(val expected: Summary, val actual: Summary) : Exception("Übernahme unvollständig")
+
+    fun summary(db: SupportSQLiteDatabase, filesDir: File): Summary {
+        val counts = BelegeBackupPart.TABLES.associateWith { t -> db.query("SELECT COUNT(*) FROM $t").use { if (it.moveToFirst()) it.getInt(0) else 0 } }
+        val gross = db.query("SELECT COALESCE(SUM(ROUND(gross * 100)), 0) FROM expenses").use { if (it.moveToFirst()) it.getLong(0) else 0L }
+        return Summary(counts, gross, belegeFiles(filesDir).size)
+    }
+
+    private fun belegeFiles(filesDir: File): List<File> =
+        File(filesDir, BelegeBackupPart.FILES_DIR).listFiles()?.filter { it.isFile }?.sortedBy { it.name } ?: emptyList()
+
+    /** Writes the whole Belege part of [db] and [filesDir] to [out] (closes it). */
+    fun write(db: SupportSQLiteDatabase, filesDir: File, out: OutputStream): Summary {
+        val summary = summary(db, filesDir)
+        val tables = JSONObject()
+        for (t in BelegeBackupPart.TABLES) {
+            val rows = JSONArray()
+            db.query("SELECT * FROM $t").use { c -> while (c.moveToNext()) rows.put(row(c)) }
+            tables.put(t, rows)
+        }
+        ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(ZipEntry("part.json"))
+            zip.write(JSONObject().put("format", FORMAT).put("summary", summary.toJson()).put("tables", tables).toString().toByteArray())
+            zip.closeEntry()
+            for (f in belegeFiles(filesDir)) {
+                zip.putNextEntry(ZipEntry("files/" + f.name))
+                f.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
+        return summary
+    }
+
+    private fun row(c: Cursor): JSONObject {
+        val o = JSONObject()
+        for (i in 0 until c.columnCount) {
+            val name = c.getColumnName(i)
+            when (c.getType(i)) {
+                Cursor.FIELD_TYPE_NULL -> o.put(name, JSONObject.NULL)
+                Cursor.FIELD_TYPE_INTEGER -> o.put(name, c.getLong(i))
+                Cursor.FIELD_TYPE_FLOAT -> o.put(name, c.getDouble(i))
+                Cursor.FIELD_TYPE_BLOB -> o.put(name, JSONObject().put("b64", Base64.encodeToString(c.getBlob(i), Base64.NO_WRAP)))
+                else -> o.put(name, c.getString(i))
+            }
+        }
+        return o
+    }
+
+    /**
+     * Reads a part into [db] and [filesDir]: rows replace rows with the same id, files are written into the Belege
+     * folder. All rows in one transaction. Afterwards the target must hold at least what the part says (counts per
+     * table, gross total, files) – otherwise [Mismatch] and the caller does not confirm the move.
+     */
+    fun read(db: SupportSQLiteDatabase, filesDir: File, input: InputStream): Summary {
+        var part: JSONObject? = null
+        val dir = File(filesDir, BelegeBackupPart.FILES_DIR).apply { mkdirs() }
+        ZipInputStream(input).use { zip ->
+            while (true) {
+                val e = zip.nextEntry ?: break
+                when {
+                    e.name == "part.json" -> part = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
+                    e.name.startsWith("files/") && !e.isDirectory -> {
+                        val name = File(e.name).name // no paths from outside
+                        if (name.isNotBlank()) File(dir, name).outputStream().use { zip.copyTo(it) }
+                    }
+                }
+            }
+        }
+        val p = part ?: throw IllegalArgumentException("Keine Belege-Daten im Paket")
+        require(p.getInt("format") <= FORMAT) { "Bitte aktualisieren Sie die App, um diese Belege zu übernehmen." }
+        val expected = Summary.fromJson(p.getJSONObject("summary"))
+        val tables = p.getJSONObject("tables")
+        db.beginTransaction()
+        try {
+            // Keep the rows exactly as they were (rev, changedAt, changedBy): the stamp triggers are paused for the copy.
+            val triggers = db.query("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name IN (" +
+                BelegeBackupPart.TABLES.joinToString { "'$it'" } + ")").use { c -> buildList { while (c.moveToNext()) add(c.getString(0) to c.getString(1)) } }
+            triggers.forEach { (name, _) -> db.execSQL("DROP TRIGGER IF EXISTS `$name`") }
+            for (t in BelegeBackupPart.TABLES) {
+                val rows = tables.optJSONArray(t) ?: continue
+                val columns = db.query("PRAGMA table_info($t)").use { c -> buildSet { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("name"))) } }
+                for (i in 0 until rows.length()) {
+                    val r = rows.getJSONObject(i)
+                    val v = ContentValues()
+                    for (k in r.keys()) {
+                        if (k !in columns) continue
+                        when (val x = r.get(k)) {
+                            JSONObject.NULL -> v.putNull(k)
+                            is Int -> v.put(k, x.toLong())
+                            is Long -> v.put(k, x)
+                            is Double -> v.put(k, x)
+                            is JSONObject -> v.put(k, Base64.decode(x.getString("b64"), Base64.NO_WRAP))
+                            else -> v.put(k, x.toString())
+                        }
+                    }
+                    db.insert(t, SQLiteDatabase.CONFLICT_REPLACE, v)
+                }
+            }
+            triggers.forEach { (_, sql) -> db.execSQL(sql) }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        val actual = summary(db, filesDir)
+        val ok = expected.counts.all { (t, n) -> (actual.counts[t] ?: 0) >= n } && actual.files >= expected.files &&
+            (actual.grossCents == expected.grossCents || actual.receipts > expected.receipts)
+        if (!ok) throw Mismatch(expected, actual)
+        return expected
+    }
+}
+
+/** Method names and keys of the Belege hand-over over the App-Verbund (answered by Kontor's provider). */
+object BelegeHandoverContract {
+    /** Kontor: what Kontor holds and whether it was moved: [KEY_SUMMARY] (JSON), [KEY_MOVED_AT] (0 = not moved). */
+    const val METHOD_INFO = "belege.handover.info"
+    /** Kontor: the Belege app has imported and checked the part; Kontor keeps its copy read-only from now on. */
+    const val METHOD_CONFIRM = "belege.handover.confirm"
+    /** Path for ContentResolver.openInputStream on Kontor's Verbund authority: the part as ZIP. */
+    const val PATH_PART = "belege/handover.zip"
+    const val KEY_SUMMARY = "summary"
+    const val KEY_MOVED_AT = "movedAt"
+}

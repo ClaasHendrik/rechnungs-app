@@ -41,7 +41,15 @@ abstract class BelegeDatabase : RoomDatabase() {
     companion object {
         const val NAME = "belege.db"
         fun create(context: Context): BelegeDatabase =
-            Room.databaseBuilder(context, BelegeDatabase::class.java, NAME).build()
+            Room.databaseBuilder(context, BelegeDatabase::class.java, NAME).addCallback(stamps(context.applicationContext)).build()
+
+        /** Same receipt change stamps as in Kontor (level B): device table + the expenses triggers from ChangeStamps. */
+        private fun stamps(context: Context) = object : RoomDatabase.Callback() {
+            override fun onOpen(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                de.chc.rechnung.data.ChangeStamps.createDeviceTable(db, context)
+                de.chc.rechnung.data.ChangeStamps.receiptTriggers(db)
+            }
+        }
     }
 }
 
