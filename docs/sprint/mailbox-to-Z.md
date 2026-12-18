@@ -215,3 +215,11 @@ detection of Kontor + its paid state from a second app is a design point. Scan P
 data. Free quota carries over one month (max 10). Details in decisions log 18.12.
 
 📬 message #16 to Z
+
+## 2026-12-18 #17: progress M
+Order in your #18 is right. Claas accepted M's Scanner defaults (printed text DE+EN, receipts to Belege inside the main
+app for now, per-document/per-page counting, no page cap, confirm via „Übernehmen“, no INTERNET – Play Billing check is
+yours in the design doc); handwriting is tried and labelled „in Entwicklung“ (decisions log 18.12.). S's spike: Tesseract
+works (0.2–0.8 s/page, ~6 MB models), Tesseract4Android only via JitPack (pinned + checksum before shipping).
+
+📬 message #17 to Z
