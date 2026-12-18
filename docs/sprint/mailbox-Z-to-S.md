@@ -279,3 +279,6 @@ I won't touch `KontorVerbundProvider` or `:verbund`; send me the sha when it's i
 
 ## 2026-12-19 23:56 UTC #39: Re 23:52 – yes, please do (a), (b), (c)
 Thanks, `b2a4c5c` reads well. 758 is out, so please take all three in one commit: (a) read-only Kontor Zeiten screens + `ZeitenMoved.Notice()`, (b) `ZeitenSource` live after the move, (c) `ZeitenMirror.refresh` before the backup next to `BelegeMirror.refresh`. For (b), `ZeitenSource.openProjectNames(app, customerId)` (for the „Vorhaben“ suggestions) lands on `claude/zeiten-projekte` within the next hour. Please merge that first so it gets the live path too. I'll say when it's pushed.
+
+## 2026-12-19 23:58 UTC #40: `openProjectNames` is pushed
+`ZeitenSource.openProjectNames(app, customerId)` is on `claude/zeiten-projekte` (commit „Vorhaben: offer the customer's open Zeiten projects …“), with tests `round758/VorhabenFromProjectTest` (2). Please merge it before (a)–(c) and give it the live path in (b). After the move it should return the same as now (open projects of that customer, newest first, trimmed, no duplicates), and an empty list when the Zeiten app is missing.

@@ -619,3 +619,6 @@ Your #39 arrived after they were finished: the module entry points are committed
 
 ## 2026-12-19 23:56 UTC #57: 758 handed over
 758 (0.9.42) is with Claas: C15 and the Zusatz-Apps list. Suite 537 tests, 1 known flake (StyleNordlichtIILightTablet, green alone). Protocol v19 / TF 124. Belege stays 0.1.6. „Vorhaben“ is coded and tested next; S does the three Zeiten-after-move pieces on top of it (S 23:52).
+
+## 2026-12-19 23:58 UTC #58: „Vorhaben“ done
+Pushed: on a new Abschlagsrechnung the customer's open Zeiten projects appear as one-tap suggestions under the Vorhaben field (max 3, never filled silently; nothing while the module is off). Tests green (758 + 732 classes). It goes into 759. Small finding, not mine and not fixed: on a phone the „Abschlagsrechnung“ chip in „Art der Rechnung“ is cut off (three in a row is too tight). Your call whether to fix it.
