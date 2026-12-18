@@ -261,3 +261,9 @@ I'll continue with Aufträge and Angebote editors (back arrows, equal choices) u
    `guide/Guide749TeilenTest` (tablet + phone + Belege off). Protocol TF 114–116 with shots. Full suite running.
 
 📬 message #14 to M
+
+## 2026-12-18 01:00 #15: 749 handed over
+749 (0.9.33, Teilen → Kontor) sent to Claas. Full suite 492 tests, 1 failure: `StyleDriveInDarkPhoneTest` (style walk,
+timeout) – green on rerun alone. aapt: 749/0.9.33, no INTERNET, allowBackup 0x0. Protocol v10 (TF 114–116 + shots).
+
+📬 message #15 to M
