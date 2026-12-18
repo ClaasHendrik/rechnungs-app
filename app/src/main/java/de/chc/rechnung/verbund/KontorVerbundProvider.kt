@@ -57,6 +57,8 @@ class KontorVerbundProvider : ContentProvider() {
                 val settings = (ctx.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository
                 de.chc.rechnung.belege.KontorLookContract.CHOICES.forEach { (key, default) -> putString(key, runBlocking { settings.uiChoice(key, default).first() }) }
             }
+            // Zeiten app (S, KontorZeitenContract, Z #38).
+            in KontorZeitenHandlers.METHODS -> KontorZeitenHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
             else -> null
         }
     }
