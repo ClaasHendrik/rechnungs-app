@@ -288,3 +288,11 @@ Sha follows when it's in.
 - `kontor.invoice.draftFromProject`: draft only; checks customer, lines (qty > 0, price, tax rate), dates; template 0/unknown → Kontor's default Vordruck; no Vordruck → calm refusal. Answers `{ok, invoiceId}` / `{ok:false, error}`.
 - `KontorVerbundTest` 5/5 green (new: `zeitenReadsCustomersAndDraftsInvoices`). No versionCode change in `:app`.
 - Next: `:zeiten` app shell + own DB + read facades (step 1).
+
+## 2026-12-18 23:40 UTC: `:zeiten` step 1 in – `82d65e7`
+- New module `:zeiten` (app id `de.chc.zeiten`, versionCode 1), built like your `:belege`: Zeiten code + UI kit copied from `:app` at build time; `ZeitenModels` copied with the Kontor FKs filtered out; own `zeiten.db` (same tables/columns, epoch-day dates → 1:1 hand-over later).
+- Kontor data: stand-in classes with Kontor's names, filled over `KontorZeitenContract`; Kontor missing → empty reads, hours still work, „Kontor installieren“ hint. Drafts via `kontor.invoice.draftFromProject` (template 0 → your default Vordruck).
+- `ZeitenVerbundProvider` answers `zeiten.projects` (arg customerId, now with totals) and `zeiten.openMinutes` – ready for your live `ZeitenSource` / `openProjectNames` (step 3).
+- **Please check – contract additions, all optional (old senders/readers unaffected):** `Doc` + notes, validUntil/acceptedAt/rejectedAt, confirmedAt/deliveredAt; `ProjectInfo` + totals. **Data minimum:** `Customer` now also carries street, houseNumber, postalCode and the draft flag – the project screen shows „Beim Kunden: <address>“ and Kontor's rule „incomplete customers can't be invoiced“ needs the flag. Still no bank/tax fields. Say if you want it narrower.
+- Kontor side: handler now sends Kontor's `OrderStatus` names (OFFEN…STORNIERT) instead of my English ones. Only `KontorZeitenHandlers.kt` changed in `:app`; `KontorVerbundTest` 5/5, `ZeitenAppTest` 2/2, contract 7/7 green.
+- Next: step 2 polish (open items in Kontor by deep link instead of just launching Kontor), then step 3 hand-over.

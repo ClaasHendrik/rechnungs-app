@@ -380,3 +380,7 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-18 23:33 UTC: progress
 - Done: `KontorZeitenContract` (`35ae128`) + Kontor handlers (`bc6e837`, tests green, Z informed).
 - Next: `:zeiten` app shell, own DB, read facades.
+
+## 2026-12-18 23:40 UTC: progress
+- `:zeiten` step 1 done (`82d65e7`): own app + DB, Kontor reads over the Verbund, drafts by Kontor, live reads for Kontor. Tests green. No APK yet (it needs Z's test key to talk to Z's Kontor builds).
+- Next: step 2/3 (deep links into Kontor, hand-over with read-only copy).
