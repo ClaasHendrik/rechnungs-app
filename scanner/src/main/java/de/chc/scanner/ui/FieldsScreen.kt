@@ -109,7 +109,7 @@ class DocForm(h: ScannerHandover) {
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun FieldsScreen(
-    text: String, pages: Int, handwriting: Boolean, firstPage: File?, initialArt: Art, saved: Boolean,
+    text: String, pages: Int, handwriting: Boolean, firstPage: File?, initialArt: Art, status: String?, kontor: Boolean,
     onTake: (ScannerHandover) -> Unit, onBack: () -> Unit,
 ) {
     var art by remember { mutableStateOf(initialArt) }
@@ -135,7 +135,9 @@ fun FieldsScreen(
                 if (t != null) TableForm(t, art) { table = it } else DocumentForm(form, art)
             }
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
-                if (saved) Text("Gespeichert. Die Übergabe an Kontor kommt mit der nächsten Version.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 6.dp))
+                Text(status ?: if (kontor) "„Übernehmen“ gibt die Werte als Entwurf an Kontor – dort prüfen und speichern Sie."
+                    else "Kontor ist auf diesem Gerät nicht installiert. „Übernehmen“ bietet " + (if (table != null) "die Tabelle (CSV)" else "das PDF") + " zum Teilen an.",
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 6.dp))
                 Button(onClick = {
                     val t = table
                     onTake(if (t != null) Fields.fromTable(t, art, pages) else form.result(art, pages, handwriting))

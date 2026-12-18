@@ -101,13 +101,12 @@ fun ScannerApp(model: ScanModel) {
         }
         is Screen.Fields -> {
             val (texts, kind) = remember(s.scan) { ScanModel.load(s.scan) }
-            val tick = model.savedTick
             FieldsScreen(
                 text = texts.joinToString("\n") { it.text }, pages = texts.size,
                 handwriting = texts.any { it.looksHandwritten }, firstPage = remember(s.scan) { model.firstPage(s.scan) },
                 initialArt = if (kind == Kind.LISTE) ScannerHandover.Art.KUNDEN else ScannerHandover.Art.BELEG,
-                saved = remember(s.scan, tick) { model.handoverFile(s.scan).exists() },
-                onTake = { model.take(s.scan, it) }, onBack = model::back,
+                status = model.handoverStatus, kontor = remember { de.chc.scanner.core.Handover.kontorAvailable(context) },
+                onTake = { model.take(context, s.scan, it) }, onBack = model::back,
             )
         }
         Screen.Licenses -> {

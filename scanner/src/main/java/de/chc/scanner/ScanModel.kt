@@ -157,7 +157,7 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun open(dir: File) { scan = dir; screen = Screen.Result(dir) }
+    fun open(dir: File) { scan = dir; handoverStatus = null; screen = Screen.Result(dir) }
 
     fun deleteScan(dir: File) { store.delete(dir); scan = null; pages.clear(); refresh(); screen = Screen.Start }
 
@@ -176,9 +176,16 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
     fun firstPage(dir: File): File? = dir.listFiles().orEmpty().filter { it.name.startsWith("page_") }.minByOrNull { it.name }
 
     /** „Übernehmen“: the confirmed values are kept with the scan (M3 hands them to Kontor). */
-    var savedTick by mutableStateOf(0)
+    var handoverStatus by mutableStateOf<String?>(null)
         private set
-    fun take(dir: File, h: de.chc.verbund.ScannerHandover) { handoverFile(dir).writeText(h.toJson()); savedTick++ }
+    fun take(context: android.content.Context, dir: File, h: de.chc.verbund.ScannerHandover) {
+        handoverFile(dir).writeText(h.toJson())
+        handoverStatus = when (val o = de.chc.scanner.core.Handover.send(context, h, pdfOf(dir), dir)) {
+            de.chc.scanner.core.Handover.Outcome.SentToKontor -> "An Kontor übergeben. Bitte prüfen und speichern Sie den Entwurf dort."
+            de.chc.scanner.core.Handover.Outcome.Shared -> "Gespeichert. Kontor ist nicht installiert – die Datei wurde zum Teilen angeboten."
+            is de.chc.scanner.core.Handover.Outcome.Failed -> o.message
+        }
+    }
     fun handoverFile(dir: File) = File(dir, "handover.json")
 
     companion object {

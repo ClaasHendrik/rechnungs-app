@@ -48,7 +48,7 @@ class ScannerScreensTest {
         val text = "TEST Kunde Meier\nLindenstraße 12\n54321 TEST-Stadt\nRechnungsnummer: R-TEST-0469\nRechnungsdatum: 03.11.2026\n" +
             "2 rm Buche gespalten 95,00 190,00\nGesamtbetrag 190,00 €\nGemäß § 19 UStG keine Umsatzsteuer"
         var taken: de.chc.verbund.ScannerHandover? = null
-        rule.setContent { ScannerTheme { de.chc.scanner.ui.FieldsScreen(text, 1, false, null, de.chc.verbund.ScannerHandover.Art.RECHNUNG_ALT, false, { taken = it }, {}) } }
+        rule.setContent { ScannerTheme { de.chc.scanner.ui.FieldsScreen(text, 1, false, null, de.chc.verbund.ScannerHandover.Art.RECHNUNG_ALT, null, false, { taken = it }, {}) } }
         rule.onNodeWithText("R-TEST-0469").assertExists()
         rule.onRoot().captureRoboImage("$shots/fields-invoice.png")
         rule.onNodeWithText("Übernehmen").performClick()
@@ -58,7 +58,7 @@ class ScannerScreensTest {
 
     @Test fun fieldsForCustomerList() {
         val text = "Name      Straße        PLZ Ort           Telefon\nTEST Anna   Birkenweg 3   12345 TEST-Dorf   0123 456789\nTEST Bernd   Eichenallee 10b   23456 TEST-Stadt   0170 1234567"
-        rule.setContent { ScannerTheme { de.chc.scanner.ui.FieldsScreen(text, 1, false, null, de.chc.verbund.ScannerHandover.Art.KUNDEN, false, {}, {}) } }
+        rule.setContent { ScannerTheme { de.chc.scanner.ui.FieldsScreen(text, 1, false, null, de.chc.verbund.ScannerHandover.Art.KUNDEN, null, true, {}, {}) } }
         rule.onNodeWithText("2 Kunden werden übernommen.").assertExists()
         rule.onRoot().captureRoboImage("$shots/fields-list.png")
     }
