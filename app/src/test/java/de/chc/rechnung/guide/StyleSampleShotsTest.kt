@@ -30,7 +30,9 @@ abstract class StyleSampleWalk : GuideHarness() {
         }
         val p = "SAMPLE_${styleId}_${if (dark) "dunkel" else "hell"}"
         startApp()
-        goTo("Start"); waitForText("To Do")
+        // M #10: the app opens on Start (landing page HOME, seedStyleData); tapping „Start“ first timed out in long runs
+        // (area not yet selectable), so wait for the page itself and only navigate if it is not there.
+        if (runCatching { waitForText("To Do", timeoutMs = 15_000) }.isFailure) { goTo("Start"); waitForText("To Do") }
         shot("${p}_01_start")
         goTo("Verkauf"); waitForText("Wiederkehrende Rechnungen")
         shot("${p}_02_verkauf")

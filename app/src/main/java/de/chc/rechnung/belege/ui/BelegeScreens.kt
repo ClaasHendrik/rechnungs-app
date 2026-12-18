@@ -319,28 +319,13 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                 onRemove = if (attachment != null) ({ attachment = null; preview = null }) else null,
             )
             suggestion?.let { sg ->
-                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (sg.isEmpty) {
-                            Text("In dieser PDF war kein lesbarer Text. Bitte tragen Sie die Angaben selbst ein.", style = MaterialTheme.typography.bodySmall)
-                            TextButton(onClick = { suggestion = null }) { Text("OK") }
-                        } else {
-                            Text("Vorschlag " + sg.source.label, fontWeight = FontWeight.Bold)
-                            Text(de.chc.rechnung.belege.text.DocumentTextSuggestions.describe(sg), style = MaterialTheme.typography.bodySmall)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = {
-                                    sg.supplier?.let { supplier = it }; sg.date?.let { date = it }; sg.receiptNumber?.let { receiptNumber = it }
-                                    if (sg.perRate.size >= 2 && !kleinunternehmer) {
-                                        splitRows = sg.perRate.entries.map { (r, v) -> SplitRow("%.2f".format(Locale.GERMANY, v), r, category) }
-                                    } else sg.gross?.let { amountText = "%.2f".format(Locale.GERMANY, it); splitRows = emptyList() }
-                                    suggestion = null
-                                }) { Text("Übernehmen") }
-                                TextButton(onClick = { suggestion = null }) { Text("Verwerfen") }
-                            }
-                            Text("Bitte prüfen Sie die Angaben vor dem Speichern.", style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
+                SuggestionCard(sg, onTake = {
+                    sg.supplier?.let { supplier = it }; sg.date?.let { date = it }; sg.receiptNumber?.let { receiptNumber = it }
+                    if (sg.perRate.size >= 2 && !kleinunternehmer) {
+                        splitRows = sg.perRate.entries.map { (r, v) -> SplitRow("%.2f".format(Locale.GERMANY, v), r, category) }
+                    } else sg.gross?.let { amountText = "%.2f".format(Locale.GERMANY, it); splitRows = emptyList() }
+                    suggestion = null
+                }, onDismiss = { suggestion = null })
             }
             DatePickerField("Datum auf dem Beleg", date, enabled = true) { date = it }
             OutlinedTextField(value = supplier, onValueChange = { supplier = it }, label = { Text("Lieferant / Geschäft") },
@@ -542,3 +527,24 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
 
 /** 37: one part of a split receipt while it is being edited. */
 private data class SplitRow(val amountText: String, val rate: TaxRateType, val category: ExpenseCategory) : java.io.Serializable
+
+/** Item 3: what a PDF receipt suggests; nothing is taken over until the user taps „Übernehmen“. */
+@Composable
+internal fun SuggestionCard(sg: de.chc.rechnung.belege.text.DocumentTextSuggestions.Suggestion, onTake: () -> Unit, onDismiss: () -> Unit) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (sg.isEmpty) {
+                Text("In dieser PDF war kein lesbarer Text. Bitte tragen Sie die Angaben selbst ein.", style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = onDismiss) { Text("OK") }
+            } else {
+                Text("Vorschlag " + sg.source.label, fontWeight = FontWeight.Bold)
+                Text(de.chc.rechnung.belege.text.DocumentTextSuggestions.describe(sg), style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onTake) { Text("Übernehmen") }
+                    TextButton(onClick = onDismiss) { Text("Verwerfen") }
+                }
+                Text("Bitte prüfen Sie die Angaben vor dem Speichern.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
