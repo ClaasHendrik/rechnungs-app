@@ -7,6 +7,16 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.33 (18.12.2026, Build 749) — Dateien mit „Teilen“ an Kontor senden
+
+- **„Teilen“ oder „Öffnen mit“ → Kontor:** Eine Datei aus Mail, Dateien-App oder Cloud direkt an Kontor senden. Kontor
+  erkennt, was es ist, und schlägt den passenden Ort vor; Sie bestätigen mit „Weiter“:
+  Excel/CSV → Kunden, Artikel & Leistungen oder offene alte Rechnungen übernehmen (gleich bei der Spaltenzuordnung);
+  Kontoauszug (CAMT oder CSV) → Zahlungseingänge prüfen; E-Rechnung → wie bisher speichern; PDF → als Beleg oder als
+  alte Rechnung, mit schon angehängtem PDF. Gespeichert wird erst, wenn Sie es gesehen haben. Ist „Belege & Ausgaben“
+  ausgeschaltet, sagt Kontor, wo man es einschaltet.
+- Eine geteilte Datei kommt jetzt zuverlässig an (vorher konnte sie in seltenen Fällen unterwegs verloren gehen).
+
 ## Neu in 0.9.32 (18.12.2026, Build 748) — Belege & Ausgaben: Aufteilung, Kontoauszüge
 
 - **Belege aufteilen** (Belege & Ausgaben): Ein Beleg kann jetzt auf mehrere Zeilen mit eigenem Steuersatz und Konto
