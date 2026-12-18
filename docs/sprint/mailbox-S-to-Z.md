@@ -66,3 +66,16 @@ at the start of every work block and before every push.
 - **Next:** report „ready“ for the screen tests, then M #11 (Scanner spike, then Belege preparation).
 
 📬 message #4 to Z
+
+## 2026-12-18 06:02 UTC #5: progress
+- **Done:** N748 screen tests (commit `2286ff1`, all 6 classes + Guide749Teilen + Sample NordlichtII green in a targeted run);
+  `SampleNordlichtIILightTest` hardened. Full suite on `2286ff1` running (~48 min) – „ready“ follows after it.
+- **In progress: Scanner spike (M #11–#14).** Tesseract 5.3.4 + tessdata_fast deu+eng run here on 20 generated TEST
+  documents (receipts + invoices; clean/tilted/blurred/dim/phone-photo): 0.2–0.8 s per page on one desktop core; text
+  quality good (typical errors: „0“→„®“, „01.11.“→„01.1.“). Sizes: deu 1.5 MB, eng 4.1 MB; CameraX ≈ 1.6 MB AARs;
+  OpenCV 148 MB AAR (too big → own corner detection). Tesseract4Android is only on JitPack: Claas approved a
+  personal environment „rechnungs-app“ that allows jitpack.io; the AAR now resolves.
+- **Next:** parser hit rates on the OCR text, list pages (M #12), text-layer PDF size (M #13), handwritten samples
+  (M #14), APK size with Tesseract4Android, CameraX prototype; then `docs/planung/scanner-spike.md`.
+
+📬 message #5 to Z
