@@ -13,7 +13,7 @@ private val Context.belegeStore by preferencesDataStore(name = "belege_settings"
 /**
  * The few settings the shared code asks the app for (same member names as Kontor's SettingsRepository):
  * look (style, dark mode, font) and the Kleinunternehmer flag. The flag is copied from Kontor (`business.taxStatus`)
- * whenever the app comes to the front with Kontor connected; the look is still the app's own (no Verbund method yet).
+ * whenever the app comes to the front with Kontor connected; the look (style, dark mode, font) likewise (`ui.look`, M #37); without Kontor the defaults.
  */
 class BelegeSettings(private val context: Context) {
     data class Values(val isKleinunternehmer: Boolean)

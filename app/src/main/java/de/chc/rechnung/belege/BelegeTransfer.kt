@@ -230,3 +230,18 @@ object KontorBankContract {
         }
     }.getOrDefault(emptyList())
 }
+
+/**
+ * The look (M #37): the Belege app looks like the user's Kontor – style, dark mode, font. Kontor answers [METHOD] with
+ * one string per key in [CHOICES] (the same keys as `settingsRepository.uiChoice`); the Belege app copies them on resume.
+ * Without Kontor the defaults apply (Nordlicht II, system dark mode, standard font).
+ */
+object KontorLookContract {
+    const val METHOD = "ui.look"
+    /** Key → default, exactly as Kontor's theme reads them. */
+    val CHOICES: Map<String, String> get() = mapOf(
+        de.chc.rechnung.ui.theme.StyleChoice.KEY to de.chc.rechnung.ui.theme.StyleChoice.DEFAULT,
+        de.chc.rechnung.ui.theme.DarkChoice.KEY to de.chc.rechnung.ui.theme.DarkChoice.SYSTEM,
+        de.chc.rechnung.ui.theme.FontChoice.KEY to de.chc.rechnung.ui.theme.FontChoice.STANDARD,
+    )
+}

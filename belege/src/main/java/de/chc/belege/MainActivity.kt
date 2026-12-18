@@ -65,9 +65,18 @@ fun BelegeAppRoot(onExit: () -> Unit) {
     var offer by remember { mutableStateOf<KontorHandover.Offer>(KontorHandover.Offer.None) }
     var refresh by remember { mutableStateOf(0) }
     // Step 5: the Kleinunternehmer flag is Kontor's; the local copy only bridges the time Kontor is not reachable.
+    // M #37: the look (style, dark mode, font) too; without Kontor the defaults (Nordlicht II). „Other version“ keeps the last copy.
     LaunchedEffect(kontor) {
-        if (kontor == KontorStatus.State.CONNECTED) withContext(Dispatchers.IO) {
-            de.chc.rechnung.domain.KontorLink.kleinunternehmer(context)?.let { (context.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository.setKleinunternehmer(it) }
+        val settings = (context.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository
+        withContext(Dispatchers.IO) {
+            when (kontor) {
+                KontorStatus.State.CONNECTED -> {
+                    de.chc.rechnung.domain.KontorLink.kleinunternehmer(context)?.let { settings.setKleinunternehmer(it) }
+                    de.chc.rechnung.domain.KontorLink.look(context)?.forEach { (k, v) -> settings.setUiChoice(k, v) }
+                }
+                KontorStatus.State.MISSING -> de.chc.rechnung.belege.KontorLookContract.CHOICES.forEach { (k, v) -> settings.setUiChoice(k, v) }
+                else -> Unit
+            }
         }
     }
     LaunchedEffect(kontor, refresh) {

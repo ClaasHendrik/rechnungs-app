@@ -21,6 +21,11 @@ object KontorLink {
         KontorClient.kontorPackage(ctx)?.let { Verbund.call(ctx, it, method, null, extras) }
     }
 
+    /** Kontor's look (style, dark mode, font) as key → value, or null if Kontor does not answer (M #37). */
+    fun look(ctx: Context): Map<String, String>? = call(ctx, de.chc.rechnung.belege.KontorLookContract.METHOD, null)?.let { b ->
+        de.chc.rechnung.belege.KontorLookContract.CHOICES.mapValues { (key, default) -> b.getString(key) ?: default }
+    }
+
     /** Kontor's Kleinunternehmer flag (`business.taxStatus`), or null if Kontor does not answer. */
     fun kleinunternehmer(ctx: Context): Boolean? =
         call(ctx, Verbund.METHOD_TAX_STATUS, null)?.takeIf { it.containsKey(Verbund.KEY_KLEINUNTERNEHMER) }?.getBoolean(Verbund.KEY_KLEINUNTERNEHMER)

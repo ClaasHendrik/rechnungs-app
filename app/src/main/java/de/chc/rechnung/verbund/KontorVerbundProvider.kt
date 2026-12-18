@@ -52,6 +52,11 @@ class KontorVerbundProvider : ContentProvider() {
                     de.chc.rechnung.belege.KontorBankContract.toJson(runBlocking { de.chc.rechnung.domain.OpenInvoiceList.load(app) }))
             }
             de.chc.rechnung.belege.KontorBankContract.METHOD_BOOK_PAYMENT -> BelegeBankBooking.book(ctx.applicationContext as de.chc.rechnung.RechnungApp, extras)
+            // M #37: the Belege app takes over the look (style, dark mode, font); read-only.
+            de.chc.rechnung.belege.KontorLookContract.METHOD -> Bundle().apply {
+                val settings = (ctx.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository
+                de.chc.rechnung.belege.KontorLookContract.CHOICES.forEach { (key, default) -> putString(key, runBlocking { settings.uiChoice(key, default).first() }) }
+            }
             else -> null
         }
     }

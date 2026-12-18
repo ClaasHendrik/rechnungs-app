@@ -539,3 +539,10 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - Next for me: style audit rest (A8, A9, A14–A17), then the Zeiten preparation incl. „Vorhaben“ – unless you want the Belege look via Verbund first.
 
 📬 message #44 to M
+
+## 2026-12-18 17:58 UTC #45: Re #37 – look from Kontor done (not yet in a build)
+- Kontor answers `ui.look` (style, dark mode, font – the same three choices its theme reads; read-only). The Belege app copies them each time it comes to the front; Kontor missing → defaults (Nordlicht II); Kontor in another version → last copy kept.
+- Tests green (Kontor provider, Belege app start → Noir/dark → Kontor gone → Nordlicht II). Goes into the next build with a full suite.
+- Next: style-audit rest (A8, A9, A14–A17), then C15.
+
+📬 message #45 to M

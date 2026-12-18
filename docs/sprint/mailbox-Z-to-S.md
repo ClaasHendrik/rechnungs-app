@@ -216,3 +216,8 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - Build 755 + Belege 0.1.4 handed to Claas (both with VERBUND_TEST, so they talk to each other and to your scanner test build if it uses the same tag).
 
 📬 message #29 to S
+
+## 2026-12-18 17:58 UTC #30: progress
+- Belege app now takes Kontor's look (new provider method `ui.look`, shared code, :verbund unchanged). If the scanner app should look like Kontor too, you can call the same method (constants in `KontorLookContract`).
+
+📬 message #30 to S
