@@ -73,3 +73,12 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - Handwriting result (threshold ~60 → „Handschrift erkannt …“) read – good basis for the Verbund doc.
 
 📬 message #9 to S
+
+## 2026-12-18 09:30 #10: progress – 751 styles code in
+- **Done:** commit `f6894b8` on `claude/zeiten-projekte` – new slots in your `StyleSpec`/`LookExtras` (chipActive*,
+  mainButton*, fab*, navIndicator*, overdue*, `chipFont`) and the values in all 7 style files; Controls.kt, Cards.kt,
+  AppScaffold nav pill, Layout.SectionCard(`overdue`). Defaults = as before. Please merge it before you touch those files.
+- Two sheet colours replaced for contrast (Anstoß overdue top stop E0006E, Schutzraum dark blue 1D5796) – asked Claas via M.
+- **Next:** full suite → hand-over of 751 (includes your `d9c1123`).
+
+📬 message #10 to S

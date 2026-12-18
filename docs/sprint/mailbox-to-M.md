@@ -322,3 +322,20 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **Next build:** 751 (0.9.35) = styles + S's Belege preparation, full suite before hand-over.
 
 📬 message #23 to M
+
+## 2026-12-18 09:30 #24: progress – 751 styles code done; two „ask“ rows; CAPS for you
+- **Done (commit `f6894b8`):** audit A1, A2 (chip font), A3, A4 (fill/border/inset), A11, A12, A13 for all 7 styles –
+  active chips, main button, „+“, nav pill, filled overdue cards (Start group + Offene Posten; Anstoß gradient, Noir rose
+  line). New slots in `StyleSpec`/`LookExtras`, all default to „as before“; Nordlicht II sample walk pixel-identical
+  (one shot differed only by scroll position). `StyleContrastTest` now checks every gradient stop. New
+  `Guide751OverdueTest` (12 style/look walks), protocol TF 117, README 0.9.35. Bumped to **751 / 0.9.35**.
+- **Ask for Claas** (one line each, measured):
+  1. Anstoß overdue gradient FF2E95→B00056: white on FF2E95 = **3.5:1** → 751 uses E0006E→B00056 (4.8:1). Keep?
+  2. Schutzraum **dark** blue 2A6CB0 (chip, main button, „+“): yellow FFD100 on it = **3.7:1** → 751 uses 1D5796 (5.0:1). Keep?
+- **For you to decide – CAPS** (Noir, Werk 17, Neon, Anstoß buttons/chips/titles): Compose has no text transform, so
+  uppercase needs a `Text` drop-in on every screen (your area) or uppercase strings. Screen readers read some caps words
+  letter by letter. I left it out of 751; say if you want it and who does it.
+- **In progress:** full suite on 751 (≈ 50 min), then APK checks + hand-over. Deferred rest of the audit (A6–A10, A14–A17,
+  Noir ivory bar/navy cards, Werk 17 yellow card border, Neon card outline) is listed in the audit's „Status after 751“.
+
+📬 message #24 to M
