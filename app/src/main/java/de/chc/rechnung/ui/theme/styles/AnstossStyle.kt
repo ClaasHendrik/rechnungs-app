@@ -122,6 +122,6 @@ val ANSTOSS = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(10.dp), chipShape = StyleShapes.slanted(10f), cardShape = RoundedCornerShape(12.dp),
         inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.diamond, outline = 2.dp,
-        buttonFont = Exo2Heading, buttonLetterSpacing = 0.5.sp, bodyFont = TitilliumBody, chipFont = Exo2Heading, filledOverdue = true
+        buttonFont = Exo2Heading, buttonLetterSpacing = 0.5.sp, bodyFont = TitilliumBody, chipFont = Exo2Heading, buttonCaps = true, chipCaps = true, barTitleCaps = true, filledOverdue = true
     )
 )

@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.theme.LocalLookExtras
 import de.chc.rechnung.ui.theme.LocalStyleSpec
 import de.chc.rechnung.ui.theme.rivets
+import de.chc.rechnung.ui.theme.hardShadow
 
 /*
  * 747 (S, full style look): drop-in replacements for Material 3's Card and OutlinedCard (same names, imported
@@ -34,8 +35,15 @@ private fun Modifier.cardDecor(shape: Shape): Modifier {
             drawRect(ring, topLeft = androidx.compose.ui.geometry.Offset(-g, -g),
                 size = androidx.compose.ui.geometry.Size(size.width + 2 * g, size.height + 2 * g), style = Stroke(w))
         } else Modifier)
-        .styleDecor(shape)
+        .then(if (s.cardShadowOffset != null) Modifier.hardShadow(s.cardShadowOffset, x.shadowColor, shape) else Modifier.styleDecor(shape))
         .rivets(s.rivets, x.outlineColor ?: androidx.compose.ui.graphics.Color.Gray)
+}
+
+/** 752: the card's ink outline – the style's card colour where it has one ([LookExtras.cardOutline]). */
+@Composable
+private fun cardBorder(): BorderStroke? {
+    val s = LocalStyleSpec.current; val c = LocalLookExtras.current.cardOutline
+    return if (c != null && s.outline > 0.dp) BorderStroke(s.outline, c) else styleBorder()
 }
 
 @Composable
@@ -54,7 +62,7 @@ fun Card(
     val filled = overdue && s.filledOverdue
     androidx.compose.material3.Card(
         modifier.cardDecor(sh).then(if (filled) Modifier.overdueFace(sh) else Modifier), shape = sh,
-        colors = if (filled) overdueCardColors() else colors, elevation = elevation, border = border ?: styleBorder()
+        colors = if (filled) overdueCardColors() else colors, elevation = elevation, border = border ?: cardBorder()
         , content = content
     )
 }
@@ -93,7 +101,7 @@ fun OutlinedCard(
     shape: Shape? = null,
     colors: CardColors = CardDefaults.outlinedCardColors(),
     elevation: CardElevation = CardDefaults.outlinedCardElevation(),
-    border: BorderStroke = styleBorder() ?: CardDefaults.outlinedCardBorder(),
+    border: BorderStroke = cardBorder() ?: CardDefaults.outlinedCardBorder(),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val sh = shape ?: LocalStyleSpec.current.cardShape ?: CardDefaults.outlinedShape

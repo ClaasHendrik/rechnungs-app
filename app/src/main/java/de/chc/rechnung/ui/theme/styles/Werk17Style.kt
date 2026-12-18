@@ -59,6 +59,7 @@ private val Werk17Light = StyleLook(
     ),
     extras = LookExtras(
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        cardOutline = Color(0xFFB07F00), // 752: yellow card border from the sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF6B00)), chipActiveContent = Color(0xFF121417), chipActiveBorder = Color(0xFFFF6B00),
         fabShadowColor = Color(0xFFB07F00), fabRing = 2.dp to Color(0xFFECEDEE), navIndicatorRadius = 3.dp,
         outlineColor = Color(0xFF8A9098), shadowColor = Color.Black, buttonBorder = Color(0xFFB07F00),
@@ -90,6 +91,7 @@ private val Werk17Dark = StyleLook(
     ),
     extras = LookExtras(
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        cardOutline = Color(0xFFE5A910), // 752
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF6B00)), chipActiveContent = Color(0xFF121417), chipActiveBorder = Color(0xFFFF6B00),
         fabShadowColor = Color(0xFFE5A910), fabRing = 2.dp to Color(0xFF121417), navIndicatorRadius = 3.dp,
         outlineColor = Color(0xFF6C727A), shadowColor = Color.Black, buttonBorder = Color(0xFFE5A910),
@@ -112,6 +114,6 @@ val WERK_17 = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(2.dp), chipShape = RoundedCornerShape(2.dp), cardShape = RoundedCornerShape(4.dp),
         inputShape = RoundedCornerShape(2.dp), fabShape = RoundedCornerShape(6.dp), outline = 2.dp, shadowOffset = 3.dp,
-        buttonFont = SairaHeading, buttonLetterSpacing = 1.3.sp, bodyFont = SairaCondensedText, chipFont = SairaHeading, filledOverdue = true, rivets = true
+        buttonFont = SairaHeading, buttonLetterSpacing = 1.3.sp, bodyFont = SairaCondensedText, chipFont = SairaHeading, buttonCaps = true, chipCaps = true, barTitleCaps = true, filledOverdue = true, rivets = true
     )
 )

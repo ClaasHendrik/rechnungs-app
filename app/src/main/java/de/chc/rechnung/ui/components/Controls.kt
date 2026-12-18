@@ -93,9 +93,10 @@ private fun Modifier.face(brush: androidx.compose.ui.graphics.Brush, shape: Shap
 @Composable
 private fun chipLabel(label: @Composable () -> Unit): @Composable () -> Unit {
     val f = LocalStyleSpec.current.chipFont
+    val caps = LocalStyleSpec.current.chipCaps
     val legible = MaterialTheme.typography.bodyLarge.fontFamily == de.chc.rechnung.ui.theme.Hyperlegible
-    if (f == null || legible) return label
-    return { androidx.compose.material3.ProvideTextStyle(LocalTextStyle.current.copy(fontFamily = f)) { label() } }
+    if ((f == null && !caps) || legible) return label
+    return { ProvideCaps(caps) { if (f == null) label() else androidx.compose.material3.ProvideTextStyle(LocalTextStyle.current.copy(fontFamily = f)) { label() } } }
 }
 
 /** 747: button labels in the style's button font (e.g. Noir's small capitals); unchanged without one. */
@@ -103,9 +104,12 @@ private fun chipLabel(label: @Composable () -> Unit): @Composable () -> Unit {
 private fun styledLabel(content: @Composable RowScope.() -> Unit): @Composable RowScope.() -> Unit {
     val s = LocalStyleSpec.current
     val legible = MaterialTheme.typography.bodyLarge.fontFamily == de.chc.rechnung.ui.theme.Hyperlegible
-    if (s.buttonFont == null || legible) return content
+    if ((s.buttonFont == null && !s.buttonCaps) || legible) return content
     return {
-        androidx.compose.material3.ProvideTextStyle(LocalTextStyle.current.let { t -> t.copy(fontFamily = s.buttonFont, letterSpacing = s.buttonLetterSpacing, fontSize = if (s.buttonFontScale != 1f && t.fontSize.isSp) t.fontSize * s.buttonFontScale else t.fontSize) }) { content() }
+        ProvideCaps(s.buttonCaps) {
+            if (s.buttonFont == null) content()
+            else androidx.compose.material3.ProvideTextStyle(LocalTextStyle.current.let { t -> t.copy(fontFamily = s.buttonFont, letterSpacing = s.buttonLetterSpacing, fontSize = if (s.buttonFontScale != 1f && t.fontSize.isSp) t.fontSize * s.buttonFontScale else t.fontSize) }) { content() }
+        }
     }
 }
 

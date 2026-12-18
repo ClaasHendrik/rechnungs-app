@@ -117,7 +117,7 @@ val DRIVE_IN = AppStyle(
     // Mustard and Ketchup stripes, round "+". Main action stays Mustard (tweak); Ketchup only for overdue/warnings.
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(10.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(14.dp),
-        inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.circle, outline = 2.dp, shadowOffset = 3.dp,
+        inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.circle, outline = 2.dp, shadowOffset = 3.dp, cardShadowOffset = 4.dp,
         bodyFont = RobotoCondensedBody, chipFont = RobotoCondensedChip, filledOverdue = true
     )
 )

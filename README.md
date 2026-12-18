@@ -7,6 +7,14 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.36 (18.12.2026, Build 752) — Großbuchstaben in drei Zusatz-Stilen
+
+- **Anstoß, Werk 17 und Neon Nights:** Seitentitel und Knöpfe in Großbuchstaben wie in den Stil-Vorlagen, in Anstoß und
+  Werk 17 auch die Filter. Die Sprachausgabe liest weiter normal vor; „Besonders gut lesbar“ schaltet die
+  Großbuchstaben aus.
+- **Kartenränder:** Werk 17 mit gelbem, Neon Nights mit violettem bzw. cyanfarbenem Rand; Drive-In mit etwas tieferem
+  Schatten unter den Karten.
+
 ## Neu in 0.9.35 (18.12.2026, Build 751) — Zusatz-Stile näher an ihren Vorlagen
 
 - **Überfällige Rechnungen** sind in allen Zusatz-Stilen jetzt ganz gefüllte Karten in der Warnfarbe des Stils – auf der

@@ -52,7 +52,13 @@ data class StyleSpec(
     /** Werk 17: four rivets on cards. */
     val rivets: Boolean = false,
     /** 751 (A2): filter-chip labels in their own font; null = as before. „Besonders gut lesbar“ wins. */
-    val chipFont: FontFamily? = null
+    val chipFont: FontFamily? = null,
+    /** 752 (A2/A5/A6): labels of buttons / chips and the top-bar title drawn in capitals (semantics keep the spelling). */
+    val buttonCaps: Boolean = false,
+    val chipCaps: Boolean = false,
+    val barTitleCaps: Boolean = false,
+    /** 752 (audit B): hard shadow under cards when it differs from buttons (Drive-In: 4 dp cards, 3 dp buttons); null = [shadowOffset]. */
+    val cardShadowOffset: Dp? = null
 )
 
 /** Look-dependent parts (light / dark). Null = as before. */
@@ -103,7 +109,9 @@ data class LookExtras(
     val navIndicatorRadius: Dp? = null,
     /** Filled overdue cards: fill instead of errorContainer (e.g. a gradient) and an inner line (Noir). */
     val overdueBrush: Brush? = null,
-    val overdueInnerLine: Color? = null
+    val overdueInnerLine: Color? = null,
+    /** 752 (audit B): card outline when it differs from the outline of chips and inputs (Neon, Werk 17); null = [outlineColor]. */
+    val cardOutline: Color? = null
 )
 
 val LocalStyleSpec = staticCompositionLocalOf { StyleSpec() }

@@ -59,6 +59,7 @@ private val NeonNightsLight = StyleLook(
     ),
     extras = LookExtras(
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        cardOutline = Color(0xFF6A2BC2), // 752: card outline from the sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), chipActiveContent = Color(0xFF6A2BC2), chipActiveBorder = Color(0xFF6A2BC2),
         mainButtonBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFFC2185B)), mainButtonContent = Color.White, mainButtonBorder = Color(0xFFC2185B),
         fabBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFFC2185B)), fabContent = Color.White,
@@ -92,6 +93,7 @@ private val NeonNightsDark = StyleLook(
     ),
     extras = LookExtras(
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        cardOutline = Color(0xFF18E0FF), // 752
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), chipActiveContent = Color(0xFF18E0FF), chipActiveBorder = Color(0xFF18E0FF),
         mainButtonBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF2E97)), mainButtonContent = Color(0xFF12002B), mainButtonBorder = Color(0xFFFF2E97),
         fabBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF2E97)), fabContent = Color(0xFF12002B),
@@ -116,6 +118,6 @@ val NEON_NIGHTS = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(12.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(14.dp),
         inputShape = RoundedCornerShape(12.dp), fabShape = StyleShapes.circle, outline = 2.dp,
-        buttonFont = RajdhaniHeading, buttonLetterSpacing = 1.5.sp, bodyFont = RajdhaniBody, chipFont = RajdhaniHeading, filledOverdue = true
+        buttonFont = RajdhaniHeading, buttonLetterSpacing = 1.5.sp, bodyFont = RajdhaniBody, chipFont = RajdhaniHeading, buttonCaps = true, barTitleCaps = true, filledOverdue = true
     )
 )

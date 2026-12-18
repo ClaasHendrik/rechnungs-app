@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -58,7 +57,7 @@ fun TopAppBar(
             CompositionLocalProvider(LocalTopBarCompact provides compact) {
                 StyledBar {
                     androidx.compose.material3.TopAppBar(
-                        title = { CompositionLocalProvider(LocalDensity provides titleDensity) { title() } },
+                        title = { CompositionLocalProvider(LocalDensity provides titleDensity) { ProvideCaps(de.chc.rechnung.ui.theme.LocalStyleSpec.current.barTitleCaps) { title() } } },
                         navigationIcon = navigationIcon,
                         actions = actions,
                         colors = barColors()

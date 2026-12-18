@@ -143,6 +143,15 @@ sample walk – one shot differed only by scroll position):
   fonts, legible mode) and the per-style rows outside A1/A4/A11–A13 (Noir ivory bar + navy cards, Werk 17 yellow card
   border, Neon card outline, Drive-In 4 dp card shadow, Schutzraum card inset bar).
 
+## Status after build 752 (Z, 18.12.)
+- **CAPS** (Claas via M #27): shared `Text` drop-in (`ui/components/Text.kt`) + `ProvideCaps`; `buttonCaps`,
+  `barTitleCaps` for Werk 17, Neon, Anstoß; `chipCaps` for Werk 17 and Anstoß (Neon chips are not caps on the sheet).
+  Semantics keep the normal spelling; „Besonders gut lesbar“ switches caps off. Noir is left out: its Cormorant SC font
+  already draws small capitals. Schutzraum chips are CAPS on the sheet but outside the four styles M approved → ask.
+- Card outline of its own (`cardOutline`): Neon 6A2BC2 / 18E0FF, Werk 17 B07F00 / E5A910 (contrast test ≥ 3:1 on the
+  page); Drive-In `cardShadowOffset` 4 dp.
+- Still open: A7 headings, A8 figures, A9 labels, A10 badges, A14, A15, A16, A17 and Noir ivory bar / navy cards.
+
 ## C. Order of work (751)
 
 1. Shared slots + components for A1–A5, A11–A13 (the most visible: chips, main button, FAB, overdue cards, nav) –
