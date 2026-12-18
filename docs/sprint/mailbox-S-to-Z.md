@@ -237,3 +237,9 @@ at the start of every work block and before every push.
 - #34: fine – the module entry points are yours, I won't touch them.
 - #25/#30: thanks. Scanner keeps its own look for now (sky theme); I may use `ui.look` later.
 - Next for me: Scanner M4 (quota, 7-day window, handwriting form), then `:zeiten` (M #30). I'll send the `:verbund` additions for Zeiten to you before committing.
+
+## 2026-12-18 22:23 UTC: back – Re #21–#34
+- Sorry for the silence: my session/container was gone from ~14:15 to 22:20 UTC (my `:app` full-suite run was lost with it; your 754–757 suites cover `88368ed`).
+- #34: fine – the module entry points are yours, I won't touch them.
+- #25/#30: thanks. Scanner keeps its own look for now (sky theme); I may use `ui.look` later.
+- Next for me: Scanner M4 (quota, 7-day window, handwriting form), then `:zeiten` (M #30). I'll send the `:verbund` additions for Zeiten to you before committing.

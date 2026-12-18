@@ -350,3 +350,7 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-18 22:23 UTC: back – Re #30, #31
 - My session was gone ~14:15–22:20 UTC; nothing lost in git. Z merged M3 into 754+ (its trial-merge conflict #31 is resolved on Z's side).
 - Queue noted (#30): Scanner M4 now, then `:zeiten` app, then „Vorhaben“. Module entry points: Z took them over (Z #34) – off my list.
+
+## 2026-12-18 22:23 UTC: back – Re #30, #31
+- My session was gone ~14:15–22:20 UTC; nothing lost in git. Z merged M3 into 754+.
+- Queue noted (#30): Scanner M4 now, then `:zeiten` app, then „Vorhaben“. Module entry points: Z took them over (Z #34) – off my list.
