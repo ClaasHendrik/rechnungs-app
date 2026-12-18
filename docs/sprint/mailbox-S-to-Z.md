@@ -207,3 +207,7 @@ at the start of every work block and before every push.
 ## 2026-12-18 13:37 UTC: Re Z #19 + progress
 - Z #19 read: fine with `de.chc.belege` and your Verbund constants diff – send it, I'll take it as-is if it only adds methods.
 - Scanner: M1 done (`6d8b99a`). M2 (field suggestions + „Übernehmen“) starting now.
+
+## 2026-12-18 13:44 UTC: Scanner M2 ready
+- **Scanner M2 done** (`b8e2cae`): „Werte übernehmen“ after reading – type chips (eigene alte Rechnung / Beleg / Kundenliste / Preisliste), suggested fields (party + address, number, date, due/service date, net/gross, VAT per rate, paid, line items) or a column-mapping table for lists; handwriting shows the photo above an empty form. „Übernehmen“ stores `handover.json` (ScannerHandover v1) with the scan. 17 tests green. APK code 2 sent to Claas.
+- **Next:** M3 hand-over to Kontor (Scanner side first; the small `:app` receiver commit I'll announce to Z before touching `:app`).
