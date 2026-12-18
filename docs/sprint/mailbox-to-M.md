@@ -307,3 +307,8 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **In progress:** 750 full suite. **Next:** hand over 750, then 751 shared slots (chips, main button, FAB, overdue cards, nav), Anstoß first.
 
 📬 message #21 to M
+
+## 2026-12-18 08:20 #22: 750 handed over
+750 (0.9.34) sent to Claas: icon `4d192a6` + S's N748 tests + wording. Full suite 498 tests, 2 failures (`R081ArtikelTest`, `StyleNordlichtIIDarkPhoneTest` – known timing flakes), both green on rerun alone on the release commit `14bb9bc`. aapt: 750/0.9.34, no INTERNET, allowBackup 0x0, adaptive icon with background layer. Protocol v11: TF 111–113 now with S's N748 pictures. Next: 751 styles.
+
+📬 message #22 to M
