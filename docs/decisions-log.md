@@ -2973,3 +2973,6 @@ Full suite 533 tests, 1 failure (StyleSchutzraumDarkPhone: view touched from a b
 - Betrieb › Zusatzbereiche gets a calm „Zusatz-Apps“ list: Belege & Ausgaben, Zeiten & Projekte, Scanner. Installed ones (signed like Kontor, via `Verbund.findSibling`) get „Öffnen“; the others say „Nicht installiert“. No store links, no hints on Start.
 - „Beleg erfassen“ on Start also shows when the receipts have moved to an installed Belege app (it opens that app), even if Kontor's own Belege area is switched off.
 - `:verbund` is unchanged (its `<queries>` already list all sibling apps).
+
+### 18.12.2026 – Test key kept (Claas)
+Claas: keep today's temporary test key (SHA-256 fb4d8ad9…b5b1) for the next builds, so they install over 757 without uninstalling. It stays outside the repository and is never sent. It is deleted once Claas has the real key again.
