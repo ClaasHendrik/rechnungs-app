@@ -228,6 +228,11 @@ private fun NavIndicator(selected: Boolean, rail: Boolean, icon: @Composable () 
         val w = (if (rail) 56.dp else 64.dp).toPx(); val h = 32.dp.toPx(); val r = androidx.compose.ui.geometry.CornerRadius(radius.toPx())
         val tl = androidx.compose.ui.geometry.Offset((size.width - w) / 2f, (size.height - h) / 2f)
         val sz = androidx.compose.ui.geometry.Size(w, h)
+        val g = x.glow
+        if (x.glowNav && g != null) for (i in 5 downTo 1) {
+            val gw = 8.dp.toPx() * i / 5
+            drawRoundRect(g.copy(alpha = g.alpha * 0.16f), tl, sz, r, style = androidx.compose.ui.graphics.drawscope.Stroke(gw * 2))
+        }
         drawRoundRect(brush, tl, sz, r)
         if (ring != null) {
             val sw = ring.first.toPx()

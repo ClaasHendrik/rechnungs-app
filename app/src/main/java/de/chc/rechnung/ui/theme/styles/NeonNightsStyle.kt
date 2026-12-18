@@ -100,7 +100,7 @@ private val NeonNightsDark = StyleLook(
         mainButtonBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF2E97)), mainButtonContent = Color(0xFF12002B), mainButtonBorder = Color(0xFFFF2E97),
         fabBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF2E97)), fabContent = Color(0xFF12002B),
         navIndicatorBrush = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), navIndicatorRing = 2.dp to Color(0xFF18E0FF),
-        outlineColor = Color(0xFF3B1673), buttonBorder = Color(0xFF18E0FF), glow = Color(0x7318E0FF),
+        outlineColor = Color(0xFF3B1673), buttonBorder = Color(0xFF18E0FF), glow = Color(0x7318E0FF), glowCards = true, glowOutlined = true, glowNav = true, glowBar = true,
         barBrush = SolidColor(Color(0xFF12002B)), barContent = Color(0xFFFFF1F8), barTitle = Color(0xFFFFF1F8),
         barRules = listOf(2.dp to Color(0xFFFF2E97)),
         navColor = Color(0xFF12002B), navRule = Color(0xFF3B1673), navIndicator = Color(0xFF3B1673), navActiveContent = Color(0xFF18E0FF)

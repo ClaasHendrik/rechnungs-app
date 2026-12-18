@@ -104,7 +104,7 @@ private val AnstossDark = StyleLook(
         mainButtonBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F), Color(0xFFC98A0A))), mainButtonContent = Color(0xFF0A1126), mainButtonBorder = Color(0xFFFFF4C2),
         fabBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF5FF2FF), Color(0xFF00B8D4))), fabContent = Color(0xFF0A1126), fabRing = 2.dp to Color.White,
         navIndicatorBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F))), overdueBrush = AnstossOverdue,
-        outlineColor = Color(0xFF22305A), buttonBorder = Color(0xFF00E5FF), glow = Color(0x4400E5FF),
+        outlineColor = Color(0xFF22305A), buttonBorder = Color(0xFF00E5FF), glow = Color(0x4400E5FF), glowOutlined = true, glowBar = true,
         barBrush = Brush.verticalGradient(listOf(Color(0xFF14224A), Color(0xFF0A1126))), barContent = Color.White, barTitle = Color(0xFFF3B61F), barTitleBrush = Brush.verticalGradient(listOf(Color(0xFFFFF4C2), Color(0xFFF3B61F), Color(0xFFB07A0A))), headingBrush = Brush.verticalGradient(listOf(Color(0xFFFFF4C2), Color(0xFFF3B61F), Color(0xFFB07A0A))),
         barRules = listOf(2.dp to Color(0xFF00E5FF)),
         navColor = Color(0xFF0D1530), navRule = Color(0xFF22305A), navIndicator = Color(0xFFF3B61F), navActiveContent = Color(0xFF0A1126)

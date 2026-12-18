@@ -99,6 +99,11 @@ data class LookExtras(
     val shadowColor: Color? = null,
     /** Soft coloured glow around the main action / FAB / active chip (dark looks only, by the style guides). */
     val glow: Color? = null,
+    /** 757 (A15): where else [glow] shows – cards, outlined buttons, the active nav pill, under the top bar. */
+    val glowCards: Boolean = false,
+    val glowOutlined: Boolean = false,
+    val glowNav: Boolean = false,
+    val glowBar: Boolean = false,
     /** Border of outlined buttons when it differs from [outlineColor] (e.g. Noir's gold). */
     val buttonBorder: Color? = null,
     /** Top bar: background (colour or gradient) and title/icon colour. */

@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import de.chc.rechnung.ui.theme.glow
 import de.chc.rechnung.ui.theme.LocalLookExtras
 import de.chc.rechnung.ui.theme.LocalStyleSpec
 import de.chc.rechnung.ui.theme.rivets
@@ -30,6 +31,7 @@ private fun Modifier.cardDecor(shape: Shape): Modifier {
     val s = LocalStyleSpec.current; val x = LocalLookExtras.current
     val ring = x.cardRing
     return this
+        .then(if (x.glowCards) Modifier.glow(x.glow, shape, 8.dp) else Modifier)
         .then(if (ring != null) Modifier.drawBehind {
             val g = 4.dp.toPx(); val w = 1.dp.toPx()
             drawRect(ring, topLeft = androidx.compose.ui.geometry.Offset(-g, -g),
