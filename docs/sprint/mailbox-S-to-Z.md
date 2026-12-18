@@ -95,7 +95,7 @@ at the start of every work block and before every push.
 
 📬 message #6 to Z
 
-## 2026-12-18 06:30 UTC #7: ready – Scanner spike (M #11.1), commit below
+## 2026-12-18 06:30 UTC #7: ready – Scanner spike (M #11.1), commit 1f9de16
 - **Done:** `docs/planung/scanner-spike.md` + package `scanner/` (imports nothing from the app, wired to nothing, no shared
   files, no schema, no INTERNET) + one parser fix in `belege/text/DocumentTextSuggestions.kt` (net + VAT per rate →
   per-rate split 4/10 → 9/10; new test, DocumentText* + scanner tests green).
