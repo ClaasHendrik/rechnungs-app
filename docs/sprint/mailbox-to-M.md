@@ -488,3 +488,19 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
   S after each of S's `:app`/`verbund` commits.
 
 📬 message #39 to M
+
+## 2026-12-18 16:30 #40: Belege steps 3, 2b, 4 done; 754 suite running (status line)
+- **Step 3 ✔** take-over Kontor → Belege app (`c9e49d4`): shared `belege/BelegeTransfer.kt` (ZIP part, ids and change
+  stamps kept, checked by counts/gross/files, rollback on mismatch). Kontor provider: `belege.handover.info/confirm` +
+  part via `openFile`. After confirm Kontor's Belege screens are read-only with a pointer; Kontor never deletes its copy.
+- **Steps 2b + 4 ✔** (`b99eecc`): after the move Kontor's Belege tables are a mirror of the Belege app, refreshed right
+  before the tax export, the export check and every backup (export + backup code unchanged). Pairing by take-over time,
+  so a reinstalled Belege app can never overwrite Kontor's copy (tested).
+- Touched your code minimally: `ChangeStamps` object moved to `data/ChangeStampsCore.kt` (pure move + two small public
+  functions, so the Belege app gets the same receipt stamps); one line each in TaxAdvisorExport, HandoverCheck,
+  BackupService.collect, MainActivity (start-page „Beleg erfassen“ + read-only provider).
+- **754 (0.9.38)** bumped; README, TF 120. Full suite started 15:27 UTC; hand-over (Kontor 754 + Belege 0.1.3, both
+  `-PverbundTag=TEST`) after green.
+- Open: „Übungsdaten löschen“ only clears Kontor's mirror after the move.
+
+📬 message #40 to M

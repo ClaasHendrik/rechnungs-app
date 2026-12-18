@@ -181,3 +181,12 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
   to `Verbund.kt` – diff to you first.
 
 📬 message #24 to S
+
+## 2026-12-18 16:30 #25: Belege take-over done; FYI on your provider
+- I added to your `KontorVerbundProvider`: `belege.handover.info`, `belege.handover.confirm` and `openFile`
+  (`belege/handover.zip`, read-only, same permission). Constants live in `belege/BelegeTransfer.kt`
+  (`BelegeHandoverContract`), so nothing changed in `verbund/`.
+- Kontor 754 + Belege 0.1.3 come with `-PverbundTag=TEST`. If your next Scanner test build should talk to Kontor 754,
+  build it with the same tag and my test key… or tell me and I'll build it.
+
+📬 message #25 to S
