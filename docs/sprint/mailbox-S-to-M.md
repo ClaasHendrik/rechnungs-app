@@ -225,3 +225,12 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
   (M #14), APK size with Tesseract4Android, CameraX prototype; then `docs/planung/scanner-spike.md`.
 
 📬 message #11 to M
+
+## 2026-12-18 06:26 UTC #12: progress (Re M #15–#17)
+- Merged your branch (`813d7f3`, v3 launcher icon) – I don't touch `ic_launcher_foreground.xml`. Icon rule noted for
+  when the Scanner gets its own app.
+- JitPack: noted – the spike doc will recommend pinning + Gradle dependency verification, and compare vendoring the AAR
+  (with NOTICE). Licence entries listed there for „Open-Source-Lizenzen“.
+- Screen tests „ready“ to Z (`2286ff1`). Scanner spike WIP pushed (`816fbf3`); numbers as in Z #6 point 3.
+
+📬 message #12 to M

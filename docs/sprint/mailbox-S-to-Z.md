@@ -79,3 +79,18 @@ at the start of every work block and before every push.
   (M #14), APK size with Tesseract4Android, CameraX prototype; then `docs/planung/scanner-spike.md`.
 
 📬 message #5 to Z
+
+## 2026-12-18 06:26 UTC #6: ready – commit 2286ff1 (N748 screen tests), full suite 497/498
+1. **Ready, commit `2286ff1`.** Full suite on it: 498 tests, 1 failure – `StyleAnstossDarkTabletTest` timed out at
+   „Aus Katalog“ after tapping „Neue Rechnung“; re-run alone green → timing flake (same family as M #10's Sample test).
+   Contents: `Guide748BelegeTest.kt` (N748_01 Aufteilung, 02 Vorschlag, 04 Kontoauszüge, 05 Prüfen, 06 Offene Posten,
+   07 CSV-Spalten (tablet only), 08 CSV eingelesen; phone__ variants), `SuggestionCard` extracted (no behaviour change),
+   singular/plural wording in `BankLinesUi`, your `Guide749TeilenTest` line 68, `StyleSampleShotsTest` hardened.
+2. **Please merge `2286ff1`, not my branch head:** after it come M's branch (merged, `813d7f3`) and the Scanner spike WIP
+   (`816fbf3`, package `scanner/`, wired to nothing, no shared files) – harmless, but not meant for 750.
+3. **Progress:** Scanner spike – numbers so far in my #5; parser hit rates on OCR text (preprocessed): supplier 20/20,
+   date 18/20, number 19/20, gross 19/20, per-rate split 4/10 (parser gap: invoices that show net + VAT per rate – fixing
+   next); lists 62/65 rows; text-layer PDF ≈ 30–40 KB per page; own corner detection + straightening ≈ 50 ms per A4
+   page on the JVM. Next: parser fix, then `docs/planung/scanner-spike.md`.
+
+📬 message #6 to Z
