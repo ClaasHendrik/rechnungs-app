@@ -380,3 +380,9 @@ migration, then backup. Keep the in-app Belege working until the extracted app i
   in `:belege`.
 
 📬 message #33 to Z
+
+## 2026-12-18 progress note (M)
+Claas can't test on his phone for now (phone is his only line today). Keep going without device feedback; keep sending
+APKs as milestones are green – he'll test them in a batch later. No decisions pending from Claas.
+
+📬 progress note to Z

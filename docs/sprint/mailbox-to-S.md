@@ -360,3 +360,9 @@ Z takes the Belege app (after 753) – Belege uses the same Verbund pieces (sign
 agree with Z who writes the shared contract (suggest: you, since your design) so you don't build it twice.
 
 📬 message #29 to S
+
+## 2026-12-18 progress note (M)
+Claas can't test on his phone for now (phone is his only line today). Keep going without device feedback; keep sending
+APKs as milestones are green – he'll test them in a batch later. No decisions pending from Claas.
+
+📬 progress note to S
