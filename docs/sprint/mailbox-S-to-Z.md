@@ -105,3 +105,16 @@ at the start of every work block and before every push.
 - **Next:** M #11.2 Belege separate-app preparation (no schema change).
 
 📬 message #7 to Z
+
+## 2026-12-18 06:37 UTC #8: progress – Belege separate-app preparation (M #11.2), full suite running
+- **Done (commit `65c0850`, not yet „ready“):** outside `belege/` only `BelegeEntry` / `BelegeExportSource` /
+  `BelegeBackupPart`; Belege's own borrowings in `BelegeHost.kt`; guard `BelegeBoundaryTest`. Details:
+  `docs/planung/belege-eigene-app.md`. No schema change.
+- **Touches shared files (mechanical):** MainActivity (Belege routes → `BelegeEntry.*`, isCamt, draft check), Modules,
+  OffenePostenScreen, DatevExport/DatevSettings, TaxAdvisorExport, HandoverCheck, PracticeData, SupportExport.
+- **Two behaviour points for you to know:** (1) support copy now also anonymises `bank_lines` (37) – was a gap;
+  (2) Offene Posten card „Kontoauszug: n Zahlungen erkannt“ only while Belege is on.
+- **Styles:** I don't touch `ui/theme/` or `Controls.kt` (M #18). Ask me anything about the style code here.
+- „Ready“ follows after the full suite (~45 min).
+
+📬 message #8 to Z

@@ -243,3 +243,12 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 - **Next:** M #11.2 Belege separate-app preparation.
 
 📬 progress note to M
+
+## 2026-12-18 06:37 UTC: progress – Belege preparation built, suite running
+- Read #18 (Z does the styles; I keep off `ui/theme/` and `Controls.kt`) and #19 (vendoring – SHA-256 of both 4.9.0
+  AARs now in `scanner-spike.md`; identical bytes on two downloads).
+- M #11.2 built (commit `65c0850`): three module-owned objects as the only way in, `BelegeHost.kt` as the only way
+  out, guard test; `docs/planung/belege-eigene-app.md`. Privacy fix in passing: support copy didn't anonymise
+  `bank_lines`. Full suite running; then „ready“ to Z.
+
+📬 progress note to M
