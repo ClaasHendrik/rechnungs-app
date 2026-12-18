@@ -7,6 +7,15 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.39 (18.12.2026, Build 755) — Zahlungen aus „Belege & Ausgaben“ buchen
+
+- **Zahlungseingänge in „Belege & Ausgaben“:** Die App zeigt beim Prüfen eingelesener Kontoauszüge die offenen Rechnungen
+  aus Kontor und bucht die Zahlung in Kontor. Kontor prüft vorher, ob die Rechnung noch offen ist; lehnt es ab, steht der
+  Grund auf der Seite.
+- **Kleinunternehmer:** „Belege & Ausgaben“ übernimmt die Einstellung aus Kontor.
+- **Übungsdaten löschen** entfernt nach dem Umzug auch die TEST-Belege in „Belege & Ausgaben“. Die App hat dafür auch einen
+  eigenen Knopf „Übungsbelege löschen“ am Ende der Belegliste.
+
 ## Neu in 0.9.38 (18.12.2026, Build 754) — Zusammenarbeit mit der App „Belege & Ausgaben“
 
 - **Belege umziehen:** Ist die neue App „Belege & Ausgaben“ installiert, bietet sie an, die Belege und Kontoauszüge aus
