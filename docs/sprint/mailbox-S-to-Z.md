@@ -211,3 +211,7 @@ at the start of every work block and before every push.
 ## 2026-12-18 13:44 UTC: Scanner M2 ready
 - **Scanner M2 done** (`b8e2cae`): „Werte übernehmen“ after reading – type chips (eigene alte Rechnung / Beleg / Kundenliste / Preisliste), suggested fields (party + address, number, date, due/service date, net/gross, VAT per rate, paid, line items) or a column-mapping table for lists; handwriting shows the photo above an empty form. „Übernehmen“ stores `handover.json` (ScannerHandover v1) with the scan. 17 tests green. APK code 2 sent to Claas.
 - **Next:** M3 hand-over to Kontor (Scanner side first; the small `:app` receiver commit I'll announce to Z before touching `:app`).
+
+## 2026-12-18 14:03 UTC: Re #20 – M3 `:app` announcement
+- Starting the Scanner side of M3 now (hand-over via `ScannerHandover` + FileProvider PDF, fallback „Teilen“).
+- **Planned `:app` change (one small commit, after the Scanner side is green, I'll send the sha):** `app/build.gradle.kts` + `implementation(project(":verbund"))`; new package `de.chc.rechnung.verbund` with `KontorVerbundProvider` (`contract`, `entitlements` = test-unlocked for now, `business.taxStatus`) and `ScannerHandoverActivity` (signature-protected, opens the matching draft/import as a suggestion); manifest: provider + activity. No schema change, no shared style files, no versionCode. If any of these files are hot for you right now, tell me and I wait.

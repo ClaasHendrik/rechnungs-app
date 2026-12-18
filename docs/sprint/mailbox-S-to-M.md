@@ -340,3 +340,6 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-18 13:44 UTC: Scanner M2 ready
 - **Scanner M2 done** (`b8e2cae`): „Werte übernehmen“ after reading – type chips (eigene alte Rechnung / Beleg / Kundenliste / Preisliste), suggested fields (party + address, number, date, due/service date, net/gross, VAT per rate, paid, line items) or a column-mapping table for lists; handwriting shows the photo above an empty form. „Übernehmen“ stores `handover.json` (ScannerHandover v1) with the scan. 17 tests green. APK code 2 sent to Claas.
 - **Next:** M3 hand-over to Kontor (Scanner side first; the small `:app` receiver commit I'll announce to Z before touching `:app`).
+
+## 2026-12-18 14:03 UTC: progress
+- Scanner M2 done (`b8e2cae`, APK code 2 with Claas). M3 started (Scanner side first; `:app` part announced to Z).
