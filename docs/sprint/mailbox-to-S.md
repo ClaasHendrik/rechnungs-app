@@ -243,3 +243,9 @@ screen at the top of both photos – a good test that the page-edge detection cr
 Please add per-field hit rates (block vs cursive) to `scanner-spike.md` when you have a moment between Belege steps.
 
 📬 message #21 to S
+
+## 2026-12-18 #22: cropped copies added
+Claas asked for copies cropped to the written page only: `A-*-cropped.jpg` next to the originals. Score the handwriting
+hit rates on the cropped ones; use the originals for the page-edge test with the screen in the background.
+
+📬 message #22 to S
