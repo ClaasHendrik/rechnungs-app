@@ -2917,6 +2917,17 @@ Z's `:belege` copies `belege/**`, `ui/components/**`, `ui/theme/**` from `app/sr
 nothing moves out of `:app`. Accepted for the Sunday-noon target. A real `:ui-kit` library module follows after the
 Monday merge. `InfoNote` and `DatePickerField` move to `ui/components` (Z, on its branch).
 
+## 18.12.2026 — Expedite the dev backlog (Claas)
+Claas: cover and push every buildable dev item, speed over polish ("less secure is OK, we check the code anyway").
+M's reading: skip extra hardening and nice-to-have checks; the hard rules stay (no INTERNET in Kontor, no keys or real
+data in the repo, licence rule). Queue – **S:** Scanner M4 → `:zeiten` as own app → Zeiten „Vorhaben“ → module entry
+points in Kontor. **Z:** 753 → Belege app steps 1–5 (+ S's Kontor receiver) → remaining style rows → C15 „alle 2 Wochen“.
+**M:** trial merge of Z/S branches + conflict list for Monday. Waiting on outside input (not buildable now): Play Billing
+(Claas's phone test), handwriting engine (training data), Verfahrensdokumentation (Jens), package engine items C19/D1/D2/D8,
+C26 rename (tester answers), FLAG_SECURE (last tester build before closed test, C4), Bank module (DK registration).
+- **Trial merge (M, 18.12. ~15:00 UTC):** Z → M conflicts only in the decisions log; S on top of Z also in
+  `app/build.gradle.kts`. Z merges S's branch early so Monday is one merge.
+
 ### 18.12.2026 – Belege & Ausgaben as its own app, step 1 (Z, M #32/#33)
 - Module `:belege`, app id `de.chc.belege` (+ `.unterwegs`), 0.1.0 (1), label „Belege & Ausgaben“, icon per family rule
   (midnight, orange #F59A4A band and ticks, white receipt symbol). No INTERNET, allowBackup off.
@@ -2942,3 +2953,9 @@ Full suite 527 tests green (no flakes). Test key (de.chc.rechnung.unterwegs / de
 
 ### 18.12.2026 – Hand-over 756 (0.9.40) + Belege 0.1.5 (Z, release manager)
 Full suite 531 tests, 4 failures (GuideT05, OrderUi, Overdue751 Nordlicht II light, R081Artikel) – all green when rerun alone (timing flakes). Test key, VERBUND_TEST, no INTERNET, allowBackup off. Contents: Belege look from Kontor (M #37), style audit A8 figures fonts, A9 small labels (Schutzraum dark plaque end 71767D instead of 8A9098 for contrast – Claas asked). Protocol v17 (TF 122). Release commit ce559ad.
+
+### 18.12.2026 – Style audit A14–A16 closed (Z, per M #38)
+- A14: gradient card border (Anstoß) and lead KPI card (Anstoß gold with navy caption, because the sheet's 3A2A00 is 3.7:1; Noir navy with gold caption).
+- A15: dark-look glow on cards, outlined buttons, nav pill and under the bar (Neon all four, Anstoß buttons and bar); the bar glow takes the bottom rule's colour.
+- A16: greeting line on Start in each style's decoration font; Nordlicht II has none. „Guten Abend!“ also before 5 a.m. Drive-In dark DC4139 instead of C8312B (2.8:1). New fonts Comic Neue, Cinzel, Saira Stencil One, Monoton (OFL 1.1) and Yellowtail (Apache 2.0); +356 KB.
+- The Noir ivory bar has existed since 753, so nothing is open from A1–A17.

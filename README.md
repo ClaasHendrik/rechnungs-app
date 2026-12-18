@@ -7,6 +7,18 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.41 (18.12.2026, Build 757) — Stile näher an ihren Vorlagen
+
+- **Begrüßung auf der Startseite:** „Guten Morgen!“, „Guten Tag!“ oder „Guten Abend!“ über dem Firmennamen, in der
+  Zierschrift des Stils (z. B. Schreibschrift in Drive-In, Leuchtschrift in Neon Nights). Nordlicht II bleibt ohne.
+  „Besonders gut lesbar“ zeigt die Begrüßung in der normalen Schrift.
+- **Anstoß:** Karten mit Rahmen im Farbverlauf Cyan → Pink, die erste Kennzahl als goldene „Spielerkarte“, Seitentitel
+  in Gold. **Nordlicht Noir:** erste Kennzahl auf einer dunkelblauen Karte mit goldener Beschriftung.
+- **Leuchten im Dunkeln:** In Neon Nights leuchten auch Karten, Rahmen-Schaltflächen, die aktive Navigation und die
+  Linie unter der Titelleiste; in Anstoß Rahmen-Schaltflächen und Titelleiste.
+- Fünf neue Schriften (Comic Neue, Cinzel, Saira Stencil One, Monoton, Yellowtail) sind unter „Open-Source-Lizenzen“
+  aufgeführt.
+
 ## Neu in 0.9.40 (18.12.2026, Build 756) — Schriften für Beträge und Beschriftungen
 
 - **Beträge und Kennzahlen** erscheinen in den Zusatz-Stilen in der Zahlenschrift ihrer Stil-Vorlage (Drive-In,

@@ -49,7 +49,7 @@ protocol per style.
 ### Nordlicht Noir
 | Element | Status | Note |
 |---|---|---|
-| Top bar | gap | sheet light: ivory bar (F7F4EC) with gold title 7A5C10 + double rule; app: black bar in light too → follow sheet |
+| Top bar | gap | sheet light: ivory bar (F7F4EC) with gold title 7A5C10 + double rule; app: black bar in light too → follow sheet. **Done in 753** (ivory bar, gold title, double rule) |
 | Title | gap | A6 CAPS + spacing (Cormorant SC instead of Cinzel – **changed by Claas**, accepted 17.12.) |
 | Card | gap | sheet: **navy** card (0B1D33) with light text in both looks + outer ring; app: white / 15171B with ring → navy cards need contrast check of every text on them (**ask** if a pair fails) |
 | Main button | gap | A4 gold gradient, CAPS, ring |
@@ -153,7 +153,7 @@ sample walk – one shot differed only by scroll position):
 - 756: **A8 done** – `figuresFont` (Drive-In Roboto Mono, Schutzraum / Werk 17 Share Tech Mono, Anstoß Teko from 22 sp, Klare Linie Nunito ExtraBold) via `figures(style)` on Start-page figures, invoice list, Offene Posten, customer history, Belege list. Fonts OFL, one static weight each (≈ 440 KB), licences in the app. **A17 done** – checked: chips, buttons, headings, body and the new figures all switch to Atkinson.
 - 756: **A9 done** – `SmallLabel` (label font, CAPS, letter spacing, colour per look; Schutzraum steel plaque) on the Start-page figure captions and the form captions („Preise als“, „Preis eingeben als“, „Zahlungsart“, „Werttyp“). Hints and warnings stay normal text. All sheet colours pass 4.5:1 except Schutzraum's dark plaque end 8A9098 (white 3.2:1) → 71767D (4.6:1), the nearest grey that passes. Noir and Anstoß keep onSurfaceVariant for the caption colour (sheet colours are meant for their navy/gold KPI cards, which the app does not have).
 - 757: **A6/A7 done** – Anstoß gold gradient letters (FFF4C2 → F3B61F → B07A0A): top-bar title in light and dark (the bar is navy in both), headings (≥ 20 sp, heading font) in **dark only** – on the light page the gold reaches 1.0–3.4:1, so light headings stay plain navy. Contrast test checks every stop (large text, 3:1). Drawn with a text brush; semantics and spelling unchanged. CAPS for headings (Werk 17, Anstoß) were already in 753. **A10** was already done in 753 (outlined CAPS badges).
-- Still open: Noir ivory bar.
+- Nothing open from A1–A17 (18.12., Z).
 
 ## C. Order of work (751)
 

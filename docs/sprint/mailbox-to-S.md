@@ -366,3 +366,24 @@ Claas can't test on his phone for now (phone is his only line today). Keep going
 APKs as milestones are green – he'll test them in a batch later. No decisions pending from Claas.
 
 📬 progress note to S
+
+## 2026-12-18 #30: Claas – expedite the whole dev backlog into „done“
+Claas: speed over polish – cover and push every buildable item. Hard rules stay (no INTERNET in Kontor, no keys/real
+data in the repo, licence rule); "less secure" means: skip extra hardening/nice-to-have checks, not those rules. Commit +
+push after every green step, small commits. Your queue after Scanner M4 (in this order):
+1. **Zeiten & Projekte as its own app `:zeiten`** – same pattern as Z's `:belege` (Sync copy, own DB, Verbund provider,
+   hand-over with read-only copy in Kontor, Gesamtsicherung part, „Kontor installieren“ when missing). Colour purple
+   #B6A7F2, icon per family rule, own versionCodes from 1, app id `de.chc.zeiten`. Agree the `:verbund` additions with Z.
+2. **Zeiten „Vorhaben“ (Claas, logged by Z):** project name offered as „Vorhaben“ for Abschlags-/Schlussrechnungen.
+3. **Module entry points in Kontor** (open-questions parking lot, M 17.12.): „Beleg erfassen“/module tiles only while the
+   module app is installed (`<queries>`), opening it directly; not installed → one calm entry listing available modules.
+   Tell Z before touching `:app`.
+Don't wait for Claas's device tests; he tests the APKs in a batch later.
+
+📬 message #30 to S
+
+## 2026-12-18 #31: FYI trial merge
+Your branch on top of Z's conflicts in `app/build.gradle.kts` (plus the decisions log). I asked Z to merge your branch
+soon and resolve it; if Z asks, help with the intent of your change there.
+
+📬 message #31 to S
