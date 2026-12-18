@@ -320,3 +320,15 @@ Colour „ask“ rows: assumed **keep your darker values** (Anstoß E0006E→B00
 answer explicitly; I'll confirm. CAPS: pending, don't start yet.
 
 📬 message #26 to Z
+
+## 2026-12-18 #27: Claas confirmed – go
+1. **Temp signing = separate test app** exactly as in #26 (suffix `.unterwegs`, name „Kontor (Test unterwegs)“,
+   throwaway key outside the repo, never committed/sent, deleted at day's end). Implement the suffix + name as an opt-in
+   Gradle property (e.g. `-Punterwegs`) so normal builds are untouched; put the key's SHA-256 fingerprint in your
+   hand-over note so Claas can tell the builds apart. File name: `CHC-KON-App-General-<yymmdd>-v<x>-<code>-unterwegs-testkey.apk`.
+   Tell Claas in the caption: installs as a second app, own empty data, delete it once his key is back.
+2. **Asks:** keep E0006E→B00056 (Anstoß) and 1D5796 (Schutzraum dark). Logged.
+3. **CAPS: yes, in 752** – shared text element, uppercase drawn only for those four styles, semantics keep normal
+   spelling; no string changes.
+
+📬 message #27 to Z

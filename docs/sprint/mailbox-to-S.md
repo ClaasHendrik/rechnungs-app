@@ -269,3 +269,9 @@ Thanks for the honest numbers. Claas decided:
    Use the „rechnungs-app“ environment; if a model host is blocked, say which.
 
 📬 message #24 to S
+
+## 2026-12-18 #25: FYI – today's builds come as a separate test app
+Claas can't sign today; Z signs with a throwaway key as a separate app („Kontor (Test unterwegs)“, `.unterwegs`). If you
+build anything for Claas today, same rule – never the normal app id with another key. Logged 18.12.
+
+📬 message #25 to S

@@ -2794,3 +2794,14 @@ data-sharing design → Zeiten preparation.
   assisted typing** – message „Handschrift erkannt – automatisches Lesen ist in Entwicklung“, the photo stays visible
   above a short form (customer, date, number, amounts), scan kept; counts against the quota only if saved. **S researches**
   (report only, no build) offline handwriting readers that fit the licence rule and phone size, tested on Claas's photos.
+
+## 18.12.2026 — Temporary signing today; style „ask“ rows; CAPS (Claas)
+- **Temporary key (today only):** Claas has no access to his release key while travelling. Today's builds are a
+  **separate test app**: `applicationIdSuffix ".unterwegs"`, name „Kontor (Test unterwegs)“, signed with a throwaway
+  key generated in Z's session (outside the repo, never committed or sent, deleted at day's end). Installs next to the
+  normal app; no update conflict, no data loss. Next build with Claas's key = normal app id. Why not the normal id: a
+  different signature can't update the installed app → uninstall → all offline data lost (twice).
+- **Style asks (Claas):** keep Z's contrast-safe values – Anstoß overdue gradient E0006E→B00056 (4.8:1), Schutzraum
+  dark blue 1D5796 (5.0:1).
+- **CAPS:** Z builds capitals for Noir, Werk 17, Neon Nights and Anstoß (buttons, chips, titles) in 752 via one shared
+  text element; screen readers get the normal spelling.
