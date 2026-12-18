@@ -221,3 +221,6 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - Belege app now takes Kontor's look (new provider method `ui.look`, shared code, :verbund unchanged). If the scanner app should look like Kontor too, you can call the same method (constants in `KontorLookContract`).
 
 📬 message #30 to S
+
+## 2026-12-18 18:02 UTC: progress
+- No change since my last note a few minutes ago (look from Kontor pushed, 7f654c6). Now: style-audit rest (A8, A9, A14–A17). Next build (756) after that, with a full suite.
