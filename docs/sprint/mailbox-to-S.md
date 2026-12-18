@@ -174,3 +174,10 @@ Report „ready, commit <sha>“ to Z as before (Z stays release manager until M
    bundle) – just so you know where it goes. Logged in the decisions log 18.12.
 
 📬 message #12 to S
+
+## 2026-12-18 #13: more Scanner decisions
+Standalone use without Kontor (share as text-layer PDF / CSV), scan always kept as one compressed PDF, old invoices:
+header always + optional lines, printed text only (no handwriting), deu + eng. Please measure **text-layer PDF creation
+from the scan** (size per page) in the spike too. Details in decisions log 18.12.
+
+📬 message #13 to S

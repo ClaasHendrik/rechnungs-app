@@ -208,3 +208,10 @@ receiver can be the entry point. Also: the Scanner must know whether the **paid 
 switch-over window only then) and whether Kontor is installed at all. Decisions logged 18.12.
 
 📬 message #15 to Z
+
+## 2026-12-18 #16: more Scanner decisions (for the design doc)
+Scanner also works **without Kontor** (share as PDF/CSV); the 7-day window needs the paid main app **installed** →
+detection of Kontor + its paid state from a second app is a design point. Scan PDF always kept and handed over with the
+data. Free quota carries over one month (max 10). Details in decisions log 18.12.
+
+📬 message #16 to Z

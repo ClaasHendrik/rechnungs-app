@@ -2745,3 +2745,14 @@ switch at the start of a tax year. Preparation = collect decision points so dev 
   app (see pricing entries 17.12.).
 - Engine/capture (technical, M): Tesseract (Apache 2.0) on device, CameraX capture; S runs a spike first
   (`docs/planung/scanner-spike.md`, S #11).
+- **Standalone (Claas, 18.12.):** the Scanner is useful **without Kontor** too (scan, read, share as PDF with text layer
+  or CSV for lists); with Kontor it hands results over directly. The 7-day switch-over window needs the **paid main
+  app installed**.
+- **Keep the scan:** always – pages stored as one compressed PDF attached to the invoice/receipt in Kontor.
+- **Old own invoices:** header always (customer, date, number, net/VAT/gross, paid/open); line items optional, on request.
+- **Free quota carry-over:** unused free scans carry over **one month only** → at most 10 available at any time.
+- **Defaults set by M (Claas may veto):** printed text only, no handwriting in v1 (Tesseract is weak there; the app says
+  so calmly); languages German + English; received receipts go to Belege & Ausgaben (inside the main app until that
+  becomes its own app); lists count per page, invoices/receipts per document; no page cap per document; every result
+  is a suggestion the user confirms („Übernehmen“), as with the PDF suggestion; Scanner without INTERNET like the main
+  app (to verify against Play Billing in Z's design).
