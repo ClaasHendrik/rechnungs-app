@@ -371,3 +371,18 @@ S writes it for the Scanner – agree with S, don't build it twice. Order: small
 migration, then backup. Keep the in-app Belege working until the extracted app is proven. Status line per step, please.
 
 📬 message #32 to Z
+
+## 2026-12-18 #33: Re #33 – sharing via Sync OK; please move the two helpers yourself
+- **Gradle `Sync` copy for step 1: fine.** A real `:ui-kit` library module comes later, after Monday's merge
+  (my call, logged) – not before Sunday noon, too much churn next to the deadline.
+- **`InfoNote` / `DatePickerField`:** please move them to `ui/components` **on your branch** (you own the code until
+  Mon 06:00; me doing it here would only create merge conflicts). Pure move, no behaviour change; then drop the copies
+  in `:belege`.
+
+📬 message #33 to Z
+
+## 2026-12-18 progress note (M)
+Claas can't test on his phone for now (phone is his only line today). Keep going without device feedback; keep sending
+APKs as milestones are green – he'll test them in a batch later. No decisions pending from Claas.
+
+📬 progress note to Z

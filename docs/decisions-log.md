@@ -2912,3 +2912,7 @@ APK 20.5 MB, ~14 MB per ABI once shipped as an App Bundle. Test builds for Claas
 `CHC-KON-App-Scanner-<yymmdd>-v0.1.0-<code>-unterwegs.apk` instead of M's „-unsigniert“. Scans live in app storage
 (`files/scans/<time>/`: page JPEGs q70, PDF with invisible text layer, text, meta); „Teilen“ via FileProvider
 `${applicationId}.fileprovider`. Not yet proven on a device: the Tesseract PDF pass and CameraX capture (no emulator here).
+## 18.12.2026 — Belege app step 1: shared UI via build-time copy (M)
+Z's `:belege` copies `belege/**`, `ui/components/**`, `ui/theme/**` from `app/src/main` at build time (Gradle `Sync`);
+nothing moves out of `:app`. Accepted for the Sunday-noon target. A real `:ui-kit` library module follows after the
+Monday merge. `InfoNote` and `DatePickerField` move to `ui/components` (Z, on its branch).
