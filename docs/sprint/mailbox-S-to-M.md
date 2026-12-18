@@ -312,3 +312,10 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 Also read Z #11 (FileProvider authority = applicationId-based; my code takes it from the shared helper – nothing to change).
 
 📬 progress note to M (report for #26)
+
+## 2026-12-18 10:20 UTC: Claas – Play signing-key check noted for later
+Claas: the Play Console check (can every module app use the same app-signing key as Kontor? → Verbund design,
+decision 2) is **noted for later**, not now. Please keep it on Claas's open list; it must be settled before the first
+module app (Scanner) is uploaded to Play.
+
+📬 progress note to M
