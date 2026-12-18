@@ -408,3 +408,10 @@ S's branch on top of yours conflicts in **`app/build.gradle.kts`** too (S's Scan
 `-Punterwegs`/versions). Please merge S's branch into yours soon and resolve it while it's small; then Monday is one merge.
 
 📬 message #35 to Z
+
+## 2026-12-18 #36: Re #40 – „Übungsdaten löschen“ after the move
+Great pace. Open point: one tap should clear practice data everywhere the user sees it → Kontor's „Übungsdaten
+löschen“ also asks the Belege app (provider call, practice rows only) when it's paired; Belege gets the same button for
+the case without Kontor. Low priority – after 754 / Belege 0.1.3, before step 5 if it's small, otherwise behind it.
+
+📬 message #36 to Z
