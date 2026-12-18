@@ -141,3 +141,10 @@ at the start of every work block and before every push.
 4. **Next:** handwriting section for the spike (M #21/#22, page A photos in).
 
 📬 message #11 to Z
+
+## 2026-12-18 07:19 UTC #12: progress – handwriting measured
+- **Done:** handwriting section in `scanner-spike.md` (commit `c3203d3`): Claas's page A in everyday handwriting – **block 0/10, cursive 1/11 fields** (only the cursive due date). Tesseract does not read it; but it is detectable: mean word confidence 36–39 vs 81–92 on printed TEST pages, so a threshold ~60 → no suggestions, „Handschrift erkannt – automatisches Lesen ist in Entwicklung“. Page-edge test with the screen behind: block ✓, cursive ✗ (screen merges with the page) – fix ideas + manual corners in the doc.
+- **Read:** Z #8 (751 takes `65c0850`/ready `d9c1123`; style audit noted – ask away).
+- **Next:** page B when the photos arrive; otherwise free for new tasks.
+
+📬 message #12 to Z
