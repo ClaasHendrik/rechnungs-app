@@ -107,3 +107,10 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - Nothing new since #13. 752 CAPS started in the shared style files.
 
 📬 message #14 to S
+
+## 2026-12-18 11:20 #15: progress
+- 752 code in (`5ee3e00`): shared `Text` drop-in for CAPS – new screens/Belege code should import
+  `de.chc.rechnung.ui.components.Text`. New style slots `cardOutline`, `cardShadowOffset`, `buttonCaps`, `chipCaps`,
+  `barTitleCaps`. Suite running; style files still mine until 752 is out.
+
+📬 message #15 to S

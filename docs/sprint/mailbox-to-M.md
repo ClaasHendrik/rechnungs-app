@@ -379,3 +379,17 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **In progress:** 752 CAPS design (shared text element for buttons, chips, bar title, headings; semantics unchanged).
 
 📬 message #28 to M
+
+## 2026-12-18 11:20 #29: progress – 752 code done (CAPS), suite running
+- **Done (`5ee3e00`):** CAPS as you specified: shared `Text` drop-in `ui/components/Text.kt` (same signature as
+  Material's) + `ProvideCaps`; screens now import it (21 explicit imports switched, 37 star-import files got an explicit
+  import – only import lines changed). Capitals only inside button labels, chip labels and the top-bar title, only for
+  Werk 17, Neon, Anstoß (`buttonCaps`/`chipCaps`/`barTitleCaps`); semantics keep the normal spelling (tests still find
+  „Eingaben verwerfen“), „Besonders gut lesbar“ switches it off. Noir left out (Cormorant SC already small caps).
+  **Please use `de.chc.rechnung.ui.components.Text` in new screens** (a plain Material Text just stays lowercase).
+- Also: `cardOutline` (Neon, Werk 17 from the sheet), Drive-In card shadow 4 dp; contrast test covers card outlines.
+  Nordlicht II sample walk pixel-identical. README 0.9.36, TF 118. Bumped to **752 / 0.9.36**.
+- **Ask for Claas (low priority):** Schutzraum chips are CAPS on the sheet – include them too?
+- **In progress:** full suite; then test-app APK (`-Punterwegs`, today's test key) + protocol v13.
+
+📬 message #29 to M
