@@ -3,6 +3,7 @@ import de.chc.rechnung.ui.components.Card
 import de.chc.rechnung.ui.components.OutlinedButton
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.bleed
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -76,6 +77,11 @@ fun HomeScreen(
     var refresh by remember { mutableIntStateOf(0) }
     LaunchedEffect(invoices, refresh) { summary = HomeSummary.compute(app) }
     var showPaymentPicker by remember { mutableStateOf(false) }
+    // 758 (module entry points): once receipts live in the installed Belege app, „Beleg erfassen“ opens it – also when
+    // Kontor's own Belege area is switched off.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val belegeMoved by remember { de.chc.rechnung.verbund.BelegeMoved.flow(context) }.collectAsState()
+    val belegeApp = remember(belegeMoved) { (belegeMoved ?: 0L) != 0L && de.chc.rechnung.verbund.ModuleApps.installed(context, de.chc.rechnung.verbund.ModuleApps.BELEGE) != null }
 
     Scaffold(topBar = { TopAppBar(title = { Text("Start") }) }) { padding -> // 743: "Start" (menu B)
         val s = summary
@@ -85,6 +91,7 @@ fun HomeScreen(
         ) {
             // 1 · Header
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                de.chc.rechnung.ui.components.Greeting()
                 Text(settings.businessName.ifBlank { "Ihr Betrieb" }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(
                     LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d. MMMM yyyy", Locale.GERMANY)) +
@@ -109,7 +116,7 @@ fun HomeScreen(
                 de.chc.rechnung.ui.components.EqualRow {
                     QuickAction("Neuer Auftrag", Icons.Filled.LocalShipping, modifier = Modifier.weight(1f), onClick = onNewOrder)
                     // 745: „Belege & Ausgaben“ is a switchable module; when off, the cell stays empty so the grid keeps its size.
-                    if (de.chc.rechnung.Modules.belege) QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, modifier = Modifier.weight(1f), onClick = onNewExpense)
+                    if (de.chc.rechnung.Modules.belege || belegeApp) QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, modifier = Modifier.weight(1f), onClick = onNewExpense)
                     else Spacer(Modifier.weight(1f))
                 }
             }
@@ -148,7 +155,7 @@ fun HomeScreen(
                 // 4 · This year
                 Text("Dieses Jahr", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Row(Modifier.bleed(de.chc.rechnung.ui.components.Gap.cardBleed).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Figure("Umsatz ${LocalDate.now().year} bisher", eurHome.format(s.revenueThisYear), "alle abgeschlossenen Rechnungen, bezahlt oder nicht", Modifier.weight(1f))
+                    Figure("Umsatz ${LocalDate.now().year} bisher", eurHome.format(s.revenueThisYear), "alle abgeschlossenen Rechnungen, bezahlt oder nicht", Modifier.weight(1f), lead = true)
                     Figure("Offen", eurHome.format(s.openAmount), "${s.openInvoices.size} Rechnung(en) noch nicht bezahlt", Modifier.weight(1f))
                 }
                 if (settings.isKleinunternehmer) {
@@ -235,12 +242,32 @@ private fun TodoGroup(title: String, items: List<HomeSummary.Item>, highlight: B
 }
 
 @Composable
-private fun Figure(label: String, value: String, note: String, modifier: Modifier = Modifier) {
-    Card(modifier.fillMaxHeight()) {
+private fun Figure(label: String, value: String, note: String, modifier: Modifier = Modifier, lead: Boolean = false) {
+    // 757 (A14): the lead figure as the style's „player card“ (Anstoß gold); otherwise a normal card.
+    val x = de.chc.rechnung.ui.theme.LocalLookExtras.current
+    val legible = MaterialTheme.typography.bodyLarge.fontFamily == de.chc.rechnung.ui.theme.Hyperlegible
+    if (lead && x.kpiBrush != null && x.kpiContent != null && !legible) {
+        val sh = de.chc.rechnung.ui.theme.LocalStyleSpec.current.cardShape ?: androidx.compose.material3.CardDefaults.shape
+        androidx.compose.runtime.CompositionLocalProvider(
+            de.chc.rechnung.ui.theme.LocalLookExtras provides x.copy(labelColor = x.kpiLabel ?: x.kpiContent, labelPlaque = null)
+        ) {
+            Card(modifier.fillMaxHeight().background(x.kpiBrush, sh), shape = sh,
+                colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = x.kpiContent)) {
+                FigureContent(label, value, note, x.kpiContent)
+            }
+        }
+        return
+    }
+    Card(modifier.fillMaxHeight()) { FigureContent(label, value, note, MaterialTheme.colorScheme.onSurfaceVariant) }
+}
+
+@Composable
+private fun FigureContent(label: String, value: String, note: String, noteColor: androidx.compose.ui.graphics.Color) {
+    run {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            de.chc.rechnung.ui.components.SmallLabel(label)
+            Text(value, style = de.chc.rechnung.ui.theme.figures(MaterialTheme.typography.headlineSmall), fontWeight = FontWeight.Bold)
+            Text(note, style = MaterialTheme.typography.bodySmall, color = noteColor)
         }
     }
 }

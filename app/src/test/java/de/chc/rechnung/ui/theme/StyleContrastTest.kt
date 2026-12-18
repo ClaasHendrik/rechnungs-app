@@ -23,7 +23,7 @@ class StyleContrastTest {
     }
 
     /** Pairs (name, foreground, background, minimum ratio) for one look. */
-    private fun pairs(look: StyleLook): List<Pair<String, Triple<Color, Color, Double>>> {
+    private fun pairs(look: StyleLook, greetingSp: Float = 0f): List<Pair<String, Triple<Color, Color, Double>>> {
         val c = look.colors
         val p = look.palette
         val text = 4.5
@@ -66,6 +66,20 @@ class StyleContrastTest {
         face("onErrorContainer", c.onErrorContainer, x.overdueBrush, text, emptyList())
         // 753: the top-bar title on the bar (every stop of a gradient bar).
         face("barTitle", x.barTitle, x.barBrush, text, emptyList())
+        // 756 (A9): small captions on the page and on cards, or on their own plaque.
+        if (x.labelPlaque != null) face("labelColor", x.labelColor ?: c.onSurfaceVariant, x.labelPlaque, text, emptyList())
+        else x.labelColor?.let { lc -> (bgs + ("background" to c.background)).forEach { (bn, bg) -> out += "labelColor/$bn" to Triple(lc, bg, text) } }
+        // 757 (A6/A7): gradient letters – headings and the bar title are large bold text (≥ 22 sp), WCAG 1.4.3 large text 3:1;
+        // every gradient stop is checked against every bar stop (pessimistic: the title's bottom never meets the bar's top).
+        x.headingBrush?.let { b -> stops(b).forEachIndexed { i, st -> out += "headingBrush$i/background" to Triple(st, c.background, 3.0) } }
+        x.barTitleBrush?.let { b -> val bar = x.barBrush?.let(::stops) ?: listOf(c.surface)
+            stops(b).forEachIndexed { i, st -> bar.forEachIndexed { j, bg -> out += "barTitleBrush$i/bar$j" to Triple(st, bg, 3.0) } } }
+        // 757 (A14): gradient card border (non-text) on the page; the gold lead card's text and caption on every stop.
+        x.cardBorderBrush?.let { b -> stops(b).forEachIndexed { i, st -> out += "cardBorderBrush$i/background" to Triple(st, c.background, 3.0) } }
+        face("kpiContent", x.kpiContent, x.kpiBrush, text, emptyList())
+        face("kpiLabel", x.kpiLabel, x.kpiBrush, text, emptyList())
+        // 757 (A16): greeting line on the page; ≥ 18.66 sp is large text (the greeting fonts are bold or display faces).
+        x.greetingColor?.let { gc -> out += "greetingColor/background" to Triple(gc, c.background, if (greetingSp >= 18.66f) 3.0 else text) }
         // 752: a card outline of its own is a non-text border on the page.
         x.cardOutline?.let { out += "cardOutline/background" to Triple(it, c.background, 3.0) }
         return out
@@ -86,7 +100,7 @@ class StyleContrastTest {
         val failures = mutableListOf<String>()
         for (style in AppStyles.all) {
             for ((lookName, look) in listOf("hell" to style.light, "dunkel" to style.dark)) {
-                for ((name, t) in pairs(look)) {
+                for ((name, t) in pairs(look, style.spec.greetingSp)) {
                     val r = ratio(t.first, t.second)
                     if (r < t.third) failures += "${style.id} $lookName $name: %.2f < %.1f".format(r, t.third)
                 }

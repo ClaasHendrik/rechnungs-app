@@ -12,12 +12,22 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
-/** 730 (M12): how often a recurring invoice is due. */
-enum class RecurringInterval(val months: Int, val label: String) {
+/**
+ * 730 (M12): how often a recurring invoice is due. 757 (C15, Claas 12.12.2026): „alle 2 Wochen“ – a period of 14 days
+ * from any start day (not tied to the month grid). Stored by name, so no schema change.
+ */
+enum class RecurringInterval(val months: Int, val label: String, val weeks: Int = 0) {
+    BIWEEKLY(0, "alle 2 Wochen", weeks = 2),
     MONTHLY(1, "monatlich"),
     QUARTERLY(3, "vierteljährlich"),
     HALF_YEARLY(6, "halbjährlich"),
-    YEARLY(12, "jährlich")
+    YEARLY(12, "jährlich");
+
+    /** True for the week-based rhythm (start on any day, due on a weekday). */
+    val weekly: Boolean get() = weeks > 0
+
+    /** Start of the period after the one starting on [start]. */
+    fun advance(start: LocalDate): LocalDate = if (weekly) start.plusWeeks(weeks.toLong()) else start.plusMonths(months.toLong())
 }
 
 /**
@@ -30,7 +40,9 @@ enum class DueRule {
     /** Fixed day [RecurringInvoice.dueDay] (1–31; past the month's end = its last day). Day 1 is the default. */
     DAY_OF_MONTH,
     /** The [RecurringInvoice.dueDay]-th (1–4, 5 = last) [RecurringInvoice.dueWeekday] (1 = Monday … 7 = Sunday) of the month. */
-    NTH_WEEKDAY
+    NTH_WEEKDAY,
+    /** 757 (C15): the first [RecurringInvoice.dueWeekday] after the period (e.g. „alle 2 Wochen am Donnerstag“). */
+    WEEKDAY_AFTER
 }
 
 /**

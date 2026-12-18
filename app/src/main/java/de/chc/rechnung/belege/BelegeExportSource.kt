@@ -91,7 +91,17 @@ object BelegeExportSource {
     }
 
     /** Practice data: deletes receipts whose supplier [isTest] says is a practice entry, with their files. */
-    suspend fun deletePracticeReceipts(app: RechnungApp, isTest: (String) -> Boolean) = withContext(Dispatchers.IO) {
-        app.database.expenseDao().getAll().filter { isTest(it.supplier) }.forEach { Belege.deleteExpense(app, it.id, force = true) }
+    suspend fun deletePracticeReceipts(app: RechnungApp, isTest: (String) -> Boolean = ::isPracticeSupplier): Int = withContext(Dispatchers.IO) {
+        val practice = app.database.expenseDao().getAll().filter { isTest(it.supplier) }
+        practice.forEach { Belege.deleteExpense(app, it.id, force = true) }
+        practice.size
     }
+
+    /** Number of practice receipts (for showing „Übungsbelege löschen“ only when there are some). */
+    suspend fun countPracticeReceipts(app: RechnungApp): Int = withContext(Dispatchers.IO) {
+        app.database.expenseDao().getAll().count { isPracticeSupplier(it.supplier) }
+    }
+
+    /** Same rule as Kontor's practice customers: the name starts with „TEST“. */
+    fun isPracticeSupplier(name: String) = name.trim().startsWith("TEST")
 }

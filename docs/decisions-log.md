@@ -2880,6 +2880,12 @@ data-sharing design → Zeiten preparation.
 - **Zeiten „Vorhaben“:** for an Abschlags- or Schlussrechnung of a customer with an active project, the project name is
   offered as the Vorhaben (editable). Z builds it with the Zeiten preparation.
 
+### 18.12.2026 – 753 (0.9.37) handed over as test app (Z)
+- Same as 751/752: separate test app `de.chc.rechnung.unterwegs`, label „Kontor“, signed with the temporary test key
+  (SHA-256 FB:4D:8A:D9:…:B5:B1). Checks: versionCode 753, no INTERNET, allowBackup 0x0, own provider authorities.
+- Suite: first run lost to a hanging test (Guide738 stuck in `waitForText` past its timeout) and the run's time limit.
+  Rerun: 519 tests, 3 failures (Guide744Tablet measure/layout flake, R081Artikel scroll, Round730 timeout), all green
+  alone; Guide738 green. From now on a watchdog stops test JVMs that hang for more than 10 min.
 ## 18.12.2026 — Scanner app v1: build started (Claas: „Start Scanner build“)
 - **S builds** it as a new Gradle application module `:scanner` (own app, own versionCode line from 1, versionName 0.1.0,
   working app id `de.chc.scanner`). Brief: `docs/sprint/mailbox-to-S.md` #28.
@@ -2922,3 +2928,55 @@ points in Kontor. **Z:** 753 → Belege app steps 1–5 (+ S's Kontor receiver) 
 C26 rename (tester answers), FLAG_SECURE (last tester build before closed test, C4), Bank module (DK registration).
 - **Trial merge (M, 18.12. ~15:00 UTC):** Z → M conflicts only in the decisions log; S on top of Z also in
   `app/build.gradle.kts`. Z merges S's branch early so Monday is one merge.
+
+### 18.12.2026 – Belege & Ausgaben as its own app, step 1 (Z, M #32/#33)
+- Module `:belege`, app id `de.chc.belege` (+ `.unterwegs`), 0.1.0 (1), label „Belege & Ausgaben“, icon per family rule
+  (midnight, orange #F59A4A band and ticks, white receipt symbol). No INTERNET, allowBackup off.
+- Code sharing: the Belege code and UI kit are copied from `app/src/main` at build time (Gradle Sync, list in
+  `belege/build.gradle.kts`), no files moved out of `:app` (M #33: real `:ui-kit` after Monday). Host parts replaced by
+  same-named small files (`RechnungApp`, `BelegeHost`, `OpenInvoiceList`/`PaymentBooking` = not available yet).
+- Own database `belege.db` v1 with the six Belege tables, same entities/columns as in Kontor (for the hand-over).
+- `InfoNote` and `DatePickerField` moved from Kontor screen files to `ui/components/FormHelpers.kt` (pure move, M #33).
+- Dependencies are the same ones Kontor already uses (pdfbox-android Apache 2.0, AndroidX); nothing new licence-wise.
+
+### 18.12.2026 – 754 (0.9.38) + Belege & Ausgaben 0.1.3 (4) handed over as test apps (Z)
+- Both `-Punterwegs -PverbundTag=TEST`, signed with the temporary test key (same SHA-256 as 751–753), so the two test
+  apps trust each other (permission `de.chc.kontor.permission.VERBUND_TEST`). No INTERNET, allowBackup 0x0.
+- Suite: 525 tests, 1 failure (StyleNordlichtIILightTablet timeout), green alone. Belege app: 4 tests green.
+- Contents: Belege take-over (step 3), Kontor mirror for export/check/backup (2b/4), S's Kontor-side Scanner receiver,
+  `InfoNote`/`DatePickerField` moved to ui/components. TF 120.
+
+### 18.12.2026 – Übungsdaten after the Belege move (Z, per M #36)
+Kontor's „Übungsdaten löschen“ deletes the practice receipts (supplier „TEST…“) in the paired Belege app too, then in its mirror. The Belege app has its own „Übungsbelege löschen“ (loud confirmation) for use without Kontor. Only TEST-prefixed receipts are ever touched.
+
+### 18.12.2026 – Hand-over 755 (0.9.39) + Belege 0.1.4 (Z, release manager)
+Full suite 527 tests green (no flakes). Test key (de.chc.rechnung.unterwegs / de.chc.belege.unterwegs, VERBUND_TEST), no INTERNET, allowBackup off. Contents: Belege step 5 (bank matching over Kontor), Kleinunternehmer from Kontor, practice receipts cleared in both apps. Protocol v16 (TF 121). Release commit d6791ba.
+
+### 18.12.2026 – Hand-over 756 (0.9.40) + Belege 0.1.5 (Z, release manager)
+Full suite 531 tests, 4 failures (GuideT05, OrderUi, Overdue751 Nordlicht II light, R081Artikel) – all green when rerun alone (timing flakes). Test key, VERBUND_TEST, no INTERNET, allowBackup off. Contents: Belege look from Kontor (M #37), style audit A8 figures fonts, A9 small labels (Schutzraum dark plaque end 71767D instead of 8A9098 for contrast – Claas asked). Protocol v17 (TF 122). Release commit ce559ad.
+
+### 18.12.2026 – Style audit A14–A16 closed (Z, per M #38)
+- A14: gradient card border (Anstoß) and lead KPI card (Anstoß gold with navy caption, because the sheet's 3A2A00 is 3.7:1; Noir navy with gold caption).
+- A15: dark-look glow on cards, outlined buttons, nav pill and under the bar (Neon all four, Anstoß buttons and bar); the bar glow takes the bottom rule's colour.
+- A16: greeting line on Start in each style's decoration font; Nordlicht II has none. „Guten Abend!“ also before 5 a.m. Drive-In dark DC4139 instead of C8312B (2.8:1). New fonts Comic Neue, Cinzel, Saira Stencil One, Monoton (OFL 1.1) and Yellowtail (Apache 2.0); +356 KB.
+- The Noir ivory bar has existed since 753, so nothing is open from A1–A17.
+
+### 18.12.2026 – Hand-over 757 (0.9.41) + Belege 0.1.6 (7) (Z, release manager)
+Full suite 533 tests, 1 failure (StyleSchutzraumDarkPhone: view touched from a background thread), green when rerun alone (timing flake). Test key (SHA-256 fb4d8ad9…b5b1), `-Punterwegs -PverbundTag=TEST`, labels „Kontor“ / „Belege & Ausgaben“, no INTERNET, allowBackup off. Contents: style audit A6/A7, A14, A15, A16 (greeting fonts). Test protocol v18 with TF 123 (TF 122 menu paths corrected).
+### 18.12.2026 – C15 „alle 2 Wochen“ for recurring invoices (Z, per M #34/#38)
+- New rhythm `BIWEEKLY` („alle 2 Wochen“): 14-day periods from any start day (date picker instead of the month stepper; the form shows „Fr, 08.01. bis Do, 21.01., dann immer 14 Tage weiter“).
+- New due rule `WEEKDAY_AFTER`: the first chosen weekday after the period, moved to the next working day (weekend/holiday) – Claas's „alle 2 Wochen am Donnerstag“. For this rhythm the form offers „An einem Wochentag“ (default Thursday) or „Tage nach Rechnung“. „Jeden 2. Donnerstag im Monat“ already existed as NTH_WEEKDAY for monthly plans.
+- Season months still count by the month a period starts in.
+- Enums are stored by name, so **no schema change** (nothing to agree with S about 38+).
+- Switching back to a month rhythm moves the start to the 1st and a weekday rule to „am 1.“.
+
+### 18.12.2026 – Module entry points in Kontor (Z, S #30 point 3 per M #38 while S is silent)
+- Betrieb › Zusatzbereiche gets a calm „Zusatz-Apps“ list: Belege & Ausgaben, Zeiten & Projekte, Scanner. Installed ones (signed like Kontor, via `Verbund.findSibling`) get „Öffnen“; the others say „Nicht installiert“. No store links, no hints on Start.
+- „Beleg erfassen“ on Start also shows when the receipts have moved to an installed Belege app (it opens that app), even if Kontor's own Belege area is switched off.
+- `:verbund` is unchanged (its `<queries>` already list all sibling apps).
+
+### 18.12.2026 – Test key kept (Claas)
+Claas: keep today's temporary test key (SHA-256 fb4d8ad9…b5b1) for the next builds, so they install over 757 without uninstalling. It stays outside the repository and is never sent. It is deleted once Claas has the real key again.
+
+### 18.12.2026 – Schutzraum dark label plate stays darker (Claas)
+Claas: keep the darker grey plate (5A636C → 71767D) for small labels in Schutzraum dark. The sheet's 8A9098 gives only 3.2:1 with white text.

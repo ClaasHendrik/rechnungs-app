@@ -75,7 +75,10 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             RechnungTheme {
-                CompositionLocalProvider(LocalShortcuts provides shortcuts) {
+                // Belege moved to the separate app (Z, design §8): Kontor's Belege screens turn read-only with a pointer.
+                val belegeMovedAt by de.chc.rechnung.verbund.BelegeMoved.flow(this@MainActivity).collectAsState()
+                val belegeNotice: (@Composable () -> Unit)? = if ((belegeMovedAt ?: 0L) > 0L) { { de.chc.rechnung.verbund.BelegeMoved.Notice() } } else null
+                CompositionLocalProvider(LocalShortcuts provides shortcuts, de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice provides belegeNotice) {
                     LegalGate { RechnungAppRoot() }
                     CrashReportDialog()
                 }
@@ -287,7 +290,8 @@ internal fun RechnungAppRoot() {
                     onOpenBackup = { inTab(B, Screen.Backup.route) },
                     onSetUpBackup = { inTab(B, Screen.BackupWizard.route) },
                     onOpenCustomer = { id -> inTab(Screen.Customers, Screen.CustomerEditor.withId(id)) },
-                    onNewExpense = { inTab(G, Screen.Belege.route, Screen.Expense.withId(0L)) },
+                    // After the move (Z, design §8) new receipts are entered in the Belege app.
+                    onNewExpense = { if (!de.chc.rechnung.verbund.BelegeMoved.openBelegeApp(navController.context)) inTab(G, Screen.Belege.route, Screen.Expense.withId(0L)) },
                     onOpenBelege = { inTab(G, Screen.Belege.route) },
                     onNewTimeEntry = { inTab(V, Screen.Zeiten.route, Screen.ZeitenEntry.withId(0L)) },
                     onOpenZeiten = { inTab(V, Screen.Zeiten.route) },
@@ -334,7 +338,7 @@ internal fun RechnungAppRoot() {
                             de.chc.rechnung.ui.screens.AreaEntry("Branchenpaket", "Texte, Warengruppen, typische Artikel und Einstellungen für Ihre Branche", Icons.Filled.Category) { go(Screen.Pakete.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Nummernformate", "Aufbau der Rechnungs-, Angebots- und Lieferscheinnummern", Icons.Filled.Tag) { go(Screen.NumberFormats.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Darstellung", "Startseite, hell oder dunkel, Schrift", Icons.Filled.Palette) { go(Screen.SettingsDisplay.route) },
-                            de.chc.rechnung.ui.screens.AreaEntry("Zusatzbereiche", "Bereiche wie Belege & Ausgaben ein- oder ausschalten", Icons.Filled.Extension) { go(Screen.Zusatzbereiche.route) }
+                            de.chc.rechnung.ui.screens.AreaEntry("Zusatzbereiche", "Bereiche ein- oder ausschalten, Zusatz-Apps wie Belege & Ausgaben", Icons.Filled.Extension) { go(Screen.Zusatzbereiche.route) }
                         )),
                         de.chc.rechnung.ui.screens.AreaSection("Was ich verkaufe", listOf(
                             de.chc.rechnung.ui.screens.AreaEntry("Artikel & Leistungen", "Was Sie verkaufen, mit Preisen und Einheiten", Icons.Filled.Inventory2) { go(Screen.Products.route) },

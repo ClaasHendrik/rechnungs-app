@@ -45,6 +45,21 @@ data class StyleSpec(
     val buttonLetterSpacing: TextUnit = TextUnit.Unspecified,
     /** Size factor for [buttonFont], e.g. small capitals that read smaller than the body font. */
     val buttonFontScale: Float = 1f,
+    /**
+     * 756 (A8): amounts and key figures in their own font (see [de.chc.rechnung.ui.theme.figures]); null = body font.
+     * Only from [figuresMinSp] up (Anstoß: Teko is too narrow for small amounts). „Besonders gut lesbar“ wins.
+     */
+    val figuresFont: FontFamily? = null,
+    /** 756 (A9): small captions ([de.chc.rechnung.ui.components.SmallLabel]) – own font, capitals, letter spacing. */
+    val labelFont: FontFamily? = null,
+    val labelCaps: Boolean = false,
+    val labelLetterSpacing: TextUnit = TextUnit.Unspecified,
+    val figuresMinSp: Float = 0f,
+    /** 757 (A16): the greeting line on Start („Guten Morgen!“) in the style's decoration font; null = no greeting line. */
+    val greetingFont: FontFamily? = null,
+    val greetingSp: Float = 20f,
+    val greetingCaps: Boolean = false,
+    val greetingLetterSpacing: TextUnit = TextUnit.Unspecified,
     /** Body, label and small-title text; null = DM Sans. „Besonders gut lesbar“ always wins (Atkinson). */
     val bodyFont: FontFamily? = null,
     /** Overdue / negative highlights filled in errorContainer (cards, „Überfällig“ badges) instead of a tint. */
@@ -67,12 +82,36 @@ data class StyleSpec(
 
 /** Look-dependent parts (light / dark). Null = as before. */
 data class LookExtras(
+    /**
+     * 757 (A6/A7): gradient over the letters of headings (style heading font) and of the top-bar title, e.g. Anstoß gold.
+     * Drawn over the glyphs only (SrcAtop), so text and semantics are unchanged. Checked stop by stop in the contrast test:
+     * headings against the background and the title against the bar, both large bold text (3:1, WCAG 1.4.3).
+     */
+    val headingBrush: Brush? = null,
+    /** 757 (A14): card border as a gradient (Anstoß cyan → pink), drawn at [StyleSpec.outline]; non-text, 3:1 on the page. */
+    val cardBorderBrush: Brush? = null,
+    /** 757 (A14): the first key figure on the Start page as a „player card“ (Anstoß gold) with its own text and caption colour. */
+    val kpiBrush: Brush? = null,
+    val kpiContent: Color? = null,
+    val kpiLabel: Color? = null,
+    val barTitleBrush: Brush? = null,
+    /** 756 (A9): colour of small captions; null = onSurfaceVariant. With [labelPlaque] the text sits on that plate. */
+    val labelColor: Color? = null,
+    val labelPlaque: Brush? = null,
+    /** 757 (A16): greeting colour and the optional glow around its letters (Neon). */
+    val greetingColor: Color? = null,
+    val greetingGlow: Color? = null,
     /** Colour of the ink outline ([StyleSpec.outline]). */
     val outlineColor: Color? = null,
     /** Colour of the hard shadow ([StyleSpec.shadowOffset]). */
     val shadowColor: Color? = null,
     /** Soft coloured glow around the main action / FAB / active chip (dark looks only, by the style guides). */
     val glow: Color? = null,
+    /** 757 (A15): where else [glow] shows – cards, outlined buttons, the active nav pill, under the top bar. */
+    val glowCards: Boolean = false,
+    val glowOutlined: Boolean = false,
+    val glowNav: Boolean = false,
+    val glowBar: Boolean = false,
     /** Border of outlined buttons when it differs from [outlineColor] (e.g. Noir's gold). */
     val buttonBorder: Color? = null,
     /** Top bar: background (colour or gradient) and title/icon colour. */

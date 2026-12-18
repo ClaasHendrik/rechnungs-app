@@ -202,7 +202,7 @@ private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechn
         },
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {
-                Text(totals?.grossTotal?.let { eurFmt.format(it) } ?: "…")
+                Text(totals?.grossTotal?.let { eurFmt.format(it) } ?: "…", style = de.chc.rechnung.ui.theme.figures(androidx.compose.material3.LocalTextStyle.current))
                 if (invoice.isImported) de.chc.rechnung.ui.components.StatusLabel("Importiert", de.chc.rechnung.ui.components.StatusKind.NEUTRAL)
                 else if (invoice.isStornoInvoice) de.chc.rechnung.ui.components.StatusLabel("Storno", de.chc.rechnung.ui.components.StatusKind.DANGER)
                 else StatusChip(invoice.status)

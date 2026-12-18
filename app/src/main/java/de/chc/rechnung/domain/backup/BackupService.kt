@@ -60,6 +60,9 @@ object BackupService {
     // ------------------------------------------------------------- collect
 
     suspend fun collect(app: RechnungApp): BackupContents = withContext(Dispatchers.IO) {
+        // „Gesamtsicherung“ (design §5): after the move, Kontor's Belege mirror is refreshed first, so the backup holds
+        // the current receipts of the Belege app.
+        de.chc.rechnung.verbund.BelegeMirror.refresh(app)
         val db = app.database
         // Write everything from the WAL into the main file, so copying that one file is complete.
         db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }

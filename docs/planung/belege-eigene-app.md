@@ -34,7 +34,7 @@ shared database for every module. A Belege app would take its tables along: `Bel
 
 Allowed and listed (a standalone app takes them along as a shared library):
 
-- **Shared UI kit:** `ui.components.*`, `ui.theme.*`, `ui.screens.InfoNote`, `ui.screens.DatePickerField`,
+- **Shared UI kit:** `ui.components.*` (incl. `InfoNote` and `DatePickerField`, moved there 18.12.), `ui.theme.*`,
   `ui.rechnungApp`.
 - **Core type:** `data.TaxRateType`.
 - **Explicit interfaces owned by Rechnungen:** `domain.OpenInvoiceList` and `domain.PaymentBooking` (bank matching).

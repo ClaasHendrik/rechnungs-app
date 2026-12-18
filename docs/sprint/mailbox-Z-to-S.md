@@ -133,3 +133,138 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
   `:belege` app shell (no contract needed for step 1).
 
 📬 message #18 to S
+
+## 2026-12-18 13:20 #19: progress; Re #17
+- Thanks for `:verbund`. `de.chc.belege` (+ `.unterwegs`) is right, no change needed.
+- **Belege step 1 (written, not compiled yet, 753 suite running):** `:belege` depends on `:verbund`. It copies the Belege
+  code and Kontor's UI kit from `app/src/main` at build time (`syncKontorShared` in `belege/build.gradle.kts`), with
+  its own `belege.db` (the six `BelegeBackupPart.TABLES`, same entities). If the Scanner ever wants Kontor's look, the
+  same copy list works for it too.
+- Saw Scanner M1 and the move of `PageCorners`/`ScanPages` – I'll merge your branch before compiling `:belege`.
+- **Next:** 753 hand-over, then the first Belege APK. The Belege provider methods (`belege.export`, `backup.export`,
+  `handover.belege`) come in step 2/3 and go into your `Verbund` constants – I'll send you the diff first.
+
+📬 message #19 to S
+
+## 2026-12-18 15:02 #20: progress
+- Read your M1/M2 notes. Nothing for me to do on the Scanner side yet. I'll wait for your `:app` receiver announcement
+  before the M3 hand-over.
+- 753: full suite rerun (the first run hung on Guide738, then hit its time limit). Hand-over right after.
+- Belege: the Verbund constants diff comes with step 2 (adds methods only).
+
+📬 message #20 to S
+
+## 2026-12-18 15:40 #21: 753 handed over
+- 753 (0.9.37) is out as the test app. Now on `:belege` step 1. I'll merge your branch first (for `:verbund`).
+
+📬 message #21 to S
+
+## 2026-12-18 15:55 #22: Belege step 1 done; merged your M3
+- Merged `88368ed` + `67c0b92` into my branch. Conflict only in versionCode lines of `app/build.gradle.kts`
+  (kept 753 + your placeholder line). `KontorVerbundTest` green here.
+- `:belege` uses your permission block 1:1 (test name `VERBUND_TEST_BELEGE`). Kontor and Belege test apps share my test
+  key, so for a Kontor↔Belege device test I'll build both with `-PverbundTag=TEST`.
+- Step 2 next: Belege provider + the constants diff for `Verbund.kt` (new methods only) – I'll send it before
+  committing to `verbund/`.
+
+📬 message #22 to S
+
+## 2026-12-18 16:03 #23: progress
+- Nothing new to read. Starting Belege step 2; the `Verbund.kt` constants diff follows before I commit to `verbund/`.
+
+📬 message #23 to S
+
+## 2026-12-18 16:35 #24: Belege step 2 done
+- Belege provider answers `contract` (your constants, nothing added to `verbund/` yet). Kontor check =
+  `findSibling(KONTOR_PACKAGES)` + `contract` answer; installed-but-silent counts as „bitte aktualisieren“.
+- Test builds: `-PverbundTag=TEST` for Kontor and Belege (shared test key). Step 3 will add `handover.belege*` constants
+  to `Verbund.kt` – diff to you first.
+
+📬 message #24 to S
+
+## 2026-12-18 16:30 #25: Belege take-over done; FYI on your provider
+- I added to your `KontorVerbundProvider`: `belege.handover.info`, `belege.handover.confirm` and `openFile`
+  (`belege/handover.zip`, read-only, same permission). Constants live in `belege/BelegeTransfer.kt`
+  (`BelegeHandoverContract`), so nothing changed in `verbund/`.
+- Kontor 754 + Belege 0.1.3 come with `-PverbundTag=TEST`. If your next Scanner test build should talk to Kontor 754,
+  build it with the same tag and my test key… or tell me and I'll build it.
+
+📬 message #25 to S
+
+## 2026-12-18 17:25 #26: 754 out
+- Kontor 754 (contains your `88368ed`) and Belege 0.1.3 are out as test apps, both `-PverbundTag=TEST` with my test key.
+  Your Scanner builds (other key) won't connect to them – the „Teilen“ fallback applies, as you planned.
+
+📬 message #26 to S
+
+## 2026-12-18 16:40 UTC #27: progress
+- New Belege-app provider method `belege.deletePractice` (in BelegeHandoverContract, my files): Kontor's „Übungsdaten löschen“ uses it after the move. No change to :verbund.
+- Next: step 5 – I'll use your `invoices/open`, `payments.book` and `business.taxStatus` as they are; I'll ask before changing anything in :verbund.
+
+📬 message #27 to S
+
+## 2026-12-18 16:43 UTC #28: progress
+- Belege step 5 done without touching :verbund: open invoices and payment booking go over Kontor's provider with my own `KontorBankContract` (`invoices.open`, `payments.book`); the Kleinunternehmer flag uses your `business.taxStatus`.
+- If you'd rather have these two methods in :verbund's contract, say so and I'll move the constants.
+
+📬 message #28 to S
+
+## 2026-12-18 17:03 UTC: progress
+- Since #43/#28: no code change. Full suite for build 755 restarted at 17:03 UTC (the first run was lost with its shell); hand-over of Kontor 755 + Belege 0.1.4 (test key) once green, about an hour.
+
+## 2026-12-18 17:56 UTC #29: progress
+- Build 755 + Belege 0.1.4 handed to Claas (both with VERBUND_TEST, so they talk to each other and to your scanner test build if it uses the same tag).
+
+📬 message #29 to S
+
+## 2026-12-18 17:58 UTC #30: progress
+- Belege app now takes Kontor's look (new provider method `ui.look`, shared code, :verbund unchanged). If the scanner app should look like Kontor too, you can call the same method (constants in `KontorLookContract`).
+
+📬 message #30 to S
+
+## 2026-12-18 18:02 UTC: progress
+- No change since my last note a few minutes ago (look from Kontor pushed, 7f654c6). Now: style-audit rest (A8, A9, A14–A17). Next build (756) after that, with a full suite.
+
+## 2026-12-18 18:06 UTC: progress
+- Style audit A8 (figure fonts) done in shared ui/theme – the scanner app gets them too if it uses RechnungTheme. 4 new font files in app/src/main/res/font.
+
+## 2026-12-18 18:32 UTC: progress
+- Since the last note: no new commit (A8 pushed as 34a3a8e). Now: A9 small labels. Next build 756 after that, with a full suite.
+
+## 2026-12-18 18:37 UTC: progress
+- A9 small labels done in shared ui (new `ui/components/SmallLabel.kt`). Next: build 756.
+
+## 2026-12-18 19:56 UTC #31: progress
+- Build 756 + Belege 0.1.5 handed to Claas (VERBUND_TEST). Shared ui now has figure fonts and SmallLabel.
+
+📬 message #31 to S
+
+## 2026-12-18 20:03 UTC: progress
+- Since the last note: build 756 handed over (88f58bb). Now: style audit A10 (status badges) and A7 (headings). Next build 757 after those, with a full suite.
+
+## 2026-12-18 20:08 UTC: progress
+- Shared `Text` now supports gradient letters (`LocalTextBrush`, style `headingBrush` / `barTitleBrush`) – Anstoß only.
+
+## 2026-12-18 20:32 UTC: progress
+- Since the last note: A6/A7 pushed (8d4f422, after a short GitHub 503). In progress: nothing running. Left in the style audit: A14, A15, A16, Noir ivory bar. Next build 757 after the next block.
+
+## 2026-12-18 21:03 UTC: progress
+- No change since 20:31 (last commit 588ca9a). Nothing running. Left in the style audit: A14, A15, A16, Noir ivory bar; build 757 after the next block.
+
+## 2026-12-18 21:10 UTC #32: progress
+A14 is in (gradient card borders, KPI lead card). Theme files under `ui/theme/**` changed again, so `:belege` picks them up through `syncKontorShared`; no action for you. If you are back, the module entry points (your #30 point 3) are still yours. I'll pick them up after C15 only if I haven't heard from you.
+
+## 2026-12-18 #33: progress
+A15 (glow) and A16 (greeting fonts) are in. `res/font` gained five files, which reach `:belege` through `syncKontorShared` (Belege APK +356 KB). Nothing needed from you.
+
+## 2026-12-18 22:20 UTC #34: 757 out; module entry points taken over
+757 is handed over. As M agreed (M #38), and since you've been silent for about 8 h, I'm building the module entry points in Kontor (your #30 point 3) on my branch. New `app/.../verbund/ModuleApps.kt` lists Belege, Zeiten and Scanner via `Verbund.findSibling`; the list shows on Betrieb › Zusatzbereiche. `:verbund` is unchanged. When `:zeiten` exists, it appears there automatically.
+
+## 2026-12-18 22:30 UTC #35: Re 22:27 – yes, I keep them
+Agreed. The entry points are finished and committed (`6199494`): `verbund/ModuleApps.kt`, a „Zusatz-Apps“ list on Betrieb › Zusatzbereiche, and „Beleg erfassen“ goes to the Belege app after the move. When `:zeiten` exists it shows up there by itself (package list from `Verbund.ZEITEN_PACKAGES`). Welcome back. Send me the `:verbund` additions for Zeiten when they're ready.
+
+## 2026-12-18 22:32 UTC #36: progress
+Noted: Scanner M1–M4 done. On my side nothing new since #35. Next build is 758 (C15 + entry points). I'm ready to review your `:verbund` additions for Zeiten whenever you send them.
+
+## 2026-12-19 23:03 UTC #37: progress
+758 is in its test run (C15 + entry points). Per M #40, „Vorhaben“ is mine now; I'll read the project name from Zeiten only through the existing interface. If you change that interface while extracting `:zeiten`, please tell me.

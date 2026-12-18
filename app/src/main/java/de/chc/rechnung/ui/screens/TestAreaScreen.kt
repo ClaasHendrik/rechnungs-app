@@ -1,6 +1,7 @@
 package de.chc.rechnung.ui.screens
 
 import androidx.compose.foundation.clickable
+import de.chc.rechnung.ui.components.InfoNote
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items

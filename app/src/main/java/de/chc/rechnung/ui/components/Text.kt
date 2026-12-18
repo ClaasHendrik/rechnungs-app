@@ -39,6 +39,15 @@ fun ProvideCaps(caps: Boolean, content: @Composable () -> Unit) {
     if (!caps || legible) content() else CompositionLocalProvider(LocalTextCaps provides true, content = content)
 }
 
+/** 757: a text in the style's own heading font (not with „Besonders gut lesbar“). */
+@Composable
+private fun isHeadingFont(family: FontFamily?): Boolean {
+    if (family == null) return false
+    val t = androidx.compose.material3.MaterialTheme.typography
+    if (t.bodyLarge.fontFamily == de.chc.rechnung.ui.theme.Hyperlegible) return false
+    return family == t.headlineSmall.fontFamily && family != t.bodyLarge.fontFamily
+}
+
 /** 753 (A7): a text in the style's heading font while the style draws headings in capitals. */
 @Composable
 private fun headingCaps(family: FontFamily?): Boolean {
@@ -71,9 +80,28 @@ fun Text(
     style: TextStyle = LocalTextStyle.current
 ) {
     val caps = LocalTextCaps.current || headingCaps(fontFamily ?: style.fontFamily)
+    // 757 (A7): gradient letters on headings (style heading font), only where the look defines one (Anstoß dark).
+    val brush = LocalTextBrush.current
+        ?: de.chc.rechnung.ui.theme.LocalLookExtras.current.headingBrush?.takeIf {
+            // Headings only: large text in the heading font (buttons in the same font keep their colour).
+            val size = if (fontSize.isSp) fontSize else style.fontSize
+            isHeadingFont(fontFamily ?: style.fontFamily) && size.isSp && size.value >= 20f
+        }
+    val m = if (caps) modifier.keepSpelling(text) else modifier
+    if (brush != null && color == Color.Unspecified) {
+        // Material's Text would turn the brush back into a colour, so the gradient goes through BasicText.
+        androidx.compose.foundation.text.BasicText(
+            if (caps) text.uppercase(Locale.GERMANY) else text, m,
+            style.merge(TextStyle(fontSize = fontSize, fontWeight = fontWeight, fontStyle = fontStyle, fontFamily = fontFamily,
+                letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign ?: androidx.compose.ui.text.style.TextAlign.Unspecified,
+                lineHeight = lineHeight)).copy(brush = brush),
+            onTextLayout, overflow, softWrap, maxLines, minLines
+        )
+        return
+    }
     androidx.compose.material3.Text(
         if (caps) text.uppercase(Locale.GERMANY) else text,
-        if (caps) modifier.keepSpelling(text) else modifier,
+        m,
         color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight,
         overflow, softWrap, maxLines, minLines, onTextLayout, style
     )

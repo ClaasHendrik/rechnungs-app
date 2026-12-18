@@ -29,9 +29,9 @@ protocol per style.
 | A11 | FAB | Noir gold coin (radial gradient + ring), Anstoß cyan gradient diamond, Schutzraum 3 dp yellow ring, coloured offset shadow (Drive-In mustard, Werk 17 B07F00 / E5A910) | `accentFill` flat; shadow uses the card shadow colour | `fabBrush`, `fabRing`, `fabShadowColor` |
 | A12 | Overdue card / badge / „N Tage überfällig“ (**changed by Claas**: filled, same in light + dark, colours per style) | filled `errorContainer` per style | badge ✔ (`StatusLabel`), Start-page line ✔; **overdue cards are not filled** (Offene Posten, invoice list rows, KPI „Überfällig“) – this is what Claas saw in Noir and Neon | one `OverdueCard` wrapper used by those three places; Noir rose inner line D9A0A5 |
 | A13 | Bottom nav active item | gradient pill (Anstoß), outline-only ring + glow (Neon dark, Noir), radius 3 (Werk 17) | solid `navIndicator`, Material pill | `navIndicatorBrush`, `navIndicatorRing`, `navIndicatorShape` |
-| A14 | Cards with a gradient border / special KPI card | Anstoß cyan→pink border, gold „player card“ for the first KPI; Noir navy KPI card | solid outline | `cardBorderBrush`, `kpiCard` look |
-| A15 | Glow (dark only) | Neon: every tube element (cards, buttons, chips, nav, FAB, bar); Anstoß: buttons, main button, FAB, bar | main button, FAB, active chip | extend `glow` to cards / outlined buttons / nav / bar when the style sets it |
-| A16 | Greeting line (Start page) | decoration fonts: Comic Neue (Klare Linie), Yellowtail (Drive-In), Saira Stencil One (Werk 17), Monoton (Neon), Cinzel caps (Noir) | body font | `greetingFont`; fonts need licence check + „Open-Source-Lizenzen“ entry (≈ 0.1–0.25 MB each); dropped by „Besonders gut lesbar“ |
+| A14 | Cards with a gradient border / special KPI card | Anstoß cyan→pink border, gold „player card“ for the first KPI; Noir navy KPI card | solid outline | **done (18.12., Z):** `cardBorderBrush` (Anstoß: light 00697F→C8004A, dark 00E5FF→FF007A), `kpiBrush`/`kpiContent`/`kpiLabel` on the first Start figure. Anstoß gold, caption navy (sheet 3A2A00 is only 3.7:1 on the dark gold stop); Noir navy 0B1D33, figure white, caption gold. Off in legible mode. Checked by StyleContrastTest |
+| A15 | Glow (dark only) | Neon: every tube element (cards, buttons, chips, nav, FAB, bar); Anstoß: buttons, main button, FAB, bar | main button, FAB, active chip | **done (18.12., Z):** `glowCards` / `glowOutlined` / `glowNav` / `glowBar` in the dark looks. Neon: all four; Anstoß: outlined buttons and bar. The bar glow takes the colour of the bottom rule (Neon pink, Anstoß cyan) |
+| A16 | Greeting line (Start page) | decoration fonts per sheet | **done (18.12., Z):** „Guten Morgen/Tag/Abend!“ above the company name in Comic Neue (Klare Linie), Cinzel caps (Noir), Yellowtail (Drive-In), Passion One (Schutzraum), Saira Stencil One caps (Werk 17), Exo 2 caps (Anstoß), Monoton with glow (Neon). Nordlicht II: no greeting. One line, ellipsis. „Besonders gut lesbar“: body font, no caps/glow. Drive-In dark DC4139 instead of C8312B (2.8:1). Fonts OFL / Apache 2.0, listed in „Open-Source-Lizenzen“, +356 KB | `greetingFont`, `greetingColor`, `greetingGlow` |
 | A17 | „Besonders gut lesbar“ | Atkinson for all text, no decoration fonts (spec rule 5) | switches heading font only | apply to body, figures, chip, button, greeting fonts too |
 
 ## B. Per style – rows that differ beyond section A
@@ -49,7 +49,7 @@ protocol per style.
 ### Nordlicht Noir
 | Element | Status | Note |
 |---|---|---|
-| Top bar | gap | sheet light: ivory bar (F7F4EC) with gold title 7A5C10 + double rule; app: black bar in light too → follow sheet |
+| Top bar | gap | sheet light: ivory bar (F7F4EC) with gold title 7A5C10 + double rule; app: black bar in light too → follow sheet. **Done in 753** (ivory bar, gold title, double rule) |
 | Title | gap | A6 CAPS + spacing (Cormorant SC instead of Cinzel – **changed by Claas**, accepted 17.12.) |
 | Card | gap | sheet: **navy** card (0B1D33) with light text in both looks + outer ring; app: white / 15171B with ring → navy cards need contrast check of every text on them (**ask** if a pair fails) |
 | Main button | gap | A4 gold gradient, CAPS, ring |
@@ -150,7 +150,10 @@ sample walk – one shot differed only by scroll position):
   already draws small capitals. Schutzraum chips are CAPS on the sheet but outside the four styles M approved → ask.
 - Card outline of its own (`cardOutline`): Neon 6A2BC2 / 18E0FF, Werk 17 B07F00 / E5A910 (contrast test ≥ 3:1 on the
   page); Drive-In `cardShadowOffset` 4 dp.
-- Still open: A7 headings, A8 figures, A9 labels, A10 badges, A14, A15, A16, A17 and Noir ivory bar / navy cards.
+- 756: **A8 done** – `figuresFont` (Drive-In Roboto Mono, Schutzraum / Werk 17 Share Tech Mono, Anstoß Teko from 22 sp, Klare Linie Nunito ExtraBold) via `figures(style)` on Start-page figures, invoice list, Offene Posten, customer history, Belege list. Fonts OFL, one static weight each (≈ 440 KB), licences in the app. **A17 done** – checked: chips, buttons, headings, body and the new figures all switch to Atkinson.
+- 756: **A9 done** – `SmallLabel` (label font, CAPS, letter spacing, colour per look; Schutzraum steel plaque) on the Start-page figure captions and the form captions („Preise als“, „Preis eingeben als“, „Zahlungsart“, „Werttyp“). Hints and warnings stay normal text. All sheet colours pass 4.5:1 except Schutzraum's dark plaque end 8A9098 (white 3.2:1) → 71767D (4.6:1), the nearest grey that passes. Noir and Anstoß keep onSurfaceVariant for the caption colour (sheet colours are meant for their navy/gold KPI cards, which the app does not have).
+- 757: **A6/A7 done** – Anstoß gold gradient letters (FFF4C2 → F3B61F → B07A0A): top-bar title in light and dark (the bar is navy in both), headings (≥ 20 sp, heading font) in **dark only** – on the light page the gold reaches 1.0–3.4:1, so light headings stay plain navy. Contrast test checks every stop (large text, 3:1). Drawn with a text brush; semantics and spelling unchanged. CAPS for headings (Werk 17, Anstoß) were already in 753. **A10** was already done in 753 (outlined CAPS badges).
+- Nothing open from A1–A17 (18.12., Z).
 
 ## C. Order of work (751)
 

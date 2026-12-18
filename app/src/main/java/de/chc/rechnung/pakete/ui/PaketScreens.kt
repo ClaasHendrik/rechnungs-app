@@ -34,7 +34,7 @@ import de.chc.rechnung.ui.components.RadioButton
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.rechnungApp
-import de.chc.rechnung.ui.screens.InfoNote
+import de.chc.rechnung.ui.components.InfoNote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

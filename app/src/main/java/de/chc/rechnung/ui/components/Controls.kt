@@ -164,7 +164,7 @@ fun OutlinedButton(
     val width = if (s.outline > 0.dp) s.outline else 1.5.dp
     val color = x.buttonBorder ?: x.outlineColor ?: MaterialTheme.colorScheme.primary
     androidx.compose.material3.OutlinedButton(
-        onClick, modifier.styleDecor(shape, shadow = enabled).let { if (s.buttonShape != null) it.focusFrame(shape) else it.focusFrame() }, enabled,
+        onClick, modifier.styleDecor(shape, glow = enabled && x.glowOutlined, shadow = enabled).let { if (s.buttonShape != null) it.focusFrame(shape) else it.focusFrame() }, enabled,
         shape = shape, contentPadding = contentPadding,
         // With a hard shadow the button needs a solid face (the sheets show it on the card colour), else the shadow shows through.
         colors = if (s.shadowOffset > 0.dp && colors == ButtonDefaults.outlinedButtonColors()) ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainer) else colors,

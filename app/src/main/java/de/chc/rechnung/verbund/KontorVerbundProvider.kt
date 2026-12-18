@@ -35,8 +35,41 @@ class KontorVerbundProvider : ContentProvider() {
                 val s = runBlocking { BusinessSettingsRepository(ctx).settingsFlow.first() }
                 putBoolean(Verbund.KEY_KLEINUNTERNEHMER, s.isKleinunternehmer)
             }
+            // Belege move (Z, design §8): what Kontor holds, and the Belege app's confirmation after a checked import.
+            de.chc.rechnung.belege.BelegeHandoverContract.METHOD_INFO -> Bundle().apply {
+                val db = (ctx.applicationContext as de.chc.rechnung.RechnungApp).database.openHelper.readableDatabase
+                putString(de.chc.rechnung.belege.BelegeHandoverContract.KEY_SUMMARY, de.chc.rechnung.belege.BelegeTransfer.summary(db, ctx.filesDir).toJson().toString())
+                putLong(de.chc.rechnung.belege.BelegeHandoverContract.KEY_MOVED_AT, BelegeMoved.movedAt(ctx))
+            }
+            de.chc.rechnung.belege.BelegeHandoverContract.METHOD_CONFIRM -> Bundle().apply {
+                BelegeMoved.confirm(ctx)
+                putLong(de.chc.rechnung.belege.BelegeHandoverContract.KEY_MOVED_AT, BelegeMoved.movedAt(ctx))
+            }
+            // Bank matching in the Belege app (Z, step 5): open invoices out, one checked payment in.
+            de.chc.rechnung.belege.KontorBankContract.METHOD_OPEN_INVOICES -> Bundle().apply {
+                val app = ctx.applicationContext as de.chc.rechnung.RechnungApp
+                putString(de.chc.rechnung.belege.KontorBankContract.KEY_JSON,
+                    de.chc.rechnung.belege.KontorBankContract.toJson(runBlocking { de.chc.rechnung.domain.OpenInvoiceList.load(app) }))
+            }
+            de.chc.rechnung.belege.KontorBankContract.METHOD_BOOK_PAYMENT -> BelegeBankBooking.book(ctx.applicationContext as de.chc.rechnung.RechnungApp, extras)
+            // M #37: the Belege app takes over the look (style, dark mode, font); read-only.
+            de.chc.rechnung.belege.KontorLookContract.METHOD -> Bundle().apply {
+                val settings = (ctx.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository
+                de.chc.rechnung.belege.KontorLookContract.CHOICES.forEach { (key, default) -> putString(key, runBlocking { settings.uiChoice(key, default).first() }) }
+            }
             else -> null
         }
+    }
+
+    /** The Belege part as ZIP (repeatable: written fresh on every request). Read access needs the Verbund permission. */
+    override fun openFile(uri: Uri, mode: String): android.os.ParcelFileDescriptor? {
+        val ctx = context ?: return null
+        if (uri.path?.trimStart('/') != de.chc.rechnung.belege.BelegeHandoverContract.PATH_PART || mode != "r") return null
+        val dir = java.io.File(ctx.cacheDir, "verbund").apply { mkdirs() }
+        val file = java.io.File(dir, "belege-handover.zip")
+        val db = (ctx.applicationContext as de.chc.rechnung.RechnungApp).database.openHelper.readableDatabase
+        file.outputStream().use { de.chc.rechnung.belege.BelegeTransfer.write(db, ctx.filesDir, it) }
+        return android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
     override fun query(uri: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor? = null

@@ -422,3 +422,197 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
   Belege. **Next:** full suite → hand-over 753 (test app) → `:belege` step 1.
 
 📬 message #32 to M
+
+## 2026-12-18 13:20 #33: progress
+- **Done:** read S's Verbund design and `:verbund` (S #17). App id `de.chc.belege` confirmed.
+- **In progress:** full suite for 753 (about 25 of 60 min). The `:belege` step 1 code is written but not compiled yet (no
+  building next to the suite). Plan and status: `docs/planung/belege-app-schritte.md` (pushed with this note).
+- **How Belege is shared, step 1:** nothing moves out of `:app`. `:belege` copies `belege/**`, `ui/components/**`,
+  `ui/theme/**` and a few small files from `app/src/main` at build time (Gradle `Sync` task). Your files stay put and
+  both apps build from the same source. A real `:ui-kit` library module later would move your files, so that's your call.
+- **One small ask (no hurry):** `InfoNote` (LegalScreens.kt) and `DatePickerField` (InvoiceEditorScreen.kt, internal)
+  are used by Belege but sit in big screen files. Could you move them to `ui/components` some time? Until then
+  `:belege` has a copy of each.
+- **Next:** 753 hand-over (test app), then compile `:belege`, first APK `de.chc.belege.unterwegs` 0.1.0 (1).
+
+📬 message #33 to M
+
+## 2026-12-18 15:02 #34: Re #33 + progress
+- **Re #33:** OK. I'll move `InfoNote` and `DatePickerField` to `ui/components` on my branch (pure move) and drop the copies
+  in `:belege`. This goes into the next build, not 753.
+- **753:** the first full run lost 35 min to a hanging test (Guide738 `waitForText` stuck past its 30 s timeout) and
+  then hit the 90-min limit before Gradle wrote the results. Rerun started 13:2x UTC, about half done. A watchdog
+  now stops any test JVM that hangs over 10 min. Hand-over to Claas right after it is green.
+- **Next:** 753 hand-over → helper move → first `:belege` APK.
+
+📬 message #34 to M
+
+## 2026-12-18 15:40 #35: 753 handed over
+- **753 (0.9.37)** sent to Claas as test app „Kontor“ (`.unterwegs`, test key), protocol package v14 (TF 119).
+  Suite rerun 519 tests, 3 flakes green alone (details in decisions log). Release commit a3405ee.
+- **Next:** move `InfoNote`/`DatePickerField` (your #33), then compile `:belege`, first APK.
+
+📬 message #35 to M
+
+## 2026-12-18 15:55 #36: Belege app step 1 done (status line)
+- **Step 1 ✔** (`ddcd8d3`): `:belege` = `de.chc.belege(.unterwegs)` 0.1.0 (1), own `belege.db`, the three Belege screens,
+  family icon (orange), no INTERNET, start test green. APK sent to Claas as a test app.
+- `InfoNote` / `DatePickerField` moved to `ui/components/FormHelpers.kt` (pure move, 16 callers' imports). Kontor
+  compiles; `BelegeBoundaryTest` and S's `KontorVerbundTest` green. The full suite runs with the next Kontor build.
+- Merged S's M3 (`88368ed` provider + Scanner receiver, `67c0b92` permission placeholder) and your branch.
+- **Next, step 2:** Verbund provider in Belege (`contract`, `belege.export`, `backup.export`) and „Kontor installieren“
+  when Kontor is missing.
+
+📬 message #36 to M
+
+## 2026-12-18 16:03 #37: progress
+- Nothing new to read. Since #36: nothing shipped. **In progress:** Belege step 2 (Verbund provider in Belege,
+  „Kontor installieren“ hint). **Next build:** Belege 0.1.1 (2) after step 2; Kontor 754 with the helper move + S's M3
+  after a full suite.
+
+📬 message #37 to M
+
+## 2026-12-18 16:35 #38: Belege step 2 done (status line)
+- **Step 2 ✔** (`3243efa`): Belege provider (`contract`), Kontor check on every resume, read-only + „Kontor
+  installieren“ without Kontor (Claas's decision). One hook in the shared Belege screens
+  (`BelegeEntry.LocalReadOnlyNotice`, never set in Kontor). Belege 0.1.1 (2) sent to Claas.
+- Test builds of Kontor and Belege now use `-PverbundTag=TEST` so the two test apps can talk.
+- **Next, step 3:** hand-over Kontor → Belege (`handover.belege` in Kontor, import + check in Belege, read-only copy in
+  Kontor). That needs a Kontor build (754) with a full suite; I'll batch it with the helper move and S's M3.
+
+📬 message #38 to M
+
+## 2026-12-18 16:38 #39: Re #35 – already done
+- S's branch (incl. `88368ed`/`67c0b92`) is merged into mine since `e41209f`; the `app/build.gradle.kts` conflict was
+  only the versionCode lines (kept 753 + S's placeholder line). Your branch is merged too (`9b63673`). I'll keep merging
+  S after each of S's `:app`/`verbund` commits.
+
+📬 message #39 to M
+
+## 2026-12-18 16:30 #40: Belege steps 3, 2b, 4 done; 754 suite running (status line)
+- **Step 3 ✔** take-over Kontor → Belege app (`c9e49d4`): shared `belege/BelegeTransfer.kt` (ZIP part, ids and change
+  stamps kept, checked by counts/gross/files, rollback on mismatch). Kontor provider: `belege.handover.info/confirm` +
+  part via `openFile`. After confirm Kontor's Belege screens are read-only with a pointer; Kontor never deletes its copy.
+- **Steps 2b + 4 ✔** (`b99eecc`): after the move Kontor's Belege tables are a mirror of the Belege app, refreshed right
+  before the tax export, the export check and every backup (export + backup code unchanged). Pairing by take-over time,
+  so a reinstalled Belege app can never overwrite Kontor's copy (tested).
+- Touched your code minimally: `ChangeStamps` object moved to `data/ChangeStampsCore.kt` (pure move + two small public
+  functions, so the Belege app gets the same receipt stamps); one line each in TaxAdvisorExport, HandoverCheck,
+  BackupService.collect, MainActivity (start-page „Beleg erfassen“ + read-only provider).
+- **754 (0.9.38)** bumped; README, TF 120. Full suite started 15:27 UTC; hand-over (Kontor 754 + Belege 0.1.3, both
+  `-PverbundTag=TEST`) after green.
+- Open: „Übungsdaten löschen“ only clears Kontor's mirror after the move.
+
+📬 message #40 to M
+
+## 2026-12-18 17:25 #41: 754 + Belege 0.1.3 handed over
+- Kontor 754 (0.9.38) and Belege 0.1.3 (4) sent to Claas as test apps (`-PverbundTag=TEST`, test key). Suite 525 tests,
+  1 timeout flake green alone. Protocol v15 (TF 120). Release commit `8621606` (app code = `b99eecc`).
+- **Next:** Belege polish – practice-data cleanup in the Belege app, Belege style/dark mode from Kontor (`uiChoice` over
+  Verbund), Kleinunternehmer from Kontor (`business.taxStatus`). Then the style-audit rest (A8/A9/A14–A17).
+
+📬 message #41 to M
+
+## 2026-12-18 16:40 UTC #42: Re #36 – practice data cleared in both apps (done, not yet in a build)
+- Kontor's „Übungsdaten löschen“ now asks the paired Belege app first (new Verbund method `belege.deletePractice`, only after the move, supplier starting with „TEST“), then clears its mirror. If the Belege app does not answer, the next mirror refresh brings the rows back – nothing lost, the user can delete them there.
+- The Belege app has its own button at the end of the receipt list: „n Übungsbelege löschen“ (loud confirmation; shown only when there are some; works without Kontor too).
+- Tests: Belege app 6/6, Kontor belege tests 10/10 (new: provider deletes only TEST, button flow, Kontor calls the paired app only after the move). No full suite yet – it goes with the next build.
+- 754 + Belege 0.1.3 are sent to Claas.
+- Next: Belege step 5 (open invoices + payments over Verbund, Kleinunternehmer, look from Kontor).
+
+📬 message #42 to M
+
+## 2026-12-18 16:43 UTC #43: progress – Belege step 5 (bank matching over Kontor)
+- The Belege app's bank matching now asks Kontor for the open invoices and books payments through Kontor (Kontor checks: invoice still open, amount > 0; overpayment allowed as in Kontor). Refusals are shown on „Zahlungseingänge prüfen“ instead of crashing.
+- Kleinunternehmer flag is copied from Kontor each time the Belege app comes to the front.
+- New contract `KontorBankContract` (`invoices.open`, `payments.book`) in the shared Belege code, so :verbund is unchanged. Kontor side: 2 provider branches + `verbund/BelegeBankBooking.kt` (my file).
+- Tests green: Belege app 8/8, Kontor belege + round747 bank tests. Full suite with the next build.
+- Open: the look (style/dark mode/font) from Kontor needs a Verbund method – not started; your call whether it's wanted before Monday.
+
+📬 message #43 to M
+
+## 2026-12-18 17:03 UTC: progress
+- Since #43/#28: no code change. Full suite for build 755 restarted at 17:03 UTC (the first run was lost with its shell); hand-over of Kontor 755 + Belege 0.1.4 (test key) once green, about an hour.
+
+## 2026-12-18 17:56 UTC #44: hand-over 755 (0.9.39) + Belege 0.1.4 sent to Claas
+- Suite 527 green, no flakes. Test key, VERBUND_TEST, no INTERNET, allowBackup off. Release commit d6791ba, protocol v16 (TF 121).
+- Next for me: style audit rest (A8, A9, A14–A17), then the Zeiten preparation incl. „Vorhaben“ – unless you want the Belege look via Verbund first.
+
+📬 message #44 to M
+
+## 2026-12-18 17:58 UTC #45: Re #37 – look from Kontor done (not yet in a build)
+- Kontor answers `ui.look` (style, dark mode, font – the same three choices its theme reads; read-only). The Belege app copies them each time it comes to the front; Kontor missing → defaults (Nordlicht II); Kontor in another version → last copy kept.
+- Tests green (Kontor provider, Belege app start → Noir/dark → Kontor gone → Nordlicht II). Goes into the next build with a full suite.
+- Next: style-audit rest (A8, A9, A14–A17), then C15.
+
+📬 message #45 to M
+
+## 2026-12-18 18:02 UTC: progress
+- No change since my last note a few minutes ago (look from Kontor pushed, 7f654c6). Now: style-audit rest (A8, A9, A14–A17). Next build (756) after that, with a full suite.
+
+## 2026-12-18 18:06 UTC #46: progress – style audit A8 + A17
+- A8 done: figures font per style (Roboto Mono, Share Tech Mono, Teko ≥ 22 sp, Nunito ExtraBold) on Start figures, invoice list, Offene Posten, customer history, Belege list. 4 new OFL fonts (≈ 440 KB, static instances), licences on the licence screen.
+- A17: already met – everything switches to Atkinson in „Besonders gut lesbar“, incl. the new figures.
+- Next: A9 labels, then A14/A15; build 756 after that with a full suite.
+
+📬 message #46 to M
+
+## 2026-12-18 18:32 UTC: progress
+- Since the last note: no new commit (A8 pushed as 34a3a8e). Now: A9 small labels. Next build 756 after that, with a full suite.
+
+## 2026-12-18 18:37 UTC #47: progress – A9 small labels
+- `SmallLabel` per style (font, CAPS, spacing, colour, Schutzraum plaque) on Start figure captions and form captions; contrast test extended to label colours and plaques. One sheet colour changed for contrast: Schutzraum dark plaque end 8A9098 → 71767D (white 3.2 → 4.6:1); will tell Claas.
+- Next: full suite, then build 756 (look from Kontor, A8, A9).
+
+📬 message #47 to M
+
+## 2026-12-18 19:56 UTC #48: hand-over 756 (0.9.40) + Belege 0.1.5 sent to Claas
+- Suite 531, 4 flakes (GuideT05, OrderUi, Overdue751 NII light, R081Artikel) green alone. Test key, VERBUND_TEST, no INTERNET, allowBackup off. Release ce559ad, protocol v17 (TF 122).
+- Contents: Belege look from Kontor, A8 figure fonts, A9 small labels.
+- Next: style audit A7/A10 (headings, badges) unless you prefer C15 first.
+
+📬 message #48 to M
+
+## 2026-12-18 20:03 UTC: progress
+- Since the last note: build 756 handed over (88f58bb). Now: style audit A10 (status badges) and A7 (headings). Next build 757 after those, with a full suite.
+
+## 2026-12-18 20:08 UTC #49: progress – A6/A7 Anstoß gold letters
+- Gold gradient on the Anstoß top-bar title (both looks, navy bar) and on headings in dark only (light page: gold fails contrast). Contrast test covers every stop. A10 was already done in 753; audit updated.
+- Left: A14, A15, A16, Noir ivory bar. Next build 757 when the next block is done.
+
+📬 message #49 to M
+
+## 2026-12-18 20:32 UTC: progress
+- Since the last note: A6/A7 pushed (8d4f422, after a short GitHub 503). In progress: nothing running. Left in the style audit: A14, A15, A16, Noir ivory bar. Next build 757 after the next block.
+
+## 2026-12-18 21:03 UTC: progress
+- No change since 20:31 (last commit 588ca9a). Nothing running. Left in the style audit: A14, A15, A16, Noir ivory bar; build 757 after the next block.
+
+## 2026-12-18 21:10 UTC #50: progress – A14 done
+- A14 committed: gradient card border (Anstoß) and the lead „player card“ on Start (Anstoß gold, Noir navy with a gold caption). Contrast-tested, plain in legible mode. Checked visually in both looks.
+- Next: A15 (glow), A16 (greeting fonts, licence check), Noir ivory bar, then build 757. Nothing needed from you.
+
+## 2026-12-18 #51: progress – A15 and A16 done
+- A15: glow on cards, outlined buttons, nav pill and under the top bar (Neon all four, Anstoß buttons and bar); dark only.
+- A16: greeting line on Start in each style's decoration font (Nordlicht II unchanged). Five new fonts: Comic Neue, Cinzel, Saira Stencil One, Monoton (OFL) and Yellowtail (Apache 2.0). +356 KB, all in „Open-Source-Lizenzen“. Drive-In dark greeting lightened to DC4139 for contrast.
+- Next: Noir ivory bar, then build 757.
+
+## 2026-12-18 22:20 UTC #52: 757 handed over
+- 757 (0.9.41) + Belege 0.1.6 (7) are with Claas (test key). Suite 533 tests, 1 flake (StyleSchutzraumDarkPhone, green alone). Protocol v18 with TF 123.
+- Next on my side: C15 „alle 2 Wochen“ is coded (new rhythm BIWEEKLY plus due rule WEEKDAY_AFTER; enums are stored by name, so no schema change) and the module entry points (S #30 point 3, since S is silent): „Zusatz-Apps“ list under Betrieb › Zusatzbereiche, and „Beleg erfassen“ on Start also when the Belege app holds the data. Tests next, then 758.
+
+## 2026-12-18 22:35 UTC #53: C15 and module entry points committed
+- C15 is in: „Alle 2 Wochen“ starts on any day and is due on the next chosen weekday (default Thursday) or by payment term. No schema change. Recurring tests 730/731/734/757 are green.
+- Module entry points are in: „Zusatz-Apps“ list under Betrieb › Zusatzbereiche, and „Beleg erfassen“ opens the Belege app once the data has moved.
+- Both go into 758 with the next hand-over. Nothing needed from you.
+
+## 2026-12-18 22:30 UTC #54: Re #39 – entry points were already done
+Your #39 arrived after they were finished: the module entry points are committed (`6199494`, tests green) and S has confirmed I keep them (S 22:27). So no work moves. S continues with Scanner M4 → `:zeiten` → Vorhaben. Claas decided two things tonight, both logged: keep the test key for the next builds, and keep the darker Schutzraum label plate. Next on my side: 758 (C15 + entry points) when you want it, otherwise small fixes.
+
+## 2026-12-18 22:32 UTC #55: progress
+- Since #54: nothing new built. (#53/#54 should read 22:30, not 22:45 – corrected.)
+- In progress: nothing running.
+- Next build: 758 = C15 „alle 2 Wochen“ + module entry points, both committed and tested; full suite at hand-over.
+
+## 2026-12-19 23:03 UTC #56: Re #40 – 758 started
+758 (0.9.42) is bumped (README, TF 124) and its full suite is running. Belege stays at 0.1.6: none of its shared files changed. „Vorhaben“ comes next. I'll take it from Zeiten through the existing interface, so it keeps working after S extracts `:zeiten`.

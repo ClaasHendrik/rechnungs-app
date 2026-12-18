@@ -152,6 +152,34 @@ val Hyperlegible = FontFamily(
     Font(R.font.atkinson_bold, FontWeight.Bold)
 )
 
+/** 756 (A8): figure fonts. One weight each; every weight maps to it, so a bold amount is never synthesised. */
+private fun singleWeight(res: Int) = FontFamily(listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold).map { Font(res, it) })
+val RobotoMonoFigures = singleWeight(R.font.roboto_mono_medium)
+val ShareTechMonoFigures = singleWeight(R.font.share_tech_mono_regular)
+val TekoFigures = singleWeight(R.font.teko_medium)
+val NunitoExtraBoldFigures = singleWeight(R.font.nunito_extrabold)
+// 757 (A16): greeting fonts – one line on Start only, never for data.
+val ComicNeueGreeting = singleWeight(R.font.comic_neue_bold)
+val YellowtailGreeting = singleWeight(R.font.yellowtail_regular)
+val SairaStencilGreeting = singleWeight(R.font.saira_stencil_one_regular)
+val MonotonGreeting = singleWeight(R.font.monoton_regular)
+val CinzelGreeting = singleWeight(R.font.cinzel_semibold)
+val PassionOneGreeting = singleWeight(R.font.passion_one_bold)
+val Exo2Greeting = singleWeight(R.font.exo2_black_italic)
+
+/**
+ * 756 (A8): [base] for an amount or key figure – in the style's figures font when it has one and the text is big enough;
+ * unchanged with „Besonders gut lesbar“ (Atkinson for all text, spec rule 5).
+ */
+@Composable
+fun figures(base: TextStyle): TextStyle {
+    val spec = LocalStyleSpec.current
+    val f = spec.figuresFont ?: return base
+    if (MaterialTheme.typography.bodyLarge.fontFamily == Hyperlegible) return base
+    if (spec.figuresMinSp > 0f && (!base.fontSize.isSp || base.fontSize.value < spec.figuresMinSp)) return base
+    return base.copy(fontFamily = f)
+}
+
 /** Setting key and values for Optionen → App → Schrift. */
 object FontChoice {
     const val KEY = "font"

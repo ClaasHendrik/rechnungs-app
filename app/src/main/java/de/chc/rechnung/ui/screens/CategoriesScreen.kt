@@ -290,7 +290,7 @@ private fun CategoryEditDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name (z. B. Holzart)") }, modifier = Modifier.fillMaxWidth())
-                Text("Werttyp", style = MaterialTheme.typography.labelMedium)
+                de.chc.rechnung.ui.components.SmallLabel("Werttyp")
                 de.chc.rechnung.ui.components.ChoiceRow(CategoryValueType.values().toList(), type, { it.label }, { type = it })
                 if (type == CategoryValueType.NUMBER) {
                     OutlinedTextField(

@@ -77,7 +77,7 @@ fun OffenePostenScreen(onBack: () -> Unit, onOpenInvoice: (de.chc.rechnung.data.
                         Text("Keine Rechnung ist mehr offen. Neue Rechnungen erscheinen hier, bis sie bezahlt sind.",
                             style = MaterialTheme.typography.bodyMedium)
                     } else {
-                        Text("Offen: ${opEur.format(summary.totalOpen)}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("Offen: ${opEur.format(summary.totalOpen)}", style = de.chc.rechnung.ui.theme.figures(MaterialTheme.typography.titleLarge), fontWeight = FontWeight.Bold)
                         Text("${summary.all.size} ${if (summary.all.size == 1) "Rechnung" else "Rechnungen"}", style = MaterialTheme.typography.bodyMedium)
                         if (summary.overdue.isNotEmpty()) Text(
                             "Davon überfällig: ${opEur.format(summary.totalOverdue)} (${summary.overdue.size})",
@@ -149,7 +149,7 @@ private fun OpenItemCard(
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(item.customerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Text(opEur.format(item.open), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(opEur.format(item.open), style = de.chc.rechnung.ui.theme.figures(MaterialTheme.typography.titleMedium), fontWeight = FontWeight.Bold)
         }
         Text("Rechnung ${item.invoice.invoiceNumber ?: "–"} vom ${item.invoice.invoiceDate.format(opDate)}", style = MaterialTheme.typography.bodyMedium)
         Text(

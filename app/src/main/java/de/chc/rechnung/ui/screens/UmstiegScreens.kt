@@ -80,6 +80,28 @@ fun ZusatzbereicheScreen(onBack: () -> Unit) {
                     )
                 }
             }
+
+            // 758: the separate Kontor apps – one calm list, „Öffnen“ where installed (no store links, no nagging).
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val installed = remember { de.chc.rechnung.verbund.ModuleApps.all.associateWith { de.chc.rechnung.verbund.ModuleApps.installed(context, it) != null } }
+            Text("Zusatz-Apps", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+            Text(
+                "Eigene Apps, die mit Kontor zusammenarbeiten. Sie teilen Kunden, Rechnungen und Einstellungen mit Kontor, " +
+                    "damit Sie nichts doppelt eingeben.",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            de.chc.rechnung.verbund.ModuleApps.all.forEach { m ->
+                AlignedCard(Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(horizontal = Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(m.name, fontWeight = FontWeight.Bold)
+                            Text(m.what, style = MaterialTheme.typography.bodySmall)
+                            if (installed[m] != true) Text("Nicht installiert", style = MaterialTheme.typography.bodySmall, color = de.chc.rechnung.ui.theme.AppColors.current.subtle)
+                        }
+                        if (installed[m] == true) de.chc.rechnung.ui.components.OutlinedButton(onClick = { de.chc.rechnung.verbund.ModuleApps.open(context, m) }) { Text("Öffnen") }
+                    }
+                }
+            }
         }
     }
 }

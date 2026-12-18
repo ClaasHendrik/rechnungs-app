@@ -7,6 +7,65 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.42 (19.12.2026, Build 758) — Wiederkehrend alle 2 Wochen, Zusatz-Apps
+
+- **Wiederkehrende Rechnungen „Alle 2 Wochen“:** Der Zeitraum beginnt an einem beliebigen Tag (z. B. Freitag bis
+  Donnerstag) und läuft dann immer 14 Tage weiter. Fällig ist die Zahlung am nächsten gewählten Wochentag nach dem
+  Zeitraum (vorgeschlagen: Donnerstag, Wochenende und Feiertage verschieben auf den nächsten Werktag) oder eine
+  Anzahl Tage nach Rechnungsdatum.
+- **Zusatz-Apps:** Unter Betrieb › Zusatzbereiche stehen jetzt die eigenen Apps, die mit Kontor zusammenarbeiten
+  (Belege & Ausgaben, Zeiten & Projekte, Scanner) – mit „Öffnen“, wenn sie installiert sind. Keine Werbung, keine
+  Hinweise auf der Startseite.
+- **„Beleg erfassen“** auf der Startseite öffnet die App „Belege & Ausgaben“, sobald die Belege dorthin umgezogen sind –
+  auch wenn der Bereich in Kontor ausgeschaltet ist.
+
+## Neu in 0.9.41 (18.12.2026, Build 757) — Stile näher an ihren Vorlagen
+
+- **Begrüßung auf der Startseite:** „Guten Morgen!“, „Guten Tag!“ oder „Guten Abend!“ über dem Firmennamen, in der
+  Zierschrift des Stils (z. B. Schreibschrift in Drive-In, Leuchtschrift in Neon Nights). Nordlicht II bleibt ohne.
+  „Besonders gut lesbar“ zeigt die Begrüßung in der normalen Schrift.
+- **Anstoß:** Karten mit Rahmen im Farbverlauf Cyan → Pink, die erste Kennzahl als goldene „Spielerkarte“, Seitentitel
+  in Gold. **Nordlicht Noir:** erste Kennzahl auf einer dunkelblauen Karte mit goldener Beschriftung.
+- **Leuchten im Dunkeln:** In Neon Nights leuchten auch Karten, Rahmen-Schaltflächen, die aktive Navigation und die
+  Linie unter der Titelleiste; in Anstoß Rahmen-Schaltflächen und Titelleiste.
+- Fünf neue Schriften (Comic Neue, Cinzel, Saira Stencil One, Monoton, Yellowtail) sind unter „Open-Source-Lizenzen“
+  aufgeführt.
+
+## Neu in 0.9.40 (18.12.2026, Build 756) — Schriften für Beträge und Beschriftungen
+
+- **Beträge und Kennzahlen** erscheinen in den Zusatz-Stilen in der Zahlenschrift ihrer Stil-Vorlage (Drive-In,
+  Schutzraum, Werk 17, Anstoß, Klare Linie): Startseite, Rechnungsliste, Offene Posten, Kundenverlauf, Belege.
+- **Kleine Beschriftungen** („Umsatz … bisher“, „Zahlungsart“, „Preise als“) in Schrift, Farbe und Großbuchstaben des
+  Stils; in „Schutzraum“ auf einem Stahlschild. „Besonders gut lesbar“ bleibt überall bei Atkinson.
+- **„Belege & Ausgaben“ sieht aus wie Kontor:** Stil, Hell/Dunkel und Schrift werden aus Kontor übernommen; ohne Kontor
+  gilt Nordlicht II.
+
+## Neu in 0.9.39 (18.12.2026, Build 755) — Zahlungen aus „Belege & Ausgaben“ buchen
+
+- **Zahlungseingänge in „Belege & Ausgaben“:** Die App zeigt beim Prüfen eingelesener Kontoauszüge die offenen Rechnungen
+  aus Kontor und bucht die Zahlung in Kontor. Kontor prüft vorher, ob die Rechnung noch offen ist; lehnt es ab, steht der
+  Grund auf der Seite.
+- **Kleinunternehmer:** „Belege & Ausgaben“ übernimmt die Einstellung aus Kontor.
+- **Übungsdaten löschen** entfernt nach dem Umzug auch die TEST-Belege in „Belege & Ausgaben“. Die App hat dafür auch einen
+  eigenen Knopf „Übungsbelege löschen“ am Ende der Belegliste.
+
+## Neu in 0.9.38 (18.12.2026, Build 754) — Zusammenarbeit mit der App „Belege & Ausgaben“
+
+- **Belege umziehen:** Ist die neue App „Belege & Ausgaben“ installiert, bietet sie an, die Belege und Kontoauszüge aus
+  Kontor zu übernehmen. Sie werden vollständig und geprüft übertragen; Kontor behält eine Kopie zum Ansehen.
+- **Nach dem Umzug** zeigt Kontor unter „Belege & Ausgaben“ einen Hinweis mit „Belege & Ausgaben öffnen“; „Beleg
+  erfassen“ auf der Startseite öffnet die neue App. Der Export für den Steuerberater und die Datensicherung holen sich
+  die aktuellen Belege aus der neuen App.
+- **Scanner:** Kontor nimmt Ergebnisse aus der Scanner-App entgegen (Vorbereitung, noch ohne sichtbare Änderung).
+
+## Neu in 0.9.37 (18.12.2026, Build 753) — Status-Kästchen und Überschriften in den Zusatz-Stilen
+
+- **Status** („Abgeschlossen“, „Zum Prüfen“, „Offen: …“) in allen Zusatz-Stilen als umrandetes Kästchen in
+  Großbuchstaben, wie in den Stil-Vorlagen; „Überfällig“ bleibt gefüllt.
+- **Überschriften** in Werk 17 und Anstoß in Großbuchstaben.
+- **Schutzraum:** Seitentitel, Knöpfe und Filter in Großbuchstaben.
+- **Nordlicht Noir hell:** obere Leiste elfenbeinfarben mit goldbraunem Titel und doppelter Goldlinie.
+
 ## Neu in 0.9.36 (18.12.2026, Build 752) — Großbuchstaben in drei Zusatz-Stilen
 
 - **Anstoß, Werk 17 und Neon Nights:** Seitentitel und Knöpfe in Großbuchstaben wie in den Stil-Vorlagen, in Anstoß und

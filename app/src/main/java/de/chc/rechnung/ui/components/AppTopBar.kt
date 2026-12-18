@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.drawWithContent
 
 /** True when the title bar is short of space (narrow pane or large Android text size). */
 val LocalTopBarCompact = compositionLocalOf { false }
@@ -57,7 +58,7 @@ fun TopAppBar(
             CompositionLocalProvider(LocalTopBarCompact provides compact) {
                 StyledBar {
                     androidx.compose.material3.TopAppBar(
-                        title = { CompositionLocalProvider(LocalDensity provides titleDensity) { ProvideCaps(de.chc.rechnung.ui.theme.LocalStyleSpec.current.barTitleCaps) { title() } } },
+                        title = { CompositionLocalProvider(LocalDensity provides titleDensity) { ProvideCaps(de.chc.rechnung.ui.theme.LocalStyleSpec.current.barTitleCaps) { CompositionLocalProvider(LocalTextBrush provides de.chc.rechnung.ui.theme.LocalLookExtras.current.barTitleBrush) { title() } } } },
                         navigationIcon = navigationIcon,
                         actions = actions,
                         colors = barColors()
@@ -92,8 +93,17 @@ private fun barColors(): androidx.compose.material3.TopAppBarColors {
 private fun StyledBar(bar: @Composable () -> Unit) {
     val x = de.chc.rechnung.ui.theme.LocalLookExtras.current
     if (x.barBrush == null && x.barRules.isEmpty() && x.barStripes == null) { bar(); return }
+    // the tube glows in its own colour: the bottom rule's, at the glow's strength
+    val g = x.glow?.takeIf { x.glowBar }?.let { gl -> x.barRules.lastOrNull()?.second?.copy(alpha = gl.alpha) ?: gl }
     androidx.compose.foundation.layout.Column(
-        if (x.barBrush != null) Modifier.background(x.barBrush) else Modifier
+        (if (x.barBrush != null) Modifier.background(x.barBrush) else Modifier)
+            // 757 (A15): the tube glow under the bar, drawn over the page's top edge (the bar is placed after the body).
+            .then(if (g != null) Modifier.drawWithContent {
+                drawContent()
+                val h = 10.dp.toPx()
+                drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(g, g.copy(alpha = 0f)), startY = size.height, endY = size.height + h),
+                    topLeft = androidx.compose.ui.geometry.Offset(0f, size.height), size = androidx.compose.ui.geometry.Size(size.width, h))
+            } else Modifier)
     ) {
         bar()
         x.barRules.forEach { (h, c) ->
