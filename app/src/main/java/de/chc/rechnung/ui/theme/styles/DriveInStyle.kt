@@ -66,6 +66,7 @@ private val DriveInLight = StyleLook(
         info = Color(0xFF2B6A8C), subtle = Color(0xFF5E605C)
     ),
     extras = LookExtras(
+        greetingColor = Color(0xFFC8312B),
         labelColor = Color(0xFFA3241F),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF22282B)), chipActiveContent = Color(0xFFF6EEDC), chipActiveBorder = Color(0xFF22282B),
@@ -97,6 +98,7 @@ private val DriveInDark = StyleLook(
         info = Color(0xFF7FB8E0), subtle = Color(0xFFA9A291)
     ),
     extras = LookExtras(
+        greetingColor = Color(0xFFDC4139), /* sheet C8312B is 2.8:1 on Asphalt */
         labelColor = Color(0xFFF0806F),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFFF6EEDC)), chipActiveContent = Color(0xFF22282B), chipActiveBorder = Color(0xFFBDB6A6),
@@ -118,6 +120,7 @@ val DRIVE_IN = AppStyle(
     // 747: full style-sheet look (Claas 17.12.2026): ink outline and a hard offset shadow, Asphalt bar with
     // Mustard and Ketchup stripes, round "+". Main action stays Mustard (tweak); Ketchup only for overdue/warnings.
     spec = StyleSpec(
+        greetingFont = de.chc.rechnung.ui.theme.YellowtailGreeting, greetingSp = 26f,
         buttonShape = RoundedCornerShape(10.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(14.dp),
         inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.circle, outline = 2.dp, shadowOffset = 3.dp, cardShadowOffset = 4.dp,
         bodyFont = RobotoCondensedBody, labelFont = RobotoCondensedChip, labelCaps = true, labelLetterSpacing = 1.44.sp, figuresFont = de.chc.rechnung.ui.theme.RobotoMonoFigures, chipFont = RobotoCondensedChip, badgeShape = RoundedCornerShape(6.dp), filledOverdue = true

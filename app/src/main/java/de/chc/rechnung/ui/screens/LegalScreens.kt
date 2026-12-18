@@ -233,6 +233,7 @@ private fun licensesText(context: android.content.Context): String {
     return buildString {
         append("Diese App verwendet folgende Open-Source-Bibliotheken, alle unter der Apache License, Version 2.0:\n\n")
         LIBRARIES.forEach { append("• ").append(it).append('\n') }
+        append("• Schrift Yellowtail – Astigmatic (Brian J. Bonislawsky) (Begrüßung im Stil „Drive-In“)\n")
         append("\nUnter der MIT-Lizenz (Text unten):\n\n")
         append("• Bouncy Castle (Verschlüsselungsbausteine, über PdfBox-Android) – The Legion of the Bouncy Castle Inc.\n")
         append("\nFarbprofil sRGB2014 – International Color Consortium (frei verwendbar und weitergebbar)\n")
@@ -253,6 +254,10 @@ private fun licensesText(context: android.content.Context): String {
         append("• Roboto Mono – The Roboto Mono Project Authors (Beträge im Stil „Drive-In“)\n")
         append("• Share Tech Mono – Carrois Type Design, Ralph du Carrois (Beträge in den Stilen „Werk 17“ und „Schutzraum“)\n")
         append("• Teko – The Teko Project Authors (Kennzahlen im Stil „Anstoß“)\n")
+        append("• Comic Neue – The Comic Neue Project Authors (Begrüßung im Stil „Klare Linie“)\n")
+        append("• Cinzel – The Cinzel Project Authors (Begrüßung im Stil „Nordlicht Noir“)\n")
+        append("• Saira Stencil One – The Saira Stencil Project Authors (Begrüßung im Stil „Werk 17“)\n")
+        append("• Monoton – Vernon Adams (Begrüßung im Stil „Neon Nights“)\n")
         append("• Liberation Sans (Ersatzschrift in PdfBox-Android) – Google Corporation, Red Hat, Inc.\n")
         append("\nPdfBox-Android enthält außerdem Schriftmaße und Zeichenlisten von Adobe und Daten des Unicode-Konsortiums " +
             "(Hinweise und Lizenzen unten).\n")
@@ -268,7 +273,7 @@ private fun licensesText(context: android.content.Context): String {
         // 729 (review M6): Apache 2.0 §4(d) – the NOTICE of PdfBox/PDFBox, plus the Adobe and Unicode data licences.
         runCatching { context.assets.open("licenses/PdfBox-Android-NOTICE.txt").bufferedReader().use { it.readText() } }.getOrNull()
             ?.let { append("\n\n").append(it) }
-        listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt", "licenses/OFL-Fredoka.txt", "licenses/OFL-Cormorant.txt", "licenses/OFL-Titan-One.txt", "licenses/OFL-Passion-One.txt", "licenses/OFL-Saira.txt", "licenses/OFL-Roboto-Mono.txt", "licenses/OFL-Share-Tech-Mono.txt", "licenses/OFL-Teko.txt", "licenses/OFL-Titillium-Web.txt", "licenses/OFL-Rajdhani.txt", "licenses/OFL-Nunito.txt", "licenses/OFL-Jost.txt", "licenses/OFL-Roboto-Condensed.txt", "licenses/OFL-Exo-2.txt").forEach { f ->
+        listOf("licenses/OFL-DM-Sans.txt", "licenses/OFL-Atkinson-Hyperlegible.txt", "licenses/OFL-Fredoka.txt", "licenses/OFL-Cormorant.txt", "licenses/OFL-Titan-One.txt", "licenses/OFL-Passion-One.txt", "licenses/OFL-Saira.txt", "licenses/OFL-Roboto-Mono.txt", "licenses/OFL-Share-Tech-Mono.txt", "licenses/OFL-Teko.txt", "licenses/OFL-Comic-Neue.txt", "licenses/OFL-Cinzel.txt", "licenses/OFL-Saira-Stencil-One.txt", "licenses/OFL-Monoton.txt", "licenses/OFL-Titillium-Web.txt", "licenses/OFL-Rajdhani.txt", "licenses/OFL-Nunito.txt", "licenses/OFL-Jost.txt", "licenses/OFL-Roboto-Condensed.txt", "licenses/OFL-Exo-2.txt").forEach { f ->
             runCatching { context.assets.open(f).bufferedReader().use { it.readText() } }.getOrNull()?.let { append("\n\n").append(it) }
         }
     }

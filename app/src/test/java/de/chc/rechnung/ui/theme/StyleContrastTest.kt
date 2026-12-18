@@ -23,7 +23,7 @@ class StyleContrastTest {
     }
 
     /** Pairs (name, foreground, background, minimum ratio) for one look. */
-    private fun pairs(look: StyleLook): List<Pair<String, Triple<Color, Color, Double>>> {
+    private fun pairs(look: StyleLook, greetingSp: Float = 0f): List<Pair<String, Triple<Color, Color, Double>>> {
         val c = look.colors
         val p = look.palette
         val text = 4.5
@@ -78,6 +78,8 @@ class StyleContrastTest {
         x.cardBorderBrush?.let { b -> stops(b).forEachIndexed { i, st -> out += "cardBorderBrush$i/background" to Triple(st, c.background, 3.0) } }
         face("kpiContent", x.kpiContent, x.kpiBrush, text, emptyList())
         face("kpiLabel", x.kpiLabel, x.kpiBrush, text, emptyList())
+        // 757 (A16): greeting line on the page; ≥ 18.66 sp is large text (the greeting fonts are bold or display faces).
+        x.greetingColor?.let { gc -> out += "greetingColor/background" to Triple(gc, c.background, if (greetingSp >= 18.66f) 3.0 else text) }
         // 752: a card outline of its own is a non-text border on the page.
         x.cardOutline?.let { out += "cardOutline/background" to Triple(it, c.background, 3.0) }
         return out
@@ -98,7 +100,7 @@ class StyleContrastTest {
         val failures = mutableListOf<String>()
         for (style in AppStyles.all) {
             for ((lookName, look) in listOf("hell" to style.light, "dunkel" to style.dark)) {
-                for ((name, t) in pairs(look)) {
+                for ((name, t) in pairs(look, style.spec.greetingSp)) {
                     val r = ratio(t.first, t.second)
                     if (r < t.third) failures += "${style.id} $lookName $name: %.2f < %.1f".format(r, t.third)
                 }

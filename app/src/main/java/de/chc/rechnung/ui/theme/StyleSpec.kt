@@ -55,6 +55,11 @@ data class StyleSpec(
     val labelCaps: Boolean = false,
     val labelLetterSpacing: TextUnit = TextUnit.Unspecified,
     val figuresMinSp: Float = 0f,
+    /** 757 (A16): the greeting line on Start („Guten Morgen!“) in the style's decoration font; null = no greeting line. */
+    val greetingFont: FontFamily? = null,
+    val greetingSp: Float = 20f,
+    val greetingCaps: Boolean = false,
+    val greetingLetterSpacing: TextUnit = TextUnit.Unspecified,
     /** Body, label and small-title text; null = DM Sans. „Besonders gut lesbar“ always wins (Atkinson). */
     val bodyFont: FontFamily? = null,
     /** Overdue / negative highlights filled in errorContainer (cards, „Überfällig“ badges) instead of a tint. */
@@ -93,6 +98,9 @@ data class LookExtras(
     /** 756 (A9): colour of small captions; null = onSurfaceVariant. With [labelPlaque] the text sits on that plate. */
     val labelColor: Color? = null,
     val labelPlaque: Brush? = null,
+    /** 757 (A16): greeting colour and the optional glow around its letters (Neon). */
+    val greetingColor: Color? = null,
+    val greetingGlow: Color? = null,
     /** Colour of the ink outline ([StyleSpec.outline]). */
     val outlineColor: Color? = null,
     /** Colour of the hard shadow ([StyleSpec.shadowOffset]). */

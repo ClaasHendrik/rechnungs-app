@@ -64,6 +64,7 @@ private val AnstossLight = StyleLook(
         info = Color(0xFF1F5F94), subtle = Color(0xFF4F5B78)
     ),
     extras = LookExtras(
+        greetingColor = Color(0xFF00697F),
         cardBorderBrush = Brush.linearGradient(listOf(Color(0xFF00697F), Color(0xFFC8004A))), kpiBrush = Brush.linearGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F), Color(0xFFB07A0A))), kpiContent = Color(0xFF0A1126), /* caption in kpiContent: sheet 3A2A00 is 3.7:1 on the dark gold */
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F))), chipActiveContent = Color(0xFF0A1126), chipActiveBorder = Color(0xFFFFF4C2),
@@ -98,6 +99,7 @@ private val AnstossDark = StyleLook(
         info = Color(0xFF6FB8F0), subtle = Color(0xFF8E9BBD)
     ),
     extras = LookExtras(
+        greetingColor = Color(0xFF00E5FF),
         cardBorderBrush = Brush.linearGradient(listOf(Color(0xFF00E5FF), Color(0xFFFF007A))), kpiBrush = Brush.linearGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F), Color(0xFFB07A0A))), kpiContent = Color(0xFF0A1126), /* caption in kpiContent: sheet 3A2A00 is 3.7:1 on the dark gold */
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F))), chipActiveContent = Color(0xFF0A1126), chipActiveBorder = Color(0xFFFFF4C2),
@@ -122,6 +124,7 @@ val ANSTOSS = AppStyle(
     // 747: full style-sheet look (Claas 17.12.2026): navy stadium bar with a gold title, sporty italic Exo 2 on
     // headings and buttons (if the titles fit), diamond "+", magenta overdue in both looks.
     spec = StyleSpec(
+        greetingFont = de.chc.rechnung.ui.theme.Exo2Greeting, greetingSp = 17f, greetingCaps = true, greetingLetterSpacing = 1.02.sp,
         buttonShape = RoundedCornerShape(10.dp), chipShape = StyleShapes.slanted(10f), cardShape = RoundedCornerShape(12.dp),
         inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.diamond, outline = 2.dp,
         buttonFont = Exo2Heading, buttonLetterSpacing = 0.5.sp, bodyFont = TitilliumBody, labelFont = Exo2Heading, labelCaps = true, labelLetterSpacing = 0.96.sp, figuresFont = de.chc.rechnung.ui.theme.TekoFigures, figuresMinSp = 22f, chipFont = Exo2Heading, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(6.dp), headingCaps = true, filledOverdue = true

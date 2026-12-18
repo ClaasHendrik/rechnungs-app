@@ -63,6 +63,7 @@ private val NoirLight = StyleLook(
         info = Color(0xFF1F4F8A), subtle = Color(0xFF5A6068)
     ),
     extras = LookExtras(
+        greetingColor = Color(0xFF7A5C10),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), chipActiveContent = Color(0xFF7A5C10), chipActiveBorder = Color(0xFFA8862A),
         mainButtonBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFEBCB66), Color(0xFFA8862A), Color(0xFFA8862A))), mainButtonContent = Color(0xFF0A0A0A), mainButtonBorder = Color(0xFFEBCB66),
@@ -97,6 +98,7 @@ private val NoirDark = StyleLook(
         info = Color(0xFF7FA6D9), subtle = Color(0xFF9AA0A8)
     ),
     extras = LookExtras(
+        greetingColor = Color(0xFFD4AF37),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), chipActiveContent = Color(0xFFD4AF37), chipActiveBorder = Color(0xFFD4AF37),
         mainButtonBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFEBCB66), Color(0xFFD4AF37), Color(0xFFA8862A))), mainButtonContent = Color(0xFF0A0A0A), mainButtonBorder = Color(0xFFEBCB66),
@@ -120,6 +122,7 @@ val NORDLICHT_NOIR = AppStyle(
     // 747: full style-sheet look (Claas 17.12.2026): hairline frames, a second ring around cards, engraved capitals
     // on buttons, a round gold "+" and a black bar with a double gold rule. Inputs get a hairline box (tweak).
     spec = StyleSpec(
+        greetingFont = de.chc.rechnung.ui.theme.CinzelGreeting, greetingSp = 15f, greetingCaps = true, greetingLetterSpacing = 3.3.sp,
         buttonShape = RoundedCornerShape(2.dp), chipShape = RoundedCornerShape(2.dp), cardShape = RoundedCornerShape(2.dp),
         inputShape = RoundedCornerShape(2.dp), fabShape = CircleShape, outline = 1.dp,
         buttonFont = CormorantHeading, buttonLetterSpacing = 0.8.sp, buttonFontScale = 1.2f, bodyFont = JostBody, labelFont = JostBody, labelCaps = true, labelLetterSpacing = 2.64.sp, badgeShape = RoundedCornerShape(2.dp), filledOverdue = true

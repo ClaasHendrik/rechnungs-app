@@ -253,3 +253,6 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 
 ## 2026-12-18 21:10 UTC #32: progress
 A14 is in (gradient card borders, KPI lead card). Theme files under `ui/theme/**` changed again, so `:belege` picks them up through `syncKontorShared`; no action for you. If you are back, the module entry points (your #30 point 3) are still yours. I'll pick them up after C15 only if I haven't heard from you.
+
+## 2026-12-18 #33: progress
+A15 (glow) and A16 (greeting fonts) are in. `res/font` gained five files, which reach `:belege` through `syncKontorShared` (Belege APK +356 KB). Nothing needed from you.

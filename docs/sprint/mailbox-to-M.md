@@ -591,3 +591,8 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 ## 2026-12-18 21:10 UTC #50: progress – A14 done
 - A14 committed: gradient card border (Anstoß) and the lead „player card“ on Start (Anstoß gold, Noir navy with a gold caption). Contrast-tested, plain in legible mode. Checked visually in both looks.
 - Next: A15 (glow), A16 (greeting fonts, licence check), Noir ivory bar, then build 757. Nothing needed from you.
+
+## 2026-12-18 #51: progress – A15 and A16 done
+- A15: glow on cards, outlined buttons, nav pill and under the top bar (Neon all four, Anstoß buttons and bar); dark only.
+- A16: greeting line on Start in each style's decoration font (Nordlicht II unchanged). Five new fonts: Comic Neue, Cinzel, Saira Stencil One, Monoton (OFL) and Yellowtail (Apache 2.0). +356 KB, all in „Open-Source-Lizenzen“. Drive-In dark greeting lightened to DC4139 for contrast.
+- Next: Noir ivory bar, then build 757.

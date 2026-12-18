@@ -60,6 +60,7 @@ private val KlareLinieLight = StyleLook(
         info = Color(0xFF2A5D9A), subtle = Color(0xFF5A5650)
     ),
     extras = LookExtras(
+        greetingColor = Color(0xFF2A5D9A),
         labelColor = Color(0xFF2A5D9A),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF2A5D9A)), chipActiveContent = Color.White, chipActiveBorder = Color(0xFF1E1E1E), navIndicatorRing = 2.dp to Color(0xFF1E1E1E),
@@ -89,6 +90,7 @@ private val KlareLinieDark = StyleLook(
         info = Color(0xFF8DB4E8), subtle = Color(0xFFADA593)
     ),
     extras = LookExtras(
+        greetingColor = Color(0xFF8DB4E8),
         labelColor = Color(0xFF8DB4E8),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
         chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF8DB4E8)), chipActiveContent = Color(0xFF1B1A17), chipActiveBorder = Color(0xFFD9D2C0), navIndicatorRing = 2.dp to Color(0xFFD9D2C0),
@@ -107,6 +109,7 @@ val KLARE_LINIE = AppStyle(
     corner = 6.dp,
     // 747: full style-sheet look (Claas 17.12.2026): one even ink line around buttons, cards, chips and fields.
     spec = StyleSpec(
+        greetingFont = de.chc.rechnung.ui.theme.ComicNeueGreeting, greetingSp = 20f,
         buttonShape = RoundedCornerShape(8.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(6.dp),
         inputShape = RoundedCornerShape(6.dp), outline = 2.dp, buttonFont = FredokaHeading, bodyFont = NunitoBody, labelFont = FredokaHeading, labelCaps = true, labelLetterSpacing = 0.72.sp, figuresFont = de.chc.rechnung.ui.theme.NunitoExtraBoldFigures, chipFont = FredokaHeading, badgeShape = StyleShapes.pill, filledOverdue = true
     )

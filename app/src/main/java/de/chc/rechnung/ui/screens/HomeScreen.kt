@@ -86,6 +86,7 @@ fun HomeScreen(
         ) {
             // 1 · Header
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                de.chc.rechnung.ui.components.Greeting()
                 Text(settings.businessName.ifBlank { "Ihr Betrieb" }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(
                     LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d. MMMM yyyy", Locale.GERMANY)) +

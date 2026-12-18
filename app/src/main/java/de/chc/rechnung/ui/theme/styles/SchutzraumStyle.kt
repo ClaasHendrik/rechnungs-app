@@ -68,6 +68,7 @@ private val SchutzraumLight = StyleLook(
         info = ShelterBlue, subtle = Color(0xFF4A525A)
     ),
     extras = LookExtras(
+        greetingColor = Color(0xFFBE3A14),
         labelColor = Color(0xFFFFFFFF),
         labelPlaque = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF6A737C), Color(0xFF4A525A))),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
@@ -101,6 +102,7 @@ private val SchutzraumDark = StyleLook(
         info = Color(0xFF6FB0F0), subtle = Color(0xFF98A2AD)
     ),
     extras = LookExtras(
+        greetingColor = Color(0xFFFF6B4A),
         labelColor = Color(0xFFFFFFFF),
         labelPlaque = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF5A636C), Color(0xFF71767D)) /* sheet 8A9098: white only 3.2:1 → nearest grey with 4.5:1 */),
         // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
@@ -124,6 +126,7 @@ val SCHUTZRAUM = AppStyle(
     // 747: full style-sheet look (Claas 17.12.2026): heavy 3 dp frames with a soft offset shadow, green bar without
     // frame (Claas), blue nav bar with a yellow line, Passion One on buttons.
     spec = StyleSpec(
+        greetingFont = de.chc.rechnung.ui.theme.PassionOneGreeting, greetingSp = 21f,
         buttonShape = RoundedCornerShape(8.dp), chipShape = RoundedCornerShape(6.dp), cardShape = RoundedCornerShape(8.dp),
         inputShape = RoundedCornerShape(6.dp), fabShape = StyleShapes.circle, outline = 3.dp, shadowOffset = 3.dp,
         buttonFont = PassionOneHeading, buttonLetterSpacing = 0.5.sp, bodyFont = SairaCondensedBody, labelFont = SairaCondensedChip, labelCaps = true, labelLetterSpacing = 1.1.sp, figuresFont = de.chc.rechnung.ui.theme.ShareTechMonoFigures, chipFont = SairaCondensedChip, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(4.dp), filledOverdue = true
