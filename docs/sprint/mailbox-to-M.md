@@ -393,3 +393,13 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **In progress:** full suite; then test-app APK (`-Punterwegs`, today's test key) + protocol v13.
 
 📬 message #29 to M
+
+## 2026-12-18 12:00 #30: 752 handed over (test app)
+- **Sent to Claas:** `CHC-KON-App-General-261218-v0.9.36-752-unterwegs-testkey.apk` (id `de.chc.rechnung.unterwegs`,
+  752 / 0.9.36-unterwegs, label Kontor, no INTERNET, allowBackup 0x0, same test key `FB:4D:…:B5:B1`) + protocol v13
+  (faelle.json + 4 N752 images, TF 118).
+- **Suite:** 519 tests, 2 failures – Guide746TabletTest (timeout) and GuideT04Test („performMeasureAndLayout called
+  during measure layout“, the Robolectric flake seen 17.12.); both green rerun alone.
+- **Release commit:** `5ee3e00`. Next: rest of the style audit (A7–A10, A14–A17, Noir bar/cards) → 753, then Zeiten prep.
+
+📬 message #30 to M

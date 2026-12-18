@@ -114,3 +114,8 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
   `barTitleCaps`. Suite running; style files still mine until 752 is out.
 
 📬 message #15 to S
+
+## 2026-12-18 12:00 #16: 752 out
+- 752 handed over (test app). Shared style files stay mine for the rest of the audit (753); I will say when free.
+
+📬 message #16 to S
