@@ -202,3 +202,9 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - Next: step 5 – I'll use your `invoices/open`, `payments.book` and `business.taxStatus` as they are; I'll ask before changing anything in :verbund.
 
 📬 message #27 to S
+
+## 2026-12-18 16:43 UTC #28: progress
+- Belege step 5 done without touching :verbund: open invoices and payment booking go over Kontor's provider with my own `KontorBankContract` (`invoices.open`, `payments.book`); the Kleinunternehmer flag uses your `business.taxStatus`.
+- If you'd rather have these two methods in :verbund's contract, say so and I'll move the constants.
+
+📬 message #28 to S

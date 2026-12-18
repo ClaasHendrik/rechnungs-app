@@ -169,6 +169,12 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
     var openInvoices by remember { mutableStateOf<List<OpenInvoiceList.Entry>>(emptyList()) }
     var reload by remember { mutableStateOf(0) }
     var choose by remember { mutableStateOf<BankLine?>(null) }
+    // Step 5: in the Belege app the payment is booked by Kontor, which can refuse or not answer – shown, never a crash.
+    var bookError by remember { mutableStateOf<String?>(null) }
+    fun bookLine(line: BankLine, invoiceId: Long) = scope.launch {
+        bookError = runCatching { BankImport.book(app, line, invoiceId) }.exceptionOrNull()?.let { it.message ?: "Die Zahlung konnte nicht gebucht werden." }
+        reload++
+    }
     LaunchedEffect(reload, lines.size) { openInvoices = withContext(Dispatchers.IO) { OpenInvoiceList.load(app) } }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -180,6 +186,7 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
         }) { padding ->
             LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 notice?.let { item { Text(it, style = MaterialTheme.typography.bodySmall) } }
+                bookError?.let { item { Text(it, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } }
                 if (lines.isEmpty()) item { Text("Alle eingelesenen Zahlungen sind erledigt.") }
                 items(lines, key = { it.id }) { line ->
                     val match = BankImport.suggest(line, openInvoices)
@@ -194,7 +201,7 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
                                 Text("Warum: ${match.why}" + if (!match.exact) " – Betrag weicht ab (Teilzahlung?)" else "", style = MaterialTheme.typography.bodySmall)
                             } else Text("Keine passende offene Rechnung gefunden.", style = MaterialTheme.typography.bodySmall)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (match != null) Button(onClick = { scope.launch { BankImport.book(app, line, match.entry.invoiceId); reload++ } }) { Text("Buchen") }
+                                if (match != null) Button(onClick = { bookLine(line, match.entry.invoiceId) }) { Text("Buchen") }
                                 OutlinedButton(onClick = { choose = line }) { Text(if (match != null) "Andere" else "Rechnung wählen") }
                                 TextButton(onClick = { scope.launch { BankImport.ignore(app, line) } }) { Text("Ignorieren") }
                             }
@@ -212,7 +219,7 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (openInvoices.isEmpty()) item { Text("Keine offenen Rechnungen.") }
                     items(openInvoices, key = { it.invoiceId }) { e ->
-                        TextButton(onClick = { choose = null; scope.launch { BankImport.book(app, line, e.invoiceId); reload++ } }, modifier = Modifier.fillMaxWidth()) {
+                        TextButton(onClick = { choose = null; bookLine(line, e.invoiceId) }, modifier = Modifier.fillMaxWidth()) {
                             Text("${e.number} · ${e.customerName} · offen ${eur.format(e.open)}")
                         }
                     }

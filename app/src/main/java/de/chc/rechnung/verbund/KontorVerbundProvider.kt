@@ -45,6 +45,13 @@ class KontorVerbundProvider : ContentProvider() {
                 BelegeMoved.confirm(ctx)
                 putLong(de.chc.rechnung.belege.BelegeHandoverContract.KEY_MOVED_AT, BelegeMoved.movedAt(ctx))
             }
+            // Bank matching in the Belege app (Z, step 5): open invoices out, one checked payment in.
+            de.chc.rechnung.belege.KontorBankContract.METHOD_OPEN_INVOICES -> Bundle().apply {
+                val app = ctx.applicationContext as de.chc.rechnung.RechnungApp
+                putString(de.chc.rechnung.belege.KontorBankContract.KEY_JSON,
+                    de.chc.rechnung.belege.KontorBankContract.toJson(runBlocking { de.chc.rechnung.domain.OpenInvoiceList.load(app) }))
+            }
+            de.chc.rechnung.belege.KontorBankContract.METHOD_BOOK_PAYMENT -> BelegeBankBooking.book(ctx.applicationContext as de.chc.rechnung.RechnungApp, extras)
             else -> null
         }
     }

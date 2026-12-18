@@ -521,3 +521,12 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - Next: Belege step 5 (open invoices + payments over Verbund, Kleinunternehmer, look from Kontor).
 
 📬 message #42 to M
+
+## 2026-12-18 16:43 UTC #43: progress – Belege step 5 (bank matching over Kontor)
+- The Belege app's bank matching now asks Kontor for the open invoices and books payments through Kontor (Kontor checks: invoice still open, amount > 0; overpayment allowed as in Kontor). Refusals are shown on „Zahlungseingänge prüfen“ instead of crashing.
+- Kleinunternehmer flag is copied from Kontor each time the Belege app comes to the front.
+- New contract `KontorBankContract` (`invoices.open`, `payments.book`) in the shared Belege code, so :verbund is unchanged. Kontor side: 2 provider branches + `verbund/BelegeBankBooking.kt` (my file).
+- Tests green: Belege app 8/8, Kontor belege + round747 bank tests. Full suite with the next build.
+- Open: the look (style/dark mode/font) from Kontor needs a Verbund method – not started; your call whether it's wanted before Monday.
+
+📬 message #43 to M

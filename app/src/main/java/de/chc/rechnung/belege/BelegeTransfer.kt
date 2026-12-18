@@ -199,3 +199,34 @@ object BelegeHandoverContract {
     const val KEY_SUMMARY = "summary"
     const val KEY_MOVED_AT = "movedAt"
 }
+
+/**
+ * Bank matching in the Belege app (step 5): open invoices and payments stay in Kontor; the Belege app asks for them
+ * over Kontor's Verbund provider (signature-protected). [de.chc.rechnung.domain.OpenInvoiceList.Entry] has the same
+ * name and shape in both apps, so these helpers are shared.
+ */
+object KontorBankContract {
+    /** Kontor: the open invoices as JSON ([KEY_JSON]). */
+    const val METHOD_OPEN_INVOICES = "invoices.open"
+    /** Kontor: book one incoming payment: [KEY_INVOICE_ID], [KEY_AMOUNT], [KEY_DATE] (epoch day), [KEY_NOTE]; answers [KEY_OK] or [KEY_ERROR]. */
+    const val METHOD_BOOK_PAYMENT = "payments.book"
+    const val KEY_JSON = "json"
+    const val KEY_INVOICE_ID = "invoiceId"
+    const val KEY_AMOUNT = "amount"
+    const val KEY_DATE = "date"
+    const val KEY_NOTE = "note"
+    const val KEY_OK = "ok"
+    const val KEY_ERROR = "error"
+
+    fun toJson(list: List<de.chc.rechnung.domain.OpenInvoiceList.Entry>): String = org.json.JSONArray().apply {
+        list.forEach { put(org.json.JSONObject().put("id", it.invoiceId).put("number", it.number).put("customer", it.customerName).put("open", it.open)) }
+    }.toString()
+
+    fun fromJson(json: String?): List<de.chc.rechnung.domain.OpenInvoiceList.Entry> = runCatching {
+        val a = org.json.JSONArray(json ?: return emptyList())
+        (0 until a.length()).map { i ->
+            val o = a.getJSONObject(i)
+            de.chc.rechnung.domain.OpenInvoiceList.Entry(o.getLong("id"), o.getString("number"), o.getString("customer"), o.getDouble("open"))
+        }
+    }.getOrDefault(emptyList())
+}

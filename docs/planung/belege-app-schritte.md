@@ -33,8 +33,8 @@ The in-app Belege in Kontor stays as it is until the separate app is proven (M #
 ## Step 1 notes
 
 - Practice data (M #36, done): Kontor's „Übungsdaten löschen“ also clears the paired Belege app (`belege.deletePractice`); the Belege app has its own „Übungsbelege löschen“ at the end of the list.
-- Bank matching shows no open invoices yet (they live in Kontor; step 5), so imported bank lines wait.
-- Kleinunternehmer flag and look (style, dark mode, font) are the Belege app's own until step 5 reads them from Kontor.
+- Step 5 (done, 18.12.): bank matching asks Kontor for open invoices (`invoices.open`) and books through Kontor (`payments.book`, Kontor checks: invoice open, amount > 0; overpayment allowed as in Kontor). Refusals and „Kontor antwortet nicht“ are shown on the review page. Without Kontor the list is empty and bank lines wait. Contract: `KontorBankContract` (shared, not in :verbund).
+- Kleinunternehmer flag: copied from Kontor (`business.taxStatus`) whenever the Belege app comes to the front with Kontor connected. Look (style, dark mode, font) is still the Belege app's own – needs a Verbund method (open, ask S/M).
 - Correction records (level B) carry the Belege app's own device id.
 - Test builds of Kontor and Belege are built with `-PverbundTag=TEST` (permission `VERBUND_TEST`), so the two test apps
   (same test key) can talk to each other. Kontor 753 has no Verbund yet: next to it Belege says „Kontor ist installiert,

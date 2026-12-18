@@ -64,6 +64,12 @@ fun BelegeAppRoot(onExit: () -> Unit) {
     // Connected: does Kontor still hold Belege that are not here yet? (design §8; checked with the Kontor state)
     var offer by remember { mutableStateOf<KontorHandover.Offer>(KontorHandover.Offer.None) }
     var refresh by remember { mutableStateOf(0) }
+    // Step 5: the Kleinunternehmer flag is Kontor's; the local copy only bridges the time Kontor is not reachable.
+    LaunchedEffect(kontor) {
+        if (kontor == KontorStatus.State.CONNECTED) withContext(Dispatchers.IO) {
+            de.chc.rechnung.domain.KontorLink.kleinunternehmer(context)?.let { (context.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository.setKleinunternehmer(it) }
+        }
+    }
     LaunchedEffect(kontor, refresh) {
         offer = if (kontor == KontorStatus.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { KontorHandover.offer(context) }.getOrDefault(KontorHandover.Offer.None) }
         else KontorHandover.Offer.None
