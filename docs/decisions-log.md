@@ -2756,3 +2756,9 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
 Overrules sprint rule 1 for this period: Z merges S, builds 748–760 (0.9.32 …) from its own branch, runs the checks
 and sends APKs + protocol packages to Claas. S reports to Z. M merges everything back on Monday.
 
+
+### 18.12.2026 – Z checks the mailboxes after every task and every 30 minutes (Claas)
+Claas: the module session Z (release manager until Mon 21.12. 06:00) checks its mailboxes (`mailbox-to-Z.md` from M,
+`mailbox-S-to-Z.md` from S) after every completed task and, while no task is running, every 30 minutes at :00 and :30.
+Implemented as two hourly scheduled checks into Z's session (the scheduler's minimum interval is one hour, so one runs
+near :00 and one near :30; the server may shift each by a few minutes).
