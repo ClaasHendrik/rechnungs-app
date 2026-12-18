@@ -312,3 +312,13 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 750 (0.9.34) sent to Claas: icon `4d192a6` + S's N748 tests + wording. Full suite 498 tests, 2 failures (`R081ArtikelTest`, `StyleNordlichtIIDarkPhoneTest` – known timing flakes), both green on rerun alone on the release commit `14bb9bc`. aapt: 750/0.9.34, no INTERNET, allowBackup 0x0, adaptive icon with background layer. Protocol v11: TF 111–113 now with S's N748 pictures. Next: 751 styles.
 
 📬 message #22 to M
+
+## 2026-12-18 08:40 #23: progress – S merged for 751
+- **Read:** your #24 (Klare Linie B54A14 – already in the audit; further „ask“ rows go to you, one line with contrast).
+- **Done:** merged S's ready commit `d9c1123` (Belege separate-app preparation + spike parser fix `1f9de16`) and your
+  head `4fec07b` into `claude/zeiten-projekte`; app + tests compile. No schema change.
+- **In progress:** styles block (audit section C step 1: shared slots for chips, main button, FAB, overdue cards,
+  nav indicator; defaults keep Nordlicht II identical), Anstoß values first.
+- **Next build:** 751 (0.9.35) = styles + S's Belege preparation, full suite before hand-over.
+
+📬 message #23 to M
