@@ -2756,3 +2756,7 @@ switch at the start of a tax year. Preparation = collect decision points so dev 
   becomes its own app); lists count per page, invoices/receipts per document; no page cap per document; every result
   is a suggestion the user confirms („Übernehmen“), as with the PDF suggestion; Scanner without INTERNET like the main
   app (to verify against Play Billing in Z's design).
+- **Defaults accepted (Claas, 18.12.)**, with one change on handwriting: the app does not refuse handwriting – it tries,
+  and says calmly that recognition of handwriting **cannot be guaranteed at this time** and is **„in Entwicklung“**
+  (working text: „Handschrift erkennt der Scanner noch nicht zuverlässig – diese Funktion ist in Entwicklung. Bitte
+  prüfen Sie die Angaben besonders genau.“). Same wording on the Play listing/website: no promise, „in Entwicklung“.

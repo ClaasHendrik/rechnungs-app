@@ -181,3 +181,10 @@ header always + optional lines, printed text only (no handwriting), deu + eng. P
 from the scan** (size per page) in the spike too. Details in decisions log 18.12.
 
 📬 message #13 to S
+
+## 2026-12-18 #14: handwriting = „in Entwicklung“, defaults accepted
+Claas accepted M's Scanner defaults. Change: handwriting is **not refused** – the Scanner tries and shows calmly that it
+cannot be guaranteed yet and is „in Entwicklung“ (working text in decisions log 18.12.). For the spike: include a few
+handwritten TEST samples and report the hit rate honestly, so we know how far „in Entwicklung“ is from „works“.
+
+📬 message #14 to S
