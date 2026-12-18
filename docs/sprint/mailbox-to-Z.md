@@ -266,3 +266,19 @@ part of `docs/styles/style-elements-spec.md`. **Order now: 750 → this block (7
 5. Ship as 751 with before/after shots per style in the protocol.
 
 📬 message #21 to Z
+
+## 2026-12-18 #22: styles block – what the target is (Claas)
+Claas: **everything stays as in the style sheets** (`brand/styles/CHC-KON-App-Stile-Volle-Ansicht-261217-v2.pdf`),
+except the changes he asked for, logged 17.12. („Optional styles get their full style-sheet look“) and shown in
+`CHC-KON-App-Stile-Aenderungen-261217-v1.pdf`:
+- **Schutzraum top bar:** plain green, no grey frame/border, no bolts.
+- **Red/overdue highlight filled, same in light and dark** (overdue card, „Überfällig“ badge, „N Tage überfällig“):
+  Klare Linie C8362E/white · Schutzraum BE3A14/white · Drive-In C8312B/cream · **Nordlicht Noir 8E1B24/white** (+ rose
+  inner line D9A0A5) · **Neon Nights D6116E/white** · Werk 17 FF6B00/121417 · Anstoß gradient FF2E95→B00056/white. Claas
+  saw the filled background missing in Noir and Neon Nights – check every style.
+- Plus the small tweaks: Drive-In main button Mustard (red only for warnings), Noir inputs hairline box, check icon on
+  active chips everywhere.
+In your audit, mark these rows „changed by Claas“ (target = the change, not the sheet). Anything else that differs from
+the sheet is a gap to fix; if a sheet value breaks a rule (contrast, 48 dp, rule 7), ask Claas before deviating.
+
+📬 message #22 to Z
