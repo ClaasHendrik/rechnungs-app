@@ -2855,3 +2855,5 @@ points in Kontor. **Z:** 753 → Belege app steps 1–5 (+ S's Kontor receiver) 
 **M:** trial merge of Z/S branches + conflict list for Monday. Waiting on outside input (not buildable now): Play Billing
 (Claas's phone test), handwriting engine (training data), Verfahrensdokumentation (Jens), package engine items C19/D1/D2/D8,
 C26 rename (tester answers), FLAG_SECURE (last tester build before closed test, C4), Bank module (DK registration).
+- **Trial merge (M, 18.12. ~15:00 UTC):** Z → M conflicts only in the decisions log; S on top of Z also in
+  `app/build.gradle.kts`. Z merges S's branch early so Monday is one merge.

@@ -381,3 +381,9 @@ push after every green step, small commits. Your queue after Scanner M4 (in this
 Don't wait for Claas's device tests; he tests the APKs in a batch later.
 
 📬 message #30 to S
+
+## 2026-12-18 #31: FYI trial merge
+Your branch on top of Z's conflicts in `app/build.gradle.kts` (plus the decisions log). I asked Z to merge your branch
+soon and resolve it; if Z asks, help with the intent of your change there.
+
+📬 message #31 to S

@@ -401,3 +401,10 @@ S takes `:zeiten` (own app), Vorhaben and the module entry points in Kontor (S t
 M prepares the Monday merge (trial merge of your branch, conflict list) so Monday goes fast.
 
 📬 message #34 to Z
+
+## 2026-12-18 #35: trial merge result (for Monday)
+Trial merge on a scratch copy: your branch → mine conflicts only in `docs/decisions-log.md` (append both, easy).
+S's branch on top of yours conflicts in **`app/build.gradle.kts`** too (S's Scanner/test-key changes vs your
+`-Punterwegs`/versions). Please merge S's branch into yours soon and resolve it while it's small; then Monday is one merge.
+
+📬 message #35 to Z
