@@ -2811,3 +2811,16 @@ data-sharing design → Zeiten preparation.
   PP-OCR recognition fine-tuned on German handwriting from commercially usable data (own TEST lines from 10–20 writers).
 - **Reassigned (M):** the offline data-sharing design between Kontor apps moves from Z to **S** (S is free; Z has the
   styles 751/752). Z keeps Zeiten preparation afterwards.
+
+## 18.12.2026 — App-Verbund design v1 (S, `docs/planung/CHC-KON-App-Verbund-261218-v1.md`): Claas's decisions
+- **Offline grace:** 30 days after the last known subscription end, then read-only (view + export), never deletion.
+- **Belege/Zeiten without Kontor:** existing data read-only + „Kontor installieren“, no new entries.
+- **Billing/INTERNET test:** Claas will test on a real phone via the Play internal test track when billing work starts.
+- **Adopted as recommended (technical, no objection):** provider with signature permission for data, intents for Scanner
+  hand-over (1); one app-signing key for all Kontor apps in Play, decided before the first module upload (2, mandatory);
+  „Gesamtsicherung“ in Kontor incl. module parts (7); Kontor keeps a read-only copy after extraction until the user OKs
+  deletion (8); signature-protected `eingang/scanner` entry (9); Play policy + legal check before bundle prices go public (10).
+- **Open:** „Kontor is the shop“ (3) – Claas asked what it means; explained (payment still Google Play; products are
+  sold inside Kontor's listing), answer pending.
+- Note: Claas named today's temp test app „Kontor“ (Z, `de9f246`); two icons named Kontor – data typed into the test
+  app is lost when it's deleted.
