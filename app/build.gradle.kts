@@ -12,6 +12,14 @@ plugins {
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply { if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) } }
 
+// App-Verbund permission name (see verbund/src/main/AndroidManifest.xml): the real name for release-key builds; a
+// test build signed with another key (`-Punterwegs`) gets its own name unless `-PverbundTag=<tag>` says otherwise.
+val verbundPermission = when {
+    project.hasProperty("verbundTag") -> "de.chc.kontor.permission.VERBUND_" + project.property("verbundTag")
+    project.hasProperty("unterwegs") -> "de.chc.kontor.permission.VERBUND_TEST_" + project.name.uppercase()
+    else -> "de.chc.kontor.permission.VERBUND"
+}
+
 android {
     namespace = "de.chc.rechnung"
     compileSdk = 36
@@ -23,6 +31,7 @@ android {
         // versionCode: +1 for every build handed over (the old MAJOR*10000 formula was dropped), +1 per build
         // within a round (every build gets its own number - see CLAUDE.md).
         versionCode = 752
+        manifestPlaceholders["verbundPermission"] = verbundPermission
         versionName = "0.9.36"
         // 741 (Z7): module "Zeiten & Projekte" hidden in the main app until it is released to testers.
         buildConfigField("boolean", "MODULE_ZEITEN", "false")
@@ -112,6 +121,8 @@ ksp {
 }
 
 dependencies {
+    // App-Verbund contract shared with the Scanner / Belege apps (S, 18.12.2026).
+    implementation(project(":verbund"))
     val composeBom = platform("androidx.compose:compose-bom:2024.09.02")
     implementation(composeBom)
     androidTestImplementation(composeBom)

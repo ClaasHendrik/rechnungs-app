@@ -70,6 +70,31 @@
             </intent-filter>
         </activity>
 
+        <!-- App-Verbund (S, 18.12.2026): sibling apps signed with Kontor's key only (permission from :verbund). -->
+        <provider
+            android:name=".verbund.KontorVerbundProvider"
+            android:authorities="${applicationId}.verbund"
+            android:exported="true"
+            android:permission="${verbundPermission}" />
+        <activity
+            android:name=".verbund.ScannerHandoverActivity"
+            android:exported="true"
+            android:permission="${verbundPermission}"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true">
+            <!-- Lists arrive without data, documents with the scan PDF as data – an intent with a type only matches a
+                 filter that names the type. -->
+            <intent-filter>
+                <action android:name="de.chc.kontor.action.SCANNER_HANDOVER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="de.chc.kontor.action.SCANNER_HANDOVER" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+        </activity>
+
         <!-- Restarts the app after a backup restore (own short-lived process). -->
         <activity
             android:name=".ui.RestartActivity"
