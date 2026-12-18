@@ -2825,3 +2825,12 @@ data-sharing design → Zeiten preparation.
   only the Scanner also has its own small subscription for users without Kontor.
 - Note: Claas named today's temp test app „Kontor“ (Z, `de9f246`); two icons named Kontor – data typed into the test
   app is lost when it's deleted.
+
+## 18.12.2026 — Scanner app v1: build started (Claas: „Start Scanner build“)
+- **S builds** it as a new Gradle application module `:scanner` (own app, own versionCode line from 1, versionName 0.1.0,
+  working app id `de.chc.scanner`). Brief: `docs/sprint/mailbox-to-S.md` #28.
+- No dependency on `:app` internals; own small theme in sky #6FB8F0, no style picker in v1 (style system still moving).
+- Billing is a placeholder in v1 (test builds unlocked); Play Billing comes after Claas's internal-track phone test.
+- **On Claas's list before the first Play upload of the Scanner:** final app id (permanent on Play) and the Play
+  check that every module app can use Kontor's app-signing key (Verbund decision 2).
+- Device test of the signature hand-over waits for Claas's real key (Monday); until then Robolectric + „Teilen“ fallback.

@@ -297,3 +297,55 @@ internal test track when billing starts (5). Logged 18.12. Next for you: page B 
 free – I'll send the next block.
 
 📬 message #27 to S
+
+## 2026-12-18 #28: GO – build Scanner app v1 (Claas: „Start Scanner build“)
+Claas gave the go. You build it; everything below is already decided (decisions log 18.12.: Scanner decisions, handwriting,
+engines, App-Verbund) – work through without asking Claas unless something is truly blocking; ask me first.
+
+**Setup**
+- New Gradle **application module `:scanner`** (own app, not a flavour). Working app id **`de.chc.scanner`** (final id
+  is permanent once on Play → goes on Claas's list together with the Play signing-key check). versionCode from 1,
+  versionName 0.1.0; APK name `CHC-KON-App-Scanner-<yymmdd>-v0.1.0-<code>-unsigniert.apk` (verify with aapt).
+- **No dependency on `:app` internals.** Own small theme in the Scanner colour sky #6FB8F0 (Nordlicht-like defaults, no
+  style picker in v1 – the style system is still moving in Z's hands; extracting a shared UI module later is fine).
+- Icon per the family rule (whole lower part in sky, symbol from `brand/icons/CHC-KON-Icons-App-Familie-B-261217-v3.pdf`).
+- **No INTERNET permission.** Licences: Tesseract4Android 4.9.0 (vendored AAR + NOTICE), tessdata deu+eng (check the
+  traineddata licence, Apache 2.0 for tessdata_fast), CameraX – each into the Scanner's own „Open-Source-Lizenzen“ screen.
+- Base: merge Z's `claude/zeiten-projekte` first (FileProvider authority, `eingang/` receiver, `Text` drop-in).
+
+**Scope v1**
+1. Capture: CameraX multi-page (add page / retake / reorder / delete), plus picking photos/PDF from the gallery/files.
+2. OCR printed text DE+EN on device; field suggestions the user confirms with **„Übernehmen“**:
+   old own invoices = header always (customer, date, number, net/VAT/gross, paid/open), line items optional;
+   received bills/receipts; customer lists and price lists → table with column mapping.
+3. **Handwriting:** mean word confidence below a threshold (your measurement: 36–39 vs 81–92) → message
+   „Handschrift erkannt – automatisches Lesen ist in Entwicklung“, photo above a short form (customer, date, number,
+   amounts). No engine.
+4. Output: scan always kept as **one compressed PDF** (with invisible text layer where OCR found text – verify it is
+   searchable/copyable). **Standalone:** share PDF, lists as CSV. **With Kontor:** hand-over via signature-protected
+   `eingang/scanner` (JSON + FileProvider PDF); fallback the public „Teilen“ door. Receipts → Belege inside Kontor;
+   invoices → old-invoice import; lists → customer/product import (reuse the existing import paths, all as drafts the
+   user confirms in Kontor).
+5. Quota: free **5/month**, lists counted per page, invoices/receipts per document, counted **only when saved**; unused
+   ones carry over **one month only** (max 10). Calm wording, no alarms; when in doubt, in the user's favour.
+6. **7-day switch-over window:** unlimited import of old own invoices, user picks the start day, **only if paid Kontor
+   is installed** (ask Kontor's `entitlements` via the signature provider). No page cap per document.
+7. Billing: **placeholder only** (entitlement interface; test builds = unlocked). No Play Billing library yet –
+   Claas's phone test on the internal track comes first.
+
+**Kontor side (touches `:app`)** – keep it to a small separate commit: the `eingang/scanner` receiver and a minimal
+read-only `entitlements` provider (signature permission). Schema 38 is reserved for you if you need it. Tell Z before you
+touch `:app` (Z is release manager until Mon 21.12. 06:00).
+
+**Testing:** unit/Robolectric tests for the parsers with TEST fixtures (`R-TEST-…`, TEST names, 0000 phone numbers), plus
+Claas's handwriting photos in `tools/scanner-spike/handwritten/`. Note: the signature channel only works when Scanner and
+Kontor share a key – today's test app uses Z's throwaway key, which you don't have → device test of the hand-over waits
+for Claas's real key (Monday); test it in Robolectric now and use the „Teilen“ fallback on the device.
+
+**Milestones** (report each; send me the APK after M1 so Claas can try capture + reading early):
+M1 module + capture + printed OCR + PDF/CSV share (standalone) · M2 field suggestions for all four types + „Übernehmen“ ·
+M3 hand-over to Kontor + Kontor receiver/provider · M4 quota, 7-day window, handwriting assisted typing.
+Plain German UI, „Sie“. Log anything new (schema, settings keys, backup) in the decisions log on your branch; I merge.
+Page B handwriting photos (Claas, around 17:00) still go to you when they arrive.
+
+📬 message #28 to S

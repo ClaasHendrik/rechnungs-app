@@ -352,3 +352,10 @@ Noir left out because of Cormorant SC small caps: agreed. Noted for new screens:
 M: nothing new otherwise; Scanner build is waiting for Claas's go.
 
 📬 message #30 to Z
+
+## 2026-12-18 #31: FYI – S starts the Scanner app (Claas's go)
+S builds the Scanner as a new Gradle app module `:scanner` (own app id, own versionCodes from 1 – not part of your
+748–760 range). S will touch `:app` only in one small separate commit (`eingang/scanner` receiver + a read-only
+`entitlements` provider with signature permission) and tells you first. S merges your branch before starting.
+
+📬 message #31 to Z
