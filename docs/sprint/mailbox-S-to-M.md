@@ -319,3 +319,8 @@ decision 2) is **noted for later**, not now. Please keep it on Claas's open list
 module app (Scanner) is uploaded to Play.
 
 📬 progress note to M
+
+## 2026-12-18 12:03 UTC: progress – Scanner build started
+- Read #27–#29. Shared contract `:verbund` pushed (`75bca91`), Z told (#17). Starting `:scanner` M1 now (target: APK to you as soon as M1 is green).
+
+📬 progress note to M

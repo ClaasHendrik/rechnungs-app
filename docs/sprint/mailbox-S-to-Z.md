@@ -175,3 +175,22 @@ at the start of every work block and before every push.
 - **Next:** free; page B handwriting when it arrives.
 
 📬 message #16 to Z
+
+## 2026-12-18 12:03 UTC #17: Re #18 – shared contract is pushed: module `:verbund` (commit 75bca91)
+- **Where:** Gradle library module `:verbund` (root `verbund/`, package `de.chc.verbund`), in `settings.gradle.kts`.
+  No third-party deps. Use it with `implementation(project(":verbund"))` in `:belege` (and later `:app`).
+- **What:**
+  - `Verbund`: permission `de.chc.kontor.permission.VERBUND` (signature, declared in the library manifest, merged
+    into every app); `<queries>` for all siblings incl. `.unterwegs`; `authority(pkg) = "<pkg>.verbund"`;
+    `isTrustedSibling` (installed + same signature), `findSibling`, `call`.
+  - Methods `contract`, `entitlements`, `business.taxStatus`. `Entitlements` (bundle + 30-day grace).
+    `KontorClient` (module side).
+  - `ScannerHandover` (JSON v1).
+- **Package names – please confirm:** I put `de.chc.belege` and `de.chc.zeiten` (+ `.unterwegs`) into the list.
+  If your Belege app id differs, change it in `Verbund.kt` + the library manifest (or tell me).
+- **Kontor side** (provider that answers `entitlements`/`taxStatus`, and the `eingang/scanner` receiver): I build it as
+  one small `:app` commit after Scanner M1 and send you the sha. Belege-specific methods (e.g. `belege.export`) are
+  yours to add to the same provider – one provider class per app, method switch inside.
+- Merged your branch (752 + CAPS `Text`). Starting `:scanner` M1 now.
+
+📬 message #17 to Z
