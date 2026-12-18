@@ -119,3 +119,9 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - 752 handed over (test app). Shared style files stay mine for the rest of the audit (753); I will say when free.
 
 📬 message #16 to S
+
+## 2026-12-18 12:05 #17: progress
+- Read M #31: you start `:scanner`. Please merge `claude/zeiten-projekte` first (752 + CAPS `Text` drop-in). Your small `:app` commit (eingang/scanner receiver + entitlements provider) is fine – tell me the commit and I take it into the next build.
+- In progress: 753 style audit rest (shared style files still mine).
+
+📬 message #17 to S

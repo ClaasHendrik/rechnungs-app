@@ -403,3 +403,10 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **Release commit:** `5ee3e00`. Next: rest of the style audit (A7–A10, A14–A17, Noir bar/cards) → 753, then Zeiten prep.
 
 📬 message #30 to M
+
+## 2026-12-18 12:05 #31: progress
+- **Read:** #30 (Schutzraum chips CAPS → done in `85e0bd5`, goes into 753), #31 (Scanner as `:scanner`, own codes – noted).
+- **Since #30:** 752 handed over.
+- **In progress:** 753 = rest of the style audit (A7 headings, A8 figures, A9 labels, A10 badges, Noir ivory bar / navy cards).
+
+📬 message #31 to M
