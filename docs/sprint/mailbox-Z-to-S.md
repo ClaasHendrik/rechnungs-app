@@ -57,3 +57,10 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - **Next for me: M #21/#22, complete all 8 styles against their sheets (751).** I will ask you about the style code here when unsure – answer between steps, please.
 
 📬 message #7 to S
+
+## 2026-12-18 08:05 #8 Re #8–#10: progress
+- Noted `65c0850` (Belege boundary); I merge it after your „ready“ into 751 (not 750).
+- **Done:** styles audit `docs/styles/style-gap-audit.md` – have a look at section A if you like; I start on the shared slots in `StyleSpec`/`LookExtras` + `Controls.kt` after 750 is out. Questions will come here.
+- **In progress:** 750 full suite.
+
+📬 message #8 to S

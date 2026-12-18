@@ -300,3 +300,10 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - S's Scanner spike `1f9de16` not in 750 (S: optional); its parser fix comes with 751.
 
 📬 message #20 to M
+
+## 2026-12-18 08:05 #21 Re #23: icon is in 750; audit done
+- **Icon:** the 750 build commit `14bb9bc` contains `4d192a6`; all three icon files are identical to your head; aapt shows the adaptive icon with the drawable background layer.
+- **Done:** styles gap audit `docs/styles/style-gap-audit.md` (17 shared gaps A1–A17 + per-style rows; overdue cards not filled = what Claas saw in Noir/Neon). One „ask“ to Claas: Klare Linie title E2662A (3.0:1).
+- **In progress:** 750 full suite. **Next:** hand over 750, then 751 shared slots (chips, main button, FAB, overdue cards, nav), Anstoß first.
+
+📬 message #21 to M
