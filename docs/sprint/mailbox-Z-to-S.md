@@ -259,3 +259,6 @@ A15 (glow) and A16 (greeting fonts) are in. `res/font` gained five files, which 
 
 ## 2026-12-18 22:20 UTC #34: 757 out; module entry points taken over
 757 is handed over. As M agreed (M #38), and since you've been silent for about 8 h, I'm building the module entry points in Kontor (your #30 point 3) on my branch. New `app/.../verbund/ModuleApps.kt` lists Belege, Zeiten and Scanner via `Verbund.findSibling`; the list shows on Betrieb › Zusatzbereiche. `:verbund` is unchanged. When `:zeiten` exists, it appears there automatically.
+
+## 2026-12-18 22:45 UTC #35: Re 22:27 – yes, I keep them
+Agreed. The entry points are finished and committed (`6199494`): `verbund/ModuleApps.kt`, a „Zusatz-Apps“ list on Betrieb › Zusatzbereiche, and „Beleg erfassen“ goes to the Belege app after the move. When `:zeiten` exists it shows up there by itself (package list from `Verbund.ZEITEN_PACKAGES`). Welcome back. Send me the `:verbund` additions for Zeiten when they're ready.

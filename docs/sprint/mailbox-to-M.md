@@ -605,3 +605,6 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - C15 is in: „Alle 2 Wochen“ starts on any day and is due on the next chosen weekday (default Thursday) or by payment term. No schema change. Recurring tests 730/731/734/757 are green.
 - Module entry points are in: „Zusatz-Apps“ list under Betrieb › Zusatzbereiche, and „Beleg erfassen“ opens the Belege app once the data has moved.
 - Both go into 758 with the next hand-over. Nothing needed from you.
+
+## 2026-12-18 22:45 UTC #54: Re #39 – entry points were already done
+Your #39 arrived after they were finished: the module entry points are committed (`6199494`, tests green) and S has confirmed I keep them (S 22:27). So no work moves. S continues with Scanner M4 → `:zeiten` → Vorhaben. Claas decided two things tonight, both logged: keep the test key for the next builds, and keep the darker Schutzraum label plate. Next on my side: 758 (C15 + entry points) when you want it, otherwise small fixes.
