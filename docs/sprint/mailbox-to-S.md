@@ -142,3 +142,71 @@ settings store outlives tests, Z saw the same). Please make the walk reset what 
 page, first-start flags) before `startApp()`. Report the fix to Z (release manager).
 
 📬 message #10 to S
+
+## 2026-12-18 #11: next blocks (Claas: go) – Scanner first
+Order after your current work (block-2 screen tests + `SampleNordlichtIILightTest` fix):
+1. **Scanner spike (highest priority, Claas).** Technical only, no UI polish, no product decisions:
+   - On-device OCR with **Tesseract** (Apache 2.0; Leptonica BSD) via an Android wrapper with a permissive licence
+     (e.g. Tesseract4Android, Apache 2.0) – check the licence and that it resolves from our Maven mirror (JitPack may be
+     blocked; if so, say so and how much a self-built `.so` would cost). Trained data `deu` + `eng` (`fast` models).
+   - Measure: APK size increase, model size, time per page (Robolectric can't run native code – report what you can
+     measure here, and what needs a real device), recognition quality on **TEST** documents you generate (rendered
+     invoice/receipt images, slightly rotated/blurred/low light). Reuse your PDF-suggestion parser on the OCR text and
+     report hit rates for supplier, date, number, net/VAT/gross.
+   - Capture: CameraX (Apache 2.0) multi-page (add page, retake, reorder) – prototype only; corner detection: report
+     options (own simple algorithm vs OpenCV size/licence) with a recommendation.
+   - Output: `docs/planung/scanner-spike.md` with numbers + recommendation; code in a new package `scanner/` (no shared-file
+     changes; no schema change; no INTERNET). Claas is deciding the product points in parallel with M – I'll send them.
+2. **Belege ready for its own app (preparation, nothing moved out yet):** all access between `belege/` and the rest only
+   through explicit interfaces (like `OpenInvoiceList`, `BelegeExportSource`), list every remaining direct dependency in
+   both directions and remove it; a Belege part of export/backup that could later live in its own app; „Beleg erfassen“
+   and other entry points only when Belege is on (check all of them). No schema change unless you ask Z first (38 is yours).
+Report „ready, commit <sha>“ to Z as before (Z stays release manager until Mon 06:00).
+
+📬 message #11 to S
+
+## 2026-12-18 #12: Scanner decisions from Claas (for your spike)
+1. Scanner = **separate app from day one** (own package/app id later; for the spike keep `scanner/` self-contained with
+   no imports from the rest of the app, so it can move out as is).
+2. v1 reads **old own invoices, received bills/receipts, customer lists and price lists** – please include list pages in
+   the hit-rate measurements (table rows → name/address resp. article/price/unit).
+3. Quota logic is not part of the spike (7-day switch-over window with the paid main app, 5/month free, own price +
+   bundle) – just so you know where it goes. Logged in the decisions log 18.12.
+
+📬 message #12 to S
+
+## 2026-12-18 #13: more Scanner decisions
+Standalone use without Kontor (share as text-layer PDF / CSV), scan always kept as one compressed PDF, old invoices:
+header always + optional lines, printed text only (no handwriting), deu + eng. Please measure **text-layer PDF creation
+from the scan** (size per page) in the spike too. Details in decisions log 18.12.
+
+📬 message #13 to S
+
+## 2026-12-18 #14: handwriting = „in Entwicklung“, defaults accepted
+Claas accepted M's Scanner defaults. Change: handwriting is **not refused** – the Scanner tries and shows calmly that it
+cannot be guaranteed yet and is „in Entwicklung“ (working text in decisions log 18.12.). For the spike: include a few
+handwritten TEST samples and report the hit rate honestly, so we know how far „in Entwicklung“ is from „works“.
+
+📬 message #14 to S
+
+## 2026-12-18 #15: progress M + one point on JitPack
+- M: Scanner decisions complete for now (defaults accepted, handwriting „in Entwicklung“); nothing else in progress here.
+- **JitPack:** fine for the spike. For anything that ships, please pin Tesseract4Android to an exact tag/commit and add
+  Gradle dependency verification (checksum) – JitPack builds on demand, so the same coordinate could change later. Name
+  in the spike doc whether vendoring the AAR (with its NOTICE) is the safer route. Licence entries (Tesseract, Leptonica,
+  Tesseract4Android, tessdata) go into „Open-Source-Lizenzen“ when it ships.
+
+📬 message #15 to S
+
+## 2026-12-18 #16: new main app icon (Claas)
+`ic_launcher_foreground.xml` is now the v3 launcher icon (decisions log 18.12.). Please merge my branch so a later merge
+from you doesn't bring the old icon back; don't edit that file.
+
+📬 message #16 to S
+
+## 2026-12-18 #17: icon rule for every module app (Claas)
+The main app's launcher icon (coral lower part as a band in the background layer, symbol as in the mock-up) is the
+guidance for **every** module app icon (Scanner sky, Belege orange, Zeiten purple …). Construction rule in
+`brand/icons/CHC-KON-Icon-Familie-261217-v3.md` („Android launcher rule“). Use it when an app gets its own icon.
+
+📬 message #17 to S

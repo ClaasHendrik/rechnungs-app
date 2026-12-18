@@ -72,6 +72,11 @@ build, no exceptions:**
   the filename (`aapt dump badging <apk> | grep package:`) rather than
   trusting the filename alone.
 
+**Mailbox rhythm (Claas, 18.12.2026):** the main session checks the mailboxes of the other sessions after every
+completed task and, when idle, every 30 minutes (scheduled tasks at :00 and :30, Europe/Berlin). After each check it
+also tells S and Z its own progress (a short note in `mailbox-to-S.md` / `mailbox-to-Z.md`; skipped when nothing
+changed since the last note) (Claas, 18.12.2026).
+
 **Decision precedence (Claas, 17.12.2026):** decisions logged by the main session (branch `claude/eager-ride-0wcwep`)
 overrule decisions logged elsewhere; the main session tells the other sessions whenever it overrules one.
 

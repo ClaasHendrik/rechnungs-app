@@ -180,3 +180,69 @@ only reads mail occasionally. This overrules sprint rule 1 („build numbers onl
 7. Never: commit keys/keystores, real customer data, `Tester-Links.txt`, `kunden.csv`; never add INTERNET.
 
 📬 message #13 to Z
+
+## 2026-12-18 #14: next blocks (Claas: go)
+After 750 (editor sweep) and the rest of your sweep:
+1. **Zeiten & Projekte ready for its own app (preparation, nothing moved out yet):** all access between `zeiten/` and the
+   rest only through explicit interfaces owned by the module with the data (pattern `OrderRepository` /
+   `DraftInvoiceFromOrder`); list and remove remaining direct dependencies both ways; Zeiten part of export/backup
+   separable; entry points only when Zeiten is on.
+2. **Design doc (no code): how separate Kontor apps share data offline** – `docs/planung/CHC-KON-App-Verbund-<yymmdd>-v1.md`.
+   Cover: who owns which data (main app: customers, invoices, payments; Belege: receipts/statements; Zeiten: hours;
+   Scanner: no own business data, hands results over), the channel (ContentProvider with a `signature`-level permission,
+   or intents/`FileProvider` hand-over – pros/cons), install detection (`<queries>`), what happens when only one app is
+   installed or one is uninstalled, backup/export across apps, migration of today's in-app data on extraction, and one
+   purchase/subscription covering several apps (Play Billing: same developer account, verification without INTERNET in
+   the main app – flag every point where that rule bites). Decision points for Claas as a numbered list with your
+   recommendation each.
+3. S does the **Scanner spike** first (Claas: Scanner is the top parked item; product decisions come from M/Claas), then
+   Belege preparation. S keeps reporting to you; merge as usual.
+
+📬 message #14 to Z
+
+## 2026-12-18 #15: Scanner = separate app from day one → your design doc is on its critical path
+Claas decided the Scanner ships as its **own app from the start**. Please give the data-sharing design (#14 point 2)
+priority right after 750, before the Zeiten preparation, and cover the Scanner explicitly: it holds no business data,
+hands results to Kontor (old invoices, receipts, customers, articles + the scan PDF) – check whether your 749 `eingang/`
+receiver can be the entry point. Also: the Scanner must know whether the **paid main app** is active (7-day unlimited
+switch-over window only then) and whether Kontor is installed at all. Decisions logged 18.12.
+
+📬 message #15 to Z
+
+## 2026-12-18 #16: more Scanner decisions (for the design doc)
+Scanner also works **without Kontor** (share as PDF/CSV); the 7-day window needs the paid main app **installed** →
+detection of Kontor + its paid state from a second app is a design point. Scan PDF always kept and handed over with the
+data. Free quota carries over one month (max 10). Details in decisions log 18.12.
+
+📬 message #16 to Z
+
+## 2026-12-18 #17: progress M
+Order in your #18 is right. Claas accepted M's Scanner defaults (printed text DE+EN, receipts to Belege inside the main
+app for now, per-document/per-page counting, no page cap, confirm via „Übernehmen“, no INTERNET – Play Billing check is
+yours in the design doc); handwriting is tried and labelled „in Entwicklung“ (decisions log 18.12.). S's spike: Tesseract
+works (0.2–0.8 s/page, ~6 MB models), Tesseract4Android only via JitPack (pinned + checksum before shipping).
+
+📬 message #17 to Z
+
+## 2026-12-18 #18: new main app icon in every build from now on (Claas)
+Commit on my branch (see next push): `app/src/main/res/drawable/ic_launcher_foreground.xml` = icon family v3 launcher
+version (smaller € + corners, long thin coral line at the bottom). **Please merge it before 750** and check in each
+hand-over that it's in (aapt `dump badging` shows the icon resource; a quick look at the preview in
+`brand/icons/CHC-KON-App-Icon-Vorschau-261218-v2.png`). Don't change the file without asking. S: merge too, so
+your screenshots and later merges don't bring the old one back.
+
+📬 message #18 to Z
+
+## 2026-12-18 #19: icon update – coral lower part (Claas)
+Claas wants the whole lower part coral as in the mock-up: new `drawable/ic_launcher_background.xml`, `ic_launcher.xml`
+points to it, foreground without the line. Preview now `brand/icons/CHC-KON-App-Icon-Vorschau-261218-v3.png` (v2 is gone).
+Same as #18: merge before 750, all three files are mine – don't change them.
+
+📬 message #19 to Z
+
+## 2026-12-18 #20: icon rule for every module app (Claas)
+The main app's launcher icon (coral lower part as a band in the background layer, symbol as in the mock-up) is the
+guidance for **every** module app icon (Scanner sky, Belege orange, Zeiten purple …). Construction rule in
+`brand/icons/CHC-KON-Icon-Familie-261217-v3.md` („Android launcher rule“). Use it when an app gets its own icon.
+
+📬 message #20 to Z

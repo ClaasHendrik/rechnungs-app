@@ -2756,3 +2756,50 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
 Overrules sprint rule 1 for this period: Z merges S, builds 748–760 (0.9.32 …) from its own branch, runs the checks
 and sends APKs + protocol packages to Claas. S reports to Z. M merges everything back on Monday.
 
+
+## 18.12.2026 — Scanner (OCR) module: first product decisions (Claas)
+Claas: the Scanner is the top parked item – it widens the „zone of attraction“ to businesses that would otherwise only
+switch at the start of a tax year. Preparation = collect decision points so dev can run without him.
+- **Separate app from day one** (not inside the main app first). Consequence: the offline data-sharing design between
+  Kontor apps (Z #14) is on the Scanner's critical path. The Scanner holds no business data of its own; it hands results
+  over (likely via the „Teilen“/`eingang/` receiver built in 749 – to confirm in Z's design).
+- **v1 reads all four types:** old own invoices (switch-over), received bills/receipts, customer lists, price lists.
+- **Switch-over window:** a one-time **7-day window without limit for importing old own invoices**; the user chooses the
+  start day. **Only together with the paid main app** (Claas, 18.12.). Otherwise the 5-per-month free quota applies.
+- **Paid model:** own small round monthly price (working figure 2 €, final open) and part of the bundles with the main
+  app (see pricing entries 17.12.).
+- Engine/capture (technical, M): Tesseract (Apache 2.0) on device, CameraX capture; S runs a spike first
+  (`docs/planung/scanner-spike.md`, S #11).
+- **Standalone (Claas, 18.12.):** the Scanner is useful **without Kontor** too (scan, read, share as PDF with text layer
+  or CSV for lists); with Kontor it hands results over directly. The 7-day switch-over window needs the **paid main
+  app installed**.
+- **Keep the scan:** always – pages stored as one compressed PDF attached to the invoice/receipt in Kontor.
+- **Old own invoices:** header always (customer, date, number, net/VAT/gross, paid/open); line items optional, on request.
+- **Free quota carry-over:** unused free scans carry over **one month only** → at most 10 available at any time.
+- **Defaults set by M (Claas may veto):** printed text only, no handwriting in v1 (Tesseract is weak there; the app says
+  so calmly); languages German + English; received receipts go to Belege & Ausgaben (inside the main app until that
+  becomes its own app); lists count per page, invoices/receipts per document; no page cap per document; every result
+  is a suggestion the user confirms („Übernehmen“), as with the PDF suggestion; Scanner without INTERNET like the main
+  app (to verify against Play Billing in Z's design).
+- **Defaults accepted (Claas, 18.12.)**, with one change on handwriting: the app does not refuse handwriting – it tries,
+  and says calmly that recognition of handwriting **cannot be guaranteed at this time** and is **„in Entwicklung“**
+  (working text: „Handschrift erkennt der Scanner noch nicht zuverlässig – diese Funktion ist in Entwicklung. Bitte
+  prüfen Sie die Angaben besonders genau.“). Same wording on the Play listing/website: no promise, „in Entwicklung“.
+
+## 18.12.2026 — Main app launcher icon = icon family v3 (Claas)
+Claas: every build from now on carries the new main app icon. `ic_launcher_foreground.xml` rebuilt from the v3 PDF
+(`brand/icons/CHC-KON-Icons-App-Familie-B-261217-v3.pdf`, launcher version): coral corners + white € scaled to 74 %
+around the centre, long thin coral line near the bottom (29.5 × 2 dp at y 79.5–81.5; ends at r 30.3 dp, inside the
+33 dp safe circle). Background #101A33 and monochrome (themed icon) unchanged. Preview
+`brand/icons/CHC-KON-App-Icon-Vorschau-261218-v2.png`. The icon chat's SVG sources are not reachable from here (a
+claude.ai chat); the PDF is the reference. Splash icon unchanged.
+- **Changed the same day (Claas, 18.12.):** like the family mock-up, the **whole lower part is coral** (no thin line).
+  Built as the icon's background layer `drawable/ic_launcher_background.xml` (midnight + coral band from 12.3 % above the
+  bottom of the visible tile to the layer edge), so it always spans the full width and follows the launcher's mask.
+  Symbol and corners sized/placed as in the mock-up (58 % of the visible tile, centre at 49 %; corners at r ≤ 28.9 dp,
+  inside the safe circle). On round masks the band shows as a coral cap at the bottom (flagged, accepted look). Themed
+  (monochrome) icon: symbol only, no band. Preview `brand/icons/CHC-KON-App-Icon-Vorschau-261218-v3.png`; v2 preview
+  superseded. `@color/ic_launcher_background` stays (no other user).
+- **Rule for all app icons (Claas, 18.12.):** the main app's launcher construction (whole lower part in the app colour,
+  symbol as in the mock-up) is the guidance for every module app icon (Belege, Zeiten, Scanner, Bank, Fahrer-App). Written
+  into `brand/icons/CHC-KON-Icon-Familie-261217-v3.md`.
