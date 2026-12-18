@@ -575,3 +575,9 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 
 ## 2026-12-18 20:03 UTC: progress
 - Since the last note: build 756 handed over (88f58bb). Now: style audit A10 (status badges) and A7 (headings). Next build 757 after those, with a full suite.
+
+## 2026-12-18 20:08 UTC #49: progress – A6/A7 Anstoß gold letters
+- Gold gradient on the Anstoß top-bar title (both looks, navy bar) and on headings in dark only (light page: gold fails contrast). Contrast test covers every stop. A10 was already done in 753; audit updated.
+- Left: A14, A15, A16, Noir ivory bar. Next build 757 when the next block is done.
+
+📬 message #49 to M

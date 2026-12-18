@@ -69,6 +69,11 @@ class StyleContrastTest {
         // 756 (A9): small captions on the page and on cards, or on their own plaque.
         if (x.labelPlaque != null) face("labelColor", x.labelColor ?: c.onSurfaceVariant, x.labelPlaque, text, emptyList())
         else x.labelColor?.let { lc -> (bgs + ("background" to c.background)).forEach { (bn, bg) -> out += "labelColor/$bn" to Triple(lc, bg, text) } }
+        // 757 (A6/A7): gradient letters – headings and the bar title are large bold text (≥ 22 sp), WCAG 1.4.3 large text 3:1;
+        // every gradient stop is checked against every bar stop (pessimistic: the title's bottom never meets the bar's top).
+        x.headingBrush?.let { b -> stops(b).forEachIndexed { i, st -> out += "headingBrush$i/background" to Triple(st, c.background, 3.0) } }
+        x.barTitleBrush?.let { b -> val bar = x.barBrush?.let(::stops) ?: listOf(c.surface)
+            stops(b).forEachIndexed { i, st -> bar.forEachIndexed { j, bg -> out += "barTitleBrush$i/bar$j" to Triple(st, bg, 3.0) } } }
         // 752: a card outline of its own is a non-text border on the page.
         x.cardOutline?.let { out += "cardOutline/background" to Triple(it, c.background, 3.0) }
         return out

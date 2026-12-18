@@ -241,3 +241,6 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 
 ## 2026-12-18 20:03 UTC: progress
 - Since the last note: build 756 handed over (88f58bb). Now: style audit A10 (status badges) and A7 (headings). Next build 757 after those, with a full suite.
+
+## 2026-12-18 20:08 UTC: progress
+- Shared `Text` now supports gradient letters (`LocalTextBrush`, style `headingBrush` / `barTitleBrush`) – Anstoß only.

@@ -152,7 +152,8 @@ sample walk – one shot differed only by scroll position):
   page); Drive-In `cardShadowOffset` 4 dp.
 - 756: **A8 done** – `figuresFont` (Drive-In Roboto Mono, Schutzraum / Werk 17 Share Tech Mono, Anstoß Teko from 22 sp, Klare Linie Nunito ExtraBold) via `figures(style)` on Start-page figures, invoice list, Offene Posten, customer history, Belege list. Fonts OFL, one static weight each (≈ 440 KB), licences in the app. **A17 done** – checked: chips, buttons, headings, body and the new figures all switch to Atkinson.
 - 756: **A9 done** – `SmallLabel` (label font, CAPS, letter spacing, colour per look; Schutzraum steel plaque) on the Start-page figure captions and the form captions („Preise als“, „Preis eingeben als“, „Zahlungsart“, „Werttyp“). Hints and warnings stay normal text. All sheet colours pass 4.5:1 except Schutzraum's dark plaque end 8A9098 (white 3.2:1) → 71767D (4.6:1), the nearest grey that passes. Noir and Anstoß keep onSurfaceVariant for the caption colour (sheet colours are meant for their navy/gold KPI cards, which the app does not have).
-- Still open: A7 headings, A10 badges, A14, A15, A16 and Noir ivory bar.
+- 757: **A6/A7 done** – Anstoß gold gradient letters (FFF4C2 → F3B61F → B07A0A): top-bar title in light and dark (the bar is navy in both), headings (≥ 20 sp, heading font) in **dark only** – on the light page the gold reaches 1.0–3.4:1, so light headings stay plain navy. Contrast test checks every stop (large text, 3:1). Drawn with a text brush; semantics and spelling unchanged. CAPS for headings (Werk 17, Anstoß) were already in 753. **A10** was already done in 753 (outlined CAPS badges).
+- Still open: A14 (gradient card borders, KPI card), A15 (more glow), A16 (greeting fonts) and Noir ivory bar.
 
 ## C. Order of work (751)
 

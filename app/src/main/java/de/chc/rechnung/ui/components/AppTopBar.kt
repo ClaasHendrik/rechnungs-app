@@ -57,7 +57,7 @@ fun TopAppBar(
             CompositionLocalProvider(LocalTopBarCompact provides compact) {
                 StyledBar {
                     androidx.compose.material3.TopAppBar(
-                        title = { CompositionLocalProvider(LocalDensity provides titleDensity) { ProvideCaps(de.chc.rechnung.ui.theme.LocalStyleSpec.current.barTitleCaps) { title() } } },
+                        title = { CompositionLocalProvider(LocalDensity provides titleDensity) { ProvideCaps(de.chc.rechnung.ui.theme.LocalStyleSpec.current.barTitleCaps) { CompositionLocalProvider(LocalTextBrush provides de.chc.rechnung.ui.theme.LocalLookExtras.current.barTitleBrush) { title() } } } },
                         navigationIcon = navigationIcon,
                         actions = actions,
                         colors = barColors()

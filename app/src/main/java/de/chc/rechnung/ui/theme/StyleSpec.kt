@@ -77,6 +77,13 @@ data class StyleSpec(
 
 /** Look-dependent parts (light / dark). Null = as before. */
 data class LookExtras(
+    /**
+     * 757 (A6/A7): gradient over the letters of headings (style heading font) and of the top-bar title, e.g. Anstoß gold.
+     * Drawn over the glyphs only (SrcAtop), so text and semantics are unchanged. Checked stop by stop in the contrast test:
+     * headings against the background and the title against the bar, both large bold text (3:1, WCAG 1.4.3).
+     */
+    val headingBrush: Brush? = null,
+    val barTitleBrush: Brush? = null,
     /** 756 (A9): colour of small captions; null = onSurfaceVariant. With [labelPlaque] the text sits on that plate. */
     val labelColor: Color? = null,
     val labelPlaque: Brush? = null,

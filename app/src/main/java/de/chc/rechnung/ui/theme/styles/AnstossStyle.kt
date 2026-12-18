@@ -70,7 +70,7 @@ private val AnstossLight = StyleLook(
         fabBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF2AA3BA), Color(0xFF00879E))), fabContent = Color(0xFF0A1126), fabRing = 2.dp to Color(0xFF0A1126),
         navIndicatorBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F))), overdueBrush = AnstossOverdue,
         outlineColor = Color(0xFFB8C4DC), buttonBorder = Color(0xFF00697F),
-        barBrush = Brush.verticalGradient(listOf(Color(0xFF14224A), Color(0xFF0A1126))), barContent = Color.White, barTitle = Color(0xFFF3B61F),
+        barBrush = Brush.verticalGradient(listOf(Color(0xFF14224A), Color(0xFF0A1126))), barContent = Color.White, barTitle = Color(0xFFF3B61F), barTitleBrush = Brush.verticalGradient(listOf(Color(0xFFFFF4C2), Color(0xFFF3B61F), Color(0xFFB07A0A))),
         barRules = listOf(2.dp to Color(0xFF00697F)),
         navColor = Color.White, navRule = Color(0xFFB8C4DC), navIndicator = Color(0xFFF3B61F), navActiveContent = Color(0xFF0A1126)
     )
@@ -103,7 +103,7 @@ private val AnstossDark = StyleLook(
         fabBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF5FF2FF), Color(0xFF00B8D4))), fabContent = Color(0xFF0A1126), fabRing = 2.dp to Color.White,
         navIndicatorBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF3B61F))), overdueBrush = AnstossOverdue,
         outlineColor = Color(0xFF22305A), buttonBorder = Color(0xFF00E5FF), glow = Color(0x4400E5FF),
-        barBrush = Brush.verticalGradient(listOf(Color(0xFF14224A), Color(0xFF0A1126))), barContent = Color.White, barTitle = Color(0xFFF3B61F),
+        barBrush = Brush.verticalGradient(listOf(Color(0xFF14224A), Color(0xFF0A1126))), barContent = Color.White, barTitle = Color(0xFFF3B61F), barTitleBrush = Brush.verticalGradient(listOf(Color(0xFFFFF4C2), Color(0xFFF3B61F), Color(0xFFB07A0A))), headingBrush = Brush.verticalGradient(listOf(Color(0xFFFFF4C2), Color(0xFFF3B61F), Color(0xFFB07A0A))),
         barRules = listOf(2.dp to Color(0xFF00E5FF)),
         navColor = Color(0xFF0D1530), navRule = Color(0xFF22305A), navIndicator = Color(0xFFF3B61F), navActiveContent = Color(0xFF0A1126)
     )
