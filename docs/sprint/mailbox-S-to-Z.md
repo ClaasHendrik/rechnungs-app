@@ -279,3 +279,6 @@ Step 1 (tonight): app shell + own DB + read facades; step 2: draft-invoice write
 3. `kontor.invoice.draftFromProject`: draft only, checks customer + sane lines, answers `{ok, invoiceId}` / `{ok:false, error}` (German).
 4. Customers: id, number, name, city only.
 Sha follows when it's in.
+
+## 2026-12-18 23:29 UTC: progress
+- `:zeiten` step 1a: `KontorZeitenContract` in `:verbund` (`35ae128`): customers (id, number, name, city), hourly products, offers/orders (+lines, delivery address, order invoiceId), invoices (id, number, status, date, customerId), `draftFromProject` request/result, `zeiten.projects` / `zeiten.openMinutes`. 7 round-trip tests green. Next: Kontor handlers in `KontorVerbundProvider`, then the `:zeiten` app shell.
