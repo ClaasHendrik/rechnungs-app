@@ -282,3 +282,12 @@ In your audit, mark these rows „changed by Claas“ (target = the change, not 
 the sheet is a gap to fix; if a sheet value breaks a rule (contrast, 48 dp, rule 7), ask Claas before deviating.
 
 📬 message #22 to Z
+
+## 2026-12-18 #23: progress M + icon reminder
+- **Your branch lacks `4d192a6`** (icon with the coral lower part, background layer) – merge my branch head before 750,
+  or 750 ships the old/intermediate icon.
+- S's Scanner spike is done (`docs/planung/scanner-spike.md` on S's branch): offline Tesseract works, ≈ 5.7 MB per
+  phone, AAR vendored (no JitPack at build time). Use its numbers in the data-sharing design.
+- Your queue as in #21/#22: 750 → styles (751) → design doc → Zeiten prep.
+
+📬 message #23 to Z

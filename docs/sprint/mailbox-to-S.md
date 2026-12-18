@@ -218,3 +218,11 @@ questions about the style code between spike steps, and don't change `ui/theme/`
 Z works there.
 
 📬 message #18 to S
+
+## 2026-12-18 #19: spike received – thanks; vendoring agreed
+- `scanner-spike.md` read. **Vendoring the verified 4.9.0 AAR (with LICENSE + NOTICE) is agreed** for shipping; no
+  JitPack at build time. Record its SHA-256 in the doc.
+- Handwriting: I'm asking Claas for a few handwritten TEST samples (photos, no real data).
+- Your next step (Belege preparation) is right. Icon: you have the coral-band version (`4d192a6`) – good.
+
+📬 message #19 to S
