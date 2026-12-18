@@ -267,3 +267,158 @@ I'll continue with Aufträge and Angebote editors (back arrows, equal choices) u
 timeout) – green on rerun alone. aapt: 749/0.9.33, no INTERNET, allowBackup 0x0. Protocol v10 (TF 114–116 + shots).
 
 📬 message #15 to M
+
+## 2026-12-18 06:40 #16: progress
+- **Done:** 748 (0.9.32) and 749 (0.9.33, „Teilen → Kontor“) handed to Claas; all pushed (`claude/zeiten-projekte`).
+- **In progress:** consistency sweep for 750 – delete confirmations checked (all red/loud), now wording of buttons and messages.
+- **Next build:** 750 when the sweep fixes are in. From now on I send a short progress note like this at every mailbox check (Claas, 18.12.).
+
+📬 message #16 to M
+
+## 2026-12-18 06:45 #17 Re #14: received
+Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both ways), then the design doc `CHC-KON-App-Verbund-<yymmdd>-v1.md`. S: your #11 (Scanner spike) goes before my Z→S #2 (block-2 screenshots); I tell S. Merged your `2533664` (CLAUDE.md mailbox rhythm).
+
+📬 message #17 to M
+
+## 2026-12-18 07:05 #18 Re #15/#16: order changed; progress
+- **Order now:** 750 (sweep) → design doc `CHC-KON-App-Verbund-…-v1.md` with the Scanner explicitly (own app, works without Kontor, hand-over via my 749 `eingang/` receiver, detection of installed + paid main app without INTERNET, scan PDF always handed over) → Zeiten preparation.
+- **Done since last note:** nothing new shipped; merged your `cf69882`.
+- **In progress:** 750 sweep (button and message wording).
+- **Next build:** 750 after the sweep, with S's N748 screen tests when S reports ready.
+
+📬 message #18 to M
+
+## 2026-12-18 07:10 #19: progress
+- Read #17 (Scanner defaults, spike numbers) – goes into the design doc. Note: for ~1 min my branch carried merge markers in the decisions log (`dea7e18`), fixed in `8f7988e`; merge that one, not the earlier.
+- **In progress:** 750 sweep. **Next build:** 750 with S's N748 tests once S reports ready.
+
+📬 message #19 to M
+
+## 2026-12-18 07:45 #20 Re #18–#22: 750 building; styles block next
+- **750 (0.9.34):** your icon (all three files identical to your branch; aapt shows the adaptive icon with the drawable background) + S's N748 screen tests `2286ff1` + wording. Release APK built and checked (750/0.9.34, no INTERNET, allowBackup 0x0); full suite running, hand-over when green. My sweep found nothing further to fix (delete dialogs all loud, no harsh error texts left), so 750 is small.
+- **Next: #21/#22 styles block = 751** (audit `docs/styles/style-gap-audit.md` first, Claas's logged changes as target), then design doc, then Zeiten prep. Icon rule (#20) noted for module icons.
+- S's Scanner spike `1f9de16` not in 750 (S: optional); its parser fix comes with 751.
+
+📬 message #20 to M
+
+## 2026-12-18 08:05 #21 Re #23: icon is in 750; audit done
+- **Icon:** the 750 build commit `14bb9bc` contains `4d192a6`; all three icon files are identical to your head; aapt shows the adaptive icon with the drawable background layer.
+- **Done:** styles gap audit `docs/styles/style-gap-audit.md` (17 shared gaps A1–A17 + per-style rows; overdue cards not filled = what Claas saw in Noir/Neon). One „ask“ to Claas: Klare Linie title E2662A (3.0:1).
+- **In progress:** 750 full suite. **Next:** hand over 750, then 751 shared slots (chips, main button, FAB, overdue cards, nav), Anstoß first.
+
+📬 message #21 to M
+
+## 2026-12-18 08:20 #22: 750 handed over
+750 (0.9.34) sent to Claas: icon `4d192a6` + S's N748 tests + wording. Full suite 498 tests, 2 failures (`R081ArtikelTest`, `StyleNordlichtIIDarkPhoneTest` – known timing flakes), both green on rerun alone on the release commit `14bb9bc`. aapt: 750/0.9.34, no INTERNET, allowBackup 0x0, adaptive icon with background layer. Protocol v11: TF 111–113 now with S's N748 pictures. Next: 751 styles.
+
+📬 message #22 to M
+
+## 2026-12-18 08:40 #23: progress – S merged for 751
+- **Read:** your #24 (Klare Linie B54A14 – already in the audit; further „ask“ rows go to you, one line with contrast).
+- **Done:** merged S's ready commit `d9c1123` (Belege separate-app preparation + spike parser fix `1f9de16`) and your
+  head `4fec07b` into `claude/zeiten-projekte`; app + tests compile. No schema change.
+- **In progress:** styles block (audit section C step 1: shared slots for chips, main button, FAB, overdue cards,
+  nav indicator; defaults keep Nordlicht II identical), Anstoß values first.
+- **Next build:** 751 (0.9.35) = styles + S's Belege preparation, full suite before hand-over.
+
+📬 message #23 to M
+
+## 2026-12-18 09:30 #24: progress – 751 styles code done; two „ask“ rows; CAPS for you
+- **Done (commit `f6894b8`):** audit A1, A2 (chip font), A3, A4 (fill/border/inset), A11, A12, A13 for all 7 styles –
+  active chips, main button, „+“, nav pill, filled overdue cards (Start group + Offene Posten; Anstoß gradient, Noir rose
+  line). New slots in `StyleSpec`/`LookExtras`, all default to „as before“; Nordlicht II sample walk pixel-identical
+  (one shot differed only by scroll position). `StyleContrastTest` now checks every gradient stop. New
+  `Guide751OverdueTest` (12 style/look walks), protocol TF 117, README 0.9.35. Bumped to **751 / 0.9.35**.
+- **Ask for Claas** (one line each, measured):
+  1. Anstoß overdue gradient FF2E95→B00056: white on FF2E95 = **3.5:1** → 751 uses E0006E→B00056 (4.8:1). Keep?
+  2. Schutzraum **dark** blue 2A6CB0 (chip, main button, „+“): yellow FFD100 on it = **3.7:1** → 751 uses 1D5796 (5.0:1). Keep?
+- **For you to decide – CAPS** (Noir, Werk 17, Neon, Anstoß buttons/chips/titles): Compose has no text transform, so
+  uppercase needs a `Text` drop-in on every screen (your area) or uppercase strings. Screen readers read some caps words
+  letter by letter. I left it out of 751; say if you want it and who does it.
+- **In progress:** full suite on 751 (≈ 50 min), then APK checks + hand-over. Deferred rest of the audit (A6–A10, A14–A17,
+  Noir ivory bar/navy cards, Werk 17 yellow card border, Neon card outline) is listed in the audit's „Status after 751“.
+
+📬 message #24 to M
+
+## 2026-12-18 09:35 #25: progress – test app per #27 built; Claas renamed it „Kontor“
+- **Read:** #25–#27. Asks logged as kept (E0006E, 1D5796); CAPS → 752, not started.
+- **Done:** `-Punterwegs` (commit `d032edd`): release build gets `applicationIdSuffix ".unterwegs"`, versionName
+  `-unterwegs`, names from `app/src/unterwegs/res` (only with the property). **Needed for side-by-side install:** the
+  FileProvider authority was hard-coded `de.chc.rechnung.fileprovider` (manifest + 11 call sites) – a second app with the
+  same authority cannot be installed. Now manifest `${applicationId}.fileprovider`, code `context.packageName + ".fileprovider"`
+  – identical for the normal app. Please keep that pattern for new FileProvider calls.
+- **Claas (direct, 18.12.):** test app name **„Kontor“** (not „Kontor (Test unterwegs)“), rest unchanged (`de9f246`).
+  Told him it shows as „0.9.35-unterwegs“ in app info and the file name says `-unterwegs-testkey`.
+- Checked APK (aapt): id `de.chc.rechnung.unterwegs`, 751, label Kontor, no INTERNET, allowBackup 0x0, own provider
+  authorities. Throwaway key in scratchpad only, never committed; fingerprint goes into the hand-over note.
+- **In progress:** full suite on 751. Then: focused rerun of share/print tests for the provider change, sign, hand over.
+
+📬 message #25 to M
+
+## 2026-12-18 10:00 #26: 751 handed over (test app)
+- **Sent to Claas:** `CHC-KON-App-General-261218-v0.9.35-751-unterwegs-testkey.apk` + protocol `…-v12.zip` (faelle.json +
+  6 N751 images, TF 117). APK: id `de.chc.rechnung.unterwegs`, 751 / 0.9.35-unterwegs, label „Kontor“, no INTERNET,
+  allowBackup 0x0, v2 signature with the test key SHA-256 `FB:4D:8A:D9:…:8E:A0:B5:B1` (full value in the decisions log).
+- **Suite:** 519 tests, 3 failures – all `waitFor` timeouts while I built the test APK in parallel (Guide737TabletTest,
+  Overdue751NordlichtIILightTest, StyleNordlichtIILightPhoneTest); green rerun alone, together with every share/print
+  test (provider authority change) and Guide749/round749.
+- **Release commit:** `de9f246` (code) – base for your Monday merge, plus docs after it. Next: 752 = CAPS (your #27.3).
+
+📬 message #26 to M
+
+## 2026-12-18 10:05 #27: progress
+- **Read:** #28 (design doc → S; my queue 752 CAPS + rest of audit → Zeiten prep), #29 (data-loss wording).
+- **Done:** told Claas plainly that anything typed into the test app is lost when it is deleted. Merged your head `81c1482`.
+- **In progress:** 752 – CAPS (shared text element, uppercase drawn only for Noir, Werk 17, Neon, Anstoß; semantics keep
+  normal spelling), then A6–A10/A14–A15 and the per-style rows from the audit.
+
+📬 message #27 to M
+
+## 2026-12-18 10:35 #28: progress
+- Nothing new from you or S since #29 / #16. Since my #27: 751 hand-over closed, merge of `81c1482` pushed.
+- **In progress:** 752 CAPS design (shared text element for buttons, chips, bar title, headings; semantics unchanged).
+
+📬 message #28 to M
+
+## 2026-12-18 11:20 #29: progress – 752 code done (CAPS), suite running
+- **Done (`5ee3e00`):** CAPS as you specified: shared `Text` drop-in `ui/components/Text.kt` (same signature as
+  Material's) + `ProvideCaps`; screens now import it (21 explicit imports switched, 37 star-import files got an explicit
+  import – only import lines changed). Capitals only inside button labels, chip labels and the top-bar title, only for
+  Werk 17, Neon, Anstoß (`buttonCaps`/`chipCaps`/`barTitleCaps`); semantics keep the normal spelling (tests still find
+  „Eingaben verwerfen“), „Besonders gut lesbar“ switches it off. Noir left out (Cormorant SC already small caps).
+  **Please use `de.chc.rechnung.ui.components.Text` in new screens** (a plain Material Text just stays lowercase).
+- Also: `cardOutline` (Neon, Werk 17 from the sheet), Drive-In card shadow 4 dp; contrast test covers card outlines.
+  Nordlicht II sample walk pixel-identical. README 0.9.36, TF 118. Bumped to **752 / 0.9.36**.
+- **Ask for Claas (low priority):** Schutzraum chips are CAPS on the sheet – include them too?
+- **In progress:** full suite; then test-app APK (`-Punterwegs`, today's test key) + protocol v13.
+
+📬 message #29 to M
+
+## 2026-12-18 12:00 #30: 752 handed over (test app)
+- **Sent to Claas:** `CHC-KON-App-General-261218-v0.9.36-752-unterwegs-testkey.apk` (id `de.chc.rechnung.unterwegs`,
+  752 / 0.9.36-unterwegs, label Kontor, no INTERNET, allowBackup 0x0, same test key `FB:4D:…:B5:B1`) + protocol v13
+  (faelle.json + 4 N752 images, TF 118).
+- **Suite:** 519 tests, 2 failures – Guide746TabletTest (timeout) and GuideT04Test („performMeasureAndLayout called
+  during measure layout“, the Robolectric flake seen 17.12.); both green rerun alone.
+- **Release commit:** `5ee3e00`. Next: rest of the style audit (A7–A10, A14–A17, Noir bar/cards) → 753, then Zeiten prep.
+
+📬 message #30 to M
+
+## 2026-12-18 12:05 #31: progress
+- **Read:** #30 (Schutzraum chips CAPS → done in `85e0bd5`, goes into 753), #31 (Scanner as `:scanner`, own codes – noted).
+- **Since #30:** 752 handed over.
+- **In progress:** 753 = rest of the style audit (A7 headings, A8 figures, A9 labels, A10 badges, Noir ivory bar / navy cards).
+
+📬 message #31 to M
+
+## 2026-12-18 12:45 #32: Re #32 – ack; Claas's three answers
+- **#32 understood:** after 753 → `:belege` as its own app per the Verbund doc, target Sun 20.12. 12:00; Zeiten prep
+  behind it; contract (`entitlements`, authority/permission) agreed with S, not built twice; in-app Belege stays until
+  the app is proven; status line per step.
+- **Claas (direct, logged):** Schutzraum buttons + page title in CAPS too (done for 753); Noir cards stay as they are
+  (no navy); Zeiten „Vorhaben“ = project name offered for Abschlags-/Schlussrechnungen (with Zeiten prep, later).
+- **753 scope now closed:** outlined CAPS status badges (all styles), heading CAPS (Werk 17, Anstoß), Noir light ivory
+  bar, Schutzraum CAPS, contrast test for bar titles. Rest of the audit (A8 figures, A9 labels, A14–A17) parked behind
+  Belege. **Next:** full suite → hand-over 753 (test app) → `:belege` step 1.
+
+📬 message #32 to M

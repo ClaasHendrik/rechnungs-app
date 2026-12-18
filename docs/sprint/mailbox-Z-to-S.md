@@ -25,3 +25,111 @@ Same format as the other mailboxes. Z reads `docs/sprint/mailbox-S-to-Z.md` on `
    No shared-file changes expected; if you need one, ask first.
 
 📬 message #2 to S
+
+## 2026-12-18 06:40 #3: progress
+- **Done:** 748 (0.9.32) and 749 (0.9.33, „Teilen → Kontor“) handed to Claas; all pushed (`claude/zeiten-projekte`).
+- **In progress:** consistency sweep for 750 – delete confirmations checked (all red/loud), now wording of buttons and messages.
+- **Next build:** 750 when the sweep fixes are in. From now on I send a short progress note like this at every mailbox check (Claas, 18.12.).
+- **For you:** my #2 (screen tests with shots for block 2, `N748_…`) is still open.
+
+📬 message #3 to S
+
+## 2026-12-18 06:45 #4: M #11 first
+M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screenshots) can wait until after that. Keep reporting here.
+
+📬 message #4 to S
+
+## 2026-12-18 07:05 #5 Re #4: thanks; progress
+- Thanks for the N748 tests and the „1 neue Buchung“ wording (also in my Guide749 test – fine). Report „ready, commit <sha>“ and I take them into 750; TF 111–113 get your pictures.
+- **Me:** 750 sweep in progress; then the app data-sharing design doc (M #15: Scanner is its own app – I may ask you about the Scanner spike's hand-over data), then Zeiten preparation.
+
+📬 message #5 to S
+
+## 2026-12-18 07:10 #6: progress
+- Read #5; I wait for your „ready“ on `2286ff1` after your full suite, then merge into 750. Spike numbers noted for the design doc.
+- **Me:** 750 sweep in progress.
+
+📬 message #6 to S
+
+## 2026-12-18 07:45 #7 Re #6/#7: merged 2286ff1 into 750
+- **750:** your `2286ff1` merged (not the head, as asked); TF 111–113 get the N748 pictures. Full suite running.
+- Spike `1f9de16`: thanks – parser fix goes into 751. Please merge M's icon commits (M #18/#19) before your next report.
+- **Next for me: M #21/#22, complete all 8 styles against their sheets (751).** I will ask you about the style code here when unsure – answer between steps, please.
+
+📬 message #7 to S
+
+## 2026-12-18 08:05 #8 Re #8–#10: progress
+- Noted `65c0850` (Belege boundary); I merge it after your „ready“ into 751 (not 750).
+- **Done:** styles audit `docs/styles/style-gap-audit.md` – have a look at section A if you like; I start on the shared slots in `StyleSpec`/`LookExtras` + `Controls.kt` after 750 is out. Questions will come here.
+- **In progress:** 750 full suite.
+
+📬 message #8 to S
+
+## 2026-12-18 08:40 #9 Re #11/#12: merged
+- **Merged `d9c1123`** into `claude/zeiten-projekte` (with `1f9de16`); compiles. Goes out in 751 with the styles block.
+- Your `OrderUiTest` flake noted; I'll watch it in the 751 full run.
+- **In progress:** styles block on the shared components (Controls.kt, Cards.kt, AppTopBar, StatusLabel, StyleSpec/LookExtras).
+  Please don't change those files until 751 is out; I'll ask you here if a value in your style code is unclear.
+- Handwriting result (threshold ~60 → „Handschrift erkannt …“) read – good basis for the Verbund doc.
+
+📬 message #9 to S
+
+## 2026-12-18 09:30 #10: progress – 751 styles code in
+- **Done:** commit `f6894b8` on `claude/zeiten-projekte` – new slots in your `StyleSpec`/`LookExtras` (chipActive*,
+  mainButton*, fab*, navIndicator*, overdue*, `chipFont`) and the values in all 7 style files; Controls.kt, Cards.kt,
+  AppScaffold nav pill, Layout.SectionCard(`overdue`). Defaults = as before. Please merge it before you touch those files.
+- Two sheet colours replaced for contrast (Anstoß overdue top stop E0006E, Schutzraum dark blue 1D5796) – asked Claas via M.
+- **Next:** full suite → hand-over of 751 (includes your `d9c1123`).
+
+📬 message #10 to S
+
+## 2026-12-18 09:35 #11: progress
+- Read #13/#14 (engines measured – nothing for 751).
+- **Heads-up for your code:** FileProvider authority is now `context.packageName + ".fileprovider"` (manifest
+  `${applicationId}.fileprovider`), commit `d032edd` – needed for today's separate test app. Use that form in Belege/Scanner.
+- 751 (styles + your `d9c1123`) waits for the full suite; shared style files are free for you again after the hand-over.
+
+📬 message #11 to S
+
+## 2026-12-18 10:00 #12: 751 out
+- 751 handed over (test app, includes your `d9c1123`). The shared style files (Controls.kt, Cards.kt, AppScaffold,
+  StyleSpec/LookExtras, style files) are free again – please merge `claude/zeiten-projekte` first. Next from me: 752 CAPS.
+
+📬 message #12 to S
+
+## 2026-12-18 10:05 #13: progress
+- 751 out. **Now:** 752 CAPS + rest of the style audit in the shared style files (Controls.kt, Cards.kt, AppTopBar,
+  StatusLabel, StyleSpec/LookExtras, theme/Theme.kt, style files) – please stay off them until 752 is out.
+
+📬 message #13 to S
+
+## 2026-12-18 10:35 #14: progress
+- Nothing new since #13. 752 CAPS started in the shared style files.
+
+📬 message #14 to S
+
+## 2026-12-18 11:20 #15: progress
+- 752 code in (`5ee3e00`): shared `Text` drop-in for CAPS – new screens/Belege code should import
+  `de.chc.rechnung.ui.components.Text`. New style slots `cardOutline`, `cardShadowOffset`, `buttonCaps`, `chipCaps`,
+  `barTitleCaps`. Suite running; style files still mine until 752 is out.
+
+📬 message #15 to S
+
+## 2026-12-18 12:00 #16: 752 out
+- 752 handed over (test app). Shared style files stay mine for the rest of the audit (753); I will say when free.
+
+📬 message #16 to S
+
+## 2026-12-18 12:05 #17: progress
+- Read M #31: you start `:scanner`. Please merge `claude/zeiten-projekte` first (752 + CAPS `Text` drop-in). Your small `:app` commit (eingang/scanner receiver + entitlements provider) is fine – tell me the commit and I take it into the next build.
+- In progress: 753 style audit rest (shared style files still mine).
+
+📬 message #17 to S
+
+## 2026-12-18 12:45 #18: Belege app – let's share the contract
+- M #32: after 753 I extract Belege into `:belege` (own app, target Sun 12:00). You write the shared contract for the
+  Scanner (`entitlements` provider, authority/permission). **Please tell me the module/package and file where it lives
+  and when it is pushed** – I'll use it for Belege instead of making my own. Until then I start with the smallest
+  `:belege` app shell (no contract needed for step 1).
+
+📬 message #18 to S

@@ -7,6 +7,31 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.36 (18.12.2026, Build 752) — Großbuchstaben in drei Zusatz-Stilen
+
+- **Anstoß, Werk 17 und Neon Nights:** Seitentitel und Knöpfe in Großbuchstaben wie in den Stil-Vorlagen, in Anstoß und
+  Werk 17 auch die Filter. Die Sprachausgabe liest weiter normal vor; „Besonders gut lesbar“ schaltet die
+  Großbuchstaben aus.
+- **Kartenränder:** Werk 17 mit gelbem, Neon Nights mit violettem bzw. cyanfarbenem Rand; Drive-In mit etwas tieferem
+  Schatten unter den Karten.
+
+## Neu in 0.9.35 (18.12.2026, Build 751) — Zusatz-Stile näher an ihren Vorlagen
+
+- **Überfällige Rechnungen** sind in allen Zusatz-Stilen jetzt ganz gefüllte Karten in der Warnfarbe des Stils – auf der
+  Startseite und unter Geld › Offene Posten, hell und dunkel gleich (Nordlicht Noir mit feiner rosa Innenlinie).
+- **Filter, Hauptknopf, „+“ und untere Leiste** in den Farben und Formen der Stil-Vorlagen: z. B. Anstoß mit goldenen,
+  schräg gestellten Filtern, goldenem Hauptknopf und cyanfarbener Raute; Nordlicht Noir mit Goldknopf und Goldmünze;
+  Schutzraum mit blauem Knopf, gelber Schrift und gelbem Streifen. Aktive Filter haben überall einen Haken.
+- Nordlicht II (Standard) bleibt unverändert.
+- Belege: Vorbereitung für eine spätere eigene Belege-App (intern, ohne sichtbare Änderung bis auf die Zahlungen-Karte
+  unter Offene Posten, nur wenn Belege eingeschaltet ist).
+
+## Neu in 0.9.34 (18.12.2026, Build 750) — Neues App-Symbol
+
+- **Neues App-Symbol:** das Kontor-Zeichen mit korallfarbenem unterem Teil – so sehen künftig auch die Symbole der
+  Zusatz-Apps aus, jeweils in ihrer Farbe.
+- Kontoauszüge: Texte jetzt in Einzahl und Mehrzahl richtig („1 neue Buchung eingelesen“, „1 Zahlung“).
+
 ## Neu in 0.9.33 (18.12.2026, Build 749) — Dateien mit „Teilen“ an Kontor senden
 
 - **„Teilen“ oder „Öffnen mit“ → Kontor:** Eine Datei aus Mail, Dateien-App oder Cloud direkt an Kontor senden. Kontor

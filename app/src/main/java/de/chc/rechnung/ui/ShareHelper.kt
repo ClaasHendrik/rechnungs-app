@@ -13,7 +13,7 @@ object ShareHelper {
         File(File(context.cacheDir, "exports").apply { mkdirs() }, fileName)
 
     fun uriFor(context: Context, file: File): Uri =
-        FileProvider.getUriForFile(context, "de.chc.rechnung.fileprovider", file)
+        FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
 
     fun share(context: Context, file: File, mimeType: String, subject: String, text: String? = null) {
         de.chc.rechnung.domain.ExportLog.record(context, "Datei zum Teilen", "${file.name} ($subject)", file)

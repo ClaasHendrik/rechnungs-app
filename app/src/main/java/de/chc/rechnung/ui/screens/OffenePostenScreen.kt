@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -140,7 +141,11 @@ private fun OpenItemCard(
     onDunning: (() -> Unit)?,
     onMessage: (String) -> Unit
 ) {
-    SectionCard(onClick = onOpen, spacing = 4.dp) {
+    // 751 (A12): overdue items are filled cards in the optional styles; their texts then use the card's colour.
+    val filled = item.overdue && de.chc.rechnung.ui.components.overdueFilled()
+    val muted = if (filled) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val onCard = if (filled) androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainer) else androidx.compose.material3.ButtonDefaults.outlinedButtonColors()
+    SectionCard(onClick = onOpen, spacing = 4.dp, overdue = item.overdue) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(item.customerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -151,16 +156,17 @@ private fun OpenItemCard(
             if (item.overdue) "Fällig seit ${item.dueDate.format(opDate)} (${item.daysOverdue} ${if (item.daysOverdue == 1L) "Tag" else "Tage"})"
             else "Fällig am ${item.dueDate.format(opDate)}",
             style = MaterialTheme.typography.bodyMedium,
-            color = if (item.overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+            color = if (filled) MaterialTheme.colorScheme.onErrorContainer else if (item.overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = if (filled) FontWeight.Bold else null
         )
         if (onDunning != null) Text(
             item.lastReminder?.let { "Zuletzt: ${it.title} vom ${it.date.format(opDate)}" } ?: "Noch nicht gemahnt",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.bodySmall, color = muted
         )
         Spacer(Modifier.height(4.dp))
         EqualRow {
-            OutlinedButton(onClick = onPay, modifier = Modifier.weight(1f)) { Text("Zahlung erfassen", textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-            if (onDunning != null) OutlinedButton(onClick = onDunning, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = onPay, modifier = Modifier.weight(1f), colors = onCard) { Text("Zahlung erfassen", textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            if (onDunning != null) OutlinedButton(onClick = onDunning, modifier = Modifier.weight(1f), colors = onCard) {
                 Text(if (dunningShown) "Mahnen schließen" else "Mahnen", textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }

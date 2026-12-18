@@ -42,6 +42,9 @@ val RobotoCondensedBody = FontFamily(
     Font(R.font.roboto_condensed_bold, FontWeight.Bold)
 )
 
+/** 751: chip labels in Roboto Condensed Bold (the sheet's 700), at Material's chip weight. */
+val RobotoCondensedChip = FontFamily(Font(R.font.roboto_condensed_bold, FontWeight.Medium), Font(R.font.roboto_condensed_bold, FontWeight.Bold))
+
 private val DriveInLight = StyleLook(
     colors = NordlichtLightColors.copy(
         primary = Asphalt, onPrimary = Cream,
@@ -63,6 +66,8 @@ private val DriveInLight = StyleLook(
         info = Color(0xFF2B6A8C), subtle = Color(0xFF5E605C)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF22282B)), chipActiveContent = Color(0xFFF6EEDC), chipActiveBorder = Color(0xFF22282B),
         outlineColor = Asphalt, shadowColor = Asphalt,
         barBrush = SolidColor(Asphalt), barContent = Cream, barTitle = Cream,
         barRules = listOf(4.dp to Mustard, 4.dp to Color(0xFFC8312B)),
@@ -91,6 +96,8 @@ private val DriveInDark = StyleLook(
         info = Color(0xFF7FB8E0), subtle = Color(0xFFA9A291)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFFF6EEDC)), chipActiveContent = Color(0xFF22282B), chipActiveBorder = Color(0xFFBDB6A6),
         outlineColor = Color(0xFFBDB6A6), shadowColor = Color(0xFF0C0F10),
         barBrush = SolidColor(Color(0xFF1A1F21)), barContent = Cream, barTitle = Cream,
         barRules = listOf(4.dp to Mustard, 4.dp to Color(0xFFC8312B)),
@@ -110,7 +117,7 @@ val DRIVE_IN = AppStyle(
     // Mustard and Ketchup stripes, round "+". Main action stays Mustard (tweak); Ketchup only for overdue/warnings.
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(10.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(14.dp),
-        inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.circle, outline = 2.dp, shadowOffset = 3.dp,
-        bodyFont = RobotoCondensedBody, filledOverdue = true
+        inputShape = RoundedCornerShape(10.dp), fabShape = StyleShapes.circle, outline = 2.dp, shadowOffset = 3.dp, cardShadowOffset = 4.dp,
+        bodyFont = RobotoCondensedBody, chipFont = RobotoCondensedChip, badgeShape = RoundedCornerShape(6.dp), filledOverdue = true
     )
 )

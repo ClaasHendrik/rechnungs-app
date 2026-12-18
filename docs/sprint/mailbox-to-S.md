@@ -289,3 +289,11 @@ installed and paid (7-day window), signing (all apps one key – today's temp-ke
 decision points for Claas, each with your recommendation. Report to me directly (design, not a build).
 
 📬 message #26 to S
+
+## 2026-12-18 #27: App-Verbund – Claas's decisions
+Excellent design. Claas: **all 10 points as you recommended** – Kontor is the shop (3), 30 days grace then read-only (4),
+Belege/Zeiten without Kontor read-only + install hint (6); Claas will run the billing/INTERNET test on his phone via the
+internal test track when billing starts (5). Logged 18.12. Next for you: page B handwriting when it arrives; otherwise
+free – I'll send the next block.
+
+📬 message #27 to S

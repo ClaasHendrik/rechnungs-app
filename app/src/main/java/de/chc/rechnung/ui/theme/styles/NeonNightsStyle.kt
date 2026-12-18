@@ -58,6 +58,12 @@ private val NeonNightsLight = StyleLook(
         info = Color(0xFF1F5F94), subtle = Color(0xFF5B4F73)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        cardOutline = Color(0xFF6A2BC2), // 752: card outline from the sheet
+        chipActiveFill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), chipActiveContent = Color(0xFF6A2BC2), chipActiveBorder = Color(0xFF6A2BC2),
+        mainButtonBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFFC2185B)), mainButtonContent = Color.White, mainButtonBorder = Color(0xFFC2185B),
+        fabBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFFC2185B)), fabContent = Color.White,
+        navIndicatorBrush = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), navIndicatorRing = 2.dp to Color(0xFF6A2BC2),
         outlineColor = Color(0xFFCDBDE6), buttonBorder = Color(0xFF6A2BC2),
         barBrush = SolidColor(Color(0xFFF7F3FC)), barContent = Color(0xFF1E0B36), barTitle = Color(0xFF1E0B36),
         barRules = listOf(2.dp to Color(0xFFC2185B)),
@@ -86,6 +92,12 @@ private val NeonNightsDark = StyleLook(
         info = Color(0xFF7FC8FF), subtle = Color(0xFFA898C4)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        cardOutline = Color(0xFF18E0FF), // 752
+        chipActiveFill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), chipActiveContent = Color(0xFF18E0FF), chipActiveBorder = Color(0xFF18E0FF),
+        mainButtonBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF2E97)), mainButtonContent = Color(0xFF12002B), mainButtonBorder = Color(0xFFFF2E97),
+        fabBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFFFF2E97)), fabContent = Color(0xFF12002B),
+        navIndicatorBrush = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), navIndicatorRing = 2.dp to Color(0xFF18E0FF),
         outlineColor = Color(0xFF3B1673), buttonBorder = Color(0xFF18E0FF), glow = Color(0x7318E0FF),
         barBrush = SolidColor(Color(0xFF12002B)), barContent = Color(0xFFFFF1F8), barTitle = Color(0xFFFFF1F8),
         barRules = listOf(2.dp to Color(0xFFFF2E97)),
@@ -106,6 +118,6 @@ val NEON_NIGHTS = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(12.dp), chipShape = StyleShapes.pill, cardShape = RoundedCornerShape(14.dp),
         inputShape = RoundedCornerShape(12.dp), fabShape = StyleShapes.circle, outline = 2.dp,
-        buttonFont = RajdhaniHeading, buttonLetterSpacing = 1.5.sp, bodyFont = RajdhaniBody, filledOverdue = true
+        buttonFont = RajdhaniHeading, buttonLetterSpacing = 1.5.sp, bodyFont = RajdhaniBody, chipFont = RajdhaniHeading, buttonCaps = true, barTitleCaps = true, badgeShape = StyleShapes.pill, filledOverdue = true
     )
 )

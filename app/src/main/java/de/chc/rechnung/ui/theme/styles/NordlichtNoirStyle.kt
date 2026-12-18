@@ -63,9 +63,15 @@ private val NoirLight = StyleLook(
         info = Color(0xFF1F4F8A), subtle = Color(0xFF5A6068)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        chipActiveFill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), chipActiveContent = Color(0xFF7A5C10), chipActiveBorder = Color(0xFFA8862A),
+        mainButtonBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFEBCB66), Color(0xFFA8862A), Color(0xFFA8862A))), mainButtonContent = Color(0xFF0A0A0A), mainButtonBorder = Color(0xFFEBCB66),
+        fabBrush = androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFF0D474), Color(0xFFA8862A), Color(0xFF9A7A22))), fabContent = Color(0xFF0A0A0A), fabRing = 1.dp to Color(0xFFF0D474),
+        navIndicatorBrush = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), navIndicatorRing = 1.dp to Color(0xFFA8862A), navIndicatorRadius = 2.dp, navActiveContent = Color(0xFF7A5C10), overdueInnerLine = Color(0xFFD9A0A5),
         outlineColor = Color(0xFFA08A5C), buttonBorder = Color(0xFFA8862A), cardRing = Color(0xFFDCD6C8),
-        barBrush = SolidColor(Color(0xFF0B0B0C)), barContent = IceWhite, barTitle = Gold,
-        barRules = listOf(1.dp to Gold, 3.dp to Color(0xFF0B0B0C), 1.dp to Color(0xFF8C7853)),
+        // 753 (audit B): light bar as on the sheet – ivory with a dark-gold title and a double rule.
+        barBrush = SolidColor(Color(0xFFF7F4EC)), barContent = Color(0xFF0A0A0A), barTitle = Color(0xFF7A5C10),
+        barRules = listOf(1.dp to Color(0xFFA8862A), 3.dp to Color(0xFFF7F4EC), 1.dp to Color(0xFFA08A5C)),
         navColor = Color.White, navRule = Color(0xFFA08A5C), navIndicator = Color(0xFFEFE3BF)
     )
 )
@@ -91,6 +97,11 @@ private val NoirDark = StyleLook(
         info = Color(0xFF7FA6D9), subtle = Color(0xFF9AA0A8)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        chipActiveFill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), chipActiveContent = Color(0xFFD4AF37), chipActiveBorder = Color(0xFFD4AF37),
+        mainButtonBrush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFEBCB66), Color(0xFFD4AF37), Color(0xFFA8862A))), mainButtonContent = Color(0xFF0A0A0A), mainButtonBorder = Color(0xFFEBCB66),
+        fabBrush = androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFF0D474), Color(0xFFD4AF37), Color(0xFF9A7A22))), fabContent = Color(0xFF0A0A0A), fabRing = 1.dp to Color(0xFFF0D474),
+        navIndicatorBrush = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Transparent), navIndicatorRing = 1.dp to Color(0xFFD4AF37), navIndicatorRadius = 2.dp, overdueInnerLine = Color(0xFFD9A0A5),
         outlineColor = Color(0xFF8C7853), buttonBorder = Gold, cardRing = Color(0xFF2E2A20),
         barBrush = SolidColor(Color(0xFF050505)), barContent = IceWhite, barTitle = Gold,
         barRules = listOf(1.dp to Gold, 3.dp to Color(0xFF050505), 1.dp to Color(0xFF8C7853)),
@@ -111,6 +122,6 @@ val NORDLICHT_NOIR = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(2.dp), chipShape = RoundedCornerShape(2.dp), cardShape = RoundedCornerShape(2.dp),
         inputShape = RoundedCornerShape(2.dp), fabShape = CircleShape, outline = 1.dp,
-        buttonFont = CormorantHeading, buttonLetterSpacing = 0.8.sp, buttonFontScale = 1.2f, bodyFont = JostBody, filledOverdue = true
+        buttonFont = CormorantHeading, buttonLetterSpacing = 0.8.sp, buttonFontScale = 1.2f, bodyFont = JostBody, badgeShape = RoundedCornerShape(2.dp), filledOverdue = true
     )
 )

@@ -44,6 +44,9 @@ val SairaCondensedBody = FontFamily(
     Font(R.font.saira_condensed_bold, FontWeight.Bold)
 )
 
+/** 751: chip labels in Saira Condensed Bold (the sheet's 700), at Material's chip weight. */
+val SairaCondensedChip = FontFamily(Font(R.font.saira_condensed_bold, FontWeight.Medium), Font(R.font.saira_condensed_bold, FontWeight.Bold))
+
 private val SchutzraumLight = StyleLook(
     colors = NordlichtLightColors.copy(
         primary = ShelterBlue, onPrimary = Color.White,
@@ -65,6 +68,10 @@ private val SchutzraumLight = StyleLook(
         info = ShelterBlue, subtle = Color(0xFF4A525A)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF004B87)), chipActiveContent = Color(0xFFFFD100), chipActiveBorder = Color(0xFF002E54),
+        mainButtonBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF004B87)), mainButtonContent = Color(0xFFFFD100), mainButtonBorder = Color(0xFF002E54), mainButtonInset = 5.dp to Color(0xFFFFD100),
+        fabBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF004B87)), fabContent = Color(0xFFFFD100), fabRing = 3.dp to Color(0xFFFFD100),
         outlineColor = Color(0xFF4A525A), shadowColor = Color(0x331B2430), buttonBorder = Color(0xFF4A525A),
         barBrush = Brush.verticalGradient(listOf(Color(0xFF2A5E4A), Color(0xFF1F4A3A))), barContent = Color(0xFFF6EEDC), barTitle = AtomYellow,
         navColor = ShelterBlue, navRule = AtomYellow, navIndicator = AtomYellow, navActiveContent = Ink, navContent = Color.White
@@ -92,6 +99,10 @@ private val SchutzraumDark = StyleLook(
         info = Color(0xFF6FB0F0), subtle = Color(0xFF98A2AD)
     ),
     extras = LookExtras(
+        // 751 (style gap audit A1, A4, A11–A13): values from the style sheet
+        chipActiveFill = androidx.compose.ui.graphics.SolidColor(Color(0xFF1D5796)), chipActiveContent = Color(0xFFFFD100), chipActiveBorder = Color(0xFF0B2440),
+        mainButtonBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF1D5796)), mainButtonContent = Color(0xFFFFD100), mainButtonBorder = Color(0xFF0B2440), mainButtonInset = 5.dp to Color(0xFFFFD100),
+        fabBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF1D5796)), fabContent = Color(0xFFFFD100), fabRing = 3.dp to Color(0xFFFFD100),
         outlineColor = Color(0xFF8A9098), shadowColor = Color(0x66000000), buttonBorder = Color(0xFF8A9098),
         barBrush = Brush.verticalGradient(listOf(Color(0xFF2A5E4A), Color(0xFF1F4A3A))), barContent = Color(0xFFF6EEDC), barTitle = AtomYellow,
         navColor = Color(0xFF2A6CB0), navRule = AtomYellow, navIndicator = AtomYellow, navActiveContent = Night, navContent = Color.White
@@ -111,6 +122,6 @@ val SCHUTZRAUM = AppStyle(
     spec = StyleSpec(
         buttonShape = RoundedCornerShape(8.dp), chipShape = RoundedCornerShape(6.dp), cardShape = RoundedCornerShape(8.dp),
         inputShape = RoundedCornerShape(6.dp), fabShape = StyleShapes.circle, outline = 3.dp, shadowOffset = 3.dp,
-        buttonFont = PassionOneHeading, buttonLetterSpacing = 0.5.sp, bodyFont = SairaCondensedBody, filledOverdue = true
+        buttonFont = PassionOneHeading, buttonLetterSpacing = 0.5.sp, bodyFont = SairaCondensedBody, chipFont = SairaCondensedChip, buttonCaps = true, chipCaps = true, barTitleCaps = true, badgeShape = RoundedCornerShape(4.dp), filledOverdue = true
     )
 )

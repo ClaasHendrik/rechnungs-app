@@ -1,6 +1,7 @@
 package de.chc.rechnung.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,8 +43,11 @@ fun StatusLabel(text: String, kind: StatusKind, modifier: Modifier = Modifier, s
     val filled = kind == StatusKind.DANGER && de.chc.rechnung.ui.theme.LocalStyleSpec.current.filledOverdue
     val fg = if (filled) MaterialTheme.colorScheme.onErrorContainer else color
     val m = if (filled) modifier.background(MaterialTheme.colorScheme.errorContainer, de.chc.rechnung.ui.theme.LocalStyleSpec.current.chipShape ?: androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp) else modifier
-    Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    // 753 (A10): the optional styles draw the other statuses as an outlined badge in capitals (sheet); semantics keep the spelling.
+    val badge = de.chc.rechnung.ui.theme.LocalStyleSpec.current.badgeShape
+    val mm = if (!filled && badge != null) m.border(1.5.dp, fg, badge).padding(horizontal = 6.dp, vertical = 2.dp) else m
+    Row(mm, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (icon != null) Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(iconSize))
-        Text(text, color = fg, style = style)
+        ProvideCaps(badge != null) { Text(text, color = fg, style = style) }
     }
 }

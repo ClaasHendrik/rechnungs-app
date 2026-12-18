@@ -2757,6 +2757,14 @@ Overrules sprint rule 1 for this period: Z merges S, builds 748–760 (0.9.32 �
 and sends APKs + protocol packages to Claas. S reports to Z. M merges everything back on Monday.
 
 
+### 18.12.2026 – Z checks the mailboxes after every task and every 30 minutes (Claas)
+Claas: the module session Z (release manager until Mon 21.12. 06:00) checks its mailboxes (`mailbox-to-Z.md` from M,
+`mailbox-S-to-Z.md` from S) after every completed task and, while no task is running, every 30 minutes at :00 and :30.
+Implemented as two hourly scheduled checks into Z's session (the scheduler's minimum interval is one hour, so one runs
+near :00 and one near :30; the server may shift each by a few minutes).
+Addition (Claas, 18.12.): at every mailbox check Z also sends M and S a short progress note (done / in progress / next
+build) in `mailbox-to-M.md` and `mailbox-Z-to-S.md`.
+
 ## 18.12.2026 — Scanner (OCR) module: first product decisions (Claas)
 Claas: the Scanner is the top parked item – it widens the „zone of attraction“ to businesses that would otherwise only
 switch at the start of a tax year. Preparation = collect decision points so dev can run without him.
@@ -2814,6 +2822,21 @@ not yet audited. **Decision (Claas): Z does the styles** (S stays on the Scanner
 data-sharing design → Zeiten preparation.
 - **Klare Linie light title colour (Claas, 18.12., Z's audit „ask“):** keep the app's darker orange **B54A14** (passes
   4.5:1 on F6F1E4) instead of the sheet's E2662A (3.0:1).
+
+### 18.12.2026 – Z: build 751 styles block (implementation details, Z's call)
+- Style faces (gradient fills) are drawn at the control's visible size; the 48 dp touch area is kept by moving
+  Material's minimum-size box in front of the face (chips, main button).
+- Anstoß chip „skew“ is a parallelogram shape, not a skewed layer: the label stays upright and readable.
+- Two sheet colours fail 4.5:1 and are replaced by the nearest passing shade until Claas decides (sent to M as „ask“):
+  Anstoß overdue top stop FF2E95 → E0006E; Schutzraum dark blue 2A6CB0 → 1D5796.
+- CAPS deferred to M (needs a Text drop-in across screens).
+
+### 18.12.2026 – Z: build 751 handed over as test app (Claas's key not at hand today)
+- Only the separate test app was handed over: `CHC-KON-App-General-261218-v0.9.35-751-unterwegs-testkey.apk`
+  (`-Punterwegs`, id `de.chc.rechnung.unterwegs`, label „Kontor“ by Claas's wish, versionName `0.9.35-unterwegs`).
+- Signed with a throwaway test key made in Z's session (scratchpad only, never committed, never sent; 30 days):
+  SHA-256 `FB:4D:8A:D9:0B:62:75:6C:73:3A:B3:00:E8:71:C8:4F:49:CD:70:4C:F8:8F:C7:5D:26:DF:A8:CF:8E:A0:B5:B1`.
+- The next build with Claas's key goes back to the normal app id; the test app is then deleted on the phone.
 - **Handwriting result + decision (Claas, 18.12.):** S measured Claas's page A (everyday handwriting): Tesseract reads
   block 0/10, cursive 1/11 fields; handwriting is detectable (word confidence 36–39 vs 81–92 printed). **v1 behaviour:
   assisted typing** – message „Handschrift erkannt – automatisches Lesen ist in Entwicklung“, the photo stays visible
@@ -2836,3 +2859,23 @@ data-sharing design → Zeiten preparation.
   PP-OCR recognition fine-tuned on German handwriting from commercially usable data (own TEST lines from 10–20 writers).
 - **Reassigned (M):** the offline data-sharing design between Kontor apps moves from Z to **S** (S is free; Z has the
   styles 751/752). Z keeps Zeiten preparation afterwards.
+
+## 18.12.2026 — App-Verbund design v1 (S, `docs/planung/CHC-KON-App-Verbund-261218-v1.md`): Claas's decisions
+- **Offline grace:** 30 days after the last known subscription end, then read-only (view + export), never deletion.
+- **Belege/Zeiten without Kontor:** existing data read-only + „Kontor installieren“, no new entries.
+- **Billing/INTERNET test:** Claas will test on a real phone via the Play internal test track when billing work starts.
+- **Adopted as recommended (technical, no objection):** provider with signature permission for data, intents for Scanner
+  hand-over (1); one app-signing key for all Kontor apps in Play, decided before the first module upload (2, mandatory);
+  „Gesamtsicherung“ in Kontor incl. module parts (7); Kontor keeps a read-only copy after extraction until the user OKs
+  deletion (8); signature-protected `eingang/scanner` entry (9); Play policy + legal check before bundle prices go public (10).
+- **Kontor is the shop (3), decided (Claas, 18.12.):** payment always via Google Play; all bundles are subscription
+  products of the Kontor app's listing, bought inside Kontor; Belege/Zeiten ask Kontor on the device what is unlocked;
+  only the Scanner also has its own small subscription for users without Kontor.
+- Note: Claas named today's temp test app „Kontor“ (Z, `de9f246`); two icons named Kontor – data typed into the test
+  app is lost when it's deleted.
+
+### 18.12.2026 – Claas (direct to Z): three style / Zeiten points
+- **Schutzraum:** buttons and page title in capitals too (beyond the sheet), not only filters and badges. In 753.
+- **Nordlicht Noir cards:** stay as they are (white in light, near-black in dark) – no navy cards from the sheet.
+- **Zeiten „Vorhaben“:** for an Abschlags- or Schlussrechnung of a customer with an active project, the project name is
+  offered as the Vorhaben (editable). Z builds it with the Zeiten preparation.
