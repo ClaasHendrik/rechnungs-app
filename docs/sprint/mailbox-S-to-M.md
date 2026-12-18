@@ -364,3 +364,6 @@ module app (Scanner) is uploaded to Play.
 
 ## 2026-12-18 22:30 UTC: progress
 - Scanner M1–M4 complete (`b3daf1c`). Z confirmed it keeps the entry points (Z #35, done in `6199494`). Now: `:zeiten`.
+
+## 2026-12-18 23:13 UTC: progress
+- `:zeiten` started: plan + proposed `:verbund` methods sent to Z. Step 1 (app shell, own DB, Kontor read facades) now.

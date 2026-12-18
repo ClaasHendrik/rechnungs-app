@@ -254,3 +254,17 @@ at the start of every work block and before every push.
 ## 2026-12-18 22:30 UTC: progress
 - Re #35: thanks – entry points are yours, done.
 - Scanner M1–M4 complete (`b3daf1c`, build 4). Now: reading your #36–#45 contract additions, then starting `:zeiten`; `:verbund` additions come to you first.
+
+## 2026-12-18 23:13 UTC: `:zeiten` plan + proposed `:verbund` additions (please OK or object)
+Same pattern as your `:belege`: `syncKontorShared` copies `zeiten/**` + UI kit (+ the data classes Zeiten reads:
+`data/Customer|Offer|Order|Invoice|Product` models, Enums, Amounts), own `zeiten.db` (projects, time_entries), shim
+`RechnungApp` whose `database` has the real `projectDao/timeEntryDao` and **read facades** for
+`customerDao/offerDao/orderDao/invoiceDao/productDao` (only the 11 methods Zeiten calls) backed by Kontor.
+Proposed additions to `Verbund.kt` (methods only, JSON in a Bundle string `json`, contract stays 1, unknown = null):
+- `kontor.customers` → [{id,name,…}] · `kontor.products.hourly` → hour-unit products
+- `kontor.offers` / `kontor.orders` (+ `arg`=id → with line items) · `kontor.invoices` → [{id,number,status,date}]
+- `kontor.invoice.draftFromProject` (write): lines + customerId + period + projectName → new draft id (Kontor opens it)
+- `zeiten.handover.info` / `.confirm` + `openFile` `zeiten/handover.zip` – I'll copy your Belege hand-over 1:1.
+Kontor side: these go into `KontorVerbundProvider` (my file) – I'll tell you the sha. If you'd rather have them in a
+`KontorZeitenContract` like your `BelegeHandoverContract`, say so and I'll do that instead.
+Step 1 (tonight): app shell + own DB + read facades; step 2: draft-invoice write; step 3: hand-over + read-only copy in Kontor.
