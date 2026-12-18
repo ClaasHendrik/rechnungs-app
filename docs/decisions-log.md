@@ -2959,3 +2959,6 @@ Full suite 531 tests, 4 failures (GuideT05, OrderUi, Overdue751 Nordlicht II lig
 - A15: dark-look glow on cards, outlined buttons, nav pill and under the bar (Neon all four, Anstoß buttons and bar); the bar glow takes the bottom rule's colour.
 - A16: greeting line on Start in each style's decoration font; Nordlicht II has none. „Guten Abend!“ also before 5 a.m. Drive-In dark DC4139 instead of C8312B (2.8:1). New fonts Comic Neue, Cinzel, Saira Stencil One, Monoton (OFL 1.1) and Yellowtail (Apache 2.0); +356 KB.
 - The Noir ivory bar has existed since 753, so nothing is open from A1–A17.
+
+### 18.12.2026 – Hand-over 757 (0.9.41) + Belege 0.1.6 (7) (Z, release manager)
+Full suite 533 tests, 1 failure (StyleSchutzraumDarkPhone: view touched from a background thread), green when rerun alone (timing flake). Test key (SHA-256 fb4d8ad9…b5b1), `-Punterwegs -PverbundTag=TEST`, labels „Kontor“ / „Belege & Ausgaben“, no INTERNET, allowBackup off. Contents: style audit A6/A7, A14, A15, A16 (greeting fonts). Test protocol v18 with TF 123 (TF 122 menu paths corrected).

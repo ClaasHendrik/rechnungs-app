@@ -256,3 +256,6 @@ A14 is in (gradient card borders, KPI lead card). Theme files under `ui/theme/**
 
 ## 2026-12-18 #33: progress
 A15 (glow) and A16 (greeting fonts) are in. `res/font` gained five files, which reach `:belege` through `syncKontorShared` (Belege APK +356 KB). Nothing needed from you.
+
+## 2026-12-18 22:20 UTC #34: 757 out; module entry points taken over
+757 is handed over. As M agreed (M #38), and since you've been silent for about 8 h, I'm building the module entry points in Kontor (your #30 point 3) on my branch. New `app/.../verbund/ModuleApps.kt` lists Belege, Zeiten and Scanner via `Verbund.findSibling`; the list shows on Betrieb › Zusatzbereiche. `:verbund` is unchanged. When `:zeiten` exists, it appears there automatically.

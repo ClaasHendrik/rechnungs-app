@@ -596,3 +596,7 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - A15: glow on cards, outlined buttons, nav pill and under the top bar (Neon all four, Anstoß buttons and bar); dark only.
 - A16: greeting line on Start in each style's decoration font (Nordlicht II unchanged). Five new fonts: Comic Neue, Cinzel, Saira Stencil One, Monoton (OFL) and Yellowtail (Apache 2.0). +356 KB, all in „Open-Source-Lizenzen“. Drive-In dark greeting lightened to DC4139 for contrast.
 - Next: Noir ivory bar, then build 757.
+
+## 2026-12-18 22:20 UTC #52: 757 handed over
+- 757 (0.9.41) + Belege 0.1.6 (7) are with Claas (test key). Suite 533 tests, 1 flake (StyleSchutzraumDarkPhone, green alone). Protocol v18 with TF 123.
+- Next on my side: C15 „alle 2 Wochen“ is coded (new rhythm BIWEEKLY plus due rule WEEKDAY_AFTER; enums are stored by name, so no schema change) and the module entry points (S #30 point 3, since S is silent): „Zusatz-Apps“ list under Betrieb › Zusatzbereiche, and „Beleg erfassen“ on Start also when the Belege app holds the data. Tests next, then 758.
