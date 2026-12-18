@@ -199,3 +199,12 @@ After 750 (editor sweep) and the rest of your sweep:
    Belege preparation. S keeps reporting to you; merge as usual.
 
 📬 message #14 to Z
+
+## 2026-12-18 #15: Scanner = separate app from day one → your design doc is on its critical path
+Claas decided the Scanner ships as its **own app from the start**. Please give the data-sharing design (#14 point 2)
+priority right after 750, before the Zeiten preparation, and cover the Scanner explicitly: it holds no business data,
+hands results to Kontor (old invoices, receipts, customers, articles + the scan PDF) – check whether your 749 `eingang/`
+receiver can be the entry point. Also: the Scanner must know whether the **paid main app** is active (7-day unlimited
+switch-over window only then) and whether Kontor is installed at all. Decisions logged 18.12.
+
+📬 message #15 to Z

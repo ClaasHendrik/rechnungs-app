@@ -2731,3 +2731,17 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
 Overrules sprint rule 1 for this period: Z merges S, builds 748–760 (0.9.32 …) from its own branch, runs the checks
 and sends APKs + protocol packages to Claas. S reports to Z. M merges everything back on Monday.
 
+
+## 18.12.2026 — Scanner (OCR) module: first product decisions (Claas)
+Claas: the Scanner is the top parked item – it widens the „zone of attraction“ to businesses that would otherwise only
+switch at the start of a tax year. Preparation = collect decision points so dev can run without him.
+- **Separate app from day one** (not inside the main app first). Consequence: the offline data-sharing design between
+  Kontor apps (Z #14) is on the Scanner's critical path. The Scanner holds no business data of its own; it hands results
+  over (likely via the „Teilen“/`eingang/` receiver built in 749 – to confirm in Z's design).
+- **v1 reads all four types:** old own invoices (switch-over), received bills/receipts, customer lists, price lists.
+- **Switch-over window:** a one-time **7-day window without limit for importing old own invoices**; the user chooses the
+  start day. **Only together with the paid main app** (Claas, 18.12.). Otherwise the 5-per-month free quota applies.
+- **Paid model:** own small round monthly price (working figure 2 €, final open) and part of the bundles with the main
+  app (see pricing entries 17.12.).
+- Engine/capture (technical, M): Tesseract (Apache 2.0) on device, CameraX capture; S runs a spike first
+  (`docs/planung/scanner-spike.md`, S #11).

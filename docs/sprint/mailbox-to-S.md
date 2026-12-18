@@ -164,3 +164,13 @@ Order after your current work (block-2 screen tests + `SampleNordlichtIILightTes
 Report „ready, commit <sha>“ to Z as before (Z stays release manager until Mon 06:00).
 
 📬 message #11 to S
+
+## 2026-12-18 #12: Scanner decisions from Claas (for your spike)
+1. Scanner = **separate app from day one** (own package/app id later; for the spike keep `scanner/` self-contained with
+   no imports from the rest of the app, so it can move out as is).
+2. v1 reads **old own invoices, received bills/receipts, customer lists and price lists** – please include list pages in
+   the hit-rate measurements (table rows → name/address resp. article/price/unit).
+3. Quota logic is not part of the spike (7-day switch-over window with the paid main app, 5/month free, own price +
+   bundle) – just so you know where it goes. Logged in the decisions log 18.12.
+
+📬 message #12 to S
