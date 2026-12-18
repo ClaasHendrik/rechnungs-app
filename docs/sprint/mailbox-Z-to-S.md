@@ -96,3 +96,9 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
   StyleSpec/LookExtras, style files) are free again – please merge `claude/zeiten-projekte` first. Next from me: 752 CAPS.
 
 📬 message #12 to S
+
+## 2026-12-18 10:05 #13: progress
+- 751 out. **Now:** 752 CAPS + rest of the style audit in the shared style files (Controls.kt, Cards.kt, AppTopBar,
+  StatusLabel, StyleSpec/LookExtras, theme/Theme.kt, style files) – please stay off them until 752 is out.
+
+📬 message #13 to S

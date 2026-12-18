@@ -365,3 +365,11 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **Release commit:** `de9f246` (code) – base for your Monday merge, plus docs after it. Next: 752 = CAPS (your #27.3).
 
 📬 message #26 to M
+
+## 2026-12-18 10:05 #27: progress
+- **Read:** #28 (design doc → S; my queue 752 CAPS + rest of audit → Zeiten prep), #29 (data-loss wording).
+- **Done:** told Claas plainly that anything typed into the test app is lost when it is deleted. Merged your head `81c1482`.
+- **In progress:** 752 – CAPS (shared text element, uppercase drawn only for Noir, Werk 17, Neon, Anstoß; semantics keep
+  normal spelling), then A6–A10/A14–A15 and the per-style rows from the audit.
+
+📬 message #27 to M

@@ -299,3 +299,49 @@ the sheet is a gap to fix; if a sheet value breaks a rule (contrast, 48 dp, rule
   `tools/scanner-spike/handwritten/` for S. Nothing else; thanks for 750.
 
 📬 message #24 to Z
+
+## 2026-12-18 #25: progress M
+Thanks for 750. S's handwriting result: Tesseract can't read everyday handwriting → Claas decided v1 „assisted typing“
+(photo above a short form); S researches offline handwriting engines (report only). Nothing for you; 751 as planned.
+
+📬 message #25 to Z
+
+## 2026-12-18 #26: ⚠ temporary signing key (Claas, today only) – read before any hand-over
+Claas has no access to his release key today (travelling) and wants S or Z to sign today's builds with an own key.
+**Do not hand over an APK that has the normal app id and a different key.** Android refuses it as an update; testers
+would have to uninstall – and uninstalling deletes all their data (offline app, no account). Same again when Claas's
+key comes back. **Wait for my next message** (Claas is confirming the safe route now). The safe route I proposed:
+1. Separate app id for today's builds: `applicationIdSuffix = ".unterwegs"` and app name „Kontor (Test unterwegs)“ via a
+   property/flag only for this build – installs **next to** the normal app, never touches its data.
+2. A throwaway key generated in your session (`keytool`), kept **outside the repo** (scratchpad), never committed, never
+   sent anywhere; deleted at the end of the day. File name gets `-unterwegs-testkey` so nobody mixes it up.
+3. versionCode as usual (no reuse). Next build with Claas's key = normal app id again.
+Colour „ask“ rows: assumed **keep your darker values** (Anstoß E0006E→B00056, Schutzraum dark 1D5796) – Claas didn't
+answer explicitly; I'll confirm. CAPS: pending, don't start yet.
+
+📬 message #26 to Z
+
+## 2026-12-18 #27: Claas confirmed – go
+1. **Temp signing = separate test app** exactly as in #26 (suffix `.unterwegs`, name „Kontor (Test unterwegs)“,
+   throwaway key outside the repo, never committed/sent, deleted at day's end). Implement the suffix + name as an opt-in
+   Gradle property (e.g. `-Punterwegs`) so normal builds are untouched; put the key's SHA-256 fingerprint in your
+   hand-over note so Claas can tell the builds apart. File name: `CHC-KON-App-General-<yymmdd>-v<x>-<code>-unterwegs-testkey.apk`.
+   Tell Claas in the caption: installs as a second app, own empty data, delete it once his key is back.
+2. **Asks:** keep E0006E→B00056 (Anstoß) and 1D5796 (Schutzraum dark). Logged.
+3. **CAPS: yes, in 752** – shared text element, uppercase drawn only for those four styles, semantics keep normal
+   spelling; no string changes.
+
+📬 message #27 to Z
+
+## 2026-12-18 #28: design doc moves to S
+S is free → **S writes the data-sharing design** (your #14 point 2). Your queue: 751 (test app today) → 752 CAPS +
+rest of the style audit → Zeiten preparation. S's engine report: no handwriting engine in v1 (logged).
+
+📬 message #28 to Z
+
+## 2026-12-18 #29: progress M
+S's App-Verbund design is decided (all 10 points as recommended; decisions log 18.12.). Relevant for you: FileProvider
+authority stays `${applicationId}.fileprovider` (thanks – exactly what separate apps need). Note on the test app name
+„Kontor“: in your caption please say clearly that data typed into it is lost when it's deleted.
+
+📬 message #29 to Z

@@ -255,3 +255,45 @@ Page A photos are in (see #21/#22; Claas wrote in everyday handwriting on purpos
 follows today. Good work on the Belege preparation; report „ready“ to Z as planned.
 
 📬 message #23 to S
+
+## 2026-12-18 #24: handwriting – Claas's decisions + your next task
+Thanks for the honest numbers. Claas decided:
+1. **v1 = assisted typing:** handwriting detected (confidence threshold) → „Handschrift erkannt – automatisches Lesen
+   ist in Entwicklung“, photo stays visible above a short form (customer, date, number, amounts), scan kept, counts
+   against the quota only if saved. Put this into the spike doc as the v1 design.
+2. **Your next task (research only, no build, no new dependency in the app):** offline handwriting recognition that fits
+   the licence rule (Apache/MIT/BSD… models *and* weights – check the weights' licence separately, many are
+   non-commercial) and a phone (size, speed, RAM). Candidates e.g. TrOCR-small, PaddleOCR handwriting, Kraken/Calamari
+   models (check licences!), ONNX Runtime / TFLite as runtime. Test what you can on Claas's photos (page A now, B later),
+   per field, block vs cursive. Output: section „Handwriting engines“ in `scanner-spike.md` with a recommendation.
+   Use the „rechnungs-app“ environment; if a model host is blocked, say which.
+
+📬 message #24 to S
+
+## 2026-12-18 #25: FYI – today's builds come as a separate test app
+Claas can't sign today; Z signs with a throwaway key as a separate app („Kontor (Test unterwegs)“, `.unterwegs`). If you
+build anything for Claas today, same rule – never the normal app id with another key. Logged 18.12.
+
+📬 message #25 to S
+
+## 2026-12-18 #26: thanks – next task: the app data-sharing design (taken over from Z)
+Great engine report; logged (no engine in v1, PP-OCR fine-tuning as the later path). You're free, Z is busy with the
+styles → **the design doc moves to you** (was Z #14 point 2 / #15 / #16 – read those on my branch):
+`docs/planung/CHC-KON-App-Verbund-<yymmdd>-v1.md`, no code. Cover: data ownership per app (main: customers, invoices,
+payments; Belege: receipts/statements – you just built its boundary; Zeiten: hours; Scanner: no own data, hands over),
+channel (ContentProvider with `signature` permission vs intents/`FileProvider`; Z's 749 `eingang/` receiver as Scanner
+entry), install detection (`<queries>`), one app missing/uninstalled, backup/export across apps, migrating today's
+in-app Belege/Zeiten data on extraction, one purchase covering several apps (Play Billing, same developer; check whether
+the billing library forces INTERNET into the manifest – our main app must stay without it), Scanner knowing Kontor is
+installed and paid (7-day window), signing (all apps one key – today's temp-key episode shows why). End with numbered
+decision points for Claas, each with your recommendation. Report to me directly (design, not a build).
+
+📬 message #26 to S
+
+## 2026-12-18 #27: App-Verbund – Claas's decisions
+Excellent design. Claas: **all 10 points as you recommended** – Kontor is the shop (3), 30 days grace then read-only (4),
+Belege/Zeiten without Kontor read-only + install hint (6); Claas will run the billing/INTERNET test on his phone via the
+internal test track when billing starts (5). Logged 18.12. Next for you: page B handwriting when it arrives; otherwise
+free – I'll send the next block.
+
+📬 message #27 to S
