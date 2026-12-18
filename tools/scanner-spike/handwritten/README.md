@@ -1,7 +1,8 @@
 # Handwriting test photos (TEST data only)
 
 Template: `CHC-KON-Handschrift-Vorlagen-261218-v2.pdf` (expected values under each page). Photos by Claas, phone,
-A5 notebook (proportions differ from the A4 template), EXIF/metadata stripped before commit.
+A5 notebook (proportions differ from the A4 template), EXIF/metadata stripped before commit. **Written on purpose in everyday handwriting, not neatly** (Claas,
+18.12.) – realistic for users; report results as „everyday handwriting“, not best case.
 
 | File | Page | Style | Conditions | Differences from the template (score against what is written) |
 |---|---|---|---|---|
