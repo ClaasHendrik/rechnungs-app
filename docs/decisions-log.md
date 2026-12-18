@@ -2962,3 +2962,14 @@ Full suite 531 tests, 4 failures (GuideT05, OrderUi, Overdue751 Nordlicht II lig
 
 ### 18.12.2026 – Hand-over 757 (0.9.41) + Belege 0.1.6 (7) (Z, release manager)
 Full suite 533 tests, 1 failure (StyleSchutzraumDarkPhone: view touched from a background thread), green when rerun alone (timing flake). Test key (SHA-256 fb4d8ad9…b5b1), `-Punterwegs -PverbundTag=TEST`, labels „Kontor“ / „Belege & Ausgaben“, no INTERNET, allowBackup off. Contents: style audit A6/A7, A14, A15, A16 (greeting fonts). Test protocol v18 with TF 123 (TF 122 menu paths corrected).
+### 18.12.2026 – C15 „alle 2 Wochen“ for recurring invoices (Z, per M #34/#38)
+- New rhythm `BIWEEKLY` („alle 2 Wochen“): 14-day periods from any start day (date picker instead of the month stepper; the form shows „Fr, 08.01. bis Do, 21.01., dann immer 14 Tage weiter“).
+- New due rule `WEEKDAY_AFTER`: the first chosen weekday after the period, moved to the next working day (weekend/holiday) – Claas's „alle 2 Wochen am Donnerstag“. For this rhythm the form offers „An einem Wochentag“ (default Thursday) or „Tage nach Rechnung“. „Jeden 2. Donnerstag im Monat“ already existed as NTH_WEEKDAY for monthly plans.
+- Season months still count by the month a period starts in.
+- Enums are stored by name, so **no schema change** (nothing to agree with S about 38+).
+- Switching back to a month rhythm moves the start to the 1st and a weekday rule to „am 1.“.
+
+### 18.12.2026 – Module entry points in Kontor (Z, S #30 point 3 per M #38 while S is silent)
+- Betrieb › Zusatzbereiche gets a calm „Zusatz-Apps“ list: Belege & Ausgaben, Zeiten & Projekte, Scanner. Installed ones (signed like Kontor, via `Verbund.findSibling`) get „Öffnen“; the others say „Nicht installiert“. No store links, no hints on Start.
+- „Beleg erfassen“ on Start also shows when the receipts have moved to an installed Belege app (it opens that app), even if Kontor's own Belege area is switched off.
+- `:verbund` is unchanged (its `<queries>` already list all sibling apps).

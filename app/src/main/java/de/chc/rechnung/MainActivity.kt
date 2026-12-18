@@ -338,7 +338,7 @@ internal fun RechnungAppRoot() {
                             de.chc.rechnung.ui.screens.AreaEntry("Branchenpaket", "Texte, Warengruppen, typische Artikel und Einstellungen für Ihre Branche", Icons.Filled.Category) { go(Screen.Pakete.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Nummernformate", "Aufbau der Rechnungs-, Angebots- und Lieferscheinnummern", Icons.Filled.Tag) { go(Screen.NumberFormats.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Darstellung", "Startseite, hell oder dunkel, Schrift", Icons.Filled.Palette) { go(Screen.SettingsDisplay.route) },
-                            de.chc.rechnung.ui.screens.AreaEntry("Zusatzbereiche", "Bereiche wie Belege & Ausgaben ein- oder ausschalten", Icons.Filled.Extension) { go(Screen.Zusatzbereiche.route) }
+                            de.chc.rechnung.ui.screens.AreaEntry("Zusatzbereiche", "Bereiche ein- oder ausschalten, Zusatz-Apps wie Belege & Ausgaben", Icons.Filled.Extension) { go(Screen.Zusatzbereiche.route) }
                         )),
                         de.chc.rechnung.ui.screens.AreaSection("Was ich verkaufe", listOf(
                             de.chc.rechnung.ui.screens.AreaEntry("Artikel & Leistungen", "Was Sie verkaufen, mit Preisen und Einheiten", Icons.Filled.Inventory2) { go(Screen.Products.route) },

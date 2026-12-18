@@ -77,6 +77,11 @@ fun HomeScreen(
     var refresh by remember { mutableIntStateOf(0) }
     LaunchedEffect(invoices, refresh) { summary = HomeSummary.compute(app) }
     var showPaymentPicker by remember { mutableStateOf(false) }
+    // 758 (module entry points): once receipts live in the installed Belege app, „Beleg erfassen“ opens it – also when
+    // Kontor's own Belege area is switched off.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val belegeMoved by remember { de.chc.rechnung.verbund.BelegeMoved.flow(context) }.collectAsState()
+    val belegeApp = remember(belegeMoved) { (belegeMoved ?: 0L) != 0L && de.chc.rechnung.verbund.ModuleApps.installed(context, de.chc.rechnung.verbund.ModuleApps.BELEGE) != null }
 
     Scaffold(topBar = { TopAppBar(title = { Text("Start") }) }) { padding -> // 743: "Start" (menu B)
         val s = summary
@@ -111,7 +116,7 @@ fun HomeScreen(
                 de.chc.rechnung.ui.components.EqualRow {
                     QuickAction("Neuer Auftrag", Icons.Filled.LocalShipping, modifier = Modifier.weight(1f), onClick = onNewOrder)
                     // 745: „Belege & Ausgaben“ is a switchable module; when off, the cell stays empty so the grid keeps its size.
-                    if (de.chc.rechnung.Modules.belege) QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, modifier = Modifier.weight(1f), onClick = onNewExpense)
+                    if (de.chc.rechnung.Modules.belege || belegeApp) QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, modifier = Modifier.weight(1f), onClick = onNewExpense)
                     else Spacer(Modifier.weight(1f))
                 }
             }

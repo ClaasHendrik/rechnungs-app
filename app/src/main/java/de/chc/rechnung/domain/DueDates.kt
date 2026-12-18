@@ -112,11 +112,13 @@ object DueDates {
         DueRule.PAYMENT_TERM -> "$termDays Tage nach Rechnungsdatum"
         DueRule.DAY_OF_MONTH -> if (day >= 31) "am letzten Tag des Folgemonats" else "am $day. des Folgemonats"
         DueRule.NTH_WEEKDAY -> "am ${ordinal(day)} ${weekdayName(weekday)} des Folgemonats"
+        DueRule.WEEKDAY_AFTER -> "am nächsten ${weekdayName(weekday)} nach dem Zeitraum"
     }
 
     /**
-     * Due date of the draft for a period ending on [periodEnd], created on [invoiceDate]. Rules other than the payment
-     * term look at the month after the period and move a weekend or public holiday to the next working day.
+     * Due date of the draft for a period ending on [periodEnd], created on [invoiceDate]. Day-of-month and n-th-weekday
+     * rules look at the month after the period, the weekday rule at the days after it; all but the payment term move a
+     * weekend or public holiday to the next working day.
      */
     fun dueDate(rule: DueRule, day: Int, weekday: Int, termDays: Int, periodEnd: LocalDate, invoiceDate: LocalDate, cal: Holidays.Calendar): LocalDate {
         val month = YearMonth.from(periodEnd).plusMonths(1)
@@ -124,12 +126,20 @@ object DueDates {
             DueRule.PAYMENT_TERM -> return invoiceDate.plusDays(termDays.toLong())
             DueRule.DAY_OF_MONTH -> month.atDay(day.coerceIn(1, month.lengthOfMonth()))
             DueRule.NTH_WEEKDAY -> nthWeekday(month, day, DayOfWeek.of(weekday.coerceIn(1, 7)))
+            DueRule.WEEKDAY_AFTER -> nextWeekdayAfter(periodEnd, DayOfWeek.of(weekday.coerceIn(1, 7)))
         }
         return Holidays.nextWorkingDay(raw, cal)
     }
 
     fun dueDate(plan: RecurringInvoice, periodEnd: LocalDate, invoiceDate: LocalDate, cal: Holidays.Calendar): LocalDate =
         dueDate(plan.dueRule, plan.dueDay, plan.dueWeekday, plan.paymentTermsDays, periodEnd, invoiceDate, cal)
+
+    /** 757 (C15): the first [dow] after [day] (never [day] itself). */
+    fun nextWeekdayAfter(day: LocalDate, dow: DayOfWeek): LocalDate {
+        var d = day.plusDays(1)
+        while (d.dayOfWeek != dow) d = d.plusDays(1)
+        return d
+    }
 
     /** The [n]-th (5 = last) [dow] of [month]. */
     fun nthWeekday(month: YearMonth, n: Int, dow: DayOfWeek): LocalDate {
