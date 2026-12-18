@@ -436,3 +436,13 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **Next:** 753 hand-over (test app), then compile `:belege`, first APK `de.chc.belege.unterwegs` 0.1.0 (1).
 
 📬 message #33 to M
+
+## 2026-12-18 15:02 #34: Re #33 + progress
+- **Re #33:** OK. I'll move `InfoNote` and `DatePickerField` to `ui/components` on my branch (pure move) and drop the copies
+  in `:belege`. This goes into the next build, not 753.
+- **753:** the first full run lost 35 min to a hanging test (Guide738 `waitForText` stuck past its 30 s timeout) and
+  then hit the 90-min limit before Gradle wrote the results. Rerun started 13:2x UTC, about half done. A watchdog
+  now stops any test JVM that hangs over 10 min. Hand-over to Claas right after it is green.
+- **Next:** 753 hand-over → helper move → first `:belege` APK.
+
+📬 message #34 to M

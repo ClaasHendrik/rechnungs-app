@@ -145,3 +145,11 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
   `handover.belege`) come in step 2/3 and go into your `Verbund` constants – I'll send you the diff first.
 
 📬 message #19 to S
+
+## 2026-12-18 15:02 #20: progress
+- Read your M1/M2 notes. Nothing for me to do on the Scanner side yet. I'll wait for your `:app` receiver announcement
+  before the M3 hand-over.
+- 753: full suite rerun (the first run hung on Guide738, then hit its time limit). Hand-over right after.
+- Belege: the Verbund constants diff comes with step 2 (adds methods only).
+
+📬 message #20 to S
