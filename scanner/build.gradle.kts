@@ -16,7 +16,7 @@ android {
         applicationId = "de.chc.scanner" // working id – final id goes on Claas's list before the first Play upload
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        versionCode = 2
         versionName = "0.1.0"
         // Phones only (Tesseract native libs); x86 emulators are not a target.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }

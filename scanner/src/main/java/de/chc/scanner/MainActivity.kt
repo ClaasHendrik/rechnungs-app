@@ -21,6 +21,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import de.chc.scanner.core.ListCsv
 import de.chc.scanner.ui.CameraScreen
+import de.chc.scanner.ui.FieldsScreen
+import de.chc.verbund.ScannerHandover
 import de.chc.scanner.ui.Kind
 import de.chc.scanner.ui.LicensesScreen
 import de.chc.scanner.ui.PagesScreen
@@ -94,6 +96,18 @@ fun ScannerApp(model: ScanModel) {
                     Toast.makeText(context, "Text kopiert", Toast.LENGTH_SHORT).show()
                 },
                 onDelete = { model.deleteScan(s.scan) }, onBack = model::back,
+                onFields = { model.screen = Screen.Fields(s.scan) },
+            )
+        }
+        is Screen.Fields -> {
+            val (texts, kind) = remember(s.scan) { ScanModel.load(s.scan) }
+            val tick = model.savedTick
+            FieldsScreen(
+                text = texts.joinToString("\n") { it.text }, pages = texts.size,
+                handwriting = texts.any { it.looksHandwritten }, firstPage = remember(s.scan) { model.firstPage(s.scan) },
+                initialArt = if (kind == Kind.LISTE) ScannerHandover.Art.KUNDEN else ScannerHandover.Art.BELEG,
+                saved = remember(s.scan, tick) { model.handoverFile(s.scan).exists() },
+                onTake = { model.take(s.scan, it) }, onBack = model::back,
             )
         }
         Screen.Licenses -> {

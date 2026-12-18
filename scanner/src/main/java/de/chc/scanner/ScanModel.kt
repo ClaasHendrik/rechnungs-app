@@ -30,6 +30,7 @@ sealed interface Screen {
     data object Pages : Screen
     data class Working(val done: Int, val total: Int) : Screen
     data class Result(val scan: File) : Screen
+    data class Fields(val scan: File) : Screen
     data object Licenses : Screen
 }
 
@@ -163,6 +164,7 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
     fun back() {
         screen = when (val s = screen) {
             is Screen.Camera -> if (s.retake != null || pages.isNotEmpty()) Screen.Pages else Screen.Start
+            is Screen.Fields -> Screen.Result(s.scan)
             Screen.Pages, is Screen.Result, Screen.Licenses -> Screen.Start
             else -> s
         }
@@ -170,6 +172,14 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun pdfOf(dir: File) = store.pdfOf(dir)
+
+    fun firstPage(dir: File): File? = dir.listFiles().orEmpty().filter { it.name.startsWith("page_") }.minByOrNull { it.name }
+
+    /** „Übernehmen“: the confirmed values are kept with the scan (M3 hands them to Kontor). */
+    var savedTick by mutableStateOf(0)
+        private set
+    fun take(dir: File, h: de.chc.verbund.ScannerHandover) { handoverFile(dir).writeText(h.toJson()); savedTick++ }
+    fun handoverFile(dir: File) = File(dir, "handover.json")
 
     companion object {
         fun save(dir: File, texts: List<PageText>, kind: Kind) {

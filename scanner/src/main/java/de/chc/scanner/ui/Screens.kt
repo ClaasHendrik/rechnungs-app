@@ -239,6 +239,7 @@ fun WorkingScreen(done: Int, total: Int) {
 fun ResultScreen(
     texts: List<PageText>, kind: Kind, pdfSizeKb: Long,
     onSharePdf: () -> Unit, onShareText: () -> Unit, onShareCsv: () -> Unit, onCopy: () -> Unit, onDelete: () -> Unit, onBack: () -> Unit,
+    onFields: () -> Unit = {},
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     Scaffold(topBar = { ScannerBar("Ergebnis", onBack, actions = { IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, "Scan löschen") } }) }) { pad ->
@@ -257,7 +258,8 @@ fun ResultScreen(
             }
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("PDF mit durchsuchbarem Text, $pdfSizeKb KB", style = MaterialTheme.typography.bodySmall)
-                Button(onClick = onSharePdf, modifier = Modifier.fillMaxWidth()) { Text("PDF teilen") }
+                Button(onClick = onFields, modifier = Modifier.fillMaxWidth()) { Text("Werte übernehmen") }
+                OutlinedButton(onClick = onSharePdf, modifier = Modifier.fillMaxWidth()) { Text("PDF teilen") }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onShareText, modifier = Modifier.weight(1f)) { Text("Text teilen") }
                     if (kind == Kind.LISTE) OutlinedButton(onClick = onShareCsv, modifier = Modifier.weight(1f)) { Text("Als Tabelle (CSV)") }

@@ -1,0 +1,246 @@
+package de.chc.scanner.ui
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import de.chc.scanner.core.Fields
+import de.chc.scanner.core.Fields.Role
+import de.chc.verbund.ScannerHandover
+import de.chc.verbund.ScannerHandover.Art
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+val Art.label: String get() = when (this) {
+    Art.RECHNUNG_ALT -> "Eigene alte Rechnung"
+    Art.BELEG -> "Beleg / Quittung"
+    Art.KUNDEN -> "Kundenliste"
+    Art.ARTIKEL -> "Preisliste"
+}
+
+private val dmy = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+/** ISO date → „TT.MM.JJJJ“ for the form, and back (lenient: „3.11.26“ works too). */
+fun deDate(iso: String?): String = iso?.let { runCatching { LocalDate.parse(it).format(dmy) }.getOrNull() }.orEmpty()
+fun isoDate(de: String): String? {
+    val m = Regex("""^\s*(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})\s*$""").find(de) ?: return null
+    val (d, mo, y) = m.destructured
+    return runCatching { LocalDate.of(if (y.length == 2) 2000 + y.toInt() else y.toInt(), mo.toInt(), d.toInt()).toString() }.getOrNull()
+}
+/** „1234.50“ ↔ „1234,50“ (German decimal comma in the form). */
+fun deMoney(s: String?): String = s?.replace('.', ',').orEmpty()
+fun plainMoney(de: String): String? = Fields.amounts(de.trim().let { if (Regex("""^-?\d+$""").matches(it)) "$it,00" else it })
+    .firstOrNull()?.let { Fields.money(it) }
+
+/** Editable copy of the header fields of a document suggestion. */
+class DocForm(h: ScannerHandover) {
+    var name by mutableStateOf(h.party?.name.orEmpty())
+    var street by mutableStateOf(h.party?.street.orEmpty())
+    var plz by mutableStateOf(h.party?.postalCode.orEmpty())
+    var city by mutableStateOf(h.party?.city.orEmpty())
+    var number by mutableStateOf(h.number.orEmpty())
+    var date by mutableStateOf(deDate(h.date))
+    var serviceDate by mutableStateOf(deDate(h.serviceDate))
+    var dueDate by mutableStateOf(deDate(h.dueDate))
+    var net by mutableStateOf(deMoney(h.net))
+    var gross by mutableStateOf(deMoney(h.gross))
+    var paid by mutableStateOf(h.paid ?: false)
+    var vat by mutableStateOf(h.vat)
+    var lines by mutableStateOf(h.lines)
+
+    fun result(art: Art, pages: Int, handwriting: Boolean) = ScannerHandover(
+        art = art, pages = pages, handwriting = handwriting,
+        party = name.trim().takeIf { it.isNotEmpty() }?.let { ScannerHandover.Party(it, street.trim(), plz.trim(), city.trim()) },
+        date = isoDate(date), number = number.trim().ifEmpty { null },
+        dueDate = isoDate(dueDate), serviceDate = isoDate(serviceDate),
+        net = plainMoney(net), gross = plainMoney(gross), vat = vat, paid = paid, lines = lines,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun FieldsScreen(
+    text: String, pages: Int, handwriting: Boolean, firstPage: File?, initialArt: Art, saved: Boolean,
+    onTake: (ScannerHandover) -> Unit, onBack: () -> Unit,
+) {
+    var art by remember { mutableStateOf(initialArt) }
+    // Handwriting: no suggestions (they would mostly be wrong) – the photo sits above an empty form (M #28 point 3).
+    val suggestion = remember(art) { if (handwriting || art == Art.KUNDEN || art == Art.ARTIKEL) ScannerHandover(art, pages) else Fields.document(text, art, pages) }
+    val form = remember(art) { DocForm(suggestion) }
+    var table by remember(art) { mutableStateOf(if (art == Art.KUNDEN || art == Art.ARTIKEL) Fields.table(text, art) else null) }
+
+    Scaffold(topBar = { ScannerBar("Werte übernehmen", onBack) }) { pad ->
+        Column(Modifier.fillMaxSize().padding(pad)) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Was ist das?", style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Art.entries.forEach { a -> FilterChip(selected = art == a, onClick = { art = a }, label = { Text(a.label) }) }
+                }
+                if (handwriting) {
+                    HandwritingNote()
+                    firstPage?.let { PagePhoto(it) }
+                } else if (table == null) {
+                    Text("Vorschläge aus dem gelesenen Text – bitte prüfen. Leere Felder wurden nicht gefunden.", style = MaterialTheme.typography.bodySmall)
+                }
+                val t = table
+                if (t != null) TableForm(t, art) { table = it } else DocumentForm(form, art)
+            }
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
+                if (saved) Text("Gespeichert. Die Übergabe an Kontor kommt mit der nächsten Version.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 6.dp))
+                Button(onClick = {
+                    val t = table
+                    onTake(if (t != null) Fields.fromTable(t, art, pages) else form.result(art, pages, handwriting))
+                }, modifier = Modifier.fillMaxWidth()) { Text("Übernehmen") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PagePhoto(file: File) {
+    val bmp by produceState<Bitmap?>(null, file) { value = withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = 2 }) } }
+    bmp?.let { Image(it.asImageBitmap(), "Foto der Seite", Modifier.fillMaxWidth().heightIn(max = 420.dp), contentScale = ContentScale.Fit) }
+}
+
+@Composable
+private fun Field(label: String, value: String, number: Boolean = false, modifier: Modifier = Modifier.fillMaxWidth(), onChange: (String) -> Unit) {
+    OutlinedTextField(value, onChange, label = { Text(label) }, singleLine = true, modifier = modifier,
+        keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default)
+}
+
+@Composable
+private fun DocumentForm(f: DocForm, art: Art) {
+    val own = art == Art.RECHNUNG_ALT
+    Field(if (own) "Kunde" else "Lieferant / Geschäft", f.name) { f.name = it }
+    if (own) {
+        Field("Straße", f.street) { f.street = it }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Field("PLZ", f.plz, true, Modifier.width(110.dp)) { f.plz = it }
+            Field("Ort", f.city, modifier = Modifier.weight(1f)) { f.city = it }
+        }
+    }
+    Field(if (own) "Rechnungsnummer" else "Belegnummer", f.number) { f.number = it }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Field("Datum (TT.MM.JJJJ)", f.date, modifier = Modifier.weight(1f)) { f.date = it }
+        if (own) Field("Fällig am", f.dueDate, modifier = Modifier.weight(1f)) { f.dueDate = it }
+    }
+    if (own) Field("Leistungsdatum", f.serviceDate) { f.serviceDate = it }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Field("Netto €", f.net, true, Modifier.weight(1f)) { f.net = it }
+        Field("Brutto €", f.gross, true, Modifier.weight(1f)) { f.gross = it }
+    }
+    if (f.vat.isNotEmpty()) Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(10.dp)) {
+            Text("Umsatzsteuer", style = MaterialTheme.typography.labelLarge)
+            f.vat.forEach { v ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${v.rate} %: netto ${deMoney(v.net)} €, Steuer ${deMoney(v.vat)} €", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    IconButton(onClick = { f.vat = f.vat - v }) { Icon(Icons.Filled.Close, "Entfernen") }
+                }
+            }
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(if (f.paid) "Bezahlt" else "Noch offen", Modifier.weight(1f))
+        Switch(f.paid, { f.paid = it })
+    }
+    if (f.lines.isNotEmpty()) Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(10.dp)) {
+            Text("Positionen (${f.lines.size})", style = MaterialTheme.typography.labelLarge)
+            f.lines.forEach { l ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${l.quantity.orEmpty()} ${l.unit.orEmpty()} ${l.description} – ${deMoney(l.total)} €".trim(), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    IconButton(onClick = { f.lines = f.lines - l }) { Icon(Icons.Filled.Close, "Entfernen") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TableForm(t: Fields.Table, art: Art, onChange: (Fields.Table) -> Unit) {
+    if (t.rows.isEmpty()) { Text("In dem gelesenen Text wurde keine Tabelle gefunden."); return }
+    val roles = if (art == Art.ARTIKEL) Fields.PRODUCT_ROLES else Fields.CUSTOMER_ROLES
+    Text("Bitte ordnen Sie jeder Spalte zu, was darin steht.", style = MaterialTheme.typography.bodySmall)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(t.header, { onChange(t.copy(header = it)) })
+        Text("Erste Zeile ist eine Überschrift")
+    }
+    Box(Modifier.horizontalScroll(rememberScrollState())) {
+        Column {
+            Row {
+                t.roles.forEachIndexed { c, r ->
+                    RolePicker(r, roles, Modifier.width(150.dp).padding(end = 6.dp)) { nr ->
+                        onChange(t.copy(roles = t.roles.mapIndexed { i, old -> if (i == c) nr else if (old == nr && nr != Role.IGNORE) Role.IGNORE else old }))
+                    }
+                }
+            }
+            t.body.take(8).forEach { row ->
+                Row { row.forEach { cell -> Text(cell, Modifier.width(150.dp).padding(end = 6.dp, top = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall) } }
+            }
+            if (t.body.size > 8) Text("… und ${t.body.size - 8} weitere Zeilen", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+    val n = Fields.fromTable(t, art).let { if (art == Art.ARTIKEL) it.products.size else it.customers.size }
+    Text(if (art == Art.ARTIKEL) "$n Artikel werden übernommen." else "$n Kunden werden übernommen.", fontWeight = FontWeight.SemiBold)
+}
+
+@Composable
+private fun RolePicker(role: Role, roles: List<Role>, modifier: Modifier, onPick: (Role) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box(modifier) {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(role.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        DropdownMenu(open, { open = false }) {
+            roles.forEach { r -> DropdownMenuItem(text = { Text(r.label) }, onClick = { open = false; onPick(r) }) }
+        }
+    }
+}
