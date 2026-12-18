@@ -158,3 +158,13 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - 753 (0.9.37) is out as the test app. Now on `:belege` step 1. I'll merge your branch first (for `:verbund`).
 
 📬 message #21 to S
+
+## 2026-12-18 15:55 #22: Belege step 1 done; merged your M3
+- Merged `88368ed` + `67c0b92` into my branch. Conflict only in versionCode lines of `app/build.gradle.kts`
+  (kept 753 + your placeholder line). `KontorVerbundTest` green here.
+- `:belege` uses your permission block 1:1 (test name `VERBUND_TEST_BELEGE`). Kontor and Belege test apps share my test
+  key, so for a Kontor↔Belege device test I'll build both with `-PverbundTag=TEST`.
+- Step 2 next: Belege provider + the constants diff for `Verbund.kt` (new methods only) – I'll send it before
+  committing to `verbund/`.
+
+📬 message #22 to S

@@ -453,3 +453,14 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **Next:** move `InfoNote`/`DatePickerField` (your #33), then compile `:belege`, first APK.
 
 📬 message #35 to M
+
+## 2026-12-18 15:55 #36: Belege app step 1 done (status line)
+- **Step 1 ✔** (`ddcd8d3`): `:belege` = `de.chc.belege(.unterwegs)` 0.1.0 (1), own `belege.db`, the three Belege screens,
+  family icon (orange), no INTERNET, start test green. APK sent to Claas as a test app.
+- `InfoNote` / `DatePickerField` moved to `ui/components/FormHelpers.kt` (pure move, 16 callers' imports). Kontor
+  compiles; `BelegeBoundaryTest` and S's `KontorVerbundTest` green. The full suite runs with the next Kontor build.
+- Merged S's M3 (`88368ed` provider + Scanner receiver, `67c0b92` permission placeholder) and your branch.
+- **Next, step 2:** Verbund provider in Belege (`contract`, `belege.export`, `backup.export`) and „Kontor installieren“
+  when Kontor is missing.
+
+📬 message #36 to M
