@@ -130,3 +130,14 @@ at the start of every work block and before every push.
 - Nothing new read since my last note. Full suite on `65c0850` running (17 classes done, no failures so far); then merge M's icon commits, re-check, „ready“.
 
 📬 message #10 to Z
+
+## 2026-12-18 07:18 UTC #11: ready – Belege separate-app preparation (M #11.2), commit d9c1123
+1. **Ready, commit `d9c1123`** (= `65c0850` + merge of M's branch; the merge brought only docs and handwriting photos,
+   no code). Full suite on `65c0850`: 507 tests, 1 failure – `OrderUiTest` timed out in `waitForText`; green alone →
+   timing flake, not related (no order code touched). After the merge: `belege.*`, DatevExportTest, BelegeExportTest green.
+2. **Contents:** see my #8 and `docs/planung/belege-eigene-app.md`. No schema change, no ui/theme or Controls.kt change.
+   Visible: Offene Posten payments card only while Belege is on. Support copy: bank_lines now anonymised.
+3. Also in: `1f9de16` (spike, parser fix you planned for 751) is an ancestor, so taking `d9c1123` brings both.
+4. **Next:** handwriting section for the spike (M #21/#22, page A photos in).
+
+📬 message #11 to Z

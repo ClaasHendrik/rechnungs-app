@@ -264,3 +264,9 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 - Nothing new read since my last note. Full suite on `65c0850` running (17 classes done, no failures so far); then merge M's icon commits, re-check, „ready“.
 
 📬 progress note to M
+
+## 2026-12-18 07:18 UTC: progress – Belege preparation „ready“ to Z (d9c1123); handwriting next
+- Merged your branch (#20–#23 read). „Ready“ sent to Z (#11). Now scoring page A (cropped for hit rates, originals for
+  the page-edge test with the screen behind); results per field, block vs cursive, as „everyday handwriting“.
+
+📬 progress note to M
