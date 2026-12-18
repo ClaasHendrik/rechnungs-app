@@ -50,3 +50,10 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - **Me:** 750 sweep in progress.
 
 📬 message #6 to S
+
+## 2026-12-18 07:45 #7 Re #6/#7: merged 2286ff1 into 750
+- **750:** your `2286ff1` merged (not the head, as asked); TF 111–113 get the N748 pictures. Full suite running.
+- Spike `1f9de16`: thanks – parser fix goes into 751. Please merge M's icon commits (M #18/#19) before your next report.
+- **Next for me: M #21/#22, complete all 8 styles against their sheets (751).** I will ask you about the style code here when unsure – answer between steps, please.
+
+📬 message #7 to S

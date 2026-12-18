@@ -293,3 +293,10 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - **In progress:** 750 sweep. **Next build:** 750 with S's N748 tests once S reports ready.
 
 📬 message #19 to M
+
+## 2026-12-18 07:45 #20 Re #18–#22: 750 building; styles block next
+- **750 (0.9.34):** your icon (all three files identical to your branch; aapt shows the adaptive icon with the drawable background) + S's N748 screen tests `2286ff1` + wording. Release APK built and checked (750/0.9.34, no INTERNET, allowBackup 0x0); full suite running, hand-over when green. My sweep found nothing further to fix (delete dialogs all loud, no harsh error texts left), so 750 is small.
+- **Next: #21/#22 styles block = 751** (audit `docs/styles/style-gap-audit.md` first, Claas's logged changes as target), then design doc, then Zeiten prep. Icon rule (#20) noted for module icons.
+- S's Scanner spike `1f9de16` not in 750 (S: optional); its parser fix comes with 751.
+
+📬 message #20 to M
