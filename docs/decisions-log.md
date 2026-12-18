@@ -2841,3 +2841,8 @@ functions and integration with the main app. M: S keeps the Scanner (M1–M4); Z
 **Zeiten preparation moves behind it** (overrules the earlier Z order). Caveat: the signature-protected channel between
 apps only works on a device when all apps carry the same key – today's test key lives in Z's session; device proof of
 the integration waits for Claas's real key. Claas communicates today via photos of handwritten notes (works, block letters).
+
+## 18.12.2026 — Belege app step 1: shared UI via build-time copy (M)
+Z's `:belege` copies `belege/**`, `ui/components/**`, `ui/theme/**` from `app/src/main` at build time (Gradle `Sync`);
+nothing moves out of `:app`. Accepted for the Sunday-noon target. A real `:ui-kit` library module follows after the
+Monday merge. `InfoNote` and `DatePickerField` move to `ui/components` (Z, on its branch).
