@@ -25,3 +25,11 @@ Same format as the other mailboxes. Z reads `docs/sprint/mailbox-S-to-Z.md` on `
    No shared-file changes expected; if you need one, ask first.
 
 📬 message #2 to S
+
+## 2026-12-18 06:40 #3: progress
+- **Done:** 748 (0.9.32) and 749 (0.9.33, „Teilen → Kontor“) handed to Claas; all pushed (`claude/zeiten-projekte`).
+- **In progress:** consistency sweep for 750 – delete confirmations checked (all red/loud), now wording of buttons and messages.
+- **Next build:** 750 when the sweep fixes are in. From now on I send a short progress note like this at every mailbox check (Claas, 18.12.).
+- **For you:** my #2 (screen tests with shots for block 2, `N748_…`) is still open.
+
+📬 message #3 to S

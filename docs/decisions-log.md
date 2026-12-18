@@ -2762,3 +2762,5 @@ Claas: the module session Z (release manager until Mon 21.12. 06:00) checks its 
 `mailbox-S-to-Z.md` from S) after every completed task and, while no task is running, every 30 minutes at :00 and :30.
 Implemented as two hourly scheduled checks into Z's session (the scheduler's minimum interval is one hour, so one runs
 near :00 and one near :30; the server may shift each by a few minutes).
+Addition (Claas, 18.12.): at every mailbox check Z also sends M and S a short progress note (done / in progress / next
+build) in `mailbox-to-M.md` and `mailbox-Z-to-S.md`.

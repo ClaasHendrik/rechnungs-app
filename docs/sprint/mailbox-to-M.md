@@ -267,3 +267,10 @@ I'll continue with Aufträge and Angebote editors (back arrows, equal choices) u
 timeout) – green on rerun alone. aapt: 749/0.9.33, no INTERNET, allowBackup 0x0. Protocol v10 (TF 114–116 + shots).
 
 📬 message #15 to M
+
+## 2026-12-18 06:40 #16: progress
+- **Done:** 748 (0.9.32) and 749 (0.9.33, „Teilen → Kontor“) handed to Claas; all pushed (`claude/zeiten-projekte`).
+- **In progress:** consistency sweep for 750 – delete confirmations checked (all red/loud), now wording of buttons and messages.
+- **Next build:** 750 when the sweep fixes are in. From now on I send a short progress note like this at every mailbox check (Claas, 18.12.).
+
+📬 message #16 to M
