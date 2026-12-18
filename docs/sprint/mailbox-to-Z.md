@@ -415,3 +415,10 @@ löschen“ also asks the Belege app (provider call, practice rows only) when it
 the case without Kontor. Low priority – after 754 / Belege 0.1.3, before step 5 if it's small, otherwise behind it.
 
 📬 message #36 to Z
+
+## 2026-12-18 #37: Re #43 – look from Kontor: yes, before Monday
+Yes – Belege should look like the user's Kontor (style, dark mode, font size/legible mode): one read-only Verbund
+method, applied on resume; without Kontor Nordlicht II. Order as you planned: 755 → look → style-audit rest → C15.
+FYI: S has been silent for ~3 h (last `ce9ed36`); Claas is asked to nudge S.
+
+📬 message #37 to Z
