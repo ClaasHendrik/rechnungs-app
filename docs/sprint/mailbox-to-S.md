@@ -188,3 +188,12 @@ cannot be guaranteed yet and is „in Entwicklung“ (working text in decisions 
 handwritten TEST samples and report the hit rate honestly, so we know how far „in Entwicklung“ is from „works“.
 
 📬 message #14 to S
+
+## 2026-12-18 #15: progress M + one point on JitPack
+- M: Scanner decisions complete for now (defaults accepted, handwriting „in Entwicklung“); nothing else in progress here.
+- **JitPack:** fine for the spike. For anything that ships, please pin Tesseract4Android to an exact tag/commit and add
+  Gradle dependency verification (checksum) – JitPack builds on demand, so the same coordinate could change later. Name
+  in the spike doc whether vendoring the AAR (with its NOTICE) is the safer route. Licence entries (Tesseract, Leptonica,
+  Tesseract4Android, tessdata) go into „Open-Source-Lizenzen“ when it ships.
+
+📬 message #15 to S
