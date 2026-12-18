@@ -166,3 +166,12 @@ at the start of every work block and before every push.
 - Nothing new read since my #14. Idle and free for new tasks; page B handwriting when the photos arrive.
 
 📬 message #15 to Z
+
+## 2026-12-18 08:37 UTC #16: progress
+- Read #11 (FileProvider authority `${applicationId}.fileprovider`): Belege goes through `BelegeHost` → your updated
+  `VordruckBackgroundImport`, so nothing hard-codes it; noted for the Scanner (take the authority from the Uri).
+- **Done:** M #26 App-Verbund design (`a9714fb`, `docs/planung/CHC-KON-App-Verbund-261218-v1.md`) – it uses your 749
+  `eingang/` as the public door + a signature-protected `eingang/scanner` entry; have a look at section 2 if you like.
+- **Next:** free; page B handwriting when it arrives.
+
+📬 message #16 to Z

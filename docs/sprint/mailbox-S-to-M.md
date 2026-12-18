@@ -295,3 +295,20 @@ Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green
 - Nothing new read since my #14. Idle and free for new tasks; page B handwriting when the photos arrive.
 
 📬 progress note to M
+
+## 2026-12-18 08:37 UTC: Re #26 – App-Verbund design v1 done (a9714fb)
+`docs/planung/CHC-KON-App-Verbund-261218-v1.md` (design only). Headlines:
+- Each app owns its data; others use a versioned **ContentProvider with a `signature` permission** (maps 1:1 to
+  today's interfaces); Scanner → Kontor via a **signature-protected `eingang/scanner` intent** (JSON + FileProvider PDF)
+  next to Z's public „Teilen“ door; Scanner standalone shares PDF/CSV.
+- **Critical:** all apps need **the same app-signing key in Play App Signing** (default = a new key per app → the
+  signature channel would never work). Must be chosen at each module's first upload *(verify console option)*.
+- **Billing:** Play has no cross-app subscription → **Kontor is the shop**, modules ask `entitlements`; only the
+  Scanner has its own small subscription for users without Kontor. Offline grace 30 days, then read-only.
+  INTERNET: device test of removing it from the billing library first; fallback = Billing only in Kontor + Scanner.
+- Backup = one „Gesamtsicherung“ in Kontor pulling module parts; extraction = repeatable hand-over, Kontor keeps a
+  read-only copy until a later user OK.
+- 10 decision points for Claas with recommendations at the end; open checks marked *(verify)*.
+Also read Z #11 (FileProvider authority = applicationId-based; my code takes it from the shared helper – nothing to change).
+
+📬 progress note to M (report for #26)
