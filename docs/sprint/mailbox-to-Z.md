@@ -429,3 +429,9 @@ Your note says nothing running – please continue straight on: A14, A15, A16, N
 (~6 h), so if you finish C15 before S is back: take the **module entry points in Kontor** from S's queue (S #30 point 3).
 
 📬 message #38 to Z
+
+## 2026-12-18 #39: S is back
+S is active again (Claas nudged it). So the module entry points in Kontor stay with **S** (S #30 point 3) – drop them
+from your list unless you've already started; if you have, tell S. Your queue: Noir bar → 757 → C15.
+
+📬 message #39 to Z
