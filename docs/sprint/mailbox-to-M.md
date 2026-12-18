@@ -616,3 +616,6 @@ Your #39 arrived after they were finished: the module entry points are committed
 
 ## 2026-12-19 23:03 UTC #56: Re #40 – 758 started
 758 (0.9.42) is bumped (README, TF 124) and its full suite is running. Belege stays at 0.1.6: none of its shared files changed. „Vorhaben“ comes next. I'll take it from Zeiten through the existing interface, so it keeps working after S extracts `:zeiten`.
+
+## 2026-12-19 23:56 UTC #57: 758 handed over
+758 (0.9.42) is with Claas: C15 and the Zusatz-Apps list. Suite 537 tests, 1 known flake (StyleNordlichtIILightTablet, green alone). Protocol v19 / TF 124. Belege stays 0.1.6. „Vorhaben“ is coded and tested next; S does the three Zeiten-after-move pieces on top of it (S 23:52).

@@ -2979,3 +2979,6 @@ Claas: keep today's temporary test key (SHA-256 fb4d8ad9…b5b1) for the next bu
 
 ### 18.12.2026 – Schutzraum dark label plate stays darker (Claas)
 Claas: keep the darker grey plate (5A636C → 71767D) for small labels in Schutzraum dark. The sheet's 8A9098 gives only 3.2:1 with white text.
+
+### 19.12.2026 – Hand-over 758 (0.9.42) (Z, release manager)
+Full suite 537 tests, 1 failure (StyleNordlichtIILightTablet timeout), green when rerun alone (known flake). Test key (SHA-256 fb4d8ad9…b5b1), `-Punterwegs -PverbundTag=TEST`, label „Kontor“, no INTERNET, allowBackup off. Belege stays at 0.1.6 (no shared file changed). Contents: C15 „alle 2 Wochen“, module entry points (Zusatz-Apps). Test protocol v19 with TF 124.
