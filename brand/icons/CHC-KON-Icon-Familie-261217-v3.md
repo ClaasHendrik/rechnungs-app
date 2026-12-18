@@ -25,3 +25,14 @@ Rechnungen (coral), Kunden (green), Angebote (pink), Aufträge & Lieferungen (sk
 - Status wording on the website (proposal: In Testversion / In Entwicklung / Geplant / Später / Idee).
 - A09 Desktop-Begleiter: drop or show as idea.
 - Source: /home/claude/icons2/build.py (session-local).
+
+## Android launcher rule for every app of the family (Claas, 18.12.2026)
+Reference build: main app icon (`app/src/main/res/drawable/ic_launcher_background.xml` + `ic_launcher_foreground.xml`,
+preview `CHC-KON-App-Icon-Vorschau-261218-v3.png`). Every module app's launcher icon is built the same way:
+- **Background layer:** midnight #101A33, the **whole lower part in the app colour** – a full-width band from 12.3 % of
+  the visible 72 dp above the bottom (y 81.1 dp) down to the edge of the 108 dp layer. No thin line.
+- **Foreground layer:** the two corner ticks (app colour) and the white 24-grid line symbol (stroke 2.1), sized and placed
+  as in the family mock-up: 58 % of the visible tile, centre at 49 % (main app group: scale 0.1369, translate 18.95/18.25
+  on the 512 construction grid). All content inside the 33 dp safe circle.
+- **Monochrome (themed icon):** foreground only, no band.
+- Round masks show the band as a cap at the bottom – accepted.

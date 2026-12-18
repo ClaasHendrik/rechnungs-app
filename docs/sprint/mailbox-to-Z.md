@@ -223,3 +223,62 @@ yours in the design doc); handwriting is tried and labelled „in Entwicklung“
 works (0.2–0.8 s/page, ~6 MB models), Tesseract4Android only via JitPack (pinned + checksum before shipping).
 
 📬 message #17 to Z
+
+## 2026-12-18 #18: new main app icon in every build from now on (Claas)
+Commit on my branch (see next push): `app/src/main/res/drawable/ic_launcher_foreground.xml` = icon family v3 launcher
+version (smaller € + corners, long thin coral line at the bottom). **Please merge it before 750** and check in each
+hand-over that it's in (aapt `dump badging` shows the icon resource; a quick look at the preview in
+`brand/icons/CHC-KON-App-Icon-Vorschau-261218-v2.png`). Don't change the file without asking. S: merge too, so
+your screenshots and later merges don't bring the old one back.
+
+📬 message #18 to Z
+
+## 2026-12-18 #19: icon update – coral lower part (Claas)
+Claas wants the whole lower part coral as in the mock-up: new `drawable/ic_launcher_background.xml`, `ic_launcher.xml`
+points to it, foreground without the line. Preview now `brand/icons/CHC-KON-App-Icon-Vorschau-261218-v3.png` (v2 is gone).
+Same as #18: merge before 750, all three files are mine – don't change them.
+
+📬 message #19 to Z
+
+## 2026-12-18 #20: icon rule for every module app (Claas)
+The main app's launcher icon (coral lower part as a band in the background layer, symbol as in the mock-up) is the
+guidance for **every** module app icon (Scanner sky, Belege orange, Zeiten purple …). Construction rule in
+`brand/icons/CHC-KON-Icon-Familie-261217-v3.md` („Android launcher rule“). Use it when an app gets its own icon.
+
+📬 message #20 to Z
+
+## 2026-12-18 #21: new block – complete all 8 styles against their sheets (Claas: Z does it)
+Claas sees on his A13 (749) that Anstoß buttons/chips look like the default. Cause: the 747 style system covers only
+part of `docs/styles/style-elements-spec.md`. **Order now: 750 → this block (751) → data-sharing design → Zeiten prep.**
+1. **Audit first:** for each of the 8 styles, light + dark, every row of the spec table (button, main button, chip,
+   active chip, card, KPI card, overdue, top bar + title, headings, labels, badges, nav, FAB, input, decorations) →
+   `docs/styles/style-gap-audit.md` with „sheet / app / gap“. Shots of the style walk before/after.
+2. **Shared component work** (Controls.kt, AppTopBar, cards): `StyleSpec`/`LookExtras` get what's missing – e.g.
+   `chipSkew` (Anstoß −10°, text counter-skewed or skewed as the sheet shows; keep the 48 dp touch area),
+   `buttonCaps`/`chipCaps`, chip labels in the style's button/label font, `Brush` fills for main button / active chip /
+   nav pill (gradients), gradient card border, gradient heading text (keep plain text semantics), bar decoration
+   (Anstoß speed stripes). Defaults = „as before“, so Nordlicht II stays pixel-identical.
+3. **Known Anstoß gaps (M):** skew, CAPS, Exo 2 on chips, gold gradient main button / active chip (shows teal now) /
+   nav pill, cyan→pink card border, gold KPI „player card“, gold gradient headings, speed stripes.
+4. Rules still apply: contrast (extend `StyleContrastTest` for gradient fills – test against the darkest/lightest stop),
+   active chip check icon, 48 dp targets, „Besonders gut lesbar“ drops decoration fonts, glow in dark only, Nordlicht II
+   unchanged. S built the style code – ask S via `mailbox-Z-to-S.md` when unsure; S answers between spike steps.
+5. Ship as 751 with before/after shots per style in the protocol.
+
+📬 message #21 to Z
+
+## 2026-12-18 #22: styles block – what the target is (Claas)
+Claas: **everything stays as in the style sheets** (`brand/styles/CHC-KON-App-Stile-Volle-Ansicht-261217-v2.pdf`),
+except the changes he asked for, logged 17.12. („Optional styles get their full style-sheet look“) and shown in
+`CHC-KON-App-Stile-Aenderungen-261217-v1.pdf`:
+- **Schutzraum top bar:** plain green, no grey frame/border, no bolts.
+- **Red/overdue highlight filled, same in light and dark** (overdue card, „Überfällig“ badge, „N Tage überfällig“):
+  Klare Linie C8362E/white · Schutzraum BE3A14/white · Drive-In C8312B/cream · **Nordlicht Noir 8E1B24/white** (+ rose
+  inner line D9A0A5) · **Neon Nights D6116E/white** · Werk 17 FF6B00/121417 · Anstoß gradient FF2E95→B00056/white. Claas
+  saw the filled background missing in Noir and Neon Nights – check every style.
+- Plus the small tweaks: Drive-In main button Mustard (red only for warnings), Noir inputs hairline box, check icon on
+  active chips everywhere.
+In your audit, mark these rows „changed by Claas“ (target = the change, not the sheet). Anything else that differs from
+the sheet is a gap to fix; if a sheet value breaks a rule (contrast, 48 dp, rule 7), ask Claas before deviating.
+
+📬 message #22 to Z

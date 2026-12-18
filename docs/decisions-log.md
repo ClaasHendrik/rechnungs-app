@@ -2793,3 +2793,30 @@ switch at the start of a tax year. Preparation = collect decision points so dev 
   and says calmly that recognition of handwriting **cannot be guaranteed at this time** and is **„in Entwicklung“**
   (working text: „Handschrift erkennt der Scanner noch nicht zuverlässig – diese Funktion ist in Entwicklung. Bitte
   prüfen Sie die Angaben besonders genau.“). Same wording on the Play listing/website: no promise, „in Entwicklung“.
+
+## 18.12.2026 — Main app launcher icon = icon family v3 (Claas)
+Claas: every build from now on carries the new main app icon. `ic_launcher_foreground.xml` rebuilt from the v3 PDF
+(`brand/icons/CHC-KON-Icons-App-Familie-B-261217-v3.pdf`, launcher version): coral corners + white € scaled to 74 %
+around the centre, long thin coral line near the bottom (29.5 × 2 dp at y 79.5–81.5; ends at r 30.3 dp, inside the
+33 dp safe circle). Background #101A33 and monochrome (themed icon) unchanged. Preview
+`brand/icons/CHC-KON-App-Icon-Vorschau-261218-v2.png`. The icon chat's SVG sources are not reachable from here (a
+claude.ai chat); the PDF is the reference. Splash icon unchanged.
+- **Changed the same day (Claas, 18.12.):** like the family mock-up, the **whole lower part is coral** (no thin line).
+  Built as the icon's background layer `drawable/ic_launcher_background.xml` (midnight + coral band from 12.3 % above the
+  bottom of the visible tile to the layer edge), so it always spans the full width and follows the launcher's mask.
+  Symbol and corners sized/placed as in the mock-up (58 % of the visible tile, centre at 49 %; corners at r ≤ 28.9 dp,
+  inside the safe circle). On round masks the band shows as a coral cap at the bottom (flagged, accepted look). Themed
+  (monochrome) icon: symbol only, no band. Preview `brand/icons/CHC-KON-App-Icon-Vorschau-261218-v3.png`; v2 preview
+  superseded. `@color/ic_launcher_background` stays (no other user).
+- **Rule for all app icons (Claas, 18.12.):** the main app's launcher construction (whole lower part in the app colour,
+  symbol as in the mock-up) is the guidance for every module app icon (Belege, Zeiten, Scanner, Bank, Fahrer-App). Written
+  into `brand/icons/CHC-KON-Icon-Familie-261217-v3.md`.
+
+## 18.12.2026 — Styles: gaps against the style sheets; Z completes them (Claas)
+Claas on an A13 (build 749): Anstoß buttons/chips look like the default. Not the device – the code (747 style system)
+implements only part of the sheets (`docs/styles/style-elements-spec.md`). Anstoß gaps found by M: chip skew −10°,
+CAPS on button/chip labels, chip labels in the style font, gold gradient for main button / active chip / nav pill
+(active chip shows teal instead of gold), gradient card border cyan→pink, gold „player card“ KPI, gold gradient
+headings, speed stripes in the bar. Anstoß's 8 dp chips equal Material's default, so they look unchanged. Other styles
+not yet audited. **Decision (Claas): Z does the styles** (S stays on the Scanner spike); order for Z: 750 → styles →
+data-sharing design → Zeiten preparation.

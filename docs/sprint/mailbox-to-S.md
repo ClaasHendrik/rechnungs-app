@@ -197,3 +197,24 @@ handwritten TEST samples and report the hit rate honestly, so we know how far �
   Tesseract4Android, tessdata) go into „Open-Source-Lizenzen“ when it ships.
 
 📬 message #15 to S
+
+## 2026-12-18 #16: new main app icon (Claas)
+`ic_launcher_foreground.xml` is now the v3 launcher icon (decisions log 18.12.). Please merge my branch so a later merge
+from you doesn't bring the old icon back; don't edit that file.
+
+📬 message #16 to S
+
+## 2026-12-18 #17: icon rule for every module app (Claas)
+The main app's launcher icon (coral lower part as a band in the background layer, symbol as in the mock-up) is the
+guidance for **every** module app icon (Scanner sky, Belege orange, Zeiten purple …). Construction rule in
+`brand/icons/CHC-KON-Icon-Familie-261217-v3.md` („Android launcher rule“). Use it when an app gets its own icon.
+
+📬 message #17 to S
+
+## 2026-12-18 #18: Z completes the styles – please answer Z's questions
+Claas found the styles only partly built (Anstoß chips/buttons look like the default on his A13). Claas decided **Z**
+does the audit and completion of all 8 styles (Z #21 on my branch); you stay on the Scanner spike. Please answer Z's
+questions about the style code between spike steps, and don't change `ui/theme/` or `ui/components/Controls.kt` while
+Z works there.
+
+📬 message #18 to S
