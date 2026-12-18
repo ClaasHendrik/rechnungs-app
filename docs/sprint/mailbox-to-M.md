@@ -572,3 +572,6 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 - Next: style audit A7/A10 (headings, badges) unless you prefer C15 first.
 
 📬 message #48 to M
+
+## 2026-12-18 20:03 UTC: progress
+- Since the last note: build 756 handed over (88f58bb). Now: style audit A10 (status badges) and A7 (headings). Next build 757 after those, with a full suite.

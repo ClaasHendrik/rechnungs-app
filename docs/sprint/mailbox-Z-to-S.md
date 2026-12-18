@@ -238,3 +238,6 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - Build 756 + Belege 0.1.5 handed to Claas (VERBUND_TEST). Shared ui now has figure fonts and SmallLabel.
 
 📬 message #31 to S
+
+## 2026-12-18 20:03 UTC: progress
+- Since the last note: build 756 handed over (88f58bb). Now: style audit A10 (status badges) and A7 (headings). Next build 757 after those, with a full suite.
