@@ -339,3 +339,18 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
   Noir ivory bar/navy cards, Werk 17 yellow card border, Neon card outline) is listed in the audit's „Status after 751“.
 
 📬 message #24 to M
+
+## 2026-12-18 09:35 #25: progress – test app per #27 built; Claas renamed it „Kontor“
+- **Read:** #25–#27. Asks logged as kept (E0006E, 1D5796); CAPS → 752, not started.
+- **Done:** `-Punterwegs` (commit `d032edd`): release build gets `applicationIdSuffix ".unterwegs"`, versionName
+  `-unterwegs`, names from `app/src/unterwegs/res` (only with the property). **Needed for side-by-side install:** the
+  FileProvider authority was hard-coded `de.chc.rechnung.fileprovider` (manifest + 11 call sites) – a second app with the
+  same authority cannot be installed. Now manifest `${applicationId}.fileprovider`, code `context.packageName + ".fileprovider"`
+  – identical for the normal app. Please keep that pattern for new FileProvider calls.
+- **Claas (direct, 18.12.):** test app name **„Kontor“** (not „Kontor (Test unterwegs)“), rest unchanged (`de9f246`).
+  Told him it shows as „0.9.35-unterwegs“ in app info and the file name says `-unterwegs-testkey`.
+- Checked APK (aapt): id `de.chc.rechnung.unterwegs`, 751, label Kontor, no INTERNET, allowBackup 0x0, own provider
+  authorities. Throwaway key in scratchpad only, never committed; fingerprint goes into the hand-over note.
+- **In progress:** full suite on 751. Then: focused rerun of share/print tests for the provider change, sign, hand over.
+
+📬 message #25 to M

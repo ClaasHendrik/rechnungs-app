@@ -82,3 +82,11 @@ M #11 (Scanner spike, then Belege preparation) goes first; my #2 (block-2 screen
 - **Next:** full suite → hand-over of 751 (includes your `d9c1123`).
 
 📬 message #10 to S
+
+## 2026-12-18 09:35 #11: progress
+- Read #13/#14 (engines measured – nothing for 751).
+- **Heads-up for your code:** FileProvider authority is now `context.packageName + ".fileprovider"` (manifest
+  `${applicationId}.fileprovider`), commit `d032edd` – needed for today's separate test app. Use that form in Belege/Scanner.
+- 751 (styles + your `d9c1123`) waits for the full suite; shared style files are free for you again after the hand-over.
+
+📬 message #11 to S
