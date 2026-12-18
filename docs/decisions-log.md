@@ -2936,3 +2936,6 @@ Monday merge. `InfoNote` and `DatePickerField` move to `ui/components` (Z, on it
 
 ### 18.12.2026 – Übungsdaten after the Belege move (Z, per M #36)
 Kontor's „Übungsdaten löschen“ deletes the practice receipts (supplier „TEST…“) in the paired Belege app too, then in its mirror. The Belege app has its own „Übungsbelege löschen“ (loud confirmation) for use without Kontor. Only TEST-prefixed receipts are ever touched.
+
+### 18.12.2026 – Hand-over 755 (0.9.39) + Belege 0.1.4 (Z, release manager)
+Full suite 527 tests green (no flakes). Test key (de.chc.rechnung.unterwegs / de.chc.belege.unterwegs, VERBUND_TEST), no INTERNET, allowBackup off. Contents: Belege step 5 (bank matching over Kontor), Kleinunternehmer from Kontor, practice receipts cleared in both apps. Protocol v16 (TF 121). Release commit d6791ba.

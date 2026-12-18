@@ -533,3 +533,9 @@ Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both way
 
 ## 2026-12-18 17:03 UTC: progress
 - Since #43/#28: no code change. Full suite for build 755 restarted at 17:03 UTC (the first run was lost with its shell); hand-over of Kontor 755 + Belege 0.1.4 (test key) once green, about an hour.
+
+## 2026-12-18 17:56 UTC #44: hand-over 755 (0.9.39) + Belege 0.1.4 sent to Claas
+- Suite 527 green, no flakes. Test key, VERBUND_TEST, no INTERNET, allowBackup off. Release commit d6791ba, protocol v16 (TF 121).
+- Next for me: style audit rest (A8, A9, A14–A17), then the Zeiten preparation incl. „Vorhaben“ – unless you want the Belege look via Verbund first.
+
+📬 message #44 to M
