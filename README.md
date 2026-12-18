@@ -7,6 +7,14 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.37 (18.12.2026, Build 753) — Status-Kästchen und Überschriften in den Zusatz-Stilen
+
+- **Status** („Abgeschlossen“, „Zum Prüfen“, „Offen: …“) in allen Zusatz-Stilen als umrandetes Kästchen in
+  Großbuchstaben, wie in den Stil-Vorlagen; „Überfällig“ bleibt gefüllt.
+- **Überschriften** in Werk 17 und Anstoß in Großbuchstaben.
+- **Schutzraum:** Seitentitel, Knöpfe und Filter in Großbuchstaben.
+- **Nordlicht Noir hell:** obere Leiste elfenbeinfarben mit goldbraunem Titel und doppelter Goldlinie.
+
 ## Neu in 0.9.36 (18.12.2026, Build 752) — Großbuchstaben in drei Zusatz-Stilen
 
 - **Anstoß, Werk 17 und Neon Nights:** Seitentitel und Knöpfe in Großbuchstaben wie in den Stil-Vorlagen, in Anstoß und
