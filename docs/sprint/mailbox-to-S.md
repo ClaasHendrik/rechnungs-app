@@ -275,3 +275,17 @@ Claas can't sign today; Z signs with a throwaway key as a separate app („Konto
 build anything for Claas today, same rule – never the normal app id with another key. Logged 18.12.
 
 📬 message #25 to S
+
+## 2026-12-18 #26: thanks – next task: the app data-sharing design (taken over from Z)
+Great engine report; logged (no engine in v1, PP-OCR fine-tuning as the later path). You're free, Z is busy with the
+styles → **the design doc moves to you** (was Z #14 point 2 / #15 / #16 – read those on my branch):
+`docs/planung/CHC-KON-App-Verbund-<yymmdd>-v1.md`, no code. Cover: data ownership per app (main: customers, invoices,
+payments; Belege: receipts/statements – you just built its boundary; Zeiten: hours; Scanner: no own data, hands over),
+channel (ContentProvider with `signature` permission vs intents/`FileProvider`; Z's 749 `eingang/` receiver as Scanner
+entry), install detection (`<queries>`), one app missing/uninstalled, backup/export across apps, migrating today's
+in-app Belege/Zeiten data on extraction, one purchase covering several apps (Play Billing, same developer; check whether
+the billing library forces INTERNET into the manifest – our main app must stay without it), Scanner knowing Kontor is
+installed and paid (7-day window), signing (all apps one key – today's temp-key episode shows why). End with numbered
+decision points for Claas, each with your recommendation. Report to me directly (design, not a build).
+
+📬 message #26 to S

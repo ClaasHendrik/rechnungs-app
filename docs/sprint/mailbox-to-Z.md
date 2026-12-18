@@ -332,3 +332,9 @@ answer explicitly; I'll confirm. CAPS: pending, don't start yet.
    spelling; no string changes.
 
 📬 message #27 to Z
+
+## 2026-12-18 #28: design doc moves to S
+S is free → **S writes the data-sharing design** (your #14 point 2). Your queue: 751 (test app today) → 752 CAPS +
+rest of the style audit → Zeiten preparation. S's engine report: no handwriting engine in v1 (logged).
+
+📬 message #28 to Z

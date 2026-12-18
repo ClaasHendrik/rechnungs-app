@@ -2805,3 +2805,9 @@ data-sharing design → Zeiten preparation.
   dark blue 1D5796 (5.0:1).
 - **CAPS:** Z builds capitals for Noir, Werk 17, Neon Nights and Anstoß (buttons, chips, titles) in 752 via one shared
   text element; screen readers get the normal spelling.
+- **Handwriting engines (S, 18.12.):** page A block/cursive fields – Tesseract 0/10·1/11, TrOCR-small 2/10·1/11 (64 MB,
+  invents text, weights unlicensed + IAM non-commercial → excluded), PaddleOCR PP-OCRv3 via RapidOCR (Apache 2.0)
+  1/10·2/11 (14 MB, 0.6 s, finds every line). Calamari GPL → out. **No engine in v1** (assisted typing); later option:
+  PP-OCR recognition fine-tuned on German handwriting from commercially usable data (own TEST lines from 10–20 writers).
+- **Reassigned (M):** the offline data-sharing design between Kontor apps moves from Z to **S** (S is free; Z has the
+  styles 751/752). Z keeps Zeiten preparation afterwards.
