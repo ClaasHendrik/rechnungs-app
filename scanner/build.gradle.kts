@@ -75,6 +75,8 @@ tasks.named("preBuild") { dependsOn(verifyTessAar) }
 
 dependencies {
     implementation(project(":verbund"))
+    // M #34 (Z OK 19.12.): shared theme, fonts and components instead of the Scanner's own theme.
+    implementation(project(":ui-kit"))
     implementation(files("libs/tesseract4android-4.9.0.aar"))
 
     val composeBom = platform("androidx.compose:compose-bom:2024.09.02")

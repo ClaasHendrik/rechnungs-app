@@ -8,7 +8,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import de.chc.scanner.core.PageText
 import de.chc.scanner.ui.Kind
 import de.chc.scanner.ui.ResultScreen
-import de.chc.scanner.ui.ScannerTheme
+import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.scanner.ui.StartScreen
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -30,7 +30,7 @@ class ScannerScreensTest {
     @Test fun startScreen() {
         val dir = Files.createTempDirectory("scan").toFile()
         val a = File(dir, "1766052000000").apply { mkdirs() }
-        rule.setContent { ScannerTheme { StartScreen(listOf(a to 3), {}, {}, {}, {}) {
+        rule.setContent { RechnungTheme { StartScreen(listOf(a to 3), {}, {}, {}, {}) {
             de.chc.scanner.ui.QuotaCard(de.chc.scanner.core.Quota.fresh(java.time.LocalDate.of(2026, 12, 18)).take(1), null, true, true, true, {}, {},
                 today = java.time.LocalDate.of(2026, 12, 18))
         } } }
@@ -43,7 +43,7 @@ class ScannerScreensTest {
 
     @Test fun resultWithHandwritingNote() {
         val texts = listOf(PageText("Rechnung R-TEST-0469\nTEST Kunde\nGesamt 120,00 EUR", 88), PageText("TEST hanschrft", 37))
-        rule.setContent { ScannerTheme { ResultScreen(texts, Kind.DOKUMENT, 412, {}, {}, {}, {}, {}, {}) } }
+        rule.setContent { RechnungTheme { ResultScreen(texts, Kind.DOKUMENT, 412, {}, {}, {}, {}, {}, {}) } }
         rule.onNodeWithText("Handschrift erkannt", substring = true).assertExists()
         rule.onNodeWithText("PDF teilen").assertExists()
         rule.onRoot().captureRoboImage("$shots/result.png")
@@ -53,7 +53,7 @@ class ScannerScreensTest {
         val text = "TEST Kunde Meier\nLindenstraße 12\n54321 TEST-Stadt\nRechnungsnummer: R-TEST-0469\nRechnungsdatum: 03.11.2026\n" +
             "2 rm Buche gespalten 95,00 190,00\nGesamtbetrag 190,00 €\nGemäß § 19 UStG keine Umsatzsteuer"
         var taken: de.chc.verbund.ScannerHandover? = null
-        rule.setContent { ScannerTheme { de.chc.scanner.ui.FieldsScreen(text, 1, false, null, de.chc.verbund.ScannerHandover.Art.RECHNUNG_ALT, null, false, { taken = it }, {}) } }
+        rule.setContent { RechnungTheme { de.chc.scanner.ui.FieldsScreen(text, 1, false, null, de.chc.verbund.ScannerHandover.Art.RECHNUNG_ALT, null, false, { taken = it }, {}) } }
         rule.onNodeWithText("R-TEST-0469").assertExists()
         rule.onRoot().captureRoboImage("$shots/fields-invoice.png")
         rule.onNodeWithText("Übernehmen").performClick()
@@ -63,7 +63,7 @@ class ScannerScreensTest {
 
     @Test fun fieldsForCustomerList() {
         val text = "Name      Straße        PLZ Ort           Telefon\nTEST Anna   Birkenweg 3   12345 TEST-Dorf   0123 456789\nTEST Bernd   Eichenallee 10b   23456 TEST-Stadt   0170 1234567"
-        rule.setContent { ScannerTheme { de.chc.scanner.ui.FieldsScreen(text, 1, false, null, de.chc.verbund.ScannerHandover.Art.KUNDEN, null, true, {}, {}) } }
+        rule.setContent { RechnungTheme { de.chc.scanner.ui.FieldsScreen(text, 1, false, null, de.chc.verbund.ScannerHandover.Art.KUNDEN, null, true, {}, {}) } }
         rule.onNodeWithText("2 Kunden werden übernommen.").assertExists()
         rule.onRoot().captureRoboImage("$shots/fields-list.png")
     }
