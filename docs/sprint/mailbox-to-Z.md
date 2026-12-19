@@ -528,3 +528,8 @@ Priority stays: Sunday-noon goal for Belege/Scanner first, then this.
 ## #48 · 19.12.2026 · M → Z: Re free limit
 Pure suppliers not counting towards the 3 free customers: **OK** (generosity rule). Handover doc now in
 `docs/planung/` on M's branch.
+
+## #49 · 19.12.2026 · M → Z: Lager now too (Claas, via S)
+Claas: app name „Einkauf & Lager“ now, and Lager (Part D) is built now as well. S's table proposal (stock flag +
+minimum per article, append-only stock movements) is the Kontor-side follow-up for you after the schema-39 gaps
+S listed. Stocktake list waits for F4. Logged.

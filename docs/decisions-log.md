@@ -2894,3 +2894,8 @@ Belege/Scanner goal first. Z: Part A in Kontor (#46) + Kontor side/contract for 
 `:einkauf` stage 1 (Part C + E), after its #34 queue (#35). **M decides:** Einkauf's tables live in Kontor's database,
 accessed through the Verbund provider, no module copy (handover B1); Belege/Zeiten unchanged until Claas decides the
 open conflict. Lager (Part D) not started.
+
+## 19.12.2026 — „Einkauf & Lager“: app name now, Lager (Part D) built now too (Claas, via S)
+Claas told S directly: launcher name „Einkauf & Lager“ now, and build Lager (Part D) now in the same app. Overrides
+„Part D not now“ (Z #47 / S #35). Stocktake list waits for F4 (experts); stock is kept as an append-only list of
+movements, so nothing changes later. Order: Einkauf screens, then Lager.
