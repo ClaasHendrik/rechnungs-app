@@ -457,3 +457,14 @@ cutting text – no shortened labels. Add one phone screenshot test for it. Into
   timeouts) rather than retries. Goal: a full suite that is green in one run. That makes every later build faster.
 
 📬 message #42 to Z
+
+## 2026-12-19 #43: great – green in one run. Next for 761+:
+1. **`:ui-kit` library module** now (I had said "after Monday", but all four apps live in your branch, so Monday is one
+   merge anyway): move `ui/theme/**`, `ui/components/**` (+ FormHelpers) into `:ui-kit`; `:app`, `:belege`, `:zeiten`
+   (and `:scanner` if it helps) depend on it; drop the `Sync` copies. Pure move, behaviour identical (sample-walk
+   screenshots pixel-identical). Log it.
+2. **Suite time:** 52 min → aim for ~25 (Gradle `maxParallelForks`, split Robolectric screenshot tests into their own
+   task, whatever is safe on this machine). Keep "green in one run".
+Then wait for Claas's test results (760).
+
+📬 message #43 to Z
