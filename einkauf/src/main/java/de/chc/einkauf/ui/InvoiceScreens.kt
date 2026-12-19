@@ -177,6 +177,11 @@ fun InvoiceScreen(id: Long, onBack: () -> Unit, onSaved: () -> Unit) {
         Text(i.sellerName, style = MaterialTheme.typography.titleMedium)
         Text(listOfNotNull(i.issueDate?.let { "vom ${deDate(it)}" }, i.grandTotal?.let { "Summe ${Money.euro(it)}" + if (i.isCreditNote) " (Gutschrift)" else "" })
             .joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+        // Storyboard proposal 5 (Claas 19.12.2026): the Beleg itself lives in Kontor; Back returns here.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        TextButton(onClick = { de.chc.verbund.KontorClient.openInKontor(context, de.chc.verbund.KontorZeitenContract.KIND_RECEIVED_INVOICE, i.id) }) {
+            Text("In Kontor öffnen")
+        }
         if (!asking) {
             Text("Dieser Absender ist kein Lieferant in Einkauf & Lager. Die Rechnung bleibt bei den Belegen als Betriebsausgabe – Sie müssen nichts tun.",
                 style = MaterialTheme.typography.bodyMedium)

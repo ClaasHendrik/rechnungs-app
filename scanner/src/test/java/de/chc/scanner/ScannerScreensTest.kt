@@ -1,5 +1,7 @@
 package de.chc.scanner
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -39,6 +41,25 @@ class ScannerScreensTest {
         rule.onNodeWithText("Seiten fotografieren").assertExists()
         rule.onNodeWithText("3 Seiten").assertExists()
         rule.onRoot().captureRoboImage("$shots/start.png")
+    }
+
+    /** Storyboard proposal 3: without Kontor the shared notice names only what is missing; with Kontor nothing shows. */
+    @Test fun kontorNoticeOnlyWithoutKontor() {
+        var trusted by androidx.compose.runtime.mutableStateOf(false)
+        rule.setContent { RechnungTheme { androidx.compose.runtime.key(trusted) { de.chc.scanner.ui.ScannerKontorNotice() } } }
+        rule.onNodeWithText("Scanner arbeitet auch ohne Kontor").assertExists()
+        rule.onNodeWithText("Ohne Kontor fehlt nur eins", substring = true).assertExists()
+        rule.onNodeWithText("Kontor installieren").assertExists()
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val pm = org.robolectric.Shadows.shadowOf(ctx.packageManager)
+        val sig = arrayOf(android.content.pm.Signature("00ff00ff"))
+        pm.getInternalMutablePackageInfo(ctx.packageName).signatures = sig
+        pm.installPackage(android.content.pm.PackageInfo().apply {
+            packageName = "de.chc.rechnung"; signatures = sig
+            applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = "de.chc.rechnung" }
+        })
+        trusted = true; rule.waitForIdle()
+        rule.onNodeWithText("Scanner arbeitet auch ohne Kontor").assertDoesNotExist()
     }
 
     @Test fun resultWithHandwritingNote() {

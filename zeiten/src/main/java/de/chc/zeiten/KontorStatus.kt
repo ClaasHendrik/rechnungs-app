@@ -28,12 +28,4 @@ object KontorStatus {
         }
         return if (Verbund.KONTOR_PACKAGES.any { Verbund.isInstalled(context, it) }) State.OTHER_VERSION else State.MISSING
     }
-
-    /** Kontor's page in the Play Store app (the only „online“ step, and it is the Play Store's, not ours). */
-    fun openPlayPage(context: Context) {
-        val pkg = Verbund.KONTOR_PACKAGES.first()
-        runCatching {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-    }
 }

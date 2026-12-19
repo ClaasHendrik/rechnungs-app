@@ -23,6 +23,8 @@ object KontorZeitenContract {
     const val KIND_INVOICE = "invoice"
     const val KIND_OFFER = "offer"
     const val KIND_ORDER = "order"
+    /** Added 19.12. (storyboard proposal 5): a received (supplier) invoice, opened from Einkauf & Lager. */
+    const val KIND_RECEIVED_INVOICE = "received_invoice"
 
     // ---- Kontor answers (Kontor's provider) ------------------------------------------------------------------
     /** All customers: [Customer] list. */

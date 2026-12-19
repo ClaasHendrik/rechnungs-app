@@ -1,6 +1,7 @@
 package de.chc.verbund
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 
 /**
@@ -54,5 +55,26 @@ object KontorClient {
     fun kleinunternehmer(context: Context): Boolean? = kontorPackage(context)?.let { pkg ->
         Verbund.call(context, pkg, Verbund.METHOD_TAX_STATUS)?.takeIf { it.containsKey(Verbund.KEY_KLEINUNTERNEHMER) }
             ?.getBoolean(Verbund.KEY_KLEINUNTERNEHMER)
+    }
+
+    /**
+     * Opens Kontor from a sibling app – one record ([kind]/[id], ACTION_OPEN_RECORD) or just Kontor's start – and its
+     * store page when Kontor is missing (storyboard proposals 2 and 5, Claas 19.12.2026). Called from an Activity, Kontor
+     * opens in the same task, so Back returns to the app you came from; from elsewhere it needs a task of its own.
+     * An older Kontor without the record entry simply opens as usual.
+     */
+    fun openInKontor(context: Context, kind: String? = null, id: Long = 0L) {
+        fun Intent.task() = apply { if (context !is android.app.Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+        val trusted = kontorPackage(context)
+        if (kind != null && trusted != null) {
+            val opened = runCatching {
+                context.startActivity(Intent(KontorZeitenContract.ACTION_OPEN_RECORD).setPackage(trusted)
+                    .putExtra(KontorZeitenContract.EXTRA_KIND, kind).putExtra(KontorZeitenContract.EXTRA_ID, id).task())
+            }.isSuccess
+            if (opened) return
+        }
+        val pkg = Verbund.KONTOR_PACKAGES.firstOrNull { Verbund.isInstalled(context, it) }
+        val launch = pkg?.let { context.packageManager.getLaunchIntentForPackage(it) }
+        if (launch == null || runCatching { context.startActivity(launch.task()) }.isFailure) Verbund.openKontorStorePage(context)
     }
 }

@@ -131,25 +131,17 @@ private fun PracticeFooter() {
     }
 }
 
-/** Calm hint while Kontor is missing (Claas 18.12.: read-only + „Kontor installieren“). */
+/** Calm hint while Kontor is missing: the shared notice of all extra apps (storyboard proposal 3). */
 @Composable
 private fun KontorNotice(state: KontorStatus.State) {
     val context = LocalContext.current
-    Card {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Belege & Ausgaben arbeitet zusammen mit Kontor", fontWeight = FontWeight.Bold)
-            Text(
-                if (state == KontorStatus.State.MISSING)
-                    "Bitte installieren Sie Kontor. Bis dahin können Sie Ihre Belege und Kontoauszüge ansehen, aber keine neuen erfassen."
-                else
-                    "Kontor ist installiert, antwortet aber nicht. Bitte aktualisieren Sie Kontor. Bis dahin können Sie Ihre Belege ansehen.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Button(onClick = { KontorStatus.openPlayPage(context) }) {
-                Text(if (state == KontorStatus.State.MISSING) "Kontor installieren" else "Kontor aktualisieren")
-            }
-        }
-    }
+    de.chc.rechnung.ui.components.KontorNoticeCard(
+        appName = "Belege & Ausgaben",
+        absence = if (state == KontorStatus.State.MISSING) de.chc.rechnung.ui.components.KontorAbsence.MISSING
+            else de.chc.rechnung.ui.components.KontorAbsence.NOT_ANSWERING,
+        onInstall = { de.chc.verbund.Verbund.openKontorStorePage(context) },
+        stillPossible = "Bis dahin können Sie Ihre Belege und Kontoauszüge ansehen, aber keine neuen erfassen.",
+    )
 }
 
 /** „Daten an Kontor zurückgeben“ (M #55.2): receipts from the app's old own database go to Kontor, checked, then removed here. */

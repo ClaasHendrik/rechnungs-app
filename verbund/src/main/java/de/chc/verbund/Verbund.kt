@@ -1,6 +1,7 @@
 package de.chc.verbund
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -66,4 +67,11 @@ object Verbund {
     /** Calls [method] on the provider of [packageName]; null if it is missing, refuses or fails (never throws). */
     fun call(context: Context, packageName: String, method: String, arg: String? = null, extras: Bundle? = null): Bundle? =
         runCatching { context.contentResolver.call(providerUri(packageName), method, arg, extras) }.getOrNull()
+
+    /** Opens Kontor's store page (the shared „Kontor installieren / aktualisieren“ button of every extra app). */
+    fun openKontorStorePage(context: Context) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + KONTOR_PACKAGES.first()))
+        if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
+    }
 }

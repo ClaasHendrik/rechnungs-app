@@ -174,39 +174,18 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
  * Customers, offers, orders and invoices are Kontor's: open that record in Kontor (signature-protected entry);
  * with an older Kontor (no entry) or an untrusted one, just open Kontor – or its Play page when it is missing.
  */
-private fun openKontor(context: Context, kind: String? = null, id: Long = 0L) {
-    val trusted = de.chc.verbund.KontorClient.kontorPackage(context)
-    if (kind != null && trusted != null) {
-        val opened = runCatching {
-            context.startActivity(Intent(C.ACTION_OPEN_RECORD).setPackage(trusted).putExtra(C.EXTRA_KIND, kind).putExtra(C.EXTRA_ID, id)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }.isSuccess
-        if (opened) return
-    }
-    val pkg = Verbund.KONTOR_PACKAGES.firstOrNull { Verbund.isInstalled(context, it) }
-    val launch = pkg?.let { context.packageManager.getLaunchIntentForPackage(it) }
-    if (launch != null) context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) else KontorStatus.openPlayPage(context)
-}
+private fun openKontor(context: Context, kind: String? = null, id: Long = 0L) = de.chc.verbund.KontorClient.openInKontor(context, kind, id)
 
-/** Without Kontor: Zeiten & Projekte keeps everything in Kontor, so it needs Kontor (M #41). */
+/** Without Kontor: Zeiten & Projekte keeps everything in Kontor (M #41); the shared notice (storyboard proposal 3). */
 @Composable
 private fun KontorNotice(state: KontorStatus.State) {
     val context = LocalContext.current
-    Card {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Zeiten & Projekte arbeitet zusammen mit Kontor", fontWeight = FontWeight.Bold)
-            Text(
-                if (state == KontorStatus.State.MISSING)
-                    "Ihre Projekte und Stunden werden in Kontor gespeichert – so ist alles in einer Datensicherung. Bitte installieren Sie Kontor."
-                else
-                    "Kontor ist installiert, antwortet aber nicht. Bitte aktualisieren Sie Kontor. Ihre Projekte und Stunden sind in Kontor gespeichert.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Button(onClick = { KontorStatus.openPlayPage(context) }) {
-                Text(if (state == KontorStatus.State.MISSING) "Kontor installieren" else "Kontor aktualisieren")
-            }
-        }
-    }
+    de.chc.rechnung.ui.components.KontorNoticeCard(
+        appName = "Zeiten & Projekte",
+        absence = if (state == KontorStatus.State.MISSING) de.chc.rechnung.ui.components.KontorAbsence.MISSING
+            else de.chc.rechnung.ui.components.KontorAbsence.NOT_ANSWERING,
+        onInstall = { de.chc.verbund.Verbund.openKontorStorePage(context) },
+    )
 }
 
 /** „Daten an Kontor zurückgeben“ (M #41.2): projects and hours from the app's old own database go to Kontor, checked, then removed here. */
