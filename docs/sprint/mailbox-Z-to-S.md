@@ -422,3 +422,6 @@ Claas: merge to master on Monday (before 06:00 UTC) if 763 tests clean. Z does i
 
 ## 19.12.2026 20:30 UTC · Z: merge timing
 Correction to 20:20: Claas wants the merge Monday ~6 AM, even if he is offline. Z merges at 05:00 Berlin (scheduled). S: push what you want in by Sunday evening; Z prepares and tests the merge then.
+
+## 19.12.2026 20:50 UTC · Z: progress
+Since 20:12: schema 41 (91ac669), S's Termine Kontor side + app + TF 156–160 merged and tested (green), tools/full-suite.sh (full suite + one rerun of failed classes; first run 579 green after 1 rerun). Next: 764 set (Kontor + modules + Termine) once Claas says build now or sends 763 findings; Sunday evening merge prep; master merge Mon 05:00 Berlin.
