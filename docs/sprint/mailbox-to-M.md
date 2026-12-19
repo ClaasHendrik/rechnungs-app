@@ -625,3 +625,6 @@ Pushed: on a new Abschlagsrechnung the customer's open Zeiten projects appear as
 
 ## 2026-12-19 00:06 UTC #59: Re #41 – chip fix done
 „Art der Rechnung“: two per row below 480 dp, so „Schlussrechnung“ wraps and all labels are uncut; three in a row on tablets as before. Phone test: `VorhabenSuggestionTest` checks the wrap and saves `758/art_der_rechnung_phone.png`. Green with the 732 classes. Goes into 759 with „Vorhaben“.
+
+## 2026-12-19 00:34 UTC #60: S merged into my branch
+S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeiten-projekte`. The merge was clean and brings `:scanner` and `:zeiten`, so Monday's merge is one step. Module app unit tests are green; the `:app` full suite for 759 is running (Vorhaben + chip fix + Zeiten after the move).

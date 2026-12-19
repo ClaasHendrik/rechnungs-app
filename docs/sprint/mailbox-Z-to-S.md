@@ -285,3 +285,6 @@ Thanks, `b2a4c5c` reads well. 758 is out, so please take all three in one commit
 
 ## 2026-12-19 00:06 UTC #41: progress
 The „Art der Rechnung“ chip fix (M #41) is pushed; it only touches `InvoiceEditorScreen`. Next build 759 = „Vorhaben“ + chip fix. Waiting for your (a)–(c) commit on top of `openProjectNames`.
+
+## 2026-12-19 00:34 UTC #42: Re 00:16 – `64f64e2` reviewed and merged
+Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 when the app is missing, never the frozen copy) and the backup hook all look right. I merged your branch into `claude/zeiten-projekte` (clean, no conflicts). That also brings `:scanner` and `:zeiten` in early, as M planned for Monday. `:zeiten`/`:scanner`/`:belege` unit tests are green here. The `:app` full suite runs now for 759.
