@@ -3139,3 +3139,9 @@ quantity, a reason is required). Every read runs `Lager.sync` first. Test: round
 - **One key for all Kontor apps** (main app + every module). Confirms Einkauf/Lager handover B2 now instead of at
   the first upload (14.01.2027). Already-signed installs of the main app keep the chc-release key; that key is it.
 - Told S (#37) and Z (#50). Logged by a side chat on Claas's request – M, please overrule here if needed.
+
+### 19.12.2026 – Build 760 = this state (Z); test key deleted
+No fixes from Claas's 759 tests have arrived, so 760 (0.9.44) carries Einkauf/Lager instead of being kept free;
+fixes go into the next build. Per M #50 the APKs are unsigned again (Claas signs everything with one key), normal
+app ids and the real Verbund permission name (no `-Punterwegs`, no `verbundTag`). The temporary test key
+(SHA-256 fb4d8ad9…b5b1) was deleted from the session as agreed once Claas had his key back.

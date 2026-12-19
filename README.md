@@ -7,6 +7,20 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.44 (19.12.2026, Build 760) — Lieferanten, Einkaufsartikel, App „Einkauf & Lager“
+
+- **Kunde, Lieferant oder beides:** Jeder Kontakt hat jetzt eine Rolle. In der Kundenliste erscheint der Filter
+  „Alle · Kunden · Lieferanten“, sobald es einen Lieferanten gibt. Reine Lieferanten stehen nicht in der Kundenauswahl
+  von Rechnungen, Angeboten und Aufträgen und zählen nicht zu den drei kostenlosen Kunden.
+- **Artikel für Verkauf, Einkauf oder beides:** Reine Einkaufsartikel (z. B. Kettenöl) erscheinen nicht in der
+  Artikelauswahl von Rechnungen, Angeboten und Aufträgen. Für Einkaufsartikel kann ein Einkaufspreis (netto) stehen.
+- **Empfangene E-Rechnungen:** Doppelte erkennt Kontor jetzt an Rechnungsnummer und USt-IdNr./Steuernummer des
+  Absenders (sonst wie bisher am Namen).
+- **App „Einkauf & Lager“ (Vorbereitung):** Lieferanten, Bezugsquellen, Bestellungen (als PDF im Kontor-Aussehen),
+  Lieferantenrechnungen und Lagerbestand. Die Daten liegen in Kontor und sind in der Kontor-Datensicherung. Unter
+  „Zusatzbereiche“ steht die App bei den Zusatz-Apps.
+- **Belege-App:** „Open-Source-Lizenzen“ unten auf der Übersicht.
+
 ## Neu in 0.9.43 (19.12.2026, Build 759) — Vorhaben aus Projekten, Zeiten nach dem Umzug
 
 - **Vorhaben aus Projekten:** Bei einer neuen Abschlagsrechnung schlägt Kontor die offenen Projekte des Kunden aus

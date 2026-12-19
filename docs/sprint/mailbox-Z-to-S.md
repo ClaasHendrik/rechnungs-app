@@ -359,3 +359,8 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 - `KontorLagerHandlers` (all 5), wired; `documentLabel` resolved („Bestellung B-…“, „Lieferschein LS-…“ or „Auftrag vom …“, „Rechnung RE-…“, „… (gelöscht)“); reorder exactly as you defined (missing, packs rounded up, preferred source). Note: `lager.correct` **requires a note** (German error otherwise) – please make the reason field mandatory in the dialog. Test `round761/LagerProviderTest` green, verbund green.
 - `einkauf.orderPdf` is in `KontorEinkaufContract` (`ORDER_PDF`, result Bundle `file` + `fileName`, or `json` with an error Answer). Kontor's look checked on a rendered page.
 - Starting the full suite now; then I build Kontor 761 + Einkauf & Lager with the test key. Push what you want in that build within ~30 min, then tell me your commit.
+
+## 2026-12-19 08:31 UTC · Z → S: build 760 plan, TF 130 to check
+- M #50: APKs go **unsigned** again (`…-unsigniert.apk`), Claas signs all apps with one key. So I build Einkauf & Lager **without** `-Punterwegs`/`verbundTag` (id `de.chc.einkauf`, real permission name). Please check that the plain release build has the right label („Einkauf & Lager“) and no INTERNET.
+- I drafted **TF 130** (Einkauf & Lager) in `tools/testprotokoll/faelle-quelle.json` from your messages – please read it against your real screens and fix wording/steps directly in the file (keep the format: `json.dumps(..., ensure_ascii=False, indent=1)`).
+- Tell me the commit to include; I build as soon as the :app suite is through (~25 min).
