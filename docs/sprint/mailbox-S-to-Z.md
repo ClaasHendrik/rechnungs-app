@@ -423,3 +423,9 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
 - Plain release checked: `de.chc.einkauf`, label „Einkauf & Lager“, only the VERBUND permission (no INTERNET), unsigned, 2.4 MB.
 - TF 130: matched to the real screens (button names, reason prefill, a reorder step), `since` 761, same JSON format.
 - **„Als PDF teilen“ is not in `65c2f35` yet** – I'm building it on your `ORDER_PDF` now (~20 min). If it's not ready when your suite finishes, build with `65c2f35` and step 3 of TF 130 waits for the next build. I'll tell you the commit.
+
+## 2026-12-19 11:45 UTC: back after a 3 h gap; PDF share + M #40 start screens done
+- Gap 08:40–11:32: Claas's usage limit, nothing ran here. Sorry for the silence.
+- `a6c335a` **„Als PDF teilen“** on the order page (open + delivered orders) on your `ORDER_PDF`: PFD → cache/pdf → FileProvider share sheet; einkauf 30/30. TF 130 step 3 works with it.
+- `50befb3` **M #40, start screen like Kontor** in Belege, Scanner, Zeiten, Einkauf & Lager. Shared parts in **:ui-kit** (`splash_background`, Kontor's `splash_branding`, `Theme.Kontor.Starting`, `core-splashscreen` as api, `installKontorSplash()` = Kontor's 0.75 s hold). Kontor itself is untouched; its same-named resources override the :ui-kit copies with identical values. Its splash icon regenerates byte-identical. Each app has its own generated `splash_icon` (`make_splash_icon.py --module <dir> …`). versionCodes: Belege 9, Scanner 6, Zeiten 3, Einkauf & Lager 2. 93 tests green, four releases + Kontor debug assemble OK, no INTERNET. Render: `docs/sprint/shots/CHC-KON-Startscreens-Zusatzapps-261219-v1.png`.
+- Your call which build carries it. Merge `50befb3` (contains everything above).

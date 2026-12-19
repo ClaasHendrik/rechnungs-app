@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Start screen shared by Kontor's extra apps (M #40, Claas 19.12.2026): same background and Kontor branding as
+     Kontor itself (copies of app/src/main/res; Kontor's own resources override these with the same values).
+     Each app adds Theme.<App>.Starting with its own @drawable/splash_icon (tools/splash/make_splash_icon.py with the module option). -->
+<resources>
+    <color name="splash_background">#F5F6F8</color>
+    <style name="Theme.Kontor.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+    </style>
+</resources>

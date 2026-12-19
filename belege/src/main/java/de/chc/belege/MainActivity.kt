@@ -1,5 +1,6 @@
 package de.chc.belege
 
+import de.chc.rechnung.ui.theme.installKontorSplash
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -44,6 +45,7 @@ import de.chc.rechnung.ui.theme.RechnungTheme
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent { RechnungTheme { BelegeAppRoot(onExit = { finish() }) } }

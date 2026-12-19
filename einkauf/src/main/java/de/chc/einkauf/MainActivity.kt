@@ -1,5 +1,6 @@
 package de.chc.einkauf
 
+import de.chc.rechnung.ui.theme.installKontorSplash
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -63,6 +64,7 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
         super.onCreate(savedInstanceState)
         setContent { RechnungTheme { EinkaufRoot(onExit = { finish() }) } }
     }

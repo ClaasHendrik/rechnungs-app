@@ -4,7 +4,7 @@ Die Belege-App verwendet die folgenden freien Bausteine. Wir danken allen Beteil
 Alle Belege bleiben auf diesem Gerät; es werden keine Daten verschickt.
 
 ────────────────────────────────────────
-AndroidX (Activity, Core, Lifecycle, Room, DataStore, ExifInterface), Jetpack Compose, Material 3, Kotlin, kotlinx.coroutines
+AndroidX (Activity, Core, Core-Splashscreen, Lifecycle, Room, DataStore, ExifInterface), Jetpack Compose, Material 3, Kotlin, kotlinx.coroutines
 Copyright © The Android Open Source Project, JetBrains s.r.o.
 Lizenz: Apache License 2.0 (Text unten)
 

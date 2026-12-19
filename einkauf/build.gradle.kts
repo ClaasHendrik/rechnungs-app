@@ -22,7 +22,7 @@ android {
         applicationId = "de.chc.einkauf" // working id (M #35) – final id goes on Claas's list before the first Play upload
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        versionCode = 2
         versionName = "0.1.0"
         manifestPlaceholders["verbundPermission"] = verbundPermission
     }
@@ -56,6 +56,7 @@ android {
 dependencies {
     implementation(project(":ui-kit"))
     implementation(project(":verbund"))
+    implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
 
