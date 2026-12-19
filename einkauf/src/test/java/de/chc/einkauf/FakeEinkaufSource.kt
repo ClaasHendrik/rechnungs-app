@@ -13,7 +13,7 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
     val articles = mutableListOf(
         C.Article(31, "TEST Rundholz Buche", unit = "Festmeter", salesPriceNet = "95.00", taxRate = "REDUCED", use = "BEIDES",
             purchasePriceNet = "62.50", sources = listOf(
-                C.Source(1, 31, 11, "RH-01", "62.50", "Festmeter", "1", preferred = true, priceDate = "2026-12-01"),
+                C.Source(1, 31, 11, "RH-01", "62.50", "Festmeter", "1", preferred = true, priceDate = "2026-12-01", leadTimeDays = 3, lastPaidNet = "61.00", lastPaidDate = "2026-11-20"),
                 C.Source(2, 31, 12, "", "60.00", "Festmeter", "1"),
             )),
         C.Article(32, "TEST Kettenöl", unit = "Liter", salesPriceNet = "0", taxRate = "STANDARD", use = "EINKAUF",

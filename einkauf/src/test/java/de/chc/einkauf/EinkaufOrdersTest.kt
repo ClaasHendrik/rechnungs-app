@@ -69,6 +69,7 @@ class EinkaufOrdersTest {
         val o = fake.orders.first { it.number == "B-2026-003" }
         assertEquals(11L, o.supplierId)
         assertEquals("20", o.lines.single().quantity); assertEquals("62.50", o.lines.single().unitPriceNet); assertEquals(31L, o.lines.single().productId)
+        assertEquals("RH-01", o.lines.single().supplierItemNumber) // prefilled from the source
         rule.onNodeWithText("Status: bestellt").assertExists() // the new order opens on its own page
     }
 

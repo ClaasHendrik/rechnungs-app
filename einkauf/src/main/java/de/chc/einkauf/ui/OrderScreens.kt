@@ -122,7 +122,7 @@ private fun OrderCard(o: C.Order, supplier: String?, onClick: () -> Unit) {
 }
 
 /** One line while editing: texts as typed, turned into the contract line on save. */
-data class LineForm(val productId: Long?, val description: String, val quantity: String, val unit: String, val price: String, val taxRate: String)
+data class LineForm(val productId: Long?, val description: String, val quantity: String, val unit: String, val price: String, val taxRate: String, val itemNo: String = "")
 
 /**
  * New order (or a change to an open one): pick the supplier, add articles – prefilled from that supplier's source
@@ -151,7 +151,7 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit) {
             base = o; supplierId = o.supplierId; notes = o.notes
             orderDate = runCatching { LocalDate.parse(o.orderDate) }.getOrDefault(LocalDate.now())
             expected = o.expectedDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-            lines = o.lines.map { LineForm(it.productId, it.description, Money.qtyField(it.quantity), it.unit, Money.field(it.unitPriceNet), it.taxRate) }
+            lines = o.lines.map { LineForm(it.productId, it.description, Money.qtyField(it.quantity), it.unit, Money.field(it.unitPriceNet), it.taxRate, it.supplierItemNumber) }
         }
     }
     val supplier = suppliers.firstOrNull { it.id == supplierId }
@@ -161,7 +161,7 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit) {
             supplierId = supplierId ?: 0, orderDate = orderDate.toString(), expectedDate = expected?.toString(), notes = notes.trim(),
             lines = lines.filter { it.description.isNotBlank() }.mapIndexed { i, l ->
                 C.OrderLine(0, i, l.productId, l.description.trim(), Money.wireQty(Money.parse(l.quantity)) ?: "0", l.unit.trim(),
-                    Money.wire(Money.parse(l.price)) ?: "0.00", l.taxRate)
+                    Money.wire(Money.parse(l.price)) ?: "0.00", l.taxRate, supplierItemNumber = l.itemNo.trim())
             },
         )
         val a = app.source.saveOrder(o)
@@ -195,6 +195,7 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit) {
                         Field("Bezeichnung", l.description, Modifier.weight(1f)) { v -> lines = lines.toMutableList().also { it[i] = l.copy(description = v) } }
                         IconButton(onClick = { lines = lines.toMutableList().also { it.removeAt(i) } }) { Icon(Icons.Filled.Close, "Position entfernen") }
                     }
+                    if (l.itemNo.isNotBlank() || l.productId == null) Field("Artikelnr. des Lieferanten", l.itemNo) { v -> lines = lines.toMutableList().also { it[i] = l.copy(itemNo = v) } }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Field("Menge", l.quantity, Modifier.weight(1f), number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(quantity = v) } }
                         Field("Einheit", l.unit, Modifier.weight(1f)) { v -> lines = lines.toMutableList().also { it[i] = l.copy(unit = v) } }
@@ -225,7 +226,8 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit) {
                         val src = a.sources.firstOrNull { it.supplierId == sid }
                         TextButton(onClick = {
                             picking = false
-                            lines = lines + LineForm(a.id, a.name, "1", src?.packUnit?.ifBlank { null } ?: a.unit, Money.field(src?.purchasePriceNet ?: a.purchasePriceNet), a.taxRate)
+                            lines = lines + LineForm(a.id, a.name, "1", src?.packUnit?.ifBlank { null } ?: a.unit, Money.field(src?.purchasePriceNet ?: a.purchasePriceNet), a.taxRate,
+                                src?.supplierItemNumber.orEmpty())
                         }, modifier = Modifier.fillMaxWidth()) {
                             Text(a.name + (src?.let { " · ${Money.euro(it.purchasePriceNet)} je ${it.packUnit.ifBlank { a.unit }}" } ?: ""), Modifier.fillMaxWidth())
                         }
@@ -303,6 +305,7 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
             items(o.lines, key = { it.id }) { l ->
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(l.description, style = MaterialTheme.typography.bodyLarge)
+                    if (l.supplierItemNumber.isNotBlank()) Text("Art.-Nr. ${l.supplierItemNumber}", style = MaterialTheme.typography.bodySmall)
                     val got = Money.parse(l.receivedQuantity) ?: BigDecimal.ZERO
                     val want = Money.parse(l.quantity) ?: BigDecimal.ZERO
                     Text("${Money.qtyField(l.quantity)} ${l.unit} × ${Money.euro(l.unitPriceNet)} = ${Money.euro(Money.wire(want * (Money.parse(l.unitPriceNet) ?: BigDecimal.ZERO)))}",
