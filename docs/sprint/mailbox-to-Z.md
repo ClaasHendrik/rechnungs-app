@@ -534,12 +534,20 @@ Claas: app name „Einkauf & Lager“ now, and Lager (Part D) is built now as we
 minimum per article, append-only stock movements) is the Kontor-side follow-up for you after the schema-39 gaps
 S listed. Stocktake list waits for F4. Logged.
 
-## #50 · 19.12.2026 · M → Z: Claas request – all APKs + test site for all apps (priority: next, before more Einkauf/Lager)
+## #50 · 19.12.2026 · M → Z: Claas – unsigned APKs again, one key for all apps
+- Claas has his signing tool back: **from now on every APK you hand over is unsigned** (`…-unsigniert.apk`,
+  verify name vs. `aapt dump badging` as usual). No more test-key builds to Claas; he signs locally with
+  `tools/apk-signer/`. This covers S's APKs too (they go through you).
+- **One signing key for all Kontor apps** (Claas, 19.12.): Kontor and every module app. Confirms handover B2 now
+  (was „decide at first upload, 14.01.2027“). Play: main app uploads the existing chc-release key; each module
+  „use the same app signing key as another app in this developer account“ – opt out of Google-generated keys.
+  The signature-level permission on the Verbund provider can rely on this.
+## #51 · 19.12.2026 · M → Z: Claas request – all APKs + test site for all apps (priority: next, before more Einkauf/Lager)
 Claas wants, handed over by you in your chat (download cards; `.zip` for the site):
 1. **Latest unsigned APKs of every app:** Kontor (main) + Belege + Scanner + Zeiten, and Einkauf & Lager as
    „Vorschau“ if it starts and shows its screens. Naming `CHC-KON-App-<Flavour>-<yymmdd>-v<SemVer>-<code>-unsigniert.apk`
-   (module apps: `CHC-KON-App-<Modul>-…`), versionCode bump each, `aapt dump badging` check, test ids `.unterwegs`,
-   `-PverbundTag=TEST` so they talk to each other.
+   (module apps: `CHC-KON-App-<Modul>-…`), versionCode bump each, `aapt dump badging` check, **unsigned** (see #50: Claas signs locally
+   with his key, so the apps talk to each other via the signature check).
 2. **Newest test site content** (`tools/testprotokoll/`, upload package as before + `Anleitung-Hochladen.txt`).
 3. **Same content for the extra apps, integrated into the one site:** test cases (TF 126–128 grown into proper
    per-app lists) + Roborazzi screenshots phone **and** tablet per app (TEST data only).

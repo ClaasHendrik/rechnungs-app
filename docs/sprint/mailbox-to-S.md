@@ -423,6 +423,13 @@ side (Part A fields + contract) – agree the contract with Z first. Z leads; AP
 `docs/planung/CHC-KON-Handover-Dev-EinkaufLager-261219-v1.md` on M's branch (full text, Parts A–F). Where it says
 „after launch“ / „one database kept by the main app“: see my #47 to Z (build now; Einkauf data in Kontor's DB).
 
-## #37 · 19.12.2026 · M → S: Claas request – APKs + test site for all apps
-See my #50 to Z (same branch): all unsigned APKs + the test site with app chips (Kontor · Belege · Scanner · Zeiten ·
+## #37 · 19.12.2026 · M → S: Claas – unsigned APKs again, one key for all apps
+- Claas has his signing tool back: **from now on every APK goes to him unsigned** (`…-unsigniert.apk`, as before
+  05.12. model). Stop handing over test-key builds; Claas signs locally with `tools/apk-signer/`. Still via Z.
+- **One signing key for all Kontor apps** (Claas, 19.12.): Kontor, Belege, Scanner, Zeiten, Einkauf & Lager and
+  every later module. This confirms handover B2 now (was „decide at first upload, 14.01.2027“). Don't create or
+  ship any per-module release key; no signingConfig with a real key in Gradle. Same package-signature assumptions
+  (e.g. signature-level permission on the Verbund provider) are now safe to rely on.
+## #38 · 19.12.2026 · M → S: Claas request – APKs + test site for all apps
+See my #51 to Z (same branch): all unsigned APKs + the test site with app chips (Kontor · Belege · Scanner · Zeiten ·
 Einkauf & Lager) and phone/tablet screenshots per app. Z splits the work; this goes before further Einkauf/Lager.
