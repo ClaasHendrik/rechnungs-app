@@ -53,7 +53,8 @@ class BelegePracticeTest {
         compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("Übungsbelege löschen")), useUnmergedTree = true).onLast().performClick()
         waitForText("2 Übungsbelege gelöscht.")
         assertEquals(listOf("Bürobedarf Muster"), runBlocking { app.database.expenseDao().getAll().map { it.supplier } })
-        assertEquals(0, compose.onAllNodesWithText("Übungsbelege löschen", substring = true).fetchSemanticsNodes().size)
+        // The button goes once the count is re-read (async) – wait for it instead of checking at once.
+        compose.waitUntil(30_000) { compose.onAllNodesWithText("Übungsbelege löschen", substring = true).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test fun providerDeletesForKontor() {

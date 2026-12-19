@@ -3049,3 +3049,40 @@ S #34 on M's branch.
   take-over is not confirmed, the card offers the take-over again and `take()` only confirms (no second import).
   Test `BelegeHandoverTest.lostConfirmationIsRetriedWithoutSecondImport`. Rest of the review: no findings
   (draft-only writes validated, data minimum respected, live reads fall back to empty).
+## 19.12.2026 — Handover „Einkauf & Lager“ received (strategy chat, Claas's decisions of 19.12.)
+Source: `CHC-KON-Handover-Dev-EinkaufLager-261219-v1.md` (not in the repo). One module app „Einkauf & Lager“
+(Einkauf first, Lager later), built **after launch**; pilot Steven. Before launch only Part A in Kontor:
+A1 contact role Kunde/Lieferant/beides, A2 product use Verkauf/Einkauf/beides (Einkauf-only never in the invoice
+picker), A3 optional purchase price, A6 room for module tables. Already there: A4 e-invoice inbox
+(„Empfangene E-Rechnungen“), A5 duplicate check (today keyed on seller name + number + date; handover wants seller
+VAT-ID/tax number + number – small change). Purchase orders `B-YYYY-NNN` per device; supplier invoices split per line.
+**Open conflict, for Claas:** handover B1/decision 2 („one database kept by the main app, no module keeps copies“)
+vs. the built App-Verbund, where Belege and Zeiten take their data over and Kontor keeps a read-only mirror.
+Not decided yet; nothing changes before Monday's merge. Also later: Belege's free-text „Lieferant“ should link to a
+contact with role Lieferant (decision 4).
+
+## 19.12.2026 — Einkauf & Lager: build now with spare capacity (Claas)
+Claas: use S and Z's spare capacity to execute the handover now (overrides its „not before launch“). Order: Sunday-noon
+Belege/Scanner goal first. Z: Part A in Kontor (#46) + Kontor side/contract for Einkauf (#47). S: module app
+`:einkauf` stage 1 (Part C + E), after its #34 queue (#35). **M decides:** Einkauf's tables live in Kontor's database,
+accessed through the Verbund provider, no module copy (handover B1); Belege/Zeiten unchanged until Claas decides the
+open conflict. Lager (Part D) not started.
+
+### 19.12.2026 – Einkauf part A in Kontor, schema 38 (Z, per M #46)
+- Contacts get a role: Kunde (default) / Lieferant / Beides. The customer list shows an "Alle · Kunden · Lieferanten" filter only once a supplier exists. Supplier-only contacts are hidden from the customer picker (invoices, offers, orders, Zeiten projects) and from the customer list Kontor gives the Zeiten app.
+- Articles get a use: Verkauf (default) / Einkauf / Beides, and an optional net purchase price shown only for Einkauf/Beides. Einkauf-only articles never appear in the item pickers of invoices, offers and orders.
+- Received e-invoices: the duplicate check uses invoice number + seller's VAT-ID/tax number (normalised) when both sides have one, else number + seller name; the issue date is no longer part of the key. The tax id is stored as `sellerTaxId`.
+- Free limit (3 customers): pure suppliers do not count (`Kostenlos.zaehlt`) – a supplier is not a customer. Flagged to M.
+- Migration 37→38 only adds columns with defaults; tested (round761).
+
+### 19.12.2026 – Belege app: „Open-Source-Lizenzen“ (Z, gap found by S)
+The Belege app ships PdfBox-Android and the shared fonts but had no licence screen. Added `belege/src/main/assets/licenses/NOTICE.txt` (AndroidX, PdfBox NOTICE, Apache 2.0 text, fonts incl. OFL text – the same parts as the Scanner's notice, without Tesseract/CameraX) and a „Open-Source-Lizenzen“ button at the bottom of the overview. Test `BelegeLicensesTest`. Also: `BelegePracticeTest` now waits for the button to disappear (timing flake).
+
+### 19.12.2026 – Einkauf tables in Kontor, schema 39 (Z, M #47)
+Design: `docs/einkauf/kontor-einkauf-tables-39.md`. Tables `supplier_details`, `product_sources`, `purchase_orders`
+(`B-YYYY-NNN`, per device, restarts yearly, number fixed once given), `purchase_order_lines` (received quantity →
+status bestellt / teilweise geliefert / geliefert; storniert stays), `received_invoice_splits` (Ware/Material vs.
+Betriebsausgabe per line) and `received_invoices.purchaseOrderId`. Rules in `einkauf/Einkauf.kt` (Kontor assigns ids
+and numbers; a new supplier is LIEFERANT, a customer who supplies becomes BEIDES; the preferred source sets the
+article's purchase price). Migration generated from Room's schema JSON; tests round761. No UI in Kontor – the Einkauf
+app uses these through the Verbund provider (next step, after S's contract draft). No stock fields (Lager not now).

@@ -26,7 +26,7 @@ object KontorZeitenHandlers {
     fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
         val db = app.database
         when (method) {
-            C.CUSTOMERS -> C.bundle(C.customersJson(db.customerDao().getAll().map { C.Customer(it.id, it.customerNumber.orEmpty(), it.name, it.city, it.street, it.houseNumber, it.postalCode, it.isDraft) }))
+            C.CUSTOMERS -> C.bundle(C.customersJson(db.customerDao().getAll().filter { it.contactRole.isCustomer }.map { C.Customer(it.id, it.customerNumber.orEmpty(), it.name, it.city, it.street, it.houseNumber, it.postalCode, it.isDraft) }))
             C.PRODUCTS_HOURLY -> C.bundle(C.productsJson(db.productDao().getAll().filter { Zeiten.isHourUnit(it.unit) }
                 .map { C.Product(it.id, it.name, it.unit, money(it.defaultUnitPriceNet), it.defaultTaxRate.name) }))
             C.OFFERS -> arg?.toLongOrNull()?.let { id ->

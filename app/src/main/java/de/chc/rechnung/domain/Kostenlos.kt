@@ -21,7 +21,10 @@ object Kostenlos {
     val aktiv: Boolean get() = Abo.stand != Entitlement.Stand.AKTIV
 
     suspend fun kunden(app: RechnungApp): Int =
-        app.database.customerDao().getAll().count { !PracticeData.isTestCustomer(it.name) }
+        app.database.customerDao().getAll().count { zaehlt(it) }
+
+    /** Practice data (TEST…) and pure suppliers (Einkauf A1) do not count towards the free limit. */
+    fun zaehlt(c: de.chc.rechnung.data.Customer): Boolean = c.contactRole.isCustomer && !PracticeData.isTestCustomer(c.name)
 
     suspend fun rechnungen(app: RechnungApp, customerId: Long): Int =
         app.database.invoiceDao().observeAll().first().count {

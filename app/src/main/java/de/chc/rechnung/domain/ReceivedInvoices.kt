@@ -24,6 +24,23 @@ object ReceivedInvoices {
         data class NotAnEInvoice(val reason: String) : AddResult
     }
 
+    /**
+     * 761 (A5): the seller's VAT-ID, else the tax number, without spaces/dots/slashes and in capitals – so
+     * "DE 123 456 789" and "de123456789" are the same seller. "" when the invoice names neither.
+     */
+    fun taxKey(vatId: String, taxNumber: String): String =
+        (vatId.ifBlank { taxNumber }).uppercase().filter { it.isLetterOrDigit() }
+
+    /**
+     * 761 (A5): the same received invoice = same invoice number from the same seller. The seller is recognised by
+     * VAT-ID / tax number when both invoices carry one, else by name (as before; older rows have no tax id stored).
+     */
+    fun sameInvoice(existing: ReceivedInvoice, sellerName: String, taxKey: String, number: String): Boolean {
+        if (existing.number.trim() != number.trim()) return false
+        return if (existing.sellerTaxId.isNotBlank() && taxKey.isNotBlank()) existing.sellerTaxId == taxKey
+        else existing.sellerName.trim().equals(sellerName.trim(), ignoreCase = true)
+    }
+
     fun dir(app: RechnungApp): File = File(app.filesDir, DIR).apply { mkdirs() }
     fun file(app: RechnungApp, r: ReceivedInvoice): File = File(dir(app), r.storedName)
 
@@ -34,7 +51,8 @@ object ReceivedInvoices {
             return AddResult.NotAnEInvoice("Die Datei konnte nicht gelesen werden.")
         }
         val dao = app.database.receivedInvoiceDao()
-        dao.getAll().firstOrNull { it.number == inv.number && it.sellerName == inv.seller.name && it.issueDate == inv.issueDate }
+        val taxKey = taxKey(inv.seller.vatId, inv.seller.taxNumber)
+        dao.getAll().firstOrNull { sameInvoice(it, inv.seller.name, taxKey, inv.number) }
             ?.let { return AddResult.Duplicate(it.id) }
         val ext = if (inv.sourceKind.startsWith("PDF")) "pdf" else "xml"
         val stored = "${now}_" + safe(inv.number.ifBlank { "rechnung" }) + ".$ext"
@@ -43,7 +61,7 @@ object ReceivedInvoices {
             storedName = stored, originalName = originalName.ifBlank { stored }, receivedAt = now,
             sellerName = inv.seller.name, number = inv.number, issueDate = inv.issueDate, dueDate = inv.dueDate,
             grandTotal = (inv.duePayable ?: inv.grandTotal)?.toDouble(), currency = inv.currency, syntax = inv.syntax,
-            sourceKind = if (ext == "pdf") "PDF" else "XML", isCreditNote = inv.isCreditNote
+            sourceKind = if (ext == "pdf") "PDF" else "XML", isCreditNote = inv.isCreditNote, sellerTaxId = taxKey
         )
         val id = dao.upsert(row)
         ExportLog.record(app, "E-Rechnung empfangen", "${inv.seller.name}, Nr. ${inv.number}, Datei ${originalName.ifBlank { stored }}", bytes)
