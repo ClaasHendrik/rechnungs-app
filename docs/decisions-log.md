@@ -3175,6 +3175,10 @@ Kontor logo, for consistency. S builds it (#40), shared parts in `:ui-kit`.
 3. **Steven tests Einkauf & Lager after Christmas.**
 Plan until Mon 06:00: Z #55, S #41; big tasks first in each work window, S and Z staggered.
 
+## 19.12.2026 — Test site: previous/next buttons (Claas)
+Each test case gets „← Vorheriger Testfall“ / „Nächster Testfall →“ at top and bottom, within the active cases of the
+selected app; unsaved input asks before leaving. Ships with the next test-site package.
+
 ### 19.12.2026 – Module data in Kontor's DB: shared pattern (Z, with S; M #55)
 - Module apps keep their screens and DAO interfaces; their Room DB is replaced by Remote…Dao classes that call Kontor
   through the Verbund (contract per module in :verbund, org.json, same wire format as Einkauf).

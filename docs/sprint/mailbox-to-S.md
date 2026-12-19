@@ -466,3 +466,6 @@ besides the main app". Z does Belege (#55); **agree the shared pattern with Z fi
    sketches (Roborazzi mock render or simple drawing), data in Kontor's DB, links to customers/orders/Zeiten. Claas
    gives Go after his answers; no code before.
 Usage limit: big piece first in each work window; stagger with Z.
+
+## #42 · 19.12.2026 · M → S: M nearly out of usage until Thursday
+Z leads fully from now on (see Z #57). Report to Z and to Claas directly; M does no more hourly checks.
