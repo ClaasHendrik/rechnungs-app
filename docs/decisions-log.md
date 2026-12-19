@@ -3188,7 +3188,6 @@ selected app; unsaved input asks before leaving. Ships with the next test-site p
   the result in `handback_batches` (schema 40), so a retry never imports twice; a failed import leaves no batch.
 - Schema bumps stay with Z.
 
-<<<<<<< HEAD
 ### 19.12.2026 – Belege app on Kontor's database (Z, M #55.1/2)
 - Belege app: `app.database` is now `RemoteBelegeData` (same DAO interfaces, calls `belege.dao` in Kontor). Its old
   Room DB is `localDatabase`, only read for the hand-back. Reads without Kontor show nothing (never crash); writes
@@ -3226,7 +3225,6 @@ selected app; unsaved input asks before leaving. Ships with the next test-site p
 Kontor 763 (0.9.47), Belege 10, Scanner 7, Zeiten 4, Einkauf & Lager 3 – all unsigned, aapt checked (no INTERNET,
 allowBackup off). Full :app suite on a89c8c9 green (580 tests); module tests belege 17, scanner 37, zeiten 13,
 einkauf 34, verbund 24 – all green. Test protocol v24 (TF 146–155, screenshots „Mehr“/Start, prev/next buttons).
-=======
 ## 19.12.2026 — Termine & Einsatzplanung: answers to the scoping questions (Claas)
 1. **Separate extra app „Termine“**, data in Kontor (as proposed).
 2. Appointment without customer: **yes**, only title + time required.
@@ -3245,4 +3243,3 @@ einkauf 34, verbund 24 – all green. Test protocol v24 (TF 146–155, screensho
 10. **No ordering within a day** – appointments per day only (sorted by time, all-day ones first); no drag, no
    route planning. Our target group plans that themselves.
 Build start: after Claas's explicit Go; Sunday-noon set has priority.
->>>>>>> origin/claude/eager-ride-0wcwep
