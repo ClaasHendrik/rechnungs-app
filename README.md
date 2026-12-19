@@ -7,6 +7,18 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.47 (20.12.2026, Build 763) — Alle Daten in Kontor, Startseite, Zusatz-Apps besser verbunden
+
+- **Alle Daten in Kontor (Claas 19.12.):** Belege & Ausgaben und Zeiten & Projekte speichern jetzt direkt in Kontors
+  Datenbank (wie Einkauf & Lager). Eine Datensicherung, ein Steuerberater-Export. Hatte eine App eigene Daten, bietet
+  sie einmal „Daten an Kontor zurückgeben“ an (wird geprüft; doppelt übernehmen geht nicht). TF 146, 147, 149, 150.
+- **Startseite:** „Neue Rechnung“ über die ganze Breite, darunter vier gleiche Knöpfe (Zahlung erfassen, Neues Angebot,
+  Neuer Auftrag, Neuer Kunde). TF 148.
+- **Zusatz-Apps (Storyboard 1–5):** „Beleg erfassen“/„Zeit erfassen“ öffnen die installierte App (Einstellung „in der
+  App öffnen / in Kontor bleiben“); „Zurück“ führt dorthin, woher man kam; ein gemeinsamer „ohne Kontor“-Hinweis;
+  installierte Zusatz-Apps direkt unter „Mehr“; Einkauf: „In Kontor öffnen“ für Lieferantenrechnungen. TF 151–155.
+- **Lager:** Wareneingang in Packungen bucht jetzt die richtige Menge (4 Kanister à 5 l = 20 l).
+
 ## Neu in 0.9.46 (19.12.2026, Build 762) — Untere Leiste: „Mehr“ statt „Betrieb“
 
 - **„Mehr“:** Der fünfte Punkt der unteren Leiste heißt jetzt „Mehr“ (Symbol: drei Punkte) statt „Betrieb“; die Seite
