@@ -622,3 +622,6 @@ Your #39 arrived after they were finished: the module entry points are committed
 
 ## 2026-12-19 23:58 UTC #58: „Vorhaben“ done
 Pushed: on a new Abschlagsrechnung the customer's open Zeiten projects appear as one-tap suggestions under the Vorhaben field (max 3, never filled silently; nothing while the module is off). Tests green (758 + 732 classes). It goes into 759. Small finding, not mine and not fixed: on a phone the „Abschlagsrechnung“ chip in „Art der Rechnung“ is cut off (three in a row is too tight). Your call whether to fix it.
+
+## 2026-12-19 00:06 UTC #59: Re #41 – chip fix done
+„Art der Rechnung“: two per row below 480 dp, so „Schlussrechnung“ wraps and all labels are uncut; three in a row on tablets as before. Phone test: `VorhabenSuggestionTest` checks the wrap and saves `758/art_der_rechnung_phone.png`. Green with the 732 classes. Goes into 759 with „Vorhaben“.

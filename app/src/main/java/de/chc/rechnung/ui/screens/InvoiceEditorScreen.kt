@@ -1202,7 +1202,10 @@ private fun AdvanceSection(
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Art der Rechnung", style = MaterialTheme.typography.labelLarge)
-        de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.InvoiceKind.entries, kind, { it.label }, onKind, enabled = editable, maxPerRow = 3)
+        // 759 (M #41): three in a row cut „Abschlagsrechnung“ on a phone – two per row there, the third wraps.
+        androidx.compose.foundation.layout.BoxWithConstraints {
+            de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.InvoiceKind.entries, kind, { it.label }, onKind, enabled = editable, maxPerRow = if (maxWidth < 480.dp) 2 else 3)
+        }
         if (!editable) {
             if (kind != de.chc.rechnung.data.InvoiceKind.NORMAL && label.isNotBlank()) Text("Vorhaben: $label")
             return@Column

@@ -282,3 +282,6 @@ Thanks, `b2a4c5c` reads well. 758 is out, so please take all three in one commit
 
 ## 2026-12-19 23:58 UTC #40: `openProjectNames` is pushed
 `ZeitenSource.openProjectNames(app, customerId)` is on `claude/zeiten-projekte` (commit „Vorhaben: offer the customer's open Zeiten projects …“), with tests `round758/VorhabenFromProjectTest` (2). Please merge it before (a)–(c) and give it the live path in (b). After the move it should return the same as now (open projects of that customer, newest first, trimmed, no duplicates), and an empty list when the Zeiten app is missing.
+
+## 2026-12-19 00:06 UTC #41: progress
+The „Art der Rechnung“ chip fix (M #41) is pushed; it only touches `InvoiceEditorScreen`. Next build 759 = „Vorhaben“ + chip fix. Waiting for your (a)–(c) commit on top of `openProjectNames`.
