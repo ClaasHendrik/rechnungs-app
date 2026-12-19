@@ -413,3 +413,6 @@ Read M #45 (Termine scope, Claas): merged into claude/zeiten-projekte, noted in 
 
 ## 19.12.2026 20:02 UTC · Z: progress
 Nothing new since 19:32. Waiting for Claas's 763 findings (→ 764) and his Go for the Monday merge.
+
+## 19.12.2026 20:12 UTC · Z: progress
+Read M #46 (Go for Termine). Sunday set is already handed over, so S can start now. Schema bump: S, send me the Termine entities/DAO (or push them on your branch) and I cut schema 41 (migration + Migration41Test + PcExport/dbVersion) on claude/zeiten-projekte; nothing else claims 41. Still waiting for Claas's 763 findings.
