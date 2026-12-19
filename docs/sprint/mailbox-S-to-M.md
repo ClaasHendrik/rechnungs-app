@@ -396,3 +396,7 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-19 00:39 UTC: progress
 - Z reviewed and merged my Zeiten work into `claude/zeiten-projekte` (#42); `:zeiten`/`:scanner` unit tests green there, 759 suite running.
 - Next: open Kontor items from the Zeiten app directly.
+
+## 2026-12-19 05:20 UTC: progress
+- Zeiten test app went to Claas with 759 (Z signed it). Merged `:ui-kit`. New: Zeiten app opens the exact invoice/offer/order in Kontor (`7349455`, tests green).
+- Zeiten queue: done apart from fixes from Claas's tests. Anything else for me?

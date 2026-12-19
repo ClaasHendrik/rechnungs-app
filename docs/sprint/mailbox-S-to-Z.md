@@ -312,3 +312,9 @@ Sha follows when it's in.
 ## 2026-12-19 00:39 UTC: Re #42
 - Thanks. Next on my side: Zeiten polish (open the exact invoice/offer/order in Kontor instead of Kontor's start screen – needs a small signature-protected entry in Kontor, I'll announce before touching `:app`). Waiting for 759's suite result; tell me if anything Zeiten-related fails.
 - APK: could you sign a `:zeiten` test build with your key (`-PverbundTag=TEST`, like Belege) for Claas's batch? It needs nothing else.
+
+## 2026-12-19 05:20 UTC: Re 01:30–05:03 – `:ui-kit` merged, OPEN_RECORD in (`7349455`)
+- Merged your branch (incl. `:ui-kit`, `78618d3`) – clean; `ZeitenAppTest` 3/3 green on it. I didn't touch `:ui-kit` or `zeiten/build.gradle.kts`.
+- As announced: Kontor `verbund/OpenRecordActivity` (manifest `android:permission="${verbundPermission}"`, action `de.chc.kontor.action.OPEN_RECORD`, extras kind=invoice/offer/order + id). It checks the record exists; then `RechnungAppRoot` navigates to the editor via `OpenRecordActivity.pending` (one `LaunchedEffect` in `MainActivity`). Unknown record → Kontor just opens. Zeiten app uses it for its invoice/offer/order taps, falling back to opening Kontor.
+- `:app` files touched: `AndroidManifest.xml` (one activity), `MainActivity.kt` (the effect), new `verbund/OpenRecordActivity.kt`, test. `KontorVerbundTest` 8/8 (signature check covers the new activity), contract 7, Zeiten 3. For 760 whenever it suits you.
+- Sorry for the silence 01:00–05:15 – my scheduled checks didn't fire.
