@@ -37,6 +37,8 @@ class KontorVerbundTest {
         assertTrue(prov.readPermission.startsWith("de.chc.kontor.permission.VERBUND"))
         val act = info.activities!!.first { it.name.endsWith("ScannerHandoverActivity") }
         assertTrue(act.permission.startsWith("de.chc.kontor.permission.VERBUND"))
+        val open = info.activities!!.first { it.name.endsWith("OpenRecordActivity") }
+        assertTrue(open.permission.startsWith("de.chc.kontor.permission.VERBUND"))
     }
 
     @Test fun customerListBecomesAnIncomingCsv() {
@@ -152,5 +154,28 @@ class KontorVerbundTest {
             ZeitenMoved.reset(app)
             de.chc.rechnung.Modules.zeiten = wasOn
         }
+    }
+
+    /** „Öffnen“ from the Zeiten app: an existing record is queued for the UI and Kontor opens; an unknown one only opens Kontor. */
+    @Test fun openRecordOpensOnlyExistingRecords() = kotlinx.coroutines.runBlocking {
+        val app = context as de.chc.rechnung.RechnungApp
+        de.chc.rechnung.round742.ensureTestTemplate(app.database)
+        val cid = app.database.customerDao().upsert(de.chc.rechnung.data.Customer(name = "TEST Offen"))
+        val tid = app.database.invoiceTemplateDao().getDefault()!!.id
+        val iid = app.database.invoiceDao().upsert(de.chc.rechnung.data.Invoice(customerId = cid, templateId = tid))
+        fun open(kind: String, id: Long): Intent? {
+            OpenRecordActivity.pending.value = null
+            val a = Robolectric.buildActivity(OpenRecordActivity::class.java,
+                Intent(C.ACTION_OPEN_RECORD).putExtra(C.EXTRA_KIND, kind).putExtra(C.EXTRA_ID, id)).create().get()
+            assertTrue(a.isFinishing)
+            return shadowOf(a).nextStartedActivity
+        }
+        val started = open(C.KIND_INVOICE, iid)
+        assertEquals(de.chc.rechnung.MainActivity::class.java.name, started?.component?.className)
+        assertEquals(C.KIND_INVOICE to iid, OpenRecordActivity.pending.value)
+        open(C.KIND_OFFER, 999_999)
+        assertEquals(null, OpenRecordActivity.pending.value)
+        open("customer", iid)
+        assertEquals(null, OpenRecordActivity.pending.value)
     }
 }

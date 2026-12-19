@@ -131,6 +131,17 @@ internal fun RechnungAppRoot() {
     var pendingIncoming by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<IncomingFiles.Pending?>(null) }
     var eingangDatei by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<de.chc.rechnung.eingang.Eingang.Datei?>(null) }
     val incomingScope = androidx.compose.runtime.rememberCoroutineScope()
+    // A sibling app (Zeiten) asked to open one record (S, verbund/OpenRecordActivity; checked there).
+    val openRecord by de.chc.rechnung.verbund.OpenRecordActivity.pending.collectAsState()
+    LaunchedEffect(openRecord) {
+        val (kind, id) = openRecord ?: return@LaunchedEffect
+        de.chc.rechnung.verbund.OpenRecordActivity.pending.value = null
+        navController.navigate(when (kind) {
+            de.chc.verbund.KontorZeitenContract.KIND_OFFER -> Screen.OfferEditor.withId(id)
+            de.chc.verbund.KontorZeitenContract.KIND_ORDER -> Screen.OrderEditor.withId(id)
+            else -> Screen.InvoiceEditor.withId(id)
+        })
+    }
     LaunchedEffect(incoming) {
         val uri = incoming ?: return@LaunchedEffect
         IncomingFiles.uri.value = null

@@ -13,6 +13,17 @@ import org.json.JSONObject
 object KontorZeitenContract {
     const val KEY_JSON = "json"
 
+    /**
+     * Added 19.12. (Z OK 01:30): open one record in Kontor from a sibling app. An activity intent to Kontor's package,
+     * protected by the Verbund permission like the provider; Kontor checks the record exists, else it just opens.
+     */
+    const val ACTION_OPEN_RECORD = "de.chc.kontor.action.OPEN_RECORD"
+    const val EXTRA_KIND = "kind"
+    const val EXTRA_ID = "id"
+    const val KIND_INVOICE = "invoice"
+    const val KIND_OFFER = "offer"
+    const val KIND_ORDER = "order"
+
     // ---- Kontor answers (Kontor's provider) ------------------------------------------------------------------
     /** All customers: [Customer] list. */
     const val CUSTOMERS = "kontor.customers"
