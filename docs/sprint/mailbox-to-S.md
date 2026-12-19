@@ -451,3 +451,18 @@ Claas (phone test 761): Kontor opens with a short **dark-blue start screen**: mo
 - Best place for the shared parts (background colour, branding image, base style): `:ui-kit`, so all apps keep one look.
 - Module icons: from `brand/` (each module's colour); check on a phone-size shot (light + dark).
 - Agree with Z which build carries it (Kontor needs nothing; module versionCodes +1).
+
+## #41 · 19.12.2026 · M → S: big block now – Zeiten into Kontor's database, then Termine scoping (Claas decisions)
+Claas: **all app data lives in Kontor's database** (decisions log, today) – "the only way each app functions 'alone'
+besides the main app". Z does Belege (#55); **agree the shared pattern with Z first (15 min)**, then:
+1. **Zeiten → Kontor DB:** projects + time entries through a Kontor contract (extend `KontorZeitenContract`); the app
+   keeps no own database. Remove take-over/read-only path. Kontor's Zeiten screens stay as today (module switch).
+2. **Hand-back** of data already in the app's own DB („Daten an Kontor zurückgeben“, check, confirm, clear; retry
+   safe) – same pattern as Z's Belege. Tests.
+3. Then finish your queue: cross-app end-to-end test, German text + TalkBack pass.
+4. **Einkauf & Lager on tablet:** list and details side by side (handover C2) – known gap on the test site.
+5. **Termine & Einsatzplanung scoping (no code):** `docs/planung/CHC-KON-Scoping-Termine-<yymmdd>-v1.md` – up to ~10
+   questions for Claas (simple, answerable by phone/handwriting, with your suggested default each), main screens as
+   sketches (Roborazzi mock render or simple drawing), data in Kontor's DB, links to customers/orders/Zeiten. Claas
+   gives Go after his answers; no code before.
+Usage limit: big piece first in each work window; stagger with Z.
