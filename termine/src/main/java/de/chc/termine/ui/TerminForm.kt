@@ -1,0 +1,205 @@
+package de.chc.termine.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.ui.components.DatePickerField
+import de.chc.rechnung.ui.components.FilterChip
+import de.chc.rechnung.ui.components.RadioButton
+import de.chc.rechnung.ui.components.Switch
+import de.chc.rechnung.ui.components.TextButton
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import de.chc.verbund.KontorTermineContract as C
+
+/**
+ * New or changed appointment. Only a title and a date are needed (Claas Q2: also without a customer); everything else
+ * is optional. Times are typed („8“, „8:30“); empty start = ganztägig.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Long) -> Unit) {
+    val app = termineApp()
+    val scope = rememberCoroutineScope()
+    var base by remember { mutableStateOf<C.Termin?>(null) }
+    var title by remember { mutableStateOf("") }
+    var kind by remember { mutableStateOf("EINSATZ") }
+    var date by remember { mutableStateOf(day) }
+    var severalDays by remember { mutableStateOf(false) }
+    var endDate by remember { mutableStateOf(day) }
+    var start by remember { mutableStateOf("") }
+    var end by remember { mutableStateOf("") }
+    var customers by remember { mutableStateOf<List<C.Kunde>>(emptyList()) }
+    var customerId by remember { mutableStateOf<Long?>(null) }
+    var customerQuery by remember { mutableStateOf("") }
+    var links by remember { mutableStateOf(C.Links()) }
+    /** "O:<id>" order, "A:<id>" offer, "P:<id>" project, null = none. */
+    var link by remember { mutableStateOf<String?>(null) }
+    var addressMode by remember { mutableStateOf("CUSTOMER") }
+    var street by remember { mutableStateOf("") }
+    var houseNumber by remember { mutableStateOf("") }
+    var postalCode by remember { mutableStateOf("") }
+    var city by remember { mutableStateOf("") }
+    var known by remember { mutableStateOf<List<String>>(emptyList()) }
+    var workers by remember { mutableStateOf<List<String>>(emptyList()) }
+    var newWorker by remember { mutableStateOf("") }
+    var repeat by remember { mutableStateOf<String?>(null) }
+    var hasUntil by remember { mutableStateOf(false) }
+    var until by remember { mutableStateOf(day.plusMonths(3)) }
+    var notes by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+
+    LaunchedEffect(id) {
+        customers = app.source.customers().orEmpty()
+        known = app.source.workers().orEmpty()
+        if (id != 0L) app.source.get(id)?.let { t ->
+            base = t; title = t.title; kind = t.kind; date = t.day; severalDays = t.endDate != null; endDate = t.lastDay ?: t.day
+            start = t.startMinute?.let(C::clock).orEmpty(); end = t.endMinute?.let(C::clock).orEmpty()
+            customerId = t.customerId; customerQuery = ""
+            link = t.orderId?.let { "O:$it" } ?: t.offerId?.let { "A:$it" } ?: t.projectId?.let { "P:$it" }
+            addressMode = t.addressMode; street = t.street; houseNumber = t.houseNumber; postalCode = t.postalCode; city = t.city
+            workers = t.workers; repeat = t.repeatRule; hasUntil = t.repeatUntil != null; until = t.until ?: until; notes = t.notes
+        }
+    }
+    LaunchedEffect(customerId) { links = customerId?.let { app.source.links(it) } ?: C.Links() }
+
+    val startMin = start.takeIf { it.isNotBlank() }?.let(C::parseClock)
+    val endMin = end.takeIf { it.isNotBlank() }?.let(C::parseClock)
+    val timeError = when {
+        start.isNotBlank() && startMin == null -> "Bitte die Uhrzeit wie „8:30“ eingeben."
+        end.isNotBlank() && endMin == null -> "Bitte die Uhrzeit wie „12:00“ eingeben."
+        end.isNotBlank() && start.isBlank() -> "Bitte auch den Beginn eintragen."
+        !severalDays && startMin != null && endMin != null && endMin <= startMin -> "Das Ende liegt vor dem Beginn."
+        severalDays && endDate.isBefore(date) -> "Der letzte Tag liegt vor dem ersten."
+        else -> null
+    }
+
+    FormScreen(
+        title = if (id == 0L) "Neuer Termin" else "Termin ändern", onBack = onBack,
+        saveEnabled = title.isNotBlank() && timeError == null && !saving, error = timeError ?: error,
+        onSave = {
+            val (o, a, p) = Triple(link?.takeIf { it.startsWith("O:") }, link?.takeIf { it.startsWith("A:") }, link?.takeIf { it.startsWith("P:") })
+            val t = (base ?: C.Termin(title = title, date = date.toString())).copy(
+                title = title.trim(), kind = kind, date = date.toString(), endDate = if (severalDays && endDate.isAfter(date)) endDate.toString() else null,
+                startMinute = startMin, endMinute = if (startMin == null) null else endMin,
+                customerId = customerId, orderId = o?.drop(2)?.toLong(), offerId = a?.drop(2)?.toLong(), projectId = p?.drop(2)?.toLong(),
+                addressMode = if (customerId == null && addressMode == "CUSTOMER") "OTHER" else addressMode,
+                street = street.trim(), houseNumber = houseNumber.trim(), postalCode = postalCode.trim(), city = city.trim(),
+                workers = workers, repeatRule = repeat, repeatUntil = if (repeat != null && hasUntil) until.toString() else null, notes = notes.trim(),
+            )
+            saving = true
+            scope.launch {
+                val r = app.source.save(t)
+                saving = false
+                if (r.ok) onSaved(r.value!!.id) else error = r.error
+            }
+        },
+    ) {
+        Field("Titel", title) { title = it }
+        Section("Art")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            C.KINDS.forEach { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(C.kindLabel(k)) }) }
+        }
+
+        Section("Wann")
+        DatePickerField("Datum", date, enabled = true, modifier = Modifier.fillMaxWidth()) { date = it; if (endDate.isBefore(it)) endDate = it }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Field("Beginn", start, Modifier.weight(1f), supporting = "leer = ganztägig") { start = it }
+            Field("Ende", end, Modifier.weight(1f), supporting = "optional") { end = it }
+        }
+        SwitchRow("Über mehrere Tage", severalDays) { severalDays = it }
+        if (severalDays) DatePickerField("Letzter Tag", endDate, enabled = true, modifier = Modifier.fillMaxWidth()) { endDate = it }
+        Text("Wiederholung", style = MaterialTheme.typography.labelLarge)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(null, "WEEKLY", "BIWEEKLY", "MONTHLY").forEach { r ->
+                FilterChip(selected = repeat == r, onClick = { repeat = r }, label = { Text(C.repeatLabel(r)) })
+            }
+        }
+        if (repeat != null) {
+            SwitchRow("Endet an einem Datum", hasUntil) { hasUntil = it }
+            if (hasUntil) DatePickerField("Letzter Termin spätestens", until, enabled = true, modifier = Modifier.fillMaxWidth()) { until = it }
+        }
+
+        Section("Kunde (optional)")
+        val chosen = customers.firstOrNull { it.id == customerId }
+        if (chosen != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(chosen.name + chosen.address.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                TextButton(onClick = { customerId = null; link = null }) { Text("Entfernen") }
+            }
+        } else {
+            Field("Kunde suchen", customerQuery) { customerQuery = it }
+            if (customerQuery.isNotBlank()) customers.filter { it.name.contains(customerQuery, true) || it.number.contains(customerQuery, true) }.take(6).forEach { k ->
+                Text(k.name + k.address.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
+                    Modifier.fillMaxWidth().clickable { customerId = k.id; customerQuery = "" }.padding(vertical = 10.dp), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        val options = links.orders.map { "O:${it.id}" to "Auftrag ${it.label}" } + links.offers.map { "A:${it.id}" to "Angebot ${it.label}" } +
+            links.projects.map { "P:${it.id}" to "Projekt ${it.label}" }
+        if (options.isNotEmpty()) {
+            Text("Gehört zu", style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = link == null, onClick = { link = null }, label = { Text("nichts") })
+                options.forEach { (k, label) -> FilterChip(selected = link == k, onClick = { link = k }, label = { Text(label) }) }
+            }
+        }
+
+        Section("Ort")
+        listOfNotNull("CUSTOMER".takeIf { customerId != null }?.let { it to "beim Kunden" }, "OTHER" to "anderer Ort", "OWN" to "im Betrieb").forEach { (m, label) ->
+            Row(Modifier.fillMaxWidth().clickable { addressMode = m }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = addressMode == m || (m == "OTHER" && addressMode == "CUSTOMER" && customerId == null), onClick = { addressMode = m })
+                Text(label)
+            }
+        }
+        if (addressMode == "OTHER" || (addressMode == "CUSTOMER" && customerId == null)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Field("Straße", street, Modifier.weight(3f)) { street = it }
+                Field("Nr.", houseNumber, Modifier.weight(1f)) { houseNumber = it }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Field("PLZ", postalCode, Modifier.weight(1f)) { postalCode = it }
+                Field("Ort", city, Modifier.weight(2f)) { city = it }
+            }
+        }
+
+        Section("Mitarbeiter (optional)")
+        val names = (known + workers).distinct().sortedBy { it.lowercase() }
+        if (names.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            names.forEach { n -> FilterChip(selected = n in workers, onClick = { workers = if (n in workers) workers - n else workers + n }, label = { Text(n) }) }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Field("Name hinzufügen", newWorker, Modifier.weight(1f)) { newWorker = it }
+            TextButton(onClick = { newWorker.trim().takeIf { it.isNotEmpty() }?.let { if (it !in workers) workers = workers + it }; newWorker = "" },
+                enabled = newWorker.isNotBlank()) { Text("Hinzufügen") }
+        }
+
+        Field("Notizen", notes, singleLine = false) { notes = it }
+    }
+}
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}

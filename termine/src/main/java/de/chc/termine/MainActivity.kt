@@ -1,0 +1,148 @@
+package de.chc.termine
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.ui.components.KontorAbsence
+import de.chc.rechnung.ui.components.KontorNoticeCard
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.rechnung.ui.theme.installKontorSplash
+import de.chc.termine.ui.TerminEditScreen
+import de.chc.termine.ui.TerminScreen
+import de.chc.termine.ui.VIEW_STAFF
+import de.chc.termine.ui.VIEW_WEEK
+import de.chc.termine.ui.WeekScreen
+import de.chc.verbund.Verbund
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
+        super.onCreate(savedInstanceState)
+        setContent { RechnungTheme { TermineRoot(onExit = { finish() }) } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val app = application as TermineApp
+        Thread { runCatching { app.refreshLook() } }.start()
+    }
+}
+
+/** Pages on a small back stack: "home", "termin:<id>:<epochDay>", "edit:<id>:<epochDay>" (id 0 = new), "licenses". */
+@Composable
+fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now()) {
+    val context = LocalContext.current
+    val app = context.applicationContext as TermineApp
+    var stack by rememberSaveable { mutableStateOf(listOf("home")) }
+    var reload by remember { mutableIntStateOf(0) }
+    var kontor by remember { mutableStateOf<KontorState?>(null) }
+    LaunchedEffect(reload) { kontor = withContext(Dispatchers.IO) { app.kontor(context) } }
+    val wide = LocalConfiguration.current.screenWidthDp >= 840
+    var view by remember { mutableStateOf(app.view ?: if (wide) VIEW_STAFF else VIEW_WEEK) }
+    val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onExit() }
+    /** From the week: on a tablet the page replaces the right side instead of stacking. */
+    val open: (String) -> Unit = { p -> stack = if (wide) listOf("home", p) else stack + p }
+    BackHandler { pop() }
+
+    val home: @Composable () -> Unit = {
+        Scaffold(topBar = { TopAppBar(title = { Text("Termine") }) }) { pad ->
+            Column(Modifier.padding(pad).fillMaxSize()) {
+                kontor?.takeIf { it != KontorState.CONNECTED }?.let { s ->
+                    KontorNoticeCard(
+                        appName = "Termine",
+                        absence = if (s == KontorState.MISSING) KontorAbsence.MISSING else KontorAbsence.NOT_ANSWERING,
+                        onInstall = { Verbund.openKontorStorePage(context) },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+                Box(Modifier.weight(1f)) {
+                    WeekScreen(reload, today, wide, view, onView = { view = it; app.view = it },
+                        onOpen = { id, day -> open("termin:$id:${day.toEpochDay()}") },
+                        onNew = { day -> open("edit:0:${day.toEpochDay()}") })
+                }
+                TextButton(onClick = { open("licenses") }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text("Open-Source-Lizenzen", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+    val page: @Composable (String) -> Unit = { pg ->
+        val p = pg.split(":")
+        when (p[0]) {
+            "termin" -> TerminScreen(id = p[1].toLong(), day = LocalDate.ofEpochDay(p[2].toLong()), reload = reload, onBack = pop,
+                onEdit = { stack = stack + "edit:${p[1]}:${p[2]}" }, onChanged = { reload++ },
+                onDeleted = { reload++; pop() })
+            "edit" -> TerminEditScreen(id = p[1].toLong(), day = LocalDate.ofEpochDay(p[2].toLong()), onBack = pop, onSaved = { id ->
+                reload++
+                // A new appointment opens on its own page; a changed one goes back to it.
+                stack = stack.dropLast(1).let { st -> if (p[1] == "0") st + "termin:$id:${p[2]}" else st }
+            })
+            "licenses" -> LicensesScreen(onBack = pop)
+            else -> stack = listOf("home")
+        }
+    }
+    val top = stack.last()
+    if (!wide) { if (top == "home") home() else page(top) }
+    else Row(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(0.58f).fillMaxHeight()) { home() }
+        androidx.compose.material3.VerticalDivider()
+        Box(Modifier.weight(0.42f).fillMaxHeight()) {
+            if (top == "home") Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                Text("Wählen Sie links einen Termin – er öffnet sich hier.", style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else page(top)
+        }
+    }
+}
+
+/** The licences of everything the Termine app ships (assets/licenses/NOTICE.txt). */
+@Composable
+private fun LicensesScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val text = remember { runCatching { context.assets.open("licenses/NOTICE.txt").bufferedReader().use { it.readText() } }.getOrDefault("") }
+    Scaffold(topBar = {
+        TopAppBar(title = { Text("Open-Source-Lizenzen") },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } })
+    }) { pad ->
+        SelectionContainer {
+            Text(text, style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp))
+        }
+    }
+}

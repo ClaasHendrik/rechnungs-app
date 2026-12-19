@@ -40,7 +40,8 @@ public class KontorSigner {
         "de.chc.belege", "Belege & Ausgaben",
         "de.chc.scanner", "Scanner",
         "de.chc.zeiten", "Zeiten & Projekte",
-        "de.chc.einkauf", "Einkauf & Lager");
+        "de.chc.einkauf", "Einkauf & Lager",
+        "de.chc.termine", "Termine");
     static final Preferences PREFS = Preferences.userRoot().node("de/chc/kontor-signer");
 
     /** Everything the check found out about an APK before signing. */

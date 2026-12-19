@@ -1,0 +1,52 @@
+package de.chc.termine
+
+import android.content.Context
+import de.chc.verbund.KontorClient
+import de.chc.verbund.Verbund
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import de.chc.verbund.KontorTermineContract as C
+
+/**
+ * Everything the Termine screens read and write, all of it in Kontor (M #46: no copy in the app).
+ * A read answers null when Kontor does not answer (missing, other key, too old); a write answers [C.Answer].
+ */
+interface TermineSource {
+    suspend fun week(from: LocalDate, to: LocalDate): C.Week?
+    suspend fun get(id: Long): C.Termin?
+    suspend fun customers(): List<C.Kunde>?
+    suspend fun links(customerId: Long): C.Links?
+    suspend fun workers(): List<String>?
+    suspend fun save(t: C.Termin): C.Answer<C.Termin>
+    suspend fun delete(id: Long): C.Answer<Long>
+    suspend fun skip(s: C.Skip): C.Answer<C.Termin>
+    suspend fun done(d: C.Done): C.Answer<C.Termin>
+}
+
+/** The real one: calls Kontor's Verbund provider (signature permission), off the main thread. */
+class KontorTermineSource(private val context: Context) : TermineSource {
+    private suspend fun call(method: String, arg: String? = null): String? = withContext(Dispatchers.IO) {
+        val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
+        runCatching { C.json(Verbund.call(context, pkg, method, arg)) }.getOrNull()
+    }
+
+    override suspend fun week(from: LocalDate, to: LocalDate) = call(C.LIST, C.rangeJson(C.Range(from.toString(), to.toString())))?.let(C::week)
+    override suspend fun get(id: Long) = call(C.GET, id.toString())?.let(C::termin)
+    override suspend fun customers() = call(C.CUSTOMERS)?.let(C::kunden)
+    override suspend fun links(customerId: Long) = call(C.LINKS, customerId.toString())?.let(C::links)
+    override suspend fun workers() = call(C.WORKERS)?.let(C::workers)
+    override suspend fun save(t: C.Termin) = C.answer(call(C.SAVE, C.terminJson(t)), C::termin)
+    override suspend fun delete(id: Long) = C.answer(call(C.DELETE, id.toString()), C::deleted)
+    override suspend fun skip(s: C.Skip) = C.answer(call(C.SKIP, C.skipJson(s)), C::termin)
+    override suspend fun done(d: C.Done) = C.answer(call(C.DONE, C.doneJson(d)), C::termin)
+}
+
+/** Is Kontor there for us? Drives the calm notice at the top. */
+enum class KontorState { CONNECTED, MISSING, OTHER_KEY }
+
+fun kontorState(context: Context): KontorState = when {
+    KontorClient.kontorPackage(context) != null -> KontorState.CONNECTED
+    Verbund.KONTOR_PACKAGES.any { Verbund.isInstalled(context, it) } -> KontorState.OTHER_KEY
+    else -> KontorState.MISSING
+}

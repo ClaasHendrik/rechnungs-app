@@ -24,5 +24,7 @@
         <package android:name="de.chc.zeiten.unterwegs" />
         <package android:name="de.chc.einkauf" />
         <package android:name="de.chc.einkauf.unterwegs" />
+        <package android:name="de.chc.termine" />
+        <package android:name="de.chc.termine.unterwegs" />
     </queries>
 </manifest>

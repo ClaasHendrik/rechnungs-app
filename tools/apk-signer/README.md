@@ -1,6 +1,6 @@
 # Kontor-Signierwerkzeug
 
-Signs Kontor and its extra apps (Belege, Scanner, Zeiten, Einkauf & Lager) – one key for all (Claas, 19.12.2026).
+Signs Kontor and its extra apps (Belege, Scanner, Zeiten, Einkauf & Lager, Termine) – one key for all (Claas, 19.12.2026).
 
 Small desktop tool (Java 17+, Swing) for Claas: signs the unsigned Kontor release APK with the release key,
 which stays on Claas's computer only (decision 04.12.2026, "safer option"). See the German user guide

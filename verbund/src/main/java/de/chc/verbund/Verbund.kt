@@ -27,6 +27,7 @@ object Verbund {
     val BELEGE_PACKAGES = listOf("de.chc.belege", "de.chc.belege.unterwegs")
     val ZEITEN_PACKAGES = listOf("de.chc.zeiten", "de.chc.zeiten.unterwegs")
     val EINKAUF_PACKAGES = listOf("de.chc.einkauf", "de.chc.einkauf.unterwegs")
+    val TERMINE_PACKAGES = listOf("de.chc.termine", "de.chc.termine.unterwegs")
 
     /**
      * Added 19.12. (storyboard proposal 1): Kontor's „Beleg erfassen“ / „Zeit erfassen“ open the extra app with

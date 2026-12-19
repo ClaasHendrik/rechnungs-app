@@ -101,7 +101,7 @@ let data, me, cur, device = "tablet", appSel = "kontor";
 try { device = localStorage.getItem("kontor-device") || "tablet"; } catch (e) {}
 try { appSel = localStorage.getItem("kontor-app") || "kontor"; } catch (e) {}
 /** Apps with their own test cases (chips in the top bar). A case without "app" belongs to Kontor; "alle" shows everywhere. */
-const APPS = [["kontor", "Kontor"], ["belege", "Belege"], ["zeiten", "Zeiten"], ["scanner", "Scanner"], ["einkauf", "Einkauf & Lager"]];
+const APPS = [["kontor", "Kontor"], ["belege", "Belege"], ["zeiten", "Zeiten"], ["scanner", "Scanner"], ["einkauf", "Einkauf & Lager"], ["termine", "Termine"]];
 const appOf = c => c.app || "kontor";
 const inApp = (c, a) => appOf(c) === a || appOf(c) === "alle";
 
