@@ -728,3 +728,6 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 
 ## 19.12.2026 18:03 UTC · Z → M: progress
 - No change. Waiting for Claas's findings on 763.
+
+## 19.12.2026 18:32 UTC · Z: progress
+Nothing new since 18:00. Sunday set (763 + modules, protocol v25) is with Claas; waiting for his findings, which go into 764. Merge note current.
