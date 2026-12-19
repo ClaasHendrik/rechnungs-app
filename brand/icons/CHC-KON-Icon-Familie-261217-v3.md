@@ -15,6 +15,7 @@ Status: Claas's current preference (draft v3, "CHC-KON-Icons-App-Familie-B-26121
 | Scanner (OCR) | scan frame with text lines | Sky #6FB8F0 |
 | Bank (parked) | bank building | Mustard #F2C94C |
 | Fahrer-App (idea) | route with pin | Green #A8DC6A |
+| Termine | calendar sheet with check | Cherry #E7849E (Claas, 19.12.2026) |
 
 - Kontor "k" icon with four-colour corners = brand icon only (website, lockup), not on the phone.
 
