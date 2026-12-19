@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import de.chc.verbund.KontorTermineContract
 import java.time.LocalDate
 
 /** The Termine DAO against Room (needs schema 41 with the three tables registered). TEST data only. */
@@ -28,7 +29,7 @@ class AppointmentDaoTest {
         assertEquals(listOf("Anna", "Klaus"), dao.workers(listOf(once)).map { it.worker })
         assertEquals(listOf("Anna", "Klaus"), dao.knownWorkers())
         dao.addSkip(AppointmentSkip(series, d(15)))
-        val occ = Termine.occurrences(dao.touching(d(12), d(18)), d(12), d(18), dao.skips(listOf(series)))
+        val occ = KontorTermineContract.occurrences(dao.touching(d(12), d(18)).map(TermineMapping::termin), d(12), d(18), dao.skips(listOf(series)).map { KontorTermineContract.Skip(it.appointmentId, it.date.toString()) })
         assertEquals(listOf(d(12), d(14)), occ.map { it.day }) // job's last day, the delivery; the series' 15th is skipped
         assertEquals(1, dao.forCustomer(cid).size)
         // Deleting the customer keeps the appointment (only the link goes).

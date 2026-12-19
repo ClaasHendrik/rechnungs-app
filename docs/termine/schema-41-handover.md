@@ -25,7 +25,7 @@ No data to move (new tables only). Backup/restore: the three tables belong in th
 ## Test
 `docs/termine/AppointmentDaoTest.kt.txt` → copy to `app/src/test/java/de/chc/rechnung/termine/AppointmentDaoTest.kt`
 once 41 is in (it ran green in S's local trial: range query, workers, skips, customer delete keeps the appointment).
-Pure rules: `app/src/test/java/de/chc/rechnung/termine/TermineRulesTest.kt` (5, green, no DB needed).
+Pure rules and JSON now live in the contract: `verbund/.../KontorTermineContract.kt`, tests `KontorTermineContractTest` (6, green).
 
 ## Fields chosen now so the later pieces need no second bump
 `phoneCalendar`, `phoneCalendarEventId` (Claas Q6), `reminderMinutes` (Q7), `doneAt`/`status` (Q8),

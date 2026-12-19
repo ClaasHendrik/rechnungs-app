@@ -25,7 +25,7 @@ import java.time.LocalDate
  * place of the appointment (like a project's site address), because it often differs from the customer's address.
  */
 
-/** Kinds of appointment (stored as text, shown in German by [Termine.kindLabel]). */
+/** Kinds of appointment (stored as text, shown in German by KontorTermineContract.kindLabel). */
 object TerminKind {
     const val BESICHTIGUNG = "BESICHTIGUNG"
     const val EINSATZ = "EINSATZ"
@@ -140,7 +140,7 @@ interface AppointmentDao {
 
     /**
      * Everything that can touch [from]..[to] (epoch days, inclusive): single appointments overlapping the range and
-     * series that started before its end and are not over. [Termine.occurrences] expands the series.
+     * series that started before its end and are not over. KontorTermineContract.occurrences expands the series.
      */
     @Query(
         "SELECT * FROM appointments WHERE date <= :to AND (" +
