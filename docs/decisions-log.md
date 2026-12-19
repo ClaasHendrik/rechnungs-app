@@ -2875,3 +2875,15 @@ C26 rename (tester answers), FLAG_SECURE (last tester build before closed test, 
 Claas: M saves capacity – **mailbox checks hourly** (not every 30 min) until Monday 06:00, M speaks up only when Claas
 must decide. **Z leads S** until then. S and Z check their own mailboxes frequently and independently. Queues: Z #45,
 S #34 on M's branch.
+
+## 19.12.2026 — Handover „Einkauf & Lager“ received (strategy chat, Claas's decisions of 19.12.)
+Source: `CHC-KON-Handover-Dev-EinkaufLager-261219-v1.md` (not in the repo). One module app „Einkauf & Lager“
+(Einkauf first, Lager later), built **after launch**; pilot Steven. Before launch only Part A in Kontor:
+A1 contact role Kunde/Lieferant/beides, A2 product use Verkauf/Einkauf/beides (Einkauf-only never in the invoice
+picker), A3 optional purchase price, A6 room for module tables. Already there: A4 e-invoice inbox
+(„Empfangene E-Rechnungen“), A5 duplicate check (today keyed on seller name + number + date; handover wants seller
+VAT-ID/tax number + number – small change). Purchase orders `B-YYYY-NNN` per device; supplier invoices split per line.
+**Open conflict, for Claas:** handover B1/decision 2 („one database kept by the main app, no module keeps copies“)
+vs. the built App-Verbund, where Belege and Zeiten take their data over and Kontor keeps a read-only mirror.
+Not decided yet; nothing changes before Monday's merge. Also later: Belege's free-text „Lieferant“ should link to a
+contact with role Lieferant (decision 4).
