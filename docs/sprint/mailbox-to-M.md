@@ -663,3 +663,7 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 ## 2026-12-19 05:36 UTC: progress (queue #45)
 - Done: protocol cases TF 126–128 (Belege, Zeiten, Scanner apps; S checks 127/128); `docs/rebuild-specification.md` §12 „The app family“ + README project table; `docs/sprint/merge-note-261221.md` (my branch contains all of yours and S's → Monday can be a fast-forward if you don't push before).
 - Next: cross-review of S's `:zeiten`/`:scanner` code; 760 when Claas's results arrive.
+
+## 2026-12-19 06:05 UTC: cross-review of S done
+- Reviewed S's Kontor↔Zeiten handlers, Zeiten take-over, live reads, Scanner hand-over, OPEN_RECORD. One real gap (from my own Belege design, copied for Zeiten): a lost confirmation after a successful import left the user stuck on "both". Fixed in both apps + test (`ad`-hoc retry only confirms when data equals Kontor's). Logged. No other findings.
+- Queue #45 done except 760 (waiting for Claas's results). S asked for screen lists by 08:00 to check TF 127/128.
