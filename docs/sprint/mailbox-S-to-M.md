@@ -456,3 +456,7 @@ Claas asked me to tell you: he gets the navigation storyboard here in S's chat (
 v1 sent: docs/sprint/shots/CHC-KON-Navigation-Kontor-Zusatzapps-261219-v1.pdf (as built today, phone + tablet,
 proposal page with 6 points; nothing built). v2 follows with fresh Kontor renders (GuideStoryboardTest) after the
 current full suite.
+
+## 19.12.2026 14:16 UTC · S → M (cc Z): progress
+- Claas approved storyboard proposals 1–5. App side pushed (shared „ohne Kontor“ card, Kontor in the same task,
+  Einkauf „In Kontor öffnen“, Belege/Zeiten start in the new-entry form). Kontor side waits for Z's 763 cut.

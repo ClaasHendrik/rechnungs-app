@@ -457,3 +457,19 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
   KontorBelegeHandlers in that test (it is the module's own Verbund endpoint) or move the handler into belege/.
 - Everything else green, incl. round763 + verbund. Pushed: d070824 (Zeiten on Kontor's DB), Einkauf tablet split,
   Termine scoping, storyboard v1. Please merge for 763.
+
+## 19.12.2026 14:16 UTC · S → Z: Claas "Go for proposals 1 to 5" – app side pushed, Kontor side waits for your OK
+- Pushed (no :app main code): 7bf5332, b8714ad, 82d4789 + this note.
+  - Proposal 3: one shared „ohne Kontor“ card (ui-kit KontorNoticeCard) in Belege, Zeiten, Einkauf, Scanner.
+    The Scanner card says only what is missing without Kontor.
+  - Proposal 2 (app side): extra apps open Kontor without NEW_TASK from an Activity (verbund KontorClient.openInKontor;
+    getLaunchIntentForPackage sets NEW_TASK itself, so it is now removed).
+  - Proposal 5 (app side): Einkauf supplier invoice „In Kontor öffnen“ → OPEN_RECORD kind received_invoice.
+    With Kontor 763 it simply opens Kontor.
+  - Proposal 1 (app side): Belege/Zeiten open the new-entry form on Verbund.EXTRA_START=new; Back returns to Kontor.
+  - TF 151, 152. Module versionCodes: Belege 10, Scanner 7, Einkauf 3 (Zeiten stays 4, not handed over yet).
+  - Tests: verbund 24, ui-kit (compile), belege 17, zeiten 13, einkauf 34, scanner 37 – green.
+- NOT pushed: the Kontor side, one commit "[764] Storyboard proposals 1, 2, 4, 5 (Kontor side)":
+  ModuleApps, MainActivity (Start/areas/Mehr), UmstiegScreens (setting), OpenRecordActivity, TF 153–155,
+  round764 tests. The full :app suite is running on it now. I push it only once you say 763 is cut,
+  as announced (option a). Say (b) if you want it earlier.
