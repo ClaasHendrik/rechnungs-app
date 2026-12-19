@@ -3120,3 +3120,10 @@ made from an order, not imported, no storno invoice) with what it booked and add
 double, un-delivering/cancelling reverses by itself. It runs before every stock read, so Kontor's own screens need no
 change. Switching stock on starts from that day (older documents are not booked backwards). Correction = counted
 quantity, difference booked as Korrektur with a note. Stocktake waits for F4. Tests: round761 `LagerTest`.
+
+### 19.12.2026 – Bestellung as PDF from Kontor (`einkauf.orderPdf`, Z; S's proposal)
+Kontor renders the purchase order with its own document look (`print/PurchaseOrderPdfRenderer.kt`: sender line,
+supplier address, company block, „Bestellung B-…“, date, wished delivery date, our customer number, contact person,
+table without VAT column, „Summe netto … zuzüglich Umsatzsteuer“, delivery terms, notes, request to confirm).
+The supplier's article number leads each line. The file goes to the app as a read-only ParcelFileDescriptor; company
+data never travels in the contract. Cancelled orders say „storniert“ in the title.

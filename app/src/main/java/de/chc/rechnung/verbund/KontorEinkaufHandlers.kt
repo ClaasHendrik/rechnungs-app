@@ -34,7 +34,7 @@ object KontorEinkaufHandlers {
     val METHODS = setOf(
         C.SUPPLIERS, C.CUSTOMERS_ONLY, C.ARTICLES, C.ORDERS, C.RECEIVED_INVOICES, C.NEXT_ORDER_NUMBER,
         C.SAVE_SUPPLIER, C.SAVE_ARTICLE, C.SAVE_SOURCE, C.DELETE_SOURCE, C.SAVE_ORDER, C.SET_ORDER_STATUS, C.RECEIVE,
-        C.ASSIGN_INVOICE, C.SAVE_SPLITS, C.ADD_RECEIVED_FILE,
+        C.ASSIGN_INVOICE, C.SAVE_SPLITS, C.ADD_RECEIVED_FILE, C.ORDER_PDF,
     )
 
     private class Refused(message: String) : Exception(message)
@@ -98,6 +98,7 @@ object KontorEinkaufHandlers {
                 }
                 C.SAVE_SPLITS -> ok(C.receivedInvoiceJson(saveSplits(app, C.splits(arg) ?: throw Refused(INCOMPLETE))))
                 C.ADD_RECEIVED_FILE -> ok(C.receivedInvoiceJson(addFile(app, extras)))
+                C.ORDER_PDF -> orderPdf(app, arg?.toLongOrNull() ?: throw Refused(INCOMPLETE))
                 else -> null
             }
         } catch (e: Refused) {
@@ -269,6 +270,20 @@ object KontorEinkaufHandlers {
             splits.forEach { db.einkaufDao().upsertSplit(it) }
         }
         return received(app, inv)
+    }
+
+    /** Robolectric has no PdfDocument; tests put a stand-in here (as for the GoBD archive). */
+    @Volatile var pdfBytes: (de.chc.rechnung.print.PurchaseOrderData) -> ByteArray = de.chc.rechnung.print.PurchaseOrderPdfRenderer::renderBytes
+
+    /** Renders fresh on every call into Kontor's cache and hands it over read-only. */
+    private suspend fun orderPdf(app: RechnungApp, orderId: Long): Bundle {
+        val data = de.chc.rechnung.print.PurchaseOrderPdfRenderer.load(app, orderId) ?: throw Refused(ORDER_MISSING)
+        val dir = java.io.File(app.cacheDir, "verbund").apply { mkdirs() }
+        val file = java.io.File(dir, data.fileName).apply { writeBytes(pdfBytes(data)) }
+        return Bundle().apply {
+            putParcelable(C.EXTRA_FILE, ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY))
+            putString(C.EXTRA_FILE_NAME, data.fileName)
+        }
     }
 
     private suspend fun addFile(app: RechnungApp, extras: Bundle?): C.ReceivedInvoice {

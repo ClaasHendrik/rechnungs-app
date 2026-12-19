@@ -58,6 +58,12 @@ object KontorEinkaufContract {
     const val ADD_RECEIVED_FILE = "einkauf.addReceivedFile"
     const val EXTRA_FILE = "file"
     const val EXTRA_FILE_NAME = "fileName"
+    /**
+     * The order as PDF in Kontor's document look (logo, company data stay in Kontor). arg = order id. The result Bundle
+     * carries [EXTRA_FILE] (read-only ParcelFileDescriptor) and [EXTRA_FILE_NAME] („Bestellung-B-2026-003.pdf“), or
+     * only [KEY_JSON] with an error [Answer] when the order is missing. Added by Z 19.12. (S's proposal).
+     */
+    const val ORDER_PDF = "einkauf.orderPdf"
 
     // ---- types ----------------------------------------------------------------------------------------------------
     /** Optional supplier data (table supplier_details). */

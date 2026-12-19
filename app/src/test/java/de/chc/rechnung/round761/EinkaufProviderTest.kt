@@ -21,6 +21,7 @@ import java.io.File
 private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
 @RunWith(AndroidJUnit4::class)
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 class EinkaufProviderTest {
     private fun call(method: String, arg: String? = null, extras: android.os.Bundle? = null) = C.json(H.call(app, method, arg, extras))
 
@@ -73,6 +74,20 @@ class EinkaufProviderTest {
         assertEquals("Eine stornierte Bestellung lässt sich nicht mehr ändern.", C.answer(call(C.SAVE_ORDER, C.orderJson(part)), C::order).error)
         assertEquals("TEILWEISE_GELIEFERT", C.answer(call(C.SET_ORDER_STATUS, C.statusChangeJson(C.StatusChange(o.id, "BESTELLT"))), C::order).value!!.status)
         assertEquals(o.number, C.order(call(C.ORDERS, o.id.toString()))!!.number)
+        // The order as PDF in Kontor's document look: the page draws, the file travels (stand-in bytes – no PdfDocument here).
+        val data = runBlocking { de.chc.rechnung.print.PurchaseOrderPdfRenderer.load(app, o.id) }!!
+        assertEquals(3, data.lineItems.size); assertEquals("Art.-Nr. Rundholz 1 m – TEST Buche", data.lineItems[2].description)
+        assertEquals(1, de.chc.rechnung.print.PurchaseOrderPdfRenderer.pageCount(data))
+        val bmp = android.graphics.Bitmap.createBitmap(1190, 1684, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.WHITE) }
+        val canvas = android.graphics.Canvas(bmp).apply { scale(2f, 2f) }
+        de.chc.rechnung.print.PurchaseOrderPdfRenderer.drawPage(canvas, data)
+        File("build/guide-shots").apply { mkdirs() }.resolve("einkauf-bestellung.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        H.pdfBytes = { "%PDF-TEST ${it.number}".toByteArray() }
+        val pdf = H.call(app, C.ORDER_PDF, o.id.toString(), null)!!
+        assertEquals("Bestellung-${o.number}.pdf", pdf.getString(C.EXTRA_FILE_NAME))
+        @Suppress("DEPRECATION") val bytes = ParcelFileDescriptor.AutoCloseInputStream(pdf.getParcelable<ParcelFileDescriptor>(C.EXTRA_FILE)!!).use { it.readBytes() }
+        assertEquals("%PDF-TEST ${o.number}", String(bytes))
+        assertEquals(H.ORDER_MISSING, C.answer(call(C.ORDER_PDF, "999999"), C::order).error)
         assertEquals("Die Menge muss größer als 0 sein („TEST x“).", C.answer(call(C.SAVE_ORDER, C.orderJson(C.Order(0, supplierId = neu.id, orderDate = "2026-12-19",
             lines = listOf(C.OrderLine(position = 0, description = "TEST x", quantity = "0", unit = "Stück", unitPriceNet = "1", taxRate = "STANDARD"))))), C::order).error)
 
