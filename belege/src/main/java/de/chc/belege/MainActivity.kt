@@ -48,7 +48,8 @@ class MainActivity : ComponentActivity() {
         installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { RechnungTheme { BelegeAppRoot(onExit = { finish() }) } }
+        val startNew = intent?.getStringExtra(de.chc.verbund.Verbund.EXTRA_START) == de.chc.verbund.Verbund.START_NEW
+        setContent { RechnungTheme { BelegeAppRoot(onExit = { finish() }, startNew = startNew) } }
     }
 }
 
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
 private enum class Page { OVERVIEW, EXPENSE, STATEMENT }
 
 @Composable
-fun BelegeAppRoot(onExit: () -> Unit) {
+fun BelegeAppRoot(onExit: () -> Unit, startNew: Boolean = false) {
     // Kontor present? Checked again whenever the app comes to the front (the user may just have installed it).
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -96,7 +97,7 @@ fun BelegeAppRoot(onExit: () -> Unit) {
     CompositionLocalProvider(
         BelegeEntry.LocalReadOnlyNotice provides notice,
         BelegeEntry.LocalOverviewFooter provides { PracticeFooter() }
-    ) { BelegeScreens(onExit) }
+    ) { BelegeScreens(onExit, startNew) }
 }
 
 /**
@@ -131,25 +132,17 @@ private fun PracticeFooter() {
     }
 }
 
-/** Calm hint while Kontor is missing (Claas 18.12.: read-only + „Kontor installieren“). */
+/** Calm hint while Kontor is missing: the shared notice of all extra apps (storyboard proposal 3). */
 @Composable
 private fun KontorNotice(state: KontorStatus.State) {
     val context = LocalContext.current
-    Card {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Belege & Ausgaben arbeitet zusammen mit Kontor", fontWeight = FontWeight.Bold)
-            Text(
-                if (state == KontorStatus.State.MISSING)
-                    "Bitte installieren Sie Kontor. Bis dahin können Sie Ihre Belege und Kontoauszüge ansehen, aber keine neuen erfassen."
-                else
-                    "Kontor ist installiert, antwortet aber nicht. Bitte aktualisieren Sie Kontor. Bis dahin können Sie Ihre Belege ansehen.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Button(onClick = { KontorStatus.openPlayPage(context) }) {
-                Text(if (state == KontorStatus.State.MISSING) "Kontor installieren" else "Kontor aktualisieren")
-            }
-        }
-    }
+    de.chc.rechnung.ui.components.KontorNoticeCard(
+        appName = "Belege & Ausgaben",
+        absence = if (state == KontorStatus.State.MISSING) de.chc.rechnung.ui.components.KontorAbsence.MISSING
+            else de.chc.rechnung.ui.components.KontorAbsence.NOT_ANSWERING,
+        onInstall = { de.chc.verbund.Verbund.openKontorStorePage(context) },
+        stillPossible = "Bis dahin können Sie Ihre Belege und Kontoauszüge ansehen, aber keine neuen erfassen.",
+    )
 }
 
 /** „Daten an Kontor zurückgeben“ (M #55.2): receipts from the app's old own database go to Kontor, checked, then removed here. */
@@ -184,15 +177,17 @@ private fun HandbackCard(pending: de.chc.rechnung.belege.BelegeTransfer.Summary,
 }
 
 @Composable
-private fun BelegeScreens(onExit: () -> Unit) {
-    var page by rememberSaveable { mutableStateOf(Page.OVERVIEW) }
+private fun BelegeScreens(onExit: () -> Unit, startNew: Boolean = false) {
+    // Kontor's „Beleg erfassen“ (storyboard proposal 1): straight into a new receipt; Back from it returns to Kontor.
+    var page by rememberSaveable { mutableStateOf(if (startNew) Page.EXPENSE else Page.OVERVIEW) }
     var id by rememberSaveable { mutableStateOf(0L) }
     var statementsTab by rememberSaveable { mutableStateOf(false) }
-    val back = { page = Page.OVERVIEW }
+    var fromKontor by rememberSaveable { mutableStateOf(startNew) }
+    val back = { if (fromKontor) { fromKontor = false; onExit() } else page = Page.OVERVIEW }
     when (page) {
         Page.OVERVIEW -> BelegeEntry.Overview(
             onBack = onExit,
-            onOpenExpense = { id = it; statementsTab = false; page = Page.EXPENSE },
+            onOpenExpense = { id = it; statementsTab = false; fromKontor = false; page = Page.EXPENSE },
             onOpenStatement = { id = it; statementsTab = true; page = Page.STATEMENT },
             statementsTab = statementsTab
         )

@@ -62,6 +62,26 @@ class EinkaufInvoicesTest {
         rule.onNodeWithText("TEST Telefonanbieter").assertExists()
     }
 
+    /** Storyboard proposal 5: the supplier invoice opens as Beleg in Kontor, in the same task (Back returns here). */
+    @Test fun openInKontor() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val pm = org.robolectric.Shadows.shadowOf(ctx.packageManager)
+        val sig = arrayOf(android.content.pm.Signature("00ff00ff"))
+        pm.getInternalMutablePackageInfo(ctx.packageName).signatures = sig
+        pm.installPackage(android.content.pm.PackageInfo().apply {
+            packageName = "de.chc.rechnung"; signatures = sig
+            applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = "de.chc.rechnung" }
+        })
+        startOnInvoices()
+        rule.onNodeWithText("TEST Ölhandel").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("In Kontor öffnen").performClick(); rule.waitForIdle()
+        val i = org.robolectric.Shadows.shadowOf(rule.activity).nextStartedActivity
+        assertEquals("de.chc.kontor.action.OPEN_RECORD", i.action)
+        assertEquals("received_invoice", i.getStringExtra("kind"))
+        assertEquals(61L, i.getLongExtra("id", 0L))
+        assertEquals(0, i.flags and android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
     @Test fun confirmSuggestionsWithOneTap() {
         startOnInvoices()
         rule.onNodeWithText("TEST Ölhandel").performClick(); rule.waitForIdle()

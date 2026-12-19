@@ -1,5 +1,6 @@
 package de.chc.rechnung
 
+import de.chc.rechnung.verbund.ModuleApps as MA
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.Box
@@ -66,6 +67,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val a = application as RechnungApp
             Modules.loadBelege(a)
+            de.chc.rechnung.verbund.ModuleApps.loadOpenInApp(a)
             // 746: Geld › „Offene Posten“/„Mahnungen“ used to store a preset filter of the invoice list that then stuck
             // ("Offen"/"Überfällig" under Verkauf › Rechnungen). Reset it once; afterwards only the user's own chip choice counts.
             if (a.settingsRepository.uiChoice("invoices_view_reset_746", "").first().isEmpty()) {
@@ -139,6 +141,7 @@ internal fun RechnungAppRoot() {
         navController.navigate(when (kind) {
             de.chc.verbund.KontorZeitenContract.KIND_OFFER -> Screen.OfferEditor.withId(id)
             de.chc.verbund.KontorZeitenContract.KIND_ORDER -> Screen.OrderEditor.withId(id)
+            de.chc.verbund.KontorZeitenContract.KIND_RECEIVED_INVOICE -> Screen.ReceivedInvoice.withId(id)
             else -> Screen.InvoiceEditor.withId(id)
         })
     }
@@ -306,10 +309,14 @@ internal fun RechnungAppRoot() {
                     onSetUpBackup = { inTab(B, Screen.BackupWizard.route) },
                     onOpenCustomer = { id -> inTab(Screen.Customers, Screen.CustomerEditor.withId(id)) },
                     // After the move (Z, design §8) new receipts are entered in the Belege app.
-                    onNewExpense = { if (!de.chc.rechnung.verbund.BelegeMoved.openBelegeApp(navController.context)) inTab(G, Screen.Belege.route, Screen.Expense.withId(0L)) },
-                    onOpenBelege = { inTab(G, Screen.Belege.route) },
-                    onNewTimeEntry = { inTab(V, Screen.Zeiten.route, Screen.ZeitenEntry.withId(0L)) },
-                    onOpenZeiten = { inTab(V, Screen.Zeiten.route) },
+                    // Storyboard proposal 1 (Claas 19.12.2026): with the extra app installed (and „in der App öffnen“), these open it.
+                    onNewExpense = {
+                        if (!MA.openIfWanted(navController.context, MA.BELEGE, startNew = true) && !de.chc.rechnung.verbund.BelegeMoved.openBelegeApp(navController.context))
+                            inTab(G, Screen.Belege.route, Screen.Expense.withId(0L))
+                    },
+                    onOpenBelege = { if (!MA.openIfWanted(navController.context, MA.BELEGE)) inTab(G, Screen.Belege.route) },
+                    onNewTimeEntry = { if (!MA.openIfWanted(navController.context, MA.ZEITEN, startNew = true)) inTab(V, Screen.Zeiten.route, Screen.ZeitenEntry.withId(0L)) },
+                    onOpenZeiten = { if (!MA.openIfWanted(navController.context, MA.ZEITEN)) inTab(V, Screen.Zeiten.route) },
                     onOpenZeitenOpen = { inTab(V, Screen.Zeiten.route, Screen.ZeitenOpen.route) }
                 )
             }
@@ -324,7 +331,7 @@ internal fun RechnungAppRoot() {
                         de.chc.rechnung.ui.screens.AreaEntry("Aufträge & Lieferungen", "Aufträge erfassen, Lieferscheine, Lieferungen planen", Icons.Filled.LocalShipping) { go(Screen.Orders.route) },
                         de.chc.rechnung.ui.screens.AreaEntry("Rechnungen", "Rechnungen schreiben, ansehen, Zahlungen eintragen", Icons.Filled.Description) { go(Screen.Invoices.route) },
                         de.chc.rechnung.ui.screens.AreaEntry("Wiederkehrende Rechnungen", "Regelmäßige Rechnungen einrichten und prüfen", Icons.Filled.Repeat) { go(Screen.Recurring.route) },
-                        if (de.chc.rechnung.Modules.zeiten) de.chc.rechnung.ui.screens.AreaEntry("Zeiten & Projekte", "Arbeitszeiten je Projekt oder Baustelle erfassen und abrechnen", Icons.Filled.Schedule) { go(Screen.Zeiten.route) } else null
+                        if (de.chc.rechnung.Modules.zeiten) de.chc.rechnung.ui.screens.AreaEntry("Zeiten & Projekte", "Arbeitszeiten je Projekt oder Baustelle erfassen und abrechnen", Icons.Filled.Schedule) { if (!MA.openIfWanted(navController.context, MA.ZEITEN)) go(Screen.Zeiten.route) } else null
                     )))
                 )
             }
@@ -336,7 +343,7 @@ internal fun RechnungAppRoot() {
                     sections = listOf(de.chc.rechnung.ui.screens.AreaSection(null, listOfNotNull(
                         // 746: one page for what customers still owe – payments and reminder letters included (no preset invoice filter).
                         de.chc.rechnung.ui.screens.AreaEntry("Offene Posten", "Was Kunden noch zahlen müssen: Zahlung eintragen, überfällige mahnen", Icons.Filled.Euro) { go(Screen.OffenePosten.route) },
-                        if (!de.chc.rechnung.Modules.belege) null else de.chc.rechnung.ui.screens.AreaEntry("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge", Icons.Filled.Receipt) { go(Screen.Belege.route) },
+                        if (!de.chc.rechnung.Modules.belege) null else de.chc.rechnung.ui.screens.AreaEntry("Belege & Ausgaben", "Kassenbons, Quittungen und Kontoauszüge", Icons.Filled.Receipt) { if (!MA.openIfWanted(navController.context, MA.BELEGE)) go(Screen.Belege.route) },
                         de.chc.rechnung.ui.screens.AreaEntry("Empfangene E-Rechnungen", "Rechnungen von Lieferanten öffnen, lesen und aufbewahren", Icons.Filled.MarkEmailRead) { go(Screen.ReceivedInvoices.route) },
                         de.chc.rechnung.ui.screens.AreaEntry("Export für Steuerberater", if (de.chc.rechnung.Modules.belege) "Rechnungsliste, Zahlungen, Belege als ZIP – auf Wunsch DATEV" else "Rechnungsliste und Zahlungen als ZIP – auf Wunsch DATEV", Icons.Filled.Outbox) { go(Screen.TaxExport.route) }
                     )))
@@ -344,10 +351,17 @@ internal fun RechnungAppRoot() {
             }
             composable(Screen.Betrieb.route) {
                 fun go(r: String) = navController.navigate(r)
+                val installedApps = androidx.compose.runtime.remember { MA.all.filter { MA.installed(navController.context, it) != null } }
                 de.chc.rechnung.ui.screens.AreaScreen(
                     title = "Mehr",
                     intro = "Ihre Firmendaten, was Sie verkaufen, Ihre Daten und Hilfe.",
-                    sections = listOf(
+                    // Storyboard proposal 4 (Claas 19.12.2026): installed extra apps directly under Mehr; the others stay in Zusatzbereiche.
+                    sections = listOfNotNull(
+                        installedApps.takeIf { it.isNotEmpty() }?.let { apps ->
+                            de.chc.rechnung.ui.screens.AreaSection("Zusatz-Apps", apps.map { m ->
+                                de.chc.rechnung.ui.screens.AreaEntry("${m.name} öffnen", m.short, moduleIcon(m)) { MA.open(navController.context, m) }
+                            })
+                        },
                         de.chc.rechnung.ui.screens.AreaSection("Einstellungen", listOf(
                             de.chc.rechnung.ui.screens.AreaEntry("Firmendaten & Steuer", "Adresse, Steuer, Bank, Texte, Nummern, Zahlungsziele, Feiertage", Icons.Filled.Business) { go(Screen.Settings.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Branchenpaket", "Texte, Warengruppen, typische Artikel und Einstellungen für Ihre Branche", Icons.Filled.Category) { go(Screen.Pakete.route) },
@@ -1065,4 +1079,12 @@ internal object IncomingFiles {
         }
         if (u != null) uri.value = u
     }
+}
+
+/** Icons of the extra apps in Mehr › Zusatz-Apps (storyboard proposal 4). */
+private fun moduleIcon(m: de.chc.rechnung.verbund.ModuleApps.ModuleApp) = when (m) {
+    de.chc.rechnung.verbund.ModuleApps.BELEGE -> Icons.Filled.Receipt
+    de.chc.rechnung.verbund.ModuleApps.ZEITEN -> Icons.Filled.Schedule
+    de.chc.rechnung.verbund.ModuleApps.SCANNER -> Icons.Filled.DocumentScanner
+    else -> Icons.Filled.ShoppingCart
 }

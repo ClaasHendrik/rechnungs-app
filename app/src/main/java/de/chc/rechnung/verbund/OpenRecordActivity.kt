@@ -10,7 +10,7 @@ import kotlinx.coroutines.runBlocking
 import de.chc.verbund.KontorZeitenContract as C
 
 /**
- * „Öffnen“ from a sibling app (Zeiten: the invoice of a time entry, the project's offer or order). Only apps signed
+ * „Öffnen“ from a sibling app (Zeiten: the invoice of a time entry, the project's offer or order; Einkauf: a supplier invoice). Only apps signed
  * with our key reach it (manifest permission). The record must exist; otherwise Kontor simply opens as usual.
  * The request is handed to the running UI through [pending], which RechnungAppRoot turns into a navigation.
  */
@@ -25,6 +25,7 @@ class OpenRecordActivity : Activity() {
                 C.KIND_INVOICE -> app.database.invoiceDao().getById(id) != null
                 C.KIND_OFFER -> app.database.offerDao().getById(id) != null
                 C.KIND_ORDER -> app.database.orderDao().getById(id) != null
+                C.KIND_RECEIVED_INVOICE -> app.database.receivedInvoiceDao().getById(id) != null
                 else -> false
             }
         }
@@ -37,7 +38,8 @@ class OpenRecordActivity : Activity() {
         // The database check runs off the main thread (Z 05:34); Kontor opens right away, the record follows when checked.
         val app = application as RechnungApp
         Thread { if (runCatching { exists(app, kind, id) }.getOrDefault(false)) pending.value = kind!! to id }.start()
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        // Storyboard proposal 2 (Claas 19.12.2026): Kontor opens in the calling app's task, so Back returns there.
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         finish()
     }
 }

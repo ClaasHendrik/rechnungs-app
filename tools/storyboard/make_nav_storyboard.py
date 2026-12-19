@@ -43,7 +43,7 @@ def arrow(txt, kind=''):
     return f'<div class="arr {kind}"><div class="lbl">{e(txt)}</div><div class="line">→</div></div>'
 def row(*parts): return '<div class="row">' + ''.join(parts) + '</div>'
 def page(title, sub, body, n):
-    return f'<section class="pg"><header><h1>{e(title)}</h1><p>{e(sub)}</p></header>{body}<footer>CHC-KON · Navigation Kontor ↔ Zusatz-Apps · v1 · Seite {n}</footer></section>'
+    return f'<section class="pg"><header><h1>{e(title)}</h1><p>{e(sub)}</p></header>{body}<footer>CHC-KON · Navigation Kontor ↔ Zusatz-Apps · v2 · Seite {n}</footer></section>'
 
 pages = []
 pages.append(page('Navigation zwischen Kontor und den Zusatz-Apps', 'Storyboard für Claas (M #43) – Stand 19.12.2026, echte Bildschirme aus den Test-Renderings',

@@ -294,3 +294,28 @@ fun LicensesScreen(text: String, onBack: () -> Unit) {
         }
     }
 }
+
+/**
+ * The shared "ohne Kontor" notice (storyboard proposal 3). The Scanner works alone, so it names only what is missing:
+ * the direct hand-over to Kontor. Nothing shows while a trusted Kontor is there.
+ */
+@Composable
+fun ScannerKontorNotice() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val absence = androidx.compose.runtime.remember {
+        when {
+            de.chc.verbund.KontorClient.kontorPackage(context) != null -> null
+            de.chc.verbund.Verbund.KONTOR_PACKAGES.any { de.chc.verbund.Verbund.isInstalled(context, it) } ->
+                de.chc.rechnung.ui.components.KontorAbsence.NOT_ANSWERING
+            else -> de.chc.rechnung.ui.components.KontorAbsence.MISSING
+        }
+    } ?: return
+    de.chc.rechnung.ui.components.KontorNoticeCard(
+        appName = "Scanner",
+        absence = absence,
+        onInstall = { de.chc.verbund.Verbund.openKontorStorePage(context) },
+        title = "Scanner arbeitet auch ohne Kontor",
+        missingText = "Ohne Kontor fehlt nur eins: „Übernehmen“ legt Rechnungen und Tabellen nicht direkt in Kontor ab, " +
+            "sondern bietet die Datei zum Teilen an. Alles andere funktioniert wie gewohnt.",
+    )
+}

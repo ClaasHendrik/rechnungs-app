@@ -74,6 +74,7 @@ fun ScannerApp(model: ScanModel) {
         Screen.Start -> StartScreen(model.scans, onCamera = openCamera, onPickFiles = pick, onOpen = model::open, onLicenses = { model.screen = Screen.Licenses }) {
             QuotaCard(model.quota, model.unlimited, model.kontorPaid, BuildConfig.TEST_UNLOCKED, model.tryQuota,
                 onTryQuota = model::changeTryQuota, onStartWindow = model::startWindow)
+            de.chc.scanner.ui.ScannerKontorNotice()
         }
         is Screen.Camera -> CameraScreen(
             shutter, model.pages, s.retake, model.busy, model.note,
@@ -140,3 +141,4 @@ private fun share(context: Context, file: File, mime: String) {
 private fun shareText(context: Context, text: String) {
     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Text teilen"))
 }
+

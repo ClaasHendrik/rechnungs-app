@@ -174,27 +174,17 @@ private fun EmptyDetail() {
 }
 
 
-/** Calm notice: Einkauf works with the data in Kontor. */
+/** Calm notice: Einkauf works with the data in Kontor; the shared notice (storyboard proposal 3). */
 @Composable
 private fun KontorNotice(state: KontorState) {
     val context = LocalContext.current
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                when (state) {
-                    KontorState.MISSING -> "Einkauf & Lager arbeitet mit Ihren Kunden, Lieferanten und Artikeln in Kontor. Bitte installieren Sie Kontor, dann ist alles da."
-                    else -> "Kontor ist installiert, gehört aber nicht zu dieser App (andere Ausgabe, z. B. eine Testversion). Bitte installieren Sie beide aus derselben Quelle."
-                },
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (state == KontorState.MISSING) TextButton(onClick = {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + Verbund.KONTOR_PACKAGES.first()))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                }
-            }) { Text("Kontor installieren") }
-        }
-    }
+    de.chc.rechnung.ui.components.KontorNoticeCard(
+        appName = "Einkauf & Lager",
+        absence = if (state == KontorState.MISSING) de.chc.rechnung.ui.components.KontorAbsence.MISSING
+            else de.chc.rechnung.ui.components.KontorAbsence.NOT_ANSWERING,
+        onInstall = { de.chc.verbund.Verbund.openKontorStorePage(context) },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    )
 }
 
 /** The licences of everything the Einkauf app ships (assets/licenses/NOTICE.txt). */

@@ -1362,6 +1362,49 @@
    "since": "763",
    "title": "Einkauf & Lager: Startbildschirm wie Kontor",
    "html": "<p>Braucht „Einkauf &amp; Lager“ ab der nächsten Übergabe (nach Kontor 762). Keine Daten nötig.</p><p><b>1.</b> Die App ganz schließen (aus der Liste der zuletzt geöffneten Apps wischen) und neu starten. Einmal mit hellem, einmal mit dunklem Design des Telefons.</p><p><em>Erwartet:</em> Kurz (etwa eine dreiviertel Sekunde) erscheint ein Startbildschirm wie bei Kontor: hell bzw. dunkelblau, in der Mitte das Symbol der App (dunkle Kachel mit gelben Ecken) mit „Einkauf &amp; Lager“ darunter. Ab Android 12 steht unten zusätzlich das Kontor-Logo mit „Kontor“. Danach öffnet sich die App wie gewohnt.</p><p><b>2.</b> Das Telefon drehen oder kurz in eine andere App wechseln und zurück.</p><p><em>Erwartet:</em> Der Startbildschirm erscheint dabei nicht noch einmal und die App wartet nicht.</p>"
+  },
+  {
+   "id": "tf151",
+   "nr": "TF 151",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "alle",
+   "since": "764",
+   "title": "Ohne Kontor: in jeder Zusatz-App derselbe ruhige Hinweis",
+   "html": "<p>Nur auf einem Gerät <b>ohne</b> Kontor, sonst überspringen. Braucht die Zusatz-Apps ab der Übergabe nach Kontor 763.</p><p><b>1.</b> „Belege &amp; Ausgaben“, „Zeiten &amp; Projekte“ und „Einkauf &amp; Lager“ nacheinander öffnen.</p><p><em>Erwartet:</em> Überall dieselbe Karte: „… arbeitet zusammen mit Kontor“, darunter „… speichert alles in Kontor – so ist alles in einer Datensicherung. Bitte installieren Sie Kontor.“ und der Knopf „Kontor installieren“. Bei Belege zusätzlich: „Bis dahin können Sie Ihre Belege und Kontoauszüge ansehen, aber keine neuen erfassen.“</p><p><b>2.</b> „Scanner“ öffnen.</p><p><em>Erwartet:</em> Auf der Startseite die gleiche Karte, aber „Scanner arbeitet auch ohne Kontor“ – sie nennt nur, was fehlt: „Übernehmen“ bietet die Datei zum Teilen an. Fotografieren, Lesen und PDF gehen wie gewohnt.</p><p><b>3.</b> In einer der Apps „Kontor installieren“ antippen.</p><p><em>Erwartet:</em> Der Play Store öffnet sich bei Kontor (bei Testgeräten ohne Play Store passiert einfach nichts).</p>"
+  },
+  {
+   "id": "tf152",
+   "nr": "TF 152",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "einkauf",
+   "since": "764",
+   "title": "Einkauf & Lager: Lieferantenrechnung „In Kontor öffnen“, Zurück führt zurück",
+   "html": "<p>Braucht Kontor und „Einkauf &amp; Lager“ und eine empfangene TEST-Lieferantenrechnung.</p><p><b>1.</b> In Einkauf &amp; Lager → Rechnungen eine Lieferantenrechnung öffnen und „In Kontor öffnen“ antippen.</p><p><em>Erwartet:</em> Kontor öffnet sich – ab Kontor 764 direkt mit dieser Rechnung (Empfangene E-Rechnungen); mit Kontor 763 nur Kontor selbst.</p><p><b>2.</b> Die Zurück-Taste (oder -Geste) benutzen, bis Kontor verlassen ist.</p><p><em>Erwartet:</em> Sie landen wieder bei derselben Rechnung in Einkauf &amp; Lager, nicht auf dem Startbildschirm des Telefons.</p>"
+  },
+  {
+   "id": "tf153",
+   "nr": "TF 153",
+   "section": "Neu in Build 764",
+   "since": "764",
+   "title": "Startseite: „Beleg erfassen“ und „Zeit erfassen“ öffnen die Zusatz-App",
+   "html": "<p>Braucht Kontor 764 und „Belege &amp; Ausgaben“ bzw. „Zeiten &amp; Projekte“ (installiert). Nur TEST-Daten.</p><p><b>1.</b> Kontor → Start → „Zeit erfassen“.</p><p><em>Erwartet:</em> „Zeiten &amp; Projekte“ öffnet sich gleich mit dem Formular „Zeit erfassen“.</p><p><b>2.</b> Zurück-Taste (ohne zu speichern) – oder eine TEST-Zeit speichern.</p><p><em>Erwartet:</em> Sie sind wieder auf Kontors Startseite.</p><p><b>3.</b> Dasselbe mit „Beleg erfassen“.</p><p><em>Erwartet:</em> „Belege &amp; Ausgaben“ öffnet gleich einen neuen Beleg; Zurück führt zu Kontor.</p><p><b>4.</b> Kontor → Mehr → Zusatzbereiche → „Wenn die Zusatz-App da ist“ → „in Kontor bleiben“. Dann Start → „Zeit erfassen“.</p><p><em>Erwartet:</em> Das Formular öffnet sich in Kontor selbst, wie bisher. Danach wieder „in der App öffnen“ wählen.</p>"
+  },
+  {
+   "id": "tf154",
+   "nr": "TF 154",
+   "section": "Neu in Build 764",
+   "since": "764",
+   "title": "Mehr: installierte Zusatz-Apps direkt oben",
+   "html": "<p>Braucht Kontor 764 und mindestens eine Zusatz-App.</p><p><b>1.</b> Kontor → Mehr.</p><p><em>Erwartet:</em> Ganz oben der Abschnitt „Zusatz-Apps“ mit einer Zeile je installierter App, z. B. „Zeiten &amp; Projekte öffnen“. Nicht installierte Apps stehen dort nicht – nur weiter unter Zusatzbereiche. Ohne jede Zusatz-App fehlt der Abschnitt ganz.</p><p><b>2.</b> Eine der Zeilen antippen, dann Zurück.</p><p><em>Erwartet:</em> Die App öffnet sich; Zurück führt wieder zu Kontor → Mehr.</p>"
+  },
+  {
+   "id": "tf155",
+   "nr": "TF 155",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "zeiten",
+   "since": "764",
+   "title": "Zeiten: Rechnung/Angebot in Kontor öffnen, Zurück führt zurück",
+   "html": "<p>Braucht Kontor 764 und „Zeiten &amp; Projekte“, ein TEST-Projekt mit abgerechneter Zeit oder mit Angebot.</p><p><b>1.</b> In „Zeiten &amp; Projekte“ beim Projekt die Rechnung (oder das Angebot) öffnen.</p><p><em>Erwartet:</em> Kontor öffnet sich mit genau dieser Rechnung bzw. diesem Angebot.</p><p><b>2.</b> Zurück-Taste.</p><p><em>Erwartet:</em> Sie sind wieder im Projekt in „Zeiten &amp; Projekte“, nicht in Kontors Startseite oder auf dem Startbildschirm des Telefons.</p>"
   }
  ]
 }

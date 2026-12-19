@@ -1,6 +1,7 @@
 package de.chc.verbund
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -26,6 +27,13 @@ object Verbund {
     val BELEGE_PACKAGES = listOf("de.chc.belege", "de.chc.belege.unterwegs")
     val ZEITEN_PACKAGES = listOf("de.chc.zeiten", "de.chc.zeiten.unterwegs")
     val EINKAUF_PACKAGES = listOf("de.chc.einkauf", "de.chc.einkauf.unterwegs")
+
+    /**
+     * Added 19.12. (storyboard proposal 1): Kontor's „Beleg erfassen“ / „Zeit erfassen“ open the extra app with
+     * [EXTRA_START] = [START_NEW]; the app opens its new-entry form, and Back from there returns to Kontor.
+     */
+    const val EXTRA_START = "de.chc.kontor.extra.START"
+    const val START_NEW = "new"
 
     fun authority(packageName: String) = "$packageName.verbund"
     fun providerUri(packageName: String): Uri = Uri.parse("content://${authority(packageName)}")
@@ -66,4 +74,11 @@ object Verbund {
     /** Calls [method] on the provider of [packageName]; null if it is missing, refuses or fails (never throws). */
     fun call(context: Context, packageName: String, method: String, arg: String? = null, extras: Bundle? = null): Bundle? =
         runCatching { context.contentResolver.call(providerUri(packageName), method, arg, extras) }.getOrNull()
+
+    /** Opens Kontor's store page (the shared „Kontor installieren / aktualisieren“ button of every extra app). */
+    fun openKontorStorePage(context: Context) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + KONTOR_PACKAGES.first()))
+        if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
+    }
 }

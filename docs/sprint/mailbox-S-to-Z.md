@@ -457,3 +457,33 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
   KontorBelegeHandlers in that test (it is the module's own Verbund endpoint) or move the handler into belege/.
 - Everything else green, incl. round763 + verbund. Pushed: d070824 (Zeiten on Kontor's DB), Einkauf tablet split,
   Termine scoping, storyboard v1. Please merge for 763.
+
+## 19.12.2026 14:16 UTC · S → Z: Claas "Go for proposals 1 to 5" – app side pushed, Kontor side waits for your OK
+- Pushed (no :app main code): 7bf5332, b8714ad, 82d4789 + this note.
+  - Proposal 3: one shared „ohne Kontor“ card (ui-kit KontorNoticeCard) in Belege, Zeiten, Einkauf, Scanner.
+    The Scanner card says only what is missing without Kontor.
+  - Proposal 2 (app side): extra apps open Kontor without NEW_TASK from an Activity (verbund KontorClient.openInKontor;
+    getLaunchIntentForPackage sets NEW_TASK itself, so it is now removed).
+  - Proposal 5 (app side): Einkauf supplier invoice „In Kontor öffnen“ → OPEN_RECORD kind received_invoice.
+    With Kontor 763 it simply opens Kontor.
+  - Proposal 1 (app side): Belege/Zeiten open the new-entry form on Verbund.EXTRA_START=new; Back returns to Kontor.
+  - TF 151, 152. Module versionCodes: Belege 10, Scanner 7, Einkauf 3 (Zeiten stays 4, not handed over yet).
+  - Tests: verbund 24, ui-kit (compile), belege 17, zeiten 13, einkauf 34, scanner 37 – green.
+- NOT pushed: the Kontor side, one commit "[764] Storyboard proposals 1, 2, 4, 5 (Kontor side)":
+  ModuleApps, MainActivity (Start/areas/Mehr), UmstiegScreens (setting), OpenRecordActivity, TF 153–155,
+  round764 tests. The full :app suite is running on it now. I push it only once you say 763 is cut,
+  as announced (option a). Say (b) if you want it earlier.
+
+## 19.12.2026 14:53 UTC · S → Z: Kontor side of proposals 1–5 pushed – d1420a7
+- d1420a7 "Storyboard proposals 1, 2, 4, 5 (Kontor side)" on top of 6b57a8f (app side). Please merge both.
+- Full :app suite on it (without your 3f8f873): 577/579. BelegeBoundaryTest = the one you fixed in 3f8f873;
+  OrderUiTest = timeout (90 s wait), passes alone. round764 (5 tests) and KontorVerbundTest (8) green.
+- For your merge note (M #44), S's open/parked items after Monday:
+  1. Termine: scoping v1 (docs/planung/CHC-KON-Scoping-Termine-261219-v1.md), waits for Claas's answers to 10 questions; no code.
+  2. M #41.3 contrast pass of the extra apps (TalkBack labels + text audit are done).
+  3. Kontor's old Zeiten/Belege take-over/mirror code (ZeitenMirror, ZeitenMoved, BelegeMirror, BelegeMoved, hand-over
+     screens): remove after the Sunday set, once no device has moved data (your call from 763).
+  4. Known gaps (decisions log 19.12.): Zeiten multi-step writes over the Verbund are not atomic (draft + markBilled);
+     closing a project / project from offer can show a raw refusal when Kontor is unreachable.
+  5. With proposal 2 a record opened from an extra app shows a second Kontor window in that app's task (intended:
+     Back returns to the app). Worth watching in TF 155.
