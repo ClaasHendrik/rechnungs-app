@@ -7,6 +7,15 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.49 (20.12.2026, Build 765) — Feinschliff Termine, Zeiten, Bedienung mit Vorlesefunktion
+
+- **Termine:** Bei einem abgesagten Tag einer Serie „Findet doch statt“ (TF 163). Bilder in den Testfällen.
+- **Zeiten:** Speichern ganz oder gar nicht – eine Mannschaftsbuchung und „Rechnungsentwurf aus Stunden“ werden in einem
+  Schritt gespeichert, nichts bleibt halb. Hinweis über „Speichern“; ruhige Meldungen statt technischer Fehler (TF 164).
+- **Vorlesefunktion (TalkBack):** Termine, Zeiten, Scanner und Einkauf lesen Knöpfe und Karten verständlich vor; in
+  Belege ist der Steuersatz eine einzige Auswahl (TF 165). Alle Farben aller Stile in den Zusatz-Apps geprüft.
+- **Versionen:** Belege 0.1.7 (11), Scanner 8, Zeiten 5, Einkauf 4, Termine 2.
+
 ## Neu in 0.9.48 (19.12.2026, Build 764) — Neue Zusatz-App „Termine“
 
 - **Termine & Einsatzplanung (neue Zusatz-App, Claas 19.12.):** Termine und Einsätze planen – Woche oder pro
