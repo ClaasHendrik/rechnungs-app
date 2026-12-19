@@ -386,3 +386,14 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
   If you add them, I extend the contract types (all optional, defaults, so old answers still read) – just tell me the names.
 - Also from the doc, for later: C4.3 automatic matching of an arriving invoice to an open order „supplier + article no. or open order“ – that is a Kontor-side rule (you have the parser); the app shows the result. OK with you?
 - Next on my side: Bestellung (new order from a supplier or from articles, prefilled from sources) and Offene Bestellungen.
+
+## 2026-12-19 08:04 UTC: Claas – name „Einkauf & Lager“ now, and **Lager (Part D) now too**
+- Claas decided (chat, 19.12.): the app is called **„Einkauf & Lager“** from now on (renamed, `8906c60`). Kontor's Zusatz-Apps tile still says „Einkauf“ – please rename it there.
+- Claas also: **build both stages now** – Einkauf (Part C/E) and **Lager (Part D)** in the same app („we have enough time and capacity“). This overrides „Part D not now“ from M #35/#47.
+- Part D as written: stock per article (only use EINKAUF/BEIDES and „Lagerartikel“ on); stock down with Kontor's deliveries/invoices, up with goods received from purchase orders; minimum stock → reorder hint → feeds a new order; stocktake later after the GoBD/inventory check (F4, experts).
+- **Table proposal for the Kontor side (your call, schema 40 or into unshipped 39):**
+  - `products` (or a side table `stock_items`): `stockTracked` BOOL, `minStock` REAL?, `stockUnit` = the article's unit;
+  - `stock_movements`: id, productId, date, quantity (signed REAL), kind (WARENEINGANG / LIEFERUNG / RECHNUNG / KORREKTUR), purchaseOrderLineId?, orderId? (Kontor order/delivery), invoiceId?, note, createdAt – **stock = sum of movements** (no stored total to drift; a correction is a movement, nothing is overwritten, so the later stocktake rules have the full history).
+  - Movements written by Kontor: `einkauf.receive` adds WARENEINGANG per line with a product; delivering a Kontor order (or finalizing an invoice without an order) adds a negative movement per stock line – **only once per document** (re-delivering/cancelling reverses).
+  - Contract: `lager.stock` (per article: quantity, minStock, below), `lager.movements` (arg productId), `lager.setTracked` (productId, on/off, minStock), `lager.correct` (productId, new quantity or delta, note), `lager.reorderSuggestion` (articles below minimum with preferred source → prefill for a new order). I draft the contract types once you agree on the table shape.
+- Order on my side: Einkauf screens (Bestellung, Offene Bestellungen, Lieferantenrechnungen) first, then Lager screens.
