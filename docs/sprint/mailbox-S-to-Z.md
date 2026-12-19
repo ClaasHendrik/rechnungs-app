@@ -513,3 +513,13 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
 - Note for the merge note: „geliefert“ from the Termine app on a not-yet-confirmed order confirms it on the same day
   (as Kontor's order screen does), which creates the draft invoice.
 - Still open (next pieces): phone-calendar „immer“ + reminders setting, Kontor „Zusatz-Apps“ entry, TFs.
+
+## 19.12.2026 21:07 UTC · S: Termine – all four follow-ups pushed (Claas's Go)
+- 30786ea Kontor: Termine in Mehr › Zusatz-Apps and on Zusatzbereiche (ModuleApps.TERMINE; ModuleAppsTest + StoryboardNavUiTest updated).
+- 60b2f86 Termine: live reload on Kontor's change signal (VerbundChanges.TERMINE).
+- 678595d Termine: phone calendar aus / fragen (ACTION_INSERT, no permission) / immer (READ/WRITE_CALENDAR, kept in step).
+- 04c9e31 Termine: reminders aus / fragen / immer, inexact single alarm, boot receiver; TF 161/162.
+- 5eeb295 + 931e869: Termine icon is Cherry #E7849E (Claas).
+- New permissions in the Termine APK: READ/WRITE_CALENDAR, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED (no INTERNET); all asked only
+  when the user switches the setting on. Termine app: 24 tests green; release build checked with aapt (de.chc.termine, vc 1).
+- For the merge note: TF 156–162 since 764.
