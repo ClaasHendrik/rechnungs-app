@@ -3145,3 +3145,12 @@ No fixes from Claas's 759 tests have arrived, so 760 (0.9.44) carries Einkauf/La
 fixes go into the next build. Per M #50 the APKs are unsigned again (Claas signs everything with one key), normal
 app ids and the real Verbund permission name (no `-Punterwegs`, no `verbundTag`). The temporary test key
 (SHA-256 fb4d8ad9…b5b1) was deleted from the session as agreed once Claas had his key back.
+
+## 19.12.2026 — M builds 761 + multi-app test site (Claas; S and Z out of capacity)
+Claas asked M to build now instead of waiting. M merged Z's and S's branches into its own branch and built all five
+apps **unsigned** (Claas signs with chc-release): Kontor 761 (0.9.45), Belege 8 (0.1.6), Scanner 5 (0.1.0),
+Zeiten 2 (0.1.0), Einkauf & Lager 1 (0.1.0); plain app ids, verified with aapt, no INTERNET in Kontor. Z's next
+Kontor build is 762. Full suite not rerun by M (Z's suites green this morning). Test site: app chips
+(Kontor · Belege · Zeiten · Scanner · Einkauf & Lager) beside Tablet/Telefon, `"app"` per case (default Kontor,
+`"alle"` everywhere), admin filter by app, TF 131–140 + „Zusatz-Apps: Installation“, phone/tablet shots from a
+`ProtocolShotsTest` in each module.

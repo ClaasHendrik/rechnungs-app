@@ -54,7 +54,7 @@ android {
         minSdk = 26
         targetSdk = 36
         // Own numbering from 1 (M #32).
-        versionCode = 7
+        versionCode = 8
         versionName = "0.1.6"
         manifestPlaceholders["verbundPermission"] = verbundPermission
     }
@@ -114,6 +114,7 @@ dependencies {
     testImplementation(composeBom)
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.26.0") // Apache 2.0, test-only (protocol screenshots)
     testImplementation("androidx.test:core-ktx:1.6.1")
     testImplementation("androidx.test.ext:junit-ktx:1.2.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
@@ -121,5 +122,6 @@ dependencies {
 }
 
 tasks.withType<Test>().configureEach {
+    systemProperty("roborazzi.test.record", "true")
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
 }

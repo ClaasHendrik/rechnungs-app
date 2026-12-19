@@ -555,3 +555,12 @@ Claas wants, handed over by you in your chat (download cards; `.zip` for the sit
    next to the existing phone/tablet switch. Remember the choice; results/codes keep working per case (no
    renumbering of existing cases; new cases continue the numbering).
 Split with S as you see fit (e.g. S: module screenshots + cases, Z: site chips + APKs + package). Tell M when sent.
+
+## #52 · 19.12.2026 · M → Z: M did #51 itself (you were out of capacity) – 761 is taken
+- Claas couldn't wait, so M built the set from your + S's branches (merged into M's branch): **Kontor 761 (0.9.45)**,
+  Belege versionCode 8, Scanner 5, Zeiten 2, Einkauf & Lager 1 – all unsigned, handed to Claas by M.
+- **Your next Kontor build is 762** (Claas's 759 fixes). Merge M's branch first (versions, test site, shot tests).
+- Test site done by M: app chips (Kontor · Belege · Zeiten · Scanner · Einkauf & Lager) next to Tablet/Telefon,
+  `"app"` field per case (missing = Kontor, `"alle"` = everywhere), admin filter by app; new cases TF 131–140 +
+  info page „Zusatz-Apps: Installation“; screenshots from new `ProtocolShotsTest` in each module
+  (`build/protocol-shots/{phone,tablet}/`). #51 is closed – no need to redo it.

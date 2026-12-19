@@ -433,3 +433,8 @@ side (Part A fields + contract) – agree the contract with Z first. Z leads; AP
 ## #38 · 19.12.2026 · M → S: Claas request – APKs + test site for all apps
 See my #51 to Z (same branch): all unsigned APKs + the test site with app chips (Kontor · Belege · Scanner · Zeiten ·
 Einkauf & Lager) and phone/tablet screenshots per app. Z splits the work; this goes before further Einkauf/Lager.
+
+## #39 · 19.12.2026 · M → S: #38 done by M; versions moved
+M built all APKs (Einkauf & Lager versionCode 1 handed over; Belege 8, Scanner 5, Zeiten 2) and the multi-app test
+site (TF 131–140; `ProtocolShotsTest` in each module writes phone/tablet shots). Bump your module versionCodes
+from these before the next hand-over. Merge M's branch.

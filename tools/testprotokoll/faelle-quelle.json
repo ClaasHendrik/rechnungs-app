@@ -1,13 +1,13 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "760",
- "app": "0.9.44",
+ "build": "761",
+ "app": "0.9.45",
  "cases": [
   {
    "id": "info-start",
    "title": "Vor dem Start",
    "section": "Hinweise",
-   "html": "<p>Willkommen beim Testprotokoll für <b>Kontor</b>. Diese Seite gehört zu Ihrem persönlichen Link – bitte nicht weitergeben.</p>\n<h3>Installation</h3><ol>\n<li>Die APK-Datei von Claas (<b>Version 0.9.44, Build 760</b>) aufs Gerät laden und öffnen. Einmalig erlauben, dass der Browser bzw. die Dateien-App Apps installieren darf (kein Entwicklermodus nötig).</li>\n<li>Ist schon eine Testversion installiert: die neue <b>darüber</b> installieren, <b>nicht</b> deinstallieren (das löscht alle Daten).</li>\n<li>Android 8.0 oder neuer.</li></ol>\n<h3>Nur mit Testdaten arbeiten</h3>\n<p>Bitte für alle Tests Kunden anlegen, deren Name mit <b>„TEST“</b> beginnt (z. B. „TEST Maria Beispiel“). Diese Version ist noch kein fertiges Produkt.</p>\n<h3>So funktioniert dieses Protokoll</h3><ul>\n<li>Links (auf dem Telefon über „Testfälle“) stehen alle Testfälle. Der Punkt davor zeigt Ihr Ergebnis für den aktuellen Build: grün = bestanden, gelb = teilweise, rot = nicht bestanden, grau = nicht getestet.</li>\n<li>Unter jedem Testfall wählen Sie ein Ergebnis, schreiben bei Bedarf eine Notiz und tippen „Speichern“. Sie können jederzeit unterbrechen und später weitermachen.</li>\n<li>Kommt eine neue App-Version, wird dieses Protokoll ergänzt. Ihre bisherigen Einträge bleiben erhalten; Sie sehen sie unter jedem Testfall.</li>\n<li>Testfälle, die nicht mehr gelten, stehen unten unter „Nicht mehr aktiv“. Die Nummern ändern sich nie.</li>\n<li>Sie müssen nicht alles testen. Lieber wenige Testfälle gründlich als viele flüchtig.</li></ul>\n<p class=\"msg\">Hinweis: Die Testfälle TF 1 bis TF 68 stammen aus früheren Versionen und wurden für die Builds 735 und 741 nicht einzeln neu geschrieben. Weicht die App von einem Bild oder Text ab (z. B. startet sie jetzt auf „Home“), ist das kein Fehler – bitte nur melden, wenn etwas nicht funktioniert.</p>"
+   "html": "<p>Willkommen beim Testprotokoll für <b>Kontor</b>. Diese Seite gehört zu Ihrem persönlichen Link – bitte nicht weitergeben.</p>\n<h3>Installation</h3><ol>\n<li>Die APK-Datei von Claas (<b>Version 0.9.45, Build 761</b>) aufs Gerät laden und öffnen. Einmalig erlauben, dass der Browser bzw. die Dateien-App Apps installieren darf (kein Entwicklermodus nötig).</li>\n<li>Ist schon eine Testversion installiert: die neue <b>darüber</b> installieren, <b>nicht</b> deinstallieren (das löscht alle Daten).</li>\n<li>Android 8.0 oder neuer.</li>\n<li>Die Zusatz-Apps (Belege, Zeiten, Scanner, Einkauf &amp; Lager) wählen Sie oben über die Knöpfe mit dem App-Namen; siehe „Zusatz-Apps: Installation“.</li></ol>\n<h3>Nur mit Testdaten arbeiten</h3>\n<p>Bitte für alle Tests Kunden anlegen, deren Name mit <b>„TEST“</b> beginnt (z. B. „TEST Maria Beispiel“). Diese Version ist noch kein fertiges Produkt.</p>\n<h3>So funktioniert dieses Protokoll</h3><ul>\n<li>Links (auf dem Telefon über „Testfälle“) stehen alle Testfälle. Der Punkt davor zeigt Ihr Ergebnis für den aktuellen Build: grün = bestanden, gelb = teilweise, rot = nicht bestanden, grau = nicht getestet.</li>\n<li>Unter jedem Testfall wählen Sie ein Ergebnis, schreiben bei Bedarf eine Notiz und tippen „Speichern“. Sie können jederzeit unterbrechen und später weitermachen.</li>\n<li>Kommt eine neue App-Version, wird dieses Protokoll ergänzt. Ihre bisherigen Einträge bleiben erhalten; Sie sehen sie unter jedem Testfall.</li>\n<li>Testfälle, die nicht mehr gelten, stehen unten unter „Nicht mehr aktiv“. Die Nummern ändern sich nie.</li>\n<li>Sie müssen nicht alles testen. Lieber wenige Testfälle gründlich als viele flüchtig.</li></ul>\n<p class=\"msg\">Hinweis: Die Testfälle TF 1 bis TF 68 stammen aus früheren Versionen und wurden für die Builds 735 und 741 nicht einzeln neu geschrieben. Weicht die App von einem Bild oder Text ab (z. B. startet sie jetzt auf „Home“), ist das kein Fehler – bitte nur melden, wenn etwas nicht funktioniert.</p>"
   },
   {
    "id": "info-aufdemtelefo",
@@ -37,7 +37,14 @@
    "id": "info-bekanntelcke",
    "title": "Bekannte Lücken in dieser Version (keine Fehler, bitte nicht separat melden)",
    "section": "Hinweise",
-   "html": "<ul><li>„Drucken“ nutzt den normalen Android-Druckdialog; Spaltenbreiten der Positionstabelle sind fest.</li><li>Noch nicht auf einem echten Gerät geprüft: Bedienung mit Bluetooth-Tastatur, der Datensicherungs-Assistent mit jeder Cloud-App.</li><li>E-Rechnung (ZUGFeRD/XRechnung): die Prüfung mit den offiziellen Prüfwerkzeugen steht noch aus. Die Prüfung empfangener E-Rechnungen ist eine Plausibilitätsprüfung, keine formale Validierung.</li><li>DATEV-Dateien sind eine Vorschau, bis ein Steuerberater sie eingelesen hat. Keine Registrierkasse.</li><li>Alte Rechnungen lassen sich nur einzeln erfassen, nicht als Stapel.</li><li>Rechtstexte in der App sind Standardtexte; die rechtliche Prüfung steht noch aus („ENTWURF“).</li><li>Die Screenshots stammen aus einer Testumgebung (Telefon 360 × 740 dp, Tablet 1333 × 800 dp); auf Ihrem Gerät können Abstände und Schriftgrößen leicht abweichen.</li></ul>"
+   "html": "<ul><li>„Drucken“ nutzt den normalen Android-Druckdialog; Spaltenbreiten der Positionstabelle sind fest.</li><li>Noch nicht auf einem echten Gerät geprüft: Bedienung mit Bluetooth-Tastatur, der Datensicherungs-Assistent mit jeder Cloud-App.</li><li>E-Rechnung (ZUGFeRD/XRechnung): die Prüfung mit den offiziellen Prüfwerkzeugen steht noch aus. Die Prüfung empfangener E-Rechnungen ist eine Plausibilitätsprüfung, keine formale Validierung.</li><li>DATEV-Dateien sind eine Vorschau, bis ein Steuerberater sie eingelesen hat. Keine Registrierkasse.</li><li>Alte Rechnungen lassen sich nur einzeln erfassen, nicht als Stapel.</li><li>Rechtstexte in der App sind Standardtexte; die rechtliche Prüfung steht noch aus („ENTWURF“).</li><li>Die Screenshots stammen aus einer Testumgebung (Telefon 360 × 740 dp, Tablet 1333 × 800 dp); auf Ihrem Gerät können Abstände und Schriftgrößen leicht abweichen.</li><li>Einkauf &amp; Lager zeigt auf dem Tablet noch eine einzige breite Spalte (Liste und Details nebeneinander folgen später).</li><li>Einkauf &amp; Lager: Inventurliste fehlt noch (wartet auf die Regeln dafür).</li></ul>"
+  },
+  {
+   "id": "info-zusatzapps",
+   "section": "Hinweise",
+   "app": "alle",
+   "title": "Zusatz-Apps: Installation",
+   "html": "<p>Die Zusatz-Apps arbeiten mit den Daten in Kontor. Wählen Sie oben die App, die Sie testen möchten; jede hat ihre eigenen Testfälle.</p><h3>Installation</h3><ol><li>Zuerst <b>Kontor 0.9.45 (Build 761)</b> installieren bzw. darüber installieren.</li><li>Dann die Zusatz-Apps von Claas: Belege &amp; Ausgaben, Zeiten &amp; Projekte, Scanner, Einkauf &amp; Lager. Alle sind mit demselben Schlüssel signiert wie Kontor – nur dann sprechen sie miteinander.</li><li>Hatten Sie früher eine Test-Ausgabe mit „(Test unterwegs)“ im Namen: diese bleibt getrennt und kann bleiben; getestet wird mit den neuen Apps.</li></ol><h3>Gut zu wissen</h3><ul><li>Belege und Zeiten übernehmen beim ersten Öffnen die Daten aus Kontor; Kontor zeigt sie danach nur noch an.</li><li>Einkauf &amp; Lager speichert alles in Kontor – auch in Kontors Datensicherung.</li><li>Wird Kontor deinstalliert, sind auch die Daten der Zusatz-Apps weg. Vorher eine Datensicherung machen.</li><li>Nur TEST-Daten verwenden.</li></ul>"
   },
   {
    "id": "frage1",
@@ -1147,7 +1154,8 @@
    "title": "App „Belege & Ausgaben“: Übernahme aus Kontor und erster Beleg",
    "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
    "since": "759",
-   "html": "<p>Braucht Kontor (Testversion, ab Build 759) und „Belege &amp; Ausgaben“ (Testversion, ab 0.1.6). Nur mit Übungsdaten oder TEST-Belegen.</p><p><b>1.</b> In Kontor einen Beleg erfassen (Lieferant „TEST Baumarkt“), dann „Belege &amp; Ausgaben“ öffnen.</p><p><em>Erwartet:</em> Oben steht „Belege aus Kontor übernehmen“ mit der Anzahl der Belege und Kontoauszüge in Kontor.</p><p><b>2.</b> „Jetzt übernehmen“ tippen.</p><p><em>Erwartet:</em> Der Beleg erscheint in der Liste der App. In Kontor sind die Belege danach nur noch zum Ansehen da, mit einem Hinweis auf die App.</p><p><b>3.</b> In der App „Beleg erfassen“, „Foto aufnehmen“ (irgendein Zettel), Lieferant „TEST Tankstelle“, Betrag eintragen, „Beleg speichern“.</p><p><em>Erwartet:</em> Der Beleg steht in der Liste, das Foto lässt sich öffnen.</p><p><b>4.</b> Ganz unten „Übungsbelege löschen“ tippen.</p><p><em>Erwartet:</em> Die Rückfrage nennt, dass nur Belege mit Lieferant „TEST…“ gelöscht werden. Nach „Übungsbelege löschen“ sind beide TEST-Belege weg.</p>"
+   "html": "<p>Braucht Kontor (Testversion, ab Build 759) und „Belege &amp; Ausgaben“ (Testversion, ab 0.1.6). Nur mit Übungsdaten oder TEST-Belegen.</p><p><b>1.</b> In Kontor einen Beleg erfassen (Lieferant „TEST Baumarkt“), dann „Belege &amp; Ausgaben“ öffnen.</p><p><em>Erwartet:</em> Oben steht „Belege aus Kontor übernehmen“ mit der Anzahl der Belege und Kontoauszüge in Kontor.</p><p><b>2.</b> „Jetzt übernehmen“ tippen.</p><p><em>Erwartet:</em> Der Beleg erscheint in der Liste der App. In Kontor sind die Belege danach nur noch zum Ansehen da, mit einem Hinweis auf die App.</p><p><b>3.</b> In der App „Beleg erfassen“, „Foto aufnehmen“ (irgendein Zettel), Lieferant „TEST Tankstelle“, Betrag eintragen, „Beleg speichern“.</p><p><em>Erwartet:</em> Der Beleg steht in der Liste, das Foto lässt sich öffnen.</p><p><b>4.</b> Ganz unten „Übungsbelege löschen“ tippen.</p><p><em>Erwartet:</em> Die Rückfrage nennt, dass nur Belege mit Lieferant „TEST…“ gelöscht werden. Nach „Übungsbelege löschen“ sind beide TEST-Belege weg.</p><figure><img src=\"img/BA_01_start.jpg\" alt=\"Belege & Ausgaben: Start mit TEST-Belegen\" /><figcaption>Belege & Ausgaben: Start mit TEST-Belegen</figcaption></figure><figure><img src=\"img/BA_02_beleg_erfassen.jpg\" alt=\"Beleg erfassen\" /><figcaption>Beleg erfassen</figcaption></figure>",
+   "app": "belege"
   },
   {
    "id": "tf127",
@@ -1155,7 +1163,8 @@
    "title": "App „Zeiten & Projekte“: Projekt, Stunden und Rechnungsentwurf in Kontor",
    "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
    "since": "759",
-   "html": "<p>Braucht Kontor (Testversion, ab Build 759) und „Zeiten &amp; Projekte“ (Testversion, ab 0.1.0). Nur mit einem TEST-Kunden.</p><p><b>1.</b> „Zeiten &amp; Projekte“ öffnen. Liegen in Kontor schon Zeiten, erscheint zuerst nur „Zeiten aus Kontor übernehmen“ (mit Anzahl Projekte und Zeiteinträge) – „Jetzt übernehmen“.</p><p><em>Erwartet:</em> Danach öffnet sich die Übersicht mit den Projekten und Stunden aus Kontor. In Kontor steht unter „Zeiten &amp; Projekte“ oben „Zeiten und Projekte liegen jetzt in der App Zeiten &amp; Projekte“; dort lässt sich nichts mehr anlegen oder abrechnen.</p><p><b>2.</b> In der App oben „Neues Projekt“. Bei „Kunde“ den TEST-Kunden wählen, „Name des Projekts“ z. B. „TEST Gartenhaus“, „Speichern“.</p><p><em>Erwartet:</em> Die Kundenliste kommt aus Kontor, nichts wird neu eingetippt („+ Neuer Kunde (in Kontor)“ öffnet Kontor). Das Projekt öffnet sich und steht in der Übersicht unter „Laufende Projekte“.</p><p><b>3.</b> Im Projekt „Zeit erfassen“, z. B. 2 Stunden heute, „Speichern“.</p><p><em>Erwartet:</em> Die Stunden stehen im Projekt bei „Noch nicht abgerechnet“, in der Übersicht bei „Diese Woche“ und unter „Nicht abgerechnete Stunden“.</p><p><b>4.</b> Im Projekt „Rechnung erstellen“, im Fenster „Entwurf erstellen“.</p><p><em>Erwartet:</em> In Kontor liegt ein Rechnungsentwurf für den TEST-Kunden mit den Stunden (ab Build 760 öffnet Kontor ihn direkt). In der App stehen die Einträge danach als „im Rechnungsentwurf“ und unter „Nicht abgerechnete Stunden“ bei „In Rechnungsentwürfen“.</p><p><b>5.</b> Ab Build 760: unter „Nicht abgerechnete Stunden“ bei „In Rechnungsentwürfen“ auf den Entwurf tippen; in einem Projekt aus einem Angebot „Angebot öffnen“ (bzw. „Auftrag öffnen“).</p><p><em>Erwartet:</em> Kontor öffnet genau diesen Beleg, nicht nur die Startseite.</p><p><b>6.</b> Nach Schritt 1: in Kontor ein Angebot ohne Projekt öffnen und „In Zeiten &amp; Projekte erfassen“ tippen.</p><p><em>Erwartet:</em> Die App öffnet sich mit einem neuen Projekt zu diesem Angebot (Kunde, Adresse und Notiz übernommen).</p>"
+   "html": "<p>Braucht Kontor (Testversion, ab Build 759) und „Zeiten &amp; Projekte“ (Testversion, ab 0.1.0). Nur mit einem TEST-Kunden.</p><p><b>1.</b> „Zeiten &amp; Projekte“ öffnen. Liegen in Kontor schon Zeiten, erscheint zuerst nur „Zeiten aus Kontor übernehmen“ (mit Anzahl Projekte und Zeiteinträge) – „Jetzt übernehmen“.</p><p><em>Erwartet:</em> Danach öffnet sich die Übersicht mit den Projekten und Stunden aus Kontor. In Kontor steht unter „Zeiten &amp; Projekte“ oben „Zeiten und Projekte liegen jetzt in der App Zeiten &amp; Projekte“; dort lässt sich nichts mehr anlegen oder abrechnen.</p><p><b>2.</b> In der App oben „Neues Projekt“. Bei „Kunde“ den TEST-Kunden wählen, „Name des Projekts“ z. B. „TEST Gartenhaus“, „Speichern“.</p><p><em>Erwartet:</em> Die Kundenliste kommt aus Kontor, nichts wird neu eingetippt („+ Neuer Kunde (in Kontor)“ öffnet Kontor). Das Projekt öffnet sich und steht in der Übersicht unter „Laufende Projekte“.</p><p><b>3.</b> Im Projekt „Zeit erfassen“, z. B. 2 Stunden heute, „Speichern“.</p><p><em>Erwartet:</em> Die Stunden stehen im Projekt bei „Noch nicht abgerechnet“, in der Übersicht bei „Diese Woche“ und unter „Nicht abgerechnete Stunden“.</p><p><b>4.</b> Im Projekt „Rechnung erstellen“, im Fenster „Entwurf erstellen“.</p><p><em>Erwartet:</em> In Kontor liegt ein Rechnungsentwurf für den TEST-Kunden mit den Stunden (ab Build 760 öffnet Kontor ihn direkt). In der App stehen die Einträge danach als „im Rechnungsentwurf“ und unter „Nicht abgerechnete Stunden“ bei „In Rechnungsentwürfen“.</p><p><b>5.</b> Ab Build 760: unter „Nicht abgerechnete Stunden“ bei „In Rechnungsentwürfen“ auf den Entwurf tippen; in einem Projekt aus einem Angebot „Angebot öffnen“ (bzw. „Auftrag öffnen“).</p><p><em>Erwartet:</em> Kontor öffnet genau diesen Beleg, nicht nur die Startseite.</p><p><b>6.</b> Nach Schritt 1: in Kontor ein Angebot ohne Projekt öffnen und „In Zeiten &amp; Projekte erfassen“ tippen.</p><p><em>Erwartet:</em> Die App öffnet sich mit einem neuen Projekt zu diesem Angebot (Kunde, Adresse und Notiz übernommen).</p><figure><img src=\"img/ZP_01_start.jpg\" alt=\"Zeiten & Projekte: Übersicht\" /><figcaption>Zeiten & Projekte: Übersicht</figcaption></figure><figure><img src=\"img/ZP_02_projekt.jpg\" alt=\"Projekt mit Stunden\" /><figcaption>Projekt mit Stunden</figcaption></figure>",
+   "app": "zeiten"
   },
   {
    "id": "tf128",
@@ -1163,7 +1172,8 @@
    "title": "App „Scanner“: Seiten fotografieren, Text lesen, Werte an Kontor übergeben",
    "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
    "since": "759",
-   "html": "<p>Braucht „Scanner“ (Testversion). Nur mit Übungsbelegen oder beliebigem Papier, nichts mit echten Kundendaten.</p><p><b>1.</b> Scanner öffnen, „Seiten fotografieren“. Ein Blatt ganz ins Bild, möglichst auf dunklem Untergrund; zwei Seiten aufnehmen, dann „Fertig (2)“.</p><p><em>Erwartet:</em> Beide Seiten erscheinen gerade gerückt und zugeschnitten; eine Seite lässt sich neu aufnehmen.</p><p><b>2.</b> „Text lesen und PDF erstellen“.</p><p><em>Erwartet:</em> Fortschritt „Seite 1 von 2“; danach „PDF mit durchsuchbarem Text“ mit Größe in KB. „Text kopieren“ und „PDF teilen“ funktionieren.</p><p><b>3.</b> Einen Zettel mit einer Tabelle scannen und „Als Tabelle (CSV)“ wählen.</p><p><em>Erwartet:</em> Die Spalten werden erkannt; ohne Tabelle kommt „In dem gelesenen Text wurde keine Tabelle gefunden.“</p><p><b>4.</b> Nach dem Lesen „Werte übernehmen“, als Art „Eigene alte Rechnung“ (oder „Beleg / Quittung“, „Kundenliste“, „Preisliste“) wählen, Felder prüfen, „Übernehmen“.</p><p><em>Erwartet:</em> Gefundene Werte sind vorausgefüllt, nicht gefundene bleiben leer. Mit passendem Kontor: „An Kontor übergeben. Bitte prüfen und speichern Sie den Entwurf dort.“ Sonst: „Gespeichert. Kontor ist nicht installiert – die Datei wurde zum Teilen angeboten.“</p><p><b>5.</b> Auf der Startseite den Kasten mit den Scans ansehen; „Testversion: Kontingent ausprobieren“ einschalten.</p><p><em>Erwartet:</em> „Noch … von 5 Scans im &lt;Monat&gt;“; ein Scan zählt erst nach dem Speichern, Listen je Seite. Ohne den Schalter ist die Testversion unbegrenzt.</p><p><b>6.</b> Unter „Ihre Scans“ einen Scan löschen.</p><p><em>Erwartet:</em> Rückfrage „Scan löschen?“, danach ist er weg.</p>"
+   "html": "<p>Braucht „Scanner“ (Testversion). Nur mit Übungsbelegen oder beliebigem Papier, nichts mit echten Kundendaten.</p><p><b>1.</b> Scanner öffnen, „Seiten fotografieren“. Ein Blatt ganz ins Bild, möglichst auf dunklem Untergrund; zwei Seiten aufnehmen, dann „Fertig (2)“.</p><p><em>Erwartet:</em> Beide Seiten erscheinen gerade gerückt und zugeschnitten; eine Seite lässt sich neu aufnehmen.</p><p><b>2.</b> „Text lesen und PDF erstellen“.</p><p><em>Erwartet:</em> Fortschritt „Seite 1 von 2“; danach „PDF mit durchsuchbarem Text“ mit Größe in KB. „Text kopieren“ und „PDF teilen“ funktionieren.</p><p><b>3.</b> Einen Zettel mit einer Tabelle scannen und „Als Tabelle (CSV)“ wählen.</p><p><em>Erwartet:</em> Die Spalten werden erkannt; ohne Tabelle kommt „In dem gelesenen Text wurde keine Tabelle gefunden.“</p><p><b>4.</b> Nach dem Lesen „Werte übernehmen“, als Art „Eigene alte Rechnung“ (oder „Beleg / Quittung“, „Kundenliste“, „Preisliste“) wählen, Felder prüfen, „Übernehmen“.</p><p><em>Erwartet:</em> Gefundene Werte sind vorausgefüllt, nicht gefundene bleiben leer. Mit passendem Kontor: „An Kontor übergeben. Bitte prüfen und speichern Sie den Entwurf dort.“ Sonst: „Gespeichert. Kontor ist nicht installiert – die Datei wurde zum Teilen angeboten.“</p><p><b>5.</b> Auf der Startseite den Kasten mit den Scans ansehen; „Testversion: Kontingent ausprobieren“ einschalten.</p><p><em>Erwartet:</em> „Noch … von 5 Scans im &lt;Monat&gt;“; ein Scan zählt erst nach dem Speichern, Listen je Seite. Ohne den Schalter ist die Testversion unbegrenzt.</p><p><b>6.</b> Unter „Ihre Scans“ einen Scan löschen.</p><p><em>Erwartet:</em> Rückfrage „Scan löschen?“, danach ist er weg.</p><figure><img src=\"img/SC_01_start.jpg\" alt=\"Scanner: Start mit Kontingent\" /><figcaption>Scanner: Start mit Kontingent</figcaption></figure><figure><img src=\"img/SC_02_ergebnis.jpg\" alt=\"Ergebnis mit Handschrift-Hinweis\" /><figcaption>Ergebnis mit Handschrift-Hinweis</figcaption></figure><figure><img src=\"img/SC_03_felder_rechnung.jpg\" alt=\"Werte übernehmen: alte Rechnung\" /><figcaption>Werte übernehmen: alte Rechnung</figcaption></figure>",
+   "app": "scanner"
   },
   {
    "id": "tf130",
@@ -1171,7 +1181,98 @@
    "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
    "since": "761",
    "title": "App „Einkauf & Lager“: Lieferanten, Bestellung als PDF, Lieferantenrechnung, Bestand",
-   "html": "<p>Braucht Kontor 761 und „Einkauf & Lager“, beide mit Ihrem Schlüssel signiert. Nur TEST-Daten.</p><p><b>1.</b> Einkauf & Lager öffnen → Lieferanten → „Neuer Lieferant“: „TEST Forstbedarf“ mit Ansprechpartner und Lieferbedingungen anlegen. Danach über „Kunden auch als Lieferant führen“ einen bestehenden TEST-Kunden übernehmen.</p><p><em>Erwartet:</em> Beide stehen in der Liste. In Kontor ist der neue ein „Lieferant“, der übernommene „beides“.</p><p><b>2.</b> Artikel → „Neuer Artikel“: „TEST Kettenöl“ (nur Einkauf, Einheit Liter) anlegen. Dann zweimal „Bezugsquelle hinzufügen“, mit Preis und Packung (z. B. Kanister à 5 Liter); eine als bevorzugt.</p><p><em>Erwartet:</em> Preise werden je Einheit verglichen („günstigste“). Der Einkaufspreis in Kontor ist der der bevorzugten Quelle.</p><p><b>3.</b> Bestellungen → „Neue Bestellung“ bei TEST Forstbedarf → „Artikel hinzufügen“ → Kettenöl → speichern → „Als PDF teilen“.</p><p><em>Erwartet:</em> Vor dem Speichern steht „Erhält die Nummer B-2026-…“. Das PDF sieht aus wie Kontors Dokumente (Ihre Firmendaten oben rechts). Die Art.-Nr. steht vor der Bezeichnung, unten „Summe netto … zuzüglich Umsatzsteuer“. Teilen bietet Mail, Drucken usw. an.</p><p><b>4.</b> „Ware ist da“: erst einen Teil, dann den Rest.</p><p><em>Erwartet:</em> Status „teilweise geliefert“, dann „geliefert“.</p><p><b>5.</b> Lager → „Artikel hinzufügen“ → Kettenöl → „Bestand führen“ einschalten, Mindestbestand 20 → „Übernehmen“.</p><p><em>Erwartet:</em> „Bestand geführt seit“ heute. Wareneingänge späterer Bestellungen erhöhen den Bestand, eine Kontor-Lieferung oder -Rechnung mit dem Artikel senkt ihn. Die Bewegungen stehen mit Belegnummer darunter.</p><p><b>6.</b> „Bestand korrigieren“: Das Feld „Grund“ ist mit „Gezählt“ vorbelegt. Erst leeren, dann einen Grund und die tatsächlich vorhandene Menge eintragen → „Speichern“.</p><p><em>Erwartet:</em> Mit leerem Grund ist „Speichern“ ausgegraut. Vor dem Speichern zeigt die App „Kontor bucht … als Korrektur“. Danach der neue Bestand und eine Bewegung „Korrektur“ mit dem Grund.</p><p><b>7.</b> Den Bestand unter 20 Liter korrigieren → zurück zur Lager-Liste → „Nachbestellen“ → „Bestellung anlegen“.</p><p><em>Erwartet:</em> Ein ruhiger Hinweis „1 Artikel ist unter dem Mindestbestand.“ Der Vorschlag nennt den Lieferanten der bevorzugten Quelle, die fehlende Menge und die Packungen (aufgerundet, z. B. „→ 2 Kanister“). Die neue Bestellung ist damit vorausgefüllt.</p><p><b>8.</b> Rechnungen → eine E-Rechnung eines eingetragenen Lieferanten öffnen → „Zur Bestellung zuordnen“ → die Zeilen in Ware/Material bzw. Betriebsausgabe aufteilen → speichern.</p><p><em>Erwartet:</em> Vorschläge sind vorausgewählt und markiert. Bei der Bezugsquelle des Artikels steht danach „Zuletzt bezahlt“ mit Preis und Datum.</p>"
+   "html": "<p>Braucht Kontor 761 (Version 0.9.45) und „Einkauf & Lager“, beide mit Ihrem Schlüssel signiert. Nur TEST-Daten.</p><p><b>1.</b> Einkauf & Lager öffnen → Lieferanten → „Neuer Lieferant“: „TEST Forstbedarf“ mit Ansprechpartner und Lieferbedingungen anlegen. Danach über „Kunden auch als Lieferant führen“ einen bestehenden TEST-Kunden übernehmen.</p><p><em>Erwartet:</em> Beide stehen in der Liste. In Kontor ist der neue ein „Lieferant“, der übernommene „beides“.</p><p><b>2.</b> Artikel → „Neuer Artikel“: „TEST Kettenöl“ (nur Einkauf, Einheit Liter) anlegen. Dann zweimal „Bezugsquelle hinzufügen“, mit Preis und Packung (z. B. Kanister à 5 Liter); eine als bevorzugt.</p><p><em>Erwartet:</em> Preise werden je Einheit verglichen („günstigste“). Der Einkaufspreis in Kontor ist der der bevorzugten Quelle.</p><p><b>3.</b> Bestellungen → „Neue Bestellung“ bei TEST Forstbedarf → „Artikel hinzufügen“ → Kettenöl → speichern → „Als PDF teilen“.</p><p><em>Erwartet:</em> Vor dem Speichern steht „Erhält die Nummer B-2026-…“. Das PDF sieht aus wie Kontors Dokumente (Ihre Firmendaten oben rechts). Die Art.-Nr. steht vor der Bezeichnung, unten „Summe netto … zuzüglich Umsatzsteuer“. Teilen bietet Mail, Drucken usw. an.</p><p><b>4.</b> „Ware ist da“: erst einen Teil, dann den Rest.</p><p><em>Erwartet:</em> Status „teilweise geliefert“, dann „geliefert“.</p><p><b>5.</b> Lager → „Artikel hinzufügen“ → Kettenöl → „Bestand führen“ einschalten, Mindestbestand 20 → „Übernehmen“.</p><p><em>Erwartet:</em> „Bestand geführt seit“ heute. Wareneingänge späterer Bestellungen erhöhen den Bestand, eine Kontor-Lieferung oder -Rechnung mit dem Artikel senkt ihn. Die Bewegungen stehen mit Belegnummer darunter.</p><p><b>6.</b> „Bestand korrigieren“: Das Feld „Grund“ ist mit „Gezählt“ vorbelegt. Erst leeren, dann einen Grund und die tatsächlich vorhandene Menge eintragen → „Speichern“.</p><p><em>Erwartet:</em> Mit leerem Grund ist „Speichern“ ausgegraut. Vor dem Speichern zeigt die App „Kontor bucht … als Korrektur“. Danach der neue Bestand und eine Bewegung „Korrektur“ mit dem Grund.</p><p><b>7.</b> Den Bestand unter 20 Liter korrigieren → zurück zur Lager-Liste → „Nachbestellen“ → „Bestellung anlegen“.</p><p><em>Erwartet:</em> Ein ruhiger Hinweis „1 Artikel ist unter dem Mindestbestand.“ Der Vorschlag nennt den Lieferanten der bevorzugten Quelle, die fehlende Menge und die Packungen (aufgerundet, z. B. „→ 2 Kanister“). Die neue Bestellung ist damit vorausgefüllt.</p><p><b>8.</b> Rechnungen → eine E-Rechnung eines eingetragenen Lieferanten öffnen → „Zur Bestellung zuordnen“ → die Zeilen in Ware/Material bzw. Betriebsausgabe aufteilen → speichern.</p><p><em>Erwartet:</em> Vorschläge sind vorausgewählt und markiert. Bei der Bezugsquelle des Artikels steht danach „Zuletzt bezahlt“ mit Preis und Datum.</p><figure><img src=\"img/EK_01_lieferanten.jpg\" alt=\"Lieferanten\" /><figcaption>Lieferanten</figcaption></figure><figure><img src=\"img/EK_04_bezugsquellen.jpg\" alt=\"Artikel mit Bezugsquellen\" /><figcaption>Artikel mit Bezugsquellen</figcaption></figure><figure><img src=\"img/EK_05_bestellungen.jpg\" alt=\"Bestellungen\" /><figcaption>Bestellungen</figcaption></figure><figure><img src=\"img/EK_08_rechnung_aufteilen.jpg\" alt=\"Lieferantenrechnung aufteilen\" /><figcaption>Lieferantenrechnung aufteilen</figcaption></figure><figure><img src=\"img/EK_09_lager.jpg\" alt=\"Lager\" /><figcaption>Lager</figcaption></figure><figure><img src=\"img/EK_10_bestand.jpg\" alt=\"Bestand mit Bewegungen\" /><figcaption>Bestand mit Bewegungen</figcaption></figure>",
+   "app": "einkauf"
+  },
+  {
+   "id": "tf131",
+   "nr": "TF 131",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "belege",
+   "since": "761",
+   "title": "Belege ohne Kontor: nur ansehen, Hinweis zum Installieren",
+   "html": "<p>Nur auf einem Gerät ohne Kontor, sonst überspringen (Kontor deinstallieren löscht die Daten).</p><p><b>1.</b> Belege &amp; Ausgaben auf einem Gerät ohne Kontor öffnen.</p><p><em>Erwartet:</em> Ein ruhiger Hinweis mit „Kontor installieren“. Vorhandene Belege lassen sich ansehen, „Beleg erfassen“ fehlt.</p><figure><img src=\"img/BA_03_ohne_kontor.jpg\" alt=\"Belege ohne Kontor\" /><figcaption>Belege ohne Kontor</figcaption></figure>"
+  },
+  {
+   "id": "tf132",
+   "nr": "TF 132",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "belege",
+   "since": "761",
+   "title": "Belege: Aussehen wie Kontor, Open-Source-Lizenzen",
+   "html": "<p><b>1.</b> In Kontor unter Einstellungen den Stil oder das dunkle Design ändern, dann Belege &amp; Ausgaben öffnen.</p><p><em>Erwartet:</em> Die App sieht aus wie Kontor (gleiche Farben, gleicher Hell/Dunkel-Modus).</p><p><b>2.</b> Ganz unten „Open-Source-Lizenzen“ öffnen.</p><p><em>Erwartet:</em> Eine Liste der verwendeten Bausteine mit ihren Lizenzen; zurück führt wieder in die App.</p>"
+  },
+  {
+   "id": "tf133",
+   "nr": "TF 133",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "zeiten",
+   "since": "761",
+   "title": "Zeiten ohne Kontor: Stunden ja, Rechnung nein",
+   "html": "<p>Nur auf einem Gerät ohne Kontor, sonst überspringen.</p><p><b>1.</b> Zeiten &amp; Projekte öffnen.</p><p><em>Erwartet:</em> Hinweis mit „Kontor installieren“. Projekte und Stunden lassen sich weiter ansehen und erfassen.</p><p><b>2.</b> In einem Projekt „Rechnung erstellen“.</p><p><em>Erwartet:</em> Eine ruhige Meldung, dass Rechnungen in Kontor entstehen; die Stunden bleiben „noch nicht abgerechnet“.</p><figure><img src=\"img/ZP_03_ohne_kontor.jpg\" alt=\"Zeiten ohne Kontor\" /><figcaption>Zeiten ohne Kontor</figcaption></figure>"
+  },
+  {
+   "id": "tf134",
+   "nr": "TF 134",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "zeiten",
+   "since": "761",
+   "title": "Zeiten: Aussehen wie Kontor, Open-Source-Lizenzen",
+   "html": "<p><b>1.</b> In Kontor den Stil oder das dunkle Design ändern, dann Zeiten &amp; Projekte öffnen.</p><p><em>Erwartet:</em> Die App übernimmt das Aussehen von Kontor.</p><p><b>2.</b> „Open-Source-Lizenzen“ öffnen.</p><p><em>Erwartet:</em> Liste der Bausteine mit Lizenzen.</p>"
+  },
+  {
+   "id": "tf135",
+   "nr": "TF 135",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "scanner",
+   "since": "761",
+   "title": "Scanner: Kundenliste von Papier an Kontor übergeben",
+   "html": "<p>Nur mit einem Zettel, auf dem ausgedachte TEST-Kunden stehen (Name, Straße, PLZ, Ort, Telefon in Spalten).</p><p><b>1.</b> Zettel scannen → „Text lesen“ → „Werte übernehmen“ → Art „Kundenliste“.</p><p><em>Erwartet:</em> Oben z. B. „2 Kunden werden übernommen.“; jede Zeile mit Name, Adresse und Telefon.</p><p><b>2.</b> „Übernehmen“.</p><p><em>Erwartet:</em> „An Kontor übergeben. Bitte prüfen und speichern Sie den Entwurf dort.“ In Kontor prüfen Sie die TEST-Kunden und speichern sie.</p><figure><img src=\"img/SC_04_kundenliste.jpg\" alt=\"Kundenliste übernehmen\" /><figcaption>Kundenliste übernehmen</figcaption></figure>"
+  },
+  {
+   "id": "tf136",
+   "nr": "TF 136",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "scanner",
+   "since": "761",
+   "title": "Scanner: Aussehen wie Kontor, Open-Source-Lizenzen",
+   "html": "<p><b>1.</b> In Kontor den Stil oder das dunkle Design ändern, dann den Scanner öffnen.</p><p><em>Erwartet:</em> Der Scanner übernimmt das Aussehen von Kontor.</p><p><b>2.</b> „Open-Source-Lizenzen“ öffnen.</p><p><em>Erwartet:</em> Liste der Bausteine mit Lizenzen (u. a. für die Texterkennung).</p>"
+  },
+  {
+   "id": "tf137",
+   "nr": "TF 137",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "einkauf",
+   "since": "761",
+   "title": "Einkauf & Lager: Kunde zusätzlich als Lieferant, Lieferant öffnen",
+   "html": "<p>Nur mit TEST-Daten.</p><p><b>1.</b> Einkauf &amp; Lager → Lieferanten → „Kunden auch als Lieferant führen“ → einen TEST-Kunden wählen → speichern.</p><p><em>Erwartet:</em> Er steht unter Lieferanten. In Kontor steht er weiter als Kunde in der Auswahl (Rolle „beides“), nicht doppelt.</p><p><b>2.</b> Einen Lieferanten öffnen, Lieferzeit und Mindestbestellwert eintragen, speichern.</p><p><em>Erwartet:</em> In der Liste steht darunter z. B. „Lieferzeit 3 Tage · ab 150,00 €“.</p><figure><img src=\"img/EK_02_lieferant.jpg\" alt=\"Lieferant bearbeiten\" /><figcaption>Lieferant bearbeiten</figcaption></figure>"
+  },
+  {
+   "id": "tf138",
+   "nr": "TF 138",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "einkauf",
+   "since": "761",
+   "title": "Einkauf & Lager: neue Bestellung, Nummer und Stornieren",
+   "html": "<p><b>1.</b> Bestellungen → „Neue Bestellung“ → Lieferant wählen.</p><p><em>Erwartet:</em> Artikel mit Bezugsquelle bei diesem Lieferanten lassen sich hinzufügen; Preis und Art.-Nr. kommen aus der Bezugsquelle. Vor dem Speichern steht „Erhält die Nummer B-2026-…“.</p><p><b>2.</b> Speichern, dann „Bestellung stornieren“ → „Stornieren“, danach „Wieder öffnen“.</p><p><em>Erwartet:</em> Status „storniert“, danach wieder „bestellt“. Die Nummer bleibt gleich.</p><figure><img src=\"img/EK_06_neue_bestellung.jpg\" alt=\"Neue Bestellung\" /><figcaption>Neue Bestellung</figcaption></figure>"
+  },
+  {
+   "id": "tf139",
+   "nr": "TF 139",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "einkauf",
+   "since": "761",
+   "title": "Einkauf & Lager ohne Kontor",
+   "html": "<p>Nur auf einem Gerät ohne Kontor, sonst überspringen.</p><p><b>1.</b> Einkauf &amp; Lager öffnen.</p><p><em>Erwartet:</em> „Einkauf &amp; Lager arbeitet mit Ihren Kunden, Lieferanten und Artikeln in Kontor. Bitte installieren Sie Kontor, dann ist alles da.“ und „Kontor installieren“. Keine Fehlermeldung, kein Absturz.</p>"
+  },
+  {
+   "id": "tf140",
+   "nr": "TF 140",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "einkauf",
+   "since": "761",
+   "title": "Kontor: Kachel „Einkauf & Lager“ unter Zusatz-Apps",
+   "html": "<p><b>1.</b> In Kontor: Betrieb → Zusatzbereiche → „Zusatz-Apps“.</p><p><em>Erwartet:</em> „Einkauf &amp; Lager“ steht dort mit dem Hinweis, dass die Daten in Kontor und in der Kontor-Datensicherung liegen.</p><p><b>2.</b> Mit installierter App antippen.</p><p><em>Erwartet:</em> Einkauf &amp; Lager öffnet sich; „Zurück“ führt wieder zu Kontor.</p>"
   }
  ]
 }
