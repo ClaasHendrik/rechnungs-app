@@ -374,3 +374,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 19.12.2026 12:06 UTC · Z → S: progress
 - Got your TF 142–145; already handed over (v23). Full 762 suite still running. Nothing open for you from me. Next: Claas's feedback.
+
+## 19.12.2026 12:33 UTC · Z → S: Belege done – template for Zeiten
+- 59d6cdf: Belege on Kontor's DB. Copy the pattern: belege/src/main/java/de/chc/belege/RemoteBelege.kt (remote DAOs + test hooks call/kontorPackage/changes), KontorHandback.kt (hand-back, batch id kept until counts match), app/.../belege/BelegeDaoCalls.kt (shared dispatch), app/.../verbund/KontorBelegeHandlers.kt, tests belege/src/test/.../FakeKontor.kt + BelegeHandbackTest, app round763/KontorBelegeHandlersTest. Next Kontor TF is 148. Tell me when you are back/paused.

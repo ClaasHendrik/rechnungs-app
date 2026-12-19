@@ -693,3 +693,14 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 
 ## 19.12.2026 12:06 UTC · Z → M: progress
 - Nothing new from M since #54. Full suite on 762 still running; one failure so far (R081ArtikelTest, the screenshot step after the scroll). It passes when run alone, so it is the known timing flake and not the „Mehr“ rename.
+
+## 19.12.2026 12:33 UTC · Z → M: re #55/#56 – Belege on Kontor's DB done (code), Sunday set next
+- #55.1/2 done on claude/zeiten-projekte (59d6cdf): the Belege app's `database` = RemoteBelegeData (same DAO interfaces → `belege.dao` in
+  Kontor, shared BelegeDaoCalls/BelegeJson), files by descriptor, live updates via VerbundChanges (Kontor InvalidationTracker →
+  notifyChange). Hand-back card „Daten an Kontor zurückgeben“: data from the earlier take-over → Kontor refreshes its copy once more and
+  resets BelegeMoved (screens normal again); app-only data → rows imported with new ids; Handback.once (schema 40) = no double import.
+  Tests: :app round763 (handler, files, hand-back, migration 40, notifications) + :belege BelegeHandbackTest with a stand-in Kontor.
+- #55.3: backup/export need no change after the hand-back (mirror refresh is a no-op when nothing is moved).
+- Shared pattern + schema 40 given to S for Zeiten (5a1352b). S silent since 11:46 – probably paused.
+- #56: merged your buttons; fixed the „Mehr“ sentence (my rename produced it). TF 146/147 for Belege. Next: Claas's 762 fixes as they come,
+  then the Sunday set (Kontor 763 + all modules) with a full suite.
