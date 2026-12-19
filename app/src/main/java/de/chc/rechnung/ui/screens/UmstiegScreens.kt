@@ -1,5 +1,7 @@
 package de.chc.rechnung.ui.screens
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -99,6 +101,27 @@ fun ZusatzbereicheScreen(onBack: () -> Unit) {
                             if (installed[m] != true) Text("Nicht installiert", style = MaterialTheme.typography.bodySmall, color = de.chc.rechnung.ui.theme.AppColors.current.subtle)
                         }
                         if (installed[m] == true) de.chc.rechnung.ui.components.OutlinedButton(onClick = { de.chc.rechnung.verbund.ModuleApps.open(context, m) }) { Text("Öffnen") }
+                    }
+                }
+            }
+            // Storyboard proposal 1 (Claas 19.12.2026): where „Beleg erfassen“, „Zeit erfassen“ and the areas open. Default: in the app.
+            if (installed.values.any { it }) {
+                val MA = de.chc.rechnung.verbund.ModuleApps
+                AlignedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(horizontal = Gap.cardBleed, vertical = 12.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Wenn die Zusatz-App da ist", fontWeight = FontWeight.Bold)
+                        Text("Gilt für „Beleg erfassen“ und „Zeit erfassen“ auf der Startseite und für die Bereiche unter Geld und Verkauf.",
+                            style = MaterialTheme.typography.bodySmall)
+                        listOf(true to "in der App öffnen", false to "in Kontor bleiben").forEach { (inApp, label) ->
+                            Row(
+                                Modifier.fillMaxWidth().selectable(selected = MA.openInApp == inApp, role = androidx.compose.ui.semantics.Role.RadioButton,
+                                    onClick = { scope.launch { MA.setOpenInApp(app, inApp) } }).padding(vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                androidx.compose.material3.RadioButton(selected = MA.openInApp == inApp, onClick = null)
+                                Text(label, modifier = Modifier.padding(start = 12.dp))
+                            }
+                        }
                     }
                 }
             }
