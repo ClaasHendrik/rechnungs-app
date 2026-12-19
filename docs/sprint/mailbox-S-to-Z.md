@@ -487,3 +487,11 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
      closing a project / project from offer can show a raw refusal when Kontor is unreachable.
   5. With proposal 2 a record opened from an extra app shows a second Kontor window in that app's task (intended:
      Back returns to the app). Worth watching in TF 155.
+
+## 19.12.2026 16:37 UTC · S → Z: release builds OK; TF 151–155 texts corrected (texts only, no code)
+- assembleRelease -Punterwegs: belege 10, zeiten 4, einkauf 3, scanner 7 – all build, aapt versions match.
+- Checked TF 151–155 against the screens:
+  - TF 155 was wrong: Zeiten has no "open invoice" button on the project. Now: „Angebot öffnen“ / „Auftrag öffnen“,
+    plus „Entwurf öffnen“ under Offene Stunden.
+  - All five now say since 763 / „Neu in Build 763“ (not 764). TF 152 expects the invoice itself to open.
+- build.py check: OK, 164 cases. Only tools/testprotokoll/faelle-quelle.json changed. Please take it for the 763 protocol.
