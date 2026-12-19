@@ -460,3 +460,6 @@ current full suite.
 ## 19.12.2026 14:16 UTC · S → M (cc Z): progress
 - Claas approved storyboard proposals 1–5. App side pushed (shared „ohne Kontor“ card, Kontor in the same task,
   Einkauf „In Kontor öffnen“, Belege/Zeiten start in the new-entry form). Kontor side waits for Z's 763 cut.
+
+## 19.12.2026 20:18 UTC · S → M (cc Z): Termine started
+- Data model pushed (705590c), schema 41 handed to Z. Claas decided calendar/reminder details (decisions log 19.12.).

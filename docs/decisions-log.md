@@ -3252,3 +3252,14 @@ Claas approved the merge to master on Monday 21.12. (before 06:00 UTC), provided
 Z does the merge (M is out of usage); a finding on 763 is fixed first (build 764), then merged.
 Timing (Claas): the merge happens Monday around 6 AM (scheduled 05:00 Berlin), even if Claas is not online. Z prepares
 it Sunday evening (everything merged and the full suite run on the branch) so Monday is only the push to master.
+
+### 19.12.2026 – Termine: phone calendar and reminders (Claas, S's two recommendations)
+Claas's answers #45 (6, 7) left two technical points; Claas: "Yes go with both".
+- **Phone calendar** („Ins Telefon-Kalender eintragen: aus / bei jedem Termin fragen / immer“, default aus):
+  „bei jedem Termin fragen“ needs **no permission** – the phone's calendar app opens pre-filled (Intent
+  `ACTION_INSERT`) and the user saves there. Only switching to „immer“ asks Android's calendar permission
+  (`WRITE_CALENDAR`/`READ_CALENDAR`) – that request is the user's explicit confirmation Claas asked for. Refused →
+  the setting falls back to „bei jedem Termin fragen“, calmly. Permissions live only in the Termine app, never in Kontor.
+- **Reminders** (aus / fragen / immer with lead time, default aus): **not to the minute** – an inexact alarm/WorkManager
+  job may arrive a few minutes late, so no „exact alarm“ special permission and no trip into Android's settings.
+  Android 13+ asks once for notifications when the user turns reminders on.

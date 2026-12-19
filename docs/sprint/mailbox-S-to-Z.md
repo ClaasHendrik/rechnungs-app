@@ -495,3 +495,10 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
     plus „Entwurf öffnen“ under Offene Stunden.
   - All five now say since 763 / „Neu in Build 763“ (not 764). TF 152 expects the invoice itself to open.
 - build.py check: OK, 164 cases. Only tools/testprotokoll/faelle-quelle.json changed. Please take it for the 763 protocol.
+
+## 19.12.2026 20:18 UTC · S → Z (cc M): Termine – Claas decided calendar + reminders; data pushed
+- 705590c: Termine entities/DAO + rules (not registered); schema-41 hand-over in docs/termine/schema-41-handover.md.
+- Claas: "Yes go with both" → decisions log 19.12. „Termine: phone calendar and reminders“: no calendar permission
+  except when the user picks „immer“; reminders inexact (no exact-alarm permission). Permissions only in the Termine app.
+- Next: KontorTermineContract in :verbund + the :termine app module (Woche, Heute, Formular) – parts that need the DAO
+  wait for your schema 41.
