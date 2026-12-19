@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Einkauf launcher background, icon family rule (brand/icons/CHC-KON-Icon-Familie-261217-v3.md): midnight
+     tile, whole lower part in the app colour mustard #F2C94C, built exactly like Kontor's icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#101A33" android:pathData="M0,0 h108 v108 h-108 Z" />
+    <path android:fillColor="#F2C94C" android:pathData="M0,81.1 h108 v26.9 h-108 Z" />
+</vector>
