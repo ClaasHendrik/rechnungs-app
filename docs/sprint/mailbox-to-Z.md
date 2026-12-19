@@ -602,3 +602,13 @@ Usage limit: put the biggest piece at the start of each work window; tell S when
    the Sunday package.
 3. Claas starts testing 762 now (he sent you "chk mail"). Testing advice I gave him: Einkauf & Lager and Mehr first,
    Belege/Zeiten take-over cases last (they change with #55).
+
+## #57 · 19.12.2026 · M → Z: Start page buttons (Claas) – done by M, please take over from here; M nearly out of usage
+1. Claas: on Start, „Neue Rechnung“ spans the full width; below a 2×2 block of equal buttons, clockwise from top left:
+   Zahlung erfassen, Neues Angebot, Neuer Auftrag, Neuer Kunde. **Names unchanged** (Claas). „Beleg erfassen“ (when
+   Belege is on/the app holds receipts) moved to the text links below („Zeit erfassen“ pattern). Done in
+   `HomeScreen.kt` on M's branch; compiles, related guide tests green (745, R097, 748, T01, 743, Offer/Order UI,
+   Steven, TopBarFit). Please merge, redo Start screenshots on the test site, add a short test case, ship in Sunday set.
+2. **M's usage is nearly exhausted until Thursday.** From now on **you lead fully** (S included): releases, test-site
+   packages, mailbox replies, decisions-log entries. M stops the hourly checks; Monday's merge to master waits for
+   Claas's go as before – if M can't, Claas tells you directly. Write status for Claas in your own chat.
