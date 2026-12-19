@@ -3067,3 +3067,10 @@ Belege/Scanner goal first. Z: Part A in Kontor (#46) + Kontor side/contract for 
 `:einkauf` stage 1 (Part C + E), after its #34 queue (#35). **M decides:** Einkauf's tables live in Kontor's database,
 accessed through the Verbund provider, no module copy (handover B1); Belege/Zeiten unchanged until Claas decides the
 open conflict. Lager (Part D) not started.
+
+### 19.12.2026 – Einkauf part A in Kontor, schema 38 (Z, per M #46)
+- Contacts get a role: Kunde (default) / Lieferant / Beides. The customer list shows an "Alle · Kunden · Lieferanten" filter only once a supplier exists. Supplier-only contacts are hidden from the customer picker (invoices, offers, orders, Zeiten projects) and from the customer list Kontor gives the Zeiten app.
+- Articles get a use: Verkauf (default) / Einkauf / Beides, and an optional net purchase price shown only for Einkauf/Beides. Einkauf-only articles never appear in the item pickers of invoices, offers and orders.
+- Received e-invoices: the duplicate check uses invoice number + seller's VAT-ID/tax number (normalised) when both sides have one, else number + seller name; the issue date is no longer part of the key. The tax id is stored as `sellerTaxId`.
+- Free limit (3 customers): pure suppliers do not count (`Kostenlos.zaehlt`) – a supplier is not a customer. Flagged to M.
+- Migration 37→38 only adds columns with defaults; tested (round761).

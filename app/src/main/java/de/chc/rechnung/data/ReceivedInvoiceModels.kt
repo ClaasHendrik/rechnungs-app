@@ -1,6 +1,7 @@
 package de.chc.rechnung.data
 
 import androidx.room.Dao
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.Query
@@ -34,7 +35,10 @@ data class ReceivedInvoice(
     val sourceKind: String,
     val isCreditNote: Boolean = false,
     /** Marked as paid by the user (only a reminder for them, no booking). */
-    val paid: Boolean = false
+    val paid: Boolean = false,
+    /** 761 (schema 38, A5): seller's VAT-ID, else tax number, normalised (see ReceivedInvoices.taxKey); "" = none. */
+    @ColumnInfo(defaultValue = "''")
+    val sellerTaxId: String = ""
 )
 
 @Dao

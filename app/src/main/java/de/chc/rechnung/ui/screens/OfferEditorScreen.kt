@@ -107,7 +107,9 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     var showQuickCustomer by retain(id = "OfferEditorScreen.OfferEditorScreen.showQuickCustomer") { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
-    val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    val allProducts by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    // Einkauf A2: purchase-only articles never appear in the item picker.
+    val products = remember(allProducts) { allProducts.filter { it.productUse.isSold } }
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
     val optionsByCategory by androidx.compose.runtime.remember(app.database) { app.database.attributeOptionDao().observeAll().map { list -> list.groupBy { it.categoryId } } }
         .collectAsState(initial = emptyMap())

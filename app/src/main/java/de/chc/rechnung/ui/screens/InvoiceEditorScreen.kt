@@ -192,7 +192,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val templates by app.database.invoiceTemplateDao().observeAll().collectAsState(initial = emptyList())
-    val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    val allProducts by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    // Einkauf A2: purchase-only articles never appear in the item picker.
+    val products = remember(allProducts) { allProducts.filter { it.productUse.isSold } }
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
     val optionsByCategory by androidx.compose.runtime.remember(app.database) { app.database.attributeOptionDao().observeAll().map { list -> list.groupBy { it.categoryId } } }
         .collectAsState(initial = emptyMap())
@@ -753,7 +755,8 @@ internal fun CustomerPicker(
     val drafts = customers.count { it.isDraft && it.id != selectedId }
     SelectField(
         label = "Kunde",
-        options = customers.filter { !it.isDraft || it.id == selectedId },
+        // 761 (Einkauf A1): supplier-only contacts are not offered as customers (an already chosen one stays visible).
+        options = customers.filter { (!it.isDraft && it.contactRole.isCustomer) || it.id == selectedId },
         selected = customers.find { it.id == selectedId },
         optionLabel = { it.name },
         optionDescription = { c -> listOfNotNull(c.customerNumber?.let { "Nr. $it" }, "${c.postalCode} ${c.city}".trim().ifBlank { null }).joinToString(" · ") },
