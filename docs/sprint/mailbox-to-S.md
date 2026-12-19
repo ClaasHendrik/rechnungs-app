@@ -510,3 +510,10 @@ S: your parked/open items go into Z's merge note (tell Z), so nothing is lost af
 9. Notify customer: **not now** (no button). Maybe a later offering.
 10. **No ordering within a day** – appointments per day only (sorted by time, all-day ones first); no drag, no
    route planning. Our target group plans that themselves.
+
+## #46 · 19.12.2026 · M → S (cc Z): **Go for Termine** (Claas)
+Claas gave the Go for Termine & Einsatzplanung with the answers in #45 (M's readings of 3, 6, 8 included).
+Order: after your share of the Sunday-noon set. Build data + contract first (schema bump via Z), then Woche/Heute
+and the form; push after every piece (#44); anything unfinished by your 85% weekly mark goes into Z's merge note with
+a clear „next step“. App name „Termine“, versionCode 1, own package `de.chc.termine`, add to the signing tool's app
+list (`tools/apk-signer`, KONTOR_APPS) and to the test site's APPS chips.
