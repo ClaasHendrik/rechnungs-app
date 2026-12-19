@@ -13,6 +13,11 @@ als PDF.
   Mitarbeiter, Termin auch ohne Kunde (nur Titel und Datum), wiederkehrende Termine mit einzeln absagbaren Tagen.
   „Erledigt“ bei einem Auftrag fragt, ob er als geliefert gilt, und legt den Rechnungsentwurf mit dem Leistungsdatum an.
   Die Daten liegen in Kontor (eine Sicherung). Ohne Kontor zeigt die App einen ruhigen Hinweis. TF 156–160.
+- **Termine – Telefon-Kalender und Erinnerungen (Claas 19.12.):** jeweils „aus / bei jedem Termin fragen / immer“,
+  Standard aus. Berechtigungen (Kalender, Benachrichtigungen) fragt die App erst, wenn Sie die Einstellung einschalten.
+  Erinnerungen kommen ungefähr zur gewählten Zeit (kein Wecker-Recht nötig). TF 161, 162.
+- **Kontor:** Termine erscheint unter „Mehr › Zusatz-Apps“ und bei den Zusatzbereichen; Änderungen aus der Termine-App
+  sind sofort sichtbar. Termine-Symbol: Kirsche.
 - **Hilfe-Export:** Termine werden darin anonymisiert (Titel, Notizen, Adresse, Namen).
 
 ## Neu in 0.9.47 (19.12.2026, Build 763) — Alle Daten in Kontor, Startseite, Zusatz-Apps besser verbunden
