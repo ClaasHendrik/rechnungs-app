@@ -3154,3 +3154,7 @@ Kontor build is 762. Full suite not rerun by M (Z's suites green this morning). 
 (Kontor · Belege · Zeiten · Scanner · Einkauf & Lager) beside Tablet/Telefon, `"app"` per case (default Kontor,
 `"alle"` everywhere), admin filter by app, TF 131–140 + „Zusatz-Apps: Installation“, phone/tablet shots from a
 `ProtocolShotsTest` in each module.
+
+## 19.12.2026 — Bottom-bar „Betrieb“ → „Mehr“ (Claas, test of 761)
+Claas: the bottom-bar entry „Betrieb“ becomes **„Mehr“** with a fitting icon, in the next build (762, Z). The settings
+tab „Betrieb“ (Firmendaten & Steuer) stays. Matches the Einkauf & Lager handover (B6, tab „Mehr“).

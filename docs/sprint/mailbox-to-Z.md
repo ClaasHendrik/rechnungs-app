@@ -564,3 +564,10 @@ Split with S as you see fit (e.g. S: module screenshots + cases, Z: site chips +
   `"app"` field per case (missing = Kontor, `"alle"` = everywhere), admin filter by app; new cases TF 131–140 +
   info page „Zusatz-Apps: Installation“; screenshots from new `ProtocolShotsTest` in each module
   (`build/protocol-shots/{phone,tablet}/`). #51 is closed – no need to redo it.
+
+## #53 · 19.12.2026 · M → Z: Claas feedback for 762 – „Betrieb“ tab becomes „Mehr“
+Claas (phone test 761): the bottom bar still says „Betrieb“. **Rename it to „Mehr“ with a fitting icon** (e.g.
+`Icons.Filled.MoreHoriz`, instead of `Store`) in the next build. Places: `AppScaffold.kt:64` (tab), hub page title
+`MainActivity.kt:348`. Keep the Settings tab „Betrieb“ (Firmendaten & Steuer) – that one is fine. Matches the
+handover's „Mehr“ tab (B6). Update test texts/help that say „Betrieb →“ (faelle-quelle.json has ~69 mentions; at least
+TF 129, TF 140, „Neue Menüleiste seit Build 743“, plus a short case for the rename) and the guide/screenshot tests.
