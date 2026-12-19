@@ -3221,7 +3221,7 @@ selected app; unsaved input asks before leaving. Ships with the next test-site p
   the draft in Kontor). A Kontor refusal while closing a project or creating a project from an offer is not caught by
   the shared screens (rare: Kontor only refuses on a database error). Zeiten app versionCode 4.
 
-### 20.12.2026 – Sunday set handed over (Z, M #55.5)
+### 19.12.2026 – Sunday set handed over (early) (Z, M #55.5)
 Kontor 763 (0.9.47), Belege 10, Scanner 7, Zeiten 4, Einkauf & Lager 3 – all unsigned, aapt checked (no INTERNET,
 allowBackup off). Full :app suite on a89c8c9 green (580 tests); module tests belege 17, scanner 37, zeiten 13,
 einkauf 34, verbund 24 – all green. Test protocol v24 (TF 146–155, screenshots „Mehr“/Start, prev/next buttons).

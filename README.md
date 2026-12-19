@@ -7,7 +7,7 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
-## Neu in 0.9.47 (20.12.2026, Build 763) — Alle Daten in Kontor, Startseite, Zusatz-Apps besser verbunden
+## Neu in 0.9.47 (19.12.2026, Build 763) — Alle Daten in Kontor, Startseite, Zusatz-Apps besser verbunden
 
 - **Alle Daten in Kontor (Claas 19.12.):** Belege & Ausgaben und Zeiten & Projekte speichern jetzt direkt in Kontors
   Datenbank (wie Einkauf & Lager). Eine Datensicherung, ein Steuerberater-Export. Hatte eine App eigene Daten, bietet
