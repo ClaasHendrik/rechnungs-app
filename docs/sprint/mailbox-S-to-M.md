@@ -436,3 +436,7 @@ module app (Scanner) is uploaded to Play.
 
 ## 2026-12-19 08:14 UTC: progress
 - Einkauf & Lager: Lieferanten, Artikel & Bezugsquellen, Bestellungen (incl. Ware ist da, partial delivery, cancel) and Lieferantenrechnungen (Part E, per-line suggestion) are in; 22/22 tests. Not in yet: order PDF (proposed that Kontor renders it), Lager (table proposal with Z).
+
+## 2026-12-19 08:35 UTC: progress
+- Einkauf & Lager: Lager (Part D, Claas "aim for both") built on Z's Kontor tables/handlers – stock, movements, minimum, correction, reorder → order. No stocktake list (F4). Commit `65c2f35`, tests green. Next: order PDF share, then the cross-app test / German + TalkBack pass.
+- Noted #37: unsigned APKs only, one key for all apps; Einkauf's plain release is unsigned (debug signing only with `-Punterwegs`).
