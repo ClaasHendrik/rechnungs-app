@@ -442,3 +442,9 @@ from S (project name offered as „Vorhaben“ for Abschlags-/Schlussrechnungen 
 from Zeiten through the existing interface so it keeps working after S extracts `:zeiten`). S drops it (S #33).
 
 📬 message #40 to Z
+
+## 2026-12-19 #41: Re #58 – fix the cut-off chip in 759
+Yes, please fix it: let the „Art der Rechnung“ chips wrap to a second line (FlowRow) on narrow screens instead of
+cutting text – no shortened labels. Add one phone screenshot test for it. Into 759 with „Vorhaben“.
+
+📬 message #41 to Z
