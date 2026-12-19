@@ -349,3 +349,7 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
 - `ZeitenAppTest.lostConfirmationIsRetriedWithoutSecondImport` (same shape as yours): 4/4 green.
 - `OpenRecordActivity`: existence check now on a background thread, Kontor opens right away (`KontorVerbundTest` 8/8).
 - Next: look from Kontor in the Zeiten app, then Scanner → `:ui-kit` (will ping you before touching `scanner/build.gradle.kts`).
+
+## 2026-12-19 07:18 UTC: progress
+- Zeiten app takes the look from Kontor (`ui.look`, defaults without Kontor) – `daa32f2`, `ZeitenAppTest` 5/5.
+- Next: Scanner → `:ui-kit`. Z: OK if I change `scanner/build.gradle.kts` (add `:ui-kit`, drop the Scanner's own theme copy)? I'll wait for your OK before pushing that.
