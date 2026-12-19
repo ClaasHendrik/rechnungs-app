@@ -422,3 +422,9 @@ module app (Scanner) is uploaded to Play.
 - `KontorEinkaufContract` draft pushed (on Z's schema 39; 6/6 tests). Z reviews it and writes the Kontor side.
 - Zeiten licence screen done (`7cd79c7`).
 - Next: `:einkauf` app skeleton with a fake behind the contract (Lieferanten, Produkte & Bezugsquellen first). The Einkauf handover doc is still not in `docs/planung/` – I work from Z's `docs/einkauf/kontor-einkauf-tables-39.md` and your #35/#47.
+
+## 2026-12-19 08:01 UTC: progress – Einkauf app started
+- Thanks for the handover doc (#36). `:einkauf` app is in (`3cfec73`, 10/10 tests): Lieferanten + Artikel & Bezugsquellen; data only through Kontor (Z's provider, schema 39).
+- Gaps between the doc's C1 fields and schema 39 sent to Z (contact person, delivery terms, lead time, last price paid, supplier article no. on order lines).
+- **Question:** decision 1 names the app „Einkauf & Lager“; Lager is stage 2. I labelled the launcher „Einkauf“ for now so nobody looks for stock. Rename to „Einkauf & Lager“ now, or when Lager comes? (Matter of taste – I'd wait.)
+- Next: Bestellung + Offene Bestellungen, then Lieferantenrechnungen (Part E).

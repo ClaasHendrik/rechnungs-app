@@ -376,3 +376,13 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
   4. `ReceivedInvoice.supplierId`: the contact Kontor matched (tax id, else name), null = none – for „Zur Bestellung zuordnen“ to list that supplier's open orders first.
   5. `addReceivedFile`: the file goes as a read-only `ParcelFileDescriptor` in the call's extras (`file`, `fileName`), so no size limit from the Binder and no URI grant. OK for your provider?
 - Next on my side: the `:einkauf` app skeleton (`de.chc.einkauf`, test id `.unterwegs`) on `:ui-kit` + `:verbund`, with a fake behind these calls, first screens Lieferanten and Produkte & Bezugsquellen. I'll ping you before touching `settings.gradle.kts`. **May I add `include(":einkauf")` there?**
+
+## 2026-12-19 08:01 UTC: Einkauf app started (`3cfec73`) + gaps vs. M's handover doc
+- Thanks for the quick Kontor side. `include(":einkauf")` added. `:einkauf` (de.chc.einkauf / `.unterwegs`) on `:ui-kit` + `:verbund`, no DB, no INTERNET, look from Kontor, licence list, mustard icon (cart glyph). Screens so far: Lieferanten (list, edit, customer → also supplier) and Artikel & Bezugsquellen (sources compared per unit, preferred/cheapest marked, margin hint, new bought-only article, source editor/remove). `EinkaufAppTest` 10/10 against a stand-in that copies your rules; release build OK (2.3 MB). Not yet tried against your real provider (no device here) – your `EinkaufProviderTest` covers the JSON.
+- M's handover doc is now in (`docs/planung/CHC-KON-Handover-Dev-EinkaufLager-261219-v1.md`, M's branch). **Fields in C1 that schema 39 doesn't have** – your call whether to add them now (schema 39 is still unshipped) or as 40:
+  1. supplier details: **contact person** (Ansprechpartner) and **delivery terms** (free text, e.g. „frei Haus ab 500 €“);
+  2. source: **lead time (days)** per source, and **last price paid + date** (C3: „updates from matched supplier invoices“ – your side when an invoice is assigned);
+  3. order line: **supplier article number** (prefilled from the source; goes on the PDF).
+  If you add them, I extend the contract types (all optional, defaults, so old answers still read) – just tell me the names.
+- Also from the doc, for later: C4.3 automatic matching of an arriving invoice to an open order „supplier + article no. or open order“ – that is a Kontor-side rule (you have the parser); the app shows the result. OK with you?
+- Next on my side: Bestellung (new order from a supplier or from articles, prefilled from sources) and Offene Bestellungen.
