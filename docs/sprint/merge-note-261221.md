@@ -84,6 +84,7 @@ other.
 | Brennholz conversion rule | Brennholz package glossary | Waits for Steven (after Christmas). |
 | Zeiten v1.1 | `zeiten/` | Waits for Claas's scope. |
 | S's parked items (Termine remainder, navigation, F4 …) | see S's parts §2 | each with its next step and file |
+| Lager stocktake list (F4) | `einkauf/.../ui/LagerScreens.kt`, `KontorLagerContract` | Waits for the F4 experts (decisions log 19.12.). Stock is an append-only movement list, so a stocktake = one Korrektur per article. |
 
 ## 3. Switched off or hidden
 - **Testbereich** (Mehr › Optionen › App › „Testbereich (für Tester)“, bottom; `ui/screens/TestAreaScreen.kt`,
