@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
@@ -222,18 +221,19 @@ private fun LicensesDialog(onClose: () -> Unit) {
     val context = LocalContext.current
     val text = remember { runCatching { context.assets.open("licenses/NOTICE.txt").bufferedReader().use { it.readText() } }.getOrDefault("") }
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        androidx.compose.material3.Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize()) {
-                androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        androidx.compose.material3.Scaffold(topBar = {
+            de.chc.rechnung.ui.components.TopAppBar(
+                title = { Text("Open-Source-Lizenzen") },
+                navigationIcon = {
                     androidx.compose.material3.IconButton(onClick = onClose) {
                         androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
                     }
-                    Text("Open-Source-Lizenzen", style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
-                }
-                androidx.compose.foundation.text.selection.SelectionContainer {
-                    Text(text, Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp),
-                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                }
+                },
+            )
+        }) { pad ->
+            androidx.compose.foundation.text.selection.SelectionContainer {
+                Text(text, Modifier.padding(pad).fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp),
+                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
             }
         }
     }
