@@ -467,3 +467,7 @@ current full suite.
 ## 19.12.2026 20:33 UTC · S: Termine progress
 App `:termine` pushed (4ddc106): week, staff view, form, appointment page, 11 tests green. Kontor handlers on Z's schema 41
 in progress. Termine icon colour is **provisional mint #5FD3B5** with a new calendar glyph: a matter of taste, Claas to confirm.
+
+## 19.12.2026 21:07 UTC · S: Termine follow-ups done
+Claas: Termine colour Cherry #E7849E; Go for four follow-ups, all pushed: Kontor Zusatz-Apps entry, live reload, phone calendar
+(aus/fragen/immer), reminders (inexact). TF 156–162. Next: nothing open on Termine apart from Claas's test findings.

@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +41,7 @@ import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.rechnung.ui.theme.installKontorSplash
+import de.chc.termine.ui.SettingsScreen
 import de.chc.termine.ui.TerminEditScreen
 import de.chc.termine.ui.TerminScreen
 import de.chc.termine.ui.VIEW_STAFF
@@ -47,6 +49,7 @@ import de.chc.termine.ui.VIEW_WEEK
 import de.chc.termine.ui.WeekScreen
 import de.chc.verbund.Verbund
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
@@ -54,25 +57,30 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
         super.onCreate(savedInstanceState)
-        setContent { RechnungTheme { TermineRoot(onExit = { finish() }) } }
+        // From a reminder: straight to that appointment.
+        val opened = intent?.getLongExtra(Reminders.EXTRA_ID, 0L)?.takeIf { it > 0 }?.let { "termin:$it:${intent.getLongExtra(Reminders.EXTRA_DAY, 0L)}" }
+        setContent { RechnungTheme { TermineRoot(onExit = { finish() }, opened = opened) } }
     }
 
     override fun onResume() {
         super.onResume()
         val app = application as TermineApp
         Thread { runCatching { app.refreshLook() } }.start()
+        app.rescheduleReminders()
     }
 }
 
 /** Pages on a small back stack: "home", "termin:<id>:<epochDay>", "edit:<id>:<epochDay>" (id 0 = new), "licenses". */
 @Composable
-fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now()) {
+fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: String? = null) {
     val context = LocalContext.current
     val app = context.applicationContext as TermineApp
-    var stack by rememberSaveable { mutableStateOf(listOf("home")) }
+    var stack by rememberSaveable { mutableStateOf(listOfNotNull("home", opened)) }
     var reload by remember { mutableIntStateOf(0) }
     var kontor by remember { mutableStateOf<KontorState?>(null) }
     LaunchedEffect(reload) { kontor = withContext(Dispatchers.IO) { app.kontor(context) } }
+    // Live: when the appointments change in Kontor (or anywhere), what is open reads Kontor again. The first emission is the start.
+    LaunchedEffect(Unit) { app.changes().drop(1).collect { reload++; app.rescheduleReminders() } }
     val wide = LocalConfiguration.current.screenWidthDp >= 840
     var view by remember { mutableStateOf(app.view ?: if (wide) VIEW_STAFF else VIEW_WEEK) }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onExit() }
@@ -81,7 +89,9 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now()) {
     BackHandler { pop() }
 
     val home: @Composable () -> Unit = {
-        Scaffold(topBar = { TopAppBar(title = { Text("Termine") }) }) { pad ->
+        Scaffold(topBar = { TopAppBar(title = { Text("Termine") }, actions = {
+            IconButton(onClick = { open("settings") }) { Icon(Icons.Filled.Settings, "Einstellungen") }
+        }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
                 kontor?.takeIf { it != KontorState.CONNECTED }?.let { s ->
                     KontorNoticeCard(
@@ -107,13 +117,14 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now()) {
         when (p[0]) {
             "termin" -> TerminScreen(id = p[1].toLong(), day = LocalDate.ofEpochDay(p[2].toLong()), reload = reload, onBack = pop,
                 onEdit = { stack = stack + "edit:${p[1]}:${p[2]}" }, onChanged = { reload++ },
-                onDeleted = { reload++; pop() })
+                onDeleted = { reload++; pop() }, askCalendar = p.getOrNull(3) == "neu")
             "edit" -> TerminEditScreen(id = p[1].toLong(), day = LocalDate.ofEpochDay(p[2].toLong()), onBack = pop, onSaved = { id ->
                 reload++
                 // A new appointment opens on its own page; a changed one goes back to it.
-                stack = stack.dropLast(1).let { st -> if (p[1] == "0") st + "termin:$id:${p[2]}" else st }
+                stack = stack.dropLast(1).let { st -> if (p[1] == "0") st + "termin:$id:${p[2]}:neu" else st }
             })
             "licenses" -> LicensesScreen(onBack = pop)
+            "settings" -> SettingsScreen(onBack = pop)
             else -> stack = listOf("home")
         }
     }

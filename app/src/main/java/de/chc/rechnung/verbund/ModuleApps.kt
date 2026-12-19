@@ -28,7 +28,12 @@ object ModuleApps {
         "und sind in der Kontor-Datensicherung – auch wenn Sie die App wieder entfernen.", Verbund.EINKAUF_PACKAGES,
         "Lieferanten, Bestellungen und Lagerbestand")
 
-    val all = listOf(BELEGE, ZEITEN, SCANNER, EINKAUF)
+    /** Termine (19.12.2026, M #46): data in Kontor's database, like Einkauf. */
+    val TERMINE = ModuleApp("Termine", "Einsätze, Lieferungen und Besichtigungen für die Woche planen – auch wer wann wo ist. Die Daten liegen " +
+        "in Kontor und sind in der Kontor-Datensicherung – auch wenn Sie die App wieder entfernen.", Verbund.TERMINE_PACKAGES,
+        "Einsätze und Lieferungen der Woche planen")
+
+    val all = listOf(BELEGE, ZEITEN, SCANNER, EINKAUF, TERMINE)
 
     /** Package of the installed app (release or test build), or null. */
     fun installed(context: Context, app: ModuleApp): String? = Verbund.findSibling(context, app.packages)

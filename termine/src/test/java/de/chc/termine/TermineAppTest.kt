@@ -40,7 +40,9 @@ class TermineAppTest {
         app.source = fake
         app.kontor = { KontorState.CONNECTED }
         app.view = null
+        app.changes = { changes }
     }
+    private val changes = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
 
     private fun start() { rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today) } }; rule.waitForIdle() }
     private fun field(label: String) = rule.onNode(hasSetTextAction() and hasText(label, substring = true))
@@ -162,6 +164,16 @@ class TermineAppTest {
             .performClick(); rule.waitForIdle()
         assertEquals(listOf(2L), fake.deleted)
         rule.onNodeWithText("TEST Betriebsurlaub Büro").assertDoesNotExist()
+    }
+
+    @Test fun aChangeInKontorShowsAtOnce() {
+        start()
+        rule.onNodeWithText("TEST Betriebsurlaub Büro").assertExists()
+        fake.termine.removeAll { it.id == 2L } // deleted in Kontor
+        fake.termine += C.Termin(9, "TEST Neu aus Kontor", date = "2026-12-23")
+        changes.tryEmit(Unit); rule.waitForIdle()
+        rule.onNodeWithText("TEST Betriebsurlaub Büro").assertDoesNotExist()
+        rule.onNodeWithText("TEST Neu aus Kontor").assertExists()
     }
 
     @Test fun withoutKontorACalmNotice() {

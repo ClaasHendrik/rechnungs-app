@@ -94,11 +94,12 @@ class StoryboardNavUiTest : GuideHarness() {
 
     @Test fun mehrListsInstalledAppsAndStartOpensThem() {
         seedBase()
-        installExtraApps("de.chc.zeiten", "de.chc.einkauf")
+        installExtraApps("de.chc.zeiten", "de.chc.einkauf", "de.chc.termine")
         startApp()
         goTo("Mehr")
         waitForText("Zeiten & Projekte öffnen")
         waitForText("Einkauf & Lager öffnen")
+        waitForText("Termine öffnen")
         assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("Scanner öffnen")).fetchSemanticsNodes().isEmpty())
         goTo("Start")
         waitForText("Zeit erfassen")

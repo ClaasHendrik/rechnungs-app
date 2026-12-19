@@ -65,6 +65,8 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
     var hasUntil by remember { mutableStateOf(false) }
     var until by remember { mutableStateOf(day.plusMonths(3)) }
     var notes by remember { mutableStateOf("") }
+    /** Own reminder: null = none („fragen“) or as set („immer“); 0 = none; else minutes before. */
+    var reminderMinutes by remember { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
 
@@ -78,6 +80,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
             link = t.orderId?.let { "O:$it" } ?: t.offerId?.let { "A:$it" } ?: t.projectId?.let { "P:$it" }
             addressMode = t.addressMode; street = t.street; houseNumber = t.houseNumber; postalCode = t.postalCode; city = t.city
             workers = t.workers; repeat = t.repeatRule; hasUntil = t.repeatUntil != null; until = t.until ?: until; notes = t.notes
+            reminderMinutes = t.reminderMinutes
         }
     }
     LaunchedEffect(customerId) { links = customerId?.let { app.source.links(it) } ?: C.Links() }
@@ -105,12 +108,13 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
                 addressMode = if (customerId == null && addressMode == "CUSTOMER") "OTHER" else addressMode,
                 street = street.trim(), houseNumber = houseNumber.trim(), postalCode = postalCode.trim(), city = city.trim(),
                 workers = workers, repeatRule = repeat, repeatUntil = if (repeat != null && hasUntil) until.toString() else null, notes = notes.trim(),
+                reminderMinutes = reminderMinutes,
             )
             saving = true
             scope.launch {
                 val r = app.source.save(t)
                 saving = false
-                if (r.ok) onSaved(r.value!!.id) else error = r.error
+                if (r.ok) { app.syncCalendar(r.value!!.id); app.rescheduleReminders(); onSaved(r.value!!.id) } else error = r.error
             }
         },
     ) {
@@ -192,6 +196,22 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
                 enabled = newWorker.isNotBlank()) { Text("Hinzufügen") }
         }
 
+        val mode = app.reminderMode
+        if (mode != de.chc.termine.Reminders.OFF) {
+            Section("Erinnerung")
+            val options = (if (mode == de.chc.termine.Reminders.ALWAYS)
+                listOf<Int?>(null, 0) else listOf<Int?>(null)) + de.chc.termine.Reminders.LEADS
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                options.forEach { m ->
+                    val label = when (m) {
+                        null -> if (mode == de.chc.termine.Reminders.ALWAYS) "wie eingestellt (${de.chc.termine.Reminders.leadLabel(app.reminderLead)})" else "keine"
+                        0 -> "keine"
+                        else -> de.chc.termine.Reminders.leadLabel(m)
+                    }
+                    FilterChip(selected = reminderMinutes == m, onClick = { reminderMinutes = m }, label = { Text(label) })
+                }
+            }
+        }
         Field("Notizen", notes, singleLine = false) { notes = it }
     }
 }

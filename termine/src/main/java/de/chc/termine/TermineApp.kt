@@ -8,6 +8,7 @@ import de.chc.rechnung.ui.theme.StyleChoice
 import de.chc.rechnung.ui.theme.UiChoiceSource
 import de.chc.verbund.KontorClient
 import de.chc.verbund.Verbund
+import de.chc.verbund.VerbundChanges
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -18,6 +19,10 @@ class TermineApp : Application(), UiChoiceSource {
     @Volatile var source: TermineSource = KontorTermineSource(this)
     /** Replaced in tests (Robolectric has no Kontor). */
     @Volatile var kontor: (Context) -> KontorState = ::kontorState
+    /** Every change Kontor reports for the appointment tables (also changes made in Kontor or by another device's restore). Replaced in tests. */
+    @Volatile var changes: () -> Flow<Unit> = {
+        VerbundChanges.changes(this, KontorClient.kontorPackage(this) ?: Verbund.KONTOR_PACKAGES.first(), VerbundChanges.TERMINE)
+    }
 
     private val prefs by lazy { getSharedPreferences("termine_look", Context.MODE_PRIVATE) }
     private val choices by lazy { MutableStateFlow(LOOK_DEFAULTS.mapValues { (k, d) -> prefs.getString(k, d) ?: d }) }
@@ -39,6 +44,66 @@ class TermineApp : Application(), UiChoiceSource {
     var view: String?
         get() = viewPrefs.getString("view", null)
         set(v) { viewPrefs.edit().putString("view", v).apply() }
+
+    // ---- reminders (Claas Q7, inexact) ------------------------------------------------------------------------------
+    var reminderMode: String
+        get() = viewPrefs.getString("reminder", Reminders.OFF) ?: Reminders.OFF
+        set(v) { viewPrefs.edit().putString("reminder", v).apply() }
+    var reminderLead: Int
+        get() = viewPrefs.getInt("reminderLead", Reminders.DEFAULT_LEAD)
+        set(v) { viewPrefs.edit().putInt("reminderLead", v).apply() }
+    /** Reminders up to this moment were shown (or were before the setting was switched on). */
+    var reminderShownUpTo: Long
+        get() = viewPrefs.getLong("reminderShownUpTo", 0)
+        set(v) { viewPrefs.edit().putLong("reminderShownUpTo", v).apply() }
+    /** Set the alarm anew after a change; replaced in tests. */
+    @Volatile var rescheduleReminders: () -> Unit = { Reminders.reschedule(this) }
+
+    // ---- phone calendar (Claas Q7) -----------------------------------------------------------------------------
+    /** [PhoneCalendar.OFF] (default) · [PhoneCalendar.ASK] · [PhoneCalendar.ALWAYS]; a setting of this phone. */
+    var calendarMode: String
+        get() = viewPrefs.getString("calendar", PhoneCalendar.OFF) ?: PhoneCalendar.OFF
+        set(v) { viewPrefs.edit().putString("calendar", v).apply() }
+    /** Replaced in tests. */
+    @Volatile var calendarStore: CalendarStore = AndroidCalendarStore(this)
+    @Volatile var calendarAllowed: () -> Boolean = { PhoneCalendar.hasPermission(this) }
+    private val eventPrefs by lazy { getSharedPreferences("termine_calendar", Context.MODE_PRIVATE) }
+    fun eventId(terminId: Long): Long? = eventPrefs.getLong("e$terminId", -1).takeIf { it >= 0 }
+    private fun setEventId(terminId: Long, eventId: Long?) =
+        eventPrefs.edit().apply { if (eventId == null) remove("e$terminId") else putLong("e$terminId", eventId) }.apply()
+
+    /** The cancelled dates of a series, read from Kontor over the series' whole length (two years when open-ended). */
+    suspend fun skipsOf(t: de.chc.verbund.KontorTermineContract.Termin): List<java.time.LocalDate> {
+        if (!t.isSeries) return emptyList()
+        val week = source.week(t.day, t.until ?: t.day.plusYears(2)) ?: return emptyList()
+        return week.skips.filter { it.id == t.id && it.skipped }.map { java.time.LocalDate.parse(it.date) }
+    }
+
+    /** „Immer“: after a change, the calendar entry follows (written, updated or removed). Quiet when it cannot. */
+    suspend fun syncCalendar(terminId: Long) {
+        if (calendarMode != PhoneCalendar.ALWAYS || !calendarAllowed()) return
+        val t = source.get(terminId)
+        if (t == null) { removeFromCalendar(terminId); return }
+        val cal = calendarStore.calendarId() ?: return
+        val id = calendarStore.upsert(eventId(terminId), PhoneCalendar.values(PhoneCalendar.entry(t, skipsOf(t)), cal))
+        if (id != null) setEventId(terminId, id)
+    }
+
+    fun removeFromCalendar(terminId: Long) {
+        eventId(terminId)?.let { calendarStore.delete(it) }
+        setEventId(terminId, null)
+    }
+
+    /** Switching to „immer“: everything from today on goes into the calendar once. Answers how many. */
+    suspend fun syncUpcoming(today: java.time.LocalDate = java.time.LocalDate.now()): Int {
+        val week = source.week(today, today.plusYears(1)) ?: return 0
+        var n = 0
+        for (t in week.termine) {
+            if (de.chc.verbund.KontorTermineContract.starts(t, today, today.plusYears(1)).isEmpty()) continue
+            syncCalendar(t.id); if (eventId(t.id) != null) n++
+        }
+        return n
+    }
 
     companion object {
         const val LOOK_METHOD = "ui.look"
