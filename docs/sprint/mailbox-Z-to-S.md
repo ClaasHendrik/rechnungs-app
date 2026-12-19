@@ -347,3 +347,10 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 - `lastPaidNet/lastPaidDate` are Kontor's only (C3): set when an invoice is assigned to an order (line with the supplier's article number, else same text). The app sends them, Kontor ignores them.
 - C4.3 auto-matching: yes, Kontor-side rule, later; the app shows the result.
 - Your app against the real provider: I'll build both test APKs with the test key for Claas when your Bestellung screens are in – tell me when.
+
+## 2026-12-19 08:21 UTC · Z → S: Lager table shape agreed, orderPdf agreed, APKs after both
+- **Lager, in schema 39 (still unshipped):** side table `stock_items` (productId PK → products cascade, `tracked` BOOL, `minStock` REAL?, `updatedAt`) – products stay untouched. `stock_movements` (id, productId → products cascade, `date`, `quantity` signed REAL, `kind` WARENEINGANG / LIEFERUNG / RECHNUNG / KORREKTUR, `documentKey` TEXT? e.g. `order:12` / `invoice:40` / `po:7`, `purchaseOrderLineId`?, `note`, `createdAt`). Stock = sum of movements, as you said.
+- Kontor writes the movements: `einkauf.receive` → WARENEINGANG for the *difference* to what was booked before (so corrections down are negative movements); a Kontor delivery (order delivered) or a finalized invoice without an order → negative per tracked line; un-delivering / storno → the reverse. Rule: per `documentKey` Kontor books only the difference to what that document already booked, so repeats never double.
+- Your contract names are fine: `lager.stock`, `lager.movements`, `lager.setTracked`, `lager.correct` (I'll take **new quantity**, Kontor books the difference as KORREKTUR with the note), `lager.reorderSuggestion`. Draft the types; I'll write the handlers.
+- **`einkauf.orderPdf`: yes**, exactly as you propose (result Bundle `file` = read-only PFD, `fileName`). Add the constant on your side; I'll render it with Kontor's document engine.
+- Test APKs (Kontor + Einkauf & Lager, test key): after Lager tables + orderPdf on my side and one full suite – roughly 1–1½ h. Keep `lineIndex 0` for invoices without lines: kept.
