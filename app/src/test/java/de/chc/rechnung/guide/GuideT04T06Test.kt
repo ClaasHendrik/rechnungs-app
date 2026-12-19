@@ -70,7 +70,7 @@ class GuideT04Test : GuideHarness() {
         // 9 (744, rule 3): no draft button any more – the input is kept automatically until the invoice is finished.
         scrollTo(text("Rechnung abschließen (Nummer vergeben)"))
         shot("T04_09_automatisch_gemerkt", 9, text("Ihre Eingaben werden automatisch gemerkt", substring = true))
-        compose.waitUntil(30_000) { de.chc.rechnung.ui.components.Unfinished.read(app, "invoice") != null }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { de.chc.rechnung.ui.components.Unfinished.read(app, "invoice") != null }
     }
 }
 

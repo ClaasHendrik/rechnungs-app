@@ -48,15 +48,15 @@ class Round730ShotsTest {
                 }
             }
         }
-        compose.waitUntil(15_000) { compose.onAllNodesWithText("Wie oft?").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodesWithText("Wie oft?").fetchSemanticsNodes().isNotEmpty() }
         captureScreenRoboImage("$dir/recurring_1_setup.png")
         screen = "list"
         // Opening the list catches up October and November (both in season) as drafts to check.
-        compose.waitUntil(15_000) { compose.onAllNodesWithText("Zu prüfen (2)").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodesWithText("Zu prüfen (2)").fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
         captureScreenRoboImage("$dir/recurring_2_list.png")
         screen = "edit"
-        compose.waitUntil(15_000) { compose.onAllNodesWithText("Positionen", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodesWithText("Positionen", substring = true).fetchSemanticsNodes().isNotEmpty() }
         captureScreenRoboImage("$dir/recurring_3_edit.png")
         compose.onNodeWithText("Speichern").performClick()
         compose.waitForIdle()

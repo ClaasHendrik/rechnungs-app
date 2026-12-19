@@ -53,7 +53,7 @@ class Round732ShotsTest {
                 advanceLabel = "TEST Badsanierung Testweg 1", performanceDate = LocalDate.now()), listOf(l("Badsanierung komplett laut Aufmaß", 6200.0)) + ded)
         }
         compose.setContent { de.chc.rechnung.ui.theme.RechnungTheme { de.chc.rechnung.ui.screens.InvoiceEditorScreen(invoiceId = finalId, onDone = {}, onPreview = {}) } }
-        compose.waitUntil(15_000) { compose.onAllNodesWithText("Art der Rechnung").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodesWithText("Art der Rechnung").fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasText("Art der Rechnung")).performScrollTo()
         compose.waitForIdle()
         captureScreenRoboImage("$dir/final_1_kind.png")

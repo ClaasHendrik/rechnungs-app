@@ -2996,6 +2996,7 @@ Zeiten-after-the-move work (read-only Kontor screens, live ZeitenSource, mirror 
 failed once more as a class, then passed alone and as a whole class (timing on a cold test JVM, no code cause found).
 Release checks: no INTERNET, allowBackup off, both signed with the temporary test key (Claas 18.12.). Belege stays
 0.1.6 (no shared file changed since 757). The Zeiten test app was built on S's request for Claas's batch. Protocol v20 (TF 125).
+
 ## 18.12.2026 (evening) — Confirmed via M (Claas)
 - Next builds keep using today's test key (separate test apps, `.unterwegs`) until Claas has his release key again.
 - Schutzraum dark label plate stays darker (71767D, contrast 4.6:1) instead of the sheet's 8A9098.

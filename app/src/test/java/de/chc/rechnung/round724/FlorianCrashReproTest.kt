@@ -18,7 +18,7 @@ class FlorianCrashReproTest {
 
     private fun steps() {
         compose.setContent { de.chc.rechnung.ui.theme.RechnungTheme { de.chc.rechnung.ui.screens.CustomerEditorScreen(customerId = 0L, onDone = {}) } }
-        compose.waitUntil(15_000) { compose.onAllNodes(hasSetTextAction() and hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodes(hasSetTextAction() and hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
         val number = compose.onNode(hasSetTextAction() and hasText("Kundennummer", substring = true))
         number.performTextClearance(); compose.waitForIdle()
         number.performTextInput("2"); compose.waitForIdle()

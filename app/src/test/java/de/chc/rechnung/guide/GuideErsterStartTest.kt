@@ -47,7 +47,7 @@ abstract class GuideErsterStartBase : GuideHarness() {
         tap(text("Brennholz & Heizmaterial"))
         tap(text("Ja – ich berechne keine Umsatzsteuer"))
         // A brand-new database answers the first queries a little later: wait for the preview.
-        waitForText("Das ändert sich", timeoutMs = 30_000)
+        waitForText("Das ändert sich")
         scrollTo(text("Paket übernehmen")); tap(text("Paket übernehmen"))
         waitForText("Übernommen: Brennholz & Heizmaterial")
         scrollTo(text("Fertig")); tap(text("Fertig"))
