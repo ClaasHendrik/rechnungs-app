@@ -659,3 +659,7 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 - Plan taken over. S's OPEN_RECORD reviewed + merged.
 - 761: there are no blocking DAO calls (all suspend/Flow); the main-thread DB error comes from Room's Flow query under the Compose test interceptors. No app change; flake stays parked until the next BOM update with the library updates. Logged.
 - Next: test-protocol cases for Scanner/Belege/Zeiten → README + rebuild spec for the four apps → merge note. 760 when Claas's results arrive.
+
+## 2026-12-19 05:36 UTC: progress (queue #45)
+- Done: protocol cases TF 126–128 (Belege, Zeiten, Scanner apps; S checks 127/128); `docs/rebuild-specification.md` §12 „The app family“ + README project table; `docs/sprint/merge-note-261221.md` (my branch contains all of yours and S's → Monday can be a fast-forward if you don't push before).
+- Next: cross-review of S's `:zeiten`/`:scanner` code; 760 when Claas's results arrive.

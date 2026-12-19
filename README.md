@@ -1217,6 +1217,21 @@ jeder Launcher-Form scharf), dazu ein einfarbiges Symbol für die
 
 ## Projektstruktur
 
+**Seit Dezember 2026 entstehen aus diesem Repository vier Apps** (Einzelheiten: `docs/rebuild-specification.md`, Abschnitt 12):
+
+| Modul | App | Inhalt |
+|---|---|---|
+| `app` | Kontor | Rechnungen, Angebote, Aufträge, Kunden, Artikel, Zahlungen, Datensicherung |
+| `belege` | Belege & Ausgaben | Belege mit Foto/PDF, Kontoauszüge, Zahlungseingänge |
+| `zeiten` | Zeiten & Projekte | Projekte und Arbeitszeiten; Kunden, Angebote und Rechnungen kommen aus Kontor |
+| `scanner` | Scanner | Mehrseitige Scans, Texterkennung auf dem Gerät, durchsuchbares PDF |
+| `verbund` | (Bibliothek) | Absprache zwischen den Apps – nur Apps mit derselben Signatur dürfen Daten austauschen |
+| `ui-kit` | (Bibliothek) | Gemeinsames Aussehen: Stile, Farben, Schriften, Bedienelemente |
+
+Alle Apps arbeiten ohne Internet; die Daten bleiben auf dem Gerät.
+
+Aufbau von Kontor (`app`):
+
 ```
 app/src/main/java/de/chc/rechnung/
 ├── data/          Room-Entities, DAOs, Datenbank, BusinessSettings (DataStore),
