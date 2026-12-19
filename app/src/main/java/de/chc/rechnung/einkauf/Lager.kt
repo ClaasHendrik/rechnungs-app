@@ -32,9 +32,12 @@ object Lager {
         fun counts(productId: Long?, date: LocalDate) = productId != null && items[productId]?.let { !date.isBefore(it.trackedSince) } == true
         val out = mutableListOf<Booking>()
         val ek = db.einkaufDao()
+        val sources = ek.allSources().groupBy { it.productId }
+        val units = items.keys.associateWith { db.productDao().getById(it)?.unit.orEmpty() }
         for (o in ek.allOrders()) for (l in ek.lines(o.id)) {
             if (counts(l.productId, o.orderDate) && l.receivedQuantity > EPS)
-                out += Booking("po:${o.id}", l.productId!!, o.orderDate, l.receivedQuantity, StockKind.WARENEINGANG)
+                out += Booking("po:${o.id}", l.productId!!, o.orderDate,
+                    l.receivedQuantity * packFactor(l.unit, units[l.productId].orEmpty(), o.supplierId, sources[l.productId].orEmpty()), StockKind.WARENEINGANG)
         }
         val orders = db.orderDao().observeAll().first()
         val invoiceFromOrder = orders.mapNotNull { it.invoiceId }.toSet()
@@ -81,6 +84,19 @@ object Lager {
         val diff = newQuantity - db.lagerDao().stock(productId)
         if (abs(diff) >= EPS) db.lagerDao().insert(StockMovement(productId = productId, date = today, quantity = diff, kind = StockKind.KORREKTUR, note = note.trim(), createdAt = now))
         return db.lagerDao().stock(productId)
+    }
+
+    /**
+     * Article units per ordered unit (S, cross-app test 19.12.2026). The app orders in the source's packs („4 Kanister“
+     * à 5 Liter, as the reorder suggestion proposes); stock is kept in the article's unit (Liter) → 20, not 4. Used when
+     * the line's unit is not the article's unit but a pack unit of this supplier's source (else of any source of the
+     * article). Anything else (same unit, unknown unit) books 1:1, as before.
+     */
+    fun packFactor(lineUnit: String, articleUnit: String, supplierId: Long, sources: List<ProductSource>): Double {
+        val u = lineUnit.trim()
+        if (u.isEmpty() || u.equals(articleUnit.trim(), ignoreCase = true)) return 1.0
+        val match = sources.filter { it.packUnit.trim().equals(u, ignoreCase = true) && it.packQuantity > EPS }
+        return (match.firstOrNull { it.supplierId == supplierId } ?: match.firstOrNull())?.packQuantity ?: 1.0
     }
 
     fun below(stock: Double, minStock: Double?) = minStock != null && stock < minStock - EPS

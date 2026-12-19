@@ -114,6 +114,17 @@ android {
 // (Robolectric reads the merged debug assets, hence the debug source set; release builds do not contain them.)
 android.sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
 
+// Cross-app end-to-end tests (S, M #34): the Einkauf & Lager app's real client class is compiled into Kontor's unit
+// tests, so it talks to Kontor's real provider over the ContentResolver. Test-only – nothing of it ships in Kontor.
+val e2eClientsDir = layout.buildDirectory.dir("generated/e2eClients")
+val syncE2eClients by tasks.registering(Sync::class) {
+    into(e2eClientsDir)
+    from(rootProject.file("einkauf/src/main/java")) { include("de/chc/einkauf/EinkaufSource.kt") }
+}
+android.sourceSets.getByName("test").java.srcDir(e2eClientsDir)
+tasks.matching { it.name.contains("UnitTest") && (it.name.startsWith("compile") || it.name.startsWith("ksp") || it.name.startsWith("kapt")) }
+    .configureEach { dependsOn(syncE2eClients) }
+
 // Room writes a JSON snapshot of every database version here. Keep the folder
 // in the project: it documents each schema and lets migrations be tested.
 ksp {
