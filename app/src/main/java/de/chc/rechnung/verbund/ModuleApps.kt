@@ -16,7 +16,11 @@ object ModuleApps {
     val ZEITEN = ModuleApp("Zeiten & Projekte", "Arbeitszeiten je Projekt erfassen und in Rechnungen übernehmen.", Verbund.ZEITEN_PACKAGES)
     val SCANNER = ModuleApp("Scanner", "Papier fotografieren und als PDF an Kontor geben.", Verbund.SCANNER_PACKAGES)
 
-    val all = listOf(BELEGE, ZEITEN, SCANNER)
+    /** Einkauf (B5/B6): its data lives in Kontor's database, so removing the app loses nothing. */
+    val EINKAUF = ModuleApp("Einkauf", "Lieferanten, Bestellungen und Lieferantenrechnungen. Die Daten liegen in Kontor " +
+        "und sind in der Kontor-Datensicherung – auch wenn Sie die App wieder entfernen.", Verbund.EINKAUF_PACKAGES)
+
+    val all = listOf(BELEGE, ZEITEN, SCANNER, EINKAUF)
 
     /** Package of the installed app (release or test build), or null. */
     fun installed(context: Context, app: ModuleApp): String? = Verbund.findSibling(context, app.packages)
