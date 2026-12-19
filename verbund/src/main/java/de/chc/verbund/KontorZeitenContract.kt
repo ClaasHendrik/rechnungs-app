@@ -69,6 +69,8 @@ object KontorZeitenContract {
         val id: Long, val name: String, val customerId: Long?, val offerId: Long?, val orderId: Long?, val closed: Boolean,
         /** Added 19.12. (optional): the project's totals, for the customer's history in Kontor (Zeiten.Totals). */
         val minutes: Int = 0, val billableOpenMinutes: Int = 0, val billableOpenNet: String = "0", val billedMinutes: Int = 0, val internalMinutes: Int = 0,
+        /** Added 19.12. (optional): ISO date of closing, creation time (ms, for „newest first“). */
+        val closedAt: String? = null, val createdAt: Long = 0,
     )
 
     // ---- JSON mapping ---------------------------------------------------------------------------------------------
@@ -133,9 +135,11 @@ object KontorZeitenContract {
     fun projectsJson(p: List<ProjectInfo>) = array(p) { JSONObject().put("id", it.id).put("name", it.name).put("customerId", it.customerId ?: JSONObject.NULL)
         .put("offerId", it.offerId ?: JSONObject.NULL).put("orderId", it.orderId ?: JSONObject.NULL).put("closed", it.closed)
         .put("minutes", it.minutes).put("billableOpenMinutes", it.billableOpenMinutes).put("billableOpenNet", it.billableOpenNet)
-        .put("billedMinutes", it.billedMinutes).put("internalMinutes", it.internalMinutes) }
+        .put("billedMinutes", it.billedMinutes).put("internalMinutes", it.internalMinutes)
+        .put("closedAt", it.closedAt ?: JSONObject.NULL).put("createdAt", it.createdAt) }
     fun projects(json: String?) = list(json) { ProjectInfo(it.getLong("id"), it.str("name"), it.longOrNull("customerId"), it.longOrNull("offerId"), it.longOrNull("orderId"), it.optBoolean("closed"),
-        it.optInt("minutes"), it.optInt("billableOpenMinutes"), it.str("billableOpenNet").ifBlank { "0" }, it.optInt("billedMinutes"), it.optInt("internalMinutes")) }
+        it.optInt("minutes"), it.optInt("billableOpenMinutes"), it.str("billableOpenNet").ifBlank { "0" }, it.optInt("billedMinutes"), it.optInt("internalMinutes"),
+        it.strOrNull("closedAt"), it.optLong("createdAt")) }
 
     fun openMinutesJson(m: Int) = JSONObject().put("minutes", m).toString()
     fun openMinutes(json: String?): Int = runCatching { JSONObject(json ?: return 0).getInt("minutes") }.getOrDefault(0)

@@ -37,11 +37,17 @@ object ZeitenMoved {
         state.value = at
     }
 
-    /** After the move: opens the Zeiten app and returns true; false if nothing moved or the app is not there. */
-    fun openZeitenApp(context: Context): Boolean {
+    /** Extras the Zeiten app reads on start: make (or open) the project for this offer / order there. */
+    const val EXTRA_OFFER_ID = "de.chc.zeiten.extra.OFFER_ID"
+    const val EXTRA_ORDER_ID = "de.chc.zeiten.extra.ORDER_ID"
+
+    /** After the move: opens the Zeiten app (optionally on the project of an offer/order) and returns true; false if nothing moved or the app is not there. */
+    fun openZeitenApp(context: Context, offerId: Long? = null, orderId: Long? = null): Boolean {
         if (movedAt(context) == 0L) return false
         val pkg = Verbund.findSibling(context, Verbund.ZEITEN_PACKAGES) ?: return false
         val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return false
+        offerId?.let { launch.putExtra(EXTRA_OFFER_ID, it) }
+        orderId?.let { launch.putExtra(EXTRA_ORDER_ID, it) }
         return runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
     }
 

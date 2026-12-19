@@ -78,7 +78,11 @@ class MainActivity : ComponentActivity() {
                 // Belege moved to the separate app (Z, design §8): Kontor's Belege screens turn read-only with a pointer.
                 val belegeMovedAt by de.chc.rechnung.verbund.BelegeMoved.flow(this@MainActivity).collectAsState()
                 val belegeNotice: (@Composable () -> Unit)? = if ((belegeMovedAt ?: 0L) > 0L) { { de.chc.rechnung.verbund.BelegeMoved.Notice() } } else null
-                CompositionLocalProvider(LocalShortcuts provides shortcuts, de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice provides belegeNotice) {
+                // Zeiten moved to the separate app (S, Z #39): the same for Kontor's Zeiten screens.
+                val zeitenMovedAt by de.chc.rechnung.verbund.ZeitenMoved.flow(this@MainActivity).collectAsState()
+                val zeitenNotice: (@Composable () -> Unit)? = if ((zeitenMovedAt ?: 0L) > 0L) { { de.chc.rechnung.verbund.ZeitenMoved.Notice() } } else null
+                CompositionLocalProvider(LocalShortcuts provides shortcuts, de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice provides belegeNotice,
+                    de.chc.rechnung.zeiten.ui.LocalZeitenReadOnly provides zeitenNotice) {
                     LegalGate { RechnungAppRoot() }
                     CrashReportDialog()
                 }
@@ -429,6 +433,9 @@ internal fun RechnungAppRoot() {
             }
             // 736: module "Zeiten & Projekte".
             composable(Screen.Zeiten.route) {
+                // After the move: Kontor's copy is refreshed from the Zeiten app when the area opens (Room flows update the screens).
+                val zApp = androidx.compose.ui.platform.LocalContext.current.applicationContext as RechnungApp
+                androidx.compose.runtime.LaunchedEffect(Unit) { de.chc.rechnung.verbund.ZeitenMirror.refresh(zApp) }
                 de.chc.rechnung.zeiten.ui.ZeitenScreen(
                     onBack = { navController.popBackStack() },
                     onOpenProject = { id -> navController.navigate(Screen.ZeitenProject.withId(id)) },

@@ -346,10 +346,16 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 if (de.chc.rechnung.Modules.zeiten && cancelledAt == null) {
                     var projectId by remember(savedId) { mutableStateOf<Long?>(null) }
                     LaunchedEffect(savedId) { projectId = de.chc.rechnung.zeiten.ZeitenSource.projectForOrder(app, savedId)?.id }
+                    // After the move to the Zeiten app (S, Z #39): a new project is made there, never in Kontor's read-only copy.
+                    val zCtx = androidx.compose.ui.platform.LocalContext.current
+                    val zeitenMoved = de.chc.rechnung.verbund.ZeitenMoved.movedAt(zCtx) > 0L
                     OutlinedButton(
-                        onClick = { scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, savedId); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onOpenProject(pid) } } },
+                        onClick = {
+                            if (zeitenMoved && projectId == null) de.chc.rechnung.verbund.ZeitenMoved.openZeitenApp(zCtx, orderId = savedId)
+                            else scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, savedId); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onOpenProject(pid) } }
+                        },
                         modifier = Modifier.actionButton()
-                    ) { de.chc.rechnung.ui.components.FitText(if (projectId != null) "Projekt öffnen (Zeiten)" else "Zeiten erfassen – Projekt anlegen") }
+                    ) { de.chc.rechnung.ui.components.FitText(if (projectId != null) "Projekt öffnen (Zeiten)" else if (zeitenMoved) "In Zeiten & Projekte erfassen" else "Zeiten erfassen – Projekt anlegen") }
                 }
             }
 

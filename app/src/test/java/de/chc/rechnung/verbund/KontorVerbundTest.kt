@@ -118,4 +118,39 @@ class KontorVerbundTest {
         assertEquals(false, ZeitenMirror.refresh(app))
         ZeitenMoved.reset(app)
     }
+
+    /** After the move, ZeitenSource reads the Zeiten app live (Z #39 (b)); with the app missing: empty, never Kontor's copy. */
+    @Test fun zeitenSourceReadsLiveAfterMove() = kotlinx.coroutines.runBlocking {
+        val app = context as de.chc.rechnung.RechnungApp
+        ZeitenMoved.reset(app)
+        val wasOn = de.chc.rechnung.Modules.zeiten
+        de.chc.rechnung.Modules.zeiten = true
+        // Kontor's own (soon frozen) copy holds one open project for customer 5 – visible before the move.
+        val cid = app.database.customerDao().upsert(de.chc.rechnung.data.Customer(name = "TEST Kunde"))
+        app.database.projectDao().upsert(de.chc.rechnung.zeiten.Project(name = "TEST Alt", customerId = cid))
+        assertEquals(listOf("TEST Alt"), de.chc.rechnung.zeiten.ZeitenSource.openProjectNames(app, cid))
+        ZeitenMoved.confirm(app)
+        try {
+            ZeitenLiveReads.call = { _, m, a -> when (m) {
+                C.ZEITEN_PROJECTS -> { assertEquals(cid.toString(), a); C.bundle(C.projectsJson(listOf(
+                    C.ProjectInfo(7, " TEST Neu ", cid, 3, null, false, minutes = 120, billableOpenMinutes = 60, createdAt = 200),
+                    C.ProjectInfo(8, "TEST Neu", cid, null, null, false, createdAt = 100),
+                    C.ProjectInfo(9, "TEST Fertig", cid, null, null, true, closedAt = "2026-12-01", createdAt = 300)))) }
+                C.ZEITEN_OPEN_MINUTES -> C.bundle(C.openMinutesJson(60))
+                else -> null } }
+            assertEquals(listOf("TEST Neu"), de.chc.rechnung.zeiten.ZeitenSource.openProjectNames(app, cid))
+            val summary = de.chc.rechnung.zeiten.ZeitenSource.forCustomer(app, cid)
+            assertEquals(listOf(7L, 8L, 9L), summary.map { it.project.id })
+            assertEquals(60, summary.first().totals.billableOpenMinutes)
+            assertEquals(java.time.LocalDate.of(2026, 12, 1), summary.last().project.closedAt)
+            assertEquals(60, de.chc.rechnung.zeiten.ZeitenSource.openBillableMinutes(app))
+            // The Zeiten app is gone: empty and 0.
+            ZeitenLiveReads.call = { _, _, _ -> null }
+            assertEquals(emptyList<String>(), de.chc.rechnung.zeiten.ZeitenSource.openProjectNames(app, cid))
+            assertEquals(0, de.chc.rechnung.zeiten.ZeitenSource.openBillableMinutes(app))
+        } finally {
+            ZeitenMoved.reset(app)
+            de.chc.rechnung.Modules.zeiten = wasOn
+        }
+    }
 }

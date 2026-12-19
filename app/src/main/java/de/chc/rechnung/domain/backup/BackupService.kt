@@ -63,6 +63,8 @@ object BackupService {
         // „Gesamtsicherung“ (design §5): after the move, Kontor's Belege mirror is refreshed first, so the backup holds
         // the current receipts of the Belege app.
         de.chc.rechnung.verbund.BelegeMirror.refresh(app)
+        // The same for Zeiten (S, Z #39 (c)): the backup holds the current projects and hours of the Zeiten app.
+        de.chc.rechnung.verbund.ZeitenMirror.refresh(app)
         val db = app.database
         // Write everything from the WAL into the main file, so copying that one file is complete.
         db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }

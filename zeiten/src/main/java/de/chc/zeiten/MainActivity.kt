@@ -53,7 +53,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { RechnungTheme { ZeitenAppRoot(onExit = { finish() }) } }
+        setContent { RechnungTheme { ZeitenAppRoot(onExit = { finish() }, start = startFrom(intent)) } }
+    }
+
+    /** Kontor's offer/order screen sent us here (after the move): the project for it is made or opened here. */
+    private fun startFrom(intent: Intent?): Pair<String, Long>? = when {
+        intent == null -> null
+        intent.hasExtra(EXTRA_OFFER_ID) -> "offer" to intent.getLongExtra(EXTRA_OFFER_ID, 0L)
+        intent.hasExtra(EXTRA_ORDER_ID) -> "order" to intent.getLongExtra(EXTRA_ORDER_ID, 0L)
+        else -> null
+    }
+
+    companion object {
+        // Same names as Kontor's ZeitenMoved.EXTRA_*.
+        const val EXTRA_OFFER_ID = "de.chc.zeiten.extra.OFFER_ID"
+        const val EXTRA_ORDER_ID = "de.chc.zeiten.extra.ORDER_ID"
     }
 }
 
@@ -61,7 +75,7 @@ class MainActivity : ComponentActivity() {
 private fun page(kind: String, vararg ids: Long) = (listOf(kind) + ids.map { it.toString() }).joinToString(":")
 
 @Composable
-fun ZeitenAppRoot(onExit: () -> Unit) {
+fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var kontor by rememberSaveable { mutableStateOf<KontorStatus.State?>(null) }
@@ -88,6 +102,16 @@ fun ZeitenAppRoot(onExit: () -> Unit) {
         return
     }
     var stack by rememberSaveable { mutableStateOf(listOf("home")) }
+    var started by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(start, kontor) {
+        if (started || start == null || kontor != KontorStatus.State.CONNECTED) return@LaunchedEffect
+        started = true
+        val app = context.applicationContext as de.chc.rechnung.RechnungApp
+        val pid = runCatching {
+            if (start.first == "offer") de.chc.rechnung.zeiten.Zeiten.projectFromOffer(app, start.second) else de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, start.second)
+        }.getOrNull()
+        if (pid != null) stack = listOf("home", page("project", pid))
+    }
     val push: (String) -> Unit = { stack = stack + it }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onExit() }
     BackHandler { pop() }

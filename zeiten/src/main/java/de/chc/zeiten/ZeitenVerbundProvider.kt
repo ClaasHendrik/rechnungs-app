@@ -38,7 +38,8 @@ class ZeitenVerbundProvider : ContentProvider() {
         return list.map { p ->
             val t = Zeiten.totals(db.timeEntryDao().forProject(p.id))
             C.ProjectInfo(p.id, p.name, p.customerId, p.offerId, p.orderId, p.isClosed,
-                t.minutes, t.billableOpenMinutes, BigDecimal.valueOf(t.billableOpenNet).toPlainString(), t.billedMinutes, t.internalMinutes)
+                t.minutes, t.billableOpenMinutes, BigDecimal.valueOf(t.billableOpenNet).toPlainString(), t.billedMinutes, t.internalMinutes,
+                p.closedAt?.toString(), p.createdAt)
         }
     }
 

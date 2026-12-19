@@ -434,10 +434,27 @@ fun interface DraftInvoiceFromProject {
 object ZeitenSource {
     data class ProjectSummary(val project: Project, val totals: Zeiten.Totals)
 
-    suspend fun projectForOffer(app: RechnungApp, offerId: Long): Project? = app.database.projectDao().forOffer(offerId)
+    /**
+     * After Zeiten moved to its own app (S, Z #38/#39): the reads go there, live over the Verbund. Set by Kontor only
+     * (RechnungApp.onCreate); answers null before the move and always in the Zeiten app itself, so the local database
+     * is read. With the Zeiten app missing it answers empty lists and 0 – never Kontor's frozen copy.
+     */
+    interface Live {
+        suspend fun projects(customerId: Long?): List<ProjectSummary>
+        suspend fun openMinutes(): Int
+    }
+    @Volatile var live: (RechnungApp) -> Live? = { null }
+
+    suspend fun projectForOffer(app: RechnungApp, offerId: Long): Project? {
+        val l = live(app) ?: return app.database.projectDao().forOffer(offerId)
+        return l.projects(null).firstOrNull { it.project.offerId == offerId }?.project
+    }
 
     /** 738: the project for an order, if there is one (order screen). */
-    suspend fun projectForOrder(app: RechnungApp, orderId: Long): Project? = app.database.projectDao().forOrder(orderId)
+    suspend fun projectForOrder(app: RechnungApp, orderId: Long): Project? {
+        val l = live(app) ?: return app.database.projectDao().forOrder(orderId)
+        return l.projects(null).firstOrNull { it.project.orderId == orderId }?.project
+    }
 
     /**
      * Names of the customer's open projects (not closed), newest first – offered as „Vorhaben“ on a new
@@ -446,11 +463,14 @@ object ZeitenSource {
      */
     suspend fun openProjectNames(app: RechnungApp, customerId: Long): List<String> =
         if (!de.chc.rechnung.Modules.zeiten) emptyList()
-        else app.database.projectDao().forCustomer(customerId).filter { !it.isClosed }.sortedByDescending { it.createdAt }
+        else (live(app)?.projects(customerId)?.map { it.project } ?: app.database.projectDao().forCustomer(customerId))
+            .filter { !it.isClosed }.sortedByDescending { it.createdAt }
             .map { it.name.trim() }.filter { it.isNotBlank() }.distinct()
 
     suspend fun forCustomer(app: RechnungApp, customerId: Long): List<ProjectSummary> =
-        if (!de.chc.rechnung.Modules.zeiten) emptyList() else app.database.projectDao().forCustomer(customerId).map { ProjectSummary(it, Zeiten.totals(app.database.timeEntryDao().forProject(it.id))) }
+        if (!de.chc.rechnung.Modules.zeiten) emptyList()
+        else live(app)?.projects(customerId)
+            ?: app.database.projectDao().forCustomer(customerId).map { ProjectSummary(it, Zeiten.totals(app.database.timeEntryDao().forProject(it.id))) }
 
     /**
      * Billable hours not on an invoice yet, over all projects (Home). Hours an order already bills are not counted.
@@ -458,6 +478,7 @@ object ZeitenSource {
      */
     suspend fun openBillableMinutes(app: RechnungApp): Int {
         if (!de.chc.rechnung.Modules.zeiten) return 0
+        live(app)?.let { return it.openMinutes() }
         val db = app.database
         val all = db.timeEntryDao().getAll()
         val open = all.filter { it.billable && !it.isBilled }.sumOf { it.minutes }
