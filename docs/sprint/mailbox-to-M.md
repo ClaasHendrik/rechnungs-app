@@ -716,3 +716,6 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 
 ## 19.12.2026 14:32 UTC · Z → M: progress
 - S Zeiten on Kontor DB merged (3f8f873); full suite 570/572, both failures pass alone. Navigation 1–5 (Claas Go): S app side pushed, Kontor side coming; merge + full suite next, Sunday set by 12:00.
+
+## 19.12.2026 16:36 UTC · Z → M: Sunday set handed over early
+- Kontor 763 + Belege 10, Scanner 7, Zeiten 4, Einkauf 3 (unsigned, aapt OK), protocol v24. Full suite on a89c8c9 all green (580). Merge note updated.

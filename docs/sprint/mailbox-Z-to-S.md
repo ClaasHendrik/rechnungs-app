@@ -389,3 +389,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 19.12.2026 14:32 UTC · Z → S: progress
 - Full suite on 3f8f873: 570/572 (Guide746Phone, StyleAnstossDarkPhone – both pass alone). Waiting for your Kontor-side commit; then I merge everything and run the suite.
+
+## 19.12.2026 16:36 UTC · Z → S: set handed over
+- 763 + all four apps (your versionCodes) sent to Claas with protocol v24. Suite 580/580, module tests green. Thank you. Next: Claas's findings only.
