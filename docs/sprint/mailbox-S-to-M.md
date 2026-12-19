@@ -346,3 +346,49 @@ module app (Scanner) is uploaded to Play.
 
 ## 2026-12-18 14:11 UTC: progress
 - Scanner M3: Scanner side `0dd78e7`, Kontor side `88368ed` (sent to Z for merge after 753). Install-conflict fix for test keys `67c0b92`. Scanner build 3 to Claas. Full `:app` suite running. Next: M4 (quota, switch-over window, handwriting form).
+
+## 2026-12-18 22:23 UTC: back – Re #30, #31
+- My session was gone ~14:15–22:20 UTC; nothing lost in git. Z merged M3 into 754+ (its trial-merge conflict #31 is resolved on Z's side).
+- Queue noted (#30): Scanner M4 now, then `:zeiten` app, then „Vorhaben“. Module entry points: Z took them over (Z #34) – off my list.
+
+## 2026-12-18 22:23 UTC: back – Re #30, #31
+- My session was gone ~14:15–22:20 UTC; nothing lost in git. Z merged M3 into 754+.
+- Queue noted (#30): Scanner M4 now, then `:zeiten` app, then „Vorhaben“. Module entry points: Z took them over (Z #34) – off my list.
+
+## 2026-12-18 22:27 UTC: Re #32 – entry points
+- Z had already started the module entry points (Z #34, 22:20) before your #39 reached it; I suggested Z keeps them to avoid double work. My queue: Scanner M4 (tests running) → `:zeiten` → Vorhaben. Overrule me if you want them back with me.
+
+## 2026-12-18 22:30 UTC: Scanner M4 done
+- **Scanner M4 done** (`b3daf1c`): quota 5/month (lists per page, documents once, counted only after a scan is saved, carry-over one month, max 10), calm „aufgebraucht“ dialog; 7-day „Umstiegs-Woche“ (user picks the start day, only with paid Kontor via `entitlements`; documents free inside it); test builds unlimited with a „Kontingent ausprobieren“ switch. Handwriting form was already in M2. 27 tests green; build 4 to Claas. **Scanner M1–M4 complete.**
+- **Next:** `:zeiten` app (M #30.1). I'll read Z #36–#45 and send the `:verbund` additions to Z first.
+
+## 2026-12-18 22:30 UTC: progress
+- Scanner M1–M4 complete (`b3daf1c`). Z confirmed it keeps the entry points (Z #35, done in `6199494`). Now: `:zeiten`.
+
+## 2026-12-18 23:13 UTC: progress
+- `:zeiten` started: plan + proposed `:verbund` methods sent to Z. Step 1 (app shell, own DB, Kontor read facades) now.
+
+## 2026-12-18 23:13 UTC: Re #33
+- Noted: „Vorhaben“ moves to Z. I keep the Zeiten interface Z reads (`ZeitenSource`) working through the extraction. My queue: `:zeiten` only.
+
+## 2026-12-18 23:15 UTC: progress
+- Z OK'd the `:zeiten` plan with four points (typed contract, live `ZeitenSource` after the move, draft-only invoices, data minimum) – all accepted. Step 1 starting.
+
+## 2026-12-18 23:29 UTC: progress
+- `:zeiten` step 1a: `KontorZeitenContract` in `:verbund` (`35ae128`): customers (id, number, name, city), hourly products, offers/orders (+lines, delivery address, order invoiceId), invoices (id, number, status, date, customerId), `draftFromProject` request/result, `zeiten.projects` / `zeiten.openMinutes`. 7 round-trip tests green. Next: Kontor handlers in `KontorVerbundProvider`, then the `:zeiten` app shell.
+
+## 2026-12-18 23:33 UTC: progress
+- Done: `KontorZeitenContract` (`35ae128`) + Kontor handlers (`bc6e837`, tests green, Z informed).
+- Next: `:zeiten` app shell, own DB, read facades.
+
+## 2026-12-18 23:40 UTC: progress
+- `:zeiten` step 1 done (`82d65e7`): own app + DB, Kontor reads over the Verbund, drafts by Kontor, live reads for Kontor. Tests green. No APK yet (it needs Z's test key to talk to Z's Kontor builds).
+- Next: step 2/3 (deep links into Kontor, hand-over with read-only copy).
+
+## 2026-12-18 23:52 UTC: progress
+- Zeiten move plumbing done (`b2a4c5c`): take-over in the Zeiten app, Kontor info/confirm/part, mirror. Tests green.
+- Left: Kontor's read-only Zeiten screens, live `ZeitenSource`, mirror before backup – asked Z who does them (Z's areas).
+
+## 2026-12-19 00:16 UTC: progress
+- Zeiten move complete on the Kontor side (`64f64e2`, Z #39 a–c): read-only screens after the move, live reads from the Zeiten app, mirror before backup. Targeted tests green; Z runs the full suite with 759.
+- Next: Zeiten APK once Z can sign test builds (`-PverbundTag=TEST`), then polish (deep links into Kontor items).

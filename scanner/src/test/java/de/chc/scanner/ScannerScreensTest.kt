@@ -30,7 +30,12 @@ class ScannerScreensTest {
     @Test fun startScreen() {
         val dir = Files.createTempDirectory("scan").toFile()
         val a = File(dir, "1766052000000").apply { mkdirs() }
-        rule.setContent { ScannerTheme { StartScreen(listOf(a to 3), {}, {}, {}, {}) } }
+        rule.setContent { ScannerTheme { StartScreen(listOf(a to 3), {}, {}, {}, {}) {
+            de.chc.scanner.ui.QuotaCard(de.chc.scanner.core.Quota.fresh(java.time.LocalDate.of(2026, 12, 18)).take(1), null, true, true, true, {}, {},
+                today = java.time.LocalDate.of(2026, 12, 18))
+        } } }
+        rule.onNodeWithText("Noch 4 von 5 Scans im Dezember").assertExists()
+        rule.onNodeWithText("Starttag wählen").assertExists()
         rule.onNodeWithText("Seiten fotografieren").assertExists()
         rule.onNodeWithText("3 Seiten").assertExists()
         rule.onRoot().captureRoboImage("$shots/start.png")

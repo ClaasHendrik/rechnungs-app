@@ -1,0 +1,110 @@
+package de.chc.rechnung.data
+
+import android.content.Context
+import android.os.Bundle
+import de.chc.verbund.KontorClient
+import de.chc.verbund.Verbund
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import de.chc.verbund.KontorZeitenContract as C
+
+/**
+ * Kontor's data for the Zeiten app, read over the Verbund ([C]). Same method names as Kontor's DAOs, so the shared
+ * Zeiten code is unchanged. Without Kontor (or with a Kontor that does not answer) every read is empty / null:
+ * the Zeiten app keeps working on its own projects and hours.
+ */
+class KontorData(private val context: Context) {
+    companion object {
+        /** Test hook (Robolectric has no second app): one call into Kontor, null if Kontor is missing or refuses. */
+        @Volatile var call: (Context, String, String?) -> Bundle? = { ctx, method, arg ->
+            KontorClient.kontorPackage(ctx)?.let { Verbund.call(ctx, it, method, arg) }
+        }
+    }
+
+    private suspend fun json(method: String, arg: String? = null): String? = withContext(Dispatchers.IO) {
+        runCatching { C.json(call(context, method, arg)) }.getOrNull()
+    }
+
+    private fun dateOrNull(s: String?): LocalDate? = s?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    private fun date(s: String?): LocalDate = s?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+    private fun tax(s: String) = TaxRateType.entries.firstOrNull { it.name == s } ?: TaxRateType.STANDARD
+    private fun <T> live(load: suspend () -> T): Flow<T> = flow { emit(load()) }.flowOn(Dispatchers.IO)
+
+    val customers = Customers()
+    val products = Products()
+    val offers = Offers()
+    val orders = Orders()
+    val invoices = Invoices()
+    val templates = Templates()
+
+    inner class Customers {
+        suspend fun getAll(): List<Customer> = C.customers(json(C.CUSTOMERS)).map { Customer(it.id, it.name, it.city, it.number.ifBlank { null }, it.draft, it.street, it.houseNumber, it.postalCode) }
+        suspend fun getById(id: Long): Customer? = getAll().firstOrNull { it.id == id }
+        fun observeAll(): Flow<List<Customer>> = live { getAll() }
+    }
+
+    inner class Products {
+        /** Only the hourly items (the contract sends no others): what the entry form offers as rates. */
+        suspend fun getAll(): List<Product> = C.products(json(C.PRODUCTS_HOURLY)).map {
+            Product(it.id, it.name, it.unit, it.priceNet.toDoubleOrNull() ?: 0.0, tax(it.taxRate))
+        }
+        fun observeAll(): Flow<List<Product>> = live { getAll() }
+    }
+
+    private fun offer(d: C.Doc) = Offer(
+        id = d.id, customerId = d.customerId ?: 0, offerDate = date(d.date), notes = d.notes,
+        deliveryAddressEnabled = d.deliveryAddressEnabled, deliveryStreet = d.deliveryStreet, deliveryHouseNumber = d.deliveryHouseNumber,
+        deliveryPostalCode = d.deliveryPostalCode, deliveryCity = d.deliveryCity, offerNumber = d.number.ifBlank { null },
+        invoiceId = d.invoiceId, validUntil = dateOrNull(d.validUntil) ?: LocalDate.now().plusDays(30),
+        acceptedAt = dateOrNull(d.acceptedAt), rejectedAt = dateOrNull(d.rejectedAt),
+    )
+
+    inner class Offers {
+        suspend fun getAll(): List<Offer> = C.docs(json(C.OFFERS)).map(::offer)
+        suspend fun getById(id: Long): Offer? = getWithLineItems(id)?.offer
+        suspend fun getWithLineItems(id: Long): OfferWithLineItems? = C.doc(json(C.OFFERS, id.toString()))?.let { d ->
+            OfferWithLineItems(offer(d), d.lines.map {
+                OfferLineItem(offerId = d.id, position = it.position, description = it.description, quantity = it.quantity.toDoubleOrNull() ?: 0.0,
+                    unit = it.unit, unitPriceNet = it.unitPriceNet.toDoubleOrNull() ?: 0.0, taxRateType = tax(it.taxRate), sourceProductId = it.sourceProductId)
+            })
+        }
+        fun observeAll(): Flow<List<Offer>> = live { getAll() }
+    }
+
+    private fun order(d: C.Doc) = Order(
+        id = d.id, customerId = d.customerId ?: 0, orderDate = date(d.date), notes = d.notes,
+        deliveryAddressEnabled = d.deliveryAddressEnabled, deliveryStreet = d.deliveryStreet, deliveryHouseNumber = d.deliveryHouseNumber,
+        deliveryPostalCode = d.deliveryPostalCode, deliveryCity = d.deliveryCity, invoiceId = d.invoiceId,
+        deliveryNoteNumber = d.number.ifBlank { null }, statusName = d.status,
+        bestaetigtAt = dateOrNull(d.confirmedAt), geliefertAt = dateOrNull(d.deliveredAt),
+    )
+
+    inner class Orders {
+        suspend fun getAll(): List<Order> = C.docs(json(C.ORDERS)).map(::order)
+        suspend fun getById(id: Long): Order? = getWithLineItems(id)?.order
+        suspend fun getWithLineItems(id: Long): OrderWithLineItems? = C.doc(json(C.ORDERS, id.toString()))?.let { d ->
+            OrderWithLineItems(order(d), d.lines.map {
+                OrderLineItem(orderId = d.id, position = it.position, description = it.description, quantity = it.quantity.toDoubleOrNull() ?: 0.0,
+                    unit = it.unit, unitPriceNet = it.unitPriceNet.toDoubleOrNull() ?: 0.0, taxRateType = tax(it.taxRate), sourceProductId = it.sourceProductId)
+            })
+        }
+        fun observeAll(): Flow<List<Order>> = live { getAll() }
+    }
+
+    inner class Invoices {
+        suspend fun getAll(): List<Invoice> = C.invoices(json(C.INVOICES)).map {
+            Invoice(it.id, it.number.ifBlank { null }, it.customerId ?: 0, date(it.date), InvoiceStatus.entries.firstOrNull { s -> s.name == it.status } ?: InvoiceStatus.DRAFT)
+        }
+        suspend fun getById(id: Long): Invoice? = getAll().firstOrNull { it.id == id }
+        fun observeAll(): Flow<List<Invoice>> = live { getAll() }
+    }
+
+    inner class Templates {
+        /** Kontor chooses its default Vordruck when the request says 0. */
+        suspend fun getDefault(): InvoiceTemplate = InvoiceTemplate(0)
+    }
+}

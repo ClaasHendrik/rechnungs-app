@@ -42,12 +42,45 @@ sealed interface Screen {
 class ScanModel(app: Application) : AndroidViewModel(app) {
     private val store = ScanStore(app)
     private val ocr = Ocr(app)
+    private val quotaStore = de.chc.scanner.core.QuotaStore(app)
+
+    /** Quota shown on the start screen; refreshed on the start screen and after each scan. */
+    var quota by mutableStateOf(de.chc.scanner.core.Quota.fresh(java.time.LocalDate.now()))
+        private set
+    var unlimited by mutableStateOf<de.chc.scanner.core.Unlimited?>(de.chc.scanner.core.Unlimited.TEST)
+        private set
+    var kontorPaid by mutableStateOf(false)
+        private set
+    /** Set when a scan was not read because the month's scans are used up (calm dialog). */
+    var quotaBlocked by mutableStateOf(false)
+    var tryQuota by mutableStateOf(quotaStore.tryQuota)
+        private set
+    fun changeTryQuota(v: Boolean) { quotaStore.tryQuota = v; tryQuota = v; refreshQuota() }
+
+    fun refreshQuota() {
+        viewModelScope.launch {
+            val (q, u, paid) = withContext(Dispatchers.IO) { Triple(quotaStore.load(), quotaStore.unlimited(), quotaStore.kontorPaid()) }
+            quota = q; unlimited = u; kontorPaid = paid
+        }
+    }
+
+    /** Starts the 7-day window on [start] – once, and only with a paid Kontor (asked again now). */
+    fun startWindow(start: java.time.LocalDate) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) { quotaStore.kontorPaid() }
+            if (!ok) { note = "Die Umstiegs-Woche gibt es mit einem bezahlten Kontor auf diesem Gerät."; return@launch }
+            val q = withContext(Dispatchers.IO) { quotaStore.load().takeIf { it.windowStart == null }?.copy(windowStart = start.toString())?.also { quotaStore.save(it) } }
+            if (q != null) quota = q
+        }
+    }
     /** One OCR/image job at a time (Tesseract is not thread-safe). */
     private val worker = Dispatchers.IO.limitedParallelism(1)
 
     var screen by mutableStateOf<Screen>(Screen.Start)
     var scans by mutableStateOf(listScans())
         private set
+
+    init { refreshQuota() }
     val pages = mutableStateListOf<File>()
     var kind by mutableStateOf(Kind.DOKUMENT)
     var busy by mutableStateOf(false)
@@ -140,8 +173,14 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
         val s = currentScan()
         val list = kind == Kind.LISTE
         val files = pages.toList()
-        screen = Screen.Working(0, files.size)
         viewModelScope.launch {
+            // Quota (M4): lists per page, documents once; in the 7-day window documents are free (they may be old
+            // invoices – generosity). Counted only after the scan is saved.
+            val today = java.time.LocalDate.now()
+            val (q, unl) = withContext(Dispatchers.IO) { quotaStore.load(today) to quotaStore.unlimited() }
+            val cost = if (unl != null || (!list && q.inWindow(today))) 0 else de.chc.scanner.core.Quota.cost(list, files.size)
+            if (cost > q.left) { quota = q; unlimited = unl; quotaBlocked = true; return@launch }
+            screen = Screen.Working(0, files.size)
             val texts = try {
                 withContext(worker) {
                     ocr.pdf(files, store.pdfFile(s), "Scan", list) { i -> viewModelScope.launch(Dispatchers.Main) { screen = Screen.Working(i, files.size) } }
@@ -151,7 +190,11 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
                 screen = Screen.Pages
                 return@launch
             }
-            withContext(Dispatchers.IO) { save(s, texts, kind) }
+            withContext(Dispatchers.IO) {
+                save(s, texts, kind)
+                if (cost > 0) quotaStore.save(quotaStore.load(today).take(cost))
+            }
+            refreshQuota()
             refresh()
             screen = Screen.Result(s)
         }
@@ -168,7 +211,7 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
             Screen.Pages, is Screen.Result, Screen.Licenses -> Screen.Start
             else -> s
         }
-        if (screen == Screen.Start) refresh()
+        if (screen == Screen.Start) { refresh(); refreshQuota() }
     }
 
     fun pdfOf(dir: File) = store.pdfOf(dir)

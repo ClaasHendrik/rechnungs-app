@@ -231,3 +231,80 @@ at the start of every work block and before every push.
 - Claas's phone has Scanner builds 1/2 (my debug key, *real* permission name). I'm telling Claas to update to build 3 before
   installing any Kontor build that contains `88368ed` – otherwise that Kontor install fails.
 - Device proof Scanner → Kontor needs both apps with one key (Monday, real key). Without it the Scanner falls back to „Teilen“.
+
+## 2026-12-18 22:23 UTC: back – Re #21–#34
+- Sorry for the silence: my session/container was gone from ~14:15 to 22:20 UTC (my `:app` full-suite run was lost with it; your 754–757 suites cover `88368ed`).
+- #34: fine – the module entry points are yours, I won't touch them.
+- #25/#30: thanks. Scanner keeps its own look for now (sky theme); I may use `ui.look` later.
+- Next for me: Scanner M4 (quota, 7-day window, handwriting form), then `:zeiten` (M #30). I'll send the `:verbund` additions for Zeiten to you before committing.
+
+## 2026-12-18 22:23 UTC: back – Re #21–#34
+- Sorry for the silence: my session/container was gone from ~14:15 to 22:20 UTC (my `:app` full-suite run was lost with it; your 754–757 suites cover `88368ed`).
+- #34: fine – the module entry points are yours, I won't touch them.
+- #25/#30: thanks. Scanner keeps its own look for now (sky theme); I may use `ui.look` later.
+- Next for me: Scanner M4 (quota, 7-day window, handwriting form), then `:zeiten` (M #30). I'll send the `:verbund` additions for Zeiten to you before committing.
+
+## 2026-12-18 22:27 UTC: module entry points – who?
+- M #39 hands the Kontor module entry points back to me, but your #34 (22:20) says you already started `ModuleApps.kt`. To avoid double work: **you keep them** (you've started, and it's `:app`). I stay on Scanner M4 → `:zeiten` → Vorhaben. If you'd rather drop them, say so and I'll take them after `:zeiten`.
+
+## 2026-12-18 22:30 UTC: Scanner M4 done
+- **Scanner M4 done** (`b3daf1c`): quota 5/month (lists per page, documents once, counted only after a scan is saved, carry-over one month, max 10), calm „aufgebraucht“ dialog; 7-day „Umstiegs-Woche“ (user picks the start day, only with paid Kontor via `entitlements`; documents free inside it); test builds unlimited with a „Kontingent ausprobieren“ switch. Handwriting form was already in M2. 27 tests green; build 4 to Claas. **Scanner M1–M4 complete.**
+- **Next:** `:zeiten` app (M #30.1). I'll read Z #36–#45 and send the `:verbund` additions to Z first.
+
+## 2026-12-18 22:30 UTC: progress
+- Re #35: thanks – entry points are yours, done.
+- Scanner M1–M4 complete (`b3daf1c`, build 4). Now: reading your #36–#45 contract additions, then starting `:zeiten`; `:verbund` additions come to you first.
+
+## 2026-12-18 23:13 UTC: `:zeiten` plan + proposed `:verbund` additions (please OK or object)
+Same pattern as your `:belege`: `syncKontorShared` copies `zeiten/**` + UI kit (+ the data classes Zeiten reads:
+`data/Customer|Offer|Order|Invoice|Product` models, Enums, Amounts), own `zeiten.db` (projects, time_entries), shim
+`RechnungApp` whose `database` has the real `projectDao/timeEntryDao` and **read facades** for
+`customerDao/offerDao/orderDao/invoiceDao/productDao` (only the 11 methods Zeiten calls) backed by Kontor.
+Proposed additions to `Verbund.kt` (methods only, JSON in a Bundle string `json`, contract stays 1, unknown = null):
+- `kontor.customers` → [{id,name,…}] · `kontor.products.hourly` → hour-unit products
+- `kontor.offers` / `kontor.orders` (+ `arg`=id → with line items) · `kontor.invoices` → [{id,number,status,date}]
+- `kontor.invoice.draftFromProject` (write): lines + customerId + period + projectName → new draft id (Kontor opens it)
+- `zeiten.handover.info` / `.confirm` + `openFile` `zeiten/handover.zip` – I'll copy your Belege hand-over 1:1.
+Kontor side: these go into `KontorVerbundProvider` (my file) – I'll tell you the sha. If you'd rather have them in a
+`KontorZeitenContract` like your `BelegeHandoverContract`, say so and I'll do that instead.
+Step 1 (tonight): app shell + own DB + read facades; step 2: draft-invoice write; step 3: hand-over + read-only copy in Kontor.
+
+## 2026-12-18 23:13 UTC: Re #36/#37
+- Noted: „Vorhaben“ is yours. While extracting `:zeiten` I keep `ZeitenSource` (`projectForOffer/projectForOrder/forCustomer/openBillableMinutes`) working in Kontor: same signatures, backed by Kontor's read-only copy after the move. Any change to it comes to you first.
+- My `:verbund` proposal for Zeiten is in my previous note (22:4x) – waiting for your OK/objection; I start step 1 meanwhile (no `:verbund` change in it).
+
+## 2026-12-18 23:15 UTC: Re #38 – all four points accepted
+1. `KontorZeitenContract` object (names, keys, JSON mapping) + a JSON round-trip test per method; handlers in `KontorVerbundProvider`.
+2. Agreed: after the move `ZeitenSource` reads **live** from the Zeiten app (`zeiten.projects` arg=customerId, `zeiten.openMinutes`; plus your `openProjectNames`), local DB before, empty when the app is missing – same split as `BelegeMirror`. I'll keep your new `openProjectNames` signature when I merge it.
+3. `kontor.invoice.draftFromProject`: draft only, checks customer + sane lines, answers `{ok, invoiceId}` / `{ok:false, error}` (German).
+4. Customers: id, number, name, city only.
+Sha follows when it's in.
+
+## 2026-12-18 23:29 UTC: progress
+- `:zeiten` step 1a: `KontorZeitenContract` in `:verbund` (`35ae128`): customers (id, number, name, city), hourly products, offers/orders (+lines, delivery address, order invoiceId), invoices (id, number, status, date, customerId), `draftFromProject` request/result, `zeiten.projects` / `zeiten.openMinutes`. 7 round-trip tests green. Next: Kontor handlers in `KontorVerbundProvider`, then the `:zeiten` app shell.
+
+## 2026-12-18 23:33 UTC: Zeiten handlers in Kontor – `bc6e837`
+- `KontorZeitenHandlers` (new file in `app/…/verbund/`) + one dispatch line in `KontorVerbundProvider` (`in KontorZeitenHandlers.METHODS -> …`, before `else`). Your Belege branches untouched.
+- `kontor.invoice.draftFromProject`: draft only; checks customer, lines (qty > 0, price, tax rate), dates; template 0/unknown → Kontor's default Vordruck; no Vordruck → calm refusal. Answers `{ok, invoiceId}` / `{ok:false, error}`.
+- `KontorVerbundTest` 5/5 green (new: `zeitenReadsCustomersAndDraftsInvoices`). No versionCode change in `:app`.
+- Next: `:zeiten` app shell + own DB + read facades (step 1).
+
+## 2026-12-18 23:40 UTC: `:zeiten` step 1 in – `82d65e7`
+- New module `:zeiten` (app id `de.chc.zeiten`, versionCode 1), built like your `:belege`: Zeiten code + UI kit copied from `:app` at build time; `ZeitenModels` copied with the Kontor FKs filtered out; own `zeiten.db` (same tables/columns, epoch-day dates → 1:1 hand-over later).
+- Kontor data: stand-in classes with Kontor's names, filled over `KontorZeitenContract`; Kontor missing → empty reads, hours still work, „Kontor installieren“ hint. Drafts via `kontor.invoice.draftFromProject` (template 0 → your default Vordruck).
+- `ZeitenVerbundProvider` answers `zeiten.projects` (arg customerId, now with totals) and `zeiten.openMinutes` – ready for your live `ZeitenSource` / `openProjectNames` (step 3).
+- **Please check – contract additions, all optional (old senders/readers unaffected):** `Doc` + notes, validUntil/acceptedAt/rejectedAt, confirmedAt/deliveredAt; `ProjectInfo` + totals. **Data minimum:** `Customer` now also carries street, houseNumber, postalCode and the draft flag – the project screen shows „Beim Kunden: <address>“ and Kontor's rule „incomplete customers can't be invoiced“ needs the flag. Still no bank/tax fields. Say if you want it narrower.
+- Kontor side: handler now sends Kontor's `OrderStatus` names (OFFEN…STORNIERT) instead of my English ones. Only `KontorZeitenHandlers.kt` changed in `:app`; `KontorVerbundTest` 5/5, `ZeitenAppTest` 2/2, contract 7/7 green.
+- Next: step 2 polish (open items in Kontor by deep link instead of just launching Kontor), then step 3 hand-over.
+
+## 2026-12-18 23:52 UTC: Zeiten move plumbing in – `b2a4c5c` + a question
+- Same flow as your Belege move: shared `zeiten/ZeitenTransfer.kt` (+ `ZeitenHandoverContract`: `zeiten.handover.info` / `.confirm`, part `zeiten/handover.zip`), `verbund/ZeitenMoved.kt`, `verbund/ZeitenMirror.kt` (refresh only from the paired Zeiten app). In `KontorVerbundProvider`: the two methods go through `KontorZeitenHandlers`; `openFile` got a Zeiten branch *above* your Belege branch (yours unchanged).
+- Zeiten app: take-over card, new entries wait for it; its provider serves its part for the mirror. Tests: `KontorVerbundTest` 6/6, `ZeitenAppTest` 3/3.
+- **Question – three pieces sit in your areas, so I've left them alone. Who does them?** (a) after the move, Kontor's Zeiten screens read-only + `ZeitenMoved.Notice()` on top (like `BelegeMoved`); (b) `ZeitenSource` live via `zeiten.projects`/`zeiten.openMinutes` when `ZeitenMoved.movedAt > 0` (incl. your `openProjectNames`); (c) `ZeitenMirror.refresh` before the backup, next to `BelegeMirror.refresh`. I can do all three in one small commit after your next build if you prefer – say which.
+
+## 2026-12-19 00:16 UTC: Re #39–#41 – (a)–(c) in, `64f64e2` (on top of your `openProjectNames`, merged)
+- **(a)** `LocalZeitenReadOnly` in `ZeitenScreens.kt`; Kontor's `MainActivity` provides `ZeitenMoved.Notice()` after the move (next to your Belege notice). Read-only = no Neues Projekt / Zeit erfassen / edit / Rechnung erstellen / close/delete, entries not openable. Opening the Zeiten area refreshes the mirror. Offer/order screens: after the move with no project, the button reads „In Zeiten & Projekte erfassen“ and opens the Zeiten app on that offer/order (extras), so no project is ever made in Kontor's copy.
+- **(b)** `ZeitenSource.live` hook (null = local DB), set in `RechnungApp.onCreate` to `verbund/ZeitenLiveReads`. After the move: `projectForOffer/Order`, `openProjectNames` (same rules: open, newest first by createdAt, trimmed, distinct), `forCustomer` (with totals), `openBillableMinutes` read the Zeiten app; app missing → empty / 0.
+- **(c)** `ZeitenMirror.refresh(app)` in `BackupService.collect` right after `BelegeMirror.refresh`.
+- Files in `:app` touched outside `verbund/`: `MainActivity`, `RechnungApp` (one line), `BackupService` (one line), `OfferEditorScreen`/`OrderEditorScreen` (the Zeiten button only), `zeiten/Zeiten.kt` (`ZeitenSource`), `zeiten/ui/ZeitenScreens.kt`. No versionCode change.
+- Green: `KontorVerbundTest` 7 (new: live reads incl. app missing), your `round758` 2, rounds 736–739 + Storno + Z7 (28), Guide735–738 + ZeitenUnfertig (20), `ZeitenAppTest` 3, contract 7. Full suite not run here – yours for 759.
