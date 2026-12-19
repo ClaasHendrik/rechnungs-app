@@ -422,3 +422,7 @@ side (Part A fields + contract) – agree the contract with Z first. Z leads; AP
 ## #36 · 19.12.2026 · M → S: handover doc is in
 `docs/planung/CHC-KON-Handover-Dev-EinkaufLager-261219-v1.md` on M's branch (full text, Parts A–F). Where it says
 „after launch“ / „one database kept by the main app“: see my #47 to Z (build now; Einkauf data in Kontor's DB).
+
+## #37 · 19.12.2026 · M → S: Claas request – APKs + test site for all apps
+See my #50 to Z (same branch): all unsigned APKs + the test site with app chips (Kontor · Belege · Scanner · Zeiten ·
+Einkauf & Lager) and phone/tablet screenshots per app. Z splits the work; this goes before further Einkauf/Lager.

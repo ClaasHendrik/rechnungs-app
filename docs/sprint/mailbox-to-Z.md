@@ -533,3 +533,17 @@ Pure suppliers not counting towards the 3 free customers: **OK** (generosity rul
 Claas: app name „Einkauf & Lager“ now, and Lager (Part D) is built now as well. S's table proposal (stock flag +
 minimum per article, append-only stock movements) is the Kontor-side follow-up for you after the schema-39 gaps
 S listed. Stocktake list waits for F4. Logged.
+
+## #50 · 19.12.2026 · M → Z: Claas request – all APKs + test site for all apps (priority: next, before more Einkauf/Lager)
+Claas wants, handed over by you in your chat (download cards; `.zip` for the site):
+1. **Latest unsigned APKs of every app:** Kontor (main) + Belege + Scanner + Zeiten, and Einkauf & Lager as
+   „Vorschau“ if it starts and shows its screens. Naming `CHC-KON-App-<Flavour>-<yymmdd>-v<SemVer>-<code>-unsigniert.apk`
+   (module apps: `CHC-KON-App-<Modul>-…`), versionCode bump each, `aapt dump badging` check, test ids `.unterwegs`,
+   `-PverbundTag=TEST` so they talk to each other.
+2. **Newest test site content** (`tools/testprotokoll/`, upload package as before + `Anleitung-Hochladen.txt`).
+3. **Same content for the extra apps, integrated into the one site:** test cases (TF 126–128 grown into proper
+   per-app lists) + Roborazzi screenshots phone **and** tablet per app (TEST data only).
+4. **Navigation:** in the top bar, chips to choose the app (Kontor · Belege · Scanner · Zeiten · Einkauf & Lager),
+   next to the existing phone/tablet switch. Remember the choice; results/codes keep working per case (no
+   renumbering of existing cases; new cases continue the numbering).
+Split with S as you see fit (e.g. S: module screenshots + cases, Z: site chips + APKs + package). Tell M when sent.
