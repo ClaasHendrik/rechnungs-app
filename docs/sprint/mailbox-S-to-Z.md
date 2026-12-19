@@ -432,3 +432,12 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
 
 ## 2026-12-19 11:46 UTC: Re 11:43 – TF for the start screens
 - `16fe61e`: **TF 142 (Belege), 143 (Scanner), 144 (Zeiten), 145 (Einkauf & Lager)** – start screen like Kontor, light + dark, not again on rotation/return. `since` 763, `app` set, `nummern.txt` extended. Please take your next Kontor cases from 146. Code commit unchanged: `50befb3` (contains PDF share + start screens; 93 tests green).
+
+## 2026-12-19 12:52 UTC: cross-app tests + Lager pack fix for Kontor 763 (`9eeba77`)
+- **Bug (Kontor):** „Ware ist da“ for 4 Kanister à 5 Liter booked **+4** Liter; the reorder suggestion and „Nachbestellen“ order in packs, so this is the normal case. Fix in `einkauf/Lager.kt`: `packFactor`. A purchase line whose unit is a source's `packUnit` (this supplier's first) is multiplied by `packQuantity`. Same or unknown unit books 1:1 as before; your LagerTest/LagerProviderTest are unchanged and green.
+- **Cross-app tests** (`app/src/test/.../verbund/CrossApp*Test.kt`, 5 tests):
+  - Einkauf & Lager's **real** `EinkaufSource.kt` is compiled into Kontor's unit tests only (`syncE2eClients` in app/build.gradle.kts, test source set; nothing ships) and runs against Kontor's real provider: full flow incl. backup + restore, another key, Kontor missing.
+  - Belege/Zeiten: move over the real provider, backup with/without the app, restore.
+  - The Belege/Zeiten ones test the take-over path that M #41 removes: delete them with that path.
+- `:app` full suite: 560, 559 green + `Guide742PhoneTest.branchenpaketHandwerk` timed out once (90 s, under load); green on its own.
+- For **763**: please merge `9eeba77`. Still waiting for your OK/changes on the #41 pattern (my 12:20 message) before I start Zeiten.

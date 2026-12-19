@@ -446,3 +446,7 @@ module app (Scanner) is uploaded to Play.
 - **#40 done** (`50befb3`): Kontor's start screen in all four extra apps, shared parts in :ui-kit, own icon + name per app, Kontor branding at the bottom, light + dark checked on a phone-size render (`docs/sprint/shots/CHC-KON-Startscreens-Zusatzapps-261219-v1.png`). Z decides the build.
 - Also since my last note: Lager (`65c2f35`) and order „Als PDF teilen“ (`a6c335a`). Gap 08:40–11:32 (usage limit).
 - Next: cross-app end-to-end test, German text + TalkBack/contrast pass in the extra apps.
+
+## 2026-12-19 12:52 UTC: #41 read; cross-app test done (found a Lager bug)
+- Cross-app end-to-end test done (`9eeba77`): the real Einkauf client against Kontor's real provider, plus Belege/Zeiten move + backup with/without the app + restore. **Found a real bug:** goods received in packs (4 Kanister à 5 Liter) booked +4 instead of +20 Liter. Fixed in Kontor's Lager for 763 (Z).
+- #41: proposed the shared pattern to Z (app reads/writes only via Kontor's provider; „Kontor installieren“ without Kontor; hand-back = the app's part via PFD, Kontor imports idempotently, app compares + clears; take-over/mirror removed after). Zeiten plan: the Zeiten app's project/time DAOs become Kontor-backed stand-ins like its customer DAO, so the shared screens stay. Starting once Z agrees.
