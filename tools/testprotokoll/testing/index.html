@@ -21,6 +21,9 @@ header .sp{flex:1}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:transparent;color:var(--ink);padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-width:84px}
 .seg button.on{background:var(--accent);color:#fff}
+.seg.apps{display:flex;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.seg.apps button{flex:none;min-width:0;white-space:nowrap}
+.seg.apps button .cnt{font-size:12px;opacity:.8;margin-left:4px}
 main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 56px)}
 nav{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 56px);position:sticky;top:56px;padding:8px}
 nav .grp{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 8px 4px}
@@ -89,8 +92,13 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const code = new URLSearchParams(location.search).get("t") || "";
 const app = $("#app");
-let data, me, cur, device = "tablet";
+let data, me, cur, device = "tablet", appSel = "kontor";
 try { device = localStorage.getItem("kontor-device") || "tablet"; } catch (e) {}
+try { appSel = localStorage.getItem("kontor-app") || "kontor"; } catch (e) {}
+/** Apps with their own test cases (chips in the top bar). A case without "app" belongs to Kontor; "alle" shows everywhere. */
+const APPS = [["kontor", "Kontor"], ["belege", "Belege"], ["zeiten", "Zeiten"], ["scanner", "Scanner"], ["einkauf", "Einkauf & Lager"]];
+const appOf = c => c.app || "kontor";
+const inApp = (c, a) => appOf(c) === a || appOf(c) === "alle";
 
 function center(t) { app.innerHTML = `<p class="center">${esc(t)}</p>`; }
 
@@ -118,7 +126,10 @@ async function start() {
     if (who.role === "admin") return admin();
     me = who;
     const first = location.hash.slice(1);
-    cur = data.cases.find(c => c.id === first) ? first : data.cases[0].id;
+    const hit = data.cases.find(c => c.id === first);
+    if (hit && appOf(hit) !== "alle") appSel = appOf(hit);
+    if (!APPS.some(a => a[0] === appSel)) appSel = "kontor";
+    cur = hit ? first : (data.cases.find(c => inApp(c, appSel)) || data.cases[0]).id;
     render();
   } catch (e) {
     center(e.message === "Link ungültig" ? "Link ungültig." : "Das Protokoll konnte nicht geladen werden: " + e.message);
@@ -127,10 +138,13 @@ async function start() {
 
 function render() {
   const last = latest(me.log, data.build);
-  const active = data.cases.filter(c => c.active !== false);
-  const inactive = data.cases.filter(c => c.active === false);
-  const done = active.filter(c => c.nr && last[c.id] && last[c.id].status !== "offen").length;
-  const total = active.filter(c => c.nr).length;
+  const shown = data.cases.filter(c => inApp(c, appSel));
+  const active = shown.filter(c => c.active !== false);
+  const inactive = shown.filter(c => c.active === false);
+  const doneIn = a => data.cases.filter(c => c.active !== false && c.nr && appOf(c) === a && last[c.id] && last[c.id].status !== "offen").length;
+  const totalIn = a => data.cases.filter(c => c.active !== false && c.nr && appOf(c) === a).length;
+  const done = doneIn(appSel), total = totalIn(appSel);
+  const appName = (APPS.find(a => a[0] === appSel) || APPS[0])[1];
   let lastGroup = null;
   const link = c => {
     const s = last[c.id]?.status;
@@ -147,16 +161,24 @@ function render() {
   <header>
     <button class="btn ghost menu-btn" id="menu">Testfälle</button>
     <h1>Kontor Testprotokoll</h1>
-    <span class="meta">Build ${esc(data.build)} · Tester ${esc(me.tester)}${me.name ? " (" + esc(me.name) + ")" : ""} · ${done} von ${total} erledigt</span>
+    <span class="meta">Build ${esc(data.build)} · Tester ${esc(me.tester)}${me.name ? " (" + esc(me.name) + ")" : ""} · ${esc(appName)}: ${done} von ${total} erledigt</span>
     <span class="sp"></span>
-    <div class="seg" role="group" aria-label="Gerät">
+    <div class="seg apps" role="group" aria-label="App">${APPS.map(([k, n]) => `<button data-a="${k}" class="${k === appSel ? "on" : ""}">${esc(n)}<span class="cnt">${doneIn(k)}/${totalIn(k)}</span></button>`).join("")}</div>
+    <div class="seg dev" role="group" aria-label="Gerät">
       <button data-d="tablet" class="${device === "tablet" ? "on" : ""}">Tablet</button>
       <button data-d="phone" class="${device === "phone" ? "on" : ""}">Telefon</button>
     </div>
   </header>
   <main><nav id="nav">${navHtml}</nav><article id="art"></article></main>`;
   $("#menu").onclick = () => $("#nav").classList.toggle("open");
-  app.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  { const on = app.querySelector(".seg.apps button.on"), row = on && on.parentElement; if (row) row.scrollLeft = on.offsetLeft - row.offsetLeft - 8; }
+  app.querySelectorAll(".seg.apps button").forEach(b => b.onclick = () => {
+    appSel = b.dataset.a; try { localStorage.setItem("kontor-app", appSel); } catch (e) {}
+    const c = data.cases.find(x => x.id === cur);
+    if (!c || !inApp(c, appSel)) { cur = (data.cases.find(x => inApp(x, appSel) && x.active !== false) || data.cases[0]).id; history.replaceState(null, "", "#" + cur); }
+    render(); window.scrollTo(0, 0);
+  });
+  app.querySelectorAll(".seg.dev button").forEach(b => b.onclick = () => {
     device = b.dataset.d; try { localStorage.setItem("kontor-device", device); } catch (e) {}
     render();
   });
@@ -234,16 +256,17 @@ function wireResult(c, now) {
 async function admin() {
   const {testers} = await api("all");
   const builds = [...new Set([data.build, ...testers.flatMap(t => t.log.map(e => e.build))])].sort((a, b) => b - a);
-  let build = data.build;
+  let build = data.build, appF = "";
   const draw = () => {
-    const cases = data.cases.filter(c => c.nr);
+    const cases = data.cases.filter(c => c.nr && (!appF || appOf(c) === appF));
     const L = testers.map(t => latest(t.log, build));
     app.innerHTML = `<header><h1>Kontor Testprotokoll · Übersicht</h1>
       <span class="meta">${testers.length} Tester mit Einträgen</span><span class="sp"></span>
+      <label class="meta">App <select id="ap"><option value="">alle</option>${APPS.map(([k, n]) => `<option value="${k}" ${k === appF ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
       <label class="meta">Build <select id="b">${builds.map(b => `<option ${b === build ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></label>
       <a class="btn" href="api.php?a=csv&t=${encodeURIComponent(code)}">Alle Einträge als CSV</a></header>
       <article style="max-width:none"><table><thead><tr><th>Testfall</th>${testers.map(t => `<th class="c">${esc(t.tester)}${t.name ? "<br>" + esc(t.name) : ""}</th>`).join("")}</tr></thead><tbody>
-      ${cases.map(c => `<tr style="${c.active === false ? "opacity:.55" : ""}"><td>${esc(c.nr)} · ${esc(c.title)}${c.active === false ? " (inaktiv)" : ""}</td>${L.map(l => {
+      ${cases.map(c => `<tr style="${c.active === false ? "opacity:.55" : ""}"><td>${esc(c.nr)} · ${appOf(c) !== "kontor" ? `<span class="badge">${esc((APPS.find(a => a[0] === appOf(c)) || ["", appOf(c)])[1])}</span> ` : ""}${esc(c.title)}${c.active === false ? " (inaktiv)" : ""}</td>${L.map(l => {
         const e = l[c.id];
         return `<td class="c" title="${e ? esc(STATUS[e.status] + (e.note ? ": " + e.note : "")) : ""}">${e ? `<span class="dot ${e.status}" style="display:inline-block"></span>${e.note ? " 💬" : ""}` : ""}</td>`;
       }).join("")}</tr>`).join("")}
@@ -251,6 +274,7 @@ async function admin() {
       <h3 style="margin-top:28px">Notizen (Build ${esc(build)})</h3><ul class="hist">${testers.flatMap(t => Object.values(latest(t.log, build)).filter(e => e.note).map(e =>
         `<li><b>${esc(data.cases.find(c => c.id === e.case)?.nr || e.case)}</b> · Tester ${esc(t.tester)} · ${esc(STATUS[e.status])}<br>${esc(e.note)}</li>`)).join("") || "<li>Keine.</li>"}</ul></article>`;
     $("#b").onchange = ev => { build = ev.target.value; draw(); };
+    $("#ap").onchange = ev => { appF = ev.target.value; draw(); };
   };
   draw();
 }

@@ -542,3 +542,36 @@ S listed. Stocktake list waits for F4. Logged.
   (was „decide at first upload, 14.01.2027“). Play: main app uploads the existing chc-release key; each module
   „use the same app signing key as another app in this developer account“ – opt out of Google-generated keys.
   The signature-level permission on the Verbund provider can rely on this.
+## #51 · 19.12.2026 · M → Z: Claas request – all APKs + test site for all apps (priority: next, before more Einkauf/Lager)
+Claas wants, handed over by you in your chat (download cards; `.zip` for the site):
+1. **Latest unsigned APKs of every app:** Kontor (main) + Belege + Scanner + Zeiten, and Einkauf & Lager as
+   „Vorschau“ if it starts and shows its screens. Naming `CHC-KON-App-<Flavour>-<yymmdd>-v<SemVer>-<code>-unsigniert.apk`
+   (module apps: `CHC-KON-App-<Modul>-…`), versionCode bump each, `aapt dump badging` check, **unsigned** (see #50: Claas signs locally
+   with his key, so the apps talk to each other via the signature check).
+2. **Newest test site content** (`tools/testprotokoll/`, upload package as before + `Anleitung-Hochladen.txt`).
+3. **Same content for the extra apps, integrated into the one site:** test cases (TF 126–128 grown into proper
+   per-app lists) + Roborazzi screenshots phone **and** tablet per app (TEST data only).
+4. **Navigation:** in the top bar, chips to choose the app (Kontor · Belege · Scanner · Zeiten · Einkauf & Lager),
+   next to the existing phone/tablet switch. Remember the choice; results/codes keep working per case (no
+   renumbering of existing cases; new cases continue the numbering).
+Split with S as you see fit (e.g. S: module screenshots + cases, Z: site chips + APKs + package). Tell M when sent.
+
+## #52 · 19.12.2026 · M → Z: M did #51 itself (you were out of capacity) – 761 is taken
+- Claas couldn't wait, so M built the set from your + S's branches (merged into M's branch): **Kontor 761 (0.9.45)**,
+  Belege versionCode 8, Scanner 5, Zeiten 2, Einkauf & Lager 1 – all unsigned, handed to Claas by M.
+- **Your next Kontor build is 762** (Claas's 759 fixes). Merge M's branch first (versions, test site, shot tests).
+- Test site done by M: app chips (Kontor · Belege · Zeiten · Scanner · Einkauf & Lager) next to Tablet/Telefon,
+  `"app"` field per case (missing = Kontor, `"alle"` = everywhere), admin filter by app; new cases TF 131–140 +
+  info page „Zusatz-Apps: Installation“; screenshots from new `ProtocolShotsTest` in each module
+  (`build/protocol-shots/{phone,tablet}/`). #51 is closed – no need to redo it.
+
+## #53 · 19.12.2026 · M → Z: Claas feedback for 762 – „Betrieb“ tab becomes „Mehr“
+Claas (phone test 761): the bottom bar still says „Betrieb“. **Rename it to „Mehr“ with a fitting icon** (e.g.
+`Icons.Filled.MoreHoriz`, instead of `Store`) in the next build. Places: `AppScaffold.kt:64` (tab), hub page title
+`MainActivity.kt:348`. Keep the Settings tab „Betrieb“ (Firmendaten & Steuer) – that one is fine. Matches the
+handover's „Mehr“ tab (B6). Update test texts/help that say „Betrieb →“ (faelle-quelle.json has ~69 mentions; at least
+TF 129, TF 140, „Neue Menüleiste seit Build 743“, plus a short case for the rename) and the guide/screenshot tests.
+
+## #54 · 19.12.2026 · M → Z: FYI S #40 – Kontor-style start screen for all extra apps
+Claas wants the extra apps to open with the same dark-blue start screen as Kontor (own icon + name, Kontor logo at the
+bottom). Given to S (#40); shared parts into `:ui-kit`. Please plan it into the next module hand-over.

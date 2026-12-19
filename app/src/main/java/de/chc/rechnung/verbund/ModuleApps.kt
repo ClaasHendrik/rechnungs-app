@@ -17,7 +17,7 @@ object ModuleApps {
     val SCANNER = ModuleApp("Scanner", "Papier fotografieren und als PDF an Kontor geben.", Verbund.SCANNER_PACKAGES)
 
     /** Einkauf (B5/B6): its data lives in Kontor's database, so removing the app loses nothing. */
-    val EINKAUF = ModuleApp("Einkauf", "Lieferanten, Bestellungen und Lieferantenrechnungen. Die Daten liegen in Kontor " +
+    val EINKAUF = ModuleApp("Einkauf & Lager", "Lieferanten, Bestellungen, Lieferantenrechnungen und Lagerbestand. Die Daten liegen in Kontor " +
         "und sind in der Kontor-Datensicherung – auch wenn Sie die App wieder entfernen.", Verbund.EINKAUF_PACKAGES)
 
     val all = listOf(BELEGE, ZEITEN, SCANNER, EINKAUF)

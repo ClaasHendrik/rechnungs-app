@@ -20,6 +20,8 @@ General for all testers; testers are identified only by a pre-assigned number in
 ## Workflow for a new build
 
 1. Add new cases to `faelle-quelle.json` with the next free `TF n`, `"since": "<build>"`, `"section"`.
+   Set `"app"` for cases of an extra app (`belege`, `zeiten`, `scanner`, `einkauf`; missing = Kontor, `"alle"` = shown
+   under every app chip). Extra-app screenshots: `ProtocolShotsTest` in each module → `<module>/build/protocol-shots/{phone,tablet}/`.
 2. Outdated case: set `"active": false, "retired": "<build>"` (optional `"retiredNote"`). Never delete, never renumber.
 3. Set top-level `"build"` / `"app"`. Update the "Vor dem Start" info page (version number).
 4. `python3 tools/testprotokoll/build.py <out>` (changed files only; check `Geaenderte-Dateien.txt`) → zip `<out>/testing` as `CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip`.
