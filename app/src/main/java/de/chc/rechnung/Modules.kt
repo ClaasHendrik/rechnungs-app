@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.first
  * a module's UI switch it on for themselves (GuideHarness resets it before every test).
  *
  * 745 (Claas 17.12.2026): „Belege & Ausgaben“ (receipts and bank statements paid BY the business) is a module the
- * user switches on under Betrieb › Module. It is Compose state, so every screen follows the switch at once.
+ * user switches on under Mehr › Module. It is Compose state, so every screen follows the switch at once.
  * Stored as ui choice [BELEGE_KEY]: "on", "off" or absent = "auto" (on only if receipts or statements exist, so an
  * update never hides data someone already keeps there). Data, backup and export are unaffected by the switch.
  */

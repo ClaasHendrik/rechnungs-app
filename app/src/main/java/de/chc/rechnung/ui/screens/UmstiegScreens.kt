@@ -32,7 +32,7 @@ import java.time.LocalDate
 import java.util.Locale
 
 /**
- * 745: Betrieb › Zusatzbereiche. Parts of Kontor that not every business needs can be switched off here;
+ * 745: Mehr › Zusatzbereiche. Parts of Kontor that not every business needs can be switched off here;
  * switching off only hides them – stored data stays, is backed up and still goes into the tax-adviser export.
  */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -681,7 +681,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             // mandatory field is missing - show that reason instead of a silent crash.
                             val problem = runCatching { app.invoiceRepository.finalize(id) }.exceptionOrNull()?.message
                             if (problem != null) { toastOnMain(context, problem); return@finalizeRun }
-                            // Backups run daily in the background (Betrieb → Datensicherung).
+                            // Backups run daily in the background (Mehr → Datensicherung).
                             showFinalizeDialog = false
                             onPreview(id)
                         }

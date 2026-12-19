@@ -288,11 +288,11 @@ private fun GettingStarted(onDone: () -> Unit) {
     de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("So fangen Sie an", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("1. Betrieb → Firmendaten & Steuer: eigene Firmendaten, Steuernummer und Bankverbindung eintragen.", style = MaterialTheme.typography.bodyMedium)
+            Text("1. Mehr → Firmendaten & Steuer: eigene Firmendaten, Steuernummer und Bankverbindung eintragen.", style = MaterialTheme.typography.bodyMedium)
             Text("2. Artikel & Leistungen: Ihre Preisliste anlegen – auch Lieferung, Anfahrt & Co.", style = MaterialTheme.typography.bodyMedium)
             Text("3. Kunden anlegen und die erste Rechnung schreiben – zum Üben mit Kunden, deren Name mit „TEST“ beginnt.", style = MaterialTheme.typography.bodyMedium)
-            Text("4. Betrieb → Datensicherung einrichten.", style = MaterialTheme.typography.bodyMedium)
-            Text("Sie hatten schon Rechnungen vor Kontor? Betrieb → Umstieg auf Kontor: Nummern fortsetzen und offene Rechnungen übernehmen.", style = MaterialTheme.typography.bodyMedium)
+            Text("4. Mehr → Datensicherung einrichten.", style = MaterialTheme.typography.bodyMedium)
+            Text("Sie hatten schon Rechnungen vor Kontor? Mehr → Umstieg auf Kontor: Nummern fortsetzen und offene Rechnungen übernehmen.", style = MaterialTheme.typography.bodyMedium)
             if (canOfferSample) {
                 OutlinedButton(materialDefaults = true, onClick = { scope.launch { de.chc.rechnung.domain.SampleData.load(app); canOfferSample = false; onDone() } }) {
                     Text("Beispieldaten zum Ausprobieren laden")

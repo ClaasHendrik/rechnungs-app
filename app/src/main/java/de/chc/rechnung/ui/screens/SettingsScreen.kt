@@ -202,7 +202,7 @@ fun SettingsScreen(
             Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
           ) {
-            // 743 (menu B): "Preistabellen, Merkmale & Vordrucke" moved to Betrieb → Was ich verkaufe.
+            // 743 (menu B): "Preistabellen, Merkmale & Vordrucke" moved to Mehr → Was ich verkaufe.
             de.chc.rechnung.ui.checks.ChecklistCard(checkState, checks, "die Firmendaten", onOverride = { saveSettings(force = true) })
             Text("Firmendaten (erscheinen auf jeder Rechnung)", fontWeight = FontWeight.Bold)
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_COMPANY_DATA)

@@ -83,7 +83,7 @@ object Eingang {
     /** Text when nothing fits; for a statement with Belege switched off it says where to switch it on. */
     fun keinZiel(art: Art): String = when (art) {
         Art.KONTOAUSZUG -> "Kontoauszüge liest Kontor im Bereich „Belege & Ausgaben“ ein. Dieser Bereich ist ausgeschaltet; " +
-            "Sie können ihn unter Betrieb › Zusatzbereiche einschalten."
+            "Sie können ihn unter Mehr › Zusatzbereiche einschalten."
         else -> "Kontor übernimmt Tabellen (Excel, CSV), Kontoauszüge (CAMT, CSV), E-Rechnungen (XRechnung, ZUGFeRD) und PDF-Dateien."
     }
 

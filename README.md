@@ -7,6 +7,16 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.46 (19.12.2026, Build 762) — Untere Leiste: „Mehr“ statt „Betrieb“
+
+- **„Mehr“:** Der fünfte Punkt der unteren Leiste heißt jetzt „Mehr“ (Symbol: drei Punkte) statt „Betrieb“; die Seite
+  dahinter ebenso. Inhalt unverändert. Der Reiter „Betrieb“ unter Firmendaten & Steuer bleibt. Hilfetexte und
+  Testfälle sagen jetzt „Mehr → …“. Testfall TF 141.
+
+## Neu in 0.9.45 (19.12.2026, Build 761) — Alle Zusatz-Apps, Testseite mit App-Auswahl
+
+- Von M zusammengestellt: Kontor mit Einkauf & Lager, Belege, Scanner, Zeiten; Testseite mit App-Chips.
+
 ## Neu in 0.9.44 (19.12.2026, Build 760) — Lieferanten, Einkaufsartikel, App „Einkauf & Lager“
 
 - **Kunde, Lieferant oder beides:** Jeder Kontakt hat jetzt eine Rolle. In der Kundenliste erscheint der Filter

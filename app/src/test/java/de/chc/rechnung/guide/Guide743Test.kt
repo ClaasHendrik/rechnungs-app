@@ -29,10 +29,10 @@ abstract class Guide743Base : GuideHarness() {
     @Test fun fiveAreas() {
         seedBase()
         startApp()
-        val areas = listOf("Start", "Verkauf", "Kunden", "Geld", "Betrieb")
-        waitFor(hasText("Betrieb") and isSelectable())
+        val areas = listOf("Start", "Verkauf", "Kunden", "Geld", "Mehr")
+        waitFor(hasText("Mehr") and isSelectable())
         for (a in areas) assertTrue(a, compose.onAllNodes(hasText(a) and isSelectable()).fetchSemanticsNodes().isNotEmpty())
-        for (old in listOf("Mehr", "Optionen", "Home")) assertTrue(old, compose.onAllNodes(hasText(old) and isSelectable()).fetchSemanticsNodes().isEmpty())
+        for (old in listOf("Betrieb", "Optionen", "Home")) assertTrue(old, compose.onAllNodes(hasText(old) and isSelectable()).fetchSemanticsNodes().isEmpty())
         goTo("Start")
         compose.waitForIdle()
         waitForText("Belege & Ausgaben ansehen")
@@ -43,7 +43,7 @@ abstract class Guide743Base : GuideHarness() {
         goTo("Geld"); waitForText("Export für Steuerberater")
         shot(n("N743_03_geld"), 3, rail("Geld"))
         goTo("Betrieb"); waitForText("Firmendaten & Steuer")
-        shot(n("N743_04_betrieb"), 4, rail("Betrieb"))
+        shot(n("N743_04_betrieb"), 4, rail("Mehr"))
         // Sub-page: back arrow (rule 4), the area stays highlighted (rule 2), re-tap returns to the area page.
         goTo("Rechnungen")
         waitFor(hasContentDescription("Neue Rechnung"))

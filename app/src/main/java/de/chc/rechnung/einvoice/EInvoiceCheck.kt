@@ -17,8 +17,8 @@ object EInvoiceCheck {
         val c = data.customer
         val out = mutableListOf<String>()
         val xrechnung = c.buyerReference.isNotBlank()
-        if (b.taxNumber.isBlank() && b.vatId.isBlank()) out += "Steuernummer oder USt-IdNr. fehlt (Betrieb → Firmendaten & Steuer)."
-        if (b.postalCode.isBlank() || b.city.isBlank()) out += "Ihre Anschrift ist unvollständig (Betrieb → Firmendaten & Steuer)."
+        if (b.taxNumber.isBlank() && b.vatId.isBlank()) out += "Steuernummer oder USt-IdNr. fehlt (Mehr → Firmendaten & Steuer)."
+        if (b.postalCode.isBlank() || b.city.isBlank()) out += "Ihre Anschrift ist unvollständig (Mehr → Firmendaten & Steuer)."
         if (c.postalCode.isBlank() || c.city.isBlank()) out += "Die Anschrift des Kunden ist unvollständig."
         val transfer = data.paymentTerms != PaymentTerms.CASH_ON_DELIVERY && data.paymentType == PaymentType.TRANSFER
         if (transfer && b.iban.isBlank()) out += "IBAN fehlt – ohne sie kann die Software des Kunden die Überweisung nicht vorbereiten."
@@ -28,9 +28,9 @@ object EInvoiceCheck {
         }
         if (xrechnung) {
             if (c.email.isBlank()) out += "XRechnung: E-Mail-Adresse des Kunden (der Behörde) fehlt."
-            if (b.email.isBlank()) out += "XRechnung: Ihre E-Mail-Adresse fehlt (Betrieb → Firmendaten & Steuer)."
-            if (b.phone.isBlank()) out += "XRechnung: Ihre Telefonnummer fehlt (Betrieb → Firmendaten & Steuer)."
-            if (b.ownerName.isBlank() && b.businessName.isBlank()) out += "XRechnung: Ansprechpartner fehlt (Betrieb → Firmendaten & Steuer)."
+            if (b.email.isBlank()) out += "XRechnung: Ihre E-Mail-Adresse fehlt (Mehr → Firmendaten & Steuer)."
+            if (b.phone.isBlank()) out += "XRechnung: Ihre Telefonnummer fehlt (Mehr → Firmendaten & Steuer)."
+            if (b.ownerName.isBlank() && b.businessName.isBlank()) out += "XRechnung: Ansprechpartner fehlt (Mehr → Firmendaten & Steuer)."
         }
         return out
     }

@@ -7,7 +7,7 @@ sealed class Screen(val route: String) {
     data object Verkauf : Screen("verkauf")
     data object Geld : Screen("geld")
     data object Betrieb : Screen("betrieb")
-    /** 743: Einstellungen opened on the "App" tab (Betrieb → Darstellung). */
+    /** 743: Einstellungen opened on the "App" tab (Mehr → Darstellung). */
     data object SettingsDisplay : Screen("settings/display")
     data object Invoices : Screen("invoices")
     data object InvoiceEditor : Screen("invoices/{invoiceId}") {
