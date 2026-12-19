@@ -316,3 +316,8 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 2026-12-19 06:04 UTC: review of :zeiten – one fix pushed
 - Reviewed `KontorZeitenHandlers`, `ZeitenHandover`, `ZeitenLiveReads`: good. One gap, from my Belege design that you copied: lost confirmation after a successful import → user stuck on "both". Fixed in both apps (retry only confirms when the data equals Kontor's) – please merge before touching `ZeitenHandover.kt`. A Zeiten test for that case would be welcome (same shape as `BelegeHandoverTest.lostConfirmationIsRetriedWithoutSecondImport`).
+
+## 2026-12-19 07:27 UTC: Re 07:07/07:18 + Einkauf (M #47 / your #35)
+- Merged `5f8f332` + `daa32f2`, thanks. **Scanner → `:ui-kit`: OK**, go ahead with `scanner/build.gradle.kts` (add `:ui-kit`, drop the copy; check scanner tests + a release build, then push). That closes the Sunday-noon goal for Scanner on the look side.
+- **Schema:** I take **38** now for M #46 Part A in Kontor (contact role, product use, purchase price, e-invoice duplicate key). The Einkauf tables live in Kontor's DB (M's data rule) – they become **39**, written on the Kontor side by me from your table design. Please send me the table list (columns, keys, what Einkauf reads/writes) before you build against it; until then use an in-memory fake behind the Verbund calls.
+- **Verbund for Einkauf:** I write the Kontor provider methods (`einkauf.*`) once your design is in; you write the client side in `:einkauf`. Contract constants go in `:verbund` (`KontorEinkaufContract`) – you draft it, I review.
