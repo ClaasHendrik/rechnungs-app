@@ -39,6 +39,10 @@ class SupportExportTest {
         app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(introText = "TEST Hallo Frau Zwiebelmann"))
         app.database.openHelper.writableDatabase.execSQL("INSERT INTO received_invoices (storedName, originalName, receivedAt, sellerName, number, currency, syntax, sourceKind, isCreditNote, paid) " +
             "VALUES ('x.xml', 'TEST_Zwiebelmann_Rechnung.xml', 0, 'TEST Zwiebelmann Holz GmbH', 'ZW-4711', 'EUR', 'CII', 'XML', 0, 0)")
+        // 764 (Termine): an appointment's title, notes, address and people must not survive either.
+        app.database.openHelper.writableDatabase.execSQL("INSERT INTO appointments (id, title, kind, date, addressMode, street, houseNumber, postalCode, city, notes, status, phoneCalendar, createdAt) " +
+            "VALUES (901, 'TEST Aufmaß Zwiebelmann', 'TERMIN', 0, 'OWN', 'TEST Zwiebelweg', '8', '12345', 'TEST Zwiebelstadt', 'TEST Schlüssel bei Zwiebelmann', 'PLANNED', 0, 0)")
+        app.database.openHelper.writableDatabase.execSQL("INSERT INTO appointment_workers (appointmentId, worker) VALUES (901, 'TEST Zwiebelmann jun.')")
         val file = SupportExport.create(app)
         val contents = BackupArchive.read(file.readBytes())
         assertFalse(contents.settingsJson.contains("Mustermann"))

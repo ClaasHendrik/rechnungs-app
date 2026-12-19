@@ -49,7 +49,7 @@ class PcExportTest {
         val index = JSONObject(String(e.getValue(PcExport.ENTRY_INDEX)))
         assertEquals(1, index.getInt("pcExportVersion"))
         assertEquals("Hauptgerät", index.getString("deviceLabel"))
-        assertEquals(40, index.getInt("dbVersion")) // Z: schema 40 (hand-back)
+        assertEquals(41, index.getInt("dbVersion")) // Z: schema 41 (Termine)
         val docs = index.getJSONArray("documents").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
         val keys = docs.map { it.getString("type") + ":" + it.getLong("id") }.toSet()
         assertEquals(keys.toString(), setOf(

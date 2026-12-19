@@ -98,6 +98,9 @@ object SupportExport {
         // 736: project names, site addresses and notes, the names of the people and what they did.
         runCatching { db.execSQL("UPDATE projects SET name = 'Projekt ' || id, siteStreet = '', siteHouseNumber = '', sitePostalCode = '', siteCity = '', notes = ''") }
         runCatching { db.execSQL("UPDATE time_entries SET worker = CASE WHEN worker = '' THEN '' ELSE 'Person' END, activity = COALESCE((SELECT p.name FROM products p WHERE p.id = time_entries.productId), CASE WHEN activity = '' THEN '' ELSE 'Tätigkeit' END), description = ''") }
+        // 764 (Termine): titles, notes, addresses and the people's names of appointments.
+        runCatching { db.execSQL("UPDATE appointments SET title = 'Termin ' || id, notes = '', street = '', houseNumber = '', postalCode = '', city = ''") }
+        runCatching { db.execSQL("UPDATE appointment_workers SET worker = 'Person ' || rowid") }
         // 731: own intro texts can name an object or an occasion.
         for (t in listOf("invoices", "recurring_invoices")) runCatching { db.execSQL("UPDATE $t SET introText = CASE WHEN introText IS NULL THEN NULL ELSE '(Text entfernt)' END") }
         // 732: the job label may name a site or a customer ("Badsanierung Müller").

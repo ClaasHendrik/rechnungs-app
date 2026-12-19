@@ -11,7 +11,7 @@ M is out of usage until Thursday (M #57): Z leads; Claas tells Z directly if M c
 ## What comes with it (since build 747; details in README „Neu in …“ and docs/decisions-log.md)
 - Builds 748–762 (Kontor 0.9.32 → 0.9.46), handed over with test protocol v8 → v23. Build 763 (0.9.47) + Belege 10, Scanner 7, Zeiten 4, Einkauf 3 handed over 19.12. 16:40 (protocol v24).
 - Gradle modules: `:belege`, `:zeiten`, `:scanner`, `:einkauf` (apps), `:verbund`, `:ui-kit` (libraries).
-- Database schema 40: Einkauf A (38), Einkauf & Lager tables (39), hand-back batches (40). Migrations tested.
+- Database schema 41: Einkauf A (38), Einkauf & Lager tables (39), hand-back batches (40), Termine tables (41). Migrations tested.
 - **All app data lives in Kontor's database (Claas 19.12.):** Einkauf & Lager, Belege & Ausgaben (Z) and Zeiten &
   Projekte (S) read and write through the Verbund provider; their old own databases are only read once for
   „Daten an Kontor zurückgeben“ (idempotent per batch id). One backup, one tax export – Kontor's.
@@ -33,5 +33,5 @@ M is out of usage until Thursday (M #57): Z leads; Claas tells Z directly if M c
   has handed its data back (not before; S/Z agreed 19.12.).
 - C4.3 automatic supplier-invoice matching (Kontor rule, later).
 - Wrong-thread test flake: next Compose BOM update.
-- Termine & Einsatzplanung (extra app, S): scope answered by Claas 19.12. (decisions log, M #45); Go given 19.12. (M #46): S builds it (package de.chc.termine, versionCode 1); schema 41 for its tables is cut by Z.
+- Termine & Einsatzplanung (extra app, S): scope answered by Claas 19.12. (decisions log, M #45); Go given 19.12. (M #46): S builds it (package de.chc.termine, versionCode 1); schema 41 (Termine tables) cut by Z: 91ac669 (migration 40→41, new tables only; support export anonymises appointments).
 - Pending from Claas: 763 test results; Steven's Brennholz conversion rule (after Christmas); Zeiten v1.1 scope.
