@@ -110,7 +110,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
             scope.launch {
                 val r = app.source.save(t)
                 saving = false
-                if (r.ok) onSaved(r.value!!.id) else error = r.error
+                if (r.ok) { app.syncCalendar(r.value!!.id); onSaved(r.value!!.id) } else error = r.error
             }
         },
     ) {

@@ -43,7 +43,8 @@ private enum class DoneStep { DELIVERED, INVOICE_DATE }
  * (Claas Q6); both can be changed or deleted.
  */
 @Composable
-fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, onChanged: () -> Unit, onDeleted: () -> Unit) {
+fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, onChanged: () -> Unit, onDeleted: () -> Unit,
+                 askCalendar: Boolean = false) {
     val app = termineApp()
     val scope = rememberCoroutineScope()
     var t by remember { mutableStateOf<C.Termin?>(null) }
@@ -53,10 +54,20 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
     var delivered by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
     var askSkip by remember { mutableStateOf(false) }
+    /** „Bei jedem Termin fragen“: right after a new appointment was saved. */
+    var offerCalendar by remember { mutableStateOf(askCalendar && app.calendarMode == de.chc.termine.PhoneCalendar.ASK) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    fun toCalendar(x: C.Termin) = scope.launch {
+        runCatching { context.startActivity(de.chc.termine.PhoneCalendar.insertIntent(de.chc.termine.PhoneCalendar.entry(x, app.skipsOf(x)))) }
+            .onFailure { error = "Auf diesem Telefon ist keine Kalender-App, die Termine übernehmen kann." }
+    }
     LaunchedEffect(id, reload) { t = app.source.get(id); loaded = true }
 
     fun apply(a: C.Answer<*>, then: () -> Unit = onChanged) { if (a.ok) { error = null; then() } else error = a.error }
     fun done(d: C.Done) = scope.launch { apply(app.source.done(d)) { onChanged(); scope.launch { t = app.source.get(id) } } }
+    fun cancelDay(x: C.Termin) = scope.launch {
+        apply(app.source.skip(C.Skip(x.id, day.toString()))) { onChanged(); scope.launch { app.syncCalendar(x.id); onBack() } }
+    }
 
     Scaffold(topBar = {
         TopAppBar(title = { Text("Termin") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } })
@@ -90,6 +101,7 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
             if (!x.isSeries && x.status == "ERLEDIGT") OutlinedButton(onClick = { done(C.Done(x.id, false, day.toString())) },
                 modifier = Modifier.actionButton()) { Text("Wieder auf „geplant“") }
             if (x.isSeries) OutlinedButton(onClick = { askSkip = true }, modifier = Modifier.actionButton()) { Text("Fällt an diesem Tag aus") }
+            if (app.calendarMode == de.chc.termine.PhoneCalendar.ASK) OutlinedButton(onClick = { toCalendar(x) }, modifier = Modifier.actionButton()) { Text("In den Handy-Kalender") }
             OutlinedButton(onClick = onEdit, modifier = Modifier.actionButton()) { Text("Ändern") }
             TextButton(onClick = { askDelete = true }) { Text(if (x.isSeries) "Ganze Reihe löschen" else "Termin löschen") }
 
@@ -116,14 +128,21 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
                 text = { Text("Nur dieser Tag fällt aus; die anderen Termine der Reihe bleiben.") },
                 confirmButton = { TextButton(onClick = {
                     askSkip = false
-                    scope.launch { apply(app.source.skip(C.Skip(x.id, day.toString()))) { onChanged(); onBack() } }
+                    cancelDay(x)
                 }) { Text("Fällt aus") } },
                 dismissButton = { TextButton(onClick = { askSkip = false }) { Text("Abbrechen") } },
+            )
+            if (offerCalendar) AlertDialog(
+                onDismissRequest = { offerCalendar = false },
+                title = { Text("Auch in den Handy-Kalender?") },
+                text = { Text("Ihr Kalender öffnet sich mit dem Termin; Sie speichern ihn dort.") },
+                confirmButton = { TextButton(onClick = { offerCalendar = false; toCalendar(x) }) { Text("In den Kalender") } },
+                dismissButton = { TextButton(onClick = { offerCalendar = false }) { Text("Nein") } },
             )
             if (askDelete) LoudConfirmDialog(
                 title = if (x.isSeries) "Ganze Reihe löschen?" else "Termin löschen?",
                 confirmLabel = if (x.isSeries) "Reihe löschen" else "Termin löschen",
-                onConfirm = { askDelete = false; scope.launch { apply(app.source.delete(x.id), onDeleted) } },
+                onConfirm = { askDelete = false; scope.launch { apply(app.source.delete(x.id)) { app.removeFromCalendar(x.id); onDeleted() } } },
                 onDismiss = { askDelete = false },
             ) { Text(if (x.isSeries) "Alle Termine dieser Reihe werden gelöscht. Das lässt sich nicht rückgängig machen."
                      else "Der Termin wird gelöscht. Das lässt sich nicht rückgängig machen.") }

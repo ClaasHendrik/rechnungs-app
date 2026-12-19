@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +41,7 @@ import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.rechnung.ui.theme.installKontorSplash
+import de.chc.termine.ui.SettingsScreen
 import de.chc.termine.ui.TerminEditScreen
 import de.chc.termine.ui.TerminScreen
 import de.chc.termine.ui.VIEW_STAFF
@@ -84,7 +86,9 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now()) {
     BackHandler { pop() }
 
     val home: @Composable () -> Unit = {
-        Scaffold(topBar = { TopAppBar(title = { Text("Termine") }) }) { pad ->
+        Scaffold(topBar = { TopAppBar(title = { Text("Termine") }, actions = {
+            IconButton(onClick = { open("settings") }) { Icon(Icons.Filled.Settings, "Einstellungen") }
+        }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
                 kontor?.takeIf { it != KontorState.CONNECTED }?.let { s ->
                     KontorNoticeCard(
@@ -110,13 +114,14 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now()) {
         when (p[0]) {
             "termin" -> TerminScreen(id = p[1].toLong(), day = LocalDate.ofEpochDay(p[2].toLong()), reload = reload, onBack = pop,
                 onEdit = { stack = stack + "edit:${p[1]}:${p[2]}" }, onChanged = { reload++ },
-                onDeleted = { reload++; pop() })
+                onDeleted = { reload++; pop() }, askCalendar = p.getOrNull(3) == "neu")
             "edit" -> TerminEditScreen(id = p[1].toLong(), day = LocalDate.ofEpochDay(p[2].toLong()), onBack = pop, onSaved = { id ->
                 reload++
                 // A new appointment opens on its own page; a changed one goes back to it.
-                stack = stack.dropLast(1).let { st -> if (p[1] == "0") st + "termin:$id:${p[2]}" else st }
+                stack = stack.dropLast(1).let { st -> if (p[1] == "0") st + "termin:$id:${p[2]}:neu" else st }
             })
             "licenses" -> LicensesScreen(onBack = pop)
+            "settings" -> SettingsScreen(onBack = pop)
             else -> stack = listOf("home")
         }
     }
