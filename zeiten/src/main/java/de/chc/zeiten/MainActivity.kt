@@ -43,6 +43,7 @@ import de.chc.verbund.KontorClient
 import de.chc.verbund.Verbund
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import de.chc.verbund.KontorZeitenContract as C
 
 /**
  * Zeiten & Projekte as its own app, step 1: the same screens as in Kontor on the app's own database; Kontor's
@@ -116,6 +117,7 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onExit() }
     BackHandler { pop() }
     val openKontor = { openKontor(context) }
+    val openRecord = { kind: String, id: Long -> openKontor(context, kind, id) }
     val top = stack.last().split(":")
     val ids = top.drop(1).map { it.toLong() }
     when (top[0]) {
@@ -135,7 +137,7 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
         "project" -> ProjectScreen(
             id = ids[0], onBack = pop, onEdit = { push(page("projectEdit", ids[0])) },
             onNewEntry = { push(page("entry", 0, ids[0])) }, onOpenEntry = { push(page("entry", it, ids[0])) },
-            onOpenInvoice = { openKontor() }, onOpenOffer = { openKontor() }, onOpenOrder = { openKontor() },
+            onOpenInvoice = { openRecord(C.KIND_INVOICE, it) }, onOpenOffer = { openRecord(C.KIND_OFFER, it) }, onOpenOrder = { openRecord(C.KIND_ORDER, it) },
         )
         "projectEdit" -> ProjectEditorScreen(
             id = ids[0],
@@ -143,13 +145,24 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
             onNewCustomer = openKontor,
         )
         "entry" -> TimeEntryEditorScreen(id = ids[0], projectId = ids[1], onDone = pop, onNewProject = { push(page("projectEdit", 0)) })
-        "open" -> OpenHoursScreen(onBack = pop, onOpenProject = { push(page("project", it)) }, onOpenInvoice = { openKontor() })
+        "open" -> OpenHoursScreen(onBack = pop, onOpenProject = { push(page("project", it)) }, onOpenInvoice = { openRecord(C.KIND_INVOICE, it) })
         else -> stack = listOf("home")
     }
 }
 
-/** Customers, offers, orders and invoices are Kontor's: open Kontor (or its Play page when it is missing). */
-private fun openKontor(context: Context) {
+/**
+ * Customers, offers, orders and invoices are Kontor's: open that record in Kontor (signature-protected entry);
+ * with an older Kontor (no entry) or an untrusted one, just open Kontor – or its Play page when it is missing.
+ */
+private fun openKontor(context: Context, kind: String? = null, id: Long = 0L) {
+    val trusted = de.chc.verbund.KontorClient.kontorPackage(context)
+    if (kind != null && trusted != null) {
+        val opened = runCatching {
+            context.startActivity(Intent(C.ACTION_OPEN_RECORD).setPackage(trusted).putExtra(C.EXTRA_KIND, kind).putExtra(C.EXTRA_ID, id)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.isSuccess
+        if (opened) return
+    }
     val pkg = Verbund.KONTOR_PACKAGES.firstOrNull { Verbund.isInstalled(context, it) }
     val launch = pkg?.let { context.packageManager.getLaunchIntentForPackage(it) }
     if (launch != null) context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) else KontorStatus.openPlayPage(context)

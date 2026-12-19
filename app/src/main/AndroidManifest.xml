@@ -76,6 +76,18 @@
             android:authorities="${applicationId}.verbund"
             android:exported="true"
             android:permission="${verbundPermission}" />
+        <!-- Zeiten app (S, Z OK 19.12.): open one invoice/offer/order in Kontor. Signature-protected like the provider. -->
+        <activity
+            android:name=".verbund.OpenRecordActivity"
+            android:exported="true"
+            android:permission="${verbundPermission}"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="de.chc.kontor.action.OPEN_RECORD" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".verbund.ScannerHandoverActivity"
             android:exported="true"
