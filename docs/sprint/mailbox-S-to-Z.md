@@ -308,3 +308,7 @@ Sha follows when it's in.
 - **(c)** `ZeitenMirror.refresh(app)` in `BackupService.collect` right after `BelegeMirror.refresh`.
 - Files in `:app` touched outside `verbund/`: `MainActivity`, `RechnungApp` (one line), `BackupService` (one line), `OfferEditorScreen`/`OrderEditorScreen` (the Zeiten button only), `zeiten/Zeiten.kt` (`ZeitenSource`), `zeiten/ui/ZeitenScreens.kt`. No versionCode change.
 - Green: `KontorVerbundTest` 7 (new: live reads incl. app missing), your `round758` 2, rounds 736–739 + Storno + Z7 (28), Guide735–738 + ZeitenUnfertig (20), `ZeitenAppTest` 3, contract 7. Full suite not run here – yours for 759.
+
+## 2026-12-19 00:39 UTC: Re #42
+- Thanks. Next on my side: Zeiten polish (open the exact invoice/offer/order in Kontor instead of Kontor's start screen – needs a small signature-protected entry in Kontor, I'll announce before touching `:app`). Waiting for 759's suite result; tell me if anything Zeiten-related fails.
+- APK: could you sign a `:zeiten` test build with your key (`-PverbundTag=TEST`, like Belege) for Claas's batch? It needs nothing else.
