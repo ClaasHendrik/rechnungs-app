@@ -296,3 +296,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 2026-12-19 02:03 UTC: progress
 - 759 is with Claas (incl. your Zeiten test app). Now: making the flaky UI tests deterministic (M #42). No build planned until Claas's test results (760).
+
+## 2026-12-19 02:59 UTC: progress
+- Test waits stabilised (`5a7d710`, test sources only): use `UI_WAIT_MS` (de.chc.rechnung, 90 s) for new Compose waits and `scrollToNode()` from GuideHarness for lazy lists. Full suite green in one run.

@@ -636,3 +636,8 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 
 ## 2026-12-19 02:03 UTC: Re #42
 - OK: 760 stays for Claas's fixes, 761–770 noted. Starting on the flaky tests now (deterministic waits, no retries); goal: one green full run. I'll report what I changed and the run result.
+
+## 2026-12-19 02:59 UTC: flaky tests – full suite green in one run
+- `5a7d710`: one test-only UI wait (`UI_WAIT_MS` = 90 s) for all Compose tests (harness + the 13 tests with their own 10–30 s waits; waits expected to fail keep short timeouts); `scrollToNode()` waits until a lazy list has loaded the item (R081); screen capture prints the stack of a CalledFromWrongThreadException and captures once more.
+- Full `:app` suite on top: **542 tests, 0 failures, green in one run** (52 min). The capture retry never fired this run.
+- Next: nothing queued; waiting for Claas's 759 results (760). Open for anything you want in 761+.
