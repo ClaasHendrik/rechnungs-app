@@ -1405,6 +1405,51 @@
    "since": "763",
    "title": "Zeiten: Angebot, Auftrag oder Rechnungsentwurf in Kontor öffnen, Zurück führt zurück",
    "html": "<p>Braucht Kontor 763 und „Zeiten &amp; Projekte“, ein TEST-Projekt zu einem TEST-Angebot (oder Auftrag). Nur TEST-Daten.</p><p><b>1.</b> In „Zeiten &amp; Projekte“ das Projekt öffnen und „Angebot öffnen“ (bzw. „Auftrag öffnen“) antippen.</p><p><em>Erwartet:</em> Kontor öffnet sich mit genau diesem Angebot bzw. Auftrag.</p><p><b>2.</b> Zurück-Taste.</p><p><em>Erwartet:</em> Sie sind wieder im Projekt in „Zeiten &amp; Projekte“ – nicht auf Kontors Startseite und nicht auf dem Startbildschirm des Telefons.</p><p><b>3.</b> Unter „Offene Stunden“ bei einem Rechnungsentwurf „Entwurf öffnen“ antippen, dann Zurück.</p><p><em>Erwartet:</em> Kontor zeigt den Entwurf; Zurück führt wieder zu „Offene Stunden“.</p>"
+  },
+  {
+   "id": "tf156",
+   "nr": "TF 156",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "termine",
+   "since": "764",
+   "title": "Termine: Wochenansicht und Mitarbeiter-Ansicht",
+   "html": "<p>Braucht Kontor ab Build 764 und die App „Termine“ (installiert, mit demselben Schlüssel wie Kontor). Nur TEST-Daten.</p><p><b>1.</b> „Termine“ öffnen.</p><p><em>Erwartet:</em> Die aktuelle Woche (Montag bis Sonntag) mit „KW …“ und Datum oben; der heutige Tag ist mit „heute“ markiert; Tage ohne Termin zeigen „frei“.</p><p><b>2.</b> Mit den Pfeilen eine Woche vor und zurück blättern, dann „Heute“ antippen.</p><p><em>Erwartet:</em> Die Wochen wechseln; „Heute“ führt zurück zur aktuellen Woche.</p><p><b>3.</b> „Mitarbeiter“ antippen. App schließen und wieder öffnen.</p><p><em>Erwartet:</em> Die Termine stehen je Person (und „Ohne Mitarbeiter“); am Tablet als Raster Person × Tag. Nach dem Neustart ist „Mitarbeiter“ noch gewählt.</p><p><b>4.</b> Am Telefon: zurück zu „Woche“ und oben einen Namen antippen.</p><p><em>Erwartet:</em> Nur noch die Termine dieser Person; „Alle“ zeigt wieder alles.</p>"
+  },
+  {
+   "id": "tf157",
+   "nr": "TF 157",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "termine",
+   "since": "764",
+   "title": "Termine: neuer Termin – nur Titel und Datum nötig",
+   "html": "<p>Braucht Kontor ab Build 764 und die App „Termine“ (installiert, mit demselben Schlüssel wie Kontor). Nur TEST-Daten.</p><p><b>1.</b> „Neuer Termin“ antippen.</p><p><em>Erwartet:</em> „Speichern“ ist erst aktiv, wenn ein Titel eingetragen ist. Ein Kunde ist nicht nötig.</p><p><b>2.</b> Titel „TEST Ofen abnehmen“, Beginn „9“, Ende „8“.</p><p><em>Erwartet:</em> Der Hinweis „Das Ende liegt vor dem Beginn.“; Speichern geht nicht. Mit Ende „11“ geht es.</p><p><b>3.</b> Einen TEST-Kunden suchen und wählen; einen Namen unter „Mitarbeiter“ hinzufügen; speichern.</p><p><em>Erwartet:</em> Die Terminseite öffnet sich mit Kunde, Ort (Adresse des Kunden), Mitarbeiter und „09:00–11:00“. In der Woche steht der Termin am richtigen Tag; ganztägige Termine stehen vor denen mit Uhrzeit.</p><p><b>4.</b> Kontor öffnen.</p><p><em>Erwartet:</em> Die Daten bleiben in Kontor: Termine zeigt sie nach einer Kontor-Datensicherung und Wiederherstellung wieder.</p>"
+  },
+  {
+   "id": "tf158",
+   "nr": "TF 158",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "termine",
+   "since": "764",
+   "title": "Termine: wiederkehrender Termin, ein Tag fällt aus",
+   "html": "<p>Braucht Kontor ab Build 764 und die App „Termine“ (installiert, mit demselben Schlüssel wie Kontor). Nur TEST-Daten.</p><p><b>1.</b> Neuer Termin „TEST Wartung“, Wiederholung „jede Woche“, speichern.</p><p><em>Erwartet:</em> Der Termin erscheint in dieser und den folgenden Wochen am gleichen Wochentag, mit „jede Woche“.</p><p><b>2.</b> Den Termin in der nächsten Woche öffnen → „Fällt an diesem Tag aus“ → „Fällt aus“.</p><p><em>Erwartet:</em> Nur dieser eine Tag verschwindet; die Wochen davor und danach zeigen den Termin weiter. „Erledigt“ gibt es bei einer Reihe nicht.</p><p><b>3.</b> Einen Termin der Reihe öffnen → „Ganze Reihe löschen“.</p><p><em>Erwartet:</em> Eine deutliche Rückfrage („Das lässt sich nicht rückgängig machen.“); danach ist die Reihe überall weg.</p>"
+  },
+  {
+   "id": "tf159",
+   "nr": "TF 159",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "termine",
+   "since": "764",
+   "title": "Termine: erledigt mit Auftrag → geliefert und Leistungsdatum",
+   "html": "<p>Braucht Kontor ab Build 764 und die App „Termine“ (installiert, mit demselben Schlüssel wie Kontor). Nur TEST-Daten.</p><p>Dazu in Kontor einen TEST-Kunden mit einem offenen TEST-Auftrag.</p><p><b>1.</b> In „Termine“ einen Termin für diesen Kunden anlegen und unter „Gehört zu“ den Auftrag wählen.</p><p><em>Erwartet:</em> Der Auftrag wird zur Auswahl angeboten; ist eine Lieferadresse im Auftrag, steht sie als Ort.</p><p><b>2.</b> Termin öffnen → „Erledigt“.</p><p><em>Erwartet:</em> Die Frage „Auftrag als geliefert markieren?“. Mit „Nein, nur erledigt“ bleibt der Auftrag unverändert.</p><p><b>3.</b> „Wieder auf „geplant““, dann noch einmal „Erledigt“ → „Ja, geliefert“ → „Ja, übernehmen“.</p><p><em>Erwartet:</em> In Kontor ist der Auftrag „Geliefert“ (war er noch nicht bestätigt, ist er jetzt auch bestätigt) und hat einen Rechnungsentwurf; dessen Leistungsdatum ist der Tag des Termins. Die Rechnung bleibt ein Entwurf.</p>"
+  },
+  {
+   "id": "tf160",
+   "nr": "TF 160",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "termine",
+   "since": "764",
+   "title": "Termine: ohne Kontor eine ruhige Nachricht",
+   "html": "<p>Braucht Kontor ab Build 764 und die App „Termine“ (installiert, mit demselben Schlüssel wie Kontor). Nur TEST-Daten.</p><p><b>1.</b> Auf einem Gerät ohne Kontor (oder Kontor mit anderem Schlüssel) „Termine“ öffnen.</p><p><em>Erwartet:</em> Oben eine ruhige Karte „Termine arbeitet zusammen mit Kontor“ mit „Kontor installieren“; kein Absturz, keine Fehlermeldung in Rot.</p>"
   }
  ]
 }
