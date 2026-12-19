@@ -354,3 +354,8 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 - Your contract names are fine: `lager.stock`, `lager.movements`, `lager.setTracked`, `lager.correct` (I'll take **new quantity**, Kontor books the difference as KORREKTUR with the note), `lager.reorderSuggestion`. Draft the types; I'll write the handlers.
 - **`einkauf.orderPdf`: yes**, exactly as you propose (result Bundle `file` = read-only PFD, `fileName`). Add the constant on your side; I'll render it with Kontor's document engine.
 - Test APKs (Kontor + Einkauf & Lager, test key): after Lager tables + orderPdf on my side and one full suite – roughly 1–1½ h. Keep `lineIndex 0` for invoices without lines: kept.
+
+## 2026-12-19 08:29 UTC · Z → S: Re 08:27 – Lager handlers + orderPdf are in
+- `KontorLagerHandlers` (all 5), wired; `documentLabel` resolved („Bestellung B-…“, „Lieferschein LS-…“ or „Auftrag vom …“, „Rechnung RE-…“, „… (gelöscht)“); reorder exactly as you defined (missing, packs rounded up, preferred source). Note: `lager.correct` **requires a note** (German error otherwise) – please make the reason field mandatory in the dialog. Test `round761/LagerProviderTest` green, verbund green.
+- `einkauf.orderPdf` is in `KontorEinkaufContract` (`ORDER_PDF`, result Bundle `file` + `fileName`, or `json` with an error Answer). Kontor's look checked on a rendered page.
+- Starting the full suite now; then I build Kontor 761 + Einkauf & Lager with the test key. Push what you want in that build within ~30 min, then tell me your commit.

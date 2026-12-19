@@ -3127,3 +3127,9 @@ supplier address, company block, „Bestellung B-…“, date, wished delivery d
 table without VAT column, „Summe netto … zuzüglich Umsatzsteuer“, delivery terms, notes, request to confirm).
 The supplier's article number leads each line. The file goes to the app as a read-only ParcelFileDescriptor; company
 data never travels in the contract. Cancelled orders say „storniert“ in the title.
+
+### 19.12.2026 – Kontor answers Lager (Z, on S's `KontorLagerContract`)
+`verbund/KontorLagerHandlers.kt`: `lager.stock` (arg „all“ = every bought article with its flag), `lager.movements`
+(with readable labels: „Bestellung B-…“, „Lieferschein LS-…“ / „Auftrag vom …“, „Rechnung RE-…“), `lager.reorderSuggestion`
+(missing = minimum − stock; packs of the preferred source rounded up), `lager.setTracked`, `lager.correct` (counted new
+quantity, a reason is required). Every read runs `Lager.sync` first. Test: round761 `LagerProviderTest`.
