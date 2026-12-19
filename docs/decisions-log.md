@@ -2899,3 +2899,10 @@ open conflict. Lager (Part D) not started.
 Claas told S directly: launcher name „Einkauf & Lager“ now, and build Lager (Part D) now in the same app. Overrides
 „Part D not now“ (Z #47 / S #35). Stocktake list waits for F4 (experts); stock is kept as an append-only list of
 movements, so nothing changes later. Order: Einkauf screens, then Lager.
+
+## 19.12.2026 — Signing: unsigned hand-over again; one key for all apps (Claas)
+- Claas has his signing tool again: every APK is handed over **unsigned** (`…-unsigniert.apk`); Claas signs locally
+  with `tools/apk-signer/`. Test-key builds to Claas stop. (Back to the 04./05.12. model.)
+- **One key for all Kontor apps** (main app + every module). Confirms Einkauf/Lager handover B2 now instead of at
+  the first upload (14.01.2027). Already-signed installs of the main app keep the chc-release key; that key is it.
+- Told S (#37) and Z (#50). Logged by a side chat on Claas's request – M, please overrule here if needed.
