@@ -3086,3 +3086,8 @@ Betriebsausgabe per line) and `received_invoices.purchaseOrderId`. Rules in `ein
 and numbers; a new supplier is LIEFERANT, a customer who supplies becomes BEIDES; the preferred source sets the
 article's purchase price). Migration generated from Room's schema JSON; tests round761. No UI in Kontor – the Einkauf
 app uses these through the Verbund provider (next step, after S's contract draft). No stock fields (Lager not now).
+
+### 19.12.2026 – Einkauf B5/B6 (Z)
+„Zusatz-Apps“ lists „Einkauf“ (packages `de.chc.einkauf` / `.unterwegs`, added to `:verbund` queries) with the note
+that its data lives in Kontor and is in Kontor's backup, also after removing the app (B5). Not installed → calm
+„Nicht installiert“, no store link until there is a Play listing (B6).

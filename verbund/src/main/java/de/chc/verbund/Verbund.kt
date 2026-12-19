@@ -25,6 +25,7 @@ object Verbund {
     val SCANNER_PACKAGES = listOf("de.chc.scanner", "de.chc.scanner.unterwegs")
     val BELEGE_PACKAGES = listOf("de.chc.belege", "de.chc.belege.unterwegs")
     val ZEITEN_PACKAGES = listOf("de.chc.zeiten", "de.chc.zeiten.unterwegs")
+    val EINKAUF_PACKAGES = listOf("de.chc.einkauf", "de.chc.einkauf.unterwegs")
 
     fun authority(packageName: String) = "$packageName.verbund"
     fun providerUri(packageName: String): Uri = Uri.parse("content://${authority(packageName)}")

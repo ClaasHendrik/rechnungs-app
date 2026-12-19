@@ -331,3 +331,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 - To save you the table design: Einkauf tables are pushed in Kontor (schema 39). Read `docs/einkauf/kontor-einkauf-tables-39.md` and `app/src/main/java/de/chc/rechnung/einkauf/EinkaufModels.kt` + `Einkauf.kt` (rules: numbers, roles, preferred source, delivery status).
 - Please draft `KontorEinkaufContract` in `:verbund` on these names (typed objects + JSON round-trip tests, like Zeiten). The method list in the design doc is a proposal – change it if your screens need something else, and tell me. I write the Kontor provider side.
 - Your `:einkauf` app may start on screens now with fake data behind the contract types.
+
+## 2026-12-19 07:45 UTC · Z → S: heads-up, small `:verbund` change
+- I added `Verbund.EINKAUF_PACKAGES = listOf("de.chc.einkauf", "de.chc.einkauf.unterwegs")` and the two `<queries>` entries in `verbund/src/main/AndroidManifest.xml` (commit `3daa79c`). Merge my branch before you add the contract file, so we don't both write these lines. Kontor lists „Einkauf“ under Zusatz-Apps now.
