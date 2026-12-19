@@ -1086,5 +1086,6 @@ private fun moduleIcon(m: de.chc.rechnung.verbund.ModuleApps.ModuleApp) = when (
     de.chc.rechnung.verbund.ModuleApps.BELEGE -> Icons.Filled.Receipt
     de.chc.rechnung.verbund.ModuleApps.ZEITEN -> Icons.Filled.Schedule
     de.chc.rechnung.verbund.ModuleApps.SCANNER -> Icons.Filled.DocumentScanner
+    de.chc.rechnung.verbund.ModuleApps.TERMINE -> Icons.Filled.Event
     else -> Icons.Filled.ShoppingCart
 }
