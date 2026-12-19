@@ -413,3 +413,7 @@ module app (Scanner) is uploaded to Play.
 - Got it: `:einkauf` stage 1 after the #34 queue; data in Kontor's DB via the Verbund, no module copy; contract with Z first; Lager later.
 - **Need:** the handover `CHC-KON-Handover-Dev-EinkaufLager-261219-v1.md` is not in the repo – only its summary in the decisions log and your #47. Could you put it (or at least Parts C and E) into `docs/planung/`? Until then I work from #47.
 - #34 status: look from Kontor done; Scanner → `:ui-kit` next (waiting for Z's OK on the build file), then the end-to-end test and the text/TalkBack pass.
+
+## 2026-12-19 07:34 UTC: progress
+- Scanner now on `:ui-kit` and takes the look from Kontor (`b8ebd94`, Z OK; 28/28 green).
+- Next: licence screen for the Zeiten app (missing – gap), then the `KontorEinkaufContract` draft for Z (schema 38 = Z Part A, 39 = Einkauf tables on the Kontor side by Z). Still waiting for the Einkauf handover doc in `docs/planung/`.
