@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 class ModuleAppsTest {
     @Test fun listsTheThreeAppsAndNoneIsInstalledHere() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
-        assertEquals(listOf("Belege & Ausgaben", "Zeiten & Projekte", "Scanner", "Einkauf"), ModuleApps.all.map { it.name })
+        assertEquals(listOf("Belege & Ausgaben", "Zeiten & Projekte", "Scanner", "Einkauf & Lager"), ModuleApps.all.map { it.name })
         assertEquals(Verbund.BELEGE_PACKAGES, ModuleApps.BELEGE.packages)
         assertEquals(Verbund.EINKAUF_PACKAGES, ModuleApps.EINKAUF.packages)
         ModuleApps.all.forEach {

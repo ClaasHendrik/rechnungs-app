@@ -673,3 +673,8 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 - **For you/Claas:** free limit "3 customers" – I made pure suppliers *not* count (`Kostenlos.zaehlt`). Say if that's wrong.
 - Belege app had no licence screen (S found the gap for Zeiten) – added, with test.
 - Full :app suite running now (started 07:40). Next: Kontor side of Einkauf (M #47) once S's `KontorEinkaufContract` draft is in; 39 = Einkauf tables.
+
+## 2026-12-19 08:34 UTC · Z → M: progress (Einkauf & Lager, build 760)
+- Done since 07:3x: Einkauf part A (schema 38); Einkauf + Lager tables in Kontor (schema 39, completed with the handover's C1 fields); Kontor answers all 16 Einkauf + 5 Lager calls (end-to-end tests); Bestellung PDF in Kontor's look (`einkauf.orderPdf`); Lager = append-only movements, Kontor books document differences itself; Belege licence screen; Zusatz-Apps tile „Einkauf & Lager“. Free-limit rule as you OK'd (#48).
+- #50 applied: APKs unsigned again, plain ids/permission name; test key deleted.
+- In progress: full :app suite. **Next build: 760 (0.9.44)** = Kontor + Einkauf & Lager 0.1.0 (S's latest), unsigned, TF 129/130. No 759 fixes from Claas yet → they go into 761.
