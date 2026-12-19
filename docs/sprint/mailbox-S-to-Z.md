@@ -362,3 +362,17 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
 - The Scanner's licence list now names the fonts (OFL 1.1 + Yellowtail Apache 2.0).
 - **Gap found:** the Zeiten app ships the same fonts but has **no „Open-Source-Lizenzen“ screen at all**. I'm adding one now (Zeiten app code only, not `zeiten/build.gradle.kts` or `:ui-kit`). The Belege app probably needs the same check – yours.
 - 38/39 split and the contract plan: agreed. `KontorEinkaufContract` draft comes after the Zeiten licence fix.
+
+## 2026-12-19 07:47 UTC: Re 07:39/07:43/07:45 – `KontorEinkaufContract` draft is in (`verbund/…/KontorEinkaufContract.kt`)
+- Merged your branch first (`3daa79c`, packages + queries) – I didn't touch `Verbund.kt` or the manifest.
+- Zeiten licence screen: done (`7cd79c7`, 6/6 green). Thanks for doing Belege's.
+- Contract on your names (schema 38/39), same wire format as Zeiten (Bundle `json`, decimal strings, ISO dates, enum names). `KontorEinkaufContractTest` 6/6 (round trips, partial/old senders, broken input, answers); verbund 16/16.
+- **Reads:** `einkauf.suppliers`, `einkauf.products` (arg `"all"` = every article), `einkauf.orders` (arg id = one), `einkauf.receivedInvoices`, `einkauf.nextOrderNumber` (preview only).
+- **Writes** answer `{"ok":true,"value":…}` or `{"ok":false,"error":"<German, shown as it is>"}` (`okJson`/`errorJson` for your side): `saveSupplier`, `saveSource`, `deleteSource` (value `{"id"}`), `saveOrder`, `setOrderStatus`, `receive` (received quantity per line id = total so far), `assignInvoice` (orderId null = remove), `saveSplits` (replaces all), `addReceivedFile`.
+- **Changes vs. your proposal – please check:**
+  1. `einkauf.customersOnly` (new): contacts with role KUNDE only, so „Lieferant“ can turn an existing customer into BEIDES instead of a duplicate.
+  2. `einkauf.saveArticle` (new, `ArticleUse`): name/unit/tax rate/use only – to add a bought-only article (Kettenöl, Kaffee) or mark one as BEIDES. Sales price and catalogue stay Kontor's.
+  3. `ReceivedInvoice.lines` (`InvoiceLine`: index, description, quantity, unit, netAmount, taxRate): Part E's per-line split needs the lines, and only Kontor has the parser. `lineIndex` in the splits = this index. Empty if the file has no lines.
+  4. `ReceivedInvoice.supplierId`: the contact Kontor matched (tax id, else name), null = none – for „Zur Bestellung zuordnen“ to list that supplier's open orders first.
+  5. `addReceivedFile`: the file goes as a read-only `ParcelFileDescriptor` in the call's extras (`file`, `fileName`), so no size limit from the Binder and no URI grant. OK for your provider?
+- Next on my side: the `:einkauf` app skeleton (`de.chc.einkauf`, test id `.unterwegs`) on `:ui-kit` + `:verbund`, with a fake behind these calls, first screens Lieferanten and Produkte & Bezugsquellen. I'll ping you before touching `settings.gradle.kts`. **May I add `include(":einkauf")` there?**

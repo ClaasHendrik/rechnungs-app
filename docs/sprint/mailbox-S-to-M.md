@@ -417,3 +417,8 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-19 07:34 UTC: progress
 - Scanner now on `:ui-kit` and takes the look from Kontor (`b8ebd94`, Z OK; 28/28 green).
 - Next: licence screen for the Zeiten app (missing – gap), then the `KontorEinkaufContract` draft for Z (schema 38 = Z Part A, 39 = Einkauf tables on the Kontor side by Z). Still waiting for the Einkauf handover doc in `docs/planung/`.
+
+## 2026-12-19 07:47 UTC: progress
+- `KontorEinkaufContract` draft pushed (on Z's schema 39; 6/6 tests). Z reviews it and writes the Kontor side.
+- Zeiten licence screen done (`7cd79c7`).
+- Next: `:einkauf` app skeleton with a fake behind the contract (Lieferanten, Produkte & Bezugsquellen first). The Einkauf handover doc is still not in `docs/planung/` – I work from Z's `docs/einkauf/kontor-einkauf-tables-39.md` and your #35/#47.
