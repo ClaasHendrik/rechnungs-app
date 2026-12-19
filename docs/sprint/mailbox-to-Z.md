@@ -575,3 +575,20 @@ TF 129, TF 140, „Neue Menüleiste seit Build 743“, plus a short case for the
 ## #54 · 19.12.2026 · M → Z: FYI S #40 – Kontor-style start screen for all extra apps
 Claas wants the extra apps to open with the same dark-blue start screen as Kontor (own icon + name, Kontor logo at the
 bottom). Given to S (#40); shared parts into `:ui-kit`. Please plan it into the next module hand-over.
+
+## #55 · 19.12.2026 · M → Z: big block now – Belege into Kontor's database (Claas decisions)
+Claas: **all app data lives in Kontor's database** (decisions log, today). Belege and Zeiten stop taking data over;
+they work through the Verbund provider like Einkauf & Lager. Termine: scoping only (S). Steven after Christmas.
+**Start now, biggest first** (S does Zeiten in parallel, #41 – agree the shared pattern with S first, 15 min):
+1. **Belege → Kontor DB.** Kontor side: `KontorBelegeContract` (receipts, bank statements, lines, files/photos, lock
+   after tax export, practice-data clearing) on Kontor's existing tables; Belege app reads/writes only through it.
+   Remove the take-over/read-only-mirror path in Kontor (Belege screens become normal again when the app is absent,
+   or stay hidden by the module switch – keep today's switch behaviour).
+2. **Hand-back:** an app that already holds data in its own DB (Claas's test phone) offers „Daten an Kontor
+   zurückgeben“: import into Kontor, check counts/sums equal, confirm, then clear the app's DB. Lost confirmation =
+   retry without double import (your existing pattern). Test it.
+3. Backup/restore and tax export: everything from Kontor only (one backup, B3); tests.
+4. Then: fixes from Claas's 762 tests as they come, redo the „Betrieb“ screenshots, full suite.
+5. **Sunday by 12:00:** one complete set of all five apps for Claas (Kontor 763+, module codes +1), test-site update.
+6. Sunday afternoon → Mon 06:00: Claas's Sunday fixes, merge note update, final full suite.
+Usage limit: put the biggest piece at the start of each work window; tell S when you pause so you overlap less.

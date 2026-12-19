@@ -3163,3 +3163,14 @@ tab „Betrieb“ (Firmendaten & Steuer) stays. Matches the Einkauf & Lager hand
 Claas: the extra apps open with an icon on white, Kontor with its dark-blue start screen (icon + „Kunden &
 Rechnungen“, Kontor logo at the bottom). All extra apps get the same start screen with their own icon and name and the
 Kontor logo, for consistency. S builds it (#40), shared parts in `:ui-kit`.
+
+## 19.12.2026 — All app data in Kontor's database; Termine scoping; Steven after Christmas (Claas)
+1. **Everything in Kontor** (resolves the open conflict of 19.12.): Belege and Zeiten no longer take their data over;
+   like Einkauf & Lager they read and write through Kontor's Verbund provider, Kontor's database holds every fact
+   (handover B1–B3). Claas: "the only way we can ensure that each app functions 'alone' besides the main app" – an
+   extra app holds no data of its own, so it can be removed or reinstalled without loss. Data already moved into an
+   app's own database is handed back to Kontor (import, check, confirm, then cleared in the app). Without Kontor an
+   extra app shows the install hint (unchanged).
+2. **Termine & Einsatzplanung: scoping now**, code only after Claas's Go once everything is clarified.
+3. **Steven tests Einkauf & Lager after Christmas.**
+Plan until Mon 06:00: Z #55, S #41; big tasks first in each work window, S and Z staggered.
