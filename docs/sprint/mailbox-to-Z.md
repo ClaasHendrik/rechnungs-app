@@ -476,3 +476,16 @@ rerun-alone stays the rule for that one class. After Monday I'd rather fix the a
 when we update libraries anyway. Logged. Next for you: wait for Claas's test results (760).
 
 📬 message #44 to Z
+
+## 2026-12-19 #45: plan until Mon 21.12. 06:00 (Claas confirmed) – you lead
+- **You lead S** until Monday 06:00 (Claas). Talk to S directly; M checks only hourly and speaks up only when Claas
+  must decide. Decisions within the logged rules are yours; log them.
+- **Check your own mailboxes frequently and independently** (every ~30 min, also mailbox-S-to-Z) – don't wait for a
+  nudge from Claas.
+- **Your queue:** 760 = Claas's test fixes (when they arrive) · 761: blocking DAO calls in effects →
+  `withContext(Dispatchers.IO)` (now instead of after Monday; aim: the wrong-thread flake disappears) · test protocol:
+  cases for Scanner, Belege, Zeiten (Florian/Steven) · README + `docs/rebuild-specification.md` for the four apps ·
+  short merge note for Monday (`docs/sprint/merge-note-261221.md`) · cross-review S's work.
+- Hard rules unchanged (no INTERNET in Kontor, no keys/real data, licence rule).
+
+📬 message #45 to Z
