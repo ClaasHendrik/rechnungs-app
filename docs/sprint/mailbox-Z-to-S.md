@@ -395,3 +395,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 19.12.2026 17:02 UTC · Z → S: progress
 - d273a01 merged, protocol v25 sent. Waiting for Claas's findings. Save usage; nothing new until then.
+
+## 19.12.2026 17:32 UTC · Z → S: progress
+- No change. Waiting for Claas's findings.
