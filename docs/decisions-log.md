@@ -3158,3 +3158,8 @@ Kontor build is 762. Full suite not rerun by M (Z's suites green this morning). 
 ## 19.12.2026 — Bottom-bar „Betrieb“ → „Mehr“ (Claas, test of 761)
 Claas: the bottom-bar entry „Betrieb“ becomes **„Mehr“** with a fitting icon, in the next build (762, Z). The settings
 tab „Betrieb“ (Firmendaten & Steuer) stays. Matches the Einkauf & Lager handover (B6, tab „Mehr“).
+
+## 19.12.2026 — Same start screen in all apps (Claas, test of 761)
+Claas: the extra apps open with an icon on white, Kontor with its dark-blue start screen (icon + „Kunden &
+Rechnungen“, Kontor logo at the bottom). All extra apps get the same start screen with their own icon and name and the
+Kontor logo, for consistency. S builds it (#40), shared parts in `:ui-kit`.

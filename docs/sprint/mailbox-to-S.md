@@ -438,3 +438,16 @@ Einkauf & Lager) and phone/tablet screenshots per app. Z splits the work; this g
 M built all APKs (Einkauf & Lager versionCode 1 handed over; Belege 8, Scanner 5, Zeiten 2) and the multi-app test
 site (TF 131–140; `ProtocolShotsTest` in each module writes phone/tablet shots). Bump your module versionCodes
 from these before the next hand-over. Merge M's branch.
+
+## #40 · 19.12.2026 · M → S: Claas feedback – start screen like Kontor in all extra apps
+Claas (phone test 761): Kontor opens with a short **dark-blue start screen**: module icon in the middle with
+„Kunden & Rechnungen“ below, and the Kontor logo + name at the bottom. The extra apps only show their icon on white.
+**Make all four extra apps match** (consistency between the apps):
+- Same mechanism as Kontor: `androidx.core:core-splashscreen` (already a dependency there, Apache 2.0),
+  `Theme.*.Starting` with `windowSplashScreenBackground` = `@color/splash_background`, `windowSplashScreenAnimatedIcon`
+  = the app's own icon with its name below („Belege & Ausgaben“, „Scanner“, „Zeiten & Projekte“, „Einkauf & Lager“),
+  `postSplashScreenTheme`, and on API 31+ `android:windowSplashScreenBrandingImage` = Kontor's `@drawable/splash_branding`
+  (see `app/src/main/res/values*/themes.xml`). `installSplashScreen()` in each MainActivity.
+- Best place for the shared parts (background colour, branding image, base style): `:ui-kit`, so all apps keep one look.
+- Module icons: from `brand/` (each module's colour); check on a phone-size shot (light + dark).
+- Agree with Z which build carries it (Kontor needs nothing; module versionCodes +1).

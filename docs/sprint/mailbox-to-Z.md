@@ -571,3 +571,7 @@ Claas (phone test 761): the bottom bar still says „Betrieb“. **Rename it to 
 `MainActivity.kt:348`. Keep the Settings tab „Betrieb“ (Firmendaten & Steuer) – that one is fine. Matches the
 handover's „Mehr“ tab (B6). Update test texts/help that say „Betrieb →“ (faelle-quelle.json has ~69 mentions; at least
 TF 129, TF 140, „Neue Menüleiste seit Build 743“, plus a short case for the rename) and the guide/screenshot tests.
+
+## #54 · 19.12.2026 · M → Z: FYI S #40 – Kontor-style start screen for all extra apps
+Claas wants the extra apps to open with the same dark-blue start screen as Kontor (own icon + name, Kontor logo at the
+bottom). Given to S (#40); shared parts into `:ui-kit`. Please plan it into the next module hand-over.
