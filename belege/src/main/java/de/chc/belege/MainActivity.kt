@@ -8,6 +8,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -106,13 +110,16 @@ private fun PracticeFooter() {
     var count by remember { mutableStateOf(0) }
     var ask by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf<Int?>(null) }
+    var licenses by remember { mutableStateOf(false) }
     LaunchedEffect(done) { count = de.chc.rechnung.belege.BelegeExportSource.countPracticeReceipts(app) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         done?.let { n -> de.chc.rechnung.ui.components.InfoNote(if (n == 1) "1 Übungsbeleg gelöscht." else "$n Übungsbelege gelöscht.") }
         if (count > 0) androidx.compose.material3.OutlinedButton(onClick = { ask = true }) {
             Text(if (count == 1) "1 Übungsbeleg löschen" else "$count Übungsbelege löschen")
         }
+        androidx.compose.material3.TextButton(onClick = { licenses = true }) { Text("Open-Source-Lizenzen") }
     }
+    if (licenses) LicensesDialog(onClose = { licenses = false })
     if (ask) de.chc.rechnung.ui.components.LoudConfirmDialog(
         title = "Übungsbelege löschen?",
         confirmLabel = "Übungsbelege löschen",
@@ -206,5 +213,28 @@ private fun BelegeScreens(onExit: () -> Unit) {
         )
         Page.EXPENSE -> { BackHandler(onBack = back); BelegeEntry.ExpenseEditor(id, onDone = back) }
         Page.STATEMENT -> { BackHandler(onBack = back); BelegeEntry.StatementEditor(id, onDone = back) }
+    }
+}
+
+/** Licences of everything shipped in the Belege app (PdfBox, AndroidX, the shared fonts) – assets/licenses/NOTICE.txt. */
+@Composable
+private fun LicensesDialog(onClose: () -> Unit) {
+    val context = LocalContext.current
+    val text = remember { runCatching { context.assets.open("licenses/NOTICE.txt").bufferedReader().use { it.readText() } }.getOrDefault("") }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        androidx.compose.material3.Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    androidx.compose.material3.IconButton(onClick = onClose) {
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                    }
+                    Text("Open-Source-Lizenzen", style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                }
+                androidx.compose.foundation.text.selection.SelectionContainer {
+                    Text(text, Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp),
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
     }
 }

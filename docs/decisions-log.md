@@ -3074,3 +3074,6 @@ open conflict. Lager (Part D) not started.
 - Received e-invoices: the duplicate check uses invoice number + seller's VAT-ID/tax number (normalised) when both sides have one, else number + seller name; the issue date is no longer part of the key. The tax id is stored as `sellerTaxId`.
 - Free limit (3 customers): pure suppliers do not count (`Kostenlos.zaehlt`) – a supplier is not a customer. Flagged to M.
 - Migration 37→38 only adds columns with defaults; tested (round761).
+
+### 19.12.2026 – Belege app: „Open-Source-Lizenzen“ (Z, gap found by S)
+The Belege app ships PdfBox-Android and the shared fonts but had no licence screen. Added `belege/src/main/assets/licenses/NOTICE.txt` (AndroidX, PdfBox NOTICE, Apache 2.0 text, fonts incl. OFL text – the same parts as the Scanner's notice, without Tesseract/CameraX) and a „Open-Source-Lizenzen“ button at the bottom of the overview. Test `BelegeLicensesTest`. Also: `BelegePracticeTest` now waits for the button to disappear (timing flake).
