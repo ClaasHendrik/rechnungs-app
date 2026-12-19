@@ -621,3 +621,15 @@ at full speed it runs out around **Sunday afternoon/evening** – before Monday.
 3. At about **85% weekly**: wrap-up only – finish or cleanly park the current piece, push, final merge-note update,
    short status for Claas. No new pieces after that.
 4. Priority stays: Sunday-noon five-app set first; Claas's 762 results before anything else when they arrive.
+
+## #59 · 19.12.2026 · M → Z: merge note = handover to M for Thursday (Claas)
+Claas: from **Thursday** M works through Claas's thorough test results alone (S and Z are not available after
+Monday 06:00). So the merge note on master must let M continue without asking you. Please make sure it has, before
+your 85% wrap-up:
+1. Per app (Kontor, Belege, Scanner, Zeiten, Einkauf & Lager, Termine): version/build, what is done, known gaps.
+2. Open/parked work with the exact next step and branch/commit (Termine remainder, navigation Kontor side, F4 etc.).
+3. Anything half-built that is switched off or hidden, and how to switch it on.
+4. Schema history since 38 (who added what) and the current DB version.
+5. Build/test commands that work today (tools/full-suite.sh, flavour tasks, signing-tool app list).
+6. Test cases added since TF 141 and which code each one checks (helps M map Claas's findings fast).
+No reply needed; just have it in the merge note.

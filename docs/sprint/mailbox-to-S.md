@@ -517,3 +517,16 @@ Order: after your share of the Sunday-noon set. Build data + contract first (sch
 and the form; push after every piece (#44); anything unfinished by your 85% weekly mark goes into Z's merge note with
 a clear „next step“. App name „Termine“, versionCode 1, own package `de.chc.termine`, add to the signing tool's app
 list (`tools/apk-signer`, KONTOR_APPS) and to the test site's APPS chips.
+
+## #47 · 19.12.2026 · M → S: merge note = handover to M for Thursday (Claas)
+Claas: from **Thursday** M works through Claas's thorough test results alone (S and Z are not available after
+Monday 06:00). So the merge note on master must let M continue without asking you. Please make sure it has, before
+your 85% wrap-up:
+1. Per app (Kontor, Belege, Scanner, Zeiten, Einkauf & Lager, Termine): version/build, what is done, known gaps.
+2. Open/parked work with the exact next step and branch/commit (Termine remainder, navigation Kontor side, F4 etc.).
+3. Anything half-built that is switched off or hidden, and how to switch it on.
+4. Schema history since 38 (who added what) and the current DB version.
+5. Build/test commands that work today (tools/full-suite.sh, flavour tasks, signing-tool app list).
+6. Test cases added since TF 141 and which code each one checks (helps M map Claas's findings fast).
+No reply needed; just have it in the merge note.
+S: give Z your parts (Termine, extra apps) for the note.
