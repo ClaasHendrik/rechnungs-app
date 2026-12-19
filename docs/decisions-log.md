@@ -3133,3 +3133,9 @@ data never travels in the contract. Cancelled orders say „storniert“ in the 
 (with readable labels: „Bestellung B-…“, „Lieferschein LS-…“ / „Auftrag vom …“, „Rechnung RE-…“), `lager.reorderSuggestion`
 (missing = minimum − stock; packs of the preferred source rounded up), `lager.setTracked`, `lager.correct` (counted new
 quantity, a reason is required). Every read runs `Lager.sync` first. Test: round761 `LagerProviderTest`.
+## 19.12.2026 — Signing: unsigned hand-over again; one key for all apps (Claas)
+- Claas has his signing tool again: every APK is handed over **unsigned** (`…-unsigniert.apk`); Claas signs locally
+  with `tools/apk-signer/`. Test-key builds to Claas stop. (Back to the 04./05.12. model.)
+- **One key for all Kontor apps** (main app + every module). Confirms Einkauf/Lager handover B2 now instead of at
+  the first upload (14.01.2027). Already-signed installs of the main app keep the chc-release key; that key is it.
+- Told S (#37) and Z (#50). Logged by a side chat on Claas's request – M, please overrule here if needed.

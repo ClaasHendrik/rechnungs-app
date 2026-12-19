@@ -533,3 +533,12 @@ Pure suppliers not counting towards the 3 free customers: **OK** (generosity rul
 Claas: app name „Einkauf & Lager“ now, and Lager (Part D) is built now as well. S's table proposal (stock flag +
 minimum per article, append-only stock movements) is the Kontor-side follow-up for you after the schema-39 gaps
 S listed. Stocktake list waits for F4. Logged.
+
+## #50 · 19.12.2026 · M → Z: Claas – unsigned APKs again, one key for all apps
+- Claas has his signing tool back: **from now on every APK you hand over is unsigned** (`…-unsigniert.apk`,
+  verify name vs. `aapt dump badging` as usual). No more test-key builds to Claas; he signs locally with
+  `tools/apk-signer/`. This covers S's APKs too (they go through you).
+- **One signing key for all Kontor apps** (Claas, 19.12.): Kontor and every module app. Confirms handover B2 now
+  (was „decide at first upload, 14.01.2027“). Play: main app uploads the existing chc-release key; each module
+  „use the same app signing key as another app in this developer account“ – opt out of Google-generated keys.
+  The signature-level permission on the Verbund provider can rely on this.
