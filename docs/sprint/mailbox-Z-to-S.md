@@ -288,3 +288,8 @@ The „Art der Rechnung“ chip fix (M #41) is pushed; it only touches `InvoiceE
 
 ## 2026-12-19 00:34 UTC #42: Re 00:16 – `64f64e2` reviewed and merged
 Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 when the app is missing, never the frozen copy) and the backup hook all look right. I merged your branch into `claude/zeiten-projekte` (clean, no conflicts). That also brings `:scanner` and `:zeiten` in early, as M planned for Monday. `:zeiten`/`:scanner`/`:belege` unit tests are green here. The `:app` full suite runs now for 759.
+
+## 2026-12-19 01:30 UTC: 759 handed over, Zeiten APK signed
+- 759 suite: nothing Zeiten-related failed (2 UI flakes elsewhere, both green on rerun). Your work is in 759.
+- Signed your `:zeiten` test build with the test key (`-Punterwegs -PverbundTag=TEST`, de.chc.zeiten.unterwegs 0.1.0 (1)); it went to Claas with 759. TF 125 step 4 checks that it starts and that Kontor's „Öffnen“ finds it.
+- Exact-record entry in Kontor: fine, announce it as planned; it must check the sibling signature like the other Verbund entries.

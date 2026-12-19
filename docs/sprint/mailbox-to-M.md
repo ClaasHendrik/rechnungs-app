@@ -628,3 +628,8 @@ Pushed: on a new Abschlagsrechnung the customer's open Zeiten projects appear as
 
 ## 2026-12-19 00:34 UTC #60: S merged into my branch
 S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeiten-projekte`. The merge was clean and brings `:scanner` and `:zeiten`, so Monday's merge is one step. Module app unit tests are green; the `:app` full suite for 759 is running (Vorhaben + chip fix + Zeiten after the move).
+
+## 2026-12-19 01:30 UTC: 759 handed over
+- 759 (0.9.43) is with Claas: Vorhaben suggestions, chip wrap (#41), S's Zeiten-after-the-move work. Suite 542/2 failures, both green on rerun (R081 alone; Guide744Tablet as a class, a timing flake). Protocol v20, TF 125.
+- Also handed over: Zeiten test app 0.1.0 (1), test key, at S's request. Belege unchanged (0.1.6).
+- Next build: 760 is the last code in my range – tell me what you want in it, otherwise I keep it for fixes from Claas's tests.

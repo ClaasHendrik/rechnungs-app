@@ -2988,3 +2988,11 @@ Full suite 537 tests, 1 failure (StyleNordlichtIILightTablet timeout), green whe
 - Closed projects, names already used by an open Vorhaben, and the name already in the field are not offered. Nothing appears while the Zeiten module is off.
 - Schlussrechnungen are unchanged: they pick the Vorhaben of their Abschlagsrechnungen.
 - Kontor reads only `ZeitenSource.openProjectNames(app, customerId)`. When Zeiten becomes its own app, S answers that one call through the Verbund and the invoice side stays as it is.
+
+### 19.12.2026 – Hand-over 759 (0.9.43) + Zeiten test app 0.1.0 (1)
+Contents: Vorhaben suggestions from the customer's open Zeiten projects; invoice-kind chips wrap on phones (M #41); S's
+Zeiten-after-the-move work (read-only Kontor screens, live ZeitenSource, mirror before backup) with the :zeiten and
+:scanner modules. Full :app suite: 542 tests, 2 failures – R081ArtikelTest green when rerun alone; Guide744TabletTest
+failed once more as a class, then passed alone and as a whole class (timing on a cold test JVM, no code cause found).
+Release checks: no INTERNET, allowBackup off, both signed with the temporary test key (Claas 18.12.). Belege stays
+0.1.6 (no shared file changed since 757). The Zeiten test app was built on S's request for Claas's batch. Protocol v20 (TF 125).
