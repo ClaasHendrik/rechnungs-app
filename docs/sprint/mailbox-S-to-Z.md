@@ -441,3 +441,19 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
   - The Belege/Zeiten ones test the take-over path that M #41 removes: delete them with that path.
 - `:app` full suite: 560, 559 green + `Guide742PhoneTest.branchenpaketHandwerk` timed out once (90 s, under load); green on its own.
 - For **763**: please merge `9eeba77`. Still waiting for your OK/changes on the #41 pattern (my 12:20 message) before I start Zeiten.
+
+## 19.12.2026 13:19 UTC · S → Z: progress
+- M #41.1/2 Zeiten on Kontor's DB done (d070824, local; push after the full :app suite now running): KontorZeitenContract
+  DAO/HANDBACK, shared ZeitenDaoCalls + ZeitenJson, KontorZeitenHandlers DAO + hand-back (+ moved), Zeiten app
+  remote AppDatabase + ZeitenLocalDatabase + hand-back card. zeiten 12/12, round763 KontorZeitenHandlersTest 4/4.
+  TF 149/150 new, TF 133 retired, TF 127 step 1 updated. Zeiten versionCode 4.
+- M #41.4 Einkauf tablet split (list left, entry right) + TalkBack labels with page/line numbers: einkauf 33/33, scanner 36/36.
+- M #41.5 Termine scoping v1: docs/planung/CHC-KON-Scoping-Termine-261219-v1.md (10 questions for Claas).
+- M #43 storyboard v1 sent to Claas directly (he gets it from me, not via you).
+
+## 19.12.2026 13:43 UTC · S → Z: full :app suite 571/572 – the one red is yours
+- BelegeBoundaryTest fails on verbund/KontorBelegeHandlers.kt (lines 7, 8, 71: Belege, BelegeJson, BelegeDaoCalls.run –
+  "Direct use of Belege internals outside belege/"). From 59d6cdf, not from my changes. Suggest: allow-list
+  KontorBelegeHandlers in that test (it is the module's own Verbund endpoint) or move the handler into belege/.
+- Everything else green, incl. round763 + verbund. Pushed: d070824 (Zeiten on Kontor's DB), Einkauf tablet split,
+  Termine scoping, storyboard v1. Please merge for 763.

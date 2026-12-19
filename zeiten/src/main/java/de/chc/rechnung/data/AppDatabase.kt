@@ -1,30 +1,37 @@
 package de.chc.rechnung.data
 
 import android.content.Context
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.room.TypeConverter
-import androidx.room.TypeConverters
+import android.os.Bundle
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.ProjectDao
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.rechnung.zeiten.TimeEntryDao
-import java.time.LocalDate
+import de.chc.rechnung.zeiten.Zeiten
+import de.chc.rechnung.zeiten.ZeitenJson as J
+import de.chc.verbund.Verbund
+import de.chc.verbund.VerbundChanges
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import de.chc.verbund.KontorZeitenContract as C
+
+/** A Kontor refusal of a save, with Kontor's German text. An IllegalArgumentException, so the shared editors show it. */
+class KontorRefused(message: String) : IllegalArgumentException(message)
 
 /**
- * The Zeiten app's own database (zeiten.db): only the module's tables, same entities and columns as in Kontor, so
- * the hand-over can copy rows 1:1 with stable ids. Version 1 of this app's own schema.
+ * The Zeiten app's data, kept in Kontor's database (M #41, Claas 19.12.2026; same pattern as Z's Belege app). It keeps
+ * Kontor's class name and DAO accessors, so the shared Zeiten code (`app.database.projectDao()` …) is unchanged: every
+ * project/time-entry call goes to Kontor ([C.DAO]); customers, offers, orders and invoices are read over the Verbund
+ * ([KontorData]). Lists refresh whenever Kontor reports a change ([VerbundChanges]).
  *
- * It keeps Kontor's class name because the shared Zeiten code says `app.database.customerDao()` etc.: those
- * accessors are plain functions here and read Kontor over the Verbund ([KontorData]); nothing of Kontor is stored.
+ * Reads never crash a screen: without Kontor they are empty. Saves throw [KontorRefused] (the editors show it); other
+ * writes throw [Zeiten.Locked], which the delete and invoice paths already show.
  */
-@Database(entities = [Project::class, TimeEntry::class], version = 1, exportSchema = false)
-@TypeConverters(ZeitenConverters::class)
-abstract class AppDatabase : RoomDatabase() {
-    abstract fun projectDao(): ProjectDao
-    abstract fun timeEntryDao(): TimeEntryDao
-
+class AppDatabase(private val context: Context) {
     lateinit var kontor: KontorData
     fun customerDao() = kontor.customers
     fun productDao() = kontor.products
@@ -32,16 +39,82 @@ abstract class AppDatabase : RoomDatabase() {
     fun orderDao() = kontor.orders
     fun invoiceDao() = kontor.invoices
     fun invoiceTemplateDao() = kontor.templates
+    fun projectDao(): ProjectDao = projects
+    fun timeEntryDao(): TimeEntryDao = entries
+
+    /**
+     * The shared code wraps multi-step changes in Room's withTransaction; this member wins over that extension. Each
+     * step is its own Kontor call (Kontor keeps every single change consistent); no step is retried twice.
+     */
+    suspend fun <R> withTransaction(block: suspend () -> R): R = block()
+
+    /** Test hooks (Robolectric has no second app). */
+    @Volatile var call: (String, String?, Bundle?) -> Bundle? = { method, arg, extras ->
+        val pkg = kontorPackage() ?: throw KontorRefused(C.NO_KONTOR)
+        Verbund.call(context, pkg, method, arg, extras)
+    }
+    @Volatile var kontorPackage: () -> String? = { Verbund.findSibling(context, Verbund.KONTOR_PACKAGES) }
+    @Volatile var changes: () -> Flow<Unit> = {
+        VerbundChanges.changes(context, kontorPackage() ?: Verbund.KONTOR_PACKAGES.first(), VerbundChanges.ZEITEN)
+    }
+
+    private fun answer(b: Bundle?): Any? {
+        val o = JSONObject(C.json(b) ?: throw KontorRefused(C.NO_KONTOR))
+        if (o.has("error")) throw KontorRefused(o.getString("error"))
+        return if (o.isNull("ok")) null else o.get("ok")
+    }
+    private suspend fun dao(op: String, build: JSONObject.() -> Unit = {}): Any? = withContext(Dispatchers.IO) {
+        answer(call(C.DAO, JSONObject().put("op", op).apply(build).toString(), null))
+    }
+    private suspend fun write(op: String, build: JSONObject.() -> Unit = {}): Any? =
+        try { dao(op, build) } catch (e: KontorRefused) { throw Zeiten.Locked(e.message ?: C.NO_KONTOR) }
+    private suspend fun <T> list(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): List<T> =
+        try { J.list(dao(op, build) as JSONArray?, f) } catch (e: KontorRefused) { emptyList() }
+    private suspend fun <T> one(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): T? =
+        try { (dao(op, build) as JSONObject?)?.let(f) } catch (e: KontorRefused) { null }
+    private fun long(v: Any?) = (v as Number).toLong()
+    private fun int(v: Any?) = (v as? Number)?.toInt() ?: 0
+    private fun <T> live(load: suspend () -> T): Flow<T> = changes().map { load() }.flowOn(Dispatchers.IO)
+
+    // Same order as the Room queries, so lists look the same as in Kontor.
+    private val projectOrder = compareBy<Project>({ it.isClosed }, { it.name.lowercase() })
+
+    private val projects = object : ProjectDao {
+        override fun observeAll(): Flow<List<Project>> = live { getAll() }
+        override suspend fun getAll(): List<Project> = list(C.PROJECTS_ALL, J::project).sortedWith(projectOrder)
+        override suspend fun getById(id: Long): Project? = one(C.PROJECT_BY_ID, J::project) { put("id", id) }
+        override fun observe(id: Long): Flow<Project?> = live { getById(id) }
+        override suspend fun forOffer(offerId: Long): Project? = one(C.PROJECT_FOR_OFFER, J::project) { put("offerId", offerId) }
+        override suspend fun forOrder(orderId: Long): Project? = one(C.PROJECT_FOR_ORDER, J::project) { put("orderId", orderId) }
+        override suspend fun forCustomer(customerId: Long): List<Project> =
+            list(C.PROJECTS_FOR_CUSTOMER, J::project) { put("customerId", customerId) }.sortedWith(projectOrder)
+        override suspend fun countForCustomer(customerId: Long): Int =
+            try { int(dao(C.PROJECTS_COUNT_FOR_CUSTOMER) { put("customerId", customerId) }) } catch (e: KontorRefused) { 0 }
+        override suspend fun upsert(p: Project): Long = long(dao(C.PROJECT_UPSERT) { put("row", J.project(p)) })
+        override suspend fun delete(id: Long) { write(C.PROJECT_DELETE) { put("id", id) } }
+    }
+
+    private val entries = object : TimeEntryDao {
+        private val newestFirst = compareByDescending<TimeEntry> { it.date }.thenByDescending { it.startMinute ?: -1 }.thenByDescending { it.id }
+        override fun observeAll(): Flow<List<TimeEntry>> = live { getAll().sortedWith(newestFirst) }
+        override fun observeForProject(projectId: Long): Flow<List<TimeEntry>> = live {
+            forProject(projectId).sortedWith(compareByDescending<TimeEntry> { it.date }.thenBy { it.startMinute ?: -1 }.thenBy { it.id })
+        }
+        override suspend fun forProject(projectId: Long): List<TimeEntry> = list(C.ENTRIES_FOR_PROJECT, J::entry) { put("projectId", projectId) }
+        override suspend fun getAll(): List<TimeEntry> = list(C.ENTRIES_ALL, J::entry)
+        override suspend fun getById(id: Long): TimeEntry? = one(C.ENTRY_BY_ID, J::entry) { put("id", id) }
+        override suspend fun forInvoice(invoiceId: Long): List<TimeEntry> = list(C.ENTRIES_FOR_INVOICE, J::entry) { put("invoiceId", invoiceId) }
+        override suspend fun releaseInvoice(invoiceId: Long): Int = int(write(C.ENTRIES_RELEASE_INVOICE) { put("invoiceId", invoiceId) })
+        override suspend fun recentWorkers(): List<String> = try {
+            (dao(C.RECENT_WORKERS) as JSONArray?)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+        } catch (e: KontorRefused) { emptyList() }
+        override suspend fun upsert(e: TimeEntry): Long = long(dao(C.ENTRY_UPSERT) { put("row", J.entry(e)) })
+        override suspend fun markBilled(ids: List<Long>, invoiceId: Long): Int =
+            int(write(C.ENTRIES_MARK_BILLED) { put("ids", JSONArray(ids)); put("invoiceId", invoiceId) })
+        override suspend fun delete(id: Long) { write(C.ENTRY_DELETE) { put("id", id) } }
+    }
 
     companion object {
-        const val NAME = "zeiten.db"
-        fun create(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, NAME).build().also { it.kontor = KontorData(context.applicationContext) }
+        fun create(context: Context): AppDatabase = AppDatabase(context.applicationContext).also { it.kontor = KontorData(context.applicationContext) }
     }
-}
-
-class ZeitenConverters {
-    // Same storage as Kontor's Converters (epoch day), so rows copy 1:1.
-    @TypeConverter fun fromEpochDay(value: Long?): LocalDate? = value?.let { LocalDate.ofEpochDay(it) }
-    @TypeConverter fun toEpochDay(date: LocalDate?): Long? = date?.toEpochDay()
 }

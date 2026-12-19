@@ -49,8 +49,8 @@ import kotlinx.coroutines.withContext
 import de.chc.verbund.KontorZeitenContract as C
 
 /**
- * Zeiten & Projekte as its own app, step 1: the same screens as in Kontor on the app's own database; Kontor's
- * customers, offers, orders and hourly items are read over the Verbund, invoices are made by Kontor.
+ * Zeiten & Projekte as its own app: the same screens as in Kontor; since M #41 every project and hour is stored in
+ * Kontor's database, customers, offers, orders and hourly items are read over the Verbund, invoices are made by Kontor.
  * A handful of screens, so a small saveable back stack instead of a navigation graph.
  */
 class MainActivity : ComponentActivity() {
@@ -102,17 +102,21 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
             }
         }
     }
-    // Connected: does Kontor still hold Zeiten data that is not here yet? (checked with the Kontor state)
-    var offer by remember { mutableStateOf<ZeitenHandover.Offer>(ZeitenHandover.Offer.None) }
+    // M #41: the data lives in Kontor. Without Kontor there is nothing to show or save: a calm full-page hint.
+    // Projects and hours still in this app's old database go back to Kontor first (nothing else until then).
+    var pending by remember { mutableStateOf<de.chc.rechnung.zeiten.ZeitenTransfer.Summary?>(null) }
     var refresh by remember { mutableStateOf(0) }
     LaunchedEffect(kontor, refresh) {
-        offer = if (kontor == KontorStatus.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { ZeitenHandover.offer(context) }.getOrDefault(ZeitenHandover.Offer.None) }
-        else ZeitenHandover.Offer.None
+        pending = if (kontor == KontorStatus.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { KontorHandback.pending(context) }.getOrNull() } else null
     }
-    // New entries wait for the take-over, so ids stay the same in both apps (same rule as the Belege app).
-    (offer as? ZeitenHandover.Offer.Take)?.let { take ->
+    if (kontor != null && kontor != KontorStatus.State.CONNECTED) {
         BackHandler { onExit() }
-        Box(Modifier.fillMaxSize().statusBarsPadding().padding(12.dp)) { HandoverCard(take) { refresh++ } }
+        Box(Modifier.fillMaxSize().statusBarsPadding().padding(12.dp)) { KontorNotice(kontor!!) }
+        return
+    }
+    pending?.let { p ->
+        BackHandler { onExit() }
+        Box(Modifier.fillMaxSize().statusBarsPadding().padding(12.dp)) { HandbackCard(p) { refresh++ } }
         return
     }
     var stack by rememberSaveable { mutableStateOf(listOf("home")) }
@@ -135,8 +139,6 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     val ids = top.drop(1).map { it.toLong() }
     when (top[0]) {
         "home" -> Column(Modifier.fillMaxSize()) {
-            if (kontor != null && kontor != KontorStatus.State.CONNECTED) KontorNotice(kontor!!)
-            if (offer is ZeitenHandover.Offer.Both) BothNotice((offer as ZeitenHandover.Offer.Both).info)
             Box(Modifier.weight(1f)) {
                 ZeitenScreen(
                     onBack = onExit,
@@ -186,18 +188,18 @@ private fun openKontor(context: Context, kind: String? = null, id: Long = 0L) {
     if (launch != null) context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) else KontorStatus.openPlayPage(context)
 }
 
-/** Calm hint while Kontor is missing: hours can still be recorded; customers and invoices need Kontor. */
+/** Without Kontor: Zeiten & Projekte keeps everything in Kontor, so it needs Kontor (M #41). */
 @Composable
 private fun KontorNotice(state: KontorStatus.State) {
     val context = LocalContext.current
-    Card(Modifier.statusBarsPadding().padding(12.dp)) {
+    Card {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Zeiten & Projekte arbeitet zusammen mit Kontor", fontWeight = FontWeight.Bold)
             Text(
                 if (state == KontorStatus.State.MISSING)
-                    "Sie können Projekte und Stunden erfassen. Kunden, Angebote und Rechnungen kommen aus Kontor – bitte installieren Sie Kontor."
+                    "Ihre Projekte und Stunden werden in Kontor gespeichert – so ist alles in einer Datensicherung. Bitte installieren Sie Kontor."
                 else
-                    "Kontor ist installiert, antwortet aber nicht. Bitte aktualisieren Sie Kontor. Stunden erfassen geht weiterhin.",
+                    "Kontor ist installiert, antwortet aber nicht. Bitte aktualisieren Sie Kontor. Ihre Projekte und Stunden sind in Kontor gespeichert.",
                 style = MaterialTheme.typography.bodyMedium
             )
             Button(onClick = { KontorStatus.openPlayPage(context) }) {
@@ -207,50 +209,33 @@ private fun KontorNotice(state: KontorStatus.State) {
     }
 }
 
-/** Take-over of the Zeiten data from Kontor. Kontor keeps a copy to look at; new entries happen here afterwards. */
+/** „Daten an Kontor zurückgeben“ (M #41.2): projects and hours from the app's old own database go to Kontor, checked, then removed here. */
 @Composable
-private fun HandoverCard(offer: ZeitenHandover.Offer.Take, onDone: () -> Unit) {
+private fun HandbackCard(pending: de.chc.rechnung.zeiten.ZeitenTransfer.Summary, onDone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
-    val k = offer.info.kontor
     Card {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Zeiten aus Kontor übernehmen", fontWeight = FontWeight.Bold)
+            Text("Daten an Kontor zurückgeben", fontWeight = FontWeight.Bold)
             Text(
-                "In Kontor liegen ${k.projects} Projekte mit ${k.entries} Zeiteinträgen. Übernehmen Sie sie hierher – Kontor " +
-                    "behält eine Kopie zum Ansehen. Neue Projekte und Stunden erfassen Sie nach der Übernahme hier.",
+                "Zeiten & Projekte speichert jetzt alles in Kontor – so ist alles in einer Datensicherung. In dieser App liegen noch " +
+                    "${pending.projects} Projekte mit ${pending.entries} Zeiteinträgen. Geben Sie sie an Kontor zurück; danach erfassen Sie wie gewohnt hier.",
                 style = MaterialTheme.typography.bodyMedium
             )
             problem?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
             Button(enabled = !busy, onClick = {
                 busy = true; problem = null
                 scope.launch {
-                    val r = withContext(Dispatchers.IO) { runCatching { ZeitenHandover.take(context, offer.info) } }
+                    val r = withContext(Dispatchers.IO) { runCatching { KontorHandback.run(context) } }
                     busy = false
                     r.onSuccess { onDone() }.onFailure {
-                        problem = if (it is de.chc.rechnung.zeiten.ZeitenTransfer.Mismatch)
-                            "Die Übernahme war nicht vollständig. In Kontor ist nichts verändert – bitte versuchen Sie es noch einmal."
-                        else "Übernahme nicht möglich: ${it.message ?: "unbekannter Fehler"}. In Kontor ist nichts verändert."
+                        problem = if (it is KontorHandback.Mismatch || it is de.chc.rechnung.data.KontorRefused) it.message
+                        else "Zurückgeben nicht möglich: ${it.message ?: "unbekannter Fehler"}. Hier ist nichts gelöscht."
                     }
                 }
-            }) { Text(if (busy) "Wird übernommen …" else "Jetzt übernehmen") }
-        }
-    }
-}
-
-/** Kontor still holds Zeiten data, and this app has its own: no automatic merge yet – both stay as they are. */
-@Composable
-private fun BothNotice(info: ZeitenHandover.Info) {
-    Card(Modifier.statusBarsPadding().padding(12.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("In Kontor liegen noch Zeiten", fontWeight = FontWeight.Bold)
-            Text(
-                "Kontor enthält noch ${info.kontor.projects} Projekte, und hier gibt es schon eigene. Zusammenführen geht noch nicht " +
-                    "automatisch. Beide Stände bleiben erhalten.",
-                style = MaterialTheme.typography.bodyMedium
-            )
+            }) { Text(if (busy) "Wird zurückgegeben …" else "Jetzt an Kontor zurückgeben") }
         }
     }
 }

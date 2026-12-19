@@ -192,10 +192,10 @@ fun PagesScreen(
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                 Text("Seite ${i + 1}", fontWeight = FontWeight.SemiBold)
                                 Row {
-                                    IconButton(onClick = { onUp(i) }, enabled = i > 0) { Icon(Icons.Filled.ArrowUpward, "Nach vorne") }
-                                    IconButton(onClick = { onDown(i) }, enabled = i < pages.lastIndex) { Icon(Icons.Filled.ArrowDownward, "Nach hinten") }
-                                    IconButton(onClick = { onRetake(i) }) { Icon(Icons.Filled.Refresh, "Neu aufnehmen") }
-                                    IconButton(onClick = { onDelete(i) }) { Icon(Icons.Filled.Delete, "Seite entfernen") }
+                                    IconButton(onClick = { onUp(i) }, enabled = i > 0) { Icon(Icons.Filled.ArrowUpward, "Seite ${i + 1} nach vorne") }
+                                    IconButton(onClick = { onDown(i) }, enabled = i < pages.lastIndex) { Icon(Icons.Filled.ArrowDownward, "Seite ${i + 1} nach hinten") }
+                                    IconButton(onClick = { onRetake(i) }) { Icon(Icons.Filled.Refresh, "Seite ${i + 1} neu aufnehmen") }
+                                    IconButton(onClick = { onDelete(i) }) { Icon(Icons.Filled.Delete, "Seite ${i + 1} entfernen") }
                                 }
                             }
                         }

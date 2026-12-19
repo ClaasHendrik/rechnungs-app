@@ -44,6 +44,39 @@ object KontorZeitenContract {
     /** Billable minutes not yet invoiced, over all projects: `{"minutes": n}`. */
     const val ZEITEN_OPEN_MINUTES = "zeiten.openMinutes"
 
+    // ---- M #41 (Claas 19.12.): Zeiten's data lives in Kontor's database -------------------------------------------
+    // The Zeiten app keeps its screens and DAO interfaces; its DAOs call [DAO] and Kontor runs the same call on its own
+    // tables (de.chc.rechnung.zeiten.ZeitenDaoCalls, rows in ZeitenJson). Answer [KEY_JSON] = {"ok": value} or
+    // {"error": German message}. Changes are announced on VerbundChanges.changedUri(kontor, "zeiten").
+    /** One DAO call: arg = {"op": one of the ops below, …args}. */
+    const val DAO = "zeiten.dao"
+    /**
+     * „Daten an Kontor zurückgeben“: arg = {"batchId", "mode": "rows", "projects", "entries"} (the app's own ids) or
+     * {"batchId", "mode": "moved", "tookOverAt"} for data from an earlier take-over. Once per batchId, one transaction.
+     * Answer "rows": {"ok": {"projects": n, "entries": n, "minutes": n}}; "moved": {"ok": Kontor's ZeitenTransfer summary}.
+     */
+    const val HANDBACK = "zeiten.handback"
+
+    const val PROJECTS_ALL = "project.getAll"                    // → [Project]
+    const val PROJECT_BY_ID = "project.getById"                  // id → Project | null
+    const val PROJECT_FOR_OFFER = "project.forOffer"             // offerId → Project | null
+    const val PROJECT_FOR_ORDER = "project.forOrder"             // orderId → Project | null
+    const val PROJECTS_FOR_CUSTOMER = "project.forCustomer"      // customerId → [Project]
+    const val PROJECTS_COUNT_FOR_CUSTOMER = "project.countForCustomer" // customerId → n
+    const val PROJECT_UPSERT = "project.upsert"                  // row → id
+    const val PROJECT_DELETE = "project.delete"                  // id
+    const val ENTRIES_ALL = "entry.getAll"                       // → [TimeEntry]
+    const val ENTRIES_FOR_PROJECT = "entry.forProject"           // projectId → [TimeEntry]
+    const val ENTRY_BY_ID = "entry.getById"                      // id → TimeEntry | null
+    const val ENTRIES_FOR_INVOICE = "entry.forInvoice"           // invoiceId → [TimeEntry]
+    const val ENTRIES_RELEASE_INVOICE = "entry.releaseInvoice"   // invoiceId → n
+    const val RECENT_WORKERS = "entry.recentWorkers"             // → [String]
+    const val ENTRY_UPSERT = "entry.upsert"                      // row → id
+    const val ENTRIES_MARK_BILLED = "entry.markBilled"           // ids, invoiceId → n
+    const val ENTRY_DELETE = "entry.delete"                      // id
+
+    const val NO_KONTOR = "Kontor ist nicht erreichbar. Bitte installieren oder aktualisieren Sie Kontor."
+
     data class Customer(
         val id: Long, val number: String, val name: String, val city: String,
         /** Added 19.12. (optional): shown as „Beim Kunden: …“ on a project without its own site address. */

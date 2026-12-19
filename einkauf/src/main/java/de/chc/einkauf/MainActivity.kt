@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -94,10 +95,12 @@ fun EinkaufRoot(onExit: () -> Unit) {
     val saved: () -> Unit = { reload++; pop() }
     BackHandler { pop() }
 
-    val top = stack.last().split(":")
-    val ids = top.drop(1).map { it.toLong() }
-    when (top[0]) {
-        "home" -> Scaffold(topBar = { TopAppBar(title = { Text("Einkauf & Lager") }) }) { pad ->
+    // M #41.4: on a tablet (wide window) the list stays on the left and the opened page shows on the right.
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840
+    /** Opening from a list: on a tablet it replaces the right side instead of stacking pages. */
+    val open: (String) -> Unit = { p -> stack = if (wide) listOf("home", p) else stack + p }
+    val home: @Composable () -> Unit = {
+        Scaffold(topBar = { TopAppBar(title = { Text("Einkauf & Lager") }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
                 if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!)
                 // Five areas: a row that scrolls sideways on narrow phones.
@@ -108,19 +111,24 @@ fun EinkaufRoot(onExit: () -> Unit) {
                 }
                 Box(Modifier.weight(1f)) {
                     when (tab) {
-                        0 -> SuppliersList(reload, onOpen = { push(page("supplier", it)) }, onNew = { push(page("supplier", 0)) },
-                            onFromCustomer = { push(page("supplierFromCustomer", it)) })
-                        1 -> ArticlesList(reload, onOpen = { push(page("article", it)) }, onNew = { push("newArticle") })
-                        2 -> OrdersList(reload, onOpen = { push(page("order", it)) }, onNew = { push(page("orderEdit", 0)) })
-                        3 -> InvoicesList(reload, onOpen = { push(page("invoice", it)) }, onChanged = { reload++ })
-                        else -> LagerList(reload, onOpen = { push(page("stock", it)) }, onAdd = { push("lagerAdd") }, onReorder = { push("reorder") })
+                        0 -> SuppliersList(reload, onOpen = { open(page("supplier", it)) }, onNew = { open(page("supplier", 0)) },
+                            onFromCustomer = { open(page("supplierFromCustomer", it)) })
+                        1 -> ArticlesList(reload, onOpen = { open(page("article", it)) }, onNew = { open("newArticle") })
+                        2 -> OrdersList(reload, onOpen = { open(page("order", it)) }, onNew = { open(page("orderEdit", 0)) })
+                        3 -> InvoicesList(reload, onOpen = { open(page("invoice", it)) }, onChanged = { reload++ })
+                        else -> LagerList(reload, onOpen = { open(page("stock", it)) }, onAdd = { open("lagerAdd") }, onReorder = { open("reorder") })
                     }
                 }
-                TextButton(onClick = { push("licenses") }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                TextButton(onClick = { open("licenses") }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text("Open-Source-Lizenzen", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
+    }
+    val pageContent: @Composable (String) -> Unit = { pg ->
+    val top = pg.split(":")
+    val ids = top.drop(1).map { it.toLong() }
+    when (top[0]) {
         "supplier" -> SupplierEditorScreen(id = ids[0], fromCustomer = false, onBack = pop, onSaved = saved)
         "supplierFromCustomer" -> SupplierEditorScreen(id = ids[0], fromCustomer = true, onBack = pop, onSaved = saved)
         "article" -> ArticleScreen(id = ids[0], reload = reload, onBack = pop,
@@ -145,7 +153,26 @@ fun EinkaufRoot(onExit: () -> Unit) {
         "licenses" -> LicensesScreen(onBack = pop)
         else -> stack = listOf("home")
     }
+    }
+    val topPage = stack.last()
+    if (!wide) { if (topPage == "home") home() else pageContent(topPage) }
+    else Row(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(0.42f).fillMaxHeight()) { home() }
+        androidx.compose.material3.VerticalDivider()
+        Box(Modifier.weight(0.58f).fillMaxHeight()) {
+            if (topPage == "home") EmptyDetail() else pageContent(topPage)
+        }
+    }
 }
+
+@Composable
+private fun EmptyDetail() {
+    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        Text("Wählen Sie links einen Eintrag – er öffnet sich hier.", style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 
 /** Calm notice: Einkauf works with the data in Kontor. */
 @Composable

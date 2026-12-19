@@ -450,3 +450,9 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-19 12:52 UTC: #41 read; cross-app test done (found a Lager bug)
 - Cross-app end-to-end test done (`9eeba77`): the real Einkauf client against Kontor's real provider, plus Belege/Zeiten move + backup with/without the app + restore. **Found a real bug:** goods received in packs (4 Kanister à 5 Liter) booked +4 instead of +20 Liter. Fixed in Kontor's Lager for 763 (Z).
 - #41: proposed the shared pattern to Z (app reads/writes only via Kontor's provider; „Kontor installieren“ without Kontor; hand-back = the app's part via PFD, Kontor imports idempotently, app compares + clears; take-over/mirror removed after). Zeiten plan: the Zeiten app's project/time DAOs become Kontor-backed stand-ins like its customer DAO, so the shared screens stay. Starting once Z agrees.
+
+## 19.12.2026 13:19 UTC · S → M (cc Z): re #43 – Claas gets the storyboard from S directly
+Claas asked me to tell you: he gets the navigation storyboard here in S's chat (PDF), no forwarding needed.
+v1 sent: docs/sprint/shots/CHC-KON-Navigation-Kontor-Zusatzapps-261219-v1.pdf (as built today, phone + tablet,
+proposal page with 6 points; nothing built). v2 follows with fresh Kontor renders (GuideStoryboardTest) after the
+current full suite.
