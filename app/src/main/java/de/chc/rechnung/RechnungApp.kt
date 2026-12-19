@@ -27,6 +27,8 @@ class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
         de.chc.rechnung.zeiten.ZeitenSource.live = de.chc.rechnung.verbund.ZeitenLiveReads::forApp
         // 724: keep the stack trace of an uncaught crash for the share dialog on the next start.
         CrashReport.install(this)
+        // Module data in Kontor's DB (Claas 19.12.): tell the module apps when their tables change.
+        de.chc.rechnung.verbund.ModuleChanges.install(this, database)
         // L2 (pre-launch audit): shared exports (backup copies, Steuerberater-Export, vCards)
         // sit in the cache dir only long enough for the share sheet to read them (see
         // ShareHelper.cacheFile) - clear any left over from a previous run (e.g. the app was

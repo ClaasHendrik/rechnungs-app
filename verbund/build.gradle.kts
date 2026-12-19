@@ -18,6 +18,8 @@ android {
 }
 
 dependencies {
+    // Change notifications as a Flow (already used by every app; Apache-2.0).
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
     testImplementation("androidx.test:core-ktx:1.6.1")

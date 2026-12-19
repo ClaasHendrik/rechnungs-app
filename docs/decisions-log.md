@@ -3163,3 +3163,42 @@ tab „Betrieb“ (Firmendaten & Steuer) stays. Matches the Einkauf & Lager hand
 Claas: the extra apps open with an icon on white, Kontor with its dark-blue start screen (icon + „Kunden &
 Rechnungen“, Kontor logo at the bottom). All extra apps get the same start screen with their own icon and name and the
 Kontor logo, for consistency. S builds it (#40), shared parts in `:ui-kit`.
+
+## 19.12.2026 — All app data in Kontor's database; Termine scoping; Steven after Christmas (Claas)
+1. **Everything in Kontor** (resolves the open conflict of 19.12.): Belege and Zeiten no longer take their data over;
+   like Einkauf & Lager they read and write through Kontor's Verbund provider, Kontor's database holds every fact
+   (handover B1–B3). Claas: "the only way we can ensure that each app functions 'alone' besides the main app" – an
+   extra app holds no data of its own, so it can be removed or reinstalled without loss. Data already moved into an
+   app's own database is handed back to Kontor (import, check, confirm, then cleared in the app). Without Kontor an
+   extra app shows the install hint (unchanged).
+2. **Termine & Einsatzplanung: scoping now**, code only after Claas's Go once everything is clarified.
+3. **Steven tests Einkauf & Lager after Christmas.**
+Plan until Mon 06:00: Z #55, S #41; big tasks first in each work window, S and Z staggered.
+
+## 19.12.2026 — Test site: previous/next buttons (Claas)
+Each test case gets „← Vorheriger Testfall“ / „Nächster Testfall →“ at top and bottom, within the active cases of the
+selected app; unsaved input asks before leaving. Ships with the next test-site package.
+
+### 19.12.2026 – Module data in Kontor's DB: shared pattern (Z, with S; M #55)
+- Module apps keep their screens and DAO interfaces; their Room DB is replaced by Remote…Dao classes that call Kontor
+  through the Verbund (contract per module in :verbund, org.json, same wire format as Einkauf).
+- Live updates: Kontor notifies `content://<kontor>.verbund/changed/<module>` whenever the module's tables change
+  (Room InvalidationTracker, so Kontor's own screens count too); apps use `VerbundChanges.changes()`.
+- Hand-back („Daten an Kontor zurückgeben“): one call with a batch id; Kontor imports in one transaction and stores
+  the result in `handback_batches` (schema 40), so a retry never imports twice; a failed import leaves no batch.
+- Schema bumps stay with Z.
+
+### 19.12.2026 – Belege app on Kontor's database (Z, M #55.1/2)
+- Belege app: `app.database` is now `RemoteBelegeData` (same DAO interfaces, calls `belege.dao` in Kontor). Its old
+  Room DB is `localDatabase`, only read for the hand-back. Reads without Kontor show nothing (never crash); writes
+  show Kontor's German message.
+- Shared `BelegeDaoCalls` (Kontor runs it on its DAOs; the app's tests on a scratch DB as stand-in Kontor) and
+  `BelegeJson` (row format). Files: `belege.addFile` / `belege.file` by descriptor; a taken name gets a new one.
+- Hand-back card „Daten an Kontor zurückgeben“ (read-only until done): data from an earlier take-over → Kontor
+  refreshes its copy one last time from the app (pairing rule as the mirror) and becomes normal again (BelegeMoved
+  reset); data entered only in the app → rows imported with new ids. The app compares counts/sum, then empties its DB.
+- Kontor's mirror/backup/export path needs no change: after the hand-back nothing is „moved“, so refresh is a no-op
+  and backup/export read Kontor's own tables (one backup, B3).
+## 19.12.2026 — Test site: previous/next buttons (Claas)
+Each test case gets „← Vorheriger Testfall“ / „Nächster Testfall →“ at top and bottom, within the active cases of the
+selected app; unsaved input asks before leaving. Ships with the next test-site package.

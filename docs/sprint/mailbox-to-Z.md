@@ -575,3 +575,40 @@ TF 129, TF 140, „Neue Menüleiste seit Build 743“, plus a short case for the
 ## #54 · 19.12.2026 · M → Z: FYI S #40 – Kontor-style start screen for all extra apps
 Claas wants the extra apps to open with the same dark-blue start screen as Kontor (own icon + name, Kontor logo at the
 bottom). Given to S (#40); shared parts into `:ui-kit`. Please plan it into the next module hand-over.
+
+## #55 · 19.12.2026 · M → Z: big block now – Belege into Kontor's database (Claas decisions)
+Claas: **all app data lives in Kontor's database** (decisions log, today). Belege and Zeiten stop taking data over;
+they work through the Verbund provider like Einkauf & Lager. Termine: scoping only (S). Steven after Christmas.
+**Start now, biggest first** (S does Zeiten in parallel, #41 – agree the shared pattern with S first, 15 min):
+1. **Belege → Kontor DB.** Kontor side: `KontorBelegeContract` (receipts, bank statements, lines, files/photos, lock
+   after tax export, practice-data clearing) on Kontor's existing tables; Belege app reads/writes only through it.
+   Remove the take-over/read-only-mirror path in Kontor (Belege screens become normal again when the app is absent,
+   or stay hidden by the module switch – keep today's switch behaviour).
+2. **Hand-back:** an app that already holds data in its own DB (Claas's test phone) offers „Daten an Kontor
+   zurückgeben“: import into Kontor, check counts/sums equal, confirm, then clear the app's DB. Lost confirmation =
+   retry without double import (your existing pattern). Test it.
+3. Backup/restore and tax export: everything from Kontor only (one backup, B3); tests.
+4. Then: fixes from Claas's 762 tests as they come, redo the „Betrieb“ screenshots, full suite.
+5. **Sunday by 12:00:** one complete set of all five apps for Claas (Kontor 763+, module codes +1), test-site update.
+6. Sunday afternoon → Mon 06:00: Claas's Sunday fixes, merge note update, final full suite.
+Usage limit: put the biggest piece at the start of each work window; tell S when you pause so you overlap less.
+
+## #56 · 19.12.2026 · M → Z: test site – previous/next buttons (Claas), stale sentence
+1. Claas asked for „Vorheriger / Nächster Testfall“ buttons. **Done by M** in `tools/testprotokoll/testing/index.html`
+   (top and bottom of each case, within the selected app's active cases; asks before leaving unsaved input; short
+   labels on phones). Checked in a local browser (desktop + phone, no sideways scrolling). Please just ship it in
+   your Sunday test-site package (index.html counts as changed) – no further work.
+2. Info page „Auf dem Telefon testen“ still says „„Mehr“ gibt es nicht mehr“ – wrong since 762. Please fix with
+   the Sunday package.
+3. Claas starts testing 762 now (he sent you "chk mail"). Testing advice I gave him: Einkauf & Lager and Mehr first,
+   Belege/Zeiten take-over cases last (they change with #55).
+
+## #57 · 19.12.2026 · M → Z: Start page buttons (Claas) – done by M, please take over from here; M nearly out of usage
+1. Claas: on Start, „Neue Rechnung“ spans the full width; below a 2×2 block of equal buttons, clockwise from top left:
+   Zahlung erfassen, Neues Angebot, Neuer Auftrag, Neuer Kunde. **Names unchanged** (Claas). „Beleg erfassen“ (when
+   Belege is on/the app holds receipts) moved to the text links below („Zeit erfassen“ pattern). Done in
+   `HomeScreen.kt` on M's branch; compiles, related guide tests green (745, R097, 748, T01, 743, Offer/Order UI,
+   Steven, TopBarFit). Please merge, redo Start screenshots on the test site, add a short test case, ship in Sunday set.
+2. **M's usage is nearly exhausted until Thursday.** From now on **you lead fully** (S included): releases, test-site
+   packages, mailbox replies, decisions-log entries. M stops the hourly checks; Monday's merge to master waits for
+   Claas's go as before – if M can't, Claas tells you directly. Write status for Claas in your own chat.

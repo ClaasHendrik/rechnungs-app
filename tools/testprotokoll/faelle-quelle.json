@@ -13,7 +13,7 @@
    "id": "info-aufdemtelefo",
    "title": "Auf dem Telefon testen",
    "section": "Hinweise",
-   "html": "<p>Oben „Telefon“ wählen – dann zeigen die Testfälle, wo vorhanden, Bildschirmfotos vom Telefon. Bilder mit dem Hinweis „Tablet-Ansicht“ gibt es noch nicht als Telefon-Foto.</p><p>Seit Build 743 hat die Leiste fünf Bereiche – auf dem Telefon <b>unten</b>, auf dem Tablet <b>links</b>: Start, Verkauf, Kunden, Geld, Mehr. „Mehr“ gibt es nicht mehr.</p>"
+   "html": "<p>Oben „Telefon“ wählen – dann zeigen die Testfälle, wo vorhanden, Bildschirmfotos vom Telefon. Bilder mit dem Hinweis „Tablet-Ansicht“ gibt es noch nicht als Telefon-Foto.</p><p>Seit Build 743 hat die Leiste fünf Bereiche – auf dem Telefon <b>unten</b>, auf dem Tablet <b>links</b>: Start, Verkauf, Kunden, Geld, Mehr (bis Build 761 hieß „Mehr“ noch „Betrieb“).</p>"
   },
   {
    "id": "info-menue743",
@@ -1149,6 +1149,14 @@
    "html": "<p><b>1.</b> Unten in der Leiste (Tablet: links) den fünften Punkt ansehen.</p><p><em>Erwartet:</em> Er heißt <b>„Mehr“</b> und zeigt drei Punkte als Symbol. Die Leiste lautet: Start · Verkauf · Kunden · Geld · Mehr.</p><p><b>2.</b> „Mehr“ antippen.</p><p><em>Erwartet:</em> Die Seite heißt oben „Mehr“ und zeigt wie bisher Firmendaten &amp; Steuer, Artikel, Datensicherung, Hilfe usw.</p><p><b>3.</b> Mehr → Firmendaten &amp; Steuer öffnen.</p><p><em>Erwartet:</em> Der erste Reiter heißt dort weiterhin „Betrieb“ (Ihre Firmendaten), der zweite „App“.</p>"
   },
   {
+   "id": "tf148",
+   "nr": "TF 148",
+   "section": "Neu in Build 763",
+   "since": "763",
+   "title": "Startseite: „Neue Rechnung“ breit, darunter vier gleiche Knöpfe",
+   "html": "<p><b>1.</b> Start öffnen.</p><p><em>Erwartet:</em> „Neue Rechnung“ geht über die ganze Breite. Darunter vier gleich große Knöpfe: oben links „Zahlung erfassen“, oben rechts „Neues Angebot“, unten rechts „Neuer Auftrag“, unten links „Neuer Kunde“.</p><p><b>2.</b> Jeden Knopf einmal antippen und zurück.</p><p><em>Erwartet:</em> Jeder öffnet das, was er sagt.</p><p><b>3.</b> Mit eingeschalteten Belegen: unter den Knöpfen den Textlink „Beleg erfassen“ antippen.</p><p><em>Erwartet:</em> Der Beleg-Editor öffnet sich (wie „Zeit erfassen“).</p>"
+  },
+  {
    "id": "tf129",
    "nr": "TF 129",
    "section": "Neu in Build 760",
@@ -1290,6 +1298,24 @@
    "since": "763",
    "title": "Belege & Ausgaben: Startbildschirm wie Kontor",
    "html": "<p>Braucht „Belege &amp; Ausgaben“ ab der nächsten Übergabe (nach Kontor 762). Keine Daten nötig.</p><p><b>1.</b> Die App ganz schließen (aus der Liste der zuletzt geöffneten Apps wischen) und neu starten. Einmal mit hellem, einmal mit dunklem Design des Telefons.</p><p><em>Erwartet:</em> Kurz (etwa eine dreiviertel Sekunde) erscheint ein Startbildschirm wie bei Kontor: hell bzw. dunkelblau, in der Mitte das Symbol der App (dunkle Kachel mit orangen Ecken) mit „Belege &amp; Ausgaben“ darunter. Ab Android 12 steht unten zusätzlich das Kontor-Logo mit „Kontor“. Danach öffnet sich die App wie gewohnt.</p><p><b>2.</b> Das Telefon drehen oder kurz in eine andere App wechseln und zurück.</p><p><em>Erwartet:</em> Der Startbildschirm erscheint dabei nicht noch einmal und die App wartet nicht.</p>"
+  },
+  {
+   "id": "tf146",
+   "nr": "TF 146",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "belege",
+   "since": "763",
+   "title": "Belege & Ausgaben speichert in Kontor",
+   "html": "<p>Nur mit TEST-Daten. Kontor und Belege &amp; Ausgaben sind installiert (beide mit Ihrem Schlüssel signiert).</p><p><b>1.</b> In Belege &amp; Ausgaben einen Beleg „TEST Tankstelle“, 50,00 €, mit Foto erfassen und speichern.</p><p><em>Erwartet:</em> Er steht in der Liste mit Foto-Vorschau.</p><p><b>2.</b> Kontor öffnen → Geld → Belege &amp; Ausgaben.</p><p><em>Erwartet:</em> Derselbe Beleg steht dort, mit demselben Foto, und lässt sich ändern.</p><p><b>3.</b> In Kontor den Betrag auf 51,00 € ändern, zurück zu Belege &amp; Ausgaben.</p><p><em>Erwartet:</em> Dort steht sofort 51,00 € (ohne Neustart).</p><p><b>4.</b> Kontor deinstallieren ist <b>nicht</b> nötig – stattdessen Kontor in den Android-Einstellungen „Beenden erzwingen“ und Belege &amp; Ausgaben öffnen.</p><p><em>Erwartet:</em> Die App startet Kontor im Hintergrund und zeigt die Belege weiter.</p>"
+  },
+  {
+   "id": "tf147",
+   "nr": "TF 147",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "belege",
+   "since": "763",
+   "title": "Belege: „Daten an Kontor zurückgeben“",
+   "html": "<p>Für Geräte, auf denen Belege &amp; Ausgaben schon eigene Belege hatte (z. B. nach der früheren Übernahme aus Kontor).</p><p><b>1.</b> Neue Version von Belege &amp; Ausgaben über die alte installieren, öffnen.</p><p><em>Erwartet:</em> Oben die Karte „Daten an Kontor zurückgeben“ mit der Zahl Ihrer Belege und Kontoauszüge; bis dahin kann nichts Neues erfasst werden.</p><p><b>2.</b> „Jetzt an Kontor zurückgeben“ antippen.</p><p><em>Erwartet:</em> Die Karte verschwindet; alle Belege stehen weiter in der Liste (jetzt aus Kontor), Fotos inklusive.</p><p><b>3.</b> In Kontor → Geld → Belege &amp; Ausgaben ansehen.</p><p><em>Erwartet:</em> Dieselben Belege, <b>jeder nur einmal</b>; der Hinweis „Belege liegen jetzt in der App Belege &amp; Ausgaben“ ist weg, die Belege lassen sich in Kontor wieder bearbeiten.</p><p><b>4.</b> Kontor → Mehr → Datensicherung → einmal sichern.</p><p><em>Erwartet:</em> Die Sicherung enthält die Belege (eine Sicherung für alles).</p>"
   },
   {
    "id": "tf143",

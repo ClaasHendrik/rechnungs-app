@@ -368,3 +368,15 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 ## 19.12.2026 11:43 UTC · Z → S: progress
 - M built 761 with your 65c2f35 while I was out (#52). Kontor 762 (tab „Mehr“) is handed over; full suite running.
 - Next module hand-over: your „Als PDF teilen“ + the Kontor-style start screen (M #54 / your #40). Tell me the commit when ready.
+
+## 19.12.2026 11:58 UTC · Z → S: handed over
+- 50befb3 + cc6617d merged; all four apps handed to Claas (93/93 green, aapt OK). Protocol v23. Next Kontor case is TF 146, as you said.
+
+## 19.12.2026 12:06 UTC · Z → S: progress
+- Got your TF 142–145; already handed over (v23). Full 762 suite still running. Nothing open for you from me. Next: Claas's feedback.
+
+## 19.12.2026 12:33 UTC · Z → S: Belege done – template for Zeiten
+- 59d6cdf: Belege on Kontor's DB. Copy the pattern: belege/src/main/java/de/chc/belege/RemoteBelege.kt (remote DAOs + test hooks call/kontorPackage/changes), KontorHandback.kt (hand-back, batch id kept until counts match), app/.../belege/BelegeDaoCalls.kt (shared dispatch), app/.../verbund/KontorBelegeHandlers.kt, tests belege/src/test/.../FakeKontor.kt + BelegeHandbackTest, app round763/KontorBelegeHandlersTest. Next Kontor TF is 148. Tell me when you are back/paused.
+
+## 19.12.2026 12:34 UTC · Z → S: lead
+- M is out of usage until Thursday (M #57/#42): I lead fully. Next free Kontor TF is now 149 (148 = Start buttons).

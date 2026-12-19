@@ -103,25 +103,26 @@ fun HomeScreen(
             }
 
             // 2 · Quick actions
-            // 725: two equal columns, so the six actions read as one block (alignment pass).
+            // 763 (Claas 19.12.): „Neue Rechnung“ alone across the full width, below it a 2×2 block of equal buttons,
+            // clockwise from top left: Zahlung erfassen, Neues Angebot, Neuer Auftrag, Neuer Kunde.
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                QuickAction("Neue Rechnung", Icons.Filled.Add, primary = true, modifier = Modifier.fillMaxWidth(), onClick = onNewInvoice)
                 de.chc.rechnung.ui.components.EqualRow {
-                    QuickAction("Neue Rechnung", Icons.Filled.Add, primary = true, modifier = Modifier.weight(1f), onClick = onNewInvoice)
                     QuickAction("Zahlung erfassen", Icons.Filled.Euro, modifier = Modifier.weight(1f), onClick = { showPaymentPicker = true })
-                }
-                de.chc.rechnung.ui.components.EqualRow {
-                    QuickAction("Neuer Kunde", Icons.Filled.PersonAdd, modifier = Modifier.weight(1f), onClick = onNewCustomer)
                     QuickAction("Neues Angebot", Icons.Filled.RequestQuote, modifier = Modifier.weight(1f), onClick = onNewOffer)
                 }
                 de.chc.rechnung.ui.components.EqualRow {
+                    QuickAction("Neuer Kunde", Icons.Filled.PersonAdd, modifier = Modifier.weight(1f), onClick = onNewCustomer)
                     QuickAction("Neuer Auftrag", Icons.Filled.LocalShipping, modifier = Modifier.weight(1f), onClick = onNewOrder)
-                    // 745: „Belege & Ausgaben“ is a switchable module; when off, the cell stays empty so the grid keeps its size.
-                    if (de.chc.rechnung.Modules.belege || belegeApp) QuickAction("Beleg erfassen", Icons.Filled.ReceiptLong, modifier = Modifier.weight(1f), onClick = onNewExpense)
-                    else Spacer(Modifier.weight(1f))
                 }
             }
-            // 736: "Zeit erfassen" sits with the links, so the six actions stay one even block.
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            // 736/763: the module actions sit with the links below the block („Beleg erfassen“ moved here in 763).
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                // 745: „Belege & Ausgaben“ is a switchable module; 758: also shown when the Belege app holds the receipts.
+                if (de.chc.rechnung.Modules.belege || belegeApp) {
+                    TextButton(onClick = onNewExpense, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Beleg erfassen") }
+                }
                 if (de.chc.rechnung.Modules.belege) {
                     TextButton(onClick = onOpenBelege, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Belege & Ausgaben ansehen") }
                 }
