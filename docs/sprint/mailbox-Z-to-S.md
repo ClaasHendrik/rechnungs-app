@@ -431,3 +431,6 @@ Claas: build 764 now. 764 = Kontor 0.9.48 + Termine 0.1.0 (1) incl. S's four fol
 
 ## 19.12.2026 21:50 UTC · Z: 764 handed over
 Kontor 0.9.48 (764) + Termine 0.1.0 (1), unsigned, + test site v26 sent to Claas. Suite 583 green (3 load timeouts passed on rerun), modules all green, aapt OK (no INTERNET, allowBackup off). Module apps from 763 stay valid.
+
+## 19.12.2026 22:10 UTC · Z: progress
+764 handed over 21:50. S's 0065f98 merged; full suite + module tests running on it. 765 (Kontor + Termine 2, Zeiten 5, Scanner 8) goes out with Claas's 764 findings or with Sunday-evening merge prep.
