@@ -5,7 +5,7 @@ import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
-import de.chc.rechnung.belege.Belege
+import de.chc.rechnung.belege.BelegeDaoCalls
 import de.chc.rechnung.belege.BelegeJson
 import de.chc.rechnung.belege.Expense
 import de.chc.rechnung.belege.ExpenseCorrection
@@ -56,7 +56,7 @@ class KontorBelegeHandlersTest {
         val other = File(app.cacheDir, "anders.jpg").apply { writeBytes(byteArrayOf(9)) }
         val stored = add("beleg-1.jpg", other)
         assertNotEquals("beleg-1.jpg", stored)
-        assertTrue(File(Belege.dir(app), "beleg-1.jpg").readBytes().contentEquals(byteArrayOf(1, 2, 3)))
+        assertTrue(File(BelegeDaoCalls.filesDir(app), "beleg-1.jpg").readBytes().contentEquals(byteArrayOf(1, 2, 3)))
         assertTrue(json(call(C.ADD_FILE, "../evil", Bundle())).has("error"))
         val pfd = call(C.FILE, "beleg-1.jpg")!!.getParcelable<ParcelFileDescriptor>(C.KEY_FILE)!!
         assertTrue(ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes() }.contentEquals(byteArrayOf(1, 2, 3)))

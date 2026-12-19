@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
-import de.chc.rechnung.belege.Belege
 import de.chc.rechnung.belege.BelegeJson as J
 import de.chc.verbund.KontorBelegeContract as C
 import kotlinx.coroutines.runBlocking
@@ -43,7 +42,7 @@ object KontorBelegeHandlers {
                 }
                 C.FILE -> {
                     val name = safeName(arg) ?: return@runBlocking error("Der Dateiname fehlt.")
-                    val f = File(Belege.dir(app), name)
+                    val f = File(de.chc.rechnung.belege.BelegeDaoCalls.filesDir(app), name)
                     if (!f.isFile) return@runBlocking error("Die Datei „$name“ gibt es in Kontor nicht.")
                     Bundle().apply { putParcelable(C.KEY_FILE, ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)) }
                 }
@@ -57,7 +56,7 @@ object KontorBelegeHandlers {
 
     /** Same name and same bytes → nothing to do; name taken by other bytes → a new name. Returns the stored name. */
     internal fun store(app: RechnungApp, name: String, bytes: ByteArray): String {
-        val dir = Belege.dir(app)
+        val dir = de.chc.rechnung.belege.BelegeDaoCalls.filesDir(app)
         var target = File(dir, name)
         if (target.isFile && target.readBytes().contentEquals(bytes)) return target.name
         var n = 1

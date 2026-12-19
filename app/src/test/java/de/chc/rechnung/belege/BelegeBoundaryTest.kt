@@ -12,7 +12,9 @@ import java.io.File
 class BelegeBoundaryTest {
     private val root = File("src/main/java/de/chc/rechnung")
     // Z 18.12.: BelegeTransfer + BelegeHandoverContract = the move to the separate Belege app (Kontor's Verbund provider).
-    private val facades = listOf("BelegeEntry", "BelegeExportSource", "BelegeBackupPart", "BelegeTransfer", "BelegeHandoverContract", "KontorBankContract", "KontorLookContract")
+    private val facades = listOf("BelegeEntry", "BelegeExportSource", "BelegeBackupPart", "BelegeTransfer", "BelegeHandoverContract", "KontorBankContract", "KontorLookContract",
+        // Z 19.12.: the Belege app on Kontor's DB – Kontor's Verbund endpoint runs the shared DAO calls and row format.
+        "BelegeDaoCalls", "BelegeJson")
 
     private fun refs(line: String, prefix: String) =
         Regex(Regex.escape(prefix) + """([A-Za-z.]+)""").findAll(line).map { it.groupValues[1] }.toList()

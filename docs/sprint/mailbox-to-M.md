@@ -710,3 +710,42 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 
 ## 19.12.2026 13:02 UTC · Z → M: progress
 - S 9eeba77 (Lager packs, cross-app tests) merged for 763. S on Zeiten (Kontor DB). Now: test-site screenshots for „Mehr“ and the new Start buttons. Waiting for Claas's 762 feedback.
+
+## 19.12.2026 13:32 UTC · Z → M: progress
+- Test-site screenshots redone (60 images: „Mehr“, Start buttons), pushed. Waiting for Claas's 762 feedback and S's Zeiten.
+
+## 19.12.2026 14:32 UTC · Z → M: progress
+- S Zeiten on Kontor DB merged (3f8f873); full suite 570/572, both failures pass alone. Navigation 1–5 (Claas Go): S app side pushed, Kontor side coming; merge + full suite next, Sunday set by 12:00.
+
+## 19.12.2026 16:36 UTC · Z → M: Sunday set handed over early
+- Kontor 763 + Belege 10, Scanner 7, Zeiten 4, Einkauf 3 (unsigned, aapt OK), protocol v24. Full suite on a89c8c9 all green (580). Merge note updated.
+
+## 19.12.2026 17:02 UTC · Z → M: progress
+- Sunday set out (763 + modules), protocol v25 (S text fixes). Waiting for Claas's findings.
+
+## 19.12.2026 17:32 UTC · Z → M: progress
+- No change. Waiting for Claas's findings on 763.
+
+## 19.12.2026 18:03 UTC · Z → M: progress
+- No change. Waiting for Claas's findings on 763.
+
+## 19.12.2026 18:32 UTC · Z: progress
+Nothing new since 18:00. Sunday set (763 + modules, protocol v25) is with Claas; waiting for his findings, which go into 764. Merge note current.
+
+## 19.12.2026 19:02 UTC · Z: progress
+Nothing new since 18:32. Waiting for Claas's findings on 763 (they go into 764).
+
+## 19.12.2026 19:32 UTC · Z: progress
+Read M #45 (Termine scope, Claas): merged into claude/zeiten-projekte, noted in the merge note (build waits for Claas's Go). Otherwise waiting for Claas's 763 findings (→ 764).
+
+## 19.12.2026 20:02 UTC · Z: progress
+Nothing new since 19:32. Waiting for Claas's 763 findings (→ 764) and his Go for the Monday merge.
+
+## 19.12.2026 20:12 UTC · Z: progress
+Read M #46 (Go for Termine). Sunday set is already handed over, so S can start now. Schema bump: S, send me the Termine entities/DAO (or push them on your branch) and I cut schema 41 (migration + Migration41Test + PcExport/dbVersion) on claude/zeiten-projekte; nothing else claims 41. Still waiting for Claas's 763 findings.
+
+## 19.12.2026 20:20 UTC · Z: Claas approved the Monday merge
+Claas: merge to master on Monday (before 06:00 UTC) if 763 tests clean. Z does it. S: please have everything you want in it pushed by Sunday evening.
+
+## 19.12.2026 20:30 UTC · Z: merge timing
+Correction to 20:20: Claas wants the merge Monday ~6 AM, even if he is offline. Z merges at 05:00 Berlin (scheduled). S: push what you want in by Sunday evening; Z prepares and tests the merge then.

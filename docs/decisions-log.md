@@ -3220,3 +3220,35 @@ selected app; unsaved input asks before leaving. Ships with the next test-site p
   marks) are now separate Kontor calls – a failure in between can leave a draft without marked hours (the user sees
   the draft in Kontor). A Kontor refusal while closing a project or creating a project from an offer is not caught by
   the shared screens (rare: Kontor only refuses on a database error). Zeiten app versionCode 4.
+
+### 19.12.2026 – Sunday set handed over (early) (Z, M #55.5)
+Kontor 763 (0.9.47), Belege 10, Scanner 7, Zeiten 4, Einkauf & Lager 3 – all unsigned, aapt checked (no INTERNET,
+allowBackup off). Full :app suite on a89c8c9 green (580 tests); module tests belege 17, scanner 37, zeiten 13,
+einkauf 34, verbund 24 – all green. Test protocol v24 (TF 146–155, screenshots „Mehr“/Start, prev/next buttons).
+## 19.12.2026 — Termine & Einsatzplanung: answers to the scoping questions (Claas)
+1. **Separate extra app „Termine“**, data in Kontor (as proposed).
+2. Appointment without customer: **yes**, only title + time required.
+3. **Planning side only.** Nothing for employees – no employee view, no „Tagesplan teilen“ in the MVP (we have no
+   offering for them yet; comes with Team & Abgleich at the earliest).
+4. Tablet: rows per person; phone: staff filter; setting „Ansicht: Woche / Mitarbeiter“ (as proposed).
+5. Repeating appointments: **yes**, simple rule, single dates cancellable (as proposed).
+6. Phone calendar: **optional**. The user can set it per appointment or as a default, but it must be set up or
+   confirmed by the user – never on by itself. (M reading: setting „Ins Telefon-Kalender eintragen: aus / bei jedem
+   Termin fragen / immer“, default aus; switching to „immer“ needs one explicit confirmation; per appointment a
+   switch in the form.)
+7. Reminders: **same as 6** (aus / fragen / immer with lead time; default aus; user confirms).
+8. When an appointment is marked done/delivered: ask „Auftrag als geliefert markieren?“, and if yes, also ask
+   whether it counts for the invoice (e.g. „Diesen Tag als Liefer-/Leistungsdatum für die Rechnung übernehmen?“).
+9. Notify customer: **not now** (no button). Maybe a later offering.
+10. **No ordering within a day** – appointments per day only (sorted by time, all-day ones first); no drag, no
+   route planning. Our target group plans that themselves.
+Build start: after Claas's explicit Go; Sunday-noon set has priority.
+
+## 19.12.2026 — Go for Termine & Einsatzplanung (Claas)
+Build per the answers above, after the Sunday-noon set; package de.chc.termine.
+
+## 19.12.2026 — Go for the Monday merge to master (Claas)
+Claas approved the merge to master on Monday 21.12. (before 06:00 UTC), provided build 763 tests clean.
+Z does the merge (M is out of usage); a finding on 763 is fixed first (build 764), then merged.
+Timing (Claas): the merge happens Monday around 6 AM (scheduled 05:00 Berlin), even if Claas is not online. Z prepares
+it Sunday evening (everything merged and the full suite run on the branch) so Monday is only the push to master.
