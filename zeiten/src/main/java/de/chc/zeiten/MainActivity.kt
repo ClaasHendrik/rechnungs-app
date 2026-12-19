@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -142,6 +144,10 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
                     onOpenOpenHours = { push("open") },
                 )
             }
+            // Licence list: a quiet link below the shared home screen (that screen comes from Kontor's code).
+            androidx.compose.material3.TextButton(onClick = { push("licenses") }, modifier = Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally)) {
+                androidx.compose.material3.Text("Open-Source-Lizenzen", style = MaterialTheme.typography.labelMedium)
+            }
         }
         "project" -> ProjectScreen(
             id = ids[0], onBack = pop, onEdit = { push(page("projectEdit", ids[0])) },
@@ -155,6 +161,7 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
         )
         "entry" -> TimeEntryEditorScreen(id = ids[0], projectId = ids[1], onDone = pop, onNewProject = { push(page("projectEdit", 0)) })
         "open" -> OpenHoursScreen(onBack = pop, onOpenProject = { push(page("project", it)) }, onOpenInvoice = { openRecord(C.KIND_INVOICE, it) })
+        "licenses" -> LicensesScreen(onBack = pop)
         else -> stack = listOf("home")
     }
 }
@@ -242,6 +249,28 @@ private fun BothNotice(info: ZeitenHandover.Info) {
                     "automatisch. Beide Stände bleiben erhalten.",
                 style = MaterialTheme.typography.bodyMedium
             )
+        }
+    }
+}
+
+/** The licences of everything the Zeiten app ships (assets/licenses/NOTICE.txt). */
+@androidx.compose.runtime.Composable
+private fun LicensesScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val text = remember { runCatching { context.assets.open("licenses/NOTICE.txt").bufferedReader().use { it.readText() } }.getOrDefault("") }
+    androidx.compose.material3.Scaffold(topBar = {
+        de.chc.rechnung.ui.components.TopAppBar(
+            title = { androidx.compose.material3.Text("Open-Source-Lizenzen") },
+            navigationIcon = {
+                androidx.compose.material3.IconButton(onClick = onBack) {
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, "Zurück")
+                }
+            },
+        )
+    }) { pad ->
+        androidx.compose.foundation.text.selection.SelectionContainer {
+            androidx.compose.material3.Text(text, style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(pad).fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp))
         }
     }
 }

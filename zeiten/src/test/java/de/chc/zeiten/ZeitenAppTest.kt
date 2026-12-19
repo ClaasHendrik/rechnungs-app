@@ -176,4 +176,13 @@ class ZeitenAppTest {
         // Font not sent: the default.
         assertEquals(KontorLook.CHOICES[keys[2]], choice(keys[2]))
     }
+
+    /** The Zeiten app ships fonts and libraries: its licence list names them (licence rule). */
+    @Test fun licenceListNamesFontsAndLibraries() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val t = ctx.assets.open("licenses/NOTICE.txt").bufferedReader().use { it.readText() }
+        listOf("SIL OPEN FONT LICENSE", "Apache License", "DM Sans", "Atkinson Hyperlegible", "Titan One", "Room").forEach {
+            org.junit.Assert.assertTrue(it, t.contains(it, ignoreCase = true))
+        }
+    }
 }
