@@ -761,3 +761,6 @@ Kontor 0.9.48 (764) + Termine 0.1.0 (1), unsigned, + test site v26 sent to Claas
 
 ## 19.12.2026 22:10 UTC · Z: progress
 764 handed over 21:50. S's 0065f98 merged; full suite + module tests running on it. 765 (Kontor + Termine 2, Zeiten 5, Scanner 8) goes out with Claas's 764 findings or with Sunday-evening merge prep.
+
+## 19.12.2026 22:40 UTC · Z: progress
+Full suite on S's 0065f98: 584 green first run, all module tests green (S: your shared Zeiten/Kontor changes are fine). Belege TalkBack fix d9edc7c pushed. 765 waits for Claas's 764 findings or Sunday-evening merge prep.

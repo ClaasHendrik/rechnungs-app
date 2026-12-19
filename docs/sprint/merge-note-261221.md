@@ -1,6 +1,6 @@
 # Merge note for Monday 21.12.2026 – and hand-over to M from Thursday (Z → M / Claas)
 
-**Kept current with every push (M #58).** Last update: 19.12.2026, 21:50 UTC – Z.
+**Kept current with every push (M #58).** Last update: 19.12.2026, 22:40 UTC – Z.
 
 S and Z are gone after **Mon 21.12. 06:00**. From **Thursday** M works through Claas's test results alone (M #59/#47).
 This note is meant to let M continue without asking anyone. **S's detailed parts** (Scanner, Zeiten, Einkauf app,
@@ -113,6 +113,8 @@ other.
   - Why: under load a different UI test times out in each run and passes alone.
   - Last run (764, 97aa62c): 583 green after 3 reruns; modules belege 17, scanner 37, zeiten 13, einkauf 34,
     verbund 30, termine 24 – all green.
+  - Run on ced83ad (S's 765 pieces, 0065f98): 584 green first time; modules belege 17, scanner 37, zeiten 14,
+    einkauf 34, verbund 31, termine 25 – all green. Since then only d9edc7c (Belege TalkBack, Belege tests green).
   - `:app:packageGeneralRelease` sometimes fails without a message; running it again works.
   - Takes about 45 min.
 - Module tests: `./gradlew :belege:testDebugUnitTest :scanner:testDebugUnitTest :zeiten:testDebugUnitTest
