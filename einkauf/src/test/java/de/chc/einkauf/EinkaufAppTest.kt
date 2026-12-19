@@ -144,8 +144,14 @@ class EinkaufAppTest {
         rule.onNodeWithText("Kontor hat gerade nicht geantwortet", substring = true).assertExists()
     }
 
+    @Test fun appIsCalledEinkaufUndLager() {
+        assertEquals("Einkauf & Lager", app.getString(R.string.app_name))
+        start()
+        rule.onNodeWithText("Einkauf & Lager").assertExists()
+    }
+
     @Test fun licenceListNamesFontsAndLibraries() {
         val t = app.assets.open("licenses/NOTICE.txt").bufferedReader().use { it.readText() }
-        listOf("SIL OPEN FONT LICENSE", "Apache License", "DM Sans", "Titan One", "Einkauf verwendet").forEach { assertTrue(it, t.contains(it, ignoreCase = true)) }
+        listOf("SIL OPEN FONT LICENSE", "Apache License", "DM Sans", "Titan One", "Einkauf & Lager verwendet").forEach { assertTrue(it, t.contains(it, ignoreCase = true)) }
     }
 }

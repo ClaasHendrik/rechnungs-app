@@ -1,4 +1,4 @@
-// Einkauf – separate app of the Kontor family (M #35/#47, stage 1 = handover parts C + E; Lager not built).
+// Einkauf & Lager (Claas 19.12.: name now; Lager is stage 2) – separate app of the Kontor family (M #35/#47, stage 1 = handover parts C + E; Lager not built).
 // Its data lives in Kontor's database: every read and write goes through the Verbund contract (KontorEinkaufContract,
 // Kontor side by Z). No own database, no INTERNET permission.
 plugins {
@@ -37,7 +37,7 @@ android {
                 applicationIdSuffix = ".unterwegs"
                 versionNameSuffix = "-unterwegs"
                 signingConfig = signingConfigs.getByName("debug")
-                resValue("string", "app_name", "Einkauf (Test)")
+                resValue("string", "app_name", "Einkauf & Lager (Test)")
             }
         }
     }

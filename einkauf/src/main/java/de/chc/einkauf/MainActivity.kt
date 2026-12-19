@@ -84,7 +84,7 @@ fun EinkaufRoot(onExit: () -> Unit) {
     val top = stack.last().split(":")
     val ids = top.drop(1).map { it.toLong() }
     when (top[0]) {
-        "home" -> Scaffold(topBar = { TopAppBar(title = { Text("Einkauf") }) }) { pad ->
+        "home" -> Scaffold(topBar = { TopAppBar(title = { Text("Einkauf & Lager") }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
                 if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!)
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -123,7 +123,7 @@ private fun KontorNotice(state: KontorState) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 when (state) {
-                    KontorState.MISSING -> "Einkauf arbeitet mit Ihren Kunden, Lieferanten und Artikeln in Kontor. Bitte installieren Sie Kontor, dann ist alles da."
+                    KontorState.MISSING -> "Einkauf & Lager arbeitet mit Ihren Kunden, Lieferanten und Artikeln in Kontor. Bitte installieren Sie Kontor, dann ist alles da."
                     else -> "Kontor ist installiert, gehört aber nicht zu dieser App (andere Ausgabe, z. B. eine Testversion). Bitte installieren Sie beide aus derselben Quelle."
                 },
                 style = MaterialTheme.typography.bodyMedium,
