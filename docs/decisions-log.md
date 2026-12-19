@@ -3246,3 +3246,7 @@ Build start: after Claas's explicit Go; Sunday-noon set has priority.
 
 ## 19.12.2026 — Go for Termine & Einsatzplanung (Claas)
 Build per the answers above, after the Sunday-noon set; package de.chc.termine.
+
+## 19.12.2026 — Go for the Monday merge to master (Claas)
+Claas approved the merge to master on Monday 21.12. (before 06:00 UTC), provided build 763 tests clean.
+Z does the merge (M is out of usage); a finding on 763 is fixed first (build 764), then merged.

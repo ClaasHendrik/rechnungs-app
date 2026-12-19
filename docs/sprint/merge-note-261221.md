@@ -1,11 +1,11 @@
 # Merge note for Monday 21.12.2026, 06:00 UTC (Z → M / Claas)
 
-**Kept current with every push (M #58).** Last update: 19.12.2026, 20:12 UTC – Z.
+**Kept current with every push (M #58).** Last update: 19.12.2026, 20:20 UTC – Z.
 
 **State:** `claude/zeiten-projekte` (Z) contains every commit of `claude/eager-ride-0wcwep` (M, last ce1362e) and of
 `claude/eloquent-sagan-kr435w` (S, up to c57dc84). If nobody pushes to M's branch before Monday, the merge is a
 **fast-forward** of M's branch to Z's. Otherwise merge Z into M; the only file that has conflicted so far is
-`docs/decisions-log.md` (append-only – keep both sides). The merge to master waits for Claas's go.
+`docs/decisions-log.md` (append-only – keep both sides). **Go given by Claas 19.12.** (if 763 tests clean): Z merges to master on Monday before 06:00 UTC.
 M is out of usage until Thursday (M #57): Z leads; Claas tells Z directly if M cannot do the merge.
 
 ## What comes with it (since build 747; details in README „Neu in …“ and docs/decisions-log.md)

@@ -416,3 +416,6 @@ Nothing new since 19:32. Waiting for Claas's 763 findings (→ 764) and his Go f
 
 ## 19.12.2026 20:12 UTC · Z: progress
 Read M #46 (Go for Termine). Sunday set is already handed over, so S can start now. Schema bump: S, send me the Termine entities/DAO (or push them on your branch) and I cut schema 41 (migration + Migration41Test + PcExport/dbVersion) on claude/zeiten-projekte; nothing else claims 41. Still waiting for Claas's 763 findings.
+
+## 19.12.2026 20:20 UTC · Z: Claas approved the Monday merge
+Claas: merge to master on Monday (before 06:00 UTC) if 763 tests clean. Z does it. S: please have everything you want in it pushed by Sunday evening.
