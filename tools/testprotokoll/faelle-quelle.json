@@ -13,7 +13,7 @@
    "id": "info-aufdemtelefo",
    "title": "Auf dem Telefon testen",
    "section": "Hinweise",
-   "html": "<p>Oben „Telefon“ wählen – dann zeigen die Testfälle, wo vorhanden, Bildschirmfotos vom Telefon. Bilder mit dem Hinweis „Tablet-Ansicht“ gibt es noch nicht als Telefon-Foto.</p><p>Seit Build 743 hat die Leiste fünf Bereiche – auf dem Telefon <b>unten</b>, auf dem Tablet <b>links</b>: Start, Verkauf, Kunden, Geld, Mehr. „Mehr“ gibt es nicht mehr.</p>"
+   "html": "<p>Oben „Telefon“ wählen – dann zeigen die Testfälle, wo vorhanden, Bildschirmfotos vom Telefon. Bilder mit dem Hinweis „Tablet-Ansicht“ gibt es noch nicht als Telefon-Foto.</p><p>Seit Build 743 hat die Leiste fünf Bereiche – auf dem Telefon <b>unten</b>, auf dem Tablet <b>links</b>: Start, Verkauf, Kunden, Geld, Mehr (bis Build 761 hieß „Mehr“ noch „Betrieb“).</p>"
   },
   {
    "id": "info-menue743",
