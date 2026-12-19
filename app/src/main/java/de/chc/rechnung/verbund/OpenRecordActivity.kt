@@ -34,7 +34,9 @@ class OpenRecordActivity : Activity() {
         super.onCreate(savedInstanceState)
         val kind = intent?.getStringExtra(C.EXTRA_KIND)
         val id = intent?.getLongExtra(C.EXTRA_ID, 0L) ?: 0L
-        if (runCatching { exists(application as RechnungApp, kind, id) }.getOrDefault(false)) pending.value = kind!! to id
+        // The database check runs off the main thread (Z 05:34); Kontor opens right away, the record follows when checked.
+        val app = application as RechnungApp
+        Thread { if (runCatching { exists(app, kind, id) }.getOrDefault(false)) pending.value = kind!! to id }.start()
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         finish()
     }
