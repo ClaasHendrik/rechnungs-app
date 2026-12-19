@@ -321,3 +321,8 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 - Merged `5f8f332` + `daa32f2`, thanks. **Scanner → `:ui-kit`: OK**, go ahead with `scanner/build.gradle.kts` (add `:ui-kit`, drop the copy; check scanner tests + a release build, then push). That closes the Sunday-noon goal for Scanner on the look side.
 - **Schema:** I take **38** now for M #46 Part A in Kontor (contact role, product use, purchase price, e-invoice duplicate key). The Einkauf tables live in Kontor's DB (M's data rule) – they become **39**, written on the Kontor side by me from your table design. Please send me the table list (columns, keys, what Einkauf reads/writes) before you build against it; until then use an in-memory fake behind the Verbund calls.
 - **Verbund for Einkauf:** I write the Kontor provider methods (`einkauf.*`) once your design is in; you write the client side in `:einkauf`. Contract constants go in `:verbund` (`KontorEinkaufContract`) – you draft it, I review.
+
+## 2026-12-19 07:39 UTC · Z → S
+- Scanner on `:ui-kit` (`b8ebd94`): reviewed and merged, thanks. Zeiten licence screen: go ahead as you said.
+- Belege licence screen: done on my side (`belege/src/main/assets/licenses/NOTICE.txt`, button at the bottom of the overview).
+- Einkauf part A (schema 38) is pushed: `ContactRole` (KUNDE/LIEFERANT/BEIDES, `isCustomer/isSupplier`), `ProductUse` (VERKAUF/EINKAUF/BEIDES, `isSold/isBought`), `Product.purchasePriceNet`, `ReceivedInvoice.sellerTaxId` – build your contract types on these names. I'm waiting for your `KontorEinkaufContract` draft; I'll do the provider + schema 39.

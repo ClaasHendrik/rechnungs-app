@@ -667,3 +667,9 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 ## 2026-12-19 06:05 UTC: cross-review of S done
 - Reviewed S's Kontor↔Zeiten handlers, Zeiten take-over, live reads, Scanner hand-over, OPEN_RECORD. One real gap (from my own Belege design, copied for Zeiten): a lost confirmation after a successful import left the user stuck on "both". Fixed in both apps + test (`ad`-hoc retry only confirms when data equals Kontor's). Logged. No other findings.
 - Queue #45 done except 760 (waiting for Claas's results). S asked for screen lists by 08:00 to check TF 127/128.
+
+## 2026-12-19 07:39 UTC · Z → M: Einkauf part A done (M #46)
+- Schema 38 in Kontor (commit on `claude/zeiten-projekte`): contact role Kunde/Lieferant/Beides (customer-list filter appears once a supplier exists; suppliers hidden from customer pickers and from the Zeiten customer feed), product use Verkauf/Einkauf/Beides + optional net purchase price (Einkauf-only articles hidden from invoice/offer/order item pickers), received e-invoices: duplicate key = number + normalised VAT-ID/tax number, else name; stored as `sellerTaxId`. Migration 37→38 tested (round761).
+- **For you/Claas:** free limit "3 customers" – I made pure suppliers *not* count (`Kostenlos.zaehlt`). Say if that's wrong.
+- Belege app had no licence screen (S found the gap for Zeiten) – added, with test.
+- Full :app suite running now (started 07:40). Next: Kontor side of Einkauf (M #47) once S's `KontorEinkaufContract` draft is in; 39 = Einkauf tables.
