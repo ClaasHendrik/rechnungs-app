@@ -26,6 +26,18 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
         C.Order(42, "B-2026-002", 12, "2026-12-12", null, "GELIEFERT", "", listOf(
             C.OrderLine(52, 0, 32, "TEST Kettenöl", "2", "Kanister", "18.90", "STANDARD", "2"))),
     )
+    val invoices = mutableListOf(
+        // Builders' merchant invoice: chainsaw oil (goods, known source) and coffee (running costs).
+        C.ReceivedInvoice(61, "TEST Ölhandel", "", "TEST-R-9", "2026-12-14", null, "52.55", supplierId = 12,
+            lines = listOf(C.InvoiceLine(0, "TEST Kettenöl 5 l Kanister", "2", "Kanister", "37.80", "19"), C.InvoiceLine(1, "TEST Kaffee 1 kg", "1", "Packung", "11.20", "7"))),
+        // Sawmill invoice for order B-2026-001 (assigned), one line.
+        C.ReceivedInvoice(62, "TEST Sägewerk", "DE000000000", "TEST-R-77", "2026-12-16", null, "802.50", purchaseOrderId = 41, supplierId = 11,
+            lines = listOf(C.InvoiceLine(0, "RH-01 Rundholz Buche", "12", "Festmeter", "750.00", "7")),
+            splits = listOf(C.Split(0, "WARE", 41, true))),
+        // Unknown sender: stays with the Belege, never asked.
+        C.ReceivedInvoice(63, "TEST Telefonanbieter", "", "TEST-T-1", "2026-12-01", null, "39.99", supplierId = null,
+            lines = listOf(C.InvoiceLine(0, "TEST Mobilfunk Dezember", "1", "", "33.61", "19"))),
+    )
     private var nextId = 100L
     val calls = mutableListOf<String>()
 
@@ -100,4 +112,20 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
         orders[i] = o.copy(status = status(o))
         return C.Answer(orders[i])
     }
+
+    override suspend fun receivedInvoices() = if (answering) invoices.toList() else null
+    override suspend fun assignInvoice(a: C.Assignment): C.Answer<C.ReceivedInvoice> {
+        calls += "assignInvoice"
+        val i = invoices.indexOfFirst { it.id == a.invoiceId }
+        invoices[i] = invoices[i].copy(purchaseOrderId = a.orderId)
+        return C.Answer(invoices[i])
+    }
+    override suspend fun saveSplits(s: C.Splits): C.Answer<C.ReceivedInvoice> {
+        calls += "saveSplits"
+        val i = invoices.indexOfFirst { it.id == s.invoiceId }
+        invoices[i] = invoices[i].copy(splits = s.splits.sortedBy { it.lineIndex })
+        return C.Answer(invoices[i])
+    }
+    var fileAnswer: C.Answer<C.ReceivedInvoice> = C.Answer(null, "Diese Rechnung ist schon gespeichert.")
+    override suspend fun addReceivedFile(uri: android.net.Uri): C.Answer<C.ReceivedInvoice> { calls += "addReceivedFile"; return fileAnswer }
 }

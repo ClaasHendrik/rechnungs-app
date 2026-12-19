@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import de.chc.einkauf.ui.ArticleScreen
 import de.chc.einkauf.ui.ArticlesList
+import de.chc.einkauf.ui.InvoiceScreen
+import de.chc.einkauf.ui.InvoicesList
 import de.chc.einkauf.ui.NewArticleScreen
 import de.chc.einkauf.ui.OrderEditorScreen
 import de.chc.einkauf.ui.OrderScreen
@@ -90,8 +93,9 @@ fun EinkaufRoot(onExit: () -> Unit) {
         "home" -> Scaffold(topBar = { TopAppBar(title = { Text("Einkauf & Lager") }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
                 if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!)
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Lieferanten", "Artikel", "Bestellungen").forEachIndexed { i, label ->
+                // Four areas: a row that scrolls sideways on narrow phones.
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("Lieferanten", "Artikel", "Bestellungen", "Rechnungen").forEachIndexed { i, label ->
                         FilterChip(selected = tab == i, onClick = { tab = i }, label = { Text(label) })
                     }
                 }
@@ -100,7 +104,8 @@ fun EinkaufRoot(onExit: () -> Unit) {
                         0 -> SuppliersList(reload, onOpen = { push(page("supplier", it)) }, onNew = { push(page("supplier", 0)) },
                             onFromCustomer = { push(page("supplierFromCustomer", it)) })
                         1 -> ArticlesList(reload, onOpen = { push(page("article", it)) }, onNew = { push("newArticle") })
-                        else -> OrdersList(reload, onOpen = { push(page("order", it)) }, onNew = { push(page("orderEdit", 0)) })
+                        2 -> OrdersList(reload, onOpen = { push(page("order", it)) }, onNew = { push(page("orderEdit", 0)) })
+                        else -> InvoicesList(reload, onOpen = { push(page("invoice", it)) }, onChanged = { reload++ })
                     }
                 }
                 TextButton(onClick = { push("licenses") }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
@@ -120,6 +125,7 @@ fun EinkaufRoot(onExit: () -> Unit) {
             // A new order opens on its own page; a changed one goes back to it.
             stack = stack.dropLast(1).let { st -> if (ids[0] == 0L) st + page("order", saved) else st }
         })
+        "invoice" -> InvoiceScreen(id = ids[0], onBack = pop, onSaved = saved)
         "licenses" -> LicensesScreen(onBack = pop)
         else -> stack = listOf("home")
     }

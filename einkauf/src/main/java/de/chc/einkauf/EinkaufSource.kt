@@ -24,6 +24,11 @@ interface EinkaufSource {
     suspend fun saveOrder(o: C.Order): C.Answer<C.Order>
     suspend fun setOrderStatus(c: C.StatusChange): C.Answer<C.Order>
     suspend fun receive(r: C.Receipt): C.Answer<C.Order>
+    suspend fun receivedInvoices(): List<C.ReceivedInvoice>?
+    suspend fun assignInvoice(a: C.Assignment): C.Answer<C.ReceivedInvoice>
+    suspend fun saveSplits(s: C.Splits): C.Answer<C.ReceivedInvoice>
+    /** A file opened in this app goes to Kontor's inbox (duplicate check there); never stored here. */
+    suspend fun addReceivedFile(uri: android.net.Uri): C.Answer<C.ReceivedInvoice>
 }
 
 /** The real one: calls Kontor's Verbund provider (signature permission), off the main thread. */
@@ -47,6 +52,21 @@ class KontorEinkaufSource(private val context: Context) : EinkaufSource {
     override suspend fun saveOrder(o: C.Order) = C.answer(call(C.SAVE_ORDER, C.orderJson(o)), C::order)
     override suspend fun setOrderStatus(c: C.StatusChange) = C.answer(call(C.SET_ORDER_STATUS, C.statusChangeJson(c)), C::order)
     override suspend fun receive(r: C.Receipt) = C.answer(call(C.RECEIVE, C.receiptJson(r)), C::order)
+    override suspend fun receivedInvoices() = read(C.RECEIVED_INVOICES, decode = C::receivedInvoices)
+    override suspend fun assignInvoice(a: C.Assignment) = C.answer(call(C.ASSIGN_INVOICE, C.assignmentJson(a)), C::receivedInvoice)
+    override suspend fun saveSplits(s: C.Splits) = C.answer(call(C.SAVE_SPLITS, C.splitsJson(s)), C::receivedInvoice)
+    override suspend fun addReceivedFile(uri: android.net.Uri): C.Answer<C.ReceivedInvoice> = withContext(Dispatchers.IO) {
+        val pkg = KontorClient.kontorPackage(context) ?: return@withContext C.Answer(null, C.NO_ANSWER)
+        val name = runCatching {
+            context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+        }.getOrNull() ?: uri.lastPathSegment.orEmpty()
+        val pfd = runCatching { context.contentResolver.openFileDescriptor(uri, "r") }.getOrNull()
+            ?: return@withContext C.Answer(null, "Die Datei ließ sich nicht öffnen.")
+        val extras = android.os.Bundle().apply { putParcelable(C.EXTRA_FILE, pfd); putString(C.EXTRA_FILE_NAME, name) }
+        val json = pfd.use { runCatching { C.json(Verbund.call(context, pkg, C.ADD_RECEIVED_FILE, null, extras)) }.getOrNull() }
+        C.answer(json, C::receivedInvoice)
+    }
 }
 
 /** Is Kontor there for us? Drives the calm notice at the top. */
