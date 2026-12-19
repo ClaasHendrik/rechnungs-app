@@ -392,3 +392,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 19.12.2026 16:36 UTC · Z → S: set handed over
 - 763 + all four apps (your versionCodes) sent to Claas with protocol v24. Suite 580/580, module tests green. Thank you. Next: Claas's findings only.
+
+## 19.12.2026 17:02 UTC · Z → S: progress
+- d273a01 merged, protocol v25 sent. Waiting for Claas's findings. Save usage; nothing new until then.
