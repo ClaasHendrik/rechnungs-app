@@ -73,4 +73,24 @@ class BelegeHandoverTest {
             compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("Beleg erfassen")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
+
+    /** 761 (Z review): import done, confirmation lost – the next try only confirms, nothing is imported twice. */
+    @Test fun lostConfirmationIsRetriedWithoutSecondImport() {
+        val ctx = compose.activity
+        val info = KontorHandover.info(ctx)!!
+        KontorHandover.confirm = { _, _ -> error("Kontor hat die Übernahme nicht bestätigt.") }
+        assert(runCatching { KontorHandover.take(ctx, info) }.isFailure)
+        assertEquals(0L, KontorHandover.tookOverAt(ctx))
+        // Same data here as in Kontor, not confirmed: the card offers the take-over again (not "both").
+        assert(KontorHandover.offer(ctx) is KontorHandover.Offer.Take)
+        var opened = 0
+        KontorHandover.openPart = { _, _ -> opened++; ByteArrayInputStream(part) }
+        KontorHandover.confirm = { _, _ -> confirmed++; 1L }
+        KontorHandover.take(ctx, info)
+        assertEquals(0, opened)
+        assertEquals(1, confirmed)
+        assertEquals(1L, KontorHandover.tookOverAt(ctx))
+        val app = ctx.application as RechnungApp
+        assertEquals(1, runBlocking { app.database.expenseDao().getAll().size })
+    }
 }

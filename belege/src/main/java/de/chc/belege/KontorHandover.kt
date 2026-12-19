@@ -48,6 +48,7 @@ object KontorHandover {
         return when {
             here.isEmpty -> Offer.Take(i)                                   // first take-over, or again after a reinstall
             i.movedAt > 0L && i.movedAt == tookOverAt(context) -> Offer.None // this app holds the moved data
+            here == i.kontor -> Offer.Take(i)                                // imported, but Kontor's confirmation got lost: confirm again
             else -> Offer.Both(i)                                            // own data next to Kontor's: no automatic merge
         }
     }
@@ -64,6 +65,10 @@ object KontorHandover {
 
     fun take(context: Context, info: Info): BelegeTransfer.Summary {
         val app = context.applicationContext as RechnungApp
+        // 761 (Z review): the import already happened and only the confirmation failed (Kontor closed, app killed) –
+        // the same data is here, so confirm without importing it a second time.
+        val here = BelegeTransfer.summary(app.database.openHelper.readableDatabase, context.filesDir)
+        if (!here.isEmpty && here == info.kontor) { rememberTakeOver(context, confirm(context, info.kontorPackage)); return here }
         val input = openPart(context, info.kontorPackage) ?: error("Kontor hat keine Belege geliefert.")
         val got = input.use { BelegeTransfer.read(app.database.openHelper.writableDatabase, context.filesDir, it) }
         rememberTakeOver(context, confirm(context, info.kontorPackage))

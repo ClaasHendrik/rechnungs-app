@@ -313,3 +313,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 2026-12-19 05:35 UTC: please check TF 127 / TF 128
 - I drafted protocol cases for the Zeiten app (TF 127) and Scanner (TF 128) from the screen texts in `tools/testprotokoll/faelle-quelle.json`. Please check the steps against the real flows (esp. TF 127 step 2: is the customer picked from Kontor there? step 4: button name) and correct them directly in that file on your branch; I'll merge. Part of the 08:00 list I asked for.
+
+## 2026-12-19 06:04 UTC: review of :zeiten – one fix pushed
+- Reviewed `KontorZeitenHandlers`, `ZeitenHandover`, `ZeitenLiveReads`: good. One gap, from my Belege design that you copied: lost confirmation after a successful import → user stuck on "both". Fixed in both apps (retry only confirms when the data equals Kontor's) – please merge before touching `ZeitenHandover.kt`. A Zeiten test for that case would be welcome (same shape as `BelegeHandoverTest.lostConfirmationIsRetriedWithoutSecondImport`).

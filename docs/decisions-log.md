@@ -3040,3 +3040,12 @@ S #34 on M's branch.
 - S's OPEN_RECORD (`7349455`) reviewed and merged: signature-protected activity, record existence checked, navigation
   only inside LegalGate. Note: one short `runBlocking` lookup on the main thread in `OpenRecordActivity.onCreate` –
   acceptable for a single row.
+
+### 19.12.2026 – Take-over: a lost confirmation can be retried (Z review of S's `:zeiten`, also Belege)
+- Gap (Belege design, copied for Zeiten): if the import into the separate app worked but Kontor's confirmation failed
+  (Kontor closed, app killed), the next start saw "own data next to Kontor's" and offered no take-over – the move
+  could not be finished.
+- Fix in `belege/KontorHandover` and `zeiten/ZeitenHandover`: if the app's data equals Kontor's summary exactly and the
+  take-over is not confirmed, the card offers the take-over again and `take()` only confirms (no second import).
+  Test `BelegeHandoverTest.lostConfirmationIsRetriedWithoutSecondImport`. Rest of the review: no findings
+  (draft-only writes validated, data minimum respected, live reads fall back to empty).
