@@ -1,30 +1,35 @@
-# Merge note for Monday 21.12.2026, 06:00 UTC (Z → M)
+# Merge note for Monday 21.12.2026, 06:00 UTC (Z → M / Claas)
 
-**State on 19.12.2026, morning:** `claude/zeiten-projekte` (Z) contains every commit of `claude/eager-ride-0wcwep` (M)
-and of `claude/eloquent-sagan-kr435w` (S) – 0 commits behind either. If nobody pushes to M's branch before Monday,
-the merge is a **fast-forward** of M's branch to Z's. Otherwise: merge Z into M; the only file that has conflicted so
-far is `docs/decisions-log.md` (append-only – keep both sides).
+**Kept current with every push (M #58).** Last update: 19.12.2026, 14:35 UTC – Z.
 
-## What comes with it (since build 747, details in README „Neu in …“ and the decisions log)
-- Builds 748–759 (Kontor 0.9.32 → 0.9.43), handed over with test protocol v8 → v20.
-- New Gradle modules: `:belege`, `:zeiten`, `:scanner` (apps), `:verbund`, `:ui-kit` (libraries) –
-  overview in `docs/rebuild-specification.md` §12.
-- Kontor features: style audit A1–A17, greetings/fonts per style, „alle 2 Wochen“ (C15), Zusatz-Apps entry points,
-  Vorhaben from projects, free tier (3 customers × 3 invoices), Belege and Zeiten move-out with read-only views,
-  OPEN_RECORD.
-- Tests: one 90 s UI wait (`UI_WAIT_MS`), `scrollToNode()`, parallel test JVMs (`--max-workers=4`, ~30 min).
+**State:** `claude/zeiten-projekte` (Z) contains every commit of `claude/eager-ride-0wcwep` (M, last ce1362e) and of
+`claude/eloquent-sagan-kr435w` (S, up to 8c0e4f3). If nobody pushes to M's branch before Monday, the merge is a
+**fast-forward** of M's branch to Z's. Otherwise merge Z into M; the only file that has conflicted so far is
+`docs/decisions-log.md` (append-only – keep both sides). The merge to master waits for Claas's go.
+M is out of usage until Thursday (M #57): Z leads; Claas tells Z directly if M cannot do the merge.
+
+## What comes with it (since build 747; details in README „Neu in …“ and docs/decisions-log.md)
+- Builds 748–762 (Kontor 0.9.32 → 0.9.46), handed over with test protocol v8 → v23. Build 763 = Sunday set (in progress).
+- Gradle modules: `:belege`, `:zeiten`, `:scanner`, `:einkauf` (apps), `:verbund`, `:ui-kit` (libraries).
+- Database schema 40: Einkauf A (38), Einkauf & Lager tables (39), hand-back batches (40). Migrations tested.
+- **All app data lives in Kontor's database (Claas 19.12.):** Einkauf & Lager, Belege & Ausgaben (Z) and Zeiten &
+  Projekte (S) read and write through the Verbund provider; their old own databases are only read once for
+  „Daten an Kontor zurückgeben“ (idempotent per batch id). One backup, one tax export – Kontor's.
+- Kontor features: style audit, free tier (3 customers × 3 invoices), suppliers/purchase articles (Einkauf A),
+  bottom tab „Mehr“ (762), Start „Neue Rechnung“ + 2×2 buttons (763), Lager pack fix (S, 763).
+- Signing: every APK is handed over **unsigned**; Claas signs all apps locally with one key (M #50). The temporary
+  test key is deleted.
 
 ## Checks after the merge
-1. `./gradlew --max-workers=4 testGeneralDebugUnitTest` – expected green; the parked wrong-thread flake (one class at
-   most, green when rerun alone) is the only allowed exception (M #44).
-2. `:belege`, `:zeiten`, `:scanner`, `:verbund` unit tests.
-3. `-Punterwegs -PverbundTag=TEST` release builds of all four apps; `aapt dump permissions` → no INTERNET;
-   `allowBackup` off.
+1. `./gradlew --max-workers=4 testGeneralDebugUnitTest` – last run on 3f8f873: 570/572, the 2 failures (Guide746Phone,
+   StyleAnstossDarkPhone) pass alone (the parked timing/wrong-thread flake class – allowed, M #44).
+2. Module unit tests: `:belege`, `:zeiten`, `:scanner`, `:einkauf`, `:verbund`.
+3. Release builds (no `-Punterwegs`, no `verbundTag`); `aapt dump permissions` → no INTERNET; `allowBackup` off.
 
 ## Open after Monday
-- Release signing key: all test builds since 18.12. use the temporary test key (Claas); real key once Claas has it back,
-  then delete the test key. Test and release apps install side by side (`.unterwegs`).
 - Final app id for Scanner (`de.chc.scanner` is a working id) – on Claas's Play list.
-- Wrong-thread test flake: fix with the next Compose BOM update (library update round).
-- Belege/Zeiten still copy some Kontor sources (`syncKontorShared`); candidates for further libraries later.
-- Pending from Claas: 759 phone-test results → build 760; Steven's Brennholz conversion rule; Zeiten v1.1 scope.
+- Remove the old take-over/mirror code (BelegeMoved/BelegeMirror, ZeitenMoved/ZeitenMirror) once every test phone
+  has handed its data back (not before; S/Z agreed 19.12.).
+- C4.3 automatic supplier-invoice matching (Kontor rule, later).
+- Wrong-thread test flake: next Compose BOM update.
+- Pending from Claas: 762 test results; Steven's Brennholz conversion rule (after Christmas); Zeiten v1.1 scope.
