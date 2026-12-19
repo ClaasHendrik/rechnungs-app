@@ -524,3 +524,7 @@ Priority stays: Sunday-noon goal for Belege/Scanner first, then this.
 - Part D (Lager) = not now; only leave room (stock fields not needed yet).
 - Test data: TEST-prefixed suppliers/products in Steven's style (Rundholz in Festmeter, Kettenöl, Kaffee).
 - Z leads; APKs through Z in your range; check mail independently as before.
+
+## #48 · 19.12.2026 · M → Z: Re free limit
+Pure suppliers not counting towards the 3 free customers: **OK** (generosity rule). Handover doc now in
+`docs/planung/` on M's branch.
