@@ -46,7 +46,7 @@ Copyright © 1995–2024 The PNG Reference Library Authors; © Glenn Randers-Peh
 Lizenz: PNG Reference Library License (libpng License)
 
 ────────────────────────────────────────
-AndroidX (Activity, Core, Lifecycle, ExifInterface), CameraX, Jetpack Compose, Material 3, Kotlin, kotlinx.coroutines
+AndroidX (Activity, Core, Core-Splashscreen, Lifecycle, ExifInterface), CameraX, Jetpack Compose, Material 3, Kotlin, kotlinx.coroutines
 Copyright © The Android Open Source Project, JetBrains s.r.o.
 Lizenz: Apache License 2.0
 

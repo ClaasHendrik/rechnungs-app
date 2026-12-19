@@ -9,6 +9,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Zeiten">
         <activity
+            android:theme="@style/Theme.Zeiten.Starting"
             android:name="de.chc.zeiten.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">

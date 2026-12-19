@@ -14,10 +14,10 @@ object InvoiceMandatory {
     data class Item(val id: String, val field: String, val message: String, val ok: Boolean)
 
     fun items(settings: BusinessSettings, customer: Customer?): List<Item> = listOf(
-        Item("ownName", "Eigener Name/Firma", "unter Betrieb → Firmendaten & Steuer eintragen", settings.businessName.isNotBlank()),
-        Item("ownAddress", "Eigene Anschrift", "unter Betrieb → Firmendaten & Steuer eintragen",
+        Item("ownName", "Eigener Name/Firma", "unter Mehr → Firmendaten & Steuer eintragen", settings.businessName.isNotBlank()),
+        Item("ownAddress", "Eigene Anschrift", "unter Mehr → Firmendaten & Steuer eintragen",
             settings.street.isNotBlank() && settings.postalCode.isNotBlank() && settings.city.isNotBlank()),
-        Item("ownTaxId", "Steuernummer oder USt-IdNr.", "unter Betrieb → Firmendaten & Steuer eintragen",
+        Item("ownTaxId", "Steuernummer oder USt-IdNr.", "unter Mehr → Firmendaten & Steuer eintragen",
             settings.taxNumber.isNotBlank() || settings.vatId.isNotBlank()),
         Item("customerAddress", "Anschrift des Kunden", "beim Kunden ergänzen (Straße, PLZ, Ort)",
             customer != null && customer.street.isNotBlank() && customer.postalCode.isNotBlank() && customer.city.isNotBlank())

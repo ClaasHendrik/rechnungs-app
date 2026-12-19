@@ -262,6 +262,14 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
     var action by remember { mutableStateOf<(suspend () -> C.Answer<C.Order>)?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var round by remember { mutableStateOf(0) }
+    var pdf by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(pdf) {
+        if (!pdf) return@LaunchedEffect
+        val a = app.source.orderPdf(id)
+        pdf = false
+        if (a.ok) sharePdf(context, a.value!!) else error = a.error
+    }
     LaunchedEffect(id, reload, round) {
         order = app.source.orders()?.firstOrNull { it.id == id }
         supplier = app.source.suppliers()?.firstOrNull { it.id == order?.supplierId }
@@ -338,11 +346,13 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
                     }
                 }
                 item { OutlinedButton(onClick = onEdit, modifier = Modifier.actionButton()) { Text("Bestellung ändern") } }
+                item { OutlinedButton(onClick = { error = null; pdf = true }, enabled = !pdf, modifier = Modifier.actionButton()) { Text("Als PDF teilen") } }
                 item { TextButton(onClick = { askCancel = true }, modifier = Modifier.fillMaxWidth()) { Text("Bestellung stornieren") } }
             } else if (o.status == "STORNIERT") {
                 item { OutlinedButton(onClick = { action = { app.source.setOrderStatus(C.StatusChange(o.id, "BESTELLT")) } }, modifier = Modifier.actionButton()) { Text("Wieder öffnen") } }
             } else {
                 item { OutlinedButton(onClick = { receiving = o.lines.associate { it.id to Money.qtyField(it.receivedQuantity) } }, modifier = Modifier.actionButton()) { Text("Gelieferte Mengen korrigieren") } }
+                item { OutlinedButton(onClick = { error = null; pdf = true }, enabled = !pdf, modifier = Modifier.actionButton()) { Text("Als PDF teilen") } }
             }
         }
     }
@@ -353,4 +363,13 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
         confirmButton = { TextButton(onClick = { askCancel = false; val oid = id; action = { app.source.setOrderStatus(C.StatusChange(oid, "STORNIERT")) } }) { Text("Stornieren") } },
         dismissButton = { TextButton(onClick = { askCancel = false }) { Text("Nicht stornieren") } },
     )
+}
+
+/** Share sheet for the order PDF (mail, messenger, print …), through this app's FileProvider. */
+internal fun sharePdf(context: android.content.Context, file: java.io.File) {
+    val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("application/pdf")
+        .putExtra(android.content.Intent.EXTRA_STREAM, uri).putExtra(android.content.Intent.EXTRA_SUBJECT, file.nameWithoutExtension.replace('-', ' '))
+        .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    context.startActivity(android.content.Intent.createChooser(send, "Bestellung teilen"))
 }

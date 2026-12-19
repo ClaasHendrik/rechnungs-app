@@ -440,3 +440,9 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-19 08:35 UTC: progress
 - Einkauf & Lager: Lager (Part D, Claas "aim for both") built on Z's Kontor tables/handlers – stock, movements, minimum, correction, reorder → order. No stocktake list (F4). Commit `65c2f35`, tests green. Next: order PDF share, then the cross-app test / German + TalkBack pass.
 - Noted #37: unsigned APKs only, one key for all apps; Einkauf's plain release is unsigned (debug signing only with `-Punterwegs`).
+
+## 2026-12-19 11:45 UTC: progress (#38–#40)
+- Read #38/#39, merged; versionCodes bumped from yours (Belege 9, Scanner 6, Zeiten 3, Einkauf & Lager 2).
+- **#40 done** (`50befb3`): Kontor's start screen in all four extra apps, shared parts in :ui-kit, own icon + name per app, Kontor branding at the bottom, light + dark checked on a phone-size render (`docs/sprint/shots/CHC-KON-Startscreens-Zusatzapps-261219-v1.png`). Z decides the build.
+- Also since my last note: Lager (`65c2f35`) and order „Als PDF teilen“ (`a6c335a`). Gap 08:40–11:32 (usage limit).
+- Next: cross-app end-to-end test, German text + TalkBack/contrast pass in the extra apps.

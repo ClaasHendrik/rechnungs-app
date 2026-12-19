@@ -11,7 +11,7 @@ import androidx.compose.runtime.mutableStateOf
  * becomes read-only, nothing is hidden. No price here: the price comes from the store later.
  *
  * Until a billing library is in (separate build, after the INTERNET/manifest decision D-8) the only source is the
- * debug switch under Betrieb › Testbereich, and the default is „Abo“ – no tester meets a limit by accident.
+ * debug switch under Mehr › Testbereich, and the default is „Abo“ – no tester meets a limit by accident.
  */
 interface Entitlement {
     enum class Stand(val label: String, val explanation: String) {

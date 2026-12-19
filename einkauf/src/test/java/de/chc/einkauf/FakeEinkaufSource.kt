@@ -176,4 +176,12 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
         if (diff.signum() != 0) movements += L.Movement(nextId++, c.productId, java.time.LocalDate.now().toString(), diff.toPlainString(), "KORREKTUR", note = c.note)
         return C.Answer(stockOf(articles.first { it.id == c.productId }))
     }
+
+    var pdfDir: java.io.File? = null
+    override suspend fun orderPdf(orderId: Long): C.Answer<java.io.File> {
+        calls += "orderPdf:$orderId"
+        val dir = pdfDir ?: return C.Answer(null, C.NO_ANSWER)
+        val o = orders.first { it.id == orderId }
+        return C.Answer(java.io.File(dir, "Bestellung-${o.number}.pdf").apply { writeText("%PDF-1.4 TEST") })
+    }
 }

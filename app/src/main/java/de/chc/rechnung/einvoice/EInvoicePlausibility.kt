@@ -84,7 +84,7 @@ object EInvoicePlausibility {
             val nameFits = ownNames.isEmpty() || buyerName.isEmpty() || ownNames.any { buyerName.contains(it) || it.contains(buyerName) }
             val plzFits = own.postalCode.isBlank() || inv.buyer.postalCode.isBlank() || own.postalCode.trim() == inv.buyer.postalCode.trim()
             if (!nameFits && !plzFits) warn("Die Rechnung scheint nicht an Sie adressiert zu sein (Empfänger: ${inv.buyer.name.ifBlank { "–" }}, ${inv.buyer.postalCode} ${inv.buyer.city}).")
-            else if (!nameFits) hint("Empfängername „${inv.buyer.name}“ weicht von Ihrem Namen unter Betrieb → Firmendaten & Steuer ab.")
+            else if (!nameFits) hint("Empfängername „${inv.buyer.name}“ weicht von Ihrem Namen unter Mehr → Firmendaten & Steuer ab.")
             else if (!plzFits) hint("Empfänger-PLZ ${inv.buyer.postalCode} weicht von Ihrer PLZ ${own.postalCode} ab.")
             if (own.vatId.isNotBlank() && inv.buyer.vatId.isNotBlank() && own.vatId.replace(" ", "").uppercase() != inv.buyer.vatId.replace(" ", "").uppercase())
                 warn("Die USt-IdNr. des Empfängers (${inv.buyer.vatId}) ist nicht Ihre (${own.vatId}).")

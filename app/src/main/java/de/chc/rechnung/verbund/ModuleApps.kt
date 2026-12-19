@@ -7,7 +7,7 @@ import de.chc.verbund.Verbund
 /**
  * 758 (module entry points, M's proposal 17.12. / S #30 point 3, built by Z): the separate Kontor apps that work with
  * the main app. Kontor sees them offline through the `<queries>` of the `:verbund` library; only apps signed like
- * Kontor count ([Verbund.findSibling]). Not installed → listed calmly under Betrieb › Zusatzbereiche, nothing on Start.
+ * Kontor count ([Verbund.findSibling]). Not installed → listed calmly under Mehr › Zusatzbereiche, nothing on Start.
  */
 object ModuleApps {
     data class ModuleApp(val name: String, val what: String, val packages: List<String>)
