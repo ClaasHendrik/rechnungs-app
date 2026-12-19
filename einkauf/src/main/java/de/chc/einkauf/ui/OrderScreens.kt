@@ -204,7 +204,7 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Field("Bezeichnung", l.description, Modifier.weight(1f)) { v -> lines = lines.toMutableList().also { it[i] = l.copy(description = v) } }
-                        IconButton(onClick = { lines = lines.toMutableList().also { it.removeAt(i) } }) { Icon(Icons.Filled.Close, "Position entfernen") }
+                        IconButton(onClick = { lines = lines.toMutableList().also { it.removeAt(i) } }) { Icon(Icons.Filled.Close, "Position ${i + 1} entfernen") }
                     }
                     if (l.itemNo.isNotBlank() || l.productId == null) Field("Artikelnr. des Lieferanten", l.itemNo) { v -> lines = lines.toMutableList().also { it[i] = l.copy(itemNo = v) } }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
