@@ -22,7 +22,8 @@ import java.util.prefs.Preferences;
  * Kontor – App signieren (CHC Solutions / Coors Software).
  *
  * A one-purpose tool for Claas: pick the unsigned release APK and the key file, enter the password,
- * click "Signieren". Before signing it checks that the APK is Kontor and a release build; after signing
+ * click "Signieren". Before signing it checks that the APK is a Kontor app (main app or one of the extra apps,
+ * Claas 19.12.2026: one key for all) and a release build; after signing
  * it verifies the signature and shows the certificate fingerprint. The fingerprint of the first key used
  * is remembered; a different key later triggers a clear warning (that would break updates).
  *
@@ -33,14 +34,20 @@ import java.util.prefs.Preferences;
  */
 public class KontorSigner {
 
-    static final String EXPECTED_PACKAGE = "de.chc.rechnung";
+    /** Kontor and its extra apps – all signed with the same key (Claas, 19.12.2026). */
+    static final java.util.Map<String, String> KONTOR_APPS = java.util.Map.of(
+        "de.chc.rechnung", "Kontor",
+        "de.chc.belege", "Belege & Ausgaben",
+        "de.chc.scanner", "Scanner",
+        "de.chc.zeiten", "Zeiten & Projekte",
+        "de.chc.einkauf", "Einkauf & Lager");
     static final Preferences PREFS = Preferences.userRoot().node("de/chc/kontor-signer");
 
     /** Everything the check found out about an APK before signing. */
     record ApkInfo(String packageName, long versionCode, boolean debuggable) {}
 
     /** Outcome of a signing run. */
-    record Result(File output, String certSubject, String certSha256, long versionCode) {}
+    record Result(File output, String certSubject, String certSha256, long versionCode, String app) {}
 
     static class Problem extends Exception {
         Problem(String message) { super(message); }
@@ -77,8 +84,8 @@ public class KontorSigner {
         if (!keyFile.isFile()) throw new Problem("Die Schlüsseldatei wurde nicht gefunden.");
         ApkInfo info;
         try { info = inspect(apk); } catch (Exception e) { throw new Problem("Das ist keine gültige App-Datei (APK)."); }
-        if (!EXPECTED_PACKAGE.equals(info.packageName()))
-            throw new Problem("Das ist nicht Kontor (gefunden: " + info.packageName() + "). Abgebrochen.");
+        if (!KONTOR_APPS.containsKey(info.packageName()))
+            throw new Problem("Das ist keine Kontor-App (gefunden: " + info.packageName() + "). Abgebrochen.");
         if (info.debuggable())
             throw new Problem("Das ist eine Testversion (Debug-Build), keine Release-Version. Bitte die Datei „…-unsigniert.apk“ nehmen.");
 
@@ -108,7 +115,7 @@ public class KontorSigner {
         if (!signed.equals(cert)) { tmp.delete(); throw new Problem("Die fertige Datei trägt ein anderes Zertifikat als erwartet. Abgebrochen."); }
         if (out.exists() && !out.delete()) { tmp.delete(); throw new Problem("Die alte Datei " + out.getName() + " lässt sich nicht ersetzen (geöffnet?)."); }
         if (!tmp.renameTo(out)) throw new Problem("Die fertige Datei konnte nicht gespeichert werden.");
-        return new Result(out, signed.getSubjectX500Principal().getName(), sha256(signed.getEncoded()), info.versionCode());
+        return new Result(out, signed.getSubjectX500Principal().getName(), sha256(signed.getEncoded()), info.versionCode(), KONTOR_APPS.get(info.packageName()));
     }
 
     /** Remembered fingerprint of the key used the first time; null before first use. */
@@ -181,6 +188,7 @@ public class KontorSigner {
                         StringBuilder sb = new StringBuilder();
                         sb.append("✔ Fertig und geprüft.\n\n")
                           .append("Signierte Datei: ").append(r.output().getAbsolutePath()).append("\n")
+                          .append("App: ").append(r.app()).append("\n")
                           .append("Build-Nummer: ").append(r.versionCode()).append("\n")
                           .append("Zertifikat: ").append(r.certSubject()).append("\n")
                           .append("Fingerabdruck: ").append(r.certSha256().substring(0, 23)).append(" …\n\n");
