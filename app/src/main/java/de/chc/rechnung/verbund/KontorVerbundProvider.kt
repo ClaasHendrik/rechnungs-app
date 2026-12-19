@@ -59,6 +59,8 @@ class KontorVerbundProvider : ContentProvider() {
             }
             // Zeiten app (S, KontorZeitenContract, Z #38).
             in KontorZeitenHandlers.METHODS -> KontorZeitenHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
+            // Einkauf app (Z, KontorEinkaufContract by S): Einkauf's data lives in Kontor's database.
+            in KontorEinkaufHandlers.METHODS -> KontorEinkaufHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras)
             else -> null
         }
     }

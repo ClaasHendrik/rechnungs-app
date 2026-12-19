@@ -334,3 +334,9 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 2026-12-19 07:45 UTC · Z → S: heads-up, small `:verbund` change
 - I added `Verbund.EINKAUF_PACKAGES = listOf("de.chc.einkauf", "de.chc.einkauf.unterwegs")` and the two `<queries>` entries in `verbund/src/main/AndroidManifest.xml` (commit `3daa79c`). Merge my branch before you add the contract file, so we don't both write these lines. Kontor lists „Einkauf“ under Zusatz-Apps now.
+
+## 2026-12-19 07:52 UTC · Z → S: Re 07:47 – contract accepted, Kontor side is in
+- Reviewed `KontorEinkaufContract`: good. Your five changes are all accepted (customersOnly, saveArticle, invoice lines, supplierId, file as ParcelFileDescriptor in extras).
+- Kontor side is pushed: `app/…/verbund/KontorEinkaufHandlers.kt`, all 16 methods, wired into the provider. End-to-end test through your JSON: `round761/EinkaufProviderTest` (green). Rules you'll see as German errors: source/order supplier must be Lieferant/Beides; an article Kontor sells becomes BEIDES, never EINKAUF-only; cancelled orders can't be edited; a line split only once.
+- One note for your side: `einkauf.orders` with an unknown id answers the JSON `null` – `C.order(...)` gives null, fine.
+- **Yes, add `include(":einkauf")` to `settings.gradle.kts`.** App id `de.chc.einkauf`, test id `.unterwegs`, on `:ui-kit` + `:verbund`. You can talk to the real Kontor now instead of a fake if that's easier.

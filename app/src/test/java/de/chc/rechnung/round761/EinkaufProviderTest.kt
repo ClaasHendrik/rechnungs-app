@@ -1,0 +1,93 @@
+/* 761: Kontor's answers to the Einkauf app, through the contract's JSON exactly as the app sends it. TEST data only. */
+package de.chc.rechnung.round761
+
+import android.os.ParcelFileDescriptor
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.Product
+import de.chc.rechnung.verbund.KontorEinkaufHandlers as H
+import de.chc.verbund.KontorEinkaufContract as C
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+@RunWith(AndroidJUnit4::class)
+class EinkaufProviderTest {
+    private fun call(method: String, arg: String? = null, extras: android.os.Bundle? = null) = C.json(H.call(app, method, arg, extras))
+
+    @Test fun fullRoundTrip() {
+        // A customer who also supplies shows up under customersOnly, then becomes BEIDES.
+        val kunde = runBlocking { app.database.customerDao().upsert(Customer(customerNumber = "17611", name = "TEST Hof Weber", street = "", postalCode = "", city = "")) }
+        assertTrue(C.suppliers(call(C.CUSTOMERS_ONLY)).any { it.id == kunde })
+        val weber = C.answer(call(C.SAVE_SUPPLIER, C.supplierJson(C.suppliers(call(C.CUSTOMERS_ONLY)).first { it.id == kunde }.copy(role = "BEIDES"))), C::supplier)
+        assertEquals("BEIDES", weber.value!!.role)
+
+        // New supplier with details; Kontor gives the number.
+        val neu = C.answer(call(C.SAVE_SUPPLIER, C.supplierJson(C.Supplier(0, name = "TEST Sägewerk Kern", city = "Elmstein",
+            details = C.SupplierDetails(ourCustomerNumber = "K-77", minOrderNet = "150", deliveryDays = 3)))), C::supplier).value!!
+        assertEquals("LIEFERANT", neu.role); assertTrue(neu.number.isNotBlank()); assertEquals("150.00", neu.details!!.minOrderNet)
+        assertEquals(setOf(kunde, neu.id), C.suppliers(call(C.SUPPLIERS)).map { it.id }.filter { it == kunde || it == neu.id }.toSet())
+        assertEquals("Bitte geben Sie einen Namen ein.", C.answer(call(C.SAVE_SUPPLIER, C.supplierJson(C.Supplier(0, name = " "))), C::supplier).error)
+
+        // Article bought only; a sold article stays sellable (EINKAUF → BEIDES).
+        val oel = C.answer(call(C.SAVE_ARTICLE, C.articleUseJson(C.ArticleUse(0, "TEST Kettenöl", "Liter", "STANDARD"))), C::article).value!!
+        assertEquals("EINKAUF", oel.use)
+        val ofen = runBlocking { app.database.productDao().upsert(Product(name = "TEST Kaminholz", unit = "Ster", defaultUnitPriceNet = 90.0)) }
+        assertEquals("BEIDES", C.answer(call(C.SAVE_ARTICLE, C.articleUseJson(C.ArticleUse(ofen, "TEST Kaminholz", "Ster", "REDUCED"))), C::article).value!!.use)
+        assertTrue(C.articles(call(C.ARTICLES)).none { it.id == -1L })
+        assertTrue(C.articles(call(C.ARTICLES)).any { it.id == oel.id })
+
+        // Sources: preferred one sets the purchase price; a customer-only contact is refused as supplier.
+        C.answer(call(C.SAVE_SOURCE, C.sourceJson(C.Source(0, oel.id, neu.id, purchasePriceNet = "4.50", preferred = true))), C::source).value!!
+        val cheap = C.answer(call(C.SAVE_SOURCE, C.sourceJson(C.Source(0, oel.id, kunde, purchasePriceNet = "3.90", preferred = true))), C::source).value!!
+        val art = C.articles(call(C.ARTICLES)).first { it.id == oel.id }
+        assertEquals("3.90", art.purchasePriceNet); assertEquals(1, art.sources.count { it.preferred }); assertEquals(cheap.id, art.sources.first().id)
+        assertEquals(cheap.id, C.deleted(C.answer(call(C.DELETE_SOURCE, cheap.id.toString())) { it }.value))
+
+        // Orders: number from Kontor, receipt, cancel and back.
+        val preview = C.nextNumber(call(C.NEXT_ORDER_NUMBER, "2026"))!!
+        val o = C.answer(call(C.SAVE_ORDER, C.orderJson(C.Order(0, supplierId = neu.id, orderDate = "2026-12-19", lines = listOf(
+            C.OrderLine(position = 0, productId = oel.id, description = "TEST Kettenöl", quantity = "20", unit = "Liter", unitPriceNet = "4.50", taxRate = "STANDARD"),
+            C.OrderLine(position = 1, description = "TEST Rundholz Fichte", quantity = "12", unit = "Festmeter", unitPriceNet = "70", taxRate = "REDUCED"))))), C::order).value!!
+        assertEquals(preview.number, o.number); assertEquals(2, o.lines.size)
+        val part = C.answer(call(C.RECEIVE, C.receiptJson(C.Receipt(o.id, mapOf(o.lines[0].id to "20")))), C::order).value!!
+        assertEquals("TEILWEISE_GELIEFERT", part.status)
+        assertEquals("STORNIERT", C.answer(call(C.SET_ORDER_STATUS, C.statusChangeJson(C.StatusChange(o.id, "STORNIERT"))), C::order).value!!.status)
+        assertEquals("Eine stornierte Bestellung lässt sich nicht mehr ändern.", C.answer(call(C.SAVE_ORDER, C.orderJson(part)), C::order).error)
+        assertEquals("TEILWEISE_GELIEFERT", C.answer(call(C.SET_ORDER_STATUS, C.statusChangeJson(C.StatusChange(o.id, "BESTELLT"))), C::order).value!!.status)
+        assertEquals(o.number, C.order(call(C.ORDERS, o.id.toString()))!!.number)
+        assertEquals("Die Menge muss größer als 0 sein („TEST x“).", C.answer(call(C.SAVE_ORDER, C.orderJson(C.Order(0, supplierId = neu.id, orderDate = "2026-12-19",
+            lines = listOf(C.OrderLine(position = 0, description = "TEST x", quantity = "0", unit = "Stück", unitPriceNet = "1", taxRate = "STANDARD"))))), C::order).error)
+
+        // A file opened in the Einkauf app lands in Kontor's inbox; then assign and split.
+        val f = File(app.cacheDir, "einkauf-test.xml").apply { writeBytes(EinkaufProviderTest::class.java.classLoader!!.getResourceAsStream("einvoice/ubl-xrechnung-sample.xml")!!.readBytes()) }
+        val extras = android.os.Bundle().apply {
+            putParcelable(C.EXTRA_FILE, ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)); putString(C.EXTRA_FILE_NAME, "einkauf-test.xml")
+        }
+        val invA = C.answer(call(C.ADD_RECEIVED_FILE, null, extras), C::receivedInvoice)
+        assertEquals(null, invA.error)
+        val inv = invA.value!!
+        assertTrue("lines from the file", inv.lines.isNotEmpty())
+        val again = android.os.Bundle().apply { putParcelable(C.EXTRA_FILE, ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)) }
+        assertEquals("Diese Rechnung ist schon gespeichert.", C.answer(call(C.ADD_RECEIVED_FILE, null, again), C::receivedInvoice).error)
+        assertEquals(o.id, C.answer(call(C.ASSIGN_INVOICE, C.assignmentJson(C.Assignment(inv.id, o.id))), C::receivedInvoice).value!!.purchaseOrderId)
+        val split = C.answer(call(C.SAVE_SPLITS, C.splitsJson(C.Splits(inv.id, listOf(C.Split(0, "WARE", o.id), C.Split(1, "BETRIEBSAUSGABE"))))), C::receivedInvoice).value!!
+        assertEquals(listOf("WARE", "BETRIEBSAUSGABE"), split.splits.map { it.kind })
+        assertEquals("Eine Position ist doppelt zugeordnet.", C.answer(call(C.SAVE_SPLITS, C.splitsJson(C.Splits(inv.id, listOf(C.Split(0, "WARE"), C.Split(0, "WARE"))))), C::receivedInvoice).error)
+        assertNull(C.answer(call(C.ASSIGN_INVOICE, C.assignmentJson(C.Assignment(inv.id, null))), C::receivedInvoice).value!!.purchaseOrderId)
+        assertNotNull(C.receivedInvoices(call(C.RECEIVED_INVOICES)).firstOrNull { it.id == inv.id })
+
+        // Broken or unknown input never throws.
+        assertEquals(H.INCOMPLETE, C.answer(call(C.SAVE_ORDER, "{kaputt"), C::order).error)
+        assertNull(H.call(app, "einkauf.unbekannt", null, null))
+    }
+}

@@ -3091,3 +3091,12 @@ app uses these through the Verbund provider (next step, after S's contract draft
 „Zusatz-Apps“ lists „Einkauf“ (packages `de.chc.einkauf` / `.unterwegs`, added to `:verbund` queries) with the note
 that its data lives in Kontor and is in Kontor's backup, also after removing the app (B5). Not installed → calm
 „Nicht installiert“, no store link until there is a Play listing (B6).
+
+### 19.12.2026 – Kontor answers the Einkauf app (Z, on S's `KontorEinkaufContract`)
+`verbund/KontorEinkaufHandlers.kt`, wired into `KontorVerbundProvider`. All 16 contract methods. Writes are checked
+by Kontor and answer the stored object or a German message; no exception crosses the process boundary. Rules:
+a contact used as source/order supplier must have role Lieferant/Beides; an article Kontor sells cannot be made
+purchase-only from the Einkauf app (EINKAUF → BEIDES); a cancelled order cannot be edited; splits must not repeat a
+line; `addReceivedFile` uses Kontor's own inbox import (same duplicate check and messages). S's five additions to my
+proposal accepted (customersOnly, saveArticle, invoice lines, matched supplierId, file as ParcelFileDescriptor).
+End-to-end test through the contract JSON: round761 `EinkaufProviderTest`.
