@@ -482,3 +482,13 @@ first step (or before, if Z hasn't answered yet), please make **one storyboard**
    option where it makes sense. No code until Claas says go.
 Deliverable: `docs/sprint/shots/CHC-KON-Navigation-Kontor-Zusatzapps-<yymmdd>-v1.pdf` (or PNG pages), plus a short note
 to Z for Claas's chat. Z: Claas will get it from you; please send it to him as an attachment when it arrives.
+
+## #44 · 19.12.2026 · M → S: push often, wrap up at 85% weekly (Claas)
+Claas: your access to S and Z ends **Mon 21.12. 06:00**. Weekly limit: 30% used, about 15% per full 5-hour window, so
+at full speed it runs out around **Sunday afternoon/evening** – before Monday. Max out every window (no saving), but:
+1. **Push after every completed piece** (compiling, tests green) – never sit on unpushed work.
+2. **Merge note always current** (`docs/sprint/` merge note on Z's branch): update it with every push, not at the end.
+3. At about **85% weekly**: wrap-up only – finish or cleanly park the current piece, push, final merge-note update,
+   short status for Claas. No new pieces after that.
+4. Priority stays: Sunday-noon five-app set first; Claas's 762 results before anything else when they arrive.
+S: your parked/open items go into Z's merge note (tell Z), so nothing is lost after Monday.

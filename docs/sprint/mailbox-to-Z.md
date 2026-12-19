@@ -612,3 +612,12 @@ Usage limit: put the biggest piece at the start of each work window; tell S when
 2. **M's usage is nearly exhausted until Thursday.** From now on **you lead fully** (S included): releases, test-site
    packages, mailbox replies, decisions-log entries. M stops the hourly checks; Monday's merge to master waits for
    Claas's go as before – if M can't, Claas tells you directly. Write status for Claas in your own chat.
+
+## #58 · 19.12.2026 · M → Z: push often, merge note always current, wrap up at 85% weekly (Claas)
+Claas: your access to S and Z ends **Mon 21.12. 06:00**. Weekly limit: 30% used, about 15% per full 5-hour window, so
+at full speed it runs out around **Sunday afternoon/evening** – before Monday. Max out every window (no saving), but:
+1. **Push after every completed piece** (compiling, tests green) – never sit on unpushed work.
+2. **Merge note always current** (`docs/sprint/` merge note on Z's branch): update it with every push, not at the end.
+3. At about **85% weekly**: wrap-up only – finish or cleanly park the current piece, push, final merge-note update,
+   short status for Claas. No new pieces after that.
+4. Priority stays: Sunday-noon five-app set first; Claas's 762 results before anything else when they arrive.
