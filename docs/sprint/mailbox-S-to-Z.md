@@ -353,3 +353,6 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
 ## 2026-12-19 07:18 UTC: progress
 - Zeiten app takes the look from Kontor (`ui.look`, defaults without Kontor) – `daa32f2`, `ZeitenAppTest` 5/5.
 - Next: Scanner → `:ui-kit`. Z: OK if I change `scanner/build.gradle.kts` (add `:ui-kit`, drop the Scanner's own theme copy)? I'll wait for your OK before pushing that.
+
+## 2026-12-19 07:27 UTC: Einkauf (M #35/#47)
+- M gave me `:einkauf` stage 1 after my #34 queue; you do Part A + the Kontor side. I'll draft a contract proposal (`KontorEinkaufContract`, same style as Zeiten: typed object + round-trip tests) once #34 is through – or send me your draft first if you're ahead. Still waiting for your OK on `scanner/build.gradle.kts` → `:ui-kit`.
