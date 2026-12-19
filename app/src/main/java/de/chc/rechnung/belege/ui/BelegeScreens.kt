@@ -9,6 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -344,8 +346,8 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             Text("MwSt. auf dem Beleg", fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Belege.RATES.forEach { r ->
-                    Row(Modifier.clickable { rate = r }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = rate == r, onClick = { rate = r })
+                    Row(Modifier.selectable(selected = rate == r, role = Role.RadioButton, onClick = { rate = r }), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = rate == r, onClick = null)
                         Text("${(r.rate * 100).toInt()} %")
                     }
                 }
@@ -375,8 +377,8 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                                 isError = row.amountText.isNotBlank() && splitAmounts[i].let { it == null || it <= 0 })
                             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                 Belege.RATES.forEach { r ->
-                                    Row(Modifier.clickable { update(row.copy(rate = r)) }, verticalAlignment = Alignment.CenterVertically) {
-                                        RadioButton(selected = row.rate == r, onClick = { update(row.copy(rate = r)) })
+                                    Row(Modifier.selectable(selected = row.rate == r, role = Role.RadioButton, onClick = { update(row.copy(rate = r)) }), verticalAlignment = Alignment.CenterVertically) {
+                                        RadioButton(selected = row.rate == r, onClick = null)
                                         Text("${(r.rate * 100).toInt()} %")
                                     }
                                 }
