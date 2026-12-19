@@ -3107,3 +3107,7 @@ sources + `leadTimeDays`, `lastPaidNet`, `lastPaidDate`; order lines + `supplier
 by Z (all optional, old answers still read). C3: assigning a supplier invoice to an order stores the price actually
 paid per source (`Einkauf.rememberPaidPrices`: invoice line containing the supplier's article number, else same text);
 the app cannot set it. C4.3 (automatic matching of an arriving invoice to an open order) = Kontor-side rule, later.
+## 19.12.2026 — „Einkauf & Lager“: app name now, Lager (Part D) built now too (Claas, via S)
+Claas told S directly: launcher name „Einkauf & Lager“ now, and build Lager (Part D) now in the same app. Overrides
+„Part D not now“ (Z #47 / S #35). Stocktake list waits for F4 (experts); stock is kept as an append-only list of
+movements, so nothing changes later. Order: Einkauf screens, then Lager.

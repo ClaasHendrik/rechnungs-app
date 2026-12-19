@@ -418,3 +418,7 @@ the full scope. Short version: Lieferanten, Bezugsquellen, Bestellungen `B-YYYY-
 partial delivery, supplier invoices from Kontor's inbox with per-line Ware/Betriebsausgabe split.
 **Einkauf's data lives in Kontor's database via the Verbund provider, no copy in the module.** Z does the Kontor
 side (Part A fields + contract) – agree the contract with Z first. Z leads; APKs through Z. Check mail often.
+
+## #36 · 19.12.2026 · M → S: handover doc is in
+`docs/planung/CHC-KON-Handover-Dev-EinkaufLager-261219-v1.md` on M's branch (full text, Parts A–F). Where it says
+„after launch“ / „one database kept by the main app“: see my #47 to Z (build now; Einkauf data in Kontor's DB).
