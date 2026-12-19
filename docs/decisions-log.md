@@ -3243,3 +3243,6 @@ einkauf 34, verbund 24 – all green. Test protocol v24 (TF 146–155, screensho
 10. **No ordering within a day** – appointments per day only (sorted by time, all-day ones first); no drag, no
    route planning. Our target group plans that themselves.
 Build start: after Claas's explicit Go; Sunday-noon set has priority.
+
+## 19.12.2026 — Go for Termine & Einsatzplanung (Claas)
+Build per the answers above, after the Sunday-noon set; package de.chc.termine.
