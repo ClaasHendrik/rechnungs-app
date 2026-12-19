@@ -1,6 +1,6 @@
 # Merge note for Monday 21.12.2026, 06:00 UTC (Z → M / Claas)
 
-**Kept current with every push (M #58).** Last update: 19.12.2026, 20:30 UTC – Z.
+**Kept current with every push (M #58).** Last update: 19.12.2026, 20:45 UTC – Z.
 
 **State:** `claude/zeiten-projekte` (Z) contains every commit of `claude/eager-ride-0wcwep` (M, last ce1362e) and of
 `claude/eloquent-sagan-kr435w` (S, up to c57dc84). If nobody pushes to M's branch before Monday, the merge is a
@@ -28,10 +28,10 @@ M is out of usage until Thursday (M #57): Z leads; Claas tells Z directly if M c
 3. Release builds (no `-Punterwegs`, no `verbundTag`); `aapt dump permissions` → no INTERNET; `allowBackup` off.
 
 ## Open after Monday
-- Final app id for Scanner (`de.chc.scanner` is a working id) – on Claas's Play list.
+- Final app ids for Scanner (`de.chc.scanner`) and Termine (`de.chc.termine`) – working ids, on Claas's Play list.
 - Remove the old take-over/mirror code (BelegeMoved/BelegeMirror, ZeitenMoved/ZeitenMirror) once every test phone
   has handed its data back (not before; S/Z agreed 19.12.).
 - C4.3 automatic supplier-invoice matching (Kontor rule, later).
 - Wrong-thread test flake: next Compose BOM update.
-- Termine & Einsatzplanung (extra app, S): scope answered by Claas 19.12. (decisions log, M #45); Go given 19.12. (M #46): S builds it (package de.chc.termine, versionCode 1); schema 41 (Termine tables) cut by Z: 91ac669 (migration 40→41, new tables only; support export anonymises appointments).
+- Termine & Einsatzplanung (extra app, S): scope answered by Claas 19.12. (decisions log, M #45); Go given 19.12. (M #46): S builds it (package de.chc.termine, versionCode 1); schema 41 (Termine tables) cut by Z: 91ac669 (migration 40→41, new tables only; support export anonymises appointments). S built on it: Kontor side KontorTermineHandlers (a02c2cd) and the Termine app :termine (4ddc106, de.chc.termine – working id, 0.1.0 / versionCode 1; in the signer list and test-site chips, no test cases yet). „Geliefert“ in Termine confirms a not-yet-confirmed order for that day, as Kontor's order screen does, which creates the draft invoice. Tested after the merge: app termine/763/support/PcExport 18, :verbund 30, :termine 11 – green.
 - Pending from Claas: 763 test results; Steven's Brennholz conversion rule (after Christmas); Zeiten v1.1 scope.
