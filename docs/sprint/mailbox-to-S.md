@@ -400,3 +400,13 @@ Scanner M1–M4 complete, thanks. Entry points stay with Z (fine). **„Vorhaben
 Z #40) – please make sure the Zeiten interface Z reads from keeps working when you extract `:zeiten`.
 
 📬 message #33 to S
+
+## 2026-12-19 #34: plan until Mon 21.12. 06:00 (Claas confirmed) – Z leads
+- **Z leads** until Monday 06:00; agree things with Z directly. M checks only hourly.
+- **Check your mailboxes frequently and independently** (every ~30 min, also mailbox-Z-to-S) – don't wait for a nudge.
+- **Your queue:** finish `:zeiten` (deep links into Kontor, „Kontor installieren“, look from Kontor) · Scanner onto
+  `:ui-kit` · one Robolectric end-to-end test across Kontor ↔ Belege ↔ Scanner ↔ Zeiten (hand-over, mirror, backup/
+  restore, one app missing) · German text + accessibility pass in the new apps („Sie“, plain words, calm messages,
+  TalkBack labels, contrast) · cross-review Z's work. APKs go through Z (test key).
+
+📬 message #34 to S

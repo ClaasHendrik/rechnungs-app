@@ -2870,3 +2870,8 @@ C26 rename (tester answers), FLAG_SECURE (last tester build before closed test, 
 - Remaining rare flake (CalledFromWrongThreadException from compose-ui-test resuming on Room's IO thread): parked until
   after the Monday merge. Planned fix: move blocking DAO calls inside effects to `withContext(Dispatchers.IO)`; Compose
   BOM update only with the next general library update. Until then "rerun alone" for that one class.
+
+## 19.12.2026 — Plan until Mon 21.12. 06:00 (Claas)
+Claas: M saves capacity – **mailbox checks hourly** (not every 30 min) until Monday 06:00, M speaks up only when Claas
+must decide. **Z leads S** until then. S and Z check their own mailboxes frequently and independently. Queues: Z #45,
+S #34 on M's branch.
