@@ -33,8 +33,9 @@ class EinkaufProviderTest {
 
         // New supplier with details; Kontor gives the number.
         val neu = C.answer(call(C.SAVE_SUPPLIER, C.supplierJson(C.Supplier(0, name = "TEST Sägewerk Kern", city = "Elmstein",
-            details = C.SupplierDetails(ourCustomerNumber = "K-77", minOrderNet = "150", deliveryDays = 3)))), C::supplier).value!!
+            details = C.SupplierDetails(ourCustomerNumber = "K-77", minOrderNet = "150", deliveryDays = 3, contactPerson = "TEST Frau Kern", deliveryTerms = "frei Haus ab 500 €")))), C::supplier).value!!
         assertEquals("LIEFERANT", neu.role); assertTrue(neu.number.isNotBlank()); assertEquals("150.00", neu.details!!.minOrderNet)
+        assertEquals("TEST Frau Kern", neu.details!!.contactPerson); assertEquals("frei Haus ab 500 €", neu.details!!.deliveryTerms)
         assertEquals(setOf(kunde, neu.id), C.suppliers(call(C.SUPPLIERS)).map { it.id }.filter { it == kunde || it == neu.id }.toSet())
         assertEquals("Bitte geben Sie einen Namen ein.", C.answer(call(C.SAVE_SUPPLIER, C.supplierJson(C.Supplier(0, name = " "))), C::supplier).error)
 
@@ -53,12 +54,19 @@ class EinkaufProviderTest {
         assertEquals("3.90", art.purchasePriceNet); assertEquals(1, art.sources.count { it.preferred }); assertEquals(cheap.id, art.sources.first().id)
         assertEquals(cheap.id, C.deleted(C.answer(call(C.DELETE_SOURCE, cheap.id.toString())) { it }.value))
 
+        // Lead time round trip; "last paid" cannot be set by the app.
+        val buche = C.answer(call(C.SAVE_ARTICLE, C.articleUseJson(C.ArticleUse(0, "TEST Buche Rundholz", "Festmeter", "REDUCED"))), C::article).value!!
+        val bucheSrc = C.answer(call(C.SAVE_SOURCE, C.sourceJson(C.Source(0, buche.id, neu.id, supplierItemNumber = "Rundholz 1 m", purchasePriceNet = "32",
+            leadTimeDays = 5, lastPaidNet = "1.00"))), C::source).value!!
+        assertEquals(5, bucheSrc.leadTimeDays); assertNull(bucheSrc.lastPaidNet)
+
         // Orders: number from Kontor, receipt, cancel and back.
         val preview = C.nextNumber(call(C.NEXT_ORDER_NUMBER, "2026"))!!
         val o = C.answer(call(C.SAVE_ORDER, C.orderJson(C.Order(0, supplierId = neu.id, orderDate = "2026-12-19", lines = listOf(
             C.OrderLine(position = 0, productId = oel.id, description = "TEST Kettenöl", quantity = "20", unit = "Liter", unitPriceNet = "4.50", taxRate = "STANDARD"),
-            C.OrderLine(position = 1, description = "TEST Rundholz Fichte", quantity = "12", unit = "Festmeter", unitPriceNet = "70", taxRate = "REDUCED"))))), C::order).value!!
-        assertEquals(preview.number, o.number); assertEquals(2, o.lines.size)
+            C.OrderLine(position = 1, description = "TEST Rundholz Fichte", quantity = "12", unit = "Festmeter", unitPriceNet = "70", taxRate = "REDUCED"),
+            C.OrderLine(position = 2, productId = buche.id, description = "TEST Buche", quantity = "10", unit = "Festmeter", unitPriceNet = "32", taxRate = "REDUCED", supplierItemNumber = "Rundholz 1 m"))))), C::order).value!!
+        assertEquals(preview.number, o.number); assertEquals(3, o.lines.size); assertEquals("Rundholz 1 m", o.lines[2].supplierItemNumber)
         val part = C.answer(call(C.RECEIVE, C.receiptJson(C.Receipt(o.id, mapOf(o.lines[0].id to "20")))), C::order).value!!
         assertEquals("TEILWEISE_GELIEFERT", part.status)
         assertEquals("STORNIERT", C.answer(call(C.SET_ORDER_STATUS, C.statusChangeJson(C.StatusChange(o.id, "STORNIERT"))), C::order).value!!.status)
@@ -80,6 +88,9 @@ class EinkaufProviderTest {
         val again = android.os.Bundle().apply { putParcelable(C.EXTRA_FILE, ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)) }
         assertEquals("Diese Rechnung ist schon gespeichert.", C.answer(call(C.ADD_RECEIVED_FILE, null, again), C::receivedInvoice).error)
         assertEquals(o.id, C.answer(call(C.ASSIGN_INVOICE, C.assignmentJson(C.Assignment(inv.id, o.id))), C::receivedInvoice).value!!.purchaseOrderId)
+        // C3: the invoice line with the supplier's article number gives the price actually paid.
+        val paid = C.articles(call(C.ARTICLES)).first { it.id == buche.id }.sources.first()
+        assertEquals("30.00", paid.lastPaidNet); assertEquals("2026-11-20", paid.lastPaidDate)
         val split = C.answer(call(C.SAVE_SPLITS, C.splitsJson(C.Splits(inv.id, listOf(C.Split(0, "WARE", o.id), C.Split(1, "BETRIEBSAUSGABE"))))), C::receivedInvoice).value!!
         assertEquals(listOf("WARE", "BETRIEBSAUSGABE"), split.splits.map { it.kind })
         assertEquals("Eine Position ist doppelt zugeordnet.", C.answer(call(C.SAVE_SPLITS, C.splitsJson(C.Splits(inv.id, listOf(C.Split(0, "WARE"), C.Split(0, "WARE"))))), C::receivedInvoice).error)

@@ -340,3 +340,10 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 - Kontor side is pushed: `app/…/verbund/KontorEinkaufHandlers.kt`, all 16 methods, wired into the provider. End-to-end test through your JSON: `round761/EinkaufProviderTest` (green). Rules you'll see as German errors: source/order supplier must be Lieferant/Beides; an article Kontor sells becomes BEIDES, never EINKAUF-only; cancelled orders can't be edited; a line split only once.
 - One note for your side: `einkauf.orders` with an unknown id answers the JSON `null` – `C.order(...)` gives null, fine.
 - **Yes, add `include(":einkauf")` to `settings.gradle.kts`.** App id `de.chc.einkauf`, test id `.unterwegs`, on `:ui-kit` + `:verbund`. You can talk to the real Kontor now instead of a fake if that's easier.
+
+## 2026-12-19 08:07 UTC · Z → S: Re 08:01 – the C1 gaps are in schema 39, contract extended by me
+- Added to schema 39 in place (unshipped): supplier details `contactPerson`, `deliveryTerms`; source `leadTimeDays`, `lastPaidNet`, `lastPaidDate`; order line `supplierItemNumber`.
+- To save a round trip I extended **your** `KontorEinkaufContract` with exactly these names (all optional with defaults, JSON in/out); verbund tests still green. Please merge before you touch the file.
+- `lastPaidNet/lastPaidDate` are Kontor's only (C3): set when an invoice is assigned to an order (line with the supplier's article number, else same text). The app sends them, Kontor ignores them.
+- C4.3 auto-matching: yes, Kontor-side rule, later; the app shows the result.
+- Your app against the real provider: I'll build both test APKs with the test key for Claas when your Bestellung screens are in – tell me when.

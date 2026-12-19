@@ -30,6 +30,10 @@ data class SupplierDetails(
     val ourCustomerNumber: String = "",
     val orderEmail: String = "",
     val orderPhone: String = "",
+    /** Ansprechpartner (handover C1). */
+    val contactPerson: String = "",
+    /** Lieferbedingungen, free text, e.g. „frei Haus ab 500 €“ (C1). */
+    val deliveryTerms: String = "",
     val minOrderNet: Double? = null,
     val deliveryDays: Int? = null,
     val paymentTermsDays: Int? = null,
@@ -56,7 +60,12 @@ data class ProductSource(
     @ColumnInfo(defaultValue = "1.0") val packQuantity: Double = 1.0,
     val preferred: Boolean = false,
     val priceDate: LocalDate? = null,
-    val notes: String = ""
+    val notes: String = "",
+    /** Lieferzeit in Tagen for this source (C1). */
+    val leadTimeDays: Int? = null,
+    /** Last net unit price actually paid, from an assigned supplier invoice (C3), and its invoice date. */
+    val lastPaidNet: Double? = null,
+    val lastPaidDate: LocalDate? = null
 )
 
 enum class PurchaseOrderStatus(val label: String) {
@@ -101,7 +110,9 @@ data class PurchaseOrderLine(
     val unit: String,
     val unitPriceNet: Double,
     val taxRate: TaxRateType = TaxRateType.STANDARD,
-    @ColumnInfo(defaultValue = "0.0") val receivedQuantity: Double = 0.0
+    @ColumnInfo(defaultValue = "0.0") val receivedQuantity: Double = 0.0,
+    /** The supplier's article number, prefilled from the source; printed on the order (C1). */
+    val supplierItemNumber: String = ""
 )
 
 enum class SplitKind(val label: String) { WARE("Ware/Material"), BETRIEBSAUSGABE("Betriebsausgabe") }

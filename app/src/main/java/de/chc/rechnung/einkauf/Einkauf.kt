@@ -90,6 +90,27 @@ object Einkauf {
         dao.order(orderId)?.let { dao.upsertOrder(it.copy(status = PurchaseOrderStatus.STORNIERT, updatedAt = now)) }
     }
 
+    /**
+     * C3: when a supplier invoice is assigned to an order, remember per source what was actually paid. An invoice line
+     * belongs to an order line if it carries the supplier's article number in its text, else if its text equals the
+     * line's description. Unit price = the line's net price, else line total / quantity. Lines without a match: nothing.
+     */
+    suspend fun rememberPaidPrices(db: AppDatabase, orderId: Long, invoice: de.chc.rechnung.einvoice.EInvoiceReader.Invoice, invoiceDate: java.time.LocalDate?) {
+        val dao = db.einkaufDao()
+        val order = dao.order(orderId) ?: return
+        for (l in dao.lines(orderId)) {
+            val productId = l.productId ?: continue
+            val source = dao.sourcesFor(productId).firstOrNull { it.supplierId == order.supplierId } ?: continue
+            val number = l.supplierItemNumber.ifBlank { source.supplierItemNumber }.trim()
+            val hit = invoice.lines.firstOrNull { number.isNotEmpty() && it.name.contains(number, ignoreCase = true) }
+                ?: invoice.lines.firstOrNull { it.name.trim().equals(l.description.trim(), ignoreCase = true) }
+                ?: continue
+            val unit = hit.netPrice ?: hit.lineTotal?.let { t -> hit.quantity?.takeIf { it.signum() != 0 }?.let { q -> t.divide(q, 4, java.math.RoundingMode.HALF_UP) } }
+                ?: continue
+            dao.upsertSource(source.copy(lastPaidNet = unit.toDouble(), lastPaidDate = invoiceDate ?: order.orderDate))
+        }
+    }
+
     /** Margin hint for an article: sales price net minus purchase price net, and percent of the sales price. */
     fun margin(salesNet: Double, purchaseNet: Double?): Pair<Double, Double>? =
         if (purchaseNet == null || salesNet <= 0.0) null else (salesNet - purchaseNet) to ((salesNet - purchaseNet) / salesNet * 100.0)
