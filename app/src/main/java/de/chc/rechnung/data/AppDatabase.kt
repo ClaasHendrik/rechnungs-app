@@ -23,7 +23,8 @@ import androidx.room.TypeConverters
         // --- Z (Einkauf), schema 39 ---
         de.chc.rechnung.einkauf.SupplierDetails::class, de.chc.rechnung.einkauf.ProductSource::class,
         de.chc.rechnung.einkauf.PurchaseOrder::class, de.chc.rechnung.einkauf.PurchaseOrderLine::class,
-        de.chc.rechnung.einkauf.ReceivedInvoiceSplit::class
+        de.chc.rechnung.einkauf.ReceivedInvoiceSplit::class,
+        de.chc.rechnung.einkauf.StockItem::class, de.chc.rechnung.einkauf.StockMovement::class
     ],
     version = 39,
     exportSchema = true
@@ -58,6 +59,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun bankLineDao(): de.chc.rechnung.belege.BankLineDao
     abstract fun bankCsvMappingDao(): de.chc.rechnung.belege.BankCsvMappingDao
     abstract fun einkaufDao(): de.chc.rechnung.einkauf.EinkaufDao
+    abstract fun lagerDao(): de.chc.rechnung.einkauf.LagerDao
     // --- end S ---
 
     companion object {

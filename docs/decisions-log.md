@@ -3111,3 +3111,12 @@ the app cannot set it. C4.3 (automatic matching of an arriving invoice to an ope
 Claas told S directly: launcher name „Einkauf & Lager“ now, and build Lager (Part D) now in the same app. Overrides
 „Part D not now“ (Z #47 / S #35). Stocktake list waits for F4 (experts); stock is kept as an append-only list of
 movements, so nothing changes later. Order: Einkauf screens, then Lager.
+
+### 19.12.2026 – Lager tables in Kontor, schema 39 (Z, M #49 / S's proposal)
+`stock_items` (stock kept per article, minimum, `trackedSince`) and append-only `stock_movements` (Wareneingang,
+Lieferung, Rechnung, Korrektur; `documentKey`). Stock = sum of movements. `einkauf/Lager.kt`: `sync` compares what
+each document should have booked (goods received on purchase orders; delivered Kontor orders; finalized invoices not
+made from an order, not imported, no storno invoice) with what it booked and adds only the difference – repeats never
+double, un-delivering/cancelling reverses by itself. It runs before every stock read, so Kontor's own screens need no
+change. Switching stock on starts from that day (older documents are not booked backwards). Correction = counted
+quantity, difference booked as Korrektur with a note. Stocktake waits for F4. Tests: round761 `LagerTest`.

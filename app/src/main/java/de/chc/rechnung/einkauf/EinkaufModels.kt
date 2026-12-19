@@ -160,3 +160,53 @@ interface EinkaufDao {
     @Query("SELECT * FROM received_invoice_splits WHERE receivedInvoiceId = :id ORDER BY lineIndex") suspend fun splits(id: Long): List<ReceivedInvoiceSplit>
     @Query("DELETE FROM received_invoice_splits WHERE receivedInvoiceId = :id") suspend fun deleteSplits(id: Long)
 }
+
+// ---- Lager (Part D, Claas 19.12.: built now too) -----------------------------------------------------------------------
+
+/** An article whose stock is kept. Movements count only from [trackedSince] on, so switching on starts from zero. */
+@Entity(
+    tableName = "stock_items",
+    foreignKeys = [ForeignKey(entity = Product::class, parentColumns = ["id"], childColumns = ["productId"], onDelete = ForeignKey.CASCADE)]
+)
+data class StockItem(
+    @PrimaryKey val productId: Long,
+    val tracked: Boolean = true,
+    val minStock: Double? = null,
+    val trackedSince: LocalDate,
+    val updatedAt: Long = 0
+)
+
+enum class StockKind(val label: String) {
+    WARENEINGANG("Wareneingang"), LIEFERUNG("Lieferung"), RECHNUNG("Rechnung"), KORREKTUR("Korrektur")
+}
+
+/**
+ * Append-only: stock = sum of movements. Nothing is overwritten; a correction or a reversal is a new movement.
+ * [documentKey] ("po:7", "order:12", "invoice:40") lets Kontor book only the difference to what a document already booked.
+ */
+@Entity(
+    tableName = "stock_movements",
+    foreignKeys = [ForeignKey(entity = Product::class, parentColumns = ["id"], childColumns = ["productId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("productId"), Index("documentKey")]
+)
+data class StockMovement(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val productId: Long,
+    val date: LocalDate,
+    val quantity: Double,
+    val kind: StockKind,
+    val documentKey: String? = null,
+    val note: String = "",
+    val createdAt: Long = 0
+)
+
+@Dao
+interface LagerDao {
+    @Upsert suspend fun upsertItem(i: StockItem)
+    @Query("SELECT * FROM stock_items") suspend fun items(): List<StockItem>
+    @Query("SELECT * FROM stock_items WHERE productId = :productId") suspend fun item(productId: Long): StockItem?
+    @androidx.room.Insert suspend fun insert(m: StockMovement): Long
+    @Query("SELECT * FROM stock_movements WHERE productId = :productId ORDER BY date DESC, id DESC") suspend fun movements(productId: Long): List<StockMovement>
+    @Query("SELECT * FROM stock_movements WHERE documentKey IS NOT NULL") suspend fun documentMovements(): List<StockMovement>
+    @Query("SELECT COALESCE(SUM(quantity), 0) FROM stock_movements WHERE productId = :productId") suspend fun stock(productId: Long): Double
+}

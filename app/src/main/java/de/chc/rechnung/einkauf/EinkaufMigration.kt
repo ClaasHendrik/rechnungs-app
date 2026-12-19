@@ -3,7 +3,7 @@ package de.chc.rechnung.einkauf
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-/** Schema 39 (Z): Einkauf tables (generated below from Room's schema 39) + received_invoices.purchaseOrderId. */
+/** Schema 39 (Z): Einkauf + Lager tables (generated below from Room's schema 39) + received_invoices.purchaseOrderId. */
 val MIGRATION_38_39 = object : Migration(38, 39) {
     override fun migrate(db: SupportSQLiteDatabase) {
         SQL.forEach { db.execSQL(it) }
@@ -23,6 +23,10 @@ val MIGRATION_38_39 = object : Migration(38, 39) {
         "CREATE TABLE IF NOT EXISTS `received_invoice_splits` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `receivedInvoiceId` INTEGER NOT NULL, `lineIndex` INTEGER NOT NULL, `kind` TEXT NOT NULL, `purchaseOrderId` INTEGER, `suggested` INTEGER NOT NULL, FOREIGN KEY(`receivedInvoiceId`) REFERENCES `received_invoices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`purchaseOrderId`) REFERENCES `purchase_orders`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
         "CREATE UNIQUE INDEX IF NOT EXISTS `index_received_invoice_splits_receivedInvoiceId_lineIndex` ON `received_invoice_splits` (`receivedInvoiceId`, `lineIndex`)",
         "CREATE INDEX IF NOT EXISTS `index_received_invoice_splits_purchaseOrderId` ON `received_invoice_splits` (`purchaseOrderId`)",
+        "CREATE TABLE IF NOT EXISTS `stock_items` (`productId` INTEGER NOT NULL, `tracked` INTEGER NOT NULL, `minStock` REAL, `trackedSince` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`productId`), FOREIGN KEY(`productId`) REFERENCES `products`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE TABLE IF NOT EXISTS `stock_movements` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `productId` INTEGER NOT NULL, `date` INTEGER NOT NULL, `quantity` REAL NOT NULL, `kind` TEXT NOT NULL, `documentKey` TEXT, `note` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, FOREIGN KEY(`productId`) REFERENCES `products`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE INDEX IF NOT EXISTS `index_stock_movements_productId` ON `stock_movements` (`productId`)",
+        "CREATE INDEX IF NOT EXISTS `index_stock_movements_documentKey` ON `stock_movements` (`documentKey`)",
         "ALTER TABLE received_invoices ADD COLUMN purchaseOrderId INTEGER"
     )
 }
