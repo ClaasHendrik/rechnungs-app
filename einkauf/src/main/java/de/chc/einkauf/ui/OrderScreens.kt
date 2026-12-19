@@ -129,7 +129,8 @@ data class LineForm(val productId: Long?, val description: String, val quantity:
  * (pack unit and price) – or free lines. Kontor gives the number when it is saved.
  */
 @Composable
-fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit) {
+/** [reorderFor]: a supplier id – a new order prefilled with that supplier's lines from the Lager reorder suggestion. */
+fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reorderFor: Long? = null) {
     val app = einkaufApp()
     var suppliers by remember { mutableStateOf<List<C.Supplier>>(emptyList()) }
     var articles by remember { mutableStateOf<List<C.Article>>(emptyList()) }
@@ -147,6 +148,16 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit) {
         suppliers = app.source.suppliers().orEmpty()
         articles = app.source.articles().orEmpty()
         if (id == 0L) nextNumber = app.source.nextOrderNumber()?.number
+        if (id == 0L && reorderFor != null) {
+            supplierId = reorderFor
+            suppliers.firstOrNull { it.id == reorderFor }?.details?.deliveryDays?.let { expected = orderDate.plusDays(it.toLong()) }
+            // Packs of the preferred source when it sells in packs, else the missing quantity in the article's unit.
+            lines = app.source.reorderSuggestion().orEmpty().filter { it.supplierId == reorderFor }.map { l ->
+                val tax = articles.firstOrNull { it.id == l.productId }?.taxRate ?: "STANDARD"
+                LineForm(l.productId, l.name, Money.qtyField(l.packs ?: l.missing), l.packUnit.ifBlank { l.unit },
+                    Money.field(l.purchasePriceNet), tax, l.supplierItemNumber)
+            }
+        }
         else app.source.orders()?.firstOrNull { it.id == id }?.let { o ->
             base = o; supplierId = o.supplierId; notes = o.notes
             orderDate = runCatching { LocalDate.parse(o.orderDate) }.getOrDefault(LocalDate.now())

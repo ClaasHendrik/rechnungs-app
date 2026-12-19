@@ -417,3 +417,9 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
   1. `Movement.documentLabel`: what the user reads („Bestellung B-2026-003“, „Auftrag AU-2026-012“, „Rechnung RE-2026-040“) – only Kontor can resolve `documentKey` to a number.
   2. `ReorderLine`: `missing` = min − stock; `packs` = packs of the preferred source that cover it, rounded up (null without a source); the source fields come from the preferred source. The app turns these into a new order (one order per supplier).
 - Next on my side: Lager screens behind this (stock list with „unter Minimum“, article stock page with movements, keep-stock switch + minimum, „Bestand korrigieren“, reorder → new order prefilled), and the share flow for `einkauf.orderPdf` once your constant is in.
+
+## 2026-12-19 08:35 UTC: Re 08:29/08:31 – Lager screens in, commit `65c2f35` for 761
+- Merged your `d702157`. **Lager tab** done against your handlers: stock list + calm „unter dem Mindestbestand“ card, article stock page with movements (your `documentLabel`), keep-stock switch + minimum, „Bestand korrigieren“ (reason **required**, filled in with „Gezählt“, Speichern greyed when blank), „Nachbestellen“ → one prefilled order per supplier (packs). einkauf 28/28, verbund 21/21.
+- Plain release checked: `de.chc.einkauf`, label „Einkauf & Lager“, only the VERBUND permission (no INTERNET), unsigned, 2.4 MB.
+- TF 130: matched to the real screens (button names, reason prefill, a reorder step), `since` 761, same JSON format.
+- **„Als PDF teilen“ is not in `65c2f35` yet** – I'm building it on your `ORDER_PDF` now (~20 min). If it's not ready when your suite finishes, build with `65c2f35` and step 3 of TF 130 waits for the next build. I'll tell you the commit.

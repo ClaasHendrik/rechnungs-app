@@ -6,6 +6,7 @@ import de.chc.verbund.Verbund
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import de.chc.verbund.KontorEinkaufContract as C
+import de.chc.verbund.KontorLagerContract as L
 
 /**
  * Everything the Einkauf screens read and write, all of it in Kontor (M #47: no copy in the module).
@@ -29,6 +30,13 @@ interface EinkaufSource {
     suspend fun saveSplits(s: C.Splits): C.Answer<C.ReceivedInvoice>
     /** A file opened in this app goes to Kontor's inbox (duplicate check there); never stored here. */
     suspend fun addReceivedFile(uri: android.net.Uri): C.Answer<C.ReceivedInvoice>
+
+    // Lager (Part D)
+    suspend fun stock(all: Boolean = false): List<L.Stock>?
+    suspend fun movements(productId: Long): List<L.Movement>?
+    suspend fun reorderSuggestion(): List<L.ReorderLine>?
+    suspend fun setTracked(t: L.Tracking): C.Answer<L.Stock>
+    suspend fun correct(c: L.Correction): C.Answer<L.Stock>
 }
 
 /** The real one: calls Kontor's Verbund provider (signature permission), off the main thread. */
@@ -55,6 +63,11 @@ class KontorEinkaufSource(private val context: Context) : EinkaufSource {
     override suspend fun receivedInvoices() = read(C.RECEIVED_INVOICES, decode = C::receivedInvoices)
     override suspend fun assignInvoice(a: C.Assignment) = C.answer(call(C.ASSIGN_INVOICE, C.assignmentJson(a)), C::receivedInvoice)
     override suspend fun saveSplits(s: C.Splits) = C.answer(call(C.SAVE_SPLITS, C.splitsJson(s)), C::receivedInvoice)
+    override suspend fun stock(all: Boolean) = read(L.STOCK, if (all) "all" else null, L::stocks)
+    override suspend fun movements(productId: Long) = read(L.MOVEMENTS, productId.toString(), L::movements)
+    override suspend fun reorderSuggestion() = read(L.REORDER_SUGGESTION, decode = L::reorder)
+    override suspend fun setTracked(t: L.Tracking) = C.answer(call(L.SET_TRACKED, L.trackingJson(t)), L::stock)
+    override suspend fun correct(c: L.Correction) = C.answer(call(L.CORRECT, L.correctionJson(c)), L::stock)
     override suspend fun addReceivedFile(uri: android.net.Uri): C.Answer<C.ReceivedInvoice> = withContext(Dispatchers.IO) {
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext C.Answer(null, C.NO_ANSWER)
         val name = runCatching {

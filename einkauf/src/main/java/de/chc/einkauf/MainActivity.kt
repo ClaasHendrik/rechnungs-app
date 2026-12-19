@@ -46,6 +46,11 @@ import de.chc.einkauf.ui.OrderScreen
 import de.chc.einkauf.ui.OrdersList
 import de.chc.einkauf.ui.SourceEditorScreen
 import de.chc.einkauf.ui.SupplierEditorScreen
+import de.chc.einkauf.ui.CorrectStockScreen
+import de.chc.einkauf.ui.LagerAddScreen
+import de.chc.einkauf.ui.LagerList
+import de.chc.einkauf.ui.ReorderScreen
+import de.chc.einkauf.ui.StockScreen
 import de.chc.einkauf.ui.SuppliersList
 import de.chc.rechnung.ui.components.Card
 import de.chc.rechnung.ui.components.FilterChip
@@ -93,9 +98,9 @@ fun EinkaufRoot(onExit: () -> Unit) {
         "home" -> Scaffold(topBar = { TopAppBar(title = { Text("Einkauf & Lager") }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
                 if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!)
-                // Four areas: a row that scrolls sideways on narrow phones.
+                // Five areas: a row that scrolls sideways on narrow phones.
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Lieferanten", "Artikel", "Bestellungen", "Rechnungen").forEachIndexed { i, label ->
+                    listOf("Lieferanten", "Artikel", "Bestellungen", "Rechnungen", "Lager").forEachIndexed { i, label ->
                         FilterChip(selected = tab == i, onClick = { tab = i }, label = { Text(label) })
                     }
                 }
@@ -105,7 +110,8 @@ fun EinkaufRoot(onExit: () -> Unit) {
                             onFromCustomer = { push(page("supplierFromCustomer", it)) })
                         1 -> ArticlesList(reload, onOpen = { push(page("article", it)) }, onNew = { push("newArticle") })
                         2 -> OrdersList(reload, onOpen = { push(page("order", it)) }, onNew = { push(page("orderEdit", 0)) })
-                        else -> InvoicesList(reload, onOpen = { push(page("invoice", it)) }, onChanged = { reload++ })
+                        3 -> InvoicesList(reload, onOpen = { push(page("invoice", it)) }, onChanged = { reload++ })
+                        else -> LagerList(reload, onOpen = { push(page("stock", it)) }, onAdd = { push("lagerAdd") }, onReorder = { push("reorder") })
                     }
                 }
                 TextButton(onClick = { push("licenses") }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
@@ -124,6 +130,14 @@ fun EinkaufRoot(onExit: () -> Unit) {
             reload++
             // A new order opens on its own page; a changed one goes back to it.
             stack = stack.dropLast(1).let { st -> if (ids[0] == 0L) st + page("order", saved) else st }
+        })
+        "lagerAdd" -> LagerAddScreen(onBack = pop, onOpen = { stack = stack.dropLast(1) + page("stock", it) })
+        "stock" -> StockScreen(productId = ids[0], reload = reload, onBack = pop, onCorrect = { push(page("correct", ids[0])) }, onChanged = { reload++ })
+        "correct" -> CorrectStockScreen(productId = ids[0], onBack = pop, onSaved = saved)
+        "reorder" -> ReorderScreen(reload = reload, onBack = pop, onOrder = { push(page("orderReorder", it)) }, onOpenArticle = { push(page("article", it)) })
+        "orderReorder" -> OrderEditorScreen(id = 0, reorderFor = ids[0], onBack = pop, onSaved = { saved ->
+            reload++
+            stack = stack.dropLast(1) + page("order", saved)
         })
         "invoice" -> InvoiceScreen(id = ids[0], onBack = pop, onSaved = saved)
         "licenses" -> LicensesScreen(onBack = pop)
