@@ -9,6 +9,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Belege">
         <activity
+            android:theme="@style/Theme.Belege.Starting"
             android:name="de.chc.belege.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">

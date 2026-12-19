@@ -1,5 +1,6 @@
 package de.chc.scanner
 
+import de.chc.rechnung.ui.theme.installKontorSplash
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -39,6 +40,7 @@ class MainActivity : ComponentActivity() {
     private val model: ScanModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
         super.onCreate(savedInstanceState)
         setContent { RechnungTheme { ScannerApp(model) } }
     }

@@ -1,5 +1,6 @@
 package de.chc.zeiten
 
+import de.chc.rechnung.ui.theme.installKontorSplash
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -54,6 +55,7 @@ import de.chc.verbund.KontorZeitenContract as C
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent { RechnungTheme { ZeitenAppRoot(onExit = { finish() }, start = startFrom(intent)) } }
