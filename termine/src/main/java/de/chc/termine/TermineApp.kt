@@ -8,6 +8,7 @@ import de.chc.rechnung.ui.theme.StyleChoice
 import de.chc.rechnung.ui.theme.UiChoiceSource
 import de.chc.verbund.KontorClient
 import de.chc.verbund.Verbund
+import de.chc.verbund.VerbundChanges
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -18,6 +19,10 @@ class TermineApp : Application(), UiChoiceSource {
     @Volatile var source: TermineSource = KontorTermineSource(this)
     /** Replaced in tests (Robolectric has no Kontor). */
     @Volatile var kontor: (Context) -> KontorState = ::kontorState
+    /** Every change Kontor reports for the appointment tables (also changes made in Kontor or by another device's restore). Replaced in tests. */
+    @Volatile var changes: () -> Flow<Unit> = {
+        VerbundChanges.changes(this, KontorClient.kontorPackage(this) ?: Verbund.KONTOR_PACKAGES.first(), VerbundChanges.TERMINE)
+    }
 
     private val prefs by lazy { getSharedPreferences("termine_look", Context.MODE_PRIVATE) }
     private val choices by lazy { MutableStateFlow(LOOK_DEFAULTS.mapValues { (k, d) -> prefs.getString(k, d) ?: d }) }

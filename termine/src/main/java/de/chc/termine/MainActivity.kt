@@ -47,6 +47,7 @@ import de.chc.termine.ui.VIEW_WEEK
 import de.chc.termine.ui.WeekScreen
 import de.chc.verbund.Verbund
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
@@ -73,6 +74,8 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now()) {
     var reload by remember { mutableIntStateOf(0) }
     var kontor by remember { mutableStateOf<KontorState?>(null) }
     LaunchedEffect(reload) { kontor = withContext(Dispatchers.IO) { app.kontor(context) } }
+    // Live: when the appointments change in Kontor (or anywhere), what is open reads Kontor again. The first emission is the start.
+    LaunchedEffect(Unit) { app.changes().drop(1).collect { reload++ } }
     val wide = LocalConfiguration.current.screenWidthDp >= 840
     var view by remember { mutableStateOf(app.view ?: if (wide) VIEW_STAFF else VIEW_WEEK) }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onExit() }
