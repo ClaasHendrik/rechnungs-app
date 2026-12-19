@@ -92,7 +92,7 @@ fun SuppliersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit, onFrom
 
 @Composable
 private fun SupplierCard(s: C.Supplier, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Card(Modifier.fillMaxWidth().clickable(onClickLabel = "öffnen", onClick = onClick)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(s.name, style = MaterialTheme.typography.titleMedium)
             val place = listOf(s.postalCode, s.city).filter { it.isNotBlank() }.joinToString(" ")

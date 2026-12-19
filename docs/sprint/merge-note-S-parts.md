@@ -9,7 +9,7 @@ mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-
 |---|---|---|---|
 | Scanner | de.chc.scanner | 0.1.0 / versionCode 8 | `:scanner` |
 | Zeiten & Projekte | de.chc.zeiten | 0.1.0 / versionCode 5 | `:zeiten` |
-| Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 3 | `:einkauf` |
+| Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 4 | `:einkauf` |
 | Termine | de.chc.termine | 0.1.0 / versionCode 2 | `:termine` |
 
 Kontor parts by S: the Verbund contract module `:verbund`; Kontor handlers for Zeiten (`verbund/KontorZeitenHandlers.kt`),
@@ -52,9 +52,9 @@ Gaps (all deliberate for v1, none hidden):
 ## 2. Open / parked work (next step, where)
 - Termine: series erledigt per date → `KontorTermineHandlers.done` needs a per-date done table (schema change) – ask
   Claas first.
-- M #41.3: TalkBack labels done for Termine, Zeiten, Scanner and Einkauf's main screens (TF 165: one stop per switch /
-  radio row, named remove buttons, headings). Open: the contrast half of the pass and Einkauf's secondary screens →
-  per app with the style audit tool.
+- M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
+  `ExtraAppContrastTest` checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)
+  in all 8 styles light/dark – all pass, no colour changed. Belege is Z's.
 - Remove old take-over code (ZeitenMoved/ZeitenMirror; Z: BelegeMoved/BelegeMirror) once every test phone has handed
   its data back.
 - Storyboard proposal 2: a record opened in Kontor from an extra app opens in the caller's task, so a second Kontor
@@ -74,7 +74,7 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 - Unit tests: `./gradlew :scanner:testDebugUnitTest :zeiten:testDebugUnitTest :einkauf:testDebugUnitTest
   :termine:testDebugUnitTest :verbund:testDebugUnitTest --max-workers=2` (Termine 25, Einkauf 34, :verbund 31).
 - Kontor tests for S's parts: `:app:testGeneralDebugUnitTest --tests 'de.chc.rechnung.termine.*' --tests
-  'de.chc.rechnung.verbund.*' --tests 'de.chc.rechnung.round763.*' --tests 'de.chc.rechnung.round764.*' --tests 'de.chc.rechnung.round765.*'`.
+  'de.chc.rechnung.verbund.*' --tests 'de.chc.rechnung.round763.*' --tests 'de.chc.rechnung.round764.*' --tests 'de.chc.rechnung.round765.*' --tests 'de.chc.rechnung.ui.theme.ExtraAppContrastTest'`. Termine screenshots: `:termine:testDebugUnitTest --tests 'de.chc.termine.Termine*Shots*'` → `termine/build/protocol-shots`.
 - Release (hand-over): `:termine:assembleRelease` (and :scanner/:zeiten/:einkauf), unsigned, no `-Punterwegs`;
   check `aapt dump badging` → package + versionCode, and no INTERNET.
 - Signing tool app list: `tools/apk-signer/src/KontorSigner.java` KONTOR_APPS (Termine added 19.12.).
@@ -102,4 +102,4 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 | 162 | termine | reminders (`Reminders.kt`: `due`, `run`, `ReminderReceiver`, `BootReceiver`) |
 | 163 | termine | „Findet doch statt“ (`TerminScreen.restoreDay`, `KontorTermineHandlers.skip` with `skipped = false`) |
 | 164 | zeiten | only complete saves, calm messages (`SAVE_HINT`, `entry.upsertAll`, `DraftRequest.entryIds`, `KontorZeitenContract.calm`) |
-| 165 | termine/zeiten/scanner | TalkBack (`toggleable`/`selectable` rows, `onClickLabel`, named remove buttons) |
+| 165 | termine/zeiten/scanner/einkauf | TalkBack (`toggleable`/`selectable` rows, `onClickLabel`, named remove buttons) |

@@ -98,7 +98,7 @@ fun InvoicesList(reload: Int, onOpen: (Long) -> Unit, onChanged: () -> Unit) {
 
 @Composable
 private fun InvoiceCard(inv: C.ReceivedInvoice, state: String, onOpen: (Long) -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable { onOpen(inv.id) }) {
+    Card(Modifier.fillMaxWidth().clickable(onClickLabel = "öffnen") { onOpen(inv.id) }) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(inv.sellerName, style = MaterialTheme.typography.titleMedium)
             Text(listOfNotNull("Nr. ${inv.number}", inv.issueDate?.let { "vom ${deDate(it)}" }, inv.grandTotal?.let { Money.euro(it) }).joinToString(" · "),

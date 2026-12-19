@@ -104,7 +104,7 @@ fun OrdersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
 
 @Composable
 private fun OrderCard(o: C.Order, supplier: String?, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Card(Modifier.fillMaxWidth().clickable(onClickLabel = "öffnen", onClick = onClick)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(o.number, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

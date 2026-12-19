@@ -103,7 +103,7 @@ fun LagerList(reload: Int, onOpen: (Long) -> Unit, onAdd: () -> Unit, onReorder:
 
 @Composable
 private fun StockCard(s: L.Stock, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Card(Modifier.fillMaxWidth().clickable(onClickLabel = "öffnen", onClick = onClick)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(s.name, style = MaterialTheme.typography.titleMedium)
             Text("Bestand: " + qty(s.quantity, s.unit) + (s.minStock?.let { " · mindestens " + qty(it, s.unit) } ?: ""),
@@ -123,7 +123,7 @@ fun LagerAddScreen(onBack: () -> Unit, onOpen: (Long) -> Unit) {
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (list?.isEmpty() == true) item { Hint("Sie führen schon für alle Artikel einen Bestand.") }
             items(list.orEmpty(), key = { it.productId }) { s ->
-                Card(Modifier.fillMaxWidth().clickable { onOpen(s.productId) }) {
+                Card(Modifier.fillMaxWidth().clickable(onClickLabel = "öffnen") { onOpen(s.productId) }) {
                     Text(s.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
                 }
             }
@@ -269,7 +269,7 @@ fun ReorderScreen(reload: Int, onBack: () -> Unit, onOrder: (Long) -> Unit, onOp
                 item { Section("Ohne Bezugsquelle") }
                 item { Text("Legen Sie im Artikel eine Bezugsquelle an, dann schlägt die App Lieferant und Menge vor.", style = MaterialTheme.typography.bodySmall) }
                 items(group, key = { "n" + it.productId }) { l ->
-                    Card(Modifier.fillMaxWidth().clickable { onOpenArticle(l.productId) }) {
+                    Card(Modifier.fillMaxWidth().clickable(onClickLabel = "öffnen") { onOpenArticle(l.productId) }) {
                         Text("${l.name}: fehlen ${qty(l.missing, l.unit)}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
                     }
                 }

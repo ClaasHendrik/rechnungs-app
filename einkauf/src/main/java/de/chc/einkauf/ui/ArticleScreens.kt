@@ -96,7 +96,7 @@ fun ArticlesList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
 
 @Composable
 private fun ArticleCard(a: C.Article, suppliers: Map<Long, String>, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Card(Modifier.fillMaxWidth().clickable(onClickLabel = "öffnen", onClick = onClick)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(a.name, style = MaterialTheme.typography.titleMedium)
             val pref = a.sources.firstOrNull { it.preferred }
@@ -150,7 +150,7 @@ fun ArticleScreen(id: Long, reload: Int, onBack: () -> Unit, onOpenSource: (Long
             if (a.sources.isEmpty()) item { Hint("Noch keine Bezugsquelle. Wo kaufen Sie diesen Artikel?") }
             val best = cheapest(a.sources)?.takeIf { a.sources.size > 1 }
             items(a.sources.sortedBy { unitPrice(it) }, key = { it.id }) { s ->
-                Card(Modifier.fillMaxWidth().clickable { onOpenSource(s.id) }) {
+                Card(Modifier.fillMaxWidth().clickable(onClickLabel = "öffnen") { onOpenSource(s.id) }) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(suppliers[s.supplierId] ?: "Lieferant", style = MaterialTheme.typography.titleMedium)
                         val pack = if (Money.parse(s.packQuantity)?.compareTo(java.math.BigDecimal.ONE) == 0) s.packUnit.ifBlank { a.unit }
