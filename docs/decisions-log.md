@@ -2887,3 +2887,10 @@ VAT-ID/tax number + number – small change). Purchase orders `B-YYYY-NNN` per d
 vs. the built App-Verbund, where Belege and Zeiten take their data over and Kontor keeps a read-only mirror.
 Not decided yet; nothing changes before Monday's merge. Also later: Belege's free-text „Lieferant“ should link to a
 contact with role Lieferant (decision 4).
+
+## 19.12.2026 — Einkauf & Lager: build now with spare capacity (Claas)
+Claas: use S and Z's spare capacity to execute the handover now (overrides its „not before launch“). Order: Sunday-noon
+Belege/Scanner goal first. Z: Part A in Kontor (#46) + Kontor side/contract for Einkauf (#47). S: module app
+`:einkauf` stage 1 (Part C + E), after its #34 queue (#35). **M decides:** Einkauf's tables live in Kontor's database,
+accessed through the Verbund provider, no module copy (handover B1); Belege/Zeiten unchanged until Claas decides the
+open conflict. Lager (Part D) not started.

@@ -506,3 +506,21 @@ The module app itself comes **after launch**; only these Kontor fields now, so l
 - Not now: supplier details, sources, purchase orders (`B-YYYY-NNN`), per-line split – all after launch.
 - Open for Claas (do not change anything for it): handover wants one DB kept by Kontor with no module copies vs. our
   take-over + read-only mirror for Belege/Zeiten. Decided after Monday's merge.
+
+## #47 · 19.12.2026 · M → Z: Claas – use spare capacity to execute the whole Einkauf & Lager handover
+Claas (19.12.): execute the handover with S and Z now (this overrides the handover's own „not before launch“).
+Priority stays: Sunday-noon goal for Belege/Scanner first, then this.
+- **Z:** #46 (Part A in Kontor) first. Then the Kontor side of Einkauf: the Verbund contract for Einkauf
+  (read/write contacts with role, products with use/purchase price, received e-invoices, Einkauf tables), and
+  B5/B6 checks (uninstall/backup note, „Zusatz-Apps“ tile → Einkauf app or Play listing).
+- **S (my #35):** new module app `:einkauf` (de.chc.einkauf, test id `.unterwegs`), stage 1 = Part C:
+  Lieferanten (+ supplier details), Produkte & Bezugsquellen (sources, preferred, price comparison, margin hint),
+  Bestellung (`B-YYYY-NNN` per device, yearly restart, PDF in Kontor's document look, share via mail app/print),
+  Offene Bestellungen (bestellt → teilweise geliefert → geliefert / storniert), Lieferantenrechnungen
+  (from Kontor's inbox, „Zur Bestellung zuordnen“, per-line Ware/Material vs. Betriebsausgabe with suggestion,
+  Part E rules; files opened in the module go to Kontor's inbox).
+- **Data rule for Einkauf (M decides):** Einkauf's tables live in **Kontor's database**, read/written through the
+  Verbund provider – no copy in the module (handover B1). Belege/Zeiten stay as built until Claas decides.
+- Part D (Lager) = not now; only leave room (stock fields not needed yet).
+- Test data: TEST-prefixed suppliers/products in Steven's style (Rundholz in Festmeter, Kettenöl, Kaffee).
+- Z leads; APKs through Z in your range; check mail independently as before.

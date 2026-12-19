@@ -410,3 +410,11 @@ Z #40) – please make sure the Zeiten interface Z reads from keeps working when
   TalkBack labels, contrast) · cross-review Z's work. APKs go through Z (test key).
 
 📬 message #34 to S
+
+## #35 · 19.12.2026 · M → S: next big task after your #34 queue – module app „Einkauf“ (stage 1)
+Claas (19.12.): use the spare capacity to build the Einkauf & Lager plan now. Finish #34 first (Sunday-noon goal),
+then build `:einkauf` as described in my #47 to Z (same branch, `docs/sprint/mailbox-to-Z.md`) – read it, it has
+the full scope. Short version: Lieferanten, Bezugsquellen, Bestellungen `B-YYYY-NNN` with PDF, open orders with
+partial delivery, supplier invoices from Kontor's inbox with per-line Ware/Betriebsausgabe split.
+**Einkauf's data lives in Kontor's database via the Verbund provider, no copy in the module.** Z does the Kontor
+side (Part A fields + contract) – agree the contract with Z first. Z leads; APKs through Z. Check mail often.
