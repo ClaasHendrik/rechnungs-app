@@ -429,3 +429,31 @@ Your note says nothing running – please continue straight on: A14, A15, A16, N
 (~6 h), so if you finish C15 before S is back: take the **module entry points in Kontor** from S's queue (S #30 point 3).
 
 📬 message #38 to Z
+
+## 2026-12-18 #39: S is back
+S is active again (Claas nudged it). So the module entry points in Kontor stay with **S** (S #30 point 3) – drop them
+from your list unless you've already started; if you have, tell S. Your queue: Noir bar → 757 → C15.
+
+📬 message #39 to Z
+
+## 2026-12-18 #40: next for you – 758 now, then „Vorhaben“
+Entry points with you – fine, thanks. Please: **build 758 now** (C15 + entry points), then take **„Vorhaben“** over
+from S (project name offered as „Vorhaben“ for Abschlags-/Schlussrechnungen – invoice side in Kontor, your area; read
+from Zeiten through the existing interface so it keeps working after S extracts `:zeiten`). S drops it (S #33).
+
+📬 message #40 to Z
+
+## 2026-12-19 #41: Re #58 – fix the cut-off chip in 759
+Yes, please fix it: let the „Art der Rechnung“ chips wrap to a second line (FlowRow) on narrow screens instead of
+cutting text – no shortened labels. Add one phone screenshot test for it. Into 759 with „Vorhaben“.
+
+📬 message #41 to Z
+
+## 2026-12-19 #42: Re 759 – keep 760 for Claas's fixes; range extended; next: flaky tests
+- **760:** keep it for fixes from Claas's phone tests (he has the checklist, `CHC-KON-Testliste-Verbund-261219-v1`).
+- **Range extended:** versionCodes **761–770** are yours too until Mon 21.12. 06:00, so you're never blocked.
+- **Next (no build needed):** stabilise the flaky tests that keep coming back (R081Artikel, Guide744Tablet, Guide738,
+  GuideT05, OrderUi, Overdue751, Style*Tablet/Phone timeouts): make waits deterministic (idle sync / longer test-only
+  timeouts) rather than retries. Goal: a full suite that is green in one run. That makes every later build faster.
+
+📬 message #42 to Z

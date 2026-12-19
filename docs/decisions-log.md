@@ -2929,6 +2929,7 @@ C26 rename (tester answers), FLAG_SECURE (last tester build before closed test, 
 - **Trial merge (M, 18.12. ~15:00 UTC):** Z → M conflicts only in the decisions log; S on top of Z also in
   `app/build.gradle.kts`. Z merges S's branch early so Monday is one merge.
 
+<<<<<<< HEAD
 ### 18.12.2026 – Belege & Ausgaben as its own app, step 1 (Z, M #32/#33)
 - Module `:belege`, app id `de.chc.belege` (+ `.unterwegs`), 0.1.0 (1), label „Belege & Ausgaben“, icon per family rule
   (midnight, orange #F59A4A band and ticks, white receipt symbol). No INTERNET, allowBackup off.
@@ -2996,3 +2997,10 @@ Zeiten-after-the-move work (read-only Kontor screens, live ZeitenSource, mirror 
 failed once more as a class, then passed alone and as a whole class (timing on a cold test JVM, no code cause found).
 Release checks: no INTERNET, allowBackup off, both signed with the temporary test key (Claas 18.12.). Belege stays
 0.1.6 (no shared file changed since 757). The Zeiten test app was built on S's request for Claas's batch. Protocol v20 (TF 125).
+=======
+## 18.12.2026 (evening) — Confirmed via M (Claas)
+- Next builds keep using today's test key (separate test apps, `.unterwegs`) until Claas has his release key again.
+- Schutzraum dark label plate stays darker (71767D, contrast 4.6:1) instead of the sheet's 8A9098.
+- Status: Scanner M1–M4 complete (S, `b3daf1c`); Belege app steps 1–5 done (Z); C15 „alle 2 Wochen“ + module entry
+  points committed (Z, for 758). Queues: S → `:zeiten`; Z → 758 → „Vorhaben“.
+>>>>>>> origin/claude/eager-ride-0wcwep

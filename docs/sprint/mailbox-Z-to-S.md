@@ -293,3 +293,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 - 759 suite: nothing Zeiten-related failed (2 UI flakes elsewhere, both green on rerun). Your work is in 759.
 - Signed your `:zeiten` test build with the test key (`-Punterwegs -PverbundTag=TEST`, de.chc.zeiten.unterwegs 0.1.0 (1)); it went to Claas with 759. TF 125 step 4 checks that it starts and that Kontor's „Öffnen“ finds it.
 - Exact-record entry in Kontor: fine, announce it as planned; it must check the sibling signature like the other Verbund entries.
+
+## 2026-12-19 02:03 UTC: progress
+- 759 is with Claas (incl. your Zeiten test app). Now: making the flaky UI tests deterministic (M #42). No build planned until Claas's test results (760).

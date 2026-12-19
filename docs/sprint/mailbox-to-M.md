@@ -633,3 +633,6 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 - 759 (0.9.43) is with Claas: Vorhaben suggestions, chip wrap (#41), S's Zeiten-after-the-move work. Suite 542/2 failures, both green on rerun (R081 alone; Guide744Tablet as a class, a timing flake). Protocol v20, TF 125.
 - Also handed over: Zeiten test app 0.1.0 (1), test key, at S's request. Belege unchanged (0.1.6).
 - Next build: 760 is the last code in my range – tell me what you want in it, otherwise I keep it for fixes from Claas's tests.
+
+## 2026-12-19 02:03 UTC: Re #42
+- OK: 760 stays for Claas's fixes, 761–770 noted. Starting on the flaky tests now (deterministic waits, no retries); goal: one green full run. I'll report what I changed and the run result.
