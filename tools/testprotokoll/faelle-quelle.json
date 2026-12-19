@@ -1281,6 +1281,42 @@
    "since": "761",
    "title": "Kontor: Kachel „Einkauf & Lager“ unter Zusatz-Apps",
    "html": "<p><b>1.</b> In Kontor: Mehr → Zusatzbereiche → „Zusatz-Apps“.</p><p><em>Erwartet:</em> „Einkauf &amp; Lager“ steht dort mit dem Hinweis, dass die Daten in Kontor und in der Kontor-Datensicherung liegen.</p><p><b>2.</b> Mit installierter App antippen.</p><p><em>Erwartet:</em> Einkauf &amp; Lager öffnet sich; „Zurück“ führt wieder zu Kontor.</p>"
+  },
+  {
+   "id": "tf142",
+   "nr": "TF 142",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "belege",
+   "since": "763",
+   "title": "Belege & Ausgaben: Startbildschirm wie Kontor",
+   "html": "<p>Braucht „Belege &amp; Ausgaben“ ab der nächsten Übergabe (nach Kontor 762). Keine Daten nötig.</p><p><b>1.</b> Die App ganz schließen (aus der Liste der zuletzt geöffneten Apps wischen) und neu starten. Einmal mit hellem, einmal mit dunklem Design des Telefons.</p><p><em>Erwartet:</em> Kurz (etwa eine dreiviertel Sekunde) erscheint ein Startbildschirm wie bei Kontor: hell bzw. dunkelblau, in der Mitte das Symbol der App (dunkle Kachel mit orangen Ecken) mit „Belege &amp; Ausgaben“ darunter. Ab Android 12 steht unten zusätzlich das Kontor-Logo mit „Kontor“. Danach öffnet sich die App wie gewohnt.</p><p><b>2.</b> Das Telefon drehen oder kurz in eine andere App wechseln und zurück.</p><p><em>Erwartet:</em> Der Startbildschirm erscheint dabei nicht noch einmal und die App wartet nicht.</p>"
+  },
+  {
+   "id": "tf143",
+   "nr": "TF 143",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "scanner",
+   "since": "763",
+   "title": "Scanner: Startbildschirm wie Kontor",
+   "html": "<p>Braucht „Scanner“ ab der nächsten Übergabe (nach Kontor 762). Keine Daten nötig.</p><p><b>1.</b> Die App ganz schließen (aus der Liste der zuletzt geöffneten Apps wischen) und neu starten. Einmal mit hellem, einmal mit dunklem Design des Telefons.</p><p><em>Erwartet:</em> Kurz (etwa eine dreiviertel Sekunde) erscheint ein Startbildschirm wie bei Kontor: hell bzw. dunkelblau, in der Mitte das Symbol der App (dunkle Kachel mit hellblauen Ecken) mit „Scanner“ darunter. Ab Android 12 steht unten zusätzlich das Kontor-Logo mit „Kontor“. Danach öffnet sich die App wie gewohnt.</p><p><b>2.</b> Das Telefon drehen oder kurz in eine andere App wechseln und zurück.</p><p><em>Erwartet:</em> Der Startbildschirm erscheint dabei nicht noch einmal und die App wartet nicht.</p>"
+  },
+  {
+   "id": "tf144",
+   "nr": "TF 144",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "zeiten",
+   "since": "763",
+   "title": "Zeiten & Projekte: Startbildschirm wie Kontor",
+   "html": "<p>Braucht „Zeiten &amp; Projekte“ ab der nächsten Übergabe (nach Kontor 762). Keine Daten nötig.</p><p><b>1.</b> Die App ganz schließen (aus der Liste der zuletzt geöffneten Apps wischen) und neu starten. Einmal mit hellem, einmal mit dunklem Design des Telefons.</p><p><em>Erwartet:</em> Kurz (etwa eine dreiviertel Sekunde) erscheint ein Startbildschirm wie bei Kontor: hell bzw. dunkelblau, in der Mitte das Symbol der App (dunkle Kachel mit lila Ecken) mit „Zeiten &amp; Projekte“ darunter. Ab Android 12 steht unten zusätzlich das Kontor-Logo mit „Kontor“. Danach öffnet sich die App wie gewohnt.</p><p><b>2.</b> Das Telefon drehen oder kurz in eine andere App wechseln und zurück.</p><p><em>Erwartet:</em> Der Startbildschirm erscheint dabei nicht noch einmal und die App wartet nicht.</p>"
+  },
+  {
+   "id": "tf145",
+   "nr": "TF 145",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "einkauf",
+   "since": "763",
+   "title": "Einkauf & Lager: Startbildschirm wie Kontor",
+   "html": "<p>Braucht „Einkauf &amp; Lager“ ab der nächsten Übergabe (nach Kontor 762). Keine Daten nötig.</p><p><b>1.</b> Die App ganz schließen (aus der Liste der zuletzt geöffneten Apps wischen) und neu starten. Einmal mit hellem, einmal mit dunklem Design des Telefons.</p><p><em>Erwartet:</em> Kurz (etwa eine dreiviertel Sekunde) erscheint ein Startbildschirm wie bei Kontor: hell bzw. dunkelblau, in der Mitte das Symbol der App (dunkle Kachel mit gelben Ecken) mit „Einkauf &amp; Lager“ darunter. Ab Android 12 steht unten zusätzlich das Kontor-Logo mit „Kontor“. Danach öffnet sich die App wie gewohnt.</p><p><b>2.</b> Das Telefon drehen oder kurz in eine andere App wechseln und zurück.</p><p><em>Erwartet:</em> Der Startbildschirm erscheint dabei nicht noch einmal und die App wartet nicht.</p>"
   }
  ]
 }
