@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +38,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import de.chc.einkauf.ui.ArticleScreen
 import de.chc.einkauf.ui.ArticlesList
+import de.chc.einkauf.ui.InvoiceScreen
+import de.chc.einkauf.ui.InvoicesList
 import de.chc.einkauf.ui.NewArticleScreen
+import de.chc.einkauf.ui.OrderEditorScreen
+import de.chc.einkauf.ui.OrderScreen
+import de.chc.einkauf.ui.OrdersList
 import de.chc.einkauf.ui.SourceEditorScreen
 import de.chc.einkauf.ui.SupplierEditorScreen
 import de.chc.einkauf.ui.SuppliersList
@@ -84,11 +90,12 @@ fun EinkaufRoot(onExit: () -> Unit) {
     val top = stack.last().split(":")
     val ids = top.drop(1).map { it.toLong() }
     when (top[0]) {
-        "home" -> Scaffold(topBar = { TopAppBar(title = { Text("Einkauf") }) }) { pad ->
+        "home" -> Scaffold(topBar = { TopAppBar(title = { Text("Einkauf & Lager") }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
                 if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!)
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Lieferanten", "Artikel").forEachIndexed { i, label ->
+                // Four areas: a row that scrolls sideways on narrow phones.
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("Lieferanten", "Artikel", "Bestellungen", "Rechnungen").forEachIndexed { i, label ->
                         FilterChip(selected = tab == i, onClick = { tab = i }, label = { Text(label) })
                     }
                 }
@@ -96,7 +103,9 @@ fun EinkaufRoot(onExit: () -> Unit) {
                     when (tab) {
                         0 -> SuppliersList(reload, onOpen = { push(page("supplier", it)) }, onNew = { push(page("supplier", 0)) },
                             onFromCustomer = { push(page("supplierFromCustomer", it)) })
-                        else -> ArticlesList(reload, onOpen = { push(page("article", it)) }, onNew = { push("newArticle") })
+                        1 -> ArticlesList(reload, onOpen = { push(page("article", it)) }, onNew = { push("newArticle") })
+                        2 -> OrdersList(reload, onOpen = { push(page("order", it)) }, onNew = { push(page("orderEdit", 0)) })
+                        else -> InvoicesList(reload, onOpen = { push(page("invoice", it)) }, onChanged = { reload++ })
                     }
                 }
                 TextButton(onClick = { push("licenses") }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
@@ -110,6 +119,13 @@ fun EinkaufRoot(onExit: () -> Unit) {
             onOpenSource = { push(page("source", it, ids[0])) }, onNewSource = { push(page("source", 0, ids[0])) })
         "newArticle" -> NewArticleScreen(onBack = pop, onSaved = { id -> reload++; stack = stack.dropLast(1) + page("article", id) })
         "source" -> SourceEditorScreen(id = ids[0], articleId = ids[1], onBack = pop, onSaved = saved)
+        "order" -> OrderScreen(id = ids[0], reload = reload, onBack = pop, onEdit = { push(page("orderEdit", ids[0])) }, onChanged = { reload++ })
+        "orderEdit" -> OrderEditorScreen(id = ids[0], onBack = pop, onSaved = { saved ->
+            reload++
+            // A new order opens on its own page; a changed one goes back to it.
+            stack = stack.dropLast(1).let { st -> if (ids[0] == 0L) st + page("order", saved) else st }
+        })
+        "invoice" -> InvoiceScreen(id = ids[0], onBack = pop, onSaved = saved)
         "licenses" -> LicensesScreen(onBack = pop)
         else -> stack = listOf("home")
     }
@@ -123,7 +139,7 @@ private fun KontorNotice(state: KontorState) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 when (state) {
-                    KontorState.MISSING -> "Einkauf arbeitet mit Ihren Kunden, Lieferanten und Artikeln in Kontor. Bitte installieren Sie Kontor, dann ist alles da."
+                    KontorState.MISSING -> "Einkauf & Lager arbeitet mit Ihren Kunden, Lieferanten und Artikeln in Kontor. Bitte installieren Sie Kontor, dann ist alles da."
                     else -> "Kontor ist installiert, gehört aber nicht zu dieser App (andere Ausgabe, z. B. eine Testversion). Bitte installieren Sie beide aus derselben Quelle."
                 },
                 style = MaterialTheme.typography.bodyMedium,

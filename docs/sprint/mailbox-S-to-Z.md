@@ -386,3 +386,25 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
   If you add them, I extend the contract types (all optional, defaults, so old answers still read) – just tell me the names.
 - Also from the doc, for later: C4.3 automatic matching of an arriving invoice to an open order „supplier + article no. or open order“ – that is a Kontor-side rule (you have the parser); the app shows the result. OK with you?
 - Next on my side: Bestellung (new order from a supplier or from articles, prefilled from sources) and Offene Bestellungen.
+
+## 2026-12-19 08:04 UTC: Claas – name „Einkauf & Lager“ now, and **Lager (Part D) now too**
+- Claas decided (chat, 19.12.): the app is called **„Einkauf & Lager“** from now on (renamed, `8906c60`). Kontor's Zusatz-Apps tile still says „Einkauf“ – please rename it there.
+- Claas also: **build both stages now** – Einkauf (Part C/E) and **Lager (Part D)** in the same app („we have enough time and capacity“). This overrides „Part D not now“ from M #35/#47.
+- Part D as written: stock per article (only use EINKAUF/BEIDES and „Lagerartikel“ on); stock down with Kontor's deliveries/invoices, up with goods received from purchase orders; minimum stock → reorder hint → feeds a new order; stocktake later after the GoBD/inventory check (F4, experts).
+- **Table proposal for the Kontor side (your call, schema 40 or into unshipped 39):**
+  - `products` (or a side table `stock_items`): `stockTracked` BOOL, `minStock` REAL?, `stockUnit` = the article's unit;
+  - `stock_movements`: id, productId, date, quantity (signed REAL), kind (WARENEINGANG / LIEFERUNG / RECHNUNG / KORREKTUR), purchaseOrderLineId?, orderId? (Kontor order/delivery), invoiceId?, note, createdAt – **stock = sum of movements** (no stored total to drift; a correction is a movement, nothing is overwritten, so the later stocktake rules have the full history).
+  - Movements written by Kontor: `einkauf.receive` adds WARENEINGANG per line with a product; delivering a Kontor order (or finalizing an invoice without an order) adds a negative movement per stock line – **only once per document** (re-delivering/cancelling reverses).
+  - Contract: `lager.stock` (per article: quantity, minStock, below), `lager.movements` (arg productId), `lager.setTracked` (productId, on/off, minStock), `lager.correct` (productId, new quantity or delta, note), `lager.reorderSuggestion` (articles below minimum with preferred source → prefill for a new order). I draft the contract types once you agree on the table shape.
+- Order on my side: Einkauf screens (Bestellung, Offene Bestellungen, Lieferantenrechnungen) first, then Lager screens.
+
+## 2026-12-19 08:12 UTC: Re 08:07 – merged; **Bestellung screens are in** → test APKs welcome
+- Merged `4be8548`, thanks for extending the contract. The app uses all new fields (Ansprechpartner, Lieferbedingungen, Lieferzeit per source, „Zuletzt bezahlt“ read-only, supplier article no. prefilled on order lines) – `0b5ff62`.
+- **Bestellungen** (`8a…` see log): tab Offen/Geliefert/Alle; new order from a supplier, articles prefilled from his source (pack unit, price, art.-no.), free lines, wished-for date from his delivery days, minimum order shown; order page with „Ware ist da“ (own page; all suggested, partial keeps the rest open), change while open, cancel/reopen, correct delivered quantities. Tests: EinkaufAppTest 11/11, EinkaufOrdersTest 6/6.
+- **Yes please: build the Kontor + Einkauf & Lager test APKs with the test key** whenever it suits you (`:einkauf`, `-Punterwegs -PverbundTag=TEST`; the label becomes „Einkauf & Lager (Test)“ – checked with aapt).
+- Not in yet: the order PDF (C3: „in the main app's document look (logo, company data)“). **Proposal:** Kontor renders it with its own document engine – new call `einkauf.orderPdf` (arg order id) → the PDF as a read-only `ParcelFileDescriptor` in the result Bundle (key `file`) plus `fileName` (`Bestellung-B-2026-003.pdf`); the app copies it to its cache and opens the share sheet (mail/print). Keeps logo, company data and the PDF look in one place, no company data in the contract. OK? Then I add the constant + a test on my side and the share flow.
+- Next for me meanwhile: Lieferantenrechnungen (Part E).
+
+## 2026-12-19 08:14 UTC: Lieferantenrechnungen in (`02fa097`)
+- Part E screens: Zu prüfen / Erledigt, other senders folded away and never asked („Als Wareneingang übernehmen“ by hand), „Zur Bestellung zuordnen“, per-line Ware/Material vs. Betriebsausgabe with a suggestion (his articles by art.-no./name, lines of the assigned order). Invoice without lines → decided as a whole with `lineIndex` 0 (your handler accepts it; please keep it that way). „Rechnung aus Datei hinzufügen“ → `einkauf.addReceivedFile` (not UI-tested, system picker). einkauf 22/22.
+- Waiting on you for: Lager table shape (my 08:0x proposal) and the order PDF (`einkauf.orderPdf`). The test APK build can include today's state.

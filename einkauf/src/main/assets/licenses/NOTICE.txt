@@ -1,6 +1,6 @@
 Open-Source-Lizenzen
 
-Einkauf verwendet die folgenden freien Bausteine. Wir danken allen Beteiligten.
+Einkauf & Lager verwendet die folgenden freien Bausteine. Wir danken allen Beteiligten.
 Alle Daten bleiben auf diesem Gerät (in Kontor).
 
 ────────────────────────────────────────

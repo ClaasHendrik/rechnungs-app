@@ -265,5 +265,5 @@ object KontorEinkaufContract {
     fun deleted(json: String?): Long? = one(json) { it.getLong("id") }
 
     const val NO_ANSWER = "Kontor hat nicht geantwortet. Bitte prüfen Sie, ob Kontor installiert und aktuell ist."
-    const val UNCLEAR = "Kontor hat nicht verständlich geantwortet. Bitte aktualisieren Sie Kontor und die App „Einkauf“."
+    const val UNCLEAR = "Kontor hat nicht verständlich geantwortet. Bitte aktualisieren Sie Kontor und die App „Einkauf & Lager“."
 }

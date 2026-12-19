@@ -160,9 +160,11 @@ fun ArticleScreen(id: Long, reload: Int, onBack: () -> Unit, onOpenSource: (Long
                             if (s.preferred) "bevorzugt" else null,
                             if (s.id == best?.id) "günstigste" else null,
                             s.supplierItemNumber.takeIf { it.isNotBlank() }?.let { "Art.-Nr. $it" },
+                            s.leadTimeDays?.let { "Lieferzeit $it Tage" },
                             s.priceDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.let { "Preis vom ${it.dayOfMonth}.${it.monthValue}.${it.year}" },
                         )
                         if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                        s.lastPaidNet?.let { Text("Zuletzt bezahlt: ${Money.euro(it)}" + (s.lastPaidDate?.let { d -> " am ${deDate(d)}" } ?: ""), style = MaterialTheme.typography.bodySmall) }
                     }
                 }
             }
@@ -210,6 +212,7 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
     var packQty by remember { mutableStateOf("1") }
     var preferred by remember { mutableStateOf(false) }
     var notes by remember { mutableStateOf("") }
+    var leadTime by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
@@ -221,6 +224,7 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
         if (s != null) {
             base = s; supplierId = s.supplierId; itemNo = s.supplierItemNumber; price = Money.field(s.purchasePriceNet)
             packUnit = s.packUnit; packQty = Money.qtyField(s.packQuantity).ifBlank { "1" }; preferred = s.preferred; notes = s.notes
+            leadTime = s.leadTimeDays?.toString().orEmpty()
         } else if (id == 0L) preferred = article?.sources.isNullOrEmpty() // the first source is the preferred one
     }
     LaunchedEffect(saving) {
@@ -229,7 +233,7 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
             supplierId = supplierId ?: 0, supplierItemNumber = itemNo.trim(), purchasePriceNet = Money.wire(Money.parse(price)) ?: "0.00",
             packUnit = packUnit.trim(), packQuantity = Money.wireQty(Money.parse(packQty)?.takeIf { it.signum() > 0 }) ?: "1",
             preferred = preferred, priceDate = LocalDate.now().toString().takeIf { base?.purchasePriceNet != Money.wire(Money.parse(price)) } ?: base?.priceDate,
-            notes = notes.trim(),
+            notes = notes.trim(), leadTimeDays = leadTime.trim().toIntOrNull(),
         )
         val a = app.source.saveSource(s)
         saving = false
@@ -252,7 +256,11 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
             Field("Packeinheit", packUnit, Modifier.weight(1f), supporting = "z. B. Kanister") { packUnit = it }
             Field("Menge je Pack", packQty, Modifier.weight(1f), number = true, supporting = article?.unit) { packQty = it }
         }
-        Field("Artikelnummer beim Lieferanten", itemNo) { itemNo = it }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Field("Artikelnummer beim Lieferanten", itemNo, Modifier.weight(2f)) { itemNo = it }
+            Field("Lieferzeit (Tage)", leadTime, Modifier.weight(1f), number = true) { leadTime = it }
+        }
+        base?.lastPaidNet?.let { Text("Zuletzt bezahlt: ${Money.euro(it)}" + (base?.lastPaidDate?.let { d -> " am ${deDate(d)}" } ?: ""), style = MaterialTheme.typography.bodySmall) }
         // The whole row toggles (bigger target, one TalkBack element: label + state).
         Row(verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().toggleable(preferred, role = Role.Switch) { preferred = it }.padding(vertical = 4.dp)) {

@@ -1,0 +1,101 @@
+package de.chc.einkauf
+
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import de.chc.rechnung.ui.theme.RechnungTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import de.chc.verbund.KontorEinkaufContract as C
+
+/** Part E: supplier invoices – suggestion per line, assign to order, other senders never asked. TEST data only. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class EinkaufInvoicesTest {
+    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    private val fake = FakeEinkaufSource()
+
+    @Before fun setUp() {
+        val app = ApplicationProvider.getApplicationContext<EinkaufApp>()
+        app.source = fake
+        app.kontor = { KontorState.CONNECTED }
+    }
+
+    private fun startOnInvoices() {
+        rule.setContent { RechnungTheme { EinkaufRoot(onExit = {}) } }; rule.waitForIdle()
+        rule.onNodeWithText("Rechnungen").performScrollTo().performClick(); rule.waitForIdle()
+    }
+
+    /** The rule itself, without screens. */
+    @Test fun suggestionPerLine() {
+        val s = Splits.suggest(fake.invoices[0], fake.suppliers, fake.articles, fake.orders)
+        assertEquals(Splits.WARE, s[0]!!.kind)              // Kettenöl: one of this supplier's articles
+        assertEquals(Splits.BETRIEBSAUSGABE, s[1]!!.kind)   // Kaffee: not an article of his
+        val unknown = Splits.suggest(fake.invoices[2], fake.suppliers, fake.articles, fake.orders)
+        assertEquals(Splits.BETRIEBSAUSGABE, unknown[0]!!.kind)
+        // Assigned to an order: the matching line carries the order.
+        val withOrder = Splits.suggest(fake.invoices[1].copy(splits = emptyList()), fake.suppliers, fake.articles, fake.orders)
+        assertEquals(C.Split(0, Splits.WARE, 41, true), withOrder[0])
+        // Without single lines: decided as a whole (index 0).
+        assertEquals(listOf(0), Splits.indexes(fake.invoices[0].copy(lines = emptyList())))
+    }
+
+    @Test fun listShowsOpenFirstAndHidesOtherSenders() {
+        startOnInvoices()
+        rule.onNodeWithText("Zu prüfen").assertExists()
+        rule.onNodeWithText("TEST Ölhandel").assertExists()
+        rule.onNodeWithText("Erledigt").assertExists()
+        rule.onNodeWithText("1 von 1 Positionen Ware/Material").assertExists()
+        rule.onNodeWithText("TEST Telefonanbieter").assertDoesNotExist()
+        rule.onNodeWithText("Andere Absender (1) – bleiben bei den Belegen").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("TEST Telefonanbieter").assertExists()
+    }
+
+    @Test fun confirmSuggestionsWithOneTap() {
+        startOnInvoices()
+        rule.onNodeWithText("TEST Ölhandel").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("TEST Kettenöl 5 l Kanister").assertExists()
+        rule.onAllNodesWithText("Vorschlag").onFirst().assertExists()
+        rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
+        val inv = fake.invoices.first { it.id == 61L }
+        assertEquals(listOf(Splits.WARE, Splits.BETRIEBSAUSGABE), inv.splits.map { it.kind })
+        assertTrue(inv.splits.all { it.suggested })
+        rule.onNodeWithText("Alles geprüft.").assertExists() // back on the list
+    }
+
+    @Test fun changeALineAndAssignAnOrder() {
+        startOnInvoices()
+        rule.onNodeWithText("TEST Ölhandel").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Zur Bestellung zuordnen").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("B-2026-002 vom 12.12.2026 (geliefert)").performClick(); rule.waitForIdle()
+        // Coffee: the user says it is material after all.
+        rule.onAllNodesWithText("Ware/Material")[1].performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
+        val inv = fake.invoices.first { it.id == 61L }
+        assertEquals(42L, inv.purchaseOrderId)
+        assertEquals(listOf(Splits.WARE, Splits.WARE), inv.splits.map { it.kind })
+        assertFalse(inv.splits[1].suggested)                 // changed by the user
+        assertEquals(42L, inv.splits[0].purchaseOrderId)
+    }
+
+    @Test fun otherSenderIsNotAskedButCanBeTakenOver() {
+        startOnInvoices()
+        rule.onNodeWithText("Andere Absender (1) – bleiben bei den Belegen").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("TEST Telefonanbieter").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Sie müssen nichts tun", substring = true).assertExists()
+        rule.onNodeWithText("Als Wareneingang übernehmen").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(Splits.WARE, fake.invoices.first { it.id == 63L }.splits.single().kind)
+    }
+}

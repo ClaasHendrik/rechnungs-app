@@ -99,6 +99,7 @@ private fun SupplierCard(s: C.Supplier, onClick: () -> Unit) {
             if (place.isNotBlank()) Text(place, style = MaterialTheme.typography.bodyMedium)
             val d = s.details
             val facts = listOfNotNull(
+                d?.contactPerson?.takeIf { it.isNotBlank() },
                 d?.ourCustomerNumber?.takeIf { it.isNotBlank() }?.let { "Ihre Kundennr.: $it" },
                 d?.deliveryDays?.let { "Lieferzeit $it Tage" },
                 d?.minOrderNet?.let { "ab ${Money.euro(it)}" },
@@ -152,6 +153,7 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
         Field("Telefon", f.phone) { f = f.copy(phone = it) }
         Field("USt-IdNr.", f.vatId) { f = f.copy(vatId = it) }
         Section("Für Bestellungen")
+        Field("Ansprechpartner", f.contactPerson) { f = f.copy(contactPerson = it) }
         Field("Ihre Kundennummer dort", f.ourCustomerNumber) { f = f.copy(ourCustomerNumber = it) }
         Field("E-Mail für Bestellungen", f.orderEmail, supporting = "Leer lassen, wenn es die E-Mail oben ist.") { f = f.copy(orderEmail = it) }
         Field("Telefon für Bestellungen", f.orderPhone) { f = f.copy(orderPhone = it) }
@@ -160,6 +162,7 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
             Field("Lieferzeit (Tage)", f.deliveryDays, Modifier.weight(1f), number = true) { f = f.copy(deliveryDays = it) }
             Field("Zahlungsziel (Tage)", f.paymentTermsDays, Modifier.weight(1f), number = true) { f = f.copy(paymentTermsDays = it) }
         }
+        Field("Lieferbedingungen", f.deliveryTerms, supporting = "z. B. frei Haus ab 500 €") { f = f.copy(deliveryTerms = it) }
         Field("Notizen", f.notes, singleLine = false) { f = f.copy(notes = it) }
     }
 }
@@ -170,6 +173,7 @@ data class SupplierForm(
     val email: String = "", val phone: String = "", val vatId: String = "",
     val ourCustomerNumber: String = "", val orderEmail: String = "", val orderPhone: String = "",
     val minOrderNet: String = "", val deliveryDays: String = "", val paymentTermsDays: String = "", val notes: String = "",
+    val contactPerson: String = "", val deliveryTerms: String = "",
 ) {
     fun toSupplier(base: C.Supplier) = base.copy(
         name = name.trim(), street = street.trim(), houseNumber = houseNumber.trim(), postalCode = postalCode.trim(), city = city.trim(),
@@ -177,6 +181,7 @@ data class SupplierForm(
         details = C.SupplierDetails(
             ourCustomerNumber.trim(), orderEmail.trim(), orderPhone.trim(), Money.wire(Money.parse(minOrderNet)),
             deliveryDays.trim().toIntOrNull(), paymentTermsDays.trim().toIntOrNull(), notes.trim(),
+            contactPerson.trim(), deliveryTerms.trim(),
         ),
     )
     companion object {
@@ -184,7 +189,7 @@ data class SupplierForm(
             s.name, s.street, s.houseNumber, s.postalCode, s.city, s.email, s.phone, s.vatId,
             s.details?.ourCustomerNumber.orEmpty(), s.details?.orderEmail.orEmpty(), s.details?.orderPhone.orEmpty(),
             Money.field(s.details?.minOrderNet), s.details?.deliveryDays?.toString().orEmpty(), s.details?.paymentTermsDays?.toString().orEmpty(),
-            s.details?.notes.orEmpty(),
+            s.details?.notes.orEmpty(), s.details?.contactPerson.orEmpty(), s.details?.deliveryTerms.orEmpty(),
         )
     }
 }

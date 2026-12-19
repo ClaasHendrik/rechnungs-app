@@ -1,0 +1,120 @@
+package de.chc.einkauf
+
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import de.chc.rechnung.ui.theme.RechnungTheme
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Einkauf: Bestellungen (list, new order prefilled from sources, goods received, cancel/reopen). TEST data only. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class EinkaufOrdersTest {
+    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    private val fake = FakeEinkaufSource()
+
+    @Before fun setUp() {
+        val app = ApplicationProvider.getApplicationContext<EinkaufApp>()
+        app.source = fake
+        app.kontor = { KontorState.CONNECTED }
+    }
+
+    private fun t(s: String) = rule.onNodeWithText(s.replace(" €", "\u00A0€"))
+    private fun field(label: String) = rule.onNode(hasSetTextAction() and hasText(label, substring = true))
+    private fun startOnOrders() {
+        rule.setContent { RechnungTheme { EinkaufRoot(onExit = {}) } }; rule.waitForIdle()
+        rule.onNodeWithText("Bestellungen").performClick(); rule.waitForIdle()
+    }
+
+    @Test fun openOrdersFirst() {
+        startOnOrders()
+        rule.onNodeWithText("B-2026-001").assertExists()
+        rule.onNodeWithText("teilweise geliefert").assertExists()
+        rule.onNodeWithText("B-2026-002").assertDoesNotExist() // delivered: under „Geliefert“
+        t("vom 10.12.2026 · erwartet 15.12.2026 · 1.250,00 € netto").assertExists()
+        rule.onNodeWithText("Geliefert").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("B-2026-002").assertExists()
+    }
+
+    @Test fun newOrderFromSupplierPrefilledFromSource() {
+        startOnOrders()
+        rule.onNodeWithText("Neue Bestellung", useUnmergedTree = true).performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Erhält die Nummer B-2026-003").assertExists()
+        rule.onNodeWithText("Speichern").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithText("Lieferant *").performClick(); rule.waitForIdle()
+        rule.onAllNodesWithText("TEST Sägewerk").onLast().performClick(); rule.waitForIdle()
+        // Delivery days 3 → wished-for date filled in.
+        rule.onNodeWithText("Gewünscht bis", substring = true).assertExists()
+        rule.onNodeWithText("Artikel hinzufügen").performScrollTo().performClick(); rule.waitForIdle()
+        t("TEST Rundholz Buche · 62,50 € je Festmeter").performClick(); rule.waitForIdle()
+        field("Menge").performTextClearance(); field("Menge").performTextInput("20")
+        t("Mindestbestellwert 150,00 € · bisher 1.250,00 €").assertExists()
+        rule.onNodeWithText("Speichern").performScrollTo().assertIsEnabled().performClick(); rule.waitForIdle()
+        val o = fake.orders.first { it.number == "B-2026-003" }
+        assertEquals(11L, o.supplierId)
+        assertEquals("20", o.lines.single().quantity); assertEquals("62.50", o.lines.single().unitPriceNet); assertEquals(31L, o.lines.single().productId)
+        assertEquals("RH-01", o.lines.single().supplierItemNumber) // prefilled from the source
+        rule.onNodeWithText("Status: bestellt").assertExists() // the new order opens on its own page
+    }
+
+    @Test fun goodsReceivedPartlyThenFully() {
+        startOnOrders()
+        rule.onNodeWithText("B-2026-001").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("geliefert: 12 von 20 Festmeter").assertExists()
+        rule.onNodeWithText("Ware ist da").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Ware ist da · B-2026-001").assertExists()
+        rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle() // all is suggested
+        assertEquals("GELIEFERT", fake.orders.first { it.id == 41L }.status)
+        rule.onNodeWithText("Status: geliefert").assertExists()
+        rule.onNodeWithText("vollständig geliefert").assertExists()
+    }
+
+    @Test fun partialDeliveryKeepsTheRestOpen() {
+        fake.orders.replaceAll { if (it.id == 41L) it.copy(status = "BESTELLT", lines = it.lines.map { l -> l.copy(receivedQuantity = "0") }) else it }
+        startOnOrders()
+        rule.onNodeWithText("B-2026-001").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Ware ist da").performScrollTo().performClick(); rule.waitForIdle()
+        field("Angekommen").performTextClearance(); field("Angekommen").performTextInput("8")
+        rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Status: teilweise geliefert").assertExists()
+        rule.onNodeWithText("geliefert: 8 von 20 Festmeter").assertExists()
+        assertEquals("8", fake.orders.first { it.id == 41L }.lines.single().receivedQuantity)
+    }
+
+    @Test fun cancelKeepsTheNumberAndCanBeReopened() {
+        startOnOrders()
+        rule.onNodeWithText("B-2026-001").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Bestellung stornieren").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Stornieren").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Status: storniert").assertExists()
+        rule.onNodeWithText("Wieder öffnen").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Status: teilweise geliefert").assertExists() // follows from what arrived
+        assertEquals("B-2026-001", fake.orders.first { it.id == 41L }.number)
+    }
+
+    @Test fun kontorRefusalIsShownAsItIs() {
+        fake.orders.replaceAll { if (it.id == 41L) it.copy(status = "BESTELLT") else it }
+        startOnOrders()
+        rule.onNodeWithText("B-2026-001").performClick(); rule.waitForIdle()
+        fake.orders.replaceAll { if (it.id == 41L) it.copy(status = "STORNIERT") else it } // cancelled meanwhile on another screen
+        rule.onNodeWithText("Bestellung ändern").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Eine stornierte Bestellung kann nicht mehr geändert werden.").performScrollTo().assertExists()
+    }
+}

@@ -55,9 +55,12 @@ class EinkaufAppTest {
         rule.onNodeWithText("Speichern").performScrollTo().assertIsNotEnabled() // a name is all it needs
         field("Name").performTextInput("TEST Kaffeerösterei")
         field("Lieferzeit").performScrollTo().performTextInput("2")
+        field("Ansprechpartner").performScrollTo().performTextInput("TEST Frau Muster")
+        field("Lieferbedingungen").performScrollTo().performTextInput("frei Haus")
         rule.onNodeWithText("Speichern").performScrollTo().assertIsEnabled().performClick(); rule.waitForIdle()
         val s = fake.suppliers.first { it.name == "TEST Kaffeerösterei" }
         assertEquals(2, s.details?.deliveryDays)
+        assertEquals("TEST Frau Muster", s.details?.contactPerson); assertEquals("frei Haus", s.details?.deliveryTerms)
         rule.onNodeWithText("TEST Kaffeerösterei").assertExists() // back on the list, read again
     }
 
@@ -80,7 +83,8 @@ class EinkaufAppTest {
         rule.onNodeWithText("TEST Rundholz Buche").performClick(); rule.waitForIdle()
         t("Spanne mit der bevorzugten Quelle: 32,50 € (34 %)").assertExists()
         rule.onNodeWithText("günstigste", substring = true).assertExists() // TEST Ölhandel at 60,00
-        rule.onNodeWithText("bevorzugt · Art.-Nr. RH-01 · Preis vom 1.12.2026").assertExists()
+        rule.onNodeWithText("bevorzugt · Art.-Nr. RH-01 · Lieferzeit 3 Tage · Preis vom 1.12.2026").assertExists()
+        t("Zuletzt bezahlt: 61,00 € am 20.11.2026").assertExists()
     }
 
     @Test fun packPriceIsComparedPerUnit() {
@@ -144,8 +148,14 @@ class EinkaufAppTest {
         rule.onNodeWithText("Kontor hat gerade nicht geantwortet", substring = true).assertExists()
     }
 
+    @Test fun appIsCalledEinkaufUndLager() {
+        assertEquals("Einkauf & Lager", app.getString(R.string.app_name))
+        start()
+        rule.onNodeWithText("Einkauf & Lager").assertExists()
+    }
+
     @Test fun licenceListNamesFontsAndLibraries() {
         val t = app.assets.open("licenses/NOTICE.txt").bufferedReader().use { it.readText() }
-        listOf("SIL OPEN FONT LICENSE", "Apache License", "DM Sans", "Titan One", "Einkauf verwendet").forEach { assertTrue(it, t.contains(it, ignoreCase = true)) }
+        listOf("SIL OPEN FONT LICENSE", "Apache License", "DM Sans", "Titan One", "Einkauf & Lager verwendet").forEach { assertTrue(it, t.contains(it, ignoreCase = true)) }
     }
 }
