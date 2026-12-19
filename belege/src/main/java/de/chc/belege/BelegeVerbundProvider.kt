@@ -42,7 +42,7 @@ class BelegeVerbundProvider : ContentProvider() {
         val ctx = context ?: return null
         if (uri.path?.trimStart('/') != de.chc.rechnung.belege.BelegeHandoverContract.PATH_PART || mode != "r") return null
         val file = java.io.File(java.io.File(ctx.cacheDir, "verbund").apply { mkdirs() }, "belege-part.zip")
-        val db = (ctx.applicationContext as de.chc.rechnung.RechnungApp).database.openHelper.readableDatabase
+        val db = (ctx.applicationContext as de.chc.rechnung.RechnungApp).localDatabase.openHelper.readableDatabase
         file.outputStream().use { de.chc.rechnung.belege.BelegeTransfer.write(db, ctx.filesDir, it, KontorHandover.tookOverAt(ctx)) }
         return android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
     }

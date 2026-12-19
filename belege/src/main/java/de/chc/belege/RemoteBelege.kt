@@ -1,0 +1,156 @@
+package de.chc.belege
+
+import android.content.Context
+import android.os.Bundle
+import android.os.ParcelFileDescriptor
+import de.chc.rechnung.belege.BankCsvMapping
+import de.chc.rechnung.belege.BankCsvMappingDao
+import de.chc.rechnung.belege.BankLine
+import de.chc.rechnung.belege.BankLineDao
+import de.chc.rechnung.belege.BankStatement
+import de.chc.rechnung.belege.BankStatementDao
+import de.chc.rechnung.belege.Belege
+import de.chc.rechnung.belege.BelegeJson as J
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.belege.ExpenseCorrection
+import de.chc.rechnung.belege.ExpenseDao
+import de.chc.rechnung.belege.ExpenseLine
+import de.chc.rechnung.belege.ExpenseLineDao
+import de.chc.verbund.KontorBelegeContract as C
+import de.chc.verbund.Verbund
+import de.chc.verbund.VerbundChanges
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.time.LocalDate
+
+/** A Kontor answer the app shows as it is (German). */
+class KontorRefused(message: String) : Exception(message)
+
+/**
+ * The Belege app's data, kept in Kontor's database (Claas 19.12.2026, M #55). Same DAO interfaces as the old own
+ * database, so every shared screen stays as it is; each call goes to Kontor ([C.DAO]). Lists refresh whenever Kontor
+ * reports a change ([VerbundChanges]). Receipt files are copied into Kontor on save and fetched into this app's
+ * filesDir/belege when a row needs them (the shared preview code reads from there).
+ */
+class RemoteBelegeData(private val context: Context) {
+    /** Test hook: the call into Kontor (Robolectric has no second app). */
+    @Volatile var call: (String, String?, Bundle?) -> Bundle? = { method, arg, extras ->
+        val pkg = kontorPackage() ?: throw KontorRefused(C.NO_KONTOR)
+        Verbund.call(context, pkg, method, arg, extras)
+    }
+    @Volatile var kontorPackage: () -> String? = { Verbund.findSibling(context, Verbund.KONTOR_PACKAGES) }
+    @Volatile var changes: () -> Flow<Unit> = {
+        VerbundChanges.changes(context, kontorPackage() ?: Verbund.KONTOR_PACKAGES.first(), VerbundChanges.BELEGE)
+    }
+
+    private fun answer(b: Bundle?): Any? {
+        val json = b?.getString(C.KEY_JSON) ?: throw KontorRefused(C.NO_KONTOR)
+        val o = JSONObject(json)
+        if (o.has("error")) throw KontorRefused(o.getString("error"))
+        return if (o.isNull("ok")) null else o.get("ok")
+    }
+
+    private suspend fun dao(op: String, build: JSONObject.() -> Unit = {}): Any? = withContext(Dispatchers.IO) {
+        answer(call(C.DAO, JSONObject().put("op", op).apply(build).toString(), null))
+    }
+    // Reads never crash a screen: without Kontor (or on a refused read) they show nothing; the screen already says
+    // „Kontor installieren“ then. Writes throw [KontorRefused] with the German text, the editors show it.
+    private suspend fun <T> list(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): List<T> =
+        try { J.list(dao(op, build) as JSONArray?, f) } catch (e: KontorRefused) { emptyList() }
+    private suspend fun <T> one(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): T? =
+        try { (dao(op, build) as JSONObject?)?.let(f) } catch (e: KontorRefused) { null }
+    private fun long(v: Any?) = (v as Number).toLong()
+
+    private fun <T> live(load: suspend () -> List<T>): Flow<List<T>> =
+        changes().map { runCatching { load() }.getOrDefault(emptyList()) }.flowOn(Dispatchers.IO)
+
+    // ---- files ----
+    /** Copies a local receipt file into Kontor; returns the name Kontor stored it under. */
+    suspend fun pushFile(name: String?): String? = withContext(Dispatchers.IO) {
+        if (name == null) return@withContext null
+        val f = File(Belege.dir(context), name)
+        if (!f.isFile) return@withContext name // already in Kontor (fetched earlier) or no file
+        val extras = Bundle().apply { putParcelable(C.KEY_FILE, ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)) }
+        (answer(call(C.ADD_FILE, name, extras)) as String).also { stored -> if (stored != name) f.renameTo(File(f.parentFile, stored)) }
+    }
+
+    /** Makes sure Kontor's file [name] is here for the preview. Never throws. */
+    fun fetchFile(name: String?) {
+        if (name == null) return
+        val f = File(Belege.dir(context), name)
+        if (f.isFile) return
+        runCatching {
+            val b = call(C.FILE, name, null) ?: return
+            val pfd = b.getParcelable<ParcelFileDescriptor>(C.KEY_FILE) ?: return
+            val tmp = File(f.parentFile, "$name.part")
+            pfd.use { ParcelFileDescriptor.AutoCloseInputStream(it).use { s -> tmp.outputStream().use { o -> s.copyTo(o) } } }
+            tmp.renameTo(f)
+        }
+    }
+    private fun withFiles(es: List<Expense>) = es.onEach { fetchFile(it.fileName) }
+    private fun withStatementFiles(ss: List<BankStatement>) = ss.onEach { fetchFile(it.fileName) }
+
+    val expenses = object : ExpenseDao {
+        override fun observeAll(): Flow<List<Expense>> = live { withFiles(list(C.EXPENSES_ALL, J::expense).sortedWith(compareByDescending<Expense> { it.date }.thenByDescending { it.id })) }
+        override suspend fun getAll(): List<Expense> = list(C.EXPENSES_ALL, J::expense)
+        override suspend fun getBetween(from: LocalDate, to: LocalDate): List<Expense> = list(C.EXPENSES_BETWEEN, J::expense) { put("from", from.toString()); put("to", to.toString()) }
+        override suspend fun getById(id: Long): Expense? = one(C.EXPENSE_BY_ID, J::expense) { put("id", id) }?.also { withContext(Dispatchers.IO) { fetchFile(it.fileName) } }
+        override suspend fun upsert(e: Expense): Long {
+            val row = e.copy(fileName = pushFile(e.fileName))
+            return long(dao(C.EXPENSE_UPSERT) { put("row", J.expense(row)) })
+        }
+        override suspend fun delete(id: Long) { dao(C.EXPENSE_DELETE) { put("id", id) } }
+        override suspend fun markExported(ids: List<Long>, at: Long) { dao(C.EXPENSE_MARK_EXPORTED) { put("ids", JSONArray(ids)); put("at", at) } }
+        override suspend fun corrections(expenseId: Long): List<ExpenseCorrection> = list(C.CORRECTIONS, J::correction) { put("expenseId", expenseId) }
+        override suspend fun allCorrections(): List<ExpenseCorrection> = list(C.CORRECTIONS_ALL, J::correction)
+        override suspend fun insertCorrection(c: ExpenseCorrection): Long = long(dao(C.CORRECTION_INSERT) { put("row", J.correction(c)) })
+        override suspend fun deleteCorrections(expenseId: Long) { dao(C.CORRECTIONS_DELETE) { put("expenseId", expenseId) } }
+    }
+
+    val statements = object : BankStatementDao {
+        override fun observeAll(): Flow<List<BankStatement>> = live { withStatementFiles(list(C.STATEMENTS_ALL, J::statement).sortedWith(compareByDescending<BankStatement> { it.year }.thenByDescending { it.month }.thenByDescending { it.id })) }
+        override suspend fun getAll(): List<BankStatement> = list(C.STATEMENTS_ALL, J::statement)
+        override suspend fun getById(id: Long): BankStatement? = one(C.STATEMENT_BY_ID, J::statement) { put("id", id) }?.also { withContext(Dispatchers.IO) { fetchFile(it.fileName) } }
+        override suspend fun upsert(s: BankStatement): Long {
+            val row = s.copy(fileName = pushFile(s.fileName) ?: s.fileName)
+            return long(dao(C.STATEMENT_UPSERT) { put("row", J.statement(row)) })
+        }
+        override suspend fun delete(id: Long) { dao(C.STATEMENT_DELETE) { put("id", id) } }
+    }
+
+    val lines = object : ExpenseLineDao {
+        override suspend fun forExpense(expenseId: Long): List<ExpenseLine> = list(C.LINES_FOR, J::line) { put("expenseId", expenseId) }
+        override suspend fun forExpenses(ids: List<Long>): List<ExpenseLine> = list(C.LINES_FOR_MANY, J::line) { put("ids", JSONArray(ids)) }
+        override suspend fun insertAll(lines: List<ExpenseLine>) { dao(C.LINES_INSERT) { put("rows", J.array(lines, J::line)) } }
+        override suspend fun deleteFor(expenseId: Long) { dao(C.LINES_DELETE) { put("expenseId", expenseId) } }
+    }
+
+    val bankLines = object : BankLineDao {
+        override fun observeAll(): Flow<List<BankLine>> = live { list(C.BANK_ALL, J::bankLine) }
+        override suspend fun open(): List<BankLine> = list(C.BANK_OPEN, J::bankLine)
+        override suspend fun getAll(): List<BankLine> = list(C.BANK_ALL, J::bankLine)
+        override suspend fun openIncoming(): List<BankLine> = list(C.BANK_OPEN_INCOMING, J::bankLine)
+        override fun observeOpenIncoming(): Flow<List<BankLine>> = live { list(C.BANK_OPEN_INCOMING, J::bankLine) }
+        override suspend fun getById(id: Long): BankLine? = one(C.BANK_BY_ID, J::bankLine) { put("id", id) }
+        override suspend fun insert(line: BankLine): Long = long(dao(C.BANK_INSERT) { put("row", J.bankLine(line)) })
+        override suspend fun setStatus(id: Long, status: String, invoiceId: Long?) { dao(C.BANK_SET_STATUS) { put("id", id); put("status", status); put("invoiceId", invoiceId ?: JSONObject.NULL) } }
+    }
+
+    val mappings = object : BankCsvMappingDao {
+        override suspend fun get(signature: String): String? = try { dao(C.MAPPING_GET) { put("signature", signature) } as String? } catch (e: KontorRefused) { null }
+        override suspend fun put(m: BankCsvMapping) { dao(C.MAPPING_PUT) { put("row", J.mapping(m)) } }
+    }
+
+    // Same accessor names as the Room database, so the shared code (app.database.expenseDao() …) compiles unchanged.
+    fun expenseDao(): ExpenseDao = expenses
+    fun bankStatementDao(): BankStatementDao = statements
+    fun expenseLineDao(): ExpenseLineDao = lines
+    fun bankLineDao(): BankLineDao = bankLines
+    fun bankCsvMappingDao(): BankCsvMappingDao = mappings
+}

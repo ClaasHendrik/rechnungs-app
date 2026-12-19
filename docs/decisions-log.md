@@ -3183,3 +3183,15 @@ Plan until Mon 06:00: Z #55, S #41; big tasks first in each work window, S and Z
 - Hand-back („Daten an Kontor zurückgeben“): one call with a batch id; Kontor imports in one transaction and stores
   the result in `handback_batches` (schema 40), so a retry never imports twice; a failed import leaves no batch.
 - Schema bumps stay with Z.
+
+### 19.12.2026 – Belege app on Kontor's database (Z, M #55.1/2)
+- Belege app: `app.database` is now `RemoteBelegeData` (same DAO interfaces, calls `belege.dao` in Kontor). Its old
+  Room DB is `localDatabase`, only read for the hand-back. Reads without Kontor show nothing (never crash); writes
+  show Kontor's German message.
+- Shared `BelegeDaoCalls` (Kontor runs it on its DAOs; the app's tests on a scratch DB as stand-in Kontor) and
+  `BelegeJson` (row format). Files: `belege.addFile` / `belege.file` by descriptor; a taken name gets a new one.
+- Hand-back card „Daten an Kontor zurückgeben“ (read-only until done): data from an earlier take-over → Kontor
+  refreshes its copy one last time from the app (pairing rule as the mirror) and becomes normal again (BelegeMoved
+  reset); data entered only in the app → rows imported with new ids. The app compares counts/sum, then empties its DB.
+- Kontor's mirror/backup/export path needs no change: after the hand-back nothing is „moved“, so refresh is a no-op
+  and backup/export read Kontor's own tables (one backup, B3).

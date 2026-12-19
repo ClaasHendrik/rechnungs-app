@@ -87,6 +87,14 @@ interface BankLineDao {
     @Query("SELECT * FROM bank_lines WHERE status = 'NEW' ORDER BY bookingDate, id")
     suspend fun open(): List<BankLine>
 
+    /** Same as [observeAll] once (Verbund: the Belege app reads through Kontor). */
+    @Query("SELECT * FROM bank_lines ORDER BY bookingDate DESC, id DESC")
+    suspend fun getAll(): List<BankLine>
+
+    /** Same as [observeOpenIncoming] once. */
+    @Query("SELECT * FROM bank_lines WHERE status = 'NEW' AND amount > 0 ORDER BY bookingDate, id")
+    suspend fun openIncoming(): List<BankLine>
+
     @Query("SELECT * FROM bank_lines WHERE status = 'NEW' AND amount > 0 ORDER BY bookingDate, id")
     fun observeOpenIncoming(): Flow<List<BankLine>>
 

@@ -13,6 +13,9 @@ class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
     /** 761: the look settings for the shared theme in :ui-kit. */
     override fun uiChoice(key: String, default: String) = settingsRepository.uiChoice(key, default)
 
-    val database: BelegeDatabase by lazy { BelegeDatabase.create(this) }
+    /** 763: Belege's data lives in Kontor's database (Claas 19.12.); every DAO call goes to Kontor. */
+    val database: de.chc.belege.RemoteBelegeData by lazy { de.chc.belege.RemoteBelegeData(this) }
+    /** The app's old own database – only read for „Daten an Kontor zurückgeben“ and then emptied. */
+    val localDatabase: BelegeDatabase by lazy { BelegeDatabase.create(this) }
     val settingsRepository: BelegeSettings by lazy { BelegeSettings(this) }
 }

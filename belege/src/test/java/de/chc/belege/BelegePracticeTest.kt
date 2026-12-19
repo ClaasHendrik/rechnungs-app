@@ -33,6 +33,7 @@ class BelegePracticeTest {
     }
 
     @Before fun seed() {
+        FakeKontor(app).install()
         runBlocking {
             val dao = app.database.expenseDao()
             dao.getAll().forEach { dao.delete(it.id) }

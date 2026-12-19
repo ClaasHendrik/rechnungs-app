@@ -16,14 +16,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** Step 1 proof: the separate Belege app starts on its own database, shows the overview and opens the receipt editor. */
+/** Step 1 proof (763: on Kontor's database through the Verbund): the separate Belege app starts, shows the overview and opens the receipt editor. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class BelegeAppStartTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     // The rule starts the activity before @Before runs, so recreate it with the test probe in place.
-    @org.junit.Before fun kontorThere() { KontorStatus.probe = { KontorStatus.State.CONNECTED }; compose.activityRule.scenario.recreate() }
+    @org.junit.Before fun kontorThere() { FakeKontor(compose.activity.application as RechnungApp).install(); KontorStatus.probe = { KontorStatus.State.CONNECTED }; compose.activityRule.scenario.recreate() }
     @org.junit.After fun reset() { KontorStatus.probe = KontorStatus::check }
 
     private fun waitForText(t: String) = compose.waitUntil(30_000) {
@@ -37,7 +37,8 @@ class BelegeAppStartTest {
         waitForText("Lieferant")
         val app = compose.activity.application as RechnungApp
         assertEquals(0, runBlocking { app.database.expenseDao().getAll().size })
-        assertEquals(BelegeDatabase.NAME, app.database.openHelper.databaseName)
+        // 763: the app's data is Kontor's – the receipt list came through the Verbund, not from an own database.
+        assert(app.database is RemoteBelegeData)
     }
 
     /** Claas 18.12.: without Kontor the data stays readable, nothing new can be entered. */
