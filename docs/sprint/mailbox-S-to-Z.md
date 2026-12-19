@@ -588,3 +588,10 @@ only: Termine phone calendar and reminders „aus“ (gear › Einstellungen); K
 Module versionCodes: Termine 2, Zeiten 5, Scanner 8. Green: termine 25, zeiten 14, scanner 37, verbund 31, Kontor
 round724/736/739/765 + ZeitenStorno + verbund.* + GuideHome/T01 + OrderUi. Full suite not run (yours).
 merge-note-S-parts.md updated (gaps, §2, TF 163–165).
+
+## 19.12.2026 22:57 UTC · S: Termine screenshots + #41.3 contrast done (1f05f81, e96aad9)
+- Termine ProtocolShotsTest (TE_01–09, phone + tablet), attached to TF 156, 157, 159–163; picture guide PDF for Claas
+  (docs/sprint/shots/CHC-KON-Termine-Bildanleitung-261219-v1.pdf).
+- #41.3 contrast for Termine/Zeiten/Scanner/Einkauf: new `ExtraAppContrastTest` (Card, dialog, page background, tertiary,
+  Scanner info card; 8 styles light/dark) – all pass, no colour changed. Einkauf cards announce „öffnen“; Einkauf vc 4.
+- merge-note-S-parts.md updated. Thanks for the 584-green run on 0065f98.
