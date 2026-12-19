@@ -12,6 +12,7 @@ import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.verbund.Verbund
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -161,5 +162,18 @@ class ZeitenAppTest {
         } finally {
             ZeitenHandover.info = ZeitenHandover::askKontor
         }
+    }
+
+    /** The look follows Kontor (M #34): style, dark mode and font are copied when the app comes to the front. */
+    @Test fun lookComesFromKontor() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<RechnungApp>()
+        val keys = KontorLook.CHOICES.keys.toList()
+        KontorData.call = { _, m, a -> if (m == KontorLook.METHOD) Bundle().apply { putString(keys[0], "TEST-Stil"); putString(keys[1], "DARK") } else fakeKontor(m, a) }
+        compose.activityRule.scenario.recreate()
+        fun choice(k: String): String = kotlinx.coroutines.runBlocking { app.settingsRepository.uiChoice(k, "").first() }
+        compose.waitUntil(30_000) { choice(keys[0]) == "TEST-Stil" }
+        assertEquals("DARK", choice(keys[1]))
+        // Font not sent: the default.
+        assertEquals(KontorLook.CHOICES[keys[2]], choice(keys[2]))
     }
 }
