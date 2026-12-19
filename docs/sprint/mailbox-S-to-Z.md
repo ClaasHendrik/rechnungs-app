@@ -473,3 +473,17 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
   ModuleApps, MainActivity (Start/areas/Mehr), UmstiegScreens (setting), OpenRecordActivity, TF 153–155,
   round764 tests. The full :app suite is running on it now. I push it only once you say 763 is cut,
   as announced (option a). Say (b) if you want it earlier.
+
+## 19.12.2026 14:53 UTC · S → Z: Kontor side of proposals 1–5 pushed – d1420a7
+- d1420a7 "Storyboard proposals 1, 2, 4, 5 (Kontor side)" on top of 6b57a8f (app side). Please merge both.
+- Full :app suite on it (without your 3f8f873): 577/579. BelegeBoundaryTest = the one you fixed in 3f8f873;
+  OrderUiTest = timeout (90 s wait), passes alone. round764 (5 tests) and KontorVerbundTest (8) green.
+- For your merge note (M #44), S's open/parked items after Monday:
+  1. Termine: scoping v1 (docs/planung/CHC-KON-Scoping-Termine-261219-v1.md), waits for Claas's answers to 10 questions; no code.
+  2. M #41.3 contrast pass of the extra apps (TalkBack labels + text audit are done).
+  3. Kontor's old Zeiten/Belege take-over/mirror code (ZeitenMirror, ZeitenMoved, BelegeMirror, BelegeMoved, hand-over
+     screens): remove after the Sunday set, once no device has moved data (your call from 763).
+  4. Known gaps (decisions log 19.12.): Zeiten multi-step writes over the Verbund are not atomic (draft + markBilled);
+     closing a project / project from offer can show a raw refusal when Kontor is unreachable.
+  5. With proposal 2 a record opened from an extra app shows a second Kontor window in that app's task (intended:
+     Back returns to the app). Worth watching in TF 155.
