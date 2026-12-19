@@ -70,6 +70,11 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertic
 th{position:sticky;top:56px;background:var(--card)}
 td.c{text-align:center}
 .menu-btn{display:none}
+.pn{display:flex;gap:10px;justify-content:space-between;margin:0 0 14px}
+.pn.bottom{margin:24px 0 0}
+.pn .btn{flex:1;min-width:0;max-width:48%;white-space:nowrap}
+@media (max-width:700px){.pn .long{display:none}}
+.pn .btn.next{margin-left:auto}
 @media (max-width:760px){
   main{grid-template-columns:1fr}
   nav{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
@@ -194,7 +199,15 @@ function article(last) {
   const art = $("#art");
   const mine = me.log.filter(e => e.case === c.id);
   const now = last[c.id];
-  art.innerHTML = `
+  // Previous / next within the cases shown for the selected app (active ones, nav order).
+  const seq = data.cases.filter(x => inApp(x, appSel) && x.active !== false);
+  const i = seq.findIndex(x => x.id === c.id);
+  const prev = i > 0 ? seq[i - 1] : null, next = i >= 0 && i < seq.length - 1 ? seq[i + 1] : null;
+  const label = x => (x.nr ? x.nr + " · " : "") + x.title;
+  const pn = cls => (prev || next) ? `<div class="pn ${cls}">
+      ${prev ? `<button class="btn ghost prev" data-go="${prev.id}" title="${esc(label(prev))}">← Vorheriger<span class="long"> Testfall</span></button>` : ""}
+      ${next ? `<button class="btn ghost next" data-go="${next.id}" title="${esc(label(next))}">Nächster<span class="long"> Testfall</span> →</button>` : ""}</div>` : "";
+  art.innerHTML = pn("top") + `
     <h2>${c.nr ? esc(c.nr) + " · " : ""}${esc(c.title)}
       ${c.active === false ? `<span class="badge">nicht mehr aktiv seit Build ${esc(c.retired || "?")}</span>` : ""}
       ${c.since === data.build ? `<span class="badge new">neu in Build ${esc(c.since)}</span>` : ""}</h2>
@@ -203,7 +216,12 @@ function article(last) {
     ${!me.name && !c.nr ? nameBox() : ""}
     ${c.nr && c.active !== false ? resultBox(now, c) : ""}
     ${mine.length ? `<div class="box"><h3>Ihre bisherigen Einträge zu diesem Testfall</h3><ul class="hist">${mine.slice().reverse().map(e =>
-      `<li><b>${esc(STATUS[e.status])}</b> · Build ${esc(e.build)}${e.device ? " · " + (e.device === "phone" ? "Telefon" : "Tablet") : ""} · <span class="when">${esc(new Date(e.time).toLocaleString("de-DE"))}</span>${e.note ? `<br>${esc(e.note)}` : ""}</li>`).join("")}</ul></div>` : ""}`;
+      `<li><b>${esc(STATUS[e.status])}</b> · Build ${esc(e.build)}${e.device ? " · " + (e.device === "phone" ? "Telefon" : "Tablet") : ""} · <span class="when">${esc(new Date(e.time).toLocaleString("de-DE"))}</span>${e.note ? `<br>${esc(e.note)}` : ""}</li>`).join("")}</ul></div>` : ""}` + pn("bottom");
+  art.querySelectorAll(".pn button").forEach(b => b.onclick = () => {
+    const sv = $("#save");
+    if (sv && !sv.disabled && !confirm("Ihre Antwort ist noch nicht gespeichert. Trotzdem weiter?")) return;
+    cur = b.dataset.go; history.replaceState(null, "", "#" + cur); render(); window.scrollTo(0, 0);
+  });
   // Phone mode: swap to the phone screenshot where one exists.
   art.querySelectorAll("img[data-phone]").forEach(i => { if (device === "phone") i.src = i.dataset.phone; });
   if (device === "phone") art.querySelectorAll("img:not([data-phone])").forEach(i => i.closest("figure")?.classList.add("tabletonly"));

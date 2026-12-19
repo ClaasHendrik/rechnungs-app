@@ -3174,3 +3174,7 @@ Kontor logo, for consistency. S builds it (#40), shared parts in `:ui-kit`.
 2. **Termine & Einsatzplanung: scoping now**, code only after Claas's Go once everything is clarified.
 3. **Steven tests Einkauf & Lager after Christmas.**
 Plan until Mon 06:00: Z #55, S #41; big tasks first in each work window, S and Z staggered.
+
+## 19.12.2026 — Test site: previous/next buttons (Claas)
+Each test case gets „← Vorheriger Testfall“ / „Nächster Testfall →“ at top and bottom, within the active cases of the
+selected app; unsaved input asks before leaving. Ships with the next test-site package.
