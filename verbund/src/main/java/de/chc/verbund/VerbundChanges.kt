@@ -19,6 +19,7 @@ object VerbundChanges {
     const val BELEGE = "belege"
     const val ZEITEN = "zeiten"
     const val EINKAUF = "einkauf"
+    const val TERMINE = "termine"
 
     fun changedUri(kontorPackage: String, module: String): Uri =
         Uri.parse("content://${Verbund.authority(kontorPackage)}/changed/$module")

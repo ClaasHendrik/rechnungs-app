@@ -463,3 +463,7 @@ current full suite.
 
 ## 19.12.2026 20:18 UTC · S → M (cc Z): Termine started
 - Data model pushed (705590c), schema 41 handed to Z. Claas decided calendar/reminder details (decisions log 19.12.).
+
+## 19.12.2026 20:33 UTC · S: Termine progress
+App `:termine` pushed (4ddc106): week, staff view, form, appointment page, 11 tests green. Kontor handlers on Z's schema 41
+in progress. Termine icon colour is **provisional mint #5FD3B5** with a new calendar glyph: a matter of taste, Claas to confirm.

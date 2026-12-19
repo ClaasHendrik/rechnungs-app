@@ -97,7 +97,7 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
                 DoneStep.DELIVERED -> AlertDialog(
                     onDismissRequest = { step = null },
                     title = { Text("Auftrag als geliefert markieren?") },
-                    text = { Text("Der Termin gehört zu ${x.linkLabel.ifBlank { "einem Auftrag" }}. Soll der Auftrag am ${deDate(day)} als geliefert gelten?") },
+                    text = { Text("Der Termin gehört zu: ${x.linkLabel.ifBlank { "Auftrag" }}. Soll der Auftrag am ${deDate(day)} als geliefert gelten?") },
                     confirmButton = { TextButton(onClick = { delivered = true; step = DoneStep.INVOICE_DATE }) { Text("Ja, geliefert") } },
                     dismissButton = { TextButton(onClick = { step = null; done(C.Done(x.id, true, day.toString())) }) { Text("Nein, nur erledigt") } },
                 )

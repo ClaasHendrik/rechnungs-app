@@ -122,7 +122,7 @@ class TermineAppTest {
     @Test fun doneWithOrderAsksBothQuestions() {
         start()
         rule.onNodeWithText("TEST Brennholz liefern").performClick(); rule.waitForIdle()
-        rule.onNodeWithText("AU-2026-012 vom 03.12.2026").assertExists()
+        rule.onNodeWithText("Auftrag AU-2026-012 vom 03.12.2026").assertExists()
         click("Erledigt")
         rule.onNodeWithText("Auftrag als geliefert markieren?").assertExists()
         rule.onNodeWithText("Ja, geliefert").performClick(); rule.waitForIdle()

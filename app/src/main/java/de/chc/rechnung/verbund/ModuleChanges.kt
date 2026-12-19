@@ -12,7 +12,8 @@ import de.chc.verbund.VerbundChanges
 object ModuleChanges {
     private val TABLES = mapOf(
         VerbundChanges.BELEGE to de.chc.rechnung.belege.BelegeBackupPart.TABLES,
-        VerbundChanges.ZEITEN to de.chc.rechnung.zeiten.ZeitenTransfer.TABLES
+        VerbundChanges.ZEITEN to de.chc.rechnung.zeiten.ZeitenTransfer.TABLES,
+        VerbundChanges.TERMINE to listOf("appointments", "appointment_workers", "appointment_skips")
     )
     /** Databases already observed (one per process normally; tests build a fresh one per test). */
     private val installed = java.util.Collections.newSetFromMap(java.util.WeakHashMap<AppDatabase, Boolean>())

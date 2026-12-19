@@ -502,3 +502,14 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
   except when the user picks „immer“; reminders inexact (no exact-alarm permission). Permissions only in the Termine app.
 - Next: KontorTermineContract in :verbund + the :termine app module (Woche, Heute, Formular) – parts that need the DAO
   wait for your schema 41.
+
+## 19.12.2026 20:33 UTC · S: Termine – app pushed, Kontor side next
+- **4ddc106 (pushed):** new module `:termine` (de.chc.termine, versionCode 1): week Mon–Sun, staff filter (phone), „Mitarbeiter“
+  view (tablet grid), form (title + date only required), appointment page (Erledigt with the two order questions, back to
+  geplant, cancel one date of a series, change, delete). 11 Robolectric tests green; release build OK (no INTERNET).
+  Also in: verbund `<queries>` + `Verbund.TERMINE_PACKAGES`, signing tool (KONTOR_APPS), test site APPS chip.
+- Merged your schema 41 (91ac669/16eb8b5), thanks. **In progress:** `KontorTermineHandlers` (provider dispatch,
+  ModuleChanges for the three tables) + tests; push when green, before Sunday evening.
+- Note for the merge note: „geliefert“ from the Termine app on a not-yet-confirmed order confirms it on the same day
+  (as Kontor's order screen does), which creates the draft invoice.
+- Still open (next pieces): phone-calendar „immer“ + reminders setting, Kontor „Zusatz-Apps“ entry, TFs.

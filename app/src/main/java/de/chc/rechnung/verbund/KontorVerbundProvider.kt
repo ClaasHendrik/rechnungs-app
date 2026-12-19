@@ -63,6 +63,8 @@ class KontorVerbundProvider : ContentProvider() {
             in KontorEinkaufHandlers.METHODS -> KontorEinkaufHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras)
             in KontorBelegeHandlers.METHODS -> KontorBelegeHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras)
             in KontorLagerHandlers.METHODS -> KontorLagerHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
+            // Termine app (S, KontorTermineContract, schema 41).
+            in KontorTermineHandlers.METHODS -> KontorTermineHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
             else -> null
         }
     }

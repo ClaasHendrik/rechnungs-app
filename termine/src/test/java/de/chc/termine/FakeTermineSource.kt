@@ -29,7 +29,7 @@ class FakeTermineSource(var answering: Boolean = true) : TermineSource {
             else -> listOf("${t.street} ${t.houseNumber}".trim(), "${t.postalCode} ${t.city}".trim()).filter { it.isNotBlank() }.joinToString(", ")
         }
         return t.copy(customerName = k?.name.orEmpty(), place = place,
-            linkLabel = t.orderId?.let { o -> links[t.customerId]?.orders?.firstOrNull { it.id == o }?.label }.orEmpty())
+            linkLabel = t.orderId?.let { o -> links[t.customerId]?.orders?.firstOrNull { it.id == o }?.label?.let { "Auftrag $it" } }.orEmpty())
     }
     private fun <T> no(): C.Answer<T> = C.Answer(null, C.NO_ANSWER)
 

@@ -1,0 +1,165 @@
+package de.chc.rechnung.verbund
+
+import android.os.Bundle
+import androidx.room.withTransaction
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.OfferStatus
+import de.chc.rechnung.data.OrderStatus
+import de.chc.rechnung.termine.Appointment
+import de.chc.rechnung.termine.AppointmentSkip
+import de.chc.rechnung.termine.TermineMapping
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import de.chc.verbund.KontorTermineContract as C
+
+/**
+ * Kontor's answers to the Termine app (S, KontorTermineContract; tables from schema 41). Reads send what the app shows;
+ * writes answer [C.Answer]; the module apps hear of every change through [ModuleChanges] (table observer). „Erledigt“ changes the linked order only when the app asked the user (Claas Q8).
+ */
+object KontorTermineHandlers {
+    val METHODS = setOf(C.LIST, C.GET, C.CUSTOMERS, C.LINKS, C.WORKERS, C.SAVE, C.DELETE, C.SKIP, C.DONE)
+    private val DE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+    private const val SAVE_FAILED = "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal."
+
+    fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
+        val json: String? = try {
+            when (method) {
+                C.LIST -> C.range(arg)?.let { r -> list(app, LocalDate.parse(r.from), LocalDate.parse(r.to)) }
+                C.GET -> arg?.toLongOrNull()?.let { id -> app.database.appointmentDao().getById(id)?.let { C.terminJson(display(app, listOf(it)).single()) } }
+                C.CUSTOMERS -> C.kundenJson(app.database.customerDao().getAll().filter { it.contactRole.isCustomer && !it.isDraft }
+                    .sortedBy { it.name.lowercase() }.map { C.Kunde(it.id, it.customerNumber.orEmpty(), it.name, address(it)) })
+                C.LINKS -> arg?.toLongOrNull()?.let { C.linksJson(links(app, it)) }
+                C.WORKERS -> C.workersJson(app.database.appointmentDao().knownWorkers())
+                C.SAVE -> save(app, C.termin(arg) ?: return@runBlocking C.bundle(C.errorJson(C.UNCLEAR)))
+                C.DELETE -> arg?.toLongOrNull()?.let { id ->
+                    app.database.appointmentDao().delete(id); C.okJson(C.deletedJson(id))
+                }
+                C.SKIP -> C.skip(arg)?.let { skip(app, it) }
+                C.DONE -> C.done(arg)?.let { done(app, it) }
+                else -> return@runBlocking null
+            }
+        } catch (e: IllegalArgumentException) {
+            if (method in setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)) C.errorJson(e.message ?: SAVE_FAILED) else null
+        } catch (e: Exception) {
+            if (method in setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)) C.errorJson(SAVE_FAILED) else null
+        }
+        // GET of a deleted appointment answers JSON null („gone“); any other failed read answers nothing („no answer“).
+        json?.let(C::bundle) ?: if (method == C.GET) C.bundle("null") else null
+    }
+
+    private suspend fun list(app: RechnungApp, from: LocalDate, to: LocalDate): String {
+        val dao = app.database.appointmentDao()
+        val touching = dao.touching(from, to)
+        val skips = dao.skips(touching.filter { it.repeatRule != null }.map { it.id })
+        return C.weekJson(C.Week(display(app, touching), skips.map { C.Skip(it.appointmentId, it.date.toString()) }))
+    }
+
+    /** Adds workers and the display fields (customer name, place, link label) to stored appointments. */
+    private suspend fun display(app: RechnungApp, list: List<Appointment>): List<C.Termin> {
+        if (list.isEmpty()) return emptyList()
+        val db = app.database
+        val workers = db.appointmentDao().workers(list.map { it.id }).groupBy({ it.appointmentId }, { it.worker })
+        val customers = HashMap<Long, Customer?>()
+        return list.map { a ->
+            val c = a.customerId?.let { id -> customers.getOrPut(id) { db.customerDao().getById(id) } }
+            val order = a.orderId?.let { db.orderDao().getById(it) }
+            val place = when (a.addressMode) {
+                "OWN" -> ""
+                "CUSTOMER" -> order?.takeIf { it.deliveryAddressEnabled }?.let { address(it.deliveryStreet, it.deliveryHouseNumber, it.deliveryPostalCode, it.deliveryCity) }
+                    ?.ifBlank { null } ?: c?.let(::address).orEmpty()
+                else -> address(a.street, a.houseNumber, a.postalCode, a.city)
+            }
+            val link = when {
+                order != null -> "Auftrag " + orderLabel(order)
+                a.offerId != null -> db.offerDao().getById(a.offerId)?.let { "Angebot " + offerLabel(it) }
+                a.projectId != null -> db.projectDao().getById(a.projectId)?.let { "Projekt " + it.name }
+                else -> null
+            }
+            TermineMapping.termin(a, workers[a.id].orEmpty().sortedBy { it.lowercase() }, c?.name.orEmpty(), place, link.orEmpty())
+        }
+    }
+
+    private fun address(c: Customer) = address(c.street, c.houseNumber, c.postalCode, c.city)
+    private fun address(street: String, no: String, plz: String, city: String) =
+        listOf("$street $no".trim(), "$plz $city".trim()).filter { it.isNotBlank() }.joinToString(", ")
+    private fun orderLabel(o: de.chc.rechnung.data.Order) = listOfNotNull(o.deliveryNoteNumber, "vom ${o.orderDate.format(DE)}").joinToString(" ")
+    private fun offerLabel(o: de.chc.rechnung.data.Offer) = listOfNotNull(o.offerNumber ?: "Entwurf", "vom ${o.offerDate.format(DE)}").joinToString(" ")
+
+    /** The customer's open orders, offers and projects – what an appointment can belong to. */
+    private suspend fun links(app: RechnungApp, customerId: Long): C.Links {
+        val db = app.database
+        val orders = db.orderDao().observeAll().first().filter { it.customerId == customerId && it.status != OrderStatus.GELIEFERT && it.status != OrderStatus.STORNIERT }
+        val offers = db.offerDao().getAll().filter { it.customerId == customerId && it.status in setOf(OfferStatus.ENTWURF, OfferStatus.OFFEN, OfferStatus.ANGENOMMEN) }
+        val projects = db.projectDao().getAll().filter { it.customerId == customerId && it.closedAt == null }
+        return C.Links(
+            orders.sortedByDescending { it.orderDate }.map { o ->
+                C.Link(o.id, orderLabel(o), if (o.deliveryAddressEnabled) address(o.deliveryStreet, o.deliveryHouseNumber, o.deliveryPostalCode, o.deliveryCity) else "")
+            },
+            offers.sortedByDescending { it.offerDate }.map { C.Link(it.id, offerLabel(it)) },
+            projects.sortedBy { it.name.lowercase() }.map { p ->
+                C.Link(p.id, p.name, if (p.siteAddressEnabled) address(p.siteStreet, p.siteHouseNumber, p.sitePostalCode, p.siteCity) else "")
+            },
+        )
+    }
+
+    private suspend fun save(app: RechnungApp, t: C.Termin): String {
+        val db = app.database
+        val dao = db.appointmentDao()
+        require(t.title.isNotBlank()) { "Bitte geben Sie dem Termin einen Titel." }
+        val day = runCatching { LocalDate.parse(t.date) }.getOrNull() ?: throw IllegalArgumentException("Das Datum fehlt.")
+        t.endDate?.let { require(!LocalDate.parse(it).isBefore(day)) { "Der letzte Tag liegt vor dem ersten." } }
+        // Links to records Kontor no longer has are dropped rather than refused (generous; the app shows what is left).
+        val customer = t.customerId?.let { db.customerDao().getById(it) }
+        val clean = t.copy(
+            customerId = customer?.id,
+            orderId = t.orderId?.takeIf { db.orderDao().getById(it) != null },
+            offerId = t.offerId?.takeIf { db.offerDao().getById(it) != null },
+            projectId = t.projectId?.takeIf { db.projectDao().getById(it) != null },
+            addressMode = if (customer == null && t.addressMode == "CUSTOMER") "OTHER" else t.addressMode,
+        )
+        val old = if (t.id != 0L) dao.getById(t.id) ?: throw IllegalArgumentException("Diesen Termin gibt es nicht mehr.") else null
+        val id = db.withTransaction {
+            val stored = TermineMapping.appointment(clean, createdAt = old?.createdAt ?: System.currentTimeMillis())
+                .copy(status = old?.status ?: "GEPLANT", doneAt = old?.doneAt)
+            val newId = dao.upsert(stored).let { if (t.id != 0L) t.id else it }
+            dao.setWorkers(newId, t.workers.map { it.trim() }.filter { it.isNotEmpty() }.distinct())
+            newId
+        }
+        return C.okJson(C.terminJson(display(app, listOf(dao.getById(id)!!)).single()))
+    }
+
+    private suspend fun skip(app: RechnungApp, s: C.Skip): String {
+        val dao = app.database.appointmentDao()
+        val a = dao.getById(s.id) ?: throw IllegalArgumentException("Diesen Termin gibt es nicht mehr.")
+        val date = LocalDate.parse(s.date)
+        if (s.skipped) dao.addSkip(AppointmentSkip(a.id, date)) else dao.removeSkip(a.id, date)
+        return C.okJson(C.terminJson(display(app, listOf(a)).single()))
+    }
+
+    /**
+     * Erledigt (or back to geplant). [C.Done.orderDelivered]: the linked order is marked geliefert on that day – an order
+     * not confirmed yet is confirmed on the same day, as in Kontor's own order screen (that also creates its draft
+     * invoice). [C.Done.takeDateForInvoice]: that day becomes the Leistungsdatum of the order's invoice while it is a draft.
+     */
+    private suspend fun done(app: RechnungApp, d: C.Done): String {
+        val db = app.database
+        val dao = db.appointmentDao()
+        val a = dao.getById(d.id) ?: throw IllegalArgumentException("Diesen Termin gibt es nicht mehr.")
+        val date = LocalDate.parse(d.date)
+        if (d.done && (d.orderDelivered || d.takeDateForInvoice)) {
+            val order = a.orderId?.let { db.orderDao().getById(it) } ?: throw IllegalArgumentException("Den Auftrag zu diesem Termin gibt es nicht mehr.")
+            require(order.status != OrderStatus.STORNIERT) { "Der Auftrag ist storniert." }
+            val updated = if (d.orderDelivered && order.geliefertAt == null)
+                app.orderRepository.markStages(order.id, bestaetigtAt = order.bestaetigtAt ?: date, geliefertAt = date) else order
+            if (d.takeDateForInvoice) updated.invoiceId?.let { db.invoiceDao().getById(it) }?.takeIf { it.status == InvoiceStatus.DRAFT }?.let {
+                db.invoiceDao().upsert(it.copy(performanceDate = date))
+            }
+        }
+        dao.upsert(a.copy(status = if (d.done) "ERLEDIGT" else "GEPLANT", doneAt = if (d.done) date else null))
+        return C.okJson(C.terminJson(display(app, listOf(dao.getById(a.id)!!)).single()))
+    }
+}
