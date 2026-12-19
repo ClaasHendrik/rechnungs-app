@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,11 +67,23 @@ private data class PlanForm(
         dueRule = dueRule, dueDay = dueDay, dueWeekday = dueWeekday, paymentTermsDays = termDays
     )
 
+    /**
+     * 757 (C15): another rhythm. Into „alle 2 Wochen“: due on a weekday after the period (Thursday unless one was set),
+     * the payment term stays. Back to a month rhythm: the period starts on the 1st again, a weekday rule becomes „am 1.“.
+     */
+    fun withInterval(i: RecurringInterval): PlanForm = when {
+        i.weekly && !interval.weekly -> copy(interval = i, exact = false,
+            dueRule = if (dueRule == DueRule.PAYMENT_TERM) dueRule else DueRule.WEEKDAY_AFTER)
+        !i.weekly && interval.weekly -> copy(interval = i, start = start.withDayOfMonth(1),
+            dueRule = if (dueRule == DueRule.WEEKDAY_AFTER) DueRule.DAY_OF_MONTH else dueRule, dueDay = if (dueRule == DueRule.WEEKDAY_AFTER) 1 else dueDay)
+        else -> copy(interval = i)
+    }
+
     companion object {
         fun of(p: RecurringInvoice) = PlanForm(
             p.name, p.interval, p.nextPeriodStart, p.monthsMask, p.endDate?.withDayOfMonth(1),
             p.dueRule, p.dueDay, p.dueWeekday, p.paymentTermsDays,
-            exact = !(p.dueRule == DueRule.DAY_OF_MONTH && p.dueDay == 1) && p.dueRule != DueRule.PAYMENT_TERM
+            exact = !(p.dueRule == DueRule.DAY_OF_MONTH && p.dueDay == 1) && p.dueRule != DueRule.PAYMENT_TERM && p.dueRule != DueRule.WEEKDAY_AFTER
         )
     }
 }
@@ -98,6 +111,11 @@ private fun seasonStart(mask: Int): Int {
 private fun previewLine(form: PlanForm): String {
     val next = RecurringInvoices.upcoming(form.asPlan(), 6)
     if (next.isEmpty()) return "keine – der letzte Monat liegt davor"
+    if (form.interval.weekly) {
+        val f = java.time.format.DateTimeFormatter.ofPattern("d.M.")
+        return next.groupBy { it.first.year }.entries.joinToString(" · ") { (y, ps) -> "$y: " + ps.joinToString(", ") { it.first.format(f) } } +
+            (if (next.size == 6) " …" else "")
+    }
     return next.groupBy { it.first.year }.entries.joinToString(" · ") { (y, ps) -> "$y: " + ps.joinToString(", ") { shortMonth(it.first.monthValue) } } +
         (if (next.size == 6) " …" else "")
 }
@@ -138,8 +156,17 @@ private fun PlanFields(form: PlanForm, startLabel: String = "Erster Zeitraum", o
             singleLine = true, modifier = Modifier.fillMaxWidth()
         )
         Text("Wie oft?", style = MaterialTheme.typography.labelLarge)
-        ChoiceRow(RecurringInterval.entries, form.interval, { it.label.replaceFirstChar(Char::uppercase) }, { onChange(form.copy(interval = it)) }, maxPerRow = 2)
-        MonthStepper(startLabel, form.start) { onChange(form.copy(start = it.withDayOfMonth(1))) }
+        ChoiceRow(RecurringInterval.entries, form.interval, { it.label.replaceFirstChar(Char::uppercase) }, { onChange(form.withInterval(it)) }, maxPerRow = 2)
+        if (form.interval.weekly) {
+            // 757 (C15): a two-weekly period starts on any day; shown with its end so the weekday is clear.
+            de.chc.rechnung.ui.components.DatePickerField("$startLabel ab", form.start, enabled = true, modifier = Modifier.fillMaxWidth()) { onChange(form.copy(start = it)) }
+            val end = RecurringInvoices.periodEnd(form.start, form.interval)
+            Text(
+                "${de.chc.rechnung.domain.DueDates.weekdayName(form.start.dayOfWeek.value)}, ${form.start.format(dayFmt)} bis " +
+                    "${de.chc.rechnung.domain.DueDates.weekdayName(end.dayOfWeek.value)}, ${end.format(dayFmt)}, dann immer 14 Tage weiter.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        } else MonthStepper(startLabel, form.start) { onChange(form.copy(start = it.withDayOfMonth(1))) }
 
         // 734 (C12, option C): the months repeat every year – said plainly, with presets and real dates below.
         Text("Jedes Jahr in diesen Monaten", style = MaterialTheme.typography.labelLarge)
@@ -174,15 +201,19 @@ private fun PlanFields(form: PlanForm, startLabel: String = "Erster Zeitraum", o
         // 734 (C13): when is the payment due?
         HorizontalDivider()
         Text("Wann ist die Zahlung fällig?", style = MaterialTheme.typography.labelLarge)
-        val choices = listOf("first", "exact", "term")
-        val choice = when { form.dueRule == DueRule.PAYMENT_TERM -> "term"; form.exact -> "exact"; else -> "first" }
-        ChoiceRow(choices, choice, { when (it) { "first" -> "Am 1. des Monats"; "exact" -> "Genauer Tag"; else -> "Tage nach Rechnung" } }, { c ->
+        val choices = if (form.interval.weekly) listOf("weekday", "term") else listOf("first", "exact", "term")
+        val choice = when { form.dueRule == DueRule.PAYMENT_TERM -> "term"; form.interval.weekly -> "weekday"; form.exact -> "exact"; else -> "first" }
+        ChoiceRow(choices, choice, { when (it) { "first" -> "Am 1. des Monats"; "exact" -> "Genauer Tag"; "weekday" -> "An einem Wochentag"; else -> "Tage nach Rechnung" } }, { c ->
             onChange(when (c) {
                 "first" -> form.copy(dueRule = DueRule.DAY_OF_MONTH, dueDay = 1, exact = false)
                 "exact" -> form.copy(dueRule = if (form.dueRule == DueRule.PAYMENT_TERM) DueRule.DAY_OF_MONTH else form.dueRule, exact = true)
+                "weekday" -> form.copy(dueRule = DueRule.WEEKDAY_AFTER, exact = false)
                 else -> form.copy(dueRule = DueRule.PAYMENT_TERM, exact = false)
             })
         }, maxPerRow = 3)
+        if (choice == "weekday") {
+            ChoiceRow((1..7).toList(), form.dueWeekday, { de.chc.rechnung.domain.DueDates.weekdayName(it).take(2) }, { onChange(form.copy(dueWeekday = it)) }, maxPerRow = 4)
+        }
         if (choice == "exact") {
             ChoiceRow(listOf(DueRule.DAY_OF_MONTH, DueRule.NTH_WEEKDAY), form.dueRule, { if (it == DueRule.DAY_OF_MONTH) "Tag im Monat" else "Wochentag" }, { r ->
                 onChange(form.copy(dueRule = r, dueDay = if (r == DueRule.NTH_WEEKDAY) form.dueDay.coerceIn(1, 5) else form.dueDay))

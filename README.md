@@ -7,6 +7,138 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.44 (19.12.2026, Build 760) — Lieferanten, Einkaufsartikel, App „Einkauf & Lager“
+
+- **Kunde, Lieferant oder beides:** Jeder Kontakt hat jetzt eine Rolle. In der Kundenliste erscheint der Filter
+  „Alle · Kunden · Lieferanten“, sobald es einen Lieferanten gibt. Reine Lieferanten stehen nicht in der Kundenauswahl
+  von Rechnungen, Angeboten und Aufträgen und zählen nicht zu den drei kostenlosen Kunden.
+- **Artikel für Verkauf, Einkauf oder beides:** Reine Einkaufsartikel (z. B. Kettenöl) erscheinen nicht in der
+  Artikelauswahl von Rechnungen, Angeboten und Aufträgen. Für Einkaufsartikel kann ein Einkaufspreis (netto) stehen.
+- **Empfangene E-Rechnungen:** Doppelte erkennt Kontor jetzt an Rechnungsnummer und USt-IdNr./Steuernummer des
+  Absenders (sonst wie bisher am Namen).
+- **App „Einkauf & Lager“ (Vorbereitung):** Lieferanten, Bezugsquellen, Bestellungen (als PDF im Kontor-Aussehen),
+  Lieferantenrechnungen und Lagerbestand. Die Daten liegen in Kontor und sind in der Kontor-Datensicherung. Unter
+  „Zusatzbereiche“ steht die App bei den Zusatz-Apps.
+- **Belege-App:** „Open-Source-Lizenzen“ unten auf der Übersicht.
+
+## Neu in 0.9.43 (19.12.2026, Build 759) — Vorhaben aus Projekten, Zeiten nach dem Umzug
+
+- **Vorhaben aus Projekten:** Bei einer neuen Abschlagsrechnung schlägt Kontor die offenen Projekte des Kunden aus
+  „Zeiten & Projekte“ als Vorhaben vor – ein Tipp trägt den Namen ein, er bleibt änderbar.
+- **Art der Rechnung auf dem Handy:** „Abschlagsrechnung“ wird nicht mehr abgeschnitten; auf schmalen Bildschirmen
+  rutscht „Schlussrechnung“ in die nächste Zeile.
+- **Zeiten & Projekte als eigene App (Vorbereitung):** Sind die Zeiten in die App „Zeiten & Projekte“ umgezogen, zeigt
+  Kontor sie nur noch zum Ansehen und liest sie direkt aus der App. Vor einer Sicherung legt Kontor eine Kopie ab.
+
+## Neu in 0.9.42 (19.12.2026, Build 758) — Wiederkehrend alle 2 Wochen, Zusatz-Apps
+
+- **Wiederkehrende Rechnungen „Alle 2 Wochen“:** Der Zeitraum beginnt an einem beliebigen Tag (z. B. Freitag bis
+  Donnerstag) und läuft dann immer 14 Tage weiter. Fällig ist die Zahlung am nächsten gewählten Wochentag nach dem
+  Zeitraum (vorgeschlagen: Donnerstag, Wochenende und Feiertage verschieben auf den nächsten Werktag) oder eine
+  Anzahl Tage nach Rechnungsdatum.
+- **Zusatz-Apps:** Unter Betrieb › Zusatzbereiche stehen jetzt die eigenen Apps, die mit Kontor zusammenarbeiten
+  (Belege & Ausgaben, Zeiten & Projekte, Scanner) – mit „Öffnen“, wenn sie installiert sind. Keine Werbung, keine
+  Hinweise auf der Startseite.
+- **„Beleg erfassen“** auf der Startseite öffnet die App „Belege & Ausgaben“, sobald die Belege dorthin umgezogen sind –
+  auch wenn der Bereich in Kontor ausgeschaltet ist.
+
+## Neu in 0.9.41 (18.12.2026, Build 757) — Stile näher an ihren Vorlagen
+
+- **Begrüßung auf der Startseite:** „Guten Morgen!“, „Guten Tag!“ oder „Guten Abend!“ über dem Firmennamen, in der
+  Zierschrift des Stils (z. B. Schreibschrift in Drive-In, Leuchtschrift in Neon Nights). Nordlicht II bleibt ohne.
+  „Besonders gut lesbar“ zeigt die Begrüßung in der normalen Schrift.
+- **Anstoß:** Karten mit Rahmen im Farbverlauf Cyan → Pink, die erste Kennzahl als goldene „Spielerkarte“, Seitentitel
+  in Gold. **Nordlicht Noir:** erste Kennzahl auf einer dunkelblauen Karte mit goldener Beschriftung.
+- **Leuchten im Dunkeln:** In Neon Nights leuchten auch Karten, Rahmen-Schaltflächen, die aktive Navigation und die
+  Linie unter der Titelleiste; in Anstoß Rahmen-Schaltflächen und Titelleiste.
+- Fünf neue Schriften (Comic Neue, Cinzel, Saira Stencil One, Monoton, Yellowtail) sind unter „Open-Source-Lizenzen“
+  aufgeführt.
+
+## Neu in 0.9.40 (18.12.2026, Build 756) — Schriften für Beträge und Beschriftungen
+
+- **Beträge und Kennzahlen** erscheinen in den Zusatz-Stilen in der Zahlenschrift ihrer Stil-Vorlage (Drive-In,
+  Schutzraum, Werk 17, Anstoß, Klare Linie): Startseite, Rechnungsliste, Offene Posten, Kundenverlauf, Belege.
+- **Kleine Beschriftungen** („Umsatz … bisher“, „Zahlungsart“, „Preise als“) in Schrift, Farbe und Großbuchstaben des
+  Stils; in „Schutzraum“ auf einem Stahlschild. „Besonders gut lesbar“ bleibt überall bei Atkinson.
+- **„Belege & Ausgaben“ sieht aus wie Kontor:** Stil, Hell/Dunkel und Schrift werden aus Kontor übernommen; ohne Kontor
+  gilt Nordlicht II.
+
+## Neu in 0.9.39 (18.12.2026, Build 755) — Zahlungen aus „Belege & Ausgaben“ buchen
+
+- **Zahlungseingänge in „Belege & Ausgaben“:** Die App zeigt beim Prüfen eingelesener Kontoauszüge die offenen Rechnungen
+  aus Kontor und bucht die Zahlung in Kontor. Kontor prüft vorher, ob die Rechnung noch offen ist; lehnt es ab, steht der
+  Grund auf der Seite.
+- **Kleinunternehmer:** „Belege & Ausgaben“ übernimmt die Einstellung aus Kontor.
+- **Übungsdaten löschen** entfernt nach dem Umzug auch die TEST-Belege in „Belege & Ausgaben“. Die App hat dafür auch einen
+  eigenen Knopf „Übungsbelege löschen“ am Ende der Belegliste.
+
+## Neu in 0.9.38 (18.12.2026, Build 754) — Zusammenarbeit mit der App „Belege & Ausgaben“
+
+- **Belege umziehen:** Ist die neue App „Belege & Ausgaben“ installiert, bietet sie an, die Belege und Kontoauszüge aus
+  Kontor zu übernehmen. Sie werden vollständig und geprüft übertragen; Kontor behält eine Kopie zum Ansehen.
+- **Nach dem Umzug** zeigt Kontor unter „Belege & Ausgaben“ einen Hinweis mit „Belege & Ausgaben öffnen“; „Beleg
+  erfassen“ auf der Startseite öffnet die neue App. Der Export für den Steuerberater und die Datensicherung holen sich
+  die aktuellen Belege aus der neuen App.
+- **Scanner:** Kontor nimmt Ergebnisse aus der Scanner-App entgegen (Vorbereitung, noch ohne sichtbare Änderung).
+
+## Neu in 0.9.37 (18.12.2026, Build 753) — Status-Kästchen und Überschriften in den Zusatz-Stilen
+
+- **Status** („Abgeschlossen“, „Zum Prüfen“, „Offen: …“) in allen Zusatz-Stilen als umrandetes Kästchen in
+  Großbuchstaben, wie in den Stil-Vorlagen; „Überfällig“ bleibt gefüllt.
+- **Überschriften** in Werk 17 und Anstoß in Großbuchstaben.
+- **Schutzraum:** Seitentitel, Knöpfe und Filter in Großbuchstaben.
+- **Nordlicht Noir hell:** obere Leiste elfenbeinfarben mit goldbraunem Titel und doppelter Goldlinie.
+
+## Neu in 0.9.36 (18.12.2026, Build 752) — Großbuchstaben in drei Zusatz-Stilen
+
+- **Anstoß, Werk 17 und Neon Nights:** Seitentitel und Knöpfe in Großbuchstaben wie in den Stil-Vorlagen, in Anstoß und
+  Werk 17 auch die Filter. Die Sprachausgabe liest weiter normal vor; „Besonders gut lesbar“ schaltet die
+  Großbuchstaben aus.
+- **Kartenränder:** Werk 17 mit gelbem, Neon Nights mit violettem bzw. cyanfarbenem Rand; Drive-In mit etwas tieferem
+  Schatten unter den Karten.
+
+## Neu in 0.9.35 (18.12.2026, Build 751) — Zusatz-Stile näher an ihren Vorlagen
+
+- **Überfällige Rechnungen** sind in allen Zusatz-Stilen jetzt ganz gefüllte Karten in der Warnfarbe des Stils – auf der
+  Startseite und unter Geld › Offene Posten, hell und dunkel gleich (Nordlicht Noir mit feiner rosa Innenlinie).
+- **Filter, Hauptknopf, „+“ und untere Leiste** in den Farben und Formen der Stil-Vorlagen: z. B. Anstoß mit goldenen,
+  schräg gestellten Filtern, goldenem Hauptknopf und cyanfarbener Raute; Nordlicht Noir mit Goldknopf und Goldmünze;
+  Schutzraum mit blauem Knopf, gelber Schrift und gelbem Streifen. Aktive Filter haben überall einen Haken.
+- Nordlicht II (Standard) bleibt unverändert.
+- Belege: Vorbereitung für eine spätere eigene Belege-App (intern, ohne sichtbare Änderung bis auf die Zahlungen-Karte
+  unter Offene Posten, nur wenn Belege eingeschaltet ist).
+
+## Neu in 0.9.34 (18.12.2026, Build 750) — Neues App-Symbol
+
+- **Neues App-Symbol:** das Kontor-Zeichen mit korallfarbenem unterem Teil – so sehen künftig auch die Symbole der
+  Zusatz-Apps aus, jeweils in ihrer Farbe.
+- Kontoauszüge: Texte jetzt in Einzahl und Mehrzahl richtig („1 neue Buchung eingelesen“, „1 Zahlung“).
+
+## Neu in 0.9.33 (18.12.2026, Build 749) — Dateien mit „Teilen“ an Kontor senden
+
+- **„Teilen“ oder „Öffnen mit“ → Kontor:** Eine Datei aus Mail, Dateien-App oder Cloud direkt an Kontor senden. Kontor
+  erkennt, was es ist, und schlägt den passenden Ort vor; Sie bestätigen mit „Weiter“:
+  Excel/CSV → Kunden, Artikel & Leistungen oder offene alte Rechnungen übernehmen (gleich bei der Spaltenzuordnung);
+  Kontoauszug (CAMT oder CSV) → Zahlungseingänge prüfen; E-Rechnung → wie bisher speichern; PDF → als Beleg oder als
+  alte Rechnung, mit schon angehängtem PDF. Gespeichert wird erst, wenn Sie es gesehen haben. Ist „Belege & Ausgaben“
+  ausgeschaltet, sagt Kontor, wo man es einschaltet.
+- Eine geteilte Datei kommt jetzt zuverlässig an (vorher konnte sie in seltenen Fällen unterwegs verloren gehen).
+
+## Neu in 0.9.32 (18.12.2026, Build 748) — Belege & Ausgaben: Steuersätze, Kontoauszüge
+
+- **Mehrere Steuersätze auf einem Beleg:** Enthält ein Beleg z. B. 7 % und 19 %, teilen Sie ihn in Teile auf.
+  Der Export für die Steuerberatung bucht jeden Teil einzeln.
+- **Mehr Ausgaben-Kategorien:** Porto, Telefon/Internet, Reisekosten, Werbung, Versicherungen, Miete und Bankgebühren
+  sind neu – jeweils mit passendem Konto für SKR03 und SKR04.
+- **Vorschlag aus PDF-Belegen:** Hängen Sie ein PDF an, liest die App Lieferant, Datum, Nummer und Beträge heraus.
+  Übernommen wird erst, wenn Sie auf „Übernehmen“ tippen.
+- **Kontoauszug einlesen:** Unter Belege › Kontoauszüge lesen Sie eine CAMT- oder CSV-Datei aus dem Online-Banking
+  ein. Die App schlägt vor, welche Zahlung zu welcher Rechnung gehört – Sie bestätigen jede Buchung.
+- **Zahlungen prüfen bei Offene Posten:** Erkennt die App Zahlungseingänge, erscheint dort eine Karte
+  „Kontoauszug: … Zahlungen erkannt“. Jede Bank fragt nur einmal nach ihren Spalten – auch nach einer Datensicherung.
+- Einheitlichere Texte und Rückfragen: Im Verlauf eines Kunden heißt es jetzt „Zum Prüfen“ wie in der
+  Rechnungsliste; Kategorien, Optionen und Einträge in den Basisdaten werden mit der roten Rückfrage gelöscht.
+
 ## Neu in 0.9.31 (17.12.2026, Build 747) — Stile in voller Ansicht, Excel-Import, kostenlose Version
 
 - **Stile in voller Ansicht** (Betrieb › Einstellungen › Darstellung): Die sieben wählbaren Stile zeigen jetzt ihr
@@ -1098,6 +1230,21 @@ jeder Launcher-Form scharf), dazu ein einfarbiges Symbol für die
 „Designfarben“-Icons ab Android 13.
 
 ## Projektstruktur
+
+**Seit Dezember 2026 entstehen aus diesem Repository vier Apps** (Einzelheiten: `docs/rebuild-specification.md`, Abschnitt 12):
+
+| Modul | App | Inhalt |
+|---|---|---|
+| `app` | Kontor | Rechnungen, Angebote, Aufträge, Kunden, Artikel, Zahlungen, Datensicherung |
+| `belege` | Belege & Ausgaben | Belege mit Foto/PDF, Kontoauszüge, Zahlungseingänge |
+| `zeiten` | Zeiten & Projekte | Projekte und Arbeitszeiten; Kunden, Angebote und Rechnungen kommen aus Kontor |
+| `scanner` | Scanner | Mehrseitige Scans, Texterkennung auf dem Gerät, durchsuchbares PDF |
+| `verbund` | (Bibliothek) | Absprache zwischen den Apps – nur Apps mit derselben Signatur dürfen Daten austauschen |
+| `ui-kit` | (Bibliothek) | Gemeinsames Aussehen: Stile, Farben, Schriften, Bedienelemente |
+
+Alle Apps arbeiten ohne Internet; die Daten bleiben auf dem Gerät.
+
+Aufbau von Kontor (`app`):
 
 ```
 app/src/main/java/de/chc/rechnung/

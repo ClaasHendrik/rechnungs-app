@@ -1,6 +1,7 @@
 package de.chc.rechnung.ui.screens
 
 import de.chc.rechnung.ui.components.actionButton
+import de.chc.rechnung.ui.components.InfoNote
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.ImportExport
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.focus.focusRequester
@@ -67,10 +69,19 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
     val sortScope = rememberCoroutineScope()
     val custSort by app.settingsRepository.uiChoice("customers_sort", "NAME").collectAsState(initial = "NAME")
     val custDesc by app.settingsRepository.uiChoice("customers_desc", "false").collectAsState(initial = "false")
-    val filtered = remember(customers, query, custSort, custDesc) {
+    // 761 (Einkauf A1): Alle / Kunden / Lieferanten – offered only once a contact is marked as supplier.
+    var roleFilter by rememberSaveable { mutableStateOf("ALLE") }
+    val hasSuppliers = customers.any { it.contactRole.isSupplier }
+    val filtered = remember(customers, query, custSort, custDesc, roleFilter, hasSuppliers) {
         val q = query.trim()
-        val hits = if (q.isBlank()) customers
-        else customers.filter { c ->
+        val byRole = when {
+            !hasSuppliers -> customers
+            roleFilter == "KUNDEN" -> customers.filter { it.contactRole.isCustomer }
+            roleFilter == "LIEFERANTEN" -> customers.filter { it.contactRole.isSupplier }
+            else -> customers
+        }
+        val hits = if (q.isBlank()) byRole
+        else byRole.filter { c ->
             listOf(c.name, c.city, c.postalCode, c.street, c.email, c.phone, c.customerNumber.orEmpty()).any { it.contains(q, ignoreCase = true) }
         }
         val cmp: Comparator<de.chc.rechnung.data.Customer> = when (custSort) {
@@ -117,6 +128,8 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().focusRequester(searchFocus)
                         )
+                        if (hasSuppliers) de.chc.rechnung.ui.components.ChoiceRow(listOf("ALLE", "KUNDEN", "LIEFERANTEN"), roleFilter,
+                            { when (it) { "KUNDEN" -> "Kunden"; "LIEFERANTEN" -> "Lieferanten"; else -> "Alle" } }, { roleFilter = it }, maxPerRow = 3)
                         Text(
                             "${customers.size} Kunden · offen gesamt ${custEur.format(totalOutstanding)}" +
                                 if (totalOverdue.signum() > 0) " · davon überfällig ${custEur.format(totalOverdue)}" else "",
@@ -249,6 +262,10 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             }
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_CUSTOMERS)
             de.chc.rechnung.ui.checks.ChecklistCard(checkState, checks, "der Kunde", onOverride = { save(force = true) })
+            // 761 (Einkauf A1): one contact can be customer, supplier or both – it exists only once.
+            Text("Dieser Kontakt ist", style = MaterialTheme.typography.labelLarge)
+            de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.ContactRole.entries, form.contactRole,
+                { if (it == de.chc.rechnung.data.ContactRole.BEIDES) "beides" else it.label }, { form = form.copy(contactRole = it) }, maxPerRow = 3)
             CustomerFormFields(form, onChange = { form = it; numberProblem = null }, checks = checks, checkState = checkState)
 
             // 0.7.1: no longer offered; shown only for a customer still set to "off" (legacy).
@@ -368,6 +385,8 @@ internal data class CustomerForm(
     val email: String = "",
     val phone: String = "",
     val vatId: String = "",
+    /** 761 (Einkauf A1). */
+    val contactRole: de.chc.rechnung.data.ContactRole = de.chc.rechnung.data.ContactRole.KUNDE,
     val taxStatus: CustomerTaxStatus = CustomerTaxStatus.DOMESTIC_PRIVATE,
     val taxRelevant: Boolean = true,
     val notes: String = "",
@@ -438,7 +457,7 @@ internal data class CustomerForm(
         phone = de.chc.rechnung.domain.Validation.internationalPhone(phone, country),
         vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes,
         buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank(), isDraft = draft,
-        federalState = federalState.ifBlank { null },
+        federalState = federalState.ifBlank { null }, contactRole = contactRole,
         postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(country, postalCode.trim().uppercase(), city.trim(), postalConfirmed)
     )
 
@@ -463,7 +482,7 @@ internal data class CustomerForm(
             country = de.chc.rechnung.domain.Validation.country(c.country).name.takeIf { it != "Anderes Land" } ?: c.country,
             email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes,
             buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber, isDraft = c.isDraft,
-            federalState = c.federalState.orEmpty(),
+            federalState = c.federalState.orEmpty(), contactRole = c.contactRole,
             postalConfirmed = c.postalConfirmed
         )
     }

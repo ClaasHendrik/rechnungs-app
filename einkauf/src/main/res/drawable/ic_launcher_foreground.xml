@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Einkauf launcher foreground: mustard corner ticks and the white shopping cart of the module glyph
+     „einkauf-lieferanten“ (brand/tools/module_glyphs.json, 24 grid, stroke 2.1), same group scale/translate as Kontor's icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.1369" android:scaleY="0.1369" android:translateX="18.95" android:translateY="18.25">
+        <path android:fillColor="#F2C94C" android:pathData="M104,104 h100 v30 h-100 Z M104,104 h30 v100 h-30 Z M308,378 h100 v30 h-100 Z M378,308 h30 v100 h-30 Z" />
+        <group android:translateX="148" android:translateY="148" android:scaleX="9" android:scaleY="9">
+            <path android:strokeColor="#F5F6F8" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
+                android:pathData="M2.5,4 h2.5 l2.3,11 h10.5 l2.2,-8 H6.2" />
+            <path android:strokeColor="#F5F6F8" android:strokeWidth="2.1"
+                android:pathData="M7.4,19 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 Z M15.4,19 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 Z" />
+        </group>
+    </group>
+</vector>

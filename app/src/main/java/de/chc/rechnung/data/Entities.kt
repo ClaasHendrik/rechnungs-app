@@ -61,6 +61,9 @@ data class Customer(
     val postalConfirmed: String = "",
     /** 734 (C13): federal state code ("HE", "BY" …) for public holidays when „Feiertage nach Kundenadresse“ is on; null = company's state. */
     val federalState: String? = null,
+    /** 761 (schema 38, Einkauf & Lager A1): Kunde (default), Lieferant or beides. */
+    @ColumnInfo(defaultValue = "'KUNDE'")
+    val contactRole: ContactRole = ContactRole.KUNDE,
     // Level B change stamps (schema 25) – maintained by SQLite triggers (data/ChangeStamps.kt), never set by hand.
     @ColumnInfo(defaultValue = "0") val rev: Int = 0,
     @ColumnInfo(defaultValue = "0") val changedAt: Long = 0,
@@ -105,7 +108,12 @@ data class Product(
      * Price-table cells normally leave it empty: their table is their group.
      */
     @ColumnInfo(defaultValue = "''")
-    val catalogGroup: String = ""
+    val catalogGroup: String = "",
+    /** 761 (schema 38, Einkauf & Lager A2): sold (default), bought, or both. */
+    @ColumnInfo(defaultValue = "'VERKAUF'")
+    val productUse: ProductUse = ProductUse.VERKAUF,
+    /** 761 (schema 38, A3): purchase price, net, per product unit; null = not entered. Shown only for EINKAUF/BEIDES. */
+    val purchasePriceNet: Double? = null
 )
 
 /**

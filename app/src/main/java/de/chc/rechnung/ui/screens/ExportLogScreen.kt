@@ -1,6 +1,7 @@
 package de.chc.rechnung.ui.screens
 
 import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.InfoNote
 import de.chc.rechnung.ui.components.TopBarAction
 import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.StatusKind
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext

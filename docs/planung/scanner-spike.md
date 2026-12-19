@@ -1,0 +1,280 @@
+# Scanner spike: text recognition, page edges, list pages (S, 18.12.2026)
+
+Spike for M #11.1 / #12–#15. Goal: decide whether a fully offline scanner (photo → straightened page → text →
+suggestions → one compressed PDF with a text layer) is feasible, what it costs in download size, and how good it is.
+Everything was measured on generated **TEST** documents (no real data). Code: package `scanner/` (imports nothing from
+the rest of the app; wired to nothing), tools in `tools/scanner-spike/`.
+
+## Summary
+
+- **Feasible, and good on printed text.** With simple image preprocessing, the existing PDF-suggestion parser hits
+  supplier 20/20, date 18/20, number 19/20, gross 19/20 and per-rate split 9/10 on OCR text of 20 receipt/invoice pages
+  (clean, rotated 3°, blurred, low light, phone photo). List pages (customer list, price list): 62/65 rows with every
+  field right (192/195 fields).
+- **Download size: ≈ 5.7 MB extra per phone** (Play delivers only one CPU type via App Bundle), ≈ 15 MB for a
+  universal APK with all CPU types. Language models deu+eng are 2.7 MB of that.
+- **Recommendation:** Tesseract 5 via **Tesseract4Android 4.9.0** (Apache 2.0), tessdata_fast deu+eng, our own page-edge
+  detection (no OpenCV, which would add 148 MB), CameraX for the camera. Pin and checksum-verify the dependency, or
+  vendor the AAR (see "Dependency" below).
+- **Not measured here (needs a real phone):** OCR time on a phone, the real APK size growth, camera handling in
+  poor light. **Everyday handwriting is not readable** with Tesseract (Claas's page A: 0/10 block, 1/11 cursive); it can be
+  detected by low confidence and answered with „in Entwicklung“ (see "Handwriting").
+
+## 1. OCR engine
+
+| Option | Engine | Licence | Status | Size |
+|---|---|---|---|---|
+| **Tesseract4Android 4.9.0** (adaptech) | Tesseract 5.x + Leptonica | Apache 2.0 (wrapper), Apache 2.0 (Tesseract), BSD-2 (Leptonica), IJG (libjpeg), libpng licence | maintained | AAR 12.8 MB (all ABIs; openmp variant 14.1 MB) |
+| tess-two 9.1.0 | Tesseract 3.05 | Apache 2.0 | unmaintained since 2018 | AAR 11.1 MB |
+| ML Kit text recognition | Google, closed | proprietary terms, Play services | — | ruled out (licence rule, not fully offline-controllable) |
+
+Tesseract4Android: native libraries per CPU type (arm64): libtesseract 3.97 MB, libleptonica 2.74 MB, libjpeg 0.24 MB,
+libpngx 0.21 MB → zipped in the APK ≈ 3.0 MB (arm64) / 2.75 MB (armeabi-v7a); all four ABIs ≈ 12.2 MB. Classes used:
+`TessBaseAPI`, `TessPdfRenderer` (PDF with text layer), `ResultIterator` (word boxes).
+
+### Dependency (M #15)
+
+Tesseract4Android is published **only on JitPack**, not on Maven Central. JitPack builds from the GitHub tag on demand;
+a re-tag upstream could change the artifact. Options:
+
+1. **Pin + verify:** `cz.adaptech.tesseract4android:tesseract4android:4.9.0` pinned to the exact tag, plus Gradle
+   dependency verification (`gradle/verification-metadata.xml` with SHA-256 of the AAR and POM). A changed artifact
+   then fails the build loudly. Needs jitpack.io in the build environment (now in the „rechnungs-app“ environment).
+2. **Vendor the AAR (agreed by M, 18.12.2026, for shipping):** copy the verified 4.9.0 AAR into the repo
+   (`libs/`, ~13 MB in git, once), with its LICENSE and a NOTICE listing Tesseract, Leptonica, libjpeg, libpng. No
+   build-time dependency on JitPack at all, builds are reproducible offline. Updates are a deliberate file swap.
+   Verified artifact (JitPack, tag 4.9.0, downloaded twice on 18.12.2026 with identical bytes):
+   - `tesseract4android-4.9.0.aar` (12 848 454 bytes) – SHA-256 `bce5d6413a1a5ae3d7240033fbbc851ba3217d0a08d9769400e17a077f42cb2a`
+   - `tesseract4android-openmp-4.9.0.aar` (14 081 889 bytes) – SHA-256 `02b5968cc482ef6162dcdecad0000cc28f120becc089ccca2eefb8fadc12ab2b`
+3. Self-build from source with the NDK: fully under our control, but ≈ 1 GB NDK download and ≈ 30 min build per
+   update; only worth it if we ever need to patch Tesseract.
+
+Licence entries for „Open-Source-Lizenzen“ when it ships: Tesseract (Apache 2.0), Leptonica (BSD-2), Tesseract4Android
+(Apache 2.0), tessdata_fast models (Apache 2.0), libjpeg (IJG), libpng (libpng licence). All permissive → allowed.
+
+### Language models
+
+tessdata_fast (Apache 2.0): deu 1.53 MB, eng 4.11 MB; zipped deu+eng 2.70 MB (deu alone 0.81 MB). `tessdata_best` is
+~3× larger and slower; not needed for printed text. Ship deu+eng inside the app (no download → no INTERNET).
+
+## 2. Size budget (estimate)
+
+| Part | Per phone (App Bundle, arm64) | Universal APK |
+|---|---|---|
+| Tesseract + Leptonica native | ≈ 3.0 MB | ≈ 12.2 MB |
+| deu + eng models | 2.7 MB | 2.7 MB |
+| CameraX 1.4.2 (core, camera2, lifecycle, view; Apache 2.0) | ≈ 0.5 MB after R8 (AARs 1.6 MB) | same |
+| Own page-edge code | < 0.05 MB | same |
+| **Total** | **≈ 6 MB** | **≈ 15–16 MB** |
+
+To be confirmed with a real release build once the scanner app module exists.
+
+## 3. Recognition quality
+
+Test set (generated by `tools/scanner-spike/make_docs.py`, fonts = the app's DM Sans / DM Mono):
+2 receipts (R1 Baumarkt, R2 Tankstelle), 2 invoices (I1 Holzhandel, I2 Gartenmarkt with 19 % + 7 %), 2 list pages
+(L1 Kundenliste, L2 Preisliste), 2 handwriting pages (H1, H2) — each in 5 conditions: clean, rotated 3°, blurred,
+low light, phone photo (perspective, shadow, noise). All names/numbers carry „TEST“.
+
+Preprocessing that made the difference (cheap, ~10 ms): median filter 3×3 → divide by a heavily blurred copy (evens out
+shadows and low light) → auto-contrast. Lists use Tesseract page mode 6 („one block of text“), the rest mode 3.
+
+### Parser hit rates (existing `DocumentTextSuggestions.fromText` on OCR text)
+
+| Variant | Supplier | Date | Number | Gross | Gross per VAT rate |
+|---|---|---|---|---|---|
+| Raw image | 16/20 | 17/20 | 18/20 | 17/20 | 8/10 |
+| With preprocessing | **20/20** | **18/20** | **19/20** | **19/20** | **9/10** |
+| Phone photos, edges detected + straightened + preprocessing | 4/4 | 4/4 | 3/4 | 4/4 | 2/2 |
+
+The per-rate split was 4/10 before a parser fix made in this spike: invoices that show net and VAT per rate (instead of
+gross per rate) are now read correctly (new test `invoiceWithNetAndVatRowsPerRate`). The fix lives in `belege/` and
+helps PDF receipts today, independent of the scanner. Remaining misses are typical OCR confusions: `0`→`®`,
+`01.11.`→`01.1.`, `DE00`→`DEOO`; a later normalisation step (letters ↔ digits inside number-shaped tokens) would
+catch most of them.
+
+Details per page: `build/scanner-spike/hits.md` (written by `OcrParserHitRateTest`).
+
+### List pages (customer list, price list), rows with every field right
+
+| Variant | Rows | Fields |
+|---|---|---|
+| Page mode 3, raw | 26/65 | — |
+| Page mode 6, raw | 51/65 | 155/195 (low-light pages 0) |
+| Page mode 6 + preprocessing | **62/65** | **192/195** |
+| Phone photos straightened (photo pages only) | 12/13 | 38/39 |
+
+So list import (e.g. a paper customer list into Kunden) is realistic, with a check screen per row.
+
+### Handwriting (M #14): real samples by Claas, 18.12.2026
+
+**First measurement with generated fonts** (Caveat, Kalam): 16/16 lines. That number was optimistic, as flagged.
+
+**Real everyday handwriting** (page A of `tools/scanner-spike/handwritten/CHC-KON-Handschrift-Vorlagen-261218-v2.pdf`:
+pangram + an invoice with 7 % and 19 %). Written on purpose in everyday handwriting, phone photo, room light, notebook
+with lines. Scored on the cropped copies against what is actually written (README in that folder).
+
+Fields found exactly, with the pipeline setting (preprocessing, page mode 3) / with the best of 4 variants
+(raw or preprocessed × mode 3 or 6):
+
+| Field | Block letters | Cursive |
+|---|---|---|
+| Supplier „TEST Brennholz & Service Quast“ | ✗ / ✗ | ✗ / ✗ |
+| Customer „TEST Bäckerei Sonntag“ | ✗ / ✗ | ✗ / ✗ |
+| Number R-TEST-0469 | ✗ / ✗ („B-TEST- 0469“) | ✗ / ✗ („0469“ only) |
+| Date 02.12.2026 | ✗ / ✗ | ✗ / ✗ |
+| Service date 28.11.2026 | – (not written) | ✗ / ✗ |
+| Due date 16.12.2026 | ✗ / ✗ („[6-[2.20%“) | **✓** / ✓ |
+| Net 333,00 | ✗ / ✗ („333, Océ“) | ✗ / ✗ |
+| VAT 7 % 19,95 | ✗ / ✗ | ✗ / ✗ |
+| VAT 19 % 9,12 | ✗ / ✗ | ✗ / ✗ („9.12%“) |
+| Gross 362,07 | ✗ / ✗ | ✗ / ✗ („362, Ort“) |
+| Line amounts 285,00 / 48,00 | ✗ / ✗ | ✗ / ✗ |
+| **Total** | **0/10** | **1/11** |
+
+**Verdict: Tesseract does not read everyday handwriting.** That is expected: its models are trained on print. Neither
+preprocessing nor page mode changes it. The pangram lines are unreadable too, so it is not only a layout problem.
+
+**What the app can do with this:**
+
+1. **Detect it automatically.** Tesseract reports a confidence per word. Average confidence on these pages was 36 (block)
+   and 39 (cursive). Printed TEST pages scored 81–92, even dim or as phone photos (receipt photo 92, invoice photo 92,
+   dim invoice 81, font „handwriting“ 91). A threshold around 60 separates the two cleanly.
+2. **Below the threshold, no suggestions.** Show „Handschrift erkannt – automatisches Lesen ist in Entwicklung. Bitte
+   tragen Sie die Werte selbst ein.“ The photo and PDF are still kept. This is calm and honest, and it avoids wrong
+   suggestions (the parser would otherwise offer 16.12.2026, the due date, as the invoice date).
+3. **Real handwriting reading** needs a model trained on handwriting. Options to evaluate later, offline and licence
+   permitting: a TrOCR-style model via ONNX Runtime (MIT) at roughly 50–300 MB (too big for now), or a smaller
+   line-recognition model trained on German handwriting. Not part of this spike.
+
+**Page edges with background noise** (originals: the printed template is visible on a screen above the notebook):
+
+- **Block photo: ✓.** Cropped to the notebook; the screen is ignored.
+- **Cursive photo: ✗.** The bright screen touches the notebook and merges into one region, so the warp is distorted.
+
+Fix ideas for the scanner app: prefer regions that do not touch two image borders, split regions at strong straight
+edges, and keep the manual corner-drag screen as the fallback (planned anyway). Page B (lists) is still to come.
+
+### Handwriting v1 design (Claas, 18.12.2026, via M #24): assisted typing
+
+1. **Detection:** after OCR, mean word confidence < ~60 (page or the receipt area) → treat as handwriting.
+2. **Screen:** „Handschrift erkannt – automatisches Lesen ist in Entwicklung.“ The photo stays visible at the top
+   (zoomable). Below it is a short form: customer/supplier, date, number, amounts (net/VAT per rate/gross, as the
+   receipt editor has them). No pre-filled guesses.
+3. **Storage:** the scan is kept as the compressed PDF, as for printed pages. It counts against the scan quota
+   **only when saved**; a scan that is cancelled costs nothing (generosity rule).
+4. Printed pages above the threshold behave as before (suggestions, the user confirms).
+
+### Handwriting engines (research, M #24, 18.12.2026)
+
+**Recommendation: no handwriting engine in v1** (keep assisted typing as decided). No candidate is both licence-clean
+and good enough. The only realistic later path is a **PaddleOCR recognition model fine-tuned on German handwriting**
+(Apache 2.0, ~14 MB, phone-ready, fast). It needs training data we may use commercially, and that is a separate project.
+
+Licences were checked against the sources where reachable (Hugging Face model cards, PyPI metadata). The rest are
+from my knowledge and marked as such.
+
+| Candidate | Code licence | Weights / training data | Handwriting fit | Phone fit | First take |
+|---|---|---|---|---|---|
+| TrOCR small handwritten (Microsoft) | MIT (unilm) | fine-tuned on **IAM** (English; non-commercial research data). Model card names **no licence** (checked 18.12.) → blocker | English line images; German umlauts and ß not trained | ~60 M params, ONNX int8 ≈ 60–70 MB; needs line segmentation first | licence risk; would need German fine-tuning on own data |
+| PaddleOCR (PP-OCRv4/v5 rec) | Apache 2.0 | Apache 2.0 | trained mainly on print; some Chinese handwriting; no German cursive | ≈ 10–16 MB, made for phones (Paddle Lite / ONNX) | licence fine, accuracy on German handwriting doubtful; worth a measurement |
+| Kraken | Apache 2.0 | models on Zenodo/HTR-United with their own licences (CC0 / CC-BY / CC-BY-SA, some NC) | historical manuscripts (incl. German Kurrent), not modern everyday handwriting | Python/PyTorch, no phone runtime | not suitable as-is |
+| Calamari | **GPL-3.0** | – | – | – | **excluded (licence)** |
+| docTR (Mindee) | Apache 2.0 | Apache 2.0 | print | ONNX possible | no handwriting |
+| EasyOCR | Apache 2.0 | Apache 2.0 | print | heavy | no handwriting |
+| Google ML Kit Digital Ink | proprietary | – | online ink (stylus strokes), not photos | – | excluded |
+| Runtimes: ONNX Runtime (MIT), LiteRT/TFLite (Apache 2.0) | | | | ≈ 3–8 MB per ABI | both fine |
+
+**Measured on Claas's page A** (cropped photos, everyday handwriting). A field counts if its value is in the text
+exactly; amounts count if the digits and decimal places are right. Same fields as the Tesseract table above:
+
+| Engine | Block letters | Cursive | Speed (desktop CPU, page) | Size | Notes |
+|---|---|---|---|---|---|
+| Tesseract 5 (tessdata_fast) | 0/10 | 1/11 | 0.3 s | 2.7 MB + 3 MB lib | baseline (above) |
+| TrOCR small handwritten (ONNX int8), own line splitting | 2/10 (number, due date) | 1/11 (due date) | 3–4 s | 64 MB (encoder 23 + decoder 41) | **invents fluent English text** („Hemispherer“ for „Beispielort“, „Hallmark since a“): dangerous for suggestions |
+| PaddleOCR PP-OCRv3 (via RapidOCR, ONNX), print model ch+en | 1/10 (due date) | 2/11 (due date, net 333.00) | 0.5–0.7 s | 13.7 MB (det 2.4 + rec 10.7 + cls 0.6) | finds every text line reliably; letters wrong but „close“ (2-TEST-0461, 02.12.2020, 36202) |
+
+What this shows:
+
+1. **None of them reads everyday German handwriting.** The best result is 2 of 10–11 fields, and the due date is the
+   only field all of them get (it stands alone on its own line).
+2. **TrOCR is the worst fit despite being a „handwriting“ model.** It was trained on English (IAM), knows no ä/ö/ü/ß,
+   and makes up plausible English words instead of failing visibly. Its weights also carry a licence problem:
+   - The Microsoft model card names no licence.
+   - The weights were fine-tuned on IAM, which is non-commercial research data (from knowledge).
+   - The ONNX conversion (Xenova) is tagged MIT, but that cannot license the underlying weights.
+   → **Excluded.**
+3. **PaddleOCR is the best basis.** Its line detection works on handwriting, its errors are near-misses, and it is
+   small and fast enough for phones. Licence: Apache 2.0 for code and models (PyPI metadata of RapidOCR: Apache-2.0;
+   PaddleOCR repo, from knowledge).
+   - A **Latin/German recognition model fine-tuned on handwriting** would likely lift the hit rate substantially;
+     that is my judgement, not measured.
+   - It needs **training data we may use commercially**: our own TEST handwriting from many writers (hundreds of
+     lines), plus permissive datasets, if any exist for German. IAM is NC, so it is excluded.
+   - It also needs a GPU for training: a few hours per run.
+4. **Kraken** was not measured. Its public models are for historical manuscripts, with mixed licences (some NC), and
+   it has no phone runtime.
+
+**Later, when worth it:** collect handwritten TEST lines from 10–20 writers (Claas's pages are the first). Then
+fine-tune PP-OCR rec (Latin character set) and re-run this table. Ship only if it clearly beats assisted typing, and
+keep the confidence gate so low-confidence results never become suggestions.
+
+Test bench (not shipped):
+- TrOCR: `tools/scanner-spike/trocr_lines.py`.
+- PaddleOCR: `pip install rapidocr_onnxruntime`, then `RapidOCR()(image)`.
+
+**Network:** the model hosts were added to the „rechnungs-app“ environment with Claas's approval: huggingface.co
+(+ cdn-lfs.hf.co, cas-bridge.xethub.hf.co, us.aws.cdn.hf.co), paddleocr.bj.bcebos.com, zenodo.org, download.pytorch.org.
+
+## 4. Speed
+
+OCR per page on this desktop container, one CPU core: 0.16–0.74 s (average 0.33 s; receipts at the low end, A4 pages at
+the high end). A mid-range phone is typically 3–5× slower → roughly 1–3 s per A4 page, to be measured on a device.
+Page-edge detection + straightening: ≈ 50 ms per A4 page, ≈ 10 ms per receipt (JVM).
+
+## 5. Page edges: own code vs OpenCV
+
+| | Own (`scanner/PageCorners.kt`) | OpenCV 5.1.0 |
+|---|---|---|
+| Size | < 50 KB | AAR 148 MB (≈ 10–20 MB per ABI after stripping) |
+| Licence | ours | Apache 2.0 |
+| Method | downscale ≤ 400 px, Otsu threshold, largest bright region, extreme corners, homography + bilinear warp | Canny + contours + approxPolyDP |
+| Robustness | good for a light page on a darker background; weak on a white page on a white table | better on low contrast |
+
+**Recommendation: own code**, plus a manual corner-drag screen as the fallback (standard in scanner apps). If tests on
+real photos show too many misses, add an edge-based (Sobel) variant before considering OpenCV.
+
+## 6. Camera and multi-page
+
+`scanner/ScanPages.kt` models the page list (add, retake, remove, reorder) and is tested. The CameraX screen itself was
+**not** built in the spike: it needs the CAMERA permission and CameraX dependencies in `build.gradle.kts`/manifest,
+i.e. shared files, which the spike rule excluded. Plan for the scanner app: CameraX `ImageCapture` (full resolution),
+preview with the detected page outline drawn live (detection on the analysis stream at ~400 px), shutter → straighten →
+thumbnail strip with retake/delete/drag to reorder.
+
+## 7. PDF with text layer (M #13)
+
+Tesseract's `TessPdfRenderer` writes the page image plus an invisible text layer (searchable, copyable). With a
+greyscale JPEG at quality 60 and ~150 dpi: **27–41 KB per page** (JPEG alone 23–37 KB; the text layer adds ≈ 4 KB).
+A 10-page scan ≈ 0.3–0.4 MB. Colour would be ≈ 2–3× larger; offer greyscale as default.
+
+## 8. Open points / next steps
+
+1. Real-device run: OCR speed, memory, APK size, camera in poor light (needs a phone; no emulator here).
+2. ~~Decide pin vs vendored~~ → vendored AAR agreed (M #19); SHA-256 above.
+3. Handwriting: page A measured (0/10 block, 1/11 cursive, see above); page B still to come. Add the confidence
+   threshold (~60) to the scanner design.
+4. OCR normalisation step (letters ↔ digits in amounts, dates, IBANs).
+5. Hand-over format from the scanner app to Rechnungen/Belege (Z's data-sharing design doc).
+
+## Reproduce
+
+```
+tools/scanner-spike/get_fonts.sh                       # test-only fonts (OFL)
+python3 tools/scanner-spike/make_docs.py build/scanner-spike/docs
+python3 tools/scanner-spike/run_ocr.py build/scanner-spike/docs <tessdata> raw
+python3 tools/scanner-spike/run_ocr.py build/scanner-spike/docs_flat <tessdata> flat
+python3 tools/scanner-spike/score.py build/scanner-spike/docs <tessdata>
+./gradlew testGeneralDebugUnitTest --tests 'de.chc.rechnung.scanner.*'
+```
+Tesseract 5.3.4 from apt is used on the desktop only (test tool, not shipped).

@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 import de.chc.rechnung.ui.components.actionButton
+import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -113,6 +115,14 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
                 else -> { attachment = ImportedInvoices.Attachment.Image(bmp); preview = bmp; message = null }
             }
         }
+    }
+
+    // 749: a PDF shared to Kontor („Teilen“ → „Als alte Rechnung übernehmen“) comes in already attached.
+    LaunchedEffect(Unit) {
+        val u = de.chc.rechnung.eingang.Eingang.abholen(de.chc.rechnung.eingang.Eingang.Ziel.ALTE_RECHNUNG_PDF) ?: return@LaunchedEffect
+        val bmp = withContext(Dispatchers.IO) { VordruckBackgroundImport.loadBitmap(context, u.uri, true, maxDimension = IMPORT_IMAGE_MAX_PX) }
+        if (bmp == null) message = "Datei konnte nicht gelesen werden."
+        else { attachment = ImportedInvoices.Attachment.Pdf(u.uri); preview = bmp; message = null }
     }
 
     Scaffold(

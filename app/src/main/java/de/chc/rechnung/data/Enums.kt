@@ -129,3 +129,17 @@ enum class OfferStatus(val label: String) {
 enum class InvoiceKind(val label: String) {
     NORMAL("Rechnung"), PARTIAL("Abschlagsrechnung"), FINAL("Schlussrechnung")
 }
+
+/** 761 (Einkauf & Lager, Part A1): what a contact is for. One contact can be both and exists only once. */
+enum class ContactRole(val label: String) {
+    KUNDE("Kunde"), LIEFERANT("Lieferant"), BEIDES("Beides");
+    val isCustomer get() = this != LIEFERANT
+    val isSupplier get() = this != KUNDE
+}
+
+/** 761 (Einkauf & Lager, Part A2): whether a product is sold, bought, or both. EINKAUF-only never shows in sales pickers. */
+enum class ProductUse(val label: String) {
+    VERKAUF("Verkauf"), EINKAUF("Einkauf"), BEIDES("Beides");
+    val isSold get() = this != EINKAUF
+    val isBought get() = this != VERKAUF
+}

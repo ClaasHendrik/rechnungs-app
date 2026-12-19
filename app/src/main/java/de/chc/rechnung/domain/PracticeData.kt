@@ -85,7 +85,9 @@ object PracticeData {
         }
         runCatching { java.io.File(app.filesDir, IssuedArchive.DIR).deleteRecursively() }
         // 0.9.6: practice receipts (supplier starting with "TEST") go too, with their photos.
-        db.expenseDao().getAll().filter { isTestCustomer(it.supplier) }.forEach { de.chc.rechnung.belege.Belege.deleteExpense(app, it.id, force = true) }
+        // M #36: after the move they live in the Belege app – deleted there first, then here in the mirror.
+        de.chc.rechnung.verbund.BelegeMirror.deletePractice(app)
+        de.chc.rechnung.belege.BelegeExportSource.deletePracticeReceipts(app) { isTestCustomer(it) }
         app.settingsRepository.resetCounter()
         runCatching { java.io.File(app.cacheDir, "invoices").deleteRecursively() }
         runCatching { deleteSavedPdfs(app) }

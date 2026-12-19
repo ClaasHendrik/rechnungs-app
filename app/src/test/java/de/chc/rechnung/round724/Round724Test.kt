@@ -85,7 +85,7 @@ class Round724Test {
     @Test fun invoiceEditorFitsPhone() {
         reset()
         compose.setContent { de.chc.rechnung.ui.theme.RechnungTheme { de.chc.rechnung.ui.screens.InvoiceEditorScreen(invoiceId = 0L, onDone = {}, onPreview = {}) } }
-        compose.waitUntil(15_000) { compose.onAllNodes(hasText("Leistungsdatum")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodes(hasText("Leistungsdatum")).fetchSemanticsNodes().isNotEmpty() }
         captureScreenRoboImage("$dir/invoice_dates.png")
         compose.onNode(hasText("Anzahl Raten")).performScrollTo()
         compose.waitForIdle()
@@ -99,7 +99,7 @@ class Round724Test {
             app.database.orderDao().upsert(Order(customerId = c))
         }
         compose.setContent { de.chc.rechnung.ui.theme.RechnungTheme { de.chc.rechnung.ui.screens.OrderEditorScreen(orderId = orderId, onDone = {}) } }
-        compose.waitUntil(15_000) { compose.onAllNodes(hasText("Geliefert")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodes(hasText("Geliefert")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasText("Geliefert")).performScrollTo()
         compose.waitForIdle()
         // The three stage switches are the last toggles on the screen; "Geliefert" is the last one.

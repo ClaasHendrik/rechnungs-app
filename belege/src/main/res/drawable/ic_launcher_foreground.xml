@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Belege & Ausgaben launcher foreground: orange corner ticks and a white receipt (24 grid, stroke 2.1), same group
+     scale/translate as Kontor's icon (58 % of the visible tile, centre at 49 %). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.1369" android:scaleY="0.1369" android:translateX="18.95" android:translateY="18.25">
+        <path android:fillColor="#F59A4A" android:pathData="M104,104 h100 v30 h-100 Z M104,104 h30 v100 h-30 Z M308,378 h100 v30 h-100 Z M378,308 h30 v100 h-30 Z" />
+        <group android:translateX="148" android:translateY="148" android:scaleX="9" android:scaleY="9">
+            <path android:strokeColor="#F5F6F8" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
+                android:pathData="M5.5,3 H18.5 V21 L16.33,19.7 14.17,21 12,19.7 9.83,21 7.67,19.7 5.5,21 Z" />
+            <path android:strokeColor="#F5F6F8" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
+                android:pathData="M9,8 h6 M9,11.5 h6 M9,15 h3.5" />
+        </group>
+    </group>
+</vector>

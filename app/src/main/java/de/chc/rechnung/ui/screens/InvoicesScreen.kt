@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -201,7 +202,7 @@ private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechn
         },
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {
-                Text(totals?.grossTotal?.let { eurFmt.format(it) } ?: "…")
+                Text(totals?.grossTotal?.let { eurFmt.format(it) } ?: "…", style = de.chc.rechnung.ui.theme.figures(androidx.compose.material3.LocalTextStyle.current))
                 if (invoice.isImported) de.chc.rechnung.ui.components.StatusLabel("Importiert", de.chc.rechnung.ui.components.StatusKind.NEUTRAL)
                 else if (invoice.isStornoInvoice) de.chc.rechnung.ui.components.StatusLabel("Storno", de.chc.rechnung.ui.components.StatusKind.DANGER)
                 else StatusChip(invoice.status)

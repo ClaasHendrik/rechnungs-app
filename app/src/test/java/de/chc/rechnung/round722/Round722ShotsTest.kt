@@ -37,7 +37,7 @@ class Round722ShotsTest {
         assertTrue(PostalDirectory.isLoaded)
         compose.setContent { de.chc.rechnung.ui.theme.RechnungTheme { de.chc.rechnung.ui.screens.CustomerEditorScreen(customerId = 0L, onDone = {}) } }
         // The form loads asynchronously; in a full suite run it can take longer than one idle pass.
-        compose.waitUntil(15_000) { compose.onAllNodes(hasSetTextAction() and hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodes(hasSetTextAction() and hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasSetTextAction() and hasText("Name")).performTextInput("TEST Kunde Muster")
         compose.onNode(hasSetTextAction() and hasText("PLZ")).performScrollTo().performTextInput("24937")
         compose.waitForIdle()

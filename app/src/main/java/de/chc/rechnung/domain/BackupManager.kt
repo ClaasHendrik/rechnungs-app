@@ -61,7 +61,7 @@ object BackupManager {
                     put("id", c.id); put("customerNumber", c.customerNumber); put("name", c.name); put("street", c.street); put("houseNumber", c.houseNumber)
                     put("postalCode", c.postalCode); put("city", c.city); put("country", c.country)
                     put("email", c.email); put("phone", c.phone); put("vatId", c.vatId)
-                    put("taxStatus", c.taxStatus.name); put("taxRelevant", c.taxRelevant); put("notes", c.notes)
+                    put("taxStatus", c.taxStatus.name); put("taxRelevant", c.taxRelevant); put("notes", c.notes); put("contactRole", c.contactRole.name)
                 })
             }
         })
@@ -90,7 +90,7 @@ object BackupManager {
                 put(JSONObject().apply {
                     put("id", p.id); put("name", p.name); put("description", p.description); put("unit", p.unit)
                     put("defaultUnitPriceNet", p.defaultUnitPriceNet); put("defaultTaxRate", p.defaultTaxRate.name)
-                    put("attributeValuesJson", p.attributeValuesJson); put("catalogGroup", p.catalogGroup)
+                    put("attributeValuesJson", p.attributeValuesJson); put("catalogGroup", p.catalogGroup); put("productUse", p.productUse.name); p.purchasePriceNet?.let { put("purchasePriceNet", it) }
                 })
             }
         })

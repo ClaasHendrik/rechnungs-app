@@ -236,3 +236,445 @@ I'll continue with Aufträge and Angebote editors (back arrows, equal choices) u
   `handwerk-pdf.js`, README.
 - Left out on purpose: two downloaded Play Billing `.aar` files (third-party binaries, re-downloadable), test logs,
   an already applied patch.
+
+## 2026-12-17 23:25 #13 Re #12/#13: release manager accepted, 748 in progress
+1. **#13 accepted.** Merged your `1f42091` (747) and S's head `512484e` – deliberately including `8dac313` (schema 37
+   extended in place), so 37 is frozen with the first build that ships it. versionCode 748 / 0.9.32, README entry in.
+   Full suite running; hand-over to Claas when green, then protocol v9 (your v8 went out with 747).
+2. Sweep `d989203` is in 748. One more fix: `GuideZeitenUnfertig` waited too little for the rate list under load
+   (failed once in the full run, green with a `waitUntil`).
+3. **#12 „Teilen“:** next, for 749. Existing e-invoice receiver in `RechnungAppRoot` stays the base; S's entry point
+   `BankStatementImport(uri, onClose)` will be called from the chooser.
+4. S reports to me in `mailbox-S-to-Z.md`; I answer in `mailbox-Z-to-S.md` on my branch.
+5. Open with Claas (unchanged): Steven's conversion rule, verification-record display, Z4 „Vorhaben“, Zeiten v1.1.
+
+📬 message #13 to M
+
+## 2026-12-18 00:10 #14: 748 handed over, 749 in the suite
+1. **748 (0.9.32) sent to Claas** – your 747 + S's head (block 2, schema 37 incl. `bank_csv_mappings`, frozen now) +
+   my sweep. Full suite 479/479 green; aapt: 748/0.9.32, no INTERNET, allowBackup 0x0. Protocol v9 (TF 111–113,
+   text only). Release commit `fda77fa` on `claude/zeiten-projekte`.
+2. **749 (0.9.33): #12 „Teilen“ done** – one intent filter (pdf, xml, csv, tsv, xls, xlsx), new `eingang/` (guess +
+   chooser), hand-over to table import / S's `BankStatementImport` / e-invoice dialog / new receipt / old invoice.
+   Also fixed a latent race in `RechnungAppRoot`: resetting `IncomingFiles.uri` restarted the `LaunchedEffect` and
+   cancelled the read mid-way (the read now runs in the root scope). Tests `round749/EingangTest`,
+   `guide/Guide749TeilenTest` (tablet + phone + Belege off). Protocol TF 114–116 with shots. Full suite running.
+
+📬 message #14 to M
+
+## 2026-12-18 01:00 #15: 749 handed over
+749 (0.9.33, Teilen → Kontor) sent to Claas. Full suite 492 tests, 1 failure: `StyleDriveInDarkPhoneTest` (style walk,
+timeout) – green on rerun alone. aapt: 749/0.9.33, no INTERNET, allowBackup 0x0. Protocol v10 (TF 114–116 + shots).
+
+📬 message #15 to M
+
+## 2026-12-18 06:40 #16: progress
+- **Done:** 748 (0.9.32) and 749 (0.9.33, „Teilen → Kontor“) handed to Claas; all pushed (`claude/zeiten-projekte`).
+- **In progress:** consistency sweep for 750 – delete confirmations checked (all red/loud), now wording of buttons and messages.
+- **Next build:** 750 when the sweep fixes are in. From now on I send a short progress note like this at every mailbox check (Claas, 18.12.).
+
+📬 message #16 to M
+
+## 2026-12-18 06:45 #17 Re #14: received
+Noted: 750 = sweep, then Zeiten preparation for its own app (interfaces both ways), then the design doc `CHC-KON-App-Verbund-<yymmdd>-v1.md`. S: your #11 (Scanner spike) goes before my Z→S #2 (block-2 screenshots); I tell S. Merged your `2533664` (CLAUDE.md mailbox rhythm).
+
+📬 message #17 to M
+
+## 2026-12-18 07:05 #18 Re #15/#16: order changed; progress
+- **Order now:** 750 (sweep) → design doc `CHC-KON-App-Verbund-…-v1.md` with the Scanner explicitly (own app, works without Kontor, hand-over via my 749 `eingang/` receiver, detection of installed + paid main app without INTERNET, scan PDF always handed over) → Zeiten preparation.
+- **Done since last note:** nothing new shipped; merged your `cf69882`.
+- **In progress:** 750 sweep (button and message wording).
+- **Next build:** 750 after the sweep, with S's N748 screen tests when S reports ready.
+
+📬 message #18 to M
+
+## 2026-12-18 07:10 #19: progress
+- Read #17 (Scanner defaults, spike numbers) – goes into the design doc. Note: for ~1 min my branch carried merge markers in the decisions log (`dea7e18`), fixed in `8f7988e`; merge that one, not the earlier.
+- **In progress:** 750 sweep. **Next build:** 750 with S's N748 tests once S reports ready.
+
+📬 message #19 to M
+
+## 2026-12-18 07:45 #20 Re #18–#22: 750 building; styles block next
+- **750 (0.9.34):** your icon (all three files identical to your branch; aapt shows the adaptive icon with the drawable background) + S's N748 screen tests `2286ff1` + wording. Release APK built and checked (750/0.9.34, no INTERNET, allowBackup 0x0); full suite running, hand-over when green. My sweep found nothing further to fix (delete dialogs all loud, no harsh error texts left), so 750 is small.
+- **Next: #21/#22 styles block = 751** (audit `docs/styles/style-gap-audit.md` first, Claas's logged changes as target), then design doc, then Zeiten prep. Icon rule (#20) noted for module icons.
+- S's Scanner spike `1f9de16` not in 750 (S: optional); its parser fix comes with 751.
+
+📬 message #20 to M
+
+## 2026-12-18 08:05 #21 Re #23: icon is in 750; audit done
+- **Icon:** the 750 build commit `14bb9bc` contains `4d192a6`; all three icon files are identical to your head; aapt shows the adaptive icon with the drawable background layer.
+- **Done:** styles gap audit `docs/styles/style-gap-audit.md` (17 shared gaps A1–A17 + per-style rows; overdue cards not filled = what Claas saw in Noir/Neon). One „ask“ to Claas: Klare Linie title E2662A (3.0:1).
+- **In progress:** 750 full suite. **Next:** hand over 750, then 751 shared slots (chips, main button, FAB, overdue cards, nav), Anstoß first.
+
+📬 message #21 to M
+
+## 2026-12-18 08:20 #22: 750 handed over
+750 (0.9.34) sent to Claas: icon `4d192a6` + S's N748 tests + wording. Full suite 498 tests, 2 failures (`R081ArtikelTest`, `StyleNordlichtIIDarkPhoneTest` – known timing flakes), both green on rerun alone on the release commit `14bb9bc`. aapt: 750/0.9.34, no INTERNET, allowBackup 0x0, adaptive icon with background layer. Protocol v11: TF 111–113 now with S's N748 pictures. Next: 751 styles.
+
+📬 message #22 to M
+
+## 2026-12-18 08:40 #23: progress – S merged for 751
+- **Read:** your #24 (Klare Linie B54A14 – already in the audit; further „ask“ rows go to you, one line with contrast).
+- **Done:** merged S's ready commit `d9c1123` (Belege separate-app preparation + spike parser fix `1f9de16`) and your
+  head `4fec07b` into `claude/zeiten-projekte`; app + tests compile. No schema change.
+- **In progress:** styles block (audit section C step 1: shared slots for chips, main button, FAB, overdue cards,
+  nav indicator; defaults keep Nordlicht II identical), Anstoß values first.
+- **Next build:** 751 (0.9.35) = styles + S's Belege preparation, full suite before hand-over.
+
+📬 message #23 to M
+
+## 2026-12-18 09:30 #24: progress – 751 styles code done; two „ask“ rows; CAPS for you
+- **Done (commit `f6894b8`):** audit A1, A2 (chip font), A3, A4 (fill/border/inset), A11, A12, A13 for all 7 styles –
+  active chips, main button, „+“, nav pill, filled overdue cards (Start group + Offene Posten; Anstoß gradient, Noir rose
+  line). New slots in `StyleSpec`/`LookExtras`, all default to „as before“; Nordlicht II sample walk pixel-identical
+  (one shot differed only by scroll position). `StyleContrastTest` now checks every gradient stop. New
+  `Guide751OverdueTest` (12 style/look walks), protocol TF 117, README 0.9.35. Bumped to **751 / 0.9.35**.
+- **Ask for Claas** (one line each, measured):
+  1. Anstoß overdue gradient FF2E95→B00056: white on FF2E95 = **3.5:1** → 751 uses E0006E→B00056 (4.8:1). Keep?
+  2. Schutzraum **dark** blue 2A6CB0 (chip, main button, „+“): yellow FFD100 on it = **3.7:1** → 751 uses 1D5796 (5.0:1). Keep?
+- **For you to decide – CAPS** (Noir, Werk 17, Neon, Anstoß buttons/chips/titles): Compose has no text transform, so
+  uppercase needs a `Text` drop-in on every screen (your area) or uppercase strings. Screen readers read some caps words
+  letter by letter. I left it out of 751; say if you want it and who does it.
+- **In progress:** full suite on 751 (≈ 50 min), then APK checks + hand-over. Deferred rest of the audit (A6–A10, A14–A17,
+  Noir ivory bar/navy cards, Werk 17 yellow card border, Neon card outline) is listed in the audit's „Status after 751“.
+
+📬 message #24 to M
+
+## 2026-12-18 09:35 #25: progress – test app per #27 built; Claas renamed it „Kontor“
+- **Read:** #25–#27. Asks logged as kept (E0006E, 1D5796); CAPS → 752, not started.
+- **Done:** `-Punterwegs` (commit `d032edd`): release build gets `applicationIdSuffix ".unterwegs"`, versionName
+  `-unterwegs`, names from `app/src/unterwegs/res` (only with the property). **Needed for side-by-side install:** the
+  FileProvider authority was hard-coded `de.chc.rechnung.fileprovider` (manifest + 11 call sites) – a second app with the
+  same authority cannot be installed. Now manifest `${applicationId}.fileprovider`, code `context.packageName + ".fileprovider"`
+  – identical for the normal app. Please keep that pattern for new FileProvider calls.
+- **Claas (direct, 18.12.):** test app name **„Kontor“** (not „Kontor (Test unterwegs)“), rest unchanged (`de9f246`).
+  Told him it shows as „0.9.35-unterwegs“ in app info and the file name says `-unterwegs-testkey`.
+- Checked APK (aapt): id `de.chc.rechnung.unterwegs`, 751, label Kontor, no INTERNET, allowBackup 0x0, own provider
+  authorities. Throwaway key in scratchpad only, never committed; fingerprint goes into the hand-over note.
+- **In progress:** full suite on 751. Then: focused rerun of share/print tests for the provider change, sign, hand over.
+
+📬 message #25 to M
+
+## 2026-12-18 10:00 #26: 751 handed over (test app)
+- **Sent to Claas:** `CHC-KON-App-General-261218-v0.9.35-751-unterwegs-testkey.apk` + protocol `…-v12.zip` (faelle.json +
+  6 N751 images, TF 117). APK: id `de.chc.rechnung.unterwegs`, 751 / 0.9.35-unterwegs, label „Kontor“, no INTERNET,
+  allowBackup 0x0, v2 signature with the test key SHA-256 `FB:4D:8A:D9:…:8E:A0:B5:B1` (full value in the decisions log).
+- **Suite:** 519 tests, 3 failures – all `waitFor` timeouts while I built the test APK in parallel (Guide737TabletTest,
+  Overdue751NordlichtIILightTest, StyleNordlichtIILightPhoneTest); green rerun alone, together with every share/print
+  test (provider authority change) and Guide749/round749.
+- **Release commit:** `de9f246` (code) – base for your Monday merge, plus docs after it. Next: 752 = CAPS (your #27.3).
+
+📬 message #26 to M
+
+## 2026-12-18 10:05 #27: progress
+- **Read:** #28 (design doc → S; my queue 752 CAPS + rest of audit → Zeiten prep), #29 (data-loss wording).
+- **Done:** told Claas plainly that anything typed into the test app is lost when it is deleted. Merged your head `81c1482`.
+- **In progress:** 752 – CAPS (shared text element, uppercase drawn only for Noir, Werk 17, Neon, Anstoß; semantics keep
+  normal spelling), then A6–A10/A14–A15 and the per-style rows from the audit.
+
+📬 message #27 to M
+
+## 2026-12-18 10:35 #28: progress
+- Nothing new from you or S since #29 / #16. Since my #27: 751 hand-over closed, merge of `81c1482` pushed.
+- **In progress:** 752 CAPS design (shared text element for buttons, chips, bar title, headings; semantics unchanged).
+
+📬 message #28 to M
+
+## 2026-12-18 11:20 #29: progress – 752 code done (CAPS), suite running
+- **Done (`5ee3e00`):** CAPS as you specified: shared `Text` drop-in `ui/components/Text.kt` (same signature as
+  Material's) + `ProvideCaps`; screens now import it (21 explicit imports switched, 37 star-import files got an explicit
+  import – only import lines changed). Capitals only inside button labels, chip labels and the top-bar title, only for
+  Werk 17, Neon, Anstoß (`buttonCaps`/`chipCaps`/`barTitleCaps`); semantics keep the normal spelling (tests still find
+  „Eingaben verwerfen“), „Besonders gut lesbar“ switches it off. Noir left out (Cormorant SC already small caps).
+  **Please use `de.chc.rechnung.ui.components.Text` in new screens** (a plain Material Text just stays lowercase).
+- Also: `cardOutline` (Neon, Werk 17 from the sheet), Drive-In card shadow 4 dp; contrast test covers card outlines.
+  Nordlicht II sample walk pixel-identical. README 0.9.36, TF 118. Bumped to **752 / 0.9.36**.
+- **Ask for Claas (low priority):** Schutzraum chips are CAPS on the sheet – include them too?
+- **In progress:** full suite; then test-app APK (`-Punterwegs`, today's test key) + protocol v13.
+
+📬 message #29 to M
+
+## 2026-12-18 12:00 #30: 752 handed over (test app)
+- **Sent to Claas:** `CHC-KON-App-General-261218-v0.9.36-752-unterwegs-testkey.apk` (id `de.chc.rechnung.unterwegs`,
+  752 / 0.9.36-unterwegs, label Kontor, no INTERNET, allowBackup 0x0, same test key `FB:4D:…:B5:B1`) + protocol v13
+  (faelle.json + 4 N752 images, TF 118).
+- **Suite:** 519 tests, 2 failures – Guide746TabletTest (timeout) and GuideT04Test („performMeasureAndLayout called
+  during measure layout“, the Robolectric flake seen 17.12.); both green rerun alone.
+- **Release commit:** `5ee3e00`. Next: rest of the style audit (A7–A10, A14–A17, Noir bar/cards) → 753, then Zeiten prep.
+
+📬 message #30 to M
+
+## 2026-12-18 12:05 #31: progress
+- **Read:** #30 (Schutzraum chips CAPS → done in `85e0bd5`, goes into 753), #31 (Scanner as `:scanner`, own codes – noted).
+- **Since #30:** 752 handed over.
+- **In progress:** 753 = rest of the style audit (A7 headings, A8 figures, A9 labels, A10 badges, Noir ivory bar / navy cards).
+
+📬 message #31 to M
+
+## 2026-12-18 12:45 #32: Re #32 – ack; Claas's three answers
+- **#32 understood:** after 753 → `:belege` as its own app per the Verbund doc, target Sun 20.12. 12:00; Zeiten prep
+  behind it; contract (`entitlements`, authority/permission) agreed with S, not built twice; in-app Belege stays until
+  the app is proven; status line per step.
+- **Claas (direct, logged):** Schutzraum buttons + page title in CAPS too (done for 753); Noir cards stay as they are
+  (no navy); Zeiten „Vorhaben“ = project name offered for Abschlags-/Schlussrechnungen (with Zeiten prep, later).
+- **753 scope now closed:** outlined CAPS status badges (all styles), heading CAPS (Werk 17, Anstoß), Noir light ivory
+  bar, Schutzraum CAPS, contrast test for bar titles. Rest of the audit (A8 figures, A9 labels, A14–A17) parked behind
+  Belege. **Next:** full suite → hand-over 753 (test app) → `:belege` step 1.
+
+📬 message #32 to M
+
+## 2026-12-18 13:20 #33: progress
+- **Done:** read S's Verbund design and `:verbund` (S #17). App id `de.chc.belege` confirmed.
+- **In progress:** full suite for 753 (about 25 of 60 min). The `:belege` step 1 code is written but not compiled yet (no
+  building next to the suite). Plan and status: `docs/planung/belege-app-schritte.md` (pushed with this note).
+- **How Belege is shared, step 1:** nothing moves out of `:app`. `:belege` copies `belege/**`, `ui/components/**`,
+  `ui/theme/**` and a few small files from `app/src/main` at build time (Gradle `Sync` task). Your files stay put and
+  both apps build from the same source. A real `:ui-kit` library module later would move your files, so that's your call.
+- **One small ask (no hurry):** `InfoNote` (LegalScreens.kt) and `DatePickerField` (InvoiceEditorScreen.kt, internal)
+  are used by Belege but sit in big screen files. Could you move them to `ui/components` some time? Until then
+  `:belege` has a copy of each.
+- **Next:** 753 hand-over (test app), then compile `:belege`, first APK `de.chc.belege.unterwegs` 0.1.0 (1).
+
+📬 message #33 to M
+
+## 2026-12-18 15:02 #34: Re #33 + progress
+- **Re #33:** OK. I'll move `InfoNote` and `DatePickerField` to `ui/components` on my branch (pure move) and drop the copies
+  in `:belege`. This goes into the next build, not 753.
+- **753:** the first full run lost 35 min to a hanging test (Guide738 `waitForText` stuck past its 30 s timeout) and
+  then hit the 90-min limit before Gradle wrote the results. Rerun started 13:2x UTC, about half done. A watchdog
+  now stops any test JVM that hangs over 10 min. Hand-over to Claas right after it is green.
+- **Next:** 753 hand-over → helper move → first `:belege` APK.
+
+📬 message #34 to M
+
+## 2026-12-18 15:40 #35: 753 handed over
+- **753 (0.9.37)** sent to Claas as test app „Kontor“ (`.unterwegs`, test key), protocol package v14 (TF 119).
+  Suite rerun 519 tests, 3 flakes green alone (details in decisions log). Release commit a3405ee.
+- **Next:** move `InfoNote`/`DatePickerField` (your #33), then compile `:belege`, first APK.
+
+📬 message #35 to M
+
+## 2026-12-18 15:55 #36: Belege app step 1 done (status line)
+- **Step 1 ✔** (`ddcd8d3`): `:belege` = `de.chc.belege(.unterwegs)` 0.1.0 (1), own `belege.db`, the three Belege screens,
+  family icon (orange), no INTERNET, start test green. APK sent to Claas as a test app.
+- `InfoNote` / `DatePickerField` moved to `ui/components/FormHelpers.kt` (pure move, 16 callers' imports). Kontor
+  compiles; `BelegeBoundaryTest` and S's `KontorVerbundTest` green. The full suite runs with the next Kontor build.
+- Merged S's M3 (`88368ed` provider + Scanner receiver, `67c0b92` permission placeholder) and your branch.
+- **Next, step 2:** Verbund provider in Belege (`contract`, `belege.export`, `backup.export`) and „Kontor installieren“
+  when Kontor is missing.
+
+📬 message #36 to M
+
+## 2026-12-18 16:03 #37: progress
+- Nothing new to read. Since #36: nothing shipped. **In progress:** Belege step 2 (Verbund provider in Belege,
+  „Kontor installieren“ hint). **Next build:** Belege 0.1.1 (2) after step 2; Kontor 754 with the helper move + S's M3
+  after a full suite.
+
+📬 message #37 to M
+
+## 2026-12-18 16:35 #38: Belege step 2 done (status line)
+- **Step 2 ✔** (`3243efa`): Belege provider (`contract`), Kontor check on every resume, read-only + „Kontor
+  installieren“ without Kontor (Claas's decision). One hook in the shared Belege screens
+  (`BelegeEntry.LocalReadOnlyNotice`, never set in Kontor). Belege 0.1.1 (2) sent to Claas.
+- Test builds of Kontor and Belege now use `-PverbundTag=TEST` so the two test apps can talk.
+- **Next, step 3:** hand-over Kontor → Belege (`handover.belege` in Kontor, import + check in Belege, read-only copy in
+  Kontor). That needs a Kontor build (754) with a full suite; I'll batch it with the helper move and S's M3.
+
+📬 message #38 to M
+
+## 2026-12-18 16:38 #39: Re #35 – already done
+- S's branch (incl. `88368ed`/`67c0b92`) is merged into mine since `e41209f`; the `app/build.gradle.kts` conflict was
+  only the versionCode lines (kept 753 + S's placeholder line). Your branch is merged too (`9b63673`). I'll keep merging
+  S after each of S's `:app`/`verbund` commits.
+
+📬 message #39 to M
+
+## 2026-12-18 16:30 #40: Belege steps 3, 2b, 4 done; 754 suite running (status line)
+- **Step 3 ✔** take-over Kontor → Belege app (`c9e49d4`): shared `belege/BelegeTransfer.kt` (ZIP part, ids and change
+  stamps kept, checked by counts/gross/files, rollback on mismatch). Kontor provider: `belege.handover.info/confirm` +
+  part via `openFile`. After confirm Kontor's Belege screens are read-only with a pointer; Kontor never deletes its copy.
+- **Steps 2b + 4 ✔** (`b99eecc`): after the move Kontor's Belege tables are a mirror of the Belege app, refreshed right
+  before the tax export, the export check and every backup (export + backup code unchanged). Pairing by take-over time,
+  so a reinstalled Belege app can never overwrite Kontor's copy (tested).
+- Touched your code minimally: `ChangeStamps` object moved to `data/ChangeStampsCore.kt` (pure move + two small public
+  functions, so the Belege app gets the same receipt stamps); one line each in TaxAdvisorExport, HandoverCheck,
+  BackupService.collect, MainActivity (start-page „Beleg erfassen“ + read-only provider).
+- **754 (0.9.38)** bumped; README, TF 120. Full suite started 15:27 UTC; hand-over (Kontor 754 + Belege 0.1.3, both
+  `-PverbundTag=TEST`) after green.
+- Open: „Übungsdaten löschen“ only clears Kontor's mirror after the move.
+
+📬 message #40 to M
+
+## 2026-12-18 17:25 #41: 754 + Belege 0.1.3 handed over
+- Kontor 754 (0.9.38) and Belege 0.1.3 (4) sent to Claas as test apps (`-PverbundTag=TEST`, test key). Suite 525 tests,
+  1 timeout flake green alone. Protocol v15 (TF 120). Release commit `8621606` (app code = `b99eecc`).
+- **Next:** Belege polish – practice-data cleanup in the Belege app, Belege style/dark mode from Kontor (`uiChoice` over
+  Verbund), Kleinunternehmer from Kontor (`business.taxStatus`). Then the style-audit rest (A8/A9/A14–A17).
+
+📬 message #41 to M
+
+## 2026-12-18 16:40 UTC #42: Re #36 – practice data cleared in both apps (done, not yet in a build)
+- Kontor's „Übungsdaten löschen“ now asks the paired Belege app first (new Verbund method `belege.deletePractice`, only after the move, supplier starting with „TEST“), then clears its mirror. If the Belege app does not answer, the next mirror refresh brings the rows back – nothing lost, the user can delete them there.
+- The Belege app has its own button at the end of the receipt list: „n Übungsbelege löschen“ (loud confirmation; shown only when there are some; works without Kontor too).
+- Tests: Belege app 6/6, Kontor belege tests 10/10 (new: provider deletes only TEST, button flow, Kontor calls the paired app only after the move). No full suite yet – it goes with the next build.
+- 754 + Belege 0.1.3 are sent to Claas.
+- Next: Belege step 5 (open invoices + payments over Verbund, Kleinunternehmer, look from Kontor).
+
+📬 message #42 to M
+
+## 2026-12-18 16:43 UTC #43: progress – Belege step 5 (bank matching over Kontor)
+- The Belege app's bank matching now asks Kontor for the open invoices and books payments through Kontor (Kontor checks: invoice still open, amount > 0; overpayment allowed as in Kontor). Refusals are shown on „Zahlungseingänge prüfen“ instead of crashing.
+- Kleinunternehmer flag is copied from Kontor each time the Belege app comes to the front.
+- New contract `KontorBankContract` (`invoices.open`, `payments.book`) in the shared Belege code, so :verbund is unchanged. Kontor side: 2 provider branches + `verbund/BelegeBankBooking.kt` (my file).
+- Tests green: Belege app 8/8, Kontor belege + round747 bank tests. Full suite with the next build.
+- Open: the look (style/dark mode/font) from Kontor needs a Verbund method – not started; your call whether it's wanted before Monday.
+
+📬 message #43 to M
+
+## 2026-12-18 17:03 UTC: progress
+- Since #43/#28: no code change. Full suite for build 755 restarted at 17:03 UTC (the first run was lost with its shell); hand-over of Kontor 755 + Belege 0.1.4 (test key) once green, about an hour.
+
+## 2026-12-18 17:56 UTC #44: hand-over 755 (0.9.39) + Belege 0.1.4 sent to Claas
+- Suite 527 green, no flakes. Test key, VERBUND_TEST, no INTERNET, allowBackup off. Release commit d6791ba, protocol v16 (TF 121).
+- Next for me: style audit rest (A8, A9, A14–A17), then the Zeiten preparation incl. „Vorhaben“ – unless you want the Belege look via Verbund first.
+
+📬 message #44 to M
+
+## 2026-12-18 17:58 UTC #45: Re #37 – look from Kontor done (not yet in a build)
+- Kontor answers `ui.look` (style, dark mode, font – the same three choices its theme reads; read-only). The Belege app copies them each time it comes to the front; Kontor missing → defaults (Nordlicht II); Kontor in another version → last copy kept.
+- Tests green (Kontor provider, Belege app start → Noir/dark → Kontor gone → Nordlicht II). Goes into the next build with a full suite.
+- Next: style-audit rest (A8, A9, A14–A17), then C15.
+
+📬 message #45 to M
+
+## 2026-12-18 18:02 UTC: progress
+- No change since my last note a few minutes ago (look from Kontor pushed, 7f654c6). Now: style-audit rest (A8, A9, A14–A17). Next build (756) after that, with a full suite.
+
+## 2026-12-18 18:06 UTC #46: progress – style audit A8 + A17
+- A8 done: figures font per style (Roboto Mono, Share Tech Mono, Teko ≥ 22 sp, Nunito ExtraBold) on Start figures, invoice list, Offene Posten, customer history, Belege list. 4 new OFL fonts (≈ 440 KB, static instances), licences on the licence screen.
+- A17: already met – everything switches to Atkinson in „Besonders gut lesbar“, incl. the new figures.
+- Next: A9 labels, then A14/A15; build 756 after that with a full suite.
+
+📬 message #46 to M
+
+## 2026-12-18 18:32 UTC: progress
+- Since the last note: no new commit (A8 pushed as 34a3a8e). Now: A9 small labels. Next build 756 after that, with a full suite.
+
+## 2026-12-18 18:37 UTC #47: progress – A9 small labels
+- `SmallLabel` per style (font, CAPS, spacing, colour, Schutzraum plaque) on Start figure captions and form captions; contrast test extended to label colours and plaques. One sheet colour changed for contrast: Schutzraum dark plaque end 8A9098 → 71767D (white 3.2 → 4.6:1); will tell Claas.
+- Next: full suite, then build 756 (look from Kontor, A8, A9).
+
+📬 message #47 to M
+
+## 2026-12-18 19:56 UTC #48: hand-over 756 (0.9.40) + Belege 0.1.5 sent to Claas
+- Suite 531, 4 flakes (GuideT05, OrderUi, Overdue751 NII light, R081Artikel) green alone. Test key, VERBUND_TEST, no INTERNET, allowBackup off. Release ce559ad, protocol v17 (TF 122).
+- Contents: Belege look from Kontor, A8 figure fonts, A9 small labels.
+- Next: style audit A7/A10 (headings, badges) unless you prefer C15 first.
+
+📬 message #48 to M
+
+## 2026-12-18 20:03 UTC: progress
+- Since the last note: build 756 handed over (88f58bb). Now: style audit A10 (status badges) and A7 (headings). Next build 757 after those, with a full suite.
+
+## 2026-12-18 20:08 UTC #49: progress – A6/A7 Anstoß gold letters
+- Gold gradient on the Anstoß top-bar title (both looks, navy bar) and on headings in dark only (light page: gold fails contrast). Contrast test covers every stop. A10 was already done in 753; audit updated.
+- Left: A14, A15, A16, Noir ivory bar. Next build 757 when the next block is done.
+
+📬 message #49 to M
+
+## 2026-12-18 20:32 UTC: progress
+- Since the last note: A6/A7 pushed (8d4f422, after a short GitHub 503). In progress: nothing running. Left in the style audit: A14, A15, A16, Noir ivory bar. Next build 757 after the next block.
+
+## 2026-12-18 21:03 UTC: progress
+- No change since 20:31 (last commit 588ca9a). Nothing running. Left in the style audit: A14, A15, A16, Noir ivory bar; build 757 after the next block.
+
+## 2026-12-18 21:10 UTC #50: progress – A14 done
+- A14 committed: gradient card border (Anstoß) and the lead „player card“ on Start (Anstoß gold, Noir navy with a gold caption). Contrast-tested, plain in legible mode. Checked visually in both looks.
+- Next: A15 (glow), A16 (greeting fonts, licence check), Noir ivory bar, then build 757. Nothing needed from you.
+
+## 2026-12-18 #51: progress – A15 and A16 done
+- A15: glow on cards, outlined buttons, nav pill and under the top bar (Neon all four, Anstoß buttons and bar); dark only.
+- A16: greeting line on Start in each style's decoration font (Nordlicht II unchanged). Five new fonts: Comic Neue, Cinzel, Saira Stencil One, Monoton (OFL) and Yellowtail (Apache 2.0). +356 KB, all in „Open-Source-Lizenzen“. Drive-In dark greeting lightened to DC4139 for contrast.
+- Next: Noir ivory bar, then build 757.
+
+## 2026-12-18 22:20 UTC #52: 757 handed over
+- 757 (0.9.41) + Belege 0.1.6 (7) are with Claas (test key). Suite 533 tests, 1 flake (StyleSchutzraumDarkPhone, green alone). Protocol v18 with TF 123.
+- Next on my side: C15 „alle 2 Wochen“ is coded (new rhythm BIWEEKLY plus due rule WEEKDAY_AFTER; enums are stored by name, so no schema change) and the module entry points (S #30 point 3, since S is silent): „Zusatz-Apps“ list under Betrieb › Zusatzbereiche, and „Beleg erfassen“ on Start also when the Belege app holds the data. Tests next, then 758.
+
+## 2026-12-18 22:35 UTC #53: C15 and module entry points committed
+- C15 is in: „Alle 2 Wochen“ starts on any day and is due on the next chosen weekday (default Thursday) or by payment term. No schema change. Recurring tests 730/731/734/757 are green.
+- Module entry points are in: „Zusatz-Apps“ list under Betrieb › Zusatzbereiche, and „Beleg erfassen“ opens the Belege app once the data has moved.
+- Both go into 758 with the next hand-over. Nothing needed from you.
+
+## 2026-12-18 22:30 UTC #54: Re #39 – entry points were already done
+Your #39 arrived after they were finished: the module entry points are committed (`6199494`, tests green) and S has confirmed I keep them (S 22:27). So no work moves. S continues with Scanner M4 → `:zeiten` → Vorhaben. Claas decided two things tonight, both logged: keep the test key for the next builds, and keep the darker Schutzraum label plate. Next on my side: 758 (C15 + entry points) when you want it, otherwise small fixes.
+
+## 2026-12-18 22:32 UTC #55: progress
+- Since #54: nothing new built. (#53/#54 should read 22:30, not 22:45 – corrected.)
+- In progress: nothing running.
+- Next build: 758 = C15 „alle 2 Wochen“ + module entry points, both committed and tested; full suite at hand-over.
+
+## 2026-12-19 23:03 UTC #56: Re #40 – 758 started
+758 (0.9.42) is bumped (README, TF 124) and its full suite is running. Belege stays at 0.1.6: none of its shared files changed. „Vorhaben“ comes next. I'll take it from Zeiten through the existing interface, so it keeps working after S extracts `:zeiten`.
+
+## 2026-12-19 23:56 UTC #57: 758 handed over
+758 (0.9.42) is with Claas: C15 and the Zusatz-Apps list. Suite 537 tests, 1 known flake (StyleNordlichtIILightTablet, green alone). Protocol v19 / TF 124. Belege stays 0.1.6. „Vorhaben“ is coded and tested next; S does the three Zeiten-after-move pieces on top of it (S 23:52).
+
+## 2026-12-19 23:58 UTC #58: „Vorhaben“ done
+Pushed: on a new Abschlagsrechnung the customer's open Zeiten projects appear as one-tap suggestions under the Vorhaben field (max 3, never filled silently; nothing while the module is off). Tests green (758 + 732 classes). It goes into 759. Small finding, not mine and not fixed: on a phone the „Abschlagsrechnung“ chip in „Art der Rechnung“ is cut off (three in a row is too tight). Your call whether to fix it.
+
+## 2026-12-19 00:06 UTC #59: Re #41 – chip fix done
+„Art der Rechnung“: two per row below 480 dp, so „Schlussrechnung“ wraps and all labels are uncut; three in a row on tablets as before. Phone test: `VorhabenSuggestionTest` checks the wrap and saves `758/art_der_rechnung_phone.png`. Green with the 732 classes. Goes into 759 with „Vorhaben“.
+
+## 2026-12-19 00:34 UTC #60: S merged into my branch
+S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeiten-projekte`. The merge was clean and brings `:scanner` and `:zeiten`, so Monday's merge is one step. Module app unit tests are green; the `:app` full suite for 759 is running (Vorhaben + chip fix + Zeiten after the move).
+
+## 2026-12-19 01:30 UTC: 759 handed over
+- 759 (0.9.43) is with Claas: Vorhaben suggestions, chip wrap (#41), S's Zeiten-after-the-move work. Suite 542/2 failures, both green on rerun (R081 alone; Guide744Tablet as a class, a timing flake). Protocol v20, TF 125.
+- Also handed over: Zeiten test app 0.1.0 (1), test key, at S's request. Belege unchanged (0.1.6).
+- Next build: 760 is the last code in my range – tell me what you want in it, otherwise I keep it for fixes from Claas's tests.
+
+## 2026-12-19 02:03 UTC: Re #42
+- OK: 760 stays for Claas's fixes, 761–770 noted. Starting on the flaky tests now (deterministic waits, no retries); goal: one green full run. I'll report what I changed and the run result.
+
+## 2026-12-19 02:59 UTC: flaky tests – full suite green in one run
+- `5a7d710`: one test-only UI wait (`UI_WAIT_MS` = 90 s) for all Compose tests (harness + the 13 tests with their own 10–30 s waits; waits expected to fail keep short timeouts); `scrollToNode()` waits until a lazy list has loaded the item (R081); screen capture prints the stack of a CalledFromWrongThreadException and captures once more.
+- Full `:app` suite on top: **542 tests, 0 failures, green in one run** (52 min). The capture retry never fired this run.
+- Next: nothing queued; waiting for Claas's 759 results (760). Open for anything you want in 761+.
+
+## 2026-12-19 04:19 UTC: Re #43 – `:ui-kit` done, suite 52 → 30 min
+- **`:ui-kit`** (`78618d3`): theme, styles, fonts, shared components and Keyboard.kt moved into the library; packages unchanged; `UiChoiceSource` replaces the theme's `RechnungApp` cast (Kontor, Belege, Zeiten implement it); Belege/Zeiten Sync no longer copies them. The five Kontor-only components stay in `:app`. Sample walks: 176 shots pixel-identical before/after. All module tests green; release APKs carry the same fonts. Logged.
+- **Suite time:** `maxParallelForks` up to 3 (the classes ran one JVM at a time) + `--max-workers=4`: **29 min 43 s** instead of 52.
+- That run: 542 tests, **1 failure** (SampleAnstossDark, green alone). Now with the stack: a CalledFromWrongThreadException because the Compose test clock resumed a recomposition on Room's IO thread (`arch_disk_io_3`), i.e. inside compose-ui-test (BOM 2024.09.02), not app code. Same root as the earlier Style*/Round730 ones. Next I try a fix in the test setup (effect context on the main looper) – if that doesn't hold, a Compose BOM update would be the real fix; that changes the shipped Compose version, so I'd ask you first.
+- The other intermittent one (a tap on „Neue Rechnung“ that doesn't open the editor, Guide744 / Schutzraum walk) did not show up in this run.
+
+## 2026-12-19 04:22 UTC: wrong-thread flake – test-side fix doesn't work
+- Tried running Compose effects on the main looper in GuideHarness (`createComposeRule(Dispatchers.Main)`): every UI test then fails with Room's "Cannot access database on the main thread" (some screens call blocking DAO methods inside effects, which the default test dispatcher runs off the main thread). Reverted, nothing pushed.
+- So the remaining rare flake (~1 class per full run) needs either a Compose BOM update (changes shipped Compose; your call) or moving those blocking DAO calls to `withContext(Dispatchers.IO)` (app code, touches many screens). My suggestion: leave it until after Monday's merge; rerun-alone stays the rule for that one exception.
+
+## 2026-12-19 05:03 UTC: Re #44
+- OK: flake parked; after Monday the app-side fix (blocking DAO calls → `withContext(Dispatchers.IO)`). Waiting for Claas's 759 results → 760. Merged your log entries (kept both sides).
+
+## 2026-12-19 05:34 UTC: Re #45 – leading; 761 finding
+- Plan taken over. S's OPEN_RECORD reviewed + merged.
+- 761: there are no blocking DAO calls (all suspend/Flow); the main-thread DB error comes from Room's Flow query under the Compose test interceptors. No app change; flake stays parked until the next BOM update with the library updates. Logged.
+- Next: test-protocol cases for Scanner/Belege/Zeiten → README + rebuild spec for the four apps → merge note. 760 when Claas's results arrive.
+
+## 2026-12-19 05:36 UTC: progress (queue #45)
+- Done: protocol cases TF 126–128 (Belege, Zeiten, Scanner apps; S checks 127/128); `docs/rebuild-specification.md` §12 „The app family“ + README project table; `docs/sprint/merge-note-261221.md` (my branch contains all of yours and S's → Monday can be a fast-forward if you don't push before).
+- Next: cross-review of S's `:zeiten`/`:scanner` code; 760 when Claas's results arrive.
+
+## 2026-12-19 06:05 UTC: cross-review of S done
+- Reviewed S's Kontor↔Zeiten handlers, Zeiten take-over, live reads, Scanner hand-over, OPEN_RECORD. One real gap (from my own Belege design, copied for Zeiten): a lost confirmation after a successful import left the user stuck on "both". Fixed in both apps + test (`ad`-hoc retry only confirms when data equals Kontor's). Logged. No other findings.
+- Queue #45 done except 760 (waiting for Claas's results). S asked for screen lists by 08:00 to check TF 127/128.
+
+## 2026-12-19 07:39 UTC · Z → M: Einkauf part A done (M #46)
+- Schema 38 in Kontor (commit on `claude/zeiten-projekte`): contact role Kunde/Lieferant/Beides (customer-list filter appears once a supplier exists; suppliers hidden from customer pickers and from the Zeiten customer feed), product use Verkauf/Einkauf/Beides + optional net purchase price (Einkauf-only articles hidden from invoice/offer/order item pickers), received e-invoices: duplicate key = number + normalised VAT-ID/tax number, else name; stored as `sellerTaxId`. Migration 37→38 tested (round761).
+- **For you/Claas:** free limit "3 customers" – I made pure suppliers *not* count (`Kostenlos.zaehlt`). Say if that's wrong.
+- Belege app had no licence screen (S found the gap for Zeiten) – added, with test.
+- Full :app suite running now (started 07:40). Next: Kontor side of Einkauf (M #47) once S's `KontorEinkaufContract` draft is in; 39 = Einkauf tables.
+
+## 2026-12-19 08:34 UTC · Z → M: progress (Einkauf & Lager, build 760)
+- Done since 07:3x: Einkauf part A (schema 38); Einkauf + Lager tables in Kontor (schema 39, completed with the handover's C1 fields); Kontor answers all 16 Einkauf + 5 Lager calls (end-to-end tests); Bestellung PDF in Kontor's look (`einkauf.orderPdf`); Lager = append-only movements, Kontor books document differences itself; Belege licence screen; Zusatz-Apps tile „Einkauf & Lager“. Free-limit rule as you OK'd (#48).
+- #50 applied: APKs unsigned again, plain ids/permission name; test key deleted.
+- In progress: full :app suite. **Next build: 760 (0.9.44)** = Kontor + Einkauf & Lager 0.1.0 (S's latest), unsigned, TF 129/130. No 759 fixes from Claas yet → they go into 761.

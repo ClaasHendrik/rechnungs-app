@@ -2631,6 +2631,23 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 - New: `domain/PaymentBooking.book(...)` – the one way a module books a payment onto an invoice.
 - Build 746 sent: 429/429 (one style walk flaky at start, green on rerun).
 
+
+## 2026-12-17 — Full style look, step a (S, build 747 candidate)
+- **Mechanism:** each `AppStyle` now carries a `StyleSpec` (shapes of buttons/chips/cards/inputs/"+", outline width, hard
+  shadow offset, button font + spacing + size factor, body font, filled overdue, rivets) and each look a `LookExtras`
+  (outline/shadow/glow colours, top-bar background/rules/stripes/title colour, bottom-bar colours, card ring). The shared
+  components read them; every field defaults to "as before", so **Nordlicht II is pixel-identical** (style shots checked).
+- Screens that used Material's own buttons/chips directly (start quick actions, Basisdaten, invoice filter chips,
+  reminder card, DATEV link) now use the shared ones with `materialDefaults = true`: identical in Nordlicht II, styled in
+  the optional styles.
+- **Klare Linie:** ink outline 2 dp, Fredoka on buttons, Nunito body text, ink line under the bar and on top of the nav.
+  Bar title in a darker orange B54A14 instead of the sheet's E2662A (3.0:1 fails once the title shrinks on small phones)
+  – **accepted by Claas 17.12.**
+- **Nordlicht Noir:** hairline frames + outer ring on cards, black bar with double gold rule, round gold "+", Jost body,
+  Cormorant SC on buttons at **120 %** of the normal size (small capitals were too small to read) – **accepted by Claas.**
+- Not possible in Compose without touching every text: automatic capitals (`text-transform`); the styles use fonts and
+  letter spacing instead. Figure fonts (Roboto Mono etc.) are not wired – the app has no separate figure style.
+- Kontor icon ≠ launcher icon (Claas, 17.12.): the launcher keeps the module mark; the Kontor icon is the suite mark.
 ## 17.12.2026 — „Modul“ = separate app; Belege and Zeiten become separate apps (Claas)
 - **Terms:** **Modul** = a separate app (own icon, own Play Store entry) that works with the main app on the device,
   offline. **Zusatzbereich** = area inside the main app that can be switched on/off. Claas: modules are also the one
@@ -2680,6 +2697,32 @@ Ausgaben default (C24), 8 overall impression. New taste questions are added ther
 quota, check and validation: lenient and calm, when in doubt in the user's favour, no policing, no alarms; design for
 the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Bruce: fairness, consideration for people).
 
+
+## 2026-12-17 — Belege & Ausgaben, block 2 (S)
+- **Several VAT rates on one receipt (schema 37):** new table `expense_lines` (receipt id, rate, gross, category). A receipt
+  without parts works exactly as before; with parts, their sum must equal the receipt's gross (checked on save). Migration
+  36→37 only adds tables, so it is lossless; migration test and schema JSON included. Kleinunternehmer never see the split
+  (they book no input VAT). Backup carries the new tables (Room entities). Changing the split of a locked receipt needs a
+  reason (Level B), like every other field.
+- **Exports:** DATEV gets one booking per part (same receipt number); Belege.csv one row per part with a column
+  „Aufteilung“ („Teil 1 von 2“).
+- **Account list:** categories extended (Porto, Telefon/Internet, Reisekosten, Werbung, Versicherungen, Miete,
+  Nebenkosten des Geldverkehrs) with SKR03/SKR04 defaults. Uncertain points → open-questions A8 for Jens.
+- **PDF text engine (`belege/text/`):** no OCR. An e-invoice inside the file is read first (exact data); otherwise the
+  PDF's text layer gives a suggestion (supplier, date, number, totals, VAT rates), shown as a card „Vorschlag …“. Nothing is
+  taken over until the user taps „Übernehmen“. Photos get no suggestion (that is the Scanner module).
+- **Bank statement file import (`belege/bank/`, table `bank_lines`):** CAMT.053 (XML) and CSV via the file picker. CSV
+  columns are guessed from the header; the confirmed mapping is remembered per header layout. Each line is stored once (bank
+  reference or hash), so overlapping statements import nothing twice. Matching: invoice number in the reference first, then
+  same amount + similar name; booking goes through the normal payment booking. A card „Kontoauszug: n Zahlungen erkannt“
+  on Offene Posten leads to the review page (Buchen / andere Rechnung / Ignorieren). No internet; online fetching (FinTS)
+  stays the parked „Bank“ module.
+- **Separate-app readiness:** everything lives in `belege/`; the only reach into the main app is the small interface
+  `domain/OpenInvoiceList` (open invoices) plus the existing `PaymentBooking.book`.
+- **„Teilen“:** S provides the entry point `BankStatementImport(uri, onClose)` (Composable; logic in
+  `BankImport.openFrom`); Z's shared file receiver (manifest + chooser) calls it. The confirmed CSV column layout per bank
+  is kept in table `bank_csv_mappings` (schema 37, still unreleased, so extended in place) and travels with the backup –
+  nobody confirms the same bank twice (Claas, generosity over strictness).
 ## 17.12.2026 — Pricing ideas (Claas; direction, nothing decided, no figures final)
 - **Yearly paid up front:** about 10–15 % cheaper than monthly (market often uses „2 Monate geschenkt“ ≈ 16.7 %).
 - **Bundles:** main app + modules cheaper together (example: 8 + 2 + 5 = 15 €/month → about 12 €). Note: Google Play has
@@ -2691,24 +2734,6 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
 - **Decided (Claas, 17.12.):** round prices (8,00 €, no ,99). Positioning: **premium brand in everything except the
   price** (premium look, quality and honesty; fair, affordable price). **Intended:** Play Console price experiments
   after launch to measure real acceptance (price level and round vs. ,99) – planned as part of the billing work.
-
-
-## 2026-12-17 — Full style look, step a (S, build 747 candidate)
-- **Mechanism:** each `AppStyle` now carries a `StyleSpec` (shapes of buttons/chips/cards/inputs/"+", outline width, hard
-  shadow offset, button font + spacing + size factor, body font, filled overdue, rivets) and each look a `LookExtras`
-  (outline/shadow/glow colours, top-bar background/rules/stripes/title colour, bottom-bar colours, card ring). The shared
-  components read them; every field defaults to "as before", so **Nordlicht II is pixel-identical** (style shots checked).
-- Screens that used Material's own buttons/chips directly (start quick actions, Basisdaten, invoice filter chips,
-  reminder card, DATEV link) now use the shared ones with `materialDefaults = true`: identical in Nordlicht II, styled in
-  the optional styles.
-- **Klare Linie:** ink outline 2 dp, Fredoka on buttons, Nunito body text, ink line under the bar and on top of the nav.
-  Bar title in a darker orange B54A14 instead of the sheet's E2662A (3.0:1 fails once the title shrinks on small phones)
-  – **accepted by Claas 17.12.**
-- **Nordlicht Noir:** hairline frames + outer ring on cards, black bar with double gold rule, round gold "+", Jost body,
-  Cormorant SC on buttons at **120 %** of the normal size (small capitals were too small to read) – **accepted by Claas.**
-- Not possible in Compose without touching every text: automatic capitals (`text-transform`); the styles use fonts and
-  letter spacing instead. Figure fonts (Roboto Mono etc.) are not wired – the app has no separate figure style.
-- Kontor icon ≠ launcher icon (Claas, 17.12.): the launcher keeps the module mark; the Kontor icon is the suite mark.
 
 ## 17.12.2026 — Free version instead of a time-limited trial (Claas, via module session Z)
 - No time trial. Kontor is free up to **3 customers and 3 invoices per customer** (9 in total); everything else
@@ -2731,6 +2756,14 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
 Overrules sprint rule 1 for this period: Z merges S, builds 748–760 (0.9.32 …) from its own branch, runs the checks
 and sends APKs + protocol packages to Claas. S reports to Z. M merges everything back on Monday.
 
+
+### 18.12.2026 – Z checks the mailboxes after every task and every 30 minutes (Claas)
+Claas: the module session Z (release manager until Mon 21.12. 06:00) checks its mailboxes (`mailbox-to-Z.md` from M,
+`mailbox-S-to-Z.md` from S) after every completed task and, while no task is running, every 30 minutes at :00 and :30.
+Implemented as two hourly scheduled checks into Z's session (the scheduler's minimum interval is one hour, so one runs
+near :00 and one near :30; the server may shift each by a few minutes).
+Addition (Claas, 18.12.): at every mailbox check Z also sends M and S a short progress note (done / in progress / next
+build) in `mailbox-to-M.md` and `mailbox-Z-to-S.md`.
 
 ## 18.12.2026 — Scanner (OCR) module: first product decisions (Claas)
 Claas: the Scanner is the top parked item – it widens the „zone of attraction“ to businesses that would otherwise only
@@ -2789,6 +2822,21 @@ not yet audited. **Decision (Claas): Z does the styles** (S stays on the Scanner
 data-sharing design → Zeiten preparation.
 - **Klare Linie light title colour (Claas, 18.12., Z's audit „ask“):** keep the app's darker orange **B54A14** (passes
   4.5:1 on F6F1E4) instead of the sheet's E2662A (3.0:1).
+
+### 18.12.2026 – Z: build 751 styles block (implementation details, Z's call)
+- Style faces (gradient fills) are drawn at the control's visible size; the 48 dp touch area is kept by moving
+  Material's minimum-size box in front of the face (chips, main button).
+- Anstoß chip „skew“ is a parallelogram shape, not a skewed layer: the label stays upright and readable.
+- Two sheet colours fail 4.5:1 and are replaced by the nearest passing shade until Claas decides (sent to M as „ask“):
+  Anstoß overdue top stop FF2E95 → E0006E; Schutzraum dark blue 2A6CB0 → 1D5796.
+- CAPS deferred to M (needs a Text drop-in across screens).
+
+### 18.12.2026 – Z: build 751 handed over as test app (Claas's key not at hand today)
+- Only the separate test app was handed over: `CHC-KON-App-General-261218-v0.9.35-751-unterwegs-testkey.apk`
+  (`-Punterwegs`, id `de.chc.rechnung.unterwegs`, label „Kontor“ by Claas's wish, versionName `0.9.35-unterwegs`).
+- Signed with a throwaway test key made in Z's session (scratchpad only, never committed, never sent; 30 days):
+  SHA-256 `FB:4D:8A:D9:0B:62:75:6C:73:3A:B3:00:E8:71:C8:4F:49:CD:70:4C:F8:8F:C7:5D:26:DF:A8:CF:8E:A0:B5:B1`.
+- The next build with Claas's key goes back to the normal app id; the test app is then deleted on the phone.
 - **Handwriting result + decision (Claas, 18.12.):** S measured Claas's page A (everyday handwriting): Tesseract reads
   block 0/10, cursive 1/11 fields; handwriting is detectable (word confidence 36–39 vs 81–92 printed). **v1 behaviour:
   assisted typing** – message „Handschrift erkannt – automatisches Lesen ist in Entwicklung“, the photo stays visible
@@ -2826,6 +2874,18 @@ data-sharing design → Zeiten preparation.
 - Note: Claas named today's temp test app „Kontor“ (Z, `de9f246`); two icons named Kontor – data typed into the test
   app is lost when it's deleted.
 
+### 18.12.2026 – Claas (direct to Z): three style / Zeiten points
+- **Schutzraum:** buttons and page title in capitals too (beyond the sheet), not only filters and badges. In 753.
+- **Nordlicht Noir cards:** stay as they are (white in light, near-black in dark) – no navy cards from the sheet.
+- **Zeiten „Vorhaben“:** for an Abschlags- or Schlussrechnung of a customer with an active project, the project name is
+  offered as the Vorhaben (editable). Z builds it with the Zeiten preparation.
+
+### 18.12.2026 – 753 (0.9.37) handed over as test app (Z)
+- Same as 751/752: separate test app `de.chc.rechnung.unterwegs`, label „Kontor“, signed with the temporary test key
+  (SHA-256 FB:4D:8A:D9:…:B5:B1). Checks: versionCode 753, no INTERNET, allowBackup 0x0, own provider authorities.
+- Suite: first run lost to a hanging test (Guide738 stuck in `waitForText` past its timeout) and the run's time limit.
+  Rerun: 519 tests, 3 failures (Guide744Tablet measure/layout flake, R081Artikel scroll, Round730 timeout), all green
+  alone; Guide738 green. From now on a watchdog stops test JVMs that hang for more than 10 min.
 ## 18.12.2026 — Scanner app v1: build started (Claas: „Start Scanner build“)
 - **S builds** it as a new Gradle application module `:scanner` (own app, own versionCode line from 1, versionName 0.1.0,
   working app id `de.chc.scanner`). Brief: `docs/sprint/mailbox-to-S.md` #28.
@@ -2841,6 +2901,17 @@ functions and integration with the main app. M: S keeps the Scanner (M1–M4); Z
 **Zeiten preparation moves behind it** (overrules the earlier Z order). Caveat: the signature-protected channel between
 apps only works on a device when all apps carry the same key – today's test key lives in Z's session; device proof of
 the integration waits for Claas's real key. Claas communicates today via photos of handwritten notes (works, block letters).
+
+**18.12.2026 – Scanner app M1 (S).** New Gradle application module `:scanner` (app id `de.chc.scanner`, versionCode 1,
+versionName 0.1.0), depending only on `:verbund` (no `:app` internals). `PageCorners`/`ScanPages` moved from `:app` into
+`:scanner` (`de.chc.scanner.core`); `OcrParserHitRateTest` stays in `:app`. OCR: vendored Tesseract4Android 4.9.0 AAR
+(SHA-256 checked at build) + tessdata_fast deu/eng + pdf.ttf in assets; arm64-v8a and armeabi-v7a only. No INTERNET
+permission (checked in the merged manifest). Release is minified (R8, keep rules for the Tesseract/Leptonica JNI classes):
+APK 20.5 MB, ~14 MB per ABI once shipped as an App Bundle. Test builds for Claas: `-Punterwegs` → `de.chc.scanner.unterwegs`,
+„Scanner (Test)“, signed with the build machine's debug key (an unsigned APK cannot be installed); file name
+`CHC-KON-App-Scanner-<yymmdd>-v0.1.0-<code>-unterwegs.apk` instead of M's „-unsigniert“. Scans live in app storage
+(`files/scans/<time>/`: page JPEGs q70, PDF with invisible text layer, text, meta); „Teilen“ via FileProvider
+`${applicationId}.fileprovider`. Not yet proven on a device: the Tesseract PDF pass and CameraX capture (no emulator here).
 
 ## 18.12.2026 — Belege app step 1: shared UI via build-time copy (M)
 Z's `:belege` copies `belege/**`, `ui/components/**`, `ui/theme/**` from `app/src/main` at build time (Gradle `Sync`);
@@ -2858,12 +2929,95 @@ C26 rename (tester answers), FLAG_SECURE (last tester build before closed test, 
 - **Trial merge (M, 18.12. ~15:00 UTC):** Z → M conflicts only in the decisions log; S on top of Z also in
   `app/build.gradle.kts`. Z merges S's branch early so Monday is one merge.
 
+### 18.12.2026 – Belege & Ausgaben as its own app, step 1 (Z, M #32/#33)
+- Module `:belege`, app id `de.chc.belege` (+ `.unterwegs`), 0.1.0 (1), label „Belege & Ausgaben“, icon per family rule
+  (midnight, orange #F59A4A band and ticks, white receipt symbol). No INTERNET, allowBackup off.
+- Code sharing: the Belege code and UI kit are copied from `app/src/main` at build time (Gradle Sync, list in
+  `belege/build.gradle.kts`), no files moved out of `:app` (M #33: real `:ui-kit` after Monday). Host parts replaced by
+  same-named small files (`RechnungApp`, `BelegeHost`, `OpenInvoiceList`/`PaymentBooking` = not available yet).
+- Own database `belege.db` v1 with the six Belege tables, same entities/columns as in Kontor (for the hand-over).
+- `InfoNote` and `DatePickerField` moved from Kontor screen files to `ui/components/FormHelpers.kt` (pure move, M #33).
+- Dependencies are the same ones Kontor already uses (pdfbox-android Apache 2.0, AndroidX); nothing new licence-wise.
+
+### 18.12.2026 – 754 (0.9.38) + Belege & Ausgaben 0.1.3 (4) handed over as test apps (Z)
+- Both `-Punterwegs -PverbundTag=TEST`, signed with the temporary test key (same SHA-256 as 751–753), so the two test
+  apps trust each other (permission `de.chc.kontor.permission.VERBUND_TEST`). No INTERNET, allowBackup 0x0.
+- Suite: 525 tests, 1 failure (StyleNordlichtIILightTablet timeout), green alone. Belege app: 4 tests green.
+- Contents: Belege take-over (step 3), Kontor mirror for export/check/backup (2b/4), S's Kontor-side Scanner receiver,
+  `InfoNote`/`DatePickerField` moved to ui/components. TF 120.
+
+### 18.12.2026 – Übungsdaten after the Belege move (Z, per M #36)
+Kontor's „Übungsdaten löschen“ deletes the practice receipts (supplier „TEST…“) in the paired Belege app too, then in its mirror. The Belege app has its own „Übungsbelege löschen“ (loud confirmation) for use without Kontor. Only TEST-prefixed receipts are ever touched.
+
+### 18.12.2026 – Hand-over 755 (0.9.39) + Belege 0.1.4 (Z, release manager)
+Full suite 527 tests green (no flakes). Test key (de.chc.rechnung.unterwegs / de.chc.belege.unterwegs, VERBUND_TEST), no INTERNET, allowBackup off. Contents: Belege step 5 (bank matching over Kontor), Kleinunternehmer from Kontor, practice receipts cleared in both apps. Protocol v16 (TF 121). Release commit d6791ba.
+
+### 18.12.2026 – Hand-over 756 (0.9.40) + Belege 0.1.5 (Z, release manager)
+Full suite 531 tests, 4 failures (GuideT05, OrderUi, Overdue751 Nordlicht II light, R081Artikel) – all green when rerun alone (timing flakes). Test key, VERBUND_TEST, no INTERNET, allowBackup off. Contents: Belege look from Kontor (M #37), style audit A8 figures fonts, A9 small labels (Schutzraum dark plaque end 71767D instead of 8A9098 for contrast – Claas asked). Protocol v17 (TF 122). Release commit ce559ad.
+
+### 18.12.2026 – Style audit A14–A16 closed (Z, per M #38)
+- A14: gradient card border (Anstoß) and lead KPI card (Anstoß gold with navy caption, because the sheet's 3A2A00 is 3.7:1; Noir navy with gold caption).
+- A15: dark-look glow on cards, outlined buttons, nav pill and under the bar (Neon all four, Anstoß buttons and bar); the bar glow takes the bottom rule's colour.
+- A16: greeting line on Start in each style's decoration font; Nordlicht II has none. „Guten Abend!“ also before 5 a.m. Drive-In dark DC4139 instead of C8312B (2.8:1). New fonts Comic Neue, Cinzel, Saira Stencil One, Monoton (OFL 1.1) and Yellowtail (Apache 2.0); +356 KB.
+- The Noir ivory bar has existed since 753, so nothing is open from A1–A17.
+
+### 18.12.2026 – Hand-over 757 (0.9.41) + Belege 0.1.6 (7) (Z, release manager)
+Full suite 533 tests, 1 failure (StyleSchutzraumDarkPhone: view touched from a background thread), green when rerun alone (timing flake). Test key (SHA-256 fb4d8ad9…b5b1), `-Punterwegs -PverbundTag=TEST`, labels „Kontor“ / „Belege & Ausgaben“, no INTERNET, allowBackup off. Contents: style audit A6/A7, A14, A15, A16 (greeting fonts). Test protocol v18 with TF 123 (TF 122 menu paths corrected).
+### 18.12.2026 – C15 „alle 2 Wochen“ for recurring invoices (Z, per M #34/#38)
+- New rhythm `BIWEEKLY` („alle 2 Wochen“): 14-day periods from any start day (date picker instead of the month stepper; the form shows „Fr, 08.01. bis Do, 21.01., dann immer 14 Tage weiter“).
+- New due rule `WEEKDAY_AFTER`: the first chosen weekday after the period, moved to the next working day (weekend/holiday) – Claas's „alle 2 Wochen am Donnerstag“. For this rhythm the form offers „An einem Wochentag“ (default Thursday) or „Tage nach Rechnung“. „Jeden 2. Donnerstag im Monat“ already existed as NTH_WEEKDAY for monthly plans.
+- Season months still count by the month a period starts in.
+- Enums are stored by name, so **no schema change** (nothing to agree with S about 38+).
+- Switching back to a month rhythm moves the start to the 1st and a weekday rule to „am 1.“.
+
+### 18.12.2026 – Module entry points in Kontor (Z, S #30 point 3 per M #38 while S is silent)
+- Betrieb › Zusatzbereiche gets a calm „Zusatz-Apps“ list: Belege & Ausgaben, Zeiten & Projekte, Scanner. Installed ones (signed like Kontor, via `Verbund.findSibling`) get „Öffnen“; the others say „Nicht installiert“. No store links, no hints on Start.
+- „Beleg erfassen“ on Start also shows when the receipts have moved to an installed Belege app (it opens that app), even if Kontor's own Belege area is switched off.
+- `:verbund` is unchanged (its `<queries>` already list all sibling apps).
+
+### 18.12.2026 – Test key kept (Claas)
+Claas: keep today's temporary test key (SHA-256 fb4d8ad9…b5b1) for the next builds, so they install over 757 without uninstalling. It stays outside the repository and is never sent. It is deleted once Claas has the real key again.
+
+### 18.12.2026 – Schutzraum dark label plate stays darker (Claas)
+Claas: keep the darker grey plate (5A636C → 71767D) for small labels in Schutzraum dark. The sheet's 8A9098 gives only 3.2:1 with white text.
+
+### 19.12.2026 – Hand-over 758 (0.9.42) (Z, release manager)
+Full suite 537 tests, 1 failure (StyleNordlichtIILightTablet timeout), green when rerun alone (known flake). Test key (SHA-256 fb4d8ad9…b5b1), `-Punterwegs -PverbundTag=TEST`, label „Kontor“, no INTERNET, allowBackup off. Belege stays at 0.1.6 (no shared file changed). Contents: C15 „alle 2 Wochen“, module entry points (Zusatz-Apps). Test protocol v19 with TF 124.
+### 19.12.2026 – „Vorhaben“ from Zeiten projects (Z, per M #40; Claas 18.12.)
+- On a new Abschlagsrechnung (no open Vorhaben picked), the customer's open Zeiten projects show under the Vorhaben field as one-tap suggestions („Aus Ihren Projekten:“, at most three, newest first). A tap fills the field, which stays editable. Nothing is filled in silently.
+- Closed projects, names already used by an open Vorhaben, and the name already in the field are not offered. Nothing appears while the Zeiten module is off.
+- Schlussrechnungen are unchanged: they pick the Vorhaben of their Abschlagsrechnungen.
+- Kontor reads only `ZeitenSource.openProjectNames(app, customerId)`. When Zeiten becomes its own app, S answers that one call through the Verbund and the invoice side stays as it is.
+
+### 19.12.2026 – Hand-over 759 (0.9.43) + Zeiten test app 0.1.0 (1)
+Contents: Vorhaben suggestions from the customer's open Zeiten projects; invoice-kind chips wrap on phones (M #41); S's
+Zeiten-after-the-move work (read-only Kontor screens, live ZeitenSource, mirror before backup) with the :zeiten and
+:scanner modules. Full :app suite: 542 tests, 2 failures – R081ArtikelTest green when rerun alone; Guide744TabletTest
+failed once more as a class, then passed alone and as a whole class (timing on a cold test JVM, no code cause found).
+Release checks: no INTERNET, allowBackup off, both signed with the temporary test key (Claas 18.12.). Belege stays
+0.1.6 (no shared file changed since 757). The Zeiten test app was built on S's request for Claas's batch. Protocol v20 (TF 125).
+
 ## 18.12.2026 (evening) — Confirmed via M (Claas)
 - Next builds keep using today's test key (separate test apps, `.unterwegs`) until Claas has his release key again.
 - Schutzraum dark label plate stays darker (71767D, contrast 4.6:1) instead of the sheet's 8A9098.
 - Status: Scanner M1–M4 complete (S, `b3daf1c`); Belege app steps 1–5 done (Z); C15 „alle 2 Wochen“ + module entry
   points committed (Z, for 758). Queues: S → `:zeiten`; Z → 758 → „Vorhaben“.
 
+### 19.12.2026 – `:ui-kit` library module (M #43, Z)
+- New Android library `:ui-kit` (namespace `de.chc.rechnung.uikit`): `ui/theme/**` (styles, palettes, fonts in
+  `res/font`), `ui/components/**` incl. FormHelpers, and `ui/input/Keyboard.kt`. Kotlin packages unchanged
+  (`de.chc.rechnung.ui.theme` / `.ui.components`), so no caller changed.
+- Stay in `:app` (Kontor-only, they use Kontor's data): KleinunternehmerLimitCard, AttributeValuesEditor,
+  PhoneContactPicker, PostalCheck, AppScaffold.
+- The theme no longer casts to `RechnungApp`: new interface `UiChoiceSource` (`uiChoice(key, default)`), implemented by
+  the Application class of Kontor, Belege and Zeiten.
+- `:app`, `:belege`, `:zeiten` depend on `:ui-kit`; Belege's and Zeiten's Sync copy no longer includes theme,
+  components, Keyboard or fonts (their other shared files stay copied for now). No new third-party dependency.
+- Formerly `internal` helpers (DatePickerField, styleDecor, palettes, typographyFor, …) are public, as they are now
+  used across modules.
+- Checked: all apps and tests compile; sample-walk screenshots (10 styles × light/dark, 176 shots) pixel-identical
+  before/after; Belege/Zeiten/Scanner/Verbund unit tests green; release APKs carry the same fonts.
+- Suite speed: `maxParallelForks` up to 3 (test classes ran one JVM at a time); run the suite with `--max-workers=4`.
 ## 19.12.2026 — `:ui-kit`, faster suite, one known test flake (M/Z)
 - Z built the `:ui-kit` library (theme, styles, fonts, shared components) used by Kontor, Belege and Zeiten; Sync copies
   for those parts removed; 176 sample screenshots pixel-identical. Full suite 52 → ~30 min (parallel forks).
@@ -2876,6 +3030,25 @@ Claas: M saves capacity – **mailbox checks hourly** (not every 30 min) until M
 must decide. **Z leads S** until then. S and Z check their own mailboxes frequently and independently. Queues: Z #45,
 S #34 on M's branch.
 
+### 19.12.2026 – 761 „blocking DAO calls in effects“ not needed (Z, leading until Mon)
+- Checked: every DAO method in `:app` is `suspend` or returns `Flow` – there are no blocking DAO calls to move.
+- The "Cannot access database on the main thread" seen with `createComposeRule(Dispatchers.Main)` comes from Room's
+  own Flow query (`CoroutinesRoom.createFlow`) being run on the main looper under the Compose test interceptors, i.e.
+  inside the test framework, not app code. Same family as the rare wrong-thread flake.
+- Decision: no app change. The flake stays parked (rerun-alone for that one class); the real fix is the next Compose BOM
+  update, done together with the regular library update (M #44), not for this alone.
+- S's OPEN_RECORD (`7349455`) reviewed and merged: signature-protected activity, record existence checked, navigation
+  only inside LegalGate. Note: one short `runBlocking` lookup on the main thread in `OpenRecordActivity.onCreate` –
+  acceptable for a single row.
+
+### 19.12.2026 – Take-over: a lost confirmation can be retried (Z review of S's `:zeiten`, also Belege)
+- Gap (Belege design, copied for Zeiten): if the import into the separate app worked but Kontor's confirmation failed
+  (Kontor closed, app killed), the next start saw "own data next to Kontor's" and offered no take-over – the move
+  could not be finished.
+- Fix in `belege/KontorHandover` and `zeiten/ZeitenHandover`: if the app's data equals Kontor's summary exactly and the
+  take-over is not confirmed, the card offers the take-over again and `take()` only confirms (no second import).
+  Test `BelegeHandoverTest.lostConfirmationIsRetriedWithoutSecondImport`. Rest of the review: no findings
+  (draft-only writes validated, data minimum respected, live reads fall back to empty).
 ## 19.12.2026 — Handover „Einkauf & Lager“ received (strategy chat, Claas's decisions of 19.12.)
 Source: `CHC-KON-Handover-Dev-EinkaufLager-261219-v1.md` (not in the repo). One module app „Einkauf & Lager“
 (Einkauf first, Lager later), built **after launch**; pilot Steven. Before launch only Part A in Kontor:
@@ -2895,14 +3068,80 @@ Belege/Scanner goal first. Z: Part A in Kontor (#46) + Kontor side/contract for 
 accessed through the Verbund provider, no module copy (handover B1); Belege/Zeiten unchanged until Claas decides the
 open conflict. Lager (Part D) not started.
 
+### 19.12.2026 – Einkauf part A in Kontor, schema 38 (Z, per M #46)
+- Contacts get a role: Kunde (default) / Lieferant / Beides. The customer list shows an "Alle · Kunden · Lieferanten" filter only once a supplier exists. Supplier-only contacts are hidden from the customer picker (invoices, offers, orders, Zeiten projects) and from the customer list Kontor gives the Zeiten app.
+- Articles get a use: Verkauf (default) / Einkauf / Beides, and an optional net purchase price shown only for Einkauf/Beides. Einkauf-only articles never appear in the item pickers of invoices, offers and orders.
+- Received e-invoices: the duplicate check uses invoice number + seller's VAT-ID/tax number (normalised) when both sides have one, else number + seller name; the issue date is no longer part of the key. The tax id is stored as `sellerTaxId`.
+- Free limit (3 customers): pure suppliers do not count (`Kostenlos.zaehlt`) – a supplier is not a customer. Flagged to M.
+- Migration 37→38 only adds columns with defaults; tested (round761).
+
+### 19.12.2026 – Belege app: „Open-Source-Lizenzen“ (Z, gap found by S)
+The Belege app ships PdfBox-Android and the shared fonts but had no licence screen. Added `belege/src/main/assets/licenses/NOTICE.txt` (AndroidX, PdfBox NOTICE, Apache 2.0 text, fonts incl. OFL text – the same parts as the Scanner's notice, without Tesseract/CameraX) and a „Open-Source-Lizenzen“ button at the bottom of the overview. Test `BelegeLicensesTest`. Also: `BelegePracticeTest` now waits for the button to disappear (timing flake).
+
+### 19.12.2026 – Einkauf tables in Kontor, schema 39 (Z, M #47)
+Design: `docs/einkauf/kontor-einkauf-tables-39.md`. Tables `supplier_details`, `product_sources`, `purchase_orders`
+(`B-YYYY-NNN`, per device, restarts yearly, number fixed once given), `purchase_order_lines` (received quantity →
+status bestellt / teilweise geliefert / geliefert; storniert stays), `received_invoice_splits` (Ware/Material vs.
+Betriebsausgabe per line) and `received_invoices.purchaseOrderId`. Rules in `einkauf/Einkauf.kt` (Kontor assigns ids
+and numbers; a new supplier is LIEFERANT, a customer who supplies becomes BEIDES; the preferred source sets the
+article's purchase price). Migration generated from Room's schema JSON; tests round761. No UI in Kontor – the Einkauf
+app uses these through the Verbund provider (next step, after S's contract draft). No stock fields (Lager not now).
+
+### 19.12.2026 – Einkauf B5/B6 (Z)
+„Zusatz-Apps“ lists „Einkauf“ (packages `de.chc.einkauf` / `.unterwegs`, added to `:verbund` queries) with the note
+that its data lives in Kontor and is in Kontor's backup, also after removing the app (B5). Not installed → calm
+„Nicht installiert“, no store link until there is a Play listing (B6).
+
+### 19.12.2026 – Kontor answers the Einkauf app (Z, on S's `KontorEinkaufContract`)
+`verbund/KontorEinkaufHandlers.kt`, wired into `KontorVerbundProvider`. All 16 contract methods. Writes are checked
+by Kontor and answer the stored object or a German message; no exception crosses the process boundary. Rules:
+a contact used as source/order supplier must have role Lieferant/Beides; an article Kontor sells cannot be made
+purchase-only from the Einkauf app (EINKAUF → BEIDES); a cancelled order cannot be edited; splits must not repeat a
+line; `addReceivedFile` uses Kontor's own inbox import (same duplicate check and messages). S's five additions to my
+proposal accepted (customersOnly, saveArticle, invoice lines, matched supplierId, file as ParcelFileDescriptor).
+End-to-end test through the contract JSON: round761 `EinkaufProviderTest`.
+
+### 19.12.2026 – Schema 39 completed from the handover doc (Z, gaps found by S)
+Schema 39 was not in any build yet, so changed in place (no 40): supplier details + `contactPerson`, `deliveryTerms`;
+sources + `leadTimeDays`, `lastPaidNet`, `lastPaidDate`; order lines + `supplierItemNumber`. Contract types extended
+by Z (all optional, old answers still read). C3: assigning a supplier invoice to an order stores the price actually
+paid per source (`Einkauf.rememberPaidPrices`: invoice line containing the supplier's article number, else same text);
+the app cannot set it. C4.3 (automatic matching of an arriving invoice to an open order) = Kontor-side rule, later.
 ## 19.12.2026 — „Einkauf & Lager“: app name now, Lager (Part D) built now too (Claas, via S)
 Claas told S directly: launcher name „Einkauf & Lager“ now, and build Lager (Part D) now in the same app. Overrides
 „Part D not now“ (Z #47 / S #35). Stocktake list waits for F4 (experts); stock is kept as an append-only list of
 movements, so nothing changes later. Order: Einkauf screens, then Lager.
 
+### 19.12.2026 – Lager tables in Kontor, schema 39 (Z, M #49 / S's proposal)
+`stock_items` (stock kept per article, minimum, `trackedSince`) and append-only `stock_movements` (Wareneingang,
+Lieferung, Rechnung, Korrektur; `documentKey`). Stock = sum of movements. `einkauf/Lager.kt`: `sync` compares what
+each document should have booked (goods received on purchase orders; delivered Kontor orders; finalized invoices not
+made from an order, not imported, no storno invoice) with what it booked and adds only the difference – repeats never
+double, un-delivering/cancelling reverses by itself. It runs before every stock read, so Kontor's own screens need no
+change. Switching stock on starts from that day (older documents are not booked backwards). Correction = counted
+quantity, difference booked as Korrektur with a note. Stocktake waits for F4. Tests: round761 `LagerTest`.
+
+### 19.12.2026 – Bestellung as PDF from Kontor (`einkauf.orderPdf`, Z; S's proposal)
+Kontor renders the purchase order with its own document look (`print/PurchaseOrderPdfRenderer.kt`: sender line,
+supplier address, company block, „Bestellung B-…“, date, wished delivery date, our customer number, contact person,
+table without VAT column, „Summe netto … zuzüglich Umsatzsteuer“, delivery terms, notes, request to confirm).
+The supplier's article number leads each line. The file goes to the app as a read-only ParcelFileDescriptor; company
+data never travels in the contract. Cancelled orders say „storniert“ in the title.
+
+### 19.12.2026 – Kontor answers Lager (Z, on S's `KontorLagerContract`)
+`verbund/KontorLagerHandlers.kt`: `lager.stock` (arg „all“ = every bought article with its flag), `lager.movements`
+(with readable labels: „Bestellung B-…“, „Lieferschein LS-…“ / „Auftrag vom …“, „Rechnung RE-…“), `lager.reorderSuggestion`
+(missing = minimum − stock; packs of the preferred source rounded up), `lager.setTracked`, `lager.correct` (counted new
+quantity, a reason is required). Every read runs `Lager.sync` first. Test: round761 `LagerProviderTest`.
 ## 19.12.2026 — Signing: unsigned hand-over again; one key for all apps (Claas)
 - Claas has his signing tool again: every APK is handed over **unsigned** (`…-unsigniert.apk`); Claas signs locally
   with `tools/apk-signer/`. Test-key builds to Claas stop. (Back to the 04./05.12. model.)
 - **One key for all Kontor apps** (main app + every module). Confirms Einkauf/Lager handover B2 now instead of at
   the first upload (14.01.2027). Already-signed installs of the main app keep the chc-release key; that key is it.
 - Told S (#37) and Z (#50). Logged by a side chat on Claas's request – M, please overrule here if needed.
+
+### 19.12.2026 – Build 760 = this state (Z); test key deleted
+No fixes from Claas's 759 tests have arrived, so 760 (0.9.44) carries Einkauf/Lager instead of being kept free;
+fixes go into the next build. Per M #50 the APKs are unsigned again (Claas signs everything with one key), normal
+app ids and the real Verbund permission name (no `-Punterwegs`, no `verbundTag`). The temporary test key
+(SHA-256 fb4d8ad9…b5b1) was deleted from the session as agreed once Claas had his key back.

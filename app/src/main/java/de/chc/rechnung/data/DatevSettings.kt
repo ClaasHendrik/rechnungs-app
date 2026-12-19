@@ -25,12 +25,12 @@ data class DatevSettings(
     val fallbackDebtor: String = "10000",
     /** Contra account for expenses paid privately (Privateinlage). */
     val privateAccount: String = Skr.SKR03.privateDeposit,
-    /** Expense account per [de.chc.rechnung.belege.ExpenseCategory] name – only overrides of the chart's default. */
+    /** Expense account per [de.chc.rechnung.belege.BelegeExportSource.AccountCategory] key – only overrides of the chart's default. */
     val expenseAccounts: Map<String, String> = emptyMap(),
 ) {
     /** Expense account for a category: the user's override or the chart's default. */
-    fun expenseAccount(c: de.chc.rechnung.belege.ExpenseCategory): String =
-        expenseAccounts[c.name]?.takeIf { it.isNotBlank() } ?: if (skr == Skr.SKR04) c.skr04 else c.skr03
+    fun expenseAccount(c: de.chc.rechnung.belege.BelegeExportSource.AccountCategory): String =
+        expenseAccounts[c.key]?.takeIf { it.isNotBlank() } ?: if (skr == Skr.SKR04) c.skr04 else c.skr03
 
     /** A DATEV file is only written once the advisor/client numbers are known – they are mandatory in the file header. */
     val isConfigured: Boolean get() = beraterNr.matches(Regex("""\d{4,7}""")) && mandantNr.matches(Regex("""\d{1,5}"""))

@@ -75,7 +75,14 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             RechnungTheme {
-                CompositionLocalProvider(LocalShortcuts provides shortcuts) {
+                // Belege moved to the separate app (Z, design §8): Kontor's Belege screens turn read-only with a pointer.
+                val belegeMovedAt by de.chc.rechnung.verbund.BelegeMoved.flow(this@MainActivity).collectAsState()
+                val belegeNotice: (@Composable () -> Unit)? = if ((belegeMovedAt ?: 0L) > 0L) { { de.chc.rechnung.verbund.BelegeMoved.Notice() } } else null
+                // Zeiten moved to the separate app (S, Z #39): the same for Kontor's Zeiten screens.
+                val zeitenMovedAt by de.chc.rechnung.verbund.ZeitenMoved.flow(this@MainActivity).collectAsState()
+                val zeitenNotice: (@Composable () -> Unit)? = if ((zeitenMovedAt ?: 0L) > 0L) { { de.chc.rechnung.verbund.ZeitenMoved.Notice() } } else null
+                CompositionLocalProvider(LocalShortcuts provides shortcuts, de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice provides belegeNotice,
+                    de.chc.rechnung.zeiten.ui.LocalZeitenReadOnly provides zeitenNotice) {
                     LegalGate { RechnungAppRoot() }
                     CrashReportDialog()
                 }
@@ -122,42 +129,82 @@ internal fun RechnungAppRoot() {
     // 727 (review M4): an incoming file is shown first and only saved after "Speichern" – no app on the device can plant
     // a supplier invoice in the books unnoticed. Only content:// links (no file://), at most 20 MB (review L6).
     var pendingIncoming by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<IncomingFiles.Pending?>(null) }
+    var eingangDatei by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<de.chc.rechnung.eingang.Eingang.Datei?>(null) }
     val incomingScope = androidx.compose.runtime.rememberCoroutineScope()
+    // A sibling app (Zeiten) asked to open one record (S, verbund/OpenRecordActivity; checked there).
+    val openRecord by de.chc.rechnung.verbund.OpenRecordActivity.pending.collectAsState()
+    LaunchedEffect(openRecord) {
+        val (kind, id) = openRecord ?: return@LaunchedEffect
+        de.chc.rechnung.verbund.OpenRecordActivity.pending.value = null
+        navController.navigate(when (kind) {
+            de.chc.verbund.KontorZeitenContract.KIND_OFFER -> Screen.OfferEditor.withId(id)
+            de.chc.verbund.KontorZeitenContract.KIND_ORDER -> Screen.OrderEditor.withId(id)
+            else -> Screen.InvoiceEditor.withId(id)
+        })
+    }
     LaunchedEffect(incoming) {
         val uri = incoming ?: return@LaunchedEffect
         IncomingFiles.uri.value = null
-        if (uri.scheme != android.content.ContentResolver.SCHEME_CONTENT) {
-            android.widget.Toast.makeText(ctx, "Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.", android.widget.Toast.LENGTH_LONG).show()
-            return@LaunchedEffect
-        }
-        val (bytes, name) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val size = runCatching {
-                ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)
-                    ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
-            }.getOrNull()
-            val b = if (size != null && size > IncomingFiles.MAX_BYTES) null
-                else runCatching { ctx.contentResolver.openInputStream(uri)?.use { IncomingFiles.readCapped(it) } }.getOrNull()
-            val n = runCatching {
-                ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
-                    ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-            }.getOrNull().orEmpty()
-            b to n
-        }
-        if (bytes == null) {
-            android.widget.Toast.makeText(ctx, "Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).", android.widget.Toast.LENGTH_LONG).show()
-            return@LaunchedEffect
-        }
-        val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { de.chc.rechnung.einvoice.EInvoiceReader.read(bytes) }
-        }
-        parsed.fold(
-            onSuccess = { pendingIncoming = IncomingFiles.Pending(bytes, name, it) },
-            onFailure = { e ->
-                val msg = (e as? de.chc.rechnung.einvoice.EInvoiceReader.NotAnEInvoice)?.message ?: "Die Datei konnte nicht gelesen werden."
-                android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
+        // Z 749: resetting the flow above restarts this effect; the read runs in the root scope so it is not cancelled midway.
+        incomingScope.launch {
+            if (uri.scheme != android.content.ContentResolver.SCHEME_CONTENT) {
+                android.widget.Toast.makeText(ctx, "Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.", android.widget.Toast.LENGTH_LONG).show()
+                return@launch
             }
-        )
+            val (bytes, name) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val size = runCatching {
+                    ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)
+                        ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+                }.getOrNull()
+                val b = if (size != null && size > IncomingFiles.MAX_BYTES) null
+                    else runCatching { ctx.contentResolver.openInputStream(uri)?.use { IncomingFiles.readCapped(it) } }.getOrNull()
+                val n = runCatching {
+                    ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                }.getOrNull().orEmpty()
+                b to n
+            }
+            if (bytes == null) {
+                android.widget.Toast.makeText(ctx, "Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).", android.widget.Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            // ---- Z 749 (M #12): any shared file – Kontor guesses what it is, the user picks where it goes.
+            val art = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                de.chc.rechnung.eingang.Eingang.erkenne(bytes, name,
+                    isEInvoice = { b -> runCatching { de.chc.rechnung.einvoice.EInvoiceReader.read(b) }.isSuccess },
+                    isCamt = { b -> de.chc.rechnung.belege.BelegeEntry.isCamt(b) })
+            }
+            eingangDatei = de.chc.rechnung.eingang.Eingang.Datei(uri, name, bytes, art)
+        }
     }
+    eingangDatei?.let { d ->
+        de.chc.rechnung.eingang.ui.EingangAuswahl(d, belege = de.chc.rechnung.Modules.belege, onDismiss = { eingangDatei = null }) { ziel ->
+            eingangDatei = null
+            val E = de.chc.rechnung.eingang.Eingang
+            when (ziel) {
+                de.chc.rechnung.eingang.Eingang.Ziel.E_RECHNUNG -> incomingScope.launch {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { de.chc.rechnung.einvoice.EInvoiceReader.read(d.bytes) } }.fold(
+                        onSuccess = { pendingIncoming = IncomingFiles.Pending(d.bytes, d.name, it) },
+                        onFailure = { e ->
+                            val msg = (e as? de.chc.rechnung.einvoice.EInvoiceReader.NotAnEInvoice)?.message ?: "Die Datei konnte nicht gelesen werden."
+                            android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
+                        })
+                }
+                else -> {
+                    E.uebergeben(de.chc.rechnung.eingang.Eingang.Uebergabe(ziel, d.uri, d.name, d.bytes))
+                    navController.navigate(when (ziel) {
+                        de.chc.rechnung.eingang.Eingang.Ziel.KUNDEN -> Screen.UmstiegImport.of("KUNDEN")
+                        de.chc.rechnung.eingang.Eingang.Ziel.ARTIKEL -> Screen.UmstiegImport.of("ARTIKEL")
+                        de.chc.rechnung.eingang.Eingang.Ziel.ALTE_RECHNUNGEN_TABELLE -> Screen.UmstiegImport.of("RECHNUNGEN")
+                        de.chc.rechnung.eingang.Eingang.Ziel.KONTOAUSZUG -> Screen.EingangKontoauszug.route
+                        de.chc.rechnung.eingang.Eingang.Ziel.BELEG -> Screen.Expense.withId(0L)
+                        else -> Screen.ImportInvoice.withCustomer(0L)
+                    })
+                }
+            }
+        }
+    }
+    // ---- end Z 749
     pendingIncoming?.let { p ->
         val inv = p.invoice
         de.chc.rechnung.ui.components.AlertDialog(
@@ -258,7 +305,8 @@ internal fun RechnungAppRoot() {
                     onOpenBackup = { inTab(B, Screen.Backup.route) },
                     onSetUpBackup = { inTab(B, Screen.BackupWizard.route) },
                     onOpenCustomer = { id -> inTab(Screen.Customers, Screen.CustomerEditor.withId(id)) },
-                    onNewExpense = { inTab(G, Screen.Belege.route, Screen.Expense.withId(0L)) },
+                    // After the move (Z, design §8) new receipts are entered in the Belege app.
+                    onNewExpense = { if (!de.chc.rechnung.verbund.BelegeMoved.openBelegeApp(navController.context)) inTab(G, Screen.Belege.route, Screen.Expense.withId(0L)) },
                     onOpenBelege = { inTab(G, Screen.Belege.route) },
                     onNewTimeEntry = { inTab(V, Screen.Zeiten.route, Screen.ZeitenEntry.withId(0L)) },
                     onOpenZeiten = { inTab(V, Screen.Zeiten.route) },
@@ -305,7 +353,7 @@ internal fun RechnungAppRoot() {
                             de.chc.rechnung.ui.screens.AreaEntry("Branchenpaket", "Texte, Warengruppen, typische Artikel und Einstellungen für Ihre Branche", Icons.Filled.Category) { go(Screen.Pakete.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Nummernformate", "Aufbau der Rechnungs-, Angebots- und Lieferscheinnummern", Icons.Filled.Tag) { go(Screen.NumberFormats.route) },
                             de.chc.rechnung.ui.screens.AreaEntry("Darstellung", "Startseite, hell oder dunkel, Schrift", Icons.Filled.Palette) { go(Screen.SettingsDisplay.route) },
-                            de.chc.rechnung.ui.screens.AreaEntry("Zusatzbereiche", "Bereiche wie Belege & Ausgaben ein- oder ausschalten", Icons.Filled.Extension) { go(Screen.Zusatzbereiche.route) }
+                            de.chc.rechnung.ui.screens.AreaEntry("Zusatzbereiche", "Bereiche ein- oder ausschalten, Zusatz-Apps wie Belege & Ausgaben", Icons.Filled.Extension) { go(Screen.Zusatzbereiche.route) }
                         )),
                         de.chc.rechnung.ui.screens.AreaSection("Was ich verkaufe", listOf(
                             de.chc.rechnung.ui.screens.AreaEntry("Artikel & Leistungen", "Was Sie verkaufen, mit Preisen und Einheiten", Icons.Filled.Inventory2) { go(Screen.Products.route) },
@@ -396,6 +444,9 @@ internal fun RechnungAppRoot() {
             }
             // 736: module "Zeiten & Projekte".
             composable(Screen.Zeiten.route) {
+                // After the move: Kontor's copy is refreshed from the Zeiten app when the area opens (Room flows update the screens).
+                val zApp = androidx.compose.ui.platform.LocalContext.current.applicationContext as RechnungApp
+                androidx.compose.runtime.LaunchedEffect(Unit) { de.chc.rechnung.verbund.ZeitenMirror.refresh(zApp) }
                 de.chc.rechnung.zeiten.ui.ZeitenScreen(
                     onBack = { navController.popBackStack() },
                     onOpenProject = { id -> navController.navigate(Screen.ZeitenProject.withId(id)) },
@@ -450,25 +501,31 @@ internal fun RechnungAppRoot() {
             } }
             // 0.9.6: module "Belege & Ausgaben".
             composable(Screen.Belege.route) {
-                de.chc.rechnung.belege.ui.BelegeScreen(
+                de.chc.rechnung.belege.BelegeEntry.Overview(
                     onBack = { navController.popBackStack() },
                     onOpenExpense = { id -> navController.navigate(Screen.Expense.withId(id)) },
                     onOpenStatement = { id -> navController.navigate(Screen.Statement.withId(id)) }
                 )
             }
+            // Z 749: a bank statement shared to Kontor („Teilen“) – S's import and review page.
+            composable(Screen.EingangKontoauszug.route) {
+                val u = androidx.compose.runtime.remember { de.chc.rechnung.eingang.Eingang.abholen(de.chc.rechnung.eingang.Eingang.Ziel.KONTOAUSZUG) }
+                if (u == null) LaunchedEffect(Unit) { navController.popBackStack() }
+                else de.chc.rechnung.belege.BelegeEntry.StatementImport(u.uri, onClose = { navController.popBackStack() })
+            }
             composable(Screen.BelegeStatements.route) {
-                de.chc.rechnung.belege.ui.BelegeScreen(
+                de.chc.rechnung.belege.BelegeEntry.Overview(
                     onBack = { navController.popBackStack() },
                     onOpenExpense = { id -> navController.navigate(Screen.Expense.withId(id)) },
                     onOpenStatement = { id -> navController.navigate(Screen.Statement.withId(id)) },
-                    initialTab = 1
+                    statementsTab = true
                 )
             }
             composable(Screen.Expense.route) { PersistentEditor("expense", it.arguments?.getString("id")?.toLongOrNull() ?: 0L, { navController.popBackStack() }) {
-                de.chc.rechnung.belege.ui.ExpenseEditorScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
+                de.chc.rechnung.belege.BelegeEntry.ExpenseEditor(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
             } }
             composable(Screen.Statement.route) { de.chc.rechnung.ui.components.DraftScope {
-                de.chc.rechnung.belege.ui.StatementEditorScreen(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
+                de.chc.rechnung.belege.BelegeEntry.StatementEditor(id = it.arguments?.getString("id")?.toLongOrNull() ?: 0L, onDone = { navController.popBackStack() })
             } }
 
             composable(Screen.Invoices.route) {
@@ -894,7 +951,7 @@ private suspend fun editableNow(app: RechnungApp, type: String, id: Long): Boole
     "order" -> app.database.orderDao().getById(id)?.isFixed == false
     "customer" -> app.database.customerDao().getById(id) != null
     "product" -> app.database.productDao().getById(kotlin.math.abs(id)) != null // < 0: copy of that product
-    "expense" -> app.database.expenseDao().getById(id) != null
+    "expense" -> de.chc.rechnung.belege.BelegeEntry.receiptExists(app, id)
     // Module „Zeiten & Projekte“: a billed time entry is locked, so its unfinished changes are dropped.
     "project" -> app.database.projectDao().getById(id) != null
     "timeentry" -> app.database.timeEntryDao().getById(id)?.let { !it.isBilled } == true

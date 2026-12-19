@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -265,22 +266,20 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
     }
 
     deleting?.let { option ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text("\"${option.label}\" löschen?") },
-            text = {
-                Text("Verschwindet aus der Auswahl, und die zugehörigen Einträge der Preisliste werden entfernt. Bereits geschriebene Rechnungen bleiben unverändert.")
+        de.chc.rechnung.ui.components.LoudConfirmDialog( // Sweep 747 (module session, M #11 yes): deleting cannot be undone
+            title = "\"${option.label}\" löschen?",
+            confirmLabel = "Eintrag löschen",
+            onConfirm = {
+                scope.launch {
+                    app.database.attributeOptionDao().delete(option)
+                    PriceMatrix.syncAll(app.database)
+                    deleting = null
+                }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    scope.launch {
-                        app.database.attributeOptionDao().delete(option)
-                        PriceMatrix.syncAll(app.database)
-                        deleting = null
-                    }
-                }) { Text("Löschen") }
-            },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Abbrechen") } }
-        )
+            onDismiss = { deleting = null }
+        ) {
+            Text("Verschwindet aus der Auswahl, und die zugehörigen Einträge der Preisliste werden entfernt. Bereits geschriebene Rechnungen bleiben unverändert.")
+            de.chc.rechnung.ui.components.CannotBeUndone()
+        }
     }
 }

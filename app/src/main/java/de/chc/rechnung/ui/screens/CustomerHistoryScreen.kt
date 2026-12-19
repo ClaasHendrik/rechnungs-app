@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -128,7 +129,7 @@ private fun CustomerHistorySummaryCard(s: CustomerBilling.Summary) {
 private fun SummaryLine(label: String, amount: BigDecimal, color: Color = Color.Unspecified) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, style = MaterialTheme.typography.bodyMedium)
-        Text(historyEur.format(amount), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = color)
+        Text(historyEur.format(amount), style = de.chc.rechnung.ui.theme.figures(MaterialTheme.typography.bodyMedium), fontWeight = FontWeight.Bold, color = color)
     }
 }
 
@@ -139,8 +140,8 @@ private fun HistoryInvoiceCard(entry: CustomerBilling.InvoiceEntry, onClick: () 
     de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(inv.invoiceNumber ?: "Entwurf", fontWeight = FontWeight.Bold)
-                Text(historyEur.format(entry.totals.grossTotal), fontWeight = FontWeight.Bold)
+                Text(inv.invoiceNumber ?: "Zum Prüfen", fontWeight = FontWeight.Bold) // Sweep 747 (module session, M #11 yes): same word as the invoice list
+                Text(historyEur.format(entry.totals.grossTotal), style = de.chc.rechnung.ui.theme.figures(androidx.compose.material3.LocalTextStyle.current), fontWeight = FontWeight.Bold)
             }
             Text(
                 "Rechnungsdatum ${inv.invoiceDate.format(historyDate)}" + if (inv.isImported) " · importiert" else "",

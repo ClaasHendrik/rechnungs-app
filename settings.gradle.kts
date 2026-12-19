@@ -15,3 +15,9 @@ dependencyResolutionManagement {
 
 rootProject.name = "RechnungsApp"
 include(":app")
+include(":verbund")
+include(":scanner")
+include(":belege")
+include(":zeiten")
+include(":ui-kit")
+include(":einkauf")

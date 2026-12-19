@@ -76,6 +76,8 @@ sealed class Screen(val route: String) {
     data object Datev : Screen("settings/datev")
     data object Belege : Screen("belege")
     data object BelegeStatements : Screen("belege/statements")
+    /** 749 (Z): a statement received through „Teilen“. */
+    data object EingangKontoauszug : Screen("eingang/kontoauszug")
     data object Expense : Screen("belege/expense/{id}") {
         fun withId(id: Long) = "belege/expense/$id"
     }

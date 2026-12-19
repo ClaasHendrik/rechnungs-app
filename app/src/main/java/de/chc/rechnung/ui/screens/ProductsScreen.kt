@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -171,7 +172,7 @@ fun ProductsScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
                         if (!kleinunternehmer) {
-                            Text("Preise als", style = MaterialTheme.typography.labelMedium)
+                            de.chc.rechnung.ui.components.SmallLabel("Preise als")
                             de.chc.rechnung.ui.components.ChoiceRow(listOf(ProductPriceEntryMode.GROSS, ProductPriceEntryMode.NET), priceMode, { if (it == ProductPriceEntryMode.GROSS) "Brutto (Endpreis)" else "Netto" }, { priceMode = it })
                         }
                     }
@@ -492,6 +493,9 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     var taxRate by retain(id = "ProductsScreen.ProductEditorScreen.taxRate") { mutableStateOf(TaxRateType.STANDARD) }
     var attributeValues by retain(id = "ProductsScreen.ProductEditorScreen.attributeValues") { mutableStateOf<Map<Long, AttributeValue>>(emptyMap()) }
     var catalogGroup by retain(id = "ProductsScreen.ProductEditorScreen.catalogGroup") { mutableStateOf("") }
+    // Einkauf A2/A3 (schema 38): what the article is for, and an optional net purchase price.
+    var productUse by retain(id = "ProductsScreen.ProductEditorScreen.productUse") { mutableStateOf(de.chc.rechnung.data.ProductUse.VERKAUF) }
+    var purchasePriceText by retain(id = "ProductsScreen.ProductEditorScreen.purchasePriceText") { mutableStateOf("") }
     // productId < 0 means "new product, prefilled as a duplicate of -productId" (F3) — nothing
     // is saved under that source id; Speichern always inserts a fresh row (see saveProduct below).
     var isDuplicate by retain(id = "ProductsScreen.ProductEditorScreen.isDuplicate") { mutableStateOf(false) }
@@ -521,7 +525,9 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                     name = name, description = description, unit = unit, unitId = unitId,
                     defaultUnitPriceNet = price, defaultTaxRate = taxRate,
                     attributeValuesJson = AttributeJson.encode(attributeValues),
-                    catalogGroup = catalogGroup.trim()
+                    catalogGroup = catalogGroup.trim(),
+                    productUse = productUse,
+                    purchasePriceNet = if (productUse.isBought) purchasePriceText.trim().takeIf { it.isNotEmpty() }?.let { de.chc.rechnung.domain.Amounts.parseOrZero(it) } else null
                 )
             )
             discardUnfinished()
@@ -541,6 +547,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 taxRate = p.defaultTaxRate
                 attributeValues = AttributeJson.decode(p.attributeValuesJson)
                 catalogGroup = p.catalogGroup
+                productUse = p.productUse
+                purchasePriceText = p.purchasePriceNet?.let { String.format(Locale.GERMANY, "%.2f", it) } ?: ""
                 unitId = p.unitId
                 app.database.unitDao().getById(p.unitId)?.let { unitTypeFilter = it.type }
             }
@@ -552,6 +560,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 unitId = source.unitId
                 app.database.unitDao().getById(source.unitId)?.let { unit = it.label; unitTypeFilter = it.type }
                 catalogGroup = source.catalogGroup
+                productUse = source.productUse
+                purchasePriceText = source.purchasePriceNet?.let { String.format(Locale.GERMANY, "%.2f", it) } ?: ""
                 isDuplicate = true; duplicateSourceName = source.name
             }
             else -> // New product: default to whatever unit is already selected (first load: the seeded "Stück").
@@ -615,7 +625,23 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 }
             })
 
-            Text("Preis eingeben als", style = MaterialTheme.typography.labelMedium)
+            de.chc.rechnung.ui.components.SmallLabel("Dieser Artikel ist für")
+            de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.ProductUse.values().toList(), productUse,
+                { if (it == de.chc.rechnung.data.ProductUse.BEIDES) "beides" else it.label }, { productUse = it })
+            if (productUse == de.chc.rechnung.data.ProductUse.EINKAUF) Text(
+                "Nur Einkauf: erscheint nicht in der Artikelauswahl von Rechnungen, Angeboten und Aufträgen.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            if (productUse.isBought) OutlinedTextField(
+                value = purchasePriceText,
+                onValueChange = { purchasePriceText = it },
+                label = { Text("Einkaufspreis netto (€, optional)") },
+                supportingText = { Text("Pro $unit, ohne Umsatzsteuer") },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            de.chc.rechnung.ui.components.SmallLabel("Preis eingeben als")
             de.chc.rechnung.ui.components.ChoiceRow(listOf(ProductPriceEntryMode.NET, ProductPriceEntryMode.GROSS), priceEntryMode, { if (it == ProductPriceEntryMode.NET) "Netto" else "Brutto" }, { m ->
                 if (m == ProductPriceEntryMode.GROSS) {
                     val netVal = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)

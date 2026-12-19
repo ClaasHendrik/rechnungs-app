@@ -87,13 +87,13 @@ class Round723Test {
         firewoodSetup(kleinunternehmer = false)
         assertTrue("domain says no question", runBlocking { FirewoodVat.needsConfirmation(app) })
         compose.setContent { de.chc.rechnung.ui.theme.RechnungTheme { de.chc.rechnung.ui.screens.ProductsScreen(onOpenProduct = {}, onOpenCategories = {}) } }
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Steuersatz für Brennholz prüfen").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodesWithText("Steuersatz für Brennholz prüfen").fetchSemanticsNodes().isNotEmpty() }
         captureScreenRoboImage("$dir/1_vat_question.png")
         compose.onNodeWithText("Auf 19 % ändern").performClick(); compose.waitForIdle()
         captureScreenRoboImage("$dir/2_vat_switch_dialog.png")
         compose.onNodeWithText("Abbrechen").performClick(); compose.waitForIdle()
         compose.onNodeWithText("7 % bestätigen").performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Steuersatz für Brennholz prüfen").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodesWithText("Steuersatz für Brennholz prüfen").fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText("Alle Preise ändern").performScrollTo().performClick(); compose.waitForIdle()
         compose.onNode(hasSetTextAction() and hasText("Änderung in % (z. B. 5 oder -3)")).performTextInput("5")
         compose.waitForIdle()
@@ -106,7 +106,7 @@ class Round723Test {
     @Test fun editorShot() {
         compose.setContent { de.chc.rechnung.ui.theme.RechnungTheme { de.chc.rechnung.ui.screens.ProductEditorScreen(productId = 0L, onDone = {}) } }
         compose.waitForIdle()
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Warengruppe (optional)").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodesWithText("Warengruppe (optional)").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Warengruppe (optional)").performScrollTo()
         captureScreenRoboImage("$dir/5_editor_group.png")
     }

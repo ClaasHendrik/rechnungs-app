@@ -1,6 +1,7 @@
 package de.chc.rechnung.ui.screens
 
 import androidx.compose.foundation.layout.offset
+import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.halfWidth
 import de.chc.rechnung.ui.components.retain
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -190,7 +192,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val templates by app.database.invoiceTemplateDao().observeAll().collectAsState(initial = emptyList())
-    val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    val allProducts by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    // Einkauf A2: purchase-only articles never appear in the item picker.
+    val products = remember(allProducts) { allProducts.filter { it.productUse.isSold } }
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
     val optionsByCategory by androidx.compose.runtime.remember(app.database) { app.database.attributeOptionDao().observeAll().map { list -> list.groupBy { it.categoryId } } }
         .collectAsState(initial = emptyMap())
@@ -751,7 +755,8 @@ internal fun CustomerPicker(
     val drafts = customers.count { it.isDraft && it.id != selectedId }
     SelectField(
         label = "Kunde",
-        options = customers.filter { !it.isDraft || it.id == selectedId },
+        // 761 (Einkauf A1): supplier-only contacts are not offered as customers (an already chosen one stays visible).
+        options = customers.filter { (!it.isDraft && it.contactRole.isCustomer) || it.id == selectedId },
         selected = customers.find { it.id == selectedId },
         optionLabel = { it.name },
         optionDescription = { c -> listOfNotNull(c.customerNumber?.let { "Nr. $it" }, "${c.postalCode} ${c.city}".trim().ifBlank { null }).joinToString(" · ") },
@@ -850,7 +855,7 @@ private fun PaymentPlanSection(
                     modifier = Modifier.weight(1f)
                 )
             }
-            Text("Zahlungsart", style = MaterialTheme.typography.labelMedium)
+            de.chc.rechnung.ui.components.SmallLabel("Zahlungsart")
             de.chc.rechnung.ui.components.ChoiceRow(PaymentType.values().toList(), paymentType, { it.label }, onPaymentType, enabled = enabled)
             if (installmentCount > 1 && paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) {
                 Text("Abstand der Raten", style = MaterialTheme.typography.labelMedium)
@@ -874,28 +879,6 @@ private fun PaymentPlanSection(
     }
 }
 
-@Composable
-internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, modifier: Modifier = Modifier.halfWidth(), onChange: (LocalDate) -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    OutlinedTextField(
-        value = date.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")),
-        onValueChange = {},
-        readOnly = true,
-        enabled = enabled,
-        label = { Text(label) },
-        modifier = modifier,
-        trailingIcon = {
-            IconButton(onClick = {
-                if (!enabled) return@IconButton
-                android.app.DatePickerDialog(
-                    context,
-                    { _, y, m, d -> onChange(LocalDate.of(y, m + 1, d)) },
-                    date.year, date.monthValue - 1, date.dayOfMonth
-                ).show()
-            }, enabled = enabled) { Icon(Icons.Filled.DateRange, contentDescription = "Datum wählen") }
-        }
-    )
-}
 
 private const val SERVICE_TIP_KEY = "tip_service_line_seen"
 
@@ -1201,6 +1184,7 @@ private fun IntroTextField(value: String?, defaultText: String, editable: Boolea
 }
 
 /** 732: invoice kind (Rechnung / Abschlagsrechnung / Schlussrechnung) and the job it belongs to. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun AdvanceSection(
     customerId: Long?, ownId: Long, editable: Boolean, kind: de.chc.rechnung.data.InvoiceKind, groupId: Long?, label: String, partialNo: Int?,
@@ -1212,12 +1196,19 @@ private fun AdvanceSection(
     val scope = rememberCoroutineScope()
     var jobs by remember { mutableStateOf<List<de.chc.rechnung.domain.AdvanceInvoices.Job>>(emptyList()) }
     var showOffer by remember { mutableStateOf(false) }
+    var projectNames by remember { mutableStateOf<List<String>>(emptyList()) }
     LaunchedEffect(customerId, kind) {
         jobs = customerId?.let { de.chc.rechnung.domain.AdvanceInvoices.jobsFor(app.database, it) }.orEmpty()
+        // 758: open Zeiten projects of the customer, offered as the Vorhaben of a new Abschlagsrechnung.
+        projectNames = if (kind == de.chc.rechnung.data.InvoiceKind.PARTIAL && customerId != null)
+            de.chc.rechnung.zeiten.ZeitenSource.openProjectNames(app, customerId) else emptyList()
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Art der Rechnung", style = MaterialTheme.typography.labelLarge)
-        de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.InvoiceKind.entries, kind, { it.label }, onKind, enabled = editable, maxPerRow = 3)
+        // 759 (M #41): three in a row cut „Abschlagsrechnung“ on a phone – two per row there, the third wraps.
+        androidx.compose.foundation.layout.BoxWithConstraints {
+            de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.InvoiceKind.entries, kind, { it.label }, onKind, enabled = editable, maxPerRow = if (maxWidth < 480.dp) 2 else 3)
+        }
         if (!editable) {
             if (kind != de.chc.rechnung.data.InvoiceKind.NORMAL && label.isNotBlank()) Text("Vorhaben: $label")
             return@Column
@@ -1241,6 +1232,16 @@ private fun AdvanceSection(
                     value = label, onValueChange = onLabel, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     label = { Text("Vorhaben (z. B. „Badsanierung Lindenweg 8“)") }
                 )
+                // 758 (Claas 18.12.): the customer's open projects as one-tap suggestions; the text stays editable.
+                // Names already used by an open Vorhaben are left out (that one is picked above instead).
+                val used = open.map { it.label.trim() }.toSet()
+                val offered = projectNames.filter { it !in used && it != label.trim() }.take(3)
+                if (current == null && offered.isNotEmpty()) {
+                    Text("Aus Ihren Projekten:", style = MaterialTheme.typography.bodySmall)
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        offered.forEach { n -> OutlinedButton(onClick = { onLabel(n) }) { Text(n, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
+                    }
+                }
                 Text(
                     "Wird beim Abschließen die ${partialNo ?: current?.nextNo ?: 1}. Abschlagsrechnung zu diesem Vorhaben. " +
                         "Betrag frei eintragen oder aus einem Angebot berechnen.",

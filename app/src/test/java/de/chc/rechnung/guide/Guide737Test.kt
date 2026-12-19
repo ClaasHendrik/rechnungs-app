@@ -87,7 +87,7 @@ abstract class Guide737Base : GuideHarness() {
         waitForText("Entwurf erstellen")
         tap(text("Entwurf erstellen"))
         // The dialog closes only once the draft exists ("Rechnung" alone is also in the dialog title).
-        compose.waitUntil(30_000) { compose.onAllNodes(hasText("Entwurf erstellen")).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodes(hasText("Entwurf erstellen")).fetchSemanticsNodes().isEmpty() }
         compose.waitForIdle()
         restartApp()
         openOptions()

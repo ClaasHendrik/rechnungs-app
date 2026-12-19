@@ -71,9 +71,7 @@ class R081ArtikelTest : GuideHarness() {
         startApp()
         goTo("Artikel & Leistungen")
         waitFor(hasContentDescription("Neuen Artikel anlegen"))
-        compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0]
-            .performScrollToNode(hasText("Lieferung bis 25 km"))
-        compose.waitForIdle()
+        scrollToNode(hasText("Lieferung bis 25 km"))
         shot("R81_01_artikel_leistungen", 1, text("Leistungen & Zusatzkosten (z. B. Lieferung, Anfahrt)"))
         goTo("Rechnungen")
         waitFor(hasContentDescription("Neue Rechnung")); tap(desc("Neue Rechnung"))

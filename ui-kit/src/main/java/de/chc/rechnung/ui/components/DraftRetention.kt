@@ -1,0 +1,400 @@
+package de.chc.rechnung.ui.components
+
+import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.currentCompositeKeyHash
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.File
+import java.io.InputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
+import java.io.ObjectStreamClass
+import java.io.Serializable
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/**
+ * Unsaved input survives leaving an editor (build 721, Claas decision D-1, 07.12.2026) and, since 744, also closing the
+ * editor with the back arrow and Android ending the app (interface rule 3, Claas 17.12.2026).
+ *
+ * In memory: [DraftScope] puts a [DraftStore] ViewModel around a full-screen editor route; [retain] replaces `remember`
+ * for the editor's top-level form state and returns the same state object when the editor is shown again.
+ *
+ * On disk (744): a scope opened with `persistAs` writes the editor's named state ([retain] with `id`) to one file per
+ * form type ([Unfinished]) – one unfinished input per type, the newest wins. It is written only once something differs
+ * from what the editor loaded ([DraftBaseline]), every 2 s while open, when the app goes to the background and when
+ * the editor closes. Saving/finishing/deleting calls [rememberDraftDiscard] and the file goes away. When the same form
+ * (same type, same record; 0 = a new one) is opened again, [UnfinishedPrompt] offers „Weiter bearbeiten“ or
+ * „Neu beginnen“ / „Änderungen verwerfen“ (loud red, rule 7). Not part of the backup: it is a scratch pad.
+ *
+ * Outside a [DraftScope] (e.g. an editor inside the tablet two-pane layout without a scope) [retain] is a plain `remember`.
+ */
+class DraftStore : ViewModel() {
+    val values = HashMap<String, Any?>()
+    /** store key -> stable id, for values that may be written to disk. */
+    val named = HashMap<String, String>()
+    /** Values read from a slot the user chose to continue; consumed by [retain] on first use. */
+    internal var restored: Map<String, Any?> = emptyMap()
+    internal var decided = false
+    internal var fromSlot = false
+    internal var baseline: ByteArray? = null
+    internal var lastWritten: ByteArray? = null
+    /** Saved (or deleted) since the editor was opened: start clean next time (two-pane stores live longer). */
+    internal var savedSinceOpen = false
+    internal var type: String? = null
+    internal var recordId: Long = 0L
+
+    /** Snapshot of all named values as bytes (stable order), or null if a value can't be stored. */
+    fun snapshot(): ByteArray? {
+        val map = java.util.TreeMap<String, Array<Any?>>()
+        for ((key, id) in named) {
+            if (Unfinished.isTransient(id)) continue
+            val v = values[key]
+            map[key] = Unfinished.pack(v) ?: if (Unfinished.isFormState(v)) return null else continue
+        }
+        return runCatching {
+            ByteArrayOutputStream().also { bos -> ObjectOutputStream(bos).use { it.writeObject(map) } }.toByteArray()
+        }.getOrNull()
+    }
+
+    /** Writes the slot if the input differs from what was loaded; clears it again if the user undid every change. */
+    fun persistIfChanged(context: Context) {
+        val t = type ?: return
+        if (baseline == null && !fromSlot) return // editor not loaded yet
+        val now = snapshot() ?: return
+        if (!fromSlot && now.contentEquals(baseline)) {
+            if (lastWritten != null) { Unfinished.clear(context, t, recordId); lastWritten = null }
+            return
+        }
+        if (now.contentEquals(lastWritten)) return
+        Unfinished.write(context, Unfinished.Slot(t, recordId, System.currentTimeMillis(), now))
+        lastWritten = now
+    }
+
+    /** Ids of form state that can't be written to disk (should be empty; checked by tests). */
+    fun unstorable(): List<String> = named.filter { (key, id) ->
+        !Unfinished.isTransient(id) && Unfinished.isFormState(values[key]) && Unfinished.pack(values[key]) == null
+    }.values.sorted()
+
+    /** After saving/deleting: the slot goes, what is on screen now is the new "unchanged" state. */
+    fun discard(context: Context) {
+        type?.let { Unfinished.clear(context, it, recordId) }
+        lastWritten = null
+        fromSlot = false
+        baseline = snapshot()
+        savedSinceOpen = true
+    }
+
+    fun resetMemory() {
+        values.clear(); named.clear(); restored = emptyMap()
+        decided = false; fromSlot = false; baseline = null; lastWritten = null; savedSinceOpen = false
+    }
+}
+
+val LocalDraftStore = staticCompositionLocalOf<DraftStore?> { null }
+
+/**
+ * @param persistAs form type for the on-disk slot (see [Unfinished.TYPES]); null = memory only (as before 744).
+ * @param recordId the record being edited, 0 = a new one.
+ * @param stillEditable checked before offering saved changes of an existing record (e.g. the invoice is still
+ *   without a number); if false the slot is dropped, so changes never land on a finished document.
+ */
+@Composable
+fun DraftScope(
+    persistAs: String? = null,
+    recordId: Long = 0L,
+    onBack: () -> Unit = {},
+    /** Own store per opened entry where several editors share one navigation entry (tablet two-pane). */
+    storeKey: String? = null,
+    stillEditable: suspend (Long) -> Boolean = { true },
+    content: @Composable () -> Unit
+) {
+    val store: DraftStore = viewModel(key = storeKey)
+    val context = LocalContext.current.applicationContext
+    if (persistAs != null) {
+        var decided by remember { mutableStateOf(store.decided) }
+        var slot by remember { mutableStateOf<Unfinished.Slot?>(null) }
+        if (!decided) {
+            LaunchedEffect(Unit) {
+                val s = Unfinished.read(context, persistAs)
+                if (s != null && s.recordId == recordId && (recordId == 0L || stillEditable(recordId))) slot = s
+                else {
+                    if (s != null && s.recordId == recordId) Unfinished.clear(context, persistAs, recordId)
+                    store.decided = true; decided = true
+                }
+            }
+            val s = slot ?: return
+            UnfinishedPrompt(
+                slot = s,
+                onBack = onBack,
+                onContinue = {
+                    val values = Unfinished.unpackAll(s.payload)
+                    if (values != null) { store.restored = values; store.fromSlot = true; store.lastWritten = s.payload }
+                    else Unfinished.clear(context, persistAs, recordId)
+                    store.decided = true; decided = true
+                },
+                onDiscard = { Unfinished.clear(context, persistAs, recordId); store.decided = true; decided = true }
+            )
+            return
+        }
+        store.type = persistAs
+        store.recordId = recordId
+        LaunchedEffect(store) { while (true) { delay(2000); store.persistIfChanged(context) } }
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        DisposableEffect(lifecycle, store) {
+            val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP) store.persistIfChanged(context) }
+            lifecycle.addObserver(observer)
+            onDispose {
+                lifecycle.removeObserver(observer)
+                store.persistIfChanged(context)
+                // A new record that was saved must not come back as "new" (its id is in the state) – start clean.
+                if (store.savedSinceOpen && store.recordId == 0L) store.resetMemory()
+            }
+        }
+    }
+    CompositionLocalProvider(LocalDraftStore provides store) { content() }
+}
+
+/**
+ * Tells the scope that the editor has finished loading: what is on screen now counts as "nothing changed yet".
+ * Call once with the editor's loaded flag (or `true` for editors that load nothing).
+ */
+@Composable
+fun DraftBaseline(ready: Boolean) {
+    val store = LocalDraftStore.current ?: return
+    LaunchedEffect(ready) { if (ready && store.baseline == null && !store.fromSlot) store.baseline = store.snapshot() }
+}
+
+/** Returns a function to call after saving, finishing or deleting: the unfinished input is no longer needed. */
+@Composable
+fun rememberDraftDiscard(): () -> Unit {
+    val store = LocalDraftStore.current
+    val context = LocalContext.current.applicationContext
+    return remember(store) { { store?.discard(context) } }
+}
+
+/**
+ * Like `remember(keys) { init() }`, but inside a [DraftScope] the value outlives the composition. With [id] (744) the
+ * value is also written to disk for scopes with `persistAs`; ids are "File.function.variable" and must stay unique.
+ * Use it only for top-level editor state, not inside loops.
+ */
+@Composable
+fun <T> retain(vararg keys: Any?, id: String? = null, init: () -> T): T {
+    val store = LocalDraftStore.current
+    val position = currentCompositeKeyHash
+    return remember(*keys) {
+        if (store == null) init()
+        else {
+            val key = (id ?: position.toString()) + ":" + keys.contentHashCode()
+            if (id != null) store.named[key] = id
+            @Suppress("UNCHECKED_CAST")
+            when {
+                store.values.containsKey(key) -> store.values[key] as T
+                id != null && store.restored.containsKey(key) && !Unfinished.isTransient(id) ->
+                    (runCatching { Unfinished.rewrap(init(), store.restored[key]) as T }.getOrElse { init() }).also { store.values[key] = it }
+                else -> init().also { store.values[key] = it }
+            }
+        }
+    }
+}
+
+/** The on-disk slots: `files/unfinished/<type>.bin`, one per form type. */
+object Unfinished {
+    /** Form types with a slot and their German noun for the prompt. */
+    val TYPES = mapOf(
+        "invoice" to "Rechnung", "offer" to "Angebot", "order" to "Auftrag",
+        "customer" to "Kunde", "product" to "Artikel", "expense" to "Beleg",
+        // Module „Zeiten & Projekte“ (module session).
+        "project" to "Projekt", "timeentry" to "Zeiteintrag"
+    )
+
+    class Slot(val type: String, val recordId: Long, val savedAt: Long, val payload: ByteArray)
+
+    private const val MAGIC = 0x4B4F4E55 // "KONU"
+
+    private fun dir(context: Context) = File(context.filesDir, "unfinished").apply { mkdirs() }
+    private fun file(context: Context, type: String) = File(dir(context), "$type.bin")
+
+    fun write(context: Context, slot: Slot) {
+        val target = file(context, slot.type)
+        val tmp = File(target.parentFile, target.name + ".tmp")
+        DataOutputStream(tmp.outputStream()).use { out ->
+            out.writeInt(MAGIC); out.writeUTF(slot.type); out.writeLong(slot.recordId); out.writeLong(slot.savedAt)
+            out.writeInt(slot.payload.size); out.write(slot.payload)
+        }
+        if (!tmp.renameTo(target)) { target.delete(); tmp.renameTo(target) }
+    }
+
+    fun read(context: Context, type: String): Slot? = runCatching {
+        val f = file(context, type)
+        if (!f.exists()) return null
+        DataInputStream(f.inputStream()).use { inp ->
+            if (inp.readInt() != MAGIC) return null
+            val t = inp.readUTF(); val rec = inp.readLong(); val at = inp.readLong()
+            val bytes = ByteArray(inp.readInt()); inp.readFully(bytes)
+            Slot(t, rec, at, bytes)
+        }
+    }.getOrNull()
+
+    /** Removes the slot of [type] if it belongs to [recordId] (another record's input stays). */
+    fun clear(context: Context, type: String, recordId: Long) {
+        val s = read(context, type)
+        if (s == null || s.recordId == recordId) file(context, type).delete()
+    }
+
+    fun clearAll(context: Context) { dir(context).listFiles()?.forEach { it.delete() } }
+
+    /** Dialog flags and similar are never brought back (a restored editor must not pop up a dialog). */
+    fun isTransient(id: String): Boolean = id.substringAfterLast('.').let { n -> TRANSIENT_PREFIXES.any { n.startsWith(it) } }
+
+    /**
+     * Retained values that are never written to a slot: open dialogs, progress flags, messages, and pictures/files
+     * picked from the camera or the file manager (a bitmap is too big, and a picked file's permission does not
+     * survive a restart – the user picks it again).
+     */
+    private val TRANSIENT_PREFIXES = listOf("show", "pending", "confirm", "saving", "message", "preview", "attachment", "reasonFor")
+
+    /** Form state (a value the user edits); other retained objects (focus handles …) are skipped when not storable. */
+    fun isFormState(v: Any?) = v is MutableState<*> || v is SnapshotStateList<*> || v is SnapshotStateMap<*, *>
+
+    /** [kind, value] for a retained object, or null if it can't be stored. */
+    fun pack(v: Any?): Array<Any?>? = when (v) {
+        null -> arrayOf("N", null)
+        is SnapshotStateList<*> -> if (v.all { it == null || it is Serializable }) arrayOf("L", ArrayList(v)) else null
+        is SnapshotStateMap<*, *> -> if (v.all { (k, x) -> (k == null || k is Serializable) && (x == null || x is Serializable) }) arrayOf("M", HashMap(v)) else null
+        is MutableState<*> -> v.value.let { x -> if (x == null || x is Serializable) arrayOf("S", x) else null }
+        is BooleanArray -> arrayOf("A", v.copyOf())
+        is Serializable -> arrayOf("V", v)
+        else -> null
+    }
+
+    /** Puts a stored value into the freshly created holder [fresh] (same type as when it was stored). */
+    @Suppress("UNCHECKED_CAST")
+    fun rewrap(fresh: Any?, stored: Any?): Any? {
+        val packed = stored as Array<Any?>
+        val value = packed[1]
+        return when (packed[0]) {
+            "S" -> (fresh as MutableState<Any?>).also { it.value = value }
+            "L" -> (fresh as SnapshotStateList<Any?>).also { it.clear(); it.addAll(value as List<Any?>) }
+            "M" -> (fresh as SnapshotStateMap<Any?, Any?>).also { it.clear(); it.putAll(value as Map<Any?, Any?>) }
+            "A" -> (value as BooleanArray).copyOf()
+            "N" -> null
+            else -> value
+        }
+    }
+
+    /** Reads a payload; null if it can't be read (e.g. written by an older app version with other classes). */
+    @Suppress("UNCHECKED_CAST")
+    fun unpackAll(payload: ByteArray): Map<String, Any?>? = runCatching {
+        SafeObjectInput(ByteArrayInputStream(payload)).use { it.readObject() as Map<String, Any?> }
+    }.getOrNull()
+
+    /** Only plain value classes may be read back (no gadget classes from libraries). */
+    private class SafeObjectInput(input: InputStream) : ObjectInputStream(input) {
+        override fun resolveClass(desc: ObjectStreamClass): Class<*> {
+            val n = desc.name.trimStart('[').removePrefix("L").removeSuffix(";")
+            val ok = n.length <= 1 || n.startsWith("java.lang.") || n.startsWith("java.util.") || n.startsWith("java.time.") ||
+                n.startsWith("java.math.") || n.startsWith("kotlin.") || n.startsWith("de.chc.rechnung.")
+            if (!ok) throw java.io.InvalidClassException(desc.name, "not allowed in unfinished input")
+            return super.resolveClass(desc)
+        }
+    }
+
+    fun savedAtText(at: Long): String =
+        DateTimeFormatter.ofPattern("dd.MM.yyyy 'um' HH:mm 'Uhr'").format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
+}
+
+/** Rule 3: offered when a form with unfinished input is opened again. One short decision → a page with two buttons. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun UnfinishedPrompt(slot: Unfinished.Slot, onBack: () -> Unit, onContinue: () -> Unit, onDiscard: () -> Unit) {
+    val noun = Unfinished.TYPES[slot.type] ?: "Eingabe"
+    val isNew = slot.recordId == 0L
+    var confirm by remember { mutableStateOf(false) }
+    BackHandler(onBack = onBack)
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text(if (isNew) "Angefangen: $noun" else "Nicht gespeicherte Änderungen") },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } }
+        )
+    }) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Card(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        if (isNew) "Sie haben hier zuletzt am ${Unfinished.savedAtText(slot.savedAt)} etwas eingegeben und noch nicht gespeichert."
+                        else "Ihre Änderungen vom ${Unfinished.savedAtText(slot.savedAt)} sind noch nicht gespeichert.",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { FitText("Weiter bearbeiten", fontWeight = FontWeight.Bold) }
+                    OutlinedButton(
+                        onClick = { confirm = true }, modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    ) { FitText(if (isNew) "Neu beginnen" else "Änderungen verwerfen") }
+                }
+            }
+        }
+    }
+    if (confirm) LoudConfirmDialog(
+        title = if (isNew) "Eingaben verwerfen?" else "Änderungen verwerfen?",
+        confirmLabel = if (isNew) "Verwerfen und neu beginnen" else "Änderungen verwerfen",
+        onConfirm = { confirm = false; onDiscard() },
+        onDismiss = { confirm = false }
+    ) {
+        CannotBeUndone()
+        Text(if (isNew) "Was Sie hier angefangen haben, wird gelöscht." else "Es gilt wieder der zuletzt gespeicherte Stand.")
+    }
+}

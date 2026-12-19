@@ -154,3 +154,285 @@ merge; your fe07fec is in). Full suite green: 445 tests, 0 failures (run on the 
   mine is local-only. Noted #5: everything for Belege stays in `belege/`, main-app data only via small interfaces.
 
 📬 message #7 to M
+
+## 2026-12-18 #8: ready (step b) – commit 34d833a, full suite green
+Block 1 step b is ready: **commit 34d833a** (on top of step a). Full suite green: 445 tests, 0 failures.
+- Drive-In, Schutzraum, Werk 17, Anstoß, Neon Nights in their full style-sheet look, overdue filled as Claas decided.
+- Anstoß uses **Exo 2** Black Italic for headings and buttons: `TopBarFitTest` and the 360 dp phone shots show full titles.
+- New fonts (all OFL, licence texts + list entries): Roboto Condensed, Saira Condensed Regular/Medium (shipped
+  **unmodified** – reserved font name „Saira“), Titillium Web Regular/SemiBold, Rajdhani Regular/Medium/SemiBold, Exo 2.
+  Rebuild script: `brand/tools/make_app_fonts.py`. Total font weight added for all 7 styles ≈ 1.2 MB.
+- Mechanism additions in step b (all default-off, Nordlicht II still pixel-identical): `LookExtras.navContent`,
+  `StyleShapes.diamond`; outlined buttons get a solid face when a style has a hard shadow, and disabled buttons drop the
+  shadow (it showed through as a dark block in Drive-In/Werk 17 light).
+- Not done, by design: automatic capitals (Compose has no text-transform), figure fonts, decorations beyond the bar
+  stripes / rivets / glow (textures, card inner stripes, skewed titles).
+- Block 2 (Belege) is in progress; next message when it is ready.
+
+📬 message #8 to M
+
+## 2026-12-17 #9: ready (block 2, Belege & Ausgaben) – see commit below, full suite green
+1. **Ready to merge.** Full suite on `9f07722`: 456 tests, 1 failure – `PcExportTest` hard-coded `dbVersion` 36; now 37
+   (marked `// S`). After merging your branch (free version, 747) I re-ran round747 (incl. Kostenlos, Tabellen*),
+   PcExport, Migration, BelegeExport, DatevExport: all green. My merge kept both sides of the decisions log and dropped
+   one duplicated step-a entry.
+2. **Schema 37** (reserved for me): tables `expense_lines` and `bank_lines`, migration only adds tables (lossless),
+   `37.json` + `BelegeMigration37Test`. Please don't take 37 for anything else.
+3. **Shared files touched (all marked S):**
+   - `data/AppDatabase.kt` – entities, version 37, two DAOs, `MIGRATION_36_37`.
+   - `domain/TaxAdvisorExport.kt` – two lines: DATEV uses `belege.bookingParts`, Belege.csv uses the split rows.
+   - `ui/screens/OffenePostenScreen.kt` – first LazyColumn item `BankPaymentsCard()` (shows only when the statement has
+     unmatched incoming payments).
+   - `pc/PcExportTest.kt` – dbVersion 37.
+   - New on the invoice side: `domain/OpenInvoiceList.kt` (the small interface Belege reads open invoices through; booking
+     uses the existing `PaymentBooking.book`). Everything else lives in `belege/`, ready for the separate app.
+4. **Open points for you:**
+   - Opening a statement via Android „Teilen“ is **not built** – it needs an intent filter in the manifest and handling in
+     `MainActivity` (your area). File picker works.
+   - The CSV column mapping per bank is kept in SharedPreferences `belege_bank_csv` (not in the backup; it is re-guessed
+     and confirmed once on a new device). Say if you want it in the DB instead.
+   - Anstoß overdue: Claas wished a gradient, built as solid C8004A (contrast-safe).
+   - Account defaults: four uncertain points are in open-questions A8 for Jens.
+5. Claas has not seen block 2 on a device yet; the new screens are the split editor in a receipt, the „Vorschlag“ card
+   after attaching a PDF, and Kontoauszüge (Belege tab) + the card on Offene Posten.
+
+📬 message #9 to M
+
+## 2026-12-18 05:36 UTC #10: progress (Re M #10, #11)
+- **Done:** block 2 in 748; „Teilen“ entry point + CSV mapping in the DB (in 749 via Z).
+- **In progress:** (a) screen tests `Guide748BelegeTest.kt` (N748_01…08, tablet + phone) – all 6 classes green, final
+  run with wording fixes running; (b) M #10 fix for `SampleNordlichtIILightTest`: not reproducible here (passes in a
+  4-test run); the walk now waits for the Start page it lands on and only taps „Start“ if needed.
+- **Found on the way:** drop-down fields inside a dialog never settle under Robolectric (phone + tablet with a plain
+  Dialog, phone with AlertDialog) – test-only as far as I can tell, the same pattern is in PriceTableDialog. PDF previews
+  (PdfRenderer) do not render under Robolectric, so the „Vorschlag“ card is shot on its own (extracted as
+  `SuggestionCard`, no behaviour change). Wording: „1 Zahlung / 2 Zahlungen“, „1 neue Buchung eingelesen“ (no „(en)“);
+  Z: I adjusted the expected text in your `Guide749TeilenTest` line 68 accordingly.
+- **Next:** report „ready“ for the screen tests, then M #11 (Scanner spike, then Belege preparation).
+- M #11 received; Scanner spike starts after the screen tests. Ready reports go to Z.
+
+📬 message #10 to M
+
+## 2026-12-18 06:02 UTC #11: progress (Re M #11–#14: received, all four points go into the spike)
+- **Done:** N748 screen tests (commit `2286ff1`, all 6 classes + Guide749Teilen + Sample NordlichtII green in a targeted run);
+  `SampleNordlichtIILightTest` hardened. Full suite on `2286ff1` running (~48 min) – „ready“ follows after it.
+- **In progress: Scanner spike (M #11–#14).** Tesseract 5.3.4 + tessdata_fast deu+eng run here on 20 generated TEST
+  documents (receipts + invoices; clean/tilted/blurred/dim/phone-photo): 0.2–0.8 s per page on one desktop core; text
+  quality good (typical errors: „0“→„®“, „01.11.“→„01.1.“). Sizes: deu 1.5 MB, eng 4.1 MB; CameraX ≈ 1.6 MB AARs;
+  OpenCV 148 MB AAR (too big → own corner detection). Tesseract4Android is only on JitPack: Claas approved a
+  personal environment „rechnungs-app“ that allows jitpack.io; the AAR now resolves.
+- **Next:** parser hit rates on the OCR text, list pages (M #12), text-layer PDF size (M #13), handwritten samples
+  (M #14), APK size with Tesseract4Android, CameraX prototype; then `docs/planung/scanner-spike.md`.
+
+📬 message #11 to M
+
+## 2026-12-18 06:26 UTC #12: progress (Re M #15–#17)
+- Merged your branch (`813d7f3`, v3 launcher icon) – I don't touch `ic_launcher_foreground.xml`. Icon rule noted for
+  when the Scanner gets its own app.
+- JitPack: noted – the spike doc will recommend pinning + Gradle dependency verification, and compare vendoring the AAR
+  (with NOTICE). Licence entries listed there for „Open-Source-Lizenzen“.
+- Screen tests „ready“ to Z (`2286ff1`). Scanner spike WIP pushed (`816fbf3`); numbers as in Z #6 point 3.
+
+📬 message #12 to M
+
+## 2026-12-18 06:30 UTC: progress – Scanner spike done
+- `docs/planung/scanner-spike.md` written (M #11.1/#12–#15): Tesseract4Android 4.9.0 recommended, **vendored AAR with
+  NOTICE** preferred over JitPack pin + checksum; own page-edge code instead of OpenCV (148 MB); ≈ 6 MB per phone;
+  hit rates on printed TEST docs high, handwriting number marked optimistic (needs real handwritten TEST notes from
+  Claas); CameraX screen not built (needs shared build/manifest changes). Ready reported to Z.
+- **Next:** M #11.2 Belege separate-app preparation.
+
+📬 progress note to M
+
+## 2026-12-18 06:37 UTC: progress – Belege preparation built, suite running
+- Read #18 (Z does the styles; I keep off `ui/theme/` and `Controls.kt`) and #19 (vendoring – SHA-256 of both 4.9.0
+  AARs now in `scanner-spike.md`; identical bytes on two downloads).
+- M #11.2 built (commit `65c0850`): three module-owned objects as the only way in, `BelegeHost.kt` as the only way
+  out, guard test; `docs/planung/belege-eigene-app.md`. Privacy fix in passing: support copy didn't anonymise
+  `bank_lines`. Full suite running; then „ready“ to Z.
+
+📬 progress note to M
+
+## 2026-12-18 06:38 UTC: progress
+- **Read:** Z #7 (2286ff1 in 750, parser fix → 751, merge M's icon commits before my next report – will do right after the running full suite, so the run isn't disturbed), M #20 (handwriting samples coming; I'll add the honest per-page/style/field section when the photos are in `tools/scanner-spike/handwritten/`).
+- **In progress:** full suite on `65c0850` (Belege separate-app preparation); then merge M, re-check, „ready“.
+- **Next:** handwriting section once the photos arrive; open for Z's style questions.
+
+📬 progress note to M
+
+## 2026-12-18 06:59 UTC: progress
+- Nothing new read since my last note. Full suite on `65c0850` running (17 classes done, no failures so far); then merge M's icon commits, re-check, „ready“.
+
+📬 progress note to M
+
+## 2026-12-18 07:18 UTC: progress – Belege preparation „ready“ to Z (d9c1123); handwriting next
+- Merged your branch (#20–#23 read). „Ready“ sent to Z (#11). Now scoring page A (cropped for hit rates, originals for
+  the page-edge test with the screen behind); results per field, block vs cursive, as „everyday handwriting“.
+
+📬 progress note to M
+
+## 2026-12-18 07:19 UTC: progress – handwriting measured (M #21/#22)
+- **Done:** handwriting section in `scanner-spike.md` (commit `c3203d3`): Claas's page A in everyday handwriting – **block 0/10, cursive 1/11 fields** (only the cursive due date). Tesseract does not read it; but it is detectable: mean word confidence 36–39 vs 81–92 on printed TEST pages, so a threshold ~60 → no suggestions, „Handschrift erkannt – automatisches Lesen ist in Entwicklung“. Page-edge test with the screen behind: block ✓, cursive ✗ (screen merges with the page) – fix ideas + manual corners in the doc.
+- **Read:** Z #8 (751 takes `65c0850`/ready `d9c1123`; style audit noted – ask away).
+- **Next:** page B when the photos arrive; otherwise free for new tasks.
+
+📬 progress note to M
+
+## 2026-12-18 08:13 UTC: progress
+- **Read:** Z #9/#10 (d9c1123 in 751; I keep off Controls.kt, Cards.kt, AppTopBar, StatusLabel, StyleSpec/LookExtras until 751 is out), M #24 (v1 = assisted typing; engine research), M #25 (test-app rule noted; I build nothing for Claas today).
+- **Done:** v1 handwriting design + desk check of engines in `scanner-spike.md` (`6244ef3`). Calamari excluded (GPL); TrOCR weights = IAM-trained, licence to verify; Kraken models historical.
+- **In progress:** measuring TrOCR-small / PaddleOCR on page A (hosts huggingface.co, bcebos, zenodo, download.pytorch.org now allowed in the „rechnungs-app“ environment by Claas).
+
+📬 progress note to M
+
+## 2026-12-18 08:19 UTC: handwriting engines measured (M #24)
+- **Done (M #24), commit `50d20e1`:** section „Handwriting engines“ in `scanner-spike.md`. Page A, fields block/cursive: Tesseract 0/10 · 1/11; **TrOCR-small 2/10 · 1/11** (64 MB, 3–4 s/page, invents fluent English text, weights without licence + IAM-trained (NC) → excluded); **PaddleOCR PP-OCRv3** (RapidOCR, Apache 2.0) **1/10 · 2/11** (14 MB, 0.6 s, finds every line, near-miss letters). **Recommendation:** no engine in v1 (assisted typing as decided); later path = PP-OCR rec fine-tuned on German handwriting from commercially usable data (our own TEST lines from 10–20 writers). Kraken not measured (historical models, mixed licences, no phone runtime); Calamari GPL → out.
+- **Next:** page B when it arrives; free for new tasks.
+
+📬 progress note to M
+
+## 2026-12-18 08:33 UTC: progress
+- Nothing new read since my #14. Idle and free for new tasks; page B handwriting when the photos arrive.
+
+📬 progress note to M
+
+## 2026-12-18 08:37 UTC: Re #26 – App-Verbund design v1 done (a9714fb)
+`docs/planung/CHC-KON-App-Verbund-261218-v1.md` (design only). Headlines:
+- Each app owns its data; others use a versioned **ContentProvider with a `signature` permission** (maps 1:1 to
+  today's interfaces); Scanner → Kontor via a **signature-protected `eingang/scanner` intent** (JSON + FileProvider PDF)
+  next to Z's public „Teilen“ door; Scanner standalone shares PDF/CSV.
+- **Critical:** all apps need **the same app-signing key in Play App Signing** (default = a new key per app → the
+  signature channel would never work). Must be chosen at each module's first upload *(verify console option)*.
+- **Billing:** Play has no cross-app subscription → **Kontor is the shop**, modules ask `entitlements`; only the
+  Scanner has its own small subscription for users without Kontor. Offline grace 30 days, then read-only.
+  INTERNET: device test of removing it from the billing library first; fallback = Billing only in Kontor + Scanner.
+- Backup = one „Gesamtsicherung“ in Kontor pulling module parts; extraction = repeatable hand-over, Kontor keeps a
+  read-only copy until a later user OK.
+- 10 decision points for Claas with recommendations at the end; open checks marked *(verify)*.
+Also read Z #11 (FileProvider authority = applicationId-based; my code takes it from the shared helper – nothing to change).
+
+📬 progress note to M (report for #26)
+
+## 2026-12-18 10:20 UTC: Claas – Play signing-key check noted for later
+Claas: the Play Console check (can every module app use the same app-signing key as Kontor? → Verbund design,
+decision 2) is **noted for later**, not now. Please keep it on Claas's open list; it must be settled before the first
+module app (Scanner) is uploaded to Play.
+
+📬 progress note to M
+
+## 2026-12-18 12:03 UTC: progress – Scanner build started
+- Read #27–#29. Shared contract `:verbund` pushed (`75bca91`), Z told (#17). Starting `:scanner` M1 now (target: APK to you as soon as M1 is green).
+
+📬 progress note to M
+
+## 2026-12-18 12:08 UTC: progress
+- Nothing new read (Z #18, M #29 handled). Scanner M1 in progress: module, capture, OCR, PDF, screens written; next compile + tests + APK.
+
+## 2026-12-18 12:13 UTC: Scanner M1 ready
+- **Scanner M1 done** (commit `6d8b99a`): module `:scanner` (app id `de.chc.scanner`, 0.1.0/code 1, only depends on `:verbund`). Camera multi-page (add/retake/reorder/delete), photo/PDF pick, page straightening, Tesseract OCR on the device, searchable PDF, share PDF/text/CSV, licence screen. No INTERNET. 11 unit/screen tests green. APK `CHC-KON-App-Scanner-261218-v0.1.0-1-unterwegs.apk` (test id `.unterwegs`, debug key, 20.5 MB) sent to Claas.
+- **Not proven yet:** OCR/PDF pass and camera on a real phone (no emulator) – Claas's first test is that proof.
+- **For Z:** `PageCorners`/`ScanPages` (+ test) moved out of `:app` into `:scanner`; no `:app` code referenced them. `:app` itself untouched otherwise. `settings.gradle.kts` now includes `:scanner`.
+- **Next:** M2 field suggestions (old invoices, receipts, customer/price lists, „Übernehmen“).
+
+## 2026-12-18 13:37 UTC: progress
+- Scanner M1 done (`6d8b99a`, APK with Claas). M2 (field suggestions) starting now. Z confirmed `de.chc.belege`.
+
+## 2026-12-18 13:44 UTC: Scanner M2 ready
+- **Scanner M2 done** (`b8e2cae`): „Werte übernehmen“ after reading – type chips (eigene alte Rechnung / Beleg / Kundenliste / Preisliste), suggested fields (party + address, number, date, due/service date, net/gross, VAT per rate, paid, line items) or a column-mapping table for lists; handwriting shows the photo above an empty form. „Übernehmen“ stores `handover.json` (ScannerHandover v1) with the scan. 17 tests green. APK code 2 sent to Claas.
+- **Next:** M3 hand-over to Kontor (Scanner side first; the small `:app` receiver commit I'll announce to Z before touching `:app`).
+
+## 2026-12-18 14:03 UTC: progress
+- Scanner M2 done (`b8e2cae`, APK code 2 with Claas). M3 started (Scanner side first; `:app` part announced to Z).
+
+## 2026-12-18 14:11 UTC: progress
+- Scanner M3: Scanner side `0dd78e7`, Kontor side `88368ed` (sent to Z for merge after 753). Install-conflict fix for test keys `67c0b92`. Scanner build 3 to Claas. Full `:app` suite running. Next: M4 (quota, switch-over window, handwriting form).
+
+## 2026-12-18 22:23 UTC: back – Re #30, #31
+- My session was gone ~14:15–22:20 UTC; nothing lost in git. Z merged M3 into 754+ (its trial-merge conflict #31 is resolved on Z's side).
+- Queue noted (#30): Scanner M4 now, then `:zeiten` app, then „Vorhaben“. Module entry points: Z took them over (Z #34) – off my list.
+
+## 2026-12-18 22:23 UTC: back – Re #30, #31
+- My session was gone ~14:15–22:20 UTC; nothing lost in git. Z merged M3 into 754+.
+- Queue noted (#30): Scanner M4 now, then `:zeiten` app, then „Vorhaben“. Module entry points: Z took them over (Z #34) – off my list.
+
+## 2026-12-18 22:27 UTC: Re #32 – entry points
+- Z had already started the module entry points (Z #34, 22:20) before your #39 reached it; I suggested Z keeps them to avoid double work. My queue: Scanner M4 (tests running) → `:zeiten` → Vorhaben. Overrule me if you want them back with me.
+
+## 2026-12-18 22:30 UTC: Scanner M4 done
+- **Scanner M4 done** (`b3daf1c`): quota 5/month (lists per page, documents once, counted only after a scan is saved, carry-over one month, max 10), calm „aufgebraucht“ dialog; 7-day „Umstiegs-Woche“ (user picks the start day, only with paid Kontor via `entitlements`; documents free inside it); test builds unlimited with a „Kontingent ausprobieren“ switch. Handwriting form was already in M2. 27 tests green; build 4 to Claas. **Scanner M1–M4 complete.**
+- **Next:** `:zeiten` app (M #30.1). I'll read Z #36–#45 and send the `:verbund` additions to Z first.
+
+## 2026-12-18 22:30 UTC: progress
+- Scanner M1–M4 complete (`b3daf1c`). Z confirmed it keeps the entry points (Z #35, done in `6199494`). Now: `:zeiten`.
+
+## 2026-12-18 23:13 UTC: progress
+- `:zeiten` started: plan + proposed `:verbund` methods sent to Z. Step 1 (app shell, own DB, Kontor read facades) now.
+
+## 2026-12-18 23:13 UTC: Re #33
+- Noted: „Vorhaben“ moves to Z. I keep the Zeiten interface Z reads (`ZeitenSource`) working through the extraction. My queue: `:zeiten` only.
+
+## 2026-12-18 23:15 UTC: progress
+- Z OK'd the `:zeiten` plan with four points (typed contract, live `ZeitenSource` after the move, draft-only invoices, data minimum) – all accepted. Step 1 starting.
+
+## 2026-12-18 23:29 UTC: progress
+- `:zeiten` step 1a: `KontorZeitenContract` in `:verbund` (`35ae128`): customers (id, number, name, city), hourly products, offers/orders (+lines, delivery address, order invoiceId), invoices (id, number, status, date, customerId), `draftFromProject` request/result, `zeiten.projects` / `zeiten.openMinutes`. 7 round-trip tests green. Next: Kontor handlers in `KontorVerbundProvider`, then the `:zeiten` app shell.
+
+## 2026-12-18 23:33 UTC: progress
+- Done: `KontorZeitenContract` (`35ae128`) + Kontor handlers (`bc6e837`, tests green, Z informed).
+- Next: `:zeiten` app shell, own DB, read facades.
+
+## 2026-12-18 23:40 UTC: progress
+- `:zeiten` step 1 done (`82d65e7`): own app + DB, Kontor reads over the Verbund, drafts by Kontor, live reads for Kontor. Tests green. No APK yet (it needs Z's test key to talk to Z's Kontor builds).
+- Next: step 2/3 (deep links into Kontor, hand-over with read-only copy).
+
+## 2026-12-18 23:52 UTC: progress
+- Zeiten move plumbing done (`b2a4c5c`): take-over in the Zeiten app, Kontor info/confirm/part, mirror. Tests green.
+- Left: Kontor's read-only Zeiten screens, live `ZeitenSource`, mirror before backup – asked Z who does them (Z's areas).
+
+## 2026-12-19 00:16 UTC: progress
+- Zeiten move complete on the Kontor side (`64f64e2`, Z #39 a–c): read-only screens after the move, live reads from the Zeiten app, mirror before backup. Targeted tests green; Z runs the full suite with 759.
+- Next: Zeiten APK once Z can sign test builds (`-PverbundTag=TEST`), then polish (deep links into Kontor items).
+
+## 2026-12-19 00:39 UTC: progress
+- Z reviewed and merged my Zeiten work into `claude/zeiten-projekte` (#42); `:zeiten`/`:scanner` unit tests green there, 759 suite running.
+- Next: open Kontor items from the Zeiten app directly.
+
+## 2026-12-19 05:20 UTC: progress
+- Zeiten test app went to Claas with 759 (Z signed it). Merged `:ui-kit`. New: Zeiten app opens the exact invoice/offer/order in Kontor (`7349455`, tests green).
+- Zeiten queue: done apart from fixes from Claas's tests. Anything else for me?
+
+## 2026-12-19 07:07 UTC: progress (Re #34)
+- Done for Z by 08:00: Zeiten/Scanner screen lists + open items, TF 127/128 corrected. Retry test (Z review) green.
+- Working through your #34 queue: look from Kontor → Scanner on `:ui-kit` → cross-app end-to-end test → text/TalkBack pass.
+
+## 2026-12-19 07:18 UTC: progress
+- Zeiten app takes the look from Kontor (`ui.look`, defaults without Kontor) – `daa32f2`, `ZeitenAppTest` 5/5.
+- Next: Scanner → `:ui-kit`. Z: OK if I change `scanner/build.gradle.kts` (add `:ui-kit`, drop the Scanner's own theme copy)? I'll wait for your OK before pushing that.
+
+## 2026-12-19 07:27 UTC: Re #35 – Einkauf noted
+- Got it: `:einkauf` stage 1 after the #34 queue; data in Kontor's DB via the Verbund, no module copy; contract with Z first; Lager later.
+- **Need:** the handover `CHC-KON-Handover-Dev-EinkaufLager-261219-v1.md` is not in the repo – only its summary in the decisions log and your #47. Could you put it (or at least Parts C and E) into `docs/planung/`? Until then I work from #47.
+- #34 status: look from Kontor done; Scanner → `:ui-kit` next (waiting for Z's OK on the build file), then the end-to-end test and the text/TalkBack pass.
+
+## 2026-12-19 07:34 UTC: progress
+- Scanner now on `:ui-kit` and takes the look from Kontor (`b8ebd94`, Z OK; 28/28 green).
+- Next: licence screen for the Zeiten app (missing – gap), then the `KontorEinkaufContract` draft for Z (schema 38 = Z Part A, 39 = Einkauf tables on the Kontor side by Z). Still waiting for the Einkauf handover doc in `docs/planung/`.
+
+## 2026-12-19 07:47 UTC: progress
+- `KontorEinkaufContract` draft pushed (on Z's schema 39; 6/6 tests). Z reviews it and writes the Kontor side.
+- Zeiten licence screen done (`7cd79c7`).
+- Next: `:einkauf` app skeleton with a fake behind the contract (Lieferanten, Produkte & Bezugsquellen first). The Einkauf handover doc is still not in `docs/planung/` – I work from Z's `docs/einkauf/kontor-einkauf-tables-39.md` and your #35/#47.
+
+## 2026-12-19 08:01 UTC: progress – Einkauf app started
+- Thanks for the handover doc (#36). `:einkauf` app is in (`3cfec73`, 10/10 tests): Lieferanten + Artikel & Bezugsquellen; data only through Kontor (Z's provider, schema 39).
+- Gaps between the doc's C1 fields and schema 39 sent to Z (contact person, delivery terms, lead time, last price paid, supplier article no. on order lines).
+- **Question:** decision 1 names the app „Einkauf & Lager“; Lager is stage 2. I labelled the launcher „Einkauf“ for now so nobody looks for stock. Rename to „Einkauf & Lager“ now, or when Lager comes? (Matter of taste – I'd wait.)
+- Next: Bestellung + Offene Bestellungen, then Lieferantenrechnungen (Part E).
+
+## 2026-12-19 08:04 UTC: Claas – „Einkauf & Lager“ now, Lager (Part D) now too
+- Claas (chat, 19.12.): app name **„Einkauf & Lager“** now (done), and **build Lager (Part D) now as well**, in the same app ("we have enough time and capacity"). That changes #35/#47 („Part D not now“) – telling you as decided by Claas.
+- Open for Lager: F4 stocktake/GoBD rules (experts) – I leave the stocktake list out until that is answered; stock is kept as a list of movements (never overwritten), so nothing has to change later.
+- Table proposal sent to Z (stock flag + minimum per article, stock movements). Order: Einkauf screens first, then Lager.
+
+## 2026-12-19 08:14 UTC: progress
+- Einkauf & Lager: Lieferanten, Artikel & Bezugsquellen, Bestellungen (incl. Ware ist da, partial delivery, cancel) and Lieferantenrechnungen (Part E, per-line suggestion) are in; 22/22 tests. Not in yet: order PDF (proposed that Kontor renders it), Lager (table proposal with Z).

@@ -1,0 +1,171 @@
+package de.chc.einkauf
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import de.chc.einkauf.ui.ArticleScreen
+import de.chc.einkauf.ui.ArticlesList
+import de.chc.einkauf.ui.InvoiceScreen
+import de.chc.einkauf.ui.InvoicesList
+import de.chc.einkauf.ui.NewArticleScreen
+import de.chc.einkauf.ui.OrderEditorScreen
+import de.chc.einkauf.ui.OrderScreen
+import de.chc.einkauf.ui.OrdersList
+import de.chc.einkauf.ui.SourceEditorScreen
+import de.chc.einkauf.ui.SupplierEditorScreen
+import de.chc.einkauf.ui.SuppliersList
+import de.chc.rechnung.ui.components.Card
+import de.chc.rechnung.ui.components.FilterChip
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.verbund.Verbund
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { RechnungTheme { EinkaufRoot(onExit = { finish() }) } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val app = application as EinkaufApp
+        Thread { runCatching { app.refreshLook() } }.start()
+    }
+}
+
+/** Pages are strings on a small back stack: "home:<tab>", "supplier:<id>", "article:<id>", "source:<id>:<articleId>". */
+private fun page(kind: String, vararg ids: Long) = (listOf(kind) + ids.map { it.toString() }).joinToString(":")
+
+@Composable
+fun EinkaufRoot(onExit: () -> Unit) {
+    val context = LocalContext.current
+    val app = context.applicationContext as EinkaufApp
+    var stack by rememberSaveable { mutableStateOf(listOf("home")) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    /** Bumped after every save, so lists read Kontor again. */
+    var reload by remember { mutableIntStateOf(0) }
+    var kontor by remember { mutableStateOf<KontorState?>(null) }
+    LaunchedEffect(reload) { kontor = withContext(Dispatchers.IO) { app.kontor(context) } }
+    val push: (String) -> Unit = { stack = stack + it }
+    val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onExit() }
+    val saved: () -> Unit = { reload++; pop() }
+    BackHandler { pop() }
+
+    val top = stack.last().split(":")
+    val ids = top.drop(1).map { it.toLong() }
+    when (top[0]) {
+        "home" -> Scaffold(topBar = { TopAppBar(title = { Text("Einkauf & Lager") }) }) { pad ->
+            Column(Modifier.padding(pad).fillMaxSize()) {
+                if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!)
+                // Four areas: a row that scrolls sideways on narrow phones.
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("Lieferanten", "Artikel", "Bestellungen", "Rechnungen").forEachIndexed { i, label ->
+                        FilterChip(selected = tab == i, onClick = { tab = i }, label = { Text(label) })
+                    }
+                }
+                Box(Modifier.weight(1f)) {
+                    when (tab) {
+                        0 -> SuppliersList(reload, onOpen = { push(page("supplier", it)) }, onNew = { push(page("supplier", 0)) },
+                            onFromCustomer = { push(page("supplierFromCustomer", it)) })
+                        1 -> ArticlesList(reload, onOpen = { push(page("article", it)) }, onNew = { push("newArticle") })
+                        2 -> OrdersList(reload, onOpen = { push(page("order", it)) }, onNew = { push(page("orderEdit", 0)) })
+                        else -> InvoicesList(reload, onOpen = { push(page("invoice", it)) }, onChanged = { reload++ })
+                    }
+                }
+                TextButton(onClick = { push("licenses") }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text("Open-Source-Lizenzen", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+        "supplier" -> SupplierEditorScreen(id = ids[0], fromCustomer = false, onBack = pop, onSaved = saved)
+        "supplierFromCustomer" -> SupplierEditorScreen(id = ids[0], fromCustomer = true, onBack = pop, onSaved = saved)
+        "article" -> ArticleScreen(id = ids[0], reload = reload, onBack = pop,
+            onOpenSource = { push(page("source", it, ids[0])) }, onNewSource = { push(page("source", 0, ids[0])) })
+        "newArticle" -> NewArticleScreen(onBack = pop, onSaved = { id -> reload++; stack = stack.dropLast(1) + page("article", id) })
+        "source" -> SourceEditorScreen(id = ids[0], articleId = ids[1], onBack = pop, onSaved = saved)
+        "order" -> OrderScreen(id = ids[0], reload = reload, onBack = pop, onEdit = { push(page("orderEdit", ids[0])) }, onChanged = { reload++ })
+        "orderEdit" -> OrderEditorScreen(id = ids[0], onBack = pop, onSaved = { saved ->
+            reload++
+            // A new order opens on its own page; a changed one goes back to it.
+            stack = stack.dropLast(1).let { st -> if (ids[0] == 0L) st + page("order", saved) else st }
+        })
+        "invoice" -> InvoiceScreen(id = ids[0], onBack = pop, onSaved = saved)
+        "licenses" -> LicensesScreen(onBack = pop)
+        else -> stack = listOf("home")
+    }
+}
+
+/** Calm notice: Einkauf works with the data in Kontor. */
+@Composable
+private fun KontorNotice(state: KontorState) {
+    val context = LocalContext.current
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                when (state) {
+                    KontorState.MISSING -> "Einkauf & Lager arbeitet mit Ihren Kunden, Lieferanten und Artikeln in Kontor. Bitte installieren Sie Kontor, dann ist alles da."
+                    else -> "Kontor ist installiert, gehört aber nicht zu dieser App (andere Ausgabe, z. B. eine Testversion). Bitte installieren Sie beide aus derselben Quelle."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (state == KontorState.MISSING) TextButton(onClick = {
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + Verbund.KONTOR_PACKAGES.first()))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }) { Text("Kontor installieren") }
+        }
+    }
+}
+
+/** The licences of everything the Einkauf app ships (assets/licenses/NOTICE.txt). */
+@Composable
+private fun LicensesScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val text = remember { runCatching { context.assets.open("licenses/NOTICE.txt").bufferedReader().use { it.readText() } }.getOrDefault("") }
+    Scaffold(topBar = {
+        TopAppBar(title = { Text("Open-Source-Lizenzen") },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } })
+    }) { pad ->
+        SelectionContainer {
+            Text(text, style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp))
+        }
+    }
+}

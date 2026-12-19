@@ -16,10 +16,15 @@ import java.io.File
  * repository) so a DI framework would add more ceremony than it saves.
  * ViewModels read what they need from `(application as RechnungApp)`.
  */
-class RechnungApp : Application() {
+class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
+    /** 761: the look settings for the shared theme in :ui-kit. */
+    override fun uiChoice(key: String, default: String) = settingsRepository.uiChoice(key, default)
+
 
     override fun onCreate() {
         super.onCreate()
+        // Zeiten as its own app (S, Z #39): after the move Kontor reads projects and hours live from it.
+        de.chc.rechnung.zeiten.ZeitenSource.live = de.chc.rechnung.verbund.ZeitenLiveReads::forApp
         // 724: keep the stack trace of an uncaught crash for the share dialog on the next start.
         CrashReport.install(this)
         // L2 (pre-launch audit): shared exports (backup copies, Steuerberater-Export, vCards)

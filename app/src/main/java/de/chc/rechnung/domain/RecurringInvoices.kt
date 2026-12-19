@@ -44,10 +44,10 @@ object RecurringInvoices {
 
     const val RESTORE_NOTE = "Nach dem Wiederherstellen einer Sicherung angelegt. Bitte prüfen Sie, ob dieser Zeitraum schon berechnet wurde."
 
-    /** Safety stop for a plan started far in the past (10 years of monthly periods). */
+    /** Safety stop for a plan started far in the past (10 years of monthly periods, ~4½ years of two-weekly ones). */
     private const val MAX_PERIODS_PER_RUN = 120
 
-    fun periodEnd(start: LocalDate, interval: RecurringInterval): LocalDate = start.plusMonths(interval.months.toLong()).minusDays(1)
+    fun periodEnd(start: LocalDate, interval: RecurringInterval): LocalDate = interval.advance(start).minusDays(1)
 
     fun inSeason(mask: Int, month: Int): Boolean = mask and (1 shl (month - 1)) != 0
 
@@ -76,11 +76,11 @@ object RecurringInvoices {
     /** The next period that will get a draft (skipping months out of season), or null if the plan has ended. */
     fun nextBilledPeriod(plan: RecurringInvoice): Pair<LocalDate, LocalDate>? {
         var start = plan.nextPeriodStart
-        repeat(24) {
+        repeat(60) {  // 757: two-weekly periods need up to ~26 steps to skip a long off-season
             if (plan.endDate != null && start.isAfter(plan.endDate)) return null
             val end = periodEnd(start, plan.interval).let { e -> plan.endDate?.let { if (it.isBefore(e)) it else e } ?: e }
             if (inSeason(plan.monthsMask, start.monthValue)) return start to end
-            start = start.plusMonths(plan.interval.months.toLong())
+            start = plan.interval.advance(start)
         }
         return null
     }
@@ -106,7 +106,7 @@ object RecurringInvoices {
                 val fullEnd = periodEnd(start, plan.interval)
                 val end = plan.endDate?.let { if (it.isBefore(fullEnd)) it else fullEnd } ?: fullEnd
                 if (end.isAfter(today)) break
-                val next = start.plusMonths(plan.interval.months.toLong())
+                val next = plan.interval.advance(start)
                 db.withTransaction {
                     // D5: never a second invoice for the same period of the same plan.
                     if (inSeason(plan.monthsMask, start.monthValue) && db.invoiceDao().countForRecurringPeriod(plan.id, start) == 0) {
@@ -148,7 +148,7 @@ object RecurringInvoices {
             val end = plan.endDate?.let { if (it.isBefore(fullEnd)) it else fullEnd } ?: fullEnd
             if (end.isAfter(today)) break
             if (inSeason(plan.monthsMask, start.monthValue)) out += end to DueDates.dueDate(plan, end, today, cal)
-            start = start.plusMonths(plan.interval.months.toLong())
+            start = plan.interval.advance(start)
         }
         return out
     }
@@ -163,7 +163,7 @@ object RecurringInvoices {
             val fullEnd = periodEnd(start, plan.interval)
             val end = plan.endDate?.let { if (it.isBefore(fullEnd)) it else fullEnd } ?: fullEnd
             if (inSeason(plan.monthsMask, start.monthValue)) out += start to end
-            start = start.plusMonths(plan.interval.months.toLong())
+            start = plan.interval.advance(start)
         }
         return out
     }
@@ -214,7 +214,7 @@ object RecurringInvoices {
             val id = db.recurringInvoiceDao().upsert(
                 RecurringInvoice(
                     name = name.trim(), customerId = inv.customerId, templateId = inv.templateId, interval = interval,
-                    monthsMask = monthsMask, nextPeriodStart = firstStart.withDayOfMonth(1), endDate = endDate,
+                    monthsMask = monthsMask, nextPeriodStart = if (interval.weekly) firstStart else firstStart.withDayOfMonth(1), endDate = endDate,
                     paymentTermsDays = (paymentTermsDays ?: inv.paymentTermsDays).coerceAtLeast(0), paymentType = inv.paymentType,
                     dueRule = dueRule, dueDay = dueDay, dueWeekday = dueWeekday,
                     discountPercent = inv.discountPercent, taxRelevant = inv.taxRelevant,
@@ -231,7 +231,7 @@ object RecurringInvoices {
                     sourceProductId = it.sourceProductId, grossPricing = it.grossPricing
                 )
             })
-            ExportLog.record(app, "Wiederkehrende Rechnung eingerichtet", "${name.trim()}, ${interval.label}, ab ${firstStart.format(monthFmt)}")
+            ExportLog.record(app, "Wiederkehrende Rechnung eingerichtet", "${name.trim()}, ${interval.label}, ab ${firstStart.format(if (interval.weekly) dayFmt else monthFmt)}")
             id
         }
     }

@@ -1,0 +1,18 @@
+package de.chc.rechnung
+
+import android.app.Application
+import de.chc.belege.BelegeDatabase
+import de.chc.belege.BelegeSettings
+
+/**
+ * The Belege app's application object. It keeps the name of Kontor's app object because the shared Belege code and UI
+ * kit (copied from :app at build time) reach the database and settings through `RechnungApp`; here it only holds
+ * the module's own database and settings.
+ */
+class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
+    /** 761: the look settings for the shared theme in :ui-kit. */
+    override fun uiChoice(key: String, default: String) = settingsRepository.uiChoice(key, default)
+
+    val database: BelegeDatabase by lazy { BelegeDatabase.create(this) }
+    val settingsRepository: BelegeSettings by lazy { BelegeSettings(this) }
+}

@@ -1,0 +1,296 @@
+package de.chc.scanner.ui
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import de.chc.scanner.core.PageText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** What kind of paper the user scans – decides the OCR page mode (lists keep their columns). */
+enum class Kind(val label: String) { DOKUMENT("Rechnung / Beleg"), LISTE("Liste (Kunden, Preise)") }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ScannerBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable () -> Unit = {}) {
+    // M #34: the shared bar from :ui-kit, so every style's bar (colour, rules, stripes) shows here too.
+    de.chc.rechnung.ui.components.TopAppBar(
+        title = { Text(title, fontWeight = FontWeight.SemiBold) },
+        navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
+        actions = { actions() },
+    )
+}
+
+@Composable
+private fun Thumb(file: File, modifier: Modifier) {
+    val bmp by produceState<Bitmap?>(null, file) {
+        value = withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = 4 }) }
+    }
+    Box(modifier.background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
+        bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+            ?: CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ start
+
+@Composable
+fun StartScreen(
+    scans: List<Pair<File, Int>>, onCamera: () -> Unit, onPickFiles: () -> Unit, onOpen: (File) -> Unit, onLicenses: () -> Unit,
+    status: @Composable () -> Unit = {},
+) {
+    Scaffold(topBar = { ScannerBar("Scanner", actions = { IconButton(onClick = onLicenses) { Icon(Icons.Filled.Info, "Open-Source-Lizenzen") } }) }) { pad ->
+        LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item {
+                Text("Papier fotografieren, Text lesen lassen, als PDF behalten – alles auf diesem Gerät, ohne Internet.",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            item {
+                Button(onClick = onCamera, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Icon(Icons.Filled.CameraAlt, null); Spacer(Modifier.width(8.dp)); Text("Seiten fotografieren")
+                }
+            }
+            item {
+                OutlinedButton(onClick = onPickFiles, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                    Icon(Icons.Filled.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text("Foto oder PDF auswählen")
+                }
+            }
+            item { status() }
+            if (scans.isNotEmpty()) item { Text("Ihre Scans", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
+            items(scans, key = { it.first.name }) { (dir, pages) ->
+                Card(onClick = { onOpen(dir) }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(SimpleDateFormat("dd.MM.yyyy, HH:mm 'Uhr'", Locale.GERMANY).format(Date(dir.name.toLongOrNull() ?: 0)), fontWeight = FontWeight.SemiBold)
+                        Text(if (pages == 1) "1 Seite" else "$pages Seiten", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ camera
+
+@Composable
+fun CameraScreen(
+    shutter: Shutter, pages: List<File>, retaking: Int?, busy: Boolean, note: String?,
+    onShoot: () -> Unit, onDone: () -> Unit, onBack: () -> Unit,
+) {
+    Scaffold(topBar = { ScannerBar(if (retaking != null) "Seite ${retaking + 1} neu aufnehmen" else "Seiten fotografieren", onBack) }) { pad ->
+        Column(Modifier.fillMaxSize().padding(pad).background(Color.Black)) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                CameraPreview(shutter, Modifier.fillMaxSize())
+                note?.let {
+                    Text(it, color = Color.White, modifier = Modifier.align(Alignment.TopCenter).padding(12.dp)
+                        .background(Color(0xAA101A33), MaterialTheme.shapes.small).padding(horizontal = 10.dp, vertical = 6.dp))
+                }
+            }
+            Text("Blatt ganz ins Bild, möglichst auf dunklem Untergrund.", color = Color.White,
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(pages.takeLast(6)) { Thumb(it, Modifier.size(44.dp, 60.dp)) }
+                }
+                Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
+                    if (busy) CircularProgressIndicator()
+                    else Button(onClick = onShoot, shape = CircleShape, modifier = Modifier.size(68.dp), contentPadding = PaddingValues(0.dp)) {
+                        Icon(Icons.Filled.CameraAlt, "Foto aufnehmen", Modifier.size(30.dp))
+                    }
+                }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    if (retaking == null && pages.isNotEmpty())
+                        FilledTonalButton(onClick = onDone, enabled = !busy) { Text("Fertig (${pages.size})") }
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ pages
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PagesScreen(
+    pages: List<File>, kind: Kind, onKind: (Kind) -> Unit,
+    onUp: (Int) -> Unit, onDown: (Int) -> Unit, onRetake: (Int) -> Unit, onDelete: (Int) -> Unit,
+    onAdd: () -> Unit, onRead: () -> Unit, onBack: () -> Unit,
+) {
+    Scaffold(topBar = { ScannerBar(if (pages.size == 1) "1 Seite" else "${pages.size} Seiten", onBack) }) { pad ->
+        Column(Modifier.fillMaxSize().padding(pad)) {
+            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                itemsIndexed(pages, key = { _, f -> f.name }) { i, f ->
+                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Thumb(f, Modifier.size(84.dp, 116.dp))
+                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                Text("Seite ${i + 1}", fontWeight = FontWeight.SemiBold)
+                                Row {
+                                    IconButton(onClick = { onUp(i) }, enabled = i > 0) { Icon(Icons.Filled.ArrowUpward, "Nach vorne") }
+                                    IconButton(onClick = { onDown(i) }, enabled = i < pages.lastIndex) { Icon(Icons.Filled.ArrowDownward, "Nach hinten") }
+                                    IconButton(onClick = { onRetake(i) }) { Icon(Icons.Filled.Refresh, "Neu aufnehmen") }
+                                    IconButton(onClick = { onDelete(i) }) { Icon(Icons.Filled.Delete, "Seite entfernen") }
+                                }
+                            }
+                        }
+                    }
+                }
+                item { OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.CameraAlt, null); Spacer(Modifier.width(8.dp)); Text("Seite hinzufügen") } }
+            }
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Was ist das?", style = MaterialTheme.typography.labelLarge)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    Kind.entries.forEachIndexed { i, k ->
+                        SegmentedButton(selected = kind == k, onClick = { onKind(k) }, shape = SegmentedButtonDefaults.itemShape(i, Kind.entries.size)) { Text(k.label) }
+                    }
+                }
+                Button(onClick = onRead, enabled = pages.isNotEmpty(), modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Text lesen und PDF erstellen") }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ working
+
+@Composable
+fun WorkingScreen(done: Int, total: Int) {
+    Scaffold(topBar = { ScannerBar("Text wird gelesen") }) { pad ->
+        Column(Modifier.fillMaxSize().padding(pad).padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Seite ${minOf(done + 1, total)} von $total", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(12.dp))
+            LinearProgressIndicator(progress = { if (total == 0) 0f else done.toFloat() / total }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
+            Text("Das dauert pro Seite ein paar Sekunden. Alles bleibt auf diesem Gerät.", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ result
+
+@Composable
+fun ResultScreen(
+    texts: List<PageText>, kind: Kind, pdfSizeKb: Long,
+    onSharePdf: () -> Unit, onShareText: () -> Unit, onShareCsv: () -> Unit, onCopy: () -> Unit, onDelete: () -> Unit, onBack: () -> Unit,
+    onFields: () -> Unit = {},
+) {
+    var confirmDelete by remember { mutableStateOf(false) }
+    Scaffold(topBar = { ScannerBar("Ergebnis", onBack, actions = { IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, "Scan löschen") } }) }) { pad ->
+        Column(Modifier.fillMaxSize().padding(pad)) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (texts.any { it.looksHandwritten }) HandwritingNote()
+                if (texts.all { it.text.isBlank() }) Text("Auf den Seiten wurde kein Text gefunden. Das PDF ist trotzdem gespeichert.")
+                texts.forEachIndexed { i, t ->
+                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text("Seite ${i + 1}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            SelectionContainer { Text(t.text.trim().ifEmpty { "(kein Text)" }, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall) }
+                        }
+                    }
+                }
+            }
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("PDF mit durchsuchbarem Text, $pdfSizeKb KB", style = MaterialTheme.typography.bodySmall)
+                Button(onClick = onFields, modifier = Modifier.fillMaxWidth()) { Text("Werte übernehmen") }
+                OutlinedButton(onClick = onSharePdf, modifier = Modifier.fillMaxWidth()) { Text("PDF teilen") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onShareText, modifier = Modifier.weight(1f)) { Text("Text teilen") }
+                    if (kind == Kind.LISTE) OutlinedButton(onClick = onShareCsv, modifier = Modifier.weight(1f)) { Text("Als Tabelle (CSV)") }
+                    else OutlinedButton(onClick = onCopy, modifier = Modifier.weight(1f)) { Text("Text kopieren") }
+                }
+            }
+        }
+    }
+    if (confirmDelete) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text("Scan löschen?") },
+        text = { Text("Das PDF und die Fotos dieses Scans werden von diesem Gerät gelöscht. Bereits geteilte Dateien bleiben, wo sie sind.") },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text("Löschen") } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Behalten") } },
+    )
+}
+
+@Composable
+fun HandwritingNote() {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+        Text("Handschrift erkannt – automatisches Lesen ist in Entwicklung. Bitte prüfen Sie den Text besonders genau " +
+            "oder tippen Sie die Angaben selbst ab. Das Foto ist im PDF gespeichert.",
+            Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onTertiaryContainer, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ licences
+
+@Composable
+fun LicensesScreen(text: String, onBack: () -> Unit) {
+    Scaffold(topBar = { ScannerBar("Open-Source-Lizenzen", onBack) }) { pad ->
+        SelectionContainer {
+            Text(text, Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}

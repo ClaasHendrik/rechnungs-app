@@ -1,6 +1,6 @@
 # Rechnungs-App — rebuild specification
 
-> **Superseded for rebuild purposes (02.12.2026):** the current clean-room functional specification, including the target state and the rebuild comparison protocol, is `docs/spec/CHC-KON-Functional-Specification-261202-v3.md`. This file remains the code-level description as of 05.11.2026 and is partly outdated (schema version, modules).
+> **Superseded for rebuild purposes (02.12.2026):** the current clean-room functional specification, including the target state and the rebuild comparison protocol, is `docs/spec/CHC-KON-Functional-Specification-261202-v3.md`. This file remains the code-level description as of 05.11.2026 and is partly outdated (schema version, modules). **Section 12 (19.12.2026) describes the current split into four apps and replaces the single-module statements in sections 2–3.**
 
 
 > Written 05.11.2026 for a developer rebuilding this app from scratch. Describes the app as it currently stands in this repository: the shipped core (Rechnungen — invoicing, customers, products, payments, PDF, backup) plus two modules built on top of it (Aufträge & Lieferungen, Angebote). Where something is explicitly unfinished or undecided, it's marked as such rather than glossed over — this is a snapshot of a real, in-progress codebase, not a finished product spec.
@@ -59,7 +59,7 @@ app/src/main/java/de/chc/rechnung/
     theme/, legal/          — theming, first-run consent text
 ```
 
-No Gradle multi-module split — everything is in the single `:app` module. (Architecture note for anyone extending this further: modules are meant to be *additive* within this one module — new entities/screens/nav entries — not split into separate Gradle modules or separate apps; see `docs/decisions-log.md`, 03.11.2026 "Architecture".)
+*(Outdated since 18.12.2026 – see section 12.)* No Gradle multi-module split — everything is in the single `:app` module. (Architecture note for anyone extending this further: modules are meant to be *additive* within this one module — new entities/screens/nav entries — not split into separate Gradle modules or separate apps; see `docs/decisions-log.md`, 03.11.2026 "Architecture".)
 
 ## 4. Data model (Room, current schema version 12)
 
@@ -167,6 +167,59 @@ Current count: 73 tests passing, covering rules/validation, Room migrations (eve
 - No order numbering, no ongoing order/invoice sync beyond the initial link, no Lieferschein PDF (Aufträge & Lieferungen).
 - No real-device verification of print/share/PDF-save for either document type (stated above, repeating deliberately since it's easy to miss).
 - No GoBD certification, no bank import, no recurring invoices, no dunning (Mahnwesen). DATEV-Format (EXTF) files are part of the tax-advisor export since 0.9.6 (preview; see decisions log 05.12.2026). Since 0.9.6 there is also a "Belege & Ausgaben" package (`belege/`: expense receipts with photo/PDF, monthly bank statement files; tables `expenses`, `bank_statements`, DB v24) whose data goes into the tax-advisor ZIP (`Belege/`, `Belege.csv`, `Kontoauszuege/`) and the DATEV "Ausgaben" batches. (ZUGFeRD/XRechnung exist since 0.9.x.)
+
+
+## 12. The app family (since 19.12.2026)
+
+Kontor is now one of four Android apps built from this repository. Data ownership is split; the apps talk to each other
+only on the device, through a signature-protected contract – still no `INTERNET` in any of them, no server, no account.
+
+### 12.1 Gradle modules
+
+| Module | Kind | App id (release / test build) | What it is |
+|---|---|---|---|
+| `:app` | application | `de.chc.rechnung` / `.unterwegs` | **Kontor** – invoices, offers, orders, customers, catalogue, payments, backup. Room DB `rechnungen.db`, schema 37 (38 reserved for S's next step). |
+| `:belege` | application | `de.chc.belege` / `.unterwegs` | **Belege & Ausgaben** – expense receipts (photo/PDF), bank statements, payment booking. Own DB `belege.db` (v1), own settings. |
+| `:zeiten` | application | `de.chc.zeiten` / `.unterwegs` | **Zeiten & Projekte** – projects and time entries; customers, hourly articles, offers, orders and invoices come from Kontor. |
+| `:scanner` | application | `de.chc.scanner` (working id) / `.unterwegs` | **Scanner** – multi-page document scans, on-device text recognition, searchable PDF, table → CSV, hand-over of a receipt to Kontor. |
+| `:verbund` | library | – | The contract between the apps: constants, payload formats, small client helpers (`Verbund`, `KontorZeitenContract`, `ScannerHandover`, `Entitlements`). No UI, no DB, no third-party dependency. |
+| `:ui-kit` | library | – | The shared look: `ui/theme/**` (styles, palettes, fonts in `res/font`), `ui/components/**`, `ui/input/Keyboard.kt`. Packages stay `de.chc.rechnung.ui.*`. The theme reads font/style/dark choices through `UiChoiceSource`, which every app's `Application` implements. |
+
+Belege and Zeiten still compile a few other Kontor sources by copying them at build time (`syncKontorShared` in their
+`build.gradle.kts`: e.g. `belege/**` resp. `zeiten/**`, `data/Enums.kt`, `domain/Amounts.kt`). Each keeps a small
+`de.chc.rechnung.RechnungApp` of its own so the copied code compiles unchanged. Kontor-only components
+(KleinunternehmerLimitCard, AttributeValuesEditor, PhoneContactPicker, PostalCheck, AppScaffold) stay in `:app`.
+
+### 12.2 The Verbund contract (`:verbund`, design: `docs/planung/CHC-KON-App-Verbund-261218-v1.md`)
+
+- Permission `de.chc.kontor.permission.VERBUND` with `protectionLevel="signature"`: only apps signed with the same key
+  can call each other. Test builds use a separate name (`-PverbundTag=TEST`), so test and release apps never mix.
+- Each app exports one ContentProvider (`<applicationId>.verbund`) answering `call(method, …)` with JSON:
+  - Kontor → others: `contract`, `entitlements` (subscription incl. 30-day grace), `business.taxStatus`
+    (Kleinunternehmer), `kontor.customers`, `kontor.products.hourly`, `kontor.offers`, `kontor.orders`,
+    `kontor.invoices`, `kontor.invoice.draftFromProject` (Zeiten asks Kontor to create an invoice draft).
+  - Belege → Kontor: `belege.handover.info` / `belege.handover.confirm` (move of receipts), `belege.markExported`,
+    `belege.deletePractice`.
+  - Zeiten → Kontor: `zeiten.projects`, `zeiten.openMinutes` (Kontor reads these live after the move).
+- Activities: `de.chc.kontor.action.SCANNER_HANDOVER` (Scanner → Kontor, a scanned receipt) and
+  `de.chc.kontor.action.OPEN_RECORD` (Zeiten → Kontor, open invoice/offer/order by id; record must exist).
+- `Verbund.findSibling` resolves a partner app only if its signature matches.
+
+### 12.3 Moving data out of Kontor („Umzug“)
+
+Belege and Zeiten started inside Kontor. Each separate app offers „… aus Kontor übernehmen“: it copies the rows 1:1
+(same tables/columns), confirms, and Kontor then marks the area as moved (`BelegeMoved`/`ZeitenMoved`). Afterwards Kontor
+shows that area read-only with a notice, and reads from the partner app live (Zeiten: `ZeitenSource.live`). Before a
+backup Kontor mirrors the moved data (`ZeitenMirror`). An incomplete hand-over changes nothing in Kontor.
+
+### 12.4 Building and testing
+
+- Release-like test builds: `./gradlew -Punterwegs -PverbundTag=TEST :app:assembleGeneralRelease :belege:assembleRelease :zeiten:assembleRelease :scanner:assembleRelease`
+  (app label „Kontor“, ids with `.unterwegs`), then zipalign + apksigner with the test key (never committed).
+- Unit/screenshot tests: `./gradlew --max-workers=4 testGeneralDebugUnitTest` for Kontor (~540 tests, ~30 min; each
+  class in its own JVM, up to 3 in parallel), `:belege:testDebugUnitTest`, `:zeiten:testDebugUnitTest`,
+  `:scanner:testDebugUnitTest`, `:verbund:testDebugUnitTest`.
+- Every release check: no `INTERNET` permission (`aapt dump permissions`), `allowBackup` off.
 
 ## Appendix: current screens (screenshots)
 

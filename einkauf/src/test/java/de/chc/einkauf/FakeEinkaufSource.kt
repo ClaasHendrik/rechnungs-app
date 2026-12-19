@@ -1,0 +1,131 @@
+package de.chc.einkauf
+
+import de.chc.verbund.KontorEinkaufContract as C
+
+/** Kontor stand-in for tests: keeps TEST data in memory and applies the same rules Z's Kontor side applies. */
+class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
+    val suppliers = mutableListOf(
+        C.Supplier(11, "L-1", "TEST Sägewerk", city = "TEST-Stadt", postalCode = "00000", role = "LIEFERANT",
+            details = C.SupplierDetails(ourCustomerNumber = "TEST-KD-4711", deliveryDays = 3, minOrderNet = "150.00")),
+        C.Supplier(12, "", "TEST Ölhandel", role = "LIEFERANT"),
+    )
+    val customers = mutableListOf(C.Supplier(21, "K-1", "TEST Kunde Holzbau", city = "TEST-Dorf", role = "KUNDE"))
+    val articles = mutableListOf(
+        C.Article(31, "TEST Rundholz Buche", unit = "Festmeter", salesPriceNet = "95.00", taxRate = "REDUCED", use = "BEIDES",
+            purchasePriceNet = "62.50", sources = listOf(
+                C.Source(1, 31, 11, "RH-01", "62.50", "Festmeter", "1", preferred = true, priceDate = "2026-12-01", leadTimeDays = 3, lastPaidNet = "61.00", lastPaidDate = "2026-11-20"),
+                C.Source(2, 31, 12, "", "60.00", "Festmeter", "1"),
+            )),
+        C.Article(32, "TEST Kettenöl", unit = "Liter", salesPriceNet = "0", taxRate = "STANDARD", use = "EINKAUF",
+            sources = listOf(C.Source(3, 32, 12, "", "18.90", "Kanister", "5", preferred = true))),
+        C.Article(33, "TEST Brennholz Sack", unit = "Sack", salesPriceNet = "6.50", taxRate = "REDUCED", use = "VERKAUF"),
+    )
+    val orders = mutableListOf(
+        C.Order(41, "B-2026-001", 11, "2026-12-10", "2026-12-15", "TEILWEISE_GELIEFERT", "", listOf(
+            C.OrderLine(51, 0, 31, "TEST Rundholz Buche", "20", "Festmeter", "62.50", "REDUCED", "12"))),
+        C.Order(42, "B-2026-002", 12, "2026-12-12", null, "GELIEFERT", "", listOf(
+            C.OrderLine(52, 0, 32, "TEST Kettenöl", "2", "Kanister", "18.90", "STANDARD", "2"))),
+    )
+    val invoices = mutableListOf(
+        // Builders' merchant invoice: chainsaw oil (goods, known source) and coffee (running costs).
+        C.ReceivedInvoice(61, "TEST Ölhandel", "", "TEST-R-9", "2026-12-14", null, "52.55", supplierId = 12,
+            lines = listOf(C.InvoiceLine(0, "TEST Kettenöl 5 l Kanister", "2", "Kanister", "37.80", "19"), C.InvoiceLine(1, "TEST Kaffee 1 kg", "1", "Packung", "11.20", "7"))),
+        // Sawmill invoice for order B-2026-001 (assigned), one line.
+        C.ReceivedInvoice(62, "TEST Sägewerk", "DE000000000", "TEST-R-77", "2026-12-16", null, "802.50", purchaseOrderId = 41, supplierId = 11,
+            lines = listOf(C.InvoiceLine(0, "RH-01 Rundholz Buche", "12", "Festmeter", "750.00", "7")),
+            splits = listOf(C.Split(0, "WARE", 41, true))),
+        // Unknown sender: stays with the Belege, never asked.
+        C.ReceivedInvoice(63, "TEST Telefonanbieter", "", "TEST-T-1", "2026-12-01", null, "39.99", supplierId = null,
+            lines = listOf(C.InvoiceLine(0, "TEST Mobilfunk Dezember", "1", "", "33.61", "19"))),
+    )
+    private var nextId = 100L
+    val calls = mutableListOf<String>()
+
+    override suspend fun suppliers() = if (answering) suppliers.toList() else null
+    override suspend fun customersOnly() = if (answering) customers.toList() else null
+    override suspend fun articles(all: Boolean) = if (!answering) null else if (all) articles.toList() else articles.filter { it.use != "VERKAUF" || it.sources.isNotEmpty() }
+
+    override suspend fun saveSupplier(s: C.Supplier): C.Answer<C.Supplier> {
+        calls += "saveSupplier"
+        if (!answering) return C.Answer(null, C.NO_ANSWER)
+        val fromCustomer = customers.firstOrNull { it.id == s.id }
+        val stored = s.copy(id = if (s.id == 0L) nextId++ else s.id, role = if (fromCustomer != null) "BEIDES" else s.role)
+        customers.removeAll { it.id == stored.id }
+        suppliers.removeAll { it.id == stored.id }; suppliers += stored
+        return C.Answer(stored)
+    }
+    override suspend fun saveArticle(a: C.ArticleUse): C.Answer<C.Article> {
+        calls += "saveArticle"
+        val stored = C.Article(if (a.id == 0L) nextId++ else a.id, a.name, a.description, a.unit, "0", a.taxRate, a.use)
+        articles.removeAll { it.id == stored.id }; articles += stored
+        return C.Answer(stored)
+    }
+    override suspend fun saveSource(s: C.Source): C.Answer<C.Source> {
+        calls += "saveSource"
+        if (suppliers.none { it.id == s.supplierId }) return C.Answer(null, "Bitte wählen Sie einen Lieferanten.")
+        val stored = s.copy(id = if (s.id == 0L) nextId++ else s.id)
+        val i = articles.indexOfFirst { it.id == s.productId }
+        val a = articles[i]
+        var sources = a.sources.filter { it.id != stored.id } + stored
+        if (stored.preferred) sources = sources.map { if (it.id != stored.id) it.copy(preferred = false) else it }
+        articles[i] = a.copy(sources = sources, purchasePriceNet = if (stored.preferred) stored.purchasePriceNet else a.purchasePriceNet,
+            use = if (a.use == "VERKAUF") "BEIDES" else a.use)
+        return C.Answer(stored)
+    }
+    override suspend fun deleteSource(id: Long): C.Answer<Long> {
+        calls += "deleteSource"
+        articles.replaceAll { a -> a.copy(sources = a.sources.filter { it.id != id }) }
+        return C.Answer(id)
+    }
+
+    override suspend fun orders() = if (answering) orders.sortedByDescending { it.number } else null
+    override suspend fun nextOrderNumber() = C.NextNumber(2026, "B-2026-%03d".format(orders.size + 1))
+
+    private fun status(o: C.Order): String = when {
+        o.status == "STORNIERT" -> o.status
+        o.lines.isNotEmpty() && o.lines.all { it.receivedQuantity.toDouble() >= it.quantity.toDouble() } -> "GELIEFERT"
+        o.lines.any { it.receivedQuantity.toDouble() > 0 } -> "TEILWEISE_GELIEFERT"
+        else -> "BESTELLT"
+    }
+    override suspend fun saveOrder(o: C.Order): C.Answer<C.Order> {
+        calls += "saveOrder"
+        if (suppliers.none { it.id == o.supplierId }) return C.Answer(null, "Bitte wählen Sie einen Lieferanten.")
+        val old = orders.firstOrNull { it.id == o.id }
+        if (old?.status == "STORNIERT") return C.Answer(null, "Eine stornierte Bestellung kann nicht mehr geändert werden.")
+        val id = old?.id ?: nextId++
+        val number = old?.number ?: nextOrderNumber()!!.number
+        val stored = o.copy(id = id, number = number, lines = o.lines.mapIndexed { i, l -> l.copy(id = nextId++, position = i) })
+            .let { it.copy(status = status(it)) }
+        orders.removeAll { it.id == id }; orders += stored
+        return C.Answer(stored)
+    }
+    override suspend fun setOrderStatus(c: C.StatusChange): C.Answer<C.Order> {
+        calls += "setOrderStatus"
+        val i = orders.indexOfFirst { it.id == c.orderId }
+        orders[i] = orders[i].copy(status = c.status).let { if (c.status == "STORNIERT") it else it.copy(status = status(it.copy(status = "BESTELLT"))) }
+        return C.Answer(orders[i])
+    }
+    override suspend fun receive(r: C.Receipt): C.Answer<C.Order> {
+        calls += "receive"
+        val i = orders.indexOfFirst { it.id == r.orderId }
+        val o = orders[i].let { o -> o.copy(lines = o.lines.map { l -> r.received[l.id]?.let { l.copy(receivedQuantity = it) } ?: l }) }
+        orders[i] = o.copy(status = status(o))
+        return C.Answer(orders[i])
+    }
+
+    override suspend fun receivedInvoices() = if (answering) invoices.toList() else null
+    override suspend fun assignInvoice(a: C.Assignment): C.Answer<C.ReceivedInvoice> {
+        calls += "assignInvoice"
+        val i = invoices.indexOfFirst { it.id == a.invoiceId }
+        invoices[i] = invoices[i].copy(purchaseOrderId = a.orderId)
+        return C.Answer(invoices[i])
+    }
+    override suspend fun saveSplits(s: C.Splits): C.Answer<C.ReceivedInvoice> {
+        calls += "saveSplits"
+        val i = invoices.indexOfFirst { it.id == s.invoiceId }
+        invoices[i] = invoices[i].copy(splits = s.splits.sortedBy { it.lineIndex })
+        return C.Answer(invoices[i])
+    }
+    var fileAnswer: C.Answer<C.ReceivedInvoice> = C.Answer(null, "Diese Rechnung ist schon gespeichert.")
+    override suspend fun addReceivedFile(uri: android.net.Uri): C.Answer<C.ReceivedInvoice> { calls += "addReceivedFile"; return fileAnswer }
+}

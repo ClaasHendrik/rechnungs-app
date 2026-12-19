@@ -1,6 +1,7 @@
 package de.chc.rechnung.ui.screens
 
 import androidx.compose.foundation.layout.offset
+import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
+import de.chc.rechnung.ui.components.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,7 +107,9 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     var showQuickCustomer by retain(id = "OfferEditorScreen.OfferEditorScreen.showQuickCustomer") { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
-    val products by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    val allProducts by app.database.productDao().observeAll().collectAsState(initial = emptyList())
+    // Einkauf A2: purchase-only articles never appear in the item picker.
+    val products = remember(allProducts) { allProducts.filter { it.productUse.isSold } }
     val categories by app.database.attributeCategoryDao().observeAll().collectAsState(initial = emptyList())
     val optionsByCategory by androidx.compose.runtime.remember(app.database) { app.database.attributeOptionDao().observeAll().map { list -> list.groupBy { it.categoryId } } }
         .collectAsState(initial = emptyMap())
@@ -320,10 +324,16 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             if (de.chc.rechnung.Modules.zeiten && locked && current?.status != OfferStatus.ABGELEHNT) {
                 var projectId by remember(savedId) { mutableStateOf<Long?>(null) }
                 LaunchedEffect(savedId) { projectId = de.chc.rechnung.zeiten.ZeitenSource.projectForOffer(app, savedId)?.id }
+                // After the move to the Zeiten app (S, Z #39): a new project is made there, never in Kontor's read-only copy.
+                val zCtx = androidx.compose.ui.platform.LocalContext.current
+                val zeitenMoved = de.chc.rechnung.verbund.ZeitenMoved.movedAt(zCtx) > 0L
                 OutlinedButton(
-                    onClick = { scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOffer(app, savedId); withContext(Dispatchers.Main) { onOpenProject(pid) } } },
+                    onClick = {
+                        if (zeitenMoved && projectId == null) de.chc.rechnung.verbund.ZeitenMoved.openZeitenApp(zCtx, offerId = savedId)
+                        else scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOffer(app, savedId); withContext(Dispatchers.Main) { onOpenProject(pid) } }
+                    },
                     modifier = Modifier.actionButton()
-                ) { de.chc.rechnung.ui.components.FitText(if (projectId != null) "Projekt öffnen (Zeiten)" else "Zeiten erfassen – Projekt anlegen") }
+                ) { de.chc.rechnung.ui.components.FitText(if (projectId != null) "Projekt öffnen (Zeiten)" else if (zeitenMoved) "In Zeiten & Projekte erfassen" else "Zeiten erfassen – Projekt anlegen") }
             }
             if (locked) {
                 TextButton(
