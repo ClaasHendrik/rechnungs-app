@@ -1132,6 +1132,30 @@
    "section": "Neu in Build 759",
    "since": "759",
    "html": "<p>Braucht Kontor (Testversion, Build 759); für Schritt 4 auch „Zeiten &amp; Projekte“ (Testversion 0.1.0). Nur mit Übungsdaten oder einem TEST-Kunden.</p><p><b>1.</b> Bereich „Zeiten &amp; Projekte“ einschalten und für einen TEST-Kunden ein Projekt anlegen (z. B. „TEST Badsanierung“). Dann eine neue Rechnung für diesen Kunden anlegen und bei „Art der Rechnung“ „Abschlagsrechnung“ wählen.</p><p><em>Erwartet:</em> Unter dem Feld „Vorhaben“ steht „Aus Ihren Projekten:“ mit dem Projektnamen als Schaltfläche. Ein Tipp darauf trägt den Namen ins Feld ein; er lässt sich danach noch ändern.</p><p><b>2.</b> Das Projekt abschließen und Schritt 1 wiederholen.</p><p><em>Erwartet:</em> Abgeschlossene Projekte werden nicht mehr vorgeschlagen.</p><p><b>3.</b> Auf dem Handy (hochkant) eine neue Rechnung öffnen und „Art der Rechnung“ ansehen.</p><p><em>Erwartet:</em> „Rechnung“ und „Abschlagsrechnung“ stehen nebeneinander und sind vollständig lesbar, „Schlussrechnung“ steht in der Zeile darunter. Auf dem Tablet stehen alle drei in einer Zeile.</p><p><b>4.</b> „Zeiten &amp; Projekte“ (Testversion) installieren und öffnen; danach in Kontor Betrieb › Zusatzbereiche › Zusatz-Apps.</p><p><em>Erwartet:</em> Die App startet ohne Fehlermeldung. In Kontor steht bei „Zeiten &amp; Projekte“ jetzt „Öffnen“ und öffnet die App.</p>"
+  },
+  {
+   "id": "tf126",
+   "nr": "TF 126",
+   "title": "App „Belege & Ausgaben“: Übernahme aus Kontor und erster Beleg",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner",
+   "since": "759",
+   "html": "<p>Braucht Kontor (Testversion, ab Build 759) und „Belege &amp; Ausgaben“ (Testversion, ab 0.1.6). Nur mit Übungsdaten oder TEST-Belegen.</p><p><b>1.</b> In Kontor einen Beleg erfassen (Lieferant „TEST Baumarkt“), dann „Belege &amp; Ausgaben“ öffnen.</p><p><em>Erwartet:</em> Oben steht „Belege aus Kontor übernehmen“ mit der Anzahl der Belege und Kontoauszüge in Kontor.</p><p><b>2.</b> „Jetzt übernehmen“ tippen.</p><p><em>Erwartet:</em> Der Beleg erscheint in der Liste der App. In Kontor sind die Belege danach nur noch zum Ansehen da, mit einem Hinweis auf die App.</p><p><b>3.</b> In der App „Beleg erfassen“, „Foto aufnehmen“ (irgendein Zettel), Lieferant „TEST Tankstelle“, Betrag eintragen, „Beleg speichern“.</p><p><em>Erwartet:</em> Der Beleg steht in der Liste, das Foto lässt sich öffnen.</p><p><b>4.</b> Ganz unten „Übungsbelege löschen“ tippen.</p><p><em>Erwartet:</em> Die Rückfrage nennt, dass nur Belege mit Lieferant „TEST…“ gelöscht werden. Nach „Übungsbelege löschen“ sind beide TEST-Belege weg.</p>"
+  },
+  {
+   "id": "tf127",
+   "nr": "TF 127",
+   "title": "App „Zeiten & Projekte“: Projekt, Stunden und Rechnungsentwurf in Kontor",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner",
+   "since": "759",
+   "html": "<p>Braucht Kontor (Testversion, ab Build 759) und „Zeiten &amp; Projekte“ (Testversion, ab 0.1.0). Nur mit einem TEST-Kunden.</p><p><b>1.</b> „Zeiten &amp; Projekte“ öffnen. Liegen in Kontor schon Zeiten, erscheint „Zeiten aus Kontor übernehmen“ – dann „Jetzt übernehmen“.</p><p><em>Erwartet:</em> Projekte und Stunden aus Kontor stehen in der App; Kontor zeigt sie danach nur noch zum Ansehen.</p><p><b>2.</b> „Neues Projekt“: Kunde aus Kontor wählen (TEST-Kunde), „Name des Projekts“ z. B. „TEST Gartenhaus“, „Projekt anlegen“.</p><p><em>Erwartet:</em> Der Kunde ist aus Kontor auswählbar, ohne ihn neu einzutippen. Das Projekt steht unter „Laufende Projekte“.</p><p><b>3.</b> „Zeit erfassen“ für das Projekt, z. B. 2 Stunden heute.</p><p><em>Erwartet:</em> Die Stunden stehen bei „Diese Woche“ und unter „Nicht abgerechnete Stunden“.</p><p><b>4.</b> Im Projekt „Rechnung erstellen“ / „Entwurf erstellen“.</p><p><em>Erwartet:</em> In Kontor liegt ein Rechnungsentwurf für den TEST-Kunden mit den Stunden. In der App stehen sie danach unter „In Rechnungsentwürfen“.</p><p><b>5.</b> In der App bei einer Rechnung, einem Angebot oder Auftrag auf „Öffnen“ tippen (ab Build 760).</p><p><em>Erwartet:</em> Kontor öffnet genau diesen Beleg, nicht nur die Startseite.</p>"
+  },
+  {
+   "id": "tf128",
+   "nr": "TF 128",
+   "title": "App „Scanner“: Seiten fotografieren, Text lesen, PDF teilen",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner",
+   "since": "759",
+   "html": "<p>Braucht „Scanner“ (Testversion). Nur mit Übungsbelegen oder beliebigem Papier, nichts mit echten Kundendaten.</p><p><b>1.</b> Scanner öffnen, „Seiten fotografieren“. Ein Blatt ganz ins Bild, möglichst auf dunklem Untergrund; zwei Seiten aufnehmen, dann „Fertig (2)“.</p><p><em>Erwartet:</em> Beide Seiten erscheinen gerade gerückt und zugeschnitten.</p><p><b>2.</b> „Text lesen und PDF erstellen“.</p><p><em>Erwartet:</em> Fortschritt „Seite 1 von 2 …“; danach „PDF mit durchsuchbarem Text“ mit Größe in KB. „Text kopieren“ und „PDF teilen“ funktionieren.</p><p><b>3.</b> Einen Zettel mit einer Tabelle scannen und „Als Tabelle (CSV)“ wählen.</p><p><em>Erwartet:</em> Die Spalten werden erkannt; ohne Tabelle kommt „In dem gelesenen Text wurde keine Tabelle gefunden.“</p><p><b>4.</b> Unter „Ihre Scans“ einen Scan löschen.</p><p><em>Erwartet:</em> Rückfrage „Scan löschen?“, danach ist er weg.</p>"
   }
  ]
 }
