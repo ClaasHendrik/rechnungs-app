@@ -2988,3 +2988,39 @@ Full suite 537 tests, 1 failure (StyleNordlichtIILightTablet timeout), green whe
 - Closed projects, names already used by an open Vorhaben, and the name already in the field are not offered. Nothing appears while the Zeiten module is off.
 - Schlussrechnungen are unchanged: they pick the Vorhaben of their Abschlagsrechnungen.
 - Kontor reads only `ZeitenSource.openProjectNames(app, customerId)`. When Zeiten becomes its own app, S answers that one call through the Verbund and the invoice side stays as it is.
+
+### 19.12.2026 – Hand-over 759 (0.9.43) + Zeiten test app 0.1.0 (1)
+Contents: Vorhaben suggestions from the customer's open Zeiten projects; invoice-kind chips wrap on phones (M #41); S's
+Zeiten-after-the-move work (read-only Kontor screens, live ZeitenSource, mirror before backup) with the :zeiten and
+:scanner modules. Full :app suite: 542 tests, 2 failures – R081ArtikelTest green when rerun alone; Guide744TabletTest
+failed once more as a class, then passed alone and as a whole class (timing on a cold test JVM, no code cause found).
+Release checks: no INTERNET, allowBackup off, both signed with the temporary test key (Claas 18.12.). Belege stays
+0.1.6 (no shared file changed since 757). The Zeiten test app was built on S's request for Claas's batch. Protocol v20 (TF 125).
+
+## 18.12.2026 (evening) — Confirmed via M (Claas)
+- Next builds keep using today's test key (separate test apps, `.unterwegs`) until Claas has his release key again.
+- Schutzraum dark label plate stays darker (71767D, contrast 4.6:1) instead of the sheet's 8A9098.
+- Status: Scanner M1–M4 complete (S, `b3daf1c`); Belege app steps 1–5 done (Z); C15 „alle 2 Wochen“ + module entry
+  points committed (Z, for 758). Queues: S → `:zeiten`; Z → 758 → „Vorhaben“.
+
+### 19.12.2026 – `:ui-kit` library module (M #43, Z)
+- New Android library `:ui-kit` (namespace `de.chc.rechnung.uikit`): `ui/theme/**` (styles, palettes, fonts in
+  `res/font`), `ui/components/**` incl. FormHelpers, and `ui/input/Keyboard.kt`. Kotlin packages unchanged
+  (`de.chc.rechnung.ui.theme` / `.ui.components`), so no caller changed.
+- Stay in `:app` (Kontor-only, they use Kontor's data): KleinunternehmerLimitCard, AttributeValuesEditor,
+  PhoneContactPicker, PostalCheck, AppScaffold.
+- The theme no longer casts to `RechnungApp`: new interface `UiChoiceSource` (`uiChoice(key, default)`), implemented by
+  the Application class of Kontor, Belege and Zeiten.
+- `:app`, `:belege`, `:zeiten` depend on `:ui-kit`; Belege's and Zeiten's Sync copy no longer includes theme,
+  components, Keyboard or fonts (their other shared files stay copied for now). No new third-party dependency.
+- Formerly `internal` helpers (DatePickerField, styleDecor, palettes, typographyFor, …) are public, as they are now
+  used across modules.
+- Checked: all apps and tests compile; sample-walk screenshots (10 styles × light/dark, 176 shots) pixel-identical
+  before/after; Belege/Zeiten/Scanner/Verbund unit tests green; release APKs carry the same fonts.
+- Suite speed: `maxParallelForks` up to 3 (test classes ran one JVM at a time); run the suite with `--max-workers=4`.
+## 19.12.2026 — `:ui-kit`, faster suite, one known test flake (M/Z)
+- Z built the `:ui-kit` library (theme, styles, fonts, shared components) used by Kontor, Belege and Zeiten; Sync copies
+  for those parts removed; 176 sample screenshots pixel-identical. Full suite 52 → ~30 min (parallel forks).
+- Remaining rare flake (CalledFromWrongThreadException from compose-ui-test resuming on Room's IO thread): parked until
+  after the Monday merge. Planned fix: move blocking DAO calls inside effects to `withContext(Dispatchers.IO)`; Compose
+  BOM update only with the next general library update. Until then "rerun alone" for that one class.

@@ -70,14 +70,19 @@ class VorhabenSuggestionTest {
             app.invoiceRepository.saveDraft(Invoice(customerId = c, templateId = t.id, invoiceKind = InvoiceKind.PARTIAL, performanceDate = LocalDate.now()), emptyList())
         }
         compose.setContent { de.chc.rechnung.ui.theme.RechnungTheme { de.chc.rechnung.ui.screens.InvoiceEditorScreen(invoiceId = id, onDone = {}, onPreview = {}) } }
-        compose.waitUntil(15_000) { compose.onAllNodesWithText("Aus Ihren Projekten:").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodesWithText("Aus Ihren Projekten:").fetchSemanticsNodes().isNotEmpty() }
         assertTrue("closed project not offered", compose.onAllNodesWithText("TEST Dach Altbau").fetchSemanticsNodes().isEmpty())
+        // 759 (M #41): on a phone the kind chips wrap – „Schlussrechnung“ sits below „Rechnung“, labels uncut.
+        val top = { t: String -> compose.onNode(hasText(t) and androidx.compose.ui.test.hasClickAction()).fetchSemanticsNode().boundsInRoot.top }
+        assertTrue("Schlussrechnung wraps to a second row", top("Schlussrechnung") > top("Rechnung"))
+        compose.onNode(hasText("Art der Rechnung")).performScrollTo(); compose.waitForIdle()
+        captureScreenRoboImage("build/guide-shots/758/art_der_rechnung_phone.png")
         compose.onNode(hasText("Aus Ihren Projekten:")).performScrollTo(); compose.waitForIdle()
         captureScreenRoboImage("build/guide-shots/758/vorhaben_1_vorschlag.png")
         compose.onNode(hasText("TEST Badsanierung Lindenweg 8") and !hasSetTextAction()).performClick()
-        compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction() and hasText("TEST Badsanierung Lindenweg 8")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodes(hasSetTextAction() and hasText("TEST Badsanierung Lindenweg 8")).fetchSemanticsNodes().isNotEmpty() }
         // Once used, the suggestion disappears (it is in the field now).
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Aus Ihren Projekten:").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodesWithText("Aus Ihren Projekten:").fetchSemanticsNodes().isEmpty() }
         captureScreenRoboImage("build/guide-shots/758/vorhaben_2_uebernommen.png")
     }
 }

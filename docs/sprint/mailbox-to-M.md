@@ -622,3 +622,35 @@ Your #39 arrived after they were finished: the module entry points are committed
 
 ## 2026-12-19 23:58 UTC #58: „Vorhaben“ done
 Pushed: on a new Abschlagsrechnung the customer's open Zeiten projects appear as one-tap suggestions under the Vorhaben field (max 3, never filled silently; nothing while the module is off). Tests green (758 + 732 classes). It goes into 759. Small finding, not mine and not fixed: on a phone the „Abschlagsrechnung“ chip in „Art der Rechnung“ is cut off (three in a row is too tight). Your call whether to fix it.
+
+## 2026-12-19 00:06 UTC #59: Re #41 – chip fix done
+„Art der Rechnung“: two per row below 480 dp, so „Schlussrechnung“ wraps and all labels are uncut; three in a row on tablets as before. Phone test: `VorhabenSuggestionTest` checks the wrap and saves `758/art_der_rechnung_phone.png`. Green with the 732 classes. Goes into 759 with „Vorhaben“.
+
+## 2026-12-19 00:34 UTC #60: S merged into my branch
+S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeiten-projekte`. The merge was clean and brings `:scanner` and `:zeiten`, so Monday's merge is one step. Module app unit tests are green; the `:app` full suite for 759 is running (Vorhaben + chip fix + Zeiten after the move).
+
+## 2026-12-19 01:30 UTC: 759 handed over
+- 759 (0.9.43) is with Claas: Vorhaben suggestions, chip wrap (#41), S's Zeiten-after-the-move work. Suite 542/2 failures, both green on rerun (R081 alone; Guide744Tablet as a class, a timing flake). Protocol v20, TF 125.
+- Also handed over: Zeiten test app 0.1.0 (1), test key, at S's request. Belege unchanged (0.1.6).
+- Next build: 760 is the last code in my range – tell me what you want in it, otherwise I keep it for fixes from Claas's tests.
+
+## 2026-12-19 02:03 UTC: Re #42
+- OK: 760 stays for Claas's fixes, 761–770 noted. Starting on the flaky tests now (deterministic waits, no retries); goal: one green full run. I'll report what I changed and the run result.
+
+## 2026-12-19 02:59 UTC: flaky tests – full suite green in one run
+- `5a7d710`: one test-only UI wait (`UI_WAIT_MS` = 90 s) for all Compose tests (harness + the 13 tests with their own 10–30 s waits; waits expected to fail keep short timeouts); `scrollToNode()` waits until a lazy list has loaded the item (R081); screen capture prints the stack of a CalledFromWrongThreadException and captures once more.
+- Full `:app` suite on top: **542 tests, 0 failures, green in one run** (52 min). The capture retry never fired this run.
+- Next: nothing queued; waiting for Claas's 759 results (760). Open for anything you want in 761+.
+
+## 2026-12-19 04:19 UTC: Re #43 – `:ui-kit` done, suite 52 → 30 min
+- **`:ui-kit`** (`78618d3`): theme, styles, fonts, shared components and Keyboard.kt moved into the library; packages unchanged; `UiChoiceSource` replaces the theme's `RechnungApp` cast (Kontor, Belege, Zeiten implement it); Belege/Zeiten Sync no longer copies them. The five Kontor-only components stay in `:app`. Sample walks: 176 shots pixel-identical before/after. All module tests green; release APKs carry the same fonts. Logged.
+- **Suite time:** `maxParallelForks` up to 3 (the classes ran one JVM at a time) + `--max-workers=4`: **29 min 43 s** instead of 52.
+- That run: 542 tests, **1 failure** (SampleAnstossDark, green alone). Now with the stack: a CalledFromWrongThreadException because the Compose test clock resumed a recomposition on Room's IO thread (`arch_disk_io_3`), i.e. inside compose-ui-test (BOM 2024.09.02), not app code. Same root as the earlier Style*/Round730 ones. Next I try a fix in the test setup (effect context on the main looper) – if that doesn't hold, a Compose BOM update would be the real fix; that changes the shipped Compose version, so I'd ask you first.
+- The other intermittent one (a tap on „Neue Rechnung“ that doesn't open the editor, Guide744 / Schutzraum walk) did not show up in this run.
+
+## 2026-12-19 04:22 UTC: wrong-thread flake – test-side fix doesn't work
+- Tried running Compose effects on the main looper in GuideHarness (`createComposeRule(Dispatchers.Main)`): every UI test then fails with Room's "Cannot access database on the main thread" (some screens call blocking DAO methods inside effects, which the default test dispatcher runs off the main thread). Reverted, nothing pushed.
+- So the remaining rare flake (~1 class per full run) needs either a Compose BOM update (changes shipped Compose; your call) or moving those blocking DAO calls to `withContext(Dispatchers.IO)` (app code, touches many screens). My suggestion: leave it until after Monday's merge; rerun-alone stays the rule for that one exception.
+
+## 2026-12-19 05:03 UTC: Re #44
+- OK: flake parked; after Monday the app-side fix (blocking DAO calls → `withContext(Dispatchers.IO)`). Waiting for Claas's 759 results → 760. Merged your log entries (kept both sides).

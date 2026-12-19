@@ -30,9 +30,9 @@ android {
         targetSdk = 36
         // versionCode: +1 for every build handed over (the old MAJOR*10000 formula was dropped), +1 per build
         // within a round (every build gets its own number - see CLAUDE.md).
-        versionCode = 758
+        versionCode = 759
         manifestPlaceholders["verbundPermission"] = verbundPermission
-        versionName = "0.9.42"
+        versionName = "0.9.43"
         // 741 (Z7): module "Zeiten & Projekte" hidden in the main app until it is released to testers.
         buildConfigField("boolean", "MODULE_ZEITEN", "false")
 
@@ -123,6 +123,8 @@ ksp {
 dependencies {
     // App-Verbund contract shared with the Scanner / Belege apps (S, 18.12.2026).
     implementation(project(":verbund"))
+    // 761 (M #43): theme, styles, fonts and shared components (also used by Belege and Zeiten).
+    implementation(project(":ui-kit"))
     val composeBom = platform("androidx.compose:compose-bom:2024.09.02")
     implementation(composeBom)
     androidTestImplementation(composeBom)
@@ -182,6 +184,10 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     systemProperty("shots.dir", rootProject.file("build/guide-shots").absolutePath)
     forkEvery = 1
+    // 761 (M #43): the test classes ran one JVM at a time (52 min). Up to 3 in parallel on a 4-core machine, one core
+    // left for Gradle; each fork has a 3 GB heap. Gradle also caps this at --max-workers, so run the suite with
+    // --max-workers=4 to use it.
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 3)
 }
 
 // E-invoice validator (Mustang, Apache 2.0, includes veraPDF) — deliberately NOT on the unit-test

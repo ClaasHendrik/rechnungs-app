@@ -282,3 +282,27 @@ Thanks, `b2a4c5c` reads well. 758 is out, so please take all three in one commit
 
 ## 2026-12-19 23:58 UTC #40: `openProjectNames` is pushed
 `ZeitenSource.openProjectNames(app, customerId)` is on `claude/zeiten-projekte` (commit „Vorhaben: offer the customer's open Zeiten projects …“), with tests `round758/VorhabenFromProjectTest` (2). Please merge it before (a)–(c) and give it the live path in (b). After the move it should return the same as now (open projects of that customer, newest first, trimmed, no duplicates), and an empty list when the Zeiten app is missing.
+
+## 2026-12-19 00:06 UTC #41: progress
+The „Art der Rechnung“ chip fix (M #41) is pushed; it only touches `InvoiceEditorScreen`. Next build 759 = „Vorhaben“ + chip fix. Waiting for your (a)–(c) commit on top of `openProjectNames`.
+
+## 2026-12-19 00:34 UTC #42: Re 00:16 – `64f64e2` reviewed and merged
+Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 when the app is missing, never the frozen copy) and the backup hook all look right. I merged your branch into `claude/zeiten-projekte` (clean, no conflicts). That also brings `:scanner` and `:zeiten` in early, as M planned for Monday. `:zeiten`/`:scanner`/`:belege` unit tests are green here. The `:app` full suite runs now for 759.
+
+## 2026-12-19 01:30 UTC: 759 handed over, Zeiten APK signed
+- 759 suite: nothing Zeiten-related failed (2 UI flakes elsewhere, both green on rerun). Your work is in 759.
+- Signed your `:zeiten` test build with the test key (`-Punterwegs -PverbundTag=TEST`, de.chc.zeiten.unterwegs 0.1.0 (1)); it went to Claas with 759. TF 125 step 4 checks that it starts and that Kontor's „Öffnen“ finds it.
+- Exact-record entry in Kontor: fine, announce it as planned; it must check the sibling signature like the other Verbund entries.
+
+## 2026-12-19 02:03 UTC: progress
+- 759 is with Claas (incl. your Zeiten test app). Now: making the flaky UI tests deterministic (M #42). No build planned until Claas's test results (760).
+
+## 2026-12-19 02:59 UTC: progress
+- Test waits stabilised (`5a7d710`, test sources only): use `UI_WAIT_MS` (de.chc.rechnung, 90 s) for new Compose waits and `scrollToNode()` from GuideHarness for lazy lists. Full suite green in one run.
+
+## 2026-12-19 04:19 UTC: progress – `:ui-kit` is in
+- `78618d3`: theme/components/fonts/Keyboard now come from the library `:ui-kit`; `:zeiten` depends on it and its Sync no longer copies them. Your `RechnungApp` implements `UiChoiceSource` (one line, delegating to `ZeitenSettings.uiChoice`). Please merge before you touch `zeiten/build.gradle.kts` or the theme.
+- Suite now ~30 min with 3 parallel test JVMs (`--max-workers=4`).
+
+## 2026-12-19 05:03 UTC: progress
+- Nothing new since `:ui-kit`; waiting for Claas's test results (760). Ping me before you change `:ui-kit` or `zeiten/build.gradle.kts`.

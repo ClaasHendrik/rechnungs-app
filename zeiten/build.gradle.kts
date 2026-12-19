@@ -30,10 +30,7 @@ val syncKontorShared by tasks.registering(Sync::class) {
         into("java")
         include(
             "de/chc/rechnung/zeiten/**",
-            "de/chc/rechnung/ui/components/**",
-            "de/chc/rechnung/ui/theme/**",
             "de/chc/rechnung/ui/AppAccess.kt",
-            "de/chc/rechnung/ui/input/Keyboard.kt",
             "de/chc/rechnung/data/Enums.kt",
             "de/chc/rechnung/domain/Amounts.kt",
             "de/chc/rechnung/domain/Address.kt",
@@ -42,11 +39,6 @@ val syncKontorShared by tasks.registering(Sync::class) {
         exclude(
             "de/chc/rechnung/zeiten/ZeitenModels.kt",
             "de/chc/rechnung/zeiten/ZeitenMigration.kt",
-            "de/chc/rechnung/ui/components/KleinunternehmerLimitCard.kt",
-            "de/chc/rechnung/ui/components/AttributeValuesEditor.kt",
-            "de/chc/rechnung/ui/components/PhoneContactPicker.kt",
-            "de/chc/rechnung/ui/components/PostalCheck.kt",
-            "de/chc/rechnung/ui/components/AppScaffold.kt",
         )
     }
     // The same entities as in Kontor (same tables and columns, so the hand-over copies rows 1:1), but the foreign keys
@@ -56,7 +48,6 @@ val syncKontorShared by tasks.registering(Sync::class) {
         include("de/chc/rechnung/zeiten/ZeitenModels.kt")
         filter { line -> if (Regex("""ForeignKey\(entity = (Customer|Offer|Order|Product|Invoice)::class""").containsMatchIn(line)) "" else line }
     }
-    from(kontorMain.resolve("res/font")) { into("res/font") }
 }
 
 android {
@@ -104,6 +95,8 @@ tasks.matching { it.name.startsWith("ksp") }.configureEach { dependsOn(syncKonto
 ksp { arg("room.generateKotlin", "false") }
 
 dependencies {
+    // 761 (M #43): the shared look comes from :ui-kit instead of copies of app/src/main.
+    implementation(project(":ui-kit"))
     implementation(project(":verbund"))
     val composeBom = platform("androidx.compose:compose-bom:2024.09.02")
     implementation(composeBom)

@@ -24,7 +24,7 @@ fun InfoNote(text: String, modifier: Modifier = Modifier, warning: Boolean = fal
 }
 
 @Composable
-internal fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, modifier: Modifier = Modifier.halfWidth(), onChange: (LocalDate) -> Unit) {
+fun DatePickerField(label: String, date: LocalDate, enabled: Boolean, modifier: Modifier = Modifier.halfWidth(), onChange: (LocalDate) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     OutlinedTextField(
         value = date.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")),

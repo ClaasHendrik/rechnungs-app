@@ -22,8 +22,8 @@ class ShortcutRegistry {
     private class Entry(val shortcut: Shortcut, val action: () -> Unit)
     private val entries = mutableStateListOf<Entry>()
 
-    internal fun add(shortcut: Shortcut, action: () -> Unit): Any = Entry(shortcut, action).also { entries.add(it) }
-    internal fun remove(handle: Any) { entries.remove(handle) }
+    fun add(shortcut: Shortcut, action: () -> Unit): Any = Entry(shortcut, action).also { entries.add(it) }
+    fun remove(handle: Any) { entries.remove(handle) }
 
     /** Runs the newest handler for [shortcut]; false if none is registered. */
     fun dispatch(shortcut: Shortcut): Boolean {

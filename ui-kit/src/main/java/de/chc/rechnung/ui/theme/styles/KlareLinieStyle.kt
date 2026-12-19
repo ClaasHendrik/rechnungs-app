@@ -6,7 +6,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import de.chc.rechnung.R
+import de.chc.rechnung.uikit.R
 import de.chc.rechnung.ui.theme.AppStyle
 import de.chc.rechnung.ui.theme.NordlichtDarkColors
 import de.chc.rechnung.ui.theme.NordlichtDarkPalette

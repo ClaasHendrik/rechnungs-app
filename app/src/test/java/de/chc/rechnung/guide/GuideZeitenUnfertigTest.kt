@@ -55,7 +55,7 @@ abstract class GuideZeitenUnfertigBase : GuideHarness() {
         // The rate list is reloaded, not taken from the stored input: with TEST Geselle there, the empty-list hint is gone.
         scrollTo(text("Tätigkeit / Stundensatz"))
         // The list loads in the background; under load the hint can show for a moment before the rates arrive.
-        compose.waitUntil(15_000) { compose.onAllNodes(hasText("Tipp: Stundensätze", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(de.chc.rechnung.UI_WAIT_MS) { compose.onAllNodes(hasText("Tipp: Stundensätze", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test fun projektKannGespeichertWerden() {

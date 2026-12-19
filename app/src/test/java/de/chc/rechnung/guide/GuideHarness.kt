@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
@@ -161,10 +162,10 @@ abstract class GuideHarness {
 
     /**
      * 30 s, not 10 s (0.9.3): a cold test JVM drawing its first Compose screen under Robolectric can take
-     * longer than 10 s when the machine is busy with other work. Two tests timed out that way once in the
-     * 0.9.1 full run and passed on re-run. A real hang still fails, just later.
+     * longer than 10 s when the machine is busy with other work. 760: 90 s, shared with all Compose tests
+     * (see [de.chc.rechnung.UI_WAIT_MS]). A real hang still fails, just later.
      */
-    protected val UI_TIMEOUT_MS = 30_000L
+    protected val UI_TIMEOUT_MS = de.chc.rechnung.UI_WAIT_MS
 
     protected fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = UI_TIMEOUT_MS) {
         compose.waitUntil(timeoutMs) {
@@ -250,6 +251,19 @@ abstract class GuideHarness {
         node.performTextReplacement(current + value)
         compose.waitForIdle()
     }
+    /**
+     * 760: scrolls the first lazy list to the item matching [matcher], waiting until the list has loaded it. Right
+     * after a screen opens the list can still be empty (data comes from a Flow), and performScrollToNode then fails
+     * at once with "No node found … in scrollable container" (R081).
+     */
+    protected fun scrollToNode(matcher: SemanticsMatcher) {
+        compose.waitUntil(UI_TIMEOUT_MS) {
+            val lists = compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())
+            val n = lists.fetchSemanticsNodes().size
+            (0 until n).any { i -> runCatching { lists[i].performScrollToNode(matcher) }.isSuccess }
+        }
+        compose.waitForIdle()
+    }
     protected fun scrollTo(node: SemanticsNodeInteraction) = apply { runCatching { node.performScrollTo() }; compose.waitForIdle() }
     protected fun shortcut(s: Shortcut) { compose.runOnUiThread { shortcuts.dispatch(s) }; compose.waitForIdle() }
 
@@ -265,7 +279,14 @@ abstract class GuideHarness {
         compose.waitForIdle()
         val rects = targets.map { it.fetchSemanticsNode().screenRect() }
         val raw = File(outDir, "raw/$name.png").also { it.parentFile!!.mkdirs() }
-        captureScreenRoboImage(raw, RoborazziOptions())
+        // 760: a rare CalledFromWrongThreadException came out of the capture (Style* walks, Round730) and passed on
+        // rerun. Print the whole stack so the cause can be found, settle once and capture again.
+        try { captureScreenRoboImage(raw, RoborazziOptions()) } catch (e: RuntimeException) {
+            if (e.javaClass.simpleName != "CalledFromWrongThreadException") throw e
+            System.err.println("shot($name): CalledFromWrongThreadException, settling and capturing again"); e.printStackTrace()
+            compose.waitForIdle(); Thread.sleep(200); compose.waitForIdle()
+            captureScreenRoboImage(raw, RoborazziOptions())
+        }
         val bmp = BitmapFactory.decodeFile(raw.absolutePath).copy(Bitmap.Config.ARGB_8888, true)
         if (rects.isNotEmpty()) Markers.draw(bmp, union(rects), number)
         File(outDir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }

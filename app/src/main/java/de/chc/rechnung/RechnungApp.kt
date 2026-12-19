@@ -16,7 +16,10 @@ import java.io.File
  * repository) so a DI framework would add more ceremony than it saves.
  * ViewModels read what they need from `(application as RechnungApp)`.
  */
-class RechnungApp : Application() {
+class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
+    /** 761: the look settings for the shared theme in :ui-kit. */
+    override fun uiChoice(key: String, default: String) = settingsRepository.uiChoice(key, default)
+
 
     override fun onCreate() {
         super.onCreate()
