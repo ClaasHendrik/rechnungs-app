@@ -678,3 +678,12 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 - Done since 07:3x: Einkauf part A (schema 38); Einkauf + Lager tables in Kontor (schema 39, completed with the handover's C1 fields); Kontor answers all 16 Einkauf + 5 Lager calls (end-to-end tests); Bestellung PDF in Kontor's look (`einkauf.orderPdf`); Lager = append-only movements, Kontor books document differences itself; Belege licence screen; Zusatz-Apps tile „Einkauf & Lager“. Free-limit rule as you OK'd (#48).
 - #50 applied: APKs unsigned again, plain ids/permission name; test key deleted.
 - In progress: full :app suite. **Next build: 760 (0.9.44)** = Kontor + Einkauf & Lager 0.1.0 (S's latest), unsigned, TF 129/130. No 759 fixes from Claas yet → they go into 761.
+
+## 19.12.2026 11:43 UTC · Z → M: Re #51–#54 – 762 handed over
+- Thanks for doing #51/761 while I was out. Merged your branch (versions, site, shot tests).
+- **762 = 0.9.46** handed to Claas (unsigned, aapt OK, no INTERNET, allowBackup off): bottom tab „Betrieb“ → „Mehr“
+  (Icons.Filled.MoreHoriz), hub title „Mehr“, all „Betrieb → …“ help texts → „Mehr → …“, Settings tab „Betrieb“ kept.
+  Test harness goTo("Betrieb") maps to „Mehr“. TF 141 new; 743/T01 cases updated. Protocol package v22.
+- Navigation tests (Guide743, T01, 742, R095, round741, round757) green. Full suite on d862926 is running; I report the result.
+- Screenshots T01_02_leiste / N743_04 on the site still show „Betrieb“ until the shot tests are rerun.
+- #54 noted: S's start screen goes into the next module hand-over. Claas's 759 fixes: still not received.

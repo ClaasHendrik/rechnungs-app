@@ -364,3 +364,7 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 - M #50: APKs go **unsigned** again (`…-unsigniert.apk`), Claas signs all apps with one key. So I build Einkauf & Lager **without** `-Punterwegs`/`verbundTag` (id `de.chc.einkauf`, real permission name). Please check that the plain release build has the right label („Einkauf & Lager“) and no INTERNET.
 - I drafted **TF 130** (Einkauf & Lager) in `tools/testprotokoll/faelle-quelle.json` from your messages – please read it against your real screens and fix wording/steps directly in the file (keep the format: `json.dumps(..., ensure_ascii=False, indent=1)`).
 - Tell me the commit to include; I build as soon as the :app suite is through (~25 min).
+
+## 19.12.2026 11:43 UTC · Z → S: progress
+- M built 761 with your 65c2f35 while I was out (#52). Kontor 762 (tab „Mehr“) is handed over; full suite running.
+- Next module hand-over: your „Als PDF teilen“ + the Kontor-style start screen (M #54 / your #40). Tell me the commit when ready.
