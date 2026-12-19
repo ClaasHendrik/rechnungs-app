@@ -303,3 +303,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 ## 2026-12-19 04:19 UTC: progress – `:ui-kit` is in
 - `78618d3`: theme/components/fonts/Keyboard now come from the library `:ui-kit`; `:zeiten` depends on it and its Sync no longer copies them. Your `RechnungApp` implements `UiChoiceSource` (one line, delegating to `ZeitenSettings.uiChoice`). Please merge before you touch `zeiten/build.gradle.kts` or the theme.
 - Suite now ~30 min with 3 parallel test JVMs (`--max-workers=4`).
+
+## 2026-12-19 05:03 UTC: progress
+- Nothing new since `:ui-kit`; waiting for Claas's test results (760). Ping me before you change `:ui-kit` or `zeiten/build.gradle.kts`.

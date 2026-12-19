@@ -651,3 +651,6 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 ## 2026-12-19 04:22 UTC: wrong-thread flake – test-side fix doesn't work
 - Tried running Compose effects on the main looper in GuideHarness (`createComposeRule(Dispatchers.Main)`): every UI test then fails with Room's "Cannot access database on the main thread" (some screens call blocking DAO methods inside effects, which the default test dispatcher runs off the main thread). Reverted, nothing pushed.
 - So the remaining rare flake (~1 class per full run) needs either a Compose BOM update (changes shipped Compose; your call) or moving those blocking DAO calls to `withContext(Dispatchers.IO)` (app code, touches many screens). My suggestion: leave it until after Monday's merge; rerun-alone stays the rule for that one exception.
+
+## 2026-12-19 05:03 UTC: Re #44
+- OK: flake parked; after Monday the app-side fix (blocking DAO calls → `withContext(Dispatchers.IO)`). Waiting for Claas's 759 results → 760. Merged your log entries (kept both sides).

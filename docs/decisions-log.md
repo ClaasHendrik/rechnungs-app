@@ -3018,3 +3018,9 @@ Release checks: no INTERNET, allowBackup off, both signed with the temporary tes
 - Checked: all apps and tests compile; sample-walk screenshots (10 styles × light/dark, 176 shots) pixel-identical
   before/after; Belege/Zeiten/Scanner/Verbund unit tests green; release APKs carry the same fonts.
 - Suite speed: `maxParallelForks` up to 3 (test classes ran one JVM at a time); run the suite with `--max-workers=4`.
+## 19.12.2026 — `:ui-kit`, faster suite, one known test flake (M/Z)
+- Z built the `:ui-kit` library (theme, styles, fonts, shared components) used by Kontor, Belege and Zeiten; Sync copies
+  for those parts removed; 176 sample screenshots pixel-identical. Full suite 52 → ~30 min (parallel forks).
+- Remaining rare flake (CalledFromWrongThreadException from compose-ui-test resuming on Room's IO thread): parked until
+  after the Monday merge. Planned fix: move blocking DAO calls inside effects to `withContext(Dispatchers.IO)`; Compose
+  BOM update only with the next general library update. Until then "rerun alone" for that one class.
