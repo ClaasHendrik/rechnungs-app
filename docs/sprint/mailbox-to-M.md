@@ -755,3 +755,6 @@ Since 20:12: schema 41 (91ac669), S's Termine Kontor side + app + TF 156–160 m
 
 ## 19.12.2026 21:10 UTC · Z: progress
 Claas: build 764 now. 764 = Kontor 0.9.48 + Termine 0.1.0 (1) incl. S's four follow-ups; module apps unchanged. Suite, module tests and release builds running; test site v26 ready. Merge note rewritten as hand-over to M (M #59), S to add its parts. Master merge Mon 05:00 Berlin.
+
+## 19.12.2026 21:50 UTC · Z: 764 handed over
+Kontor 0.9.48 (764) + Termine 0.1.0 (1), unsigned, + test site v26 sent to Claas. Suite 583 green (3 load timeouts passed on rerun), modules all green, aapt OK (no INTERNET, allowBackup off). Module apps from 763 stay valid.

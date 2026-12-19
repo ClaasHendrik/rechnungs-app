@@ -1,6 +1,6 @@
 # Merge note for Monday 21.12.2026 – and hand-over to M from Thursday (Z → M / Claas)
 
-**Kept current with every push (M #58).** Last update: 19.12.2026, 21:15 UTC – Z.
+**Kept current with every push (M #58).** Last update: 19.12.2026, 21:50 UTC – Z.
 
 S and Z are gone after **Mon 21.12. 06:00**. From **Thursday** M works through Claas's test results alone (M #59/#47).
 This note is meant to let M continue without asking anyone. **S's detailed parts** (Scanner, Zeiten, Einkauf app,
@@ -21,12 +21,12 @@ other.
 
 | App | Package | Version (code) | Last handed over |
 |---|---|---|---|
-| Kontor | de.chc.rechnung | 0.9.48 (764) | 764 set, 19.12. evening |
+| Kontor | de.chc.rechnung | 0.9.48 (764) | 764 set, 19.12. 21:50 (protocol v26) |
 | Belege & Ausgaben | de.chc.belege | 0.1.6 (10) | 763 set, 19.12. 16:40 |
 | Scanner | de.chc.scanner (working id) | 0.1.0 (7) | 763 set |
 | Zeiten & Projekte | de.chc.zeiten | 0.1.0 (4) | 763 set |
 | Einkauf & Lager | de.chc.einkauf | 0.1.0 (3) | 763 set |
-| Termine | de.chc.termine (working id) | 0.1.0 (1) | 764 set |
+| Termine | de.chc.termine (working id) | 0.1.0 (1) | 764 set, 19.12. 21:50 |
 
 **Shared rule (Claas 19.12.): all app data lives in Kontor's database.**
 - The extra apps read and write through Kontor's Verbund provider. Kontor declares the signature permission
@@ -111,7 +111,9 @@ other.
 - Full suite: `tools/full-suite.sh 4`. It runs `testGeneralDebugUnitTest`, then reruns each failed class alone.
   Exit codes: 0 green, 1 real failures, 2 build error.
   - Why: under load a different UI test times out in each run and passes alone.
-  - Last run: 579 green after 1 rerun.
+  - Last run (764, 97aa62c): 583 green after 3 reruns; modules belege 17, scanner 37, zeiten 13, einkauf 34,
+    verbund 30, termine 24 – all green.
+  - `:app:packageGeneralRelease` sometimes fails without a message; running it again works.
   - Takes about 45 min.
 - Module tests: `./gradlew :belege:testDebugUnitTest :scanner:testDebugUnitTest :zeiten:testDebugUnitTest
   :einkauf:testDebugUnitTest :verbund:testDebugUnitTest :termine:testDebugUnitTest`
