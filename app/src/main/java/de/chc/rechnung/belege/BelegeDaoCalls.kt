@@ -10,6 +10,9 @@ import java.time.LocalDate
  * the Belege app's tests run it on a scratch database as a stand-in Kontor. Answers {"ok": value} or {"error": text}.
  */
 object BelegeDaoCalls {
+    /** Where receipt files live (filesDir/belege) – for Kontor's file calls. */
+    fun filesDir(context: android.content.Context): java.io.File = Belege.dir(context)
+
     private fun ok(v: Any?) = JSONObject().put("ok", v ?: JSONObject.NULL)
     private fun error(msg: String) = JSONObject().put("error", msg)
 
