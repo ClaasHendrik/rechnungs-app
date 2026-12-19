@@ -1,5 +1,7 @@
 package de.chc.rechnung.zeiten.ui
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -70,6 +72,15 @@ private suspend fun onMain(block: () -> Unit) = kotlinx.coroutines.withContext(k
 
 private val dFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private val dayFmt = DateTimeFormatter.ofPattern("EEEE, d. MMMM yyyy", Locale.GERMANY)
+
+/**
+ * Claas 19.12.2026: at the entry point of a save, say plainly that only a complete, saved record is stored – nothing
+ * half (Kontor saves each step all-or-nothing).
+ */
+internal const val SAVE_HINT = "Hinweis: Gespeichert wird nur, was vollständig eingegeben und mit „Speichern“ bestätigt ist – nie etwas Halbes."
+
+@Composable
+private fun SaveHint() = Text(SAVE_HINT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
 
 /** Text in less weight: information from another module that is not recorded time (e.g. what was offered). */
 @Composable
@@ -524,8 +535,10 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
             }
             OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name des Projekts *") }, modifier = Modifier.fillMaxWidth(),
                 supportingText = { Text("z. B. „Badsanierung Lindenweg 8“ oder „Gartenpflege 2027“") })
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(checked = siteEnabled, onCheckedChange = { siteEnabled = it })
+            // TalkBack: one stop with label and state (the whole row toggles).
+            Row(Modifier.toggleable(siteEnabled, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { siteEnabled = it }),
+                verticalAlignment = Alignment.CenterVertically) {
+                Switch(checked = siteEnabled, onCheckedChange = null)
                 Spacer(Modifier.width(8.dp))
                 Text("Eigene Adresse (Baustelle / Objekt)")
             }
@@ -544,6 +557,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
             }
             OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notiz (intern)") }, modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 5)
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            SaveHint()
             Button(
                 onClick = {
                     scope.launch {
@@ -732,8 +746,9 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             if (existing == null && workers.size > 1) Light("Es werden ${workers.size} Einträge mit derselben Zeit gespeichert – einer je Person.")
 
             // What and at which rate – from „Artikel & Leistungen“ (items priced per Stunde), so the rate is typed once.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(checked = billable, onCheckedChange = { billable = it }, enabled = !locked)
+            Row(Modifier.toggleable(billable, enabled = !locked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { billable = it }),
+                verticalAlignment = Alignment.CenterVertically) {
+                Switch(checked = billable, onCheckedChange = null, enabled = !locked)
                 Spacer(Modifier.width(8.dp))
                 Column {
                     Text("Abrechenbar")
@@ -766,6 +781,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Was wurde gemacht? (optional)") }, enabled = !locked,
                 modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 4)
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (!locked) SaveHint()
             if (!locked) Button(
                 onClick = {
                     scope.launch {
@@ -827,8 +843,9 @@ fun InvoiceFromProjectDialog(projectId: Long, onDismiss: () -> Unit, onCreated: 
                     style = MaterialTheme.typography.bodySmall
                 )
                 Zeiten.InvoiceMode.entries.forEach { m ->
-                    Row(Modifier.fillMaxWidth().clickable { mode = m }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = mode == m, onClick = { mode = m })
+                    Row(Modifier.fillMaxWidth().selectable(mode == m, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { mode = m }),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = mode == m, onClick = null)
                         Column { Text(m.label); Text(m.hint, style = MaterialTheme.typography.bodySmall) }
                     }
                 }

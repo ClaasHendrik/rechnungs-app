@@ -74,10 +74,26 @@ object KontorZeitenContract {
     const val ENTRIES_RELEASE_INVOICE = "entry.releaseInvoice"   // invoiceId → n
     const val RECENT_WORKERS = "entry.recentWorkers"             // → [String]
     const val ENTRY_UPSERT = "entry.upsert"                      // row → id
+    /** Added 19.12. (S): several rows in one go – Kontor saves all or none (a crew entry for several people). */
+    const val ENTRIES_UPSERT_ALL = "entry.upsertAll"             // rows → [id]
     const val ENTRIES_MARK_BILLED = "entry.markBilled"           // ids, invoiceId → n
     const val ENTRY_DELETE = "entry.delete"                      // id
 
     const val NO_KONTOR = "Kontor ist nicht erreichbar. Bitte installieren oder aktualisieren Sie Kontor."
+    const val NOT_SAVED = "Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal."
+
+    /**
+     * Only plain sentences reach the user: a message that looks technical (an exception name, „For input string“,
+     * Kotlin's „Failed requirement.“, no full stop at the end …) becomes [fallback]. Used on both ends, so an older
+     * Kontor's raw text is calmed down in the app too.
+     */
+    fun calm(message: String?, fallback: String = NOT_SAVED): String {
+        val m = message?.trim().orEmpty()
+        val technical = m.isEmpty() || m.length > 300 || m == "Failed requirement." || m.startsWith("For input string") ||
+            Regex("Exception|Error|java\\.|kotlin\\.|android\\.|org\\.json|\\bnull\\b|\\$|\\{|\\}").containsMatchIn(m) ||
+            m.last() !in ".!?“\")"
+        return if (technical) fallback else m
+    }
 
     data class Customer(
         val id: Long, val number: String, val name: String, val city: String,
@@ -109,6 +125,8 @@ object KontorZeitenContract {
         val templateId: Long, val lines: List<Line>,
         val siteStreet: String = "", val siteHouseNumber: String = "", val sitePostalCode: String = "", val siteCity: String = "",
         val siteAddressEnabled: Boolean = false,
+        /** Added 19.12. (S, optional): the hours on this draft – Kontor links them in the same step, so a draft never exists without its hours. */
+        val entryIds: List<Long> = emptyList(),
     )
     data class DraftResult(val ok: Boolean, val invoiceId: Long? = null, val error: String? = null)
     data class ProjectInfo(
@@ -164,12 +182,13 @@ object KontorZeitenContract {
     fun draftRequestJson(r: DraftRequest) = JSONObject().put("projectId", r.projectId).put("projectName", r.projectName).put("customerId", r.customerId)
         .put("from", r.from).put("to", r.to).put("templateId", r.templateId).put("lines", JSONArray(r.lines.map(::lineJson)))
         .put("siteStreet", r.siteStreet).put("siteHouseNumber", r.siteHouseNumber).put("sitePostalCode", r.sitePostalCode)
-        .put("siteCity", r.siteCity).put("siteAddressEnabled", r.siteAddressEnabled).toString()
+        .put("siteCity", r.siteCity).put("siteAddressEnabled", r.siteAddressEnabled).put("entryIds", JSONArray(r.entryIds)).toString()
     fun draftRequest(json: String?): DraftRequest? = runCatching {
         val o = JSONObject(json ?: return null)
         DraftRequest(o.getLong("projectId"), o.str("projectName"), o.getLong("customerId"), o.getString("from"), o.getString("to"),
             o.optLong("templateId"), list(o.optJSONArray("lines")?.toString(), ::line),
-            o.str("siteStreet"), o.str("siteHouseNumber"), o.str("sitePostalCode"), o.str("siteCity"), o.optBoolean("siteAddressEnabled"))
+            o.str("siteStreet"), o.str("siteHouseNumber"), o.str("sitePostalCode"), o.str("siteCity"), o.optBoolean("siteAddressEnabled"),
+            o.optJSONArray("entryIds")?.let { a -> (0 until a.length()).map { a.getLong(it) } }.orEmpty())
     }.getOrNull()
 
     fun draftResultJson(r: DraftResult) = JSONObject().put("ok", r.ok).put("invoiceId", r.invoiceId ?: JSONObject.NULL).put("error", r.error ?: JSONObject.NULL).toString()

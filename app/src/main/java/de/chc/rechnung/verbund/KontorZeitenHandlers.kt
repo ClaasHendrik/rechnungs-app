@@ -1,5 +1,6 @@
 package de.chc.rechnung.verbund
 
+import androidx.room.withTransaction
 import android.os.Bundle
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceLineItem
@@ -51,7 +52,7 @@ object KontorZeitenHandlers {
                 if (method == C.DAO) C.bundle(de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")).toString())
                 else C.bundle(org.json.JSONObject().put("ok", handback(app, org.json.JSONObject(arg ?: "{}"))).toString())
             } catch (e: Exception) {
-                val msg = e.message?.takeIf { it.isNotBlank() && e is IllegalArgumentException } ?: "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal."
+                val msg = C.calm(e.message?.takeIf { e is IllegalArgumentException }, "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
                 C.bundle(org.json.JSONObject().put("error", msg).toString())
             }
             else -> null
@@ -149,7 +150,11 @@ object KontorZeitenHandlers {
         val templates = app.database.invoiceTemplateDao()
         val templateId = r.templateId.takeIf { it > 0 && templates.getById(it) != null } ?: templates.getDefault()?.id
             ?: return C.DraftResult(false, null, "In Kontor ist noch kein Rechnungsvordruck eingerichtet.")
-        val id = app.draftInvoiceFromProject.create(project, r.customerId, lines, from, to, templateId)
+        // Draft and the link of its hours in one step: never a draft without its hours, never hours billed without a draft.
+        val id = app.database.withTransaction {
+            app.draftInvoiceFromProject.create(project, r.customerId, lines, from, to, templateId, r.entryIds)
+                .also { if (r.entryIds.isNotEmpty()) app.database.timeEntryDao().markBilled(r.entryIds, it) }
+        }
         return C.DraftResult(true, id)
     }
 }

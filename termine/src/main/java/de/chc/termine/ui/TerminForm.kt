@@ -1,6 +1,8 @@
 package de.chc.termine.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -154,7 +156,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
             Field("Kunde suchen", customerQuery) { customerQuery = it }
             if (customerQuery.isNotBlank()) customers.filter { it.name.contains(customerQuery, true) || it.number.contains(customerQuery, true) }.take(6).forEach { k ->
                 Text(k.name + k.address.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
-                    Modifier.fillMaxWidth().clickable { customerId = k.id; customerQuery = "" }.padding(vertical = 10.dp), style = MaterialTheme.typography.bodyLarge)
+                    Modifier.fillMaxWidth().clickable(onClickLabel = "auswählen") { customerId = k.id; customerQuery = "" }.padding(vertical = 10.dp), style = MaterialTheme.typography.bodyLarge)
             }
         }
         val options = links.orders.map { "O:${it.id}" to "Auftrag ${it.label}" } + links.offers.map { "A:${it.id}" to "Angebot ${it.label}" } +
@@ -169,8 +171,11 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
 
         Section("Ort")
         listOfNotNull("CUSTOMER".takeIf { customerId != null }?.let { it to "beim Kunden" }, "OTHER" to "anderer Ort", "OWN" to "im Betrieb").forEach { (m, label) ->
-            Row(Modifier.fillMaxWidth().clickable { addressMode = m }, verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = addressMode == m || (m == "OTHER" && addressMode == "CUSTOMER" && customerId == null), onClick = { addressMode = m })
+            val on = addressMode == m || (m == "OTHER" && addressMode == "CUSTOMER" && customerId == null)
+            // One TalkBack stop per choice (label + state), not two.
+            Row(Modifier.fillMaxWidth().selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { addressMode = m }),
+                verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = on, onClick = null)
                 Text(label)
             }
         }
@@ -218,8 +223,9 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
 
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().toggleable(value = checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
+        .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }

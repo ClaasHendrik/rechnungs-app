@@ -1468,6 +1468,33 @@
    "since": "764",
    "title": "Termine: Erinnerungen",
    "html": "<p>Braucht Kontor ab Build 764 und die App „Termine“. Nur TEST-Daten.</p><p><b>1.</b> Einstellungen → Erinnerungen „immer“, „1 Std. vorher“. Auf Android 13 oder neuer die Erlaubnis für Mitteilungen geben.</p><p><em>Erwartet:</em> Die Auswahl bleibt gespeichert. Hinweis: Erinnerungen können ein paar Minuten später kommen (so gewollt).</p><p><b>2.</b> Einen TEST-Termin in etwa 70 Minuten anlegen und warten.</p><p><em>Erwartet:</em> Etwa eine Stunde vorher eine Mitteilung mit Titel, Tag, Uhrzeit und Ort. Antippen öffnet genau diesen Termin.</p><p><b>3.</b> Erinnerungen „bei jedem Termin fragen“; einen Termin anlegen und unter „Erinnerung“ „15 Min. vorher“ wählen.</p><p><em>Erwartet:</em> Nur dieser Termin erinnert; Termine mit „keine“ nicht. Erledigte Termine und ausgefallene Tage erinnern nie.</p><p><b>4.</b> Telefon neu starten, bevor eine Erinnerung fällig ist.</p><p><em>Erwartet:</em> Die Erinnerung kommt trotzdem.</p>"
+  },
+  {
+   "id": "tf163",
+   "nr": "TF 163",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "termine",
+   "since": "765",
+   "title": "Termine: ausgefallenen Tag zurückholen",
+   "html": "<p>Braucht Kontor ab Build 765 und die App „Termine“. Nur TEST-Daten.</p><p><b>1.</b> Einen TEST-Termin „jede Woche“ anlegen. Einen Tag davon öffnen → „Fällt an diesem Tag aus“ → „Fällt aus“.</p><p><em>Erwartet:</em> Der Tag ist aus der Woche verschwunden.</p><p><b>2.</b> Einen anderen Tag der Reihe öffnen.</p><p><em>Erwartet:</em> Unten steht „Ausgefallene Tage“ mit dem Tag aus Schritt 1 und „Findet doch statt“.</p><p><b>3.</b> „Findet doch statt“ antippen.</p><p><em>Erwartet:</em> Der Tag verschwindet aus der Liste und steht wieder in der Woche. Steht der Termin im Handy-Kalender, ist er dort auch wieder da.</p>"
+  },
+  {
+   "id": "tf164",
+   "nr": "TF 164",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "zeiten",
+   "since": "765",
+   "title": "Zeiten: nur Vollständiges wird gespeichert, ruhige Meldungen",
+   "html": "<p>Braucht Kontor ab Build 765 und die App „Zeiten & Projekte“. Nur TEST-Daten.</p><p><b>1.</b> „Zeit erfassen“ öffnen und nach unten scrollen; ebenso ein Projekt anlegen.</p><p><em>Erwartet:</em> Über „Speichern“ steht: „Hinweis: Gespeichert wird nur, was vollständig eingegeben und mit „Speichern“ bestätigt ist – nie etwas Halbes.“</p><p><b>2.</b> Eine Zeit für drei TEST-Mitarbeiter auf einmal speichern.</p><p><em>Erwartet:</em> Drei Einträge – für jeden einer.</p><p><b>3.</b> Kontor während des Speicherns schließen (oder deinstallieren) und erneut für zwei Personen speichern.</p><p><em>Erwartet:</em> Eine ruhige deutsche Meldung, kein Fachtext. Danach sind entweder alle Einträge da oder keiner – nie nur einer.</p><p><b>4.</b> „Rechnung erstellen“ für ein Projekt mit offenen Stunden.</p><p><em>Erwartet:</em> Der Entwurf in Kontor und die abgerechneten Stunden gehören zusammen; die Stunden zählen nicht mehr als offen.</p>"
+  },
+  {
+   "id": "tf165",
+   "nr": "TF 165",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "termine",
+   "since": "765",
+   "title": "TalkBack in Termine, Zeiten und Scanner",
+   "html": "<p>Braucht die Apps „Termine“, „Zeiten & Projekte“ und „Scanner“. TalkBack einschalten (Einstellungen → Bedienungshilfen).</p><p><b>1.</b> Termine: Woche, einen Termin, das Formular und die Einstellungen durchwischen.</p><p><em>Erwartet:</em> Pfeile heißen „Woche davor/danach“, Karten „Termin öffnen“, „frei“ sagt „Neuen Termin an diesem Tag anlegen“. Schalter und Auswahlkreise werden mit ihrem Text in einem Schritt vorgelesen.</p><p><b>2.</b> Zeiten: Schalter „Eigene Adresse“ und „abrechenbar“, Auswahl bei „Rechnung erstellen“.</p><p><em>Erwartet:</em> Jeweils ein Schritt mit Text und Zustand.</p><p><b>3.</b> Scanner: Seitenliste und Felder-Seite.</p><p><em>Erwartet:</em> „Seite 2“ usw.; Entfernen-Knöpfe sagen, was entfernt wird („Steuersatz 19 % entfernen“, „Position … entfernen“); „Bezahlt/Noch offen“ ist ein Schalter.</p>"
   }
  ]
 }

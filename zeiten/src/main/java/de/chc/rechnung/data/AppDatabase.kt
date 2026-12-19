@@ -44,7 +44,8 @@ class AppDatabase(private val context: Context) {
 
     /**
      * The shared code wraps multi-step changes in Room's withTransaction; this member wins over that extension. Each
-     * step is its own Kontor call (Kontor keeps every single change consistent); no step is retried twice.
+     * call is all-or-nothing in Kontor; the steps that must never be split are single calls: a crew entry is one
+     * [C.ENTRIES_UPSERT_ALL], a draft invoice links its hours in the same Kontor step ([C.DraftRequest.entryIds]).
      */
     suspend fun <R> withTransaction(block: suspend () -> R): R = block()
 
@@ -60,11 +61,14 @@ class AppDatabase(private val context: Context) {
 
     private fun answer(b: Bundle?): Any? {
         val o = JSONObject(C.json(b) ?: throw KontorRefused(C.NO_KONTOR))
-        if (o.has("error")) throw KontorRefused(o.getString("error"))
+        if (o.has("error")) throw KontorRefused(C.calm(o.optString("error")))
         return if (o.isNull("ok")) null else o.get("ok")
     }
+    /** Anything unexpected (a garbled answer, an older Kontor) becomes a calm [KontorRefused], never a crash or raw text. */
     private suspend fun dao(op: String, build: JSONObject.() -> Unit = {}): Any? = withContext(Dispatchers.IO) {
-        answer(call(C.DAO, JSONObject().put("op", op).apply(build).toString(), null))
+        try { answer(call(C.DAO, JSONObject().put("op", op).apply(build).toString(), null)) }
+        catch (e: KontorRefused) { throw e }
+        catch (e: Exception) { throw KontorRefused(C.NOT_SAVED) }
     }
     private suspend fun write(op: String, build: JSONObject.() -> Unit = {}): Any? =
         try { dao(op, build) } catch (e: KontorRefused) { throw Zeiten.Locked(e.message ?: C.NO_KONTOR) }
@@ -72,7 +76,7 @@ class AppDatabase(private val context: Context) {
         try { J.list(dao(op, build) as JSONArray?, f) } catch (e: KontorRefused) { emptyList() }
     private suspend fun <T> one(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): T? =
         try { (dao(op, build) as JSONObject?)?.let(f) } catch (e: KontorRefused) { null }
-    private fun long(v: Any?) = (v as Number).toLong()
+    private fun long(v: Any?) = (v as? Number)?.toLong() ?: throw KontorRefused(C.NOT_SAVED)
     private fun int(v: Any?) = (v as? Number)?.toInt() ?: 0
     private fun <T> live(load: suspend () -> T): Flow<T> = changes().map { load() }.flowOn(Dispatchers.IO)
 
@@ -109,6 +113,10 @@ class AppDatabase(private val context: Context) {
             (dao(C.RECENT_WORKERS) as JSONArray?)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
         } catch (e: KontorRefused) { emptyList() }
         override suspend fun upsert(e: TimeEntry): Long = long(dao(C.ENTRY_UPSERT) { put("row", J.entry(e)) })
+        override suspend fun upsertAll(list: List<TimeEntry>): List<Long> {
+            val a = dao(C.ENTRIES_UPSERT_ALL) { put("rows", JSONArray(list.map(J::entry))) } as? JSONArray ?: throw KontorRefused(C.NOT_SAVED)
+            return (0 until a.length()).map { a.getLong(it) }
+        }
         override suspend fun markBilled(ids: List<Long>, invoiceId: Long): Int =
             int(write(C.ENTRIES_MARK_BILLED) { put("ids", JSONArray(ids)); put("invoiceId", invoiceId) })
         override suspend fun delete(id: Long) { write(C.ENTRY_DELETE) { put("id", id) } }

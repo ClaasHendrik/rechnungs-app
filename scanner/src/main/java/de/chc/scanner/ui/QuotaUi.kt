@@ -1,5 +1,6 @@
 package de.chc.scanner.ui
 
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,9 +65,10 @@ fun QuotaCard(
                     }
                 }
             }
-            if (testBuild) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+            if (testBuild) Row(verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 4.dp).toggleable(tryQuota, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onTryQuota)) {
                 Text("Testversion: Kontingent ausprobieren", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                Switch(tryQuota, onTryQuota)
+                Switch(tryQuota, null)
             }
         }
     }

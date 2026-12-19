@@ -264,7 +264,9 @@ object Zeiten {
             listOf(entry.id)
         } else {
             val names = workers.map { it.trim() }.filter { it.isNotEmpty() }.distinct().ifEmpty { listOf("") }
-            names.map { dao.upsert(entry.copy(id = 0, worker = it, invoiceId = null, createdAt = System.currentTimeMillis())) }
+            val now = System.currentTimeMillis()
+            // One call for the whole crew: saved for everyone or for no one.
+            dao.upsertAll(names.map { entry.copy(id = 0, worker = it, invoiceId = null, createdAt = now) })
         }.also { applyOrderCover(app, entry.projectId) }
     }
 
@@ -297,7 +299,8 @@ object Zeiten {
             val open = db.timeEntryDao().forProject(projectId).filter { it.billable && !it.isBilled }
             if (open.isEmpty()) throw Locked("Es gibt keine offenen abrechenbaren Zeiten.")
             val templateId = db.invoiceTemplateDao().getDefault()?.id ?: error("No default Vordruck configured")
-            val invoiceId = creator.create(project, customerId, invoiceLines(project, open, mode), open.minOf { it.date }, open.maxOf { it.date }, templateId)
+            val invoiceId = creator.create(project, customerId, invoiceLines(project, open, mode), open.minOf { it.date }, open.maxOf { it.date }, templateId,
+                open.map { it.id })
             db.timeEntryDao().markBilled(open.map { it.id }, invoiceId)
             invoiceId
         }
@@ -423,7 +426,9 @@ object Zeiten {
  * ([de.chc.rechnung.domain.InvoiceFromProjectCreator]) – the same pattern as DraftInvoiceFromOrder / DraftInvoiceFromOffer.
  */
 fun interface DraftInvoiceFromProject {
-    suspend fun create(project: Project, customerId: Long, lines: List<InvoiceLineItem>, from: LocalDate, to: LocalDate, templateId: Long): Long
+    /** [entryIds]: the hours on the draft; a creator in another app links them in the same step (inside Kontor the caller's transaction does). */
+    suspend fun create(project: Project, customerId: Long, lines: List<InvoiceLineItem>, from: LocalDate, to: LocalDate, templateId: Long,
+                       entryIds: List<Long>): Long
 }
 
 /**

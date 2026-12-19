@@ -154,6 +154,17 @@ class TermineAppTest {
         rule.onNodeWithText("TEST Kaminholz stapeln").assertDoesNotExist()
     }
 
+    @Test fun aCancelledDateCanBeBroughtBack() {
+        fake.skips += C.Skip(3, "2026-12-14")
+        start()
+        rule.onNodeWithText("TEST Kaminholz stapeln").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Ausgefallene Tage").performScrollTo().assertExists()
+        rule.onNodeWithText("Montag, 14.12.2026").assertExists()
+        click("Findet doch statt")
+        assertEquals(emptyList<C.Skip>(), fake.skips)
+        rule.onNodeWithText("Ausgefallene Tage").assertDoesNotExist()
+    }
+
     @Test fun deleteAsksLoudly() {
         start()
         rule.onNodeWithText("TEST Betriebsurlaub Büro").performClick(); rule.waitForIdle()

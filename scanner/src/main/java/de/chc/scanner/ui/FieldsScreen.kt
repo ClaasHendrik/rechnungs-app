@@ -1,5 +1,8 @@
 package de.chc.scanner.ui
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.selection.toggleable
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -182,26 +185,27 @@ private fun DocumentForm(f: DocForm, art: Art) {
     }
     if (f.vat.isNotEmpty()) Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(10.dp)) {
-            Text("Umsatzsteuer", style = MaterialTheme.typography.labelLarge)
+            Text("Umsatzsteuer", style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
             f.vat.forEach { v ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${v.rate} %: netto ${deMoney(v.net)} €, Steuer ${deMoney(v.vat)} €", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                    IconButton(onClick = { f.vat = f.vat - v }) { Icon(Icons.Filled.Close, "Entfernen") }
+                    IconButton(onClick = { f.vat = f.vat - v }) { Icon(Icons.Filled.Close, "Steuersatz ${v.rate} % entfernen") }
                 }
             }
         }
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    // One TalkBack stop: label + state.
+    Row(Modifier.fillMaxWidth().toggleable(f.paid, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { f.paid = it }), verticalAlignment = Alignment.CenterVertically) {
         Text(if (f.paid) "Bezahlt" else "Noch offen", Modifier.weight(1f))
-        Switch(f.paid, { f.paid = it })
+        Switch(f.paid, null)
     }
     if (f.lines.isNotEmpty()) Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(10.dp)) {
-            Text("Positionen (${f.lines.size})", style = MaterialTheme.typography.labelLarge)
+            Text("Positionen (${f.lines.size})", style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
             f.lines.forEach { l ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${l.quantity.orEmpty()} ${l.unit.orEmpty()} ${l.description} – ${deMoney(l.total)} €".trim(), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                    IconButton(onClick = { f.lines = f.lines - l }) { Icon(Icons.Filled.Close, "Entfernen") }
+                    IconButton(onClick = { f.lines = f.lines - l }) { Icon(Icons.Filled.Close, "Position „${l.description}“ entfernen") }
                 }
             }
         }
@@ -213,8 +217,8 @@ private fun TableForm(t: Fields.Table, art: Art, onChange: (Fields.Table) -> Uni
     if (t.rows.isEmpty()) { Text("In dem gelesenen Text wurde keine Tabelle gefunden."); return }
     val roles = if (art == Art.ARTIKEL) Fields.PRODUCT_ROLES else Fields.CUSTOMER_ROLES
     Text("Bitte ordnen Sie jeder Spalte zu, was darin steht.", style = MaterialTheme.typography.bodySmall)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(t.header, { onChange(t.copy(header = it)) })
+    Row(Modifier.toggleable(t.header, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = { onChange(t.copy(header = it)) }), verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(t.header, null)
         Text("Erste Zeile ist eine Überschrift")
     }
     Box(Modifier.horizontalScroll(rememberScrollState())) {

@@ -59,4 +59,14 @@ class KontorZeitenContractTest {
         assertEquals(emptyList<C.Customer>(), C.customers("{nope"))
         assertEquals(emptyList<C.Doc>(), C.docs(null))
     }
+
+    @Test fun onlyPlainSentencesReachTheUser() {
+        assertEquals("Bitte eine Zeit eingeben.", C.calm("Bitte eine Zeit eingeben."))
+        assertEquals("Der Kunde ist noch unvollständig. Bitte erst unter „Kunden“ vervollständigen.",
+            C.calm("Der Kunde ist noch unvollständig. Bitte erst unter „Kunden“ vervollständigen."))
+        for (raw in listOf(null, "", "Failed requirement.", "For input string: \"abc\"", "java.lang.NullPointerException",
+                "Value null at id of type org.json.JSONObject\$1 cannot be converted", "SQLiteConstraintException: UNIQUE", "no full stop"))
+            assertEquals(raw, C.NOT_SAVED, C.calm(raw))
+        assertEquals("Eigener Text.", C.calm("kaputt", "Eigener Text."))
+    }
 }

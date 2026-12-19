@@ -32,6 +32,11 @@ object ZeitenDaoCalls {
         C.ENTRIES_RELEASE_INVOICE -> ok(t.releaseInvoice(r.getLong("invoiceId")))
         C.RECENT_WORKERS -> ok(JSONArray(t.recentWorkers()))
         C.ENTRY_UPSERT -> r.getJSONObject("row").let { row -> ok(upserted(t.upsert(J.entry(row)), row)) }
+        C.ENTRIES_UPSERT_ALL -> r.getJSONArray("rows").let { rows ->
+            val list = (0 until rows.length()).map { rows.getJSONObject(it) }
+            val ids = t.upsertAll(list.map(J::entry))
+            ok(JSONArray(list.indices.map { upserted(ids[it], list[it]) }))
+        }
         C.ENTRIES_MARK_BILLED -> ok(t.markBilled(J.ids(r.getJSONArray("ids")), r.getLong("invoiceId")))
         C.ENTRY_DELETE -> { t.delete(r.getLong("id")); ok(true) }
         else -> error("Kontor kennt diese Anfrage nicht. Bitte aktualisieren Sie Kontor.")

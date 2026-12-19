@@ -1,8 +1,11 @@
 package de.chc.termine.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -61,12 +64,19 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
         runCatching { context.startActivity(de.chc.termine.PhoneCalendar.insertIntent(de.chc.termine.PhoneCalendar.entry(x, app.skipsOf(x)))) }
             .onFailure { error = "Auf diesem Telefon ist keine Kalender-App, die Termine übernehmen kann." }
     }
-    LaunchedEffect(id, reload) { t = app.source.get(id); loaded = true }
+    /** Cancelled dates of a series, so one can be brought back („Findet doch statt“). */
+    var skipped by remember { mutableStateOf<List<LocalDate>>(emptyList()) }
+    LaunchedEffect(id, reload) { t = app.source.get(id); loaded = true; skipped = t?.let { app.skipsOf(it) }.orEmpty().sorted() }
 
     fun apply(a: C.Answer<*>, then: () -> Unit = onChanged) { if (a.ok) { error = null; app.rescheduleReminders(); then() } else error = a.error }
     fun done(d: C.Done) = scope.launch { apply(app.source.done(d)) { onChanged(); scope.launch { t = app.source.get(id) } } }
     fun cancelDay(x: C.Termin) = scope.launch {
         apply(app.source.skip(C.Skip(x.id, day.toString()))) { onChanged(); scope.launch { app.syncCalendar(x.id); onBack() } }
+    }
+    fun restoreDay(x: C.Termin, date: LocalDate) = scope.launch {
+        apply(app.source.skip(C.Skip(x.id, date.toString(), skipped = false))) {
+            onChanged(); scope.launch { app.syncCalendar(x.id); skipped = app.skipsOf(x).sorted() }
+        }
     }
 
     Scaffold(topBar = {
@@ -102,6 +112,16 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
             if (!x.isSeries && x.status == "ERLEDIGT") OutlinedButton(onClick = { done(C.Done(x.id, false, day.toString())) },
                 modifier = Modifier.actionButton()) { Text("Wieder auf „geplant“") }
             if (x.isSeries) OutlinedButton(onClick = { askSkip = true }, modifier = Modifier.actionButton()) { Text("Fällt an diesem Tag aus") }
+            if (x.isSeries && skipped.isNotEmpty()) {
+                Section("Ausgefallene Tage")
+                skipped.forEach { d ->
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text("${dayName(d)}, ${deDate(d)}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = { restoreDay(x, d) },
+                            modifier = Modifier.semantics { contentDescription = "${dayName(d)}, ${deDate(d)}: findet doch statt" }) { Text("Findet doch statt") }
+                    }
+                }
+            }
             if (app.calendarMode == de.chc.termine.PhoneCalendar.ASK) OutlinedButton(onClick = { toCalendar(x) }, modifier = Modifier.actionButton()) { Text("In den Handy-Kalender") }
             OutlinedButton(onClick = onEdit, modifier = Modifier.actionButton()) { Text("Ändern") }
             TextButton(onClick = { askDelete = true }) { Text(if (x.isSeries) "Ganze Reihe löschen" else "Termin löschen") }

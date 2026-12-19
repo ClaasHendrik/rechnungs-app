@@ -175,6 +175,10 @@ interface TimeEntryDao {
     @Upsert
     suspend fun upsert(e: TimeEntry): Long
 
+    /** Several rows, all or none (Room runs a list upsert in one transaction). */
+    @Upsert
+    suspend fun upsertAll(list: List<TimeEntry>): List<Long>
+
     @Query("UPDATE time_entries SET invoiceId = :invoiceId WHERE id IN (:ids) AND invoiceId IS NULL")
     suspend fun markBilled(ids: List<Long>, invoiceId: Long): Int
 

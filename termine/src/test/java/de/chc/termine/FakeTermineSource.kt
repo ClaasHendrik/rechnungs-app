@@ -45,7 +45,7 @@ class FakeTermineSource(var answering: Boolean = true) : TermineSource {
         return C.Answer(filled(stored))
     }
     override suspend fun delete(id: Long): C.Answer<Long> { termine.removeAll { it.id == id }; deleted += id; return C.Answer(id) }
-    override suspend fun skip(s: C.Skip): C.Answer<C.Termin> { skips += s; return C.Answer(filled(termine.first { it.id == s.id })) }
+    override suspend fun skip(s: C.Skip): C.Answer<C.Termin> { skips.removeAll { it.id == s.id && it.date == s.date }; if (s.skipped) skips += s; return C.Answer(filled(termine.first { it.id == s.id })) }
     override suspend fun done(d: C.Done): C.Answer<C.Termin> {
         done += d
         val i = termine.indexOfFirst { it.id == d.id }

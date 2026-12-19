@@ -89,12 +89,12 @@ fun ScannerBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable
 }
 
 @Composable
-private fun Thumb(file: File, modifier: Modifier) {
+private fun Thumb(file: File, modifier: Modifier, label: String? = null) {
     val bmp by produceState<Bitmap?>(null, file) {
         value = withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = 4 }) }
     }
     Box(modifier.background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
-        bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+        bmp?.let { Image(it.asImageBitmap(), label, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
             ?: CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
     }
 }
@@ -188,7 +188,7 @@ fun PagesScreen(
                 itemsIndexed(pages, key = { _, f -> f.name }) { i, f ->
                     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Thumb(f, Modifier.size(84.dp, 116.dp))
+                            Thumb(f, Modifier.size(84.dp, 116.dp), "Seite ${i + 1}")
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                 Text("Seite ${i + 1}", fontWeight = FontWeight.SemiBold)
                                 Row {

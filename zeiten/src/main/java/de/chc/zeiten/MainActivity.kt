@@ -215,7 +215,7 @@ private fun HandbackCard(pending: de.chc.rechnung.zeiten.ZeitenTransfer.Summary,
                     busy = false
                     r.onSuccess { onDone() }.onFailure {
                         problem = if (it is KontorHandback.Mismatch || it is de.chc.rechnung.data.KontorRefused) it.message
-                        else "Zurückgeben nicht möglich: ${it.message ?: "unbekannter Fehler"}. Hier ist nichts gelöscht."
+                        else "Zurückgeben hat gerade nicht geklappt. Hier ist nichts gelöscht – bitte versuchen Sie es noch einmal."
                     }
                 }
             }) { Text(if (busy) "Wird zurückgegeben …" else "Jetzt an Kontor zurückgeben") }

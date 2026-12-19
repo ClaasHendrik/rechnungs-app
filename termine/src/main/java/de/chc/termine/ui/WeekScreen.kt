@@ -132,7 +132,7 @@ fun WeekScreen(reload: Int, today: LocalDate, wide: Boolean, view: String, onVie
                     item(key = "d-$d") { DayHeader("${dayName(d)}, ${d.format(SHORT)}", d == today) }
                     if (day.isEmpty()) item(key = "e-$d") {
                         Text("frei", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.clickable { onNew(d) }.padding(vertical = 4.dp))
+                            modifier = Modifier.clickable(onClickLabel = "Neuen Termin an diesem Tag anlegen") { onNew(d) }.padding(vertical = 4.dp))
                     }
                     items(day, key = { "o-${it.termin.id}-${it.day}" }) { o -> TerminCard(o) { onOpen(o.termin.id, o.start) } }
                 }
@@ -158,7 +158,7 @@ private fun DayHeader(text: String, today: Boolean) {
 @Composable
 internal fun TerminCard(o: C.Occurrence, withDay: Boolean = false, onClick: () -> Unit) {
     val t = o.termin
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Card(Modifier.fillMaxWidth().clickable(onClickLabel = "Termin öffnen", onClick = onClick)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val time = (if (withDay) "${dayShort(o.day)} ${o.day.format(SHORT)} · " else "") + C.timeLabel(o)
@@ -194,7 +194,7 @@ private fun StaffGrid(all: List<C.Occurrence>, people: List<String>, monday: Loc
                 days.forEach { d ->
                     Column(Modifier.weight(1f).padding(end = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         all.filter { it.day == d && (if (p == NOBODY) it.termin.workers.isEmpty() else p in it.termin.workers) }.forEach { o ->
-                            Card(Modifier.fillMaxWidth().clickable { onOpen(o.termin.id, o.start) }) {
+                            Card(Modifier.fillMaxWidth().clickable(onClickLabel = "Termin öffnen") { onOpen(o.termin.id, o.start) }) {
                                 Column(Modifier.padding(6.dp)) {
                                     Text(C.timeLabel(o), style = MaterialTheme.typography.labelSmall)
                                     Text(o.termin.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)

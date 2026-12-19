@@ -52,7 +52,7 @@ object KontorHandback {
         }
         val b = app.database.call(C.HANDBACK, req.toString(), null) ?: throw KontorRefused(C.NO_KONTOR)
         val o = JSONObject(C.json(b) ?: throw KontorRefused(C.NO_KONTOR))
-        if (o.has("error")) throw KontorRefused(o.getString("error"))
+        if (o.has("error")) throw KontorRefused(C.calm(o.optString("error"), "Kontor konnte die Daten gerade nicht übernehmen. Hier ist nichts gelöscht."))
         check(o.getJSONObject("ok"), local)
         // Everything arrived: empty the old database, forget the batch and the take-over.
         app.localDatabase.clearAllTables()

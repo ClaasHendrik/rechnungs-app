@@ -7,10 +7,10 @@ mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-
 
 | App | Package (working id) | Version | Module |
 |---|---|---|---|
-| Scanner | de.chc.scanner | 0.1.0 / versionCode 7 | `:scanner` |
-| Zeiten & Projekte | de.chc.zeiten | 0.1.0 / versionCode 4 | `:zeiten` |
+| Scanner | de.chc.scanner | 0.1.0 / versionCode 8 | `:scanner` |
+| Zeiten & Projekte | de.chc.zeiten | 0.1.0 / versionCode 5 | `:zeiten` |
 | Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 3 | `:einkauf` |
-| Termine | de.chc.termine | 0.1.0 / versionCode 1 | `:termine` |
+| Termine | de.chc.termine | 0.1.0 / versionCode 2 | `:termine` |
 
 Kontor parts by S: the Verbund contract module `:verbund`; Kontor handlers for Zeiten (`verbund/KontorZeitenHandlers.kt`),
 Lager (`KontorLagerHandlers.kt`), Termine (`KontorTermineHandlers.kt`); navigation storyboard proposals 1–5
@@ -22,8 +22,12 @@ PDF/CSV share, free quota. Gaps: no handwriting (research: docs/planung, M #24);
 
 **Zeiten & Projekte** – projects, time entries, open hours, draft invoice from project hours (Kontor creates it, never
 final). Data in Kontor's DB through `KontorZeitenContract.DAO` (M #41); old own DB read once for „Daten an Kontor
-zurückgeben“. Gaps: (a) a save that takes several DAO calls (e.g. project + entries) is not one transaction across the
-provider – a broken connection mid-way can leave half; (b) some Kontor refusals arrive as raw text, not a calm sentence.
+zurückgeben“. All-or-nothing (Claas 19.12., TF 164): a crew entry is one Kontor call (`entry.upsertAll`, Room list
+upsert); „Rechnung erstellen“ sends the hours with the draft request (`DraftRequest.entryIds`) and Kontor makes the
+draft and links them in one transaction (`KontorZeitenHandlers.draft`); every other save is a single call. The forms
+say so above „Speichern“ (`SAVE_HINT` in `ZeitenScreens.kt`). Refusals and garbled answers reach the user as a calm
+sentence (`KontorZeitenContract.calm`, used on both ends). Gap: `applyOrderCover` (order hours vs. project hours)
+runs as a follow-up after a save; if the connection breaks just then, it is redone on the next save or delete.
 
 **Einkauf & Lager** – suppliers, articles + sources, orders (PDF in Kontor's look, share), goods received, supplier
 invoices (assign to order, per-line split, add file), Lager (stock, movements, minimum, reorder suggestion, correction
@@ -37,8 +41,8 @@ reminder), appointment page (Erledigt – with an order asks „geliefert?“ th
 cancel one date of a series; change; delete), settings (gear): phone calendar aus / fragen / immer and reminders aus /
 fragen / immer (inexact), live reload on Kontor's change signal, Kontor entry in Mehr › Zusatz-Apps. Icon Cherry #E7849E.
 Gaps (all deliberate for v1, none hidden):
-- A series cannot be marked erledigt as a whole or per date (only single appointments); a cancelled date cannot be
-  restored in the UI („findet doch statt“) – the contract already supports it (`Skip(skipped = false)`).
+- A series cannot be marked erledigt as a whole or per date (only single appointments). A cancelled date can be
+  brought back: the series page lists „Ausgefallene Tage“ with „Findet doch statt“ (TF 163).
 - Kontor itself has no Termine screen; the data is in Kontor's DB and backup only.
 - The phone-calendar link (appointment → calendar entry) is stored on the phone (`termine_calendar` prefs), not in
   Kontor; the DB columns `phoneCalendar`/`phoneCalendarEventId` are unused. After reinstalling Termine with „immer“,
@@ -46,11 +50,11 @@ Gaps (all deliberate for v1, none hidden):
 - Reminders: one inexact alarm; appointments made in Kontor while Termine is closed are picked up within 6 hours.
 
 ## 2. Open / parked work (next step, where)
-- Termine: series erledigt + restore a cancelled date → add buttons on `termine/.../ui/TerminScreen.kt`; Kontor side
-  `KontorTermineHandlers.done` would need a per-date done table (schema change) – ask Claas first.
-- Zeiten atomic saves → one contract op per user action (e.g. `project.saveWithEntries`) run in a Kontor transaction
-  in `zeiten/ZeitenDaoCalls.kt`.
-- M #41.3 contrast/TalkBack pass over the extra apps → per app, screen by screen with the style audit tool.
+- Termine: series erledigt per date → `KontorTermineHandlers.done` needs a per-date done table (schema change) – ask
+  Claas first.
+- M #41.3: TalkBack labels done for Termine, Zeiten, Scanner and Einkauf's main screens (TF 165: one stop per switch /
+  radio row, named remove buttons, headings). Open: the contrast half of the pass and Einkauf's secondary screens →
+  per app with the style audit tool.
 - Remove old take-over code (ZeitenMoved/ZeitenMirror; Z: BelegeMoved/BelegeMirror) once every test phone has handed
   its data back.
 - Storyboard proposal 2: a record opened in Kontor from an extra app opens in the caller's task, so a second Kontor
@@ -68,9 +72,9 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 
 ## 5. Build / test (S's modules)
 - Unit tests: `./gradlew :scanner:testDebugUnitTest :zeiten:testDebugUnitTest :einkauf:testDebugUnitTest
-  :termine:testDebugUnitTest :verbund:testDebugUnitTest --max-workers=2` (Termine 24, Einkauf 34, :verbund 30).
+  :termine:testDebugUnitTest :verbund:testDebugUnitTest --max-workers=2` (Termine 25, Einkauf 34, :verbund 31).
 - Kontor tests for S's parts: `:app:testGeneralDebugUnitTest --tests 'de.chc.rechnung.termine.*' --tests
-  'de.chc.rechnung.verbund.*' --tests 'de.chc.rechnung.round763.*' --tests 'de.chc.rechnung.round764.*'`.
+  'de.chc.rechnung.verbund.*' --tests 'de.chc.rechnung.round763.*' --tests 'de.chc.rechnung.round764.*' --tests 'de.chc.rechnung.round765.*'`.
 - Release (hand-over): `:termine:assembleRelease` (and :scanner/:zeiten/:einkauf), unsigned, no `-Punterwegs`;
   check `aapt dump badging` → package + versionCode, and no INTERNET.
 - Signing tool app list: `tools/apk-signer/src/KontorSigner.java` KONTOR_APPS (Termine added 19.12.).
@@ -96,3 +100,6 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 | 160 | termine | calm notice without Kontor (`MainActivity` KontorNoticeCard) |
 | 161 | termine | phone calendar fragen / immer (`PhoneCalendar.kt`, `TermineApp.syncCalendar`, `ui/SettingsScreen.kt`) |
 | 162 | termine | reminders (`Reminders.kt`: `due`, `run`, `ReminderReceiver`, `BootReceiver`) |
+| 163 | termine | „Findet doch statt“ (`TerminScreen.restoreDay`, `KontorTermineHandlers.skip` with `skipped = false`) |
+| 164 | zeiten | only complete saves, calm messages (`SAVE_HINT`, `entry.upsertAll`, `DraftRequest.entryIds`, `KontorZeitenContract.calm`) |
+| 165 | termine/zeiten/scanner | TalkBack (`toggleable`/`selectable` rows, `onClickLabel`, named remove buttons) |

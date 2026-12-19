@@ -14,7 +14,8 @@ import java.time.LocalDate
  * day of the billed work the Leistungszeitraum (a single day stays a Leistungsdatum).
  */
 class InvoiceFromProjectCreator(private val invoiceRepository: InvoiceRepository, private val db: AppDatabase) : DraftInvoiceFromProject {
-    override suspend fun create(project: Project, customerId: Long, lines: List<InvoiceLineItem>, from: LocalDate, to: LocalDate, templateId: Long): Long {
+    override suspend fun create(project: Project, customerId: Long, lines: List<InvoiceLineItem>, from: LocalDate, to: LocalDate, templateId: Long,
+                                entryIds: List<Long>): Long {
         val customer = db.customerDao().getById(customerId)
         val invoice = Invoice(
             customerId = customerId,

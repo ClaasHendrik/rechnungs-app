@@ -81,6 +81,8 @@ class ZeitenAppTest {
         assertEquals(77L, invoiceId)
         assertEquals(5L, requests.single().customerId)
         assertEquals(0L, requests.single().templateId)
+        // The hours go with the draft request, so Kontor links them in the same step (never a draft without its hours).
+        assertEquals(kontor.db.timeEntryDao().forProject(pid).map { it.id }, requests.single().entryIds)
         assertTrue(kontor.db.timeEntryDao().forProject(pid).all { it.invoiceId == 77L })
     }
 
