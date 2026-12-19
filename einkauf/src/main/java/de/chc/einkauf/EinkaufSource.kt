@@ -19,6 +19,11 @@ interface EinkaufSource {
     suspend fun saveArticle(a: C.ArticleUse): C.Answer<C.Article>
     suspend fun saveSource(s: C.Source): C.Answer<C.Source>
     suspend fun deleteSource(id: Long): C.Answer<Long>
+    suspend fun orders(): List<C.Order>?
+    suspend fun nextOrderNumber(): C.NextNumber?
+    suspend fun saveOrder(o: C.Order): C.Answer<C.Order>
+    suspend fun setOrderStatus(c: C.StatusChange): C.Answer<C.Order>
+    suspend fun receive(r: C.Receipt): C.Answer<C.Order>
 }
 
 /** The real one: calls Kontor's Verbund provider (signature permission), off the main thread. */
@@ -37,6 +42,11 @@ class KontorEinkaufSource(private val context: Context) : EinkaufSource {
     override suspend fun saveArticle(a: C.ArticleUse) = C.answer(call(C.SAVE_ARTICLE, C.articleUseJson(a)), C::article)
     override suspend fun saveSource(s: C.Source) = C.answer(call(C.SAVE_SOURCE, C.sourceJson(s)), C::source)
     override suspend fun deleteSource(id: Long) = C.answer(call(C.DELETE_SOURCE, id.toString()), C::deleted)
+    override suspend fun orders() = read(C.ORDERS, decode = C::orders)
+    override suspend fun nextOrderNumber() = call(C.NEXT_ORDER_NUMBER)?.let(C::nextNumber)
+    override suspend fun saveOrder(o: C.Order) = C.answer(call(C.SAVE_ORDER, C.orderJson(o)), C::order)
+    override suspend fun setOrderStatus(c: C.StatusChange) = C.answer(call(C.SET_ORDER_STATUS, C.statusChangeJson(c)), C::order)
+    override suspend fun receive(r: C.Receipt) = C.answer(call(C.RECEIVE, C.receiptJson(r)), C::order)
 }
 
 /** Is Kontor there for us? Drives the calm notice at the top. */

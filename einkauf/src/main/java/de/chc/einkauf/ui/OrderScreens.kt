@@ -1,0 +1,342 @@
+package de.chc.einkauf.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import de.chc.einkauf.Money
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.Card
+import de.chc.rechnung.ui.components.DatePickerField
+import de.chc.rechnung.ui.components.ExtendedFloatingActionButton
+import de.chc.rechnung.ui.components.FilterChip
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.SelectField
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.actionButton
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import de.chc.verbund.KontorEinkaufContract as C
+
+internal val STATUS_LABEL = mapOf(
+    "BESTELLT" to "bestellt", "TEILWEISE_GELIEFERT" to "teilweise geliefert", "GELIEFERT" to "geliefert", "STORNIERT" to "storniert",
+)
+private val DE_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+internal fun deDate(iso: String?): String = iso?.let { runCatching { LocalDate.parse(it).format(DE_DATE) }.getOrNull() } ?: ""
+
+/** Net total of an order (quantity × unit price, per line). */
+internal fun orderNet(o: C.Order): BigDecimal =
+    o.lines.fold(BigDecimal.ZERO) { sum, l -> sum + (Money.parse(l.quantity) ?: BigDecimal.ZERO) * (Money.parse(l.unitPriceNet) ?: BigDecimal.ZERO) }
+
+/** Bestellungen: open first (bestellt, teilweise geliefert), then delivered and cancelled. */
+@Composable
+fun OrdersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
+    val app = einkaufApp()
+    var list by remember { mutableStateOf<List<C.Order>?>(emptyList()) }
+    var suppliers by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
+    var loaded by remember { mutableStateOf(false) }
+    var filter by remember { mutableStateOf("offen") }
+    LaunchedEffect(reload) {
+        list = app.source.orders()
+        suppliers = app.source.suppliers().orEmpty().associate { it.id to it.name }
+        loaded = true
+    }
+    Box(Modifier.fillMaxSize()) {
+        val shown = list.orEmpty().filter {
+            when (filter) {
+                "offen" -> it.status == "BESTELLT" || it.status == "TEILWEISE_GELIEFERT"
+                "geliefert" -> it.status == "GELIEFERT"
+                else -> true
+            }
+        }
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("offen" to "Offen", "geliefert" to "Geliefert", "alle" to "Alle").forEach { (k, label) ->
+                        FilterChip(selected = filter == k, onClick = { filter = k }, label = { Text(label) })
+                    }
+                }
+            }
+            when {
+                !loaded -> Unit
+                list == null -> item { Hint("Kontor hat gerade nicht geantwortet. Ihre Bestellungen erscheinen hier, sobald Kontor erreichbar ist.") }
+                list!!.isEmpty() -> item { Hint("Noch keine Bestellungen. Mit „Neue Bestellung“ bestellen Sie bei einem Lieferanten.") }
+                shown.isEmpty() && filter == "offen" -> item { Hint("Keine offenen Bestellungen – alles ist da.") }
+                shown.isEmpty() -> item { Hint("Hier ist noch nichts.") }
+            }
+            items(shown, key = { it.id }) { o -> OrderCard(o, suppliers[o.supplierId]) { onOpen(o.id) } }
+        }
+        ExtendedFloatingActionButton(
+            text = { Text("Neue Bestellung") }, icon = { Icon(Icons.Filled.Add, null) }, onClick = onNew,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+        )
+    }
+}
+
+@Composable
+private fun OrderCard(o: C.Order, supplier: String?, onClick: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(o.number, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(STATUS_LABEL[o.status] ?: o.status, style = MaterialTheme.typography.labelLarge)
+            }
+            Text(supplier ?: "Lieferant", style = MaterialTheme.typography.bodyMedium)
+            val facts = listOfNotNull(
+                "vom ${deDate(o.orderDate)}",
+                o.expectedDate?.let { "erwartet ${deDate(it)}" }?.takeIf { o.status == "BESTELLT" || o.status == "TEILWEISE_GELIEFERT" },
+                "${Money.euro(Money.wire(orderNet(o)))} netto",
+            )
+            Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** One line while editing: texts as typed, turned into the contract line on save. */
+data class LineForm(val productId: Long?, val description: String, val quantity: String, val unit: String, val price: String, val taxRate: String)
+
+/**
+ * New order (or a change to an open one): pick the supplier, add articles – prefilled from that supplier's source
+ * (pack unit and price) – or free lines. Kontor gives the number when it is saved.
+ */
+@Composable
+fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit) {
+    val app = einkaufApp()
+    var suppliers by remember { mutableStateOf<List<C.Supplier>>(emptyList()) }
+    var articles by remember { mutableStateOf<List<C.Article>>(emptyList()) }
+    var base by remember { mutableStateOf<C.Order?>(null) }
+    var nextNumber by remember { mutableStateOf<String?>(null) }
+    var supplierId by remember { mutableStateOf<Long?>(null) }
+    var orderDate by remember { mutableStateOf(LocalDate.now()) }
+    var expected by remember { mutableStateOf<LocalDate?>(null) }
+    var lines by remember { mutableStateOf(listOf<LineForm>()) }
+    var notes by remember { mutableStateOf("") }
+    var picking by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    LaunchedEffect(id) {
+        suppliers = app.source.suppliers().orEmpty()
+        articles = app.source.articles().orEmpty()
+        if (id == 0L) nextNumber = app.source.nextOrderNumber()?.number
+        else app.source.orders()?.firstOrNull { it.id == id }?.let { o ->
+            base = o; supplierId = o.supplierId; notes = o.notes
+            orderDate = runCatching { LocalDate.parse(o.orderDate) }.getOrDefault(LocalDate.now())
+            expected = o.expectedDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            lines = o.lines.map { LineForm(it.productId, it.description, Money.qtyField(it.quantity), it.unit, Money.field(it.unitPriceNet), it.taxRate) }
+        }
+    }
+    val supplier = suppliers.firstOrNull { it.id == supplierId }
+    LaunchedEffect(saving) {
+        if (!saving) return@LaunchedEffect
+        val o = (base ?: C.Order(0, supplierId = 0, orderDate = "")).copy(
+            supplierId = supplierId ?: 0, orderDate = orderDate.toString(), expectedDate = expected?.toString(), notes = notes.trim(),
+            lines = lines.filter { it.description.isNotBlank() }.mapIndexed { i, l ->
+                C.OrderLine(0, i, l.productId, l.description.trim(), Money.wireQty(Money.parse(l.quantity)) ?: "0", l.unit.trim(),
+                    Money.wire(Money.parse(l.price)) ?: "0.00", l.taxRate)
+            },
+        )
+        val a = app.source.saveOrder(o)
+        saving = false
+        if (a.ok) onSaved(a.value!!.id) else error = a.error
+    }
+    val ready = supplierId != null && lines.any { it.description.isNotBlank() && (Money.parse(it.quantity)?.signum() ?: 0) > 0 } && !saving
+    val title = if (id == 0L) "Neue Bestellung" else "Bestellung ${base?.number.orEmpty()}"
+    FormScreen(title, onBack, saveEnabled = ready, onSave = { error = null; saving = true }, error = error) {
+        if (id == 0L && nextNumber != null) Text("Erhält die Nummer $nextNumber", style = MaterialTheme.typography.bodyMedium)
+        SelectField("Lieferant *", suppliers, supplier, { it.name }, { s ->
+            supplierId = s.id
+            if (expected == null) s.details?.deliveryDays?.let { expected = orderDate.plusDays(it.toLong()) }
+        })
+        supplier?.details?.minOrderNet?.let { min ->
+            val net = lines.fold(BigDecimal.ZERO) { sum, l -> sum + (Money.parse(l.quantity) ?: BigDecimal.ZERO) * (Money.parse(l.price) ?: BigDecimal.ZERO) }
+            val below = (Money.parse(min) ?: BigDecimal.ZERO) > net
+            Text("Mindestbestellwert ${Money.euro(min)} · bisher ${Money.euro(Money.wire(net))}" + if (below && lines.isNotEmpty()) " – noch etwas darunter" else "",
+                style = MaterialTheme.typography.bodySmall)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DatePickerField("Bestelldatum", orderDate, true, Modifier.weight(1f)) { orderDate = it }
+            if (expected != null) DatePickerField("Gewünscht bis", expected!!, true, Modifier.weight(1f)) { expected = it }
+            else TextButton(onClick = { expected = orderDate.plusDays(7) }, modifier = Modifier.weight(1f).padding(top = 8.dp)) { Text("Liefertermin angeben") }
+        }
+        Section("Positionen")
+        lines.forEachIndexed { i, l ->
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Field("Bezeichnung", l.description, Modifier.weight(1f)) { v -> lines = lines.toMutableList().also { it[i] = l.copy(description = v) } }
+                        IconButton(onClick = { lines = lines.toMutableList().also { it.removeAt(i) } }) { Icon(Icons.Filled.Close, "Position entfernen") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Field("Menge", l.quantity, Modifier.weight(1f), number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(quantity = v) } }
+                        Field("Einheit", l.unit, Modifier.weight(1f)) { v -> lines = lines.toMutableList().also { it[i] = l.copy(unit = v) } }
+                        Field("Preis netto €", l.price, Modifier.weight(1.2f), number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(price = v) } }
+                    }
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { picking = true }, enabled = supplierId != null, modifier = Modifier.weight(1f)) { Text("Artikel hinzufügen") }
+            OutlinedButton(onClick = { lines = lines + LineForm(null, "", "1", "Stück", "", "STANDARD") }, modifier = Modifier.weight(1f)) { Text("Freie Position") }
+        }
+        if (supplierId == null) Text("Wählen Sie zuerst den Lieferanten – dann stehen seine Preise schon drin.", style = MaterialTheme.typography.bodySmall)
+        Field("Notiz für den Lieferanten", notes, singleLine = false) { notes = it }
+    }
+    if (picking) {
+        // This supplier's articles first (with his price), then all others.
+        val sid = supplierId
+        val withSource = articles.filter { a -> a.sources.any { it.supplierId == sid } }
+        val others = articles - withSource.toSet()
+        AlertDialog(
+            onDismissRequest = { picking = false },
+            title = { Text("Artikel hinzufügen") },
+            text = {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    if (articles.isEmpty()) item { Text("Noch keine Einkaufsartikel – legen Sie sie unter „Artikel“ an.") }
+                    items(withSource + others, key = { it.id }) { a ->
+                        val src = a.sources.firstOrNull { it.supplierId == sid }
+                        TextButton(onClick = {
+                            picking = false
+                            lines = lines + LineForm(a.id, a.name, "1", src?.packUnit?.ifBlank { null } ?: a.unit, Money.field(src?.purchasePriceNet ?: a.purchasePriceNet), a.taxRate)
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text(a.name + (src?.let { " · ${Money.euro(it.purchasePriceNet)} je ${it.packUnit.ifBlank { a.unit }}" } ?: ""), Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { picking = false }) { Text("Schließen") } },
+        )
+    }
+}
+
+/** One order: lines with what arrived, „Ware ist da“, edit while open, cancel / reopen. */
+@Composable
+fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, onChanged: () -> Unit) {
+    val app = einkaufApp()
+    var order by remember { mutableStateOf<C.Order?>(null) }
+    var supplier by remember { mutableStateOf<C.Supplier?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    var receiving by remember { mutableStateOf<Map<Long, String>?>(null) }
+    var askCancel by remember { mutableStateOf(false) }
+    var action by remember { mutableStateOf<(suspend () -> C.Answer<C.Order>)?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var round by remember { mutableStateOf(0) }
+    LaunchedEffect(id, reload, round) {
+        order = app.source.orders()?.firstOrNull { it.id == id }
+        supplier = app.source.suppliers()?.firstOrNull { it.id == order?.supplierId }
+        loaded = true
+    }
+    LaunchedEffect(action) {
+        val run = action ?: return@LaunchedEffect
+        val a = run()
+        action = null
+        if (a.ok) { error = null; order = a.value; onChanged(); round++ } else error = a.error
+    }
+    receiving?.let { values ->
+        val o = order
+        if (o != null) {
+            // „Ware ist da“ as its own page (many lines fit; text fields in a dialog misbehave). Back returns to the order.
+            androidx.activity.compose.BackHandler { receiving = null }
+            FormScreen("Ware ist da · ${o.number}", onBack = { receiving = null }, saveEnabled = true, error = error, onSave = {
+                val r = C.Receipt(o.id, values.mapValues { (_, v) -> Money.wireQty(Money.parse(v)?.max(BigDecimal.ZERO)) ?: "0" })
+                receiving = null
+                action = { app.source.receive(r) }
+            }) {
+                Text("Vorgeschlagen ist alles. Ändern Sie nur, was fehlt.", style = MaterialTheme.typography.bodyMedium)
+                o.lines.forEach { l ->
+                    Text("${l.description} – bestellt ${Money.qtyField(l.quantity)} ${l.unit}", style = MaterialTheme.typography.bodyLarge)
+                    Field("Angekommen (${l.unit})", values[l.id].orEmpty(), number = true) { v -> receiving = values + (l.id to v) }
+                }
+            }
+            return
+        }
+    }
+    Scaffold(topBar = {
+        TopAppBar(title = { Text(order?.number ?: "Bestellung") },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } })
+    }) { pad ->
+        val o = order
+        LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (o == null) {
+                if (loaded) item { Hint("Diese Bestellung ist in Kontor gerade nicht zu finden.") }
+                return@LazyColumn
+            }
+            val open = o.status == "BESTELLT" || o.status == "TEILWEISE_GELIEFERT"
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(supplier?.name ?: "Lieferant", style = MaterialTheme.typography.titleMedium)
+                    Text("Status: ${STATUS_LABEL[o.status] ?: o.status}", style = MaterialTheme.typography.bodyMedium)
+                    Text(listOfNotNull("bestellt am ${deDate(o.orderDate)}", o.expectedDate?.let { "gewünscht bis ${deDate(it)}" }).joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium)
+                    if (o.notes.isNotBlank()) Text("Notiz: ${o.notes}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            item { Section("Positionen") }
+            items(o.lines, key = { it.id }) { l ->
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(l.description, style = MaterialTheme.typography.bodyLarge)
+                    val got = Money.parse(l.receivedQuantity) ?: BigDecimal.ZERO
+                    val want = Money.parse(l.quantity) ?: BigDecimal.ZERO
+                    Text("${Money.qtyField(l.quantity)} ${l.unit} × ${Money.euro(l.unitPriceNet)} = ${Money.euro(Money.wire(want * (Money.parse(l.unitPriceNet) ?: BigDecimal.ZERO)))}",
+                        style = MaterialTheme.typography.bodyMedium)
+                    Text(when {
+                        got.signum() == 0 -> "noch nichts geliefert"
+                        got >= want -> "vollständig geliefert"
+                        else -> "geliefert: ${Money.qtyField(l.receivedQuantity)} von ${Money.qtyField(l.quantity)} ${l.unit}"
+                    }, style = MaterialTheme.typography.bodySmall)
+                    HorizontalDivider(Modifier.padding(top = 6.dp))
+                }
+            }
+            item { Text("Summe netto: ${Money.euro(Money.wire(orderNet(o)))}", style = MaterialTheme.typography.titleSmall) }
+            error?.let { e -> item { Text(e, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) } }
+            if (open) {
+                item {
+                    Button(onClick = { receiving = o.lines.associate { it.id to Money.qtyField(it.quantity) } }, modifier = Modifier.actionButton()) {
+                        Text("Ware ist da")
+                    }
+                }
+                item { OutlinedButton(onClick = onEdit, modifier = Modifier.actionButton()) { Text("Bestellung ändern") } }
+                item { TextButton(onClick = { askCancel = true }, modifier = Modifier.fillMaxWidth()) { Text("Bestellung stornieren") } }
+            } else if (o.status == "STORNIERT") {
+                item { OutlinedButton(onClick = { action = { app.source.setOrderStatus(C.StatusChange(o.id, "BESTELLT")) } }, modifier = Modifier.actionButton()) { Text("Wieder öffnen") } }
+            } else {
+                item { OutlinedButton(onClick = { receiving = o.lines.associate { it.id to Money.qtyField(it.receivedQuantity) } }, modifier = Modifier.actionButton()) { Text("Gelieferte Mengen korrigieren") } }
+            }
+        }
+    }
+    if (askCancel) AlertDialog(
+        onDismissRequest = { askCancel = false },
+        title = { Text("Bestellung stornieren?") },
+        text = { Text("Die Bestellung behält ihre Nummer und bleibt in der Liste. Sie können sie später wieder öffnen.") },
+        confirmButton = { TextButton(onClick = { askCancel = false; val oid = id; action = { app.source.setOrderStatus(C.StatusChange(oid, "STORNIERT")) } }) { Text("Stornieren") } },
+        dismissButton = { TextButton(onClick = { askCancel = false }) { Text("Nicht stornieren") } },
+    )
+}

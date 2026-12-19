@@ -38,6 +38,9 @@ import androidx.compose.ui.unit.dp
 import de.chc.einkauf.ui.ArticleScreen
 import de.chc.einkauf.ui.ArticlesList
 import de.chc.einkauf.ui.NewArticleScreen
+import de.chc.einkauf.ui.OrderEditorScreen
+import de.chc.einkauf.ui.OrderScreen
+import de.chc.einkauf.ui.OrdersList
 import de.chc.einkauf.ui.SourceEditorScreen
 import de.chc.einkauf.ui.SupplierEditorScreen
 import de.chc.einkauf.ui.SuppliersList
@@ -88,7 +91,7 @@ fun EinkaufRoot(onExit: () -> Unit) {
             Column(Modifier.padding(pad).fillMaxSize()) {
                 if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!)
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Lieferanten", "Artikel").forEachIndexed { i, label ->
+                    listOf("Lieferanten", "Artikel", "Bestellungen").forEachIndexed { i, label ->
                         FilterChip(selected = tab == i, onClick = { tab = i }, label = { Text(label) })
                     }
                 }
@@ -96,7 +99,8 @@ fun EinkaufRoot(onExit: () -> Unit) {
                     when (tab) {
                         0 -> SuppliersList(reload, onOpen = { push(page("supplier", it)) }, onNew = { push(page("supplier", 0)) },
                             onFromCustomer = { push(page("supplierFromCustomer", it)) })
-                        else -> ArticlesList(reload, onOpen = { push(page("article", it)) }, onNew = { push("newArticle") })
+                        1 -> ArticlesList(reload, onOpen = { push(page("article", it)) }, onNew = { push("newArticle") })
+                        else -> OrdersList(reload, onOpen = { push(page("order", it)) }, onNew = { push(page("orderEdit", 0)) })
                     }
                 }
                 TextButton(onClick = { push("licenses") }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
@@ -110,6 +114,12 @@ fun EinkaufRoot(onExit: () -> Unit) {
             onOpenSource = { push(page("source", it, ids[0])) }, onNewSource = { push(page("source", 0, ids[0])) })
         "newArticle" -> NewArticleScreen(onBack = pop, onSaved = { id -> reload++; stack = stack.dropLast(1) + page("article", id) })
         "source" -> SourceEditorScreen(id = ids[0], articleId = ids[1], onBack = pop, onSaved = saved)
+        "order" -> OrderScreen(id = ids[0], reload = reload, onBack = pop, onEdit = { push(page("orderEdit", ids[0])) }, onChanged = { reload++ })
+        "orderEdit" -> OrderEditorScreen(id = ids[0], onBack = pop, onSaved = { saved ->
+            reload++
+            // A new order opens on its own page; a changed one goes back to it.
+            stack = stack.dropLast(1).let { st -> if (ids[0] == 0L) st + page("order", saved) else st }
+        })
         "licenses" -> LicensesScreen(onBack = pop)
         else -> stack = listOf("home")
     }

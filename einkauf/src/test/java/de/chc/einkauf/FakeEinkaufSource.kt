@@ -20,6 +20,12 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
             sources = listOf(C.Source(3, 32, 12, "", "18.90", "Kanister", "5", preferred = true))),
         C.Article(33, "TEST Brennholz Sack", unit = "Sack", salesPriceNet = "6.50", taxRate = "REDUCED", use = "VERKAUF"),
     )
+    val orders = mutableListOf(
+        C.Order(41, "B-2026-001", 11, "2026-12-10", "2026-12-15", "TEILWEISE_GELIEFERT", "", listOf(
+            C.OrderLine(51, 0, 31, "TEST Rundholz Buche", "20", "Festmeter", "62.50", "REDUCED", "12"))),
+        C.Order(42, "B-2026-002", 12, "2026-12-12", null, "GELIEFERT", "", listOf(
+            C.OrderLine(52, 0, 32, "TEST Kettenöl", "2", "Kanister", "18.90", "STANDARD", "2"))),
+    )
     private var nextId = 100L
     val calls = mutableListOf<String>()
 
@@ -58,5 +64,40 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
         calls += "deleteSource"
         articles.replaceAll { a -> a.copy(sources = a.sources.filter { it.id != id }) }
         return C.Answer(id)
+    }
+
+    override suspend fun orders() = if (answering) orders.sortedByDescending { it.number } else null
+    override suspend fun nextOrderNumber() = C.NextNumber(2026, "B-2026-%03d".format(orders.size + 1))
+
+    private fun status(o: C.Order): String = when {
+        o.status == "STORNIERT" -> o.status
+        o.lines.isNotEmpty() && o.lines.all { it.receivedQuantity.toDouble() >= it.quantity.toDouble() } -> "GELIEFERT"
+        o.lines.any { it.receivedQuantity.toDouble() > 0 } -> "TEILWEISE_GELIEFERT"
+        else -> "BESTELLT"
+    }
+    override suspend fun saveOrder(o: C.Order): C.Answer<C.Order> {
+        calls += "saveOrder"
+        if (suppliers.none { it.id == o.supplierId }) return C.Answer(null, "Bitte wählen Sie einen Lieferanten.")
+        val old = orders.firstOrNull { it.id == o.id }
+        if (old?.status == "STORNIERT") return C.Answer(null, "Eine stornierte Bestellung kann nicht mehr geändert werden.")
+        val id = old?.id ?: nextId++
+        val number = old?.number ?: nextOrderNumber()!!.number
+        val stored = o.copy(id = id, number = number, lines = o.lines.mapIndexed { i, l -> l.copy(id = nextId++, position = i) })
+            .let { it.copy(status = status(it)) }
+        orders.removeAll { it.id == id }; orders += stored
+        return C.Answer(stored)
+    }
+    override suspend fun setOrderStatus(c: C.StatusChange): C.Answer<C.Order> {
+        calls += "setOrderStatus"
+        val i = orders.indexOfFirst { it.id == c.orderId }
+        orders[i] = orders[i].copy(status = c.status).let { if (c.status == "STORNIERT") it else it.copy(status = status(it.copy(status = "BESTELLT"))) }
+        return C.Answer(orders[i])
+    }
+    override suspend fun receive(r: C.Receipt): C.Answer<C.Order> {
+        calls += "receive"
+        val i = orders.indexOfFirst { it.id == r.orderId }
+        val o = orders[i].let { o -> o.copy(lines = o.lines.map { l -> r.received[l.id]?.let { l.copy(receivedQuantity = it) } ?: l }) }
+        orders[i] = o.copy(status = status(o))
+        return C.Answer(orders[i])
     }
 }
