@@ -3202,3 +3202,21 @@ selected app; unsaved input asks before leaving. Ships with the next test-site p
 ## 19.12.2026 — Test site: previous/next buttons (Claas)
 Each test case gets „← Vorheriger Testfall“ / „Nächster Testfall →“ at top and bottom, within the active cases of the
 selected app; unsaved input asks before leaving. Ships with the next test-site package.
+
+### 19.12.2026 – Zeiten app on Kontor's database (S, M #41.1/2; Z's Belege pattern)
+- Zeiten app: `app.database` is now a Kontor-backed `AppDatabase` (same class name and DAO accessors, so the shared
+  Zeiten code is unchanged); project/time-entry calls go to `zeiten.dao` (`KontorZeitenContract.DAO`, shared
+  `ZeitenDaoCalls` + `ZeitenJson`). Its old Room DB is `ZeitenLocalDatabase` (`localDatabase`, zeiten.db), only read
+  for the hand-back and for Kontor's last mirror refresh of an earlier take-over.
+- The take-over („Zeiten aus Kontor übernehmen“) is gone from the app; Kontor's take-over/mirror code stays (older app
+  versions, and the „moved“ hand-back needs it). Without Kontor the app shows only a calm full-page hint
+  („Kontor installieren“) – there is no data to show or save without Kontor. TF 133 retired, TF 127 step 1 updated.
+- Hand-back card „Daten an Kontor zurückgeben“ (blocks the app until done), same rules as Belege: earlier take-over →
+  Kontor refreshes its copy once more and ends the move (ZeitenMoved reset); data entered only in the app → rows
+  imported with new ids, links to customers/offers/orders/items/invoices Kontor does not have are dropped (lenient:
+  the hours are kept rather than the whole hand-back refused). The app compares projects/entries/minutes, then empties
+  its DB. TF 149, TF 150.
+- Known gaps (flagged): steps that Room ran in one transaction (several workers in one entry; draft + „abgerechnet“
+  marks) are now separate Kontor calls – a failure in between can leave a draft without marked hours (the user sees
+  the draft in Kontor). A Kontor refusal while closing a project or creating a project from an offer is not caught by
+  the shared screens (rare: Kontor only refuses on a database error). Zeiten app versionCode 4.

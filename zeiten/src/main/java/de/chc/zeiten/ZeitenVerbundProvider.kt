@@ -7,7 +7,6 @@ import android.net.Uri
 import android.os.Bundle
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.zeiten.Zeiten
-import de.chc.rechnung.zeiten.ZeitenSource
 import de.chc.verbund.Verbund
 import java.math.BigDecimal
 import de.chc.verbund.KontorZeitenContract as C
@@ -27,13 +26,15 @@ class ZeitenVerbundProvider : ContentProvider() {
                 putLong(Verbund.KEY_APP_VERSION, appVersion())
             }
             C.ZEITEN_PROJECTS -> C.bundle(C.projectsJson(kotlinx.coroutines.runBlocking { projects(app, arg?.toLongOrNull()) }))
-            C.ZEITEN_OPEN_MINUTES -> C.bundle(C.openMinutesJson(kotlinx.coroutines.runBlocking { ZeitenSource.openBillableMinutes(app) }))
+            C.ZEITEN_OPEN_MINUTES -> C.bundle(C.openMinutesJson(kotlinx.coroutines.runBlocking { openMinutes(app) }))
             else -> null
         }
     }
 
+    // M #41: these answers only matter while Kontor still holds a read-only copy of an earlier take-over, i.e. until
+    // „Daten an Kontor zurückgeben“ – so they read the app's old own database, never Kontor (no loop).
     private suspend fun projects(app: RechnungApp, customerId: Long?): List<C.ProjectInfo> {
-        val db = app.database
+        val db = app.localDatabase
         val list = if (customerId != null) db.projectDao().forCustomer(customerId) else db.projectDao().getAll()
         return list.map { p ->
             val t = Zeiten.totals(db.timeEntryDao().forProject(p.id))
@@ -48,10 +49,14 @@ class ZeitenVerbundProvider : ContentProvider() {
         val ctx = context ?: return null
         if (uri.path?.trimStart('/') != de.chc.rechnung.zeiten.ZeitenHandoverContract.PATH_PART || mode != "r") return null
         val file = java.io.File(java.io.File(ctx.cacheDir, "verbund").apply { mkdirs() }, "zeiten-part.zip")
-        val db = (ctx.applicationContext as RechnungApp).database.openHelper.readableDatabase
+        val db = (ctx.applicationContext as RechnungApp).localDatabase.openHelper.readableDatabase
         file.outputStream().use { de.chc.rechnung.zeiten.ZeitenTransfer.write(db, it, ZeitenHandover.tookOverAt(ctx)) }
         return android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
     }
+
+    /** Billable hours not yet invoiced (without the order-cover rule: only shown during the short time until the hand-back). */
+    private suspend fun openMinutes(app: RechnungApp): Int =
+        app.localDatabase.timeEntryDao().getAll().filter { it.billable && it.invoiceId == null }.sumOf { it.minutes }
 
     private fun appVersion(): Long = runCatching {
         val ctx = context!!

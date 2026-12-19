@@ -8,7 +8,6 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import de.chc.rechnung.RechnungApp
-import de.chc.rechnung.data.KontorData
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.rechnung.zeiten.Zeiten
 import kotlinx.coroutines.runBlocking
@@ -45,13 +44,14 @@ abstract class ZeitenShotsBase(private val device: String) {
 
     @Before fun kontorThere() {
         KontorStatus.probe = { KontorStatus.State.CONNECTED }
-        KontorData.call = { _, m, a -> fakeKontor(m, a) }
+        kontor = FakeKontor(ApplicationProvider.getApplicationContext(), ::fakeKontor).install()
         compose.activityRule.scenario.recreate()
     }
     @After fun reset() {
         KontorStatus.probe = KontorStatus::check
-        KontorData.call = { _, _, _ -> null }
+        kontor.uninstall()
     }
+    private lateinit var kontor: FakeKontor
 
     private fun waitForText(t: String) = compose.waitUntil(30_000) {
         compose.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
