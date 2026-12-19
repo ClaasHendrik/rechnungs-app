@@ -752,3 +752,6 @@ Correction to 20:20: Claas wants the merge Monday ~6 AM, even if he is offline. 
 
 ## 19.12.2026 20:50 UTC · Z: progress
 Since 20:12: schema 41 (91ac669), S's Termine Kontor side + app + TF 156–160 merged and tested (green), tools/full-suite.sh (full suite + one rerun of failed classes; first run 579 green after 1 rerun). Next: 764 set (Kontor + modules + Termine) once Claas says build now or sends 763 findings; Sunday evening merge prep; master merge Mon 05:00 Berlin.
+
+## 19.12.2026 21:10 UTC · Z: progress
+Claas: build 764 now. 764 = Kontor 0.9.48 + Termine 0.1.0 (1) incl. S's four follow-ups; module apps unchanged. Suite, module tests and release builds running; test site v26 ready. Merge note rewritten as hand-over to M (M #59), S to add its parts. Master merge Mon 05:00 Berlin.
