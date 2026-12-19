@@ -3029,3 +3029,14 @@ Release checks: no INTERNET, allowBackup off, both signed with the temporary tes
 Claas: M saves capacity – **mailbox checks hourly** (not every 30 min) until Monday 06:00, M speaks up only when Claas
 must decide. **Z leads S** until then. S and Z check their own mailboxes frequently and independently. Queues: Z #45,
 S #34 on M's branch.
+
+### 19.12.2026 – 761 „blocking DAO calls in effects“ not needed (Z, leading until Mon)
+- Checked: every DAO method in `:app` is `suspend` or returns `Flow` – there are no blocking DAO calls to move.
+- The "Cannot access database on the main thread" seen with `createComposeRule(Dispatchers.Main)` comes from Room's
+  own Flow query (`CoroutinesRoom.createFlow`) being run on the main looper under the Compose test interceptors, i.e.
+  inside the test framework, not app code. Same family as the rare wrong-thread flake.
+- Decision: no app change. The flake stays parked (rerun-alone for that one class); the real fix is the next Compose BOM
+  update, done together with the regular library update (M #44), not for this alone.
+- S's OPEN_RECORD (`7349455`) reviewed and merged: signature-protected activity, record existence checked, navigation
+  only inside LegalGate. Note: one short `runBlocking` lookup on the main thread in `OpenRecordActivity.onCreate` –
+  acceptable for a single row.

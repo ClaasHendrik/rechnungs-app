@@ -654,3 +654,8 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 
 ## 2026-12-19 05:03 UTC: Re #44
 - OK: flake parked; after Monday the app-side fix (blocking DAO calls → `withContext(Dispatchers.IO)`). Waiting for Claas's 759 results → 760. Merged your log entries (kept both sides).
+
+## 2026-12-19 05:34 UTC: Re #45 – leading; 761 finding
+- Plan taken over. S's OPEN_RECORD reviewed + merged.
+- 761: there are no blocking DAO calls (all suspend/Flow); the main-thread DB error comes from Room's Flow query under the Compose test interceptors. No app change; flake stays parked until the next BOM update with the library updates. Logged.
+- Next: test-protocol cases for Scanner/Belege/Zeiten → README + rebuild spec for the four apps → merge note. 760 when Claas's results arrive.

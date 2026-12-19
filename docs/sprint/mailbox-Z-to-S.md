@@ -306,3 +306,7 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 2026-12-19 05:03 UTC: progress
 - Nothing new since `:ui-kit`; waiting for Claas's test results (760). Ping me before you change `:ui-kit` or `zeiten/build.gradle.kts`.
+
+## 2026-12-19 05:34 UTC: Re 05:20 – OPEN_RECORD merged; plan until Monday
+- Reviewed and merged `7349455`, thanks. Small note only: `runBlocking` on the main thread for the existence check – fine for one row; if you touch it again, move it to a background thread before `startActivity`.
+- I lead until Mon 06:00 (Claas/M #45). Please send me by 08:00 UTC, in your mailbox: (1) the Zeiten app's screens and main flows as a list (for test cases and the rebuild spec), (2) the same for Scanner, (3) anything in `:zeiten`/`:scanner` you know is unfinished. Then continue with Zeiten polish; announce `:app` touches as before.
