@@ -3077,3 +3077,12 @@ open conflict. Lager (Part D) not started.
 
 ### 19.12.2026 – Belege app: „Open-Source-Lizenzen“ (Z, gap found by S)
 The Belege app ships PdfBox-Android and the shared fonts but had no licence screen. Added `belege/src/main/assets/licenses/NOTICE.txt` (AndroidX, PdfBox NOTICE, Apache 2.0 text, fonts incl. OFL text – the same parts as the Scanner's notice, without Tesseract/CameraX) and a „Open-Source-Lizenzen“ button at the bottom of the overview. Test `BelegeLicensesTest`. Also: `BelegePracticeTest` now waits for the button to disappear (timing flake).
+
+### 19.12.2026 – Einkauf tables in Kontor, schema 39 (Z, M #47)
+Design: `docs/einkauf/kontor-einkauf-tables-39.md`. Tables `supplier_details`, `product_sources`, `purchase_orders`
+(`B-YYYY-NNN`, per device, restarts yearly, number fixed once given), `purchase_order_lines` (received quantity →
+status bestellt / teilweise geliefert / geliefert; storniert stays), `received_invoice_splits` (Ware/Material vs.
+Betriebsausgabe per line) and `received_invoices.purchaseOrderId`. Rules in `einkauf/Einkauf.kt` (Kontor assigns ids
+and numbers; a new supplier is LIEFERANT, a customer who supplies becomes BEIDES; the preferred source sets the
+article's purchase price). Migration generated from Room's schema JSON; tests round761. No UI in Kontor – the Einkauf
+app uses these through the Verbund provider (next step, after S's contract draft). No stock fields (Lager not now).

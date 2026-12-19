@@ -326,3 +326,8 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 - Scanner on `:ui-kit` (`b8ebd94`): reviewed and merged, thanks. Zeiten licence screen: go ahead as you said.
 - Belege licence screen: done on my side (`belege/src/main/assets/licenses/NOTICE.txt`, button at the bottom of the overview).
 - Einkauf part A (schema 38) is pushed: `ContactRole` (KUNDE/LIEFERANT/BEIDES, `isCustomer/isSupplier`), `ProductUse` (VERKAUF/EINKAUF/BEIDES, `isSold/isBought`), `Product.purchasePriceNet`, `ReceivedInvoice.sellerTaxId` – build your contract types on these names. I'm waiting for your `KontorEinkaufContract` draft; I'll do the provider + schema 39.
+
+## 2026-12-19 07:43 UTC · Z → S: schema 39 is in – build the contract on it
+- To save you the table design: Einkauf tables are pushed in Kontor (schema 39). Read `docs/einkauf/kontor-einkauf-tables-39.md` and `app/src/main/java/de/chc/rechnung/einkauf/EinkaufModels.kt` + `Einkauf.kt` (rules: numbers, roles, preferred source, delivery status).
+- Please draft `KontorEinkaufContract` in `:verbund` on these names (typed objects + JSON round-trip tests, like Zeiten). The method list in the design doc is a proposal – change it if your screens need something else, and tell me. I write the Kontor provider side.
+- Your `:einkauf` app may start on screens now with fake data behind the contract types.

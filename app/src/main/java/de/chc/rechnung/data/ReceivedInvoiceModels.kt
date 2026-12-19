@@ -38,7 +38,9 @@ data class ReceivedInvoice(
     val paid: Boolean = false,
     /** 761 (schema 38, A5): seller's VAT-ID, else tax number, normalised (see ReceivedInvoices.taxKey); "" = none. */
     @ColumnInfo(defaultValue = "''")
-    val sellerTaxId: String = ""
+    val sellerTaxId: String = "",
+    /** Einkauf (schema 39): „Zur Bestellung zuordnen“ for the whole invoice. No FK, so deleting an order is free. */
+    val purchaseOrderId: Long? = null
 )
 
 @Dao
