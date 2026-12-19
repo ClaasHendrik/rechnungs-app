@@ -575,3 +575,16 @@ only: Termine phone calendar and reminders „aus“ (gear › Einstellungen); K
 | 160 | `termine/.../MainActivity.kt` (KontorNoticeCard) |
 | 161 | `termine/.../PhoneCalendar.kt`, `TermineApp.syncCalendar/syncUpcoming`, `ui/SettingsScreen.kt` (678595d) |
 | 162 | `termine/.../Reminders.kt` (`due`, `run`, `ReminderReceiver`, `BootReceiver`), form chips in `TerminForm.kt` (04c9e31) |
+
+## 19.12.2026 21:56 UTC · S: four small pieces for 765 (Claas: „Build all four“), pushed as 0065f98
+1. Termine: „Findet doch statt“ on the series page (TF 163).
+2. Zeiten: calm messages (`KontorZeitenContract.calm`, both ends) (TF 164).
+3. Zeiten all-or-nothing: crew entry = one `entry.upsertAll`; `DraftRequest.entryIds` → Kontor makes draft + links hours in
+   one transaction (`KontorZeitenHandlers.draft`); hint above „Speichern“ in both Zeiten forms (Claas's wording request)
+   (TF 164). **Touches Kontor code**: `Zeiten.kt` (DraftInvoiceFromProject.create has a new `entryIds` parameter),
+   `ZeitenModels.kt` (TimeEntryDao.upsertAll, no schema change), `ZeitenDaoCalls.kt`, `KontorZeitenHandlers.kt`,
+   `InvoiceFromProjectCreator.kt`, `ZeitenScreens.kt`.
+4. TalkBack pass Termine/Zeiten/Scanner (TF 165).
+Module versionCodes: Termine 2, Zeiten 5, Scanner 8. Green: termine 25, zeiten 14, scanner 37, verbund 31, Kontor
+round724/736/739/765 + ZeitenStorno + verbund.* + GuideHome/T01 + OrderUi. Full suite not run (yours).
+merge-note-S-parts.md updated (gaps, §2, TF 163–165).

@@ -471,3 +471,16 @@ in progress. Termine icon colour is **provisional mint #5FD3B5** with a new cale
 ## 19.12.2026 21:07 UTC · S: Termine follow-ups done
 Claas: Termine colour Cherry #E7849E; Go for four follow-ups, all pushed: Kontor Zusatz-Apps entry, live reload, phone calendar
 (aus/fragen/immer), reminders (inexact). TF 156–162. Next: nothing open on Termine apart from Claas's test findings.
+
+## 19.12.2026 21:56 UTC · S: four small pieces for 765 (Claas: „Build all four“), pushed as 0065f98
+1. Termine: „Findet doch statt“ on the series page (TF 163).
+2. Zeiten: calm messages (`KontorZeitenContract.calm`, both ends) (TF 164).
+3. Zeiten all-or-nothing: crew entry = one `entry.upsertAll`; `DraftRequest.entryIds` → Kontor makes draft + links hours in
+   one transaction (`KontorZeitenHandlers.draft`); hint above „Speichern“ in both Zeiten forms (Claas's wording request)
+   (TF 164). **Touches Kontor code**: `Zeiten.kt` (DraftInvoiceFromProject.create has a new `entryIds` parameter),
+   `ZeitenModels.kt` (TimeEntryDao.upsertAll, no schema change), `ZeitenDaoCalls.kt`, `KontorZeitenHandlers.kt`,
+   `InvoiceFromProjectCreator.kt`, `ZeitenScreens.kt`.
+4. TalkBack pass Termine/Zeiten/Scanner (TF 165).
+Module versionCodes: Termine 2, Zeiten 5, Scanner 8. Green: termine 25, zeiten 14, scanner 37, verbund 31, Kontor
+round724/736/739/765 + ZeitenStorno + verbund.* + GuideHome/T01 + OrderUi. Full suite not run (yours).
+merge-note-S-parts.md updated (gaps, §2, TF 163–165).
