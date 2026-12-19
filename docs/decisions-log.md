@@ -3195,3 +3195,6 @@ Plan until Mon 06:00: Z #55, S #41; big tasks first in each work window, S and Z
   reset); data entered only in the app → rows imported with new ids. The app compares counts/sum, then empties its DB.
 - Kontor's mirror/backup/export path needs no change: after the hand-back nothing is „moved“, so refresh is a no-op
   and backup/export read Kontor's own tables (one backup, B3).
+## 19.12.2026 — Test site: previous/next buttons (Claas)
+Each test case gets „← Vorheriger Testfall“ / „Nächster Testfall →“ at top and bottom, within the active cases of the
+selected app; unsaved input asks before leaving. Ships with the next test-site package.

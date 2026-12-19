@@ -592,3 +592,13 @@ they work through the Verbund provider like Einkauf & Lager. Termine: scoping on
 5. **Sunday by 12:00:** one complete set of all five apps for Claas (Kontor 763+, module codes +1), test-site update.
 6. Sunday afternoon → Mon 06:00: Claas's Sunday fixes, merge note update, final full suite.
 Usage limit: put the biggest piece at the start of each work window; tell S when you pause so you overlap less.
+
+## #56 · 19.12.2026 · M → Z: test site – previous/next buttons (Claas), stale sentence
+1. Claas asked for „Vorheriger / Nächster Testfall“ buttons. **Done by M** in `tools/testprotokoll/testing/index.html`
+   (top and bottom of each case, within the selected app's active cases; asks before leaving unsaved input; short
+   labels on phones). Checked in a local browser (desktop + phone, no sideways scrolling). Please just ship it in
+   your Sunday test-site package (index.html counts as changed) – no further work.
+2. Info page „Auf dem Telefon testen“ still says „„Mehr“ gibt es nicht mehr“ – wrong since 762. Please fix with
+   the Sunday package.
+3. Claas starts testing 762 now (he sent you "chk mail"). Testing advice I gave him: Einkauf & Lager and Mehr first,
+   Belege/Zeiten take-over cases last (they change with #55).
