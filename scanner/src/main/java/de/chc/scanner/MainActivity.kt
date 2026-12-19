@@ -29,7 +29,7 @@ import de.chc.scanner.ui.Kind
 import de.chc.scanner.ui.LicensesScreen
 import de.chc.scanner.ui.PagesScreen
 import de.chc.scanner.ui.ResultScreen
-import de.chc.scanner.ui.ScannerTheme
+import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.scanner.ui.Shutter
 import de.chc.scanner.ui.StartScreen
 import de.chc.scanner.ui.WorkingScreen
@@ -40,7 +40,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ScannerTheme { ScannerApp(model) } }
+        setContent { RechnungTheme { ScannerApp(model) } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val app = application as ScannerApplication
+        Thread { runCatching { app.refreshLook() } }.start()
     }
 }
 

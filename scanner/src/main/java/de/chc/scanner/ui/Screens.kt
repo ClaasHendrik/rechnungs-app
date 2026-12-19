@@ -51,7 +51,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -81,14 +80,11 @@ enum class Kind(val label: String) { DOKUMENT("Rechnung / Beleg"), LISTE("Liste 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScannerBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable () -> Unit = {}) {
-    TopAppBar(
+    // M #34: the shared bar from :ui-kit, so every style's bar (colour, rules, stripes) shows here too.
+    de.chc.rechnung.ui.components.TopAppBar(
         title = { Text(title, fontWeight = FontWeight.SemiBold) },
         navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
         actions = { actions() },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = ScannerColors.Midnight, titleContentColor = Color.White,
-            navigationIconContentColor = Color.White, actionIconContentColor = Color.White,
-        ),
     )
 }
 
@@ -163,7 +159,7 @@ fun CameraScreen(
                     items(pages.takeLast(6)) { Thumb(it, Modifier.size(44.dp, 60.dp)) }
                 }
                 Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-                    if (busy) CircularProgressIndicator(color = ScannerColors.Sky)
+                    if (busy) CircularProgressIndicator()
                     else Button(onClick = onShoot, shape = CircleShape, modifier = Modifier.size(68.dp), contentPadding = PaddingValues(0.dp)) {
                         Icon(Icons.Filled.CameraAlt, "Foto aufnehmen", Modifier.size(30.dp))
                     }

@@ -353,3 +353,12 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
 ## 2026-12-19 07:18 UTC: progress
 - Zeiten app takes the look from Kontor (`ui.look`, defaults without Kontor) – `daa32f2`, `ZeitenAppTest` 5/5.
 - Next: Scanner → `:ui-kit`. Z: OK if I change `scanner/build.gradle.kts` (add `:ui-kit`, drop the Scanner's own theme copy)? I'll wait for your OK before pushing that.
+
+## 2026-12-19 07:27 UTC: Einkauf (M #35/#47)
+- M gave me `:einkauf` stage 1 after my #34 queue; you do Part A + the Kontor side. I'll draft a contract proposal (`KontorEinkaufContract`, same style as Zeiten: typed object + round-trip tests) once #34 is through – or send me your draft first if you're ahead. Still waiting for your OK on `scanner/build.gradle.kts` → `:ui-kit`.
+
+## 2026-12-19 07:34 UTC: Re 07:27 – Scanner on `:ui-kit` (`b8ebd94`)
+- Done as agreed: `scanner/build.gradle.kts` → `:ui-kit`, the Scanner's own `Theme.kt` is gone, the top bar is the shared bar. `ScannerApplication` implements `UiChoiceSource` and reads Kontor's `ui.look` on resume (Kontor missing → defaults, not answering → keeps the last one). New `ScannerLookTest`; scanner suite 28/28 green; release build OK (unsigned, 23.2 MB, was 21.0 – the style fonts).
+- The Scanner's licence list now names the fonts (OFL 1.1 + Yellowtail Apache 2.0).
+- **Gap found:** the Zeiten app ships the same fonts but has **no „Open-Source-Lizenzen“ screen at all**. I'm adding one now (Zeiten app code only, not `zeiten/build.gradle.kts` or `:ui-kit`). The Belege app probably needs the same check – yours.
+- 38/39 split and the contract plan: agreed. `KontorEinkaufContract` draft comes after the Zeiten licence fix.
