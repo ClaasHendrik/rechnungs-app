@@ -28,7 +28,7 @@ class GuideT01Test : GuideHarness() {
         shot("T01_01_app_offen")
 
         // 2: the rail on the left with five entries.
-        shot("T01_02_leiste", 2, rail("Start"), rail("Verkauf"), rail("Kunden"), rail("Geld"), rail("Betrieb"))
+        shot("T01_02_leiste", 2, rail("Start"), rail("Verkauf"), rail("Kunden"), rail("Geld"), rail("Mehr"))
 
         // 3: Kunden.
         tap(rail("Kunden"))

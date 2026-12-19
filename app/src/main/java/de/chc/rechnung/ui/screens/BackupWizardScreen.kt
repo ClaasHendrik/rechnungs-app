@@ -80,7 +80,7 @@ enum class BackupProvider(val label: String, val packageName: String?, val kind:
 private enum class WizardStep { PROVIDER, APP_CHECK, PASSWORD, ROUTE, TEST, CHECK, DONE }
 
 /**
- * Backup setup wizard (build 722, test finding #11, decision D-9; opened from Betrieb → Datensicherung and from the
+ * Backup setup wizard (build 722, test finding #11, decision D-9; opened from Mehr → Datensicherung and from the
  * "nicht eingerichtet" hint on Home – option 2a, Claas 07.12.2026). Steps: provider → is its app installed →
  * password yes/no → guided choice of the target → test backup → "Sehen Sie die Datei in Ihrer Cloud?".
  * Kontor never goes online itself (D-8): the cloud app on the device does the upload.
@@ -224,7 +224,7 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                             "Manche Apps bieten nur eine der beiden Arten an. Versuchen Sie es mit " +
                                 (if (kind == BackupConfig.TargetKind.FILE) "einer Ordnerauswahl." else "einer einzelnen Datei.")
                         else "Dann bietet die App keine automatische Sicherung an. Sie können trotzdem jederzeit von Hand sichern: " +
-                            "Betrieb → Datensicherung → „Einmalig sichern über Teilen“. Oder wählen Sie einen anderen Speicherort."
+                            "Mehr → Datensicherung → „Einmalig sichern über Teilen“. Oder wählen Sie einen anderen Speicherort."
                     ) {
                         if (!alternativeRoute) TextButton(onClick = { alternativeRoute = true }) {
                             Text(if (kind == BackupConfig.TargetKind.FILE) "Ordner wählen statt Datei" else "Datei wählen statt Ordner")
@@ -278,7 +278,7 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                     StepTitle("✓ Fertig eingerichtet")
                     Text("Ziel: ${config.targetLabel}")
                     Text("Automatische Sicherung: ${BackupScheduler.describe(config)}. Gesichert wird nur, wenn sich etwas geändert hat.")
-                    Text("Uhrzeit und Häufigkeit ändern Sie unter Betrieb → Datensicherung. Fällt eine Sicherung aus, sehen Sie dort und auf der Startseite einen Hinweis.", style = MaterialTheme.typography.bodySmall)
+                    Text("Uhrzeit und Häufigkeit ändern Sie unter Mehr → Datensicherung. Fällt eine Sicherung aus, sehen Sie dort und auf der Startseite einen Hinweis.", style = MaterialTheme.typography.bodySmall)
                     Button(onClick = onDone, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Fertig") }
                 }
             }

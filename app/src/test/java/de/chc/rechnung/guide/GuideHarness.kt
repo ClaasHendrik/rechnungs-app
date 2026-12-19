@@ -195,16 +195,17 @@ abstract class GuideHarness {
         when (dest) {
             "Home", "Start" -> area("Start")
             "Kunden" -> area("Kunden")
-            "Verkauf", "Geld", "Betrieb" -> area(dest)
+            "Verkauf", "Geld" -> area(dest)
+            "Mehr", "Betrieb" -> area("Mehr") // 762: bottom tab „Betrieb“ renamed „Mehr“
             "Rechnungen", "Angebote", "Wiederkehrende Rechnungen" -> entry("Verkauf", dest)
             "Aufträge" -> entry("Verkauf", "Aufträge & Lieferungen")
             "Zeiten & Projekte" -> entry("Verkauf", dest)
-            "Artikel & Leistungen" -> entry("Betrieb", dest)
-            "Vordrucke" -> entry("Betrieb", "Vordrucke & Texte")
-            "Optionen", "Einstellungen" -> entry("Betrieb", "Firmendaten & Steuer")
+            "Artikel & Leistungen" -> entry("Mehr", dest)
+            "Vordrucke" -> entry("Mehr", "Vordrucke & Texte")
+            "Optionen", "Einstellungen" -> entry("Mehr", "Firmendaten & Steuer")
             "Darstellung", "Branchenpaket", "Datensicherung", "Testbereich", "Preistabellen & Merkmale", "Rechtliches & Lizenzen",
             "DATEV-Einstellungen", "Kontor am PC", "Nummernformate", "Kontakte exportieren / importieren",
-            "Zusatzbereiche", "Umstieg auf Kontor", "Erste Schritte" -> entry("Betrieb", dest)
+            "Zusatzbereiche", "Umstieg auf Kontor", "Erste Schritte" -> entry("Mehr", dest)
             "Belege & Ausgaben", "Empfangene E-Rechnungen", "Export für Steuerberater", "Offene Posten" -> entry("Geld", dest)
             else -> error("goTo: unknown destination $dest")
         }

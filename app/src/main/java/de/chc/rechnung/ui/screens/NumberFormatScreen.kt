@@ -27,7 +27,7 @@ import de.chc.rechnung.ui.rechnungApp
 import kotlinx.coroutines.launch
 
 /**
- * Optionen → Betrieb → „Nummernformat …“ (Claas "Go" 06.12.2026). One card per kind (invoices incl. Storno, offers,
+ * Optionen → Mehr → „Nummernformat …“ (Claas "Go" 06.12.2026). One card per kind (invoices incl. Storno, offers,
  * delivery notes). A format is locked once a document of that kind has a number; changing it then needs three
  * separate confirmations, each explaining one consequence. Rules and logging: [NumberFormats.change].
  */

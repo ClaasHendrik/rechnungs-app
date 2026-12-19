@@ -54,14 +54,14 @@ private data class BottomItem(val screen: Screen, val label: String, val icon: a
 
 /**
  * 743 (menu B, Claas 17.12.2026): five areas, the same on phone (bottom bar) and tablet (rail). Fixed for all
- * industries; no "Mehr" any more (Material: at most five bar items). Rules: docs/ui-rules.md (1, 2, 15).
+ * industries; 762: the fifth tab is „Mehr“ again (was „Betrieb“; Material: at most five bar items). Rules: docs/ui-rules.md (1, 2, 15).
  */
 private val bottomItems = listOf(
     BottomItem(Screen.Home, "Start", Icons.Filled.Home),
     BottomItem(Screen.Verkauf, "Verkauf", Icons.Filled.Description),
     BottomItem(Screen.Customers, "Kunden", Icons.Filled.People),
     BottomItem(Screen.Geld, "Geld", Icons.Filled.Euro),
-    BottomItem(Screen.Betrieb, "Betrieb", Icons.Filled.Store)
+    BottomItem(Screen.Betrieb, "Mehr", Icons.Filled.MoreHoriz)
 )
 
 /** Bottom bar / rail icon. */

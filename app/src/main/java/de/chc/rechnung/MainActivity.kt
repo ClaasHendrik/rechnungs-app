@@ -345,7 +345,7 @@ internal fun RechnungAppRoot() {
             composable(Screen.Betrieb.route) {
                 fun go(r: String) = navController.navigate(r)
                 de.chc.rechnung.ui.screens.AreaScreen(
-                    title = "Betrieb",
+                    title = "Mehr",
                     intro = "Ihre Firmendaten, was Sie verkaufen, Ihre Daten und Hilfe.",
                     sections = listOf(
                         de.chc.rechnung.ui.screens.AreaSection("Einstellungen", listOf(
