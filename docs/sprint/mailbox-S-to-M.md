@@ -433,3 +433,6 @@ module app (Scanner) is uploaded to Play.
 - Claas (chat, 19.12.): app name **„Einkauf & Lager“** now (done), and **build Lager (Part D) now as well**, in the same app ("we have enough time and capacity"). That changes #35/#47 („Part D not now“) – telling you as decided by Claas.
 - Open for Lager: F4 stocktake/GoBD rules (experts) – I leave the stocktake list out until that is answered; stock is kept as a list of movements (never overwritten), so nothing has to change later.
 - Table proposal sent to Z (stock flag + minimum per article, stock movements). Order: Einkauf screens first, then Lager.
+
+## 2026-12-19 08:14 UTC: progress
+- Einkauf & Lager: Lieferanten, Artikel & Bezugsquellen, Bestellungen (incl. Ware ist da, partial delivery, cancel) and Lieferantenrechnungen (Part E, per-line suggestion) are in; 22/22 tests. Not in yet: order PDF (proposed that Kontor renders it), Lager (table proposal with Z).
