@@ -64,7 +64,10 @@ object KontorClient {
      * An older Kontor without the record entry simply opens as usual.
      */
     fun openInKontor(context: Context, kind: String? = null, id: Long = 0L) {
-        fun Intent.task() = apply { if (context !is android.app.Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+        // getLaunchIntentForPackage sets NEW_TASK itself; from an Activity it is taken away again (same task, Back returns).
+        fun Intent.task() = apply {
+            if (context is android.app.Activity) flags = flags and Intent.FLAG_ACTIVITY_NEW_TASK.inv() else addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
         val trusted = kontorPackage(context)
         if (kind != null && trusted != null) {
             val opened = runCatching {

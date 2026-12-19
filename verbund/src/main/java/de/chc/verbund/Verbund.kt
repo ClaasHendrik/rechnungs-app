@@ -28,6 +28,13 @@ object Verbund {
     val ZEITEN_PACKAGES = listOf("de.chc.zeiten", "de.chc.zeiten.unterwegs")
     val EINKAUF_PACKAGES = listOf("de.chc.einkauf", "de.chc.einkauf.unterwegs")
 
+    /**
+     * Added 19.12. (storyboard proposal 1): Kontor's „Beleg erfassen“ / „Zeit erfassen“ open the extra app with
+     * [EXTRA_START] = [START_NEW]; the app opens its new-entry form, and Back from there returns to Kontor.
+     */
+    const val EXTRA_START = "de.chc.kontor.extra.START"
+    const val START_NEW = "new"
+
     fun authority(packageName: String) = "$packageName.verbund"
     fun providerUri(packageName: String): Uri = Uri.parse("content://${authority(packageName)}")
 

@@ -66,6 +66,8 @@ class MainActivity : ComponentActivity() {
         intent == null -> null
         intent.hasExtra(EXTRA_OFFER_ID) -> "offer" to intent.getLongExtra(EXTRA_OFFER_ID, 0L)
         intent.hasExtra(EXTRA_ORDER_ID) -> "order" to intent.getLongExtra(EXTRA_ORDER_ID, 0L)
+        // Kontor's „Zeit erfassen“ (storyboard proposal 1): straight into a new entry.
+        intent.getStringExtra(de.chc.verbund.Verbund.EXTRA_START) == de.chc.verbund.Verbund.START_NEW -> "new" to 0L
         else -> null
     }
 
@@ -124,6 +126,8 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     LaunchedEffect(start, kontor) {
         if (started || start == null || kontor != KontorStatus.State.CONNECTED) return@LaunchedEffect
         started = true
+        // Only the form on the stack: Back from it returns to Kontor.
+        if (start.first == "new") { stack = listOf(page("entry", 0, 0)); return@LaunchedEffect }
         val app = context.applicationContext as de.chc.rechnung.RechnungApp
         val pid = runCatching {
             if (start.first == "offer") de.chc.rechnung.zeiten.Zeiten.projectFromOffer(app, start.second) else de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, start.second)
