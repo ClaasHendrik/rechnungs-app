@@ -3174,3 +3174,12 @@ Kontor logo, for consistency. S builds it (#40), shared parts in `:ui-kit`.
 2. **Termine & Einsatzplanung: scoping now**, code only after Claas's Go once everything is clarified.
 3. **Steven tests Einkauf & Lager after Christmas.**
 Plan until Mon 06:00: Z #55, S #41; big tasks first in each work window, S and Z staggered.
+
+### 19.12.2026 – Module data in Kontor's DB: shared pattern (Z, with S; M #55)
+- Module apps keep their screens and DAO interfaces; their Room DB is replaced by Remote…Dao classes that call Kontor
+  through the Verbund (contract per module in :verbund, org.json, same wire format as Einkauf).
+- Live updates: Kontor notifies `content://<kontor>.verbund/changed/<module>` whenever the module's tables change
+  (Room InvalidationTracker, so Kontor's own screens count too); apps use `VerbundChanges.changes()`.
+- Hand-back („Daten an Kontor zurückgeben“): one call with a batch id; Kontor imports in one transaction and stores
+  the result in `handback_batches` (schema 40), so a retry never imports twice; a failed import leaves no batch.
+- Schema bumps stay with Z.

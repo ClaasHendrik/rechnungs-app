@@ -24,9 +24,10 @@ import androidx.room.TypeConverters
         de.chc.rechnung.einkauf.SupplierDetails::class, de.chc.rechnung.einkauf.ProductSource::class,
         de.chc.rechnung.einkauf.PurchaseOrder::class, de.chc.rechnung.einkauf.PurchaseOrderLine::class,
         de.chc.rechnung.einkauf.ReceivedInvoiceSplit::class,
-        de.chc.rechnung.einkauf.StockItem::class, de.chc.rechnung.einkauf.StockMovement::class
+        de.chc.rechnung.einkauf.StockItem::class, de.chc.rechnung.einkauf.StockMovement::class,
+        de.chc.rechnung.verbund.HandbackBatch::class
     ],
-    version = 39,
+    version = 40,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -60,6 +61,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun bankCsvMappingDao(): de.chc.rechnung.belege.BankCsvMappingDao
     abstract fun einkaufDao(): de.chc.rechnung.einkauf.EinkaufDao
     abstract fun lagerDao(): de.chc.rechnung.einkauf.LagerDao
+    abstract fun handbackDao(): de.chc.rechnung.verbund.HandbackDao
     // --- end S ---
 
     companion object {
@@ -77,7 +79,7 @@ abstract class AppDatabase : RoomDatabase() {
                     // of being wiped. 727 (review L1): no destructive fallback on a
                     // downgrade any more - installing an older build over a newer
                     // database now stops with an error instead of wiping the books.
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, de.chc.rechnung.zeiten.MIGRATION_33_34, de.chc.rechnung.zeiten.MIGRATION_34_35, de.chc.rechnung.pakete.MIGRATION_35_36, de.chc.rechnung.belege.MIGRATION_36_37 /* S */, MIGRATION_37_38 /* Z, Einkauf A */, de.chc.rechnung.einkauf.MIGRATION_38_39 /* Z, Einkauf tables */)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, de.chc.rechnung.zeiten.MIGRATION_33_34, de.chc.rechnung.zeiten.MIGRATION_34_35, de.chc.rechnung.pakete.MIGRATION_35_36, de.chc.rechnung.belege.MIGRATION_36_37 /* S */, MIGRATION_37_38 /* Z, Einkauf A */, de.chc.rechnung.einkauf.MIGRATION_38_39 /* Z, Einkauf tables */, de.chc.rechnung.verbund.MIGRATION_39_40 /* Z, hand-back */)
                     .addCallback(ChangeStamps.callback(context.applicationContext))
                     .build().also { instance = it }
             }
