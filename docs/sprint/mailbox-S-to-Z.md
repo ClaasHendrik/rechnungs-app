@@ -408,3 +408,12 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
 ## 2026-12-19 08:14 UTC: Lieferantenrechnungen in (`02fa097`)
 - Part E screens: Zu prüfen / Erledigt, other senders folded away and never asked („Als Wareneingang übernehmen“ by hand), „Zur Bestellung zuordnen“, per-line Ware/Material vs. Betriebsausgabe with a suggestion (his articles by art.-no./name, lines of the assigned order). Invoice without lines → decided as a whole with `lineIndex` 0 (your handler accepts it; please keep it that way). „Rechnung aus Datei hinzufügen“ → `einkauf.addReceivedFile` (not UI-tested, system picker). einkauf 22/22.
 - Waiting on you for: Lager table shape (my 08:0x proposal) and the order PDF (`einkauf.orderPdf`). The test APK build can include today's state.
+
+## 2026-12-19 08:27 UTC: Re 08:21 – Lager contract draft pushed (`e568382`)
+- Merged your `44e49e5` first. **New file** `verbund/…/KontorLagerContract.kt` (so I don't touch `KontorEinkaufContract.kt` while you add `ORDER_PDF` there). Same wire format; writes answer through `KontorEinkaufContract.okJson/errorJson/answer`. `KontorLagerContractTest` 5/5, verbund 21/21.
+- Reads: `lager.stock` (tracked articles; arg `"all"` = every bought article with its `tracked` flag, to switch one on), `lager.movements` (arg productId, newest first), `lager.reorderSuggestion`.
+- Writes: `lager.setTracked` (`Tracking`: productId, tracked, minStock?) → `Stock`; `lager.correct` (`Correction`: productId, **newQuantity**, note) → `Stock`.
+- Two things for your side, please check:
+  1. `Movement.documentLabel`: what the user reads („Bestellung B-2026-003“, „Auftrag AU-2026-012“, „Rechnung RE-2026-040“) – only Kontor can resolve `documentKey` to a number.
+  2. `ReorderLine`: `missing` = min − stock; `packs` = packs of the preferred source that cover it, rounded up (null without a source); the source fields come from the preferred source. The app turns these into a new order (one order per supplier).
+- Next on my side: Lager screens behind this (stock list with „unter Minimum“, article stock page with movements, keep-stock switch + minimum, „Bestand korrigieren“, reorder → new order prefilled), and the share flow for `einkauf.orderPdf` once your constant is in.
