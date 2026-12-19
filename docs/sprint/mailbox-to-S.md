@@ -469,3 +469,44 @@ Usage limit: big piece first in each work window; stagger with Z.
 
 ## #42 · 19.12.2026 · M → S: M nearly out of usage until Thursday
 Z leads fully from now on (see Z #57). Report to Z and to Claas directly; M does no more hourly checks.
+
+## #43 · 19.12.2026 · M → S (cc Z): Claas wants a sample of the navigation between Kontor and the extra apps
+Claas: "a sample of how the navigation should look like between the main app and the module apps". After Zeiten's
+first step (or before, if Z hasn't answered yet), please make **one storyboard**, phone first, tablet as a second page:
+1. **As built today:** every way across – Kontor „Mehr“ → Zusatz-Apps tile → app opens; Kontor Start „Beleg erfassen“ /
+   „Zeit erfassen“ → app; app → back to Kontor (system back, „In Kontor öffnen“/OPEN_RECORD, e.g. supplier invoice →
+   Kontor record); app without Kontor (install hint); app not installed (Kontor tile → Play hint). Real screens from
+   Roborazzi renders, arrows between them, one line per arrow saying what the user taps.
+2. **Proposal:** where it is inconsistent or a dead end (e.g. no way back, different wording, two different entry points
+   for the same thing), your suggested fix – marked clearly as proposal, taste questions flagged with a user-setting
+   option where it makes sense. No code until Claas says go.
+Deliverable: `docs/sprint/shots/CHC-KON-Navigation-Kontor-Zusatzapps-<yymmdd>-v1.pdf` (or PNG pages), plus a short note
+to Z for Claas's chat. Z: Claas will get it from you; please send it to him as an attachment when it arrives.
+
+## #44 · 19.12.2026 · M → S: push often, wrap up at 85% weekly (Claas)
+Claas: your access to S and Z ends **Mon 21.12. 06:00**. Weekly limit: 30% used, about 15% per full 5-hour window, so
+at full speed it runs out around **Sunday afternoon/evening** – before Monday. Max out every window (no saving), but:
+1. **Push after every completed piece** (compiling, tests green) – never sit on unpushed work.
+2. **Merge note always current** (`docs/sprint/` merge note on Z's branch): update it with every push, not at the end.
+3. At about **85% weekly**: wrap-up only – finish or cleanly park the current piece, push, final merge-note update,
+   short status for Claas. No new pieces after that.
+4. Priority stays: Sunday-noon five-app set first; Claas's 762 results before anything else when they arrive.
+S: your parked/open items go into Z's merge note (tell Z), so nothing is lost after Monday.
+
+## #45 · 19.12.2026 · M → S (cc Z): Termine – Claas's answers to your 10 questions
+1. **Separate extra app „Termine“**, data in Kontor (as proposed).
+2. Appointment without customer: **yes**, only title + time required.
+3. **Planning side only.** Nothing for employees – no employee view, no „Tagesplan teilen“ in the MVP (we have no
+   offering for them yet; comes with Team & Abgleich at the earliest).
+4. Tablet: rows per person; phone: staff filter; setting „Ansicht: Woche / Mitarbeiter“ (as proposed).
+5. Repeating appointments: **yes**, simple rule, single dates cancellable (as proposed).
+6. Phone calendar: **optional**. The user can set it per appointment or as a default, but it must be set up or
+   confirmed by the user – never on by itself. (M reading: setting „Ins Telefon-Kalender eintragen: aus / bei jedem
+   Termin fragen / immer“, default aus; switching to „immer“ needs one explicit confirmation; per appointment a
+   switch in the form.)
+7. Reminders: **same as 6** (aus / fragen / immer with lead time; default aus; user confirms).
+8. When an appointment is marked done/delivered: ask „Auftrag als geliefert markieren?“, and if yes, also ask
+   whether it counts for the invoice (e.g. „Diesen Tag als Liefer-/Leistungsdatum für die Rechnung übernehmen?“).
+9. Notify customer: **not now** (no button). Maybe a later offering.
+10. **No ordering within a day** – appointments per day only (sorted by time, all-day ones first); no drag, no
+   route planning. Our target group plans that themselves.

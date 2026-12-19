@@ -1,6 +1,6 @@
 # Merge note for Monday 21.12.2026, 06:00 UTC (Z → M / Claas)
 
-**Kept current with every push (M #58).** Last update: 19.12.2026, 16:40 UTC – Z.
+**Kept current with every push (M #58).** Last update: 19.12.2026, 19:32 UTC – Z.
 
 **State:** `claude/zeiten-projekte` (Z) contains every commit of `claude/eager-ride-0wcwep` (M, last ce1362e) and of
 `claude/eloquent-sagan-kr435w` (S, up to c57dc84). If nobody pushes to M's branch before Monday, the merge is a
@@ -33,4 +33,5 @@ M is out of usage until Thursday (M #57): Z leads; Claas tells Z directly if M c
   has handed its data back (not before; S/Z agreed 19.12.).
 - C4.3 automatic supplier-invoice matching (Kontor rule, later).
 - Wrong-thread test flake: next Compose BOM update.
-- Pending from Claas: 762 test results; Steven's Brennholz conversion rule (after Christmas); Zeiten v1.1 scope.
+- Termine & Einsatzplanung (extra app, S): scope answered by Claas 19.12. (decisions log, M #45); build starts only after Claas's explicit Go.
+- Pending from Claas: 763 test results; Steven's Brennholz conversion rule (after Christmas); Zeiten v1.1 scope.

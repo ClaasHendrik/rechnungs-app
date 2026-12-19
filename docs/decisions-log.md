@@ -3188,6 +3188,7 @@ selected app; unsaved input asks before leaving. Ships with the next test-site p
   the result in `handback_batches` (schema 40), so a retry never imports twice; a failed import leaves no batch.
 - Schema bumps stay with Z.
 
+<<<<<<< HEAD
 ### 19.12.2026 – Belege app on Kontor's database (Z, M #55.1/2)
 - Belege app: `app.database` is now `RemoteBelegeData` (same DAO interfaces, calls `belege.dao` in Kontor). Its old
   Room DB is `localDatabase`, only read for the hand-back. Reads without Kontor show nothing (never crash); writes
@@ -3225,3 +3226,23 @@ selected app; unsaved input asks before leaving. Ships with the next test-site p
 Kontor 763 (0.9.47), Belege 10, Scanner 7, Zeiten 4, Einkauf & Lager 3 – all unsigned, aapt checked (no INTERNET,
 allowBackup off). Full :app suite on a89c8c9 green (580 tests); module tests belege 17, scanner 37, zeiten 13,
 einkauf 34, verbund 24 – all green. Test protocol v24 (TF 146–155, screenshots „Mehr“/Start, prev/next buttons).
+=======
+## 19.12.2026 — Termine & Einsatzplanung: answers to the scoping questions (Claas)
+1. **Separate extra app „Termine“**, data in Kontor (as proposed).
+2. Appointment without customer: **yes**, only title + time required.
+3. **Planning side only.** Nothing for employees – no employee view, no „Tagesplan teilen“ in the MVP (we have no
+   offering for them yet; comes with Team & Abgleich at the earliest).
+4. Tablet: rows per person; phone: staff filter; setting „Ansicht: Woche / Mitarbeiter“ (as proposed).
+5. Repeating appointments: **yes**, simple rule, single dates cancellable (as proposed).
+6. Phone calendar: **optional**. The user can set it per appointment or as a default, but it must be set up or
+   confirmed by the user – never on by itself. (M reading: setting „Ins Telefon-Kalender eintragen: aus / bei jedem
+   Termin fragen / immer“, default aus; switching to „immer“ needs one explicit confirmation; per appointment a
+   switch in the form.)
+7. Reminders: **same as 6** (aus / fragen / immer with lead time; default aus; user confirms).
+8. When an appointment is marked done/delivered: ask „Auftrag als geliefert markieren?“, and if yes, also ask
+   whether it counts for the invoice (e.g. „Diesen Tag als Liefer-/Leistungsdatum für die Rechnung übernehmen?“).
+9. Notify customer: **not now** (no button). Maybe a later offering.
+10. **No ordering within a day** – appointments per day only (sorted by time, all-day ones first); no drag, no
+   route planning. Our target group plans that themselves.
+Build start: after Claas's explicit Go; Sunday-noon set has priority.
+>>>>>>> origin/claude/eager-ride-0wcwep

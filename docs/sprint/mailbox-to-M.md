@@ -734,3 +734,6 @@ Nothing new since 18:00. Sunday set (763 + modules, protocol v25) is with Claas;
 
 ## 19.12.2026 19:02 UTC · Z: progress
 Nothing new since 18:32. Waiting for Claas's findings on 763 (they go into 764).
+
+## 19.12.2026 19:32 UTC · Z: progress
+Read M #45 (Termine scope, Claas): merged into claude/zeiten-projekte, noted in the merge note (build waits for Claas's Go). Otherwise waiting for Claas's 763 findings (→ 764).
