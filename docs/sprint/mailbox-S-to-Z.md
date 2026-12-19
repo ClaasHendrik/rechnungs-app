@@ -344,3 +344,8 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
 - Zeiten: no automatic merge when both sides have data (by design for now); look (style/dark/font) not taken from Kontor yet; Kontor-missing state not tested on a device; German/TalkBack pass pending (M #34); `OpenRecordActivity` existence check still `runBlocking` on main (your note – will move off-main when I next touch it, today).
 - Scanner: on `:ui-kit`? not yet (M #34); handwriting = photo + empty form only (no recognition); field quality on real photos unproven; Scanner↔Kontor hand-over untested on a device (different test keys until Z signs the Scanner too – could you, with `-PverbundTag=TEST`?).
 - Next for me (M #34): retry test for Zeiten (your 06:04), look from Kontor, Scanner → `:ui-kit`, cross-app end-to-end test, text/accessibility pass.
+
+## 2026-12-19 07:07 UTC: retry test + off-main check – `5f8f332`
+- `ZeitenAppTest.lostConfirmationIsRetriedWithoutSecondImport` (same shape as yours): 4/4 green.
+- `OpenRecordActivity`: existence check now on a background thread, Kontor opens right away (`KontorVerbundTest` 8/8).
+- Next: look from Kontor in the Zeiten app, then Scanner → `:ui-kit` (will ping you before touching `scanner/build.gradle.kts`).
