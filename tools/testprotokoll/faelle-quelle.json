@@ -1450,6 +1450,24 @@
    "since": "764",
    "title": "Termine: ohne Kontor eine ruhige Nachricht",
    "html": "<p>Braucht Kontor ab Build 764 und die App „Termine“ (installiert, mit demselben Schlüssel wie Kontor). Nur TEST-Daten.</p><p><b>1.</b> Auf einem Gerät ohne Kontor (oder Kontor mit anderem Schlüssel) „Termine“ öffnen.</p><p><em>Erwartet:</em> Oben eine ruhige Karte „Termine arbeitet zusammen mit Kontor“ mit „Kontor installieren“; kein Absturz, keine Fehlermeldung in Rot.</p>"
+  },
+  {
+   "id": "tf161",
+   "nr": "TF 161",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "termine",
+   "since": "764",
+   "title": "Termine: Handy-Kalender – fragen oder immer",
+   "html": "<p>Braucht Kontor ab Build 764 und die App „Termine“. Nur TEST-Daten.</p><p><b>1.</b> In „Termine“ oben rechts das Zahnrad → Handy-Kalender „bei jedem Termin fragen“. Einen neuen TEST-Termin speichern.</p><p><em>Erwartet:</em> Die Frage „Auch in den Handy-Kalender?“. „In den Kalender“ öffnet Ihre Kalender-App mit Titel, Zeit und Ort ausgefüllt; Sie speichern dort. Auf jeder Terminseite gibt es außerdem „In den Handy-Kalender“. Es wird keine Erlaubnis abgefragt.</p><p><b>2.</b> Einstellungen → „immer“ und die Erlaubnis für den Kalender geben.</p><p><em>Erwartet:</em> Ein Satz, wie viele Termine jetzt im Kalender stehen. Im Kalender des Telefons stehen die Termine ab heute.</p><p><b>3.</b> Einen Termin ändern (Uhrzeit), bei einer Reihe einen Tag ausfallen lassen, einen Termin löschen.</p><p><em>Erwartet:</em> Der Kalender des Telefons folgt jeweils: neue Uhrzeit, der ausgefallene Tag fehlt, der gelöschte Termin ist weg.</p><p><b>4.</b> Erlaubnis ablehnen (oder in den Telefon-Einstellungen entziehen) und „immer“ wählen.</p><p><em>Erwartet:</em> Ein ruhiger Satz, dass es ohne Erlaubnis nicht geht und „fragen“ ohne Erlaubnis funktioniert; kein Absturz.</p>"
+  },
+  {
+   "id": "tf162",
+   "nr": "TF 162",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "termine",
+   "since": "764",
+   "title": "Termine: Erinnerungen",
+   "html": "<p>Braucht Kontor ab Build 764 und die App „Termine“. Nur TEST-Daten.</p><p><b>1.</b> Einstellungen → Erinnerungen „immer“, „1 Std. vorher“. Auf Android 13 oder neuer die Erlaubnis für Mitteilungen geben.</p><p><em>Erwartet:</em> Die Auswahl bleibt gespeichert. Hinweis: Erinnerungen können ein paar Minuten später kommen (so gewollt).</p><p><b>2.</b> Einen TEST-Termin in etwa 70 Minuten anlegen und warten.</p><p><em>Erwartet:</em> Etwa eine Stunde vorher eine Mitteilung mit Titel, Tag, Uhrzeit und Ort. Antippen öffnet genau diesen Termin.</p><p><b>3.</b> Erinnerungen „bei jedem Termin fragen“; einen Termin anlegen und unter „Erinnerung“ „15 Min. vorher“ wählen.</p><p><em>Erwartet:</em> Nur dieser Termin erinnert; Termine mit „keine“ nicht. Erledigte Termine und ausgefallene Tage erinnern nie.</p><p><b>4.</b> Telefon neu starten, bevor eine Erinnerung fällig ist.</p><p><em>Erwartet:</em> Die Erinnerung kommt trotzdem.</p>"
   }
  ]
 }

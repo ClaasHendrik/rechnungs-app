@@ -57,27 +57,30 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
         super.onCreate(savedInstanceState)
-        setContent { RechnungTheme { TermineRoot(onExit = { finish() }) } }
+        // From a reminder: straight to that appointment.
+        val opened = intent?.getLongExtra(Reminders.EXTRA_ID, 0L)?.takeIf { it > 0 }?.let { "termin:$it:${intent.getLongExtra(Reminders.EXTRA_DAY, 0L)}" }
+        setContent { RechnungTheme { TermineRoot(onExit = { finish() }, opened = opened) } }
     }
 
     override fun onResume() {
         super.onResume()
         val app = application as TermineApp
         Thread { runCatching { app.refreshLook() } }.start()
+        app.rescheduleReminders()
     }
 }
 
 /** Pages on a small back stack: "home", "termin:<id>:<epochDay>", "edit:<id>:<epochDay>" (id 0 = new), "licenses". */
 @Composable
-fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now()) {
+fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: String? = null) {
     val context = LocalContext.current
     val app = context.applicationContext as TermineApp
-    var stack by rememberSaveable { mutableStateOf(listOf("home")) }
+    var stack by rememberSaveable { mutableStateOf(listOfNotNull("home", opened)) }
     var reload by remember { mutableIntStateOf(0) }
     var kontor by remember { mutableStateOf<KontorState?>(null) }
     LaunchedEffect(reload) { kontor = withContext(Dispatchers.IO) { app.kontor(context) } }
     // Live: when the appointments change in Kontor (or anywhere), what is open reads Kontor again. The first emission is the start.
-    LaunchedEffect(Unit) { app.changes().drop(1).collect { reload++ } }
+    LaunchedEffect(Unit) { app.changes().drop(1).collect { reload++; app.rescheduleReminders() } }
     val wide = LocalConfiguration.current.screenWidthDp >= 840
     var view by remember { mutableStateOf(app.view ?: if (wide) VIEW_STAFF else VIEW_WEEK) }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onExit() }

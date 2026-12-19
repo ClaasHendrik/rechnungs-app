@@ -45,6 +45,20 @@ class TermineApp : Application(), UiChoiceSource {
         get() = viewPrefs.getString("view", null)
         set(v) { viewPrefs.edit().putString("view", v).apply() }
 
+    // ---- reminders (Claas Q7, inexact) ------------------------------------------------------------------------------
+    var reminderMode: String
+        get() = viewPrefs.getString("reminder", Reminders.OFF) ?: Reminders.OFF
+        set(v) { viewPrefs.edit().putString("reminder", v).apply() }
+    var reminderLead: Int
+        get() = viewPrefs.getInt("reminderLead", Reminders.DEFAULT_LEAD)
+        set(v) { viewPrefs.edit().putInt("reminderLead", v).apply() }
+    /** Reminders up to this moment were shown (or were before the setting was switched on). */
+    var reminderShownUpTo: Long
+        get() = viewPrefs.getLong("reminderShownUpTo", 0)
+        set(v) { viewPrefs.edit().putLong("reminderShownUpTo", v).apply() }
+    /** Set the alarm anew after a change; replaced in tests. */
+    @Volatile var rescheduleReminders: () -> Unit = { Reminders.reschedule(this) }
+
     // ---- phone calendar (Claas Q7) -----------------------------------------------------------------------------
     /** [PhoneCalendar.OFF] (default) · [PhoneCalendar.ASK] · [PhoneCalendar.ALWAYS]; a setting of this phone. */
     var calendarMode: String

@@ -52,6 +52,18 @@ fun SettingsScreen(onBack: () -> Unit, extra: @Composable () -> Unit = {}) {
         note = if (n == 0) "Neue und geänderte Termine kommen ab jetzt von selbst in den Kalender."
             else "$n ${if (n == 1) "Termin steht" else "Termine stehen"} jetzt im Kalender; neue und geänderte kommen von selbst dazu."
     }
+    var reminder by remember { mutableStateOf(app.reminderMode) }
+    var lead by remember { mutableStateOf(app.reminderLead) }
+    var reminderNote by remember { mutableStateOf<String?>(null) }
+    var wanted by remember { mutableStateOf<String?>(null) }
+    fun setReminder(m: String) {
+        if (reminder == de.chc.termine.Reminders.OFF && m != de.chc.termine.Reminders.OFF) app.reminderShownUpTo = System.currentTimeMillis()
+        app.reminderMode = m; reminder = m; app.rescheduleReminders()
+    }
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        wanted?.let { setReminder(it) }
+        reminderNote = if (granted) null else "Ohne Erlaubnis für Mitteilungen zeigt das Telefon keine Erinnerungen. Sie können sie in den Einstellungen des Telefons erlauben."
+    }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted.values.all { it }) always()
         else note = "Ohne Erlaubnis kann „Termine“ nicht selbst in den Kalender schreiben. Mit „bei jedem Termin fragen“ brauchen Sie keine Erlaubnis."
@@ -90,6 +102,42 @@ fun SettingsScreen(onBack: () -> Unit, extra: @Composable () -> Unit = {}) {
                 }
             }
             note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+
+            Section("Erinnerungen")
+            Text("Eine Mitteilung auf diesem Telefon vor dem Termin. Sie kann ein paar Minuten später kommen – dafür braucht „Termine“ keine besondere Erlaubnis für genaue Wecker.",
+                style = MaterialTheme.typography.bodyMedium)
+            Column(Modifier.selectableGroup()) {
+                listOf(
+                    Triple(de.chc.termine.Reminders.OFF, "aus", "Keine Erinnerungen."),
+                    Triple(de.chc.termine.Reminders.ASK, "bei jedem Termin fragen", "Im Termin wählen Sie, ob und wann erinnert wird."),
+                    Triple(de.chc.termine.Reminders.ALWAYS, "immer", "Jeder Termin erinnert – so früh wie unten gewählt, außer Sie wählen im Termin etwas anderes."),
+                ).forEach { (m, label, text) ->
+                    Row(Modifier.fillMaxWidth().selectable(selected = reminder == m, role = Role.RadioButton, onClick = {
+                        reminderNote = null
+                        if (m != de.chc.termine.Reminders.OFF && android.os.Build.VERSION.SDK_INT >= 33 && !de.chc.termine.Reminders.mayNotify(app)) {
+                            wanted = m; notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        } else setReminder(m)
+                    }).padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
+                        RadioButton(selected = reminder == m, onClick = null)
+                        Column(Modifier.padding(start = 8.dp)) {
+                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            if (reminder == de.chc.termine.Reminders.ALWAYS) {
+                Text("Wie früh", style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    de.chc.termine.Reminders.LEADS.forEach { m ->
+                        de.chc.rechnung.ui.components.FilterChip(selected = lead == m, onClick = { lead = m; app.reminderLead = m; app.rescheduleReminders() },
+                            label = { Text(de.chc.termine.Reminders.leadLabel(m)) })
+                    }
+                }
+                Text("Ganztägige Termine: am Morgen um 7 Uhr – bei „1 Tag vorher“ am Abend davor um 18 Uhr.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            reminderNote?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             extra()
         }
     }

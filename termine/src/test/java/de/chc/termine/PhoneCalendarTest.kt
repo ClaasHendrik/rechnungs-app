@@ -128,7 +128,7 @@ class PhoneCalendarUiTest {
     @Test fun alwaysModeWritesUpdatesAndRemoves() {
         start()
         rule.onNodeWithContentDescription("Einstellungen").performClick(); rule.waitForIdle()
-        click("immer")
+        rule.onAllNodes(hasText("immer"))[0].performScrollTo().performClick(); rule.waitForIdle() // the calendar one (reminders below)
         // The three appointments from today on are in the calendar at once.
         rule.onNodeWithText("3 Termine stehen jetzt im Kalender; neue und geänderte kommen von selbst dazu.").assertExists()
         assertEquals(PhoneCalendar.ALWAYS, app.calendarMode)
@@ -156,7 +156,7 @@ class PhoneCalendarUiTest {
         store.calendar = null
         start()
         rule.onNodeWithContentDescription("Einstellungen").performClick(); rule.waitForIdle()
-        click("immer")
+        rule.onAllNodes(hasText("immer"))[0].performScrollTo().performClick(); rule.waitForIdle() // the calendar one (reminders below)
         rule.onNodeWithText("Auf diesem Telefon gibt es keinen Kalender, in den „Termine“ schreiben darf. Mit „bei jedem Termin fragen“ geht es trotzdem.").assertExists()
         assertEquals(PhoneCalendar.OFF, app.calendarMode)
     }

@@ -63,7 +63,7 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
     }
     LaunchedEffect(id, reload) { t = app.source.get(id); loaded = true }
 
-    fun apply(a: C.Answer<*>, then: () -> Unit = onChanged) { if (a.ok) { error = null; then() } else error = a.error }
+    fun apply(a: C.Answer<*>, then: () -> Unit = onChanged) { if (a.ok) { error = null; app.rescheduleReminders(); then() } else error = a.error }
     fun done(d: C.Done) = scope.launch { apply(app.source.done(d)) { onChanged(); scope.launch { t = app.source.get(id) } } }
     fun cancelDay(x: C.Termin) = scope.launch {
         apply(app.source.skip(C.Skip(x.id, day.toString()))) { onChanged(); scope.launch { app.syncCalendar(x.id); onBack() } }
@@ -93,6 +93,7 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
             Fact("Ort", x.place.ifBlank { if (x.addressMode == "OWN") "im Betrieb" else "–" })
             if (x.workers.isNotEmpty()) Fact("Mitarbeiter", x.workers.joinToString(", "))
             if (x.notes.isNotBlank()) Fact("Notizen", x.notes)
+            x.reminderMinutes?.takeIf { it > 0 && app.reminderMode != de.chc.termine.Reminders.OFF }?.let { Fact("Erinnerung", de.chc.termine.Reminders.leadLabel(it)) }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
 
             if (!x.isSeries && x.status != "ERLEDIGT") Button(onClick = {
