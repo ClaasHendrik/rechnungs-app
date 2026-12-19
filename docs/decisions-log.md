@@ -3100,3 +3100,10 @@ purchase-only from the Einkauf app (EINKAUF → BEIDES); a cancelled order canno
 line; `addReceivedFile` uses Kontor's own inbox import (same duplicate check and messages). S's five additions to my
 proposal accepted (customersOnly, saveArticle, invoice lines, matched supplierId, file as ParcelFileDescriptor).
 End-to-end test through the contract JSON: round761 `EinkaufProviderTest`.
+
+### 19.12.2026 – Schema 39 completed from the handover doc (Z, gaps found by S)
+Schema 39 was not in any build yet, so changed in place (no 40): supplier details + `contactPerson`, `deliveryTerms`;
+sources + `leadTimeDays`, `lastPaidNet`, `lastPaidDate`; order lines + `supplierItemNumber`. Contract types extended
+by Z (all optional, old answers still read). C3: assigning a supplier invoice to an order stores the price actually
+paid per source (`Einkauf.rememberPaidPrices`: invoice line containing the supplier's article number, else same text);
+the app cannot set it. C4.3 (automatic matching of an arriving invoice to an open order) = Kontor-side rule, later.

@@ -64,6 +64,8 @@ object KontorEinkaufContract {
     data class SupplierDetails(
         val ourCustomerNumber: String = "", val orderEmail: String = "", val orderPhone: String = "",
         val minOrderNet: String? = null, val deliveryDays: Int? = null, val paymentTermsDays: Int? = null, val notes: String = "",
+        /** Ansprechpartner and Lieferbedingungen (free text), handover C1 – added by Z 19.12. */
+        val contactPerson: String = "", val deliveryTerms: String = "",
     )
     /** A contact as the Einkauf screens need it (table customers + supplier_details). No bank data. */
     data class Supplier(
@@ -78,6 +80,8 @@ object KontorEinkaufContract {
         val id: Long, val productId: Long, val supplierId: Long, val supplierItemNumber: String = "",
         val purchasePriceNet: String, val packUnit: String = "", val packQuantity: String = "1",
         val preferred: Boolean = false, val priceDate: String? = null, val notes: String = "",
+        /** Lieferzeit in days (C1). [lastPaidNet]/[lastPaidDate]: from assigned supplier invoices, set by Kontor only (C3). */
+        val leadTimeDays: Int? = null, val lastPaidNet: String? = null, val lastPaidDate: String? = null,
     )
     /** An article (table products) with its sources; [purchasePriceNet] = price of the preferred source. */
     data class Article(
@@ -91,6 +95,8 @@ object KontorEinkaufContract {
     data class OrderLine(
         val id: Long = 0, val position: Int, val productId: Long? = null, val description: String, val quantity: String,
         val unit: String, val unitPriceNet: String, val taxRate: String, val receivedQuantity: String = "0",
+        /** The supplier's article number, prefilled from the source, printed on the order (C1). */
+        val supplierItemNumber: String = "",
     )
     /** A purchase order (tables purchase_orders + purchase_order_lines). [number] is empty until Kontor stored it. */
     data class Order(
@@ -141,8 +147,10 @@ object KontorEinkaufContract {
     private fun detailsJson(d: SupplierDetails) = JSONObject().put("ourCustomerNumber", d.ourCustomerNumber).put("orderEmail", d.orderEmail)
         .put("orderPhone", d.orderPhone).put("minOrderNet", d.minOrderNet.orNull()).put("deliveryDays", d.deliveryDays.orNull())
         .put("paymentTermsDays", d.paymentTermsDays.orNull()).put("notes", d.notes)
+        .put("contactPerson", d.contactPerson).put("deliveryTerms", d.deliveryTerms)
     private fun details(o: JSONObject) = SupplierDetails(o.str("ourCustomerNumber"), o.str("orderEmail"), o.str("orderPhone"),
-        o.strOrNull("minOrderNet"), o.intOrNull("deliveryDays"), o.intOrNull("paymentTermsDays"), o.str("notes"))
+        o.strOrNull("minOrderNet"), o.intOrNull("deliveryDays"), o.intOrNull("paymentTermsDays"), o.str("notes"),
+        o.str("contactPerson"), o.str("deliveryTerms"))
     private fun supplierObj(s: Supplier) = JSONObject().put("id", s.id).put("number", s.number).put("name", s.name)
         .put("street", s.street).put("houseNumber", s.houseNumber).put("postalCode", s.postalCode).put("city", s.city)
         .put("country", s.country).put("email", s.email).put("phone", s.phone).put("vatId", s.vatId).put("notes", s.notes)
@@ -159,8 +167,10 @@ object KontorEinkaufContract {
     private fun sourceObj(s: Source) = JSONObject().put("id", s.id).put("productId", s.productId).put("supplierId", s.supplierId)
         .put("supplierItemNumber", s.supplierItemNumber).put("purchasePriceNet", s.purchasePriceNet).put("packUnit", s.packUnit)
         .put("packQuantity", s.packQuantity).put("preferred", s.preferred).put("priceDate", s.priceDate.orNull()).put("notes", s.notes)
+        .put("leadTimeDays", s.leadTimeDays.orNull()).put("lastPaidNet", s.lastPaidNet.orNull()).put("lastPaidDate", s.lastPaidDate.orNull())
     private fun sourceOf(o: JSONObject) = Source(o.getLong("id"), o.getLong("productId"), o.getLong("supplierId"), o.str("supplierItemNumber"),
-        o.str("purchasePriceNet"), o.str("packUnit"), o.str("packQuantity").ifBlank { "1" }, o.optBoolean("preferred"), o.strOrNull("priceDate"), o.str("notes"))
+        o.str("purchasePriceNet"), o.str("packUnit"), o.str("packQuantity").ifBlank { "1" }, o.optBoolean("preferred"), o.strOrNull("priceDate"), o.str("notes"),
+        o.intOrNull("leadTimeDays"), o.strOrNull("lastPaidNet"), o.strOrNull("lastPaidDate"))
     fun sourceJson(s: Source) = sourceObj(s).toString()
     fun source(json: String?) = one(json, ::sourceOf)
 
@@ -181,9 +191,9 @@ object KontorEinkaufContract {
     // ---- orders -----------------------------------------------------------------------------------------------------
     private fun lineObj(l: OrderLine) = JSONObject().put("id", l.id).put("position", l.position).put("productId", l.productId.orNull())
         .put("description", l.description).put("quantity", l.quantity).put("unit", l.unit).put("unitPriceNet", l.unitPriceNet)
-        .put("taxRate", l.taxRate).put("receivedQuantity", l.receivedQuantity)
+        .put("taxRate", l.taxRate).put("receivedQuantity", l.receivedQuantity).put("supplierItemNumber", l.supplierItemNumber)
     private fun lineOf(o: JSONObject) = OrderLine(o.optLong("id"), o.optInt("position"), o.longOrNull("productId"), o.str("description"),
-        o.str("quantity"), o.str("unit"), o.str("unitPriceNet"), o.str("taxRate"), o.str("receivedQuantity").ifBlank { "0" })
+        o.str("quantity"), o.str("unit"), o.str("unitPriceNet"), o.str("taxRate"), o.str("receivedQuantity").ifBlank { "0" }, o.str("supplierItemNumber"))
     private fun orderObj(r: Order) = JSONObject().put("id", r.id).put("number", r.number).put("supplierId", r.supplierId)
         .put("orderDate", r.orderDate).put("expectedDate", r.expectedDate.orNull()).put("status", r.status).put("notes", r.notes)
         .put("lines", array(r.lines, ::lineObj)).put("createdAt", r.createdAt).put("updatedAt", r.updatedAt)

@@ -93,6 +93,7 @@ object KontorEinkaufHandlers {
                     val inv = db.receivedInvoiceDao().getById(a.invoiceId) ?: throw Refused(INVOICE_MISSING)
                     if (a.orderId != null) db.einkaufDao().order(a.orderId!!) ?: throw Refused(ORDER_MISSING)
                     db.receivedInvoiceDao().upsert(inv.copy(purchaseOrderId = a.orderId))
+                    if (a.orderId != null) runCatching { Einkauf.rememberPaidPrices(db, a.orderId!!, ReceivedInvoices.read(app, inv), inv.issueDate) }
                     ok(C.receivedInvoiceJson(received(app, db.receivedInvoiceDao().getById(a.invoiceId)!!)))
                 }
                 C.SAVE_SPLITS -> ok(C.receivedInvoiceJson(saveSplits(app, C.splits(arg) ?: throw Refused(INCOMPLETE))))
@@ -117,11 +118,13 @@ object KontorEinkaufHandlers {
     private fun supplier(c: Customer, d: SupplierDetails?) = C.Supplier(
         c.id, c.customerNumber.orEmpty(), c.name, c.street, c.houseNumber, c.postalCode, c.city, c.country, c.email, c.phone, c.vatId,
         c.notes, c.contactRole.name, c.isDraft,
-        d?.let { C.SupplierDetails(it.ourCustomerNumber, it.orderEmail, it.orderPhone, it.minOrderNet?.let(::money), it.deliveryDays, it.paymentTermsDays, it.notes) }
+        d?.let { C.SupplierDetails(it.ourCustomerNumber, it.orderEmail, it.orderPhone, it.minOrderNet?.let(::money), it.deliveryDays, it.paymentTermsDays, it.notes,
+            contactPerson = it.contactPerson, deliveryTerms = it.deliveryTerms) }
     )
 
     private fun source(s: ProductSource) = C.Source(s.id, s.productId, s.supplierId, s.supplierItemNumber, money(s.purchasePriceNet), s.packUnit,
-        qty(s.packQuantity), s.preferred, s.priceDate?.toString(), s.notes)
+        qty(s.packQuantity), s.preferred, s.priceDate?.toString(), s.notes,
+        leadTimeDays = s.leadTimeDays, lastPaidNet = s.lastPaidNet?.let(::money), lastPaidDate = s.lastPaidDate?.toString())
 
     private fun article(p: Product, sources: List<ProductSource>) = C.Article(p.id, p.name, p.description, p.unit, money(p.defaultUnitPriceNet),
         p.defaultTaxRate.name, p.productUse.name, p.purchasePriceNet?.let(::money),
@@ -130,7 +133,8 @@ object KontorEinkaufHandlers {
     private suspend fun order(app: RechnungApp, o: PurchaseOrder) = C.Order(
         o.id, o.number, o.supplierId, o.orderDate.toString(), o.expectedDate?.toString(), o.status.name, o.notes,
         app.database.einkaufDao().lines(o.id).map {
-            C.OrderLine(it.id, it.position, it.productId, it.description, qty(it.quantity), it.unit, money(it.unitPriceNet), it.taxRate.name, qty(it.receivedQuantity))
+            C.OrderLine(it.id, it.position, it.productId, it.description, qty(it.quantity), it.unit, money(it.unitPriceNet), it.taxRate.name, qty(it.receivedQuantity),
+                supplierItemNumber = it.supplierItemNumber)
         }, o.createdAt, o.updatedAt
     )
 
@@ -172,8 +176,9 @@ object KontorEinkaufHandlers {
             contactRole = ContactRole.entries.firstOrNull { it.name == s.role } ?: ContactRole.LIEFERANT,
         )
         val details = s.details?.let {
-            SupplierDetails(0, it.ourCustomerNumber.trim(), it.orderEmail.trim(), it.orderPhone.trim(), numOrNull(it.minOrderNet),
-                it.deliveryDays, it.paymentTermsDays, it.notes)
+            SupplierDetails(contactId = 0, ourCustomerNumber = it.ourCustomerNumber.trim(), orderEmail = it.orderEmail.trim(),
+                orderPhone = it.orderPhone.trim(), contactPerson = it.contactPerson.trim(), deliveryTerms = it.deliveryTerms.trim(),
+                minOrderNet = numOrNull(it.minOrderNet), deliveryDays = it.deliveryDays, paymentTermsDays = it.paymentTermsDays, notes = it.notes)
         }
         val id = Einkauf.saveSupplier(db, contact, details)
         return supplier(db.customerDao().getById(id)!!, db.einkaufDao().supplierDetails(id))
@@ -200,12 +205,16 @@ object KontorEinkaufHandlers {
         db.productDao().getById(s.productId) ?: throw Refused("Der Artikel wurde in Kontor nicht gefunden.")
         val sup = db.customerDao().getById(s.supplierId) ?: throw Refused("Der Lieferant wurde in Kontor nicht gefunden.")
         if (!sup.contactRole.isSupplier) throw Refused("„${sup.name}“ ist in Kontor nicht als Lieferant eingetragen.")
+        val old = if (s.id > 0) db.einkaufDao().allSources().firstOrNull { it.id == s.id } else null
         val price = num(s.purchasePriceNet, "Der Einkaufspreis")
         if (price < 0) throw Refused("Der Einkaufspreis darf nicht negativ sein.")
         val id = Einkauf.saveSource(db, ProductSource(
             id = s.id, productId = s.productId, supplierId = s.supplierId, supplierItemNumber = s.supplierItemNumber.trim(),
             purchasePriceNet = price, packUnit = s.packUnit.trim(), packQuantity = numOrNull(s.packQuantity)?.takeIf { it > 0 } ?: 1.0,
             preferred = s.preferred, priceDate = s.priceDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }, notes = s.notes,
+            leadTimeDays = s.leadTimeDays?.takeIf { it >= 0 },
+            // „Zuletzt bezahlt“ comes only from assigned supplier invoices (C3) – the app cannot set it.
+            lastPaidNet = old?.lastPaidNet, lastPaidDate = old?.lastPaidDate,
         ))
         return source(db.einkaufDao().sourcesFor(s.productId).first { it.id == id })
     }
@@ -222,7 +231,8 @@ object KontorEinkaufHandlers {
             if (q <= 0) throw Refused("Die Menge muss größer als 0 sein („${l.description}“).")
             PurchaseOrderLine(orderId = 0, position = i, productId = l.productId?.takeIf { db.productDao().getById(it) != null },
                 description = l.description.trim(), quantity = q, unit = l.unit.trim(), unitPriceNet = num(l.unitPriceNet, "Der Preis"),
-                taxRate = tax(l.taxRate), receivedQuantity = numOrNull(l.receivedQuantity)?.coerceAtLeast(0.0) ?: 0.0)
+                taxRate = tax(l.taxRate), receivedQuantity = numOrNull(l.receivedQuantity)?.coerceAtLeast(0.0) ?: 0.0,
+                supplierItemNumber = l.supplierItemNumber.trim())
         }
         val stored = Einkauf.saveOrder(db, PurchaseOrder(
             id = o.id, number = "", year = 0, seq = 0, supplierId = o.supplierId, orderDate = date(o.orderDate, "Das Bestelldatum"),
