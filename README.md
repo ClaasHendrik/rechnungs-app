@@ -7,6 +7,14 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.48 (19.12.2026, Build 764) — Neue Zusatz-App „Termine“
+
+- **Termine & Einsatzplanung (neue Zusatz-App, Claas 19.12.):** Termine und Einsätze planen – Woche oder pro
+  Mitarbeiter, Termin auch ohne Kunde (nur Titel und Datum), wiederkehrende Termine mit einzeln absagbaren Tagen.
+  „Erledigt“ bei einem Auftrag fragt, ob er als geliefert gilt, und legt den Rechnungsentwurf mit dem Leistungsdatum an.
+  Die Daten liegen in Kontor (eine Sicherung). Ohne Kontor zeigt die App einen ruhigen Hinweis. TF 156–160.
+- **Hilfe-Export:** Termine werden darin anonymisiert (Titel, Notizen, Adresse, Namen).
+
 ## Neu in 0.9.47 (19.12.2026, Build 763) — Alle Daten in Kontor, Startseite, Zusatz-Apps besser verbunden
 
 - **Alle Daten in Kontor (Claas 19.12.):** Belege & Ausgaben und Zeiten & Projekte speichern jetzt direkt in Kontors
