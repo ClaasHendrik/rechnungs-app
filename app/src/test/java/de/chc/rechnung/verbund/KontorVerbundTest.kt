@@ -168,7 +168,9 @@ class KontorVerbundTest {
             val a = Robolectric.buildActivity(OpenRecordActivity::class.java,
                 Intent(C.ACTION_OPEN_RECORD).putExtra(C.EXTRA_KIND, kind).putExtra(C.EXTRA_ID, id)).create().get()
             assertTrue(a.isFinishing)
-            return shadowOf(a).nextStartedActivity
+            val next = shadowOf(a).nextStartedActivity
+            Thread.sleep(500) // the existence check runs on a background thread
+            return next
         }
         val started = open(C.KIND_INVOICE, iid)
         assertEquals(de.chc.rechnung.MainActivity::class.java.name, started?.component?.className)

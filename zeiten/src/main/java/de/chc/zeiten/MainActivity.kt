@@ -83,9 +83,18 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             kontor = withContext(Dispatchers.IO) { KontorStatus.probe(context) }
-            if (kontor == KontorStatus.State.CONNECTED) withContext(Dispatchers.IO) {
-                // The Kleinunternehmer flag is Kontor's (shown in the entry form's rate hint).
-                KontorClient.kleinunternehmer(context)?.let { (context.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository.setKleinunternehmer(it) }
+            val settings = (context.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository
+            withContext(Dispatchers.IO) {
+                when (kontor) {
+                    KontorStatus.State.CONNECTED -> {
+                        // The Kleinunternehmer flag is Kontor's (shown in the entry form's rate hint).
+                        KontorClient.kleinunternehmer(context)?.let { settings.setKleinunternehmer(it) }
+                        // The look follows the user's Kontor (style, dark mode, font), like the Belege app (M #37).
+                        KontorLook.fromKontor(context)?.forEach { (k, v) -> settings.setUiChoice(k, v) }
+                    }
+                    KontorStatus.State.MISSING -> KontorLook.CHOICES.forEach { (k, v) -> settings.setUiChoice(k, v) }
+                    else -> Unit // „other version“ keeps the last copy
+                }
             }
         }
     }

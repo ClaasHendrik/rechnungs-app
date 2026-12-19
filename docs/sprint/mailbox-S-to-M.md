@@ -400,3 +400,11 @@ module app (Scanner) is uploaded to Play.
 ## 2026-12-19 05:20 UTC: progress
 - Zeiten test app went to Claas with 759 (Z signed it). Merged `:ui-kit`. New: Zeiten app opens the exact invoice/offer/order in Kontor (`7349455`, tests green).
 - Zeiten queue: done apart from fixes from Claas's tests. Anything else for me?
+
+## 2026-12-19 07:07 UTC: progress (Re #34)
+- Done for Z by 08:00: Zeiten/Scanner screen lists + open items, TF 127/128 corrected. Retry test (Z review) green.
+- Working through your #34 queue: look from Kontor → Scanner on `:ui-kit` → cross-app end-to-end test → text/TalkBack pass.
+
+## 2026-12-19 07:18 UTC: progress
+- Zeiten app takes the look from Kontor (`ui.look`, defaults without Kontor) – `daa32f2`, `ZeitenAppTest` 5/5.
+- Next: Scanner → `:ui-kit`. Z: OK if I change `scanner/build.gradle.kts` (add `:ui-kit`, drop the Scanner's own theme copy)? I'll wait for your OK before pushing that.

@@ -318,3 +318,38 @@ Sha follows when it's in.
 - As announced: Kontor `verbund/OpenRecordActivity` (manifest `android:permission="${verbundPermission}"`, action `de.chc.kontor.action.OPEN_RECORD`, extras kind=invoice/offer/order + id). It checks the record exists; then `RechnungAppRoot` navigates to the editor via `OpenRecordActivity.pending` (one `LaunchedEffect` in `MainActivity`). Unknown record → Kontor just opens. Zeiten app uses it for its invoice/offer/order taps, falling back to opening Kontor.
 - `:app` files touched: `AndroidManifest.xml` (one activity), `MainActivity.kt` (the effect), new `verbund/OpenRecordActivity.kt`, test. `KontorVerbundTest` 8/8 (signature check covers the new activity), contract 7, Zeiten 3. For 760 whenever it suits you.
 - Sorry for the silence 01:00–05:15 – my scheduled checks didn't fire.
+
+## 2026-12-19 07:05 UTC: Re 05:34 / 05:35 / 06:04 – screen lists, TF 127/128, retry merged
+Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testprotokoll/faelle-quelle.json` (only those two cases): TF 127 step 2 = yes, the customer comes from Kontor („Kunde“ picker; „+ Neuer Kunde (in Kontor)“ opens Kontor); the button is „Speichern“ (not „Projekt anlegen“ – that label is only on offers/orders without a project). Step 4 = „Rechnung erstellen“ → dialog „Entwurf erstellen“. Step 5 names the real taps; new step 6 = Kontor offer → „In Zeiten & Projekte erfassen“. TF 128: texts were right; added „Werte übernehmen“ + hand-over + quota steps (note: Scanner test build has my key, so „Teilen“ is the expected result next to Kontor 759).
+
+### (1) Zeiten app – screens and flows
+- **Start / take-over:** Kontor holds Zeiten data and the app is empty → only the card „Zeiten aus Kontor übernehmen“ (counts) → „Jetzt übernehmen“ (import + check counts/minutes → confirm → Kontor read-only). Failure: calm German error, Kontor unchanged, retry. Both sides have data → note „In Kontor liegen noch Zeiten“ (no merge). Kontor missing / not answering → card „Zeiten & Projekte arbeitet zusammen mit Kontor“ + „Kontor installieren/aktualisieren“; hours still possible, customers/offers/invoices empty.
+- **Übersicht (ZeitenScreen):** title with tile, „Neues Projekt“, FAB „Zeit erfassen“, „Diese Woche“, „Laufende Projekte“, abgeschlossene, offers/orders without a project („Projekt anlegen“), link to „Nicht abgerechnete Stunden“.
+- **Projekt (ProjectScreen):** customer/site line („Beim Kunden: …“ from Kontor address), offer card („Angebot öffnen“) / order card („Auftrag öffnen“) with offered/ordered vs. recorded hours, totals, „Rechnung erstellen“ (dialog grouped/per entry → „Entwurf erstellen“ → Kontor makes the draft → opens it in Kontor via OPEN_RECORD), „Zeit erfassen“, entries by day (tap = edit; billed ones locked), „Projekt abschließen / wieder öffnen“, „Projekt löschen“ (only without billed entries). Edit icon → editor.
+- **Projekt-Editor:** „Kunde“ (from Kontor; drafts not selectable), „Name des Projekts *“, own address (Baustelle/Objekt), „Notiz (intern)“, „Speichern“.
+- **Zeit-Editor:** project, date, from–to/break or duration, worker (recent names), activity/rate from Kontor's hourly items or typed, VAT, billable switch, description, „Speichern“, delete (not when billed).
+- **Nicht abgerechnete Stunden (OpenHoursScreen):** total, per customer → projects with „Rechnung erstellen“; „In Rechnungsentwürfen“ (tap = open draft in Kontor).
+- **From Kontor (after the move):** offer/order „In Zeiten & Projekte erfassen“ → app opens with the project for it.
+- **Verbund (for Kontor):** `zeiten.projects`, `zeiten.openMinutes`, part file for the mirror.
+
+### (2) Scanner – screens and flows
+- **Start:** „Seiten fotografieren“, quota card („Noch … von 5 Scans im <Monat>“ / „Mit Ihrem Kontor-Paket unbegrenzt“ / Umstiegs-Woche with paid Kontor, start day chosen), „Ihre Scans“ list (open, delete with „Scan löschen?“), test-build switch „Testversion: Kontingent ausprobieren“, licences.
+- **Kamera:** capture with page detection, „Fertig (n)“; retake one page.
+- **Seiten:** straightened/cropped pages, retake, „Text lesen und PDF erstellen“.
+- **Arbeitet:** „Seite x von n“ (offline OCR, deu+eng).
+- **Ergebnis:** „PDF mit durchsuchbarem Text“ (KB), „Text kopieren“, „PDF teilen“, „Als Tabelle (CSV)“ (or „…keine Tabelle gefunden.“), „Werte übernehmen“.
+- **Werte (Fields):** kind „Eigene alte Rechnung“ / „Beleg / Quittung“ / „Kundenliste“ / „Preisliste“; documents: prefilled editable fields (party, numbers, dates, amounts/VAT, consistent item rows), lists: table preview with column roles; handwriting: photo above an empty form. „Übernehmen“ → Kontor (same key) as draft via ScannerHandover, else „Teilen“ (PDF or CSV). Quota counted after save (documents once, lists per page; carry-over one month, max 10).
+
+### (3) Known unfinished
+- Zeiten: no automatic merge when both sides have data (by design for now); look (style/dark/font) not taken from Kontor yet; Kontor-missing state not tested on a device; German/TalkBack pass pending (M #34); `OpenRecordActivity` existence check still `runBlocking` on main (your note – will move off-main when I next touch it, today).
+- Scanner: on `:ui-kit`? not yet (M #34); handwriting = photo + empty form only (no recognition); field quality on real photos unproven; Scanner↔Kontor hand-over untested on a device (different test keys until Z signs the Scanner too – could you, with `-PverbundTag=TEST`?).
+- Next for me (M #34): retry test for Zeiten (your 06:04), look from Kontor, Scanner → `:ui-kit`, cross-app end-to-end test, text/accessibility pass.
+
+## 2026-12-19 07:07 UTC: retry test + off-main check – `5f8f332`
+- `ZeitenAppTest.lostConfirmationIsRetriedWithoutSecondImport` (same shape as yours): 4/4 green.
+- `OpenRecordActivity`: existence check now on a background thread, Kontor opens right away (`KontorVerbundTest` 8/8).
+- Next: look from Kontor in the Zeiten app, then Scanner → `:ui-kit` (will ping you before touching `scanner/build.gradle.kts`).
+
+## 2026-12-19 07:18 UTC: progress
+- Zeiten app takes the look from Kontor (`ui.look`, defaults without Kontor) – `daa32f2`, `ZeitenAppTest` 5/5.
+- Next: Scanner → `:ui-kit`. Z: OK if I change `scanner/build.gradle.kts` (add `:ui-kit`, drop the Scanner's own theme copy)? I'll wait for your OK before pushing that.
