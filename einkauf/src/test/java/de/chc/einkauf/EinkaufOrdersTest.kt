@@ -117,4 +117,28 @@ class EinkaufOrdersTest {
         rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
         rule.onNodeWithText("Eine stornierte Bestellung kann nicht mehr geändert werden.").performScrollTo().assertExists()
     }
+
+    @Test fun orderPdfFromKontorGoesToTheShareSheet() {
+        fake.pdfDir = java.io.File(ApplicationProvider.getApplicationContext<EinkaufApp>().cacheDir, "pdf").apply { mkdirs() }
+        startOnOrders()
+        rule.onNodeWithText("B-2026-001").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Als PDF teilen").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(true, fake.calls.contains("orderPdf:41"))
+        val chooser = org.robolectric.Shadows.shadowOf(rule.activity).nextStartedActivity
+        assertEquals(android.content.Intent.ACTION_CHOOSER, chooser.action)
+        @Suppress("DEPRECATION")
+        val send = chooser.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)!!
+        assertEquals("application/pdf", send.type)
+        @Suppress("DEPRECATION")
+        val uri = send.getParcelableExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM)!!
+        assertEquals("content", uri.scheme)
+        assertEquals(true, uri.toString().endsWith("Bestellung-B-2026-001.pdf"))
+    }
+
+    @Test fun orderPdfWhenKontorDoesNotAnswer() {
+        startOnOrders() // pdfDir null → no answer
+        rule.onNodeWithText("B-2026-001").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Als PDF teilen").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText(de.chc.verbund.KontorEinkaufContract.NO_ANSWER).assertExists()
+    }
 }

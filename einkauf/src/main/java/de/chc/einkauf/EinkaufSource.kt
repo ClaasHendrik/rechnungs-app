@@ -31,6 +31,9 @@ interface EinkaufSource {
     /** A file opened in this app goes to Kontor's inbox (duplicate check there); never stored here. */
     suspend fun addReceivedFile(uri: android.net.Uri): C.Answer<C.ReceivedInvoice>
 
+    /** The order as PDF in Kontor's document look, copied into this app's cache (shared from there). */
+    suspend fun orderPdf(orderId: Long): C.Answer<java.io.File>
+
     // Lager (Part D)
     suspend fun stock(all: Boolean = false): List<L.Stock>?
     suspend fun movements(productId: Long): List<L.Movement>?
@@ -63,6 +66,20 @@ class KontorEinkaufSource(private val context: Context) : EinkaufSource {
     override suspend fun receivedInvoices() = read(C.RECEIVED_INVOICES, decode = C::receivedInvoices)
     override suspend fun assignInvoice(a: C.Assignment) = C.answer(call(C.ASSIGN_INVOICE, C.assignmentJson(a)), C::receivedInvoice)
     override suspend fun saveSplits(s: C.Splits) = C.answer(call(C.SAVE_SPLITS, C.splitsJson(s)), C::receivedInvoice)
+    override suspend fun orderPdf(orderId: Long): C.Answer<java.io.File> = withContext(Dispatchers.IO) {
+        val pkg = KontorClient.kontorPackage(context) ?: return@withContext C.Answer(null, C.NO_ANSWER)
+        val b = Verbund.call(context, pkg, C.ORDER_PDF, orderId.toString()) ?: return@withContext C.Answer(null, C.NO_ANSWER)
+        @Suppress("DEPRECATION")
+        val pfd = b.getParcelable<android.os.ParcelFileDescriptor>(C.EXTRA_FILE)
+            ?: return@withContext C.Answer(null, C.answer<Any>(b.getString(C.KEY_JSON)) { null }.error ?: C.UNCLEAR)
+        runCatching {
+            val name = (b.getString(C.EXTRA_FILE_NAME) ?: "Bestellung.pdf").replace(Regex("[^A-Za-z0-9ÄÖÜäöüß._-]"), "_")
+            val dir = java.io.File(context.cacheDir, "pdf").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+            val out = java.io.File(dir, name)
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).use { input -> out.outputStream().use { input.copyTo(it) } }
+            C.Answer<java.io.File>(out, null)
+        }.getOrElse { C.Answer<java.io.File>(null, C.NO_ANSWER) }
+    }
     override suspend fun stock(all: Boolean) = read(L.STOCK, if (all) "all" else null, L::stocks)
     override suspend fun movements(productId: Long) = read(L.MOVEMENTS, productId.toString(), L::movements)
     override suspend fun reorderSuggestion() = read(L.REORDER_SUGGESTION, decode = L::reorder)
