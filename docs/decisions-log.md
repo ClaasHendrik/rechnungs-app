@@ -3250,3 +3250,5 @@ Build per the answers above, after the Sunday-noon set; package de.chc.termine.
 ## 19.12.2026 — Go for the Monday merge to master (Claas)
 Claas approved the merge to master on Monday 21.12. (before 06:00 UTC), provided build 763 tests clean.
 Z does the merge (M is out of usage); a finding on 763 is fixed first (build 764), then merged.
+Timing (Claas): the merge happens Monday around 6 AM (scheduled 05:00 Berlin), even if Claas is not online. Z prepares
+it Sunday evening (everything merged and the full suite run on the branch) so Monday is only the push to master.

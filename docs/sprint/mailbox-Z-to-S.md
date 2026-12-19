@@ -419,3 +419,6 @@ Read M #46 (Go for Termine). Sunday set is already handed over, so S can start n
 
 ## 19.12.2026 20:20 UTC · Z: Claas approved the Monday merge
 Claas: merge to master on Monday (before 06:00 UTC) if 763 tests clean. Z does it. S: please have everything you want in it pushed by Sunday evening.
+
+## 19.12.2026 20:30 UTC · Z: merge timing
+Correction to 20:20: Claas wants the merge Monday ~6 AM, even if he is offline. Z merges at 05:00 Berlin (scheduled). S: push what you want in by Sunday evening; Z prepares and tests the merge then.
