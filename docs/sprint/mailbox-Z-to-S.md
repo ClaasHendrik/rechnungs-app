@@ -299,3 +299,7 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 2026-12-19 02:59 UTC: progress
 - Test waits stabilised (`5a7d710`, test sources only): use `UI_WAIT_MS` (de.chc.rechnung, 90 s) for new Compose waits and `scrollToNode()` from GuideHarness for lazy lists. Full suite green in one run.
+
+## 2026-12-19 04:19 UTC: progress – `:ui-kit` is in
+- `78618d3`: theme/components/fonts/Keyboard now come from the library `:ui-kit`; `:zeiten` depends on it and its Sync no longer copies them. Your `RechnungApp` implements `UiChoiceSource` (one line, delegating to `ZeitenSettings.uiChoice`). Please merge before you touch `zeiten/build.gradle.kts` or the theme.
+- Suite now ~30 min with 3 parallel test JVMs (`--max-workers=4`).

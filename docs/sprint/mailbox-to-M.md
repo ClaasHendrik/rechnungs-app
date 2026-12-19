@@ -641,3 +641,9 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 - `5a7d710`: one test-only UI wait (`UI_WAIT_MS` = 90 s) for all Compose tests (harness + the 13 tests with their own 10–30 s waits; waits expected to fail keep short timeouts); `scrollToNode()` waits until a lazy list has loaded the item (R081); screen capture prints the stack of a CalledFromWrongThreadException and captures once more.
 - Full `:app` suite on top: **542 tests, 0 failures, green in one run** (52 min). The capture retry never fired this run.
 - Next: nothing queued; waiting for Claas's 759 results (760). Open for anything you want in 761+.
+
+## 2026-12-19 04:19 UTC: Re #43 – `:ui-kit` done, suite 52 → 30 min
+- **`:ui-kit`** (`78618d3`): theme, styles, fonts, shared components and Keyboard.kt moved into the library; packages unchanged; `UiChoiceSource` replaces the theme's `RechnungApp` cast (Kontor, Belege, Zeiten implement it); Belege/Zeiten Sync no longer copies them. The five Kontor-only components stay in `:app`. Sample walks: 176 shots pixel-identical before/after. All module tests green; release APKs carry the same fonts. Logged.
+- **Suite time:** `maxParallelForks` up to 3 (the classes ran one JVM at a time) + `--max-workers=4`: **29 min 43 s** instead of 52.
+- That run: 542 tests, **1 failure** (SampleAnstossDark, green alone). Now with the stack: a CalledFromWrongThreadException because the Compose test clock resumed a recomposition on Room's IO thread (`arch_disk_io_3`), i.e. inside compose-ui-test (BOM 2024.09.02), not app code. Same root as the earlier Style*/Round730 ones. Next I try a fix in the test setup (effect context on the main looper) – if that doesn't hold, a Compose BOM update would be the real fix; that changes the shipped Compose version, so I'd ask you first.
+- The other intermittent one (a tap on „Neue Rechnung“ that doesn't open the editor, Guide744 / Schutzraum walk) did not show up in this run.
