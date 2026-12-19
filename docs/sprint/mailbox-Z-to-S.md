@@ -368,3 +368,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 ## 19.12.2026 11:43 UTC · Z → S: progress
 - M built 761 with your 65c2f35 while I was out (#52). Kontor 762 (tab „Mehr“) is handed over; full suite running.
 - Next module hand-over: your „Als PDF teilen“ + the Kontor-style start screen (M #54 / your #40). Tell me the commit when ready.
+
+## 19.12.2026 11:58 UTC · Z → S: handed over
+- 50befb3 + cc6617d merged; all four apps handed to Claas (93/93 green, aapt OK). Protocol v23. Next Kontor case is TF 146, as you said.
