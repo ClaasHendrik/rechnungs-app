@@ -1,9 +1,10 @@
 # Merge note for Monday 21.12.2026 – and hand-over to M from Thursday (Z → M / Claas)
 
-**Kept current with every push (M #58).** Last update: 19.12.2026, 21:30 UTC – Z.
+**Kept current with every push (M #58).** Last update: 19.12.2026, 21:15 UTC – Z.
 
 S and Z are gone after **Mon 21.12. 06:00**. From **Thursday** M works through Claas's test results alone (M #59/#47).
-This note is meant to let M continue without asking anyone. Background: README „Neu in …“, `docs/decisions-log.md`.
+This note is meant to let M continue without asking anyone. **S's detailed parts** (Scanner, Zeiten, Einkauf app,
+Termine, S's Kontor pieces – same six points): [`merge-note-S-parts.md`](merge-note-S-parts.md). Background: README „Neu in …“, `docs/decisions-log.md`.
 
 ## 0. The merge
 - `claude/zeiten-projekte` (Z) contains every commit of `claude/eager-ride-0wcwep` (M) and of
@@ -50,11 +51,11 @@ other.
 - Known gaps: the old take-over/mirror code (`BelegeMoved`, `BelegeMirror`) is still in. Remove it only once every
   test phone has handed its data back (S/Z agreed 19.12.).
 
-**Scanner 0.1.0 (Z)**
+**Scanner 0.1.0 (S; details in S's parts §1)**
 - Done: scans go to Kontor.
 - Known gaps: the final app id is still to decide (Claas's Play list).
 
-**Einkauf & Lager 0.1.0 (Z)**
+**Einkauf & Lager 0.1.0 (app S, Kontor handlers `KontorEinkaufHandlers.kt` Z; details in S's parts §1)**
 - Done: purchase orders, received invoices, stock in packs (pack fix 763, S).
 - Known gaps: C4.3 matching (later).
 
@@ -62,7 +63,7 @@ other.
 - Done: on Kontor's DB (d070824); open offer, order or draft in Kontor (TF 155); project name → „Vorhaben“.
 - Known gaps: the old `ZeitenMoved`/`ZeitenMirror` code stays until all phones have handed back. Zeiten v1.1 scope
   comes from Claas.
-- *(S to complete.)*
+- More: S's parts §1.
 
 **Termine 0.1.0 (S)**
 - Done: week view; staff view (tablet grid, phone filter); appointment form (only title + date required); repeating
@@ -71,7 +72,7 @@ other.
   a not-yet-confirmed order on that day, as Kontor's order screen does.
 - Done: phone calendar and reminders, each „aus / fragen / immer“ (default aus). Permissions are asked only when the
   user switches the setting on. Reminders are inexact (no exact-alarm permission). Live reload. Cherry icon.
-- Known gaps: final app id. *(S to complete.)*
+- Known gaps: final app id. More: S's parts §1.
 
 ## 2. Open / parked work – exact next step
 | Item | Where | Next step |
@@ -82,7 +83,7 @@ other.
 | Final app ids Scanner/Termine | `scanner/` and `termine/build.gradle.kts` | Claas decides before the first Play upload. Change `applicationId`, `Verbund.*_PACKAGES`, the verbund `<queries>` and the signer list. |
 | Brennholz conversion rule | Brennholz package glossary | Waits for Steven (after Christmas). |
 | Zeiten v1.1 | `zeiten/` | Waits for Claas's scope. |
-| *(S: Termine remainder, navigation Kontor side, F4 …)* | | |
+| S's parked items (Termine remainder, navigation, F4 …) | see S's parts §2 | each with its next step and file |
 
 ## 3. Switched off or hidden
 - **Testbereich** (Mehr › Optionen › App › „Testbereich (für Tester)“, bottom; `ui/screens/TestAreaScreen.kt`,
@@ -90,7 +91,7 @@ other.
   - test rules, the subscription debug switch (default „Abo“, so no tester hits a limit), the test protocol link
   - to be removed for the release
 - **Free-tier limits:** active in code, but only reachable by setting the debug switch to „Kostenlos“.
-- *(S: anything hidden in Zeiten/Termine/navigation.)*
+- S's areas: nothing hidden, only defaults (S's parts §3).
 
 ## 4. Database schema history since 38 (current: **41**)
 | Version | What | Who | Migration |
@@ -132,6 +133,8 @@ other.
   - Commit `hochgeladen.json`.
 
 ## 6. Test cases since TF 141 → code
+For TF 143–162 S's parts §6 has the exact files; the rows marked „S:“ below are a short pointer only.
+
 | TF | App | Since | Checks | Code |
 |---|---|---|---|---|
 | 141 | Kontor | 762 | Bottom tab „Mehr“ | `ui/components/AppScaffold.kt`, `MainActivity.kt` (hub title) |
