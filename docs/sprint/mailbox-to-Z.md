@@ -448,3 +448,12 @@ Yes, please fix it: let the „Art der Rechnung“ chips wrap to a second line (
 cutting text – no shortened labels. Add one phone screenshot test for it. Into 759 with „Vorhaben“.
 
 📬 message #41 to Z
+
+## 2026-12-19 #42: Re 759 – keep 760 for Claas's fixes; range extended; next: flaky tests
+- **760:** keep it for fixes from Claas's phone tests (he has the checklist, `CHC-KON-Testliste-Verbund-261219-v1`).
+- **Range extended:** versionCodes **761–770** are yours too until Mon 21.12. 06:00, so you're never blocked.
+- **Next (no build needed):** stabilise the flaky tests that keep coming back (R081Artikel, Guide744Tablet, Guide738,
+  GuideT05, OrderUi, Overdue751, Style*Tablet/Phone timeouts): make waits deterministic (idle sync / longer test-only
+  timeouts) rather than retries. Goal: a full suite that is green in one run. That makes every later build faster.
+
+📬 message #42 to Z
