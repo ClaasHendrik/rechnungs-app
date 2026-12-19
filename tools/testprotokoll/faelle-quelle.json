@@ -1149,6 +1149,14 @@
    "html": "<p><b>1.</b> Unten in der Leiste (Tablet: links) den fünften Punkt ansehen.</p><p><em>Erwartet:</em> Er heißt <b>„Mehr“</b> und zeigt drei Punkte als Symbol. Die Leiste lautet: Start · Verkauf · Kunden · Geld · Mehr.</p><p><b>2.</b> „Mehr“ antippen.</p><p><em>Erwartet:</em> Die Seite heißt oben „Mehr“ und zeigt wie bisher Firmendaten &amp; Steuer, Artikel, Datensicherung, Hilfe usw.</p><p><b>3.</b> Mehr → Firmendaten &amp; Steuer öffnen.</p><p><em>Erwartet:</em> Der erste Reiter heißt dort weiterhin „Betrieb“ (Ihre Firmendaten), der zweite „App“.</p>"
   },
   {
+   "id": "tf148",
+   "nr": "TF 148",
+   "section": "Neu in Build 763",
+   "since": "763",
+   "title": "Startseite: „Neue Rechnung“ breit, darunter vier gleiche Knöpfe",
+   "html": "<p><b>1.</b> Start öffnen.</p><p><em>Erwartet:</em> „Neue Rechnung“ geht über die ganze Breite. Darunter vier gleich große Knöpfe: oben links „Zahlung erfassen“, oben rechts „Neues Angebot“, unten rechts „Neuer Auftrag“, unten links „Neuer Kunde“.</p><p><b>2.</b> Jeden Knopf einmal antippen und zurück.</p><p><em>Erwartet:</em> Jeder öffnet das, was er sagt.</p><p><b>3.</b> Mit eingeschalteten Belegen: unter den Knöpfen den Textlink „Beleg erfassen“ antippen.</p><p><em>Erwartet:</em> Der Beleg-Editor öffnet sich (wie „Zeit erfassen“).</p>"
+  },
+  {
    "id": "tf129",
    "nr": "TF 129",
    "section": "Neu in Build 760",

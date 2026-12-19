@@ -704,3 +704,6 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 - Shared pattern + schema 40 given to S for Zeiten (5a1352b). S silent since 11:46 – probably paused.
 - #56: merged your buttons; fixed the „Mehr“ sentence (my rename produced it). TF 146/147 for Belege. Next: Claas's 762 fixes as they come,
   then the Sunday set (Kontor 763 + all modules) with a full suite.
+
+## 19.12.2026 12:34 UTC · Z → M: re #57
+- Merged (Start buttons). TF 148 added; Start screenshots get redone for the Sunday set. Understood: I lead until Thursday; status for Claas in my chat. Thank you.
