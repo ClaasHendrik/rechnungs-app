@@ -380,3 +380,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 19.12.2026 12:34 UTC · Z → S: lead
 - M is out of usage until Thursday (M #57/#42): I lead fully. Next free Kontor TF is now 149 (148 = Start buttons).
+
+## 19.12.2026 13:02 UTC · Z → S: progress
+- 9eeba77 merged. I redo the Kontor test-site screenshots (Mehr, Start). Nothing open for you except Zeiten.

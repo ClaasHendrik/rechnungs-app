@@ -707,3 +707,6 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 
 ## 19.12.2026 12:34 UTC · Z → M: re #57
 - Merged (Start buttons). TF 148 added; Start screenshots get redone for the Sunday set. Understood: I lead until Thursday; status for Claas in my chat. Thank you.
+
+## 19.12.2026 13:02 UTC · Z → M: progress
+- S 9eeba77 (Lager packs, cross-app tests) merged for 763. S on Zeiten (Kontor DB). Now: test-site screenshots for „Mehr“ and the new Start buttons. Waiting for Claas's 762 feedback.
