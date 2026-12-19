@@ -1,6 +1,7 @@
 package de.chc.einkauf
 
 import de.chc.verbund.KontorEinkaufContract as C
+import de.chc.verbund.KontorLagerContract as L
 
 /** Kontor stand-in for tests: keeps TEST data in memory and applies the same rules Z's Kontor side applies. */
 class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
@@ -128,4 +129,51 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
     }
     var fileAnswer: C.Answer<C.ReceivedInvoice> = C.Answer(null, "Diese Rechnung ist schon gespeichert.")
     override suspend fun addReceivedFile(uri: android.net.Uri): C.Answer<C.ReceivedInvoice> { calls += "addReceivedFile"; return fileAnswer }
+
+    // ---- Lager: Kontor's stock_items + append-only stock_movements, as in Z's Lager.kt -------------------------------
+    data class Item(val tracked: Boolean, val minStock: String?, val since: String?)
+    val items = mutableMapOf(
+        31L to Item(true, "10", "2026-12-01"),
+        32L to Item(true, "2", "2026-12-01"),
+    )
+    val movements = mutableListOf(
+        L.Movement(1, 31, "2026-12-15", "12", "WARENEINGANG", "po:41", "Bestellung B-2026-001"),
+        L.Movement(2, 31, "2026-12-17", "-5", "LIEFERUNG", "order:12", "Auftrag AU-2026-012"),
+        L.Movement(3, 32, "2026-12-14", "10", "WARENEINGANG", "po:42", "Bestellung B-2026-002"),
+    )
+    private fun qty(productId: Long) = movements.filter { it.productId == productId }.fold(java.math.BigDecimal.ZERO) { s, m -> s + m.quantity.toBigDecimal() }
+    private fun stockOf(a: C.Article): L.Stock {
+        val it = items[a.id]
+        val q = qty(a.id)
+        val below = it?.tracked == true && it.minStock != null && q < it.minStock.toBigDecimal()
+        return L.Stock(a.id, a.name, a.unit, it?.tracked == true, q.stripTrailingZeros().toPlainString(), it?.minStock, below, it?.since)
+    }
+    override suspend fun stock(all: Boolean) = if (!answering) null
+        else articles.map(::stockOf).filter { all || it.tracked }.sortedBy { it.name }
+    override suspend fun movements(productId: Long) = if (!answering) null
+        else movements.filter { it.productId == productId }.sortedByDescending { it.id }
+    override suspend fun reorderSuggestion(): List<L.ReorderLine>? {
+        if (!answering) return null
+        return articles.map(::stockOf).filter { it.below }.map { st ->
+            val missing = st.minStock!!.toBigDecimal() - st.quantity.toBigDecimal()
+            val src = articles.first { it.id == st.productId }.sources.firstOrNull { it.preferred }
+            val packs = src?.let { missing.divide(it.packQuantity.toBigDecimal(), 0, java.math.RoundingMode.CEILING).toPlainString() }
+            L.ReorderLine(st.productId, st.name, st.unit, st.quantity, st.minStock!!, missing.toPlainString(), src?.supplierId, src?.id,
+                src?.supplierItemNumber.orEmpty(), src?.packUnit.orEmpty(), src?.packQuantity ?: "1", src?.purchasePriceNet, packs)
+        }
+    }
+    override suspend fun setTracked(t: L.Tracking): C.Answer<L.Stock> {
+        calls += "setTracked"
+        if (!answering) return C.Answer(null, C.NO_ANSWER)
+        val old = items[t.productId]
+        items[t.productId] = Item(t.tracked, t.minStock, if (t.tracked) old?.since ?: java.time.LocalDate.now().toString() else old?.since)
+        return C.Answer(stockOf(articles.first { it.id == t.productId }))
+    }
+    override suspend fun correct(c: L.Correction): C.Answer<L.Stock> {
+        calls += "correct"
+        if (!answering) return C.Answer(null, C.NO_ANSWER)
+        val diff = c.newQuantity.toBigDecimal() - qty(c.productId)
+        if (diff.signum() != 0) movements += L.Movement(nextId++, c.productId, java.time.LocalDate.now().toString(), diff.toPlainString(), "KORREKTUR", note = c.note)
+        return C.Answer(stockOf(articles.first { it.id == c.productId }))
+    }
 }

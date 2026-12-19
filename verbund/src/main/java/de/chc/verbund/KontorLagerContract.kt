@@ -12,7 +12,8 @@ import org.json.JSONObject
  */
 object KontorLagerContract {
     // ---- reads ----------------------------------------------------------------------------------------------------
-    /** Stock per article: [Stock] list of articles with stock kept. arg "all" = every bought article (to switch one on). */
+    /** Stock per article: [Stock] list of articles with stock kept. arg "all" = every article, tracked or not (to switch one
+     *  on; sold-only articles too, e.g. own production like firewood). */
     const val STOCK = "lager.stock"
     /** Movements of one article, newest first: arg = productId → [Movement] list. */
     const val MOVEMENTS = "lager.movements"

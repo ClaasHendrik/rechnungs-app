@@ -1,0 +1,286 @@
+package de.chc.einkauf.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import de.chc.einkauf.Money
+import de.chc.rechnung.ui.components.Button
+import de.chc.rechnung.ui.components.Card
+import de.chc.rechnung.ui.components.ExtendedFloatingActionButton
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.Switch
+import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.actionButton
+import java.math.BigDecimal
+import de.chc.verbund.KontorLagerContract as L
+
+/*
+ * Lager (Part D of the hand-over): stock per article, movements, keep-stock switch + minimum, correction to a counted
+ * quantity, reorder from the preferred source. Kontor books every document itself; this app only shows and corrects.
+ * No stocktake list yet (waits for the expert check, F4).
+ */
+
+internal val MOVEMENT_LABEL = mapOf(
+    "WARENEINGANG" to "Wareneingang", "LIEFERUNG" to "Lieferung", "RECHNUNG" to "Rechnung", "KORREKTUR" to "Korrektur",
+)
+
+/** "7 Festmeter" – German decimal comma, no trailing zeros. */
+internal fun qty(q: String?, unit: String) = (Money.qtyField(q).ifBlank { "0" } + " " + unit).trim()
+
+/** Signed for the movement list: "+12" / "−5" (typographic minus, reads better than a hyphen). */
+internal fun signedQty(q: String, unit: String): String {
+    val b = Money.parse(q) ?: BigDecimal.ZERO
+    val n = Money.qtyField(b.abs().toPlainString())
+    return (if (b.signum() < 0) "−" else "+") + n + " " + unit
+}
+
+@Composable
+private fun BackBar(title: String, onBack: () -> Unit) =
+    TopAppBar(title = { Text(title) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } })
+
+/** Tab „Lager“: articles with stock kept, a calm reorder card when some are below their minimum. */
+@Composable
+fun LagerList(reload: Int, onOpen: (Long) -> Unit, onAdd: () -> Unit, onReorder: () -> Unit) {
+    val app = einkaufApp()
+    var stock by remember { mutableStateOf<List<L.Stock>?>(null) }
+    var reorder by remember { mutableIntStateOf(0) }
+    var loaded by remember { mutableStateOf(false) }
+    LaunchedEffect(reload) {
+        stock = app.source.stock()
+        reorder = app.source.reorderSuggestion()?.size ?: 0
+        loaded = true
+    }
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (loaded && stock == null) item { Hint("Kontor antwortet gerade nicht. Bitte öffnen Sie Kontor einmal und versuchen Sie es dann erneut.") }
+            if (reorder > 0) item {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(if (reorder == 1) "1 Artikel ist unter dem Mindestbestand." else "$reorder Artikel sind unter dem Mindestbestand.",
+                            style = MaterialTheme.typography.bodyMedium)
+                        Button(onClick = onReorder, modifier = Modifier.actionButton()) { Text("Nachbestellen") }
+                    }
+                }
+            }
+            val list = stock.orEmpty()
+            if (loaded && stock != null && list.isEmpty()) item {
+                Hint("Noch kein Bestand geführt. Für welche Artikel möchten Sie sehen, wie viel da ist? Tippen Sie auf „Artikel hinzufügen“.")
+            }
+            items(list, key = { it.productId }) { s -> StockCard(s) { onOpen(s.productId) } }
+        }
+        ExtendedFloatingActionButton(text = { Text("Artikel hinzufügen") }, icon = { Icon(Icons.Filled.Add, null) }, onClick = onAdd,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp))
+    }
+}
+
+@Composable
+private fun StockCard(s: L.Stock, onClick: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(s.name, style = MaterialTheme.typography.titleMedium)
+            Text("Bestand: " + qty(s.quantity, s.unit) + (s.minStock?.let { " · mindestens " + qty(it, s.unit) } ?: ""),
+                style = MaterialTheme.typography.bodyMedium)
+            if (s.below) Text("Unter dem Mindestbestand", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+        }
+    }
+}
+
+/** Choose an article to keep stock for: every article Kontor knows that has no stock kept yet. */
+@Composable
+fun LagerAddScreen(onBack: () -> Unit, onOpen: (Long) -> Unit) {
+    val app = einkaufApp()
+    var list by remember { mutableStateOf<List<L.Stock>?>(null) }
+    LaunchedEffect(Unit) { list = app.source.stock(all = true)?.filter { !it.tracked } }
+    Scaffold(topBar = { BackBar("Bestand führen für …", onBack) }) { pad ->
+        LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (list?.isEmpty() == true) item { Hint("Sie führen schon für alle Artikel einen Bestand.") }
+            items(list.orEmpty(), key = { it.productId }) { s ->
+                Card(Modifier.fillMaxWidth().clickable { onOpen(s.productId) }) {
+                    Text(s.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
+                }
+            }
+        }
+    }
+}
+
+/** One article's stock: switch + minimum, correction, and every movement Kontor booked. */
+@Composable
+fun StockScreen(productId: Long, reload: Int, onBack: () -> Unit, onCorrect: () -> Unit, onChanged: () -> Unit) {
+    val app = einkaufApp()
+    var stock by remember { mutableStateOf<L.Stock?>(null) }
+    var movements by remember { mutableStateOf<List<L.Movement>>(emptyList()) }
+    var tracked by remember { mutableStateOf(false) }
+    var min by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    var loaded by remember { mutableStateOf(false) }
+    LaunchedEffect(productId, reload) {
+        stock = app.source.stock(all = true)?.firstOrNull { it.productId == productId }
+        stock?.let { tracked = it.tracked; min = Money.qtyField(it.minStock) }
+        movements = app.source.movements(productId).orEmpty()
+        loaded = true
+    }
+    val s = stock
+    val minWire = Money.wireQty(Money.parse(min))
+    val changed = s != null && (tracked != s.tracked || (tracked && minWire != Money.wireQty(Money.parse(s.minStock))))
+    LaunchedEffect(saving) {
+        if (!saving) return@LaunchedEffect
+        val a = app.source.setTracked(L.Tracking(productId, tracked, if (tracked) minWire else s?.minStock))
+        saving = false
+        if (a.ok) { stock = a.value; onChanged() } else error = a.error
+    }
+    Scaffold(topBar = { BackBar(s?.name ?: "Bestand", onBack) }) { pad ->
+        LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (s == null) {
+                if (loaded) item { Hint("Dieser Artikel ist in Kontor gerade nicht zu finden.") }
+                return@LazyColumn
+            }
+            if (s.tracked) item {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(qty(s.quantity, s.unit), style = MaterialTheme.typography.headlineSmall)
+                    s.trackedSince?.let { Text("Bestand geführt seit ${deDate(it)}", style = MaterialTheme.typography.bodySmall) }
+                    if (s.below) Text("Unter dem Mindestbestand", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
+                }
+            }
+            item {
+                Row(Modifier.fillMaxWidth().toggleable(tracked, role = Role.Switch) { tracked = it }.padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Bestand führen", style = MaterialTheme.typography.bodyLarge)
+                        Text(if (s.tracked) "Kontor zählt Wareneingänge, Lieferungen und Rechnungen mit."
+                            else "Ab heute zählt Kontor Wareneingänge, Lieferungen und Rechnungen mit. Ihren jetzigen Bestand geben Sie danach einmal an.",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(tracked, null)
+                }
+            }
+            if (tracked) item { Field("Mindestbestand (${s.unit}, freiwillig)", min, number = true) { min = it } }
+            error?.let { item { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) } }
+            if (changed) item { Button(onClick = { error = null; saving = true }, enabled = !saving, modifier = Modifier.actionButton()) { Text("Übernehmen") } }
+            if (s.tracked) {
+                item { OutlinedButton(onClick = onCorrect, modifier = Modifier.actionButton()) { Text("Bestand korrigieren") } }
+                item { Section("Bewegungen") }
+                if (movements.isEmpty()) item { Hint("Noch keine Bewegungen.") }
+                items(movements, key = { it.id }) { m -> MovementRow(m, s.unit) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MovementRow(m: L.Movement, unit: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(m.documentLabel.ifBlank { MOVEMENT_LABEL[m.kind] ?: m.kind }, style = MaterialTheme.typography.bodyMedium)
+            Text(listOf(deDate(m.date), if (m.documentLabel.isNotBlank()) MOVEMENT_LABEL[m.kind] else null, m.note.ifBlank { null })
+                .filterNotNull().filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+        }
+        Text(signedQty(m.quantity, unit), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** „Bestand korrigieren“: the user enters what is really there; Kontor books the difference with the reason. */
+@Composable
+fun CorrectStockScreen(productId: Long, onBack: () -> Unit, onSaved: () -> Unit) {
+    val app = einkaufApp()
+    var stock by remember { mutableStateOf<L.Stock?>(null) }
+    var counted by remember { mutableStateOf("") }
+    // Kontor keeps a reason with every correction; „Gezählt“ is the usual one, so it is already filled in.
+    var note by remember { mutableStateOf("Gezählt") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    LaunchedEffect(productId) { stock = app.source.stock(all = true)?.firstOrNull { it.productId == productId } }
+    LaunchedEffect(saving) {
+        if (!saving) return@LaunchedEffect
+        val a = app.source.correct(L.Correction(productId, Money.wireQty(Money.parse(counted)) ?: "0", note.trim()))
+        saving = false
+        if (a.ok) onSaved() else error = a.error
+    }
+    val s = stock
+    FormScreen("Bestand korrigieren", onBack, saveEnabled = s != null && Money.parse(counted) != null && note.isNotBlank() && !saving,
+        onSave = { error = null; saving = true }, error = error) {
+        if (s != null) {
+            Text(s.name, style = MaterialTheme.typography.titleMedium)
+            Text("Laut Kontor: " + qty(s.quantity, s.unit), style = MaterialTheme.typography.bodyMedium)
+            Field("Tatsächlich vorhanden (${s.unit})", counted, number = true) { counted = it }
+            Field("Grund * (z. B. gezählt, Bruch, Schwund)", note) { note = it }
+            Money.parse(counted)?.let { c ->
+                val diff = c - (Money.parse(s.quantity) ?: BigDecimal.ZERO)
+                if (diff.signum() != 0) Text("Kontor bucht " + signedQty(diff.toPlainString(), s.unit) + " als Korrektur.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+/** Reorder: what is below the minimum, grouped by the preferred source's supplier – one new order per supplier. */
+@Composable
+fun ReorderScreen(reload: Int, onBack: () -> Unit, onOrder: (Long) -> Unit, onOpenArticle: (Long) -> Unit) {
+    val app = einkaufApp()
+    var lines by remember { mutableStateOf<List<L.ReorderLine>?>(null) }
+    var suppliers by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
+    LaunchedEffect(reload) {
+        lines = app.source.reorderSuggestion()
+        suppliers = app.source.suppliers().orEmpty().associate { it.id to it.name }
+    }
+    Scaffold(topBar = { BackBar("Nachbestellen", onBack) }) { pad ->
+        LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (lines?.isEmpty() == true) item { Hint("Alles da – kein Artikel ist unter dem Mindestbestand.") }
+            val groups = lines.orEmpty().groupBy { it.supplierId }
+            groups.filterKeys { it != null }.forEach { (supplierId, group) ->
+                item(key = "s$supplierId") {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(suppliers[supplierId] ?: "Lieferant", style = MaterialTheme.typography.titleMedium)
+                            group.forEach { l -> Text("${l.name}: fehlen ${qty(l.missing, l.unit)}" + orderHint(l), style = MaterialTheme.typography.bodyMedium) }
+                            Button(onClick = { onOrder(supplierId!!) }, modifier = Modifier.actionButton()) { Text("Bestellung anlegen") }
+                        }
+                    }
+                }
+            }
+            groups[null]?.let { group ->
+                item { Section("Ohne Bezugsquelle") }
+                item { Text("Legen Sie im Artikel eine Bezugsquelle an, dann schlägt die App Lieferant und Menge vor.", style = MaterialTheme.typography.bodySmall) }
+                items(group, key = { "n" + it.productId }) { l ->
+                    Card(Modifier.fillMaxWidth().clickable { onOpenArticle(l.productId) }) {
+                        Text("${l.name}: fehlen ${qty(l.missing, l.unit)}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** " → 3 Kanister" when the source sells in packs different from the article's unit. */
+private fun orderHint(l: L.ReorderLine): String {
+    val packs = l.packs ?: return ""
+    val unit = l.packUnit.ifBlank { l.unit }
+    return if (unit == l.unit && Money.parse(l.packQuantity)?.compareTo(BigDecimal.ONE) == 0) "" else " → ${Money.qtyField(packs)} $unit"
+}
