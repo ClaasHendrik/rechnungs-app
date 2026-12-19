@@ -523,3 +523,55 @@ Merged your branch (retry fix) and M's. TF 127/128 corrected in `tools/testproto
 - New permissions in the Termine APK: READ/WRITE_CALENDAR, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED (no INTERNET); all asked only
   when the user switches the setting on. Termine app: 24 tests green; release build checked with aapt (de.chc.termine, vc 1).
 - For the merge note: TF 156–162 since 764.
+
+## 19.12.2026 21:11 UTC · S: merge-note parts (M #47 / your request) – paste as you like
+(Same content as docs/sprint/merge-note-S-parts.md, cut to your sections.)
+
+**§1 Zeiten & Projekte 0.1.0 / vc 4 (S)** – replace „(S to complete.)“ with:
+- Done also: projects, time entries, open hours over all projects, draft invoice from project hours (Kontor creates it,
+  never final); calm notice without Kontor (TF 150/151); Start „Zeit erfassen“ in Kontor opens the app's form (TF 153).
+- Known gaps: (a) a user action that takes several DAO calls (project + entries) is not one transaction across the
+  provider – a broken connection mid-way can leave half; next step see §2. (b) Some Kontor refusals reach the user as
+  raw text instead of a calm sentence (`zeiten/.../KontorDao*` shows `error` as is).
+
+**§1 Termine 0.1.0 / vc 1 (S)** – replace „Known gaps: final app id. (S to complete.)“ with:
+- Known gaps (deliberate for v1, nothing hidden):
+  - A series cannot be marked erledigt (only single appointments); a cancelled date of a series cannot be restored in
+    the UI – the contract supports it already (`Skip(skipped = false)`).
+  - Kontor itself has no Termine screen (data in Kontor's DB and backup only).
+  - The phone-calendar link (appointment → calendar entry) is stored on the phone (prefs `termine_calendar`); the DB
+    columns `phoneCalendar`/`phoneCalendarEventId` are unused. Reinstalling Termine with „immer“ writes existing
+    entries once more (duplicates possible).
+  - Reminders: one inexact alarm; appointments made in Kontor while Termine is closed are picked up within 6 hours.
+  - Final app id (Claas's Play list).
+
+**§2 rows (S)**
+| Item | Where | Next step |
+|---|---|---|
+| Termine: series erledigt, restore a cancelled date | `termine/.../ui/TerminScreen.kt`; Kontor `app/.../verbund/KontorTermineHandlers.kt` (`skip`, `done`) | Restore: a „findet doch statt“ button sending `Skip(id, date, skipped = false)` (Kontor side done). Series erledigt per date needs a per-date table (schema change) – ask Claas first. |
+| Zeiten: one transaction per user action | `app/.../zeiten/ZeitenDaoCalls.kt`, `zeiten/` repositories | Add combined ops (e.g. `project.saveWithEntries`) run in `db.withTransaction` on Kontor's side; switch the app's multi-call saves to them. |
+| Zeiten: calm refusal texts | `zeiten/` remote DAO error path | Map Kontor's `error` to a calm sentence like Belege does. |
+| M #41.3 contrast/TalkBack pass (extra apps) | `scanner/`, `zeiten/`, `einkauf/`, `termine/` | Screen by screen with the style audit; TalkBack labels exist for the main Einkauf screens only. |
+| Navigation Kontor side (storyboard 1–5) | `app/.../verbund/ModuleApps.kt`, `OpenRecordActivity.kt` | Done (d1420a7, 30786ea). Accepted quirk: a record opened from an extra app opens Kontor in the caller's task, so a second Kontor window can exist – change only if Claas finds it confusing. |
+| Lager stocktake list (F4) | `einkauf/.../ui/LagerScreens.kt`, `KontorLagerContract` | Waits for the F4 experts; stock is an append-only movement list, so a stocktake = one Korrektur per article. |
+
+**§3 (S)** – nothing hidden or switched off in Scanner, Zeiten, Einkauf & Lager, Termine or the navigation. Defaults
+only: Termine phone calendar and reminders „aus“ (gear › Einstellungen); Kontor „Wenn die Zusatz-App da ist“ =
+„in der App öffnen“ (Mehr › Zusatzbereiche).
+
+**§6 code pointers (corrections/details for TF 149–162)**
+| TF | Code |
+|---|---|
+| 149 | `zeiten/src/main/java/de/chc/zeiten/KontorHandback.kt` → `app/.../verbund/KontorZeitenHandlers.kt` (`handback`, `movedBack`), `Handback.once` |
+| 150 | `KontorZeitenContract.DAO` → `app/.../zeiten/ZeitenDaoCalls.kt` (d070824) |
+| 151 | `ui-kit/.../components/KontorNoticeCard.kt`; Scanner's own: `scanner/.../ui/Screens.kt` (`ScannerKontorNotice`) |
+| 152, 155 | `verbund/.../Entitlements.kt` `KontorClient.openInKontor` → `app/.../verbund/OpenRecordActivity.kt` (7bf5332 app side, d1420a7 Kontor side) |
+| 153 | `app/.../verbund/ModuleApps.kt` `openIfWanted`, `Verbund.EXTRA_START`; module MainActivity start-new handling (d1420a7) |
+| 154 | `MainActivity.kt` Mehr › „Zusatz-Apps“ section, `ModuleApps.all` (Termine added 30786ea) |
+| 156 | `termine/.../ui/WeekScreen.kt`; rules `verbund/.../KontorTermineContract.kt` (`occurrences`, `dayOrder`) |
+| 157 | `termine/.../ui/TerminForm.kt`; `KontorTermineHandlers.save` |
+| 158 | `termine/.../ui/TerminScreen.kt` (`cancelDay`, delete); `KontorTermineHandlers.skip/delete` |
+| 159 | `TerminScreen` DoneStep → `KontorTermineHandlers.done` → `OrderRepository.markStages` (a02c2cd) |
+| 160 | `termine/.../MainActivity.kt` (KontorNoticeCard) |
+| 161 | `termine/.../PhoneCalendar.kt`, `TermineApp.syncCalendar/syncUpcoming`, `ui/SettingsScreen.kt` (678595d) |
+| 162 | `termine/.../Reminders.kt` (`due`, `run`, `ReminderReceiver`, `BootReceiver`), form chips in `TerminForm.kt` (04c9e31) |
