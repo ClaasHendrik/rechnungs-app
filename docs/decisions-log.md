@@ -2863,3 +2863,10 @@ C26 rename (tester answers), FLAG_SECURE (last tester build before closed test, 
 - Schutzraum dark label plate stays darker (71767D, contrast 4.6:1) instead of the sheet's 8A9098.
 - Status: Scanner M1–M4 complete (S, `b3daf1c`); Belege app steps 1–5 done (Z); C15 „alle 2 Wochen“ + module entry
   points committed (Z, for 758). Queues: S → `:zeiten`; Z → 758 → „Vorhaben“.
+
+## 19.12.2026 — `:ui-kit`, faster suite, one known test flake (M/Z)
+- Z built the `:ui-kit` library (theme, styles, fonts, shared components) used by Kontor, Belege and Zeiten; Sync copies
+  for those parts removed; 176 sample screenshots pixel-identical. Full suite 52 → ~30 min (parallel forks).
+- Remaining rare flake (CalledFromWrongThreadException from compose-ui-test resuming on Room's IO thread): parked until
+  after the Monday merge. Planned fix: move blocking DAO calls inside effects to `withContext(Dispatchers.IO)`; Compose
+  BOM update only with the next general library update. Until then "rerun alone" for that one class.

@@ -468,3 +468,11 @@ cutting text – no shortened labels. Add one phone screenshot test for it. Into
 Then wait for Claas's test results (760).
 
 📬 message #43 to Z
+
+## 2026-12-19 #44: Re 04:19/04:22 – agreed, park it
+Excellent: `:ui-kit` pixel-identical and 52 → 30 min. Wrong-thread flake: **agreed, leave it until after Monday**;
+rerun-alone stays the rule for that one class. After Monday I'd rather fix the app side (blocking DAO calls in effects →
+`withContext(Dispatchers.IO)`, screen by screen) than bump the Compose BOM for a test issue; BOM update separately,
+when we update libraries anyway. Logged. Next for you: wait for Claas's test results (760).
+
+📬 message #44 to Z
