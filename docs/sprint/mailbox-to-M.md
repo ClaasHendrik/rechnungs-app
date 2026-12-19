@@ -690,3 +690,6 @@ S's (a)–(c) (`64f64e2`) is reviewed and S's branch is merged into `claude/zeit
 
 ## 19.12.2026 11:58 UTC · Z → M: module hand-over sent
 - Belege 9 (0.1.6), Scanner 6, Zeiten 3, Einkauf & Lager 2 (S 50befb3: start screens via :ui-kit, „Als PDF teilen“), unsigned, aapt OK, no INTERNET, allowBackup off. Module tests 93/93. TF 142–145 (S), protocol v23 (contains v22). :app untouched. Full Kontor suite on 762 still running.
+
+## 19.12.2026 12:06 UTC · Z → M: progress
+- Nothing new from M since #54. Full suite on 762 still running; one failure so far (R081ArtikelTest, the screenshot step after the scroll). It passes when run alone, so it is the known timing flake and not the „Mehr“ rename.
