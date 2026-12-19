@@ -7,6 +7,15 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.43 (19.12.2026, Build 759) — Vorhaben aus Projekten, Zeiten nach dem Umzug
+
+- **Vorhaben aus Projekten:** Bei einer neuen Abschlagsrechnung schlägt Kontor die offenen Projekte des Kunden aus
+  „Zeiten & Projekte“ als Vorhaben vor – ein Tipp trägt den Namen ein, er bleibt änderbar.
+- **Art der Rechnung auf dem Handy:** „Abschlagsrechnung“ wird nicht mehr abgeschnitten; auf schmalen Bildschirmen
+  rutscht „Schlussrechnung“ in die nächste Zeile.
+- **Zeiten & Projekte als eigene App (Vorbereitung):** Sind die Zeiten in die App „Zeiten & Projekte“ umgezogen, zeigt
+  Kontor sie nur noch zum Ansehen und liest sie direkt aus der App. Vor einer Sicherung legt Kontor eine Kopie ab.
+
 ## Neu in 0.9.42 (19.12.2026, Build 758) — Wiederkehrend alle 2 Wochen, Zusatz-Apps
 
 - **Wiederkehrende Rechnungen „Alle 2 Wochen“:** Der Zeitraum beginnt an einem beliebigen Tag (z. B. Freitag bis

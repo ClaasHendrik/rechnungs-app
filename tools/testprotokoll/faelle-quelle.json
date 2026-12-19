@@ -1,7 +1,7 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "758",
- "app": "0.9.42",
+ "build": "759",
+ "app": "0.9.43",
  "cases": [
   {
    "id": "info-start",
@@ -1124,6 +1124,14 @@
    "section": "Neu in Build 758",
    "since": "758",
    "html": "<p>Braucht Kontor (Testversion, Build 758). Nur mit Übungsdaten oder einem TEST-Kunden.</p><p><b>1.</b> Eine Rechnung öffnen › „Als wiederkehrend einrichten“. Bei „Wie oft?“ „Alle 2 Wochen“ wählen.</p><p><em>Erwartet:</em> Statt des Monats erscheint ein Datumsfeld „Erster Zeitraum ab“. Darunter steht z. B. „Freitag, … bis Donnerstag, …, dann immer 14 Tage weiter“. „Nächste Entwürfe“ zeigt Tage (z. B. 8.1., 22.1., …).</p><p><b>2.</b> Weiter unten „Wann ist die Zahlung fällig?“ ansehen.</p><p><em>Erwartet:</em> Zur Wahl stehen „An einem Wochentag“ (Donnerstag vorgewählt) und „Tage nach Rechnung“. Der Text darunter nennt das Fälligkeitsdatum für den ersten Zeitraum.</p><p><b>3.</b> Wieder „Monatlich“ wählen.</p><p><em>Erwartet:</em> Der Monat ist wieder wählbar, die Fälligkeit springt auf „Am 1. des Monats“.</p><p><b>4.</b> Betrieb › Zusatzbereiche, nach unten.</p><p><em>Erwartet:</em> Abschnitt „Zusatz-Apps“ mit Belege &amp; Ausgaben, Zeiten &amp; Projekte und Scanner. Ist „Belege &amp; Ausgaben“ (Testversion) installiert, steht dort „Öffnen“ und öffnet die App; die anderen zeigen „Nicht installiert“.</p>"
+  },
+  {
+   "id": "tf125",
+   "nr": "TF 125",
+   "title": "Vorhaben aus Projekten, Rechnungsart auf dem Handy, App „Zeiten & Projekte“",
+   "section": "Neu in Build 759",
+   "since": "759",
+   "html": "<p>Braucht Kontor (Testversion, Build 759); für Schritt 4 auch „Zeiten &amp; Projekte“ (Testversion 0.1.0). Nur mit Übungsdaten oder einem TEST-Kunden.</p><p><b>1.</b> Bereich „Zeiten &amp; Projekte“ einschalten und für einen TEST-Kunden ein Projekt anlegen (z. B. „TEST Badsanierung“). Dann eine neue Rechnung für diesen Kunden anlegen und bei „Art der Rechnung“ „Abschlagsrechnung“ wählen.</p><p><em>Erwartet:</em> Unter dem Feld „Vorhaben“ steht „Aus Ihren Projekten:“ mit dem Projektnamen als Schaltfläche. Ein Tipp darauf trägt den Namen ins Feld ein; er lässt sich danach noch ändern.</p><p><b>2.</b> Das Projekt abschließen und Schritt 1 wiederholen.</p><p><em>Erwartet:</em> Abgeschlossene Projekte werden nicht mehr vorgeschlagen.</p><p><b>3.</b> Auf dem Handy (hochkant) eine neue Rechnung öffnen und „Art der Rechnung“ ansehen.</p><p><em>Erwartet:</em> „Rechnung“ und „Abschlagsrechnung“ stehen nebeneinander und sind vollständig lesbar, „Schlussrechnung“ steht in der Zeile darunter. Auf dem Tablet stehen alle drei in einer Zeile.</p><p><b>4.</b> „Zeiten &amp; Projekte“ (Testversion) installieren und öffnen; danach in Kontor Betrieb › Zusatzbereiche › Zusatz-Apps.</p><p><em>Erwartet:</em> Die App startet ohne Fehlermeldung. In Kontor steht bei „Zeiten &amp; Projekte“ jetzt „Öffnen“ und öffnet die App.</p>"
   }
  ]
 }
