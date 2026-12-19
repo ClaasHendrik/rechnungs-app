@@ -80,9 +80,9 @@ import java.time.format.DateTimeFormatter
  * Outside a [DraftScope] (e.g. an editor inside the tablet two-pane layout without a scope) [retain] is a plain `remember`.
  */
 class DraftStore : ViewModel() {
-    internal val values = HashMap<String, Any?>()
+    val values = HashMap<String, Any?>()
     /** store key -> stable id, for values that may be written to disk. */
-    internal val named = HashMap<String, String>()
+    val named = HashMap<String, String>()
     /** Values read from a slot the user chose to continue; consumed by [retain] on first use. */
     internal var restored: Map<String, Any?> = emptyMap()
     internal var decided = false
@@ -95,7 +95,7 @@ class DraftStore : ViewModel() {
     internal var recordId: Long = 0L
 
     /** Snapshot of all named values as bytes (stable order), or null if a value can't be stored. */
-    internal fun snapshot(): ByteArray? {
+    fun snapshot(): ByteArray? {
         val map = java.util.TreeMap<String, Array<Any?>>()
         for ((key, id) in named) {
             if (Unfinished.isTransient(id)) continue
@@ -108,7 +108,7 @@ class DraftStore : ViewModel() {
     }
 
     /** Writes the slot if the input differs from what was loaded; clears it again if the user undid every change. */
-    internal fun persistIfChanged(context: Context) {
+    fun persistIfChanged(context: Context) {
         val t = type ?: return
         if (baseline == null && !fromSlot) return // editor not loaded yet
         val now = snapshot() ?: return
@@ -127,7 +127,7 @@ class DraftStore : ViewModel() {
     }.values.sorted()
 
     /** After saving/deleting: the slot goes, what is on screen now is the new "unchanged" state. */
-    internal fun discard(context: Context) {
+    fun discard(context: Context) {
         type?.let { Unfinished.clear(context, it, recordId) }
         lastWritten = null
         fromSlot = false
@@ -135,7 +135,7 @@ class DraftStore : ViewModel() {
         savedSinceOpen = true
     }
 
-    internal fun resetMemory() {
+    fun resetMemory() {
         values.clear(); named.clear(); restored = emptyMap()
         decided = false; fromSlot = false; baseline = null; lastWritten = null; savedSinceOpen = false
     }

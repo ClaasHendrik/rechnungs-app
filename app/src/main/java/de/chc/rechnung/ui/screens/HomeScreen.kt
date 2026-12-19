@@ -246,14 +246,16 @@ private fun Figure(label: String, value: String, note: String, modifier: Modifie
     // 757 (A14): the lead figure as the style's „player card“ (Anstoß gold); otherwise a normal card.
     val x = de.chc.rechnung.ui.theme.LocalLookExtras.current
     val legible = MaterialTheme.typography.bodyLarge.fontFamily == de.chc.rechnung.ui.theme.Hyperlegible
-    if (lead && x.kpiBrush != null && x.kpiContent != null && !legible) {
+    val kpiBrush = x.kpiBrush
+    val kpiContent = x.kpiContent
+    if (lead && kpiBrush != null && kpiContent != null && !legible) {
         val sh = de.chc.rechnung.ui.theme.LocalStyleSpec.current.cardShape ?: androidx.compose.material3.CardDefaults.shape
         androidx.compose.runtime.CompositionLocalProvider(
-            de.chc.rechnung.ui.theme.LocalLookExtras provides x.copy(labelColor = x.kpiLabel ?: x.kpiContent, labelPlaque = null)
+            de.chc.rechnung.ui.theme.LocalLookExtras provides x.copy(labelColor = x.kpiLabel ?: kpiContent, labelPlaque = null)
         ) {
-            Card(modifier.fillMaxHeight().background(x.kpiBrush, sh), shape = sh,
-                colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = x.kpiContent)) {
-                FigureContent(label, value, note, x.kpiContent)
+            Card(modifier.fillMaxHeight().background(kpiBrush, sh), shape = sh,
+                colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = kpiContent)) {
+                FigureContent(label, value, note, kpiContent)
             }
         }
         return

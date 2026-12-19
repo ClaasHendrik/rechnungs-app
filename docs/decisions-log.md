@@ -3002,3 +3002,19 @@ Release checks: no INTERNET, allowBackup off, both signed with the temporary tes
 - Schutzraum dark label plate stays darker (71767D, contrast 4.6:1) instead of the sheet's 8A9098.
 - Status: Scanner M1–M4 complete (S, `b3daf1c`); Belege app steps 1–5 done (Z); C15 „alle 2 Wochen“ + module entry
   points committed (Z, for 758). Queues: S → `:zeiten`; Z → 758 → „Vorhaben“.
+
+### 19.12.2026 – `:ui-kit` library module (M #43, Z)
+- New Android library `:ui-kit` (namespace `de.chc.rechnung.uikit`): `ui/theme/**` (styles, palettes, fonts in
+  `res/font`), `ui/components/**` incl. FormHelpers, and `ui/input/Keyboard.kt`. Kotlin packages unchanged
+  (`de.chc.rechnung.ui.theme` / `.ui.components`), so no caller changed.
+- Stay in `:app` (Kontor-only, they use Kontor's data): KleinunternehmerLimitCard, AttributeValuesEditor,
+  PhoneContactPicker, PostalCheck, AppScaffold.
+- The theme no longer casts to `RechnungApp`: new interface `UiChoiceSource` (`uiChoice(key, default)`), implemented by
+  the Application class of Kontor, Belege and Zeiten.
+- `:app`, `:belege`, `:zeiten` depend on `:ui-kit`; Belege's and Zeiten's Sync copy no longer includes theme,
+  components, Keyboard or fonts (their other shared files stay copied for now). No new third-party dependency.
+- Formerly `internal` helpers (DatePickerField, styleDecor, palettes, typographyFor, …) are public, as they are now
+  used across modules.
+- Checked: all apps and tests compile; sample-walk screenshots (10 styles × light/dark, 176 shots) pixel-identical
+  before/after; Belege/Zeiten/Scanner/Verbund unit tests green; release APKs carry the same fonts.
+- Suite speed: `maxParallelForks` up to 3 (test classes ran one JVM at a time); run the suite with `--max-workers=4`.

@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
-import de.chc.rechnung.R
+import de.chc.rechnung.uikit.R
 import kotlinx.coroutines.flow.flowOf
 
 /*
@@ -49,7 +49,7 @@ data class AppPalette(
     val moduleZeiten: Color = Color(0xFFB6A7F2)
 )
 
-internal val NordlichtLightPalette = AppPalette(
+val NordlichtLightPalette = AppPalette(
     accentFill = Color(0xFFE85A4A), onAccent = Color(0xFF101A33),
     success = Color(0xFF2B7449), warning = Color(0xFF8A5A12), danger = Color(0xFFC8102E),
     info = Color(0xFF1F5F94), subtle = Color(0xFF5D677C),
@@ -57,7 +57,7 @@ internal val NordlichtLightPalette = AppPalette(
     moduleNeutral = Color(0xFFA9B2C3)
 )
 
-internal val NordlichtDarkPalette = AppPalette(
+val NordlichtDarkPalette = AppPalette(
     accentFill = Color(0xFFF2826F), onAccent = Color(0xFF101A33),
     success = Color(0xFF86C79B), warning = Color(0xFFE6B566), danger = Color(0xFFFF5A6E),
     info = Color(0xFF6FB8F0), subtle = Color(0xFF8C96A8),
@@ -72,7 +72,7 @@ object AppColors {
     val current: AppPalette @Composable get() = LocalAppPalette.current
 }
 
-internal val NordlichtLightColors = lightColorScheme(
+val NordlichtLightColors = lightColorScheme(
     primary = Color(0xFFC2412F),            // accent: active state, links, focus
     onPrimary = Color.White,                // on the darker accent (5.5:1); the guide's "never white" is for accent-fill
     primaryContainer = Color(0xFFFBE3DE),   // muted coral tint (selection, FAB)
@@ -103,7 +103,7 @@ internal val NordlichtLightColors = lightColorScheme(
     onErrorContainer = Color(0xFF5A0A16)
 )
 
-internal val NordlichtDarkColors = darkColorScheme(
+val NordlichtDarkColors = darkColorScheme(
     primary = Color(0xFFF2826F),
     onPrimary = Color(0xFF101A33),
     primaryContainer = Color(0xFF4A2E3A),
@@ -193,7 +193,7 @@ private fun TextStyle.withFamily(family: FontFamily, legible: Boolean): TextStyl
     // so the text still follows the Android text-size setting.
     else copy(fontFamily = family, letterSpacing = 0.02.em, lineHeight = if (fontSize.isSp) (fontSize.value * 1.5f).let { androidx.compose.ui.unit.TextUnit(it, androidx.compose.ui.unit.TextUnitType.Sp) } else lineHeight)
 
-internal fun typographyFor(legible: Boolean, headingFont: FontFamily? = null, bodyFont: FontFamily? = null): Typography {
+fun typographyFor(legible: Boolean, headingFont: FontFamily? = null, bodyFont: FontFamily? = null): Typography {
     val base = Typography()
     // 747: a style's body font (full look); „Besonders gut lesbar“ always wins.
     val f = if (legible) Hyperlegible else bodyFont ?: DmSans
@@ -211,10 +211,10 @@ internal fun typographyFor(legible: Boolean, headingFont: FontFamily? = null, bo
 @Composable
 fun RechnungTheme(content: @Composable () -> Unit) {
     val systemDark = isSystemInDarkTheme() // Claas: follow the device setting (default of DarkChoice)
-    val app = LocalContext.current.applicationContext as? de.chc.rechnung.RechnungApp
-    val fontFlow = remember(app) { app?.settingsRepository?.uiChoice(FontChoice.KEY, FontChoice.STANDARD) ?: flowOf(FontChoice.STANDARD) }
-    val styleFlow = remember(app) { app?.settingsRepository?.uiChoice(StyleChoice.KEY, StyleChoice.DEFAULT) ?: flowOf(StyleChoice.DEFAULT) }
-    val darkFlow = remember(app) { app?.settingsRepository?.uiChoice(DarkChoice.KEY, DarkChoice.SYSTEM) ?: flowOf(DarkChoice.SYSTEM) }
+    val app = LocalContext.current.applicationContext as? UiChoiceSource
+    val fontFlow = remember(app) { app?.uiChoice(FontChoice.KEY, FontChoice.STANDARD) ?: flowOf(FontChoice.STANDARD) }
+    val styleFlow = remember(app) { app?.uiChoice(StyleChoice.KEY, StyleChoice.DEFAULT) ?: flowOf(StyleChoice.DEFAULT) }
+    val darkFlow = remember(app) { app?.uiChoice(DarkChoice.KEY, DarkChoice.SYSTEM) ?: flowOf(DarkChoice.SYSTEM) }
     val font by fontFlow.collectAsState(initial = FontChoice.STANDARD)
     val styleId by styleFlow.collectAsState(initial = StyleChoice.DEFAULT)
     val darkMode by darkFlow.collectAsState(initial = DarkChoice.SYSTEM)

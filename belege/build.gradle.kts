@@ -29,10 +29,7 @@ val syncKontorShared by tasks.registering(Sync::class) {
         into("java")
         include(
             "de/chc/rechnung/belege/**",
-            "de/chc/rechnung/ui/components/**",
-            "de/chc/rechnung/ui/theme/**",
             "de/chc/rechnung/ui/AppAccess.kt",
-            "de/chc/rechnung/ui/input/Keyboard.kt",
             "de/chc/rechnung/data/Enums.kt",
             "de/chc/rechnung/data/ChangeStampsCore.kt",
             "de/chc/rechnung/data/GobdGuards.kt",
@@ -44,14 +41,8 @@ val syncKontorShared by tasks.registering(Sync::class) {
         // Replaced in this app (src/main/java/de/chc/rechnung/…) or not needed by Belege (Kontor-only cards).
         exclude(
             "de/chc/rechnung/belege/BelegeHost.kt",
-            "de/chc/rechnung/ui/components/KleinunternehmerLimitCard.kt",
-            "de/chc/rechnung/ui/components/AttributeValuesEditor.kt",
-            "de/chc/rechnung/ui/components/PhoneContactPicker.kt",
-            "de/chc/rechnung/ui/components/PostalCheck.kt",
-            "de/chc/rechnung/ui/components/AppScaffold.kt",
         )
     }
-    from(kontorMain.resolve("res/font")) { into("res/font") }
 }
 
 android {
@@ -99,6 +90,8 @@ tasks.matching { it.name.startsWith("ksp") }.configureEach { dependsOn(syncKonto
 ksp { arg("room.generateKotlin", "false") }
 
 dependencies {
+    // 761 (M #43): the shared look comes from :ui-kit instead of copies of app/src/main.
+    implementation(project(":ui-kit"))
     implementation(project(":verbund"))
     val composeBom = platform("androidx.compose:compose-bom:2024.09.02")
     implementation(composeBom)

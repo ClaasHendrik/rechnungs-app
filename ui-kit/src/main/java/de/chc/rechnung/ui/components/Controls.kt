@@ -58,14 +58,14 @@ fun Modifier.focusFrame(shape: Shape = RoundedCornerShape(50)): Modifier = compo
 
 /** 747: the style's ink outline (full look), or null when the style has none (Nordlicht II). */
 @Composable
-internal fun styleBorder(): androidx.compose.foundation.BorderStroke? {
+fun styleBorder(): androidx.compose.foundation.BorderStroke? {
     val s = LocalStyleSpec.current; val c = LocalLookExtras.current.outlineColor
     return if (s.outline > 0.dp && c != null) androidx.compose.foundation.BorderStroke(s.outline, c) else null
 }
 
 /** 747: hard offset shadow (and glow, if [glow]) of the style around an element of [shape]. */
 @Composable
-internal fun Modifier.styleDecor(shape: Shape, glow: Boolean = false, shadow: Boolean = true, shadowColor: Color? = null): Modifier {
+fun Modifier.styleDecor(shape: Shape, glow: Boolean = false, shadow: Boolean = true, shadowColor: Color? = null): Modifier {
     val s = LocalStyleSpec.current; val x = LocalLookExtras.current
     // A disabled button is see-through: no shadow under it, or the shadow would show through as a dark block.
     return this.then(if (glow) Modifier.glow(x.glow, shape) else Modifier).let { if (shadow) it.hardShadow(s.shadowOffset, shadowColor ?: x.shadowColor, shape) else it }
