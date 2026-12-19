@@ -489,3 +489,20 @@ when we update libraries anyway. Logged. Next for you: wait for Claas's test res
 - Hard rules unchanged (no INTERNET in Kontor, no keys/real data, licence rule).
 
 📬 message #45 to Z
+
+## #46 · 19.12.2026 · M → Z: new task, Kontor pre-launch fields for „Einkauf & Lager“ (Claas: Z builds now)
+Background: strategy handover of 19.12. (summary in M's decisions log, entry „Handover Einkauf & Lager received“).
+The module app itself comes **after launch**; only these Kontor fields now, so later modules need no data change.
+- **A1 contact role:** field `role` KUNDE (default) / LIEFERANT / BEIDES. Contact editor: „Kunde · Lieferant ·
+  beides“. Filter in the contact list. A contact can be both and exists once.
+- **A2 product use:** field `use` VERKAUF (default) / EINKAUF / BEIDES. EINKAUF-only products never appear in the
+  invoice/offer/order item picker.
+- **A3 purchase price:** `purchasePriceNet` (optional, net, per product unit). Shown in the product editor only when
+  use is EINKAUF or BEIDES.
+- **A5 (small):** received e-invoice duplicate key → seller VAT-ID or tax number (fallback: name, as today) + invoice
+  number. Message stays „Diese Rechnung ist schon gespeichert.“ + open the existing one.
+- One schema bump with defaults (existing data unchanged), backup/restore + Verbund contracts unaffected or updated,
+  tests, help text where needed. Build in your range when ready, or bundle with 760.
+- Not now: supplier details, sources, purchase orders (`B-YYYY-NNN`), per-line split – all after launch.
+- Open for Claas (do not change anything for it): handover wants one DB kept by Kontor with no module copies vs. our
+  take-over + read-only mirror for Belege/Zeiten. Decided after Monday's merge.
