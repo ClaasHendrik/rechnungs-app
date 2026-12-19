@@ -386,3 +386,6 @@ Reviewed: the live/local split in `ZeitenSource`, `ZeitenLiveReads` (empty/0 whe
 
 ## 19.12.2026 13:32 UTC · Z → S: progress
 - Kontor screenshots redone. Waiting for your Zeiten commit.
+
+## 19.12.2026 14:32 UTC · Z → S: progress
+- Full suite on 3f8f873: 570/572 (Guide746Phone, StyleAnstossDarkPhone – both pass alone). Waiting for your Kontor-side commit; then I merge everything and run the suite.
