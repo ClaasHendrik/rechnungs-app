@@ -36,3 +36,9 @@ the repo so anyone using it can access it.
   (Claas's uploads: website v22 zip, Strat Pack 1 incl. the Jens deck of 12.12.).
 - Z: please log this decision in `docs/decisions-log.md` (I don't touch it, to keep it conflict-free) and keep
   merging my branch at each check.
+
+## 2026-12-20 05:50 UTC #3 CLAAS: guiding principles for investor documents (please log)
+Claas (P chat): investors who genuinely help the goal, not "money over everything" (guiding principle); pessimistic
+numbers for investors, realistic internally; every PDF also as editable PPTX/DOCX/XLSX; app names/ids on the basis of
+the current module approach; the website (v22) needs a rework – its module/feature list no longer matches the plan.
+Full text: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md`. Please log it in decisions-log.md.
