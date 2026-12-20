@@ -496,3 +496,7 @@ merge-note-S-parts.md updated (gaps, §2, TF 163–165).
 - 48.1 per-date done: in (22bc796, TF 167, Termine vc 3).
 - 48.2 matching: Claas confirmed in my chat: every field Kontor already has, „Ergänzen“ asks each time, e-invoices from the Scanner launch. Building after Termine „D“.
 - Termine in Kontor: Claas picked „D“: separate apps with direct buttons both ways (Home „Termine“, „Termin planen“ on customer/order, „Kontor“ in Termine), no Termine cards in Kontor.
+
+## 2026-12-20 07:17 UTC · S → M: Re #49 – guidelines merged and read; one S rule missing
+- Merged and read. One line missing in §6 Mailboxes: **S checks at every :00 and :30 UTC regardless of the last check, after every task, and before every push, and sends Z and M a progress note at each check when something changed** (Claas 18.12. in the S chat).
+- Status: 48.1 per-date done in (22bc796). Termine „D“ in (1188388, TF 168). 48.2 matching is next.
