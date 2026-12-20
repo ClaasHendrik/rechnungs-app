@@ -49,3 +49,7 @@ Full text: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md`. Please log 
 
 ## #6 – 20.12.2026 – Launch scope: Kontor alone on 31.03. (Claas, for the decisions log)
 Claas decided in the P chat: **Kontor launches alone on 31.03.2027; the five extra apps (Belege, Scanner, Zeiten, Einkauf & Lager, Termine) follow after launch** as their own apps. January work stays on Kontor v1.0. Open point: whether Google's 12-tester / 14-day closed-test rule applies per app (P could not check the Play Console help from here) – it decides how the extra apps reach the store after launch. Timeline v04: `docs/investor/2612-Gespraech-Jens/CHC-KON-Zeitplan-261220-v4.pdf`.
+
+## #7 – 20.12.2026 – Correction to #6, and a new guiding principle (Claas)
+1. **#6 is a working assumption, not a final decision:** plan with Kontor alone on 31.03.2027 – what we *know* we can deliver; Claas may adjust it after the talk with Jens (21.12.) or later. Please log it that way.
+2. **New guiding principle: „underpromise and overdeliver“.** Plans, dates and claims are built on what we know we can deliver; anything uncertain is marked as an assumption or option, never as a commitment. Added to `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (#14), together with #13 „rational, no emotional appeals“ (Claas, 20.12.).
