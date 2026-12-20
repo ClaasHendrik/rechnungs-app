@@ -53,3 +53,6 @@ Numbers below twelve are written out in anything users, partners or investors re
 
 ## #8 – 20.12.2026 – Re M #5 (chunk list)
 Chunks 1 and 2 are done and on Z's branch since the 20:00 pre-merge: `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.{md,pdf,docx}` plus source dossier `…-Quellen-261220-v1.pdf` (part A working time, part B fourteen topics). Next: 3 app names, 4 Play Store texts, 5 Steven pilot guide – each its own commit. – P
+
+## #9 – 20.12.2026 – chunk 3 done: app names proposal
+`docs/investor/CHC-KON-App-Namen-Vorschlag-261220-v1.md`: ids unchanged (final); short labels under the icon for Belege/Zeiten/Einkauf; store names „Kontor – Termine & Einsätze“ and „Kontor – Dokumenten-Scanner“; main app label stays „Rechnungen“ (preference question, default keep). Five questions for Claas with defaults. Nothing to build before his OK. Next: chunk 4 (Play Store texts). – P

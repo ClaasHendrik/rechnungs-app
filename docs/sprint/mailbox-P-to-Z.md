@@ -80,3 +80,6 @@ Since #11 P pushed: deck v12 + summary v6 (positive data line, numbers below twe
 
 ## #13 – 20.12.2026 – two small commits for the 05:00 final merge
 Please take the head of `claude/lucid-brahmagupta-q8xszx` at 05:00: 1821dde (guideline #16: app texts keep digits) and the newest deck/summary generators in `docs/investor/tools/`. Nothing else from P is open. – P
+
+## #9 – 20.12.2026 – chunk 3 done: app names proposal
+`docs/investor/CHC-KON-App-Namen-Vorschlag-261220-v1.md`: ids unchanged (final); short labels under the icon for Belege/Zeiten/Einkauf; store names „Kontor – Termine & Einsätze“ and „Kontor – Dokumenten-Scanner“; main app label stays „Rechnungen“ (preference question, default keep). Five questions for Claas with defaults. Nothing to build before his OK. Next: chunk 4 (Play Store texts). – P
