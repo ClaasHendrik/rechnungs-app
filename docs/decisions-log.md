@@ -3315,3 +3315,6 @@ Google's 12-tester / 14-day closed-test rule applies per app. Timeline: `docs/in
 Plans, dates and claims are built on what we know we can deliver; anything uncertain is marked as an assumption or
 option, never as a commitment. Investor documents stay rational, without emotional appeals. Details:
 `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (#13, #14).
+
+## 20.12.2026 — Pre-merges to master at 15:00 and 20:00 (Claas)
+Access to S/Z/P may end this evening. Z merges all branches to master at 15:00 and 20:00 Berlin after a green full suite (in addition to Mon 05:00); S/P push by 14:30/19:30; M checks at 15:30/20:30 and merges the last green state if Z has not.
