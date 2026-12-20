@@ -3300,3 +3300,7 @@ From Claas's review of the Jens deck: 8 € per month for end users, 10 % discou
 It may change if Play Billing needs a narrowly limited connection (Claas tests this on the internal track). Business
 data is never sent automatically; anonymised data only for support, after the user confirms. External documents carry
 this as a footnote. Until Claas decides D-8, Kontor builds still ship without INTERNET.
+
+## 20.12.2026 — Final app ids (Claas, Z chat)
+Keep `de.chc.<name>` for the extra apps: `de.chc.belege`, `de.chc.scanner`, `de.chc.zeiten`, `de.chc.einkauf`,
+`de.chc.termine`. Kontor stays `de.chc.rechnung`. Testers' installs keep working; no reinstall needed.
