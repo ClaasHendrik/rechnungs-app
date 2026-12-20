@@ -17,6 +17,14 @@ numbers outside / realistic inside, every PDF plus an editable file) and the fac
 
 Combining is open (e.g. D4 + D5, or D5 + D7) – decided once content and target groups are clear.
 
+## Monday 21.12., ~11:00 – talk with Jens (proposal, awaiting Claas's go)
+German, „Du“ as in the 12.12. deck. Goal: Jens as partner and multiplier (understand, carry on, find new angles).
+- **M1 talk deck** (~10 slides, PDF + PPTX): since 12.12. · suite and module approach · your data stays with you ·
+  benefit for tax firms · white-label options (no prices, only the questions pricing depends on) · **testers: tax
+  advisors (output) and Handwerk clients (use); Play closed test 12+ for 14 days** · where we want his help · timeline.
+- **M2 one-page memo** (PDF + DOCX) to take away and pass on.
+- **M3 timeline v03** (PDF + PPTX).
+
 ## Order of work
 1. **F model + D5 assumptions** first: everything with numbers hangs off it. Scenarios as **low / central / high**, each with a rough likelihood (Claas's
    standard, M #1). Investor documents lead with **low** (pessimistic); internal planning uses **central** (realistic).
