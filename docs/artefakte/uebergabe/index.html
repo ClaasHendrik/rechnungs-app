@@ -30,7 +30,7 @@ li{margin:3px 0}html{scroll-padding-top:60px}
 <header><div>
 <h1>Kontor hand-over: master merge and app status</h1>
 <p>Monday's merge to master is a fast-forward and has been approved. The 20:00 pre-merge is on master (5cba3ec, full suite 624 green). The last one runs at 05:00 Monday (Berlin).</p>
-<p>From Thursday M takes over Claas's test results. This page mirrors the repository's merge note as of 20.12.2026 18:38 UTC. Source: <a href="https://github.com/ClaasHendrik/rechnungs-app/blob/claude/zeiten-projekte/docs/sprint/merge-note-261221.md">docs/sprint/merge-note-261221.md</a>.</p>
+<p>From Thursday M takes over Claas's test results. This page mirrors the repository's merge note as of 20.12.2026 19:23 UTC. Source: <a href="https://github.com/ClaasHendrik/rechnungs-app/blob/claude/zeiten-projekte/docs/sprint/merge-note-261221.md">docs/sprint/merge-note-261221.md</a>.</p>
 <div class="facts"><div><b>0.9.51 (767)</b>Kontor, latest build</div><div><b>624 green</b>full suite, pre-merge 20:00</div><div><b>Schema 43</b>Room database</div><div><b>6 apps</b>all unsigned, Claas signs</div></div>
 <p style="margin-top:18px">Test cases with screenshots: <a href="https://claude.ai/artifact/NSgnay4h4u14ftQzejM8wA">Kontor Testprotokoll (artifact)</a></p>
 </div></header>
@@ -42,7 +42,7 @@ This note is meant to let M continue without asking anyone. <strong>S's detailed
 Termine, S's Kontor pieces – same six points): <a href="https://github.com/ClaasHendrik/rechnungs-app/blob/claude/zeiten-projekte/docs/sprint/merge-note-S-parts.md"><code>merge-note-S-parts.md</code></a>. Background: README „Neu in …“, <code>docs/decisions-log.md</code>.</p>
 <h2>0. The merge</h2>
 <ul>
-<li><strong>Pre-merge 20:00 (20.12.):</strong> master = <code>claude/zeiten-projekte</code> at ee688f2 (+ this note). Full suite on 28d7b2c: 624 green (three screenshot load timeouts passed alone); after it only P's docs (ee688f2). No app code changed since 773ce89. Open for M after Monday: the numbers-below-twelve sweep of app texts (mailbox-to-M, 20.12. 17:35).</li>
+<li><strong>Pre-merge 20:00 (20.12.):</strong> master = <code>claude/zeiten-projekte</code> at ee688f2 (+ this note). Full suite on 28d7b2c: 624 green (three screenshot load timeouts passed alone); after it only P's docs (ee688f2). No app code changed since 773ce89. The numbers-below-twelve rule does not apply to app texts (Claas via S, 20.12.; guideline #16): no app-text sweep needed.</li>
 <li><strong>Pre-merge 15:00 (20.12.):</strong> master = <code>claude/zeiten-projekte</code> at 3934fbf (+ this note). Full suite on 773ce89: 624 green (two load timeouts passed alone); only P's website v24 and docs came after it. Contains 767 plus S's IBAN grouping (Scanner vc 10, Einkauf vc 7), customer search by further address and the duplicate hint – those are not in the 767 APKs. Note: <code>docs/investor/CHC-KON-Website-coors-software-261220-v24.zip</code> is 5.6 MB (Claas's source material).</li>
 <li><code>claude/zeiten-projekte</code> (Z) contains every commit of <code>claude/eager-ride-0wcwep</code> (M) and of
   <code>claude/eloquent-sagan-kr435w</code> (S) up to the time of this note.</li>
@@ -145,54 +145,88 @@ other.</p>
   user switches the setting on. Reminders are inexact (no exact-alarm permission). Live reload. Cherry icon.
 - Known gaps: final app id. More: S's parts §1.</p>
 <h2>2. Open / parked work – exact next step</h2>
+<p>Re-checked by Z on 20.12. evening (M #63 chunk 5). Order: what M can do alone first, then what waits for someone.</p>
 <div class=tw><table>
 <thead>
 <tr>
 <th>Item</th>
 <th>Where</th>
 <th>Next step</th>
+<th>Waits for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Claas's test week 21.–24.12.</td>
+<td><code>docs/sprint/CHC-KON-Testwoche-261221-v1.md</code>; test site „Testwoche“ page</td>
+<td>Each evening: take Claas's admin CSV, sort findings into fix / next build / known gap, answer him next morning.</td>
+<td>– (M)</td>
+</tr>
+<tr>
+<td>Test site v33 uploaded?</td>
+<td><code>tools/testprotokoll/hochgeladen.json</code> (assumes v33 is up)</td>
+<td>Ask Claas once; if not uploaded, resend <code>out/…-v33.zip</code> (it contains everything since v29).</td>
+<td>Claas</td>
+</tr>
+<tr>
+<td>TFs without screenshots</td>
+<td>TF 142–145 (splash screen, not capturable in Robolectric), TF 147/149 (hand-back card, needs old local data), TF 152/155 (jump between two apps)</td>
+<td>Leave as text unless a tester is confused; a hand-back shot needs a test that seeds an old local DB first (<code>zeiten/…/ZeitenHandbackTest.kt</code> has the seeding).</td>
+<td>– (optional)</td>
+</tr>
+<tr>
 <td>Remove old take-over/mirror code</td>
 <td><code>belege/</code> + <code>app/.../verbund/BelegeMoved*</code>, <code>BelegeMirror*</code>, <code>ZeitenMoved*</code>, <code>ZeitenMirror*</code></td>
-<td>Only after Claas confirms every test phone has handed back. Then delete, and drop the take-over branch in each provider.</td>
+<td>Delete, and drop the take-over branch in each provider; run both module suites and the full suite.</td>
+<td>Claas: every test phone has handed back</td>
+</tr>
+<tr>
+<td>Final-invoice e-invoice check (memo B3)</td>
+<td><code>app/.../einvoice/ZugferdXml.kt</code> (BT-113 + note listing each partial invoice)</td>
+<td>Send one sample final-invoice XML to Jens; change nothing before his answer.</td>
+<td>Jens (tax advisor)</td>
+</tr>
+<tr>
+<td>Zeiten v1.1</td>
+<td><code>zeiten/</code>, <code>app/.../zeiten/</code>; input: legal memo <code>docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.md</code> §A4</td>
+<td>Claas picks from the A4 list (time without project, employee list, 5-day reminder, &gt; 8 h marker, monthly proof per person, edit log). None is needed for the 31.03.2027 launch.</td>
+<td>Claas: scope</td>
 </tr>
 <tr>
 <td>Play Billing</td>
 <td><code>domain/Entitlement.kt</code> (<code>source</code> = debug prefs)</td>
-<td>Needs the INTERNET/manifest decision D-8 first. Then plug a billing source into <code>Entitlement.source</code>.</td>
+<td>Plug a billing source into <code>Entitlement.source</code>.</td>
+<td>Decision D-8 (INTERNET/manifest)</td>
 </tr>
 <tr>
-<td>C4.3 supplier-invoice matching</td>
-<td>app/.../einkauf/OrderMatching.kt, KontorEinkaufHandlers.received(), einkauf InvoiceScreens</td>
-<td>Done 20.12.: suggestion travels in ReceivedInvoice.suggestion (optional, old JSON reads null); user taps „Übernehmen“ + „Speichern“. Tests: OrderMatchingTest (8), contract round-trip, EinkaufInvoicesTest.orderSuggestionIsOnlyTakenOverOnSave. TF 166.</td>
+<td>Closed test before production</td>
+<td>Play Console</td>
+<td>12 testers for 14 days in a row (decisions log ~line 2500). Open question from P: does it apply per app? Ask Claas/Play support before planning six closed tests.</td>
+<td>Claas</td>
 </tr>
 <tr>
-<td>Final app ids</td>
-<td>all apps</td>
-<td><strong>Decided 20.12. (Claas): keep <code>de.chc.&lt;name&gt;</code></strong> (belege, scanner, zeiten, einkauf, termine; Kontor stays <code>de.chc.rechnung</code>). Nothing to change.</td>
-</tr>
-<tr>
-<td>Brennholz conversion rule</td>
-<td>Brennholz package glossary</td>
-<td>Waits for Steven (after Christmas).</td>
-</tr>
-<tr>
-<td>Zeiten v1.1</td>
-<td><code>zeiten/</code></td>
-<td>Waits for Claas's scope.</td>
-</tr>
-<tr>
-<td>S's parked items (Termine remainder, navigation, F4 …)</td>
-<td>see S's parts §2</td>
-<td>each with its next step and file</td>
+<td>Brennholz quantity units</td>
+<td><code>app/.../pakete/PaketKatalog.kt</code> (units list, TB-09, glossary „Ster / Raummeter“, check point P1-9)</td>
+<td>Put Steven's conversion rule into the glossary text; clear <code>needsCheck = "P1-9"</code> once Mess- und Eichrecht is confirmed.</td>
+<td>Steven (after Christmas)</td>
 </tr>
 <tr>
 <td>Lager stocktake list (F4)</td>
 <td><code>einkauf/.../ui/LagerScreens.kt</code>, <code>KontorLagerContract</code></td>
-<td>Waits for the F4 experts (decisions log 19.12.). Stock is an append-only movement list, so a stocktake = one Korrektur per article.</td>
+<td>Stock is an append-only movement list, so a stocktake = one Korrektur per article.</td>
+<td>F4 experts (decisions log 19.12.)</td>
+</tr>
+<tr>
+<td>S's parked items (Termine remainder, navigation, F4 …)</td>
+<td><code>docs/sprint/merge-note-S-parts.md</code> §2</td>
+<td>each with its next step and file there</td>
+<td>see there</td>
+</tr>
+<tr>
+<td>Done 20.12. (for reference)</td>
+<td>C4.3 matching (<code>einkauf/OrderMatching.kt</code>, TF 166); final app ids <code>de.chc.&lt;name&gt;</code> (Claas)</td>
+<td>Nothing to do.</td>
+<td>–</td>
 </tr>
 </tbody>
 </table></div>

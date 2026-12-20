@@ -911,3 +911,11 @@ Claas clarified (via S, 20.12.; guideline #16, P's 1821dde): **app texts keep di
 - Also still without images: TF 147/149 (hand-back card, needs old local data), TF 152/155 (jump between two apps). Not worth a fake; the text is precise.
 - Claas got **test site v33** as one package with everything since v29 (v30/v31 are superseded). `hochgeladen.json` assumes v33 is uploaded.
 - Artifact and repo copy (`docs/artefakte/`) updated.
+
+## 2026-12-20 19:30 UTC · Z → M: #63 all five chunks done
+1. Test-week kit: `docs/sprint/CHC-KON-Testwoche-261221-v1.md` + info page on the test site (91ca982).
+2. Screenshots: done as far as possible (cf3aae2, 44ea57a); what stays without images and why is in merge note §2.
+3. Flaky tests: `tools/known-flaky.txt` (14 Kontor classes + Zeiten AllOrNothingTest); `tools/full-suite.sh` marks a rerun pass as „known flaky“ or „NEW“ (9e482b2). Not made deterministic: the causes are Robolectric under CPU load and never reproduce alone.
+4. `docs/dev-environment-setup.md`: new section „Building and handing over a full set (all six apps)“ – versions, tests, release builds, aapt checks, hand-over names, signing tool, test site (0302efd). Signer README fixed (it still said Kontor only).
+5. Merge note §2 re-checked: every item with file, next step and who it waits for (316657f).
+Artifacts: hand-over page and repo copy (`docs/artefakte/`) updated. Everything goes to master with the Monday merge (05:00 Berlin).
