@@ -121,6 +121,18 @@ class TermineAppTest {
         assertEquals(1L, t.customerId); assertEquals(7L, t.orderId); assertEquals("CUSTOMER", t.addressMode)
     }
 
+    @Test fun aSavedDeliveryAddressOfTheCustomerCanBeThePlace() {
+        start()
+        rule.onNodeWithText("Neuer Termin", useUnmergedTree = true).performClick(); rule.waitForIdle()
+        field("Titel").performTextInput("TEST Holz ins Lager")
+        field("Kunde suchen").performScrollTo().performTextInput("Holzbau")
+        click("TEST Kunde Holzbau · TEST-Weg 1, 00000 TEST-Dorf")
+        click("Lager Nord: TEST-Lagerweg 9, 00002 TEST-Stadt")
+        click("Speichern")
+        val t = fake.termine.last()
+        assertEquals("OTHER", t.addressMode); assertEquals("TEST-Lagerweg", t.street); assertEquals("9", t.houseNumber); assertEquals("TEST-Stadt", t.city)
+    }
+
     @Test fun doneWithOrderAsksBothQuestions() {
         start()
         rule.onNodeWithText("TEST Brennholz liefern").performClick(); rule.waitForIdle()
@@ -168,6 +180,7 @@ class TermineAppTest {
         var toKontor = 0
         rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today, onKontor = { toKontor++ }) } }
         rule.waitForIdle()
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Kontor öffnen")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Kontor öffnen").performClick(); rule.waitForIdle()
         assertEquals(1, toKontor)
     }
@@ -175,6 +188,8 @@ class TermineAppTest {
     @Test fun noKontorButtonWhileKontorIsMissing() {
         app.kontor = { KontorState.MISSING }
         start()
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Einstellungen")).fetchSemanticsNodes().isNotEmpty() }
+        Thread.sleep(200); rule.waitForIdle()
         rule.onNodeWithContentDescription("Kontor öffnen").assertDoesNotExist()
     }
 

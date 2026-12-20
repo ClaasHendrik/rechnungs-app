@@ -31,8 +31,12 @@ object KontorTermineHandlers {
             when (method) {
                 C.LIST -> C.range(arg)?.let { r -> list(app, LocalDate.parse(r.from), LocalDate.parse(r.to)) }
                 C.GET -> arg?.toLongOrNull()?.let { id -> app.database.appointmentDao().getById(id)?.let { C.terminJson(display(app, listOf(it)).single()) } }
-                C.CUSTOMERS -> C.kundenJson(app.database.customerDao().getAll().filter { it.contactRole.isCustomer && !it.isDraft }
-                    .sortedBy { it.name.lowercase() }.map { C.Kunde(it.id, it.customerNumber.orEmpty(), it.name, address(it)) })
+                C.CUSTOMERS -> {
+                    val places = app.database.customerAddressDao().allAddresses().filter { it.isDelivery && it.street.isNotBlank() }
+                        .groupBy({ it.customerId }) { C.Place(it.label, it.street, it.houseNumber, it.postalCode, it.city) }
+                    C.kundenJson(app.database.customerDao().getAll().filter { it.contactRole.isCustomer && !it.isDraft }
+                        .sortedBy { it.name.lowercase() }.map { C.Kunde(it.id, it.customerNumber.orEmpty(), it.name, address(it), places[it.id].orEmpty()) })
+                }
                 C.LINKS -> arg?.toLongOrNull()?.let { C.linksJson(links(app, it)) }
                 C.WORKERS -> C.workersJson(app.database.appointmentDao().knownWorkers())
                 C.SAVE -> save(app, C.termin(arg) ?: return@runBlocking C.bundle(C.errorJson(C.UNCLEAR)))

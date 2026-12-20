@@ -76,7 +76,11 @@ object KontorTermineContract {
     data class Skip(val id: Long, val date: String, val skipped: Boolean = true)
     data class Week(val termine: List<Termin>, val skips: List<Skip>)
     data class Done(val id: Long, val done: Boolean = true, val date: String, val orderDelivered: Boolean = false, val takeDateForInvoice: Boolean = false)
-    data class Kunde(val id: Long, val number: String = "", val name: String, val address: String = "")
+    data class Kunde(val id: Long, val number: String = "", val name: String, val address: String = "",
+                     /** Schema 43: the customer's further delivery addresses (an older Kontor sends none). */
+                     val places: List<Place> = emptyList())
+    /** A delivery address of a customer, offered as the appointment's place. */
+    data class Place(val label: String = "", val street: String = "", val houseNumber: String = "", val postalCode: String = "", val city: String = "")
     /** An order, offer or project to link: [label] like „AU-2026-012 vom 03.12.2026“, [address] the place it gives. */
     data class Link(val id: Long, val label: String, val address: String = "")
     data class Links(val orders: List<Link> = emptyList(), val offers: List<Link> = emptyList(), val projects: List<Link> = emptyList())
@@ -127,8 +131,12 @@ object KontorTermineContract {
         .put("takeDateForInvoice", d.takeDateForInvoice).toString()
     fun done(json: String?) = one(json) { Done(it.getLong("id"), it.optBoolean("done", true), it.getString("date"), it.optBoolean("orderDelivered"), it.optBoolean("takeDateForInvoice")) }
     private fun kundeObj(k: Kunde) = JSONObject().put("id", k.id).put("number", k.number).put("name", k.name).put("address", k.address)
+        .apply { if (k.places.isNotEmpty()) put("places", org.json.JSONArray(k.places.map { p -> JSONObject().put("label", p.label)
+            .put("street", p.street).put("houseNumber", p.houseNumber).put("postalCode", p.postalCode).put("city", p.city) })) }
     fun kundenJson(k: List<Kunde>) = array(k, ::kundeObj).toString()
-    fun kunden(json: String?) = list(json) { Kunde(it.getLong("id"), it.str("number"), it.str("name"), it.str("address")) }
+    fun kunden(json: String?) = list(json) { o -> Kunde(o.getLong("id"), o.str("number"), o.str("name"), o.str("address"),
+        o.optJSONArray("places")?.let { a -> (0 until a.length()).map { i -> a.getJSONObject(i).let { p ->
+            Place(p.str("label"), p.str("street"), p.str("houseNumber"), p.str("postalCode"), p.str("city")) } } }.orEmpty()) }
     private fun linkObj(l: Link) = JSONObject().put("id", l.id).put("label", l.label).put("address", l.address)
     private fun linkOf(o: JSONObject) = Link(o.getLong("id"), o.str("label"), o.str("address"))
     fun linksJson(l: Links) = JSONObject().put("orders", array(l.orders, ::linkObj)).put("offers", array(l.offers, ::linkObj))

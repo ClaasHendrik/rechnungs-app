@@ -114,7 +114,8 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
     val home: @Composable () -> Unit = {
         Scaffold(topBar = { TopAppBar(title = { Text("Termine") }, actions = {
             // A clear way back to Kontor, as text (Claas 20.12.2026) – not shown while Kontor is missing (the card says so).
-            if (kontor != KontorState.MISSING) TextButton(onClick = onKontor,
+            // Only once known – no brief flash of the button when Kontor turns out to be missing.
+            if (kontor != null && kontor != KontorState.MISSING) TextButton(onClick = onKontor,
                 modifier = Modifier.semantics { contentDescription = "Kontor öffnen" }) { Text("Kontor") }
             IconButton(onClick = { open("settings") }) { Icon(Icons.Filled.Settings, "Einstellungen") }
         }) }) { pad ->
