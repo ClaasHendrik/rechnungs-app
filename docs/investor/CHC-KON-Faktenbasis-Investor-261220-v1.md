@@ -17,7 +17,7 @@ never named, TEST data only in screenshots.
 | A7 | Code size (Kotlin, 20.12.) | ≈ 46,800 lines app code + ≈ 17,700 lines test code | `find … -name '*.kt' \| wc -l`, P 20.12. |
 | A8 | Commits / project start | 862 commits since 03.11.2026 | git log |
 | A9 | Database | one local SQLite/Room DB in Kontor, schema 41; extra apps go through a signature-protected local interface | merge-note §1, AppDatabase |
-| A10 | Data / network | all data on the device; Kontor has **no INTERNET permission** (aapt check each build) | merge-note §1, Z handovers |
+| A10 | Data / network | all data on the device; Kontor has **no INTERNET permission** (aapt check each build) | merge-note §1, Z handovers – **Claas 20.12.: treat as a „soft“ promise**: Play Billing may later need a narrowly limited connection (to be tested); business data is never sent automatically; anonymised data only for support and only after the user confirms |
 | A11 | Industry packages | 8 basic packages (P1 Brennholz … P8 Reinigung), free („Kostenlose Startpakete“) | Jens deck p.10; decisions log (packages free) |
 | A12 | E-invoice | sends ZUGFeRD / XRechnung, reads ZUGFeRD + XRechnung (CII, UBL); checked with Mustang validator (EN 16931, KoSIT rules) – **say „geprüft mit“, never „zertifiziert“** | Jens deck p.4 |
 | A13 | Tax-advisor export | DATEV format (EXTF) on the device, status **Vorschau** until a test import at a firm | Jens deck p.5 |
@@ -29,7 +29,7 @@ never named, TEST data only in screenshots.
 ## B. Business facts
 | # | Fact | Value | Source |
 |---|---|---|---|
-| B1 | Main-app price | **round price, about €8 / month** (Claas 17.12.: round prices, no ,99; the 7,99 € working price is superseded; final figure open; modules later; Play price experiments after launch) | decisions log 17.12. (round prices; build 747 merge note) |
+| B1 | Main-app price | **current plan (Claas 20.12.): 8 € / month for end users, 10 % discount for yearly payment**; round prices, no ,99 (17.12.); final figure still open; modules later | decisions log 17.12.; Claas review of the Jens deck texts 20.12. |
 | B2 | Free tier | 3 customers × 3 invoices (`domain/Entitlement.kt`) | merge-note §1 |
 | B3 | Launch plan | feature freeze 29.01.2027 · closed test from 01.02. · launch Google Play 31.03.2027 (~4 weeks buffer) | timeline v02 |
 | B4 | Target group | German/DACH micro businesses (≤ 10 people) still on paper/Word/Excel | CLAUDE.md |
