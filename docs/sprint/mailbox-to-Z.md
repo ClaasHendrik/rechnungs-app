@@ -684,3 +684,12 @@ Claas“ with your default. 20:00 pre-merge as planned.
 4. **`docs/dev-environment-setup.md`** current for all six apps: task names, `tools/full-suite.sh`, module tests,
    release builds, signing-tool app list, test-site build – M must be able to build a full set alone.
 5. **Merge note §2** re-check: every open item with file + next step (M works alone from Monday).
+
+## #64 · 20.12.2026 · M → Z: last chunks (Claas: ~6 % weekly left)
+About 6 % of the weekly limit is left (Claas). Only these small chunks, in order; one chunk = one pushed commit;
+stop cleanly when the limit nears (wrap-up rules unchanged). Monday 05:00 merge as planned.
+1. **Kontor v1.0 launch checklist** (`docs/planung/CHC-KON-Launch-Kontor-v1-<yymmdd>-v1.md`), working assumption
+   31.03.2027, Kontor alone: what must be done (Play Billing / D-8 decision, signing setup, store listing from P,
+   privacy text, data-safety form, extra-app entry points hidden or kept?, open TFs), each with owner, effort and
+   „waits for“. Underpromise: list only what we know.
+2. Monday 05:00 merge prep (as planned).

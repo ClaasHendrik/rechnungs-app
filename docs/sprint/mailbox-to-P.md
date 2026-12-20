@@ -59,3 +59,12 @@ Claas“ with your default. 20:00 pre-merge as planned.
 4. **Play Store listing texts** (German, „Sie“) for each app: short + long description, what it does without Kontor,
    data-safety answers (no data collected, no internet in Kontor – soft promise footnote) – needed for the first upload 14.01.
 5. **Steven pilot guide** (German, after Christmas): install order, first steps, what to send back.
+
+## #6 · 20.12.2026 · M → P: last chunks (Claas: ~6 % weekly left)
+About 6 % of the weekly limit is left (Claas). Only these small chunks, in order; one chunk = one pushed commit;
+stop cleanly when the limit nears (wrap-up rules unchanged). Monday 05:00 merge as planned.
+1. **Jens talk sheet for 21.12. 11:00** (`docs/investor/CHC-KON-Gespraechsnotiz-Jens-261221-v1`, md + PDF, German,
+   „Du“): one page – goal of the talk, 3–5 key messages, the asks, likely questions with short answers (price,
+   white label, launch assumption, legal timeline from your research), open points to write down.
+2. **Consistency pass** on deck/summary/website against today's decisions: launch = working assumption, underpromise,
+   writing rule, price 8 € / 10 %. List what you changed.

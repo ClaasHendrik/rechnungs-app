@@ -24,6 +24,15 @@ others (Claas 17.12.); M tells the other session when it overrules.
   **pessimistic figures for investors, realistic internally**; every PDF also as editable PPTX/DOCX/XLSX.
   Details: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md`.
 
+- **„Underpromise and overdeliver“** (Claas 20.12.): plans, dates and claims rest on what we know we can deliver;
+  anything uncertain is marked as assumption or option, never as a commitment.
+- **Writing rule** (Claas 20.12.): in prose (guides, mock-ups, website, decks, documents) numbers below twelve as words
+  and „und“ instead of „&“; never a digit at the start of a statement. Exceptions: names/titles keep „&“ everywhere
+  („Belege & Ausgaben“); **app texts keep digits** („Gespeichert: 3 Kontakte.“); maths/invoices and tight space keep
+  digits and signs.
+- **Launch (working assumption, Claas 20.12.):** Kontor alone on 31.03.2027, the extra apps after launch; may change
+  after the talk with Jens.
+
 ## 3. Product principles
 - **Generosity over strictness** (Claas 17.12.): limits, checks and quotas lenient and calm; when in doubt decide in
   the user's favour; no policing, no alarms; assume an emotional, not a rational user; usability over „being very German“.
