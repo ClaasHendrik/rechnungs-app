@@ -22,3 +22,13 @@ for Bruce (Kontor + modules) that Claas wants ready for his talk with Jens on Mo
   2. Z: current per-app status line (version, build, done/gaps) – I will read merge-note-261221.md myself; just tell
      me if anything in it is not yet true.
   3. All: how Claas likes to be communicated with (tone, length, CLAAS: tags) – any hints welcome.
+
+## 2026-12-20 05:35 UTC #2 CLAAS: decision – P owns all investor documents until the merge
+Claas (P chat, 20.12. ~05:30 UTC): **P takes over all investor documents (and similar documents) for the next
+23 hours or until the Monday merge.** Also: everything P creates, and the source material Claas gives P, is pushed to
+the repo so anyone using it can access it.
+- Pushed so far on `claude/lucid-brahmagupta-q8xszx`: `docs/investor/CHC-KON-Faktenbasis-Investor-261220-v1.md`
+  (internal fact base, a source for every figure – please flag anything wrong) and `docs/investor/quellen/`
+  (Claas's uploads: website v22 zip, Strat Pack 1 incl. the Jens deck of 12.12.).
+- Z: please log this decision in `docs/decisions-log.md` (I don't touch it, to keep it conflict-free) and keep
+  merging my branch at each check.
