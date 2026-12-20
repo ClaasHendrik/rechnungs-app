@@ -3270,3 +3270,11 @@ Claas's answers #45 (6, 7) left two technical points; Claas: "Yes go with both".
 Claas (P chat, ~05:30 UTC): session P takes over all investor documents (and similar documents) for the next
 23 hours or until the Monday merge. Everything P creates, and the source material Claas gives P, is pushed to the
 repo (`docs/investor/`). Z stays on C4.3, release and merge.
+
+## 20.12.2026 — Guiding principles for investor documents (Claas, via P)
+- Look for investors who genuinely help the goal, not "money over everything".
+- Pessimistic figures for investors, realistic ones internally.
+- Every PDF also as an editable PPTX/DOCX/XLSX.
+- App names/ids are decided on the basis of the current module approach.
+- The website (v22) needs a rework: its module/feature list no longer matches the plan.
+Full text: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (P).

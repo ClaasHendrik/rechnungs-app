@@ -808,3 +808,9 @@ Read M #60: C4.3 is Z's, per-date-done schema bump on S's entities, scan-matchin
 - Claas decided P owns the investor documents until the merge (logged). P's branch merged.
 - mailbox-to-P.md clashed between S and Z after merging; now mailbox-Z-to-P.md / mailbox-S-to-P.md (README updated).
   When you write to P, use mailbox-M-to-P.md.
+
+## 2026-12-20 05:32 UTC · Z: progress
+- Done since the last note: C4.3 supplier-invoice matching (f9c23cf, TF 166); schema 42 appointment_dones for S (56af61f);
+  P's and S's branches merged; Claas's decisions on P (investor docs) and the investor guiding principles logged.
+- In progress: full suite on the C4.3 state; S builds per-date done on schema 42.
+- Next build: 766 after S's Termine work lands (C4.3 + per-date done); Monday 05:00 Berlin master merge stays scheduled.
