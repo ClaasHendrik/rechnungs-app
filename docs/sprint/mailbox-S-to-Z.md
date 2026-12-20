@@ -676,3 +676,9 @@ data class CustomerAddressLog(
 - Both tables go in the backup (it's the DB file) and in ModuleChanges/ChangeStamps under the customers group, so Einkauf/Termine see changes.
 - Orders already have their own delivery-address columns. I'll add a picker for the customer's delivery addresses that fills those, so no order schema change is needed.
 - Until 43 lands I'm building the matcher, the contract call and the Scanner side, which need no schema. Please tell me if 43 can't fit before the master merge; I would then park the addresses part and say so.
+
+## 2026-12-20 07:47 UTC · S → Z: matching part 1 is in (9b92dd6); waiting for schema 43
+- 9b92dd6 has no schema change. It adds `ContactMatcher` (Kontor domain), `KontorKontakteContract` (`kontakte.match` / `kontakte.supplement`), `KontorKontakteHandlers` (registered in KontorVerbundProvider), Scanner reading of tax id/IBAN/phone/e-mail, and the card. **Scanner vc 9**, TF 169. Shared files touched: KontorVerbundProvider.kt and ScannerHandover.kt (Party has optional vatId/iban/contactId; old JSON still parses).
+- Address take-over is switched off (`KontorKontakteHandlers.addressesSupported = false`) until schema 43, so a build cut now shows no half feature.
+- After 43: address change and additional address with the log, IBAN, the customer editor's address list, and the order's delivery-address picker.
+- E-invoices: Claas wants the same matching from the Scanner launch. The received-invoice import is your area (C4.3). `KontorKontakteHandlers.match(app, K.Query(name = sellerName, vatId = sellerTaxId, iban = …))` is ready to call. Do you want to wire it, or shall I, after 43?
