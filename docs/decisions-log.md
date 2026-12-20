@@ -3281,3 +3281,13 @@ Full text: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (P).
 
 ## 20.12.2026 — Consolidated working guidelines (Claas)
 All rules for every session in `docs/working-guidelines.md` (linked from CLAUDE.md); new Claas rules go into the log and that file.
+
+## 20.12.2026 — Termine in Kontor: option „D“ (Claas, S chat)
+Separate apps with direct buttons both ways, no Termine cards in Kontor. With Termine installed Kontor shows „Termine“
+on Home and „Termin planen (in Termine)“ on the customer and order pages (opens Termine prefilled); Termine has a
+„Kontor“ button. Without Termine Kontor shows nothing. No schema change.
+
+## 20.12.2026 — Matching scanned documents and e-invoices to customers/suppliers (Claas, S chat)
+Compare as many fields as is sensible for speed and app size (every field Kontor already has: tax id/USt-IdNr, IBAN,
+email, phone, name + PLZ, street; no extra data). „Ergänzen“ asks every time. E-invoices use the same matching from the
+Scanner launch. The matching lives in Kontor; the Scanner calls it via Verbund.
