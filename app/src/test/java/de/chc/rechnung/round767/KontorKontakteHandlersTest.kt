@@ -30,14 +30,32 @@ class KontorKontakteHandlersTest {
         val c = hits.first()
         assertEquals(id, c.id); assertEquals("Lieferant", c.roleLabel)
         assertTrue(c.reasons.first().startsWith("USt-IdNr."))
-        // The tax id is the same; the address is offered only once schema 43 is in (KontorKontakteHandlers.addressesSupported).
-        assertEquals(setOf("PHONE", "EMAIL"), c.differences.map { it.field }.toSet())
+        assertEquals(setOf("ADDRESS", "PHONE", "EMAIL"), c.differences.map { it.field }.toSet()) // the tax id is the same
 
         // Only the phone was ticked: the e-mail and the address stay as they are.
         val a = K.answer(call(K.SUPPLEMENT, K.supplementJson(K.Supplement(id, phone = "0123 456789"))))
         assertTrue(a.error, a.ok)
         val saved = app.database.customerDao().getById(id)!!
         assertEquals("0123 456789", saved.phone); assertEquals("", saved.email); assertEquals("TEST-Hauptstraße", saved.street)
+
+        // „Zusätzliche Adresse“: kept as a further delivery address, the Rechnungsadresse stays; then no longer a difference.
+        assertTrue(K.answer(call(K.SUPPLEMENT, K.supplementJson(K.Supplement(id, "ADDITIONAL", street = "TEST-Neue Straße 7", postalCode = "00001", city = "TEST-Dorf")))).ok)
+        val more = app.database.customerAddressDao().addresses(id).single()
+        assertEquals("TEST-Neue Straße", more.street); assertEquals("7", more.houseNumber); assertTrue(more.isDelivery)
+        assertEquals("TEST-Hauptstraße", app.database.customerDao().getById(id)!!.street)
+        assertTrue(K.candidates(call(K.MATCH, K.queryJson(q))).first().differences.none { it.field == "ADDRESS" })
+
+        // „Adresse hat sich geändert“ + IBAN: new Rechnungsadresse, the old one in the background log; IBAN normalised.
+        val moved = q.copy(street = "TEST-Ring 9", iban = "de89 3704 0044 0532 0130 00")
+        assertEquals(setOf("ADDRESS", "PHONE", "EMAIL", "IBAN").minus("PHONE"), K.candidates(call(K.MATCH, K.queryJson(moved))).first().differences.map { it.field }.toSet())
+        assertTrue(K.answer(call(K.SUPPLEMENT, K.supplementJson(K.Supplement(id, "CHANGED", street = "TEST-Ring 9", postalCode = "00001", city = "TEST-Dorf",
+            iban = "de89 3704 0044 0532 0130 00")))).ok)
+        val now = app.database.customerDao().getById(id)!!
+        assertEquals("TEST-Ring", now.street); assertEquals("9", now.houseNumber); assertEquals("DE89370400440532013000", now.iban)
+        val log = app.database.customerAddressDao().logOf(id).single()
+        assertEquals("TEST-Hauptstraße 5, 00001 TEST-Dorf", log.oldAddress); assertEquals("TEST-Ring 9, 00001 TEST-Dorf", log.newAddress); assertEquals("SCANNER", log.source)
+        // Found again by the IBAN alone.
+        assertEquals(id, K.candidates(call(K.MATCH, K.queryJson(K.Query(iban = "DE89370400440532013000")))).single().id)
 
         // Nothing fits → empty list, not an error.
         assertEquals(emptyList<K.Candidate>(), K.candidates(call(K.MATCH, K.queryJson(K.Query(name = "TEST Sonnenschein", postalCode = "00009")))))

@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -66,11 +68,21 @@ fun ContactMatchCard(app: RechnungApp, query: K.Query, title: String = "Absender
             }
             Text("Zugeordnet: ${c.name}", style = MaterialTheme.typography.bodyLarge)
             message?.let { Text(it, style = MaterialTheme.typography.bodyMedium); return@Column }
-            val diffs = c.differences.filter { it.field != "ADDRESS" } // addresses: Scanner first; here after schema 43
+            val diffs = c.differences
             if (diffs.isNotEmpty()) {
-                var ticked by remember(c.id) { mutableStateOf(diffs.filter { it.saved.isBlank() }.map { it.field }.toSet()) }
+                var ticked by remember(c.id) { mutableStateOf(diffs.filter { it.field != "ADDRESS" && it.saved.isBlank() }.map { it.field }.toSet()) }
+                /** A different address: the user decides every time (Claas) – changed, additional, or not at all. */
+                var addressMode by remember(c.id) { mutableStateOf("NONE") }
                 Text("Hier steht etwas anderes als in Kontor:", style = MaterialTheme.typography.bodyMedium)
-                diffs.forEach { d ->
+                diffs.filter { it.field == "ADDRESS" }.forEach { d ->
+                    Text("Adresse in Kontor: ${d.saved.ifBlank { "–" }}\nHier: ${d.scanned}", style = MaterialTheme.typography.bodySmall)
+                    listOf("CHANGED" to "Adresse hat sich geändert", "ADDITIONAL" to "Zusätzliche Adresse", "NONE" to "Adresse nicht übernehmen").forEach { (m, label) ->
+                        Row(Modifier.fillMaxWidth().selectable(addressMode == m, role = Role.RadioButton) { addressMode = m }, verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(addressMode == m, null); Text(label, Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+                diffs.filter { it.field != "ADDRESS" }.forEach { d ->
                     val on = d.field in ticked
                     Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox) { ticked = if (it) ticked + d.field else ticked - d.field },
                         verticalAlignment = Alignment.CenterVertically) {
@@ -79,11 +91,12 @@ fun ContactMatchCard(app: RechnungApp, query: K.Query, title: String = "Absender
                             Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                de.chc.rechnung.ui.components.Button(enabled = ticked.isNotEmpty(), onClick = {
+                de.chc.rechnung.ui.components.Button(enabled = ticked.isNotEmpty() || addressMode != "NONE", onClick = {
                     fun v(f: String) = diffs.firstOrNull { it.field == f && f in ticked }?.scanned
                     scope.launch {
                         val r = withContext(Dispatchers.IO) {
-                            KontorKontakteHandlers.supplementAnswer(app, K.Supplement(c.id, phone = v("PHONE"), email = v("EMAIL"), vatId = v("VAT_ID"), iban = v("IBAN")))
+                            KontorKontakteHandlers.supplementAnswer(app, K.Supplement(c.id, addressMode, query.street, query.houseNumber, query.postalCode, query.city,
+                                phone = v("PHONE"), email = v("EMAIL"), vatId = v("VAT_ID"), iban = v("IBAN")))
                         }
                         message = if (r.ok) "Im Kontakt ergänzt." else r.error
                     }

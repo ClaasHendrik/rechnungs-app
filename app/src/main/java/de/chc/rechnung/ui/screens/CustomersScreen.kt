@@ -189,6 +189,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
     var loaded by retain(id = "CustomersScreen.CustomerEditorScreen.loaded") { mutableStateOf(false) }
 
     var form by retain(id = "CustomersScreen.CustomerEditorScreen.form") { mutableStateOf(CustomerForm()) }
+    var addresses by retain(id = "CustomersScreen.CustomerEditorScreen.addresses") { mutableStateOf(AddressesState()) }
     var numberProblem by retain(id = "CustomersScreen.CustomerEditorScreen.numberProblem") { mutableStateOf<String?>(null) }
     val checkState = de.chc.rechnung.ui.checks.rememberFormChecks("Kunde")
     val checks = form.checks(numberProblem)
@@ -203,7 +204,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             val toSave = form
             checkState.attemptSave(scope, toSave.checks(numberProblem), force) {
                 toSave.logExplicitChoices(checkState)
-                app.database.customerDao().upsert(toSave.toCustomer(customerId))
+                CustomerAddressesStore.save(app.database, toSave.toCustomer(customerId), addresses)
                 discardUnfinished()
                 onDone()
             }
@@ -220,7 +221,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             if (must.any { !it.ok }) { checkState.attemptSave(scope, must) {}; return@launch }
             checkState.saveDraft(scope, all) {
                 toSave.logExplicitChoices(checkState)
-                app.database.customerDao().upsert(toSave.toCustomer(customerId, draft = true))
+                CustomerAddressesStore.save(app.database, toSave.toCustomer(customerId, draft = true), addresses)
                 discardUnfinished()
                 onDone()
             }
@@ -233,6 +234,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (customerId != 0L) {
             app.database.customerDao().getById(customerId)?.let { c -> form = CustomerForm.of(c) }
+            addresses = CustomerAddressesStore.load(app.database, customerId)
         } else {
             form = CustomerForm(customerNumber = de.chc.rechnung.domain.CustomerNumbers.nextFree(app.database))
         }
@@ -267,6 +269,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.ContactRole.entries, form.contactRole,
                 { if (it == de.chc.rechnung.data.ContactRole.BEIDES) "beides" else it.label }, { form = form.copy(contactRole = it) }, maxPerRow = 3)
             CustomerFormFields(form, onChange = { form = it; numberProblem = null }, checks = checks, checkState = checkState)
+            CustomerAddressesSection(form, { form = it }, addresses, { addresses = it })
 
             // 0.7.1: no longer offered; shown only for a customer still set to "off" (legacy).
             if (!form.taxRelevant) Card {
@@ -400,7 +403,11 @@ internal data class CustomerForm(
     /** 0.9.5: the stored record is a draft ("Als Entwurf speichern"). */
     val isDraft: Boolean = false,
     /** 722: „Meine Eingabe ist richtig“ for an address the PLZ directory does not confirm. */
-    val postalConfirmed: String = ""
+    val postalConfirmed: String = "",
+    /** Schema 43 (Claas 20.12.): optional IBAN – also used to recognise the contact on scans and e-invoices. */
+    val iban: String = "",
+    /** Schema 43: the Rechnungsadresse is also a delivery address. */
+    val mainIsDelivery: Boolean = true,
 ) : java.io.Serializable {
     fun postalError() = de.chc.rechnung.domain.Validation.postalCode(postalCode, country)
     fun numberFormatError() = de.chc.rechnung.domain.Validation.customerNumber(customerNumber.trim())
@@ -423,7 +430,9 @@ internal data class CustomerForm(
             c("postalCode", "PLZ", postalError() ?: "bitte eintragen", de.chc.rechnung.ui.checks.Weight.MUST, postalError() == null && (postalCode.isNotBlank() || postalRule == null)),
             c("city", "Ort", "bitte eintragen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, city.isNotBlank()),
             de.chc.rechnung.ui.components.PostalCheck.fieldCheck(country, postalCode, city, postalConfirmed),
-            if (taxStatus == CustomerTaxStatus.EU_BUSINESS_REVERSE_CHARGE) c("vatId", "USt-IdNr.", vatError() ?: "", de.chc.rechnung.ui.checks.Weight.FORMAT, vatError() == null) else null
+            if (taxStatus == CustomerTaxStatus.EU_BUSINESS_REVERSE_CHARGE) c("vatId", "USt-IdNr.", vatError() ?: "", de.chc.rechnung.ui.checks.Weight.FORMAT, vatError() == null) else null,
+            // Optional; a typo is only pointed out, never blocks (generosity rule).
+            if (iban.isNotBlank()) de.chc.rechnung.domain.Validation.iban(iban).let { e -> c("iban", "IBAN", e ?: "", de.chc.rechnung.ui.checks.Weight.FORMAT, e == null) } else null,
         )
     }
 
@@ -458,7 +467,8 @@ internal data class CustomerForm(
         vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes,
         buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank(), isDraft = draft,
         federalState = federalState.ifBlank { null }, contactRole = contactRole,
-        postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(country, postalCode.trim().uppercase(), city.trim(), postalConfirmed)
+        postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(country, postalCode.trim().uppercase(), city.trim(), postalConfirmed),
+        iban = iban.uppercase().filter(Char::isLetterOrDigit), mainIsDelivery = mainIsDelivery,
     )
 
     fun streetLineForFree(): String = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
@@ -483,7 +493,7 @@ internal data class CustomerForm(
             email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes,
             buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber, isDraft = c.isDraft,
             federalState = c.federalState.orEmpty(), contactRole = c.contactRole,
-            postalConfirmed = c.postalConfirmed
+            postalConfirmed = c.postalConfirmed, iban = c.iban.chunked(4).joinToString(" "), mainIsDelivery = c.mainIsDelivery
         )
     }
 }
@@ -603,6 +613,15 @@ internal fun CustomerFormFields(
         OutlinedTextField(
             value = form.vatId, onValueChange = { onChange(form.copy(vatId = it)) }, label = { Text("USt-IdNr. des Kunden") },
             isError = vatError != null, supportingText = vatError?.let { { Text(it) } },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+    if (!compact) {
+        val ibanError = hint("iban")
+        OutlinedTextField(
+            value = form.iban, onValueChange = { onChange(form.copy(iban = it)) }, label = { Text("IBAN (freiwillig)") },
+            isError = ibanError != null,
+            supportingText = { Text(ibanError ?: "Hilft, den Kontakt auf Belegen und E-Rechnungen wiederzuerkennen.") },
             modifier = Modifier.fillMaxWidth()
         )
     }

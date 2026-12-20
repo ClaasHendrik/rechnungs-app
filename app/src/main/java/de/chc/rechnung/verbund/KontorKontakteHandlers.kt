@@ -2,7 +2,11 @@ package de.chc.rechnung.verbund
 
 import android.os.Bundle
 import de.chc.rechnung.RechnungApp
+import androidx.room.withTransaction
 import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.CustomerAddress
+import de.chc.rechnung.data.CustomerAddressLog
+import de.chc.rechnung.umstieg.TabellenImport
 import de.chc.rechnung.domain.ContactMatcher
 import de.chc.rechnung.domain.ContactMatcher.Address
 import de.chc.verbund.KontorKontakteContract as C
@@ -15,11 +19,6 @@ import kotlinx.coroutines.runBlocking
  */
 object KontorKontakteHandlers {
     val METHODS = setOf(C.MATCH, C.SUPPLEMENT)
-    /**
-     * Address take-over (changed / additional address, with the background log) needs schema 43 (Z). Until then the
-     * address difference is not offered at all, so no build shows a choice that cannot be carried out.
-     */
-    internal var addressesSupported = false
     private const val SAVE_FAILED = "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal."
 
     fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
@@ -39,30 +38,35 @@ object KontorKontakteHandlers {
 
     suspend fun match(app: RechnungApp, q: C.Query): List<C.Candidate> {
         val all = app.database.customerDao().getAll()
+        val more = app.database.customerAddressDao().allAddresses().groupBy { it.customerId }
         val byId = all.associateBy { it.id }
         val query = ContactMatcher.Query(q.name, Address(q.street, q.houseNumber, q.postalCode, q.city), q.phone, q.email, q.vatId, q.iban, q.role)
-        return ContactMatcher.match(query, all.map(::contact)).map { hit ->
+        return ContactMatcher.match(query, all.map { contact(it, more[it.id].orEmpty()) }).map { hit ->
             val c = byId.getValue(hit.contact.id)
-            C.Candidate(c.id, c.customerNumber.orEmpty(), c.name, oneLine(c), c.contactRole.label, hit.score, hit.reasons, differences(c, q))
+            C.Candidate(c.id, c.customerNumber.orEmpty(), c.name, oneLine(c), c.contactRole.label, hit.score, hit.reasons,
+                differences(c, q, more[c.id].orEmpty()))
         }
     }
 
-    fun contact(c: Customer) = ContactMatcher.Contact(
+    fun contact(c: Customer, more: List<CustomerAddress> = emptyList()) = ContactMatcher.Contact(
         c.id, c.customerNumber.orEmpty(), c.name, Address(c.street, c.houseNumber, c.postalCode, c.city),
-        c.phone, c.email, c.vatId, "", c.contactRole.isCustomer, c.contactRole.isSupplier,
+        c.phone, c.email, c.vatId, c.iban, c.contactRole.isCustomer, c.contactRole.isSupplier,
+        more.map { Address(it.street, it.houseNumber, it.postalCode, it.city) },
     )
 
     /** What was scanned and is different from – or missing in – the stored contact. */
-    fun differences(c: Customer, q: C.Query): List<C.Difference> {
+    fun differences(c: Customer, q: C.Query, more: List<CustomerAddress> = emptyList()): List<C.Difference> {
         val out = ArrayList<C.Difference>()
         val scannedAddress = oneLine(q.street, q.houseNumber, q.postalCode, q.city)
-        if (addressesSupported && q.postalCode.isNotBlank() && q.street.isNotBlank() &&
-            ContactMatcher.street(q.street, q.houseNumber) + q.postalCode.filter(Char::isDigit) !=
-            ContactMatcher.street(c.street, c.houseNumber) + c.postalCode.filter(Char::isDigit))
+        fun key(street: String, no: String, plz: String) = ContactMatcher.street(street, no) + plz.filter(Char::isDigit)
+        val known = listOf(key(c.street, c.houseNumber, c.postalCode)) + more.map { key(it.street, it.houseNumber, it.postalCode) }
+        // A scanned address Kontor already has (main or further) is no difference.
+        if (q.postalCode.isNotBlank() && q.street.isNotBlank() && key(q.street, q.houseNumber, q.postalCode) !in known)
             out += C.Difference("ADDRESS", "Adresse", oneLine(c), scannedAddress)
         if (q.phone.isNotBlank() && ContactMatcher.phone(q.phone) != ContactMatcher.phone(c.phone)) out += C.Difference("PHONE", "Telefon", c.phone, q.phone.trim())
         if (q.email.isNotBlank() && !q.email.trim().equals(c.email.trim(), ignoreCase = true)) out += C.Difference("EMAIL", "E-Mail", c.email, q.email.trim())
         if (q.vatId.isNotBlank() && ContactMatcher.taxId(q.vatId) != ContactMatcher.taxId(c.vatId)) out += C.Difference("VAT_ID", "USt-IdNr./Steuernummer", c.vatId, q.vatId.trim())
+        if (ContactMatcher.iban(q.iban).isNotEmpty() && ContactMatcher.iban(q.iban) != ContactMatcher.iban(c.iban)) out += C.Difference("IBAN", "IBAN", c.iban, ContactMatcher.iban(q.iban))
         return out
     }
 
@@ -74,13 +78,31 @@ object KontorKontakteHandlers {
     private suspend fun supplement(app: RechnungApp, s: C.Supplement): String {
         val dao = app.database.customerDao()
         val c = dao.getById(s.id) ?: throw IllegalArgumentException("Diesen Kontakt gibt es in Kontor nicht mehr.")
-        require(s.addressMode == "NONE") { "Adressen ergänzt diese Kontor-Version noch nicht. Bitte aktualisieren Sie Kontor." }
-        val updated = c.copy(
+        // The scanned street may carry the house number („TEST-Weg 5“): split as the table import does.
+        val (street, no) = if (s.houseNumber.isBlank()) TabellenImport.splitStreet(s.street) else s.street.trim() to s.houseNumber.trim()
+        val hasAddress = street.isNotBlank() || s.postalCode.isNotBlank() || s.city.isNotBlank()
+        var updated = c.copy(
             phone = s.phone?.trim() ?: c.phone,
             email = s.email?.trim() ?: c.email,
             vatId = s.vatId?.trim() ?: c.vatId,
+            iban = s.iban?.let(ContactMatcher::iban)?.ifEmpty { null } ?: c.iban,
         )
-        if (updated != c) dao.upsert(updated)
+        val addresses = app.database.customerAddressDao()
+        app.database.withTransaction {
+            when (s.addressMode) {
+                // Claas: the address has changed – the new one becomes the Rechnungsadresse, the old one is logged.
+                "CHANGED" -> if (hasAddress) {
+                    val before = oneLine(c)
+                    updated = updated.copy(street = street, houseNumber = no, postalCode = s.postalCode.trim(), city = s.city.trim())
+                    addresses.addLog(CustomerAddressLog(customerId = c.id, changedAt = System.currentTimeMillis(), oldAddress = before,
+                        newAddress = oneLine(updated), source = "SCANNER"))
+                }
+                // Claas: an additional address – kept as a further (delivery) address; the Rechnungsadresse stays.
+                "ADDITIONAL" -> if (hasAddress) addresses.upsertAddress(CustomerAddress(customerId = c.id, street = street, houseNumber = no,
+                    postalCode = s.postalCode.trim(), city = s.city.trim(), isDelivery = true, createdAt = System.currentTimeMillis()))
+            }
+            if (updated != c) dao.upsert(updated)
+        }
         return C.okJson(C.candidateJson(C.Candidate(updated.id, updated.customerNumber.orEmpty(), updated.name, oneLine(updated), updated.contactRole.label)))
     }
 
