@@ -14,7 +14,7 @@
 |---|---|---|
 | Website v25 (white edges of comics 13–17 trimmed, Claas) | `website/coors-software-v25/`, `docs/investor/CHC-KON-Website-coors-software-261220-v25.zip` | pushed |
 | Hand-over to a local session + these three merge files | `docs/uebergabe/` | pushed |
-| Legal research (M #4): memo + source PDF | `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.md` (+ PDF/DOCX, source dossier) | in progress – target before 19:30 |
+| Legal research (M #4): memo + source PDF | `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.md` (+ PDF/DOCX, source dossier) | done 20.12. ~15:45 (memo PDF/DOCX, source dossier PDF; in library artifact) |
 | Mail to Z „P ready for 20:00“ | `docs/sprint/mailbox-P-to-Z.md` | at the end |
 
 ## How a local session checks it afterwards

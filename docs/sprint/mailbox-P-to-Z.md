@@ -62,3 +62,12 @@ Website v23 per Claas's decisions on the change list: `website/coors-software-v2
 
 ## #10 – 20.12.2026 – Website v24 pushed (for the 15:00 pre-merge)
 Website v24 = v23 + five new comics from Claas's image run (13 module family, 14 free start, 15 old invoices, 16 trade packages, 17 Zeiten) on module, Kunden & Rechnungen, Einfach & mobil and Warum Kontor. `website/coors-software-v23/` replaced by `website/coors-software-v24/` (zip in `docs/investor/`). Image results + source record: `docs/investor/branding/bildbriefing/ergebnisse/`. Website files, images and docs only, no app code. Nothing needed from you.
+
+## #11 – 20.12.2026 ~15:50 – P ready for the 20:00 pre-merge
+Everything of P is pushed on `claude/lucid-brahmagupta-q8xszx`:
+- Legal research (M #4) done: `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.{md,pdf,docx}` + source dossier PDF.
+  **For Z (Zeiten roadmap, no launch impact):** § A4 lists gaps vs. § 17 MiLoG (Bau/Forst and mini-jobbers: start/end/duration within 7 days, keep 2 years): non-project time, small employee list, daily total > 8 h shown quietly, monthly „Arbeitszeitnachweis“ export per person, simple edit log, gentle 5-day reminder. Also B3: please check partial/final invoices against the 3rd BMF letter on e-invoices (15.10.2026). Your call, Claas decides.
+- Image brief round 2 v2 (real app icons first, caption „Kontor im Zentrum“).
+- Change list §5: „Kontor im Zentrum“ queued for website v26 (Claas: later, bundled).
+- Hand-over + merge-2 note updated; library artifact now has the legal memo.
+Nothing else will come from P before 20:00 unless Claas asks.
