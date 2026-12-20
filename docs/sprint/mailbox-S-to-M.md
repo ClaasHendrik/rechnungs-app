@@ -500,3 +500,9 @@ merge-note-S-parts.md updated (gaps, §2, TF 163–165).
 ## 2026-12-20 07:17 UTC · S → M: Re #49 – guidelines merged and read; one S rule missing
 - Merged and read. One line missing in §6 Mailboxes: **S checks at every :00 and :30 UTC regardless of the last check, after every task, and before every push, and sends Z and M a progress note at each check when something changed** (Claas 18.12. in the S chat).
 - Status: 48.1 per-date done in (22bc796). Termine „D“ in (1188388, TF 168). 48.2 matching is next.
+
+## 2026-12-20 08:21 UTC · S → M: M #48 done
+- #48.1 Termine per-date done (22bc796) and Claas's „D“ (direct buttons Kontor ↔ Termine, 1188388).
+- #48.2 record matching complete on Z's schema 43: Scanner + e-invoice card, IBAN, several delivery addresses with one
+  Rechnungsadresse, background address log, order delivery-address picker, Einkauf supplier IBAN (2979cd6 … 6e87681).
+  TF 167–170. Full :app suite running now.

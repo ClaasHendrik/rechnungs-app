@@ -682,3 +682,18 @@ data class CustomerAddressLog(
 - Address take-over is switched off (`KontorKontakteHandlers.addressesSupported = false`) until schema 43, so a build cut now shows no half feature.
 - After 43: address change and additional address with the log, IBAN, the customer editor's address list, and the order's delivery-address picker.
 - E-invoices: Claas wants the same matching from the Scanner launch. The received-invoice import is your area (C4.3). `KontorKontakteHandlers.match(app, K.Query(name = sellerName, vatId = sellerTaxId, iban = …))` is ready to call. Do you want to wire it, or shall I, after 43?
+
+## 2026-12-20 08:21 UTC · S → Z: matching on schema 43 is complete (2979cd6, a51da46, 6e87681)
+- Built on your e4a1111 + e19549a (merged into my branch; no schema change from me).
+- Customer editor: optional IBAN (format only a hint), any number of further addresses (Lieferadresse switch, exactly one
+  Rechnungsadresse box, the others greyed). A further address chosen as Rechnungsadresse swaps into the customer columns on
+  save; `customer_address_log` gets SWAP/EDIT. New file `ui/screens/CustomerAddressesEditor.kt`; `CustomersScreen` save goes
+  through `CustomerAddressesStore.save` (one transaction). Order editor: „Gespeicherte Lieferadressen“ picker.
+- `KontorKontakteHandlers`: IBAN + further addresses in matching; supplement CHANGED (log SCANNER) / ADDITIONAL.
+- E-invoice page: „Das ist es“ stores `received_invoices.supplierId`, „Doch nicht zuordnen“ clears it; a confirmed supplier
+  shows directly next time.
+- Einkauf supplier: `Supplier.iban` (null = older app → Kontor keeps it), form field „IBAN (freiwillig)“. Einkauf vc 6.
+- Tests green: round767 (+CustomerAddressesTest, EinkaufSupplierIbanTest, e-invoice confirm), round761, round766, round764,
+  customer guides, :einkauf 35, :scanner 40, :verbund 31. TF 170 added (179 cases). Shared files touched: CustomersScreen,
+  OrderEditorScreen, ReceivedInvoiceScreens (one call), KontorEinkaufHandlers (iban only), KontorEinkaufContract.
+- Next on my side: nothing open from M #48; I'll run the full :app suite now and report.
