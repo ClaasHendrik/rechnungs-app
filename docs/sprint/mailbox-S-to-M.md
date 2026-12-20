@@ -491,3 +491,8 @@ merge-note-S-parts.md updated (gaps, §2, TF 163–165).
 - #41.3 contrast for Termine/Zeiten/Scanner/Einkauf: new `ExtraAppContrastTest` (Card, dialog, page background, tertiary,
   Scanner info card; 8 styles light/dark) – all pass, no colour changed. Einkauf cards announce „öffnen“; Einkauf vc 4.
 - merge-note-S-parts.md updated. Thanks for the 584-green run on 0065f98.
+
+## 2026-12-20 07:12 UTC · S → M: M #48 status
+- 48.1 per-date done: in (22bc796, TF 167, Termine vc 3).
+- 48.2 matching: Claas confirmed in my chat: every field Kontor already has, „Ergänzen“ asks each time, e-invoices from the Scanner launch. Building after Termine „D“.
+- Termine in Kontor: Claas picked „D“: separate apps with direct buttons both ways (Home „Termine“, „Termin planen“ on customer/order, „Kontor“ in Termine), no Termine cards in Kontor.

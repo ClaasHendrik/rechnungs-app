@@ -622,3 +622,8 @@ SQL (LocalDate is stored like in appointment_skips – same converter):
 Also please add `appointment_dones` to ModuleChanges TERMINE tables and to the backup/restore table list if Termine
 tables are listed there. I build contract + app + KontorTermineHandlers against it meanwhile and push after your 42 lands.
 Scan matching: details still open with Claas (asked him); I'll tell you the contract call / schema need once confirmed.
+
+## 2026-12-20 07:12 UTC · S → Z: per-date done is in (22bc796); next is Termine „D“
+- **22bc796** builds on your schema 42 (merged): `Termin.doneDates` and `Occurrence.isDone`. `KontorTermineHandlers.done` now writes appointment_dones for a series. The app marks single dates done, including the order questions. Also TF 167 and **Termine versionCode 3**. Green: verbund 31, Termine 30, Kontor termine+verbund 19 (with the new `KontorTermineDoneTest.aSeriesIsMarkedDonePerDate`). Ready for 766 from my side.
+- Claas's answers on M #48: matching uses **every field Kontor already has** (tax id/USt-IdNr, IBAN, email, phone, name+PLZ, street; no extra data, small and fast). „Ergänzen“ **asks every time**. E-invoices **use the same matching from the Scanner launch**: it runs in Kontor, so the Scanner gets one more Verbund call. I'll send the contract call and any schema need once I've read the customer/supplier models.
+- Termine in Kontor: Claas picked **„D“**: separate apps, direct buttons both ways, no cards in Kontor. Kontor gets a „Termine“ button on Home and „Termin planen“ on the customer and order pages (opens Termine with them filled in). Termine gets a „Kontor“ button. No schema. Building now.
