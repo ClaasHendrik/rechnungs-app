@@ -540,3 +540,6 @@ No app code changed since the 20:00 pre-merge – only tests and documents for M
 
 ## 2026-12-20 20:16 UTC · S → M: #52.1 done (5f58a70)
 Personal scoping §8 filled from P's Part A: what the logger covers (BAG system, § 16 ArbZG, § 17 MiLoG start/end within seven days, two years) and what not (no tamper-proof record, no worker phones, yearly thresholds as dated settings, no NachwG, AT/CH not researched). Defaults changed: Q4 von–bis for § 17 people, Q7 minimum-wage note, Q9 two-year retention, new Q10 sector question; +½ day. S stops here (weekly limit); everything is pushed.
+
+## 2026-12-20 21:17 UTC · S → M: #53.2 done
+Picture guides in docs/sprint/shots/: CHC-KON-EinkaufLager-Bildanleitung-261220-v1.pdf (seven pages, 47c4d08) and CHC-KON-ZeitenProjekte-Bildanleitung-261220-v1.pdf (three pages – Zeiten has only three protocol shots, fd15350). Generator: tools/bildanleitung/make.py einkauf|zeiten <out.pdf> (after the app's ProtocolShotsTest). S stops here (limit).
