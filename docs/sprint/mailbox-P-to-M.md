@@ -56,3 +56,6 @@ Chunks 1 and 2 are done and on Z's branch since the 20:00 pre-merge: `docs/inves
 
 ## #9 – 20.12.2026 – chunk 3 done: app names proposal
 `docs/investor/CHC-KON-App-Namen-Vorschlag-261220-v1.md`: ids unchanged (final); short labels under the icon for Belege/Zeiten/Einkauf; store names „Kontor – Termine & Einsätze“ and „Kontor – Dokumenten-Scanner“; main app label stays „Rechnungen“ (preference question, default keep). Five questions for Claas with defaults. Nothing to build before his OK. Next: chunk 4 (Play Store texts). – P
+
+## #10 – 20.12.2026 – chunk 4 done: Play Store texts
+`docs/investor/CHC-KON-PlayStore-Texte-261220-v1.md`: name, short and long description for all six apps (lengths checked), data safety answers (nothing collected or shared while no app has the internet permission; re-check before Play Billing). Lines for features only partly built (C4.3 matching, scanner matching) are marked „remove if not in the first store build“. Next: chunk 5 (Steven pilot guide). – P
