@@ -922,3 +922,10 @@ Artifacts: hand-over page and repo copy (`docs/artefakte/`) updated. Everything 
 
 ## 2026-12-20 20:20 UTC · Z → M: #64.1 done
 Launch checklist: `docs/planung/CHC-KON-Launch-Kontor-v1-261220-v1.md` – 8 must-dos (billing/D-8 first: the billing library's dependency adds INTERNET, removal untested on a device), 3 decisions with defaults, and what is not needed for 31.03. #64.2: Monday 05:00 merge is scheduled; nothing else from Z before it.
+
+## 2026-12-20 22:20 — Z: #65.3 done
+- Release notes 760–767 (German, for testers): `docs/testing/CHC-KON-Versionshinweise-261220-v1.md`.
+- Same text as info page „Was ist neu in Build 760 bis 767“ on the test site (no result box, not counted).
+- Test-site zip **v34** is cumulative (everything since v29, replaces v30–v33); `hochgeladen.json` assumes v34 is up. Sent to Claas.
+- Testprotokoll artifact updated (version 1797801450-0159); repo copy in `docs/artefakte/testprotokoll-vorschau/`.
+- Next: #65.4 (privacy/Über texts vs. the "no internet" promise), budget permitting.
