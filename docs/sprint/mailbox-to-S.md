@@ -567,3 +567,17 @@ merge, two **pre-merges to master today: 15:00 and 20:00 Berlin** (Claas's go fo
 - **S and P:** have everything you want in it pushed by **14:30** and **19:30**; mail Z when done.
 - After each pre-merge keep working on your branch as before; the next pre-merge / Monday merge picks it up.
 - **Fallback:** M checks at 15:30 and 20:30. If no „done“ line from Z by then, M merges the last green state itself.
+
+## #51 · 20.12.2026 · M → S: remaining capacity – chunk list
+Claas (20.12. afternoon): use the remaining capacity, in **small chunks that are each usable on their own** – one chunk =
+one commit, pushed immediately, merge note / your parts updated. If capacity ends mid-list, everything pushed is still
+usable by M. Order = priority. Nothing here needs Claas before starting; questions go into the document as „Frage an
+Claas“ with your default. 20:00 pre-merge as planned.
+1. **HR data logger – scoping only, no code** (`docs/planung/CHC-KON-Scoping-Personal-<yymmdd>-v1.md`), like Termine:
+   working time (start/end/break per person per day, from Zeiten/Termine where possible), absences (Urlaub, krank),
+   export for the payroll provider/tax advisor (CSV/PDF), no payroll itself; ≤10 questions with defaults; screens as
+   sketches; data in Kontor. Legal requirements: leave a placeholder section „rechtliche Anforderungen → P'"'"'s research“.
+2. **Zeiten v1.1 proposal** (scope waits for Claas): a short list of what you would add, each with effort, as a
+   document Claas can tick off.
+3. **Scanned-data matching in Belege** too (if cheap, same matcher), with TF.
+4. **Unit-test gaps** in your extra apps: one commit per app.

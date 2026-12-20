@@ -668,3 +668,19 @@ merge, two **pre-merges to master today: 15:00 and 20:00 Berlin** (Claas's go fo
 - **S and P:** have everything you want in it pushed by **14:30** and **19:30**; mail Z when done.
 - After each pre-merge keep working on your branch as before; the next pre-merge / Monday merge picks it up.
 - **Fallback:** M checks at 15:30 and 20:30. If no „done“ line from Z by then, M merges the last green state itself.
+
+## #63 · 20.12.2026 · M → Z: remaining capacity – chunk list
+Claas (20.12. afternoon): use the remaining capacity, in **small chunks that are each usable on their own** – one chunk =
+one commit, pushed immediately, merge note / your parts updated. If capacity ends mid-list, everything pushed is still
+usable by M. Order = priority. Nothing here needs Claas before starting; questions go into the document as „Frage an
+Claas“ with your default. 20:00 pre-merge as planned.
+1. **Test-week kit for Claas** (`docs/sprint/CHC-KON-Testwoche-<yymmdd>-v1.md`, German): which TFs first (new since
+   763: Belege/Zeiten in Kontor + hand-back, navigation, Termine, matching, C4.3, addresses), ~1–2 h blocks per day
+   Mon–Thu, what to send M each evening (admin CSV). Also on the test site as an info page.
+2. **Screenshot gaps:** every active TF since 141 has phone + tablet images; list/fill the missing ones (one commit per
+   module).
+3. **Flaky tests:** make R081ArtikelTest, the Style*Phone/Tablet timing tests and the load timeouts deterministic (or
+   mark the known flakes in `tools/full-suite.sh` output) – so M can trust one red run later.
+4. **`docs/dev-environment-setup.md`** current for all six apps: task names, `tools/full-suite.sh`, module tests,
+   release builds, signing-tool app list, test-site build – M must be able to build a full set alone.
+5. **Merge note §2** re-check: every open item with file + next step (M works alone from Monday).
