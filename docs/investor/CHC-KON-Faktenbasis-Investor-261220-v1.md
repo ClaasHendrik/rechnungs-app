@@ -37,6 +37,8 @@ never named, TEST data only in screenshots.
 | B6 | Legal driver | receiving e-invoices mandatory for all businesses since 01.01.2025 | Jens deck p.4 |
 | B7 | Channels planned | tax advisors as multipliers; IHK, Handwerkskammer, associations; franchise systems | decisions log 29.11.; timeline v02 |
 | B8 | Brands / domains | product working name „Kontor“ (D46 formally open, trademark search pending); coors-software.com (product), chc-advisory.com, coors-solutions.com (umbrella) | decisions log 28.11.; timeline v02 |
+| B9 | Financing need (as of 06.12.) | under €15,000 in the first 12–18 months; founder starts as Einzelunternehmer – **to re-check with Claas** | quellen/dezember/Businessplan_Bruce-261206.pdf |
+| B10 | Jens's role (as of 06.12.) | branch manager (Niederlassungsleiter) of a large Berlin tax firm; sees the niche as unoccupied, wants to take part in the market entry (form open) | Businessplan 06.12.; decisions log 03.12. |
 
 ## C. Not known / placeholders (ask Claas – never invent)
 - Market size (number of target businesses DACH) – needs a public source (Destatis/IfM) before use.

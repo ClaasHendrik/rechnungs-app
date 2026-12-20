@@ -22,3 +22,11 @@ docs/sprint/shots) were not duplicated.
 | Kontor app screens – Drive-In style test (17.12., design canvas) | `artifacts/drive-in-screens-design/` (source pages; rendered set: `brand/drive-in/mockups/`) |
 | Kontor – Texte für die USP-Seiten (16.12., doc; page 1 written, pages 2–4 were pending – final texts are in website v22) | `artifacts/Kontor-Texte-USP-Seiten-261216.md` |
 | Google Play developer account, D-U-N-S … guide (17.12., doc) | `artifacts/Google-Play-Developer-Account-DUNS-Guide-261217.md` (+ PDF in `strat-pack-1/Strategy/`) |
+
+## December investor material (uploaded by Claas 20.12., `dezember/`)
+- `Businessplan_Bruce-261206.pdf`: one-page start of a business plan (06.12.): target ≤ 10 people / ≤ ~€2 m turnover,
+  founder as Einzelunternehmer, financing need **under €15,000 in the first 12–18 months**; a branch manager
+  (Niederlassungsleiter) of a large Berlin tax firm sees the niche as unoccupied and wants to take part in the market entry.
+- `Kontor-fuer-Investoren-und-Foerderer-…-v0.9.2.pdf`: 11-page deck „Unternehmensvorstellung“ (state 0.9.2, early Dec),
+  market figures and prices as bracketed placeholders.
+- `Kontor-fuer-Steuerberater-….pdf`: 9-page deck for tax firms (early Dec, before the DATEV export was built).
