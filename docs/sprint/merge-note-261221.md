@@ -45,7 +45,7 @@ other.
   2×2 buttons (763), extra-app navigation (storyboard 1–5, S), Termine in Mehr › Zusatz-Apps (764, S).
 - Known gaps:
   - No billing library yet: the subscription state comes only from the debug switch (see §3).
-  - C4.3 automatic supplier-invoice matching (later).
+  - C4.3 supplier-invoice matching: done 20.12. (suggest only, user confirms; TF 166).
 
 **Belege & Ausgaben 0.1.6 (Z)**
 - Done: receipts, expenses and bank lines, all stored in Kontor (RemoteBelege.kt, KontorBelegeHandlers.kt);
@@ -59,7 +59,7 @@ other.
 
 **Einkauf & Lager 0.1.0 (app S, Kontor handlers `KontorEinkaufHandlers.kt` Z; details in S's parts §1)**
 - Done: purchase orders, received invoices, stock in packs (pack fix 763, S).
-- Known gaps: C4.3 matching (later).
+- Known gaps: none from C4.3 (done 20.12.).
 
 **Zeiten & Projekte 0.1.0 (S)**
 - Done: on Kontor's DB (d070824); open offer, order or draft in Kontor (TF 155); project name → „Vorhaben“.
@@ -81,7 +81,7 @@ other.
 |---|---|---|
 | Remove old take-over/mirror code | `belege/` + `app/.../verbund/BelegeMoved*`, `BelegeMirror*`, `ZeitenMoved*`, `ZeitenMirror*` | Only after Claas confirms every test phone has handed back. Then delete, and drop the take-over branch in each provider. |
 | Play Billing | `domain/Entitlement.kt` (`source` = debug prefs) | Needs the INTERNET/manifest decision D-8 first. Then plug a billing source into `Entitlement.source`. |
-| C4.3 supplier-invoice matching | Einkauf / Kontor received invoices | Kontor rule, not started. |
+| C4.3 supplier-invoice matching | app/.../einkauf/OrderMatching.kt, KontorEinkaufHandlers.received(), einkauf InvoiceScreens | Done 20.12.: suggestion travels in ReceivedInvoice.suggestion (optional, old JSON reads null); user taps „Übernehmen“ + „Speichern“. Tests: OrderMatchingTest (8), contract round-trip, EinkaufInvoicesTest.orderSuggestionIsOnlyTakenOverOnSave. TF 166. |
 | Final app ids Scanner/Termine | `scanner/` and `termine/build.gradle.kts` | Claas decides before the first Play upload. Change `applicationId`, `Verbund.*_PACKAGES`, the verbund `<queries>` and the signer list. |
 | Brennholz conversion rule | Brennholz package glossary | Waits for Steven (after Christmas). |
 | Zeiten v1.1 | `zeiten/` | Waits for Claas's scope. |

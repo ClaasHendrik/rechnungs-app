@@ -192,6 +192,28 @@ fun InvoiceScreen(id: Long, onBack: () -> Unit, onSaved: () -> Unit) {
         }
         val supplierOrders = orders.filter { it.supplierId == i.supplierId }
             .sortedWith(compareBy<C.Order> { it.status != "BESTELLT" && it.status != "TEILWEISE_GELIEFERT" }.thenByDescending { it.number })
+        // C4.3 (Claas 20.12.2026): Kontor suggests the open order; nothing is assigned until „Übernehmen“ + „Speichern“.
+        val sug = i.suggestion
+        if (known && sug != null && i.purchaseOrderId == null) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val label = sug.orderNumber.ifBlank { "eine offene Bestellung" }
+                    if (orderId == sug.orderId) {
+                        Text("Bestellung $label übernommen – mit „Speichern“ zuordnen.", style = MaterialTheme.typography.titleSmall)
+                    } else {
+                        Text("Vorschlag: passt zu Bestellung $label", style = MaterialTheme.typography.titleSmall)
+                    }
+                    Text(sug.reason, style = MaterialTheme.typography.bodyMedium)
+                    if (sug.notes.isNotEmpty()) {
+                        Text("Abweichungen zur Bestellung:", style = MaterialTheme.typography.bodyMedium)
+                        sug.notes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                    }
+                    if (orderId != sug.orderId) {
+                        OutlinedButton(onClick = { orderId = sug.orderId }, modifier = Modifier.actionButton()) { Text("Übernehmen") }
+                    }
+                }
+            }
+        }
         if (known) {
             val options: List<C.Order?> = listOf(null) + supplierOrders
             SelectField("Zur Bestellung zuordnen", options, orders.firstOrNull { it.id == orderId },

@@ -60,6 +60,9 @@ class KontorEinkaufContractTest {
         assertEquals(listOf(inv), C.receivedInvoices(C.receivedInvoicesJson(listOf(inv))))
         val plain = C.ReceivedInvoice(52, "TEST Unbekannt", number = "1")
         assertEquals(plain, C.receivedInvoice(C.receivedInvoiceJson(plain)))
+        val suggested = plain.copy(suggestion = C.OrderSuggestion(41, "B-2026-007", "Einzige offene Bestellung bei diesem Lieferanten.", listOf("TEST Schrauben: berechnet 12 Pck, bestellt 10 Pck.")))
+        assertEquals(suggested, C.receivedInvoice(C.receivedInvoiceJson(suggested)))
+        assertEquals(null, C.receivedInvoice("""{"id":53,"sellerName":"TEST Alt","number":"2"}""")?.suggestion)
         listOf(C.Assignment(51, 41), C.Assignment(51, null)).forEach { assertEquals(it, C.assignment(C.assignmentJson(it))) }
         val s = C.Splits(51, inv.splits)
         assertEquals(s, C.splits(C.splitsJson(s)))

@@ -7,6 +7,11 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Seit Build 765 (kommt mit dem nächsten Build)
+- Einkauf & Lager: Bei einer Lieferantenrechnung schlägt Kontor die passende offene Bestellung vor
+  (gleiche Artikelnummern des Lieferanten oder gleiche Positionen). Abweichungen bei Menge und Preis
+  stehen ruhig darunter. Zugeordnet wird erst mit „Übernehmen“ und „Speichern“ – nie von selbst (TF 166).
+
 ## Neu in 0.9.49 (20.12.2026, Build 765) — Feinschliff Termine, Zeiten, Bedienung mit Vorlesefunktion
 
 - **Termine:** Bei einem abgesagten Tag einer Serie „Findet doch statt“ (TF 163). Bilder in den Testfällen.

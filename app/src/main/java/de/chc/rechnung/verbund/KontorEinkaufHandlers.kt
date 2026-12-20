@@ -146,10 +146,17 @@ object KontorEinkaufHandlers {
                 (l.lineTotal ?: l.netPrice?.let { p -> l.quantity?.let { p * it } ?: p })?.setScale(2, RoundingMode.HALF_UP)?.toPlainString() ?: "0.00",
                 l.vatPercent?.stripTrailingZeros()?.toPlainString().orEmpty())
         }
+        val supplierId = matchSupplier(app, r)
+        // C4.3: suggest the open order only while the invoice is not assigned yet; the user confirms in the app.
+        val suggestion = if (r.purchaseOrderId == null && supplierId != null && !r.isCreditNote) {
+            val orders = app.database.einkaufDao().allOrders().filter { it.supplierId == supplierId }.map { order(app, it) }
+            de.chc.rechnung.einkauf.OrderMatching.suggest(lines, orders)?.let { C.OrderSuggestion(it.orderId, it.orderNumber, it.reason, it.notes) }
+        } else null
         return C.ReceivedInvoice(
             r.id, r.sellerName, r.sellerTaxId, r.number, r.issueDate?.toString(), r.dueDate?.toString(), r.grandTotal?.let(::money), r.currency,
-            r.isCreditNote, r.paid, r.purchaseOrderId, matchSupplier(app, r), lines,
-            app.database.einkaufDao().splits(r.id).map { C.Split(it.lineIndex, it.kind.name, it.purchaseOrderId, it.suggested) }
+            r.isCreditNote, r.paid, r.purchaseOrderId, supplierId, lines,
+            app.database.einkaufDao().splits(r.id).map { C.Split(it.lineIndex, it.kind.name, it.purchaseOrderId, it.suggested) },
+            suggestion
         )
     }
 

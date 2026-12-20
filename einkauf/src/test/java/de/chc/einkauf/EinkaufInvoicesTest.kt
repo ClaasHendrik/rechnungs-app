@@ -109,6 +109,21 @@ class EinkaufInvoicesTest {
         assertEquals(42L, inv.splits[0].purchaseOrderId)
     }
 
+    /** C4.3: Kontor suggests the matching order with calm differences; nothing is assigned until the user saves. */
+    @Test fun orderSuggestionIsOnlyTakenOverOnSave() {
+        val i = fake.invoices.indexOfFirst { it.id == 61L }
+        fake.invoices[i] = fake.invoices[i].copy(suggestion = C.OrderSuggestion(42, "B-2026-002",
+            "Gleiche Positionen wie in der Bestellung (2 von 2).", listOf("TEST Heizöl: berechnet 12 l, bestellt 10 l.")))
+        startOnInvoices()
+        rule.onNodeWithText("TEST Ölhandel").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Vorschlag: passt zu Bestellung B-2026-002").performScrollTo().assertExists()
+        rule.onNodeWithText("TEST Heizöl: berechnet 12 l, bestellt 10 l.", substring = true).assertExists()
+        rule.onNodeWithText("Übernehmen").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(null, fake.invoices[i].purchaseOrderId)  // never booked by itself
+        rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(42L, fake.invoices[i].purchaseOrderId)
+    }
+
     @Test fun otherSenderIsNotAskedButCanBeTakenOver() {
         startOnInvoices()
         rule.onNodeWithText("Andere Absender (1) – bleiben bei den Belegen").performClick(); rule.waitForIdle()

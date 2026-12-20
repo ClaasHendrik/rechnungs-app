@@ -1495,6 +1495,15 @@
    "since": "765",
    "title": "TalkBack in Termine, Zeiten und Scanner",
    "html": "<p>Braucht die Apps „Termine“, „Zeiten & Projekte“ und „Scanner“. TalkBack einschalten (Einstellungen → Bedienungshilfen).</p><p><b>1.</b> Termine: Woche, einen Termin, das Formular und die Einstellungen durchwischen.</p><p><em>Erwartet:</em> Pfeile heißen „Woche davor/danach“, Karten „Termin öffnen“, „frei“ sagt „Neuen Termin an diesem Tag anlegen“. Schalter und Auswahlkreise werden mit ihrem Text in einem Schritt vorgelesen.</p><p><b>2.</b> Zeiten: Schalter „Eigene Adresse“ und „abrechenbar“, Auswahl bei „Rechnung erstellen“.</p><p><em>Erwartet:</em> Jeweils ein Schritt mit Text und Zustand.</p><p><b>3.</b> Scanner: Seitenliste und Felder-Seite.</p><p><em>Erwartet:</em> „Seite 2“ usw.; Entfernen-Knöpfe sagen, was entfernt wird („Steuersatz 19 % entfernen“, „Position … entfernen“); „Bezahlt/Noch offen“ ist ein Schalter.</p>"
+  },
+  {
+   "id": "tf166",
+   "nr": "TF 166",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "einkauf",
+   "since": "766",
+   "title": "Lieferantenrechnung: Vorschlag für die passende Bestellung",
+   "html": "<p>Braucht die App „Einkauf &amp; Lager“ und Kontor. In Kontor einen TEST-Lieferanten mit einer offenen Bestellung (z. B. 10 Pck TEST Schrauben zu 3,95 €) anlegen. Eine E-Rechnung desselben Lieferanten mit 12 Pck zu 4,20 € in die Belege übernehmen.</p><p><b>1.</b> Einkauf → Rechnungen → die Rechnung öffnen.</p><p><em>Erwartet:</em> Eine Karte „Vorschlag: passt zu Bestellung …“ mit dem Grund und unter „Abweichungen zur Bestellung:“ ruhig formuliert die Menge (berechnet 12, bestellt 10) und der Preis (4,20 € statt 3,95 €). Nichts ist rot, nichts ist schon zugeordnet.</p><p><b>2.</b> „Übernehmen“ tippen, dann die App ohne Speichern verlassen und die Rechnung wieder öffnen.</p><p><em>Erwartet:</em> Die Rechnung ist weiterhin keiner Bestellung zugeordnet.</p><p><b>3.</b> „Übernehmen“ und dann „Speichern“ tippen.</p><p><em>Erwartet:</em> Die Rechnung ist der vorgeschlagenen Bestellung zugeordnet, die Karte ist weg.</p><p><b>4.</b> Gegenprobe: ein Lieferant mit zwei offenen Bestellungen, deren Positionen nicht zur Rechnung passen.</p><p><em>Erwartet:</em> Kein Vorschlag; „Zur Bestellung zuordnen“ funktioniert wie bisher.</p>"
   }
  ]
 }

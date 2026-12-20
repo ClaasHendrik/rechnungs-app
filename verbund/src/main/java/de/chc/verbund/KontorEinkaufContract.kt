@@ -126,7 +126,14 @@ object KontorEinkaufContract {
         val issueDate: String? = null, val dueDate: String? = null, val grandTotal: String? = null, val currency: String = "EUR",
         val isCreditNote: Boolean = false, val paid: Boolean = false, val purchaseOrderId: Long? = null, val supplierId: Long? = null,
         val lines: List<InvoiceLine> = emptyList(), val splits: List<Split> = emptyList(),
+        /** C4.3: Kontor's suggestion for the open order this invoice belongs to (null = none, or already assigned). */
+        val suggestion: OrderSuggestion? = null,
     )
+    /**
+     * C4.3 (Claas 20.12.2026): a suggestion only – the user confirms in the app. [notes] = calm differences in
+     * quantity or price, German, shown as they are (empty = matches the order).
+     */
+    data class OrderSuggestion(val orderId: Long, val orderNumber: String, val reason: String, val notes: List<String> = emptyList())
     data class NextNumber(val year: Int, val number: String)
     data class StatusChange(val orderId: Long, val status: String)
     data class Receipt(val orderId: Long, val received: Map<Long, String>)
@@ -233,10 +240,16 @@ object KontorEinkaufContract {
         .put("number", r.number).put("issueDate", r.issueDate.orNull()).put("dueDate", r.dueDate.orNull()).put("grandTotal", r.grandTotal.orNull())
         .put("currency", r.currency).put("isCreditNote", r.isCreditNote).put("paid", r.paid).put("purchaseOrderId", r.purchaseOrderId.orNull())
         .put("supplierId", r.supplierId.orNull()).put("lines", array(r.lines, ::invoiceLineObj)).put("splits", array(r.splits, ::splitObj))
+        .put("suggestion", r.suggestion?.let(::suggestionObj).orNull())
+    private fun suggestionObj(s: OrderSuggestion) = JSONObject().put("orderId", s.orderId).put("orderNumber", s.orderNumber)
+        .put("reason", s.reason).put("notes", JSONArray(s.notes))
+    private fun suggestionOf(o: JSONObject) = OrderSuggestion(o.getLong("orderId"), o.str("orderNumber"), o.str("reason"),
+        o.optJSONArray("notes")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty())
     private fun receivedOf(o: JSONObject) = ReceivedInvoice(o.getLong("id"), o.str("sellerName"), o.str("sellerTaxId"), o.str("number"),
         o.strOrNull("issueDate"), o.strOrNull("dueDate"), o.strOrNull("grandTotal"), o.str("currency").ifBlank { "EUR" }, o.optBoolean("isCreditNote"),
         o.optBoolean("paid"), o.longOrNull("purchaseOrderId"), o.longOrNull("supplierId"),
-        listOf(o.optJSONArray("lines"), ::invoiceLineOf), listOf(o.optJSONArray("splits"), ::splitOf))
+        listOf(o.optJSONArray("lines"), ::invoiceLineOf), listOf(o.optJSONArray("splits"), ::splitOf),
+        o.optJSONObject("suggestion")?.let(::suggestionOf))
     fun receivedInvoiceJson(r: ReceivedInvoice) = receivedObj(r).toString()
     fun receivedInvoice(json: String?) = one(json, ::receivedOf)
     fun receivedInvoicesJson(r: List<ReceivedInvoice>) = array(r, ::receivedObj).toString()
