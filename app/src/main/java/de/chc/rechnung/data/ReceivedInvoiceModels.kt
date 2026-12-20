@@ -3,6 +3,8 @@ package de.chc.rechnung.data
 import androidx.room.Dao
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Upsert
@@ -14,7 +16,11 @@ import java.time.LocalDate
  * `filesDir/received/<storedName>` (so it is part of the backup); this row only holds what the
  * list needs. The full content is parsed again from the file when the invoice is opened.
  */
-@Entity(tableName = "received_invoices")
+@Entity(
+    tableName = "received_invoices",
+    foreignKeys = [ForeignKey(entity = Customer::class, parentColumns = ["id"], childColumns = ["supplierId"], onDelete = ForeignKey.SET_NULL)],
+    indices = [Index("supplierId")],
+)
 data class ReceivedInvoice(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     /** File name inside `filesDir/received/`. */
@@ -40,7 +46,9 @@ data class ReceivedInvoice(
     @ColumnInfo(defaultValue = "''")
     val sellerTaxId: String = "",
     /** Einkauf (schema 39): „Zur Bestellung zuordnen“ for the whole invoice. No FK, so deleting an order is free. */
-    val purchaseOrderId: Long? = null
+    val purchaseOrderId: Long? = null,
+    /** Schema 43 (S, 20.12.): the contact the user confirmed for this sender („Das ist es“); null = not confirmed. */
+    val supplierId: Long? = null
 )
 
 @Dao

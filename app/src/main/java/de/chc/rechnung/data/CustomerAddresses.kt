@@ -82,6 +82,9 @@ val MIGRATION_42_43 = object : Migration(42, 43) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_customer_addresses_customerId` ON `customer_addresses` (`customerId`)")
         db.execSQL("CREATE TABLE IF NOT EXISTS `customer_address_log` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `customerId` INTEGER NOT NULL, `changedAt` INTEGER NOT NULL, `oldAddress` TEXT NOT NULL, `newAddress` TEXT NOT NULL, `source` TEXT NOT NULL DEFAULT '', FOREIGN KEY(`customerId`) REFERENCES `customers`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_customer_address_log_customerId` ON `customer_address_log` (`customerId`)")
+        // The contact the user confirmed for an e-invoice (S): remembered instead of matching by name again.
+        db.execSQL("ALTER TABLE `received_invoices` ADD COLUMN `supplierId` INTEGER DEFAULT NULL REFERENCES `customers`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_received_invoices_supplierId` ON `received_invoices` (`supplierId`)")
         // The customer change stamps now also watch iban/mainIsDelivery: rebuild the two customer update triggers.
         db.execSQL("DROP TRIGGER IF EXISTS stamp_customers_update")
         db.execSQL("DROP TRIGGER IF EXISTS stamp_customers_keep")

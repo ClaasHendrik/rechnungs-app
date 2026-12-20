@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 43,
-    "identityHash": "9547e77774b0e7353009f250981c162d",
+    "identityHash": "46b078cecaa5df5a77069b191b0115f4",
     "entities": [
       {
         "tableName": "customers",
@@ -2001,7 +2001,7 @@
       },
       {
         "tableName": "received_invoices",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `storedName` TEXT NOT NULL, `originalName` TEXT NOT NULL, `receivedAt` INTEGER NOT NULL, `sellerName` TEXT NOT NULL, `number` TEXT NOT NULL, `issueDate` INTEGER, `dueDate` INTEGER, `grandTotal` REAL, `currency` TEXT NOT NULL, `syntax` TEXT NOT NULL, `sourceKind` TEXT NOT NULL, `isCreditNote` INTEGER NOT NULL, `paid` INTEGER NOT NULL, `sellerTaxId` TEXT NOT NULL DEFAULT '', `purchaseOrderId` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `storedName` TEXT NOT NULL, `originalName` TEXT NOT NULL, `receivedAt` INTEGER NOT NULL, `sellerName` TEXT NOT NULL, `number` TEXT NOT NULL, `issueDate` INTEGER, `dueDate` INTEGER, `grandTotal` REAL, `currency` TEXT NOT NULL, `syntax` TEXT NOT NULL, `sourceKind` TEXT NOT NULL, `isCreditNote` INTEGER NOT NULL, `paid` INTEGER NOT NULL, `sellerTaxId` TEXT NOT NULL DEFAULT '', `purchaseOrderId` INTEGER, `supplierId` INTEGER, FOREIGN KEY(`supplierId`) REFERENCES `customers`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
         "fields": [
           {
             "fieldPath": "id",
@@ -2099,6 +2099,12 @@
             "columnName": "purchaseOrderId",
             "affinity": "INTEGER",
             "notNull": false
+          },
+          {
+            "fieldPath": "supplierId",
+            "columnName": "supplierId",
+            "affinity": "INTEGER",
+            "notNull": false
           }
         ],
         "primaryKey": {
@@ -2107,8 +2113,30 @@
             "id"
           ]
         },
-        "indices": [],
-        "foreignKeys": []
+        "indices": [
+          {
+            "name": "index_received_invoices_supplierId",
+            "unique": false,
+            "columnNames": [
+              "supplierId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_received_invoices_supplierId` ON `${TABLE_NAME}` (`supplierId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "customers",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "supplierId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
       },
       {
         "tableName": "expenses",
@@ -4604,7 +4632,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9547e77774b0e7353009f250981c162d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '46b078cecaa5df5a77069b191b0115f4')"
     ]
   }
 }

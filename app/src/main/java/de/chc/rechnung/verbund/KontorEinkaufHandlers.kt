@@ -162,6 +162,7 @@ object KontorEinkaufHandlers {
 
     /** The supplier contact of a received invoice: same VAT-ID/tax number, else same name (suppliers first). */
     suspend fun matchSupplier(app: RechnungApp, r: ReceivedInvoice): Long? {
+        r.supplierId?.let { return it } // confirmed by the user (schema 43)
         val contacts = app.database.customerDao().getAll().filter { !it.isDraft }.sortedByDescending { it.contactRole.isSupplier }
         if (r.sellerTaxId.isNotBlank()) contacts.firstOrNull { ReceivedInvoices.taxKey(it.vatId, "") == r.sellerTaxId }?.let { return it.id }
         return contacts.firstOrNull { it.name.trim().equals(r.sellerName.trim(), ignoreCase = true) }?.id

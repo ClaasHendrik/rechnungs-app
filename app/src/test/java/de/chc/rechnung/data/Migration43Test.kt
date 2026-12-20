@@ -8,7 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Schema 43: customers keep their data (iban empty, Rechnungsadresse = delivery); extra addresses and log cascade. */
+/** Schema 43: customers keep their data (iban empty, Rechnungsadresse = delivery); extra addresses and log cascade; a confirmed e-invoice sender is set to null. */
 @RunWith(AndroidJUnit4::class)
 class Migration43Test {
     @get:Rule
@@ -30,7 +30,10 @@ class Migration43Test {
             db.execSQL("INSERT INTO customer_addresses (customerId, label, street, postalCode, city) VALUES (7, 'TEST Lager', 'TEST Gasse', '12345', 'TEST Ort')")
             db.execSQL("INSERT INTO customer_address_log (customerId, changedAt, oldAddress, newAddress, source) VALUES (7, 1, 'a', 'b', 'EDIT')")
             db.query("SELECT isDelivery, country FROM customer_addresses").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)); assertEquals("Deutschland", c.getString(1)) }
+            db.execSQL("INSERT INTO received_invoices (id, storedName, originalName, receivedAt, sellerName, number, currency, syntax, sourceKind, isCreditNote, paid, supplierId) " +
+                "VALUES (3, 'x.xml', 'x.xml', 0, 'TEST Lieferant', '1', 'EUR', 'CII', 'XML', 0, 0, 7)")
             db.execSQL("DELETE FROM customers WHERE id = 7")
+            db.query("SELECT supplierId FROM received_invoices WHERE id = 3").use { c -> c.moveToFirst(); assertEquals(true, c.isNull(0)) } // SET NULL
             db.query("SELECT (SELECT COUNT(*) FROM customer_addresses) + (SELECT COUNT(*) FROM customer_address_log)").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
         }
     }

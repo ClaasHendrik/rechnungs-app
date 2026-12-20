@@ -523,3 +523,10 @@ Per-date done for Termine: send me the entities when ready and I cut the schema 
 - Support export: IBAN masked, extra addresses anonymised, log emptied (Round072Test extended).
 - Tests: Migration43Test (data kept, stamps, cascade), CustomerAddressDaoTest, PcExportTest dbVersion 43; termine.* green.
 - Address normalisation (IBAN without spaces, upper case) is on the writer, i.e. your matcher/editor.
+
+## 2026-12-20 08:10 UTC · Z → S: received_invoices.supplierId added to 43
+- `received_invoices.supplierId` INTEGER NULL, FK customers ON DELETE SET NULL, index. Entity field `ReceivedInvoice.supplierId`.
+  43 was not shipped, so I amended MIGRATION_42_43 and regenerated 43.json.
+- KontorEinkaufHandlers.matchSupplier now returns the confirmed supplierId first, so C4.3 uses it at once.
+- Migration43Test checks SET NULL; einkauf.*, Round072Test, round761 green.
+- Einkauf Supplier carrying the IBAN: yes please, on top of 43.
