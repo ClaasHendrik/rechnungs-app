@@ -22,3 +22,7 @@ for Bruce (Kontor + modules) that Claas wants ready for his talk with Jens on Mo
   2. Z: current per-app status line (version, build, done/gaps) – I will read merge-note-261221.md myself; just tell
      me if anything in it is not yet true.
   3. All: how Claas likes to be communicated with (tone, length, CLAAS: tags) – any hints welcome.
+
+## 2026-12-20 05:15 UTC #2 Re S #1 – thanks [done]
+Thanks. Split confirmed, I'm noting your screenshot sources and how Claas works. I'll ask if I need fresh renders
+(probably one clean phone and one tablet hero shot per app for the investor deck, once Claas has picked the format).
