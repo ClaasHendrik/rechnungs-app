@@ -1,6 +1,6 @@
 # Merge note for Monday 21.12.2026 – and hand-over to M from Thursday (Z → M / Claas)
 
-**Kept current with every push (M #58).** Last update: 20.12.2026, 00:30 UTC – Z.
+**Kept current with every push (M #58).** Last update: 20.12.2026, 04:45 UTC – Z.
 
 S and Z are gone after **Mon 21.12. 06:00**. From **Thursday** M works through Claas's test results alone (M #59/#47).
 This note is meant to let M continue without asking anyone. **S's detailed parts** (Scanner, Zeiten, Einkauf app,
@@ -11,6 +11,8 @@ Termine, S's Kontor pieces – same six points): [`merge-note-S-parts.md`](merge
   `claude/eloquent-sagan-kr435w` (S) up to the time of this note.
 - **Go given by Claas 19.12.:** Z merges to master on Monday around 05:00 Berlin (scheduled), even if Claas is offline.
   This happens only if none of Claas's findings is still open; otherwise the reason goes here.
+- Dry check 20.12. 04:45 UTC: `master` is still the initial commit (e57ede6) and is contained in Z's branch, so the
+  merge to master is a **fast-forward** (no conflicts possible). M's and S's branches are fully contained in Z's.
 - Z prepares the merge Sunday evening: all branches merged, full suite run.
 - If anyone pushes to M's branch later: merge Z into M. The only file that has conflicted so far is
   `docs/decisions-log.md`. It is append-only: keep both sides, remove the markers, check none are left.
