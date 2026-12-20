@@ -11,3 +11,14 @@ docs/sprint/shots) were not duplicated.
     guide, ad overview.
   - `Branding/`: Nordlicht II style guide, brand system "Drive-In", ad series.
   - `Industry Packages/`: process flowcharts / use cases P1–P8 (10.–11.12.).
+
+## claude.ai artifacts (Claas's account), checked 20.12.2026 by P
+| Artifact | Where in the repo |
+|---|---|
+| Kontor roll-out timeline (17.12., v01 HTML) | `docs/planung/rollout-zeitplan.html` (byte-identical). v02: `strat-pack-1/Strategy/Critical_Path_Timeline_20261217_v02.pdf` |
+| German craft trades in figures (17.12.) | `docs/planung/handwerk-zahlen.html` + `.pdf` (identical) |
+| Competitor price models (17.12.) | `docs/planung/preise-wettbewerb.html` (identical) |
+| Coors · CHC Brand System – Drive-In (16.12.) | `brand/drive-in/` (identical index.html) |
+| Kontor app screens – Drive-In style test (17.12., design canvas) | `artifacts/drive-in-screens-design/` (source pages; rendered set: `brand/drive-in/mockups/`) |
+| Kontor – Texte für die USP-Seiten (16.12., doc; page 1 written, pages 2–4 were pending – final texts are in website v22) | `artifacts/Kontor-Texte-USP-Seiten-261216.md` |
+| Google Play developer account, D-U-N-S … guide (17.12., doc) | `artifacts/Google-Play-Developer-Account-DUNS-Guide-261217.md` (+ PDF in `strat-pack-1/Strategy/`) |

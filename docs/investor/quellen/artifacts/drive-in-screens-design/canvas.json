@@ -1,0 +1,117 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Angebot.dc.html": {
+      "h": 844,
+      "title": "07 Angebot",
+      "w": 390,
+      "x": 470,
+      "y": 964
+    },
+    "ERechnung.dc.html": {
+      "h": 844,
+      "title": "09 E-Rechnung",
+      "w": 390,
+      "x": 1410,
+      "y": 964
+    },
+    "Kunde.dc.html": {
+      "h": 844,
+      "title": "06 Kunde",
+      "w": 390,
+      "x": 0,
+      "y": 964
+    },
+    "Kunden.dc.html": {
+      "h": 844,
+      "title": "05 Kunden",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "title": "01 Start",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "NeueRechnung.dc.html": {
+      "h": 844,
+      "title": "04 Neue Rechnung",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Piece-vpb4.dc.html": {
+      "frameless": true,
+      "h": 696,
+      "title": "Main",
+      "w": 390,
+      "x": 4028,
+      "y": 1045
+    },
+    "Rechnung.dc.html": {
+      "h": 844,
+      "title": "03 Rechnung",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Rechnungen.dc.html": {
+      "h": 844,
+      "title": "02 Rechnungen",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Zahlungen.dc.html": {
+      "h": 844,
+      "title": "08 Zahlungen",
+      "w": 390,
+      "x": 940,
+      "y": 964
+    },
+    "Zeiten.dc.html": {
+      "h": 844,
+      "title": "10 Zeiten & Projekte",
+      "w": 390,
+      "x": 1880,
+      "y": 964
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-16T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "Kontor app · Drive-In style test (not the app's brand)",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Rechnungen.dc.html",
+    "Rechnung.dc.html",
+    "NeueRechnung.dc.html",
+    "Kunden.dc.html",
+    "Kunde.dc.html",
+    "Angebot.dc.html",
+    "Zahlungen.dc.html",
+    "ERechnung.dc.html",
+    "Zeiten.dc.html",
+    "Piece-vpb4.dc.html"
+  ],
+  "pages": [],
+  "title": "Kontor app screens — Drive-In style test"
+}
