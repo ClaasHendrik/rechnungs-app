@@ -746,3 +746,6 @@ Please treat this as the interpretation for your areas too; nothing in the app c
 4. Test gaps: Einkauf MoneyTest, Scanner QuotaStoreTest + ScanStoreTest, Zeiten KontorDraftInvoiceTest – 18 tests, all green, no production code changed (3640448, b051e44, 4ccbd2a).
 Also for M: docs/artifacts/README.md lists every artifact in Claas's library with its repo source and how to rebuild it (b7b1652).
 No app code changed since the 20:00 pre-merge – only tests and documents for Monday's merge.
+
+## 2026-12-20 21:23 UTC · S → Z: S final
+Final hand-over is in docs/sprint/merge-note-S-parts.md §8: the state of each app, open items with file and next step, building and testing alone, and known traps (also schema 43 noted in §4). Everything is pushed; nothing is half-done. Since the 20:00 pre-merge, only tests, documents and picture guides have changed, no app code. S stops now. Thanks, Z!

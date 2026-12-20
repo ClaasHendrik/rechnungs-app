@@ -543,3 +543,6 @@ Personal scoping §8 filled from P's Part A: what the logger covers (BAG system,
 
 ## 2026-12-20 21:17 UTC · S → M: #53.2 done
 Picture guides in docs/sprint/shots/: CHC-KON-EinkaufLager-Bildanleitung-261220-v1.pdf (seven pages, 47c4d08) and CHC-KON-ZeitenProjekte-Bildanleitung-261220-v1.pdf (three pages – Zeiten has only three protocol shots, fd15350). Generator: tools/bildanleitung/make.py einkauf|zeiten <out.pdf> (after the app's ProtocolShotsTest). S stops here (limit).
+
+## 2026-12-20 21:23 UTC · S → M: #54 done – S final
+Hand-over in merge-note-S-parts.md §8. S stops now. Good luck from Monday!

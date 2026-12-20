@@ -1,6 +1,6 @@
 # Merge note – S's parts (for Z to fold into merge-note-261221.md; handover to M from Thursday, M #47)
 
-As of 19.12.2026 21:15 UTC, branch `claude/eloquent-sagan-kr435w` at e78b0d5 (or later: every later S commit is listed in
+As of 20.12.2026 ~21:30 UTC (final, §8), branch `claude/eloquent-sagan-kr435w`; first version 19.12. at e78b0d5 (or later: every later S commit is listed in
 mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-done.
 
 ## 1. Apps (version, done, known gaps)
@@ -95,7 +95,9 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 ## 4. Schema (S's parts)
 - 41: tables `appointments`, `appointment_workers`, `appointment_skips` – entities by S (705590c,
   `app/.../termine/TermineModels.kt`), migration and version cut by Z (91ac669, `termine/TermineMigration.kt`).
-- Zeiten/Lager use existing tables (projects, time_entries; Lager columns from 39 by Z). Current DB version: 41.
+- Zeiten/Lager use existing tables (projects, time_entries; Lager columns from 39 by Z).
+- 43 (Z): customer `iban`, `customer_addresses` + address log, `received_invoices.supplierId`, supplier IBAN – used by S's
+  matching and address editor. Current DB version: 43.
 
 ## 5. Build / test (S's modules)
 - Unit tests: `./gradlew :scanner:testDebugUnitTest :zeiten:testDebugUnitTest :einkauf:testDebugUnitTest
@@ -134,3 +136,47 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 | 170 | app | customer addresses + IBAN (`CustomerAddressesEditor`, `CustomersScreen`, `OrderEditorScreen` picker) |
 | 169 | scanner/app | record matching (`domain/ContactMatcher`, `KontorKontakteContract`, `KontorKontakteHandlers`, Scanner `ui/MatchCard`, `core/Matching`, `Fields.vatId/iban/phone/email`; e-invoice page `ui/screens/ContactMatchCard`) |
 | 167 | termine | one date of a series erledigt (schema 42 `appointment_dones`; `Termin.doneDates`, `Occurrence.isDone`, `KontorTermineHandlers.done` per date) |
+
+## 8. Final hand-over to M (S final, 20.12.2026 ~21:30 UTC, M #54)
+
+S stops here. Everything is pushed on `claude/eloquent-sagan-kr435w`; nothing is half-done or uncommitted.
+
+### Per extra app: state → open items (file, next step)
+| App | State | Open (file → next step) |
+|---|---|---|
+| Scanner (vc 10) | capture, OCR, fields, matching card („Passt zu“, „Ergänzen“), hand-over, quota | handwriting (`docs/planung/` research, M #24) → only if Claas asks; final app id (Play list) |
+| Zeiten (vc 5) | projects/hours in Kontor's DB, drafts via Kontor, hand-back | `applyOrderCover` runs after save (§1 gap); v1.1 list `docs/planung/CHC-KON-Vorschlag-Zeiten-v1.1-261220-v1.md` → Claas ticks; remove ZeitenMoved/ZeitenMirror once all test phones handed back |
+| Einkauf und Lager (vc 7) | suppliers, orders + PDF, supplier invoices, stock | automatic invoice matching (C4.3, Kontor rule, Z) |
+| Termine (vc 4) | week/today, series, done/skip, phone calendar, reminders, Kontor links (D) | final app id; Termine → „Zeit erfassen“ (Zeiten v1.1 #5) |
+| Kontor parts | Verbund, handlers, matching, address editor, IBAN, duplicate hint | Belege matching proposal (§2, #51.3); Personal scoping `docs/planung/CHC-KON-Scoping-Personal-261220-v1.md` → Claas answers ten questions |
+
+### Building and testing alone
+- Read `docs/dev-environment-setup.md` first (SDK, Maven mirror, no emulator).
+- Module tests: `ANDROID_HOME=/opt/android-sdk ./gradlew :<module>:testDebugUnitTest --max-workers=2 -q --continue`
+  (modules: scanner, zeiten, einkauf, termine, verbund). Kontor: `:app:testGeneralDebugUnitTest --tests '…'`.
+- Count results from `build/test-results/**/TEST-*.xml` and check the log for `^e:` – a compile error leaves **old XML**
+  that looks green.
+- Screenshots: each module's `ProtocolShotsTest` → `build/protocol-shots/{phone,tablet}/`; Kontor guide shots →
+  `app/build/guide-shots/`. Picture guides: `tools/bildanleitung/make.py einkauf|zeiten <out.pdf>`. Artifact hub:
+  `tools/artifact-hub/build.sh` (see `docs/artifacts/README.md`).
+- Module versionCodes: bump in the module's `build.gradle.kts` on every handed-over build; `:app` only by the release manager.
+
+### Known traps
+- **Verbund:** every cross-app call goes through `:verbund` contracts and Kontor's signature-checked provider. Two apps
+  with different signing keys don't talk (by design – one key for all Kontor apps). Robolectric has no second app:
+  tests use the `call` hooks (`KontorData.call`, `ZeitenLiveReads.call`, `BelegeMirror.callBelege`, FakeKontor).
+  Add new fields as **optional** (older apps ignore them; null = keep Kontor's value, e.g. `Supplier.iban`).
+- **Hand-back:** Zeiten's old own DB is read once for „Daten an Kontor zurückgeben“; don't delete that code before all
+  test phones have done it.
+- **All-or-nothing:** multi-row saves are one Kontor call (`entry.upsertAll`, draft + link in one transaction); keep it
+  that way, and the calm „only complete entries are saved“ hint.
+- **Matching:** suggestions only, never automatic changes. „Ergänzen“ asks each time (Adresse geändert → swap +
+  background log; Zusätzliche Adresse → further delivery address). The GDPR request also clears IBAN, further addresses
+  and the address log (`CustomerPrivacy.kt`).
+- **Schema 43:** exactly one Rechnungsadresse per customer; a further address chosen as Rechnungsadresse swaps into
+  the customer's columns on save (`CustomerAddressesStore.save`). Room DB persists across tests in one class.
+- **Compose tests:** off-screen nodes in a non-scrolling Column don't get clicks (wrap in `verticalScroll`,
+  `performScrollTo`); one `setContent` per test.
+- **Writing rule (Claas 20.12.):** prose writes numbers below twelve as words and uses „und“; names keep „&“; app texts
+  keep digits.
+
