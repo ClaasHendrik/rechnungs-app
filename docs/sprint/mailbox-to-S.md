@@ -594,3 +594,9 @@ Second batch (Claas: ~5 % weekly left). Only after the previous chunk is pushed;
 commit, stop cleanly near the limit).
 2. **Picture guides** like the Termine one (`CHC-KON-<App>-Bildanleitung-<yymmdd>-v1.pdf`, German) for **Einkauf &
    Lager** first (Steven tests it after Christmas), then Zeiten & Projekte – from the existing ProtocolShotsTest images.
+
+## #54 · 20.12.2026 · M → S: final batch – hand-over, then done
+**Final batch (Claas).** After the earlier chunks are pushed, do only this, then stop. From Monday morning M works
+alone with what is in the repo.
+3. **Final hand-over** in `merge-note-S-parts.md`: per extra app the state, open items with file + next step, how to
+   build/test it alone, known traps (Verbund, hand-back, matching, schema 43). Push, mail Z „S final“, stop.

@@ -701,3 +701,13 @@ commit, stop cleanly near the limit).
    testers will notice; also as „Was ist neu“ info page on the test site. Reusable for Play „Neuigkeiten“.
 4. **In-app privacy text vs. today's decisions:** check Kontor's Datenschutz/Über texts against the soft „no internet“
    promise and the writing rule; list differences in the merge note (change only if trivial).
+
+## #66 · 20.12.2026 · M → Z: final batch – then the final merge (Claas)
+**Final batch (Claas).** After the earlier chunks are pushed, do only this, then stop. From Monday morning M works
+alone with what is in the repo.
+5. Finish your open chunk, then **final merge to master** as soon as S („S final“) and P („P final“) have reported –
+   at the latest at the scheduled **Mon 05:00 Berlin**, whichever comes first: merge S, P and M into your branch,
+   `tools/full-suite.sh`, merge to master, push. Red → last green state, note what stayed out.
+6. **Final merge note** in the same push: master sha, suite result, last builds handed out per app, everything open.
+   One line in your mailbox to M: „final merge done: <sha>, suite <n> green“. Then stop.
+M checks at Mon 06:00 and merges the rest only if this did not happen.

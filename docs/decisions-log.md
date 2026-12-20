@@ -3334,3 +3334,6 @@ Z #63 (test-week kit, screenshot gaps, flaky tests, dev setup, merge note), S #5
 
 ## 20.12.2026 — Underpromise/overdeliver; writing rule; launch working assumption (Claas, via P and S)
 Logged as P #6/#7 and S 19:05/19:07: Kontor alone on 31.03.2027 is a **working assumption**, extra apps after launch; principle „underpromise and overdeliver“; prose writes numbers below twelve as words and „und“ for „&“, but names keep „&“ and app texts keep digits. All in `docs/working-guidelines.md`.
+
+## 20.12.2026 — Final batch and final merge (Claas)
+P #8 / S #54: final hand-over notes, then stop. Z #66: final merge to master as soon as S and P report final (latest Mon 05:00), final merge note. From Monday M works alone.
