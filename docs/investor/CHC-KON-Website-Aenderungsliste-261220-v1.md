@@ -131,5 +131,5 @@ customers (price position is for investors and partners only).
 | F1 | yes | „iPhone und iPad sind geplant.“ |
 | F2 | no number anywhere | „Mehrere kostenlose Branchenpakete …“ |
 | D1 | asterisk wording as in the Jens texts | asterisk on the Internet claims on Ihre Daten and Warum Kontor, footnote below; app privacy notice (legal text, true today) unchanged |
-| D2 | no price argument | page structure unchanged, no price comparison added |
+| D2 | no price argument; „Preisbewusst“ card stays (Claas, 20.12.) | page structure unchanged, no price comparison added |
 | U1 | question to P | brand line unchanged („Kontor by Coors Software“) |
