@@ -23,3 +23,7 @@ git fetch origin master && git log origin/master -3 --oneline
 ```
 The top commit should be Z's „Pre-merge 20:00 …“; Z's line in `docs/sprint/mailbox-to-M.md` gives the suite result.
 Anything P pushed after 19:30 goes into merge 3.
+
+## Result (Z, 20.12.2026 19:38 Berlin)
+Done. master = 5cba3ec, full suite 624 tests green. Contains P's branch up to 5f1bd01 (consent note for the Über uns
+comic): legal memo, deck v12, summary v6, guidelines 15/16, website v26 queue. Next and last: final merge Mon 21.12. 05:00.
