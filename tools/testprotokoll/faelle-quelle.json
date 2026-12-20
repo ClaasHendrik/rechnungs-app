@@ -1154,7 +1154,7 @@
    "section": "Neu in Build 762",
    "since": "762",
    "title": "Untere Leiste: „Betrieb“ heißt jetzt „Mehr“",
-   "html": "<p><b>1.</b> Unten in der Leiste (Tablet: links) den fünften Punkt ansehen.</p><p><em>Erwartet:</em> Er heißt <b>„Mehr“</b> und zeigt drei Punkte als Symbol. Die Leiste lautet: Start · Verkauf · Kunden · Geld · Mehr.</p><p><b>2.</b> „Mehr“ antippen.</p><p><em>Erwartet:</em> Die Seite heißt oben „Mehr“ und zeigt wie bisher Firmendaten &amp; Steuer, Artikel, Datensicherung, Hilfe usw.</p><p><b>3.</b> Mehr → Firmendaten &amp; Steuer öffnen.</p><p><em>Erwartet:</em> Der erste Reiter heißt dort weiterhin „Betrieb“ (Ihre Firmendaten), der zweite „App“.</p>"
+   "html": "<p><b>1.</b> Unten in der Leiste (Tablet: links) den fünften Punkt ansehen.</p><p><em>Erwartet:</em> Er heißt <b>„Mehr“</b> und zeigt drei Punkte als Symbol. Die Leiste lautet: Start · Verkauf · Kunden · Geld · Mehr.</p><p><b>2.</b> „Mehr“ antippen.</p><p><em>Erwartet:</em> Die Seite heißt oben „Mehr“ und zeigt wie bisher Firmendaten &amp; Steuer, Artikel, Datensicherung, Hilfe usw.</p><p><b>3.</b> Mehr → Firmendaten &amp; Steuer öffnen.</p><p><em>Erwartet:</em> Der erste Reiter heißt dort weiterhin „Betrieb“ (Ihre Firmendaten), der zweite „App“.</p><figure><img src=\"img/K767_05_mehr_zusatz_apps.jpg\" alt=\"Mehr in der unteren Leiste\" /><figcaption>Mehr in der unteren Leiste</figcaption></figure>"
   },
   {
    "id": "tf148",
@@ -1395,7 +1395,7 @@
    "section": "Neu in Build 763",
    "since": "763",
    "title": "Startseite: „Beleg erfassen“ und „Zeit erfassen“ öffnen die Zusatz-App",
-   "html": "<p>Braucht Kontor 763 und „Belege &amp; Ausgaben“ bzw. „Zeiten &amp; Projekte“ (installiert). Nur TEST-Daten.</p><p><b>1.</b> Kontor → Start → „Zeit erfassen“.</p><p><em>Erwartet:</em> „Zeiten &amp; Projekte“ öffnet sich gleich mit dem Formular „Zeit erfassen“.</p><p><b>2.</b> Zurück-Taste (ohne zu speichern) – oder eine TEST-Zeit speichern.</p><p><em>Erwartet:</em> Sie sind wieder auf Kontors Startseite.</p><p><b>3.</b> Dasselbe mit „Beleg erfassen“.</p><p><em>Erwartet:</em> „Belege &amp; Ausgaben“ öffnet gleich einen neuen Beleg; Zurück führt zu Kontor.</p><p><b>4.</b> Kontor → Mehr → Zusatzbereiche → „Wenn die Zusatz-App da ist“ → „in Kontor bleiben“. Dann Start → „Zeit erfassen“.</p><p><em>Erwartet:</em> Das Formular öffnet sich in Kontor selbst, wie bisher. Danach wieder „in der App öffnen“ wählen.</p>"
+   "html": "<p>Braucht Kontor 763 und „Belege &amp; Ausgaben“ bzw. „Zeiten &amp; Projekte“ (installiert). Nur TEST-Daten.</p><p><b>1.</b> Kontor → Start → „Zeit erfassen“.</p><p><em>Erwartet:</em> „Zeiten &amp; Projekte“ öffnet sich gleich mit dem Formular „Zeit erfassen“.</p><p><b>2.</b> Zurück-Taste (ohne zu speichern) – oder eine TEST-Zeit speichern.</p><p><em>Erwartet:</em> Sie sind wieder auf Kontors Startseite.</p><p><b>3.</b> Dasselbe mit „Beleg erfassen“.</p><p><em>Erwartet:</em> „Belege &amp; Ausgaben“ öffnet gleich einen neuen Beleg; Zurück führt zu Kontor.</p><p><b>4.</b> Kontor → Mehr → Zusatzbereiche → „Wenn die Zusatz-App da ist“ → „in Kontor bleiben“. Dann Start → „Zeit erfassen“.</p><p><em>Erwartet:</em> Das Formular öffnet sich in Kontor selbst, wie bisher. Danach wieder „in der App öffnen“ wählen.</p><figure><img src=\"img/K767_04_start_zusatz_apps.jpg\" alt=\"Start: „Beleg erfassen“\" /><figcaption>Start: „Beleg erfassen“</figcaption></figure>"
   },
   {
    "id": "tf154",
@@ -1403,7 +1403,7 @@
    "section": "Neu in Build 763",
    "since": "763",
    "title": "Mehr: installierte Zusatz-Apps direkt oben",
-   "html": "<p>Braucht Kontor 763 und mindestens eine Zusatz-App.</p><p><b>1.</b> Kontor → Mehr.</p><p><em>Erwartet:</em> Ganz oben der Abschnitt „Zusatz-Apps“ mit einer Zeile je installierter App, z. B. „Zeiten &amp; Projekte öffnen“. Nicht installierte Apps stehen dort nicht – nur weiter unter Zusatzbereiche. Ohne jede Zusatz-App fehlt der Abschnitt ganz.</p><p><b>2.</b> Eine der Zeilen antippen, dann Zurück.</p><p><em>Erwartet:</em> Die App öffnet sich; Zurück führt wieder zu Kontor → Mehr.</p>"
+   "html": "<p>Braucht Kontor 763 und mindestens eine Zusatz-App.</p><p><b>1.</b> Kontor → Mehr.</p><p><em>Erwartet:</em> Ganz oben der Abschnitt „Zusatz-Apps“ mit einer Zeile je installierter App, z. B. „Zeiten &amp; Projekte öffnen“. Nicht installierte Apps stehen dort nicht – nur weiter unter Zusatzbereiche. Ohne jede Zusatz-App fehlt der Abschnitt ganz.</p><p><b>2.</b> Eine der Zeilen antippen, dann Zurück.</p><p><em>Erwartet:</em> Die App öffnet sich; Zurück führt wieder zu Kontor → Mehr.</p><figure><img src=\"img/K767_05_mehr_zusatz_apps.jpg\" alt=\"Mehr: installierte Zusatz-Apps oben\" /><figcaption>Mehr: installierte Zusatz-Apps oben</figcaption></figure>"
   },
   {
    "id": "tf155",
