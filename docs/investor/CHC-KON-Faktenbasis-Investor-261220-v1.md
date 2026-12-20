@@ -45,3 +45,22 @@ never named, TEST data only in screenshots.
 - Funding need, use of funds, valuation, cap table, company form (Gewerbe registration pending per timeline v02).
 - Revenue forecast – only as a clearly labelled scenario calculation from B1 × assumed users, if Claas wants one.
 - Team beyond Claas.
+
+## D. Market facts (added 20.12.2026, P – web search; Destatis pages could not be opened from this session)
+| # | Fact | Value | Source | Used for |
+|---|---|---|---|---|
+| D1 | Craft businesses (Handwerksbetriebe) DE | 1,038,126 (2025, projection); 1,038,254 (2024); 1,037,073 (2023) | ZDH time series, zdh.de/daten-fakten/betriebszahlen/handwerk-im-zeitverlauf/ | Jens deck „Der Markt“ |
+| D2 | Size distribution | 59.4 % under 5 employees, 20.7 % with 5–9 → ≈ 80 % under 10 (P's sum, 2021 shares applied to 2025 ⇒ ≈ 830,000) | ZDH „Verteilung BKL 2021“ PDF | Jens deck |
+| D3 | Largest group | Ausbaugewerbe is by far the largest trade group in construction and in the Handwerk as a whole | Destatis press release PD26_143 (April 2026), Handwerkszählung 2024 | Jens deck |
+| D4 | Paper in daily work | 30 % of businesses do their bookkeeping with pen and paper; 42 % site documentation | HERO study via handwerksblatt.de (date not shown) | Jens deck |
+| D5 | Persons working in Handwerk 2024 | ≈ 6.0 million | Destatis Strukturdaten 2024 | background |
+
+**Caveats (full disclosure):** ZDH counts *registered* businesses (Handwerksrolle). The Destatis Handwerkszählung counts only
+economically active companies (VAT returns or employees) and arrives at a clearly smaller number – exact 2024 figure still
+to be pulled (destatis.de is blocked here). The Bau share in figures is open. Market sizing for investors must use the
+smaller Destatis base (low case).
+
+**Revenue arithmetic (Jens deck „Was 0,1 %, 1 % und 2 % bedeuten würden“):** base 1,038,126 × share × €8 gross.
+Net per subscription ≈ €5.71 (8 / 1.19 VAT, minus 15 % Google Play subscription fee). 0.1 % = 1,038 paying ⇒ €8,300 gross /
+≈ €5,900 net per month; 1 % = 10,381 ⇒ €83,000 / ≈ €59,300; 2 % = 20,763 ⇒ €166,100 / ≈ €118,600. No costs deducted.
+„Paying businesses“, not users – the free version means users > payers.

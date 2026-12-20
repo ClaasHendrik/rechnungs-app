@@ -110,16 +110,16 @@ async function icon(name, color, size = 256) {
   s.addNotes("Gesprächsgrundlage, kein Pitch. Ziel: Jens versteht den Stand, kann ihn weitertragen, und wir finden gemeinsam Ansätze, die wir selbst noch nicht sehen.");
 
   // ---------- 2 Agenda
-  s = slide("CONTENT", "Agenda", "Zehn kurze Punkte – Fragen jederzeit");
+  s = slide("CONTENT", "Agenda", "Elf kurze Punkte – Fragen jederzeit");
   const agenda = [
     ["MdUpdate", "Seit unserem letzten Gespräch"], ["MdApps", "Eine Haupt-App, fünf Zusatz-Apps"], ["MdSmartphone", "Das Büro passt in die Hosentasche"],
-    ["MdFavorite", "Was Betriebe davon haben"], ["MdGroups", "Was alle anderen davon haben"], ["MdAccountBalance", "Was Steuerkanzleien davon haben"],
+    ["MdFavorite", "Was Betriebe davon haben"], ["MdGroups", "Was alle anderen davon haben"], ["MdAccountBalance", "Was Steuerkanzleien davon haben"], ["MdInsights", "Der Markt: Handwerk und Bau"],
     ["MdBrandingWatermark", "White Label: drei Wege"], ["MdPeople", "Tester finden"], ["MdHandshake", "Wobei Du helfen könntest"], ["MdTimeline", "Der Weg bis zum Marktstart"],
   ];
   for (const [i, [ic, t]] of agenda.entries()) {
-    const col = i < 5 ? 0 : 1, row = i % 5;
-    const x = M + col * 6.1, y = 1.8 + row * 0.98;
-    await dot(s, x, y, 0.7, i === 5 ? K.coral : K.midnight, ic);
+    const col = i < 6 ? 0 : 1, row = i < 6 ? i : i - 6;
+    const x = M + col * 6.1, y = 1.75 + row * 0.84;
+    await dot(s, x, y, 0.66, i === 6 ? K.coral : K.midnight, ic);
     txt(s, [{ text: String(i + 1).padStart(2, "0") + "  ", options: { color: K.coralDeep, bold: true } }, { text: t }], { x: x + 0.9, y: y + 0.12, w: 5, h: 0.5, fontSize: 18, valign: "middle" });
   }
 
@@ -373,6 +373,45 @@ async function icon(name, color, size = 256) {
   const built = ["Pflichtangaben nach § 14 Abs. 4 UStG vor dem Abschluss geprüft", "§ 19, 19 % und 7 %, § 13b, steuerfrei", "abgeschlossene Rechnungen unveränderbar, Korrektur per Storno", "Export-Protokoll mit Prüfsumme", "E-Rechnung geprüft mit dem Mustang-Validator (EN 16931, KoSIT-Regeln)"];
   txt(s, built.map((b, j) => ({ text: b, options: { bullet: true, breakLine: j < built.length - 1 } })), { x: 8.55, y: 2.5, w: 3.95, h: 2.9, fontSize: 13, color: K.frost, paraSpaceAfter: 6 });
   txt(s, [{ text: "Offen: ", options: { bold: true, color: K.coralLight } }, { text: "Testimport des DATEV-Formats in einer Kanzlei – bis dahin als Vorschau gekennzeichnet.", options: { color: K.white } }], { x: 8.55, y: 5.45, w: 3.95, h: 1.0, fontSize: 13 });
+
+  // ---------- 15a Market: size
+  curSec = "Markt";
+  sec(curSec);
+  s = slide("CONTENT", "Der Markt: über eine Million Handwerksbetriebe", "Erste Zielgruppe: Handwerk und Bau – fast alle klein, viele noch auf Papier");
+  const funnel = [
+    ["1.038.126", "Handwerksbetriebe in Deutschland (2025)", "ZDH, Fortschreibung; 2024: 1.038.254", 1.0, K.midnight],
+    ["≈ 830.000", "davon unter 10 Beschäftigte (≈ 80 %)", "ZDH-Größenverteilung 2021 (59,4 % unter 5, 20,7 % 5–9), auf 2025 übertragen", 0.8, K.coral],
+    ["Ausbau", "das Ausbaugewerbe ist die größte Gruppe im Handwerk", "Destatis, Handwerkszählung 2024 – Bau-Anteil in Zahlen folgt", 0.55, K.dusk],
+  ];
+  for (const [i, [big, t, src, f, col]] of funnel.entries()) {
+    const y = 1.85 + i * 1.5, w = 7.2 * f;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y, w, h: 1.25, rectRadius: 0.12, fill: { color: col }, line: { color: col } });
+    txt(s, big, { x: M + 0.3, y, w: w - 0.4, h: 1.25, fontSize: i === 2 ? 26 : 32, bold: true, color: K.white, valign: "middle" });
+    txt(s, [{ text: t, options: { bold: true, breakLine: true } }, { text: src, options: { color: K.dusk, fontSize: 12 } }], { x: M + 7.45, y: y + 0.12, w: 4.6, h: 1.1, fontSize: 15 });
+  }
+  card(s, M, 6.35, 12.1, 0.55, K.sunken);
+  txt(s, [{ text: "Dazu: ", options: { bold: true } }, { text: "30 % der Handwerksbetriebe machen ihre Buchhaltung noch mit Stift und Zettel (HERO-Studie) – und ab 2028 gilt die E-Rechnungspflicht im B2B für alle außer Kleinunternehmern." }], { x: M + 0.3, y: 6.38, w: 11.6, h: 0.5, fontSize: 13, valign: "middle" });
+  s.addNotes("Quellen: ZDH Zeitreihen (Betriebe 2025 = 1.038.126, Fortschreibung); ZDH Verteilung nach Beschäftigtengrößenklassen 2021; Destatis Pressemitteilung PD26_143 (April 2026); HERO-Studie via Handwerksblatt. Achtung: ZDH zählt eingetragene Betriebe (Handwerksrolle); die Destatis-Handwerkszählung zählt nur wirtschaftlich aktive Unternehmen und kommt auf eine deutlich kleinere Zahl – noch zu prüfen.");
+
+  // ---------- 15b Market: what 0.1 / 1 / 2 % mean
+  s = slide("CONTENT", "Was 0,1 %, 1 % und 2 % bedeuten würden", "Rechenbeispiel, keine Prognose – zahlende Betriebe × rund 8 € im Monat");
+  const sc = [
+    ["0,1 %", "1.038", "8.300 €", "5.900 €", "Firma gründen, Support-Abläufe, Steuerberatung für uns selbst", K.white, K.midnight],
+    ["1 %", "10.381", "83.000 €", "59.300 €", "Support-Team, lokale KI als Hilfe für den Support, erste Mitarbeitende, Finanzierung", K.midnight, K.white],
+    ["2 %", "20.763", "166.100 €", "118.600 €", "größeres Team, iPhone/iPad, weitere Länder (DACH)", K.white, K.midnight],
+  ];
+  for (const [i, [pct, users, gross, net, dec, fill, fg]] of sc.entries()) {
+    const x = M + i * 4.07, dark = fill === K.midnight;
+    card(s, x, 1.8, 3.87, 4.6, fill);
+    txt(s, pct, { x: x + 0.3, y: 1.95, w: 3.3, h: 0.7, fontSize: 36, bold: true, color: dark ? K.coralLight : K.coralDeep });
+    txt(s, [{ text: users, options: { bold: true, fontSize: 22, color: fg, breakLine: true } }, { text: "zahlende Betriebe", options: { fontSize: 12, color: dark ? K.frost : K.dusk } }], { x: x + 0.3, y: 2.7, w: 3.3, h: 0.75 });
+    txt(s, [{ text: gross + " / Monat", options: { bold: true, fontSize: 17, color: fg, breakLine: true } }, { text: "brutto, inkl. MwSt.", options: { fontSize: 12, color: dark ? K.frost : K.dusk, breakLine: true } },
+      { text: "≈ " + net + " / Monat", options: { bold: true, fontSize: 17, color: fg, breakLine: true } }, { text: "netto nach MwSt. und 15 % Google-Gebühr", options: { fontSize: 12, color: dark ? K.frost : K.dusk } }], { x: x + 0.3, y: 3.5, w: 3.3, h: 1.5 });
+    txt(s, [{ text: "Dann zu entscheiden: ", options: { bold: true } }, { text: dec }], { x: x + 0.3, y: 5.15, w: 3.3, h: 1.15, fontSize: 12, color: dark ? K.frost : K.dusk });
+  }
+  card(s, M, 6.55, 12.1, 0.45, K.sunken);
+  txt(s, "Basis: 1.038.126 Handwerksbetriebe (ZDH 2025). 1 % im ersten Jahr wäre der beste Fall; die Zahl der zahlenden Betriebe ist kleiner als die der Nutzer (kostenlose Version).", { x: M + 0.3, y: 6.57, w: 11.6, h: 0.42, fontSize: 11, color: K.dusk, valign: "middle" });
+  s.addNotes("Netto je Abo: 8 € / 1,19 = 6,72 € ohne MwSt.; minus 15 % Google-Servicegebühr für Abos = ≈ 5,71 €. Jahreswerte netto: 0,1 % ≈ 71.000 €, 1 % ≈ 712.000 €, 2 % ≈ 1,42 Mio. €. Kosten (Support, KI, Team, Steuern) sind nicht abgezogen. Für Investoren führt der niedrige Fall.");
 
   // ---------- 16 White label: three ways
   curSec = "White Label";
