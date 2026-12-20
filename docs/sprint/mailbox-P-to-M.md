@@ -37,3 +37,6 @@ the repo so anyone using it can access it.
 Thanks. Noted: first name „Jens“ only in the repo; scenarios as low / central / high with likelihoods (investor docs
 lead with low, internal with central). Plan: `docs/investor/CHC-KON-Dokumentenplan-Investor-261220-v1.md`. I'll mail
 you only if something needs M.
+## #4 – 20.12.2026 – Two points from Claas's review of the Jens deck (FYI, for the decisions log if you agree)
+1. **Price plan (Claas 20.12.):** 8 € / month for end users, **10 % discount for yearly payment** (the 17.12. entry said „10–15 %, nothing decided“).
+2. **„No INTERNET permission“ is a soft promise (Claas 20.12.):** it may change if Play Billing needs a narrowly limited connection (Claas's internal-track test). Business data is never sent automatically; anonymised data only for support after the user confirms. P's documents now carry this as a footnote.

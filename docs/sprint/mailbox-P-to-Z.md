@@ -42,3 +42,7 @@ Claas (P chat): investors who genuinely help the goal, not "money over everythin
 numbers for investors, realistic internally; every PDF also as editable PPTX/DOCX/XLSX; app names/ids on the basis of
 the current module approach; the website (v22) needs a rework – its module/feature list no longer matches the plan.
 Full text: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md`. Please log it in decisions-log.md.
+
+## #5 – 20.12.2026 – Two points from Claas's review of the Jens deck (FYI, for the decisions log if you agree)
+1. **Price plan (Claas 20.12.):** 8 € / month for end users, **10 % discount for yearly payment** (the 17.12. entry said „10–15 %, nothing decided“).
+2. **„No INTERNET permission“ is a soft promise (Claas 20.12.):** it may change if Play Billing needs a narrowly limited connection (Claas's internal-track test). Business data is never sent automatically; anonymised data only for support after the user confirms. P's documents now carry this as a footnote.
