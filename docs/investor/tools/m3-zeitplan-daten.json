@@ -1,0 +1,68 @@
+{
+ "stand": "20.12.2026",
+ "groups": [
+  {"name": "App (Hauptentwicklung)", "slide": 1, "rows": [
+   {"t": "Alle Apps zusammenführen (Build 765)", "type": "gate", "kind": "other", "d": "21.12.2026", "tag": "neu"},
+   {"t": "Pilotbetrieb geht live, Rechnung 2027-001", "type": "gate", "kind": "other", "d": "01.01.2027"},
+   {"t": "Tests mit Pilotbetrieb und weiteren", "type": "bar", "kind": "open", "s": "14.12.2026", "e": "31.01.2027"},
+   {"t": "Pilotbetrieb testet Einkauf & Lager", "type": "bar", "kind": "other", "s": "28.12.2026", "e": "15.01.2027", "tag": "neu"},
+   {"t": "Restarbeiten v1.0: Menü B, P4/P7, Rundgang, APP-1–10, Pakete", "type": "bar", "kind": "crit", "s": "04.01.2027", "e": "29.01.2027"},
+   {"t": "Play Billing: Abos, nach Ablauf nur Lesen", "type": "bar", "kind": "crit", "s": "04.01.2027", "e": "22.01.2027"},
+   {"t": "Abrechnung mit/ohne Internet-Berechtigung testen", "type": "bar", "kind": "other", "s": "21.12.2026", "e": "09.01.2027", "tag": "geändert"},
+   {"t": "Ein Signaturschlüssel für alle Apps", "type": "gate", "kind": "done", "d": "19.12.2026", "tag": "neu"},
+   {"t": "Paketnamen / App-IDs fest (ab 1. Upload dauerhaft)", "type": "gate", "kind": "other", "d": "14.01.2027", "tag": "geändert"},
+   {"t": "Abrechnung Ende-zu-Ende, Lizenz-Tester, echte Produkte", "type": "bar", "kind": "crit", "s": "18.01.2027", "e": "29.01.2027"},
+   {"t": "Release-Schlüssel, Tester umziehen", "type": "bar", "kind": "other", "s": "25.01.2027", "e": "29.01.2027"},
+   {"t": "Feature Freeze", "type": "gate", "kind": "crit", "d": "29.01.2027"},
+   {"t": "Korrekturen aus der Beta", "type": "bar", "kind": "crit", "s": "08.02.2027", "e": "26.02.2027"},
+   {"t": "Release-Kandidat", "type": "gate", "kind": "crit", "d": "26.02.2027"},
+   {"t": "Korrekturen nach dem Start", "type": "bar", "kind": "open", "s": "31.03.2027", "e": "11.04.2027"}
+  ]},
+  {"name": "Tests", "slide": 1, "rows": [
+   {"t": "Tester gewinnen: 20+ Google-Konten, 5 Reserve", "type": "bar", "kind": "crit", "s": "21.12.2026", "e": "29.01.2027", "tag": "verschoben"},
+   {"t": "Beta = geschlossener Test, 12+ Tester, 14 Tage", "type": "bar", "kind": "crit", "s": "01.02.2027", "e": "15.02.2027"},
+   {"t": "Geschlossener Test läuft weiter (Rückmeldungen)", "type": "bar", "kind": "open", "s": "15.02.2027", "e": "31.03.2027"}
+  ]},
+  {"name": "Google Play", "slide": 2, "rows": [
+   {"t": "Privates Konto: Identitäts- und Geräteprüfung", "type": "bar", "kind": "other", "s": "14.12.2026", "e": "15.01.2027"},
+   {"t": "Konto verifiziert", "type": "gate", "kind": "other", "d": "15.01.2027"},
+   {"t": "Zahlungsprofil, Händlerkonto, Abos und Preise", "type": "bar", "kind": "crit", "s": "15.01.2027", "e": "22.01.2027"},
+   {"t": "Store-Eintrag, Datensicherheit, Altersfreigabe", "type": "bar", "kind": "crit", "s": "18.01.2027", "e": "29.01.2027"},
+   {"t": "Produktionszugang: Antrag und Prüfung", "type": "bar", "kind": "crit", "s": "15.02.2027", "e": "22.02.2027"},
+   {"t": "Produktionszugang erteilt", "type": "gate", "kind": "crit", "d": "22.02.2027"},
+   {"t": "Release einreichen, Prüfung, gesteuerte Freigabe", "type": "bar", "kind": "other", "s": "01.03.2027", "e": "20.03.2027"},
+   {"t": "D-U-N-S-Nummer, bis 30 Tage (nach Gewerbe)", "type": "bar", "kind": "other", "s": "08.01.2027", "e": "05.02.2027"},
+   {"t": "Wechsel auf Organisationskonto", "type": "bar", "kind": "other", "s": "22.02.2027", "e": "05.03.2027"},
+   {"t": "Selbst installierte Apps registrieren", "type": "bar", "kind": "other", "s": "01.03.2027", "e": "19.03.2027"},
+   {"t": "Go / No-Go", "type": "gate", "kind": "crit", "d": "26.03.2027"},
+   {"t": "Start auf Google Play", "type": "gate", "kind": "crit", "d": "31.03.2027"}
+  ]},
+  {"name": "Recht und Steuer", "slide": 2, "rows": [
+   {"t": "Preis: 8 €/Monat, −10 % jährlich, Gratis-Version", "type": "gate", "kind": "done", "d": "20.12.2026", "tag": "geändert"},
+   {"t": "Gewerbeanmeldung, Kleinunternehmer-Entscheidung", "type": "bar", "kind": "other", "s": "04.01.2027", "e": "09.01.2027"},
+   {"t": "Steuerliche Erfassung (Finanzamt, binnen 1 Monat)", "type": "bar", "kind": "other", "s": "11.01.2027", "e": "05.02.2027"},
+   {"t": "Expertenfragen (92), Antworten inkl. Kassenregel", "type": "bar", "kind": "other", "s": "04.01.2027", "e": "05.02.2027"},
+   {"t": "Steuerfragen mit Jens, DATEV-Testimport mit Kanzlei", "type": "bar", "kind": "other", "s": "21.12.2026", "e": "05.02.2027", "tag": "geändert"},
+   {"t": "Anwalt: Rechtstexte inkl. Abos", "type": "bar", "kind": "other", "s": "11.01.2027", "e": "12.02.2027"},
+   {"t": "Endgültige Rechtstexte in der App", "type": "bar", "kind": "other", "s": "15.02.2027", "e": "26.02.2027"},
+   {"t": "Markenrecherche „Kontor“ (DPMA, EUIPO)", "type": "bar", "kind": "other", "s": "11.01.2027", "e": "15.01.2027"}
+  ]},
+  {"name": "Website", "slide": 3, "rows": [
+   {"t": "Website an Modul-Stand anpassen (Änderungsliste)", "type": "bar", "kind": "other", "s": "21.12.2026", "e": "10.01.2027", "tag": "neu"},
+   {"t": "Website-Version gewählt", "type": "gate", "kind": "other", "d": "11.01.2027"},
+   {"t": "Impressum, Datenschutz, App-Datenschutzseite online", "type": "bar", "kind": "crit", "s": "11.01.2027", "e": "25.01.2027"},
+   {"t": "Produkt- und Preisseiten", "type": "bar", "kind": "other", "s": "08.02.2027", "e": "05.03.2027"}
+  ]},
+  {"name": "Werbung", "slide": 3, "rows": [
+   {"t": "Social Media: Konten und erste Beiträge", "type": "bar", "kind": "other", "s": "01.02.2027", "e": "31.03.2027"},
+   {"t": "Multiplikatoren: Kammern, Verbände, Steuerberater", "type": "bar", "kind": "other", "s": "15.02.2027", "e": "31.03.2027"},
+   {"t": "Material: Flyer, Screenshots, Kurzvideo", "type": "bar", "kind": "other", "s": "01.03.2027", "e": "22.03.2027"},
+   {"t": "Startkampagne", "type": "bar", "kind": "other", "s": "31.03.2027", "e": "11.04.2027"}
+  ]},
+  {"name": "Offen", "slide": 3, "rows": [
+   {"t": "Zusatz-Apps zum Start? Umfang entscheiden", "type": "gate", "kind": "other", "d": "15.01.2027", "tag": "neu"},
+   {"t": "Je Zusatz-App ein eigener geschlossener Test? (prüfen)", "type": "bar", "kind": "open", "s": "01.02.2027", "e": "15.02.2027", "tag": "neu"},
+   {"t": "Desktop-App (Windows/Linux): im Release oder danach", "type": "bar", "kind": "open", "s": "01.02.2027", "e": "13.03.2027"}
+  ]}
+ ]
+}
