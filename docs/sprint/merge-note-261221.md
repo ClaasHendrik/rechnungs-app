@@ -115,7 +115,7 @@ other.
     verbund 30, termine 24 – all green.
   - Run on ced83ad (S's 765 pieces, 0065f98): 584 green first time; modules belege 17, scanner 37, zeiten 14,
     einkauf 34, verbund 31, termine 25 – all green. Since then only d9edc7c (Belege TalkBack, Belege tests green).
-  - Run on 765 (e9a64ed ff.): 585 green after 2 reruns; modules belege 17, scanner 37, zeiten 14, einkauf 34,
+  - Run on 765 (35108e5): 585 green after 2 reruns; modules belege 17, scanner 37, zeiten 14, einkauf 34,
     verbund 31, termine 29 – all green; six release builds OK.
   - `:app:packageGeneralRelease` sometimes fails without a message; running it again works.
   - Takes about 45 min.
