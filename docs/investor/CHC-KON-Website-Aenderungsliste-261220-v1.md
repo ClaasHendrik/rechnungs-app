@@ -98,3 +98,38 @@ website yet** – this is the list for Claas's decisions. The reasoning per poin
   steuerberatung, e-rechnung, ihre-daten, einfach-mobil). For the edits P needs the v22 source – or P rebuilds the
   changes in the v22 HTML files.
 - **Timeline:** website adjustment planned 21.12.–10.01., before the „website version chosen“ gate on 11.01. (timeline v03).
+
+## 4. Claas's decisions (20.12.2026) and what v23 does
+
+Website v23: `website/coors-software-v23/` (HTML) and `docs/investor/CHC-KON-Website-coors-software-261220-v23.zip`.
+**Rule from Claas:** on the website, apps that are not part of Kontor are „In Entwicklung“, never „im Test“ (investor
+documents may say „im Test“). No package count on the website („mehrere Branchenpakete“). No price argument towards
+customers (price position is for investors and partners only).
+
+| # | Decision | Done in v23 |
+|---|---|---|
+| S1 | pilot name stays (consent, see K-1) | name kept |
+| S2 | yes | „Im Test seit November 2026“ |
+| S3 | yes, with „in Entwicklung“ | Ausblick lists the five apps „in Entwicklung“; icon row shows those five + Kontor |
+| S4 | DATEV as in E1 | „Export und Vorschau · in der App“ (index and Kunden & Rechnungen) |
+| S5 | yes, without number | „Mehrere kostenlose Branchenpakete …“ |
+| M1 | „In Entwicklung“ | Scanner chip „In Entwicklung“; Belege note without „Testversionen“ |
+| M2 | keep | unchanged |
+| M3 | as M1 | Zeiten stays „In Entwicklung“ |
+| M4 | yes | cards Einkauf & Lager and Termine & Einsatzplanung, „In Entwicklung“, with app icons |
+| M5 | suggestion | „Team & Abgleich, Archiv, Auswertungen, Personal und eine Begleit-App für den PC“ |
+| M6 | keep as is | unchanged |
+| M7 | suggestion | „Einkauf & Lager“ everywhere |
+| K-1/K-2 | keep (consent given) | unchanged |
+| K-3 | yes | „täglich automatisch – auf Wunsch verschlüsselt –“ |
+| K-4 | yes | „Im Test seit November 2026“ |
+| K-5 | suggestion; more after the talk with Jens | free-start sentence added |
+| T1 | keep („we won't ship without it“) | unchanged |
+| T2 | „in Entwicklung“ | „Die Texterkennung übernimmt künftig das Modul Scanner (in Entwicklung) …“ |
+| T3 | „in Entwicklung“ | „(Modul Belege & Ausgaben, in Entwicklung)“ |
+| E1 | „das DATEV-Format ebenfalls (als Export und Vorschau)“; format boxes: rows of equal total width | text changed; format boxes now fill both rows (4 + 3 on desktop) |
+| F1 | yes | „iPhone und iPad sind geplant.“ |
+| F2 | no number anywhere | „Mehrere kostenlose Branchenpakete …“ |
+| D1 | asterisk wording as in the Jens texts | asterisk on the Internet claims on Ihre Daten and Warum Kontor, footnote below; app privacy notice (legal text, true today) unchanged |
+| D2 | no price argument; „Preisbewusst“ card stays (Claas, 20.12.) | page structure unchanged, no price comparison added |
+| U1 | question to P | brand line unchanged („Kontor by Coors Software“) |

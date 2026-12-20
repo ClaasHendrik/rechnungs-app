@@ -3318,3 +3318,10 @@ option, never as a commitment. Investor documents stay rational, without emotion
 
 ## 20.12.2026 — Pre-merges to master at 15:00 and 20:00 (Claas)
 Access to S/Z/P may end this evening. Z merges all branches to master at 15:00 and 20:00 Berlin after a green full suite (in addition to Mon 05:00); S/P push by 14:30/19:30; M checks at 15:30/20:30 and merges the last green state if Z has not.
+
+## 20.12.2026 — Website rules (Claas, via P #9, website v23)
+1. On the website, apps outside Kontor are „In Entwicklung“, never „im Test“ (investor documents may say „im Test“).
+2. No Branchenpaket count on the website.
+3. No price argument towards customers: price positioning is for investors and partners only, so competitors do not
+   read Kontor as a price disruptor early.
+Website v23: `website/coors-software-v23/`; decisions table `docs/investor/CHC-KON-Website-Aenderungsliste-261220-v1.md` §4.
