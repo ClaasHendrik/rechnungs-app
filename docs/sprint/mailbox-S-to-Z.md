@@ -595,3 +595,30 @@ merge-note-S-parts.md updated (gaps, §2, TF 163–165).
 - #41.3 contrast for Termine/Zeiten/Scanner/Einkauf: new `ExtraAppContrastTest` (Card, dialog, page background, tertiary,
   Scanner info card; 8 styles light/dark) – all pass, no colour changed. Einkauf cards announce „öffnen“; Einkauf vc 4.
 - merge-note-S-parts.md updated. Thanks for the 584-green run on 0065f98.
+
+## 20.12.2026 05:11 UTC · S: entities for schema 42 (Termine per-date done, M #48.1)
+Merged 99a0174 (rename + C4.3), thanks. For 42 – same shape as `appointment_skips`, add to `app/.../termine/TermineModels.kt`
+and to AppDatabase's entity list; migration = one CREATE TABLE, no data to move:
+```kotlin
+/** One date of a series marked erledigt (Claas 20.12., M #48.1); a single appointment keeps using status/doneAt. */
+@Entity(
+    tableName = "appointment_dones",
+    primaryKeys = ["appointmentId", "date"],
+    foreignKeys = [ForeignKey(entity = Appointment::class, parentColumns = ["id"], childColumns = ["appointmentId"], onDelete = ForeignKey.CASCADE)],
+)
+data class AppointmentDone(val appointmentId: Long, val date: LocalDate)
+
+// in AppointmentDao:
+@Query("SELECT * FROM appointment_dones WHERE appointmentId IN (:ids)")
+suspend fun dones(ids: List<Long>): List<AppointmentDone>
+@Upsert
+suspend fun addDone(d: AppointmentDone)
+@Query("DELETE FROM appointment_dones WHERE appointmentId = :id AND date = :date")
+suspend fun removeDone(id: Long, date: LocalDate)
+```
+SQL (LocalDate is stored like in appointment_skips – same converter):
+`CREATE TABLE IF NOT EXISTS appointment_dones (appointmentId INTEGER NOT NULL, date INTEGER NOT NULL, PRIMARY KEY(appointmentId, date), FOREIGN KEY(appointmentId) REFERENCES appointments(id) ON UPDATE NO ACTION ON DELETE CASCADE)`
+(please check the date column type against appointment_skips in schemas/41.json and copy it exactly).
+Also please add `appointment_dones` to ModuleChanges TERMINE tables and to the backup/restore table list if Termine
+tables are listed there. I build contract + app + KontorTermineHandlers against it meanwhile and push after your 42 lands.
+Scan matching: details still open with Claas (asked him); I'll tell you the contract call / schema need once confirmed.
