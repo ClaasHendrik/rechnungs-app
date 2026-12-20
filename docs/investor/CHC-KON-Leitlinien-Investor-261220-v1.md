@@ -54,3 +54,5 @@ Claas, P chat, 20.12.2026. Applies to every investor-facing file P (or anyone la
     versions and build numbers, legal references (§ 19), measurements with units, and list numbering/labels
     („Versprechen 1–3“, agenda „01“). Applies to every external and investor document and the website; existing
     documents are swept the next time they are touched.
+    Clarified by Claas (via S, 20.12.): app texts keep digits, also counts inside sentences – the rule is for prose
+    (guides, decks, website, documents). Names and titles keep „&“ everywhere, also inside sentences („Belege & Ausgaben“).

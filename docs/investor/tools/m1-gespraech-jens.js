@@ -129,13 +129,13 @@ async function icon(name, color, size = 256) {
   curSec = "Stand";
   sec(curSec);
   s = slide("CONTENT", "Seit unserem letzten Gespräch: von einer App zu sechs", "Gemessen am Stand vom 02.12.2026");
-  bigStat(s, M, 1.85, 3.9, "1", "6", "Apps – Kontor plus fünf Zusatz-Apps, alle basierend auf einer gemeinsamen Datenbank im Gerät");
+  bigStat(s, M, 1.85, 3.9, "eine", "sechs", "Apps – Kontor plus fünf Zusatz-Apps, alle basierend auf einer gemeinsamen Datenbank im Gerät");
   bigStat(s, M + 4.1, 1.85, 3.9, "123", "585", "automatische Tests für Kontor, alle grün vor jeder Auslieferung – dazu eigene Tests je Zusatz-App");
   bigStat(s, M + 8.2, 1.85, 3.9, "0.9.1", "0.9.49", "Version von Kontor – 54 einzeln geprüfte Versionsstände seit dem 02.12. (Build 711 → 765)", K.coralDeep, 30);
   card(s, M, 4.15, 12.1, 2.35);
   await dot(s, M + 0.35, 4.5, 0.75, K.coral, "MdEuro");
   txt(s, [{ text: "Preis (aktueller Plan): 8 € im Monat", options: { bold: true, fontSize: 20, breakLine: true } },
-    { text: "für Endnutzer, Haupt-App; 10 % Rabatt bei Jahreszahlung. Runde Preise ohne ,99 (17.12.), endgültige Zahl offen. Kostenlos starten mit 3 Kunden und je 3 Rechnungen.", options: { color: K.dusk } }], { x: M + 1.35, y: 4.45, w: 4.7, h: 1.9 });
+    { text: "für Endnutzer, Haupt-App; 10 % Rabatt bei Jahreszahlung. Runde Preise ohne ,99 (17.12.), endgültige Zahl offen. Kostenlos starten mit drei Kunden und je drei Rechnungen.", options: { color: K.dusk } }], { x: M + 1.35, y: 4.45, w: 4.7, h: 1.9 });
   await dot(s, M + 6.35, 4.5, 0.75, K.midnight, "MdRocketLaunch");
   txt(s, [{ text: "Marktstart geplant: 31.03.2027", options: { bold: true, fontSize: 20, breakLine: true } },
     { text: "Google Play, mit etwa vier Wochen Puffer. Vorher: Funktionsstopp 29.01., geschlossener Test ab 01.02.", options: { color: K.dusk } }], { x: M + 7.35, y: 4.45, w: 4.6, h: 1.9 });
@@ -150,7 +150,7 @@ async function icon(name, color, size = 256) {
     ["MdConstruction", "Abschlag & Schluss", "Abschlags- und Schlussrechnungen für das Handwerk"],
     ["MdUploadFile", "Umstieg aus Excel/CSV", "Kunden, Artikel und alte Rechnungen übernehmen"],
     ["MdBackup", "Sicherungs-Assistent", "täglich automatisch, Ziel nach Wahl, auf Wunsch verschlüsselt"],
-    ["MdCardGiftcard", "Kostenlose Version", "3 Kunden mit je 3 Rechnungen – ohne Zeitlimit"],
+    ["MdCardGiftcard", "Kostenlose Version", "drei Kunden mit je drei Rechnungen – ohne Zeitlimit"],
   ];
   for (const [i, [ic, t, d]] of kNew.entries()) {
     const col = i % 4, row = Math.floor(i / 4);
@@ -257,7 +257,7 @@ async function icon(name, color, size = 256) {
   curSec = "Nutzen";
   sec(curSec);
   s = slide("CONTENT", "Für Betriebe: fünf Versprechen und ein fairer Preis", "Keines steht über den anderen – zusammen machen sie Kontor aus");
-  const usps = [["MdLock", "Die Daten bleiben im Betrieb", "kein Konto, keine fremden Server"], ["MdTouchApp", "Einfach vom ersten Tag an", "üben mit Übungsdaten, dann loslegen"], ["MdRule", "Regeln und Formate erledigt", "Pflichtangaben, E-Rechnung, Export"],
+  const usps = [["MdLock", "Die Daten bleiben im Betrieb", "kein Konto, kein Server – alles bleibt beim Betrieb"], ["MdTouchApp", "Einfach vom ersten Tag an", "üben mit Übungsdaten, dann loslegen"], ["MdRule", "Regeln und Formate erledigt", "Pflichtangaben, E-Rechnung, Export"],
     ["MdHistory", "Alte Rechnungen kommen mit", "das Jahr ist vom ersten Tag an vollständig"], ["MdConstruction", "Passt zum Beruf", "acht kostenlose Branchenpakete"], ["MdSavings", "Fairer Preis", "rund 8 € im Monat, kostenlos starten"]];
   for (const [i, [ic, t, d]] of usps.entries()) {
     const col = i % 3, row = Math.floor(i / 3);
@@ -270,7 +270,7 @@ async function icon(name, color, size = 256) {
 
   // ---------- 10 USP detail 1-3
   s = slide("CONTENT", "Versprechen 1–3 im Detail", "Daten, Bedienung, Vorschriften");
-  const det1 = [["MdLock", "Die Daten bleiben im Betrieb", ["Kontor hat keine Internet-Berechtigung* und kann keine vertraulichen Daten versenden oder teilen, auch nicht aus Versehen", "kein Konto, kein Hersteller-Server, niemand außer dem Betrieb sieht die Kundschaft – die Datenkontrolle liegt komplett beim Betrieb", "Sicherung täglich automatisch – wohin der Betrieb will"]],
+  const det1 = [["MdLock", "Die Daten bleiben im Betrieb", ["Kontor hat keine Internet-Berechtigung* und kann keine vertraulichen Daten versenden oder teilen, auch nicht aus Versehen", "kein Konto, kein Hersteller-Server, kein zentraler Datenbestand bei uns – Kontrolle und Sicherheit liegen ganz beim Betrieb", "Sicherung täglich automatisch – wohin der Betrieb will"]],
     ["MdTouchApp", "Einfach vom ersten Tag an", ["Kunden aus den Kontakten, Positionen aus der Preisliste, Rechnungsnummern automatisch", "aus dem Angebot wird mit wenigen Fingertipps oder Klicks die Rechnung", "erst mit Übungsdaten üben, dann mit echten Daten starten"]],
     ["MdRule", "Regeln und Formate erledigt", ["Pflichtangaben werden vor dem Abschließen geprüft", "E-Rechnung senden (ZUGFeRD, XRechnung) und empfangen", "abgeschlossene Rechnungen unveränderbar, Korrektur per Storno"]]];
   for (const [i, [ic, t, items]] of det1.entries()) {
@@ -286,7 +286,7 @@ async function icon(name, color, size = 256) {
   s = slide("CONTENT", "Versprechen 4–5 und der Preis", "Umstieg, Branche, Kosten");
   const det2 = [["MdHistory", "Alte Rechnungen kommen mit", ["Nummern der bisherigen Rechnungen fortführen", "alte Rechnungen mit Foto, Betrag und Zahlungsstand erfassen", "Import aus Excel/CSV – auch sie landen im Export"]],
     ["MdConstruction", "Passt zum Beruf", ["acht Grundpakete: Brennholz, Handwerk, Hausmeister, Kosmetik, Design, IT, Unterricht, Reinigung", "Einheiten, typische Positionen, Texte – geladen statt abgetippt", "kostenlos (entschieden 12.12.)"]],
-    ["MdSavings", "Fairer Preis", ["rund 8 € im Monat für die Haupt-App, runde Preise ohne ,99 – endgültige Zahl offen", "kostenlos starten: 3 Kunden mit je 3 Rechnungen", "nach dem Abo: lesen, PDF, Export und Sicherung bleiben immer möglich"]]];
+    ["MdSavings", "Fairer Preis", ["rund 8 € im Monat für die Haupt-App, runde Preise ohne ,99 – endgültige Zahl offen", "kostenlos starten: drei Kunden mit je drei Rechnungen", "nach dem Abo: lesen, PDF, Export und Sicherung bleiben immer möglich"]]];
   for (const [i, [ic, t, items]] of det2.entries()) {
     const x = M + i * 4.07;
     card(s, x, 1.85, 3.87, 4.75, i === 2 ? K.midnight : K.white);
@@ -314,9 +314,9 @@ async function icon(name, color, size = 256) {
   // ---------- 11c Free plans
   s = slide("CONTENT", "Kostenlos einsteigen: im Markt üblich", "Gratis-Tarife und Testphasen im Vergleich – Stand Dezember 2026, vor externer Nutzung prüfen");
   const fp = [
-    ["Kontor", "0 €", "3 Kunden mit je 3 Rechnungen – ohne Zeitlimit; Angebote, Aufträge, Export und Sicherung ohne Grenze", true],
-    ["sevDesk Free", "0 €", "bis zu 3 Rechnungen bzw. E-Rechnungen pro Monat, dauerhaft", false],
-    ["Accountable „Rechnungen Free“", "0 €", "App auf dem Smartphone, 1 Bankkonto; Grenzen laut Anbieterseite prüfen", false],
+    ["Kontor", "0 €", "drei Kunden mit je drei Rechnungen – ohne Zeitlimit; Angebote, Aufträge, Export und Sicherung ohne Grenze", true],
+    ["sevDesk Free", "0 €", "bis zu drei Rechnungen bzw. E-Rechnungen pro Monat, dauerhaft", false],
+    ["Accountable „Rechnungen Free“", "0 €", "App auf dem Smartphone, ein Bankkonto; Grenzen laut Anbieterseite prüfen", false],
     ["Odoo „One App Free“", "0 €", "eine App, beliebig viele Nutzer, in der Odoo-Cloud", false],
     ["Papierkram", "ab 0 €", "kostenloser Einstieg, Bezahltarif ab 9,90 € – Grenzen prüfen", false],
     ["Lexware Office · WISO MeinBüro", "Test", "kein Gratis-Tarif: 30 Tage (Lexware) bzw. 14 Tage (WISO) zum Testen", false],
@@ -417,10 +417,10 @@ async function icon(name, color, size = 256) {
   // ---------- 15a Market: size
   curSec = "Markt";
   sec(curSec);
-  s = slide("CONTENT", "Der Markt: rund 830.000 kleine Handwerksbetriebe", "Unsere Zielgruppe: Handwerk und Bau mit weniger als 10 Beschäftigten – viele noch auf Papier");
+  s = slide("CONTENT", "Der Markt: rund 830.000 kleine Handwerksbetriebe", "Unsere Zielgruppe: Handwerk und Bau mit weniger als zehn Beschäftigten – viele noch auf Papier");
   const funnel = [
-    ["rund 1 Mio.", "Handwerksbetriebe in Deutschland", "ZDH, Stand 2025", 1.0, K.dusk],
-    ["rund 830.000", "davon unter 10 Beschäftigte – unsere Zielgruppe", "ZDH: rund 80 % der Betriebe haben weniger als 10 Beschäftigte", 0.8, K.coral],
+    ["rund eine Mio.", "Handwerksbetriebe in Deutschland", "ZDH, Stand 2025", 1.0, K.dusk],
+    ["rund 830.000", "davon unter zehn Beschäftigte – unsere Zielgruppe", "ZDH: rund 80 % der Betriebe haben weniger als zehn Beschäftigte", 0.8, K.coral],
     ["Ausbau", "das Ausbaugewerbe ist die größte Gruppe im Handwerk", "Destatis, Handwerkszählung 2024 – Bau-Anteil in Zahlen folgt", 0.55, K.midnight],
   ];
   for (const [i, [big, t, src, f, col]] of funnel.entries()) {
@@ -450,8 +450,8 @@ async function icon(name, color, size = 256) {
     txt(s, [{ text: "Dann zu entscheiden: ", options: { bold: true } }, { text: dec }], { x: x + 0.3, y: 5.15, w: 3.3, h: 1.15, fontSize: 12, color: dark ? K.frost : K.dusk });
   }
   card(s, M, 6.55, 12.1, 0.45, K.sunken);
-  txt(s, "Basis: rund 830.000 Handwerksbetriebe mit weniger als 10 Beschäftigten (ZDH). 1 % im ersten Jahr wäre der beste Fall; zahlende Betriebe sind weniger als Nutzer (kostenlose Version).", { x: M + 0.3, y: 6.57, w: 11.6, h: 0.42, fontSize: 11, color: K.dusk, valign: "middle" });
-  s.addNotes("Netto je Abo: 8 € / 1,19 = 6,72 € ohne MwSt.; minus 15 % Google-Servicegebühr für Abos = ≈ 5,71 €. Jahreswerte netto: 0,1 % ≈ 57.000 €, 1 % ≈ 570.000 €, 2 % ≈ 1,1 Mio. €. Bewusst gerundet, Basis bewusst nur die Zielgruppe unter 10 Beschäftigten (Claas 20.12.). Kosten (Support, KI, Team, Steuern) sind nicht abgezogen. Für Investoren führt der niedrige Fall.");
+  txt(s, "Basis: rund 830.000 Handwerksbetriebe mit weniger als zehn Beschäftigten (ZDH). 1 % im ersten Jahr wäre der beste Fall; zahlende Betriebe sind weniger als Nutzer (kostenlose Version).", { x: M + 0.3, y: 6.57, w: 11.6, h: 0.42, fontSize: 11, color: K.dusk, valign: "middle" });
+  s.addNotes("Netto je Abo: 8 € / 1,19 = 6,72 € ohne MwSt.; minus 15 % Google-Servicegebühr für Abos = ≈ 5,71 €. Jahreswerte netto: 0,1 % ≈ 57.000 €, 1 % ≈ 570.000 €, 2 % ≈ 1,1 Mio. €. Bewusst gerundet, Basis bewusst nur die Zielgruppe unter zehn Beschäftigten (Claas 20.12.). Kosten (Support, KI, Team, Steuern) sind nicht abgezogen. Für Investoren führt der niedrige Fall.");
 
   // ---------- 16 White label: three ways
   curSec = "White Label";
@@ -495,7 +495,7 @@ async function icon(name, color, size = 256) {
   }
   card(s, 7.3, 1.85, 5.43, 3.3, K.midnight);
   txt(s, [{ text: "12+", options: { fontSize: 54, bold: true, color: K.coralLight } }, { text: "  Tester", options: { fontSize: 20, color: K.white } }], { x: 7.6, y: 2.0, w: 4.9, h: 1.0, valign: "middle" });
-  txt(s, [{ text: "14 Tage ohne Unterbrechung im geschlossenen Test", options: { color: K.white, breakLine: true } }, { text: "Unser Ziel: 20 und mehr, dazu 5 in Reserve – Start 01.02.2027", options: { color: K.frost } }], { x: 7.6, y: 3.05, w: 4.9, h: 1.9, fontSize: 15 });
+  txt(s, [{ text: "14 Tage ohne Unterbrechung im geschlossenen Test", options: { color: K.white, breakLine: true } }, { text: "Unser Ziel: 20 und mehr, dazu fünf in Reserve – Start 01.02.2027", options: { color: K.frost } }], { x: 7.6, y: 3.05, w: 4.9, h: 1.9, fontSize: 15 });
   const ph = [["jetzt", "Testrunden mit Pilotbetrieb und Testern"], ["ab 01.01.", "Alltag: Pilotbetrieb geht live"], ["01.–15.02.", "geschlossener Test bei Google"], ["bis 31.03.", "Rückmeldungen laufen weiter"]];
   s.addShape(pres.shapes.LINE, { x: M + 0.2, y: 5.6, w: 11.7, h: 0, line: { color: K.frost, width: 2 } });
   for (const [i, [d, t]] of ph.entries()) {
@@ -522,7 +522,7 @@ async function icon(name, color, size = 256) {
   curSec = "Weg";
   sec(curSec);
   s = slide("CONTENT", "Der Weg zum Roll-Out", "Die wichtigsten Prüfpunkte – die kritische Kette läuft über Abo, Store-Eintrag und 20 Tester");
-  const gates = [["01.01.", "Pilotbetrieb live", "Rechnung 2027-001"], ["14.01.", "Paketname und Signatur", "dauerhaft ab dem 1. Upload"], ["15.01.", "Konto verifiziert", "Testphase entschieden"], ["29.01.", "Funktionsstopp", "alles gebaut, Abo getestet"], ["01.02.", "Geschlossener Test", "12+ Tester, 14 Tage"],
+  const gates = [["01.01.", "Pilotbetrieb live", "Rechnung 2027-001"], ["14.01.", "Paketname und Signatur", "dauerhaft ab dem ersten Upload"], ["15.01.", "Konto verifiziert", "Testphase entschieden"], ["29.01.", "Funktionsstopp", "alles gebaut, Abo getestet"], ["01.02.", "Geschlossener Test", "12+ Tester, 14 Tage"],
     ["22.02.", "Freigabe Google", "Produktionszugang"], ["26.02.", "Release-Kandidat", "Rechtstexte final"], ["26.03.", "Go / No-Go", "Release geprüft und bereit"], ["31.03.", "Marktstart", "Google Play"]];
   s.addShape(pres.shapes.LINE, { x: M, y: 3.6, w: 12.1, h: 0, line: { color: K.midnight, width: 2.5 } });
   for (const [i, [d, t, sub]] of gates.entries()) {
