@@ -10,7 +10,7 @@ mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-
 | Scanner | de.chc.scanner | 0.1.0 / versionCode 8 | `:scanner` |
 | Zeiten & Projekte | de.chc.zeiten | 0.1.0 / versionCode 5 | `:zeiten` |
 | Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 4 | `:einkauf` |
-| Termine | de.chc.termine | 0.1.0 / versionCode 2 | `:termine` |
+| Termine | de.chc.termine | 0.1.0 / versionCode 3 | `:termine` |
 
 Kontor parts by S: the Verbund contract module `:verbund`; Kontor handlers for Zeiten (`verbund/KontorZeitenHandlers.kt`),
 Lager (`KontorLagerHandlers.kt`), Termine (`KontorTermineHandlers.kt`); navigation storyboard proposals 1–5
@@ -50,8 +50,8 @@ Gaps (all deliberate for v1, none hidden):
 - Reminders: one inexact alarm; appointments made in Kontor while Termine is closed are picked up within 6 hours.
 
 ## 2. Open / parked work (next step, where)
-- Termine: series erledigt per date → `KontorTermineHandlers.done` needs a per-date done table (schema change) – ask
-  Claas first.
+- Termine in Kontor, Claas's option „D“ (20.12.): separate apps with direct buttons both ways – see the latest
+  mailbox note for where it stands.
 - M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
   `ExtraAppContrastTest` checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)
   in all 8 styles light/dark – all pass, no colour changed. Belege is Z's.
@@ -72,7 +72,7 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 
 ## 5. Build / test (S's modules)
 - Unit tests: `./gradlew :scanner:testDebugUnitTest :zeiten:testDebugUnitTest :einkauf:testDebugUnitTest
-  :termine:testDebugUnitTest :verbund:testDebugUnitTest --max-workers=2` (Termine 25, Einkauf 34, :verbund 31).
+  :termine:testDebugUnitTest :verbund:testDebugUnitTest --max-workers=2` (Termine 30, Einkauf 34, :verbund 31).
 - Kontor tests for S's parts: `:app:testGeneralDebugUnitTest --tests 'de.chc.rechnung.termine.*' --tests
   'de.chc.rechnung.verbund.*' --tests 'de.chc.rechnung.round763.*' --tests 'de.chc.rechnung.round764.*' --tests 'de.chc.rechnung.round765.*' --tests 'de.chc.rechnung.ui.theme.ExtraAppContrastTest'`. Termine screenshots: `:termine:testDebugUnitTest --tests 'de.chc.termine.Termine*Shots*'` → `termine/build/protocol-shots`.
 - Release (hand-over): `:termine:assembleRelease` (and :scanner/:zeiten/:einkauf), unsigned, no `-Punterwegs`;
@@ -103,3 +103,4 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 | 163 | termine | „Findet doch statt“ (`TerminScreen.restoreDay`, `KontorTermineHandlers.skip` with `skipped = false`) |
 | 164 | zeiten | only complete saves, calm messages (`SAVE_HINT`, `entry.upsertAll`, `DraftRequest.entryIds`, `KontorZeitenContract.calm`) |
 | 165 | termine/zeiten/scanner/einkauf | TalkBack (`toggleable`/`selectable` rows, `onClickLabel`, named remove buttons) |
+| 167 | termine | one date of a series erledigt (schema 42 `appointment_dones`; `Termin.doneDates`, `Occurrence.isDone`, `KontorTermineHandlers.done` per date) |

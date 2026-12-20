@@ -146,12 +146,27 @@ class TermineAppTest {
     @Test fun oneDateOfASeriesCanBeCancelled() {
         start()
         rule.onNodeWithText("TEST Kaminholz stapeln").performClick(); rule.waitForIdle()
-        rule.onNodeWithText("Erledigt").assertDoesNotExist() // series: cancel a day instead
         click("Fällt an diesem Tag aus")
         rule.onNodeWithText("Fällt aus").performClick(); rule.waitForIdle()
         assertEquals(C.Skip(3, "2026-12-21"), fake.skips.single())
         rule.onNodeWithText("Montag, 21.12.").assertExists() // back on the week
         rule.onNodeWithText("TEST Kaminholz stapeln").assertDoesNotExist()
+    }
+
+    @Test fun oneDateOfASeriesCanBeMarkedDone() {
+        start()
+        rule.onNodeWithText("TEST Kaminholz stapeln").performClick(); rule.waitForIdle()
+        click("Erledigt")
+        assertEquals(C.Done(3, true, "2026-12-21"), fake.done.single())
+        rule.onNodeWithText("an diesem Tag erledigt").assertExists()
+        val series = fake.termine.first { it.id == 3L }
+        assertEquals("GEPLANT", series.status); assertEquals(listOf("2026-12-21"), series.doneDates)
+        // Only that date: the next occurrence is still open.
+        val occ = C.occurrences(listOf(series), java.time.LocalDate.of(2026, 12, 21), java.time.LocalDate.of(2026, 12, 28))
+        assertEquals(listOf(true, false), occ.map { it.isDone })
+        click("Wieder auf „geplant“")
+        assertEquals(C.Done(3, false, "2026-12-21"), fake.done.last())
+        assertEquals(emptyList<String>(), fake.termine.first { it.id == 3L }.doneDates)
     }
 
     @Test fun aCancelledDateCanBeBroughtBack() {

@@ -49,7 +49,9 @@ class FakeTermineSource(var answering: Boolean = true) : TermineSource {
     override suspend fun done(d: C.Done): C.Answer<C.Termin> {
         done += d
         val i = termine.indexOfFirst { it.id == d.id }
-        termine[i] = termine[i].copy(status = if (d.done) "ERLEDIGT" else "GEPLANT", doneAt = if (d.done) d.date else null)
+        val x = termine[i]
+        termine[i] = if (x.isSeries) x.copy(doneDates = (x.doneDates - d.date).let { if (d.done) it + d.date else it }.sorted())
+        else x.copy(status = if (d.done) "ERLEDIGT" else "GEPLANT", doneAt = if (d.done) d.date else null)
         return C.Answer(filled(termine[i]))
     }
 }

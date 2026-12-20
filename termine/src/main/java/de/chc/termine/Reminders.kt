@@ -62,7 +62,7 @@ object Reminders {
         if (mode == OFF) return emptyList()
         val fromDay = java.time.Instant.ofEpochMilli(from).atZone(zone).toLocalDate().minusDays(1)
         val toDay = java.time.Instant.ofEpochMilli(to).atZone(zone).toLocalDate().plusDays(2)
-        return C.occurrences(week.termine, fromDay, toDay, week.skips).filter { it.isFirstDay && it.termin.status != "ERLEDIGT" }.mapNotNull { o ->
+        return C.occurrences(week.termine, fromDay, toDay, week.skips).filter { it.isFirstDay && !it.isDone }.mapNotNull { o ->
             val lead = o.termin.reminderMinutes ?: if (mode == ALWAYS) defaultLead else return@mapNotNull null
             if (lead <= 0) return@mapNotNull null
             val at = when (val s = o.termin.startMinute) {
