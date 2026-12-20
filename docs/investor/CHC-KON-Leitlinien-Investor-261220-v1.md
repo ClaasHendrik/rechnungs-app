@@ -48,3 +48,9 @@ Claas, P chat, 20.12.2026. Applies to every investor-facing file P (or anyone la
     encryption (minSdk 31), not by Kontor; backup encrypted only with a password. Website: warm wording. Investor and
     partner documents: rational wording („kein zentraler Datenbestand bei uns – Kontrolle und Sicherheit liegen ganz
     beim Betrieb“).
+16. **Numbers below twelve are written out (Claas, 20.12.)** – „drei Kunden“, „zehn Beschäftigte“, „sechs Apps“,
+    „rund eine Mio.“; never a digit at the start of a statement or sentence (a big stat callout „0“ becomes „Kein“,
+    „6“ becomes „Sechs“). Exceptions (digits stay): prices and amounts (8 €, 0 €), percentages (10 %), dates and times,
+    versions and build numbers, legal references (§ 19), measurements with units, and list numbering/labels
+    („Versprechen 1–3“, agenda „01“). Applies to every external and investor document and the website; existing
+    documents are swept the next time they are touched.
