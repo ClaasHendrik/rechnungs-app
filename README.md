@@ -7,6 +7,23 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.51 (20.12.2026, Build 767) — Kontakte erkennen, mehrere Adressen, IBAN
+
+- **Scanner und E-Rechnungen:** Kontor erkennt, zu welchem Kunden oder Lieferanten ein gescanntes Dokument oder eine
+  E-Rechnung gehört (Steuernummer/USt-IdNr., IBAN, E-Mail, Telefon, Name mit PLZ, Straße). Ergänzt wird nur nach
+  Rückfrage. Eine bestätigte Zuordnung („Das ist es“) merkt sich Kontor für die nächste Rechnung (TF 169).
+- **Kunden mit mehreren Adressen:** beliebig viele weitere Adressen, jeweils als Lieferadresse markierbar; genau eine ist
+  die Rechnungsadresse. Beim Auftrag lassen sich gespeicherte Lieferadressen auswählen. Optionale IBAN bei Kunden und
+  Lieferanten. Änderungen der Rechnungsadresse werden im Hintergrund festgehalten (nicht sichtbar). „Kontaktdaten löschen
+  (Datenschutz)“ entfernt auch IBAN und weitere Adressen (TF 170).
+- **Kundenseite:** Karte „Adressen“ mit Rechnungsadresse und weiteren Adressen. IBAN-Hilfe beim Eintippen (eingefügte
+  IBAN in Vierergruppen, Hinweis sobald vollständig).
+- **Termine:** Unter „Ort“ werden die Lieferadressen des Kunden angeboten.
+- **Einkauf & Lager:** Lieferanten mit optionaler IBAN.
+- **Datenbank:** Version 43 (neue Spalten und Tabellen; bestehende Daten bleiben unverändert).
+- **App-Kennungen** endgültig festgelegt (bleiben wie bisher; nichts neu installieren).
+- **Versionen:** Scanner 9, Einkauf 6, Termine 4. Belege und Zeiten unverändert (0.1.7 (11), 5).
+
 ## Neu in 0.9.50 (20.12.2026, Build 766) — Bestellvorschlag, Termine-Reihen, Kontor ↔ Termine
 
 - **Einkauf & Lager:** Bei einer Lieferantenrechnung schlägt Kontor die passende offene Bestellung vor
