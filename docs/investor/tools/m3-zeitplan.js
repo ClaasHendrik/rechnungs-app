@@ -53,7 +53,7 @@ async function icon(name, color, size = 256) {
   pres.theme = { headFontFace: "Arial", bodyFontFace: "Arial" };
   const C = pres.SchemeColor;
   const W = 13.333, H = 7.5, M = 0.6;
-  const FOOT = "Kontor · Zeitplan v03 · Stand 20.12.2026 · vertraulich";
+  const FOOT = "Kontor · Zeitplan v04 · Stand 20.12.2026 · vertraulich";
 
   pres.defineSlideMaster({
     title: "DARK", background: { color: K.midnight },
@@ -111,7 +111,7 @@ async function icon(name, color, size = 256) {
 
   // ---------- 1 Cover
   curSec = "Überblick"; sec(curSec);
-  let s = slide("DARK", "Start am 31.03.2027 – mit rund vier Wochen Puffer", "Zeitplan und kritischer Pfad · v03 · Stand 20.12.2026");
+  let s = slide("DARK", "Start am 31.03.2027 – mit rund vier Wochen Puffer", "Zeitplan und kritischer Pfad · v04 · Stand 20.12.2026");
   const cov = [["14", "Wochen bis zum Start"], ["≈ 4 Wochen", "Puffer auf dem kritischen Pfad"], ["29.01.", "Feature Freeze"], ["01.02.", "geschlossener Test = Beta"]];
   cov.forEach(([n, l], i) => {
     const x = M + i * 3.05;
@@ -228,7 +228,7 @@ async function icon(name, color, size = 256) {
   const gates = [
     ["01.01.", "Pilotbetrieb live", "Echte Nutzung mit Rechnung 2027-001. Jeder Fehler konkurriert mit der Januar-Arbeit.", 0],
     ["14.01.", "Paketnamen", "App-IDs ab dem ersten Upload dauerhaft. Ein Schlüssel für alle Apps steht seit 19.12.", 0],
-    ["15.01.", "Konto verifiziert", "Plus: welche Zusatz-Apps zum Start erscheinen. Preis steht seit 20.12.", 0],
+    ["15.01.", "Konto verifiziert", "Preis und Start-Umfang (Kontor allein) stehen seit 20.12.", 0],
     ["25.01.", "Datenschutzseiten", "Online; der Store-Eintrag braucht die Datenschutz-URL.", 1],
     ["29.01.", "Feature Freeze", "v1.0 gebaut, Abrechnung getestet, Store-Eintrag fertig, 20+ Tester, Release-Schlüssel.", 1],
     ["01.02.", "Geschlossener Test", "Beta auf der geschlossenen Spur: 12+ Tester 14 Tage ohne Unterbrechung.", 1],
@@ -249,11 +249,11 @@ async function icon(name, color, size = 256) {
   // ---------- 7 Risks
   s = slide("CONTENT", "Wo es rutschen kann", "Sechs Risiken – und was sie abfedert");
   const risks = [
-    ["MdEventBusy", "Der Januar ist zu voll", "v1.0-Rest, Abrechnung, Pakete, Pilotbetrieb – und jetzt fünf Zusatz-Apps. Bis 15.01. entscheiden, was als erstes Update kommen darf.", 1],
+    ["MdEventBusy", "Der Januar ist zu voll", "v1.0-Rest, Abrechnung, Pakete, Pilotbetrieb. Die Zusatz-Apps kommen erst nach dem Start. Bis 15.01. entscheiden, was als erstes Update kommen darf.", 1],
     ["MdWifiOff", "Abrechnung und Internet-Berechtigung", "Abo-Abrechnung ohne Internet-Berechtigung ist nicht von Google bestätigt. Test auf der internen Spur; falls nötig, eng begrenzte Verbindung.", 1],
     ["MdPersonOff", "Tester springen ab", "12 müssen 14 Tage am Stück dabei sein. 20+ einladen, 5 Reserve, an Tag 1, 7 und 12 erinnern. Kanzleien als zweite Quelle.", 1],
     ["MdReplay", "Google will mehr Tests", "Produktionszugang kann bei schwachen Tests abgelehnt werden. Die ≈ 4 Wochen Puffer tragen eine Wiederholung.", 1],
-    ["MdApps", "Zusatz-Apps brauchen eigene Tests", "Gilt die 12-Tester-Regel je App, braucht jede Zusatz-App zum Start einen eigenen Test – parallel mit denselben Testern möglich. Zu prüfen.", 0],
+    ["MdApps", "Zusatz-Apps nach dem Start", "Gilt die 12-Tester-Regel je App, braucht jede Zusatz-App ihren eigenen Test vor dem Store-Eintrag – nach dem 31.03., nicht auf dem kritischen Pfad. Zu prüfen.", 0],
     ["MdGavel", "Antworten von Experten und Anwalt spät", "Kassenregel (§ 146a AO) betrifft die ganze App. Ungeprüfte Pakettexte bleiben draußen; vorläufige Datenschutzerklärung trägt den Store-Eintrag.", 0],
   ];
   const rw = 3.85, rhh = 2.0;
@@ -267,7 +267,7 @@ async function icon(name, color, size = 256) {
   footnote(s, "D-U-N-S spät: kein Einfluss auf den Termin – das private Konto trägt den Start, der Wechsel aufs Organisationskonto kommt danach.");
 
   // ---------- 8 Scenarios
-  s = slide("CONTENT", "Starttermin: drei Szenarien", "Schätzung (Claude) aus v02, unverändert – gilt für den Start mit Kontor allein");
+  s = slide("CONTENT", "Starttermin: drei Szenarien", "Schätzung (Claude) aus v02, unverändert – Start mit Kontor allein (entschieden 20.12.)");
   s.addChart(pres.charts.BAR, [{ name: "Wahrscheinlichkeit", labels: ["Niedrig: April bis Anfang Mai", "Mitte: 31.03. hält", "Hoch: Mitte März möglich"], values: [30, 50, 20] }], {
     x: M, y: 1.8, w: 6.4, h: 4.4, barDir: "bar", chartColors: [K.frost, K.coral, K.mint], varyColors: true,
     showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '0" %"', dataLabelFontSize: 14, dataLabelColor: K.midnight, dataLabelFontFace: "+mn-lt",
@@ -285,13 +285,13 @@ async function icon(name, color, size = 256) {
     txt(s, t, { x: 7.6, y: y + 0.12, w: 4.9, h: 0.35, fontSize: 15, bold: true, color: c });
     txt(s, l, { x: 7.6, y: y + 0.5, w: 4.9, h: 0.55, fontSize: 12, color: K.dusk });
   });
-  footnote(s, "Kommen Zusatz-Apps zum Start dazu, steigt die Januar-Last und das niedrige Szenario wird wahrscheinlicher. Vergleich v01 (17.12. morgens): ≈ 35 % für den 31.03.");
+  footnote(s, "Die Zusatz-Apps kommen nach dem Start und belasten den Januar nicht. Vergleich v01 (17.12. morgens): ≈ 35 % für den 31.03.");
 
   // ---------- 9 Changes
   curSec = "Änderungen und offene Punkte"; sec(curSec);
   s = slide("CONTENT", "Was sich seit v02 (17.12.) geändert hat", "Der Termin bleibt – neu sind vor allem die Zusatz-Apps");
   const ch = [
-    ["MdApps", "Fünf Zusatz-Apps gebaut", "Belege, Scanner, Zeiten, Einkauf & Lager, Termine – nicht in v02. Start-Umfang ist offen.", "neu"],
+    ["MdApps", "Fünf Zusatz-Apps gebaut", "Belege, Scanner, Zeiten, Einkauf & Lager, Termine – nicht in v02. Sie kommen nach dem Start (20.12.).", "neu"],
     ["MdMergeType", "Zusammenführung am 21.12.", "Alle Apps auf einem Stand (Build 765) – Basis für den Januar.", "neu"],
     ["MdKey", "Ein Schlüssel für alle Apps", "Am 19.12. entschieden; der Prüfpunkt 14.01. betrifft nur noch Paketnamen.", "neu"],
     ["MdEuro", "Preis entschieden", "8 € im Monat, 10 % Rabatt bei Jahreszahlung, Gratis-Version statt Testzeitraum (20.12.; ersetzt 7,99 €).", "geändert"],
@@ -311,10 +311,9 @@ async function icon(name, color, size = 256) {
   }
 
   // ---------- 10 Open decisions
-  s = slide("CONTENT", "Offene Entscheidungen", "Je früher entschieden, desto ruhiger der Januar");
+  s = slide("CONTENT", "Offene Entscheidungen", "Je früher entschieden, desto ruhiger der Januar – Start-Umfang steht: Kontor allein");
   const od = [
-    ["Welche Zusatz-Apps zum Start?", "bis 15.01.", "Vorschlag: Kontor allein am 31.03.; Zusatz-Apps als eigene Apps danach. Ihre Tests können ab 01.02. parallel mit denselben Testern laufen."],
-    ["Gilt die 12-Tester-Regel je App?", "vor 29.01.", "In der Play-Console-Hilfe prüfen (von hier aus nicht erreichbar). Davon hängt ab, wie viele parallele Tests nötig sind."],
+        ["Gilt die 12-Tester-Regel je App?", "bis März", "In der Play-Console-Hilfe prüfen (von hier aus nicht erreichbar). Davon hängt ab, wie die Zusatz-Apps nach dem Start in den Store kommen."],
     ["Paketnamen und App-IDs", "bis 14.01.", "Dauerhaft ab dem ersten Upload; gleiche Namen wie beim Pilotbetrieb erlauben ihm das Update auf die Store-Version."],
     ["Desktop-App (Windows/Linux)", "offen", "Am 10.12. als Teil des Release beschlossen, aber in keinem Zeitplan. Im Release oder danach?"],
     ["Früherer Start?", "nach 22.02.", "Rutscht bis zum Produktionszugang nichts, ist Mitte März möglich."],

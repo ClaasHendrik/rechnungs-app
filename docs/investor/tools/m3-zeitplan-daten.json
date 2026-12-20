@@ -60,8 +60,8 @@
    {"t": "Startkampagne", "type": "bar", "kind": "other", "s": "31.03.2027", "e": "11.04.2027"}
   ]},
   {"name": "Offen", "slide": 3, "rows": [
-   {"t": "Zusatz-Apps zum Start? Umfang entscheiden", "type": "gate", "kind": "other", "d": "15.01.2027", "tag": "neu"},
-   {"t": "Je Zusatz-App ein eigener geschlossener Test? (prüfen)", "type": "bar", "kind": "open", "s": "01.02.2027", "e": "15.02.2027", "tag": "neu"},
+   {"t": "Start mit Kontor allein; Zusatz-Apps danach", "type": "gate", "kind": "done", "d": "20.12.2026", "tag": "neu"},
+   {"t": "Zusatz-Apps: Tests und Store-Einträge nach dem Start", "type": "bar", "kind": "open", "s": "31.03.2027", "e": "11.04.2027", "tag": "neu"},
    {"t": "Desktop-App (Windows/Linux): im Release oder danach", "type": "bar", "kind": "open", "s": "01.02.2027", "e": "13.03.2027"}
   ]}
  ]

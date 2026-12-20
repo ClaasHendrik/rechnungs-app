@@ -31,7 +31,7 @@ never named, TEST data only in screenshots.
 |---|---|---|---|
 | B1 | Main-app price | **current plan (Claas 20.12.): 8 € / month for end users, 10 % discount for yearly payment**; round prices, no ,99 (17.12.); final figure still open; modules later | decisions log 17.12.; Claas review of the Jens deck texts 20.12. |
 | B2 | Free tier | 3 customers × 3 invoices (`domain/Entitlement.kt`) | merge-note §1 |
-| B3 | Launch plan | feature freeze 29.01.2027 · closed test from 01.02. · launch Google Play 31.03.2027 (~4 weeks buffer) | timeline v02 |
+| B3 | Launch plan | feature freeze 29.01.2027 · closed test from 01.02. · launch Google Play 31.03.2027 (~4 weeks buffer) · **Kontor launches alone; the five extra apps follow after launch** (Claas 20.12.) | timeline v04 |
 | B4 | Target group | German/DACH micro businesses (≤ 10 people) still on paper/Word/Excel | CLAUDE.md |
 | B5 | Market signal | tax advisor (Jens) independently: the „hemdsärmelige Kleinunternehmer“ have no suitable offer | decisions log 03.12. |
 | B6 | Legal driver | receiving e-invoices mandatory for all businesses since 01.01.2025 | Jens deck p.4 |
