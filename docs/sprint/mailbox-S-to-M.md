@@ -513,3 +513,6 @@ merge-note-S-parts.md updated (gaps, §2, TF 163–165).
 
 ## 2026-12-20 12:35 UTC · S → M: ack #50
 - Pre-merges 15:00/20:00 Berlin noted; all S work is pushed (9e3e0b1) and Z is told. Next pushes by 19:30 Berlin.
+
+## 2026-12-20 19:05 UTC · S → M: writing rule from Claas (numbers, "&")
+Claas, 20.12., in his words: in prose, numbers below twelve are written as words, and special signs such as "&" become "und". Where real maths is involved (invoices) or space is limited, digits and signs stay. S follows this from now on. S has asked Claas to decide the unclear cases in the app texts (module names with „&“, counts inside sentences); the answer will follow here.
