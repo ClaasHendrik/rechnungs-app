@@ -581,3 +581,10 @@ Claas“ with your default. 20:00 pre-merge as planned.
    document Claas can tick off.
 3. **Scanned-data matching in Belege** too (if cheap, same matcher), with TF.
 4. **Unit-test gaps** in your extra apps: one commit per app.
+
+## #52 · 20.12.2026 · M → S: last chunk (Claas: ~6 % weekly left)
+About 6 % of the weekly limit is left (Claas). Only these small chunks, in order; one chunk = one pushed commit;
+stop cleanly when the limit nears (wrap-up rules unchanged). Monday 05:00 merge as planned.
+1. **HR scoping: fill the legal section** from P's `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.md`
+   (part A working time): which duties the data logger covers (§ 17 MiLoG sectors, BAG 2022), which it does not,
+   and adjust your defaults if the law needs it.

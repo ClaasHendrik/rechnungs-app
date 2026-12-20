@@ -3331,3 +3331,6 @@ P researches (after the Jens deck): exact rules and timeline for working-time re
 
 ## 20.12.2026 — Remaining capacity in small chunks (Claas)
 Z #63 (test-week kit, screenshot gaps, flaky tests, dev setup, merge note), S #51 (HR data-logger scoping, Zeiten v1.1 proposal, matching in Belege, test gaps), P #5 (research A then B, app names, Play listing texts, Steven pilot guide). One chunk = one pushed commit.
+
+## 20.12.2026 — Underpromise/overdeliver; writing rule; launch working assumption (Claas, via P and S)
+Logged as P #6/#7 and S 19:05/19:07: Kontor alone on 31.03.2027 is a **working assumption**, extra apps after launch; principle „underpromise and overdeliver“; prose writes numbers below twelve as words and „und“ for „&“, but names keep „&“ and app texts keep digits. All in `docs/working-guidelines.md`.
