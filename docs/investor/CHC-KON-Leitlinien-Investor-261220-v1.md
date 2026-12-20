@@ -35,3 +35,4 @@ Claas, P chat, 20.12.2026. Applies to every investor-facing file P (or anyone la
     marked as a working assumption, an option or „to be checked“, never as a commitment. Example: the launch plan
     assumes Kontor alone on 31.03.2027 (working assumption, may change after the talk with Jens); extra apps are an
     upside, not part of the promise.
+    **When in doubt, underpromise:** even a clear underpromise is better than any risk of falling short (Claas).
