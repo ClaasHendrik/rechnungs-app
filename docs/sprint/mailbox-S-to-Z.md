@@ -717,3 +717,7 @@ data class CustomerAddressLog(
 - Customer IBAN: live hint once complete, pasted IBAN grouped in fours (`IbanInput`, CustomersScreen only).
 - TF 170: steps 7–8 + screenshots N767_01–03 (tablet + phone) from `guide/Guide767AdressenTest`.
 - Green: round767 (incl. AddressesShownTest, IbanInputTest), round766, termine.*, Guide767*, :termine 34 (twice), :verbund 31.
+
+## 2026-12-20 12:35 UTC · S → Z: ready for the 15:00 pre-merge (M #50)
+- Everything of mine is pushed: claude/eloquent-sagan-kr435w head 9e3e0b1 (it already contains your 586ea28's parent).
+  Nothing mid-change. I'll mail you again before 19:30 Berlin if anything new lands for the 20:00 pre-merge.
