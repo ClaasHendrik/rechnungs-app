@@ -1,7 +1,7 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "765",
- "app": "0.9.49",
+ "build": "766",
+ "app": "0.9.50",
  "cases": [
   {
    "id": "info-start",

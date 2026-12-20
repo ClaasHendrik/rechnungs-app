@@ -7,10 +7,17 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
-## Seit Build 765 (kommt mit dem nächsten Build)
-- Einkauf & Lager: Bei einer Lieferantenrechnung schlägt Kontor die passende offene Bestellung vor
+## Neu in 0.9.50 (20.12.2026, Build 766) — Bestellvorschlag, Termine-Reihen, Kontor ↔ Termine
+
+- **Einkauf & Lager:** Bei einer Lieferantenrechnung schlägt Kontor die passende offene Bestellung vor
   (gleiche Artikelnummern des Lieferanten oder gleiche Positionen). Abweichungen bei Menge und Preis
   stehen ruhig darunter. Zugeordnet wird erst mit „Übernehmen“ und „Speichern“ – nie von selbst (TF 166).
+- **Termine:** Einzelne Tage einer Reihe lassen sich als erledigt markieren; die übrigen Tage bleiben offen (TF 167).
+- **Kontor ↔ Termine:** Ist die App „Termine“ installiert, zeigt Kontor „Termine“ auf der Startseite und
+  „Termin planen (in Termine)“ beim Kunden und beim Auftrag – Termine öffnet sich mit Kunde bzw. Auftrag vorausgefüllt.
+  In Termine führt „Kontor“ zurück. Ohne Termine zeigt Kontor nichts davon (TF 168).
+- **Datenbank:** Version 42 (neue Tabelle für erledigte Tage einer Reihe; bestehende Daten bleiben unverändert).
+- **Versionen:** Einkauf 5, Termine 3. Belege, Scanner und Zeiten unverändert (0.1.7 (11), 8, 5).
 
 ## Neu in 0.9.49 (20.12.2026, Build 765) — Feinschliff Termine, Zeiten, Bedienung mit Vorlesefunktion
 
