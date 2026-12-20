@@ -929,3 +929,7 @@ Launch checklist: `docs/planung/CHC-KON-Launch-Kontor-v1-261220-v1.md` – 8 mus
 - Test-site zip **v34** is cumulative (everything since v29, replaces v30–v33); `hochgeladen.json` assumes v34 is up. Sent to Claas.
 - Testprotokoll artifact updated (version 1797801450-0159); repo copy in `docs/artefakte/testprotokoll-vorschau/`.
 - Next: #65.4 (privacy/Über texts vs. the "no internet" promise), budget permitting.
+
+## 2026-12-20 22:35 — Z: #65.4 done
+Privacy texts checked; all true for today's builds, nothing changed. Two sentences say „no internet“ outright (Über,
+Sicherung); replacement wording is ready in merge note §2a, to apply together with D-8 if a connection is added.

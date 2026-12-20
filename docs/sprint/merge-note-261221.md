@@ -186,3 +186,18 @@ For TF 143–162 S's parts §6 has the exact files; the rows marked „S:“ bel
 - Steven's Brennholz conversion rule (after Christmas)
 - Zeiten v1.1 scope
 - Final app ids for Scanner and Termine
+
+### §2a — In-app privacy texts vs. today's decisions (M #65.4, Z 20.12. evening)
+Checked Kontor's welcome, Über/Rechtliches, backup and first-start texts against the soft „no internet“ promise
+(decisions-log 20.12.) and the writing rules. Nothing changed: every text is true for today's builds (no INTERNET).
+
+| Text | Where | Today | If D-8 adds a limited connection for Play Billing |
+|---|---|---|---|
+| „Die App hat keine Internetberechtigung und überträgt nichts an den Anbieter.“ | `ui/screens/LegalScreens.kt:151` (Über) | true | Change to e.g. „Kontor überträgt keine Kunden-, Rechnungs- oder Nutzungsdaten an den Anbieter.“ |
+| „Kontor selbst geht nie ins Internet.“ | `ui/screens/BackupScreen.kt:253` (Sicherung, Cloud hint) | true | Change to „Kontor selbst lädt Ihre Sicherung nirgends hoch.“ |
+| „Wir als Anbieter erhalten keine Kunden-, Rechnungs- oder Nutzungsdaten – kein Konto, keine Cloud, keine Analyse.“ | `ui/legal/LegalTexts.kt` WELCOME_TEXT | true | Stays true (billing goes through Google Play, not to us). Support data only via „Fehlerbericht teilen“, started by the user. |
+| „Sicherheitslücken melden: …“ | Über | contact line, required for security reports | Keep; it names a contact, not an incident (writing rule 2 is met). |
+
+Writing rules: app texts keep digits (Claas via S), so „etwa 3 Minuten“ etc. stay. No text mentions breaches, leaks or
+hackers. Both rows marked „Change“ are one-line string edits plus the guide screenshots that show them; do them in the
+same commit as the INTERNET permission, never before.
