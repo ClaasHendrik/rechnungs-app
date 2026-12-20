@@ -53,8 +53,9 @@ Gaps (all deliberate for v1, none hidden):
 - Record matching (M #48.2, Claas 20.12.): matcher, Verbund call and Scanner card are in (TF 169). **Waiting for schema 43
   (Z)**: optional IBAN, `customer_addresses` (several delivery addresses, one Rechnungsadresse), `customer_address_log`.
   Then: `KontorKontakteHandlers.addressesSupported = true`, the CHANGED/ADDITIONAL supplement, IBAN compare/supplement,
-  the customer editor's address list and the order's delivery-address picker. Received e-invoices: call
-  `KontorKontakteHandlers.match` from the e-invoice import (not wired yet).
+  the customer editor's address list and the order's delivery-address picker. Received e-invoices: the card „Lieferant in Kontor“
+  on the e-invoice page (`ContactMatchCard`) is in; the confirmed supplier is remembered only once
+  `received_invoices.supplierId` exists (asked Z for it in schema 43).
 - M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
   `ExtraAppContrastTest` checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)
   in all 8 styles light/dark – all pass, no colour changed. Belege is Z's.
@@ -107,5 +108,5 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 | 164 | zeiten | only complete saves, calm messages (`SAVE_HINT`, `entry.upsertAll`, `DraftRequest.entryIds`, `KontorZeitenContract.calm`) |
 | 165 | termine/zeiten/scanner/einkauf | TalkBack (`toggleable`/`selectable` rows, `onClickLabel`, named remove buttons) |
 | 168 | termine/app | Termine „D“ (Claas 20.12.): Home „Termine“, „Termin planen“ on customer/order (`PlanAppointmentButton`, `ModuleApps.open(customerId, orderId)`, `Verbund.EXTRA_CUSTOMER_ID/ORDER_ID/FROM_KONTOR`), Termine „Kontor“ (`Verbund.openKontor`, `MainActivity.startFrom`) |
-| 169 | scanner/app | record matching (`domain/ContactMatcher`, `KontorKontakteContract`, `KontorKontakteHandlers`, Scanner `ui/MatchCard`, `core/Matching`, `Fields.vatId/iban/phone/email`) |
+| 169 | scanner/app | record matching (`domain/ContactMatcher`, `KontorKontakteContract`, `KontorKontakteHandlers`, Scanner `ui/MatchCard`, `core/Matching`, `Fields.vatId/iban/phone/email`; e-invoice page `ui/screens/ContactMatchCard`) |
 | 167 | termine | one date of a series erledigt (schema 42 `appointment_dones`; `Termin.doneDates`, `Occurrence.isDone`, `KontorTermineHandlers.done` per date) |

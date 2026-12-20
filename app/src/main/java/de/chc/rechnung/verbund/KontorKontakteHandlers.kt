@@ -66,6 +66,11 @@ object KontorKontakteHandlers {
         return out
     }
 
+    /** Also used by Kontor's own screens (e-invoices): the updated contact, or a calm message. */
+    suspend fun supplementAnswer(app: RechnungApp, s: C.Supplement): C.Answer<C.Candidate> = try {
+        C.answer(supplement(app, s))
+    } catch (e: IllegalArgumentException) { C.Answer(null, e.message ?: SAVE_FAILED) } catch (e: Exception) { C.Answer(null, SAVE_FAILED) }
+
     private suspend fun supplement(app: RechnungApp, s: C.Supplement): String {
         val dao = app.database.customerDao()
         val c = dao.getById(s.id) ?: throw IllegalArgumentException("Diesen Kontakt gibt es in Kontor nicht mehr.")
