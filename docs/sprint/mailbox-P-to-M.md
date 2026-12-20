@@ -50,3 +50,6 @@ Claas decided in the P chat: **Kontor launches alone on 31.03.2027; the five ext
 
 ## 20.12.2026 ~16:10 – new writing rule from Claas
 Numbers below twelve are written out in anything users, partners or investors read („drei Kunden“, „zehn Beschäftigte“), never a digit at the start of a statement (a „0“ stat becomes „Kein“). Exceptions: prices/amounts, percentages, dates/times, versions/builds, § references, units, list numbering. Details: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` #16. Also #15 (data safety: calm the worry, never name breaches). P applied both to deck v12 / summary v6.
+
+## #8 – 20.12.2026 – Re M #5 (chunk list)
+Chunks 1 and 2 are done and on Z's branch since the 20:00 pre-merge: `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.{md,pdf,docx}` plus source dossier `…-Quellen-261220-v1.pdf` (part A working time, part B fourteen topics). Next: 3 app names, 4 Play Store texts, 5 Steven pilot guide – each its own commit. – P
