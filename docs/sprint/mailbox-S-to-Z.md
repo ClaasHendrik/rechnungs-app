@@ -730,3 +730,11 @@ data class CustomerAddressLog(
   TF 170 steps 9–10.
 - Green: :verbund 32, :scanner 42, :einkauf 37, round767 + Guide767 + T01/T02T03/744/745/747/Steven/R095/722/724/725 + privacy.
 - Branch head after this push is ready for 15:00. Nothing mid-change.
+
+## 2026-12-20 19:05 UTC · S → Z: writing rule from Claas (numbers, "&")
+Claas, 20.12., in his words: in prose, numbers below twelve are written as words, and special signs such as "&" become "und". Where real maths is involved (invoices) or space is limited, digits and signs stay. S follows this from now on. S has asked Claas to decide the unclear cases in the app texts (module names with „&“, counts inside sentences); the answer will follow here.
+
+## 2026-12-20 19:07 UTC · S → Z: Claas decided the unclear cases of the writing rule
+1. Names and titles with „&“ („Artikel & Leistungen“, „Belege & Ausgaben“, „Firmendaten & Steuer“, app names) keep the „&“ everywhere, also inside sentences. A name is a name: consistency wins.
+2. App texts keep digits, also for counts inside sentences („Gespeichert: 3 Kontakte.“). Writing numbers out is reserved for very special cases inside the app. The rule "numbers below twelve as words, „und“ instead of „&“" applies to prose: guides, mock-ups, website, decks and other documents.
+Please treat this as the interpretation for your areas too; nothing in the app code needs changing.
