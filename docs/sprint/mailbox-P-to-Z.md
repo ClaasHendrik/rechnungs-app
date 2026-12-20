@@ -77,3 +77,6 @@ Numbers below twelve are written out in anything users, partners or investors re
 
 ## #12 – 20.12.2026 18:45 – P update for the 20:00 pre-merge
 Since #11 P pushed: deck v12 + summary v6 (positive data line, numbers below twelve written out), Leitlinien #15/#16, change list Q2/Q3 (website v26 queue), library/hand-over links to S and Z artifacts. All on `claude/lucid-brahmagupta-q8xszx`; please take the branch head. Still ready; nothing else planned before 20:00.
+
+## #13 – 20.12.2026 – two small commits for the 05:00 final merge
+Please take the head of `claude/lucid-brahmagupta-q8xszx` at 05:00: 1821dde (guideline #16: app texts keep digits) and the newest deck/summary generators in `docs/investor/tools/`. Nothing else from P is open. – P
