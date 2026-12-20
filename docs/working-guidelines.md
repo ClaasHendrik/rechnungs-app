@@ -29,7 +29,9 @@ others (Claas 17.12.); M tells the other session when it overrules.
   the user's favour; no policing, no alarms; assume an emotional, not a rational user; usability over „being very German“.
 - **Never automatic where data changes meaningfully:** suggest, user confirms (e.g. supplier-invoice matching, record
   matching, delivered → invoice date). Calm messages, no hard errors where a hint will do.
-- **Offline, all data on the device.** **No INTERNET permission in Kontor, ever** (D-8).
+- **Offline, all data on the device.** **No INTERNET permission in Kontor** (D-8) – a soft promise since 20.12.: it may
+  change only for a narrowly limited Play Billing connection; business data is never sent automatically, anonymised
+  data only for support after the user confirms.
 - **All app data lives in Kontor's database** (Claas 19.12.). Extra apps hold no data of their own; they read/write via
   the Verbund provider; without Kontor they show the calm install hint. Cross-module needs = an explicit interface
   owned by the module that has the data.
@@ -52,6 +54,7 @@ others (Claas 17.12.); M tells the other session when it overrules.
   Share-alike data (PLZ list, ODbL) stays a separate file under its own licence.
 - Never include Claas's personal details in requests to external services.
 - No model identifiers in commits, code, docs or anything pushed.
+- Price plan (Claas 20.12.): 8 € / month, 10 % off for yearly payment.
 - Speed over polish is allowed (Claas 18.12.) – the hard rules above still apply.
 
 ## 5. Deliverables and versions
