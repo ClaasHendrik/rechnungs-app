@@ -359,13 +359,13 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                             showAnonymise = false
                             scope.launch {
                                 de.chc.rechnung.domain.CustomerPrivacy.anonymise(app, customerId)
-                                form = form.copy(email = "", phone = "", notes = "")
+                                form = form.copy(email = "", phone = "", notes = "", iban = ""); addresses = AddressesState()
                             }
                         },
                         onDismiss = { showAnonymise = false }
                     ) {
                         de.chc.rechnung.ui.components.CannotBeUndone()
-                        Text("Für Kunden, die die Löschung ihrer Daten verlangen: E-Mail, Telefon und Notizen werden gelöscht. Name und Anschrift bleiben, weil Rechnungen 8 Jahre aufbewahrt werden müssen – das erlaubt die DSGVO (Art. 17 Abs. 3). Abgeschlossene Rechnungen bleiben unverändert.")
+                        Text("Für Kunden, die die Löschung ihrer Daten verlangen: E-Mail, Telefon, Notizen, IBAN und weitere Adressen werden gelöscht. Name und Anschrift bleiben, weil Rechnungen 8 Jahre aufbewahrt werden müssen – das erlaubt die DSGVO (Art. 17 Abs. 3). Abgeschlossene Rechnungen bleiben unverändert.")
                     }
                 }
                 TextButton(onClick = { showAnonymise = true }, modifier = Modifier.fillMaxWidth()) {
