@@ -19,11 +19,18 @@ Combining is open (e.g. D4 + D5, or D5 + D7) – decided once content and target
 
 ## Monday 21.12., ~11:00 – talk with Jens (proposal, awaiting Claas's go)
 German, „Du“ as in the 12.12. deck. Goal: Jens as partner and multiplier (understand, carry on, find new angles).
-- **M1 talk deck** (~10 slides, PDF + PPTX): since 12.12. · suite and module approach · your data stays with you ·
-  benefit for tax firms · white-label options (no prices, only the questions pricing depends on) · **testers: tax
-  advisors (output) and Handwerk clients (use); Play closed test 12+ for 14 days** · where we want his help · timeline.
-- **M2 one-page memo** (PDF + DOCX) to take away and pass on.
+- **M1 talk deck** (PDF + PPTX; Claas 20.12.: more pages rather than crowded ones):
+  1. Since 12.12. (what happened) · 2. Suite and module approach
+  3. **USPs for customers** (the website's five promises + **fair price** – see question) – 2–3 slides
+  4. **USPs for other stakeholders** (business customers, suppliers, tax advisors, …) – overview + explanations, 2–3 slides max
+  5. **Tax-advisor USPs in detail** – 2 slides (focus within 4)
+  6. White-label options (no prices, only the questions pricing depends on)
+  7. Testers: tax advisors (output) and Handwerk clients (use); Play closed test 12+ for 14 days
+  8. Where we want Jens's help · 9. Timeline to 31.03.2027 · (one slide „further ideas“: franchise, unresearched)
+- **M2 memo** (PDF + DOCX) to take away and pass on – may be more than one page.
 - **M3 timeline v03** (PDF + PPTX).
+- **Later (not Monday):** focused USP content per target group (customer segments, like the tax-advisor set) and per
+  stakeholder group – especially the groups Jens may talk to (chosen after the talk).
 
 ## Order of work
 1. **F model + D5 assumptions** first: everything with numbers hangs off it. Scenarios as **low / central / high**, each with a rough likelihood (Claas's
