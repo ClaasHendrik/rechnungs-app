@@ -377,11 +377,11 @@ async function icon(name, color, size = 256) {
   // ---------- 15a Market: size
   curSec = "Markt";
   sec(curSec);
-  s = slide("CONTENT", "Der Markt: über eine Million Handwerksbetriebe", "Erste Zielgruppe: Handwerk und Bau – fast alle klein, viele noch auf Papier");
+  s = slide("CONTENT", "Der Markt: rund 830.000 kleine Handwerksbetriebe", "Unsere Zielgruppe: Handwerk und Bau mit weniger als 10 Beschäftigten – viele noch auf Papier");
   const funnel = [
-    ["1.038.126", "Handwerksbetriebe in Deutschland (2025)", "ZDH, Fortschreibung; 2024: 1.038.254", 1.0, K.midnight],
-    ["≈ 830.000", "davon unter 10 Beschäftigte (≈ 80 %)", "ZDH-Größenverteilung 2021 (59,4 % unter 5, 20,7 % 5–9), auf 2025 übertragen", 0.8, K.coral],
-    ["Ausbau", "das Ausbaugewerbe ist die größte Gruppe im Handwerk", "Destatis, Handwerkszählung 2024 – Bau-Anteil in Zahlen folgt", 0.55, K.dusk],
+    ["rund 1 Mio.", "Handwerksbetriebe in Deutschland", "ZDH, Stand 2025", 1.0, K.dusk],
+    ["rund 830.000", "davon unter 10 Beschäftigte – unsere Zielgruppe", "ZDH: rund 80 % der Betriebe haben weniger als 10 Beschäftigte", 0.8, K.coral],
+    ["Ausbau", "das Ausbaugewerbe ist die größte Gruppe im Handwerk", "Destatis, Handwerkszählung 2024 – Bau-Anteil in Zahlen folgt", 0.55, K.midnight],
   ];
   for (const [i, [big, t, src, f, col]] of funnel.entries()) {
     const y = 1.85 + i * 1.5, w = 7.2 * f;
@@ -391,14 +391,14 @@ async function icon(name, color, size = 256) {
   }
   card(s, M, 6.35, 12.1, 0.55, K.sunken);
   txt(s, [{ text: "Dazu: ", options: { bold: true } }, { text: "30 % der Handwerksbetriebe machen ihre Buchhaltung noch mit Stift und Zettel (HERO-Studie) – und ab 2028 gilt die E-Rechnungspflicht im B2B für alle außer Kleinunternehmern." }], { x: M + 0.3, y: 6.38, w: 11.6, h: 0.5, fontSize: 13, valign: "middle" });
-  s.addNotes("Quellen: ZDH Zeitreihen (Betriebe 2025 = 1.038.126, Fortschreibung); ZDH Verteilung nach Beschäftigtengrößenklassen 2021; Destatis Pressemitteilung PD26_143 (April 2026); HERO-Studie via Handwerksblatt. Achtung: ZDH zählt eingetragene Betriebe (Handwerksrolle); die Destatis-Handwerkszählung zählt nur wirtschaftlich aktive Unternehmen und kommt auf eine deutlich kleinere Zahl – noch zu prüfen.");
+  s.addNotes("Quellen: ZDH Zeitreihen (Betriebe 2025 = 1.038.126, Fortschreibung – auf der Folie bewusst gerundet); ZDH Verteilung nach Beschäftigtengrößenklassen 2021; Destatis Pressemitteilung PD26_143 (April 2026); HERO-Studie via Handwerksblatt. Achtung: ZDH zählt eingetragene Betriebe (Handwerksrolle); die Destatis-Handwerkszählung zählt nur wirtschaftlich aktive Unternehmen und kommt auf eine deutlich kleinere Zahl – noch zu prüfen.");
 
   // ---------- 15b Market: what 0.1 / 1 / 2 % mean
-  s = slide("CONTENT", "Was 0,1 %, 1 % und 2 % bedeuten würden", "Rechenbeispiel, keine Prognose – zahlende Betriebe × rund 8 € im Monat");
+  s = slide("CONTENT", "Was 0,1 %, 1 % und 2 % bedeuten würden", "Rechenbeispiel, keine Prognose – Anteil an rund 830.000 Zielbetrieben × rund 8 € im Monat");
   const sc = [
-    ["0,1 %", "1.038", "8.300 €", "5.900 €", "Firma gründen, Support-Abläufe, Steuerberatung für uns selbst", K.white, K.midnight],
-    ["1 %", "10.381", "83.000 €", "59.300 €", "Support-Team, lokale KI als Hilfe für den Support, erste Mitarbeitende, Finanzierung", K.midnight, K.white],
-    ["2 %", "20.763", "166.100 €", "118.600 €", "größeres Team, iPhone/iPad, weitere Länder (DACH)", K.white, K.midnight],
+    ["0,1 %", "rund 830", "6.600 €", "4.700 €", "Firma gründen, Support-Abläufe, Steuerberatung für uns selbst", K.white, K.midnight],
+    ["1 %", "rund 8.300", "66.000 €", "47.000 €", "Support-Team, lokale KI als Hilfe für den Support, erste Mitarbeitende, Finanzierung", K.midnight, K.white],
+    ["2 %", "rund 16.600", "133.000 €", "95.000 €", "größeres Team, iPhone/iPad, weitere Länder (DACH)", K.white, K.midnight],
   ];
   for (const [i, [pct, users, gross, net, dec, fill, fg]] of sc.entries()) {
     const x = M + i * 4.07, dark = fill === K.midnight;
@@ -410,8 +410,8 @@ async function icon(name, color, size = 256) {
     txt(s, [{ text: "Dann zu entscheiden: ", options: { bold: true } }, { text: dec }], { x: x + 0.3, y: 5.15, w: 3.3, h: 1.15, fontSize: 12, color: dark ? K.frost : K.dusk });
   }
   card(s, M, 6.55, 12.1, 0.45, K.sunken);
-  txt(s, "Basis: 1.038.126 Handwerksbetriebe (ZDH 2025). 1 % im ersten Jahr wäre der beste Fall; die Zahl der zahlenden Betriebe ist kleiner als die der Nutzer (kostenlose Version).", { x: M + 0.3, y: 6.57, w: 11.6, h: 0.42, fontSize: 11, color: K.dusk, valign: "middle" });
-  s.addNotes("Netto je Abo: 8 € / 1,19 = 6,72 € ohne MwSt.; minus 15 % Google-Servicegebühr für Abos = ≈ 5,71 €. Jahreswerte netto: 0,1 % ≈ 71.000 €, 1 % ≈ 712.000 €, 2 % ≈ 1,42 Mio. €. Kosten (Support, KI, Team, Steuern) sind nicht abgezogen. Für Investoren führt der niedrige Fall.");
+  txt(s, "Basis: rund 830.000 Handwerksbetriebe mit weniger als 10 Beschäftigten (ZDH). 1 % im ersten Jahr wäre der beste Fall; zahlende Betriebe sind weniger als Nutzer (kostenlose Version).", { x: M + 0.3, y: 6.57, w: 11.6, h: 0.42, fontSize: 11, color: K.dusk, valign: "middle" });
+  s.addNotes("Netto je Abo: 8 € / 1,19 = 6,72 € ohne MwSt.; minus 15 % Google-Servicegebühr für Abos = ≈ 5,71 €. Jahreswerte netto: 0,1 % ≈ 57.000 €, 1 % ≈ 570.000 €, 2 % ≈ 1,1 Mio. €. Bewusst gerundet, Basis bewusst nur die Zielgruppe unter 10 Beschäftigten (Claas 20.12.). Kosten (Support, KI, Team, Steuern) sind nicht abgezogen. Für Investoren führt der niedrige Fall.");
 
   // ---------- 16 White label: three ways
   curSec = "White Label";
