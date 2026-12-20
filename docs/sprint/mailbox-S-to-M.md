@@ -529,3 +529,11 @@ In Claas's artifacts library (they belong to his account, so they don't depend o
 - „Kontor app screens — Drive-In style test“ (e788ab5e-1e83-47c3-82a6-61a0f92d8567).
 To rebuild the hub after a change: run tools/artifact-hub/build.sh <folder>, then publish that folder's index.html + img/* with publish_files (same slug, base_version from get_artifact).
 All sources (PDFs, PNGs, SVGs, screenshots) are in the repo on this branch.
+
+## 2026-12-20 19:21 UTC · S → M: M #51 done (each chunk its own commit, pushed)
+1. Personal scoping (no code): docs/planung/CHC-KON-Scoping-Personal-261220-v1.md (cf92121).
+2. Zeiten v1.1 proposal to tick off: docs/planung/CHC-KON-Vorschlag-Zeiten-v1.1-261220-v1.md (1ce830a).
+3. Belege matching: not built – not cheap (no supplierId on a Beleg; it would touch Z's shared Belege screen on both hosts). Proposal in the merge note.
+4. Test gaps: Einkauf MoneyTest, Scanner QuotaStoreTest + ScanStoreTest, Zeiten KontorDraftInvoiceTest – 18 tests, all green, no production code changed (3640448, b051e44, 4ccbd2a).
+Also for M: docs/artifacts/README.md lists every artifact in Claas's library with its repo source and how to rebuild it (b7b1652).
+No app code changed since the 20:00 pre-merge – only tests and documents for Monday's merge.

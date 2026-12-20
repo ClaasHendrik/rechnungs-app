@@ -76,6 +76,17 @@ Gaps (all deliberate for v1, none hidden):
 - Storyboard proposal 2: a record opened in Kontor from an extra app opens in the caller's task, so a second Kontor
   window can exist next to Kontor's own task – accepted for now; next step only if Claas finds it confusing.
 - Final app ids (Scanner, Termine) on Claas's Play list.
+- M #51 (remaining capacity, 20.12.): 1. Personal (HR record) scoping, no code – `docs/planung/CHC-KON-Scoping-Personal-261220-v1.md`
+  (ten questions for Claas with defaults; §8 legal requirements = placeholder for P's research).
+  2. Zeiten v1.1 proposal to tick off – `docs/planung/CHC-KON-Vorschlag-Zeiten-v1.1-261220-v1.md` (12 points with effort;
+  S's pick for Steven: 1, 2, 3, 5, 12). Scope waits for Claas.
+  3. Scanned-data matching in Belege: **not built** – not cheap. A Beleg has only a free-text supplier (no supplierId),
+  so a match could only tidy the name; it needs a new call from the shared Belege screen (Z's code, synced into the
+  Belege app) to `kontakte.match` on both hosts, plus TF. Proposal for later: same `ContactMatchCard` under
+  „Lieferant / Geschäft“ after „Übernehmen“ of the receipt suggestion, with `expenses.supplierId` (schema, Z). ≈ ½–1 day.
+  4. Unit-test gaps closed: Einkauf `MoneyTest` (4), Scanner `QuotaStoreTest` (6) + `ScanStoreTest` (3), Zeiten
+  `KontorDraftInvoiceTest` (5) – all green. Termine: no gap worth a commit (its logic is covered by TermineAppTest,
+  RemindersTest, PhoneCalendarTest); its screens are covered by the app tests.
 
 ## 3. Switched off / hidden
 Nothing half-built is hidden. Defaults that look like „off“: Termine phone calendar and reminders default **aus**
