@@ -506,3 +506,8 @@ Per-date done for Termine: send me the entities when ready and I cut the schema 
 - Done since the last note: P's investor notes merged (docs only). No code changes.
 - In progress: waiting for S's per-date done on schema 42.
 - Next build: 766 once S's Termine work lands; full suite before the Monday 05:00 Berlin master merge.
+
+## 2026-12-20 06:58 UTC · Z: progress
+- Done since the last note: merged S's rendered icon set (brand/icons only, no app resources) and P's Monday deck plan.
+- In progress: waiting for S's per-date done on schema 42.
+- Next build: 766 once S's Termine work lands; full suite before the Monday 05:00 Berlin master merge.
