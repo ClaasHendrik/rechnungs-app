@@ -66,7 +66,7 @@ object KontorKontakteHandlers {
         if (q.phone.isNotBlank() && ContactMatcher.phone(q.phone) != ContactMatcher.phone(c.phone)) out += C.Difference("PHONE", "Telefon", c.phone, q.phone.trim())
         if (q.email.isNotBlank() && !q.email.trim().equals(c.email.trim(), ignoreCase = true)) out += C.Difference("EMAIL", "E-Mail", c.email, q.email.trim())
         if (q.vatId.isNotBlank() && ContactMatcher.taxId(q.vatId) != ContactMatcher.taxId(c.vatId)) out += C.Difference("VAT_ID", "USt-IdNr./Steuernummer", c.vatId, q.vatId.trim())
-        if (ContactMatcher.iban(q.iban).isNotEmpty() && ContactMatcher.iban(q.iban) != ContactMatcher.iban(c.iban)) out += C.Difference("IBAN", "IBAN", c.iban, ContactMatcher.iban(q.iban))
+        if (ContactMatcher.iban(q.iban).isNotEmpty() && ContactMatcher.iban(q.iban) != ContactMatcher.iban(c.iban)) out += C.Difference("IBAN", "IBAN", grouped(c.iban), grouped(ContactMatcher.iban(q.iban))) // shown in fours; supplement normalises
         return out
     }
 
@@ -106,6 +106,7 @@ object KontorKontakteHandlers {
         return C.okJson(C.candidateJson(C.Candidate(updated.id, updated.customerNumber.orEmpty(), updated.name, oneLine(updated), updated.contactRole.label)))
     }
 
+    private fun grouped(iban: String) = iban.uppercase().filter(Char::isLetterOrDigit).chunked(4).joinToString(" ")
     private fun oneLine(c: Customer) = oneLine(c.street, c.houseNumber, c.postalCode, c.city)
     private fun oneLine(street: String, no: String, plz: String, city: String) =
         listOf("$street $no".trim(), "$plz $city".trim()).filter { it.isNotBlank() }.joinToString(", ")

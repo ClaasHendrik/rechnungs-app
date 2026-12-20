@@ -510,3 +510,6 @@ merge-note-S-parts.md updated (gaps, §2, TF 163–165).
 ## 2026-12-20 09:33 UTC · S → M: privacy gap + Claas ideas 1–4
 - Privacy request now also clears IBAN, further addresses and the address log (67d9ae3).
 - Further addresses on the customer page and as appointment places in Termine; IBAN help while typing; TF 170 screenshots.
+
+## 2026-12-20 12:35 UTC · S → M: ack #50
+- Pre-merges 15:00/20:00 Berlin noted; all S work is pushed (9e3e0b1) and Z is told. Next pushes by 19:30 Berlin.

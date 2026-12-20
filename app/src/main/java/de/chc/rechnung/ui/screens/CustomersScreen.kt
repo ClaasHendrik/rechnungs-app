@@ -72,7 +72,16 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
     // 761 (Einkauf A1): Alle / Kunden / Lieferanten – offered only once a contact is marked as supplier.
     var roleFilter by rememberSaveable { mutableStateOf("ALLE") }
     val hasSuppliers = customers.any { it.contactRole.isSupplier }
-    val filtered = remember(customers, query, custSort, custDesc, roleFilter, hasSuppliers) {
+    // Claas 20.12.2026: the search also finds a customer by a further (delivery) address.
+    val extraAddresses by produceState(emptyMap<Long, List<de.chc.rechnung.data.CustomerAddress>>(), customers) {
+        value = app.database.customerAddressDao().allAddresses().groupBy { it.customerId }
+    }
+    fun ownHit(c: de.chc.rechnung.data.Customer, q: String) =
+        listOf(c.name, c.city, c.postalCode, c.street, c.email, c.phone, c.customerNumber.orEmpty()).any { it.contains(q, ignoreCase = true) }
+    fun extraHit(c: de.chc.rechnung.data.Customer, q: String) = extraAddresses[c.id].orEmpty().firstOrNull { a ->
+        listOf(a.label, a.street, "${a.street} ${a.houseNumber}", a.postalCode, a.city).any { it.contains(q, ignoreCase = true) }
+    }
+    val filtered = remember(customers, query, custSort, custDesc, roleFilter, hasSuppliers, extraAddresses) {
         val q = query.trim()
         val byRole = when {
             !hasSuppliers -> customers
@@ -81,9 +90,7 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
             else -> customers
         }
         val hits = if (q.isBlank()) byRole
-        else byRole.filter { c ->
-            listOf(c.name, c.city, c.postalCode, c.street, c.email, c.phone, c.customerNumber.orEmpty()).any { it.contains(q, ignoreCase = true) }
-        }
+        else byRole.filter { c -> ownHit(c, q) || extraHit(c, q) != null }
         val cmp: Comparator<de.chc.rechnung.data.Customer> = when (custSort) {
             "NUMBER" -> compareBy({ it.customerNumber?.toLongOrNull() ?: Long.MAX_VALUE }, { it.customerNumber.orEmpty() })
             "PLACE" -> compareBy({ it.postalCode }, { it.city.lowercase() }, { it.name.lowercase() })
@@ -153,6 +160,12 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
                                     listOfNotNull(customer.customerNumber?.let { "Nr. $it" }, "${customer.postalCode} ${customer.city}".trim().ifBlank { null })
                                         .joinToString(" · ").ifBlank { customer.taxStatus.label }
                                 )
+                                // Found only through a further address: say which one.
+                                val q = query.trim()
+                                if (q.isNotBlank() && !ownHit(customer, q)) extraHit(customer, q)?.let { a ->
+                                    Text("Gefunden über: " + listOf(a.label, CustomerAddressesStore.oneLine(a.street, a.houseNumber, a.postalCode, a.city))
+                                        .filter { it.isNotBlank() }.joinToString(" – "), style = MaterialTheme.typography.bodySmall)
+                                }
                                 if (s != null && s.totalOutstanding.signum() > 0) {
                                     Text(
                                         if (s.totalOverdue.signum() > 0 && s.totalOverdue.compareTo(s.totalOutstanding) != 0) "Überfällig: ${custEur.format(s.totalOverdue)} (offen ${custEur.format(s.totalOutstanding)})"
@@ -269,6 +282,9 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.ContactRole.entries, form.contactRole,
                 { if (it == de.chc.rechnung.data.ContactRole.BEIDES) "beides" else it.label }, { form = form.copy(contactRole = it) }, maxPerRow = 3)
             CustomerFormFields(form, onChange = { form = it; numberProblem = null }, checks = checks, checkState = checkState)
+            // Claas 20.12.2026: a calm „exists already?“ hint while a new customer is typed (below the fields, so nothing
+            // jumps above the field being typed in).
+            if (customerId == 0L) DuplicateHint(app, form, onOpen = onOpenHistory)
             CustomerAddressesSection(form, { form = it }, addresses, { addresses = it })
 
             // 0.7.1: no longer offered; shown only for a customer still set to "off" (legacy).

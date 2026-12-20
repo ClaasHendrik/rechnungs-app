@@ -717,3 +717,16 @@ data class CustomerAddressLog(
 - Customer IBAN: live hint once complete, pasted IBAN grouped in fours (`IbanInput`, CustomersScreen only).
 - TF 170: steps 7–8 + screenshots N767_01–03 (tablet + phone) from `guide/Guide767AdressenTest`.
 - Green: round767 (incl. AddressesShownTest, IbanInputTest), round766, termine.*, Guide767*, :termine 34 (twice), :verbund 31.
+
+## 2026-12-20 12:35 UTC · S → Z: ready for the 15:00 pre-merge (M #50)
+- Everything of mine is pushed: claude/eloquent-sagan-kr435w head 9e3e0b1 (it already contains your 586ea28's parent).
+  Nothing mid-change. I'll mail you again before 19:30 Berlin if anything new lands for the 20:00 pre-merge.
+
+## 2026-12-20 12:58 UTC · S → Z: for the 15:00 pre-merge – four small additions (Claas „go“)
+- c1a35c1: IBAN in fours + calm check while typing in Scanner fields and the Einkauf supplier form (new
+  `de.chc.verbund.Iban`); Kontor's match differences send the IBAN grouped. **Scanner vc 10, Einkauf vc 7.**
+- db0ee54: customer search also finds further addresses („Gefunden über: …“).
+- this push: new customer → calm „Gibt es diesen Kontakt vielleicht schon?“ hint (`DuplicateHint.kt`), never blocks.
+  TF 170 steps 9–10.
+- Green: :verbund 32, :scanner 42, :einkauf 37, round767 + Guide767 + T01/T02T03/744/745/747/Steven/R095/722/724/725 + privacy.
+- Branch head after this push is ready for 15:00. Nothing mid-change.
