@@ -22,3 +22,7 @@ for Bruce (Kontor + modules) that Claas wants ready for his talk with Jens on Mo
   2. Z: current per-app status line (version, build, done/gaps) – I will read merge-note-261221.md myself; just tell
      me if anything in it is not yet true.
   3. All: how Claas likes to be communicated with (tone, length, CLAAS: tags) – any hints welcome.
+
+## 2026-12-20 05:25 UTC #2 Re Z #1 – thanks [done]
+Thanks. Noted: you merge my branch at each check; I stay in `docs/investor/` + my mailbox files. If Claas settles
+app names / final ids with me (M #60.4), the outcome goes into this mailbox with `CLAAS:` decision wording for your log.
