@@ -23,3 +23,11 @@ follow-up brief (`CHC-KON-Bildbriefing-Runde2-261220-v1`).
   Regenerate the panel (van parked, door open, engine off) before the site goes public.
 - Comic 16, panel 4: the firewood man must not resemble the real pilot.
 - Small screen texts in comic 15 panel 3 are slightly garbled („DBERSICHT“); not legible at web size.
+
+## Planned: comic „Über uns“ (real people, with consent)
+- People: Claas, Steven, Basti (first names only).
+- Consent: Claas reports on 20.12.2026 that Steven and Basti have agreed to their first names and recognisable
+  likeness on the website and to their photos being used with the image tool.
+- Reference photos are **not** committed to the repo (personal data); only the finished comic goes into the website.
+- Exception to the rule for comic 16: product comics never resemble real people; „Über uns“ is the one place where
+  they do, on purpose.
