@@ -93,7 +93,7 @@ class DocForm(h: ScannerHandover) {
     var phone by mutableStateOf(h.party?.phone.orEmpty())
     var email by mutableStateOf(h.party?.email.orEmpty())
     var vatId by mutableStateOf(h.party?.vatId.orEmpty())
-    var iban by mutableStateOf(h.party?.iban.orEmpty())
+    var iban by mutableStateOf(de.chc.verbund.Iban.grouped(h.party?.iban.orEmpty()))
     /** The Kontor contact the user confirmed in the match card (M #48.2). */
     var contactId by mutableStateOf<Long?>(null)
     var number by mutableStateOf(h.number.orEmpty())
@@ -187,7 +187,7 @@ private fun DocumentForm(f: DocForm, art: Art, matching: de.chc.scanner.core.Mat
     } else {
         // M #48.2: what identifies the supplier – used to find it in Kontor, and offered there to complete the contact.
         Field("USt-IdNr. / Steuernummer", f.vatId) { f.vatId = it }
-        Field("IBAN", f.iban) { f.iban = it }
+        Field("IBAN", f.iban) { f.iban = de.chc.verbund.Iban.onType(f.iban, it) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Field("Telefon", f.phone, modifier = Modifier.weight(1f)) { f.phone = it }
             Field("E-Mail", f.email, modifier = Modifier.weight(1f)) { f.email = it }
@@ -278,3 +278,4 @@ private fun RolePicker(role: Role, roles: List<Role>, modifier: Modifier, onPick
         }
     }
 }
+

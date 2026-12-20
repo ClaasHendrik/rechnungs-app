@@ -7,9 +7,9 @@ mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-
 
 | App | Package (working id) | Version | Module |
 |---|---|---|---|
-| Scanner | de.chc.scanner | 0.1.0 / versionCode 9 | `:scanner` |
+| Scanner | de.chc.scanner | 0.1.0 / versionCode 10 | `:scanner` |
 | Zeiten & Projekte | de.chc.zeiten | 0.1.0 / versionCode 5 | `:zeiten` |
-| Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 6 | `:einkauf` |
+| Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 7 | `:einkauf` |
 | Termine | de.chc.termine | 0.1.0 / versionCode 4 | `:termine` |
 
 Kontor parts by S: the Verbund contract module `:verbund`; Kontor handlers for Zeiten (`verbund/KontorZeitenHandlers.kt`),
@@ -63,6 +63,8 @@ Gaps (all deliberate for v1, none hidden):
   „Ort“ in the appointment form. Termine's „Kontor“ button appears only once Kontor is known (no flash; vc 4).
   Customer IBAN field: live hint once complete („Die IBAN sieht richtig aus.“ / check-digit hint), a pasted IBAN is grouped
   in fours (`IbanInput` in CustomersScreen). TF 170 screenshots: `guide/Guide767AdressenTest` → N767_01–03.
+  IBAN shown in fours everywhere: `de.chc.verbund.Iban` (grouping, paste, calm check) in Scanner fields and the Einkauf
+  supplier form; Kontor's match differences send the IBAN grouped (supplement still normalises). Scanner vc 10, Einkauf vc 7.
   Einkauf supplier form: optional IBAN (`KontorEinkaufContract.Supplier.iban`, null = older app, Kontor keeps it).
 - M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
   `ExtraAppContrastTest` checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)

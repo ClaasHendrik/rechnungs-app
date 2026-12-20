@@ -152,7 +152,7 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
         Field("E-Mail", f.email) { f = f.copy(email = it) }
         Field("Telefon", f.phone) { f = f.copy(phone = it) }
         Field("USt-IdNr.", f.vatId) { f = f.copy(vatId = it) }
-        Field("IBAN (freiwillig)", f.iban, supporting = "Hilft, den Lieferanten auf Belegen und E-Rechnungen wiederzuerkennen.") { f = f.copy(iban = it) }
+        Field("IBAN (freiwillig)", f.iban, supporting = de.chc.verbund.Iban.feedback(f.iban) ?: "Hilft, den Lieferanten auf Belegen und E-Rechnungen wiederzuerkennen.") { f = f.copy(iban = de.chc.verbund.Iban.onType(f.iban, it)) }
         Section("Für Bestellungen")
         Field("Ansprechpartner", f.contactPerson) { f = f.copy(contactPerson = it) }
         Field("Ihre Kundennummer dort", f.ourCustomerNumber) { f = f.copy(ourCustomerNumber = it) }
