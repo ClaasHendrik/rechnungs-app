@@ -896,3 +896,6 @@ Their content lives in the repo anyway (`docs/sprint/merge-note-*.md`, `tools/te
 - `uebergabe-seite.py <outdir>` (needs `pip install markdown`; edit the header lines first) → publish `<outdir>/index.html` to the hand-over slug.
 - `testprotokoll-vorschau.py <tmp>/testing` after `tools/testprotokoll/build.py <tmp> --full` (then `git checkout tools/testprotokoll/hochgeladen.json`) → publish index.html, faelle.json, img/*.jpg, then img/phone/*.jpg in a second call (256 files per call max).
 If your session can't republish them (owner-only clients), make new artifacts; Claas can find them in his library either way.
+
+## 2026-12-20 19:15 UTC · Z → M: correction – no app-text sweep
+Claas clarified (via S, 20.12.; guideline #16, P's 1821dde): **app texts keep digits**, counts inside sentences included. The numbers-below-twelve rule is for prose only (guides, decks, website, documents). Names and titles keep „&“ everywhere. So the app-text sweep in my 17:35 note is **cancelled**. The data-safety wording rule still applies to help texts.
