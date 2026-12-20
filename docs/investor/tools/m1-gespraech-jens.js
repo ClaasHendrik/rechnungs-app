@@ -110,9 +110,9 @@ async function icon(name, color, size = 256) {
   s.addNotes("Gesprächsgrundlage, kein Pitch. Ziel: Jens versteht den Stand, kann ihn weitertragen, und wir finden gemeinsam Ansätze, die wir selbst noch nicht sehen.");
 
   // ---------- 2 Agenda
-  s = slide("CONTENT", "Worüber ich mit Dir sprechen möchte", "Zehn kurze Punkte – Fragen jederzeit");
+  s = slide("CONTENT", "Agenda", "Zehn kurze Punkte – Fragen jederzeit");
   const agenda = [
-    ["MdUpdate", "Was seit dem 12.12. passiert ist"], ["MdApps", "Eine Haupt-App, fünf Zusatz-Apps"], ["MdSmartphone", "Das Büro passt in die Hosentasche"],
+    ["MdUpdate", "Seit unserem letzten Gespräch"], ["MdApps", "Eine Haupt-App, fünf Zusatz-Apps"], ["MdSmartphone", "Das Büro passt in die Hosentasche"],
     ["MdFavorite", "Was Betriebe davon haben"], ["MdGroups", "Was alle anderen davon haben"], ["MdAccountBalance", "Was Steuerkanzleien davon haben"],
     ["MdBrandingWatermark", "White Label: drei Wege"], ["MdPeople", "Tester finden"], ["MdHandshake", "Wobei Du helfen könntest"], ["MdTimeline", "Der Weg bis zum Marktstart"],
   ];
@@ -126,10 +126,10 @@ async function icon(name, color, size = 256) {
   // ---------- 3 Since 12.12.
   curSec = "Stand";
   sec(curSec);
-  s = slide("CONTENT", "Seit dem 12.12.: aus einer App wurden sechs", "Neun Tage, gemessen an dem, was Du am 12.12. gesehen hast");
+  s = slide("CONTENT", "Seit unserem letzten Gespräch: aus einer App wurden sechs", "Gemessen am Stand vom 02.12.2026");
   bigStat(s, M, 1.85, 3.9, "1", "6", "Apps – Kontor plus fünf Zusatz-Apps, alle auf einer gemeinsamen Datenbank im Gerät");
-  bigStat(s, M + 4.1, 1.85, 3.9, "287", "585", "automatische Tests für Kontor, alle grün vor jeder Auslieferung – dazu eigene Tests je Zusatz-App");
-  bigStat(s, M + 8.2, 1.85, 3.9, "0.9.18", "0.9.49", "Version von Kontor – 32 einzeln geprüfte Versionsstände seit dem 12.12. (Build 733 → 765)", K.coralDeep, 30);
+  bigStat(s, M + 4.1, 1.85, 3.9, "123", "585", "automatische Tests für Kontor, alle grün vor jeder Auslieferung – dazu eigene Tests je Zusatz-App");
+  bigStat(s, M + 8.2, 1.85, 3.9, "0.9.1", "0.9.49", "Version von Kontor – 54 einzeln geprüfte Versionsstände seit dem 02.12. (Build 711 → 765)", K.coralDeep, 30);
   card(s, M, 4.15, 12.1, 2.35);
   await dot(s, M + 0.35, 4.5, 0.75, K.coral, "MdEuro");
   txt(s, [{ text: "Preis: rund 8 € im Monat", options: { bold: true, fontSize: 20, breakLine: true } },
@@ -138,8 +138,29 @@ async function icon(name, color, size = 256) {
   txt(s, [{ text: "Marktstart geplant: 31.03.2027", options: { bold: true, fontSize: 20, breakLine: true } },
     { text: "Google Play, mit etwa vier Wochen Puffer. Vorher: Funktionsstopp 29.01., geschlossener Test ab 01.02.", options: { color: K.dusk } }], { x: M + 7.35, y: 4.45, w: 4.6, h: 1.9 });
 
+  // ---------- 4a New in Kontor since 02.12.
+  s = slide("CONTENT", "Neu in Kontor seit dem 02.12.", "Eine Auswahl aus der Haupt-App – alles im Test, alles mit automatischen Tests abgesichert");
+  const kNew = [
+    ["MdMarkEmailRead", "E-Rechnung empfangen", "lesen, prüfen, verständlich anzeigen, drucken"],
+    ["MdTableView", "DATEV-Format", "Export auf dem Gerät – Vorschau bis zum Testimport in einer Kanzlei"],
+    ["MdGavel", "GoBD-Härtung", "nach externem Code-Review: Sperre, Prüfsumme, Storno, Protokoll"],
+    ["MdRepeat", "Wiederkehrende Rechnungen", "Wartung, Pflege, Miete – Entwurf zum Termin"],
+    ["MdConstruction", "Abschlag & Schluss", "Abschlags- und Schlussrechnungen für das Handwerk"],
+    ["MdUploadFile", "Umstieg aus Excel/CSV", "Kunden, Artikel und alte Rechnungen übernehmen"],
+    ["MdBackup", "Sicherungs-Assistent", "täglich automatisch, Ziel nach Wahl, auf Wunsch verschlüsselt"],
+    ["MdCardGiftcard", "Kostenlose Version", "3 Kunden mit je 3 Rechnungen – ohne Zeitlimit"],
+  ];
+  for (const [i, [ic, t, d]] of kNew.entries()) {
+    const col = i % 4, row = Math.floor(i / 4);
+    const x = M + col * 3.05, y = 1.8 + row * 2.4;
+    card(s, x, y, 2.85, 2.2);
+    await dot(s, x + 0.25, y + 0.25, 0.65, i === 0 ? K.coral : K.midnight, ic);
+    txt(s, [{ text: t, options: { bold: true, fontSize: 16, breakLine: true } }, { text: d, options: { color: K.dusk, fontSize: 13 } }], { x: x + 0.25, y: y + 1.05, w: 2.4, h: 1.05 });
+  }
+  s.addNotes("Stand 02.12.: eine App, 123 Tests. Alles hier ist zwischen dem 02.12. und dem 20.12. dazugekommen (Builds 711–765). Quelle: decisions-log.");
+
   // ---------- 4 What's new
-  s = slide("CONTENT", "Neu seit dem 12.12.", "Eine Auswahl – alles im Test, alles mit automatischen Tests abgesichert");
+  s = slide("CONTENT", "Neu dazu: fünf Zusatz-Apps", "Eine Auswahl – alles im Test, alles mit automatischen Tests abgesichert");
   const news = [
     ["einkauf", "Einkauf & Lager", "Lieferanten, Bestellungen, Lieferantenrechnungen, Bestand in Packungen"],
     ["termine", "Termine", "Wochen- und Mitarbeiteransicht; „Erledigt“ legt den Rechnungsentwurf an"],
@@ -189,8 +210,9 @@ async function icon(name, color, size = 256) {
   const mini = ["belege", "scanner", "zeiten", "einkauf", "termine"];
   for (const [i, a] of mini.entries()) await appTile(s, a, M + 0.35 + i * 1.35, 2.55, 0.85, false);
   for (let i = 0; i < 5; i++) s.addShape(pres.shapes.LINE, { x: M + 0.78 + i * 1.35, y: 3.45, w: 0, h: 0.55, line: { color: K.frost, width: 1.25, endArrowType: "triangle" } });
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M + 0.35, y: 4.05, w: 6.5, h: 1.0, rectRadius: 0.1, fill: { color: K.midnight }, line: { color: K.midnight } });
-  txt(s, [{ text: "Kontor", options: { bold: true, color: K.white, fontSize: 18 } }, { text: "  ·  eine Datenbank für alle Apps, geschützte Schnittstelle nur für unsere Apps", options: { color: K.frost, fontSize: 13 } }], { x: M + 0.6, y: 4.1, w: 6.1, h: 0.9, valign: "middle" });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M + 0.35, y: 4.05, w: 6.5, h: 1.0, rectRadius: 0.1, fill: { color: K.midnight }, line: { color: K.coral, width: 2.5 } });
+  await appTile(s, "kontor", M + 0.48, 4.13, 0.84, false);
+  txt(s, [{ text: "Kontor", options: { bold: true, color: K.coralLight, fontSize: 18, breakLine: true } }, { text: "Haupt-App · eine Datenbank für alle Apps, geschützte Schnittstelle nur für unsere Apps", options: { color: K.frost, fontSize: 12 } }], { x: M + 1.5, y: 4.1, w: 5.25, h: 0.9, valign: "middle" });
   s.addShape(pres.shapes.LINE, { x: M + 3.6, y: 5.05, w: 0, h: 0.6, line: { color: K.coral, width: 1.5, endArrowType: "triangle" } });
   txt(s, "Sicherung (Ordner, USB, Cloud-Ordner nach Wahl) · Export an die Steuerberatung", { x: M + 0.35, y: 5.75, w: 6.6, h: 0.6, fontSize: 13, color: K.coralDeep, bold: true, align: "center" });
   const facts6 = [["MdWifiOff", "Kontor hat keine Internet-Berechtigung", "wird bei jedem Build geprüft"], ["MdNoAccounts", "Kein Konto, kein Hersteller-Server", "wir sehen keine Kundendaten – nie"], ["MdExtension", "Jede Zusatz-App eine eigene App", "eigenes Symbol, eigener Store-Eintrag, gemeinsame Daten"], ["MdVerifiedUser", "Nur freie Lizenzen", "niemand kann Rechte am Code geltend machen"]];
@@ -304,7 +326,7 @@ async function icon(name, color, size = 256) {
   for (const [i, [y_, t, d]] of tl.entries()) {
     const x = M + i * 4.07;
     s.addShape(pres.shapes.OVAL, { x: x + 0.3, y: 2.3, w: 0.5, h: 0.5, fill: { color: i === 0 ? K.coral : K.midnight }, line: { color: K.white, width: 2 } });
-    txt(s, y_, { x: x + 1.0, y: 2.2, w: 2, h: 0.7, fontSize: 30, bold: true, color: i === 0 ? K.coralDeep : K.midnight, valign: "middle" });
+    txt(s, y_, { x: x + 0.3, y: 1.72, w: 2, h: 0.55, fontSize: 30, bold: true, color: i === 0 ? K.coralDeep : K.midnight, valign: "middle" });
     card(s, x, 3.15, 3.87, 2.2);
     txt(s, [{ text: t, options: { bold: true, fontSize: 18, breakLine: true } }, { text: d, options: { color: K.dusk, fontSize: 14 } }], { x: x + 0.3, y: 3.35, w: 3.3, h: 1.9 });
   }
