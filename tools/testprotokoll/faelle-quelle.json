@@ -1522,6 +1522,15 @@
    "since": "766",
    "title": "Kontor und Termine: direkt hin und zurück",
    "html": "<p>Braucht Kontor und die App „Termine“. Einen TEST-Kunden mit einem offenen TEST-Auftrag anlegen.</p><p><b>1.</b> Kontor → Startseite: unter den Schnellaktionen „Termine“ tippen.</p><p><em>Erwartet:</em> Die App Termine öffnet sich. Oben rechts steht „Kontor“. Antippen führt zurück nach Kontor, ohne Umweg über den Startbildschirm des Telefons.</p><p><b>2.</b> Kontor → Kunden → den TEST-Kunden öffnen → „Termin planen (in Termine)“.</p><p><em>Erwartet:</em> In Termine öffnet sich „Neuer Termin“, der Kunde ist schon ausgewählt, das Datum ist heute. Titel eingeben und speichern; „Zurück“ führt nach Kontor.</p><p><b>3.</b> Kontor → Aufträge → den TEST-Auftrag öffnen → „Termin planen (in Termine)“.</p><p><em>Erwartet:</em> Kunde und Auftrag sind schon ausgewählt.</p><p><b>4.</b> Termine über das App-Symbol starten und oben „Kontor“ tippen.</p><p><em>Erwartet:</em> Kontor öffnet sich.</p><p><b>5.</b> Gegenprobe: Termine deinstallieren.</p><p><em>Erwartet:</em> In Kontor gibt es weder „Termine“ auf der Startseite noch „Termin planen“ – nichts deutet auf Termine hin.</p>"
+  },
+  {
+   "id": "tf169",
+   "nr": "TF 169",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "scanner",
+   "since": "767",
+   "title": "Scanner: Kassenbon oder Rechnung einem Kontakt in Kontor zuordnen",
+   "html": "<p>Braucht den Scanner und Kontor. In Kontor einen TEST-Lieferanten mit USt-IdNr. (z. B. DE123456789) und ohne Telefonnummer anlegen.</p><p><b>1.</b> Einen Beleg dieses Lieferanten scannen, auf dem dieselbe USt-IdNr. und eine Telefonnummer stehen, und „Beleg“ wählen.</p><p><em>Erwartet:</em> Die Felder „USt-IdNr. / Steuernummer“, „IBAN“, „Telefon“ und „E-Mail“ sind vorausgefüllt, soweit sie auf dem Beleg stehen. Darunter erscheint „Passt vielleicht zu diesem Kontakt in Kontor“ mit dem Lieferanten und dem Grund „USt-IdNr./Steuernummer stimmt überein“. Es ist noch nichts zugeordnet.</p><p><b>2.</b> „Das ist es“ tippen.</p><p><em>Erwartet:</em> „Zugeordnet: …“; die fehlende Telefonnummer ist zum Ergänzen angehakt, eine abweichende E-Mail nicht.</p><p><b>3.</b> „In Kontor ergänzen“ tippen und in Kontor den Lieferanten öffnen.</p><p><em>Erwartet:</em> Nur das Angehakte wurde übernommen.</p><p><b>4.</b> Gegenprobe: eine eigene alte Rechnung an einen TEST-Kunden scannen (Name, Straße, PLZ wie in Kontor, kleiner Tippfehler im Namen).</p><p><em>Erwartet:</em> Der Kunde wird vorgeschlagen (Grund „Gleiche Anschrift, ähnlicher Name“). Ein Beleg ohne passenden Kontakt zeigt keine Karte. Ohne Kontor zeigt der Scanner keine Karte.</p>"
   }
  ]
 }

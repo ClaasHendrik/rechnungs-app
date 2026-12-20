@@ -90,6 +90,12 @@ class DocForm(h: ScannerHandover) {
     var street by mutableStateOf(h.party?.street.orEmpty())
     var plz by mutableStateOf(h.party?.postalCode.orEmpty())
     var city by mutableStateOf(h.party?.city.orEmpty())
+    var phone by mutableStateOf(h.party?.phone.orEmpty())
+    var email by mutableStateOf(h.party?.email.orEmpty())
+    var vatId by mutableStateOf(h.party?.vatId.orEmpty())
+    var iban by mutableStateOf(h.party?.iban.orEmpty())
+    /** The Kontor contact the user confirmed in the match card (M #48.2). */
+    var contactId by mutableStateOf<Long?>(null)
     var number by mutableStateOf(h.number.orEmpty())
     var date by mutableStateOf(deDate(h.date))
     var serviceDate by mutableStateOf(deDate(h.serviceDate))
@@ -102,7 +108,9 @@ class DocForm(h: ScannerHandover) {
 
     fun result(art: Art, pages: Int, handwriting: Boolean) = ScannerHandover(
         art = art, pages = pages, handwriting = handwriting,
-        party = name.trim().takeIf { it.isNotEmpty() }?.let { ScannerHandover.Party(it, street.trim(), plz.trim(), city.trim()) },
+        party = name.trim().takeIf { it.isNotEmpty() }?.let {
+            ScannerHandover.Party(it, street.trim(), plz.trim(), city.trim(), phone.trim(), email.trim(), vatId.trim(), iban.replace(" ", "").uppercase(), contactId)
+        },
         date = isoDate(date), number = number.trim().ifEmpty { null },
         dueDate = isoDate(dueDate), serviceDate = isoDate(serviceDate),
         net = plainMoney(net), gross = plainMoney(gross), vat = vat, paid = paid, lines = lines,
@@ -114,7 +122,11 @@ class DocForm(h: ScannerHandover) {
 fun FieldsScreen(
     text: String, pages: Int, handwriting: Boolean, firstPage: File?, initialArt: Art, status: String?, kontor: Boolean,
     onTake: (ScannerHandover) -> Unit, onBack: () -> Unit,
+    /** Kontor's record matching; null = none (no Kontor). Tests pass a fake. */
+    matching: de.chc.scanner.core.Matching? = null,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val match = matching ?: remember(kontor) { if (kontor) de.chc.scanner.core.Matching.Kontor(context.applicationContext) else null }
     var art by remember { mutableStateOf(initialArt) }
     // Handwriting: no suggestions (they would mostly be wrong) – the photo sits above an empty form (M #28 point 3).
     val suggestion = remember(art) { if (handwriting || art == Art.KUNDEN || art == Art.ARTIKEL) ScannerHandover(art, pages) else Fields.document(text, art, pages) }
@@ -135,7 +147,7 @@ fun FieldsScreen(
                     Text("Vorschläge aus dem gelesenen Text – bitte prüfen. Leere Felder wurden nicht gefunden.", style = MaterialTheme.typography.bodySmall)
                 }
                 val t = table
-                if (t != null) TableForm(t, art) { table = it } else DocumentForm(form, art)
+                if (t != null) TableForm(t, art) { table = it } else DocumentForm(form, art, match)
             }
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                 Text(status ?: if (kontor) "„Übernehmen“ gibt die Werte als Entwurf an Kontor – dort prüfen und speichern Sie."
@@ -163,7 +175,7 @@ private fun Field(label: String, value: String, number: Boolean = false, modifie
 }
 
 @Composable
-private fun DocumentForm(f: DocForm, art: Art) {
+private fun DocumentForm(f: DocForm, art: Art, matching: de.chc.scanner.core.Matching? = null) {
     val own = art == Art.RECHNUNG_ALT
     Field(if (own) "Kunde" else "Lieferant / Geschäft", f.name) { f.name = it }
     if (own) {
@@ -172,6 +184,22 @@ private fun DocumentForm(f: DocForm, art: Art) {
             Field("PLZ", f.plz, true, Modifier.width(110.dp)) { f.plz = it }
             Field("Ort", f.city, modifier = Modifier.weight(1f)) { f.city = it }
         }
+    } else {
+        // M #48.2: what identifies the supplier – used to find it in Kontor, and offered there to complete the contact.
+        Field("USt-IdNr. / Steuernummer", f.vatId) { f.vatId = it }
+        Field("IBAN", f.iban) { f.iban = it }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Field("Telefon", f.phone, modifier = Modifier.weight(1f)) { f.phone = it }
+            Field("E-Mail", f.email, modifier = Modifier.weight(1f)) { f.email = it }
+        }
+    }
+    if (matching != null && f.name.isNotBlank()) {
+        // On an own old invoice the tax id / IBAN printed are the business's own – only name and address count there.
+        val q = de.chc.verbund.KontorKontakteContract.Query(
+            name = f.name.trim(), street = f.street.trim(), postalCode = f.plz.trim(), city = f.city.trim(),
+            phone = if (own) "" else f.phone.trim(), email = if (own) "" else f.email.trim(),
+            vatId = if (own) "" else f.vatId.trim(), iban = if (own) "" else f.iban.trim(), role = if (own) "CUSTOMER" else "SUPPLIER")
+        MatchCard(q, matching, f.contactId) { f.contactId = it }
     }
     Field(if (own) "Rechnungsnummer" else "Belegnummer", f.number) { f.number = it }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

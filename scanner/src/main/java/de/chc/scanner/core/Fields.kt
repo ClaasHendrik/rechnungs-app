@@ -34,6 +34,11 @@ object Fields {
     private val STREET = Regex("""^[\p{L}][\p{L} .\-]+\s\d+\s?[a-zA-Z]?(?:\s?[-/]\s?\d+[a-zA-Z]?)?$""")
     private val PHONE = Regex("""^(?:tel\.?:?\s*)?\+?[\d ()/\-]{6,}$""", RegexOption.IGNORE_CASE)
     private val EMAIL = Regex("""[\w.+\-]+@[\w\-]+\.[\w.\-]+""")
+    // 20.12. (M #48.2): what identifies a supplier on its receipt – for matching with Kontor's contacts.
+    private val VAT_ID = Regex("""\b(DE\s?\d{3}\s?\d{3}\s?\d{3}|ATU\s?\d{8})\b""")
+    private val TAX_NO = Regex("""(?i)\bst(?:euer)?\.?\s?-?\s?nr\.?\s*[:.]?\s*(\d{2,3}/\d{3,4}/\d{4,5})""")
+    private val IBAN = Regex("""\b([A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,3})?)\b""")
+    private val TEL = Regex("""(?i)\b(?:tel(?:efon)?|fon)\.?\s*[:.]?\s*(\+?\d[\d ()/\-]{5,}\d)""")
     val UNITS = setOf("stk", "stk.", "stück", "rm", "srm", "fm", "m³", "m3", "std", "std.", "h", "kg", "t", "m", "m²", "m2", "l", "pausch.", "pauschal", "sack", "palette", "kiste", "netz", "bund")
 
     fun amounts(line: String): List<BigDecimal> = AMOUNT.findAll(line).map { m ->
@@ -140,7 +145,26 @@ object Fields {
     /** Received receipt: the shop name is usually the first mostly-letter line. */
     private fun supplier(lines: List<String>): Party? = lines.take(8).firstOrNull { l ->
         l.count { it.isLetter() } >= 3 && l.count { it.isDigit() } * 3 < l.length && !SKIP_TOP.containsMatchIn(l)
-    }?.let { Party(it.take(60)) }
+    }?.let { Party(it.take(60), phone = phone(lines), email = email(lines), vatId = vatId(lines), iban = iban(lines)) }
+
+    /** USt-IdNr. (DE…/ATU…) or else a labelled Steuernummer; "" if none. */
+    fun vatId(lines: List<String>): String = lines.firstNotNullOfOrNull { VAT_ID.find(it)?.value?.replace(" ", "") }
+        ?: lines.firstNotNullOfOrNull { TAX_NO.find(it)?.groupValues?.get(1) }.orEmpty()
+    /** The first IBAN whose check digits are right (so an order or customer number is never taken for one). */
+    fun iban(lines: List<String>): String = lines.asSequence().flatMap { IBAN.findAll(it).map { m -> m.value.replace(" ", "") } }
+        .firstOrNull(::ibanValid).orEmpty()
+    fun ibanValid(iban: String): Boolean {
+        if (iban.length !in 15..34) return false
+        val r = iban.drop(4) + iban.take(4)
+        var mod = 0
+        for (ch in r) {
+            val v = if (ch.isDigit()) ch.toString() else if (ch in 'A'..'Z') (ch - 'A' + 10).toString() else return false
+            for (d in v) mod = (mod * 10 + (d - '0')) % 97
+        }
+        return mod == 1
+    }
+    fun phone(lines: List<String>): String = lines.firstNotNullOfOrNull { TEL.find(it)?.groupValues?.get(1)?.trim() }.orEmpty()
+    fun email(lines: List<String>): String = lines.firstNotNullOfOrNull { EMAIL.find(it)?.value }.orEmpty()
 
     /**
      * Own old invoice: the recipient's address block (name, street, „PLZ Ort“). The sender's one-line return address
