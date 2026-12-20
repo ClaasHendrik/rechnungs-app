@@ -111,3 +111,16 @@ Generators in `docs/investor/tools/` (pptxgenjs, python-docx, Playwright PDF) �
 - Node: `pptxgenjs`, `playwright` (Chromium); Python: `python-pptx`, `python-docx`, `openpyxl`, `Pillow`; `pandoc`;
   LibreOffice for PPTX→PDF. Generators and their data: `docs/investor/tools/`.
 - PDFs from Markdown: pandoc → HTML with `docs/investor/tools/begleit-style.css` → Playwright (`begleit-pdf.js`).
+
+## 9. claude.ai artifacts (Claas's library, private to him)
+Reachable from a normal claude.ai chat, outside Code and the cloud (Claas 20.12.):
+
+| Artifact | Link | Content |
+|---|---|---|
+| Kontor hand-over: P to local session | https://claude.ai/artifact/EUH3cdZeyxjnsJYKiPCXJA | this file + the three merge files |
+| Kontor website v25 (coors-software) | https://claude.ai/artifact/NHnqApsTr49YTDNxRFdnvg | the website, clickable |
+| Kontor documents library (P) | https://claude.ai/artifact/J1t4PAFnpy1tRithCMSVJa | deck, summary, timeline as page images; all P documents as pages; image results |
+
+PDFs and zips cannot go into artifacts; the editable files stay in the repo. Rebuild the library with
+`docs/investor/tools/artefakt-bibliothek.py` (paths inside point to the cloud scratchpad – adjust locally).
+S and Z were asked to put their output into the library too.
