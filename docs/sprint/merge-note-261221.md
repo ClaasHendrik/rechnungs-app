@@ -104,7 +104,7 @@ other.
 | 40 | `handback_batches` (idempotent hand-back) | Z | `verbund/Handback.kt` `MIGRATION_39_40` |
 | 41 | Termine: `appointments`, `appointment_workers`, `appointment_skips` (new tables only) | Z for S | `termine/TermineMigration.kt` `MIGRATION_40_41` |
 | 42 | Termine: `appointment_dones` (single dates of a series marked done; new table only) | Z for S | `termine/TermineMigration.kt` `MIGRATION_41_42` |
-| 43 | Customers: optional `iban`, `mainIsDelivery`; new `customer_addresses` (extra/delivery addresses) and `customer_address_log` (background log); customer stamps also watch iban/mainIsDelivery | Z for S | `data/CustomerAddresses.kt` `MIGRATION_42_43` |
+| 43 | Customers: optional `iban`, `mainIsDelivery`; new `customer_addresses` (extra/delivery addresses) and `customer_address_log` (background log); `received_invoices.supplierId` (confirmed sender, SET NULL); customer stamps also watch iban/mainIsDelivery | Z for S | `data/CustomerAddresses.kt` `MIGRATION_42_43` |
 
 - Each migration has a test: `Migration40Test` (round763/HandbackTest.kt) `termine/Migration41Test`, `termine/Migration42Test` and `data/Migration43Test`. Room schemas
   are in `app/schemas/`.
