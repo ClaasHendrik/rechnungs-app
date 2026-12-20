@@ -222,7 +222,7 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
     txt(s, "* nach MwSt. und 15 % Google-Gebühr, vor allen Kosten. Zahlende Betriebe sind weniger als Nutzer (kostenlose Version). Quellen: ZDH 2025, Vergleichsportale – siehe Faktenbasis.", { x: M, y: 7.15, w: W - 2 * M, h: 0.35, fontSize: 8, color: K.dusk });
     s = page("Für Kanzleien", "Jeden Monat, jedes Quartal oder jedes Jahr dieselbe saubere Übergabe");
     await tax(s, M, 1.55, W - 2 * M, 3.1); await wl(s, M, 4.95, W - 2 * M, 2.55, false);
-    s = page("Gemeinsam weiter", "Wenn die Kanzlei zufrieden ist, sinkt die Hürde für den Betrieb");
+    s = page("Zusammenarbeit und Zeitplan", "Wenn die Kanzlei zufrieden ist, sinkt die Hürde für den Betrieb");
     await help(s, M, 1.55, W - 2 * M, 1.9); timeline(s, M, 3.9, W - 2 * M, 1.7); open(s, M, 6.3, W - 2 * M, 0.9);
   } else {
     let s = page("Auf einen Blick", "Was Kontor ist, wo es steht, warum jetzt – und wo Du ins Spiel kommst");
@@ -234,7 +234,7 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
     txt(s, "* nach MwSt. und 15 % Google-Gebühr, vor allen Kosten. Zahlende Betriebe sind weniger als Nutzer (kostenlose Version). Quellen: ZDH 2025, Vergleichsportale.", { x: M, y: 10.8, w: W - 2 * M, h: 0.4, fontSize: 8, color: K.dusk });
     s = page("Für Kanzleien", "Jeden Monat, jedes Quartal oder jedes Jahr dieselbe saubere Übergabe");
     await tax(s, M, 1.55, W - 2 * M, 3.3); await wl(s, M, 5.3, W - 2 * M, 5.6, true);
-    s = page("Gemeinsam weiter", "Wenn die Kanzlei zufrieden ist, sinkt die Hürde für den Betrieb");
+    s = page("Zusammenarbeit und Zeitplan", "Wenn die Kanzlei zufrieden ist, sinkt die Hürde für den Betrieb");
     await help(s, M, 1.55, W - 2 * M, 2.0); timeline(s, M, 4.2, W - 2 * M, 1.7);
     label(s, "Nächste Schritte", M, 6.25, W - 2 * M);
     const nx = [["21.12.", "Gespräch: Zielgruppen, Tester und White Label besprechen"], ["Januar", "Tester aus Kanzleien und Mandantschaft gewinnen; DATEV-Testimport in einer Kanzlei"], ["01.02.", "Geschlossener Test bei Google startet – 14 Tage, Ziel 20+ Tester"]];

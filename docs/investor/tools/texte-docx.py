@@ -23,7 +23,7 @@ def shade(cell, hexcol):
     sh.set(qn("w:val"), "clear"); sh.set(qn("w:color"), "auto"); sh.set(qn("w:fill"), hexcol); tcPr.append(sh)
 
 doc.add_heading("Texte zur Durchsicht – Gespräch mit Jens (Deck v9)", 1)
-p = doc.add_paragraph("Quelle: CHC-KON-Gespraech-Jens-261221-v9.pptx. Je Folie eine Tabelle: links der aktuelle Text, rechts Platz für Ihre neue Fassung. "
+p = doc.add_paragraph("Quelle: CHC-KON-Gespraech-Jens-261221-v10.pptx. Je Folie eine Tabelle: links der aktuelle Text, rechts Platz für Ihre neue Fassung. "
                       "Leere rechte Zelle = Text bleibt. Kommentare gern direkt in Word. Sprechernotizen stehen jeweils unter der Tabelle.")
 p.runs[0].font.color.rgb = RGBColor(0x4C, 0x56, 0x6B)
 
