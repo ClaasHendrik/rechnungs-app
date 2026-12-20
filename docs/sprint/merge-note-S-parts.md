@@ -78,6 +78,8 @@ Gaps (all deliberate for v1, none hidden):
 - Final app ids (Scanner, Termine) on Claas's Play list.
 - M #51 (remaining capacity, 20.12.): 1. Personal (HR record) scoping, no code – `docs/planung/CHC-KON-Scoping-Personal-261220-v1.md`
   (ten questions for Claas with defaults; §8 legal requirements = placeholder for P's research).
+  2. Zeiten v1.1 proposal to tick off – `docs/planung/CHC-KON-Vorschlag-Zeiten-v1.1-261220-v1.md` (12 points with effort;
+  S's pick for Steven: 1, 2, 3, 5, 12). Scope waits for Claas.
 
 ## 3. Switched off / hidden
 Nothing half-built is hidden. Defaults that look like „off“: Termine phone calendar and reminders default **aus**
