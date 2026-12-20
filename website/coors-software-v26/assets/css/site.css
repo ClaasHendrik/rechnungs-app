@@ -328,3 +328,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .modrows.approws img { width: 96px; height: 96px; }
 @media (max-width: 420px) { .modrows.approws { grid-template-columns: repeat(3, 72px); gap: 14px; } .modrows.approws img { width: 72px; height: 72px; } }
 .page-hero .modrows.approws img, .hero .modrows.approws img { border-radius: 24%; box-shadow: 0 0 0 1.5px var(--band-line); }
+
+/* Key visuals (v26): wide illustration band below a hero */
+.keyband { padding-block: 32px 8px; }
+.keyvisual { margin: 0; }
+.keyvisual img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 8px 28px rgba(16, 26, 51, 0.12); }
