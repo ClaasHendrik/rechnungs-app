@@ -30,7 +30,7 @@ li{margin:3px 0}html{scroll-padding-top:60px}
 <header><div>
 <h1>Kontor hand-over: master merge and app status</h1>
 <p>Monday's merge to master is a fast-forward and has been approved. The 20:00 pre-merge is on master (5cba3ec, full suite 624 green). The last one runs at 05:00 Monday (Berlin).</p>
-<p>From Thursday M takes over Claas's test results. This page mirrors the repository's merge note as of 20.12.2026 19:23 UTC. Source: <a href="https://github.com/ClaasHendrik/rechnungs-app/blob/claude/zeiten-projekte/docs/sprint/merge-note-261221.md">docs/sprint/merge-note-261221.md</a>.</p>
+<p>From Thursday M takes over Claas's test results. This page mirrors the repository's merge note as of 20.12.2026 21:18 UTC. Source: <a href="https://github.com/ClaasHendrik/rechnungs-app/blob/claude/zeiten-projekte/docs/sprint/merge-note-261221.md">docs/sprint/merge-note-261221.md</a>.</p>
 <div class="facts"><div><b>0.9.51 (767)</b>Kontor, latest build</div><div><b>624 green</b>full suite, pre-merge 20:00</div><div><b>Schema 43</b>Room database</div><div><b>6 apps</b>all unsigned, Claas signs</div></div>
 <p style="margin-top:18px">Test cases with screenshots: <a href="https://claude.ai/artifact/NSgnay4h4u14ftQzejM8wA">Kontor Testprotokoll (artifact)</a></p>
 </div></header>
@@ -163,9 +163,9 @@ other.</p>
 <td>– (M)</td>
 </tr>
 <tr>
-<td>Test site v33 uploaded?</td>
-<td><code>tools/testprotokoll/hochgeladen.json</code> (assumes v33 is up)</td>
-<td>Ask Claas once; if not uploaded, resend <code>out/…-v33.zip</code> (it contains everything since v29).</td>
+<td>Test site v34 uploaded?</td>
+<td><code>tools/testprotokoll/hochgeladen.json</code> (assumes v34 is up)</td>
+<td>Ask Claas once; if not uploaded, resend <code>out/…-v34.zip</code> (it contains everything since v29).</td>
 <td>Claas</td>
 </tr>
 <tr>
@@ -473,7 +473,49 @@ other.</p>
 <li>Steven's Brennholz conversion rule (after Christmas)</li>
 <li>Zeiten v1.1 scope</li>
 <li>Final app ids for Scanner and Termine</li>
-</ul></section><section id="s"><h1>Merge note – S's parts (for Z to fold into merge-note-261221.md; handover to M from Thursday, M #47)</h1>
+</ul>
+<h3>§2a — In-app privacy texts vs. today's decisions (M #65.4, Z 20.12. evening)</h3>
+<p>Checked Kontor's welcome, Über/Rechtliches, backup and first-start texts against the soft „no internet“ promise
+(decisions-log 20.12.) and the writing rules. Nothing changed: every text is true for today's builds (no INTERNET).</p>
+<div class=tw><table>
+<thead>
+<tr>
+<th>Text</th>
+<th>Where</th>
+<th>Today</th>
+<th>If D-8 adds a limited connection for Play Billing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>„Die App hat keine Internetberechtigung und überträgt nichts an den Anbieter.“</td>
+<td><code>ui/screens/LegalScreens.kt:151</code> (Über)</td>
+<td>true</td>
+<td>Change to e.g. „Kontor überträgt keine Kunden-, Rechnungs- oder Nutzungsdaten an den Anbieter.“</td>
+</tr>
+<tr>
+<td>„Kontor selbst geht nie ins Internet.“</td>
+<td><code>ui/screens/BackupScreen.kt:253</code> (Sicherung, Cloud hint)</td>
+<td>true</td>
+<td>Change to „Kontor selbst lädt Ihre Sicherung nirgends hoch.“</td>
+</tr>
+<tr>
+<td>„Wir als Anbieter erhalten keine Kunden-, Rechnungs- oder Nutzungsdaten – kein Konto, keine Cloud, keine Analyse.“</td>
+<td><code>ui/legal/LegalTexts.kt</code> WELCOME_TEXT</td>
+<td>true</td>
+<td>Stays true (billing goes through Google Play, not to us). Support data only via „Fehlerbericht teilen“, started by the user.</td>
+</tr>
+<tr>
+<td>„Sicherheitslücken melden: …“</td>
+<td>Über</td>
+<td>contact line, required for security reports</td>
+<td>Keep; it names a contact, not an incident (writing rule 2 is met).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Writing rules: app texts keep digits (Claas via S), so „etwa 3 Minuten“ etc. stay. No text mentions breaches, leaks or
+hackers. Both rows marked „Change“ are one-line string edits plus the guide screenshots that show them; do them in the
+same commit as the INTERNET permission, never before.</p></section><section id="s"><h1>Merge note – S's parts (for Z to fold into merge-note-261221.md; handover to M from Thursday, M #47)</h1>
 <p>As of 19.12.2026 21:15 UTC, branch <code>claude/eloquent-sagan-kr435w</code> at e78b0d5 (or later: every later S commit is listed in
 mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-done.</p>
 <h2>1. Apps (version, done, known gaps)</h2>
@@ -573,6 +615,17 @@ Gaps (all deliberate for v1, none hidden):
 <li>Storyboard proposal 2: a record opened in Kontor from an extra app opens in the caller's task, so a second Kontor
   window can exist next to Kontor's own task – accepted for now; next step only if Claas finds it confusing.</li>
 <li>Final app ids (Scanner, Termine) on Claas's Play list.</li>
+<li>M #51 (remaining capacity, 20.12.): 1. Personal (HR record) scoping, no code – <code>docs/planung/CHC-KON-Scoping-Personal-261220-v1.md</code>
+  (ten questions for Claas with defaults; §8 legal requirements = placeholder for P's research).
+  2. Zeiten v1.1 proposal to tick off – <code>docs/planung/CHC-KON-Vorschlag-Zeiten-v1.1-261220-v1.md</code> (12 points with effort;
+  S's pick for Steven: 1, 2, 3, 5, 12). Scope waits for Claas.
+  3. Scanned-data matching in Belege: <strong>not built</strong> – not cheap. A Beleg has only a free-text supplier (no supplierId),
+  so a match could only tidy the name; it needs a new call from the shared Belege screen (Z's code, synced into the
+  Belege app) to <code>kontakte.match</code> on both hosts, plus TF. Proposal for later: same <code>ContactMatchCard</code> under
+  „Lieferant / Geschäft“ after „Übernehmen“ of the receipt suggestion, with <code>expenses.supplierId</code> (schema, Z). ≈ ½–1 day.
+  4. Unit-test gaps closed: Einkauf <code>MoneyTest</code> (4), Scanner <code>QuotaStoreTest</code> (6) + <code>ScanStoreTest</code> (3), Zeiten
+  <code>KontorDraftInvoiceTest</code> (5) – all green. Termine: no gap worth a commit (its logic is covered by TermineAppTest,
+  RemindersTest, PhoneCalendarTest); its screens are covered by the app tests.</li>
 </ul>
 <h2>3. Switched off / hidden</h2>
 <p>Nothing half-built is hidden. Defaults that look like „off“: Termine phone calendar and reminders default <strong>aus</strong>
