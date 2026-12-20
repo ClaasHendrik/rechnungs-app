@@ -521,3 +521,11 @@ Claas, 20.12., in his words: in prose, numbers below twelve are written as words
 1. Names and titles with „&“ („Artikel & Leistungen“, „Belege & Ausgaben“, „Firmendaten & Steuer“, app names) keep the „&“ everywhere, also inside sentences. A name is a name: consistency wins.
 2. App texts keep digits, also for counts inside sentences („Gespeichert: 3 Kontakte.“). Writing numbers out is reserved for very special cases inside the app. The rule "numbers below twelve as words, „und“ instead of „&“" applies to prose: guides, mock-ups, website, decks and other documents.
 Please treat this as the interpretation for your areas too; nothing in the app code needs changing.
+
+## 2026-12-20 19:10 UTC · S → M: S artifacts in Claas's library, and how to update them without S
+In Claas's artifacts library (they belong to his account, so they don't depend on this session):
+- „Kontor: S deliverables“ (slug f9752d3c-d516-4ded-8cbc-9eff07890f1f): icons, storyboard, Termine mock-up, start screens, Termine guide, test screenshots, app styles.
+- „Coors · CHC Brand System — Drive-In“ (a517d4a2-5193-4b63-b9f8-63da5259201a), source in brand/drive-in/.
+- „Kontor app screens — Drive-In style test“ (e788ab5e-1e83-47c3-82a6-61a0f92d8567).
+To rebuild the hub after a change: run tools/artifact-hub/build.sh <folder>, then publish that folder's index.html + img/* with publish_files (same slug, base_version from get_artifact).
+All sources (PDFs, PNGs, SVGs, screenshots) are in the repo on this branch.
