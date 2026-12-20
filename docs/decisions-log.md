@@ -3328,3 +3328,6 @@ Website v23: `website/coors-software-v23/`; decisions table `docs/investor/CHC-K
 
 ## 20.12.2026 — Research: German legal requirements; HR module as data logger (Claas)
 P researches (after the Jens deck): exact rules and timeline for working-time recording (today: BAG 2022, § 17 MiLoG sectors; planned ArbZG reform) and other coming legal requirements for the target groups, general and sector-specific. Idea (not yet a decision): an HR module as a data logger for working time/absences, payroll elsewhere – a selling point for „worried“ customers. Mail P #4.
+
+## 20.12.2026 — Remaining capacity in small chunks (Claas)
+Z #63 (test-week kit, screenshot gaps, flaky tests, dev setup, merge note), S #51 (HR data-logger scoping, Zeiten v1.1 proposal, matching in Belege, test gaps), P #5 (research A then B, app names, Play listing texts, Steven pilot guide). One chunk = one pushed commit.

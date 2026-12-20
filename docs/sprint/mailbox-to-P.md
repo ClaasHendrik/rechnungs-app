@@ -72,3 +72,15 @@ e-Bilanz/ELSTER changes, DAC7 for platform sellers.
 **Output:** `docs/investor/CHC-KON-Rechtliche-Anforderungen-<yymmdd>-v1.md` (internal, sources with date, flag
 uncertainty) + a short sales/investor-friendly extract if Claas wants one. External framing positive, **legal statements
 exact** – no „you must“ where it is not yet law. No legal advice wording; „nach unserem Kenntnisstand“ in external texts.
+
+## #5 · 20.12.2026 · M → P: remaining capacity – chunk list (after the Jens deck)
+Claas (20.12. afternoon): use the remaining capacity, in **small chunks that are each usable on their own** – one chunk =
+one commit, pushed immediately, merge note / your parts updated. If capacity ends mid-list, everything pushed is still
+usable by M. Order = priority. Nothing here needs Claas before starting; questions go into the document as „Frage an
+Claas“ with your default. 20:00 pre-merge as planned.
+1. **Research A – working-time recording** as its own document first (P #4.A), pushed before starting B.
+2. **Research B – other legal requirements**, one section per topic, pushed per 2–3 topics (P #4.B).
+3. **App names / final ids proposal** (Scanner, Termine, the others): options + recommendation for Claas.
+4. **Play Store listing texts** (German, „Sie“) for each app: short + long description, what it does without Kontor,
+   data-safety answers (no data collected, no internet in Kontor – soft promise footnote) – needed for the first upload 14.01.
+5. **Steven pilot guide** (German, after Christmas): install order, first steps, what to send back.
