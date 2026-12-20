@@ -36,3 +36,15 @@ Claas, P chat, 20.12.2026. Applies to every investor-facing file P (or anyone la
     assumes Kontor alone on 31.03.2027 (working assumption, may change after the talk with Jens); extra apps are an
     upside, not part of the promise.
     **When in doubt, underpromise:** even a clear underpromise is better than any risk of falling short (Claas).
+
+## Data-safety message (Claas, 20.12.)
+15. **Lead with the owner's own worry, not with data-protection law.** Customers rarely ask what happens to their data;
+    owners do worry about leaks and breaches („wenn es großen Konzernen passiert, kann es jedem passieren“).
+    Message: no manufacturer server holding the data of thousands of businesses → nothing to steal at scale →
+    „ruhig schlafen“. **Never name real companies or incidents.** Shape: one sentence naming the worry, the rest
+    relief (no alarmism, consistent with the calm/leniency rule). Never „kann nicht gehackt werden“ / „100 % sicher“:
+    the device itself (screen lock) and an unencrypted backup in the user's own cloud remain the user's risk, so the
+    backup password becomes part of the promise („Ein Passwort für die Sicherung – und Sie können ruhig schlafen“).
+    Facts: DB protected by Android device encryption (minSdk 31), not by Kontor; backup encrypted only with password.
+    Website: emotional wording fine. Investor/partner documents: rational version (no central data pool = small
+    attack surface, less breach liability for the business owner).
