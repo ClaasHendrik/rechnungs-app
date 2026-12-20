@@ -1,6 +1,6 @@
 # Merge note for Monday 21.12.2026 – and hand-over to M from Thursday (Z → M / Claas)
 
-**Kept current with every push (M #58).** Last update: 19.12.2026, 22:40 UTC – Z.
+**Kept current with every push (M #58).** Last update: 20.12.2026, 00:30 UTC – Z.
 
 S and Z are gone after **Mon 21.12. 06:00**. From **Thursday** M works through Claas's test results alone (M #59/#47).
 This note is meant to let M continue without asking anyone. **S's detailed parts** (Scanner, Zeiten, Einkauf app,
@@ -21,12 +21,12 @@ other.
 
 | App | Package | Version (code) | Last handed over |
 |---|---|---|---|
-| Kontor | de.chc.rechnung | 0.9.48 (764) | 764 set, 19.12. 21:50 (protocol v26) |
-| Belege & Ausgaben | de.chc.belege | 0.1.6 (10) | 763 set, 19.12. 16:40 |
-| Scanner | de.chc.scanner (working id) | 0.1.0 (7) | 763 set |
-| Zeiten & Projekte | de.chc.zeiten | 0.1.0 (4) | 763 set |
-| Einkauf & Lager | de.chc.einkauf | 0.1.0 (3) | 763 set |
-| Termine | de.chc.termine (working id) | 0.1.0 (1) | 764 set, 19.12. 21:50 |
+| Kontor | de.chc.rechnung | 0.9.49 (765) | 765 set, 20.12. 00:30 (protocol v27) |
+| Belege & Ausgaben | de.chc.belege | 0.1.7 (11) | 765 set |
+| Scanner | de.chc.scanner (working id) | 0.1.0 (8) | 765 set |
+| Zeiten & Projekte | de.chc.zeiten | 0.1.0 (5) | 765 set |
+| Einkauf & Lager | de.chc.einkauf | 0.1.0 (4) | 765 set |
+| Termine | de.chc.termine (working id) | 0.1.0 (2) | 765 set |
 
 **Shared rule (Claas 19.12.): all app data lives in Kontor's database.**
 - The extra apps read and write through Kontor's Verbund provider. Kontor declares the signature permission
@@ -115,6 +115,8 @@ other.
     verbund 30, termine 24 – all green.
   - Run on ced83ad (S's 765 pieces, 0065f98): 584 green first time; modules belege 17, scanner 37, zeiten 14,
     einkauf 34, verbund 31, termine 25 – all green. Since then only d9edc7c (Belege TalkBack, Belege tests green).
+  - Run on 765 (e9a64ed ff.): 585 green after 2 reruns; modules belege 17, scanner 37, zeiten 14, einkauf 34,
+    verbund 31, termine 29 – all green; six release builds OK.
   - `:app:packageGeneralRelease` sometimes fails without a message; running it again works.
   - Takes about 45 min.
 - Module tests: `./gradlew :belege:testDebugUnitTest :scanner:testDebugUnitTest :zeiten:testDebugUnitTest
@@ -134,7 +136,7 @@ other.
 - Test site: see `tools/testprotokoll/README.md`.
   - Run `python3 tools/testprotokoll/build.py <out>`.
   - Zip `Anleitung-Hochladen.txt Geaenderte-Dateien.txt testing` as
-    `CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip`. Last: **v26**.
+    `CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip`. Last: **v27**.
   - Commit `hochgeladen.json`.
 
 ## 6. Test cases since TF 141 → code

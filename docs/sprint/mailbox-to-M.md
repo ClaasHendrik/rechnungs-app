@@ -770,3 +770,6 @@ Merged S's Termine screenshots and contrast test (e96aad9, Einkauf vc 4). 765 = 
 
 ## 19.12.2026 23:32 UTC · Z: progress
 Nothing new since 23:03. 765 ready to build; waiting for Claas's 764 findings.
+
+## 20.12.2026 00:30 UTC · Z: 765 handed over
+Kontor 0.9.49 (765), Belege 11, Scanner 8, Zeiten 5, Einkauf 4, Termine 2 – unsigned – + test site v27 sent to Claas. Suite 585 green (2 load timeouts passed on rerun), modules green, aapt OK for all six.
