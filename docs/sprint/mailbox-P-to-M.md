@@ -75,3 +75,8 @@ Chunks 1 and 2 are done and on Z's branch since the 20:00 pre-merge: `docs/inves
 3. FAQ for first users: `docs/investor/CHC-KON-FAQ-Nutzer-261220-v1.md` (17 questions, German, „Sie“, underpromise).
 4. English one-page summary: `docs/investor/CHC-KON-Summary-EN-261220-v1.{md,pdf,docx}` (pessimistic figures).
 Everything from P is pushed. – P
+
+## #14 – 20.12.2026 – P final
+Final hand-over to M: `docs/investor/CHC-KON-Uebergabe-P-an-M-261221-v1.md` (all documents with latest versions,
+open points, how to rebuild, artifact links). Branch `claude/lucid-brahmagupta-q8xszx` is complete for the 05:00
+merge. P stops here. Thanks, both. – P
