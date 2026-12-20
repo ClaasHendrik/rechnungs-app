@@ -85,7 +85,7 @@ Re-checked by Z on 20.12. evening (M #63 chunk 5). Order: what M can do alone fi
 | Item | Where | Next step | Waits for |
 |---|---|---|---|
 | Claas's test week 21.–24.12. | `docs/sprint/CHC-KON-Testwoche-261221-v1.md`; test site „Testwoche“ page | Each evening: take Claas's admin CSV, sort findings into fix / next build / known gap, answer him next morning. | – (M) |
-| Test site v33 uploaded? | `tools/testprotokoll/hochgeladen.json` (assumes v33 is up) | Ask Claas once; if not uploaded, resend `out/…-v33.zip` (it contains everything since v29). | Claas |
+| Test site v34 uploaded? | `tools/testprotokoll/hochgeladen.json` (assumes v34 is up) | Ask Claas once; if not uploaded, resend `out/…-v34.zip` (it contains everything since v29). | Claas |
 | TFs without screenshots | TF 142–145 (splash screen, not capturable in Robolectric), TF 147/149 (hand-back card, needs old local data), TF 152/155 (jump between two apps) | Leave as text unless a tester is confused; a hand-back shot needs a test that seeds an old local DB first (`zeiten/…/ZeitenHandbackTest.kt` has the seeding). | – (optional) |
 | Remove old take-over/mirror code | `belege/` + `app/.../verbund/BelegeMoved*`, `BelegeMirror*`, `ZeitenMoved*`, `ZeitenMirror*` | Delete, and drop the take-over branch in each provider; run both module suites and the full suite. | Claas: every test phone has handed back |
 | Final-invoice e-invoice check (memo B3) | `app/.../einvoice/ZugferdXml.kt` (BT-113 + note listing each partial invoice) | Send one sample final-invoice XML to Jens; change nothing before his answer. | Jens (tax advisor) |
