@@ -1,0 +1,21 @@
+# Test classes that have failed under load (4 workers) and passed when rerun alone (Z, runs 15.–20.12.2026).
+# tools/full-suite.sh marks them „known“ on rerun. A class that is NOT listed here and only passes alone
+# is worth a look; a class that fails again alone is a real failure, listed or not.
+# Causes seen: ComposeTimeoutException (app not idle in time), CalledFromWrongThreadException and
+# focus/slot-table errors from Robolectric under CPU load. None reproduced when the class runs alone.
+de.chc.rechnung.guide.Guide737PhoneTest
+de.chc.rechnung.guide.Guide747ImportTabletTest
+de.chc.rechnung.guide.Guide748BelegePhoneTest
+de.chc.rechnung.guide.Guide748BelegeTabletTest
+de.chc.rechnung.guide.Overdue751NoirDarkTest
+de.chc.rechnung.guide.OfferUiTest
+de.chc.rechnung.guide.R081ArtikelTest
+de.chc.rechnung.guide.R091EmpfangTest
+de.chc.rechnung.guide.SampleNordlichtIILightTest
+de.chc.rechnung.guide.StyleKlareLinieLightPhoneTest
+de.chc.rechnung.guide.StyleNordlichtIILightTabletTest
+de.chc.rechnung.guide.StyleSchutzraumDarkTabletTest
+de.chc.rechnung.guide.StyleWerk17LightTabletTest
+de.chc.rechnung.round767.EInvoiceMatchCardTest
+# Module test (run with the module tests, not by full-suite.sh): passes alone, times out next to a running suite.
+de.chc.zeiten.AllOrNothingTest

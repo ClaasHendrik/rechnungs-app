@@ -7,6 +7,8 @@
 # class on its own. Only a class that fails again counts as a real failure.
 #
 # Usage: tools/full-suite.sh [workers]     (default 4)
+# Known timing-sensitive classes: tools/known-flaky.txt (marked on rerun; add a class there once you have seen
+# it pass alone twice).
 # Exit code: 0 = all green (possibly after rerun), 1 = real failures, 2 = build error.
 set -u
 cd "$(dirname "$0")/.."
@@ -33,7 +35,7 @@ echo "$failed" | sed 's/^/  /'
 real=""
 for c in $failed; do
   if ./gradlew --max-workers=1 -q testGeneralDebugUnitTest --tests "$c" >/dev/null 2>&1; then
-    echo "  passed alone: $c"
+    if grep -qx "$c" tools/known-flaky.txt 2>/dev/null; then echo "  passed alone: $c (known flaky)"; else echo "  passed alone: $c (NEW – not in tools/known-flaky.txt, worth a look)"; fi
   else
     echo "  FAILED AGAIN: $c"; real="$real $c"
   fi
