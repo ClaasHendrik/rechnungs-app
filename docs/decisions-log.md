@@ -785,7 +785,7 @@ built as noted:
 Claas, for go-to-market — not to be built now:
 1. **German tax advisors as multipliers** via their small clients. Pitch: clients deliver complete,
    import-ready (DATEV) data without the advisor selling or supporting software. Claas will pitch
-   to a friend, Dr. Jens Henke (tax advisor, Berlin) — a quick public search found no profile under
+   to a friend, Jens (tax advisor, Berlin) — a quick public search found no profile under
    that name (firm name/spelling may differ). Prerequisite: working DATEV export; Steven's advisor
    is the first real test; the planned "Infoblatt für Ihre Steuerberatung" doubles as pitch material.
 2. **Loadable in-app guides per business type** (firewood, crafts, cleaning, market stall, …):
@@ -1097,7 +1097,7 @@ Claas: "go for everything that can be done without my involvement right now".
   keystore back here and I rebuild, or the release key is set up now (planned before 15.12. anyway) and
   Steven reinstalls once (backup → uninstall → install → restore).
 
-## 2026-12-03 — Tax-advisor contact (Dr. Jens Henke): first feedback (strategy, not dev backlog)
+## 2026-12-03 — Tax-advisor contact (Jens): first feedback (strategy, not dev backlog)
 
 Source: Claas's call on 02.12. and the WhatsApp chat afterwards (shared with Jens's permission).
 - **Market signal:** Jens independently says the "hemdsärmelige Kleinunternehmer" have no suitable
@@ -3278,3 +3278,13 @@ repo (`docs/investor/`). Z stays on C4.3, release and merge.
 - App names/ids are decided on the basis of the current module approach.
 - The website (v22) needs a rework: its module/feature list no longer matches the plan.
 Full text: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (P).
+
+## 20.12.2026 — Consolidated working guidelines (Claas)
+All rules for every session in `docs/working-guidelines.md` (linked from CLAUDE.md); new Claas rules go into the log and that file.
+
+## 20.12.2026 — Price plan; „no INTERNET“ is a soft promise (Claas, via P #4)
+1. End-user price: **8 € / month, 10 % discount for yearly payment** (replaces „10–15 %, nothing decided“ of 17.12.).
+2. „No INTERNET permission“ (D-8) is a **soft promise**: it may change only if Play Billing needs a narrowly limited connection (Claas's internal-track test). Business data is never sent automatically; anonymised data only for support after the user confirms. External documents carry this as a footnote.
+
+## 20.12.2026 — Pre-merges to master at 15:00 and 20:00 (Claas)
+Access to S/Z/P may end this evening. Z merges all branches to master at 15:00 and 20:00 Berlin after a green full suite (in addition to Mon 05:00); S/P push by 14:30/19:30; M checks at 15:30/20:30 and merges the last green state if Z has not.

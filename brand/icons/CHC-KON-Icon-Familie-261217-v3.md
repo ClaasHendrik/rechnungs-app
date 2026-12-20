@@ -15,6 +15,7 @@ Status: Claas's current preference (draft v3, "CHC-KON-Icons-App-Familie-B-26121
 | Scanner (OCR) | scan frame with text lines | Sky #6FB8F0 |
 | Bank (parked) | bank building | Mustard #F2C94C |
 | Fahrer-App (idea) | route with pin | Green #A8DC6A |
+| Einkauf & Lager | shopping cart | Mustard #F2C94C (took over the colour of the parked Bank idea) |
 | Termine | calendar sheet with check | Cherry #E7849E (Claas, 19.12.2026: chosen as the colour furthest from every existing one; mint was too close to Scanner Sky) |
 
 - Rule for a new app colour (Claas, 19.12.2026): pick the one furthest from every colour already used, judged side by side on a home screen.
@@ -38,3 +39,6 @@ preview `CHC-KON-App-Icon-Vorschau-261218-v3.png`). Every module app's launcher 
   on the 512 construction grid). All content inside the 33 dp safe circle.
 - **Monochrome (themed icon):** foreground only, no band.
 - Round masks show the band as a cap at the bottom – accepted.
+
+
+Rendered set from the launcher icons in code (20.12.2026): `brand/icons/CHC-KON-App-Icons-261220-v1/` (SVG per app) and `brand/icons/CHC-KON-App-Icons-Familie-261220-v1.png` (overview).
