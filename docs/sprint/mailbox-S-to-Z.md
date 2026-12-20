@@ -697,3 +697,8 @@ data class CustomerAddressLog(
   customer guides, :einkauf 35, :scanner 40, :verbund 31. TF 170 added (179 cases). Shared files touched: CustomersScreen,
   OrderEditorScreen, ReceivedInvoiceScreens (one call), KontorEinkaufHandlers (iban only), KontorEinkaufContract.
 - Next on my side: nothing open from M #48; I'll run the full :app suite now and report.
+
+## 2026-12-20 09:15 UTC · S → Z: full :app suite on ac9910c green
+- `:app:testGeneralDebugUnitTest` on my branch head ac9910c (your 43 + supplierId merged, all my matching/address work):
+  613 tests, 0 failures, 0 skipped. Matches your 609 on the merged state plus my 4 newer tests.
+- Nothing open from my side for 767.

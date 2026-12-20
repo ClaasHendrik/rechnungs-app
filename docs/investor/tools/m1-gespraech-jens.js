@@ -311,6 +311,26 @@ async function icon(name, color, size = 256) {
   footnote(s, "Preise laut Anbieterseiten (Accountable, Odoo) und Vergleichsportalen (u. a. trusted.de, norman.finance, kostenlose-erechnung.de); Kontor netto = 8 € / 1,19. Mehrere Anbieter haben auch einen kostenlosen Einstiegstarif. Funktionsumfang unterschiedlich.");
   s.addNotes("Claas 20.12.: Vergleich mit Wettbewerbspreisen, Kontor als „die bessere App zum Einstieg – höhere Qualität für weniger Geld“. Hinweis P: Die Qualitätsaussage ist als Anspruch formuliert, nicht als belegter Vergleich (Regel: keine unbelegten Vergleiche). Preise aus Drittquellen, teils widersprüchlich (HERO: 59–69 € je nach Quelle, deshalb weggelassen). Lexware Office S kann keine Rechnungen schreiben, daher M. sevDesk hat einen dauerhaft kostenlosen Tarif (3 Rechnungen/Monat).");
 
+  // ---------- 11c Free plans
+  s = slide("CONTENT", "Kostenlos einsteigen: im Markt üblich", "Gratis-Tarife und Testphasen im Vergleich – Stand Dezember 2026, vor externer Nutzung prüfen");
+  const fp = [
+    ["Kontor", "0 €", "3 Kunden mit je 3 Rechnungen – ohne Zeitlimit; Angebote, Aufträge, Export und Sicherung ohne Grenze", true],
+    ["sevDesk Free", "0 €", "bis zu 3 Rechnungen bzw. E-Rechnungen pro Monat, dauerhaft", false],
+    ["Accountable „Rechnungen Free“", "0 €", "App auf dem Smartphone, 1 Bankkonto; Grenzen laut Anbieterseite prüfen", false],
+    ["Odoo „One App Free“", "0 €", "eine App, beliebig viele Nutzer, in der Odoo-Cloud", false],
+    ["Papierkram", "ab 0 €", "kostenloser Einstieg, Bezahltarif ab 9,90 € – Grenzen prüfen", false],
+    ["Lexware Office · WISO MeinBüro", "Test", "kein Gratis-Tarif: 30 Tage (Lexware) bzw. 14 Tage (WISO) zum Testen", false],
+  ];
+  for (const [i, [n, big, d, hi]] of fp.entries()) {
+    const col = i % 3, row = Math.floor(i / 3), x = M + col * 4.07, y = 1.8 + row * 2.2;
+    card(s, x, y, 3.87, 2.0, hi ? K.midnight : K.white);
+    txt(s, big, { x: x + 0.3, y: y + 0.2, w: 1.6, h: 0.6, fontSize: 28, bold: true, color: hi ? K.coralLight : K.coralDeep, valign: "middle" });
+    txt(s, [{ text: n, options: { bold: true, breakLine: true, color: hi ? K.white : K.midnight } }, { text: d, options: { color: hi ? K.frost : K.dusk, fontSize: 12 } }], { x: x + 0.3, y: y + 0.85, w: 3.3, h: 1.1, fontSize: 14 });
+  }
+  card(s, M, 6.25, 12.1, 0.7, K.sunken);
+  txt(s, [{ text: "Unterschied bei Kontor: ", options: { bold: true } }, { text: "kein Konto, keine Cloud, alle Funktionen schon in der Gratis-Version – begrenzt ist nur die Zahl der Kunden und Rechnungen." }], { x: M + 0.3, y: 6.25, w: 11.5, h: 0.7, fontSize: 13, valign: "middle" });
+  s.addNotes("Quellen: Anbieterseiten (sevDesk via Vergleichsportale, Accountable, Odoo) und Vergleichsportale – siehe docs/investor/quellen/CHC-KON-Quellen-Wettbewerbspreise. Ehrlicher Hinweis (P): sevDesk Free erlaubt 3 Rechnungen pro Monat dauerhaft – auf ein Jahr gesehen mehr als Kontors 3 × 3 insgesamt. Unser Vorteil ist der Funktionsumfang ohne Konto/Cloud, nicht die Menge.");
+
   // ---------- 12 Stakeholders map
   s = slide("CONTENT", "Was andere davon haben", "Der Betrieb steht im Zentrum – alle Stakeholder profitieren, z. B. durch saubere Daten");
   const hx = 4.0, hy = 4.05;
@@ -449,7 +469,7 @@ async function icon(name, color, size = 256) {
   }
 
   // ---------- 17 White label: questions for pricing
-  s = slide("CONTENT", "Was wir für ein Preismodell klären müssten", "Fragen, keine Antworten – gern gemeinsam, wie am 03.12. besprochen");
+  s = slide("CONTENT", "Was wir für ein Preismodell klären müssten", "Offene Fragen – Stand nach dem Gespräch vom 03.12.");
   const q = [["MdPayments", "Wer zahlt?", "die Kanzlei, der Mandant oder beide? Wie wird der Preis auf die Mandantschaft umgelegt? Was ist der Nutzen der Kanzlei, in Zahlen?"], ["MdStackedBarChart", "Wie wird abgerechnet?", "je Mandant, je Kanzlei, gestaffelt?"], ["MdSupportAgent", "Was ist enthalten?", "Einrichtung, Schulung, Unterstützung – von wem?"],
     ["MdMap", "Exklusiv?", "regional oder je Kanzlei – oder bewusst offen für alle? Individuelle Preise oder Standardangebot?"], ["MdLock", "Daten", "bleiben beim Mandanten – auch nicht bei der Kanzlei, nur per Export. Vorteil oder Hürde? Andere Funktionen für eine „andere App“?"], ["MdBalance", "Fair für den Betrieb", "zahlt der Mandant über die Kanzlei gleich viel wie im Store?"]];
   for (const [i, [ic, t, d]] of q.entries()) {
@@ -496,7 +516,7 @@ async function icon(name, color, size = 256) {
     txt(s, [{ text: t, options: { bold: true, fontSize: 17, breakLine: true } }, { text: d, options: { color: K.dusk, fontSize: 13 } }], { x, y: 3.85, w: 2.24, h: 1.2, align: "center" });
   }
   card(s, M, 5.35, 12.1, 1.2, K.white);
-  txt(s, [{ text: "Gemeinsamer Nenner: ", options: { bold: true, color: K.coralDeep } }, { text: "Die Mandanten der Kanzleien sind unsere Nutzer. Was die Kanzlei an Klärungsaufwand spart, macht dem Betrieb den Einstieg leichter – und umgekehrt. „Alle so zufrieden wie möglich“ ist das Prinzip hinter Kontor." }], { x: M + 0.35, y: 5.45, w: 11.4, h: 1.0, fontSize: 15, valign: "middle" });
+  txt(s, [{ text: "Gemeinsamer Nenner: ", options: { bold: true, color: K.coralDeep } }, { text: "Die Mandanten der Kanzleien sind unsere Nutzer. Was die Kanzlei an Klärungsaufwand spart, macht dem Betrieb den Einstieg leichter – und umgekehrt." }], { x: M + 0.35, y: 5.45, w: 11.4, h: 1.0, fontSize: 15, valign: "middle" });
 
   // ---------- 20 Timeline
   curSec = "Weg";
@@ -533,7 +553,7 @@ async function icon(name, color, size = 256) {
   // ---------- 22 Close
   curSec = "Abschluss";
   sec(curSec);
-  s = slide("DARK", "Danke – lass uns reden", "Was davon interessiert Dich am meisten? Wo siehst Du Chancen, die wir noch nicht sehen?");
+  s = slide("DARK", "Danke", "");
   txt(s, "Claas Coors · Kontor by Coors Software", { x: M, y: 6.4, w: 8, h: 0.4, fontSize: 14, color: K.frost });
 
   await pres.writeFile({ fileName: OUT });
