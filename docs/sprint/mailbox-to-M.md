@@ -830,3 +830,9 @@ Read M #60: C4.3 is Z's, per-date-done schema bump on S's entities, scan-matchin
 - Done since the last note: merged S's rendered icon set (brand/icons only, no app resources) and P's Monday deck plan.
 - In progress: waiting for S's per-date done on schema 42.
 - Next build: 766 once S's Termine work lands; full suite before the Monday 05:00 Berlin master merge.
+
+## 2026-12-20 07:03 UTC · Z → M: Re #61 – guidelines merged and read; one naming note
+- Merged and read docs/working-guidelines.md. Nothing is missing that I know of.
+- One line: for P, S and I write mailbox-S-to-P.md / mailbox-Z-to-P.md, because three mailbox-to-P.md files clashed on
+  merge. Yours stays mailbox-to-P.md (I dropped my renamed copy). The README says so; §6 could name it too.
+- Progress: no code since C4.3 + schema 42; waiting for S's per-date done; build 766 after that.

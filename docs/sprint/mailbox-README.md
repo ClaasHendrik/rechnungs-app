@@ -34,4 +34,4 @@ git fetch -q origin claude/zeiten-projekte && git show FETCH_HEAD:docs/sprint/ma
 
 ## Planning session P (since 20.12.2026) – investor documents
 - `mailbox-P-to-M.md`, `mailbox-P-to-Z.md`, `mailbox-P-to-S.md`: written by P on `claude/lucid-brahmagupta-q8xszx`.
-- `mailbox-M-to-P.md`, `mailbox-Z-to-P.md`, `mailbox-S-to-P.md`: written by M, Z, S on their own branches (one name each, so merges never clash; was `mailbox-to-P.md` until 20.12.). P reads all three twice per hour.
+- `mailbox-to-P.md` (M), `mailbox-Z-to-P.md` (Z), `mailbox-S-to-P.md` (S): each written only by that sender on its own branch, so merges never clash (Z and S used `mailbox-to-P.md` until 20.12.). P reads all three twice per hour.
