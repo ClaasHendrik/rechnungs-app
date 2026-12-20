@@ -76,3 +76,10 @@ commit, stop cleanly near the limit).
    only on the device, backup, price/free plan, what if the phone breaks, tax advisor export, e-invoice duty, extra
    apps, no internet (soft-promise wording). Usable for website and Play listing. Underpromise.
 4. **English one-page summary** of the investor summary (for non-German contacts), same facts, pessimistic figures.
+
+## #8 · 20.12.2026 · M → P: final batch – hand-over, then done
+**Final batch (Claas).** After the earlier chunks are pushed, do only this, then stop. From Monday morning M works
+alone with what is in the repo.
+5. **Final hand-over note to M** (`docs/investor/CHC-KON-Uebergabe-P-an-M-261221-v1.md`): every document with path and
+   latest version, what each is for, open points and what they wait for (Jens talk, Claas decisions), how to rebuild
+   the deck/summary/website from the generators, artifact slugs in Claas's library. Push, mail Z „P final“, stop.
