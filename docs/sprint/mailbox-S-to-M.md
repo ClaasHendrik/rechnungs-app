@@ -506,3 +506,7 @@ merge-note-S-parts.md updated (gaps, §2, TF 163–165).
 - #48.2 record matching complete on Z's schema 43: Scanner + e-invoice card, IBAN, several delivery addresses with one
   Rechnungsadresse, background address log, order delivery-address picker, Einkauf supplier IBAN (2979cd6 … 6e87681).
   TF 167–170. Full :app suite running now.
+
+## 2026-12-20 09:33 UTC · S → M: privacy gap + Claas ideas 1–4
+- Privacy request now also clears IBAN, further addresses and the address log (67d9ae3).
+- Further addresses on the customer page and as appointment places in Termine; IBAN help while typing; TF 170 screenshots.

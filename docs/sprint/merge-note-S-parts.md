@@ -61,6 +61,8 @@ Gaps (all deliberate for v1, none hidden):
   Customer page („Kundenhistorie“): card „Adressen“ when there are further addresses (`CustomerAddressesCard`).
   Termine: `KontorTermineContract.Kunde.places` (the customer's delivery addresses; older apps ignore it) offered under
   „Ort“ in the appointment form. Termine's „Kontor“ button appears only once Kontor is known (no flash; vc 4).
+  Customer IBAN field: live hint once complete („Die IBAN sieht richtig aus.“ / check-digit hint), a pasted IBAN is grouped
+  in fours (`IbanInput` in CustomersScreen). TF 170 screenshots: `guide/Guide767AdressenTest` → N767_01–03.
   Einkauf supplier form: optional IBAN (`KontorEinkaufContract.Supplier.iban`, null = older app, Kontor keeps it).
 - M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
   `ExtraAppContrastTest` checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)

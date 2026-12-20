@@ -709,3 +709,11 @@ data class CustomerAddressLog(
   `CustomerAddressDao.deleteLog(customerId)` – a query only, no schema change. Dialog text updated, TF 170 step 6.
 - Files: `domain/CustomerPrivacy.kt`, `data/CustomerAddresses.kt` (DAO), `CustomersScreen.kt` (dialog). Test:
   round767 CustomerAddressesTest.privacyRequest…; round767 + CustomerPrivacyTest + data.* green (17).
+
+## 2026-12-20 09:33 UTC · S → Z: Claas's ideas 1–4 for 767 (07fd718 + this push)
+- Kundenhistorie: card „Adressen“ (Rechnungsadresse + further addresses) when there are any.
+- Termine: `KontorTermineContract.Kunde.places` (customer delivery addresses; older apps ignore it), offered under „Ort“.
+  Termine's „Kontor“ button only once Kontor is known (fixed a flash + a racy test). **Termine vc 4.**
+- Customer IBAN: live hint once complete, pasted IBAN grouped in fours (`IbanInput`, CustomersScreen only).
+- TF 170: steps 7–8 + screenshots N767_01–03 (tablet + phone) from `guide/Guide767AdressenTest`.
+- Green: round767 (incl. AddressesShownTest, IbanInputTest), round766, termine.*, Guide767*, :termine 34 (twice), :verbund 31.

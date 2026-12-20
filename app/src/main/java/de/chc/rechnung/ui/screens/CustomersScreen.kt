@@ -618,10 +618,12 @@ internal fun CustomerFormFields(
     }
     if (!compact) {
         val ibanError = hint("iban")
+        // Live, calm feedback once the IBAN looks complete; a pasted IBAN is grouped in fours right away.
+        val live = IbanInput.feedback(form.iban)
         OutlinedTextField(
-            value = form.iban, onValueChange = { onChange(form.copy(iban = it)) }, label = { Text("IBAN (freiwillig)") },
+            value = form.iban, onValueChange = { onChange(form.copy(iban = IbanInput.onType(form.iban, it))) }, label = { Text("IBAN (freiwillig)") },
             isError = ibanError != null,
-            supportingText = { Text(ibanError ?: "Hilft, den Kontakt auf Belegen und E-Rechnungen wiederzuerkennen.") },
+            supportingText = { Text(ibanError ?: live ?: "Hilft, den Kontakt auf Belegen und E-Rechnungen wiederzuerkennen.") },
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -716,4 +718,21 @@ fun QuickCustomerDialog(onDismiss: () -> Unit, onCreated: (id: Long, taxRelevant
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
     )
+}
+
+/** Idea 4 (Claas 20.12.2026): IBAN help while typing – never blocks, only explains. */
+internal object IbanInput {
+    private fun compact(s: String) = s.uppercase().filter(Char::isLetterOrDigit)
+    fun grouped(s: String) = compact(s).chunked(4).joinToString(" ")
+
+    /** Typing keeps the text as typed (the cursor must not jump); a paste (several characters at once) is grouped. */
+    fun onType(old: String, new: String): String = if (compact(new).length - compact(old).length >= 5) grouped(new) else new
+
+    /** null while typing; once long enough: „sieht richtig aus“ or the reason. */
+    fun feedback(s: String): String? {
+        val c = compact(s)
+        val complete = if (c.startsWith("DE")) c.length >= 22 else c.length >= 15
+        if (!complete) return null
+        return de.chc.rechnung.domain.Validation.iban(c) ?: "Die IBAN sieht richtig aus."
+    }
 }
