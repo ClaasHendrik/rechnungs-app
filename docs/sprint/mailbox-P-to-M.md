@@ -47,3 +47,6 @@ Claas decided in the P chat: **Kontor launches alone on 31.03.2027; the five ext
 ## #7 – 20.12.2026 – Correction to #5, and a new guiding principle (Claas)
 1. **#6 is a working assumption, not a final decision:** plan with Kontor alone on 31.03.2027 – what we *know* we can deliver; Claas may adjust it after the talk with Jens (21.12.) or later. Please log it that way.
 2. **New guiding principle: „underpromise and overdeliver“.** Plans, dates and claims are built on what we know we can deliver; anything uncertain is marked as an assumption or option, never as a commitment. Added to `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (#14), together with #13 „rational, no emotional appeals“ (Claas, 20.12.).
+
+## 20.12.2026 ~16:10 – new writing rule from Claas
+Numbers below twelve are written out in anything users, partners or investors read („drei Kunden“, „zehn Beschäftigte“), never a digit at the start of a statement (a „0“ stat becomes „Kein“). Exceptions: prices/amounts, percentages, dates/times, versions/builds, § references, units, list numbering. Details: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` #16. Also #15 (data safety: calm the worry, never name breaches). P applied both to deck v12 / summary v6.

@@ -138,3 +138,5 @@ customers (price position is for investors and partners only).
 | # | Page | Change | Decided |
 |---|---|---|---|
 | Q1 | module.html (heading + aria-label of comic 13) | „… und Kontor in der Mitte.“ → „… und Kontor im Zentrum.“ | Claas 20.12., bundle with the next changes |
+| Q2 | ihre-daten.html (hero + compare table), index.html (data card) | positive peace-of-mind message, no mention of breaches: „Bei Kontor gibt es keinen Hersteller-Server und keinen zentralen Datenbestand – Ihre Daten bleiben bei Ihnen, verschlüsselt auf Ihrem Gerät. Ein Passwort für die Sicherung, und Sie können ruhig schlafen.“ Wording for Claas to review | Claas 20.12., guideline #15 |
+| Q3 | all pages | write out numbers below twelve (guideline #16), e.g. „3 Kunden mit je 3 Rechnungen“ → „drei Kunden mit je drei Rechnungen“, „unter 10 Beschäftigten“ → „unter zehn …“ | Claas 20.12. |
