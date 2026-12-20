@@ -56,8 +56,8 @@ Gaps (all deliberate for v1, none hidden):
   exactly one Rechnungsadresse box, the others greyed; a chosen further address swaps into the customer's columns on save,
   logged SWAP/EDIT) – `ui/screens/CustomerAddressesEditor.kt`; order editor: „Gespeicherte Lieferadressen“ (TF 170).
   Received e-invoices: the card „Lieferant in Kontor“
-  on the e-invoice page (`ContactMatchCard`) is in; the confirmed supplier is remembered only once
-  `received_invoices.supplierId` exists (asked Z for it in schema 43).
+  on the e-invoice page (`ContactMatchCard`) is in; „Das ist es“ stores `received_invoices.supplierId` (Z, schema 43),
+  „Doch nicht zuordnen“ clears it; C4.3 uses it first.
 - M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
   `ExtraAppContrastTest` checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)
   in all 8 styles light/dark – all pass, no colour changed. Belege is Z's.

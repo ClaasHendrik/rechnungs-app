@@ -205,7 +205,8 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
                         de.chc.verbund.KontorKontakteContract.Query(name = inv.seller.name, street = inv.seller.street, postalCode = inv.seller.postalCode,
                             city = inv.seller.city, email = inv.seller.email, vatId = inv.seller.vatId.ifBlank { inv.seller.taxNumber }, iban = inv.iban, role = "SUPPLIER")
                     }
-                    ContactMatchCard(app, q, title = "Lieferant in Kontor")
+                    ContactMatchCard(app, q, title = "Lieferant in Kontor", confirmedId = r.supplierId,
+                        onConfirm = { id -> scope.launch { app.database.receivedInvoiceDao().getById(r.id)?.let { app.database.receivedInvoiceDao().upsert(it.copy(supplierId = id)) } } })
                     ReceivedInvoiceBody(inv)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = r.paid, onCheckedChange = { v -> scope.launch { ReceivedInvoices.setPaid(app, r, v) } })

@@ -37,4 +37,15 @@ class EInvoiceMatchCardTest {
         rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasText("Im Kontakt ergänzt.")).fetchSemanticsNodes().isNotEmpty() }
         assertEquals("rechnung@test-kaiser.example", runBlocking { app.database.customerDao().getById(id)!!.email })
     }
+
+    @Test fun aConfirmedSupplierIsRememberedAndShownDirectly() {
+        val id = runBlocking { app.database.customerDao().upsert(Customer(name = "TEST Farben Lutz", contactRole = ContactRole.LIEFERANT)) }
+        // The query alone would find nothing (no shared data) – the stored confirmation still shows it.
+        val q = K.Query(name = "TEST Ganz Anders AG", role = "SUPPLIER")
+        var confirmed: Long? = id
+        rule.setContent { RechnungTheme { ContactMatchCard(app, q, confirmedId = id, onConfirm = { confirmed = it }) } }
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasText("Zugeordnet: TEST Farben Lutz")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Doch nicht zuordnen").performClick(); rule.waitForIdle()
+        assertEquals(null, confirmed)
+    }
 }

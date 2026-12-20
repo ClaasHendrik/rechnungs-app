@@ -40,13 +40,26 @@ import kotlinx.coroutines.withContext
  * 1–3 contacts with plain reasons; „Das ist es“, then tick what to take over. Nothing changes by itself.
  */
 @Composable
-fun ContactMatchCard(app: RechnungApp, query: K.Query, title: String = "Absender in Kontor") {
+fun ContactMatchCard(
+    app: RechnungApp, query: K.Query, title: String = "Absender in Kontor",
+    /** Schema 43: a contact the user already confirmed for this record (e.g. `received_invoices.supplierId`). */
+    confirmedId: Long? = null,
+    /** Called with the confirmed contact id, or null for „Doch nicht zuordnen“. */
+    onConfirm: ((Long?) -> Unit)? = null,
+) {
     var candidates by remember(query) { mutableStateOf<List<K.Candidate>?>(null) }
     var chosen by remember(query) { mutableStateOf<K.Candidate?>(null) }
     var dismissed by remember(query) { mutableStateOf(false) }
     var message by remember(query) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(query) { candidates = withContext(Dispatchers.IO) { runCatching { KontorKontakteHandlers.match(app, query) }.getOrDefault(emptyList()) } }
+    LaunchedEffect(query) {
+        val found = withContext(Dispatchers.IO) { runCatching { KontorKontakteHandlers.match(app, query) }.getOrDefault(emptyList()) }
+        // An earlier confirmation wins, even if the contact no longer scores high enough to be suggested.
+        chosen = confirmedId?.let { id -> found.firstOrNull { it.id == id } ?: withContext(Dispatchers.IO) {
+            app.database.customerDao().getById(id)?.let { c -> K.Candidate(c.id, c.customerNumber.orEmpty(), c.name) }
+        } }
+        candidates = if (chosen != null && found.none { it.id == chosen!!.id }) found + chosen!! else found
+    }
     val list = candidates ?: return
     if (dismissed || list.isEmpty()) return
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
@@ -60,7 +73,7 @@ fun ContactMatchCard(app: RechnungApp, query: K.Query, title: String = "Absender
                         Text(listOfNotNull(x.name, x.number.ifBlank { null }?.let { "Nr. $it" }, x.roleLabel.ifBlank { null }).joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
                         if (x.address.isNotBlank()) Text(x.address, style = MaterialTheme.typography.bodySmall)
                         Text(x.reasons.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedButton(onClick = { chosen = x }) { Text("Das ist es") }
+                        OutlinedButton(onClick = { chosen = x; onConfirm?.invoke(x.id) }) { Text("Das ist es") }
                     }
                 }
                 TextButton(onClick = { dismissed = true }) { Text("Keiner davon") }
@@ -102,7 +115,7 @@ fun ContactMatchCard(app: RechnungApp, query: K.Query, title: String = "Absender
                     }
                 }, modifier = Modifier.fillMaxWidth()) { Text("Im Kontakt ergänzen") }
             }
-            TextButton(onClick = { chosen = null }) { Text("Doch nicht zuordnen") }
+            TextButton(onClick = { chosen = null; onConfirm?.invoke(null) }) { Text("Doch nicht zuordnen") }
         }
     }
 }
