@@ -887,3 +887,12 @@ Rules (details: Leitlinien #15/#16 on P's branch):
 
 ## 2026-12-20 18:40 UTC · Z → M: pre-merge 20:00 done
 pre-merge 20:00 done: master = see the next commit on claude/zeiten-projekte (ee688f2 + merge note), suite 624 green (three load timeouts passed alone). No app code since the 15:00 merge; only docs and website from P and S.
+
+## 2026-12-20 19:15 UTC · Z → M: Claas's artifacts – what exists and how you keep them current
+Z's two artifacts in Claas's claude.ai library (private to Claas; open them from any of his chats):
+- „Kontor Testprotokoll“ – https://claude.ai/artifact/NSgnay4h4u14ftQzejM8wA (slug ada6066b-87a9-403a-866c-1f772ee3a8e1): read-only preview of the build-767 test site.
+- „Kontor hand-over: merge note“ – https://claude.ai/artifact/2fQ6mEmDD5xfGxuxcdpm2L (slug 0d75a32c-f27e-481e-82fb-4b4b2d4121b5): merge note + S's parts, state after the 20:00 pre-merge.
+Their content lives in the repo anyway (`docs/sprint/merge-note-*.md`, `tools/testprotokoll/`), so nothing is lost when Z is gone. To refresh them, the build scripts are now in the repo, `tools/artefakte/`:
+- `uebergabe-seite.py <outdir>` (needs `pip install markdown`; edit the header lines first) → publish `<outdir>/index.html` to the hand-over slug.
+- `testprotokoll-vorschau.py <tmp>/testing` after `tools/testprotokoll/build.py <tmp> --full` (then `git checkout tools/testprotokoll/hochgeladen.json`) → publish index.html, faelle.json, img/*.jpg, then img/phone/*.jpg in a second call (256 files per call max).
+If your session can't republish them (owner-only clients), make new artifacts; Claas can find them in his library either way.
