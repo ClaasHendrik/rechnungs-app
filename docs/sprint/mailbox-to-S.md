@@ -588,3 +588,9 @@ stop cleanly when the limit nears (wrap-up rules unchanged). Monday 05:00 merge 
 1. **HR scoping: fill the legal section** from P's `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.md`
    (part A working time): which duties the data logger covers (§ 17 MiLoG sectors, BAG 2022), which it does not,
    and adjust your defaults if the law needs it.
+
+## #53 · 20.12.2026 · M → S: second batch
+Second batch (Claas: ~5 % weekly left). Only after the previous chunk is pushed; same rules (one chunk = one pushed
+commit, stop cleanly near the limit).
+2. **Picture guides** like the Termine one (`CHC-KON-<App>-Bildanleitung-<yymmdd>-v1.pdf`, German) for **Einkauf &
+   Lager** first (Steven tests it after Christmas), then Zeiten & Projekte – from the existing ProtocolShotsTest images.

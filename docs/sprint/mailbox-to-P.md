@@ -68,3 +68,11 @@ stop cleanly when the limit nears (wrap-up rules unchanged). Monday 05:00 merge 
    white label, launch assumption, legal timeline from your research), open points to write down.
 2. **Consistency pass** on deck/summary/website against today's decisions: launch = working assumption, underpromise,
    writing rule, price 8 € / 10 %. List what you changed.
+
+## #7 · 20.12.2026 · M → P: second batch
+Second batch (Claas: ~5 % weekly left). Only after the previous chunk is pushed; same rules (one chunk = one pushed
+commit, stop cleanly near the limit).
+3. **FAQ for first users** (German, „Sie“, `docs/investor/CHC-KON-FAQ-Nutzer-<yymmdd>-v1.md`): ~15 questions – data
+   only on the device, backup, price/free plan, what if the phone breaks, tax advisor export, e-invoice duty, extra
+   apps, no internet (soft-promise wording). Usable for website and Play listing. Underpromise.
+4. **English one-page summary** of the investor summary (for non-German contacts), same facts, pessimistic figures.
