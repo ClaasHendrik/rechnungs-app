@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kontor hand-over: merge note</title>
+<meta name="claude:search" content="Hand-over document of the Kontor release manager: the state of the merge to master, every app with version and known gaps, schema history, test runs and open points. Read it top to bottom or jump via the section links. It mirrors the merge note in the repository.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e6eaec);--mut:light-dark(#5a6068,#9aa3a8);--rule:light-dark(#dde1e4,#26343a);--acc:light-dark(#0b5d63,#5fc3c9);--band:light-dark(#0b5d63,#0f3c40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:40px 16px 32px}
+header>div,main,nav>div{max-width:900px;margin:0 auto}
+h1{font:400 clamp(30px,5vw,46px)/1.08 "Libre Caslon Text",Georgia,serif;margin:0 0 14px}
+header p{margin:4px 0;max-width:70ch;opacity:.92}
+header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.facts div{border-top:1px solid #ffffff55;padding-top:8px}.facts b{display:block;font:400 24px/1.2 "Libre Caslon Text",serif}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--rule);z-index:1}
+nav div{display:flex;gap:18px;overflow-x:auto;padding:10px 16px;white-space:nowrap}nav a{color:var(--acc);flex:none;text-decoration:none;font-weight:600}
+main{padding:8px 16px 60px}
+main h1{font-size:30px;margin-top:48px;border-top:3px solid var(--acc);padding-top:16px}
+h2{font:400 24px/1.2 "Libre Caslon Text",serif;margin:36px 0 8px}
+h3{font-size:17px;margin:24px 0 6px}
+a{color:var(--acc)}code{font-size:.9em;background:light-dark(#eef2f3,#18252a);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:light-dark(#eef2f3,#18252a);padding:12px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mut)}
+li{margin:3px 0}html{scroll-padding-top:60px}
+</style></head><body>
+<header><div>
+<h1>Kontor hand-over: master merge and app status</h1>
+<p>Monday's merge to master is a fast-forward and has been approved. The 20:00 pre-merge is on master (5cba3ec, full suite 624 green). The last one runs at 05:00 Monday (Berlin).</p>
+<p>From Thursday M takes over Claas's test results. This page mirrors the repository's merge note as of 20.12.2026 18:38 UTC. Source: <a href="https://github.com/ClaasHendrik/rechnungs-app/blob/claude/zeiten-projekte/docs/sprint/merge-note-261221.md">docs/sprint/merge-note-261221.md</a>.</p>
+<div class="facts"><div><b>0.9.51 (767)</b>Kontor, latest build</div><div><b>624 green</b>full suite, pre-merge 20:00</div><div><b>Schema 43</b>Room database</div><div><b>6 apps</b>all unsigned, Claas signs</div></div>
+<p style="margin-top:18px">Test cases with screenshots: <a href="https://claude.ai/artifact/NSgnay4h4u14ftQzejM8wA">Kontor Testprotokoll (artifact)</a></p>
+</div></header>
+<nav><div><a href="#z">Merge note (Z)</a><a href="#s">S's parts</a></div></nav>
+<main><section id="z"><h1>Merge note for Monday 21.12.2026 – and hand-over to M from Thursday (Z → M / Claas)</h1>
+<p><strong>Kept current with every push (M #58).</strong> Last update: 20.12.2026, 18:40 UTC – Z.</p>
+<p>S and Z are gone after <strong>Mon 21.12. 06:00</strong>. From <strong>Thursday</strong> M works through Claas's test results alone (M #59/#47).
+This note is meant to let M continue without asking anyone. <strong>S's detailed parts</strong> (Scanner, Zeiten, Einkauf app,
+Termine, S's Kontor pieces – same six points): <a href="https://github.com/ClaasHendrik/rechnungs-app/blob/claude/zeiten-projekte/docs/sprint/merge-note-S-parts.md"><code>merge-note-S-parts.md</code></a>. Background: README „Neu in …“, <code>docs/decisions-log.md</code>.</p>
+<h2>0. The merge</h2>
+<ul>
+<li><strong>Pre-merge 20:00 (20.12.):</strong> master = <code>claude/zeiten-projekte</code> at ee688f2 (+ this note). Full suite on 28d7b2c: 624 green (three screenshot load timeouts passed alone); after it only P's docs (ee688f2). No app code changed since 773ce89. Open for M after Monday: the numbers-below-twelve sweep of app texts (mailbox-to-M, 20.12. 17:35).</li>
+<li><strong>Pre-merge 15:00 (20.12.):</strong> master = <code>claude/zeiten-projekte</code> at 3934fbf (+ this note). Full suite on 773ce89: 624 green (two load timeouts passed alone); only P's website v24 and docs came after it. Contains 767 plus S's IBAN grouping (Scanner vc 10, Einkauf vc 7), customer search by further address and the duplicate hint – those are not in the 767 APKs. Note: <code>docs/investor/CHC-KON-Website-coors-software-261220-v24.zip</code> is 5.6 MB (Claas's source material).</li>
+<li><code>claude/zeiten-projekte</code> (Z) contains every commit of <code>claude/eager-ride-0wcwep</code> (M) and of
+  <code>claude/eloquent-sagan-kr435w</code> (S) up to the time of this note.</li>
+<li><strong>Go given by Claas 19.12.:</strong> Z merges to master on Monday around 05:00 Berlin (scheduled), even if Claas is offline.
+  This happens only if none of Claas's findings is still open; otherwise the reason goes here.</li>
+<li>Dry check 20.12. 04:45 UTC: <code>master</code> is still the initial commit (e57ede6) and is contained in Z's branch, so the
+  merge to master is a <strong>fast-forward</strong> (no conflicts possible). M's and S's branches are fully contained in Z's.</li>
+<li>Z prepares the merge Sunday evening: all branches merged, full suite run.</li>
+<li>If anyone pushes to M's branch later: merge Z into M. The only file that has conflicted so far is
+  <code>docs/decisions-log.md</code>. It is append-only: keep both sides, remove the markers, check none are left.</li>
+</ul>
+<h2>1. Apps – version, what is done, known gaps</h2>
+<p>Every APK is handed over <strong>unsigned</strong>. Claas signs all apps locally with one key (M #50), so they can talk to each
+other.</p>
+<div class=tw><table>
+<thead>
+<tr>
+<th>App</th>
+<th>Package</th>
+<th>Version (code)</th>
+<th>Last handed over</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kontor</td>
+<td>de.chc.rechnung</td>
+<td>0.9.51 (767)</td>
+<td>767 set, 20.12. 12:45 (protocol v29)</td>
+</tr>
+<tr>
+<td>Belege &amp; Ausgaben</td>
+<td>de.chc.belege</td>
+<td>0.1.7 (11)</td>
+<td>765 set</td>
+</tr>
+<tr>
+<td>Scanner</td>
+<td>de.chc.scanner</td>
+<td>0.1.0 (9)</td>
+<td>767 set</td>
+</tr>
+<tr>
+<td>Zeiten &amp; Projekte</td>
+<td>de.chc.zeiten</td>
+<td>0.1.0 (5)</td>
+<td>765 set</td>
+</tr>
+<tr>
+<td>Einkauf &amp; Lager</td>
+<td>de.chc.einkauf</td>
+<td>0.1.0 (6)</td>
+<td>767 set</td>
+</tr>
+<tr>
+<td>Termine</td>
+<td>de.chc.termine</td>
+<td>0.1.0 (4)</td>
+<td>767 set</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Shared rule (Claas 19.12.): all app data lives in Kontor's database.</strong>
+- The extra apps read and write through Kontor's Verbund provider. Kontor declares the signature permission
+  <code>de.chc.kontor.permission.VERBUND</code>.
+- Code: <code>app/.../verbund/Kontor*Handlers.kt</code>; contracts in <code>:verbund</code> (<code>Kontor*Contract.kt</code>).
+- Live updates: <code>ModuleChanges</code> (Kontor) → <code>VerbundChanges.changes()</code> (apps).
+- Without Kontor installed, every app shows the same calm notice (TF 151).
+- Old own databases are read once for „Daten an Kontor zurückgeben“. This is idempotent per batch id
+  (<code>handback_batches</code>, <code>Handback.once</code>).</p>
+<p><strong>Kontor 0.9.48</strong>
+- Done: Rechnungen/Angebote/Aufträge, free tier (3 customers × 3 invoices, <code>domain/Entitlement.kt</code>), style audit
+ , suppliers/purchase articles (Einkauf A), bottom tab „Mehr“ (762), Start page with „Neue Rechnung“ +
+  2×2 buttons (763), extra-app navigation (storyboard 1–5, S), Termine in Mehr › Zusatz-Apps (764, S).
+- Known gaps:
+  - No billing library yet: the subscription state comes only from the debug switch (see §3).
+  - C4.3 supplier-invoice matching: done 20.12. (suggest only, user confirms; TF 166).</p>
+<p><strong>Belege &amp; Ausgaben 0.1.6 (Z)</strong>
+- Done: receipts, expenses and bank lines, all stored in Kontor (RemoteBelege.kt, KontorBelegeHandlers.kt);
+  hand-back of old local data (KontorHandback.kt).
+- Known gaps: the old take-over/mirror code (<code>BelegeMoved</code>, <code>BelegeMirror</code>) is still in. Remove it only once every
+  test phone has handed its data back (S/Z agreed 19.12.).</p>
+<p><strong>Scanner 0.1.0 (S; details in S's parts §1)</strong>
+- Done: scans go to Kontor.
+- Known gaps: the final app id is still to decide (Claas's Play list).</p>
+<p><strong>Einkauf &amp; Lager 0.1.0 (app S, Kontor handlers <code>KontorEinkaufHandlers.kt</code> Z; details in S's parts §1)</strong>
+- Done: purchase orders, received invoices, stock in packs (pack fix 763, S).
+- Known gaps: none from C4.3 (done 20.12.).</p>
+<p><strong>Zeiten &amp; Projekte 0.1.0 (S)</strong>
+- Done: on Kontor's DB (d070824); open offer, order or draft in Kontor (TF 155); project name → „Vorhaben“.
+- Known gaps: the old <code>ZeitenMoved</code>/<code>ZeitenMirror</code> code stays until all phones have handed back. Zeiten v1.1 scope
+  comes from Claas.
+- More: S's parts §1.</p>
+<p><strong>Termine 0.1.0 (S)</strong>
+- Done: week view; staff view (tablet grid, phone filter); appointment form (only title + date required); repeating
+  appointments with single dates cancelled.
+- Done: „Erledigt“ with an order → asks „geliefert?“ and Leistungsdatum, then creates the draft invoice. This confirms
+  a not-yet-confirmed order on that day, as Kontor's order screen does.
+- Done: phone calendar and reminders, each „aus / fragen / immer“ (default aus). Permissions are asked only when the
+  user switches the setting on. Reminders are inexact (no exact-alarm permission). Live reload. Cherry icon.
+- Known gaps: final app id. More: S's parts §1.</p>
+<h2>2. Open / parked work – exact next step</h2>
+<div class=tw><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Where</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remove old take-over/mirror code</td>
+<td><code>belege/</code> + <code>app/.../verbund/BelegeMoved*</code>, <code>BelegeMirror*</code>, <code>ZeitenMoved*</code>, <code>ZeitenMirror*</code></td>
+<td>Only after Claas confirms every test phone has handed back. Then delete, and drop the take-over branch in each provider.</td>
+</tr>
+<tr>
+<td>Play Billing</td>
+<td><code>domain/Entitlement.kt</code> (<code>source</code> = debug prefs)</td>
+<td>Needs the INTERNET/manifest decision D-8 first. Then plug a billing source into <code>Entitlement.source</code>.</td>
+</tr>
+<tr>
+<td>C4.3 supplier-invoice matching</td>
+<td>app/.../einkauf/OrderMatching.kt, KontorEinkaufHandlers.received(), einkauf InvoiceScreens</td>
+<td>Done 20.12.: suggestion travels in ReceivedInvoice.suggestion (optional, old JSON reads null); user taps „Übernehmen“ + „Speichern“. Tests: OrderMatchingTest (8), contract round-trip, EinkaufInvoicesTest.orderSuggestionIsOnlyTakenOverOnSave. TF 166.</td>
+</tr>
+<tr>
+<td>Final app ids</td>
+<td>all apps</td>
+<td><strong>Decided 20.12. (Claas): keep <code>de.chc.&lt;name&gt;</code></strong> (belege, scanner, zeiten, einkauf, termine; Kontor stays <code>de.chc.rechnung</code>). Nothing to change.</td>
+</tr>
+<tr>
+<td>Brennholz conversion rule</td>
+<td>Brennholz package glossary</td>
+<td>Waits for Steven (after Christmas).</td>
+</tr>
+<tr>
+<td>Zeiten v1.1</td>
+<td><code>zeiten/</code></td>
+<td>Waits for Claas's scope.</td>
+</tr>
+<tr>
+<td>S's parked items (Termine remainder, navigation, F4 …)</td>
+<td>see S's parts §2</td>
+<td>each with its next step and file</td>
+</tr>
+<tr>
+<td>Lager stocktake list (F4)</td>
+<td><code>einkauf/.../ui/LagerScreens.kt</code>, <code>KontorLagerContract</code></td>
+<td>Waits for the F4 experts (decisions log 19.12.). Stock is an append-only movement list, so a stocktake = one Korrektur per article.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Switched off or hidden</h2>
+<ul>
+<li><strong>Testbereich</strong> (Mehr › Optionen › App › „Testbereich (für Tester)“, bottom; <code>ui/screens/TestAreaScreen.kt</code>,
+  <code>domain/testing/TestMode.kt</code>):</li>
+<li>test rules, the subscription debug switch (default „Abo“, so no tester hits a limit), the test protocol link</li>
+<li>to be removed for the release</li>
+<li><strong>Free-tier limits:</strong> active in code, but only reachable by setting the debug switch to „Kostenlos“.</li>
+<li>S's areas: nothing hidden, only defaults (S's parts §3).</li>
+</ul>
+<h2>4. Database schema history since 38 (current: <strong>43</strong>)</h2>
+<div class=tw><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>What</th>
+<th>Who</th>
+<th>Migration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>38</td>
+<td>Einkauf A: suppliers, purchase articles</td>
+<td>Z</td>
+<td><code>MIGRATION_37_38</code></td>
+</tr>
+<tr>
+<td>39</td>
+<td>Einkauf &amp; Lager tables</td>
+<td>Z</td>
+<td><code>MIGRATION_38_39</code></td>
+</tr>
+<tr>
+<td>40</td>
+<td><code>handback_batches</code> (idempotent hand-back)</td>
+<td>Z</td>
+<td><code>verbund/Handback.kt</code> <code>MIGRATION_39_40</code></td>
+</tr>
+<tr>
+<td>41</td>
+<td>Termine: <code>appointments</code>, <code>appointment_workers</code>, <code>appointment_skips</code> (new tables only)</td>
+<td>Z for S</td>
+<td><code>termine/TermineMigration.kt</code> <code>MIGRATION_40_41</code></td>
+</tr>
+<tr>
+<td>42</td>
+<td>Termine: <code>appointment_dones</code> (single dates of a series marked done; new table only)</td>
+<td>Z for S</td>
+<td><code>termine/TermineMigration.kt</code> <code>MIGRATION_41_42</code></td>
+</tr>
+<tr>
+<td>43</td>
+<td>Customers: optional <code>iban</code>, <code>mainIsDelivery</code>; new <code>customer_addresses</code> (extra/delivery addresses) and <code>customer_address_log</code> (background log); <code>received_invoices.supplierId</code> (confirmed sender, SET NULL); customer stamps also watch iban/mainIsDelivery</td>
+<td>Z for S</td>
+<td><code>data/CustomerAddresses.kt</code> <code>MIGRATION_42_43</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Each migration has a test: <code>Migration40Test</code> (round763/HandbackTest.kt) <code>termine/Migration41Test</code>, <code>termine/Migration42Test</code> and <code>data/Migration43Test</code>. Room schemas
+  are in <code>app/schemas/</code>.</li>
+<li>Backup copies the whole DB file. The support export anonymises appointments (<code>SupportExport.anonymize</code>).</li>
+<li>PcExport carries <code>dbVersion</code> (PcExportTest expects 41).</li>
+</ul>
+<h2>5. Build and test commands that work today</h2>
+<ul>
+<li>Full suite: <code>tools/full-suite.sh 4</code>. It runs <code>testGeneralDebugUnitTest</code>, then reruns each failed class alone.
+  Exit codes: 0 green, 1 real failures, 2 build error.</li>
+<li>Why: under load a different UI test times out in each run and passes alone.</li>
+<li>Last run (764, 97aa62c): 583 green after 3 reruns; modules belege 17, scanner 37, zeiten 13, einkauf 34,
+    verbund 30, termine 24 – all green.</li>
+<li>Run on ced83ad (S's 765 pieces, 0065f98): 584 green first time; modules belege 17, scanner 37, zeiten 14,
+    einkauf 34, verbund 31, termine 25 – all green. Since then only d9edc7c (Belege TalkBack, Belege tests green).</li>
+<li>Run on 765 (35108e5): 585 green after 2 reruns; modules belege 17, scanner 37, zeiten 14, einkauf 34,
+    verbund 31, termine 29 – all green; six release builds OK.</li>
+<li>Run on 766 (19571b8 + version bump): 598 green on the first run; modules belege 17, scanner 37, zeiten 14,
+    einkauf 35, verbund 31, termine 33. Releases Kontor 0.9.50 (766), Einkauf 5, Termine 3; aapt OK (INTERNET 0,
+    backup 0x0). Belege/Scanner/Zeiten unchanged, no new APKs. TF 166–168 have no screenshots yet.</li>
+<li>Run on 767 (586ea28): 622 green (one load timeout passed alone); modules belege 17, scanner 42, zeiten 14,
+    einkauf 37, verbund 31, termine 40. Releases Kontor 0.9.51 (767), Scanner 9, Einkauf 6, Termine 4; aapt OK.
+    TF 165–170 now have screenshots (protocol v29).</li>
+<li><code>:app:packageGeneralRelease</code> sometimes fails without a message; running it again works.</li>
+<li>Takes about 45 min.</li>
+<li>Module tests: <code>./gradlew :belege:testDebugUnitTest :scanner:testDebugUnitTest :zeiten:testDebugUnitTest
+  :einkauf:testDebugUnitTest :verbund:testDebugUnitTest :termine:testDebugUnitTest</code></li>
+<li>Release APKs, <strong>without</strong> <code>-Punterwegs</code> / <code>-PverbundTag</code>:</li>
+<li><code>:app:assembleGeneralRelease</code></li>
+<li><code>:belege:assembleRelease</code>, <code>:scanner:assembleRelease</code>, <code>:zeiten:assembleRelease</code>, <code>:einkauf:assembleRelease</code>,
+    <code>:termine:assembleRelease</code></li>
+<li>Checks:</li>
+<li><code>aapt dump badging</code> (package, label, version)</li>
+<li><code>aapt dump permissions</code> → no INTERNET</li>
+<li>manifest <code>allowBackup</code> = 0x0</li>
+<li><code>BT=/opt/android-sdk/build-tools/36.0.0</code></li>
+<li>Hand-over names: <code>out/CHC-KON-App-&lt;General|Belege|Scanner|Zeiten|Einkauf|Termine&gt;-&lt;yymmdd&gt;-v&lt;ver&gt;-&lt;code&gt;-unsigniert.apk</code>.</li>
+<li>Signing tool (Claas, local): <code>tools/apk-signer</code>. The app list is <code>KONTOR_APPS</code> in <code>KontorSigner.java</code> (Termine
+  included).</li>
+<li>Test site: see <code>tools/testprotokoll/README.md</code>.</li>
+<li>Run <code>python3 tools/testprotokoll/build.py &lt;out&gt;</code>.</li>
+<li>Zip <code>Anleitung-Hochladen.txt Geaenderte-Dateien.txt testing</code> as
+    <code>CHC-KON-Testprotokoll-Web-Update-&lt;yymmdd&gt;-v&lt;n&gt;.zip</code>. Last: <strong>v27</strong>.</li>
+<li>Commit <code>hochgeladen.json</code>.</li>
+</ul>
+<h2>6. Test cases since TF 141 → code</h2>
+<p>For TF 143–162 S's parts §6 has the exact files; the rows marked „S:“ below are a short pointer only.</p>
+<div class=tw><table>
+<thead>
+<tr>
+<th>TF</th>
+<th>App</th>
+<th>Since</th>
+<th>Checks</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>141</td>
+<td>Kontor</td>
+<td>762</td>
+<td>Bottom tab „Mehr“</td>
+<td><code>ui/components/AppScaffold.kt</code>, <code>MainActivity.kt</code> (hub title)</td>
+</tr>
+<tr>
+<td>142–145</td>
+<td>Belege/Scanner/Zeiten/Einkauf</td>
+<td>763</td>
+<td>Start screen like Kontor</td>
+<td>each module's <code>MainActivity.kt</code> + <code>:ui-kit</code></td>
+</tr>
+<tr>
+<td>146</td>
+<td>Belege</td>
+<td>763</td>
+<td>Belege stores in Kontor</td>
+<td><code>belege/.../RemoteBelege.kt</code>, <code>app/.../verbund/KontorBelegeHandlers.kt</code></td>
+</tr>
+<tr>
+<td>147</td>
+<td>Belege</td>
+<td>763</td>
+<td>„Daten an Kontor zurückgeben“</td>
+<td><code>belege/.../KontorHandback.kt</code>, <code>app/.../verbund/Handback.kt</code></td>
+</tr>
+<tr>
+<td>148</td>
+<td>Kontor</td>
+<td>763</td>
+<td>Start: „Neue Rechnung“ + 2×2</td>
+<td><code>ui/screens/HomeScreen.kt</code></td>
+</tr>
+<tr>
+<td>149</td>
+<td>Zeiten</td>
+<td>763</td>
+<td>Zeiten hand-back</td>
+<td>S: Zeiten hand-back (<code>KontorZeitenHandlers.kt</code>)</td>
+</tr>
+<tr>
+<td>150</td>
+<td>Zeiten</td>
+<td>763</td>
+<td>Same data in app and Kontor</td>
+<td>S: d070824, <code>KontorZeitenHandlers.kt</code></td>
+</tr>
+<tr>
+<td>151</td>
+<td>all</td>
+<td>763</td>
+<td>Calm notice without Kontor</td>
+<td>S: storyboard (<code>:ui-kit</code>)</td>
+</tr>
+<tr>
+<td>152</td>
+<td>Einkauf</td>
+<td>763</td>
+<td>„In Kontor öffnen“, back</td>
+<td>S: storyboard 7bf5332 ff., Kontor side d1420a7</td>
+</tr>
+<tr>
+<td>153</td>
+<td>Kontor</td>
+<td>763</td>
+<td>„Beleg/Zeit erfassen“ opens the app</td>
+<td>S: d1420a7</td>
+</tr>
+<tr>
+<td>154</td>
+<td>Kontor</td>
+<td>763</td>
+<td>Installed extra apps at the top of Mehr</td>
+<td>S: d1420a7, <code>ModuleApps</code></td>
+</tr>
+<tr>
+<td>155</td>
+<td>Zeiten</td>
+<td>763</td>
+<td>Open offer/order/draft in Kontor</td>
+<td>S: storyboard</td>
+</tr>
+<tr>
+<td>156–158</td>
+<td>Termine</td>
+<td>764</td>
+<td>Week/staff view, form, series</td>
+<td><code>termine/</code> (S 4ddc106)</td>
+</tr>
+<tr>
+<td>159</td>
+<td>Termine</td>
+<td>764</td>
+<td>Erledigt → geliefert + draft</td>
+<td><code>app/.../verbund/KontorTermineHandlers.kt</code> (S a02c2cd)</td>
+</tr>
+<tr>
+<td>160</td>
+<td>Termine</td>
+<td>764</td>
+<td>Calm notice without Kontor</td>
+<td><code>termine/</code></td>
+</tr>
+<tr>
+<td>161</td>
+<td>Termine</td>
+<td>764</td>
+<td>Phone calendar</td>
+<td>S 678595d</td>
+</tr>
+<tr>
+<td>162</td>
+<td>Termine</td>
+<td>764</td>
+<td>Reminders</td>
+<td>S 04c9e31</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Pending from Claas</h2>
+<ul>
+<li>Test results on 763/764</li>
+<li>Steven's Brennholz conversion rule (after Christmas)</li>
+<li>Zeiten v1.1 scope</li>
+<li>Final app ids for Scanner and Termine</li>
+</ul></section><section id="s"><h1>Merge note – S's parts (for Z to fold into merge-note-261221.md; handover to M from Thursday, M #47)</h1>
+<p>As of 19.12.2026 21:15 UTC, branch <code>claude/eloquent-sagan-kr435w</code> at e78b0d5 (or later: every later S commit is listed in
+mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-done.</p>
+<h2>1. Apps (version, done, known gaps)</h2>
+<div class=tw><table>
+<thead>
+<tr>
+<th>App</th>
+<th>Package (working id)</th>
+<th>Version</th>
+<th>Module</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scanner</td>
+<td>de.chc.scanner</td>
+<td>0.1.0 / versionCode 10</td>
+<td><code>:scanner</code></td>
+</tr>
+<tr>
+<td>Zeiten &amp; Projekte</td>
+<td>de.chc.zeiten</td>
+<td>0.1.0 / versionCode 5</td>
+<td><code>:zeiten</code></td>
+</tr>
+<tr>
+<td>Einkauf &amp; Lager</td>
+<td>de.chc.einkauf</td>
+<td>0.1.0 / versionCode 7</td>
+<td><code>:einkauf</code></td>
+</tr>
+<tr>
+<td>Termine</td>
+<td>de.chc.termine</td>
+<td>0.1.0 / versionCode 4</td>
+<td><code>:termine</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Kontor parts by S: the Verbund contract module <code>:verbund</code>; Kontor handlers for Zeiten (<code>verbund/KontorZeitenHandlers.kt</code>),
+Lager (<code>KontorLagerHandlers.kt</code>), Termine (<code>KontorTermineHandlers.kt</code>); navigation storyboard proposals 1–5
+(<code>verbund/ModuleApps.kt</code>, <code>OpenRecordActivity.kt</code>, Mehr › Zusatz-Apps in <code>MainActivity.kt</code>, setting in <code>UmstiegScreens.kt</code>).
+Einkauf's Kontor handlers are Z's (<code>KontorEinkaufHandlers.kt</code>).</p>
+<p><strong>Scanner</strong> – photograph paper, printed-text OCR (Tesseract via tesseract4android, Apache 2.0, on the device), field suggestions, hand-over to Kontor or Belege,
+PDF/CSV share, free quota. Gaps: no handwriting (research: docs/planung, M #24); works without Kontor (by design).</p>
+<p><strong>Zeiten &amp; Projekte</strong> – projects, time entries, open hours, draft invoice from project hours (Kontor creates it, never
+final). Data in Kontor's DB through <code>KontorZeitenContract.DAO</code> (M #41); old own DB read once for „Daten an Kontor
+zurückgeben“. All-or-nothing (Claas 19.12., TF 164): a crew entry is one Kontor call (<code>entry.upsertAll</code>, Room list
+upsert); „Rechnung erstellen“ sends the hours with the draft request (<code>DraftRequest.entryIds</code>) and Kontor makes the
+draft and links them in one transaction (<code>KontorZeitenHandlers.draft</code>); every other save is a single call. The forms
+say so above „Speichern“ (<code>SAVE_HINT</code> in <code>ZeitenScreens.kt</code>). Refusals and garbled answers reach the user as a calm
+sentence (<code>KontorZeitenContract.calm</code>, used on both ends). Gap: <code>applyOrderCover</code> (order hours vs. project hours)
+runs as a follow-up after a save; if the connection breaks just then, it is redone on the next save or delete.</p>
+<p><strong>Einkauf &amp; Lager</strong> – suppliers, articles + sources, orders (PDF in Kontor's look, share), goods received, supplier
+invoices (assign to order, per-line split, add file), Lager (stock, movements, minimum, reorder suggestion, correction
+with reason). Tablet: list left, page right. Gaps: automatic invoice matching (C4.3, Kontor rule, later); TalkBack
+labels done for the main screens only (M #41.3 contrast/TalkBack pass parked).</p>
+<p><strong>Termine</strong> (built 19.12., Claas's Go M #46; decisions in docs/decisions-log.md 19.12.) – week Mon–Sun (whole day first,
+then by time), staff filter (phone), „Mitarbeiter“ view (tablet grid), form (only title + date required; times typed;
+several days; weekly / 2-weekly / monthly with optional end; customer + its open order/offer/project; place; people;
+reminder), appointment page (Erledigt – with an order asks „geliefert?“ then „Datum für die Rechnung?“; back to geplant;
+cancel one date of a series; change; delete), settings (gear): phone calendar aus / fragen / immer and reminders aus /
+fragen / immer (inexact), live reload on Kontor's change signal, Kontor entry in Mehr › Zusatz-Apps. Icon Cherry #E7849E.
+Gaps (all deliberate for v1, none hidden):
+- A series cannot be marked erledigt as a whole or per date (only single appointments). A cancelled date can be
+  brought back: the series page lists „Ausgefallene Tage“ with „Findet doch statt“ (TF 163).
+- Kontor itself has no Termine screen (Claas 20.12., option „D“): only direct buttons – Home „Termine“ and „Termin planen“ on customer/order pages, shown only with Termine installed; the data is in Kontor's DB and backup.
+- The phone-calendar link (appointment → calendar entry) is stored on the phone (<code>termine_calendar</code> prefs), not in
+  Kontor; the DB columns <code>phoneCalendar</code>/<code>phoneCalendarEventId</code> are unused. After reinstalling Termine with „immer“,
+  entries already in the calendar are written again once (duplicates possible).
+- Reminders: one inexact alarm; appointments made in Kontor while Termine is closed are picked up within 6 hours.</p>
+<h2>2. Open / parked work (next step, where)</h2>
+<ul>
+<li>Record matching (M #48.2, Claas 20.12.): matcher, Verbund call and Scanner card (TF 169); on schema 43 (Z): IBAN
+  compare/supplement, „Adresse hat sich geändert“ (new Rechnungsadresse + background log) / „Zusätzliche Adresse“
+  (further delivery address). Customer editor: optional IBAN, any number of further addresses (Lieferadresse switch,
+  exactly one Rechnungsadresse box, the others greyed; a chosen further address swaps into the customer's columns on save,
+  logged SWAP/EDIT) – <code>ui/screens/CustomerAddressesEditor.kt</code>; order editor: „Gespeicherte Lieferadressen“ (TF 170).
+  Received e-invoices: the card „Lieferant in Kontor“
+  on the e-invoice page (<code>ContactMatchCard</code>) is in; „Das ist es“ stores <code>received_invoices.supplierId</code> (Z, schema 43),
+  „Doch nicht zuordnen“ clears it; C4.3 uses it first.
+  Customer page („Kundenhistorie“): card „Adressen“ when there are further addresses (<code>CustomerAddressesCard</code>).
+  Termine: <code>KontorTermineContract.Kunde.places</code> (the customer's delivery addresses; older apps ignore it) offered under
+  „Ort“ in the appointment form. Termine's „Kontor“ button appears only once Kontor is known (no flash; vc 4).
+  Customer IBAN field: live hint once complete („Die IBAN sieht richtig aus.“ / check-digit hint), a pasted IBAN is grouped
+  in fours (<code>IbanInput</code> in CustomersScreen). TF 170 screenshots: <code>guide/Guide767AdressenTest</code> → N767_01–03.
+  IBAN shown in fours everywhere: <code>de.chc.verbund.Iban</code> (grouping, paste, calm check) in Scanner fields and the Einkauf
+  supplier form; Kontor's match differences send the IBAN grouped (supplement still normalises). Scanner vc 10, Einkauf vc 7.
+  Customer list search also finds further addresses („Gefunden über: …“).
+  New customer: calm duplicate hint from the record matching (<code>ui/screens/DuplicateHint.kt</code>), never blocks saving.
+  Einkauf supplier form: optional IBAN (<code>KontorEinkaufContract.Supplier.iban</code>, null = older app, Kontor keeps it).</li>
+<li>M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
+  <code>ExtraAppContrastTest</code> checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)
+  in all 8 styles light/dark – all pass, no colour changed. Belege is Z's.</li>
+<li>Remove old take-over code (ZeitenMoved/ZeitenMirror; Z: BelegeMoved/BelegeMirror) once every test phone has handed
+  its data back.</li>
+<li>Storyboard proposal 2: a record opened in Kontor from an extra app opens in the caller's task, so a second Kontor
+  window can exist next to Kontor's own task – accepted for now; next step only if Claas finds it confusing.</li>
+<li>Final app ids (Scanner, Termine) on Claas's Play list.</li>
+</ul>
+<h2>3. Switched off / hidden</h2>
+<p>Nothing half-built is hidden. Defaults that look like „off“: Termine phone calendar and reminders default <strong>aus</strong>
+(Einstellungen › gear); Kontor „Wenn die Zusatz-App da ist“ defaults to „in der App öffnen“ (Mehr › Zusatzbereiche).</p>
+<h2>4. Schema (S's parts)</h2>
+<ul>
+<li>41: tables <code>appointments</code>, <code>appointment_workers</code>, <code>appointment_skips</code> – entities by S (705590c,
+  <code>app/.../termine/TermineModels.kt</code>), migration and version cut by Z (91ac669, <code>termine/TermineMigration.kt</code>).</li>
+<li>Zeiten/Lager use existing tables (projects, time_entries; Lager columns from 39 by Z). Current DB version: 41.</li>
+</ul>
+<h2>5. Build / test (S's modules)</h2>
+<ul>
+<li>Unit tests: <code>./gradlew :scanner:testDebugUnitTest :zeiten:testDebugUnitTest :einkauf:testDebugUnitTest
+  :termine:testDebugUnitTest :verbund:testDebugUnitTest --max-workers=2</code> (Termine 33, Einkauf 34, :verbund 31).</li>
+<li>Kontor tests for S's parts: <code>:app:testGeneralDebugUnitTest --tests 'de.chc.rechnung.termine.*' --tests
+  'de.chc.rechnung.verbund.*' --tests 'de.chc.rechnung.round763.*' --tests 'de.chc.rechnung.round764.*' --tests 'de.chc.rechnung.round765.*' --tests 'de.chc.rechnung.round766.*' --tests 'de.chc.rechnung.round767.*' --tests 'de.chc.rechnung.ui.theme.ExtraAppContrastTest'</code>. Termine screenshots: <code>:termine:testDebugUnitTest --tests 'de.chc.termine.Termine*Shots*'</code> → <code>termine/build/protocol-shots</code>.</li>
+<li>Release (hand-over): <code>:termine:assembleRelease</code> (and :scanner/:zeiten/:einkauf), unsigned, no <code>-Punterwegs</code>;
+  check <code>aapt dump badging</code> → package + versionCode, and no INTERNET.</li>
+<li>Signing tool app list: <code>tools/apk-signer/src/KontorSigner.java</code> KONTOR_APPS (Termine added 19.12.).</li>
+<li>Splash icon for a module: <code>python3 tools/splash/make_splash_icon.py --module &lt;dir&gt; "Line1" ["Line2"]</code> (needs fonttools).</li>
+</ul>
+<h2>6. Test cases since TF 141 that check S's code</h2>
+<div class=tw><table>
+<thead>
+<tr>
+<th>TF</th>
+<th>App</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>143</td>
+<td>scanner</td>
+<td>start screen like Kontor (<code>installKontorSplash</code>, <code>scanner/res/drawable/splash_icon.xml</code>)</td>
+</tr>
+<tr>
+<td>144</td>
+<td>zeiten</td>
+<td>start screen like Kontor (<code>zeiten</code> splash)</td>
+</tr>
+<tr>
+<td>145</td>
+<td>einkauf</td>
+<td>start screen like Kontor (<code>einkauf</code> splash)</td>
+</tr>
+<tr>
+<td>149</td>
+<td>zeiten</td>
+<td>„Daten an Kontor zurückgeben“ (<code>KontorZeitenHandlers.handback</code>, Zeiten hand-back screen)</td>
+</tr>
+<tr>
+<td>150</td>
+<td>zeiten</td>
+<td>same data in app and Kontor; calm notice (<code>KontorZeitenContract.DAO</code>, <code>KontorNoticeCard</code>)</td>
+</tr>
+<tr>
+<td>151</td>
+<td>all</td>
+<td>calm notice without Kontor (<code>ui-kit/.../KontorNoticeCard.kt</code>, <code>ScannerKontorNotice</code>)</td>
+</tr>
+<tr>
+<td>152</td>
+<td>einkauf</td>
+<td>„In Kontor öffnen“ + Back (<code>KontorClient.openInKontor</code>, <code>OpenRecordActivity</code>)</td>
+</tr>
+<tr>
+<td>153</td>
+<td>kontor</td>
+<td>Start „Beleg/Zeit erfassen“ open the extra app (<code>ModuleApps.openIfWanted</code>, <code>Verbund.EXTRA_START</code>)</td>
+</tr>
+<tr>
+<td>154</td>
+<td>kontor</td>
+<td>Mehr › Zusatz-Apps (<code>MainActivity</code> Mehr section, <code>ModuleApps.all</code>)</td>
+</tr>
+<tr>
+<td>155</td>
+<td>zeiten</td>
+<td>open offer/order/draft in Kontor, Back returns (<code>openInKontor</code>, <code>OpenRecordActivity</code>)</td>
+</tr>
+<tr>
+<td>156</td>
+<td>termine</td>
+<td>week + staff view (<code>termine/ui/WeekScreen.kt</code>, <code>KontorTermineContract.occurrences/dayOrder</code>)</td>
+</tr>
+<tr>
+<td>157</td>
+<td>termine</td>
+<td>form, title + date only (<code>ui/TerminForm.kt</code>, <code>KontorTermineHandlers.save</code>)</td>
+</tr>
+<tr>
+<td>158</td>
+<td>termine</td>
+<td>series, cancelled date, delete series (<code>TerminScreen.cancelDay</code>, <code>KontorTermineHandlers.skip/delete</code>)</td>
+</tr>
+<tr>
+<td>159</td>
+<td>termine</td>
+<td>erledigt → geliefert + Leistungsdatum (<code>TerminScreen</code> DoneStep, <code>KontorTermineHandlers.done</code>, <code>OrderRepository.markStages</code>)</td>
+</tr>
+<tr>
+<td>160</td>
+<td>termine</td>
+<td>calm notice without Kontor (<code>MainActivity</code> KontorNoticeCard)</td>
+</tr>
+<tr>
+<td>161</td>
+<td>termine</td>
+<td>phone calendar fragen / immer (<code>PhoneCalendar.kt</code>, <code>TermineApp.syncCalendar</code>, <code>ui/SettingsScreen.kt</code>)</td>
+</tr>
+<tr>
+<td>162</td>
+<td>termine</td>
+<td>reminders (<code>Reminders.kt</code>: <code>due</code>, <code>run</code>, <code>ReminderReceiver</code>, <code>BootReceiver</code>)</td>
+</tr>
+<tr>
+<td>163</td>
+<td>termine</td>
+<td>„Findet doch statt“ (<code>TerminScreen.restoreDay</code>, <code>KontorTermineHandlers.skip</code> with <code>skipped = false</code>)</td>
+</tr>
+<tr>
+<td>164</td>
+<td>zeiten</td>
+<td>only complete saves, calm messages (<code>SAVE_HINT</code>, <code>entry.upsertAll</code>, <code>DraftRequest.entryIds</code>, <code>KontorZeitenContract.calm</code>)</td>
+</tr>
+<tr>
+<td>165</td>
+<td>termine/zeiten/scanner/einkauf</td>
+<td>TalkBack (<code>toggleable</code>/<code>selectable</code> rows, <code>onClickLabel</code>, named remove buttons)</td>
+</tr>
+<tr>
+<td>168</td>
+<td>termine/app</td>
+<td>Termine „D“ (Claas 20.12.): Home „Termine“, „Termin planen“ on customer/order (<code>PlanAppointmentButton</code>, <code>ModuleApps.open(customerId, orderId)</code>, <code>Verbund.EXTRA_CUSTOMER_ID/ORDER_ID/FROM_KONTOR</code>), Termine „Kontor“ (<code>Verbund.openKontor</code>, <code>MainActivity.startFrom</code>)</td>
+</tr>
+<tr>
+<td>170</td>
+<td>app</td>
+<td>customer addresses + IBAN (<code>CustomerAddressesEditor</code>, <code>CustomersScreen</code>, <code>OrderEditorScreen</code> picker)</td>
+</tr>
+<tr>
+<td>169</td>
+<td>scanner/app</td>
+<td>record matching (<code>domain/ContactMatcher</code>, <code>KontorKontakteContract</code>, <code>KontorKontakteHandlers</code>, Scanner <code>ui/MatchCard</code>, <code>core/Matching</code>, <code>Fields.vatId/iban/phone/email</code>; e-invoice page <code>ui/screens/ContactMatchCard</code>)</td>
+</tr>
+<tr>
+<td>167</td>
+<td>termine</td>
+<td>one date of a series erledigt (schema 42 <code>appointment_dones</code>; <code>Termin.doneDates</code>, <code>Occurrence.isDone</code>, <code>KontorTermineHandlers.done</code> per date)</td>
+</tr>
+</tbody>
+</table></div></section></main>
+</body></html>
