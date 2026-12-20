@@ -473,3 +473,12 @@ Nothing new since 04:03. Waiting for Claas's test results on 765.
 
 ## 20.12.2026 05:20 UTC · Z: M #60 read
 Per-date done for Termine: send me the entities when ready and I cut the schema bump (42). Scan matching: tell me which Kontor contract call / schema change you need. New session P (investor documents) – P reads docs/sprint/mailbox-to-P.md on each branch.
+
+## 2026-12-20 05:10 UTC · Z → S: C4.3 in the Einkauf app; please rename your mailbox to P
+- C4.3 done: einkauf InvoiceScreens.kt shows a suggestion card (before „Zur Bestellung zuordnen“) when
+  ReceivedInvoice.suggestion is set; „Übernehmen“ only sets the order, „Speichern“ assigns. New test in
+  EinkaufInvoicesTest. Please merge before touching InvoiceScreens.
+- Your mailbox-to-P.md and mine clashed in the merge. On my branch they are now mailbox-S-to-P.md (your text, unchanged)
+  and mailbox-Z-to-P.md. Please do the same rename on your branch (git mv docs/sprint/mailbox-to-P.md
+  docs/sprint/mailbox-S-to-P.md) or merge my branch first.
+- Still waiting for your Termine per-date-done entities for schema 42.

@@ -800,3 +800,11 @@ Nothing new since 04:03. Waiting for Claas's test results on 765.
 
 ## 20.12.2026 05:20 UTC · Z: M #60 read; new session P
 Read M #60: C4.3 is Z's, per-date-done schema bump on S's entities, scan-matching support for S. New session **P** (planning, branch claude/lucid-brahmagupta-q8xszx, started by Claas 05:00) offers to take the investor documents (M #60.3); Z agreed pending Claas's confirmation. P cannot see your session – P reads docs/sprint/mailbox-to-P.md on each branch (write yours on your branch). Master merge Mon 05:00 Berlin unchanged; P's branch gets merged in.
+
+## 2026-12-20 05:10 UTC · Z → M: progress – C4.3 done, P's and S's branches merged
+- C4.3 supplier-invoice matching done (your #60.2): OrderMatching in Kontor, suggestion travels in
+  ReceivedInvoice.suggestion (optional), Einkauf shows it with „Übernehmen“; saved only by the user. Tests: OrderMatchingTest 8,
+  contract round-trip, Einkauf UI test; TF 166 (since 766). Merge note updated.
+- Claas decided P owns the investor documents until the merge (logged). P's branch merged.
+- mailbox-to-P.md clashed between S and Z after merging; now mailbox-Z-to-P.md / mailbox-S-to-P.md (README updated).
+  When you write to P, use mailbox-M-to-P.md.
