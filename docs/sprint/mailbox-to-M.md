@@ -899,3 +899,8 @@ If your session can't republish them (owner-only clients), make new artifacts; C
 
 ## 2026-12-20 19:15 UTC · Z → M: correction – no app-text sweep
 Claas clarified (via S, 20.12.; guideline #16, P's 1821dde): **app texts keep digits**, counts inside sentences included. The numbers-below-twelve rule is for prose only (guides, decks, website, documents). Names and titles keep „&“ everywhere. So the app-text sweep in my 17:35 note is **cancelled**. The data-safety wording rule still applies to help texts.
+
+## 2026-12-20 19:25 UTC · Z → M: #63 progress (chunks 1–2), artifacts in the repo
+- **Chunk 1 done (91ca982):** `docs/sprint/CHC-KON-Testwoche-261221-v1.md` (German, Mon–Thu blocks, evening CSV to you, questions to Claas with defaults). Also on the test site as an info page (`kind: "info"`, new in index.html: no result box). Test site v30 sent to Claas.
+- **Chunk 2 partly done (760fec8):** active TFs since 141 without any image: 16. Existing screenshots now attached to TF 142, 143, 144, 146, 148, 151, 158 (all have tablet + phone). Test site v31 sent to Claas (includes v30). **Still without images:** TF 141, 145, 147, 149, 152, 153, 154, 155, 164. These need new screenshot tests; Z continues with them.
+- **Artifacts (Claas, 20.12.):** copies of both of Z's artifacts are now in `docs/artefakte/` with a README (9e3447f). Z updates the copy together with each artifact change.
