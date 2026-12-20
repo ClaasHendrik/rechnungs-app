@@ -92,6 +92,30 @@ abstract class TermineShotsBase(private val device: String) {
         shot("TE_08_einstellungen")
     }
 
+    /** TF 167: one date of a series marked done. */
+    @Test fun seriesDateDone() {
+        start()
+        click("TEST Kaminholz stapeln")
+        click("Erledigt")
+        runCatching { rule.onAllNodesWithText("an diesem Tag erledigt", substring = true, useUnmergedTree = true).onFirst().performScrollTo() }
+        shot("TE_10_reihe_tag_erledigt")
+    }
+
+    /** TF 168 (Termine side): the „Kontor“ button; [prefilledFromKontor]: the form opened from Kontor's „Termin planen“ with customer + order. */
+    @Test fun fromKontor() {
+        start()
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Kontor öffnen")).fetchSemanticsNodes().isNotEmpty() }
+        shot("TE_11_knopf_kontor")
+    }
+
+    @Test fun prefilledFromKontor() {
+        rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today, opened = "edit:0:${today.plusDays(1).toEpochDay()}:1:7") } }
+        rule.waitUntil(5000) { rule.onAllNodesWithText("TEST Kunde Holzbau", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        Thread.sleep(200); rule.waitForIdle()
+        runCatching { rule.onAllNodesWithText("Auftrag AU-2026-012 vom 03.12.2026", useUnmergedTree = true).onFirst().performScrollTo() }
+        shot("TE_12_aus_kontor_vorausgefuellt")
+    }
+
     /** Separate test: without Kontor only the calm notice. */
     @Test fun withoutKontor() {
         app.kontor = { KontorState.MISSING }
