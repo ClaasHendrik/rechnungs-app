@@ -88,6 +88,8 @@ fun CustomerHistoryScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item { CustomerHistorySummaryCard(s) }
+            // Termine „D“ (Claas 20.12.2026): with the Termine app installed, plan an appointment for this customer there.
+            item { PlanAppointmentButton(customerId = customerId) }
             if (de.chc.rechnung.Modules.zeiten) item { de.chc.rechnung.zeiten.ui.CustomerProjectsCard(customerId, onOpenProject) }
             if (s.entries.isEmpty()) {
                 item { Text("Für diesen Kunden gibt es noch keine Rechnungen.", Modifier.padding(8.dp)) }
@@ -99,6 +101,20 @@ fun CustomerHistoryScreen(
             }
         }
     }
+}
+
+/**
+ * „Termin planen“: opens the Termine app's new-appointment form with the customer (and order) chosen. Shown only when
+ * Termine is installed – without it Kontor shows nothing about appointments (Claas 20.12.2026, option „D“).
+ */
+@Composable
+fun PlanAppointmentButton(customerId: Long?, orderId: Long? = null) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val installed = remember { de.chc.rechnung.verbund.ModuleApps.installed(context, de.chc.rechnung.verbund.ModuleApps.TERMINE) != null }
+    if (installed) de.chc.rechnung.ui.components.OutlinedButton(
+        onClick = { de.chc.rechnung.verbund.ModuleApps.open(context, de.chc.rechnung.verbund.ModuleApps.TERMINE, customerId = customerId, orderId = orderId) },
+        modifier = Modifier.fillMaxWidth()
+    ) { Text("Termin planen (in Termine)") }
 }
 
 @Composable

@@ -344,6 +344,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     )
                     TextButton(onClick = { invoiceId?.let(onOpenInvoice) }) { Text("Rechnung öffnen") }
                 }
+                // Termine „D“ (Claas 20.12.2026): the appointment for this order is planned in the Termine app.
+                if (cancelledAt == null) PlanAppointmentButton(customerId = customerId, orderId = savedId)
                 // 738: hours for this order are recorded in "Zeiten & Projekte" – the project takes customer and address from here.
                 if (de.chc.rechnung.Modules.zeiten && cancelledAt == null) {
                     var projectId by remember(savedId) { mutableStateOf<Long?>(null) }

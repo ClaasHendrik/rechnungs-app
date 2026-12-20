@@ -1513,6 +1513,15 @@
    "since": "766",
    "title": "Termine: einen Tag einer Reihe als erledigt markieren",
    "html": "<p>Braucht die App „Termine“ und Kontor. In Termine eine wöchentliche Reihe „TEST Kaminholz stapeln“ anlegen (z. B. montags).</p><p><b>1.</b> In der Woche den Termin an einem Montag öffnen und „Erledigt“ tippen.</p><p><em>Erwartet:</em> Oben steht „an diesem Tag erledigt“. In der Woche trägt nur dieser Montag die Marke „erledigt“, der nächste Montag nicht. Die Reihe selbst bleibt bestehen.</p><p><b>2.</b> Den nächsten Montag öffnen.</p><p><em>Erwartet:</em> Dort gibt es wieder „Erledigt“; eine Erinnerung für diesen Tag kommt wie gewohnt.</p><p><b>3.</b> Den ersten Montag wieder öffnen und „Wieder auf „geplant““ tippen.</p><p><em>Erwartet:</em> Die Marke „erledigt“ ist weg.</p><p><b>4.</b> Gehört die Reihe zu einem Auftrag: „Erledigt“ an einem Tag tippen.</p><p><em>Erwartet:</em> Die App fragt wie bei einem einzelnen Termin, ob der Auftrag als geliefert gilt und ob das Datum für die Rechnung übernommen wird.</p>"
+  },
+  {
+   "id": "tf168",
+   "nr": "TF 168",
+   "section": "Zusatz-Apps: Belege, Zeiten, Scanner, Einkauf & Lager",
+   "app": "termine",
+   "since": "766",
+   "title": "Kontor und Termine: direkt hin und zurück",
+   "html": "<p>Braucht Kontor und die App „Termine“. Einen TEST-Kunden mit einem offenen TEST-Auftrag anlegen.</p><p><b>1.</b> Kontor → Startseite: unter den Schnellaktionen „Termine“ tippen.</p><p><em>Erwartet:</em> Die App Termine öffnet sich. Oben rechts steht „Kontor“. Antippen führt zurück nach Kontor, ohne Umweg über den Startbildschirm des Telefons.</p><p><b>2.</b> Kontor → Kunden → den TEST-Kunden öffnen → „Termin planen (in Termine)“.</p><p><em>Erwartet:</em> In Termine öffnet sich „Neuer Termin“, der Kunde ist schon ausgewählt, das Datum ist heute. Titel eingeben und speichern; „Zurück“ führt nach Kontor.</p><p><b>3.</b> Kontor → Aufträge → den TEST-Auftrag öffnen → „Termin planen (in Termine)“.</p><p><em>Erwartet:</em> Kunde und Auftrag sind schon ausgewählt.</p><p><b>4.</b> Termine über das App-Symbol starten und oben „Kontor“ tippen.</p><p><em>Erwartet:</em> Kontor öffnet sich.</p><p><b>5.</b> Gegenprobe: Termine deinstallieren.</p><p><em>Erwartet:</em> In Kontor gibt es weder „Termine“ auf der Startseite noch „Termin planen“ – nichts deutet auf Termine hin.</p>"
   }
  ]
 }

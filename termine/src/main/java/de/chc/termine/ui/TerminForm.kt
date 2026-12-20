@@ -38,7 +38,9 @@ import de.chc.verbund.KontorTermineContract as C
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Long) -> Unit) {
+fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Long) -> Unit,
+                     /** From Kontor's „Termin planen“ (new appointment only): customer and/or order already chosen. */
+                     presetCustomerId: Long? = null, presetOrderId: Long? = null) {
     val app = termineApp()
     val scope = rememberCoroutineScope()
     var base by remember { mutableStateOf<C.Termin?>(null) }
@@ -83,6 +85,9 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
             addressMode = t.addressMode; street = t.street; houseNumber = t.houseNumber; postalCode = t.postalCode; city = t.city
             workers = t.workers; repeat = t.repeatRule; hasUntil = t.repeatUntil != null; until = t.until ?: until; notes = t.notes
             reminderMinutes = t.reminderMinutes
+        } else {
+            customerId = presetCustomerId
+            presetOrderId?.let { link = "O:$it" }
         }
     }
     LaunchedEffect(customerId) { links = customerId?.let { app.source.links(it) } ?: C.Links() }

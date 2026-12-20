@@ -153,6 +153,31 @@ class TermineAppTest {
         rule.onNodeWithText("TEST Kaminholz stapeln").assertDoesNotExist()
     }
 
+    @Test fun kontorsPlanButtonOpensTheFormWithCustomerAndOrder() {
+        // What MainActivity.startFrom makes of Kontor's „Termin planen“ on order 7 of customer 1.
+        rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today, opened = "edit:0:${today.toEpochDay()}:1:7") } }
+        rule.waitForIdle()
+        rule.onNodeWithText("Neuer Termin").assertExists()
+        field("Titel").performTextInput("TEST Holz bringen")
+        click("Speichern")
+        val t = fake.termine.last()
+        assertEquals(1L, t.customerId); assertEquals(7L, t.orderId); assertEquals("2026-12-21", t.date)
+    }
+
+    @Test fun kontorButtonInTheTopBar() {
+        var toKontor = 0
+        rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today, onKontor = { toKontor++ }) } }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Kontor öffnen").performClick(); rule.waitForIdle()
+        assertEquals(1, toKontor)
+    }
+
+    @Test fun noKontorButtonWhileKontorIsMissing() {
+        app.kontor = { KontorState.MISSING }
+        start()
+        rule.onNodeWithContentDescription("Kontor öffnen").assertDoesNotExist()
+    }
+
     @Test fun oneDateOfASeriesCanBeMarkedDone() {
         start()
         rule.onNodeWithText("TEST Kaminholz stapeln").performClick(); rule.waitForIdle()

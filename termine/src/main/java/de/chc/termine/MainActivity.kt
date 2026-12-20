@@ -48,6 +48,9 @@ import de.chc.termine.ui.VIEW_STAFF
 import de.chc.termine.ui.VIEW_WEEK
 import de.chc.termine.ui.WeekScreen
 import de.chc.verbund.Verbund
+import android.content.Intent
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
@@ -59,7 +62,27 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // From a reminder: straight to that appointment.
         val opened = intent?.getLongExtra(Reminders.EXTRA_ID, 0L)?.takeIf { it > 0 }?.let { "termin:$it:${intent.getLongExtra(Reminders.EXTRA_DAY, 0L)}" }
-        setContent { RechnungTheme { TermineRoot(onExit = { finish() }, opened = opened) } }
+            ?: startFrom(intent, LocalDate.now())
+        val fromKontor = intent?.getBooleanExtra(Verbund.EXTRA_FROM_KONTOR, false) == true
+        setContent {
+            RechnungTheme {
+                // „Kontor“ (Claas 20.12.2026, option „D“): started from Kontor we run in its task, so going back is enough.
+                TermineRoot(onExit = { finish() }, opened = opened,
+                    onKontor = { if (fromKontor) finish() else Verbund.openKontor(this) })
+            }
+        }
+    }
+
+    /** Kontor's „Termin planen“ (customer/order chosen) or „Neuer Termin“: straight into the form, for today. */
+    private fun startFrom(intent: Intent?, today: LocalDate): String? {
+        if (intent == null) return null
+        val c = intent.getLongExtra(Verbund.EXTRA_CUSTOMER_ID, 0L)
+        val o = intent.getLongExtra(Verbund.EXTRA_ORDER_ID, 0L)
+        return when {
+            c > 0 || o > 0 -> "edit:0:${today.toEpochDay()}:$c:$o"
+            intent.getStringExtra(Verbund.EXTRA_START) == Verbund.START_NEW -> "edit:0:${today.toEpochDay()}"
+            else -> null
+        }
     }
 
     override fun onResume() {
@@ -72,7 +95,7 @@ class MainActivity : ComponentActivity() {
 
 /** Pages on a small back stack: "home", "termin:<id>:<epochDay>", "edit:<id>:<epochDay>" (id 0 = new), "licenses". */
 @Composable
-fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: String? = null) {
+fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: String? = null, onKontor: () -> Unit = {}) {
     val context = LocalContext.current
     val app = context.applicationContext as TermineApp
     var stack by rememberSaveable { mutableStateOf(listOfNotNull("home", opened)) }
@@ -90,6 +113,9 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
 
     val home: @Composable () -> Unit = {
         Scaffold(topBar = { TopAppBar(title = { Text("Termine") }, actions = {
+            // A clear way back to Kontor, as text (Claas 20.12.2026) – not shown while Kontor is missing (the card says so).
+            if (kontor != KontorState.MISSING) TextButton(onClick = onKontor,
+                modifier = Modifier.semantics { contentDescription = "Kontor öffnen" }) { Text("Kontor") }
             IconButton(onClick = { open("settings") }) { Icon(Icons.Filled.Settings, "Einstellungen") }
         }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
@@ -118,7 +144,9 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
             "termin" -> TerminScreen(id = p[1].toLong(), day = LocalDate.ofEpochDay(p[2].toLong()), reload = reload, onBack = pop,
                 onEdit = { stack = stack + "edit:${p[1]}:${p[2]}" }, onChanged = { reload++ },
                 onDeleted = { reload++; pop() }, askCalendar = p.getOrNull(3) == "neu")
-            "edit" -> TerminEditScreen(id = p[1].toLong(), day = LocalDate.ofEpochDay(p[2].toLong()), onBack = pop, onSaved = { id ->
+            "edit" -> TerminEditScreen(id = p[1].toLong(), day = LocalDate.ofEpochDay(p[2].toLong()), onBack = pop,
+                presetCustomerId = p.getOrNull(3)?.toLongOrNull()?.takeIf { it > 0 }, presetOrderId = p.getOrNull(4)?.toLongOrNull()?.takeIf { it > 0 },
+                onSaved = { id ->
                 reload++
                 // A new appointment opens on its own page; a changed one goes back to it.
                 stack = stack.dropLast(1).let { st -> if (p[1] == "0") st + "termin:$id:${p[2]}:neu" else st }
