@@ -65,6 +65,8 @@ class KontorVerbundProvider : ContentProvider() {
             in KontorLagerHandlers.METHODS -> KontorLagerHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
             // Termine app (S, KontorTermineContract, schema 41).
             in KontorTermineHandlers.METHODS -> KontorTermineHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
+            // Record matching for the Scanner (S, KontorKontakteContract, M #48.2).
+            in KontorKontakteHandlers.METHODS -> KontorKontakteHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
             else -> null
         }
     }

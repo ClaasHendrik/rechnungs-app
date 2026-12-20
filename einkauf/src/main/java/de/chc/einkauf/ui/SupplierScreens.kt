@@ -152,6 +152,7 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
         Field("E-Mail", f.email) { f = f.copy(email = it) }
         Field("Telefon", f.phone) { f = f.copy(phone = it) }
         Field("USt-IdNr.", f.vatId) { f = f.copy(vatId = it) }
+        Field("IBAN (freiwillig)", f.iban, supporting = "Hilft, den Lieferanten auf Belegen und E-Rechnungen wiederzuerkennen.") { f = f.copy(iban = it) }
         Section("Für Bestellungen")
         Field("Ansprechpartner", f.contactPerson) { f = f.copy(contactPerson = it) }
         Field("Ihre Kundennummer dort", f.ourCustomerNumber) { f = f.copy(ourCustomerNumber = it) }
@@ -174,10 +175,11 @@ data class SupplierForm(
     val ourCustomerNumber: String = "", val orderEmail: String = "", val orderPhone: String = "",
     val minOrderNet: String = "", val deliveryDays: String = "", val paymentTermsDays: String = "", val notes: String = "",
     val contactPerson: String = "", val deliveryTerms: String = "",
+    val iban: String = "",
 ) {
     fun toSupplier(base: C.Supplier) = base.copy(
         name = name.trim(), street = street.trim(), houseNumber = houseNumber.trim(), postalCode = postalCode.trim(), city = city.trim(),
-        email = email.trim(), phone = phone.trim(), vatId = vatId.trim(),
+        email = email.trim(), phone = phone.trim(), vatId = vatId.trim(), iban = iban.trim(),
         details = C.SupplierDetails(
             ourCustomerNumber.trim(), orderEmail.trim(), orderPhone.trim(), Money.wire(Money.parse(minOrderNet)),
             deliveryDays.trim().toIntOrNull(), paymentTermsDays.trim().toIntOrNull(), notes.trim(),
@@ -190,6 +192,7 @@ data class SupplierForm(
             s.details?.ourCustomerNumber.orEmpty(), s.details?.orderEmail.orEmpty(), s.details?.orderPhone.orEmpty(),
             Money.field(s.details?.minOrderNet), s.details?.deliveryDays?.toString().orEmpty(), s.details?.paymentTermsDays?.toString().orEmpty(),
             s.details?.notes.orEmpty(), s.details?.contactPerson.orEmpty(), s.details?.deliveryTerms.orEmpty(),
+            iban = s.iban.orEmpty().chunked(4).joinToString(" "),
         )
     }
 }

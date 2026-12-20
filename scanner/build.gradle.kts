@@ -21,10 +21,10 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "de.chc.scanner" // working id – final id goes on Claas's list before the first Play upload
+        applicationId = "de.chc.scanner" // final (Claas 20.12.)
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
+        versionCode = 9
         manifestPlaceholders["verbundPermission"] = verbundPermission
         versionName = "0.1.0"
         // Phones only (Tesseract native libs); x86 emulators are not a target.

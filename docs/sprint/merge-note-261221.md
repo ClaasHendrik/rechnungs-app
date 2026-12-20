@@ -23,12 +23,12 @@ other.
 
 | App | Package | Version (code) | Last handed over |
 |---|---|---|---|
-| Kontor | de.chc.rechnung | 0.9.49 (765) | 765 set, 20.12. 00:30 (protocol v27) |
+| Kontor | de.chc.rechnung | 0.9.50 (766) | 766 set, 20.12. 08:05 (protocol v28) |
 | Belege & Ausgaben | de.chc.belege | 0.1.7 (11) | 765 set |
-| Scanner | de.chc.scanner (working id) | 0.1.0 (8) | 765 set |
+| Scanner | de.chc.scanner | 0.1.0 (8) | 765 set |
 | Zeiten & Projekte | de.chc.zeiten | 0.1.0 (5) | 765 set |
-| Einkauf & Lager | de.chc.einkauf | 0.1.0 (4) | 765 set |
-| Termine | de.chc.termine (working id) | 0.1.0 (2) | 765 set |
+| Einkauf & Lager | de.chc.einkauf | 0.1.0 (5) | 766 set |
+| Termine | de.chc.termine | 0.1.0 (3) | 766 set |
 
 **Shared rule (Claas 19.12.): all app data lives in Kontor's database.**
 - The extra apps read and write through Kontor's Verbund provider. Kontor declares the signature permission
@@ -82,7 +82,7 @@ other.
 | Remove old take-over/mirror code | `belege/` + `app/.../verbund/BelegeMoved*`, `BelegeMirror*`, `ZeitenMoved*`, `ZeitenMirror*` | Only after Claas confirms every test phone has handed back. Then delete, and drop the take-over branch in each provider. |
 | Play Billing | `domain/Entitlement.kt` (`source` = debug prefs) | Needs the INTERNET/manifest decision D-8 first. Then plug a billing source into `Entitlement.source`. |
 | C4.3 supplier-invoice matching | app/.../einkauf/OrderMatching.kt, KontorEinkaufHandlers.received(), einkauf InvoiceScreens | Done 20.12.: suggestion travels in ReceivedInvoice.suggestion (optional, old JSON reads null); user taps „Übernehmen“ + „Speichern“. Tests: OrderMatchingTest (8), contract round-trip, EinkaufInvoicesTest.orderSuggestionIsOnlyTakenOverOnSave. TF 166. |
-| Final app ids Scanner/Termine | `scanner/` and `termine/build.gradle.kts` | Claas decides before the first Play upload. Change `applicationId`, `Verbund.*_PACKAGES`, the verbund `<queries>` and the signer list. |
+| Final app ids | all apps | **Decided 20.12. (Claas): keep `de.chc.<name>`** (belege, scanner, zeiten, einkauf, termine; Kontor stays `de.chc.rechnung`). Nothing to change. |
 | Brennholz conversion rule | Brennholz package glossary | Waits for Steven (after Christmas). |
 | Zeiten v1.1 | `zeiten/` | Waits for Claas's scope. |
 | S's parked items (Termine remainder, navigation, F4 …) | see S's parts §2 | each with its next step and file |
@@ -96,7 +96,7 @@ other.
 - **Free-tier limits:** active in code, but only reachable by setting the debug switch to „Kostenlos“.
 - S's areas: nothing hidden, only defaults (S's parts §3).
 
-## 4. Database schema history since 38 (current: **42**)
+## 4. Database schema history since 38 (current: **43**)
 | Version | What | Who | Migration |
 |---|---|---|---|
 | 38 | Einkauf A: suppliers, purchase articles | Z | `MIGRATION_37_38` |
@@ -104,8 +104,9 @@ other.
 | 40 | `handback_batches` (idempotent hand-back) | Z | `verbund/Handback.kt` `MIGRATION_39_40` |
 | 41 | Termine: `appointments`, `appointment_workers`, `appointment_skips` (new tables only) | Z for S | `termine/TermineMigration.kt` `MIGRATION_40_41` |
 | 42 | Termine: `appointment_dones` (single dates of a series marked done; new table only) | Z for S | `termine/TermineMigration.kt` `MIGRATION_41_42` |
+| 43 | Customers: optional `iban`, `mainIsDelivery`; new `customer_addresses` (extra/delivery addresses) and `customer_address_log` (background log); `received_invoices.supplierId` (confirmed sender, SET NULL); customer stamps also watch iban/mainIsDelivery | Z for S | `data/CustomerAddresses.kt` `MIGRATION_42_43` |
 
-- Each migration has a test: `Migration40Test` (round763/HandbackTest.kt) `termine/Migration41Test` and `termine/Migration42Test`. Room schemas
+- Each migration has a test: `Migration40Test` (round763/HandbackTest.kt) `termine/Migration41Test`, `termine/Migration42Test` and `data/Migration43Test`. Room schemas
   are in `app/schemas/`.
 - Backup copies the whole DB file. The support export anonymises appointments (`SupportExport.anonymize`).
 - PcExport carries `dbVersion` (PcExportTest expects 41).
@@ -120,6 +121,9 @@ other.
     einkauf 34, verbund 31, termine 25 – all green. Since then only d9edc7c (Belege TalkBack, Belege tests green).
   - Run on 765 (35108e5): 585 green after 2 reruns; modules belege 17, scanner 37, zeiten 14, einkauf 34,
     verbund 31, termine 29 – all green; six release builds OK.
+  - Run on 766 (19571b8 + version bump): 598 green on the first run; modules belege 17, scanner 37, zeiten 14,
+    einkauf 35, verbund 31, termine 33. Releases Kontor 0.9.50 (766), Einkauf 5, Termine 3; aapt OK (INTERNET 0,
+    backup 0x0). Belege/Scanner/Zeiten unchanged, no new APKs. TF 166–168 have no screenshots yet.
   - `:app:packageGeneralRelease` sometimes fails without a message; running it again works.
   - Takes about 45 min.
 - Module tests: `./gradlew :belege:testDebugUnitTest :scanner:testDebugUnitTest :zeiten:testDebugUnitTest

@@ -109,4 +109,24 @@ class KontorTermineDoneTest {
         // The delivered order is no longer offered as a link.
         assertEquals(emptyList<C.Link>(), C.links(call(C.LINKS, cid.toString()))!!.orders)
     }
+
+    @Test fun aSeriesIsMarkedDonePerDate() = runBlocking {
+        GuideSeed.base(app)
+        val s = save(C.Termin(title = "TEST Wartung", date = "2026-12-07", repeatRule = "WEEKLY")).value!!
+        val d = C.answer(call(C.DONE, C.doneJson(C.Done(s.id, true, "2026-12-14"))), C::termin).value!!
+        assertEquals("GEPLANT", d.status); assertEquals(null, d.doneAt); assertEquals(listOf("2026-12-14"), d.doneDates)
+        // The week read carries the done dates too.
+        val week = C.week(call(C.LIST, C.rangeJson(C.Range("2026-12-14", "2026-12-20"))))!!
+        assertEquals(listOf("2026-12-14"), week.termine.single { it.id == s.id }.doneDates)
+        val occ = C.occurrences(week.termine, LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 21), week.skips)
+        assertEquals(listOf(false, true, false), occ.map { it.isDone })
+        // Undone again; a second „done“ on the same date is harmless.
+        assertTrue(C.answer(call(C.DONE, C.doneJson(C.Done(s.id, true, "2026-12-21"))), C::termin).ok)
+        assertTrue(C.answer(call(C.DONE, C.doneJson(C.Done(s.id, true, "2026-12-21"))), C::termin).ok)
+        val back = C.answer(call(C.DONE, C.doneJson(C.Done(s.id, false, "2026-12-14"))), C::termin).value!!
+        assertEquals(listOf("2026-12-21"), back.doneDates)
+        // Deleting the series removes its done dates (CASCADE).
+        assertTrue(C.answer(call(C.DELETE, s.id.toString()), C::deleted).ok)
+        assertEquals(emptyList<Any>(), app.database.appointmentDao().dones(listOf(s.id)))
+    }
 }

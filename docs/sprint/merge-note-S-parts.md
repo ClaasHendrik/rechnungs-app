@@ -7,10 +7,10 @@ mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-
 
 | App | Package (working id) | Version | Module |
 |---|---|---|---|
-| Scanner | de.chc.scanner | 0.1.0 / versionCode 8 | `:scanner` |
+| Scanner | de.chc.scanner | 0.1.0 / versionCode 9 | `:scanner` |
 | Zeiten & Projekte | de.chc.zeiten | 0.1.0 / versionCode 5 | `:zeiten` |
-| Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 4 | `:einkauf` |
-| Termine | de.chc.termine | 0.1.0 / versionCode 2 | `:termine` |
+| Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 6 | `:einkauf` |
+| Termine | de.chc.termine | 0.1.0 / versionCode 4 | `:termine` |
 
 Kontor parts by S: the Verbund contract module `:verbund`; Kontor handlers for Zeiten (`verbund/KontorZeitenHandlers.kt`),
 Lager (`KontorLagerHandlers.kt`), Termine (`KontorTermineHandlers.kt`); navigation storyboard proposals 1–5
@@ -43,15 +43,27 @@ fragen / immer (inexact), live reload on Kontor's change signal, Kontor entry in
 Gaps (all deliberate for v1, none hidden):
 - A series cannot be marked erledigt as a whole or per date (only single appointments). A cancelled date can be
   brought back: the series page lists „Ausgefallene Tage“ with „Findet doch statt“ (TF 163).
-- Kontor itself has no Termine screen; the data is in Kontor's DB and backup only.
+- Kontor itself has no Termine screen (Claas 20.12., option „D“): only direct buttons – Home „Termine“ and „Termin planen“ on customer/order pages, shown only with Termine installed; the data is in Kontor's DB and backup.
 - The phone-calendar link (appointment → calendar entry) is stored on the phone (`termine_calendar` prefs), not in
   Kontor; the DB columns `phoneCalendar`/`phoneCalendarEventId` are unused. After reinstalling Termine with „immer“,
   entries already in the calendar are written again once (duplicates possible).
 - Reminders: one inexact alarm; appointments made in Kontor while Termine is closed are picked up within 6 hours.
 
 ## 2. Open / parked work (next step, where)
-- Termine: series erledigt per date → `KontorTermineHandlers.done` needs a per-date done table (schema change) – ask
-  Claas first.
+- Record matching (M #48.2, Claas 20.12.): matcher, Verbund call and Scanner card (TF 169); on schema 43 (Z): IBAN
+  compare/supplement, „Adresse hat sich geändert“ (new Rechnungsadresse + background log) / „Zusätzliche Adresse“
+  (further delivery address). Customer editor: optional IBAN, any number of further addresses (Lieferadresse switch,
+  exactly one Rechnungsadresse box, the others greyed; a chosen further address swaps into the customer's columns on save,
+  logged SWAP/EDIT) – `ui/screens/CustomerAddressesEditor.kt`; order editor: „Gespeicherte Lieferadressen“ (TF 170).
+  Received e-invoices: the card „Lieferant in Kontor“
+  on the e-invoice page (`ContactMatchCard`) is in; „Das ist es“ stores `received_invoices.supplierId` (Z, schema 43),
+  „Doch nicht zuordnen“ clears it; C4.3 uses it first.
+  Customer page („Kundenhistorie“): card „Adressen“ when there are further addresses (`CustomerAddressesCard`).
+  Termine: `KontorTermineContract.Kunde.places` (the customer's delivery addresses; older apps ignore it) offered under
+  „Ort“ in the appointment form. Termine's „Kontor“ button appears only once Kontor is known (no flash; vc 4).
+  Customer IBAN field: live hint once complete („Die IBAN sieht richtig aus.“ / check-digit hint), a pasted IBAN is grouped
+  in fours (`IbanInput` in CustomersScreen). TF 170 screenshots: `guide/Guide767AdressenTest` → N767_01–03.
+  Einkauf supplier form: optional IBAN (`KontorEinkaufContract.Supplier.iban`, null = older app, Kontor keeps it).
 - M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
   `ExtraAppContrastTest` checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)
   in all 8 styles light/dark – all pass, no colour changed. Belege is Z's.
@@ -72,9 +84,9 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 
 ## 5. Build / test (S's modules)
 - Unit tests: `./gradlew :scanner:testDebugUnitTest :zeiten:testDebugUnitTest :einkauf:testDebugUnitTest
-  :termine:testDebugUnitTest :verbund:testDebugUnitTest --max-workers=2` (Termine 25, Einkauf 34, :verbund 31).
+  :termine:testDebugUnitTest :verbund:testDebugUnitTest --max-workers=2` (Termine 33, Einkauf 34, :verbund 31).
 - Kontor tests for S's parts: `:app:testGeneralDebugUnitTest --tests 'de.chc.rechnung.termine.*' --tests
-  'de.chc.rechnung.verbund.*' --tests 'de.chc.rechnung.round763.*' --tests 'de.chc.rechnung.round764.*' --tests 'de.chc.rechnung.round765.*' --tests 'de.chc.rechnung.ui.theme.ExtraAppContrastTest'`. Termine screenshots: `:termine:testDebugUnitTest --tests 'de.chc.termine.Termine*Shots*'` → `termine/build/protocol-shots`.
+  'de.chc.rechnung.verbund.*' --tests 'de.chc.rechnung.round763.*' --tests 'de.chc.rechnung.round764.*' --tests 'de.chc.rechnung.round765.*' --tests 'de.chc.rechnung.round766.*' --tests 'de.chc.rechnung.round767.*' --tests 'de.chc.rechnung.ui.theme.ExtraAppContrastTest'`. Termine screenshots: `:termine:testDebugUnitTest --tests 'de.chc.termine.Termine*Shots*'` → `termine/build/protocol-shots`.
 - Release (hand-over): `:termine:assembleRelease` (and :scanner/:zeiten/:einkauf), unsigned, no `-Punterwegs`;
   check `aapt dump badging` → package + versionCode, and no INTERNET.
 - Signing tool app list: `tools/apk-signer/src/KontorSigner.java` KONTOR_APPS (Termine added 19.12.).
@@ -103,3 +115,7 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 | 163 | termine | „Findet doch statt“ (`TerminScreen.restoreDay`, `KontorTermineHandlers.skip` with `skipped = false`) |
 | 164 | zeiten | only complete saves, calm messages (`SAVE_HINT`, `entry.upsertAll`, `DraftRequest.entryIds`, `KontorZeitenContract.calm`) |
 | 165 | termine/zeiten/scanner/einkauf | TalkBack (`toggleable`/`selectable` rows, `onClickLabel`, named remove buttons) |
+| 168 | termine/app | Termine „D“ (Claas 20.12.): Home „Termine“, „Termin planen“ on customer/order (`PlanAppointmentButton`, `ModuleApps.open(customerId, orderId)`, `Verbund.EXTRA_CUSTOMER_ID/ORDER_ID/FROM_KONTOR`), Termine „Kontor“ (`Verbund.openKontor`, `MainActivity.startFrom`) |
+| 170 | app | customer addresses + IBAN (`CustomerAddressesEditor`, `CustomersScreen`, `OrderEditorScreen` picker) |
+| 169 | scanner/app | record matching (`domain/ContactMatcher`, `KontorKontakteContract`, `KontorKontakteHandlers`, Scanner `ui/MatchCard`, `core/Matching`, `Fields.vatId/iban/phone/email`; e-invoice page `ui/screens/ContactMatchCard`) |
+| 167 | termine | one date of a series erledigt (schema 42 `appointment_dones`; `Termin.doneDates`, `Occurrence.isDone`, `KontorTermineHandlers.done` per date) |

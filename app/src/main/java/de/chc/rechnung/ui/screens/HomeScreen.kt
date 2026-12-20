@@ -129,6 +129,11 @@ fun HomeScreen(
                 if (de.chc.rechnung.Modules.zeiten) {
                     TextButton(onClick = onNewTimeEntry, contentPadding = PaddingValues(vertical = 8.dp)) { Text("Zeit erfassen") }
                 }
+                // Termine „D“ (Claas 20.12.2026): a direct way into the Termine app, only when it is installed.
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val termine = remember(refresh) { de.chc.rechnung.verbund.ModuleApps.installed(ctx, de.chc.rechnung.verbund.ModuleApps.TERMINE) != null }
+                if (termine) TextButton(onClick = { de.chc.rechnung.verbund.ModuleApps.open(ctx, de.chc.rechnung.verbund.ModuleApps.TERMINE) },
+                    contentPadding = PaddingValues(vertical = 8.dp)) { Text("Termine") }
             }
             if (de.chc.rechnung.Modules.zeiten && s != null && s.openBillableMinutes > 0) {
                 TextButton(onClick = onOpenZeitenOpen, contentPadding = PaddingValues(vertical = 0.dp)) {

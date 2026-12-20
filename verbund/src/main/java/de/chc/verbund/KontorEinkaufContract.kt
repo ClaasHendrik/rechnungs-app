@@ -73,13 +73,15 @@ object KontorEinkaufContract {
         /** Ansprechpartner and Lieferbedingungen (free text), handover C1 – added by Z 19.12. */
         val contactPerson: String = "", val deliveryTerms: String = "",
     )
-    /** A contact as the Einkauf screens need it (table customers + supplier_details). No bank data. */
+    /** A contact as the Einkauf screens need it (table customers + supplier_details). Bank data: only the optional IBAN (schema 43). */
     data class Supplier(
         val id: Long, val number: String = "", val name: String,
         val street: String = "", val houseNumber: String = "", val postalCode: String = "", val city: String = "",
         val country: String = "Deutschland", val email: String = "", val phone: String = "", val vatId: String = "",
         val notes: String = "", val role: String = "LIEFERANT", val draft: Boolean = false,
         val details: SupplierDetails? = null,
+        /** Schema 43, optional. null = not sent (an older Einkauf app) → Kontor keeps what it has. */
+        val iban: String? = null,
     )
     /** Where an article can be bought (table product_sources). */
     data class Source(
@@ -168,9 +170,11 @@ object KontorEinkaufContract {
         .put("street", s.street).put("houseNumber", s.houseNumber).put("postalCode", s.postalCode).put("city", s.city)
         .put("country", s.country).put("email", s.email).put("phone", s.phone).put("vatId", s.vatId).put("notes", s.notes)
         .put("role", s.role).put("draft", s.draft).put("details", s.details?.let(::detailsJson).orNull())
+        .apply { s.iban?.let { put("iban", it) } }
     private fun supplierOf(o: JSONObject) = Supplier(o.getLong("id"), o.str("number"), o.str("name"), o.str("street"), o.str("houseNumber"),
         o.str("postalCode"), o.str("city"), o.str("country").ifBlank { "Deutschland" }, o.str("email"), o.str("phone"), o.str("vatId"),
-        o.str("notes"), o.str("role").ifBlank { "LIEFERANT" }, o.optBoolean("draft"), o.optJSONObject("details")?.let(::details))
+        o.str("notes"), o.str("role").ifBlank { "LIEFERANT" }, o.optBoolean("draft"), o.optJSONObject("details")?.let(::details),
+        iban = if (o.has("iban")) o.str("iban") else null)
     fun supplierJson(s: Supplier) = supplierObj(s).toString()
     fun supplier(json: String?) = one(json, ::supplierOf)
     fun suppliersJson(s: List<Supplier>) = array(s, ::supplierObj).toString()

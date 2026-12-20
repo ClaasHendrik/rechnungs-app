@@ -19,10 +19,10 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "de.chc.termine" // working id – final id goes on Claas's list before the first Play upload
+        applicationId = "de.chc.termine" // final (Claas 20.12.)
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
+        versionCode = 4
         versionName = "0.1.0"
         manifestPlaceholders["verbundPermission"] = verbundPermission
     }

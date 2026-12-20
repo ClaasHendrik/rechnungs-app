@@ -169,7 +169,7 @@ internal fun TerminCard(o: C.Occurrence, withDay: Boolean = false, onClick: () -
                 if (t.isSeries) C.repeatLabel(t.repeatRule) else null)
             Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
             if (t.workers.isNotEmpty()) Text(t.workers.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (t.status == "ERLEDIGT") StatusLabel("erledigt", StatusKind.SUCCESS)
+            if (o.isDone) StatusLabel("erledigt", StatusKind.SUCCESS)
         }
     }
 }

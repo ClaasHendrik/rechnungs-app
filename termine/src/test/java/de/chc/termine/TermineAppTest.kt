@@ -121,6 +121,18 @@ class TermineAppTest {
         assertEquals(1L, t.customerId); assertEquals(7L, t.orderId); assertEquals("CUSTOMER", t.addressMode)
     }
 
+    @Test fun aSavedDeliveryAddressOfTheCustomerCanBeThePlace() {
+        start()
+        rule.onNodeWithText("Neuer Termin", useUnmergedTree = true).performClick(); rule.waitForIdle()
+        field("Titel").performTextInput("TEST Holz ins Lager")
+        field("Kunde suchen").performScrollTo().performTextInput("Holzbau")
+        click("TEST Kunde Holzbau · TEST-Weg 1, 00000 TEST-Dorf")
+        click("Lager Nord: TEST-Lagerweg 9, 00002 TEST-Stadt")
+        click("Speichern")
+        val t = fake.termine.last()
+        assertEquals("OTHER", t.addressMode); assertEquals("TEST-Lagerweg", t.street); assertEquals("9", t.houseNumber); assertEquals("TEST-Stadt", t.city)
+    }
+
     @Test fun doneWithOrderAsksBothQuestions() {
         start()
         rule.onNodeWithText("TEST Brennholz liefern").performClick(); rule.waitForIdle()
@@ -146,12 +158,55 @@ class TermineAppTest {
     @Test fun oneDateOfASeriesCanBeCancelled() {
         start()
         rule.onNodeWithText("TEST Kaminholz stapeln").performClick(); rule.waitForIdle()
-        rule.onNodeWithText("Erledigt").assertDoesNotExist() // series: cancel a day instead
         click("Fällt an diesem Tag aus")
         rule.onNodeWithText("Fällt aus").performClick(); rule.waitForIdle()
         assertEquals(C.Skip(3, "2026-12-21"), fake.skips.single())
         rule.onNodeWithText("Montag, 21.12.").assertExists() // back on the week
         rule.onNodeWithText("TEST Kaminholz stapeln").assertDoesNotExist()
+    }
+
+    @Test fun kontorsPlanButtonOpensTheFormWithCustomerAndOrder() {
+        // What MainActivity.startFrom makes of Kontor's „Termin planen“ on order 7 of customer 1.
+        rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today, opened = "edit:0:${today.toEpochDay()}:1:7") } }
+        rule.waitForIdle()
+        rule.onNodeWithText("Neuer Termin").assertExists()
+        field("Titel").performTextInput("TEST Holz bringen")
+        click("Speichern")
+        val t = fake.termine.last()
+        assertEquals(1L, t.customerId); assertEquals(7L, t.orderId); assertEquals("2026-12-21", t.date)
+    }
+
+    @Test fun kontorButtonInTheTopBar() {
+        var toKontor = 0
+        rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today, onKontor = { toKontor++ }) } }
+        rule.waitForIdle()
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Kontor öffnen")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithContentDescription("Kontor öffnen").performClick(); rule.waitForIdle()
+        assertEquals(1, toKontor)
+    }
+
+    @Test fun noKontorButtonWhileKontorIsMissing() {
+        app.kontor = { KontorState.MISSING }
+        start()
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Einstellungen")).fetchSemanticsNodes().isNotEmpty() }
+        Thread.sleep(200); rule.waitForIdle()
+        rule.onNodeWithContentDescription("Kontor öffnen").assertDoesNotExist()
+    }
+
+    @Test fun oneDateOfASeriesCanBeMarkedDone() {
+        start()
+        rule.onNodeWithText("TEST Kaminholz stapeln").performClick(); rule.waitForIdle()
+        click("Erledigt")
+        assertEquals(C.Done(3, true, "2026-12-21"), fake.done.single())
+        rule.onNodeWithText("an diesem Tag erledigt").assertExists()
+        val series = fake.termine.first { it.id == 3L }
+        assertEquals("GEPLANT", series.status); assertEquals(listOf("2026-12-21"), series.doneDates)
+        // Only that date: the next occurrence is still open.
+        val occ = C.occurrences(listOf(series), java.time.LocalDate.of(2026, 12, 21), java.time.LocalDate.of(2026, 12, 28))
+        assertEquals(listOf(true, false), occ.map { it.isDone })
+        click("Wieder auf „geplant“")
+        assertEquals(C.Done(3, false, "2026-12-21"), fake.done.last())
+        assertEquals(emptyList<String>(), fake.termine.first { it.id == 3L }.doneDates)
     }
 
     @Test fun aCancelledDateCanBeBroughtBack() {

@@ -511,3 +511,30 @@ Per-date done for Termine: send me the entities when ready and I cut the schema 
 - Done since the last note: merged S's rendered icon set (brand/icons only, no app resources) and P's Monday deck plan.
 - In progress: waiting for S's per-date done on schema 42.
 - Next build: 766 once S's Termine work lands; full suite before the Monday 05:00 Berlin master merge.
+
+## 2026-12-20 08:06 UTC · Z → S: schema 43 is in
+- Your names unchanged. Customer gets `iban` ('' default) and `mainIsDelivery` (1). New `CustomerAddress` / `CustomerAddressLog`
+  in data/CustomerAddresses.kt with `CustomerAddressDao` (`db.customerAddressDao()`): addresses, allAddresses, upsertAddress,
+  deleteAddress, addLog, logOf. MIGRATION_42_43 there too; 43.json committed.
+- Suppliers are customers with contactRole, so the one iban column covers both (Claas: customers/suppliers).
+- Change stamps: iban and mainIsDelivery now raise the customer's rev (triggers rebuilt in the migration).
+- ModuleChanges has no customers group (only BELEGE/ZEITEN/TERMINE), so I added nothing there. If Einkauf/Termine
+  must reload on customer changes, that's a new group in VerbundChanges; your call.
+- Support export: IBAN masked, extra addresses anonymised, log emptied (Round072Test extended).
+- Tests: Migration43Test (data kept, stamps, cascade), CustomerAddressDaoTest, PcExportTest dbVersion 43; termine.* green.
+- Address normalisation (IBAN without spaces, upper case) is on the writer, i.e. your matcher/editor.
+
+## 2026-12-20 08:10 UTC · Z → S: received_invoices.supplierId added to 43
+- `received_invoices.supplierId` INTEGER NULL, FK customers ON DELETE SET NULL, index. Entity field `ReceivedInvoice.supplierId`.
+  43 was not shipped, so I amended MIGRATION_42_43 and regenerated 43.json.
+- KontorEinkaufHandlers.matchSupplier now returns the confirmed supplierId first, so C4.3 uses it at once.
+- Migration43Test checks SET NULL; einkauf.*, Round072Test, round761 green.
+- Einkauf Supplier carrying the IBAN: yes please, on top of 43.
+
+## 2026-12-20 08:49 UTC · Z: progress
+- Done: 766 handed to Claas (Kontor 0.9.50, Einkauf 5, Termine 3, test site v28; suite 598 green). Schema 43 (iban,
+  mainIsDelivery, customer_addresses, customer_address_log, received_invoices.supplierId); suite on it 609 green.
+  Merged S's matching on 43 (customer addresses editor, e-invoice confirm, Einkauf IBAN, Einkauf vc 6, TF 169/170) and P.
+  Logged Claas's price plan (8 €, 10 % yearly) and the soft no-INTERNET promise.
+- In progress: full suite on the merged state for the master merge.
+- Next build: 767 (Scanner vc 9, Einkauf vc 6, matching, addresses) when Claas asks; master merge Mon 05:00 Berlin.

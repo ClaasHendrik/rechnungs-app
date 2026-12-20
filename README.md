@@ -7,10 +7,34 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
-## Seit Build 765 (kommt mit dem nächsten Build)
-- Einkauf & Lager: Bei einer Lieferantenrechnung schlägt Kontor die passende offene Bestellung vor
+## Neu in 0.9.51 (20.12.2026, Build 767) — Kontakte erkennen, mehrere Adressen, IBAN
+
+- **Scanner und E-Rechnungen:** Kontor erkennt, zu welchem Kunden oder Lieferanten ein gescanntes Dokument oder eine
+  E-Rechnung gehört (Steuernummer/USt-IdNr., IBAN, E-Mail, Telefon, Name mit PLZ, Straße). Ergänzt wird nur nach
+  Rückfrage. Eine bestätigte Zuordnung („Das ist es“) merkt sich Kontor für die nächste Rechnung (TF 169).
+- **Kunden mit mehreren Adressen:** beliebig viele weitere Adressen, jeweils als Lieferadresse markierbar; genau eine ist
+  die Rechnungsadresse. Beim Auftrag lassen sich gespeicherte Lieferadressen auswählen. Optionale IBAN bei Kunden und
+  Lieferanten. Änderungen der Rechnungsadresse werden im Hintergrund festgehalten (nicht sichtbar). „Kontaktdaten löschen
+  (Datenschutz)“ entfernt auch IBAN und weitere Adressen (TF 170).
+- **Kundenseite:** Karte „Adressen“ mit Rechnungsadresse und weiteren Adressen. IBAN-Hilfe beim Eintippen (eingefügte
+  IBAN in Vierergruppen, Hinweis sobald vollständig).
+- **Termine:** Unter „Ort“ werden die Lieferadressen des Kunden angeboten.
+- **Einkauf & Lager:** Lieferanten mit optionaler IBAN.
+- **Datenbank:** Version 43 (neue Spalten und Tabellen; bestehende Daten bleiben unverändert).
+- **App-Kennungen** endgültig festgelegt (bleiben wie bisher; nichts neu installieren).
+- **Versionen:** Scanner 9, Einkauf 6, Termine 4. Belege und Zeiten unverändert (0.1.7 (11), 5).
+
+## Neu in 0.9.50 (20.12.2026, Build 766) — Bestellvorschlag, Termine-Reihen, Kontor ↔ Termine
+
+- **Einkauf & Lager:** Bei einer Lieferantenrechnung schlägt Kontor die passende offene Bestellung vor
   (gleiche Artikelnummern des Lieferanten oder gleiche Positionen). Abweichungen bei Menge und Preis
   stehen ruhig darunter. Zugeordnet wird erst mit „Übernehmen“ und „Speichern“ – nie von selbst (TF 166).
+- **Termine:** Einzelne Tage einer Reihe lassen sich als erledigt markieren; die übrigen Tage bleiben offen (TF 167).
+- **Kontor ↔ Termine:** Ist die App „Termine“ installiert, zeigt Kontor „Termine“ auf der Startseite und
+  „Termin planen (in Termine)“ beim Kunden und beim Auftrag – Termine öffnet sich mit Kunde bzw. Auftrag vorausgefüllt.
+  In Termine führt „Kontor“ zurück. Ohne Termine zeigt Kontor nichts davon (TF 168).
+- **Datenbank:** Version 42 (neue Tabelle für erledigte Tage einer Reihe; bestehende Daten bleiben unverändert).
+- **Versionen:** Einkauf 5, Termine 3. Belege, Scanner und Zeiten unverändert (0.1.7 (11), 8, 5).
 
 ## Neu in 0.9.49 (20.12.2026, Build 765) — Feinschliff Termine, Zeiten, Bedienung mit Vorlesefunktion
 

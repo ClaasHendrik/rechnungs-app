@@ -189,6 +189,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
     var loaded by retain(id = "CustomersScreen.CustomerEditorScreen.loaded") { mutableStateOf(false) }
 
     var form by retain(id = "CustomersScreen.CustomerEditorScreen.form") { mutableStateOf(CustomerForm()) }
+    var addresses by retain(id = "CustomersScreen.CustomerEditorScreen.addresses") { mutableStateOf(AddressesState()) }
     var numberProblem by retain(id = "CustomersScreen.CustomerEditorScreen.numberProblem") { mutableStateOf<String?>(null) }
     val checkState = de.chc.rechnung.ui.checks.rememberFormChecks("Kunde")
     val checks = form.checks(numberProblem)
@@ -203,7 +204,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             val toSave = form
             checkState.attemptSave(scope, toSave.checks(numberProblem), force) {
                 toSave.logExplicitChoices(checkState)
-                app.database.customerDao().upsert(toSave.toCustomer(customerId))
+                CustomerAddressesStore.save(app.database, toSave.toCustomer(customerId), addresses)
                 discardUnfinished()
                 onDone()
             }
@@ -220,7 +221,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             if (must.any { !it.ok }) { checkState.attemptSave(scope, must) {}; return@launch }
             checkState.saveDraft(scope, all) {
                 toSave.logExplicitChoices(checkState)
-                app.database.customerDao().upsert(toSave.toCustomer(customerId, draft = true))
+                CustomerAddressesStore.save(app.database, toSave.toCustomer(customerId, draft = true), addresses)
                 discardUnfinished()
                 onDone()
             }
@@ -233,6 +234,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (customerId != 0L) {
             app.database.customerDao().getById(customerId)?.let { c -> form = CustomerForm.of(c) }
+            addresses = CustomerAddressesStore.load(app.database, customerId)
         } else {
             form = CustomerForm(customerNumber = de.chc.rechnung.domain.CustomerNumbers.nextFree(app.database))
         }
@@ -267,6 +269,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.ContactRole.entries, form.contactRole,
                 { if (it == de.chc.rechnung.data.ContactRole.BEIDES) "beides" else it.label }, { form = form.copy(contactRole = it) }, maxPerRow = 3)
             CustomerFormFields(form, onChange = { form = it; numberProblem = null }, checks = checks, checkState = checkState)
+            CustomerAddressesSection(form, { form = it }, addresses, { addresses = it })
 
             // 0.7.1: no longer offered; shown only for a customer still set to "off" (legacy).
             if (!form.taxRelevant) Card {
@@ -356,13 +359,13 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                             showAnonymise = false
                             scope.launch {
                                 de.chc.rechnung.domain.CustomerPrivacy.anonymise(app, customerId)
-                                form = form.copy(email = "", phone = "", notes = "")
+                                form = form.copy(email = "", phone = "", notes = "", iban = ""); addresses = AddressesState()
                             }
                         },
                         onDismiss = { showAnonymise = false }
                     ) {
                         de.chc.rechnung.ui.components.CannotBeUndone()
-                        Text("Für Kunden, die die Löschung ihrer Daten verlangen: E-Mail, Telefon und Notizen werden gelöscht. Name und Anschrift bleiben, weil Rechnungen 8 Jahre aufbewahrt werden müssen – das erlaubt die DSGVO (Art. 17 Abs. 3). Abgeschlossene Rechnungen bleiben unverändert.")
+                        Text("Für Kunden, die die Löschung ihrer Daten verlangen: E-Mail, Telefon, Notizen, IBAN und weitere Adressen werden gelöscht. Name und Anschrift bleiben, weil Rechnungen 8 Jahre aufbewahrt werden müssen – das erlaubt die DSGVO (Art. 17 Abs. 3). Abgeschlossene Rechnungen bleiben unverändert.")
                     }
                 }
                 TextButton(onClick = { showAnonymise = true }, modifier = Modifier.fillMaxWidth()) {
@@ -400,7 +403,11 @@ internal data class CustomerForm(
     /** 0.9.5: the stored record is a draft ("Als Entwurf speichern"). */
     val isDraft: Boolean = false,
     /** 722: „Meine Eingabe ist richtig“ for an address the PLZ directory does not confirm. */
-    val postalConfirmed: String = ""
+    val postalConfirmed: String = "",
+    /** Schema 43 (Claas 20.12.): optional IBAN – also used to recognise the contact on scans and e-invoices. */
+    val iban: String = "",
+    /** Schema 43: the Rechnungsadresse is also a delivery address. */
+    val mainIsDelivery: Boolean = true,
 ) : java.io.Serializable {
     fun postalError() = de.chc.rechnung.domain.Validation.postalCode(postalCode, country)
     fun numberFormatError() = de.chc.rechnung.domain.Validation.customerNumber(customerNumber.trim())
@@ -423,7 +430,9 @@ internal data class CustomerForm(
             c("postalCode", "PLZ", postalError() ?: "bitte eintragen", de.chc.rechnung.ui.checks.Weight.MUST, postalError() == null && (postalCode.isNotBlank() || postalRule == null)),
             c("city", "Ort", "bitte eintragen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, city.isNotBlank()),
             de.chc.rechnung.ui.components.PostalCheck.fieldCheck(country, postalCode, city, postalConfirmed),
-            if (taxStatus == CustomerTaxStatus.EU_BUSINESS_REVERSE_CHARGE) c("vatId", "USt-IdNr.", vatError() ?: "", de.chc.rechnung.ui.checks.Weight.FORMAT, vatError() == null) else null
+            if (taxStatus == CustomerTaxStatus.EU_BUSINESS_REVERSE_CHARGE) c("vatId", "USt-IdNr.", vatError() ?: "", de.chc.rechnung.ui.checks.Weight.FORMAT, vatError() == null) else null,
+            // Optional; a typo is only pointed out, never blocks (generosity rule).
+            if (iban.isNotBlank()) de.chc.rechnung.domain.Validation.iban(iban).let { e -> c("iban", "IBAN", e ?: "", de.chc.rechnung.ui.checks.Weight.FORMAT, e == null) } else null,
         )
     }
 
@@ -458,7 +467,8 @@ internal data class CustomerForm(
         vatId = vatId.trim().uppercase(), taxStatus = taxStatus, taxRelevant = taxRelevant, notes = notes,
         buyerReference = buyerReference.trim(), noHouseNumber = noHouseNumber && houseNumber.isBlank(), isDraft = draft,
         federalState = federalState.ifBlank { null }, contactRole = contactRole,
-        postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(country, postalCode.trim().uppercase(), city.trim(), postalConfirmed)
+        postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(country, postalCode.trim().uppercase(), city.trim(), postalConfirmed),
+        iban = iban.uppercase().filter(Char::isLetterOrDigit), mainIsDelivery = mainIsDelivery,
     )
 
     fun streetLineForFree(): String = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
@@ -483,7 +493,7 @@ internal data class CustomerForm(
             email = c.email, phone = c.phone, vatId = c.vatId, taxStatus = c.taxStatus, taxRelevant = c.taxRelevant, notes = c.notes,
             buyerReference = c.buyerReference, noHouseNumber = c.noHouseNumber, isDraft = c.isDraft,
             federalState = c.federalState.orEmpty(), contactRole = c.contactRole,
-            postalConfirmed = c.postalConfirmed
+            postalConfirmed = c.postalConfirmed, iban = c.iban.chunked(4).joinToString(" "), mainIsDelivery = c.mainIsDelivery
         )
     }
 }
@@ -606,6 +616,17 @@ internal fun CustomerFormFields(
             modifier = Modifier.fillMaxWidth()
         )
     }
+    if (!compact) {
+        val ibanError = hint("iban")
+        // Live, calm feedback once the IBAN looks complete; a pasted IBAN is grouped in fours right away.
+        val live = IbanInput.feedback(form.iban)
+        OutlinedTextField(
+            value = form.iban, onValueChange = { onChange(form.copy(iban = IbanInput.onType(form.iban, it))) }, label = { Text("IBAN (freiwillig)") },
+            isError = ibanError != null,
+            supportingText = { Text(ibanError ?: live ?: "Hilft, den Kontakt auf Belegen und E-Rechnungen wiederzuerkennen.") },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
     if (form.taxStatus == CustomerTaxStatus.DOMESTIC_BUSINESS || form.buyerReference.isNotBlank()) {
         OutlinedTextField(
             value = form.buyerReference, onValueChange = { onChange(form.copy(buyerReference = it)) }, label = { Text("Leitweg-ID (nur bei Behörden)") },
@@ -697,4 +718,21 @@ fun QuickCustomerDialog(onDismiss: () -> Unit, onCreated: (id: Long, taxRelevant
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
     )
+}
+
+/** Idea 4 (Claas 20.12.2026): IBAN help while typing – never blocks, only explains. */
+internal object IbanInput {
+    private fun compact(s: String) = s.uppercase().filter(Char::isLetterOrDigit)
+    fun grouped(s: String) = compact(s).chunked(4).joinToString(" ")
+
+    /** Typing keeps the text as typed (the cursor must not jump); a paste (several characters at once) is grouped. */
+    fun onType(old: String, new: String): String = if (compact(new).length - compact(old).length >= 5) grouped(new) else new
+
+    /** null while typing; once long enough: „sieht richtig aus“ or the reason. */
+    fun feedback(s: String): String? {
+        val c = compact(s)
+        val complete = if (c.startsWith("DE")) c.length >= 22 else c.length >= 15
+        if (!complete) return null
+        return de.chc.rechnung.domain.Validation.iban(c) ?: "Die IBAN sieht richtig aus."
+    }
 }
