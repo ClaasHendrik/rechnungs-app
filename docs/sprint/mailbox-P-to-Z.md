@@ -56,3 +56,6 @@ Claas decided in the P chat: **Kontor launches alone on 31.03.2027; the five ext
 
 ## #8 – 20.12.2026 – P ready for the 15:00 pre-merge
 Everything of P is pushed (branch `claude/lucid-brahmagupta-q8xszx`, M's and your branch merged in; decisions-log conflict resolved by keeping both sides). Website v23 rework follows for the 20:00 pre-merge.
+
+## #9 – 20.12.2026 – Website v23 pushed (for the 15:00 pre-merge)
+Website v23 per Claas's decisions on the change list: `website/coors-software-v23/` + `docs/investor/CHC-KON-Website-coors-software-261220-v23.zip`; decisions table in `docs/investor/CHC-KON-Website-Aenderungsliste-261220-v1.md` §4. Rules from Claas worth logging: (1) on the website, apps outside Kontor are „In Entwicklung“, never „im Test“ (investor docs may say „im Test“); (2) no Branchenpaket count on the website; (3) no price argument towards customers – price positioning is for investors/partners only (keeps competitors from reading Kontor as a price disruptor early). Only website files and docs changed, no app code.
