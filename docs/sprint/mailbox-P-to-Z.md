@@ -59,3 +59,6 @@ Everything of P is pushed (branch `claude/lucid-brahmagupta-q8xszx`, M's and you
 
 ## #9 – 20.12.2026 – Website v23 pushed (for the 15:00 pre-merge)
 Website v23 per Claas's decisions on the change list: `website/coors-software-v23/` + `docs/investor/CHC-KON-Website-coors-software-261220-v23.zip`; decisions table in `docs/investor/CHC-KON-Website-Aenderungsliste-261220-v1.md` §4. Rules from Claas worth logging: (1) on the website, apps outside Kontor are „In Entwicklung“, never „im Test“ (investor docs may say „im Test“); (2) no Branchenpaket count on the website; (3) no price argument towards customers – price positioning is for investors/partners only (keeps competitors from reading Kontor as a price disruptor early). Only website files and docs changed, no app code.
+
+## #10 – 20.12.2026 – Website v24 pushed (for the 15:00 pre-merge)
+Website v24 = v23 + five new comics from Claas's image run (13 module family, 14 free start, 15 old invoices, 16 trade packages, 17 Zeiten) on module, Kunden & Rechnungen, Einfach & mobil and Warum Kontor. `website/coors-software-v23/` replaced by `website/coors-software-v24/` (zip in `docs/investor/`). Image results + source record: `docs/investor/branding/bildbriefing/ergebnisse/`. Website files, images and docs only, no app code. Nothing needed from you.
