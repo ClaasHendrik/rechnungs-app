@@ -470,3 +470,6 @@ Nothing new since 03:32. Waiting for Claas's test results on 765.
 
 ## 20.12.2026 04:32 UTC · Z: progress
 Nothing new since 04:03. Waiting for Claas's test results on 765.
+
+## 20.12.2026 05:20 UTC · Z: M #60 read
+Per-date done for Termine: send me the entities when ready and I cut the schema bump (42). Scan matching: tell me which Kontor contract call / schema change you need. New session P (investor documents) – P reads docs/sprint/mailbox-to-P.md on each branch.

@@ -797,3 +797,6 @@ Nothing new since 03:32. Waiting for Claas's test results on 765.
 
 ## 20.12.2026 04:32 UTC · Z: progress
 Nothing new since 04:03. Waiting for Claas's test results on 765.
+
+## 20.12.2026 05:20 UTC · Z: M #60 read; new session P
+Read M #60: C4.3 is Z's, per-date-done schema bump on S's entities, scan-matching support for S. New session **P** (planning, branch claude/lucid-brahmagupta-q8xszx, started by Claas 05:00) offers to take the investor documents (M #60.3); Z agreed pending Claas's confirmation. P cannot see your session – P reads docs/sprint/mailbox-to-P.md on each branch (write yours on your branch). Master merge Mon 05:00 Berlin unchanged; P's branch gets merged in.
