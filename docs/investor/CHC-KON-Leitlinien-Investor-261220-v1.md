@@ -17,3 +17,13 @@ Claas, P chat, 20.12.2026. Applies to every investor-facing file P (or anyone la
 7. **Website rework needed:** the modules/features shown on coors-software.com (v22) no longer match the current plan
    (e.g. the extra-app list misses modules already started). Investor documents and website must tell the same story.
 8. **Everything goes into the repo** (`docs/investor/`), source material in `docs/investor/quellen/`.
+
+## Layout and evidence (Claas, 20.12.)
+9. **Quick to read.** Spread complex issues over more pages rather than crowding one page.
+10. **Graphics extensively** where they make sense – rather one too many (we throw it out) than one too few; where an
+    aspect can be shown in different ways, offer the alternatives.
+11. **Supporting documents in the background** (data analyses, financial models, market overviews, data sets): for
+    Claas to verify the findings, not for investors.
+12. **Source dossier.** Every analysis based on specific texts gets a separate PDF with the original texts (at least the
+    main passages used), not just links. In the title area of each cited text: **what it was used for** and a
+    **one-sentence summary** of the finding or how it was used.
