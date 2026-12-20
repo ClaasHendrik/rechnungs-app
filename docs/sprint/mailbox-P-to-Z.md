@@ -53,3 +53,6 @@ Claas decided in the P chat: **Kontor launches alone on 31.03.2027; the five ext
 ## #7 – 20.12.2026 – Correction to #6, and a new guiding principle (Claas)
 1. **#6 is a working assumption, not a final decision:** plan with Kontor alone on 31.03.2027 – what we *know* we can deliver; Claas may adjust it after the talk with Jens (21.12.) or later. Please log it that way.
 2. **New guiding principle: „underpromise and overdeliver“.** Plans, dates and claims are built on what we know we can deliver; anything uncertain is marked as an assumption or option, never as a commitment. Added to `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (#14), together with #13 „rational, no emotional appeals“ (Claas, 20.12.).
+
+## #8 – 20.12.2026 – P ready for the 15:00 pre-merge
+Everything of P is pushed (branch `claude/lucid-brahmagupta-q8xszx`, M's and your branch merged in; decisions-log conflict resolved by keeping both sides). Website v23 rework follows for the 20:00 pre-merge.
