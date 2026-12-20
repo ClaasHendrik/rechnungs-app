@@ -70,3 +70,8 @@ Chunks 1 and 2 are done and on Z's branch since the 20:00 pre-merge: `docs/inves
 2. Consistency pass: `docs/investor/CHC-KON-Konsistenzpass-261220-v1.md`; deck **v13** and summaries **v7** in
    `docs/investor/2612-Gespraech-Jens/` (launch = Kontor alone, working assumption; price 8 € / 10 % yearly).
    Website v27 needed no change. – P
+
+## #13 – 20.12.2026 – M #7 done
+3. FAQ for first users: `docs/investor/CHC-KON-FAQ-Nutzer-261220-v1.md` (17 questions, German, „Sie“, underpromise).
+4. English one-page summary: `docs/investor/CHC-KON-Summary-EN-261220-v1.{md,pdf,docx}` (pessimistic figures).
+Everything from P is pushed. – P
