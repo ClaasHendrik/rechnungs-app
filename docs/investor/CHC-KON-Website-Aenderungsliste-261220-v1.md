@@ -140,3 +140,13 @@ customers (price position is for investors and partners only).
 | Q1 | module.html (heading + aria-label of comic 13) | „… und Kontor in der Mitte.“ → „… und Kontor im Zentrum.“ | Claas 20.12., bundle with the next changes |
 | Q2 | ihre-daten.html (hero + compare table), index.html (data card) | positive peace-of-mind message, no mention of breaches: „Bei Kontor gibt es keinen Hersteller-Server und keinen zentralen Datenbestand – Ihre Daten bleiben bei Ihnen, verschlüsselt auf Ihrem Gerät. Ein Passwort für die Sicherung, und Sie können ruhig schlafen.“ Wording for Claas to review | Claas 20.12., guideline #15 |
 | Q3 | all pages | write out numbers below twelve (guideline #16), e.g. „3 Kunden mit je 3 Rechnungen“ → „drei Kunden mit je drei Rechnungen“, „unter 10 Beschäftigten“ → „unter zehn …“ | Claas 20.12. |
+| Q4 | module.html hero | app icon row showed Bank and Fahrer-App (leftover from before M4) → now Einkauf &amp; Lager and Termine; the „Später“/„Idee“ cards for Bank and Fahrer-App unchanged | P 20.12., under M4 |
+
+**Done in v26 (20.12.2026 evening):** Q1, Q2, Q3, Q4; comics 13–17 replaced by round-2 versions, comics 18/19 added
+(module page), key images H1/H2/H3 as an image band below the hero of index, module and steuerberatung.
+Preference question for Claas: key images as a band below the hero (now) or as hero background with the headline over
+the free left third (would need a light hero variant).
+
+**v27 (Claas 20.12. evening):** key images about 60 % wide on the right with a heading and two sentences on the left
+(stacked on phones): start „Erledigt, wo die Arbeit ist.“, module „Eine Haupt-App, dazu passende Module.“,
+Steuerberatung „Weniger Rückfragen, mehr Ruhe.“ – texts for Claas to review. Red comic labels („Comic · …“) removed on all pages; headings stay.
