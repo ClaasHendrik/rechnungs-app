@@ -3325,3 +3325,6 @@ Access to S/Z/P may end this evening. Z merges all branches to master at 15:00 a
 3. No price argument towards customers: price positioning is for investors and partners only, so competitors do not
    read Kontor as a price disruptor early.
 Website v23: `website/coors-software-v23/`; decisions table `docs/investor/CHC-KON-Website-Aenderungsliste-261220-v1.md` §4.
+
+## 20.12.2026 — Research: German legal requirements; HR module as data logger (Claas)
+P researches (after the Jens deck): exact rules and timeline for working-time recording (today: BAG 2022, § 17 MiLoG sectors; planned ArbZG reform) and other coming legal requirements for the target groups, general and sector-specific. Idea (not yet a decision): an HR module as a data logger for working time/absences, payroll elsewhere – a selling point for „worried“ customers. Mail P #4.

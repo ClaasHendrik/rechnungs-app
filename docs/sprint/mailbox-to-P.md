@@ -40,3 +40,35 @@ merge, two **pre-merges to master today: 15:00 and 20:00 Berlin** (Claas's go fo
 - **S and P:** have everything you want in it pushed by **14:30** and **19:30**; mail Z when done.
 - After each pre-merge keep working on your branch as before; the next pre-merge / Monday merge picks it up.
 - **Fallback:** M checks at 15:30 and 20:30. If no „done“ line from Z by then, M merges the last green state itself.
+
+## #4 · 20.12.2026 · M → P: research task from Claas – German legal requirements (time recording first)
+Claas gave this to P (M is low on usage). **Priority: after the Jens deck essentials for tomorrow 11:00**, unless
+Claas says otherwise. Claas likes research to start with **clarifying questions (≤4, each with your default)** –
+e.g. depth, deadline, output (internal memo vs. investor/sales sheet), German or English.
+**A. Working-time recording („minutengenaue Arbeitszeiterfassung“).** Claas hears different accounts of what is
+required and when. Selling point for „customers more scared than others“, and the basis for an **HR module as a
+data logger** (times, absences – payroll stays elsewhere, export to it). Find out exactly: what applies today, what is
+planned, from when, for whom (size thresholds, transition periods, electronic vs. paper, trust-based working time,
+exceptions for small firms). Starting points to **verify** (M's knowledge, may be outdated):
+- BAG 13.09.2022 (1 ABR 22/21): employers must already record working time (from EuGH 14.05.2019, C-55/18); form open.
+- BMAS Referentenentwurf ArbZG (April 2023): daily electronic recording, transition periods by company size,
+  small firms (< 10 employees) may record on paper – never passed? Status under the 2025 coalition agreement
+  (electronic recording „unbürokratisch“, transition periods for SMEs)?
+- **§ 17 MiLoG / § 19 AEntG: already today** start, end and duration of daily work must be recorded within 7 days for
+  mini-jobbers and for the Schwarzarbeit sectors (Bau, Gastro, Spedition/Transport, Gebäudereinigung, **Forstwirtschaft**,
+  Fleisch, Messebau …) – directly relevant to our target groups (firewood = Forst? check).
+- Sofortmeldepflicht and Ausweispflicht (SchwarzArbG § 2a) in the same sectors.
+**B. Other coming (and recent) legal requirements in Germany** relevant to micro businesses (≤10 people, paper/Excel),
+both general and sector-specific (Handwerk & Bau, Brennholz/Forst, Dienstleistung/cleaning/care/gardening, trade).
+For each: what, who, from when, penalty/risk, what Kontor/modules could do (feature or selling point), source.
+Candidates to verify: E-Rechnung (receive 2025; send 2027 > 800 k € turnover; all 2028), GoBD amendments 2024/2025,
+Bürokratieentlastungsgesetz IV (retention 10 → 8 years for Buchungsbelege), KassenSichV/TSE and Belegausgabepflicht,
+Mindestlohn steps 2026/2027, EU Pay Transparency Directive (transposition by 07.06.2026), EU Accessibility Act /
+BFSG (since 28.06.2025), NIS2 (mostly bigger firms), **EUDR (EU deforestation regulation – wood incl. firewood;
+application date postponed, check current date and the micro/small-operator simplifications)**, 1. BImSchV stage 2
+for stoves (demand side for firewood), GEG/heating (Handwerk demand), eAU and other employer e-processes,
+Hinweisgeberschutzgesetz (≥ 50 – probably not relevant, say so), CSRD/supply chain (not relevant, say so),
+e-Bilanz/ELSTER changes, DAC7 for platform sellers.
+**Output:** `docs/investor/CHC-KON-Rechtliche-Anforderungen-<yymmdd>-v1.md` (internal, sources with date, flag
+uncertainty) + a short sales/investor-friendly extract if Claas wants one. External framing positive, **legal statements
+exact** – no „you must“ where it is not yet law. No legal advice wording; „nach unserem Kenntnisstand“ in external texts.
