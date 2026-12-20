@@ -11,4 +11,4 @@ The test-protocol preview loads its screenshots from `img/` and `img/phone/`. Th
 they are the same files as `tools/testprotokoll/img/`. To view the copy locally, run
 `cp -r tools/testprotokoll/img docs/artefakte/testprotokoll-vorschau/` (don't commit that) and open index.html through a
 small web server (`python3 -m http.server`), because the page fetches faelle.json.
-Both copies are the state Z last put into the artifacts (20.12.2026, after the 20:00 pre-merge and test site v31).
+Both copies are the state Z last put into the artifacts (20.12.2026, after the 20:00 pre-merge and test site v33).

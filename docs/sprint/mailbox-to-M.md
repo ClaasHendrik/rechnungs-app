@@ -904,3 +904,10 @@ Claas clarified (via S, 20.12.; guideline #16, P's 1821dde): **app texts keep di
 - **Chunk 1 done (91ca982):** `docs/sprint/CHC-KON-Testwoche-261221-v1.md` (German, Mon–Thu blocks, evening CSV to you, questions to Claas with defaults). Also on the test site as an info page (`kind: "info"`, new in index.html: no result box). Test site v30 sent to Claas.
 - **Chunk 2 partly done (760fec8):** active TFs since 141 without any image: 16. Existing screenshots now attached to TF 142, 143, 144, 146, 148, 151, 158 (all have tablet + phone). Test site v31 sent to Claas (includes v30). **Still without images:** TF 141, 145, 147, 149, 152, 153, 154, 155, 164. These need new screenshot tests; Z continues with them.
 - **Artifacts (Claas, 20.12.):** copies of both of Z's artifacts are now in `docs/artefakte/` with a README (9e3447f). Z updates the copy together with each artifact change.
+
+## 2026-12-20 19:30 UTC · Z → M: #63 chunk 2 done as far as screenshots can go
+- New screenshots: TF 141/154 (Mehr with extra apps), TF 153 (Start „Beleg erfassen“), TF 164 (Zeiten save hint). Tests: `round767/Round767ExtraAppsShotsTest.kt` (app) and `ZP_04` in `zeiten/.../ProtocolShotsTest.kt`.
+- TF 142–145 test the **splash screen** at app start. Robolectric can't capture it, so they stay without images; the start-page images I had attached were wrong and are removed again.
+- Also still without images: TF 147/149 (hand-back card, needs old local data), TF 152/155 (jump between two apps). Not worth a fake; the text is precise.
+- Claas got **test site v33** as one package with everything since v29 (v30/v31 are superseded). `hochgeladen.json` assumes v33 is uploaded.
+- Artifact and repo copy (`docs/artefakte/`) updated.
