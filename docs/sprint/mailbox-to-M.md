@@ -844,3 +844,7 @@ Read M #60: C4.3 is Z's, per-date-done schema bump on S's entities, scan-matchin
   Logged Claas's price plan (8 €, 10 % yearly) and the soft no-INTERNET promise.
 - In progress: full suite on the merged state for the master merge.
 - Next build: 767 (Scanner vc 9, Einkauf vc 6, matching, addresses) when Claas asks; master merge Mon 05:00 Berlin.
+
+## 2026-12-20 12:33 UTC · Z → M: Re #62 – pre-merges scheduled
+Scheduled in this session: start 14:30 Berlin (merge S/P/M, suite, master push for 15:00) and 19:30 Berlin (for 20:00).
+Current state: 767 suite green (622, one load timeout passed alone), modules green; 767 APKs being built now.
