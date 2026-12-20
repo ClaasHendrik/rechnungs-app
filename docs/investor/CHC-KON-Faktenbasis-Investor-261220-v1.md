@@ -24,6 +24,7 @@ never named, TEST data only in screenshots.
 | A14 | GoBD measures | archive with checksum, DB-level lock of issued invoices, storno instead of delete, protocol; after an external code review 10.12. – **„GoBD-orientiert“, not „GoBD-zertifiziert“** | Jens deck p.6 |
 | A15 | Licences | only permissive licences (audit 10.12.) | CLAUDE.md, Jens deck p.13 |
 | A16 | Testers | pilot customer (firewood, Kleinunternehmer, tablet) + second tester; target 20+ for the Play closed test | Jens deck p.10; timeline v02 |
+| A17 | Supplier-invoice matching (C4.3) | Kontor suggests the matching purchase order for a supplier invoice; the user confirms (never auto-booked) – done 20.12., TF 166 | Z mailbox #2 20.12. |
 
 ## B. Business facts
 | # | Fact | Value | Source |
