@@ -1,0 +1,100 @@
+# Website change list: v22 → state of the investor documents – CHC-KON-Website-Aenderungsliste-261220-v1
+
+Written by P, 20.12.2026. Page by page: where website v22 (`CHC-KON-Website-coors-software-261219-v22`, 12 pages) has
+to change so it matches the Jens deck v10, the summary v4, the fact base and timeline v03. **Nothing is changed on the
+website yet** – this is the list for Claas's decisions. The reasoning per point is in the consistency check
+(`CHC-KON-Konsistenzcheck-Website-261220-v1.md`, codes K/A/V).
+
+**Type:** **Must** = factually wrong or breaks a rule today · **Should** = outdated, a reader gets a wrong picture ·
+**Taste** = preference question, Claas decides (option: leave as is).
+
+## 1. Overview: what changes where
+
+| Page | Must | Should | Taste | Main point |
+|---|---|---|---|---|
+| Startseite (`index`) | 2 | 3 | – | pilot named; „Ausblick“ lists only two modules |
+| Module (`module`) | 1 | 5 | 1 | Scanner „Geplant“; Termine and Einkauf & Lager only under „Ideen“ |
+| Kunden & Rechnungen | 2 | 3 | – | pilot name and revenue; backup „und verschlüsselt“ |
+| Steuerberatung | 2 | 1 | – | DATEV as finished; OCR „geplantes Modul“ |
+| E-Rechnung | 1 | – | – | „DATEV-Export … von Anfang an dabei“ |
+| Einfach & mobil | – | 2 | – | iPhone „in Entwicklung“ |
+| Ihre Daten | – | 1 (D1) | – | soft promise on the Internet permission (watch) |
+| Warum Kontor | – | 1 (D1) | 1 | Internet sentence; five promises plus price |
+| Über uns, Impressum, Datenschutz (2) | – | – | 1 | brand line only (A9) |
+
+## 2. Page by page
+
+### Startseite (`index.html`)
+
+| # | Section | Today (v22) | Change to (suggestion) | Type | Ref |
+|---|---|---|---|---|---|
+| S1 | Quote | „Steven, Brennholz-Händler“ | „Pilotbetrieb, Brennholzhandel“ – no name | Must | K2 |
+| S2 | Beta line | „Im Betatest seit Oktober 2026“ | „Im Test seit November 2026“ (unless there was a beta before the repo) | Must | A5 |
+| S3 | Ausblick | „… Module als eigene Apps … – als Erstes Belege & Ausgaben sowie Zeiten & Projekte“ | „… – Belege & Ausgaben, Scanner, Zeiten & Projekte, Einkauf & Lager und Termine sind im Test.“ | Should | V1, K3 |
+| S4 | Format row | „DATEV-Format · Export für die Steuerberatung · in der App“ | „DATEV-Format · Vorschau, Testimport mit Kanzleien“ | Should | K4 |
+| S5 | Branchenpakete teaser | „Branchenpakete richten Kontor für Ihren Beruf ein …“ | add „8 kostenlose Branchenpakete zum Start“ | Should | A8 |
+
+### Module (`module.html`)
+
+| # | Section | Today (v22) | Change to (suggestion) | Type | Ref |
+|---|---|---|---|---|---|
+| M1 | Scanner card | status „Geplant“ | „In Testversion“ – text unchanged („… vorgeschlagen, Sie bestätigen“) | Must | K3, K5 |
+| M2 | Scanner card | „Einige Scans pro Monat kostenlos, darüber hinaus mit Tarif. Preise noch offen.“ | only „Preise noch offen.“ – nothing decided on a scan quota | Should | V4 |
+| M3 | Zeiten & Projekte card | „Geplant“ / „erste Version entsteht“ | „In Testversion“ | Should | K3 |
+| M4 | New cards | – | **Einkauf & Lager** (mustard): Lieferanten, Bestellungen, Lieferantenrechnungen, Bestand – „In Testversion (erste Version)“. **Termine & Einsatzplanung** (cherry): Wochen- und Mitarbeiteransicht, „Erledigt“ legt den Rechnungsentwurf an – „In Entwicklung“ | Should | K3, §4 of the check |
+| M5 | Weitere Ideen | „Termine & Einsatzplanung, Lager & Einkauf, Team & Abgleich, Archiv, Auswertungen und eine Begleit-App für den PC“ | „Team & Abgleich, Archiv, Auswertungen, Personal und eine Begleit-App für den PC“ | Should | V2 |
+| M6 | Kontor card, Umstieg | „Import aus Excel/CSV und geführter Einstieg: in Entwicklung.“ | „Import aus Excel/CSV: in der Testversion.“ | Should | V3 |
+| M7 | Module names | „Lager & Einkauf“ | „Einkauf & Lager“ (app name) everywhere | Taste | A1 |
+
+### Kunden & Rechnungen (`kunden-rechnungen.html`)
+
+| # | Section | Today (v22) | Change to (suggestion) | Type | Ref |
+|---|---|---|---|---|---|
+| K-1 | Pilot box | „Steven, Brennholz-Händler“ | „Pilotbetrieb, Brennholzhandel“ | Must | K2 |
+| K-2 | Pilot box | „ca. 20.000 € im Jahr“ (pilot revenue) | drop – or only with the pilot's consent | Must | K2 |
+| K-3 | Datensicherung | „täglich automatisch und verschlüsselt“ | „täglich automatisch – auf Wunsch verschlüsselt“ (as on Ihre Daten / Warum Kontor) | Should | A2 |
+| K-4 | Pilot box | „Betatest seit Oktober 2026“ | as S2 | Should | A5 |
+| K-5 | Preise | „Die Preise geben wir zum Start bekannt.“ | keep; add „Kostenlos starten: 3 Kunden mit je 3 Rechnungen, alle Funktionen, ohne Zeitlimit.“ | Should | K1, deck p. 14 |
+
+### Steuerberatung (`steuerberatung.html`)
+
+| # | Section | Today (v22) | Change to (suggestion) | Type | Ref |
+|---|---|---|---|---|---|
+| T1 | Export / FAQ | „CSV und DATEV-Format zum direkten Import“; „Kontor erzeugt die Daten im DATEV-Format …“ | „DATEV-Format (Vorschau – der Testimport mit Kanzleien läuft)“ until a firm has confirmed an import | Must | K4 |
+| T2 | Altbestand | „Texterkennung (OCR) kommt mit dem geplanten Modul Scanner.“ | „Texterkennung übernimmt das Modul Scanner (im Test): Es schlägt die Angaben vor, Ihr Mandant bestätigt.“ | Must | K5 |
+| T3 | Export table | „Belege und Ausgaben mit Foto (Modul Belege & Ausgaben)“ | add „(Modul, im Test)“ | Should | A7 |
+
+### E-Rechnung (`e-rechnung.html`)
+
+| # | Section | Today (v22) | Change to (suggestion) | Type | Ref |
+|---|---|---|---|---|---|
+| E1 | Box „inklusive“ | „DATEV-Export, ZUGFeRD und XRechnung sind von Anfang an dabei.“ | „ZUGFeRD und XRechnung sind von Anfang an dabei, das DATEV-Format als Vorschau.“ | Must | K4 |
+
+### Einfach & mobil (`einfach-mobil.html`)
+
+| # | Section | Today (v22) | Change to (suggestion) | Type | Ref |
+|---|---|---|---|---|---|
+| F1 | FAQ iPhone | „iPhone und iPad sind geplant und in Entwicklung.“ | „iPhone und iPad sind geplant.“ (no code yet) | Should | A3 |
+| F2 | Branchenpakete | „zum Beispiel für Malerhandwerk, Elektro oder Reinigung“ | „8 kostenlose Branchenpakete, zum Beispiel …“ | Should | A8 |
+
+### Ihre Daten (`ihre-daten.html`) and Warum Kontor (`warum-kontor.html`)
+
+| # | Section | Today (v22) | Change to (suggestion) | Type | Ref |
+|---|---|---|---|---|---|
+| D1 | „Keine Internet-Berechtigung.“ / „… hat gar keinen Zugang zum Internet …“ | true today (build 765) | **keep for now.** If Play Billing needs a narrowly limited connection, change before launch to „Keine Internet-Berechtigung für Ihre Daten – nur Google Play prüft Ihr Abo“ (wording then to be checked against the build) | Should (watch) | decision 20.12. „soft promise“ |
+| D2 | Warum Kontor | five reasons in the current order | optional: the deck's „fünf Versprechen plus Preis“ as the structure of this page | Taste | deck p. 10–12 |
+
+### Über uns, Impressum, Datenschutz, Datenschutz App
+
+| # | Section | Today (v22) | Change to (suggestion) | Type | Ref |
+|---|---|---|---|---|---|
+| U1 | Brand line | „Kontor by Coors Software“ | keep; „ein Unternehmen der CHC Solutions“ only once the company form is settled | Taste | A9 |
+| U2 | Navigation „Module“ (every page) | menu item exists | no change – the new module cards (M4) are reached from here | – | – |
+
+## 3. Not a change, but a check before launch
+- **Launch date:** website „erstes Halbjahr 2027 (Q1–Q2)“ stays (plan 31.03.2027, timeline v03) – generous and correct.
+- **Brand assets:** module cards M4 need the new app icons (S, `CHC-KON-App-Icons-261220-v1`).
+- **Source:** the website source in the repo (`website/coors-software/src`, 17.12.) is **older than v22** (missing
+  steuerberatung, e-rechnung, ihre-daten, einfach-mobil). For the edits P needs the v22 source – or P rebuilds the
+  changes in the v22 HTML files.
+- **Timeline:** website adjustment planned 21.12.–10.01., before the „website version chosen“ gate on 11.01. (timeline v03).

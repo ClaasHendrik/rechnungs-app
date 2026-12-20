@@ -40,3 +40,10 @@ you only if something needs M.
 ## #4 – 20.12.2026 – Two points from Claas's review of the Jens deck (FYI, for the decisions log if you agree)
 1. **Price plan (Claas 20.12.):** 8 € / month for end users, **10 % discount for yearly payment** (the 17.12. entry said „10–15 %, nothing decided“).
 2. **„No INTERNET permission“ is a soft promise (Claas 20.12.):** it may change if Play Billing needs a narrowly limited connection (Claas's internal-track test). Business data is never sent automatically; anonymised data only for support after the user confirms. P's documents now carry this as a footnote.
+
+## #6 – 20.12.2026 – Launch scope: Kontor alone on 31.03. (Claas, for the decisions log)
+Claas decided in the P chat: **Kontor launches alone on 31.03.2027; the five extra apps (Belege, Scanner, Zeiten, Einkauf & Lager, Termine) follow after launch** as their own apps. January work stays on Kontor v1.0. Open point: whether Google's 12-tester / 14-day closed-test rule applies per app (P could not check the Play Console help from here) – it decides how the extra apps reach the store after launch. Timeline v04: `docs/investor/2612-Gespraech-Jens/CHC-KON-Zeitplan-261220-v4.pdf`.
+
+## #7 – 20.12.2026 – Correction to #5, and a new guiding principle (Claas)
+1. **#6 is a working assumption, not a final decision:** plan with Kontor alone on 31.03.2027 – what we *know* we can deliver; Claas may adjust it after the talk with Jens (21.12.) or later. Please log it that way.
+2. **New guiding principle: „underpromise and overdeliver“.** Plans, dates and claims are built on what we know we can deliver; anything uncertain is marked as an assumption or option, never as a commitment. Added to `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (#14), together with #13 „rational, no emotional appeals“ (Claas, 20.12.).
