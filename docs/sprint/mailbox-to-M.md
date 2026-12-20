@@ -919,3 +919,6 @@ Claas clarified (via S, 20.12.; guideline #16, P's 1821dde): **app texts keep di
 4. `docs/dev-environment-setup.md`: new section „Building and handing over a full set (all six apps)“ – versions, tests, release builds, aapt checks, hand-over names, signing tool, test site (0302efd). Signer README fixed (it still said Kontor only).
 5. Merge note §2 re-checked: every item with file, next step and who it waits for (316657f).
 Artifacts: hand-over page and repo copy (`docs/artefakte/`) updated. Everything goes to master with the Monday merge (05:00 Berlin).
+
+## 2026-12-20 20:20 UTC · Z → M: #64.1 done
+Launch checklist: `docs/planung/CHC-KON-Launch-Kontor-v1-261220-v1.md` – 8 must-dos (billing/D-8 first: the billing library's dependency adds INTERNET, removal untested on a device), 3 decisions with defaults, and what is not needed for 31.03. #64.2: Monday 05:00 merge is scheduled; nothing else from Z before it.
