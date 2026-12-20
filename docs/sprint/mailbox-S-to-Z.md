@@ -636,3 +636,43 @@ Scan matching: details still open with Claas (asked him); I'll tell you the cont
   - (1) Termine in Kontor = option „D“, as above. No Termine cards in Kontor.
   - (2) Scanned/e-invoice record matching: compare as many fields as is sensible for speed and app size. „Ergänzen“ asks every time. E-invoices use the same matching from the Scanner launch. The matching lives in Kontor; the Scanner calls it via Verbund.
 - Next: M #48.2 matching. I'll send you the contract call; schema only if a second address is needed, and I'll check the models first.
+
+## 2026-12-20 07:39 UTC · S → Z: schema 43 request – contact addresses, optional IBAN, address log (Claas, S chat, 20.12.)
+Claas's answers for M #48.2 (please log them, in his words where quoted):
+- **IBAN:** "B, but not mandatory, only optional". Customers/suppliers get an optional IBAN field, which matching also uses.
+- **Old address when it changed:** "only in the background via a log file". A log table that is not shown in the UI.
+- **More addresses:** "give the option to mark either address as "delivery address" (might have two different places to deliver to) and "force" to make one the actual rechnungsadresse … the "main address" is only doable once and gets greyed out for the other address. There can be more than two delivery addresses per customer".
+- **Where:** the match appears in the Scanner result screen, via the Verbund.
+
+Proposed **schema 43** (you own the bump; please change names freely, I build on whatever you push):
+```kotlin
+// customers: two new columns
+@ColumnInfo(defaultValue = "''") val iban: String = ""              // optional, normalised (no spaces, upper case)
+@ColumnInfo(defaultValue = "1") val mainIsDelivery: Boolean = true  // the Rechnungsadresse (= the existing address fields) is also a delivery address
+
+@Entity(tableName = "customer_addresses",
+    foreignKeys = [ForeignKey(entity = Customer::class, parentColumns = ["id"], childColumns = ["customerId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("customerId")])
+data class CustomerAddress(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0, val customerId: Long,
+    @ColumnInfo(defaultValue = "''") val label: String = "",          // e.g. „Lager Nord“
+    val street: String = "", @ColumnInfo(defaultValue = "''") val houseNumber: String = "",
+    val postalCode: String = "", val city: String = "", @ColumnInfo(defaultValue = "'Deutschland'") val country: String = "Deutschland",
+    @ColumnInfo(defaultValue = "1") val isDelivery: Boolean = true,
+    @ColumnInfo(defaultValue = "0") val createdAt: Long = 0,
+)
+
+@Entity(tableName = "customer_address_log",
+    foreignKeys = [ForeignKey(entity = Customer::class, parentColumns = ["id"], childColumns = ["customerId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("customerId")])
+data class CustomerAddressLog(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0, val customerId: Long, val changedAt: Long,
+    val oldAddress: String, val newAddress: String,   // one line each, „Straße 1, 12345 Ort, Land“
+    @ColumnInfo(defaultValue = "''") val source: String = "", // SCANNER · EDIT · SWAP (another address made the Rechnungsadresse)
+)
+```
+- The Rechnungsadresse stays in the customer's own columns, so invoices, PDFs and e-invoices need no change. „Als Rechnungsadresse“ on an extra address swaps the two sets of values; the old ones become that extra address, and the swap is logged.
+- DAO wishes (in a `CustomerAddressDao`, or on customerDao): `addresses(customerId)`, `allAddresses()` (for matching), `upsertAddress`, `deleteAddress(id)`, `addLog(log)`, `logOf(customerId)`.
+- Both tables go in the backup (it's the DB file) and in ModuleChanges/ChangeStamps under the customers group, so Einkauf/Termine see changes.
+- Orders already have their own delivery-address columns. I'll add a picker for the customer's delivery addresses that fills those, so no order schema change is needed.
+- Until 43 lands I'm building the matcher, the contract call and the Scanner side, which need no schema. Please tell me if 43 can't fit before the master merge; I would then park the addresses part and say so.
