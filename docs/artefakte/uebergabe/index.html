@@ -30,18 +30,27 @@ li{margin:3px 0}html{scroll-padding-top:60px}
 <header><div>
 <h1>Kontor hand-over: master merge and app status</h1>
 <p>Monday's merge to master is a fast-forward and has been approved. The 20:00 pre-merge is on master (5cba3ec, full suite 624 green). The last one runs at 05:00 Monday (Berlin).</p>
-<p>From Thursday M takes over Claas's test results. This page mirrors the repository's merge note as of 20.12.2026 21:18 UTC. Source: <a href="https://github.com/ClaasHendrik/rechnungs-app/blob/claude/zeiten-projekte/docs/sprint/merge-note-261221.md">docs/sprint/merge-note-261221.md</a>.</p>
+<p>From Thursday M takes over Claas's test results. This page mirrors the repository's merge note as of 20.12.2026 21:56 UTC. Source: <a href="https://github.com/ClaasHendrik/rechnungs-app/blob/claude/zeiten-projekte/docs/sprint/merge-note-261221.md">docs/sprint/merge-note-261221.md</a>.</p>
 <div class="facts"><div><b>0.9.51 (767)</b>Kontor, latest build</div><div><b>624 green</b>full suite, pre-merge 20:00</div><div><b>Schema 43</b>Room database</div><div><b>6 apps</b>all unsigned, Claas signs</div></div>
 <p style="margin-top:18px">Test cases with screenshots: <a href="https://claude.ai/artifact/NSgnay4h4u14ftQzejM8wA">Kontor Testprotokoll (artifact)</a></p>
 </div></header>
 <nav><div><a href="#z">Merge note (Z)</a><a href="#s">S's parts</a></div></nav>
 <main><section id="z"><h1>Merge note for Monday 21.12.2026 – and hand-over to M from Thursday (Z → M / Claas)</h1>
-<p><strong>Kept current with every push (M #58).</strong> Last update: 20.12.2026, 18:40 UTC – Z.</p>
+<p><strong>Kept current with every push (M #58).</strong> Last update: 20.12.2026, 22:10 UTC – Z (final).</p>
 <p>S and Z are gone after <strong>Mon 21.12. 06:00</strong>. From <strong>Thursday</strong> M works through Claas's test results alone (M #59/#47).
 This note is meant to let M continue without asking anyone. <strong>S's detailed parts</strong> (Scanner, Zeiten, Einkauf app,
 Termine, S's Kontor pieces – same six points): <a href="https://github.com/ClaasHendrik/rechnungs-app/blob/claude/zeiten-projekte/docs/sprint/merge-note-S-parts.md"><code>merge-note-S-parts.md</code></a>. Background: README „Neu in …“, <code>docs/decisions-log.md</code>.</p>
 <h2>0. The merge</h2>
 <ul>
+<li><strong>FINAL MERGE DONE (20.12. 23:10 Berlin, M #66):</strong> S („S final“) and P („P final“) reported, so Z merged early
+  instead of Mon 05:00. <code>master</code> = <code>claude/zeiten-projekte</code> = the commit carrying this note (tested state <code>4f6e2739</code> + this
+  note + one line in <code>tools/known-flaky.txt</code>). Contains every commit of M, S and P up to their final reports.
+  <strong>Full suite on <code>4f6e2739</code>: 626 green</strong> (Guide738PhoneTest and Guide748BelegePhoneTest load timeouts passed alone;
+  Guide738PhoneTest added to known-flaky). No app code changed since the 20:00 pre-merge – only tests, tools, docs.
+  No finding of Claas's was open. <strong>Last builds handed out (all unsigned, Claas signs):</strong> Kontor 0.9.51 (767),
+  Belege 0.1.7 (11), Scanner 0.1.0 (9), Zeiten 0.1.0 (5), Einkauf &amp; Lager 0.1.0 (6), Termine 0.1.0 (4).
+  <strong>Still open:</strong> see §2 (test week, test site v34 upload, Play Billing D-8 incl. §2a texts, closed test, B3 check by
+  Jens, Zeiten v1.1, Brennholz units, Lager F4) and S's parts §8. Z and S stop here; M continues from the repo.</li>
 <li><strong>Pre-merge 20:00 (20.12.):</strong> master = <code>claude/zeiten-projekte</code> at ee688f2 (+ this note). Full suite on 28d7b2c: 624 green (three screenshot load timeouts passed alone); after it only P's docs (ee688f2). No app code changed since 773ce89. The numbers-below-twelve rule does not apply to app texts (Claas via S, 20.12.; guideline #16): no app-text sweep needed.</li>
 <li><strong>Pre-merge 15:00 (20.12.):</strong> master = <code>claude/zeiten-projekte</code> at 3934fbf (+ this note). Full suite on 773ce89: 624 green (two load timeouts passed alone); only P's website v24 and docs came after it. Contains 767 plus S's IBAN grouping (Scanner vc 10, Einkauf vc 7), customer search by further address and the duplicate hint – those are not in the 767 APKs. Note: <code>docs/investor/CHC-KON-Website-coors-software-261220-v24.zip</code> is 5.6 MB (Claas's source material).</li>
 <li><code>claude/zeiten-projekte</code> (Z) contains every commit of <code>claude/eager-ride-0wcwep</code> (M) and of
@@ -516,7 +525,7 @@ other.</p>
 <p>Writing rules: app texts keep digits (Claas via S), so „etwa 3 Minuten“ etc. stay. No text mentions breaches, leaks or
 hackers. Both rows marked „Change“ are one-line string edits plus the guide screenshots that show them; do them in the
 same commit as the INTERNET permission, never before.</p></section><section id="s"><h1>Merge note – S's parts (for Z to fold into merge-note-261221.md; handover to M from Thursday, M #47)</h1>
-<p>As of 19.12.2026 21:15 UTC, branch <code>claude/eloquent-sagan-kr435w</code> at e78b0d5 (or later: every later S commit is listed in
+<p>As of 20.12.2026 ~21:30 UTC (final, §8), branch <code>claude/eloquent-sagan-kr435w</code>; first version 19.12. at e78b0d5 (or later: every later S commit is listed in
 mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-done.</p>
 <h2>1. Apps (version, done, known gaps)</h2>
 <div class=tw><table>
@@ -634,7 +643,9 @@ Gaps (all deliberate for v1, none hidden):
 <ul>
 <li>41: tables <code>appointments</code>, <code>appointment_workers</code>, <code>appointment_skips</code> – entities by S (705590c,
   <code>app/.../termine/TermineModels.kt</code>), migration and version cut by Z (91ac669, <code>termine/TermineMigration.kt</code>).</li>
-<li>Zeiten/Lager use existing tables (projects, time_entries; Lager columns from 39 by Z). Current DB version: 41.</li>
+<li>Zeiten/Lager use existing tables (projects, time_entries; Lager columns from 39 by Z).</li>
+<li>43 (Z): customer <code>iban</code>, <code>customer_addresses</code> + address log, <code>received_invoices.supplierId</code>, supplier IBAN – used by S's
+  matching and address editor. Current DB version: 43.</li>
 </ul>
 <h2>5. Build / test (S's modules)</h2>
 <ul>
@@ -778,5 +789,76 @@ Gaps (all deliberate for v1, none hidden):
 <td>one date of a series erledigt (schema 42 <code>appointment_dones</code>; <code>Termin.doneDates</code>, <code>Occurrence.isDone</code>, <code>KontorTermineHandlers.done</code> per date)</td>
 </tr>
 </tbody>
-</table></div></section></main>
+</table></div>
+<h2>8. Final hand-over to M (S final, 20.12.2026 ~21:30 UTC, M #54)</h2>
+<p>S stops here. Everything is pushed on <code>claude/eloquent-sagan-kr435w</code>; nothing is half-done or uncommitted.</p>
+<h3>Per extra app: state → open items (file, next step)</h3>
+<div class=tw><table>
+<thead>
+<tr>
+<th>App</th>
+<th>State</th>
+<th>Open (file → next step)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scanner (vc 10)</td>
+<td>capture, OCR, fields, matching card („Passt zu“, „Ergänzen“), hand-over, quota</td>
+<td>handwriting (<code>docs/planung/</code> research, M #24) → only if Claas asks; final app id (Play list)</td>
+</tr>
+<tr>
+<td>Zeiten (vc 5)</td>
+<td>projects/hours in Kontor's DB, drafts via Kontor, hand-back</td>
+<td><code>applyOrderCover</code> runs after save (§1 gap); v1.1 list <code>docs/planung/CHC-KON-Vorschlag-Zeiten-v1.1-261220-v1.md</code> → Claas ticks; remove ZeitenMoved/ZeitenMirror once all test phones handed back</td>
+</tr>
+<tr>
+<td>Einkauf und Lager (vc 7)</td>
+<td>suppliers, orders + PDF, supplier invoices, stock</td>
+<td>automatic invoice matching (C4.3, Kontor rule, Z)</td>
+</tr>
+<tr>
+<td>Termine (vc 4)</td>
+<td>week/today, series, done/skip, phone calendar, reminders, Kontor links (D)</td>
+<td>final app id; Termine → „Zeit erfassen“ (Zeiten v1.1 #5)</td>
+</tr>
+<tr>
+<td>Kontor parts</td>
+<td>Verbund, handlers, matching, address editor, IBAN, duplicate hint</td>
+<td>Belege matching proposal (§2, #51.3); Personal scoping <code>docs/planung/CHC-KON-Scoping-Personal-261220-v1.md</code> → Claas answers ten questions</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Building and testing alone</h3>
+<ul>
+<li>Read <code>docs/dev-environment-setup.md</code> first (SDK, Maven mirror, no emulator).</li>
+<li>Module tests: <code>ANDROID_HOME=/opt/android-sdk ./gradlew :&lt;module&gt;:testDebugUnitTest --max-workers=2 -q --continue</code>
+  (modules: scanner, zeiten, einkauf, termine, verbund). Kontor: <code>:app:testGeneralDebugUnitTest --tests '…'</code>.</li>
+<li>Count results from <code>build/test-results/**/TEST-*.xml</code> and check the log for <code>^e:</code> – a compile error leaves <strong>old XML</strong>
+  that looks green.</li>
+<li>Screenshots: each module's <code>ProtocolShotsTest</code> → <code>build/protocol-shots/{phone,tablet}/</code>; Kontor guide shots →
+  <code>app/build/guide-shots/</code>. Picture guides: <code>tools/bildanleitung/make.py einkauf|zeiten &lt;out.pdf&gt;</code>. Artifact hub:
+  <code>tools/artifact-hub/build.sh</code> (see <code>docs/artifacts/README.md</code>).</li>
+<li>Module versionCodes: bump in the module's <code>build.gradle.kts</code> on every handed-over build; <code>:app</code> only by the release manager.</li>
+</ul>
+<h3>Known traps</h3>
+<ul>
+<li><strong>Verbund:</strong> every cross-app call goes through <code>:verbund</code> contracts and Kontor's signature-checked provider. Two apps
+  with different signing keys don't talk (by design – one key for all Kontor apps). Robolectric has no second app:
+  tests use the <code>call</code> hooks (<code>KontorData.call</code>, <code>ZeitenLiveReads.call</code>, <code>BelegeMirror.callBelege</code>, FakeKontor).
+  Add new fields as <strong>optional</strong> (older apps ignore them; null = keep Kontor's value, e.g. <code>Supplier.iban</code>).</li>
+<li><strong>Hand-back:</strong> Zeiten's old own DB is read once for „Daten an Kontor zurückgeben“; don't delete that code before all
+  test phones have done it.</li>
+<li><strong>All-or-nothing:</strong> multi-row saves are one Kontor call (<code>entry.upsertAll</code>, draft + link in one transaction); keep it
+  that way, and the calm „only complete entries are saved“ hint.</li>
+<li><strong>Matching:</strong> suggestions only, never automatic changes. „Ergänzen“ asks each time (Adresse geändert → swap +
+  background log; Zusätzliche Adresse → further delivery address). The GDPR request also clears IBAN, further addresses
+  and the address log (<code>CustomerPrivacy.kt</code>).</li>
+<li><strong>Schema 43:</strong> exactly one Rechnungsadresse per customer; a further address chosen as Rechnungsadresse swaps into
+  the customer's columns on save (<code>CustomerAddressesStore.save</code>). Room DB persists across tests in one class.</li>
+<li><strong>Compose tests:</strong> off-screen nodes in a non-scrolling Column don't get clicks (wrap in <code>verticalScroll</code>,
+  <code>performScrollTo</code>); one <code>setContent</code> per test.</li>
+<li><strong>Writing rule (Claas 20.12.):</strong> prose writes numbers below twelve as words and uses „und“; names keep „&amp;“; app texts
+  keep digits.</li>
+</ul></section></main>
 </body></html>
