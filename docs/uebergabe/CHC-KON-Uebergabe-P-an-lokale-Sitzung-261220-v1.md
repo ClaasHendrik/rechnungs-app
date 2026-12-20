@@ -87,21 +87,12 @@ Generators in `docs/investor/tools/` (pptxgenjs, python-docx, Playwright PDF) �
 ## 7. Open tasks (priority order)
 1. **After the talk with Jens:** update deck/summary/timeline with the outcome; decide target groups for per-group USP
    content; possibly change the launch scope.
-2. **Legal research (M #4, Claas 20.12.: do now, memo + source PDF, A in depth and B as overview + depth where
-   relevant):** `docs/investor/CHC-KON-Rechtliche-Anforderungen-<yymmdd>-v1.md` + source PDF. State when this file was
-   written: research started, network hosts for official sources were just allowed (gesetze-im-internet.de, bmas.de,
-   bundesregierung.de, ihk.de, eur-lex, zoll.de, bundesfinanzministerium.de, recht.bund.de). Interim findings (to be
-   verified against the statute texts):
-   - BAG 13.09.2022 (1 ABR 22/21): recording duty already today, from § 3 Abs. 2 Nr. 1 ArbSchG; form open.
-   - ArbZG reform: BMAS Referentenentwurf (reported June 2026): electronic recording on the day, 48-h weekly maximum,
-     firms ≤ 10 employees may stay non-electronic (as reported); **no cabinet decision found as of Dec 2026** – not law.
-   - § 17 MiLoG: recording within 7 days for mini-jobbers and § 2a SchwarzArbG sectors (Bau, Gastro, Gebäudereinigung,
-     Forstwirtschaft per memory – verify), salary thresholds in MiLoDokV (sources conflict – verify).
-   - Mindestlohn 13,90 € (2026), 14,60 € (2027); Minijob limit 603 € → 633 € (2027).
-   - EUDR: large/medium from 30.12.2026, micro/small from 30.06.2027; simplified one-off declaration for micro/small
-     primary operators; May 2026 simplification package – check Official Journal status; firewood coverage to verify.
-   - Pay transparency directive: deadline 07.06.2026 missed, German law expected 2027; < 50 employees largely exempt.
-   - BEG IV: retention for Buchungsbelege 10 → 8 years since 01.01.2025.
+2. **Legal research (M #4) – done 20.12.:** `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.{md,pdf,docx}` and
+   source dossier `CHC-KON-Rechtliche-Anforderungen-Quellen-261220-v1.pdf` (also as pages in the library artifact). Key points:
+   recording working time is mandatory today (form free); Bau and Forst plus all mini-jobbers: start/end/duration within
+   7 days (§ 17 MiLoG); ArbZG reform still a draft (≤10 staff may use paper); EUDR for firewood possibly from
+   30.12.2026 (EUTR exception) – tell the pilot; NachwG: Bau/Forst need signed paper contracts. Open: the „(verify)“
+   points against official texts (gesetze-im-internet.de was only partly reachable), Zeiten gaps (§ A4) with Z.
 3. Documents D1–D7 (after Jens): memo/business plan, branding deck (incl. colour reserve), market, scenarios (low/central/
    high), future potential, financials (two number sets).
 4. Image round 2 → place new images (as delivered).
