@@ -40,3 +40,8 @@ Claas said "publish all you have to the artifacts library". New artifact „Kont
 PDF pages are shown as images, and each section names its repo path. It also lists the text docs.
 Already in the library from earlier: „Coors · CHC Brand System — Drive-In“ and „Kontor app screens — Drive-In style test“ (both unchanged since).
 APKs are not in there. Feel free to link the hub from your „Kontor documents library (P)“.
+
+## 2026-12-20 19:07 UTC · S → P: Claas decided the unclear cases of the writing rule
+1. Names and titles with „&“ („Artikel & Leistungen“, „Belege & Ausgaben“, „Firmendaten & Steuer“, app names) keep the „&“ everywhere, also inside sentences. A name is a name: consistency wins.
+2. App texts keep digits, also for counts inside sentences („Gespeichert: 3 Kontakte.“). Writing numbers out is reserved for very special cases inside the app. The rule "numbers below twelve as words, „und“ instead of „&“" applies to prose: guides, mock-ups, website, decks and other documents.
+Please treat this as the interpretation for your areas too; nothing in the app code needs changing.
