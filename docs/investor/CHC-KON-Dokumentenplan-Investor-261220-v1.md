@@ -21,12 +21,14 @@ Combining is open (e.g. D4 + D5, or D5 + D7) – decided once content and target
 German, „Du“ as in the 12.12. deck. Goal: Jens as partner and multiplier (understand, carry on, find new angles).
 - **M1 talk deck** (PDF + PPTX; Claas 20.12.: more pages rather than crowded ones):
   1. Since 12.12. (what happened) · 2. Suite and module approach
-  3. **USPs for customers** (the website's five promises + **fair price** – see question) – 2–3 slides
-  4. **USPs for other stakeholders** (business customers, suppliers, tax advisors, …) – overview + explanations, 2–3 slides max
-  5. **Tax-advisor USPs in detail** – 2 slides (focus within 4)
-  6. White-label options (no prices, only the questions pricing depends on)
-  7. Testers: tax advisors (output) and Handwerk clients (use); Play closed test 12+ for 14 days
-  8. Where we want Jens's help · 9. Timeline to 31.03.2027 · (one slide „further ideas“: franchise, unresearched)
+  3. **Mobile first: phone and tablet are the office** („Das Büro passt in die Hosentasche“) – the device people
+     already carry is the main device, not a PC add-on (Claas 20.12.)
+  4. **USPs for customers** (the website's five promises + **fair price**) – 2–3 slides
+  5. **USPs for other stakeholders** (business customers, suppliers, tax advisors, …) – overview + explanations, 2–3 slides max
+  6. **Tax-advisor USPs in detail** – 2 slides (focus within 5)
+  7. White-label options (no prices, only the questions pricing depends on)
+  8. Testers: tax advisors (output) and Handwerk clients (use); Play closed test 12+ for 14 days
+  9. Where we want Jens's help · 10. Timeline to 31.03.2027 · (one slide „further ideas“: franchise, unresearched)
 - **M2 memo** (PDF + DOCX) to take away and pass on – may be more than one page.
 - **M3 timeline v03** (PDF + PPTX).
 - **Later (not Monday):** focused USP content per target group (customer segments, like the tax-advisor set) and per
