@@ -1,7 +1,7 @@
-# Image brief round 2 – CHC-KON-Bildbriefing-Runde2-261220-v1
+# Image brief round 2 – CHC-KON-Bildbriefing-Runde2-261220-v2
 
 Follow-up to `CHC-KON-Bildbriefing-261220-v1` (round 1, delivered 20.12.2026: character sheets C1–C3, comics 13–17).
-Written by P for Claas to pass on. **Self-contained:** style rules, characters and formats are repeated below.
+Written by P for Claas to pass on. v2: real app icons as top priority, caption „Kontor im Zentrum“ (K8, K9). **Self-contained:** style rules, characters and formats are repeated below.
 The round-1 images are in use on the website as delivered; the corrections in §1 replace them later.
 
 **Attach as reference images** (all in the zip, folder `referenzen/`):
@@ -12,6 +12,12 @@ The round-1 images are in use on the website as delivered; the corrections in §
 
 ## 1. Corrections to round 1 (regenerate only the named panel, keep everything else)
 
+**Priority (Claas, 20.12.): real logos first.** Wherever an app appears in a picture (phone home screen, app tile,
+screen header), use the **actual app icon** from the attached `icon-*.png` files, exactly as given – no made-up
+logos, no stylised „K“. This matters more than readable text in the small screen details: small screen text may
+stay blank (grey bars), the icons may not be invented.
+
+
 | # | Comic / panel | Problem | Prompt for the corrected panel |
 |---|---|---|---|
 | K1 | 13 · panel 2 „IM TRANSPORTER“ | Jonas holds the phone with one hand on the steering wheel – reads as phone use while driving | Jonas sits in the **parked** van, driver door open, engine off, both hands on the phone, photographing a receipt that lies on the dashboard. No hand on the steering wheel. |
@@ -20,6 +26,8 @@ The round-1 images are in use on the website as delivered; the corrections in §
 | K4 | 15 · panel 3 „ÜBERSICHT“ | header on the tablet reads „DBERSICHT“ | tablet header without text (grey bar), or exactly „Übersicht“ |
 | K5 | 17 · panel 3 „FREITAG“ | header on the tablet is garbled („Pashrmes“) | tablet header without text (grey bar), or exactly „Stunden“ |
 | K6 | all five comics | thin white edge along the top and left of the canvas | navy #101A33 right to every edge, no frame, no border |
+| K8 | 13 · caption panel 1 | caption reads „Kontor in der Mitte – dazu nur, was Ihr Betrieb braucht.“ | caption exactly: „Kontor im Zentrum – dazu nur, was Ihr Betrieb braucht.“ |
+| K9 | all comics, rounds 1 and 2 | app tiles and screens use invented or generic logos | every app tile/icon = the matching `icon-*.png` (Kontor, Belege, Scanner, Zeiten, Einkauf & Lager, Termine); other tiles plain coloured squares without symbols |
 | K7 | all five comics (minor) | kicker is „KONTOR MODULE“, brief says „KONTOR · MODULE“ | middle dot between the two words |
 
 **Before use – Claas only:** comic 16, panel 4: the firewood man must not resemble the real pilot business owner.
@@ -123,7 +131,7 @@ All: [STYLE RULES], **no text in the image**, **free space on the left third** f
 - **3 or 4 panels** in a row, each a slightly tilted-looking card with an offset dark shadow, cream paper frame.
 - Each panel: a **label tab** top left, mustard yellow **#F2C94C** with dark navy uppercase text (time, place or step).
 - Below each picture: **caption box**, cream **#F5F1E6**, dark navy text, one short German sentence („Sie“ form or neutral).
-- Screens in panels show **simple, clean UI** (white cards, one green check or a coral button #E85A4A) – no real logos.
+- Screens in panels show **simple, clean UI** (white cards, one green check or a coral button #E85A4A) – no logos of other companies; Kontor app icons only as the attached `icon-*.png`.
 
 **Colour anchors (Nordlicht II):** midnight #101A33 · coral #E85A4A (Kontor, buttons) · mustard #F2C94C (tabs) ·
 cream #F5F1E6 · app colours: Belege orange #F59A4A, Scanner sky #6FB8F0, Zeiten lavender #B6A7F2, Einkauf & Lager

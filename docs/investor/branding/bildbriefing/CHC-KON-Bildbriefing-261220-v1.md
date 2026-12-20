@@ -89,7 +89,7 @@ each panel (no text anywhere). Panel 1: … Panel 2: …“* – blank device sc
 
 | # | Tab | Scene | Caption |
 |---|---|---|---|
-| 1 | STARTBILDSCHIRM | Close-up of Jonas's phone home screen: one coral app tile in the middle, several **blank coloured tiles** around it (orange, sky, lavender, mustard) – no symbols, no text | Kontor in der Mitte – dazu nur, was Ihr Betrieb braucht. |
+| 1 | STARTBILDSCHIRM | Close-up of Jonas's phone home screen: the Kontor app icon (`icon-kontor.png`) in the centre, several **blank coloured tiles** around it (orange, sky, lavender, mustard) – no symbols, no text | Kontor in der Mitte – dazu nur, was Ihr Betrieb braucht. |
 | 2 | IM TRANSPORTER | Jonas in the van photographs a crumpled receipt with the phone; the receipt is on the dashboard | Beleg fotografiert – landet gleich bei Kontor. |
 | 3 | AUF DER BAUSTELLE | Lena on a building site taps a big start button on her phone, a stopwatch-like screen (lavender accent) | Stunden erfasst, ohne Zettel. |
 | 4 | ABENDS | Jonas at the kitchen table, tablet shows an invoice draft with a coral button, cup of tea, relaxed | Alles an einem Ort – auf dem eigenen Gerät. |
