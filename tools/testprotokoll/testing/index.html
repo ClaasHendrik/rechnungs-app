@@ -244,6 +244,7 @@ function wireName() {
 }
 
 function resultBox(now, c) {
+  if (c && c.kind === "info") return ""; // info page (e.g. the test-week plan): nothing to record
   if (c && c.kind === "frage") return `<div class="box"><h3>Ihre Antwort</h3>
     <textarea id="note" maxlength="4000" placeholder="Ihre Antwort – gern in eigenen Worten">${esc(now?.note || "")}</textarea>
     <div class="row"><button class="btn" id="save" disabled>Antwort speichern</button><span class="msg" id="msg">${now ? "Zuletzt gespeichert: " + esc(new Date(now.time).toLocaleString("de-DE")) : ""}</span></div>

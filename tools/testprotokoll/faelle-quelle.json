@@ -4,6 +4,14 @@
  "app": "0.9.51",
  "cases": [
   {
+   "id": "testwoche",
+   "section": "Testwoche",
+   "app": "alle",
+   "kind": "info",
+   "title": "Testwoche 21.–24.12.: was an welchem Tag",
+   "html": "<p>Pro Tag ein Block von 1–2 Stunden. Zuerst das Neue seit Build 763. Was nicht fertig wird, rutscht auf den nächsten Tag.</p><p><b>Montag 21.12. – Zusatz-Apps in Kontor:</b> TF 148, 153, 154 · TF 142, 146 · TF 147, 149 (nur mit alten Daten) · TF 144, 150, 155, 164 · TF 143, 145, 151, 152</p><p><b>Dienstag 22.12. – Termine:</b> TF 156, 157 · TF 168 · TF 158, 163, 167 · TF 159 · TF 160, 161, 162</p><p><b>Mittwoch 23.12. – Einkauf, Scanner, Kunden:</b> TF 170 · TF 166 · TF 169 · TF 165 (wenn Zeit ist)</p><p><b>Donnerstag 24.12. – Nachtesten:</b> alles „Teilweise“ oder „Nicht bestanden“ im neuesten Build noch einmal, dann die Allgemeinen Fragen.</p><p>Vorher einmal: zuerst Kontor installieren, dann die Zusatz-Apps; eine Datensicherung machen; nur TEST-Daten verwenden.</p>"
+  },
+  {
    "id": "info-start",
    "title": "Vor dem Start",
    "section": "Hinweise",
