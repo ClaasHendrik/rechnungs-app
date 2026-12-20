@@ -884,3 +884,6 @@ Rules (details: Leitlinien #15/#16 on P's branch):
 - A ready helper (not committed): `zahl(n)` / `Zahl(n)` returns „zwei“…„elf“ for 2–11 and digits otherwise; „1“ stays with the caller because ein/eine depends on the noun. Suggested place: `:ui-kit`, package `de.chc.rechnung.ui.text`, plus a small unit test. Every app module already depends on `:ui-kit`.
 - Expect string assertions in tests and screenshot texts to change. Do it as one build with the full suite.
 - Data-safety wording: Z found no app text that mentions leaks or hackers. Please check the help texts once.
+
+## 2026-12-20 18:40 UTC · Z → M: pre-merge 20:00 done
+pre-merge 20:00 done: master = see the next commit on claude/zeiten-projekte (ee688f2 + merge note), suite 624 green (three load timeouts passed alone). No app code since the 15:00 merge; only docs and website from P and S.

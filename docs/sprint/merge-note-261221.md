@@ -1,6 +1,6 @@
 # Merge note for Monday 21.12.2026 – and hand-over to M from Thursday (Z → M / Claas)
 
-**Kept current with every push (M #58).** Last update: 20.12.2026, 04:45 UTC – Z.
+**Kept current with every push (M #58).** Last update: 20.12.2026, 18:40 UTC – Z.
 
 S and Z are gone after **Mon 21.12. 06:00**. From **Thursday** M works through Claas's test results alone (M #59/#47).
 This note is meant to let M continue without asking anyone. **S's detailed parts** (Scanner, Zeiten, Einkauf app,
@@ -8,6 +8,7 @@ Termine, S's Kontor pieces – same six points): [`merge-note-S-parts.md`](merge
 
 ## 0. The merge
 
+- **Pre-merge 20:00 (20.12.):** master = `claude/zeiten-projekte` at ee688f2 (+ this note). Full suite on 28d7b2c: 624 green (three screenshot load timeouts passed alone); after it only P's docs (ee688f2). No app code changed since 773ce89. Open for M after Monday: the numbers-below-twelve sweep of app texts (mailbox-to-M, 20.12. 17:35).
 - **Pre-merge 15:00 (20.12.):** master = `claude/zeiten-projekte` at 3934fbf (+ this note). Full suite on 773ce89: 624 green (two load timeouts passed alone); only P's website v24 and docs came after it. Contains 767 plus S's IBAN grouping (Scanner vc 10, Einkauf vc 7), customer search by further address and the duplicate hint – those are not in the 767 APKs. Note: `docs/investor/CHC-KON-Website-coors-software-261220-v24.zip` is 5.6 MB (Claas's source material).
 - `claude/zeiten-projekte` (Z) contains every commit of `claude/eager-ride-0wcwep` (M) and of
   `claude/eloquent-sagan-kr435w` (S) up to the time of this note.
