@@ -133,6 +133,9 @@ Status 20.12.2026. „Relevance“ = for Handwerk/Bau/Forst micro businesses (�
 
 - Verify the **(verify)** points against official texts (once gesetze-im-internet.de is reachable; EUR-Lex; BLE).
 - Ask Jens: which records do tax advisors get asked for in Zoll/Finanzamt checks of small Handwerk clients?
+- Ask Jens (B3): Kontor's final invoice puts the full job in the lines and VAT breakdown, the paid partial invoices
+  (gross) in TotalPrepaidAmount (BT-113), plus a note listing each partial invoice with net, VAT and gross. Is that
+  what tax advisors expect under the 3rd BMF letter (15.10.2026) and the simplification reported to run to 30.06.2030? (Z, 20.12.)
 - Decide with Z which A4 gaps go into the Zeiten roadmap.
 
 ## Sources (details and original passages in the source PDF)
