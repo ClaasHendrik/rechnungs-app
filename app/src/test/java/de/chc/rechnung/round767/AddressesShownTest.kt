@@ -2,6 +2,7 @@ package de.chc.rechnung.round767
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
@@ -48,5 +49,14 @@ class AddressesShownTest {
         assertEquals(listOf(C.Place("Scheune", "TEST-Feldweg", "1", "00004", "TEST-Au")), k.places)
         // Round trip: an older Termine app simply ignores the field; a customer without places sends none.
         assertTrue(C.kunden(C.kundenJson(listOf(C.Kunde(9, name = "TEST Ohne")))).single().places.isEmpty())
+    }
+
+    @Test fun searchFindsACustomerByAFurtherAddress() {
+        customer()
+        rule.setContent { RechnungTheme { de.chc.rechnung.ui.screens.CustomersScreen(onOpenCustomer = {}, onOpenHistory = {}) } }
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasText("TEST Hof Berger")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("Feldweg")
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasText("Gefunden über: Scheune – TEST-Feldweg 1, 00004 TEST-Au")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("TEST Hof Berger").assertExists()
     }
 }

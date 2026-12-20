@@ -65,6 +65,7 @@ Gaps (all deliberate for v1, none hidden):
   in fours (`IbanInput` in CustomersScreen). TF 170 screenshots: `guide/Guide767AdressenTest` → N767_01–03.
   IBAN shown in fours everywhere: `de.chc.verbund.Iban` (grouping, paste, calm check) in Scanner fields and the Einkauf
   supplier form; Kontor's match differences send the IBAN grouped (supplement still normalises). Scanner vc 10, Einkauf vc 7.
+  Customer list search also finds further addresses („Gefunden über: …“).
   Einkauf supplier form: optional IBAN (`KontorEinkaufContract.Supplier.iban`, null = older app, Kontor keeps it).
 - M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
   `ExtraAppContrastTest` checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)

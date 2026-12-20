@@ -72,7 +72,16 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
     // 761 (Einkauf A1): Alle / Kunden / Lieferanten – offered only once a contact is marked as supplier.
     var roleFilter by rememberSaveable { mutableStateOf("ALLE") }
     val hasSuppliers = customers.any { it.contactRole.isSupplier }
-    val filtered = remember(customers, query, custSort, custDesc, roleFilter, hasSuppliers) {
+    // Claas 20.12.2026: the search also finds a customer by a further (delivery) address.
+    val extraAddresses by produceState(emptyMap<Long, List<de.chc.rechnung.data.CustomerAddress>>(), customers) {
+        value = app.database.customerAddressDao().allAddresses().groupBy { it.customerId }
+    }
+    fun ownHit(c: de.chc.rechnung.data.Customer, q: String) =
+        listOf(c.name, c.city, c.postalCode, c.street, c.email, c.phone, c.customerNumber.orEmpty()).any { it.contains(q, ignoreCase = true) }
+    fun extraHit(c: de.chc.rechnung.data.Customer, q: String) = extraAddresses[c.id].orEmpty().firstOrNull { a ->
+        listOf(a.label, a.street, "${a.street} ${a.houseNumber}", a.postalCode, a.city).any { it.contains(q, ignoreCase = true) }
+    }
+    val filtered = remember(customers, query, custSort, custDesc, roleFilter, hasSuppliers, extraAddresses) {
         val q = query.trim()
         val byRole = when {
             !hasSuppliers -> customers
@@ -81,9 +90,7 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
             else -> customers
         }
         val hits = if (q.isBlank()) byRole
-        else byRole.filter { c ->
-            listOf(c.name, c.city, c.postalCode, c.street, c.email, c.phone, c.customerNumber.orEmpty()).any { it.contains(q, ignoreCase = true) }
-        }
+        else byRole.filter { c -> ownHit(c, q) || extraHit(c, q) != null }
         val cmp: Comparator<de.chc.rechnung.data.Customer> = when (custSort) {
             "NUMBER" -> compareBy({ it.customerNumber?.toLongOrNull() ?: Long.MAX_VALUE }, { it.customerNumber.orEmpty() })
             "PLACE" -> compareBy({ it.postalCode }, { it.city.lowercase() }, { it.name.lowercase() })
@@ -153,6 +160,12 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
                                     listOfNotNull(customer.customerNumber?.let { "Nr. $it" }, "${customer.postalCode} ${customer.city}".trim().ifBlank { null })
                                         .joinToString(" · ").ifBlank { customer.taxStatus.label }
                                 )
+                                // Found only through a further address: say which one.
+                                val q = query.trim()
+                                if (q.isNotBlank() && !ownHit(customer, q)) extraHit(customer, q)?.let { a ->
+                                    Text("Gefunden über: " + listOf(a.label, CustomerAddressesStore.oneLine(a.street, a.houseNumber, a.postalCode, a.city))
+                                        .filter { it.isNotBlank() }.joinToString(" – "), style = MaterialTheme.typography.bodySmall)
+                                }
                                 if (s != null && s.totalOutstanding.signum() > 0) {
                                     Text(
                                         if (s.totalOverdue.signum() > 0 && s.totalOverdue.compareTo(s.totalOutstanding) != 0) "Überfällig: ${custEur.format(s.totalOverdue)} (offen ${custEur.format(s.totalOutstanding)})"
