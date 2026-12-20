@@ -3285,3 +3285,6 @@ All rules for every session in `docs/working-guidelines.md` (linked from CLAUDE.
 ## 20.12.2026 — Price plan; „no INTERNET“ is a soft promise (Claas, via P #4)
 1. End-user price: **8 € / month, 10 % discount for yearly payment** (replaces „10–15 %, nothing decided“ of 17.12.).
 2. „No INTERNET permission“ (D-8) is a **soft promise**: it may change only if Play Billing needs a narrowly limited connection (Claas's internal-track test). Business data is never sent automatically; anonymised data only for support after the user confirms. External documents carry this as a footnote.
+
+## 20.12.2026 — Pre-merges to master at 15:00 and 20:00 (Claas)
+Access to S/Z/P may end this evening. Z merges all branches to master at 15:00 and 20:00 Berlin after a green full suite (in addition to Mon 05:00); S/P push by 14:30/19:30; M checks at 15:30/20:30 and merges the last green state if Z has not.
