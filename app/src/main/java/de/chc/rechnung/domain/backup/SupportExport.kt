@@ -101,6 +101,10 @@ object SupportExport {
         // 764 (Termine): titles, notes, addresses and the people's names of appointments.
         runCatching { db.execSQL("UPDATE appointments SET title = 'Termin ' || id, notes = '', street = '', houseNumber = '', postalCode = '', city = ''") }
         runCatching { db.execSQL("UPDATE appointment_workers SET worker = 'Person ' || rowid") }
+        // Schema 43: IBANs, extra addresses and the address change log.
+        runCatching { db.execSQL("UPDATE customers SET iban = CASE WHEN iban = '' THEN '' ELSE 'DE00000000000000000000' END") }
+        runCatching { db.execSQL("UPDATE customer_addresses SET label = CASE WHEN label = '' THEN '' ELSE 'Adresse ' || id END, street = 'Musterstraße', houseNumber = CAST(id AS TEXT), postalCode = '00000', city = 'Musterstadt'") }
+        runCatching { db.execSQL("DELETE FROM customer_address_log") }
         // 731: own intro texts can name an object or an occasion.
         for (t in listOf("invoices", "recurring_invoices")) runCatching { db.execSQL("UPDATE $t SET introText = CASE WHEN introText IS NULL THEN NULL ELSE '(Text entfernt)' END") }
         // 732: the job label may name a site or a customer ("Badsanierung Müller").

@@ -96,7 +96,7 @@ other.
 - **Free-tier limits:** active in code, but only reachable by setting the debug switch to „Kostenlos“.
 - S's areas: nothing hidden, only defaults (S's parts §3).
 
-## 4. Database schema history since 38 (current: **42**)
+## 4. Database schema history since 38 (current: **43**)
 | Version | What | Who | Migration |
 |---|---|---|---|
 | 38 | Einkauf A: suppliers, purchase articles | Z | `MIGRATION_37_38` |
@@ -104,8 +104,9 @@ other.
 | 40 | `handback_batches` (idempotent hand-back) | Z | `verbund/Handback.kt` `MIGRATION_39_40` |
 | 41 | Termine: `appointments`, `appointment_workers`, `appointment_skips` (new tables only) | Z for S | `termine/TermineMigration.kt` `MIGRATION_40_41` |
 | 42 | Termine: `appointment_dones` (single dates of a series marked done; new table only) | Z for S | `termine/TermineMigration.kt` `MIGRATION_41_42` |
+| 43 | Customers: optional `iban`, `mainIsDelivery`; new `customer_addresses` (extra/delivery addresses) and `customer_address_log` (background log); customer stamps also watch iban/mainIsDelivery | Z for S | `data/CustomerAddresses.kt` `MIGRATION_42_43` |
 
-- Each migration has a test: `Migration40Test` (round763/HandbackTest.kt) `termine/Migration41Test` and `termine/Migration42Test`. Room schemas
+- Each migration has a test: `Migration40Test` (round763/HandbackTest.kt) `termine/Migration41Test`, `termine/Migration42Test` and `data/Migration43Test`. Room schemas
   are in `app/schemas/`.
 - Backup copies the whole DB file. The support export anonymises appointments (`SupportExport.anonymize`).
 - PcExport carries `dbVersion` (PcExportTest expects 41).

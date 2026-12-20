@@ -43,6 +43,10 @@ class SupportExportTest {
         app.database.openHelper.writableDatabase.execSQL("INSERT INTO appointments (id, title, kind, date, addressMode, street, houseNumber, postalCode, city, notes, status, phoneCalendar, createdAt) " +
             "VALUES (901, 'TEST Aufmaß Zwiebelmann', 'TERMIN', 0, 'OWN', 'TEST Zwiebelweg', '8', '12345', 'TEST Zwiebelstadt', 'TEST Schlüssel bei Zwiebelmann', 'PLANNED', 0, 0)")
         app.database.openHelper.writableDatabase.execSQL("INSERT INTO appointment_workers (appointmentId, worker) VALUES (901, 'TEST Zwiebelmann jun.')")
+        // Schema 43: IBAN, an extra address and the address log must not survive.
+        app.database.openHelper.writableDatabase.execSQL("UPDATE customers SET iban = 'DE89370400440532013000' WHERE id = $c")
+        app.database.openHelper.writableDatabase.execSQL("INSERT INTO customer_addresses (customerId, label, street, houseNumber, postalCode, city) VALUES ($c, 'TEST Lager Zwiebelmann', 'TEST Zwiebelgasse', '3', '12345', 'TEST Zwiebelstadt')")
+        app.database.openHelper.writableDatabase.execSQL("INSERT INTO customer_address_log (customerId, changedAt, oldAddress, newAddress, source) VALUES ($c, 1, 'TEST Alter Zwiebelweg 1', 'TEST Neuer Zwiebelweg 2', 'EDIT')")
         val file = SupportExport.create(app)
         val contents = BackupArchive.read(file.readBytes())
         assertFalse(contents.settingsJson.contains("Mustermann"))
@@ -65,7 +69,7 @@ class SupportExportTest {
         }
         val raw = String(contents.database, Charsets.ISO_8859_1)
         assertFalse(raw.contains("Maria Beispiel"))
-        for (secret in listOf("Zwiebelmann", "TEST-991", "ZW-4711")) assertFalse(secret, raw.contains(secret))
+        for (secret in listOf("Zwiebelmann", "Zwiebelgasse", "Zwiebelweg", "TEST-991", "ZW-4711", "DE89370400440532013000")) assertFalse(secret, raw.contains(secret))
         for (secret in listOf("1234567", "98765", "Zwiebelmann")) assertFalse(secret, contents.settingsJson.contains(secret))
     }
 }
