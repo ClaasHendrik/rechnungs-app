@@ -297,18 +297,18 @@ async function icon(name, color, size = 256) {
 
   // ---------- 11b Price comparison
   s = slide("CONTENT", "Fairer Preis im Vergleich", "Monatliche Listenpreise netto, Stand Dezember 2026 – vor externer Nutzung beim Anbieter prüfen");
-  const prices = [["Kontor (8 € inkl. MwSt.)", 6.72], ["sevDesk „Rechnung“", 11.90], ["Lexware Office M", 12.90], ["Craftnote (ab, Jahresabo)", 14.90], ["plancraft Business", 74.90], ["ToolTime Solo", 89.00]];
+  const prices = [["Kontor (8 € inkl. MwSt.)", 6.72], ["WISO MeinBüro Web XS (Jahresabo)", 9.00], ["Accountable Rechnungen Plus (Jahresabo)", 9.90], ["sevDesk „Rechnung“", 11.90], ["Lexware Office M", 12.90], ["Odoo Standard (US-$, je Nutzer)", 24.90], ["plancraft Business", 74.90], ["ToolTime Solo", 89.00]];
   s.addChart(pres.charts.BAR, [{ name: "€ netto / Monat", labels: prices.map(p => p[0]), values: prices.map(p => p[1]) }], {
-    x: M, y: 1.75, w: 7.4, h: 4.6, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.coral, K.dusk, K.dusk, K.frost, K.frost, K.frost],
+    x: M, y: 1.75, w: 7.4, h: 4.6, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.coral, K.dusk, K.dusk, K.dusk, K.dusk, K.frost, K.frost, K.frost],
     showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "#,##0.00 €", dataLabelFontSize: 12, dataLabelColor: K.midnight, dataLabelFontFace: "+mn-lt",
-    catAxisLabelFontSize: 13, catAxisLabelColor: K.midnight, catAxisLabelFontFace: "+mn-lt", valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
-    showLegend: false, barGapWidthPct: 45, objectName: "Preisvergleich" });
+    catAxisLabelFontSize: 11, catAxisLabelColor: K.midnight, catAxisLabelFontFace: "+mn-lt", valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
+    showLegend: false, barGapWidthPct: 40, objectName: "Preisvergleich" });
   card(s, M + 7.7, 1.75, 4.4, 4.6, K.midnight);
   txt(s, "Im Grundpreis von Kontor", { x: M + 8.0, y: 1.95, w: 3.9, h: 0.5, bold: true, fontSize: 17, color: K.white });
   const incl = ["E-Rechnung senden und empfangen", "acht Branchenpakete, kostenlos", "offline, ohne Konto, ohne Hersteller-Server", "Export für die Kanzlei, DATEV-Format (Vorschau)", "kostenlos starten, ohne Zeitlimit"];
   txt(s, incl.map((b, j) => ({ text: b, options: { bullet: true, breakLine: j < incl.length - 1 } })), { x: M + 8.0, y: 2.55, w: 3.9, h: 2.4, fontSize: 14, color: K.frost, paraSpaceAfter: 6 });
   txt(s, [{ text: "Unser Anspruch: ", options: { bold: true, color: K.coralLight } }, { text: "die bessere App zum Einstieg – mehr Qualität für weniger Geld.", options: { color: K.white } }], { x: M + 8.0, y: 5.15, w: 3.9, h: 1.0, fontSize: 14 });
-  footnote(s, "Preise laut Vergleichsportalen (u. a. trusted.de, fuer-gruender.de, kostenlose-erechnung.de), monatliche Zahlung soweit angegeben; Kontor netto = 8 € / 1,19. Rechnungsprogramme und Handwerker-Software haben unterschiedlichen Funktionsumfang.");
+  footnote(s, "Preise laut Anbieterseiten (Accountable, Odoo) und Vergleichsportalen (u. a. trusted.de, norman.finance, kostenlose-erechnung.de); Kontor netto = 8 € / 1,19. Mehrere Anbieter haben auch einen kostenlosen Einstiegstarif. Funktionsumfang unterschiedlich.");
   s.addNotes("Claas 20.12.: Vergleich mit Wettbewerbspreisen, Kontor als „die bessere App zum Einstieg – höhere Qualität für weniger Geld“. Hinweis P: Die Qualitätsaussage ist als Anspruch formuliert, nicht als belegter Vergleich (Regel: keine unbelegten Vergleiche). Preise aus Drittquellen, teils widersprüchlich (HERO: 59–69 € je nach Quelle, deshalb weggelassen). Lexware Office S kann keine Rechnungen schreiben, daher M. sevDesk hat einen dauerhaft kostenlosen Tarif (3 Rechnungen/Monat).");
 
   // ---------- 12 Stakeholders map
