@@ -3304,3 +3304,14 @@ this as a footnote. Until Claas decides D-8, Kontor builds still ship without IN
 ## 20.12.2026 — Final app ids (Claas, Z chat)
 Keep `de.chc.<name>` for the extra apps: `de.chc.belege`, `de.chc.scanner`, `de.chc.zeiten`, `de.chc.einkauf`,
 `de.chc.termine`. Kontor stays `de.chc.rechnung`. Testers' installs keep working; no reinstall needed.
+
+## 20.12.2026 — Launch scope: Kontor alone on 31.03.2027 (working assumption, Claas via P)
+Plan with Kontor launching alone on 31.03.2027; the five extra apps (Belege, Scanner, Zeiten, Einkauf & Lager, Termine)
+follow after launch as their own apps. January work stays on Kontor v1.0. **A working assumption, not a final decision**:
+it is what we know we can deliver, and Claas may adjust it after the talk with Jens (21.12.) or later. Open: whether
+Google's 12-tester / 14-day closed-test rule applies per app. Timeline: `docs/investor/2612-Gespraech-Jens/CHC-KON-Zeitplan-261220-v4.pdf`.
+
+## 20.12.2026 — Guiding principles: „underpromise and overdeliver“; rational, no emotional appeals (Claas via P)
+Plans, dates and claims are built on what we know we can deliver; anything uncertain is marked as an assumption or
+option, never as a commitment. Investor documents stay rational, without emotional appeals. Details:
+`docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (#13, #14).
