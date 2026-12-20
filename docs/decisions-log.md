@@ -3282,13 +3282,6 @@ Full text: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (P).
 ## 20.12.2026 — Consolidated working guidelines (Claas)
 All rules for every session in `docs/working-guidelines.md` (linked from CLAUDE.md); new Claas rules go into the log and that file.
 
-## 20.12.2026 — Price plan; „no INTERNET“ is a soft promise (Claas, via P #4)
-1. End-user price: **8 € / month, 10 % discount for yearly payment** (replaces „10–15 %, nothing decided“ of 17.12.).
-2. „No INTERNET permission“ (D-8) is a **soft promise**: it may change only if Play Billing needs a narrowly limited connection (Claas's internal-track test). Business data is never sent automatically; anonymised data only for support after the user confirms. External documents carry this as a footnote.
-
-## 20.12.2026 — Pre-merges to master at 15:00 and 20:00 (Claas)
-Access to S/Z/P may end this evening. Z merges all branches to master at 15:00 and 20:00 Berlin after a green full suite (in addition to Mon 05:00); S/P push by 14:30/19:30; M checks at 15:30/20:30 and merges the last green state if Z has not.
-
 ## 20.12.2026 — Termine in Kontor: option „D“ (Claas, S chat)
 Separate apps with direct buttons both ways, no Termine cards in Kontor. With Termine installed Kontor shows „Termine“
 on Home and „Termin planen (in Termine)“ on the customer and order pages (opens Termine prefilled); Termine has a
@@ -3322,3 +3315,13 @@ Google's 12-tester / 14-day closed-test rule applies per app. Timeline: `docs/in
 Plans, dates and claims are built on what we know we can deliver; anything uncertain is marked as an assumption or
 option, never as a commitment. Investor documents stay rational, without emotional appeals. Details:
 `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (#13, #14).
+
+## 20.12.2026 — Pre-merges to master at 15:00 and 20:00 (Claas)
+Access to S/Z/P may end this evening. Z merges all branches to master at 15:00 and 20:00 Berlin after a green full suite (in addition to Mon 05:00); S/P push by 14:30/19:30; M checks at 15:30/20:30 and merges the last green state if Z has not.
+
+## 20.12.2026 — Website rules (Claas, via P #9, website v23)
+1. On the website, apps outside Kontor are „In Entwicklung“, never „im Test“ (investor documents may say „im Test“).
+2. No Branchenpaket count on the website.
+3. No price argument towards customers: price positioning is for investors and partners only, so competitors do not
+   read Kontor as a price disruptor early.
+Website v23: `website/coors-software-v23/`; decisions table `docs/investor/CHC-KON-Website-Aenderungsliste-261220-v1.md` §4.
