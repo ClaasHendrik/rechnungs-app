@@ -76,6 +76,8 @@ Gaps (all deliberate for v1, none hidden):
 - Storyboard proposal 2: a record opened in Kontor from an extra app opens in the caller's task, so a second Kontor
   window can exist next to Kontor's own task – accepted for now; next step only if Claas finds it confusing.
 - Final app ids (Scanner, Termine) on Claas's Play list.
+- M #51 (remaining capacity, 20.12.): 1. Personal (HR record) scoping, no code – `docs/planung/CHC-KON-Scoping-Personal-261220-v1.md`
+  (ten questions for Claas with defaults; §8 legal requirements = placeholder for P's research).
 
 ## 3. Switched off / hidden
 Nothing half-built is hidden. Defaults that look like „off“: Termine phone calendar and reminders default **aus**
