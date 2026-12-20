@@ -1,0 +1,95 @@
+package de.chc.rechnung.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.TextButton
+import de.chc.rechnung.verbund.KontorKontakteHandlers
+import de.chc.verbund.KontorKontakteContract as K
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * Kontor's own „Passt zu …“ (M #48.2, Claas 20.12.2026: e-invoices use the same matching as the Scanner): the best
+ * 1–3 contacts with plain reasons; „Das ist es“, then tick what to take over. Nothing changes by itself.
+ */
+@Composable
+fun ContactMatchCard(app: RechnungApp, query: K.Query, title: String = "Absender in Kontor") {
+    var candidates by remember(query) { mutableStateOf<List<K.Candidate>?>(null) }
+    var chosen by remember(query) { mutableStateOf<K.Candidate?>(null) }
+    var dismissed by remember(query) { mutableStateOf(false) }
+    var message by remember(query) { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(query) { candidates = withContext(Dispatchers.IO) { runCatching { KontorKontakteHandlers.match(app, query) }.getOrDefault(emptyList()) } }
+    val list = candidates ?: return
+    if (dismissed || list.isEmpty()) return
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+            val c = chosen
+            if (c == null) {
+                Text(if (list.size == 1) "Passt vielleicht zu diesem Kontakt:" else "Passt vielleicht zu einem dieser Kontakte:", style = MaterialTheme.typography.bodyMedium)
+                list.forEach { x ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Text(listOfNotNull(x.name, x.number.ifBlank { null }?.let { "Nr. $it" }, x.roleLabel.ifBlank { null }).joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
+                        if (x.address.isNotBlank()) Text(x.address, style = MaterialTheme.typography.bodySmall)
+                        Text(x.reasons.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedButton(onClick = { chosen = x }) { Text("Das ist es") }
+                    }
+                }
+                TextButton(onClick = { dismissed = true }) { Text("Keiner davon") }
+                return@Column
+            }
+            Text("Zugeordnet: ${c.name}", style = MaterialTheme.typography.bodyLarge)
+            message?.let { Text(it, style = MaterialTheme.typography.bodyMedium); return@Column }
+            val diffs = c.differences.filter { it.field != "ADDRESS" } // addresses: Scanner first; here after schema 43
+            if (diffs.isNotEmpty()) {
+                var ticked by remember(c.id) { mutableStateOf(diffs.filter { it.saved.isBlank() }.map { it.field }.toSet()) }
+                Text("Hier steht etwas anderes als in Kontor:", style = MaterialTheme.typography.bodyMedium)
+                diffs.forEach { d ->
+                    val on = d.field in ticked
+                    Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox) { ticked = if (it) ticked + d.field else ticked - d.field },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(on, null)
+                        Text("${d.label}: ${d.scanned}" + if (d.saved.isBlank()) " (fehlt in Kontor)" else " (in Kontor: ${d.saved})",
+                            Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                de.chc.rechnung.ui.components.Button(enabled = ticked.isNotEmpty(), onClick = {
+                    fun v(f: String) = diffs.firstOrNull { it.field == f && f in ticked }?.scanned
+                    scope.launch {
+                        val r = withContext(Dispatchers.IO) {
+                            KontorKontakteHandlers.supplementAnswer(app, K.Supplement(c.id, phone = v("PHONE"), email = v("EMAIL"), vatId = v("VAT_ID"), iban = v("IBAN")))
+                        }
+                        message = if (r.ok) "Im Kontakt ergänzt." else r.error
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Im Kontakt ergänzen") }
+            }
+            TextButton(onClick = { chosen = null }) { Text("Doch nicht zuordnen") }
+        }
+    }
+}

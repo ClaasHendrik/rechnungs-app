@@ -199,7 +199,14 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
                 p.isFailure -> InfoNote("Die gespeicherte Datei konnte nicht gelesen werden: ${p.exceptionOrNull()?.message.orEmpty()}", warning = true)
                 else -> {
                     findings?.let { PlausibilityCard(it) }
-                    ReceivedInvoiceBody(p.getOrThrow())
+                    // M #48.2: which supplier in Kontor sent this (same matching as the Scanner).
+                    val inv = p.getOrThrow()
+                    val q = remember(inv) {
+                        de.chc.verbund.KontorKontakteContract.Query(name = inv.seller.name, street = inv.seller.street, postalCode = inv.seller.postalCode,
+                            city = inv.seller.city, email = inv.seller.email, vatId = inv.seller.vatId.ifBlank { inv.seller.taxNumber }, iban = inv.iban, role = "SUPPLIER")
+                    }
+                    ContactMatchCard(app, q, title = "Lieferant in Kontor")
+                    ReceivedInvoiceBody(inv)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = r.paid, onCheckedChange = { v -> scope.launch { ReceivedInvoices.setPaid(app, r, v) } })
                         Text("Habe ich bezahlt (nur als Merkhilfe für Sie)")

@@ -7,7 +7,7 @@ mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-
 
 | App | Package (working id) | Version | Module |
 |---|---|---|---|
-| Scanner | de.chc.scanner | 0.1.0 / versionCode 8 | `:scanner` |
+| Scanner | de.chc.scanner | 0.1.0 / versionCode 9 | `:scanner` |
 | Zeiten & Projekte | de.chc.zeiten | 0.1.0 / versionCode 5 | `:zeiten` |
 | Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 4 | `:einkauf` |
 | Termine | de.chc.termine | 0.1.0 / versionCode 3 | `:termine` |
@@ -50,6 +50,12 @@ Gaps (all deliberate for v1, none hidden):
 - Reminders: one inexact alarm; appointments made in Kontor while Termine is closed are picked up within 6 hours.
 
 ## 2. Open / parked work (next step, where)
+- Record matching (M #48.2, Claas 20.12.): matcher, Verbund call and Scanner card are in (TF 169). **Waiting for schema 43
+  (Z)**: optional IBAN, `customer_addresses` (several delivery addresses, one Rechnungsadresse), `customer_address_log`.
+  Then: `KontorKontakteHandlers.addressesSupported = true`, the CHANGED/ADDITIONAL supplement, IBAN compare/supplement,
+  the customer editor's address list and the order's delivery-address picker. Received e-invoices: the card „Lieferant in Kontor“
+  on the e-invoice page (`ContactMatchCard`) is in; the confirmed supplier is remembered only once
+  `received_invoices.supplierId` exists (asked Z for it in schema 43).
 - M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
   `ExtraAppContrastTest` checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)
   in all 8 styles light/dark – all pass, no colour changed. Belege is Z's.
@@ -72,7 +78,7 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 - Unit tests: `./gradlew :scanner:testDebugUnitTest :zeiten:testDebugUnitTest :einkauf:testDebugUnitTest
   :termine:testDebugUnitTest :verbund:testDebugUnitTest --max-workers=2` (Termine 33, Einkauf 34, :verbund 31).
 - Kontor tests for S's parts: `:app:testGeneralDebugUnitTest --tests 'de.chc.rechnung.termine.*' --tests
-  'de.chc.rechnung.verbund.*' --tests 'de.chc.rechnung.round763.*' --tests 'de.chc.rechnung.round764.*' --tests 'de.chc.rechnung.round765.*' --tests 'de.chc.rechnung.round766.*' --tests 'de.chc.rechnung.ui.theme.ExtraAppContrastTest'`. Termine screenshots: `:termine:testDebugUnitTest --tests 'de.chc.termine.Termine*Shots*'` → `termine/build/protocol-shots`.
+  'de.chc.rechnung.verbund.*' --tests 'de.chc.rechnung.round763.*' --tests 'de.chc.rechnung.round764.*' --tests 'de.chc.rechnung.round765.*' --tests 'de.chc.rechnung.round766.*' --tests 'de.chc.rechnung.round767.*' --tests 'de.chc.rechnung.ui.theme.ExtraAppContrastTest'`. Termine screenshots: `:termine:testDebugUnitTest --tests 'de.chc.termine.Termine*Shots*'` → `termine/build/protocol-shots`.
 - Release (hand-over): `:termine:assembleRelease` (and :scanner/:zeiten/:einkauf), unsigned, no `-Punterwegs`;
   check `aapt dump badging` → package + versionCode, and no INTERNET.
 - Signing tool app list: `tools/apk-signer/src/KontorSigner.java` KONTOR_APPS (Termine added 19.12.).
@@ -102,4 +108,5 @@ Nothing half-built is hidden. Defaults that look like „off“: Termine phone c
 | 164 | zeiten | only complete saves, calm messages (`SAVE_HINT`, `entry.upsertAll`, `DraftRequest.entryIds`, `KontorZeitenContract.calm`) |
 | 165 | termine/zeiten/scanner/einkauf | TalkBack (`toggleable`/`selectable` rows, `onClickLabel`, named remove buttons) |
 | 168 | termine/app | Termine „D“ (Claas 20.12.): Home „Termine“, „Termin planen“ on customer/order (`PlanAppointmentButton`, `ModuleApps.open(customerId, orderId)`, `Verbund.EXTRA_CUSTOMER_ID/ORDER_ID/FROM_KONTOR`), Termine „Kontor“ (`Verbund.openKontor`, `MainActivity.startFrom`) |
+| 169 | scanner/app | record matching (`domain/ContactMatcher`, `KontorKontakteContract`, `KontorKontakteHandlers`, Scanner `ui/MatchCard`, `core/Matching`, `Fields.vatId/iban/phone/email`; e-invoice page `ui/screens/ContactMatchCard`) |
 | 167 | termine | one date of a series erledigt (schema 42 `appointment_dones`; `Termin.doneDates`, `Occurrence.isDone`, `KontorTermineHandlers.done` per date) |

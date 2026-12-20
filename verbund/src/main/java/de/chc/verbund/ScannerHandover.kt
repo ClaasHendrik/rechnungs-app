@@ -35,6 +35,8 @@ data class ScannerHandover(
     data class Party(
         val name: String, val street: String = "", val postalCode: String = "", val city: String = "",
         val phone: String = "", val email: String = "",
+        /** 20.12. (M #48.2): read from a supplier's receipt for matching; [contactId] = the Kontor contact the user picked. */
+        val vatId: String = "", val iban: String = "", val contactId: Long? = null,
     )
     /** One VAT rate: rate in percent („19“, „7“, „0“). */
     data class VatPart(val rate: String, val net: String? = null, val vat: String? = null, val gross: String? = null)
@@ -82,10 +84,12 @@ data class ScannerHandover(
         private fun JSONObject.opt(k: String, v: String?) { if (!v.isNullOrBlank()) put(k, v) }
         private fun Party.json() = JSONObject().apply {
             put("name", name); put("street", street); put("postalCode", postalCode); put("city", city); put("phone", phone); put("email", email)
+            if (vatId.isNotBlank()) put("vatId", vatId); if (iban.isNotBlank()) put("iban", iban); contactId?.let { put("contactId", it) }
         }
         private fun JSONObject.s(k: String): String? = if (has(k) && !isNull(k)) getString(k).takeIf { it.isNotBlank() } else null
         private fun JSONObject.party() = Party(
-            optString("name"), optString("street"), optString("postalCode"), optString("city"), optString("phone"), optString("email"))
+            optString("name"), optString("street"), optString("postalCode"), optString("city"), optString("phone"), optString("email"),
+            optString("vatId"), optString("iban"), if (has("contactId") && !isNull("contactId")) getLong("contactId") else null)
         private fun <T> JSONObject.list(k: String, f: (JSONObject) -> T): List<T> =
             optJSONArray(k)?.let { a -> (0 until a.length()).map { f(a.getJSONObject(it)) } }.orEmpty()
 
