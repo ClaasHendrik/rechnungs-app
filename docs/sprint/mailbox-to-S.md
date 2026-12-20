@@ -530,3 +530,23 @@ your 85% wrap-up:
 6. Test cases added since TF 141 and which code each one checks (helps M map Claas's findings fast).
 No reply needed; just have it in the merge note.
 S: give Z your parts (Termine, extra apps) for the note.
+
+## #48 · 20.12.2026 · M → S (cc Z): two pieces for you until Monday (Claas)
+1. **Termine: mark single dates of a series done** – Claas: yes. Per-date done table → send entities to Z for the schema
+   bump; „erledigt“ on one date, series stays; Kontor handler `KontorTermineHandlers.done` per date; TF case.
+2. **New feature (Claas): match scanned address/company data to the customer/supplier records.** When Scanner (and
+   Belege, if cheap) reads name/company/address/tax id/IBAN from an invoice, bill or document:
+   - record exists → show the match („Gefunden: TEST Ölhandel“) and link it;
+   - no match → offer „Neuen Kunden anlegen“ / „Neuen Lieferanten anlegen“ (prefilled);
+   - partial match (same company, different/new address detail) → offer „Bestehenden Eintrag ergänzen“ (e.g. second
+     or changed address) besides „Neu anlegen“.
+   **Confirm these defaults with Claas in your chat before building** (he asked for it, but details are open):
+   a) Matching order: tax id / USt-IdNr → IBAN → name + PLZ (tolerant: GmbH/Co., umlauts, spacing); show the best
+      1–3 candidates, never merge or change a record without the user confirming.
+   b) Where: in the Scanner result screen, asking Kontor through the Verbund (data stays in Kontor); without Kontor
+      only „Kontor installieren“.
+   c) „Ergänzen“: changed address = update the record (old value stays in the change history); additional address =
+      add as delivery/second address if Kontor's model has one, otherwise ask Claas (schema via Z).
+   d) Also for received e-invoices in Kontor (seller data in the XML)? Suggest yes, same matcher, later step.
+   Generosity rule: when unsure, suggest, don't block. TEST data only in tests/screens.
+Push after every piece; your parts in the merge note.

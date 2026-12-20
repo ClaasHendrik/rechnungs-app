@@ -3263,3 +3263,5 @@ Claas's answers #45 (6, 7) left two technical points; Claas: "Yes go with both".
 - **Reminders** (aus / fragen / immer with lead time, default aus): **not to the minute** – an inexact alarm/WorkManager
   job may arrive a few minutes late, so no „exact alarm“ special permission and no trip into Android's settings.
   Android 13+ asks once for notifications when the user turns reminders on.
+## 20.12.2026 — Termine per-date done; C4.3 now; scanned-data matching; investor documents (Claas)
+1. Termine: single dates of a series can be marked done (yes). 2. App names / final ids: discussed today with S or Z together with the investor documents. 3. C4.3 supplier-invoice matching: build now (Z). 4. New feature: scanned name/company/address/tax id matched against customers/suppliers — match, create new, or extend the existing record; user confirms, never automatic (S; details confirmed with Claas in S's chat). 5. Investor documents ready for Monday (Claas meets Jens).
