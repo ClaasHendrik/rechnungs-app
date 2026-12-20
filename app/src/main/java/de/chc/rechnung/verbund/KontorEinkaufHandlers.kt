@@ -120,7 +120,8 @@ object KontorEinkaufHandlers {
         c.id, c.customerNumber.orEmpty(), c.name, c.street, c.houseNumber, c.postalCode, c.city, c.country, c.email, c.phone, c.vatId,
         c.notes, c.contactRole.name, c.isDraft,
         d?.let { C.SupplierDetails(it.ourCustomerNumber, it.orderEmail, it.orderPhone, it.minOrderNet?.let(::money), it.deliveryDays, it.paymentTermsDays, it.notes,
-            contactPerson = it.contactPerson, deliveryTerms = it.deliveryTerms) }
+            contactPerson = it.contactPerson, deliveryTerms = it.deliveryTerms) },
+        iban = c.iban,
     )
 
     private fun source(s: ProductSource) = C.Source(s.id, s.productId, s.supplierId, s.supplierItemNumber, money(s.purchasePriceNet), s.packUnit,
@@ -182,6 +183,7 @@ object KontorEinkaufHandlers {
             customerNumber = number, name = s.name.trim(), street = s.street.trim(), houseNumber = s.houseNumber.trim(),
             postalCode = s.postalCode.trim(), city = s.city.trim(), country = s.country.ifBlank { base.country }, email = s.email.trim(),
             phone = s.phone.trim(), vatId = s.vatId.trim(), notes = s.notes,
+            iban = s.iban?.uppercase()?.filter(Char::isLetterOrDigit) ?: base.iban,
             contactRole = ContactRole.entries.firstOrNull { it.name == s.role } ?: ContactRole.LIEFERANT,
         )
         val details = s.details?.let {

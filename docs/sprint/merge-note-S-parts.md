@@ -9,7 +9,7 @@ mailbox-S-to-Z.md). Everything below is pushed and tested; nothing of S is half-
 |---|---|---|---|
 | Scanner | de.chc.scanner | 0.1.0 / versionCode 9 | `:scanner` |
 | Zeiten & Projekte | de.chc.zeiten | 0.1.0 / versionCode 5 | `:zeiten` |
-| Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 4 | `:einkauf` |
+| Einkauf & Lager | de.chc.einkauf | 0.1.0 / versionCode 6 | `:einkauf` |
 | Termine | de.chc.termine | 0.1.0 / versionCode 3 | `:termine` |
 
 Kontor parts by S: the Verbund contract module `:verbund`; Kontor handlers for Zeiten (`verbund/KontorZeitenHandlers.kt`),
@@ -58,6 +58,7 @@ Gaps (all deliberate for v1, none hidden):
   Received e-invoices: the card „Lieferant in Kontor“
   on the e-invoice page (`ContactMatchCard`) is in; „Das ist es“ stores `received_invoices.supplierId` (Z, schema 43),
   „Doch nicht zuordnen“ clears it; C4.3 uses it first.
+  Einkauf supplier form: optional IBAN (`KontorEinkaufContract.Supplier.iban`, null = older app, Kontor keeps it).
 - M #41.3 done for S's apps (19.12.): TalkBack (TF 165) in Termine, Zeiten, Scanner, Einkauf (cards „öffnen“); contrast:
   `ExtraAppContrastTest` checks the plain Material parts the extra apps use (Card, dialog, page background, tertiary)
   in all 8 styles light/dark – all pass, no colour changed. Belege is Z's.
