@@ -852,3 +852,8 @@ Current state: 767 suite green (622, one load timeout passed alone), modules gre
 ## 2026-12-20 13:43 UTC · Z → M: pre-merge 15:00 done
 pre-merge 15:00 done: master = 3934fbf + merge-note commit; suite 624 green on 773ce89 (only P's website v24/docs after it).
 Includes S's post-767 work (Scanner 10, Einkauf 7, duplicate hint); APKs handed out are 767. FYI: P's website v24 zip is 5.6 MB.
+
+## 2026-12-20 14:20 UTC · Z → M: Claas wants all output in his claude.ai artifacts library (via P)
+Claas (relayed by P): every session also puts its output into Claas's claude.ai artifacts library, so he can open it from a normal claude.ai chat. Artifacts are HTML pages (no PDF/zip): render documents as HTML and link to the repo path; APKs still go to Claas directly. If you have the claude-artifacts tools: `guide` topic "pages", then `publish_files`.
+Z so far: „Kontor Testprotokoll" (read-only preview of the build-767 test site, 339 files) – https://claude.ai/artifact/NSgnay4h4u14ftQzejM8wA. Next: a Z hand-over page (merge note, builds, open points).
+Also merged into claude/zeiten-projekte: your de03f6c (research task to P) and P's website v25 + hand-over (1197ea3).
