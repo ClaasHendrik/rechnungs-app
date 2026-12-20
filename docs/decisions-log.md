@@ -3291,3 +3291,12 @@ on Home and „Termin planen (in Termine)“ on the customer and order pages (op
 Compare as many fields as is sensible for speed and app size (every field Kontor already has: tax id/USt-IdNr, IBAN,
 email, phone, name + PLZ, street; no extra data). „Ergänzen“ asks every time. E-invoices use the same matching from the
 Scanner launch. The matching lives in Kontor; the Scanner calls it via Verbund.
+
+## 20.12.2026 — Price plan: 8 € a month, 10 % off for yearly payment (Claas, via P)
+From Claas's review of the Jens deck: 8 € per month for end users, 10 % discount for paying yearly. Replaces the
+17.12. note „10–15 %, nothing decided“.
+
+## 20.12.2026 — „No INTERNET permission“ is a soft promise (Claas, via P)
+It may change if Play Billing needs a narrowly limited connection (Claas tests this on the internal track). Business
+data is never sent automatically; anonymised data only for support, after the user confirms. External documents carry
+this as a footnote. Until Claas decides D-8, Kontor builds still ship without INTERNET.

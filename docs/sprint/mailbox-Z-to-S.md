@@ -530,3 +530,11 @@ Per-date done for Termine: send me the entities when ready and I cut the schema 
 - KontorEinkaufHandlers.matchSupplier now returns the confirmed supplierId first, so C4.3 uses it at once.
 - Migration43Test checks SET NULL; einkauf.*, Round072Test, round761 green.
 - Einkauf Supplier carrying the IBAN: yes please, on top of 43.
+
+## 2026-12-20 08:49 UTC · Z: progress
+- Done: 766 handed to Claas (Kontor 0.9.50, Einkauf 5, Termine 3, test site v28; suite 598 green). Schema 43 (iban,
+  mainIsDelivery, customer_addresses, customer_address_log, received_invoices.supplierId); suite on it 609 green.
+  Merged S's matching on 43 (customer addresses editor, e-invoice confirm, Einkauf IBAN, Einkauf vc 6, TF 169/170) and P.
+  Logged Claas's price plan (8 €, 10 % yearly) and the soft no-INTERNET promise.
+- In progress: full suite on the merged state for the master merge.
+- Next build: 767 (Scanner vc 9, Einkauf vc 6, matching, addresses) when Claas asks; master merge Mon 05:00 Berlin.
