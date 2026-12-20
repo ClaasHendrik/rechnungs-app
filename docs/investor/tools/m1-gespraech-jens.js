@@ -23,14 +23,15 @@ const THEME = {
     accent3: K.mint, accent4: K.mustard, accent5: K.sky, accent6: K.purple, hlink: K.coralDeep, folHlink: K.dusk },
 };
 
-// App family – colours from brand/icons spec; ZEITEN/TERMINE pending S (Claas: Zeiten now „Kirsche“)
+// App family – colours and icons from S (brand/icons/CHC-KON-App-Icons-261220-v1, 20.12.): Zeiten Purple, Termine Cherry
+const ICONS = process.env.ICONS || "/tmp/claude-0/s/862880627162/scratchpad/m1/icons";
 const APPS = {
   kontor: { name: "Kontor", sub: "Haupt-App", color: K.coral, icon: "MdEuro" },
   belege: { name: "Belege & Ausgaben", sub: "Modul", color: K.orange, icon: "MdReceiptLong" },
   scanner: { name: "Scanner", sub: "Modul", color: K.sky, icon: "MdDocumentScanner" },
-  zeiten: { name: "Zeiten & Projekte", sub: "Modul", color: process.env.ZEITEN || K.cherry, icon: "MdTimer" },
+  zeiten: { name: "Zeiten & Projekte", sub: "Modul", color: K.purple, icon: "MdTimer" },
   einkauf: { name: "Einkauf & Lager", sub: "Modul", color: K.mustard, icon: "MdInventory2" },
-  termine: { name: "Termine", sub: "Modul", color: process.env.TERMINE || K.purple, icon: "MdEventAvailable" },
+  termine: { name: "Termine", sub: "Modul", color: K.cherry, icon: "MdEventAvailable" },
 };
 
 const iconCache = {};
@@ -88,9 +89,7 @@ async function icon(name, color, size = 256) {
   };
   const appTile = async (sl, app, x, y, s = 1.1, label = true, dark = false) => {
     const a = APPS[app];
-    sl.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: s, h: s, rectRadius: s * 0.22, fill: { color: K.midnight }, line: { color: dark ? K.raised : K.midnight } });
-    sl.addShape(pres.shapes.RECTANGLE, { x: x + s * 0.16, y: y + s * 0.8, w: s * 0.68, h: s * 0.07, fill: { color: a.color }, line: { color: a.color } });
-    sl.addImage({ data: await icon(a.icon, K.white), x: x + s * 0.25, y: y + s * 0.18, w: s * 0.5, h: s * 0.5 });
+    sl.addImage({ path: path.join(ICONS, app + ".png"), x, y, w: s, h: s, altText: a.name + " App-Icon" });
     if (label) txt(sl, [{ text: a.name, options: { bold: true, breakLine: true } }, { text: a.sub, options: { color: dark ? K.frost : K.dusk, fontSize: 11 } }],
       { x: x - 0.35, y: y + s + 0.08, w: s + 0.7, h: 0.6, fontSize: 12, align: "center", color: dark ? K.white : K.midnight });
   };
