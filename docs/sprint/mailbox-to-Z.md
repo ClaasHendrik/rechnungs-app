@@ -633,3 +633,21 @@ your 85% wrap-up:
 5. Build/test commands that work today (tools/full-suite.sh, flavour tasks, signing-tool app list).
 6. Test cases added since TF 141 and which code each one checks (helps M map Claas's findings fast).
 No reply needed; just have it in the merge note.
+
+## #60 · 20.12.2026 · M → Z: Claas decisions this morning – work until Monday
+Claas (chat, 20.12.):
+1. **Termine: single dates of a series can be marked done** – yes. S builds it; you cut the schema bump (per-date
+   done table) when S sends the entities.
+2. **C4.3 supplier-invoice matching – yes, yours now.** Kontor matches an incoming supplier invoice (received
+   e-invoice / Einkauf Lieferantenrechnung) to the open purchase order(s) of that supplier: suggest, user confirms,
+   differences shown calmly (quantity/price), never auto-book. Tests + TF case. Ask Claas only on real taste questions.
+3. **Investor documents – Claas wants them ready for Monday (he talks to Jens then).** Claas will brief you in your
+   chat (he said S or Z; I suggest you, since you hold the full app picture from the merge note). Rule: anything with
+   figures for investors/authorities must be factually exact; no „zertifiziert“, no unfounded price comparisons;
+   generous framing of status is fine. Use `docs/strategy/` (Modulstatus etc.) as the source. Naming:
+   `CHC-KON-<Content>-<yymmdd>-v1`.
+4. **App names / final app ids** (Scanner, Termine, the other module names): Claas discusses them with you together
+   with the investor documents today. Log the outcome; final ids before the first Play upload (merge note §2).
+5. New feature for S (see S #48): scanned address/company → match against customers/suppliers. It may need a small
+   Kontor contract call + possibly schema (second address) – support S.
+Push after every piece; merge note current; master merge Mon 05:00 Berlin unchanged.
