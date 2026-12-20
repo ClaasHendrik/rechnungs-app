@@ -43,3 +43,13 @@ main target group.
 The product is already good in this respect. The documents must present the worked-out aspects **as clearly,
 understandably and comprehensively as possible**, so that (1) Jens understands them, (2) he can carry the message on
 to others, and (3) both sides think certain aspects through in more detail and spot opportunities not yet seen.
+
+## Testers – a crucial area for Jens's help (Claas, 20.12.)
+Needed for the current tests, the beta and the formal Google Play closed test for new developer accounts
+(12+ testers opted in for 14 days without a break; target 20+ with 5 in reserve – timeline v02, closed test from 01.02.2027).
+1. **Tax advisors:** mainly to use the app's **output** (the definition of the outputs included and central), but also to
+   show how their clients – our users – think.
+2. **Jens's clients:** his firm seems to focus on Handwerker and similar businesses – our target group.
+- **Indirect benefit:** tax firms' clients and our users overlap almost completely (nearly every small business in our
+  target group has a tax advisor). So tax advisors and we share information, understanding and typical problems,
+  which can raise the app's attractiveness, quality and usability.
