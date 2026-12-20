@@ -130,6 +130,14 @@ data class AppointmentWorker(val appointmentId: Long, val worker: String)
 )
 data class AppointmentSkip(val appointmentId: Long, val date: LocalDate)
 
+/** One date of a series that is done (Claas 20.12.: single dates of a series can be marked done; schema 42). */
+@Entity(
+    tableName = "appointment_dones",
+    primaryKeys = ["appointmentId", "date"],
+    foreignKeys = [ForeignKey(entity = Appointment::class, parentColumns = ["id"], childColumns = ["appointmentId"], onDelete = ForeignKey.CASCADE)],
+)
+data class AppointmentDone(val appointmentId: Long, val date: LocalDate)
+
 @Dao
 interface AppointmentDao {
     @Query("SELECT * FROM appointments WHERE id = :id")
@@ -191,6 +199,15 @@ interface AppointmentDao {
 
     @Query("DELETE FROM appointment_skips WHERE appointmentId = :id AND date = :date")
     suspend fun removeSkip(id: Long, date: LocalDate)
+
+    @Query("SELECT * FROM appointment_dones WHERE appointmentId IN (:ids)")
+    suspend fun dones(ids: List<Long>): List<AppointmentDone>
+
+    @Upsert
+    suspend fun addDone(d: AppointmentDone)
+
+    @Query("DELETE FROM appointment_dones WHERE appointmentId = :id AND date = :date")
+    suspend fun removeDone(id: Long, date: LocalDate)
 
     /** Names for the worker field: the ones used in appointments and in Zeiten, alphabetical. */
     @Query(

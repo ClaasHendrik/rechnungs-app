@@ -16,3 +16,10 @@ val MIGRATION_40_41 = object : Migration(40, 41) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `appointment_skips` (`appointmentId` INTEGER NOT NULL, `date` INTEGER NOT NULL, PRIMARY KEY(`appointmentId`, `date`), FOREIGN KEY(`appointmentId`) REFERENCES `appointments`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
     }
 }
+
+/** Schema 42 (Z for S, 20.12.): per-date done marks for series, same shape as appointment_skips. New table only. */
+val MIGRATION_41_42 = object : Migration(41, 42) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `appointment_dones` (`appointmentId` INTEGER NOT NULL, `date` INTEGER NOT NULL, PRIMARY KEY(`appointmentId`, `date`), FOREIGN KEY(`appointmentId`) REFERENCES `appointments`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+    }
+}

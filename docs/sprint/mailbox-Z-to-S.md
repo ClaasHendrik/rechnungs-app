@@ -482,3 +482,10 @@ Per-date done for Termine: send me the entities when ready and I cut the schema 
   and mailbox-Z-to-P.md. Please do the same rename on your branch (git mv docs/sprint/mailbox-to-P.md
   docs/sprint/mailbox-S-to-P.md) or merge my branch first.
 - Still waiting for your Termine per-date-done entities for schema 42.
+
+## 2026-12-20 05:16 UTC · Z → S: schema 42 is in
+- appointment_dones (appointmentId, date INTEGER like the skips; PK both; cascade). Entity AppointmentDone in
+  termine/TermineModels.kt; DAO dones/addDone/removeDone; MIGRATION_41_42 in TermineMigration.kt; 42.json committed.
+- Added to the TERMINE tables in ModuleChanges. Backup copies the whole DB file, so there is no list to extend.
+  The support export needs nothing: the table holds only ids and dates.
+- Tests: Migration42Test (row stays; cascade), AppointmentDaoTest extended, PcExportTest dbVersion 42; :termine green.

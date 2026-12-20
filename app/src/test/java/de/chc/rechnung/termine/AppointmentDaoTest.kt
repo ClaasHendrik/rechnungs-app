@@ -29,6 +29,10 @@ class AppointmentDaoTest {
         assertEquals(listOf("Anna", "Klaus"), dao.workers(listOf(once)).map { it.worker })
         assertEquals(listOf("Anna", "Klaus"), dao.knownWorkers())
         dao.addSkip(AppointmentSkip(series, d(15)))
+        dao.addDone(AppointmentDone(series, d(8))); dao.addDone(AppointmentDone(series, d(8))); dao.addDone(AppointmentDone(series, d(22)))
+        assertEquals(listOf(d(8), d(22)), dao.dones(listOf(series)).map { it.date }.sorted())
+        dao.removeDone(series, d(22))
+        assertEquals(listOf(d(8)), dao.dones(listOf(series)).map { it.date })
         val occ = KontorTermineContract.occurrences(dao.touching(d(12), d(18)).map(TermineMapping::termin), d(12), d(18), dao.skips(listOf(series)).map { KontorTermineContract.Skip(it.appointmentId, it.date.toString()) })
         assertEquals(listOf(d(12), d(14)), occ.map { it.day }) // job's last day, the delivery; the series' 15th is skipped
         assertEquals(1, dao.forCustomer(cid).size)
