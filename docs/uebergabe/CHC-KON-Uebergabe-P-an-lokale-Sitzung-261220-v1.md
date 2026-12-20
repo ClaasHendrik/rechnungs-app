@@ -109,7 +109,7 @@ Reachable from a normal claude.ai chat, outside Code and the cloud (Claas 20.12.
 | Artifact | Link | Content |
 |---|---|---|
 | Kontor hand-over: P to local session | https://claude.ai/artifact/EUH3cdZeyxjnsJYKiPCXJA | this file + the three merge files |
-| Kontor website v26 (coors-software) | https://claude.ai/artifact/NHnqApsTr49YTDNxRFdnvg | the website (v26), clickable |
+| Kontor website v27 (coors-software) | https://claude.ai/artifact/NHnqApsTr49YTDNxRFdnvg | the website (v27), clickable |
 | Kontor: S deliverables | https://claude.ai/artifact/Xoe18odCf2dVUZrWejgv1L | icons, storyboard, mock-ups, app styles (S) |
 | Kontor Testprotokoll / merge note (Z) | https://claude.ai/artifact/NSgnay4h4u14ftQzejM8wA · https://claude.ai/artifact/2fQ6mEmDD5xfGxuxcdpm2L | test site preview; merge note + S parts |
 | Kontor documents library (P) | https://claude.ai/artifact/J1t4PAFnpy1tRithCMSVJa | deck, summary, timeline as page images; all P documents as pages; image results |

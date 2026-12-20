@@ -146,3 +146,7 @@ customers (price position is for investors and partners only).
 (module page), key images H1/H2/H3 as an image band below the hero of index, module and steuerberatung.
 Preference question for Claas: key images as a band below the hero (now) or as hero background with the headline over
 the free left third (would need a light hero variant).
+
+**v27 (Claas 20.12. evening):** key images about 60 % wide on the right with a heading and two sentences on the left
+(stacked on phones): start „Erledigt, wo die Arbeit ist.“, module „Eine Haupt-App, dazu passende Module.“,
+Steuerberatung „Weniger Rückfragen, mehr Ruhe.“ – texts for Claas to review. Red comic labels („Comic · …“) removed on all pages; headings stay.
