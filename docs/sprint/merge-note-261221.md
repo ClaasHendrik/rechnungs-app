@@ -23,12 +23,12 @@ other.
 
 | App | Package | Version (code) | Last handed over |
 |---|---|---|---|
-| Kontor | de.chc.rechnung | 0.9.50 (766) | 766 set, 20.12. 08:05 (protocol v28) |
+| Kontor | de.chc.rechnung | 0.9.51 (767) | 767 set, 20.12. 12:45 (protocol v29) |
 | Belege & Ausgaben | de.chc.belege | 0.1.7 (11) | 765 set |
-| Scanner | de.chc.scanner | 0.1.0 (8) | 765 set |
+| Scanner | de.chc.scanner | 0.1.0 (9) | 767 set |
 | Zeiten & Projekte | de.chc.zeiten | 0.1.0 (5) | 765 set |
-| Einkauf & Lager | de.chc.einkauf | 0.1.0 (5) | 766 set |
-| Termine | de.chc.termine | 0.1.0 (3) | 766 set |
+| Einkauf & Lager | de.chc.einkauf | 0.1.0 (6) | 767 set |
+| Termine | de.chc.termine | 0.1.0 (4) | 767 set |
 
 **Shared rule (Claas 19.12.): all app data lives in Kontor's database.**
 - The extra apps read and write through Kontor's Verbund provider. Kontor declares the signature permission
@@ -124,6 +124,9 @@ other.
   - Run on 766 (19571b8 + version bump): 598 green on the first run; modules belege 17, scanner 37, zeiten 14,
     einkauf 35, verbund 31, termine 33. Releases Kontor 0.9.50 (766), Einkauf 5, Termine 3; aapt OK (INTERNET 0,
     backup 0x0). Belege/Scanner/Zeiten unchanged, no new APKs. TF 166–168 have no screenshots yet.
+  - Run on 767 (586ea28): 622 green (one load timeout passed alone); modules belege 17, scanner 42, zeiten 14,
+    einkauf 37, verbund 31, termine 40. Releases Kontor 0.9.51 (767), Scanner 9, Einkauf 6, Termine 4; aapt OK.
+    TF 165–170 now have screenshots (protocol v29).
   - `:app:packageGeneralRelease` sometimes fails without a message; running it again works.
   - Takes about 45 min.
 - Module tests: `./gradlew :belege:testDebugUnitTest :scanner:testDebugUnitTest :zeiten:testDebugUnitTest
