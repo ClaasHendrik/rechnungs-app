@@ -3288,3 +3288,6 @@ All rules for every session in `docs/working-guidelines.md` (linked from CLAUDE.
 
 ## 20.12.2026 — Pre-merges to master at 15:00 and 20:00 (Claas)
 Access to S/Z/P may end this evening. Z merges all branches to master at 15:00 and 20:00 Berlin after a green full suite (in addition to Mon 05:00); S/P push by 14:30/19:30; M checks at 15:30/20:30 and merges the last green state if Z has not.
+
+## 20.12.2026 — Research: German legal requirements; HR module as data logger (Claas)
+P researches (after the Jens deck): exact rules and timeline for working-time recording (today: BAG 2022, § 17 MiLoG sectors; planned ArbZG reform) and other coming legal requirements for the target groups, general and sector-specific. Idea (not yet a decision): an HR module as a data logger for working time/absences, payroll elsewhere – a selling point for „worried“ customers. Mail P #4.
