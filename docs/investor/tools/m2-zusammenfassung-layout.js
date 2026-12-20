@@ -47,7 +47,7 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
 
   // ---------- blocks (each fills a box x,y,w,h)
   const kurz = async (s, x, y, w, h, cols) => {
-    const items = [["MdPhoneAndroid", "Was", "Rechnungs- und Büro-App für Betriebe bis 10 Personen, die noch mit Papier, Word oder Excel arbeiten – offline, ohne Konto."],
+    const items = [["MdPhoneAndroid", "Was", "Rechnungs- und Büro-App für Betriebe bis zehn Personen, die noch mit Papier, Word oder Excel arbeiten – offline, ohne Konto."],
       ["MdRocketLaunch", "Stand", "Haupt-App im Test beim Pilotbetrieb, dazu fünf Zusatz-Apps. Marktstart bei Google Play: Plan 31.03.2027."],
       ["MdGavel", "Warum jetzt", "E-Rechnung: seit 2025 empfangen, ab 2028 im B2B fast alle auch ausstellen. Papier und Word reichen nicht mehr."],
       ["MdHandshake", "Deine Rolle", "Kanzleien bekommen die Daten unserer Nutzer. Ist die Kanzlei zufrieden, sinkt die Hürde für den Betrieb."]];
@@ -61,7 +61,7 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
     }
   };
   const stats = (s, x, y, w, h, vertical) => {
-    const st = [["6", "Apps auf einer gemeinsamen Datenbank im Gerät"], ["585", "automatische Tests, grün vor jeder Auslieferung"], ["0", "Hersteller-Server – die Daten bleiben im Betrieb"]];
+    const st = [["Sechs", "Apps auf einer gemeinsamen Datenbank im Gerät"], ["585", "automatische Tests, grün vor jeder Auslieferung"], ["Kein", "Hersteller-Server – die Daten liegen sicher beim Betrieb"]];
     const n = st.length, g = 0.22;
     for (const [i, [big, t]] of st.entries()) {
       const bw = vertical ? w : (w - g * (n - 1)) / n, bh = vertical ? (h - g * (n - 1)) / n : h;
@@ -97,8 +97,8 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
     }
   };
   const market = (s, x, y, w, h) => {
-    label(s, "Zielgruppe: Handwerk und Bau unter 10 Beschäftigten", x, y, w);
-    const bars = [["rund 1 Mio.", "Handwerksbetriebe (ZDH)", 1.0, K.dusk], ["rund 830.000", "unter 10 Beschäftigte", 0.8, K.coral]];
+    label(s, "Zielgruppe: Handwerk und Bau unter zehn Beschäftigten", x, y, w);
+    const bars = [["rund eine Mio.", "Handwerksbetriebe (ZDH)", 1.0, K.dusk], ["rund 830.000", "unter zehn Beschäftigte", 0.8, K.coral]];
     for (const [i, [big, t, f, c]] of bars.entries()) {
       const by = y + 0.4 + i * 0.78, bw = (w - 0.1) * 0.62 * f;
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: by, w: bw, h: 0.65, rectRadius: 0.08, fill: { color: c }, line: { color: c } });
@@ -124,7 +124,7 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
       x: x + 0.15, y: y + 0.5, w: w - 0.3, h: h - 1.2, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.coral, K.dusk, K.dusk, K.dusk, K.dusk, K.frost, K.frost],
       showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "#,##0.00 €", dataLabelFontSize: 9, dataLabelColor: K.midnight, dataLabelFontFace: "+mn-lt",
       catAxisLabelFontSize: 10, catAxisLabelColor: K.midnight, catAxisLabelFontFace: "+mn-lt", valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false, barGapWidthPct: 40 });
-    txt(s, "Gratis-Tarife gibt es auch bei sevDesk (3 Rechnungen/Monat), Accountable, Odoo und Papierkram; Kontor: 3 Kunden × 3 Rechnungen, alle Funktionen. Preise: Anbieterseiten und Vergleichsportale, Dez. 2026 – vor externer Nutzung prüfen.", { x: x + 0.25, y: y + h - 0.62, w: w - 0.5, h: 0.55, fontSize: 8, color: K.dusk });
+    txt(s, "Gratis-Tarife gibt es auch bei sevDesk (drei Rechnungen im Monat), Accountable, Odoo und Papierkram; Kontor: drei Kunden × drei Rechnungen, alle Funktionen. Preise: Anbieterseiten und Vergleichsportale, Dez. 2026 – vor externer Nutzung prüfen.", { x: x + 0.25, y: y + h - 0.62, w: w - 0.5, h: 0.55, fontSize: 8, color: K.dusk });
   };
   const tax = async (s, x, y, w, h) => {
     label(s, "Für Kanzleien: eine Datei statt Schuhkarton", x, y, w);
@@ -202,7 +202,7 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
   const iy = L ? 5.15 : 5.2;
   const isz = L ? 0.6 : 0.5, ist = L ? 0.72 : 0.6;
   for (const [i, [k]] of APPS.entries()) cv.addImage({ path: path.join(ICONS, k + ".png"), x: M + i * ist, y: iy, w: isz, h: isz });
-  const chips = [["6", "Apps"], ["≈ 830.000", "Zielbetriebe"], ["31.03.2027", "Marktstart (Plan)"]];
+  const chips = [["Sechs", "Apps"], ["≈ 830.000", "Zielbetriebe"], ["31.03.2027", "Marktstart (Plan)"]];
   for (const [i, [a, b]] of chips.entries()) {
     const cx = L ? M + i * 2.05 : M + i * 2.4, cy = L ? 6.2 : 10.1;
     txt(cv, [{ text: a, options: { fontSize: 18, bold: true, color: K.white, breakLine: true } }, { text: b, options: { fontSize: 10, color: K.frost } }], { x: cx, y: cy, w: 2.0, h: 0.7 });
@@ -217,7 +217,7 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
     await kurz(s, M, 1.55, 7.3, 5.95, 2); stats(s, M + 7.55, 1.55, W - 2 * M - 7.55, 5.95, true);
     s = page("Das Produkt", "Jeder Betrieb installiert nur, was er braucht – alle Daten bleiben auf seinem Gerät");
     apps(s, M, 1.55, W - 2 * M, 2.85); await promises(s, M, 4.65, W - 2 * M, 2.85, 3);
-    s = page("Markt und Preis", "Vorsichtig gerechnet: nur Betriebe unter 10 Beschäftigten");
+    s = page("Markt und Preis", "Vorsichtig gerechnet: nur Betriebe unter zehn Beschäftigten");
     market(s, M, 1.55, 6.0, 5.4); price(s, M + 6.35, 1.55, W - 2 * M - 6.35, 5.4);
     txt(s, "* nach MwSt. und 15 % Google-Gebühr, vor allen Kosten. Zahlende Betriebe sind weniger als Nutzer (kostenlose Version). Quellen: ZDH 2025, Vergleichsportale – siehe Faktenbasis.", { x: M, y: 7.15, w: W - 2 * M, h: 0.35, fontSize: 8, color: K.dusk });
     s = page("Für Kanzleien", "Jeden Monat, jedes Quartal oder jedes Jahr dieselbe saubere Übergabe");
@@ -229,7 +229,7 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
     await kurz(s, M, 1.55, W - 2 * M, 6.6, 2); stats(s, M, 8.45, W - 2 * M, 2.45, false);
     s = page("Das Produkt", "Jeder Betrieb installiert nur, was er braucht – alle Daten bleiben auf seinem Gerät");
     apps(s, M, 1.55, W - 2 * M, 2.85); await promises(s, M, 4.75, W - 2 * M, 4.2, 2);
-    s = page("Markt und Preis", "Vorsichtig gerechnet: nur Betriebe unter 10 Beschäftigten");
+    s = page("Markt und Preis", "Vorsichtig gerechnet: nur Betriebe unter zehn Beschäftigten");
     market(s, M, 1.55, W - 2 * M, 4.9); price(s, M, 6.75, W - 2 * M, 3.9);
     txt(s, "* nach MwSt. und 15 % Google-Gebühr, vor allen Kosten. Zahlende Betriebe sind weniger als Nutzer (kostenlose Version). Quellen: ZDH 2025, Vergleichsportale.", { x: M, y: 10.8, w: W - 2 * M, h: 0.4, fontSize: 8, color: K.dusk });
     s = page("Für Kanzleien", "Jeden Monat, jedes Quartal oder jedes Jahr dieselbe saubere Übergabe");
