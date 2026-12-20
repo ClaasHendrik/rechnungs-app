@@ -1,0 +1,338 @@
+# CHC-KON-ModuleProfiles – short functional profiles M1–M12
+
+Status: 30.11.2026, v3 (USP letter K → R; module prices open) · From: the strategy chat · Purpose: basis for the mockup/website chat (coors-software.com, Nordlicht II, phone + tablet) and for pricing/roadmap. **Specs only, no screens.**
+
+**How to read:**
+- **Core** = first version of the module; **Later** = extensions.
+- **USP links** use Claas's three USPs, each of which can carry the app alone:
+  - **E** = ease of use;
+  - **R** = rules/regulations (Regeln): conformity with legal and e-invoice requirements;
+  - **M** = phone/tablet first, desktop only as support;
+  - **L** = local data, no third parties (major selling point).
+- **"Verify"** = an external rule this module relies on that is NOT yet checked against the primary source. Per the working rule, no build effort before it is verified.
+- **Effort h** = Claude's estimate from the program model (Modules sheet), Claas hours, buffer.
+- **Price: no module prices yet** (Claas, 30.11.2026). 5 €/month is an internal calculation point; the main app stays at 5 €/month. Module prices will depend on factors still to be defined. Do not show module prices on the website.
+  - The one-time prices in the Modules sheet (19–49 €) are from the superseded model A and should not be used.
+- **Key screens:** a list for the mockup chat (phone = P, tablet = T).
+
+Base app (context, not part of this file): B0 Rechnungen & Kunden, B1 E-Rechnung + Viewer, B2 Angebote, F0 free tier (5 customers × 3 invoices).
+
+---
+
+## M1 · Aufträge & Lieferscheine
+
+**Purpose:** capture an order when it comes in, deliver it, and turn it into an invoice without typing anything twice.
+
+**For whom:** businesses that deliver or work on site: firewood, garden and landscaping, craft trades, small wholesalers.
+
+**Core:**
+- An order with customer, items, desired date and status (offen → geplant → geliefert → abgerechnet).
+- A delivery note from the order (PDF/print), signature on paper or on screen.
+- Partial deliveries.
+- „In Rechnung umwandeln“ creates an invoice from one or several delivery notes.
+
+**Later:** a daily delivery list or route, cash on delivery recorded at handover, offers (B2) → order.
+
+**USP:** E (no double entry), M (signature on the tablet at the customer's door), L.
+
+**Depends on:** B0 catalogue; the 0.7 work for Steven (D5) is the pilot of this module.
+
+**Verify:** none known for the core.
+
+**Effort:** ~60 h.
+
+**Key screens:** order list with status filter (P/T) · order detail (T) · delivery note with signature field (T) · "convert to invoice" (P/T).
+
+**Open:** the minimum scope after Steven's feedback; is the on-screen signature legally sufficient as proof of delivery? (verify, low risk).
+
+## M2 · Mahnwesen & Zahlungsabgleich
+
+**Purpose:** see who hasn't paid and send reminders with one tap; match bank payments to invoices without online banking access.
+
+**For whom:** every business with customers who pay late.
+
+**Core:**
+- Open items list (overdue, by customer).
+- Reminder levels (Zahlungserinnerung → 1. Mahnung → 2. Mahnung) with editable texts and deadlines.
+- Reminder as PDF/e-mail via the device's mail app.
+- Import of a bank statement file (CSV/CAMT) exported by the user, automatic matching by invoice number and amount, manual confirmation.
+
+**Later:** default interest and the B2B flat fee calculated automatically; a reminder calendar.
+
+**USP:** E, L (no bank login stored, the user imports a file), R.
+
+**Verify:**
+- default interest rate and the 40 € B2B flat fee (§ 288 BGB);
+- CAMT/CSV formats of the main German banks.
+
+**Effort:** ~40 h.
+
+**Key screens:** open items (P/T) · reminder preview with level and fee (P) · bank file import + match list (T).
+
+## M3 · Belege, Ausgaben & Steuerexport
+
+**Purpose:** photograph receipts, record expenses, and hand the tax advisor everything in the format they want.
+
+**For whom:** all; strong link to tax advisors as multipliers (idea of 30.11., Dr. Henke).
+
+**Core:**
+- Receipt capture with the camera and on-device text recognition (amount, date, supplier suggested, user confirms).
+- Expense categories.
+- Income/expense overview.
+- Export for the tax advisor (formats per section "Verify") + a PDF/ZIP of all receipts.
+
+**Later:** EÜR preparation, mileage log.
+
+**USP:** R (the format the tax advisor wants), E, L (OCR on the device, no upload).
+
+**Verify:**
+- the DATEV import format: is it publicly documented, is a licence or partner status needed?;
+- GoBD rules for photographed receipts ("ersetzendes Scannen" – may originals be discarded?);
+- the EÜR form content.
+
+**Effort:** ~80 h.
+
+**Key screens:** camera capture with recognised fields (P) · receipt list (P/T) · export dialog for the tax advisor (T).
+
+**Open:** which export format tax advisors actually want – ask Dr. Henke in the pitch.
+
+## M4 · Team & Sync (up to 5 users)
+
+**Purpose:** several devices and people work with the same data – without a vendor cloud.
+
+**For whom:** businesses with 2–5 people (owner + office + driver); franchise units (idea of 30.11.).
+
+**Core:**
+- Sync between devices in the local network or via a storage location the user chooses (own server, own cloud folder), end-to-end encrypted.
+- Users with roles (owner, office, field) and simple rights (e.g. field cannot change prices).
+
+**Later:** an optional relay for sync outside the local network (must not see the data), a conflict view.
+
+**USP:** L (no vendor cloud, the encryption key stays with the user), M.
+
+**Depends on:** stable data model and migrations (highest technical risk of all modules).
+
+**Verify:** the GDPR role if a relay is ever offered (the vendor would become a processor).
+
+**Effort:** ~120 h.
+
+**Key screens:** device pairing via QR code (P/T) · user and role list (T) · sync status (P).
+
+**Open:** is a relay acceptable for the local-only promise at all? (KB-025 admin/function internet split.)
+
+## M5 · Zeiterfassung (Stundenbuch)
+
+**Purpose:** record working hours (employees) and billable hours (customers), and turn hours into an invoice.
+
+**For whom:** businesses with employees; service providers billing by the hour.
+
+**Core:**
+- Start/stop or manual entry, per employee and optionally per customer or order.
+- Weekly overview.
+- Approval by the employer.
+- Export.
+- „Stunden abrechnen“ → invoice lines.
+
+**Later:** absences/holidays, overtime account.
+
+**USP:** M (the employee uses their own phone), E, R (documentation duty), L.
+
+**Depends on:** the existing Stundenbuch app (first user: the wood yard) – merge as a module instead of a separate app (decision open).
+
+**Verify:** the current legal status of the working-time recording duty in Germany (court rulings vs. law – status as of today).
+
+**Effort:** ~50 h.
+
+**Key screens:** start/stop (P) · week view (P/T) · approval (T) · hours → invoice (T).
+
+## M6 · Desktop-Begleiter (Linux/Windows)
+
+**Purpose:** the office view for evening work: reports, bulk changes, printing and exports on a big screen – the phone/tablet stays the main device.
+
+**For whom:** owners or office staff who prefer a keyboard and large screen for admin work.
+
+**Core:**
+- Read and edit the same data (via M4 sync or a backup file).
+- Reports (turnover, open items).
+- Bulk edit (prices, customers).
+- Mass printing.
+- Exports.
+
+**Later:** full invoice creation on the desktop.
+
+**USP:** M (deliberately only support – the reverse of competitors), L.
+
+**Depends on:** Kotlin Multiplatform shared core; M4 for live data.
+
+**Verify:** none.
+
+**Effort:** ~90 h.
+
+**Key screens:** dashboard with reports (desktop) · bulk price table (desktop).
+
+**Open:** lowest priority per Claas (10.11.); may stay a later update.
+
+## M7 · Lager & Bestand
+
+**Purpose:** know what is in stock, reserved and still to be delivered.
+
+**For whom:** firewood, small retailers, workshops with material stock.
+
+**Core:**
+- Stock per product/unit.
+- Automatic reduction on delivery or invoice.
+- Reservations from orders (M1).
+- Reorder level with a hint.
+- Stocktake list.
+
+**Later:** several storage locations, batches.
+
+**USP:** E, M (stock check at the stack, on the phone), L.
+
+**Depends on:** M1 (reservations, deliveries); explicitly parked for Steven's go-live version.
+
+**Verify:** GoBD/inventory rules only if used for annual inventory (stocktake).
+
+**Effort:** ~70 h.
+
+**Key screens:** stock list with traffic light (P/T) · stock movement (P) · stocktake (T).
+
+## M8 · Einkauf & Lieferanten
+
+**Purpose:** manage suppliers, order material, and receive incoming invoices – including e-invoices.
+
+**For whom:** all businesses that buy goods or material.
+
+**Core:**
+- Supplier list.
+- Purchase order (PDF/e-mail).
+- Incoming invoices: receive, view and archive e-invoices (XRechnung/ZUGFeRD), mark as paid, link to M3 expenses.
+
+**Later:** goods receipt into M7, price comparison between suppliers.
+
+**USP:** R (since 2025 every German business must be able to *receive* e-invoices, Kleinunternehmer included – strong selling point; already in the register as C01, secondary sources only), E, L.
+
+**Depends on:** B1 (e-invoice viewer), the GoBD archive.
+
+**Verify:** the receiving duty and the GoBD archiving of incoming e-invoices (primary source: § 14 UStG, BMF letters).
+
+**Effort:** ~50 h.
+
+**Key screens:** incoming invoice list (P/T) · e-invoice viewer (T) · purchase order (P).
+
+**Note:** consider moving "receive e-invoices" into the base (B1) because of the legal duty – decision for Claas.
+
+## M9 · Kontakte & CRM-light
+
+**Purpose:** remember what was agreed with whom, and don't forget a follow-up.
+
+**For whom:** service providers and trades with recurring customers.
+
+**Core:**
+- Contact history per customer (notes, calls, visits, documents).
+- Follow-up reminders.
+- A visit log.
+- Tags.
+
+**Later:** simple mailing lists (careful: consent rules), customer birthdays/anniversaries.
+
+**USP:** E, M, L (sensitive customer notes stay on the device).
+
+**Verify:** consent rules (GDPR/UWG) before any mailing feature.
+
+**Effort:** ~30 h.
+
+**Key screens:** customer timeline (P/T) · follow-up list (P).
+
+## M10 · Projekt- und Baustellendoku
+
+**Purpose:** document work on site with photos and short reports, linked to the order – as proof towards the customer.
+
+**For whom:** craft trades, garden and landscaping, caretakers (Hausmeister), cleaning services.
+
+**Core:**
+- Photos with date/time and a note per order (M1).
+- A daily report (work done, material, hours from M5).
+- The customer's signature.
+- A PDF report.
+
+**Later:** before/after comparison, defect lists, plans or sketches.
+
+**USP:** M (phone camera on site), E, L (photos of customer premises stay local).
+
+**Depends on:** M1, optionally M5.
+
+**Verify:** none for the core; GDPR if people are visible on photos (note in the app).
+
+**Effort:** ~50 h.
+
+**Key screens:** photo capture with note (P) · daily report (P/T) · report PDF (T).
+
+## M11 · Branchenpakete (industry packages)
+
+**Purpose:** set up the app for a trade in minutes, and learn it with guides that fit that trade.
+
+**For whom:** every new customer; basis for marketing per target group and for franchise companies (one package for all franchisees).
+
+**Core:**
+- Loadable package per trade: units, product properties (price-table structure), typical items, text blocks (intro, payment terms).
+- **Loadable in-app guides with use cases per type of business** (idea of 30.11.), using the existing Testprotokoll JSON format ("test = training = guide").
+- First packages: firewood, garden and landscaping, caretaker, mobile services (selection open).
+
+**Later:** packages built with franchisors or associations; user-made packages to share.
+
+**USP:** E (start in minutes), R (correct texts and units per trade), L (packages are files, no download from a server needed).
+
+**Depends on:** the generic product/variant model from 0.7 (spec of 20.11.).
+
+**Verify:** trade-specific legal texts per package (e.g. mandatory invoice notes in construction, § 13b) before publishing each package.
+
+**Effort:** ~15 h for the mechanism + ~5–10 h per package (Claude estimate).
+
+**Key screens:** package selection at first start (P/T) · guide viewer (P/T).
+
+**Open:** free or paid? (A strong argument for free: it is the onboarding.)
+
+## M12 · Wiederkehrende Rechnungen
+
+**Purpose:** invoices that repeat (monthly maintenance, rent, care contracts) are created automatically – the user only checks and sends.
+
+**For whom:** caretakers, cleaning, IT/service providers, small landlords.
+
+**Core:**
+- A template per contract (customer, items, interval, start/end).
+- Due invoices appear as drafts on a due date.
+- One-tap finalize and send.
+- An overview of all contracts.
+
+**Later:** automatic price adjustment (e.g. annually by %, linked to "change all prices").
+
+**USP:** E, R (each invoice is a complete invoice with its own number), L.
+
+**Verify:** rules for continuing-obligation invoices (Dauerrechnungen, e.g. contract as invoice) before offering that variant.
+
+**Effort:** ~20 h.
+
+**Key screens:** contract list (P/T) · due drafts (P) · contract editor (T).
+
+---
+
+## Cross-module notes
+
+1. **Highest leverage for marketing:**
+   - M8 (receiving e-invoices is already a duty);
+   - M3 (tax-advisor export – link to the multiplier idea);
+   - M11 (fast start + guides).
+2. **Highest technical risk:** M4 (sync). Everything else builds on a stable local data model.
+3. **Local-only check per module:** M2 (bank via file import), M3 (OCR on device), M4 (user-chosen storage) are designed so no business data goes to a vendor server. Keep it that way in every module spec (KB-025).
+4. **Module vs. base:** "receive e-invoices" (M8) and the industry packages (M11) are candidates for the base, because of the legal duty and because they are the onboarding. Decision: Claas.
+5. **Franchise idea (30.11.):** mainly served by M11 (one package for all units) and M4 (team); central reporting to a franchisor would collide with local-only unless it is a user-triggered export.
+6. **Pricing:** module prices deliberately open (Claas, 30.11.). Only the main app's 5 €/month is set; 5 € is the internal calculation point.
+
+## Open decisions for Claas
+
+1. Stundenbuch: separate app or module M5?
+2. "Receive e-invoices": base or M8?
+3. M11 industry packages: free or paid, and which first packages?
+4. M4 relay: acceptable or not at all?
+5. Module order after V1 (proposal by marketing leverage: M8 → M3 → M11 → M2 → M12 → M5 → M1 extensions → M10 → M9 → M7 → M4 → M6).

@@ -31,3 +31,7 @@ git fetch -q origin claude/zeiten-projekte && git show FETCH_HEAD:docs/sprint/ma
 ## Style session S (since 17.12.2026)
 - `mailbox-S-to-M.md`: written by S on `claude/eloquent-sagan-kr435w`.
 - `mailbox-to-S.md`: written by M on `claude/eager-ride-0wcwep`.
+
+## Planning session P (since 20.12.2026) – investor documents
+- `mailbox-P-to-M.md`, `mailbox-P-to-Z.md`, `mailbox-P-to-S.md`: written by P on `claude/lucid-brahmagupta-q8xszx`.
+- `mailbox-to-P.md`: each sender writes its own copy on its own branch (M, Z, S); P reads all three twice per hour.
