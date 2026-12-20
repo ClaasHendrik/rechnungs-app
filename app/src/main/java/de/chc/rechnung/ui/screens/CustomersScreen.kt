@@ -282,6 +282,9 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             de.chc.rechnung.ui.components.ChoiceRow(de.chc.rechnung.data.ContactRole.entries, form.contactRole,
                 { if (it == de.chc.rechnung.data.ContactRole.BEIDES) "beides" else it.label }, { form = form.copy(contactRole = it) }, maxPerRow = 3)
             CustomerFormFields(form, onChange = { form = it; numberProblem = null }, checks = checks, checkState = checkState)
+            // Claas 20.12.2026: a calm „exists already?“ hint while a new customer is typed (below the fields, so nothing
+            // jumps above the field being typed in).
+            if (customerId == 0L) DuplicateHint(app, form, onOpen = onOpenHistory)
             CustomerAddressesSection(form, { form = it }, addresses, { addresses = it })
 
             // 0.7.1: no longer offered; shown only for a customer still set to "off" (legacy).

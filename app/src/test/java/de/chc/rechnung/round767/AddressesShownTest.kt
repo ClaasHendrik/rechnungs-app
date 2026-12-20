@@ -2,6 +2,10 @@ package de.chc.rechnung.round767
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -58,5 +62,21 @@ class AddressesShownTest {
         rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("Feldweg")
         rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasText("Gefunden über: Scheune – TEST-Feldweg 1, 00004 TEST-Au")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("TEST Hof Berger").assertExists()
+    }
+
+    @Test fun newCustomerShowsACalmDuplicateHint() {
+        customer()
+        val direct = runBlocking { de.chc.rechnung.verbund.KontorKontakteHandlers.match(app, de.chc.verbund.KontorKontakteContract.Query(name = "TEST Hof Bergr", postalCode = "00004", city = "TEST-Au")) }
+        assertTrue("matcher: $direct", direct.isNotEmpty())
+        var opened: Long? = null
+        rule.setContent { RechnungTheme { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+            de.chc.rechnung.ui.screens.DuplicateHint(app, de.chc.rechnung.ui.screens.CustomerForm(name = "TEST Hof Bergr", postalCode = "00004", city = "TEST-Au"), onOpen = { opened = it }, pauseMs = 0)
+        } } }
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasText("vielleicht schon?", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(rule.onAllNodesWithText("TEST Hof Berger", substring = true).fetchSemanticsNodes().isNotEmpty())
+        rule.onAllNodesWithText("Ansehen")[0].performClick(); rule.waitForIdle()
+        assertTrue(opened != null)
+        rule.onNodeWithText("Nein, ist neu").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("vielleicht schon?", substring = true).assertDoesNotExist()
     }
 }
