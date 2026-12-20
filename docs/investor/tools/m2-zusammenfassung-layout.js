@@ -121,10 +121,10 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
     label(s, "Preis im Vergleich – netto pro Monat", x + 0.25, y + 0.2, w - 0.5);
     const pr = [["Kontor", 6.72], ["WISO MeinBüro XS", 9.00], ["Accountable Plus", 9.90], ["sevDesk „Rechnung“", 11.90], ["Lexware Office M", 12.90], ["Odoo Standard ($)", 24.90], ["ToolTime Solo", 89.00]];
     s.addChart(pres.charts.BAR, [{ name: "€ netto / Monat", labels: pr.map(p => p[0]), values: pr.map(p => p[1]) }], {
-      x: x + 0.15, y: y + 0.5, w: w - 0.3, h: h - 1.05, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.coral, K.dusk, K.dusk, K.dusk, K.dusk, K.frost, K.frost],
+      x: x + 0.15, y: y + 0.5, w: w - 0.3, h: h - 1.2, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.coral, K.dusk, K.dusk, K.dusk, K.dusk, K.frost, K.frost],
       showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "#,##0.00 €", dataLabelFontSize: 9, dataLabelColor: K.midnight, dataLabelFontFace: "+mn-lt",
       catAxisLabelFontSize: 10, catAxisLabelColor: K.midnight, catAxisLabelFontFace: "+mn-lt", valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false, barGapWidthPct: 40 });
-    txt(s, "Listenpreise laut Anbieterseiten und Vergleichsportalen, Dez. 2026, teils Jahresabo – vor externer Nutzung prüfen. Mehrere Anbieter haben auch einen Gratis-Tarif.", { x: x + 0.25, y: y + h - 0.5, w: w - 0.5, h: 0.4, fontSize: 8, color: K.dusk });
+    txt(s, "Gratis-Tarife gibt es auch bei sevDesk (3 Rechnungen/Monat), Accountable, Odoo und Papierkram; Kontor: 3 Kunden × 3 Rechnungen, alle Funktionen. Preise: Anbieterseiten und Vergleichsportale, Dez. 2026 – vor externer Nutzung prüfen.", { x: x + 0.25, y: y + h - 0.62, w: w - 0.5, h: 0.55, fontSize: 8, color: K.dusk });
   };
   const tax = async (s, x, y, w, h) => {
     label(s, "Für Kanzleien: eine Datei statt Schuhkarton", x, y, w);

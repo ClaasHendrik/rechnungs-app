@@ -311,6 +311,26 @@ async function icon(name, color, size = 256) {
   footnote(s, "Preise laut Anbieterseiten (Accountable, Odoo) und Vergleichsportalen (u. a. trusted.de, norman.finance, kostenlose-erechnung.de); Kontor netto = 8 € / 1,19. Mehrere Anbieter haben auch einen kostenlosen Einstiegstarif. Funktionsumfang unterschiedlich.");
   s.addNotes("Claas 20.12.: Vergleich mit Wettbewerbspreisen, Kontor als „die bessere App zum Einstieg – höhere Qualität für weniger Geld“. Hinweis P: Die Qualitätsaussage ist als Anspruch formuliert, nicht als belegter Vergleich (Regel: keine unbelegten Vergleiche). Preise aus Drittquellen, teils widersprüchlich (HERO: 59–69 € je nach Quelle, deshalb weggelassen). Lexware Office S kann keine Rechnungen schreiben, daher M. sevDesk hat einen dauerhaft kostenlosen Tarif (3 Rechnungen/Monat).");
 
+  // ---------- 11c Free plans
+  s = slide("CONTENT", "Kostenlos einsteigen: im Markt üblich", "Gratis-Tarife und Testphasen im Vergleich – Stand Dezember 2026, vor externer Nutzung prüfen");
+  const fp = [
+    ["Kontor", "0 €", "3 Kunden mit je 3 Rechnungen – ohne Zeitlimit; Angebote, Aufträge, Export und Sicherung ohne Grenze", true],
+    ["sevDesk Free", "0 €", "bis zu 3 Rechnungen bzw. E-Rechnungen pro Monat, dauerhaft", false],
+    ["Accountable „Rechnungen Free“", "0 €", "App auf dem Smartphone, 1 Bankkonto; Grenzen laut Anbieterseite prüfen", false],
+    ["Odoo „One App Free“", "0 €", "eine App, beliebig viele Nutzer, in der Odoo-Cloud", false],
+    ["Papierkram", "ab 0 €", "kostenloser Einstieg, Bezahltarif ab 9,90 € – Grenzen prüfen", false],
+    ["Lexware Office · WISO MeinBüro", "Test", "kein Gratis-Tarif: 30 Tage (Lexware) bzw. 14 Tage (WISO) zum Testen", false],
+  ];
+  for (const [i, [n, big, d, hi]] of fp.entries()) {
+    const col = i % 3, row = Math.floor(i / 3), x = M + col * 4.07, y = 1.8 + row * 2.2;
+    card(s, x, y, 3.87, 2.0, hi ? K.midnight : K.white);
+    txt(s, big, { x: x + 0.3, y: y + 0.2, w: 1.6, h: 0.6, fontSize: 28, bold: true, color: hi ? K.coralLight : K.coralDeep, valign: "middle" });
+    txt(s, [{ text: n, options: { bold: true, breakLine: true, color: hi ? K.white : K.midnight } }, { text: d, options: { color: hi ? K.frost : K.dusk, fontSize: 12 } }], { x: x + 0.3, y: y + 0.85, w: 3.3, h: 1.1, fontSize: 14 });
+  }
+  card(s, M, 6.25, 12.1, 0.7, K.sunken);
+  txt(s, [{ text: "Unterschied bei Kontor: ", options: { bold: true } }, { text: "kein Konto, keine Cloud, alle Funktionen schon in der Gratis-Version – begrenzt ist nur die Zahl der Kunden und Rechnungen." }], { x: M + 0.3, y: 6.25, w: 11.5, h: 0.7, fontSize: 13, valign: "middle" });
+  s.addNotes("Quellen: Anbieterseiten (sevDesk via Vergleichsportale, Accountable, Odoo) und Vergleichsportale – siehe docs/investor/quellen/CHC-KON-Quellen-Wettbewerbspreise. Ehrlicher Hinweis (P): sevDesk Free erlaubt 3 Rechnungen pro Monat dauerhaft – auf ein Jahr gesehen mehr als Kontors 3 × 3 insgesamt. Unser Vorteil ist der Funktionsumfang ohne Konto/Cloud, nicht die Menge.");
+
   // ---------- 12 Stakeholders map
   s = slide("CONTENT", "Was andere davon haben", "Der Betrieb steht im Zentrum – alle Stakeholder profitieren, z. B. durch saubere Daten");
   const hx = 4.0, hy = 4.05;
