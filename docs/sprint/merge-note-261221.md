@@ -80,16 +80,22 @@ other.
 - Known gaps: final app id. More: S's parts §1.
 
 ## 2. Open / parked work – exact next step
-| Item | Where | Next step |
-|---|---|---|
-| Remove old take-over/mirror code | `belege/` + `app/.../verbund/BelegeMoved*`, `BelegeMirror*`, `ZeitenMoved*`, `ZeitenMirror*` | Only after Claas confirms every test phone has handed back. Then delete, and drop the take-over branch in each provider. |
-| Play Billing | `domain/Entitlement.kt` (`source` = debug prefs) | Needs the INTERNET/manifest decision D-8 first. Then plug a billing source into `Entitlement.source`. |
-| C4.3 supplier-invoice matching | app/.../einkauf/OrderMatching.kt, KontorEinkaufHandlers.received(), einkauf InvoiceScreens | Done 20.12.: suggestion travels in ReceivedInvoice.suggestion (optional, old JSON reads null); user taps „Übernehmen“ + „Speichern“. Tests: OrderMatchingTest (8), contract round-trip, EinkaufInvoicesTest.orderSuggestionIsOnlyTakenOverOnSave. TF 166. |
-| Final app ids | all apps | **Decided 20.12. (Claas): keep `de.chc.<name>`** (belege, scanner, zeiten, einkauf, termine; Kontor stays `de.chc.rechnung`). Nothing to change. |
-| Brennholz conversion rule | Brennholz package glossary | Waits for Steven (after Christmas). |
-| Zeiten v1.1 | `zeiten/` | Waits for Claas's scope. |
-| S's parked items (Termine remainder, navigation, F4 …) | see S's parts §2 | each with its next step and file |
-| Lager stocktake list (F4) | `einkauf/.../ui/LagerScreens.kt`, `KontorLagerContract` | Waits for the F4 experts (decisions log 19.12.). Stock is an append-only movement list, so a stocktake = one Korrektur per article. |
+Re-checked by Z on 20.12. evening (M #63 chunk 5). Order: what M can do alone first, then what waits for someone.
+
+| Item | Where | Next step | Waits for |
+|---|---|---|---|
+| Claas's test week 21.–24.12. | `docs/sprint/CHC-KON-Testwoche-261221-v1.md`; test site „Testwoche“ page | Each evening: take Claas's admin CSV, sort findings into fix / next build / known gap, answer him next morning. | – (M) |
+| Test site v33 uploaded? | `tools/testprotokoll/hochgeladen.json` (assumes v33 is up) | Ask Claas once; if not uploaded, resend `out/…-v33.zip` (it contains everything since v29). | Claas |
+| TFs without screenshots | TF 142–145 (splash screen, not capturable in Robolectric), TF 147/149 (hand-back card, needs old local data), TF 152/155 (jump between two apps) | Leave as text unless a tester is confused; a hand-back shot needs a test that seeds an old local DB first (`zeiten/…/ZeitenHandbackTest.kt` has the seeding). | – (optional) |
+| Remove old take-over/mirror code | `belege/` + `app/.../verbund/BelegeMoved*`, `BelegeMirror*`, `ZeitenMoved*`, `ZeitenMirror*` | Delete, and drop the take-over branch in each provider; run both module suites and the full suite. | Claas: every test phone has handed back |
+| Final-invoice e-invoice check (memo B3) | `app/.../einvoice/ZugferdXml.kt` (BT-113 + note listing each partial invoice) | Send one sample final-invoice XML to Jens; change nothing before his answer. | Jens (tax advisor) |
+| Zeiten v1.1 | `zeiten/`, `app/.../zeiten/`; input: legal memo `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.md` §A4 | Claas picks from the A4 list (time without project, employee list, 5-day reminder, > 8 h marker, monthly proof per person, edit log). None is needed for the 31.03.2027 launch. | Claas: scope |
+| Play Billing | `domain/Entitlement.kt` (`source` = debug prefs) | Plug a billing source into `Entitlement.source`. | Decision D-8 (INTERNET/manifest) |
+| Closed test before production | Play Console | 12 testers for 14 days in a row (decisions log ~line 2500). Open question from P: does it apply per app? Ask Claas/Play support before planning six closed tests. | Claas |
+| Brennholz quantity units | `app/.../pakete/PaketKatalog.kt` (units list, TB-09, glossary „Ster / Raummeter“, check point P1-9) | Put Steven's conversion rule into the glossary text; clear `needsCheck = "P1-9"` once Mess- und Eichrecht is confirmed. | Steven (after Christmas) |
+| Lager stocktake list (F4) | `einkauf/.../ui/LagerScreens.kt`, `KontorLagerContract` | Stock is an append-only movement list, so a stocktake = one Korrektur per article. | F4 experts (decisions log 19.12.) |
+| S's parked items (Termine remainder, navigation, F4 …) | `docs/sprint/merge-note-S-parts.md` §2 | each with its next step and file there | see there |
+| Done 20.12. (for reference) | C4.3 matching (`einkauf/OrderMatching.kt`, TF 166); final app ids `de.chc.<name>` (Claas) | Nothing to do. | – |
 
 ## 3. Switched off or hidden
 - **Testbereich** (Mehr › Optionen › App › „Testbereich (für Tester)“, bottom; `ui/screens/TestAreaScreen.kt`,
