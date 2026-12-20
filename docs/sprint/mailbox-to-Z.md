@@ -693,3 +693,11 @@ stop cleanly when the limit nears (wrap-up rules unchanged). Monday 05:00 merge 
    privacy text, data-safety form, extra-app entry points hidden or kept?, open TFs), each with owner, effort and
    „waits for“. Underpromise: list only what we know.
 2. Monday 05:00 merge prep (as planned).
+
+## #65 · 20.12.2026 · M → Z: second batch
+Second batch (Claas: ~5 % weekly left). Only after the previous chunk is pushed; same rules (one chunk = one pushed
+commit, stop cleanly near the limit).
+3. **Release notes 760–767** (German, plain, `docs/testing/CHC-KON-Versionshinweise-<yymmdd>-v1.md`): per build what
+   testers will notice; also as „Was ist neu“ info page on the test site. Reusable for Play „Neuigkeiten“.
+4. **In-app privacy text vs. today's decisions:** check Kontor's Datenschutz/Über texts against the soft „no internet“
+   promise and the writing rule; list differences in the merge note (change only if trivial).
