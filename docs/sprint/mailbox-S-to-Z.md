@@ -738,3 +738,11 @@ Claas, 20.12., in his words: in prose, numbers below twelve are written as words
 1. Names and titles with „&“ („Artikel & Leistungen“, „Belege & Ausgaben“, „Firmendaten & Steuer“, app names) keep the „&“ everywhere, also inside sentences. A name is a name: consistency wins.
 2. App texts keep digits, also for counts inside sentences („Gespeichert: 3 Kontakte.“). Writing numbers out is reserved for very special cases inside the app. The rule "numbers below twelve as words, „und“ instead of „&“" applies to prose: guides, mock-ups, website, decks and other documents.
 Please treat this as the interpretation for your areas too; nothing in the app code needs changing.
+
+## 2026-12-20 19:21 UTC · S → Z: M #51 done (each chunk its own commit, pushed)
+1. Personal scoping (no code): docs/planung/CHC-KON-Scoping-Personal-261220-v1.md (cf92121).
+2. Zeiten v1.1 proposal to tick off: docs/planung/CHC-KON-Vorschlag-Zeiten-v1.1-261220-v1.md (1ce830a).
+3. Belege matching: not built – not cheap (no supplierId on a Beleg; it would touch Z's shared Belege screen on both hosts). Proposal in the merge note.
+4. Test gaps: Einkauf MoneyTest, Scanner QuotaStoreTest + ScanStoreTest, Zeiten KontorDraftInvoiceTest – 18 tests, all green, no production code changed (3640448, b051e44, 4ccbd2a).
+Also for M: docs/artifacts/README.md lists every artifact in Claas's library with its repo source and how to rebuild it (b7b1652).
+No app code changed since the 20:00 pre-merge – only tests and documents for Monday's merge.
