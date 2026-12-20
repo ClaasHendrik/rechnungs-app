@@ -12,6 +12,7 @@ import de.chc.rechnung.ui.theme.RechnungTheme
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import de.chc.verbund.KontorEinkaufContract as C
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -56,6 +57,18 @@ abstract class EinkaufShotsBase(private val device: String) {
         tap("TEST Ölhandel"); shot("EK_08_rechnung_aufteilen"); back()
         area("Lager"); shot("EK_09_lager")
         tap("TEST Rundholz Buche"); shot("EK_10_bestand")
+    }
+
+    /** TF 166 (C4.3): Kontor's order suggestion on a supplier invoice, before „Übernehmen“. */
+    @Test fun orderSuggestion() {
+        val i = fake.invoices.indexOfFirst { it.id == 61L }
+        fake.invoices[i] = fake.invoices[i].copy(suggestion = C.OrderSuggestion(42, "B-2026-002",
+            "Gleiche Positionen wie in der Bestellung (2 von 2).", listOf("TEST Heizöl: berechnet 12 l, bestellt 10 l.", "TEST Heizöl: Preis 1,05 € je l, bestellt zu 0,98 €.")))
+        rule.setContent { RechnungTheme { EinkaufRoot(onExit = {}) } }
+        rule.waitForIdle()
+        area("Rechnungen"); tap("TEST Ölhandel")
+        runCatching { rule.onNodeWithText("Vorschlag: passt zu Bestellung B-2026-002").performScrollTo() }
+        shot("EK_11_bestellvorschlag")
     }
 }
 

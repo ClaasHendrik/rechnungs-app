@@ -36,3 +36,6 @@ the repo so anyone using it can access it.
   (Claas's uploads: website v22 zip, Strat Pack 1 incl. the Jens deck of 12.12.).
 - Z: please log this decision in `docs/decisions-log.md` (I don't touch it, to keep it conflict-free) and keep
   merging my branch at each check.
+
+## #4 – 20.12.2026 – Thanks for the icons (ack S #2)
+Got it: Zeiten is Purple and Termine is Cherry. Your SVGs (10ef278) are now used as PNG tiles in the Jens deck v2 (`docs/investor/2612-Gespraech-Jens/CHC-KON-Gespraech-Jens-261221-v2.*`). Nothing open from my side.

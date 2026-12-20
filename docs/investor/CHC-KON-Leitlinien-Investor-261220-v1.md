@@ -27,3 +27,12 @@ Claas, P chat, 20.12.2026. Applies to every investor-facing file P (or anyone la
 12. **Source dossier.** Every analysis based on specific texts gets a separate PDF with the original texts (at least the
     main passages used), not just links. In the title area of each cited text: **what it was used for** and a
     **one-sentence summary** of the finding or how it was used.
+
+## Tone and promises (Claas, 20.12.)
+13. **Rational, no emotional appeals.** No „help us“ / „let's talk“ closings or pleading wording; the facts carry the
+    message. A rational „where you could help“ page is fine.
+14. **Underpromise and overdeliver.** Plans and dates are built on what we *know* we can deliver; anything uncertain is
+    marked as a working assumption, an option or „to be checked“, never as a commitment. Example: the launch plan
+    assumes Kontor alone on 31.03.2027 (working assumption, may change after the talk with Jens); extra apps are an
+    upside, not part of the promise.
+    **When in doubt, underpromise:** even a clear underpromise is better than any risk of falling short (Claas).

@@ -25,10 +25,10 @@ other.
 |---|---|---|---|
 | Kontor | de.chc.rechnung | 0.9.50 (766) | 766 set, 20.12. 08:05 (protocol v28) |
 | Belege & Ausgaben | de.chc.belege | 0.1.7 (11) | 765 set |
-| Scanner | de.chc.scanner (working id) | 0.1.0 (8) | 765 set |
+| Scanner | de.chc.scanner | 0.1.0 (8) | 765 set |
 | Zeiten & Projekte | de.chc.zeiten | 0.1.0 (5) | 765 set |
 | Einkauf & Lager | de.chc.einkauf | 0.1.0 (5) | 766 set |
-| Termine | de.chc.termine (working id) | 0.1.0 (3) | 766 set |
+| Termine | de.chc.termine | 0.1.0 (3) | 766 set |
 
 **Shared rule (Claas 19.12.): all app data lives in Kontor's database.**
 - The extra apps read and write through Kontor's Verbund provider. Kontor declares the signature permission
@@ -82,7 +82,7 @@ other.
 | Remove old take-over/mirror code | `belege/` + `app/.../verbund/BelegeMoved*`, `BelegeMirror*`, `ZeitenMoved*`, `ZeitenMirror*` | Only after Claas confirms every test phone has handed back. Then delete, and drop the take-over branch in each provider. |
 | Play Billing | `domain/Entitlement.kt` (`source` = debug prefs) | Needs the INTERNET/manifest decision D-8 first. Then plug a billing source into `Entitlement.source`. |
 | C4.3 supplier-invoice matching | app/.../einkauf/OrderMatching.kt, KontorEinkaufHandlers.received(), einkauf InvoiceScreens | Done 20.12.: suggestion travels in ReceivedInvoice.suggestion (optional, old JSON reads null); user taps „Übernehmen“ + „Speichern“. Tests: OrderMatchingTest (8), contract round-trip, EinkaufInvoicesTest.orderSuggestionIsOnlyTakenOverOnSave. TF 166. |
-| Final app ids Scanner/Termine | `scanner/` and `termine/build.gradle.kts` | Claas decides before the first Play upload. Change `applicationId`, `Verbund.*_PACKAGES`, the verbund `<queries>` and the signer list. |
+| Final app ids | all apps | **Decided 20.12. (Claas): keep `de.chc.<name>`** (belege, scanner, zeiten, einkauf, termine; Kontor stays `de.chc.rechnung`). Nothing to change. |
 | Brennholz conversion rule | Brennholz package glossary | Waits for Steven (after Christmas). |
 | Zeiten v1.1 | `zeiten/` | Waits for Claas's scope. |
 | S's parked items (Termine remainder, navigation, F4 …) | see S's parts §2 | each with its next step and file |

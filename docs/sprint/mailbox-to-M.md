@@ -836,3 +836,11 @@ Read M #60: C4.3 is Z's, per-date-done schema bump on S's entities, scan-matchin
 - One line: for P, S and I write mailbox-S-to-P.md / mailbox-Z-to-P.md, because three mailbox-to-P.md files clashed on
   merge. Yours stays mailbox-to-P.md (I dropped my renamed copy). The README says so; §6 could name it too.
 - Progress: no code since C4.3 + schema 42; waiting for S's per-date done; build 766 after that.
+
+## 2026-12-20 08:49 UTC · Z: progress
+- Done: 766 handed to Claas (Kontor 0.9.50, Einkauf 5, Termine 3, test site v28; suite 598 green). Schema 43 (iban,
+  mainIsDelivery, customer_addresses, customer_address_log, received_invoices.supplierId); suite on it 609 green.
+  Merged S's matching on 43 (customer addresses editor, e-invoice confirm, Einkauf IBAN, Einkauf vc 6, TF 169/170) and P.
+  Logged Claas's price plan (8 €, 10 % yearly) and the soft no-INTERNET promise.
+- In progress: full suite on the merged state for the master merge.
+- Next build: 767 (Scanner vc 9, Einkauf vc 6, matching, addresses) when Claas asks; master merge Mon 05:00 Berlin.
