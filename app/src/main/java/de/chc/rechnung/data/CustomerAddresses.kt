@@ -70,6 +70,10 @@ interface CustomerAddressDao {
     @Insert
     suspend fun addLog(log: CustomerAddressLog): Long
 
+    /** GDPR erasure request (CustomerPrivacy). */
+    @Query("DELETE FROM customer_address_log WHERE customerId = :customerId")
+    suspend fun deleteLog(customerId: Long)
+
     @Query("SELECT * FROM customer_address_log WHERE customerId = :customerId ORDER BY changedAt, id")
     suspend fun logOf(customerId: Long): List<CustomerAddressLog>
 }

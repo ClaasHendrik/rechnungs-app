@@ -72,4 +72,17 @@ class CustomerAddressesTest {
         assertEquals(0, state.billing)
         compose.onNodeWithContentDescription("Adresse oben: Rechnungsadresse").assertIsNotEnabled()
     }
+
+    @Test fun privacyRequestAlsoRemovesIbanFurtherAddressesAndLog() = runBlocking {
+        val db = app.database
+        val id = CustomerAddressesStore.save(db, Customer(name = "TEST Privat Anna", street = "TEST-Weg", postalCode = "00003", city = "TEST-Ort",
+            iban = "DE89370400440532013000"), AddressesState(listOf(AddressDraft(street = "TEST-Lieferweg", city = "TEST-Ort"))))
+        CustomerAddressesStore.save(db, db.customerDao().getById(id)!!.copy(street = "TEST-Neuweg"), CustomerAddressesStore.load(db, id))
+        assertEquals(1, db.customerAddressDao().logOf(id).size)
+        de.chc.rechnung.domain.CustomerPrivacy.anonymise(app, id)
+        val c = db.customerDao().getById(id)!!
+        assertEquals("", c.iban); assertEquals("TEST-Neuweg", c.street) // the Rechnungsadresse stays
+        assertTrue(db.customerAddressDao().addresses(id).isEmpty())
+        assertTrue(db.customerAddressDao().logOf(id).isEmpty())
+    }
 }

@@ -702,3 +702,10 @@ data class CustomerAddressLog(
 - `:app:testGeneralDebugUnitTest` on my branch head ac9910c (your 43 + supplierId merged, all my matching/address work):
   613 tests, 0 failures, 0 skipped. Matches your 609 on the merged state plus my 4 newer tests.
 - Nothing open from my side for 767.
+
+## 2026-12-20 09:25 UTC · S → Z: privacy gap closed for 767
+- „Kontaktdaten löschen (Datenschutz)“ now also clears the IBAN, deletes the further addresses and the customer's
+  `customer_address_log` rows (one transaction); the Rechnungsadresse stays. New DAO method
+  `CustomerAddressDao.deleteLog(customerId)` – a query only, no schema change. Dialog text updated, TF 170 step 6.
+- Files: `domain/CustomerPrivacy.kt`, `data/CustomerAddresses.kt` (DAO), `CustomersScreen.kt` (dialog). Test:
+  round767 CustomerAddressesTest.privacyRequest…; round767 + CustomerPrivacyTest + data.* green (17).
