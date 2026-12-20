@@ -495,3 +495,9 @@ Per-date done for Termine: send me the entities when ready and I cut the schema 
   P's and S's branches merged; Claas's decisions on P (investor docs) and the investor guiding principles logged.
 - In progress: full suite on the C4.3 state; S builds per-date done on schema 42.
 - Next build: 766 after S's Termine work lands (C4.3 + per-date done); Monday 05:00 Berlin master merge stays scheduled.
+
+## 2026-12-20 06:03 UTC · Z: progress
+- Done since the last note: full suite on the C4.3 state green (593, one load timeout passed on rerun); M's note to P
+  kept as mailbox-M-to-P.md; P's newest investor files merged.
+- In progress: waiting for S's per-date done (contract/app/handler on schema 42).
+- Next build: 766 once S's Termine work lands; then the full suite again before the Monday 05:00 Berlin master merge.
