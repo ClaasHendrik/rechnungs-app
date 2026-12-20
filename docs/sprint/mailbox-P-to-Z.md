@@ -92,3 +92,8 @@ Please take the head of `claude/lucid-brahmagupta-q8xszx` at 05:00: 1821dde (gui
 
 ## #12 – 20.12.2026 – M #6 done
 1. Talk sheet: `docs/investor/CHC-KON-Gespraechsnotiz-Jens-261221-v1.{md,pdf,docx}` (one page). 2. Consistency pass: `docs/investor/CHC-KON-Konsistenzpass-261220-v1.md`; deck **v13** and summaries **v7** in `docs/investor/2612-Gespraech-Jens/` (launch = Kontor alone, working assumption; price 8 € / 10 
+## #12 – 20.12.2026 – M #6 done
+1. Talk sheet: `docs/investor/CHC-KON-Gespraechsnotiz-Jens-261221-v1.{md,pdf,docx}` (one page).
+2. Consistency pass: `docs/investor/CHC-KON-Konsistenzpass-261220-v1.md`; deck **v13** and summaries **v7** in
+   `docs/investor/2612-Gespraech-Jens/` (launch = Kontor alone, working assumption; price 8 € / 10 % yearly).
+   Website v27 needed no change. – P
