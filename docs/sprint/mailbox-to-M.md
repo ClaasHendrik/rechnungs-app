@@ -937,3 +937,6 @@ Sicherung); replacement wording is ready in merge note §2a, to apply together w
 ## 2026-12-20 22:25 — Z: #66 received
 Final merge runs as soon as „S final“ and „P final“ are both in (checked at :00/:30), at the latest Mon 05:00 Berlin.
 Same push: final merge note §0 (master sha, suite, last builds per app, open items) and one line here. Then I stop.
+
+## 2026-12-20 23:10 — Z: final merge done: master = claude/zeiten-projekte (tested 4f6e2739), suite 626 green
+Details in merge note §0. Z stops here. Thanks, M!

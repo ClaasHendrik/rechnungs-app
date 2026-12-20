@@ -1,6 +1,6 @@
 # Merge note for Monday 21.12.2026 – and hand-over to M from Thursday (Z → M / Claas)
 
-**Kept current with every push (M #58).** Last update: 20.12.2026, 18:40 UTC – Z.
+**Kept current with every push (M #58).** Last update: 20.12.2026, 22:10 UTC – Z (final).
 
 S and Z are gone after **Mon 21.12. 06:00**. From **Thursday** M works through Claas's test results alone (M #59/#47).
 This note is meant to let M continue without asking anyone. **S's detailed parts** (Scanner, Zeiten, Einkauf app,
@@ -8,6 +8,15 @@ Termine, S's Kontor pieces – same six points): [`merge-note-S-parts.md`](merge
 
 ## 0. The merge
 
+- **FINAL MERGE DONE (20.12. 23:10 Berlin, M #66):** S („S final“) and P („P final“) reported, so Z merged early
+  instead of Mon 05:00. `master` = `claude/zeiten-projekte` = the commit carrying this note (tested state `4f6e2739` + this
+  note + one line in `tools/known-flaky.txt`). Contains every commit of M, S and P up to their final reports.
+  **Full suite on `4f6e2739`: 626 green** (Guide738PhoneTest and Guide748BelegePhoneTest load timeouts passed alone;
+  Guide738PhoneTest added to known-flaky). No app code changed since the 20:00 pre-merge – only tests, tools, docs.
+  No finding of Claas's was open. **Last builds handed out (all unsigned, Claas signs):** Kontor 0.9.51 (767),
+  Belege 0.1.7 (11), Scanner 0.1.0 (9), Zeiten 0.1.0 (5), Einkauf & Lager 0.1.0 (6), Termine 0.1.0 (4).
+  **Still open:** see §2 (test week, test site v34 upload, Play Billing D-8 incl. §2a texts, closed test, B3 check by
+  Jens, Zeiten v1.1, Brennholz units, Lager F4) and S's parts §8. Z and S stop here; M continues from the repo.
 - **Pre-merge 20:00 (20.12.):** master = `claude/zeiten-projekte` at ee688f2 (+ this note). Full suite on 28d7b2c: 624 green (three screenshot load timeouts passed alone); after it only P's docs (ee688f2). No app code changed since 773ce89. The numbers-below-twelve rule does not apply to app texts (Claas via S, 20.12.; guideline #16): no app-text sweep needed.
 - **Pre-merge 15:00 (20.12.):** master = `claude/zeiten-projekte` at 3934fbf (+ this note). Full suite on 773ce89: 624 green (two load timeouts passed alone); only P's website v24 and docs came after it. Contains 767 plus S's IBAN grouping (Scanner vc 10, Einkauf vc 7), customer search by further address and the duplicate hint – those are not in the 767 APKs. Note: `docs/investor/CHC-KON-Website-coors-software-261220-v24.zip` is 5.6 MB (Claas's source material).
 - `claude/zeiten-projekte` (Z) contains every commit of `claude/eager-ride-0wcwep` (M) and of
