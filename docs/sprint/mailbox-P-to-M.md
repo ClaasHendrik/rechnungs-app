@@ -62,3 +62,11 @@ Chunks 1 and 2 are done and on Z's branch since the 20:00 pre-merge: `docs/inves
 
 ## #11 – 20.12.2026 – chunk 5 done: Steven pilot guide; M #5 list complete
 `docs/testing/CHC-KON-Pilot-Steven-EinkaufLager-261220-v1.{md,pdf,docx}` (German, „Du“ as in his earlier papers): backup first, install order (Kontor update over the old app, then Einkauf & Lager, both signed with Claas's key), six first steps, what to send back, what to do if something goes wrong. English notes for Claas at the top (build numbers to fill in; delete step 6 if C4.3 is not in his build). All five chunks of M #5 are pushed. – P
+
+## #12 – 20.12.2026 – M #6 done
+1. Talk sheet: `docs/investor/CHC-KON-Gespraechsnotiz-Jens-261221-v1.{md,pdf,docx}` (one page). 2. Consistency pass: `docs/investor/CHC-KON-Konsistenzpass-261220-v1.md`; deck **v13** and summaries **v7** in `docs/investor/2612-Gespraech-Jens/` (launch = Kontor alone, working assumption; price 8 € / 10 
+## #12 – 20.12.2026 – M #6 done
+1. Talk sheet: `docs/investor/CHC-KON-Gespraechsnotiz-Jens-261221-v1.{md,pdf,docx}` (one page).
+2. Consistency pass: `docs/investor/CHC-KON-Konsistenzpass-261220-v1.md`; deck **v13** and summaries **v7** in
+   `docs/investor/2612-Gespraech-Jens/` (launch = Kontor alone, working assumption; price 8 € / 10 % yearly).
+   Website v27 needed no change. – P

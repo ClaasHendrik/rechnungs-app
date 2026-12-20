@@ -48,7 +48,7 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
   // ---------- blocks (each fills a box x,y,w,h)
   const kurz = async (s, x, y, w, h, cols) => {
     const items = [["MdPhoneAndroid", "Was", "Rechnungs- und Büro-App für Betriebe bis zehn Personen, die noch mit Papier, Word oder Excel arbeiten – offline, ohne Konto."],
-      ["MdRocketLaunch", "Stand", "Haupt-App im Test beim Pilotbetrieb, dazu fünf Zusatz-Apps. Marktstart bei Google Play: Plan 31.03.2027."],
+      ["MdRocketLaunch", "Stand", "Haupt-App im Test beim Pilotbetrieb, dazu fünf Zusatz-Apps. Marktstart bei Google Play: Kontor allein, Arbeitsannahme 31.03.2027."],
       ["MdGavel", "Warum jetzt", "E-Rechnung: seit 2025 empfangen, ab 2028 im B2B fast alle auch ausstellen. Papier und Word reichen nicht mehr."],
       ["MdHandshake", "Deine Rolle", "Kanzleien bekommen die Daten unserer Nutzer. Ist die Kanzlei zufrieden, sinkt die Hürde für den Betrieb."]];
     const rows = Math.ceil(items.length / cols), g = 0.22, cw = (w - g * (cols - 1)) / cols, ch = (h - g * (rows - 1)) / rows;
@@ -202,7 +202,7 @@ const APPS = [["kontor", "Kontor", "Haupt-App"], ["belege", "Belege &", "Ausgabe
   const iy = L ? 5.15 : 5.2;
   const isz = L ? 0.6 : 0.5, ist = L ? 0.72 : 0.6;
   for (const [i, [k]] of APPS.entries()) cv.addImage({ path: path.join(ICONS, k + ".png"), x: M + i * ist, y: iy, w: isz, h: isz });
-  const chips = [["Sechs", "Apps"], ["≈ 830.000", "Zielbetriebe"], ["31.03.2027", "Marktstart (Plan)"]];
+  const chips = [["Sechs", "Apps"], ["≈ 830.000", "Zielbetriebe"], ["31.03.2027", "Marktstart (Annahme)"]];
   for (const [i, [a, b]] of chips.entries()) {
     const cx = L ? M + i * 2.05 : M + i * 2.4, cy = L ? 6.2 : 10.1;
     txt(cv, [{ text: a, options: { fontSize: 18, bold: true, color: K.white, breakLine: true } }, { text: b, options: { fontSize: 10, color: K.frost } }], { x: cx, y: cy, w: 2.0, h: 0.7 });

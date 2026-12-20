@@ -137,8 +137,8 @@ async function icon(name, color, size = 256) {
   txt(s, [{ text: "Preis (aktueller Plan): 8 € im Monat", options: { bold: true, fontSize: 20, breakLine: true } },
     { text: "für Endnutzer, Haupt-App; 10 % Rabatt bei Jahreszahlung. Runde Preise ohne ,99 (17.12.), endgültige Zahl offen. Kostenlos starten mit drei Kunden und je drei Rechnungen.", options: { color: K.dusk } }], { x: M + 1.35, y: 4.45, w: 4.7, h: 1.9 });
   await dot(s, M + 6.35, 4.5, 0.75, K.midnight, "MdRocketLaunch");
-  txt(s, [{ text: "Marktstart geplant: 31.03.2027", options: { bold: true, fontSize: 20, breakLine: true } },
-    { text: "Google Play, mit etwa vier Wochen Puffer. Vorher: Funktionsstopp 29.01., geschlossener Test ab 01.02.", options: { color: K.dusk } }], { x: M + 7.35, y: 4.45, w: 4.6, h: 1.9 });
+  txt(s, [{ text: "Marktstart: 31.03.2027 (Arbeitsannahme)", options: { bold: true, fontSize: 20, breakLine: true } },
+    { text: "Kontor allein bei Google Play, Zusatz-Apps danach; etwa vier Wochen Puffer. Vorher: Funktionsstopp 29.01., geschlossener Test ab 01.02.", options: { color: K.dusk } }], { x: M + 7.35, y: 4.45, w: 4.6, h: 1.9 });
 
   // ---------- 4a New in Kontor since 02.12.
   s = slide("CONTENT", "Neu in Kontor seit dem 02.12.", "Eine Auswahl aus der Haupt-App – alles im Test, alles mit automatischen Tests abgesichert");
@@ -286,7 +286,7 @@ async function icon(name, color, size = 256) {
   s = slide("CONTENT", "Versprechen 4–5 und der Preis", "Umstieg, Branche, Kosten");
   const det2 = [["MdHistory", "Alte Rechnungen kommen mit", ["Nummern der bisherigen Rechnungen fortführen", "alte Rechnungen mit Foto, Betrag und Zahlungsstand erfassen", "Import aus Excel/CSV – auch sie landen im Export"]],
     ["MdConstruction", "Passt zum Beruf", ["acht Grundpakete: Brennholz, Handwerk, Hausmeister, Kosmetik, Design, IT, Unterricht, Reinigung", "Einheiten, typische Positionen, Texte – geladen statt abgetippt", "kostenlos (entschieden 12.12.)"]],
-    ["MdSavings", "Fairer Preis", ["rund 8 € im Monat für die Haupt-App, runde Preise ohne ,99 – endgültige Zahl offen", "kostenlos starten: drei Kunden mit je drei Rechnungen", "nach dem Abo: lesen, PDF, Export und Sicherung bleiben immer möglich"]]];
+    ["MdSavings", "Fairer Preis", ["8 € im Monat für die Haupt-App, 10 % Rabatt bei Jahreszahlung – endgültige Zahl offen", "kostenlos starten: drei Kunden mit je drei Rechnungen", "nach dem Abo: lesen, PDF, Export und Sicherung bleiben immer möglich"]]];
   for (const [i, [ic, t, items]] of det2.entries()) {
     const x = M + i * 4.07;
     card(s, x, 1.85, 3.87, 4.75, i === 2 ? K.midnight : K.white);
