@@ -29,7 +29,7 @@ never named, TEST data only in screenshots.
 ## B. Business facts
 | # | Fact | Value | Source |
 |---|---|---|---|
-| B1 | Main-app price | €7.99 / month decided 17.12.2026 (modules later; trial + net/gross by 15.01.) | Critical_Path_Timeline v02 |
+| B1 | Main-app price | **round price, about €8 / month** (Claas 17.12.: round prices, no ,99; the 7,99 € working price is superseded; final figure open; modules later; Play price experiments after launch) | decisions log 17.12. (round prices; build 747 merge note) |
 | B2 | Free tier | 3 customers × 3 invoices (`domain/Entitlement.kt`) | merge-note §1 |
 | B3 | Launch plan | feature freeze 29.01.2027 · closed test from 01.02. · launch Google Play 31.03.2027 (~4 weeks buffer) | timeline v02 |
 | B4 | Target group | German/DACH micro businesses (≤ 10 people) still on paper/Word/Excel | CLAUDE.md |

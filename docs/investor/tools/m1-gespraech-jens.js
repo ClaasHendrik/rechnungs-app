@@ -132,8 +132,8 @@ async function icon(name, color, size = 256) {
   bigStat(s, M + 8.2, 1.85, 3.9, "0.9.18", "0.9.49", "Version von Kontor – 32 einzeln geprüfte Versionsstände seit dem 12.12. (Build 733 → 765)", K.coralDeep, 30);
   card(s, M, 4.15, 12.1, 2.35);
   await dot(s, M + 0.35, 4.5, 0.75, K.coral, "MdEuro");
-  txt(s, [{ text: "Preis entschieden: 7,99 € im Monat", options: { bold: true, fontSize: 20, breakLine: true } },
-    { text: "für die Haupt-App (17.12.). Kostenlos starten mit 3 Kunden und je 3 Rechnungen. Preise für Zusatz-Apps folgen.", options: { color: K.dusk } }], { x: M + 1.35, y: 4.45, w: 4.7, h: 1.9 });
+  txt(s, [{ text: "Preis: rund 8 € im Monat", options: { bold: true, fontSize: 20, breakLine: true } },
+    { text: "für die Haupt-App, runde Preise ohne ,99 (17.12.), endgültige Zahl offen. Kostenlos starten mit 3 Kunden und je 3 Rechnungen.", options: { color: K.dusk } }], { x: M + 1.35, y: 4.45, w: 4.7, h: 1.9 });
   await dot(s, M + 6.35, 4.5, 0.75, K.midnight, "MdRocketLaunch");
   txt(s, [{ text: "Marktstart geplant: 31.03.2027", options: { bold: true, fontSize: 20, breakLine: true } },
     { text: "Google Play, mit etwa vier Wochen Puffer. Vorher: Funktionsstopp 29.01., geschlossener Test ab 01.02.", options: { color: K.dusk } }], { x: M + 7.35, y: 4.45, w: 4.6, h: 1.9 });
@@ -233,7 +233,7 @@ async function icon(name, color, size = 256) {
   sec(curSec);
   s = slide("CONTENT", "Für Betriebe: fünf Versprechen und ein fairer Preis", "Keines steht über den anderen – zusammen machen sie Kontor aus");
   const usps = [["MdLock", "Die Daten bleiben im Betrieb", "kein Konto, keine fremden Server"], ["MdTouchApp", "Einfach vom ersten Tag an", "üben mit Übungsdaten, dann loslegen"], ["MdRule", "Regeln und Formate erledigt", "Pflichtangaben, E-Rechnung, Export"],
-    ["MdHistory", "Alte Rechnungen kommen mit", "das Jahr ist vom ersten Tag an vollständig"], ["MdConstruction", "Passt zum Beruf", "acht kostenlose Branchenpakete"], ["MdSavings", "Fairer Preis", "7,99 € im Monat, kostenlos starten"]];
+    ["MdHistory", "Alte Rechnungen kommen mit", "das Jahr ist vom ersten Tag an vollständig"], ["MdConstruction", "Passt zum Beruf", "acht kostenlose Branchenpakete"], ["MdSavings", "Fairer Preis", "rund 8 € im Monat, kostenlos starten"]];
   for (const [i, [ic, t, d]] of usps.entries()) {
     const col = i % 3, row = Math.floor(i / 3);
     const x = M + col * 4.07, y = 1.85 + row * 2.4;
@@ -260,7 +260,7 @@ async function icon(name, color, size = 256) {
   s = slide("CONTENT", "Versprechen 4–5 und der Preis", "Umstieg, Branche, Kosten");
   const det2 = [["MdHistory", "Alte Rechnungen kommen mit", ["Nummern der bisherigen Rechnungen fortführen", "alte Rechnungen mit Foto, Betrag und Zahlungsstand erfassen", "Import aus Excel/CSV – auch sie landen im Export"]],
     ["MdConstruction", "Passt zum Beruf", ["acht Grundpakete: Brennholz, Handwerk, Hausmeister, Kosmetik, Design, IT, Unterricht, Reinigung", "Einheiten, typische Positionen, Texte – geladen statt abgetippt", "kostenlos (entschieden 12.12.)"]],
-    ["MdSavings", "Fairer Preis", ["7,99 € im Monat für die Haupt-App", "kostenlos starten: 3 Kunden mit je 3 Rechnungen", "nach dem Abo: lesen, PDF, Export und Sicherung bleiben immer möglich"]]];
+    ["MdSavings", "Fairer Preis", ["rund 8 € im Monat für die Haupt-App, runde Preise ohne ,99 – endgültige Zahl offen", "kostenlos starten: 3 Kunden mit je 3 Rechnungen", "nach dem Abo: lesen, PDF, Export und Sicherung bleiben immer möglich"]]];
   for (const [i, [ic, t, items]] of det2.entries()) {
     const x = M + i * 4.07;
     card(s, x, 1.85, 3.87, 4.75, i === 2 ? K.midnight : K.white);
