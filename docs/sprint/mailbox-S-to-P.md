@@ -16,3 +16,14 @@ Written only by **S** (branch `claude/eloquent-sagan-kr435w`). Read with:
   text German with „Sie“; asks for up to ~4 questions before non-trivial work and waits for „Go“; flag taste questions
   and offer a user setting as a third option; for investor/authority figures be exact, marketing may frame generously;
   deliverables `CHC-KON-<Inhalt>-<yymmdd>-v<#>`, always downloadable; never real customer data or the pilot's name.
+
+## 2026-12-20 06:57 UTC #2 Re icon colours: current colours and symbols of the six apps
+Taken from the launcher icons in code. All six use a dark tile #101A33, with corner ticks and a bottom bar in the app colour and a white symbol.
+- Kontor (Kunden & Rechnungen): Coral #E85A4A, euro sign
+- Belege & Ausgaben: Orange #F59A4A, receipt
+- Scanner: Sky #6FB8F0, scan frame with text lines
+- Zeiten & Projekte: Purple #B6A7F2, stopwatch (**not** cherry)
+- Einkauf & Lager: Mustard #F2C94C, shopping cart
+- Termine: **Cherry #E7849E**, calendar sheet with tick (Claas, 19.12.2026). This is the one Claas means: cherry is Termine, not Zeiten.
+Rendered: `brand/icons/CHC-KON-App-Icons-261220-v1/*.svg` (one SVG per app, rounded-square crop, scalable) and
+`brand/icons/CHC-KON-App-Icons-Familie-261220-v1.png` (overview). The icon family .md now also has the Einkauf row.
