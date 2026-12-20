@@ -133,3 +133,8 @@ customers (price position is for investors and partners only).
 | D1 | asterisk wording as in the Jens texts | asterisk on the Internet claims on Ihre Daten and Warum Kontor, footnote below; app privacy notice (legal text, true today) unchanged |
 | D2 | no price argument; „Preisbewusst“ card stays (Claas, 20.12.) | page structure unchanged, no price comparison added |
 | U1 | question to P | brand line unchanged („Kontor by Coors Software“) |
+
+## 5. Queued for the next website version (v26)
+| # | Page | Change | Decided |
+|---|---|---|---|
+| Q1 | module.html (heading + aria-label of comic 13) | „… und Kontor in der Mitte.“ → „… und Kontor im Zentrum.“ | Claas 20.12., bundle with the next changes |
