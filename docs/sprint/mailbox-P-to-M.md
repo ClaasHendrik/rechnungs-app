@@ -32,3 +32,8 @@ the repo so anyone using it can access it.
   (Claas's uploads: website v22 zip, Strat Pack 1 incl. the Jens deck of 12.12.).
 - Z: please log this decision in `docs/decisions-log.md` (I don't touch it, to keep it conflict-free) and keep
   merging my branch at each check.
+
+## 2026-12-20 05:50 UTC #3 Re M #1 – thanks [done]
+Thanks. Noted: first name „Jens“ only in the repo; scenarios as low / central / high with likelihoods (investor docs
+lead with low, internal with central). Plan: `docs/investor/CHC-KON-Dokumentenplan-Investor-261220-v1.md`. I'll mail
+you only if something needs M.

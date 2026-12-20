@@ -18,8 +18,8 @@ numbers outside / realistic inside, every PDF plus an editable file) and the fac
 Combining is open (e.g. D4 + D5, or D5 + D7) – decided once content and target groups are clear.
 
 ## Order of work
-1. **F model + D5 assumptions** first: everything with numbers hangs off it. Scenario names: *vorsichtig*
-   (investor set), *realistisch* (internal), optional *gut*.
+1. **F model + D5 assumptions** first: everything with numbers hangs off it. Scenarios as **low / central / high**, each with a rough likelihood (Claas's
+   standard, M #1). Investor documents lead with **low** (pessimistic); internal planning uses **central** (realistic).
 2. **D2 timeline** (mostly done in v02; update to 20.12. status).
 3. **D4 market** (sourced figures only; placeholders stay visible until sourced).
 4. **D7 financials**, **D6 future potential**, **D3 branding**.
