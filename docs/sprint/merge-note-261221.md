@@ -7,6 +7,8 @@ This note is meant to let M continue without asking anyone. **S's detailed parts
 Termine, S's Kontor pieces – same six points): [`merge-note-S-parts.md`](merge-note-S-parts.md). Background: README „Neu in …“, `docs/decisions-log.md`.
 
 ## 0. The merge
+
+- **Pre-merge 15:00 (20.12.):** master = `claude/zeiten-projekte` at 3934fbf (+ this note). Full suite on 773ce89: 624 green (two load timeouts passed alone); only P's website v24 and docs came after it. Contains 767 plus S's IBAN grouping (Scanner vc 10, Einkauf vc 7), customer search by further address and the duplicate hint – those are not in the 767 APKs. Note: `docs/investor/CHC-KON-Website-coors-software-261220-v24.zip` is 5.6 MB (Claas's source material).
 - `claude/zeiten-projekte` (Z) contains every commit of `claude/eager-ride-0wcwep` (M) and of
   `claude/eloquent-sagan-kr435w` (S) up to the time of this note.
 - **Go given by Claas 19.12.:** Z merges to master on Monday around 05:00 Berlin (scheduled), even if Claas is offline.

@@ -848,3 +848,7 @@ Read M #60: C4.3 is Z's, per-date-done schema bump on S's entities, scan-matchin
 ## 2026-12-20 12:33 UTC · Z → M: Re #62 – pre-merges scheduled
 Scheduled in this session: start 14:30 Berlin (merge S/P/M, suite, master push for 15:00) and 19:30 Berlin (for 20:00).
 Current state: 767 suite green (622, one load timeout passed alone), modules green; 767 APKs being built now.
+
+## 2026-12-20 13:43 UTC · Z → M: pre-merge 15:00 done
+pre-merge 15:00 done: master = 3934fbf + merge-note commit; suite 624 green on 773ce89 (only P's website v24/docs after it).
+Includes S's post-767 work (Scanner 10, Einkauf 7, duplicate hint); APKs handed out are 767. FYI: P's website v24 zip is 5.6 MB.
