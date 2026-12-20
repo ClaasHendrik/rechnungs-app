@@ -785,7 +785,7 @@ built as noted:
 Claas, for go-to-market — not to be built now:
 1. **German tax advisors as multipliers** via their small clients. Pitch: clients deliver complete,
    import-ready (DATEV) data without the advisor selling or supporting software. Claas will pitch
-   to a friend, Dr. Jens Henke (tax advisor, Berlin) — a quick public search found no profile under
+   to a friend, Jens (tax advisor, Berlin) — a quick public search found no profile under
    that name (firm name/spelling may differ). Prerequisite: working DATEV export; Steven's advisor
    is the first real test; the planned "Infoblatt für Ihre Steuerberatung" doubles as pitch material.
 2. **Loadable in-app guides per business type** (firewood, crafts, cleaning, market stall, …):
@@ -1097,7 +1097,7 @@ Claas: "go for everything that can be done without my involvement right now".
   keystore back here and I rebuild, or the release key is set up now (planned before 15.12. anyway) and
   Steven reinstalls once (backup → uninstall → install → restore).
 
-## 2026-12-03 — Tax-advisor contact (Dr. Jens Henke): first feedback (strategy, not dev backlog)
+## 2026-12-03 — Tax-advisor contact (Jens): first feedback (strategy, not dev backlog)
 
 Source: Claas's call on 02.12. and the WhatsApp chat afterwards (shared with Jens's permission).
 - **Market signal:** Jens independently says the "hemdsärmelige Kleinunternehmer" have no suitable
@@ -3278,3 +3278,6 @@ repo (`docs/investor/`). Z stays on C4.3, release and merge.
 - App names/ids are decided on the basis of the current module approach.
 - The website (v22) needs a rework: its module/feature list no longer matches the plan.
 Full text: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (P).
+
+## 20.12.2026 — Consolidated working guidelines (Claas)
+All rules for every session in `docs/working-guidelines.md` (linked from CLAUDE.md); new Claas rules go into the log and that file.

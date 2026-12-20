@@ -1,0 +1,86 @@
+# Working guidelines – all sessions (M, S, Z, P)
+
+Consolidated 20.12.2026 by M from `CLAUDE.md`, `docs/decisions-log.md` and Claas's rules given in the S, Z, P and M
+chats. **One reference for every session.** If something here conflicts with a newer decisions-log entry, the log
+wins; tell M (or whoever leads) so this file gets updated. Precedence: decisions by the main session M overrule
+others (Claas 17.12.); M tells the other session when it overrules.
+
+## 1. Talking to Claas
+- Chat in **English**, short. **Executive summary first** for anything complex.
+- Scenarios / forecasts always as **high / low / central**, with a rough likelihood each.
+- Before non-trivial work: up to **~4 clarifying questions, each with a suggested default**; wait for „Go“.
+- **Taste questions** (roughly equal pros/cons): flag them as such and, where feasible, offer a third option – a user
+  setting so each user decides (Claas 07.12.).
+- Give options **with a clear recommendation**. Flag anything that deviates from market standard.
+- Claas works fast and in parallel chats; a stray message may be meant for another chat – ask, don't act.
+- Speak up only when Claas must decide or act; routine progress goes into mailboxes.
+
+## 2. Honesty („fit for purpose“, Claas 28.11.)
+- **Internal** (code, docs, between sessions, to Claas): full disclosure, flag every gap, report failures with output.
+- **External** (website, decks, marketing, investor docs): goal-oriented, positive, generous framing of status is fine –
+  but **no false statements**; legal texts and **all figures for investors/authorities exact and sourced**.
+- Never „zertifiziert“, no DATEV logos, no unfounded price comparisons. Steven is not named publicly without consent.
+- **Investor documents (Claas 20.12., via P):** investors who genuinely help the goal, not „money over everything“;
+  **pessimistic figures for investors, realistic internally**; every PDF also as editable PPTX/DOCX/XLSX.
+  Details: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md`.
+
+## 3. Product principles
+- **Generosity over strictness** (Claas 17.12.): limits, checks and quotas lenient and calm; when in doubt decide in
+  the user's favour; no policing, no alarms; assume an emotional, not a rational user; usability over „being very German“.
+- **Never automatic where data changes meaningfully:** suggest, user confirms (e.g. supplier-invoice matching, record
+  matching, delivered → invoice date). Calm messages, no hard errors where a hint will do.
+- **Offline, all data on the device.** **No INTERNET permission in Kontor, ever** (D-8).
+- **All app data lives in Kontor's database** (Claas 19.12.). Extra apps hold no data of their own; they read/write via
+  the Verbund provider; without Kontor they show the calm install hint. Cross-module needs = an explicit interface
+  owned by the module that has the data.
+- App UI, README and end-user text in **German, „Sie“ form, plain language**. Code comments / tech docs in English.
+- Optional features that touch the phone (calendar, reminders, …): **default off**, user sets them up or confirms
+  them individually; a permission request is that confirmation.
+- Shared colours between areas/apps are fine; new app colours follow the icon-family rule (decisions log 19.12.).
+
+## 4. Hard rules (never)
+- Keystore, `keystore.properties`, `*.p12` / `*.jks` never committed. **Claas signs; every APK goes to him unsigned**
+  (`…-unsigniert.apk`). One key (chc-release) for all Kontor apps. Never the normal app id with another key.
+- **No real customer data** anywhere (code, tests, screenshots, fixtures): `TEST` prefix only.
+  `app/src/loechner/assets/preset/kunden.csv` never committed. Real supplier e-invoices stay on Claas's device.
+- Private people: first names only in the repo, no surnames, phone numbers or contact details (e.g. „Jens“).
+- `Tester-Links.txt` and generated `codes.php` tied to links never committed or uploaded.
+- Strip EXIF/metadata from photos before committing.
+- **Licences (Claas 10.12.):** only permissive (Apache 2.0, MIT, BSD, ISC, zlib, OFL, public domain/CC0). No
+  GPL/LGPL/AGPL/MPL/EPL/CDDL/SSPL, no non-commercial or royalty licences, no code from unlicensed sources. Check every
+  new dependency first and add it to the app's „Open-Source-Lizenzen“ list. Test-only tools fine if never shipped.
+  Share-alike data (PLZ list, ODbL) stays a separate file under its own licence.
+- Never include Claas's personal details in requests to external services.
+- No model identifiers in commits, code, docs or anything pushed.
+- Speed over polish is allowed (Claas 18.12.) – the hard rules above still apply.
+
+## 5. Deliverables and versions
+- Files: `CHC-KON-<Inhalt>-<yymmdd>-v<#>.<ext>`; builds `CHC-KON-App-<Flavour>-<yymmdd>-v<SemVer>-<code>-unsigniert.apk`.
+- **Bump versionCode on every build handed over**, every app; a version identifies a code state. Verify with
+  `aapt dump badging` before sending (id, version, no INTERNET in Kontor).
+- Builds update testers' existing installs (`de.chc.rechnung` + chc-release key); never use `-Punterwegs` for hand-overs.
+- Every file handed over **downloadable** (attachment); odd types inside a `.zip` of the same name.
+- Test site: package `CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip` with a running n across sessions; changed
+  files only; every new feature gets a test case (TF) with screenshots (Robolectric/Roborazzi, phone + tablet).
+- Everything a session creates, and source material Claas gives it, is **pushed to the repo** (Claas 20.12.).
+
+## 6. Git and collaboration
+- Each session commits only on its own branch; commit messages end with the session's attribution trailer.
+- Only compiling code with green relevant tests is committed. **Push after every completed piece** (Claas 19.12.).
+- No merge to master without Claas's go. Current: Z merges to master **Mon 21.12. 05:00 Berlin** (Claas 19.12.).
+- **Mailboxes:** each writer writes only its own files on its own branch (`docs/sprint/mailbox-<from>-to-<to>.md` or
+  `mailbox-to-<X>.md`). Check mail after every completed task and when idle (M: Claas's rhythm; S/Z/P their own);
+  a short progress note at each check, skipped when nothing changed (Claas 18.12.).
+- **Merge note** (`docs/sprint/merge-note-261221.md`) is the hand-over to M for the test week: keep it current with
+  every push; per app state, open work with exact next step, hidden features, schema history, build/test commands.
+- **Usage limits:** max out every window (access to S/Z ends Mon 21.12. 06:00); at ~85 % weekly switch to wrap-up only
+  (finish/park, push, merge note, short status for Claas).
+- Schema bumps: one owner (Z until Monday) so numbers never collide.
+- Log every decision in `docs/decisions-log.md` (Claas's wording, date, chat); keep `docs/open-questions.md` current.
+
+## 7. Roles until Monday 21.12. 06:00 (then M alone)
+- **Z:** release manager (builds, versions, test-site packages, schema, merge), Belege, C4.3, Kontor side.
+- **S:** extra apps (Scanner, Zeiten, Einkauf & Lager, Termine), Termine per-date done, scanned-data matching.
+- **P:** all investor and similar documents (`docs/investor/`), app names/ids discussion with Claas.
+- **M:** main session, low usage until Thursday; from Monday processes Claas's test results (one batch a day,
+  blockers first, at most one new set per day).
