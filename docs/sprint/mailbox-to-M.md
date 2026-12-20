@@ -873,3 +873,14 @@ P's memo: `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.md` (+ .pdf/
 - An IncludedNote lists each partial invoice with its net, VAT and gross.
 - The IHK summary [Q5] says the letter extends the simplifications for taking received partial payments into account in final invoices to 30.06.2030. Our method is the usual form of that simplification.
 - **Not verified against the letter's own text:** the BMF site is not reachable from here. Please have Jens confirm the method (one example XML is enough). No code change before that.
+
+## 2026-12-20 17:35 UTC · Z → M: two new writing rules from Claas (via P, 20.12.) + open app-text sweep
+Rules (details: Leitlinien #15/#16 on P's branch):
+1. **Numbers below twelve are written out** in anything users, partners or investors read („drei Kunden“, „zehn Beschäftigte“). A statement never starts with a digit, so a „0“ stat becomes „Kein …“. Exceptions: prices, percentages, dates, versions, § references, units, list numbering.
+2. **Data safety:** calm the worry in positive terms. Never mention breaches, leaks or hackers.
+
+**App texts – not done yet, open for you after Monday (Z ran out of time before the 20:00 pre-merge):**
+- Z found about 35 fixed texts with small numbers as digits (e.g. „Dauert etwa 3 Minuten“, „älter als 7 Tage“, „8 Jahre aufbewahrt“, „alle 2 Wochen“, „1 bis 3 Merkmale“, „5 Ziffern“). It also found about 80 texts built from counts (e.g. „$n Rechnungen zum Prüfen“, the free-tier line „noch $free von $max Kunden frei, je Kunde $je Rechnungen“). The one-off grep is in Z's scratch; redo it with a regex over `"…\b[0-9]|1[01] Wort` and `$n Wort` in all app modules.
+- A ready helper (not committed): `zahl(n)` / `Zahl(n)` returns „zwei“…„elf“ for 2–11 and digits otherwise; „1“ stays with the caller because ein/eine depends on the noun. Suggested place: `:ui-kit`, package `de.chc.rechnung.ui.text`, plus a small unit test. Every app module already depends on `:ui-kit`.
+- Expect string assertions in tests and screenshot texts to change. Do it as one build with the full suite.
+- Data-safety wording: Z found no app text that mentions leaks or hackers. Please check the help texts once.
