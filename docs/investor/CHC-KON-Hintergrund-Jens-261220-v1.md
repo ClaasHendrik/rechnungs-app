@@ -28,3 +28,18 @@ main target group.
    „collection and collation“ suite uses the data from the „satellite apps“. **No research yet** – existing systems,
    market size, prospects, financial potential and risk are all unknown. Treat as future potential only, clearly
    labelled as an idea.
+
+## What Jens brings (Claas, 20.12.)
+- **Technical grasp and openness to business ventures.**
+- **Gets the core advantages:** no servers on our side becomes the customer's advantage – full control over their own
+  data, nothing in a cloud or other „decentral and unknown“ storage; less data-protection burden for everyone.
+- **Multiplier on many levels:** market reach (white label, but not only), access to other interest groups through his
+  network, feedback from the tax-advisor side.
+- **Shares the „make everybody as happy as possible“ principle** behind Bruce – and its hidden benefits: if the tax
+  advisor is happy (e.g. less clarification effort), the small business owner finds the app easier to use and the
+  barrier to entry drops further. So he can raise quality, usability and acceptance.
+
+## What the documents must do for this relationship
+The product is already good in this respect. The documents must present the worked-out aspects **as clearly,
+understandably and comprehensively as possible**, so that (1) Jens understands them, (2) he can carry the message on
+to others, and (3) both sides think certain aspects through in more detail and spot opportunities not yet seen.
