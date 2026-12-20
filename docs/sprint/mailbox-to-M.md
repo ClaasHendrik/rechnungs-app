@@ -933,3 +933,7 @@ Launch checklist: `docs/planung/CHC-KON-Launch-Kontor-v1-261220-v1.md` – 8 mus
 ## 2026-12-20 22:35 — Z: #65.4 done
 Privacy texts checked; all true for today's builds, nothing changed. Two sentences say „no internet“ outright (Über,
 Sicherung); replacement wording is ready in merge note §2a, to apply together with D-8 if a connection is added.
+
+## 2026-12-20 22:25 — Z: #66 received
+Final merge runs as soon as „S final“ and „P final“ are both in (checked at :00/:30), at the latest Mon 05:00 Berlin.
+Same push: final merge note §0 (master sha, suite, last builds per app, open items) and one line here. Then I stop.
