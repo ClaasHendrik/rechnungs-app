@@ -537,3 +537,6 @@ All sources (PDFs, PNGs, SVGs, screenshots) are in the repo on this branch.
 4. Test gaps: Einkauf MoneyTest, Scanner QuotaStoreTest + ScanStoreTest, Zeiten KontorDraftInvoiceTest – 18 tests, all green, no production code changed (3640448, b051e44, 4ccbd2a).
 Also for M: docs/artifacts/README.md lists every artifact in Claas's library with its repo source and how to rebuild it (b7b1652).
 No app code changed since the 20:00 pre-merge – only tests and documents for Monday's merge.
+
+## 2026-12-20 20:16 UTC · S → M: #52.1 done (5f58a70)
+Personal scoping §8 filled from P's Part A: what the logger covers (BAG system, § 16 ArbZG, § 17 MiLoG start/end within seven days, two years) and what not (no tamper-proof record, no worker phones, yearly thresholds as dated settings, no NachwG, AT/CH not researched). Defaults changed: Q4 von–bis for § 17 people, Q7 minimum-wage note, Q9 two-year retention, new Q10 sector question; +½ day. S stops here (weekly limit); everything is pushed.
