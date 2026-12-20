@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.zeiten.TimeEntry
@@ -75,6 +76,12 @@ abstract class ZeitenShotsBase(private val device: String) {
         compose.onAllNodesWithText("AN-1", substring = true, useUnmergedTree = true).onFirst().performClick()
         compose.waitForIdle()
         shot("ZP_02_projekt")
+        // TF 164 (M #63 chunk 2): the calm save hint above „Speichern“ in „Zeit erfassen“.
+        compose.onAllNodesWithText("Zeit erfassen", useUnmergedTree = true).onFirst().performClick()
+        waitForText("Gespeichert wird nur")
+        runCatching { compose.onAllNodesWithText("Speichern", useUnmergedTree = true).onFirst().performScrollTo() }
+        compose.onAllNodesWithText("Gespeichert wird nur", substring = true, useUnmergedTree = true).onFirst().performScrollTo()
+        shot("ZP_04_speichern_hinweis")
     }
 
     /** Separate test: the Kontor state is kept across a recreate, so „without Kontor“ needs a fresh start. */

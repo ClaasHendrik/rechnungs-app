@@ -1,7 +1,7 @@
 {
 ".htaccess": "25caa11f1b5e9a9e79d9ba82775f545f38636c7f5ee2a20e23b8f7385f492d34",
 "api.php": "49d1edcc9ef9eb6174cf2f966496877006e2ebd92a416e9038856ed49d5e9bbb",
-"faelle.json": "703f55e54bf2a2c46d77ad9414b521ba672a538a33cd060f7ecdf86cde879032",
+"faelle.json": "a86c789c4920b605864f1e9fa647a9dfcc7d5110fe05514639bbb053de056ad6",
 "img/BA_01_start.jpg": "3272482b1d6a75e401805448c163254caeffad9db98393d14cae7e0d02585bc2",
 "img/BA_02_beleg_erfassen.jpg": "43926c0decf212743a6f486f62838eac7082363bab710b8cf1e747717c8dcac4",
 "img/BA_03_ohne_kontor.jpg": "79dc138339d1dd9c2c5dd6125c050ca059245712b7ce9b2a5aa025cc768a8e8a",
@@ -180,6 +180,7 @@
 "img/ZP_01_start.jpg": "b454078a324e750b1d1ed09fefc9f84ee39cd4d41555c26804e2530a5c9ab126",
 "img/ZP_02_projekt.jpg": "00a9777072509eba49bea45672d7882c0b6432fd475ab1a2816b84edf3a54466",
 "img/ZP_03_ohne_kontor.jpg": "55b07b1f3a7ec8dc672679456c6f3ca674e58f673d3bd79118c68e029421ad7e",
+"img/ZP_04_speichern_hinweis.jpg": "07d53e128832a249bcf356175b90950d9243a0bd54a5125349f384ec416029e6",
 "img/marketing_06_backup.jpg": "b6993ce5fe9c99d6759fe3b1f96548809b4ae2998538da6a36f3199490ce3a36",
 "img/phone/BA_01_start.jpg": "42a483a9d28041e4400e5093e3cabaf219af5d0903aaa1b8767a4d122217a35b",
 "img/phone/BA_02_beleg_erfassen.jpg": "3986b210fa69d9d228a3a898b469e9b20a1185566d7d9c5422e553d1a0c7edcf",
@@ -345,6 +346,7 @@
 "img/phone/ZP_01_start.jpg": "340b665ebe55095ae5b32ca1cbc011299ee7908e31a794e110eb36613f55140e",
 "img/phone/ZP_02_projekt.jpg": "3ac1033d5ce1aab99c211189ee582398fff3d463bf004d7b8c3e6e54e1765fd5",
 "img/phone/ZP_03_ohne_kontor.jpg": "129384b57a008811e12f1d5eb43cc35358a760a9330e16e008ef2bc0bfbe8cc5",
+"img/phone/ZP_04_speichern_hinweis.jpg": "597ca3bcaf1cb39729bf25c2e749f25b686784f1f5e5bb7b0a278fabd86f5ef0",
 "img/phone/marketing_06_backup.jpg": "3eae267aebe112d842ccbd4df79862d543dd932031a32be37162f6cc7a41ac02",
 "index.html": "31724f8d55180d295fc28d7317a33f524d0f26e744b2565276dce74f8b2a5c0e"
 }
