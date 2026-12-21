@@ -3312,3 +3312,6 @@ Private file store at `www.chc-advisory.com/storage/` (code: `tools/ablage/`). C
 is a Bearer network secret on the „Billing App“ environment (path `/storage/`), never in the repo. Files are never
 overwritten. Drive keeps text documents and small tables; chat attachments stay as before. Claas adds files himself via
 SFTP into `storage/daten/dateien/<folder>/`. The subdomain route failed (Strato „Single Domain“ certificate).
+Purpose and access (Claas, 21.12.2026): the Ablage is Claas's emergency copy and a way to share with very few trusted
+people – for now only Claas, later possibly one future collaborator who may see everything, strategy included.
+Testers (Steven included) get no access. No per-person rights needed for now.
