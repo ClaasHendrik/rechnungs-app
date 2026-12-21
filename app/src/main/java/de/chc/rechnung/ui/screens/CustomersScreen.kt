@@ -561,7 +561,7 @@ internal fun CustomerFormFields(
             OutlinedTextField(
                 value = form.street, onValueChange = { onChange(form.copy(street = it)) }, label = { Text("Straße") },
                 keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words),
-                isError = hint("street") != null, supportingText = hint("street")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1.8f).focusRequester(checkState.requester("street"))
+                isError = hint("street") != null, supportingText = hint("street")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1.5f).focusRequester(checkState.requester("street"))
             )
             HouseNumberFields(
                 value = form.houseNumber, onChange = { onChange(form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber)) },

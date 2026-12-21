@@ -578,7 +578,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Rechnung abschließen (Nummer vergeben)", fontWeight = FontWeight.Bold) }
                 if (stillMissing.isNotEmpty() && customerId != null) Text(
-                    "Zum Abschließen fehlt noch: " + stillMissing.joinToString(", ") { it.field } + ". Tippen zeigt, wo Sie es ergänzen.",
+                    "Zum Abschließen fehlt noch: " + stillMissing.joinToString(", ") { it.field }.trimEnd('.') + ". Tippen zeigt, wo Sie es ergänzen.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 

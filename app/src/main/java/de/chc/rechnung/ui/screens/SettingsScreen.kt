@@ -224,7 +224,7 @@ fun SettingsScreen(
             OutlinedTextField(value = form.ownerName, onValueChange = { form = form.copy(ownerName = it) }, label = { Text("Ansprechpartner (optional)") }, keyboardOptions = words, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = form.street, onValueChange = { form = form.copy(street = it) }, label = { Text("Straße *") }, keyboardOptions = words,
-                    isError = hint("street") != null, modifier = Modifier.weight(1.8f).focusRequester(checkState.requester("street")))
+                    isError = hint("street") != null, modifier = Modifier.weight(1.5f).focusRequester(checkState.requester("street")))
                 HouseNumberFields(
                     value = form.houseNumber, onChange = { form = form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber) },
                     enabled = !form.noHouseNumber, isError = hint("houseNumber") != null,

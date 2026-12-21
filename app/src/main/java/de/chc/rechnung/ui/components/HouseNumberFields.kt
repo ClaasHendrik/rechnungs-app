@@ -37,8 +37,8 @@ fun RowScope.HouseNumberFields(
     enabled: Boolean = true,
     isError: Boolean = false,
     numberModifier: Modifier = Modifier,
-    weightNumber: Float = 0.8f,
-    weightExtra: Float = 0.7f
+    weightNumber: Float = 0.75f,
+    weightExtra: Float = 1f
 ) {
     val (number, extra) = HouseNumber.split(value)
     OutlinedTextField(
@@ -50,7 +50,7 @@ fun RowScope.HouseNumberFields(
     )
     OutlinedTextField(
         value = extra, onValueChange = { onChange(HouseNumber.join(number, it)) },
-        label = { Text("Zusatz") }, enabled = enabled,
+        label = { Text("Zusatz", maxLines = 1, softWrap = false) }, enabled = enabled, singleLine = true,
         modifier = Modifier.weight(weightExtra)
     )
 }
