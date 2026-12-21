@@ -3300,3 +3300,8 @@ Logged as P #6/#7 and S 19:05/19:07: Kontor alone on 31.03.2027 is a **working a
 
 ## 20.12.2026 — Final batch and final merge (Claas)
 P #8 / S #54: final hand-over notes, then stop. Z #66: final merge to master as soon as S and P report final (latest Mon 05:00), final merge note. From Monday M works alone.
+
+### 21.12.2026 – Google Drive filing (Claas)
+Claude uploads text documents and small tables to Drive (Claude/Output/Bruce, folder ids in `docs/drive-ablage.md`).
+Large PDFs, decks and APKs stay chat attachments; Claas files them himself. Reason: connector content passes through the
+tool call, so big binaries are impractical.

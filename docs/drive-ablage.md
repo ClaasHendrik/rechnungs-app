@@ -27,3 +27,8 @@ connector costs too many tokens, so Claas drags them in himself if needed.
 - 03 Investoren: Gespraechsnotiz-Jens v1, Summary-EN v1, Faktenbasis v1 (intern), Zusammenfassung-Jens-quer v7 (Text),
   Gespraech-Jens v13 (Text), Zeitplan-Daten v5 (Sheet)
 - 04 Strategie: Launch-Kontor-v1-261220-v1
+
+## Rule (Claas, 21.12.2026)
+Claude puts text documents (Markdown → Google Docs) and small tables (CSV → Google Sheets) on Drive. Large PDFs,
+decks and APKs stay chat attachments (download cards); Claas files them in Drive himself. Reason: the connector only
+takes content inside the tool call (binary as base64), so files over a few dozen KB are too costly or too big.
