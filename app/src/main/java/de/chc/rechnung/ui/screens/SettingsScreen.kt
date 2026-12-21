@@ -55,7 +55,9 @@ fun SettingsScreen(
     onOpenTestArea: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     /** 743: 0 = "Betrieb" (Firmendaten & Steuer), 1 = "App" (Darstellung) – the entry it was opened from. */
-    initialTab: Int = 0
+    initialTab: Int = 0,
+    /** 768 (Claas): opened from „Rechnung abschließen“ – once the company data is complete and saved, go back to the invoice. */
+    onCompleteReturn: (() -> Unit)? = null
 ) {
     val app = rechnungApp()
     val context = LocalContext.current
@@ -128,6 +130,7 @@ fun SettingsScreen(
                 postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(toSave.country, toSave.postalCode, toSave.city, toSave.postalConfirmed), noHouseNumber = toSave.noHouseNumber && toSave.houseNumber.isBlank(),
                 invoiceNumberFormat = latest.invoiceNumberFormat, offerNumberFormat = latest.offerNumberFormat, deliveryNoteNumberFormat = latest.deliveryNoteNumberFormat))
             savedJustNow = true
+            if (onCompleteReturn != null && settingsChecks().all { it.ok }) onCompleteReturn()
         }
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE) { saveSettings() }
@@ -329,7 +332,7 @@ fun SettingsScreen(
             val invoiceFormat = de.chc.rechnung.domain.NumberFormats.invoice(settings)
             Text(
                 "Format: ${invoiceFormat.format(year, 1)}. " +
-                    (if (invoiceFormat.restartsYearly) "Die Zählung beginnt jedes Jahr am 1. Januar neu. " else "Die Zählung läuft über die Jahre weiter. ") +
+                    (if (invoiceFormat.restartsYearly) "Das Jahr in der Nummer wechselt von selbst: ab 1. Januar ${year + 1} heißt die erste Rechnung ${invoiceFormat.format(year + 1, 1)}. Sie müssen dafür nichts einstellen. " else "Die Zählung läuft über die Jahre weiter. ") +
                     "Nächste Nummer: $nextNumber — sie wird erst beim Abschließen einer Rechnung vergeben und nie wiederverwendet.",
                 style = MaterialTheme.typography.bodySmall
             )

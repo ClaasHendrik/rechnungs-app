@@ -82,6 +82,16 @@ private enum class Schritt { WILLKOMMEN, PAKET, PAKET_SETUP, RUNDGANG }
 fun ErsterStartFlow(onFinished: (String?) -> Unit) {
     var step by rememberSaveable { mutableStateOf(Schritt.WILLKOMMEN) }
     var paketId by rememberSaveable { mutableStateOf<String?>(null) }
+    // 768 (Claas): during the first start the phone's back button / gesture stays inside the flow – one step back,
+    // never out of the app or past the walkthrough. On the welcome page it does nothing.
+    androidx.activity.compose.BackHandler {
+        step = when (step) {
+            Schritt.WILLKOMMEN -> Schritt.WILLKOMMEN
+            Schritt.PAKET -> Schritt.WILLKOMMEN
+            Schritt.PAKET_SETUP -> Schritt.PAKET
+            Schritt.RUNDGANG -> if (paketId != null) Schritt.PAKET_SETUP else Schritt.PAKET
+        }
+    }
     when (step) {
         Schritt.WILLKOMMEN -> Willkommen(onStart = { step = Schritt.PAKET }, onSkip = { onFinished(null) })
         Schritt.PAKET -> PaketWahlScreen(
@@ -151,6 +161,8 @@ fun RundgangPager(
 ) {
     var i by rememberSaveable { mutableIntStateOf(0) }
     val p = points[i.coerceIn(0, points.lastIndex)]
+    // 768: back goes to the previous point first (registered after the flow's handler, so it wins while i > 0).
+    androidx.activity.compose.BackHandler(enabled = i > 0) { i-- }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {

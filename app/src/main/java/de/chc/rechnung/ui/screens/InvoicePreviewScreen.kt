@@ -400,6 +400,7 @@ fun InvoicePreviewScreen(
         AddPaymentDialog(
             openAmount = paymentStatus?.amountDue,
             invoiceDate = loadedInvoice?.invoiceDate,
+            firstPayment = paymentStatus?.amountPaid?.signum() != 1,
             onDismiss = { showAddPaymentDialog = false },
             onSave = { amount, date, note ->
                 showAddPaymentDialog = false
@@ -591,12 +592,15 @@ internal fun AddPaymentDialog(
     onSave: (amount: Double, date: LocalDate, note: String) -> Unit,
     openAmount: java.math.BigDecimal? = null,
     /** Invoice date: a payment is not suggested before it (relevant for invoices dated ahead). */
-    invoiceDate: LocalDate? = null
+    invoiceDate: LocalDate? = null,
+    /** 768 (Claas): only the first payment gets the open amount pre-filled; later ones start empty with an „Offen“ chip. */
+    firstPayment: Boolean = true
 ) {
     val context = LocalContext.current
     // Open amount (0 when already fully paid); a payment above it needs a confirmation.
     val open = openAmount?.max(java.math.BigDecimal.ZERO)
-    var amountText by remember { mutableStateOf(open?.takeIf { it.signum() > 0 }?.let { String.format(Locale.GERMANY, "%.2f", it) } ?: "") }
+    val openText = open?.takeIf { it.signum() > 0 }?.let { String.format(Locale.GERMANY, "%.2f", it) }
+    var amountText by remember { mutableStateOf(if (firstPayment) openText ?: "" else "") }
     var date by remember { mutableStateOf(maxOf(LocalDate.now(), invoiceDate ?: LocalDate.MIN)) }
     var note by remember { mutableStateOf("") }
     var confirmOverpay by remember { mutableStateOf(false) }
@@ -608,8 +612,13 @@ internal fun AddPaymentDialog(
         title = { Text("Zahlung erfassen") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (open != null) {
+                if (open != null && (firstPayment || openText == null)) {
                     Text("Offen: ${eurFmt2.format(open)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                } else if (open != null && openText != null) {
+                    androidx.compose.material3.AssistChip(
+                        onClick = { amountText = openText; confirmOverpay = false },
+                        label = { Text("Offen: ${eurFmt2.format(open)} – übernehmen") }
+                    )
                 }
                 OutlinedTextField(
                     value = amountText,
@@ -621,7 +630,7 @@ internal fun AddPaymentDialog(
                             amountText.isNotBlank() && amount == null -> Text("Bitte einen Betrag eingeben, z. B. 110,00")
                             tooHigh -> Text("Betrag höher als der offene Betrag (${eurFmt2.format(open)})")
                             else -> de.chc.rechnung.domain.Amounts.recognisedHint(amountText, asEuro = true)?.let { Text(it) }
-                                ?: if (open != null && open.signum() > 0) Text("Vorschlag: der offene Betrag. Für eine Teilzahlung einfach überschreiben.") else Unit
+                                ?: if (open != null && open.signum() > 0 && firstPayment) Text("Vorschlag: der offene Betrag. Für eine Teilzahlung einfach überschreiben.") else Unit
                         }
                     },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),

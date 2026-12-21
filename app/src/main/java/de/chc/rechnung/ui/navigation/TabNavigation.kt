@@ -88,7 +88,7 @@ object TabNavigation {
         route.startsWith("products/") -> "Artikel"
         route == "templates" -> "Vordrucke & Texte"
         route.startsWith("templates/") -> "Vordruck"
-        route == "settings" -> "Firmendaten & Steuer"
+        route == "settings" || route == "settings/for-invoice" -> "Firmendaten & Steuer"
         route == "settings/display" -> "Darstellung"
         route.startsWith("settings/basisdaten") -> "Preistabellen & Merkmale"
         route.startsWith("import-invoice") -> "Alte Rechnung importieren"

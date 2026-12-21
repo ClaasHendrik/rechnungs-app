@@ -565,11 +565,22 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)") }
                 }
 
+                // 768 (Claas): when § 14 items are still missing the button looks greyed out, but stays tappable – it
+                // opens the list of what is missing with the way to the company data (and back here afterwards).
+                val stillMissing = remember(businessSettings, customerId, customers) {
+                    de.chc.rechnung.domain.InvoiceMandatory.items(businessSettings, customers.find { it.id == customerId }).filter { !it.ok }
+                }
                 Button(
                     onClick = { showFinalizeDialog = true },
                     enabled = customerId != null && templateId != null && lines.isNotEmpty(),
+                    colors = if (stillMissing.isEmpty()) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Rechnung abschließen (Nummer vergeben)", fontWeight = FontWeight.Bold) }
+                if (stillMissing.isNotEmpty() && customerId != null) Text(
+                    "Zum Abschließen fehlt noch: " + stillMissing.joinToString(", ") { it.field } + ". Tippen zeigt, wo Sie es ergänzen.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
                 TextButton(
                     onClick = { showDeleteDialog = true },

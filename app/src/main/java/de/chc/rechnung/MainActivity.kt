@@ -324,7 +324,8 @@ internal fun RechnungAppRoot() {
             composable(Screen.Verkauf.route) {
                 fun go(r: String) = navController.navigate(r)
                 de.chc.rechnung.ui.screens.AreaScreen(
-                    title = "Verkauf",
+                    // 768 (Claas): bar label „Rechnungen“, page title „Angebote & Rechnungen“ – the word users look for.
+                    title = "Angebote & Rechnungen",
                     intro = "Alles vom Angebot bis zur Rechnung.",
                     sections = listOf(de.chc.rechnung.ui.screens.AreaSection(null, listOfNotNull(
                         de.chc.rechnung.ui.screens.AreaEntry("Angebote", "Angebote schreiben, nachfassen, in Auftrag oder Rechnung umwandeln", Icons.Filled.RequestQuote) { go(Screen.Offers.route) },
@@ -694,6 +695,13 @@ internal fun RechnungAppRoot() {
                     onBack = { navController.popBackStack() }
                 )
             } }
+            composable(Screen.SettingsForInvoice.route) { de.chc.rechnung.ui.components.DraftScope {
+                SettingsScreen(
+                    onOpenNumberFormats = { navController.navigate(Screen.NumberFormats.route) },
+                    onBack = { navController.popBackStack() },
+                    onCompleteReturn = { navController.popBackStack() }
+                )
+            } }
             composable(Screen.SettingsDisplay.route) { de.chc.rechnung.ui.components.DraftScope {
                 SettingsScreen(onBack = { navController.popBackStack() }, initialTab = 1)
             } }
@@ -786,7 +794,7 @@ private fun InvoicesTwoPane(navController: NavHostController, listWidth: android
                         "editor" -> PersistentEditor("invoice", id, { stack.pop() }, storeKey = "draft:invoices:$entry") { InvoiceEditorScreen(
                             invoiceId = id,
                             onDone = { stack.pop() },
-                            onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, Screen.Betrieb.route, Screen.Settings.route) },
+                            onOpenSettings = { navController.navigate(Screen.SettingsForInvoice.route) },
                             onPreview = { previewId ->
                                 // A new invoice now has an id: keep the editor below the preview pointing at it.
                                 if (id == 0L) stack.replaceTop("editor:$previewId")
@@ -981,7 +989,7 @@ private fun InvoiceEditorScreenRoute(navController: NavHostController) {
     InvoiceEditorScreen(
         invoiceId = id,
         onDone = { navController.popBackStack() },
-        onOpenSettings = { de.chc.rechnung.ui.navigation.TabNavigation.openInTab(navController, Screen.Betrieb.route, Screen.Settings.route) },
+        onOpenSettings = { navController.navigate(Screen.SettingsForInvoice.route) },
         onPreview = { previewId ->
             // A new invoice now has an id: replace "new" by that invoice, so "back" from the preview returns to it.
             if (id == 0L) navController.navigate(Screen.InvoiceEditor.withId(previewId)) { popUpTo(Screen.InvoiceEditor.route) { inclusive = true } }

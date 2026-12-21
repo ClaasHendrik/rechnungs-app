@@ -58,7 +58,7 @@ private data class BottomItem(val screen: Screen, val label: String, val icon: a
  */
 private val bottomItems = listOf(
     BottomItem(Screen.Home, "Start", Icons.Filled.Home),
-    BottomItem(Screen.Verkauf, "Verkauf", Icons.Filled.Description),
+    BottomItem(Screen.Verkauf, "Rechnungen", Icons.Filled.Description),
     BottomItem(Screen.Customers, "Kunden", Icons.Filled.People),
     BottomItem(Screen.Geld, "Geld", Icons.Filled.Euro),
     BottomItem(Screen.Betrieb, "Mehr", Icons.Filled.MoreHoriz)

@@ -49,6 +49,8 @@ sealed class Screen(val route: String) {
         const val NEW_ID = 0L
     }
     data object Settings : Screen("settings")
+    /** 768: the company data opened from an invoice that cannot be finalized yet; returns there after saving. */
+    data object SettingsForInvoice : Screen("settings/for-invoice")
     data object Basisdaten : Screen("settings/basisdaten")
     data object Catalog : Screen("settings/basisdaten/catalog/{catalogName}") {
         fun withName(catalogName: String) = "settings/basisdaten/catalog/${android.net.Uri.encode(catalogName)}"

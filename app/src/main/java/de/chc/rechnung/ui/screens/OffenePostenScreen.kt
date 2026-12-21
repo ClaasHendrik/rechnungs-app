@@ -113,9 +113,12 @@ fun OffenePostenScreen(onBack: () -> Unit, onOpenInvoice: (de.chc.rechnung.data.
     }
 
     payFor?.let { item ->
+        val paidBefore by remember(item.invoice.id) { app.invoiceRepository.observePayments(item.invoice.id) }.collectAsState(initial = null)
+        val earlier = paidBefore ?: return@let
         AddPaymentDialog(
             openAmount = item.open,
             invoiceDate = item.invoice.invoiceDate,
+            firstPayment = earlier.isEmpty(),
             onDismiss = { payFor = null },
             onSave = { amount, date, note ->
                 payFor = null
