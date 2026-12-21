@@ -1,5 +1,6 @@
 <?php
-// Upload endpoint for Claude's sessions. Auth: header X-Ablage-Key (added by the session's network proxy).
+// Upload endpoint for Claude's sessions. Auth: "Authorization: Bearer <key>" (added by the session's network proxy);
+// the older header X-Ablage-Key is still accepted.
 // Request: POST upload.php?folder=<folder>&name=<file>&part=<0..n-1>&parts=<n>[&sha256=<hex>]
 // Body: raw bytes of that part. Parts must arrive in order; the last part assembles the file.
 // Existing files are never overwritten (keep everything).
@@ -13,7 +14,15 @@ $cfg = ablage_config();
 if ($cfg === null) {
     ablage_json(503, ['error' => 'not set up']);
 }
-$key = (string) ($_SERVER['HTTP_X_ABLAGE_KEY'] ?? '');
+$auth = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+if ($auth === '' && function_exists('getallheaders')) {
+    foreach (getallheaders() as $k => $v) {
+        if (strcasecmp($k, 'Authorization') === 0) {
+            $auth = (string) $v;
+        }
+    }
+}
+$key = preg_match('/^Bearer\s+(\S+)$/i', $auth, $m) ? $m[1] : (string) ($_SERVER['HTTP_X_ABLAGE_KEY'] ?? '');
 if ($key === '' || !password_verify($key, (string) $cfg['upload_key'])) {
     sleep(1);
     ablage_json(401, ['error' => 'wrong key']);

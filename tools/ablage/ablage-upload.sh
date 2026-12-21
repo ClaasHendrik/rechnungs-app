@@ -18,7 +18,7 @@ for ((i=0;i<PARTS;i++)); do
   dd if="$FILE" of="$TMP/p" bs=$CHUNK skip=$i count=1 status=none
   Q="folder=$F&name=$N&part=$i&parts=$PARTS"; [ $i -eq $((PARTS-1)) ] && Q="$Q&sha256=$SHA"
   for try in 1 2 3 4; do
-    RC=0; OUT=$(curl -sS --fail-with-body -X POST -H "X-Ablage-Key: $KEY" \
+    RC=0; OUT=$(curl -sS --fail-with-body -X POST -H "Authorization: Bearer $KEY" \
         -H "Content-Type: application/octet-stream" --data-binary "@$TMP/p" "$BASE/upload.php?$Q") || RC=$?
     [ $RC -eq 0 ] && break
     echo "part $i try $try failed: $OUT" >&2

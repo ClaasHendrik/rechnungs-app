@@ -14,7 +14,7 @@ straight from the container (no tokens per file); Claas downloads them in any br
 |---|---|
 | `index.php` | login and file list |
 | `download.php` | download after login |
-| `upload.php` | upload for Claude, only with the upload key (header `X-Ablage-Key`), in 8 MB parts with checksum |
+| `upload.php` | upload for Claude, only with the upload key (`Authorization: Bearer …`; old header `X-Ablage-Key` also accepted), in 8 MB parts with checksum |
 | `setup.php` | one-time setup of password and upload key; locks itself afterwards |
 | `lib.php` | shared code; not reachable from the web |
 | `.htaccess`, `daten/.htaccess`, `robots.txt` | no listing, HTTPS, storage folder closed, no search engines |
