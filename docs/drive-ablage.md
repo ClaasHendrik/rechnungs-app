@@ -32,3 +32,4 @@ connector costs too many tokens, so Claas drags them in himself if needed.
 Claude puts text documents (Markdown → Google Docs) and small tables (CSV → Google Sheets) on Drive. Large PDFs,
 decks and APKs stay chat attachments (download cards); Claas files them in Drive himself. Reason: the connector only
 takes content inside the tool call (binary as base64), so files over a few dozen KB are too costly or too big.
+Update 21.12.2026: large files (APKs, PDFs, decks) also go to the Strato Ablage (`tools/ablage/README.md`) – no tokens per file.

@@ -3305,3 +3305,10 @@ P #8 / S #54: final hand-over notes, then stop. Z #66: final merge to master as 
 Claude uploads text documents and small tables to Drive (Claude/Output/Bruce, folder ids in `docs/drive-ablage.md`).
 Large PDFs, decks and APKs stay chat attachments; Claas files them himself. Reason: connector content passes through the
 tool call, so big binaries are impractical.
+
+### 21.12.2026 – Ablage on Strato (Claas)
+Private file store at `www.chc-advisory.com/storage/` (code: `tools/ablage/`). Claude uploads every handed-over build
+(APK) and every large document (PDF, PPTX, DOCX) there with `tools/ablage/ablage-upload.sh "<folder>" <file>` – the key
+is a Bearer network secret on the „Billing App“ environment (path `/storage/`), never in the repo. Files are never
+overwritten. Drive keeps text documents and small tables; chat attachments stay as before. Claas adds files himself via
+SFTP into `storage/daten/dateien/<folder>/`. The subdomain route failed (Strato „Single Domain“ certificate).
