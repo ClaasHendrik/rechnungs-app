@@ -3315,3 +3315,6 @@ SFTP into `storage/daten/dateien/<folder>/`. The subdomain route failed (Strato 
 Purpose and access (Claas, 21.12.2026): the Ablage is Claas's emergency copy and a way to share with very few trusted
 people – for now only Claas, later possibly one future collaborator who may see everything, strategy included.
 Testers (Steven included) get no access. No per-person rights needed for now.
+Builds and source (Claas, 21.12.2026): with every handed-over build, Claude also uploads a source zip of exactly the
+commit it was built from (`git archive` – gitignored files such as keystores and kunden.csv are never included) to
+„01 App-Builds“: `CHC-KON-Quellcode-<branch>-<yymmdd>-v<#>.zip`. First one: master f0270c1 (220 MB).
