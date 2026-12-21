@@ -93,3 +93,46 @@ The bare `compileDebugKotlin` / `testDebugUnitTest` task names no longer resolve
 flavor-qualified ones: `./gradlew compileGeneralDebugKotlin`, `./gradlew testGeneralDebugUnitTest`,
 `./gradlew assembleGeneralDebug`. The `loechner` flavor (Steven's preloaded customer list) was removed on
 13.12.2026; `general` is the only flavor.
+
+## Building and handing over a full set (all six apps) – checklist for M (Z, 20.12.2026)
+
+Modules: `:app` (Kontor, `de.chc.rechnung`), `:belege`, `:scanner`, `:zeiten`, `:einkauf`, `:termine` (packages
+`de.chc.<name>`, final), plus the libraries `:verbund` (contracts) and `:ui-kit`. All app data lives in Kontor's database.
+
+**1. Versions.** Kontor: `app/build.gradle.kts` `versionCode` +1 per handed-over build (= the build number, e.g. 768),
+`versionName` +0.0.1. Extra apps: their own `build.gradle.kts`, `versionCode` +1 only when that app changed
+(`git diff --name-only <last-build-commit> HEAD -- <module>`; changes in `:verbund`/`:ui-kit` count for every app).
+
+**2. Tests.**
+- Full Kontor suite: `tools/full-suite.sh 4` (about 35 minutes; reruns failed classes alone; exit 0 = green).
+  Classes that pass alone are marked „known flaky“ or „NEW“ (`tools/known-flaky.txt`).
+- Module tests, one run:
+  `./gradlew --max-workers=1 -q --continue :belege:testDebugUnitTest :scanner:testDebugUnitTest :zeiten:testDebugUnitTest :einkauf:testDebugUnitTest :verbund:testDebugUnitTest :termine:testDebugUnitTest`
+  Don't run them next to the full suite (`de.chc.zeiten.AllOrNothingTest` times out under load, passes alone).
+- After a schema change, migration tests fail once with „Cannot find the schema file“: the new `schemas/…/<n>.json`
+  is generated in the same build – run them a second time.
+
+**3. Release builds (no `-Punterwegs`, no `-PverbundTag`).**
+`./gradlew --max-workers=2 -q :app:assembleGeneralRelease` (often fails silently on the first try – retry up to 3 times),
+then `:belege:assembleRelease :scanner:assembleRelease :zeiten:assembleRelease :einkauf:assembleRelease :termine:assembleRelease`
+for the apps that changed. Outputs: `<module>/build/outputs/apk/…/release/*-unsigned.apk`.
+
+**4. Checks per APK** (`BT=/opt/android-sdk/build-tools/36.0.0`):
+`$BT/aapt dump badging <apk> | grep -o "name='[^']*' versionCode='[0-9]*' versionName='[^']*'"` (right package/version),
+`$BT/aapt dump permissions <apk> | grep -c android.permission.INTERNET` must be **0**,
+`$BT/aapt dump xmltree <apk> AndroidManifest.xml | grep allowBackup` must be **0x0**.
+
+**5. Hand-over.** Copy unsigned to `out/CHC-KON-App-<General|Belege|Scanner|Zeiten|Einkauf|Termine>-<yymmdd>-v<version>-<code>-unsigniert.apk`
+and send to Claas. Claas signs all six with the Kontor-Signierwerkzeug (`tools/apk-signer`, one key for all; the
+accepted package list is in `KontorSigner.java`). Never commit keys, keystores, `Tester-Links.txt` or `kunden.csv`.
+Tell Claas the install order: Kontor first, then the extra apps; no uninstall needed.
+
+**6. Test site.** Edit `tools/testprotokoll/faelle-quelle.json` (set `build` and `app`; new cases with `since`; write it with
+`json.dumps(d, ensure_ascii=False, indent=1)+'\n'`), then `python3 tools/testprotokoll/build.py <outdir>` – it packs only
+files changed since the last upload (`hochgeladen.json`, commit it). Zip `Anleitung-Hochladen.txt Geaenderte-Dateien.txt testing`
+as `out/CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip` (last: **v34**). Screenshots: tablet `img/<name>.jpg` (≤ 1999 px wide),
+phone `img/phone/<name>.jpg` (720 px), from `build/guide-shots/` (app) or `<module>/build/protocol-shots/<device>/`.
+Info pages without a result box: `"kind": "info"`.
+
+**7. Record.** README „Neu in …“, `docs/sprint/merge-note-*.md`, decisions log (append-only).
+Claas's claude.ai artifacts: `docs/artefakte/README.md`.

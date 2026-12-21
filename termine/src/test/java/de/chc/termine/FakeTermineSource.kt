@@ -6,7 +6,7 @@ import de.chc.verbund.KontorTermineContract as C
 /** Kontor stand-in for tests: TEST data in memory, the display fields filled the way Kontor fills them. */
 class FakeTermineSource(var answering: Boolean = true) : TermineSource {
     val kunden = mutableListOf(
-        C.Kunde(1, "K-1", "TEST Kunde Holzbau", "TEST-Weg 1, 00000 TEST-Dorf"),
+        C.Kunde(1, "K-1", "TEST Kunde Holzbau", "TEST-Weg 1, 00000 TEST-Dorf", listOf(C.Place("Lager Nord", "TEST-Lagerweg", "9", "00002", "TEST-Stadt"))),
         C.Kunde(2, "K-2", "TEST Familie Muster", "TEST-Straße 5, 00000 TEST-Stadt"),
     )
     val links = mapOf(1L to C.Links(orders = listOf(C.Link(7, "AU-2026-012 vom 03.12.2026"))))
@@ -49,7 +49,9 @@ class FakeTermineSource(var answering: Boolean = true) : TermineSource {
     override suspend fun done(d: C.Done): C.Answer<C.Termin> {
         done += d
         val i = termine.indexOfFirst { it.id == d.id }
-        termine[i] = termine[i].copy(status = if (d.done) "ERLEDIGT" else "GEPLANT", doneAt = if (d.done) d.date else null)
+        val x = termine[i]
+        termine[i] = if (x.isSeries) x.copy(doneDates = (x.doneDates - d.date).let { if (d.done) it + d.date else it }.sorted())
+        else x.copy(status = if (d.done) "ERLEDIGT" else "GEPLANT", doneAt = if (d.done) d.date else null)
         return C.Answer(filled(termine[i]))
     }
 }

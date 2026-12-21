@@ -9,6 +9,7 @@ import de.chc.rechnung.data.OfferStatus
 import de.chc.rechnung.data.OrderStatus
 import de.chc.rechnung.termine.Appointment
 import de.chc.rechnung.termine.AppointmentSkip
+import de.chc.rechnung.termine.AppointmentDone
 import de.chc.rechnung.termine.TermineMapping
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -30,8 +31,12 @@ object KontorTermineHandlers {
             when (method) {
                 C.LIST -> C.range(arg)?.let { r -> list(app, LocalDate.parse(r.from), LocalDate.parse(r.to)) }
                 C.GET -> arg?.toLongOrNull()?.let { id -> app.database.appointmentDao().getById(id)?.let { C.terminJson(display(app, listOf(it)).single()) } }
-                C.CUSTOMERS -> C.kundenJson(app.database.customerDao().getAll().filter { it.contactRole.isCustomer && !it.isDraft }
-                    .sortedBy { it.name.lowercase() }.map { C.Kunde(it.id, it.customerNumber.orEmpty(), it.name, address(it)) })
+                C.CUSTOMERS -> {
+                    val places = app.database.customerAddressDao().allAddresses().filter { it.isDelivery && it.street.isNotBlank() }
+                        .groupBy({ it.customerId }) { C.Place(it.label, it.street, it.houseNumber, it.postalCode, it.city) }
+                    C.kundenJson(app.database.customerDao().getAll().filter { it.contactRole.isCustomer && !it.isDraft }
+                        .sortedBy { it.name.lowercase() }.map { C.Kunde(it.id, it.customerNumber.orEmpty(), it.name, address(it), places[it.id].orEmpty()) })
+                }
                 C.LINKS -> arg?.toLongOrNull()?.let { C.linksJson(links(app, it)) }
                 C.WORKERS -> C.workersJson(app.database.appointmentDao().knownWorkers())
                 C.SAVE -> save(app, C.termin(arg) ?: return@runBlocking C.bundle(C.errorJson(C.UNCLEAR)))
@@ -63,6 +68,9 @@ object KontorTermineHandlers {
         if (list.isEmpty()) return emptyList()
         val db = app.database
         val workers = db.appointmentDao().workers(list.map { it.id }).groupBy({ it.appointmentId }, { it.worker })
+        val series = list.filter { it.repeatRule != null }.map { it.id }
+        val dones = if (series.isEmpty()) emptyMap() else
+            db.appointmentDao().dones(series).groupBy({ it.appointmentId }, { it.date.toString() })
         val customers = HashMap<Long, Customer?>()
         return list.map { a ->
             val c = a.customerId?.let { id -> customers.getOrPut(id) { db.customerDao().getById(id) } }
@@ -80,6 +88,7 @@ object KontorTermineHandlers {
                 else -> null
             }
             TermineMapping.termin(a, workers[a.id].orEmpty().sortedBy { it.lowercase() }, c?.name.orEmpty(), place, link.orEmpty())
+                .copy(doneDates = dones[a.id].orEmpty().sorted())
         }
     }
 
@@ -144,6 +153,7 @@ object KontorTermineHandlers {
      * Erledigt (or back to geplant). [C.Done.orderDelivered]: the linked order is marked geliefert on that day – an order
      * not confirmed yet is confirmed on the same day, as in Kontor's own order screen (that also creates its draft
      * invoice). [C.Done.takeDateForInvoice]: that day becomes the Leistungsdatum of the order's invoice while it is a draft.
+     * A series is marked done per date (table appointment_dones); its own status is not touched.
      */
     private suspend fun done(app: RechnungApp, d: C.Done): String {
         val db = app.database
@@ -159,7 +169,10 @@ object KontorTermineHandlers {
                 db.invoiceDao().upsert(it.copy(performanceDate = date))
             }
         }
-        dao.upsert(a.copy(status = if (d.done) "ERLEDIGT" else "GEPLANT", doneAt = if (d.done) date else null))
+        if (a.repeatRule != null) {
+            // Series (schema 42): only this date; the series itself stays geplant.
+            if (d.done) dao.addDone(AppointmentDone(a.id, date)) else dao.removeDone(a.id, date)
+        } else dao.upsert(a.copy(status = if (d.done) "ERLEDIGT" else "GEPLANT", doneAt = if (d.done) date else null))
         return C.okJson(C.terminJson(display(app, listOf(dao.getById(a.id)!!)).single()))
     }
 }

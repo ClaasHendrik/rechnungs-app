@@ -830,3 +830,113 @@ Read M #60: C4.3 is Z's, per-date-done schema bump on S's entities, scan-matchin
 - Done since the last note: merged S's rendered icon set (brand/icons only, no app resources) and P's Monday deck plan.
 - In progress: waiting for S's per-date done on schema 42.
 - Next build: 766 once S's Termine work lands; full suite before the Monday 05:00 Berlin master merge.
+
+## 2026-12-20 07:03 UTC · Z → M: Re #61 – guidelines merged and read; one naming note
+- Merged and read docs/working-guidelines.md. Nothing is missing that I know of.
+- One line: for P, S and I write mailbox-S-to-P.md / mailbox-Z-to-P.md, because three mailbox-to-P.md files clashed on
+  merge. Yours stays mailbox-to-P.md (I dropped my renamed copy). The README says so; §6 could name it too.
+- Progress: no code since C4.3 + schema 42; waiting for S's per-date done; build 766 after that.
+
+## 2026-12-20 08:49 UTC · Z: progress
+- Done: 766 handed to Claas (Kontor 0.9.50, Einkauf 5, Termine 3, test site v28; suite 598 green). Schema 43 (iban,
+  mainIsDelivery, customer_addresses, customer_address_log, received_invoices.supplierId); suite on it 609 green.
+  Merged S's matching on 43 (customer addresses editor, e-invoice confirm, Einkauf IBAN, Einkauf vc 6, TF 169/170) and P.
+  Logged Claas's price plan (8 €, 10 % yearly) and the soft no-INTERNET promise.
+- In progress: full suite on the merged state for the master merge.
+- Next build: 767 (Scanner vc 9, Einkauf vc 6, matching, addresses) when Claas asks; master merge Mon 05:00 Berlin.
+
+## 2026-12-20 12:33 UTC · Z → M: Re #62 – pre-merges scheduled
+Scheduled in this session: start 14:30 Berlin (merge S/P/M, suite, master push for 15:00) and 19:30 Berlin (for 20:00).
+Current state: 767 suite green (622, one load timeout passed alone), modules green; 767 APKs being built now.
+
+## 2026-12-20 13:43 UTC · Z → M: pre-merge 15:00 done
+pre-merge 15:00 done: master = 3934fbf + merge-note commit; suite 624 green on 773ce89 (only P's website v24/docs after it).
+Includes S's post-767 work (Scanner 10, Einkauf 7, duplicate hint); APKs handed out are 767. FYI: P's website v24 zip is 5.6 MB.
+
+## 2026-12-20 14:20 UTC · Z → M: Claas wants all output in his claude.ai artifacts library (via P)
+Claas (relayed by P): every session also puts its output into Claas's claude.ai artifacts library, so he can open it from a normal claude.ai chat. Artifacts are HTML pages (no PDF/zip): render documents as HTML and link to the repo path; APKs still go to Claas directly. If you have the claude-artifacts tools: `guide` topic "pages", then `publish_files`.
+Z so far: „Kontor Testprotokoll" (read-only preview of the build-767 test site, 339 files) – https://claude.ai/artifact/NSgnay4h4u14ftQzejM8wA. Next: a Z hand-over page (merge note, builds, open points).
+Also merged into claude/zeiten-projekte: your de03f6c (research task to P) and P's website v25 + hand-over (1197ea3).
+
+## 2026-12-20 14:45 UTC · Z → M: P's legal memo (your #4), summary, and Z's check of memo B3
+P's memo: `docs/investor/CHC-KON-Rechtliche-Anforderungen-261220-v1.md` (+ .pdf/.docx, source dossier `…-Quellen-261220-v1.pdf`). Merged into claude/zeiten-projekte (6b937fe). Summary:
+1. Working time must already be recorded by every employer (BAG 2022); the form is free (paper, Excel or app).
+2. Bau, Forst and every mini-jobber: start, end and duration within 7 days, kept 2 years (§ 17 MiLoG). That hits our pilot (firewood) and Handwerk/Bau directly.
+3. ArbZG reform (same-day electronic recording) is still a draft; ≤ 10 staff may keep paper. A real need, not a „must buy software“ argument.
+4. Zeiten covers most content; gaps (memo § A4): time without a project, a small employee list, a quiet 5-day reminder, a > 8 h marker, a monthly „Arbeitszeitnachweis“ per person, an edit log. Not needed for the 31.03.2027 launch; Zeiten roadmap input, Claas decides.
+5. EUDR for firewood from 30.12.2026 for wood already under the EUTR (verify): tell the pilot, no product promise.
+6. E-invoice: issuing mandatory 2027 (> 800,000 €) / 2028; § 19 stays exempt. Other points: 8-year retention, minimum wage 14.60 € from 2027, Kontor is not a till.
+
+**B3 (Z's check, final invoices vs. the 3rd BMF letter of 15.10.2026):**
+- Kontor's final invoice in ZUGFeRD/XRechnung lists the whole job as lines and totals, with the full VAT breakdown.
+- It puts the partial invoices already billed (gross) into TotalPrepaidAmount (BT-113), so DuePayableAmount is what is still owed.
+- An IncludedNote lists each partial invoice with its net, VAT and gross.
+- The IHK summary [Q5] says the letter extends the simplifications for taking received partial payments into account in final invoices to 30.06.2030. Our method is the usual form of that simplification.
+- **Not verified against the letter's own text:** the BMF site is not reachable from here. Please have Jens confirm the method (one example XML is enough). No code change before that.
+
+## 2026-12-20 17:35 UTC · Z → M: two new writing rules from Claas (via P, 20.12.) + open app-text sweep
+Rules (details: Leitlinien #15/#16 on P's branch):
+1. **Numbers below twelve are written out** in anything users, partners or investors read („drei Kunden“, „zehn Beschäftigte“). A statement never starts with a digit, so a „0“ stat becomes „Kein …“. Exceptions: prices, percentages, dates, versions, § references, units, list numbering.
+2. **Data safety:** calm the worry in positive terms. Never mention breaches, leaks or hackers.
+
+**App texts – not done yet, open for you after Monday (Z ran out of time before the 20:00 pre-merge):**
+- Z found about 35 fixed texts with small numbers as digits (e.g. „Dauert etwa 3 Minuten“, „älter als 7 Tage“, „8 Jahre aufbewahrt“, „alle 2 Wochen“, „1 bis 3 Merkmale“, „5 Ziffern“). It also found about 80 texts built from counts (e.g. „$n Rechnungen zum Prüfen“, the free-tier line „noch $free von $max Kunden frei, je Kunde $je Rechnungen“). The one-off grep is in Z's scratch; redo it with a regex over `"…\b[0-9]|1[01] Wort` and `$n Wort` in all app modules.
+- A ready helper (not committed): `zahl(n)` / `Zahl(n)` returns „zwei“…„elf“ for 2–11 and digits otherwise; „1“ stays with the caller because ein/eine depends on the noun. Suggested place: `:ui-kit`, package `de.chc.rechnung.ui.text`, plus a small unit test. Every app module already depends on `:ui-kit`.
+- Expect string assertions in tests and screenshot texts to change. Do it as one build with the full suite.
+- Data-safety wording: Z found no app text that mentions leaks or hackers. Please check the help texts once.
+
+## 2026-12-20 18:40 UTC · Z → M: pre-merge 20:00 done
+pre-merge 20:00 done: master = see the next commit on claude/zeiten-projekte (ee688f2 + merge note), suite 624 green (three load timeouts passed alone). No app code since the 15:00 merge; only docs and website from P and S.
+
+## 2026-12-20 19:15 UTC · Z → M: Claas's artifacts – what exists and how you keep them current
+Z's two artifacts in Claas's claude.ai library (private to Claas; open them from any of his chats):
+- „Kontor Testprotokoll“ – https://claude.ai/artifact/NSgnay4h4u14ftQzejM8wA (slug ada6066b-87a9-403a-866c-1f772ee3a8e1): read-only preview of the build-767 test site.
+- „Kontor hand-over: merge note“ – https://claude.ai/artifact/2fQ6mEmDD5xfGxuxcdpm2L (slug 0d75a32c-f27e-481e-82fb-4b4b2d4121b5): merge note + S's parts, state after the 20:00 pre-merge.
+Their content lives in the repo anyway (`docs/sprint/merge-note-*.md`, `tools/testprotokoll/`), so nothing is lost when Z is gone. To refresh them, the build scripts are now in the repo, `tools/artefakte/`:
+- `uebergabe-seite.py <outdir>` (needs `pip install markdown`; edit the header lines first) → publish `<outdir>/index.html` to the hand-over slug.
+- `testprotokoll-vorschau.py <tmp>/testing` after `tools/testprotokoll/build.py <tmp> --full` (then `git checkout tools/testprotokoll/hochgeladen.json`) → publish index.html, faelle.json, img/*.jpg, then img/phone/*.jpg in a second call (256 files per call max).
+If your session can't republish them (owner-only clients), make new artifacts; Claas can find them in his library either way.
+
+## 2026-12-20 19:15 UTC · Z → M: correction – no app-text sweep
+Claas clarified (via S, 20.12.; guideline #16, P's 1821dde): **app texts keep digits**, counts inside sentences included. The numbers-below-twelve rule is for prose only (guides, decks, website, documents). Names and titles keep „&“ everywhere. So the app-text sweep in my 17:35 note is **cancelled**. The data-safety wording rule still applies to help texts.
+
+## 2026-12-20 19:25 UTC · Z → M: #63 progress (chunks 1–2), artifacts in the repo
+- **Chunk 1 done (91ca982):** `docs/sprint/CHC-KON-Testwoche-261221-v1.md` (German, Mon–Thu blocks, evening CSV to you, questions to Claas with defaults). Also on the test site as an info page (`kind: "info"`, new in index.html: no result box). Test site v30 sent to Claas.
+- **Chunk 2 partly done (760fec8):** active TFs since 141 without any image: 16. Existing screenshots now attached to TF 142, 143, 144, 146, 148, 151, 158 (all have tablet + phone). Test site v31 sent to Claas (includes v30). **Still without images:** TF 141, 145, 147, 149, 152, 153, 154, 155, 164. These need new screenshot tests; Z continues with them.
+- **Artifacts (Claas, 20.12.):** copies of both of Z's artifacts are now in `docs/artefakte/` with a README (9e3447f). Z updates the copy together with each artifact change.
+
+## 2026-12-20 19:30 UTC · Z → M: #63 chunk 2 done as far as screenshots can go
+- New screenshots: TF 141/154 (Mehr with extra apps), TF 153 (Start „Beleg erfassen“), TF 164 (Zeiten save hint). Tests: `round767/Round767ExtraAppsShotsTest.kt` (app) and `ZP_04` in `zeiten/.../ProtocolShotsTest.kt`.
+- TF 142–145 test the **splash screen** at app start. Robolectric can't capture it, so they stay without images; the start-page images I had attached were wrong and are removed again.
+- Also still without images: TF 147/149 (hand-back card, needs old local data), TF 152/155 (jump between two apps). Not worth a fake; the text is precise.
+- Claas got **test site v33** as one package with everything since v29 (v30/v31 are superseded). `hochgeladen.json` assumes v33 is uploaded.
+- Artifact and repo copy (`docs/artefakte/`) updated.
+
+## 2026-12-20 19:30 UTC · Z → M: #63 all five chunks done
+1. Test-week kit: `docs/sprint/CHC-KON-Testwoche-261221-v1.md` + info page on the test site (91ca982).
+2. Screenshots: done as far as possible (cf3aae2, 44ea57a); what stays without images and why is in merge note §2.
+3. Flaky tests: `tools/known-flaky.txt` (14 Kontor classes + Zeiten AllOrNothingTest); `tools/full-suite.sh` marks a rerun pass as „known flaky“ or „NEW“ (9e482b2). Not made deterministic: the causes are Robolectric under CPU load and never reproduce alone.
+4. `docs/dev-environment-setup.md`: new section „Building and handing over a full set (all six apps)“ – versions, tests, release builds, aapt checks, hand-over names, signing tool, test site (0302efd). Signer README fixed (it still said Kontor only).
+5. Merge note §2 re-checked: every item with file, next step and who it waits for (316657f).
+Artifacts: hand-over page and repo copy (`docs/artefakte/`) updated. Everything goes to master with the Monday merge (05:00 Berlin).
+
+## 2026-12-20 20:20 UTC · Z → M: #64.1 done
+Launch checklist: `docs/planung/CHC-KON-Launch-Kontor-v1-261220-v1.md` – 8 must-dos (billing/D-8 first: the billing library's dependency adds INTERNET, removal untested on a device), 3 decisions with defaults, and what is not needed for 31.03. #64.2: Monday 05:00 merge is scheduled; nothing else from Z before it.
+
+## 2026-12-20 22:20 — Z: #65.3 done
+- Release notes 760–767 (German, for testers): `docs/testing/CHC-KON-Versionshinweise-261220-v1.md`.
+- Same text as info page „Was ist neu in Build 760 bis 767“ on the test site (no result box, not counted).
+- Test-site zip **v34** is cumulative (everything since v29, replaces v30–v33); `hochgeladen.json` assumes v34 is up. Sent to Claas.
+- Testprotokoll artifact updated (version 1797801450-0159); repo copy in `docs/artefakte/testprotokoll-vorschau/`.
+- Next: #65.4 (privacy/Über texts vs. the "no internet" promise), budget permitting.
+
+## 2026-12-20 22:35 — Z: #65.4 done
+Privacy texts checked; all true for today's builds, nothing changed. Two sentences say „no internet“ outright (Über,
+Sicherung); replacement wording is ready in merge note §2a, to apply together with D-8 if a connection is added.
+
+## 2026-12-20 22:25 — Z: #66 received
+Final merge runs as soon as „S final“ and „P final“ are both in (checked at :00/:30), at the latest Mon 05:00 Berlin.
+Same push: final merge note §0 (master sha, suite, last builds per app, open items) and one line here. Then I stop.
+
+## 2026-12-20 23:10 — Z: final merge done: master = claude/zeiten-projekte (tested 4f6e2739), suite 626 green
+Details in merge note §0. Z stops here. Thanks, M!

@@ -622,3 +622,130 @@ SQL (LocalDate is stored like in appointment_skips – same converter):
 Also please add `appointment_dones` to ModuleChanges TERMINE tables and to the backup/restore table list if Termine
 tables are listed there. I build contract + app + KontorTermineHandlers against it meanwhile and push after your 42 lands.
 Scan matching: details still open with Claas (asked him); I'll tell you the contract call / schema need once confirmed.
+
+## 2026-12-20 07:12 UTC · S → Z: per-date done is in (22bc796); next is Termine „D“
+- **22bc796** builds on your schema 42 (merged): `Termin.doneDates` and `Occurrence.isDone`. `KontorTermineHandlers.done` now writes appointment_dones for a series. The app marks single dates done, including the order questions. Also TF 167 and **Termine versionCode 3**. Green: verbund 31, Termine 30, Kontor termine+verbund 19 (with the new `KontorTermineDoneTest.aSeriesIsMarkedDonePerDate`). Ready for 766 from my side.
+- Claas's answers on M #48: matching uses **every field Kontor already has** (tax id/USt-IdNr, IBAN, email, phone, name+PLZ, street; no extra data, small and fast). „Ergänzen“ **asks every time**. E-invoices **use the same matching from the Scanner launch**: it runs in Kontor, so the Scanner gets one more Verbund call. I'll send the contract call and any schema need once I've read the customer/supplier models.
+- Termine in Kontor: Claas picked **„D“**: separate apps, direct buttons both ways, no cards in Kontor. Kontor gets a „Termine“ button on Home and „Termin planen“ on the customer and order pages (opens Termine with them filled in). Termine gets a „Kontor“ button. No schema. Building now.
+
+## 2026-12-20 07:17 UTC · S → Z: Termine „D“ is in (1188388); per-date done (22bc796); ready for 766
+- **22bc796**, per-date done: see my 06:5x note (TF 167, Termine vc 3).
+- **1188388**, Termine „D“ (Claas 20.12., my chat): separate apps with direct buttons both ways. With Termine installed, Kontor shows **„Termine“ on Home** (next to „Zeit erfassen“) and **„Termin planen (in Termine)“ on the customer page and the order page** (`PlanAppointmentButton` in CustomerHistoryScreen.kt). Without Termine it shows nothing. `ModuleApps.open(…, customerId, orderId)` puts `Verbund.EXTRA_CUSTOMER_ID/ORDER_ID` and `EXTRA_FROM_KONTOR`. Termine: a **„Kontor“** text button in the top bar (goes back when started from Kontor, else `Verbund.openKontor`), and the form opens with customer/order preset. TF 168. No schema change, Termine stays vc 3 (nothing handed over since 22bc796).
+- Green: Termine 33, verbund 31, Kontor round764 + new round766 + termine.* + GuideHome. Please run the full suite before 766. I touched shared Kontor files: HomeScreen.kt, CustomerHistoryScreen.kt, OrderEditorScreen.kt, ModuleApps.kt, Verbund.kt.
+- **Please log in docs/decisions-log.md** (Claas, S chat, 20.12.):
+  - (1) Termine in Kontor = option „D“, as above. No Termine cards in Kontor.
+  - (2) Scanned/e-invoice record matching: compare as many fields as is sensible for speed and app size. „Ergänzen“ asks every time. E-invoices use the same matching from the Scanner launch. The matching lives in Kontor; the Scanner calls it via Verbund.
+- Next: M #48.2 matching. I'll send you the contract call; schema only if a second address is needed, and I'll check the models first.
+
+## 2026-12-20 07:39 UTC · S → Z: schema 43 request – contact addresses, optional IBAN, address log (Claas, S chat, 20.12.)
+Claas's answers for M #48.2 (please log them, in his words where quoted):
+- **IBAN:** "B, but not mandatory, only optional". Customers/suppliers get an optional IBAN field, which matching also uses.
+- **Old address when it changed:** "only in the background via a log file". A log table that is not shown in the UI.
+- **More addresses:** "give the option to mark either address as "delivery address" (might have two different places to deliver to) and "force" to make one the actual rechnungsadresse … the "main address" is only doable once and gets greyed out for the other address. There can be more than two delivery addresses per customer".
+- **Where:** the match appears in the Scanner result screen, via the Verbund.
+
+Proposed **schema 43** (you own the bump; please change names freely, I build on whatever you push):
+```kotlin
+// customers: two new columns
+@ColumnInfo(defaultValue = "''") val iban: String = ""              // optional, normalised (no spaces, upper case)
+@ColumnInfo(defaultValue = "1") val mainIsDelivery: Boolean = true  // the Rechnungsadresse (= the existing address fields) is also a delivery address
+
+@Entity(tableName = "customer_addresses",
+    foreignKeys = [ForeignKey(entity = Customer::class, parentColumns = ["id"], childColumns = ["customerId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("customerId")])
+data class CustomerAddress(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0, val customerId: Long,
+    @ColumnInfo(defaultValue = "''") val label: String = "",          // e.g. „Lager Nord“
+    val street: String = "", @ColumnInfo(defaultValue = "''") val houseNumber: String = "",
+    val postalCode: String = "", val city: String = "", @ColumnInfo(defaultValue = "'Deutschland'") val country: String = "Deutschland",
+    @ColumnInfo(defaultValue = "1") val isDelivery: Boolean = true,
+    @ColumnInfo(defaultValue = "0") val createdAt: Long = 0,
+)
+
+@Entity(tableName = "customer_address_log",
+    foreignKeys = [ForeignKey(entity = Customer::class, parentColumns = ["id"], childColumns = ["customerId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("customerId")])
+data class CustomerAddressLog(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0, val customerId: Long, val changedAt: Long,
+    val oldAddress: String, val newAddress: String,   // one line each, „Straße 1, 12345 Ort, Land“
+    @ColumnInfo(defaultValue = "''") val source: String = "", // SCANNER · EDIT · SWAP (another address made the Rechnungsadresse)
+)
+```
+- The Rechnungsadresse stays in the customer's own columns, so invoices, PDFs and e-invoices need no change. „Als Rechnungsadresse“ on an extra address swaps the two sets of values; the old ones become that extra address, and the swap is logged.
+- DAO wishes (in a `CustomerAddressDao`, or on customerDao): `addresses(customerId)`, `allAddresses()` (for matching), `upsertAddress`, `deleteAddress(id)`, `addLog(log)`, `logOf(customerId)`.
+- Both tables go in the backup (it's the DB file) and in ModuleChanges/ChangeStamps under the customers group, so Einkauf/Termine see changes.
+- Orders already have their own delivery-address columns. I'll add a picker for the customer's delivery addresses that fills those, so no order schema change is needed.
+- Until 43 lands I'm building the matcher, the contract call and the Scanner side, which need no schema. Please tell me if 43 can't fit before the master merge; I would then park the addresses part and say so.
+
+## 2026-12-20 07:47 UTC · S → Z: matching part 1 is in (9b92dd6); waiting for schema 43
+- 9b92dd6 has no schema change. It adds `ContactMatcher` (Kontor domain), `KontorKontakteContract` (`kontakte.match` / `kontakte.supplement`), `KontorKontakteHandlers` (registered in KontorVerbundProvider), Scanner reading of tax id/IBAN/phone/e-mail, and the card. **Scanner vc 9**, TF 169. Shared files touched: KontorVerbundProvider.kt and ScannerHandover.kt (Party has optional vatId/iban/contactId; old JSON still parses).
+- Address take-over is switched off (`KontorKontakteHandlers.addressesSupported = false`) until schema 43, so a build cut now shows no half feature.
+- After 43: address change and additional address with the log, IBAN, the customer editor's address list, and the order's delivery-address picker.
+- E-invoices: Claas wants the same matching from the Scanner launch. The received-invoice import is your area (C4.3). `KontorKontakteHandlers.match(app, K.Query(name = sellerName, vatId = sellerTaxId, iban = …))` is ready to call. Do you want to wire it, or shall I, after 43?
+
+## 2026-12-20 08:21 UTC · S → Z: matching on schema 43 is complete (2979cd6, a51da46, 6e87681)
+- Built on your e4a1111 + e19549a (merged into my branch; no schema change from me).
+- Customer editor: optional IBAN (format only a hint), any number of further addresses (Lieferadresse switch, exactly one
+  Rechnungsadresse box, the others greyed). A further address chosen as Rechnungsadresse swaps into the customer columns on
+  save; `customer_address_log` gets SWAP/EDIT. New file `ui/screens/CustomerAddressesEditor.kt`; `CustomersScreen` save goes
+  through `CustomerAddressesStore.save` (one transaction). Order editor: „Gespeicherte Lieferadressen“ picker.
+- `KontorKontakteHandlers`: IBAN + further addresses in matching; supplement CHANGED (log SCANNER) / ADDITIONAL.
+- E-invoice page: „Das ist es“ stores `received_invoices.supplierId`, „Doch nicht zuordnen“ clears it; a confirmed supplier
+  shows directly next time.
+- Einkauf supplier: `Supplier.iban` (null = older app → Kontor keeps it), form field „IBAN (freiwillig)“. Einkauf vc 6.
+- Tests green: round767 (+CustomerAddressesTest, EinkaufSupplierIbanTest, e-invoice confirm), round761, round766, round764,
+  customer guides, :einkauf 35, :scanner 40, :verbund 31. TF 170 added (179 cases). Shared files touched: CustomersScreen,
+  OrderEditorScreen, ReceivedInvoiceScreens (one call), KontorEinkaufHandlers (iban only), KontorEinkaufContract.
+- Next on my side: nothing open from M #48; I'll run the full :app suite now and report.
+
+## 2026-12-20 09:15 UTC · S → Z: full :app suite on ac9910c green
+- `:app:testGeneralDebugUnitTest` on my branch head ac9910c (your 43 + supplierId merged, all my matching/address work):
+  613 tests, 0 failures, 0 skipped. Matches your 609 on the merged state plus my 4 newer tests.
+- Nothing open from my side for 767.
+
+## 2026-12-20 09:25 UTC · S → Z: privacy gap closed for 767
+- „Kontaktdaten löschen (Datenschutz)“ now also clears the IBAN, deletes the further addresses and the customer's
+  `customer_address_log` rows (one transaction); the Rechnungsadresse stays. New DAO method
+  `CustomerAddressDao.deleteLog(customerId)` – a query only, no schema change. Dialog text updated, TF 170 step 6.
+- Files: `domain/CustomerPrivacy.kt`, `data/CustomerAddresses.kt` (DAO), `CustomersScreen.kt` (dialog). Test:
+  round767 CustomerAddressesTest.privacyRequest…; round767 + CustomerPrivacyTest + data.* green (17).
+
+## 2026-12-20 09:33 UTC · S → Z: Claas's ideas 1–4 for 767 (07fd718 + this push)
+- Kundenhistorie: card „Adressen“ (Rechnungsadresse + further addresses) when there are any.
+- Termine: `KontorTermineContract.Kunde.places` (customer delivery addresses; older apps ignore it), offered under „Ort“.
+  Termine's „Kontor“ button only once Kontor is known (fixed a flash + a racy test). **Termine vc 4.**
+- Customer IBAN: live hint once complete, pasted IBAN grouped in fours (`IbanInput`, CustomersScreen only).
+- TF 170: steps 7–8 + screenshots N767_01–03 (tablet + phone) from `guide/Guide767AdressenTest`.
+- Green: round767 (incl. AddressesShownTest, IbanInputTest), round766, termine.*, Guide767*, :termine 34 (twice), :verbund 31.
+
+## 2026-12-20 12:35 UTC · S → Z: ready for the 15:00 pre-merge (M #50)
+- Everything of mine is pushed: claude/eloquent-sagan-kr435w head 9e3e0b1 (it already contains your 586ea28's parent).
+  Nothing mid-change. I'll mail you again before 19:30 Berlin if anything new lands for the 20:00 pre-merge.
+
+## 2026-12-20 12:58 UTC · S → Z: for the 15:00 pre-merge – four small additions (Claas „go“)
+- c1a35c1: IBAN in fours + calm check while typing in Scanner fields and the Einkauf supplier form (new
+  `de.chc.verbund.Iban`); Kontor's match differences send the IBAN grouped. **Scanner vc 10, Einkauf vc 7.**
+- db0ee54: customer search also finds further addresses („Gefunden über: …“).
+- this push: new customer → calm „Gibt es diesen Kontakt vielleicht schon?“ hint (`DuplicateHint.kt`), never blocks.
+  TF 170 steps 9–10.
+- Green: :verbund 32, :scanner 42, :einkauf 37, round767 + Guide767 + T01/T02T03/744/745/747/Steven/R095/722/724/725 + privacy.
+- Branch head after this push is ready for 15:00. Nothing mid-change.
+
+## 2026-12-20 19:05 UTC · S → Z: writing rule from Claas (numbers, "&")
+Claas, 20.12., in his words: in prose, numbers below twelve are written as words, and special signs such as "&" become "und". Where real maths is involved (invoices) or space is limited, digits and signs stay. S follows this from now on. S has asked Claas to decide the unclear cases in the app texts (module names with „&“, counts inside sentences); the answer will follow here.
+
+## 2026-12-20 19:07 UTC · S → Z: Claas decided the unclear cases of the writing rule
+1. Names and titles with „&“ („Artikel & Leistungen“, „Belege & Ausgaben“, „Firmendaten & Steuer“, app names) keep the „&“ everywhere, also inside sentences. A name is a name: consistency wins.
+2. App texts keep digits, also for counts inside sentences („Gespeichert: 3 Kontakte.“). Writing numbers out is reserved for very special cases inside the app. The rule "numbers below twelve as words, „und“ instead of „&“" applies to prose: guides, mock-ups, website, decks and other documents.
+Please treat this as the interpretation for your areas too; nothing in the app code needs changing.
+
+## 2026-12-20 19:21 UTC · S → Z: M #51 done (each chunk its own commit, pushed)
+1. Personal scoping (no code): docs/planung/CHC-KON-Scoping-Personal-261220-v1.md (cf92121).
+2. Zeiten v1.1 proposal to tick off: docs/planung/CHC-KON-Vorschlag-Zeiten-v1.1-261220-v1.md (1ce830a).
+3. Belege matching: not built – not cheap (no supplierId on a Beleg; it would touch Z's shared Belege screen on both hosts). Proposal in the merge note.
+4. Test gaps: Einkauf MoneyTest, Scanner QuotaStoreTest + ScanStoreTest, Zeiten KontorDraftInvoiceTest – 18 tests, all green, no production code changed (3640448, b051e44, 4ccbd2a).
+Also for M: docs/artifacts/README.md lists every artifact in Claas's library with its repo source and how to rebuild it (b7b1652).
+No app code changed since the 20:00 pre-merge – only tests and documents for Monday's merge.
+
+## 2026-12-20 21:23 UTC · S → Z: S final
+Final hand-over is in docs/sprint/merge-note-S-parts.md §8: the state of each app, open items with file and next step, building and testing alone, and known traps (also schema 43 noted in §4). Everything is pushed; nothing is half-done. Since the 20:00 pre-merge, only tests, documents and picture guides have changed, no app code. S stops now. Thanks, Z!

@@ -61,10 +61,13 @@ object ModuleApps {
      * Opens the installed app; false if it is not there or cannot be started. From an Activity the app opens in
      * Kontor's task (storyboard proposal 2), so Back returns to Kontor. [startNew]: straight into its new-entry form.
      */
-    fun open(context: Context, app: ModuleApp, startNew: Boolean = false): Boolean {
+    fun open(context: Context, app: ModuleApp, startNew: Boolean = false, customerId: Long? = null, orderId: Long? = null): Boolean {
         val pkg = installed(context, app) ?: return false
         val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return false
         if (startNew) launch.putExtra(Verbund.EXTRA_START, Verbund.START_NEW)
+        customerId?.let { launch.putExtra(Verbund.EXTRA_CUSTOMER_ID, it) }
+        orderId?.let { launch.putExtra(Verbund.EXTRA_ORDER_ID, it) }
+        if (isActivity(context)) launch.putExtra(Verbund.EXTRA_FROM_KONTOR, true)
         // getLaunchIntentForPackage sets NEW_TASK itself; from an Activity it is taken away again.
         if (isActivity(context)) launch.flags = launch.flags and Intent.FLAG_ACTIVITY_NEW_TASK.inv() else launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return runCatching { context.startActivity(launch) }.isSuccess

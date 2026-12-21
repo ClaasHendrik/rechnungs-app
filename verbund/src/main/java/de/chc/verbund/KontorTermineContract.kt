@@ -42,6 +42,8 @@ object KontorTermineContract {
      * [Done] – a single appointment erledigt (or back to geplant). With [Done.orderDelivered] the linked order is marked
      * geliefert on [Done.date]; with [Done.takeDateForInvoice] that day also becomes the delivery/service date of the
      * order's draft invoice (Claas Q8: the app asks both, Kontor never does it by itself) → stored [Termin].
+     * For a series (schema 42) [Done.date] is the start date of the one occurrence: only that date is marked done
+     * (or undone); the series stays „geplant“. The order questions apply there too.
      */
     const val DONE = "termine.done"
 
@@ -61,6 +63,8 @@ object KontorTermineContract {
         val workers: List<String> = emptyList(),
         /** Filled by Kontor on reads, for display: customer name and the address the appointment takes place at. */
         val customerName: String = "", val place: String = "", val linkLabel: String = "",
+        /** Series only (schema 42, M #48.1): start dates (ISO) marked done one by one; the series itself stays „geplant“. */
+        val doneDates: List<String> = emptyList(),
     ) {
         val wholeDay: Boolean get() = startMinute == null
         val isSeries: Boolean get() = repeatRule != null
@@ -72,7 +76,11 @@ object KontorTermineContract {
     data class Skip(val id: Long, val date: String, val skipped: Boolean = true)
     data class Week(val termine: List<Termin>, val skips: List<Skip>)
     data class Done(val id: Long, val done: Boolean = true, val date: String, val orderDelivered: Boolean = false, val takeDateForInvoice: Boolean = false)
-    data class Kunde(val id: Long, val number: String = "", val name: String, val address: String = "")
+    data class Kunde(val id: Long, val number: String = "", val name: String, val address: String = "",
+                     /** Schema 43: the customer's further delivery addresses (an older Kontor sends none). */
+                     val places: List<Place> = emptyList())
+    /** A delivery address of a customer, offered as the appointment's place. */
+    data class Place(val label: String = "", val street: String = "", val houseNumber: String = "", val postalCode: String = "", val city: String = "")
     /** An order, offer or project to link: [label] like „AU-2026-012 vom 03.12.2026“, [address] the place it gives. */
     data class Link(val id: Long, val label: String, val address: String = "")
     data class Links(val orders: List<Link> = emptyList(), val offers: List<Link> = emptyList(), val projects: List<Link> = emptyList())
@@ -98,6 +106,7 @@ object KontorTermineContract {
         .put("notes", t.notes).put("status", t.status).put("doneAt", t.doneAt.orNull()).put("repeatRule", t.repeatRule.orNull()).put("repeatUntil", t.repeatUntil.orNull())
         .put("phoneCalendar", t.phoneCalendar).put("phoneCalendarEventId", t.phoneCalendarEventId.orNull()).put("reminderMinutes", t.reminderMinutes.orNull())
         .put("workers", JSONArray(t.workers)).put("customerName", t.customerName).put("place", t.place).put("linkLabel", t.linkLabel)
+        .put("doneDates", JSONArray(t.doneDates))
     private fun terminOf(o: JSONObject) = Termin(o.optLong("id"), o.str("title"), o.str("kind").ifBlank { "SONSTIGES" }, o.getString("date"),
         o.strOrNull("endDate"), o.intOrNull("startMinute"), o.intOrNull("endMinute"),
         o.longOrNull("customerId"), o.longOrNull("orderId"), o.longOrNull("offerId"), o.longOrNull("projectId"),
@@ -105,7 +114,8 @@ object KontorTermineContract {
         o.str("notes"), o.str("status").ifBlank { "GEPLANT" }, o.strOrNull("doneAt"), o.strOrNull("repeatRule"), o.strOrNull("repeatUntil"),
         o.optBoolean("phoneCalendar"), o.longOrNull("phoneCalendarEventId"), o.intOrNull("reminderMinutes"),
         o.optJSONArray("workers")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
-        o.str("customerName"), o.str("place"), o.str("linkLabel"))
+        o.str("customerName"), o.str("place"), o.str("linkLabel"),
+        o.optJSONArray("doneDates")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList())
     fun terminJson(t: Termin) = terminObj(t).toString()
     fun termin(json: String?) = one(json, ::terminOf)
 
@@ -121,8 +131,12 @@ object KontorTermineContract {
         .put("takeDateForInvoice", d.takeDateForInvoice).toString()
     fun done(json: String?) = one(json) { Done(it.getLong("id"), it.optBoolean("done", true), it.getString("date"), it.optBoolean("orderDelivered"), it.optBoolean("takeDateForInvoice")) }
     private fun kundeObj(k: Kunde) = JSONObject().put("id", k.id).put("number", k.number).put("name", k.name).put("address", k.address)
+        .apply { if (k.places.isNotEmpty()) put("places", org.json.JSONArray(k.places.map { p -> JSONObject().put("label", p.label)
+            .put("street", p.street).put("houseNumber", p.houseNumber).put("postalCode", p.postalCode).put("city", p.city) })) }
     fun kundenJson(k: List<Kunde>) = array(k, ::kundeObj).toString()
-    fun kunden(json: String?) = list(json) { Kunde(it.getLong("id"), it.str("number"), it.str("name"), it.str("address")) }
+    fun kunden(json: String?) = list(json) { o -> Kunde(o.getLong("id"), o.str("number"), o.str("name"), o.str("address"),
+        o.optJSONArray("places")?.let { a -> (0 until a.length()).map { i -> a.getJSONObject(i).let { p ->
+            Place(p.str("label"), p.str("street"), p.str("houseNumber"), p.str("postalCode"), p.str("city")) } } }.orEmpty()) }
     private fun linkObj(l: Link) = JSONObject().put("id", l.id).put("label", l.label).put("address", l.address)
     private fun linkOf(o: JSONObject) = Link(o.getLong("id"), o.str("label"), o.str("address"))
     fun linksJson(l: Links) = JSONObject().put("orders", array(l.orders, ::linkObj)).put("offers", array(l.offers, ::linkObj))
@@ -150,6 +164,8 @@ object KontorTermineContract {
     /** One day on which an appointment shows up. [start] = first day of this occurrence, [day] = the day shown. */
     data class Occurrence(val termin: Termin, val start: LocalDate, val day: LocalDate) {
         val isFirstDay: Boolean get() = day == start
+        /** Done: a single appointment by its status, a series date by [Termin.doneDates]. */
+        val isDone: Boolean get() = if (termin.isSeries) start.toString() in termin.doneDates else termin.status == "ERLEDIGT"
     }
 
     /** Start dates of [t] in [from]..[to] (a series' dates minus [skipped]); a single appointment has at most one. */

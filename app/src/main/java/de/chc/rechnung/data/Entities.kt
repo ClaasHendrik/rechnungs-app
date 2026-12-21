@@ -64,6 +64,12 @@ data class Customer(
     /** 761 (schema 38, Einkauf & Lager A1): Kunde (default), Lieferant or beides. */
     @ColumnInfo(defaultValue = "'KUNDE'")
     val contactRole: ContactRole = ContactRole.KUNDE,
+    /** 766+ (schema 43, Claas 20.12.): optional IBAN, normalised (no spaces, upper case); also used for matching. */
+    @ColumnInfo(defaultValue = "''")
+    val iban: String = "",
+    /** Schema 43: the Rechnungsadresse (the address fields above) is also a delivery address. Extra addresses: [CustomerAddress]. */
+    @ColumnInfo(defaultValue = "1")
+    val mainIsDelivery: Boolean = true,
     // Level B change stamps (schema 25) – maintained by SQLite triggers (data/ChangeStamps.kt), never set by hand.
     @ColumnInfo(defaultValue = "0") val rev: Int = 0,
     @ColumnInfo(defaultValue = "0") val changedAt: Long = 0,

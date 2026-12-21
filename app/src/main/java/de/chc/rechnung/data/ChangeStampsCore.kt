@@ -56,7 +56,8 @@ object ChangeStamps {
 
     /** Tracked columns: every content column, without id, stamps and pure bookkeeping (createdAt, exportedAt). */
     val CUSTOMER_COLUMNS = listOf("name", "street", "houseNumber", "postalCode", "city", "country", "email", "phone", "vatId",
-        "taxStatus", "taxRelevant", "notes", "customerNumber", "buyerReference", "noHouseNumber", "isDraft", "federalState")
+        "taxStatus", "taxRelevant", "notes", "customerNumber", "buyerReference", "noHouseNumber", "isDraft", "federalState",
+        "iban", "mainIsDelivery")
     val EXPENSE_COLUMNS = listOf("date", "supplier", "receiptNumber", "gross", "taxRate", "category", "paidWith", "note", "fileName", "inputTaxDeductible")
 
     fun createTriggers(db: SupportSQLiteDatabase) {

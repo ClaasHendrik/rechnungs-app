@@ -279,6 +279,23 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         Text("Abweichende Lieferadresse")
                         Switch(checked = deliveryAddressEnabled, enabled = !fixed, onCheckedChange = { deliveryAddressEnabled = it })
                     }
+                    // Schema 43: the customer's saved delivery addresses, one tap fills the fields.
+                    val saved by produceState(emptyList<de.chc.rechnung.data.CustomerAddress>(), customerId) {
+                        value = customerId?.let { id -> app.database.customerAddressDao().addresses(id).filter { it.isDelivery && it.street.isNotBlank() } }.orEmpty()
+                    }
+                    if (!fixed && saved.isNotEmpty()) {
+                        Text("Gespeicherte Lieferadressen", style = MaterialTheme.typography.labelMedium)
+                        saved.forEach { a ->
+                            OutlinedButton(onClick = {
+                                deliveryAddressEnabled = true
+                                deliveryName = customers.find { it.id == customerId }?.name.orEmpty().let { n -> if (a.label.isBlank()) n else "$n – ${a.label}" }
+                                deliveryStreet = a.street; deliveryHouseNumber = a.houseNumber; deliveryPostalCode = a.postalCode; deliveryCity = a.city
+                                deliveryPostalConfirmed = ""
+                            }, modifier = Modifier.fillMaxWidth()) {
+                                Text(listOf(a.label, CustomerAddressesStore.oneLine(a.street, a.houseNumber, a.postalCode, a.city)).filter { it.isNotBlank() }.joinToString(": "))
+                            }
+                        }
+                    }
                     if (deliveryAddressEnabled) {
                         OutlinedTextField(value = deliveryName, onValueChange = { deliveryName = it }, enabled = !fixed, label = { Text("Name (Lieferadresse)") }, modifier = Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -344,6 +361,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     )
                     TextButton(onClick = { invoiceId?.let(onOpenInvoice) }) { Text("Rechnung öffnen") }
                 }
+                // Termine „D“ (Claas 20.12.2026): the appointment for this order is planned in the Termine app.
+                if (cancelledAt == null) PlanAppointmentButton(customerId = customerId, orderId = savedId)
                 // 738: hours for this order are recorded in "Zeiten & Projekte" – the project takes customer and address from here.
                 if (de.chc.rechnung.Modules.zeiten && cancelledAt == null) {
                     var projectId by remember(savedId) { mutableStateOf<Long?>(null) }

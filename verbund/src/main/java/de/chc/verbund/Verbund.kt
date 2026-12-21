@@ -36,6 +36,14 @@ object Verbund {
     const val EXTRA_START = "de.chc.kontor.extra.START"
     const val START_NEW = "new"
 
+    /**
+     * Added 20.12. (Claas, Termine „D“): Kontor opens Termine's new-appointment form with a customer and/or order
+     * already chosen. [EXTRA_FROM_KONTOR] tells an extra app it runs in Kontor's task, so its „Kontor“ button just goes back.
+     */
+    const val EXTRA_CUSTOMER_ID = "de.chc.kontor.extra.CUSTOMER_ID"
+    const val EXTRA_ORDER_ID = "de.chc.kontor.extra.ORDER_ID"
+    const val EXTRA_FROM_KONTOR = "de.chc.kontor.extra.FROM_KONTOR"
+
     fun authority(packageName: String) = "$packageName.verbund"
     fun providerUri(packageName: String): Uri = Uri.parse("content://${authority(packageName)}")
 
@@ -75,6 +83,14 @@ object Verbund {
     /** Calls [method] on the provider of [packageName]; null if it is missing, refuses or fails (never throws). */
     fun call(context: Context, packageName: String, method: String, arg: String? = null, extras: Bundle? = null): Bundle? =
         runCatching { context.contentResolver.call(providerUri(packageName), method, arg, extras) }.getOrNull()
+
+    /** Opens Kontor in its own task (the „Kontor“ button of an extra app that was not started from Kontor); false if missing. */
+    fun openKontor(context: Context): Boolean {
+        val pkg = findSibling(context, KONTOR_PACKAGES) ?: return false
+        val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return false
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching { context.startActivity(launch) }.isSuccess
+    }
 
     /** Opens Kontor's store page (the shared „Kontor installieren / aktualisieren“ button of every extra app). */
     fun openKontorStorePage(context: Context) {

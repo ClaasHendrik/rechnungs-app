@@ -88,6 +88,9 @@ fun CustomerHistoryScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item { CustomerHistorySummaryCard(s) }
+            customer?.let { c -> item { CustomerAddressesCard(c) } }
+            // Termine „D“ (Claas 20.12.2026): with the Termine app installed, plan an appointment for this customer there.
+            item { PlanAppointmentButton(customerId = customerId) }
             if (de.chc.rechnung.Modules.zeiten) item { de.chc.rechnung.zeiten.ui.CustomerProjectsCard(customerId, onOpenProject) }
             if (s.entries.isEmpty()) {
                 item { Text("Für diesen Kunden gibt es noch keine Rechnungen.", Modifier.padding(8.dp)) }
@@ -95,6 +98,48 @@ fun CustomerHistoryScreen(
             items(s.entries, key = { it.invoice.id }) { entry ->
                 HistoryInvoiceCard(entry) {
                     if (entry.invoice.isImported) onOpenImported(entry.invoice.id) else onOpenInvoice(entry.invoice.id)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * „Termin planen“: opens the Termine app's new-appointment form with the customer (and order) chosen. Shown only when
+ * Termine is installed – without it Kontor shows nothing about appointments (Claas 20.12.2026, option „D“).
+ */
+@Composable
+fun PlanAppointmentButton(customerId: Long?, orderId: Long? = null) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val installed = remember { de.chc.rechnung.verbund.ModuleApps.installed(context, de.chc.rechnung.verbund.ModuleApps.TERMINE) != null }
+    if (installed) de.chc.rechnung.ui.components.OutlinedButton(
+        onClick = { de.chc.rechnung.verbund.ModuleApps.open(context, de.chc.rechnung.verbund.ModuleApps.TERMINE, customerId = customerId, orderId = orderId) },
+        modifier = Modifier.fillMaxWidth()
+    ) { Text("Termin planen (in Termine)") }
+}
+
+/**
+ * Schema 43: the Rechnungsadresse and the customer's further addresses, so a driver or office can see at a glance where
+ * goods go. Shown only when there is at least one further address (otherwise the editor already shows everything).
+ */
+@Composable
+internal fun CustomerAddressesCard(c: Customer) {
+    val app = rechnungApp()
+    val extras by produceState(emptyList<de.chc.rechnung.data.CustomerAddress>(), c.id) { value = app.database.customerAddressDao().addresses(c.id) }
+    if (extras.isEmpty()) return
+    fun line(street: String, no: String, plz: String, city: String) = CustomerAddressesStore.oneLine(street, no, plz, city).ifBlank { "–" }
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Adressen", fontWeight = FontWeight.Bold)
+            Column {
+                Text("Rechnungsadresse" + if (c.mainIsDelivery) " · auch Lieferadresse" else "", style = MaterialTheme.typography.labelMedium, color = colorMuted)
+                Text(line(c.street, c.houseNumber, c.postalCode, c.city), style = MaterialTheme.typography.bodyMedium)
+            }
+            extras.forEach { a ->
+                Column {
+                    Text(listOf(a.label.ifBlank { "Weitere Adresse" }, if (a.isDelivery) "Lieferadresse" else "").filter { it.isNotBlank() }.joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium, color = colorMuted)
+                    Text(line(a.street, a.houseNumber, a.postalCode, a.city), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

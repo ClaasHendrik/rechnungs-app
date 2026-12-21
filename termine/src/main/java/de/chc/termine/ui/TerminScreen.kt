@@ -90,7 +90,7 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
             }
             val occ = C.Occurrence(x, day, day)
             Text(x.title, style = MaterialTheme.typography.headlineSmall)
-            if (x.status == "ERLEDIGT") StatusLabel("erledigt" + (x.doneAt?.let { " am ${deDate(it)}" } ?: ""), StatusKind.SUCCESS)
+            if (occ.isDone) StatusLabel(if (x.isSeries) "an diesem Tag erledigt" else "erledigt" + (x.doneAt?.let { " am ${deDate(it)}" } ?: ""), StatusKind.SUCCESS)
             Fact("Wann", buildString {
                 append("${dayName(day)}, ${deDate(day)}")
                 x.lastDay?.let { last -> append(" bis ${deDate(day.plusDays(java.time.temporal.ChronoUnit.DAYS.between(x.day, last)))}") }
@@ -106,10 +106,11 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
             x.reminderMinutes?.takeIf { it > 0 && app.reminderMode != de.chc.termine.Reminders.OFF }?.let { Fact("Erinnerung", de.chc.termine.Reminders.leadLabel(it)) }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
 
-            if (!x.isSeries && x.status != "ERLEDIGT") Button(onClick = {
+            // A series is marked done per date (M #48.1); the series itself stays „geplant“.
+            if (!occ.isDone) Button(onClick = {
                 if (x.orderId != null) step = DoneStep.DELIVERED else done(C.Done(x.id, true, day.toString()))
             }, modifier = Modifier.actionButton()) { Text("Erledigt") }
-            if (!x.isSeries && x.status == "ERLEDIGT") OutlinedButton(onClick = { done(C.Done(x.id, false, day.toString())) },
+            if (occ.isDone) OutlinedButton(onClick = { done(C.Done(x.id, false, day.toString())) },
                 modifier = Modifier.actionButton()) { Text("Wieder auf „geplant“") }
             if (x.isSeries) OutlinedButton(onClick = { askSkip = true }, modifier = Modifier.actionButton()) { Text("Fällt an diesem Tag aus") }
             if (x.isSeries && skipped.isNotEmpty()) {

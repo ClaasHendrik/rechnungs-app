@@ -38,7 +38,9 @@ import de.chc.verbund.KontorTermineContract as C
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Long) -> Unit) {
+fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Long) -> Unit,
+                     /** From Kontor's „Termin planen“ (new appointment only): customer and/or order already chosen. */
+                     presetCustomerId: Long? = null, presetOrderId: Long? = null) {
     val app = termineApp()
     val scope = rememberCoroutineScope()
     var base by remember { mutableStateOf<C.Termin?>(null) }
@@ -83,6 +85,9 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
             addressMode = t.addressMode; street = t.street; houseNumber = t.houseNumber; postalCode = t.postalCode; city = t.city
             workers = t.workers; repeat = t.repeatRule; hasUntil = t.repeatUntil != null; until = t.until ?: until; notes = t.notes
             reminderMinutes = t.reminderMinutes
+        } else {
+            customerId = presetCustomerId
+            presetOrderId?.let { link = "O:$it" }
         }
     }
     LaunchedEffect(customerId) { links = customerId?.let { app.source.links(it) } ?: C.Links() }
@@ -170,8 +175,11 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
         }
 
         Section("Ort")
+        val places = customers.firstOrNull { it.id == customerId }?.places.orEmpty()
+        fun isPlace(p: C.Place) = addressMode == "OTHER" && street == p.street && houseNumber == p.houseNumber && postalCode == p.postalCode && city == p.city
+        val placeChosen = places.any(::isPlace)
         listOfNotNull("CUSTOMER".takeIf { customerId != null }?.let { it to "beim Kunden" }, "OTHER" to "anderer Ort", "OWN" to "im Betrieb").forEach { (m, label) ->
-            val on = addressMode == m || (m == "OTHER" && addressMode == "CUSTOMER" && customerId == null)
+            val on = (addressMode == m && !(m == "OTHER" && placeChosen)) || (m == "OTHER" && addressMode == "CUSTOMER" && customerId == null)
             // One TalkBack stop per choice (label + state), not two.
             Row(Modifier.fillMaxWidth().selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { addressMode = m }),
                 verticalAlignment = Alignment.CenterVertically) {
@@ -179,7 +187,18 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
                 Text(label)
             }
         }
-        if (addressMode == "OTHER" || (addressMode == "CUSTOMER" && customerId == null)) {
+        // Schema 43: the customer's further delivery addresses – one tap makes one the place.
+        places.forEach { p ->
+            val on = isPlace(p)
+            val text = listOf("${p.street} ${p.houseNumber}".trim(), "${p.postalCode} ${p.city}".trim()).filter { it.isNotBlank() }.joinToString(", ")
+            Row(Modifier.fillMaxWidth().selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = {
+                addressMode = "OTHER"; street = p.street; houseNumber = p.houseNumber; postalCode = p.postalCode; city = p.city
+            }), verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = on, onClick = null)
+                Text(if (p.label.isBlank()) "Lieferadresse: $text" else "${p.label}: $text")
+            }
+        }
+        if ((addressMode == "OTHER" && !placeChosen) || (addressMode == "CUSTOMER" && customerId == null)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Field("Straße", street, Modifier.weight(3f)) { street = it }
                 Field("Nr.", houseNumber, Modifier.weight(1f)) { houseNumber = it }
