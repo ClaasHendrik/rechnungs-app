@@ -17,7 +17,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /** 0.9.5 test area: entry at the very bottom of Optionen → App, switches, log. */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
-class R095TestbereichTest : GuideHarness() {
+open class R095TestbereichTest : GuideHarness() {
     @Test fun testbereich() {
         seedBase()
         startApp()
@@ -104,7 +104,7 @@ class R095BegleitendTest : R095StyleBase(TestMode.Style.BEGLEITEND, TestMode.Str
 
 /** Test mode off (Steven): today's behaviour + the new address rules, nothing written to the test log. */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
-class R095AusTest : GuideHarness() {
+open class R095AusTest : GuideHarness() {
     @Test fun aus() {
         seedBase()
         startApp()
@@ -122,7 +122,7 @@ class R095AusTest : GuideHarness() {
 
 /** Test area off (Steven's default): counter under "Speichern", soft-inactive button, "Als Entwurf speichern". */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
-class R095EntwurfTest : GuideHarness() {
+open class R095EntwurfTest : GuideHarness() {
     @Test fun entwurf() {
         seedBase()
         startApp()
@@ -146,3 +146,11 @@ class R095EntwurfTest : GuideHarness() {
         assertTrue(s.draftCustomers.any { it.title == "TEST Hof Entwurf" })
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R095TestbereichTestPhone : R095TestbereichTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R095AusTestPhone : R095AusTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R095EntwurfTestPhone : R095EntwurfTest() { override val phonePrefix = true }

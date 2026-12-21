@@ -3355,3 +3355,21 @@ Testers (Steven included) get no access. No per-person rights needed for now.
 Builds and source (Claas, 21.12.2026): with every handed-over build, Claude also uploads a source zip of exactly the
 commit it was built from (`git archive` – gitignored files such as keystores and kunden.csv are never included) to
 „01 App-Builds“: `CHC-KON-Quellcode-<branch>-<yymmdd>-v<#>.zip`. First one: master f0270c1 (220 MB).
+
+### 21.12.2026 – Build 768 from Claas's test feedback (Claas)
+Taste questions answered by Claas: (1) house number = number keypad „Nr.“ plus a „Zusatz“ field, stored as one string
+(no schema change); (2) from the second payment on, „Betrag“ starts empty with an „Offen: x € – übernehmen“ chip (the
+first payment keeps the pre-filled open amount); (3) bottom bar label „Rechnungen“, hub page title „Angebote &
+Rechnungen“; (4) protocol, app fixes, test texts and screenshots all at once as set 768.
+Also in 768: text fields start with a capital letter (names/streets/cities per word), e-mail fields have no
+auto-correction (ui-kit, so all apps); company data marks the § 14 items with * and its „vollständig“ now equals
+„ready to finalize“ (same items as `InvoiceMandatory`; still only completeness, saving is never blocked); the company
+phone works like the customer phone (empty field, „Wird gespeichert als +49 …“), the printed word before it is a
+separate optional field (empty = „Tel.“); „Rechnung abschließen“ looks greyed while § 14 items are missing but stays
+tappable, and „Zu den Firmendaten“ returns to the invoice once the data is complete and saved; first-start back
+button stays inside the flow; „Einleitung“ two lines; the numbering text says the year changes by itself.
+Explained, not changed: the „206 €“ in Claas's test is the Handwerk practice invoice (3 × 52 € „Arbeitszeit Geselle“
++ 15 € Kleinmaterial + 35 € Anfahrtspauschale) – nothing adds positions automatically. Package articles start at
+0,00 € by design (the user enters own prices); the case texts now say so.
+Test site: the older tablet-only screenshot walks got phone twins (`…Phone` classes, `phonePrefix`), so phone mode
+shows phone pictures.

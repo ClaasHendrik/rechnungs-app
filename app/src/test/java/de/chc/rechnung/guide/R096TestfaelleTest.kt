@@ -15,7 +15,7 @@ import org.robolectric.annotation.GraphicsMode
 private const val TAB96 = "w1333dp-h800dp-land-hdpi"
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB96)
-class R096ExportTest : GuideHarness() {
+open class R096ExportTest : GuideHarness() {
     @Test fun export() {
         seedBase()
         runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")) }
@@ -32,7 +32,7 @@ class R096ExportTest : GuideHarness() {
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB96)
-class R096DatenschutzTest : GuideHarness() {
+open class R096DatenschutzTest : GuideHarness() {
     @Test fun datenschutz() {
         seedBase()
         startApp()
@@ -56,7 +56,7 @@ class R096DatenschutzTest : GuideHarness() {
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB96)
-class R096GeraetTest : GuideHarness() {
+open class R096GeraetTest : GuideHarness() {
     @Test fun geraet() {
         seedBase()
         runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")) }
@@ -68,3 +68,11 @@ class R096GeraetTest : GuideHarness() {
         shot("R96_Geraet_01_auswahl", 1, text("Hauptgerät bei mehreren Geräten", substring = true))
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R096ExportTestPhone : R096ExportTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R096DatenschutzTestPhone : R096DatenschutzTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R096GeraetTestPhone : R096GeraetTest() { override val phonePrefix = true }

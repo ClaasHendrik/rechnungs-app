@@ -22,7 +22,7 @@ android {
         applicationId = "de.chc.einkauf" // final (Claas 20.12.)
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
+        versionCode = 8
         versionName = "0.1.0"
         manifestPlaceholders["verbundPermission"] = verbundPermission
     }

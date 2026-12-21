@@ -20,7 +20,7 @@ private fun GuideHarness.row(name: String) =
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class GuideT04Test : GuideHarness() {
+open class GuideT04Test : GuideHarness() {
 
     @Test
     fun t04() {
@@ -28,7 +28,7 @@ class GuideT04Test : GuideHarness() {
         runBlocking { GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA) }
         startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
-        shot("T04_01_rechnungen", 1, rail("Verkauf"))
+        shot("T04_01_rechnungen", 1, rail("Rechnungen"))
         shot("T04_02_plus", 2, desc("Neue Rechnung"))
         tap(desc("Neue Rechnung"))
 
@@ -78,7 +78,7 @@ class GuideT04Test : GuideHarness() {
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class GuideT05Test : GuideHarness() {
+open class GuideT05Test : GuideHarness() {
 
     @Test
     fun t05() {
@@ -125,7 +125,7 @@ class GuideT05Test : GuideHarness() {
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class GuideT06Test : GuideHarness() {
+open class GuideT06Test : GuideHarness() {
 
     private fun betrag() = field("Betrag (€)")
 
@@ -165,10 +165,12 @@ class GuideT06Test : GuideHarness() {
         // 6: list row shows the open rest.
         shot("T06_05_offen", 6, row("TEST Maria Beispiel"))
 
-        // 7: second payment: the rest (110,00) is already filled in → save → paid.
+        // 7 (768): second payment: „Betrag“ starts empty; the chip „Offen: 110,00 € – übernehmen“ fills in the rest.
         tap(text("+ Zahlung erfassen"))
         waitFor(hasSetTextAction() and hasText("Betrag (€)"))
-        shot("T06_06_rest", 7, betrag())
+        waitForText("übernehmen", substring = true)
+        shot("T06_06_rest", 7, text("übernehmen", substring = true))
+        tap(text("übernehmen", substring = true))
         tap(text("Speichern"))
         waitForText("Vollständig bezahlt")
         Thread.sleep(300); compose.waitForIdle()
@@ -189,7 +191,7 @@ class GuideT06Test : GuideHarness() {
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class GuideT18Test : GuideHarness() {
+open class GuideT18Test : GuideHarness() {
 
     @Test
     fun t18() {
@@ -216,3 +218,13 @@ class GuideT18Test : GuideHarness() {
         shot("T18_05_liste", 5, row("$year-002"), row("$year-001"))
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class GuideT04TestPhone : GuideT04Test() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class GuideT05TestPhone : GuideT05Test() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class GuideT06TestPhone : GuideT06Test() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class GuideT18TestPhone : GuideT18Test() { override val phonePrefix = true }

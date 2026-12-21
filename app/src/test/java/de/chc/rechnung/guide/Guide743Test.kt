@@ -29,7 +29,7 @@ abstract class Guide743Base : GuideHarness() {
     @Test fun fiveAreas() {
         seedBase()
         startApp()
-        val areas = listOf("Start", "Verkauf", "Kunden", "Geld", "Mehr")
+        val areas = listOf("Start", "Rechnungen", "Kunden", "Geld", "Mehr")
         waitFor(hasText("Mehr") and isSelectable())
         for (a in areas) assertTrue(a, compose.onAllNodes(hasText(a) and isSelectable()).fetchSemanticsNodes().isNotEmpty())
         for (old in listOf("Betrieb", "Optionen", "Home")) assertTrue(old, compose.onAllNodes(hasText(old) and isSelectable()).fetchSemanticsNodes().isEmpty())
@@ -39,7 +39,7 @@ abstract class Guide743Base : GuideHarness() {
         shot(n("N743_01_start"), 1, rail("Start"))
         goTo("Verkauf")
         waitForText("Wiederkehrende Rechnungen")
-        shot(n("N743_02_verkauf"), 2, rail("Verkauf"))
+        shot(n("N743_02_verkauf"), 2, rail("Rechnungen"))
         goTo("Geld"); waitForText("Export für Steuerberater")
         shot(n("N743_03_geld"), 3, rail("Geld"))
         goTo("Betrieb"); waitForText("Firmendaten & Steuer")
@@ -48,7 +48,7 @@ abstract class Guide743Base : GuideHarness() {
         goTo("Rechnungen")
         waitFor(hasContentDescription("Neue Rechnung"))
         waitFor(hasContentDescription("Zurück"))
-        assertTrue(compose.onAllNodes(hasText("Verkauf") and isSelectable() and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(compose.onAllNodes(hasText("Rechnungen") and isSelectable() and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty())
         tap(desc("Zurück"))
         waitForText("Wiederkehrende Rechnungen")
     }

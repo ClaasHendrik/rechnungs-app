@@ -12,7 +12,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /** Guide shots for versionCode 704: Kleinunternehmer limit (tablet) and "Zahlung erfassen" on a phone. */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
-class GuideT19Test : GuideHarness() {
+open class GuideT19Test : GuideHarness() {
     @Test fun t19() {
         seedBase()
         runBlocking {
@@ -49,3 +49,7 @@ class GuideT20PhoneTest : GuideHarness() {
         shot("T20_02_telefon_dialog", 2, field("Betrag (€)"))
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class GuideT19TestPhone : GuideT19Test() { override val phonePrefix = true }

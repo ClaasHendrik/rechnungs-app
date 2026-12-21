@@ -20,7 +20,7 @@ private const val TAB = "w1333dp-h800dp-land-hdpi"
 private fun GuideHarness.tab(label: String) = compose.onAllNodes(hasText(label) and isSelectable())
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB)
-class StevenOptionenTest : GuideHarness() {
+open class StevenOptionenTest : GuideHarness() {
     @Test fun optionen() {
         seedBase()
         runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")) }
@@ -41,7 +41,7 @@ class StevenOptionenTest : GuideHarness() {
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB)
-class StevenRechnungTest : GuideHarness() {
+open class StevenRechnungTest : GuideHarness() {
     @Test fun rechnung() {
         seedBase()
         runBlocking { GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA) }
@@ -63,7 +63,7 @@ class StevenRechnungTest : GuideHarness() {
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB)
-class StevenVorschauTest : GuideHarness() {
+open class StevenVorschauTest : GuideHarness() {
     @Test fun vorschau() {
         seedBase()
         runBlocking {
@@ -87,7 +87,7 @@ class StevenVorschauTest : GuideHarness() {
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB)
-class StevenKundeTest : GuideHarness() {
+open class StevenKundeTest : GuideHarness() {
     @Test fun kunde() {
         seedBase(); startApp()
         tap(rail("Kunden")); waitFor(hasContentDescription("Neuer Kunde")); tap(desc("Neuer Kunde"))
@@ -98,7 +98,7 @@ class StevenKundeTest : GuideHarness() {
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB)
-class StevenAngebotTest : GuideHarness() {
+open class StevenAngebotTest : GuideHarness() {
     @Test fun angebot() {
         seedBase(); startApp()
         goTo("Angebote"); waitFor(hasContentDescription("Neues Angebot")); tap(desc("Neues Angebot"))
@@ -111,7 +111,7 @@ class StevenAngebotTest : GuideHarness() {
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB)
-class StevenLieferzonenTest : GuideHarness() {
+open class StevenLieferzonenTest : GuideHarness() {
     @Test fun lieferzonen() {
         seedBase()
         runBlocking { de.chc.rechnung.domain.Lieferzonen.migrate(app.database) }
@@ -133,7 +133,7 @@ class StevenLieferzonenTest : GuideHarness() {
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB)
-class StevenBeispieldatenTest : GuideHarness() {
+open class StevenBeispieldatenTest : GuideHarness() {
     @Test fun leer() {
         runBlocking {
             app.settingsRepository.markOnce("presetCustomersLoaded_v1")
@@ -149,7 +149,7 @@ class StevenBeispieldatenTest : GuideHarness() {
 
 /** 0.8.0: after the Lieferzonen conversion the Brennholz table (Holzart × Qualität) is shown as a table again. */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB)
-class StevenPreistabelleTest : GuideHarness() {
+open class StevenPreistabelleTest : GuideHarness() {
     @Test fun preistabelle() {
         seedBase()
         runBlocking { de.chc.rechnung.domain.Lieferzonen.migrate(app.database) }
@@ -160,3 +160,21 @@ class StevenPreistabelleTest : GuideHarness() {
         shot("ST13_preistabelle", 1, text("Brennholz · € je Ster", substring = true))
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class StevenOptionenTestPhone : StevenOptionenTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class StevenRechnungTestPhone : StevenRechnungTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class StevenVorschauTestPhone : StevenVorschauTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class StevenKundeTestPhone : StevenKundeTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class StevenAngebotTestPhone : StevenAngebotTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class StevenLieferzonenTestPhone : StevenLieferzonenTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class StevenBeispieldatenTestPhone : StevenBeispieldatenTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class StevenPreistabelleTestPhone : StevenPreistabelleTest() { override val phonePrefix = true }

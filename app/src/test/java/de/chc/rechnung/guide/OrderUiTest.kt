@@ -16,7 +16,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class OrderUiTest : GuideHarness() {
+open class OrderUiTest : GuideHarness() {
 
     @Test
     fun createConfirmAndOpenTheLinkedInvoice() {
@@ -66,3 +66,7 @@ class OrderUiTest : GuideHarness() {
         shot("ORDER_04_rechnung")
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class OrderUiTestPhone : OrderUiTest() { override val phonePrefix = true }

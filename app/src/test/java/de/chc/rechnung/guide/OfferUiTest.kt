@@ -14,7 +14,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class OfferUiTest : GuideHarness() {
+open class OfferUiTest : GuideHarness() {
 
     @Test
     fun writeFinalizeAndConvertAnOffer() {
@@ -55,3 +55,7 @@ class OfferUiTest : GuideHarness() {
         waitForText("Änderungen speichern (noch keine Nummer)")
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class OfferUiTestPhone : OfferUiTest() { override val phonePrefix = true }

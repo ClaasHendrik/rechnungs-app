@@ -73,7 +73,7 @@ class GuideT02Test : GuideHarness() {
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class GuideT03Test : GuideHarness() {
+open class GuideT03Test : GuideHarness() {
 
     @Test
     fun t03() {
@@ -91,8 +91,8 @@ class GuideT03Test : GuideHarness() {
         type(field("Name"), "TEST Maria Beispiel")
         shot("T03_04_name", 4, field("Name"))
         type(field("Straße"), "Hauptstraße")
-        type(field("Hausnr."), "1")
-        shot("T03_05_strasse", 5, field("Straße"), field("Hausnr."))
+        type(field("Nr."), "1")
+        shot("T03_05_strasse", 5, field("Straße"), field("Nr."), field("Zusatz"))
         type(field("PLZ"), "67471")
         type(field("Ort"), "Elmstein")
         shot("T03_06_plz_ort", 6, field("PLZ"), field("Ort"))
@@ -108,3 +108,7 @@ class GuideT03Test : GuideHarness() {
         shot("T03_09_ergebnis", null, compose.onAllNodes(hasText("TEST Maria Beispiel") and hasClickAction())[0])
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class GuideT03TestPhone : GuideT03Test() { override val phonePrefix = true }

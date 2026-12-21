@@ -188,18 +188,25 @@ abstract class GuideHarness {
      * 743 (menu B): opens a screen by its old main-menu name through the new five areas, so tests read the same as
      * before: Start · Verkauf · Kunden · Geld · Betrieb. "Optionen" = Betrieb → Firmendaten & Steuer (Einstellungen).
      */
+    protected val SALES = "Rechnungen"
     protected fun goTo(dest: String) {
         // 745 (option C): a tab tap opens the area page itself; the second tap is harmless (active tab → its start page).
         fun area(a: String) { waitFor(hasText(a) and androidx.compose.ui.test.isSelectable()); tap(rail(a)); tap(rail(a)) }
-        fun entry(area: String, e: String) { area(area); waitForText(e); scrollTo(text(e)); tap(text(e)) }
+        // 768: the sales tab is labelled „Rechnungen“ like its entry – an entry is never the (selectable) tab itself.
+        fun entry(area: String, e: String) {
+            area(area); waitForText(e)
+            val node = compose.onAllNodes(hasText(e) and androidx.compose.ui.test.isSelectable().not()).onFirstVisible()
+            scrollTo(node); tap(node)
+        }
         when (dest) {
             "Home", "Start" -> area("Start")
             "Kunden" -> area("Kunden")
-            "Verkauf", "Geld" -> area(dest)
+            "Verkauf", "Rechnungen-Bereich" -> area(SALES) // 768: tab „Verkauf“ renamed „Rechnungen“
+            "Geld" -> area(dest)
             "Mehr", "Betrieb" -> area("Mehr") // 762: bottom tab „Betrieb“ renamed „Mehr“
-            "Rechnungen", "Angebote", "Wiederkehrende Rechnungen" -> entry("Verkauf", dest)
-            "Aufträge" -> entry("Verkauf", "Aufträge & Lieferungen")
-            "Zeiten & Projekte" -> entry("Verkauf", dest)
+            "Rechnungen", "Angebote", "Wiederkehrende Rechnungen" -> entry(SALES, dest)
+            "Aufträge" -> entry(SALES, "Aufträge & Lieferungen")
+            "Zeiten & Projekte" -> entry(SALES, dest)
             "Artikel & Leistungen" -> entry("Mehr", dest)
             "Vordrucke" -> entry("Mehr", "Vordrucke & Texte")
             "Optionen", "Einstellungen" -> entry("Mehr", "Firmendaten & Steuer")
@@ -274,7 +281,11 @@ abstract class GuideHarness {
      * Captures the whole screen (incl. dialogs and menus) as `<name>.png`.
      * [targets] get a red ring; the first one also gets the circle with [number].
      */
-    protected fun shot(name: String, number: Int? = null, vararg targets: SemanticsNodeInteraction) {
+    /** 768: set by the phone twins of the older tablet-only walks – their pictures get the phone__ prefix. */
+    protected open val phonePrefix: Boolean = false
+
+    protected fun shot(name0: String, number: Int? = null, vararg targets: SemanticsNodeInteraction) {
+        val name = if (phonePrefix && !name0.startsWith("phone__")) "phone__$name0" else name0
         compose.waitForIdle()
         Thread.sleep(50)
         compose.waitForIdle()

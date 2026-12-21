@@ -74,7 +74,7 @@ abstract class Guide745Base : GuideHarness() {
         goTo("Rechnungen")
         waitFor(hasContentDescription("Neue Rechnung"))
         tap(rail("Kunden")); waitFor(hasContentDescription("Neuer Kunde"))
-        tap(rail("Verkauf"))
+        tap(rail("Rechnungen"))
         waitForText("Zurück zu: Rechnungen")
         assertTrue(compose.onAllNodes(hasContentDescription("Neue Rechnung")).fetchSemanticsNodes().isEmpty())
         shot(n("N745_06_zurueck_zu"), 6, text("Zurück zu: Rechnungen"))
@@ -83,9 +83,9 @@ abstract class Guide745Base : GuideHarness() {
         assertTrue(compose.onAllNodes(hasText("Zurück zu: Rechnungen")).fetchSemanticsNodes().isEmpty())
         // Choosing something else in the area drops the offer.
         tap(rail("Kunden")); waitFor(hasContentDescription("Neuer Kunde"))
-        tap(rail("Verkauf")); waitForText("Zurück zu: Rechnungen")
+        tap(rail("Rechnungen")); waitForText("Zurück zu: Rechnungen")
         tap(text("Angebote")); waitFor(hasContentDescription("Neues Angebot"))
-        tap(rail("Verkauf")); tap(rail("Verkauf")); waitForText("Angebote")
+        tap(rail("Rechnungen")); tap(rail("Rechnungen")); waitForText("Angebote")
         assertTrue(compose.onAllNodes(hasText("Zurück zu: Rechnungen")).fetchSemanticsNodes().isEmpty())
     }
 

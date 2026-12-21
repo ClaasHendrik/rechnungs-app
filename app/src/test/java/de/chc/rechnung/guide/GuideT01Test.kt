@@ -11,12 +11,14 @@ import org.robolectric.annotation.GraphicsMode
 
 /** Qualifier of the friend's tablet (PEAQ PET 11080, 2000 × 1200 px, landscape). */
 const val TABLET = "w1333dp-h800dp-land-hdpi"
+/** 768: phone size used for the phone twins (same as the newer phone walks). */
+const val PHONE_GUIDE = "w360dp-h740dp-xhdpi"
 
 /** T01 „Die App kennenlernen“. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class GuideT01Test : GuideHarness() {
+open class GuideT01Test : GuideHarness() {
 
     @Test
     fun t01() {
@@ -28,7 +30,7 @@ class GuideT01Test : GuideHarness() {
         shot("T01_01_app_offen")
 
         // 2: the rail on the left with five entries.
-        shot("T01_02_leiste", 2, rail("Start"), rail("Verkauf"), rail("Kunden"), rail("Geld"), rail("Mehr"))
+        shot("T01_02_leiste", 2, rail("Start"), rail("Rechnungen"), rail("Kunden"), rail("Geld"), rail("Mehr"))
 
         // 3: Kunden.
         tap(rail("Kunden"))
@@ -70,3 +72,7 @@ class GuideErststartTest : GuideHarness() {
         shot("Erststart_02_Weiter", null, text("Weiter"))
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class GuideT01TestPhone : GuideT01Test() { override val phonePrefix = true }

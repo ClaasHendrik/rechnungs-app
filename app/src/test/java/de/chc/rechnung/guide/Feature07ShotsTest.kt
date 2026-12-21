@@ -22,7 +22,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class Feature07PriceMatrixShotTest : GuideHarness() {
+open class Feature07PriceMatrixShotTest : GuideHarness() {
     @Test
     fun priceMatrix() {
         seedBase()
@@ -38,7 +38,7 @@ class Feature07PriceMatrixShotTest : GuideHarness() {
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class Feature07UnitPickerShotTest : GuideHarness() {
+open class Feature07UnitPickerShotTest : GuideHarness() {
     @Test
     fun unitPicker() {
         seedBase()
@@ -57,7 +57,7 @@ class Feature07UnitPickerShotTest : GuideHarness() {
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TABLET)
-class Feature07SaveLineAsProductShotTest : GuideHarness() {
+open class Feature07SaveLineAsProductShotTest : GuideHarness() {
     @Test
     fun saveLineAsProduct() {
         seedBase()
@@ -84,3 +84,11 @@ class Feature07SaveLineAsProductShotTest : GuideHarness() {
         check(draftId > 0)
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class Feature07PriceMatrixShotTestPhone : Feature07PriceMatrixShotTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class Feature07UnitPickerShotTestPhone : Feature07UnitPickerShotTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class Feature07SaveLineAsProductShotTestPhone : Feature07SaveLineAsProductShotTest() { override val phonePrefix = true }

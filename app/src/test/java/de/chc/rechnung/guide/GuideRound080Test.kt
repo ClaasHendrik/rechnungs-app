@@ -20,7 +20,7 @@ import java.time.LocalDate
 private const val TAB80 = "w1333dp-h800dp-land-hdpi"
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB80)
-class R080MahnungTest : GuideHarness() {
+open class R080MahnungTest : GuideHarness() {
     @Test fun mahnung() {
         seedBase()
         runBlocking {
@@ -44,7 +44,7 @@ class R080MahnungTest : GuideHarness() {
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB80)
-class R080LieferscheinTest : GuideHarness() {
+open class R080LieferscheinTest : GuideHarness() {
     @Test fun lieferschein() {
         seedBase()
         runBlocking {
@@ -64,7 +64,7 @@ class R080LieferscheinTest : GuideHarness() {
 }
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = TAB80)
-class R081ArtikelTest : GuideHarness() {
+open class R081ArtikelTest : GuideHarness() {
     @Test fun artikel() {
         seedBase()
         runBlocking { de.chc.rechnung.domain.Lieferzonen.migrate(app.database); GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA) }
@@ -92,3 +92,11 @@ class R081ArtikelTest : GuideHarness() {
         shot("R81_03_tipp_freie_zeile", 1, text("Als Artikel speichern"))
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R080MahnungTestPhone : R080MahnungTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R080LieferscheinTestPhone : R080LieferscheinTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R081ArtikelTestPhone : R081ArtikelTest() { override val phonePrefix = true }

@@ -10,7 +10,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /** Screenshots for the 0.9.1 test case (received e-invoices, tablet). */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
-class R091EmpfangTest : GuideHarness() {
+open class R091EmpfangTest : GuideHarness() {
     @Test fun empfang() {
         seedBase()
         runBlocking {
@@ -33,7 +33,7 @@ class R091EmpfangTest : GuideHarness() {
 
 /** 0.9.2: the export log is three levels deep: Optionen → App → Datensicherung → bottom link. */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
-class R092ProtokollTest : GuideHarness() {
+open class R092ProtokollTest : GuideHarness() {
     @Test fun protokoll() {
         seedBase()
         runBlocking {
@@ -51,3 +51,9 @@ class R092ProtokollTest : GuideHarness() {
         shot("R92_02_protokoll", 1, text("Protokoll vollständig und unverändert (3 Einträge)"))
     }
 }
+
+// 768 (Claas): phone twins – the same walk at phone size, pictures saved as phone__<name> for the test site.
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R091EmpfangTestPhone : R091EmpfangTest() { override val phonePrefix = true }
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class R092ProtokollTestPhone : R092ProtokollTest() { override val phonePrefix = true }
