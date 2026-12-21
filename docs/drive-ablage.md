@@ -18,3 +18,12 @@ Folder ids (for sessions with the Drive connector):
 
 Classification and names are provisional (Claas: open for now). Same file names as handed over (`CHC-KON-…`);
 never real customer data, keys, tester links or `codes.php` on Drive.
+
+## Uploaded 21.12.2026 (minimum set: strategy, app, investor docs of 20./21.12.)
+Text documents became Google Docs; the timeline data became a Google Sheet. Decks and summaries went up as text only
+(„(Text)“ in the title). The original PDF/PPTX files (≈ 0.3–1.1 MB) stay in the repo. Uploading them through the
+connector costs too many tokens, so Claas drags them in himself if needed.
+- 01 App-Builds: Versionshinweise-261220-v1
+- 03 Investoren: Gespraechsnotiz-Jens v1, Summary-EN v1, Faktenbasis v1 (intern), Zusammenfassung-Jens-quer v7 (Text),
+  Gespraech-Jens v13 (Text), Zeitplan-Daten v5 (Sheet)
+- 04 Strategie: Launch-Kontor-v1-261220-v1
