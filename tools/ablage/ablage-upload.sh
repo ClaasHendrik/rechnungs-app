@@ -4,7 +4,7 @@
 # The real key is added by the session's network proxy (network secret for the host);
 # the value below is only a placeholder in the expected format.
 set -euo pipefail
-FOLDER="$1"; FILE="$2"; BASE="${3:-${ABLAGE_URL:-https://www.chc-advisory.com/ablage}}"
+FOLDER="$1"; FILE="$2"; BASE="${3:-${ABLAGE_URL:-https://www.chc-advisory.com/storage}}"
 KEY="${ABLAGE_KEY:-placeholder_replaced_by_proxy_000000}"
 CHUNK=$((8*1024*1024))
 NAME="$(basename "$FILE")"
