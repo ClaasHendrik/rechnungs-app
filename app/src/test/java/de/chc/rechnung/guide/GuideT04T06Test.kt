@@ -163,7 +163,8 @@ open class GuideT06Test : GuideHarness() {
         Thread.sleep(300); compose.waitForIdle()
 
         // 6: list row shows the open rest.
-        shot("T06_05_offen", 6, row("TEST Maria Beispiel"))
+        // 768: on the phone the preview fills the screen (no list beside it) – the rest is marked there instead.
+        if (phonePrefix) shot("T06_05_offen", 6, text("Offen", substring = true)) else shot("T06_05_offen", 6, row("TEST Maria Beispiel"))
 
         // 7 (768): second payment: „Betrag“ starts empty; the chip „Offen: 110,00 € – übernehmen“ fills in the rest.
         tap(text("+ Zahlung erfassen"))
@@ -174,7 +175,7 @@ open class GuideT06Test : GuideHarness() {
         tap(text("Speichern"))
         waitForText("Vollständig bezahlt")
         Thread.sleep(300); compose.waitForIdle()
-        shot("T06_07_bezahlt", 7, row("TEST Maria Beispiel"))
+        if (phonePrefix) shot("T06_07_bezahlt", 7, text("Vollständig bezahlt")) else shot("T06_07_bezahlt", 7, row("TEST Maria Beispiel"))
 
         // 8: practice: one more payment of 10 € → warning, then cancel.
         tap(text("+ Zahlung erfassen"))
