@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.HouseNumberFields
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.InfoNote
 import de.chc.rechnung.ui.components.retain
@@ -534,6 +535,7 @@ internal fun CustomerFormFields(
     OutlinedTextField(
         value = form.name, onValueChange = { onChange(form.copy(name = it)) },
         label = { Text(if (compact) "Name *" else "Name") }, maxLines = 3,
+        keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words),
         isError = hint("name") != null, supportingText = hint("name")?.let { m -> { Text(m) } },
         modifier = Modifier.fillMaxWidth().focusRequester(checkState.requester("name"))
     )
@@ -558,12 +560,13 @@ internal fun CustomerFormFields(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = form.street, onValueChange = { onChange(form.copy(street = it)) }, label = { Text("Straße") },
-                isError = hint("street") != null, supportingText = hint("street")?.let { m -> { Text(m) } }, modifier = Modifier.weight(2f).focusRequester(checkState.requester("street"))
+                keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words),
+                isError = hint("street") != null, supportingText = hint("street")?.let { m -> { Text(m) } }, modifier = Modifier.weight(1.8f).focusRequester(checkState.requester("street"))
             )
-            OutlinedTextField(
-                value = form.houseNumber, onValueChange = { onChange(form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber)) },
-                label = { Text("Hausnr.") }, enabled = !form.noHouseNumber,
-                isError = hint("houseNumber") != null, modifier = Modifier.weight(1f).focusRequester(checkState.requester("houseNumber"))
+            HouseNumberFields(
+                value = form.houseNumber, onChange = { onChange(form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber)) },
+                enabled = !form.noHouseNumber, isError = hint("houseNumber") != null,
+                numberModifier = Modifier.focusRequester(checkState.requester("houseNumber"))
             )
         }
         // 0.9.5 (Claas): the house number is required – unless there really is none (farm, "Am Sportplatz").
@@ -588,6 +591,7 @@ internal fun CustomerFormFields(
             )
             OutlinedTextField(
                 value = form.city, onValueChange = { onChange(form.copy(city = it)) }, label = { Text("Ort") },
+                keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words),
                 selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus(form.country, form.postalCode, form.city),
                 isError = hint("city") != null, supportingText = hint("city")?.let { m -> { Text(m) } }, modifier = Modifier.weight(2f).focusRequester(checkState.requester("city"))
             )

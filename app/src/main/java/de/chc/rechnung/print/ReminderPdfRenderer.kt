@@ -81,7 +81,7 @@ object ReminderPdfRenderer {
         // Letterhead
         t(b.businessName, 25f, 22f, p(14f, true))
         listOfNotNull(b.ownerName.ifBlank { null }, b.streetLine.ifBlank { null }, "${b.postalCode} ${b.city}".trim().ifBlank { null }).forEachIndexed { i, s -> t(s, 25f, 28f + i * 4.6f, p(9.5f)) }
-        listOfNotNull(b.phone.ifBlank { null }?.let { "${b.phoneLabel} $it" }, b.email.ifBlank { null }).forEachIndexed { i, s -> tr(s, 185f, 28f + i * 4.6f, p(9.5f)) }
+        listOfNotNull(b.phone.ifBlank { null }?.let { "${b.phoneLabel.ifBlank { "Tel." }} $it" }, b.email.ifBlank { null }).forEachIndexed { i, s -> tr(s, 185f, 28f + i * 4.6f, p(9.5f)) }
         // Recipient (window position)
         t("${b.businessName} · ${b.streetLine} · ${b.postalCode} ${b.city}", 25f, 50f, p(7f, grey = true))
         listOfNotNull(c.name, de.chc.rechnung.domain.Address.streetLine(c.street, c.houseNumber).ifBlank { null }, "${c.postalCode} ${c.city}".trim().ifBlank { null })

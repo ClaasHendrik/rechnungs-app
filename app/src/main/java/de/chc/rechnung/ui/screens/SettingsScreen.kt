@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.HouseNumberFields
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.InfoNote
 import de.chc.rechnung.ui.components.retain
@@ -88,12 +89,19 @@ fun SettingsScreen(
         fun c(id: String, field: String, msg: String?, w: de.chc.rechnung.ui.checks.Weight, ok: Boolean = msg == null) =
             de.chc.rechnung.ui.checks.FieldCheck(id, field, msg ?: "", w, ok)
         val daysOk = form.defaultPaymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS || termsDaysText.trim().toIntOrNull()?.takeIf { it in 0..365 } != null
+        // 768 (Claas): "vollständig" here means the same as „ready to finalize an invoice“ – the § 14 items of
+        // InvoiceMandatory are checked here too, so the two never disagree. Saving stays possible (completeness only).
         return listOf(
+            c("businessName", "Firmen-/Freiberuflername", "Pflicht auf jeder Rechnung", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, form.businessName.isNotBlank()),
+            c("street", "Straße", "Pflicht auf jeder Rechnung", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, form.street.isNotBlank()),
+            c("city", "Ort", "Pflicht auf jeder Rechnung", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, form.city.isNotBlank()),
+            c("taxNumber0", "Steuernummer oder USt-IdNr.", "eins von beiden ist Pflicht auf jeder Rechnung", de.chc.rechnung.ui.checks.Weight.COMPLETENESS,
+                form.taxNumber.isNotBlank() || form.vatId.isNotBlank()),
             c("postalCode", "PLZ", V.postalCode(form.postalCode, form.country), de.chc.rechnung.ui.checks.Weight.MUST),
             de.chc.rechnung.ui.components.PostalCheck.fieldCheck(form.country, form.postalCode, form.city, form.postalConfirmed),
             // 0.9.5 (Claas): house number required once a street is entered – unless there is none.
             c("houseNumber", "Hausnummer", "bitte eintragen – oder „Keine Hausnummer“ ankreuzen", de.chc.rechnung.ui.checks.Weight.COMPLETENESS,
-                form.street.isBlank() || form.houseNumber.isNotBlank() || form.noHouseNumber),
+                form.houseNumber.isNotBlank() || form.noHouseNumber),
             c("taxNumber", "Steuernummer", V.taxNumber(form.taxNumber), de.chc.rechnung.ui.checks.Weight.FORMAT),
             c("iban", "IBAN", V.iban(form.iban), de.chc.rechnung.ui.checks.Weight.FORMAT),
             c("bic", "BIC", V.bic(form.bic), de.chc.rechnung.ui.checks.Weight.FORMAT),
@@ -206,14 +214,18 @@ fun SettingsScreen(
             de.chc.rechnung.ui.checks.ChecklistCard(checkState, checks, "die Firmendaten", onOverride = { saveSettings(force = true) })
             Text("Firmendaten (erscheinen auf jeder Rechnung)", fontWeight = FontWeight.Bold)
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_COMPANY_DATA)
-            OutlinedTextField(value = form.businessName, onValueChange = { form = form.copy(businessName = it) }, label = { Text("Firmen-/Freiberuflername") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = form.ownerName, onValueChange = { form = form.copy(ownerName = it) }, label = { Text("Ansprechpartner (optional)") }, modifier = Modifier.fillMaxWidth())
+            val words = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words)
+            Text("Mit * markierte Felder braucht jede Rechnung.", style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(value = form.businessName, onValueChange = { form = form.copy(businessName = it) }, label = { Text("Firmen-/Freiberuflername *") },
+                keyboardOptions = words, isError = hint("businessName") != null, modifier = Modifier.fillMaxWidth().focusRequester(checkState.requester("businessName")))
+            OutlinedTextField(value = form.ownerName, onValueChange = { form = form.copy(ownerName = it) }, label = { Text("Ansprechpartner (optional)") }, keyboardOptions = words, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = form.street, onValueChange = { form = form.copy(street = it) }, label = { Text("Straße") }, modifier = Modifier.weight(2f))
-                OutlinedTextField(
-                    value = form.houseNumber, onValueChange = { form = form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber) },
-                    label = { Text("Hausnr.") }, enabled = !form.noHouseNumber, isError = hint("houseNumber") != null,
-                    modifier = Modifier.weight(1f).focusRequester(checkState.requester("houseNumber"))
+                OutlinedTextField(value = form.street, onValueChange = { form = form.copy(street = it) }, label = { Text("Straße *") }, keyboardOptions = words,
+                    isError = hint("street") != null, modifier = Modifier.weight(1.8f).focusRequester(checkState.requester("street")))
+                HouseNumberFields(
+                    value = form.houseNumber, onChange = { form = form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber) },
+                    enabled = !form.noHouseNumber, isError = hint("houseNumber") != null,
+                    numberModifier = Modifier.focusRequester(checkState.requester("houseNumber"))
                 )
             }
             Row(Modifier.clickable { form = form.copy(noHouseNumber = !form.noHouseNumber, houseNumber = if (!form.noHouseNumber) "" else form.houseNumber) }, verticalAlignment = Alignment.CenterVertically) {
@@ -225,8 +237,9 @@ fun SettingsScreen(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ", hint("postalCode"), Modifier.weight(1f).focusRequester(checkState.requester("postalCode")), number = true)
-                OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort") }, modifier = Modifier.weight(2f),
+                ValidatedField(form.postalCode, { form = form.copy(postalCode = it) }, "PLZ *", hint("postalCode"), Modifier.weight(1f).focusRequester(checkState.requester("postalCode")), number = true)
+                OutlinedTextField(value = form.city, onValueChange = { form = form.copy(city = it) }, label = { Text("Ort *") }, keyboardOptions = words,
+                    isError = hint("city") != null, modifier = Modifier.weight(2f).focusRequester(checkState.requester("city")),
                     selectAllOnFocus = de.chc.rechnung.ui.components.PostalCheck.selectCityOnFocus(form.country, form.postalCode, form.city))
             }
             de.chc.rechnung.ui.components.PostalCityHint(
@@ -239,12 +252,25 @@ fun SettingsScreen(
             )
             OutlinedTextField(
                 value = form.email, onValueChange = { form = form.copy(email = it) }, label = { Text("E-Mail") },
-                supportingText = V.emailWarning(form.email)?.let { { Text(it) } }, modifier = Modifier.fillMaxWidth()
+                supportingText = V.emailWarning(form.email)?.let { { Text(it) } },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
+                modifier = Modifier.fillMaxWidth()
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = form.phoneLabel, onValueChange = { form = form.copy(phoneLabel = it) }, label = { Text("Bezeichnung") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = form.phone, onValueChange = { form = form.copy(phone = it) }, label = { Text("Telefon") }, modifier = Modifier.weight(1f))
-            }
+            // 768 (Claas): the same phone field as for customers (starts empty, phone keypad, shows the stored form);
+            // the word printed before the number is a separate, optional field (empty = „Tel.“).
+            val storedPhone = V.internationalPhone(form.phone, form.country)
+            OutlinedTextField(
+                value = form.phone, onValueChange = { form = form.copy(phone = it) }, label = { Text("Telefon") },
+                supportingText = (V.phoneWarning(form.phone) ?: if (storedPhone != form.phone.trim() && storedPhone.isNotEmpty()) "Wird gespeichert als $storedPhone" else null)?.let { { Text(it) } },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = if (form.phoneLabel == "Tel.") "" else form.phoneLabel, onValueChange = { form = form.copy(phoneLabel = it) },
+                label = { Text("Wort vor der Nummer auf der Rechnung (optional)") }, placeholder = { Text("Tel.") },
+                supportingText = { Text("Zum Beispiel „Mobil“ oder „Büro“. Leer lassen = „Tel.“") },
+                modifier = Modifier.fillMaxWidth()
+            )
             OutlinedTextField(
                 value = form.headerExtraLine, onValueChange = { form = form.copy(headerExtraLine = it) },
                 label = { Text("Zusatzzeile im Briefkopf (z. B. Öffnungszeiten)") }, modifier = Modifier.fillMaxWidth()
@@ -290,7 +316,7 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Texte auf der Rechnung (Formular-Layout)", fontWeight = FontWeight.Bold)
-            OutlinedTextField(value = form.introText, onValueChange = { form = form.copy(introText = it) }, label = { Text("Einleitung über der Tabelle") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = form.introText, onValueChange = { form = form.copy(introText = it) }, label = { Text("Einleitung über der Tabelle") }, minLines = 2, modifier = Modifier.fillMaxWidth())
             Text("Standard für jede Rechnung; in einer Rechnung können Sie einen eigenen Text eintragen. " + de.chc.rechnung.domain.TextPlaceholders.HELP, style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(value = form.closingText, onValueChange = { form = form.copy(closingText = it) }, label = { Text("Schlusstext") }, minLines = 2, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = form.confirmationText, onValueChange = { form = form.copy(confirmationText = it) }, label = { Text("Zeile unten rechts (leer = keine)") }, modifier = Modifier.fillMaxWidth())

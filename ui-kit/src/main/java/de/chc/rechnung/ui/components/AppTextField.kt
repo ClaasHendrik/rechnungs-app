@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
@@ -79,7 +80,12 @@ fun OutlinedTextField(
     val multiLine = minLines > 1
     val wrapped = !multiLine && maxLines > 1
     val single = !multiLine && !wrapped
-    val options = if (!multiLine && keyboardOptions.imeAction == ImeAction.Default) keyboardOptions.copy(imeAction = ImeAction.Next) else keyboardOptions
+    var options = if (!multiLine && keyboardOptions.imeAction == ImeAction.Default) keyboardOptions.copy(imeAction = ImeAction.Next) else keyboardOptions
+    // 768 (Claas): text starts with a capital letter unless a field says otherwise (names ask for Words);
+    // e-mail fields never get auto-correction (no extra space after a dot).
+    val textLike = options.keyboardType == KeyboardType.Text || options.keyboardType == KeyboardType.Unspecified
+    if (textLike && options.capitalization == KeyboardCapitalization.Unspecified) options = options.copy(capitalization = KeyboardCapitalization.Sentences)
+    if (options.keyboardType == KeyboardType.Email) options = options.copy(autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None)
 
     // Local TextFieldValue so the selection can be controlled (select-all on entry);
     // the text itself always follows [value].
