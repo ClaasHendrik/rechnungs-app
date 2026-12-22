@@ -3467,3 +3467,11 @@ Claas saw three versions as phone pictures (one row to swipe; all six wrapped = 
 said „carry on“ without choosing. M took the third: „Alle“, every filter with entries, and always the chosen one (so it
 never vanishes, e.g. „Offen (0)“ after the last payment). What doesn't fit wraps to the next line. Taste question, easy to
 change back (`InvoiceListView.offered`). Test: `Round769FilterChipsTest`.
+
+### 22.12.2026 – 769 content fixed: C's review fixes 1–10 merged; only Kontor and Belege are rebuilt
+Merged C-7 (branch claude/busy-darwin-pqa8nf, ae435b4) after M's review: „Rückgängig“ for a removed line (invoice, offer,
+order), for „Unterwegs“/„Geliefert“ and for an ignored bank payment; loud question before „Artikel löschen“; first-entry
+button in empty lists; „Kunden“, „Entwurf – Vorschau“, singular/plural written out; Zusatzbereiche on phones; plus the
+filter chips. An undo never changes a document that has been fixed meanwhile. Kontor 0.9.53 (769), Belege 0.1.8 (13, bank
+review is shared code). Scanner, Zeiten, Einkauf and Termine keep their 768 builds: nothing they use has changed.
+Test site v37: TF 174–177. All eight `round769` test classes green together; full suite follows with B.

@@ -7,6 +7,17 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.53 (22.12.2026, Build 769) — mehr „Rückgängig“, klarere Texte
+
+- **Rückgängig:** Eine entfernte Position holen Sie in Rechnung, Angebot und Auftrag mit einem Tipp zurück. Auch
+  „Unterwegs“ und „Geliefert“ beim Auftrag sowie eine ignorierte Zahlung aus dem Kontoauszug lassen sich direkt danach
+  zurücknehmen. Die Bestätigung eines Auftrags bleibt endgültig.
+- **Artikel löschen:** Kontor fragt vorher nach. Vorhandene Rechnungen, Angebote und Aufträge behalten ihre Positionen.
+- **Rechnungsliste:** Sie sehen nur Filter, in denen es Rechnungen gibt; „Alle“ und der gewählte Filter bleiben immer da.
+- **Leere Listen:** Kunden, Angebote, Aufträge und Rechnungen haben einen Knopf für den ersten Eintrag.
+- **Texte:** „Kunden“ statt „Kundendatenbank“, „Entwurf – Vorschau“ für Rechnungen ohne Nummer, „1 Rechnung“ und
+  „3 Rechnungen“ statt „Rechnung(en)“.
+
 ## Neu in 0.9.52 (22.12.2026, Build 768) — Eingaben erleichtert, klarer beim Abschließen
 
 - **Hausnummer:** Das Feld „Nr.“ öffnet die Zahlentastatur. Buchstaben und Bereiche (z. B. „a“ oder „-5“) gehören in das
