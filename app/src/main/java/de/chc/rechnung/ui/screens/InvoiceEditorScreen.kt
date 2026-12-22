@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.removeWithUndo
 import androidx.compose.foundation.layout.offset
 import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.actionButton
@@ -320,7 +321,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         }
     }
 
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     Scaffold(
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {
@@ -531,7 +534,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     categories = categories,
                     optionsByCategory = optionsByCategory,
                     onChange = { lines[index] = it },
-                    onRemove = { lines.removeAt(index) }
+                    onRemove = { scope.launch { snackbar.removeWithUndo(lines, index) } }
                 )
             }
 

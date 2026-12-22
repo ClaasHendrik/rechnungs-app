@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.removeWithUndo
 import androidx.compose.foundation.layout.offset
 import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.actionButton
@@ -229,7 +230,9 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         }
     }
 
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     Scaffold(
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {
@@ -330,7 +333,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 if (fixed) FixedOrderLine(line)
                 else OrderLineItemEditor(
                     line = line, categories = categories, optionsByCategory = optionsByCategory,
-                    onChange = { lines[index] = it }, onRemove = { lines.removeAt(index) }
+                    onChange = { lines[index] = it }, onRemove = { scope.launch { snackbar.removeWithUndo(lines, index) } }
                 )
             }
             HorizontalDivider()
