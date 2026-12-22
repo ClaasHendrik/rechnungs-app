@@ -3420,3 +3420,7 @@ W had worked on v22 in Bruce_Alternative; v23–v27 were built later here (`webs
 v27. Wording set by M: module interface stated as fact (built, signature-protected); Scanner „einige Scans pro Monat
 kostenlos“ without a number (decided internally: 5 per month); „Kontor selbst arbeitet offline“ with the footnote
 instead of „bleibt immer offline“ (soft promise, 20.12.); launch stays „erstes Halbjahr 2027“.
+
+### 22.12.2026 – Website v28; the built folder is the source (M)
+v28 (W, commit 9d0f505) = v27 with the wording of the entry above; checked by W on phone and desktop width. `src/` is
+outdated since v23, so the newest built folder (`website/coors-software-v28/`) is the source from now on. Not uploaded.

@@ -1,5 +1,8 @@
 # coors-software.com — Kontor product website
 
+> **22.12.2026 (M): this `src/` is outdated (last change 17.12.) – do not build from it.** Since v23 the source is the
+> newest built folder, now `website/coors-software-v28/`: copy it to the next version number and edit the pages there.
+
 Static site, no server code, no cookies, no tracking, no external requests (fonts and images
 are served from the site itself). Brand: Coors · CHC Brand System Nordlicht II (v3.0).
 
