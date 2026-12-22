@@ -76,7 +76,10 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
     /** One OCR/image job at a time (Tesseract is not thread-safe). */
     private val worker = Dispatchers.IO.limitedParallelism(1)
 
-    var screen by mutableStateOf<Screen>(Screen.Start)
+    private val screenState = mutableStateOf<Screen>(Screen.Start)
+    var screen: Screen
+        get() = screenState.value
+        set(value) { if (value != Screen.Pages) expireDeletion(); screenState.value = value }
     var scans by mutableStateOf(listScans())
         private set
 
@@ -167,7 +170,33 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun move(from: Int, to: Int) { if (from in pages.indices && to in pages.indices) pages.add(to, pages.removeAt(from)) }
-    fun deletePage(i: Int) { if (i in pages.indices) { pages.removeAt(i).delete(); if (pages.isEmpty()) screen = Screen.Start } }
+
+    /** A removed page while „Rückgängig“ is still offered: [file] is already renamed, [original] is its old name. */
+    class Removed(val index: Int, val file: File, val original: File)
+    var removed by mutableStateOf<Removed?>(null)
+        private set
+
+    /**
+     * Removes a page. The photo is only set aside under another name (so no list of pages ever sees it again, also
+     * not after a restart) and really deleted when the undo expires or the pages screen is left.
+     */
+    fun deletePage(i: Int) {
+        if (i !in pages.indices) return
+        expireDeletion()
+        val original = pages.removeAt(i)
+        val aside = File(original.parentFile, "removed_" + original.name)
+        if (original.renameTo(aside)) removed = Removed(i, aside, original) else original.delete()
+    }
+
+    fun undoDeletion() {
+        val r = removed ?: return
+        removed = null
+        if (r.file.renameTo(r.original)) pages.add(r.index.coerceAtMost(pages.size), r.original)
+    }
+
+    fun expireDeletion() { removed?.file?.delete(); removed = null }
+
+    override fun onCleared() { expireDeletion() }
 
     fun read() {
         val s = currentScan()

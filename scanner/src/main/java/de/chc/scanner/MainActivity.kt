@@ -91,6 +91,7 @@ fun ScannerApp(model: ScanModel) {
             onUp = { model.move(it, it - 1) }, onDown = { model.move(it, it + 1) },
             onRetake = { model.screen = Screen.Camera(it) }, onDelete = model::deletePage,
             onAdd = openCamera, onRead = model::read, onBack = model::back, note = model.note,
+            removed = model.removed, onUndo = model::undoDeletion, onUndoExpired = model::expireDeletion,
         )
         is Screen.Working -> WorkingScreen(s.done, s.total)
         is Screen.Result -> {

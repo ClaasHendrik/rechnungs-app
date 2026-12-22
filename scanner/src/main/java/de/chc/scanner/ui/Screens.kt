@@ -1,5 +1,9 @@
 package de.chc.scanner.ui
 
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -184,8 +188,19 @@ fun PagesScreen(
     onUp: (Int) -> Unit, onDown: (Int) -> Unit, onRetake: (Int) -> Unit, onDelete: (Int) -> Unit,
     onAdd: () -> Unit, onRead: () -> Unit, onBack: () -> Unit,
     note: String? = null,
+    removed: Any? = null, onUndo: () -> Unit = {}, onUndoExpired: () -> Unit = {},
 ) {
-    Scaffold(topBar = { ScannerBar(if (pages.size == 1) "1 Seite" else "${pages.size} Seiten", onBack) }) { pad ->
+    // ui-rules 7: removing a page can be taken back, so a „Rückgängig“ message instead of a question.
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(removed) {
+        if (removed == null) return@LaunchedEffect
+        val result = snackbar.showSnackbar("Seite entfernt", "Rückgängig", duration = SnackbarDuration.Long)
+        if (result == SnackbarResult.ActionPerformed) onUndo() else onUndoExpired()
+    }
+    Scaffold(
+        topBar = { ScannerBar(if (pages.size == 1) "1 Seite" else "${pages.size} Seiten", onBack) },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (note != null) item { NoteText(note) }
