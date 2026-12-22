@@ -39,6 +39,17 @@ class Round769StageUndoTest : GuideHarness() {
         fun order() = runBlocking { app.orderRepository.getOrderWithLineItems(id)!!.order }
         compose.setContent { RechnungTheme { OrderEditorScreen(orderId = id, onDone = {}, onOpenOrder = {}, onOpenInvoice = {}, onOpenProject = {}) } }
 
+        setDelivered()
+        assertNotNull(order().geliefertAt)
+        shot("C7_03_geliefert")
+
+        tap(text("Rückgängig"))
+        compose.waitUntil(UI_TIMEOUT_MS) { order().geliefertAt == null }
+        assertNotNull(order().bestaetigtAt)
+        assertNull(order().unterwegsAt)
+    }
+
+    private fun setDelivered() {
         waitForText("Geliefert")
         val label = text("Geliefert")
         label.performScrollTo()
@@ -48,12 +59,5 @@ class Round769StageUndoTest : GuideHarness() {
         val index = toggles.fetchSemanticsNodes().indexOfFirst { kotlin.math.abs(it.boundsInWindow.center.y - y) < 60f }
         tap(toggles[index])
         waitForText("Als geliefert markiert")
-        assertNotNull(order().geliefertAt)
-        shot("C7_03_geliefert")
-
-        tap(text("Rückgängig"))
-        compose.waitUntil(UI_TIMEOUT_MS) { order().geliefertAt == null }
-        assertNotNull(order().bestaetigtAt)
-        assertNull(order().unterwegsAt)
     }
 }

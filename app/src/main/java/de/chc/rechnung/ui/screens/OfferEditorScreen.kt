@@ -187,6 +187,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     }
 
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    // A message from before must not offer to change a document that has just been fixed.
+    LaunchedEffect(locked) { if (locked) snackbar.currentSnackbarData?.dismiss() }
     Scaffold(
         snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
@@ -261,7 +263,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 } else {
                     OrderLineItemEditor(
                         line = line, categories = categories, optionsByCategory = optionsByCategory,
-                        onChange = { lines[index] = it }, onRemove = { scope.launch { snackbar.removeWithUndo(lines, index) } }
+                        onChange = { lines[index] = it }, onRemove = { scope.launch { snackbar.removeWithUndo(lines, index, canUndo = { current?.isDraft != false }) } }
                     )
                 }
             }
@@ -379,6 +381,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("PDF speichern") }
                 }
             }
+            de.chc.rechnung.ui.components.UndoSpace(snackbar)
         }
     }
 

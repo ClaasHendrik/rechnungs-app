@@ -208,7 +208,7 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
                                 TextButton(onClick = {
                                     scope.launch {
                                         BankImport.ignore(app, line)
-                                        snackbar.showUndo("Zahlung ignoriert") { BankImport.restore(app, line) }
+                                        snackbar.showUndo("Zahlung ignoriert", onFailed = { bookError = "Rückgängig machen hat nicht geklappt." }) { BankImport.restore(app, line) }
                                     }
                                 }) { Text("Ignorieren") }
                             }

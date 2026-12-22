@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.counted
 import de.chc.rechnung.ui.components.removeWithUndo
 import androidx.compose.foundation.layout.offset
 import de.chc.rechnung.ui.components.DatePickerField
@@ -322,6 +323,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     }
 
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    // A message from before must not offer to change a document that has just been fixed.
+    LaunchedEffect(status != InvoiceStatus.DRAFT) { if (status != InvoiceStatus.DRAFT) snackbar.currentSnackbarData?.dismiss() }
     Scaffold(
         snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
@@ -534,7 +537,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     categories = categories,
                     optionsByCategory = optionsByCategory,
                     onChange = { lines[index] = it },
-                    onRemove = { scope.launch { snackbar.removeWithUndo(lines, index) } }
+                    onRemove = { scope.launch { snackbar.removeWithUndo(lines, index, canUndo = { status == InvoiceStatus.DRAFT }) } }
                 )
             }
 
@@ -591,6 +594,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     modifier = Modifier.fillMaxWidth()
                 ) { Icon(Icons.Filled.Delete, contentDescription = null); Spacer(Modifier.width(6.dp)); Text(if (savedId != 0L) "Rechnung löschen" else "Eingaben verwerfen") }
             }
+            de.chc.rechnung.ui.components.UndoSpace(snackbar)
         }
     }
 
@@ -779,7 +783,7 @@ internal fun CustomerPicker(
         placeholder = "Kunde auswählen",
         action = onCreateNew?.let { SelectAction("+ Neuer Kunde", it) },
         emptyText = "Noch keine Kunden angelegt",
-        supportingText = if (drafts > 0) "$drafts Kunde(n) unvollständig, noch nicht wählbar – erst unter „Kunden“ vervollständigen." else null,
+        supportingText = if (drafts > 0) "${counted(drafts, "Kunde", "Kunden")} unvollständig, noch nicht wählbar – erst unter „Kunden“ vervollständigen." else null,
         modifier = Modifier.fillMaxWidth()
     )
 }

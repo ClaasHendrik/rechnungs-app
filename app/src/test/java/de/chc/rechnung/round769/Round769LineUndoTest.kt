@@ -4,6 +4,10 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -58,6 +62,13 @@ class Round769LineUndoTest : GuideHarness() {
         assertEquals(before, saved())
 
         remove(0)
+        // The end of the page has room, so „Speichern“ is free above the message.
+        // Scrolled to the very end, as a user would.
+        repeat(4) { compose.onRoot().performTouchInput { swipeUp() }; compose.waitForIdle() }
+        val saveBottom = compose.onAllNodes(hasText("Speichern") and hasClickAction())[0].fetchSemanticsNode().boundsInRoot.bottom
+        val messageTop = text("Position entfernt").fetchSemanticsNode().boundsInRoot.top
+        shot("C7_02b_speichern_frei")
+        org.junit.Assert.assertTrue("Speichern $saveBottom, Meldung $messageTop", saveBottom < messageTop - 48)
         save { done }
         assertEquals(before.drop(1), saved())
     }

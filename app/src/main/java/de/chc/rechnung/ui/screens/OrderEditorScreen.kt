@@ -208,7 +208,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         scope.launch {
             // 724: a refusal (e.g. no default Vordruck) shows a message instead of closing the app.
             val before = Triple(bestaetigtAt, unterwegsAt, geliefertAt)
-            runCatching {
+            val id = runCatching {
                 val id = persist() ?: return@launch
                 val today = LocalDate.now()
                 set(today)
@@ -218,13 +218,19 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 )
                 invoiceId = updated.invoiceId
                 discardUnfinished()
-                if (undoMessage != null) snackbar.showUndo(undoMessage) {
-                    app.orderRepository.restoreDeliveryStages(id, before.second, before.third)
-                    unterwegsAt = before.second; geliefertAt = before.third
-                }
-            }.onFailure { e ->
+                id
+            }.getOrElse { e ->
+                if (e is kotlin.coroutines.cancellation.CancellationException) throw e
                 bestaetigtAt = before.first; unterwegsAt = before.second; geliefertAt = before.third
                 android.widget.Toast.makeText(context, "Status nicht gesetzt: " + (e.message ?: "unbekannter Fehler"), android.widget.Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            // Outside the block above: leaving the page while the message shows is no failed status.
+            if (undoMessage != null) snackbar.showUndo(undoMessage, onFailed = {
+                android.widget.Toast.makeText(context, "Rückgängig machen hat nicht geklappt", android.widget.Toast.LENGTH_LONG).show()
+            }) {
+                app.orderRepository.restoreDeliveryStages(id, before.second, before.third)
+                unterwegsAt = before.second; geliefertAt = before.third
             }
         }
     }
@@ -238,6 +244,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         }
     }
 
+    // A message from before must not offer to change a document that has just been fixed.
+    LaunchedEffect(fixed) { if (fixed) snackbar.currentSnackbarData?.dismiss() }
     Scaffold(
         snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
@@ -340,7 +348,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 if (fixed) FixedOrderLine(line)
                 else OrderLineItemEditor(
                     line = line, categories = categories, optionsByCategory = optionsByCategory,
-                    onChange = { lines[index] = it }, onRemove = { scope.launch { snackbar.removeWithUndo(lines, index) } }
+                    onChange = { lines[index] = it }, onRemove = { scope.launch { snackbar.removeWithUndo(lines, index, canUndo = { bestaetigtAt == null && deliveryNoteNumber == null && cancelledAt == null }) } }
                 )
             }
             HorizontalDivider()
@@ -404,6 +412,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     modifier = Modifier.fillMaxWidth()
                 ) { Icon(Icons.Filled.Delete, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Auftrag löschen") }
             }
+            de.chc.rechnung.ui.components.UndoSpace(snackbar)
         }
     }
 
