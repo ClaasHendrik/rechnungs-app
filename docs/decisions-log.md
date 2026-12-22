@@ -3443,3 +3443,9 @@ possible (own number series each, no sync), and the data footnote now says „ni
 automatic backup to the user's own cloud folder is a transfer, but not to us). Not uploaded; Claas decides.
 Store text: `docs/marketing/CHC-KON-PlayStore-Kontor-261222-v2.md`, draft. Clean screenshots without red markers are
 still needed. Working choice until Claas decides: short text B, because variant A says „ohne Cloud“.
+
+### 22.12.2026 – How we work together: today is the floor (Claas, M chat)
+The way M, B, C and W worked today (M assigns, the others deliver, M reviews before merging) is the worst case from now
+on; we improve from here as much as possible, but not „by any and all means“: dream big, stay grounded in the real
+world, always be ready and happy to change. In practice: after each round M names one thing that slowed us down and
+fixes it. First one: a new test must have passed once, run alone, before it is merged (the phone twins of 21.12. had not).
