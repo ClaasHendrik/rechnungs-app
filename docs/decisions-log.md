@@ -3373,3 +3373,10 @@ Explained, not changed: the „206 €“ in Claas's test is the Handwerk practi
 0,00 € by design (the user enters own prices); the case texts now say so.
 Test site: the older tablet-only screenshot walks got phone twins (`…Phone` classes, `phonePrefix`), so phone mode
 shows phone pictures.
+
+### 22.12.2026 – Sessions by model: M (Opus) leads, C (Sonnet), B (Haiku) (Claas, M chat)
+Claas: „you should take over the management and organization of tasks … ALL areas listed in your table are to be
+handled in the one session running the required and sensible model … you are the one deciding which is quicker and
+probably ‚better‘ who gets to do what.“ Fable is not used (not in the entry-level plan). M decides per task: risky or
+judgement-heavy work stays with M (Opus), clearly specified work goes to C (Sonnet), mechanical work to B (Haiku).
+Roles and start prompts: `docs/working-guidelines.md` § 7. M keeps all version numbers and the merge.
