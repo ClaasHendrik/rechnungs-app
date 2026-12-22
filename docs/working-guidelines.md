@@ -115,4 +115,6 @@ others (Claas 17.12.); M tells the other session when it overrules.
 - **Mail checks (Claas, 22.12.2026):** at least three per hour and session, as hourly scheduled tasks: M :03/:23/:43,
   C :08/:28/:48, B :13/:33/:53, paused 01:00–06:00 Berlin time; nothing new = one line only. M, B and C may message each other directly; tasks come
   from M.
+- **„cmp“ (Claas, 22.12.2026)** = „check mail please“: read the notifications until none remain and act on them. In chat
+  Claas may be called „Gru Jr.“; never in app texts or documents for others. The letters M, C, W, B are fixed.
 - Former roles (S, Z, P until 21.12.) ended; their mailboxes stay as history.

@@ -92,7 +92,8 @@ fun SettingsScreen(
             de.chc.rechnung.ui.checks.FieldCheck(id, field, msg ?: "", w, ok)
         val daysOk = form.defaultPaymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS || termsDaysText.trim().toIntOrNull()?.takeIf { it in 0..365 } != null
         // 768 (Claas): "vollständig" here means the same as „ready to finalize an invoice“ – the § 14 items of
-        // InvoiceMandatory are checked here too, so the two never disagree. Saving stays possible (completeness only).
+        // InvoiceMandatory are checked here too. Stricter in one point: the house number (or „Keine Hausnummer“) is asked
+        // for here, while finalizing does not require it. Saving stays possible (completeness only).
         return listOf(
             c("businessName", "Firmen-/Freiberuflername", "Pflicht auf jeder Rechnung", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, form.businessName.isNotBlank()),
             c("street", "Straße", "Pflicht auf jeder Rechnung", de.chc.rechnung.ui.checks.Weight.COMPLETENESS, form.street.isNotBlank()),
@@ -218,7 +219,7 @@ fun SettingsScreen(
             Text("Firmendaten (erscheinen auf jeder Rechnung)", fontWeight = FontWeight.Bold)
             InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_COMPANY_DATA)
             val words = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words)
-            Text("Mit * markierte Felder braucht jede Rechnung.", style = MaterialTheme.typography.bodySmall)
+            Text("Bitte füllen Sie alle mit * markierten Felder aus.", style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(value = form.businessName, onValueChange = { form = form.copy(businessName = it) }, label = { Text("Firmen-/Freiberuflername *") },
                 keyboardOptions = words, isError = hint("businessName") != null, modifier = Modifier.fillMaxWidth().focusRequester(checkState.requester("businessName")))
             OutlinedTextField(value = form.ownerName, onValueChange = { form = form.copy(ownerName = it) }, label = { Text("Ansprechpartner (optional)") }, keyboardOptions = words, modifier = Modifier.fillMaxWidth())
@@ -228,6 +229,7 @@ fun SettingsScreen(
                 HouseNumberFields(
                     value = form.houseNumber, onChange = { form = form.copy(houseNumber = it, noHouseNumber = if (it.isNotBlank()) false else form.noHouseNumber) },
                     enabled = !form.noHouseNumber, isError = hint("houseNumber") != null,
+                    numberLabel = if (form.noHouseNumber) "Nr." else "Nr. *",
                     numberModifier = Modifier.focusRequester(checkState.requester("houseNumber"))
                 )
             }

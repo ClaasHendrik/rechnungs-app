@@ -3409,3 +3409,14 @@ start prompt. Until then M stands in.
 The website has its own session (W, Sonnet) for page updates; C („Bruce Rework“, Sonnet) no longer does website pages.
 C, W and B push complex or important tasks (e.g. legal texts, claims) to M, so the fitting model does them. Table by
 area and session: `docs/working-guidelines.md` §7.
+
+### 22.12.2026 – House number in the company data; correction to the 768 entry (M)
+The 768 entry says the company-data check has the „same items as `InvoiceMandatory`“. That is not exact: „vollständig“
+also asks for a house number (or „Keine Hausnummer“), finalizing an invoice does not. The field now shows „Nr. *“, and
+the hint reads „Bitte füllen Sie alle mit * markierten Felder aus.“ No rule changed; saving is still never blocked.
+
+### 22.12.2026 – Website: v27 in this repo is the base, v22 in Bruce_Alternative is outdated (M)
+W had worked on v22 in Bruce_Alternative; v23–v27 were built later here (`website/coors-software/`). W makes v28 from
+v27. Wording set by M: module interface stated as fact (built, signature-protected); Scanner „einige Scans pro Monat
+kostenlos“ without a number (decided internally: 5 per month); „Kontor selbst arbeitet offline“ with the footnote
+instead of „bleibt immer offline“ (soft promise, 20.12.); launch stays „erstes Halbjahr 2027“.

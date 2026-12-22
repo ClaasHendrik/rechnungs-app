@@ -36,6 +36,8 @@ fun RowScope.HouseNumberFields(
     onChange: (String) -> Unit,
     enabled: Boolean = true,
     isError: Boolean = false,
+    /** "Nr. *" in the company data, where * marks what the completeness check asks for. */
+    numberLabel: String = "Nr.",
     numberModifier: Modifier = Modifier,
     weightNumber: Float = 0.75f,
     weightExtra: Float = 1f
@@ -43,7 +45,7 @@ fun RowScope.HouseNumberFields(
     val (number, extra) = HouseNumber.split(value)
     OutlinedTextField(
         value = number, onValueChange = { onChange(HouseNumber.join(it, extra)) },
-        label = { Text("Nr.") }, enabled = enabled, isError = isError,
+        label = { Text(numberLabel, maxLines = 1, softWrap = false) }, enabled = enabled, isError = isError,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         selectAllOnFocus = false,
         modifier = numberModifier.weight(weightNumber)

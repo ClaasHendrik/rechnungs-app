@@ -19,9 +19,9 @@ abstract class Guide768Base : GuideHarness() {
         seedBase()
         startApp()
         goTo("Einstellungen")
-        waitForText("Mit * markierte Felder braucht jede Rechnung.")
-        scrollTo(text("Mit * markierte Felder braucht jede Rechnung."))
-        shot(n("N768_01_firmendaten"), 1, text("Mit * markierte Felder braucht jede Rechnung."))
+        waitForText("Bitte füllen Sie alle mit * markierten Felder aus.")
+        scrollTo(text("Bitte füllen Sie alle mit * markierten Felder aus."))
+        shot(n("N768_01_firmendaten"), 1, text("Bitte füllen Sie alle mit * markierten Felder aus."))
     }
 
     @Test fun abschliessenGrau() {
