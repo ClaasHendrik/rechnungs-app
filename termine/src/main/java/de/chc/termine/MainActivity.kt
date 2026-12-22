@@ -129,7 +129,8 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
                     )
                 }
                 Box(Modifier.weight(1f)) {
-                    WeekScreen(reload, today, wide, view, onView = { view = it; app.view = it },
+                    // Without Kontor there is nothing to show or save: only the card above (like Belege and Zeiten).
+                    if (kontor != KontorState.MISSING) WeekScreen(reload, today, wide, view, onView = { view = it; app.view = it },
                         onOpen = { id, day -> open("termin:$id:${day.toEpochDay()}") },
                         onNew = { day -> open("edit:0:${day.toEpochDay()}") })
                 }

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
@@ -121,6 +122,9 @@ abstract class TermineShotsBase(private val device: String) {
         app.kontor = { KontorState.MISSING }
         fake.answering = false // no Kontor, no data
         start()
+        rule.onNodeWithText("Kontor installieren").assertExists()
+        listOf("Neuer Termin", "Woche", "Mitarbeiter").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+        rule.onNodeWithText("hat gerade nicht geantwortet", substring = true).assertDoesNotExist()
         shot("TE_09_ohne_kontor")
     }
 }

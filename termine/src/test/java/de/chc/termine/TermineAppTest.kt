@@ -247,7 +247,8 @@ class TermineAppTest {
         app.kontor = { KontorState.MISSING }
         start()
         rule.onNodeWithText("Termine arbeitet zusammen mit Kontor").assertExists()
-        rule.onNodeWithText("Kontor hat gerade nicht geantwortet. Ihre Termine erscheinen hier, sobald Kontor erreichbar ist.").assertExists()
+        rule.onNodeWithText("Kontor hat gerade nicht geantwortet", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Neuer Termin").assertDoesNotExist()
     }
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.performTextClearanceAndType(s: String) {
