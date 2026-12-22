@@ -3436,3 +3436,10 @@ Claas: „If you can, work towards a sensible 769 build already!“ C and W may 
 1. main-thread switch before navigation in :app (C-5); 2. clear, small findings from C's review of Kontor (C-6), no
 taste questions; 3. Claas's findings from TF 7 onwards, if they arrive in time. Not included without Claas's decision:
 hiding the not-installable extra apps (launch list #9), anything on subscriptions or billing.
+
+### 22.12.2026 – Website v29 with help page, Play Store text v2 (W, reviewed by M)
+Website v29 = v28 + `hilfe.html` (13 questions, footer link on all pages). M corrected two facts: several devices are
+possible (own number series each, no sync), and the data footnote now says „nie automatisch **an uns** gesendet“ (an
+automatic backup to the user's own cloud folder is a transfer, but not to us). Not uploaded; Claas decides.
+Store text: `docs/marketing/CHC-KON-PlayStore-Kontor-261222-v2.md`, draft. Clean screenshots without red markers are
+still needed. Working choice until Claas decides: short text B, because variant A says „ohne Cloud“.
