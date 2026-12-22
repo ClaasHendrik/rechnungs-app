@@ -3475,3 +3475,11 @@ button in empty lists; „Kunden“, „Entwurf – Vorschau“, singular/plural
 filter chips. An undo never changes a document that has been fixed meanwhile. Kontor 0.9.53 (769), Belege 0.1.8 (13, bank
 review is shared code). Scanner, Zeiten, Einkauf and Termine keep their 768 builds: nothing they use has changed.
 Test site v37: TF 174–177. All eight `round769` test classes green together; full suite follows with B.
+
+### 22.12.2026 – Build 769 handed over (B, commit 0ce8fd8)
+Two unsigned APKs sent to Claas and uploaded with the source zip to the Ablage „01 App-Builds“: Kontor 0.9.53 (769),
+Belege 0.1.8 (13); versions right, no INTERNET, allowBackup off. The other four extra apps stay at their 768 builds.
+Tests: 672 app tests, three failed under load and passed alone (Guide737PhoneTest, Overdue751NordlichtIILightTest,
+StevenVorschauTestPhone); 1 skipped; module tests green, zeiten AllOrNothingTest only when run alone. StevenVorschauTestPhone
+is now on the known-flaky list (passed alone twice); the other two new ones are watched: a second time means a look at the cause.
+Not tested on a real device by us. The next code change starts version 770.

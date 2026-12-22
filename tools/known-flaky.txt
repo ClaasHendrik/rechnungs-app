@@ -21,3 +21,4 @@ de.chc.rechnung.round767.EInvoiceMatchCardTest
 de.chc.zeiten.AllOrNothingTest
 de.chc.rechnung.guide.Guide738PhoneTest
 de.chc.rechnung.guide.Guide746TabletTest
+de.chc.rechnung.guide.StevenVorschauTestPhone
