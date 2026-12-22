@@ -216,6 +216,8 @@ open class GuideT18Test : GuideHarness() {
         waitForText("Stornorechnung $year-002", substring = true)
         Thread.sleep(300); compose.waitForIdle()
         shot("T18_04_stornorechnung", 4, text("Stornorechnung: hebt die Rechnung", substring = true))
+        // On a tablet the list stands next to the invoice; on a phone it is a page of its own.
+        if (phonePrefix) { goTo("Rechnungen"); waitFor(hasText("$year-002", substring = true) and hasClickAction()) }
         shot("T18_05_liste", 5, row("$year-002"), row("$year-001"))
     }
 }

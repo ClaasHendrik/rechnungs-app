@@ -74,8 +74,8 @@ open class StevenVorschauTest : GuideHarness() {
         startApp()
         waitFor(hasText("Zum Prüfen", substring = true) and hasClickAction())
         tap(compose.onAllNodes(hasText("Zum Prüfen", substring = true) and hasClickAction())[0])
-        waitForText("Vorschau")
-        shot("ST08a_vorschau", 1, compose.onAllNodes(hasText("Vorschau") and hasClickAction())[0])
+        waitForBarAction("Vorschau")
+        shot("ST08a_vorschau", 1, barActionNode("Vorschau"))
         goTo("Rechnungen") // 743: the list has its own back arrow now; go back via the area
         waitFor(hasText("-001", substring = true) and hasClickAction())
         tap(compose.onAllNodes(hasText("-001", substring = true) and hasClickAction())[0])
