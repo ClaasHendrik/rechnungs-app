@@ -58,6 +58,13 @@ object InvoiceListView {
         return filtered.sortedWith(compareBy<Row> { it.invoice.status != InvoiceStatus.DRAFT }.then(if (descending) cmp.reversed() else cmp))
     }
 
+    /**
+     * 769: the filters worth showing – „Alle“, those with entries, and always the [current] one, so the chosen filter
+     * never vanishes under the user (e.g. „Offen“ after the last payment).
+     */
+    fun offered(rows: List<Row>, current: View): List<Pair<View, Int>> =
+        View.values().map { v -> v to rows.count { matches(it, v) } }.filter { (v, n) -> n > 0 || v == View.ALL || v == current }
+
     fun parseView(s: String) = View.values().firstOrNull { it.name == s } ?: View.ALL
     fun parseSort(s: String) = Sort.values().firstOrNull { it.name == s } ?: Sort.DATE
 }

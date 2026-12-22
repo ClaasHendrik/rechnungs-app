@@ -7,8 +7,6 @@ import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.FloatingActionButton
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -125,9 +123,10 @@ fun InvoicesScreen(
                     )
                 }
                 item {
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        de.chc.rechnung.domain.InvoiceListView.View.values().forEach { v ->
-                            val n = rows.count { de.chc.rechnung.domain.InvoiceListView.matches(it, v) }
+                    // 769: only filters with entries; what doesn't fit wraps instead of hiding at the edge.
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        de.chc.rechnung.domain.InvoiceListView.offered(rows, view).forEach { (v, n) ->
                             FilterChip(
                                 selected = v == view,
                                 onClick = { scope.launch { app.settingsRepository.setUiChoice("invoices_view", v.name) } },
