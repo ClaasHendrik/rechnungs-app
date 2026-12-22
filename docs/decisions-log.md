@@ -3429,3 +3429,10 @@ outdated since v23, so the newest built folder (`website/coors-software-v28/`) i
 Claas: „Build 768 now“. 768 = Kontor 0.9.52 (768), Belege 0.1.7 (12), Scanner 0.1.0 (11), Zeiten 0.1.0 (6), Einkauf
 0.1.0 (8), Termine 0.1.0 (5), including C's review fixes of the extra apps (C-3, C-4). Findings from TF 7 onwards go
 into 769. Test site v36 (TF 138/159 new button names, TF 173 new; contains only changes since v35).
+
+### 22.12.2026 – 769 in preparation (Claas, M chat)
+Claas: „If you can, work towards a sensible 769 build already!“ C and W may carry on tonight. 768 stays frozen at
+2668d80. 769 = Kontor 0.9.53 (769); an extra app's versionCode goes up only if its code changes. Scope, picked by M:
+1. main-thread switch before navigation in :app (C-5); 2. clear, small findings from C's review of Kontor (C-6), no
+taste questions; 3. Claas's findings from TF 7 onwards, if they arrive in time. Not included without Claas's decision:
+hiding the not-installable extra apps (launch list #9), anything on subscriptions or billing.
