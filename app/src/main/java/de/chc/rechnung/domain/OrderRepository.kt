@@ -126,6 +126,14 @@ class OrderRepository(
 
     suspend fun delete(order: Order) = db.orderDao().delete(order)
 
+    /**
+     * „Rückgängig“ right after „Unterwegs“/„Geliefert“: puts these two dates back. Nothing else is written by those
+     * steps; stock ([de.chc.rechnung.einkauf.Lager.sync]) and delivery note follow the dates on their next read.
+     */
+    suspend fun restoreDeliveryStages(orderId: Long, unterwegsAt: LocalDate?, geliefertAt: LocalDate?) = db.withTransaction {
+        db.orderDao().getById(orderId)?.let { db.orderDao().upsert(it.copy(unterwegsAt = unterwegsAt, geliefertAt = geliefertAt)) }
+    }
+
     data class CancelResult(val newOrderId: Long, val draftInvoiceRemoved: Boolean, val issuedInvoiceId: Long?)
 
     /**

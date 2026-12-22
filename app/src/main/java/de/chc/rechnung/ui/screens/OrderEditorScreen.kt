@@ -1,6 +1,7 @@
 package de.chc.rechnung.ui.screens
 
 import de.chc.rechnung.ui.components.removeWithUndo
+import de.chc.rechnung.ui.components.showUndo
 import androidx.compose.foundation.layout.offset
 import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.actionButton
@@ -200,7 +201,10 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         return app.orderRepository.save(order, lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }).also { savedId = it; discardUnfinished() }
     }
 
-    fun markStage(set: (LocalDate) -> Unit) {
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+
+    /** [undoMessage] only for the direct steps on a confirmed order; confirming itself stays final. */
+    fun markStage(undoMessage: String? = null, set: (LocalDate) -> Unit) {
         scope.launch {
             // 724: a refusal (e.g. no default Vordruck) shows a message instead of closing the app.
             val before = Triple(bestaetigtAt, unterwegsAt, geliefertAt)
@@ -214,6 +218,10 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 )
                 invoiceId = updated.invoiceId
                 discardUnfinished()
+                if (undoMessage != null) snackbar.showUndo(undoMessage) {
+                    app.orderRepository.restoreDeliveryStages(id, before.second, before.third)
+                    unterwegsAt = before.second; geliefertAt = before.third
+                }
             }.onFailure { e ->
                 bestaetigtAt = before.first; unterwegsAt = before.second; geliefertAt = before.third
                 android.widget.Toast.makeText(context, "Status nicht gesetzt: " + (e.message ?: "unbekannter Fehler"), android.widget.Toast.LENGTH_LONG).show()
@@ -230,7 +238,6 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         }
     }
 
-    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     Scaffold(
         snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
@@ -349,13 +356,13 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             if (savedId != 0L) {
                 HorizontalDivider()
                 Text("Status", fontWeight = FontWeight.Bold)
-                Text("Einmal gesetzt, lässt sich eine Stufe hier nicht mehr zurücknehmen.", style = MaterialTheme.typography.bodySmall)
+                Text("Die Bestätigung lässt sich nicht zurücknehmen. „Unterwegs“ und „Geliefert“ können Sie direkt nach dem Setzen rückgängig machen.", style = MaterialTheme.typography.bodySmall)
                 StageRow("Bestätigt (festschreiben)", bestaetigtAt) { pendingStage = null; showFixDialog = true }
                 StageRow("Unterwegs", unterwegsAt) {
-                    if (bestaetigtAt == null) { pendingStage = "Unterwegs"; showFixDialog = true } else markStage { unterwegsAt = it }
+                    if (bestaetigtAt == null) { pendingStage = "Unterwegs"; showFixDialog = true } else markStage("Als unterwegs markiert") { unterwegsAt = it }
                 }
                 StageRow("Geliefert", geliefertAt) {
-                    if (bestaetigtAt == null) { pendingStage = "Geliefert"; showFixDialog = true } else markStage { geliefertAt = it }
+                    if (bestaetigtAt == null) { pendingStage = "Geliefert"; showFixDialog = true } else markStage("Als geliefert markiert") { geliefertAt = it }
                 }
                 if (invoiceId != null) {
                     Text(
