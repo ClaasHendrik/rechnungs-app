@@ -3429,3 +3429,28 @@ outdated since v23, so the newest built folder (`website/coors-software-v28/`) i
 Claas: „Build 768 now“. 768 = Kontor 0.9.52 (768), Belege 0.1.7 (12), Scanner 0.1.0 (11), Zeiten 0.1.0 (6), Einkauf
 0.1.0 (8), Termine 0.1.0 (5), including C's review fixes of the extra apps (C-3, C-4). Findings from TF 7 onwards go
 into 769. Test site v36 (TF 138/159 new button names, TF 173 new; contains only changes since v35).
+
+### 22.12.2026 – 769 in preparation (Claas, M chat)
+Claas: „If you can, work towards a sensible 769 build already!“ C and W may carry on tonight. 768 stays frozen at
+2668d80. 769 = Kontor 0.9.53 (769); an extra app's versionCode goes up only if its code changes. Scope, picked by M:
+1. main-thread switch before navigation in :app (C-5); 2. clear, small findings from C's review of Kontor (C-6), no
+taste questions; 3. Claas's findings from TF 7 onwards, if they arrive in time. Not included without Claas's decision:
+hiding the not-installable extra apps (launch list #9), anything on subscriptions or billing.
+
+### 22.12.2026 – Website v29 with help page, Play Store text v2 (W, reviewed by M)
+Website v29 = v28 + `hilfe.html` (13 questions, footer link on all pages). M corrected two facts: several devices are
+possible (own number series each, no sync), and the data footnote now says „nie automatisch **an uns** gesendet“ (an
+automatic backup to the user's own cloud folder is a transfer, but not to us). Not uploaded; Claas decides.
+Store text: `docs/marketing/CHC-KON-PlayStore-Kontor-261222-v2.md`, draft. Clean screenshots without red markers are
+still needed. Working choice until Claas decides: short text B, because variant A says „ohne Cloud“.
+
+### 22.12.2026 – How we work together: today is the floor (Claas, M chat)
+The way M, B, C and W worked today (M assigns, the others deliver, M reviews before merging) is the worst case from now
+on; we improve from here as much as possible, but not „by any and all means“: dream big, stay grounded in the real
+world, always be ready and happy to change. In practice: after each round M names one thing that slowed us down and
+fixes it. First one: a new test must have passed once, run alone, before it is merged (the phone twins of 21.12. had not).
+
+### 22.12.2026 – Working principles for all sessions (Claas, M chat)
+Claas: the priority is „a sound, working and robust output“; earlier is „a preference only“; „no hard feelings“ about
+oversights. He asked to make this part of the overall working principles → `docs/working-guidelines.md` §0, short form in
+`CLAUDE.md`. Includes the „floor“ entry above.

@@ -76,6 +76,10 @@ build, no exceptions:**
 C :08/:28/:48, B :13/:33/:53; paused 01:00–06:00 Berlin time) and after every completed task; one line when nothing is new. The sessions message each
 other directly with `send_message`; tasks come from M. (Replaces the 18.12. rhythm with S and Z.)
 
+**Working principles (Claas, 22.12.2026):** sound, working and robust output comes before speed; checks are part of the
+work; say so when a request pushes towards a shortcut; no blame for oversights, fix the cause; always ready to change;
+dream big, stay grounded. Full text: `docs/working-guidelines.md` §0.
+
 **Decision precedence (Claas, 17.12.2026):** decisions logged by the main session (branch `claude/eager-ride-0wcwep`)
 overrule decisions logged elsewhere; the main session tells the other sessions whenever it overrules one.
 
