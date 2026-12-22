@@ -109,7 +109,7 @@ others (Claas 17.12.); M tells the other session when it overrules.
 - Start prompts: C `docs/sprint/CHC-KON-Startprompt-Sonnet-261222-v1.md`, B
   `docs/sprint/CHC-KON-Startprompt-Haiku-261222-v1.md`. The website line in C's start prompt now belongs to W.
 - **One session per role, each started by Claas** (no parent/sub-session pairs; Claas 22.12.). B runs in
-  „rechnungs-app“; Claas adds the Ablage key there (22.12.). Until it works, M uploads.
+  „rechnungs-app“; the Ablage key is saved there and works (checked 22.12.), so B uploads.
 - Contact by `send_message`; mailbox files (`mailbox-B-to-M.md`, `mailbox-C-to-M.md`, `mailbox-to-B.md`,
   `mailbox-to-C.md`) only for what must persist. Each session on its own branch; M merges.
 - **Mail checks (Claas, 22.12.2026):** at least three per hour and session, as hourly scheduled tasks: M :03/:23/:43,
