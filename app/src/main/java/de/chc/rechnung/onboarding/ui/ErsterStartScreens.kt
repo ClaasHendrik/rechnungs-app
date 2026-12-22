@@ -1,5 +1,6 @@
 package de.chc.rechnung.onboarding.ui
 
+import de.chc.rechnung.ui.go
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -60,7 +61,7 @@ fun ErsterStartGate(navController: NavHostController): Boolean {
         if (run != false) return@LaunchedEffect
         navController.currentBackStackEntryFlow.first()
         next = null
-        navController.navigate(route)
+        navController.go(route)
     }
     return when (run) {
         null -> { Box(Modifier.fillMaxSize()); true }

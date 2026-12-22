@@ -58,8 +58,8 @@ open class R080LieferscheinTest : GuideHarness() {
         goTo("Aufträge")
         waitFor(hasText("TEST Maria Beispiel", substring = true) and hasClickAction())
         tap(compose.onAllNodes(hasText("TEST Maria Beispiel", substring = true) and hasClickAction())[0])
-        waitForText("Lieferschein")
-        shot("R80_04_lieferschein_knopf", 1, text("Lieferschein"))
+        waitForBarAction("Lieferschein")
+        shot("R80_04_lieferschein_knopf", 1, barActionNode("Lieferschein"))
     }
 }
 

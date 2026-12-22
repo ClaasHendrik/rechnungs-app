@@ -79,10 +79,10 @@ open class StevenVorschauTest : GuideHarness() {
         goTo("Rechnungen") // 743: the list has its own back arrow now; go back via the area
         waitFor(hasText("-001", substring = true) and hasClickAction())
         tap(compose.onAllNodes(hasText("-001", substring = true) and hasClickAction())[0])
-        waitForText("Drucken")
+        waitForBarAction("Drucken")
         waitFor(hasContentDescription("Rechnung als Seite"))
         Thread.sleep(300); compose.waitForIdle()
-        shot("ST08b_drucken", 1, compose.onAllNodes(hasText("Drucken") and hasClickAction())[0])
+        shot("ST08b_drucken", 1, barActionNode("Drucken"))
     }
 }
 

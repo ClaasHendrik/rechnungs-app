@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -272,6 +273,10 @@ abstract class GuideHarness {
         }
         compose.waitForIdle()
     }
+    /** An action in the title bar: with its label on a tablet, only an icon (content description) on a phone. */
+    private fun barAction(label: String) = (hasText(label) or hasContentDescription(label)) and hasClickAction()
+    protected fun waitForBarAction(label: String) = waitFor(barAction(label))
+    protected fun barActionNode(label: String): SemanticsNodeInteraction = compose.onAllNodes(barAction(label))[0]
     protected fun scrollTo(node: SemanticsNodeInteraction) = apply { runCatching { node.performScrollTo() }; compose.waitForIdle() }
     protected fun shortcut(s: Shortcut) { compose.runOnUiThread { shortcuts.dispatch(s) }; compose.waitForIdle() }
 
