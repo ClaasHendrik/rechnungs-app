@@ -146,7 +146,7 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
                 } catch (e: Exception) { failed++ }
             }
             busy = false
-            note = if (failed > 0) "$failed Datei(en) konnten nicht geöffnet werden." else null
+            note = when (failed) { 0 -> null; 1 -> "Eine Datei konnte nicht geöffnet werden."; else -> "$failed Dateien konnten nicht geöffnet werden." }
             if (pages.isNotEmpty()) screen = Screen.Pages
         }
     }
@@ -180,13 +180,14 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
             val (q, unl) = withContext(Dispatchers.IO) { quotaStore.load(today) to quotaStore.unlimited() }
             val cost = if (unl != null || (!list && q.inWindow(today))) 0 else de.chc.scanner.core.Quota.cost(list, files.size)
             if (cost > q.left) { quota = q; unlimited = unl; quotaBlocked = true; return@launch }
+            note = null
             screen = Screen.Working(0, files.size)
             val texts = try {
                 withContext(worker) {
                     ocr.pdf(files, store.pdfFile(s), "Scan", list) { i -> viewModelScope.launch(Dispatchers.Main) { screen = Screen.Working(i, files.size) } }
                 }
             } catch (e: Exception) {
-                note = "Das Lesen hat nicht geklappt (${e.message}). Bitte versuchen Sie es noch einmal."
+                note = "Das Lesen hat nicht geklappt. Bitte versuchen Sie es noch einmal."
                 screen = Screen.Pages
                 return@launch
             }
@@ -211,7 +212,7 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
             Screen.Pages, is Screen.Result, Screen.Licenses -> Screen.Start
             else -> s
         }
-        if (screen == Screen.Start) { refresh(); refreshQuota() }
+        if (screen == Screen.Start) { note = null; refresh(); refreshQuota() }
     }
 
     fun pdfOf(dir: File) = store.pdfOf(dir)
