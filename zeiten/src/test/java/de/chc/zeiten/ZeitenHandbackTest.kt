@@ -63,7 +63,7 @@ class ZeitenHandbackTest {
         }
         compose.activityRule.scenario.recreate()
         waitForText("Daten an Kontor zurückgeben")
-        waitForText("1 Projekte mit 2 Zeiteinträgen")
+        waitForText("1 Projekt mit 2 Zeiteinträgen")
         compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("Jetzt an Kontor zurückgeben")), useUnmergedTree = true).onLast().performClick()
         compose.waitUntil(30_000) { compose.onAllNodesWithText("Daten an Kontor zurückgeben", substring = true).fetchSemanticsNodes().isEmpty() }
         assertEquals(0, runBlocking { app.localDatabase.timeEntryDao().getAll().size + app.localDatabase.projectDao().getAll().size })
