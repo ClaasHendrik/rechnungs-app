@@ -77,9 +77,9 @@ abstract class TermineShotsBase(private val device: String) {
         shot("TE_04_termin")
         click("Erledigt")
         shot("TE_05_geliefert_frage")
-        click("Ja, geliefert")
+        click("Als geliefert markieren")
         shot("TE_06_rechnungsdatum_frage")
-        click("Nein")
+        click("Nicht übernehmen")
         if (device == "phone") back()
 
         // A series with a cancelled date: „Findet doch statt“.

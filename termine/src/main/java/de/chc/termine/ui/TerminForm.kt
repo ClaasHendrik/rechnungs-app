@@ -155,7 +155,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
         if (chosen != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(chosen.name + chosen.address.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                TextButton(onClick = { customerId = null; link = null }) { Text("Entfernen") }
+                TextButton(onClick = { customerId = null; link = null }) { Text("Kunde entfernen") }
             }
         } else {
             Field("Kunde suchen", customerQuery) { customerQuery = it }
