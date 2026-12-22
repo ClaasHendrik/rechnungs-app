@@ -139,13 +139,15 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
     val offersWithoutProject = offers.filter { it.isLive(today) && it.id !in linkedOffers }
         .sortedByDescending { it.offerDate }
 
+    // On a phone „Neues Projekt“ would squeeze the title into two lines, so it sits below it there.
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
     Scaffold(
         topBar = {
             TopAppBar(
                 // Brand: the module tile (Midnight, clock, Purple ticks) next to the name.
                 title = { Row(verticalAlignment = Alignment.CenterVertically) { ZeitenTile(28.dp); Spacer(Modifier.width(10.dp)); Text("Zeiten & Projekte") } },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
-                actions = { if (readOnly == null) TextButton(onClick = onNewProject) { Text("Neues Projekt") } }
+                actions = { if (readOnly == null && !narrow) TextButton(onClick = onNewProject) { Text("Neues Projekt") } }
             )
         },
         floatingActionButton = {
@@ -153,6 +155,9 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
         }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (narrow && readOnly == null) item(key = "new-project") {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { TextButton(onClick = onNewProject) { Text("Neues Projekt") } }
+            }
             readOnly?.let { notice -> item { notice() } }
             if (projects.isEmpty()) item {
                 InfoNote("Arbeitszeiten je Projekt oder Baustelle erfassen – für sich selbst oder für mehrere Personen auf einmal. " +
@@ -380,7 +385,12 @@ fun ProjectScreen(
         },
         onDismiss = { confirmDelete = false }
     ) {
-        Text("Das Projekt und alle ${entries.size} erfassten Zeiten werden gelöscht. Kunde und Angebot bleiben unverändert.")
+        val what = when (entries.size) {
+            0 -> "Das Projekt wird gelöscht. Es hat keine erfassten Zeiten."
+            1 -> "Das Projekt und die eine erfasste Zeit werden gelöscht."
+            else -> "Das Projekt und alle ${entries.size} erfassten Zeiten werden gelöscht."
+        }
+        Text("$what Kunde und Angebot bleiben unverändert.")
         de.chc.rechnung.ui.components.CannotBeUndone()
     }
 }

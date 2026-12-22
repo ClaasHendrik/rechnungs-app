@@ -544,7 +544,7 @@ internal fun SuggestionCard(sg: de.chc.rechnung.belege.text.DocumentTextSuggesti
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (sg.isEmpty) {
                 Text("In dieser PDF war kein lesbarer Text. Bitte tragen Sie die Angaben selbst ein.", style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = onDismiss) { Text("OK") }
+                TextButton(onClick = onDismiss) { Text("Selbst eintragen") }
             } else {
                 Text("Vorschlag " + sg.source.label, fontWeight = FontWeight.Bold)
                 Text(de.chc.rechnung.belege.text.DocumentTextSuggestions.describe(sg), style = MaterialTheme.typography.bodySmall)
