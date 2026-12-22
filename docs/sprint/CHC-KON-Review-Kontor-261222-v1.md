@@ -39,3 +39,8 @@ Ranked by importance within each group.
 - Offer „Angenommen“/„Abgelehnt“ can be taken back („Entscheidung zurücknehmen“), payments are cancelled with a
   question, customers are deleted with the loud warning.
 - „Home/Start“ and the heading „To Do“ are decided in the decisions log.
+
+## M's decisions (22.12.2026)
+- **Into 769 (C-7):** 1 to 10. No. 6, 9 and 10 as „Rückgängig“ after the tap, not as a question before it (generosity,
+  no extra taps on a normal day). No. 1 as a loud warning, because deleting an article is for good.
+- **Taste, waits for Claas:** 11 (filter chips in two rows) and 12 (one style for the start actions).

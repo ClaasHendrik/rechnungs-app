@@ -3454,3 +3454,10 @@ fixes it. First one: a new test must have passed once, run alone, before it is m
 Claas: the priority is „a sound, working and robust output“; earlier is „a preference only“; „no hard feelings“ about
 oversights. He asked to make this part of the overall working principles → `docs/working-guidelines.md` §0, short form in
 `CLAUDE.md`. Includes the „floor“ entry above.
+
+### 22.12.2026 – Build 768 handed over (B, commit 2668d80); main branch is 769 from now on
+Six unsigned APKs sent to Claas and uploaded with the source zip to the Ablage „01 App-Builds“: Kontor 0.9.52 (768),
+Belege 0.1.7 (12), Scanner 0.1.0 (11), Zeiten 0.1.0 (6), Einkauf 0.1.0 (8), Termine 0.1.0 (5). aapt: versions right,
+no INTERNET, allowBackup off. Tests: module tests green; :app 664 tests, four phone classes failed for test-side reasons
+(GuideT05/T18TestPhone: test tool thread; R080Lieferschein/StevenVorschauTestPhone: text that is an icon on phones),
+green since 726baee; Guide746TabletTest is timing-sensitive. Not tested on a real device by us. Kontor is now 0.9.53 (769).
