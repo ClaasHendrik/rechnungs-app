@@ -108,7 +108,7 @@ private fun StockCard(s: L.Stock, onClick: () -> Unit) {
             Text(s.name, style = MaterialTheme.typography.titleMedium)
             Text("Bestand: " + qty(s.quantity, s.unit) + (s.minStock?.let { " · mindestens " + qty(it, s.unit) } ?: ""),
                 style = MaterialTheme.typography.bodyMedium)
-            if (s.below) Text("Unter dem Mindestbestand", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+            if (s.below) Text("Unter dem Mindestbestand", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -167,7 +167,7 @@ fun StockScreen(productId: Long, reload: Int, onBack: () -> Unit, onCorrect: () 
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(qty(s.quantity, s.unit), style = MaterialTheme.typography.headlineSmall)
                     s.trackedSince?.let { Text("Bestand geführt seit ${deDate(it)}", style = MaterialTheme.typography.bodySmall) }
-                    if (s.below) Text("Unter dem Mindestbestand", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
+                    if (s.below) Text("Unter dem Mindestbestand", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 }
             }
             item {

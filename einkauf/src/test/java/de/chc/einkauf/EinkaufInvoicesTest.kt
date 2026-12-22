@@ -34,7 +34,7 @@ class EinkaufInvoicesTest {
 
     private fun startOnInvoices() {
         rule.setContent { RechnungTheme { EinkaufRoot(onExit = {}) } }; rule.waitForIdle()
-        rule.onNodeWithText("Rechnungen").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Rechnungen").performClick(); rule.waitForIdle()
     }
 
     /** The rule itself, without screens. */

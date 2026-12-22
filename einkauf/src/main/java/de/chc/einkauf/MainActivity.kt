@@ -7,7 +7,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -103,8 +102,9 @@ fun EinkaufRoot(onExit: () -> Unit) {
         Scaffold(topBar = { TopAppBar(title = { Text("Einkauf & Lager") }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
                 if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!)
-                // Five areas: a row that scrolls sideways on narrow phones.
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Five areas: on narrow phones they wrap into a second row, so none is hidden off screen.
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Lieferanten", "Artikel", "Bestellungen", "Rechnungen", "Lager").forEachIndexed { i, label ->
                         FilterChip(selected = tab == i, onClick = { tab = i }, label = { Text(label) })
                     }

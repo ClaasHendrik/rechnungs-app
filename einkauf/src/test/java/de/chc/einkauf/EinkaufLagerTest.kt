@@ -37,7 +37,7 @@ class EinkaufLagerTest {
     private fun field(label: String) = rule.onNode(hasSetTextAction() and hasText(label, substring = true))
     private fun startOnLager() {
         rule.setContent { RechnungTheme { EinkaufRoot(onExit = {}) } }; rule.waitForIdle()
-        rule.onNodeWithText("Lager").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Lager").performClick(); rule.waitForIdle()
     }
 
     @Test fun stockListWithCalmReorderCard() {

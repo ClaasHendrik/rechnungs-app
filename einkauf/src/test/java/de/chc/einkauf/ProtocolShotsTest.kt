@@ -41,7 +41,7 @@ abstract class EinkaufShotsBase(private val device: String) {
     }
     private fun tap(t: String) { rule.onAllNodesWithText(t, useUnmergedTree = true).onFirst().performClick(); rule.waitForIdle() }
     /** Area chips scroll sideways on phones: scroll the chip into view before tapping (see dev-environment-setup.md). */
-    private fun area(t: String) { rule.onNodeWithText(t).performScrollTo().performClick(); rule.waitForIdle() }
+    private fun area(t: String) { rule.onNodeWithText(t).performClick(); rule.waitForIdle() }
     private fun back() { rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }; rule.waitForIdle() }
 
     @Test fun shots() {
