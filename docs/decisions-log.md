@@ -3461,3 +3461,9 @@ Belege 0.1.7 (12), Scanner 0.1.0 (11), Zeiten 0.1.0 (6), Einkauf 0.1.0 (8), Term
 no INTERNET, allowBackup off. Tests: module tests green; :app 664 tests, four phone classes failed for test-side reasons
 (GuideT05/T18TestPhone: test tool thread; R080Lieferschein/StevenVorschauTestPhone: text that is an icon on phones),
 green since 726baee; Guide746TabletTest is timing-sensitive. Not tested on a real device by us. Kontor is now 0.9.53 (769).
+
+### 22.12.2026 – 769: filter chips in the invoice list show only filters with entries (M's pick, open to change)
+Claas saw three versions as phone pictures (one row to swipe; all six wrapped = three rows; only filters with entries) and
+said „carry on“ without choosing. M took the third: „Alle“, every filter with entries, and always the chosen one (so it
+never vanishes, e.g. „Offen (0)“ after the last payment). What doesn't fit wraps to the next line. Taste question, easy to
+change back (`InvoiceListView.offered`). Test: `Round769FilterChipsTest`.
