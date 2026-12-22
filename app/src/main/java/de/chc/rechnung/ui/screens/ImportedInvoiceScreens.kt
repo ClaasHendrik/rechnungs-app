@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.onMain
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.TopAppBar
@@ -230,7 +231,7 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
                             paidState, partial ?: 0.0, paidDate, attachment
                         )
                     }.onSuccess {
-                        if (!andNext) onDone() else {
+                        if (!andNext) onMain { onDone() } else {
                             savedInSeries += 1
                             customerId = presetCustomerId.takeIf { it != 0L }
                             originalNumber = ""; amountText = ""; partialText = ""
@@ -362,7 +363,7 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
             confirmEnabled = !withinRetention || acknowledged,
             onConfirm = {
                 showDelete = false
-                scope.launch { ImportedInvoices.delete(app, inv); onBack() }
+                scope.launch { ImportedInvoices.delete(app, inv); onMain { onBack() } }
             },
             onDismiss = { showDelete = false }
         ) {

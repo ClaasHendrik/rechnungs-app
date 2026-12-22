@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.onMain
 import androidx.compose.foundation.layout.offset
 import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.actionButton
@@ -316,7 +317,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.PRINT, enabled = loaded) {
         scope.launch {
             val id = if (isEditable) persistDraft() else savedId
-            if (id != null && id != 0L) onPreview(id)
+            if (id != null && id != 0L) onMain { onPreview(id) }
         }
     }
 
@@ -600,7 +601,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 scope.launch {
                     if (savedId != 0L) app.invoiceRepository.getInvoiceWithLineItems(savedId)?.invoice?.let { app.invoiceRepository.deleteDraft(it) }
                     discardUnfinished()
-                    onDone()
+                    onMain { onDone() }
                 }
             },
             onDismiss = { showDeleteDialog = false }
@@ -694,7 +695,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             if (problem != null) { toastOnMain(context, problem); return@finalizeRun }
                             // Backups run daily in the background (Mehr → Datensicherung).
                             showFinalizeDialog = false
-                            onPreview(id)
+                            onMain { onPreview(id) }
                         }
                     }
                 } }) { Text("Abschließen") }

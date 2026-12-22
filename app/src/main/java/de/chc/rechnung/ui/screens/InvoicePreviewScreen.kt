@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.onMain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.TextButton
@@ -384,7 +385,7 @@ fun InvoicePreviewScreen(
                 showStornoDialog = false
                 scope.launch {
                     val stornoId = runCatching { app.invoiceRepository.cancelWithStornoInvoice(invoiceId) }.getOrNull()
-                    if (stornoId != null) onOpenInvoice(stornoId) else snackbarHostState.showSnackbar("Stornieren fehlgeschlagen.")
+                    if (stornoId != null) onMain { onOpenInvoice(stornoId) } else snackbarHostState.showSnackbar("Stornieren fehlgeschlagen.")
                 }
             }
         ) {

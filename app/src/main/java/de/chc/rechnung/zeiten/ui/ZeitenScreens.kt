@@ -1,5 +1,6 @@
 package de.chc.rechnung.zeiten.ui
 
+import de.chc.rechnung.ui.onMain
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
@@ -66,9 +67,6 @@ import java.util.Locale
 import de.chc.rechnung.ui.components.Card
 import de.chc.rechnung.ui.components.OutlinedCard
 import de.chc.rechnung.ui.components.ExtendedFloatingActionButton
-
-/** Navigation after a database call: back on the main thread (as in the offer screen). */
-private suspend fun onMain(block: () -> Unit) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { block() }
 
 private val dFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private val dayFmt = DateTimeFormatter.ofPattern("EEEE, d. MMMM yyyy", Locale.GERMANY)

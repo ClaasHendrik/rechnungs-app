@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.onMain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.InfoNote
 import de.chc.rechnung.ui.components.TopBarAction
@@ -82,8 +83,8 @@ fun ReceivedInvoicesScreen(onBack: () -> Unit, onOpen: (Long) -> Unit) {
             }
             if (bytes == null) { message = "Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB)."; return@launch }
             when (val r = withContext(Dispatchers.IO) { ReceivedInvoices.add(app, bytes, name) }) {
-                is ReceivedInvoices.AddResult.Added -> onOpen(r.id)
-                is ReceivedInvoices.AddResult.Duplicate -> { message = "Diese Rechnung ist schon gespeichert."; onOpen(r.existingId) }
+                is ReceivedInvoices.AddResult.Added -> onMain { onOpen(r.id) }
+                is ReceivedInvoices.AddResult.Duplicate -> { message = "Diese Rechnung ist schon gespeichert."; onMain { onOpen(r.existingId) } }
                 is ReceivedInvoices.AddResult.NotAnEInvoice -> message = r.reason
             }
         }
@@ -230,7 +231,7 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
             confirmLabel = "E-Rechnung löschen",
             onConfirm = {
                 confirmDelete = false
-                if (r != null) scope.launch { ReceivedInvoices.delete(app, r); onBack() }
+                if (r != null) scope.launch { ReceivedInvoices.delete(app, r); onMain { onBack() } }
             },
             onDismiss = { confirmDelete = false }
         ) {
