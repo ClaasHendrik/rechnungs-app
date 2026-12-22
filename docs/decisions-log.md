@@ -3424,3 +3424,8 @@ instead of „bleibt immer offline“ (soft promise, 20.12.); launch stays „er
 ### 22.12.2026 – Website v28; the built folder is the source (M)
 v28 (W, commit 9d0f505) = v27 with the wording of the entry above; checked by W on phone and desktop width. `src/` is
 outdated since v23, so the newest built folder (`website/coors-software-v28/`) is the source from now on. Not uploaded.
+
+### 22.12.2026 – Build 768 now, before the TF 7+ feedback (Claas, M chat)
+Claas: „Build 768 now“. 768 = Kontor 0.9.52 (768), Belege 0.1.7 (12), Scanner 0.1.0 (11), Zeiten 0.1.0 (6), Einkauf
+0.1.0 (8), Termine 0.1.0 (5), including C's review fixes of the extra apps (C-3, C-4). Findings from TF 7 onwards go
+into 769. Test site v36 (TF 138/159 new button names, TF 173 new; contains only changes since v35).

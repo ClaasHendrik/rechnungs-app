@@ -7,13 +7,13 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
-## Neu in 0.9.52 (Build 768) — Eingaben erleichtert, klarer beim Abschließen
+## Neu in 0.9.52 (22.12.2026, Build 768) — Eingaben erleichtert, klarer beim Abschließen
 
 - **Hausnummer:** Das Feld „Nr.“ öffnet die Zahlentastatur. Buchstaben und Bereiche (z. B. „a“ oder „-5“) gehören in das
   kleine Feld „Zusatz“ daneben.
 - **Zahlungen:** Bei der ersten Zahlung ist der offene Betrag schon eingetragen. Ab der zweiten ist das Feld „Betrag“
   leer; mit „Offen: … – übernehmen“ tragen Sie den Rest mit einem Tipp ein.
-- **Firmendaten:** Felder, die jede Rechnung braucht, sind mit * markiert. „Vollständig“ heißt: Bei Ihren Firmendaten fehlt
+- **Firmendaten:** Felder, die jede Rechnung braucht, sind mit * markiert, auch die Hausnummer. „Vollständig“ heißt: Bei Ihren Firmendaten fehlt
   nichts, was zum Abschließen nötig ist. Die Telefonnummer geben Sie wie beim Kunden ein; das Wort davor auf der Rechnung ist ein eigenes,
   freiwilliges Feld.
 - **Rechnung abschließen:** Fehlen noch Pflichtangaben, ist der Knopf ausgegraut, lässt sich aber
@@ -21,6 +21,9 @@ als PDF.
   Speichern zurück zur Rechnung.
 - **Untere Leiste:** Der Bereich heißt jetzt „Rechnungen“, die Seite dazu „Angebote & Rechnungen“.
 - **Tastatur:** Namen, Straßen und Orte beginnen automatisch groß; bei E-Mail-Adressen gibt es keine Autokorrektur.
+- **Zusatz-Apps:** Im Scanner holen Sie eine entfernte Seite mit „Rückgängig“ zurück. Knöpfe sagen, was passiert
+  („Bestellung stornieren“). „Unter dem Mindestbestand“ steht in der Warnfarbe. „Termine“ zeigt ohne Kontor nur noch den
+  Hinweis, Kontor zu installieren.
 
 ## Neu in 0.9.51 (20.12.2026, Build 767) — Kontakte erkennen, mehrere Adressen, IBAN
 

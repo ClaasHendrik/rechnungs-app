@@ -130,7 +130,7 @@ Tell Claas the install order: Kontor first, then the extra apps; no uninstall ne
 **6. Test site.** Edit `tools/testprotokoll/faelle-quelle.json` (set `build` and `app`; new cases with `since`; write it with
 `json.dumps(d, ensure_ascii=False, indent=1)+'\n'`), then `python3 tools/testprotokoll/build.py <outdir>` – it packs only
 files changed since the last upload (`hochgeladen.json`, commit it). Zip `Anleitung-Hochladen.txt Geaenderte-Dateien.txt testing`
-as `out/CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip` (last: **v34**). Screenshots: tablet `img/<name>.jpg` (≤ 1999 px wide),
+as `out/CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip` (last: **v36**). Screenshots: tablet `img/<name>.jpg` (≤ 1999 px wide),
 phone `img/phone/<name>.jpg` (720 px), from `build/guide-shots/` (app) or `<module>/build/protocol-shots/<device>/`.
 Info pages without a result box: `"kind": "info"`.
 
