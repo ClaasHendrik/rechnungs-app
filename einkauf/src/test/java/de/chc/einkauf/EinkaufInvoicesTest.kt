@@ -56,7 +56,7 @@ class EinkaufInvoicesTest {
         rule.onNodeWithText("Zu prüfen").assertExists()
         rule.onNodeWithText("TEST Ölhandel").assertExists()
         rule.onNodeWithText("Erledigt").assertExists()
-        rule.onNodeWithText("1 von 1 Positionen Ware/Material").assertExists()
+        rule.onNodeWithText("1 von 1 Position Ware/Material").assertExists()
         rule.onNodeWithText("TEST Telefonanbieter").assertDoesNotExist()
         rule.onNodeWithText("Andere Absender (1) – bleiben bei den Belegen").performClick(); rule.waitForIdle()
         rule.onNodeWithText("TEST Telefonanbieter").assertExists()

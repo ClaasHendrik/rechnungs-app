@@ -101,7 +101,7 @@ class EinkaufOrdersTest {
         startOnOrders()
         rule.onNodeWithText("B-2026-001").performClick(); rule.waitForIdle()
         rule.onNodeWithText("Bestellung stornieren").performScrollTo().performClick(); rule.waitForIdle()
-        rule.onNodeWithText("Stornieren").performClick(); rule.waitForIdle()
+        rule.onAllNodesWithText("Bestellung stornieren").onLast().performClick(); rule.waitForIdle()
         rule.onNodeWithText("Status: storniert").assertExists()
         rule.onNodeWithText("Wieder öffnen").performScrollTo().performClick(); rule.waitForIdle()
         rule.onNodeWithText("Status: teilweise geliefert").assertExists() // follows from what arrived

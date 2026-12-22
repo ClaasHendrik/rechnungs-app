@@ -101,7 +101,7 @@ private fun SupplierCard(s: C.Supplier, onClick: () -> Unit) {
             val facts = listOfNotNull(
                 d?.contactPerson?.takeIf { it.isNotBlank() },
                 d?.ourCustomerNumber?.takeIf { it.isNotBlank() }?.let { "Ihre Kundennr.: $it" },
-                d?.deliveryDays?.let { "Lieferzeit $it Tage" },
+                d?.deliveryDays?.let { if (it == 1) "Lieferzeit 1 Tag" else "Lieferzeit $it Tage" },
                 d?.minOrderNet?.let { "ab ${Money.euro(it)}" },
                 if (s.role == "BEIDES") "auch Kunde" else null,
             )

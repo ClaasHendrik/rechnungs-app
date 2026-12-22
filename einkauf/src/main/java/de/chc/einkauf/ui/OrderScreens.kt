@@ -360,7 +360,7 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
         onDismissRequest = { askCancel = false },
         title = { Text("Bestellung stornieren?") },
         text = { Text("Die Bestellung behält ihre Nummer und bleibt in der Liste. Sie können sie später wieder öffnen.") },
-        confirmButton = { TextButton(onClick = { askCancel = false; val oid = id; action = { app.source.setOrderStatus(C.StatusChange(oid, "STORNIERT")) } }) { Text("Stornieren") } },
+        confirmButton = { TextButton(onClick = { askCancel = false; val oid = id; action = { app.source.setOrderStatus(C.StatusChange(oid, "STORNIERT")) } }) { Text("Bestellung stornieren") } },
         dismissButton = { TextButton(onClick = { askCancel = false }) { Text("Nicht stornieren") } },
     )
 }
