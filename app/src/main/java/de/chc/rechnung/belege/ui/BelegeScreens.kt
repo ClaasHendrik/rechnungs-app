@@ -1,6 +1,5 @@
 package de.chc.rechnung.belege.ui
 
-import de.chc.rechnung.ui.onMain
 import de.chc.rechnung.ui.components.retain
 
 import android.graphics.Bitmap
@@ -407,7 +406,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                     scope.launch {
                         val base = existing ?: Expense(date = date, supplier = "", gross = 0.0, inputTaxDeductible = !kleinunternehmer)
                         runCatching { Belege.saveExpense(app, built(base), attachment, lines = builtLines()) }
-                            .onSuccess { discardUnfinished(); onMain { onDone() } }
+                            .onSuccess { discardUnfinished(); onDone() }
                             .onFailure {
                                 if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else message = "Speichern fehlgeschlagen: ${it.message}"
                                 saving = false
@@ -435,7 +434,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                     reasonFor = null; saving = true
                     scope.launch {
                         runCatching { Belege.saveExpense(app, built(existing!!), attachment, reason, lines = builtLines()) }
-                            .onSuccess { discardUnfinished(); onMain { onDone() } }
+                            .onSuccess { discardUnfinished(); onDone() }
                             .onFailure { message = "Speichern fehlgeschlagen: ${it.message}"; saving = false }
                     }
                 }) { Text("Korrektur speichern") }
@@ -446,7 +445,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
         title = "Beleg löschen?",
         confirmLabel = "Beleg löschen",
-        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id) }.onSuccess { discardUnfinished(); onMain { onDone() } }.onFailure { message = it.message } } },
+        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id) }.onSuccess { discardUnfinished(); onDone() }.onFailure { message = it.message } } },
         onDismiss = { confirmDelete = false },
     ) {
         de.chc.rechnung.ui.components.CannotBeUndone()
@@ -516,7 +515,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
                     scope.launch {
                         val s = (existing ?: BankStatement(year = year!!, month = month, fileName = "")).copy(year = year!!, month = month, accountLabel = account.trim())
                         runCatching { Belege.saveStatement(app, s, attachment) }
-                            .onSuccess { onMain { onDone() } }
+                            .onSuccess { onDone() }
                             .onFailure { message = "Speichern fehlgeschlagen: ${it.message}"; saving = false }
                     }
                 },
@@ -527,7 +526,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
     if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
         title = "Kontoauszug löschen?",
         confirmLabel = "Kontoauszug löschen",
-        onConfirm = { confirmDelete = false; scope.launch { Belege.deleteStatement(app, id); onMain { onDone() } } },
+        onConfirm = { confirmDelete = false; scope.launch { Belege.deleteStatement(app, id); onDone() } },
         onDismiss = { confirmDelete = false },
     ) {
         de.chc.rechnung.ui.components.CannotBeUndone()

@@ -1,6 +1,5 @@
 package de.chc.rechnung
 
-import de.chc.rechnung.ui.onMain
 import de.chc.rechnung.verbund.ModuleApps as MA
 import android.os.Bundle
 import android.view.KeyEvent
@@ -229,8 +228,8 @@ internal fun RechnungAppRoot() {
                     pendingIncoming = null
                     incomingScope.launch {
                         val message = when (val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { de.chc.rechnung.domain.ReceivedInvoices.add(app, p.bytes, p.name) }) {
-                            is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Added -> { onMain { navController.navigate(Screen.ReceivedInvoice.withId(r.id)) }; "E-Rechnung gespeichert." }
-                            is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Duplicate -> { onMain { navController.navigate(Screen.ReceivedInvoice.withId(r.existingId)) }; "Diese Rechnung ist schon gespeichert." }
+                            is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Added -> { navController.navigate(Screen.ReceivedInvoice.withId(r.id)); "E-Rechnung gespeichert." }
+                            is de.chc.rechnung.domain.ReceivedInvoices.AddResult.Duplicate -> { navController.navigate(Screen.ReceivedInvoice.withId(r.existingId)); "Diese Rechnung ist schon gespeichert." }
                             is de.chc.rechnung.domain.ReceivedInvoices.AddResult.NotAnEInvoice -> r.reason
                         }
                         android.widget.Toast.makeText(ctx, message, android.widget.Toast.LENGTH_LONG).show()

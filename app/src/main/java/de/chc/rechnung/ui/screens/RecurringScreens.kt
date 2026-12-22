@@ -1,6 +1,5 @@
 package de.chc.rechnung.ui.screens
 
-import de.chc.rechnung.ui.onMain
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -578,7 +577,7 @@ fun RecurringEditScreen(planId: Long, onBack: () -> Unit) {
         confirmLabel = "Wiederkehrende Rechnung löschen",
         onConfirm = {
             confirmDelete = false
-            scope.launch { plan?.let { RecurringInvoices.delete(app, it) }; onMain { onBack() } }
+            scope.launch { plan?.let { RecurringInvoices.delete(app, it) }; onBack() }
         },
         onDismiss = { confirmDelete = false }
     ) {

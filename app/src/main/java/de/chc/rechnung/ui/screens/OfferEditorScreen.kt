@@ -1,6 +1,5 @@
 package de.chc.rechnung.ui.screens
 
-import de.chc.rechnung.ui.onMain
 import androidx.compose.foundation.layout.offset
 import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.actionButton
@@ -281,7 +280,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     "Ihre Eingaben werden automatisch gemerkt – auch wenn Sie die Seite verlassen. Eine Nummer bekommt das Angebot erst beim Abschließen.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 ) else OutlinedButton(
-                    onClick = { scope.launch { if (persist() != null) onMain { onDone() } } },
+                    onClick = { scope.launch { if (persist() != null) onDone() } },
                     enabled = customerId != null,
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
@@ -304,7 +303,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 } else {
                     if (status != OfferStatus.ABGELEHNT) {
                         Button(
-                            onClick = { scope.launch { val invoiceId = app.offerRepository.convertToInvoice(savedId); reload(savedId); onMain { onOpenInvoice(invoiceId) } } },
+                            onClick = { scope.launch { val invoiceId = app.offerRepository.convertToInvoice(savedId); reload(savedId); withContext(Dispatchers.Main) { onOpenInvoice(invoiceId) } } },
                             modifier = Modifier.actionButton()
                         ) { de.chc.rechnung.ui.components.FitText("In Rechnung umwandeln", fontWeight = FontWeight.Bold) }
                     }
@@ -331,14 +330,14 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 OutlinedButton(
                     onClick = {
                         if (zeitenMoved && projectId == null) de.chc.rechnung.verbund.ZeitenMoved.openZeitenApp(zCtx, offerId = savedId)
-                        else scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOffer(app, savedId); onMain { onOpenProject(pid) } }
+                        else scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOffer(app, savedId); withContext(Dispatchers.Main) { onOpenProject(pid) } }
                     },
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText(if (projectId != null) "Projekt öffnen (Zeiten)" else if (zeitenMoved) "In Zeiten & Projekte erfassen" else "Zeiten erfassen – Projekt anlegen") }
             }
             if (locked) {
                 TextButton(
-                    onClick = { scope.launch { val copyId = app.offerRepository.duplicateAsDraft(savedId); onMain { onOpenOffer(copyId) } } },
+                    onClick = { scope.launch { val copyId = app.offerRepository.duplicateAsDraft(savedId); withContext(Dispatchers.Main) { onOpenOffer(copyId) } } },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Als neues Angebot duplizieren") }
             }
@@ -440,7 +439,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             confirmLabel = if (savedId != 0L) "Angebot löschen" else "Eingaben verwerfen",
             onConfirm = {
                 showDeleteDialog = false
-                scope.launch { if (savedId != 0L) app.offerRepository.deleteDraft(savedId); discardUnfinished(); onMain { onDone() } }
+                scope.launch { if (savedId != 0L) app.offerRepository.deleteDraft(savedId); discardUnfinished(); onDone() }
             },
             onDismiss = { showDeleteDialog = false }
         ) {

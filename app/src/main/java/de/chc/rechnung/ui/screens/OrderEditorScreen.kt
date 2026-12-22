@@ -1,6 +1,5 @@
 package de.chc.rechnung.ui.screens
 
-import de.chc.rechnung.ui.onMain
 import androidx.compose.foundation.layout.offset
 import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.actionButton
@@ -374,7 +373,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     OutlinedButton(
                         onClick = {
                             if (zeitenMoved && projectId == null) de.chc.rechnung.verbund.ZeitenMoved.openZeitenApp(zCtx, orderId = savedId)
-                            else scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, savedId); onMain { onOpenProject(pid) } }
+                            else scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, savedId); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onOpenProject(pid) } }
                         },
                         modifier = Modifier.actionButton()
                     ) { de.chc.rechnung.ui.components.FitText(if (projectId != null) "Projekt öffnen (Zeiten)" else if (zeitenMoved) "In Zeiten & Projekte erfassen" else "Zeiten erfassen – Projekt anlegen") }
@@ -383,7 +382,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
             Spacer(Modifier.height(8.dp))
             if (!fixed) Button(
-                onClick = { scope.launch { if (persist() != null) onMain { onDone() } } },
+                onClick = { scope.launch { if (persist() != null) onDone() } },
                 enabled = customerId != null,
                 modifier = Modifier.actionButton()
             ) { de.chc.rechnung.ui.components.FitText("Speichern", fontWeight = FontWeight.Bold) }
@@ -435,7 +434,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     val r = app.orderRepository.cancelAndCopy(savedId)
                     discardUnfinished()
                     if (r.issuedInvoiceId != null) android.widget.Toast.makeText(context, "Die Rechnung zu diesem Auftrag ist schon abgeschlossen. Bitte unter Rechnungen stornieren.", android.widget.Toast.LENGTH_LONG).show()
-                    onMain { onOpenOrder(r.newOrderId) }
+                    onOpenOrder(r.newOrderId)
                 }
             },
             onDismiss = { showCancelDialog = false }
@@ -488,7 +487,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 scope.launch {
                     app.orderRepository.getOrderWithLineItems(savedId)?.order?.let { app.orderRepository.delete(it) }
                     discardUnfinished()
-                    onMain { onDone() }
+                    onDone()
                 }
             },
             onDismiss = { showDeleteDialog = false }

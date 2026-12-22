@@ -1,5 +1,4 @@
 package de.chc.rechnung.ui.screens
-import de.chc.rechnung.ui.onMain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.IconButton
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -51,7 +50,7 @@ fun TemplatesScreen(onOpenTemplate: (Long) -> Unit, onBack: (() -> Unit)? = null
                             lineItemColumnsJson = TemplateJson.encodeColumns(TemplateJson.defaultColumns())
                         )
                     )
-                    onMain { onOpenTemplate(id) }
+                    onOpenTemplate(id)
                 }
             }) { Icon(Icons.Filled.Add, contentDescription = "Neuer Vordruck") }
         }

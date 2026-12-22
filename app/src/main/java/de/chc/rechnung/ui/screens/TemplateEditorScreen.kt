@@ -1,5 +1,4 @@
 package de.chc.rechnung.ui.screens
-import de.chc.rechnung.ui.onMain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.OutlinedButton
@@ -211,7 +210,7 @@ fun TemplateEditorScreen(templateId: Long, onDone: () -> Unit) {
         scope.launch {
             if (removeBackgroundOnSave && templateId != 0L) VordruckBackgroundImport.deleteForTemplate(context, templateId)
             app.database.invoiceTemplateDao().upsert(buildTemplate())
-            onMain { onDone() }
+            onDone()
         }
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { saveTemplate() }

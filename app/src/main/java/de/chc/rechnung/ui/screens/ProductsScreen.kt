@@ -1,6 +1,5 @@
 package de.chc.rechnung.ui.screens
 
-import de.chc.rechnung.ui.onMain
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
@@ -532,7 +531,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 )
             )
             discardUnfinished()
-            onMain { onDone() }
+            onDone()
         }
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { saveProduct() }
@@ -723,7 +722,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                     onClick = {
                         scope.launch {
                             app.database.productDao().getById(productId)?.let { app.database.productDao().delete(it) }
-                            onMain { onDone() }
+                            onDone()
                         }
                     },
                     modifier = Modifier.actionButton()
