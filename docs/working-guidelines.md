@@ -1,4 +1,4 @@
-# Working guidelines – all sessions (M, B, C; formerly S, Z, P)
+# Working guidelines – all sessions (M, C, W, B; formerly S, Z, P)
 
 Consolidated 20.12.2026 by M from `CLAUDE.md`, `docs/decisions-log.md` and Claas's rules given in the S, Z, P and M
 chats. **One reference for every session.** If something here conflicts with a newer decisions-log entry, the log
@@ -90,15 +90,24 @@ others (Claas 17.12.); M tells the other session when it overrules.
 - Schema bumps: one owner (Z until Monday) so numbers never collide.
 - Log every decision in `docs/decisions-log.md` (Claas's wording, date, chat); keep `docs/open-questions.md` current.
 
-## 7. Roles from 22.12.2026 (Claas): M leads, C (Sonnet) and B (Haiku) take work by model
-- **M** (main session, Opus): assigns and organises all work, decides who does what; database schema, backup/restore,
-  tax/legal logic, numbering, cross-module interfaces, new decks and strategy, website claims and legal texts, brand
-  decisions, final German end-user text, decisions log and these guidelines, all version numbers, merges.
-- **C** (Sonnet, session „Bruce Rework“): clearly specified work in every area – UI fixes and small features, test
-  cases and screenshots, website and test-site pages, deck edits, brand assets, docs upkeep. Start prompt:
-  `docs/sprint/CHC-KON-Startprompt-Sonnet-261222-v1.md`.
-- **B** (Haiku): builds and aapt checks, Ablage uploads with source zip, packaging, exactly specified mechanical edits;
-  stops and reports to M on any failure. Start prompt: `docs/sprint/CHC-KON-Startprompt-Haiku-261222-v1.md`.
+## 7. Roles from 22.12.2026 (Claas): M leads, C, W and B take work by model
+| Area | M „Bruce Main“ (Opus) | C „Bruce Rework“ (Sonnet) | W „Bruce Website“ (Sonnet) | B „Bruce Build“ (Haiku) |
+|---|---|---|---|---|
+| App code | database schema, backup/restore, tax/legal logic, numbering, cross-module interfaces | UI fixes and small features with a clear description | – | exactly specified edits |
+| Testing | what feedback means, what gets fixed | test cases, screenshots | – | test builds |
+| Builds, hand-over | version numbers, merges, go-ahead | – | – | builds, aapt checks, zips, Ablage uploads |
+| Strategy | pricing, launch, roadmap, scenarios | – | – | – |
+| Presentations | new decks, storyline | edits to existing decks | – | export, packaging |
+| Website | claims, legal texts, price statements | – | building and updating pages | packaging |
+| Test site | what is tested | pages and cases | – | packaging |
+| Branding | brand decisions | assets from set rules | applying the brand on the website | resizing, renaming |
+| Texts, docs | final German user texts, decisions log, guidelines | drafts, README, app description | page text drafts | – |
+
+- **Push up to M (Claas, 22.12.2026):** C, W and B hand a task to M via `send_message` when it falls in M's column,
+  when a mistake could cost data, money or legal trouble, when a decision is needed, or when they are stuck. Say what
+  is needed, what is known and which files are affected. M does it or assigns it to the fitting session.
+- Start prompts: C `docs/sprint/CHC-KON-Startprompt-Sonnet-261222-v1.md`, B
+  `docs/sprint/CHC-KON-Startprompt-Haiku-261222-v1.md`. The website line in C's start prompt now belongs to W.
 - **One session per role, each started by Claas** (no parent/sub-session pairs; Claas 22.12.). B runs in
   „rechnungs-app“; Claas adds the Ablage key there (22.12.). Until it works, M uploads.
 - Contact by `send_message`; mailbox files (`mailbox-B-to-M.md`, `mailbox-C-to-M.md`, `mailbox-to-B.md`,

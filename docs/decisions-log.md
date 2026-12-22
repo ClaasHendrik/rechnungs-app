@@ -3404,3 +3404,8 @@ it – the uploaded and the sent files are then the same. B test-builds the same
 Replaces the entry above. Claas adds the Ablage key as a network secret on the environment „rechnungs-app“ himself
 (never in chat or repo). Once B's access check passes, B builds, checks, uploads and sends the hand-over set as in its
 start prompt. Until then M stands in.
+
+### 22.12.2026 – W „Bruce Website“ is a role of its own; complex work is pushed up to M (Claas, M chat)
+The website has its own session (W, Sonnet) for page updates; C („Bruce Rework“, Sonnet) no longer does website pages.
+C, W and B push complex or important tasks (e.g. legal texts, claims) to M, so the fitting model does them. Table by
+area and session: `docs/working-guidelines.md` §7.
