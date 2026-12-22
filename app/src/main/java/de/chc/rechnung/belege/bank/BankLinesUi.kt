@@ -1,5 +1,6 @@
 package de.chc.rechnung.belege.bank
 
+import de.chc.rechnung.ui.components.showUndo
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -171,6 +172,7 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
     var choose by remember { mutableStateOf<BankLine?>(null) }
     // Step 5: in the Belege app the payment is booked by Kontor, which can refuse or not answer – shown, never a crash.
     var bookError by remember { mutableStateOf<String?>(null) }
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     fun bookLine(line: BankLine, invoiceId: Long) = scope.launch {
         bookError = runCatching { BankImport.book(app, line, invoiceId) }.exceptionOrNull()?.let { it.message ?: "Die Zahlung konnte nicht gebucht werden." }
         reload++
@@ -178,7 +180,7 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
     LaunchedEffect(reload, lines.size) { openInvoices = withContext(Dispatchers.IO) { OpenInvoiceList.load(app) } }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Scaffold(topBar = {
+        Scaffold(snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) }, topBar = {
             TopAppBar(
                 title = { Text("Zahlungseingänge prüfen") },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
@@ -203,7 +205,12 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (match != null) Button(onClick = { bookLine(line, match.entry.invoiceId) }) { Text("Buchen") }
                                 OutlinedButton(onClick = { choose = line }) { Text(if (match != null) "Andere" else "Rechnung wählen") }
-                                TextButton(onClick = { scope.launch { BankImport.ignore(app, line) } }) { Text("Ignorieren") }
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        BankImport.ignore(app, line)
+                                        snackbar.showUndo("Zahlung ignoriert") { BankImport.restore(app, line) }
+                                    }
+                                }) { Text("Ignorieren") }
                             }
                         }
                     }

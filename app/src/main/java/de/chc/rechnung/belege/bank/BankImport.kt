@@ -227,4 +227,7 @@ object BankImport {
     }
 
     suspend fun ignore(app: RechnungApp, line: BankLine) = app.database.bankLineDao().setStatus(line.id, BankLineStatus.IGNORED.name, null)
+
+    /** „Rückgängig“: back to the status [line] had before. */
+    suspend fun restore(app: RechnungApp, line: BankLine) = app.database.bankLineDao().setStatus(line.id, line.status, line.invoiceId)
 }
