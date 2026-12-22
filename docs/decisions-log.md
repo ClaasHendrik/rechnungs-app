@@ -3384,3 +3384,7 @@ Roles and start prompts: `docs/working-guidelines.md` § 7. M keeps all version 
 ### 22.12.2026 – B folded into M (Claas, M chat)
 Claas: „Fold B into M“. Builds, aapt checks, Ablage uploads and packaging are done by M again; the Haiku session B
 ends. C (Sonnet) stays as set up above.
+
+### 22.12.2026 – C folded into M as well (Claas, M chat)
+Claas: „that works fine for me also, in that case you can fold the new R(ework) session into M as well“. M works
+alone again. C's two docs tasks (C-1, C-2) are merged into M's branch.

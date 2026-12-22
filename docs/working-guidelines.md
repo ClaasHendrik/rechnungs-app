@@ -1,4 +1,4 @@
-# Working guidelines – all sessions (M, C; formerly S, Z, P, B)
+# Working guidelines – all sessions (M; formerly S, Z, P, B, C)
 
 Consolidated 20.12.2026 by M from `CLAUDE.md`, `docs/decisions-log.md` and Claas's rules given in the S, Z, P and M
 chats. **One reference for every session.** If something here conflicts with a newer decisions-log entry, the log
@@ -90,15 +90,8 @@ others (Claas 17.12.); M tells the other session when it overrules.
 - Schema bumps: one owner (Z until Monday) so numbers never collide.
 - Log every decision in `docs/decisions-log.md` (Claas's wording, date, chat); keep `docs/open-questions.md` current.
 
-## 7. Roles from 22.12.2026 (Claas): M leads, C takes work by model
-- **M** (main session, Opus): assigns and organises all work, decides who does what; database schema, backup/restore,
-  tax/legal logic, numbering, cross-module interfaces, new decks and strategy, website claims and legal texts, brand
-  decisions, final German end-user text, decisions log and these guidelines, all version numbers, merges.
-- **C** (Sonnet): clearly specified work in every area – UI fixes and small features, test cases and screenshots,
-  website and test-site pages, deck edits, brand assets, docs upkeep. Start prompt:
-  `docs/sprint/CHC-KON-Startprompt-Sonnet-261222-v1.md`.
-- **B** (Haiku) was folded into M the same day (Claas, 22.12.2026): M does builds, aapt checks, uploads and
-  packaging itself. The Haiku start prompt stays as history.
-- Contact by `send_message`; mailbox files (`mailbox-C-to-M.md`, `mailbox-to-C.md`) only for what must persist.
-  Each session on its own branch; M merges.
-- Former roles (S, Z, P until 21.12.) ended; their mailboxes stay as history.
+## 7. Roles from 22.12.2026 (Claas): M alone
+Claas set up model-based sessions on 22.12.2026 (C = Sonnet, B = Haiku) and folded both back into M the same day.
+M does all work again, builds and uploads included. Both start prompts (`docs/sprint/CHC-KON-Startprompt-*-261222-v1.md`)
+stay as history and can be reused if sessions are split again. Former roles (S, Z, P until 21.12.) ended; their
+mailboxes stay as history.
