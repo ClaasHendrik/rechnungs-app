@@ -97,12 +97,10 @@ others (Claas 17.12.); M tells the other session when it overrules.
 - **C** (Sonnet, session „Bruce Rework“): clearly specified work in every area – UI fixes and small features, test
   cases and screenshots, website and test-site pages, deck edits, brand assets, docs upkeep. Start prompt:
   `docs/sprint/CHC-KON-Startprompt-Sonnet-261222-v1.md`.
-- **B** (Haiku): check builds and aapt checks, packaging, exactly specified mechanical edits; stops and reports to M on
-  any failure. No Ablage uploads: B's environment („rechnungs-app“) has no Ablage key. Start prompt: `docs/sprint/CHC-KON-Startprompt-Haiku-261222-v1.md`.
+- **B** (Haiku): builds and aapt checks, Ablage uploads with source zip, packaging, exactly specified mechanical edits;
+  stops and reports to M on any failure. Start prompt: `docs/sprint/CHC-KON-Startprompt-Haiku-261222-v1.md`.
 - **One session per role, each started by Claas** (no parent/sub-session pairs; Claas 22.12.). B runs in
-  „rechnungs-app“ (can build, cannot upload).
-- **Uploads (Claas, 22.12.2026): M.** Files cannot be passed between sessions, so M also builds the hand-over set it
-  uploads and sends; B test-builds the same commit first.
+  „rechnungs-app“; Claas adds the Ablage key there (22.12.). Until it works, M uploads.
 - Contact by `send_message`; mailbox files (`mailbox-B-to-M.md`, `mailbox-C-to-M.md`, `mailbox-to-B.md`,
   `mailbox-to-C.md`) only for what must persist. Each session on its own branch; M merges.
 - **Mail checks (Claas, 22.12.2026):** at least three per hour and session, as hourly scheduled tasks: M :03/:23/:43,

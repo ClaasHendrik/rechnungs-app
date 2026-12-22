@@ -3399,3 +3399,8 @@ sessions.“ So: C = Sonnet session „Bruce Rework“ (un-archived), B = one Ha
 B (Haiku) runs in the environment „rechnungs-app“, which has no Ablage key. Claas: M does the uploads. Consequence (M):
 APKs cannot be passed between sessions, so M builds the hand-over set itself, checks it with aapt, uploads and sends
 it – the uploaded and the sent files are then the same. B test-builds the same commit first and reports failures.
+
+### 22.12.2026 – Changed: B uploads after all, Claas adds the Ablage key (Claas, M chat)
+Replaces the entry above. Claas adds the Ablage key as a network secret on the environment „rechnungs-app“ himself
+(never in chat or repo). Once B's access check passes, B builds, checks, uploads and sends the hand-over set as in its
+start prompt. Until then M stands in.
