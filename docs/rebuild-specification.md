@@ -154,7 +154,7 @@ Everything runs on the JVM, no emulator/device needed: `./gradlew testDebugUnitT
 
 Test methods on 22.12.2026 (counted `@Test`, not run for this update): `:app` 524, `:scanner` 46, `:einkauf` 39, `:termine` 35, `:verbund` 32, `:zeiten` 17, `:belege` 15. They cover rules, Room migrations, repositories, the Verbund calls, backup safety and screenshot tests of user flows.
 
-**Caveat, stated plainly**: Robolectric has no real `PdfDocument` implementation, so PDF rendering is tested by drawing to a plain bitmap canvas instead, and the actual print/share/save *buttons* are only checked for presence, never actually tapped through to a real PDF. This has been flagged as needing real-device verification more than once and hasn't happened yet.
+**Caveat, stated plainly**: Robolectric has no real `PdfDocument` implementation, so PDF rendering is tested by drawing to a plain bitmap canvas instead, and the actual print/share/save *buttons* are only checked for presence, never actually tapped through to a real PDF. Real-device verification: device tests by Claas are running in the test week since 21.12.2026, and the results are kept in the test protocol. Print, share and PDF save are not yet confirmed as passed.
 
 ## 10. Build & signing
 
@@ -169,7 +169,7 @@ Test methods on 22.12.2026 (counted `@Test`, not run for this update): `:app` 52
 - **No POS/cash-register/TSE functionality**, and none is planned as a capability of this app — see `docs/business-process-map.md` and `docs/decisions-log.md` (05.11.2026 entry) for the reasoning. A future feature may *import* a cash register's own standard export (DSFinV-K) for reporting, but will never record a sale itself.
 - **No cloud sync, no accounts, no multi-user support yet** — "Team & Abgleich" is a planned future module, not built.
 - No order numbering, and no ongoing order/invoice sync beyond the initial link (Aufträge & Lieferungen).
-- No real-device verification of print/share/PDF-save for either document type (stated above, repeating deliberately since it's easy to miss).
+- Print, share and PDF save are not yet confirmed on a real device: device tests by Claas are running in the test week since 21.12.2026, results are kept in the test protocol (§9).
 - No GoBD certification. No online banking (bank statements are read from files). Recurring invoices and basic dunning (Mahnwesen) exist since. DATEV-Format (EXTF) files are part of the tax-advisor export since 0.9.6 (preview; see decisions log 05.12.2026). Since 0.9.6 there is also a "Belege & Ausgaben" package (`belege/`: expense receipts with photo/PDF, monthly bank statement files; tables `expenses`, `bank_statements`, DB v24) whose data goes into the tax-advisor ZIP (`Belege/`, `Belege.csv`, `Kontoauszuege/`) and the DATEV "Ausgaben" batches. (ZUGFeRD/XRechnung exist since 0.9.x.)
 
 
