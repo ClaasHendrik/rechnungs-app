@@ -132,15 +132,15 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
                     onDismissRequest = { step = null },
                     title = { Text("Auftrag als geliefert markieren?") },
                     text = { Text("Der Termin gehört zu: ${x.linkLabel.ifBlank { "Auftrag" }}. Soll der Auftrag am ${deDate(day)} als geliefert gelten?") },
-                    confirmButton = { TextButton(onClick = { delivered = true; step = DoneStep.INVOICE_DATE }) { Text("Ja, geliefert") } },
+                    confirmButton = { TextButton(onClick = { delivered = true; step = DoneStep.INVOICE_DATE }) { Text("Als geliefert markieren") } },
                     dismissButton = { TextButton(onClick = { step = null; done(C.Done(x.id, true, day.toString())) }) { Text("Nein, nur erledigt") } },
                 )
                 DoneStep.INVOICE_DATE -> AlertDialog(
                     onDismissRequest = { step = null },
                     title = { Text("Datum für die Rechnung übernehmen?") },
                     text = { Text("Soll der ${deDate(day)} als Liefer- bzw. Leistungsdatum in die Rechnung zum Auftrag übernommen werden?") },
-                    confirmButton = { TextButton(onClick = { step = null; done(C.Done(x.id, true, day.toString(), delivered, true)) }) { Text("Ja, übernehmen") } },
-                    dismissButton = { TextButton(onClick = { step = null; done(C.Done(x.id, true, day.toString(), delivered, false)) }) { Text("Nein") } },
+                    confirmButton = { TextButton(onClick = { step = null; done(C.Done(x.id, true, day.toString(), delivered, true)) }) { Text("Datum übernehmen") } },
+                    dismissButton = { TextButton(onClick = { step = null; done(C.Done(x.id, true, day.toString(), delivered, false)) }) { Text("Nicht übernehmen") } },
                 )
                 null -> Unit
             }
@@ -159,7 +159,7 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
                 title = { Text("Auch in den Handy-Kalender?") },
                 text = { Text("Ihr Kalender öffnet sich mit dem Termin; Sie speichern ihn dort.") },
                 confirmButton = { TextButton(onClick = { offerCalendar = false; toCalendar(x) }) { Text("In den Kalender") } },
-                dismissButton = { TextButton(onClick = { offerCalendar = false }) { Text("Nein") } },
+                dismissButton = { TextButton(onClick = { offerCalendar = false }) { Text("Jetzt nicht") } },
             )
             if (askDelete) LoudConfirmDialog(
                 title = if (x.isSeries) "Ganze Reihe löschen?" else "Termin löschen?",

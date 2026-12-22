@@ -125,7 +125,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
             }
         },
     ) {
-        Field("Titel", title) { title = it }
+        Field("Titel *", title) { title = it }
         Section("Art")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             C.KINDS.forEach { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(C.kindLabel(k)) }) }
@@ -155,7 +155,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
         if (chosen != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(chosen.name + chosen.address.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                TextButton(onClick = { customerId = null; link = null }) { Text("Entfernen") }
+                TextButton(onClick = { customerId = null; link = null }) { Text("Kunde entfernen") }
             }
         } else {
             Field("Kunde suchen", customerQuery) { customerQuery = it }

@@ -104,6 +104,7 @@ private fun Thumb(file: File, modifier: Modifier, label: String? = null) {
 @Composable
 fun StartScreen(
     scans: List<Pair<File, Int>>, onCamera: () -> Unit, onPickFiles: () -> Unit, onOpen: (File) -> Unit, onLicenses: () -> Unit,
+    note: String? = null,
     status: @Composable () -> Unit = {},
 ) {
     Scaffold(topBar = { ScannerBar("Scanner", actions = { IconButton(onClick = onLicenses) { Icon(Icons.Filled.Info, "Open-Source-Lizenzen") } }) }) { pad ->
@@ -122,6 +123,7 @@ fun StartScreen(
                     Icon(Icons.Filled.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text("Foto oder PDF auswählen")
                 }
             }
+            if (note != null) item { NoteText(note) }
             item { status() }
             if (scans.isNotEmpty()) item { Text("Ihre Scans", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
             items(scans, key = { it.first.name }) { (dir, pages) ->
@@ -181,10 +183,12 @@ fun PagesScreen(
     pages: List<File>, kind: Kind, onKind: (Kind) -> Unit,
     onUp: (Int) -> Unit, onDown: (Int) -> Unit, onRetake: (Int) -> Unit, onDelete: (Int) -> Unit,
     onAdd: () -> Unit, onRead: () -> Unit, onBack: () -> Unit,
+    note: String? = null,
 ) {
     Scaffold(topBar = { ScannerBar(if (pages.size == 1) "1 Seite" else "${pages.size} Seiten", onBack) }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (note != null) item { NoteText(note) }
                 itemsIndexed(pages, key = { _, f -> f.name }) { i, f ->
                     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -266,13 +270,19 @@ fun ResultScreen(
             }
         }
     }
-    if (confirmDelete) androidx.compose.material3.AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text("Scan löschen?") },
-        text = { Text("Das PDF und die Fotos dieses Scans werden von diesem Gerät gelöscht. Bereits geteilte Dateien bleiben, wo sie sind.") },
-        confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text("Löschen") } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Behalten") } },
-    )
+    // ui-rules 7: a deleted scan can't be brought back, so the loud warning.
+    if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Scan löschen?",
+        confirmLabel = "Scan löschen",
+        onConfirm = { confirmDelete = false; onDelete() },
+        onDismiss = { confirmDelete = false },
+    ) { Text("Das PDF und die Fotos dieses Scans werden von diesem Gerät gelöscht. Bereits geteilte Dateien bleiben, wo sie sind.") }
+}
+
+/** A short message from the last action (a file that couldn't be opened, reading failed …). */
+@Composable
+private fun NoteText(note: String) {
+    Text(note, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

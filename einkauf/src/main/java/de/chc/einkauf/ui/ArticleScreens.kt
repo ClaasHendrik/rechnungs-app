@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -103,7 +102,7 @@ private fun ArticleCard(a: C.Article, suppliers: Map<Long, String>, onClick: () 
             Text(
                 when {
                     pref != null -> "Einkauf ${Money.euro(pref.purchasePriceNet)} je ${pref.packUnit.ifBlank { a.unit }} bei ${suppliers[pref.supplierId] ?: "Lieferant"}"
-                    a.sources.isNotEmpty() -> "${a.sources.size} Bezugsquelle(n), keine bevorzugt"
+                    a.sources.isNotEmpty() -> if (a.sources.size == 1) "1 Bezugsquelle, nicht bevorzugt" else "${a.sources.size} Bezugsquellen, keine bevorzugt"
                     else -> "Noch keine Bezugsquelle"
                 },
                 style = MaterialTheme.typography.bodyMedium,
@@ -160,7 +159,7 @@ fun ArticleScreen(id: Long, reload: Int, onBack: () -> Unit, onOpenSource: (Long
                             if (s.preferred) "bevorzugt" else null,
                             if (s.id == best?.id) "günstigste" else null,
                             s.supplierItemNumber.takeIf { it.isNotBlank() }?.let { "Art.-Nr. $it" },
-                            s.leadTimeDays?.let { "Lieferzeit $it Tage" },
+                            s.leadTimeDays?.let { if (it == 1) "Lieferzeit 1 Tag" else "Lieferzeit $it Tage" },
                             s.priceDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.let { "Preis vom ${it.dayOfMonth}.${it.monthValue}.${it.year}" },
                         )
                         if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
@@ -272,11 +271,11 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
         }
         Field("Notizen", notes, singleLine = false) { notes = it }
     }
-    if (askDelete) AlertDialog(
-        onDismissRequest = { askDelete = false },
-        title = { Text("Bezugsquelle entfernen?") },
-        text = { Text("Der Lieferant und der Artikel bleiben erhalten.") },
-        confirmButton = { TextButton(onClick = { askDelete = false; deleting = true }) { Text("Entfernen") } },
-        dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Behalten") } },
-    )
+    // ui-rules 6 and 7: the prices of this source are gone for good, and the button names the action.
+    if (askDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
+        title = "Bezugsquelle entfernen?",
+        confirmLabel = "Bezugsquelle entfernen",
+        onConfirm = { askDelete = false; deleting = true },
+        onDismiss = { askDelete = false },
+    ) { Text("Preis und Angaben dieser Bezugsquelle werden gelöscht. Der Lieferant und der Artikel bleiben erhalten.") }
 }

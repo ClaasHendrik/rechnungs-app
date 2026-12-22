@@ -71,11 +71,11 @@ fun ScannerApp(model: ScanModel) {
 
     if (model.quotaBlocked) QuotaUsedUpDialog { model.quotaBlocked = false }
     when (val s = model.screen) {
-        Screen.Start -> StartScreen(model.scans, onCamera = openCamera, onPickFiles = pick, onOpen = model::open, onLicenses = { model.screen = Screen.Licenses }) {
+        Screen.Start -> StartScreen(model.scans, onCamera = openCamera, onPickFiles = pick, onOpen = model::open, onLicenses = { model.screen = Screen.Licenses }, note = model.note, status = {
             QuotaCard(model.quota, model.unlimited, model.kontorPaid, BuildConfig.TEST_UNLOCKED, model.tryQuota,
                 onTryQuota = model::changeTryQuota, onStartWindow = model::startWindow)
             de.chc.scanner.ui.ScannerKontorNotice()
-        }
+        })
         is Screen.Camera -> CameraScreen(
             shutter, model.pages, s.retake, model.busy, model.note,
             onShoot = {
@@ -90,7 +90,7 @@ fun ScannerApp(model: ScanModel) {
             model.pages, model.kind, onKind = { model.kind = it },
             onUp = { model.move(it, it - 1) }, onDown = { model.move(it, it + 1) },
             onRetake = { model.screen = Screen.Camera(it) }, onDelete = model::deletePage,
-            onAdd = openCamera, onRead = model::read, onBack = model::back,
+            onAdd = openCamera, onRead = model::read, onBack = model::back, note = model.note,
         )
         is Screen.Working -> WorkingScreen(s.done, s.total)
         is Screen.Result -> {

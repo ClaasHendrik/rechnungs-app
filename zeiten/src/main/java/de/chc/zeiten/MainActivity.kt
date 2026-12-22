@@ -199,12 +199,14 @@ private fun HandbackCard(pending: de.chc.rechnung.zeiten.ZeitenTransfer.Summary,
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
+    val projects = if (pending.projects == 1) "1 Projekt" else "${pending.projects} Projekte"
+    val entries = if (pending.entries == 1) "1 Zeiteintrag" else "${pending.entries} Zeiteinträgen"
     Card {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Daten an Kontor zurückgeben", fontWeight = FontWeight.Bold)
             Text(
                 "Zeiten & Projekte speichert jetzt alles in Kontor – so ist alles in einer Datensicherung. In dieser App liegen noch " +
-                    "${pending.projects} Projekte mit ${pending.entries} Zeiteinträgen. Geben Sie sie an Kontor zurück; danach erfassen Sie wie gewohnt hier.",
+                    "$projects mit $entries. Geben Sie alles an Kontor zurück; danach erfassen Sie wie gewohnt hier.",
                 style = MaterialTheme.typography.bodyMedium
             )
             problem?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }

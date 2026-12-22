@@ -83,7 +83,7 @@ fun InvoicesList(reload: Int, onOpen: (Long) -> Unit, onChanged: () -> Unit) {
         if (done.isNotEmpty()) item { Section("Erledigt") }
         items(done, key = { "d" + it.id }) { inv ->
             val ware = inv.splits.count { it.kind == Splits.WARE }
-            InvoiceCard(inv, if (ware == 0) "alles Betriebsausgabe" else "$ware von ${Splits.indexes(inv).size} Positionen Ware/Material", onOpen)
+            InvoiceCard(inv, if (ware == 0) "alles Betriebsausgabe" else "$ware von ${Splits.indexes(inv).size} ${if (Splits.indexes(inv).size == 1) "Position" else "Positionen"} Ware/Material", onOpen)
         }
         if (others.isNotEmpty()) item {
             TextButton(onClick = { showOthers = !showOthers }, modifier = Modifier.fillMaxWidth()) {
