@@ -73,7 +73,7 @@ build, no exceptions:**
   trusting the filename alone.
 
 **Mailbox rhythm (Claas, 22.12.2026):** M, B and C each check mail three times an hour (scheduled tasks: M :03/:23/:43,
-C :08/:28/:48, B :13/:33/:53) and after every completed task; one line when nothing is new. The sessions message each
+C :08/:28/:48, B :13/:33/:53; paused 01:00–06:00 Berlin time) and after every completed task; one line when nothing is new. The sessions message each
 other directly with `send_message`; tasks come from M. (Replaces the 18.12. rhythm with S and Z.)
 
 **Decision precedence (Claas, 17.12.2026):** decisions logged by the main session (branch `claude/eager-ride-0wcwep`)

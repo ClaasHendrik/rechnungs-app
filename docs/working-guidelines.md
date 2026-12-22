@@ -104,6 +104,6 @@ others (Claas 17.12.); M tells the other session when it overrules.
 - Contact by `send_message`; mailbox files (`mailbox-B-to-M.md`, `mailbox-C-to-M.md`, `mailbox-to-B.md`,
   `mailbox-to-C.md`) only for what must persist. Each session on its own branch; M merges.
 - **Mail checks (Claas, 22.12.2026):** at least three per hour and session, as hourly scheduled tasks: M :03/:23/:43,
-  C :08/:28/:48, B :13/:33/:53; nothing new = one line only. M, B and C may message each other directly; tasks come
+  C :08/:28/:48, B :13/:33/:53, paused 01:00–06:00 Berlin time; nothing new = one line only. M, B and C may message each other directly; tasks come
   from M.
 - Former roles (S, Z, P until 21.12.) ended; their mailboxes stay as history.
