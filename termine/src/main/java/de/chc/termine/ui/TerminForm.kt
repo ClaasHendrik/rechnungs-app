@@ -125,7 +125,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
             }
         },
     ) {
-        Field("Titel", title) { title = it }
+        Field("Titel *", title) { title = it }
         Section("Art")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             C.KINDS.forEach { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(C.kindLabel(k)) }) }
