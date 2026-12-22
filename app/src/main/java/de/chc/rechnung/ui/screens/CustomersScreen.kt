@@ -220,7 +220,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                 toSave.logExplicitChoices(checkState)
                 CustomerAddressesStore.save(app.database, toSave.toCustomer(customerId), addresses)
                 discardUnfinished()
-                onDone()
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onDone() } // back to the main thread before navigating
             }
         }
     }
@@ -237,7 +237,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                 toSave.logExplicitChoices(checkState)
                 CustomerAddressesStore.save(app.database, toSave.toCustomer(customerId, draft = true), addresses)
                 discardUnfinished()
-                onDone()
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onDone() } // back to the main thread before navigating
             }
         }
     }
@@ -344,7 +344,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                                 try {
                                     app.database.customerDao().getById(customerId)?.let { app.database.customerDao().delete(it) }
                                     discardUnfinished()
-                                    onDone()
+                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onDone() } // back to the main thread before navigating
                                 } catch (e: Exception) {
                                     deleteError = "Kunde kann nicht gelöscht werden, solange Rechnungen, Angebote, Aufträge" + (if (de.chc.rechnung.Modules.zeiten) " oder Projekte" else "") + " auf ihn verweisen."
                                 }
