@@ -3449,3 +3449,8 @@ The way M, B, C and W worked today (M assigns, the others deliver, M reviews bef
 on; we improve from here as much as possible, but not „by any and all means“: dream big, stay grounded in the real
 world, always be ready and happy to change. In practice: after each round M names one thing that slowed us down and
 fixes it. First one: a new test must have passed once, run alone, before it is merged (the phone twins of 21.12. had not).
+
+### 22.12.2026 – Working principles for all sessions (Claas, M chat)
+Claas: the priority is „a sound, working and robust output“; earlier is „a preference only“; „no hard feelings“ about
+oversights. He asked to make this part of the overall working principles → `docs/working-guidelines.md` §0, short form in
+`CLAUDE.md`. Includes the „floor“ entry above.

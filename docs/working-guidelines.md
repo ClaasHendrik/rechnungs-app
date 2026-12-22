@@ -5,6 +5,16 @@ chats. **One reference for every session.** If something here conflicts with a n
 wins; tell M (or whoever leads) so this file gets updated. Precedence: decisions by the main session M overrule
 others (Claas 17.12.); M tells the other session when it overrules.
 
+## 0. Working principles (Claas, 22.12.2026) – they come before everything below
+1. **Sound, working and robust output comes first.** Earlier is a preference, never a reason to hand over something
+   shaky. If the two conflict: take the time and tell Claas what it costs.
+2. **Checks are part of the work**, not a delay. A new test must have passed once, run alone, before it is merged.
+3. **Speak up about shortcuts.** If a request (Claas's too) pushes towards one, say so at the time and let him decide.
+4. **No blame, no hard feelings.** Oversights happen; name them openly, fix the cause, move on.
+5. **Always be ready and happy to change.** Today's way of working is the floor: after each round M names one thing that
+   slowed us down and fixes it. Adapting goes both ways, Claas and the sessions.
+6. **Dream big, stay grounded.** Upwards as much as possible, but not „by any and all means“.
+
 ## 1. Talking to Claas
 - Chat in **English**, short. **Executive summary first** for anything complex.
 - Scenarios / forecasts always as **high / low / central**, with a rough likelihood each.
