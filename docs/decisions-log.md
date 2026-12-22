@@ -3380,3 +3380,7 @@ handled in the one session running the required and sensible model … you are t
 probably ‚better‘ who gets to do what.“ Fable is not used (not in the entry-level plan). M decides per task: risky or
 judgement-heavy work stays with M (Opus), clearly specified work goes to C (Sonnet), mechanical work to B (Haiku).
 Roles and start prompts: `docs/working-guidelines.md` § 7. M keeps all version numbers and the merge.
+
+### 22.12.2026 – B folded into M (Claas, M chat)
+Claas: „Fold B into M“. Builds, aapt checks, Ablage uploads and packaging are done by M again; the Haiku session B
+ends. C (Sonnet) stays as set up above.

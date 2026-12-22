@@ -1,4 +1,4 @@
-# Working guidelines – all sessions (M, B, C; formerly S, Z, P)
+# Working guidelines – all sessions (M, C; formerly S, Z, P, B)
 
 Consolidated 20.12.2026 by M from `CLAUDE.md`, `docs/decisions-log.md` and Claas's rules given in the S, Z, P and M
 chats. **One reference for every session.** If something here conflicts with a newer decisions-log entry, the log
@@ -90,15 +90,15 @@ others (Claas 17.12.); M tells the other session when it overrules.
 - Schema bumps: one owner (Z until Monday) so numbers never collide.
 - Log every decision in `docs/decisions-log.md` (Claas's wording, date, chat); keep `docs/open-questions.md` current.
 
-## 7. Roles from 22.12.2026 (Claas): M leads, B and C take work by model
+## 7. Roles from 22.12.2026 (Claas): M leads, C takes work by model
 - **M** (main session, Opus): assigns and organises all work, decides who does what; database schema, backup/restore,
   tax/legal logic, numbering, cross-module interfaces, new decks and strategy, website claims and legal texts, brand
   decisions, final German end-user text, decisions log and these guidelines, all version numbers, merges.
 - **C** (Sonnet): clearly specified work in every area – UI fixes and small features, test cases and screenshots,
   website and test-site pages, deck edits, brand assets, docs upkeep. Start prompt:
   `docs/sprint/CHC-KON-Startprompt-Sonnet-261222-v1.md`.
-- **B** (Haiku): builds and aapt checks, Ablage uploads with source zip, packaging, exactly specified mechanical edits;
-  stops and reports to M on any failure. Start prompt: `docs/sprint/CHC-KON-Startprompt-Haiku-261222-v1.md`.
-- Contact by `send_message`; mailbox files (`mailbox-B-to-M.md`, `mailbox-C-to-M.md`, `mailbox-to-B.md`,
-  `mailbox-to-C.md`) only for what must persist. Each session on its own branch; M merges.
+- **B** (Haiku) was folded into M the same day (Claas, 22.12.2026): M does builds, aapt checks, uploads and
+  packaging itself. The Haiku start prompt stays as history.
+- Contact by `send_message`; mailbox files (`mailbox-C-to-M.md`, `mailbox-to-C.md`) only for what must persist.
+  Each session on its own branch; M merges.
 - Former roles (S, Z, P until 21.12.) ended; their mailboxes stay as history.
