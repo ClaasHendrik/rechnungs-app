@@ -3388,3 +3388,9 @@ ends. C (Sonnet) stays as set up above.
 ### 22.12.2026 – C folded into M as well (Claas, M chat)
 Claas: „that works fine for me also, in that case you can fold the new R(ework) session into M as well“. M works
 alone again. C's two docs tasks (C-1, C-2) are merged into M's branch.
+
+### 22.12.2026 – Correction: B and C stay; one session each, no sub-sessions (Claas, M chat)
+The two entries above („B folded into M“, „C folded into M as well“) were M's misreading and are void. Claas:
+„I want to have separate sessions running Haiku and Sonnet, I just want SINGLE sessions doing that not parent and sub
+sessions.“ So: C = Sonnet session „Bruce Rework“ (un-archived), B = one Haiku session that Claas starts himself in the
+„Billing App“ environment (the parent/child pair „Bruce Build“ + „Build (B, Haiku)“ stays archived).
