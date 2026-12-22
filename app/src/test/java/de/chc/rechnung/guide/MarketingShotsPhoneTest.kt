@@ -143,3 +143,21 @@ internal fun writePagePhone(name: String, t: de.chc.rechnung.data.InvoiceTemplat
     val dir = File(System.getProperty("shots.dir") ?: "build/guide-shots").apply { mkdirs() }
     File(dir, name).outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
 }
+
+/** Store listing: the backup page on a phone (same invented set-up as the tablet shot marketing_06). */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = MARKETING_PHONE)
+class MarketingPhone06Test : MarketingHarness() {
+    @Test fun shot() {
+        seedMarketing()
+        de.chc.rechnung.domain.backup.BackupConfig(app).apply {
+            setTarget(de.chc.rechnung.domain.backup.BackupConfig.TargetKind.FOLDER, android.net.Uri.parse("content://example/tree/backup"), "Google Drive › Holzhandel-Sicherung")
+            password = "beispiel-passwort"
+            recordSuccess("x", LocalDate.of(2027, 1, 21).atTime(6, 30).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), "Rechnungen_Sicherung_2027-01-21.zip")
+        }
+        startApp()
+        waitFor(hasContentDescription("Neue Rechnung"))
+        goTo("Datensicherung")
+        Thread.sleep(500); compose.waitForIdle()
+        shot("p06_backup")
+    }
+}
