@@ -125,7 +125,7 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
                     Text("Noch keine Kunden angelegt.", style = MaterialTheme.typography.bodyMedium)
-                    androidx.compose.material3.Button(onClick = { onOpenCustomer(0L) }) { Text("Ersten Kunden anlegen") }
+                    de.chc.rechnung.ui.components.Button(onClick = { onOpenCustomer(0L) }) { Text("Ersten Kunden anlegen") }
                 }
             }
         } else {

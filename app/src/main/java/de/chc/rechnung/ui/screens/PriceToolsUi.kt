@@ -182,7 +182,7 @@ internal fun BulkPriceDialog(
                     done = "Erledigt: ${counted(n, "Preis", "Preise")} geändert." + (if (chosen.isNotEmpty()) " ${counted(chosen.size, "wiederkehrende Rechnung", "wiederkehrende Rechnungen")} angepasst." else "")
                     running = false
                 }
-            }) { Text(if (effective > 0) "$effective Preise ändern" else "Preise ändern") }
+            }) { Text(if (effective > 0) counted(effective, "Preis ändern", "Preise ändern") else "Preise ändern") }
         },
         dismissButton = { if (done == null) TextButton(onClick = onDismiss, enabled = !running) { Text("Abbrechen") } }
     )

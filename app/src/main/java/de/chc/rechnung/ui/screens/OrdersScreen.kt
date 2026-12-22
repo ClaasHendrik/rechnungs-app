@@ -68,7 +68,7 @@ fun OrdersScreen(
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
                     Text("Noch kein Auftrag angelegt.")
-                    androidx.compose.material3.Button(onClick = { onOpenOrder(0L) }) { Text("Ersten Auftrag anlegen") }
+                    de.chc.rechnung.ui.components.Button(onClick = { onOpenOrder(0L) }) { Text("Ersten Auftrag anlegen") }
                 }
             }
         } else {

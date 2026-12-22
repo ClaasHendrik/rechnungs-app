@@ -65,7 +65,7 @@ fun OffersScreen(
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
                     Text("Noch kein Angebot angelegt.")
-                    androidx.compose.material3.Button(onClick = { onOpenOffer(0L) }) { Text("Erstes Angebot schreiben") }
+                    de.chc.rechnung.ui.components.Button(onClick = { onOpenOffer(0L) }) { Text("Erstes Angebot schreiben") }
                 }
             }
         } else {

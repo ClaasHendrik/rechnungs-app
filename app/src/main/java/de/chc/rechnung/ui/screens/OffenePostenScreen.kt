@@ -104,7 +104,7 @@ fun OffenePostenScreen(onBack: () -> Unit, onOpenInvoice: (de.chc.rechnung.data.
             }
             item {
                 Text(
-                    "Bezahlte und stornierte Rechnungen finden Sie unten unter „Rechnungen“.",
+                    "Bezahlte und stornierte Rechnungen finden Sie unter „Rechnungen“.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = Gap.s)
                 )
