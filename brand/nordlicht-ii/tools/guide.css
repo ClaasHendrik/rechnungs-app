@@ -1,0 +1,91 @@
+@font-face{font-family:"DM Sans";src:url("file://@NL@/fonts/DMSans.ttf");font-weight:100 1000}
+@font-face{font-family:"DM Mono";src:url("file://@NL@/fonts/DMMono-Regular.ttf");font-weight:400}
+@font-face{font-family:"DM Mono";src:url("file://@NL@/fonts/DMMono-Medium.ttf");font-weight:500}
+@page{size:297mm 210mm;margin:0}
+:root{--midnight:@midnight@;--snow:@snow@;--coral:@coral@;--accent:@accent@;--mint:@mint@;--dusk:@dusk@;--frost:@frost@;--line:@line@}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--snow);color:var(--midnight);font-family:"DM Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.45}
+.page{width:297mm;height:210mm;padding:16mm 18mm 20mm;position:relative;overflow:hidden;page-break-after:always;background:var(--snow)}
+.page.dark{background:var(--midnight);color:var(--snow)}
+footer{position:absolute;left:18mm;right:18mm;bottom:8mm;display:flex;justify-content:space-between;align-items:center;font-size:8pt;color:var(--dusk);border-top:1px solid var(--line);padding-top:3mm}
+.dark footer{color:var(--frost);border-color:#2A3658}
+footer .conf{color:var(--accent);font-family:"DM Mono";letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+.dark footer .conf{color:#F2826F}
+.kicker{font-family:"DM Mono";font-weight:500;font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:2mm}
+.dark .kicker{color:#F2826F}
+h1.display{font-size:58pt;line-height:1.05;letter-spacing:-.02em;margin:4mm 0 5mm;font-weight:700}
+h2{font-size:21pt;line-height:1.2;letter-spacing:-.015em;margin:0 0 6mm;font-weight:700}
+h3{font-size:12.5pt;margin:0 0 2mm;font-weight:700}
+.cover{padding-top:22mm}
+.lead{font-size:15pt;max-width:200mm;color:var(--frost)}
+.coverlogos{display:flex;gap:14mm;align-items:center;margin:16mm 0 10mm;flex-wrap:wrap}
+.meta{font-family:"DM Mono";font-size:9pt;color:var(--frost)}
+.muted{color:var(--dusk)}
+.mono{font-family:"DM Mono";font-size:8.5pt}
+.t{width:100%;border-collapse:collapse;margin-bottom:6mm}
+.t th{text-align:left;font-family:"DM Mono";font-weight:500;font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:var(--dusk);border-bottom:1px solid var(--line);padding:2mm}
+.t td{padding:2.4mm 2mm;border-bottom:1px solid var(--line);vertical-align:middle}
+.t.tight td{padding:1mm 2mm;font-size:8.5pt}
+.t.tight td.muted{font-size:7.8pt}
+.sw{display:inline-block;width:3.6mm;height:3.6mm;border-radius:1mm;margin-right:1.6mm;vertical-align:-0.6mm;border:1px solid rgba(16,26,51,.15)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin-bottom:5mm}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7mm;margin-bottom:6mm}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:5mm}
+.card.warn{border-left:4px solid #8A5A12}
+.card p{margin:0}
+.ticks{position:relative;padding:4mm 5mm}
+.ticks:before,.ticks:after{content:"";position:absolute;width:6mm;height:6mm;border:0 solid var(--tc)}
+.ticks:before{left:0;top:0;border-left-width:4px;border-top-width:4px}
+.ticks:after{right:0;bottom:0;border-right-width:4px;border-bottom-width:4px}
+.big{font-size:15pt;line-height:1.35;margin:0}
+.logogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm;padding:7mm;border-radius:13px;margin-bottom:4mm;align-items:center}
+.logogrid.light{background:#fff;border:1px solid var(--line)}
+.logogrid.darkbg{background:var(--midnight)}
+.lg{display:flex;flex-direction:column;align-items:flex-start;gap:1.5mm}
+.markrow{display:flex;gap:7mm;flex-wrap:wrap;margin:3mm 0}
+.lg.sm span{font-family:"DM Mono";font-size:6.5pt;color:var(--dusk)}
+.note{font-size:8.6pt;color:var(--dusk);max-width:250mm;margin:3mm 0 0}
+ul{margin:0;padding-left:5mm}
+li{margin-bottom:1.6mm}
+ul.dont li::marker{content:"✕  ";color:#A8322A}
+.clear{margin-top:6mm;display:inline-flex;flex-direction:column;gap:2mm;padding:8mm;border:1.5px dashed var(--coral);border-radius:4px}
+.clear span{font-family:"DM Mono";font-size:7.5pt;color:var(--accent)}
+.swgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm;margin-bottom:5mm}
+.swgrid.s6{grid-template-columns:repeat(7,1fr);gap:3.5mm}
+.swc{display:flex;flex-direction:column;gap:.6mm}
+.swc .chip{height:14mm;border-radius:10px;border:1px solid var(--line);margin-bottom:1.5mm}
+.swc.big .chip{height:26mm}
+.swc small{font-size:7.5pt;color:var(--dusk);line-height:1.3}
+.prop{display:flex;height:11mm;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-bottom:4mm;font-family:"DM Mono";font-size:8pt;color:#fff}
+.prop div{display:flex;align-items:center;padding-left:3mm}
+.small2{font-size:9.4pt}
+.small{font-size:8.4pt;color:var(--dusk);margin:2mm 0 0}
+.t.type td{padding:1.6mm 2mm}
+.t.type td:first-child{width:38mm}
+.t.type td.muted{font-size:8pt;width:70mm}
+.grounds{display:grid;grid-template-rows:repeat(3,1fr);gap:2mm}
+.grounds div{border-radius:8px;padding:2.5mm 3mm;font-weight:700;font-size:9pt}
+.grounds small{font-weight:400;font-size:7.5pt;opacity:.85}
+.shapes{display:flex;gap:4mm}
+.shapes div{width:22mm;height:22mm;background:var(--midnight);color:#fff;font-family:"DM Mono";font-size:7.5pt;display:flex;align-items:center;justify-content:center;text-align:center}
+.shapes .tile{border-radius:24%}
+.spacing{display:flex;align-items:flex-end;gap:4mm}
+.spc{display:flex;flex-direction:column;gap:1.5mm;align-items:flex-start}
+.spc div{max-width:20mm;max-height:20mm}
+.spc span{font-size:6.8pt}
+.footdemo{display:flex;justify-content:space-between;background:var(--midnight);color:var(--frost);border-radius:8px;padding:4mm 5mm;font-size:8.5pt}
+.footdemo .conf{color:#F2826F;font-family:"DM Mono";letter-spacing:.14em}
+.mrow{display:flex;flex-wrap:wrap;gap:3.5mm;align-items:flex-start;margin-bottom:5mm}
+.mhead{width:100%;font-family:"DM Mono";font-weight:500;font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:var(--dusk)}
+.mt{width:25.5mm;display:flex;flex-direction:column;gap:.6mm;font-size:7.6pt;line-height:1.25}
+.mt b{font-family:"DM Mono";font-weight:500;font-size:8pt;margin-top:1mm}
+.mt small{font-size:7pt;color:var(--dusk)}
+.mrow.fam{gap:8mm;margin:4mm 0 7mm}
+.mrow.fam .mt{width:32mm;font-size:8.5pt}
+
+.swgrid.s6 .chip{height:8mm}
+.swgrid.s6 small{font-size:6.6pt}
+.swgrid.s6{margin-bottom:3mm}
+.t.tight td{padding:.55mm 2mm;font-size:8pt}
+.t.tight td.muted{font-size:7.2pt}
+.t.tight th{padding:1mm 2mm}
