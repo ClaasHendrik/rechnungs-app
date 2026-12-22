@@ -30,3 +30,9 @@ Not checked: a real device, TalkBack, tablet screenshots.
 
 `zeiten` `AllOrNothingTest.crewEntryIsOneStepAndARefusalIsCalm` failed once in a full module run (scroll target not
 found) and passed alone, with and without the change. It is already listed in `tools/known-flaky.txt`.
+
+## M's decisions (22.12.2026)
+
+German texts in the „Fixed“ table: approved. Open items 1–7 all go to C as task C-4: 1 as proposed; 2 with „Rückgängig“;
+3 the colour Kontor uses for „überfällig“, no new colour; 4 „Dieses Projekt hat keine erfassten Zeiten.“ / „die eine
+erfasste Zeit“; 5 „Selbst eintragen“; 6 chips wrap into two rows; 7 „Neues Projekt“ below the title on narrow screens.
