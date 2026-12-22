@@ -152,12 +152,14 @@ private fun HandbackCard(pending: de.chc.rechnung.belege.BelegeTransfer.Summary,
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
+    val receipts = if (pending.receipts == 1) "1 Beleg" else "${pending.receipts} Belege"
+    val statements = if (pending.statements == 1) "1 Kontoauszug" else "${pending.statements} Kontoauszüge"
     Card {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Daten an Kontor zurückgeben", fontWeight = FontWeight.Bold)
             Text(
                 "Belege & Ausgaben speichert jetzt alles in Kontor – so ist alles in einer Datensicherung. In dieser App liegen noch " +
-                    "${pending.receipts} Belege und ${pending.statements} Kontoauszüge. Geben Sie sie an Kontor zurück; danach erfassen Sie wie gewohnt hier.",
+                    "$receipts und $statements. Geben Sie alles an Kontor zurück; danach erfassen Sie wie gewohnt hier.",
                 style = MaterialTheme.typography.bodyMedium
             )
             problem?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
@@ -168,7 +170,7 @@ private fun HandbackCard(pending: de.chc.rechnung.belege.BelegeTransfer.Summary,
                     busy = false
                     r.onSuccess { onDone() }.onFailure {
                         problem = if (it is KontorHandback.Mismatch || it is KontorRefused) it.message
-                        else "Zurückgeben nicht möglich: ${it.message ?: "unbekannter Fehler"}. Hier ist nichts gelöscht."
+                        else "Das Zurückgeben hat nicht geklappt. Hier ist nichts gelöscht – bitte versuchen Sie es noch einmal."
                     }
                 }
             }) { Text(if (busy) "Wird zurückgegeben …" else "Jetzt an Kontor zurückgeben") }
