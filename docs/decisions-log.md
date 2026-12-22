@@ -3394,3 +3394,8 @@ The two entries above („B folded into M“, „C folded into M as well“) wer
 „I want to have separate sessions running Haiku and Sonnet, I just want SINGLE sessions doing that not parent and sub
 sessions.“ So: C = Sonnet session „Bruce Rework“ (un-archived), B = one Haiku session that Claas starts himself in the
 „Billing App“ environment (the parent/child pair „Bruce Build“ + „Build (B, Haiku)“ stays archived).
+
+### 22.12.2026 – M does the Ablage uploads (Claas, M chat)
+B (Haiku) runs in the environment „rechnungs-app“, which has no Ablage key. Claas: M does the uploads. Consequence (M):
+APKs cannot be passed between sessions, so M builds the hand-over set itself, checks it with aapt, uploads and sends
+it – the uploaded and the sent files are then the same. B test-builds the same commit first and reports failures.
