@@ -718,11 +718,16 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
             ) { de.chc.rechnung.ui.components.FitText("Speichern") }
 
             if (productId > 0L) {
+                // ui-rules 7: loud warning first. Invoices, offers, orders and recurring plans copy their lines and
+                // only lose the link; supply sources and stock history of the article go with it (database cascade).
+                var askDelete by remember { mutableStateOf(false) }
+                var einkaufToo by remember { mutableStateOf(false) }
                 OutlinedButton(
                     onClick = {
                         scope.launch {
-                            app.database.productDao().getById(productId)?.let { app.database.productDao().delete(it) }
-                            onDone()
+                            einkaufToo = app.database.einkaufDao().sourcesFor(productId).isNotEmpty() ||
+                                app.database.lagerDao().item(productId) != null
+                            askDelete = true
                         }
                     },
                     modifier = Modifier.actionButton()
@@ -730,6 +735,22 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                     Icon(Icons.Filled.Delete, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text("Artikel löschen")
+                }
+                if (askDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
+                    title = "Artikel löschen?",
+                    confirmLabel = "Artikel löschen",
+                    onConfirm = {
+                        askDelete = false
+                        scope.launch {
+                            app.database.productDao().getById(productId)?.let { app.database.productDao().delete(it) }
+                            onDone()
+                        }
+                    },
+                    onDismiss = { askDelete = false }
+                ) {
+                    Text("Vorhandene Rechnungen, Angebote und Aufträge behalten ihre Positionen." +
+                        if (einkaufToo) " Bezugsquellen und Lagerbestand dieses Artikels werden mit gelöscht." else "")
+                    de.chc.rechnung.ui.components.CannotBeUndone()
                 }
             }
         }
