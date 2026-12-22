@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.counted
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.InfoNote
 import de.chc.rechnung.ui.components.TopAppBar
@@ -553,7 +554,7 @@ private fun RestoreConfirmDialog(
                 } else {
                     if (current.finalizedInvoices > backup.finalizedInvoices) {
                         Text(
-                            "Achtung: Das Gerät hat ${current.finalizedInvoices - backup.finalizedInvoices} abgeschlossene Rechnung(en) mehr als das Backup. " +
+                            "Achtung: Das Gerät hat ${counted(current.finalizedInvoices - backup.finalizedInvoices, "abgeschlossene Rechnung", "abgeschlossene Rechnungen")} mehr als das Backup. " +
                                 "Sie fehlen nach dem Wiederherstellen (sie bleiben in der Sicherheitskopie).",
                             color = de.chc.rechnung.ui.theme.AppColors.current.danger
                         )

@@ -163,7 +163,7 @@ class Marketing03Test : MarketingHarness() {
         seedMarketing(); startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
         tap(rail("Kunden"))
-        waitForText("Kundendatenbank")
+        waitForText("Kunden")
         tap(row("Hofgut Seebach"))
         waitForText("Kunde bearbeiten")
         Thread.sleep(300); compose.waitForIdle()

@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.components.TopAppBar
@@ -62,7 +63,10 @@ fun OffersScreen(
     ) { padding ->
         if (offers.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Noch kein Angebot angelegt.")
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                    Text("Noch kein Angebot angelegt.")
+                    androidx.compose.material3.Button(onClick = { onOpenOffer(0L) }) { Text("Erstes Angebot schreiben") }
+                }
             }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding)) {

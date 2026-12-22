@@ -36,7 +36,7 @@ open class R096DatenschutzTest : GuideHarness() {
     @Test fun datenschutz() {
         seedBase()
         startApp()
-        tap(rail("Kunden")); waitForText("Kundendatenbank")
+        tap(rail("Kunden")); waitForText("Kunden")
         tap(text("Anna Krüger"))
         waitForText("Kontaktdaten löschen (Datenschutz-Anfrage)")
         // 730: the PLZ hint can appear after the first scroll and push the button down; scroll again once settled.

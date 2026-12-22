@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.counted
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -178,7 +179,7 @@ internal fun BulkPriceDialog(
                 scope.launch {
                     val chosen = impacts.filter { ticked[it.plan.id] == true }
                     val n = BulkPriceChange.apply(app, changes, description, chosen)
-                    done = "Erledigt: $n Preise geändert." + (if (chosen.isNotEmpty()) " ${chosen.size} wiederkehrende Rechnung(en) angepasst." else "")
+                    done = "Erledigt: ${counted(n, "Preis", "Preise")} geändert." + (if (chosen.isNotEmpty()) " ${counted(chosen.size, "wiederkehrende Rechnung", "wiederkehrende Rechnungen")} angepasst." else "")
                     running = false
                 }
             }) { Text(if (effective > 0) "$effective Preise ändern" else "Preise ändern") }

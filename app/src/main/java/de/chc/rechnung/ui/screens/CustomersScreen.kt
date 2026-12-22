@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import androidx.compose.foundation.layout.Column
 import de.chc.rechnung.ui.components.HouseNumberFields
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.InfoNote
@@ -105,7 +106,7 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Kundendatenbank") },
+                title = { Text("Kunden") },
                 actions = {
                     de.chc.rechnung.ui.components.SortMenu(
                         options = listOf("NAME", "NUMBER", "PLACE"), selected = custSort, descending = custDesc == "true",
@@ -122,7 +123,10 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
     ) { padding ->
         if (customers.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Noch keine Kunden angelegt.", style = MaterialTheme.typography.bodyMedium)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                    Text("Noch keine Kunden angelegt.", style = MaterialTheme.typography.bodyMedium)
+                    androidx.compose.material3.Button(onClick = { onOpenCustomer(0L) }) { Text("Ersten Kunden anlegen") }
+                }
             }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
@@ -677,7 +681,7 @@ fun TaxStatusDropdown(selected: CustomerTaxStatus, onSelected: (CustomerTaxStatu
 /**
  * Short "new customer" form used where a full editor would interrupt the flow
  * (the invoice editor and the import screen): name and address, contact, tax
- * status. Everything else can be completed later in the Kundendatenbank.
+ * status. Everything else can be completed later under „Kunden“.
  */
 @Composable
 fun QuickCustomerDialog(onDismiss: () -> Unit, onCreated: (id: Long, taxRelevant: Boolean) -> Unit) {
@@ -728,7 +732,7 @@ fun QuickCustomerDialog(onDismiss: () -> Unit, onCreated: (id: Long, taxRelevant
                 }
                 de.chc.rechnung.ui.checks.ChecklistCard(checkState, checks, "der Kunde", onOverride = { create(force = true) })
                 CustomerFormFields(form, onChange = { form = it; numberProblem = null }, checks = checks, checkState = checkState, compact = true)
-                Text("Weitere Angaben später in der Kundendatenbank.", style = MaterialTheme.typography.bodySmall)
+                Text("Weitere Angaben später unter „Kunden“.", style = MaterialTheme.typography.bodySmall)
                 de.chc.rechnung.ui.checks.SaveProblems(checkState, checks, onOverride = { create(force = true) })
                 de.chc.rechnung.ui.checks.MissingCounter(checkState, checks)
             }

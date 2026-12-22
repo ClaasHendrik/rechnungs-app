@@ -98,6 +98,7 @@ fun InvoicesScreen(
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(24.dp)) {
                     Text("Noch keine Rechnung angelegt.")
+                    androidx.compose.material3.Button(onClick = { onOpenInvoice(0L) }) { Text("Erste Rechnung schreiben") }
                     // 0.7.1: on a fresh install, offer sample data to try things out (removable via "Übungsdaten löschen").
                     val scope = rememberCoroutineScope()
                     var offerSample by remember { mutableStateOf(false) }

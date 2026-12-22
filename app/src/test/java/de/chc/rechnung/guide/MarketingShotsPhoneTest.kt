@@ -60,7 +60,7 @@ class MarketingPhone03Test : MarketingHarness() {
         seedMarketing(); startApp()
         waitFor(hasContentDescription("Neue Rechnung"))
         tap(rail("Kunden"))
-        waitForText("Kundendatenbank")
+        waitForText("Kunden")
         Thread.sleep(300); compose.waitForIdle()
         shot("p03_kunden")
     }

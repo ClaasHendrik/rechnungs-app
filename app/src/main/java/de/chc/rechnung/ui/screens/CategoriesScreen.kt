@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.counted
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -160,8 +161,8 @@ fun CategoriesScreen(onBack: () -> Unit) {
                             groups == null -> Text("Wird geprüft …", style = MaterialTheme.typography.bodySmall)
                             usage == null -> Text("Wird gezählt …", style = MaterialTheme.typography.bodySmall)
                             usage!!.total > 0 -> Text(
-                                "Wird noch verwendet von ${usage!!.products} Artikel(n)" +
-                                    (if (usage!!.invoiceLines > 0) " und ${usage!!.invoiceLines} Rechnungsposition(en)" else "") +
+                                "Wird noch verwendet von ${counted(usage!!.products, "Artikel", "Artikeln")}" +
+                                    (if (usage!!.invoiceLines > 0) " und ${counted(usage!!.invoiceLines, "Rechnungsposition", "Rechnungspositionen")}" else "") +
                                     " — dort verschwindet der gespeicherte Wert danach ersatzlos aus der Anzeige.",
                                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall
                             )
@@ -189,7 +190,7 @@ private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDele
                     Text(category.name, fontWeight = FontWeight.Bold)
                     Text(
                         when (category.valueType) {
-                            CategoryValueType.SINGLE_SELECT -> "Auswahlliste · ${options.size} Option(en)"
+                            CategoryValueType.SINGLE_SELECT -> "Auswahlliste · ${counted(options.size, "Option", "Optionen")}"
                             CategoryValueType.NUMBER -> "Zahl" + if (category.unit.isNotBlank()) " (${category.unit})" else ""
                             CategoryValueType.TEXT -> "Text"
                         },
@@ -262,8 +263,8 @@ private fun CategoryCard(category: AttributeCategory, onEdit: () -> Unit, onDele
                 when {
                     u == null -> Text("Wird gezählt …", style = MaterialTheme.typography.bodySmall)
                     u.total > 0 -> Text(
-                        "Wird noch verwendet von ${u.products} Artikel(n)" +
-                            (if (u.invoiceLines > 0) " und ${u.invoiceLines} Rechnungsposition(en)" else "") +
+                        "Wird noch verwendet von ${counted(u.products, "Artikel", "Artikeln")}" +
+                            (if (u.invoiceLines > 0) " und ${counted(u.invoiceLines, "Rechnungsposition", "Rechnungspositionen")}" else "") +
                             " — dort verschwindet der gespeicherte Wert danach ersatzlos aus der Anzeige.",
                         color = MaterialTheme.colorScheme.error
                     )

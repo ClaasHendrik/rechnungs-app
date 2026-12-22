@@ -39,7 +39,7 @@ abstract class R095StyleBase(private val style: TestMode.Style, private val stri
         seedBase()
         runBlocking { TestMode.save(app.settingsRepository, TestMode.Config(true, style, strictness, false)) }
         startApp()
-        tap(rail("Kunden")); waitForText("Kundendatenbank")
+        tap(rail("Kunden")); waitForText("Kunden")
         tap(desc("Neuer Kunde"))
         waitFor(hasSetTextAction() and hasText("Name"))
         type(field("Name"), "TEST Hof Beispiel")
@@ -108,7 +108,7 @@ open class R095AusTest : GuideHarness() {
     @Test fun aus() {
         seedBase()
         startApp()
-        tap(rail("Kunden")); waitForText("Kundendatenbank")
+        tap(rail("Kunden")); waitForText("Kunden")
         tap(desc("Neuer Kunde"))
         waitFor(hasSetTextAction() and hasText("Name"))
         type(field("Name"), "TEST Hof Beispiel")
@@ -126,7 +126,7 @@ open class R095EntwurfTest : GuideHarness() {
     @Test fun entwurf() {
         seedBase()
         startApp()
-        tap(rail("Kunden")); waitForText("Kundendatenbank")
+        tap(rail("Kunden")); waitForText("Kunden")
         tap(desc("Neuer Kunde"))
         waitFor(hasSetTextAction() and hasText("Name"))
         type(field("Name"), "TEST Hof Entwurf")

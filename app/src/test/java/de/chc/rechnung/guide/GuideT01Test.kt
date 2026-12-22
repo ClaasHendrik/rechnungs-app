@@ -34,7 +34,7 @@ open class GuideT01Test : GuideHarness() {
 
         // 3: Kunden.
         tap(rail("Kunden"))
-        waitForText("Kundendatenbank")
+        waitForText("Kunden")
         shot("T01_03_kunden", 3, rail("Kunden"))
 
         // 4: plus button.

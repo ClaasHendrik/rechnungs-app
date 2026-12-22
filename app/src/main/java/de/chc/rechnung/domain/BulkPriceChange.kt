@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import de.chc.rechnung.ui.components.counted
 import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.Product
@@ -101,7 +102,7 @@ object BulkPriceChange {
             plans.forEach { p -> p.lines.forEach { (line, net) -> db.recurringInvoiceDao().setLinePrice(line.id, net) } }
         }
         ExportLog.record(app, "Preise geändert", "$description: ${todo.size} Artikel" +
-            (if (plans.isNotEmpty()) ", ${plans.size} wiederkehrende Rechnung(en): " + plans.joinToString { it.plan.name } else ""))
+            (if (plans.isNotEmpty()) ", ${counted(plans.size, "wiederkehrende Rechnung", "wiederkehrende Rechnungen")}: " + plans.joinToString { it.plan.name } else ""))
         return todo.size
     }
 }

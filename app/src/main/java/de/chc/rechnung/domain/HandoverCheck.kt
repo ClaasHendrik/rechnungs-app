@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import de.chc.rechnung.ui.components.counted
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceStatus
 import kotlinx.coroutines.flow.first
@@ -107,7 +108,7 @@ object HandoverCheck {
             "Kontoauszug fehlt für ${missing.joinToString(", ")} – unter „Belege & Ausgaben“ als PDF oder Foto hinzufügen.",
             aboutBelege = true)
         val noPhoto = belege.receiptsWithoutFile
-        if (noPhoto > 0) out += Finding(Level.INFO, "$noPhoto Beleg(e) im Zeitraum ohne Foto – bitte nachfotografieren, damit der Steuerberater sie sieht.", aboutBelege = true)
+        if (noPhoto > 0) out += Finding(Level.INFO, counted(noPhoto, "Beleg", "Belege") + " im Zeitraum ohne Foto – bitte nachfotografieren, damit der Steuerberater " + (if (noPhoto == 1) "ihn" else "sie") + " sieht.", aboutBelege = true)
 
         // 8. Backup state.
         val backup = de.chc.rechnung.domain.backup.BackupConfig(app)

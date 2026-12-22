@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import de.chc.rechnung.ui.components.counted
 import de.chc.rechnung.data.CustomerTaxStatus
 import de.chc.rechnung.data.DatevSettings
 import de.chc.rechnung.data.InvoiceStatus
@@ -271,7 +272,8 @@ object DatevExport {
             }
         }
         if (importedSkipped > 0) notes += Note(Level.INFO,
-            "$importedSkipped importierte Altrechnung(en) sind nicht in der DATEV-Datei (nur Bruttobetrag erfasst; stehen in Rechnungen.csv).")
+            counted(importedSkipped, "importierte Altrechnung ist", "importierte Altrechnungen sind") +
+            " nicht in der DATEV-Datei (nur Bruttobetrag erfasst; siehe Rechnungen.csv).")
 
         // Payments
         val paymentBookings = mutableListOf<Booking>()
@@ -293,7 +295,8 @@ object DatevExport {
         }
 
         if (fallbackNumbers.isNotEmpty()) notes += Note(Level.WARNING,
-            "Kundennummer(n) ${fallbackNumbers.joinToString(", ")} passen nicht in den DATEV-Debitorenbereich " +
+            (if (fallbackNumbers.size == 1) "Kundennummer ${fallbackNumbers.first()} passt" else "Kundennummern ${fallbackNumbers.joinToString(", ")} passen") +
+                " nicht in den DATEV-Debitorenbereich " +
                 "${debtorRange(s.accountLength).first}–${debtorRange(s.accountLength).last} – gebucht auf Sammeldebitor $fallback.")
 
         val files = mutableListOf<Pair<String, ByteArray>>()

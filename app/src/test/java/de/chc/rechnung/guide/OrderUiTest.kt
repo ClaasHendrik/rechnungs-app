@@ -62,7 +62,7 @@ open class OrderUiTest : GuideHarness() {
         shot("ORDER_03_bestaetigt", null, text("Rechnung öffnen"))
         tap(text("Rechnung öffnen"))
 
-        waitForText("Vorschau (noch ohne Nummer)")
+        waitForText("Entwurf – Vorschau")
         shot("ORDER_04_rechnung")
     }
 }

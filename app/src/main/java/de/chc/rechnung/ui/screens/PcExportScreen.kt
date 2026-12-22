@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.counted
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -70,7 +71,7 @@ fun PcExportScreen(onBack: () -> Unit, onOpenBackup: () -> Unit = {}) {
                         busy = true; message = null
                         runCatching {
                             val r = PcExport.create(app, config.password)
-                            if (r.missing.isNotEmpty()) message = "Hinweis: ${r.missing.size} Dokument(e) konnten nicht als PDF erzeugt werden (${r.missing.joinToString()})."
+                            if (r.missing.isNotEmpty()) message = "Hinweis: ${counted(r.missing.size, "Dokument konnte", "Dokumente konnten")} nicht als PDF erzeugt werden (${r.missing.joinToString()})."
                             ShareHelper.share(context, r.file, BackupService.mimeType(r.file.name), "Kontor – Daten für den PC",
                                 "Daten und ${r.documents} Dokumente für Kontor am PC.")
                         }.onFailure { message = "Datei konnte nicht erstellt werden: ${it.message}" }

@@ -156,7 +156,7 @@ fun InvoicePreviewScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { de.chc.rechnung.ui.components.FitText(renderData?.let { if (it.isDraft) "Vorschau (noch ohne Nummer)" else "${it.title} ${it.invoiceNumberOrDraftLabel}" } ?: "Vorschau") },
+                title = { de.chc.rechnung.ui.components.FitText(renderData?.let { if (it.isDraft) "Entwurf – Vorschau" else "${it.title} ${it.invoiceNumberOrDraftLabel}" } ?: "Vorschau") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
                     // 0.7.1: a labelled button instead of a bare icon (Steven: "more direct print option").

@@ -94,13 +94,22 @@ fun ZusatzbereicheScreen(onBack: () -> Unit) {
             )
             de.chc.rechnung.verbund.ModuleApps.all.forEach { m ->
                 AlignedCard(Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(horizontal = Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(m.name, fontWeight = FontWeight.Bold)
-                            Text(m.what, style = MaterialTheme.typography.bodySmall)
-                            if (installed[m] != true) Text("Nicht installiert", style = MaterialTheme.typography.bodySmall, color = de.chc.rechnung.ui.theme.AppColors.current.subtle)
-                        }
-                        if (installed[m] == true) de.chc.rechnung.ui.components.OutlinedButton(onClick = { de.chc.rechnung.verbund.ModuleApps.open(context, m) }) { Text("Öffnen") }
+                    // Phone: the button below the text, so the description keeps the full width.
+                    val open: (@Composable () -> Unit)? = if (installed[m] == true) {
+                        { de.chc.rechnung.ui.components.OutlinedButton(onClick = { de.chc.rechnung.verbund.ModuleApps.open(context, m) }) { Text("Öffnen") } }
+                    } else null
+                    val text: @Composable () -> Unit = {
+                        Text(m.name, fontWeight = FontWeight.Bold)
+                        Text(m.what, style = MaterialTheme.typography.bodySmall)
+                        if (installed[m] != true) Text("Nicht installiert", style = MaterialTheme.typography.bodySmall, color = de.chc.rechnung.ui.theme.AppColors.current.subtle)
+                    }
+                    val padding = Modifier.padding(horizontal = Gap.cardBleed, vertical = 12.dp)
+                    if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600) Column(padding.fillMaxWidth()) {
+                        text()
+                        open?.invoke()
+                    } else Row(padding, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) { text() }
+                        open?.invoke()
                     }
                 }
             }

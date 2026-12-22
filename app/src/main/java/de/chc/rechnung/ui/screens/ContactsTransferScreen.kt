@@ -103,7 +103,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                 InfoNote(de.chc.rechnung.ui.legal.LegalTexts.NOTE_CUSTOMERS)
                 Text(
                     "Eine .vcf-Datei wählen (z. B. aus Google Kontakte → Exportieren, Outlook oder vom iPhone). Sie sehen vorher eine Liste " +
-                        "und entscheiden, wer übernommen wird. Wer schon in der Kundendatenbank steht (gleicher Name, E-Mail oder Telefon), ist nicht angehakt.",
+                        "und entscheiden, wer übernommen wird. Wer schon unter „Kunden“ steht (gleicher Name, E-Mail oder Telefon), ist nicht angehakt.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 Button(onClick = { openLauncher.launch(arrayOf("text/x-vcard", "text/vcard", "text/directory", "*/*")) }, modifier = Modifier.actionButton()) {
@@ -137,7 +137,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                                     if (addr.isNotBlank()) Text(addr)
                                     val contact = listOf(row.contact.phone, row.contact.email).filter { it.isNotBlank() }.joinToString(" · ")
                                     if (contact.isNotBlank()) Text(contact, style = MaterialTheme.typography.bodySmall)
-                                    if (row.duplicate) Text("schon in der Kundendatenbank", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                                    if (row.duplicate) Text("schon unter „Kunden“", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
                                 }
                             },
                             modifier = Modifier.clickable { rows = current.toMutableList().also { it[index] = row.copy(selected = !row.selected) } }

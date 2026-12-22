@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.ui.components.counted
 import de.chc.rechnung.ui.components.Card
 import de.chc.rechnung.ui.components.OutlinedButton
 import de.chc.rechnung.ui.components.Button
@@ -162,7 +163,7 @@ fun HomeScreen(
                 Text("Dieses Jahr", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Row(Modifier.bleed(de.chc.rechnung.ui.components.Gap.cardBleed).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Figure("Umsatz ${LocalDate.now().year} bisher", eurHome.format(s.revenueThisYear), "alle abgeschlossenen Rechnungen, bezahlt oder nicht", Modifier.weight(1f), lead = true)
-                    Figure("Offen", eurHome.format(s.openAmount), "${s.openInvoices.size} Rechnung(en) noch nicht bezahlt", Modifier.weight(1f))
+                    Figure("Offen", eurHome.format(s.openAmount), "${counted(s.openInvoices.size, "Rechnung", "Rechnungen")} noch nicht bezahlt", Modifier.weight(1f))
                 }
                 if (settings.isKleinunternehmer) {
                     de.chc.rechnung.ui.components.KleinunternehmerLimitCard(refreshKey = invoices, onlyWhenWarning = false, offerProjection = true)
