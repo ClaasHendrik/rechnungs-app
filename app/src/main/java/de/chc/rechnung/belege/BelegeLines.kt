@@ -1,6 +1,8 @@
 package de.chc.rechnung.belege
 
 import androidx.room.Dao
+import androidx.room.ColumnInfo
+import androidx.room.ForeignKey
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.Insert
@@ -57,7 +59,14 @@ enum class BankLineStatus { NEW, BOOKED, IGNORED;
 }
 
 /** One booking line of an imported bank statement. Incoming money is positive. */
-@Entity(tableName = "bank_lines", indices = [Index(value = ["dedupeKey"], unique = true), Index("bookingDate")])
+@Entity(
+    tableName = "bank_lines",
+    foreignKeys = [
+        ForeignKey(entity = Expense::class, parentColumns = ["id"], childColumns = ["expenseId"], onDelete = ForeignKey.SET_NULL),
+        ForeignKey(entity = de.chc.rechnung.data.ReceivedInvoice::class, parentColumns = ["id"], childColumns = ["receivedInvoiceId"], onDelete = ForeignKey.SET_NULL),
+    ],
+    indices = [Index(value = ["dedupeKey"], unique = true), Index("bookingDate"), Index("expenseId"), Index("receivedInvoiceId")]
+)
 data class BankLine(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val bookingDate: LocalDate,
@@ -75,6 +84,9 @@ data class BankLine(
     /** Invoice the payment was booked to (only when [status] is BOOKED). */
     val invoiceId: Long? = null,
     val importedAt: Long = System.currentTimeMillis(),
+    /** Schema 44: the receipt or supplier invoice an outgoing payment belongs to. */
+    @ColumnInfo(defaultValue = "NULL") val expenseId: Long? = null,
+    @ColumnInfo(defaultValue = "NULL") val receivedInvoiceId: Long? = null,
 ) : java.io.Serializable {
     val statusEnum: BankLineStatus get() = BankLineStatus.parse(status)
 }
