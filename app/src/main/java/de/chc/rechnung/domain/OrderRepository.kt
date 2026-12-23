@@ -196,6 +196,8 @@ class OrderRepository(
             )
             val newId = db.orderDao().upsert(copy)
             db.orderLineItemDao().upsertAll(existing.lineItems.map { it.copy(id = 0, orderId = newId) })
+            // The offer this order came from follows the copy, so "Auftrag öffnen" leads to the live one.
+            db.offerDao().getAll().filter { it.orderId == orderId }.forEach { db.offerDao().upsert(it.copy(orderId = newId)) }
             CancelResult(newId, removed, if (invoiceId != null && !removed) invoiceId else null)
         }
     }

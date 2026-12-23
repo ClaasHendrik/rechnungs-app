@@ -601,7 +601,8 @@ internal fun RechnungAppRoot() {
                     onOpenOffer = { newId ->
                         navController.go(Screen.OfferEditor.withId(newId)) { popUpTo(Screen.OfferEditor.route) { inclusive = true } }
                     },
-                    onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) }
+                    onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) },
+                    onOpenOrder = { orderId -> navController.go(Screen.OrderEditor.withId(orderId)) }
                 )
             } }
 
@@ -839,7 +840,8 @@ private fun OffersTwoPane(navController: NavHostController, listWidth: androidx.
                         offerId = id,
                         onDone = { stack.pop() },
                         onOpenInvoice = { invoiceId -> navController.go(Screen.InvoiceEditor.withId(invoiceId)) },
-                        onOpenOffer = { newId -> stack.reset("editor:$newId") }
+                        onOpenOffer = { newId -> stack.reset("editor:$newId") },
+                        onOpenOrder = { orderId -> navController.go(Screen.OrderEditor.withId(orderId)) }
                     ) }
                 }
             }
