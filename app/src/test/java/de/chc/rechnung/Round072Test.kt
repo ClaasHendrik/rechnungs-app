@@ -51,7 +51,7 @@ class SupportExportTest {
         val contents = BackupArchive.read(file.readBytes())
         assertFalse(contents.settingsJson.contains("Mustermann"))
         assertFalse(contents.settingsJson.contains("DE02"))
-        val db = File(app.cacheDir, "check.db").apply { writeBytes(contents.database) }
+        val db = File(app.cacheDir, "check.db").apply { writeBytes(contents.database.bytes()) }
         SQLiteDatabase.openDatabase(db.path, null, SQLiteDatabase.OPEN_READONLY).use { d ->
             d.rawQuery("SELECT name, street, phone FROM customers", null).use { cur ->
                 while (cur.moveToNext()) {
@@ -67,7 +67,7 @@ class SupportExportTest {
                 cur.moveToFirst(); assertEquals(220.0, cur.getDouble(0), 0.001)
             }
         }
-        val raw = String(contents.database, Charsets.ISO_8859_1)
+        val raw = String(contents.database.bytes(), Charsets.ISO_8859_1)
         assertFalse(raw.contains("Maria Beispiel"))
         for (secret in listOf("Zwiebelmann", "Zwiebelgasse", "Zwiebelweg", "TEST-991", "ZW-4711", "DE89370400440532013000")) assertFalse(secret, raw.contains(secret))
         for (secret in listOf("1234567", "98765", "Zwiebelmann")) assertFalse(secret, contents.settingsJson.contains(secret))

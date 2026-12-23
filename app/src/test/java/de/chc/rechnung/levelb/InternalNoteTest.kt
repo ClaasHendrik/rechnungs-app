@@ -54,7 +54,7 @@ class InternalNoteTest {
         db.offerDao().setInternalNote(offer, NOTE)
         assertEquals(1, db.offerDao().getById(offer)!!.internalNoteRev)
         // The support copy drops it.
-        val anon = File(app.cacheDir, "anon.db").apply { writeBytes(de.chc.rechnung.domain.backup.BackupService.collect(app).database) }
+        val anon = File(app.cacheDir, "anon.db").apply { writeBytes(de.chc.rechnung.domain.backup.BackupService.collect(app).database.bytes()) }
         android.database.sqlite.SQLiteDatabase.openDatabase(anon.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use { sdb ->
             SupportExport.anonymize(sdb)
             sdb.rawQuery("SELECT COUNT(*) FROM invoices WHERE internalNote <> ''", null).use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
