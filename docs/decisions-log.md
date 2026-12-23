@@ -3279,3 +3279,13 @@ in `.gitignore`. Work packages go to sessions by `send_message`. This log keeps 
 - **Copies on the device:** the newest two always stay, up to five while they take less than 500 MB together.
 - **Tested:** 210 MB of photos, encrypted, written and restored with 384 MB of memory. Not tested on a real device.
 - Open: if the Belege or Zeiten app doesn't answer, a backup of moved data uses the last mirror without saying so.
+
+### 23.12.2026: Legal texts may stay public (Claas, M chat)
+Imprint, privacy, terms, licences and lists of public legal sources are not secret and stay in the repository. Open questions to a
+lawyer and assessments of our position go to the storage area (M's addition).
+
+### 23.12.2026, 770: scanner values and hand-back (C3, C5)
+- Receipt values confirmed in the Scanner prefill Kontor's receipt form; they win over the PDF reading; never saved automatically.
+- Hand-back: a record with the same id and creation time is the same record, never a second one. Kontor becomes writable again
+  after every successful hand-back, also when an interrupted one is repeated. Receipt conflict: the later change wins. Hours: the app's
+  version wins if Kontor was read-only, otherwise Kontor's. Billed hours never become open again.
