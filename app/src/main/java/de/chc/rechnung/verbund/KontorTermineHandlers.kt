@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import de.chc.verbund.KontorTermineContract as C
+import de.chc.verbund.VerbundPaging
 
 /**
  * Kontor's answers to the Termine app (S, KontorTermineContract; tables from schema 41). Reads send what the app shows;
@@ -26,10 +27,13 @@ object KontorTermineHandlers {
     private val DE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
     private const val SAVE_FAILED = "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal."
 
-    fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
+    fun call(app: RechnungApp, method: String, arg: String?, extras: Bundle? = null): Bundle? = runBlocking {
         val json: String? = try {
             when (method) {
-                C.LIST -> C.range(arg)?.let { r -> list(app, LocalDate.parse(r.from), LocalDate.parse(r.to)) }
+                C.LIST -> C.range(arg)?.let { r ->
+                    VerbundPaging.request(extras)?.let { p -> return@runBlocking page(app, LocalDate.parse(r.from), LocalDate.parse(r.to), p) }
+                    list(app, LocalDate.parse(r.from), LocalDate.parse(r.to))
+                }
                 C.GET -> arg?.toLongOrNull()?.let { id -> app.database.appointmentDao().getById(id)?.let { C.terminJson(display(app, listOf(it)).single()) } }
                 C.CUSTOMERS -> {
                     val places = app.database.customerAddressDao().allAddresses().filter { it.isDelivery && it.street.isNotBlank() }
@@ -39,7 +43,8 @@ object KontorTermineHandlers {
                 }
                 C.LINKS -> arg?.toLongOrNull()?.let { C.linksJson(links(app, it)) }
                 C.WORKERS -> C.workersJson(app.database.appointmentDao().knownWorkers())
-                C.SAVE -> save(app, C.termin(arg) ?: return@runBlocking C.bundle(C.errorJson(C.UNCLEAR)))
+                C.SAVE -> C.termin(arg)?.let { t -> RequestKeys.once(app.database, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) { save(app, t) } }
+                    ?: return@runBlocking C.bundle(C.errorJson(C.UNCLEAR))
                 C.DELETE -> arg?.toLongOrNull()?.let { id ->
                     app.database.appointmentDao().delete(id); C.okJson(C.deletedJson(id))
                 }
@@ -61,6 +66,18 @@ object KontorTermineHandlers {
         val touching = dao.touching(from, to)
         val skips = dao.skips(touching.filter { it.repeatRule != null }.map { it.id })
         return C.weekJson(C.Week(display(app, touching), skips.map { C.Skip(it.appointmentId, it.date.toString()) }))
+    }
+
+    /** [list] in pages ([VerbundPaging]): each page carries its appointments and the cancelled dates of its series. */
+    private suspend fun page(app: RechnungApp, from: LocalDate, to: LocalDate, p: VerbundPaging.Request): Bundle {
+        val rows = app.database.verbundPageDao().appointments(from, to, p.after, p.limit + 1)
+        val termine = display(app, rows)
+        val skips = app.database.appointmentDao().skips(rows.filter { it.repeatRule != null }.map { it.id })
+            .map { C.Skip(it.appointmentId, it.date.toString()) }
+        return VerbundPaging.page(p, termine, { it.id }, { org.json.JSONObject(C.terminJson(it)) }) { sent ->
+            val ids = (0 until sent.length()).mapTo(HashSet()) { sent.getJSONObject(it).getLong("id") }
+            org.json.JSONObject(C.weekJson(C.Week(emptyList(), skips.filter { it.id in ids }))).put("termine", sent).toString()
+        }
     }
 
     /** Adds workers and the display fields (customer name, place, link label) to stored appointments. */

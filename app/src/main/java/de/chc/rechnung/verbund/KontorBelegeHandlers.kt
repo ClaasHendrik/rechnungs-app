@@ -69,14 +69,18 @@ object KontorBelegeHandlers {
     private suspend fun dao(app: RechnungApp, r: JSONObject, extras: Bundle?): Bundle {
         val db = app.database
         de.chc.verbund.VerbundPaging.request(extras)?.let { page -> de.chc.rechnung.belege.BelegeDaoCalls.page(db.belegePageDao(), r, page)?.let { return it } }
-        val (answer, unused) = db.withTransaction {
-            val before = filesTouched(app, r)
-            val answer = de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r)
-            answer to if (answer.has("ok") && before.isNotEmpty()) before - filesUsed(app) else emptySet()
+        var unused = emptySet<String>()
+        val answer = RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) {
+            db.withTransaction {
+                val before = filesTouched(app, r)
+                val answer = de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r)
+                if (answer.has("ok") && before.isNotEmpty()) unused = before - filesUsed(app)
+                answer.toString()
+            }
         }
         // 770: a deleted or replaced receipt takes its photo along (after the change is stored).
         unused.forEach { name -> safeName(name)?.let { File(de.chc.rechnung.belege.BelegeDaoCalls.filesDir(app), it).delete() } }
-        return bundle(answer.toString())
+        return bundle(answer)
     }
 
     /** The files a call may leave behind. */

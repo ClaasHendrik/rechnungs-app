@@ -17,6 +17,7 @@ import de.chc.rechnung.guide.GuideSeed
 import de.chc.rechnung.verbund.KontorVerbundProvider
 import de.chc.rechnung.zeiten.ZeitenJson
 import de.chc.verbund.Verbund
+import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -81,6 +82,20 @@ class TenYearLoadTest {
         val json = b.keySet().mapNotNull { b.get(it) as? String }.joinToString("")
         check(!json.startsWith("{\"error\"")) { "$name: ${json.take(200)}" }
         row(name, count(json), json.length, parcelBytes(b), ms)
+    }
+
+    /** The same list as the current module apps read it: page by page ([VerbundPaging]). */
+    private fun paged(name: String, method: String, arg: String?, limit: Int, count: (String) -> Int) {
+        val t = System.nanoTime()
+        var after = 0L; var pages = 0; var rows = 0; var largest = 0
+        while (true) {
+            val b = app.contentResolver.call(Verbund.providerUri(app.packageName), method, arg, VerbundPaging.extras(after, limit))!!
+            val json = b.getString("json")!!
+            check(!json.startsWith("{\"error\"")) { "$name: ${json.take(200)}" }
+            pages++; rows += count(json); largest = maxOf(largest, parcelBytes(b))
+            after = VerbundPaging.next(b) ?: break
+        }
+        line("| $name | ${"%,d".format(rows)} | $pages | ${"%,d".format(largest / 1024)} KB | ${(System.nanoTime() - t) / 1_000_000} ms |")
     }
 
     private fun row(name: String, records: Int, chars: Int, bytes: Int, ms: Long?) {
@@ -149,6 +164,31 @@ class TenYearLoadTest {
         measure("Termine: links of one customer", Te.LINKS, aCustomer.id.toString(), ::array)
         measure("Termine: workers", Te.WORKERS, null, ::array)
         measure("Kontakte: match a common name", Ko.MATCH, Ko.queryJson(Ko.Query(name = "TEST Mustermann")), ::array)
+
+        line(""); line("### The same lists in pages"); line("| Answer | Records | Pages | Largest page | Time, all pages |"); line("|---|---|---|---|---|")
+        val perPage = VerbundPaging.ROWS
+        val withLines = VerbundPaging.ROWS_WITH_LINES
+        val twoYears = Te.rangeJson(Te.Range(today.minusDays(365).toString(), today.plusYears(1).toString()))
+        paged("Belege: all bank lines", Bel.DAO, dao(Bel.BANK_ALL), perPage, ::array)
+        paged("Belege: open bank lines", Bel.DAO, dao(Bel.BANK_OPEN), perPage, ::array)
+        paged("Belege: all receipts", Bel.DAO, dao(Bel.EXPENSES_ALL), perPage, ::array)
+        paged("Zeiten: all time entries", Ze.DAO, dao(Ze.ENTRIES_ALL), perPage, ::array)
+        paged("Zeiten: entries of one project", Ze.DAO, dao(Ze.ENTRIES_FOR_PROJECT) { put("projectId", aProject) }, perPage, ::array)
+        paged("Zeiten: all projects", Ze.DAO, dao(Ze.PROJECTS_ALL), perPage, ::array)
+        paged("Zeiten: orders", Ze.ORDERS, null, perPage, ::array)
+        paged("Zeiten: offers", Ze.OFFERS, null, perPage, ::array)
+        paged("Zeiten: invoices", Ze.INVOICES, null, perPage, ::array)
+        paged("Zeiten: customers", Ze.CUSTOMERS, null, perPage, ::array)
+        paged("Einkauf: received invoices", Ek.RECEIVED_INVOICES, null, withLines, ::array)
+        paged("Einkauf: purchase orders", Ek.ORDERS, null, withLines, ::array)
+        paged("Einkauf: customers", Ek.CUSTOMERS_ONLY, null, perPage, ::array)
+        paged("Einkauf: suppliers", Ek.SUPPLIERS, null, perPage, ::array)
+        paged("Termine: two years around today", Te.LIST, twoYears, withLines, { array(it, "termine") })
+        val batches = db.expenseDao().getAll().map { it.id }.chunked(perPage)
+        var largest = 0
+        for (batch in batches) largest = maxOf(largest, parcelBytes(app.contentResolver.call(
+            Verbund.providerUri(app.packageName), Bel.DAO, dao(Bel.LINES_FOR_MANY) { put("ids", JSONArray(batch)) }, null)!!))
+        line("| Belege: receipt parts, 200 ids a call | | ${batches.size} | ${"%,d".format(largest / 1024)} KB | |")
 
         line(""); line("### Requests from an extra app to Kontor (hand-back of data kept in the app)")
         line("| Request | Records | Size | Verdict | Breaks at about | |"); line("|---|---|---|---|---|---|")

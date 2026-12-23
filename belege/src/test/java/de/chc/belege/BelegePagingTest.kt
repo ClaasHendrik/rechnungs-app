@@ -4,6 +4,9 @@ import android.os.Bundle
 import androidx.test.core.app.ApplicationProvider
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BankLine
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.belege.ExpenseLine
+import de.chc.rechnung.data.TaxRateType
 import de.chc.verbund.KontorConnection
 import de.chc.verbund.StrictReads
 import de.chc.verbund.VerbundPaging
@@ -116,6 +119,31 @@ class BelegePagingTest {
         val answer = inner(C.DAO, JSONObject().put("op", C.BANK_ALL).toString(), null)!!
         assertEquals(450, JSONObject(answer.getString(C.KEY_JSON)!!).getJSONArray("ok").length())
         assertNull(VerbundPaging.next(answer))
+    }
+
+    @Test fun receiptsAndTheirPartsComeWhole() = runBlocking {
+        val db = kontor.db
+        repeat(450) { i ->
+            val id = db.expenseDao().upsert(Expense(date = LocalDate.of(2026, 1, 1).plusDays((i * 7 % 90).toLong()), supplier = "TEST Lieferant $i", gross = 10.0))
+            db.expenseLineDao().insertAll(listOf(ExpenseLine(expenseId = id, taxRate = TaxRateType.STANDARD, gross = 10.0, category = "OTHER")))
+        }
+        val dao = app.database.expenseDao()
+        assertEquals(db.expenseDao().getAll(), dao.getAll())
+        assertEquals(3, calls)
+        val from = LocalDate.of(2026, 1, 1); val to = LocalDate.of(2026, 3, 1)
+        assertEquals(db.expenseDao().getBetween(from, to), dao.getBetween(from, to))
+        val ids = db.expenseDao().getAll().map { it.id }
+        calls = 0
+        assertEquals(db.expenseLineDao().forExpenses(ids), app.database.expenseLineDao().forExpenses(ids))
+        assertEquals(3, calls)
+        calls = 0
+        assertEquals(emptyList<ExpenseLine>(), app.database.expenseLineDao().forExpenses(emptyList()))
+        assertEquals(0, calls)
+        // The second batch gets no answer: no part of the receipt parts either.
+        var batches = 0
+        intercept { m, a, e -> if (++batches == 2) null else inner(m, a, e) }
+        assertEquals(emptyList<ExpenseLine>(), app.database.expenseLineDao().forExpenses(ids))
+        assertTrue(KontorConnection.readFailed.value)
     }
 
     @Test fun longTextsEndAPageEarly() {

@@ -5,11 +5,12 @@
 1. **Backup was the urgent problem and is fixed (M, same day).** Before, it crashed once receipt photos and invoice PDFs
    reached about 50 MB (200 MB free app memory) or 100–140 MB (450 MB). After the fix, backup and restore worked at every
    size tested, up to 800 MB, with and without a password.
-2. **Several answers from Kontor to the extra apps are larger than Android allows** (1 MB). The first to break are bank
-   lines and recorded hours, after about one to two years. The extra app then shows an empty list and „Kontor did not
-   answer“, and retrying does not help.
+2. **Several answers from Kontor to the extra apps were larger than Android allows** (1 MB); the first to break were
+   bank lines and recorded hours, after about one to two years. **Paging is built (section 5):** with the same ten years
+   of data the largest page is now 197 KB instead of up to 11 MB. It helps only once Kontor **and** the module app are
+   both updated.
 3. **Kontor's own lists, search and exports are fine** with ten years of data (database work only, see section 4).
-4. Open: the provider answers. Section 5 has a paging proposal, accepted by M as the basis.
+4. **Still open:** handing data back from an extra app to Kontor has the same limit and is not solved by paging.
 
 No data was lost or changed in any failure observed here.
 
@@ -85,7 +86,7 @@ Robolectric). The likelihoods are C7's judgement, not data.
 A business that only writes invoices (no receipt photos) still collects the PDFs: about 30 MB a year in the central
 case, so one and a half to five years.
 
-## 3. Answers of Kontor's provider
+## 3. Answers of Kontor's provider as one answer (before paging; older module apps still get these)
 
 Limit used: 1,040,384 bytes (1,016 KB). „At risk“ = more than half of it (can fail when other calls run at the same
 time).
@@ -150,52 +151,54 @@ invoices and the tax export. Screen drawing was not measured.
 
 `largeHeap` or catching the error would only move or soften the crash.
 
-### Provider (`verbund/`, M's) – second: paging
+### Paging – built the same day (C7)
 
-**How it can work without changing any data format**
+**How it works** (`verbund/VerbundPaging.kt`; no schema change, no new dependency, contracts unchanged)
 
-- The caller puts `after` (last row id seen, 0 at first) and `limit` into the call's **extras**. `arg` and the JSON stay
-  as they are.
-- Kontor answers the same JSON for the rows with a larger id, ordered by id, and adds `next` to the Bundle when more rows
-  follow. The client loops and sorts as it does today (check each list for that).
-- **Compatibility:** an older extra app sends no extras and gets the whole list as now. An older Kontor ignores them and
-  sends everything without `next`, so a newer app stops after one call. No new contract version needed.
-- **Byte cap as well as row cap:** notes and descriptions have no length limit, so Kontor should also close a page when
-  the JSON reaches 100,000 characters (about 200 KB in the Parcel).
-- Query with `WHERE id > :after ORDER BY id LIMIT :limit` (new queries, no schema change). Slicing `getAll()` in memory
-  would read 20,000 bank lines a hundred times.
-- A read that guards a lock (billed hours, exported receipts) must fail as a whole if any page fails.
+- The module app puts `page.after` (last row id it has) and `page.limit` into the call's **extras**. Kontor answers the
+  rows with a larger id, ordered by id, and adds `page.next` to the Bundle when more follow.
+- 200 rows per page, 100 for lists with lines; a page also ends after 100,000 characters, because notes have no length
+  limit. The app puts the list back into the order it had before.
+- **Old and new together:** an older module app sends no extras and gets the whole list as before. An older Kontor
+  ignores them and sends everything without `page.next`, so a newer app stops after one call.
+- **Between two pages:** ids are never reused (AUTOINCREMENT), so a row added or deleted meanwhile neither doubles nor
+  hides another one; a new row comes with a later page.
+- **A failed page fails the whole read.** The app shows its normal „no answer“ state, never a part of a list; a read
+  that guards a save stops the save.
 
-**Which calls, which page size** (bytes per row = measured Parcel size ÷ records)
+**Measured with the same ten years** (server JVM)
 
-| Call | Bytes per row | Rows per page | Page is about |
-|---|---|---|---|
-| Belege `BANK_ALL` (also `BANK_OPEN`, `BANK_OPEN_INCOMING`) | 580 | 200 | 115 KB |
-| Zeiten `ENTRIES_ALL`, `ENTRIES_FOR_PROJECT` | 645 | 200 | 125 KB |
-| Belege `EXPENSES_ALL`, `EXPENSES_BETWEEN` | 715 | 200 | 140 KB |
-| Zeiten `ORDERS` | 710 | 200 | 140 KB |
-| Zeiten `OFFERS` | 680 | 200 | 135 KB |
-| Einkauf `CUSTOMERS_ONLY`, `SUPPLIERS` | 660–675 | 200 | 135 KB |
-| Zeiten `INVOICES` | 180 | 200 | 35 KB |
-| Zeiten `CUSTOMERS`, Termine `CUSTOMERS` | 345 / 240 | 200 | 70 KB |
-| Zeiten `PROJECTS_ALL` | 565 | 200 | 110 KB |
-| Einkauf `RECEIVED_INVOICES` (with lines) | 1,850 | 100 | 180 KB |
-| Einkauf `ORDERS` (with lines) | 1,595 | 100 | 155 KB |
-| Termine `LIST` (only long ranges) | 1,250 | 100 | 120 KB |
+| List | Rows | Pages | Largest page | Before, one answer | Time, all pages |
+|---|---|---|---|---|---|
+| Belege: all bank lines | 20,000 | 100 | 114 KB | 11,339 KB | 350 ms |
+| Zeiten: all time entries | 10,000 | 50 | 126 KB | 6,299 KB | 177 ms |
+| Belege: all receipts | 3,000 | 15 | 139 KB | 2,089 KB | 47 ms |
+| Zeiten: orders | 3,000 | 15 | 138 KB | 2,074 KB | 60 ms |
+| Einkauf: received invoices | 1,000 | 11 | 197 KB | 1,807 KB | 1.4 s (before 2.3 s) |
+| Einkauf: purchase orders | 800 | 8 | 160 KB | 1,246 KB | 146 ms |
+| Zeiten: offers | 1,500 | 8 | 133 KB | 998 KB | 34 ms |
+| Einkauf: customers | 1,506 | 8 | 129 KB | 966 KB | 42 ms |
+| Zeiten: invoices | 5,000 | 25 | 35 KB | 887 KB | 85 ms |
+| Termine: two years around today | 528 | 6 | 122 KB | 633 KB (one year) | 162 ms |
 
-In short: **200 rows, 100 for lists that carry their lines.** `LINES_FOR_MANY` needs no new protocol: the client asks in
-batches of 200 receipt ids. Corrections and statements grow slowly; add them when the helper exists.
+Also paged: open bank lines, entries of one project, projects, Zeiten customers, Einkauf suppliers. Receipt parts are
+asked for in batches of 200 receipts.
 
-**Not solved by paging:** the hand-back request. It must stay one all-or-nothing import, so pass it as a file
-(`ParcelFileDescriptor` in the extras, as the Einkauf app already does for received files).
+**Gaps**
 
-**Alternative, if M prefers the smaller change:** send any answer above about 200 KB as a file. One helper in `:verbund`
-and no list loops, but the whole list is still built in memory on both sides, and the caller must announce in the extras
-that it accepts a file.
+- **Hand-back** (extra app → Kontor) still breaks at about 1,600 projects and hours or 1,700 receipts and bank lines.
+  It must stay one all-or-nothing import, so it should pass a file (`ParcelFileDescriptor` in the extras).
+- **A row changed between two pages** can arrive in its old state, or stay out of a filtered list (open bank lines).
+  Belege, Zeiten and Termine reload on Kontor's change notice; Einkauf shows it on the next load.
+- **Not paged** (small today, grow slowly): receipt corrections, bank statements, Termine customers (breaks at about
+  4,300), articles (about 1,650), Lager stock and reorder suggestion (about 2,000–3,000), the hours of one invoice.
+- A module app that is not updated, with that much data, fails as before.
+- **Not measured on a phone:** how long reading 100 pages of bank lines takes there after each change.
 
 ## 6. Running the tests again
 
-Both classes are `@Ignore`d so the normal suite stays fast. Remove that line, then:
+The paging tests (`Paging*Test`, `*PagingTest`) run with the normal suite. The two load test classes are `@Ignore`d so
+it stays fast. Remove that line, then:
 
 ```bash
 ./gradlew :app:testGeneralDebugUnitTest --tests 'de.chc.rechnung.load.*'

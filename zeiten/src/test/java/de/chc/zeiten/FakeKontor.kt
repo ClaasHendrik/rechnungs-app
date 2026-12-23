@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import de.chc.verbund.KontorZeitenContract as C
+import de.chc.verbund.VerbundPaging
 
 /**
  * A stand-in Kontor for the Zeiten app's tests (Robolectric has no second app; same idea as Z's Belege FakeKontor):
@@ -30,15 +31,19 @@ class FakeKontor(private val app: RechnungApp, private val others: (String, Stri
         val r = app.database
         r.kontorPackage = { "de.chc.rechnung" }
         r.changes = { flow { emit(Unit); bus.collect { emit(Unit) } } }
-        r.call = { method, arg, _ ->
+        r.call = { method, arg, extras ->
             synchronized(requests) { requests += method }
             when (method) {
-                C.DAO -> runBlocking { ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), JSONObject(arg!!)) }.let { bus.tryEmit(Unit); json(it) }
+                C.DAO -> runBlocking {
+                    val request = JSONObject(arg!!)
+                    VerbundPaging.request(extras)?.let { ZeitenDaoCalls.page(db.zeitenPageDao(), request, it) }
+                        ?: json(ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), request))
+                }.also { bus.tryEmit(Unit) }
                 C.HANDBACK -> handback(JSONObject(arg!!))?.let { json(JSONObject().put("ok", it)) }
                 else -> others(method, arg)
             }
         }
-        KontorData.call = { _, m, a -> others(m, a) }
+        KontorData.call = { _, m, a, _ -> others(m, a) }
         return this
     }
 
@@ -46,6 +51,6 @@ class FakeKontor(private val app: RechnungApp, private val others: (String, Stri
     fun uninstall() {
         app.database.call = { _, _, _ -> null }
         app.database.kontorPackage = { null }
-        KontorData.call = { _, _, _ -> null }
+        KontorData.call = { _, _, _, _ -> null }
     }
 }

@@ -17,17 +17,6 @@ object BelegeDaoCalls {
     private fun ok(v: Any?) = JSONObject().put("ok", v ?: JSONObject.NULL)
     private fun error(msg: String) = JSONObject().put("error", msg)
 
-    /** The long lists in pages (VerbundPaging); null for every other call, which [run] answers in full. */
-    suspend fun page(pages: BelegePageDao, r: JSONObject, p: VerbundPaging.Request): android.os.Bundle? = when (r.getString("op")) {
-        C.BANK_ALL -> paged(p, pages.bankLines(p.after, p.limit + 1), { it.id }, J::bankLine)
-        C.BANK_OPEN -> paged(p, pages.openBankLines(p.after, p.limit + 1), { it.id }, J::bankLine)
-        C.BANK_OPEN_INCOMING -> paged(p, pages.openIncomingBankLines(p.after, p.limit + 1), { it.id }, J::bankLine)
-        else -> null
-    }
-
-    private fun <T> paged(p: VerbundPaging.Request, rows: List<T>, id: (T) -> Long, json: (T) -> JSONObject) =
-        VerbundPaging.page(p, rows, id, json) { JSONObject().put("ok", it).toString() }
-
     private const val LOCKED = "Dieser Beleg wurde schon an den Steuerberater gegeben. Ändern geht nur mit Begründung, löschen nicht."
 
     // 770: the locks of an exported receipt hold here, not only in the screens of the app that asks.
@@ -60,6 +49,19 @@ object BelegeDaoCalls {
         val wanted = corrected(e, id)["lines"]
         return wanted == null || wanted == split(l.forExpense(id))
     }
+
+    /** The long lists in pages (VerbundPaging); null for every other call, which [run] answers in full. */
+    suspend fun page(pages: BelegePageDao, r: JSONObject, p: VerbundPaging.Request): android.os.Bundle? = when (r.getString("op")) {
+        C.EXPENSES_ALL -> paged(p, pages.expenses(p.after, p.limit + 1), { it.id }, J::expense)
+        C.EXPENSES_BETWEEN -> paged(p, pages.expensesBetween(LocalDate.parse(r.getString("from")), LocalDate.parse(r.getString("to")), p.after, p.limit + 1), { it.id }, J::expense)
+        C.BANK_ALL -> paged(p, pages.bankLines(p.after, p.limit + 1), { it.id }, J::bankLine)
+        C.BANK_OPEN -> paged(p, pages.openBankLines(p.after, p.limit + 1), { it.id }, J::bankLine)
+        C.BANK_OPEN_INCOMING -> paged(p, pages.openIncomingBankLines(p.after, p.limit + 1), { it.id }, J::bankLine)
+        else -> null
+    }
+
+    private fun <T> paged(p: VerbundPaging.Request, rows: List<T>, id: (T) -> Long, json: (T) -> JSONObject) =
+        VerbundPaging.page(p, rows, id, json) { JSONObject().put("ok", it).toString() }
 
     suspend fun run(e: ExpenseDao, s: BankStatementDao, l: ExpenseLineDao, b: BankLineDao, m: BankCsvMappingDao, r: JSONObject): JSONObject {
         return when (r.getString("op")) {
