@@ -12,6 +12,9 @@ import org.json.JSONObject
  * Without these extras Kontor answers the whole list as before (older app); an answer without [KEY_NEXT] is complete
  * (also from an older Kontor, which ignores the extras).
  *
+ * Where Kontor's order is neither the id order nor visible in the row itself, each paged row carries [KEY_SORT] and the
+ * caller sorts by it, highest first.
+ *
  * Pages go by row id and ids are never reused, so a row added or deleted between two pages neither doubles nor hides
  * another one: a new row has a higher id and comes with a later page. The caller sorts the whole list itself.
  * A row *changed* between two pages can still be old, or stay out of a filtered list; Kontor's change notice reloads.
@@ -20,6 +23,8 @@ object VerbundPaging {
     const val KEY_AFTER = "page.after"
     const val KEY_LIMIT = "page.limit"
     const val KEY_NEXT = "page.next"
+    /** A field of a row, not of the answer Bundle. */
+    const val KEY_SORT = "page.sort"
     const val ROWS = 200
     /** For lists whose rows carry their lines. */
     const val ROWS_WITH_LINES = 100
@@ -41,7 +46,7 @@ object VerbundPaging {
      * One page of the answer. [rows] are the rows after [Request.after], ordered by id, at most limit + 1 of them (the
      * extra one only says that more follow). [wrap] makes the contract's JSON text from the row array.
      */
-    fun <T> page(request: Request, rows: List<T>, id: (T) -> Long, json: (T) -> JSONObject, wrap: (JSONArray) -> String = { it.toString() }): Bundle {
+    inline fun <T> page(request: Request, rows: List<T>, id: (T) -> Long, json: (T) -> JSONObject, wrap: (JSONArray) -> String = { it.toString() }): Bundle {
         val out = JSONArray()
         var chars = 0
         var n = 0

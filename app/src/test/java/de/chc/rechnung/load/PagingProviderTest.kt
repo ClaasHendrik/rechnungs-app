@@ -7,6 +7,7 @@ import androidx.work.Configuration
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.belege.BankLine
 import de.chc.rechnung.belege.Expense
 import de.chc.rechnung.data.ContactRole
@@ -21,6 +22,7 @@ import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -57,6 +59,8 @@ class PagingProviderTest {
             val a = list(answer.getString("json")!!)
             (0 until a.length()).map { a.getJSONObject(it).getLong("id") } to VerbundPaging.next(answer)
         }
+
+    @After fun fresh() = AppDatabase.closeAndReset() // the next test starts with an empty database
 
     @Test fun timeEntries() = runBlocking {
         val project = app.database.projectDao().upsert(Project(name = "TEST Projekt"))

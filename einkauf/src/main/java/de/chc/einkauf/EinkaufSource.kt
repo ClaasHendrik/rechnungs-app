@@ -3,6 +3,7 @@ package de.chc.einkauf
 import android.content.Context
 import de.chc.verbund.KontorClient
 import de.chc.verbund.Verbund
+import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import de.chc.verbund.KontorEinkaufContract as C
@@ -43,7 +44,10 @@ interface EinkaufSource {
 }
 
 /** The real one: calls Kontor's Verbund provider (signature permission), off the main thread. */
-class KontorEinkaufSource(private val context: Context) : EinkaufSource {
+class KontorEinkaufSource(
+    private val context: Context,
+    private val send: (String, String, android.os.Bundle) -> android.os.Bundle? = { pkg, method, extras -> Verbund.call(context, pkg, method, null, extras) },
+) : EinkaufSource {
     private suspend fun call(method: String, arg: String? = null): String? = withContext(Dispatchers.IO) {
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
         runCatching { C.json(Verbund.call(context, pkg, method, arg)) }.getOrNull()
@@ -51,19 +55,34 @@ class KontorEinkaufSource(private val context: Context) : EinkaufSource {
     private suspend fun <T> read(method: String, arg: String? = null, decode: (String?) -> List<T>): List<T>? =
         call(method, arg)?.let(decode)
 
-    override suspend fun suppliers() = read(C.SUPPLIERS, decode = C::suppliers)
-    override suspend fun customersOnly() = read(C.CUSTOMERS_ONLY, decode = C::suppliers)
+    /** A long list in pages ([VerbundPaging]). One page without an answer: no list at all, never a part as if it were all. */
+    private suspend fun <T> paged(method: String, rows: Int, decode: (String?) -> List<T>): List<T>? = withContext(Dispatchers.IO) {
+        val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
+        runCatching {
+            VerbundPaging.all(rows) { extras ->
+                val answer = send(pkg, method, extras)!!
+                val json = C.json(answer)!!
+                val raw = org.json.JSONArray(json) // an error answer is not an array
+                val items = decode(json)
+                check(items.size == raw.length())
+                items.mapIndexed { i, item -> item to raw.getJSONObject(i).optLong(VerbundPaging.KEY_SORT) } to VerbundPaging.next(answer)
+            }.sortedByDescending { it.second }.map { it.first } // stable: rows without a sort value stay in id order
+        }.getOrNull()
+    }
+
+    override suspend fun suppliers() = paged(C.SUPPLIERS, VerbundPaging.ROWS, C::suppliers)
+    override suspend fun customersOnly() = paged(C.CUSTOMERS_ONLY, VerbundPaging.ROWS, C::suppliers)
     override suspend fun articles(all: Boolean) = read(C.ARTICLES, if (all) "all" else null, C::articles)
     override suspend fun saveSupplier(s: C.Supplier) = C.answer(call(C.SAVE_SUPPLIER, C.supplierJson(s)), C::supplier)
     override suspend fun saveArticle(a: C.ArticleUse) = C.answer(call(C.SAVE_ARTICLE, C.articleUseJson(a)), C::article)
     override suspend fun saveSource(s: C.Source) = C.answer(call(C.SAVE_SOURCE, C.sourceJson(s)), C::source)
     override suspend fun deleteSource(id: Long) = C.answer(call(C.DELETE_SOURCE, id.toString()), C::deleted)
-    override suspend fun orders() = read(C.ORDERS, decode = C::orders)
+    override suspend fun orders() = paged(C.ORDERS, VerbundPaging.ROWS_WITH_LINES, C::orders)
     override suspend fun nextOrderNumber() = call(C.NEXT_ORDER_NUMBER)?.let(C::nextNumber)
     override suspend fun saveOrder(o: C.Order) = C.answer(call(C.SAVE_ORDER, C.orderJson(o)), C::order)
     override suspend fun setOrderStatus(c: C.StatusChange) = C.answer(call(C.SET_ORDER_STATUS, C.statusChangeJson(c)), C::order)
     override suspend fun receive(r: C.Receipt) = C.answer(call(C.RECEIVE, C.receiptJson(r)), C::order)
-    override suspend fun receivedInvoices() = read(C.RECEIVED_INVOICES, decode = C::receivedInvoices)
+    override suspend fun receivedInvoices() = paged(C.RECEIVED_INVOICES, VerbundPaging.ROWS_WITH_LINES, C::receivedInvoices)
     override suspend fun assignInvoice(a: C.Assignment) = C.answer(call(C.ASSIGN_INVOICE, C.assignmentJson(a)), C::receivedInvoice)
     override suspend fun saveSplits(s: C.Splits) = C.answer(call(C.SAVE_SPLITS, C.splitsJson(s)), C::receivedInvoice)
     override suspend fun orderPdf(orderId: Long): C.Answer<java.io.File> = withContext(Dispatchers.IO) {

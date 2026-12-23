@@ -20,6 +20,7 @@ import de.chc.rechnung.einkauf.ReceivedInvoiceSplit
 import de.chc.rechnung.einkauf.SplitKind
 import de.chc.rechnung.einkauf.SupplierDetails
 import de.chc.verbund.KontorEinkaufContract as C
+import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.runBlocking
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -51,6 +52,7 @@ object KontorEinkaufHandlers {
         val db = app.database
         if (method !in METHODS) return@runBlocking null
         try {
+            VerbundPaging.request(extras)?.let { p -> KontorEinkaufPages.page(app, method, arg, p)?.let { return@runBlocking it } }
             when (method) {
                 // ---- reads ----
                 C.SUPPLIERS -> {
@@ -116,7 +118,7 @@ object KontorEinkaufHandlers {
     const val INVOICE_MISSING = "Die Rechnung wurde in Kontor nicht gefunden."
 
     // ---- mapping ------------------------------------------------------------------------------------------------------
-    private fun supplier(c: Customer, d: SupplierDetails?) = C.Supplier(
+    internal fun supplier(c: Customer, d: SupplierDetails?) = C.Supplier(
         c.id, c.customerNumber.orEmpty(), c.name, c.street, c.houseNumber, c.postalCode, c.city, c.country, c.email, c.phone, c.vatId,
         c.notes, c.contactRole.name, c.isDraft,
         d?.let { C.SupplierDetails(it.ourCustomerNumber, it.orderEmail, it.orderPhone, it.minOrderNet?.let(::money), it.deliveryDays, it.paymentTermsDays, it.notes,
@@ -132,7 +134,7 @@ object KontorEinkaufHandlers {
         p.defaultTaxRate.name, p.productUse.name, p.purchasePriceNet?.let(::money),
         sources.sortedWith(compareByDescending<ProductSource> { it.preferred }.thenBy { it.purchasePriceNet }).map(::source))
 
-    private suspend fun order(app: RechnungApp, o: PurchaseOrder) = C.Order(
+    internal suspend fun order(app: RechnungApp, o: PurchaseOrder) = C.Order(
         o.id, o.number, o.supplierId, o.orderDate.toString(), o.expectedDate?.toString(), o.status.name, o.notes,
         app.database.einkaufDao().lines(o.id).map {
             C.OrderLine(it.id, it.position, it.productId, it.description, qty(it.quantity), it.unit, money(it.unitPriceNet), it.taxRate.name, qty(it.receivedQuantity),
@@ -140,7 +142,7 @@ object KontorEinkaufHandlers {
         }, o.createdAt, o.updatedAt
     )
 
-    private suspend fun received(app: RechnungApp, r: ReceivedInvoice): C.ReceivedInvoice {
+    internal suspend fun received(app: RechnungApp, r: ReceivedInvoice): C.ReceivedInvoice {
         val parsed = runCatching { ReceivedInvoices.read(app, r) }.getOrNull()
         val lines = parsed?.lines.orEmpty().mapIndexed { i, l ->
             C.InvoiceLine(i, l.name, l.quantity?.stripTrailingZeros()?.toPlainString().orEmpty(), l.unitCode,

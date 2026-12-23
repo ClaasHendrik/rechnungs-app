@@ -2,12 +2,22 @@ package de.chc.rechnung.data
 
 import androidx.room.Dao
 import androidx.room.Query
+import de.chc.rechnung.einkauf.PurchaseOrder
 
 /** Kontor's long lists for the module apps in pages (VerbundPaging): rows with an id after [after], by id. No tables. */
 @Dao
 interface VerbundPageDao {
     @Query("SELECT * FROM customers WHERE contactRole IN (:roles) AND id > :after ORDER BY id LIMIT :limit")
     suspend fun customers(roles: List<ContactRole>, after: Long, limit: Int): List<Customer>
+
+    @Query("SELECT * FROM customers WHERE contactRole = :role AND isDraft = 0 AND id > :after ORDER BY id LIMIT :limit")
+    suspend fun savedCustomers(role: ContactRole, after: Long, limit: Int): List<Customer>
+
+    @Query("SELECT * FROM purchase_orders WHERE id > :after ORDER BY id LIMIT :limit")
+    suspend fun purchaseOrders(after: Long, limit: Int): List<PurchaseOrder>
+
+    @Query("SELECT * FROM received_invoices WHERE id > :after ORDER BY id LIMIT :limit")
+    suspend fun receivedInvoices(after: Long, limit: Int): List<ReceivedInvoice>
 
     @Query("SELECT * FROM orders WHERE id > :after ORDER BY id LIMIT :limit")
     suspend fun orders(after: Long, limit: Int): List<Order>
