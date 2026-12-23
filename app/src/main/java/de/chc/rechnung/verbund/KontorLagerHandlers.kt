@@ -7,6 +7,7 @@ import de.chc.rechnung.einkauf.StockItem
 import de.chc.rechnung.einkauf.StockMovement
 import de.chc.verbund.KontorEinkaufContract as E
 import de.chc.verbund.KontorLagerContract as C
+import de.chc.rechnung.domain.Amounts
 import kotlinx.coroutines.runBlocking
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -23,7 +24,7 @@ object KontorLagerHandlers {
     private val df = DateTimeFormatter.ofPattern("dd.MM.yyyy")
     private fun qty(d: Double) = BigDecimal.valueOf(d).setScale(3, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString().let { if (it == "-0") "0" else it }
     private fun money(d: Double) = BigDecimal.valueOf(d).setScale(2, RoundingMode.HALF_UP).toPlainString()
-    private fun num(s: String?): Double? = s?.trim()?.takeIf { it.isNotEmpty() }?.replace(',', '.')?.toDoubleOrNull()
+    private fun num(s: String?): Double? = Amounts.fromWire(s)
 
     fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
         if (method !in METHODS) return@runBlocking null

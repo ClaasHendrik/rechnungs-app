@@ -122,7 +122,9 @@ private fun OrderCard(o: C.Order, supplier: String?, onClick: () -> Unit) {
 }
 
 /** One line while editing: texts as typed, turned into the contract line on save. */
-data class LineForm(val productId: Long?, val description: String, val quantity: String, val unit: String, val price: String, val taxRate: String, val itemNo: String = "")
+data class LineForm(val productId: Long?, val description: String, val quantity: String, val unit: String, val price: String, val taxRate: String, val itemNo: String = "",
+    /** Kontor's id of a stored line, so it stays the same line (0 = new). */
+    val id: Long = 0)
 
 /**
  * New order (or a change to an open one): pick the supplier, add articles – prefilled from that supplier's source
@@ -162,7 +164,7 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
             base = o; supplierId = o.supplierId; notes = o.notes
             orderDate = runCatching { LocalDate.parse(o.orderDate) }.getOrDefault(LocalDate.now())
             expected = o.expectedDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-            lines = o.lines.map { LineForm(it.productId, it.description, Money.qtyField(it.quantity), it.unit, Money.field(it.unitPriceNet), it.taxRate, it.supplierItemNumber) }
+            lines = o.lines.map { LineForm(it.productId, it.description, Money.qtyField(it.quantity), it.unit, Money.field(it.unitPriceNet), it.taxRate, it.supplierItemNumber, it.id) }
         }
     }
     val supplier = suppliers.firstOrNull { it.id == supplierId }
@@ -171,7 +173,7 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
         val o = (base ?: C.Order(0, supplierId = 0, orderDate = "")).copy(
             supplierId = supplierId ?: 0, orderDate = orderDate.toString(), expectedDate = expected?.toString(), notes = notes.trim(),
             lines = lines.filter { it.description.isNotBlank() }.mapIndexed { i, l ->
-                C.OrderLine(0, i, l.productId, l.description.trim(), Money.wireQty(Money.parse(l.quantity)) ?: "0", l.unit.trim(),
+                C.OrderLine(l.id, i, l.productId, l.description.trim(), Money.wireQty(Money.parse(l.quantity)) ?: "0", l.unit.trim(),
                     Money.wire(Money.parse(l.price)) ?: "0.00", l.taxRate, supplierItemNumber = l.itemNo.trim())
             },
         )
@@ -279,7 +281,7 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
         val run = action ?: return@LaunchedEffect
         val a = run()
         action = null
-        if (a.ok) { error = null; order = a.value; onChanged(); round++ } else error = a.error
+        if (a.ok) { error = null; order = a.value; onChanged(); round++ } else { error = a.error; round++ } // show the order as it is now
     }
     receiving?.let { values ->
         val o = order

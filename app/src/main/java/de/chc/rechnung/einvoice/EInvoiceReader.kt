@@ -124,7 +124,25 @@ object EInvoiceReader {
     private fun Element.kid(name: String): Element? = kids(name).firstOrNull()
     private fun Element.path(vararg names: String): Element? { var e: Element? = this; for (n in names) e = e?.kid(n); return e }
     private fun Element.text(vararg names: String): String = path(*names)?.textContent?.trim().orEmpty()
-    private fun Element.dec(vararg names: String): BigDecimal? = text(*names).takeIf { it.isNotEmpty() }?.toBigDecimalOrNull()
+    private fun Element.dec(vararg names: String): BigDecimal? = number(text(*names))
+
+    /**
+     * An amount, price or quantity. Numbers no invoice can hold (hundreds of digits, "1E+2147483000") are refused with the
+     * whole file: written out they would fill the memory every time the invoice is shown.
+     */
+    private fun number(text: String?): BigDecimal? {
+        val t = text?.trim().orEmpty()
+        val n = if (t.length <= MAX_DIGITS) t.toBigDecimalOrNull() ?: return null else null
+        if (n == null || n.scale() !in -MAX_ZEROS..MAX_DIGITS || n.precision() - n.scale() > MAX_ZEROS) {
+            if (n == null && t.any { it !in "0123456789.+-eE" }) return null // a text, not a number
+            throw NotAnEInvoice("Die E-Rechnung enthält eine Zahl, die nicht stimmen kann (${t.take(20)}${if (t.length > 20) "…" else ""}). " +
+                "Bitte lassen Sie sich die Rechnung noch einmal schicken.")
+        }
+        return n
+    }
+    /** Digits before the decimal point at most. */
+    private const val MAX_ZEROS = 15
+    private const val MAX_DIGITS = 60
     private fun date102(s: String): LocalDate? = runCatching { LocalDate.parse(s.trim().take(8), DateTimeFormatter.BASIC_ISO_DATE) }.getOrNull()
     private fun dateIso(s: String): LocalDate? = runCatching { LocalDate.parse(s.trim().take(10)) }.getOrNull()
 
@@ -167,7 +185,7 @@ object EInvoiceReader {
                 Line(
                     position = li.text("AssociatedDocumentLineDocument", "LineID"),
                     name = li.text("SpecifiedTradeProduct", "Name"),
-                    quantity = q?.textContent?.trim()?.toBigDecimalOrNull(), unitCode = q?.getAttribute("unitCode").orEmpty(),
+                    quantity = number(q?.textContent), unitCode = q?.getAttribute("unitCode").orEmpty(),
                     netPrice = li.dec("SpecifiedLineTradeAgreement", "NetPriceProductTradePrice", "ChargeAmount"),
                     lineTotal = li.dec("SpecifiedLineTradeSettlement", "SpecifiedTradeSettlementLineMonetarySummation", "LineTotalAmount"),
                     vatPercent = li.dec("SpecifiedLineTradeSettlement", "ApplicableTradeTax", "RateApplicablePercent")
@@ -178,7 +196,7 @@ object EInvoiceReader {
             },
             lineTotal = sum?.dec("LineTotalAmount"), allowanceTotal = sum?.dec("AllowanceTotalAmount"), chargeTotal = sum?.dec("ChargeTotalAmount"),
             taxBasisTotal = sum?.dec("TaxBasisTotalAmount"),
-            taxTotal = sum?.kids("TaxTotalAmount")?.firstOrNull { it.getAttribute("currencyID").isBlank() || it.getAttribute("currencyID") == set.text("InvoiceCurrencyCode").ifBlank { "EUR" } }?.textContent?.trim()?.toBigDecimalOrNull(),
+            taxTotal = number(sum?.kids("TaxTotalAmount")?.firstOrNull { it.getAttribute("currencyID").isBlank() || it.getAttribute("currencyID") == set.text("InvoiceCurrencyCode").ifBlank { "EUR" } }?.textContent),
             grandTotal = sum?.dec("GrandTotalAmount"), prepaid = sum?.dec("TotalPrepaidAmount"), duePayable = sum?.dec("DuePayableAmount"),
             iban = means?.text("PayeePartyCreditorFinancialAccount", "IBANID").orEmpty(),
             bic = means?.text("PayeeSpecifiedCreditorFinancialInstitution", "BICID").orEmpty(),
@@ -225,7 +243,7 @@ object EInvoiceReader {
                 val q = li.kid(qtyTag)
                 Line(
                     position = li.text("ID"), name = li.text("Item", "Name"),
-                    quantity = q?.textContent?.trim()?.toBigDecimalOrNull(), unitCode = q?.getAttribute("unitCode").orEmpty(),
+                    quantity = number(q?.textContent), unitCode = q?.getAttribute("unitCode").orEmpty(),
                     netPrice = li.dec("Price", "PriceAmount"), lineTotal = li.dec("LineExtensionAmount"),
                     vatPercent = li.dec("Item", "ClassifiedTaxCategory", "Percent")
                 )

@@ -5,6 +5,7 @@ import android.os.Bundle
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.domain.Amounts
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.verbund.KontorZeitenContract as C
@@ -134,8 +135,8 @@ object KontorZeitenHandlers {
         app.database.customerDao().getById(r.customerId) ?: return C.DraftResult(false, error = "Der Kunde wurde in Kontor nicht gefunden.")
         if (r.lines.isEmpty()) return C.DraftResult(false, error = "Es gibt keine Stunden zum Abrechnen.")
         val lines = r.lines.map { l ->
-            val q = l.quantity.toDoubleOrNull()
-            val p = l.unitPriceNet.toDoubleOrNull()
+            val q = Amounts.fromWire(l.quantity)
+            val p = Amounts.fromWire(l.unitPriceNet)
             val t = TaxRateType.entries.firstOrNull { it.name == l.taxRate }
             if (q == null || q <= 0 || p == null || t == null) return C.DraftResult(false, error = "Eine Position ist unvollständig („${l.description}“).")
             InvoiceLineItem(invoiceId = 0, position = l.position, description = l.description, quantity = q, unit = l.unit,

@@ -4,12 +4,18 @@ import androidx.room.withTransaction
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.ContactRole
 import de.chc.rechnung.data.Customer
+import de.chc.rechnung.domain.Amounts
 
 /**
  * Einkauf rules kept by Kontor (schema 39). The Einkauf app calls these through the Verbund provider; Kontor assigns
  * ids and numbers, so the module never invents them.
  */
 object Einkauf {
+
+    /** Something that cannot be done the way it was asked; [message] is what the user reads. */
+    class NotPossible(message: String) : Exception(message)
+
+    private const val EPS = 1e-9
 
     fun orderNumber(year: Int, seq: Int) = "B-%04d-%03d".format(year, seq)
 
@@ -45,22 +51,55 @@ object Einkauf {
         id
     }
 
-    /** Saves an order with its lines. A new order gets the next number of its order year. */
+    /**
+     * Which of the [stored] lines each of the [incoming] ones is: by id, else (the Einkauf app up to 770 sends no ids) by
+     * article, text and unit, then by article, then by text. Every stored line is used once; null = a new line.
+     */
+    internal fun matchLines(stored: List<PurchaseOrderLine>, incoming: List<PurchaseOrderLine>): List<PurchaseOrderLine?> {
+        val free = stored.toMutableList()
+        val found = arrayOfNulls<PurchaseOrderLine>(incoming.size)
+        fun pass(same: (PurchaseOrderLine, PurchaseOrderLine) -> Boolean) = incoming.forEachIndexed { i, l ->
+            if (found[i] == null) free.firstOrNull { same(it, l) }?.let { found[i] = it; free.remove(it) }
+        }
+        fun sameText(a: PurchaseOrderLine, b: PurchaseOrderLine) = a.description.trim().equals(b.description.trim(), ignoreCase = true)
+        pass { a, b -> a.id == b.id }
+        pass { a, b -> a.productId == b.productId && sameText(a, b) && a.unit.trim() == b.unit.trim() }
+        pass { a, b -> a.productId != null && a.productId == b.productId }
+        pass(::sameText)
+        return found.toList()
+    }
+
+    /**
+     * Saves an order with its lines. A new order gets the next number of its order year. Lines keep their ids, and what
+     * has arrived is kept from Kontor's own rows: only [receive] changes it, never a save (the form does not send it, and
+     * a form opened earlier could only bring an old value). So a line with goods cannot be dropped either.
+     */
     suspend fun saveOrder(db: AppDatabase, order: PurchaseOrder, lines: List<PurchaseOrderLine>, now: Long = System.currentTimeMillis()): PurchaseOrder =
         db.withTransaction {
             val dao = db.einkaufDao()
             val stored = if (order.id > 0) {
                 val old = dao.order(order.id) ?: error("order ${order.id} not found")
                 // Number, year and sequence never change once given.
-                order.copy(number = old.number, year = old.year, seq = old.seq, createdAt = old.createdAt, updatedAt = now)
+                order.copy(number = old.number, year = old.year, seq = old.seq, status = old.status, createdAt = old.createdAt, updatedAt = now)
             } else {
                 val year = order.orderDate.year
                 val (seq, number) = nextOrderNumber(db, year)
                 order.copy(number = number, year = year, seq = seq, createdAt = now, updatedAt = now)
             }
             val id = dao.upsertOrder(stored).let { if (stored.id > 0) stored.id else it }
-            dao.deleteLines(id)
-            lines.forEachIndexed { i, l -> dao.upsertLine(l.copy(id = 0, orderId = id, position = i)) }
+            val before = dao.lines(id)
+            val match = matchLines(before, lines)
+            for (gone in before - match.filterNotNull().toSet()) {
+                if (gone.receivedQuantity > EPS) {
+                    val came = Amounts.number(gone.receivedQuantity)
+                    throw NotPossible("Von „${gone.description}“ sind schon $came ${gone.unit} angekommen. Bitte lassen Sie die Position in der " +
+                        "Bestellung. Wenn der Rest nicht mehr kommt, setzen Sie die Menge auf $came.")
+                }
+                dao.deleteLine(gone.id)
+            }
+            lines.forEachIndexed { i, l ->
+                dao.upsertLine(l.copy(id = match[i]?.id ?: 0, orderId = id, position = i, receivedQuantity = match[i]?.receivedQuantity ?: 0.0))
+            }
             val withStatus = stored.copy(id = id, status = statusAfterReceipt(stored.status, dao.lines(id)))
             if (withStatus.status != stored.status) dao.upsertOrder(withStatus)
             withStatus
@@ -69,17 +108,20 @@ object Einkauf {
     /** Status from what arrived; STORNIERT stays. */
     fun statusAfterReceipt(current: PurchaseOrderStatus, lines: List<PurchaseOrderLine>): PurchaseOrderStatus = when {
         current == PurchaseOrderStatus.STORNIERT -> current
-        lines.isNotEmpty() && lines.all { it.receivedQuantity >= it.quantity - 1e-9 } -> PurchaseOrderStatus.GELIEFERT
-        lines.any { it.receivedQuantity > 1e-9 } -> PurchaseOrderStatus.TEILWEISE_GELIEFERT
+        lines.isNotEmpty() && lines.all { it.receivedQuantity >= it.quantity - EPS } -> PurchaseOrderStatus.GELIEFERT
+        lines.any { it.receivedQuantity > EPS } -> PurchaseOrderStatus.TEILWEISE_GELIEFERT
         else -> PurchaseOrderStatus.BESTELLT
     }
 
-    /** Books received quantities per line id and updates the status. */
+    /** Books received quantities per line id and updates the status. A line that is not there (any more) is an error, never skipped. */
     suspend fun receive(db: AppDatabase, orderId: Long, received: Map<Long, Double>, now: Long = System.currentTimeMillis()): PurchaseOrder =
         db.withTransaction {
             val dao = db.einkaufDao()
             val order = dao.order(orderId) ?: error("order $orderId not found")
-            dao.lines(orderId).forEach { l -> received[l.id]?.let { q -> dao.upsertLine(l.copy(receivedQuantity = q.coerceAtLeast(0.0))) } }
+            val lines = dao.lines(orderId)
+            if (!lines.map { it.id }.containsAll(received.keys)) throw NotPossible(
+                "Die Bestellung wurde inzwischen geändert, die Lieferung ist noch nicht eingetragen. Bitte tragen Sie sie noch einmal ein.")
+            lines.forEach { l -> received[l.id]?.let { q -> dao.upsertLine(l.copy(receivedQuantity = q.coerceAtLeast(0.0))) } }
             val updated = order.copy(status = statusAfterReceipt(order.status, dao.lines(orderId)), updatedAt = now)
             dao.upsertOrder(updated)
             updated
