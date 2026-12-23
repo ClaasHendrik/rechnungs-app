@@ -3516,3 +3516,10 @@ any document, file, build or other output by C, M, B or W. Outdated versions go 
 filled only by moving, automated. Built by C (1ece455), reviewed by M: builds with the same date and version are now
 ordered by build number (before, 725 could stay and 726 move). Tested locally; live once Claas has copied the five PHP
 files to Strato, then sweep with `--dry` first. M's backfill of this morning included older versions; the sweep moves them.
+
+### 23.12.2026 – Unstable tests: result of B-3 (M)
+B ran the four suspects alone, five forced runs each: all passed, and each passed once more next to its package neighbours.
+In the guide package (239 tests) a different test timed out once after 90 s (`StyleDriveInDarkTabletTest`); M reran it
+alone: passed, 26 s. Reading (M): which test times out changes from run to run and none fails alone, which points to load
+on the four-core machine, not to an app bug. Not proven: no cause was measured. Decision (changeable): no further hunt,
+keep the automatic rerun in `tools/full-suite.sh`; a test that fails again alone stays a real failure.
