@@ -2,7 +2,6 @@ package de.chc.rechnung.restore
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import de.chc.rechnung.IncomingFiles
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.CustomerTaxStatus
 import de.chc.rechnung.domain.backup.BackupService
@@ -10,7 +9,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Ignore
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -30,18 +29,17 @@ private fun only(name: String) {
     )
 }
 
-private fun contentsOf(file: File) = (BackupService.inspect(file.readBytes(), null) as BackupService.Inspection.Ok).contents
+private fun contentsOf(file: File) = opened(app, file, null)
 
 @RunWith(AndroidJUnit4::class)
 class SecondRestoreSafetyCopyTest {
-    @Ignore("Bug: the safety copy's name has minute resolution; a second restore in the same minute overwrites it (BackupService.restore)")
     @Test fun secondRestoreInTheSameMinuteKeepsTheFirstSafetyCopy(): Unit = runBlocking {
         only("TEST Sicherung")
-        val backup = (BackupService.inspect(BackupService.encode(BackupService.collect(app), null), null) as BackupService.Inspection.Ok).contents
+        val backup = backupFile(app, null)
         only("TEST Echte Daten") // what the user has now and must be able to get back
         // Wrong backup restored, then restored again at once (two taps, or „the other file“).
-        val first = BackupService.restore(app, backup)
-        val second = BackupService.restore(app, backup)
+        val first = BackupService.restore(app, contentsOf(backup))
+        val second = BackupService.restore(app, contentsOf(backup))
         assertNotEquals("two restores, two safety copies", first, second)
         val kept = BackupService.listLocalBackups(app).filter { it.name.startsWith(BackupService.SAFETY_PREFIX) }
         val withRealData = kept.firstOrNull { f -> BackupService.restore(app, contentsOf(f)); names() == listOf("TEST Echte Daten") }
@@ -51,13 +49,15 @@ class SecondRestoreSafetyCopyTest {
 
 @RunWith(AndroidJUnit4::class)
 class LargeBackupRestoreTest {
-    @Ignore("Bug: Kontor writes backups of any size but refuses to restore files over 200 MB (BackupScreen, IncomingFiles.MAX_BACKUP_BYTES).")
     @Test fun aBackupKontorWroteCanBeRestored(): Unit = runBlocking {
         val dir = File(app.filesDir, "belege").apply { mkdirs() }
         val random = Random(1) // photos do not compress
         repeat(21) { i -> File(dir, "TEST-foto-$i.jpg").writeBytes(ByteArray(10 * 1024 * 1024).also(random::nextBytes)) }
-        val bytes = BackupService.encode(BackupService.collect(app), null)
-        assertEquals("the app's own backup is readable by the restore screen",
-            bytes.size, IncomingFiles.readCapped(bytes.inputStream(), IncomingFiles.MAX_BACKUP_BYTES)?.size)
+        val file = backupFile(app, "TEST-passwort").let { written -> BackupService.receive(app) { written.inputStream() } }!!
+        assertTrue(file.length() > 200L * 1024 * 1024)
+        opened(app, file, "TEST-passwort").use { c ->
+            assertEquals(21, c.files.keys.count { it.startsWith("belege/TEST-foto-") })
+            assertTrue(c.files.filterKeys { it.startsWith("belege/TEST-foto-") }.values.all { it.size == 10L * 1024 * 1024 })
+        }
     }
 }

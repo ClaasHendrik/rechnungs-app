@@ -39,9 +39,6 @@ private suspend fun settings(): Map<String, String> {
         .associateWith { raw.getJSONObject(it).toString() }
 }
 
-private fun inspect(bytes: ByteArray, password: String?) =
-    (BackupService.inspect(bytes, password) as BackupService.Inspection.Ok).contents
-
 /**
  * C5: a full backup restored into an empty Kontor brings back every table and every file with the same content.
  * One class per scenario: Robolectric gives each class its own process, and a restore re-opens the database.
@@ -55,13 +52,13 @@ class FullRestoreIntoEmptyKontorTest {
         val saved = settings()
         assertTrue("every table must hold rows: ${rows.filterValues { it.size != 2 }.keys}", rows.values.all { it.size == 2 })
         assertTrue("schema has ${rows.size} tables", rows.size >= 40)
-        val bytes = BackupService.encode(BackupService.collect(app), "TEST-passwort-123")
+        val bytes = backupFile(app, "TEST-passwort-123")
 
         emptyKontor()
         assertTrue(dumpTables(sql()).values.all { it.isEmpty() })
         assertTrue(dumpFiles(app).isEmpty())
 
-        BackupService.restore(app, inspect(bytes, "TEST-passwort-123"))
+        BackupService.restore(app, opened(app, bytes, "TEST-passwort-123"))
 
         val after = dumpTables(sql())
         assertEquals(rows.keys, after.keys)
@@ -77,7 +74,7 @@ class FullRestoreIntoEmptyKontorTest {
 class RestoreOverExistingDataTest {
     @Test fun replacesEverythingAndSafetyCopyUndoesIt(): Unit = runBlocking {
         fillKontor("old")
-        val backup = BackupService.encode(BackupService.collect(app), null)
+        val backup = backupFile(app, null)
         // Life goes on: rows and files change after the backup.
         sql().execSQL("DELETE FROM expenses WHERE id = 2")
         sql().execSQL("UPDATE customers SET name = 'TEST neuer Name' WHERE id = 1")
@@ -86,11 +83,11 @@ class RestoreOverExistingDataTest {
         val before = dumpTables(sql())
         val beforeFiles = dumpFiles(app)
 
-        val safety = BackupService.restore(app, inspect(backup, null))
+        val safety = BackupService.restore(app, opened(app, backup, null))
         assertTrue(!File(app.filesDir, "belege/TEST-neu.jpg").exists())
         assertEquals(2, dumpTables(sql())["expenses"]!!.size)
 
-        BackupService.restore(app, inspect(File(BackupService.localDir(app), safety).readBytes(), null))
+        BackupService.restore(app, opened(app, File(BackupService.localDir(app), safety), null))
         val undone = dumpTables(sql())
         before.keys.forEach { assertEquals("table $it", before[it], undone[it]) }
         assertEquals(beforeFiles, dumpFiles(app))

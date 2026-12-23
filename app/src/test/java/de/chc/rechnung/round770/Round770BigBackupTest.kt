@@ -17,6 +17,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Random
 
+private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
 /** The encryption in segments: every kind of damage is noticed. */
 class SegmentedCipherTest {
     private val pw = "TEST-passwort"
@@ -55,7 +57,6 @@ class SegmentedCipherTest {
 /** A backup with many photos goes out and comes back through files, never as a whole through memory. */
 @RunWith(AndroidJUnit4::class)
 class Round770BigBackupTest {
-    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
     private fun photo(i: Int): ByteArray = ByteArray(1_000_000).also { Random(i.toLong()).nextBytes(it) }
 
@@ -85,12 +86,22 @@ class Round770BigBackupTest {
         assertTrue("belege/2026/TEST-neu.jpg" in before.files && "belege/2026/TEST-3.jpg" !in before.files)
     }
 
+}
+
+/** Own class: each gets its own process, and the database belongs to the first test in it. */
+@RunWith(AndroidJUnit4::class)
+class Round770SmallBackupTest {
     @Test fun smallEncryptedBackupKeepsTheOldForm(): Unit = runBlocking {
         val r = BackupService.collect(app).use { val f = File(app.cacheDir, "small.rabk"); BackupService.writeChecked(it, f, "TEST-passwort"); f }
         assertEquals(BackupArchive.Form.WHOLE, BackupArchive.formOf(r))
         assertTrue(BackupService.inspect(app, r, "TEST-passwort") is BackupService.Inspection.Ok)
     }
 
+}
+
+/** Own class: each gets its own process, and the database belongs to the first test in it. */
+@RunWith(AndroidJUnit4::class)
+class Round770CutOffBackupTest {
     @Test fun cutOffZipIsRefused(): Unit = runBlocking {
         val f = File(app.cacheDir, "cut.zip")
         BackupService.collect(app).use { BackupService.writeChecked(it, f, null) }
@@ -98,6 +109,11 @@ class Round770BigBackupTest {
         assertTrue(BackupService.inspect(app, f, null) is BackupService.Inspection.Invalid)
     }
 
+}
+
+/** Own class: each gets its own process, and the database belongs to the first test in it. */
+@RunWith(AndroidJUnit4::class)
+class Round770InterruptedRestoreTest {
     /** The phone dies in the middle of a restore: the next start puts the old files back. */
     @Test fun interruptedRestoreIsUndoneAtTheNextStart() {
         val root = app.filesDir

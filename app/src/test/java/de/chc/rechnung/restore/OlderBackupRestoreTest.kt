@@ -46,7 +46,7 @@ abstract class OlderBackup(private val version: Int) {
             "settings.json" to "{}".toByteArray(),
             "files/belege/TEST-alt.jpg" to byteArrayOf(1, 2, 3)
         )
-        BackupService.restore(app, (BackupService.inspect(zip, null) as BackupService.Inspection.Ok).contents)
+        BackupService.restore(app, opened(app, java.io.File(app.cacheDir, "alt-$version.zip").apply { writeBytes(zip) }, null))
 
         val db = app.database.openHelper.writableDatabase // runs the migrations and Room's schema check
         assertTrue(db.version >= 44)

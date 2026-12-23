@@ -147,3 +147,11 @@ fun seedFiles(app: RechnungApp, tag: String) {
         File(app.filesDir, path).apply { parentFile?.mkdirs() }.writeBytes((tag + path).toByteArray() + ByteArray(256) { it.toByte() })
     }
 }
+
+/** A finished backup file of the current state, as the app writes it. */
+suspend fun backupFile(app: RechnungApp, password: String?): File =
+    File.createTempFile("backup", ".test", app.cacheDir).also { f -> de.chc.rechnung.domain.backup.BackupService.collect(app).use { de.chc.rechnung.domain.backup.BackupService.writeChecked(it, f, password) } }
+
+/** Opens a backup file the way the restore screen does. */
+fun opened(app: RechnungApp, file: File, password: String?): de.chc.rechnung.domain.backup.BackupContents =
+    (de.chc.rechnung.domain.backup.BackupService.inspect(app, file, password) as de.chc.rechnung.domain.backup.BackupService.Inspection.Ok).contents
