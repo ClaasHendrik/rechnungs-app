@@ -114,9 +114,12 @@ object KontorBelegeHandlers {
             // A take-over whose answer got lost leaves a copy in the Belege app: the same id and creation time is the
             // same receipt, never a second one. The version changed last wins.
             val kept = HashSet<Long>()
+            // 770: only rows Kontor had before this import can be "the same" – never one this import has just numbered.
+            val own = db.expenseDao().getAll().associateBy { it.id }
+            val ownStatements = db.bankStatementDao().getAll().associateBy { it.id }
             for (x in expenses) {
                 gross = gross.add(BigDecimal.valueOf(x.gross))
-                val mine = db.expenseDao().getById(x.id)?.takeIf { it.createdAt == x.createdAt }
+                val mine = own[x.id]?.takeIf { it.createdAt == x.createdAt }
                 if (mine == null) {
                     idMap[x.id] = db.expenseDao().upsert(x.copy(id = 0, rev = 0, changedAt = 0, changedBy = ""))
                     continue
@@ -138,8 +141,8 @@ object KontorBelegeHandlers {
             val newLines = lines.map { it.copy(id = 0, expenseId = mapped(it.expenseId)) }.filter { it.expenseId !in kept }
             if (newLines.isNotEmpty()) db.expenseLineDao().insertAll(newLines)
             val statements = J.list(r.optJSONArray("statements"), J::statement)
-            statements.forEach {
-                if (db.bankStatementDao().getById(it.id)?.addedAt != it.addedAt) db.bankStatementDao().upsert(it.copy(id = 0))
+            val statementIds = statements.map {
+                ownStatements[it.id]?.takeIf { mine -> mine.addedAt == it.addedAt }?.id ?: db.bankStatementDao().upsert(it.copy(id = 0))
             }
             var bankIn = 0; var bankSkipped = 0
             val there = db.bankLineDao().getAll().associateBy { it.dedupeKey }
@@ -154,8 +157,16 @@ object KontorBelegeHandlers {
             }
             val mappings = J.list(r.optJSONArray("mappings"), J::mapping)
             mappings.forEach { db.bankCsvMappingDao().put(it) }
+            val stored = idMap.values.toSet().filter { db.expenseDao().getById(it) != null }
+            Handback.complete(stored.size, expenses.size)
+            Handback.complete(statementIds.toSet().count { db.bankStatementDao().getById(it) != null }, statements.size)
+            val logged = stored.flatMap { db.expenseDao().corrections(it) }
+                .map { listOf(it.expenseId, it.field, it.oldValue, it.newValue, it.at) }.toHashSet()
+            Handback.complete(corrections.count { listOf(mapped(it.expenseId), it.field, it.oldValue, it.newValue, it.at) in logged }, corrections.size)
+            val written = stored.filter { it !in kept }
+            if (written.isNotEmpty()) Handback.complete(db.expenseLineDao().forExpenses(written).size, newLines.size)
             JSONObject().apply {
-                put("expenses", expenses.size); put("gross", gross.setScale(2, RoundingMode.HALF_UP).toPlainString())
+                put("expenses", stored.size); put("gross", gross.setScale(2, RoundingMode.HALF_UP).toPlainString())
                 put("corrections", corrections.size); put("lines", lines.size); put("statements", statements.size)
                 put("bankLines", bankIn); put("bankLinesSkipped", bankSkipped); put("mappings", mappings.size)
             }.toString()

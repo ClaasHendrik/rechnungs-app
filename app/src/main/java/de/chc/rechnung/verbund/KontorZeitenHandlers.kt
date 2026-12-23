@@ -79,8 +79,11 @@ object KontorZeitenHandlers {
             val appIsNewer = ZeitenMoved.movedAt(app) > 0L
             val idMap = HashMap<Long, Long>()
             val projects = J.list(r.optJSONArray("projects"), J::project)
+            // 770: only rows Kontor had before this import can be "the same" – never one this import has just numbered.
+            val ownProjects = db.projectDao().getAll().associateBy { it.id }
+            val ownEntries = db.timeEntryDao().getAll().associateBy { it.id }
             for (p in projects) {
-                val mine = db.projectDao().getById(p.id)?.takeIf { it.createdAt == p.createdAt }
+                val mine = ownProjects[p.id]?.takeIf { it.createdAt == p.createdAt }
                 if (mine != null && !appIsNewer) { idMap[p.id] = mine.id; continue }
                 val row = p.copy(id = mine?.id ?: 0,
                     customerId = known(p.customerId) { db.customerDao().getById(it) },
@@ -91,21 +94,29 @@ object KontorZeitenHandlers {
             }
             val entries = J.list(r.optJSONArray("entries"), J::entry)
             var minutes = 0L
+            val entryIds = HashSet<Long>()
             for (e in entries) {
                 val pid = idMap[e.projectId] ?: throw IllegalArgumentException("Die Übergabe ist unvollständig (Projekt ${e.projectId} fehlt).")
-                minutes += e.minutes
-                val mine = db.timeEntryDao().getById(e.id)?.takeIf { it.createdAt == e.createdAt }
+                val mine = ownEntries[e.id]?.takeIf { it.createdAt == e.createdAt }
                 val billedOn = known(e.invoiceId) { db.invoiceDao().getById(it) }
                 if (mine != null && !appIsNewer) {
                     // Billed hours never become open again.
                     if (mine.invoiceId == null && billedOn != null) db.timeEntryDao().upsert(mine.copy(invoiceId = billedOn))
+                    // Kontor's own version of this hour stays, by design: it counts as sent.
+                    entryIds += mine.id; minutes += e.minutes
                     continue
                 }
-                db.timeEntryDao().upsert(e.copy(id = mine?.id ?: 0, projectId = pid,
+                val written = db.timeEntryDao().upsert(e.copy(id = mine?.id ?: 0, projectId = pid,
                     productId = known(e.productId) { db.productDao().getById(it) },
                     invoiceId = mine?.invoiceId ?: billedOn))
+                val id = mine?.id ?: written
+                entryIds += id; minutes += db.timeEntryDao().getById(id)?.minutes ?: 0
             }
-            org.json.JSONObject().put("projects", projects.size).put("entries", entries.size).put("minutes", minutes).toString()
+            val projectCount = idMap.values.toSet().count { db.projectDao().getById(it) != null }
+            val entryCount = entryIds.count { db.timeEntryDao().getById(it) != null }
+            Handback.complete(projectCount, projects.size)
+            Handback.complete(entryCount, entries.size)
+            org.json.JSONObject().put("projects", projectCount).put("entries", entryCount).put("minutes", minutes).toString()
         }
         // Everything is in Kontor now, so its Zeiten must not stay read-only (lost take-over answer).
         free(app)
