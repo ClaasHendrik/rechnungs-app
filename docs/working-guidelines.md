@@ -136,7 +136,8 @@ the target plan counts as reached and before launch, all rows for all apps.
 ## Sessions working at the same time (Claas, 23.12.2026)
 - The account allows only a limited number of sessions **working** at once (message „Too many tasks at once“). No number is
   published; seen on 23.12.: eight worked, the ninth was refused. Two places stay free for Claas's own tasks,
-  so **Bruce uses six at most, M included.** Resting sessions don't count, but every mail check counts while it runs.
+  so Bruce used six at most. **Since 23.12., 11:00 UTC (Claas): four at most, M included, and only one with high or extra
+  effort;** six to eight used 88 % of a five-hour window in one hour. M spreads the work over the whole window. Resting sessions don't count, but every mail check counts while it runs.
 - M decides who works and who rests, and wakes with a message („C3, start“). A resting session has pushed its work and
   paused its mail checks; it switches them on again when woken. A message to it waits until a place is free.
 - Finished a package: push, tell M, then rest until M gives the next one.
