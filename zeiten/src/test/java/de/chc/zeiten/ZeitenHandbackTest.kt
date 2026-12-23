@@ -46,7 +46,7 @@ class ZeitenHandbackTest {
             app.localDatabase.timeEntryDao().upsert(TimeEntry(id = 9, projectId = 4, date = LocalDate.of(2026, 12, 2), minutes = 150, hourlyRateNet = 45.0))
             app.localDatabase.timeEntryDao().upsert(TimeEntry(id = 10, projectId = 4, date = LocalDate.of(2026, 12, 3), minutes = 60, billable = false))
         }
-        KontorStatus.probe = { KontorStatus.State.CONNECTED }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }
     }
     @After fun reset() { KontorStatus.probe = KontorStatus::check; kontor.uninstall(); ZeitenHandover.forget(app) }
 

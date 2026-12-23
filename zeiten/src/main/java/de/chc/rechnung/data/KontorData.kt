@@ -3,10 +3,12 @@ package de.chc.rechnung.data
 import android.content.Context
 import android.os.Bundle
 import de.chc.verbund.KontorClient
+import de.chc.verbund.KontorConnection
+import de.chc.verbund.StrictReadsKey
 import de.chc.verbund.Verbund
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -26,13 +28,19 @@ class KontorData(private val context: Context) {
     }
 
     private suspend fun json(method: String, arg: String? = null): String? = withContext(Dispatchers.IO) {
-        runCatching { C.json(call(context, method, arg)) }.getOrNull()
+        val answer = runCatching { C.json(call(context, method, arg)) }.getOrNull()
+        // 770: no answer is not „nothing there“: said on screen, and a save or delete stops.
+        if (answer == null) {
+            if (kotlin.coroutines.coroutineContext[StrictReadsKey] != null) throw de.chc.rechnung.zeiten.Zeiten.Locked(C.NO_KONTOR)
+            KontorConnection.reportFailedRead()
+        }
+        answer
     }
 
     private fun dateOrNull(s: String?): LocalDate? = s?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     private fun date(s: String?): LocalDate = s?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
     private fun tax(s: String) = TaxRateType.entries.firstOrNull { it.name == s } ?: TaxRateType.STANDARD
-    private fun <T> live(load: suspend () -> T): Flow<T> = flow { emit(load()) }.flowOn(Dispatchers.IO)
+    private fun <T> live(load: suspend () -> T): Flow<T> = KontorConnection.retries.map { load() }.flowOn(Dispatchers.IO)
 
     val customers = Customers()
     val products = Products()

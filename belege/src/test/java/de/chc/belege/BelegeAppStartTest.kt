@@ -23,7 +23,7 @@ class BelegeAppStartTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     // The rule starts the activity before @Before runs, so recreate it with the test probe in place.
-    @org.junit.Before fun kontorThere() { FakeKontor(compose.activity.application as RechnungApp).install(); KontorStatus.probe = { KontorStatus.State.CONNECTED }; compose.activityRule.scenario.recreate() }
+    @org.junit.Before fun kontorThere() { FakeKontor(compose.activity.application as RechnungApp).install(); KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }; compose.activityRule.scenario.recreate() }
     @org.junit.After fun reset() { KontorStatus.probe = KontorStatus::check }
 
     private fun waitForText(t: String) = compose.waitUntil(30_000) {
@@ -43,7 +43,7 @@ class BelegeAppStartTest {
 
     /** Claas 18.12.: without Kontor the data stays readable, nothing new can be entered. */
     @Test fun withoutKontorReadOnlyWithInstallHint() {
-        KontorStatus.probe = { KontorStatus.State.MISSING }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }
         compose.activityRule.scenario.recreate()
         waitForText("Kontor installieren")
         compose.waitForIdle()
@@ -52,6 +52,6 @@ class BelegeAppStartTest {
 
     /** Without any test hook, Robolectric has no Kontor installed: the real check must say MISSING. */
     @Test fun realCheckWithoutKontorSaysMissing() {
-        assertEquals(KontorStatus.State.MISSING, KontorStatus.check(compose.activity))
+        assertEquals(de.chc.verbund.KontorConnection.State.MISSING, KontorStatus.check(compose.activity))
     }
 }

@@ -230,11 +230,16 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     val context = LocalContext.current
 
     val draftLoaded = retain(id = "BelegeScreens.ExpenseEditorScreen.draftLoaded") { booleanArrayOf(false) }
-    LaunchedEffect(id) {
+    // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
+    var missing by remember { mutableStateOf(false) }
+    val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
+    LaunchedEffect(id, retries) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         kleinunternehmer = app.settingsRepository.settingsFlow.first().isKleinunternehmer
         if (id != 0L) {
             val e = app.database.expenseDao().getById(id)
+            missing = e == null
+            if (missing) return@LaunchedEffect
             if (e != null) {
                 existing = e; date = e.date; supplier = e.supplier; receiptNumber = e.receiptNumber
                 corrections = app.database.expenseDao().corrections(e.id)
@@ -275,6 +280,10 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             actions = { if (id != 0L && existing?.exportedAt == null && de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current == null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Beleg löschen") } },
         )
     }) { padding ->
+        if (missing) {
+            InfoNote("Diesen Beleg gibt es nicht mehr – oder Kontor hat gerade nicht geantwortet. Bitte gehen Sie zurück und versuchen Sie es noch einmal.", Modifier.padding(padding).padding(16.dp))
+            return@Scaffold
+        }
         if (!loaded) return@Scaffold
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -471,9 +480,15 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
     var confirmDelete by retain(id = "BelegeScreens.StatementEditorScreen.confirmDelete") { mutableStateOf(false) }
 
     val draftLoaded = retain(id = "BelegeScreens.StatementEditorScreen.draftLoaded") { booleanArrayOf(false) }
-    LaunchedEffect(id) {
+    // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
+    var missing by remember { mutableStateOf(false) }
+    val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
+    LaunchedEffect(id, retries) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
-        if (id != 0L) app.database.bankStatementDao().getById(id)?.let { s ->
+        val stored = if (id != 0L) app.database.bankStatementDao().getById(id) else null
+        missing = id != 0L && stored == null
+        if (missing) return@LaunchedEffect
+        stored?.let { s ->
             existing = s; yearText = s.year.toString(); month = s.month; account = s.accountLabel
             preview = withContext(Dispatchers.IO) { BelegeHost.loadPreview(Belege.file(app, s.fileName).path) }
         }
@@ -490,6 +505,10 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
             actions = { if (id != 0L && de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current == null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Kontoauszug löschen") } },
         )
     }) { padding ->
+        if (missing) {
+            InfoNote("Diesen Kontoauszug gibt es nicht mehr – oder Kontor hat gerade nicht geantwortet. Bitte gehen Sie zurück und versuchen Sie es noch einmal.", Modifier.padding(padding).padding(16.dp))
+            return@Scaffold
+        }
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -526,7 +545,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
     if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
         title = "Kontoauszug löschen?",
         confirmLabel = "Kontoauszug löschen",
-        onConfirm = { confirmDelete = false; scope.launch { Belege.deleteStatement(app, id); onDone() } },
+        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteStatement(app, id) }.onSuccess { onDone() }.onFailure { message = it.message } } },
         onDismiss = { confirmDelete = false },
     ) {
         de.chc.rechnung.ui.components.CannotBeUndone()

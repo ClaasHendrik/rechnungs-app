@@ -37,7 +37,9 @@ object OpenInvoiceList {
 
     @Suppress("UNUSED_PARAMETER")
     suspend fun load(app: RechnungApp, today: LocalDate = LocalDate.now()): List<Entry> = withContext(Dispatchers.IO) {
-        KontorBankContract.fromJson(KontorLink.call(app, KontorBankContract.METHOD_OPEN_INVOICES, null)?.getString(KontorBankContract.KEY_JSON))
+        val json = KontorLink.call(app, KontorBankContract.METHOD_OPEN_INVOICES, null)?.getString(KontorBankContract.KEY_JSON)
+        if (json == null) de.chc.verbund.KontorConnection.reportFailedRead()
+        KontorBankContract.fromJson(json)
     }
 }
 

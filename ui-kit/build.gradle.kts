@@ -21,6 +21,7 @@ android {
 }
 
 dependencies {
+    api(project(":verbund")) // connection states for the shared Kontor notice (770)
     val composeBom = platform("androidx.compose:compose-bom:2024.09.02")
     api(composeBom)
     api("androidx.compose.ui:ui")

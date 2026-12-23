@@ -17,12 +17,16 @@ import de.chc.rechnung.belege.ExpenseDao
 import de.chc.rechnung.belege.ExpenseLine
 import de.chc.rechnung.belege.ExpenseLineDao
 import de.chc.verbund.KontorBelegeContract as C
+import de.chc.verbund.KontorConnection
+import de.chc.verbund.StrictReadsKey
 import de.chc.verbund.Verbund
 import de.chc.verbund.VerbundChanges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -62,13 +66,18 @@ class RemoteBelegeData(private val context: Context) {
     // Reads never crash a screen: without Kontor (or on a refused read) they show nothing; the screen already says
     // „Kontor installieren“ then. Writes throw [KontorRefused] with the German text, the editors show it.
     private suspend fun <T> list(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): List<T> =
-        try { J.list(dao(op, build) as JSONArray?, f) } catch (e: KontorRefused) { emptyList() }
+        try { J.list(dao(op, build) as JSONArray?, f) } catch (e: KontorRefused) { unanswered(e); emptyList() }
     private suspend fun <T> one(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): T? =
-        try { (dao(op, build) as JSONObject?)?.let(f) } catch (e: KontorRefused) { null }
+        try { (dao(op, build) as JSONObject?)?.let(f) } catch (e: KontorRefused) { unanswered(e); null }
+    /** 770: a failed read is said on screen; inside a save or delete it stops the action ([StrictReads]). */
+    private suspend fun unanswered(e: KontorRefused) {
+        if (kotlin.coroutines.coroutineContext[StrictReadsKey] != null) throw e
+        KontorConnection.reportFailedRead()
+    }
     private fun long(v: Any?) = (v as Number).toLong()
 
     private fun <T> live(load: suspend () -> List<T>): Flow<List<T>> =
-        changes().map { runCatching { load() }.getOrDefault(emptyList()) }.flowOn(Dispatchers.IO)
+        merge(changes(), KontorConnection.retries.drop(1).map { }).map { runCatching { load() }.getOrDefault(emptyList()) }.flowOn(Dispatchers.IO)
 
     // ---- files ----
     /** Copies a local receipt file into Kontor; returns the name Kontor stored it under. */

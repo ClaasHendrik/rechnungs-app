@@ -21,7 +21,7 @@ class StartNewTest {
     private lateinit var kontor: FakeKontor
 
     @Before fun kontorThere() {
-        KontorStatus.probe = { KontorStatus.State.CONNECTED }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }
         kontor = FakeKontor(ApplicationProvider.getApplicationContext()).install()
     }
     @After fun reset() { KontorStatus.probe = KontorStatus::check; kontor.uninstall() }

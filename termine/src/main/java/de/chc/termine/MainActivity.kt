@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.components.KontorAbsence
 import de.chc.rechnung.ui.components.KontorNoticeCard
+import de.chc.rechnung.ui.components.absence
+import androidx.lifecycle.repeatOnLifecycle
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.theme.RechnungTheme
@@ -102,6 +104,11 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
     var reload by remember { mutableIntStateOf(0) }
     var kontor by remember { mutableStateOf<KontorState?>(null) }
     LaunchedEffect(reload) { kontor = withContext(Dispatchers.IO) { app.kontor(context) } }
+    // Not connected: look again when the user comes back (e.g. after updating Kontor).
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { if (kontor != null && kontor != KontorState.CONNECTED) reload++ }
+    }
     // Live: when the appointments change in Kontor (or anywhere), what is open reads Kontor again. The first emission is the start.
     LaunchedEffect(Unit) { app.changes().drop(1).collect { reload++; app.rescheduleReminders() } }
     val wide = LocalConfiguration.current.screenWidthDp >= 840
@@ -123,7 +130,7 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
                 kontor?.takeIf { it != KontorState.CONNECTED }?.let { s ->
                     KontorNoticeCard(
                         appName = "Termine",
-                        absence = if (s == KontorState.MISSING) KontorAbsence.MISSING else KontorAbsence.NOT_ANSWERING,
+                        absence = s.absence() ?: KontorAbsence.SILENT, onRetry = { reload++ },
                         onInstall = { Verbund.openKontorStorePage(context) },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     )
