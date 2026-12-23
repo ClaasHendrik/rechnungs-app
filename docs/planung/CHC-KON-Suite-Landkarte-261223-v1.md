@@ -1,15 +1,49 @@
 # Bruce suite map (C-8, 23.12.2026)
 
-**Executive summary (part 3 only; parts 1, 2 and 4 follow after the limit reset on 24.12.):**
-The basic cases are mostly covered: a missing Kontor is calm in most apps, the hand-back imports once, and backup and
-restore with a moved app have tests. The open points are repeats (several writes create a second record or a second
-payment if sent twice), older or newer versions (almost no check and no test), and legacy data that still depends on an
-extra app being installed.
+**Executive summary (all four parts):** most daily jobs inside Kontor work from start to end in the code. The breaks are
+mainly where a job changes app or document: an offer can't become an order, outgoing payments can't be matched to
+receipts or supplier invoices, and values confirmed in the Scanner are not reused. Between the apps the main open points
+are repeated actions (first the double-booked payment, which M is fixing) and older or unreachable Kontor.
 
 **Method and limits:** read from code and existing test names on the M branch merged on 23.12. No Gradle run, no device.
 Test bodies were read only for a few tests; otherwise a test is listed by its name, so „tested“ means „a test with this
 name exists“, not that I checked every assertion. **works** = handled and a test exists, **gap** = a problem seen in the
 code, **untested** = handled in the code (or looks so) without a test I found.
+
+## Parts 1 and 2: daily jobs
+
+One table for both parts. ⇄ = the job crosses apps. **HR** = the HR check applies (records who, or creates time,
+absence or expense); unmarked rows have nothing for HR. „Test“ names existing tests; I did not run them, and nothing was
+checked on phone or tablet layouts. **works** here means: the path exists in the code and a test with a matching name
+exists. K = Kontor.
+
+| # | Job | Apps and screens | Break or detour | Test | Mark |
+|---|---|---|---|---|---|
+| 1 | Set up the business | K: first start, Basisdaten | – | `ErsterStartTest` | works |
+| 2 | Add or import customers ⇄ | K: Kunden, Tabellenimport; Scanner → K | – | `CustomerAddressesTest`, `TabellenImportTest`, `KontorVerbundTest.customerListBecomesAnIncomingCsv` | works |
+| 3 | Keep articles and prices | K: Artikel, price tables, bulk change | – | `PriceTablesTest`, `BulkPriceChangeTest` | works |
+| 4 | Write and send an offer | K: offer editor, PDF | – | `OfferUiTest.writeFinalizeAndConvertAnOffer` | works |
+| 5 | Accepted offer becomes an order | K: offer editor → order editor | The offer only converts into an invoice (`OfferEditorScreen.kt:311`); an order is typed again | none | gap |
+| 6 | Plan the appointment ⇄ **HR** | K: order editor, customer page → Termine | Termine must be installed; who is planned is free text | `TermineLinksTest.planOpensTermineInKontorsTaskWithCustomerAndOrder` | works |
+| 7 | Deliver and mark delivered ⇄ **HR** | K: delivery note; Termine: „erledigt“ | – | `DeliveryNoteTest`, `KontorTermineHandlersTest.doneMarksOrderDeliveredAndTakesTheDateOnlyWhenAsked` | works |
+| 8 | Invoice from the order | K: order editor → draft invoice | – | `OrderUiTest.createConfirmAndOpenTheLinkedInvoice`, `OrderRepositoryTest.confirmingTwiceNeverCreatesASecondInvoice` | works |
+| 9 | Write, finalise, send an invoice (PDF, E-Rechnung) | K: invoice editor | – | `InvoiceRules061Test`, `ZugferdTest`, `PdfLayoutTest` | works |
+| 10 | Record hours ⇄ **HR** | Zeiten | Person is free text, no staff list | `ZeitenTest`, `ZeitenAppTest.dataInKontorReadsAndDraftInvoice` | works |
+| 11 | Hours become an invoice ⇄ **HR** | Zeiten → K draft | In the main app, Kontor's own time and project screens are off (`app/build.gradle.kts:37`) | `KontorDraftInvoiceTest`, `ZeitenDraftLinksHoursTest` | works (see part 3 on repeats) |
+| 12 | Take a payment, cash | K: invoice, payment dialog | – | `Round071Test.finalizeRecordsCashPayment`, `PaymentDialogPhoneTest` (opens only) | works |
+| 13 | Match customer payments from a bank statement ⇄ | K or Belege: bank lines | Repeat can book twice (gap 1, M) | `BankImportTest.importSuggestBook`, `KontorBankProviderTest` | gap |
+| 14 | Remind overdue invoices | K: Offene Posten, reminder card | – | `RemindersTest.threeStages` (rules; no screen walk found) | works |
+| 15 | Recurring invoices | K: recurring screens | – | `RecurringInvoicesTest`, `BiweeklyRecurringTest` | works |
+| 16 | Cancel or correct an invoice | K: Storno | – | `InvoiceRules061Test.stornoInvoiceGetsOwnNumberAndCancelsTheOriginal`, `ZeitenStornoTest` | works |
+| 17 | Capture a receipt ⇄ **HR** (later: paid by staff) | Scanner → K or Belege | Values confirmed in the Scanner are not reused; only the PDF is read again (`ScannerHandoverActivity.kt:16-18`, `lastHandover` has no reader) | `HandoverTest`, `BelegeSplitTest` | gap |
+| 18 | Receive a supplier e-invoice ⇄ | K: received invoices; Einkauf | – | `EInvoiceReaderTest.storeAndDuplicate`, `EinkaufInvoicesTest` | works |
+| 19 | Pay a supplier invoice or receipt and tick it off | K: bank lines, received invoices | Outgoing bank lines get no suggestion and can only be matched to customer invoices or ignored (`BankImport.kt:208`); „Habe ich bezahlt“ is a manual note (`ReceivedInvoiceScreens.kt:213`) | none | gap |
+| 20 | Order goods ⇄ | Einkauf: orders, PDF | – | `EinkaufOrdersTest.newOrderFromSupplierPrefilledFromSource` | works |
+| 21 | Goods arrive: receipt, stock, supplier invoice ⇄ | Einkauf | – | `EinkaufOrdersTest.goodsReceivedPartlyThenFully`, `LagerTest`, `OrderMatchingTest` | works |
+| 22 | Count stock, reorder ⇄ | Einkauf: Lager | – | `LagerProviderTest.stockMovementsReorderAndCorrection` | works |
+| 23 | Hand over to the tax advisor ⇄ | K: export, handover check | – | `DatevExportTest`, `BelegeExportTest`, `HandoverCheckTest` | works |
+| 24 | Back up, restore, new phone ⇄ | K: backup | New phone with extra apps not covered (part 3, 3.6) | `SafeRestoreTest`, `CrossApp*Test` | untested (new phone) |
+| 25 | Look up what happened with a customer | K: customer page | – | `TermineLinksTest.planButtonOnlyWithTermineInstalled` (page only) | untested |
 
 ## Part 3: connections between Kontor and the extra apps
 
@@ -101,3 +135,24 @@ Since 19.12. all app data lives in Kontor's database. Extra apps call Kontor's p
   still needs one test: such a device must be able to hand its data back without loss.
 - **Gaps 2 and 3 belong together:** one shared answer type (data / no answer / Kontor too old) instead of empty lists.
 - **Gap 4** uses the same request key as gap 1.
+
+## Part 4: all gaps, ranked
+
+Ranked by what it costs the user: money first, then lost or doubled data, then retyping. Effort: S up to a day of work
+for a session, M a few, L more. These are estimates from reading, not measured.
+
+| Rank | Gap | From | Effort |
+|---|---|---|---|
+| 1 | A payment can be booked twice (M is fixing it) | part 3, job 13 | S–M |
+| 2 | Older or unreachable Kontor shows empty lists or nothing instead of saying so | part 3 | M |
+| 3 | New records sent twice are created twice | part 3 | M |
+| 4 | Outgoing payments can't be matched to receipts or supplier invoices | job 19 | M–L |
+| 5 | An accepted offer can't become an order | job 5 | S–M |
+| 6 | New phone or restore with extra apps: unclear; early test devices must still hand data back | job 24, part 3 | M (test first) |
+| 7 | Scanner values are thrown away and read again | job 17 | M |
+| 8 | No staff list: who did what is free text in Termine and Zeiten (**HR**) | jobs 6, 10 | M |
+| 9 | Time and project screens are off in the main app: decide before release | job 11 | S (decision) |
+| 10 | No screen walk for reminders, customer page, payment booking | jobs 12, 14, 25 | S |
+
+**Not checked:** test bodies (mostly names only), phone and tablet layouts, light and dark, large font, real devices,
+and whether each screen is reachable without a dead end.
