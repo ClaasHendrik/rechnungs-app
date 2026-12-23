@@ -2,12 +2,7 @@
 
 > Running log of decisions made in the cloud-dev chat, starting 03.11.2026. Append, don't rewrite — each entry keeps the date and stays even if a later entry supersedes it. Purpose: survive context loss (chat compaction, worker restarts) without re-litigating settled questions.
 
-## 2026-11-03 — Module strategy
-
-- **Module list** (from `docs/briefing-logo-icons.md`, unchanged): Rechnungen (Kern, shipped), Angebote, **Aufträge & Lieferungen**, Lager & Einkauf, Termine & Einsatzplanung, Zeiten & Projekte, Belege & Ausgaben, Archiv, Auswertungen, Team & Abgleich. Order within the list not final.
-- **Pilot module: Aufträge & Lieferungen.** Reasoning: "translates into sales" (Claas), reuses most of the existing domain (customers, products, addresses, PDF rendering, number series) — lowest marginal effort of any module.
-- **Belege & Ausgaben** (cash-register-style businesses, opens a much larger market) — real candidate, but deferred until **after go-live (01.01.2027)**. It doesn't depend on Aufträge & Lieferungen technically, so could in principle run in parallel later, but the friend's business doesn't need it and go-live focus takes priority now.
-- **Auswertungen (reporting)** — deliberately last. Claas's own reasoning, endorsed: it reads across every other module, so building it early just guarantees rework with each new module added afterwards.
+> Strategy and planning entries are kept in the storage area, not here (Claas, 23.12.2026).
 
 ## 2026-11-03 — Architecture
 
@@ -37,16 +32,6 @@
 
 - The app suite's internal/working name is **"Bruce"** (Bruce Springsteen reference) — values the suite should embody at every level: honesty, humility, adaptability, consideration for people and culture, respect, consistent and sustained delivery of results, "working man attitude", social awareness, fairness. A useful design-principle checkpoint for later decisions (pricing fairness, marketing tone, etc.).
 - **Not the public product name.** D46 (distinctive, trademark-safe product name) is still open and unrelated — "Bruce" has no in-app meaning and will never appear to end users.
-
-## 2026-11-04 — Module sequence (Claas's priority, update to 03.11. placement)
-
-- **Parallel start:** Angebote + Zeiten & Projekte
-- **Then:** Termine & Einsatzplanung — the scheduling/dispatch "other side" of Zeiten & Projekte's time-tracking
-- **Then:** Lager & Einkauf
-- **Then:** Team & Abgleich
-- **Archiv:** undecided ("we'll see")
-- **Open:** where Belege & Ausgaben (previously: first market-expansion bet, after go-live) and Auswertungen (previously: last, once other modules exist) fit relative to this new list — not mentioned in the 04.11. prioritization, needs explicit confirmation.
-- **Open:** Lager & Einkauf's inventory scope (raw material / WIP / finished-goods / retail-resale levels) — not yet decided, see discussion 04.11.
 
 ## 2026-11-04 — Signing key, parked
 
@@ -90,21 +75,6 @@ Effect: dissolves the "conflicting process" finding in the business-process-map 
 
 Aside, logged for someday/separate, not scoped now: a genuinely separate register-substitute app, possibly with a WiFi receipt printer (Claas's own idea).
 
-## 2026-11-06 — External input from "SourceB" (Claas's friend) — cross-checked, logged
-
-Claas brought in two documents from an outside source, explicitly as decision support rather than authority — his own framing: "what we, you and I, decide together here is still the final decision, the information I bring in from the outside is supposed to be decision support... force us to think closer about our decisions to ensure that they are solid and sustainable." Full comparison in `docs/business-process-map.md` §7. Headline: mostly confirms and meaningfully enhances the existing analysis; one place it repeats a naming mistake we'd already caught (Großhandel (B2C)); one place it conflicts with a decision made for a specific reason (a full POS/TSE till module) — not adopted, decision unchanged; several genuinely new, useful contributions kept: Aufmaß/Anzahlung/Abnahme/Datanorm terminology, retail shift-planning, the Mischbetrieb legal concept (and the revenue-by-segment Auswertungen idea it motivates), confirmed E-Rechnung dates (receiving mandatory since 1 Jan 2025 — worth reconsidering its "Later" roadmap placement), and the BEG IV 8-year retention figure.
-
-## 2026-11-07 — Open list: further architecture/business thoughts (ongoing, not closed)
-
-Claas is adding to this incrementally — keep appending as more arrives rather than treating it as finished.
-
-1. **Modules as standalone-capable apps, own integral data, seamless merge later.** Goal: each module should be usable as its own standalone app for its specific process (e.g. a driver-only Aufträge & Lieferungen app), carrying whatever data it needs to function alone (e.g. its own customer records) — but if another module needing the same kind of data (e.g. the full Rechnungen suite) is later added to the same device, the two should reconcile seamlessly rather than leave two disconnected copies. **Real tension with the existing architecture, named plainly rather than smoothed over**: this pulls against the 03.11. "one shared `AppDatabase`, not one per module" decision. Reconciliation path most consistent with everything else decided (simplicity-first; reuses patterns already proven here — vCard import, old-invoice import, Room's own version migrations): each module keeps its own local data while standalone; adding a second module/the full app triggers a **one-time import/merge** (one database "promotes" to canonical, the other's data folds in once), not permanent two-way sync between independent databases — that would be a much bigger, genuinely distributed-systems-shaped undertaking, actively avoided unless a real reason surfaces. Doesn't require reworking what's built now (`Order`/`Offer` correctly use the one shared `Customer` table inside the single `:app`) — it sets the bar for whenever the already-deferred Gradle-module/standalone-app split actually happens.
-2. **Website(s).** Domains secured (STRATO PowerWeb Basic package, confirmed 07.11.). Purpose confirmed by Claas (07.11.): `coors-software.com` — the apps/suite, i.e. Bruce; `chc-advisory.com` — business consulting (strategic and OCM); `coors-solutions.com` — umbrella over the other two, not yet decided how to use it. Deliverable: a marketing/promo website on `coors-software.com` linking back to the apps/modules.
-
-## Action items (not Bruce/app-related — tracked here only because this is the running log in use)
-
-- **OCM playbook site.** Claas wants a site (or sub-site) for an Organizational Change Management playbook. Per Claas (07.11.): **unrelated to Bruce/the app entirely** — a separate deliverable, not connected to the module/architecture work above. Logged as a plain action item, not yet scoped.
-
 ## 2026-11-20 — v0.7 backlog (v2) + Product/Price Entry spec (v1) received from the strategy chat
 
 Two documents handed over for 0.7: `CHC-KON-ProductBacklog-261120-v2.md` (36 numbered items + conflicts/open-questions section, explicit M/S/L priorities, **"not yet confirmed by Claas"**) and `CHC-KON-Spec-ProductPriceEntry-261120-v1.md` (F1–F6, fully specified with mockups, Kotlin sketches, acceptance criteria, test cases — "the concept was agreed by Claas on 20.11.2026").
@@ -143,19 +113,6 @@ All five, each committed separately with the full suite green:
 No dedicated automated test for F4's dialog flow (multi-step Compose dialog, no comparable existing UI test to model against) — full suite green plus manual/on-device verification is the safer bet here. Everything else has test coverage: `MigrationTest` (v12→v13, v13→v14), `ProductDuplicationTest` (2 cases), `PriceMatrixKeyboardNavTest` (6 cases, pure math, no DB/Compose rule needed).
 
 **Still open, per the wider backlog (not addressed in this pass):** the 36-item v0.7 backlog's own M/S/L cut, still unconfirmed by Claas; Steven's real price dimensions (wood types, dryness levels, piece length as a dimension or not, delivery as a dimension vs. a flat-fee line) — F1 is generic specifically so this stays configuration, not code, whenever it's decided.
-
-## 2026-11-20 — Business-process principle restated for future modules; three support documents produced
-
-**Clarified by Claas**: "business process leads system process" (adapt the app to how the business actually works, not the reverse — the explicit contrast is standard ERP systems like SAP that impose their own standard process on admin areas) applies to modules **still ahead** (Zeiten & Projekte, Termine & Einsatzplanung, Lager & Einkauf, etc.), not retroactively to the already-approved and shipped F1–F5 work above. Steven hasn't formally run the test cases yet (informal feedback only — product/price entry was the one point he raised); Claas prefers getting this right here over rushing Steven's formal input right now.
-
-Before building anything framed as "business process," I restated my understanding of the actual Lieferhandel loop (order → delivery → invoice → payment, not invoice-first; cash-on-delivery common; pricing structure defined by the business itself via `AttributeCategory`, not hard-coded) and named the real gaps honestly (no order numbering yet, no Lieferschein/signature method, periodic/batch invoicing unsupported) — confirmed as the right shape, with the proviso above that this check was meant to gate future modules, not re-litigate 0.7.
-
-**Three documents produced** (German, Sie-form; PDFs via reportlab, screenshots via Roborazzi/`Feature07ShotsTest.kt`):
-1. `Testfaelle-Geschaeftsprozesse.pdf` — 18 test cases (TC-01…TC-18) across 5 sections (A: Auftrag→Rechnung→Zahlung; B: Angebote; C: eigenen Katalog führen — incl. F1/F2/F3/F4; D: Korrekturen; E: Backup/Steuerberater-Export), each framed as a real business situation first, app steps second, with an honest "noch nicht testbar" note for the Lieferschein/signature and periodic-invoicing gaps.
-2. `Testanleitung.pdf` — how to run them, how to report results/issues, TEST-data-only reminder.
-3. `App-Funktionsuebersicht.pdf` — 15 pages, max 3 features per page, real screenshots, for testers and prospective first customers. Deliberately titled "Rechnungen, Angebote & Aufträge" rather than "Bruce" — the internal codename is explicitly never meant to be customer-facing (see 04.11. entry); the real product name (D46) is still open.
-
-All three delivered to Claas via SendUserFile; not committed to the repo (support/handout material, not project source).
 
 ## 2026-11-21 — Preset customer data found and disabled by default; APK + source archive delivered
 
@@ -556,17 +513,6 @@ Lager & Einkauf and Zeiten & Projekte are Mint there, Mustard/Purple in the PDF;
 Rechnungen is one Coral icon instead of separate Rechnungen (Coral) + Kunden (Mint). Decide
 which wins and align the other.
 
-## 2026-11-28 — Roadmap: E-Rechnung and Auswertungen move up, "in Entwicklung"
-
-Claas: **E-Rechnung** is a main draw and differentiator; **Auswertungen** (reports/KPIs) is
-useful from day one even with only one module — both to be developed soon and in parallel.
-Website (v8) now labels both "In Entwicklung" (Auswertungen keeps its last place in the list).
-**Neither has been started in code yet** — the label commits us to starting both promptly.
-This overrides the 04.11. module order (and CLAUDE.md's "planned" list) for these two modules.
-Open for scoping: E-Rechnung format/profile (ZUGFeRD vs. XRechnung, Storno as 381 or 384,
-Kleinunternehmer as VAT category E, seller ID without USt-IdNr. — see KAL round 3 Q-R3-7);
-Auswertungen' first KPIs (revenue, open items, § 19 limit counter as KAL has).
-
 ## 2026-11-28 — Website v9 released (live on coors-software.com); module colours; app privacy text
 
 - Site is public: draft marker and `noindex` removed (`DRAFT = False`), legal-page draft notes
@@ -780,20 +726,6 @@ built as noted:
   Comic Sans not used: Microsoft licence (cannot be bundled) and no reliable evidence of a
   reading benefit over hyperlegible fonts with good spacing.
 
-## 2026-11-29 — Strategy ideas (recorded, not dev backlog)
-
-Claas, for go-to-market — not to be built now:
-1. **German tax advisors as multipliers** via their small clients. Pitch: clients deliver complete,
-   import-ready (DATEV) data without the advisor selling or supporting software. Claas will pitch
-   to a friend, Dr. Jens Henke (tax advisor, Berlin) — a quick public search found no profile under
-   that name (firm name/spelling may differ). Prerequisite: working DATEV export; Steven's advisor
-   is the first real test; the planned "Infoblatt für Ihre Steuerberatung" doubles as pitch material.
-2. **Loadable in-app guides per business type** (firewood, crafts, cleaning, market stall, …):
-   example items/services, typical workflow, suggested settings — usability as the USP.
-3. **Franchise companies as multipliers / large accounts**: unlike advisors they can standardise
-   (one preset package of items, price tables and layout for all franchisees); points to preset
-   packages, later multi-device/central reporting, and a licence per franchise system.
-
 ## 2026-11-30 — 0.8.2 (versionCode 709): Nordlicht II in the app, legible font, large-text check
 
 - **Theme** (`ui/theme/Theme.kt`): the guide's UI tokens light + dark mapped onto Material 3
@@ -823,26 +755,6 @@ Claas, for go-to-market — not to be built now:
   5. Selected list entries / nav indicator use a muted coral tint `#FBE3DE` (not a guide token).
   6. Status words in addition to the guide's "always with icon".
 - PDFs (invoice, offer, reminder, Lieferschein) unchanged — the user's documents.
-
-## 2026-11-30 — Positioning principle: "the spirit of Bruce" (Claas)
-
-- **The difficulty is the product.** ZUGFeRD/XRechnung conformity, tax/GoBD/DATEV hand-over, ease
-  of use and data that stays on the device are hard — that is exactly why small businesses need
-  Kontor, and why it is an advantage for Claas wrapped in an advantage for the customer.
-- **Fair price, deliberately below the competition**, so the advantage is shared: Claas earns from
-  it, the customer saves money, time and worry. No exploitation — a fair deal on both sides.
-- **Self-image (Claas):** not Robin Hood but "The Dark Knight" — a hero with flaws. Fits the
-  project name twice: Bruce Springsteen (honesty, fairness, working-man attitude, consistent
-  delivery) and Bruce Wayne.
-- **The band is complete (Claas, 30.11.):** both Bruces are called "The Boss" (Springsteen by his
-  fans, Wayne as head of Wayne Enterprises) — fitting for an app that helps owners be their own
-  boss. And the pilot user shares his name with **Steven** Van Zandt ("Little Steven"),
-  Springsteen's guitarist in the E Street Band and Silvio Dante in The Sopranos: the loyal
-  companion from day one. Story material for a later "Über uns" page (Steven's consent needed
-  before naming him publicly).
-- **Guard rail for marketing:** comparative claims ("günstiger als …", "einfacher als …") only
-  with verifiable facts (UWG § 6, comparative advertising); positive framing about Kontor itself
-  is always fine.
 
 ## 2026-11-30 — Release key deferred (deadline); export formats research
 
@@ -902,24 +814,6 @@ default; only new invoices (no re-issue of old ones); afterwards completeness ch
   Robolectric's font loading (54 graphics tests failed). APK grew from 19.5 MB to 28.7 MB (pdfbox-android
   with its font/encoding resources) — acceptable for now; can be shrunk later with R8/resource shrinking.
   Still no INTERNET permission (checked with aapt).
-
-## 2026-12-01 — Steven's tax advisor: info package received; module status file
-
-- **Steven's tax office uses DATEV** (an ETL tax office): it proposes **DATEV Unternehmen online**
-  (business documents; cost to Steven about €11/month plus set-up/training at the office's hourly rate)
-  and **DATEV Meine Steuern** (private tax documents, no monthly cost). Requirements per their info
-  sheet: a PC/Mac with browser for the web portal (set-up via remote support), a smartphone with
-  **DATEV SmartLogin**; **DATEV Upload mobil** optional for sending documents from the phone.
-  Lead time 1–2 weeks for set-up.
-- **Consequences for Kontor:** DATEV is confirmed as the target (CSV import file + XML interface).
-  Simplest route for Steven: share the ZUGFeRD invoice PDFs from Kontor to DATEV Upload mobil →
-  Unternehmen online (structured data travels with the PDF; to be confirmed with the office that their
-  Unternehmen online reads ZUGFeRD data). Note: the portal set-up needs a PC/Mac, while the pilot runs
-  "one tablet as the complete office" — clarify with Steven.
-- Questions for the office reduced accordingly (SKR03/04, revenue account, debtor accounts,
-  Upload mobil vs. booking file, KassenSichV, 2026 data timing).
-- **Module status:** consolidated in `docs/strategy/CHC-KON-Modulstatus-261201-v1.md` (dev log, website
-  and deck disagree; app ahead of all three; five strategy decisions listed).
 
 ## 2026-12-01 — 0.9.1 (versionCode 711): e-invoices as XML; receiving and viewing e-invoices
 
