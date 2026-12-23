@@ -27,6 +27,9 @@ internal object BelegeHost {
     fun fileAmount(text: String?): Double? = de.chc.rechnung.domain.Amounts.fromWire(text)
     fun isPlausibleAmount(value: Double): Boolean = de.chc.rechnung.domain.Amounts.isPlausible(value)
 
+    /** The Belege app: Kontor's own words when it refused or did not answer. Kontor itself has nobody to ask. */
+    @Suppress("UNUSED_PARAMETER") fun refusal(e: Throwable?): String? = null
+
     /** This device's id for level-B correction records. */
     fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
 

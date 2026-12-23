@@ -39,6 +39,9 @@ internal object BelegeHost {
     fun fileAmount(text: String?): Double? = de.chc.rechnung.domain.Amounts.fromWire(text)
     fun isPlausibleAmount(value: Double): Boolean = de.chc.rechnung.domain.Amounts.isPlausible(value)
 
+    /** Kontor's own words when it refused or did not answer. */
+    fun refusal(e: Throwable?): String? = (e as? de.chc.belege.KontorRefused)?.message
+
     /** This installation's id for level-B correction records – the same id the change-stamp triggers write. */
     fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
 

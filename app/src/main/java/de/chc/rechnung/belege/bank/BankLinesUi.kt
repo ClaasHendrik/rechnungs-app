@@ -58,6 +58,9 @@ private fun resultText(r: BankImport.Result) =
     (if (r.added == 1) "1 neue Buchung eingelesen" else "${r.added} neue Buchungen eingelesen") +
         (if (r.skipped == 1) ", 1 war schon da" else if (r.skipped > 1) ", ${r.skipped} waren schon da" else "") + "."
 
+private fun failure(e: Throwable): String =
+    (e as? BankImport.NotReadable)?.message ?: de.chc.rechnung.belege.BelegeHost.refusal(e) ?: "Die Datei konnte nicht gelesen werden."
+
 /**
  * Entry point for a statement file handed over from outside (Android „Teilen“, called by the shared file receiver):
  * imports [uri], asks for the CSV columns once if the bank is new, then shows the review page. [onClose] when done.
@@ -76,14 +79,16 @@ fun BankStatementImport(uri: android.net.Uri, onClose: () -> Unit) {
                 is BankImport.Opened.Imported -> { result = it.result; message = resultText(it.result); review = true }
                 is BankImport.Opened.NeedsMapping -> pendingCsv = it.csv
             } }
-            .onFailure { message = (it as? BankImport.NotReadable)?.message ?: "Die Datei konnte nicht gelesen werden." }
+            .onFailure { message = failure(it) }
     }
     pendingCsv?.let { csv ->
         CsvMappingDialog(csv, onDismiss = { pendingCsv = null; onClose() }) { m ->
             pendingCsv = null
             scope.launch {
-                BankImport.rememberMapping(app, csv, m)
-                result = BankImport.store(app, BankImport.rows(csv, m), "CSV").also { message = resultText(it) }; review = true
+                runCatching {
+                    BankImport.rememberMapping(app, csv, m)
+                    BankImport.store(app, BankImport.rows(csv, m), "CSV")
+                }.onSuccess { result = it; message = resultText(it); review = true }.onFailure { message = failure(it) }
             }
         }
     }
@@ -184,8 +189,9 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankI
         if (i in addedAnyway) return
         addedAnyway = addedAnyway + i // at once: a double tap adds it once
         scope.launch {
-            val ok = runCatching { BankImport.addAnyway(app, known[i], imported!!.format) }.getOrDefault(false)
-            if (ok) snackbar.showSnackbar("Zahlung hinzugefügt") else { addedAnyway = addedAnyway - i; bookError = "Die Zahlung konnte nicht hinzugefügt werden." }
+            val r = runCatching { BankImport.addAnyway(app, known[i], imported!!.format) }
+            if (r.getOrDefault(false)) snackbar.showSnackbar("Zahlung hinzugefügt")
+            else { addedAnyway = addedAnyway - i; bookError = de.chc.rechnung.belege.BelegeHost.refusal(r.exceptionOrNull()) ?: "Die Zahlung konnte nicht hinzugefügt werden." }
         }
     }
     fun bookLine(line: BankLine, invoiceId: Long) = scope.launch {

@@ -92,7 +92,7 @@ object OutgoingMatch {
         val squeezed = compact(p.reference)
         val named = open.numbered.filter { (d, number, pattern) ->
             squeezed.contains(number) && pattern.containsMatchIn(reference) &&
-                (d.openCents == p.cents || number.length >= SAFE_NUMBER_LENGTH || partyFits(p, d))
+                (d.openCents == p.cents || (number.length >= SAFE_NUMBER_LENGTH && pattern.findAll(reference).any { !writtenAsDate(it.value) }) || partyFits(p, d))
         }.map { it.first }
         if (named.isNotEmpty()) {
             val exact = named.filter { it.openCents == p.cents }
@@ -156,6 +156,20 @@ object OutgoingMatch {
         val before = if (n.first().isDigit()) "(?<!\\p{N})" else "(?<!\\p{L})"
         val after = if (n.last().isDigit()) "(?!\\p{N})" else "(?!\\p{L})"
         return Regex(before + body + after)
+    }
+
+    /**
+     * „Lohn 2026-12“ or „Miete vom 05.12.2026“ would name the invoices 202612 and 05122026. Small suppliers do number by
+     * date, so text that reads as a month or a date proves nothing alone; the amount or the name has to fit too. The way it
+     * is written counts: „2026-08-15“ is a date, „2026-0815“ is not.
+     */
+    private fun writtenAsDate(text: String): Boolean = DATES.any { it.matches(text) }
+
+    private val DATES: List<Regex> = run {
+        val sep = "[^\\p{L}\\p{N}]+"; val y = "(19|20)\\d\\d"; val m = "(0[1-9]|1[0-2])"; val d = "(0[1-9]|[12]\\d|3[01])"
+        // Six digits in a row with a two-digit year are far more often a number than a date.
+        listOf("$y$m", "$y$sep$m", "$m$y", "$m$sep$y", "$y$m$d", "$y$sep$m$sep$d", "$d$m$y", "$d$sep$m$sep$y",
+            "$d$sep$m$sep\\d\\d", "\\d\\d$sep$m$sep$d").map(::Regex)
     }
 
     // ------------------------------------------------------------------ supplier name

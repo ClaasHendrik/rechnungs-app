@@ -134,6 +134,40 @@ class BankOldLinesTest : BankReviewBase() {
     }
 }
 
+/** The bank words the same booking differently: known by reference, day and amount. References that look like our own keys. */
+@RunWith(AndroidJUnit4::class)
+class BankSameBookingOtherTextTest : BankReviewBase() {
+    @Test fun theReferenceKeepsItOne(): Unit = runBlocking {
+        val p = Parsed(day, 500.0, "TEST Maria Beispiel", "", "TEST Anzahlung 2026-001", "TEST-REF-1")
+        BankImport.store(app, listOf(p), "CAMT")
+        val other = p.copy(reference = "SVWZ+TEST Anzahlung 2026-001")
+        assertEquals(listOf(other), BankImport.store(app, listOf(other), "CAMT").known)
+        assertEquals(1, dao.getAll().size)
+        // Both in one file: the stored one fits one of them, the other is new.
+        assertEquals(BankImport.Result(1, 1, "CAMT"), BankImport.store(app, listOf(p.copy(reference = "TEST Miete"), p), "CAMT"))
+
+        // Another payee is another payment, even with the same reference, day and amount.
+        assertEquals(1, BankImport.store(app, listOf(p.copy(counterparty = "TEST Jonas")), "CAMT").added)
+
+        val q = Parsed(day, -60.0, "TEST Jonas", "", "TEST Bar", "0123456789abcdef0123456789abcdef")
+        BankImport.store(app, listOf(q), "CAMT")
+        assertEquals(1, BankImport.store(app, listOf(q.copy(bankRef = "fedcba9876543210fedcba9876543210")), "CAMT").added)
+    }
+}
+
+/** A year of payments in one file; a reference used again months later is still told apart. */
+@RunWith(AndroidJUnit4::class)
+class BankLongFileTest : BankReviewBase() {
+    @Test fun aYearInOneFile(): Unit = runBlocking {
+        val year = List(800) { Parsed(day.minusDays(it % 365L), -1.0 - it, "TEST Jonas", "", "Lohn", "TEST-R${it % 700}") }
+        assertEquals(BankImport.Result(800, 0, "CAMT"), BankImport.store(app, year, "CAMT"))
+        assertEquals(BankImport.Result(0, 800, "CAMT"), BankImport.store(app, year.reversed(), "CAMT"))
+        val later = year[0].copy(date = day.plusDays(200))
+        assertEquals(1, BankImport.store(app, listOf(later), "CAMT").added)
+        assertEquals(1, BankImport.store(app, listOf(later), "CAMT").skipped)
+    }
+}
+
 /** The same file opened twice at the same moment is stored once. */
 @RunWith(AndroidJUnit4::class)
 class BankParallelImportTest : BankReviewBase() {

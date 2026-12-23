@@ -3,10 +3,12 @@ package de.chc.rechnung.belege.bank
 import android.content.Context
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BankLine
+import de.chc.rechnung.belege.BankLineDao
 import de.chc.rechnung.belege.BankLineStatus
 import de.chc.rechnung.belege.BelegeHost
 import de.chc.rechnung.domain.OpenInvoiceList
 import de.chc.rechnung.domain.PaymentBooking
+import de.chc.verbund.StrictReads
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.w3c.dom.Element
@@ -219,6 +221,7 @@ object BankImport {
     /** What makes a payment this payment: date, amount, name and text. */
     private fun content(date: LocalDate, amount: Double, counterparty: String, reference: String) =
         "$date|${"%.2f".format(java.util.Locale.ROOT, amount)}|${counterparty.lowercase()}|${reference.lowercase()}"
+    private val BankLine.content get() = content(bookingDate, amount, counterparty, reference)
     private val Parsed.content get() = content(date, amount, counterparty, reference)
     private fun hash(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
 
@@ -226,48 +229,53 @@ object BankImport {
      * Stores the payments of one file that are not there yet. The file is compared with what was stored before it, and
      * equal payments (same date, amount, name and text) are counted: two in the file and one stored = one is new. The
      * bank's reference decides when there is one, but it may be shared by different payments. Whatever is taken for
-     * „already there“ is returned in [Result.known], nothing is dropped silently.
+     * „already there“ is returned in [Result.known], nothing is dropped silently. [StrictReads]: without an answer from
+     * Kontor the import stops, instead of taking everything for new.
      */
-    suspend fun store(app: RechnungApp, lines: List<Parsed>, source: String): Result = withContext(Dispatchers.IO) {
+    suspend fun store(app: RechnungApp, lines: List<Parsed>, source: String): Result = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.bankLineDao()
         val rows = dao.getAll()
         val keys = rows.mapTo(HashSet()) { it.dedupeKey }
-        // Stored payments by content; each one can account for one payment of the file only.
-        val left = HashMap<String, MutableList<String>>()
-        rows.forEach { left.getOrPut(content(it.bookingDate, it.amount, it.counterparty, it.reference)) { mutableListOf() } += it.dedupeKey }
-        fun take(p: Parsed, fits: (String) -> Boolean): Boolean {
-            val list = left[p.content] ?: return false
+        // Stored payments by day and amount; each one can account for one payment of the file only.
+        val left = rows.groupByTo(HashMap()) { it.bookingDate to cents(it.amount) }
+        fun take(p: Parsed, fits: (BankLine) -> Boolean): Boolean {
+            val list = left[p.date to cents(p.amount)] ?: return false
             val i = list.indexOfFirst(fits)
             if (i >= 0) list.removeAt(i)
             return i >= 0
         }
-        fun sameRef(p: Parsed) = p.bankRef.isNotEmpty() && take(p) { it == "BANK:${p.bankRef}" || it.startsWith("BANK:${p.bankRef}:") }
-        fun withoutRef(p: Parsed) = take(p, ::hasNoRef) || (p.bankRef.isEmpty() && take(p) { true })
+        fun BankLine.hasRef(ref: String) = ref.isNotEmpty() && (dedupeKey == "BANK:$ref" || dedupeKey.startsWith("BANK:$ref:"))
+        fun exactly(p: Parsed) = take(p) { it.hasRef(p.bankRef) && it.content == p.content }
+        // Same reference, day, amount and name or IBAN, only the text reads differently (banks change it between statements).
+        fun byRef(p: Parsed) = take(p) { it.hasRef(p.bankRef) && (plain(it.counterparty) == plain(p.counterparty) || (p.iban.isNotBlank() && plain(it.iban) == plain(p.iban))) }
+        fun withoutRef(p: Parsed) = take(p) { it.content == p.content && hasNoRef(it) } || (p.bankRef.isEmpty() && take(p) { it.content == p.content })
 
         val known = mutableListOf<Parsed>()
         // A collective booking stored as one line before 770 is not stored again in parts.
         val oldBookings = lines.filter { it.whole != null }.distinctBy { it.booking }
-            .filter { sameRef(it.whole!!) || withoutRef(it.whole) }.onEach { known += it.whole!! }.mapTo(HashSet()) { it.booking }
+            .filter { val w = it.whole!!; exactly(w) || byRef(w) || withoutRef(w) }.onEach { known += it.whole!! }.mapTo(HashSet()) { it.booking }
         // The same booking twice in one file (same reference, same content) is one payment.
         val seen = HashSet<Triple<String, String, Int>>()
         val open = lines.filter { it.whole == null || it.booking !in oldBookings }
             .filter { p -> (p.bankRef.isEmpty() || seen.add(Triple(p.bankRef, p.content, p.copy))).also { if (!it) known += p } }
-        val byRef = open.map(::sameRef)
+        // Best fits first, for the whole file.
+        val there = BooleanArray(open.size)
+        for (fit in listOf<(Parsed) -> Boolean>(::exactly, ::byRef, ::withoutRef)) open.forEachIndexed { i, p -> if (!there[i]) there[i] = fit(p) }
         var added = 0
-        open.forEachIndexed { i, p ->
-            if (byRef[i] || withoutRef(p) || !insert(dao, p, source, keys)) known += p else added++
-        }
+        open.forEachIndexed { i, p -> if (there[i] || !insert(dao, p, source, keys)) known += p else added++ }
         Result(added, known.size, source).also { it.known = known }
     }
 
+    private fun plain(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
+
     /** „Trotzdem hinzufügen“: the user knows that [p] is one more payment and not the stored one. */
-    suspend fun addAnyway(app: RechnungApp, p: Parsed, source: String): Boolean = withContext(Dispatchers.IO) {
+    suspend fun addAnyway(app: RechnungApp, p: Parsed, source: String): Boolean = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.bankLineDao()
         insert(dao, p, source, dao.getAll().mapTo(HashSet()) { it.dedupeKey })
     }
 
     /** False when another import stored the same key in the meantime. */
-    private suspend fun insert(dao: de.chc.rechnung.belege.BankLineDao, p: Parsed, source: String, keys: MutableSet<String>): Boolean {
+    private suspend fun insert(dao: BankLineDao, p: Parsed, source: String, keys: MutableSet<String>): Boolean {
         val h = hash(p.content)
         // The first payment with a reference keeps the short key all versions write; the others get content and count.
         val base = if (source == "CSV") "CSV:$h" else if (p.bankRef.isEmpty()) "BANK:$h" else "BANK:${p.bankRef}:$h"
@@ -278,10 +286,14 @@ object BankImport {
             reference = p.reference, dedupeKey = key, source = source)) > 0
     }
 
-    private val CONTENT_KEY = Regex("(?:^|:)[0-9a-f]{32}(#\\d+)?$")
     /** Stored from a CSV, or from a CAMT entry without a usable reference (before 770 also under „NONREF“ and the like). */
-    private fun hasNoRef(key: String) = key.startsWith("CSV:") ||
-        (key.startsWith("BANK:") && usableRef(key.removePrefix("BANK:").replace(CONTENT_KEY, "")).isEmpty())
+    private fun hasNoRef(l: BankLine): Boolean {
+        if (l.dedupeKey.startsWith("CSV:")) return true
+        if (!l.dedupeKey.startsWith("BANK:")) return false
+        val h = hash(l.content)
+        val bare = l.dedupeKey.removePrefix("BANK:").replace(Regex("#\\d+$"), "")
+        return bare == h || usableRef(bare.removeSuffix(":$h")).isEmpty()
+    }
 
     /** CAMT file: stored right away. A CSV needs a mapping (remembered per bank after the first time). */
     suspend fun importCamt(app: RechnungApp, bytes: ByteArray): Result = store(app, parseCamt(bytes), "CAMT")

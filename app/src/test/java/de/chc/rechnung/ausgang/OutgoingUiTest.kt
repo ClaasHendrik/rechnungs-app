@@ -85,7 +85,7 @@ abstract class OutgoingUiWalk(private val prefix: String) : GuideHarness() {
         button("Zuordnen").let { scrollTo(it); tap(it) }; see("weniger bezahlt", substring = true)
         top("${prefix}M2_03_rest")
         tap(text("Rechnung ist bezahlt")); until { paid() && links().size == 1 }
-        see("Zahlung zugeordnet"); tap(text("Rückgängig")); until { !paid() && links().isEmpty() }
+        see("Zahlung zugeordnet"); shot("${prefix}M2_08_rueckgaengig"); tap(text("Rückgängig")); until { !paid() && links().isEmpty() }
 
         // One card payment for two receipts.
         see("Ohne Vorschlag (1)", substring = true); tap(text("Ohne Vorschlag (1)", substring = true))

@@ -25,7 +25,7 @@ object OutgoingPayments {
      * The part of a payment that belongs to one document. [settled]: the user says the supplier invoice is paid although
      * less was paid (Skonto).
      */
-    data class Share(val kind: Kind, val docId: Long, val cents: Long, val settled: Boolean = false)
+    data class Share(val kind: Kind, val docId: Long, val cents: Long, val settled: Boolean = false) : java.io.Serializable
 
     /** A message the screen shows as it is. */
     class Refused(message: String) : Exception(message)
@@ -35,7 +35,7 @@ object OutgoingPayments {
 
     /**
      * Links the payment to the documents of [shares]. Asking again for the same shares changes nothing. Returns the
-     * ids of the new links.
+     * ids of the links, also for a repeat, so „Rückgängig“ works after a double tap.
      */
     suspend fun link(app: RechnungApp, lineId: Long, shares: List<Share>): List<Long> {
         requireAvailable(app)
@@ -46,7 +46,8 @@ object OutgoingPayments {
             val line = BelegePaymentSource.payment(app, lineId) ?: throw Refused("Diese Zahlung gibt es nicht mehr.")
             val existing = dao.linksOfPayment(lineId)
             // Repeat (double tap): everything asked for is already there.
-            if (shares.all { s -> existing.any { it.isFor(s.kind, s.docId) && cents(it.amount) == s.cents } }) return@withTransaction emptyList()
+            val same = shares.mapNotNull { s -> existing.firstOrNull { it.isFor(s.kind, s.docId) && cents(it.amount) == s.cents }?.id }
+            if (same.size == shares.size) return@withTransaction same
             if (line.finished) throw Refused("Diese Zahlung ist schon erledigt.")
             if (shares.any { s -> existing.any { it.isFor(s.kind, s.docId) } }) throw Refused("Diese Zahlung ist dem Beleg schon zugeordnet.")
             if (shares.any { it.cents <= 0 }) throw Refused("Der Betrag muss größer als 0 sein.")
@@ -74,6 +75,7 @@ object OutgoingPayments {
     /** What is still unpaid; refuses a share above it. */
     private fun requireOpen(total: Long, links: List<BankLineLink>, s: Share): Long {
         val open = total - links.sumOf { cents(it.amount) }
+        if (s.cents > total) throw Refused("Der Beleg ist jetzt niedriger als diese Zahlung. Bitte ordnen Sie sie neu zu.")
         if (s.cents > open) throw Refused("Dafür ist schon eine Zahlung zugeordnet.")
         return open
     }
@@ -112,7 +114,7 @@ object OutgoingPayments {
         val shares = links.map { l ->
             val invoiceId = l.receivedInvoiceId
             l.bankLineId to if (invoiceId == null) Share(Kind.EXPENSE, l.expenseId!!, cents(l.amount))
-                else Share(Kind.RECEIVED_INVOICE, invoiceId, cents(l.amount), settled = dao.linksOfInvoice(invoiceId).any { it.setPaid })
+                else Share(Kind.RECEIVED_INVOICE, invoiceId, cents(l.amount), settled = l.setPaid || dao.linksOfInvoice(invoiceId).any { it.setPaid })
         }.groupBy({ it.first }, { it.second })
         unlink(app, links.map { it.id })
         return { shares.forEach { (lineId, list) -> link(app, lineId, list) } }

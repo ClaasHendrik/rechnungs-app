@@ -128,7 +128,7 @@ fun OutgoingCard() {
 }
 
 /** A match the user is about to confirm that leaves a rest on a supplier invoice: paid (Skonto) or still open? */
-private data class RestQuestion(val lineId: Long, val shares: List<Share>, val rest: Long)
+private data class RestQuestion(val lineId: Long, val shares: List<Share>, val rest: Long) : java.io.Serializable
 
 @Composable
 fun OutgoingReview(onClose: () -> Unit) = Review(outgoingState(rechnungApp()), onClose)
@@ -141,7 +141,7 @@ private fun Review(state: State?, onClose: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     var error by remember { mutableStateOf<String?>(null) }
     var choosing by rememberSaveable { mutableStateOf<Long?>(null) }
-    var question by remember { mutableStateOf<RestQuestion?>(null) }
+    var question by rememberSaveable { mutableStateOf<RestQuestion?>(null) }
     var showOthers by rememberSaveable { mutableStateOf(false) }
     var showDone by rememberSaveable { mutableStateOf(false) }
 
