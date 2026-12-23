@@ -15,9 +15,9 @@ show (vendored AAR, bundled fonts and data files) are listed by hand.
   1. The scanner's vendored OCR stack: Tesseract4Android 4.9.0 (Apache-2.0), Tesseract 5 (Apache-2.0), Leptonica (BSD-2),
      libjpeg (IJG licence: **not on our allowed list, M to decide**), libpng (libpng licence, zlib-like, allowed).
   2. OCR language data `tessdata_fast` deu and eng (Apache-2.0 per our decision log; no NOTICE in the scanner assets).
-  3. Two bundled files whose origin and licence the repo does not document: `scanner` assets `pdf.ttf` and the
-     `app` assets `icc/sRGB.icc`.
-  4. Two OFL fonts in `ui-kit`: DM Mono and Yellowtail (the in-app list names 20 OFL families, neither of these).
+  3. Two bundled files with no documented origin (proof status in section 7): `scanner/src/main/assets/tessdata/pdf.ttf`
+     and `app/src/main/assets/icc/sRGB.icc`.
+  4. Two fonts in `ui-kit` not named in the list: DM Mono (OFL 1.1) and Yellowtail (Apache-2.0 per the font itself, not OFL).
 - **Names only at group level:** 41 release artifacts (mostly AndroidX libraries, e.g. CameraX, exifinterface,
   emoji2, appcompat, fragment) are covered only by the generic Apache sentence in the in-app list, not by name. 1
   artifacts have no named entry at all.
@@ -188,11 +188,11 @@ newest stable version's POM on the Maven mirror; approximate, can reflect a late
 | Tesseract4Android (wrapper, `scanner/libs/tesseract4android-4.9.0.aar`) | 4.9.0 | Apache-2.0 | NO | Scanner | AAR checksum checked at build |
 | Tesseract OCR (native, inside the AAR) | 5.x | Apache-2.0 | NO | Scanner | |
 | Leptonica (native) | per AAR | BSD-2-Clause | NO | Scanner | |
-| libjpeg (native) | per AAR | IJG licence | NO | Scanner | **Not on our allowed list. M to decide.** |
+| libjpeg (native) | IJG, binary copyright 2024 | IJG licence | NO | Scanner | **Not on our allowed list. Claas to decide.** Acknowledgement needed, see section 7 |
 | libpng (native) | per AAR | libpng licence (zlib-like) | NO | Scanner | Allowed |
-| tessdata_fast deu, eng | per decision log | Apache-2.0 | NO | Scanner (assets/tessdata) | Add a NOTICE entry |
-| pdf.ttf | unknown | unknown | NO | Scanner (assets) | Origin and licence not documented. Check. |
-| sRGB.icc | unknown | unknown | NO | Kontor (assets/icc) | Origin and licence not documented. Check. |
+| tessdata_fast deu, eng | per decision log | Apache-2.0 (repo LICENSE, section 7) | NO | Scanner (assets/tessdata) | Add an entry |
+| pdf.ttf (`scanner/src/main/assets/tessdata/`) | unknown | unknown | NO | Scanner | Origin not provable, see section 7 |
+| sRGB.icc (`app/src/main/assets/icc/`) | sRGB2014 | per Mustang (Apache-2.0), profile terms unchecked | NO | Kontor | Byte-identical to the copy in mustangproject 2.26.0, see section 7 |
 | PLZ data DE, AT, CH (`*.tsv`) | per data source | ODbL 1.0 / CC BY 4.0 | yes (separate section) | Kontor (assets/plz) | Own file, own licence, kept out of code |
 
 ## 3. Fonts (ui-kit, 40 files, 22 families)
@@ -201,8 +201,8 @@ All OFL 1.1. In the in-app list (20 families, OFL texts in `app/src/main/assets/
 Cinzel, Comic Neue, Cormorant, DM Sans, Exo 2, Fredoka, Jost, Monoton, Nunito, Passion One, Rajdhani, Roboto Condensed,
 Roboto Mono, Saira, Saira Stencil One, Share Tech Mono, Teko, Titan One, Titillium Web.
 
-**Missing from the list:** DM Mono (`dm_mono_*`, OFL) and Yellowtail (`yellowtail_regular`, OFL). Both need their
-name and an OFL text. The `brand/` folder has more font files; those are design sources and are not in the APK.
+**Missing from the list:** DM Mono (`dm_mono_*`, OFL 1.1) and Yellowtail (`yellowtail_regular`, Apache-2.0 per its own
+name table, not OFL). See section 7 for the proven copyright lines. The `brand/` folder has more font files; those are design sources and are not in the APK.
 
 ## 4. Build tools (not shipped)
 
@@ -232,3 +232,132 @@ The full list is not committed. It can be regenerated from the Gradle commands i
 3. Add DM Mono and Yellowtail to the font section of the in-app list.
 4. Decide on upgrades of old transitive pins in the Scanner (appcompat, fragment, vectordrawable, customview).
 5. Decide whether the generic Apache sentence is enough, or whether each library should be named.
+
+## 7. B-6: origin and licence checks
+
+Scope: only what the files themselves prove. Hashes are SHA-256.
+
+### 7.1 `pdf.ttf` (scanner) – origin NOT provable
+
+- 572 bytes, TrueType (`OS/2 cmap glyf head hhea hmtx loca maxp name post`). Name table holds only "Version 1.0"
+  (nameID 5). No family, copyright or licence entry.
+- SHA-256 `c7845420925a23d88ed830a63957b8af85a66a8daf8d9fc90e843673b2ef1a59`.
+- No identical file in the Gradle cache (all `.jar`/`.aar`/`.zip` entries searched for `.ttf`), in the vendored AAR, or
+  in any other repo path. First added in commit 4417403 (19.12.2026, merge of `claude/zeiten-projekte`).
+- Decision log and Ocr.kt say it is for the PDF text layer. Its origin cannot be shown from the repo. Claas or whoever
+  added it needs to say where it came from; until then it is not listed with a licence.
+
+### 7.2 `sRGB.icc` (app) – copy of a file in an Apache-2.0 library
+
+- SHA-256 `384b832de3412066743b52a75ee906b6fb9fb8d9e09e936fc2c43223815c6e0a`, 3024 bytes. Byte-identical to
+  `app/src/test/resources/einvoice/sRGB.icc` and to the file inside `org.mustangproject:library:2.26.0` (found in the
+  Gradle cache).
+- ICC tags: profile description `sRGB2014`; copyright tag `Copyright International Color Consortium, 2015`; ICC v2.0.
+- Mustang's POM declares Apache-2.0. Mustang is used only as the `eInvoiceValidator` tool (`app/build.gradle.kts:208`),
+  not in the release APK. This shows where the file comes from, not the licence of the profile itself. The ICC profile
+  terms were not checked in this pass. Open point for M.
+- First added in commit 4417403 (19.12.2026), the same merge that added `pdf.ttf`. Who created the file there is not
+  recorded.
+
+### 7.3 Auto-value and listenablefuture – licences verified from parent POMs
+
+- `com.google.auto.value:auto-value-annotations:1.6.3`: own POM has no licence entry; parent `auto-value-parent:1.6.3`
+  has none; its parent `com.google.auto:auto-parent:7` declares **Apache 2.0**. Verified.
+- `com.google.guava:listenablefuture:1.0`: own POM has no licence entry; parent `guava-parent:26.0-android` declares
+  **The Apache Software License, Version 2.0**. Verified.
+
+### 7.4 Tesseract4Android AAR – what it contains
+
+- `scanner/libs/tesseract4android-4.9.0.aar`: 26 entries, no LICENSE or NOTICE file inside. The decision log
+  statement about a LICENSE and NOTICE in the AAR is not borne out by the file. The Apache-2.0 for the wrapper is from
+  the upstream repository (`adaptech-cz/Tesseract4Android`, LICENSE, SHA-256
+  `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4`).
+- Native libraries (arm64-v8a, armeabi-v7a, x86, x86_64 in the AAR; the app packages only arm64-v8a and
+  armeabi-v7a, `scanner/build.gradle.kts:31`):
+  - `libtesseract.so`: version string `tesseract 5.5.1`. Upstream Tesseract LICENSE (Apache-2.0), SHA-256
+    `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`.
+  - `libleptonica.so`: "Leptonica" present, version not readable from the binary. Upstream licence
+    (`leptonica-license.txt`, BSD-style): Copyright (C) 2001-2020 Leptonica, SHA-256
+    `87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806`.
+  - `libpngx.so`: `libpng version 1.6.48`, copyright lines match libpng 1.6.48 (2018-2025 Cosmin Truta, etc.). Upstream
+    LICENSE at tag v1.6.48, SHA-256 `16d9daaafbf63a31a5bdc91d4600972548fef5aaa1244202393288dbd079c49a`.
+  - `libjpeg.so`: copyright line `Copyright (C) 2024, Thomas G. Lane, Guido Vollbeding`. No libjpeg-turbo markers, so
+    it is plain IJG libjpeg. Upstream IJG text (`README.ijg`, from the libjpeg-turbo repo; its IJG part is unchanged,
+    SHA-256 `357a81da5557c265bee5306722ca22836ce79b1e0a6486c58023873fa6ce7233`): "This software is copyright (C)
+    1991-2020, Thomas G. Lane, Guido Vollbeding."
+
+### 7.5 libjpeg acknowledgement – the exact condition
+
+The IJG README, section LEGAL ISSUES, plain-English point 3: "If you use it in a program, you must acknowledge somewhere
+in your documentation that you've used the IJG code." The libjpeg-turbo summary of the same licence (clause 2.1) requires
+the product documentation of a binary distribution to include: **"This software is based in part on the work of the
+Independent JPEG Group."** So M's reading is right: the sentence is required, not optional, for an APK that contains
+libjpeg. Whether IJG is acceptable under our licence rule is Claas's call (open point 1).
+
+### 7.6 Fonts – DM Mono and Yellowtail (from the font's own name table)
+
+- `dm_mono_regular.ttf`: nameID 0 "Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)";
+  nameID 14 "http://scripts.sil.org/OFL". **OFL 1.1.**
+- `yellowtail_regular.ttf`: nameID 0 "Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI). All rights
+  reserved. Available under the Apache 2.0 licence." **Apache-2.0, not OFL.** The earlier wording in this file was wrong.
+
+### 7.7 tessdata_fast deu, eng
+
+Upstream `tessdata_fast` repository LICENSE: Apache License 2.0 (SHA-256 `cfc7749b...`, same text as Tesseract). The
+licence applies to the repository; the individual model files carry no own licence text. Stated as such.
+
+## 8. Draft entries for the in-app "Open-Source-Lizenzen" list (not applied, no app code changed)
+
+Form follows the existing `LIBRARIES` list and the licence blocks in `LegalScreens.kt`. Nothing here is in the app yet.
+
+### 8.1 LIBRARIES (names)
+
+```
+"Tesseract4Android 4.9.0 (Texterkennung, Anbindung) – adaptech",
+"Tesseract OCR 5.5.1 (Texterkennung) – Tesseract-OCR-Mitwirkende",
+"Leptonica (Bildverarbeitung für die Texterkennung) – Dan Bloomberg",
+"libpng 1.6.48 (PNG-Bilder) – The PNG Reference Library Authors",
+"libjpeg (JPEG-Bilder) – Independent JPEG Group",
+"Tesseract-Sprachdaten deu, eng (tessdata_fast) – Tesseract-OCR-Mitwirkende",
+"DM Mono (Schrift) – The DM Mono Project Authors",
+"Yellowtail (Schrift) – Brian J. Bonislawsky, DBA Astigmatic (AOETI)"
+```
+
+Leptonica version: to be confirmed (not readable from the binary). Tesseract copyright holder: the upstream LICENSE names no
+holder; the entry uses "Tesseract-OCR-Mitwirkende" (to confirm with M).
+
+### 8.2 Licence blocks
+
+- **Apache-2.0 group** (existing sentence "alle unter der Apache License, Version 2.0"): Tesseract4Android, Tesseract OCR,
+  Tesseract-Sprachdaten and Yellowtail belong here. Yellowtail carries its copyright line:
+  "Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI). All rights reserved."
+  Open: if any upstream project ships a NOTICE file, Apache-2.0 §4(d) requires it to be shown; none is inside the AAR.
+- **BSD block (new)**, title "Leptonica (BSD-Lizenz, 2 Klauseln), Text unten:", text = upstream `leptonica-license.txt`
+  (SHA-256 `87829abb…`), copyright line "Copyright (C) 2001-2020 Leptonica. All rights reserved."
+- **libpng block (new)**, title "libpng (PNG Reference Library License), Text unten:", text = upstream LICENSE at tag
+  v1.6.48 (SHA-256 `16d9daaa…`), copied verbatim.
+- **IJG block (new)**, title "libjpeg (IJG-Lizenz), Text unten:", with the required sentence as the first line:
+  "This software is based in part on the work of the Independent JPEG Group." Then the IJG text from `README.ijg`
+  (SHA-256 `357a81da…`), copied verbatim, IJG section only.
+- **OFL block (new)**: new asset `licenses/OFL-DM-Mono.txt` = the copyright line
+  "Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)" followed by the same OFL 1.1
+  text as `licenses/OFL-DM-Sans.txt` (SIL OFL 1.1 body, which is identical across OFL families).
+
+### 8.3 Assets and configuration to add (for M, when the app change is made)
+
+- `app/src/main/assets/licenses/OFL-DM-Mono.txt` (new, as in 8.2), and a new Apache/BSD/IJG/libpng text file for the
+  blocks above, or the same text inline as the existing BOUNCY_CASTLE_LICENSE constant.
+- The in-app list does not cover the scanner module's text yet. Decide whether the licence list in Kontor should show
+  the Scanner's libraries (it is shipped in the Scanner APK, which has its own NOTICE.txt pattern).
+
+## 9. Open points for M and Claas (updated)
+
+1. **libjpeg / IJG (Claas):** the IJG licence is permissive but has an acknowledgement requirement and is not on our
+   allowed list. Accept it, or remove libjpeg and ask whether the OCR path can work without it (not checked here).
+2. **pdf.ttf (Claas or whoever added it):** origin and licence cannot be proven from the repo. Needs a source.
+3. **sRGB.icc:** the profile's own terms (ICC) are unchecked. Mustang's Apache-2.0 covers the Mustang code, not the profile.
+4. **Yellowtail and DM Mono:** add to the font part of the in-app list (8.1, 8.2).
+5. **Old transitive pins in the Scanner** (appcompat 1.1.0, fragment 1.1.0, vectordrawable 1.1.0, customview 1.0.0): upgrade
+   is M's decision; nothing changed here.
+6. **Generic Apache sentence:** decide whether each library should be named (41 release libraries currently covered by the
+   generic sentence only).
