@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -137,14 +138,16 @@ fun StockScreen(productId: Long, reload: Int, onBack: () -> Unit, onCorrect: () 
     val app = einkaufApp()
     var stock by remember { mutableStateOf<L.Stock?>(null) }
     var movements by remember { mutableStateOf<List<L.Movement>>(emptyList()) }
-    var tracked by remember { mutableStateOf(false) }
-    var min by remember { mutableStateOf("") }
+    var tracked by rememberSaveable { mutableStateOf(false) }
+    var min by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var loaded by remember { mutableStateOf(false) }
+    /** Changed by hand and not saved yet: a new read from Kontor must not overwrite it. */
+    var edited by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(productId, reload) {
         stock = app.source.stock(all = true)?.firstOrNull { it.productId == productId }
-        stock?.let { tracked = it.tracked; min = Money.qtyField(it.minStock) }
+        stock?.let { if (!edited) { tracked = it.tracked; min = Money.qtyField(it.minStock) } }
         movements = app.source.movements(productId).orEmpty()
         loaded = true
     }
@@ -155,7 +158,7 @@ fun StockScreen(productId: Long, reload: Int, onBack: () -> Unit, onCorrect: () 
         if (!saving) return@LaunchedEffect
         val a = app.source.setTracked(L.Tracking(productId, tracked, if (tracked) minWire else s?.minStock))
         saving = false
-        if (a.ok) { stock = a.value; onChanged() } else error = a.error
+        if (a.ok) { edited = false; stock = a.value; onChanged() } else error = a.error
     }
     Scaffold(topBar = { BackBar(s?.name ?: "Bestand", onBack) }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -212,9 +215,9 @@ private fun MovementRow(m: L.Movement, unit: String) {
 fun CorrectStockScreen(productId: Long, onBack: () -> Unit, onSaved: () -> Unit) {
     val app = einkaufApp()
     var stock by remember { mutableStateOf<L.Stock?>(null) }
-    var counted by remember { mutableStateOf("") }
+    var counted by rememberSaveable { mutableStateOf("") }
     // Kontor keeps a reason with every correction; „Gezählt“ is the usual one, so it is already filled in.
-    var note by remember { mutableStateOf("Gezählt") }
+    var note by rememberSaveable { mutableStateOf("Gezählt") }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     LaunchedEffect(productId) { stock = app.source.stock(all = true)?.firstOrNull { it.productId == productId } }

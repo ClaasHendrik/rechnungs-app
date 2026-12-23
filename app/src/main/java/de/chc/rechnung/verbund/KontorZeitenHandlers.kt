@@ -5,6 +5,7 @@ import android.os.Bundle
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.domain.Amounts
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.verbund.KontorZeitenContract as C
@@ -49,7 +50,9 @@ object KontorZeitenHandlers {
             }
             // M #41: the Zeiten app's DAOs run here, on Kontor's tables; and its hand-back of older own data.
             C.DAO, C.HANDBACK -> try {
-                if (method == C.DAO) C.bundle(de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")).toString())
+                if (method == C.DAO) C.bundle(db.withTransaction {
+                    de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")) { db.invoiceDao().getById(it)?.status?.name }
+                }.toString())
                 else C.bundle(org.json.JSONObject().put("ok", handback(app, org.json.JSONObject(arg ?: "{}"))).toString())
             } catch (e: Exception) {
                 val msg = C.calm(e.message?.takeIf { e is IllegalArgumentException }, "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
@@ -76,8 +79,11 @@ object KontorZeitenHandlers {
             val appIsNewer = ZeitenMoved.movedAt(app) > 0L
             val idMap = HashMap<Long, Long>()
             val projects = J.list(r.optJSONArray("projects"), J::project)
+            // 770: only rows Kontor had before this import can be "the same" – never one this import has just numbered.
+            val ownProjects = db.projectDao().getAll().associateBy { it.id }
+            val ownEntries = db.timeEntryDao().getAll().associateBy { it.id }
             for (p in projects) {
-                val mine = db.projectDao().getById(p.id)?.takeIf { it.createdAt == p.createdAt }
+                val mine = ownProjects[p.id]?.takeIf { it.createdAt == p.createdAt }
                 if (mine != null && !appIsNewer) { idMap[p.id] = mine.id; continue }
                 val row = p.copy(id = mine?.id ?: 0,
                     customerId = known(p.customerId) { db.customerDao().getById(it) },
@@ -88,21 +94,29 @@ object KontorZeitenHandlers {
             }
             val entries = J.list(r.optJSONArray("entries"), J::entry)
             var minutes = 0L
+            val entryIds = HashSet<Long>()
             for (e in entries) {
                 val pid = idMap[e.projectId] ?: throw IllegalArgumentException("Die Übergabe ist unvollständig (Projekt ${e.projectId} fehlt).")
-                minutes += e.minutes
-                val mine = db.timeEntryDao().getById(e.id)?.takeIf { it.createdAt == e.createdAt }
+                val mine = ownEntries[e.id]?.takeIf { it.createdAt == e.createdAt }
                 val billedOn = known(e.invoiceId) { db.invoiceDao().getById(it) }
                 if (mine != null && !appIsNewer) {
                     // Billed hours never become open again.
                     if (mine.invoiceId == null && billedOn != null) db.timeEntryDao().upsert(mine.copy(invoiceId = billedOn))
+                    // Kontor's own version of this hour stays, by design: it counts as sent.
+                    entryIds += mine.id; minutes += e.minutes
                     continue
                 }
-                db.timeEntryDao().upsert(e.copy(id = mine?.id ?: 0, projectId = pid,
+                val written = db.timeEntryDao().upsert(e.copy(id = mine?.id ?: 0, projectId = pid,
                     productId = known(e.productId) { db.productDao().getById(it) },
                     invoiceId = mine?.invoiceId ?: billedOn))
+                val id = mine?.id ?: written
+                entryIds += id; minutes += db.timeEntryDao().getById(id)?.minutes ?: 0
             }
-            org.json.JSONObject().put("projects", projects.size).put("entries", entries.size).put("minutes", minutes).toString()
+            val projectCount = idMap.values.toSet().count { db.projectDao().getById(it) != null }
+            val entryCount = entryIds.count { db.timeEntryDao().getById(it) != null }
+            Handback.complete(projectCount, projects.size)
+            Handback.complete(entryCount, entries.size)
+            org.json.JSONObject().put("projects", projectCount).put("entries", entryCount).put("minutes", minutes).toString()
         }
         // Everything is in Kontor now, so its Zeiten must not stay read-only (lost take-over answer).
         free(app)
@@ -159,8 +173,8 @@ object KontorZeitenHandlers {
         app.database.customerDao().getById(r.customerId) ?: return C.DraftResult(false, error = "Der Kunde wurde in Kontor nicht gefunden.")
         if (r.lines.isEmpty()) return C.DraftResult(false, error = "Es gibt keine Stunden zum Abrechnen.")
         val lines = r.lines.map { l ->
-            val q = l.quantity.toDoubleOrNull()
-            val p = l.unitPriceNet.toDoubleOrNull()
+            val q = Amounts.fromWire(l.quantity)
+            val p = Amounts.fromWire(l.unitPriceNet)
             val t = TaxRateType.entries.firstOrNull { it.name == l.taxRate }
             if (q == null || q <= 0 || p == null || t == null) return C.DraftResult(false, error = "Eine Position ist unvollständig („${l.description}“).")
             InvoiceLineItem(invoiceId = 0, position = l.position, description = l.description, quantity = q, unit = l.unit,
@@ -176,10 +190,19 @@ object KontorZeitenHandlers {
         val templateId = r.templateId.takeIf { it > 0 && templates.getById(it) != null } ?: templates.getDefault()?.id
             ?: return C.DraftResult(false, null, "In Kontor ist noch kein Rechnungsvordruck eingerichtet.")
         // Draft and the link of its hours in one step: never a draft without its hours, never hours billed without a draft.
-        val id = app.database.withTransaction {
-            app.draftInvoiceFromProject.create(project, r.customerId, lines, from, to, templateId, r.entryIds)
-                .also { if (r.entryIds.isNotEmpty()) app.database.timeEntryDao().markBilled(r.entryIds, it) }
+        val entryIds = r.entryIds.distinct()
+        val id = try {
+            app.database.withTransaction {
+                app.draftInvoiceFromProject.create(project, r.customerId, lines, from, to, templateId, entryIds).also {
+                    // 770: an hour billed or deleted in the meantime would be on the draft twice or for nothing.
+                    if (entryIds.isNotEmpty() && app.database.timeEntryDao().markBilled(entryIds, it) != entryIds.size) throw HoursChanged()
+                }
+            }
+        } catch (e: HoursChanged) {
+            return C.DraftResult(false, error = "Einige Stunden wurden inzwischen abgerechnet oder gelöscht. Bitte öffnen Sie das Projekt neu und versuchen Sie es noch einmal.")
         }
         return C.DraftResult(true, id)
     }
+
+    private class HoursChanged : RuntimeException()
 }

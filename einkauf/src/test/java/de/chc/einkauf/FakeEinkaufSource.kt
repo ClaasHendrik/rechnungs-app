@@ -95,7 +95,16 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
         if (old?.status == "STORNIERT") return C.Answer(null, "Eine stornierte Bestellung kann nicht mehr geändert werden.")
         val id = old?.id ?: nextId++
         val number = old?.number ?: nextOrderNumber()!!.number
-        val stored = o.copy(id = id, number = number, lines = o.lines.mapIndexed { i, l -> l.copy(id = nextId++, position = i) })
+        // As in Kontor: a line keeps its id and what arrived; only a delivery changes that, and a line with goods stays.
+        val before = old?.lines.orEmpty()
+        before.firstOrNull { b -> b.receivedQuantity.toDouble() > 0 && o.lines.none { it.id == b.id } }?.let {
+            return C.Answer(null, "Von „${it.description}“ sind schon ${it.receivedQuantity} ${it.unit} angekommen. Bitte lassen Sie die Position in der " +
+                "Bestellung. Wenn der Rest nicht mehr kommt, setzen Sie die Menge auf ${it.receivedQuantity}.")
+        }
+        val stored = o.copy(id = id, number = number, lines = o.lines.mapIndexed { i, l ->
+            val b = before.firstOrNull { it.id == l.id }
+            l.copy(id = b?.id ?: nextId++, position = i, receivedQuantity = b?.receivedQuantity ?: "0")
+        })
             .let { it.copy(status = status(it)) }
         orders.removeAll { it.id == id }; orders += stored
         return C.Answer(stored)

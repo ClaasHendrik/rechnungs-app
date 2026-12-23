@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -120,19 +121,22 @@ fun InvoiceScreen(id: Long, onBack: () -> Unit, onSaved: () -> Unit) {
     var articles by remember { mutableStateOf<List<C.Article>>(emptyList()) }
     var orders by remember { mutableStateOf<List<C.Order>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
-    var orderId by remember { mutableStateOf<Long?>(null) }
-    var kinds by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
-    var suggested by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
-    var takeOver by remember { mutableStateOf(false) }
+    var orderId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var kinds by rememberSaveable { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    var suggested by rememberSaveable { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    var takeOver by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
+    /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
+    var filled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(id) {
         suppliers = app.source.suppliers().orEmpty()
         articles = app.source.articles(all = true).orEmpty()
         orders = app.source.orders().orEmpty()
         val i = app.source.receivedInvoices()?.firstOrNull { it.id == id }
         inv = i
-        if (i != null) {
+        if (i != null && !filled) {
+            filled = true
             orderId = i.purchaseOrderId
             val s = Splits.suggest(i, suppliers, articles, orders)
             suggested = s.mapValues { it.value.kind }

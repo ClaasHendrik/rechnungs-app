@@ -10,6 +10,7 @@ import de.chc.rechnung.data.Product
 import de.chc.rechnung.data.ProductUse
 import de.chc.rechnung.data.ReceivedInvoice
 import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.domain.Amounts
 import de.chc.rechnung.domain.ReceivedInvoices
 import de.chc.rechnung.einkauf.Einkauf
 import de.chc.rechnung.einkauf.ProductSource
@@ -41,8 +42,10 @@ object KontorEinkaufHandlers {
 
     private fun money(d: Double) = BigDecimal.valueOf(d).setScale(2, RoundingMode.HALF_UP).toPlainString()
     private fun qty(d: Double) = BigDecimal.valueOf(d).stripTrailingZeros().toPlainString()
-    private fun num(s: String?, what: String): Double = s?.trim()?.replace(',', '.')?.toDoubleOrNull() ?: throw Refused("$what fehlt oder ist keine Zahl.")
-    private fun numOrNull(s: String?): Double? = s?.trim()?.takeIf { it.isNotEmpty() }?.replace(',', '.')?.toDoubleOrNull()
+    private fun num(s: String?, what: String): Double = Amounts.fromWire(s)
+        ?: throw Refused(if (Amounts.isAbsurd(s)) Amounts.absurdMessage(what) else "$what fehlt oder ist keine Zahl.")
+    /** For optional numbers: null when nothing usable was entered, but an absurd number is refused, not dropped. */
+    private fun numOrNull(s: String?, what: String): Double? = if (Amounts.isAbsurd(s)) throw Refused(Amounts.absurdMessage(what)) else Amounts.fromWire(s)
     private fun date(s: String?, what: String): LocalDate = runCatching { LocalDate.parse(s) }.getOrNull() ?: throw Refused("$what fehlt oder ist kein Datum.")
     private fun tax(s: String) = TaxRateType.entries.firstOrNull { it.name == s } ?: throw Refused("Unbekannter Steuersatz.")
     private fun bundle(json: String) = C.bundle(json)
@@ -102,6 +105,8 @@ object KontorEinkaufHandlers {
                 else -> null
             }
         } catch (e: Refused) {
+            bundle(C.errorJson(e.message.orEmpty()))
+        } catch (e: Einkauf.NotPossible) {
             bundle(C.errorJson(e.message.orEmpty()))
         } catch (e: Exception) {
             android.util.Log.w("KontorEinkauf", "$method failed", e)
@@ -189,7 +194,7 @@ object KontorEinkaufHandlers {
         val details = s.details?.let {
             SupplierDetails(contactId = 0, ourCustomerNumber = it.ourCustomerNumber.trim(), orderEmail = it.orderEmail.trim(),
                 orderPhone = it.orderPhone.trim(), contactPerson = it.contactPerson.trim(), deliveryTerms = it.deliveryTerms.trim(),
-                minOrderNet = numOrNull(it.minOrderNet), deliveryDays = it.deliveryDays, paymentTermsDays = it.paymentTermsDays, notes = it.notes)
+                minOrderNet = numOrNull(it.minOrderNet, "Der Mindestbestellwert"), deliveryDays = it.deliveryDays, paymentTermsDays = it.paymentTermsDays, notes = it.notes)
         }
         val id = Einkauf.saveSupplier(db, contact, details)
         return supplier(db.customerDao().getById(id)!!, db.einkaufDao().supplierDetails(id))
@@ -221,7 +226,7 @@ object KontorEinkaufHandlers {
         if (price < 0) throw Refused("Der Einkaufspreis darf nicht negativ sein.")
         val id = Einkauf.saveSource(db, ProductSource(
             id = s.id, productId = s.productId, supplierId = s.supplierId, supplierItemNumber = s.supplierItemNumber.trim(),
-            purchasePriceNet = price, packUnit = s.packUnit.trim(), packQuantity = numOrNull(s.packQuantity)?.takeIf { it > 0 } ?: 1.0,
+            purchasePriceNet = price, packUnit = s.packUnit.trim(), packQuantity = numOrNull(s.packQuantity, "Die Menge je Packung")?.takeIf { it > 0 } ?: 1.0,
             preferred = s.preferred, priceDate = s.priceDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }, notes = s.notes,
             leadTimeDays = s.leadTimeDays?.takeIf { it >= 0 },
             // „Zuletzt bezahlt“ comes only from assigned supplier invoices (C3) – the app cannot set it.
@@ -240,10 +245,10 @@ object KontorEinkaufHandlers {
             if (l.description.isBlank()) throw Refused("Eine Position hat keine Bezeichnung.")
             val q = num(l.quantity, "Die Menge")
             if (q <= 0) throw Refused("Die Menge muss größer als 0 sein („${l.description}“).")
-            PurchaseOrderLine(orderId = 0, position = i, productId = l.productId?.takeIf { db.productDao().getById(it) != null },
+            // What has arrived is not taken from the request: Einkauf.saveOrder keeps Kontor's own value.
+            PurchaseOrderLine(id = l.id, orderId = 0, position = i, productId = l.productId?.takeIf { db.productDao().getById(it) != null },
                 description = l.description.trim(), quantity = q, unit = l.unit.trim(), unitPriceNet = num(l.unitPriceNet, "Der Preis"),
-                taxRate = tax(l.taxRate), receivedQuantity = numOrNull(l.receivedQuantity)?.coerceAtLeast(0.0) ?: 0.0,
-                supplierItemNumber = l.supplierItemNumber.trim())
+                taxRate = tax(l.taxRate), supplierItemNumber = l.supplierItemNumber.trim())
         }
         val stored = Einkauf.saveOrder(db, PurchaseOrder(
             id = o.id, number = "", year = 0, seq = 0, supplierId = o.supplierId, orderDate = date(o.orderDate, "Das Bestelldatum"),

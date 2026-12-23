@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,7 +65,7 @@ fun OrdersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
     var list by remember { mutableStateOf<List<C.Order>?>(emptyList()) }
     var suppliers by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
     var loaded by remember { mutableStateOf(false) }
-    var filter by remember { mutableStateOf("offen") }
+    var filter by rememberSaveable { mutableStateOf("offen") }
     LaunchedEffect(reload) {
         list = app.source.orders()
         suppliers = app.source.suppliers().orEmpty().associate { it.id to it.name }
@@ -122,7 +123,36 @@ private fun OrderCard(o: C.Order, supplier: String?, onClick: () -> Unit) {
 }
 
 /** One line while editing: texts as typed, turned into the contract line on save. */
-data class LineForm(val productId: Long?, val description: String, val quantity: String, val unit: String, val price: String, val taxRate: String, val itemNo: String = "")
+data class LineForm(val productId: Long?, val description: String, val quantity: String, val unit: String, val price: String, val taxRate: String, val itemNo: String = "",
+    /** Kontor's id of a stored line, so it stays the same line (0 = new). */
+    val id: Long = 0) : java.io.Serializable
+
+private fun C.OrderLine.toForm() = LineForm(productId, description, Money.qtyField(quantity), unit, Money.field(unitPriceNet), taxRate, supplierItemNumber, id)
+private fun qty(s: String?) = Money.parse(s) ?: BigDecimal.ZERO
+
+/** Lines of the [stored] order from which goods have arrived, but which are missing in what the user wanted to save ([sent]). */
+internal fun linesToPutBack(stored: C.Order?, sent: C.Order): List<C.OrderLine> =
+    if (stored == null || stored.status == "STORNIERT") emptyList()
+    else stored.lines.filter { l -> qty(l.receivedQuantity).signum() > 0 && sent.lines.none { it.id == l.id } }.sortedBy { it.position }
+
+/** The form with the lines [back] at their old place, with Kontor's values; everything else the user typed stays. */
+internal fun putBack(form: List<LineForm>, back: List<C.OrderLine>): List<LineForm> {
+    val out = form.filter { l -> back.none { it.id == l.id } }.toMutableList()
+    back.forEach { out.add(it.position.coerceIn(0, out.size), it.toForm()) }
+    return out
+}
+
+/** Why the lines are there again, and the way out while something is still missing. */
+internal fun putBackMessage(back: List<C.OrderLine>): String {
+    fun came(l: C.OrderLine) = "${Money.qtyField(l.receivedQuantity)} ${l.unit}".trim()
+    val partly = back.filter { qty(it.receivedQuantity) < qty(it.quantity) }
+    val one = back.singleOrNull()
+        ?: return "Aus diesen Positionen ist schon Ware angekommen, deshalb stehen sie wieder in der Bestellung: " +
+            back.joinToString(", ") { "„${it.description}“ (${came(it)})" } + "." +
+            if (partly.isEmpty()) "" else " Wenn der Rest nicht mehr kommt, setzen Sie die Menge auf das, was angekommen ist."
+    return "Von „${one.description}“ sind schon ${came(one)} angekommen, deshalb steht die Position wieder in der Bestellung." +
+        if (partly.isEmpty()) "" else " Wenn der Rest nicht mehr kommt, setzen Sie die Menge auf ${Money.qtyField(one.receivedQuantity)}."
+}
 
 /**
  * New order (or a change to an open one): pick the supplier, add articles – prefilled from that supplier's source
@@ -136,19 +166,21 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
     var articles by remember { mutableStateOf<List<C.Article>>(emptyList()) }
     var base by remember { mutableStateOf<C.Order?>(null) }
     var nextNumber by remember { mutableStateOf<String?>(null) }
-    var supplierId by remember { mutableStateOf<Long?>(null) }
-    var orderDate by remember { mutableStateOf(LocalDate.now()) }
-    var expected by remember { mutableStateOf<LocalDate?>(null) }
-    var lines by remember { mutableStateOf(listOf<LineForm>()) }
-    var notes by remember { mutableStateOf("") }
+    var supplierId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var orderDate by rememberSaveable { mutableStateOf(LocalDate.now()) }
+    var expected by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+    var lines by rememberSaveable { mutableStateOf(listOf<LineForm>()) }
+    var notes by rememberSaveable { mutableStateOf("") }
     var picking by remember { mutableStateOf(false) }
+    /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
+    var filled by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     LaunchedEffect(id) {
         suppliers = app.source.suppliers().orEmpty()
         articles = app.source.articles().orEmpty()
         if (id == 0L) nextNumber = app.source.nextOrderNumber()?.number
-        if (id == 0L && reorderFor != null) {
+        if (id == 0L && reorderFor != null && !filled) {
             supplierId = reorderFor
             suppliers.firstOrNull { it.id == reorderFor }?.details?.deliveryDays?.let { expected = orderDate.plusDays(it.toLong()) }
             // Packs of the preferred source when it sells in packs, else the missing quantity in the article's unit.
@@ -157,12 +189,16 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
                 LineForm(l.productId, l.name, Money.qtyField(l.packs ?: l.missing), l.packUnit.ifBlank { l.unit },
                     Money.field(l.purchasePriceNet), tax, l.supplierItemNumber)
             }
+            filled = lines.isNotEmpty()
         }
-        else app.source.orders()?.firstOrNull { it.id == id }?.let { o ->
-            base = o; supplierId = o.supplierId; notes = o.notes
+        else if (id != 0L) app.source.orders()?.firstOrNull { it.id == id }?.let { o ->
+            base = o
+            if (filled) return@let
+            filled = true
+            supplierId = o.supplierId; notes = o.notes
             orderDate = runCatching { LocalDate.parse(o.orderDate) }.getOrDefault(LocalDate.now())
             expected = o.expectedDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-            lines = o.lines.map { LineForm(it.productId, it.description, Money.qtyField(it.quantity), it.unit, Money.field(it.unitPriceNet), it.taxRate, it.supplierItemNumber) }
+            lines = o.lines.map { it.toForm() }
         }
     }
     val supplier = suppliers.firstOrNull { it.id == supplierId }
@@ -171,15 +207,19 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
         val o = (base ?: C.Order(0, supplierId = 0, orderDate = "")).copy(
             supplierId = supplierId ?: 0, orderDate = orderDate.toString(), expectedDate = expected?.toString(), notes = notes.trim(),
             lines = lines.filter { it.description.isNotBlank() }.mapIndexed { i, l ->
-                C.OrderLine(0, i, l.productId, l.description.trim(), Money.wireQty(Money.parse(l.quantity)) ?: "0", l.unit.trim(),
+                C.OrderLine(l.id, i, l.productId, l.description.trim(), Money.wireQty(Money.parse(l.quantity)) ?: "0", l.unit.trim(),
                     Money.wire(Money.parse(l.price)) ?: "0.00", l.taxRate, supplierItemNumber = l.itemNo.trim())
             },
         )
         val a = app.source.saveOrder(o)
+        if (a.ok) { saving = false; onSaved(a.value!!.id); return@LaunchedEffect }
+        // Refused: a removed line from which goods have arrived comes back by itself (also when the delivery is newer than this form).
+        val back = if (id == 0L) emptyList() else linesToPutBack(app.source.orders()?.firstOrNull { it.id == id }, o)
+        if (back.isNotEmpty()) lines = putBack(lines, back)
+        error = if (back.isNotEmpty()) putBackMessage(back) else a.error
         saving = false
-        if (a.ok) onSaved(a.value!!.id) else error = a.error
     }
-    val ready = supplierId != null && lines.any { it.description.isNotBlank() && (Money.parse(it.quantity)?.signum() ?: 0) > 0 } && !saving
+    val ready = supplierId != null && lines.any { it.description.isNotBlank() && (Money.parse(it.quantity)?.signum() ?: 0) > 0 } && !saving && (id == 0L || base != null)
     val title = if (id == 0L) "Neue Bestellung" else "Bestellung ${base?.number.orEmpty()}"
     FormScreen(title, onBack, saveEnabled = ready, onSave = { error = null; saving = true }, error = error) {
         if (id == 0L && nextNumber != null) Text("Erhält die Nummer $nextNumber", style = MaterialTheme.typography.bodyMedium)
@@ -257,7 +297,7 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
     var order by remember { mutableStateOf<C.Order?>(null) }
     var supplier by remember { mutableStateOf<C.Supplier?>(null) }
     var loaded by remember { mutableStateOf(false) }
-    var receiving by remember { mutableStateOf<Map<Long, String>?>(null) }
+    var receiving by rememberSaveable { mutableStateOf<Map<Long, String>?>(null) }
     var askCancel by remember { mutableStateOf(false) }
     var action by remember { mutableStateOf<(suspend () -> C.Answer<C.Order>)?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -279,7 +319,7 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
         val run = action ?: return@LaunchedEffect
         val a = run()
         action = null
-        if (a.ok) { error = null; order = a.value; onChanged(); round++ } else error = a.error
+        if (a.ok) { error = null; order = a.value; onChanged(); round++ } else { error = a.error; round++ } // show the order as it is now
     }
     receiving?.let { values ->
         val o = order

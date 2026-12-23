@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.ReceivedInvoice
 import de.chc.rechnung.einvoice.EInvoiceReader
@@ -52,20 +53,33 @@ object ReceivedInvoices {
         }
         val dao = app.database.receivedInvoiceDao()
         val taxKey = taxKey(inv.seller.vatId, inv.seller.taxNumber)
-        dao.getAll().firstOrNull { sameInvoice(it, inv.seller.name, taxKey, inv.number) }
-            ?.let { return AddResult.Duplicate(it.id) }
         val ext = if (inv.sourceKind.startsWith("PDF")) "pdf" else "xml"
-        val stored = "${now}_" + safe(inv.number.ifBlank { "rechnung" }) + ".$ext"
-        File(dir(app), stored).writeBytes(bytes)
-        val row = ReceivedInvoice(
-            storedName = stored, originalName = originalName.ifBlank { stored }, receivedAt = now,
-            sellerName = inv.seller.name, number = inv.number, issueDate = inv.issueDate, dueDate = inv.dueDate,
-            grandTotal = (inv.duePayable ?: inv.grandTotal)?.toDouble(), currency = inv.currency, syntax = inv.syntax,
-            sourceKind = if (ext == "pdf") "PDF" else "XML", isCreditNote = inv.isCreditNote, sellerTaxId = taxKey
-        )
-        val id = dao.upsert(row)
-        ExportLog.record(app, "E-Rechnung empfangen", "${inv.seller.name}, Nr. ${inv.number}, Datei ${originalName.ifBlank { stored }}", bytes)
-        return AddResult.Added(id, inv)
+        var written: File? = null
+        var name = ""
+        // 770: looking and saving in one step, so the same invoice arriving twice at once is stored once.
+        val result = try {
+            app.database.withTransaction {
+                val there = dao.getAll().firstOrNull { sameInvoice(it, inv.seller.name, taxKey, inv.number) }
+                if (there != null) return@withTransaction AddResult.Duplicate(there.id)
+                val file = newFile(dir(app), "${now}_" + safe(inv.number.ifBlank { "rechnung" }), ext)
+                written = file
+                file.writeBytes(bytes)
+                name = originalName.ifBlank { file.name }
+                val row = ReceivedInvoice(
+                    storedName = file.name, originalName = name, receivedAt = now,
+                    sellerName = inv.seller.name, number = inv.number, issueDate = inv.issueDate, dueDate = inv.dueDate,
+                    grandTotal = (inv.duePayable ?: inv.grandTotal)?.toDouble(), currency = inv.currency, syntax = inv.syntax,
+                    sourceKind = if (ext == "pdf") "PDF" else "XML", isCreditNote = inv.isCreditNote, sellerTaxId = taxKey
+                )
+                AddResult.Added(dao.upsert(row), inv)
+            }
+        } catch (e: Exception) {
+            written?.delete()
+            throw e
+        }
+        if (result !is AddResult.Added) return result
+        ExportLog.record(app, "E-Rechnung empfangen", "${inv.seller.name}, Nr. ${inv.number}, Datei $name", bytes)
+        return result
     }
 
     /** Parses the stored original again (nothing but the file is the source of truth). */
@@ -99,6 +113,10 @@ object ReceivedInvoices {
     suspend fun setPaid(app: RechnungApp, r: ReceivedInvoice, paid: Boolean) {
         app.database.receivedInvoiceDao().setPaid(r.id, paid)
     }
+
+    /** A file that did not exist before – two invoices never share one. */
+    private fun newFile(dir: File, base: String, ext: String): File =
+        generateSequence(1) { it + 1 }.map { File(dir, if (it == 1) "$base.$ext" else "$base-$it.$ext") }.first { it.createNewFile() }
 
     private fun safe(s: String) = s.replace(Regex("[^A-Za-z0-9._-]"), "_").take(40)
 }

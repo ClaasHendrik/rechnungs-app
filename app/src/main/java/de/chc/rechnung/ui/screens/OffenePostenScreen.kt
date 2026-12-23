@@ -42,13 +42,14 @@ fun OffenePostenScreen(onBack: () -> Unit, onOpenInvoice: (de.chc.rechnung.data.
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = null)
-    val items by app.database.invoiceLineItemDao().observeAll().collectAsState(initial = emptyList())
-    val payments by app.database.paymentDao().observeAll().collectAsState(initial = emptyList())
+    val items by app.database.invoiceLineItemDao().observeAll().collectAsState(initial = null)
+    val payments by app.database.paymentDao().observeAll().collectAsState(initial = null)
     val reminders by app.database.reminderDao().observeAll().collectAsState(initial = emptyList())
     val names by remember(app.database) { app.database.customerDao().observeAll().map { l -> l.associate { it.id to it.name } } }
         .collectAsState(initial = emptyMap())
-    val summary = remember(invoices, items, payments, reminders, names) {
-        OpenItems.compute(invoices.orEmpty(), items, payments, reminders, names, LocalDate.now())
+    // Null until invoices, lines and payments are there: a half-loaded page would show (and offer to book) a wrong amount.
+    val loaded = remember(invoices, items, payments, reminders, names) {
+        openItemsWhenLoaded(invoices, items, payments, reminders, names, LocalDate.now())
     }
     var payFor by remember { mutableStateOf<OpenItems.Item?>(null) }
     var dunningOpen by remember { mutableStateOf<Long?>(null) }
@@ -70,9 +71,10 @@ fun OffenePostenScreen(onBack: () -> Unit, onOpenInvoice: (de.chc.rechnung.data.
             // --- S (Belege & Ausgaben, item 4): imported bank payments waiting for a decision; shows nothing otherwise ---
             if (de.chc.rechnung.Modules.belege) item { de.chc.rechnung.belege.BelegeEntry.BankPaymentsCard() } // M #11.2: entry points only while Belege is on
             // --- end S ---
+            val summary = loaded ?: return@LazyColumn
             item {
                 SectionCard {
-                    if (invoices != null && summary.all.isEmpty()) {
+                    if (summary.all.isEmpty()) {
                         Text("Alles bezahlt.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text("Keine Rechnung ist mehr offen. Neue Rechnungen erscheinen hier, bis sie bezahlt sind.",
                             style = MaterialTheme.typography.bodyMedium)
@@ -130,6 +132,18 @@ fun OffenePostenScreen(onBack: () -> Unit, onOpenInvoice: (de.chc.rechnung.data.
         )
     }
 }
+
+/** The open items, or null while invoices, their lines or the payments are still loading. */
+internal fun openItemsWhenLoaded(
+    invoices: List<de.chc.rechnung.data.Invoice>?,
+    items: List<de.chc.rechnung.data.InvoiceLineItem>?,
+    payments: List<de.chc.rechnung.data.Payment>?,
+    reminders: List<de.chc.rechnung.data.Reminder>,
+    names: Map<Long, String>,
+    today: LocalDate
+): OpenItems.Summary? =
+    if (invoices == null || items == null || payments == null) null
+    else OpenItems.compute(invoices, items, payments, reminders, names, today)
 
 @Composable
 private fun SectionTitle(text: String) =

@@ -627,6 +627,7 @@ internal fun AddPaymentDialog(
                     isError = (amountText.isNotBlank() && amount == null) || tooHigh,
                     supportingText = {
                         when {
+                            de.chc.rechnung.domain.Amounts.isAbsurdInput(amountText) -> Text(de.chc.rechnung.domain.Amounts.absurdMessage("Der Betrag"))
                             amountText.isNotBlank() && amount == null -> Text("Bitte einen Betrag eingeben, z. B. 110,00")
                             tooHigh -> Text("Betrag höher als der offene Betrag (${eurFmt2.format(open)})")
                             else -> de.chc.rechnung.domain.Amounts.recognisedHint(amountText, asEuro = true)?.let { Text(it) }

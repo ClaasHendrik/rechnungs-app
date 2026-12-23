@@ -81,7 +81,8 @@ class AllOrNothingTest {
 
         // The entry form says up front that only complete, saved records are stored.
         compose.setContent { RechnungTheme { ZeitenAppRoot(onExit = {}, start = "new" to 0L) } }
-        compose.waitUntil(30_000) { compose.onAllNodesWithText("Zeit erfassen").fetchSemanticsNodes().isNotEmpty() }
+        // Wait for the form itself („Zeit erfassen“ is also the button on the start page, shown for a moment first).
+        compose.waitUntil(30_000) { compose.onAllNodesWithText(SAVE_HINT, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(SAVE_HINT, useUnmergedTree = true).performScrollTo().assertExists()
         Unit
     }

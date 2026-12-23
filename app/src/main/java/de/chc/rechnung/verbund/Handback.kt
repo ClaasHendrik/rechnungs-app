@@ -34,6 +34,11 @@ interface HandbackDao {
 }
 
 object Handback {
+    /** 770: the answer a module app may empty its data on is only given when every row sent is really stored. */
+    fun complete(stored: Int, sent: Int) = require(stored == sent) {
+        "Kontor konnte nicht alles übernehmen. Es wurde nichts geändert, Ihre Daten bleiben in der Zusatz-App."
+    }
+
     /**
      * Runs [import] once per [batchId]: inside one transaction, stores its result JSON and returns it. The same
      * batch id again returns the stored result without calling [import].
