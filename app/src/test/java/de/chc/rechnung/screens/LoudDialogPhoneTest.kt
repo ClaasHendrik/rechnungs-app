@@ -5,7 +5,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.guide.PHONE_GUIDE
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,7 +18,6 @@ import org.robolectric.annotation.GraphicsMode
 class LoudDialogPhoneTest {
     @get:Rule val compose = createComposeRule()
 
-    @Ignore("Bug: LoudConfirmDialog with a text field never gets idle below 600 dp (LoudConfirm.kt:48) – reported to M")
     @Test fun reasonFieldAtPhoneWidth() {
         compose.setContent {
             de.chc.rechnung.ui.theme.RechnungTheme {

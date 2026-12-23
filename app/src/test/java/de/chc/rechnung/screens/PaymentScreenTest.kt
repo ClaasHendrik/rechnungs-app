@@ -22,9 +22,6 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class PaymentWalk : ScreenWalk() {
 
-    /** False on phones: the storno warning there never gets idle (see [LoudDialogPhoneTest]); booked through the repository then. */
-    protected open val undoInScreen: Boolean = true
-
     @Test fun bookSplitUndo() {
         val maria = seedCustomer()
         val id = invoice(maria, daysAgo = 3)
@@ -56,14 +53,10 @@ abstract class PaymentWalk : ScreenWalk() {
         waitForText("Vollständig bezahlt")
 
         // Undo the first part: needs a reason, the payment stays visible.
-        if (undoInScreen) {
-            press(button("Stornieren"))
-            waitForText("Zahlung stornieren?")
-            typeNoFocus(field("Grund (z. B. doppelt erfasst)"), "TEST doppelt")
-            press(dialogButton("Zahlung stornieren"))
-        } else runBlocking {
-            app.invoiceRepository.reversePayment(app.database.paymentDao().getForInvoice(id).first(), "TEST doppelt")
-        }
+        press(button("Stornieren"))
+        waitForText("Zahlung stornieren?")
+        typeNoFocus(field("Grund (z. B. doppelt erfasst)"), "TEST doppelt")
+        press(dialogButton("Zahlung stornieren"))
         waitDb { app.database.paymentDao().getForInvoice(id).size == 3 }
         waitForText("Stornobuchung", substring = true)
         assertTrue("one of the two parts is left", listOf(50.0, total - 50.0).any { kotlin.math.abs(paid(id) - it) < 0.001 })
@@ -73,7 +66,6 @@ abstract class PaymentWalk : ScreenWalk() {
         // The rest again, this time from „Offene Posten“, with too much: it asks before it saves.
         goTo("Offene Posten")
         waitForText("Noch nicht fällig")
-        // Wait for the card to show what is really open: the page draws before the payments have loaded.
         waitForText(eur.format(rest))
         // The cards are in due order; the invoice dated first is the first card.
         press(button("Zahlung erfassen"))
@@ -99,7 +91,7 @@ abstract class PaymentWalk : ScreenWalk() {
     }
 }
 
-@Config(qualifiers = PHONE_GUIDE) class PaymentPhoneTest : PaymentWalk() { override val undoInScreen = false }
+@Config(qualifiers = PHONE_GUIDE) class PaymentPhoneTest : PaymentWalk()
 @Config(qualifiers = TABLET) class PaymentTabletTest : PaymentWalk()
-@Config(qualifiers = PHONE_GUIDE) class PaymentLargeFontTest : PaymentWalk() { override val systemFontScale = 1.5f; override val undoInScreen = false }
-@Config(qualifiers = "w360dp-h740dp-night-xhdpi") class PaymentDarkTest : PaymentWalk() { override val undoInScreen = false }
+@Config(qualifiers = PHONE_GUIDE) class PaymentLargeFontTest : PaymentWalk() { override val systemFontScale = 1.5f }
+@Config(qualifiers = "w360dp-h740dp-night-xhdpi") class PaymentDarkTest : PaymentWalk()
