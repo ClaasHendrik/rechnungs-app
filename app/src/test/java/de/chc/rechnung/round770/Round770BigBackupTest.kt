@@ -126,10 +126,24 @@ class Round770InterruptedRestoreTest {
         assertEquals("alt", File(root, "belege/b.jpg").readText())
         // Second half: everything set aside, files of the backup in place.
         File(work, "old/issued").mkdirs(); File(work, "old/issued/1.pdf").writeText("alt"); File(work, "placing").createNewFile()
+        val waiting = File(app.getDatabasePath(BackupService.DB_NAME).path + ".restore").apply { parentFile!!.mkdirs(); writeText("wartet") }
+        kotlinx.coroutines.runBlocking {
+            app.settingsRepository.setUiChoice("test", "alt")
+            File(work, "settings.json").writeText(app.settingsRepository.exportRaw().toString())
+            app.settingsRepository.setUiChoice("test", "neu")
+        }
         File(root, "issued/1.pdf").writeText("neu"); File(root, "vordruck").mkdirs()
         BackupService.clearStaging(app)
         assertEquals("alt", File(root, "issued/1.pdf").readText())
         assertFalse(File(root, "vordruck").exists())
+        assertFalse(work.exists())
+        assertFalse(waiting.exists())
+        assertTrue("alt" in kotlinx.coroutines.runBlocking { app.settingsRepository.exportRaw().toString() })
+        // The database was exchanged already, only the clean-up was cut off: the restored files stay.
+        File(work, "old/issued").mkdirs(); File(work, "old/issued/1.pdf").writeText("alt"); File(work, "placing").createNewFile()
+        File(root, "issued/1.pdf").writeText("neu")
+        BackupService.clearStaging(app)
+        assertEquals("neu", File(root, "issued/1.pdf").readText())
         assertFalse(work.exists())
     }
 

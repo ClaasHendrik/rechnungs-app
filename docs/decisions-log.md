@@ -3289,3 +3289,20 @@ lawyer and assessments of our position go to the storage area (M's addition).
 - Hand-back: a record with the same id and creation time is the same record, never a second one. Kontor becomes writable again
   after every successful hand-back, also when an interrupted one is repeated. Receipt conflict: the later change wins. Hours: the app's
   version wins if Kontor was read-only, otherwise Kontor's. Billed hours never become open again.
+
+### 23.12.2026: Repository stays public; fewer sessions at once (Claas, M chat)
+- The repository stays public (working in a private one is not possible within the current plan's limits). Don't ask again.
+- At most four sessions work at once, M included, only one of them with high or extra effort.
+
+### 23.12.2026, 770: backup and restore, safety review (M, M3)
+- The copy of the database is taken while writing is held back, together with the write-ahead log, and the row counts are compared.
+  A read that is still running can no longer make a backup silently old.
+- Restore: refused when the database is not Kontor's or can't be updated by this version (tried on a throwaway copy first).
+- A restore that is cut off is undone completely at the next start (files and settings), or kept completely once the database
+  was exchanged. The database is replaced in one step.
+
+### 23.12.2026: Licence rule, one explicit exception for Google Play Billing (Claas, M chat)
+Google's Play Billing Library (Android SDK licence, not open source) and the Google parts it requires may be used. Claas: this is an
+individual, very explicit exception; the rule itself is not touched by it. Not built in yet. Before that: read Google's terms line
+by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test on a device without the INTERNET permission
+(`transport-backend-cct` adds it; the billing library itself does not, checked for 9.2.1).
