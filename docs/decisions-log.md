@@ -3489,3 +3489,8 @@ Claas set „the workable full Bruce suite“ as target state. For things that c
 risk of being wrong, record every such decision and run them by him later; when uncertain we ask. Finish line, stages and
 limits: `docs/planung/CHC-KON-Suite-Zielplan-261223-v1.md`. Decisions taken without asking:
 `docs/planung/CHC-KON-Entscheidungsliste-Suite-261223-v1.md` (S-1 to S-5 so far).
+
+### 23.12.2026 – Suite: in-between states agreed, quality before the release date (Claas, M chat)
+Claas agreed to the states 0–5 in the target plan and gave the go for state 1. „This should always be quality driven, even
+if you believe that this pushes the release date back.“ So 31.03.2027 stays a working assumption that quality may move;
+M reports early when that looks likely.

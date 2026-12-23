@@ -6,6 +6,9 @@
 **Time frame (Claas, 23.12.2026):** ready in about a month, maybe later. An orientation, not a deadline: sound comes before
 early, and no state is declared reached to hit a date.
 
+**Quality before date (Claas, 23.12.2026):** always quality driven, even if that pushes the release date back. If M sees that
+coming, M says so early and names the reason; nobody cuts checks to save the date.
+
 ## Finish line
 All six apps (Kontor, Belege, Scanner, Zeiten, Einkauf & Lager, Termine) are workable when:
 1. **Every daily job works from start to end** on a phone and a tablet, without a dead end, including the jobs that
@@ -36,7 +39,7 @@ any of them and still have something sound. States 2 to 4 each end with a build 
 A later state may start before the earlier one is finished, but it isn't declared reached before it. Claas's test findings
 always go first. Status per state is kept here; M reports only when a state is reached or a decision is needed.
 
-**Current state: 0.** Work on state 1 starts with Claas's go.
+**Current state: 0.** Claas's go for state 1: 23.12.2026.
 
 ## Who decides
 - **We decide and write it down:** everything that can be changed back with little effort (wording, layout, order,
