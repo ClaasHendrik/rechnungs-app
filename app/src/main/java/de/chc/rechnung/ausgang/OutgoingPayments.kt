@@ -100,6 +100,12 @@ object OutgoingPayments {
         }
     }
 
+    /** „Habe ich bezahlt“ ticked or unticked by the user: from now on it is their mark, taking a match back leaves it alone. */
+    suspend fun setPaidByHand(app: RechnungApp, r: ReceivedInvoice, paid: Boolean) = app.database.withTransaction {
+        app.database.outgoingDao().clearSetPaid(r.id)
+        ReceivedInvoices.setPaid(app, r, paid)
+    }
+
     /** [unlink] that can be taken back: returns the step that restores the links and the „Bezahlt“ marks. */
     suspend fun unlinkWithUndo(app: RechnungApp, links: List<BankLineLink>): suspend () -> Unit {
         val dao = app.database.outgoingDao()

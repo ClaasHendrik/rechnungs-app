@@ -97,7 +97,7 @@ object ReceivedInvoices {
     }
 
     suspend fun setPaid(app: RechnungApp, r: ReceivedInvoice, paid: Boolean) {
-        app.database.receivedInvoiceDao().upsert(r.copy(paid = paid))
+        app.database.receivedInvoiceDao().setPaid(r.id, paid)
     }
 
     private fun safe(s: String) = s.replace(Regex("[^A-Za-z0-9._-]"), "_").take(40)

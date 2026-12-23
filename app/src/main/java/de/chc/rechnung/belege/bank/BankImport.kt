@@ -48,7 +48,7 @@ object BankImport {
         }
         val doc = runCatching { f.newDocumentBuilder().parse(ByteArrayInputStream(bytes)) }.getOrElse { throw NotReadable("Die Datei ist kein lesbarer CAMT-Kontoauszug.") }
         return doc.getElementsByTagNameNS("*", "Ntry").let { nl -> (0 until nl.length).map { nl.item(it) as Element } }.mapNotNull { e ->
-            val amt = e.child("Amt")?.textContent?.trim()?.toDoubleOrNull() ?: return@mapNotNull null
+            val amt = e.child("Amt")?.textContent?.trim()?.money() ?: return@mapNotNull null
             val credit = e.child("CdtDbtInd")?.textContent?.trim() == "CRDT"
             val date = (e.child("BookgDt") ?: e.child("ValDt"))?.let { d -> (d.child("Dt") ?: d.child("DtTm"))?.textContent?.trim()?.take(10) }
                 ?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return@mapNotNull null
@@ -138,7 +138,7 @@ object BankImport {
     private fun csvAmount(s: String): Double? {
         val t = s.replace("€", "").replace("EUR", "").replace(" ", "").trim()
         val norm = if (t.contains(',')) t.replace(".", "").replace(',', '.') else t
-        return norm.toDoubleOrNull()
+        return norm.money()
     }
 
     fun rows(csv: Csv, m: CsvMapping): List<Parsed> = csv.rows.mapNotNull { r ->
@@ -174,19 +174,38 @@ object BankImport {
         return Opened.Imported(store(app, rows(csv, known), "CSV"))
     }
 
-    private fun key(p: Parsed, source: String): String {
-        if (p.bankRef.isNotBlank()) return "$source:${p.bankRef}"
-        val raw = "${p.date}|${"%.2f".format(java.util.Locale.ROOT, p.amount)}|${p.counterparty.lowercase()}|${p.reference.lowercase()}"
-        return source + ":" + MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
-    }
+    /** What makes a payment this payment: date, amount, name and text. */
+    private fun content(date: LocalDate, amount: Double, counterparty: String, reference: String) =
+        "$date|${"%.2f".format(java.util.Locale.ROOT, amount)}|${counterparty.lowercase()}|${reference.lowercase()}"
+    private val Parsed.content get() = content(date, amount, counterparty, reference)
+    private fun hash(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
 
+    /** A bank amount that can be stored and booked („NaN“ or „1e999“ in a file is not money). */
+    private fun String.money(): Double? = toDoubleOrNull()?.takeIf { it.isFinite() }
+
+    /**
+     * Stores each payment once, also from overlapping statements. The bank's reference alone is not enough: some banks
+     * give one reference to several payments (770, M3's review). The first payment with a reference keeps the short key,
+     * as every line stored before; a different one gets its content added. So old lines are still recognised.
+     */
     suspend fun store(app: RechnungApp, lines: List<Parsed>, source: String): Result = withContext(Dispatchers.IO) {
         val dao = app.database.bankLineDao()
+        val prefix = if (source == "CSV") "CSV" else "BANK"
+        var stored: Map<String, String>? = null // key → content, read only when a reference is already taken
+        val new = HashMap<String, String>()
         var added = 0
         for (p in lines) {
-            val id = dao.insert(BankLine(bookingDate = p.date, amount = p.amount, counterparty = p.counterparty, iban = p.iban,
-                reference = p.reference, dedupeKey = key(p, if (source == "CSV") "CSV" else "BANK"), source = source))
-            if (id > 0) added++
+            suspend fun insert(key: String): Boolean {
+                val ok = dao.insert(BankLine(bookingDate = p.date, amount = p.amount, counterparty = p.counterparty, iban = p.iban,
+                    reference = p.reference, dedupeKey = key, source = source)) > 0
+                if (ok) { new[key] = p.content; added++ }
+                return ok
+            }
+            if (p.bankRef.isBlank()) { insert("$prefix:${hash(p.content)}"); continue }
+            val key = "$prefix:${p.bankRef}"
+            if (insert(key)) continue
+            val there = new[key] ?: (stored ?: dao.getAll().associate { it.dedupeKey to content(it.bookingDate, it.amount, it.counterparty, it.reference) }.also { stored = it })[key]
+            if (there != p.content) insert("$key:${hash(p.content)}")
         }
         Result(added, lines.size - added, source)
     }

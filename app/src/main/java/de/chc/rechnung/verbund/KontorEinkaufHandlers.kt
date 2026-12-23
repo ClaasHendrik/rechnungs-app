@@ -92,7 +92,7 @@ object KontorEinkaufHandlers {
                     val a = C.assignment(arg) ?: throw Refused(INCOMPLETE)
                     val inv = db.receivedInvoiceDao().getById(a.invoiceId) ?: throw Refused(INVOICE_MISSING)
                     if (a.orderId != null) db.einkaufDao().order(a.orderId!!) ?: throw Refused(ORDER_MISSING)
-                    db.receivedInvoiceDao().upsert(inv.copy(purchaseOrderId = a.orderId))
+                    db.receivedInvoiceDao().setPurchaseOrder(inv.id, a.orderId)
                     if (a.orderId != null) runCatching { Einkauf.rememberPaidPrices(db, a.orderId!!, ReceivedInvoices.read(app, inv), inv.issueDate) }
                     ok(C.receivedInvoiceJson(received(app, db.receivedInvoiceDao().getById(a.invoiceId)!!)))
                 }

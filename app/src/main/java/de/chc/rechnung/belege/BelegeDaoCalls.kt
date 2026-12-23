@@ -41,7 +41,7 @@ object BelegeDaoCalls {
             C.BANK_OPEN_INCOMING -> ok(J.array(b.openIncoming(), J::bankLine))
             C.BANK_BY_ID -> ok(b.getById(r.getLong("id"))?.let(J::bankLine))
             C.BANK_INSERT -> ok(b.insert(J.bankLine(r.getJSONObject("row"))))
-            C.BANK_SET_STATUS -> { b.setStatus(r.getLong("id"), r.getString("status"), if (r.isNull("invoiceId")) null else r.getLong("invoiceId")); ok(true) }
+            C.BANK_SET_STATUS -> if (BankLineStatus.entries.none { it.name == r.getString("status") }) error("Die Anfrage ist unvollständig.") else { b.setStatus(r.getLong("id"), r.getString("status"), if (r.isNull("invoiceId")) null else r.getLong("invoiceId")); ok(true) }
             C.MAPPING_GET -> ok(m.get(r.getString("signature")))
             C.MAPPING_PUT -> { m.put(J.mapping(r.getJSONObject("row"))); ok(true) }
             else -> error("Kontor kennt diese Anfrage nicht. Bitte aktualisieren Sie Kontor.")

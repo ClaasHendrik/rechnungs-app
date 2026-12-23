@@ -8,7 +8,7 @@ import kotlin.math.abs
  * Which receipt or supplier invoice does an outgoing bank payment belong to (M2, 23.12.2026)? Plain functions, no
  * database: the caller hands in the payments and documents, the user confirms every match. When in doubt there is no
  * suggestion, because a wrong one costs the user money. Rules and reasons:
- * docs/planung/CHC-KON-Zahlungsausgaenge-261223-v1.md.
+ * CHC-KON-Zahlungsausgaenge-261223-v1.md in the storage area.
  */
 object OutgoingMatch {
 

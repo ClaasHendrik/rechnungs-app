@@ -68,6 +68,16 @@ interface ReceivedInvoiceDao {
     @Upsert
     suspend fun upsert(r: ReceivedInvoice): Long
 
+    // Changes to a stored invoice write their own column only, so a screen's older copy cannot undo another change.
+    @Query("UPDATE received_invoices SET paid = :paid WHERE id = :id")
+    suspend fun setPaid(id: Long, paid: Boolean)
+
+    @Query("UPDATE received_invoices SET purchaseOrderId = :orderId WHERE id = :id")
+    suspend fun setPurchaseOrder(id: Long, orderId: Long?)
+
+    @Query("UPDATE received_invoices SET supplierId = :supplierId WHERE id = :id")
+    suspend fun setSupplier(id: Long, supplierId: Long?)
+
     @Query("DELETE FROM received_invoices WHERE id = :id")
     suspend fun delete(id: Long)
 }
