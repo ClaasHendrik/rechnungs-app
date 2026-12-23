@@ -2,6 +2,7 @@ package de.chc.einkauf
 
 import android.content.Context
 import de.chc.verbund.KontorClient
+import de.chc.verbund.PendingRequests
 import de.chc.verbund.Verbund
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -48,19 +49,24 @@ class KontorEinkaufSource(private val context: Context) : EinkaufSource {
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
         runCatching { C.json(Verbund.call(context, pkg, method, arg)) }.getOrNull()
     }
+    /** A new record ([id] 0): the same save after a lost answer does not make a second one ([PendingRequests]). */
+    private suspend fun save(method: String, id: Long, arg: String): String? = if (id > 0L) call(method, arg) else withContext(Dispatchers.IO) {
+        val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
+        runCatching { C.json(PendingRequests.send(context, method + arg) { Verbund.call(context, pkg, method, arg, it) }) }.getOrNull()
+    }
     private suspend fun <T> read(method: String, arg: String? = null, decode: (String?) -> List<T>): List<T>? =
         call(method, arg)?.let(decode)
 
     override suspend fun suppliers() = read(C.SUPPLIERS, decode = C::suppliers)
     override suspend fun customersOnly() = read(C.CUSTOMERS_ONLY, decode = C::suppliers)
     override suspend fun articles(all: Boolean) = read(C.ARTICLES, if (all) "all" else null, C::articles)
-    override suspend fun saveSupplier(s: C.Supplier) = C.answer(call(C.SAVE_SUPPLIER, C.supplierJson(s)), C::supplier)
-    override suspend fun saveArticle(a: C.ArticleUse) = C.answer(call(C.SAVE_ARTICLE, C.articleUseJson(a)), C::article)
-    override suspend fun saveSource(s: C.Source) = C.answer(call(C.SAVE_SOURCE, C.sourceJson(s)), C::source)
+    override suspend fun saveSupplier(s: C.Supplier) = C.answer(save(C.SAVE_SUPPLIER, s.id, C.supplierJson(s)), C::supplier)
+    override suspend fun saveArticle(a: C.ArticleUse) = C.answer(save(C.SAVE_ARTICLE, a.id, C.articleUseJson(a)), C::article)
+    override suspend fun saveSource(s: C.Source) = C.answer(save(C.SAVE_SOURCE, s.id, C.sourceJson(s)), C::source)
     override suspend fun deleteSource(id: Long) = C.answer(call(C.DELETE_SOURCE, id.toString()), C::deleted)
     override suspend fun orders() = read(C.ORDERS, decode = C::orders)
     override suspend fun nextOrderNumber() = call(C.NEXT_ORDER_NUMBER)?.let(C::nextNumber)
-    override suspend fun saveOrder(o: C.Order) = C.answer(call(C.SAVE_ORDER, C.orderJson(o)), C::order)
+    override suspend fun saveOrder(o: C.Order) = C.answer(save(C.SAVE_ORDER, o.id, C.orderJson(o)), C::order)
     override suspend fun setOrderStatus(c: C.StatusChange) = C.answer(call(C.SET_ORDER_STATUS, C.statusChangeJson(c)), C::order)
     override suspend fun receive(r: C.Receipt) = C.answer(call(C.RECEIVE, C.receiptJson(r)), C::order)
     override suspend fun receivedInvoices() = read(C.RECEIVED_INVOICES, decode = C::receivedInvoices)
@@ -94,7 +100,8 @@ class KontorEinkaufSource(private val context: Context) : EinkaufSource {
         val pfd = runCatching { context.contentResolver.openFileDescriptor(uri, "r") }.getOrNull()
             ?: return@withContext C.Answer(null, "Die Datei ließ sich nicht öffnen.")
         val extras = android.os.Bundle().apply { putParcelable(C.EXTRA_FILE, pfd); putString(C.EXTRA_FILE_NAME, name) }
-        val json = pfd.use { runCatching { C.json(Verbund.call(context, pkg, C.ADD_RECEIVED_FILE, null, extras)) }.getOrNull() }
+        val what = "${C.ADD_RECEIVED_FILE}|$name|${pfd.statSize}"
+        val json = pfd.use { runCatching { C.json(PendingRequests.send(context, what, extras) { Verbund.call(context, pkg, C.ADD_RECEIVED_FILE, null, it) }) }.getOrNull() }
         C.answer(json, C::receivedInvoice)
     }
 }
