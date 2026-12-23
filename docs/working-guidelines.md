@@ -59,6 +59,10 @@ others (Claas 17.12.); M tells the other session when it overrules.
   them individually; a permission request is that confirmation.
 - Shared colours between areas/apps are fine; new app colours follow the icon-family rule (decisions log 19.12.).
 
+**Situations check (Claas, 23.12.2026):** for every new feature answer the rows of `docs/testing/situations-checklist.md`
+it touches (uninstall, updates, new phone, missing or silent sibling app, sent twice, storage full …); before a state of
+the target plan counts as reached and before launch, all rows for all apps.
+
 ## 4. Hard rules (never)
 - Keystore, `keystore.properties`, `*.p12` / `*.jks` never committed. **Claas signs; every APK goes to him unsigned**
   (`…-unsigniert.apk`). One key (chc-release) for all Kontor apps. Never the normal app id with another key.
