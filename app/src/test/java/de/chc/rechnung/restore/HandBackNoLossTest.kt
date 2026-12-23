@@ -25,7 +25,6 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
@@ -183,7 +182,6 @@ class BelegeMovedHandBackTest : MovedBase() {
 /** One class per case: Robolectric gives each class its own process, so no rows of another case are left over. */
 @RunWith(AndroidJUnit4::class)
 class BelegeInterruptedHandBackTest : MovedBase() {
-    @Ignore("Bug: stopped between saving the batch and freeing Kontor, the retry answers „done“ but Kontor stays read-only (KontorBelegeHandlers.movedBack; same in KontorZeitenHandlers)")
     @Test fun interruptedHandBackIsFinishedByTheRetry(): Unit = runBlocking {
         belegeMovedToExtraApp()
         BelegeMirror.refresh(app)
@@ -199,7 +197,6 @@ class BelegeInterruptedHandBackTest : MovedBase() {
 @RunWith(AndroidJUnit4::class)
 class BelegeLostTakeOverHandBackTest : MovedBase() {
     /** The take-over reached Kontor, but its answer was lost: the Belege app holds a copy and does not know it moved. */
-    @Ignore("Bug: the hand-back then imports every receipt a second time and Kontor stays read-only (KontorBelegeHandlers.handback, mode „rows“)")
     @Test fun lostTakeOverAnswerDoesNotDoubleTheReceipts(): Unit = runBlocking {
         fillBelege(otherFiles)
         BelegeTransfer.read(sql(), app.filesDir, belegePart(0).inputStream()) // Kontor's own data = what the app copied
@@ -232,5 +229,70 @@ class ZeitenMovedHandBackTest : HandBackBase() {
         assertEquals(rows(otherSql(), ZeitenTransfer.TABLES), rows(sql(), ZeitenTransfer.TABLES))
         assertEquals(first.toString(), zeiten(req).toString())
         assertEquals(rows(otherSql(), ZeitenTransfer.TABLES), rows(sql(), ZeitenTransfer.TABLES))
+    }
+}
+
+/** The confirmation never reached Kontor: the copy is handed back into a Kontor that still works with the originals. */
+@RunWith(AndroidJUnit4::class)
+class BelegeUnconfirmedCopyHandBackTest : MovedBase() {
+    @Test fun nothingDoubledAndTheLaterVersionWins(): Unit = runBlocking {
+        fillBelege(otherFiles)
+        BelegeTransfer.read(sql(), app.filesDir, belegePart(0).inputStream())
+        unguarded(otherSql()) {
+            otherSql().execSQL("UPDATE expenses SET note = 'TEST changed in the app', changedAt = changedAt + 1000 WHERE id = 1")
+        }
+        unguarded(sql()) { sql().execSQL("UPDATE expenses SET note = 'TEST changed in Kontor', changedAt = changedAt + 1000 WHERE id = 2") }
+        belege(rowsRequest("TEST-unconfirmed"))
+        assertEquals(listOf("TEST changed in the app", "TEST changed in Kontor"),
+            app.database.expenseDao().getAll().sortedBy { it.id }.map { it.note })
+        assertEquals(2, rows(sql(), BelegeBackupPart.TABLES)["expense_corrections"]!!.size)
+        assertEquals(2, rows(sql(), BelegeBackupPart.TABLES)["expense_lines"]!!.size)
+        assertEquals(2, rows(sql(), BelegeBackupPart.TABLES)["bank_statements"]!!.size)
+    }
+}
+
+/** A bank line both sides know: the booking made in the Belege app is not forgotten. */
+@RunWith(AndroidJUnit4::class)
+class BelegeBookedLineHandBackTest : HandBackBase() {
+    @Test fun openLineInKontorTakesTheBooking(): Unit = runBlocking {
+        fillBelege(otherFiles)
+        otherSql().execSQL("UPDATE bank_lines SET status = 'BOOKED'")
+        val line = other.bankLineDao().getAll().first { it.dedupeKey == "TEST-dedupeKey-1" }
+        app.database.bankLineDao().insert(line.copy(id = 0, status = "NEW", invoiceId = null))
+        belege(rowsRequest("TEST-booked"))
+        val kontor = app.database.bankLineDao().getAll().first { it.dedupeKey == line.dedupeKey }
+        assertEquals("BOOKED", kontor.status)
+        assertEquals(line.invoiceId, kontor.invoiceId)
+    }
+}
+
+/** The same for hours: lost take-over answer, and a stop between saving the batch and freeing Kontor. */
+@RunWith(AndroidJUnit4::class)
+class ZeitenLostTakeOverHandBackTest : HandBackBase() {
+    @Test fun noHourTwiceAndKontorIsWritable(): Unit = runBlocking {
+        seedEveryTable(sql())
+        seedEveryTable(otherSql()) // the copy the Zeiten app took over
+        unguarded(sql()) { sql().execSQL("UPDATE time_entries SET invoiceId = 1 WHERE id = 1") }
+        unguarded(otherSql()) { otherSql().execSQL("UPDATE time_entries SET invoiceId = NULL WHERE id = 1") }
+        ZeitenMoved.confirm(app, 1_766_000_000_000L)
+        val req = JSONObject().put("batchId", "TEST-z-lost").put("mode", "rows")
+            .put("projects", ZeitenJson.array(other.projectDao().getAll(), ZeitenJson::project))
+            .put("entries", ZeitenJson.array(other.timeEntryDao().getAll(), ZeitenJson::entry))
+        zeiten(req)
+        assertEquals(2, app.database.projectDao().getAll().size)
+        assertEquals(2, app.database.timeEntryDao().getAll().size)
+        assertEquals("billed stays billed", 1L, app.database.timeEntryDao().getById(1)!!.invoiceId)
+        assertEquals(0L, ZeitenMoved.movedAt(app))
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class ZeitenInterruptedHandBackTest : HandBackBase() {
+    @Test fun retryFreesKontor(): Unit = runBlocking {
+        val movedAt = 1_766_000_000_000L
+        ZeitenMoved.confirm(app, movedAt)
+        app.database.handbackDao().insert(HandbackBatch("TEST-z", "zeiten", "{}", 1L))
+        zeiten(JSONObject().put("batchId", "TEST-z").put("mode", "moved").put("tookOverAt", movedAt))
+        assertEquals(0L, ZeitenMoved.movedAt(app))
     }
 }
