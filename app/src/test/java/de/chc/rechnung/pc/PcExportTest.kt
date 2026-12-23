@@ -49,7 +49,7 @@ class PcExportTest {
         val index = JSONObject(String(e.getValue(PcExport.ENTRY_INDEX)))
         assertEquals(1, index.getInt("pcExportVersion"))
         assertEquals("Hauptgerät", index.getString("deviceLabel"))
-        assertEquals(43, index.getInt("dbVersion")) // Z: schema 43 (addresses, IBAN)
+        assertEquals(44, index.getInt("dbVersion")) // schema 44 (request keys, links)
         val docs = index.getJSONArray("documents").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
         val keys = docs.map { it.getString("type") + ":" + it.getLong("id") }.toSet()
         assertEquals(keys.toString(), setOf(
@@ -69,7 +69,7 @@ class PcExportTest {
         // Restore: the backup part reads like a normal backup; pc/ is ignored.
         val normal = BackupService.collect(app)
         val back = BackupArchive.read(zip)
-        assertArrayEquals(normal.database, back.database)
+        assertArrayEquals(normal.database.bytes(), back.database.bytes())
         assertEquals(normal.files.keys, back.files.keys)
         assertFalse(back.files.keys.any { it.startsWith("pc") || it.startsWith(PcExport.CACHE_DIR) })
         assertEquals(JSONObject(normal.settingsJson).toString(), JSONObject(back.settingsJson).toString())

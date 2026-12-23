@@ -71,26 +71,48 @@ object KontorZeitenHandlers {
         if (r.optString("mode") == "moved") return movedBack(app, batchId, r.optLong("tookOverAt"))
         val result = Handback.once(db, de.chc.verbund.VerbundChanges.ZEITEN, batchId) {
             suspend fun <T> known(id: Long?, find: suspend (Long) -> T?): Long? = id?.takeIf { find(it) != null }
+            // A take-over whose answer got lost leaves a copy in the Zeiten app: the same id and creation time is the
+            // same record, never a second one. While Kontor was read-only the app's version is the newer one.
+            val appIsNewer = ZeitenMoved.movedAt(app) > 0L
             val idMap = HashMap<Long, Long>()
             val projects = J.list(r.optJSONArray("projects"), J::project)
             for (p in projects) {
-                idMap[p.id] = db.projectDao().upsert(p.copy(id = 0,
+                val mine = db.projectDao().getById(p.id)?.takeIf { it.createdAt == p.createdAt }
+                if (mine != null && !appIsNewer) { idMap[p.id] = mine.id; continue }
+                val row = p.copy(id = mine?.id ?: 0,
                     customerId = known(p.customerId) { db.customerDao().getById(it) },
                     offerId = known(p.offerId) { db.offerDao().getById(it) },
-                    orderId = known(p.orderId) { db.orderDao().getById(it) }))
+                    orderId = known(p.orderId) { db.orderDao().getById(it) })
+                val id = db.projectDao().upsert(row)
+                idMap[p.id] = mine?.id ?: id
             }
             val entries = J.list(r.optJSONArray("entries"), J::entry)
             var minutes = 0L
             for (e in entries) {
                 val pid = idMap[e.projectId] ?: throw IllegalArgumentException("Die Übergabe ist unvollständig (Projekt ${e.projectId} fehlt).")
-                db.timeEntryDao().upsert(e.copy(id = 0, projectId = pid,
-                    productId = known(e.productId) { db.productDao().getById(it) },
-                    invoiceId = known(e.invoiceId) { db.invoiceDao().getById(it) }))
                 minutes += e.minutes
+                val mine = db.timeEntryDao().getById(e.id)?.takeIf { it.createdAt == e.createdAt }
+                val billedOn = known(e.invoiceId) { db.invoiceDao().getById(it) }
+                if (mine != null && !appIsNewer) {
+                    // Billed hours never become open again.
+                    if (mine.invoiceId == null && billedOn != null) db.timeEntryDao().upsert(mine.copy(invoiceId = billedOn))
+                    continue
+                }
+                db.timeEntryDao().upsert(e.copy(id = mine?.id ?: 0, projectId = pid,
+                    productId = known(e.productId) { db.productDao().getById(it) },
+                    invoiceId = mine?.invoiceId ?: billedOn))
             }
             org.json.JSONObject().put("projects", projects.size).put("entries", entries.size).put("minutes", minutes).toString()
         }
+        // Everything is in Kontor now, so its Zeiten must not stay read-only (lost take-over answer).
+        free(app)
         return org.json.JSONObject(result)
+    }
+
+    private fun free(app: RechnungApp) {
+        if (ZeitenMoved.movedAt(app) == 0L) return
+        ZeitenMoved.reset(app)
+        ModuleChanges.notify(app, de.chc.verbund.VerbundChanges.ZEITEN)
     }
 
     /**
@@ -100,14 +122,17 @@ object KontorZeitenHandlers {
      */
     private suspend fun movedBack(app: RechnungApp, batchId: String, tookOverAt: Long): org.json.JSONObject {
         val db = app.database
-        db.handbackDao().get(batchId)?.let { return org.json.JSONObject(it.resultJson) }
+        db.handbackDao().get(batchId)?.let {
+            // Stopped after saving the batch: the retry still frees Kontor.
+            if (ZeitenMoved.movedAt(app) == tookOverAt) free(app)
+            return org.json.JSONObject(it.resultJson)
+        }
         if (tookOverAt == 0L || ZeitenMoved.movedAt(app) != tookOverAt)
             throw IllegalArgumentException("Diese Zeiten gehören zu einer anderen Kontor-Installation. Bitte wenden Sie sich an den Support.")
         if (!ZeitenMirror.refresh(app)) throw IllegalArgumentException("Kontor konnte die Zeiten nicht lesen. Bitte versuchen Sie es noch einmal.")
         val summary = de.chc.rechnung.zeiten.ZeitenTransfer.summary(db.openHelper.writableDatabase).toJson().toString()
         db.handbackDao().insert(HandbackBatch(batchId, de.chc.verbund.VerbundChanges.ZEITEN, summary, System.currentTimeMillis()))
-        ZeitenMoved.reset(app)
-        ModuleChanges.notify(app, de.chc.verbund.VerbundChanges.ZEITEN)
+        free(app)
         return org.json.JSONObject(summary)
     }
 

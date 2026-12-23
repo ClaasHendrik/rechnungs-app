@@ -130,6 +130,8 @@ fun StartScreen(
             if (note != null) item { NoteText(note) }
             item { status() }
             if (scans.isNotEmpty()) item { Text("Ihre Scans", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
+            // 770: scans are not part of Kontor's backup.
+            if (scans.isNotEmpty()) item { Text("Scans liegen nur im Scanner auf diesem Gerät. Was Sie behalten möchten, teilen Sie als PDF oder übergeben es an Kontor.", style = MaterialTheme.typography.bodySmall) }
             items(scans, key = { it.first.name }) { (dir, pages) ->
                 Card(onClick = { onOpen(dir) }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(14.dp)) {
