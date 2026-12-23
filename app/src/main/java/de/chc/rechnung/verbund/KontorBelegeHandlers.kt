@@ -78,19 +78,49 @@ object KontorBelegeHandlers {
             val idMap = HashMap<Long, Long>()
             var gross = BigDecimal.ZERO
             val expenses = J.list(r.optJSONArray("expenses"), J::expense)
+            val corrections = J.list(r.optJSONArray("corrections"), J::correction)
+            val lines = J.list(r.optJSONArray("lines"), J::line)
+            // A take-over whose answer got lost leaves a copy in the Belege app: the same id and creation time is the
+            // same receipt, never a second one. The version changed last wins.
+            val kept = HashSet<Long>()
             for (x in expenses) {
-                idMap[x.id] = db.expenseDao().upsert(x.copy(id = 0, rev = 0, changedAt = 0, changedBy = ""))
                 gross = gross.add(BigDecimal.valueOf(x.gross))
+                val mine = db.expenseDao().getById(x.id)?.takeIf { it.createdAt == x.createdAt }
+                if (mine == null) {
+                    idMap[x.id] = db.expenseDao().upsert(x.copy(id = 0, rev = 0, changedAt = 0, changedBy = ""))
+                    continue
+                }
+                idMap[x.id] = mine.id
+                if (x.changedAt > mine.changedAt) {
+                    db.expenseDao().upsert(x.copy(id = mine.id, rev = mine.rev, changedAt = mine.changedAt,
+                        changedBy = mine.changedBy, exportedAt = mine.exportedAt ?: x.exportedAt))
+                    db.expenseLineDao().deleteFor(mine.id)
+                } else kept += mine.id
             }
             fun mapped(old: Long) = idMap[old] ?: throw IllegalArgumentException("Die Übergabe ist unvollständig (Beleg $old fehlt).")
-            val corrections = J.list(r.optJSONArray("corrections"), J::correction)
-            corrections.forEach { db.expenseDao().insertCorrection(it.copy(id = 0, expenseId = mapped(it.expenseId))) }
-            val lines = J.list(r.optJSONArray("lines"), J::line)
-            if (lines.isNotEmpty()) db.expenseLineDao().insertAll(lines.map { it.copy(id = 0, expenseId = mapped(it.expenseId)) })
+            val known = idMap.values.flatMap { db.expenseDao().corrections(it) }
+                .map { listOf(it.expenseId, it.field, it.oldValue, it.newValue, it.at) }.toHashSet()
+            corrections.forEach {
+                val c = it.copy(id = 0, expenseId = mapped(it.expenseId))
+                if (listOf(c.expenseId, c.field, c.oldValue, c.newValue, c.at) !in known) db.expenseDao().insertCorrection(c)
+            }
+            val newLines = lines.map { it.copy(id = 0, expenseId = mapped(it.expenseId)) }.filter { it.expenseId !in kept }
+            if (newLines.isNotEmpty()) db.expenseLineDao().insertAll(newLines)
             val statements = J.list(r.optJSONArray("statements"), J::statement)
-            statements.forEach { db.bankStatementDao().upsert(it.copy(id = 0)) }
+            statements.forEach {
+                if (db.bankStatementDao().getById(it.id)?.addedAt != it.addedAt) db.bankStatementDao().upsert(it.copy(id = 0))
+            }
             var bankIn = 0; var bankSkipped = 0
-            J.list(r.optJSONArray("bankLines"), J::bankLine).forEach { if (db.bankLineDao().insert(it.copy(id = 0)) == -1L) bankSkipped++ else bankIn++ }
+            val there = db.bankLineDao().getAll().associateBy { it.dedupeKey }
+            J.list(r.optJSONArray("bankLines"), J::bankLine).forEach {
+                if (db.bankLineDao().insert(it.copy(id = 0)) != -1L) bankIn++ else {
+                    bankSkipped++
+                    // Kontor has the line already: a booking made in the Belege app is kept, if Kontor's is still open.
+                    val mine = there[it.dedupeKey]
+                    if (mine != null && mine.status == "NEW" && it.status == "BOOKED")
+                        db.bankLineDao().setStatus(mine.id, it.status, it.invoiceId)
+                }
+            }
             val mappings = J.list(r.optJSONArray("mappings"), J::mapping)
             mappings.forEach { db.bankCsvMappingDao().put(it) }
             JSONObject().apply {
@@ -99,7 +129,15 @@ object KontorBelegeHandlers {
                 put("bankLines", bankIn); put("bankLinesSkipped", bankSkipped); put("mappings", mappings.size)
             }.toString()
         }
+        // Everything is in Kontor now, so its Belege must not stay read-only (lost take-over answer).
+        free(app)
         return JSONObject(result)
+    }
+
+    private fun free(app: RechnungApp) {
+        if (BelegeMoved.movedAt(app) == 0L) return
+        BelegeMoved.reset(app)
+        ModuleChanges.notify(app, de.chc.verbund.VerbundChanges.BELEGE)
     }
 
     /**
@@ -109,14 +147,17 @@ object KontorBelegeHandlers {
      */
     private suspend fun movedBack(app: RechnungApp, batchId: String, tookOverAt: Long): JSONObject {
         val db = app.database
-        db.handbackDao().get(batchId)?.let { return JSONObject(it.resultJson) }
+        db.handbackDao().get(batchId)?.let {
+            // Stopped after saving the batch: the retry still frees Kontor.
+            if (BelegeMoved.movedAt(app) == tookOverAt) free(app)
+            return JSONObject(it.resultJson)
+        }
         if (tookOverAt == 0L || BelegeMoved.movedAt(app) != tookOverAt)
             throw IllegalArgumentException("Diese Belege gehören zu einer anderen Kontor-Installation. Bitte wenden Sie sich an den Support.")
         if (!BelegeMirror.refresh(app)) throw IllegalArgumentException("Kontor konnte die Belege nicht lesen. Bitte versuchen Sie es noch einmal.")
         val summary = de.chc.rechnung.belege.BelegeTransfer.summary(db.openHelper.writableDatabase, app.filesDir).toJson().toString()
         db.handbackDao().insert(HandbackBatch(batchId, de.chc.verbund.VerbundChanges.BELEGE, summary, System.currentTimeMillis()))
-        BelegeMoved.reset(app)
-        ModuleChanges.notify(app, de.chc.verbund.VerbundChanges.BELEGE)
+        free(app)
         return JSONObject(summary)
     }
 }
