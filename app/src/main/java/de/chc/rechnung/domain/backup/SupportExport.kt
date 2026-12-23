@@ -35,19 +35,19 @@ object SupportExport {
     )
 
     suspend fun create(app: RechnungApp): File = withContext(Dispatchers.IO) {
-        val contents = BackupService.collect(app)
-        val tmp = File(app.cacheDir, "support_anon.db").apply { delete(); writeBytes(contents.database) }
+        BackupService.collect(app).use { contents ->
+        val tmp = File(app.cacheDir, "support_anon.db").apply { delete(); contents.database.open().use { i -> outputStream().use { i.copyTo(it) } } }
         SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE).use { db -> anonymize(db) }
-        val anonDb = tmp.readBytes(); tmp.delete()
-
+        
         val settings = JSONObject(contents.settingsJson)
         for ((key, value) in SETTINGS_PLACEHOLDERS) {
             if (settings.has(key)) settings.put(key, JSONObject().put("t", "s").put("v", value))
         }
         val manifest = contents.manifest.copy(appVersion = contents.manifest.appVersion + " (anonymisiert)")
-        val anon = BackupContents(manifest, anonDb, settings.toString(), emptyMap(), null)
+        val anon = BackupContents(manifest, FileBlob(tmp), settings.toString(), emptyMap(), null)
         val name = "RechnungsApp_Support_anonymisiert_" + LocalDateTime.now().format(nameFmt) + ".zip"
-        de.chc.rechnung.ui.ShareHelper.cacheFile(app, name).apply { writeBytes(BackupArchive.write(anon)) }
+        de.chc.rechnung.ui.ShareHelper.cacheFile(app, name).also { try { BackupService.writeChecked(anon, it, null) } finally { tmp.delete() } }
+        }
     }
 
     /** All replacements, in SQL so nothing has to be loaded into memory. Public for the test. */

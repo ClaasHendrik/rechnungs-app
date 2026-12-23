@@ -44,7 +44,7 @@ class SafeRestoreTest {
         assertTrue(e1.toString(), e1 is BackupArchive.InvalidBackupException)
         assertEquals(before, customerNames())
 
-        val newer = withDb(backup, edit(backup.database) { it.version = 999 })
+        val newer = withDb(backup, edit(backup.database.bytes()) { it.version = 999 })
         val e2 = runCatching { BackupService.restore(app, newer) }.exceptionOrNull()
         assertTrue(e2.toString(), e2 is BackupArchive.InvalidBackupException && e2.message!!.contains("neueren"))
         assertEquals(before, customerNames())
@@ -70,7 +70,7 @@ class PlantedTriggerRestoreTest {
     @Test fun plantedTriggerAndViewAreGone(): Unit = runBlocking {
         GuideSeed.base(app)
         val backup = BackupService.collect(app)
-        val edited = withDb(backup, edit(backup.database) {
+        val edited = withDb(backup, edit(backup.database.bytes()) {
             it.execSQL("CREATE TRIGGER evil AFTER INSERT ON customers BEGIN UPDATE customers SET notes = 'x'; END")
             it.execSQL("CREATE VIEW spy AS SELECT name FROM customers")
         })
