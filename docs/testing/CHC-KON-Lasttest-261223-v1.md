@@ -2,14 +2,14 @@
 
 ## Executive summary
 
-1. **Backup is the urgent problem.** It holds the whole backup in memory several times over and crashes once receipt
-   photos and invoice PDFs reach **about 50 MB** on a phone with 200 MB free app memory, **about 100–140 MB** with 450 MB.
-   In a normal business that is months, not ten years.
+1. **Backup was the urgent problem and is fixed (M, same day).** Before, it crashed once receipt photos and invoice PDFs
+   reached about 50 MB (200 MB free app memory) or 100–140 MB (450 MB). After the fix, backup and restore worked at every
+   size tested, up to 800 MB, with and without a password.
 2. **Several answers from Kontor to the extra apps are larger than Android allows** (1 MB). The first to break are bank
    lines and recorded hours, after about one to two years. The extra app then shows an empty list and „Kontor did not
    answer“, and retrying does not help.
 3. **Kontor's own lists, search and exports are fine** with ten years of data (database work only, see section 4).
-4. Both problems have a contained fix (section 5). M has taken the backup; the provider part is a paging proposal.
+4. Open: the provider answers. Section 5 has a paging proposal, accepted by M as the basis.
 
 No data was lost or changed in any failure observed here.
 
@@ -43,7 +43,12 @@ limits.
 
 ## 2. Backup and restore
 
-*Measured on the state of 23.12.2026, before M's fix.*
+**After M's streaming backup:** backup, restore over existing data and restore onto a new phone all worked at every size
+tested: up to 800 MB at 200 MB free memory (almost no records, ten years, ten years with password), and also at 450 MB
+free. A restore counted as working only if customer and invoice counts and the number and total size of the receipt
+files matched. Server JVM, not a phone.
+
+*The rest of this section was measured before that fix.*
 
 `BackupService.collect()` reads the database and **every file** (receipt photos, archived invoice PDFs and XML) into byte
 arrays; writing the ZIP, encrypting and verifying each copy them again. An `OutOfMemoryError` is not caught
@@ -134,7 +139,7 @@ invoices and the tax export. Screen drawing was not measured.
 
 ## 5. Proposed fixes
 
-### Backup (`domain/backup/`, M has taken it) – first priority
+### Backup (`domain/backup/`) – done by M the same day
 
 1. Write the ZIP straight into a file and copy every file through a small buffer; no map of all files in memory. Write the
    readable JSON with a streaming writer.
