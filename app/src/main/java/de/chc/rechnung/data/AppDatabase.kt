@@ -41,6 +41,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun customerDao(): CustomerDao
     abstract fun requestKeyDao(): RequestKeyDao
+    abstract fun outgoingDao(): de.chc.rechnung.ausgang.OutgoingDao
     abstract fun productDao(): ProductDao
     abstract fun invoiceTemplateDao(): InvoiceTemplateDao
     abstract fun invoiceDao(): InvoiceDao

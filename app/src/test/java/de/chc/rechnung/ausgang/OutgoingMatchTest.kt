@@ -188,4 +188,15 @@ class OutgoingMatchTest {
     @Test fun centsDontSufferFromDoubles() {
         assertEquals(30L, OutgoingMatch.cents(0.1 + 0.2)); assertEquals(1999L, OutgoingMatch.cents(19.99)); assertEquals(115L, OutgoingMatch.cents(1.15))
     }
+
+    /** Ten years of unmatched data: the first look after an update must not take minutes. */
+    @Test fun manyRecords() {
+        val payments = (1..5000L).map { pay(1000 + it % 700, "TEST Laden ${it % 90}", "Kartenzahlung Nr ${900000 + it}", id = it, date = day.minusDays(it % 3650)) }
+        val docs = (1..5000L).map { receipt(it, 1000 + it % 700, "TEST Laden ${it % 90}", "RE-${800000 + it}", daysBefore = it % 3650) }
+        val start = System.nanoTime()
+        assertEquals(5000, OutgoingMatch.suggestAll(payments, docs).size)
+        val ms = (System.nanoTime() - start) / 1_000_000
+        println("manyRecords: $ms ms")
+        assertTrue("$ms ms", ms < 20_000)
+    }
 }

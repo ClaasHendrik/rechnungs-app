@@ -55,7 +55,7 @@ object OutgoingMatch {
      * that fit it equally.
      */
     fun suggestAll(payments: List<Payment>, docs: List<Doc>): Map<Long, Result> {
-        val open = docs.filter { it.suggestable && it.openCents > 0 }
+        val open = Open(docs.filter { it.suggestable && it.openCents > 0 })
         val first = payments.associate { it.id to suggest(it, open) }
         val byId = payments.associateBy { it.id }
         // The document's number names it, so several payments (instalments) may point to it. Without a number only one can be right.
@@ -78,14 +78,22 @@ object OutgoingMatch {
         return out
     }
 
-    /** [open]: documents with money still to pay. Use [suggestAll] for a list of payments. */
-    internal fun suggest(p: Payment, open: List<Doc>): Result {
+    /** Documents with money still to pay, prepared once: ten years of payments and receipts are compared in one go. */
+    private class Open(docs: List<Doc>) {
+        val numbered: List<Triple<Doc, String, Regex>> = docs.mapNotNull { d -> numberPattern(d.number)?.let { Triple(d, compact(d.number), it) } }
+        val byAmount: Map<Long, List<Doc>> = docs.groupBy { it.openCents }
+    }
+
+    private fun suggest(p: Payment, open: Open): Result {
         if (p.cents <= 0) return Result.None
 
         // A and B: the document's number is in the reference.
-        val named = open.filter { d ->
-            namesNumber(p.reference, d.number) && (d.openCents == p.cents || compact(d.number).length >= SAFE_NUMBER_LENGTH || partyFits(p, d))
-        }
+        val reference = p.reference.lowercase()
+        val squeezed = compact(p.reference)
+        val named = open.numbered.filter { (d, number, pattern) ->
+            squeezed.contains(number) && pattern.containsMatchIn(reference) &&
+                (d.openCents == p.cents || number.length >= SAFE_NUMBER_LENGTH || partyFits(p, d))
+        }.map { it.first }
         if (named.isNotEmpty()) {
             val exact = named.filter { it.openCents == p.cents }
             val best = exact.ifEmpty { named }
@@ -96,7 +104,7 @@ object OutgoingMatch {
             return Result.Several(best)
         }
 
-        val sameAmount = open.filter { it.openCents == p.cents && inWindow(p, it) }
+        val sameAmount = open.byAmount[p.cents].orEmpty().filter { inWindow(p, it) }
 
         // C: same amount and the payee is the supplier.
         val fitting = sameAmount.filter { partyFits(p, it) }
@@ -138,13 +146,16 @@ object OutgoingMatch {
      * True when [reference] names the document [number]. Banks break and respace references, so separators inside the
      * number don't matter („RE-2026 0815“ = „RE 2026-0815“). It must not be a piece of a longer number or word.
      */
-    fun namesNumber(reference: String, number: String): Boolean {
+    fun namesNumber(reference: String, number: String): Boolean = numberPattern(number)?.containsMatchIn(reference.lowercase()) ?: false
+
+    /** Null for a number too short or without a digit: it proves nothing. */
+    private fun numberPattern(number: String): Regex? {
         val n = compact(number)
-        if (n.length < 4 || n.none { it.isDigit() }) return false
+        if (n.length < 4 || n.none { it.isDigit() }) return null
         val body = n.map { Regex.escape(it.toString()) }.joinToString("[^\\p{L}\\p{N}]*")
         val before = if (n.first().isDigit()) "(?<!\\p{N})" else "(?<!\\p{L})"
         val after = if (n.last().isDigit()) "(?!\\p{N})" else "(?!\\p{L})"
-        return Regex(before + body + after).containsMatchIn(reference.lowercase())
+        return Regex(before + body + after)
     }
 
     // ------------------------------------------------------------------ supplier name
@@ -157,6 +168,8 @@ object OutgoingMatch {
         "rechnung", "zahlung", "lastschrift", "überweisung", "kartenzahlung",
     )
 
+    private val generalWords by lazy { GENERAL_WORDS.flatMap(::words).toSet() }
+
     private fun words(s: String): List<String> =
         s.lowercase().replace("ae", "ä").replace("oe", "ö").replace("ue", "ü").split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
 
@@ -164,8 +177,7 @@ object OutgoingMatch {
     fun partyFits(p: Payment, d: Doc): Boolean {
         val iban = compact(p.iban)
         if (iban.isNotEmpty() && d.knownIbans.any { compact(it) == iban }) return true
-        val general = GENERAL_WORDS.flatMap(::words).toSet()
-        val name = words(d.party).filter { w -> w.length >= 3 && w !in general && w.any { it.isLetter() } }
+        val name = words(d.party).filter { w -> w.length >= 3 && w !in generalWords && w.any { it.isLetter() } }
         if (name.isEmpty()) return false
         // Card payments name the shop in the reference. Banks also glue words together („ARALAG“), so a longer word may start one.
         val seen = words(p.payee) + words(p.reference)
