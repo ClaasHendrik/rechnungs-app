@@ -57,7 +57,7 @@ object BelegeJson {
         put("status", b.status); put("invoiceId", b.invoiceId ?: JSONObject.NULL); put("importedAt", b.importedAt)
     }
     fun bankLine(o: JSONObject) = BankLine(
-        o.optLong("id"), LocalDate.parse(o.getString("bookingDate")), o.getDouble("amount").also { require(it.isFinite()) { "Der Betrag ist keine gültige Zahl." } }, o.optString("counterparty"), o.optString("iban"),
+        o.optLong("id"), LocalDate.parse(o.getString("bookingDate")), o.getDouble("amount").also { require(BelegeHost.isPlausibleAmount(it)) { "Der Betrag kann nicht stimmen." } }, o.optString("counterparty"), o.optString("iban"),
         o.optString("reference"), o.getString("dedupeKey"), o.getString("source"), o.optString("status", BankLineStatus.NEW.name),
         o.optLongOrNull("invoiceId"), o.optLong("importedAt", System.currentTimeMillis())
     )

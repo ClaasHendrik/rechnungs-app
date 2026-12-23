@@ -4,6 +4,7 @@ import android.content.Context
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BankLine
 import de.chc.rechnung.belege.BankLineStatus
+import de.chc.rechnung.belege.BelegeHost
 import de.chc.rechnung.domain.OpenInvoiceList
 import de.chc.rechnung.domain.PaymentBooking
 import kotlinx.coroutines.Dispatchers
@@ -24,9 +25,18 @@ import javax.xml.parsers.DocumentBuilderFactory
 object BankImport {
 
     /** One line as read from the file, before it is stored. */
-    data class Parsed(val date: LocalDate, val amount: Double, val counterparty: String, val iban: String, val reference: String, val bankRef: String = "")
+    data class Parsed(val date: LocalDate, val amount: Double, val counterparty: String, val iban: String, val reference: String,
+        /** The bank's reference, "" when there is none that can be used ([usableRef]). */
+        val bankRef: String = "",
+        /** Part of a collective booking: which one in the file, and the whole booking as it was stored before 770. */
+        val booking: Int = -1, val whole: Parsed? = null,
+        /** 0, 1, 2 …: counts equal payments inside one collective booking. */
+        val copy: Int = 0)
 
-    data class Result(val added: Int, val skipped: Int, val format: String)
+    data class Result(val added: Int, val skipped: Int, val format: String) {
+        /** The [skipped] ones: already stored, shown as „Schon vorhanden“ so the user can add one anyway ([addAnyway]). */
+        var known: List<Parsed> = emptyList(); internal set
+    }
 
     class NotReadable(message: String) : Exception(message)
 
@@ -47,24 +57,56 @@ object BankImport {
             isExpandEntityReferences = false
         }
         val doc = runCatching { f.newDocumentBuilder().parse(ByteArrayInputStream(bytes)) }.getOrElse { throw NotReadable("Die Datei ist kein lesbarer CAMT-Kontoauszug.") }
-        return doc.getElementsByTagNameNS("*", "Ntry").let { nl -> (0 until nl.length).map { nl.item(it) as Element } }.mapNotNull { e ->
-            val amt = e.child("Amt")?.textContent?.trim()?.money() ?: return@mapNotNull null
-            val credit = e.child("CdtDbtInd")?.textContent?.trim() == "CRDT"
-            val date = (e.child("BookgDt") ?: e.child("ValDt"))?.let { d -> (d.child("Dt") ?: d.child("DtTm"))?.textContent?.trim()?.take(10) }
-                ?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return@mapNotNull null
-            val tx = e.descendant("TxDtls")
+        val entries = doc.getElementsByTagNameNS("*", "Ntry").let { nl -> (0 until nl.length).map { nl.item(it) as Element } }
+        return entries.flatMapIndexed { i, e -> parseEntry(e, i) }
+    }
+
+    /** One booking (Ntry): one line, or one per payment when it is a collective booking whose parts add up to it. */
+    private fun parseEntry(e: Element, index: Int): List<Parsed> {
+        val amt = BelegeHost.fileAmount(e.child("Amt")?.textContent) ?: return emptyList()
+        val credit = e.child("CdtDbtInd")?.textContent?.trim() == "CRDT"
+        val date = (e.child("BookgDt") ?: e.child("ValDt"))?.let { d -> (d.child("Dt") ?: d.child("DtTm"))?.textContent?.trim()?.take(10) }
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return emptyList()
+        val entryRef = usableRef(e.child("AcctSvcrRef")?.textContent)
+        val entryInfo = e.child("AddtlNtryInf")?.textContent?.trim().orEmpty()
+
+        fun line(tx: Element?, amount: Double, incoming: Boolean, ref: String): Parsed {
             val parties = tx?.child("RltdPties")
             // Incoming money: the payer is the debtor; outgoing: the creditor.
-            val party = parties?.child(if (credit) "Dbtr" else "Cdtr")
+            val party = parties?.child(if (incoming) "Dbtr" else "Cdtr")
             val name = (party?.child("Nm") ?: party?.child("Pty")?.child("Nm"))?.textContent?.trim().orEmpty()
-            val iban = parties?.child(if (credit) "DbtrAcct" else "CdtrAcct")?.descendant("IBAN")?.textContent?.trim().orEmpty()
+            val iban = parties?.child(if (incoming) "DbtrAcct" else "CdtrAcct")?.descendant("IBAN")?.textContent?.trim().orEmpty()
             val rmt = (tx ?: e).descendant("RmtInf")
-            val reference = rmt?.let { r -> r.childrenNamed("Ustrd").joinToString(" ") { it.textContent.trim() } }.orEmpty()
-                .ifBlank { e.child("AddtlNtryInf")?.textContent?.trim().orEmpty() }
-            val ref = e.child("AcctSvcrRef")?.textContent?.trim().orEmpty()
-            Parsed(date, if (credit) amt else -amt, name, iban, reference.replace(Regex("\\s+"), " "), ref)
+            val reference = rmt?.let { r -> r.childrenNamed("Ustrd").joinToString(" ") { it.textContent.trim() } }.orEmpty().ifBlank { entryInfo }
+            return Parsed(date, if (incoming) amount else -amount, name, iban, reference.replace(Regex("\\s+"), " "), ref)
         }
+
+        val txs = e.getElementsByTagNameNS("*", "TxDtls").let { nl -> (0 until nl.length).map { nl.item(it) as Element } }
+        val whole = line(txs.firstOrNull(), amt, credit, entryRef)
+        if (txs.size < 2) return listOf(whole)
+        val currency = e.child("Amt")?.getAttribute("Ccy")
+        val seen = HashMap<Pair<String, String>, Int>()
+        val parts = txs.map { tx ->
+            val a = tx.child("Amt") ?: tx.child("AmtDtls")?.child("TxAmt")?.child("Amt")
+            // No own amount or another currency: the parts can't be told apart safely, the booking stays one line.
+            val value = BelegeHost.fileAmount(a?.textContent)?.takeIf { a?.getAttribute("Ccy") == currency } ?: return listOf(whole)
+            val incoming = tx.child("CdtDbtInd")?.textContent?.trim()?.let { it == "CRDT" } ?: credit
+            val p = line(tx, value, incoming, usableRef(tx.child("Refs")?.child("AcctSvcrRef")?.textContent).ifEmpty { entryRef })
+            val copy = seen.merge(p.bankRef to p.content, 1, Int::plus)!! - 1
+            p.copy(booking = index, whole = whole, copy = copy)
+        }
+        return if (parts.sumOf { cents(it.amount) } == cents(whole.amount)) parts else listOf(whole)
     }
+
+    private fun cents(amount: Double) = Math.round(amount * 100)
+
+    /** "" for a missing reference and for what banks write instead of one (NONREF, NOTPROVIDED, N/A, zeros). */
+    private fun usableRef(raw: String?): String {
+        val ref = raw?.trim().orEmpty()
+        val bare = ref.uppercase().filter { it.isLetterOrDigit() }
+        return if (bare in NO_REFERENCE || bare.all { it == '0' }) "" else ref
+    }
+    private val NO_REFERENCE = setOf("NONREF", "NOREF", "NOTPROVIDED", "NA")
 
     private fun Element.child(name: String): Element? {
         val nl = childNodes
@@ -138,7 +180,7 @@ object BankImport {
     private fun csvAmount(s: String): Double? {
         val t = s.replace("€", "").replace("EUR", "").replace(" ", "").trim()
         val norm = if (t.contains(',')) t.replace(".", "").replace(',', '.') else t
-        return norm.money()
+        return norm.toDoubleOrNull()?.takeIf(BelegeHost::isPlausibleAmount)
     }
 
     fun rows(csv: Csv, m: CsvMapping): List<Parsed> = csv.rows.mapNotNull { r ->
@@ -180,35 +222,66 @@ object BankImport {
     private val Parsed.content get() = content(date, amount, counterparty, reference)
     private fun hash(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
 
-    /** A bank amount that can be stored and booked („NaN“ or „1e999“ in a file is not money). */
-    private fun String.money(): Double? = toDoubleOrNull()?.takeIf { it.isFinite() }
-
     /**
-     * Stores each payment once, also from overlapping statements. The bank's reference alone is not enough: some banks
-     * give one reference to several payments (770, M3's review). The first payment with a reference keeps the short key,
-     * as every line stored before; a different one gets its content added. So old lines are still recognised.
+     * Stores the payments of one file that are not there yet. The file is compared with what was stored before it, and
+     * equal payments (same date, amount, name and text) are counted: two in the file and one stored = one is new. The
+     * bank's reference decides when there is one, but it may be shared by different payments. Whatever is taken for
+     * „already there“ is returned in [Result.known], nothing is dropped silently.
      */
     suspend fun store(app: RechnungApp, lines: List<Parsed>, source: String): Result = withContext(Dispatchers.IO) {
         val dao = app.database.bankLineDao()
-        val prefix = if (source == "CSV") "CSV" else "BANK"
-        var stored: Map<String, String>? = null // key → content, read only when a reference is already taken
-        val new = HashMap<String, String>()
-        var added = 0
-        for (p in lines) {
-            suspend fun insert(key: String): Boolean {
-                val ok = dao.insert(BankLine(bookingDate = p.date, amount = p.amount, counterparty = p.counterparty, iban = p.iban,
-                    reference = p.reference, dedupeKey = key, source = source)) > 0
-                if (ok) { new[key] = p.content; added++ }
-                return ok
-            }
-            if (p.bankRef.isBlank()) { insert("$prefix:${hash(p.content)}"); continue }
-            val key = "$prefix:${p.bankRef}"
-            if (insert(key)) continue
-            val there = new[key] ?: (stored ?: dao.getAll().associate { it.dedupeKey to content(it.bookingDate, it.amount, it.counterparty, it.reference) }.also { stored = it })[key]
-            if (there != p.content) insert("$key:${hash(p.content)}")
+        val rows = dao.getAll()
+        val keys = rows.mapTo(HashSet()) { it.dedupeKey }
+        // Stored payments by content; each one can account for one payment of the file only.
+        val left = HashMap<String, MutableList<String>>()
+        rows.forEach { left.getOrPut(content(it.bookingDate, it.amount, it.counterparty, it.reference)) { mutableListOf() } += it.dedupeKey }
+        fun take(p: Parsed, fits: (String) -> Boolean): Boolean {
+            val list = left[p.content] ?: return false
+            val i = list.indexOfFirst(fits)
+            if (i >= 0) list.removeAt(i)
+            return i >= 0
         }
-        Result(added, lines.size - added, source)
+        fun sameRef(p: Parsed) = p.bankRef.isNotEmpty() && take(p) { it == "BANK:${p.bankRef}" || it.startsWith("BANK:${p.bankRef}:") }
+        fun withoutRef(p: Parsed) = take(p, ::hasNoRef) || (p.bankRef.isEmpty() && take(p) { true })
+
+        val known = mutableListOf<Parsed>()
+        // A collective booking stored as one line before 770 is not stored again in parts.
+        val oldBookings = lines.filter { it.whole != null }.distinctBy { it.booking }
+            .filter { sameRef(it.whole!!) || withoutRef(it.whole) }.onEach { known += it.whole!! }.mapTo(HashSet()) { it.booking }
+        // The same booking twice in one file (same reference, same content) is one payment.
+        val seen = HashSet<Triple<String, String, Int>>()
+        val open = lines.filter { it.whole == null || it.booking !in oldBookings }
+            .filter { p -> (p.bankRef.isEmpty() || seen.add(Triple(p.bankRef, p.content, p.copy))).also { if (!it) known += p } }
+        val byRef = open.map(::sameRef)
+        var added = 0
+        open.forEachIndexed { i, p ->
+            if (byRef[i] || withoutRef(p) || !insert(dao, p, source, keys)) known += p else added++
+        }
+        Result(added, known.size, source).also { it.known = known }
     }
+
+    /** „Trotzdem hinzufügen“: the user knows that [p] is one more payment and not the stored one. */
+    suspend fun addAnyway(app: RechnungApp, p: Parsed, source: String): Boolean = withContext(Dispatchers.IO) {
+        val dao = app.database.bankLineDao()
+        insert(dao, p, source, dao.getAll().mapTo(HashSet()) { it.dedupeKey })
+    }
+
+    /** False when another import stored the same key in the meantime. */
+    private suspend fun insert(dao: de.chc.rechnung.belege.BankLineDao, p: Parsed, source: String, keys: MutableSet<String>): Boolean {
+        val h = hash(p.content)
+        // The first payment with a reference keeps the short key all versions write; the others get content and count.
+        val base = if (source == "CSV") "CSV:$h" else if (p.bankRef.isEmpty()) "BANK:$h" else "BANK:${p.bankRef}:$h"
+        val names = (if (source != "CSV" && p.bankRef.isNotEmpty()) sequenceOf("BANK:${p.bankRef}") else emptySequence()) +
+            base + generateSequence(2) { it + 1 }.map { "$base#$it" }
+        val key = names.first(keys::add)
+        return dao.insert(BankLine(bookingDate = p.date, amount = p.amount, counterparty = p.counterparty, iban = p.iban,
+            reference = p.reference, dedupeKey = key, source = source)) > 0
+    }
+
+    private val CONTENT_KEY = Regex("(?:^|:)[0-9a-f]{32}(#\\d+)?$")
+    /** Stored from a CSV, or from a CAMT entry without a usable reference (before 770 also under „NONREF“ and the like). */
+    private fun hasNoRef(key: String) = key.startsWith("CSV:") ||
+        (key.startsWith("BANK:") && usableRef(key.removePrefix("BANK:").replace(CONTENT_KEY, "")).isEmpty())
 
     /** CAMT file: stored right away. A CSV needs a mapping (remembered per bank after the first time). */
     suspend fun importCamt(app: RechnungApp, bytes: ByteArray): Result = store(app, parseCamt(bytes), "CAMT")

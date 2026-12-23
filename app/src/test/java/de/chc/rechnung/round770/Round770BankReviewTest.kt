@@ -102,9 +102,9 @@ class ReceivedInvoiceColumnsTest : BankReviewBase() {
 class BankFiniteAmountTest : BankReviewBase() {
     @Test fun onlyRealAmountsAreReadStoredAndBooked(): Unit = runBlocking {
         fun ntry(a: String) = "<Ntry><Amt Ccy=\"EUR\">$a</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>2026-12-05</Dt></BookgDt></Ntry>"
-        val camt = "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.08\"><BkToCstmrStmt><Stmt>${listOf("NaN", "Infinity", "1e999", "12.50").joinToString("", transform = ::ntry)}</Stmt></BkToCstmrStmt></Document>"
+        val camt = "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.08\"><BkToCstmrStmt><Stmt>${listOf("NaN", "Infinity", "1e999", "1000000000.01", "12.50").joinToString("", transform = ::ntry)}</Stmt></BkToCstmrStmt></Document>"
         assertEquals(listOf(12.5), BankImport.parseCamt(camt.toByteArray()).map { it.amount })
-        val csv = BankImport.parseCsv("Buchungstag;Betrag\n05.12.2026;NaN\n05.12.2026;-Infinity\n05.12.2026;1e999\n05.12.2026;12,50".toByteArray())
+        val csv = BankImport.parseCsv("Buchungstag;Betrag\n05.12.2026;NaN\n05.12.2026;-Infinity\n05.12.2026;1e999\n05.12.2026;1.000.000.000,01\n05.12.2026;12,50".toByteArray())
         assertEquals(listOf(12.5), BankImport.rows(csv, BankImport.guessMapping(csv.header)!!).map { it.amount })
 
         val row = BelegeJson.bankLine(BankLine(bookingDate = day, amount = 1.0, dedupeKey = "TEST-1", source = "CAMT")).put("amount", "NaN")
@@ -113,8 +113,8 @@ class BankFiniteAmountTest : BankReviewBase() {
         GuideSeed.base(app)
         val id = GuideSeed.draft(app, GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)); app.invoiceRepository.finalize(id)
         val open = OpenInvoiceList.load(app).single { it.invoiceId == id }
-        for (bad in listOf(Double.NaN, Double.POSITIVE_INFINITY))
-            assertEquals("Der Betrag ist keine gültige Zahl.", runCatching { PaymentBooking.requireOpen(app, open.invoiceId, bad) }.exceptionOrNull()?.message)
+        for (bad in listOf(Double.NaN, Double.POSITIVE_INFINITY, 1_000_000_001.0))
+            assertFalse(runCatching { PaymentBooking.requireOpen(app, open.invoiceId, bad) }.isSuccess)
         PaymentBooking.requireOpen(app, open.invoiceId, 1.0)
     }
 }
