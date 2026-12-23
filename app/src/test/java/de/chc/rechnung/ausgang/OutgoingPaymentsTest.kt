@@ -10,6 +10,7 @@ import de.chc.rechnung.ausgang.OutgoingPayments.Share
 import de.chc.rechnung.belege.BankLine
 import de.chc.rechnung.belege.BankLineStatus
 import de.chc.rechnung.belege.Belege
+import de.chc.rechnung.belege.BelegePaymentSource
 import de.chc.rechnung.belege.BelegeTransfer
 import de.chc.rechnung.belege.Expense
 import de.chc.rechnung.belege.PaidWith
@@ -49,8 +50,9 @@ abstract class OutgoingDbTest {
 
     protected fun inv(id: Long, cents: Long) = Share(Kind.RECEIVED_INVOICE, id, cents)
     protected fun rec(id: Long, cents: Long) = Share(Kind.EXPENSE, id, cents)
+    protected suspend fun status(id: Long) = app.database.bankLineDao().getById(id)!!.statusEnum
     protected suspend fun paid(id: Long) = app.database.receivedInvoiceDao().getById(id)!!.paid
-    protected suspend fun entry(lineId: Long) = OutgoingPayments.entries(dao.payments(), dao.links()).single { it.line.id == lineId }
+    protected suspend fun entry(lineId: Long) = OutgoingPayments.entries(BelegePaymentSource.payments(app), dao.links()).single { it.line.id == lineId }
 
     protected suspend fun refused(message: String, block: suspend () -> Unit) {
         val before = dao.links()
@@ -68,7 +70,7 @@ class OutgoingLinkOnceTest : OutgoingDbTest() {
         List(4) { async(Dispatchers.IO) { OutgoingPayments.link(app, l, listOf(inv(i, 11900))) } }.awaitAll()
         assertEquals(1, dao.links().size)
         assertTrue(paid(i)); assertFalse(entry(l).isOpen)
-        assertEquals("the match does not write the status", "NEW", entry(l).line.status)
+        assertEquals("the match does not write the status", BankLineStatus.NEW, status(l))
 
         val l2 = line(-119.0); val r = receipt(50.0)
         refused("Dafür ist schon eine Zahlung zugeordnet.") { OutgoingPayments.link(app, l2, listOf(inv(i, 11900))) }
@@ -209,9 +211,14 @@ class OutgoingMovedBelegeTest : OutgoingDbTest() {
         assertEquals("the refresh deletes and rewrites payments, so links go: why matching is off", 0, dao.links().size)
         assertTrue("the payments themselves are still there", entry(l).isOpen && entry(l2).isOpen)
 
-        BelegeMoved.reset(app) // what movedBack does after its last refresh
+        // The real hand-back from the Belege app: one last refresh, then Kontor owns the receipts again.
+        val request = org.json.JSONObject().put("batchId", "TEST-m2").put("mode", "moved").put("tookOverAt", 777L)
+        val answer = de.chc.rechnung.verbund.KontorBelegeHandlers.call(app, de.chc.verbund.KontorBelegeContract.HANDBACK, request.toString(), null)
+        assertFalse(answer.toString(), answer!!.getString(de.chc.verbund.KontorBelegeContract.KEY_JSON)!!.contains("\"error\""))
+        assertTrue(OutgoingPayments.available(app))
+        assertEquals(0, dao.links().size)
         OutgoingPayments.link(app, l, listOf(rec(r, 6050)))
         assertFalse(entry(l).isOpen)
-        assertEquals(BankLineStatus.NEW, entry(l).line.statusEnum)
+        assertEquals(BankLineStatus.NEW, status(l))
     }
 }

@@ -5,10 +5,9 @@ import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.ausgang.OutgoingMatch.Doc
 import de.chc.rechnung.ausgang.OutgoingMatch.Kind
 import de.chc.rechnung.ausgang.OutgoingMatch.cents
-import de.chc.rechnung.belege.BankLine
-import de.chc.rechnung.belege.BankLineStatus
-import de.chc.rechnung.belege.Expense
-import de.chc.rechnung.belege.PaidWith
+import de.chc.rechnung.belege.BelegePaymentSource
+import de.chc.rechnung.belege.BelegePaymentSource.Payment
+import de.chc.rechnung.belege.BelegePaymentSource.Receipt
 import de.chc.rechnung.data.BankLineLink
 import de.chc.rechnung.data.ReceivedInvoice
 import de.chc.rechnung.domain.ReceivedInvoices
@@ -44,19 +43,19 @@ object OutgoingPayments {
         val db = app.database
         val dao = db.outgoingDao()
         return db.withTransaction {
-            val line = dao.payment(lineId) ?: throw Refused("Diese Zahlung gibt es nicht mehr.")
+            val line = BelegePaymentSource.payment(app, lineId) ?: throw Refused("Diese Zahlung gibt es nicht mehr.")
             val existing = dao.linksOfPayment(lineId)
             // Repeat (double tap): everything asked for is already there.
             if (shares.all { s -> existing.any { it.isFor(s.kind, s.docId) && cents(it.amount) == s.cents } }) return@withTransaction emptyList()
-            if (line.statusEnum != BankLineStatus.NEW) throw Refused("Diese Zahlung ist schon erledigt.")
+            if (line.finished) throw Refused("Diese Zahlung ist schon erledigt.")
             if (shares.any { s -> existing.any { it.isFor(s.kind, s.docId) } }) throw Refused("Diese Zahlung ist dem Beleg schon zugeordnet.")
             if (shares.any { it.cents <= 0 }) throw Refused("Der Betrag muss größer als 0 sein.")
-            if (existing.sumOf { cents(it.amount) } + shares.sumOf { it.cents } > -cents(line.amount)) throw Refused("Von dieser Zahlung ist nicht mehr genug übrig.")
+            if (existing.sumOf { cents(it.amount) } + shares.sumOf { it.cents } > line.cents) throw Refused("Von dieser Zahlung ist nicht mehr genug übrig.")
             shares.map { s ->
                 when (s.kind) {
                     Kind.EXPENSE -> {
-                        val e = db.expenseDao().getById(s.docId) ?: throw Refused("Diesen Beleg gibt es nicht mehr.")
-                        requireOpen(cents(e.gross), dao.linksOfExpense(e.id), s)
+                        val e = BelegePaymentSource.receipt(app, s.docId) ?: throw Refused("Diesen Beleg gibt es nicht mehr.")
+                        requireOpen(e.cents, dao.linksOfExpense(e.id), s)
                         dao.insert(BankLineLink(bankLineId = lineId, expenseId = e.id, amount = s.cents / 100.0))
                     }
                     Kind.RECEIVED_INVOICE -> {
@@ -114,12 +113,12 @@ object OutgoingPayments {
     }
 
     /** „Ohne Beleg erledigt“ (bank fee, private withdrawal, wages …). Links already made stay. */
-    suspend fun finishWithoutDocument(app: RechnungApp, lineId: Long) = changeStatus(app, lineId, BankLineStatus.NEW, BankLineStatus.IGNORED)
-    suspend fun reopen(app: RechnungApp, lineId: Long) = changeStatus(app, lineId, BankLineStatus.IGNORED, BankLineStatus.NEW)
+    suspend fun finishWithoutDocument(app: RechnungApp, lineId: Long) = setFinished(app, lineId, true)
+    suspend fun reopen(app: RechnungApp, lineId: Long) = setFinished(app, lineId, false)
 
-    private suspend fun changeStatus(app: RechnungApp, lineId: Long, from: BankLineStatus, to: BankLineStatus) {
+    private suspend fun setFinished(app: RechnungApp, lineId: Long, finished: Boolean) {
         requireAvailable(app)
-        app.database.outgoingDao().changeStatus(lineId, from.name, to.name)
+        app.database.withTransaction { BelegePaymentSource.setFinished(app, lineId, finished) }
     }
 
     private fun requireAvailable(app: RechnungApp) {
@@ -129,15 +128,15 @@ object OutgoingPayments {
     // ------------------------------------------------------------------ reading
 
     /** An outgoing payment with its links. */
-    data class Entry(val line: BankLine, val links: List<BankLineLink>) {
-        val cents: Long = -cents(line.amount)
+    data class Entry(val line: Payment, val links: List<BankLineLink>) {
+        val cents: Long get() = line.cents
         val restCents: Long = cents - links.sumOf { cents(it.amount) }
-        val isOpen: Boolean get() = line.statusEnum == BankLineStatus.NEW && restCents > 0
+        val isOpen: Boolean get() = !line.finished && restCents > 0
         /** For the matching: what is not assigned yet. */
-        fun asPayment() = OutgoingMatch.Payment(line.id, line.bookingDate, restCents, line.counterparty, line.iban, line.reference)
+        fun asPayment() = OutgoingMatch.Payment(line.id, line.date, restCents, line.payee, line.iban, line.reference)
     }
 
-    fun entries(lines: List<BankLine>, links: List<BankLineLink>): List<Entry> {
+    fun entries(lines: List<Payment>, links: List<BankLineLink>): List<Entry> {
         val byLine = links.groupBy { it.bankLineId }
         return lines.map { Entry(it, byLine[it.id].orEmpty()) }
     }
@@ -145,16 +144,15 @@ object OutgoingPayments {
     /** Every document a payment can be linked to, with what is paid so far. */
     suspend fun docs(app: RechnungApp): List<Doc> {
         val dao = app.database.outgoingDao()
-        return docs(app.database.expenseDao().getAll(), app.database.receivedInvoiceDao().getAll(), dao.payments(), dao.links())
+        return docs(BelegePaymentSource.receipts(app), app.database.receivedInvoiceDao().getAll(), BelegePaymentSource.payments(app), dao.links())
     }
 
-    internal fun docs(expenses: List<Expense>, invoices: List<ReceivedInvoice>, lines: List<BankLine>, links: List<BankLineLink>): List<Doc> {
+    internal fun docs(receipts: List<Receipt>, invoices: List<ReceivedInvoice>, lines: List<Payment>, links: List<BankLineLink>): List<Doc> {
         val ofExpense = links.filter { it.expenseId != null }.groupBy { it.expenseId }
         val ofInvoice = links.filter { it.receivedInvoiceId != null }.groupBy { it.receivedInvoiceId }
         fun paid(l: List<BankLineLink>?) = l.orEmpty().sumOf { cents(it.amount) }
-        val plain = expenses.map { e ->
-            Doc(Kind.EXPENSE, e.id, e.supplier, e.receiptNumber, e.date, cents(e.gross), paid(ofExpense[e.id]),
-                suggestable = e.paidWithEnum == PaidWith.BANK || e.paidWithEnum == PaidWith.CARD)
+        val plain = receipts.map { e ->
+            Doc(Kind.EXPENSE, e.id, e.supplier, e.number, e.date, e.cents, paid(ofExpense[e.id]), suggestable = e.byBank)
         } + invoices.filter(::payable).map { r ->
             Doc(Kind.RECEIVED_INVOICE, r.id, r.sellerName, r.number, r.issueDate, cents(r.grandTotal!!), paid(ofInvoice[r.id]),
                 // Settled with less (Skonto): done, although a rest is left.
@@ -165,7 +163,7 @@ object OutgoingPayments {
     }
 
     /** Accounts of earlier confirmed payments per supplier. One used for several suppliers (payment service) proves nothing. */
-    private fun knownIbans(docs: List<Doc>, lines: List<BankLine>, links: List<BankLineLink>): Map<String, Set<String>> {
+    private fun knownIbans(docs: List<Doc>, lines: List<Payment>, links: List<BankLineLink>): Map<String, Set<String>> {
         val lineById = lines.associateBy { it.id }
         val docByKey = docs.associateBy { it.kind to it.id }
         val pairs = links.mapNotNull { l ->

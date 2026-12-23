@@ -51,7 +51,8 @@ changes no amount, date, tax rate, category or „Bezahlt mit“, so the DATEV b
 
 ## Files
 New Kontor-only package `de.chc.rechnung.ausgang`: `OutgoingMatch` (rules, plain functions), `OutgoingDao`,
-`OutgoingBooking`, `OutgoingUi`. `belege/**` is compiled into the Belege app too, and new methods in `BankLineDao` would
+`OutgoingPayments`, `OutgoingUi`. Payments and receipts come through `belege/BelegePaymentSource`, an interface owned by
+Belege (`BelegeBoundaryTest`). `belege/**` is compiled into the Belege app too, and new methods in `BankLineDao` would
 break `RemoteBelege`; hence a separate DAO.
 Small edits outside the package, made by M2 with M's agreement: (1) one line in `AppDatabase` for `OutgoingDao`; (2) a
 slot in `BelegeHost` and its empty twin in `:belege`, so the card can stand on the „Kontoauszüge“ tab; (3) one line each
@@ -70,7 +71,7 @@ in `ExpenseEditorScreen` and `ReceivedInvoiceScreen` for the card „Bezahlt lau
 | A2 update | Handled: schema 44 only adds tables (`Migration44Test`); old outgoing lines are not presented as open tasks |
 | B1, B3 other apps missing or silent | Does not apply: Kontor only |
 | B4, D1 sent twice, double tap, change of mind | Handled: `OutgoingLinkOnceTest`, `OutgoingPaidMarkTest`, `OutgoingUi*Test` |
-| B7 Belege moved, mirror rewrites the tables | Handled by offering no matching: `OutgoingMovedBelegeTest` (shows that links would be lost). `movedBack` itself runs through its two steps, refresh and reset, not through the provider call |
+| B7 Belege moved, mirror rewrites the tables | Handled by offering no matching: `OutgoingMovedBelegeTest` (shows that links would be lost). It goes through the real hand-back call; matching works again afterwards |
 | C1 rotation | The chosen receipts survive; the question about a rest closes and has to be opened again (not tested) |
 | C2 stopped in between | Handled: one transaction |
 | C7 large font, tablet | Handled: `OutgoingUiLargeFontTest`, `OutgoingUiTabletTest`. Dark mode and screen reader: not checked |

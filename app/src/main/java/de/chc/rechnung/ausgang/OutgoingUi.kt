@@ -45,7 +45,7 @@ import de.chc.rechnung.ausgang.OutgoingMatch.Result
 import de.chc.rechnung.ausgang.OutgoingMatch.Rule
 import de.chc.rechnung.ausgang.OutgoingPayments.Entry
 import de.chc.rechnung.ausgang.OutgoingPayments.Share
-import de.chc.rechnung.belege.BankLineStatus
+import de.chc.rechnung.belege.BelegePaymentSource
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.Card
 import de.chc.rechnung.ui.components.Checkbox
@@ -93,9 +93,9 @@ private fun outgoingState(app: RechnungApp): State? {
     val state by produceState<State?>(null, app) {
         val db = app.database
         withContext(Dispatchers.Default) {
-            combine(db.outgoingDao().observePayments(), db.outgoingDao().observeLinks(), db.expenseDao().observeAll(), db.receivedInvoiceDao().observeAll()) { lines, links, expenses, invoices ->
+            combine(BelegePaymentSource.observePayments(app), db.outgoingDao().observeLinks(), BelegePaymentSource.observeReceipts(app), db.receivedInvoiceDao().observeAll()) { lines, links, receipts, invoices ->
                 { val entries = OutgoingPayments.entries(lines, links)
-                    val docs = OutgoingPayments.docs(expenses, invoices, lines, links)
+                    val docs = OutgoingPayments.docs(receipts, invoices, lines, links)
                     State(entries, docs, OutgoingMatch.suggestAll(entries.filter { it.isOpen }.map { it.asPayment() }, docs)) }
             }.mapLatest { it() }.collect { value = it }
         }
@@ -224,8 +224,8 @@ private fun Fold(title: String, open: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun PaymentHead(e: Entry) {
-    Text("${e.line.bookingDate.format(dmy)} · ${eur(e.cents)}", fontWeight = FontWeight.Bold)
-    if (e.line.counterparty.isNotBlank()) Text(e.line.counterparty)
+    Text("${e.line.date.format(dmy)} · ${eur(e.cents)}", fontWeight = FontWeight.Bold)
+    if (e.line.payee.isNotBlank()) Text(e.line.payee)
     if (e.line.reference.isNotBlank()) Text(e.line.reference, style = MaterialTheme.typography.bodySmall)
     if (e.links.isNotEmpty() && e.restCents > 0) Text("Davon noch nicht zugeordnet: ${eur(e.restCents)}", style = MaterialTheme.typography.bodySmall)
 }
@@ -271,7 +271,7 @@ private fun DoneCard(e: Entry, docs: List<Doc>, onUnlink: () -> Unit, onReopen: 
                 val d = docs.firstOrNull { if (l.expenseId != null) it.kind == Kind.EXPENSE && it.id == l.expenseId else it.kind == Kind.RECEIVED_INVOICE && it.id == l.receivedInvoiceId }
                 Text("Zugeordnet: ${eur(OutgoingMatch.cents(l.amount))}" + (d?.let { " · " + it.label() } ?: ""), style = MaterialTheme.typography.bodySmall)
             }
-            if (e.line.statusEnum == BankLineStatus.IGNORED) {
+            if (e.line.finished) {
                 Text("Ohne Beleg erledigt", style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = onReopen) { Text("Wieder öffnen") }
             } else if (e.links.isNotEmpty()) TextButton(onClick = onUnlink) { Text("Zuordnung lösen") }
@@ -290,7 +290,7 @@ private fun DocChooser(e: Entry, state: State, onClose: () -> Unit, onOk: (List<
     val first = when (val r = state.results[e.line.id]) { is Result.Several -> r.docs; is Result.Suggestion -> listOf(r.doc); else -> emptyList() }
     val open = remember(state.docs, e.line.id) {
         val rest = state.docs.filter { it.openCents > 0 && it !in first }
-            .sortedWith(compareBy({ it.openCents != e.restCents }, { d -> d.date?.let { abs(ChronoUnit.DAYS.between(it, e.line.bookingDate)) } ?: Long.MAX_VALUE }))
+            .sortedWith(compareBy({ it.openCents != e.restCents }, { d -> d.date?.let { abs(ChronoUnit.DAYS.between(it, e.line.date)) } ?: Long.MAX_VALUE }))
         first + rest
     }
     val shown = open.filter { d -> search.isBlank() || (d.label() + " " + eur(d.openCents)).contains(search.trim(), ignoreCase = true) }
@@ -306,7 +306,7 @@ private fun DocChooser(e: Entry, state: State, onClose: () -> Unit, onOk: (List<
             }
         }) { padding ->
             LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                item { Text("${e.line.bookingDate.format(dmy)} · ${e.line.counterparty}\nSie können mehrere wählen, zum Beispiel bei einer Kreditkartenabrechnung.", style = MaterialTheme.typography.bodySmall) }
+                item { Text("${e.line.date.format(dmy)} · ${e.line.payee}\nSie können mehrere wählen, zum Beispiel bei einer Kreditkartenabrechnung.", style = MaterialTheme.typography.bodySmall) }
                 item { OutlinedTextField(value = search, onValueChange = { search = it }, label = { Text("Suchen (Name, Nummer, Betrag)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 if (shown.isEmpty()) item { Text(if (open.isEmpty()) "Es gibt keinen offenen Beleg. Erfassen Sie ihn zuerst unter „Belege“." else "Nichts gefunden.") }
                 items(shown, key = { it.key }) { d ->
@@ -333,7 +333,7 @@ fun LinkedPaymentsCard(kind: Kind, docId: Long) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     val dao = app.database.outgoingDao()
-    val lines by remember { dao.observePayments() }.collectAsState(initial = emptyList())
+    val lines by remember { BelegePaymentSource.observePayments(app) }.collectAsState(initial = emptyList())
     val links by remember { dao.observeLinks() }.collectAsState(initial = emptyList())
     var undo by remember { mutableStateOf<(suspend () -> Unit)?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -345,7 +345,7 @@ fun LinkedPaymentsCard(kind: Kind, docId: Long) {
             if (mine.isNotEmpty()) Text("Bezahlt laut Kontoauszug", fontWeight = FontWeight.Bold)
             mine.forEach { l ->
                 val line = lines.firstOrNull { it.id == l.bankLineId }
-                Text(listOfNotNull(line?.bookingDate?.format(dmy), eur(OutgoingMatch.cents(l.amount)), line?.counterparty?.takeIf { it.isNotBlank() }).joinToString(" · "))
+                Text(listOfNotNull(line?.date?.format(dmy), eur(OutgoingMatch.cents(l.amount)), line?.payee?.takeIf { it.isNotBlank() }).joinToString(" · "))
                 if (OutgoingPayments.available(app)) TextButton(onClick = { run { undo = OutgoingPayments.unlinkWithUndo(app, listOf(l)) } }) { Text("Zuordnung lösen") }
             }
             undo?.let { u ->

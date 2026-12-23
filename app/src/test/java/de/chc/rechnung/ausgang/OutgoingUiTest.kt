@@ -113,7 +113,7 @@ abstract class OutgoingUiWalk(private val prefix: String) : GuideHarness() {
         until { links().size == 2 }
         assertEquals(9000L, links().sumOf { OutgoingMatch.cents(it.amount) })
         assertFalse(paid())
-        assertTrue(runBlocking { dao.payments() }.all { it.status == "NEW" })
+        assertTrue(runBlocking { app.database.bankLineDao().getAll() }.all { it.status == "NEW" })
     }
 }
 
