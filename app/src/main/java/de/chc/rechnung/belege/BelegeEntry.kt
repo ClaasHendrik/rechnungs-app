@@ -56,6 +56,9 @@ object BelegeEntry {
     suspend fun markBankLineBooked(dao: BankLineDao, lineId: Long, invoiceId: Long) =
         dao.setStatus(lineId, BankLineStatus.BOOKED.name, invoiceId)
 
+    /** A receipt handed over by the Scanner: its confirmed values wait for the form that opens exactly this [file]. */
+    fun rememberScanned(file: ByteArray, h: de.chc.verbund.ScannerHandover) = ScannedReceipt.remember(file, h)
+
     /** True for a CAMT.053 bank statement (for guessing what a shared file is). */
     fun isCamt(bytes: ByteArray): Boolean = de.chc.rechnung.belege.bank.BankImport.isCamt(bytes)
 

@@ -85,6 +85,8 @@ object ErsterStartTexte {
     const val BELEGE_NEIN = "Nein"
     const val SICHERUNG_TITEL = "Datensicherung"
     const val SICHERUNG_TEXT = "Kontor sichert Ihre Daten täglich an einen Ort Ihrer Wahl – so bleiben sie erhalten, wenn das Gerät verloren geht."
+    /** 770: new phone or reinstalled – back to the own data instead of starting empty. */
+    const val WIEDERHERSTELLEN = "Ich habe schon eine Datensicherung"
     const val SICHERUNG_BUTTON = "Sicherung einrichten"
     const val UEBUNG_TITEL = "Übungsdaten löschen"
     const val UEBUNG_TEXT = "Löscht alle Rechnungen, Angebote und Projekte, die Sie bisher geschrieben haben, dazu die Kunden und Artikel mit „TEST“ im Namen. Die Rechnungsnummern beginnen wieder bei 001. Vorher wird eine Sicherung angelegt."

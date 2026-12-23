@@ -71,3 +71,11 @@ deliverables/
 # 13.12.2026; the entry stays as a safety net.
 app/src/loechner/assets/preset/kunden.csv
 __pycache__/
+
+# Strategy and planning documents live only in the storage area (Claas, 23.12.2026)
+/docs/planung/
+/docs/strategy/
+/docs/investor/
+/docs/sprint/
+/docs/uebergabe/
+/docs/branchenpakete/
