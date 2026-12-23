@@ -80,7 +80,7 @@ private fun OfferLineItem.toEditableLine() = EditableOrderLine(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit, onOpenOffer: (Long) -> Unit, onOpenProject: (Long) -> Unit = {}) {
+fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -> Unit, onOpenOffer: (Long) -> Unit, onOpenProject: (Long) -> Unit = {}, onOpenOrder: (Long) -> Unit = {}) {
     val app = rechnungApp()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -153,6 +153,13 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
 
     val locked = current?.isDraft == false
+    // Read live: the order may have been deleted while this screen was kept in the background.
+    val orderId by remember(savedId) { app.offerRepository.observeOfferWithLineItems(savedId).map { it?.offer?.orderId } }
+        .collectAsState(initial = current?.orderId)
+    // One flag for every button of the offer block: while one of them works, none of the others starts.
+    var converting by remember { mutableStateOf(false) }
+    // The question to confirm before converting, and what happens on "Umwandeln".
+    var confirm by remember { mutableStateOf<Triple<String, String, () -> Unit>?>(null) }
     val totals = remember(lines.toList(), businessSettings.isKleinunternehmer) {
         TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
     }
@@ -168,6 +175,47 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed)
         )
         return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it; discardUnfinished() }
+    }
+
+    var actionProblem by remember { mutableStateOf<String?>(null) }
+
+    /**
+     * Runs one action of the offer block. If it is refused because the offer changed meanwhile, the reloaded screen is
+     * the answer; if the offer is as before, say why nothing happened.
+     */
+    fun act(action: suspend () -> Unit) {
+        if (converting) return
+        converting = true
+        actionProblem = null
+        fun state(o: Offer?) = listOf(o?.invoiceId, o?.orderId, o?.acceptedAt, o?.rejectedAt)
+        // What the screen shows now: a change made elsewhere meanwhile counts as the answer to a refusal.
+        val before = state(current)
+        scope.launch {
+            var refused = false
+            try { action() } catch (e: IllegalStateException) {
+                android.util.Log.w("OfferEditor", "refused", e)
+                refused = true
+            }
+            reload(savedId)
+            if (refused && state(current) == before) {
+                actionProblem = if (app.database.invoiceTemplateDao().getDefault() == null)
+                    "Es ist kein Vordruck als Standard festgelegt. Bitte wählen Sie einen unter „Vordrucke“."
+                else "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal."
+            }
+            converting = false
+        }
+    }
+
+    fun billedHint(project: String) = "Aus dem Projekt „$project“ sind schon Stunden abgerechnet."
+
+    fun convertToInvoice() = act {
+        val id = app.offerRepository.convertToInvoice(savedId)
+        withContext(Dispatchers.Main) { onOpenInvoice(id) }
+    }
+
+    fun convertToOrder() = act {
+        val id = app.offerRepository.convertToOrder(savedId)
+        withContext(Dispatchers.Main) { onOpenOrder(id) }
     }
 
     fun toast(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
@@ -302,28 +350,62 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             } else {
                 val offer = current!!
                 val status = offer.status
-                if (offer.invoiceId != null) {
+                if (orderId != null) {
+                    Button(onClick = { onOpenOrder(orderId!!) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Auftrag öffnen", fontWeight = FontWeight.Bold) }
+                    Text("Aus diesem Angebot wurde ein Auftrag erstellt. Änderungen am Angebot werden nicht übernommen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                } else if (offer.invoiceId != null) {
                     Button(onClick = { onOpenInvoice(offer.invoiceId!!) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Rechnung zum Prüfen öffnen", fontWeight = FontWeight.Bold) }
                     Text("Aus diesem Angebot wurde ein Rechnungsentwurf erstellt. Änderungen am Angebot werden nicht übernommen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                 } else {
                     if (status != OfferStatus.ABGELEHNT) {
                         Button(
-                            onClick = { scope.launch { val invoiceId = app.offerRepository.convertToInvoice(savedId); reload(savedId); withContext(Dispatchers.Main) { onOpenInvoice(invoiceId) } } },
+                            enabled = !converting,
+                            onClick = {
+                                act {
+                                    val billed = app.offerRepository.projectWithBilledHours(savedId)
+                                    if (billed == null) {
+                                        val id = app.offerRepository.convertToInvoice(savedId)
+                                        withContext(Dispatchers.Main) { onOpenInvoice(id) }
+                                    } else confirm = Triple("In Rechnung umwandeln?", billedHint(billed) + " Bitte prüfen Sie die Rechnung.", ::convertToInvoice)
+                                }
+                            },
                             modifier = Modifier.actionButton()
                         ) { de.chc.rechnung.ui.components.FitText("In Rechnung umwandeln", fontWeight = FontWeight.Bold) }
+                        OutlinedButton(
+                            enabled = !converting,
+                            onClick = {
+                                act {
+                                    val billed = app.offerRepository.projectWithBilledHours(savedId)
+                                    val moving = app.offerRepository.projectMovingToOrder(savedId)
+                                    // Ask first only when there is something to know about the offer's project.
+                                    val text = when {
+                                        billed != null -> billedHint(billed) + " Bitte prüfen Sie die Rechnung des Auftrags."
+                                        moving != null -> "Das Projekt „$moving“ gehört danach zum Auftrag."
+                                        else -> null
+                                    }
+                                    if (text == null) {
+                                        val id = app.offerRepository.convertToOrder(savedId)
+                                        withContext(Dispatchers.Main) { onOpenOrder(id) }
+                                    } else confirm = Triple("In Auftrag umwandeln?", text, ::convertToOrder)
+                                }
+                            },
+                            modifier = Modifier.actionButton()
+                        ) { de.chc.rechnung.ui.components.FitText("In Auftrag umwandeln") }
                     }
                     if (offer.acceptedAt == null && offer.rejectedAt == null) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { scope.launch { app.offerRepository.markAccepted(savedId); reload(savedId) } }, modifier = Modifier.weight(1f)) { Text("Angenommen") }
-                            OutlinedButton(onClick = { scope.launch { app.offerRepository.markRejected(savedId); reload(savedId) } }, modifier = Modifier.weight(1f)) { Text("Abgelehnt") }
+                            OutlinedButton(onClick = { act { app.offerRepository.markAccepted(savedId) } }, enabled = !converting, modifier = Modifier.weight(1f)) { Text("Angenommen") }
+                            OutlinedButton(onClick = { act { app.offerRepository.markRejected(savedId) } }, enabled = !converting, modifier = Modifier.weight(1f)) { Text("Abgelehnt") }
                         }
                     } else {
-                        TextButton(onClick = { scope.launch { app.offerRepository.reopen(savedId); reload(savedId) } }, modifier = Modifier.actionButton()) {
+                        TextButton(onClick = { act { app.offerRepository.reopen(savedId) } }, enabled = !converting, modifier = Modifier.actionButton()) {
                             Text("Entscheidung zurücknehmen (${offer.acceptedAt?.let { "angenommen am " + it.format(offerEditorDateFmt) } ?: "abgelehnt am " + offer.rejectedAt!!.format(offerEditorDateFmt)})")
                         }
                     }
                 }
             }
+
+            actionProblem?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
 
             // 736: hours for this offer are recorded in "Zeiten & Projekte" – the project takes customer and address from here.
             if (de.chc.rechnung.Modules.zeiten && locked && current?.status != OfferStatus.ABGELEHNT) {
@@ -332,7 +414,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 // After the move to the Zeiten app (S, Z #39): a new project is made there, never in Kontor's read-only copy.
                 val zCtx = androidx.compose.ui.platform.LocalContext.current
                 val zeitenMoved = de.chc.rechnung.verbund.ZeitenMoved.movedAt(zCtx) > 0L
-                OutlinedButton(
+                // Once there is an order, a new project belongs there (order screen), or its hours would be billed twice.
+                if (orderId == null || projectId != null) OutlinedButton(
                     onClick = {
                         if (zeitenMoved && projectId == null) de.chc.rechnung.verbund.ZeitenMoved.openZeitenApp(zCtx, offerId = savedId)
                         else scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOffer(app, savedId); withContext(Dispatchers.Main) { onOpenProject(pid) } }
@@ -436,6 +519,16 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 }) { Text("Abschließen") }
             },
             dismissButton = { TextButton(onClick = { showFinalizeDialog = false }) { Text("Abbrechen") } }
+        )
+    }
+
+    confirm?.let { (title, text, onConfirm) ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(title) },
+            text = { Text(text) },
+            confirmButton = { TextButton(onClick = { confirm = null; onConfirm() }) { Text("Umwandeln") } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } }
         )
     }
 

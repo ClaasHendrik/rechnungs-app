@@ -85,7 +85,7 @@ object KontorZeitenHandlers {
         return page?.let { de.chc.rechnung.zeiten.ZeitenDaoCalls.page(db.zeitenPageDao(), r, it) }
             ?: C.bundle(RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) {
                 db.withTransaction {
-                    de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), r) { db.invoiceDao().getById(it)?.status?.name }
+                    de.chc.rechnung.zeiten.ZeitenDaoCalls.run(de.chc.rechnung.zeiten.OfferAwareProjectDao(db), db.timeEntryDao(), r) { db.invoiceDao().getById(it)?.status?.name }
                 }.toString()
             })
     }
@@ -117,7 +117,7 @@ object KontorZeitenHandlers {
                     customerId = known(p.customerId) { db.customerDao().getById(it) },
                     offerId = known(p.offerId) { db.offerDao().getById(it) },
                     orderId = known(p.orderId) { db.orderDao().getById(it) })
-                val id = db.projectDao().upsert(row)
+                val id = db.projectDao().upsert(de.chc.rechnung.zeiten.Zeiten.withOfferOrder(db, row))
                 idMap[p.id] = mine?.id ?: id
             }
             val entries = J.list(r.optJSONArray("entries"), J::entry)

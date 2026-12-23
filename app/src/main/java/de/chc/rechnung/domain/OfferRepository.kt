@@ -67,6 +67,22 @@ class InvoiceFromOfferCreator(private val invoiceRepository: InvoiceRepository) 
     }
 }
 
+/** Creates the order for an accepted offer; implemented by the orders module, same pattern as above. */
+fun interface DraftOrderFromOffer {
+    suspend fun create(offer: Offer, lineItems: List<OfferLineItem>, today: LocalDate): Long
+}
+
+/** Moves the offer's Zeiten project to the order created from it; implemented by the Zeiten module. */
+interface LinkOfferProjectToOrder {
+    /** Name of the project that would move to the order, or null when none would. */
+    suspend fun candidate(offerId: Long): String?
+
+    /** Name of the offer's project when hours of it are already billed, or null. */
+    suspend fun withBilledHours(offerId: Long): String?
+
+    suspend fun link(offerId: Long, orderId: Long)
+}
+
 /**
  * Offers (Angebote): a draft is editable and has no number; [finalize] assigns
  * the next "AN-YYYY-NNN" number and locks it. Accepting is either explicit
@@ -75,7 +91,9 @@ class InvoiceFromOfferCreator(private val invoiceRepository: InvoiceRepository) 
 class OfferRepository(
     private val db: AppDatabase,
     private val settingsRepo: BusinessSettingsRepository,
-    private val draftInvoiceFromOffer: DraftInvoiceFromOffer
+    private val draftInvoiceFromOffer: DraftInvoiceFromOffer,
+    private val draftOrderFromOffer: DraftOrderFromOffer,
+    private val projectLink: LinkOfferProjectToOrder
 ) {
     fun observeOffers(): Flow<List<Offer>> = db.offerDao().observeAll()
 
@@ -157,7 +175,7 @@ class OfferRepository(
             id = 0, offerDate = today, validUntil = fresh.validUntil,
             internalNote = "", // Level B: an internal note belongs to its own document, never copied
             offerNumber = null, offerYear = null, offerSeq = null, numberSeries = "", kleinunternehmerAtIssue = null,
-            acceptedAt = null, rejectedAt = null, invoiceId = null
+            acceptedAt = null, rejectedAt = null, invoiceId = null, orderId = null
         )
         saveDraft(copy, source.lineItems.map { it.copy(id = 0) })
     }
@@ -166,13 +184,14 @@ class OfferRepository(
 
     suspend fun markRejected(offerId: Long, on: LocalDate = LocalDate.now()): Offer = decide(offerId) { it.copy(rejectedAt = on, acceptedAt = null) }
 
-    /** Undoes an accept/reject tapped by mistake; not possible once an invoice was created from the offer. */
+    /** Undoes an accept/reject tapped by mistake; not possible once an invoice or order was created from the offer. */
     suspend fun reopen(offerId: Long): Offer = decide(offerId) { it.copy(acceptedAt = null, rejectedAt = null) }
 
     private suspend fun decide(offerId: Long, change: (Offer) -> Offer): Offer = db.withTransaction {
         val offer = db.offerDao().getById(offerId) ?: error("Offer $offerId not found")
         check(!offer.isDraft) { "Finalize the offer first" }
         check(offer.invoiceId == null) { "The offer was already converted to an invoice" }
+        check(offer.orderId == null) { "The offer was already converted to an order" }
         change(offer).also { db.offerDao().upsert(it) }
     }
 
@@ -180,6 +199,7 @@ class OfferRepository(
      * "In Rechnung umwandeln": creates a draft invoice (same customer, positions,
      * delivery address, notes) and links it. Marks the offer accepted if it was
      * not yet. Converting again returns the existing invoice instead of a second one.
+     * An offer becomes an order or an invoice, not both.
      */
     suspend fun convertToInvoice(offerId: Long, today: LocalDate = LocalDate.now()): Long = db.withTransaction {
         val existing = db.offerDao().getWithLineItems(offerId) ?: error("Offer $offerId not found")
@@ -187,9 +207,34 @@ class OfferRepository(
         offer.invoiceId?.let { return@withTransaction it }
         check(!offer.isDraft) { "Finalize the offer first" }
         check(offer.rejectedAt == null) { "A rejected offer cannot be converted" }
+        check(offer.orderId == null) { "The offer was already converted to an order" }
         val templateId = db.invoiceTemplateDao().getDefault()?.id ?: error("No default Vordruck configured")
         val invoiceId = draftInvoiceFromOffer.create(offer, existing.lineItems, templateId)
         db.offerDao().upsert(offer.copy(acceptedAt = offer.acceptedAt ?: today, invoiceId = invoiceId))
         invoiceId
+    }
+
+    /** Name of the Zeiten project that [convertToOrder] would move to the new order, for the confirmation. */
+    suspend fun projectMovingToOrder(offerId: Long): String? = projectLink.candidate(offerId)
+
+    /** Name of the offer's project when some of its hours are already billed: the new invoice needs a look. */
+    suspend fun projectWithBilledHours(offerId: Long): String? = projectLink.withBilledHours(offerId)
+
+    /**
+     * "In Auftrag umwandeln": creates an open order (see [DraftOrderFromOffer]), links it, marks the offer accepted
+     * if it was not yet and moves the offer's project along - all or nothing. Converting again returns the existing
+     * order; after that order was deleted (the database then clears [Offer.orderId]) it is possible again.
+     */
+    suspend fun convertToOrder(offerId: Long, today: LocalDate = LocalDate.now()): Long = db.withTransaction {
+        val existing = db.offerDao().getWithLineItems(offerId) ?: error("Offer $offerId not found")
+        val offer = existing.offer
+        offer.orderId?.let { return@withTransaction it }
+        check(!offer.isDraft) { "Finalize the offer first" }
+        check(offer.rejectedAt == null) { "A rejected offer cannot be converted" }
+        check(offer.invoiceId == null) { "The offer was already converted to an invoice" }
+        val orderId = draftOrderFromOffer.create(offer, existing.lineItems, today)
+        db.offerDao().upsert(offer.copy(acceptedAt = offer.acceptedAt ?: today, orderId = orderId))
+        projectLink.link(offerId, orderId)
+        orderId
     }
 }
