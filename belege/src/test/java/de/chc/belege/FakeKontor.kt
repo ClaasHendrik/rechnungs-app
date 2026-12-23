@@ -6,6 +6,7 @@ import androidx.room.Room
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BelegeDaoCalls
 import de.chc.verbund.KontorBelegeContract as C
+import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
@@ -34,8 +35,10 @@ class FakeKontor(private val app: RechnungApp) {
             synchronized(requests) { requests += method }
             when (method) {
                 C.DAO -> runBlocking {
-                    BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), JSONObject(arg!!))
-                }.let { bus.tryEmit(Unit); json(it) }
+                    val request = JSONObject(arg!!)
+                    VerbundPaging.request(extras)?.let { BelegeDaoCalls.page(db.belegePageDao(), request, it) }
+                        ?: json(BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), request))
+                }.also { bus.tryEmit(Unit) }
                 C.ADD_FILE -> {
                     val pfd = extras!!.getParcelable<ParcelFileDescriptor>(C.KEY_FILE)!!
                     pfd.use { ParcelFileDescriptor.AutoCloseInputStream(it).use { s -> File(files, arg!!).writeBytes(s.readBytes()) } }

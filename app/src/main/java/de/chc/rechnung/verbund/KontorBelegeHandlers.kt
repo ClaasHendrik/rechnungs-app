@@ -33,7 +33,7 @@ object KontorBelegeHandlers {
         if (method !in METHODS) return@runBlocking null
         try {
             when (method) {
-                C.DAO -> dao(app, JSONObject(arg ?: "{}"))
+                C.DAO -> dao(app, JSONObject(arg ?: "{}"), extras)
                 C.ADD_FILE -> {
                     val name = safeName(arg) ?: return@runBlocking error("Der Dateiname fehlt.")
                     val pfd = extras?.getParcelable<ParcelFileDescriptor>(C.KEY_FILE) ?: return@runBlocking error("Die Datei fehlt.")
@@ -65,8 +65,9 @@ object KontorBelegeHandlers {
         return target.name
     }
 
-    private suspend fun dao(app: RechnungApp, r: JSONObject): Bundle {
+    private suspend fun dao(app: RechnungApp, r: JSONObject, extras: Bundle?): Bundle {
         val db = app.database
+        de.chc.verbund.VerbundPaging.request(extras)?.let { page -> de.chc.rechnung.belege.BelegeDaoCalls.page(db.belegePageDao(), r, page)?.let { return it } }
         return bundle(de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r).toString())
     }
 

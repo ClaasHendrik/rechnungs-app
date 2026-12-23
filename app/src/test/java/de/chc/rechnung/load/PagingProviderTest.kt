@@ -1,0 +1,64 @@
+package de.chc.rechnung.load
+
+import android.os.Bundle
+import android.os.Parcel
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.Configuration
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.WorkManagerTestInitHelper
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.BankLine
+import de.chc.rechnung.verbund.KontorBelegeHandlers
+import de.chc.verbund.VerbundPaging
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+import de.chc.verbund.KontorBelegeContract as B
+
+/** Kontor's real handlers answer the long lists in pages; without the paging extras everything comes as before. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class PagingProviderTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+
+    @Before fun init() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app, Configuration.Builder().setExecutor(SynchronousExecutor()).build())
+    }
+
+    private fun bytes(b: Bundle): Int {
+        val p = Parcel.obtain()
+        return try { p.writeBundle(b); p.dataSize() } finally { p.recycle() }
+    }
+
+    /** Reads all pages as a module app does and checks each one is small. Returns the ids in the order they came. */
+    private fun ids(rows: Int, call: (Bundle) -> Bundle?, list: (String) -> org.json.JSONArray): List<Long> =
+        VerbundPaging.all(rows) { extras ->
+            val answer = call(extras)!!
+            assertTrue("page of ${bytes(answer)} bytes", bytes(answer) < 512 * 1024)
+            val a = list(answer.getString("json")!!)
+            (0 until a.length()).map { a.getJSONObject(it).getLong("id") } to VerbundPaging.next(answer)
+        }
+
+    @Test fun bankLines() = runBlocking {
+        val dao = app.database.bankLineDao()
+        repeat(450) { dao.insert(BankLine(bookingDate = LocalDate.of(2026, 1, 1), amount = 10.0, counterparty = "TEST $it", dedupeKey = "TEST-$it", source = "CSV")) }
+        for (op in listOf(B.BANK_ALL, B.BANK_OPEN, B.BANK_OPEN_INCOMING)) {
+            val request = JSONObject().put("op", op).toString()
+            val got = ids(VerbundPaging.ROWS, { KontorBelegeHandlers.call(app, B.DAO, request, it) }) { JSONObject(it).getJSONArray("ok") }
+            assertEquals(op, dao.getAll().map { it.id }.sorted(), got)
+            val whole = KontorBelegeHandlers.call(app, B.DAO, request, null)!!
+            assertEquals(450, JSONObject(whole.getString(B.KEY_JSON)!!).getJSONArray("ok").length())
+            assertNull(VerbundPaging.next(whole))
+        }
+        assertNotNull(VerbundPaging.request(VerbundPaging.extras(0, 5)))
+    }
+}
