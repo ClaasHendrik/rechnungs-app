@@ -3509,3 +3509,10 @@ exclusions stay: keys, tester links, `codes.php`, real customer data, private fi
 Backfill by M the same day: 102 older files uploaded, five were already there. Left out: files on the exclusion list, the
 first test site package (contains `codes.php`), two source zips of 17.12. and nine early files no longer on disk.
 Also: test data in `MigrationTest` and `RulesTest` now uses invented addresses only.
+
+### 23.12.2026 – Ablage: latest versions, „00 Archiv“ (Claas, C chat)
+Refines the entry above: only the latest version of what exists; from now on one version of every major iteration, meaning
+any document, file, build or other output by C, M, B or W. Outdated versions go to „00 Archiv“ with the same sub-folders,
+filled only by moving, automated. Built by C (1ece455), reviewed by M: builds with the same date and version are now
+ordered by build number (before, 725 could stay and 726 move). Tested locally; live once Claas has copied the five PHP
+files to Strato, then sweep with `--dry` first. M's backfill of this morning included older versions; the sweep moves them.

@@ -95,10 +95,13 @@ function ablage_version(string $name): ?array
     if (!preg_match('/^(CHC-KON-.+?)-(\d{6})-v(\d+(?:\.\d+)*)((?:-[A-Za-z0-9_]+)*)\.([A-Za-z]+)$/', $name, $m)) {
         return null;
     }
-    $suffix = array_filter(explode('-', $m[4]), fn($p) => $p !== '' && !ctype_digit($p));
+    $parts = array_filter(explode('-', $m[4]), fn($p) => $p !== '');
+    $suffix = array_filter($parts, fn($p) => !ctype_digit($p));
+    // Build number (e.g. 726): decides between builds with the same date and version.
+    $build = (int) (array_values(array_filter($parts, 'ctype_digit'))[0] ?? 0);
     // Source zips carry the branch name; together they are one series.
     $content = preg_replace('/^(CHC-KON-Quellcode)-.*/', '$1', $m[1]);
-    return ['series' => strtolower($content . '|' . implode('-', $suffix) . '|' . $m[5]), 'date' => $m[2], 'version' => $m[3]];
+    return ['series' => strtolower($content . '|' . implode('-', $suffix) . '|' . $m[5]), 'date' => $m[2], 'version' => $m[3], 'build' => $build];
 }
 
 // Keeps the newest file of each series in $folder and moves the others to the archive. Never deletes, never overwrites.
@@ -119,7 +122,7 @@ function ablage_tidy(string $folder, bool $dry = false, string $base = ABLAGE_FI
     $moved = [];
     $to = $base . '/' . ABLAGE_ARCHIVE . '/' . $folder;
     foreach ($series as $files) {
-        uasort($files, fn($a, $b) => strcmp($b['date'], $a['date']) ?: version_compare($b['version'], $a['version']));
+        uasort($files, fn($a, $b) => strcmp($b['date'], $a['date']) ?: version_compare($b['version'], $a['version']) ?: $b['build'] <=> $a['build']);
         foreach (array_slice(array_keys($files), 1) as $n) {
             if (file_exists($to . '/' . $n)) {
                 continue;

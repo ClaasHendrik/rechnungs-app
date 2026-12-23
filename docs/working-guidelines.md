@@ -123,6 +123,9 @@ others (Claas 17.12.); M tells the other session when it overrules.
 - **Ablage = external backup of everything handed over (Claas, 23.12.2026):** every file handed to Claas goes there as
   well, not only APKs and large documents. Each session uploads its own files; the session picks the folder. Never
   upload: keys, `Tester-Links.txt`, `codes.php`, real customer data, private files, client material. Check zips inside.
+  Refined the same day: „any major iteration“ of any output by C, M, B or W (document, file, build, anything) goes there;
+  when catching up on older files, only the latest version. Outdated versions belong in „00 Archiv“ (same sub-folders),
+  filled only by moving: the server does it on upload, `tools/ablage/ablage-sweep.sh` for what is already there.
 - Contact by `send_message`; mailbox files (`mailbox-B-to-M.md`, `mailbox-C-to-M.md`, `mailbox-to-B.md`,
   `mailbox-to-C.md`) only for what must persist. Each session on its own branch; M merges.
 - **Mail checks (Claas, 22.12.2026):** at least three per hour and session, as hourly scheduled tasks: M :03/:23/:43,
