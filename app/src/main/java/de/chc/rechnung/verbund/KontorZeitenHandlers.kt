@@ -49,7 +49,9 @@ object KontorZeitenHandlers {
             }
             // M #41: the Zeiten app's DAOs run here, on Kontor's tables; and its hand-back of older own data.
             C.DAO, C.HANDBACK -> try {
-                if (method == C.DAO) C.bundle(de.chc.rechnung.zeiten.ZeitenDaoCalls.run(de.chc.rechnung.zeiten.OfferAwareProjectDao(db), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")).toString())
+                if (method == C.DAO) C.bundle(db.withTransaction {
+                    de.chc.rechnung.zeiten.ZeitenDaoCalls.run(de.chc.rechnung.zeiten.OfferAwareProjectDao(db), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")) { db.invoiceDao().getById(it)?.status?.name }
+                }.toString())
                 else C.bundle(org.json.JSONObject().put("ok", handback(app, org.json.JSONObject(arg ?: "{}"))).toString())
             } catch (e: Exception) {
                 val msg = C.calm(e.message?.takeIf { e is IllegalArgumentException }, "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
@@ -176,10 +178,19 @@ object KontorZeitenHandlers {
         val templateId = r.templateId.takeIf { it > 0 && templates.getById(it) != null } ?: templates.getDefault()?.id
             ?: return C.DraftResult(false, null, "In Kontor ist noch kein Rechnungsvordruck eingerichtet.")
         // Draft and the link of its hours in one step: never a draft without its hours, never hours billed without a draft.
-        val id = app.database.withTransaction {
-            app.draftInvoiceFromProject.create(project, r.customerId, lines, from, to, templateId, r.entryIds)
-                .also { if (r.entryIds.isNotEmpty()) app.database.timeEntryDao().markBilled(r.entryIds, it) }
+        val entryIds = r.entryIds.distinct()
+        val id = try {
+            app.database.withTransaction {
+                app.draftInvoiceFromProject.create(project, r.customerId, lines, from, to, templateId, entryIds).also {
+                    // 770: an hour billed or deleted in the meantime would be on the draft twice or for nothing.
+                    if (entryIds.isNotEmpty() && app.database.timeEntryDao().markBilled(entryIds, it) != entryIds.size) throw HoursChanged()
+                }
+            }
+        } catch (e: HoursChanged) {
+            return C.DraftResult(false, error = "Einige Stunden wurden inzwischen abgerechnet oder gelöscht. Bitte öffnen Sie das Projekt neu und versuchen Sie es noch einmal.")
         }
         return C.DraftResult(true, id)
     }
+
+    private class HoursChanged : RuntimeException()
 }

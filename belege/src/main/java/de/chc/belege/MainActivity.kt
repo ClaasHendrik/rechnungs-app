@@ -189,6 +189,10 @@ private fun BelegeScreens(onExit: () -> Unit, startNew: Boolean = false) {
     var statementsTab by rememberSaveable { mutableStateOf(false) }
     var fromKontor by rememberSaveable { mutableStateOf(startNew) }
     val back = { if (fromKontor) { fromKontor = false; onExit() } else page = Page.OVERVIEW }
+    // Typed input survives rotation and, from disk, the app being ended – the same way as in Kontor.
+    val app = LocalContext.current.applicationContext as de.chc.rechnung.RechnungApp
+    val draftKey = when (page) { Page.EXPENSE -> "expense:$id"; Page.STATEMENT -> "statement:$id"; else -> null }
+    de.chc.rechnung.ui.components.ForgetClosedDrafts(listOfNotNull(draftKey))
     when (page) {
         Page.OVERVIEW -> BelegeEntry.Overview(
             onBack = onExit,
@@ -196,8 +200,15 @@ private fun BelegeScreens(onExit: () -> Unit, startNew: Boolean = false) {
             onOpenStatement = { id = it; statementsTab = true; page = Page.STATEMENT },
             statementsTab = statementsTab
         )
-        Page.EXPENSE -> { BackHandler(onBack = back); BelegeEntry.ExpenseEditor(id, onDone = back) }
-        Page.STATEMENT -> { BackHandler(onBack = back); BelegeEntry.StatementEditor(id, onDone = back) }
+        Page.EXPENSE -> androidx.compose.runtime.key(draftKey) {
+            BackHandler(onBack = back)
+            de.chc.rechnung.ui.components.DraftScope(persistAs = "expense", recordId = id, onBack = back, storeKey = draftKey,
+                stillEditable = { BelegeEntry.receiptExists(app, it) }) { BelegeEntry.ExpenseEditor(id, onDone = back) }
+        }
+        Page.STATEMENT -> androidx.compose.runtime.key(draftKey) {
+            BackHandler(onBack = back)
+            de.chc.rechnung.ui.components.DraftScope(onBack = back, storeKey = draftKey) { BelegeEntry.StatementEditor(id, onDone = back) }
+        }
     }
 }
 

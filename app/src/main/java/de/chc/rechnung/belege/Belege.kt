@@ -90,26 +90,27 @@ object Belege {
             listOfNotNull(attachment?.let { Change("fileName", "Foto/Datei", before.fileName ?: "keine", "neue Datei") }) +
             listOfNotNull(if (linesChanged) Change("lines", "Aufteilung", splitText(oldLines).ifBlank { "keine" }, splitText(newLines.orEmpty()).ifBlank { "keine" }) else null)
         if (changes.isNotEmpty() && reason.isNullOrBlank()) throw ReasonRequired(changes)
-        // The export mark is never undone by a stale copy from the screen.
-        val id = dao.upsert(if (before != null) e.copy(exportedAt = before.exportedAt) else e).let { if (e.id != 0L) e.id else it }
-        if (lines != null) {
-            lineDao.deleteFor(id)
-            if (newLines != null) lineDao.insertAll(newLines.map { it.copy(id = 0, expenseId = id) })
-        }
-        var newFile: String? = null
-        if (attachment != null) {
-            val old = dao.getById(id)?.fileName
-            val name = store(app, "beleg_${id}_${System.currentTimeMillis()}", attachment)
-            dao.upsert((dao.getById(id) ?: error("Der Beleg wurde nicht gefunden.")).copy(fileName = name))
-            // An exported receipt keeps its original file (the tax advisor has it); otherwise the old one goes.
-            if (old != null && old != name && !locked) file(app, old).delete()
-            newFile = name
-        }
+        // The corrections come first: Kontor accepts a change to an exported receipt only when it is already logged.
+        val logged = if (changes.isEmpty()) null else attachment?.let { store(app, "beleg_${e.id}_${System.currentTimeMillis()}", it) }
         if (changes.isNotEmpty()) {
             val now = System.currentTimeMillis()
             val device = BelegeHost.deviceId(app)
-            for (c in changes) dao.insertCorrection(ExpenseCorrection(expenseId = id, field = c.field, oldValue = c.old,
-                newValue = if (c.field == "fileName") newFile ?: c.new else c.new, at = now, device = device, reason = reason!!.trim()))
+            for (c in changes) dao.insertCorrection(ExpenseCorrection(expenseId = e.id, field = c.field, oldValue = c.old,
+                newValue = if (c.field == "fileName") logged ?: c.new else c.new, at = now, device = device, reason = reason!!.trim()))
+        }
+        // The export mark is never undone by a stale copy from the screen.
+        val id = dao.upsert(if (before == null) e else e.copy(exportedAt = before.exportedAt, fileName = if (locked) before.fileName else e.fileName))
+            .let { if (e.id != 0L) e.id else it }
+        if (lines != null && (!locked || linesChanged)) {
+            lineDao.deleteFor(id)
+            if (newLines != null) lineDao.insertAll(newLines.map { it.copy(id = 0, expenseId = id) })
+        }
+        if (attachment != null) {
+            val old = dao.getById(id)?.fileName
+            val name = logged ?: store(app, "beleg_${id}_${System.currentTimeMillis()}", attachment)
+            dao.upsert((dao.getById(id) ?: error("Der Beleg wurde nicht gefunden.")).copy(fileName = name))
+            // An exported receipt keeps its original file (the tax advisor has it); otherwise the old one goes.
+            if (old != null && old != name && !locked) file(app, old).delete()
         }
         id
     }
