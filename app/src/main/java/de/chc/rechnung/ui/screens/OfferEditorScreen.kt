@@ -188,8 +188,9 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         converting = true
         actionProblem = null
         fun state(o: Offer?) = listOf(o?.invoiceId, o?.orderId, o?.acceptedAt, o?.rejectedAt)
+        // What the screen shows now: a change made elsewhere meanwhile counts as the answer to a refusal.
+        val before = state(current)
         scope.launch {
-            val before = state(app.database.offerDao().getById(savedId))
             var refused = false
             try { action() } catch (e: IllegalStateException) {
                 android.util.Log.w("OfferEditor", "refused", e)

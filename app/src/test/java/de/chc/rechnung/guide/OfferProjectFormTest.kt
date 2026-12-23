@@ -12,6 +12,7 @@ import de.chc.rechnung.zeiten.Zeiten
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
@@ -64,5 +65,27 @@ class FormOpenedBeforeCancelCopyTest {
         Zeiten.saveProject(app, form.copy(name = "TEST neuer Name"), opened = form)
         app.orderRepository.markStages(copy, bestaetigtAt = LocalDate.now()); tryBill(p)
         assertEquals(2.0, billedHours(), 0.0)
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class OfferChosenLaterInFormTest {
+    @Test fun twoHoursAreBilledOnce(): Unit = runBlocking {
+        val o = hoursOffer(); app.orderRepository.markStages(app.offerRepository.convertToOrder(o), bestaetigtAt = LocalDate.now())
+        val c = app.database.offerDao().getById(o)!!.customerId
+        val p = Zeiten.saveProject(app, Project(name = "TEST Projekt", customerId = c)); twoHours(p)
+        val form = app.database.projectDao().getById(p)!!
+        Zeiten.saveProject(app, form.copy(offerId = o), opened = form); tryBill(p)
+        assertEquals(2.0, billedHours(), 0.0)
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class NoOrderStaysInFormTest {
+    @Test fun theChoiceIsKept(): Unit = runBlocking {
+        val o = hoursOffer(); val p = Zeiten.projectFromOffer(app, o); app.offerRepository.convertToOrder(o)
+        val form = app.database.projectDao().getById(p)!!
+        Zeiten.saveProject(app, form.copy(orderId = null), opened = form)
+        assertNull(app.database.projectDao().getById(p)!!.orderId)
     }
 }

@@ -368,6 +368,7 @@ fun ProjectScreen(
                         // The Zeiten app without an answer from Kontor: say so instead of closing the app.
                         try { Zeiten.saveProject(app, p.copy(closedAt = if (p.isClosed) null else LocalDate.now())); message = null }
                         catch (e: Zeiten.Locked) { message = e.message }
+                        catch (e: IllegalArgumentException) { message = e.message }
                     }
                 },
                 modifier = Modifier.actionButton()

@@ -342,11 +342,16 @@ object Zeiten {
 
     /**
      * A new project that names an offer but no order joins the offer's order – unless that order has a project already
-     * (one order, one project). Also used for projects coming from the Zeiten app.
+     * (one order, one project). A stored project joins only when this offer is newly chosen and none of its hours is
+     * billed, so „Kein Auftrag“ stays. Also used for projects coming from the Zeiten app.
      */
     suspend fun withOfferOrder(db: AppDatabase, project: Project): Project {
-        if (project.id != 0L || project.orderId != null) return project
-        val orderId = project.offerId?.let { db.offerDao().getById(it)?.orderId } ?: return project
+        val offerId = project.offerId
+        if (project.orderId != null || offerId == null) return project
+        val orderId = db.offerDao().getById(offerId)?.orderId ?: return project
+        if (project.id != 0L && (db.projectDao().getById(project.id)?.offerId == offerId ||
+                db.timeEntryDao().forProject(project.id).any { it.isBilled })
+        ) return project
         return if (db.projectDao().forOrder(orderId) != null) project else project.copy(orderId = orderId)
     }
 

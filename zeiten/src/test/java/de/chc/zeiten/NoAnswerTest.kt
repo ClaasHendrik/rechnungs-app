@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
@@ -14,6 +15,7 @@ import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.rechnung.zeiten.ui.ProjectEditorScreen
+import de.chc.rechnung.zeiten.ui.ProjectScreen
 import de.chc.verbund.KontorConnection
 import de.chc.verbund.KontorZeitenContract as C
 import kotlinx.coroutines.runBlocking
@@ -76,5 +78,14 @@ class NoAnswerTest {
         compose.onNodeWithText("Noch einmal versuchen").performClick()
         compose.waitUntil(30_000) { compose.onAllNodesWithText("TEST Dachstuhl").fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText("Noch einmal versuchen").assertCountEquals(0)
+    }
+
+    @Test fun closingAProjectSaysSoWhenOnlyTheSaveGoesUnanswered() {
+        val pid = runBlocking { Zeiten.saveProject(app, Project(name = "TEST Dachstuhl", customerId = 5)) }
+        silent(C.PROJECT_UPSERT)
+        compose.setContent { RechnungTheme { ProjectScreen(id = pid, onBack = {}, onEdit = {}, onNewEntry = {}, onOpenEntry = {}, onOpenInvoice = {}, onOpenOffer = {}, onOpenOrder = {}) } }
+        compose.waitUntil(30_000) { compose.onAllNodesWithText("Projekt abschließen").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Projekt abschließen").performScrollTo().performClick()
+        compose.waitUntil(30_000) { compose.onAllNodesWithText("Kontor ist nicht erreichbar", substring = true).fetchSemanticsNodes().isNotEmpty() }
     }
 }
