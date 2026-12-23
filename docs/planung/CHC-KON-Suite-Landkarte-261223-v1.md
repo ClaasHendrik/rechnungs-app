@@ -90,3 +90,14 @@ Since 19.12. all app data lives in Kontor's database. Extra apps call Kontor's p
 | 3 | Zeiten shows „no data“ instead of „Kontor antwortet nicht“ when a read fails | S–M |
 | 4 | New records sent twice are created twice (Termine, Einkauf; invoice draft from hours without a billed check) | M |
 | 5 | Restore with an extra app holding its own or mirrored data: behaviour unclear and untested (new phone, not handed-back data) | M (first a test) |
+
+## M's review of part 3 (23.12.2026, from the code, nothing run)
+- **Gap 1 confirmed.** `BelegeBankBooking.book` recognises no repeat. The same weakness is in Kontor itself:
+  `BankImport.book` books the payment and marks the bank line in two separate steps, so an app stopped in between leaves
+  the line open and it can be booked again. Fix both together: a fixed key per bank line, remembered by Kontor
+  (pattern `Handback.once`), payment and line status in one transaction where both live in Kontor. First item of state 2, M.
+- **Gap 5 is smaller.** `KontorHandover.take()` in Belege has no caller any more, and the Zeiten app no longer calls
+  `zeiten.handover.confirm`. New users can't reach the „moved“ state; only devices that used early test builds can. It
+  still needs one test: such a device must be able to hand its data back without loss.
+- **Gaps 2 and 3 belong together:** one shared answer type (data / no answer / Kontor too old) instead of empty lists.
+- **Gap 4** uses the same request key as gap 1.
