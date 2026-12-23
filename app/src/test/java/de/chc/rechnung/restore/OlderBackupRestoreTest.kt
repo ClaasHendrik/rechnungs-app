@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
 /**
- * C5: a backup made with an older app (schema 36, 40, 43) restores into today's Kontor; every row and column the old
+ * C5: a backup made with an older app (schema 36, 40, 43, 44) restores into today's Kontor; every row and column the old
  * version had is still there with the same value after the migrations.
  */
 abstract class OlderBackup(private val version: Int) {
@@ -44,7 +44,7 @@ abstract class OlderBackup(private val version: Int) {
         BackupService.restore(app, (BackupService.inspect(BackupService.encode(contents, null), null) as BackupService.Inspection.Ok).contents)
 
         val db = app.database.openHelper.writableDatabase // runs the migrations and Room's schema check
-        assertTrue(db.version >= 43)
+        assertTrue(db.version >= 44)
         val after = dumpTables(db, columns)
         rows.keys.forEach { assertEquals("table $it (from schema $version)", rows[it], after[it]) }
         assertEquals(mapOf("belege/TEST-alt.jpg" to "010203"), dumpFiles(app))
@@ -54,3 +54,4 @@ abstract class OlderBackup(private val version: Int) {
 @RunWith(AndroidJUnit4::class) class Backup36RestoreTest : OlderBackup(36)
 @RunWith(AndroidJUnit4::class) class Backup40RestoreTest : OlderBackup(40)
 @RunWith(AndroidJUnit4::class) class Backup43RestoreTest : OlderBackup(43)
+@RunWith(AndroidJUnit4::class) class Backup44RestoreTest : OlderBackup(44)
