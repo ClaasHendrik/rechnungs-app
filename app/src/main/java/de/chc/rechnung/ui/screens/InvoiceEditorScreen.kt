@@ -1,5 +1,7 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.PositionsHeader
+import de.chc.rechnung.ui.components.AttributeSummaryRow
 import de.chc.rechnung.ui.components.counted
 import de.chc.rechnung.ui.components.removeWithUndo
 import androidx.compose.foundation.layout.offset
@@ -506,21 +508,10 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             }
 
             HorizontalDivider()
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Positionen", fontWeight = FontWeight.Bold)
-                if (isEditable) {
-                    Row {
-                        if (products.isNotEmpty()) {
-                            TextButton(onClick = { showProductPicker = true }) {
-                                Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog")
-                            }
-                        }
-                        TextButton(onClick = { lines.add(EditableLine().let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it }) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 8.dp)) {
-                            Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei")
-                        }
-                    }
-                }
-            }
+            PositionsHeader(
+                canAdd = isEditable, hasCatalog = products.isNotEmpty(), onFromCatalog = { showProductPicker = true },
+                onFree = { lines.add(EditableLine().let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it }) }
+            )
 
             if (effectiveKleinunternehmer) {
                 Text(
@@ -1023,18 +1014,7 @@ private fun LineItemEditor(
                 }
             }
             if (categories.isNotEmpty()) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        attributeSummary.ifBlank { "Keine Merkmale gewählt" },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                    if (enabled) {
-                        TextButton(onClick = { showAttributeEditor = !showAttributeEditor }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 8.dp)) {
-                            Text(if (showAttributeEditor) "Fertig" else "Merkmale")
-                        }
-                    }
-                }
+                AttributeSummaryRow(attributeSummary, editing = showAttributeEditor, canEdit = enabled, onToggle = { showAttributeEditor = !showAttributeEditor })
                 if (showAttributeEditor && enabled) {
                     AttributeValuesEditor(
                         categories = categories,

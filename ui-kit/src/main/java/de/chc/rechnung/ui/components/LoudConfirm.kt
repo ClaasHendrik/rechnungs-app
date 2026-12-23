@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -72,7 +73,8 @@ fun LoudConfirmDialog(
                     )
                 }
                 Column(
-                    Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(20.dp),
+                    // The weight makes the buttons be measured first: with large text the message scrolls, „Abbrechen“ stays.
+                    Modifier.weight(1f, fill = false).heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     content()
@@ -82,7 +84,7 @@ fun LoudConfirmDialog(
                         onClick = onConfirm, enabled = confirmEnabled,
                         colors = ButtonDefaults.buttonColors(containerColor = red, contentColor = MaterialTheme.colorScheme.onError),
                         modifier = Modifier.fillMaxWidth()
-                    ) { FitText(confirmLabel, fontWeight = FontWeight.Bold) }
+                    ) { Text(confirmLabel, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(dismissLabel) }
                 }
             }
