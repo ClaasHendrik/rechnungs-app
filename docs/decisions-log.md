@@ -3483,3 +3483,9 @@ Tests: 672 app tests, three failed under load and passed alone (Guide737PhoneTes
 StevenVorschauTestPhone); 1 skipped; module tests green, zeiten AllOrNothingTest only when run alone. StevenVorschauTestPhone
 is now on the known-flaky list (passed alone twice); the other two new ones are watched: a second time means a look at the cause.
 Not tested on a real device by us. The next code change starts version 770.
+
+### 23.12.2026 – Goal: the complete, workable Bruce suite; M, C, W and B work independently (Claas, M chat)
+Claas set „the workable full Bruce suite“ as target state. For things that can be changed with limited effort we take the
+risk of being wrong, record every such decision and run them by him later; when uncertain we ask. Finish line, stages and
+limits: `docs/planung/CHC-KON-Suite-Zielplan-261223-v1.md`. Decisions taken without asking:
+`docs/planung/CHC-KON-Entscheidungsliste-Suite-261223-v1.md` (S-1 to S-5 so far).
