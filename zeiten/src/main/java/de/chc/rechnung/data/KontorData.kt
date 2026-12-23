@@ -6,6 +6,7 @@ import de.chc.verbund.KontorClient
 import de.chc.verbund.KontorConnection
 import de.chc.verbund.StrictReadsKey
 import de.chc.verbund.Verbund
+import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -22,19 +23,34 @@ import de.chc.verbund.KontorZeitenContract as C
 class KontorData(private val context: Context) {
     companion object {
         /** Test hook (Robolectric has no second app): one call into Kontor, null if Kontor is missing or refuses. */
-        @Volatile var call: (Context, String, String?) -> Bundle? = { ctx, method, arg ->
-            KontorClient.kontorPackage(ctx)?.let { Verbund.call(ctx, it, method, arg) }
+        @Volatile var call: (Context, String, String?, Bundle?) -> Bundle? = { ctx, method, arg, extras ->
+            KontorClient.kontorPackage(ctx)?.let { Verbund.call(ctx, it, method, arg, extras) }
         }
     }
 
     private suspend fun json(method: String, arg: String? = null): String? = withContext(Dispatchers.IO) {
-        val answer = runCatching { C.json(call(context, method, arg)) }.getOrNull()
-        // 770: no answer is not „nothing there“: said on screen, and a save or delete stops.
-        if (answer == null) {
-            if (kotlin.coroutines.coroutineContext[StrictReadsKey] != null) throw de.chc.rechnung.zeiten.Zeiten.Locked(C.NO_KONTOR)
-            KontorConnection.reportFailedRead()
-        }
+        val answer = runCatching { C.json(call(context, method, arg, null)) }.getOrNull()
+        if (answer == null) unanswered()
         answer
+    }
+
+    /** 770: no answer is not „nothing there“: said on screen, and a save or delete stops. */
+    private suspend fun unanswered() {
+        if (kotlin.coroutines.coroutineContext[StrictReadsKey] != null) throw de.chc.rechnung.zeiten.Zeiten.Locked(C.NO_KONTOR)
+        KontorConnection.reportFailedRead()
+    }
+
+    private class NoPage : Exception()
+
+    /** A long list in pages ([VerbundPaging]). A page without an answer fails the whole read: never a part as if all. */
+    private suspend fun <T> paged(method: String, decode: (String?) -> List<T>): List<T> = withContext(Dispatchers.IO) {
+        try {
+            VerbundPaging.all(VerbundPaging.ROWS) { extras ->
+                val b = runCatching { call(context, method, null, extras) }.getOrNull() ?: throw NoPage()
+                val json = C.json(b)?.takeIf { runCatching { org.json.JSONArray(it) }.isSuccess } ?: throw NoPage()
+                decode(json) to VerbundPaging.next(b)
+            }
+        } catch (e: NoPage) { unanswered(); emptyList() }
     }
 
     private fun dateOrNull(s: String?): LocalDate? = s?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -50,7 +66,7 @@ class KontorData(private val context: Context) {
     val templates = Templates()
 
     inner class Customers {
-        suspend fun getAll(): List<Customer> = C.customers(json(C.CUSTOMERS)).map { Customer(it.id, it.name, it.city, it.number.ifBlank { null }, it.draft, it.street, it.houseNumber, it.postalCode) }
+        suspend fun getAll(): List<Customer> = paged(C.CUSTOMERS, C::customers).map { Customer(it.id, it.name, it.city, it.number.ifBlank { null }, it.draft, it.street, it.houseNumber, it.postalCode) }
         suspend fun getById(id: Long): Customer? = getAll().firstOrNull { it.id == id }
         fun observeAll(): Flow<List<Customer>> = live { getAll() }
     }
@@ -72,7 +88,7 @@ class KontorData(private val context: Context) {
     )
 
     inner class Offers {
-        suspend fun getAll(): List<Offer> = C.docs(json(C.OFFERS)).map(::offer)
+        suspend fun getAll(): List<Offer> = paged(C.OFFERS, C::docs).map(::offer)
         suspend fun getById(id: Long): Offer? = getWithLineItems(id)?.offer
         suspend fun getWithLineItems(id: Long): OfferWithLineItems? = C.doc(json(C.OFFERS, id.toString()))?.let { d ->
             OfferWithLineItems(offer(d), d.lines.map {
@@ -92,7 +108,8 @@ class KontorData(private val context: Context) {
     )
 
     inner class Orders {
-        suspend fun getAll(): List<Order> = C.docs(json(C.ORDERS)).map(::order)
+        // Kontor's order (date, then id, newest first): pages come by id.
+        suspend fun getAll(): List<Order> = paged(C.ORDERS, C::docs).sortedWith(compareByDescending<C.Doc> { it.date }.thenByDescending { it.id }).map(::order)
         suspend fun getById(id: Long): Order? = getWithLineItems(id)?.order
         suspend fun getWithLineItems(id: Long): OrderWithLineItems? = C.doc(json(C.ORDERS, id.toString()))?.let { d ->
             OrderWithLineItems(order(d), d.lines.map {
@@ -104,7 +121,7 @@ class KontorData(private val context: Context) {
     }
 
     inner class Invoices {
-        suspend fun getAll(): List<Invoice> = C.invoices(json(C.INVOICES)).map {
+        suspend fun getAll(): List<Invoice> = paged(C.INVOICES, C::invoices).map {
             Invoice(it.id, it.number.ifBlank { null }, it.customerId ?: 0, date(it.date), InvoiceStatus.entries.firstOrNull { s -> s.name == it.status } ?: InvoiceStatus.DRAFT)
         }
         suspend fun getById(id: Long): Invoice? = getAll().firstOrNull { it.id == id }

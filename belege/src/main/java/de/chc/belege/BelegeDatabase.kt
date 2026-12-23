@@ -36,6 +36,7 @@ abstract class BelegeDatabase : RoomDatabase() {
     abstract fun bankStatementDao(): BankStatementDao
     abstract fun expenseLineDao(): ExpenseLineDao
     abstract fun bankLineDao(): BankLineDao
+    abstract fun belegePageDao(): de.chc.rechnung.belege.BelegePageDao
     abstract fun bankCsvMappingDao(): BankCsvMappingDao
 
     companion object {

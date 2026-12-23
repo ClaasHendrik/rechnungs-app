@@ -6,6 +6,7 @@ import de.chc.rechnung.data.KontorData
 import de.chc.rechnung.zeiten.DraftInvoiceFromProject
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.Zeiten
+import de.chc.verbund.PendingRequests
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
@@ -27,7 +28,10 @@ class KontorDraftInvoice(private val context: Context) : DraftInvoiceFromProject
             project.siteStreet, project.siteHouseNumber, project.sitePostalCode, project.siteCity, project.siteAddressEnabled,
             entryIds,
         )
-        val answer = withContext(Dispatchers.IO) { runCatching { KontorData.call(context, C.DRAFT_FROM_PROJECT, C.draftRequestJson(request)) }.getOrNull() }
+        val arg = C.draftRequestJson(request)
+        val answer = withContext(Dispatchers.IO) {
+            runCatching { PendingRequests.send(context, C.DRAFT_FROM_PROJECT + arg) { KontorData.call(context, C.DRAFT_FROM_PROJECT, arg, it) } }.getOrNull()
+        }
             ?: throw Zeiten.Locked("Kontor ist nicht erreichbar. Rechnungen entstehen in Kontor – bitte Kontor installieren oder öffnen.")
         val result = C.draftResult(C.json(answer))
         return result.invoiceId?.takeIf { result.ok } ?: throw Zeiten.Locked(de.chc.verbund.KontorZeitenContract.calm(result.error, "Kontor konnte den Entwurf nicht anlegen. Bitte versuchen Sie es noch einmal."))
