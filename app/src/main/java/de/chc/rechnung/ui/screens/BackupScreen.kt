@@ -70,7 +70,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
     var showPasswordOff by remember { mutableStateOf(false) }
 
     // Restore flow state
-    var pendingBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var pendingFile by remember { mutableStateOf<File?>(null) }
     var askPassword by remember { mutableStateOf(false) }
     var passwordError by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf<Pair<BackupContents, BackupManifest>?>(null) }
@@ -90,17 +90,17 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
         }
     }
 
-    fun inspectAndConfirm(bytes: ByteArray, password: String?) {
+    fun inspectAndConfirm(file: File, password: String?) {
         scope.launch {
             busy = true
-            val result = withContext(Dispatchers.Default) { BackupService.inspect(bytes, password) }
+            val result = withContext(Dispatchers.IO) { BackupService.inspect(app, file, password) }
             busy = false
             when (result) {
-                BackupService.Inspection.NeedsPassword -> { pendingBytes = bytes; passwordError = null; askPassword = true }
-                BackupService.Inspection.WrongPassword -> { pendingBytes = bytes; passwordError = "Passwort falsch."; askPassword = true }
-                is BackupService.Inspection.Invalid -> { askPassword = false; message = result.message }
+                BackupService.Inspection.NeedsPassword -> { pendingFile = file; passwordError = null; askPassword = true }
+                BackupService.Inspection.WrongPassword -> { pendingFile = file; passwordError = "Passwort falsch."; askPassword = true }
+                is BackupService.Inspection.Invalid -> { askPassword = false; pendingFile = null; BackupService.discard(app, file); message = result.message }
                 is BackupService.Inspection.Ok -> {
-                    askPassword = false; pendingBytes = null
+                    askPassword = false; pendingFile = null; BackupService.discard(app, file)
                     confirm = result.contents to BackupService.currentManifest(app)
                 }
             }
@@ -134,16 +134,12 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
     val pickRestoreFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
-                var tooBig = false
-                val bytes = withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.contentResolver.openInputStream(uri)?.use {
-                            de.chc.rechnung.IncomingFiles.readCapped(it, de.chc.rechnung.IncomingFiles.MAX_BACKUP_BYTES).also { b -> tooBig = b == null }
-                        }
-                    }.getOrNull()
-                }
-                if (tooBig) message = "Die Datei ist größer als 200 MB – das ist keine Sicherung dieser App."
-                else if (bytes == null) message = "Datei konnte nicht gelesen werden." else inspectAndConfirm(bytes, null)
+                busy = true
+                val file = runCatching { BackupService.receive(app) { context.contentResolver.openInputStream(uri) } }
+                busy = false
+                val f = file.getOrNull()
+                if (f != null) inspectAndConfirm(f, null)
+                else message = (file.exceptionOrNull() as? IllegalStateException)?.message ?: "Datei konnte nicht gelesen werden."
             }
         }
     }
@@ -317,7 +313,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                                     val password = config.password
                                     val name = BackupService.fileName(encrypted = password != null, manual = true)
                                     val file = withContext(Dispatchers.IO) {
-                                        ShareHelper.cacheFile(context, name).apply { writeBytes(BackupService.encode(BackupService.collect(app), password)) }
+                                        ShareHelper.cacheFile(context, name).also { f -> BackupService.collect(app).use { BackupService.writeChecked(it, f, password) } }
                                     }
                                     ShareHelper.share(context, file, BackupService.mimeType(name), "Kontor-Sicherung", "Vollständige Sicherung von Kontor im Anhang.")
                                 }.onFailure { message = "Backup fehlgeschlagen: ${it.message}" }
@@ -346,8 +342,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                 Text("Sicherungen auf diesem Gerät", style = MaterialTheme.typography.titleSmall)
                 localBackups.forEach { f -> LocalBackupRow(f, enabled = !busy) {
                     scope.launch {
-                        val bytes = withContext(Dispatchers.IO) { f.readBytes() }
-                        inspectAndConfirm(bytes, null)
+                        inspectAndConfirm(f, null)
                     }
                 } }
             }
@@ -431,10 +426,10 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
             dismissButton = { TextButton(onClick = { showPasswordOff = false }) { Text("Abbrechen") } }
         )
     }
-    if (askPassword && pendingBytes != null) {
+    if (askPassword && pendingFile != null) {
         var pw by remember { mutableStateOf("") }
         AlertDialog(
-            onDismissRequest = { askPassword = false; pendingBytes = null },
+            onDismissRequest = { askPassword = false; pendingFile?.let { BackupService.discard(app, it) }; pendingFile = null },
             title = { Text("Passwort des Backups") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -447,8 +442,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                     passwordError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
             },
-            confirmButton = { TextButton(onClick = { pendingBytes?.let { inspectAndConfirm(it, pw) } }, enabled = pw.isNotEmpty() && !busy) { Text("Öffnen") } },
-            dismissButton = { TextButton(onClick = { askPassword = false; pendingBytes = null }) { Text("Abbrechen") } }
+            confirmButton = { TextButton(onClick = { pendingFile?.let { inspectAndConfirm(it, pw) } }, enabled = pw.isNotEmpty() && !busy) { Text("Öffnen") } },
+            dismissButton = { TextButton(onClick = { askPassword = false; pendingFile?.let { BackupService.discard(app, it) }; pendingFile = null }) { Text("Abbrechen") } }
         )
     }
     confirm?.let { (contents, current) ->
@@ -468,7 +463,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                 s.value
             },
             busy = busy,
-            onDismiss = { confirm = null },
+            onDismiss = { contents.close(); confirm = null },
             onConfirm = {
                 scope.launch {
                     busy = true
@@ -476,7 +471,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                         BackupService.restore(app, contents)
                         RestartActivity.restartApp(context)
                     } catch (e: Exception) {
-                        busy = false; confirm = null
+                        contents.close(); busy = false; confirm = null
                         message = "Wiederherstellen fehlgeschlagen: ${e.message}. Die Sicherheitskopie liegt unter „Sicherungen auf diesem Gerät“."
                     }
                 }
