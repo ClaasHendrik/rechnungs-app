@@ -3,7 +3,7 @@
 **Summary.** An outgoing bank line suggests the fitting receipt (`Expense`) or supplier invoice (`ReceivedInvoice`). The
 user confirms every match; it happens once, both or nothing, and can be undone. A match is a **link, not a booking**: it
 changes no amount, date, tax rate, category or „Bezahlt mit“, so the DATEV bookings stay the same. Kontor only.
-**One point needs M before schema 44 leaves the house: question 1.**
+**Answered by M the same day; the decisions are at the end.**
 
 ## Matching rules (first hit wins; amounts compared in cents against what is still unpaid on the document)
 | Rule | Condition | Shown as |
@@ -27,8 +27,8 @@ changes no amount, date, tax rate, category or „Bezahlt mit“, so the DATEV b
 | Case | Phase 1 |
 |---|---|
 | Part payments, several payments for one document | yes: the document stays open until the sum is reached („300,00 € von 500,00 € bezahlt“) |
-| Less paid (Skonto) | user ticks „Damit ist die Rechnung bezahlt“. The receipt's amount and tax stay as they are (question 3) |
-| One payment for several documents (collective transfer, credit card bill) | **not possible with one id per line → question 1** |
+| Less paid (Skonto) | user ticks „Damit ist die Rechnung bezahlt“. The receipt's amount and tax stay as they are (decision 3) |
+| One payment for several documents (collective transfer, credit card bill) | yes, through `bank_line_links`: the user picks the documents; the payment stays open until the sum is reached |
 | Private withdrawal, bank fee, wages, tax, loan, transfer between own accounts | „Ohne Beleg erledigt“ (status IGNORED) with „Rückgängig“; no tax statement by us |
 | The same purchase stored as receipt and as e-invoice | both fit → the user chooses, no guess |
 | Money back from a supplier | not in phase 1 (incoming line) |
@@ -40,11 +40,12 @@ changes no amount, date, tax rate, category or „Bezahlt mit“, so the DATEV b
 - **After the tax export:** linking and undoing stay allowed, because no booking field changes; no correction entry,
   `exportedAt` untouched.
 - `ReceivedInvoice.paid` is set when the sum is reached or the user says so. This shows in two existing places: „Bezahlt
-  (Merker)“ in `Eingangsrechnungen.csv` and the hint in the export check, exactly as if ticked by hand (question 2).
-- Undo at once restores the earlier state exactly. Later („Zuordnung lösen“) a small dialog asks whether the invoice
-  stays marked as paid.
-- A linked document that is deleted: the line counts as open again (the query checks that the document still exists), so
-  the delete code needs no change.
+  (Merker)“ in `Eingangsrechnungen.csv` and the hint in the export check, exactly as if ticked by hand (decision 2).
+- Undo („Rückgängig“ or later „Zuordnung lösen“) takes the link away, and `paid` only if this match had set it.
+- A match does not write `bank_lines.status`. A payment is open while its links add up to less than its amount and it is
+  not IGNORED. A deleted document takes its links along (cascade), so the payment is open again without extra code.
+- **Belege data moved to the Belege app (old installs, `BelegeMoved`):** Kontor's tables are a copy there, and every
+  refresh deletes and rewrites them, which would delete the links too. Kontor offers no matching in that state.
 - **Old lines:** outgoing lines have been stored since 747 without being shown. So no „214 Zahlungen prüfen“: the card
   counts only lines with a suggestion; the rest is folded under „Ohne Vorschlag“.
 
@@ -52,15 +53,13 @@ changes no amount, date, tax rate, category or „Bezahlt mit“, so the DATEV b
 New Kontor-only package `de.chc.rechnung.ausgang`: `OutgoingMatch` (rules, plain functions), `OutgoingDao`,
 `OutgoingBooking`, `OutgoingUi`. `belege/**` is compiled into the Belege app too, and new methods in `BankLineDao` would
 break `RemoteBelege`; hence a separate DAO.
-**Needed from M (outside my files):** (1) one line in `AppDatabase` for `OutgoingDao`; (2) a slot in `BelegeHost` and its
-twin in `:belege` (empty there), so the card can stand on the „Kontoauszüge“ tab; (3) one line each in
-`ExpenseEditorScreen` and `ReceivedInvoiceScreen` for the card „Bezahlt laut Kontoauszug“.
+Small edits outside the package, made by M2 with M's agreement: (1) one line in `AppDatabase` for `OutgoingDao`; (2) a
+slot in `BelegeHost` and its empty twin in `:belege`, so the card can stand on the „Kontoauszüge“ tab; (3) one line each
+in `ExpenseEditorScreen` and `ReceivedInvoiceScreen` for the card „Bezahlt laut Kontoauszug“.
 
-## Questions to M (my default is used until you answer)
-1. **Link table instead of two columns?** Two ids on `bank_lines` allow one document per payment. Collective transfers and
-   credit card bills are everyday cases, and adding a table later leaves two sources of truth. Recommendation, as 44 is
-   not handed out yet: `bank_line_links(id, bankLineId, expenseId?, receivedInvoiceId?, amount)` instead of the columns.
-   Default if you keep the columns: one document per payment, collective payments „Ohne Beleg erledigt“.
-2. Set `paid` through a confirmed match, although it shows in the CSV? Default: yes, format unchanged.
-3. Skonto on a receipt lowers the input tax; we only link. Default: hint „Betrag auf dem Beleg prüfen“, no
-   calculation. Worth a question to the tax advisor.
+## Decisions (M, 23.12.2026)
+1. Schema 44 gets the table `bank_line_links` (id, bankLineId, expenseId?, receivedInvoiceId?, amount, createdAt; unique per
+   line and document; cascade on delete) instead of two columns. Exactly one document per link, and links not above the
+   payment, are checked in the transaction. Requested by M2, not yet confirmed: column `setPaid`.
+2. A confirmed match sets `ReceivedInvoice.paid`; undoing takes it back only if the match had set it.
+3. Skonto: a hint only, no calculation. On M's list for the tax advisor.
