@@ -3,7 +3,8 @@
 // the older header X-Ablage-Key is still accepted.
 // Request: POST upload.php?folder=<folder>&name=<file>&part=<0..n-1>&parts=<n>[&sha256=<hex>]
 // Body: raw bytes of that part. Parts must arrive in order; the last part assembles the file.
-// Existing files are never overwritten (keep everything).
+// Existing files are never overwritten (keep everything). After an upload, older versions of the same series move to
+// "00 Archiv"; if the upload itself is the older one, it is the one that moves.
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
@@ -14,19 +15,7 @@ $cfg = ablage_config();
 if ($cfg === null) {
     ablage_json(503, ['error' => 'not set up']);
 }
-$auth = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
-if ($auth === '' && function_exists('getallheaders')) {
-    foreach (getallheaders() as $k => $v) {
-        if (strcasecmp($k, 'Authorization') === 0) {
-            $auth = (string) $v;
-        }
-    }
-}
-$key = preg_match('/^Bearer\s+(\S+)$/i', $auth, $m) ? $m[1] : (string) ($_SERVER['HTTP_X_ABLAGE_KEY'] ?? '');
-if ($key === '' || !password_verify($key, (string) $cfg['upload_key'])) {
-    sleep(1);
-    ablage_json(401, ['error' => 'wrong key']);
-}
+ablage_require_key($cfg);
 
 $folder = (string) ($_GET['folder'] ?? '');
 $name = (string) ($_GET['name'] ?? '');
@@ -48,7 +37,7 @@ if ($sha !== '' && !preg_match('/^[0-9a-f]{64}$/', $sha)) {
 }
 
 $target = ABLAGE_FILES . '/' . $folder . '/' . $name;
-if (is_file($target)) {
+if (is_file($target) || is_file(ABLAGE_FILES . '/' . ABLAGE_ARCHIVE . '/' . $folder . '/' . $name)) {
     ablage_json(409, ['error' => 'file exists – files are never overwritten; use a new version number']);
 }
 if (!is_dir(ABLAGE_TMP)) {
@@ -90,4 +79,6 @@ if (!is_dir(dirname($target))) {
 }
 rename($tmp, $target);
 unlink($tmp . '.n');
-ablage_json(201, ['ok' => true, 'file' => $folder . '/' . $name, 'size' => filesize($target), 'sha256' => $actual]);
+$size = filesize($target);
+$archived = ablage_tidy($folder);
+ablage_json(201, ['ok' => true, 'file' => $folder . '/' . $name, 'size' => $size, 'sha256' => $actual, 'archived' => $archived]);

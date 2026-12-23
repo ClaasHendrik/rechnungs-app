@@ -21,6 +21,9 @@ const ABLAGE_FOLDERS = [
     '07 Projekt & Leitlinien',
 ];
 
+// Older versions are moved here (same sub-folders). Nothing but ablage_tidy() writes into it: uploads can't.
+const ABLAGE_ARCHIVE = '00 Archiv';
+
 // Only these file types are accepted. Never anything a web server could run.
 const ABLAGE_EXTENSIONS = ['apk', 'aab', 'pdf', 'pptx', 'docx', 'xlsx', 'zip', 'md', 'csv', 'txt', 'png', 'jpg', 'json'];
 
@@ -83,4 +86,78 @@ function ablage_json(int $status, array $body): void
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
+}
+
+// Splits "CHC-KON-<content>-<yymmdd>-v<version>[-suffix].<ext>". The series is everything except date, version and
+// numeric build suffixes, so "-unterwegs" or "-DE" stay separate series. Other names return null and never move.
+function ablage_version(string $name): ?array
+{
+    if (!preg_match('/^(CHC-KON-.+?)-(\d{6})-v(\d+(?:\.\d+)*)((?:-[A-Za-z0-9_]+)*)\.([A-Za-z]+)$/', $name, $m)) {
+        return null;
+    }
+    $suffix = array_filter(explode('-', $m[4]), fn($p) => $p !== '' && !ctype_digit($p));
+    // Source zips carry the branch name; together they are one series.
+    $content = preg_replace('/^(CHC-KON-Quellcode)-.*/', '$1', $m[1]);
+    return ['series' => strtolower($content . '|' . implode('-', $suffix) . '|' . $m[5]), 'date' => $m[2], 'version' => $m[3]];
+}
+
+// Keeps the newest file of each series in $folder and moves the others to the archive. Never deletes, never overwrites.
+// Returns the moved (with $dry: the movable) file names.
+function ablage_tidy(string $folder, bool $dry = false, string $base = ABLAGE_FILES): array
+{
+    $dir = $base . '/' . $folder;
+    if (!is_dir($dir)) {
+        return [];
+    }
+    $series = [];
+    foreach (scandir($dir) as $n) {
+        $v = is_file($dir . '/' . $n) ? ablage_version($n) : null;
+        if ($v !== null) {
+            $series[$v['series']][$n] = $v;
+        }
+    }
+    $moved = [];
+    $to = $base . '/' . ABLAGE_ARCHIVE . '/' . $folder;
+    foreach ($series as $files) {
+        uasort($files, fn($a, $b) => strcmp($b['date'], $a['date']) ?: version_compare($b['version'], $a['version']));
+        foreach (array_slice(array_keys($files), 1) as $n) {
+            if (file_exists($to . '/' . $n)) {
+                continue;
+            }
+            if (!$dry) {
+                if (!is_dir($to)) {
+                    mkdir($to, 0750, true);
+                }
+                if (!rename($dir . '/' . $n, $to . '/' . $n)) {
+                    continue;
+                }
+            }
+            $moved[] = $n;
+        }
+    }
+    return $moved;
+}
+
+// Folders that may be read: the seven active ones and their archive twins.
+function ablage_readable_folders(): array
+{
+    return array_merge(ABLAGE_FOLDERS, array_map(fn($f) => ABLAGE_ARCHIVE . '/' . $f, ABLAGE_FOLDERS));
+}
+
+// Ends the request unless it carries the upload key.
+function ablage_require_key(array $cfg): void
+{
+    $auth = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+    if ($auth === '' && function_exists('getallheaders')) {
+        foreach (getallheaders() as $k => $v) {
+            if (strcasecmp($k, 'Authorization') === 0) {
+                $auth = (string) $v;
+            }
+        }
+    }
+    $key = preg_match('/^Bearer\s+(\S+)$/i', $auth, $m) ? $m[1] : (string) ($_SERVER['HTTP_X_ABLAGE_KEY'] ?? '');
+    if ($key === '' || !password_verify($key, (string) $cfg['upload_key'])) {
+        sleep(1);
+        ablage_json(401, ['error' => 'wrong key']);
+    }
 }
