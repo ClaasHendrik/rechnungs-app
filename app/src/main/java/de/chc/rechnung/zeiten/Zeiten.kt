@@ -236,11 +236,18 @@ object Zeiten {
 
     class Locked(message: String) : Exception(message)
 
-    /** Saves a project and returns its id. */
-    suspend fun saveProject(app: RechnungApp, p: Project): Long {
+    /**
+     * Saves a project and returns its id. [opened] is the project as the form loaded it: when the form did not change
+     * the order, what happened to the stored one meanwhile (offer became an order, order copied) is kept.
+     */
+    suspend fun saveProject(app: RechnungApp, p: Project, opened: Project? = null): Long = app.database.withTransaction {
         require(p.name.isNotBlank()) { "Bitte einen Namen für das Projekt eingeben." }
-        val returned = app.database.projectDao().upsert(p.copy(name = p.name.trim()))
-        return if (p.id != 0L) p.id else returned
+        val db = app.database
+        val stored = if (p.id != 0L) db.projectDao().getById(p.id) else null
+        val orderUntouched = stored != null && opened != null && p.orderId == opened.orderId && p.customerId == stored.customerId
+        val row = if (orderUntouched) p.copy(orderId = stored!!.orderId) else p
+        val returned = db.projectDao().upsert(withOfferOrder(db, row.copy(name = p.name.trim())))
+        if (p.id != 0L) p.id else returned
     }
 
     /** Deletes a project with its time entries. Not possible once an entry was billed – close the project instead. */

@@ -586,7 +586,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
                             val saved = Zeiten.saveProject(app, base.copy(
                                 name = name, customerId = customerId, offerId = offerId, orderId = orderId, siteAddressEnabled = siteEnabled,
                                 siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
-                            ))
+                            ), opened = existing)
                             onMain { discardUnfinished(); onDone(saved) }
                         } catch (e: IllegalArgumentException) { message = e.message }
                     }

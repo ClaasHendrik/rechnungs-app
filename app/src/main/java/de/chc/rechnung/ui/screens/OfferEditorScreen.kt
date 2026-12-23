@@ -177,13 +177,30 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it; discardUnfinished() }
     }
 
-    /** Runs one action of the offer block. A refused one (the offer changed meanwhile) just shows the current state. */
+    var actionProblem by remember { mutableStateOf<String?>(null) }
+
+    /**
+     * Runs one action of the offer block. If it is refused because the offer changed meanwhile, the reloaded screen is
+     * the answer; if the offer is as before, say why nothing happened.
+     */
     fun act(action: suspend () -> Unit) {
         if (converting) return
         converting = true
+        actionProblem = null
+        fun state(o: Offer?) = listOf(o?.invoiceId, o?.orderId, o?.acceptedAt, o?.rejectedAt)
         scope.launch {
-            try { action() } catch (e: IllegalStateException) { android.util.Log.w("OfferEditor", "refused", e) }
+            val before = state(app.database.offerDao().getById(savedId))
+            var refused = false
+            try { action() } catch (e: IllegalStateException) {
+                android.util.Log.w("OfferEditor", "refused", e)
+                refused = true
+            }
             reload(savedId)
+            if (refused && state(current) == before) {
+                actionProblem = if (app.database.invoiceTemplateDao().getDefault() == null)
+                    "Es ist kein Vordruck als Standard festgelegt. Bitte wählen Sie einen unter „Vordrucke“."
+                else "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal."
+            }
             converting = false
         }
     }
@@ -386,6 +403,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     }
                 }
             }
+
+            actionProblem?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
 
             // 736: hours for this offer are recorded in "Zeiten & Projekte" – the project takes customer and address from here.
             if (de.chc.rechnung.Modules.zeiten && locked && current?.status != OfferStatus.ABGELEHNT) {
