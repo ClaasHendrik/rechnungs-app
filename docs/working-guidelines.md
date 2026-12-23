@@ -141,3 +141,13 @@ the target plan counts as reached and before launch, all rows for all apps.
 - **„cmp“ (Claas, 22.12.2026)** = „check mail please“: read the notifications until none remain and act on them. In chat
   Claas may be called „Gru Jr.“; never in app texts or documents for others. The letters M, C, W, B are fixed.
 - Former roles (S, Z, P until 21.12.) ended; their mailboxes stay as history.
+
+## Sessions working at the same time (Claas, 23.12.2026)
+- The account allows only a limited number of sessions **working** at once (message „Too many tasks at once“). No number is
+  published; seen on 23.12.: eight worked, the ninth was refused. Two places stay free for Claas's own tasks,
+  so **Bruce uses six at most, M included.** Resting sessions don't count, but every mail check counts while it runs.
+- M decides who works and who rests, and wakes with a message („C3, start“). A resting session has pushed its work and
+  paused its mail checks; it switches them on again when woken. A message to it waits until a place is free.
+- Finished a package: push, tell M, then rest until M gives the next one.
+- Tests that must pass before a commit stand in front of it with `&&`, never with `;` (M, 23.12.: a failed run was
+  committed locally that way, noticed before the push).

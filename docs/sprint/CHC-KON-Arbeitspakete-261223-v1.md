@@ -41,7 +41,7 @@ Today `BankImport.suggest` ignores amounts ≤ 0. Goal: an outgoing bank line su
 supplier invoice (`ReceivedInvoice`), the user confirms, the line is marked done and the link is visible from both sides;
 it can be undone. Never automatic. Same safety as incoming payments: read
 `PaymentBooking.bookBankLine` and the log entry „770, suite map gap 1“ (once only, both or nothing).
-Schema 44 brings `bank_lines.expenseId` and `bank_lines.receivedInvoiceId` (nullable). Start with a one-page design to M
+Schema 44 brings the table `bank_line_links` (`data/Schema44.kt`). Start with a one-page design to M
 (matching rules, partial payments, one payment for several receipts, private withdrawals, fees; locks after the tax
 export), don't wait for an answer longer than you need. **Phase 1 is Kontor only** (`belege/bank/**` in `:app` and new files);
 the separate Belege app follows after 770, because M is changing its code now. The export must not change without M.
