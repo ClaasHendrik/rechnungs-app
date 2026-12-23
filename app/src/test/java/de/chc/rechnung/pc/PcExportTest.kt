@@ -69,7 +69,7 @@ class PcExportTest {
         // Restore: the backup part reads like a normal backup; pc/ is ignored.
         val normal = BackupService.collect(app)
         val back = BackupArchive.read(zip)
-        assertArrayEquals(normal.database, back.database)
+        assertArrayEquals(normal.database.bytes(), back.database.bytes())
         assertEquals(normal.files.keys, back.files.keys)
         assertFalse(back.files.keys.any { it.startsWith("pc") || it.startsWith(PcExport.CACHE_DIR) })
         assertEquals(JSONObject(normal.settingsJson).toString(), JSONObject(back.settingsJson).toString())

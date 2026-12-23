@@ -38,6 +38,8 @@ main session (start screen, app icon, labels, possibly invoice-number formats an
   `daten_lesbar.json`, `files/…`. Open a **copy** of the database read-only (e.g. sqlite-jdbc). Table layout:
   `app/schemas/de.chc.rechnung.data.AppDatabase/24.json`. **Refuse** files with a newer backup format or schema
   version than the desktop app knows, with a plain German message ("Bitte Kontor für Windows aktualisieren").
+- **Since 0.9.54 (build 770):** encrypted files with more than 16 MB of content use `RAPPBAK2` instead: the same ZIP in sealed
+  segments. Layout in the header comment of `app/.../domain/backup/SegmentedCipher.kt`; the PC program still has to learn it.
 - **PDFs:** the Android PDF code draws on `android.graphics` and cannot run on the desktop. Proposal: the tablet puts
   the PDFs of all finalised documents into the "Für den PC" file (main session builds that), and the desktop shows and
   prints exactly those. That keeps reprints identical to the original (GoBD) and avoids a second renderer. Drafts are

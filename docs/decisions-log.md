@@ -2,12 +2,7 @@
 
 > Running log of decisions made in the cloud-dev chat, starting 03.11.2026. Append, don't rewrite — each entry keeps the date and stays even if a later entry supersedes it. Purpose: survive context loss (chat compaction, worker restarts) without re-litigating settled questions.
 
-## 2026-11-03 — Module strategy
-
-- **Module list** (from `docs/briefing-logo-icons.md`, unchanged): Rechnungen (Kern, shipped), Angebote, **Aufträge & Lieferungen**, Lager & Einkauf, Termine & Einsatzplanung, Zeiten & Projekte, Belege & Ausgaben, Archiv, Auswertungen, Team & Abgleich. Order within the list not final.
-- **Pilot module: Aufträge & Lieferungen.** Reasoning: "translates into sales" (Claas), reuses most of the existing domain (customers, products, addresses, PDF rendering, number series) — lowest marginal effort of any module.
-- **Belege & Ausgaben** (cash-register-style businesses, opens a much larger market) — real candidate, but deferred until **after go-live (01.01.2027)**. It doesn't depend on Aufträge & Lieferungen technically, so could in principle run in parallel later, but the friend's business doesn't need it and go-live focus takes priority now.
-- **Auswertungen (reporting)** — deliberately last. Claas's own reasoning, endorsed: it reads across every other module, so building it early just guarantees rework with each new module added afterwards.
+> Strategy and planning entries are kept in the storage area, not here (Claas, 23.12.2026).
 
 ## 2026-11-03 — Architecture
 
@@ -37,16 +32,6 @@
 
 - The app suite's internal/working name is **"Bruce"** (Bruce Springsteen reference) — values the suite should embody at every level: honesty, humility, adaptability, consideration for people and culture, respect, consistent and sustained delivery of results, "working man attitude", social awareness, fairness. A useful design-principle checkpoint for later decisions (pricing fairness, marketing tone, etc.).
 - **Not the public product name.** D46 (distinctive, trademark-safe product name) is still open and unrelated — "Bruce" has no in-app meaning and will never appear to end users.
-
-## 2026-11-04 — Module sequence (Claas's priority, update to 03.11. placement)
-
-- **Parallel start:** Angebote + Zeiten & Projekte
-- **Then:** Termine & Einsatzplanung — the scheduling/dispatch "other side" of Zeiten & Projekte's time-tracking
-- **Then:** Lager & Einkauf
-- **Then:** Team & Abgleich
-- **Archiv:** undecided ("we'll see")
-- **Open:** where Belege & Ausgaben (previously: first market-expansion bet, after go-live) and Auswertungen (previously: last, once other modules exist) fit relative to this new list — not mentioned in the 04.11. prioritization, needs explicit confirmation.
-- **Open:** Lager & Einkauf's inventory scope (raw material / WIP / finished-goods / retail-resale levels) — not yet decided, see discussion 04.11.
 
 ## 2026-11-04 — Signing key, parked
 
@@ -90,21 +75,6 @@ Effect: dissolves the "conflicting process" finding in the business-process-map 
 
 Aside, logged for someday/separate, not scoped now: a genuinely separate register-substitute app, possibly with a WiFi receipt printer (Claas's own idea).
 
-## 2026-11-06 — External input from "SourceB" (Claas's friend) — cross-checked, logged
-
-Claas brought in two documents from an outside source, explicitly as decision support rather than authority — his own framing: "what we, you and I, decide together here is still the final decision, the information I bring in from the outside is supposed to be decision support... force us to think closer about our decisions to ensure that they are solid and sustainable." Full comparison in `docs/business-process-map.md` §7. Headline: mostly confirms and meaningfully enhances the existing analysis; one place it repeats a naming mistake we'd already caught (Großhandel (B2C)); one place it conflicts with a decision made for a specific reason (a full POS/TSE till module) — not adopted, decision unchanged; several genuinely new, useful contributions kept: Aufmaß/Anzahlung/Abnahme/Datanorm terminology, retail shift-planning, the Mischbetrieb legal concept (and the revenue-by-segment Auswertungen idea it motivates), confirmed E-Rechnung dates (receiving mandatory since 1 Jan 2025 — worth reconsidering its "Later" roadmap placement), and the BEG IV 8-year retention figure.
-
-## 2026-11-07 — Open list: further architecture/business thoughts (ongoing, not closed)
-
-Claas is adding to this incrementally — keep appending as more arrives rather than treating it as finished.
-
-1. **Modules as standalone-capable apps, own integral data, seamless merge later.** Goal: each module should be usable as its own standalone app for its specific process (e.g. a driver-only Aufträge & Lieferungen app), carrying whatever data it needs to function alone (e.g. its own customer records) — but if another module needing the same kind of data (e.g. the full Rechnungen suite) is later added to the same device, the two should reconcile seamlessly rather than leave two disconnected copies. **Real tension with the existing architecture, named plainly rather than smoothed over**: this pulls against the 03.11. "one shared `AppDatabase`, not one per module" decision. Reconciliation path most consistent with everything else decided (simplicity-first; reuses patterns already proven here — vCard import, old-invoice import, Room's own version migrations): each module keeps its own local data while standalone; adding a second module/the full app triggers a **one-time import/merge** (one database "promotes" to canonical, the other's data folds in once), not permanent two-way sync between independent databases — that would be a much bigger, genuinely distributed-systems-shaped undertaking, actively avoided unless a real reason surfaces. Doesn't require reworking what's built now (`Order`/`Offer` correctly use the one shared `Customer` table inside the single `:app`) — it sets the bar for whenever the already-deferred Gradle-module/standalone-app split actually happens.
-2. **Website(s).** Domains secured (STRATO PowerWeb Basic package, confirmed 07.11.). Purpose confirmed by Claas (07.11.): `coors-software.com` — the apps/suite, i.e. Bruce; `chc-advisory.com` — business consulting (strategic and OCM); `coors-solutions.com` — umbrella over the other two, not yet decided how to use it. Deliverable: a marketing/promo website on `coors-software.com` linking back to the apps/modules.
-
-## Action items (not Bruce/app-related — tracked here only because this is the running log in use)
-
-- **OCM playbook site.** Claas wants a site (or sub-site) for an Organizational Change Management playbook. Per Claas (07.11.): **unrelated to Bruce/the app entirely** — a separate deliverable, not connected to the module/architecture work above. Logged as a plain action item, not yet scoped.
-
 ## 2026-11-20 — v0.7 backlog (v2) + Product/Price Entry spec (v1) received from the strategy chat
 
 Two documents handed over for 0.7: `CHC-KON-ProductBacklog-261120-v2.md` (36 numbered items + conflicts/open-questions section, explicit M/S/L priorities, **"not yet confirmed by Claas"**) and `CHC-KON-Spec-ProductPriceEntry-261120-v1.md` (F1–F6, fully specified with mockups, Kotlin sketches, acceptance criteria, test cases — "the concept was agreed by Claas on 20.11.2026").
@@ -143,19 +113,6 @@ All five, each committed separately with the full suite green:
 No dedicated automated test for F4's dialog flow (multi-step Compose dialog, no comparable existing UI test to model against) — full suite green plus manual/on-device verification is the safer bet here. Everything else has test coverage: `MigrationTest` (v12→v13, v13→v14), `ProductDuplicationTest` (2 cases), `PriceMatrixKeyboardNavTest` (6 cases, pure math, no DB/Compose rule needed).
 
 **Still open, per the wider backlog (not addressed in this pass):** the 36-item v0.7 backlog's own M/S/L cut, still unconfirmed by Claas; Steven's real price dimensions (wood types, dryness levels, piece length as a dimension or not, delivery as a dimension vs. a flat-fee line) — F1 is generic specifically so this stays configuration, not code, whenever it's decided.
-
-## 2026-11-20 — Business-process principle restated for future modules; three support documents produced
-
-**Clarified by Claas**: "business process leads system process" (adapt the app to how the business actually works, not the reverse — the explicit contrast is standard ERP systems like SAP that impose their own standard process on admin areas) applies to modules **still ahead** (Zeiten & Projekte, Termine & Einsatzplanung, Lager & Einkauf, etc.), not retroactively to the already-approved and shipped F1–F5 work above. Steven hasn't formally run the test cases yet (informal feedback only — product/price entry was the one point he raised); Claas prefers getting this right here over rushing Steven's formal input right now.
-
-Before building anything framed as "business process," I restated my understanding of the actual Lieferhandel loop (order → delivery → invoice → payment, not invoice-first; cash-on-delivery common; pricing structure defined by the business itself via `AttributeCategory`, not hard-coded) and named the real gaps honestly (no order numbering yet, no Lieferschein/signature method, periodic/batch invoicing unsupported) — confirmed as the right shape, with the proviso above that this check was meant to gate future modules, not re-litigate 0.7.
-
-**Three documents produced** (German, Sie-form; PDFs via reportlab, screenshots via Roborazzi/`Feature07ShotsTest.kt`):
-1. `Testfaelle-Geschaeftsprozesse.pdf` — 18 test cases (TC-01…TC-18) across 5 sections (A: Auftrag→Rechnung→Zahlung; B: Angebote; C: eigenen Katalog führen — incl. F1/F2/F3/F4; D: Korrekturen; E: Backup/Steuerberater-Export), each framed as a real business situation first, app steps second, with an honest "noch nicht testbar" note for the Lieferschein/signature and periodic-invoicing gaps.
-2. `Testanleitung.pdf` — how to run them, how to report results/issues, TEST-data-only reminder.
-3. `App-Funktionsuebersicht.pdf` — 15 pages, max 3 features per page, real screenshots, for testers and prospective first customers. Deliberately titled "Rechnungen, Angebote & Aufträge" rather than "Bruce" — the internal codename is explicitly never meant to be customer-facing (see 04.11. entry); the real product name (D46) is still open.
-
-All three delivered to Claas via SendUserFile; not committed to the repo (support/handout material, not project source).
 
 ## 2026-11-21 — Preset customer data found and disabled by default; APK + source archive delivered
 
@@ -556,17 +513,6 @@ Lager & Einkauf and Zeiten & Projekte are Mint there, Mustard/Purple in the PDF;
 Rechnungen is one Coral icon instead of separate Rechnungen (Coral) + Kunden (Mint). Decide
 which wins and align the other.
 
-## 2026-11-28 — Roadmap: E-Rechnung and Auswertungen move up, "in Entwicklung"
-
-Claas: **E-Rechnung** is a main draw and differentiator; **Auswertungen** (reports/KPIs) is
-useful from day one even with only one module — both to be developed soon and in parallel.
-Website (v8) now labels both "In Entwicklung" (Auswertungen keeps its last place in the list).
-**Neither has been started in code yet** — the label commits us to starting both promptly.
-This overrides the 04.11. module order (and CLAUDE.md's "planned" list) for these two modules.
-Open for scoping: E-Rechnung format/profile (ZUGFeRD vs. XRechnung, Storno as 381 or 384,
-Kleinunternehmer as VAT category E, seller ID without USt-IdNr. — see KAL round 3 Q-R3-7);
-Auswertungen' first KPIs (revenue, open items, § 19 limit counter as KAL has).
-
 ## 2026-11-28 — Website v9 released (live on coors-software.com); module colours; app privacy text
 
 - Site is public: draft marker and `noindex` removed (`DRAFT = False`), legal-page draft notes
@@ -780,20 +726,6 @@ built as noted:
   Comic Sans not used: Microsoft licence (cannot be bundled) and no reliable evidence of a
   reading benefit over hyperlegible fonts with good spacing.
 
-## 2026-11-29 — Strategy ideas (recorded, not dev backlog)
-
-Claas, for go-to-market — not to be built now:
-1. **German tax advisors as multipliers** via their small clients. Pitch: clients deliver complete,
-   import-ready (DATEV) data without the advisor selling or supporting software. Claas will pitch
-   to a friend, Jens (tax advisor, Berlin) — a quick public search found no profile under
-   that name (firm name/spelling may differ). Prerequisite: working DATEV export; Steven's advisor
-   is the first real test; the planned "Infoblatt für Ihre Steuerberatung" doubles as pitch material.
-2. **Loadable in-app guides per business type** (firewood, crafts, cleaning, market stall, …):
-   example items/services, typical workflow, suggested settings — usability as the USP.
-3. **Franchise companies as multipliers / large accounts**: unlike advisors they can standardise
-   (one preset package of items, price tables and layout for all franchisees); points to preset
-   packages, later multi-device/central reporting, and a licence per franchise system.
-
 ## 2026-11-30 — 0.8.2 (versionCode 709): Nordlicht II in the app, legible font, large-text check
 
 - **Theme** (`ui/theme/Theme.kt`): the guide's UI tokens light + dark mapped onto Material 3
@@ -823,26 +755,6 @@ Claas, for go-to-market — not to be built now:
   5. Selected list entries / nav indicator use a muted coral tint `#FBE3DE` (not a guide token).
   6. Status words in addition to the guide's "always with icon".
 - PDFs (invoice, offer, reminder, Lieferschein) unchanged — the user's documents.
-
-## 2026-11-30 — Positioning principle: "the spirit of Bruce" (Claas)
-
-- **The difficulty is the product.** ZUGFeRD/XRechnung conformity, tax/GoBD/DATEV hand-over, ease
-  of use and data that stays on the device are hard — that is exactly why small businesses need
-  Kontor, and why it is an advantage for Claas wrapped in an advantage for the customer.
-- **Fair price, deliberately below the competition**, so the advantage is shared: Claas earns from
-  it, the customer saves money, time and worry. No exploitation — a fair deal on both sides.
-- **Self-image (Claas):** not Robin Hood but "The Dark Knight" — a hero with flaws. Fits the
-  project name twice: Bruce Springsteen (honesty, fairness, working-man attitude, consistent
-  delivery) and Bruce Wayne.
-- **The band is complete (Claas, 30.11.):** both Bruces are called "The Boss" (Springsteen by his
-  fans, Wayne as head of Wayne Enterprises) — fitting for an app that helps owners be their own
-  boss. And the pilot user shares his name with **Steven** Van Zandt ("Little Steven"),
-  Springsteen's guitarist in the E Street Band and Silvio Dante in The Sopranos: the loyal
-  companion from day one. Story material for a later "Über uns" page (Steven's consent needed
-  before naming him publicly).
-- **Guard rail for marketing:** comparative claims ("günstiger als …", "einfacher als …") only
-  with verifiable facts (UWG § 6, comparative advertising); positive framing about Kontor itself
-  is always fine.
 
 ## 2026-11-30 — Release key deferred (deadline); export formats research
 
@@ -902,24 +814,6 @@ default; only new invoices (no re-issue of old ones); afterwards completeness ch
   Robolectric's font loading (54 graphics tests failed). APK grew from 19.5 MB to 28.7 MB (pdfbox-android
   with its font/encoding resources) — acceptable for now; can be shrunk later with R8/resource shrinking.
   Still no INTERNET permission (checked with aapt).
-
-## 2026-12-01 — Steven's tax advisor: info package received; module status file
-
-- **Steven's tax office uses DATEV** (an ETL tax office): it proposes **DATEV Unternehmen online**
-  (business documents; cost to Steven about €11/month plus set-up/training at the office's hourly rate)
-  and **DATEV Meine Steuern** (private tax documents, no monthly cost). Requirements per their info
-  sheet: a PC/Mac with browser for the web portal (set-up via remote support), a smartphone with
-  **DATEV SmartLogin**; **DATEV Upload mobil** optional for sending documents from the phone.
-  Lead time 1–2 weeks for set-up.
-- **Consequences for Kontor:** DATEV is confirmed as the target (CSV import file + XML interface).
-  Simplest route for Steven: share the ZUGFeRD invoice PDFs from Kontor to DATEV Upload mobil →
-  Unternehmen online (structured data travels with the PDF; to be confirmed with the office that their
-  Unternehmen online reads ZUGFeRD data). Note: the portal set-up needs a PC/Mac, while the pilot runs
-  "one tablet as the complete office" — clarify with Steven.
-- Questions for the office reduced accordingly (SKR03/04, revenue account, debtor accounts,
-  Upload mobil vs. booking file, KassenSichV, 2026 data timing).
-- **Module status:** consolidated in `docs/strategy/CHC-KON-Modulstatus-261201-v1.md` (dev log, website
-  and deck disagree; app ahead of all three; five strategy decisions listed).
 
 ## 2026-12-01 — 0.9.1 (versionCode 711): e-invoices as XML; receiving and viewing e-invoices
 
@@ -1096,23 +990,6 @@ Claas: "go for everything that can be done without my involvement right now".
   the container) — will NOT install over Steven's current app. For Steven: either Claas puts the old
   keystore back here and I rebuild, or the release key is set up now (planned before 15.12. anyway) and
   Steven reinstalls once (backup → uninstall → install → restore).
-
-## 2026-12-03 — Tax-advisor contact (Jens): first feedback (strategy, not dev backlog)
-
-Source: Claas's call on 02.12. and the WhatsApp chat afterwards (shared with Jens's permission).
-- **Market signal:** Jens independently says the "hemdsärmelige Kleinunternehmer" have no suitable
-  offer today (he raised it with his superiors the day before) — he works in a firm, so the channel is
-  a firm, not only one person. Confirms the entry segment; Claas's stated aim stays wider: simplicity
-  for everyone put off by technical/formal tools.
-- **Pricing:** Jens asked out of curiosity whether a price model exists — no pressure. Current state:
-  placeholder only (~€5 per user, device and later module). **Claas will work out the model together with
-  Jens** (decided 03.12.); no draft from this side. Jens is on holiday until 14.12.
-- **Testers wanted (Claas's ask to Jens), three groups:** (1) before 01.01.2027; (2) daily use from
-  01.01.2027; (3) Google Play closed test (install and keep installed). The real-value test: a business
-  imports its manual 2026 invoices and produces the tax-advisor export from them — makes bulk import of
-  old invoices (spec T15) and the DATEV export practical priorities.
-- **Open to confirm with Claas:** whether "Kontor" is now the decided public name (chat: "so soll ja die
-  App heißen"; D46 still says open); what "IM" means in the chat (assumed: information memorandum).
 
 ## 2026-12-03 — Release key created; Steven moves to "operational" (0.9.4, versionCode 715)
 
@@ -2024,39 +1901,6 @@ the month should be settable (default first working day, „Genauer Tag“ only 
   C13 (due day): answered 12.12., details in open-questions C13.
 - Decided (Claas, 12.12., provisional): public holidays for due dates are computed offline (Easter rule + own per-state table, no external calendar). The four town-level holidays (Augsburger Friedensfest; Mariä Himmelfahrt in Catholic BY towns; Fronleichnam in parts of SN and TH) become a checkbox shown only for BY/SN/TH, not a town list. See open-questions C13.
 
-## 12.12.2026 — Big 4, round 1: package principles (Claas)
-
-Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcCGifPpFu
-- **Rule A (decided):** every VAT rate and legal text a package brings is a suggestion the user confirms at setup,
-  labelled „von Fachleuten geprüft“ / „noch nicht geprüft“. The rate can always be changed afterwards (product, price
-  table, invoice line); only issued invoices are frozen (GoBD). F14 is settled by this rule; Jens's answer only
-  changes its label.
-- **Delivery (decided):** all packages built into the app, fully usable offline (option A). Package files (B) dropped too (Claas 13.12.: anything else breaks ease of use) — new package versions arrive only with app updates.
-  Play Store download (C) rejected: Google's Play Core library is not under a permissive licence.
-- **Stays linked (decided, Claas's variant):** a package keeps its id/version; when its material is out of date a
-  warning stays visible until the user has updated it. Open: how the app learns it is out of date without internet
-  (D-8) — see open-questions C18.
-- **Market scope (decided):** limited by country, because federal law dictates content. 1.0 = Germany; Austria and
-  Switzerland later as their own packages (VAT, holidays, legal texts).
-- **Packages are free (decided).** Slide 11 of the Jens deck („Kostenlose Startpakete“) stays as it is.
-
-## 12.12.2026 — Big 4, round 2 (Claas)
-
-- **C18 (decided):** the "package out of date" warning has both triggers: (a) an app update brings a newer package
-  version, (b) the package Stand is older than the current calendar year. Shown on the Startseite and the package
-  screen until the user updates.
-- **One package per business (decided):** before choosing, users may preview as many packages as they like in the
-  standard interface. Once they decide on their industry, only that package applies (documents, training material,
-  texts) and, if trade adaptation goes ahead, the interface follows that industry's standards. Mixed businesses pick
-  one and add their other items by hand. Switching later stays possible (issued invoices unchanged).
-- **734 defaults (agreed):** holidays by the company's federal state, „Feiertage nach Kundenadresse“ as a setting;
-  „2. Donnerstag im Monat“ (and „letzter Freitag“) now, „alle 2 Wochen“ later; past due dates create their drafts at
-  once and the confirm dialog says so.
-- **P4/P7 handover applied** to `claude/sharp-ride-u4hvcl` (commit 48ac589, `git am` of Claas's zip). Its handover
-  update lists main-app requests: U1a (bill at the start of the period, proration, double-billing guard), K1
-  (cash-register question § 146a AO, experts first), K4 (gross prices off by 1 cent → „Endpreise (brutto)“ mode),
-  K2 walk-in customer, K3 card payment, K5 vouchers, K6 multi-visit cards, units „Behandlung“/„Einheit“, X1, H2.
-
 ## 12.12.2026 — Build 734 (0.9.19): C12 option C, C13, D5, D6
 
 - **Schema 33** (`MIGRATION_32_33`): `invoices.fixedDueDate`, `invoice_line_items.grossPricing`,
@@ -2085,13 +1929,6 @@ Options page with mock-ups and flows: https://claude.ai/artifact/PJWwiFoq9ZKtdcC
 - **Trigger fix found by the 734 suite:** `ChangeStamps.createTriggers` now only references columns that exist at
   that moment. Before, `MIGRATION_24_25` (users upgrading from schema ≤ 24) created customer triggers naming the new
   `federalState` column, and every customer update in later migration steps would have failed.
-
-## 13.12.2026 — Package delivery: built in only (Claas)
-
-- „Wege in die App“: packages ship **inside the app only** (option A). Package files (B) are dropped as well as the
-  Play Store download (C) — both too complicated for the ease-of-use promise. Consequence: a new package version
-  reaches users only with an app update, so the out-of-date warning (C18) works through trigger (a) app update and
-  (b) new calendar year; there is no import screen to build.
 
 ## 13.12.2026 — `loechner` build variant removed (Claas)
 
@@ -2353,43 +2190,6 @@ data, offers visible in the time overview with less weight, nothing entered twic
   characters, logos, names or marks of those are used, and they must not be in anything shipped.
 - New fonts (all permissive): Cinzel, Cinzel Decorative, Jost, Alfa Slab One, Lilita One, Patrick Hand, Passion One, Exo 2,
   Alegreya Sans (OFL); Special Elite, Luckiest Guy (Apache 2.0).
-## 2026-12-17 — Roll-out decisions by Claas (for the main session; written by the Zeiten session, Claas asked for it)
-
-Claas is planning the roll-out on Google Play **no later than end of March 2027**. His decisions:
-
-1. **Play developer account:** open a personal account now, request the D-U-N-S number for Coors Software in
-   parallel, and switch the same account to an organisation account later. No second account.
-2. **Beta and closed test are separate:** first a beta with at least 20 external testers, then — with an app that
-   is known to work — Google's closed test (at least 12 testers, 14 days). Not combined.
-3. **v1.0 = everything except Zeiten & Projekte.** Zeiten & Projekte comes later as a module. Its code (builds
-   736–740, schema 34/35) stays in the app, but it must **not be visible in v1.0**. Request **Z7** in
-   `docs/zeiten/requests-main.md`: one switch that hides all its entry points; the Zeiten session suggested it and
-   builds it on Claas's go.
-4. **Subscription model** for the main app and for later modules. Consequence for the main app: Google Play
-   Billing has to be built in before the feature freeze. Two points to check first:
-   - **Internet permission:** the app declares no `INTERNET` today. Checked on 17.12.: Google's billing library
-     9.2.1 itself only adds `com.android.vending.BILLING` and talks to the Play Store app on the device; payment,
-     renewals and the subscription check run in the Play Store app. But its dependency
-     `com.google.android.datatransport:transport-backend-cct` (Google's usage-log upload) adds `INTERNET` and
-     `ACCESS_NETWORK_STATE`. Removing `INTERNET` again in the manifest (`tools:node="remove"`) looks possible but
-     is **not tested** — needs a test on a real device with a real test subscription. Wording in the privacy
-     texts and the data safety form depends on the result; lawyer to see it.
-   - **After a subscription ends,** issued invoices must stay readable and exportable (GoBD, 8–10 years).
-     Suggestion: read-only mode. To confirm with the lawyer and Jens.
-5. **Name: Kontor** stays, regardless of the trademark check, unless something blocks it at go-live.
-
-## 2026-12-17 — Working price: 7,99 € a month for the base app (Claas)
-
-- **Kontor base app (everything in v1.0): 7,99 € a month including VAT** (6,71 € net; about 5,71 € per
-  subscriber after Google's 15 % service fee). Claas: "that number should be the working basis from now on";
-  it may still be adjusted before roll-out based on how testers react.
-- Basis: comparison of sevdesk, Lexware Office, Accountable, Odoo, invoicing programs and trades software
-  (entry tiers about 8–12 € net; cloud bookkeeping 20–35 €; trades software 59–75 € per user).
-- **Still open, as proposals only** (not decided): yearly price 79,99 €; later modules 2,99–3,99 € each;
-  "Kontor Komplett" upper limit about 14,99 €; free trial 30 days; founding-customer price for testers and first
-  customers. Build Play Billing so that these can be added as further subscription products / offers without
-  changing the base product.
-
 ## 2026-12-17 — Website and app design: Nordlicht II is decided (Claas)
 
 - **The website goes with the Nordlicht II page:** `website/coors-software/` on this branch (brand system
@@ -2403,31 +2203,6 @@ Claas is planning the roll-out on Google Play **no later than end of March 2027*
 - **Exception, see the next entry:** the app gets a style setting, and the style samples on that branch
   (`brand/drive-in/`, `brand/styles/`) are the candidates for its optional styles. Nordlicht II stays the default.
 - Claas may still change small details, or later even the whole design; until he does, Nordlicht II applies.
-
-## 2026-12-17 — Wanted in v1.0 at roll-out (Claas; for the main session)
-
-Claas wants these in the app at roll-out (end of March 2027), in addition to everything already built, Play Billing
-(7,99 €) and the hidden Zeiten module (Z7). "More to come possibly." Background that already exists is named per item.
-
-1. **Style setting: 5 styles, each light and dark (5–10 designs).** Nordlicht II is the default. Builds on the style
-   session's decisions of 16.12. on `claude/eloquent-sagan-kr435w` (hidden setting deep in the menu, proposal
-   Betrieb › Darstellung; samples in `brand/styles/`, 14 styles incl. Drive-In; fonts all OFL/Apache). **Open:**
-   which 5 styles.
-2. **Industry packages** (units, workflow, terminology, training cases, sample data …) **and a good way to choose one
-   at the start.** Specs P1–P8 on `claude/sharp-ride-u4hvcl` (`docs/branchenpakete/`); packages ship inside the app
-   only (13.12.); free-text entry with package suggestions (C22); changing the industry later allowed (C21).
-   The package mechanism itself (setup questions, verification record per package) is not built yet.
-3. **Training for first-time users** with the chosen package's practice cases, or a neutral version. **Start with
-   P2 Handwerk** and differentiate further (units, products …). Builds on the practice data (`TEST` prefix,
-   „Übungsdaten löschen“, Echtstart flag) and the Testbereich.
-4. **Short intro walkthrough, 5–10 screens/points.** C19 (12.12.) said ≤ 7 screens × ≤ 3 points, after setup,
-   skippable, re-openable from Hilfe — now shortened to 5–10 points.
-5. **Setup wizard** so first-time users set the app up to suit them. Order still to decide (proposal from the Zeiten
-   session: a short part before the training — business type and package — and the rest after it, at the real
-   start: own business data, number range, backup wizard).
-
-**Effect on the timeline:** together with Play Billing this is clearly more than the 4 weeks to the feature freeze on
-29.01.2027 in the roll-out timeline. Claas decides how to fit it (scope, parallel sessions, or dates).
 
 ## 2026-12-17 — Parallel sprint until Sunday 20.12. (Claas)
 
@@ -2489,19 +2264,6 @@ side developer (rule of 15.12.): stream D, flags in section 5 of the sprint file
   dropped silently. Fonts only under OFL/Apache, listed in „Open-Source-Lizenzen“.
 - **Decided (Claas 17.12.): light and dark for every style** – 8 styles × 2 = 16 looks (Nordlicht II included).
   Design work roughly doubles; styles ship as they get done, each one complete with both looks.
-
-## 2026-12-17 — Menu B gets built; closed test by early February; design inbox (Claas)
-
-- **C23 menu option B is built now** (Start · Verkauf · Kunden · Geld · Betrieb), no "where would you look?" test
-  first. Claas: create facts to measure later work against, readjust if it doesn't work. Planned for build 743, after
-  Sprint 2 (Billing base, styles, merges of B and D in 742).
-- **Play closed test starts at the latest early February 2027**, depending on Claas being accepted as a new developer.
-  C4 (`FLAG_SECURE`, `allowBackup` off) goes into the last tester build before that. Note: new personal Play
-  developer accounts must run a closed test with at least 12 testers for 14 days in a row before production access –
-  early February fits a roll-out at the end of March.
-- **Outside design work arrives in `design/eingang/`**, one note per file: what it is for, who made it, licence.
-  The main session checks it (licence, contrast, size) before anything goes into the app.
-- **B4 trademark "Kontor":** checked by Claas, no blocker for now.
 
 ### 17.12.2026 – Interface rules v1 confirmed
 Claas confirmed the 16 interface rules in `docs/ui-rules.md` (his rules 1–4 plus 5–16) and the four open points: dialogs only for one short decision (≤3 inputs, no scrolling), the first area is „Start“, „Einstellungen“ is the first section inside Betrieb, Mahnungen live under Geld. Every new or changed screen is checked against the list; the screen audit and the fixes go into build 743 together with menu B.
@@ -2723,27 +2485,6 @@ the emotional, not the rational user. Added to the principles in `CLAUDE.md` (Br
   `BankImport.openFrom`); Z's shared file receiver (manifest + chooser) calls it. The confirmed CSV column layout per bank
   is kept in table `bank_csv_mappings` (schema 37, still unreleased, so extended in place) and travels with the backup –
   nobody confirms the same bank twice (Claas, generosity over strictness).
-## 17.12.2026 — Pricing ideas (Claas; direction, nothing decided, no figures final)
-- **Yearly paid up front:** about 10–15 % cheaper than monthly (market often uses „2 Monate geschenkt“ ≈ 16.7 %).
-- **Bundles:** main app + modules cheaper together (example: 8 + 2 + 5 = 15 €/month → about 12 €). Note: Google Play has
-  no cross-app subscription – a bundle is sold in one app (likely the main app) and the module apps learn the
-  entitlement through our local interface (part of the module extraction design).
-- **Round prices** (8,00 € rather than 7,99 €) preferred by Claas as the honest choice (Bruce: honesty, fairness); he is
-  unsure whether it costs sign-ups. Option to settle with data instead of taste: Play Console price experiments.
-- Open: net vs. gross display (Play shows gross incl. VAT; Kleinunternehmer can't reclaim VAT), actual figures.
-- **Decided (Claas, 17.12.):** round prices (8,00 €, no ,99). Positioning: **premium brand in everything except the
-  price** (premium look, quality and honesty; fair, affordable price). **Intended:** Play Console price experiments
-  after launch to measure real acceptance (price level and round vs. ,99) – planned as part of the billing work.
-
-## 17.12.2026 — Free version instead of a time-limited trial (Claas, via module session Z)
-- No time trial. Kontor is free up to **3 customers and 3 invoices per customer** (9 in total); everything else
-  (offers, orders, articles & services, exports, backup) has no limit. The subscription lifts both (price: see round-prices decision below – the earlier 7,99 € working price is superseded).
-- Counted generously (principle „generosity over strictness“): practice data (TEST …), drafts / „Zum Prüfen“,
-  imported old invoices and cancellations do not count. An ended subscription falls back to the free version –
-  nothing becomes read-only, nothing is hidden, typed input is never lost (finalising waits, the draft stays).
-- Code: `domain/Kostenlos.kt` (numbers in one place), `domain/Entitlement.kt` (states Kostenlos / Abo; debug
-  default „Abo“ until Play Billing is in). Supersedes the trial/active/ended states of mailbox #8, block 2.
-
 ## 17.12.2026 — Build 747 merge note (M)
 - The working price „7,99 €“ (entry of 17.12. above) is **superseded** by the round-prices decision: figures are round
   (e.g. 8,00 €), final numbers open. No price is hard-coded in the app.
@@ -3263,22 +3004,6 @@ Claas's answers #45 (6, 7) left two technical points; Claas: "Yes go with both".
 - **Reminders** (aus / fragen / immer with lead time, default aus): **not to the minute** – an inexact alarm/WorkManager
   job may arrive a few minutes late, so no „exact alarm“ special permission and no trip into Android's settings.
   Android 13+ asks once for notifications when the user turns reminders on.
-## 20.12.2026 — Termine per-date done; C4.3 now; scanned-data matching; investor documents (Claas)
-1. Termine: single dates of a series can be marked done (yes). 2. App names / final ids: discussed today with S or Z together with the investor documents. 3. C4.3 supplier-invoice matching: build now (Z). 4. New feature: scanned name/company/address/tax id matched against customers/suppliers — match, create new, or extend the existing record; user confirms, never automatic (S; details confirmed with Claas in S's chat). 5. Investor documents ready for Monday (Claas meets Jens).
-
-## 20.12.2026 — P owns the investor documents (Claas)
-Claas (P chat, ~05:30 UTC): session P takes over all investor documents (and similar documents) for the next
-23 hours or until the Monday merge. Everything P creates, and the source material Claas gives P, is pushed to the
-repo (`docs/investor/`). Z stays on C4.3, release and merge.
-
-## 20.12.2026 — Guiding principles for investor documents (Claas, via P)
-- Look for investors who genuinely help the goal, not "money over everything".
-- Pessimistic figures for investors, realistic ones internally.
-- Every PDF also as an editable PPTX/DOCX/XLSX.
-- App names/ids are decided on the basis of the current module approach.
-- The website (v22) needs a rework: its module/feature list no longer matches the plan.
-Full text: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (P).
-
 ## 20.12.2026 — Consolidated working guidelines (Claas)
 All rules for every session in `docs/working-guidelines.md` (linked from CLAUDE.md); new Claas rules go into the log and that file.
 
@@ -3292,10 +3017,6 @@ Compare as many fields as is sensible for speed and app size (every field Kontor
 email, phone, name + PLZ, street; no extra data). „Ergänzen“ asks every time. E-invoices use the same matching from the
 Scanner launch. The matching lives in Kontor; the Scanner calls it via Verbund.
 
-## 20.12.2026 — Price plan: 8 € a month, 10 % off for yearly payment (Claas, via P)
-From Claas's review of the Jens deck: 8 € per month for end users, 10 % discount for paying yearly. Replaces the
-17.12. note „10–15 %, nothing decided“.
-
 ## 20.12.2026 — „No INTERNET permission“ is a soft promise (Claas, via P)
 It may change if Play Billing needs a narrowly limited connection (Claas tests this on the internal track). Business
 data is never sent automatically; anonymised data only for support, after the user confirms. External documents carry
@@ -3305,35 +3026,11 @@ this as a footnote. Until Claas decides D-8, Kontor builds still ship without IN
 Keep `de.chc.<name>` for the extra apps: `de.chc.belege`, `de.chc.scanner`, `de.chc.zeiten`, `de.chc.einkauf`,
 `de.chc.termine`. Kontor stays `de.chc.rechnung`. Testers' installs keep working; no reinstall needed.
 
-## 20.12.2026 — Launch scope: Kontor alone on 31.03.2027 (working assumption, Claas via P)
-Plan with Kontor launching alone on 31.03.2027; the five extra apps (Belege, Scanner, Zeiten, Einkauf & Lager, Termine)
-follow after launch as their own apps. January work stays on Kontor v1.0. **A working assumption, not a final decision**:
-it is what we know we can deliver, and Claas may adjust it after the talk with Jens (21.12.) or later. Open: whether
-Google's 12-tester / 14-day closed-test rule applies per app. Timeline: `docs/investor/2612-Gespraech-Jens/CHC-KON-Zeitplan-261220-v4.pdf`.
-
-## 20.12.2026 — Guiding principles: „underpromise and overdeliver“; rational, no emotional appeals (Claas via P)
-Plans, dates and claims are built on what we know we can deliver; anything uncertain is marked as an assumption or
-option, never as a commitment. Investor documents stay rational, without emotional appeals. Details:
-`docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md` (#13, #14).
-
 ## 20.12.2026 — Pre-merges to master at 15:00 and 20:00 (Claas)
 Access to S/Z/P may end this evening. Z merges all branches to master at 15:00 and 20:00 Berlin after a green full suite (in addition to Mon 05:00); S/P push by 14:30/19:30; M checks at 15:30/20:30 and merges the last green state if Z has not.
 
-## 20.12.2026 — Website rules (Claas, via P #9, website v23)
-1. On the website, apps outside Kontor are „In Entwicklung“, never „im Test“ (investor documents may say „im Test“).
-2. No Branchenpaket count on the website.
-3. No price argument towards customers: price positioning is for investors and partners only, so competitors do not
-   read Kontor as a price disruptor early.
-Website v23: `website/coors-software-v23/`; decisions table `docs/investor/CHC-KON-Website-Aenderungsliste-261220-v1.md` §4.
-
-## 20.12.2026 — Research: German legal requirements; HR module as data logger (Claas)
-P researches (after the Jens deck): exact rules and timeline for working-time recording (today: BAG 2022, § 17 MiLoG sectors; planned ArbZG reform) and other coming legal requirements for the target groups, general and sector-specific. Idea (not yet a decision): an HR module as a data logger for working time/absences, payroll elsewhere – a selling point for „worried“ customers. Mail P #4.
-
 ## 20.12.2026 — Remaining capacity in small chunks (Claas)
 Z #63 (test-week kit, screenshot gaps, flaky tests, dev setup, merge note), S #51 (HR data-logger scoping, Zeiten v1.1 proposal, matching in Belege, test gaps), P #5 (research A then B, app names, Play listing texts, Steven pilot guide). One chunk = one pushed commit.
-
-## 20.12.2026 — Underpromise/overdeliver; writing rule; launch working assumption (Claas, via P and S)
-Logged as P #6/#7 and S 19:05/19:07: Kontor alone on 31.03.2027 is a **working assumption**, extra apps after launch; principle „underpromise and overdeliver“; prose writes numbers below twelve as words and „und“ for „&“, but names keep „&“ and app texts keep digits. All in `docs/working-guidelines.md`.
 
 ## 20.12.2026 — Final batch and final merge (Claas)
 P #8 / S #54: final hand-over notes, then stop. Z #66: final merge to master as soon as S and P report final (latest Mon 05:00), final merge note. From Monday M works alone.
@@ -3484,24 +3181,6 @@ StevenVorschauTestPhone); 1 skipped; module tests green, zeiten AllOrNothingTest
 is now on the known-flaky list (passed alone twice); the other two new ones are watched: a second time means a look at the cause.
 Not tested on a real device by us. The next code change starts version 770.
 
-### 23.12.2026 – Goal: the complete, workable Bruce suite; M, C, W and B work independently (Claas, M chat)
-Claas set „the workable full Bruce suite“ as target state. For things that can be changed with limited effort we take the
-risk of being wrong, record every such decision and run them by him later; when uncertain we ask. Finish line, stages and
-limits: `docs/planung/CHC-KON-Suite-Zielplan-261223-v1.md`. Decisions taken without asking:
-`docs/planung/CHC-KON-Entscheidungsliste-Suite-261223-v1.md` (S-1 to S-5 so far).
-
-### 23.12.2026 – Suite: in-between states agreed, quality before the release date (Claas, M chat)
-Claas agreed to the states 0–5 in the target plan and gave the go for state 1. „This should always be quality driven, even
-if you believe that this pushes the release date back.“ So 31.03.2027 stays a working assumption that quality may move;
-M reports early when that looks likely.
-
-### 23.12.2026 – HR app „Personal“: collect for payroll, never the agreement; considered in all planning (Claas, M chat)
-Claas: the system collects all relevant information for payroll; payments, calculations and reports are done externally.
-Nothing about the individual agreement (wage, benefits). He sees it as attractive for users with employees, so HR is
-considered whenever apps, features or modules are planned. Strategy (draft for his review), including the HR check:
-`docs/planung/CHC-KON-Strategie-Personal-261223-v1.md`. It changes the scoping of 20.12.: an app of its own instead of a
-section in Kontor; no hourly wage, holiday account or mini-job limit display.
-
 ### 23.12.2026 – Ablage: every handed-over file (Claas, C chat)
 Claas wants every file handed to him in the Ablage as well, as an external backup, and leaves the folder choice to the
 sessions. This widens the rule of 21.12. (APKs and large documents only). Each session uploads its own files. The
@@ -3581,3 +3260,49 @@ table `bank_line_links` (M2's design: one payment can cover several receipts, so
 - **Dependencies** (B): no copyleft in any release build. Open: licence of libjpeg (IJG, permissive, requires one
   sentence; not on our list by name), missing entries in the in-app list.
 - `tessdata/pdf.ttf` is byte-identical to the file in the Tesseract repository 5.5.1 (Apache-2.0; checked by SHA-256).
+
+### 23.12.2026: Planning and strategy documents only in the storage area (Claas, M chat)
+The repository is public. Strategy, planning, investor and sprint documents moved to the storage area (full archive with
+checksum) and are deleted here on every branch. From now on such documents go **only** to the storage area; the folders are
+in `.gitignore`. Work packages go to sessions by `send_message`. This log keeps technical decisions only.
+
+### 23.12.2026, 770: backup and restore work as a stream (M; found by C7 and C5)
+- **Cause:** the backup was built in memory; with about 50 to 140 MB of photos (depending on the device) the app crashed. Files over
+  200 MB (picked) or 500 MB (unpacked) could not be restored at all.
+- **Now:** everything goes piece by piece from and to disk. Both limits are gone; instead Kontor checks the free space
+  and says so. Every entry of the finished file is read back and compared by checksum before it counts as a backup.
+- **Format:** up to 16 MB of content encrypted files stay as they were (`RAPPBAK1`; older versions and the PC program read
+  them). Larger ones are `RAPPBAK2`: segments of 1 MB, each sealed (AES-256-GCM, counter and end mark in the nonce, header
+  authenticated). **An older Kontor and the PC program can't open `RAPPBAK2` yet.** Details: `SegmentedCipher.kt`.
+- **Restore:** files are laid out first and then swapped by renaming; an error or a crash in between puts the old files back
+  (also at the next start). The safety copy has seconds in its name and never replaces another one.
+- **Copies on the device:** the newest two always stay, up to five while they take less than 500 MB together.
+- **Tested:** 210 MB of photos, encrypted, written and restored with 384 MB of memory. Not tested on a real device.
+- Open: if the Belege or Zeiten app doesn't answer, a backup of moved data uses the last mirror without saying so.
+
+### 23.12.2026: Legal texts may stay public (Claas, M chat)
+Imprint, privacy, terms, licences and lists of public legal sources are not secret and stay in the repository. Open questions to a
+lawyer and assessments of our position go to the storage area (M's addition).
+
+### 23.12.2026, 770: scanner values and hand-back (C3, C5)
+- Receipt values confirmed in the Scanner prefill Kontor's receipt form; they win over the PDF reading; never saved automatically.
+- Hand-back: a record with the same id and creation time is the same record, never a second one. Kontor becomes writable again
+  after every successful hand-back, also when an interrupted one is repeated. Receipt conflict: the later change wins. Hours: the app's
+  version wins if Kontor was read-only, otherwise Kontor's. Billed hours never become open again.
+
+### 23.12.2026: Repository stays public; fewer sessions at once (Claas, M chat)
+- The repository stays public (working in a private one is not possible within the current plan's limits). Don't ask again.
+- At most four sessions work at once, M included, only one of them with high or extra effort.
+
+### 23.12.2026, 770: backup and restore, safety review (M, M3)
+- The copy of the database is taken while writing is held back, together with the write-ahead log, and the row counts are compared.
+  A read that is still running can no longer make a backup silently old.
+- Restore: refused when the database is not Kontor's or can't be updated by this version (tried on a throwaway copy first).
+- A restore that is cut off is undone completely at the next start (files and settings), or kept completely once the database
+  was exchanged. The database is replaced in one step.
+
+### 23.12.2026: Licence rule, one explicit exception for Google Play Billing (Claas, M chat)
+Google's Play Billing Library (Android SDK licence, not open source) and the Google parts it requires may be used. Claas: this is an
+individual, very explicit exception; the rule itself is not touched by it. Not built in yet. Before that: read Google's terms line
+by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test on a device without the INTERNET permission
+(`transport-backend-cct` adds it; the billing library itself does not, checked for 9.2.1).

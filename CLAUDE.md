@@ -16,11 +16,11 @@ backup) — see `README.md` and `docs/rebuild-specification.md`.
 **In progress:** Aufträge & Lieferungen (orders/deliveries).
 **In progress:** Angebote (data, domain, UI, PDF done; polish open).
 **Built, first version (736, 15.12.2026):** Zeiten & Projekte (package `zeiten/`, schema 34); 737: open hours over all projects, projects in the customer history; 738: projects for orders (schema 35); 739: order hours billed by the order, project bills only extra hours; 740: brand (Purple, module tile).
-**Planned, priority order as of 04.11.2026:** Angebote + Zeiten & Projekte
-(parallel) → Termine & Einsatzplanung → Lager & Einkauf → Team & Abgleich →
-Archiv (tbd). Belege & Ausgaben / Auswertungen placement: still open.
-(Since then built as well: E-Rechnung, Belege & Ausgaben, Mahnwesen basic, recurring and partial invoices –
-see `docs/strategy/CHC-KON-Modulstatus-261201-v1.md` and the decisions log.)
+**Also built:** E-Rechnung, Belege & Ausgaben, reminders, recurring and partial invoices, Scanner, Einkauf & Lager, Termine.
+
+**Strategy and planning documents never go into this repository (Claas, 23.12.2026); it is public.** Plans, status reports,
+work packages, pricing, launch, market, investors, partner talks, roadmap: only in the storage area
+(`tools/ablage/README.md`). Details: `docs/working-guidelines.md` §5. Need one of them? Ask the main session.
 
 **Architecture:** one shared Room `AppDatabase` for every module (not one
 DB per module). Modules are Gradle feature modules designed so one could
@@ -46,7 +46,8 @@ are fine — no outright false statements, and keep legal texts and anything wit
 investors/authorities factually exact; **licences (Claas, 10.12.2026):** nobody may be able to lay claim to the app's code or demand royalties —
 only permissive components in anything shipped (Apache 2.0, MIT, BSD, ISC, zlib, OFL for fonts, public domain/CC0);
 **no** GPL/LGPL/AGPL/MPL/EPL/CDDL/SSPL, no "non-commercial", no paid/royalty licences, no code copied from
-unlicensed sources. Test-only tools are fine if never distributed. Data with share-alike (the PLZ list, ODbL) stays a
+unlicensed sources. **One explicit exception (Claas, 23.12.2026):** Google's Play Billing Library and the Google parts it
+requires; the rule itself is unchanged, any other exception needs his own yes. Test-only tools are fine if never distributed. Data with share-alike (the PLZ list, ODbL) stays a
 separate file under its own licence, never mixed into code. Every new dependency: check its licence first and add it to
 the in-app „Open-Source-Lizenzen“ list; **never** use real
 customer data in code, tests, or screenshots (`TEST` prefix only).

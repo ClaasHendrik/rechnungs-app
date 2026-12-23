@@ -144,5 +144,5 @@ as `out/CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip` (last: **v36**). Scr
 phone `img/phone/<name>.jpg` (720 px), from `build/guide-shots/` (app) or `<module>/build/protocol-shots/<device>/`.
 Info pages without a result box: `"kind": "info"`.
 
-**7. Record.** README „Neu in …“, `docs/sprint/merge-note-*.md`, decisions log (append-only).
+**7. Record.** README „Neu in …“, decisions log (append-only).
 Claas's claude.ai artifacts: `docs/artefakte/README.md`.

@@ -15,7 +15,7 @@ class Round770TransferTest {
     private val moved = Regex("domain=\"file\" path=\"([^\"/]+)/\"").findAll(rules).map { it.groupValues[1] }.toSet()
 
     /** Stay behind on purpose: made again on the new phone, or copies of what moves anyway. */
-    private val exceptions = setOf("crash", "backups", "pc_pdf_cache")
+    private val exceptions = setOf("crash", "backups", "pc_pdf_cache", "restore_tmp")
 
     @Test fun everyFolderWithUserDataMoves() {
         listOf(Belege.DIR, IssuedArchive.DIR, ReceivedInvoices.DIR, ExportLog.DIR, "imported_invoices", "vordruck_backgrounds", "unfinished", "datastore")

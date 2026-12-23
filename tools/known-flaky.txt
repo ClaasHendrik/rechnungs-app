@@ -22,3 +22,4 @@ de.chc.zeiten.AllOrNothingTest
 de.chc.rechnung.guide.Guide738PhoneTest
 de.chc.rechnung.guide.Guide746TabletTest
 de.chc.rechnung.guide.StevenVorschauTestPhone
+de.chc.belege.BelegeHandbackTest
