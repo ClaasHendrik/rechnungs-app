@@ -77,6 +77,9 @@ interface LinkOfferProjectToOrder {
     /** Name of the project that would move to the order, or null when none would. */
     suspend fun candidate(offerId: Long): String?
 
+    /** Name of the offer's project when hours of it are already billed, or null. */
+    suspend fun withBilledHours(offerId: Long): String?
+
     suspend fun link(offerId: Long, orderId: Long)
 }
 
@@ -213,6 +216,9 @@ class OfferRepository(
 
     /** Name of the Zeiten project that [convertToOrder] would move to the new order, for the confirmation. */
     suspend fun projectMovingToOrder(offerId: Long): String? = projectLink.candidate(offerId)
+
+    /** Name of the offer's project when some of its hours are already billed: the new invoice needs a look. */
+    suspend fun projectWithBilledHours(offerId: Long): String? = projectLink.withBilledHours(offerId)
 
     /**
      * "In Auftrag umwandeln": creates an open order (see [DraftOrderFromOffer]), links it, marks the offer accepted

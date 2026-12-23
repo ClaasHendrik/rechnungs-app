@@ -156,18 +156,10 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     // Read live: the order may have been deleted while this screen was kept in the background.
     val orderId by remember(savedId) { app.offerRepository.observeOfferWithLineItems(savedId).map { it?.offer?.orderId } }
         .collectAsState(initial = current?.orderId)
+    // One flag for every button of the offer block: while one of them works, none of the others starts.
     var converting by remember { mutableStateOf(false) }
-    var projectForDialog by remember { mutableStateOf<String?>(null) }
-
-    fun convertToOrder() {
-        converting = true
-        scope.launch {
-            val id = app.offerRepository.convertToOrder(savedId)
-            reload(savedId)
-            converting = false
-            withContext(Dispatchers.Main) { onOpenOrder(id) }
-        }
-    }
+    // The question to confirm before converting, and what happens on "Umwandeln".
+    var confirm by remember { mutableStateOf<Triple<String, String, () -> Unit>?>(null) }
     val totals = remember(lines.toList(), businessSettings.isKleinunternehmer) {
         TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
     }
@@ -183,6 +175,29 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed)
         )
         return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it; discardUnfinished() }
+    }
+
+    /** Runs one action of the offer block. A refused one (the offer changed meanwhile) just shows the current state. */
+    fun act(action: suspend () -> Unit) {
+        if (converting) return
+        converting = true
+        scope.launch {
+            try { action() } catch (e: IllegalStateException) { android.util.Log.w("OfferEditor", "refused", e) }
+            reload(savedId)
+            converting = false
+        }
+    }
+
+    fun billedHint(project: String) = "Aus dem Projekt „$project“ sind schon Stunden abgerechnet."
+
+    fun convertToInvoice() = act {
+        val id = app.offerRepository.convertToInvoice(savedId)
+        withContext(Dispatchers.Main) { onOpenInvoice(id) }
+    }
+
+    fun convertToOrder() = act {
+        val id = app.offerRepository.convertToOrder(savedId)
+        withContext(Dispatchers.Main) { onOpenOrder(id) }
     }
 
     fun toast(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
@@ -326,17 +341,34 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 } else {
                     if (status != OfferStatus.ABGELEHNT) {
                         Button(
-                            onClick = { scope.launch { val invoiceId = app.offerRepository.convertToInvoice(savedId); reload(savedId); withContext(Dispatchers.Main) { onOpenInvoice(invoiceId) } } },
+                            enabled = !converting,
+                            onClick = {
+                                act {
+                                    val billed = app.offerRepository.projectWithBilledHours(savedId)
+                                    if (billed == null) {
+                                        val id = app.offerRepository.convertToInvoice(savedId)
+                                        withContext(Dispatchers.Main) { onOpenInvoice(id) }
+                                    } else confirm = Triple("In Rechnung umwandeln?", billedHint(billed) + " Bitte prüfen Sie die Rechnung.", ::convertToInvoice)
+                                }
+                            },
                             modifier = Modifier.actionButton()
                         ) { de.chc.rechnung.ui.components.FitText("In Rechnung umwandeln", fontWeight = FontWeight.Bold) }
                         OutlinedButton(
                             enabled = !converting,
                             onClick = {
-                                converting = true
-                                scope.launch {
-                                    // Ask first only when something besides the new order changes (a project moves).
-                                    val project = app.offerRepository.projectMovingToOrder(savedId)
-                                    if (project == null) convertToOrder() else { projectForDialog = project; converting = false }
+                                act {
+                                    val billed = app.offerRepository.projectWithBilledHours(savedId)
+                                    val moving = app.offerRepository.projectMovingToOrder(savedId)
+                                    // Ask first only when there is something to know about the offer's project.
+                                    val text = when {
+                                        billed != null -> billedHint(billed) + " Bitte prüfen Sie die Rechnung des Auftrags."
+                                        moving != null -> "Das Projekt „$moving“ gehört danach zum Auftrag."
+                                        else -> null
+                                    }
+                                    if (text == null) {
+                                        val id = app.offerRepository.convertToOrder(savedId)
+                                        withContext(Dispatchers.Main) { onOpenOrder(id) }
+                                    } else confirm = Triple("In Auftrag umwandeln?", text, ::convertToOrder)
                                 }
                             },
                             modifier = Modifier.actionButton()
@@ -344,11 +376,11 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     }
                     if (offer.acceptedAt == null && offer.rejectedAt == null) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { scope.launch { app.offerRepository.markAccepted(savedId); reload(savedId) } }, modifier = Modifier.weight(1f)) { Text("Angenommen") }
-                            OutlinedButton(onClick = { scope.launch { app.offerRepository.markRejected(savedId); reload(savedId) } }, modifier = Modifier.weight(1f)) { Text("Abgelehnt") }
+                            OutlinedButton(onClick = { act { app.offerRepository.markAccepted(savedId) } }, enabled = !converting, modifier = Modifier.weight(1f)) { Text("Angenommen") }
+                            OutlinedButton(onClick = { act { app.offerRepository.markRejected(savedId) } }, enabled = !converting, modifier = Modifier.weight(1f)) { Text("Abgelehnt") }
                         }
                     } else {
-                        TextButton(onClick = { scope.launch { app.offerRepository.reopen(savedId); reload(savedId) } }, modifier = Modifier.actionButton()) {
+                        TextButton(onClick = { act { app.offerRepository.reopen(savedId) } }, enabled = !converting, modifier = Modifier.actionButton()) {
                             Text("Entscheidung zurücknehmen (${offer.acceptedAt?.let { "angenommen am " + it.format(offerEditorDateFmt) } ?: "abgelehnt am " + offer.rejectedAt!!.format(offerEditorDateFmt)})")
                         }
                     }
@@ -470,13 +502,13 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         )
     }
 
-    projectForDialog?.let { name ->
+    confirm?.let { (title, text, onConfirm) ->
         AlertDialog(
-            onDismissRequest = { projectForDialog = null },
-            title = { Text("In Auftrag umwandeln?") },
-            text = { Text("Das Projekt „$name“ gehört danach zum Auftrag.") },
-            confirmButton = { TextButton(onClick = { projectForDialog = null; convertToOrder() }) { Text("Umwandeln") } },
-            dismissButton = { TextButton(onClick = { projectForDialog = null }) { Text("Abbrechen") } }
+            onDismissRequest = { confirm = null },
+            title = { Text(title) },
+            text = { Text(text) },
+            confirmButton = { TextButton(onClick = { confirm = null; onConfirm() }) { Text("Umwandeln") } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } }
         )
     }
 

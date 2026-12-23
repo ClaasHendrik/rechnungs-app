@@ -49,7 +49,7 @@ object KontorZeitenHandlers {
             }
             // M #41: the Zeiten app's DAOs run here, on Kontor's tables; and its hand-back of older own data.
             C.DAO, C.HANDBACK -> try {
-                if (method == C.DAO) C.bundle(de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")).toString())
+                if (method == C.DAO) C.bundle(de.chc.rechnung.zeiten.ZeitenDaoCalls.run(de.chc.rechnung.zeiten.OfferAwareProjectDao(db), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")).toString())
                 else C.bundle(org.json.JSONObject().put("ok", handback(app, org.json.JSONObject(arg ?: "{}"))).toString())
             } catch (e: Exception) {
                 val msg = C.calm(e.message?.takeIf { e is IllegalArgumentException }, "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
@@ -83,7 +83,7 @@ object KontorZeitenHandlers {
                     customerId = known(p.customerId) { db.customerDao().getById(it) },
                     offerId = known(p.offerId) { db.offerDao().getById(it) },
                     orderId = known(p.orderId) { db.orderDao().getById(it) })
-                val id = db.projectDao().upsert(row)
+                val id = db.projectDao().upsert(de.chc.rechnung.zeiten.Zeiten.withOfferOrder(db, row))
                 idMap[p.id] = mine?.id ?: id
             }
             val entries = J.list(r.optJSONArray("entries"), J::entry)
