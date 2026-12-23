@@ -94,8 +94,11 @@ class TermineApp : Application(), UiChoiceSource {
         setEventId(terminId, null)
     }
 
+    /** Today; fixed in tests, so they don't depend on the day they run. */
+    @Volatile var clock: () -> java.time.LocalDate = java.time.LocalDate::now
+
     /** Switching to „immer“: everything from today on goes into the calendar once. Answers how many. */
-    suspend fun syncUpcoming(today: java.time.LocalDate = java.time.LocalDate.now()): Int {
+    suspend fun syncUpcoming(today: java.time.LocalDate = clock()): Int {
         val week = source.week(today, today.plusYears(1)) ?: return 0
         var n = 0
         for (t in week.termine) {

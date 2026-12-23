@@ -3533,3 +3533,22 @@ versions: an older Belege app books as before (without the protection), an older
 the line. Tests: `Round770BankOnce*`, `BelegeBankOnceTest`. Seen on the way, not fixed: two really identical lines in one
 CSV statement count as one (same date, amount, payer, text), the second is reported as skipped.
 Limits (Claas, 23.12.): usage limits reset and doubled until 2 January 2027; work no longer waits for 24.12.
+
+### 770, suite map gaps 2 and 3: Kontor silent or too old (M, 23.12.2026)
+- **One check for all extra apps** (`verbund/KontorConnection`): connected, too old (installed Kontor below 768), silent,
+  other key, missing. 768 is the last complete matched set; raise it only when an app really can't work with an older one.
+- **No answer is never „nothing there“:** a failed read shows „Kontor hat gerade nicht geantwortet … gelöscht ist nichts“ with
+  „Noch einmal versuchen“. Inside a save or delete it stops the action (`StrictReads`); before, the lock on billed hours
+  and on receipts already exported could be missed.
+- **An existing record that can't be read no longer opens as an empty form** (project, time entry, receipt, bank
+  statement); saving it would have created a second one.
+- Belege: „Bis dahin können Sie … ansehen“ appears only with a too old Kontor; otherwise it was wrong, the data is in Kontor.
+- The calendar test in Termine depended on the real date and failed from 23.12. on; the day is now fixed in the test.
+- Tests: `KontorConnectionTest`, `NoAnswerTest`, `BelegeNoAnswerTest`; suites of verbund, belege, zeiten, einkauf, termine and
+  Kontor's belege/zeiten/verbund tests. Not tested: two real apps on one device. Full suite follows with the build.
+
+### Situations checklist and parallel sessions (Claas, 23.12.2026)
+- Claas: „I feel we should include such considerations in our sanity, security, code, etc. checks“ →
+  `docs/testing/situations-checklist.md`, rule in the working guidelines §3. First pass by C: `CHC-KON-Situationscheck-261223-v1.md`.
+- Claas: use the doubled limits, tasks of one model level in parallel → packages in
+  `docs/sprint/CHC-KON-Arbeitspakete-261223-v1.md`; extra sessions follow the same general rules and mail rhythm.

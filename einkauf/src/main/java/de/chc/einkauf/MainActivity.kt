@@ -58,6 +58,8 @@ import de.chc.rechnung.ui.components.FilterChip
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.rechnung.ui.components.absence
+import androidx.lifecycle.repeatOnLifecycle
 import de.chc.verbund.Verbund
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -89,6 +91,11 @@ fun EinkaufRoot(onExit: () -> Unit) {
     var reload by remember { mutableIntStateOf(0) }
     var kontor by remember { mutableStateOf<KontorState?>(null) }
     LaunchedEffect(reload) { kontor = withContext(Dispatchers.IO) { app.kontor(context) } }
+    // Not connected: look again when the user comes back (e.g. after updating Kontor).
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { if (kontor != null && kontor != KontorState.CONNECTED) reload++ }
+    }
     val push: (String) -> Unit = { stack = stack + it }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onExit() }
     val saved: () -> Unit = { reload++; pop() }
@@ -101,7 +108,7 @@ fun EinkaufRoot(onExit: () -> Unit) {
     val home: @Composable () -> Unit = {
         Scaffold(topBar = { TopAppBar(title = { Text("Einkauf & Lager") }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
-                if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!)
+                if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!) { reload++ }
                 // Five areas: on narrow phones they wrap into a second row, so none is hidden off screen.
                 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                 androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,12 +183,12 @@ private fun EmptyDetail() {
 
 /** Calm notice: Einkauf works with the data in Kontor; the shared notice (storyboard proposal 3). */
 @Composable
-private fun KontorNotice(state: KontorState) {
+private fun KontorNotice(state: KontorState, onRetry: () -> Unit) {
     val context = LocalContext.current
     de.chc.rechnung.ui.components.KontorNoticeCard(
         appName = "Einkauf & Lager",
-        absence = if (state == KontorState.MISSING) de.chc.rechnung.ui.components.KontorAbsence.MISSING
-            else de.chc.rechnung.ui.components.KontorAbsence.NOT_ANSWERING,
+        absence = state.absence() ?: de.chc.rechnung.ui.components.KontorAbsence.SILENT,
+        onRetry = onRetry,
         onInstall = { de.chc.verbund.Verbund.openKontorStorePage(context) },
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     )

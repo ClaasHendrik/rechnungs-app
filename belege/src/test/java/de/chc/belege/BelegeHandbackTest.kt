@@ -42,7 +42,7 @@ class BelegeHandbackTest {
             app.localDatabase.expenseDao().upsert(Expense(id = 7, date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
             app.localDatabase.expenseDao().upsert(Expense(id = 8, date = LocalDate.of(2026, 12, 3), supplier = "TEST Baumarkt", gross = 20.5))
         }
-        KontorStatus.probe = { KontorStatus.State.CONNECTED }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }
     }
     @After fun reset() { KontorStatus.probe = KontorStatus::check }
 

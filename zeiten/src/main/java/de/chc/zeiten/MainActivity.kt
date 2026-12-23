@@ -19,7 +19,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import de.chc.rechnung.ui.components.absence
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -85,20 +87,21 @@ private fun page(kind: String, vararg ids: Long) = (listOf(kind) + ids.map { it.
 fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var kontor by rememberSaveable { mutableStateOf<KontorStatus.State?>(null) }
-    LaunchedEffect(lifecycle) {
+    var kontor by rememberSaveable { mutableStateOf<de.chc.verbund.KontorConnection.State?>(null) }
+    val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
+    LaunchedEffect(lifecycle, retries) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             kontor = withContext(Dispatchers.IO) { KontorStatus.probe(context) }
             val settings = (context.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository
             withContext(Dispatchers.IO) {
                 when (kontor) {
-                    KontorStatus.State.CONNECTED -> {
+                    de.chc.verbund.KontorConnection.State.CONNECTED -> {
                         // The Kleinunternehmer flag is Kontor's (shown in the entry form's rate hint).
                         KontorClient.kleinunternehmer(context)?.let { settings.setKleinunternehmer(it) }
                         // The look follows the user's Kontor (style, dark mode, font), like the Belege app (M #37).
                         KontorLook.fromKontor(context)?.forEach { (k, v) -> settings.setUiChoice(k, v) }
                     }
-                    KontorStatus.State.MISSING -> KontorLook.CHOICES.forEach { (k, v) -> settings.setUiChoice(k, v) }
+                    de.chc.verbund.KontorConnection.State.MISSING -> KontorLook.CHOICES.forEach { (k, v) -> settings.setUiChoice(k, v) }
                     else -> Unit // „other version“ keeps the last copy
                 }
             }
@@ -109,9 +112,9 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     var pending by remember { mutableStateOf<de.chc.rechnung.zeiten.ZeitenTransfer.Summary?>(null) }
     var refresh by remember { mutableStateOf(0) }
     LaunchedEffect(kontor, refresh) {
-        pending = if (kontor == KontorStatus.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { KontorHandback.pending(context) }.getOrNull() } else null
+        pending = if (kontor == de.chc.verbund.KontorConnection.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { KontorHandback.pending(context) }.getOrNull() } else null
     }
-    if (kontor != null && kontor != KontorStatus.State.CONNECTED) {
+    if (kontor != null && kontor != de.chc.verbund.KontorConnection.State.CONNECTED) {
         BackHandler { onExit() }
         Box(Modifier.fillMaxSize().statusBarsPadding().padding(12.dp)) { KontorNotice(kontor!!) }
         return
@@ -124,7 +127,7 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     var stack by rememberSaveable { mutableStateOf(listOf("home")) }
     var started by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(start, kontor) {
-        if (started || start == null || kontor != KontorStatus.State.CONNECTED) return@LaunchedEffect
+        if (started || start == null || kontor != de.chc.verbund.KontorConnection.State.CONNECTED) return@LaunchedEffect
         started = true
         // Only the form on the stack: Back from it returns to Kontor.
         if (start.first == "new") { stack = listOf(page("entry", 0, 0)); return@LaunchedEffect }
@@ -141,7 +144,7 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     val openRecord = { kind: String, id: Long -> openKontor(context, kind, id) }
     val top = stack.last().split(":")
     val ids = top.drop(1).map { it.toLong() }
-    when (top[0]) {
+    de.chc.rechnung.ui.components.WithKontorRetry("Zeiten & Projekte") { when (top[0]) {
         "home" -> Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 ZeitenScreen(
@@ -171,7 +174,7 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
         "open" -> OpenHoursScreen(onBack = pop, onOpenProject = { push(page("project", it)) }, onOpenInvoice = { openRecord(C.KIND_INVOICE, it) })
         "licenses" -> LicensesScreen(onBack = pop)
         else -> stack = listOf("home")
-    }
+    } }
 }
 
 /**
@@ -182,12 +185,11 @@ private fun openKontor(context: Context, kind: String? = null, id: Long = 0L) = 
 
 /** Without Kontor: Zeiten & Projekte keeps everything in Kontor (M #41); the shared notice (storyboard proposal 3). */
 @Composable
-private fun KontorNotice(state: KontorStatus.State) {
+private fun KontorNotice(state: de.chc.verbund.KontorConnection.State) {
     val context = LocalContext.current
     de.chc.rechnung.ui.components.KontorNoticeCard(
         appName = "Zeiten & Projekte",
-        absence = if (state == KontorStatus.State.MISSING) de.chc.rechnung.ui.components.KontorAbsence.MISSING
-            else de.chc.rechnung.ui.components.KontorAbsence.NOT_ANSWERING,
+        absence = state.absence() ?: de.chc.rechnung.ui.components.KontorAbsence.SILENT,
         onInstall = { de.chc.verbund.Verbund.openKontorStorePage(context) },
     )
 }

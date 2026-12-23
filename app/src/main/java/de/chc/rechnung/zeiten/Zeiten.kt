@@ -267,19 +267,19 @@ object Zeiten {
             val now = System.currentTimeMillis()
             // One call for the whole crew: saved for everyone or for no one.
             dao.upsertAll(names.map { entry.copy(id = 0, worker = it, invoiceId = null, createdAt = now) })
-        }.also { applyOrderCover(app, entry.projectId) }
+        }.also { coverIfPossible(app, entry.projectId) }
     }
 
-    suspend fun deleteEntry(app: RechnungApp, id: Long) {
+    suspend fun deleteEntry(app: RechnungApp, id: Long): Unit = app.database.withTransaction {
         val dao = app.database.timeEntryDao()
-        val e = dao.getById(id) ?: return
+        val e = dao.getById(id) ?: return@withTransaction
         if (e.isBilled && !coveredByOrderDraft(app, e)) throw Locked("Dieser Eintrag ist schon abgerechnet und kann nicht gelöscht werden.")
         dao.delete(id)
         // Another entry may now fall under the order's hours.
         if (e.invoiceId != null) {
             app.database.timeEntryDao().forProject(e.projectId).filter { it.invoiceId == e.invoiceId }.map { it.id }
                 .let { ids -> ids.forEach { dao.getById(it)?.let { x -> dao.upsert(x.copy(invoiceId = null)) } } }
-            applyOrderCover(app, e.projectId)
+            coverIfPossible(app, e.projectId)
         }
     }
 
@@ -376,7 +376,8 @@ object Zeiten {
     suspend fun loadOrder(app: RechnungApp, orderId: Long): de.chc.rechnung.data.OrderWithLineItems? {
         val o = app.database.orderDao().getWithLineItems(orderId) ?: return null
         val invoiceId = o.order.invoiceId ?: return o
-        return if (app.database.invoiceDao().getById(invoiceId)?.status == InvoiceStatus.CANCELLED) o.copy(order = o.order.copy(invoiceId = null)) else o
+        // 770: an invoice that is not there covers nothing either.
+        return if ((app.database.invoiceDao().getById(invoiceId)?.status ?: InvoiceStatus.CANCELLED) == InvoiceStatus.CANCELLED) o.copy(order = o.order.copy(invoiceId = null)) else o
     }
 
     /**
@@ -390,7 +391,15 @@ object Zeiten {
 
     /** [applyOrderCover] for every project with an order (before showing open hours). */
     suspend fun applyAllOrderCovers(app: RechnungApp) {
-        app.database.projectDao().getAll().filter { it.orderId != null }.forEach { applyOrderCover(app, it.id) }
+        app.database.projectDao().getAll().filter { it.orderId != null }.forEach { coverIfPossible(app, it.id) }
+    }
+
+    /**
+     * [applyOrderCover], but without an answer from Kontor it waits for the next time hours are shown: what the user
+     * just saved must not look failed because of it (770).
+     */
+    suspend fun coverIfPossible(app: RechnungApp, projectId: Long) {
+        try { applyOrderCover(app, projectId) } catch (e: Locked) { /* applied again before hours are shown or billed */ }
     }
 
     /**

@@ -43,10 +43,6 @@ class KontorTermineSource(private val context: Context) : TermineSource {
 }
 
 /** Is Kontor there for us? Drives the calm notice at the top. */
-enum class KontorState { CONNECTED, MISSING, OTHER_KEY }
+typealias KontorState = de.chc.verbund.KontorConnection.State
 
-fun kontorState(context: Context): KontorState = when {
-    KontorClient.kontorPackage(context) != null -> KontorState.CONNECTED
-    Verbund.KONTOR_PACKAGES.any { Verbund.isInstalled(context, it) } -> KontorState.OTHER_KEY
-    else -> KontorState.MISSING
-}
+fun kontorState(context: Context): KontorState = de.chc.verbund.KontorConnection.check(context)

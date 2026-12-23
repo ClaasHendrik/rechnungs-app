@@ -44,7 +44,7 @@ abstract class ZeitenShotsBase(private val device: String) {
     }
 
     @Before fun kontorThere() {
-        KontorStatus.probe = { KontorStatus.State.CONNECTED }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }
         kontor = FakeKontor(ApplicationProvider.getApplicationContext(), ::fakeKontor).install()
         compose.activityRule.scenario.recreate()
     }
@@ -86,7 +86,7 @@ abstract class ZeitenShotsBase(private val device: String) {
 
     /** Separate test: the Kontor state is kept across a recreate, so „without Kontor“ needs a fresh start. */
     @Test fun withoutKontor() {
-        KontorStatus.probe = { KontorStatus.State.MISSING }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }
         compose.activityRule.scenario.recreate()
         waitForText("Kontor installieren")
         shot("ZP_03_ohne_kontor")

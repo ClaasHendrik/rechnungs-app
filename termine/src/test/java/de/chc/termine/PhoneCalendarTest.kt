@@ -101,6 +101,7 @@ class PhoneCalendarUiTest {
         app.source = fake; app.kontor = { KontorState.CONNECTED }; app.view = null
         app.changes = { kotlinx.coroutines.flow.flowOf(Unit) }
         app.calendarStore = store; app.calendarAllowed = { true }
+        app.clock = { LocalDate.of(2026, 12, 21) }
         app.calendarMode = PhoneCalendar.OFF
         (1L..20L).forEach { app.removeFromCalendar(it) }
     }

@@ -285,7 +285,7 @@ fun ProjectScreen(
     var billDialog by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
-    LaunchedEffect(id) { Zeiten.applyOrderCover(app, id) }
+    LaunchedEffect(id) { Zeiten.coverIfPossible(app, id) }
     LaunchedEffect(project?.customerId, project?.offerId, project?.orderId) {
         customer = project?.customerId?.let { app.database.customerDao().getById(it) }
         offer = project?.offerId?.let { app.database.offerDao().getWithLineItems(it) }
@@ -473,9 +473,15 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     val done = retain(id = "ZeitenScreens.ProjectEditorScreen.done") { booleanArrayOf(false) }
     // Rule 3 (744): unfinished input is kept; after saving it is no longer needed.
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
-    LaunchedEffect(id) {
+    // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
+    var missing by remember { mutableStateOf(false) }
+    val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
+    LaunchedEffect(id, retries) {
         if (done[0]) return@LaunchedEffect
-        if (id != 0L) app.database.projectDao().getById(id)?.let { p ->
+        val stored = if (id != 0L) app.database.projectDao().getById(id) else null
+        missing = id != 0L && stored == null
+        if (missing) return@LaunchedEffect
+        stored?.let { p ->
             existing = p; name = p.name; customerId = p.customerId; offerId = p.offerId; orderId = p.orderId; siteEnabled = p.siteAddressEnabled
             street = p.siteStreet; houseNumber = p.siteHouseNumber; postalCode = p.sitePostalCode; city = p.siteCity; notes = p.notes
         }
@@ -492,6 +498,10 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
             navigationIcon = { IconButton(onClick = { onDone(null) }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
         )
     }) { padding ->
+        if (missing) {
+            InfoNote("Dieses Projekt gibt es nicht mehr – oder Kontor hat gerade nicht geantwortet. Bitte gehen Sie zurück und versuchen Sie es noch einmal.", Modifier.padding(padding).padding(16.dp))
+            return@Scaffold
+        }
         if (!loaded) return@Scaffold
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CustomerPicker(customers = customers, selectedId = customerId, enabled = true, onCreateNew = onNewCustomer) { cid ->
@@ -631,13 +641,18 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     val done = retain(id = "ZeitenScreens.TimeEntryEditorScreen.done") { booleanArrayOf(false) }
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
 
-    LaunchedEffect(id) {
+    // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
+    var missing by remember { mutableStateOf(false) }
+    val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
+    LaunchedEffect(id, retries) {
         kleinunternehmer = app.settingsRepository.settingsFlow.first().isKleinunternehmer
         products = Zeiten.rateProducts(app)
         recent = app.database.timeEntryDao().recentWorkers()
         // Restored unfinished input (rule 3) already holds what the user typed: do not load over it.
         if (done[0]) return@LaunchedEffect
         val e = if (id != 0L) app.database.timeEntryDao().getById(id) else null
+        missing = id != 0L && e == null
+        if (missing) return@LaunchedEffect
         // A new entry starts from the last one (same project if given): person, activity, rate, billable.
         val template = e ?: Zeiten.lastEntry(app, project)
         if (e != null) {
@@ -687,6 +702,10 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             actions = { if (id != 0L && !locked) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Eintrag löschen") } },
         )
     }) { padding ->
+        if (missing) {
+            InfoNote("Diesen Zeiteintrag gibt es nicht mehr – oder Kontor hat gerade nicht geantwortet. Bitte gehen Sie zurück und versuchen Sie es noch einmal.", Modifier.padding(padding).padding(16.dp))
+            return@Scaffold
+        }
         if (!loaded) return@Scaffold
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (editableCovered) Light("Diese Zeit zählt zu den Stunden laut Auftrag (auf dessen Rechnungsentwurf). Änderungen werden neu verrechnet.")
