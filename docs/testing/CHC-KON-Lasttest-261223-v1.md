@@ -9,7 +9,7 @@
    lines and recorded hours, after about one to two years. The extra app then shows an empty list and „Kontor did not
    answer“, and retrying does not help.
 3. **Kontor's own lists, search and exports are fine** with ten years of data (database work only, see section 4).
-4. Both problems have a contained fix (section 5). Neither is in C7's files; M decides who takes them.
+4. Both problems have a contained fix (section 5). M has taken the backup; the provider part is a paging proposal.
 
 No data was lost or changed in any failure observed here.
 
@@ -27,6 +27,9 @@ Generated TEST business (`app/src/test/java/de/chc/rechnung/load/TenYearData.kt`
 
 The database file is 11 MB (+1 MB write-ahead log).
 
+Measured on the code of 23.12.2026 and repeated after merging the main branch (schema 44): same sizes and same backup
+limits.
+
 **Limits of the method, please read before quoting numbers:**
 
 - Everything ran on a server JVM with Robolectric, **not on a phone**. No emulator is available in this environment.
@@ -39,6 +42,8 @@ The database file is 11 MB (+1 MB write-ahead log).
 - Times vary by up to a factor of two between runs. A phone will usually be slower.
 
 ## 2. Backup and restore
+
+*Measured on the state of 23.12.2026, before M's fix.*
 
 `BackupService.collect()` reads the database and **every file** (receipt photos, archived invoice PDFs and XML) into byte
 arrays; writing the ZIP, encrypting and verifying each copy them again. An `OutOfMemoryError` is not caught
@@ -115,21 +120,21 @@ hand-back can never succeed.
 
 | Step | Time |
 |---|---|
-| invoice list: load and build the rows / sort | 0.15–0.3 s / under 30 ms |
-| start page summary | 0.65–0.95 s |
-| open invoices, customer list | under 0.15 s |
+| invoice list: load and build the rows / sort | 0.15–0.5 s / under 30 ms |
+| start page summary | 0.6–0.95 s |
+| open invoices, customer list | about 0.2 s or less |
 | customer search, one typed word (filtered in memory) | under 5 ms |
-| tax advisor export, one year, without PDFs | 2 s (1.4 s of it loads all invoices one by one) |
-| readable JSON copy inside every backup | 2.3–2.8 s, 11 million characters |
-| Einkauf: incoming invoices (every call reads all XML files again) | 2.6 s |
-| Lager: any call (re-books stock from all documents first) | 0.25–0.45 s |
+| tax advisor export, one year, without PDFs | 2–3 s (1.4–1.7 s of it loads all invoices one by one) |
+| readable JSON copy inside every backup | 2.3–3 s, 11 million characters |
+| Einkauf: incoming invoices (every call reads all XML files again) | 2.6–3.9 s |
+| Lager: any call (re-books stock from all documents first) | 0.25–0.65 s |
 
 None of these is a failure, but a phone will be slower: worth watching there are the start page summary, incoming
 invoices and the tax export. Screen drawing was not measured.
 
 ## 5. Proposed fixes
 
-### Backup (`domain/backup/`, needs an owner) – first priority
+### Backup (`domain/backup/`, M has taken it) – first priority
 
 1. Write the ZIP straight into a file and copy every file through a small buffer; no map of all files in memory. Write the
    readable JSON with a streaming writer.
@@ -140,21 +145,48 @@ invoices and the tax export. Screen drawing was not measured.
 
 `largeHeap` or catching the error would only move or soften the crash.
 
-### Provider (`verbund/`, M's) – second
+### Provider (`verbund/`, M's) – second: paging
 
-**Send large answers as a file** instead of a text, the way Kontor already hands over receipt files and order PDFs:
+**How it can work without changing any data format**
 
-- One helper in `:verbund`: above about 200 KB, Kontor writes the answer to a cache file and puts a
-  `ParcelFileDescriptor` into the Bundle; `json(bundle)` reads either form. No list method changes.
-- **Compatibility:** Kontor sends a file only when the caller says it accepts one (an extra in the call). Older extra apps
-  keep getting text, newer apps keep working with an older Kontor.
-- The same helper covers the hand-back requests in the other direction.
-- Places: `bundle`/`json` in the Einkauf, Kontakte, Termine and Zeiten contracts, the private one in
-  `KontorBelegeHandlers`, and the open-invoices answer in `KontorVerbundProvider`; on the client side the direct
-  `getString(KEY_JSON)` reads.
+- The caller puts `after` (last row id seen, 0 at first) and `limit` into the call's **extras**. `arg` and the JSON stay
+  as they are.
+- Kontor answers the same JSON for the rows with a larger id, ordered by id, and adds `next` to the Bundle when more rows
+  follow. The client loops and sorts as it does today (check each list for that).
+- **Compatibility:** an older extra app sends no extras and gets the whole list as now. An older Kontor ignores them and
+  sends everything without `next`, so a newer app stops after one call. No new contract version needed.
+- **Byte cap as well as row cap:** notes and descriptions have no length limit, so Kontor should also close a page when
+  the JSON reaches 100,000 characters (about 200 KB in the Parcel).
+- Query with `WHERE id > :after ORDER BY id LIMIT :limit` (new queries, no schema change). Slicing `getAll()` in memory
+  would read 20,000 bank lines a hundred times.
+- A read that guards a lock (billed hours, exported receipts) must fail as a whole if any page fails.
 
-Paging (bank lines, hours, receipts) would also save time and memory on the screens, but it touches every list and screen.
-It can follow later.
+**Which calls, which page size** (bytes per row = measured Parcel size ÷ records)
+
+| Call | Bytes per row | Rows per page | Page is about |
+|---|---|---|---|
+| Belege `BANK_ALL` (also `BANK_OPEN`, `BANK_OPEN_INCOMING`) | 580 | 200 | 115 KB |
+| Zeiten `ENTRIES_ALL`, `ENTRIES_FOR_PROJECT` | 645 | 200 | 125 KB |
+| Belege `EXPENSES_ALL`, `EXPENSES_BETWEEN` | 715 | 200 | 140 KB |
+| Zeiten `ORDERS` | 710 | 200 | 140 KB |
+| Zeiten `OFFERS` | 680 | 200 | 135 KB |
+| Einkauf `CUSTOMERS_ONLY`, `SUPPLIERS` | 660–675 | 200 | 135 KB |
+| Zeiten `INVOICES` | 180 | 200 | 35 KB |
+| Zeiten `CUSTOMERS`, Termine `CUSTOMERS` | 345 / 240 | 200 | 70 KB |
+| Zeiten `PROJECTS_ALL` | 565 | 200 | 110 KB |
+| Einkauf `RECEIVED_INVOICES` (with lines) | 1,850 | 100 | 180 KB |
+| Einkauf `ORDERS` (with lines) | 1,595 | 100 | 155 KB |
+| Termine `LIST` (only long ranges) | 1,250 | 100 | 120 KB |
+
+In short: **200 rows, 100 for lists that carry their lines.** `LINES_FOR_MANY` needs no new protocol: the client asks in
+batches of 200 receipt ids. Corrections and statements grow slowly; add them when the helper exists.
+
+**Not solved by paging:** the hand-back request. It must stay one all-or-nothing import, so pass it as a file
+(`ParcelFileDescriptor` in the extras, as the Einkauf app already does for received files).
+
+**Alternative, if M prefers the smaller change:** send any answer above about 200 KB as a file. One helper in `:verbund`
+and no list loops, but the whole list is still built in memory on both sides, and the caller must announce in the extras
+that it accepts a file.
 
 ## 6. Running the tests again
 
