@@ -41,6 +41,21 @@ object BelegeEntry {
     /** Card on Offene Posten: imported incoming payments waiting for a decision (shows nothing when there are none). */
     @Composable fun BankPaymentsCard() = de.chc.rechnung.belege.bank.BankPaymentsCard()
 
+    /**
+     * 770: is [lineId] already booked? True = booked to [invoiceId] (a repeat, nothing to do), false = still free.
+     * Refuses an unknown line and one that was booked to another invoice.
+     */
+    suspend fun bankLineBooked(dao: BankLineDao, lineId: Long, invoiceId: Long): Boolean {
+        val line = dao.getById(lineId) ?: error("Diese Zahlung gibt es in Kontor nicht mehr.")
+        if (line.statusEnum != BankLineStatus.BOOKED) return false
+        if (line.invoiceId != invoiceId) error("Diese Zahlung ist schon auf eine andere Rechnung gebucht.")
+        return true
+    }
+
+    /** 770: marks [lineId] as booked to [invoiceId]; run it in the same transaction as the payment. */
+    suspend fun markBankLineBooked(dao: BankLineDao, lineId: Long, invoiceId: Long) =
+        dao.setStatus(lineId, BankLineStatus.BOOKED.name, invoiceId)
+
     /** True for a CAMT.053 bank statement (for guessing what a shared file is). */
     fun isCamt(bytes: ByteArray): Boolean = de.chc.rechnung.belege.bank.BankImport.isCamt(bytes)
 

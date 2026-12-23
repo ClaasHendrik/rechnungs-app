@@ -3,6 +3,7 @@ package de.chc.rechnung.domain
 import android.content.Context
 import android.os.Bundle
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.BelegeEntry
 import de.chc.rechnung.belege.KontorBankContract
 import de.chc.verbund.KontorClient
 import de.chc.verbund.Verbund
@@ -41,13 +42,24 @@ object OpenInvoiceList {
 }
 
 object PaymentBooking {
-    suspend fun book(app: RechnungApp, invoiceId: Long, amount: Double, date: LocalDate, note: String): Unit = withContext(Dispatchers.IO) {
+    suspend fun book(app: RechnungApp, invoiceId: Long, amount: Double, date: LocalDate, note: String) { send(app, null, invoiceId, amount, date, note) }
+
+    /** 770: Kontor books the bank line [lineId] once and marks it in the same step, so asking again is safe. */
+    suspend fun bookBankLine(app: RechnungApp, lineId: Long, invoiceId: Long, amount: Double, date: LocalDate, note: String) {
+        val answer = send(app, lineId, invoiceId, amount, date, note)
+        // A Kontor before 770 books without marking the line.
+        if (!answer.getBoolean(KontorBankContract.KEY_LINE_MARKED)) BelegeEntry.markBankLineBooked(app.database.bankLineDao(), lineId, invoiceId)
+    }
+
+    private suspend fun send(app: RechnungApp, lineId: Long?, invoiceId: Long, amount: Double, date: LocalDate, note: String): Bundle = withContext(Dispatchers.IO) {
         val answer = KontorLink.call(app, KontorBankContract.METHOD_BOOK_PAYMENT, Bundle().apply {
             putLong(KontorBankContract.KEY_INVOICE_ID, invoiceId)
             putDouble(KontorBankContract.KEY_AMOUNT, amount)
             putLong(KontorBankContract.KEY_DATE, date.toEpochDay())
             putString(KontorBankContract.KEY_NOTE, note)
+            lineId?.let { putLong(KontorBankContract.KEY_LINE_ID, it) }
         }) ?: error("Kontor antwortet nicht. Bitte Kontor öffnen und es noch einmal versuchen.")
         if (!answer.getBoolean(KontorBankContract.KEY_OK)) error(answer.getString(KontorBankContract.KEY_ERROR) ?: "Kontor konnte die Zahlung nicht buchen.")
+        answer
     }
 }

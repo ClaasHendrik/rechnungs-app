@@ -208,13 +208,19 @@ object BelegeHandoverContract {
 object KontorBankContract {
     /** Kontor: the open invoices as JSON ([KEY_JSON]). */
     const val METHOD_OPEN_INVOICES = "invoices.open"
-    /** Kontor: book one incoming payment: [KEY_INVOICE_ID], [KEY_AMOUNT], [KEY_DATE] (epoch day), [KEY_NOTE]; answers [KEY_OK] or [KEY_ERROR]. */
+    /**
+     * Kontor: book one incoming payment: [KEY_INVOICE_ID], [KEY_AMOUNT], [KEY_DATE] (epoch day), [KEY_NOTE]; answers
+     * [KEY_OK] or [KEY_ERROR]. 770: with [KEY_LINE_ID] Kontor books a bank line only once and marks it itself
+     * ([KEY_LINE_MARKED]); an older Kontor ignores the id, then the Belege app marks the line.
+     */
     const val METHOD_BOOK_PAYMENT = "payments.book"
     const val KEY_JSON = "json"
     const val KEY_INVOICE_ID = "invoiceId"
     const val KEY_AMOUNT = "amount"
     const val KEY_DATE = "date"
     const val KEY_NOTE = "note"
+    const val KEY_LINE_ID = "bankLineId"
+    const val KEY_LINE_MARKED = "bankLineMarked"
     const val KEY_OK = "ok"
     const val KEY_ERROR = "error"
 

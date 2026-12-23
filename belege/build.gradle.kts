@@ -54,8 +54,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Own numbering from 1 (M #32).
-        versionCode = 13
-        versionName = "0.1.8"
+        versionCode = 14
+        versionName = "0.1.9"
         manifestPlaceholders["verbundPermission"] = verbundPermission
     }
     buildTypes {

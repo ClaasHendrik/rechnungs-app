@@ -1,6 +1,6 @@
 # Bruce suite map (C-8, 23.12.2026)
 
-**Executive summary (part 3 only; parts 1, 2 and 4 follow after the limit reset on 24.12.):**
+**Executive summary (part 3 only; parts 1, 2 and 4 follow):**
 The basic cases are mostly covered: a missing Kontor is calm in most apps, the hand-back imports once, and backup and
 restore with a moved app have tests. The open points are repeats (several writes create a second record or a second
 payment if sent twice), older or newer versions (almost no check and no test), and legacy data that still depends on an

@@ -1,6 +1,8 @@
 package de.chc.rechnung.domain
 
+import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.BelegeEntry
 import java.time.LocalDate
 
 /**
@@ -10,4 +12,27 @@ import java.time.LocalDate
 object PaymentBooking {
     suspend fun book(app: RechnungApp, invoiceId: Long, amount: Double, date: LocalDate, note: String) =
         app.invoiceRepository.addPayment(invoiceId, amount, date, note)
+
+    /**
+     * 770: books the bank line [lineId] once. Line status and payment are written in one transaction, so a repeat (lost
+     * answer, double tap, app stopped in between) finds the line booked and adds nothing.
+     */
+    suspend fun bookBankLine(app: RechnungApp, lineId: Long, invoiceId: Long, amount: Double, date: LocalDate, note: String) {
+        val dao = app.database.bankLineDao()
+        // Before the open check: after the first booking the invoice is usually paid, and a repeat must still get its OK.
+        if (BelegeEntry.bankLineBooked(dao, lineId, invoiceId)) return
+        requireOpen(app, invoiceId, amount)
+        app.database.withTransaction {
+            if (!BelegeEntry.bankLineBooked(dao, lineId, invoiceId)) {
+                BelegeEntry.markBankLineBooked(dao, lineId, invoiceId)
+                book(app, invoiceId, amount, date, note)
+            }
+        }
+    }
+
+    /** The invoice must be open and the amount positive; more than the open amount is allowed (a customer can overpay). */
+    suspend fun requireOpen(app: RechnungApp, invoiceId: Long, amount: Double) {
+        OpenInvoiceList.load(app).firstOrNull { it.invoiceId == invoiceId } ?: error("Diese Rechnung ist in Kontor nicht mehr offen.")
+        require(amount > 0.0) { "Der Betrag muss größer als 0 sein." }
+    }
 }

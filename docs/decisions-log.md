@@ -3523,3 +3523,13 @@ In the guide package (239 tests) a different test timed out once after 90 s (`St
 alone: passed, 26 s. Reading (M): which test times out changes from run to run and none fails alone, which points to load
 on the four-core machine, not to an app bug. Not proven: no cause was measured. Decision (changeable): no further hunt,
 keep the automatic rerun in `tools/full-suite.sh`; a test that fails again alone stays a real failure.
+
+### 23.12.2026 – 770, suite map gap 1: a bank payment is booked once (M)
+Kontor marks the bank line and writes the payment in one transaction (`PaymentBooking.bookBankLine`). The Belege app names
+the line (`bankLineId`), so a repeat after a lost answer, a double tap or a stop in between gets its OK without a second
+payment. The line itself is the key: no new table, no schema change (simpler than the planned `Handback.once` pattern,
+possible because bank lines live in Kontor's database). A line already booked to another invoice is refused. Mixed
+versions: an older Belege app books as before (without the protection), an older Kontor ignores the id and the app marks
+the line. Tests: `Round770BankOnce*`, `BelegeBankOnceTest`. Seen on the way, not fixed: two really identical lines in one
+CSV statement count as one (same date, amount, payer, text), the second is reported as skipped.
+Limits (Claas, 23.12.): usage limits reset and doubled until 2 January 2027; work no longer waits for 24.12.

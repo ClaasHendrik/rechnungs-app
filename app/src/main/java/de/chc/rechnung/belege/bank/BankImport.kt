@@ -219,11 +219,10 @@ object BankImport {
         return null
     }
 
-    /** Books [amount] of [line] onto the invoice (through the invoice side) and marks the line as booked. */
+    /** Books [amount] of [line] onto the invoice and marks the line as booked – both or nothing, and only once (770). */
     suspend fun book(app: RechnungApp, line: BankLine, invoiceId: Long, amount: Double = line.amount) {
         val note = ("Kontoauszug: " + listOf(line.counterparty, line.reference).filter { it.isNotBlank() }.joinToString(" – ")).take(200)
-        PaymentBooking.book(app, invoiceId, amount, line.bookingDate, note)
-        app.database.bankLineDao().setStatus(line.id, BankLineStatus.BOOKED.name, invoiceId)
+        PaymentBooking.bookBankLine(app, line.id, invoiceId, amount, line.bookingDate, note)
     }
 
     suspend fun ignore(app: RechnungApp, line: BankLine) = app.database.bankLineDao().setStatus(line.id, BankLineStatus.IGNORED.name, null)
