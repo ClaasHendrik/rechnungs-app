@@ -2,12 +2,7 @@
 
 > Running log of decisions made in the cloud-dev chat, starting 03.11.2026. Append, don't rewrite — each entry keeps the date and stays even if a later entry supersedes it. Purpose: survive context loss (chat compaction, worker restarts) without re-litigating settled questions.
 
-## 2026-11-03 — Module strategy
-
-- **Module list** (from `docs/briefing-logo-icons.md`, unchanged): Rechnungen (Kern, shipped), Angebote, **Aufträge & Lieferungen**, Lager & Einkauf, Termine & Einsatzplanung, Zeiten & Projekte, Belege & Ausgaben, Archiv, Auswertungen, Team & Abgleich. Order within the list not final.
-- **Pilot module: Aufträge & Lieferungen.** Reasoning: "translates into sales" (Claas), reuses most of the existing domain (customers, products, addresses, PDF rendering, number series) — lowest marginal effort of any module.
-- **Belege & Ausgaben** (cash-register-style businesses, opens a much larger market) — real candidate, but deferred until **after go-live (01.01.2027)**. It doesn't depend on Aufträge & Lieferungen technically, so could in principle run in parallel later, but the friend's business doesn't need it and go-live focus takes priority now.
-- **Auswertungen (reporting)** — deliberately last. Claas's own reasoning, endorsed: it reads across every other module, so building it early just guarantees rework with each new module added afterwards.
+> Strategy and planning entries are kept in the storage area, not here (Claas, 23.12.2026).
 
 ## 2026-11-03 — Architecture
 
@@ -37,16 +32,6 @@
 
 - The app suite's internal/working name is **"Bruce"** (Bruce Springsteen reference) — values the suite should embody at every level: honesty, humility, adaptability, consideration for people and culture, respect, consistent and sustained delivery of results, "working man attitude", social awareness, fairness. A useful design-principle checkpoint for later decisions (pricing fairness, marketing tone, etc.).
 - **Not the public product name.** D46 (distinctive, trademark-safe product name) is still open and unrelated — "Bruce" has no in-app meaning and will never appear to end users.
-
-## 2026-11-04 — Module sequence (Claas's priority, update to 03.11. placement)
-
-- **Parallel start:** Angebote + Zeiten & Projekte
-- **Then:** Termine & Einsatzplanung — the scheduling/dispatch "other side" of Zeiten & Projekte's time-tracking
-- **Then:** Lager & Einkauf
-- **Then:** Team & Abgleich
-- **Archiv:** undecided ("we'll see")
-- **Open:** where Belege & Ausgaben (previously: first market-expansion bet, after go-live) and Auswertungen (previously: last, once other modules exist) fit relative to this new list — not mentioned in the 04.11. prioritization, needs explicit confirmation.
-- **Open:** Lager & Einkauf's inventory scope (raw material / WIP / finished-goods / retail-resale levels) — not yet decided, see discussion 04.11.
 
 ## 2026-11-04 — Signing key, parked
 
