@@ -63,7 +63,7 @@ class KontorZeitenHandlersTest {
 
     @Test fun handbackImportsOnceWithNewIdsAndDropsUnknownLinks() {
         val cid = runBlocking { app.database.customerDao().upsert(Customer(name = "TEST Anna")) }
-        runBlocking { app.database.projectDao().upsert(Project(id = 4, name = "Kontors eigenes Projekt")) }
+        runBlocking { app.database.projectDao().upsert(Project(id = 4, name = "Kontors eigenes Projekt", createdAt = 1L)) }
         val req = JSONObject().put("batchId", "zb-1").put("mode", "rows")
             .put("projects", JSONArray().put(ZeitenJson.project(Project(id = 4, name = "TEST Altbau", customerId = cid, offerId = 77)))
                 .put(ZeitenJson.project(Project(id = 5, name = "TEST Fremd", customerId = 4711))))

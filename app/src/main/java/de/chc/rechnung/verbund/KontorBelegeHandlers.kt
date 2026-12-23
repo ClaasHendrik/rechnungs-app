@@ -3,6 +3,7 @@ package de.chc.rechnung.verbund
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import androidx.room.withTransaction
+import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BelegeJson as J
 import de.chc.verbund.KontorBelegeContract as C
@@ -67,7 +68,37 @@ object KontorBelegeHandlers {
 
     private suspend fun dao(app: RechnungApp, r: JSONObject): Bundle {
         val db = app.database
-        return bundle(de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r).toString())
+        val (answer, unused) = db.withTransaction {
+            val before = filesTouched(app, r)
+            val answer = de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r)
+            answer to if (answer.has("ok") && before.isNotEmpty()) before - filesUsed(app) else emptySet()
+        }
+        // 770: a deleted or replaced receipt takes its photo along (after the change is stored).
+        unused.forEach { name -> safeName(name)?.let { File(de.chc.rechnung.belege.BelegeDaoCalls.filesDir(app), it).delete() } }
+        return bundle(answer.toString())
+    }
+
+    /** The files a call may leave behind. */
+    private suspend fun filesTouched(app: RechnungApp, r: JSONObject): Set<String> {
+        val db = app.database
+        return when (r.optString("op")) {
+            C.EXPENSE_DELETE -> setOfNotNull(db.expenseDao().getById(r.optLong("id"))?.fileName)
+            C.EXPENSE_UPSERT -> setOfNotNull(db.expenseDao().getById(r.getJSONObject("row").optLong("id"))?.fileName)
+            C.STATEMENT_DELETE -> setOfNotNull(db.bankStatementDao().getById(r.optLong("id"))?.fileName)
+            C.STATEMENT_UPSERT -> setOfNotNull(db.bankStatementDao().getById(r.getJSONObject("row").optLong("id"))?.fileName)
+            C.CORRECTIONS_DELETE -> db.expenseDao().corrections(r.optLong("expenseId")).filter { it.field == "fileName" }.map { it.oldValue }.toSet()
+            else -> emptySet()
+        }
+    }
+
+    /** Every file a row still names, the kept originals of corrected receipts included. */
+    private suspend fun filesUsed(app: RechnungApp): Set<String> {
+        val db = app.database
+        return buildSet {
+            db.expenseDao().getAll().forEach { e -> e.fileName?.let(::add) }
+            db.bankStatementDao().getAll().forEach { add(it.fileName) }
+            db.expenseDao().allCorrections().filter { it.field == "fileName" }.forEach { add(it.oldValue); add(it.newValue) }
+        }
     }
 
     private suspend fun handback(app: RechnungApp, r: JSONObject): JSONObject {
