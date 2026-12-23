@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +42,7 @@ fun SuppliersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit, onFrom
     val app = einkaufApp()
     var list by remember { mutableStateOf<List<C.Supplier>?>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var pickCustomer by remember { mutableStateOf<List<C.Supplier>?>(null) }
     var pickLoading by remember { mutableStateOf(false) }
     LaunchedEffect(reload) { list = app.source.suppliers(); loaded = true }
@@ -122,13 +123,15 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
     val app = einkaufApp()
     var loaded by remember { mutableStateOf(id == 0L) }
     var base by remember { mutableStateOf(C.Supplier(0, name = "")) }
-    var f by remember { mutableStateOf(SupplierForm()) }
+    var f by rememberSaveable { mutableStateOf(SupplierForm()) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
+    /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
+    var filled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(id) {
         if (id == 0L) return@LaunchedEffect
         val found = (if (fromCustomer) app.source.customersOnly() else app.source.suppliers())?.firstOrNull { it.id == id }
-        if (found != null) { base = found; f = SupplierForm.of(found) } else error = "Dieser Eintrag ist in Kontor gerade nicht zu finden."
+        if (found != null) { base = found; if (!filled) { filled = true; f = SupplierForm.of(found) } } else error = "Dieser Eintrag ist in Kontor gerade nicht zu finden."
         loaded = true
     }
     LaunchedEffect(saving) {
@@ -138,7 +141,7 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
         if (a.ok) onSaved() else error = a.error
     }
     val title = when { fromCustomer -> "Kunde als Lieferant"; id == 0L -> "Neuer Lieferant"; else -> "Lieferant" }
-    FormScreen(title, onBack, saveEnabled = loaded && !saving && f.name.isNotBlank(), onSave = { error = null; saving = true }, error = error) {
+    FormScreen(title, onBack, saveEnabled = loaded && !saving && f.name.isNotBlank() && (id == 0L || base.id != 0L), onSave = { error = null; saving = true }, error = error) {
         Section("Kontakt")
         Field("Name *", f.name) { f = f.copy(name = it) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,7 +179,7 @@ data class SupplierForm(
     val minOrderNet: String = "", val deliveryDays: String = "", val paymentTermsDays: String = "", val notes: String = "",
     val contactPerson: String = "", val deliveryTerms: String = "",
     val iban: String = "",
-) {
+) : java.io.Serializable {
     fun toSupplier(base: C.Supplier) = base.copy(
         name = name.trim(), street = street.trim(), houseNumber = houseNumber.trim(), postalCode = postalCode.trim(), city = city.trim(),
         email = email.trim(), phone = phone.trim(), vatId = vatId.trim(), iban = iban.trim(),

@@ -10,7 +10,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -224,7 +223,6 @@ class ReminderReceiverTest {
     }
 
     /** Declared in the manifest (Android starts the app for them) and handled by the receiver. */
-    @Ignore("Needs TIME_SET and TIMEZONE_CHANGED in BootReceiver's intent filter (manifest is M's file; asked).")
     @Test fun clockAndTimeZoneBroadcastsArrive() {
         for (action in listOf(Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED)) {

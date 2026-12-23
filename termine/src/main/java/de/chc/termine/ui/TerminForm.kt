@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,48 +45,54 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
     val app = termineApp()
     val scope = rememberCoroutineScope()
     var base by remember { mutableStateOf<C.Termin?>(null) }
-    var title by remember { mutableStateOf("") }
-    var kind by remember { mutableStateOf("EINSATZ") }
-    var date by remember { mutableStateOf(day) }
-    var severalDays by remember { mutableStateOf(false) }
-    var endDate by remember { mutableStateOf(day) }
-    var start by remember { mutableStateOf("") }
-    var end by remember { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf("") }
+    var kind by rememberSaveable { mutableStateOf("EINSATZ") }
+    var date by rememberSaveable { mutableStateOf(day) }
+    var severalDays by rememberSaveable { mutableStateOf(false) }
+    var endDate by rememberSaveable { mutableStateOf(day) }
+    var start by rememberSaveable { mutableStateOf("") }
+    var end by rememberSaveable { mutableStateOf("") }
     var customers by remember { mutableStateOf<List<C.Kunde>>(emptyList()) }
-    var customerId by remember { mutableStateOf<Long?>(null) }
-    var customerQuery by remember { mutableStateOf("") }
+    var customerId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var customerQuery by rememberSaveable { mutableStateOf("") }
     var links by remember { mutableStateOf(C.Links()) }
     /** "O:<id>" order, "A:<id>" offer, "P:<id>" project, null = none. */
-    var link by remember { mutableStateOf<String?>(null) }
-    var addressMode by remember { mutableStateOf("CUSTOMER") }
-    var street by remember { mutableStateOf("") }
-    var houseNumber by remember { mutableStateOf("") }
-    var postalCode by remember { mutableStateOf("") }
-    var city by remember { mutableStateOf("") }
+    var link by rememberSaveable { mutableStateOf<String?>(null) }
+    var addressMode by rememberSaveable { mutableStateOf("CUSTOMER") }
+    var street by rememberSaveable { mutableStateOf("") }
+    var houseNumber by rememberSaveable { mutableStateOf("") }
+    var postalCode by rememberSaveable { mutableStateOf("") }
+    var city by rememberSaveable { mutableStateOf("") }
     var known by remember { mutableStateOf<List<String>>(emptyList()) }
-    var workers by remember { mutableStateOf<List<String>>(emptyList()) }
-    var newWorker by remember { mutableStateOf("") }
-    var repeat by remember { mutableStateOf<String?>(null) }
-    var hasUntil by remember { mutableStateOf(false) }
-    var until by remember { mutableStateOf(day.plusMonths(3)) }
-    var notes by remember { mutableStateOf("") }
+    var workers by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
+    var newWorker by rememberSaveable { mutableStateOf("") }
+    var repeat by rememberSaveable { mutableStateOf<String?>(null) }
+    var hasUntil by rememberSaveable { mutableStateOf(false) }
+    var until by rememberSaveable { mutableStateOf(day.plusMonths(3)) }
+    var notes by rememberSaveable { mutableStateOf("") }
     /** Own reminder: null = none („fragen“) or as set („immer“); 0 = none; else minutes before. */
-    var reminderMinutes by remember { mutableStateOf<Int?>(null) }
+    var reminderMinutes by rememberSaveable { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
+    /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
+    var filled by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(id) {
         customers = app.source.customers().orEmpty()
         known = app.source.workers().orEmpty()
         if (id != 0L) app.source.get(id)?.let { t ->
-            base = t; title = t.title; kind = t.kind; date = t.day; severalDays = t.endDate != null; endDate = t.lastDay ?: t.day
+            base = t
+            if (filled) return@let
+            filled = true
+            title = t.title; kind = t.kind; date = t.day; severalDays = t.endDate != null; endDate = t.lastDay ?: t.day
             start = t.startMinute?.let(C::clock).orEmpty(); end = t.endMinute?.let(C::clock).orEmpty()
             customerId = t.customerId; customerQuery = ""
             link = t.orderId?.let { "O:$it" } ?: t.offerId?.let { "A:$it" } ?: t.projectId?.let { "P:$it" }
             addressMode = t.addressMode; street = t.street; houseNumber = t.houseNumber; postalCode = t.postalCode; city = t.city
             workers = t.workers; repeat = t.repeatRule; hasUntil = t.repeatUntil != null; until = t.until ?: until; notes = t.notes
             reminderMinutes = t.reminderMinutes
-        } else {
+        } else if (!filled) {
+            filled = true
             customerId = presetCustomerId
             presetOrderId?.let { link = "O:$it" }
         }
@@ -105,7 +112,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
 
     FormScreen(
         title = if (id == 0L) "Neuer Termin" else "Termin ändern", onBack = onBack,
-        saveEnabled = title.isNotBlank() && timeError == null && !saving, error = timeError ?: error,
+        saveEnabled = title.isNotBlank() && timeError == null && !saving && (id == 0L || base != null), error = timeError ?: error,
         onSave = {
             val (o, a, p) = Triple(link?.takeIf { it.startsWith("O:") }, link?.takeIf { it.startsWith("A:") }, link?.takeIf { it.startsWith("P:") })
             val t = (base ?: C.Termin(title = title, date = date.toString())).copy(

@@ -144,6 +144,24 @@ class DraftStore : ViewModel() {
 val LocalDraftStore = staticCompositionLocalOf<DraftStore?> { null }
 
 /**
+ * For apps with their own back stack instead of a navigation graph: there the stores live as long as the activity, so
+ * the input of a page that left the stack is forgotten here. The file slot stays – opening the form again asks as usual.
+ * [open] = the store keys of the pages now on the stack.
+ */
+@Composable
+fun ForgetClosedDrafts(open: List<String>) {
+    var seen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(listOf<String>()) }
+    val closed = seen.filter { it !in open }
+    closed.forEach { key ->
+        androidx.compose.runtime.key(key) {
+            val store: DraftStore = viewModel(key = key)
+            LaunchedEffect(Unit) { store.resetMemory(); seen = seen - key }
+        }
+    }
+    LaunchedEffect(open) { seen = (seen + open).distinct() }
+}
+
+/**
  * @param persistAs form type for the on-disk slot (see [Unfinished.TYPES]); null = memory only (as before 744).
  * @param recordId the record being edited, 0 = a new one.
  * @param stillEditable checked before offering saved changes of an existing record (e.g. the invoice is still
