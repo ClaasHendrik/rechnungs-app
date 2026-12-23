@@ -3,6 +3,9 @@
 **Goal (Claas, 23.12.2026):** „the workable full Bruce suite“. M, C, W and B work towards it independently.
 „Workable“ is M's reading below (S-1 in the decision list); Claas can change it at any time.
 
+**Time frame (Claas, 23.12.2026):** ready in about a month, maybe later. An orientation, not a deadline: sound comes before
+early, and no state is declared reached to hit a date.
+
 ## Finish line
 All six apps (Kontor, Belege, Scanner, Zeiten, Einkauf & Lager, Termine) are workable when:
 1. **Every daily job works from start to end** on a phone and a tablet, without a dead end, including the jobs that
@@ -17,16 +20,23 @@ All six apps (Kontor, Belege, Scanner, Zeiten, Einkauf & Lager, Termine) are wor
 **Not part of the goal:** HR/working time, Bank module (FinTS), Archiv, DATEV formats that wait for Jens. The launch
 assumption (Kontor alone, 31.03.2027) does not change: a workable suite is not a promise to launch all six apps.
 
-## Stages (each one ends with a build Claas can test)
-| Stage | Content | Lead |
-|---|---|---|
-| 1 – Map and gaps | Suite map: every daily job, which app, tested or not, what is missing (C). Unstable tests (B). Claas's findings from 769. | M |
-| 2 – Safe connections | Close the gaps of finish line 2; cross-app tests. | M, C |
-| 3 – Complete daily jobs | Close the gaps of finish line 1; start actions in one style; hide apps that can't be installed. | M, C |
-| 4 – Same look, explained | Finish lines 3 and 4; short guides per app. | C, W |
-| 5 – Suite build | Full checks, set of six apps, test cases, hand-over. | B, M |
+## In-between states (Claas, 23.12.2026: „define that and then some ‚inbetween‘ status definitions“)
+A state is reached only when every point under „Reached when“ is true. Each one is useful by itself, so we can stop after
+any of them and still have something sound. States 2 to 4 each end with a build Claas can test.
 
-Stage 1 stays small: the weekly limit resets on 24.12., 09:00. Claas's test findings always go first.
+| State | What it means | Reached when | Lead |
+|---|---|---|---|
+| **0 – Today** | Six apps exist and can be installed; Kontor is tested most, the others less. | Builds 769/768 handed over (22.12.). | – |
+| **1 – Known** | We know what is missing instead of assuming it. | List of the daily jobs (at most 25) and of every connection between the apps, each marked works / gap / untested; gaps ranked; causes of the unstable tests known; Claas's 769 findings sorted in. | C, M |
+| **2 – Safe** | Nothing gets lost or doubled between the apps. | Each case in finish line 2 has a passing test and a calm message; backup and restore checked across all apps; no known way to lose data. | M, C |
+| **3 – Complete** | Every daily job works from start to end. | Every job from state 1 is „works“ on phone and tablet, or deliberately left out and on the decision list; no dead ends; not-installable apps can be hidden. | M, C |
+| **4 – Rounded off** | It feels like one product, and a newcomer finds their way. | UI rules checked in all six apps (light, dark, large font); first start, help and a short guide per app; test cases with pictures. | C, W |
+| **5 – Workable suite (goal)** | Claas can run a full working day with it. | All suites green; set of six apps built; Claas (later a tester) gets through the daily jobs on a real device without help and without data loss; his findings fixed or accepted. | B, M, Claas |
+
+A later state may start before the earlier one is finished, but it isn't declared reached before it. Claas's test findings
+always go first. Status per state is kept here; M reports only when a state is reached or a decision is needed.
+
+**Current state: 0.** Work on state 1 starts with Claas's go.
 
 ## Who decides
 - **We decide and write it down:** everything that can be changed back with little effort (wording, layout, order,
