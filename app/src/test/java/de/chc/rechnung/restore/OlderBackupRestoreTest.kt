@@ -6,8 +6,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.AppDatabase
-import de.chc.rechnung.domain.backup.BackupArchive
-import de.chc.rechnung.domain.backup.BackupContents
 import de.chc.rechnung.domain.backup.BackupManifest
 import de.chc.rechnung.domain.backup.BackupService
 import kotlinx.coroutines.runBlocking
@@ -16,6 +14,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
@@ -37,11 +38,15 @@ abstract class OlderBackup(private val version: Int) {
             rows = dumpTables(db)
         }
         assertTrue(rows.values.all { it.size == 2 })
-        val contents = BackupContents(
-            BackupManifest(BackupArchive.FORMAT_VERSION, "2026-12-01T10:00", "TEST", version, 2, 2, 0, null, 1),
-            app.getDatabasePath(name).readBytes(), "{}", mapOf("belege/TEST-alt.jpg" to byteArrayOf(1, 2, 3))
+        // The file as that version wrote it, built by hand: the test then only depends on the format, not on classes.
+        val manifest = BackupManifest(2, "2026-12-01T10:00", "TEST", version, 2, 2, 0, null, 1)
+        val zip = zipOf(
+            "manifest.json" to manifest.toJson().toString().toByteArray(),
+            "database/rechnungen.db" to app.getDatabasePath(name).readBytes(),
+            "settings.json" to "{}".toByteArray(),
+            "files/belege/TEST-alt.jpg" to byteArrayOf(1, 2, 3)
         )
-        BackupService.restore(app, (BackupService.inspect(BackupService.encode(contents, null), null) as BackupService.Inspection.Ok).contents)
+        BackupService.restore(app, (BackupService.inspect(zip, null) as BackupService.Inspection.Ok).contents)
 
         val db = app.database.openHelper.writableDatabase // runs the migrations and Room's schema check
         assertTrue(db.version >= 44)
@@ -49,6 +54,12 @@ abstract class OlderBackup(private val version: Int) {
         rows.keys.forEach { assertEquals("table $it (from schema $version)", rows[it], after[it]) }
         assertEquals(mapOf("belege/TEST-alt.jpg" to "010203"), dumpFiles(app))
     }
+}
+
+private fun zipOf(vararg entries: Pair<String, ByteArray>): ByteArray {
+    val out = ByteArrayOutputStream()
+    ZipOutputStream(out).use { zip -> entries.forEach { (n, d) -> zip.putNextEntry(ZipEntry(n)); zip.write(d); zip.closeEntry() } }
+    return out.toByteArray()
 }
 
 @RunWith(AndroidJUnit4::class) class Backup36RestoreTest : OlderBackup(36)
