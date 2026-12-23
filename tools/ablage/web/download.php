@@ -10,7 +10,7 @@ if (!ablage_logged_in()) {
 }
 $folder = (string) ($_GET['folder'] ?? '');
 $name = (string) ($_GET['name'] ?? '');
-if (!ablage_folder_ok($folder) || !ablage_name_ok($name)) {
+if (!in_array($folder, ablage_readable_folders(), true) || !ablage_name_ok($name)) {
     http_response_code(404);
     exit('Nicht gefunden.');
 }

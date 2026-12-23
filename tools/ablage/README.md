@@ -16,8 +16,19 @@ straight from the container (no tokens per file); Claas downloads them in any br
 | `download.php` | download after login |
 | `upload.php` | upload for Claude, only with the upload key (`Authorization: Bearer …`; old header `X-Ablage-Key` also accepted), in 8 MB parts with checksum |
 | `setup.php` | one-time setup of password and upload key; locks itself afterwards |
+| `archive.php` | sweep for Claude (upload key): moves outdated versions to „00 Archiv“; `?dry=1` only lists |
 | `lib.php` | shared code; not reachable from the web |
 | `.htaccess`, `daten/.htaccess`, `robots.txt` | no listing, HTTPS, storage folder closed, no search engines |
+
+## „00 Archiv“ (23.12.2026)
+- Same seven sub-folders. It is filled only by moving: after each upload the server keeps the newest file of a series in
+  the active folder and moves the others. Nothing is deleted or overwritten; uploads can't write into the archive.
+- A series is `CHC-KON-<content>-<yymmdd>-v<version>[-suffix].<ext>` without date, version and numeric build suffix.
+  Other suffixes (`-unterwegs`, `-DE`) and file types stay separate. All source zips count as one series.
+  Files with other names are never moved. A changed content name starts a new series.
+- Old files: `tools/ablage/ablage-sweep.sh --dry` lists what would move, without `--dry` it moves.
+- **Update on the server:** copy `archive.php`, `lib.php`, `upload.php`, `download.php`, `index.php` into `storage`
+  (overwrite; leave `daten` as it is).
 
 ## Setup (Claas, once, about 15–20 minutes)
 1. **Certificate:** in the Strato customer login, assign the free SSL certificate to `chc-advisory.com`
