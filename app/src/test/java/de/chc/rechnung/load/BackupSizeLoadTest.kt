@@ -76,14 +76,14 @@ class BackupSizeLoadTest {
     @Test fun backupAndRestore() {
         runBlocking { GuideSeed.base(app) }
         // Roughly: a phone with a 256 MB limit per app, and one with 512 MB.
-        series("new business", 200, listOf(10, 40, 50, 140, 300, 600))
-        series("new business", 450, listOf(100, 140, 600))
+        series("new business", 200, listOf(10, 50, 140, 600, 800))
+        series("new business", 450, listOf(140, 800))
         runBlocking { TenYearData.fill(app) }
-        series("ten years of records", 200, listOf(0, 30, 100, 300, 600))
-        series("ten years of records", 450, listOf(80, 120, 600))
+        series("ten years of records", 200, listOf(0, 30, 100, 300, 600, 800))
+        series("ten years of records", 450, listOf(120, 800))
         // With a password: below 16 MB the file is encrypted as one block, above it in segments.
         BackupConfig(app).password = "TEST-geheim-123"
-        series("ten years of records, with password", 200, listOf(0, 10, 100, 600))
+        series("ten years of records, with password", 200, listOf(0, 10, 100, 600, 800))
         BackupConfig(app).password = null
         File("build/load").apply { mkdirs() }
         File("build/load/backup.md").writeText(out.toString())
