@@ -55,9 +55,9 @@ class RulesTest {
 
     @Test fun streetAndHouseNumberAreSplit() {
         assertEquals("Hauptstraße" to "1", Address.split("Hauptstraße 1"))
-        assertEquals("Totenkopfstr." to "9a", Address.split("Totenkopfstr. 9a"))
+        assertEquals("Beispielstr." to "9a", Address.split("Beispielstr. 9a"))
         assertEquals("Am Hang" to "3-5", Address.split("Am Hang 3 - 5"))
-        assertEquals("Haus Mittel" to "", Address.split("Haus Mittel"))
+        assertEquals("Haus Muster" to "", Address.split("Haus Muster"))
         assertEquals("Straße des 17. Juni" to "4", Address.split("Straße des 17. Juni 4"))
         assertEquals("Waldweg 1", Address.streetLine("Waldweg", "1"))
     }

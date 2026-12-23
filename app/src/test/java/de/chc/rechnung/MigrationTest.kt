@@ -23,14 +23,14 @@ class MigrationTest {
 
     @Test fun migrate9To10() {
         helper.createDatabase("m.db", 9).apply {
-            execSQL("INSERT INTO customers (id, name, street, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes) VALUES (1, 'Schmitt', 'Totenkopfstr. 9a', '67487', 'St. Martin', 'Deutschland', '', '', '', 'DOMESTIC_PRIVATE', 1, '')")
-            execSQL("INSERT INTO customers (id, name, street, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes) VALUES (2, 'Mader', 'Haus Mittel', '67471', 'Iggelbach', 'Deutschland', '', '', '', 'DOMESTIC_PRIVATE', 1, '')")
+            execSQL("INSERT INTO customers (id, name, street, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes) VALUES (1, 'TEST Müller', 'Beispielstr. 9a', '12345', 'Musterstadt', 'Deutschland', '', '', '', 'DOMESTIC_PRIVATE', 1, '')")
+            execSQL("INSERT INTO customers (id, name, street, postalCode, city, country, email, phone, vatId, taxStatus, taxRelevant, notes) VALUES (2, 'TEST Meier', 'Haus Muster', '12345', 'Musterstadt', 'Deutschland', '', '', '', 'DOMESTIC_PRIVATE', 1, '')")
             close()
         }
         val db = helper.runMigrationsAndValidate("m.db", 10, true, MIGRATION_9_10)
         db.query("SELECT street, houseNumber, customerNumber FROM customers ORDER BY id").use { c ->
-            c.moveToFirst(); assertEquals("Totenkopfstr.", c.getString(0)); assertEquals("9a", c.getString(1)); assertEquals(true, c.isNull(2))
-            c.moveToNext(); assertEquals("Haus Mittel", c.getString(0)); assertEquals("", c.getString(1))
+            c.moveToFirst(); assertEquals("Beispielstr.", c.getString(0)); assertEquals("9a", c.getString(1)); assertEquals(true, c.isNull(2))
+            c.moveToNext(); assertEquals("Haus Muster", c.getString(0)); assertEquals("", c.getString(1))
         }
     }
 

@@ -3501,3 +3501,11 @@ Nothing about the individual agreement (wage, benefits). He sees it as attractiv
 considered whenever apps, features or modules are planned. Strategy (draft for his review), including the HR check:
 `docs/planung/CHC-KON-Strategie-Personal-261223-v1.md`. It changes the scoping of 20.12.: an app of its own instead of a
 section in Kontor; no hourly wage, holiday account or mini-job limit display.
+
+### 23.12.2026 – Ablage: every handed-over file (Claas, C chat)
+Claas wants every file handed to him in the Ablage as well, as an external backup, and leaves the folder choice to the
+sessions. This widens the rule of 21.12. (APKs and large documents only). Each session uploads its own files. The
+exclusions stay: keys, tester links, `codes.php`, real customer data, private files, client material.
+Backfill by M the same day: 102 older files uploaded, five were already there. Left out: files on the exclusion list, the
+first test site package (contains `codes.php`), two source zips of 17.12. and nine early files no longer on disk.
+Also: test data in `MigrationTest` and `RulesTest` now uses invented addresses only.
