@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.PositionsHeader
 import de.chc.rechnung.ui.components.removeWithUndo
 import androidx.compose.foundation.layout.offset
 import de.chc.rechnung.ui.components.DatePickerField
@@ -240,17 +241,10 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             }
 
             HorizontalDivider()
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Positionen", fontWeight = FontWeight.Bold)
-                if (!locked) {
-                    Row {
-                        if (products.isNotEmpty()) {
-                            TextButton(onClick = { showProductPicker = true }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog") }
-                        }
-                        TextButton(onClick = { lines.add(EditableOrderLine()) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 8.dp)) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei") }
-                    }
-                }
-            }
+            PositionsHeader(
+                canAdd = !locked, hasCatalog = products.isNotEmpty(), onFromCatalog = { showProductPicker = true },
+                onFree = { lines.add(EditableOrderLine()) }
+            )
             lines.forEachIndexed { index, line ->
                 if (locked) {
                     de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
