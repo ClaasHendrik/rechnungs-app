@@ -1,0 +1,71 @@
+# Look and accessibility check, Kontor daily screens (first result)
+
+23.12.2026, measured on the lead branch at 601ef8e (build 770 line). Status: **first result, not final**. No screen was changed.
+
+## Summary
+
+- At normal text size the daily screens are mostly fine.
+- From **1.5× text size**, several screens hide controls or show values wrongly. At 2× one warning dialog loses
+  its "Abbrechen" button.
+- Screen readers cannot tell the price fields and several switches apart.
+- Contrast passes apart from two small places. No touch area under 48 dp was measured.
+- Four fixes would likely clear most of it: the warning dialog's layout, auto-fit button text that may wrap,
+  rows that wrap instead of squeezing, and field heights and widths that grow with the text size.
+
+## Findings, ranked
+
+### A. Can block a task or lead to a wrong action
+
+| # | Finding | Screen, size | Code | Rule | Suggested fix |
+|---|---|---|---|---|---|
+| 1 | "Abbrechen" is squashed to a thin line; only the destructive button can be read, and its label is cut. Back gesture still cancels. [picture](look-261223/01-storno-abbrechen-200.png) | Warning "Rechnung stornieren?", 2× | `ui-kit/.../components/LoudConfirm.kt:74-87` | ui-rules 7, 14; WCAG 1.4.4 | Give the scrolling text `Modifier.weight(1f, fill = false)` so the buttons are measured first. The dialog is used in 24 places. |
+| 2 | "+ Frei" (free line) shrinks to a tiny "+" at 1.5× and vanishes at 2×. [picture](look-261223/02-frei-150.png) | Invoice draft, order, offer, 1.5× and 2× | `InvoiceEditorScreen.kt:509-521`, `OfferEditorScreen.kt:250`, `OrderEditorScreen.kt:344` | ui-rules 14; WCAG 1.4.4 | `FlowRow`, or put both buttons under the heading. |
+| 3 | "Merkmale" has no width left: invisible on the invoice draft (leaving a large gap), single letters under each other on the order at 2×. [picture](look-261223/03-merkmale-150.png) | Invoice draft, order, 1.5× and 2× | `InvoiceEditorScreen.kt:1025-1036`, `OrderEditorScreen.kt:592-593` | same | `Modifier.weight(1f)` on the summary text beside it. |
+
+### B. Information unreadable or misleading
+
+| # | Finding | Screen, size | Code | Rule | Suggested fix |
+|---|---|---|---|---|---|
+| 4 | Prices are cut at the bottom: at 1.5× "110,00" looks like "110.00"; at 2× the digits are halved and headers read "Abholu…". At normal size the second column already runs off a 360 dp phone. [picture](look-261223/06-preise-150.png) | Artikel & Leistungen price table | `ProductsScreen.kt:398-415, 450` | ui-rules 14 | Cell height and width grow with the text size; narrower row-label column on phones. |
+| 5 | The day is cut off: ".12.2026". [picture](look-261223/04-datum-150.png) | Invoice, order, offer dates, 1.5× and 2× | `ui-kit/.../components/FormHelpers.kt:27`, `InvoiceEditorScreen.kt:381-387` | same | One date field per row from text size 1.3×. |
+| 6 | Main button labels lose their end: "Rechnung abschließen (Nummer verge", "Änderungen speichern (noch keine Num". The same component cuts the warning's confirm button (finding 1). [picture](look-261223/09-hauptknoepfe-150.png) | Invoice and offer editors, 1.5× and 2× | `ui-kit/.../components/FitText.kt:22-45`, `InvoiceEditorScreen.kt:571, 585`, `OfferEditorScreen.kt:291` | ui-rules 6, 14 | After shrinking to the minimum, let the label wrap to a second line. |
+| 7 | The switch of "Abweichende Lieferadresse" is half outside its card. [picture](look-261223/05-schalter-150.png) | Invoice, order, offer, 1.5× and 2× | `InvoiceEditorScreen.kt:438-442`, `OfferEditorScreen.kt:220`, `OrderEditorScreen.kt:298` | ui-rules 14 | `Modifier.weight(1f)` on the text. |
+| 8 | Quick buttons read "Zahlung erfa", "Neues Angeb", "Neuer Auftra". [picture](look-261223/07-start-knoepfe-200.png) | Start, 2× (a few pixels at 1.5×) | `HomeScreen.kt:206-216` | same | One button per row from 1.3×, `heightIn(min = 48.dp)`. |
+
+### C. Harder to use
+
+| # | Finding | Screen, size | Code | Rule | Suggested fix |
+|---|---|---|---|---|---|
+| 9 | A screen reader gets no name for the 30 price fields (it reads only the number) and for switches and checkboxes that stand beside their text. | Price table; Start ("Hochrechnung"), invoice, order, offer, customer, Firmendaten | `ProductsScreen.kt:463`; `KleinunternehmerLimitCard.kt:77`, `InvoiceEditorScreen.kt:441`, `OrderEditorScreen.kt:298, 561`, `CustomersScreen.kt:579`, `SettingsScreen.kt:237, 300` and further rows below | WCAG 4.1.2 | Describe each price field (wood, dryness, delivery); make the whole row toggleable so text and switch are read as one. |
+| 10 | The title is cut in the middle of the name without "…", already at normal size. [picture](look-261223/08-titel-100.png) | Invoice draft, order, offer | `InvoiceEditorScreen.kt:335` (same pattern in order and offer) | ui-rules 2, 14 | `overflow = TextOverflow.Ellipsis`. |
+| 11 | Words break in the middle: "Rechnung-sdatum", "Merkmal-e", "Nummernformat-e"; the tax note on a line item becomes a narrow column. | Many, 1.5× and 2× | theme typography; `InvoiceEditorScreen.kt:1066`, `OrderEditorScreen.kt:631` | ui-rules 14 | Try automatic hyphenation in the theme (check on a device); tax note on its own line. |
+
+### D. Small
+
+| # | Finding | Code | Suggested fix |
+|---|---|---|---|
+| 12 | Greyed but tappable "Speichern": 4.03:1 (needs 4.5:1). Seen on "Neuer Kunde". | `checks/FormChecks.kt:246-247` | Text alpha 0.6 → 0.75. |
+| 13 | Status "Offen" on the order: 4.19:1 at 11 sp. | `ui-kit/.../components/StatusLabel.kt:39` | Darker text on that chip. |
+| 14 | The "!" in the red warning icon is cut from 1.5×. | `LoudConfirm.kt:66-67` | Draw the icon in a size that does not grow, or let the circle grow. |
+
+## What was checked
+
+- **22 screens:** Start; invoice list, new, draft, finished; dialogs payment, cancel, delete; customer list, edit,
+  new; offer list and draft; order list and order; article list and new article; Offene Posten; the areas
+  Rechnungen, Geld, Mehr; Firmendaten.
+- **Setups:** phone 360×740 dp at 1×, 1.5×, 2×; dark at 1×; tablet 1333×800 dp at 1× and 2×; and a very tall phone
+  window (1×, 1× dark, 1.5×, 2×) so long forms are measured below the fold.
+- **Data:** invented, `TEST` names, including a very long customer name and a large amount.
+- **Method:** simulated screens (Robolectric) with measurements from the screen's own element tree; contrast from
+  the drawn pixels. Every finding with a picture was also checked by eye; 9, 12 and 13 rest on the measurement,
+  as do the order and offer cases in 2 and 3 where no picture shows them.
+- **Run:** `LOOK_AUDIT=1 ./gradlew testGeneralDebugUnitTest --rerun --tests 'de.chc.rechnung.look.*'` (results in
+  `build/look/`). Without the variable the tests are skipped, so the full suite does not get slower.
+
+## Not checked yet
+
+- The seven other styles and the font "Besonders gut lesbar" (sample planned for the final report).
+- The other five apps.
+- A real device: TalkBack, sunlight, the real keyboard.
+- Keyboard focus order, contrast of icons and borders, landscape phones, phones shorter than 740 dp
+  (findings 1 and 2 would likely show earlier there).
