@@ -13,7 +13,7 @@ Arbeitsstunden festhalten und abrechnen.
 1. Legen Sie mit **Neues Projekt** ein Projekt an, mit Kunde oder als interne Arbeit.
 2. Tippen Sie auf **Zeit erfassen**, wählen Sie das Projekt und tragen Sie **Von – Bis** oder **Nur Dauer** ein.
 3. Unter **Noch nicht abgerechnet** sehen Sie offene Stunden.
-4. Im Projekt erstellen Sie mit **Rechnung erstellen** einen Rechnungsentwurf. Prüfen und abschließen Sie ihn in Kontor.
+4. Im Projekt erstellen Sie mit **Rechnung erstellen** einen Rechnungsentwurf. Prüfen Sie ihn in Kontor und schließen Sie ihn dort ab.
 
 ## Hilfe
 - **Ein Projekt ist fertig?** Wählen Sie **Projekt abschließen**. Mit **Projekt wieder öffnen** holen Sie es zurück.

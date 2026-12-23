@@ -3567,3 +3567,17 @@ Limits (Claas, 23.12.): usage limits reset and doubled until 2 January 2027; wor
 ### Schema 44 (M, 23.12.2026)
 Additive: table `request_keys` (gap 4: a repeated save returns the first record), `offers.orderId` (C2),
 table `bank_line_links` (M2's design: one payment can cover several receipts, so no single column). `Migration44Test`.
+
+### 23.12.2026, 770: found and fixed by the extra sessions (M)
+- **Termine crashed after every restart of the phone and every app update** (C7; `BootReceiver` called another receiver by
+  hand, where `goAsync()` is null). Fixed; reminders are also worked out again after a change of clock or time zone, and
+  are remembered one by one, so a flight neither repeats nor swallows one. `ReminderClockTest`.
+- **Appointments in the phone calendar were one hour late on the night of the change to summer time** (C7): fix under way.
+- **Offer → order** (C2 builds it): a project of the offer moves to the order if it has none yet and nothing is billed;
+  appointments stay (open). `daten_lesbar.json` contains `orderId`.
+- **Payments ↔ receipts** (M2 builds it): a confirmed match ticks „Bezahlt“; undoing takes the tick back only if the match had
+  set it. Skonto on a receipt: hint only, no calculation (question for the tax adviser).
+- **Guides** (W): eight drafts reviewed by M, `docs/marketing/guides/`. Not published.
+- **Dependencies** (B): no copyleft in any release build. Open: licence of libjpeg (IJG, permissive, requires one
+  sentence; not on our list by name), missing entries in the in-app list.
+- `tessdata/pdf.ttf` is byte-identical to the file in the Tesseract repository 5.5.1 (Apache-2.0; checked by SHA-256).

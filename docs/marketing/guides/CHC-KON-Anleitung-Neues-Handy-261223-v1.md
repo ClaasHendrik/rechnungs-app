@@ -2,7 +2,7 @@
 
 # Neues Handy – so ziehen Sie um
 
-Ihre Daten wandern nicht von selbst mit. Sie nehmen sie mit einer Sicherung mit.
+Verlassen Sie sich nicht darauf, dass Android alle Daten überträgt. Sicher ist der Umzug mit einer Datensicherung.
 
 ## Auf dem alten Gerät
 1. Öffnen Sie in Kontor **Mehr › Datensicherung** und tippen Sie auf **Jetzt sichern**.
@@ -13,7 +13,7 @@ Ihre Daten wandern nicht von selbst mit. Sie nehmen sie mit einer Sicherung mit.
 
 ## Auf dem neuen Gerät
 1. Installieren Sie Kontor, mindestens in der gleichen Version wie bisher.
-2. Öffnen Sie **Mehr › Datensicherung** und tippen Sie auf **Backup-Datei auswählen …**.
+2. Wählen Sie beim ersten Start **Ich habe schon eine Datensicherung** (später: **Mehr › Datensicherung**) und tippen Sie auf **Backup-Datei auswählen …**.
 3. Prüfen Sie die Angaben (Datum, Kunden, Rechnungen, letzte Nummer) und tippen Sie auf **Ersetzen & neu starten**.
 4. Richten Sie die automatische Sicherung neu ein.
 5. Installieren Sie danach die Zusatz-Apps.
