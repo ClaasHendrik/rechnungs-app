@@ -166,15 +166,15 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
         }
     }
     val top = stack.last()
-    if (!wide) { if (top == "home") home() else page(top) }
-    else Row(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(0.58f).fillMaxHeight()) { home() }
-        androidx.compose.material3.VerticalDivider()
-        Box(Modifier.weight(0.42f).fillMaxHeight()) {
+    // The open page has one place in the tree on narrow and wide screens, so turning a tablet keeps what was typed.
+    Row(Modifier.fillMaxSize()) {
+        if (wide || top == "home") Box((if (wide) Modifier.weight(0.58f) else Modifier.weight(1f)).fillMaxHeight()) { home() }
+        if (wide) androidx.compose.material3.VerticalDivider()
+        if (wide || top != "home") Box((if (wide) Modifier.weight(0.42f) else Modifier.weight(1f)).fillMaxHeight()) {
             if (top == "home") Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 Text("Wählen Sie links einen Termin – er öffnet sich hier.", style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else page(top)
+            } else androidx.compose.runtime.key(top) { page(top) }
         }
     }
 }

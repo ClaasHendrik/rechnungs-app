@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,7 +66,7 @@ fun ArticlesList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
     var list by remember { mutableStateOf<List<C.Article>?>(emptyList()) }
     var suppliers by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
     var loaded by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(reload) {
         list = app.source.articles()
         suppliers = app.source.suppliers().orEmpty().associate { it.id to it.name }
@@ -176,9 +177,9 @@ fun ArticleScreen(id: Long, reload: Int, onBack: () -> Unit, onOpenSource: (Long
 @Composable
 fun NewArticleScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
     val app = einkaufApp()
-    var name by remember { mutableStateOf("") }
-    var unit by remember { mutableStateOf("Stück") }
-    var tax by remember { mutableStateOf("STANDARD") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var unit by rememberSaveable { mutableStateOf("Stück") }
+    var tax by rememberSaveable { mutableStateOf("STANDARD") }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     LaunchedEffect(saving) {
@@ -204,27 +205,34 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
     var suppliers by remember { mutableStateOf<List<C.Supplier>>(emptyList()) }
     var article by remember { mutableStateOf<C.Article?>(null) }
     var base by remember { mutableStateOf<C.Source?>(null) }
-    var supplierId by remember { mutableStateOf<Long?>(null) }
-    var itemNo by remember { mutableStateOf("") }
-    var price by remember { mutableStateOf("") }
-    var packUnit by remember { mutableStateOf("") }
-    var packQty by remember { mutableStateOf("1") }
-    var preferred by remember { mutableStateOf(false) }
-    var notes by remember { mutableStateOf("") }
-    var leadTime by remember { mutableStateOf("") }
+    var supplierId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var itemNo by rememberSaveable { mutableStateOf("") }
+    var price by rememberSaveable { mutableStateOf("") }
+    var packUnit by rememberSaveable { mutableStateOf("") }
+    var packQty by rememberSaveable { mutableStateOf("1") }
+    var preferred by rememberSaveable { mutableStateOf(false) }
+    var notes by rememberSaveable { mutableStateOf("") }
+    var leadTime by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
+    /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
+    var filled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(id, articleId) {
         suppliers = app.source.suppliers().orEmpty()
         article = app.source.articles(all = true)?.firstOrNull { it.id == articleId }
         val s = article?.sources?.firstOrNull { it.id == id }
-        if (s != null) {
-            base = s; supplierId = s.supplierId; itemNo = s.supplierItemNumber; price = Money.field(s.purchasePriceNet)
+        if (s != null) base = s
+        if (!filled && s != null) {
+            filled = true
+            supplierId = s.supplierId; itemNo = s.supplierItemNumber; price = Money.field(s.purchasePriceNet)
             packUnit = s.packUnit; packQty = Money.qtyField(s.packQuantity).ifBlank { "1" }; preferred = s.preferred; notes = s.notes
             leadTime = s.leadTimeDays?.toString().orEmpty()
-        } else if (id == 0L) preferred = article?.sources.isNullOrEmpty() // the first source is the preferred one
+        } else if (!filled && id == 0L && article != null) {
+            filled = true
+            preferred = article?.sources.isNullOrEmpty() // the first source is the preferred one
+        }
     }
     LaunchedEffect(saving) {
         if (!saving) return@LaunchedEffect
@@ -244,7 +252,7 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
         deleting = false
         if (a.ok) onSaved() else error = a.error
     }
-    val ready = supplierId != null && Money.parse(price) != null && !saving && !deleting
+    val ready = supplierId != null && Money.parse(price) != null && !saving && !deleting && (id == 0L || base != null)
     FormScreen(if (id == 0L) "Neue Bezugsquelle" else "Bezugsquelle", onBack, saveEnabled = ready, onSave = { error = null; saving = true }, error = error,
         extra = { if (id != 0L) TextButton(onClick = { askDelete = true }, modifier = Modifier.fillMaxWidth()) { Text("Bezugsquelle entfernen") } }) {
         article?.let { Text(it.name, style = MaterialTheme.typography.titleMedium) }
