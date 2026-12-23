@@ -34,7 +34,7 @@ object KontorBelegeHandlers {
         if (method !in METHODS) return@runBlocking null
         try {
             when (method) {
-                C.DAO -> dao(app, JSONObject(arg ?: "{}"))
+                C.DAO -> dao(app, JSONObject(arg ?: "{}"), extras?.getString(de.chc.verbund.PendingRequests.EXTRA))
                 C.ADD_FILE -> {
                     val name = safeName(arg) ?: return@runBlocking error("Der Dateiname fehlt.")
                     val pfd = extras?.getParcelable<ParcelFileDescriptor>(C.KEY_FILE) ?: return@runBlocking error("Die Datei fehlt.")
@@ -66,16 +66,20 @@ object KontorBelegeHandlers {
         return target.name
     }
 
-    private suspend fun dao(app: RechnungApp, r: JSONObject): Bundle {
+    private suspend fun dao(app: RechnungApp, r: JSONObject, key: String?): Bundle {
         val db = app.database
-        val (answer, unused) = db.withTransaction {
-            val before = filesTouched(app, r)
-            val answer = de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r)
-            answer to if (answer.has("ok") && before.isNotEmpty()) before - filesUsed(app) else emptySet()
+        var unused = emptySet<String>()
+        val answer = RequestKeys.once(db, key) {
+            db.withTransaction {
+                val before = filesTouched(app, r)
+                val answer = de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r)
+                if (answer.has("ok") && before.isNotEmpty()) unused = before - filesUsed(app)
+                answer.toString()
+            }
         }
         // 770: a deleted or replaced receipt takes its photo along (after the change is stored).
         unused.forEach { name -> safeName(name)?.let { File(de.chc.rechnung.belege.BelegeDaoCalls.filesDir(app), it).delete() } }
-        return bundle(answer.toString())
+        return bundle(answer)
     }
 
     /** The files a call may leave behind. */
