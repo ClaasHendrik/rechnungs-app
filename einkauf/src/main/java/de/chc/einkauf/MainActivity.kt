@@ -162,12 +162,12 @@ fun EinkaufRoot(onExit: () -> Unit) {
     }
     }
     val topPage = stack.last()
-    if (!wide) { if (topPage == "home") home() else pageContent(topPage) }
-    else Row(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(0.42f).fillMaxHeight()) { home() }
-        androidx.compose.material3.VerticalDivider()
-        Box(Modifier.weight(0.58f).fillMaxHeight()) {
-            if (topPage == "home") EmptyDetail() else pageContent(topPage)
+    // The open page has one place in the tree on narrow and wide screens, so turning a tablet keeps what was typed.
+    Row(Modifier.fillMaxSize()) {
+        if (wide || topPage == "home") Box((if (wide) Modifier.weight(0.42f) else Modifier.weight(1f)).fillMaxHeight()) { home() }
+        if (wide) androidx.compose.material3.VerticalDivider()
+        if (wide || topPage != "home") Box((if (wide) Modifier.weight(0.58f) else Modifier.weight(1f)).fillMaxHeight()) {
+            if (topPage == "home") EmptyDetail() else androidx.compose.runtime.key(topPage) { pageContent(topPage) }
         }
     }
 }
