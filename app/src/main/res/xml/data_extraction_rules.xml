@@ -14,5 +14,12 @@
         <include domain="file" path="datastore/" />
         <include domain="file" path="imported_invoices/" />
         <include domain="file" path="vordruck_backgrounds/" />
+        <!-- 770 (situations check C-9): these were left behind on the old phone. Every new folder in filesDir belongs
+             here or on the list of exceptions in Round770TransferTest. -->
+        <include domain="file" path="issued/" />
+        <include domain="file" path="received/" />
+        <include domain="file" path="protokoll/" />
+        <include domain="file" path="belege/" />
+        <include domain="file" path="unfinished/" />
     </device-transfer>
 </data-extraction-rules>
