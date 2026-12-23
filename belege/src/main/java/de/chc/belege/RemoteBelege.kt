@@ -81,6 +81,8 @@ class RemoteBelegeData(private val context: Context) {
         } catch (e: KontorRefused) { unanswered(e); emptyList() }
 
     // Same order as Kontor's queries: pages come by id.
+    private val receiptsOldestFirst = compareBy<Expense>({ it.date }, { it.id })
+    private val receiptsNewestFirst = compareByDescending<Expense> { it.date }.thenByDescending { it.id }
     private val bankNewestFirst = compareByDescending<BankLine> { it.bookingDate }.thenByDescending { it.id }
     private val bankOldestFirst = compareBy<BankLine>({ it.bookingDate }, { it.id })
 
@@ -123,9 +125,9 @@ class RemoteBelegeData(private val context: Context) {
     private fun withStatementFiles(ss: List<BankStatement>) = ss.onEach { fetchFile(it.fileName) }
 
     val expenses = object : ExpenseDao {
-        override fun observeAll(): Flow<List<Expense>> = live { withFiles(list(C.EXPENSES_ALL, J::expense).sortedWith(compareByDescending<Expense> { it.date }.thenByDescending { it.id })) }
-        override suspend fun getAll(): List<Expense> = list(C.EXPENSES_ALL, J::expense)
-        override suspend fun getBetween(from: LocalDate, to: LocalDate): List<Expense> = list(C.EXPENSES_BETWEEN, J::expense) { put("from", from.toString()); put("to", to.toString()) }
+        override fun observeAll(): Flow<List<Expense>> = live { withFiles(paged(C.EXPENSES_ALL, J::expense, receiptsNewestFirst)) }
+        override suspend fun getAll(): List<Expense> = paged(C.EXPENSES_ALL, J::expense, receiptsOldestFirst)
+        override suspend fun getBetween(from: LocalDate, to: LocalDate): List<Expense> = paged(C.EXPENSES_BETWEEN, J::expense, receiptsOldestFirst) { put("from", from.toString()); put("to", to.toString()) }
         override suspend fun getById(id: Long): Expense? = one(C.EXPENSE_BY_ID, J::expense) { put("id", id) }?.also { withContext(Dispatchers.IO) { fetchFile(it.fileName) } }
         override suspend fun upsert(e: Expense): Long {
             val row = e.copy(fileName = pushFile(e.fileName))
@@ -152,7 +154,12 @@ class RemoteBelegeData(private val context: Context) {
 
     val lines = object : ExpenseLineDao {
         override suspend fun forExpense(expenseId: Long): List<ExpenseLine> = list(C.LINES_FOR, J::line) { put("expenseId", expenseId) }
-        override suspend fun forExpenses(ids: List<Long>): List<ExpenseLine> = list(C.LINES_FOR_MANY, J::line) { put("ids", JSONArray(ids)) }
+        // Asked for in batches, so the answer stays small; one unanswered batch fails the whole read.
+        override suspend fun forExpenses(ids: List<Long>): List<ExpenseLine> = try {
+            ids.chunked(VerbundPaging.ROWS)
+                .flatMap { batch -> J.list(dao(C.LINES_FOR_MANY) { put("ids", JSONArray(batch)) } as JSONArray?, J::line) }
+                .sortedWith(compareBy<ExpenseLine>({ it.expenseId }, { it.id }))
+        } catch (e: KontorRefused) { unanswered(e); emptyList() }
         override suspend fun insertAll(lines: List<ExpenseLine>) { dao(C.LINES_INSERT) { put("rows", J.array(lines, J::line)) } }
         override suspend fun deleteFor(expenseId: Long) { dao(C.LINES_DELETE) { put("expenseId", expenseId) } }
     }

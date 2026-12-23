@@ -8,6 +8,7 @@ import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BankLine
+import de.chc.rechnung.belege.Expense
 import de.chc.rechnung.verbund.KontorBelegeHandlers
 import de.chc.rechnung.verbund.KontorZeitenHandlers
 import de.chc.rechnung.zeiten.Project
@@ -62,6 +63,18 @@ class PagingProviderTest {
             val whole = KontorZeitenHandlers.call(app, Z.DAO, request.toString())!!
             assertEquals(450, JSONObject(whole.getString(Z.KEY_JSON)!!).getJSONArray("ok").length())
             assertNull(VerbundPaging.next(whole))
+        }
+    }
+
+    @Test fun receipts() = runBlocking {
+        val dao = app.database.expenseDao()
+        repeat(450) { dao.upsert(Expense(date = LocalDate.of(2026, 1, 1 + it % 28), supplier = "TEST $it", gross = 10.0)) }
+        val between = JSONObject().put("op", B.EXPENSES_BETWEEN).put("from", "2026-01-01").put("to", "2026-01-14")
+        for (request in listOf(JSONObject().put("op", B.EXPENSES_ALL), between)) {
+            val got = ids(VerbundPaging.ROWS, { KontorBelegeHandlers.call(app, B.DAO, request.toString(), it) }) { JSONObject(it).getJSONArray("ok") }
+            val whole = JSONObject(KontorBelegeHandlers.call(app, B.DAO, request.toString(), null)!!.getString(B.KEY_JSON)!!).getJSONArray("ok")
+            assertEquals((0 until whole.length()).map { whole.getJSONObject(it).getLong("id") }.sorted(), got)
+            assertTrue(got.isNotEmpty())
         }
     }
 
