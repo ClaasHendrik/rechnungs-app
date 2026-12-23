@@ -253,7 +253,7 @@ class InvoiceRepository(
 
     suspend fun addPayment(invoiceId: Long, amount: Double, date: LocalDate, note: String) {
         // Payments are never deleted (only reversed), so an unusable amount must not get in.
-        require(Amounts.isPlausible(amount)) { "Der Betrag ist keine gültige Zahl." }
+        require(Amounts.isPlausible(amount)) { Amounts.absurdMessage("Der Betrag") }
         db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = amount, date = date, note = note))
         log("Zahlung erfasst", "${numberOf(invoiceId)} · ${money(amount)} € · $date" + if (note.isNotBlank()) " · $note" else "")
     }

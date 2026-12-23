@@ -7,12 +7,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.ui.theme.RechnungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -21,6 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Einkauf: Bestellungen (list, new order prefilled from sources, goods received, cancel/reopen). TEST data only. */
 @RunWith(RobolectricTestRunner::class)
@@ -95,6 +98,33 @@ class EinkaufOrdersTest {
         rule.onNodeWithText("Status: teilweise geliefert").assertExists()
         rule.onNodeWithText("geliefert: 8 von 20 Festmeter").assertExists()
         assertEquals("8", fake.orders.first { it.id == 41L }.lines.single().receivedQuantity)
+    }
+
+    @Test fun changingAnOrderKeepsWhatArrived() {
+        startOnOrders()
+        rule.onNodeWithText("B-2026-001").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Bestellung ändern").performScrollTo().performClick(); rule.waitForIdle()
+        field("Notiz für den Lieferanten").performScrollTo().performTextInput("TEST bitte vormittags")
+        rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
+        val o = fake.orders.first { it.id == 41L }
+        assertEquals("TEST bitte vormittags", o.notes)
+        assertEquals(listOf(51L to "12"), o.lines.map { it.id to it.receivedQuantity })
+        rule.onNodeWithText("geliefert: 12 von 20 Festmeter").assertExists()
+        rule.onNodeWithText("Status: teilweise geliefert").assertExists()
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) fun aLineWithGoodsStaysAndTheReasonIsShown() {
+        startOnOrders()
+        rule.onNodeWithText("B-2026-001").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Bestellung ändern").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithContentDescription("Position 1 entfernen").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Freie Position").performScrollTo().performClick(); rule.waitForIdle()
+        field("Bezeichnung").performScrollTo().performTextInput("TEST Fracht")
+        rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Von „TEST Rundholz Buche“ sind schon 12 Festmeter angekommen. Bitte lassen Sie die Position in der Bestellung. " +
+            "Wenn der Rest nicht mehr kommt, setzen Sie die Menge auf 12.").performScrollTo().assertExists()
+        captureScreenRoboImage("build/protocol-shots/safety/bestellung-position-bleibt.png")
+        assertEquals(listOf("TEST Rundholz Buche"), fake.orders.first { it.id == 41L }.lines.map { it.description })
     }
 
     @Test fun cancelKeepsTheNumberAndCanBeReopened() {

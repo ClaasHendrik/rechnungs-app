@@ -25,6 +25,7 @@ object KontorLagerHandlers {
     private fun qty(d: Double) = BigDecimal.valueOf(d).setScale(3, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString().let { if (it == "-0") "0" else it }
     private fun money(d: Double) = BigDecimal.valueOf(d).setScale(2, RoundingMode.HALF_UP).toPlainString()
     private fun num(s: String?): Double? = Amounts.fromWire(s)
+    private fun notANumber(s: String?, what: String) = if (Amounts.isAbsurd(s)) Amounts.absurdMessage(what) else "$what ist keine Zahl."
 
     fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
         if (method !in METHODS) return@runBlocking null
@@ -45,7 +46,7 @@ object KontorLagerHandlers {
                 C.SET_TRACKED -> {
                     val t = C.tracking(arg) ?: return@runBlocking E.bundle(E.errorJson(KontorEinkaufHandlers.INCOMPLETE))
                     val p = db.productDao().getById(t.productId) ?: return@runBlocking E.bundle(E.errorJson("Der Artikel wurde in Kontor nicht gefunden."))
-                    val min = t.minStock?.takeIf { it.isNotBlank() }?.let { num(it) ?: return@runBlocking E.bundle(E.errorJson("Der Mindestbestand ist keine Zahl.")) }
+                    val min = t.minStock?.takeIf { it.isNotBlank() }?.let { num(it) ?: return@runBlocking E.bundle(E.errorJson(notANumber(it, "Der Mindestbestand"))) }
                     if (min != null && min < 0) return@runBlocking E.bundle(E.errorJson("Der Mindestbestand darf nicht negativ sein."))
                     Lager.setTracked(db, p.id, t.tracked, min)
                     E.bundle(E.okJson(C.stockJson(stock(app, p, db.lagerDao().item(p.id)))))
@@ -54,7 +55,7 @@ object KontorLagerHandlers {
                     val c = C.correction(arg) ?: return@runBlocking E.bundle(E.errorJson(KontorEinkaufHandlers.INCOMPLETE))
                     val p = db.productDao().getById(c.productId) ?: return@runBlocking E.bundle(E.errorJson("Der Artikel wurde in Kontor nicht gefunden."))
                     if (db.lagerDao().item(p.id)?.tracked != true) return@runBlocking E.bundle(E.errorJson("Für „${p.name}“ wird kein Bestand geführt."))
-                    val q = num(c.newQuantity) ?: return@runBlocking E.bundle(E.errorJson("Der gezählte Bestand ist keine Zahl."))
+                    val q = num(c.newQuantity) ?: return@runBlocking E.bundle(E.errorJson(notANumber(c.newQuantity, "Der gezählte Bestand")))
                     if (c.note.isBlank()) return@runBlocking E.bundle(E.errorJson("Bitte geben Sie einen Grund für die Korrektur an."))
                     Lager.correct(db, p.id, q, c.note)
                     E.bundle(E.okJson(C.stockJson(stock(app, p, db.lagerDao().item(p.id)))))

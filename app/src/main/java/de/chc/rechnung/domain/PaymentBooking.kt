@@ -38,6 +38,6 @@ object PaymentBooking {
     suspend fun requireOpen(app: RechnungApp, invoiceId: Long, amount: Double) {
         OpenInvoiceList.load(app).firstOrNull { it.invoiceId == invoiceId } ?: error("Diese Rechnung ist in Kontor nicht mehr offen.")
         require(amount > 0.0) { "Der Betrag muss größer als 0 sein." }
-        require(Amounts.isPlausible(amount)) { "Der Betrag ist keine gültige Zahl." }
+        require(Amounts.isPlausible(amount)) { Amounts.absurdMessage("Der Betrag") }
     }
 }

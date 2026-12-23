@@ -52,7 +52,7 @@ object Einkauf {
     }
 
     /**
-     * Which of the [stored] lines each of the [incoming] ones is: by id, else (the Einkauf app up to 770 sends no ids) by
+     * Which of the [stored] lines each of the [incoming] ones is: by id, else (older Einkauf apps send no ids) by
      * article, text and unit, then by article, then by text. Every stored line is used once; null = a new line.
      */
     internal fun matchLines(stored: List<PurchaseOrderLine>, incoming: List<PurchaseOrderLine>): List<PurchaseOrderLine?> {
@@ -149,6 +149,7 @@ object Einkauf {
                 ?: continue
             val unit = hit.netPrice ?: hit.lineTotal?.let { t -> hit.quantity?.takeIf { it.signum() != 0 }?.let { q -> t.divide(q, 4, java.math.RoundingMode.HALF_UP) } }
                 ?: continue
+            if (!Amounts.isPlausible(unit.toDouble())) continue // an e-invoice may hold more digits than a price here
             dao.upsertSource(source.copy(lastPaidNet = unit.toDouble(), lastPaidDate = invoiceDate ?: order.orderDate))
         }
     }

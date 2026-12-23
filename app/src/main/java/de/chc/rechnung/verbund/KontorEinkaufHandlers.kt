@@ -42,8 +42,10 @@ object KontorEinkaufHandlers {
 
     private fun money(d: Double) = BigDecimal.valueOf(d).setScale(2, RoundingMode.HALF_UP).toPlainString()
     private fun qty(d: Double) = BigDecimal.valueOf(d).stripTrailingZeros().toPlainString()
-    private fun num(s: String?, what: String): Double = Amounts.fromWire(s) ?: throw Refused("$what fehlt oder ist keine Zahl.")
-    private fun numOrNull(s: String?): Double? = Amounts.fromWire(s)
+    private fun num(s: String?, what: String): Double = Amounts.fromWire(s)
+        ?: throw Refused(if (Amounts.isAbsurd(s)) Amounts.absurdMessage(what) else "$what fehlt oder ist keine Zahl.")
+    /** For optional numbers: null when nothing usable was entered, but an absurd number is refused, not dropped. */
+    private fun numOrNull(s: String?, what: String): Double? = if (Amounts.isAbsurd(s)) throw Refused(Amounts.absurdMessage(what)) else Amounts.fromWire(s)
     private fun date(s: String?, what: String): LocalDate = runCatching { LocalDate.parse(s) }.getOrNull() ?: throw Refused("$what fehlt oder ist kein Datum.")
     private fun tax(s: String) = TaxRateType.entries.firstOrNull { it.name == s } ?: throw Refused("Unbekannter Steuersatz.")
     private fun bundle(json: String) = C.bundle(json)
@@ -192,7 +194,7 @@ object KontorEinkaufHandlers {
         val details = s.details?.let {
             SupplierDetails(contactId = 0, ourCustomerNumber = it.ourCustomerNumber.trim(), orderEmail = it.orderEmail.trim(),
                 orderPhone = it.orderPhone.trim(), contactPerson = it.contactPerson.trim(), deliveryTerms = it.deliveryTerms.trim(),
-                minOrderNet = numOrNull(it.minOrderNet), deliveryDays = it.deliveryDays, paymentTermsDays = it.paymentTermsDays, notes = it.notes)
+                minOrderNet = numOrNull(it.minOrderNet, "Der Mindestbestellwert"), deliveryDays = it.deliveryDays, paymentTermsDays = it.paymentTermsDays, notes = it.notes)
         }
         val id = Einkauf.saveSupplier(db, contact, details)
         return supplier(db.customerDao().getById(id)!!, db.einkaufDao().supplierDetails(id))
@@ -224,7 +226,7 @@ object KontorEinkaufHandlers {
         if (price < 0) throw Refused("Der Einkaufspreis darf nicht negativ sein.")
         val id = Einkauf.saveSource(db, ProductSource(
             id = s.id, productId = s.productId, supplierId = s.supplierId, supplierItemNumber = s.supplierItemNumber.trim(),
-            purchasePriceNet = price, packUnit = s.packUnit.trim(), packQuantity = numOrNull(s.packQuantity)?.takeIf { it > 0 } ?: 1.0,
+            purchasePriceNet = price, packUnit = s.packUnit.trim(), packQuantity = numOrNull(s.packQuantity, "Die Menge je Packung")?.takeIf { it > 0 } ?: 1.0,
             preferred = s.preferred, priceDate = s.priceDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }, notes = s.notes,
             leadTimeDays = s.leadTimeDays?.takeIf { it >= 0 },
             // „Zuletzt bezahlt“ comes only from assigned supplier invoices (C3) – the app cannot set it.
