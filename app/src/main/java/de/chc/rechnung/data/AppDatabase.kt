@@ -50,6 +50,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun paymentDao(): PaymentDao
     abstract fun reminderDao(): ReminderDao
     abstract fun orderDao(): OrderDao
+    abstract fun verbundPageDao(): VerbundPageDao
     abstract fun orderLineItemDao(): OrderLineItemDao
     abstract fun offerDao(): OfferDao
     abstract fun offerLineItemDao(): OfferLineItemDao

@@ -9,6 +9,11 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BankLine
 import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.data.ContactRole
+import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.Invoice
+import de.chc.rechnung.data.Offer
+import de.chc.rechnung.data.Order
 import de.chc.rechnung.verbund.KontorBelegeHandlers
 import de.chc.rechnung.verbund.KontorZeitenHandlers
 import de.chc.rechnung.zeiten.Project
@@ -63,6 +68,27 @@ class PagingProviderTest {
             val whole = KontorZeitenHandlers.call(app, Z.DAO, request.toString())!!
             assertEquals(450, JSONObject(whole.getString(Z.KEY_JSON)!!).getJSONArray("ok").length())
             assertNull(VerbundPaging.next(whole))
+        }
+    }
+
+    @Test fun kontorListsForZeiten() = runBlocking {
+        de.chc.rechnung.guide.GuideSeed.base(app)
+        val db = app.database
+        val template = db.invoiceTemplateDao().getDefault()!!.id
+        val customer = db.customerDao().upsert(Customer(name = "TEST 0", contactRole = ContactRole.KUNDE))
+        // Suppliers in between must not shorten a page.
+        for (i in 1..449) db.customerDao().upsert(Customer(name = "TEST $i", contactRole = if (i % 3 == 0) ContactRole.LIEFERANT else ContactRole.BEIDES))
+        repeat(450) { i ->
+            val day = LocalDate.of(2026, 1, 1 + i % 28)
+            db.orderDao().upsert(Order(customerId = customer, orderDate = day))
+            db.offerDao().upsert(Offer(customerId = customer, offerDate = day))
+            db.invoiceDao().upsert(Invoice(customerId = customer, templateId = template, invoiceDate = day))
+        }
+        for (method in listOf(Z.CUSTOMERS, Z.ORDERS, Z.OFFERS, Z.INVOICES)) {
+            val got = ids(VerbundPaging.ROWS, { KontorZeitenHandlers.call(app, method, null, it) }) { org.json.JSONArray(it) }
+            val whole = org.json.JSONArray(KontorZeitenHandlers.call(app, method, null)!!.getString(Z.KEY_JSON)!!)
+            assertEquals(method, (0 until whole.length()).map { whole.getJSONObject(it).getLong("id") }.sorted(), got)
+            assertTrue(method, got.size >= 300)
         }
     }
 

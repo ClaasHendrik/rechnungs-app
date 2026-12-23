@@ -8,6 +8,7 @@ import de.chc.rechnung.data.TaxRateType
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.verbund.KontorZeitenContract as C
+import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.math.BigDecimal
@@ -24,10 +25,29 @@ object KontorZeitenHandlers {
     private fun money(d: Double) = BigDecimal.valueOf(d).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
     private fun qty(d: Double) = BigDecimal.valueOf(d).stripTrailingZeros().toPlainString()
 
+    private fun customer(it: de.chc.rechnung.data.Customer) = C.Customer(it.id, it.customerNumber.orEmpty(), it.name, it.city, it.street, it.houseNumber, it.postalCode, it.isDraft)
+    private fun invoice(it: de.chc.rechnung.data.Invoice) = C.Invoice(it.id, it.invoiceNumber.orEmpty(), it.status.name, it.invoiceDate.toString(), it.customerId)
+    private fun <T> row(t: T, list: (List<T>) -> String) = org.json.JSONArray(list(listOf(t))).getJSONObject(0)
+
+    /** The long lists in pages (VerbundPaging); null for every other call, which is answered in full. */
+    private suspend fun page(db: de.chc.rechnung.data.AppDatabase, method: String, arg: String?, p: VerbundPaging.Request): Bundle? {
+        if (arg != null) return null
+        val pages = db.verbundPageDao()
+        val customers = de.chc.rechnung.data.ContactRole.entries.filter { it.isCustomer }
+        return when (method) {
+            C.CUSTOMERS -> VerbundPaging.page(p, pages.customers(customers, p.after, p.limit + 1), { it.id }, { row(customer(it), C::customersJson) })
+            C.OFFERS -> VerbundPaging.page(p, pages.offers(p.after, p.limit + 1), { it.id }, { C.docJson(offerDoc(it, emptyList())) })
+            C.ORDERS -> VerbundPaging.page(p, pages.orders(p.after, p.limit + 1), { it.id }, { C.docJson(orderDoc(it, emptyList())) })
+            C.INVOICES -> VerbundPaging.page(p, pages.invoices(p.after, p.limit + 1), { it.id }, { row(invoice(it), C::invoicesJson) })
+            else -> null
+        }
+    }
+
     fun call(app: RechnungApp, method: String, arg: String?, extras: Bundle? = null): Bundle? = runBlocking {
         val db = app.database
+        VerbundPaging.request(extras)?.let { p -> page(db, method, arg, p)?.let { return@runBlocking it } }
         when (method) {
-            C.CUSTOMERS -> C.bundle(C.customersJson(db.customerDao().getAll().filter { it.contactRole.isCustomer }.map { C.Customer(it.id, it.customerNumber.orEmpty(), it.name, it.city, it.street, it.houseNumber, it.postalCode, it.isDraft) }))
+            C.CUSTOMERS -> C.bundle(C.customersJson(db.customerDao().getAll().filter { it.contactRole.isCustomer }.map(::customer)))
             C.PRODUCTS_HOURLY -> C.bundle(C.productsJson(db.productDao().getAll().filter { Zeiten.isHourUnit(it.unit) }
                 .map { C.Product(it.id, it.name, it.unit, money(it.defaultUnitPriceNet), it.defaultTaxRate.name) }))
             C.OFFERS -> arg?.toLongOrNull()?.let { id ->
@@ -36,7 +56,7 @@ object KontorZeitenHandlers {
             C.ORDERS -> arg?.toLongOrNull()?.let { id ->
                 db.orderDao().getWithLineItems(id)?.let { w -> C.bundle(C.docJson(orderDoc(w.order, w.lineItems.map(::line))).toString()) }
             } ?: C.bundle(C.docsJson(db.orderDao().observeAll().first().map { orderDoc(it, emptyList()) }))
-            C.INVOICES -> C.bundle(C.invoicesJson(db.invoiceDao().getAll().map { C.Invoice(it.id, it.invoiceNumber.orEmpty(), it.status.name, it.invoiceDate.toString(), it.customerId) }))
+            C.INVOICES -> C.bundle(C.invoicesJson(db.invoiceDao().getAll().map(::invoice)))
             C.DRAFT_FROM_PROJECT -> C.bundle(C.draftResultJson(draft(app, C.draftRequest(arg))))
             // The move (same as the Belege move): what Kontor holds, and the Zeiten app's confirmation after a checked import.
             H.METHOD_INFO -> Bundle().apply {
@@ -60,7 +80,7 @@ object KontorZeitenHandlers {
     }
 
     private suspend fun dao(db: de.chc.rechnung.data.AppDatabase, r: org.json.JSONObject, extras: Bundle?): Bundle {
-        val page = de.chc.verbund.VerbundPaging.request(extras)
+        val page = VerbundPaging.request(extras)
         return page?.let { de.chc.rechnung.zeiten.ZeitenDaoCalls.page(db.zeitenPageDao(), r, it) }
             ?: C.bundle(de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), r).toString())
     }

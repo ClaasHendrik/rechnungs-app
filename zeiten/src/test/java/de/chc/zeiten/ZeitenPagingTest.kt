@@ -3,6 +3,8 @@ package de.chc.zeiten
 import android.os.Bundle
 import androidx.test.core.app.ApplicationProvider
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.KontorData
+import de.chc.rechnung.data.Order
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.rechnung.zeiten.Zeiten
@@ -96,6 +98,31 @@ class ZeitenPagingTest {
         assertTrue(KontorConnection.readFailed.value)
         val strict = runCatching { withContext(StrictReads) { dao.forProject(project) } }
         assertTrue(strict.exceptionOrNull() is Zeiten.Locked)
+    }
+
+    /** A stand-in for Kontor's order list: pages by id, as Kontor's handler does. */
+    private fun orders(count: Int, answers: (Long) -> Boolean = { true }) {
+        val rows = (1..count).map { C.Doc(it.toLong(), "AU-TEST-$it", 1L, LocalDate.of(2026, 1, 1).plusDays((it * 7 % 90).toLong()).toString(), "OFFEN",
+            false, "", "", "", "", null, emptyList(), "", null, null, null, null, null) }
+        KontorData.call = { _, _, _, extras ->
+            calls++
+            val p = VerbundPaging.request(extras)
+            if (p == null) C.bundle(C.docsJson(rows))
+            else if (!answers(p.after)) null
+            else VerbundPaging.page(p, rows.filter { it.id > p.after }.take(p.limit + 1), { it.id }, C::docJson)
+        }
+    }
+
+    @Test fun ordersComeWholeNewestFirstOrNotAtAll() = runBlocking {
+        orders(450)
+        val got = app.database.kontor.orders.getAll()
+        assertEquals(450, got.size)
+        assertEquals(got.sortedWith(compareByDescending<Order> { it.orderDate }.thenByDescending { it.id }), got)
+        assertEquals(3, calls)
+        orders(450) { after -> after == 0L }
+        assertEquals(emptyList<Order>(), app.database.kontor.orders.getAll())
+        assertTrue(KontorConnection.readFailed.value)
+        assertTrue(runCatching { withContext(StrictReads) { app.database.kontor.orders.getAll() } }.exceptionOrNull() is Zeiten.Locked)
     }
 
     @Test fun olderKontorAndOlderAppKeepWorking() = runBlocking {

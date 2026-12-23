@@ -27,7 +27,7 @@ class KontorDraftInvoice(private val context: Context) : DraftInvoiceFromProject
             project.siteStreet, project.siteHouseNumber, project.sitePostalCode, project.siteCity, project.siteAddressEnabled,
             entryIds,
         )
-        val answer = withContext(Dispatchers.IO) { runCatching { KontorData.call(context, C.DRAFT_FROM_PROJECT, C.draftRequestJson(request)) }.getOrNull() }
+        val answer = withContext(Dispatchers.IO) { runCatching { KontorData.call(context, C.DRAFT_FROM_PROJECT, C.draftRequestJson(request), null) }.getOrNull() }
             ?: throw Zeiten.Locked("Kontor ist nicht erreichbar. Rechnungen entstehen in Kontor – bitte Kontor installieren oder öffnen.")
         val result = C.draftResult(C.json(answer))
         return result.invoiceId?.takeIf { result.ok } ?: throw Zeiten.Locked(de.chc.verbund.KontorZeitenContract.calm(result.error, "Kontor konnte den Entwurf nicht anlegen. Bitte versuchen Sie es noch einmal."))

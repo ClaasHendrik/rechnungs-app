@@ -43,7 +43,7 @@ class FakeKontor(private val app: RechnungApp, private val others: (String, Stri
                 else -> others(method, arg)
             }
         }
-        KontorData.call = { _, m, a -> others(m, a) }
+        KontorData.call = { _, m, a, _ -> others(m, a) }
         return this
     }
 
@@ -51,6 +51,6 @@ class FakeKontor(private val app: RechnungApp, private val others: (String, Stri
     fun uninstall() {
         app.database.call = { _, _, _ -> null }
         app.database.kontorPackage = { null }
-        KontorData.call = { _, _, _ -> null }
+        KontorData.call = { _, _, _, _ -> null }
     }
 }
