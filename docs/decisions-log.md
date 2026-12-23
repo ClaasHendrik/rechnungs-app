@@ -3552,3 +3552,18 @@ Limits (Claas, 23.12.): usage limits reset and doubled until 2 January 2027; wor
   `docs/testing/situations-checklist.md`, rule in the working guidelines §3. First pass by C: `CHC-KON-Situationscheck-261223-v1.md`.
 - Claas: use the doubled limits, tasks of one model level in parallel → packages in
   `docs/sprint/CHC-KON-Arbeitspakete-261223-v1.md`; extra sessions follow the same general rules and mail rhythm.
+
+### 770: uninstall, reinstall, new phone (Claas's question of 23.12.2026; M)
+- **Phone to phone transfer:** issued-invoice archive, received invoices, export log, receipts and unfinished input were
+  missing in the transfer rules (found by C, C-9) and move along now. `Round770TransferTest` fails when a new folder is
+  forgotten. Not yet confirmed on real devices.
+- **Uninstall:** Kontor and Scanner ask Android to offer keeping the data (`hasFragileUserData`, Android 10+; makers may
+  differ, device check open). The note on the backup page says that uninstalling Kontor also deletes the other apps' data.
+- **First start:** „Ich habe schon eine Datensicherung“ leads to the backup page.
+- A home reminder when no backup is set up already existed.
+- **Scanner:** scans are in no backup (found by W); the scan list says so now.
+- Open: privacy text on kept data after uninstall (lawyer), page „Kontor nicht mehr nutzen“ (later).
+
+### Schema 44 (M, 23.12.2026)
+Additive: table `request_keys` (gap 4: a repeated save returns the first record), `offers.orderId` (C2),
+table `bank_line_links` (M2's design: one payment can cover several receipts, so no single column). `Migration44Test`.

@@ -65,7 +65,8 @@ object LegalTexts {
     const val NOTE_BACKUP =
         "Sichern Sie Ihre Daten regelmäßig – das liegt in Ihrer Verantwortung. Für Cloud-Ordner empfehlen wir ein " +
             "Sicherungspasswort. Die Android-Systemsicherung im Google-Konto ist für diese App abgeschaltet – Ihre " +
-            "Datensicherung in der App ist also die einzige Kopie."
+            "Datensicherung in der App ist also die einzige Kopie. Wenn Sie Kontor deinstallieren, werden alle Daten gelöscht, " +
+            "auch die der anderen Kontor-Apps. Sichern Sie vorher."
 
     const val WARN_UNENCRYPTED =
         "Diese Sicherung ist nicht verschlüsselt. Jeder mit Zugriff auf den Speicherort kann Ihre Kunden- und Rechnungsdaten lesen."
