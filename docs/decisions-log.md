@@ -3320,3 +3320,10 @@ by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test 
 ### 23.12.2026, 770: hand-back counts what is stored (C5, found by C7)
 - Only rows Kontor had before the import can be "the same". Every row is read back; if one is missing, nothing is imported and the module
   app keeps its data.
+
+### 23.12.2026, 770: a repeated save creates one record (C5)
+- A save that creates something in Kontor (Termine, Einkauf, Zeiten, Belege, invoice draft from hours) carries a key. The app keeps it up to
+  one hour without an answer; Kontor stores its answer in the same transaction as the record and keeps it seven days (`request_keys.kind`;
+  `recordId` is unused). The support copy never contains it. Older apps without a key work as before.
+- Goods received and stock corrections set totals and need no key. A retry with changed content counts as new. Received files are
+  told apart by content (M).

@@ -100,11 +100,21 @@ class KontorEinkaufSource(private val context: Context) : EinkaufSource {
         val pfd = runCatching { context.contentResolver.openFileDescriptor(uri, "r") }.getOrNull()
             ?: return@withContext C.Answer(null, "Die Datei ließ sich nicht öffnen.")
         val extras = android.os.Bundle().apply { putParcelable(C.EXTRA_FILE, pfd); putString(C.EXTRA_FILE_NAME, name) }
-        val what = "${C.ADD_RECEIVED_FILE}|$name|${pfd.statSize}"
+        val what = "${C.ADD_RECEIVED_FILE}|$name|${fileMark(context, uri)}"
         val json = pfd.use { runCatching { C.json(PendingRequests.send(context, what, extras) { Verbund.call(context, pkg, C.ADD_RECEIVED_FILE, null, it) }) }.getOrNull() }
         C.answer(json, C::receivedInvoice)
     }
 }
+
+/** Tells received files apart by content: two invoices are often both called "rechnung.xml". Unreadable = never taken for a repeat. */
+internal fun fileMark(context: Context, uri: android.net.Uri): String = runCatching {
+    context.contentResolver.openInputStream(uri)!!.use { s ->
+        val d = java.security.MessageDigest.getInstance("SHA-256")
+        val b = ByteArray(64 * 1024)
+        while (true) { val n = s.read(b); if (n < 0) break; d.update(b, 0, n) }
+        d.digest().joinToString("") { "%02x".format(it) }
+    }
+}.getOrElse { java.util.UUID.randomUUID().toString() }
 
 /** Is Kontor there for us? Drives the calm notice at the top. */
 typealias KontorState = de.chc.verbund.KontorConnection.State
