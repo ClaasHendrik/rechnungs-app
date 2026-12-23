@@ -67,6 +67,11 @@ class InvoiceFromOfferCreator(private val invoiceRepository: InvoiceRepository) 
     }
 }
 
+/** Creates the order for an accepted offer; implemented by the orders module, same pattern as above. */
+fun interface DraftOrderFromOffer {
+    suspend fun create(offer: Offer, lineItems: List<OfferLineItem>, today: LocalDate): Long
+}
+
 /**
  * Offers (Angebote): a draft is editable and has no number; [finalize] assigns
  * the next "AN-YYYY-NNN" number and locks it. Accepting is either explicit

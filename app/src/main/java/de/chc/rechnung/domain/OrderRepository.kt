@@ -6,6 +6,8 @@ import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Invoice
 import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.Offer
+import de.chc.rechnung.data.OfferLineItem
 import de.chc.rechnung.data.Order
 import de.chc.rechnung.data.OrderLineItem
 import de.chc.rechnung.data.OrderWithLineItems
@@ -79,6 +81,45 @@ class InvoiceFromOrderCreator(private val invoiceRepository: InvoiceRepository) 
             )
         }
         return invoiceRepository.saveDraft(invoice, invoiceLines)
+    }
+}
+
+/**
+ * The orders side of [DraftOrderFromOffer]: a normal open order (no stages, no invoice yet), so billing
+ * from it works as for any other order. Intro and closing text have no place on an order; the offer's
+ * conditions ([Offer.notes]) become the order's notes.
+ */
+class OrderFromOfferCreator(private val orderRepository: OrderRepository, private val db: AppDatabase) : DraftOrderFromOffer {
+    override suspend fun create(offer: Offer, lineItems: List<OfferLineItem>, today: LocalDate): Long = db.withTransaction {
+        val order = Order(
+            customerId = offer.customerId,
+            orderDate = today,
+            notes = offer.notes,
+            deliveryAddressEnabled = offer.deliveryAddressEnabled,
+            deliveryName = offer.deliveryName,
+            deliveryStreet = offer.deliveryStreet,
+            deliveryHouseNumber = offer.deliveryHouseNumber,
+            deliveryPostalCode = offer.deliveryPostalCode,
+            deliveryCity = offer.deliveryCity,
+            deliveryPostalConfirmed = offer.deliveryPostalConfirmed
+        )
+        val lines = lineItems.map {
+            OrderLineItem(
+                orderId = 0,
+                position = it.position,
+                description = it.description,
+                quantity = it.quantity,
+                unit = it.unit,
+                unitPriceNet = it.unitPriceNet,
+                taxRateType = it.taxRateType,
+                attributeValuesJson = it.attributeValuesJson,
+                sourceProductId = it.sourceProductId
+            )
+        }
+        val id = orderRepository.save(order, lines)
+        // save() never takes over an internal note (it may come from a stale editor), so set it explicitly.
+        if (offer.internalNote.isNotEmpty()) db.orderDao().setInternalNote(id, offer.internalNote)
+        id
     }
 }
 
