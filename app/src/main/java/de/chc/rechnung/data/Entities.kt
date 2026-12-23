@@ -477,9 +477,10 @@ data class OrderLineItem(
     tableName = "offers",
     foreignKeys = [
         ForeignKey(entity = Customer::class, parentColumns = ["id"], childColumns = ["customerId"], onDelete = ForeignKey.RESTRICT),
-        ForeignKey(entity = Invoice::class, parentColumns = ["id"], childColumns = ["invoiceId"], onDelete = ForeignKey.SET_NULL)
+        ForeignKey(entity = Invoice::class, parentColumns = ["id"], childColumns = ["invoiceId"], onDelete = ForeignKey.SET_NULL),
+        ForeignKey(entity = Order::class, parentColumns = ["id"], childColumns = ["orderId"], onDelete = ForeignKey.SET_NULL)
     ],
-    indices = [Index("customerId"), Index("invoiceId")]
+    indices = [Index("customerId"), Index("invoiceId"), Index("orderId")]
 )
 data class Offer(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -514,7 +515,9 @@ data class Offer(
     // Change stamps of [internalNote] – maintained by SQLite triggers (data/ChangeStamps.kt).
     @ColumnInfo(defaultValue = "0") val internalNoteRev: Int = 0,
     @ColumnInfo(defaultValue = "0") val internalNoteChangedAt: Long = 0,
-    @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = ""
+    @ColumnInfo(defaultValue = "") val internalNoteChangedBy: String = "",
+    /** Schema 44: the order made from this offer; empty again when that order is deleted. */
+    @ColumnInfo(defaultValue = "NULL") val orderId: Long? = null
 ) : java.io.Serializable {
     val isDraft: Boolean get() = offerNumber == null
 
