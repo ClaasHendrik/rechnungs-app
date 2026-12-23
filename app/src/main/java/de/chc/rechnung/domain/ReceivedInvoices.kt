@@ -111,7 +111,7 @@ object ReceivedInvoices {
     }
 
     suspend fun setPaid(app: RechnungApp, r: ReceivedInvoice, paid: Boolean) {
-        app.database.receivedInvoiceDao().upsert(r.copy(paid = paid))
+        app.database.receivedInvoiceDao().setPaid(r.id, paid)
     }
 
     /** A file that did not exist before – two invoices never share one. */
