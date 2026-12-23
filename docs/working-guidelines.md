@@ -130,6 +130,9 @@ the target plan counts as reached and before launch, all rows for all apps.
   Refined the same day: „any major iteration“ of any output by C, M, B or W (document, file, build, anything) goes there;
   when catching up on older files, only the latest version. Outdated versions belong in „00 Archiv“ (same sub-folders),
   filled only by moving: the server does it on upload, `tools/ablage/ablage-sweep.sh` for what is already there.
+- **Extra sessions (Claas, 23.12.2026):** when several tasks for one model level wait, extra sessions run in parallel,
+  started by Claas and named after the level (M2 Opus; C2, C3 … Sonnet; B2 Haiku). Same general rules and mail rhythm as
+  the existing ones. Packages and minutes: `docs/sprint/CHC-KON-Arbeitspakete-261223-v1.md`.
 - Contact by `send_message`; mailbox files (`mailbox-B-to-M.md`, `mailbox-C-to-M.md`, `mailbox-to-B.md`,
   `mailbox-to-C.md`) only for what must persist. Each session on its own branch; M merges.
 - **Mail checks (Claas, 22.12.2026):** at least three per hour and session, as hourly scheduled tasks: M :03/:23/:43,
