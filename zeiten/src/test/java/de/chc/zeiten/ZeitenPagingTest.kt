@@ -91,6 +91,12 @@ class ZeitenPagingTest {
         assertEquals("the new row came once", 1, got.count { it > before.last() })
     }
 
+    @Test fun projectsKeepTheirOrder() = runBlocking {
+        repeat(450) { kontor.db.projectDao().upsert(Project(name = "TEST ${if (it % 2 == 0) "a" else "B"} ${450 - it}", closedAt = if (it % 5 == 0) LocalDate.of(2026, 1, 1) else null)) }
+        assertEquals(kontor.db.projectDao().getAll().map { it.id }, app.database.projectDao().getAll().map { it.id })
+        assertEquals(3, calls)
+    }
+
     @Test fun aFailedPageShowsNoPartOfTheList() = runBlocking {
         add(450)
         intercept { m, a, e -> if (VerbundPaging.request(e)!!.after > 0) null else inner(m, a, e) }

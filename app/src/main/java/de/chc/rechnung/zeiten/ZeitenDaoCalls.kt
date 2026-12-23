@@ -19,6 +19,7 @@ object ZeitenDaoCalls {
 
     /** The long lists in pages (VerbundPaging); null for every other call, which [run] answers in full. */
     suspend fun page(pages: ZeitenPageDao, r: JSONObject, p: VerbundPaging.Request): android.os.Bundle? = when (r.getString("op")) {
+        C.PROJECTS_ALL -> paged(p, pages.projects(p.after, p.limit + 1), { it.id }, J::project)
         C.ENTRIES_ALL -> paged(p, pages.entries(p.after, p.limit + 1), { it.id }, J::entry)
         C.ENTRIES_FOR_PROJECT -> paged(p, pages.entriesOfProject(r.getLong("projectId"), p.after, p.limit + 1), { it.id }, J::entry)
         else -> null

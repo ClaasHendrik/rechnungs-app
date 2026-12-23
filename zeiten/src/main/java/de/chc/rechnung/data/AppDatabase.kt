@@ -111,7 +111,7 @@ class AppDatabase(private val context: Context) {
 
     private val projects = object : ProjectDao {
         override fun observeAll(): Flow<List<Project>> = live { getAll() }
-        override suspend fun getAll(): List<Project> = list(C.PROJECTS_ALL, J::project).sortedWith(projectOrder)
+        override suspend fun getAll(): List<Project> = paged(C.PROJECTS_ALL, J::project, projectOrder)
         override suspend fun getById(id: Long): Project? = one(C.PROJECT_BY_ID, J::project) { put("id", id) }
         override fun observe(id: Long): Flow<Project?> = live { getById(id) }
         override suspend fun forOffer(offerId: Long): Project? = one(C.PROJECT_FOR_OFFER, J::project) { put("offerId", offerId) }

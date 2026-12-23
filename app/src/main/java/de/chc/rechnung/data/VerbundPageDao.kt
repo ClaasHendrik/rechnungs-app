@@ -3,6 +3,8 @@ package de.chc.rechnung.data
 import androidx.room.Dao
 import androidx.room.Query
 import de.chc.rechnung.einkauf.PurchaseOrder
+import de.chc.rechnung.termine.Appointment
+import java.time.LocalDate
 
 /** Kontor's long lists for the module apps in pages (VerbundPaging): rows with an id after [after], by id. No tables. */
 @Dao
@@ -18,6 +20,15 @@ interface VerbundPageDao {
 
     @Query("SELECT * FROM received_invoices WHERE id > :after ORDER BY id LIMIT :limit")
     suspend fun receivedInvoices(after: Long, limit: Int): List<ReceivedInvoice>
+
+    /** The rows of AppointmentDao.touching, by id. */
+    @Query(
+        "SELECT * FROM appointments WHERE date <= :to AND (" +
+            "(repeatRule IS NULL AND COALESCE(endDate, date) >= :from) OR " +
+            "(repeatRule IS NOT NULL AND (repeatUntil IS NULL OR repeatUntil >= :from))) " +
+            "AND id > :after ORDER BY id LIMIT :limit"
+    )
+    suspend fun appointments(from: LocalDate, to: LocalDate, after: Long, limit: Int): List<Appointment>
 
     @Query("SELECT * FROM orders WHERE id > :after ORDER BY id LIMIT :limit")
     suspend fun orders(after: Long, limit: Int): List<Order>
