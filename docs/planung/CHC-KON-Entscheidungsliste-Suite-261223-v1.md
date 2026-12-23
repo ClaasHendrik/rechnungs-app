@@ -10,3 +10,18 @@ Status: open = not yet seen by Claas, ok = confirmed, changed = Claas decided di
 | S-3 | 23.12. | Launch assumption stays: Kontor alone, 31.03.2027. | Workable is not the same as launched. | small | open |
 | S-4 | 23.12. | Apps that aren't in the store get hidden at launch by a switch; test builds keep showing them. | Default of launch list #9; nobody should be sent to an app they can't install. | small | open |
 | S-5 | 23.12. | Start page: all actions in one style. Before/after picture comes with the build. | Taste; M's pick, announced on 22.12. | small | open |
+
+## Open questions for Claas
+Rule (23.12.2026): every question to Claas stands here with a default, and goes into the chat as plain numbered text, not
+only in a box that disappears with his next message. No answer = the default applies; he can change it any time. Without
+a default (his alone) M waits and asks again only when work really stops because of it.
+
+| No. | Question | Default without an answer | Status |
+|---|---|---|---|
+| Q-1 | HR, bank module and archive outside this goal? | Yes, outside (S-2) | open |
+| Q-2 | Launch assumption stays Kontor alone, 31.03.2027? | Yes (S-3); quality may move it | open |
+| Q-3 | Hide apps that aren't in the store yet at launch? | Yes (S-4) | open |
+| Q-4 | Start page: all actions in one style? | Yes (S-5), before/after picture with the build | open |
+| Q-5 | Filter chips in the invoice list: only filters with entries (as in 769)? | Yes, stays as in 769 | open |
+| Q-6 | Play Store short text: variant B? | Yes, B (A says „ohne Cloud“) | open |
+| Q-7 | Pause the mail checks until 24.12., 09:00? | No, they keep running now that work has started | open |
