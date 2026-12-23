@@ -40,7 +40,6 @@ abstract class CustomerPageWalk : ScreenWalk() {
         // To the very end of the list: the „+“ button must not stay on top of the last row's history button.
         scrollToNode(hasContentDescription("Rechnungshistorie"))
         scrollListToEnd()
-        shot("C4_kunden_ende")
         val icon = historyButton().fetchSemanticsNode().boundsInRoot
         val plus = desc("Neuer Kunde").fetchSemanticsNode().boundsInRoot
         assertTrue("the + button covers the history button: $icon / $plus", !icon.overlaps(plus))
