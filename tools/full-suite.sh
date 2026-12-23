@@ -32,6 +32,11 @@ fi
 
 echo "First run: $(echo "$failed" | wc -l) class(es) failed of $total tests – rerunning alone:"
 echo "$failed" | sed 's/^/  /'
+# The rerun overwrites the results: keep the first failure, so its cause can still be read.
+KEEP=app/build/first-run-failures; rm -rf "$KEEP"; mkdir -p "$KEEP"
+for c in $failed; do
+  cp "$RESULTS/TEST-$c.xml" "$KEEP/" && grep -m1 -oE '<(failure|error) message="[^"]{0,200}' "$KEEP/TEST-$c.xml" | sed "s/^/  $c: /"
+done
 real=""
 for c in $failed; do
   if ./gradlew --max-workers=1 -q testGeneralDebugUnitTest --tests "$c" >/dev/null 2>&1; then
