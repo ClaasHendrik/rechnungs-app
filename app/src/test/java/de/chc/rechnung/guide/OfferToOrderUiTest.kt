@@ -38,6 +38,7 @@ open class OfferToOrderUiTest : GuideHarness() {
         waitForText("TEST Maria Beispiel", substring = true)
         tap(text("TEST Maria Beispiel", substring = true))
 
+        waitForText("In Auftrag umwandeln")
         scrollTo(text("In Auftrag umwandeln"))
         shot("OFFER_ORDER_01_knopf", null, text("In Auftrag umwandeln"))
         tap(text("In Auftrag umwandeln"))
