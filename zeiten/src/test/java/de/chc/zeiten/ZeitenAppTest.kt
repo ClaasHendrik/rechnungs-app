@@ -49,7 +49,7 @@ class ZeitenAppTest {
     private lateinit var kontor: FakeKontor
 
     @Before fun kontorThere() {
-        KontorStatus.probe = { KontorStatus.State.CONNECTED }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }
         kontor = FakeKontor(ApplicationProvider.getApplicationContext(), ::fakeKontor).install()
         compose.activityRule.scenario.recreate()
     }
@@ -90,7 +90,7 @@ class ZeitenAppTest {
     @Test fun withoutKontor() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<RechnungApp>()
         val pid = app.database.projectDao().upsert(Project(name = "TEST Werkstatt", customerId = 5))
-        KontorStatus.probe = { KontorStatus.State.MISSING }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }
         kontor.uninstall()
         compose.activityRule.scenario.recreate()
         waitForText("Kontor installieren")

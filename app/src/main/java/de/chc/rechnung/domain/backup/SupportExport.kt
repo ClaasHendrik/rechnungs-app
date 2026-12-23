@@ -35,19 +35,19 @@ object SupportExport {
     )
 
     suspend fun create(app: RechnungApp): File = withContext(Dispatchers.IO) {
-        val contents = BackupService.collect(app)
-        val tmp = File(app.cacheDir, "support_anon.db").apply { delete(); writeBytes(contents.database) }
+        BackupService.collect(app).use { contents ->
+        val tmp = File(app.cacheDir, "support_anon.db").apply { delete(); contents.database.open().use { i -> outputStream().use { i.copyTo(it) } } }
         SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE).use { db -> anonymize(db) }
-        val anonDb = tmp.readBytes(); tmp.delete()
-
+        
         val settings = JSONObject(contents.settingsJson)
         for ((key, value) in SETTINGS_PLACEHOLDERS) {
             if (settings.has(key)) settings.put(key, JSONObject().put("t", "s").put("v", value))
         }
         val manifest = contents.manifest.copy(appVersion = contents.manifest.appVersion + " (anonymisiert)")
-        val anon = BackupContents(manifest, anonDb, settings.toString(), emptyMap(), null)
+        val anon = BackupContents(manifest, FileBlob(tmp), settings.toString(), emptyMap(), null)
         val name = "RechnungsApp_Support_anonymisiert_" + LocalDateTime.now().format(nameFmt) + ".zip"
-        de.chc.rechnung.ui.ShareHelper.cacheFile(app, name).apply { writeBytes(BackupArchive.write(anon)) }
+        de.chc.rechnung.ui.ShareHelper.cacheFile(app, name).also { try { BackupService.writeChecked(anon, it, null) } finally { tmp.delete() } }
+        }
     }
 
     /** All replacements, in SQL so nothing has to be loaded into memory. Public for the test. */
@@ -105,6 +105,7 @@ object SupportExport {
         runCatching { db.execSQL("UPDATE customers SET iban = CASE WHEN iban = '' THEN '' ELSE 'DE00000000000000000000' END") }
         runCatching { db.execSQL("UPDATE customer_addresses SET label = CASE WHEN label = '' THEN '' ELSE 'Adresse ' || id END, street = 'Musterstraße', houseNumber = CAST(id AS TEXT), postalCode = '00000', city = 'Musterstadt'") }
         runCatching { db.execSQL("DELETE FROM customer_address_log") }
+        runCatching { db.execSQL("DELETE FROM request_keys") }
         // 731: own intro texts can name an object or an occasion.
         for (t in listOf("invoices", "recurring_invoices")) runCatching { db.execSQL("UPDATE $t SET introText = CASE WHEN introText IS NULL THEN NULL ELSE '(Text entfernt)' END") }
         // 732: the job label may name a site or a customer ("Badsanierung Müller").

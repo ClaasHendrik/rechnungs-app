@@ -28,7 +28,7 @@ import java.time.LocalDate
 abstract class BelegeShotsBase(private val device: String) {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    @Before fun kontorThere() { FakeKontor(compose.activity.application as RechnungApp).install(); KontorStatus.probe = { KontorStatus.State.CONNECTED }; compose.activityRule.scenario.recreate() }
+    @Before fun kontorThere() { FakeKontor(compose.activity.application as RechnungApp).install(); KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }; compose.activityRule.scenario.recreate() }
     @After fun reset() { KontorStatus.probe = KontorStatus::check }
 
     private fun waitForText(t: String) = compose.waitUntil(30_000) {
@@ -58,7 +58,7 @@ abstract class BelegeShotsBase(private val device: String) {
 
     /** Separate test: the Kontor state is kept across a recreate, so „without Kontor“ needs a fresh start. */
     @Test fun withoutKontor() {
-        KontorStatus.probe = { KontorStatus.State.MISSING }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }
         compose.activityRule.scenario.recreate()
         waitForText("Kontor installieren")
         shot("BA_03_ohne_kontor")

@@ -30,18 +30,12 @@ others (Claas 17.12.); M tells the other session when it overrules.
 - **External** (website, decks, marketing, investor docs): goal-oriented, positive, generous framing of status is fine –
   but **no false statements**; legal texts and **all figures for investors/authorities exact and sourced**.
 - Never „zertifiziert“, no DATEV logos, no unfounded price comparisons. Steven is not named publicly without consent.
-- **Investor documents (Claas 20.12., via P):** investors who genuinely help the goal, not „money over everything“;
-  **pessimistic figures for investors, realistic internally**; every PDF also as editable PPTX/DOCX/XLSX.
-  Details: `docs/investor/CHC-KON-Leitlinien-Investor-261220-v1.md`.
-
 - **„Underpromise and overdeliver“** (Claas 20.12.): plans, dates and claims rest on what we know we can deliver;
   anything uncertain is marked as assumption or option, never as a commitment.
 - **Writing rule** (Claas 20.12.): in prose (guides, mock-ups, website, decks, documents) numbers below twelve as words
   and „und“ instead of „&“; never a digit at the start of a statement. Exceptions: names/titles keep „&“ everywhere
   („Belege & Ausgaben“); **app texts keep digits** („Gespeichert: 3 Kontakte.“); maths/invoices and tight space keep
   digits and signs.
-- **Launch (working assumption, Claas 20.12.):** Kontor alone on 31.03.2027, the extra apps after launch; may change
-  after the talk with Jens.
 
 ## 3. Product principles
 - **Generosity over strictness** (Claas 17.12.): limits, checks and quotas lenient and calm; when in doubt decide in
@@ -77,7 +71,6 @@ the target plan counts as reached and before launch, all rows for all apps.
   Share-alike data (PLZ list, ODbL) stays a separate file under its own licence.
 - Never include Claas's personal details in requests to external services.
 - No model identifiers in commits, code, docs or anything pushed.
-- Price plan (Claas 20.12.): 8 € / month, 10 % off for yearly payment.
 - Speed over polish is allowed (Claas 18.12.) – the hard rules above still apply.
 
 ## 5. Deliverables and versions
@@ -88,21 +81,21 @@ the target plan counts as reached and before launch, all rows for all apps.
 - Every file handed over **downloadable** (attachment); odd types inside a `.zip` of the same name.
 - Test site: package `CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip` with a running n across sessions; changed
   files only; every new feature gets a test case (TF) with screenshots (Robolectric/Roborazzi, phone + tablet).
-- Everything a session creates, and source material Claas gives it, is **pushed to the repo** (Claas 20.12.).
+- Code, tests and technical documentation a session creates are **pushed to the repo** (Claas 20.12.).
+- **Strategy and planning documents never go into the repository (Claas, 23.12.2026):** plans, status reports, work packages,
+  scoping, pricing, launch, market, investors, partner talks, meeting notes, roadmap, lists of open business questions. They are stored
+  **only** in the storage area (`tools/ablage/ablage-upload.sh "04 Strategie & Planung" <file>`; investors: folder 03). Write them outside
+  the checkout. This applies to commit messages and pull requests too. In doubt: storage area, and ask M.
 
 ## 6. Git and collaboration
 - Each session commits only on its own branch; commit messages end with the session's attribution trailer.
 - Only compiling code with green relevant tests is committed. **Push after every completed piece** (Claas 19.12.).
 - No merge to master without Claas's go. Current: Z merges to master **Mon 21.12. 05:00 Berlin** (Claas 19.12.).
-- **Mailboxes:** each writer writes only its own files on its own branch (`docs/sprint/mailbox-<from>-to-<to>.md` or
-  `mailbox-to-<X>.md`). Check mail after every completed task and when idle (M: Claas's rhythm; S/Z/P their own);
-  a short progress note at each check, skipped when nothing changed (Claas 18.12.).
-- **Merge note** (`docs/sprint/merge-note-261221.md`) is the hand-over to M for the test week: keep it current with
-  every push; per app state, open work with exact next step, hidden features, schema history, build/test commands.
+- **Contact** between sessions by `send_message`. Mailbox files and merge notes are no longer used (23.12.2026).
 - **Usage limits:** max out every window (access to S/Z ends Mon 21.12. 06:00); at ~85 % weekly switch to wrap-up only
   (finish/park, push, merge note, short status for Claas).
 - Schema bumps: one owner (Z until Monday) so numbers never collide.
-- Log every decision in `docs/decisions-log.md` (Claas's wording, date, chat); keep `docs/open-questions.md` current.
+- Log every decision in `docs/decisions-log.md` (Claas's wording, date, chat); strategy and planning entries go to the storage area instead.
 
 ## 7. Roles from 22.12.2026 (Claas): M leads, C, W and B take work by model
 | Area | M „Bruce Main“ (Opus) | C „Bruce Rework“ (Sonnet) | W „Bruce Website“ (Sonnet) | B „Bruce Build“ (Haiku) |
@@ -120,8 +113,6 @@ the target plan counts as reached and before launch, all rows for all apps.
 - **Push up to M (Claas, 22.12.2026):** C, W and B hand a task to M via `send_message` when it falls in M's column,
   when a mistake could cost data, money or legal trouble, when a decision is needed, or when they are stuck. Say what
   is needed, what is known and which files are affected. M does it or assigns it to the fitting session.
-- Start prompts: C `docs/sprint/CHC-KON-Startprompt-Sonnet-261222-v1.md`, B
-  `docs/sprint/CHC-KON-Startprompt-Haiku-261222-v1.md`. The website line in C's start prompt now belongs to W.
 - **One session per role, each started by Claas** (no parent/sub-session pairs; Claas 22.12.). B runs in
   „rechnungs-app“; the Ablage key is saved there and works (checked 22.12.), so B uploads.
 - **Ablage = external backup of everything handed over (Claas, 23.12.2026):** every file handed to Claas goes there as
@@ -132,12 +123,20 @@ the target plan counts as reached and before launch, all rows for all apps.
   filled only by moving: the server does it on upload, `tools/ablage/ablage-sweep.sh` for what is already there.
 - **Extra sessions (Claas, 23.12.2026):** when several tasks for one model level wait, extra sessions run in parallel,
   started by Claas and named after the level (M2 Opus; C2, C3 … Sonnet; B2 Haiku). Same general rules and mail rhythm as
-  the existing ones. Packages and minutes: `docs/sprint/CHC-KON-Arbeitspakete-261223-v1.md`.
-- Contact by `send_message`; mailbox files (`mailbox-B-to-M.md`, `mailbox-C-to-M.md`, `mailbox-to-B.md`,
-  `mailbox-to-C.md`) only for what must persist. Each session on its own branch; M merges.
+  the existing ones. Packages come by `send_message`.
 - **Mail checks (Claas, 22.12.2026):** at least three per hour and session, as hourly scheduled tasks: M :03/:23/:43,
   C :08/:28/:48, B :13/:33/:53, paused 01:00–06:00 Berlin time; nothing new = one line only. M, B and C may message each other directly; tasks come
   from M.
 - **„cmp“ (Claas, 22.12.2026)** = „check mail please“: read the notifications until none remain and act on them. In chat
   Claas may be called „Gru Jr.“; never in app texts or documents for others. The letters M, C, W, B are fixed.
 - Former roles (S, Z, P until 21.12.) ended; their mailboxes stay as history.
+
+## Sessions working at the same time (Claas, 23.12.2026)
+- The account allows only a limited number of sessions **working** at once (message „Too many tasks at once“). No number is
+  published; seen on 23.12.: eight worked, the ninth was refused. Two places stay free for Claas's own tasks,
+  so **Bruce uses six at most, M included.** Resting sessions don't count, but every mail check counts while it runs.
+- M decides who works and who rests, and wakes with a message („C3, start“). A resting session has pushed its work and
+  paused its mail checks; it switches them on again when woken. A message to it waits until a place is free.
+- Finished a package: push, tell M, then rest until M gives the next one.
+- Tests that must pass before a commit stand in front of it with `&&`, never with `;` (M, 23.12.: a failed run was
+  committed locally that way, noticed before the push).

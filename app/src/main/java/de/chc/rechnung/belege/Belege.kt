@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.TaxRateType
+import de.chc.verbund.StrictReads
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -75,7 +76,7 @@ object Belege {
      * Level B: once the receipt was exported ([Expense.exportedAt]), changed booking fields and a new photo/file need a
      * [reason] ([ReasonRequired] otherwise) and are logged as [ExpenseCorrection]s; the old photo/file is then kept.
      */
-    suspend fun saveExpense(app: RechnungApp, e: Expense, attachment: Attachment?, reason: String? = null, lines: List<ExpenseLine>? = null): Long = withContext(Dispatchers.IO) {
+    suspend fun saveExpense(app: RechnungApp, e: Expense, attachment: Attachment?, reason: String? = null, lines: List<ExpenseLine>? = null): Long = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.expenseDao()
         val lineDao = app.database.expenseLineDao()
         // 37: [lines] null = split unchanged; fewer than two = a plain receipt (Expense fields only).
@@ -99,7 +100,7 @@ object Belege {
         if (attachment != null) {
             val old = dao.getById(id)?.fileName
             val name = store(app, "beleg_${id}_${System.currentTimeMillis()}", attachment)
-            dao.upsert(dao.getById(id)!!.copy(fileName = name))
+            dao.upsert((dao.getById(id) ?: error("Der Beleg wurde nicht gefunden.")).copy(fileName = name))
             // An exported receipt keeps its original file (the tax advisor has it); otherwise the old one goes.
             if (old != null && old != name && !locked) file(app, old).delete()
             newFile = name
@@ -114,7 +115,7 @@ object Belege {
     }
 
     /** Deletes a receipt and its file. An exported receipt can't be deleted ([Locked]) – except practice data ([force]). */
-    suspend fun deleteExpense(app: RechnungApp, id: Long, force: Boolean = false) = withContext(Dispatchers.IO) {
+    suspend fun deleteExpense(app: RechnungApp, id: Long, force: Boolean = false) = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.expenseDao()
         val e = dao.getById(id) ?: return@withContext
         if (e.exportedAt != null && !force) throw Locked("Dieser Beleg wurde schon an den Steuerberater gegeben und kann nicht gelöscht werden. Ändern Sie ihn stattdessen – die Änderung wird mit Begründung festgehalten.")
@@ -125,7 +126,7 @@ object Belege {
         dao.delete(id)
     }
 
-    suspend fun saveStatement(app: RechnungApp, s: BankStatement, attachment: Attachment?): Long = withContext(Dispatchers.IO) {
+    suspend fun saveStatement(app: RechnungApp, s: BankStatement, attachment: Attachment?): Long = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.bankStatementDao()
         var row = s
         if (attachment != null) {
@@ -137,7 +138,7 @@ object Belege {
         dao.upsert(row).let { if (row.id != 0L) row.id else it }
     }
 
-    suspend fun deleteStatement(app: RechnungApp, id: Long) = withContext(Dispatchers.IO) {
+    suspend fun deleteStatement(app: RechnungApp, id: Long) = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.bankStatementDao()
         dao.getById(id)?.fileName?.let { file(app, it).delete() }
         dao.delete(id)

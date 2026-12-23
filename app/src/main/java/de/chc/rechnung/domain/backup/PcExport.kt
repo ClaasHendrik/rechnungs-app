@@ -83,26 +83,27 @@ object PcExport {
     /** Builds the file in the cache dir (for sharing). [password] as for a backup: null/empty = plain .zip. */
     suspend fun create(app: RechnungApp, password: String?, renderer: Renderer = AppRenderer, now: LocalDateTime = LocalDateTime.now()): Result =
         withContext(Dispatchers.IO) {
-            val contents = BackupService.collect(app)
+            BackupService.collect(app).use { contents ->
             val (extra, count, missing) = pcEntries(app, contents, renderer, now)
-            val zip = BackupArchive.write(contents, extra)
             val encrypted = !password.isNullOrEmpty()
             val name = fileName(encrypted, now)
-            val file = de.chc.rechnung.ui.ShareHelper.cacheFile(app, name).apply { writeBytes(if (encrypted) BackupArchive.encrypt(zip, password!!) else zip) }
+            val file = de.chc.rechnung.ui.ShareHelper.cacheFile(app, name).also { BackupService.writeChecked(contents, it, password, extra) }
             de.chc.rechnung.domain.ExportLog.record(app, "Für den PC bereitgestellt", "$name, $count Dokumente" + if (missing.isEmpty()) "" else ", nicht erzeugt: ${missing.joinToString()}")
             Result(file, count, missing)
+            }
         }
 
     /** The `pc/…` entries: index plus PDFs. Public for the tests and the fixture generator. */
-    suspend fun pcEntries(app: RechnungApp, contents: BackupContents, renderer: Renderer, now: LocalDateTime = LocalDateTime.now()): Triple<Map<String, ByteArray>, Int, List<String>> {
+    suspend fun pcEntries(app: RechnungApp, contents: BackupContents, renderer: Renderer, now: LocalDateTime = LocalDateTime.now()): Triple<Map<String, BackupBlob>, Int, List<String>> {
         val settings = app.settingsRepository.settingsFlow.first()
-        val entries = linkedMapOf<String, ByteArray>()
+        val entries = linkedMapOf<String, BackupBlob>()
         val docs = JSONArray()
         val missing = mutableListOf<String>()
         for (d in documents(app)) {
             val r = cached(app, d) ?: renderer.render(app, d)?.also { store(app, d, it) }
             if (r == null) { missing += d.number; continue }
-            entries[PDF_PREFIX + d.file] = r.bytes
+            // From the cache on disk; only if it could not be stored there, from memory.
+            entries[PDF_PREFIX + d.file] = cacheFile(app, d).takeIf { it.length() == r.bytes.size.toLong() }?.let { FileBlob(it) } ?: MemoryBlob(r.bytes)
             docs.put(JSONObject().apply {
                 put("type", d.type.name); put("id", d.id); put("number", d.number); put("file", PDF_PREFIX + d.file); put("sha256", sha256(r.bytes))
                 if (d.type == DocType.INVOICE || d.type == DocType.STORNO) put("zugferd", r.zugferd)
@@ -118,7 +119,7 @@ object PcExport {
             put("dbVersion", contents.manifest.dbVersion)
             put("documents", docs)
         }
-        val all = linkedMapOf(ENTRY_INDEX to index.toString(2).toByteArray())
+        val all = linkedMapOf<String, BackupBlob>(ENTRY_INDEX to MemoryBlob(index.toString(2).toByteArray()))
         all.putAll(entries)
         return Triple(all, docs.length(), missing)
     }

@@ -27,7 +27,7 @@ class BelegeLookTest {
     @After fun reset() { KontorStatus.probe = KontorStatus::check; KontorLink.call = { _, _, _ -> null } }
 
     @Test fun followsKontorThenDefaultWithoutIt() {
-        KontorStatus.probe = { KontorStatus.State.CONNECTED }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }
         KontorLink.call = { _, method, _ ->
             if (method == KontorLookContract.METHOD) Bundle().apply {
                 putString(StyleChoice.KEY, de.chc.rechnung.ui.theme.styles.NORDLICHT_NOIR.id); putString(DarkChoice.KEY, DarkChoice.DARK)
@@ -37,7 +37,7 @@ class BelegeLookTest {
         waitForStyle(de.chc.rechnung.ui.theme.styles.NORDLICHT_NOIR.id)
         compose.waitUntil(10_000) { runBlocking { settings.uiChoice(DarkChoice.KEY, DarkChoice.SYSTEM).first() } == DarkChoice.DARK }
 
-        KontorStatus.probe = { KontorStatus.State.MISSING }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }
         compose.activityRule.scenario.recreate()
         waitForStyle(StyleChoice.DEFAULT)
     }

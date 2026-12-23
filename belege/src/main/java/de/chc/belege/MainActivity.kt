@@ -31,7 +31,9 @@ import de.chc.rechnung.ui.components.Card
 import de.chc.rechnung.ui.components.Text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import de.chc.rechnung.ui.components.absence
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -61,8 +63,9 @@ fun BelegeAppRoot(onExit: () -> Unit, startNew: Boolean = false) {
     // Kontor present? Checked again whenever the app comes to the front (the user may just have installed it).
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var kontor by rememberSaveable { mutableStateOf<KontorStatus.State?>(null) }
-    LaunchedEffect(lifecycle) {
+    var kontor by rememberSaveable { mutableStateOf<de.chc.verbund.KontorConnection.State?>(null) }
+    val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
+    LaunchedEffect(lifecycle, retries) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             kontor = withContext(Dispatchers.IO) { KontorStatus.probe(context) }
         }
@@ -76,28 +79,28 @@ fun BelegeAppRoot(onExit: () -> Unit, startNew: Boolean = false) {
         val settings = (context.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository
         withContext(Dispatchers.IO) {
             when (kontor) {
-                KontorStatus.State.CONNECTED -> {
+                de.chc.verbund.KontorConnection.State.CONNECTED -> {
                     de.chc.rechnung.domain.KontorLink.kleinunternehmer(context)?.let { settings.setKleinunternehmer(it) }
                     de.chc.rechnung.domain.KontorLink.look(context)?.forEach { (k, v) -> settings.setUiChoice(k, v) }
                 }
-                KontorStatus.State.MISSING -> de.chc.rechnung.belege.KontorLookContract.CHOICES.forEach { (k, v) -> settings.setUiChoice(k, v) }
+                de.chc.verbund.KontorConnection.State.MISSING -> de.chc.rechnung.belege.KontorLookContract.CHOICES.forEach { (k, v) -> settings.setUiChoice(k, v) }
                 else -> Unit
             }
         }
     }
     LaunchedEffect(kontor, refresh) {
-        pending = if (kontor == KontorStatus.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { KontorHandback.pending(context) }.getOrNull() } else null
+        pending = if (kontor == de.chc.verbund.KontorConnection.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { KontorHandback.pending(context) }.getOrNull() } else null
     }
     val notice: (@Composable () -> Unit)? = when {
         kontor == null -> null
-        kontor != KontorStatus.State.CONNECTED -> { { KontorNotice(kontor!!) } }
+        kontor != de.chc.verbund.KontorConnection.State.CONNECTED -> { { KontorNotice(kontor!!) } }
         pending != null -> { { HandbackCard(pending!!) { refresh++ } } }
         else -> null
     }
     CompositionLocalProvider(
         BelegeEntry.LocalReadOnlyNotice provides notice,
         BelegeEntry.LocalOverviewFooter provides { PracticeFooter() }
-    ) { BelegeScreens(onExit, startNew) }
+    ) { de.chc.rechnung.ui.components.WithKontorRetry("Belege & Ausgaben") { BelegeScreens(onExit, startNew) } }
 }
 
 /**
@@ -134,14 +137,14 @@ private fun PracticeFooter() {
 
 /** Calm hint while Kontor is missing: the shared notice of all extra apps (storyboard proposal 3). */
 @Composable
-private fun KontorNotice(state: KontorStatus.State) {
+private fun KontorNotice(state: de.chc.verbund.KontorConnection.State) {
     val context = LocalContext.current
     de.chc.rechnung.ui.components.KontorNoticeCard(
         appName = "Belege & Ausgaben",
-        absence = if (state == KontorStatus.State.MISSING) de.chc.rechnung.ui.components.KontorAbsence.MISSING
-            else de.chc.rechnung.ui.components.KontorAbsence.NOT_ANSWERING,
+        absence = state.absence() ?: de.chc.rechnung.ui.components.KontorAbsence.SILENT,
         onInstall = { de.chc.verbund.Verbund.openKontorStorePage(context) },
-        stillPossible = "Bis dahin können Sie Ihre Belege und Kontoauszüge ansehen, aber keine neuen erfassen.",
+        // Only an older Kontor still shows the data; it lives there (763).
+        stillPossible = if (state != de.chc.verbund.KontorConnection.State.TOO_OLD) null else "Bis dahin können Sie Ihre Belege und Kontoauszüge ansehen, aber keine neuen erfassen.",
     )
 }
 

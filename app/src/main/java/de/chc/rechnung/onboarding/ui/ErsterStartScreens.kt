@@ -94,7 +94,8 @@ fun ErsterStartFlow(onFinished: (String?) -> Unit) {
         }
     }
     when (step) {
-        Schritt.WILLKOMMEN -> Willkommen(onStart = { step = Schritt.PAKET }, onSkip = { onFinished(null) })
+        Schritt.WILLKOMMEN -> Willkommen(onStart = { step = Schritt.PAKET }, onSkip = { onFinished(null) },
+            onRestore = { onFinished(Screen.Backup.route) })
         Schritt.PAKET -> PaketWahlScreen(
             onBack = { step = Schritt.WILLKOMMEN },
             onChoose = { id -> paketId = id; step = Schritt.PAKET_SETUP },
@@ -118,7 +119,7 @@ fun ErsterStartFlow(onFinished: (String?) -> Unit) {
 }
 
 @Composable
-private fun Willkommen(onStart: () -> Unit, onSkip: () -> Unit) {
+private fun Willkommen(onStart: () -> Unit, onSkip: () -> Unit, onRestore: () -> Unit) {
     Surface(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -135,6 +136,7 @@ private fun Willkommen(onStart: () -> Unit, onSkip: () -> Unit) {
                 }
                 Text(T.WILLKOMMEN_HINWEIS, style = MaterialTheme.typography.bodySmall)
                 Button(onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(T.LOS) }
+                OutlinedButton(onClick = onRestore, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(T.WIEDERHERSTELLEN) }
                 TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(T.UEBERSPRINGEN_ALLES) }
             }
         }

@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 class StartNewTest {
     @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
-    @Before fun kontorThere() { FakeKontor(compose.activity.application as RechnungApp).install(); KontorStatus.probe = { KontorStatus.State.CONNECTED } }
+    @Before fun kontorThere() { FakeKontor(compose.activity.application as RechnungApp).install(); KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED } }
     @After fun reset() { KontorStatus.probe = KontorStatus::check }
 
     @Test fun newReceiptFormFirstAndBackLeaves() {

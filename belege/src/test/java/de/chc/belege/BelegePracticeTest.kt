@@ -41,7 +41,7 @@ class BelegePracticeTest {
             dao.upsert(Expense(id = 2, date = LocalDate.of(2026, 12, 3), supplier = "TEST Baumarkt", gross = 20.0))
             dao.upsert(Expense(id = 3, date = LocalDate.of(2026, 12, 4), supplier = "Bürobedarf Muster", gross = 10.0))
         }
-        KontorStatus.probe = { KontorStatus.State.MISSING }
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }
         compose.activityRule.scenario.recreate()
     }
 

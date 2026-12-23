@@ -8,12 +8,17 @@ import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.rechnung.zeiten.TimeEntryDao
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.rechnung.zeiten.ZeitenJson as J
+import de.chc.verbund.KontorConnection
+import de.chc.verbund.StrictReads
+import de.chc.verbund.StrictReadsKey
 import de.chc.verbund.Verbund
 import de.chc.verbund.VerbundChanges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -46,8 +51,9 @@ class AppDatabase(private val context: Context) {
      * The shared code wraps multi-step changes in Room's withTransaction; this member wins over that extension. Each
      * call is all-or-nothing in Kontor; the steps that must never be split are single calls: a crew entry is one
      * [C.ENTRIES_UPSERT_ALL], a draft invoice links its hours in the same Kontor step ([C.DraftRequest.entryIds]).
+     * 770: a read inside that gets no answer stops the change ([StrictReads]).
      */
-    suspend fun <R> withTransaction(block: suspend () -> R): R = block()
+    suspend fun <R> withTransaction(block: suspend () -> R): R = withContext(StrictReads) { block() }
 
     /** Test hooks (Robolectric has no second app). */
     @Volatile var call: (String, String?, Bundle?) -> Bundle? = { method, arg, extras ->
@@ -73,12 +79,16 @@ class AppDatabase(private val context: Context) {
     private suspend fun write(op: String, build: JSONObject.() -> Unit = {}): Any? =
         try { dao(op, build) } catch (e: KontorRefused) { throw Zeiten.Locked(e.message ?: C.NO_KONTOR) }
     private suspend fun <T> list(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): List<T> =
-        try { J.list(dao(op, build) as JSONArray?, f) } catch (e: KontorRefused) { emptyList() }
+        try { J.list(dao(op, build) as JSONArray?, f) } catch (e: KontorRefused) { unanswered(e); emptyList() }
     private suspend fun <T> one(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): T? =
-        try { (dao(op, build) as JSONObject?)?.let(f) } catch (e: KontorRefused) { null }
+        try { (dao(op, build) as JSONObject?)?.let(f) } catch (e: KontorRefused) { unanswered(e); null }
+    private suspend fun unanswered(e: KontorRefused) {
+        if (kotlin.coroutines.coroutineContext[StrictReadsKey] != null) throw Zeiten.Locked(e.message ?: C.NO_KONTOR)
+        KontorConnection.reportFailedRead()
+    }
     private fun long(v: Any?) = (v as? Number)?.toLong() ?: throw KontorRefused(C.NOT_SAVED)
     private fun int(v: Any?) = (v as? Number)?.toInt() ?: 0
-    private fun <T> live(load: suspend () -> T): Flow<T> = changes().map { load() }.flowOn(Dispatchers.IO)
+    private fun <T> live(load: suspend () -> T): Flow<T> = merge(changes(), KontorConnection.retries.drop(1).map { }).map { load() }.flowOn(Dispatchers.IO)
 
     // Same order as the Room queries, so lists look the same as in Kontor.
     private val projectOrder = compareBy<Project>({ it.isClosed }, { it.name.lowercase() })
@@ -93,7 +103,7 @@ class AppDatabase(private val context: Context) {
         override suspend fun forCustomer(customerId: Long): List<Project> =
             list(C.PROJECTS_FOR_CUSTOMER, J::project) { put("customerId", customerId) }.sortedWith(projectOrder)
         override suspend fun countForCustomer(customerId: Long): Int =
-            try { int(dao(C.PROJECTS_COUNT_FOR_CUSTOMER) { put("customerId", customerId) }) } catch (e: KontorRefused) { 0 }
+            try { int(dao(C.PROJECTS_COUNT_FOR_CUSTOMER) { put("customerId", customerId) }) } catch (e: KontorRefused) { unanswered(e); 0 }
         override suspend fun upsert(p: Project): Long = long(dao(C.PROJECT_UPSERT) { put("row", J.project(p)) })
         override suspend fun delete(id: Long) { write(C.PROJECT_DELETE) { put("id", id) } }
     }
@@ -111,7 +121,7 @@ class AppDatabase(private val context: Context) {
         override suspend fun releaseInvoice(invoiceId: Long): Int = int(write(C.ENTRIES_RELEASE_INVOICE) { put("invoiceId", invoiceId) })
         override suspend fun recentWorkers(): List<String> = try {
             (dao(C.RECENT_WORKERS) as JSONArray?)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
-        } catch (e: KontorRefused) { emptyList() }
+        } catch (e: KontorRefused) { unanswered(e); emptyList() }
         override suspend fun upsert(e: TimeEntry): Long = long(dao(C.ENTRY_UPSERT) { put("row", J.entry(e)) })
         override suspend fun upsertAll(list: List<TimeEntry>): List<Long> {
             val a = dao(C.ENTRIES_UPSERT_ALL) { put("rows", JSONArray(list.map(J::entry))) } as? JSONArray ?: throw KontorRefused(C.NOT_SAVED)
