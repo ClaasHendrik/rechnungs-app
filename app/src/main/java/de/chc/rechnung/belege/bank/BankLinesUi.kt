@@ -58,6 +58,9 @@ private fun resultText(r: BankImport.Result) =
     (if (r.added == 1) "1 neue Buchung eingelesen" else "${r.added} neue Buchungen eingelesen") +
         (if (r.skipped == 1) ", 1 war schon da" else if (r.skipped > 1) ", ${r.skipped} waren schon da" else "") + "."
 
+private fun failure(e: Throwable): String =
+    (e as? BankImport.NotReadable)?.message ?: de.chc.rechnung.belege.BelegeHost.refusal(e) ?: "Die Datei konnte nicht gelesen werden."
+
 /**
  * Entry point for a statement file handed over from outside (Android „Teilen“, called by the shared file receiver):
  * imports [uri], asks for the CSV columns once if the bank is new, then shows the review page. [onClose] when done.
@@ -67,26 +70,29 @@ fun BankStatementImport(uri: android.net.Uri, onClose: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<String?>(null) }
+    var result by remember { mutableStateOf<BankImport.Result?>(null) }
     var pendingCsv by remember { mutableStateOf<BankImport.Csv?>(null) }
     var review by remember { mutableStateOf(false) }
     LaunchedEffect(uri) {
         runCatching { BankImport.openFrom(app, uri) }
             .onSuccess { when (it) {
-                is BankImport.Opened.Imported -> { message = resultText(it.result); review = true }
+                is BankImport.Opened.Imported -> { result = it.result; message = resultText(it.result); review = true }
                 is BankImport.Opened.NeedsMapping -> pendingCsv = it.csv
             } }
-            .onFailure { message = (it as? BankImport.NotReadable)?.message ?: "Die Datei konnte nicht gelesen werden." }
+            .onFailure { message = failure(it) }
     }
     pendingCsv?.let { csv ->
         CsvMappingDialog(csv, onDismiss = { pendingCsv = null; onClose() }) { m ->
             pendingCsv = null
             scope.launch {
-                BankImport.rememberMapping(app, csv, m)
-                message = resultText(BankImport.store(app, BankImport.rows(csv, m), "CSV")); review = true
+                runCatching {
+                    BankImport.rememberMapping(app, csv, m)
+                    BankImport.store(app, BankImport.rows(csv, m), "CSV")
+                }.onSuccess { result = it; message = resultText(it); review = true }.onFailure { message = failure(it) }
             }
         }
     }
-    if (review) BankLinesReview(onClose = onClose, notice = message)
+    if (review) BankLinesReview(onClose = onClose, notice = message, imported = result)
     else if (message != null && pendingCsv == null) AlertDialog(
         onDismissRequest = onClose, title = { Text("Kontoauszug") }, text = { Text(message!!) },
         confirmButton = { TextButton(onClick = onClose) { Text("OK") } },
@@ -160,10 +166,13 @@ private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (
     )
 }
 
-/** S's review page: every imported incoming payment that still waits, with the suggested invoice. */
+/**
+ * S's review page: every imported incoming payment that still waits, with the suggested invoice. Right after an import
+ * also, folded, the payments of the file that were already there ([imported]).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
+fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankImport.Result? = null) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
     val lines by app.database.bankLineDao().observeOpenIncoming().collectAsState(initial = emptyList())
@@ -173,6 +182,18 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
     // Step 5: in the Belege app the payment is booked by Kontor, which can refuse or not answer – shown, never a crash.
     var bookError by remember { mutableStateOf<String?>(null) }
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    val known = imported?.known.orEmpty()
+    var showKnown by remember { mutableStateOf(false) }
+    var addedAnyway by remember(imported) { mutableStateOf(setOf<Int>()) }
+    fun addAnyway(i: Int) {
+        if (i in addedAnyway) return
+        addedAnyway = addedAnyway + i // at once: a double tap adds it once
+        scope.launch {
+            val r = runCatching { BankImport.addAnyway(app, known[i], imported!!.format) }
+            if (r.getOrDefault(false)) snackbar.showSnackbar("Zahlung hinzugefügt")
+            else { addedAnyway = addedAnyway - i; bookError = de.chc.rechnung.belege.BelegeHost.refusal(r.exceptionOrNull()) ?: "Die Zahlung konnte nicht hinzugefügt werden." }
+        }
+    }
     fun bookLine(line: BankLine, invoiceId: Long) = scope.launch {
         bookError = runCatching { BankImport.book(app, line, invoiceId) }.exceptionOrNull()?.let { it.message ?: "Die Zahlung konnte nicht gebucht werden." }
         reload++
@@ -211,6 +232,26 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null) {
                                         snackbar.showUndo("Zahlung ignoriert", onFailed = { bookError = "Rückgängig machen hat nicht geklappt." }) { BankImport.restore(app, line) }
                                     }
                                 }) { Text("Ignorieren") }
+                            }
+                        }
+                    }
+                }
+                val stillKnown = known.indices.filter { it !in addedAnyway }
+                if (stillKnown.isNotEmpty()) {
+                    item(key = "known") {
+                        TextButton(onClick = { showKnown = !showKnown }) { Text((if (showKnown) "▾ " else "▸ ") + "Schon vorhanden (${stillKnown.size})", fontWeight = FontWeight.Bold) }
+                    }
+                    if (showKnown) {
+                        item(key = "knownInfo") { Text("Diese Zahlungen sind schon gespeichert. War es wirklich noch eine weitere Zahlung? Dann fügen Sie sie hinzu.", style = MaterialTheme.typography.bodySmall) }
+                        items(stillKnown, key = { "known$it" }) { i ->
+                            val p = known[i]
+                            Card(Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("${p.date.format(dmy)} · ${eur.format(p.amount)}", fontWeight = FontWeight.Bold)
+                                    if (p.counterparty.isNotBlank()) Text(p.counterparty)
+                                    if (p.reference.isNotBlank()) Text(p.reference, style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = { addAnyway(i) }) { Text("Trotzdem hinzufügen") }
+                                }
                             }
                         }
                     }

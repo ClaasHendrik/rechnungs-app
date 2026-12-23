@@ -3333,3 +3333,16 @@ by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test 
   whole list, so old and new versions work together. A page that fails fails the whole read; a part is never shown as if it were all.
 - New list answers that can grow must be paged. Not yet paged: customers in Termine, articles and stock lists in Einkauf, corrections and
   statements; the hand-back request itself is still one piece.
+
+### 23.12.2026, 770: bank import and outgoing payments (M2; checked by M3; Claas: OK)
+- Outgoing bank payments can be matched to receipts and supplier invoices (Kontor only, schema 44). The user confirms every match. A match
+  is a link, never a booking: no document amount and no export changes, only „bezahlt“ on the supplier invoice follows; it can be undone
+  at any time. Not possible while Belege is moved to the Belege app. Text written as a month or date is no invoice number unless amount
+  or name fit.
+- Equal payments are counted (two in the file, one stored = one new). A payment is known when reference, day, amount and name or IBAN
+  match, even if the text differs; without a reference, when day, amount, name and text match. Known ones are shown under „Schon
+  vorhanden“ with „Trotzdem hinzufügen“, nothing is dropped silently. Collective bookings are split only when their single amounts are
+  given in the same currency and add up. Without an answer from Kontor the import stops and stores nothing.
+- Known limits: an older Belege app may add a payment without a usable reference (NONREF) once more; „Schon vorhanden“ is shown only right
+  after the import; an added payment cannot be deleted (planned right after 770); supplier refunds, credit notes and foreign currency are
+  not matched. The column dialog for a new CSV bank must be tried on a phone.
