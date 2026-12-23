@@ -65,6 +65,7 @@ abstract class AppDatabase : RoomDatabase() {
     // --- S (Belege & Ausgaben), schema 37 ---
     abstract fun expenseLineDao(): de.chc.rechnung.belege.ExpenseLineDao
     abstract fun bankLineDao(): de.chc.rechnung.belege.BankLineDao
+    abstract fun belegePageDao(): de.chc.rechnung.belege.BelegePageDao
     abstract fun bankCsvMappingDao(): de.chc.rechnung.belege.BankCsvMappingDao
     abstract fun einkaufDao(): de.chc.rechnung.einkauf.EinkaufDao
     abstract fun lagerDao(): de.chc.rechnung.einkauf.LagerDao
