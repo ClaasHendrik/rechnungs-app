@@ -3300,3 +3300,9 @@ lawyer and assessments of our position go to the storage area (M's addition).
 - Restore: refused when the database is not Kontor's or can't be updated by this version (tried on a throwaway copy first).
 - A restore that is cut off is undone completely at the next start (files and settings), or kept completely once the database
   was exchanged. The database is replaced in one step.
+
+### 23.12.2026: Licence rule, one explicit exception for Google Play Billing (Claas, M chat)
+Google's Play Billing Library (Android SDK licence, not open source) and the Google parts it requires may be used. Claas: this is an
+individual, very explicit exception; the rule itself is not touched by it. Not built in yet. Before that: read Google's terms line
+by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test on a device without the INTERNET permission
+(`transport-backend-cct` adds it; the billing library itself does not, checked for 9.2.1).

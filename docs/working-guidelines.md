@@ -69,6 +69,8 @@ the target plan counts as reached and before launch, all rows for all apps.
   GPL/LGPL/AGPL/MPL/EPL/CDDL/SSPL, no non-commercial or royalty licences, no code from unlicensed sources. Check every
   new dependency first and add it to the app's „Open-Source-Lizenzen“ list. Test-only tools fine if never shipped.
   Share-alike data (PLZ list, ODbL) stays a separate file under its own licence.
+  **One explicit exception (Claas, 23.12.2026):** Google's Play Billing Library and the Google parts it requires. The rule is
+  otherwise untouched; any other exception needs Claas's own yes.
 - Never include Claas's personal details in requests to external services.
 - No model identifiers in commits, code, docs or anything pushed.
 - Speed over polish is allowed (Claas 18.12.) – the hard rules above still apply.
