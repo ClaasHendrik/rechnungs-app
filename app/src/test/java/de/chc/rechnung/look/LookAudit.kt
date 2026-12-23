@@ -196,7 +196,11 @@ object LookAudit {
         val bgColor = px.first { (it and 0x00F8F8F8) == bg }
         val bgLum = luminance(bgColor)
         val ratios = px.map { it to contrast(luminance(it), bgLum) }.sortedBy { it.second }
-        val pick = ratios[(ratios.size * 0.97).toInt().coerceAtMost(ratios.size - 1)]
+        // The text colour: 97th percentile of the box. A short word in a wide box covers so little of it that this
+        // would hit a soft letter edge, so there it is taken among the drawn pixels only.
+        val drawn = ratios.count { it.second >= 1.15 }
+        val at = if (drawn < ratios.size / 10) ratios.size - 1 - (drawn * 0.15).toInt() else (ratios.size * 0.97).toInt()
+        val pick = ratios[at.coerceAtMost(ratios.size - 1)]
         if (pick.second < 1.15) return null
         return Triple(pick.second, hex(pick.first), hex(bgColor))
     }

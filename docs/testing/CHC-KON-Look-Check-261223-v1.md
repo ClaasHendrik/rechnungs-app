@@ -1,6 +1,7 @@
 # Look and accessibility check, Kontor daily screens (first result)
 
-23.12.2026, measured on the lead branch at 601ef8e (build 770 line). Status: **first result, not final**. No screen was changed.
+23.12.2026, measured on the lead branch at 601ef8e (build 770 line). Status: **first result, not final**.
+Update the same day: **findings 1–3 are fixed** (commit a036772, Claas's go); the descriptions below show the state before. See "Fixes so far".
 
 ## Summary
 
@@ -18,9 +19,9 @@
 
 | # | Finding | Screen, size | Code | Rule | Suggested fix |
 |---|---|---|---|---|---|
-| 1 | "Abbrechen" is squashed to a thin line; only the destructive button can be read, and its label is cut. Back gesture still cancels. [picture](look-261223/01-storno-abbrechen-200.png) | Warning "Rechnung stornieren?", 2× | `ui-kit/.../components/LoudConfirm.kt:74-87` | ui-rules 7, 14; WCAG 1.4.4 | Give the scrolling text `Modifier.weight(1f, fill = false)` so the buttons are measured first. The dialog is used in 24 places. |
-| 2 | "+ Frei" (free line) shrinks to a tiny "+" at 1.5× and vanishes at 2×. [picture](look-261223/02-frei-150.png) | Invoice draft, order, offer, 1.5× and 2× | `InvoiceEditorScreen.kt:509-521`, `OfferEditorScreen.kt:250`, `OrderEditorScreen.kt:344` | ui-rules 14; WCAG 1.4.4 | `FlowRow`, or put both buttons under the heading. |
-| 3 | "Merkmale" has no width left: invisible on the invoice draft (leaving a large gap), single letters under each other on the order at 2×. [picture](look-261223/03-merkmale-150.png) | Invoice draft, order, 1.5× and 2× | `InvoiceEditorScreen.kt:1025-1036`, `OrderEditorScreen.kt:592-593` | same | `Modifier.weight(1f)` on the summary text beside it. |
+| 1 | **Fixed.** "Abbrechen" is squashed to a thin line; only the destructive button can be read, and its label is cut. Back gesture still cancels. [picture](look-261223/01-storno-abbrechen-200.png) | Warning "Rechnung stornieren?", 2× | `ui-kit/.../components/LoudConfirm.kt:74-87` | ui-rules 7, 14; WCAG 1.4.4 | Give the scrolling text `Modifier.weight(1f, fill = false)` so the buttons are measured first. The dialog is used in 24 places. |
+| 2 | **Fixed.** "+ Frei" (free line) shrinks to a tiny "+" at 1.5× and vanishes at 2×. [picture](look-261223/02-frei-150.png) | Invoice draft, order, offer, 1.5× and 2× | `InvoiceEditorScreen.kt:509-521`, `OfferEditorScreen.kt:250`, `OrderEditorScreen.kt:344` | ui-rules 14; WCAG 1.4.4 | `FlowRow`, or put both buttons under the heading. |
+| 3 | **Fixed.** "Merkmale" has no width left: invisible on the invoice draft (leaving a large gap), single letters under each other on the order at 2×. [picture](look-261223/03-merkmale-150.png) | Invoice draft, order, 1.5× and 2× | `InvoiceEditorScreen.kt:1025-1036`, `OrderEditorScreen.kt:592-593` | same | `Modifier.weight(1f)` on the summary text beside it. |
 
 ### B. Information unreadable or misleading
 
@@ -47,6 +48,23 @@
 | 12 | Greyed but tappable "Speichern": 4.03:1 (needs 4.5:1). Seen on "Neuer Kunde". | `checks/FormChecks.kt:246-247` | Text alpha 0.6 → 0.75. |
 | 13 | Status "Offen" on the order: 4.19:1 at 11 sp. | `ui-kit/.../components/StatusLabel.kt:39` | Darker text on that chip. |
 | 14 | The "!" in the red warning icon is cut from 1.5×. | `LoudConfirm.kt:66-67` | Draw the icon in a size that does not grow, or let the circle grow. |
+
+## Fixes so far
+
+- **Warning dialog (finding 1):** the buttons are measured first and the message scrolls; the red button's label
+  wraps instead of being cut. All warnings of all apps use this dialog.
+- **"+ Frei" and "Merkmale" (findings 2, 3):** one shared heading and one shared row
+  (`app/.../ui/components/LineEditorRows.kt`), used by the invoice, offer and order editors. The heading wraps;
+  the "Merkmale" button keeps its width.
+- **Checked:** `LargeTextButtonsTest` (2×, 360 dp; all three cases failed before and pass now). In the walk, no
+  "cut" or "broken word" finding is left on "Abbrechen", "Frei", "Merkmale" or the red button. At normal text size
+  only the two red buttons differ from before, by one pixel. All modules' unit tests compile.
+- **Related screen tests:** 98 run, 96 passed; 2 failed in the big run and passed when run alone
+  (`Guide744TabletTest.customerIncompleteAndLoudDelete`, `CustomerPageDarkTest.historyInvoicePaymentBack`).
+- **One hang, not explained:** in one parallel walk the invoice draft on the tablet at 2× never got idle
+  ("Compose did not get idle"). It did not happen again in three further walks and 210 openings of that screen.
+  No cause was found in the change (at tablet width the new rows do not wrap). Worth opening a draft on a real
+  tablet with large text.
 
 ## What was checked
 
