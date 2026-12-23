@@ -29,3 +29,6 @@ a default (his alone) M waits and asks again only when work really stops because
 | Q-9 | HR: single amounts (advance, bonus, expense)? | Not in the first version; ask Jens | open |
 | Q-10 | HR: when? | Staff list with state 3, the app after state 5 | open |
 | Q-11 | HR: who asks Jens and the payroll offices? | Claas; M prepares questions and a sample | open |
+| Q-12 | Protection when uninstalling or changing phones (warning, Android asks to keep data, restore at first start)? | Yes, built in 770 | default applied |
+| Q-13 | libjpeg (inside the Scanner's text recognition) has its own permissive licence (IJG): free, no royalties, asks for one sentence in the licence list. Accept? | Yes, with the sentence in the list | open |
+| Q-14 | Offer becomes order: does the offer's project move to the order? | Yes, if it has no order yet and nothing is billed | default applied |

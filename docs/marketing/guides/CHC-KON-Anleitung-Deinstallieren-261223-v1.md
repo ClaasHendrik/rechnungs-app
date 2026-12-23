@@ -4,6 +4,8 @@
 
 **Achtung: Wenn Sie Kontor deinstallieren, werden alle Daten in Kontor gelöscht, auch die der Zusatz-Apps.** Belege, Zeiten, Termine und Einkauf liegen in Kontor.
 
+Je nach Gerät fragt Android, ob es die App-Daten behalten soll. Verlassen Sie sich nicht darauf, sichern Sie immer vorher.
+
 ## Vorher
 1. Öffnen Sie **Mehr › Datensicherung** und tippen Sie auf **Jetzt sichern**.
 2. Die Sicherung muss in einem Ordner **außerhalb der App** liegen (zum Beispiel Cloud, SD-Karte, USB-Stick). Solche Sicherungen bleiben erhalten.
