@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import de.chc.rechnung.MainActivity
+import de.chc.rechnung.belege.BelegeEntry
 import de.chc.verbund.ScannerHandover
 import java.io.File
 
@@ -14,7 +15,7 @@ import java.io.File
  * the signature permission (same key as Kontor). It keeps no data itself: the scan becomes an ordinary incoming file
  * for Kontor's „In Kontor übernehmen“ flow (Z 749) – lists as CSV (customer / product import with its preview), invoices
  * and receipts as the searchable PDF (Belege / old invoice, whose PDF-text reader suggests the fields again).
- * The confirmed values are kept in [lastHandover] so a target editor can use them directly in a later step.
+ * For a receipt the confirmed values also go to Belege ([BelegeEntry]), so the receipt form is prefilled with them.
  */
 class ScannerHandoverActivity : Activity() {
 
@@ -26,7 +27,8 @@ class ScannerHandoverActivity : Activity() {
             Toast.makeText(this, "Die Übergabe vom Scanner konnte nicht gelesen werden. Bitte teilen Sie das PDF stattdessen.", Toast.LENGTH_LONG).show()
             finish(); return
         }
-        lastHandover = h
+        // Receipt: the confirmed values wait for the form that opens exactly this file (map job 17).
+        if (h.art == ScannerHandover.Art.BELEG) runCatching { BelegeEntry.rememberScanned(file.readBytes(), h) }
         val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
         startActivity(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_SEND)
             .setType(if (file.extension == "csv") "text/csv" else "application/pdf")
@@ -46,10 +48,5 @@ class ScannerHandoverActivity : Activity() {
         val out = File(dir, if (h.art == ScannerHandover.Art.BELEG) "Beleg_Scanner.pdf" else "Rechnung_Scanner.pdf")
         contentResolver.openInputStream(src)?.use { i -> out.outputStream().use { i.copyTo(it) } } ?: return null
         return out.takeIf { it.length() > 0 && it.length() <= 20L * 1024 * 1024 }
-    }
-
-    companion object {
-        /** The values the user confirmed in the Scanner (for a later direct prefill; not persisted). */
-        @Volatile var lastHandover: ScannerHandover? = null
     }
 }

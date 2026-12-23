@@ -311,7 +311,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                     }
                 }
             }
-            val attach: (Belege.Attachment, Bitmap) -> Unit = { a, bmp ->
+            val attach: (Belege.Attachment, Bitmap, de.chc.rechnung.belege.ScannedReceipt?) -> Unit = { a, bmp, confirmed ->
                     attachment = a; preview = bmp; message = null; suggestion = null
                     if (a is Belege.Attachment.FileUri) scope.launch {
                         suggestion = withContext(Dispatchers.IO) {
@@ -319,7 +319,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                                 val tmp = java.io.File(context.cacheDir, "beleg_vorschlag.${a.extension}")
                                 context.contentResolver.openInputStream(a.uri)!!.use { input -> tmp.outputStream().use { input.copyTo(it) } }
                                 de.chc.rechnung.belege.text.DocumentTextSuggestions.suggest(context, tmp).also { tmp.delete() }
-                            }.getOrNull()
+                            }.getOrNull()?.let { reading -> if (confirmed == null) reading else confirmed.rest(reading) }
                         }
                     }
                 }
@@ -327,11 +327,19 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             LaunchedEffect(Unit) {
                 val u = de.chc.rechnung.eingang.Eingang.abholen(de.chc.rechnung.eingang.Eingang.Ziel.BELEG) ?: return@LaunchedEffect
                 val bmp = withContext(Dispatchers.IO) { BelegeHost.loadBitmap(context, u.uri, true, maxDimension = MAX_PX) }
-                if (bmp == null) message = "Datei konnte nicht gelesen werden." else attach(Belege.Attachment.FileUri(u.uri, "pdf"), bmp)
+                // Values confirmed in the Scanner go straight into the form (nothing is saved); the reading fills the gaps.
+                val confirmed = de.chc.rechnung.belege.ScannedReceipt.take(u.bytes)?.also { c ->
+                    c.supplier?.let { supplier = it }; c.date?.let { date = it }; c.receiptNumber?.let { receiptNumber = it }
+                    c.rate?.let { rate = it }
+                    if (c.perRate.size >= 2 && !kleinunternehmer) {
+                        splitRows = c.perRate.entries.map { (r, v) -> SplitRow("%.2f".format(Locale.GERMANY, v), r, category) }
+                    } else c.gross?.let { amountText = "%.2f".format(Locale.GERMANY, it); splitRows = emptyList() }
+                }
+                if (bmp == null) message = "Datei konnte nicht gelesen werden." else attach(Belege.Attachment.FileUri(u.uri, "pdf"), bmp, confirmed)
             }
             AttachmentCard(
                 "Foto oder PDF des Belegs", preview, message,
-                onAttachment = attach,
+                onAttachment = { a, bmp -> attach(a, bmp, null) },
                 onError = { message = it },
                 onRemove = if (attachment != null) ({ attachment = null; preview = null }) else null,
             )

@@ -86,6 +86,8 @@ the target plan counts as reached and before launch, all rows for all apps.
   scoping, pricing, launch, market, investors, partner talks, meeting notes, roadmap, lists of open business questions. They are stored
   **only** in the storage area (`tools/ablage/ablage-upload.sh "04 Strategie & Planung" <file>`; investors: folder 03). Write them outside
   the checkout. This applies to commit messages and pull requests too. In doubt: storage area, and ask M.
+  **Legal texts stay in the repo (Claas, 23.12.2026):** imprint, privacy, terms, licences and lists of public legal sources
+  are not secret. Our own open questions to a lawyer and assessments of our position go to the storage area (M's addition).
 
 ## 6. Git and collaboration
 - Each session commits only on its own branch; commit messages end with the session's attribution trailer.
