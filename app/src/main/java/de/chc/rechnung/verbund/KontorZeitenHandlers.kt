@@ -24,7 +24,7 @@ object KontorZeitenHandlers {
     private fun money(d: Double) = BigDecimal.valueOf(d).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
     private fun qty(d: Double) = BigDecimal.valueOf(d).stripTrailingZeros().toPlainString()
 
-    fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
+    fun call(app: RechnungApp, method: String, arg: String?, key: String? = null): Bundle? = runBlocking {
         val db = app.database
         when (method) {
             C.CUSTOMERS -> C.bundle(C.customersJson(db.customerDao().getAll().filter { it.contactRole.isCustomer }.map { C.Customer(it.id, it.customerNumber.orEmpty(), it.name, it.city, it.street, it.houseNumber, it.postalCode, it.isDraft) }))
@@ -37,7 +37,7 @@ object KontorZeitenHandlers {
                 db.orderDao().getWithLineItems(id)?.let { w -> C.bundle(C.docJson(orderDoc(w.order, w.lineItems.map(::line))).toString()) }
             } ?: C.bundle(C.docsJson(db.orderDao().observeAll().first().map { orderDoc(it, emptyList()) }))
             C.INVOICES -> C.bundle(C.invoicesJson(db.invoiceDao().getAll().map { C.Invoice(it.id, it.invoiceNumber.orEmpty(), it.status.name, it.invoiceDate.toString(), it.customerId) }))
-            C.DRAFT_FROM_PROJECT -> C.bundle(C.draftResultJson(draft(app, C.draftRequest(arg))))
+            C.DRAFT_FROM_PROJECT -> C.bundle(RequestKeys.once(db, key) { C.draftResultJson(draft(app, C.draftRequest(arg))) })
             // The move (same as the Belege move): what Kontor holds, and the Zeiten app's confirmation after a checked import.
             H.METHOD_INFO -> Bundle().apply {
                 putString(H.KEY_SUMMARY, de.chc.rechnung.zeiten.ZeitenTransfer.summary(db.openHelper.readableDatabase).toJson().toString())
@@ -49,9 +49,11 @@ object KontorZeitenHandlers {
             }
             // M #41: the Zeiten app's DAOs run here, on Kontor's tables; and its hand-back of older own data.
             C.DAO, C.HANDBACK -> try {
-                if (method == C.DAO) C.bundle(db.withTransaction {
-                    de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")) { db.invoiceDao().getById(it)?.status?.name }
-                }.toString())
+                if (method == C.DAO) C.bundle(RequestKeys.once(db, key) {
+                    db.withTransaction {
+                        de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")) { db.invoiceDao().getById(it)?.status?.name }
+                    }.toString()
+                })
                 else C.bundle(org.json.JSONObject().put("ok", handback(app, org.json.JSONObject(arg ?: "{}"))).toString())
             } catch (e: Exception) {
                 val msg = C.calm(e.message?.takeIf { e is IllegalArgumentException }, "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
