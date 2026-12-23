@@ -3327,3 +3327,9 @@ by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test 
   `recordId` is unused). The support copy never contains it. Older apps without a key work as before.
 - Goods received and stock corrections set totals and need no key. A retry with changed content counts as new. Received files are
   told apart by content (M).
+
+### 23.12.2026, 770: long lists between Kontor and the module apps come in pages (C7)
+- `verbund/VerbundPaging`: extras `page.after`/`page.limit`, answer `page.next`; 200 rows, 100 with lines, ordered by row id. No extras = the
+  whole list, so old and new versions work together. A page that fails fails the whole read; a part is never shown as if it were all.
+- New list answers that can grow must be paged. Not yet paged: customers in Termine, articles and stock lists in Einkauf, corrections and
+  statements; the hand-back request itself is still one piece.

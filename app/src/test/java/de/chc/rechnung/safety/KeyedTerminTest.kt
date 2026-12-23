@@ -16,7 +16,7 @@ class KeyedTerminTest {
     @Test fun oneKeyOneAppointment() {
         val app = ApplicationProvider.getApplicationContext<Context>() as RechnungApp
         val termin = C.terminJson(C.Termin(title = "TEST Aufmaß", date = "2026-12-28"))
-        fun save(key: String?) = C.json(KontorTermineHandlers.call(app, C.SAVE, termin, key))
+        fun save(key: String?) = C.json(KontorTermineHandlers.call(app, C.SAVE, termin, key?.let { k -> android.os.Bundle().apply { putString(de.chc.verbund.PendingRequests.EXTRA, k) } }))
         fun count() = kotlinx.coroutines.runBlocking { app.database.query("SELECT COUNT(*) FROM appointments", null).use { it.moveToFirst(); it.getInt(0) } }
         val first = save("TEST-a") // imagine this answer got lost
         assertEquals("same answer", first, save("TEST-a"))

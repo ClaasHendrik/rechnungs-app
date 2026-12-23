@@ -28,7 +28,7 @@ class KeyedZeitenTest {
         val pid = app.database.projectDao().upsert(Project(name = "TEST Baustelle", customerId = cid))
         val entry = ZeitenJson.entry(TimeEntry(projectId = pid, date = LocalDate.of(2026, 12, 2), minutes = 60, hourlyRateNet = 45.0))
         val crew = JSONObject().put("op", C.ENTRIES_UPSERT_ALL).put("rows", JSONArray().put(entry)).toString()
-        fun send(method: String, arg: String, key: String?) = C.json(KontorZeitenHandlers.call(app, method, arg, key))
+        fun send(method: String, arg: String, key: String?) = C.json(KontorZeitenHandlers.call(app, method, arg, key?.let { k -> android.os.Bundle().apply { putString(de.chc.verbund.PendingRequests.EXTRA, k) } }))
         suspend fun hours() = app.database.timeEntryDao().getAll()
 
         val first = send(C.DAO, crew, "TEST-a")

@@ -120,6 +120,7 @@ val e2eClientsDir = layout.buildDirectory.dir("generated/e2eClients")
 val syncE2eClients by tasks.registering(Sync::class) {
     into(e2eClientsDir)
     from(rootProject.file("einkauf/src/main/java")) { include("de/chc/einkauf/EinkaufSource.kt") }
+    from(rootProject.file("termine/src/main/java")) { include("de/chc/termine/TermineSource.kt") }
 }
 android.sourceSets.getByName("test").java.srcDir(e2eClientsDir)
 tasks.matching { it.name.contains("UnitTest") && (it.name.startsWith("compile") || it.name.startsWith("ksp") || it.name.startsWith("kapt")) }
