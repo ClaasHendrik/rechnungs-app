@@ -15,7 +15,12 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import de.chc.einkauf.ui.LineForm
+import de.chc.einkauf.ui.linesToPutBack
+import de.chc.einkauf.ui.putBack
+import de.chc.einkauf.ui.putBackMessage
 import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.verbund.KontorEinkaufContract as C
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -113,18 +118,42 @@ class EinkaufOrdersTest {
         rule.onNodeWithText("Status: teilweise geliefert").assertExists()
     }
 
-    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) fun aLineWithGoodsStaysAndTheReasonIsShown() {
+    /** The user removes the line with goods, adds another one and saves: the line is back, the rest of the input stays. */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) fun aLineWithGoodsComesBackByItself() {
         startOnOrders()
         rule.onNodeWithText("B-2026-001").performClick(); rule.waitForIdle()
         rule.onNodeWithText("Bestellung ändern").performScrollTo().performClick(); rule.waitForIdle()
         rule.onNodeWithContentDescription("Position 1 entfernen").performScrollTo().performClick(); rule.waitForIdle()
         rule.onNodeWithText("Freie Position").performScrollTo().performClick(); rule.waitForIdle()
         field("Bezeichnung").performScrollTo().performTextInput("TEST Fracht")
+        // Meanwhile Kontor knows more than this form: 15 have arrived.
+        fake.orders.replaceAll { if (it.id == 41L) it.copy(lines = it.lines.map { l -> l.copy(receivedQuantity = "15") }) else it }
         rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
-        rule.onNodeWithText("Von „TEST Rundholz Buche“ sind schon 12 Festmeter angekommen. Bitte lassen Sie die Position in der Bestellung. " +
-            "Wenn der Rest nicht mehr kommt, setzen Sie die Menge auf 12.").performScrollTo().assertExists()
-        captureScreenRoboImage("build/protocol-shots/safety/bestellung-position-bleibt.png")
-        assertEquals(listOf("TEST Rundholz Buche"), fake.orders.first { it.id == 41L }.lines.map { it.description })
+        rule.onNodeWithText("Von „TEST Rundholz Buche“ sind schon 15 Festmeter angekommen, deshalb steht die Position wieder in der Bestellung. " +
+            "Wenn der Rest nicht mehr kommt, setzen Sie die Menge auf 15.").performScrollTo().assertExists()
+        rule.onNode(hasSetTextAction() and hasText("TEST Rundholz Buche")).assertExists()
+        rule.onNode(hasSetTextAction() and hasText("62,50")).assertExists()
+        rule.onNode(hasSetTextAction() and hasText("TEST Fracht")).assertExists()
+        captureScreenRoboImage("build/protocol-shots/safety/bestellung-position-kommt-zurueck.png")
+        assertEquals("nothing saved yet", listOf("TEST Rundholz Buche"), fake.orders.first { it.id == 41L }.lines.map { it.description })
+        rule.onNodeWithText("Speichern").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(listOf("TEST Rundholz Buche" to "15", "TEST Fracht" to "0"), fake.orders.first { it.id == 41L }.lines.map { it.description to it.receivedQuantity })
+    }
+
+    @Test fun theMessageFitsWhatArrived() {
+        fun line(id: Long, pos: Int, name: String, want: String, got: String) = C.OrderLine(id, pos, null, name, want, "Stück", "1.00", "STANDARD", got)
+        val a = line(1, 0, "TEST A", "10", "10"); val b = line(2, 1, "TEST B", "5", "2.5"); val c = line(3, 2, "TEST C", "4", "0")
+        val stored = C.Order(9, supplierId = 11, orderDate = "2026-12-10", lines = listOf(a, b, c))
+        assertEquals("a line without goods may go", listOf(a, b), linesToPutBack(stored, stored.copy(lines = emptyList())))
+        assertEquals(emptyList<C.OrderLine>(), linesToPutBack(stored, stored.copy(lines = listOf(a, b))))
+        assertEquals("a cancelled order is refused for another reason", emptyList<C.OrderLine>(), linesToPutBack(stored.copy(status = "STORNIERT"), stored.copy(lines = emptyList())))
+        assertEquals("Von „TEST A“ sind schon 10 Stück angekommen, deshalb steht die Position wieder in der Bestellung.", putBackMessage(listOf(a)))
+        assertEquals("Aus diesen Positionen ist schon Ware angekommen, deshalb stehen sie wieder in der Bestellung: „TEST A“ (10 Stück), „TEST B“ (2,5 Stück). " +
+            "Wenn der Rest nicht mehr kommt, setzen Sie die Menge auf das, was angekommen ist.", putBackMessage(listOf(a, b)))
+        // Emptied instead of removed: replaced by the stored line, in its old place, once.
+        val emptied = LineForm(null, "", "5", "Stück", "1,00", "STANDARD", id = 2)
+        val own = LineForm(null, "TEST neu", "1", "Stück", "", "STANDARD")
+        assertEquals(listOf("TEST A", "TEST B", "TEST neu"), putBack(listOf(emptied, own), listOf(a, b)).map { it.description })
     }
 
     @Test fun cancelKeepsTheNumberAndCanBeReopened() {

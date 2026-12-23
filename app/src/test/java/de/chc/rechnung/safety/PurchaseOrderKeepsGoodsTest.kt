@@ -84,6 +84,10 @@ class PurchaseOrderKeepsGoodsTest {
         assertEquals("nothing of it is saved", "", db.einkaufDao().order(o.id)!!.notes)
         assertEquals(listOf(4.0, 0.0), db.einkaufDao().lines(o.id).map { it.receivedQuantity })
 
+        val all = arrive(order(line(null, "TEST Seil", "3"), line(null, "TEST Filter", "2")), 0 to "3").value!!
+        assertEquals("nothing left to come", "Von „TEST Seil“ sind schon 3 Kanister angekommen. Bitte lassen Sie die Position in der Bestellung.",
+            save(form(all).copy(lines = form(all).lines.drop(1))).error)
+
         // The way out the message names: the order is then complete once the rest has arrived.
         val less = save(form(o).copy(lines = form(o).lines.mapIndexed { i, l -> if (i == 0) l.copy(quantity = "4") else l })).value!!
         assertEquals("TEILWEISE_GELIEFERT", less.status)

@@ -34,7 +34,12 @@ object Amounts {
 
     private val thousandsOnly = Regex("""-?\d{1,3}(\.\d{3})+""")
 
-    fun parse(text: String): Double? {
+    fun parse(text: String): Double? = typed(text)?.takeIf(::isPlausible)
+
+    /** True when the user typed a number, but not [isPlausible]: the field then says [absurdMessage] instead of asking for a number. */
+    fun isAbsurdInput(text: String): Boolean = typed(text)?.let { !isPlausible(it) } == true
+
+    private fun typed(text: String): Double? {
         var t = text.trim().replace("€", "").replace(" ", "").replace(" ", "")
         if (t.isEmpty()) return null
         t = when {
@@ -42,7 +47,7 @@ object Amounts {
             thousandsOnly.matches(t) -> t.replace(".", "")
             else -> t
         }
-        return t.toDoubleOrNull()?.takeIf(::isPlausible)
+        return t.toDoubleOrNull()
     }
 
     fun parseOrZero(text: String): Double = parse(text) ?: 0.0

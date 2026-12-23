@@ -92,8 +92,9 @@ object Einkauf {
             for (gone in before - match.filterNotNull().toSet()) {
                 if (gone.receivedQuantity > EPS) {
                     val came = Amounts.number(gone.receivedQuantity)
-                    throw NotPossible("Von „${gone.description}“ sind schon $came ${gone.unit} angekommen. Bitte lassen Sie die Position in der " +
-                        "Bestellung. Wenn der Rest nicht mehr kommt, setzen Sie die Menge auf $came.")
+                    // The Einkauf app puts the line back and says so in its own words; this text is for its older versions.
+                    throw NotPossible("Von „${gone.description}“ sind schon $came ${gone.unit} angekommen. Bitte lassen Sie die Position in der Bestellung." +
+                        if (gone.receivedQuantity < gone.quantity - EPS) " Wenn der Rest nicht mehr kommt, setzen Sie die Menge auf $came." else "")
                 }
                 dao.deleteLine(gone.id)
             }

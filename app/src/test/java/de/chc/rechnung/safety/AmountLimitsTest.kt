@@ -181,7 +181,7 @@ class PurchaseAmountsTest {
     }
 }
 
-/** „Zahlung erfassen“ asks for another amount instead of offering to save it. Writes `build/guide-shots/safety/`. */
+/** „Zahlung erfassen“ says what is wrong with the amount instead of offering to save it. Writes `build/guide-shots/safety/`. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
@@ -192,11 +192,14 @@ class PaymentDialogAmountTest {
         val saved = mutableListOf<Double>()
         compose.setContent { RechnungTheme { AddPaymentDialog(openAmount = BigDecimal("185.00"), onDismiss = {}, onSave = { a, _, _ -> saved += a }) } }
         val field = compose.onNode(hasSetTextAction() and hasText("Betrag (€)"))
-        for (t in listOf("1e999", "99999999999")) {
-            field.performTextReplacement(t); compose.waitForIdle()
-            compose.onNodeWithText("Bitte einen Betrag eingeben, z. B. 110,00").assertExists()
+        fun hint(typed: String, expected: String) {
+            field.performTextReplacement(typed); compose.waitForIdle()
+            compose.onNodeWithText(expected).assertExists()
             compose.onNodeWithText("Speichern").assertIsNotEnabled()
         }
+        hint("viel", "Bitte einen Betrag eingeben, z. B. 110,00")
+        hint("1e999", AMOUNT)
+        hint("9.999.999.999,00", AMOUNT)
         captureScreenRoboImage("build/guide-shots/safety/zahlung-betrag.png")
         field.performTextReplacement("185,00"); compose.waitForIdle()
         compose.onNodeWithText("Speichern").assertIsEnabled()
