@@ -144,6 +144,9 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     val openRecord = { kind: String, id: Long -> openKontor(context, kind, id) }
     val top = stack.last().split(":")
     val ids = top.drop(1).map { it.toLong() }
+    // Typed input survives rotation and, from disk, the app being ended – the same way as in Kontor.
+    val app = context.applicationContext as de.chc.rechnung.RechnungApp
+    de.chc.rechnung.ui.components.ForgetClosedDrafts(stack.filter { it.startsWith("projectEdit:") || it.startsWith("entry:") })
     de.chc.rechnung.ui.components.WithKontorRetry("Zeiten & Projekte") { when (top[0]) {
         "home" -> Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
@@ -165,17 +168,28 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
             onNewEntry = { push(page("entry", 0, ids[0])) }, onOpenEntry = { push(page("entry", it, ids[0])) },
             onOpenInvoice = { openRecord(C.KIND_INVOICE, it) }, onOpenOffer = { openRecord(C.KIND_OFFER, it) }, onOpenOrder = { openRecord(C.KIND_ORDER, it) },
         )
-        "projectEdit" -> ProjectEditorScreen(
-            id = ids[0],
-            onDone = { saved -> stack = stack.dropLast(1).let { s -> if (ids[0] == 0L && saved != null) s + page("project", saved) else s } },
-            onNewCustomer = openKontor,
-        )
-        "entry" -> TimeEntryEditorScreen(id = ids[0], projectId = ids[1], onDone = pop, onNewProject = { push(page("projectEdit", 0)) })
+        "projectEdit" -> KeptEditor("project", ids[0], stack.last(), pop, { app.database.projectDao().getById(it) != null }) {
+            ProjectEditorScreen(
+                id = ids[0],
+                onDone = { saved -> stack = stack.dropLast(1).let { s -> if (ids[0] == 0L && saved != null) s + page("project", saved) else s } },
+                onNewCustomer = openKontor,
+            )
+        }
+        // A billed time entry is locked, so its unfinished changes are dropped.
+        "entry" -> KeptEditor("timeentry", ids[0], stack.last(), pop, { app.database.timeEntryDao().getById(it)?.isBilled == false }) {
+            TimeEntryEditorScreen(id = ids[0], projectId = ids[1], onDone = pop, onNewProject = { push(page("projectEdit", 0)) })
+        }
         "open" -> OpenHoursScreen(onBack = pop, onOpenProject = { push(page("project", it)) }, onOpenInvoice = { openRecord(C.KIND_INVOICE, it) })
         "licenses" -> LicensesScreen(onBack = pop)
         else -> stack = listOf("home")
     } }
 }
+
+@Composable
+private fun KeptEditor(type: String, id: Long, key: String, onBack: () -> Unit, stillEditable: suspend (Long) -> Boolean, content: @Composable () -> Unit) =
+    androidx.compose.runtime.key(key) {
+        de.chc.rechnung.ui.components.DraftScope(persistAs = type, recordId = id, onBack = onBack, storeKey = key, stillEditable = stillEditable, content = content)
+    }
 
 /**
  * Customers, offers, orders and invoices are Kontor's: open that record in Kontor (signature-protected entry);
