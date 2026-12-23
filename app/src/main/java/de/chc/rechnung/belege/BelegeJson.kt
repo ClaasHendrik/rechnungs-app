@@ -55,13 +55,11 @@ object BelegeJson {
         put("id", b.id); put("bookingDate", b.bookingDate.toString()); put("amount", b.amount); put("counterparty", b.counterparty)
         put("iban", b.iban); put("reference", b.reference); put("dedupeKey", b.dedupeKey); put("source", b.source)
         put("status", b.status); put("invoiceId", b.invoiceId ?: JSONObject.NULL); put("importedAt", b.importedAt)
-        put("expenseId", b.expenseId ?: JSONObject.NULL); put("receivedInvoiceId", b.receivedInvoiceId ?: JSONObject.NULL)
     }
     fun bankLine(o: JSONObject) = BankLine(
         o.optLong("id"), LocalDate.parse(o.getString("bookingDate")), o.getDouble("amount"), o.optString("counterparty"), o.optString("iban"),
         o.optString("reference"), o.getString("dedupeKey"), o.getString("source"), o.optString("status", BankLineStatus.NEW.name),
-        o.optLongOrNull("invoiceId"), o.optLong("importedAt", System.currentTimeMillis()),
-        o.optLongOrNull("expenseId"), o.optLongOrNull("receivedInvoiceId")
+        o.optLongOrNull("invoiceId"), o.optLong("importedAt", System.currentTimeMillis())
     )
 
     fun mapping(m: BankCsvMapping) = JSONObject().apply { put("signature", m.signature); put("mapping", m.mapping); put("savedAt", m.savedAt) }

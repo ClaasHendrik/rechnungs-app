@@ -3566,4 +3566,4 @@ Limits (Claas, 23.12.): usage limits reset and doubled until 2 January 2027; wor
 
 ### Schema 44 (M, 23.12.2026)
 Additive: table `request_keys` (gap 4: a repeated save returns the first record), `offers.orderId` (C2),
-`bank_lines.expenseId` and `receivedInvoiceId` (M2). Links are emptied when the target is deleted. `Migration44Test`.
+table `bank_line_links` (M2's design: one payment can cover several receipts, so no single column). `Migration44Test`.

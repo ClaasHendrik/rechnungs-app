@@ -31,7 +31,7 @@ import androidx.room.TypeConverters
         de.chc.rechnung.termine.AppointmentDone::class,
         CustomerAddress::class,
         CustomerAddressLog::class,
-        RequestKey::class
+        RequestKey::class, BankLineLink::class
     ],
     version = 44,
     exportSchema = true

@@ -21,9 +21,15 @@ class Migration44Test {
                 "VALUES (4, '2026-12-01', -25.5, 'TEST Baumarkt', '', 'TEST', 'k1', 'CSV', 'NEW', 0)")
         }
         helper.runMigrationsAndValidate("m44.db", 44, true, MIGRATION_43_44).use { db ->
-            db.query("SELECT amount, expenseId, receivedInvoiceId FROM bank_lines WHERE id = 4").use { c ->
-                c.moveToFirst(); assertEquals(-25.5, c.getDouble(0), 0.001); assertTrue(c.isNull(1)); assertTrue(c.isNull(2))
-            }
+            db.query("SELECT amount FROM bank_lines WHERE id = 4").use { c -> c.moveToFirst(); assertEquals(-25.5, c.getDouble(0), 0.001) }
+            db.execSQL("PRAGMA foreign_keys = ON")
+            db.execSQL("INSERT INTO received_invoices (id, storedName, originalName, receivedAt, sellerName, number, currency, syntax, sourceKind, isCreditNote, paid) " +
+                "VALUES (3, 'x.xml', 'x.xml', 0, 'TEST Lieferant', '1', 'EUR', 'CII', 'XML', 0, 0)")
+            val link = "INSERT INTO bank_line_links (bankLineId, receivedInvoiceId, amount, createdAt) VALUES (4, 3, 25.5, 0)"
+            db.execSQL(link)
+            assertTrue("same link twice", runCatching { db.execSQL(link) }.isFailure)
+            db.execSQL("DELETE FROM received_invoices WHERE id = 3")
+            db.query("SELECT COUNT(*) FROM bank_line_links").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
             db.query("SELECT COUNT(*) FROM offers WHERE orderId IS NOT NULL").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
             db.execSQL("INSERT INTO request_keys (requestKey, kind, recordId, createdAt) VALUES ('a', 'timeEntry', 1, 0)")
             assertTrue(runCatching { db.execSQL("INSERT INTO request_keys (requestKey, kind, recordId, createdAt) VALUES ('a', 'timeEntry', 2, 0)") }.isFailure)

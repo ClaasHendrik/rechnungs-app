@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 44,
-    "identityHash": "67228c99c5d3382bf1fe7853f1c52f0d",
+    "identityHash": "6cf676c11beb6c4680924d9da155d0ab",
     "entities": [
       {
         "tableName": "customers",
@@ -3226,7 +3226,7 @@
       },
       {
         "tableName": "bank_lines",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bookingDate` INTEGER NOT NULL, `amount` REAL NOT NULL, `counterparty` TEXT NOT NULL, `iban` TEXT NOT NULL, `reference` TEXT NOT NULL, `dedupeKey` TEXT NOT NULL, `source` TEXT NOT NULL, `status` TEXT NOT NULL, `invoiceId` INTEGER, `importedAt` INTEGER NOT NULL, `expenseId` INTEGER DEFAULT NULL, `receivedInvoiceId` INTEGER DEFAULT NULL, FOREIGN KEY(`expenseId`) REFERENCES `expenses`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`receivedInvoiceId`) REFERENCES `received_invoices`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bookingDate` INTEGER NOT NULL, `amount` REAL NOT NULL, `counterparty` TEXT NOT NULL, `iban` TEXT NOT NULL, `reference` TEXT NOT NULL, `dedupeKey` TEXT NOT NULL, `source` TEXT NOT NULL, `status` TEXT NOT NULL, `invoiceId` INTEGER, `importedAt` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -3293,20 +3293,6 @@
             "columnName": "importedAt",
             "affinity": "INTEGER",
             "notNull": true
-          },
-          {
-            "fieldPath": "expenseId",
-            "columnName": "expenseId",
-            "affinity": "INTEGER",
-            "notNull": false,
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "receivedInvoiceId",
-            "columnName": "receivedInvoiceId",
-            "affinity": "INTEGER",
-            "notNull": false,
-            "defaultValue": "NULL"
           }
         ],
         "primaryKey": {
@@ -3333,50 +3319,9 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_bank_lines_bookingDate` ON `${TABLE_NAME}` (`bookingDate`)"
-          },
-          {
-            "name": "index_bank_lines_expenseId",
-            "unique": false,
-            "columnNames": [
-              "expenseId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_bank_lines_expenseId` ON `${TABLE_NAME}` (`expenseId`)"
-          },
-          {
-            "name": "index_bank_lines_receivedInvoiceId",
-            "unique": false,
-            "columnNames": [
-              "receivedInvoiceId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_bank_lines_receivedInvoiceId` ON `${TABLE_NAME}` (`receivedInvoiceId`)"
           }
         ],
-        "foreignKeys": [
-          {
-            "table": "expenses",
-            "onDelete": "SET NULL",
-            "onUpdate": "NO ACTION",
-            "columns": [
-              "expenseId"
-            ],
-            "referencedColumns": [
-              "id"
-            ]
-          },
-          {
-            "table": "received_invoices",
-            "onDelete": "SET NULL",
-            "onUpdate": "NO ACTION",
-            "columns": [
-              "receivedInvoiceId"
-            ],
-            "referencedColumns": [
-              "id"
-            ]
-          }
-        ]
+        "foreignKeys": []
       },
       {
         "tableName": "bank_csv_mappings",
@@ -4747,12 +4692,142 @@
         },
         "indices": [],
         "foreignKeys": []
+      },
+      {
+        "tableName": "bank_line_links",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bankLineId` INTEGER NOT NULL, `expenseId` INTEGER, `receivedInvoiceId` INTEGER, `amount` REAL NOT NULL, `setPaid` INTEGER NOT NULL DEFAULT 0, `createdAt` INTEGER NOT NULL, FOREIGN KEY(`bankLineId`) REFERENCES `bank_lines`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`expenseId`) REFERENCES `expenses`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`receivedInvoiceId`) REFERENCES `received_invoices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bankLineId",
+            "columnName": "bankLineId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expenseId",
+            "columnName": "expenseId",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "receivedInvoiceId",
+            "columnName": "receivedInvoiceId",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "amount",
+            "columnName": "amount",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "setPaid",
+            "columnName": "setPaid",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_bank_line_links_bankLineId_expenseId",
+            "unique": true,
+            "columnNames": [
+              "bankLineId",
+              "expenseId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_bank_line_links_bankLineId_expenseId` ON `${TABLE_NAME}` (`bankLineId`, `expenseId`)"
+          },
+          {
+            "name": "index_bank_line_links_bankLineId_receivedInvoiceId",
+            "unique": true,
+            "columnNames": [
+              "bankLineId",
+              "receivedInvoiceId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_bank_line_links_bankLineId_receivedInvoiceId` ON `${TABLE_NAME}` (`bankLineId`, `receivedInvoiceId`)"
+          },
+          {
+            "name": "index_bank_line_links_expenseId",
+            "unique": false,
+            "columnNames": [
+              "expenseId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_bank_line_links_expenseId` ON `${TABLE_NAME}` (`expenseId`)"
+          },
+          {
+            "name": "index_bank_line_links_receivedInvoiceId",
+            "unique": false,
+            "columnNames": [
+              "receivedInvoiceId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_bank_line_links_receivedInvoiceId` ON `${TABLE_NAME}` (`receivedInvoiceId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "bank_lines",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "bankLineId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "expenses",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "expenseId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "received_invoices",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "receivedInvoiceId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
       }
     ],
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '67228c99c5d3382bf1fe7853f1c52f0d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6cf676c11beb6c4680924d9da155d0ab')"
     ]
   }
 }
