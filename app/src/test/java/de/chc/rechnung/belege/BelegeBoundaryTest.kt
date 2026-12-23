@@ -14,7 +14,9 @@ class BelegeBoundaryTest {
     // Z 18.12.: BelegeTransfer + BelegeHandoverContract = the move to the separate Belege app (Kontor's Verbund provider).
     private val facades = listOf("BelegeEntry", "BelegeExportSource", "BelegeBackupPart", "BelegeTransfer", "BelegeHandoverContract", "KontorBankContract", "KontorLookContract",
         // Z 19.12.: the Belege app on Kontor's DB – Kontor's Verbund endpoint runs the shared DAO calls and row format.
-        "BelegeDaoCalls", "BelegeJson")
+        "BelegeDaoCalls", "BelegeJson",
+        // M2 23.12.: outgoing payments and receipts for matching (package ausgang).
+        "BelegePaymentSource")
 
     private val databaseFiles = listOf("AppDatabase.kt", "Schema44.kt")
 

@@ -23,6 +23,18 @@ internal object BelegeHost {
     /** German amount input ("12,50", "1.234,5") → number, null if not a number. */
     fun parseAmount(text: String): Double? = de.chc.rechnung.domain.Amounts.parse(text)
 
+    /** An amount from a bank file; the app-wide limit applies ([de.chc.rechnung.domain.Amounts.LIMIT]). */
+    fun fileAmount(text: String?): Double? = de.chc.rechnung.domain.Amounts.fromWire(text)
+    fun isPlausibleAmount(value: Double): Boolean = de.chc.rechnung.domain.Amounts.isPlausible(value)
+
+    /** The Belege app: Kontor's own words when it refused or did not answer. Kontor itself has nobody to ask. */
+    @Suppress("UNUSED_PARAMETER") fun refusal(e: Throwable?): String? = null
+
     /** This device's id for level-B correction records. */
     fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
+
+    /** Outgoing bank payments (Kontor only for now, the Belege app shows nothing): „Kontoauszüge“ tab and receipt. */
+    @androidx.compose.runtime.Composable fun OutgoingCard() = de.chc.rechnung.ausgang.OutgoingCard()
+    @androidx.compose.runtime.Composable fun ReceiptPayments(expenseId: Long) =
+        de.chc.rechnung.ausgang.LinkedPaymentsCard(de.chc.rechnung.ausgang.OutgoingMatch.Kind.EXPENSE, expenseId)
 }

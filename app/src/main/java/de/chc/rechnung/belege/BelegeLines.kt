@@ -105,7 +105,11 @@ interface BankLineDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(line: BankLine): Long
 
-    @Query("UPDATE bank_lines SET status = :status, invoiceId = :invoiceId WHERE id = :id")
+    /**
+     * Never touches a BOOKED line: its payment exists on the invoice, so opening it again would let it be booked twice.
+     * Taking a booking back needs its own step that also removes the payment.
+     */
+    @Query("UPDATE bank_lines SET status = :status, invoiceId = :invoiceId WHERE id = :id AND status != 'BOOKED'")
     suspend fun setStatus(id: Long, status: String, invoiceId: Long?)
 }
 

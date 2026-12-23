@@ -206,12 +206,13 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
                             city = inv.seller.city, email = inv.seller.email, vatId = inv.seller.vatId.ifBlank { inv.seller.taxNumber }, iban = inv.iban, role = "SUPPLIER")
                     }
                     ContactMatchCard(app, q, title = "Lieferant in Kontor", confirmedId = r.supplierId,
-                        onConfirm = { id -> scope.launch { app.database.receivedInvoiceDao().getById(r.id)?.let { app.database.receivedInvoiceDao().upsert(it.copy(supplierId = id)) } } })
+                        onConfirm = { id -> scope.launch { app.database.receivedInvoiceDao().setSupplier(r.id, id) } })
                     ReceivedInvoiceBody(inv)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = r.paid, onCheckedChange = { v -> scope.launch { ReceivedInvoices.setPaid(app, r, v) } })
+                        Checkbox(checked = r.paid, onCheckedChange = { v -> scope.launch { de.chc.rechnung.ausgang.OutgoingPayments.setPaidByHand(app, r, v) } })
                         Text("Habe ich bezahlt (nur als Merkhilfe für Sie)")
                     }
+                    de.chc.rechnung.ausgang.LinkedPaymentsCard(de.chc.rechnung.ausgang.OutgoingMatch.Kind.RECEIVED_INVOICE, r.id)
                     Text(
                         "Original: ${r.originalName} · empfangen am " +
                             java.time.Instant.ofEpochMilli(r.receivedAt).atZone(java.time.ZoneId.systemDefault()).format(rDate) +
