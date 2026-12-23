@@ -24,7 +24,7 @@ object KontorZeitenHandlers {
     private fun money(d: Double) = BigDecimal.valueOf(d).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
     private fun qty(d: Double) = BigDecimal.valueOf(d).stripTrailingZeros().toPlainString()
 
-    fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
+    fun call(app: RechnungApp, method: String, arg: String?, extras: Bundle? = null): Bundle? = runBlocking {
         val db = app.database
         when (method) {
             C.CUSTOMERS -> C.bundle(C.customersJson(db.customerDao().getAll().filter { it.contactRole.isCustomer }.map { C.Customer(it.id, it.customerNumber.orEmpty(), it.name, it.city, it.street, it.houseNumber, it.postalCode, it.isDraft) }))
@@ -49,7 +49,7 @@ object KontorZeitenHandlers {
             }
             // M #41: the Zeiten app's DAOs run here, on Kontor's tables; and its hand-back of older own data.
             C.DAO, C.HANDBACK -> try {
-                if (method == C.DAO) C.bundle(de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")).toString())
+                if (method == C.DAO) dao(db, org.json.JSONObject(arg ?: "{}"), extras)
                 else C.bundle(org.json.JSONObject().put("ok", handback(app, org.json.JSONObject(arg ?: "{}"))).toString())
             } catch (e: Exception) {
                 val msg = C.calm(e.message?.takeIf { e is IllegalArgumentException }, "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
@@ -57,6 +57,12 @@ object KontorZeitenHandlers {
             }
             else -> null
         }
+    }
+
+    private suspend fun dao(db: de.chc.rechnung.data.AppDatabase, r: org.json.JSONObject, extras: Bundle?): Bundle {
+        val page = de.chc.verbund.VerbundPaging.request(extras)
+        return page?.let { de.chc.rechnung.zeiten.ZeitenDaoCalls.page(db.zeitenPageDao(), r, it) }
+            ?: C.bundle(de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), r).toString())
     }
 
     /**

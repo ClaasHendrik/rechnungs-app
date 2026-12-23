@@ -61,6 +61,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun recurringInvoiceDao(): RecurringInvoiceDao
     abstract fun projectDao(): de.chc.rechnung.zeiten.ProjectDao
     abstract fun timeEntryDao(): de.chc.rechnung.zeiten.TimeEntryDao
+    abstract fun zeitenPageDao(): de.chc.rechnung.zeiten.ZeitenPageDao
     abstract fun paketInstallationDao(): de.chc.rechnung.pakete.PaketInstallationDao
     // --- S (Belege & Ausgaben), schema 37 ---
     abstract fun expenseLineDao(): de.chc.rechnung.belege.ExpenseLineDao
