@@ -112,9 +112,10 @@ class BackupVerifyTest {
         GuideSeed.base(app)
         val svc = de.chc.rechnung.domain.backup.BackupService
         val contents = svc.collect(app)
-        val bytes = svc.encode(contents, "geheimes-passwort")
-        assertNull(svc.verify(contents, bytes, "geheimes-passwort"))
+        val f = java.io.File(app.cacheDir, "verify.rabk")
+        val written = de.chc.rechnung.domain.backup.BackupArchive.writeFile(contents, f, "geheimes-passwort")
+        assertNull(svc.verify(contents, f, "geheimes-passwort", written))
         val empty = de.chc.rechnung.domain.backup.BackupContents(contents.manifest, ByteArray(0), contents.settingsJson, contents.files, contents.readableJson)
-        assertTrue(svc.verify(empty, svc.encode(empty, null), null) != null)
+        assertTrue(svc.verify(empty, f, null, de.chc.rechnung.domain.backup.BackupArchive.writeFile(empty, f, null)) != null)
     }
 }

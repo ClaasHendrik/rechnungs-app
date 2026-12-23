@@ -7,7 +7,7 @@ import java.io.File
 /**
  * Separate-app preparation (M #11.2, 18.12.2026): code outside `belege/` may use Belege only through
  * [BelegeEntry], [BelegeExportSource] and [BelegeBackupPart] – plus the shared database registration in
- * data/AppDatabase.kt (one AppDatabase for every module, by decision). Fails with the offending lines otherwise.
+ * data/AppDatabase.kt and data/Schema44.kt (one AppDatabase for every module, by decision; links need foreign keys). Fails with the offending lines otherwise.
  */
 class BelegeBoundaryTest {
     private val root = File("src/main/java/de/chc/rechnung")
@@ -16,12 +16,14 @@ class BelegeBoundaryTest {
         // Z 19.12.: the Belege app on Kontor's DB – Kontor's Verbund endpoint runs the shared DAO calls and row format.
         "BelegeDaoCalls", "BelegeJson")
 
+    private val databaseFiles = listOf("AppDatabase.kt", "Schema44.kt")
+
     private fun refs(line: String, prefix: String) =
         Regex(Regex.escape(prefix) + """([A-Za-z.]+)""").findAll(line).map { it.groupValues[1] }.toList()
 
     @Test fun restOfAppUsesOnlyTheFacades() {
         val offenders = root.walkTopDown()
-            .filter { it.isFile && it.extension == "kt" && !it.path.contains("/belege/") && it.name != "AppDatabase.kt" }
+            .filter { it.isFile && it.extension == "kt" && !it.path.contains("/belege/") && it.name !in databaseFiles }
             .flatMap { f ->
                 f.readLines().mapIndexedNotNull { i, line ->
                     refs(line, "de.chc.rechnung.belege.")
