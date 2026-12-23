@@ -59,7 +59,8 @@ Update the same day: **findings 1–3 are fixed** (commit a036772, Claas's go); 
 - **Checked:** `LargeTextButtonsTest` (2×, 360 dp; all three cases failed before and pass now). In the walk, no
   "cut" or "broken word" finding is left on "Abbrechen", "Frei", "Merkmale" or the red button. At normal text size
   only the two red buttons differ from before, by one pixel. All modules' unit tests compile.
-- **Related screen tests:** 98 run, 96 passed; 2 failed in the big run and passed when run alone
+- **Related screen tests:** 98, of which 92 passed, 4 are switched off in the code, and 2 failed in the big run but
+  passed when run alone
   (`Guide744TabletTest.customerIncompleteAndLoudDelete`, `CustomerPageDarkTest.historyInvoicePaymentBack`).
 - **One hang, not explained:** in one parallel walk the invoice draft on the tablet at 2× never got idle
   ("Compose did not get idle"). It did not happen again in three further walks and 210 openings of that screen.
