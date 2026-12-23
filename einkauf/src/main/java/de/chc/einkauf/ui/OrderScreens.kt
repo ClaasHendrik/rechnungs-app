@@ -233,10 +233,10 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
             Text("Mindestbestellwert ${Money.euro(min)} · bisher ${Money.euro(Money.wire(net))}" + if (below && lines.isNotEmpty()) " – noch etwas darunter" else "",
                 style = MaterialTheme.typography.bodySmall)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DatePickerField("Bestelldatum", orderDate, true, Modifier.weight(1f)) { orderDate = it }
-            if (expected != null) DatePickerField("Gewünscht bis", expected!!, true, Modifier.weight(1f)) { expected = it }
-            else TextButton(onClick = { expected = orderDate.plusDays(7) }, modifier = Modifier.weight(1f).padding(top = 8.dp)) { Text("Liefertermin angeben") }
+        de.chc.rechnung.ui.components.FieldPair {
+            DatePickerField("Bestelldatum", orderDate, true, Modifier.fillMaxWidth()) { orderDate = it }
+            if (expected != null) DatePickerField("Gewünscht bis", expected!!, true, Modifier.fillMaxWidth()) { expected = it }
+            else TextButton(onClick = { expected = orderDate.plusDays(7) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Liefertermin angeben") }
         }
         Section("Positionen")
         lines.forEachIndexed { i, l ->

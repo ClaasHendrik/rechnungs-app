@@ -208,7 +208,7 @@ private fun QuickAction(label: String, icon: ImageVector, primary: Boolean = fal
     val pad = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
     val content: @Composable RowScope.() -> Unit = {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-        de.chc.rechnung.ui.components.FitText(label, style = MaterialTheme.typography.labelLarge)
+        de.chc.rechnung.ui.components.FitText(label, style = MaterialTheme.typography.labelLarge, wrap = false)
     }
     val m = modifier.height(48.dp)
     if (primary) Button(onClick = onClick, modifier = m, contentPadding = pad, materialDefaults = true, content = content)
