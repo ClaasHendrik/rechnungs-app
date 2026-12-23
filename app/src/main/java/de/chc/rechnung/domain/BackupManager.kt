@@ -188,7 +188,7 @@ object BackupManager {
                 put("deliveryPostalCode", offer.deliveryPostalCode); put("deliveryCity", offer.deliveryCity)
                 put("numberSeries", offer.numberSeries)
                 put("acceptedAt", offer.acceptedAt?.toString()); put("rejectedAt", offer.rejectedAt?.toString())
-                put("invoiceId", offer.invoiceId)
+                put("invoiceId", offer.invoiceId); put("orderId", offer.orderId)
                 put("lineItems", JSONArray().apply {
                     db.offerLineItemDao().getForOffer(offer.id).forEach { li ->
                         put(JSONObject().apply {
