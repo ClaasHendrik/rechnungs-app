@@ -225,9 +225,10 @@ object BackupArchive {
             }
         }
         fun text(zip: ZipInputStream): String = String(ByteArrayOutputStream().also { copy(zip, it, MAX_TEXT) }.toByteArray())
+        var laidOut = 0 // own counter: the same entry name twice must not reuse a file
         fun blob(zip: ZipInputStream): BackupBlob =
             if (staging == null) MemoryBlob(ByteArrayOutputStream().also { copy(zip, it) }.toByteArray())
-            else FileBlob(File(staging, "${files.size}-${if (database == null) "a" else "b"}.part").also { f -> f.outputStream().buffered().use { copy(zip, it) } })
+            else FileBlob(File(staging, "${laidOut++}.part").also { f -> f.outputStream().buffered().use { copy(zip, it) } })
         try {
             staging?.mkdirs()
             val tail = TailInputStream(source)
