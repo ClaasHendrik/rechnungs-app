@@ -118,11 +118,16 @@ class OutgoingPaidMarkTest : OutgoingDbTest() {
 
         // Skonto: less paid, the user says it is settled; not suggested any more.
         val skonto = invoice(100.0, "2026-0002"); val d = line(-97.0)
-        val s = OutgoingPayments.link(app, d, listOf(inv(skonto, 9700)), settled = true)
+        val s = OutgoingPayments.link(app, d, listOf(inv(skonto, 9700).copy(settled = true)))
         assertTrue(paid(skonto))
         assertFalse(OutgoingPayments.docs(app).single { it.kind == Kind.RECEIVED_INVOICE && it.id == skonto }.suggestable)
-        OutgoingPayments.unlink(app, s)
+        // „Zuordnung lösen“ and back again: the links and the mark return, although less was paid.
+        val undo = OutgoingPayments.unlinkWithUndo(app, dao.linksOfInvoice(skonto))
         assertFalse(paid(skonto))
+        undo()
+        assertTrue(paid(skonto)); assertFalse(entry(d).isOpen)
+        OutgoingPayments.unlink(app, s) // ids of a link long gone: harmless
+        assertTrue(paid(skonto))
     }
 }
 

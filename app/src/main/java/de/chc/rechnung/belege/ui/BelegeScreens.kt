@@ -134,6 +134,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
                     }
                     // Item 4: payments from the bank's CAMT/CSV file, matched to open invoices.
                     if (readOnlyNotice == null) item { de.chc.rechnung.belege.bank.BankImportCard() }
+                    if (readOnlyNotice == null) item { BelegeHost.OutgoingCard() }
                     items(statements, key = { it.id }) { s ->
                         Card(Modifier.fillMaxWidth().clickable { onOpenStatement(s.id) }) {
                             Column(Modifier.padding(12.dp)) {
@@ -406,6 +407,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             }
             SelectField(label = "Bezahlt mit", options = PaidWith.entries.toList(), selected = paidWith, optionLabel = { it.label },
                 onSelect = { paidWith = it }, modifier = Modifier.fillMaxWidth())
+            BelegeHost.ReceiptPayments(id)
             OutlinedTextField(value = receiptNumber, onValueChange = { receiptNumber = it }, label = { Text("Belegnummer (optional)") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Notiz (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen – hier lässt sich nichts ändern (siehe Hinweis auf der Übersicht).")

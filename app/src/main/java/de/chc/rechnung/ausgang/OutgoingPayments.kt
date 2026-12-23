@@ -22,8 +22,11 @@ import de.chc.rechnung.verbund.BelegeMoved
  */
 object OutgoingPayments {
 
-    /** The part of a payment that belongs to one document. */
-    data class Share(val kind: Kind, val docId: Long, val cents: Long)
+    /**
+     * The part of a payment that belongs to one document. [settled]: the user says the supplier invoice is paid although
+     * less was paid (Skonto).
+     */
+    data class Share(val kind: Kind, val docId: Long, val cents: Long, val settled: Boolean = false)
 
     /** A message the screen shows as it is. */
     class Refused(message: String) : Exception(message)
@@ -32,10 +35,10 @@ object OutgoingPayments {
     fun available(app: RechnungApp): Boolean = BelegeMoved.movedAt(app) == 0L
 
     /**
-     * Links the payment to the documents of [shares]. [settled]: the user says a supplier invoice is paid although less
-     * was paid (Skonto). Asking again for the same shares changes nothing. Returns the ids of the new links.
+     * Links the payment to the documents of [shares]. Asking again for the same shares changes nothing. Returns the
+     * ids of the new links.
      */
-    suspend fun link(app: RechnungApp, lineId: Long, shares: List<Share>, settled: Boolean = false): List<Long> {
+    suspend fun link(app: RechnungApp, lineId: Long, shares: List<Share>): List<Long> {
         requireAvailable(app)
         require(shares.isNotEmpty() && shares.distinctBy { it.kind to it.docId }.size == shares.size) { "Bitte wählen Sie mindestens einen Beleg." }
         val db = app.database
@@ -60,7 +63,7 @@ object OutgoingPayments {
                         val r = db.receivedInvoiceDao().getById(s.docId) ?: throw Refused("Diese Rechnung gibt es nicht mehr.")
                         if (!payable(r)) throw Refused("Dieser Rechnung kann keine Zahlung zugeordnet werden.")
                         val open = requireOpen(cents(r.grandTotal!!), dao.linksOfInvoice(r.id), s)
-                        val marks = !r.paid && (settled || s.cents == open)
+                        val marks = !r.paid && (s.settled || s.cents == open)
                         if (marks) ReceivedInvoices.setPaid(app, r, true)
                         dao.insert(BankLineLink(bankLineId = lineId, receivedInvoiceId = r.id, amount = s.cents / 100.0, setPaid = marks))
                     }
@@ -96,6 +99,18 @@ object OutgoingPayments {
                 }
             }
         }
+    }
+
+    /** [unlink] that can be taken back: returns the step that restores the links and the „Bezahlt“ marks. */
+    suspend fun unlinkWithUndo(app: RechnungApp, links: List<BankLineLink>): suspend () -> Unit {
+        val dao = app.database.outgoingDao()
+        val shares = links.map { l ->
+            val invoiceId = l.receivedInvoiceId
+            l.bankLineId to if (invoiceId == null) Share(Kind.EXPENSE, l.expenseId!!, cents(l.amount))
+                else Share(Kind.RECEIVED_INVOICE, invoiceId, cents(l.amount), settled = dao.linksOfInvoice(invoiceId).any { it.setPaid })
+        }.groupBy({ it.first }, { it.second })
+        unlink(app, links.map { it.id })
+        return { shares.forEach { (lineId, list) -> link(app, lineId, list) } }
     }
 
     /** „Ohne Beleg erledigt“ (bank fee, private withdrawal, wages …). Links already made stay. */

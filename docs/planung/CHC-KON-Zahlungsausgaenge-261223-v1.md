@@ -60,6 +60,22 @@ in `ExpenseEditorScreen` and `ReceivedInvoiceScreen` for the card „Bezahlt lau
 ## Decisions (M, 23.12.2026)
 1. Schema 44 gets the table `bank_line_links` (id, bankLineId, expenseId?, receivedInvoiceId?, amount, createdAt; unique per
    line and document; cascade on delete) instead of two columns. Exactly one document per link, and links not above the
-   payment, are checked in the transaction. Requested by M2, not yet confirmed: column `setPaid`.
+   payment, are checked in the transaction. Column `setPaid` added at M2's request.
 2. A confirmed match sets `ReceivedInvoice.paid`; undoing takes it back only if the match had set it.
 3. Skonto: a hint only, no calculation. On M's list for the tax advisor.
+
+## Built (M2, 23.12.2026) – situations it touches (`docs/testing/situations-checklist.md`)
+| # | Answer |
+|---|---|
+| A2 update | Handled: schema 44 only adds tables (`Migration44Test`); old outgoing lines are not presented as open tasks |
+| B1, B3 other apps missing or silent | Does not apply: Kontor only |
+| B4, D1 sent twice, double tap, change of mind | Handled: `OutgoingLinkOnceTest`, `OutgoingPaidMarkTest`, `OutgoingUi*Test` |
+| B7 Belege moved, mirror rewrites the tables | Handled by offering no matching: `OutgoingMovedBelegeTest` (shows that links would be lost). `movedBack` itself runs through its two steps, refresh and reset, not through the provider call |
+| C1 rotation | The chosen receipts survive; the question about a rest closes and has to be opened again (not tested) |
+| C2 stopped in between | Handled: one transaction |
+| C7 large font, tablet | Handled: `OutgoingUiLargeFontTest`, `OutgoingUiTabletTest`. Dark mode and screen reader: not checked |
+| D4 ten years | 5,000 payments × 5,000 receipts: 1.4 s for the rules on the build machine; not measured on a phone |
+
+**Known limits:** money back from suppliers, credit notes and other currencies are not matched. A collective line in a CAMT
+file shows only its first payee. The card on the supplier invoice is the same component as on the receipt, but was not
+walked through on that screen.

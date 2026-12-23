@@ -37,4 +37,9 @@ internal object BelegeHost {
 
     /** This installation's id for level-B correction records – the same id the change-stamp triggers write. */
     fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
+
+    /** Matching outgoing payments is Kontor only for now (M2, 23.12.2026). */
+    @androidx.compose.runtime.Composable fun OutgoingCard() {}
+    @Suppress("UNUSED_PARAMETER")
+    @androidx.compose.runtime.Composable fun ReceiptPayments(expenseId: Long) {}
 }

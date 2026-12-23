@@ -25,4 +25,9 @@ internal object BelegeHost {
 
     /** This device's id for level-B correction records. */
     fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
+
+    /** Outgoing bank payments (Kontor only for now, the Belege app shows nothing): „Kontoauszüge“ tab and receipt. */
+    @androidx.compose.runtime.Composable fun OutgoingCard() = de.chc.rechnung.ausgang.OutgoingCard()
+    @androidx.compose.runtime.Composable fun ReceiptPayments(expenseId: Long) =
+        de.chc.rechnung.ausgang.LinkedPaymentsCard(de.chc.rechnung.ausgang.OutgoingMatch.Kind.EXPENSE, expenseId)
 }

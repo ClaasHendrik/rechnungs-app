@@ -212,6 +212,7 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
                         Checkbox(checked = r.paid, onCheckedChange = { v -> scope.launch { ReceivedInvoices.setPaid(app, r, v) } })
                         Text("Habe ich bezahlt (nur als Merkhilfe für Sie)")
                     }
+                    de.chc.rechnung.ausgang.LinkedPaymentsCard(de.chc.rechnung.ausgang.OutgoingMatch.Kind.RECEIVED_INVOICE, r.id)
                     Text(
                         "Original: ${r.originalName} · empfangen am " +
                             java.time.Instant.ofEpochMilli(r.receivedAt).atZone(java.time.ZoneId.systemDefault()).format(rDate) +
