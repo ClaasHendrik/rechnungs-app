@@ -26,7 +26,7 @@ object KontorTermineHandlers {
     private val DE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
     private const val SAVE_FAILED = "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal."
 
-    fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
+    fun call(app: RechnungApp, method: String, arg: String?, key: String? = null): Bundle? = runBlocking {
         val json: String? = try {
             when (method) {
                 C.LIST -> C.range(arg)?.let { r -> list(app, LocalDate.parse(r.from), LocalDate.parse(r.to)) }
@@ -39,7 +39,8 @@ object KontorTermineHandlers {
                 }
                 C.LINKS -> arg?.toLongOrNull()?.let { C.linksJson(links(app, it)) }
                 C.WORKERS -> C.workersJson(app.database.appointmentDao().knownWorkers())
-                C.SAVE -> save(app, C.termin(arg) ?: return@runBlocking C.bundle(C.errorJson(C.UNCLEAR)))
+                C.SAVE -> C.termin(arg)?.let { t -> RequestKeys.once(app.database, key) { save(app, t) } }
+                    ?: return@runBlocking C.bundle(C.errorJson(C.UNCLEAR))
                 C.DELETE -> arg?.toLongOrNull()?.let { id ->
                     app.database.appointmentDao().delete(id); C.okJson(C.deletedJson(id))
                 }

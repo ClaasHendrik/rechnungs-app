@@ -50,10 +50,13 @@ object KontorEinkaufHandlers {
     private fun tax(s: String) = TaxRateType.entries.firstOrNull { it.name == s } ?: throw Refused("Unbekannter Steuersatz.")
     private fun bundle(json: String) = C.bundle(json)
 
+    /** 770: these make something new; repeated with the same key they make nothing ([RequestKeys]). */
+    private val CREATING = setOf(C.SAVE_SUPPLIER, C.SAVE_ARTICLE, C.SAVE_SOURCE, C.SAVE_ORDER, C.ADD_RECEIVED_FILE)
+
     fun call(app: RechnungApp, method: String, arg: String?, extras: Bundle?): Bundle? = runBlocking {
         val db = app.database
         if (method !in METHODS) return@runBlocking null
-        try {
+        suspend fun answer(): Bundle? =
             when (method) {
                 // ---- reads ----
                 C.SUPPLIERS -> {
@@ -104,6 +107,10 @@ object KontorEinkaufHandlers {
                 C.ORDER_PDF -> orderPdf(app, arg?.toLongOrNull() ?: throw Refused(INCOMPLETE))
                 else -> null
             }
+        try {
+            val key = extras?.getString(de.chc.verbund.PendingRequests.EXTRA)
+            if (key == null || method !in CREATING) answer()
+            else bundle(RequestKeys.once(db, key) { answer()!!.getString(C.KEY_JSON)!! })
         } catch (e: Refused) {
             bundle(C.errorJson(e.message.orEmpty()))
         } catch (e: Einkauf.NotPossible) {

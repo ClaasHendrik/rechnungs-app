@@ -22,13 +22,13 @@ import de.chc.verbund.KontorZeitenContract as C
 class KontorData(private val context: Context) {
     companion object {
         /** Test hook (Robolectric has no second app): one call into Kontor, null if Kontor is missing or refuses. */
-        @Volatile var call: (Context, String, String?) -> Bundle? = { ctx, method, arg ->
-            KontorClient.kontorPackage(ctx)?.let { Verbund.call(ctx, it, method, arg) }
+        @Volatile var call: (Context, String, String?, Bundle?) -> Bundle? = { ctx, method, arg, extras ->
+            KontorClient.kontorPackage(ctx)?.let { Verbund.call(ctx, it, method, arg, extras) }
         }
     }
 
     private suspend fun json(method: String, arg: String? = null): String? = withContext(Dispatchers.IO) {
-        val answer = runCatching { C.json(call(context, method, arg)) }.getOrNull()
+        val answer = runCatching { C.json(call(context, method, arg, null)) }.getOrNull()
         // 770: no answer is not „nothing there“: said on screen, and a save or delete stops.
         if (answer == null) {
             if (kotlin.coroutines.coroutineContext[StrictReadsKey] != null) throw de.chc.rechnung.zeiten.Zeiten.Locked(C.NO_KONTOR)

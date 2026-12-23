@@ -19,6 +19,7 @@ import de.chc.rechnung.belege.ExpenseLineDao
 import de.chc.verbund.KontorBelegeContract as C
 import de.chc.verbund.KontorConnection
 import de.chc.verbund.StrictReadsKey
+import de.chc.verbund.PendingRequests
 import de.chc.verbund.Verbund
 import de.chc.verbund.VerbundChanges
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +63,11 @@ class RemoteBelegeData(private val context: Context) {
 
     private suspend fun dao(op: String, build: JSONObject.() -> Unit = {}): Any? = withContext(Dispatchers.IO) {
         answer(call(C.DAO, JSONObject().put("op", op).apply(build).toString(), null))
+    }
+    /** A call that creates a record: the same save after a lost answer does not make a second one ([PendingRequests]). */
+    private suspend fun create(op: String, build: JSONObject.() -> Unit): Any? = withContext(Dispatchers.IO) {
+        val arg = JSONObject().put("op", op).apply(build).toString()
+        answer(PendingRequests.send(context, C.DAO + arg) { call(C.DAO, arg, it) })
     }
     // Reads never crash a screen: without Kontor (or on a refused read) they show nothing; the screen already says
     // „Kontor installieren“ then. Writes throw [KontorRefused] with the German text, the editors show it.
@@ -112,7 +118,7 @@ class RemoteBelegeData(private val context: Context) {
         override suspend fun getById(id: Long): Expense? = one(C.EXPENSE_BY_ID, J::expense) { put("id", id) }?.also { withContext(Dispatchers.IO) { fetchFile(it.fileName) } }
         override suspend fun upsert(e: Expense): Long {
             val row = e.copy(fileName = pushFile(e.fileName))
-            return long(dao(C.EXPENSE_UPSERT) { put("row", J.expense(row)) })
+            return long(if (e.id == 0L) create(C.EXPENSE_UPSERT) { put("row", J.expense(row)) } else dao(C.EXPENSE_UPSERT) { put("row", J.expense(row)) })
         }
         override suspend fun delete(id: Long) { dao(C.EXPENSE_DELETE) { put("id", id) } }
         override suspend fun markExported(ids: List<Long>, at: Long) { dao(C.EXPENSE_MARK_EXPORTED) { put("ids", JSONArray(ids)); put("at", at) } }
@@ -128,7 +134,7 @@ class RemoteBelegeData(private val context: Context) {
         override suspend fun getById(id: Long): BankStatement? = one(C.STATEMENT_BY_ID, J::statement) { put("id", id) }?.also { withContext(Dispatchers.IO) { fetchFile(it.fileName) } }
         override suspend fun upsert(s: BankStatement): Long {
             val row = s.copy(fileName = pushFile(s.fileName) ?: s.fileName)
-            return long(dao(C.STATEMENT_UPSERT) { put("row", J.statement(row)) })
+            return long(if (s.id == 0L) create(C.STATEMENT_UPSERT) { put("row", J.statement(row)) } else dao(C.STATEMENT_UPSERT) { put("row", J.statement(row)) })
         }
         override suspend fun delete(id: Long) { dao(C.STATEMENT_DELETE) { put("id", id) } }
     }

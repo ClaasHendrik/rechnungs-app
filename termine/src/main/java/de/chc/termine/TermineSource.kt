@@ -2,6 +2,7 @@ package de.chc.termine
 
 import android.content.Context
 import de.chc.verbund.KontorClient
+import de.chc.verbund.PendingRequests
 import de.chc.verbund.Verbund
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,12 +32,18 @@ class KontorTermineSource(private val context: Context) : TermineSource {
         runCatching { C.json(Verbund.call(context, pkg, method, arg)) }.getOrNull()
     }
 
+    /** A new record: the same save after a lost answer does not make a second one ([PendingRequests]). */
+    private suspend fun create(method: String, arg: String): String? = withContext(Dispatchers.IO) {
+        val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
+        runCatching { C.json(PendingRequests.send(context, method + arg) { Verbund.call(context, pkg, method, arg, it) }) }.getOrNull()
+    }
+
     override suspend fun week(from: LocalDate, to: LocalDate) = call(C.LIST, C.rangeJson(C.Range(from.toString(), to.toString())))?.let(C::week)
     override suspend fun get(id: Long) = call(C.GET, id.toString())?.let(C::termin)
     override suspend fun customers() = call(C.CUSTOMERS)?.let(C::kunden)
     override suspend fun links(customerId: Long) = call(C.LINKS, customerId.toString())?.let(C::links)
     override suspend fun workers() = call(C.WORKERS)?.let(C::workers)
-    override suspend fun save(t: C.Termin) = C.answer(call(C.SAVE, C.terminJson(t)), C::termin)
+    override suspend fun save(t: C.Termin) = C.answer(if (t.id == 0L) create(C.SAVE, C.terminJson(t)) else call(C.SAVE, C.terminJson(t)), C::termin)
     override suspend fun delete(id: Long) = C.answer(call(C.DELETE, id.toString()), C::deleted)
     override suspend fun skip(s: C.Skip) = C.answer(call(C.SKIP, C.skipJson(s)), C::termin)
     override suspend fun done(d: C.Done) = C.answer(call(C.DONE, C.doneJson(d)), C::termin)

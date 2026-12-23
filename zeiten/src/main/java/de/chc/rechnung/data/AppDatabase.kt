@@ -11,6 +11,7 @@ import de.chc.rechnung.zeiten.ZeitenJson as J
 import de.chc.verbund.KontorConnection
 import de.chc.verbund.StrictReads
 import de.chc.verbund.StrictReadsKey
+import de.chc.verbund.PendingRequests
 import de.chc.verbund.Verbund
 import de.chc.verbund.VerbundChanges
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +77,14 @@ class AppDatabase(private val context: Context) {
         catch (e: KontorRefused) { throw e }
         catch (e: Exception) { throw KontorRefused(C.NOT_SAVED) }
     }
+    /** A call that creates rows: the same save after a lost answer does not make them twice ([PendingRequests]). */
+    private suspend fun create(op: String, build: JSONObject.() -> Unit): Any? = withContext(Dispatchers.IO) {
+        try {
+            val arg = JSONObject().put("op", op).apply(build).toString()
+            answer(PendingRequests.send(context, C.DAO + arg) { call(C.DAO, arg, it) })
+        } catch (e: KontorRefused) { throw e }
+        catch (e: Exception) { throw KontorRefused(C.NOT_SAVED) }
+    }
     private suspend fun write(op: String, build: JSONObject.() -> Unit = {}): Any? =
         try { dao(op, build) } catch (e: KontorRefused) { throw Zeiten.Locked(e.message ?: C.NO_KONTOR) }
     private suspend fun <T> list(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): List<T> =
@@ -104,7 +113,7 @@ class AppDatabase(private val context: Context) {
             list(C.PROJECTS_FOR_CUSTOMER, J::project) { put("customerId", customerId) }.sortedWith(projectOrder)
         override suspend fun countForCustomer(customerId: Long): Int =
             try { int(dao(C.PROJECTS_COUNT_FOR_CUSTOMER) { put("customerId", customerId) }) } catch (e: KontorRefused) { unanswered(e); 0 }
-        override suspend fun upsert(p: Project): Long = long(dao(C.PROJECT_UPSERT) { put("row", J.project(p)) })
+        override suspend fun upsert(p: Project): Long = long(if (p.id == 0L) create(C.PROJECT_UPSERT) { put("row", J.project(p)) } else dao(C.PROJECT_UPSERT) { put("row", J.project(p)) })
         override suspend fun delete(id: Long) { write(C.PROJECT_DELETE) { put("id", id) } }
     }
 
@@ -122,9 +131,10 @@ class AppDatabase(private val context: Context) {
         override suspend fun recentWorkers(): List<String> = try {
             (dao(C.RECENT_WORKERS) as JSONArray?)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
         } catch (e: KontorRefused) { unanswered(e); emptyList() }
-        override suspend fun upsert(e: TimeEntry): Long = long(dao(C.ENTRY_UPSERT) { put("row", J.entry(e)) })
+        override suspend fun upsert(e: TimeEntry): Long = long(if (e.id == 0L) create(C.ENTRY_UPSERT) { put("row", J.entry(e)) } else dao(C.ENTRY_UPSERT) { put("row", J.entry(e)) })
         override suspend fun upsertAll(list: List<TimeEntry>): List<Long> {
-            val a = dao(C.ENTRIES_UPSERT_ALL) { put("rows", JSONArray(list.map(J::entry))) } as? JSONArray ?: throw KontorRefused(C.NOT_SAVED)
+            val rows: JSONObject.() -> Unit = { put("rows", JSONArray(list.map(J::entry))) }
+            val a = (if (list.all { it.id == 0L }) create(C.ENTRIES_UPSERT_ALL, rows) else dao(C.ENTRIES_UPSERT_ALL, rows)) as? JSONArray ?: throw KontorRefused(C.NOT_SAVED)
             return (0 until a.length()).map { a.getLong(it) }
         }
         override suspend fun markBilled(ids: List<Long>, invoiceId: Long): Int =

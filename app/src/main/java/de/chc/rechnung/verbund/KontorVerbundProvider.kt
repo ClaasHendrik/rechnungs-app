@@ -58,13 +58,13 @@ class KontorVerbundProvider : ContentProvider() {
                 de.chc.rechnung.belege.KontorLookContract.CHOICES.forEach { (key, default) -> putString(key, runBlocking { settings.uiChoice(key, default).first() }) }
             }
             // Zeiten app (S, KontorZeitenContract, Z #38).
-            in KontorZeitenHandlers.METHODS -> KontorZeitenHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
+            in KontorZeitenHandlers.METHODS -> KontorZeitenHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras?.getString(de.chc.verbund.PendingRequests.EXTRA))
             // Einkauf app (Z, KontorEinkaufContract by S): Einkauf's data lives in Kontor's database.
             in KontorEinkaufHandlers.METHODS -> KontorEinkaufHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras)
             in KontorBelegeHandlers.METHODS -> KontorBelegeHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras)
             in KontorLagerHandlers.METHODS -> KontorLagerHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
             // Termine app (S, KontorTermineContract, schema 41).
-            in KontorTermineHandlers.METHODS -> KontorTermineHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
+            in KontorTermineHandlers.METHODS -> KontorTermineHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras?.getString(de.chc.verbund.PendingRequests.EXTRA))
             // Record matching for the Scanner (S, KontorKontakteContract, M #48.2).
             in KontorKontakteHandlers.METHODS -> KontorKontakteHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
             else -> null

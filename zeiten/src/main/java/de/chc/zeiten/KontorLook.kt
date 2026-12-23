@@ -23,5 +23,5 @@ object KontorLook {
 
     /** Kontor's look as key → value, or null if Kontor does not answer. */
     fun fromKontor(context: Context): Map<String, String>? =
-        runCatching { KontorData.call(context, METHOD, null) }.getOrNull()?.let { b -> CHOICES.mapValues { (k, d) -> b.getString(k) ?: d } }
+        runCatching { KontorData.call(context, METHOD, null, null) }.getOrNull()?.let { b -> CHOICES.mapValues { (k, d) -> b.getString(k) ?: d } }
 }
