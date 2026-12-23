@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -70,14 +71,28 @@ object BackupService {
      * Leftovers of an interrupted run (they can hold an opened backup). Called when the app starts, before anything uses the
      * files: a restore that was cut off before the database was exchanged gets the old files back.
      */
-    fun clearStaging(context: Context) {
+    fun clearStaging(app: RechnungApp) {
         runCatching {
-            for (work in File(context.filesDir, STAGING_DIR).listFiles().orEmpty()) {
-                if (File(work, OLD).exists()) putBack(context.filesDir, work) else work.deleteRecursively()
+            val waiting = stagedDatabase(app)
+            for (work in File(app.filesDir, STAGING_DIR).listFiles().orEmpty()) {
+                // The new database waits beside ours until the exchange. Files placed and nothing waiting any more: it went through.
+                val done = File(work, PLACING).exists() && !waiting.exists()
+                if (!done && (File(work, OLD).exists() || File(work, SETTINGS).exists())) runBlocking { putBack(app, work) } else work.deleteRecursively()
             }
-            localDir(context).listFiles()?.filter { it.name.endsWith(".part") }?.forEach { it.delete() }
+            // Not while something could not be put back: the next start tries again.
+            if (File(app.filesDir, STAGING_DIR).listFiles().isNullOrEmpty()) {
+                deleteDatabaseFiles(waiting)
+                deleteDatabaseFiles(File(waiting.path + TRIAL))
+            }
+            localDir(app).listFiles()?.filter { it.name.endsWith(".part") }?.forEach { it.delete() }
         }
     }
+
+    /** The backup's database, checked and ready; it exists only until it takes the place of ours. */
+    private fun stagedDatabase(app: RechnungApp) = File(app.getDatabasePath(DB_NAME).parentFile, "$DB_NAME.restore")
+    private const val TRIAL = ".trial"
+
+    private fun deleteDatabaseFiles(db: File) { for (suffix in listOf("", "-wal", "-shm", "-journal")) File(db.path + suffix).delete() }
 
     private fun requireSpace(dir: File, bytes: Long) {
         val needed = bytes + SPACE_RESERVE
@@ -97,13 +112,11 @@ object BackupService {
         // The same for Zeiten (S, Z #39 (c)): the backup holds the current projects and hours of the Zeiten app.
         de.chc.rechnung.verbund.ZeitenMirror.refresh(app)
         val db = app.database
-        // Write everything from the WAL into the main file, so copying that one file is complete.
-        db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
         val live = app.getDatabasePath(DB_NAME)
-        requireSpace(app.filesDir, live.length())
+        requireSpace(app.filesDir, 2 * (live.length() + File(live.path + "-wal").length()))
         val staging = newStaging(app)
         val snapshot = File(staging, "db")
-        try { live.copyTo(snapshot) } catch (e: Exception) { staging.deleteRecursively(); throw e }
+        try { copyDatabase(db.openHelper.writableDatabase, live, snapshot) } catch (e: Exception) { staging.deleteRecursively(); throw e }
 
         val settings = app.settingsRepository.settingsFlow.first()
         val invoices = db.invoiceDao().observeAll().first()
@@ -129,6 +142,43 @@ object BackupService {
             staging = staging
         )
     }
+
+    /**
+     * A complete copy of the running database (safety review 23.12.). The checkpoint alone is not enough: while something is
+     * still reading, SQLite leaves the newest changes in the -wal file, and a copy of the main file would silently be old. So
+     * writing is held back for the moment of copying, the -wal is taken along and worked into the copy, and the row counts
+     * are compared at the end.
+     */
+    private fun copyDatabase(db: androidx.sqlite.db.SupportSQLiteDatabase, live: File, snapshot: File) {
+        // Usually empties the -wal, so there is nothing left to work in.
+        db.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+        val wal = File(live.path + "-wal")
+        val walCopy = File(snapshot.path + "-wal")
+        val expected: List<Long>
+        db.beginTransactionNonExclusive()
+        try {
+            expected = COUNTED.map { t -> db.query("SELECT COUNT(*) FROM $t").use { c -> c.moveToFirst(); c.getLong(0) } }
+            live.copyTo(snapshot)
+            if (wal.length() > 0) wal.copyTo(walCopy)
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+        if (walCopy.exists()) SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READWRITE).use { c ->
+            c.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() }
+        }
+        // Counted in a second copy: opening a database can change the file, and an unchanged backup must stay the same.
+        val probe = File(snapshot.path + "-probe")
+        try {
+            snapshot.copyTo(probe, overwrite = true)
+            val found = SQLiteDatabase.openDatabase(probe.path, null, SQLiteDatabase.OPEN_READWRITE).use { c ->
+                COUNTED.map { t -> c.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getLong(0) } }
+            }
+            if (found != expected) error("Sicherung unvollständig: Die neuesten Daten fehlen in der Kopie. Bitte erneut sichern.")
+        } finally { SQLiteDatabase.deleteDatabase(probe) }
+        for (suffix in listOf("-wal", "-shm", "-journal")) File(snapshot.path + suffix).delete()
+    }
+
+    /** Tables every version of our database has: counted after copying, required when restoring. */
+    private val COUNTED = listOf("customers", "products", "invoices", "invoice_line_items")
 
     private fun collectFiles(root: File): Map<String, BackupBlob> {
         val out = sortedMapOf<String, BackupBlob>()
@@ -385,14 +435,15 @@ object BackupService {
             // 0. 729 (review M1): check the backup's database in a side file before anything is changed.
             val dbFile = app.getDatabasePath(DB_NAME)
             dbFile.parentFile?.mkdirs()
-            val staged = File(dbFile.parentFile, "$DB_NAME.restore")
-            for (suffix in listOf("", "-wal", "-shm", "-journal")) File(staged.path + suffix).delete()
+            val staged = stagedDatabase(app)
+            deleteDatabaseFiles(staged)
             requireSpace(app.filesDir, contents.database.size)
             contents.database.open().use { input -> staged.outputStream().use { input.copyTo(it) } }
             try {
                 verifyAndClean(app, staged)
+                tryMigrations(app, staged)
             } catch (e: Exception) {
-                for (suffix in listOf("", "-wal", "-shm", "-journal")) File(staged.path + suffix).delete()
+                deleteDatabaseFiles(staged)
                 throw e
             }
             fixFilePaths(staged, app.filesDir)
@@ -407,7 +458,7 @@ object BackupService {
             prune(localDir(app).listFiles()?.filter { it.name.startsWith(SAFETY_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), 3)
 
             // 2. App files, before settings and database: this is the step that could still fail, and it can be undone.
-            val work = replaceFiles(app, contents)
+            val work = try { replaceFiles(app, contents) } catch (e: Exception) { deleteDatabaseFiles(staged); throw e }
             try {
 
             // 3. Settings — but the invoice counter never goes back, and a go-live that already
@@ -417,6 +468,8 @@ object BackupService {
             // 727 (review M2): the number series belongs to this device, like the device id – never taken from a backup.
             // Otherwise a second device restoring the main device's backup would issue the main device's numbers twice.
             val seriesBefore = app.settingsRepository.settingsFlow.first().numberSeriesCode
+            // Ours are kept until the end, so they can be put back like the files.
+            File(work, "$SETTINGS.part").let { it.writeText(app.settingsRepository.exportRaw().toString()); check(it.renameTo(File(work, SETTINGS))) }
             app.settingsRepository.importRaw(JSONObject(contents.settingsJson))
             val seriesInBackup = app.settingsRepository.settingsFlow.first().numberSeriesCode
             if (seriesInBackup != seriesBefore) {
@@ -436,10 +489,10 @@ object BackupService {
 
             // 4. Database file: the checked copy replaces the old one by a rename (one step, no half-written file).
             de.chc.rechnung.data.AppDatabase.closeAndReset()
-            for (suffix in listOf("", "-wal", "-shm", "-journal")) File(dbFile.path + suffix).delete()
-            for (suffix in listOf("-wal", "-shm", "-journal")) File(staged.path + suffix).delete()
-            if (!staged.renameTo(dbFile)) { staged.copyTo(dbFile, overwrite = true); staged.delete() }
-            } catch (e: Exception) { putBack(app.filesDir, work); throw e }
+            // Never a moment without a database: ours is replaced in one step, not deleted before.
+            for (db in listOf(dbFile, staged)) for (suffix in listOf("-wal", "-shm", "-journal")) File(db.path + suffix).delete()
+            check(staged.renameTo(dbFile)) { "Die Datenbank konnte nicht ausgetauscht werden" }
+            } catch (e: Exception) { putBack(app, work); deleteDatabaseFiles(staged); throw e }
             work.deleteRecursively()
             de.chc.rechnung.domain.ExportLog.record(app, "Wiederherstellung", "Sicherung vom ${contents.manifest.createdAt}, vorher Sicherheitskopie $safetyName")
             contents.close()
@@ -452,7 +505,7 @@ object BackupService {
      * in the returned work folder until the whole restore is through ([putBack] otherwise, also at the next start after a
      * crash). The export log (ExportLog.DIR) always stays ours.
      */
-    private fun replaceFiles(app: RechnungApp, contents: BackupContents): File {
+    private suspend fun replaceFiles(app: RechnungApp, contents: BackupContents): File {
         val root = app.filesDir
         val work = newStaging(app)
         try {
@@ -472,7 +525,7 @@ object BackupService {
             for (f in fresh.listFiles().orEmpty()) check(f.renameTo(File(root, f.name))) { "„${f.name}“ konnte nicht abgelegt werden" }
             return work
         } catch (e: Exception) {
-            putBack(root, work)
+            putBack(app, work)
             throw e
         }
     }
@@ -480,12 +533,17 @@ object BackupService {
     private const val OLD = "old"
     /** Exists once all our files are in [OLD]: from then on, what lies in filesDir comes from the backup. */
     private const val PLACING = "placing"
+    /** Our settings from before the restore. */
+    private const val SETTINGS = "settings.json"
 
     private fun isOurs(topLevel: String) = topLevel !in SKIP_TOP_LEVEL && topLevel != de.chc.rechnung.domain.ExportLog.DIR
     private fun ourFiles(root: File): List<File> = root.listFiles()?.filter { isOurs(it.name) }.orEmpty()
 
-    /** Undoes [replaceFiles], whether it got half way or all the way. The work folder only goes when all are back. */
-    private fun putBack(root: File, work: File) {
+    /** Undoes [replaceFiles] and the settings, whether it got half way or all the way. The work folder only goes when all are back. */
+    private suspend fun putBack(app: RechnungApp, work: File) {
+        val root = app.filesDir
+        val settings = File(work, SETTINGS)
+        if (settings.exists()) app.settingsRepository.importRaw(JSONObject(settings.readText()))
         if (File(work, PLACING).exists()) ourFiles(root).forEach { it.deleteRecursively() }
         val back = File(work, OLD).listFiles().orEmpty().map { it.renameTo(File(root, it.name)) }.all { it }
         if (back) work.deleteRecursively()
@@ -521,12 +579,29 @@ object BackupService {
                 if (theirs != ourIdentity) throw BackupArchive.InvalidBackupException(
                     "Die Datenbank in der Sicherung passt nicht zu dieser App-Version. Es wurde nichts verändert.")
             }
+            // Safety review 23.12.: a sound SQLite file that is not ours would otherwise leave an empty app behind.
+            val tables = it.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { c -> buildSet { while (c.moveToNext()) add(c.getString(0)) } }
+            if (it.version < 1 || !tables.containsAll(COUNTED)) throw BackupArchive.InvalidBackupException(
+                "Die Datenbank in der Sicherung gehört nicht zu Kontor. Es wurde nichts verändert.")
             val extras = mutableListOf<Pair<String, String>>()
             it.rawQuery("SELECT type, name FROM sqlite_master WHERE type IN ('trigger', 'view')", null).use { c ->
                 while (c.moveToNext()) extras += c.getString(0) to c.getString(1)
             }
             for ((type, name) in extras) it.execSQL("DROP ${type.uppercase()} IF EXISTS `${name.replace("`", "``")}`")
         }
+    }
+
+    /** Opens a throwaway copy the way the app will after the restart: an update that fails must fail now, not at every start. */
+    private fun tryMigrations(app: RechnungApp, staged: File) {
+        requireSpace(app.filesDir, staged.length() * 2)
+        val trial = File(staged.path + TRIAL)
+        SQLiteDatabase.deleteDatabase(trial)
+        try {
+            staged.copyTo(trial, overwrite = true)
+            de.chc.rechnung.data.AppDatabase.tryOpen(app, trial.name)
+        } catch (e: Exception) {
+            throw BackupArchive.InvalidBackupException("Die Datenbank in der Sicherung lässt sich mit dieser App-Version nicht öffnen. Es wurde nichts verändert.")
+        } finally { SQLiteDatabase.deleteDatabase(trial) }
     }
 
     /**

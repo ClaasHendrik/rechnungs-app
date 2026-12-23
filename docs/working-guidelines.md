@@ -69,6 +69,8 @@ the target plan counts as reached and before launch, all rows for all apps.
   GPL/LGPL/AGPL/MPL/EPL/CDDL/SSPL, no non-commercial or royalty licences, no code from unlicensed sources. Check every
   new dependency first and add it to the app's „Open-Source-Lizenzen“ list. Test-only tools fine if never shipped.
   Share-alike data (PLZ list, ODbL) stays a separate file under its own licence.
+  **One explicit exception (Claas, 23.12.2026):** Google's Play Billing Library and the Google parts it requires. The rule is
+  otherwise untouched; any other exception needs Claas's own yes.
 - Never include Claas's personal details in requests to external services.
 - No model identifiers in commits, code, docs or anything pushed.
 - Speed over polish is allowed (Claas 18.12.) – the hard rules above still apply.
@@ -86,6 +88,8 @@ the target plan counts as reached and before launch, all rows for all apps.
   scoping, pricing, launch, market, investors, partner talks, meeting notes, roadmap, lists of open business questions. They are stored
   **only** in the storage area (`tools/ablage/ablage-upload.sh "04 Strategie & Planung" <file>`; investors: folder 03). Write them outside
   the checkout. This applies to commit messages and pull requests too. In doubt: storage area, and ask M.
+  **Legal texts stay in the repo (Claas, 23.12.2026):** imprint, privacy, terms, licences and lists of public legal sources
+  are not secret. Our own open questions to a lawyer and assessments of our position go to the storage area (M's addition).
 
 ## 6. Git and collaboration
 - Each session commits only on its own branch; commit messages end with the session's attribution trailer.
@@ -134,7 +138,15 @@ the target plan counts as reached and before launch, all rows for all apps.
 ## Sessions working at the same time (Claas, 23.12.2026)
 - The account allows only a limited number of sessions **working** at once (message „Too many tasks at once“). No number is
   published; seen on 23.12.: eight worked, the ninth was refused. Two places stay free for Claas's own tasks,
-  so **Bruce uses six at most, M included.** Resting sessions don't count, but every mail check counts while it runs.
+  so Bruce used six at most. **Since 23.12., 11:00 UTC (Claas): four at most, M included, and only one with high or extra
+  effort;** six to eight used 88 % of a five-hour window in one hour. M spreads the work over the whole window. Resting sessions don't count, but every mail check counts while it runs.
+- **Pace (Claas, 23.12.2026, about 15:00 UTC; replaces the four above):** about 2.5 times slower, thorough before fast.
+  Fewer tasks and more steps with Claas. In practice: M plus **one** working session, one package at a time.
+  Each package has three stops at which Claas approves or improves: (1) the plan, short and in plain words, before work starts;
+  (2) the first result, with pictures where something is visible; (3) the finished result with test results, before it is
+  merged. Without his answer the package waits; nothing is approved by silence. Small questions inside an approved
+  package still get a default. One stop at a time, never a list of approvals. Regular mail checks stay paused while only one session
+  works, because its message wakes M.
 - M decides who works and who rests, and wakes with a message („C3, start“). A resting session has pushed its work and
   paused its mail checks; it switches them on again when woken. A message to it waits until a place is free.
 - Finished a package: push, tell M, then rest until M gives the next one.

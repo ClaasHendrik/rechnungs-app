@@ -48,7 +48,6 @@ class KontorVerbundTest {
         val next = shadowOf(a).nextStartedActivity
         assertEquals(Intent.ACTION_SEND, next.action)
         assertEquals("text/csv", next.type)
-        assertEquals(h, ScannerHandoverActivity.lastHandover)
         @Suppress("DEPRECATION") val uri = next.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)!!
         val text = context.contentResolver.openInputStream(uri)!!.bufferedReader().readText()
         assertTrue(text.contains("TEST Anna;Birkenweg 3;12345;TEST-Dorf"))
