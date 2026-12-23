@@ -154,7 +154,7 @@ interface EinkaufDao {
 
     @Upsert suspend fun upsertLine(l: PurchaseOrderLine): Long
     @Query("SELECT * FROM purchase_order_lines WHERE orderId = :orderId ORDER BY position") suspend fun lines(orderId: Long): List<PurchaseOrderLine>
-    @Query("DELETE FROM purchase_order_lines WHERE orderId = :orderId") suspend fun deleteLines(orderId: Long)
+    @Query("DELETE FROM purchase_order_lines WHERE id = :id") suspend fun deleteLine(id: Long)
 
     @Upsert suspend fun upsertSplit(s: ReceivedInvoiceSplit): Long
     @Query("SELECT * FROM received_invoice_splits WHERE receivedInvoiceId = :id ORDER BY lineIndex") suspend fun splits(id: Long): List<ReceivedInvoiceSplit>

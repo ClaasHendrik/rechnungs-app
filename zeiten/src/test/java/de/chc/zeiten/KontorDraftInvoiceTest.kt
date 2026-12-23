@@ -39,7 +39,7 @@ class KontorDraftInvoiceTest {
 
     @Test fun kontorMakesTheDraftWithTheHours() {
         var sent: JSONObject? = null
-        KontorData.call = { _, method, arg ->
+        KontorData.call = { _, method, arg, _ ->
             assertEquals(C.DRAFT_FROM_PROJECT, method)
             sent = JSONObject(arg!!)
             C.bundle(C.draftResultJson(C.DraftResult(true, invoiceId = 42)))
@@ -50,22 +50,22 @@ class KontorDraftInvoiceTest {
     }
 
     @Test fun noKontorIsACalmSentence() {
-        KontorData.call = { _, _, _ -> null }
+        KontorData.call = { _, _, _, _ -> null }
         assertTrue(locked().startsWith("Kontor ist nicht erreichbar."))
     }
 
     @Test fun aRefusalKeepsKontorsReasonWhenItIsReadable() {
-        KontorData.call = { _, _, _ -> C.bundle(C.draftResultJson(C.DraftResult(false, error = "Der Kunde ist in Kontor gelöscht."))) }
+        KontorData.call = { _, _, _, _ -> C.bundle(C.draftResultJson(C.DraftResult(false, error = "Der Kunde ist in Kontor gelöscht."))) }
         assertEquals("Der Kunde ist in Kontor gelöscht.", locked())
     }
 
     @Test fun aTechnicalRefusalBecomesTheFallback() {
-        KontorData.call = { _, _, _ -> C.bundle(C.draftResultJson(C.DraftResult(false, error = "java.lang.IllegalStateException: x"))) }
+        KontorData.call = { _, _, _, _ -> C.bundle(C.draftResultJson(C.DraftResult(false, error = "java.lang.IllegalStateException: x"))) }
         assertEquals("Kontor konnte den Entwurf nicht anlegen. Bitte versuchen Sie es noch einmal.", locked())
     }
 
     @Test fun aCrashInTheCallIsTreatedLikeNoKontor() {
-        KontorData.call = { _, _, _ -> error("Binder weg") }
+        KontorData.call = { _, _, _, _ -> error("Binder weg") }
         assertTrue(locked().startsWith("Kontor ist nicht erreichbar."))
     }
 }

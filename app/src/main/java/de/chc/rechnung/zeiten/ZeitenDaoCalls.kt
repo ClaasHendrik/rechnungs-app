@@ -2,6 +2,7 @@ package de.chc.rechnung.zeiten
 
 import de.chc.rechnung.zeiten.ZeitenJson as J
 import de.chc.verbund.KontorZeitenContract as C
+import de.chc.verbund.VerbundPaging
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -15,6 +16,17 @@ object ZeitenDaoCalls {
     private fun error(msg: String) = JSONObject().put("error", msg)
     /** @Upsert answers -1 for an update: the caller wants the row's id either way. */
     private fun upserted(id: Long, row: JSONObject) = if (id == -1L) row.getLong("id") else id
+
+    /** The long lists in pages (VerbundPaging); null for every other call, which [run] answers in full. */
+    suspend fun page(pages: ZeitenPageDao, r: JSONObject, p: VerbundPaging.Request): android.os.Bundle? = when (r.getString("op")) {
+        C.PROJECTS_ALL -> paged(p, pages.projects(p.after, p.limit + 1), { it.id }, J::project)
+        C.ENTRIES_ALL -> paged(p, pages.entries(p.after, p.limit + 1), { it.id }, J::entry)
+        C.ENTRIES_FOR_PROJECT -> paged(p, pages.entriesOfProject(r.getLong("projectId"), p.after, p.limit + 1), { it.id }, J::entry)
+        else -> null
+    }
+
+    private fun <T> paged(p: VerbundPaging.Request, rows: List<T>, id: (T) -> Long, json: (T) -> JSONObject) =
+        VerbundPaging.page(p, rows, id, json) { JSONObject().put("ok", it).toString() }
 
     private const val ISSUED = "Diese Stunden stehen auf einer Rechnung, die schon ausgestellt ist. Sie bleiben, wie sie sind."
 

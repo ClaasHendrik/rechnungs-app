@@ -3306,3 +3306,30 @@ Google's Play Billing Library (Android SDK licence, not open source) and the Goo
 individual, very explicit exception; the rule itself is not touched by it. Not built in yet. Before that: read Google's terms line
 by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test on a device without the INTERNET permission
 (`transport-backend-cct` adds it; the billing library itself does not, checked for 9.2.1).
+
+### 23.12.2026, 770: orders keep arrived goods, one range for amounts (M3; Claas: OK as built, plus two improvements)
+- Changing a purchase order keeps its lines and what has arrived; only a delivery changes received quantities. A removed line with
+  arrived goods comes back by itself when saving, with a message that names the way out; the user's other input stays. A delivery for
+  a line that is no longer there is reported, not skipped.
+- The Einkauf app sends the line ids. For older versions Kontor finds the line by article, text and unit.
+- One range for amounts and quantities: up to 1 billion (Amounts). Out of range is said in the message, also for optional fields;
+  „Zahlung erfassen“ tells a number that is too large from no number.
+- Received e-invoices: up to 15 digits before the comma; beyond that the whole file is refused with the reason, nothing is stored.
+- A payment from a bank line is never higher than the line; part payments and overpaying an invoice stay possible.
+
+### 23.12.2026, 770: hand-back counts what is stored (C5, found by C7)
+- Only rows Kontor had before the import can be "the same". Every row is read back; if one is missing, nothing is imported and the module
+  app keeps its data.
+
+### 23.12.2026, 770: a repeated save creates one record (C5)
+- A save that creates something in Kontor (Termine, Einkauf, Zeiten, Belege, invoice draft from hours) carries a key. The app keeps it up to
+  one hour without an answer; Kontor stores its answer in the same transaction as the record and keeps it seven days (`request_keys.kind`;
+  `recordId` is unused). The support copy never contains it. Older apps without a key work as before.
+- Goods received and stock corrections set totals and need no key. A retry with changed content counts as new. Received files are
+  told apart by content (M).
+
+### 23.12.2026, 770: long lists between Kontor and the module apps come in pages (C7)
+- `verbund/VerbundPaging`: extras `page.after`/`page.limit`, answer `page.next`; 200 rows, 100 with lines, ordered by row id. No extras = the
+  whole list, so old and new versions work together. A page that fails fails the whole read; a part is never shown as if it were all.
+- New list answers that can grow must be paged. Not yet paged: customers in Termine, articles and stock lists in Einkauf, corrections and
+  statements; the hand-back request itself is still one piece.

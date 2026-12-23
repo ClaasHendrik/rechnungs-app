@@ -36,6 +36,9 @@ class KontorZeitenHandlersTest {
     private fun json(method: String, arg: String?) = JSONObject(C.json(call(method, arg))!!)
     private fun dao(op: String, f: JSONObject.() -> Unit = {}) = json(C.DAO, JSONObject().put("op", op).apply(f).toString())
 
+    /** The database lives as long as the test process: each case starts empty. */
+    @org.junit.Before fun empty() = runBlocking(kotlinx.coroutines.Dispatchers.IO) { app.database.clearAllTables() }
+
     @After fun reset() {
         ZeitenMoved.reset(app)
         ZeitenMirror.zeitenApp = { de.chc.verbund.Verbund.findSibling(it, de.chc.verbund.Verbund.ZEITEN_PACKAGES) }
