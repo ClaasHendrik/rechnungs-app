@@ -3494,3 +3494,10 @@ limits: `docs/planung/CHC-KON-Suite-Zielplan-261223-v1.md`. Decisions taken with
 Claas agreed to the states 0–5 in the target plan and gave the go for state 1. „This should always be quality driven, even
 if you believe that this pushes the release date back.“ So 31.03.2027 stays a working assumption that quality may move;
 M reports early when that looks likely.
+
+### 23.12.2026 – HR app „Personal“: collect for payroll, never the agreement; considered in all planning (Claas, M chat)
+Claas: the system collects all relevant information for payroll; payments, calculations and reports are done externally.
+Nothing about the individual agreement (wage, benefits). He sees it as attractive for users with employees, so HR is
+considered whenever apps, features or modules are planned. Strategy (draft for his review), including the HR check:
+`docs/planung/CHC-KON-Strategie-Personal-261223-v1.md`. It changes the scoping of 20.12.: an app of its own instead of a
+section in Kontor; no hourly wage, holiday account or mini-job limit display.

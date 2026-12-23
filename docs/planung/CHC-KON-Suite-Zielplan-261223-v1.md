@@ -41,6 +41,10 @@ always go first. Status per state is kept here; M reports only when a state is r
 
 **Current state: 0.** Claas's go for state 1: 23.12.2026.
 
+## HR check (Claas, 23.12.2026)
+HR is considered in every plan for an app, feature or module: the five questions in
+`docs/planung/CHC-KON-Strategie-Personal-261223-v1.md` §3. „Nothing for HR“ is a valid result, in one line.
+
 ## Who decides
 - **We decide and write it down:** everything that can be changed back with little effort (wording, layout, order,
   defaults, internal structure). List: `docs/planung/CHC-KON-Entscheidungsliste-Suite-261223-v1.md`.

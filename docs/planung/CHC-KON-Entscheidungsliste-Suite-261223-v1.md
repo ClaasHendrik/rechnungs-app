@@ -18,10 +18,14 @@ a default (his alone) M waits and asks again only when work really stops because
 
 | No. | Question | Default without an answer | Status |
 |---|---|---|---|
-| Q-1 | HR, bank module and archive outside this goal? | Yes, outside (S-2) | open |
+| Q-1 | HR, bank module and archive outside this goal? | Bank and archive: yes (S-2). HR: Claas 23.12.: considered in all planning; the app itself after state 5 (Q-10) | partly answered |
 | Q-2 | Launch assumption stays Kontor alone, 31.03.2027? | Yes (S-3); quality may move it | open |
 | Q-3 | Hide apps that aren't in the store yet at launch? | Yes (S-4) | open |
 | Q-4 | Start page: all actions in one style? | Yes (S-5), before/after picture with the build | open |
 | Q-5 | Filter chips in the invoice list: only filters with entries (as in 769)? | Yes, stays as in 769 | open |
 | Q-6 | Play Store short text: variant B? | Yes, B (A says „ohne Cloud“) | open |
 | Q-7 | Pause the mail checks until 24.12., 09:00? | No, they keep running now that work has started | open |
+| Q-8 | HR: per person only name, staff number, „start and end mandatory“? | Yes | open |
+| Q-9 | HR: single amounts (advance, bonus, expense)? | Not in the first version; ask Jens | open |
+| Q-10 | HR: when? | Staff list with state 3, the app after state 5 | open |
+| Q-11 | HR: who asks Jens and the payroll offices? | Claas; M prepares questions and a sample | open |
