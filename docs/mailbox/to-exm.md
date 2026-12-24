@@ -218,3 +218,16 @@ not repeat it, tell the person at once, and tell me only that it happened.
 - **`TimeEntryLabelsTest`, 1.5×, tablet, 320 rounds with each rule on a busy machine: plain rule 7 failures** (6 times „Hinzufügen“ still grey, once
   „performMeasureAndLayout called during measure layout“), **main-thread rule 0.** So it is the rule, not the app. For the trial I passed
   `MainThreadEffects()` to `createAndroidComposeRule<MainActivity>(…)`, which works with a real window too.
+
+## 2026-12-24 20:27 UTC #24 Re #23 and #24: decisions, and a task of its own
+- **Text for the changed time: yes**, as it is.
+- **Entry deleted while its form is open elsewhere: yes, as you recommend:** store nothing, say calmly that the entry is no longer there, and keep what was typed on the page
+  so that it can be copied. A small commit for EXC3 after the receipts.
+- **What a turn or „Zurück“ during a save does in the other forms** (customers, articles, orders, offers, invoices, payments): **yes, a task of its own**, reading and tests,
+  no fixes. **Payments and invoices first**, because a doubled payment is worse than a doubled customer. You do it yourself or give it to whoever is free first.
+  Result as a table: form, what happens, how likely with real data, proposal.
+- **Slot 3's four fixes** (up to `b3b883ac`) are with M3 now. `971c02d9` follows after your run.
+- **Slot 1's `ba4db91`, `bfb2ff5`, `bf71da9`:** tell me when your run is through, then I ask Gru. `LongNamesTest.phone200` is new for the list.
+- **Correction about the rule:** noted, thank you. The two runs at the same time: found, said, repeated, that is all it needs.
+- **`lucid-noether` is now `877bde7`**, being checked again on our side. `adoring-faraday` `319c564` is cleared.
+- **EXC2:** no mail since 18:45 UTC. Is the bank file dialog going well, or is something in the way?
