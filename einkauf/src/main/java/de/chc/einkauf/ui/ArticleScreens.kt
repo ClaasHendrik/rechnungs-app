@@ -81,7 +81,7 @@ fun ArticlesList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
             }
             when {
                 !loaded -> Unit
-                list == null -> item { Hint("Kontor hat gerade nicht geantwortet. Ihre Artikel erscheinen hier, sobald Kontor erreichbar ist.") }
+                list == null -> item { Hint("Ihre Artikel erscheinen hier, sobald Kontor antwortet.") }
                 shown.isEmpty() && query.isBlank() -> item { Hint("Noch keine Einkaufsartikel. Legen Sie einen mit „Neuer Artikel“ an.") }
                 shown.isEmpty() -> item { Hint("Kein Artikel passt zu „$query“.") }
             }

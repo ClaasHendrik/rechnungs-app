@@ -81,7 +81,7 @@ fun LagerList(reload: Int, onOpen: (Long) -> Unit, onAdd: () -> Unit, onReorder:
     }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (loaded && stock == null) item { Hint("Kontor antwortet gerade nicht. Bitte öffnen Sie Kontor einmal und versuchen Sie es dann erneut.") }
+            if (loaded && stock == null) item { Hint("Ihr Lagerbestand erscheint hier, sobald Kontor antwortet.") }
             if (stock != null && reorder == null) item { Hint("Ob etwas nachzubestellen ist, sehen Sie, sobald Kontor antwortet.") }
             val below = reorder ?: 0
             if (below > 0) item {

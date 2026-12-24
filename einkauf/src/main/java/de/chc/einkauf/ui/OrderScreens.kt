@@ -90,7 +90,7 @@ fun OrdersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
             }
             when {
                 !loaded -> Unit
-                list == null -> item { Hint("Kontor hat gerade nicht geantwortet. Ihre Bestellungen erscheinen hier, sobald Kontor erreichbar ist.") }
+                list == null -> item { Hint("Ihre Bestellungen erscheinen hier, sobald Kontor antwortet.") }
                 list!!.isEmpty() -> item { Hint("Noch keine Bestellungen. Mit „Neue Bestellung“ bestellen Sie bei einem Lieferanten.") }
                 shown.isEmpty() && filter == "offen" -> item { Hint("Keine offenen Bestellungen – alles ist da.") }
                 shown.isEmpty() -> item { Hint("Hier ist noch nichts.") }

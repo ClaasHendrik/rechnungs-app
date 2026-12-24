@@ -78,7 +78,7 @@ fun InvoicesList(reload: Int, onOpen: (Long) -> Unit, onChanged: () -> Unit) {
         message?.let { m -> item { Text(m, style = MaterialTheme.typography.bodyMedium) } }
         when {
             !loaded -> Unit
-            list == null -> item { Hint("Kontor hat gerade nicht geantwortet. Ihre Lieferantenrechnungen erscheinen hier, sobald Kontor erreichbar ist.") }
+            list == null -> item { Hint("Ihre Lieferantenrechnungen erscheinen hier, sobald Kontor antwortet.") }
             all.isEmpty() -> item { Hint("Noch keine Lieferantenrechnungen. E-Rechnungen, die Sie in Kontor empfangen, erscheinen hier.") }
         }
         if (open.isNotEmpty()) item { Section("Zu prüfen") }

@@ -61,7 +61,7 @@ fun SuppliersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit, onFrom
             }
             when {
                 !loaded -> Unit
-                list == null -> item { Hint("Kontor hat gerade nicht geantwortet. Ihre Lieferanten erscheinen hier, sobald Kontor erreichbar ist.") }
+                list == null -> item { Hint("Ihre Lieferanten erscheinen hier, sobald Kontor antwortet.") }
                 shown.isEmpty() && query.isBlank() -> item { Hint("Noch keine Lieferanten. Legen Sie Ihren ersten mit „Neuer Lieferant“ an.") }
                 shown.isEmpty() -> item { Hint("Kein Lieferant passt zu „$query“.") }
             }
