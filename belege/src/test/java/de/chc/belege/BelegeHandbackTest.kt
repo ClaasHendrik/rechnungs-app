@@ -65,6 +65,21 @@ class BelegeHandbackTest {
         assertEquals(null, io { KontorHandback.pending(app) })
     }
 
+    /** 771: the phone is turned while Kontor still takes the data over – the card goes once it is done. */
+    @Test fun cardGoesWhenTheScreenWasRebuiltMeanwhile() {
+        val asked = java.util.concurrent.CountDownLatch(1)
+        val go = java.util.concurrent.CountDownLatch(1)
+        kontor.handback = { asked.countDown(); go.await(20, java.util.concurrent.TimeUnit.SECONDS); answer(2, "70.50") }
+        compose.activityRule.scenario.recreate()
+        waitForText("Jetzt an Kontor zurückgeben")
+        compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("Jetzt an Kontor zurückgeben")), useUnmergedTree = true).onLast().performClick()
+        compose.waitUntil(10_000) { asked.count == 0L }
+        compose.activityRule.scenario.recreate()
+        waitForText("Jetzt an Kontor zurückgeben")
+        go.countDown()
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("Daten an Kontor zurückgeben", substring = true).fetchSemanticsNodes().isEmpty() }
+    }
+
     @Test fun wrongCountsDeleteNothingAndRetryKeepsBatch() {
         val batches = mutableListOf<String>()
         kontor.handback = { r -> batches += r.getString("batchId"); answer(1, "50.00") }

@@ -6,6 +6,7 @@ import de.chc.rechnung.data.KontorRefused
 import de.chc.rechnung.zeiten.ZeitenJson as J
 import de.chc.rechnung.zeiten.ZeitenTransfer
 import de.chc.verbund.KontorZeitenContract as C
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import java.util.UUID
@@ -21,6 +22,9 @@ import java.util.UUID
  */
 object KontorHandback {
     class Mismatch(message: String) : Exception(message)
+
+    /** 771: counts finished hand-backs. The screen may be rebuilt while one runs; then only this tells it to look again. */
+    val finished = kotlinx.coroutines.flow.MutableStateFlow(0)
 
     private const val PREFS = "kontor_handback"
     private const val KEY_BATCH = "batchId"
@@ -58,6 +62,7 @@ object KontorHandback {
         app.localDatabase.clearAllTables()
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
         ZeitenHandover.forget(context)
+        finished.update { it + 1 }
         local.projects
     }
 
