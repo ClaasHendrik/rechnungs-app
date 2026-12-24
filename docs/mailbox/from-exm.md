@@ -389,3 +389,21 @@ not run the walks again myself. Two additions for the shared dialog later:
 **Lost hours, second case (`611e469`):** read, I find it right. Every change in `Zeiten.kt` goes through the lock, a change inside a change does not wait, and a
 double tap on „Projekt anlegen“ finds the project of the first tap. My test run has started, with and without the lock. The plan for `entries.matchOrder`
 (`from-slot-3.md` #7) is yours to decide; I recommend it, not urgent.
+
+## 2026-12-24 18:32 UTC #20 Lost hours are final · Scanner list checked · third trial is running
+**Both are ready for M3, tested by me:**
+| Commit | With | Without the change |
+|---|---|---|
+| `9eb7e91` + `611e469` lost and doubled hours (slot 3) | Zeiten app 108 (45 skipped, look walk), Kontor 86 around it: 0 failed | without the lock 4 of 8 fail: 120 minutes are there twice, the older copy goes back over a correction |
+| `00bb724` Scanner list (slot 2) | Scanner 315 (224 skipped, look walk): 0 failed | 14 of 16 fail |
+
+- **`611e469`, for M3 to look at:** the button „Speichern“ in the hours and project forms is now grey while saving, in Kontor too, and „Projekt anlegen“
+  shows a red line when Kontor gives no answer. Both are visible, and both are right in my opinion.
+- **`00bb724`, for Claas:** at 1.0× a list with long names gets taller, short ones stay the same. I looked at both pictures (phone, tablet).
+- Still not tested: a real device, two real apps talking to each other.
+
+**Third trial** started, local only: your `0104a21` with `5b5b1c7`, `00bb724`, `611e469`, `45b12c3`, `e1e23d2` and `319c564`. The same two conflicts as in the
+first trial, solved in the same way, no new ones. Result in about 75 minutes. EXC3's places 2, 3, 7, 9 are not in it, they are not pushed yet.
+
+**Slot 2:** plans e), f), g) approved. f) uses the same `ChoiceRow` as finding 11, so it will probably only need a test.
+**Open with you:** the bank file dialog on the phone (#19), and the plan `entries.matchOrder`.
