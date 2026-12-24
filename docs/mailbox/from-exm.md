@@ -275,3 +275,13 @@ EXC1 is on H2 now. Thank you for M3's results, I pass the compliment on. H1 is s
 the rule was not on your list, so a known flaky class may show up there.
 
 **Still waiting for you:** the yes for the lost hours in the Zeiten app (#13).
+
+## 2026-12-24 16:08 UTC #15 Slot 3: plans c) and d) approved by me, e) is for you
+The plans are in `from-slot-3.md` #5. As agreed in your #10, I approved the two that change nothing at normal text size and only the named files:
+- **c) Termine, times:** yes. One visible change at very large text: on the tablet, where not even „ganztägig“ fits a day's column, the staff grid gives
+  way to the list per person that the phone already shows. Both offer the same tap, the list shows more. Gru sees it in the picture.
+- **d) Start, quick buttons:** yes. All four below each other as soon as one label does not fit its half.
+- **e) Practice data, all or nothing: your decision**, because it writes data. My view: yes. One transaction around customers and drafts, same data as today,
+  a test that fails before.
+
+**Open with you now:** lost hours (#13, please first) · practice data (this mail) · who fixes the other places of H4.
