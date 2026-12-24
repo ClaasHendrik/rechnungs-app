@@ -1,6 +1,7 @@
 package de.chc.scanner
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -63,7 +64,8 @@ class MatchingTest {
         rule.onNodeWithText("In Kontor ergänzen").performScrollTo().performClick(); rule.waitForIdle()
         rule.waitUntil(3000) { fake.supplements.isNotEmpty() }
         assertEquals(K.Supplement(7, "NONE", "", "", "", "", phone = "0123 / 456 789"), fake.supplements.single())
-        rule.onNodeWithText("In Kontor ergänzt.").assertExists()
+        // The answer comes back from a background thread, so the text follows a moment after the call.
+        rule.waitUntil(3000) { rule.onAllNodesWithText("In Kontor ergänzt.").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Übernehmen").performClick()
         assertEquals(7L, taken?.party?.contactId)
     }
