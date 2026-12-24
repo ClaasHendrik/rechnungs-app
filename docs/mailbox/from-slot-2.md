@@ -113,3 +113,38 @@ pictures for phone and tablet at 1.0× and 2×, all Scanner tests, one commit, r
   (3 tests, 0 failed).
 - **All Scanner tests**, one process, without the added gap: 134 tests, 0 failed, 63 skipped (the look walk).
 - Next: task d). Task c) waits for the answer.
+
+## 2026-12-24 14:03 UTC #7 Task d): proposal with picture, waiting for M's answer
+**Picture:** `docs/testing/look-261224/13-scanner-auswahl-vorschlag-phone.png` (phone 360 dp; today, A and B; 1.5× and 2×; each choice
+selected once). It comes from a local prototype. **No app code is committed.**
+
+**Cause:** Material's button wraps the label as if the check mark (26 dp with its gap) were not there, so the check mark ends up at the edge.
+
+**Side by side does not work cleanly everywhere:** with proper room, a 360 dp phone leaves 118 dp for the label. At 2× the word „Rechnung“
+alone needs about 123 dp and would break in the middle. At 1.5× it fits.
+
+- **A (my suggestion):** the two choices stand below each other as soon as one label with check mark no longer fits half the width on
+  one line.
+- **B:** side by side with proper room while the words fit, otherwise below each other. On the 360 dp phone: side by side at 1.5×, below
+  each other at 2×.
+
+| Height of the choice, phone 360 dp | 1.15× | 1.3× | 1.5× | 2× |
+|---|---|---|---|---|
+| Today | 63 dp | 70 dp | 110 dp | 128 dp |
+| A | 96 dp | 99 dp | 104 dp | 115 dp |
+| B | 63 dp | 97 dp | 110 dp | 115 dp |
+
+**Why A:** every label stays on one line on the 360 dp phone, and from 1.5× it is a little lower than today. B wraps „Rechnung / Beleg“ as
+„Rechnung“ and „/ Beleg“ at 1.5×. Price of A: about 30 dp taller at 1.15× and 1.3×.
+
+**Checked with the prototype:** at 1.0× pixel-identical on phones 320, 360 and 411 dp wide, with either choice selected. On the tablet both
+variants stay side by side at every size (measured; pictures not compared yet). On a 320 dp phone at 2×, „Liste (Kunden, Preise)“
+takes two lines in both variants, without a broken word.
+
+**Please know before you decide:**
+1. Both variants apply only above 1.0×, because 1.0× has to stay the same. At 1.0× on the 360 dp phone, the check mark touches the edge
+   too when „Liste“ is selected. It was like that before a) and would stay.
+2. With A, the test from a) (`KindChoiceHeightTest`) must change: it expects both halves next to each other on the phone at 1.5× and 2×.
+   It would then check for each case: next to each other and equally high, or below each other, with room to the edges.
+
+**Questions:** A or B? And may I change that test as described?
