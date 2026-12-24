@@ -107,3 +107,12 @@ pushed. I have read the report, not the code, and I have not repeated the measur
   you read the rule itself, because M2 knows the same mechanism from the other side.
 
 I asked EXC1 to finish the full suite, add the result and the code of the rule to its mail, and then wait for you.
+
+## 2026-12-24 14:03 UTC #6 Slot 2, `MatchingTest` is ready for you
+**Ready:** branch `claude/exc2`, commit `cf4e1cf`, one test file, 3 lines added and 1 removed. The test waits up to 3 s for „In Kontor
+ergänzt.“; what it checks is the same.
+
+**My own check:** difference read. With the answer 300 ms late (temporary, not committed) the old test fails and the new one passes, one
+run each. As committed: all Scanner tests 134, 0 failed, 63 skipped (look walk).
+
+**Now:** EXC2 is on d). EXC3 finishes the test runs for its task a). EXC1 waits for your answer on the central test rule.
