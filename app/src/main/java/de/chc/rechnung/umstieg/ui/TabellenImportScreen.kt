@@ -229,7 +229,7 @@ fun TabellenImportScreen(art: Art, onBack: () -> Unit, onOpenList: () -> Unit) {
                         scope.launch {
                             runCatching { TabellenImport.apply(app, v, takeDuplicates) }
                                 .onSuccess { ergebnis = it; schritt = Schritt.FERTIG }
-                                .onFailure { e -> messageText = "Übernehmen fehlgeschlagen: ${e.message}" }
+                                .onFailure { e -> messageText = de.chc.rechnung.ui.components.failureText(e, "Übernehmen fehlgeschlagen", "Das Übernehmen hat nicht geklappt. Bitte versuchen Sie es noch einmal.") }
                             saving = false
                         }
                     }, enabled = take > 0 && !saving, modifier = Modifier.actionButton()) {

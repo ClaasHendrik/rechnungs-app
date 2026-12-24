@@ -316,7 +316,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                                         ShareHelper.cacheFile(context, name).also { f -> BackupService.collect(app).use { BackupService.writeChecked(it, f, password) } }
                                     }
                                     ShareHelper.share(context, file, BackupService.mimeType(name), "Kontor-Sicherung", "Vollständige Sicherung von Kontor im Anhang.")
-                                }.onFailure { message = "Backup fehlgeschlagen: ${it.message}" }
+                                }.onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Backup fehlgeschlagen", "Die Sicherung hat nicht geklappt. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort.") }
                                 busy = false
                             }
                         },
@@ -366,7 +366,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                                     val file = de.chc.rechnung.domain.backup.SupportExport.create(app)
                                     de.chc.rechnung.ui.ShareHelper.share(context, file, "application/zip", "Geschwärzte Daten für den Support")
                                     "Geschwärzte Kopie erstellt: ${file.name}"
-                                }.getOrElse { "Geschwärzte Kopie fehlgeschlagen: ${it.message}" }
+                                }.getOrElse { de.chc.rechnung.ui.components.failureText(it, "Geschwärzte Kopie fehlgeschlagen", "Die geschwärzte Kopie konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.") }
                                 busy = false
                             }
                         },
@@ -412,7 +412,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                         message = "Passwort gesetzt. Neue Sicherungen werden verschlüsselt (.rabk)." +
                             if (config.targetKind == BackupConfig.TargetKind.FILE) " Hinweis: die gewählte Zieldatei behält ihren Namen." else ""
                     }
-                    .onFailure { message = "Passwort konnte nicht sicher gespeichert werden: ${it.message}" }
+                    .onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Passwort konnte nicht sicher gespeichert werden", "Das Passwort konnte nicht sicher gespeichert werden. Bitte versuchen Sie es noch einmal.") }
                 showPasswordSetup = false; refresh++
             }
         )
@@ -472,7 +472,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                         RestartActivity.restartApp(context)
                     } catch (e: Exception) {
                         contents.close(); busy = false; confirm = null
-                        message = "Wiederherstellen fehlgeschlagen: ${e.message}. Die Sicherheitskopie liegt unter „Sicherungen auf diesem Gerät“."
+                        message = "Wiederherstellen fehlgeschlagen. " + (de.chc.rechnung.ui.components.ownReason(e)?.let { "$it " } ?: "") + "Die Sicherheitskopie liegt unter „Sicherungen auf diesem Gerät“."
                     }
                 }
             }

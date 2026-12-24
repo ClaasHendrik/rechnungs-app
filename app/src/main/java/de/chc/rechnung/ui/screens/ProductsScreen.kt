@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -478,7 +479,13 @@ internal fun PriceCell(
     }
     // Local text, keyed by product + mode only: typing isn't overwritten by the database echoing the saved value back.
     var text by remember(product.id, mode) { mutableStateOf(display(product.defaultUnitPriceNet)) }
-    var modifier = Modifier.width(width).height(height)
+    // The price as it was before this typing began (the cell got the focus): what comes back if the typed number turns out impossible.
+    var priceBefore by remember(product.id, mode) { mutableStateOf(product.defaultUnitPriceNet) }
+    var focused by remember(product.id, mode) { mutableStateOf(false) }
+    var modifier = Modifier.width(width).height(height).onFocusChanged {
+        if (it.isFocused && !focused) priceBefore = product.defaultUnitPriceNet
+        focused = it.isFocused
+    }
     if (focusRequester != null) modifier = modifier.focusRequester(focusRequester)
     // Tab/Shift+Tab/Enter are intercepted here, before AppTextField's own onPreviewKeyEvent (which would
     // otherwise send Enter to the next field in declaration order, not "the cell below" - spec §5.4).
@@ -497,6 +504,11 @@ internal fun PriceCell(
             // 771: a number that cannot be right is not stored – say so once, the red frame stays until it is corrected.
             if (!de.chc.rechnung.domain.Amounts.isAbsurdInput(text)) absurdHint(input, "Der Preis")?.let { toastOnMain(context, it, long = true) }
             text = input
+            // The beginnings of an impossible number were plausible and are already stored: put the old price back.
+            if (de.chc.rechnung.domain.Amounts.isAbsurdInput(input)) {
+                scope.launch { onPriceChange(product, priceBefore) }
+                return@OutlinedTextField
+            }
             val entered = de.chc.rechnung.domain.Amounts.parse(input) ?: if (input.isBlank()) 0.0 else return@OutlinedTextField
             val net = if (mode == ProductPriceEntryMode.GROSS) TaxCalculator.netFromGross(BigDecimal.valueOf(entered), product.defaultTaxRate, kleinunternehmer).toDouble() else entered
             scope.launch { onPriceChange(product, net) }

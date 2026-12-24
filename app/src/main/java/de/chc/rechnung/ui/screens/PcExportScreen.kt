@@ -74,7 +74,7 @@ fun PcExportScreen(onBack: () -> Unit, onOpenBackup: () -> Unit = {}) {
                             if (r.missing.isNotEmpty()) message = "Hinweis: ${counted(r.missing.size, "Dokument konnte", "Dokumente konnten")} nicht als PDF erzeugt werden (${r.missing.joinToString()})."
                             ShareHelper.share(context, r.file, BackupService.mimeType(r.file.name), "Kontor – Daten für den PC",
                                 "Daten und ${r.documents} Dokumente für Kontor am PC.")
-                        }.onFailure { message = "Datei konnte nicht erstellt werden: ${it.message}" }
+                        }.onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Datei konnte nicht erstellt werden", "Die Datei konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort.") }
                         busy = false
                     }
                 },

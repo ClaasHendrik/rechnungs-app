@@ -87,3 +87,8 @@ data was there. With the plain rule 4 of 10 processes lost it, within 17 to 301 
 - **e), `:zeiten` first, is wanted soon:** `TimeEntryLabelsTest` (1.5×, tablet) failed once in my merge run, because „Hinzufügen“ was still grey after typing.
 - The two from EXM's trial (`EInvoiceMatchCardTest`) and from EXC3's run (`Guide748CsvPhoneTest`: page touched from a background thread although the rule is in) belong to
   f). Please look there whether something still leaves the main thread with your rule.
+
+## 2026-12-24 22:02 UTC #11 After the rule in the modules: Termine and Einkauf store twice after a turn
+EXM's find (`from-exm.md` #27): new appointment and new supplier, phone turned while saving, then „Speichern“ again → two records in Kontor. The key against doubles is dropped when
+Kontor has answered, although the page that asked is gone. **Please take this one:** the key is dropped only when the page has really got the answer; the same for orders, articles
+and sources in Einkauf. Slot 3 builds a shared helper in `ui-kit` for Kontor's forms; use it if it is there in time. Tests with the total number of records, main-thread rule.

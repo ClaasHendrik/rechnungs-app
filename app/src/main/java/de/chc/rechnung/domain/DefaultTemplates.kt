@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.FieldPosition
 import de.chc.rechnung.data.FixedRow
@@ -48,28 +49,42 @@ object DefaultTemplates {
     }
 
     private suspend fun renameOnce(app: RechnungApp) {
-        if (app.settingsRepository.markOnce("templateNames061")) return
+        if (app.settingsRepository.isMarked("templateNames061")) return
         val dao = app.database.invoiceTemplateDao()
-        for (t in dao.observeAll().first()) {
-            oldNames[t.name]?.let { dao.upsert(t.copy(name = it)) }
+        app.database.withTransaction {
+            for (t in dao.observeAll().first()) {
+                oldNames[t.name]?.let { dao.upsert(t.copy(name = it)) }
+            }
         }
+        app.settingsRepository.markOnce("templateNames061")
     }
 
+    /** Creates the forms once. The marks are set after the forms: a start that was cut off is done again, without a second copy of any form. */
     suspend fun ensure(app: RechnungApp) {
         val dao = app.database.invoiceTemplateDao()
+        val settings = app.settingsRepository
+        suspend fun has(name: String) = dao.observeAll().first().any { it.name == name }
         renameOnce(app)
-        if (!app.settingsRepository.markOnce("overlayNoYearSeeded")) dao.upsert(paperFormOverlayWithoutYear())
-        if (app.settingsRepository.markFormTemplatesSeeded()) return
-        val formId = dao.upsert(
-            InvoiceTemplate(
-                name = FORM_NAME,
-                mode = TemplateMode.FORM_LAYOUT,
-                fieldPositionsJson = TemplateJson.encodeFieldPositions(TemplateJson.defaultOverlayFieldPositions()),
-                lineItemColumnsJson = TemplateJson.encodeColumns(TemplateJson.defaultColumns())
-            )
-        )
-        dao.upsert(paperFormOverlay())
-        dao.setDefault(formId)
+        if (!settings.isMarked("overlayNoYearSeeded")) {
+            app.database.withTransaction { if (!has(OVERLAY_NO_YEAR_NAME)) dao.upsert(paperFormOverlayWithoutYear()) }
+            settings.markOnce("overlayNoYearSeeded")
+        }
+        if (settings.isMarked("formTemplatesSeeded")) return
+        app.database.withTransaction {
+            if (!has(FORM_NAME)) {
+                val formId = dao.upsert(
+                    InvoiceTemplate(
+                        name = FORM_NAME,
+                        mode = TemplateMode.FORM_LAYOUT,
+                        fieldPositionsJson = TemplateJson.encodeFieldPositions(TemplateJson.defaultOverlayFieldPositions()),
+                        lineItemColumnsJson = TemplateJson.encodeColumns(TemplateJson.defaultColumns())
+                    )
+                )
+                dao.setDefault(formId)
+            }
+            if (!has(OVERLAY_NAME)) dao.upsert(paperFormOverlay())
+        }
+        settings.markFormTemplatesSeeded()
     }
 
     /**

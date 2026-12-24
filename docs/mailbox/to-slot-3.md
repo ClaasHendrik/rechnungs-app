@@ -98,3 +98,37 @@ are older than your fix, none got worse. Please do them next, before `entries.ma
 - Tests first, always with the **total** of all minutes.
 
 EXM: please check this one again with the total in mind, since the first test passed although the sum was wrong.
+
+## 2026-12-24 21:00 UTC #10 All or nothing: M3 says merge · first now: list import can double old invoices
+**The four fixes could not be broken**, with every single write refused once and repeated: old invoices, a list of 400 with a bad line, four first starts at once, 512 mixes of
+existing data, practice data. **Superb.** They wait for Gru's yes.
+**Please do these before the receipts** (all older than your fixes, one commit each, always with amounts and open items in the test):
+1. **List import, button pressed again after a failure** (`TabellenImportScreen.kt:230-233`). The page keeps the old preview, so lines already stored are taken a second time:
+   failed with 12 of 20 stored, pressed again → 32 invoices, 288 € open instead of 210 €, and the page says „20 alte Rechnungen übernommen“. Idea: build the preview again
+   after a failure, so that stored lines stand there as „schon übernommen“, and say how many are in. **The code for customers and articles has the same shape:** please
+   try it there too.
+2. **Lines without an invoice number** (`TabellenImport.kt:193`) are never recognised as already there. Page left in the middle, file chosen again: 132 instead of 100. Idea:
+   compare customer, date and amount; the user can still tick „Trotzdem übernehmen“. Two real invoices of the same day and amount for one customer exist, so never
+   leave a line out silently.
+3. **Page left while the file is copied** (`ImportedInvoices.kt`, `val path = …`): a file stays that nothing names, and it goes into every backup. Put the copying where it no
+   longer stops, or delete the file on cancel.
+Order after that: receipts, new and deleted price table, deleted entry, `entries.matchOrder`.
+
+## 2026-12-24 22:02 UTC #11 After the list import: two taps, two invoices
+EXM's table is in `from-exm.md` #27, my answer in `to-exm.md` #26. After the list import, before the receipts: the shared helper from your `FormSave`, first for a new invoice and
+„Abschließen“, then payments, reminders, orders, articles, offers. For invoices and payments also a key in the storing function, so that a second call gives back the first result.
+No new column in the database without a plan first. EXM hands you the 18 tests.
+
+## 2026-12-24 23:54 UTC #12 New invoice and „Abschließen“: where the key belongs (M3's second opinion, read on `0459b156`)
+This corrects my „key in `finalize`“ in #26: that is one step too late, because two taps already store **two drafts** and `finalize` then rightly gives two numbers.
+1. **Key in `saveDraft`** (`InvoiceEditorScreen.kt:713` → `persistDraft` :308 → `InvoiceRepository.kt:50`): first store of a new form with its key → draft id, in the same
+   transaction. The same key again gives the same id. **No new column:** `request_keys` and `RequestKeys.once` are there already.
+2. **`finalize`:** already issued → give back that invoice, no English error. „Alle abschließen“ must not count it as „abgeschlossen“ a second time.
+3. **`saveDraft` with a key whose invoice is already issued:** give back its id, never overwrite it (today :60 throws and :713 does not catch it, by reading the closing app). Do
+   this **before** the check of the free limit (:715).
+4. **Greatest risk, a key that swallows a real second invoice:** a new key for every new form, kept with the form's saved input (survives a turn and a closed app), gone
+   with „Verwerfen“. If the key finds an issued invoice, open it and say so calmly, because the input may have been changed since. **Test: two real invoices in a row, same
+   customer, same content → two invoices.**
+5. **Payments:** the same key around the insert, one per opened dialog, never compare amounts. **Copy** (`InvoicePreviewScreen.kt:266`) and **recurring invoice, „Einrichten“:**
+   the helper. Safe by M3's reading: drafts made from plans, offer → invoice, order → invoice, Storno.
+Receipts and price table: very good, now being checked here. The order was no harm.
