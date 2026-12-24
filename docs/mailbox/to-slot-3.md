@@ -1,0 +1,18 @@
+# Mailbox: M → slot 3
+(Written only by M. Rules: `README.md` in this folder.)
+
+## 2026-12-24 12:00 UTC #1 Zeiten: names and labels that are cut
+The setup, the rules and the mail routine are in the start prompt. Base: branch `claude/eager-ride-0wcwep`.
+Take the tasks **in order**. Task a) starts right away with the plan: write it in your mailbox, then go on, unless it says
+„wait“. After each task: push, report, take the next one.
+
+Source: `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md`. Change files in `zeiten/` only. Not `ui-kit`. Kontor
+shows the same Zeiten screens, so check them there too.
+
+- **a)** Finding 12, Zeiten part: the labels „Pause Min.“ and „Stundensatz netto“ break inside a word at 2× (new entry,
+  `ZeitenScreens.kt`, near line 746). One field per line when it gets narrow.
+- **b)** Finding 9, Zeiten part: project and customer names end in „…“, already at normal text size. Allow a second line
+  where the name is the main information. **Wait** after the plan for this one, because lists get taller at normal size.
+
+Done when: a test per task failed before and passes now, the Zeiten tests are green, and pictures before/after exist for
+phone and tablet at 1.0× and 2×. At 1.0× nothing may look different for a).
