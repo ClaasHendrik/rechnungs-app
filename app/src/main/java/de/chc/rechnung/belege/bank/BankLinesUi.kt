@@ -179,13 +179,8 @@ fun AddedPayments(onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val lines by app.database.bankLineDao().observeAdded().collectAsState(initial = null)
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
-    var asking by rememberSaveable { mutableStateOf<BankLine?>(null) }
     var problem by rememberSaveable { mutableStateOf<Pair<Long, String>?>(null) }
-    fun ask(line: BankLine) = scope.launch {
-        val why = de.chc.rechnung.belege.BelegeDaoCalls.whyNotRemovable(line, de.chc.rechnung.belege.BelegeHost.isMatched(app, line.id))
-        problem = why?.let { line.id to it }
-        if (why == null) asking = line
-    }
+    // No question first: „Rückgängig“ brings it back (ui-rules 7, Claas 24.12.2026).
     fun remove(line: BankLine) = scope.launch {
         val why = BankImport.remove(app, line)
         problem = why?.let { line.id to it }
@@ -209,22 +204,12 @@ fun AddedPayments(onClose: () -> Unit) {
                             if (line.counterparty.isNotBlank()) Text(line.counterparty)
                             if (line.reference.isNotBlank()) Text(line.reference, style = MaterialTheme.typography.bodySmall)
                             problem?.takeIf { it.first == line.id }?.let { Text(it.second, color = MaterialTheme.colorScheme.error) }
-                            TextButton(onClick = { ask(line) }) { Text("Entfernen") }
+                            TextButton(onClick = { remove(line) }) { Text("Entfernen") }
                         }
                     }
                 }
             }
         }
-    }
-    asking?.let { line ->
-        AlertDialog(
-            onDismissRequest = { asking = null },
-            title = { Text("Zahlung entfernen?") },
-            text = { Text("${line.bookingDate.format(dmy)} · ${eur.format(line.amount)}" + (if (line.counterparty.isBlank()) "" else " · ${line.counterparty}") +
-                "\n\nNur diese selbst hinzugefügte Zahlung wird entfernt. Die Zahlung aus dem Kontoauszug bleibt.") },
-            confirmButton = { TextButton(onClick = { asking = null; remove(line) }) { Text("Entfernen") } },
-            dismissButton = { TextButton(onClick = { asking = null }) { Text("Abbrechen") } },
-        )
     }
 }
 

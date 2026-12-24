@@ -31,12 +31,9 @@ internal object BelegeHost {
     /** The Belege app: Kontor's own words when it refused or did not answer. Kontor itself has nobody to ask. */
     @Suppress("UNUSED_PARAMETER") fun refusal(e: Throwable?): String? = null
 
-    /** Linked to a receipt or supplier invoice? */
-    suspend fun isMatched(app: de.chc.rechnung.RechnungApp, bankLineId: Long): Boolean = app.database.outgoingDao().linksOfPayment(bankLineId).isNotEmpty()
-
     /** Removes a payment added by hand, checked in one step with the match. Returns the reason when it stays. */
     suspend fun removeAddedPayment(app: de.chc.rechnung.RechnungApp, bankLineId: Long): String? = app.database.withTransaction {
-        BelegeDaoCalls.removeAdded(app.database.bankLineDao(), bankLineId) { isMatched(app, it) }
+        BelegeDaoCalls.removeAdded(app.database.bankLineDao(), bankLineId) { app.database.outgoingDao().linksOfPayment(it).isNotEmpty() }
     }
 
     /** This device's id for level-B correction records. */

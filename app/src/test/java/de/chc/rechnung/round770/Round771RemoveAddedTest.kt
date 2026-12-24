@@ -116,19 +116,8 @@ class BankAddedBackupTest : BankReviewBase() {
     }
 }
 
-/** The page: question, removed, „Rückgängig“; and „Rückgängig“ right after adding. */
+/** The page: removed with one tap, „Rückgängig“; and „Rückgängig“ right after adding. */
 abstract class BankRemoveAddedWalk(private val prefix: String) : GuideHarness() {
-    /** [shot] draws the page below a dialog; this draws the dialog. */
-    private fun top(name: String) {
-        compose.waitForIdle()
-        val root = compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().last().root
-        val view = (root as androidx.compose.ui.platform.ViewRootForTest).view.rootView
-        val bmp = android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888)
-        compose.runOnUiThread { view.draw(android.graphics.Canvas(bmp)) }
-        java.io.File("build/guide-shots").mkdirs()
-        java.io.File("build/guide-shots/$name.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-    }
-
     @Test fun removeOne() {
         seedBase()
         val p = Parsed(LocalDate.now(), 100.0, "TEST Maria", "", "Brennholz")
@@ -163,11 +152,9 @@ abstract class BankRemoveAddedWalk(private val prefix: String) : GuideHarness() 
         shot("${prefix}M2_12_zugeordnet")
         assertEquals(4, count())
         remove("TEST Maria").let { scrollTo(it); tap(it) }
-        waitForText("Zahlung entfernen?")
-        top("${prefix}M2_13_frage")
-        tap(compose.onAllNodes(hasText("Entfernen")).let { it[it.fetchSemanticsNodes().size - 1] }); until(3)
+        until(3)
         waitForText("Zahlung entfernt")
-        shot("${prefix}M2_14_entfernt")
+        shot("${prefix}M2_13_entfernt")
         tap(text("Rückgängig")); until(4)
     }
 }
