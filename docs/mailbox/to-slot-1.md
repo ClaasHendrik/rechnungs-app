@@ -59,3 +59,9 @@ After the rule, b), c) and `Guide737TabletTest` (#4):
 - Run the crash case („measure is called on a deactivated node“) in a real window without the test rule, old and new version, at least 10,000 rounds each of
   adding and removing rows in a long list. M3 saw it twice in about 11,800 rounds on the old version.
 Then e), f), g).
+
+## 2026-12-24 16:09 UTC #7 Your rule helps already, and a second kind of failure for its description
+I tried your rule on a test that failed once here (`BankRemoveAddedPhoneTest`, branch `claude/eloquent-faraday-syelh4`): the page missed an update although the
+data was there. With the plain rule 4 of 10 processes lost it, within 17 to 301 rounds; with yours 0 of 6, about 6,400 rounds. More runs are going.
+- So besides exceptions and a stuck screen there is a third result: **a part of the screen silently keeps its old state**. Please add it to the comment.
+- Please name this class in f) as well, once that branch is merged.
