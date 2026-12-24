@@ -111,6 +111,9 @@ class ZeitenAppTest {
         compose.activityRule.scenario.recreate()
         fun choice(k: String): String = kotlinx.coroutines.runBlocking { app.settingsRepository.uiChoice(k, "").first() }
         compose.waitUntil(30_000) { choice(keys[0]) == "TEST-Stil" }
+        // Stored one after the other, so each of them can be a moment later than the one before.
+        compose.waitUntil(30_000) { choice(keys[1]) == "DARK" }
+        compose.waitUntil(30_000) { choice(keys[2]) == KontorLook.CHOICES[keys[2]] }
         assertEquals("DARK", choice(keys[1]))
         // Font not sent: the default.
         assertEquals(KontorLook.CHOICES[keys[2]], choice(keys[2]))
