@@ -313,7 +313,8 @@ object KontorEinkaufHandlers {
     private suspend fun addFile(app: RechnungApp, extras: Bundle?): C.ReceivedInvoice {
         @Suppress("DEPRECATION")
         val pfd = extras?.getParcelable<ParcelFileDescriptor>(C.EXTRA_FILE) ?: throw Refused(INCOMPLETE)
-        val bytes = pfd.use { ParcelFileDescriptor.AutoCloseInputStream(it).use { s -> s.readBytes() } }
+        val bytes = pfd.use { ParcelFileDescriptor.AutoCloseInputStream(it).use { s -> de.chc.rechnung.data.FileLimits.readCapped(s, de.chc.rechnung.data.FileLimits.DOCUMENT) } }
+            ?: throw Refused(de.chc.rechnung.data.FileLimits.tooLarge(de.chc.rechnung.data.FileLimits.DOCUMENT))
         val name = extras.getString(C.EXTRA_FILE_NAME).orEmpty()
         return when (val r = ReceivedInvoices.add(app, bytes, name)) {
             is ReceivedInvoices.AddResult.Added -> received(app, app.database.receivedInvoiceDao().getById(r.id)!!)

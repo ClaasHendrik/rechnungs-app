@@ -116,9 +116,9 @@ fun TaxAdvisorExportScreen(
                 presetNames.indices.toList(), selectedPreset.takeIf { it >= 0 }, { presetNames[it] },
                 { i -> selectedPreset = i; from = presets[i].from; to = presets[i].to }, maxPerRow = 2
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1f)) { DatePickerField("Von", from, enabled = !busy) { from = it; selectedPreset = -1 } }
-                Box(Modifier.weight(1f)) { DatePickerField("Bis", to, enabled = !busy) { to = it; selectedPreset = -1 } }
+            de.chc.rechnung.ui.components.FieldPair {
+                DatePickerField("Von", from, enabled = !busy, modifier = Modifier.fillMaxWidth()) { from = it; selectedPreset = -1 }
+                DatePickerField("Bis", to, enabled = !busy, modifier = Modifier.fillMaxWidth()) { to = it; selectedPreset = -1 }
             }
             if (to.isBefore(from)) Text("„Bis“ liegt vor „Von“.", color = MaterialTheme.colorScheme.error)
 

@@ -41,7 +41,7 @@ class BelegeBoundaryTest {
         // the e-invoice reader, Eingang; anything else only inside BelegeHost.kt (the one file a standalone app replaces).
         val allowed = listOf(
             "ui.components.", "ui.screens.InfoNote", "ui.screens.DatePickerField", "ui.rechnungApp", "ui.theme.",
-            "data.TaxRateType", "data.inBlocks", "domain.OpenInvoiceList", "domain.PaymentBooking", "RechnungApp", "einvoice.EInvoiceReader",
+            "data.TaxRateType", "data.inBlocks", "data.FileLimits", "domain.OpenInvoiceList", "domain.PaymentBooking", "RechnungApp", "einvoice.EInvoiceReader",
             "eingang.Eingang", // Z's hand-over of shared files (explicit interface)
         )
         val offenders = File(root, "belege").walkTopDown().filter { it.isFile && it.extension == "kt" }

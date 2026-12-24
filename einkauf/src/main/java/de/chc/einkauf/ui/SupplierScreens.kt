@@ -67,7 +67,7 @@ fun SuppliersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit, onFrom
             items(shown, key = { it.id }) { s -> SupplierCard(s) { onOpen(s.id) } }
         }
         ExtendedFloatingActionButton(
-            text = { Text("Neuer Lieferant") }, icon = { Icon(Icons.Filled.Add, null) }, onClick = onNew,
+            text = { Text("Neuer Lieferant") }, icon = { Icon(Icons.Filled.Add, "Neuer Lieferant") }, onClick = onNew,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }

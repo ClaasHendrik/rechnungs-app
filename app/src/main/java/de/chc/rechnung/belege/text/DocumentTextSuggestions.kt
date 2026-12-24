@@ -1,5 +1,6 @@
 package de.chc.rechnung.belege.text
 
+import de.chc.rechnung.data.FileLimits
 import android.content.Context
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -41,6 +42,7 @@ object DocumentTextSuggestions {
     }
 
     fun suggest(context: Context, file: File): Suggestion {
+        if (file.length() > FileLimits.DOCUMENT) return Suggestion()
         val bytes = runCatching { file.readBytes() }.getOrNull() ?: return Suggestion()
         val isPdf = bytes.size >= 4 && String(bytes, 0, 4, Charsets.ISO_8859_1) == "%PDF"
         val isXml = !isPdf && String(bytes, 0, minOf(bytes.size, 200), Charsets.UTF_8).trimStart().startsWith("<")
@@ -48,7 +50,7 @@ object DocumentTextSuggestions {
         PDFBoxResourceLoader.init(context.applicationContext)
         runCatching { EInvoiceReader.read(bytes) }.getOrNull()?.let { return fromEInvoice(it) }
         if (!isPdf) return Suggestion()
-        val text = runCatching { PDDocument.load(bytes).use { PDFTextStripper().getText(it) } }.getOrNull() ?: return Suggestion()
+        val text = runCatching { EInvoiceReader.load(bytes).use { PDFTextStripper().getText(it) } }.getOrNull() ?: return Suggestion()
         return fromText(text)
     }
 

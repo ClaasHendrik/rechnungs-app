@@ -1,5 +1,6 @@
 package de.chc.rechnung.umstieg
 
+import de.chc.rechnung.data.FileLimits
 import java.io.ByteArrayInputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
@@ -23,6 +24,7 @@ object TabellenLeser {
     class NichtLesbar(message: String) : Exception(message)
 
     fun read(bytes: ByteArray, fileName: String): Tabelle {
+        if (bytes.size > FileLimits.DOCUMENT) throw NichtLesbar(FileLimits.tooLarge(FileLimits.DOCUMENT))
         val name = fileName.lowercase()
         val all = when {
             isOldExcel(bytes) || name.endsWith(".xls") -> throw NichtLesbar(
@@ -92,12 +94,21 @@ object TabellenLeser {
 
     // ---- xlsx: a ZIP with xl/sharedStrings.xml and xl/worksheets/sheetN.xml ----
 
+    private const val MAX_ROWS = 200_000
+    private const val MAX_COLUMNS = 16_384
+    private const val TOO_BIG_TABLE = "Die Tabelle ist zu groß. Bitte teilen Sie sie in mehrere Dateien auf."
+
     private fun readXlsx(bytes: ByteArray): List<List<String>> {
         val files = mutableMapOf<String, ByteArray>()
+        var room = FileLimits.UNPACKED
         ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
             while (true) {
                 val e = zip.nextEntry ?: break
-                if (e.name.endsWith(".xml") || e.name.endsWith(".rels")) files[e.name.removePrefix("/")] = zip.readBytes()
+                if (e.name.endsWith(".xml") || e.name.endsWith(".rels")) {
+                    val part = FileLimits.readCapped(zip, room) ?: throw NichtLesbar(TOO_BIG_TABLE)
+                    room -= part.size
+                    files[e.name.removePrefix("/")] = part
+                }
             }
         }
         val sheetPath = firstSheetPath(files) ?: throw NichtLesbar("In der Excel-Datei wurde keine Tabelle gefunden.")
@@ -122,11 +133,13 @@ object TabellenLeser {
                     "b" -> if (v == "1") "WAHR" else "FALSCH"
                     else -> v.orEmpty()
                 }
-                if (value.isNotEmpty()) out.getOrPut(rowNo) { mutableMapOf() }[col] = value
+                if (value.isNotEmpty() && col in 0 until MAX_COLUMNS) out.getOrPut(rowNo) { mutableMapOf() }[col] = value
             }
         }
         if (out.isEmpty()) return emptyList()
         val first = out.firstKey()
+        // A single cell far down would otherwise make millions of empty rows.
+        if (out.lastKey().toLong() - first > MAX_ROWS) throw NichtLesbar(TOO_BIG_TABLE)
         return (first..out.lastKey()).map { n ->
             val m = out[n] ?: return@map emptyList()
             val width = (m.keys.maxOrNull() ?: -1) + 1
@@ -179,7 +192,7 @@ object TabellenLeser {
         return sb.toString()
     }
 
-    private fun parse(bytes: ByteArray) = DocumentBuilderFactory.newInstance().apply {
+    private fun parse(bytes: ByteArray) = if (FileLimits.hasDtd(bytes)) throw NichtLesbar("Die Datei lässt sich nicht als Excel-Datei öffnen.") else DocumentBuilderFactory.newInstance().apply {
         isNamespaceAware = true
         // No external entities or DTDs: the file comes from outside the app.
         runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }

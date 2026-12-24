@@ -1,5 +1,6 @@
 package de.chc.scanner.ui
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarHost
@@ -118,12 +119,12 @@ fun StartScreen(
                     style = MaterialTheme.typography.bodyMedium)
             }
             item {
-                Button(onClick = onCamera, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                Button(onClick = onCamera, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Icon(Icons.Filled.CameraAlt, null); Spacer(Modifier.width(8.dp)); Text("Seiten fotografieren")
                 }
             }
             item {
-                OutlinedButton(onClick = onPickFiles, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                OutlinedButton(onClick = onPickFiles, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Icon(Icons.Filled.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text("Foto oder PDF auswählen")
                 }
             }
@@ -231,7 +232,7 @@ fun PagesScreen(
                         SegmentedButton(selected = kind == k, onClick = { onKind(k) }, shape = SegmentedButtonDefaults.itemShape(i, Kind.entries.size)) { Text(k.label) }
                     }
                 }
-                Button(onClick = onRead, enabled = pages.isNotEmpty(), modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Text lesen und PDF erstellen") }
+                Button(onClick = onRead, enabled = pages.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Text lesen und PDF erstellen") }
             }
         }
     }

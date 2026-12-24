@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import de.chc.rechnung.data.FileLimits
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.InfoNote
 import de.chc.rechnung.ui.components.TopAppBar
@@ -60,7 +61,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
     }
     val openLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) scope.launch {
-            val text = withContext(Dispatchers.IO) { runCatching { context.contentResolver.openInputStream(uri)?.use { String(it.readBytes(), Charsets.UTF_8) } }.getOrNull() }
+            val text = withContext(Dispatchers.IO) { runCatching { context.contentResolver.openInputStream(uri)?.use { s -> FileLimits.readCapped(s, FileLimits.DOCUMENT)?.let { String(it, Charsets.UTF_8) } } }.getOrNull() }
             val parsed = text?.let { VCard.parse(it) }.orEmpty()
             if (parsed.isEmpty()) { message = "In der Datei wurden keine Kontakte gefunden."; rows = null }
             else {

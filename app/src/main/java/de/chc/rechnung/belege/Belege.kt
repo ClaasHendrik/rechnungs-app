@@ -1,5 +1,6 @@
 package de.chc.rechnung.belege
 
+import de.chc.rechnung.data.FileLimits
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
@@ -38,7 +39,10 @@ object Belege {
         val f = file(context, name)
         when (a) {
             is Attachment.Image -> FileOutputStream(f).use { a.bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
-            is Attachment.FileUri -> context.contentResolver.openInputStream(a.uri)!!.use { input -> FileOutputStream(f).use { input.copyTo(it) } }
+            is Attachment.FileUri -> {
+                val whole = context.contentResolver.openInputStream(a.uri)!!.use { input -> FileOutputStream(f).use { FileLimits.copyCapped(input, it, FileLimits.ATTACHMENT) } }
+                if (!whole) { f.delete(); throw IllegalArgumentException(FileLimits.tooLarge(FileLimits.ATTACHMENT)) }
+            }
         }
         return name
     }
@@ -107,7 +111,11 @@ object Belege {
         }
         if (attachment != null) {
             val old = dao.getById(id)?.fileName
-            val name = logged ?: store(app, "beleg_${id}_${System.currentTimeMillis()}", attachment)
+            // 771: a new receipt whose file cannot be stored does not stay, or a second try would make a second one.
+            val name = logged ?: try { store(app, "beleg_${id}_${System.currentTimeMillis()}", attachment) } catch (e: Exception) {
+                if (before == null) withContext(kotlinx.coroutines.NonCancellable) { lineDao.deleteFor(id); dao.delete(id) }
+                throw e
+            }
             dao.upsert((dao.getById(id) ?: error("Der Beleg wurde nicht gefunden.")).copy(fileName = name))
             // An exported receipt keeps its original file (the tax advisor has it); otherwise the old one goes.
             if (old != null && old != name && !locked) file(app, old).delete()
