@@ -179,6 +179,13 @@ class RemoteBelegeData(private val context: Context) {
         override suspend fun openIncoming(): List<BankLine> = paged(C.BANK_OPEN_INCOMING, J::bankLine, bankOldestFirst)
         override fun observeOpenIncoming(): Flow<List<BankLine>> = live { openIncoming() }
         override suspend fun getById(id: Long): BankLine? = one(C.BANK_BY_ID, J::bankLine) { put("id", id) }
+        /** A Kontor before 771 does not know the call and has no such payments: nothing to show, no missed answer. */
+        override suspend fun added(): List<BankLine> = try { J.list(dao(C.BANK_ADDED) as JSONArray?, J::bankLine) } catch (e: KontorRefused) {
+            if (e.message != C.UNKNOWN_CALL) unanswered(e)
+            emptyList()
+        }
+        override fun observeAdded(): Flow<List<BankLine>> = live { added() }
+        override suspend fun deleteAdded(id: Long): Int = long(dao(C.BANK_DELETE_ADDED) { put("id", id) }).toInt()
         override suspend fun insert(line: BankLine): Long = long(dao(C.BANK_INSERT) { put("row", J.bankLine(line)) })
         override suspend fun setStatus(id: Long, status: String, invoiceId: Long?) { dao(C.BANK_SET_STATUS) { put("id", id); put("status", status); put("invoiceId", invoiceId ?: JSONObject.NULL) } }
     }

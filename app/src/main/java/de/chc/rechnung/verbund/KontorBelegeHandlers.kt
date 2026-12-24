@@ -75,7 +75,7 @@ object KontorBelegeHandlers {
         val answer = RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) {
             db.withTransaction {
                 val before = filesTouched(app, r)
-                val answer = de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r)
+                val answer = de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r) { db.outgoingDao().linksOfPayment(it).isNotEmpty() }
                 if (answer.has("ok") && before.isNotEmpty()) unused = before - filesUsed(app)
                 answer.toString()
             }

@@ -74,7 +74,7 @@ data class BankLine(
     val reference: String = "",
     /** Same line imported twice (overlapping statements) is skipped by this key. */
     val dedupeKey: String,
-    /** "CAMT" or "CSV". */
+    /** "CAMT" or "CSV"; with [BY_HAND] behind it when the user added the payment with „Trotzdem hinzufügen“ (since 771). */
     val source: String,
     /** [BankLineStatus] name. */
     val status: String = BankLineStatus.NEW.name,
@@ -83,6 +83,12 @@ data class BankLine(
     val importedAt: Long = System.currentTimeMillis(),
 ) : java.io.Serializable {
     val statusEnum: BankLineStatus get() = BankLineStatus.parse(status)
+    val addedByHand: Boolean get() = source.endsWith(BY_HAND)
+
+    companion object {
+        /** Part of the stored data and of [BankLineDao.added] and [BankLineDao.deleteAdded]: must not change. */
+        const val BY_HAND = "/HAND"
+    }
 }
 
 @Dao
@@ -106,6 +112,20 @@ interface BankLineDao {
 
     @Query("SELECT * FROM bank_lines WHERE id = :id")
     suspend fun getById(id: Long): BankLine?
+
+    /** Payments the user added with „Trotzdem hinzufügen“, newest first. */
+    @Query("SELECT * FROM bank_lines WHERE source LIKE '%/HAND' ORDER BY bookingDate DESC, id DESC")
+    suspend fun added(): List<BankLine>
+
+    @Query("SELECT * FROM bank_lines WHERE source LIKE '%/HAND' ORDER BY bookingDate DESC, id DESC")
+    fun observeAdded(): Flow<List<BankLine>>
+
+    /**
+     * Removes a payment added by hand; never an imported or a booked one. Links to it would go along unasked, so callers
+     * use [BelegeDaoCalls.removeAdded], which refuses a matched payment. Returns the number of removed lines.
+     */
+    @Query("DELETE FROM bank_lines WHERE id = :id AND source LIKE '%/HAND' AND status != 'BOOKED'")
+    suspend fun deleteAdded(id: Long): Int
 
     /** Returns -1 for a line that is already there (same [BankLine.dedupeKey]). */
     @Insert(onConflict = OnConflictStrategy.IGNORE)

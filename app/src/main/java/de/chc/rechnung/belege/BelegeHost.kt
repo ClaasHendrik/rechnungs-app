@@ -3,6 +3,7 @@ package de.chc.rechnung.belege
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.room.withTransaction
 
 /**
  * Separate-app preparation (M #11.2): the helpers Belege borrows from the host app's non-UI code, in one place.
@@ -29,6 +30,11 @@ internal object BelegeHost {
 
     /** The Belege app: Kontor's own words when it refused or did not answer. Kontor itself has nobody to ask. */
     @Suppress("UNUSED_PARAMETER") fun refusal(e: Throwable?): String? = null
+
+    /** Removes a payment added by hand, checked in one step with the match. Returns the reason when it stays. */
+    suspend fun removeAddedPayment(app: de.chc.rechnung.RechnungApp, bankLineId: Long): String? = app.database.withTransaction {
+        BelegeDaoCalls.removeAdded(app.database.bankLineDao(), bankLineId) { app.database.outgoingDao().linksOfPayment(it).isNotEmpty() }
+    }
 
     /** This device's id for level-B correction records. */
     fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
