@@ -3376,3 +3376,10 @@ by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test 
 - A refused e-invoice received via „Teilen“ shows the reader's reason; an ordinary PDF shows none. Files with a UTF-8 byte order mark are
   recognised there too.
 - Open: the quick price cell in the article list does not store such a number either, but gives no sign of it.
+
+### 24.12.2026 – Build 770 built and in the storage area (M, commit 1dcb695)
+Six unsigned APKs: Kontor 0.9.54 (770), Belege 0.1.9 (14), Scanner 0.1.0 (12), Zeiten 0.1.0 (7), Einkauf 0.1.0 (9), Termine 0.1.0 (6);
+versions right, no INTERNET, allowBackup off, no preset customer file. Source zip of the same commit next to them.
+Tests: full Kontor suite 874 green on 11168f9 (four classes failed in the big run and passed alone, causes known), all other apps green;
+1dcb695 adds only README, version notes and one test helper. Version notes are v5 (v4 plus two points).
+Not tested on a real device. The next code change starts version 771.

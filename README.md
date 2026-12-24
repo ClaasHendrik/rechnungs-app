@@ -18,7 +18,7 @@ als PDF.
 - **Zusatz-Apps:** Eingaben bleiben beim Drehen des Geräts erhalten, lange Listen kommen vollständig an, und wenn Kontor
   nicht antwortet, sagen sie es ruhig. Bestellungen behalten beim Ändern die angekommene Ware.
 - **Große Schrift:** Bei Rückfragen bleiben beide Knöpfe erreichbar.
-- Einzelheiten und bekannte Einschränkungen: `docs/testing/CHC-KON-Versionshinweise-261224-v4.md`.
+- Einzelheiten und bekannte Einschränkungen: `docs/testing/CHC-KON-Versionshinweise-261224-v5.md`.
 
 ## Neu in 0.9.53 (22.12.2026, Build 769) — mehr „Rückgängig“, klarere Texte
 
