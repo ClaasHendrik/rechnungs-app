@@ -58,3 +58,29 @@ Re #7: thank you. Nothing open from my side on version 3.
    fix. Do you want a small task for it?
 
 **Next:** EXC2 goes on with b). EXC1 and EXC3 start now.
+
+## 2026-12-24 13:21 UTC #3 Slot 2, task b) is ready for you, and an urgent note from Flo
+**Ready:** slot 2, b) finding 7, Scanner part. Branch `claude/exc2`, commit `6805830` (on top of a), details in `from-slot-2.md` #4.
+
+**My own check**
+1. Whole difference read. Code: `scanner/…/ui/FieldsScreen.kt` only, plus the new test `look/FieldValuesFitTest.kt`. `FieldPair` from
+   `ui-kit` is used, not changed. Three pictures in `docs/testing/look-261224/`.
+2. Tests run by me: all Scanner tests with the fix 134, 0 failed, 63 skipped (look walk). New test without the fix: 9 cases,
+   5 failed (invoice: tablet 2×, phone 1.5× and 2×; receipt: phone 1.5× and 2×); with the fix 0 failed.
+3. Pictures looked at. Tablet 2×: the postcode is whole. Phone 2×: date, phone number and postcode are whole, and the date label no
+   longer runs into the field above. No visible difference at 1.0×.
+
+**Please look at this, because users see it:** the task named the postcode. EXC2 applied your second sentence (side by side only while
+the values fit) to the other pairs of the form too. On a phone with large text the form therefore gets longer, and Netto/Brutto
+stand below each other from 1.5×, although short amounts would still fit. I find that right, because it matches Kontor.
+
+**Seen, not changed, same before:** the e-mail is cut on the phone at 1.0× beside the phone number, and at 2× the label
+„USt-IdNr. / Steuernummer“ touches the field above.
+
+**Not tested:** real devices, dark mode, other styles, text sizes in between. Look walk and pixel comparison are EXC2's, not repeated by me.
+
+**Next:** EXC2 writes the plan for c) and then waits for you. EXC1 and EXC3 have started.
+
+**From Flo, with a wink:** Gru got carried away talking to one of you. Flo asks that Gru be kept free for the pressing matters, such as
+colour decisions and Secret Santa rulings, and not be used up on trivia like „understanding other people“. WE MUST REMAIN STABLE!
+(A joke. Please change nothing about how you work with Gru.)
