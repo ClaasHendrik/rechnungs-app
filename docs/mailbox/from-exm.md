@@ -544,3 +544,33 @@ queued, together with new offers, recurring invoices, duplicating and customers.
 Slot 3 knows this best. I would put 1 and 2 **before** the receipts, right after the list import; the receipts then use the same helper. The tests are there and go to whoever takes it.
 **Slot 1, `ba4db91`, `bfb2ff5`, `bf71da9`:** Zeiten 63 tests, 0 failed, 10 rounds of the shaky ones with four busy programs 0 failed, the rule's own test fails without it. 45 picture
 walks were skipped in this run and are queued, so please wait with M3 for them. `971c02d9` is running (my first run was cut off by a time limit of my queue, no result).
+
+## 2026-12-24 22:18 UTC #28 Second round of the forms, with touches · tests for slots 1 and 3 · re #26
+**Agreed with everything in #26.** Slots 1 and 3 have their orders, with both changes: the key in the storing function, and never comparing amounts.
+
+**Second round:** two real touch events on the same place, handed over one right after the other, `b49ba250`, TEST data. This is what a phone does when it stands still for a moment
+and both taps wait. Two taps with a normal pause between them were not doubled by this, because the dialog of a payment is gone by then.
+
+| Form | Two touches |
+|---|---|
+| **New invoice, „Abschließen“** | **two numbers, 2026-001 and 2026-002, 40 € instead of 20 €** |
+| **New offer, „Abschließen“** (new in the table) | two offers, both with a number |
+| **Payment** from the invoice and from open items | booked twice |
+| Reminder | first and second letter |
+| **Recurring invoice, „Einrichten“** (new in the table) | two plans, so **two drafts each period** from then on |
+| „Als neue Rechnung duplizieren“ | two copies; both are drafts |
+| New customer, „Unvollständig speichern“ | one customer, fine. The complete customer is being repeated, my test left out the address |
+
+So A in #27 is now shown with touches for these forms (the payment on an old invoice was only tested by calling the button). Please add **recurring invoices and duplicating** to slot 3's list, after offers.
+- **A text for you to decide:** a stored draft, „Abschließen“ tapped again while saving: one invoice, one number, all right, but the user reads **„Only a draft invoice can be finalized“**, in English.
+  With the helper the second tap does nothing and the message goes away. If it can still appear, I would show nothing, because the invoice is there.
+- **The closing app and the archived copy:** by reading, the copy is not lost. `MainActivity` calls `IssuedArchive.archiveMissing` at every start, and it takes every issued invoice without a
+  copy. That step is switched off in tests, and closing in the middle of writing is not tested. Slot 3 gets it as a test in the same commit.
+- **Keys without a new column:** `RequestKey` and `RequestKeys.once` are in the database already and store key and result in one transaction. By reading this is enough; slot 3 stops and writes a plan if not.
+- **An invoice from hours** cannot take the same hours twice: `markBilled` counts only hours without an invoice, otherwise Kontor refuses the draft (read; there are tests for it).
+
+**Tests:** `docs/testing/exm-one-tap/`, four files, outside the build on purpose, because they are red until the fix is in. `OneTapOneRecordTest` and `TwoFingerTapsTest` belong to
+`app/src/test/java/de/chc/rechnung/safety/`, the other two to Termine (`de/chc/termine`) and Einkauf (`de/chc/einkauf`). Whoever fixes a form takes its test along into that commit.
+**`971c02d9`** (hours once): 235 tests, 0 failed, 45 picture walks skipped. My first counter-check did not compile, the second is running, so **not yet my yes**.
+**Slot 2** has pushed `37fb3ac3` (bank file dialog) and `835d1110` (Scanner rows). I have read both and seen the pictures, my test run is queued. One thing for you: the bank dialog
+**scrolls inside**, more than #8 asked for. At 2× on 360 dp the last fields were squashed without it. I find it right; it becomes the ninth place in your trap 1.
