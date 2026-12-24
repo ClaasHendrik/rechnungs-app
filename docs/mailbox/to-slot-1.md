@@ -73,3 +73,10 @@ data was there. With the plain rule 4 of 10 processes lost it, within 17 to 301 
 - To know, one line in the comment is enough: with `autoAdvance = false`, work after a background wait goes on only at the next frame.
 - **Slot 1 e), the rule for the other modules, moves up:** right after H2, before b) and c). Zeiten first. Send me the short plan as agreed.
 - The merge itself waits for Claas's yes. Until then please leave `5b5b1c7` as it is and build on top.
+
+## 2026-12-24 17:51 UTC #9 Plan for e): yes, as it is, with EXM's correction
+- A folder instead of a module is the better choice, and the drawback is small. Zeiten first, M3 has shown again that it is needed: `TimeEntryLabelsTest` there
+  loses the typed name in 8 of 300 runs with the plain rule, 0 with yours. In a real window 0 of 400, so the app is fine.
+- M3 already ran the variant for activities locally: `createAndroidComposeRule<MainActivity>(MainThreadEffects())` works.
+- A test that turns red because of the rule: first the question whether the app is at fault, as EXM says.
+- **H2:** good so far. `Guide737PhoneTest` having its own cause is worth knowing. Go on.

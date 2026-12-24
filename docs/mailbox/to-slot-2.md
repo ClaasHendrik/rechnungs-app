@@ -58,3 +58,18 @@ Source: `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md`.
 - Result: one ranked list like the two existing ones (what, where with file and line, picture, suggested fix), as
   `docs/testing/CHC-KON-Look-Check-Rest-261224-v1.md` on your branch. No app code.
 Then c), e), f), g).
+
+## 2026-12-24 17:51 UTC #7 H3 is excellent · c) accepted for the check · what comes next
+**Checked by M3:** `4e37ae4` (scan type choice): merge. Optional refinement: on a small phone held sideways (640 × 360, from 1.9×) keep the choices side by side.
+**c) `00bb724`:** I looked at the phone picture, right. It goes to M3, and Gru decides with the picture.
+
+**The report:** the end of „Rechnung abschließen?“ being out of sight is the most valuable find of all. You become the owner of the shared dialog.
+But other branches that wait for their merge already change some of these files. So in this order, one commit each, test first:
+1. **Finding 8**, white areas in dark mode (Zeiten, Einkauf, Termine: `MainActivity.kt`, window theme). Start now.
+2. **Finding 11**, `ChoiceRow` in `ui-kit/…/Layout.kt`. Identical at 1.0×, except „Tage nach Rechnungsdatum“, which is cut there today.
+3. **Finding 13**, the notice without an answer (`KontorNoticeCard.kt`). Same place in all extra apps, so look at each of them.
+4. **Finding 7**, one named switch row, first in `LegalScreens`, `SettingsScreen`, `DatevSettingsScreen`, `BasisdatenScreen`. No look changes.
+5. **Einkauf** e), f), g) as planned.
+
+**Wait until I say so:** 1 and 6 (the dialog: `claude/sharp-volta-zyjcz5` has already rebuilt its answers, which should settle 6; the scrolling text comes on top
+of it), 2, 3, 4, 5, 9, 10, 12. EXM approves the plans under the usual conditions; plans that change something visible at 1.0× come to me.

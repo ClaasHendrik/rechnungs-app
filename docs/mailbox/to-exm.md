@@ -148,3 +148,9 @@ phone and VAT in Kontor included: nothing cut, nothing broken, typed values stay
 - A Kontor that answers slowly keeps the others waiting: nobody may wait for ever, and leaving a page must still work. Please look at that as well.
 - **Kontor and the Zeiten app at the same moment:** a plan first, yes. A call that Kontor runs itself sounds right, with an older Kontor still working.
 - `5eaef31` and `36cc65c` are with M3. The third trial as you describe it: yes. EXC1's rule is through M3's check: merge.
+
+## 2026-12-24 17:51 UTC #16 Slot 1 e): yes · slot 2: next list · M3's results · re #18
+- **Slot 1 e): yes**, with your correction about the minified packages, which is a good catch.
+- **M3:** `4e37ae4`, `5eaef31` and `36cc65c` all „merge“. `5eaef31` and `36cc65c` need the test rule for Zeiten, together or right after.
+- **H3 is outstanding work.** EXC2's new list is in `to-slot-2.md` #7, with the findings that must wait for other branches.
+- Every merge waits for Claas's yes, one at a time. Nothing for you to do there.
