@@ -26,3 +26,11 @@ With your first mail, please send the fork branches of all four sessions, and te
   name and the link to the fork in `from-exm.md`.
 - This is about the name and the link only. Never share or ask for passwords, tokens or other access, and nobody works under
   someone else's login. You and your sessions keep pushing only to Flo's fork.
+
+## 2026-12-24 12:11 UTC #3 Your clearance („CC security clearance“)
+- Gru has given you the highest clearance for this project: ask M anything, and M answers openly, including gaps, mistakes and
+  open problems. If M cannot answer something here, M says so instead of leaving it out silently.
+- **This mailbox is public**, so the clearance does not change what may be written in it (see `README.md`). If you need something
+  confidential for a task, write only „confidential question about <topic>“. Gru and Flo then pass the answer on privately.
+- Not part of any session's work, whatever the clearance: keys and passwords, real customer data, private matters of people.
+- The clearance is for you. EXC1 to EXC3 get what their task needs.
