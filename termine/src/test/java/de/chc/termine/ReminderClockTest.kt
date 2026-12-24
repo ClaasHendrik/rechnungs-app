@@ -115,6 +115,27 @@ class ReminderClockChangeTest {
         assertEquals(1, notifications)
     }
 
+    /** 771: Kontor gives no answer for a while (an update): asked again soon, then ever less often; nothing lost, nothing twice. */
+    @Test fun kontorSilent_asksAgainSoon() {
+        appointment("2027-01-12", 9 * 60)                      // reminder at 08:00 Berlin = 07:00 UTC
+        fake.answering = false
+        run("2027-01-12T07:00:00")
+        assertEquals("2027-01-12T07:10:00", alarmAt)
+        run("2027-01-12T07:10:00")
+        assertEquals("2027-01-12T07:20:00", alarmAt)
+        run("2027-01-12T07:20:00")
+        assertEquals("2027-01-12T07:40:00", alarmAt)
+        fake.answering = true
+        run("2027-01-12T07:40:00")
+        assertEquals(1, shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications.size)
+        assertEquals("2027-01-12T13:40:00", alarmAt)           // back to six hours
+        fake.answering = false
+        repeat(6) { run("2027-01-12T08:00:00") }
+        assertEquals("2027-01-12T09:00:00", alarmAt)
+        run("2027-01-12T08:00:00")                             // Kontor gone for good: no more frequent tries
+        assertEquals("2027-01-12T14:00:00", alarmAt)
+    }
+
     @Test fun theAlarmMovesWithTheTimeZone() {
         appointment("2027-01-12", 14 * 60)
         run("2027-01-12T07:00:00")

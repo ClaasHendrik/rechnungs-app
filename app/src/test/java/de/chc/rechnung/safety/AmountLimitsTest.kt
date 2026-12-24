@@ -136,6 +136,30 @@ class HoursAmountsTest {
     }
 }
 
+/** 771: Kontor cannot store the draft: a clear answer, no draft, the hours stay open, and the same request works later. */
+@RunWith(AndroidJUnit4::class)
+class DraftFailsTest {
+    @Test fun saysSoAndKeepsTheHours(): Unit = runBlocking {
+        GuideSeed.base(app)
+        val c = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        val p = app.database.projectDao().upsert(Project(name = "TEST Dach", customerId = c))
+        val hours = app.database.timeEntryDao().upsert(TimeEntry(projectId = p, date = day, minutes = 120))
+        val sql = app.database.openHelper.writableDatabase
+        fun draft() = Z.draftResult(Z.json(KontorZeitenHandlers.call(app, Z.DRAFT_FROM_PROJECT, Z.draftRequestJson(
+            Z.DraftRequest(p, "TEST Dach", c, day.toString(), day.toString(), 0, listOf(Z.Line(0, "TEST Stunden", "2", "Std.", "50", TaxRateType.STANDARD.name, null)), entryIds = listOf(hours))),
+            android.os.Bundle().apply { putString(de.chc.verbund.PendingRequests.EXTRA, "TEST-key") })))
+        sql.execSQL("CREATE TRIGGER test_full BEFORE UPDATE ON time_entries BEGIN SELECT RAISE(ABORT, 'disk full'); END")
+        val r = draft()
+        assertFalse(r.ok)
+        assertEquals("Kontor konnte den Entwurf nicht anlegen. Bitte versuchen Sie es noch einmal.", r.error)
+        assertEquals(emptyList<Any>(), app.database.invoiceDao().getAll())
+        assertFalse(app.database.timeEntryDao().getById(hours)!!.isBilled)
+        sql.execSQL("DROP TRIGGER test_full")
+        assertTrue(draft().ok)
+        assertEquals(1, app.database.invoiceDao().getAll().size)
+    }
+}
+
 /** Purchasing and stock: refused with the name of the field, nothing stored. */
 @RunWith(AndroidJUnit4::class)
 class PurchaseAmountsTest {
