@@ -1,5 +1,6 @@
 package de.chc.rechnung.belege
 
+import de.chc.rechnung.data.FileLimits
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
@@ -38,7 +39,10 @@ object Belege {
         val f = file(context, name)
         when (a) {
             is Attachment.Image -> FileOutputStream(f).use { a.bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
-            is Attachment.FileUri -> context.contentResolver.openInputStream(a.uri)!!.use { input -> FileOutputStream(f).use { input.copyTo(it) } }
+            is Attachment.FileUri -> {
+                val whole = context.contentResolver.openInputStream(a.uri)!!.use { input -> FileOutputStream(f).use { FileLimits.copyCapped(input, it, FileLimits.ATTACHMENT) } }
+                if (!whole) { f.delete(); throw IllegalArgumentException(FileLimits.tooLarge(FileLimits.ATTACHMENT)) }
+            }
         }
         return name
     }

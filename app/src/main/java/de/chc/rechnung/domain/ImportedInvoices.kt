@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import de.chc.rechnung.data.FileLimits
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -143,9 +144,10 @@ object ImportedInvoices {
         }
         is Attachment.Pdf -> {
             val file = File(dir(context), "invoice_$invoiceId.pdf")
-            context.contentResolver.openInputStream(attachment.uri)!!.use { input ->
-                FileOutputStream(file).use { input.copyTo(it) }
+            val whole = context.contentResolver.openInputStream(attachment.uri)!!.use { input ->
+                FileOutputStream(file).use { FileLimits.copyCapped(input, it, FileLimits.ATTACHMENT) }
             }
+            if (!whole) { file.delete(); throw IllegalArgumentException(FileLimits.tooLarge(FileLimits.ATTACHMENT)) }
             file.absolutePath
         }
     }

@@ -1,5 +1,6 @@
 package de.chc.rechnung.verbund
 
+import de.chc.rechnung.data.FileLimits
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import androidx.room.withTransaction
@@ -38,7 +39,8 @@ object KontorBelegeHandlers {
                 C.ADD_FILE -> {
                     val name = safeName(arg) ?: return@runBlocking error("Der Dateiname fehlt.")
                     val pfd = extras?.getParcelable<ParcelFileDescriptor>(C.KEY_FILE) ?: return@runBlocking error("Die Datei fehlt.")
-                    val bytes = pfd.use { ParcelFileDescriptor.AutoCloseInputStream(it).use { s -> s.readBytes() } }
+                    val bytes = pfd.use { ParcelFileDescriptor.AutoCloseInputStream(it).use { s -> FileLimits.readCapped(s, FileLimits.ATTACHMENT) } }
+                        ?: return@runBlocking error(FileLimits.tooLarge(FileLimits.ATTACHMENT))
                     ok(store(app, name, bytes))
                 }
                 C.FILE -> {

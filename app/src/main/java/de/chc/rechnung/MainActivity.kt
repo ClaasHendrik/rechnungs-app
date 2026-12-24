@@ -1050,25 +1050,13 @@ private fun Bundle.getIdArg(): Long {
 /** Files handed to the app by other apps ("Öffnen mit", "Teilen"), picked up by [RechnungAppRoot]. */
 internal object IncomingFiles {
     /** 727 (review L6): incoming files above this size are refused instead of read into memory. */
-    const val MAX_BYTES = 20L * 1024 * 1024
+    const val MAX_BYTES = de.chc.rechnung.data.FileLimits.DOCUMENT
 
     /** A parsed incoming file waiting for "Speichern / Verwerfen" (review M4). */
     class Pending(val bytes: ByteArray, val name: String, val invoice: de.chc.rechnung.einvoice.EInvoiceReader.Invoice)
 
     /** Reads at most [max] bytes; null if the stream is longer. */
-    fun readCapped(input: java.io.InputStream, max: Long = MAX_BYTES): ByteArray? {
-        val out = java.io.ByteArrayOutputStream()
-        val buf = ByteArray(64 * 1024)
-        var total = 0L
-        while (true) {
-            val n = input.read(buf)
-            if (n < 0) break
-            total += n
-            if (total > max) return null
-            out.write(buf, 0, n)
-        }
-        return out.toByteArray()
-    }
+    fun readCapped(input: java.io.InputStream, max: Long = MAX_BYTES): ByteArray? = de.chc.rechnung.data.FileLimits.readCapped(input, max)
 
     val uri = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)
 
