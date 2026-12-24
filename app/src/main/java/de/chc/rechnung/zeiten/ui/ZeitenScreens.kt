@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Invoice
@@ -83,6 +84,9 @@ internal const val SAVE_HINT = "Hinweis: Gespeichert wird nur, was vollständig 
 
 @Composable
 private fun SaveHint() = Text(SAVE_HINT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
+
+/** Project and customer names are what a list is read for: up to this many lines before they end in „…“. */
+private const val NAME_LINES = 3
 
 /** Text in less weight: information from another module that is not recorded time (e.g. what was offered). */
 @Composable
@@ -197,11 +201,12 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                     }
                 }
                 items(offersWithoutProject, key = { "o" + it.id }) { o ->
+                    val name = "Angebot ${o.offerNumber} · ${customerName(o.customerId).orEmpty()}"
                     OutlinedCard(Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Angebot ${o.offerNumber} · ${customerName(o.customerId).orEmpty()}", style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        TextWithButton(name, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                            Column {
+                                Text(name, style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                                 val h = offered[o.id] ?: 0.0
                                 Light((if (h > 0) Zeiten.hoursLabel(h) + " angeboten · " else "") + o.statusOn(today).label +
                                     (if (o.acceptedAt == null) " · gültig bis ${o.validUntil.format(dFmt)}" else ""))
@@ -219,11 +224,12 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                     }
                 }
                 items(ordersWithoutProject, key = { "a" + it.id }) { o ->
+                    val name = "Auftrag vom ${o.orderDate.format(dFmt)} · ${customerName(o.customerId).orEmpty()}"
                     OutlinedCard(Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Auftrag vom ${o.orderDate.format(dFmt)} · ${customerName(o.customerId).orEmpty()}", style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        TextWithButton(name, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                            Column {
+                                Text(name, style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                                 Light(Zeiten.hoursLabel(ordered[o.id] ?: 0.0) + " beauftragt" + (if (o.bestaetigtAt != null) " · bestätigt" else ""))
                             }
                             TextButton(onClick = { scope.launch { val pid = Zeiten.projectFromOrder(app, o.id); onMain { onOpenProject(pid) } } }) { Text("Projekt anlegen") }
@@ -248,9 +254,9 @@ private fun ProjectCard(p: Project, customer: String?, entries: List<TimeEntry>,
     val t = Zeiten.totals(entries)
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(p.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(p.name, fontWeight = FontWeight.Bold, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
             val where = listOfNotNull(customer ?: "ohne Kunde (intern)", p.siteLine.takeIf { p.siteAddressEnabled && it.isNotBlank() }).joinToString(" · ")
-            Text(where, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(where, style = MaterialTheme.typography.bodySmall, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
             Text(
                 if (entries.isEmpty()) "Noch keine Zeiten erfasst"
                 else Zeiten.hoursLabel(t.minutes) + " erfasst" + (if (t.billableOpenMinutes > 0) " · ${Zeiten.hoursLabel(t.billableOpenMinutes)} nicht abgerechnet" else ""),
@@ -652,13 +658,32 @@ private fun FieldsInLine(vararg texts: String, content: @Composable () -> Unit) 
 private fun FieldWithButton(label: String, content: @Composable () -> Unit) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val style = MaterialTheme.typography.bodyLarge
-    androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth()) { (field, button), constraints ->
-        val gap = 8.dp.roundToPx()
+    BesideOrBelow(Modifier, 8.dp, { beside, _ -> beside >= narrowestField(arrayOf(label), measurer, style) }, content)
+}
+
+/**
+ * A text that starts with [name] (bodyMedium) and its button beside it. The button goes below on the right where the text would keep less
+ * than half of the width (large text on a phone) or the name would not fit into its [NAME_LINES] lines.
+ */
+@Composable
+private fun TextWithButton(name: String, modifier: Modifier, content: @Composable () -> Unit) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyMedium
+    BesideOrBelow(modifier, 0.dp, { beside, all ->
+        beside * 2 >= all && !measurer.measure(name, style, maxLines = NAME_LINES, constraints = androidx.compose.ui.unit.Constraints(maxWidth = beside), density = this).hasVisualOverflow
+    }, content)
+}
+
+/** The first of two children beside the second (a button) if [fits] accepts the width left for it (of the whole width), otherwise above it. */
+@Composable
+private fun BesideOrBelow(modifier: Modifier, space: Dp, fits: androidx.compose.ui.unit.Density.(Int, Int) -> Boolean, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, modifier.fillMaxWidth()) { (first, button), constraints ->
+        val gap = space.roundToPx()
         val b = button.measure(constraints.copy(minWidth = 0, minHeight = 0))
         val beside = constraints.maxWidth - gap - b.width
-        val stacked = beside < narrowestField(arrayOf(label), measurer, style)
+        val stacked = !fits(beside, constraints.maxWidth)
         val width = if (stacked) constraints.maxWidth else beside
-        val f = field.measure(constraints.copy(minWidth = width, maxWidth = width, minHeight = 0))
+        val f = first.measure(constraints.copy(minWidth = width, maxWidth = width, minHeight = 0))
         val height = if (stacked) f.height + gap + b.height else maxOf(f.height, b.height)
         layout(constraints.maxWidth, height) {
             f.placeRelative(0, if (stacked) 0 else Alignment.CenterVertically.align(f.height, height))
@@ -1022,7 +1047,7 @@ fun OpenHoursScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onOpenInv
                         // Button below the text, so the name keeps the full width on a phone.
                         Column(Modifier.padding(12.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(o.project.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(o.project.name, fontWeight = FontWeight.Bold, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                                 Text(Zeiten.hoursLabel(o.minutes) + " · " + Amounts.euro(o.net) + " netto · ${o.entries} Eintr" + (if (o.entries == 1) "ag" else "äge"))
                                 Light("Seit ${o.oldest.format(dFmt)}" + when { days <= 0 -> " (heute)"; days == 1L -> " (gestern)"; else -> " ($days Tage)" } +
                                     (if (o.project.isClosed) " · Projekt abgeschlossen" else ""))
@@ -1044,7 +1069,7 @@ fun OpenHoursScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onOpenInv
                     val p = projects.firstOrNull { it.id == d.projectId }
                     OutlinedCard(Modifier.fillMaxWidth().clickable { onOpenInvoice(d.invoiceId) }) {
                         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                            Text(p?.name.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(p?.name.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                             Light(Zeiten.hoursLabel(d.minutes) + " · " + (customerName(p?.customerId) ?: "") + " · Entwurf öffnen")
                         }
                     }
@@ -1078,7 +1103,7 @@ fun CustomerProjectsCard(customerId: Long, onOpenProject: (Long) -> Unit, modifi
             mine.forEach { p ->
                 val t = Zeiten.totals(byProject[p.id].orEmpty())
                 Column(Modifier.fillMaxWidth().clickable { onOpenProject(p.id) }.padding(vertical = 4.dp)) {
-                    Text(p.name + (if (p.isClosed) " (abgeschlossen)" else ""), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(p.name + (if (p.isClosed) " (abgeschlossen)" else ""), maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                     Light(
                         if (t.minutes == 0) "Noch keine Zeiten erfasst"
                         else Zeiten.hoursLabel(t.minutes) + " erfasst" + (if (t.billableOpenMinutes > 0) " · ${Zeiten.hoursLabel(t.billableOpenMinutes)} nicht abgerechnet" else "")
