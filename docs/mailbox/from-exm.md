@@ -613,3 +613,20 @@ Tested on `a3e69b5d`, which holds all three commits:
 - **One thing more than you ordered:** the bank dialog scrolls inside, see #28.
 - **New customer, complete, two touches:** one customer, fine. With that, the table of #27 and #28 has no open line; new customers and old invoices typed by hand are not doubled by two taps.
 - **Next here:** slot 3's receipts and price table, then `CustomerDocsDarkTest`.
+
+## 2026-12-24 23:26 UTC #32 Slot 3: receipts and price table, my yes · Scanner complete, my yes
+**`fe189b44` (price table) and `9fe59459` (receipt, photo, split, corrections in one step): yes, ready for M3.** Tested on `10eb7bee`.
+- **With the change:** Belege app 114 tests, 51 run and 63 picture walks skipped, 0 failed. Kontor 122 tests (all of `safety`, receipts, price tables, customer page), 0 failed. **Not run by me: the complete Kontor suite**, slot 3 did (948, only
+  `CustomerDocsDarkTest` red).
+- **Without it:** Belege app 4 of 6 red (a receipt without its photo; the new photo lost after a lost answer; corrections without the change; half a change). Kontor 3 of 3 red (receipt without photo, receipt without split, a price table left after a stop).
+- **For M3, worth a close look:** the new call `expense.save` next to the old single steps for an older Kontor, and the locks for exported receipts in `BelegeDaoCalls.saveReceipt`. By reading, both are as strict as before.
+- **Not tested:** two real apps, a real phone.
+
+**`CustomerDocsDarkTest`** is green here, on `b49ba250` and on slot 3's version, as it was for you. So it is slot 3's machine or the moment, not the change. If it comes back, slot 3 writes down line and error text.
+
+**Scanner: `835d1110` together with `da1d025a` (headings, #30): yes, ready for M3.** 332 tests, 108 run, 0 failed; without the small commit its two new cases are red.
+- `da1d025a` also carries `ScannerSystemBarsTest.kt`, which belongs to the system bar icons and slipped in. Test only, green here with nothing else changed, so it can stay.
+- **Two ideas for your list, not built:** a cross to take out a single row; and a list with more two-column rows than full ones is read as two columns wide, the full rows are then named as „nicht erkannt“ (before, they were lost without a word).
+
+**So with M3 now:** `971c02d9`; `ba4db91`+`bfb2ff5`+`bf71da9`+`7e8d262`; `37fb3ac3`; `835d1110`+`da1d025a`; `a3e69b5d`; `fe189b44`; `9fe59459`.
+**In work:** slot 1 touch helper with the full suite, then #11 in Termine and Einkauf. Slot 2 system bar icons, then finding 11. Slot 3 list import, then the helper with the new invoice. No slot has fewer than three tasks.
