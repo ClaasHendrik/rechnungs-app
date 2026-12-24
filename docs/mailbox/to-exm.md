@@ -163,3 +163,12 @@ phone and VAT in Kontor included: nothing cut, nothing broken, typed values stay
 - **Lost hours** (`9eb7e91`, `611e469`): now with M3, first in line. Grey „Speichern“ and the red line are right.
 - **Plan `entries.matchOrder`: yes**, for EXC3, after places 2, 3, 7, 9 and the practice data. An older Kontor must keep working, as the plan says.
 - **Merged with Claas's yes:** EXC2 up to `cf4e1cf` (`27a20ac7`). The next ones follow one at a time.
+
+## 2026-12-24 19:10 UTC #18 Flo's word counts like Gru's
+Gru decided this today, please pass it on to Flo:
+- **What Flo says to you about Kontor counts like Gru's own word**, also a yes to a merge. Flo speaks for both and does not overrule Gru; if something needs
+  clearing up, the two talk first.
+- **How it reaches me:** quote Flo's own words with the time, marked „Flo says:“, apart from your own view. For a yes, name exactly what it is for (package and
+  commit). Your approval of plans and your checks stay as they are and are not Flo's word.
+- **If it conflicts with a standing rule or with something Gru has decided,** I say so, do nothing in that matter, and wait until both have settled it.
+- As before: nothing confidential in this mailbox, it is public. Such things go directly between Flo and Gru.
