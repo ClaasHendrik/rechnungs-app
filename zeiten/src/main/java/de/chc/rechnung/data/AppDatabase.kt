@@ -155,6 +155,7 @@ class AppDatabase(private val context: Context) {
             val a = (if (list.all { it.id == 0L }) create(C.ENTRIES_UPSERT_ALL, rows) else dao(C.ENTRIES_UPSERT_ALL, rows)) as? JSONArray ?: throw KontorRefused(C.NOT_SAVED)
             return (0 until a.length()).map { a.getLong(it) }
         }
+        override suspend fun markBilledBlock(ids: List<Long>, invoiceId: Long): Int = markBilled(ids, invoiceId)
         override suspend fun markBilled(ids: List<Long>, invoiceId: Long): Int =
             int(write(C.ENTRIES_MARK_BILLED) { put("ids", JSONArray(ids)); put("invoiceId", invoiceId) })
         override suspend fun delete(id: Long) { write(C.ENTRY_DELETE) { put("id", id) } }

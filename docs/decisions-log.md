@@ -3364,3 +3364,8 @@ by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test 
   distributing and selling without restriction (registry.color.org/profile-library, "Licensing", read 24.12.2026); the file carries the ICC's
   copyright line. Conditions apply only to altered versions, so never change the file.
 - Corrected in all six apps: DM Mono has its own copyright line, and DM Sans names its project authors (texts from the font files).
+
+### 24.12.2026, 770: long id lists run in blocks (C5; checked by M3: clean)
+- Database queries with long id lists run in blocks of 900 (`data/InBlocks.kt`), so large data sets also work before Android 12; writes stay
+  all-or-nothing. Every new unlimited "IN (:ids)" must use it. Not tried on a real phone with Android 11 or older.
+- File clean-up for receipts is now covered by tests: a photo is deleted only when no receipt, correction or statement still names it.

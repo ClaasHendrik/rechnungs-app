@@ -141,6 +141,7 @@ class RemoteBelegeData(private val context: Context) {
         }
         override suspend fun delete(id: Long) { dao(C.EXPENSE_DELETE) { put("id", id) } }
         override suspend fun markExported(ids: List<Long>, at: Long) { dao(C.EXPENSE_MARK_EXPORTED) { put("ids", JSONArray(ids)); put("at", at) } }
+        override suspend fun markExportedBlock(ids: List<Long>, at: Long) = markExported(ids, at)
         override suspend fun corrections(expenseId: Long): List<ExpenseCorrection> = list(C.CORRECTIONS, J::correction) { put("expenseId", expenseId) }
         override suspend fun allCorrections(): List<ExpenseCorrection> = list(C.CORRECTIONS_ALL, J::correction)
         override suspend fun insertCorrection(c: ExpenseCorrection): Long = long(dao(C.CORRECTION_INSERT) { put("row", J.correction(c)) })
@@ -166,6 +167,7 @@ class RemoteBelegeData(private val context: Context) {
                 .flatMap { batch -> J.list(dao(C.LINES_FOR_MANY) { put("ids", JSONArray(batch)) } as JSONArray?, J::line) }
                 .sortedWith(compareBy<ExpenseLine>({ it.expenseId }, { it.id }))
         } catch (e: KontorRefused) { unanswered(e); emptyList() }
+        override suspend fun forExpensesBlock(ids: List<Long>) = forExpenses(ids)
         override suspend fun insertAll(lines: List<ExpenseLine>) { dao(C.LINES_INSERT) { put("rows", J.array(lines, J::line)) } }
         override suspend fun deleteFor(expenseId: Long) { dao(C.LINES_DELETE) { put("expenseId", expenseId) } }
     }
