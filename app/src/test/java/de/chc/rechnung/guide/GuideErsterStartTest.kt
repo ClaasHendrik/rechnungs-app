@@ -65,6 +65,8 @@ abstract class GuideErsterStartBase : GuideHarness() {
 
         waitForText("Übungsdaten anlegen")
         tap(text("Übungsdaten anlegen"))
+        // The tasks are on the page before the data exists; the button goes only once everything has been created.
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(androidx.compose.ui.test.hasText("Übungsdaten anlegen")).fetchSemanticsNodes().isEmpty() }
         waitForText("1. Angebot in eine Rechnung umwandeln")
         shot(n("D04_ueben"), 4, text("1. Angebot in eine Rechnung umwandeln"))
         runBlocking {

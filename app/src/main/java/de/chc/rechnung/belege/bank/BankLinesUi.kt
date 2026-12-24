@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -106,6 +107,9 @@ fun BankImportCard() {
     var uri by remember { mutableStateOf<android.net.Uri?>(null) }
     var review by remember { mutableStateOf(false) }
     val open by app.database.bankLineDao().observeOpenIncoming().collectAsState(initial = emptyList())
+    val byHand by app.database.bankLineDao().observeAdded().collectAsState(initial = emptyList())
+    var added by rememberSaveable { mutableStateOf(false) }
+    val removed: RemovedPayments = androidx.lifecycle.viewmodel.compose.viewModel(key = "RemovedPayments")
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) uri = it }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -116,8 +120,11 @@ fun BankImportCard() {
                 Text("Umsatz-Datei einlesen")
             }
             if (open.isNotEmpty()) Button(onClick = { review = true }) { Text(if (open.size == 1) "1 Zahlungseingang prüfen" else "${open.size} Zahlungseingänge prüfen") }
+            // Also when all are removed but „Rückgängig“ still waits for Kontor's answer.
+            if (byHand.isNotEmpty() || removed.removed != null) TextButton(onClick = { added = true }) { Text("Selbst hinzugefügte Zahlungen (${byHand.size})") }
         }
     }
+    if (added) AddedPayments(onClose = { added = false })
     uri?.let { BankStatementImport(it, onClose = { uri = null }) }
     if (review) BankLinesReview(onClose = { review = false })
 }
@@ -166,6 +173,56 @@ private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (
     )
 }
 
+/** The payments the user added with „Trotzdem hinzufügen“: one added by mistake can be removed here. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddedPayments(onClose: () -> Unit) {
+    val app = rechnungApp()
+    // The main thread named on purpose: a phone uses it anyway, but the compose test rule hands results over on the database's
+    // thread, also while the page is being measured, and crashed after many rounds (BankRemoveManyRoundsTest).
+    val lines by app.database.bankLineDao().observeAdded().collectAsState(initial = null, context = Dispatchers.Main)
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    // No question first: „Rückgängig“ brings back what was removed while the message shows (ui-rules 7, Claas 24.12.2026).
+    val state: RemovedPayments = androidx.lifecycle.viewmodel.compose.viewModel(key = "RemovedPayments")
+    val close = { state.close(); onClose() }
+    LaunchedEffect(state.removed) {
+        val shown = state.removed ?: return@LaunchedEffect
+        val message = shown.lines.singleOrNull()?.let { l -> "Entfernt: " + listOf(l.counterparty.trim().take(40), eur.format(l.amount)).filter { it.isNotEmpty() }.joinToString(", ") }
+            ?: "${shown.lines.size} Zahlungen entfernt"
+        val tapped = snackbar.showSnackbar(message, "Rückgängig", withDismissAction = shown.again,
+            duration = if (shown.again) androidx.compose.material3.SnackbarDuration.Indefinite else androidx.compose.material3.SnackbarDuration.Long)
+        if (tapped == androidx.compose.material3.SnackbarResult.ActionPerformed) state.undo(app) else state.done(shown)
+    }
+    LaunchedEffect(state.notice) { if (state.notice?.lineId == null && state.notice != null) list.animateScrollToItem(0) }
+    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Scaffold(snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) }, topBar = {
+            TopAppBar(
+                title = { Text("Selbst hinzugefügt") },
+                navigationIcon = { IconButton(onClick = close) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+            )
+        }) { padding ->
+            LazyColumn(Modifier.fillMaxSize().padding(padding), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { Text("Diese Zahlungen haben Sie mit „Trotzdem hinzufügen“ ergänzt. War eine doppelt? Dann entfernen Sie sie hier.", style = MaterialTheme.typography.bodySmall) }
+                state.notice?.takeIf { n -> lines.orEmpty().none { it.id == n.lineId } }?.let { n -> item { Text(n.text, color = if (n.calm) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } }
+                if (lines?.isEmpty() == true) item { Text("Zurzeit gibt es keine selbst hinzugefügten Zahlungen.") }
+                items(lines.orEmpty(), key = { it.id }) { line ->
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("${line.bookingDate.format(dmy)} · ${eur.format(line.amount)}", fontWeight = FontWeight.Bold)
+                            if (line.counterparty.isNotBlank()) Text(line.counterparty)
+                            if (line.reference.isNotBlank()) Text(line.reference, style = MaterialTheme.typography.bodySmall)
+                            state.notice?.takeIf { it.lineId == line.id }?.let { Text(it.text, color = MaterialTheme.colorScheme.error) }
+                            TextButton(onClick = { state.remove(app, line) }) { Text("Entfernen") }
+                        }
+                    }
+                }
+                item { de.chc.rechnung.ui.components.UndoSpace(snackbar) }
+            }
+        }
+    }
+}
+
 /**
  * S's review page: every imported incoming payment that still waits, with the suggested invoice. Right after an import
  * also, folded, the payments of the file that were already there ([imported]).
@@ -190,7 +247,11 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankI
         addedAnyway = addedAnyway + i // at once: a double tap adds it once
         scope.launch {
             val r = runCatching { BankImport.addAnyway(app, known[i], imported!!.format) }
-            if (r.getOrDefault(false)) snackbar.showSnackbar("Zahlung hinzugefügt")
+            val line = r.getOrNull()
+            if (line != null) snackbar.showUndo("Zahlung hinzugefügt") {
+                val problem = BankImport.remove(app, line)
+                if (problem == null) addedAnyway = addedAnyway - i else bookError = problem
+            }
             else { addedAnyway = addedAnyway - i; bookError = de.chc.rechnung.belege.BelegeHost.refusal(r.exceptionOrNull()) ?: "Die Zahlung konnte nicht hinzugefügt werden." }
         }
     }

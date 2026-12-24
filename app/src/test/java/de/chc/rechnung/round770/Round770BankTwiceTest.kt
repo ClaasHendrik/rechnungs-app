@@ -88,7 +88,7 @@ class BankAddAnywayTest : BankReviewBase() {
             BankImport.importCamt(app, file)
             val known = BankImport.importCamt(app, file).known.single()
             val before = dao.getAll().size
-            repeat(2) { assertTrue(BankImport.addAnyway(app, known, "CAMT")) }
+            repeat(2) { assertTrue(BankImport.addAnyway(app, known, "CAMT") != null) }
             assertEquals(before + 2, dao.getAll().size)
             assertEquals(BankImport.Result(0, 1, "CAMT"), BankImport.importCamt(app, file))
         }

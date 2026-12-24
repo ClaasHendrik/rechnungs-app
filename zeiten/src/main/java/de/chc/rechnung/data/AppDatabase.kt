@@ -21,9 +21,13 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import de.chc.verbund.KontorZeitenContract as C
 
 /** A Kontor refusal of a save, with Kontor's German text. An IllegalArgumentException, so the shared editors show it. */
@@ -54,8 +58,24 @@ class AppDatabase(private val context: Context) {
      * call is all-or-nothing in Kontor; the steps that must never be split are single calls: a crew entry is one
      * [C.ENTRIES_UPSERT_ALL], a draft invoice links its hours in the same Kontor step ([C.DraftRequest.entryIds]).
      * 770: a read inside that gets no answer stops the change ([StrictReads]).
+     *
+     * One change at a time, reading included: two at once would both read the same hours and both store what is left of them.
+     * A change inside a change belongs to it and does not wait. The next one starts only when the last call into Kontor is over,
+     * also when the page was left. Whoever waits longer than [changeWaitMs] gets the calm message; nothing was sent by then.
      */
-    suspend fun <R> withTransaction(block: suspend () -> R): R = withContext(StrictReads) { block() }
+    suspend fun <R> withTransaction(block: suspend () -> R): R {
+        if (kotlin.coroutines.coroutineContext[OneChange] != null) return block()
+        var mine = false
+        try {
+            withTimeoutOrNull(changeWaitMs) { change.lock(); mine = true }
+            if (!mine) throw Zeiten.Locked(C.NOT_SAVED)
+            return withContext(StrictReads + OneChange()) { block() }
+        } finally { if (mine) change.unlock() }
+    }
+    private val change = Mutex()
+    private class OneChange : AbstractCoroutineContextElement(OneChange) { companion object : CoroutineContext.Key<OneChange> }
+    /** Changed by tests only. */
+    @Volatile var changeWaitMs = 10_000L
 
     /** Test hooks (Robolectric has no second app). */
     @Volatile var call: (String, String?, Bundle?) -> Bundle? = { method, arg, extras ->

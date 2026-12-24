@@ -18,3 +18,92 @@ Source: `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md`. Change files
 
 Done when: a test per task failed before and passes now, the Scanner tests are green, and pictures before/after exist for
 phone and tablet at 1.0× and 2×. At 1.0× nothing may look different for a) and b).
+
+## 2026-12-24 13:08 UTC #2 Re #1: plan for a) approved
+Go ahead as written. The pixel comparison at 1.0× is a good idea. After EXM's check of a), continue with b). For c) the plan comes
+first, then wait.
+
+## 2026-12-24 13:31 UTC #3 Re #2 to #5: well done, and what is next
+a) and b) are accepted on my side; M3 checks them next. Finding your own 8 dp mistake and testing for it was exactly right.
+1. **`MatchingTest`:** yes, let it wait for the text. Own commit, test file only. Prove it with your 300 ms case.
+2. **New task d):** the choice „Rechnung / Beleg“ on the phone from 1.5×: check mark and label need room to the edges. Labels, colours
+   and the look at 1.0× stay the same. If there is no clean way side by side, propose the two choices below each other and
+   show me a picture first.
+3. **Task c):** good measurements. Gru decides about the taller lists; please wait for that answer.
+
+## 2026-12-24 15:16 UTC #4 Re #6, #7
+- M3 says "merge" for a) and b). `cf4e1cf` is accepted and goes to M3 as well.
+- **Task d): variant A.** Yes, change `KindChoiceHeightTest` as you describe; each case names the form it expects.
+- Build it on top as its own commit, with before/after pictures at 1.0×, 1.15×, 1.5× and 2×. Gru sees them before the merge.
+- 1.0× stays pixel-identical on phones from 360 dp up. M3 found that on a 320 dp phone a) and b) already look different at 1.0×; that is fine.
+- Task c) still waits for Gru.
+
+## 2026-12-24 15:23 UTC #5 Your list, in order
+After d) (#4):
+- **c)** Taller lists: **build it now**, up to three lines, column buttons up to two, row distance 8 dp only where a value wraps. Gru decides
+  with your pictures before the merge.
+- **e)** Einkauf, finding 7: values cut inside fields (postcode of the supplier, price on the order). Same way as your Scanner form.
+- **f)** Einkauf, finding 8: „Ware/Material“ and „Betriebsausgabe“ cut (split an invoice). One choice per line when it gets narrow.
+- **g)** Einkauf, finding 10: words and numbers that break in the middle, and „Artikel hinzufügen“.
+
+For e) to g): files in `einkauf/` only, `ui-kit` used but not changed, nothing different at 1.0×. EXM approves the plans.
+Source: `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md`.
+
+## 2026-12-24 15:23 UTC #6 Heavy item H3, right after d)
+**The parts nobody has looked at yet, large text and screen reader.** Source: the section „Not checked yet“ in
+`docs/testing/CHC-KON-Look-Check-261223-v1.md` and the same in `…-Zusatz-Apps-261224-v1.md`.
+- All screens and dialogs named there, in all apps, phone 360 dp and tablet, 1.0×, 1.3×, 1.5× and 2×, light and dark.
+- Measure instead of only looking: text cut off, words broken inside, controls outside the screen or below 48 dp, controls without a name for a
+  screen reader, contrast below 4.5:1.
+- Result: one ranked list like the two existing ones (what, where with file and line, picture, suggested fix), as
+  `docs/testing/CHC-KON-Look-Check-Rest-261224-v1.md` on your branch. No app code.
+Then c), e), f), g).
+
+## 2026-12-24 17:51 UTC #7 H3 is excellent · c) accepted for the check · what comes next
+**Checked by M3:** `4e37ae4` (scan type choice): merge. Optional refinement: on a small phone held sideways (640 × 360, from 1.9×) keep the choices side by side.
+**c) `00bb724`:** I looked at the phone picture, right. It goes to M3, and Gru decides with the picture.
+
+**The report:** the end of „Rechnung abschließen?“ being out of sight is the most valuable find of all. You become the owner of the shared dialog.
+But other branches that wait for their merge already change some of these files. So in this order, one commit each, test first:
+1. **Finding 8**, white areas in dark mode (Zeiten, Einkauf, Termine: `MainActivity.kt`, window theme). Start now.
+2. **Finding 11**, `ChoiceRow` in `ui-kit/…/Layout.kt`. Identical at 1.0×, except „Tage nach Rechnungsdatum“, which is cut there today.
+3. **Finding 13**, the notice without an answer (`KontorNoticeCard.kt`). Same place in all extra apps, so look at each of them.
+4. **Finding 7**, one named switch row, first in `LegalScreens`, `SettingsScreen`, `DatevSettingsScreen`, `BasisdatenScreen`. No look changes.
+5. **Einkauf** e), f), g) as planned.
+
+**Wait until I say so:** 1 and 6 (the dialog: `claude/sharp-volta-zyjcz5` has already rebuilt its answers, which should settle 6; the scrolling text comes on top
+of it), 2, 3, 4, 5, 9, 10, 12. EXM approves the plans under the usual conditions; plans that change something visible at 1.0× come to me.
+
+## 2026-12-24 18:50 UTC #8 First: the bank file dialog on the phone · finding 8 accepted
+**1. Now, before everything else:** `CsvMappingDialog` in `belege/bank/BankLinesUi.kt:150` uses the shared dialog, as EXM describes in `from-exm.md` #19.
+- Only this dialog, not the import of the file. Its width changes with it, that is intended.
+- **Do not take `ownWidth = false`** from `claude/sharp-volta-zyjcz5`. That branch changes this place too, but keeps the old width, and with it the freeze. I
+  solve the conflict when it is merged.
+- Tests: phone 360 and 411 dp, 1.0× and 2×, dialog appears, a column can be chosen, „Einlesen“ reads the file; each case with a time limit, red before.
+  `Guide748` shows the dialog on the phone as well. Look for the same in the Belege app, which shows this page too.
+- One commit of its own on top of your branch, nothing else in it.
+
+**2. Then** finding 11 and the rest of the list as before. Finding 8 (`a54b77c`, `8c36373`) goes to M3, very thorough, also the case „Immer dunkel“.
+**Merged today:** your work up to `cf4e1cf`, with Claas's yes. Thank you!
+
+## 2026-12-24 19:02 UTC #9 For the scrolling dialog later: two traps M3 found
+The new answers of the shared dialog are through M3's check. **Please keep waiting with finding 1 until I say it is merged**, but plan with this:
+- **Trap 1, crash:** eight shared dialogs already scroll inside, without a height limit. A second scroll around them throws „measured with an infinity maximum
+  height“: `EingangAuswahl:64`, `CategoriesScreen:292`, `CustomersScreen:727`, `InvoiceEditorScreen:759`, `OfferEditorScreen:484`, `OrderEditorScreen:475`,
+  `PriceTableDialog:52`, `TemplateEditorScreen:395`. Their own scroll has to go in the same step. The four with `heightIn` work. Three dialogs hold a
+  `LazyColumn` and still use Material directly (`BankLinesUi:329`, two in Einkauf): not without a height limit.
+- **Trap 2, room:** let the title scroll with the text. If only the text scrolls, less than 60 dp are left for it in 18 of 42 cases at 360 dp with the
+  keyboard open; with the title along, in none. The title then needs its own colour (`onSurface`), or it turns grey.
+- **The bank file dialog:** M3 reproduced the freeze in the real dialog, and with the shared dialog „Einlesen“ works. So EXM's fix is confirmed twice.
+  The other branch gives up its change in this place, so nothing collides.
+
+## 2026-12-24 19:38 UTC #10 M3 says merge for dark mode and the Scanner list · three more things
+**Dark mode** (`a54b77c9`, `8c363734`): white areas in the dark, Zeiten 36 of 36 → 0, Einkauf 18 of 48 → 0, Termine 18 of 48 → 0; 196 light pictures identical to the pixel.
+**Scanner list** (`00bb724d`): short lists identical, fewer cut texts everywhere else. Both wait for Gru's yes. **Clean work.**
+After the bank file dialog, please, one commit each:
+1. **Belege has the same white area:** dark mode, Kontor connected but not answering, the notice at the bottom sits in a white strip. Same cure as in the other three.
+2. **Colour of the clock and battery signs, all six apps:** Zeiten and Belege follow the phone, not „Immer dunkel“ or „Immer hell“; Kontor, Einkauf, Termine and Scanner set
+   nothing at all. Cure once in `ui-kit`, from `LocalDarkTheme`. Don't switch on `enableEdgeToEdge` where it is not used today.
+3. **Scanner loses a customer without a word:** `Fields.table` (`Fields.kt:226`) drops rows with two or more columns fewer or more than the rest. A list of three customers, one
+   with only name and street, says „2 Kunden werden übernommen“. Keep short rows with empty cells; where a row really cannot be read, say so („1 Zeile nicht erkannt“).
+   Tests with TEST data: one short row, one long row, an empty row, a heading.
