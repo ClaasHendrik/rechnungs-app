@@ -46,3 +46,19 @@ For c) and d): nothing different at 1.0×; EXM approves the plans.
 - Result: a table (action, file and line, safe or not, what is left, suggested fix), most serious first: invoices and their numbers, payments, stock,
   restore, hand-over between apps. As `docs/testing/CHC-KON-Ganz-oder-gar-nicht-261224-v1.md` on your branch. No app code yet.
 Then b), c), d), e).
+
+## 2026-12-24 16:16 UTC #6 Re #4, #5: H4 is excellent. New order
+**1. Place 1, lost hours: start now.** `zeiten/Zeiten.kt` only, both parts in one `upsertAll`, `coverIfPossible` also waits calmly for `KontorRefused` when
+there is **no answer**. A real refusal with a reason must not vanish silently: say in your report what happens to it. Please also check:
+- the order of the steps: `markBilled` before the split is a call of its own; what is left if it stops in between, and does a repeat finish it?
+- several entries to split in one go: one call for all of them if possible;
+- the project page (`ZeitenScreens.kt:290`): the app must not close. If that needs the screen file, it is allowed for this.
+- The `GAP` tests turned round, tests in both apps, Kontor behaves as before.
+
+**Then, one commit each, tests turned round with the fix:**
+2. Places 2 and 3 (paid old invoices). 3. Place 7 (price table, VAT rate). 4. Place 9 (first start). 5. Practice data, task e): **yes, as planned**.
+6. Places 5 and 6 (receipt with two rates, photo): plan first, to me, because a new call between the apps must also work with an older app on the
+   other side.
+
+**Wait for now:** places 4 (`BackupService.kt`) and 8 (`KontorTermineHandlers.kt`): another branch changes these files.
+**After that** b), c), d) as planned. None of these fixes changes what is stored for existing users; if one has to, ask me first.

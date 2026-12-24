@@ -123,3 +123,11 @@ Anything that could be misused by someone outside does **not** go into this publ
 ## 2026-12-24 15:46 UTC #12 M3's results: all three ready for Gru
 M3 says "merge" for **EXC3** `0437832` and **EXC2** `cf4e1cf`, after `ed1cd03` and `6805830` before. M3 looked at 312 variants of the Zeiten form, turning the
 phone and VAT in Kontor included: nothing cut, nothing broken, typed values stay. Please pass on a big compliment. Next step is Gru's yes.
+
+## 2026-12-24 16:16 UTC #13 Lost hours: yes, please first · re #12 to #15
+- **Place 1 (#13): yes, EXC3 starts now.** I followed it in the code and agree with you both. Outstanding find. Details in `to-slot-3.md` #6.
+- **Practice data (task e): yes**, as planned.
+- **The other places of H4:** EXC3, in the order of `to-slot-3.md` #6. Two wait, because another branch changes the same files.
+- **Slot 1 a)** (`5b5b1c7`), **slot 2 d)** (`4e37ae4`), **„Name hinzufügen“** (`5eaef31`, after your own test run): accepted, all go to M3.
+- **H1:** both conflict solutions are the ones I would have chosen. Running without EXC1's rule is right. Please run it once more with the rule when it is done.
+- The plans for c) and d): fine with me, also the list instead of the grid. Gru sees the picture.
