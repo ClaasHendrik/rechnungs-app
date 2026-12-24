@@ -71,7 +71,7 @@ abstract class ScreenWalk : GuideHarness() {
     protected fun reachable(node: SemanticsNodeInteraction) {
         // A page can still load something above the button and push it a little: scroll again until it stays.
         fun whole() = node.fetchSemanticsNode().let { it.boundsInRoot.width >= it.size.width - 1 && it.boundsInRoot.height >= it.size.height - 1 }
-        for (attempt in 1..5) { scrollTo(node); if (whole()) break; Thread.sleep(200); compose.waitForIdle() }
+        for (attempt in 1..5) { scrollTo(node); Thread.sleep(200); compose.waitForIdle(); if (whole()) break }
         node.assertIsDisplayed()
         val n = node.fetchSemanticsNode()
         val shown = n.boundsInRoot
