@@ -139,7 +139,7 @@ fun WeekScreen(reload: Int, today: LocalDate, wide: Boolean, view: String, onVie
             }
         }
         ExtendedFloatingActionButton(
-            text = { Text("Neuer Termin") }, icon = { Icon(Icons.Filled.Add, null) },
+            text = { Text("Neuer Termin") }, icon = { Icon(Icons.Filled.Add, "Neuer Termin") },
             onClick = { onNew(if (monday == mondayOf(today)) today else monday) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )

@@ -98,7 +98,7 @@ fun OrdersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
             items(shown, key = { it.id }) { o -> OrderCard(o, suppliers[o.supplierId]) { onOpen(o.id) } }
         }
         ExtendedFloatingActionButton(
-            text = { Text("Neue Bestellung") }, icon = { Icon(Icons.Filled.Add, null) }, onClick = onNew,
+            text = { Text("Neue Bestellung") }, icon = { Icon(Icons.Filled.Add, "Neue Bestellung") }, onClick = onNew,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }

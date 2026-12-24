@@ -92,7 +92,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
         floatingActionButton = {
             if (readOnlyNotice == null) ExtendedFloatingActionButton(
                 onClick = { if (tab == 0) onOpenExpense(0) else onOpenStatement(0) },
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                icon = { Icon(Icons.Filled.Add, contentDescription = if (tab == 0) "Beleg erfassen" else "Kontoauszug hinzufügen") },
                 text = { Text(if (tab == 0) "Beleg erfassen" else "Kontoauszug hinzufügen") },
             )
         }
