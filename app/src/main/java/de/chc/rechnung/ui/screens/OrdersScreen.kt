@@ -89,14 +89,14 @@ private fun OrderRow(order: Order, customerName: String, selected: Boolean = fal
     ListItem(
         headlineContent = { Text(customerName) },
         supportingContent = { Text(order.orderDate.format(orderDateFmt)) },
-        trailingContent = { StatusChip(order.status) },
+        trailingContent = { OrderStatusChip(order.status) },
         colors = if (selected) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
         modifier = Modifier.focusFrame(androidx.compose.ui.graphics.RectangleShape).clickable(onClick = onClick)
     )
 }
 
 @Composable
-private fun StatusChip(status: OrderStatus) {
+internal fun OrderStatusChip(status: OrderStatus) {
     val kind = when (status) {
         OrderStatus.OFFEN -> de.chc.rechnung.ui.components.StatusKind.OPEN // 724: tester wanted "Offen" to stand out
         OrderStatus.BESTAETIGT -> de.chc.rechnung.ui.components.StatusKind.WARNING

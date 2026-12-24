@@ -54,6 +54,8 @@ object BelegeDaoCalls {
     suspend fun page(pages: BelegePageDao, r: JSONObject, p: VerbundPaging.Request): android.os.Bundle? = when (r.getString("op")) {
         C.EXPENSES_ALL -> paged(p, pages.expenses(p.after, p.limit + 1), { it.id }, J::expense)
         C.EXPENSES_BETWEEN -> paged(p, pages.expensesBetween(LocalDate.parse(r.getString("from")), LocalDate.parse(r.getString("to")), p.after, p.limit + 1), { it.id }, J::expense)
+        C.CORRECTIONS_ALL -> paged(p, pages.corrections(p.after, p.limit + 1), { it.id }, J::correction)
+        C.STATEMENTS_ALL -> paged(p, pages.statements(p.after, p.limit + 1), { it.id }, J::statement)
         C.BANK_ALL -> paged(p, pages.bankLines(p.after, p.limit + 1), { it.id }, J::bankLine)
         C.BANK_OPEN -> paged(p, pages.openBankLines(p.after, p.limit + 1), { it.id }, J::bankLine)
         C.BANK_OPEN_INCOMING -> paged(p, pages.openIncomingBankLines(p.after, p.limit + 1), { it.id }, J::bankLine)

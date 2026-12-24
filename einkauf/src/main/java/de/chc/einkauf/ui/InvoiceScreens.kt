@@ -48,8 +48,11 @@ fun InvoicesList(reload: Int, onOpen: (Long) -> Unit, onChanged: () -> Unit) {
     var picked by remember { mutableStateOf<android.net.Uri?>(null) }
     var round by remember { mutableIntStateOf(0) }
     LaunchedEffect(reload, round) {
-        list = app.source.receivedInvoices()
-        suppliers = app.source.suppliers().orEmpty()
+        val invoices = app.source.receivedInvoices()
+        val known = app.source.suppliers()
+        // Without the suppliers every invoice would look like a stranger's and „Alles geprüft“: then there is no list.
+        list = if (known == null) null else invoices
+        suppliers = known.orEmpty()
         loaded = true
     }
     LaunchedEffect(picked) {
@@ -75,7 +78,7 @@ fun InvoicesList(reload: Int, onOpen: (Long) -> Unit, onChanged: () -> Unit) {
         message?.let { m -> item { Text(m, style = MaterialTheme.typography.bodyMedium) } }
         when {
             !loaded -> Unit
-            list == null -> item { Hint("Kontor hat gerade nicht geantwortet. Ihre Lieferantenrechnungen erscheinen hier, sobald Kontor erreichbar ist.") }
+            list == null -> item { Hint("Ihre Lieferantenrechnungen erscheinen hier, sobald Kontor antwortet.") }
             all.isEmpty() -> item { Hint("Noch keine Lieferantenrechnungen. E-Rechnungen, die Sie in Kontor empfangen, erscheinen hier.") }
         }
         if (open.isNotEmpty()) item { Section("Zu prüfen") }
@@ -117,9 +120,11 @@ private fun InvoiceCard(inv: C.ReceivedInvoice, state: String, onOpen: (Long) ->
 fun InvoiceScreen(id: Long, onBack: () -> Unit, onSaved: () -> Unit) {
     val app = einkaufApp()
     var inv by remember { mutableStateOf<C.ReceivedInvoice?>(null) }
-    var suppliers by remember { mutableStateOf<List<C.Supplier>>(emptyList()) }
-    var articles by remember { mutableStateOf<List<C.Article>>(emptyList()) }
-    var orders by remember { mutableStateOf<List<C.Order>>(emptyList()) }
+    var gone by remember { mutableStateOf(false) }
+    /** null = not read (yet). The form needs all three: without them it would suggest wrongly or call the sender unknown. */
+    var supplierList by remember { mutableStateOf<List<C.Supplier>?>(null) }
+    var articleList by remember { mutableStateOf<List<C.Article>?>(null) }
+    var orderList by remember { mutableStateOf<List<C.Order>?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var orderId by rememberSaveable { mutableStateOf<Long?>(null) }
     var kinds by rememberSaveable { mutableStateOf<Map<Int, String>>(emptyMap()) }
@@ -129,16 +134,26 @@ fun InvoiceScreen(id: Long, onBack: () -> Unit, onSaved: () -> Unit) {
     var saving by remember { mutableStateOf(false) }
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
     var filled by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(id) {
-        suppliers = app.source.suppliers().orEmpty()
-        articles = app.source.articles(all = true).orEmpty()
-        orders = app.source.orders().orEmpty()
-        val i = app.source.receivedInvoices()?.firstOrNull { it.id == id }
-        inv = i
-        if (i != null && !filled) {
+    val suppliers = supplierList.orEmpty()
+    val articles = articleList.orEmpty()
+    val orders = orderList.orEmpty()
+    val retries = kontorRetries()
+    LaunchedEffect(id, retries) {
+        app.source.suppliers()?.let { supplierList = it }
+        app.source.articles(all = true)?.let { articleList = it }
+        app.source.orders()?.let { orderList = it }
+        app.source.receivedInvoices()?.let { all ->
+            inv = all.firstOrNull { it.id == id }
+            gone = inv == null
+        }
+        val i = inv
+        val sup = supplierList
+        val arts = articleList
+        val ords = orderList
+        if (i != null && sup != null && arts != null && ords != null && !filled) {
             filled = true
             orderId = i.purchaseOrderId
-            val s = Splits.suggest(i, suppliers, articles, orders)
+            val s = Splits.suggest(i, sup, arts, ords)
             suggested = s.mapValues { it.value.kind }
             // Decided lines keep their decision; open ones start with the suggestion.
             kinds = Splits.indexes(i).associateWith { idx -> i.splits.firstOrNull { it.lineIndex == idx }?.kind ?: s[idx]?.kind ?: Splits.BETRIEBSAUSGABE }
@@ -152,7 +167,8 @@ fun InvoiceScreen(id: Long, onBack: () -> Unit, onSaved: () -> Unit) {
     LaunchedEffect(orderId) {
         val cur = inv ?: return@LaunchedEffect
         if (cur.purchaseOrderId == orderId && suggested.isNotEmpty()) return@LaunchedEffect
-        val s = Splits.suggest(cur.copy(purchaseOrderId = orderId), suppliers, articles, orders)
+        val s = Splits.suggest(cur.copy(purchaseOrderId = orderId), supplierList ?: return@LaunchedEffect,
+            articleList ?: return@LaunchedEffect, orderList ?: return@LaunchedEffect)
         val untouched = kinds.filter { (idx, k) -> suggested[idx] == k && cur.splits.none { it.lineIndex == idx } }.keys
         kinds = kinds + untouched.associateWith { s[it]?.kind ?: Splits.BETRIEBSAUSGABE }
         suggested = s.mapValues { it.value.kind }
@@ -172,8 +188,12 @@ fun InvoiceScreen(id: Long, onBack: () -> Unit, onSaved: () -> Unit) {
         if (a.ok) onSaved() else error = a.error
     }
     val title = i?.let { "Rechnung ${it.number}" } ?: "Lieferantenrechnung"
-    if (i == null) {
-        FormScreen(title, onBack, saveEnabled = false, onSave = {}, error = if (loaded) "Diese Rechnung ist in Kontor gerade nicht zu finden." else null) {}
+    if (i == null || supplierList == null || articleList == null || orderList == null) {
+        WaitingScreen(title, onBack, when {
+            !loaded -> null
+            gone -> "Diese Rechnung ist in Kontor gerade nicht zu finden."
+            else -> "Die Rechnung erscheint hier, sobald Kontor antwortet."
+        })
         return
     }
     val asking = known || takeOver

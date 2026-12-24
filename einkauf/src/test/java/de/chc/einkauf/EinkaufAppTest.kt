@@ -145,7 +145,7 @@ class EinkaufAppTest {
         app.kontor = { KontorState.MISSING }
         start()
         rule.onNodeWithText("Bitte installieren Sie Kontor", substring = true).assertExists()
-        rule.onNodeWithText("Kontor hat gerade nicht geantwortet", substring = true).assertExists()
+        rule.onNodeWithText("erscheinen hier, sobald Kontor antwortet", substring = true).assertExists()
     }
 
     @Test fun appIsCalledEinkaufUndLager() {

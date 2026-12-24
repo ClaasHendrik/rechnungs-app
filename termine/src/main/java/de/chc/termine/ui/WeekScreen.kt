@@ -115,7 +115,7 @@ fun WeekScreen(reload: Int, today: LocalDate, wide: Boolean, view: String, onVie
             }
             when {
                 !loaded -> Unit
-                week == null -> item { Hint("Kontor hat gerade nicht geantwortet. Ihre Termine erscheinen hier, sobald Kontor erreichbar ist.") }
+                week == null -> item { Hint("Ihre Termine erscheinen hier, sobald Kontor antwortet.") }
                 view == VIEW_STAFF && wide -> item { StaffGrid(all, people, monday, today, onOpen) }
                 view == VIEW_STAFF -> {
                     if (all.isEmpty()) item { Hint("Diese Woche sind keine Termine eingetragen.") }

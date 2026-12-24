@@ -50,10 +50,13 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
     var endDate by rememberSaveable { mutableStateOf(day) }
     var start by rememberSaveable { mutableStateOf("") }
     var end by rememberSaveable { mutableStateOf("") }
-    var customers by remember { mutableStateOf<List<C.Kunde>>(emptyList()) }
+    /** null = not read (yet): never the same as „there are no customers“. */
+    var customers by remember { mutableStateOf<List<C.Kunde>?>(null) }
+    var loaded by remember { mutableStateOf(false) }
     var customerId by rememberSaveable { mutableStateOf<Long?>(null) }
     var customerQuery by rememberSaveable { mutableStateOf("") }
     var links by remember { mutableStateOf(C.Links()) }
+    var linksMissing by remember { mutableStateOf(false) }
     /** "O:<id>" order, "A:<id>" offer, "P:<id>" project, null = none. */
     var link by rememberSaveable { mutableStateOf<String?>(null) }
     var addressMode by rememberSaveable { mutableStateOf("CUSTOMER") }
@@ -61,7 +64,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
     var houseNumber by rememberSaveable { mutableStateOf("") }
     var postalCode by rememberSaveable { mutableStateOf("") }
     var city by rememberSaveable { mutableStateOf("") }
-    var known by remember { mutableStateOf<List<String>>(emptyList()) }
+    var known by remember { mutableStateOf<List<String>?>(null) }
     var workers by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     var newWorker by rememberSaveable { mutableStateOf("") }
     var repeat by rememberSaveable { mutableStateOf<String?>(null) }
@@ -75,9 +78,10 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
     var filled by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(id) {
-        customers = app.source.customers().orEmpty()
-        known = app.source.workers().orEmpty()
+    val retries = kontorRetries()
+    LaunchedEffect(id, retries) {
+        app.source.customers()?.let { customers = it }
+        app.source.workers()?.let { known = it }
         if (id != 0L) app.source.get(id)?.let { t ->
             base = t
             if (filled) return@let
@@ -94,8 +98,13 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
             customerId = presetCustomerId
             presetOrderId?.let { link = "O:$it" }
         }
+        loaded = true
     }
-    LaunchedEffect(customerId) { links = customerId?.let { app.source.links(it) } ?: C.Links() }
+    LaunchedEffect(customerId, retries) {
+        val read = customerId?.let { app.source.links(it) }
+        linksMissing = customerId != null && read == null
+        links = read ?: C.Links() // never another customer's orders
+    }
 
     val startMin = start.takeIf { it.isNotBlank() }?.let(C::parseClock)
     val endMin = end.takeIf { it.isNotBlank() }?.let(C::parseClock)
@@ -106,6 +115,12 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
         !severalDays && startMin != null && endMin != null && endMin <= startMin -> "Das Ende liegt vor dem Beginn."
         severalDays && endDate.isBefore(date) -> "Der letzte Tag liegt vor dem ersten."
         else -> null
+    }
+
+    // Changing an appointment: no form before its content is there.
+    if (id != 0L && !filled) {
+        WaitingScreen("Termin ändern", onBack, if (loaded) "Diesen Termin gibt es nicht mehr – oder Kontor hat gerade nicht geantwortet." else null)
+        return
     }
 
     FormScreen(
@@ -157,21 +172,27 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
         }
 
         Section("Kunde (optional)")
-        val chosen = customers.firstOrNull { it.id == customerId }
-        if (chosen != null) {
+        val chosen = customers?.firstOrNull { it.id == customerId }
+        // Chosen, but the list did not come: still shown as chosen, never as an empty search field.
+        val chosenName = chosen?.let { c -> c.name + c.address.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty() }
+            ?: (base?.takeIf { it.customerId == customerId }?.customerName?.ifBlank { null } ?: "Kunde gewählt – der Name folgt")
+                .takeIf { customerId != null && customers == null }
+        if (chosenName != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(chosen.name + chosen.address.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Text(chosenName, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 TextButton(onClick = { customerId = null; link = null }) { Text("Kunde entfernen") }
             }
         } else {
             Field("Kunde suchen", customerQuery) { customerQuery = it }
-            if (customerQuery.isNotBlank()) customers.filter { it.name.contains(customerQuery, true) || it.number.contains(customerQuery, true) }.take(6).forEach { k ->
+            if (customers == null && loaded) Text("Ihre Kunden erscheinen hier, sobald Kontor antwortet.", style = MaterialTheme.typography.bodySmall)
+            if (customerQuery.isNotBlank()) customers.orEmpty().filter { it.name.contains(customerQuery, true) || it.number.contains(customerQuery, true) }.take(6).forEach { k ->
                 Text(k.name + k.address.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
                     Modifier.fillMaxWidth().clickable(onClickLabel = "auswählen") { customerId = k.id; customerQuery = "" }.padding(vertical = 10.dp), style = MaterialTheme.typography.bodyLarge)
             }
         }
         val options = links.orders.map { "O:${it.id}" to "Auftrag ${it.label}" } + links.offers.map { "A:${it.id}" to "Angebot ${it.label}" } +
             links.projects.map { "P:${it.id}" to "Projekt ${it.label}" }
+        if (linksMissing) Text("Aufträge und Angebote dieses Kunden erscheinen, sobald Kontor antwortet.", style = MaterialTheme.typography.bodySmall)
         if (options.isNotEmpty()) {
             Text("Gehört zu", style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -181,7 +202,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
         }
 
         Section("Ort")
-        val places = customers.firstOrNull { it.id == customerId }?.places.orEmpty()
+        val places = customers?.firstOrNull { it.id == customerId }?.places.orEmpty()
         fun isPlace(p: C.Place) = addressMode == "OTHER" && street == p.street && houseNumber == p.houseNumber && postalCode == p.postalCode && city == p.city
         val placeChosen = places.any(::isPlace)
         listOfNotNull("CUSTOMER".takeIf { customerId != null }?.let { it to "beim Kunden" }, "OTHER" to "anderer Ort", "OWN" to "im Betrieb").forEach { (m, label) ->
@@ -216,7 +237,8 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
         }
 
         Section("Mitarbeiter (optional)")
-        val names = (known + workers).distinct().sortedBy { it.lowercase() }
+        if (known == null && loaded) Text("Die bekannten Namen erscheinen, sobald Kontor antwortet.", style = MaterialTheme.typography.bodySmall)
+        val names = (known.orEmpty() + workers).distinct().sortedBy { it.lowercase() }
         if (names.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             names.forEach { n -> FilterChip(selected = n in workers, onClick = { workers = if (n in workers) workers - n else workers + n }, label = { Text(n) }) }
         }

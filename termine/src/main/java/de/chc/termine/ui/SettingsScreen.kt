@@ -19,11 +19,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +43,20 @@ fun SettingsScreen(onBack: () -> Unit, extra: @Composable () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     var mode by remember { mutableStateOf(app.calendarMode) }
     var note by remember { mutableStateOf<String?>(null) }
+    /** Kontor gave no answer for the appointments: say so and try again with „Noch einmal versuchen“. */
+    var waiting by rememberSaveable { mutableStateOf(false) }
+
+    suspend fun putUpcoming() {
+        val n = app.syncUpcoming()
+        waiting = n == null
+        note = when (n) {
+            null -> "Die Termine kommen in den Kalender, sobald Kontor antwortet."
+            0 -> "Neue und geänderte Termine kommen ab jetzt von selbst in den Kalender."
+            else -> "$n ${if (n == 1) "Termin steht" else "Termine stehen"} jetzt im Kalender; neue und geänderte kommen von selbst dazu."
+        }
+    }
+    val retries = kontorRetries()
+    LaunchedEffect(retries) { if (waiting) putUpcoming() }
 
     fun always() = scope.launch {
         if (app.calendarStore.calendarId() == null) {
@@ -48,9 +64,7 @@ fun SettingsScreen(onBack: () -> Unit, extra: @Composable () -> Unit = {}) {
             return@launch
         }
         app.calendarMode = PhoneCalendar.ALWAYS; mode = PhoneCalendar.ALWAYS
-        val n = app.syncUpcoming()
-        note = if (n == 0) "Neue und geänderte Termine kommen ab jetzt von selbst in den Kalender."
-            else "$n ${if (n == 1) "Termin steht" else "Termine stehen"} jetzt im Kalender; neue und geänderte kommen von selbst dazu."
+        putUpcoming()
     }
     var reminder by remember { mutableStateOf(app.reminderMode) }
     var lead by remember { mutableStateOf(app.reminderLead) }

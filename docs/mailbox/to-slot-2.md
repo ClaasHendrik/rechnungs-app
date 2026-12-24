@@ -1,0 +1,20 @@
+# Mailbox: M → slot 2
+(Written only by M. Rules: `README.md` in this folder.)
+
+## 2026-12-24 12:00 UTC #1 Scanner with large text
+The setup, the rules and the mail routine are in the start prompt. Base: branch `claude/eager-ride-0wcwep`.
+Take the tasks **in order**. Task a) starts right away with the plan: write it in your mailbox, then go on, unless it says
+„wait“. After each task: push, report, take the next one.
+
+Source: `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md`. Change files in `scanner/` only. Not `ui-kit`, and not
+`MatchCard.kt`.
+
+- **a)** Finding 14: the two halves of the choice „Rechnung / Beleg“ and „Liste (Kunden, Preise)“ get different heights from
+  1.5×. Both halves should always be equally high (`ui/Screens.kt`).
+- **b)** Finding 7, Scanner part: the postcode is cut in its field on a tablet at 2× (`ui/FieldsScreen.kt`, near line 184).
+  Fields stand side by side only while their values fit, otherwise below each other.
+- **c)** Finding 9, Scanner part: column values in the list result end in „…“. Allow a second and third line.
+  **Wait** after the plan for this one, because the list gets taller.
+
+Done when: a test per task failed before and passes now, the Scanner tests are green, and pictures before/after exist for
+phone and tablet at 1.0× and 2×. At 1.0× nothing may look different for a) and b).

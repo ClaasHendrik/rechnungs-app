@@ -49,6 +49,8 @@ import de.chc.termine.ui.TerminScreen
 import de.chc.termine.ui.VIEW_STAFF
 import de.chc.termine.ui.VIEW_WEEK
 import de.chc.termine.ui.WeekScreen
+import de.chc.rechnung.ui.components.WithKontorRetry
+import de.chc.verbund.KontorConnection
 import de.chc.verbund.Verbund
 import android.content.Intent
 import androidx.compose.ui.semantics.contentDescription
@@ -62,6 +64,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
         super.onCreate(savedInstanceState)
+        // A reminder's read that failed earlier says nothing about what this screen is going to show.
+        if (savedInstanceState == null) KontorConnection.retry()
         // From a reminder: straight to that appointment.
         val opened = intent?.getLongExtra(Reminders.EXTRA_ID, 0L)?.takeIf { it > 0 }?.let { "termin:$it:${intent.getLongExtra(Reminders.EXTRA_DAY, 0L)}" }
             ?: startFrom(intent, LocalDate.now())
@@ -107,8 +111,12 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
     // Not connected: look again when the user comes back (e.g. after updating Kontor).
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
-        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { if (kontor != null && kontor != KontorState.CONNECTED) reload++ }
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { if (kontor != null && kontor != KontorState.CONNECTED) KontorConnection.retry() }
     }
+    // „Noch einmal versuchen“: what is on screen reads Kontor again; the form keeps what was typed.
+    LaunchedEffect(Unit) { KontorConnection.retries.drop(1).collect { reload++ } }
+    // The phone calendar catches up on what had no answer: at the start and after every retry.
+    LaunchedEffect(Unit) { KontorConnection.retries.collect { app.catchUpCalendar() } }
     // Live: when the appointments change in Kontor (or anywhere), what is open reads Kontor again. The first emission is the start.
     LaunchedEffect(Unit) { app.changes().drop(1).collect { reload++; app.rescheduleReminders() } }
     val wide = LocalConfiguration.current.screenWidthDp >= 840
@@ -130,7 +138,7 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
                 kontor?.takeIf { it != KontorState.CONNECTED }?.let { s ->
                     KontorNoticeCard(
                         appName = "Termine",
-                        absence = s.absence() ?: KontorAbsence.SILENT, onRetry = { reload++ },
+                        absence = s.absence() ?: KontorAbsence.SILENT, onRetry = { KontorConnection.retry() },
                         onInstall = { Verbund.openKontorStorePage(context) },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     )
@@ -166,15 +174,20 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
         }
     }
     val top = stack.last()
-    // The open page has one place in the tree on narrow and wide screens, so turning a tablet keeps what was typed.
-    Row(Modifier.fillMaxSize()) {
-        if (wide || top == "home") Box((if (wide) Modifier.weight(0.58f) else Modifier.weight(1f)).fillMaxHeight()) { home() }
-        if (wide) androidx.compose.material3.VerticalDivider()
-        if (wide || top != "home") Box((if (wide) Modifier.weight(0.42f) else Modifier.weight(1f)).fillMaxHeight()) {
-            if (top == "home") Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                Text("Wählen Sie links einen Termin – er öffnet sich hier.", style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else androidx.compose.runtime.key(top) { page(top) }
+    // A read without an answer is said below. Not while the card above already says why Kontor is not there – but on a
+    // phone that card is behind an open page, so the page keeps the notice and its button.
+    WithKontorRetry("Termine", show = kontor == null || kontor == KontorState.CONNECTED || (!wide && top != "home"),
+        absence = kontor?.absence(), onInstall = { Verbund.openKontorStorePage(context) }) {
+        // The open page has one place in the tree on narrow and wide screens, so turning a tablet keeps what was typed.
+        Row(Modifier.fillMaxSize()) {
+            if (wide || top == "home") Box((if (wide) Modifier.weight(0.58f) else Modifier.weight(1f)).fillMaxHeight()) { home() }
+            if (wide) androidx.compose.material3.VerticalDivider()
+            if (wide || top != "home") Box((if (wide) Modifier.weight(0.42f) else Modifier.weight(1f)).fillMaxHeight()) {
+                if (top == "home") Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                    Text("Wählen Sie links einen Termin – er öffnet sich hier.", style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else androidx.compose.runtime.key(top) { page(top) }
+            }
         }
     }
 }

@@ -13,11 +13,25 @@ import de.chc.rechnung.guide.PHONE_GUIDE
 import de.chc.rechnung.guide.TABLET
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+/** One test per class: the harness keeps one database across the methods of a class. */
+abstract class CustomerPageSteps : ScreenWalk() {
+
+    protected fun scrollListToEnd() {
+        val lists = compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())
+        lists[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, 100_000f) }
+        compose.waitForIdle()
+    }
+
+    protected fun historyButton() = run {
+        waitFor(hasContentDescription("Rechnungshistorie"))
+        compose.onAllNodes(hasContentDescription("Rechnungshistorie"))[0]
+    }
+}
 
 /**
  * Customer page: from the customer list (and from the customer's form) to the history, into an invoice, a payment
@@ -25,7 +39,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-abstract class CustomerPageWalk : ScreenWalk() {
+abstract class CustomerPageWalk : CustomerPageSteps() {
 
     @Test fun historyInvoicePaymentBack() {
         val maria = seedCustomer()
@@ -79,44 +93,65 @@ abstract class CustomerPageWalk : ScreenWalk() {
         press(desc("Zurück"))
         waitFor(hasText("Rechnungshistorie anzeigen"))
     }
+}
 
-    /** The task names offers and orders on the customer page; today it shows neither. */
-    @Ignore("Bug/gap: customer page shows no offers and no orders (CustomerHistoryScreen.kt:232-250) – M to decide")
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+abstract class CustomerDocsWalk : CustomerPageSteps() {
+
+    /** Offers and orders on the customer page: newest three, „Alle anzeigen“, into one and back to the same place. */
     @Test fun offersAndOrdersOnTheCustomerPage() {
         val maria = seedCustomer()
         invoice(maria, daysAgo = 3)
         runBlocking {
-            app.offerRepository.saveDraft(
-                Offer(customerId = maria, notes = "TEST Angebot"),
-                listOf(OfferLineItem(offerId = 0, position = 0, description = "TEST Angebotsposten", unitPriceNet = 10.0, taxRateType = TaxRateType.STANDARD))
-            )
+            // Five offers on five days, 10 € to 50 € net: the two oldest wait behind „Alle anzeigen“.
+            (1..5).forEach { n ->
+                app.offerRepository.saveDraft(
+                    Offer(customerId = maria, offerDate = java.time.LocalDate.now().minusDays(20L - n)),
+                    listOf(OfferLineItem(offerId = 0, position = 0, description = "TEST Angebotsposten", unitPriceNet = 10.0 * n, taxRateType = TaxRateType.STANDARD))
+                )
+            }
             app.orderRepository.save(
                 Order(customerId = maria, notes = "TEST Auftrag"),
-                listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST Auftragsposten", unitPriceNet = 10.0, taxRateType = TaxRateType.STANDARD))
+                listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST Auftragsposten", unitPriceNet = 77.0, taxRateType = TaxRateType.STANDARD))
             )
         }
         startApp()
         goTo("Kunden")
         scrollToNode(hasText(maria().name))
+        scrollToNode(hasContentDescription("Rechnungshistorie"))
+        scrollListToEnd()
         press(historyButton())
         waitForText("Übersicht")
-        assertTrue(compose.onAllNodes(hasText("Angebot", substring = true)).fetchSemanticsNodes().isNotEmpty())
-        assertTrue(compose.onAllNodes(hasText("Auftr", substring = true)).fetchSemanticsNodes().isNotEmpty())
-    }
+        waitForText("Abgerechnet (1 Rechnung)")
+        scrollToNode(hasText("Alle anzeigen (5)"))
+        waitForText(eur.format(50.0))
+        assertTrue(compose.onAllNodes(hasText(eur.format(10.0))).fetchSemanticsNodes().isEmpty())
+        press(button("Alle anzeigen (5)"))
+        scrollToNode(hasText(eur.format(10.0)))
+        press(row(eur.format(10.0)))
+        waitForText("TEST Angebotsposten", substring = true)
+        press(desc("Zurück"))
+        // Still opened out and still at that offer.
+        waitForText(eur.format(10.0))
+        waitForText("Weniger anzeigen")
 
-    private fun scrollListToEnd() {
-        val lists = compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())
-        lists[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, 100_000f) }
-        compose.waitForIdle()
-    }
-
-    private fun historyButton() = run {
-        waitFor(hasContentDescription("Rechnungshistorie"))
-        compose.onAllNodes(hasContentDescription("Rechnungshistorie"))[0]
+        scrollToNode(hasText(eur.format(77.0)))
+        press(row(eur.format(77.0)))
+        waitForText("TEST Auftragsposten", substring = true)
+        press(desc("Zurück"))
+        waitForText(eur.format(77.0))
     }
 }
 
 @Config(qualifiers = PHONE_GUIDE) class CustomerPagePhoneTest : CustomerPageWalk()
 @Config(qualifiers = TABLET) class CustomerPageTabletTest : CustomerPageWalk()
 @Config(qualifiers = PHONE_GUIDE) class CustomerPageLargeFontTest : CustomerPageWalk() { override val systemFontScale = 1.5f }
+@Config(qualifiers = PHONE_GUIDE) class CustomerPageHugeFontTest : CustomerPageWalk() { override val systemFontScale = 2.0f }
 @Config(qualifiers = "w360dp-h740dp-night-xhdpi") class CustomerPageDarkTest : CustomerPageWalk()
+
+@Config(qualifiers = PHONE_GUIDE) class CustomerDocsPhoneTest : CustomerDocsWalk()
+@Config(qualifiers = TABLET) class CustomerDocsTabletTest : CustomerDocsWalk()
+@Config(qualifiers = PHONE_GUIDE) class CustomerDocsLargeFontTest : CustomerDocsWalk() { override val systemFontScale = 1.5f }
+@Config(qualifiers = PHONE_GUIDE) class CustomerDocsHugeFontTest : CustomerDocsWalk() { override val systemFontScale = 2.0f }
+@Config(qualifiers = "w360dp-h740dp-night-xhdpi") class CustomerDocsDarkTest : CustomerDocsWalk()
