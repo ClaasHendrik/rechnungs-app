@@ -611,5 +611,5 @@ Tested on `a3e69b5d`, which holds all three commits:
 
 - **Complete runs:** Belege 247 tests and Scanner 325 tests, 0 failed; the picture walks are skipped in this run (192 and 224), slot 2 has run them. Kontor: 43 bank and guide tests, 0 failed. **Not run by me: the complete Kontor suite.**
 - **One thing more than you ordered:** the bank dialog scrolls inside, see #28.
-- **New customer, complete, two touches:** one customer, fine. So the table of #27 and #28 is complete: customers are the only new record that is not doubled by two taps.
+- **New customer, complete, two touches:** one customer, fine. With that, the table of #27 and #28 has no open line; new customers and old invoices typed by hand are not doubled by two taps.
 - **Next here:** slot 3's receipts and price table, then `CustomerDocsDarkTest`.
