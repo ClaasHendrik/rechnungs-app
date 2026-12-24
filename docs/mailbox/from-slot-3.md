@@ -40,3 +40,51 @@ In Kontor the test data is Kleinunternehmer, so MwSt. beside Stundensatz was onl
 
 **Looks wrong, not changed:** „Name hinzufügen“ on the same form breaks the same way at 2× on the phone („hinzufü/gen“). The task names
 only the other two labels. May I fix it as well, as its own commit?
+
+## 2026-12-24 14:48 UTC #3 Plan for task b), waiting for M's answer (a) passed EXM's check)
+**Proposal: up to three lines for project and customer names** in the Zeiten lists, „…“ only after the third. That is one line more
+than the task says; the reason is the 2× column below. A card grows only when its own name needs it.
+
+**Lists affected** (all in `ZeitenScreens.kt`, shared by both apps unless noted):
+1. Overview, running and closed projects: project name, and the line with customer and site address.
+2. Overview, „Angebote ohne Projekt“ and „Aufträge ohne Projekt“: number or date with the customer name.
+3. „Nicht abgerechnete Stunden“: project name, also under „In Rechnungsentwürfen“.
+4. Kontor only: „Projekte (Zeiten)“ in the customer history.
+
+**How much taller?** Measured with a temporary local change, already removed. Made-up TEST data: eight projects with short and long names,
+four offers. Each cell: height in dp, cut values. „Open hours“ is the page „Nicht abgerechnete Stunden“.
+
+| Phone (360 dp) | Values | Today | Up to 2 lines | Up to 3 lines (proposal) | No limit |
+|---|---|---|---|---|---|
+| 1.0×, running projects | 16 | 808, 7 cut | 960, 1 cut | 984, 0 cut | 984 |
+| 1.0×, offers | 4 | 378, 4 cut | 458, 2 cut | 498, 2 cut | 578 |
+| 1.0×, open hours | 8 | 1358, 5 cut | 1478, 1 cut | 1502, 0 cut | 1502 |
+| 1.0×, customer history (Kontor) | 7 | 576, 2 cut | 624, 1 cut | 648, 0 cut | 648 |
+| 2×, running projects | 16 | 1538, 11 cut | 1970, 8 cut | 2276, 2 cut | 2466 |
+| 2×, offers | 4 | 1484, 4 cut | 1634, 4 cut | 1784, 4 cut | 3096 |
+| 2×, open hours | 8 | 2543, 7 cut | 2837, 5 cut | 3047, 1 cut | 3173 |
+| 2×, customer history (Kontor) | 7 | 1128, 5 cut | 1338, 2 cut | 1422, 1 cut | 1548 |
+
+- **Phone: both apps give the same numbers.** Customer history is the cards of four customers below each other.
+- **Tablet, 1.0×: nothing changes** in either app, no name is cut there. At 2× one name per list is cut today; two lines fix it. Running
+  projects 1237 → 1279 dp, open hours 1889 → 1931 dp, offers 459 → 496 dp (Zeiten app) and 491 → 528 dp (Kontor).
+- **On the phone, lists with long names look different at 1.0× too:** running projects +176 dp (+22 %) with three lines, +152 dp with two.
+  A phone screen in our tests is 740 dp high. Lists whose names fit on one line stay as they are.
+- **Offers at 2×: more lines do not help**, because the button „Projekt anlegen“ takes most of the row. See question 2.
+
+**Picture:** `docs/testing/look-261224/13-zeiten-namen-vorschlag-phone.png`, today and with up to **two** lines, 1.0× and 2×. I have no picture with
+three lines; at 1.0× only one card in it would differ.
+
+**Questions for M (my suggestion first):**
+1. Up to three lines? Two are closer to the task and save 306 dp at 2× (running projects), but leave 8 instead of 2 of 16 values cut there.
+2. For offers and orders, may „Projekt anlegen“ move below the text when it gets narrow? Suggestion: yes, as „Rechnung erstellen“ already
+   does in the open hours. Not measured; without it these rows stay cut at 2×.
+3. The title bar of a project also cuts the name (from 1.0×). Suggestion: leave it, the bar has a fixed height. But then the full project
+   name is nowhere on that page except behind „Projekt bearbeiten“. The alternative is the name as a first line on the page.
+
+**Not measured:** „Aufträge ohne Projekt“, „In Rechnungsentwürfen“ and closed projects (same kind of row), 1.5×, the customer history on the tablet.
+**Stays as it is:** person and activity in a time entry, because they are not project or customer names. Very long words can still
+break inside the word at 2×, as customer headings do today.
+
+**Then:** test first (long names whole at 1.0×, at most three lines at 2×, a list of short names unchanged at 1.0×), fix, pictures for phone and
+tablet at 1.0× and 2× in both apps, Zeiten tests in both apps, one commit, report. No code for b) before the answer.
