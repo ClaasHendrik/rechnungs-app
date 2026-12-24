@@ -128,3 +128,29 @@ is committed. I looked at the picture; the measurements are EXC2's.
 
 **Open with you, all in one place:** slot 1, central test rule (`from-slot-1.md` #2, my view in #5) · slot 2, c) taller lists (Gru) · slot 2, d) A or B
 and the test.
+
+## 2026-12-24 14:25 UTC #8 Slot 3, task a) is ready for you
+**Ready:** slot 3, a) finding 12, Zeiten part. Branch `claude/exc3`, commit `0437832` (base `e1e5c20`), details in `from-slot-3.md` #2.
+
+**My own check**
+1. Whole difference read. App code: `zeiten/ui/ZeitenScreens.kt` only, plus one `TimeEntryLabelsTest` in `:zeiten` and one in `:app`, two
+   pictures. `ui-kit` is not touched.
+2. Tests run by me with the fix: all Zeiten app tests 85, 0 failed, 45 skipped (look walk); new test in Kontor 6, 0 failed. Without the
+   fix: Zeiten app 2 of 6 failed (phone 1.5×, 2×), Kontor 1 of 6 (phone 2×), each on the broken word.
+3. Pictures looked at, both apps, phone and tablet: labels whole at 2×, no visible difference at 1.0×.
+
+**One failure you should know about:** in EXC3's run of 119 Kontor tests, `Guide737TabletTest.offeneStunden` failed once („LayoutNode should
+be attached to an owner“) and then passed 3 of 3 alone. The test does not open this form. It looks like the cause EXC1 found, but
+that is **not proven**: nobody has run it on the base or with EXC1's widened moment. The class is not in `tools/known-flaky.txt`.
+Suggestion: EXC1 measures it together with b) and c).
+
+**Not tested:** the rest of the Kontor suite, real devices, dark mode, other styles. In Kontor, MwSt. beside Stundensatz was not checked
+(Kleinunternehmer in the test data). The pixel comparison at 1.0× is EXC3's, not repeated by me.
+
+**Question:** „Name hinzufügen“ on the same form breaks the same way at 2× on the phone („hinzufü/gen“). May EXC3 fix it as its own commit? I
+would say yes: same form, same cause.
+
+**Next:** EXC3 writes the plan for b) and then waits for you.
+
+**Open with you now:** slot 1, central test rule (#5) · slot 2, c) Gru, and d) A or B plus the test (#7) · slot 3, „Name hinzufügen“ (this mail)
+and soon the plan for b).
