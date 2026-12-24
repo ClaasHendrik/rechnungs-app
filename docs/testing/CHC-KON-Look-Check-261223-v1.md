@@ -1,7 +1,8 @@
 # Look and accessibility check, Kontor daily screens (first result)
 
 23.12.2026, measured on the lead branch at 601ef8e (build 770 line). Status: **first result, not final**.
-Update the same day: **findings 1–3 are fixed** (commit a036772, Claas's go); the descriptions below show the state before. See "Fixes so far".
+Update 24.12.2026: **findings 1–6 are fixed** (1–3 in a036772, merged into the lead branch; 4–6 in e067d5a, not merged yet; Claas's go).
+The descriptions below show the state before. See "Fixes so far".
 
 ## Summary
 
@@ -27,9 +28,9 @@ Update the same day: **findings 1–3 are fixed** (commit a036772, Claas's go); 
 
 | # | Finding | Screen, size | Code | Rule | Suggested fix |
 |---|---|---|---|---|---|
-| 4 | Prices are cut at the bottom: at 1.5× "110,00" looks like "110.00"; at 2× the digits are halved and headers read "Abholu…". At normal size the second column already runs off a 360 dp phone. [picture](look-261223/06-preise-150.png) | Artikel & Leistungen price table | `ProductsScreen.kt:398-415, 450` | ui-rules 14 | Cell height and width grow with the text size; narrower row-label column on phones. |
-| 5 | The day is cut off: ".12.2026". [picture](look-261223/04-datum-150.png) | Invoice, order, offer dates, 1.5× and 2× | `ui-kit/.../components/FormHelpers.kt:27`, `InvoiceEditorScreen.kt:381-387` | same | One date field per row from text size 1.3×. |
-| 6 | Main button labels lose their end: "Rechnung abschließen (Nummer verge", "Änderungen speichern (noch keine Num". The same component cuts the warning's confirm button (finding 1). [picture](look-261223/09-hauptknoepfe-150.png) | Invoice and offer editors, 1.5× and 2× | `ui-kit/.../components/FitText.kt:22-45`, `InvoiceEditorScreen.kt:571, 585`, `OfferEditorScreen.kt:291` | ui-rules 6, 14 | After shrinking to the minimum, let the label wrap to a second line. |
+| 4 | **Fixed.** Prices are cut at the bottom: at 1.5× "110,00" looks like "110.00"; at 2× the digits are halved and headers read "Abholu…". At normal size the second column already runs off a 360 dp phone. [picture](look-261223/06-preise-150.png) | Artikel & Leistungen price table | `ProductsScreen.kt:398-415, 450` | ui-rules 14 | Cell height and width grow with the text size; narrower row-label column on phones. |
+| 5 | **Fixed.** The day is cut off: ".12.2026". [picture](look-261223/04-datum-150.png) | Invoice, order, offer dates, 1.5× and 2× | `ui-kit/.../components/FormHelpers.kt:27`, `InvoiceEditorScreen.kt:381-387` | same | One date field per row from text size 1.3×. |
+| 6 | **Fixed.** Main button labels lose their end: "Rechnung abschließen (Nummer verge", "Änderungen speichern (noch keine Num". The same component cuts the warning's confirm button (finding 1). [picture](look-261223/09-hauptknoepfe-150.png) | Invoice and offer editors, 1.5× and 2× | `ui-kit/.../components/FitText.kt:22-45`, `InvoiceEditorScreen.kt:571, 585`, `OfferEditorScreen.kt:291` | ui-rules 6, 14 | After shrinking to the minimum, let the label wrap to a second line. |
 | 7 | The switch of "Abweichende Lieferadresse" is half outside its card. [picture](look-261223/05-schalter-150.png) | Invoice, order, offer, 1.5× and 2× | `InvoiceEditorScreen.kt:438-442`, `OfferEditorScreen.kt:220`, `OrderEditorScreen.kt:298` | ui-rules 14 | `Modifier.weight(1f)` on the text. |
 | 8 | Quick buttons read "Zahlung erfa", "Neues Angeb", "Neuer Auftra". [picture](look-261223/07-start-knoepfe-200.png) | Start, 2× (a few pixels at 1.5×) | `HomeScreen.kt:206-216` | same | One button per row from 1.3×, `heightIn(min = 48.dp)`. |
 
@@ -66,6 +67,29 @@ Update the same day: **findings 1–3 are fixed** (commit a036772, Claas's go); 
   ("Compose did not get idle"). It did not happen again in three further walks and 210 openings of that screen.
   No cause was found in the change (at tablet width the new rows do not wrap). Worth opening a draft on a real
   tablet with large text.
+
+### Findings 4–6 (24.12.)
+
+- **Dates:** two date fields stand one below the other where half the width would cut a date (`FieldPair` in
+  `ui-kit/.../components/Layout.kt`; invoice, offer, tax adviser export, purchase order).
+- **Price table:** fields grow with the text size, rows follow the longest name. On a 360 dp phone at normal size both
+  price columns now fit; the row name "ofenfertig (trocken)" wraps for that. With large text the table scrolls sideways
+  and the next column peeks in.
+- **Long buttons:** the label shrinks, then wraps, and shrinks further rather than breaking a word, never below the
+  normal text size. Bottom bar, segmented choices, quick buttons and the preview title stay on one line.
+- **Checked:** `LargeTextValuesTest` (2×, 360 dp; both cases failed before and pass now). In the walk, "cut" findings
+  went from 89 to 43 on the phone at 2×, 151 to 51 on the tall window at 2×, 105 to 15 on the tablet at 2×. No new
+  finding comes from the change; the five that are new against the run before are on the customer page and were
+  there before any fix. At normal text size only the price table looks different (and the dates, a day later).
+  Tax adviser export and purchase order are not in the walk; checked by picture at 1× and 2×.
+- **Tests:** app screen, guide and look tests 122: 115 passed, 4 switched off in the code, 3 failed in the big run and
+  passed when run alone (`StevenOptionenTest`, `OfferDuplicateUiTest`: timed out; `PaymentLargeFontTest`: layout
+  crash raised inside the test tool). All tests of the other six modules passed (261).
+
+### Seen while fixing, still open (large text)
+
+- "Überweisung" (payment choice) and "Letztes Quartal" (tax adviser period) are cut; one-line segmented buttons.
+- "Artikel hinzufügen" in Einkauf breaks inside the word at 2×.
 
 ## What was checked
 
