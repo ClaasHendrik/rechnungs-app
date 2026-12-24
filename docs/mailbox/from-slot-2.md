@@ -72,3 +72,36 @@ button, so Netto/Brutto already stand below each other at 1.5×, although short 
 **Seen, not changed (same before):**
 1. E-mail on the phone is cut at 1.0× beside the phone number. It can't change under „nothing different at 1.0×“.
 2. At 2× on the phone the label „USt-IdNr. / Steuernummer“ needs two lines and touches the field above.
+
+## 2026-12-24 13:22 UTC #5 Plan for task c), waiting for M's answer (b) passed EXM's check)
+**Proposal: up to three lines per value** in the list result (`TableForm` in `ui/FieldsScreen.kt`), „…“ only after the third. A row
+grows only when one of its values needs it. Column width (150 dp), sideways scrolling and the limit of eight rows stay.
+
+**How much taller?** Measured with a temporary local change, already removed. Two made-up TEST lists with eight rows, short and
+long values mixed: customers (name, street, postcode and town, phone; 32 values) and prices (item, unit, price; 24 values).
+Phone and tablet give the same heights, because the column width is the same on both.
+
+| Text size | List | Today: height, cut values | Up to 2 lines | Up to 3 lines (proposal) | No limit |
+|---|---|---|---|---|---|
+| 1.0× | customers | 160 dp, 4–5 cut | 224 dp, 0 cut | 224 dp, 0 cut | 224 dp |
+| 1.0× | prices | 160 dp, 4 cut | 224 dp, 0 cut | 224 dp, 0 cut | 224 dp |
+| 1.5× | customers | 224 dp, 16 cut | 416 dp, 3 cut | 488 dp, 1 cut | 512 dp |
+| 1.5× | prices | 224 dp, 5 cut | 344 dp, 3 cut | 416 dp, 0 cut | 416 dp |
+| 2× | customers | 288 dp, 25 cut | 544 dp, 7 cut | 672 dp, 2 cut | 736 dp |
+| 2× | prices | 288 dp, 8 cut | 544 dp, 4 cut | 672 dp, 2 cut | 736 dp |
+
+- With three lines these lists get **64 dp taller at 1.0×** (+40 %) and **384 dp taller at 2×** (about 2.3 times as high).
+  For comparison: the phone screen in our tests is 740 dp high, the tablet 800 dp.
+- **At 1.0× lists with long values look different too.** Lists whose values all fit on one line stay exactly as they are.
+- The page scrolls and „Übernehmen“ stays fixed at the bottom, so nothing becomes unreachable; the line „… Kunden werden
+  übernommen“ below the list moves down.
+
+**Questions for M (my suggestion first):**
+1. Up to three lines? Two lines save 128 dp at 2×, but leave 7 instead of 2 of the 32 customer values cut.
+2. May the column buttons above the list wrap as well? From 1.5× „PLZ und Ort“ ends in „…“ there. Suggestion: yes, up to two lines.
+   It is not part of the finding's wording, and I have not measured that height.
+3. Rows are 4 dp apart today. With wrapped values it gets harder to see where a row ends. Suggestion: 8 dp, but only in lists
+   where a value wraps. This would add up to 28 dp, not included in the table.
+
+**Then:** test first (long values complete at 1.0×, at most three lines at 2×, a list of short values unchanged at 1.0×), fix,
+pictures for phone and tablet at 1.0× and 2×, all Scanner tests, one commit, report. No code for c) before the answer.
