@@ -3387,3 +3387,5 @@ Not tested on a real device. The next code change starts version 771.
 ### 24.12.2026, 771: quick price cell says when a number cannot be right (M)
 - A price above one billion typed into a price table was not stored, without a sign. Now the frame turns red and the known message appears once.
 - Billing a project from the Zeiten app: when Kontor cannot store the draft, the answer now says so („Kontor konnte den Entwurf nicht anlegen …“) instead of „nicht erreichbar“. Nothing is stored, the hours stay open.
+- Termine reminders: when Kontor gives no answer, the app asks again after 10, 10, 20, 30, 60 and 60 minutes, then every six hours as before. Until now one missing answer could delay a reminder by up to six hours.
+- Checked, no change: unfinished input is part of the backup; it belongs to the same data and is read back through the protected reader.
