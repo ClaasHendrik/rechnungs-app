@@ -1,5 +1,6 @@
 package de.chc.zeiten.look
 
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -28,7 +29,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Look finding 12, „Zeit erfassen“ in the Zeiten app: no label or value of the time and rate fields is broken or cut, and
+ * Look finding 12, „Zeit erfassen“ in the Zeiten app: no label or value of the time, name and rate fields is broken or cut, and
  * at normal text size the fields stand side by side. The same check for Kontor: `TimeEntryLabelsTest` in :app.
  * With LOOK_AUDIT=1 it also writes pictures to build/look/zeit_erfassen/. TEST data only.
  */
@@ -55,7 +56,7 @@ class TimeEntryLabelsTest {
         if (::kontor.isInitialized) kontor.uninstall()
     }
 
-    private val labels = listOf("Von", "Bis", "Pause Min.", "Stundensatz netto *", "MwSt.")
+    private val labels = listOf("Von", "Bis", "Pause Min.", "Stundensatz netto *", "MwSt.", "Name hinzufügen")
     private fun field(label: String) = compose.onNode(hasText(label) and hasSetTextAction())
     private fun box(label: String) = field(label).fetchSemanticsNode().let { it.positionInRoot to it.size }
 
@@ -73,6 +74,9 @@ class TimeEntryLabelsTest {
         picture("${name}_leer")
         val empty = bad(labels)
         val times = labels.take(3).map { box(it) }
+        val person = box("Name hinzufügen")
+        val add = hasText("Hinzufügen") and hasClickAction()
+        val button = compose.onNode(add).fetchSemanticsNode().let { it.positionInRoot to it.size }
 
         val values = mapOf("Von" to "07:30", "Bis" to "16:00", "Pause Min." to "120", "Stundensatz netto *" to "145,00")
         values.forEach { (label, value) -> field(label).apply { performScrollTo(); performTextReplacement(value) } }
@@ -85,7 +89,15 @@ class TimeEntryLabelsTest {
             assertEquals("Von, Bis and Pause in one line", sideBySide, times.map { it.first.y }.distinct().size == 1)
             if (sideBySide) assertTrue("equal parts: $times", times.maxOf { it.second.width } - times.minOf { it.second.width } <= 1)
             else assertEquals("same left edge: $times", 1, times.map { it.first.x to it.second.width }.distinct().size)
+            if (sideBySide) assertTrue("button beside the name: $person $button", button.first.x >= person.first.x + person.second.width && button.first.y < person.first.y + person.second.height)
+            else assertTrue("button below the name: $person $button", button.first.y >= person.first.y + person.second.height)
         }
+
+        // The button still adds the typed person, wherever it stands.
+        field("Name hinzufügen").apply { performScrollTo(); performTextReplacement("TEST Carla") }
+        compose.onNode(add).performScrollTo().assertIsEnabled().performClick()
+        val chip = hasText("TEST Carla") and hasClickAction() and !hasSetTextAction()
+        compose.waitUntil("„TEST Carla“ stands there as a person", 30_000) { compose.onAllNodes(chip).fetchSemanticsNodes().size == 1 }
     }
 
     @Config(fontScale = 1f) @Test fun phone100() = check("phone_100", sideBySide = true)

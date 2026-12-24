@@ -627,8 +627,7 @@ private fun FieldsInLine(vararg texts: String, content: @Composable () -> Unit) 
     androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth()) { fields, constraints ->
         val gap = 8.dp.roundToPx()
         val space = constraints.maxWidth - gap * (fields.size - 1)
-        val longestWord = texts.flatMap { it.split(' ') }.maxOf { measurer.measure(it, style, softWrap = false, density = this).size.width }
-        val stacked = fields.size > 1 && space / fields.size < longestWord + 32.dp.roundToPx() // 16 dp inside the field on each side
+        val stacked = fields.size > 1 && space / fields.size < narrowestField(texts, measurer, style)
         // Side by side, odd pixels go to the first fields, as in a Row with equal weights.
         val part = (space.toFloat() / fields.size).roundToInt()
         var rest = space - part * fields.size
@@ -647,6 +646,30 @@ private fun FieldsInLine(vararg texts: String, content: @Composable () -> Unit) 
         }
     }
 }
+
+/** An input field with its button beside it, or the button below on the right where the longest word of [label] would not fit. */
+@Composable
+private fun FieldWithButton(label: String, content: @Composable () -> Unit) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyLarge
+    androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth()) { (field, button), constraints ->
+        val gap = 8.dp.roundToPx()
+        val b = button.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val beside = constraints.maxWidth - gap - b.width
+        val stacked = beside < narrowestField(arrayOf(label), measurer, style)
+        val width = if (stacked) constraints.maxWidth else beside
+        val f = field.measure(constraints.copy(minWidth = width, maxWidth = width, minHeight = 0))
+        val height = if (stacked) f.height + gap + b.height else maxOf(f.height, b.height)
+        layout(constraints.maxWidth, height) {
+            f.placeRelative(0, if (stacked) 0 else Alignment.CenterVertically.align(f.height, height))
+            b.placeRelative(constraints.maxWidth - b.width, if (stacked) f.height + gap else Alignment.CenterVertically.align(b.height, height))
+        }
+    }
+}
+
+/** Width of a field that holds the longest word of [texts] in one piece: the word and 16 dp inside the field on each side. */
+private fun androidx.compose.ui.unit.Density.narrowestField(texts: Array<out String>, measurer: androidx.compose.ui.text.TextMeasurer, style: androidx.compose.ui.text.TextStyle): Int =
+    texts.flatMap { it.split(' ') }.maxOf { measurer.measure(it, style, softWrap = false, density = this).size.width } + 32.dp.roundToPx()
 
 /**
  * Record ([id] 0) or edit one block of time. A new entry starts with what was used last (project, person, activity,
@@ -808,8 +831,8 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                     }, label = { Text(w) })
                 }
             }
-            if (!locked) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = newWorker, onValueChange = { newWorker = it }, label = { Text("Name hinzufügen") }, modifier = Modifier.weight(1f))
+            if (!locked) FieldWithButton("Name hinzufügen") {
+                OutlinedTextField(value = newWorker, onValueChange = { newWorker = it }, label = { Text("Name hinzufügen") }, modifier = Modifier.fillMaxWidth())
                 OutlinedButton(onClick = {
                     val n = newWorker.trim()
                     if (n.isNotEmpty()) { workers = if (existing != null) listOf(n) else (workers + n).distinct(); newWorker = "" }
