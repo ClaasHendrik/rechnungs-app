@@ -80,6 +80,35 @@ One commit per finding, each with a test that failed before and passes now (16 t
   is a matter of taste: with many staff, wrapping would push the week down.
 - **Not checked:** real phones, TalkBack on a device, dark mode and the other styles.
 
+## Dialogs with two answers, all apps and Kontor (check only, nothing fixed)
+
+**Cause:** Material's dialog puts two answers on two lines when they do not fit side by side, and then places them
+wrongly if their heights differ. When „yes“ needs two lines and „no“ one, they overlap by 18–25 dp and **a tap in the
+overlap goes to „no“** (tapped in the test).
+
+**Measured:** all 39 dialogs with two answers, rebuilt from their labels on a 360 dp phone at 1.0, 1.5 and 2.0. The
+Termine delivery question before its fix is the control and shows the overlap. At 1.0: none.
+
+| Code | Where | „yes“ / „no“ | From | Can the wrong tap change data? |
+|---|---|---|---|---|
+| `app/…/ausgang/OutgoingUi.kt:203` * | Kontor, payment smaller than the open amount | Rechnung ist bezahlt / Rest ist noch offen | 2.0 | **Yes.** „no“ also books the payment, with the rest left open |
+| `app/…/screens/OrderEditorScreen.kt:417` | Kontor, order: confirm and lock | Festschreiben und „Geliefert“ / Abbrechen | **1.5** | No, it only closes |
+| `app/…/screens/NumberFormatScreen.kt:141` | Kontor, change the number format | Verstanden – Format ändern / Abbrechen | **1.5** | No |
+| `app/…/screens/InvoiceEditorScreen.kt:957` | Kontor, save a line as an item | In Katalog speichern (Trotzdem speichern) / Abbrechen | 2.0 | No |
+| `einkauf/…/OrderScreens.kt:404` * | Einkauf, cancel an order | Bestellung stornieren / Nicht stornieren | 2.0 | No, the safe answer wins |
+| `termine/…/TerminScreen.kt` | Termine, appointment done | Als geliefert markieren / Nein, nur erledigt | 2.0 | Yes; **fixed on this branch** |
+
+\* calls Material's dialog directly, not the shared one.
+
+**Proposal, one fix instead of many:** let the shared dialog (`ui-kit/…/AppAlertDialog.kt`) lay out the two answers
+itself: side by side while they fit (as today), otherwise „yes“ above „no“, each at its real height with 8 dp between.
+34 of the 39 dialogs already use it; the other 5 (`CrashReport.kt:94`, `OutgoingUi.kt:203`, `BankLinesUi.kt:151`,
+`BackupWizardScreen.kt:288`, `OrderScreens.kt:404`) would switch to it. The Termine special case could then go, and
+the measurement (`termine/src/test/…/look/DialogAnswersMeasure.kt`) becomes the test.
+
+**Limits:** label pairs, not the real screens; phone only; where a slot holds two buttons, only the first was measured;
+`LoudConfirmDialog` (one control case) lays out its own buttons and showed no overlap.
+
 ## Looked at and not counted
 
 - Floating „+“ buttons over list rows: the lists leave room to scroll the row clear.
