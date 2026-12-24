@@ -118,6 +118,11 @@ class KontorEinkaufSource(
         }.getOrNull() ?: uri.lastPathSegment.orEmpty()
         val pfd = runCatching { context.contentResolver.openFileDescriptor(uri, "r") }.getOrNull()
             ?: return@withContext C.Answer(null, "Die Datei ließ sich nicht öffnen.")
+        // Kontor's limit (FileLimits.DOCUMENT); said here before the file is read at all.
+        if (pfd.statSize > 20L * 1024 * 1024) {
+            pfd.close()
+            return@withContext C.Answer(null, "Die Datei ist zu groß (mehr als 20 MB). Bitte wählen Sie eine kleinere Datei.")
+        }
         val extras = android.os.Bundle().apply { putParcelable(C.EXTRA_FILE, pfd); putString(C.EXTRA_FILE_NAME, name) }
         val what = "${C.ADD_RECEIVED_FILE}|$name|${fileMark(context, uri)}"
         val json = pfd.use { runCatching { C.json(PendingRequests.send(context, what, extras) { Verbund.call(context, pkg, C.ADD_RECEIVED_FILE, null, it) }) }.getOrNull() }
