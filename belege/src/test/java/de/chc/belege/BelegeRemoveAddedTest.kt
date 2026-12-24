@@ -101,4 +101,45 @@ class BelegeRemoveAndTurnTest {
         waitForText("2 Zahlungen entfernt"); click("Rückgängig"); compose.waitUntil(30_000) { compose.waitForIdle(); rows().size == 4 }
         assertEquals(before, rows())
     }
+
+    private fun missInserts() {
+        val real = app.database.call
+        app.database.call = { m, a, e -> if (m == C.DAO && JSONObject(a!!).getString("op") == C.BANK_INSERT) null else real(m, a, e) }
+        restore = { app.database.call = real }
+    }
+    private var restore: () -> Unit = {}
+    private fun removeBoth() {
+        click("Kontoauszüge"); click("Selbst hinzugefügte Zahlungen (2)")
+        for (n in 3 downTo 2) { click("Entfernen"); compose.waitUntil(30_000) { compose.waitForIdle(); rows().size == n }; compose.waitUntil(30_000) { compose.onAllNodes(hasText("Entfernen")).fetchSemanticsNodes().size == n - 2 } }
+        waitForText("2 Zahlungen entfernt")
+    }
+    private fun press(description: String) = compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(description)).let { it[it.fetchSemanticsNodes().size - 1] }.performClick()
+
+    /** „Rückgängig“ without an answer: the message waits, also over leaving the page, and the page can still be reached. */
+    @Test fun withoutAnAnswerTheMessageWaits() {
+        val before = rows()
+        removeBoth(); missInserts()
+        click("Rückgängig"); waitForText(C.NO_KONTOR.take(30)); waitForText("2 Zahlungen entfernt")
+        compose.mainClock.advanceTimeBy(60_000); compose.waitForIdle()
+        assertTrue("after a minute", there("2 Zahlungen entfernt"))
+        press("Zurück"); waitForText("Selbst hinzugefügte Zahlungen (0)")
+        click("Selbst hinzugefügte Zahlungen (0)"); waitForText("2 Zahlungen entfernt")
+        restore(); click("Rückgängig"); compose.waitUntil(30_000) { compose.waitForIdle(); rows().size == 4 }
+        assertEquals(before, rows())
+        compose.waitUntil(30_000) { !there("Rückgängig") && !there(C.NO_KONTOR.take(30)) }
+    }
+
+    /** The user can go on working, each payment is counted once, and the message can be closed. */
+    @Test fun theWaitingMessageCanBeClosed() {
+        click("Kontoauszüge"); click("Selbst hinzugefügte Zahlungen (2)")
+        click("Entfernen"); waitForText("Entfernt: TEST"); missInserts()
+        click("Rückgängig"); waitForText(C.NO_KONTOR.take(30)); waitForText("Entfernt: TEST")
+        click("Entfernen"); waitForText("2 Zahlungen entfernt")
+        compose.mainClock.advanceTimeBy(60_000); compose.waitForIdle(); assertTrue(there("2 Zahlungen entfernt"))
+        val x = compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Dismiss", substring = true) or androidx.compose.ui.test.hasContentDescription("chließen", substring = true))
+        x.onFirst().performClick(); compose.waitUntil(30_000) { !there("Rückgängig") }
+        assertFalse(there(C.NO_KONTOR.take(30))); assertEquals(2, rows().size)
+        press("Zurück"); compose.waitForIdle(); assertFalse(there("Selbst hinzugefügte Zahlungen"))
+        restore()
+    }
 }

@@ -109,6 +109,7 @@ fun BankImportCard() {
     val open by app.database.bankLineDao().observeOpenIncoming().collectAsState(initial = emptyList())
     val byHand by app.database.bankLineDao().observeAdded().collectAsState(initial = emptyList())
     var added by rememberSaveable { mutableStateOf(false) }
+    val removed: RemovedPayments = androidx.lifecycle.viewmodel.compose.viewModel(key = "RemovedPayments")
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) uri = it }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -119,7 +120,8 @@ fun BankImportCard() {
                 Text("Umsatz-Datei einlesen")
             }
             if (open.isNotEmpty()) Button(onClick = { review = true }) { Text(if (open.size == 1) "1 Zahlungseingang prüfen" else "${open.size} Zahlungseingänge prüfen") }
-            if (byHand.isNotEmpty()) TextButton(onClick = { added = true }) { Text("Selbst hinzugefügte Zahlungen (${byHand.size})") }
+            // Also when all are removed but „Rückgängig“ still waits for Kontor's answer.
+            if (byHand.isNotEmpty() || removed.removed != null) TextButton(onClick = { added = true }) { Text("Selbst hinzugefügte Zahlungen (${byHand.size})") }
         }
     }
     if (added) AddedPayments(onClose = { added = false })
@@ -186,7 +188,8 @@ fun AddedPayments(onClose: () -> Unit) {
         val shown = state.removed ?: return@LaunchedEffect
         val message = shown.lines.singleOrNull()?.let { l -> "Entfernt: " + listOf(l.counterparty.trim().take(40), eur.format(l.amount)).filter { it.isNotEmpty() }.joinToString(", ") }
             ?: "${shown.lines.size} Zahlungen entfernt"
-        val tapped = snackbar.showSnackbar(message, "Rückgängig", duration = androidx.compose.material3.SnackbarDuration.Long)
+        val tapped = snackbar.showSnackbar(message, "Rückgängig", withDismissAction = shown.again,
+            duration = if (shown.again) androidx.compose.material3.SnackbarDuration.Indefinite else androidx.compose.material3.SnackbarDuration.Long)
         if (tapped == androidx.compose.material3.SnackbarResult.ActionPerformed) state.undo(app) else state.done(shown)
     }
     LaunchedEffect(state.notice) { if (state.notice?.lineId == null && state.notice != null) list.animateScrollToItem(0) }
@@ -212,6 +215,7 @@ fun AddedPayments(onClose: () -> Unit) {
                         }
                     }
                 }
+                item { de.chc.rechnung.ui.components.UndoSpace(snackbar) }
             }
         }
     }
