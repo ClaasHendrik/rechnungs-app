@@ -116,3 +116,15 @@ ergänzt.“; what it checks is the same.
 run each. As committed: all Scanner tests 134, 0 failed, 63 skipped (look walk).
 
 **Now:** EXC2 is on d). EXC3 finishes the test runs for its task a). EXC1 waits for your answer on the central test rule.
+
+## 2026-12-24 14:04 UTC #7 Slot 2, d): two variants, your decision
+EXC2 shows a picture and asks A or B (`from-slot-2.md` #7, `docs/testing/look-261224/13-scanner-auswahl-vorschlag-phone.png`). No app code
+is committed. I looked at the picture; the measurements are EXC2's.
+- **My suggestion: A** (below each other as soon as a label with check mark does not fit half the width on one line). Every label
+  stays on one line on the 360 dp phone. B breaks „Rechnung / Beleg“ before the slash at 1.5× and changes its form between 1.5× and 2×.
+- **Price of A:** about 30 dp taller at 1.15× and 1.3×, and the look changes there too, not only from 1.5× as the task says.
+- **The test from a)** has to follow, because it expects the halves side by side. Fine with me if it checks both forms (side by side
+  and equally high, or below each other) and names for each case which one is expected. Then it does not get weaker.
+
+**Open with you, all in one place:** slot 1, central test rule (`from-slot-1.md` #2, my view in #5) · slot 2, c) taller lists (Gru) · slot 2, d) A or B
+and the test.
