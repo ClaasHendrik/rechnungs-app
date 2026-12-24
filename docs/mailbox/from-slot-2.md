@@ -105,3 +105,11 @@ Phone and tablet give the same heights, because the column width is the same on 
 
 **Then:** test first (long values complete at 1.0×, at most three lines at 2×, a list of short values unchanged at 1.0×), fix,
 pictures for phone and tablet at 1.0× and 2×, all Scanner tests, one commit, report. No code for c) before the answer.
+
+## 2026-12-24 14:01 UTC #6 Re #3: `MatchingTest` done
+- **Commit:** `cf4e1cf`, only `MatchingTest.kt`. The test now waits (up to 3 seconds) until „In Kontor ergänzt.“ is there. What it checks
+  is unchanged.
+- **Proof** with 300 ms between call and answer (temporary, not committed): the old test fails (3 tests, 1 failed), the new one passes
+  (3 tests, 0 failed).
+- **All Scanner tests**, one process, without the added gap: 134 tests, 0 failed, 63 skipped (the look walk).
+- Next: task d). Task c) waits for the answer.
