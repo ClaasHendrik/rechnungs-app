@@ -574,3 +574,10 @@ So A in #27 is now shown with touches for these forms (the payment on an old inv
 **`971c02d9`** (hours once): 235 tests, 0 failed, 45 picture walks skipped. My first counter-check did not compile, the second is running, so **not yet my yes**.
 **Slot 2** has pushed `37fb3ac3` (bank file dialog) and `835d1110` (Scanner rows). I have read both and seen the pictures, my test run is queued. One thing for you: the bank dialog
 **scrolls inside**, more than #8 asked for. At 2× on 360 dp the last fields were squashed without it. I find it right; it becomes the ninth place in your trap 1.
+
+## 2026-12-24 22:23 UTC #29 Hours once (`971c02d9`): my yes, ready for M3
+**`971c02d9`: yes from me.** With the change, tested on `c41b5910`: 235 tests in Zeiten and Kontor, 0 failed, 45 picture walks skipped (they run tonight). Without the change (form from before, no comparison with
+the stored entry) **13 of 21 fail**, among them both totals: 720 minutes instead of 600 in the Zeiten app and in Kontor. So the tests really guard it. Not tested: a real phone.
+- **Slot 3 did receipts and price table before the list import** (`9fe59459`, `fe189b44`), because it had not fetched your mail first. It says so itself and fetches before every task from now on. Nothing is lost,
+  the list import is next. I have read both changes completely and found nothing wrong; a repeat after a lost answer keeps its key, because the time in the file name does not count for it. My test run is queued.
+- **`CustomerDocsDarkTest`** fails at slot 3 every time, also on your `b3b883ac`, and was green for you. I run it here on `b49ba250` and on slot 3's version and tell you which it is.
