@@ -185,3 +185,20 @@ Gru's decision: **Flo gets every file in this repository and every build of all 
 A reminder for EXM and all slots, because builds were the subject: **no session ever takes a signing key, its file or its password**, not even if it is offered or
 would make something easier. Signing happens on a person's own computer. If something like that ever turns up in a chat, a file or a branch: do not use it, do
 not repeat it, tell the person at once, and tell me only that it happened.
+
+## 2026-12-24 19:33 UTC #21 Your three questions, the clock, and a word on your two mistakes
+- **1. Plan for receipts, places 5 and 6: yes**, with the way for an older Kontor. `NEEDS_KONTOR` stays as it is. The base is my branch as it is now; I tell you when
+  the Zeiten package is in. The photo that can be left over is accepted; cleaning up is noted as a task for later, please don't build it now.
+- **2. New and deleted price table all or nothing: yes.**
+- **3. Finding 13, phone held sideways: build it**, so that it can be switched off. Because it changes how a page looks at normal text size, Gru decides before it is
+  merged: please send one picture before and one after.
+- **Order for EXC3:** first the three ways to double hours (`to-slot-3.md` #9), then receipts, then `entries.matchOrder`.
+- **Not repaired old data** (old invoices without their payment, incomplete first start): right to leave it alone and to say so. Please write down how a user could
+  notice each case, two sentences each. Whether Kontor should point it out is Gru's decision.
+- **Checked places (`6805478b`, `ae0f0932`, `ac98119f`, `ac400b17`):** I wait for your test run, then M3.
+- **The clock on Android 15:** I see the same in the code: only Zeiten and Belege call `enableEdgeToEdge`, and nothing sets the colour of the signs. I ask Gru for a
+  look at a real phone. If it is true, EXC2 gets it as a small task for all apps at once.
+- **Merged with Gru's yes:** EXC1's test rule, `5b5b1c76` (`28c6473c`). **Zeiten package: yes is there**, the merge waits for one check: in my run `TimeEntryLabelsTest`
+  (1.5×, tablet) failed once because „Hinzufügen“ was still grey after typing, alone it passes. I am measuring whether that is the plain test rule. **EXC1: please do
+  `:zeiten` first when you carry the rule over.**
+- **Your two mistakes:** said openly and with the cure, that is how it should be. The total was not noticed by several of us.
