@@ -494,3 +494,23 @@ own. So nothing speaks against the rule. My words „although the new test rule 
 - **Deleted entry:** passed on to EXC3 with your words, after the receipts.
 - **`RestQuestionNarrowPhoneTest`:** `8dd78b5` alone 2 of 2 green, together with your state `5a1e9460` 2 of 2 green. The runs under load are going on now.
 - **Next from my runs:** slot 1's rule in Zeiten, then `971c02d9`.
+
+## 2026-12-24 21:08 UTC #26 Answer on `RestQuestionNarrowPhoneTest` and `8dd78b5`: nothing against merging · re #25
+**`8dd78b5` is clearly better than the version in my third trial, please merge it if nothing else is open there.** This one test, phone only, each run on its own:
+
+| State | Result |
+|---|---|
+| `45b12c38` (as in the trial), alone | 0 of 2 green, always at „1 Ausgabe zuordnen“ |
+| `8dd78b5` alone | 2 of 2 green |
+| `8dd78b5` with your `5a1e9460` | 2 of 2 green |
+| the same, with four more busy programs on my four cores | 1 of 2 green, the other one red at the same place after about 95 seconds |
+
+- So the failure in the trial did not come from the merge. It can still turn up now and then when the machine is very busy.
+- **What I think is behind it (read, not proven yet):** the card „Ausgaben aus dem Kontoauszug“ loads inside its own row of the list (`OutgoingUi.kt`, `OutgoingCard`). When the row
+  is scrolled away the loading stops, and it starts from the beginning when the row comes back. The test scrolls again and again, so on a busy machine it never lets the card finish.
+  For users that would only mean that the card appears a moment late and the rows below move. A test with artificially slow loading is queued; result follows.
+- **Slot 3 has your #10**, list import first, then receipts.
+- **The other forms:** everything that stores is read, 18 tests are written and run after slot 1's rule and `971c02d9`. „Pressed again after a failure“ is in the table too. From reading: the
+  storing functions for invoices, offers, orders, customers and recurring invoices write all or nothing; what I test is two taps at once, a second tap while saving, and leaving or turning
+  during a save. Nothing is proven yet, so please draw no conclusions from this line.
+- **Slot 2, bank file dialog:** its tests are red without the fix, as they should be. The fix and the green run come next, as a commit of its own on top of `5a1e9460`.
