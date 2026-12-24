@@ -88,7 +88,7 @@ fun ArticlesList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
             items(shown, key = { it.id }) { a -> ArticleCard(a, suppliers) { onOpen(a.id) } }
         }
         ExtendedFloatingActionButton(
-            text = { Text("Neuer Artikel") }, icon = { Icon(Icons.Filled.Add, null) }, onClick = onNew,
+            text = { Text("Neuer Artikel") }, icon = { Icon(Icons.Filled.Add, "Neuer Artikel") }, onClick = onNew,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }

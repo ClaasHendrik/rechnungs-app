@@ -409,23 +409,23 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 }
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DatePickerField("Rechnungsdatum", invoiceDate, isEditable, Modifier.weight(1f)) {
+            de.chc.rechnung.ui.components.FieldPair {
+                DatePickerField("Rechnungsdatum", invoiceDate, isEditable, Modifier.fillMaxWidth()) {
                     invoiceDate = it
                     // Until the due date was set by hand, it moves along with the invoice date.
                     if (!firstDueTouched) firstDueDate = it.plusDays(defaultTermsDays.toLong())
                 }
                 DatePickerField(
                     (if (invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL) "Voraussichtl. " else "") + (if (performanceEndDate != null) "Leistung von" else "Leistungsdatum"),
-                    performanceDate, isEditable, Modifier.weight(1f)) { performanceDate = it }
+                    performanceDate, isEditable, Modifier.fillMaxWidth()) { performanceDate = it }
             }
             // 730: a Leistungszeitraum (e.g. a month of cleaning) instead of a single day.
             val endDate = performanceEndDate
             if (endDate != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    DatePickerField("Leistung bis", endDate, isEditable, Modifier.weight(1f)) { performanceEndDate = it }
-                    if (isEditable) TextButton(onClick = { performanceEndDate = null }, modifier = Modifier.weight(1f)) { Text("Nur ein Tag") }
-                    else Spacer(Modifier.weight(1f))
+                de.chc.rechnung.ui.components.FieldPair(centered = true) {
+                    DatePickerField("Leistung bis", endDate, isEditable, Modifier.fillMaxWidth()) { performanceEndDate = it }
+                    if (isEditable) TextButton(onClick = { performanceEndDate = null }, modifier = Modifier.fillMaxWidth()) { Text("Nur ein Tag") }
+                    else Spacer(Modifier.fillMaxWidth())
                 }
                 if (isEditable && !endDate.isAfter(performanceDate)) Text(
                     "„Leistung bis“ muss nach „Leistung von“ liegen – sonst gilt nur der eine Tag.",
@@ -882,8 +882,8 @@ private fun PaymentPlanSection(
                 de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY -> Text("Auf der Rechnung: „Betrag bar erhalten.“ Beim Abschließen wird die Zahlung automatisch eingetragen.", style = MaterialTheme.typography.bodySmall)
                 de.chc.rechnung.data.PaymentTerms.DAYS -> Unit
             }
-            if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                DatePickerField("Erste Fälligkeit", firstDueDate, enabled, Modifier.weight(1f), onFirstDueDate)
+            if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) de.chc.rechnung.ui.components.FieldPair {
+                DatePickerField("Erste Fälligkeit", firstDueDate, enabled, Modifier.fillMaxWidth(), onFirstDueDate)
                 SelectField(
                     label = "Anzahl Raten",
                     options = installmentChoices,
@@ -891,7 +891,7 @@ private fun PaymentPlanSection(
                     optionLabel = { n -> if (n == 1) "Einmalig" else "$n Raten" },
                     onSelect = onInstallmentCount,
                     enabled = enabled,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
             de.chc.rechnung.ui.components.SmallLabel("Zahlungsart")

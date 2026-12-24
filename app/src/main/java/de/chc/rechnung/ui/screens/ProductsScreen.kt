@@ -1,5 +1,10 @@
 package de.chc.rechnung.ui.screens
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
@@ -388,38 +393,61 @@ private fun PriceMatrixCard(
     Card(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 6.dp)) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text((layout.cardAxis?.options?.get(cardIndex)?.label ?: table.group.name) + " · € je ${table.unit.label}", fontWeight = FontWeight.Bold)
-            // Column headings may wrap onto up to 3 lines (D25); all share the height of the longest.
-            val headerLines = colLabels.maxOfOrNull { d -> ((d.length + 11) / 12).coerceIn(1, 3) } ?: 1
-            val headerHeight = (headerLines * 18 + 4).dp
-            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.Top) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.height(headerHeight))
-                    rowsOpts.forEach { q ->
-                        Box(Modifier.height(56.dp).width(140.dp), contentAlignment = Alignment.CenterStart) {
-                            Text(q.label, style = MaterialTheme.typography.bodyMedium)
+            BoxWithConstraints {
+                // Cells grow with the phone's text size; at normal size they are 104 × 56 dp as before.
+                val density = LocalDensity.current
+                val scale = density.fontScale.coerceAtLeast(1f)
+                val cellWidth = maxOf(104.dp, 32.dp + 60.dp * scale) // „1.250,00“ fits; the next column still peeks in
+                val cellHeight = 32.dp + 24.dp * scale
+                // The row names give way where that makes every price column fit (two on a 360 dp phone).
+                // With large text on a phone the table scrolls sideways, with one whole column beside the names.
+                val room = maxWidth - (cellWidth + 8.dp) * colLabels.size
+                val nameWidth = when {
+                    room >= 96.dp -> minOf(room, 140.dp)
+                    scale <= 1.15f -> 140.dp
+                    else -> (maxWidth - cellWidth - 8.dp).coerceIn(96.dp, 140.dp)
+                }
+                val measurer = rememberTextMeasurer()
+                fun textHeight(text: String, style: TextStyle, width: Dp, maxLines: Int): Dp = with(density) {
+                    measurer.measure(text = text, style = style, maxLines = maxLines, constraints = Constraints(maxWidth = width.roundToPx())).size.height.toDp()
+                }
+                // Column headings may wrap onto up to 3 lines (D25); all share the height of the longest.
+                val headerLines = colLabels.maxOfOrNull { d -> ((d.length + 11) / 12).coerceIn(1, 3) } ?: 1
+                val headerStyle = MaterialTheme.typography.labelMedium
+                val headerHeight = maxOf((headerLines * 18 + 4).dp, (colLabels.maxOfOrNull { textHeight(it, headerStyle, cellWidth, 3) } ?: 0.dp) + 4.dp)
+                // Each row is as high as its field, or as its name where that needs more lines.
+                val nameStyle = MaterialTheme.typography.bodyMedium
+                val rowHeights = rowsOpts.map { maxOf(cellHeight, textHeight(it.label, nameStyle, nameWidth, Int.MAX_VALUE)) }
+                Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.Top) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.height(headerHeight))
+                        rowsOpts.forEachIndexed { ri, q ->
+                            Box(Modifier.height(rowHeights[ri]).width(nameWidth), contentAlignment = Alignment.CenterStart) {
+                                Text(q.label, style = nameStyle)
+                            }
                         }
                     }
-                }
-                colLabels.forEachIndexed { co, label ->
-                    Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.height(headerHeight).width(104.dp), contentAlignment = Alignment.BottomStart) {
-                            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        }
-                        rowsOpts.indices.forEach { ri ->
-                            val product = products[layout.key(cardIndex, ri, co)]
-                            if (product == null) {
-                                Box(
-                                    Modifier.height(56.dp).width(104.dp)
-                                        .border(1.dp, de.chc.rechnung.ui.theme.AppColors.current.warning, androidx.compose.foundation.shape.RoundedCornerShape(4.dp)),
-                                    contentAlignment = Alignment.Center
-                                ) { Text("– fehlt –", style = MaterialTheme.typography.labelSmall, color = de.chc.rechnung.ui.theme.AppColors.current.warning) }
-                            } else {
-                                PriceCell(
-                                    product = product, mode = mode, kleinunternehmer = kleinunternehmer, onPriceChange = onPriceChange,
-                                    focusRequester = cellFocus[Triple(cardIndex, ri, co)],
-                                    onTab = { delta -> cellFocus[tabTarget(table, cardIndex, ri, co, delta)] },
-                                    onEnter = { cellFocus[enterTarget(table, cardIndex, ri, co)] }
-                                )
+                    colLabels.forEachIndexed { co, label ->
+                        Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(Modifier.height(headerHeight).width(cellWidth), contentAlignment = Alignment.BottomStart) {
+                                Text(label, style = headerStyle, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }
+                            rowsOpts.indices.forEach { ri ->
+                                val product = products[layout.key(cardIndex, ri, co)]
+                                if (product == null) {
+                                    Box(
+                                        Modifier.height(rowHeights[ri]).width(cellWidth)
+                                            .border(1.dp, de.chc.rechnung.ui.theme.AppColors.current.warning, androidx.compose.foundation.shape.RoundedCornerShape(4.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) { Text("– fehlt –", style = MaterialTheme.typography.labelSmall, color = de.chc.rechnung.ui.theme.AppColors.current.warning) }
+                                } else {
+                                    PriceCell(
+                                        product = product, width = cellWidth, height = rowHeights[ri], mode = mode, kleinunternehmer = kleinunternehmer, onPriceChange = onPriceChange,
+                                        focusRequester = cellFocus[Triple(cardIndex, ri, co)],
+                                        onTab = { delta -> cellFocus[tabTarget(table, cardIndex, ri, co, delta)] },
+                                        onEnter = { cellFocus[enterTarget(table, cardIndex, ri, co)] }
+                                    )
+                                }
                             }
                         }
                     }
@@ -437,7 +465,9 @@ internal fun PriceCell(
     onPriceChange: suspend (Product, Double) -> Unit,
     focusRequester: FocusRequester?,
     onTab: (delta: Int) -> FocusRequester?,
-    onEnter: () -> FocusRequester?
+    onEnter: () -> FocusRequester?,
+    width: Dp = 104.dp,
+    height: Dp = 56.dp
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -448,7 +478,7 @@ internal fun PriceCell(
     }
     // Local text, keyed by product + mode only: typing isn't overwritten by the database echoing the saved value back.
     var text by remember(product.id, mode) { mutableStateOf(display(product.defaultUnitPriceNet)) }
-    var modifier = Modifier.width(104.dp).height(56.dp)
+    var modifier = Modifier.width(width).height(height)
     if (focusRequester != null) modifier = modifier.focusRequester(focusRequester)
     // Tab/Shift+Tab/Enter are intercepted here, before AppTextField's own onPreviewKeyEvent (which would
     // otherwise send Enter to the next field in declaration order, not "the cell below" - spec §5.4).

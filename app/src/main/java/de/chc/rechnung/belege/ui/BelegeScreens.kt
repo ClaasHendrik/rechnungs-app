@@ -1,6 +1,8 @@
 package de.chc.rechnung.belege.ui
 
 import de.chc.rechnung.data.FileLimits
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import de.chc.rechnung.ui.components.retain
 
 import android.graphics.Bitmap
@@ -93,7 +95,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
         floatingActionButton = {
             if (readOnlyNotice == null) ExtendedFloatingActionButton(
                 onClick = { if (tab == 0) onOpenExpense(0) else onOpenStatement(0) },
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                icon = { Icon(Icons.Filled.Add, contentDescription = if (tab == 0) "Beleg erfassen" else "Kontoauszug hinzufügen") },
                 text = { Text(if (tab == 0) "Beleg erfassen" else "Kontoauszug hinzufügen") },
             )
         }
@@ -151,6 +153,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
 }
 
 /** Shared photo / file picker card. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AttachmentCard(
     title: String, preview: Bitmap?, message: String?,
@@ -184,7 +187,8 @@ private fun AttachmentCard(
     Card {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The second button moves below the first when both no longer fit side by side.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
                     val uri = BelegeHost.cameraCaptureUri(context)
                     pendingCameraUri = uri

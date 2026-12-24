@@ -264,9 +264,9 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             current?.let { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Text("Status:", style = MaterialTheme.typography.bodyLarge); OfferStatusChip(it.status, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)) } }
 
             CustomerPicker(customers, customerId, enabled = !locked, onCreateNew = { showQuickCustomer = true }) { customerId = it }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DatePickerField("Angebotsdatum", offerDate, enabled = !locked, modifier = Modifier.weight(1f)) { offerDate = it }
-                DatePickerField("Gültig bis", validUntil, enabled = !locked, modifier = Modifier.weight(1f)) { validUntil = it }
+            de.chc.rechnung.ui.components.FieldPair(gap = 12.dp) {
+                DatePickerField("Angebotsdatum", offerDate, enabled = !locked, modifier = Modifier.fillMaxWidth()) { offerDate = it }
+                DatePickerField("Gültig bis", validUntil, enabled = !locked, modifier = Modifier.fillMaxWidth()) { validUntil = it }
             }
             OutlinedTextField(value = introText, onValueChange = { introText = it }, label = { Text("Einleitung") }, enabled = !locked, modifier = Modifier.fillMaxWidth(), minLines = 2)
 
