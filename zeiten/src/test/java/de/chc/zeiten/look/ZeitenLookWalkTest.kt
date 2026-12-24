@@ -75,6 +75,21 @@ abstract class ZeitenLook(private val cfg: String, scale: Float) {
     @Test fun s03() = look("03_zeit_erfassen") { list(); tap("AN-1"); tap("Zeit erfassen"); waitForText("Gespeichert wird nur") }
     @Test fun s04() = look("04_projekt_neu") { list(); tap("Neues Projekt") }
     @Test fun s05() = look("05_offene_stunden") { list(); tap("Alle ansehen") }
+
+    // The dialogs and pages the first walk left out (H3).
+    @Test fun s10() = look("10_lizenzen") { list(); tap("Open-Source-Lizenzen") }
+    @Test fun s11() = look("11_dialog_rechnung") { list(); tap("AN-1"); tap("Rechnung erstellen") }
+    @Test fun s12() = look("12_dialog_projekt_loeschen") { list(); tap("AN-1"); tap("Projekt löschen") }
+    @Test fun s13() = look("13_zeiteintrag") { list(); tap("AN-1"); entry() }
+    @Test fun s14() = look("14_dialog_zeiteintrag_loeschen") { list(); tap("AN-1"); entry(); waitForText("Abrechenbar"); compose.onAllNodes(hasContentDescription("Eintrag löschen")).onFirst().performClick() }
+    @Test fun s15() = look("15_ohne_kontor") { list(); missingKontor() }
+
+    private fun entry() { waitForText("TEST Arbeitszeit"); compose.tapAnywhere("TEST Arbeitszeit", part = true, last = true) }
+    private fun missingKontor() {
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }
+        compose.activityRule.scenario.recreate(); compose.waitForIdle()
+        de.chc.verbund.KontorConnection.retry(); compose.waitForIdle()
+    }
 }
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
@@ -103,3 +118,29 @@ class ZeitenLookPage150Test : ZeitenLook("page_150", 1.5f)
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class ZeitenLookPage200Test : ZeitenLook("page_200", 2f)
+
+// H3: the text size 1.3 and dark colours, for all screens above.
+private const val PHONE_DARK = "w360dp-h740dp-night-xhdpi"
+private const val PAGE_DARK = "w360dp-h3200dp-night-xhdpi"
+private const val TABLET_DARK = "w1333dp-h800dp-land-night-hdpi"
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
+class ZeitenLookPhone130Test : ZeitenLook("phone_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET)
+class ZeitenLookTablet130Test : ZeitenLook("tablet_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
+class ZeitenLookPage130Test : ZeitenLook("page_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_DARK)
+class ZeitenLookPhoneDark100Test : ZeitenLook("phone_dark_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_DARK)
+class ZeitenLookPhoneDark200Test : ZeitenLook("phone_dark_200", 2f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE_DARK)
+class ZeitenLookPageDark100Test : ZeitenLook("page_dark_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET_DARK)
+class ZeitenLookTabletDark100Test : ZeitenLook("tablet_dark_100", 1f)

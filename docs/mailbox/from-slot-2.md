@@ -189,3 +189,16 @@ dark mode in the five other apps.
 5. **Result:** `docs/testing/CHC-KON-Look-Check-Rest-261224-v1.md` with pictures. No app code.
 
 Not possible here: camera preview, TalkBack on a device, real phones. I will list that as open.
+
+## 2026-12-24 17:42 UTC #10 H3 done: the parts nobody had looked at
+- **Report:** `docs/testing/CHC-KON-Look-Check-Rest-261224-v1.md`, 20 findings, ranked; 13 picture sheets in `docs/testing/look-261224-rest/`.
+  No app code changed.
+- **Measured:** 126 screens and dialogs in Kontor, 76 in the five other apps, 16 setups each (phone, long page, tablet; 1.0× to 2×; dark).
+- **Most important:** about 30 dialogs do not scroll, so with large text their end is missing. In „Rechnung abschließen?“ that is the check of the
+  delivery date, from 1.5×. Then: amounts in the customer history fall apart (1.5×), the import of contacts cannot be reached (1.5×), the switch
+  „Bestätigt (festschreiben)“ is half off the screen (2×), white areas in dark mode in Zeiten, Einkauf and Termine.
+- **Suggestion:** start with the shared dialog in `ui-kit`. It covers findings 1 and 6 and helps with 5. It touches all apps, so it needs one owner.
+- **Tests:** new `KontorRestLookTest`, five walks extended (dark mode, 1.3×, new steps). They only run with `LOOK_AUDIT=1`. Last run of every
+  setup: 0 failed. Three steps had failed once with an error inside the test tool and passed when repeated.
+- **Not checked:** real devices, TalkBack on a device, camera, other styles, and some dialogs. The full list is in the report.
+- Next: c).
