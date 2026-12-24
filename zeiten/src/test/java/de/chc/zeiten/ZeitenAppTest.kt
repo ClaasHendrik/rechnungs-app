@@ -1,11 +1,11 @@
 package de.chc.zeiten
 
 import android.os.Bundle
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.data.KontorData
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.TimeEntry
@@ -30,7 +30,7 @@ import de.chc.verbund.KontorZeitenContract as C
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class ZeitenAppTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<MainActivity>()
 
     private val requests = mutableListOf<C.DraftRequest>()
 

@@ -2,9 +2,9 @@ package de.chc.zeiten.look
 
 import android.os.Bundle
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.verbund.KontorZeitenContract as C
@@ -26,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Zeiten & Projekte: project list, one project, open hours, the two forms. TEST data only. */
 abstract class ZeitenLook(private val cfg: String, scale: Float) {
     @get:Rule(order = 0) val textSize = TextSize(scale)
-    @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 1) val compose = createMainThreadAndroidComposeRule<MainActivity>()
     private lateinit var kontor: FakeKontor
     private val customer = "TEST Forstbetriebsgemeinschaft Oberlausitz-Niederschlesien GbR"
 

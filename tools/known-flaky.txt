@@ -16,8 +16,6 @@ de.chc.rechnung.guide.StyleNordlichtIILightTabletTest
 de.chc.rechnung.guide.StyleSchutzraumDarkTabletTest
 de.chc.rechnung.guide.StyleWerk17LightTabletTest
 de.chc.rechnung.round767.EInvoiceMatchCardTest
-# Module test (run with the module tests, not by full-suite.sh): passes alone, times out next to a running suite.
-de.chc.zeiten.AllOrNothingTest
 de.chc.rechnung.guide.Guide738PhoneTest
 de.chc.rechnung.guide.Guide746TabletTest
 de.chc.rechnung.guide.StevenVorschauTestPhone

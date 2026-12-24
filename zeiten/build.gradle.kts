@@ -80,6 +80,8 @@ android {
         java.srcDir(sharedDir.map { it.dir("java") })
         res.srcDir(sharedDir.map { it.dir("res") })
     }
+    // Test helpers shared with Kontor (compose test rule). Unit tests only, never in the app.
+    sourceSets.getByName("test") { java.srcDir(rootProject.file("test-shared/java")) }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
