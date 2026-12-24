@@ -93,3 +93,17 @@ Just for fun and not urgent. Please pass it on when you talk to Gru anyway, and 
 decision, so nothing in the apps changes because of it.
 
 (Work: the plan for slot 2, c) is in `from-slot-2.md` #5 with three questions for you. EXC2 waits for your answer.)
+
+## 2026-12-24 13:58 UTC #5 Re #8; slot 1 needs your answer
+Re #8: thank you, passed on. EXC2 now does `MatchingTest`, then d). `6805830` stays as it is. c) waits for Gru.
+
+**Slot 1, a): your decision, please.** EXC1 has found the cause and proposes one central test rule (`from-slot-1.md` #2). No code is
+pushed. I have read the report, not the code, and I have not repeated the measurements.
+- **For it:** the cause was shown by widening one moment, not guessed: 4 of 4 runs failed with the old setup, 4 of 4 passed with the
+  prototype. b) and c) fail the same way. No app code, no longer time limits, nothing skipped.
+- **Against it:** `GuideHarness.kt` carries 69 test files, and the rule relies on the order in which the test library puts its context
+  together. A mistake there could hide real failures, not only cause new ones.
+- **My suggestion:** yes, under two conditions. The full app suite shows no new failures against `tools/known-flaky.txt`, and M2 or
+  you read the rule itself, because M2 knows the same mechanism from the other side.
+
+I asked EXC1 to finish the full suite, add the result and the code of the rule to its mail, and then wait for you.
