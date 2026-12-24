@@ -1,5 +1,6 @@
 package de.chc.einkauf.ui
 
+import de.chc.rechnung.ui.components.halfWidth
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -243,15 +244,19 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Field("Bezeichnung", l.description, Modifier.weight(1f)) { v -> lines = lines.toMutableList().also { it[i] = l.copy(description = v) } }
+                        // Long names wrap instead of being cut; Enter adds no line break.
+                        Field("Bezeichnung", l.description, Modifier.weight(1f), singleLine = false) { v ->
+                            lines = lines.toMutableList().also { it[i] = l.copy(description = v.replace("\n", "")) }
+                        }
                         IconButton(onClick = { lines = lines.toMutableList().also { it.removeAt(i) } }) { Icon(Icons.Filled.Close, "Position ${i + 1} entfernen") }
                     }
                     if (l.itemNo.isNotBlank() || l.productId == null) Field("Artikelnr. des Lieferanten", l.itemNo) { v -> lines = lines.toMutableList().also { it[i] = l.copy(itemNo = v) } }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Field("Menge", l.quantity, Modifier.weight(1f), number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(quantity = v) } }
-                        Field("Einheit", l.unit, Modifier.weight(1f)) { v -> lines = lines.toMutableList().also { it[i] = l.copy(unit = v) } }
-                        Field("Preis netto €", l.price, Modifier.weight(1.2f), number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(price = v) } }
+                    // Three in one row left no room for „Festmeter“.
+                    de.chc.rechnung.ui.components.FieldPair {
+                        Field("Menge", l.quantity, number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(quantity = v) } }
+                        Field("Einheit", l.unit) { v -> lines = lines.toMutableList().also { it[i] = l.copy(unit = v) } }
                     }
+                    Field("Preis netto €", l.price, Modifier.halfWidth(), number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(price = v) } }
                 }
             }
         }
