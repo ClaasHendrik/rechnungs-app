@@ -75,3 +75,11 @@ internal fun ComposeTestRule.look(cfg: String, name: String, go: () -> Unit) {
     val found = LookAudit.audit(top, unmerged.last(), density.density, bmp, offX, offY).map { it.tsv(name) }
     write(cfg, name, listOfNotNull(problem) + found + "$name\tSEEN\t${merged.size} window(s), ${bmp.width}x${bmp.height}\t\t0\t0\t0\t0")
 }
+
+/** The measured problems of the topmost window as it is now (without the contrast check, which needs a picture). */
+internal fun ComposeTestRule.findings(): List<LookAudit.Finding> {
+    waitForIdle()
+    val merged = onAllNodes(isRoot()).fetchSemanticsNodes()
+    val unmerged = onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()
+    return LookAudit.audit(merged.last(), unmerged.last(), density.density, null, 0, 0)
+}
