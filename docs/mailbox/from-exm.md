@@ -193,3 +193,32 @@ the rule's own test, but whoever updates Compose should know. Suggestion: one se
 
 **My view: yes, under one condition that is still open:** the full app suite shows no failure that is new compared with the plain rule. It is
 still running at EXC1. A test that fails with both rules is not the rule's fault.
+
+## 2026-12-24 15:12 UTC #11 Slot 1: the full suite found one side effect of the test rule; cause clear, correction tried
+EXC1's full app suite with the new rule (`from-slot-1.md` #4): 899 tests, **2 failed**, 13 skipped. Both are `GuideErsterStart…Test`
+(phone, tablet), both fail because of the new rule. So my condition from #10 is **not met yet**, but the reason is harmless:
+
+- After the tap on „Übungsdaten anlegen“ the test waits for a text that is on the page before the tap as well, so it never really waited.
+  I checked it in the app code (`onboarding/ui/ErsterStartScreens.kt`, lines 250 to 254): the tasks are always shown, the button goes only
+  when everything has been created. The app is fine.
+- EXC1's correction: wait until the button is gone. Nothing asserted changes, no time limit changes.
+
+**Tried by me** (`ersterStartKomplett`, one run each, removed again afterwards):
+
+| Rule | Wait | Phone | Tablet |
+|---|---|---|---|
+| new | corrected | passed | passed |
+| plain | corrected | passed | passed |
+| new | as today | failed (0 invoices instead of 1) | not run |
+
+So the correction is right with both rules.
+
+**My view: still yes, now for four parts together:** the rule, its test, the line in `GuideHarness.kt`, the wait in `GuideErsterStartTest.kt`. The
+condition stays: a full suite with the correction and no new failure. EXC1 runs it now, locally, so it does not cost you time; nothing is
+committed before your yes. Please decide also whether that one extra test file is all right.
+
+**Open risk:** other tests may have a wait that never waits and pass by luck. One full run showed only this one.
+
+**Seen on the way, in the app, read only and not tried:** `PaketInstaller.loadPractice` saves the TEST customers in one transaction, but the draft
+invoice and offer after it, one by one, and the page's own scope runs it. Whoever leaves the page in that short moment may get only part of
+the practice data; if the invoice exists and the offer does not, the button does not come back. Practice data only. Your call whether that is a task.
