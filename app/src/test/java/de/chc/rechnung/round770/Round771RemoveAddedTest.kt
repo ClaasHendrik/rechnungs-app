@@ -270,3 +270,22 @@ class BankRemoveManyRoundsTest : BankRemoveSeveralBase() {
         assertEquals(before, rows())
     }
 }
+
+/** The id went to another payment meanwhile (backup restored, Kontor set up anew): „Rückgängig“ must not report success. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = PHONE_GUIDE)
+class BankRemoveIdTakenTest : BankRemoveSeveralBase() {
+    @Test fun theOtherPaymentIsNotTakenForIt() {
+        open()
+        val before = rows()
+        tap(buttons()[0]); until(5); waitForText("Entfernt: TEST", substring = true)
+        val gone = (before - rows().toSet()).single()
+        val other = gone.copy(dedupeKey = "CSV:TEST-other", counterparty = "TEST Andere", amount = 77.0)
+        assertTrue(runBlocking { dao.insert(other) } > 0)
+        assertEquals(false, runBlocking { BankImport.putBack(app, gone) })
+        tap(undo())
+        waitForText("Eine Zahlung wurde inzwischen neu eingelesen und ist schon da.")
+        assertEquals("the other one stays as it is", (before - gone + other).sortedBy { it.id }, rows())
+    }
+}

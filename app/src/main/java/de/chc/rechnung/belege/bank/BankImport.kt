@@ -286,11 +286,12 @@ object BankImport {
 
     /**
      * „Rückgängig“ after [remove]: the same line again, with its id and status; asking twice changes nothing. False when an
-     * import took its place in the meantime. Throws when Kontor gives no answer.
+     * import took its place in the meantime, or another payment has its id (backup restored, Kontor set up anew). Throws
+     * when Kontor gives no answer.
      */
     suspend fun putBack(app: RechnungApp, line: BankLine): Boolean = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.bankLineDao()
-        dao.insert(line) > 0 || dao.getById(line.id) != null
+        dao.insert(line) > 0 || dao.getById(line.id)?.dedupeKey == line.dedupeKey
     }
 
     /** Null when another import stored the same key in the meantime. */
