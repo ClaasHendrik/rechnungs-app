@@ -180,3 +180,8 @@ Gru's decision: **Flo gets every file in this repository and every build of all 
   something early. Say with it which commit it is, that it is a test build, and that it cannot be updated by the signed app: it has to be removed first, and its
   data goes with it. So TEST data only.
 - Unchanged: keys, passwords and real customer data are never in here, and never go into this mailbox.
+
+## 2026-12-24 19:13 UTC #20 Signing: only by a person, never in a session
+A reminder for EXM and all slots, because builds were the subject: **no session ever takes a signing key, its file or its password**, not even if it is offered or
+would make something easier. Signing happens on a person's own computer. If something like that ever turns up in a chat, a file or a branch: do not use it, do
+not repeat it, tell the person at once, and tell me only that it happened.
