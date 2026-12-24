@@ -1,6 +1,8 @@
 /* One test per class: the app keeps database and settings store per process (forkEvery = 1 gives each class a fresh one). */
 package de.chc.rechnung.safety
 
+import de.chc.rechnung.pakete.PaketKatalog
+import de.chc.rechnung.pakete.PaketInstaller
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -367,5 +369,24 @@ class StopFirstStartWholeTest {
         db.invoiceTemplateDao().observeAll().first().first { it.name == DefaultTemplates.OVERLAY_NAME }.let { db.invoiceTemplateDao().delete(it) }
         DefaultTemplates.ensure(app)
         assertEquals(all - DefaultTemplates.OVERLAY_NAME, names())
+    }
+}
+
+/** Practice data: customers, draft invoice and draft offer, or nothing. */
+@RunWith(AndroidJUnit4::class)
+class StopPracticeDataWholeTest {
+    @Test fun stoppedPracticeDataLeavesNothingAndTheRepeatBringsAll(): Unit = runBlocking {
+        val db = app.database
+        GuideSeed.base(app)
+        val answers = PaketInstaller.withDefaults(PaketKatalog.HANDWERK, mapOf(PaketKatalog.KU to "nein", "gewerk" to "maler"))
+        val customers = db.customerDao().getAll().size
+        for (second in listOf("offers", "invoices")) {
+            stoppedAt("INSERT ON $second") { PaketInstaller.loadPractice(app, PaketKatalog.HANDWERK, answers) }
+            assertEquals("no customers without their cases", customers, db.customerDao().getAll().size)
+            assertEquals(0, db.offerDao().getAll().size)
+            assertEquals(0, db.invoiceDao().getAll().size)
+        }
+        assertEquals(PaketInstaller.Uebung(3, 1, 1), PaketInstaller.loadPractice(app, PaketKatalog.HANDWERK, answers))
+        assertEquals("a second press adds nothing", PaketInstaller.Uebung(0, 0, 0), PaketInstaller.loadPractice(app, PaketKatalog.HANDWERK, answers))
     }
 }
