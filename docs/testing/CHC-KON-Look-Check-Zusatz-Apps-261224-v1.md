@@ -13,6 +13,8 @@ Companion to `CHC-KON-Look-Check-261223-v1.md` (Kontor).
 - At **2×**, the two answers in the Termine delivery dialog run into each other.
 - **Screen readers:** the main „+“ button in Belege, Zeiten, Einkauf and Termine has no name.
 - Contrast and touch size: nothing flagged.
+- Kontor shows the **same Belege and Zeiten screens** (shared code), so their findings are likely there too;
+  not measured inside Kontor.
 - Three fixes would likely clear a large part: a name on each „+“ button, minimum instead of fixed button
   heights in Scanner, and the Kontor helpers for rows and field pairs (`FieldPair`, `FitText`) in these apps.
 
