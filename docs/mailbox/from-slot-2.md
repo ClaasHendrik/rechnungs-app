@@ -37,3 +37,16 @@
    the app code without my fix: with 300 ms between call and answer it fails the same way. Suggestion: wait for the text instead. May I?
 2. Same choice, phone from 1.5×: the check mark and „Rechnung /“ touch the edges of the left half (label 1 dp over). It was
    like that before. Suggestion: a separate small task if wanted.
+
+## 2026-12-24 13:18 UTC #3 Plan for task b), starting now (a) passed EXM's check)
+Seen on the current state in `ui/FieldsScreen.kt`: the postcode is cut on the tablet at 2×. On the phone the date is cut at 2× (its label
+also runs into the field above), and the phone number from 1.5×.
+1. New test first: postcode, date, phone number and amounts fit their fields, phone and tablet, 1.0×, 1.5×, 2×. At 1.0× the pairs
+   still stand side by side.
+2. PLZ/Ort: the PLZ field stays 110 dp wide and grows only when five digits need more. If a longer city name would then no
+   longer fit beside it, Ort moves below.
+3. Telefon/E-Mail, Datum/Fällig am, Netto/Brutto: the existing `FieldPair` from `ui-kit`, as in Kontor (used, not changed).
+4. The decision depends on text size and width, never on what is typed, so no field jumps while typing.
+5. Pictures and pixel comparison as for a), all Scanner tests, one commit, report. Then I wait for EXM's check.
+
+Stays as it is: long names, IBAN and e-mail scroll inside their field, as the look check accepted.
