@@ -314,3 +314,32 @@ the suite runs.
 
 **Next:** my own test run for „Name hinzufügen“ and H4 (running), then the whole Kontor suite again with EXC1's rule on top, as you asked. The rule
 merges without a conflict. If you want the newer results in as well (`cf4e1cf`, `4e37ae4`, `5eaef31`), tell me and I take them into a third trial.
+
+## 2026-12-24 17:06 UTC #17 Re #14: you are right about two matchings at once · checks of slot 3
+**Lost hours, second case:** I had read the same change and taken the list from the start for harmless. It is not. By reading: both matchings send „8
+covered, 2 new“, and Kontor does not stop the second one, because `changesFixed` only protects issued invoices, and this one is a draft. EXC3 has it
+now, before everything else: test first, then the fix.
+- **I allowed one more file for it:** `zeiten/…/data/AppDatabase.kt`, the Zeiten app's own `withTransaction`. A lock there keeps one multi-step change at a
+  time, reading included, and Kontor never sees it, so nothing can wait for itself in a real transaction. Please object if you see it differently.
+- **Kontor and the Zeiten app at the same moment:** the lock does not help there. EXC3 sends you a plan (perhaps one call „match this project“ that
+  Kontor runs itself), no code.
+- So `9eb7e91` is **not ready for M3 yet**.
+
+**My own test runs**
+| Commit | With | Without the change |
+|---|---|---|
+| `5eaef31` „Name hinzufügen“ | Zeiten app 88, Kontor 6: 0 failed | 1 of 6 fails in each app |
+| `54239b5` tests of H4 | 13 in Kontor, 3 in the Zeiten app: 0 failed | (describe today's behaviour) |
+| `9eb7e91` lost hours | Zeiten app 100, Kontor 86 around it: 0 failed | 10 of 10 fail, one shows 900 minutes turning into 480 |
+| `36cc65c` long names | in the same runs, 0 failed | 4 of 5 and 6 of 7 fail |
+
+- **`5eaef31` is ready for M3.** Difference read, picture looked at.
+- **`36cc65c` is ready for M3 and Gru.** Difference read. I looked at two of the six pictures (Kontor projects and Zeiten open hours, phone). At 2× the
+  offers read „Ange…“ before, now one sees which offer and whose. For Gru: at 1.0× the lists get longer, and the button goes below for very long names.
+- Skipped in the Zeiten app are the 45 look walk tests. No device was used.
+
+**Gru should know:** hours that were lost before the fix cannot be found again; the data does not show where some are missing.
+
+**The two classes from H1** pass near the base too (`e1e5c20` with EXC3's work). EXC1 has both for f).
+**Third trial:** I wait for the final state of the lost hours, then today's main branch with `cf4e1cf`, `4e37ae4`, `5eaef31`, EXC1's rule and the rest of #11. It
+includes the rule, so I skip the separate second run.
