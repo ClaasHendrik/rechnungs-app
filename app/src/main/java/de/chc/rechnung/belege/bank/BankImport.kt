@@ -284,9 +284,13 @@ object BankImport {
     /** Removes a payment added by hand. Returns the reason when it stays (booked, matched, no answer from Kontor). */
     suspend fun remove(app: RechnungApp, line: BankLine): String? = withContext(Dispatchers.IO) { BelegeHost.removeAddedPayment(app, line.id) }
 
-    /** „Rückgängig“ after [remove]: the same line again, with its status. */
-    suspend fun putBack(app: RechnungApp, line: BankLine) = withContext(Dispatchers.IO) {
-        check(app.database.bankLineDao().insert(line) > 0) { "another payment took its place" }
+    /**
+     * „Rückgängig“ after [remove]: the same line again, with its id and status; asking twice changes nothing. False when an
+     * import took its place in the meantime. Throws when Kontor gives no answer.
+     */
+    suspend fun putBack(app: RechnungApp, line: BankLine): Boolean = withContext(Dispatchers.IO + StrictReads) {
+        val dao = app.database.bankLineDao()
+        dao.insert(line) > 0 || dao.getById(line.id) != null
     }
 
     /** Null when another import stored the same key in the meantime. */

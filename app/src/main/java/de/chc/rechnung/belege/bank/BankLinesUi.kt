@@ -176,26 +176,30 @@ private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (
 @Composable
 fun AddedPayments(onClose: () -> Unit) {
     val app = rechnungApp()
-    val scope = rememberCoroutineScope()
     val lines by app.database.bankLineDao().observeAdded().collectAsState(initial = null)
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
-    var problem by rememberSaveable { mutableStateOf<Pair<Long, String>?>(null) }
-    // No question first: „Rückgängig“ brings it back (ui-rules 7, Claas 24.12.2026).
-    fun remove(line: BankLine) = scope.launch {
-        val why = BankImport.remove(app, line)
-        problem = why?.let { line.id to it }
-        if (why == null) snackbar.showUndo("Zahlung entfernt", onFailed = { problem = 0L to "Rückgängig machen hat nicht geklappt." }) { BankImport.putBack(app, line) }
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    // No question first: „Rückgängig“ brings back what was removed while the message shows (ui-rules 7, Claas 24.12.2026).
+    val state: RemovedPayments = androidx.lifecycle.viewmodel.compose.viewModel(key = "RemovedPayments")
+    val close = { state.close(); onClose() }
+    LaunchedEffect(state.removed) {
+        val shown = state.removed ?: return@LaunchedEffect
+        val message = shown.lines.singleOrNull()?.let { l -> "Entfernt: " + listOf(l.counterparty.trim().take(40), eur.format(l.amount)).filter { it.isNotEmpty() }.joinToString(", ") }
+            ?: "${shown.lines.size} Zahlungen entfernt"
+        val tapped = snackbar.showSnackbar(message, "Rückgängig", duration = androidx.compose.material3.SnackbarDuration.Long)
+        if (tapped == androidx.compose.material3.SnackbarResult.ActionPerformed) state.undo(app) else state.done(shown)
     }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    LaunchedEffect(state.notice) { if (state.notice?.lineId == null && state.notice != null) list.animateScrollToItem(0) }
+    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Scaffold(snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) }, topBar = {
             TopAppBar(
                 title = { Text("Selbst hinzugefügt") },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+                navigationIcon = { IconButton(onClick = close) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
             )
         }) { padding ->
-            LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(Modifier.fillMaxSize().padding(padding), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { Text("Diese Zahlungen haben Sie mit „Trotzdem hinzufügen“ ergänzt. War eine doppelt? Dann entfernen Sie sie hier.", style = MaterialTheme.typography.bodySmall) }
-                problem?.takeIf { p -> lines.orEmpty().none { it.id == p.first } }?.let { p -> item { Text(p.second, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } }
+                state.notice?.takeIf { n -> lines.orEmpty().none { it.id == n.lineId } }?.let { n -> item { Text(n.text, color = if (n.calm) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } }
                 if (lines?.isEmpty() == true) item { Text("Zurzeit gibt es keine selbst hinzugefügten Zahlungen.") }
                 items(lines.orEmpty(), key = { it.id }) { line ->
                     Card(Modifier.fillMaxWidth()) {
@@ -203,8 +207,8 @@ fun AddedPayments(onClose: () -> Unit) {
                             Text("${line.bookingDate.format(dmy)} · ${eur.format(line.amount)}", fontWeight = FontWeight.Bold)
                             if (line.counterparty.isNotBlank()) Text(line.counterparty)
                             if (line.reference.isNotBlank()) Text(line.reference, style = MaterialTheme.typography.bodySmall)
-                            problem?.takeIf { it.first == line.id }?.let { Text(it.second, color = MaterialTheme.colorScheme.error) }
-                            TextButton(onClick = { remove(line) }) { Text("Entfernen") }
+                            state.notice?.takeIf { it.lineId == line.id }?.let { Text(it.text, color = MaterialTheme.colorScheme.error) }
+                            TextButton(onClick = { state.remove(app, line) }) { Text("Entfernen") }
                         }
                     }
                 }

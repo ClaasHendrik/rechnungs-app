@@ -9,6 +9,7 @@ import de.chc.rechnung.belege.BankLine
 import de.chc.rechnung.belege.Expense
 import de.chc.rechnung.belege.PaidWith
 import de.chc.rechnung.belege.bank.BankImportCard
+import de.chc.rechnung.belege.bank.AddedPayments
 import de.chc.rechnung.belege.bank.BankImport
 import de.chc.rechnung.belege.bank.BankImport.Parsed
 import de.chc.rechnung.belege.bank.BankLinesReview
@@ -60,7 +61,8 @@ class BankRemoveAddedTest : BankReviewBase() {
             BankImport.putBack(app, added)
             assertEquals(added, dao.getById(added.id))
             assertEquals(2, BankImport.store(app, listOf(p, p.copy(copy = 1)), format).skipped)
-            assertTrue("already there", runCatching { BankImport.putBack(app, added) }.isFailure)
+            assertTrue("a second time changes nothing", BankImport.putBack(app, added))
+            assertEquals(2, dao.getAll().count { it.amount == p.amount })
         }
     }
 }
@@ -153,7 +155,7 @@ abstract class BankRemoveAddedWalk(private val prefix: String) : GuideHarness() 
         assertEquals(4, count())
         remove("TEST Maria").let { scrollTo(it); tap(it) }
         until(3)
-        waitForText("Zahlung entfernt")
+        waitForText("Entfernt: TEST Maria, 100,00", substring = true)
         shot("${prefix}M2_13_entfernt")
         tap(text("Rückgängig")); until(4)
     }
@@ -168,3 +170,75 @@ class BankRemoveAddedPhoneTest : BankRemoveAddedWalk("phone__")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = PHONE_GUIDE, fontScale = 1.5f)
 class BankRemoveAddedLargeFontTest : BankRemoveAddedWalk("gross__")
+
+/** Several removals while the message shows: „Rückgängig“ brings back all of them, each once. */
+abstract class BankRemoveSeveralBase : GuideHarness() {
+    protected val dao get() = app.database.bankLineDao()
+    protected fun rows() = runBlocking { dao.getAll() }.sortedBy { it.id }
+    protected fun until(n: Int) = compose.waitUntil(UI_TIMEOUT_MS) { compose.waitForIdle(); rows().size == n }
+    protected fun p(name: String, amount: Double) = Parsed(LocalDate.now(), amount, "TEST $name", "", "Brennholz")
+    protected val three = listOf(p("Maria", 10.0), p("Jonas", 20.0), p("Birkenweg", -30.0))
+
+    /** Three imported payments, each added once more; the page is open. */
+    protected fun open() {
+        seedBase()
+        runBlocking { BankImport.store(app, three, "CSV"); three.forEach { BankImport.addAnyway(app, it, "CSV") } }
+        compose.setContent { RechnungTheme { AddedPayments(onClose = {}) } }
+        waitForText("TEST Maria")
+    }
+    protected fun buttons() = compose.onAllNodes(hasText("Entfernen"))
+    /** [times] taps before the page can react. */
+    protected fun press(node: androidx.compose.ui.test.SemanticsNodeInteraction, times: Int) {
+        val click = node.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
+        compose.runOnUiThread { repeat(times) { click() } }
+    }
+    protected fun undo() = compose.onNode(hasText("Rückgängig"))
+}
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = PHONE_GUIDE)
+class BankRemoveSeveralTest : BankRemoveSeveralBase() {
+    @Test fun allComeBackOnce() {
+        open()
+        val before = rows()
+        // One, and the same card tapped twice at once.
+        press(buttons()[0], 2); until(5); waitForText("Entfernt: TEST", substring = true)
+        press(undo(), 2); until(6); assertEquals(before, rows())
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(hasText("Rückgängig")).fetchSemanticsNodes().isEmpty() }
+
+        // Two taps on the same spot: the list moved up, the second one hits the next payment.
+        tap(buttons()[0]); until(5)
+        compose.waitUntil(UI_TIMEOUT_MS) { buttons().fetchSemanticsNodes().size == 2 }
+        tap(buttons()[0]); until(4)
+        waitForText("2 Zahlungen entfernt"); shot("phone__M2_15_zwei_entfernt")
+        press(undo(), 2); until(6); assertEquals(before, rows())
+        compose.waitUntil(UI_TIMEOUT_MS) { buttons().fetchSemanticsNodes().size == 3 }
+
+        // All three.
+        for (n in 2 downTo 0) { tap(buttons()[0]); until(3 + n); compose.waitUntil(UI_TIMEOUT_MS) { buttons().fetchSemanticsNodes().size == n } }
+        waitForText("3 Zahlungen entfernt")
+        tap(undo()); until(6); assertEquals(before, rows())
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = PHONE_GUIDE)
+class BankRemoveImportBetweenTest : BankRemoveSeveralBase() {
+    @Test fun theOthersComeBack() {
+        open()
+        val before = rows()
+        for (n in 2 downTo 1) { tap(buttons()[0]); compose.waitUntil(UI_TIMEOUT_MS) { buttons().fetchSemanticsNodes().size == n } }
+        waitForText("2 Zahlungen entfernt")
+        val gone = before - rows().toSet()
+        // A file with the first of them twice: it is imported again and takes the removed one's place.
+        val again = three.single { "${it.counterparty}${it.amount}" == "${gone[0].counterparty}${gone[0].amount}" }
+        assertEquals(1, runBlocking { BankImport.store(app, listOf(again, again), "CSV") }.added)
+        tap(undo()); until(6)
+        waitForText("Eine Zahlung wurde inzwischen neu eingelesen und ist schon da.")
+        shot("phone__M2_16_neu_eingelesen")
+        assertEquals(before - gone[0], rows().filter { it.id <= before.last().id })
+        assertEquals("not twice", 2, rows().count { it.amount == again.amount })
+    }
+}

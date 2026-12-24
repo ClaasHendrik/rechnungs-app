@@ -17,6 +17,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import org.junit.Before
+import org.junit.Rule
 import java.time.LocalDate
 
 /** 771: a payment added by hand is removed through Kontor; without an answer or with an older Kontor it stays. TEST data only. */
@@ -50,5 +56,49 @@ class BelegeRemoveAddedTest {
         assertNull(BankImport.remove(app, added)); assertEquals(1, dao.getAll().size)
         assertEquals(BankImport.Result(0, 1, "CAMT"), BankImport.store(app, listOf(p), "CAMT"))
         BankImport.putBack(app, added); assertEquals(added, dao.getById(added.id))
+    }
+}
+
+/** Turning the phone rebuilds the Belege app's screen: the message and what „Rückgängig“ brings back stay. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class BelegeRemoveAndTurnTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private lateinit var kontor: FakeKontor
+
+    @Before fun kontorThere() {
+        kontor = FakeKontor(app).install()
+        KontorStatus.probe = { KontorConnection.State.CONNECTED }
+        KontorConnection.retry()
+        runBlocking {
+            for (name in listOf("TEST Maria", "TEST Jonas")) {
+                val p = Parsed(LocalDate.of(2026, 12, 5), 10.0, name, "", "Brennholz")
+                BankImport.store(app, listOf(p), "CSV"); BankImport.addAnyway(app, p, "CSV")
+            }
+        }
+        compose.activityRule.scenario.recreate()
+    }
+    @After fun reset() { KontorStatus.probe = KontorStatus::check; KontorConnection.retry() }
+
+    private fun there(t: String) = compose.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    private fun waitForText(t: String) = compose.waitUntil(30_000) { there(t) }
+    private fun click(t: String) { waitForText(t); compose.onAllNodes(hasText(t, substring = true)).onFirst().performClick() }
+    private fun rows() = runBlocking { kontor.db.bankLineDao().getAll() }.sortedBy { it.id }
+
+    @Test fun theMessageSurvives() {
+        val before = rows()
+        click("Kontoauszüge"); click("Selbst hinzugefügte Zahlungen (2)")
+        for (n in 3 downTo 2) { click("Entfernen"); compose.waitUntil(30_000) { compose.waitForIdle(); rows().size == n }; compose.waitUntil(30_000) { compose.onAllNodes(hasText("Entfernen")).fetchSemanticsNodes().size == n - 2 } }
+        waitForText("2 Zahlungen entfernt")
+        compose.activityRule.scenario.recreate(); compose.waitForIdle()
+        waitForText("2 Zahlungen entfernt"); assertTrue(there("Selbst hinzugefügt"))
+        // Kontor misses the first try: said, and the message stays for another one.
+        val real = app.database.call
+        app.database.call = { m, a, e -> if (m == C.DAO && JSONObject(a!!).getString("op") == C.BANK_INSERT) null else real(m, a, e) }
+        click("Rückgängig"); waitForText(C.NO_KONTOR.take(30)); assertEquals(2, rows().size)
+        app.database.call = real
+        waitForText("2 Zahlungen entfernt"); click("Rückgängig"); compose.waitUntil(30_000) { compose.waitForIdle(); rows().size == 4 }
+        assertEquals(before, rows())
     }
 }
