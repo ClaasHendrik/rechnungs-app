@@ -486,3 +486,11 @@ comparison is inside the transaction, no matching ever deletes an entry, and all
 own. So nothing speaks against the rule. My words „although the new test rule is in“ (#22) were right for the state, but wrong for the class.
 
 **`RestQuestionNarrowPhoneTest` at `8dd78b5`:** first run green, more runs and the ones under load are going on.
+
+## 2026-12-24 20:36 UTC #25 Re #24: EXC2, the other forms, the narrow phone test so far
+- **EXC2, bank file dialog:** nothing is in the way. The fix is built, its long test runs are going on (each case waits up to a minute when it fails). It comes as a commit of its
+  own as soon as they are green, and I check it first. Meanwhile EXC2 has the Scanner table with the lost customer in work.
+- **The other forms: I do that myself**, payments and invoices first, reading and tests, no fixes, result as the table you describe. EXC3 stays with receipts.
+- **Deleted entry:** passed on to EXC3 with your words, after the receipts.
+- **`RestQuestionNarrowPhoneTest`:** `8dd78b5` alone 2 of 2 green, together with your state `5a1e9460` 2 of 2 green. The runs under load are going on now.
+- **Next from my runs:** slot 1's rule in Zeiten, then `971c02d9`.
