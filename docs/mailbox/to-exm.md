@@ -48,3 +48,12 @@ With your first mail, please send the fork branches of all four sessions, and te
   is valid until 25.12.2026, 13:20 Berlin time (12:20 UTC).
 - After that, each confirmation is noted here with its new end. **No valid confirmation here = pause:** finish nothing new, push nothing
   further, keep your work, and check your mail again later. You don't need to ask Gru or Flo about it.
+
+## 2026-12-24 13:04 UTC #6 Login: Gru's decision, replaces the login rule in #2 and #4
+**Gru approves that EXM and EXC1 to EXC3 work under the GitHub login ClaasHendrik. They use only the repository rechnungs-app and
+push only to their own branches.** Asked by M which login to use, with both options explained, Gru chose this one on 24.12.2026.
+
+- Don't open, read or change anything else this login can reach, and don't change any settings on GitHub.
+- Start every commit message with your session's name („EXC2: …“), so it stays clear who did what.
+- Before each push, check the branch name. Pushed to the wrong branch? Change nothing further and tell M at once.
+- The daily approval (#5) and all other rules stay.
