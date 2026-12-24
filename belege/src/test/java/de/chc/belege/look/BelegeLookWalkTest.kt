@@ -67,6 +67,20 @@ abstract class BelegeLook(private val cfg: String, scale: Float) {
     @Test fun s06() = look("06_auszug_neu") { list(); tap("Kontoauszüge ("); press("Kontoauszug hinzufügen") }
     @Test fun s07() = look("07_auszug") { list(); tap("Kontoauszüge ("); tap("12/2026")
     }
+
+    // The dialogs and pages the first walk left out (H3).
+    @Test fun s10() = look("10_lizenzen") { list(); tap("Open-Source-Lizenzen") }
+    @Test fun s11() = look("11_dialog_uebungsbelege") { list(); tap("Übungsbelege löschen") }
+    @Test fun s12() = look("12_dialog_beleg_loeschen") { list(); tap("TEST Tankstelle"); waitForText("Lieferant"); bin("Beleg löschen") }
+    @Test fun s13() = look("13_dialog_auszug_loeschen") { list(); tap("Kontoauszüge ("); tap("12/2026"); waitForText("Kontoauszug speichern"); bin("Kontoauszug löschen") }
+    @Test fun s16() = look("16_ohne_kontor") { list(); missingKontor() }
+
+    private fun bin(name: String) { compose.onAllNodes(hasContentDescription(name)).onFirst().performClick(); compose.waitForIdle() }
+    private fun missingKontor() {
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }
+        compose.activityRule.scenario.recreate(); compose.waitForIdle()
+        de.chc.verbund.KontorConnection.retry(); compose.waitForIdle()
+    }
 }
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
@@ -95,3 +109,29 @@ class BelegeLookPage150Test : BelegeLook("page_150", 1.5f)
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class BelegeLookPage200Test : BelegeLook("page_200", 2f)
+
+// H3: the text size 1.3 and dark colours, for all screens above.
+private const val PHONE_DARK = "w360dp-h740dp-night-xhdpi"
+private const val PAGE_DARK = "w360dp-h3200dp-night-xhdpi"
+private const val TABLET_DARK = "w1333dp-h800dp-land-night-hdpi"
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
+class BelegeLookPhone130Test : BelegeLook("phone_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET)
+class BelegeLookTablet130Test : BelegeLook("tablet_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
+class BelegeLookPage130Test : BelegeLook("page_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_DARK)
+class BelegeLookPhoneDark100Test : BelegeLook("phone_dark_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_DARK)
+class BelegeLookPhoneDark200Test : BelegeLook("phone_dark_200", 2f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE_DARK)
+class BelegeLookPageDark100Test : BelegeLook("page_dark_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET_DARK)
+class BelegeLookTabletDark100Test : BelegeLook("tablet_dark_100", 1f)

@@ -31,6 +31,7 @@ abstract class TermineLook(private val cfg: String, scale: Float) {
         assumeTrue("measuring walk, set LOOK_AUDIT=1", looking)
         val app: TermineApp = ApplicationProvider.getApplicationContext()
         app.source = FakeTermineSource()
+        de.chc.verbund.KontorConnection.retry() // forget „no answer“ of an earlier step, it is kept for the whole process
         app.kontor = { KontorState.CONNECTED }
         app.view = null
         app.changes = { changes }
@@ -56,6 +57,19 @@ abstract class TermineLook(private val cfg: String, scale: Float) {
     @Test fun s05() = look("05_termin") { week(); tap("TEST Brennholz liefern") }
     @Test fun s06() = look("06_dialog_geliefert") { week(); tap("TEST Brennholz liefern"); tap("Erledigt") }
     @Test fun s07() = look("07_einstellungen") { week(); rule.onAllNodesWithContentDescription("Einstellungen").onFirst().performClick(); rule.waitForIdle() }
+
+    // The dialogs and pages the first walk left out (H3).
+    @Test fun s20() = look("20_lizenzen") { start(); tap("Open-Source-Lizenzen") }
+    @Test fun s21() = look("21_dialog_rechnungsdatum") { week(); tap("TEST Brennholz liefern"); tap("Erledigt"); tap("Als geliefert markieren") }
+    @Test fun s22() = look("22_dialog_termin_loeschen") { week(); tap("TEST Brennholz liefern"); tap("Termin löschen") }
+    @Test fun s23() = look("23_reihe") { series() }
+    @Test fun s24() = look("24_dialog_faellt_aus") { series(); tap("Fällt an diesem Tag aus") }
+    @Test fun s25() = look("25_dialog_reihe_loeschen") { series(); tap("Ganze Reihe löschen") }
+    @Test fun s26() = look("26_keine_antwort") { app().source = FakeTermineSource(answering = false); start() }
+    @Test fun s27() = look("27_ohne_kontor") { app().kontor = { KontorState.MISSING }; start() }
+
+    private fun series() { week(); tap("TEST Kaminholz stapeln") }
+    private fun app(): TermineApp = ApplicationProvider.getApplicationContext()
 }
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
@@ -84,3 +98,29 @@ class TermineLookPage150Test : TermineLook("page_150", 1.5f)
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class TermineLookPage200Test : TermineLook("page_200", 2f)
+
+// H3: the text size 1.3 and dark colours, for all screens above.
+private const val PHONE_DARK = "w360dp-h740dp-night-xhdpi"
+private const val PAGE_DARK = "w360dp-h3200dp-night-xhdpi"
+private const val TABLET_DARK = "w1333dp-h800dp-land-night-hdpi"
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
+class TermineLookPhone130Test : TermineLook("phone_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET)
+class TermineLookTablet130Test : TermineLook("tablet_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
+class TermineLookPage130Test : TermineLook("page_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_DARK)
+class TermineLookPhoneDark100Test : TermineLook("phone_dark_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_DARK)
+class TermineLookPhoneDark200Test : TermineLook("phone_dark_200", 2f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE_DARK)
+class TermineLookPageDark100Test : TermineLook("page_dark_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET_DARK)
+class TermineLookTabletDark100Test : TermineLook("tablet_dark_100", 1f)
