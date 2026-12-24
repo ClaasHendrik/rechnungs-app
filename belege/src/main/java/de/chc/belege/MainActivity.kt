@@ -91,7 +91,8 @@ fun BelegeAppRoot(onExit: () -> Unit, startNew: Boolean = false) {
             }
         }
     }
-    LaunchedEffect(kontor, refresh) {
+    val handedBack by KontorHandback.finished.collectAsState()
+    LaunchedEffect(kontor, refresh, handedBack) {
         pending = if (kontor == de.chc.verbund.KontorConnection.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { KontorHandback.pending(context) }.getOrNull() } else null
     }
     // The overview says itself why Kontor is not there; the card below stays away then, so there are not two.

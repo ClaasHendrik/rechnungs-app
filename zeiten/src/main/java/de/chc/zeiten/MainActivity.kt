@@ -114,7 +114,8 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     // Projects and hours still in this app's old database go back to Kontor first (nothing else until then).
     var pending by remember { mutableStateOf<de.chc.rechnung.zeiten.ZeitenTransfer.Summary?>(null) }
     var refresh by remember { mutableStateOf(0) }
-    LaunchedEffect(kontor, refresh) {
+    val handedBack by KontorHandback.finished.collectAsState()
+    LaunchedEffect(kontor, refresh, handedBack) {
         pending = if (kontor == de.chc.verbund.KontorConnection.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { KontorHandback.pending(context) }.getOrNull() } else null
     }
     if (kontor != null && kontor != de.chc.verbund.KontorConnection.State.CONNECTED) {
