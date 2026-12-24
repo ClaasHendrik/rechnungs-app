@@ -50,3 +50,25 @@ also runs into the field above), and the phone number from 1.5×.
 5. Pictures and pixel comparison as for a), all Scanner tests, one commit, report. Then I wait for EXM's check.
 
 Stays as it is: long names, IBAN and e-mail scroll inside their field, as the look check accepted.
+
+## 2026-12-24 13:20 UTC #4 Task b) done, waiting for EXM's check
+- **Commit:** `6805830`. Files: `scanner/…/ui/FieldsScreen.kt`, new test `scanner/…/look/FieldValuesFitTest.kt`, three pictures.
+- **Change:** as planned in #3. PLZ grows when five digits need more than 110 dp; Ort moves below when a name as long as
+  „Mönchengladbach“ no longer fits beside it. The other three pairs use `FieldPair` from `ui-kit` (not changed).
+- **New test** (9 cases: invoice and receipt form, phone 1.0×/1.5×/2×, tablet 1.0× (invoice only)/2×): without the fix 5 failed,
+  with it 0. Four of the five failed on a cut value, one (invoice, phone 1.5×) only on the new order of the fields.
+- **All Scanner tests**, one process: 134 tests, 0 failed, 63 skipped (the look walk).
+- **Look walk** (`LOOK_AUDIT=1`, only the look classes): 64 tests, 0 failed. 63 pictures compared pixel by pixel with the state after a):
+  at 1.0× no difference; at 1.5× and 2× only the two forms differ.
+- **Pictures** in `docs/testing/look-261224/`: `12-scanner-felder-rechnung-phone-…`, `12-scanner-felder-beleg-phone-…`,
+  `12-scanner-felder-rechnung-tablet-vorher-nachher.png`. I looked at all three. The phone ones use the long page, because the
+  changed fields sit below the fold.
+
+**Good to know:** on the phone the form gets longer with large text. `FieldPair` decides by the width of a date with a calendar
+button, so Netto/Brutto already stand below each other at 1.5×, although short amounts would still fit there.
+
+**Not tested:** real devices, dark mode, the other styles, text sizes between 1.0×, 1.5× and 2×, foreign postcodes with more than five characters.
+
+**Seen, not changed (same before):**
+1. E-mail on the phone is cut at 1.0× beside the phone number. It can't change under „nothing different at 1.0×“.
+2. At 2× on the phone the label „USt-IdNr. / Steuernummer“ needs two lines and touches the field above.
