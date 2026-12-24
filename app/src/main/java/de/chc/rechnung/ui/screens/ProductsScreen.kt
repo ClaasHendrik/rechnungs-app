@@ -68,7 +68,7 @@ import de.chc.rechnung.ui.components.Card
 private val eurFmt = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 
 /** Whether the product's price field represents net (as stored) or a target gross/customer-facing price that net gets back-calculated from. UI-only — [Product] always stores net. */
-private enum class ProductPriceEntryMode { NET, GROSS }
+internal enum class ProductPriceEntryMode { NET, GROSS }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -430,7 +430,7 @@ private fun PriceMatrixCard(
 }
 
 @Composable
-private fun PriceCell(
+internal fun PriceCell(
     product: Product,
     mode: ProductPriceEntryMode,
     kleinunternehmer: Boolean,
@@ -439,6 +439,7 @@ private fun PriceCell(
     onTab: (delta: Int) -> FocusRequester?,
     onEnter: () -> FocusRequester?
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     fun display(net: Double): String {
         if (net <= 0.0) return ""
@@ -463,6 +464,8 @@ private fun PriceCell(
     OutlinedTextField(
         value = text,
         onValueChange = { input ->
+            // 771: a number that cannot be right is not stored – say so once, the red frame stays until it is corrected.
+            if (!de.chc.rechnung.domain.Amounts.isAbsurdInput(text)) absurdHint(input, "Der Preis")?.let { toastOnMain(context, it, long = true) }
             text = input
             val entered = de.chc.rechnung.domain.Amounts.parse(input) ?: if (input.isBlank()) 0.0 else return@OutlinedTextField
             val net = if (mode == ProductPriceEntryMode.GROSS) TaxCalculator.netFromGross(BigDecimal.valueOf(entered), product.defaultTaxRate, kleinunternehmer).toDouble() else entered
@@ -470,7 +473,7 @@ private fun PriceCell(
         },
         placeholder = { Text("Preis") },
         singleLine = true,
-        isError = text.isBlank(),
+        isError = de.chc.rechnung.domain.Amounts.parse(text) == null,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = modifier
     )

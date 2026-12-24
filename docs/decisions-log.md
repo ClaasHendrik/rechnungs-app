@@ -3383,3 +3383,6 @@ versions right, no INTERNET, allowBackup off, no preset customer file. Source zi
 Tests: full Kontor suite 874 green on 11168f9 (four classes failed in the big run and passed alone, causes known), all other apps green;
 1dcb695 adds only README, version notes and one test helper. Version notes are v5 (v4 plus two points).
 Not tested on a real device. The next code change starts version 771.
+
+### 24.12.2026, 771: quick price cell says when a number cannot be right (M)
+- A price above one billion typed into a price table was not stored, without a sign. Now the frame turns red and the known message appears once.
