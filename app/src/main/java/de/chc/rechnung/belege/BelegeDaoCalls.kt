@@ -63,7 +63,24 @@ object BelegeDaoCalls {
     private fun <T> paged(p: VerbundPaging.Request, rows: List<T>, id: (T) -> Long, json: (T) -> JSONObject) =
         VerbundPaging.page(p, rows, id, json) { JSONObject().put("ok", it).toString() }
 
-    suspend fun run(e: ExpenseDao, s: BankStatementDao, l: ExpenseLineDao, b: BankLineDao, m: BankCsvMappingDao, r: JSONObject): JSONObject {
+    /** Why a payment cannot be removed, or null. [matched]: linked to a receipt or supplier invoice (only Kontor shows that). */
+    fun whyNotRemovable(line: BankLine, matched: Boolean, otherApp: Boolean = false): String? = when {
+        !line.addedByHand -> "Entfernen geht nur bei Zahlungen, die Sie selbst hinzugefügt haben."
+        line.statusEnum == BankLineStatus.BOOKED -> "Diese Zahlung ist auf eine Rechnung gebucht und bleibt deshalb hier."
+        matched -> "Diese Zahlung ist zugeordnet. Bitte tippen Sie zuerst ${if (otherApp) "in Kontor " else ""}unter „Ausgaben aus dem Kontoauszug“ auf „Zuordnung lösen“."
+        else -> null
+    }
+
+    /** Removes a payment added by hand, inside the caller's transaction. Returns the reason when it stays; gone already is fine. */
+    suspend fun removeAdded(b: BankLineDao, id: Long, otherApp: Boolean = false, matched: suspend (Long) -> Boolean): String? {
+        val line = b.getById(id) ?: return null
+        whyNotRemovable(line, matched(id), otherApp)?.let { return it }
+        b.deleteAdded(id)
+        return null
+    }
+
+    suspend fun run(e: ExpenseDao, s: BankStatementDao, l: ExpenseLineDao, b: BankLineDao, m: BankCsvMappingDao, r: JSONObject,
+                    matched: suspend (Long) -> Boolean = { false }): JSONObject {
         return when (r.getString("op")) {
             C.EXPENSES_ALL -> ok(J.array(e.getAll(), J::expense))
             C.EXPENSES_BETWEEN -> ok(J.array(e.getBetween(LocalDate.parse(r.getString("from")), LocalDate.parse(r.getString("to"))), J::expense))
@@ -97,11 +114,13 @@ object BelegeDaoCalls {
             C.BANK_OPEN -> ok(J.array(b.open(), J::bankLine))
             C.BANK_OPEN_INCOMING -> ok(J.array(b.openIncoming(), J::bankLine))
             C.BANK_BY_ID -> ok(b.getById(r.getLong("id"))?.let(J::bankLine))
+            C.BANK_ADDED -> ok(J.array(b.added(), J::bankLine))
+            C.BANK_DELETE_ADDED -> removeAdded(b, r.getLong("id"), otherApp = true, matched)?.let(::error) ?: ok(1)
             C.BANK_INSERT -> ok(b.insert(J.bankLine(r.getJSONObject("row"))))
             C.BANK_SET_STATUS -> if (BankLineStatus.entries.none { it.name == r.getString("status") }) error("Die Anfrage ist unvollständig.") else { b.setStatus(r.getLong("id"), r.getString("status"), if (r.isNull("invoiceId")) null else r.getLong("invoiceId")); ok(true) }
             C.MAPPING_GET -> ok(m.get(r.getString("signature")))
             C.MAPPING_PUT -> { m.put(J.mapping(r.getJSONObject("row"))); ok(true) }
-            else -> error("Kontor kennt diese Anfrage nicht. Bitte aktualisieren Sie Kontor.")
+            else -> error(C.UNKNOWN_CALL)
         }
     }
 }

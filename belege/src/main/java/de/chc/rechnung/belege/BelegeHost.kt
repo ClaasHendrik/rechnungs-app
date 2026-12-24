@@ -39,6 +39,14 @@ internal object BelegeHost {
     fun fileAmount(text: String?): Double? = de.chc.rechnung.domain.Amounts.fromWire(text)
     fun isPlausibleAmount(value: Double): Boolean = de.chc.rechnung.domain.Amounts.isPlausible(value)
 
+    /** Only Kontor knows; it refuses to remove a matched payment ([removeAddedPayment]). */
+    @Suppress("UNUSED_PARAMETER")
+    suspend fun isMatched(app: de.chc.rechnung.RechnungApp, bankLineId: Long): Boolean = false
+
+    /** Kontor checks and removes; its reason comes back when the payment stays. */
+    suspend fun removeAddedPayment(app: de.chc.rechnung.RechnungApp, bankLineId: Long): String? =
+        try { app.database.bankLineDao().deleteAdded(bankLineId); null } catch (e: de.chc.belege.KontorRefused) { e.message }
+
     /** Kontor's own words when it refused or did not answer. */
     fun refusal(e: Throwable?): String? = (e as? de.chc.belege.KontorRefused)?.message
 
