@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import androidx.room.withTransaction
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.UnitEntity
 import de.chc.rechnung.data.UnitType
@@ -30,15 +31,19 @@ object UnitSeeds {
     const val FLAG_731 = "unitsMonatEinsatz_731"
 
     suspend fun addNewDefaults(db: AppDatabase, settings: de.chc.rechnung.data.BusinessSettingsRepository) {
-        if (settings.markOnce(FLAG_731)) return
-        for ((label, type) in ADDED_731) {
-            if (db.unitDao().findByLabel(label) != null) continue
-            db.unitDao().upsert(UnitEntity(label = label, type = type, isCustom = false, sortOrder = db.unitDao().nextSortOrder(type)))
+        if (settings.isMarked(FLAG_731)) return
+        db.withTransaction {
+            for ((label, type) in ADDED_731) {
+                if (db.unitDao().findByLabel(label) != null) continue
+                db.unitDao().upsert(UnitEntity(label = label, type = type, isCustom = false, sortOrder = db.unitDao().nextSortOrder(type)))
+            }
         }
+        settings.markOnce(FLAG_731) // after the rows: a start that was cut off is done again
     }
 
-    suspend fun ensureSeeded(db: AppDatabase) {
-        if (db.unitDao().count() > 0) return
+    /** All units or none: any unit at all means the first start is done. */
+    suspend fun ensureSeeded(db: AppDatabase) = db.withTransaction {
+        if (db.unitDao().count() > 0) return@withTransaction
         val nextSort = mutableMapOf<UnitType, Int>()
         for ((label, type) in defaults) {
             val sort = nextSort.getOrDefault(type, 0)

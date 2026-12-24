@@ -9,6 +9,7 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.core.content.FileProvider
+import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.Invoice
 import de.chc.rechnung.data.InvoiceStatus
@@ -56,39 +57,42 @@ object ImportedInvoices {
         val db = app.database
         val customer = db.customerDao().getById(customerId) ?: throw de.chc.rechnung.ui.components.Refusal("Kunde nicht gefunden.")
         val settings = app.settingsRepository.settingsFlow.first()
-        val number = uniqueNumber(app, "Alt " + originalNumber.trim().ifBlank { invoiceDate.toString() })
-        val id = db.invoiceDao().upsert(
-            Invoice(
-                invoiceNumber = number,
-                customerId = customerId,
-                templateId = ensureTemplateId(app),
-                invoiceDate = invoiceDate,
-                performanceDate = invoiceDate,
-                paymentTermsDays = paymentTermsDays,
-                status = InvoiceStatus.FINALIZED,
-                kleinunternehmerAtIssue = settings.isKleinunternehmer,
-                taxRelevant = customer.taxRelevant,
-                isImported = true,
-                importedGrossTotal = grossTotal
-            )
-        )
         val paid = when (paidState) {
             PaidState.OPEN -> 0.0
             PaidState.PAID -> grossTotal
             PaidState.PARTIAL -> paidAmount.coerceIn(0.0, grossTotal)
         }
-        if (paid > 0.0) {
-            db.paymentDao().upsert(Payment(invoiceId = id, amount = paid, date = paidDate, note = "aus Import"))
-        }
-        if (attachment != null) {
-            // 771: without its file (too large, no longer readable) nothing stays, or a second try would make a second invoice.
-            val path = try { withContext(Dispatchers.IO) { saveAttachment(app, id, attachment) } } catch (e: Exception) {
-                withContext(kotlinx.coroutines.NonCancellable) { db.invoiceDao().getById(id)?.let { db.invoiceDao().delete(it) } }
+        // The file first (771: too large or no longer readable = nothing is stored), then invoice and payment together. Stopped in
+        // between, at most a file is left that no invoice names: never a paid invoice that looks open, and a repeat makes no second one.
+        val path = attachment?.let { withContext(Dispatchers.IO) { saveAttachment(app, it) } }
+        // Leaving the page no longer stops the save from here on.
+        return withContext(kotlinx.coroutines.NonCancellable) {
+            try {
+                db.withTransaction {
+                    val id = db.invoiceDao().upsert(
+                        Invoice(
+                            invoiceNumber = uniqueNumber(app, "Alt " + originalNumber.trim().ifBlank { invoiceDate.toString() }),
+                            customerId = customerId,
+                            templateId = ensureTemplateId(app),
+                            invoiceDate = invoiceDate,
+                            performanceDate = invoiceDate,
+                            paymentTermsDays = paymentTermsDays,
+                            status = InvoiceStatus.FINALIZED,
+                            kleinunternehmerAtIssue = settings.isKleinunternehmer,
+                            taxRelevant = customer.taxRelevant,
+                            isImported = true,
+                            importedGrossTotal = grossTotal,
+                            attachmentPath = path
+                        )
+                    )
+                    if (paid > 0.0) db.paymentDao().upsert(Payment(invoiceId = id, amount = paid, date = paidDate, note = "aus Import"))
+                    id
+                }
+            } catch (e: Exception) {
+                path?.let { File(it).delete() }
                 throw e
             }
-            db.invoiceDao().getById(id)?.let { db.invoiceDao().upsert(it.copy(attachmentPath = path)) }
         }
-        return id
     }
 
     /**
@@ -140,20 +144,22 @@ object ImportedInvoices {
 
     private fun dir(context: Context) = File(context.filesDir, "imported_invoices").apply { mkdirs() }
 
-    private fun saveAttachment(context: Context, invoiceId: Long, attachment: Attachment): String = when (attachment) {
-        is Attachment.Image -> {
-            val file = File(dir(context), "invoice_$invoiceId.jpg")
-            FileOutputStream(file).use { attachment.bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
-            file.absolutePath
-        }
-        is Attachment.Pdf -> {
-            val file = File(dir(context), "invoice_$invoiceId.pdf")
-            val whole = context.contentResolver.openInputStream(attachment.uri)!!.use { input ->
-                FileOutputStream(file).use { FileLimits.copyCapped(input, it, FileLimits.ATTACHMENT) }
+    /** Stores the file under a name of its own (it is there before the invoice has an id); a file that fails half way is removed. */
+    private fun saveAttachment(context: Context, attachment: Attachment): String {
+        val name = "invoice_" + java.util.UUID.randomUUID()
+        val file = File(dir(context), name + if (attachment is Attachment.Pdf) ".pdf" else ".jpg")
+        try {
+            when (attachment) {
+                is Attachment.Image -> FileOutputStream(file).use { attachment.bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+                is Attachment.Pdf -> {
+                    val whole = context.contentResolver.openInputStream(attachment.uri)!!.use { input ->
+                        FileOutputStream(file).use { FileLimits.copyCapped(input, it, FileLimits.ATTACHMENT) }
+                    }
+                    if (!whole) throw IllegalArgumentException(FileLimits.tooLarge(FileLimits.ATTACHMENT))
+                }
             }
-            if (!whole) { file.delete(); throw IllegalArgumentException(FileLimits.tooLarge(FileLimits.ATTACHMENT)) }
-            file.absolutePath
-        }
+        } catch (e: Exception) { file.delete(); throw e }
+        return file.absolutePath
     }
 
     fun isPdf(path: String) = path.endsWith(".pdf", ignoreCase = true)

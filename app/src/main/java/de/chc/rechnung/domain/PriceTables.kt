@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import androidx.room.withTransaction
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.AttributeCategory
 import de.chc.rechnung.data.CategoryValueType
@@ -41,13 +42,13 @@ object PriceTables {
         return saved
     }
 
-    /** Name, unit and tax rate of an existing table; its entries follow (prices are kept). */
-    suspend fun update(db: AppDatabase, group: PriceMatrixGroup, name: String, unitId: Long, taxRate: TaxRateType) {
+    /** Name, unit and tax rate of an existing table; its entries follow (prices are kept). All or nothing: an entry left behind would keep the old rate. */
+    suspend fun update(db: AppDatabase, group: PriceMatrixGroup, name: String, unitId: Long, taxRate: TaxRateType) = db.withTransaction {
         if (name.isBlank()) throw Problem("Bitte einen Namen für die Preistabelle eingeben.")
         db.priceMatrixGroupDao().findByName(name.trim())?.let { if (it.id != group.id) throw Problem("Es gibt schon eine Preistabelle „${name.trim()}“.") }
         val unit = db.unitDao().getById(unitId)
         db.priceMatrixGroupDao().upsert(group.copy(name = name.trim(), unitId = unitId, defaultTaxRate = taxRate))
-        val axes = PriceMatrix.axesFor(db, group) ?: return
+        val axes = PriceMatrix.axesFor(db, group) ?: return@withTransaction
         for (p in db.productDao().observeAll().first()) {
             if (PriceMatrix.keyOf(p, axes) == null) continue
             db.productDao().upsert(p.copy(unitId = unitId, unit = unit?.label ?: p.unit, defaultTaxRate = taxRate))

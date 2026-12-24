@@ -1,6 +1,8 @@
 /* One test per class: the app keeps database and settings store per process (forkEvery = 1 gives each class a fresh one). */
 package de.chc.rechnung.safety
 
+import de.chc.rechnung.pakete.PaketKatalog
+import de.chc.rechnung.pakete.PaketInstaller
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -132,34 +134,43 @@ class StopOrderCoverWholeTest {
     }
 }
 
-/** An old invoice taken over as paid is stored first and its payment after: stopped in between it is open. */
+/** An old invoice taken over as paid: invoice, payment and file, or nothing. */
 @RunWith(AndroidJUnit4::class)
-class StopImportedInvoiceGapTest {
-    @Test fun paidOldInvoiceStaysOpenAndARepeatMakesASecond(): Unit = runBlocking {
+class StopImportedInvoiceWholeTest {
+    @Test fun stoppedImportLeavesNothingAndTheRepeatMakesOne(): Unit = runBlocking {
         GuideSeed.base(app)
         val customer = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
-        suspend fun take() { ImportedInvoices.create(app, customer, "TEST-7", day, 240.0, 14, ImportedInvoices.PaidState.PAID, 240.0, day, null) }
-        stoppedAt("INSERT ON payments") { take() }
-        assertEquals("GAP: a paid invoice is listed as open", 240.0, OpenInvoiceList.load(app).single().open, 0.001)
-        take()
-        assertEquals("GAP: the repeat makes a second one", listOf("Alt TEST-7", "Alt TEST-7 (2)"),
-            app.database.invoiceDao().getAll().mapNotNull { it.invoiceNumber }.sorted())
+        val scan = Uri.fromFile(File(app.cacheDir, "TEST.pdf").apply { writeText("TEST") })
+        suspend fun take(uri: Uri) = ImportedInvoices.create(app, customer, "TEST-7", day, 240.0, 14, ImportedInvoices.PaidState.PAID, 240.0, day, ImportedInvoices.Attachment.Pdf(uri))
+        fun files() = File(app.filesDir, "imported_invoices").listFiles().orEmpty().size
+        stoppedAt("INSERT ON payments") { take(scan) }
+        assertEquals("no invoice without its payment", 0, app.database.invoiceDao().getAll().size)
+        assertEquals("and no file left", 0, files())
+        assertEquals("TEST stop", runCatching { take(stoppingFile()) }.exceptionOrNull()?.message)
+        assertEquals("no invoice without its file", 0, app.database.invoiceDao().getAll().size)
+
+        val invoice = app.database.invoiceDao().getById(take(scan))!!
+        assertEquals("Alt TEST-7", invoice.invoiceNumber)
+        assertEquals("TEST", File(invoice.attachmentPath!!).readText())
+        assertEquals("nothing is open", 0, OpenInvoiceList.load(app).size)
     }
 }
 
-/** The same from a list: the repeat takes the half invoice for „schon übernommen“, so its payment never comes. */
+/** The same from a list: the repeat takes over what is missing, whole. */
 @RunWith(AndroidJUnit4::class)
-class StopInvoiceListGapTest {
-    @Test fun theRepeatSkipsTheHalfInvoice(): Unit = runBlocking {
+class StopInvoiceListWholeTest {
+    @Test fun theRepeatFinishesTheList(): Unit = runBlocking {
         GuideSeed.base(app)
         val t = Tabelle(listOf("Rechnungsnummer", "Datum", "Kunde", "Betrag (brutto)", "Bezahlt"),
-            listOf(listOf("TEST-1", "02.12.2026", "TEST Alt", "100,00", "100,00"), listOf("TEST-2", "03.12.2026", "TEST Alt", "50,00", "50,00")))
+            listOf(listOf("TEST-1", "02.12.2026", "TEST Alt", "100,00", "100,00"), listOf("TEST-2", "03.12.2026", "TEST Neu", "50,00", "50,00")))
         suspend fun preview() = TabellenImport.preview(app, TabellenImport.Art.RECHNUNGEN, t, TabellenImport.guess(TabellenImport.Art.RECHNUNGEN, t.header))
-        stoppedAt("INSERT ON payments") { TabellenImport.apply(app, preview(), emptySet()) }
-        assertEquals("only the first line is there", 1, app.database.invoiceDao().getAll().size)
-        TabellenImport.apply(app, preview(), emptySet())
-        assertEquals("the repeat brings the missing line", 2, app.database.invoiceDao().getAll().size)
-        assertEquals("GAP: the first one, fully paid, stays open for good", 100.0, OpenInvoiceList.load(app).single().open, 0.001)
+        val customers = app.database.customerDao().getAll().size
+        stoppedAt("INSERT ON payments WHEN NEW.amount = 50") { TabellenImport.apply(app, preview(), emptySet()) }
+        assertEquals("the first line is there, the second not at all", listOf("Alt TEST-1"), app.database.invoiceDao().getAll().map { it.invoiceNumber })
+        assertEquals("not even its new customer", customers + 1, app.database.customerDao().getAll().size)
+        assertEquals(1, TabellenImport.apply(app, preview(), emptySet()).created)
+        assertEquals(listOf("Alt TEST-1", "Alt TEST-2"), app.database.invoiceDao().getAll().map { it.invoiceNumber }.sortedBy { it })
+        assertEquals("both are paid", 0, OpenInvoiceList.load(app).size)
     }
 }
 
@@ -187,10 +198,10 @@ class StopAppointmentDoneGapTest {
     }
 }
 
-/** A price table gets another VAT rate: table first, then its entries one by one. */
+/** A price table gets another VAT rate: the table and all its entries, or nothing. */
 @RunWith(AndroidJUnit4::class)
-class StopPriceTableGapTest {
-    @Test fun someEntriesKeepTheOldVatRate(): Unit = runBlocking {
+class StopPriceTableWholeTest {
+    @Test fun tableAndEntriesHaveTheSameVatRate(): Unit = runBlocking {
         val db = app.database
         UnitSeeds.ensureSeeded(db)
         val unit = db.unitDao().findByLabel("Stück")!!.id
@@ -199,10 +210,11 @@ class StopPriceTableGapTest {
         val table = PriceTables.create(db, "TEST Tabelle", unit, TaxRateType.REDUCED, listOf(kind.id))
         val second = db.productDao().observeAll().first()[1].id
         stoppedAt("UPDATE ON products WHEN NEW.id = $second") { PriceTables.update(db, table, table.name, unit, TaxRateType.STANDARD) }
-        assertEquals("the table says 19 %", TaxRateType.STANDARD, db.priceMatrixGroupDao().getAll().single().defaultTaxRate)
-        assertEquals("GAP: two of three entries still have 7 %", 2, db.productDao().getAll().count { it.defaultTaxRate == TaxRateType.REDUCED })
+        assertEquals("the table still says 7 %", TaxRateType.REDUCED, db.priceMatrixGroupDao().getAll().single().defaultTaxRate)
+        assertEquals("and so do all its entries", 3, db.productDao().getAll().count { it.defaultTaxRate == TaxRateType.REDUCED })
         PriceTables.update(db, db.priceMatrixGroupDao().getAll().single(), table.name, unit, TaxRateType.STANDARD)
-        assertEquals("saving the table again puts it right", 0, db.productDao().getAll().count { it.defaultTaxRate == TaxRateType.REDUCED })
+        assertEquals("the repeat changes all", 3, db.productDao().getAll().count { it.defaultTaxRate == TaxRateType.STANDARD })
+        assertEquals(TaxRateType.STANDARD, db.priceMatrixGroupDao().getAll().single().defaultTaxRate)
     }
 }
 
@@ -317,18 +329,64 @@ class StopDeleteGapTest {
 
 // ---------------------------------------------------------------------------------------------- first start
 
-/** The units and forms every install starts with are stored one by one, and an unfinished start counts as done. */
+/** The units and forms every install starts with: a start that was cut off is done again at the next one, and nothing comes twice. */
 @RunWith(AndroidJUnit4::class)
-class StopFirstStartGapTest {
-    @Test fun unitsAndFormsStayIncomplete(): Unit = runBlocking {
+class StopFirstStartWholeTest {
+    @Test fun theNextStartFinishesTheFirst(): Unit = runBlocking {
         val db = app.database
+        val settings = app.settingsRepository
+        // The app under test may have started once already; begin like a new install.
+        listOf("templateNames061", "overlayNoYearSeeded", "formTemplatesSeeded", UnitSeeds.FLAG_731).forEach { settings.clearFlag(it) }
         stoppedAt("INSERT ON units WHEN NEW.label = 'Tag'") { UnitSeeds.ensureSeeded(db) }
+        assertEquals("all units or none", 0, db.unitDao().count())
         UnitSeeds.ensureSeeded(db)
-        assertNull("GAP: the next start adds nothing", db.unitDao().findByLabel("Tag"))
-        assertEquals(4, db.unitDao().count())
+        assertNotNull(db.unitDao().findByLabel("Tag"))
+        val units = db.unitDao().count()
+        UnitSeeds.ensureSeeded(db)
+        assertEquals(units, db.unitDao().count())
 
+        // Units that came later: a unit deleted afterwards stays deleted.
+        sql.execSQL("DELETE FROM units WHERE label = 'Einsatz'")
+        stoppedAt("INSERT ON units WHEN NEW.label = 'Einsatz'") { UnitSeeds.addNewDefaults(db, settings) }
+        UnitSeeds.addNewDefaults(db, settings)
+        assertNotNull("added by the next start", db.unitDao().findByLabel("Einsatz"))
+        sql.execSQL("DELETE FROM units WHERE label = 'Einsatz'")
+        UnitSeeds.addNewDefaults(db, settings)
+        assertNull("deleted stays deleted", db.unitDao().findByLabel("Einsatz"))
+
+        suspend fun names() = db.invoiceTemplateDao().observeAll().first().map { it.name }.sorted()
+        val all = listOf(DefaultTemplates.FORM_NAME, DefaultTemplates.OVERLAY_NAME, DefaultTemplates.OVERLAY_NO_YEAR_NAME).sorted()
         stoppedAt("INSERT ON invoice_templates WHEN NEW.mode = 'FORM_LAYOUT'") { DefaultTemplates.ensure(app) }
         DefaultTemplates.ensure(app)
-        assertNull("GAP: no default form, so an order cannot be confirmed", db.invoiceTemplateDao().getDefault())
+        assertEquals("all three forms, each once", all, names())
+        assertEquals(DefaultTemplates.FORM_NAME, db.invoiceTemplateDao().getDefault()?.name)
+
+        // Stopped after the forms were stored and before the marks were set: no second copy.
+        listOf("overlayNoYearSeeded", "formTemplatesSeeded").forEach { settings.clearFlag(it) }
+        DefaultTemplates.ensure(app)
+        assertEquals(all, names())
+        // A form the user deletes stays deleted.
+        db.invoiceTemplateDao().observeAll().first().first { it.name == DefaultTemplates.OVERLAY_NAME }.let { db.invoiceTemplateDao().delete(it) }
+        DefaultTemplates.ensure(app)
+        assertEquals(all - DefaultTemplates.OVERLAY_NAME, names())
+    }
+}
+
+/** Practice data: customers, draft invoice and draft offer, or nothing. */
+@RunWith(AndroidJUnit4::class)
+class StopPracticeDataWholeTest {
+    @Test fun stoppedPracticeDataLeavesNothingAndTheRepeatBringsAll(): Unit = runBlocking {
+        val db = app.database
+        GuideSeed.base(app)
+        val answers = PaketInstaller.withDefaults(PaketKatalog.HANDWERK, mapOf(PaketKatalog.KU to "nein", "gewerk" to "maler"))
+        val customers = db.customerDao().getAll().size
+        for (second in listOf("offers", "invoices")) {
+            stoppedAt("INSERT ON $second") { PaketInstaller.loadPractice(app, PaketKatalog.HANDWERK, answers) }
+            assertEquals("no customers without their cases", customers, db.customerDao().getAll().size)
+            assertEquals(0, db.offerDao().getAll().size)
+            assertEquals(0, db.invoiceDao().getAll().size)
+        }
+        assertEquals(PaketInstaller.Uebung(3, 1, 1), PaketInstaller.loadPractice(app, PaketKatalog.HANDWERK, answers))
+        assertEquals("a second press adds nothing", PaketInstaller.Uebung(0, 0, 0), PaketInstaller.loadPractice(app, PaketKatalog.HANDWERK, answers))
     }
 }
