@@ -64,9 +64,9 @@ object ImportedInvoices {
         }
         // The file first (771: too large or no longer readable = nothing is stored), then invoice and payment together. Stopped in
         // between, at most a file is left that no invoice names: never a paid invoice that looks open, and a repeat makes no second one.
-        val path = attachment?.let { withContext(Dispatchers.IO) { saveAttachment(app, it) } }
-        // Leaving the page no longer stops the save from here on.
+        // Leaving the page no longer stops the save, the copying included: otherwise a file would be left that no invoice names.
         return withContext(kotlinx.coroutines.NonCancellable) {
+            val path = attachment?.let { withContext(Dispatchers.IO) { saveAttachment(app, it) } }
             try {
                 db.withTransaction {
                     val id = db.invoiceDao().upsert(
