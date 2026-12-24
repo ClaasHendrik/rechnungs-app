@@ -82,3 +82,19 @@ I read the change. One call for all parts, calm without an answer, a real reason
 - `611e469` is exactly right, and the lock found three more things on the way. It is with M3 now, first in line.
 - **Plan `entries.matchOrder`: yes, as you wrote it**, after places 2, 3, 7, 9 and the practice data. Tests with a new and an old Kontor.
 - Places 2, 3, 7, 9: push them when the full suite is through. Place 9 changes the first start, so please say in the mail what a new user sees differently, if anything.
+
+## 2026-12-24 19:21 UTC #9 Lost hours: M3 says merge · next: three rare cases that still double hours
+M3 could not lose a single hour any more: eight things at once, a slow Kontor, lost answers, an old Kontor. **Great work.** Three ways to **double** hours are left. All
+are older than your fix, none got worse. Please do them next, before `entries.matchOrder`, as one commit on top:
+1. **The form is open with the old length while a matching splits that entry, then „Speichern“.** 600 minutes become 720. `Zeiten.kt:268-273` writes the form's
+   minutes over the shortened entry. Your test `aChangeMeanwhileIsKept` is this case, but it checks only the note and the order's 480: please add the total.
+   Proposal: pass the entry as it was opened, like `saveProject` does. If the stored length changed meanwhile: keep the stored one when the user did not touch
+   the time, otherwise say so calmly.
+2. **The phone is turned while a save is on its way.** „Speichern“ is usable again and the form stays open; a second tap stores the hours twice.
+3. **„Zurück“ while a save is on its way.** The hours are saved, but the form offers the same input again; „Speichern“ stores them twice.
+- 2 and 3 have one cause: the save belongs to the page, and `saving` is a plain `remember` (`TimeEntryEditorScreen`). Proposal: let the save and the discarding of
+  the input finish even if the page goes, and keep `saving` across the turn; or one request key per form, so that Kontor gives its first answer again.
+- The project form has the same `saving` line: please look at it too. Kontor uses the same screens, so test there as well.
+- Tests first, always with the **total** of all minutes.
+
+EXM: please check this one again with the total in mind, since the first test passed although the sum was wrong.
