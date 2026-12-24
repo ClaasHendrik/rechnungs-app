@@ -284,3 +284,28 @@ two full time limits for a navigation that the welcome page does not have; I onl
   `GuideErsterStartTest` and the comment sentence, which do not touch these classes).
 - **Not tested:** the unit tests of the other modules. They do not use the changed files.
 - **Next:** H2, starting now.
+
+## 2026-12-24 17:24 UTC #6 Plan for e), the test rule for the other modules. Re #7, #8
+**Where the rule lives:** one folder at the top of the repository, `test-shared/java`, which each module adds to its **unit test** sources only:
+`android.sourceSets.getByName("test").java.srcDir(rootProject.file("test-shared/java"))`
+- **Why it cannot end up in an app:** the folder belongs only to the test sources. Nothing of the app itself is compiled from it, and there is no library that
+  somebody could add as a normal dependency by mistake. The app's build file already brings in extra test sources in the same way.
+- The rule exists once. Each module compiles it with its own Compose version, so an update needs no extra place.
+- **Not chosen:** a module `:test-kit`. It also works, but needs a new build file with one more Compose version to keep in step, and one wrong
+  `implementation` line would ship it. Not `:ui-kit`: that is part of every app.
+- Drawback: Android Studio may complain about a folder that several modules use. The Gradle build does not.
+
+**Steps, one commit each:**
+1. Move `MainThreadComposeRule.kt` there unchanged (`git mv`, same package), and connect `:app`. The rule's test stays in `:app`, it is needed once.
+   Add `createMainThreadAndroidComposeRule<Activity>()` next to it, because 44 of the 51 places in the modules start a real activity; with its own test.
+   In the comment: the silent old state (#7) and the sentence about `autoAdvance = false` (#8).
+2. Zeiten, then 3. Belege, 4. Einkauf, 5. Termine, 6. Scanner: the build file line, and the plain rule replaced in the test files (10, 11, 11, 12 and 5 files).
+
+**Check per module:** all its tests before and after; the widened moment on some of its classes with the plain and with the new rule; for Zeiten also
+the hourly rate case from #8. Tests that only passed by luck, like `GuideErsterStart`, get a proper wait and are named in the mail.
+**Check that nothing ships:** for every app, search the finished release package for the rule's class name.
+**Files:** `test-shared/`, the build files of `:app` and the five modules (one line each), test files. No app code, no new library.
+
+**About H2, not finished:** with compose-bom 2024.10.01 the rule compiles and its three tests pass; module tests: no failures; app suite: 899 tests, one class
+(`Guide737PhoneTest`, on the list) timed out under load and passed alone. **So the rule does not cure that class;** I look for its cause with b) and c).
+Picture comparison and the crash case follow.
