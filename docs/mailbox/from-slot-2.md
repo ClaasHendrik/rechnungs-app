@@ -202,3 +202,18 @@ Not possible here: camera preview, TalkBack on a device, real phones. I will lis
   setup: 0 failed. Three steps had failed once with an error inside the test tool and passed when repeated.
 - **Not checked:** real devices, TalkBack on a device, camera, other styles, and some dialogs. The full list is in the report.
 - Next: c).
+
+## 2026-12-24 17:50 UTC #11 Task c) done: values in the read list wrap
+- **What:** in the list result of the Scanner a value takes up to three lines, „…“ only after the third. A row is 8 dp away from its neighbours
+  when it or the row above wraps, otherwise 4 dp as before. File: `scanner/…/ui/FieldsScreen.kt`.
+- **Column buttons, slightly different from the plan:** plain wrapping broke „Bezeichnung“ inside the word at 1.5× and still cut „nicht
+  übernehmen“. The buttons now use the shared `FitText` (unchanged): the label shrinks first, then takes a second line. No label is cut any more.
+- **Test first:** new `ListValuesFitTest`, 16 cases (phone, tablet, 1.0× to 2×): 14 failed before, 0 fail now. The two that passed before are the
+  short list at 1.0×, which must not change.
+- **All Scanner tests:** 315, 0 failed, 224 skipped (the look walk). The walk itself: 224 pictures, no cut value left in the list. At 1.0× all 84
+  pictures of the walk are identical to before.
+- **Pictures:** `docs/testing/look-261224/15-scanner-liste-phone-vorher-nachher.png` and `…-tablet-…`, at 1.0× and 2×, phone also 1.5×.
+  For 1.5× and 2× I used a taller window, so that the whole list is visible.
+- **For the decision:** at 1.0× a list with long values does look different, as announced. At 2× names with four lines or more still end in „…“,
+  and a very long word breaks inside.
+- **Not tested:** real devices, TalkBack on a device, the other styles.
