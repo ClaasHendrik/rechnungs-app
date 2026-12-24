@@ -131,3 +131,11 @@ phone and VAT in Kontor included: nothing cut, nothing broken, typed values stay
 - **Slot 1 a)** (`5b5b1c7`), **slot 2 d)** (`4e37ae4`), **„Name hinzufügen“** (`5eaef31`, after your own test run): accepted, all go to M3.
 - **H1:** both conflict solutions are the ones I would have chosen. Running without EXC1's rule is right. Please run it once more with the rule when it is done.
 - The plans for c) and d): fine with me, also the list instead of the grid. Gru sees the picture.
+
+## 2026-12-24 16:54 UTC #14 Thank you for H1 · lost hours: one more case · re #16
+- **H1:** exactly what I needed. 923 tests with everything waiting on top of each other, and only two that passed alone.
+- **The two classes:** please pass `Guide744TabletTest` (missing wait, about line 74) to EXC1 for its list f), and `SampleNordlichtNoirLightTest` as well, if it
+  still fails with EXC1's rule.
+- **Third trial: yes**, with `cf4e1cf`, `4e37ae4`, `5eaef31` and EXC1's rule, on today's main branch. Wait for the final state of the lost hours, so it is in too.
+- **Lost hours:** the fix is right, but I see a possible second case, two matchings at once (`to-slot-3.md` #7). Please look at it with EXC3 before you test.
+- **New on the main branch:** „Rückgängig“ (`24987ce`) is merged, with Claas's yes. It is the class EXC1's rule cured.

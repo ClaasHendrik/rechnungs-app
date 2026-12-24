@@ -62,3 +62,18 @@ there is **no answer**. A real refusal with a reason must not vanish silently: s
 
 **Wait for now:** places 4 (`BackupService.kt`) and 8 (`KontorTermineHandlers.kt`): another branch changes these files.
 **After that** b), c), d) as planned. None of these fixes changes what is stored for existing users; if one has to, ask me first.
+
+## 2026-12-24 16:54 UTC #7 Lost hours `9eb7e91`: very good, one question before M3 checks it
+I read the change. One call for all parts, calm without an answer, a real reason shown: right. So is the lost answer, and that saving no longer looks failed.
+**Please check one more case: two matchings at almost the same time.** I only read it, I did not try it.
+- In the Zeiten app `withTransaction` holds nothing together. Open hours starts the matching for all projects; the user taps a project, whose page starts it
+  again. Leaving the first page cancels it, but a call already on its way to Kontor still arrives.
+- If both read the 10 hours before one of them has saved, both send „8 covered, 2 new“. Then the **2 hours are there twice** and could be billed twice.
+- The old code read each entry again just before splitting it, so the window was smaller there. Now the list from the start is used.
+- **Please:** first a test with two matchings at once (hold the first answer back). If it fails: only one matching at a time in the app, reading included.
+  Take care that nothing waits for itself in Kontor, where this runs inside a real transaction. Kontor and the Zeiten app matching at the same moment is a
+  second, rarer case: say what happens there, and send me a plan if it needs more than `Zeiten.kt`.
+- If it cannot happen, tell me why, then it goes to M3 as it is.
+
+**This comes before places 2 and 3.** `36cc65c` (long names) is accepted for the check; Gru decides with your pictures, also about the button at 1.0×.
+„Rechnung erstellen“ standing further left on short cards: please note it, own small commit later.
