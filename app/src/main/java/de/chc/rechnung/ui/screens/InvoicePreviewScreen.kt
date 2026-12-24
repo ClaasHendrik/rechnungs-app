@@ -189,7 +189,7 @@ fun InvoicePreviewScreen(
                             }.onSuccess {
                                 snackbarHostState.showSnackbar("Als PDF im Downloads-Ordner gespeichert: ${data.fileBaseName}.pdf")
                             }.onFailure { e ->
-                                snackbarHostState.showSnackbar("Speichern fehlgeschlagen: ${e.message}")
+                                snackbarHostState.showSnackbar(de.chc.rechnung.ui.components.failureText(e, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort."))
                             }
                         }
                                                 }
@@ -232,7 +232,7 @@ fun InvoicePreviewScreen(
                                         r.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
                                         runCatching { InvoicePrinting.saveXmlToDownloads(context, r.fileBaseName, r.xml) }
                                             .onSuccess { snackbarHostState.showSnackbar("Im Downloads-Ordner gespeichert: ${r.fileBaseName}.xml") }
-                                            .onFailure { e -> snackbarHostState.showSnackbar("Speichern fehlgeschlagen: ${e.message}") }
+                                            .onFailure { e -> snackbarHostState.showSnackbar(de.chc.rechnung.ui.components.failureText(e, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort.")) }
                                     }
                                 }
                             )

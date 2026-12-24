@@ -271,7 +271,7 @@ object BackupService {
                 try {
                     withContext(Dispatchers.IO) { writeToTarget(app, kind, target, name, saved) }
                 } catch (e: Exception) {
-                    val msg = "Backup-Ziel nicht erreichbar (${e.message ?: e.javaClass.simpleName}). Lokale Kopie wurde gespeichert."
+                    val msg = "Backup-Ziel nicht erreichbar. Lokale Kopie wurde gespeichert."
                     config.recordError(msg, now)
                     return@withLock RunResult.Failed(msg)
                 }
@@ -280,7 +280,7 @@ object BackupService {
             de.chc.rechnung.domain.ExportLog.record(app, "Datensicherung", name + (if (target != null) " → " + config.targetLabel else " (nur auf diesem Gerät)"), saved)
             RunResult.Done(name, if (target != null) config.targetLabel else null)
         } catch (e: Exception) {
-            val msg = "Backup fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}"
+            val msg = de.chc.rechnung.ui.components.failureText(e, "Backup fehlgeschlagen", "Backup fehlgeschlagen. Bitte versuchen Sie es noch einmal.")
             config.recordError(msg, now)
             RunResult.Failed(msg)
         } catch (e: OutOfMemoryError) {
@@ -398,7 +398,7 @@ object BackupService {
         } catch (e: OutOfMemoryError) {
             staging.deleteRecursively(); Inspection.Invalid(OUT_OF_MEMORY)
         } catch (e: Exception) {
-            staging.deleteRecursively(); Inspection.Invalid(e.message ?: "Die Datei ist kein Backup der Rechnungs-App.")
+            staging.deleteRecursively(); Inspection.Invalid((e as? BackupArchive.InvalidBackupException)?.message ?: de.chc.rechnung.ui.components.ownReason(e) ?: "Die Datei ist kein Backup der Rechnungs-App.")
         }
     }
 

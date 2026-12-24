@@ -196,7 +196,7 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
             val p = parsed
             when {
                 r == null || p == null -> Text("Wird geladen …")
-                p.isFailure -> InfoNote("Die gespeicherte Datei konnte nicht gelesen werden: ${p.exceptionOrNull()?.message.orEmpty()}", warning = true)
+                p.isFailure -> InfoNote(de.chc.rechnung.ui.components.failureText(p.exceptionOrNull(), "Die gespeicherte Datei konnte nicht gelesen werden", "Die gespeicherte Datei konnte nicht gelesen werden. Sie bleibt aufbewahrt."), warning = true)
                 else -> {
                     findings?.let { PlausibilityCard(it) }
                     // M #48.2: which supplier in Kontor sent this (same matching as the Scanner).

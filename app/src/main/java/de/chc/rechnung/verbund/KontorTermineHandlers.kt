@@ -53,7 +53,7 @@ object KontorTermineHandlers {
                 else -> return@runBlocking null
             }
         } catch (e: IllegalArgumentException) {
-            if (method in setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)) C.errorJson(e.message ?: SAVE_FAILED) else null
+            if (method in setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)) C.errorJson(de.chc.rechnung.ui.components.ownReason(e) ?: SAVE_FAILED) else null
         } catch (e: Exception) {
             if (method in setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)) C.errorJson(SAVE_FAILED) else null
         }

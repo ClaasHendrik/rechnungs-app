@@ -58,7 +58,7 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 context.startActivity(Intent.createChooser(intent, "${r.title} teilen oder drucken"))
-            }.onFailure { onMessage("PDF konnte nicht erstellt werden: ${it.message}") }
+            }.onFailure { onMessage(de.chc.rechnung.ui.components.failureText(it, "PDF konnte nicht erstellt werden", "PDF konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.")) }
         }
     }
 
@@ -103,7 +103,7 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
                 scope.launch {
                     runCatching { Reminders.create(app, invoiceId, LocalDate.now(), days, fee) }
                         .onSuccess { share(it) }
-                        .onFailure { onMessage(it.message ?: "Erstellen fehlgeschlagen.") }
+                        .onFailure { onMessage(de.chc.rechnung.ui.components.ownReason(it) ?: "Erstellen fehlgeschlagen. Bitte versuchen Sie es noch einmal.") }
                 }
             }
         )

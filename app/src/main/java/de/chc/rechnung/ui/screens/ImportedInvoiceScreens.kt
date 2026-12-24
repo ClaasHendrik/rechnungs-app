@@ -241,7 +241,7 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
                                 else "$savedInSeries alte Rechnungen übernommen – jetzt die nächste eingeben."
                             formScroll.animateScrollTo(0)
                         }
-                    }.onFailure { e -> message = "Speichern fehlgeschlagen: ${e.message}"; saving = false }
+                    }.onFailure { e -> message = de.chc.rechnung.ui.components.failureText(e, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da."); saving = false }
                 }
             }
             Button(onClick = { save(andNext = false) }, enabled = canSave, modifier = Modifier.fillMaxWidth()) {

@@ -29,7 +29,7 @@ object KontorKontakteHandlers {
                 else -> null
             }
         } catch (e: IllegalArgumentException) {
-            C.errorJson(e.message ?: SAVE_FAILED)
+            C.errorJson(de.chc.rechnung.ui.components.ownReason(e) ?: SAVE_FAILED)
         } catch (e: Exception) {
             if (method == C.MATCH) null else C.errorJson(SAVE_FAILED)
         }

@@ -450,7 +450,7 @@ fun RecurringListScreen(onBack: () -> Unit, onOpenPlan: (Long) -> Unit, onOpenDr
                         }
                         runCatching { app.invoiceRepository.finalize(inv.id) }
                             .onSuccess { ok++ }
-                            .onFailure { failed += "${names[inv.customerId] ?: "–"}: ${it.message}" }
+                            .onFailure { failed += "${names[inv.customerId] ?: "–"}: ${de.chc.rechnung.ui.components.ownReason(it) ?: "nicht erstellt, bitte noch einmal versuchen"}" }
                     }
                     message = "$ok abgeschlossen." + (if (failed.isNotEmpty()) " Nicht abgeschlossen – bitte einzeln öffnen: " + failed.joinToString("; ") else "")
                     busy = false

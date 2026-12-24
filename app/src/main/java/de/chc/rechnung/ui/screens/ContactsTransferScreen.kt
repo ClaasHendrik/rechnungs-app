@@ -56,7 +56,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/x-vcard")) { uri: Uri? ->
         if (uri != null) scope.launch {
             message = runCatching { val f = writeVcf(); withContext(Dispatchers.IO) { ShareHelper.copyTo(context, f, uri) }; "Gespeichert: ${customers.size} Kontakte." }
-                .getOrElse { "Speichern fehlgeschlagen: ${it.message}" }
+                .getOrElse { de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort.") }
         }
     }
     val openLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -95,7 +95,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { saveLauncher.launch(fileName) }, enabled = customers.isNotEmpty(), modifier = Modifier.weight(1f)) { Text("Als Datei speichern") }
                     OutlinedButton(
-                        onClick = { scope.launch { runCatching { ShareHelper.share(context, writeVcf(), "text/x-vcard", "Kundenkontakte") }.onFailure { message = it.message } } },
+                        onClick = { scope.launch { runCatching { ShareHelper.share(context, writeVcf(), "text/x-vcard", "Kundenkontakte") }.onFailure { message = de.chc.rechnung.ui.components.ownReason(it) ?: "Die Datei konnte nicht geteilt werden. Bitte versuchen Sie es noch einmal." } } },
                         enabled = customers.isNotEmpty(), modifier = Modifier.weight(1f)
                     ) { Text("Teilen / E-Mail") }
                 }
