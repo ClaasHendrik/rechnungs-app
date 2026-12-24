@@ -16,3 +16,27 @@
 4. Pictures before/after for phone and tablet at 1.0× and 2×. At 1.0× compared pixel by pixel, expected: no difference.
 5. Zeiten tests in both apps, unit tests of every module compiled, commit, push, report. Then I wait for EXM's check.
    For b) I then write only the plan and wait.
+
+## 2026-12-24 14:10 UTC #2 Task a) done, waiting for EXM's check
+- **Commit:** `0437832`. Files: `zeiten/ui/ZeitenScreens.kt`, a new `TimeEntryLabelsTest` in `:zeiten` and one in `:app`, two pictures.
+- **Change:** Von / Bis / Pause and Stundensatz / MwSt. go one per line when the longest word no longer fits its field. On the
+  360 dp phone that is both groups at 2×, and in the Zeiten app Stundensatz / MwSt. already at 1.5×, because „Stundensa/tz“ broke there too.
+- **New tests** (6 cases per app: phone and tablet, 1.0×, 1.5×, 2×): without the fix 2 of 6 failed in the Zeiten app (phone 1.5×, 2×)
+  and 1 of 6 in Kontor (phone 2×). With the fix 0 of 12 failed.
+- **All Zeiten app tests:** 85 tests, 0 failed, 45 skipped (the look walk). Look walk with `LOOK_AUDIT=1`, run separately: 0 failed.
+- **Kontor, test classes in files that mention Zeiten:** 119 tests in two runs, **1 failed**: `Guide737TabletTest.offeneStunden`,
+  „LayoutNode should be attached to an owner“. Alone it then passed 3 of 3 times. The test does not open this form and the trace
+  shows none of my code, only a test clock running on a background thread. `Guide737PhoneTest` is in `tools/known-flaky.txt`, the
+  tablet class is not. I did not run it on the base and did not change the list.
+- Unit tests of every module compile.
+- **Pictures:** `docs/testing/look-261224/12-zeiten-felder-phone-vorher-nachher.png` and `…-tablet-vorher-nachher.png` (both apps, 1.0×
+  and 2×). I looked at both.
+- **Pixel by pixel at 1.0×: no difference**, in the form in both apps and in all walk pictures of the Zeiten app. The walk's tap to
+  open the form failed once at tablet 1.0× with the fix (repeated: identical) and once at tablet 2× on the base (not repeated; my own
+  test's picture of the empty form is identical there).
+
+**Not tested:** the rest of the Kontor suite, `TenYearLoadTest`, real devices, dark mode, the other styles, other text sizes and widths.
+In Kontor the test data is Kleinunternehmer, so MwSt. beside Stundensatz was only checked in the Zeiten app.
+
+**Looks wrong, not changed:** „Name hinzufügen“ on the same form breaks the same way at 2× on the phone („hinzufü/gen“). The task names
+only the other two labels. May I fix it as well, as its own commit?
