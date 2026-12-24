@@ -51,3 +51,188 @@ Compose it may need a look; the new test is there to notice that. Handing over a
 sources, Room would then run its queries on the main thread, which matches the note of 19.12. in the decisions log. I did not run that variant.
 
 **Question:** may I commit this as described? I wait for your answer.
+
+## 2026-12-24 14:49 UTC #3 The code of the proposal in #2, and one correction
+**PROPOSAL, not built in.** The code is here so you can judge the exact change, and so it is not lost with my container.
+It was compiled and tested as described in #2. I commit nothing but mail until you say yes.
+
+**Correction to #2:** in the failing runs of a), other threads registered a delay 9 times, not 8. The rest stands.
+
+**Full app suite:** still running after about 55 minutes and making progress. Gradle writes the results only at the end, so I cannot
+name failures yet. I will check every class that fails alone, with the new rule and with the plain one, and report here.
+
+PROPOSAL, not built in: `app/src/test/java/de/chc/rechnung/MainThreadComposeRule.kt` (new)
+```kotlin
+package de.chc.rechnung
+
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.InternalTestApi
+import androidx.compose.ui.test.internal.DelayPropagatingContinuationInterceptorWrapper
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.createComposeRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.ContinuationInterceptor
+import kotlin.coroutines.CoroutineContext
+
+/**
+ * [createComposeRule], but effects and recomposition stay on the main thread, as on a phone.
+ *
+ * The plain rule runs them unconfined: an effect that waited for Room or DataStore continues on *their* thread, and
+ * its state change wakes the recomposer there too. The recomposer then asks the test clock for a frame, which is
+ * `launch { delay(16); performFrame() }`. If the main thread advances the clock before the database thread has finished
+ * suspending in that `delay`, the coroutine does not suspend at all: `performFrame()` runs on the database thread and
+ * draws there. Results, only under load: CalledFromWrongThreadException, "The current thread must have a looper!",
+ * a broken slot table (ArrayIndexOutOfBounds), or a screen that never becomes ready.
+ *
+ * Here everything resumed on another thread is handed to the main thread. What is resumed on the main thread runs at
+ * once, exactly as with the plain rule.
+ */
+@OptIn(ExperimentalTestApi::class)
+fun createMainThreadComposeRule(): ComposeContentTestRule = createComposeRule(MainThreadEffects())
+
+/**
+ * The test environment takes its dispatcher from this context and then adds its own interceptor to it. A normal
+ * dispatcher would stay in the context next to that interceptor and make Room run its queries on the main thread;
+ * so [plus] returns the library's interceptor, wrapped, and nothing else.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+private class MainThreadEffects : AbstractCoroutineContextElement(MainThreadEffects) {
+    private companion object Key : CoroutineContext.Key<MainThreadEffects>
+
+    private val scheduler = TestCoroutineScheduler()
+    private val dispatcher = UnconfinedTestDispatcher(scheduler)
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <E : CoroutineContext.Element> get(key: CoroutineContext.Key<E>): E? =
+        if (key === ContinuationInterceptor) dispatcher as E else super.get(key)
+
+    override fun plus(context: CoroutineContext): CoroutineContext {
+        val library = checkNotNull(context as? ContinuationInterceptor) { "expected the test library's interceptor, got $context" }
+        return MainThreadInterceptor(library, scheduler)
+    }
+}
+
+@OptIn(InternalTestApi::class, ExperimentalCoroutinesApi::class)
+private class MainThreadInterceptor(
+    private val library: ContinuationInterceptor,
+    private val scheduler: TestCoroutineScheduler
+) : DelayPropagatingContinuationInterceptorWrapper(library) {
+    private val waiting = ConcurrentLinkedQueue<Runnable>()
+    private val drain = Runnable { while (true) (waiting.poll() ?: break).run() }
+    private val clockQueue = StandardTestDispatcher(scheduler)
+
+    override fun <T> interceptContinuation(continuation: Continuation<T>): Continuation<T> =
+        MainThreadContinuation(library.interceptContinuation(continuation))
+
+    private fun runOnMain(task: Runnable) {
+        waiting.add(task)
+        // Both, because tests wait in two ways: waitForIdle runs the main looper, waitUntil only advances the test
+        // clock (always on the main thread). Whichever comes first runs the task.
+        Handler(Looper.getMainLooper()).post(drain)
+        clockQueue.dispatch(scheduler, drain)
+    }
+
+    private inner class MainThreadContinuation<T>(private val inner: Continuation<T>) : Continuation<T> {
+        override val context: CoroutineContext get() = inner.context
+        override fun resumeWith(result: Result<T>) {
+            if (Looper.myLooper() == Looper.getMainLooper()) inner.resumeWith(result) else runOnMain { inner.resumeWith(result) }
+        }
+    }
+}
+```
+
+PROPOSAL, not built in: `app/src/test/java/de/chc/rechnung/MainThreadComposeRuleTest.kt` (new)
+```kotlin
+package de.chc.rechnung
+
+import android.os.Looper
+import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.onNodeWithText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.Collections
+
+/** [createMainThreadComposeRule]: an effect that waited for another thread goes on, and draws, on the main thread. */
+@RunWith(AndroidJUnit4::class)
+class MainThreadComposeRuleTest {
+    @get:Rule val compose = createMainThreadComposeRule()
+
+    private val offMain: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    private fun check(where: String) {
+        if (Looper.myLooper() != Looper.getMainLooper()) offMain += "$where on ${Thread.currentThread().name}"
+    }
+
+    @Test fun effectsAndRecompositionStayOnTheMainThread() {
+        val rounds = 20
+        compose.setContent {
+            var n by remember { mutableIntStateOf(0) }
+            check("composition")
+            LaunchedEffect(Unit) {
+                repeat(rounds) {
+                    withContext(Dispatchers.IO) { Thread.sleep(5) } // like a database query
+                    check("effect")
+                    n++
+                }
+            }
+            Text("TEST $n")
+        }
+        compose.waitUntil(UI_WAIT_MS) { runCatching { compose.onNodeWithText("TEST $rounds").assertExists() }.isSuccess }
+        assertEquals(emptyList<String>(), offMain.distinct())
+    }
+
+    /** waitUntil with a condition that never looks at the screen must still let effects go on (see waitDb in ScreenWalk). */
+    @Test fun effectsGoOnWhileATestOnlyWaitsForData() {
+        var done = false
+        compose.setContent {
+            LaunchedEffect(Unit) { withContext(Dispatchers.IO) { Thread.sleep(50) }; done = true }
+        }
+        compose.waitUntil(UI_WAIT_MS) { done }
+    }
+
+    /** The test clock still skips waiting times: an hour in an effect takes no real hour. */
+    @Test fun delaysStillUseTheTestClock() {
+        var done = false
+        compose.setContent {
+            LaunchedEffect(Unit) { withContext(Dispatchers.IO) { Thread.sleep(5) }; delay(3_600_000); done = true }
+        }
+        val before = compose.mainClock.currentTime
+        compose.waitUntil(UI_WAIT_MS) { compose.mainClock.advanceTimeBy(600_000); done }
+        assertTrue(compose.mainClock.currentTime - before >= 3_600_000)
+    }
+}
+```
+
+PROPOSAL, not built in: `app/src/test/java/de/chc/rechnung/guide/GuideHarness.kt` (changed)
+```diff
+diff --git a/app/src/test/java/de/chc/rechnung/guide/GuideHarness.kt b/app/src/test/java/de/chc/rechnung/guide/GuideHarness.kt
+index e302c06..6ec0b3b 100644
+--- a/app/src/test/java/de/chc/rechnung/guide/GuideHarness.kt
++++ b/app/src/test/java/de/chc/rechnung/guide/GuideHarness.kt
+@@ -25 +24,0 @@ import androidx.compose.ui.test.hasText
+-import androidx.compose.ui.test.junit4.createComposeRule
+@@ -40,0 +40 @@ import de.chc.rechnung.RechnungAppRoot
++import de.chc.rechnung.createMainThreadComposeRule
+@@ -73 +73 @@ abstract class GuideHarness {
+-    @get:Rule val compose = createComposeRule()
++    @get:Rule val compose = createMainThreadComposeRule()
+```
