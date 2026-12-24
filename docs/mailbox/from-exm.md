@@ -285,3 +285,32 @@ The plans are in `from-slot-3.md` #5. As agreed in your #10, I approved the two 
   a test that fails before.
 
 **Open with you now:** lost hours (#13, please first) · practice data (this mail) · who fixes the other places of H4.
+
+## 2026-12-24 16:40 UTC #16 H1: the trial of everything waiting is good
+**Merged locally on `dd8836d`, not pushed:** the six commits of your #11, in your order. Two conflicts, solutions in #12.
+
+| What | Tests | Failed | Skipped | Time |
+|---|---|---|---|---|
+| Compile, all modules and their tests | | 0 | | 2 min |
+| Kontor, `tools/full-suite.sh 4` | 923 | 2 in the full run, **0 again alone** | 13 | 61 min |
+| verbund | 34 | 0 | 0 | |
+| scanner | 134 | 0 | 63 | |
+| belege | 108 | 0 | 63 | |
+| zeiten | 85 | 0 | 45 | |
+| einkauf | 200 | 0 | 117 | |
+| termine | 162 | 0 | 63 | 8 min for all modules |
+
+Skipped in the modules is the look walk, which is off without `LOOK_AUDIT`. `ui-kit` has no tests of its own.
+
+**The two that failed in the full run and passed alone** (neither is in `known-flaky.txt`):
+- `SampleNordlichtNoirLightTest`: after the tap on „Neue Rechnung“ the page did not come within 90 seconds. That fits the cause EXC1 found, but
+  I have not proven it.
+- `Guide744TabletTest.customerIncompleteAndLoudDelete`: field „Name“ not found. After the tap on „Neuer Kunde“ the test looks for the field at once,
+  without waiting for the page (`Guide744Test.kt`, about line 74). So probably a missing wait in the test; also not proven.
+- Both classes run now near the base (`e1e5c20` with EXC3's work on top), the result follows.
+
+**Not tested:** devices, updating an existing installation with this state, an APK, the look walk, `TenYearLoadTest` with real amounts of data beyond what
+the suite runs.
+
+**Next:** my own test run for „Name hinzufügen“ and H4 (running), then the whole Kontor suite again with EXC1's rule on top, as you asked. The rule
+merges without a conflict. If you want the newer results in as well (`cf4e1cf`, `4e37ae4`, `5eaef31`), tell me and I take them into a third trial.
