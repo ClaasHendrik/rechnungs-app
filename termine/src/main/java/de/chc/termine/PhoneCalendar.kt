@@ -9,9 +9,11 @@ import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import android.provider.CalendarContract.Events
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import de.chc.verbund.KontorTermineContract as C
 
 /**
@@ -44,14 +46,22 @@ object PhoneCalendar {
         val allDay = t.wholeDay
         val start: Long
         val end: Long
+        // Clock time first, zone last: adding minutes to a zoned midnight counts real time and is an hour off on the
+        // two days summer time changes.
+        fun at(day: LocalDate, minute: Int) = day.atStartOfDay().plusMinutes(minute.toLong())
+        fun millis(time: LocalDateTime) = time.atZone(zone).toInstant().toEpochMilli()
+        /** Length of one date of a series, in clock time, so every date gets the same whatever night the first one is. */
+        var seriesMinutes = 0L
         if (allDay) {
             // Whole-day entries are stored at UTC midnight, the end is the day after the last day.
             start = first.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
             end = last.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         } else {
-            start = first.atStartOfDay(zone).plusMinutes(t.startMinute!!.toLong()).toInstant().toEpochMilli()
-            val endMinute = t.endMinute ?: (t.startMinute!! + 60)
-            end = last.atStartOfDay(zone).plusMinutes(endMinute.toLong()).toInstant().toEpochMilli().coerceAtLeast(start + 15 * 60_000)
+            val from = at(first, t.startMinute!!)
+            val to = at(last, t.endMinute ?: (t.startMinute!! + 60))
+            start = millis(from)
+            end = millis(to).coerceAtLeast(start + 15 * 60_000)
+            seriesMinutes = ChronoUnit.MINUTES.between(from, to).coerceAtLeast(15)
         }
         val rrule = t.repeatRule?.let { r ->
             val base = when (r) { "WEEKLY" -> "FREQ=WEEKLY"; "BIWEEKLY" -> "FREQ=WEEKLY;INTERVAL=2"; else -> "FREQ=MONTHLY" }
@@ -59,10 +69,10 @@ object PhoneCalendar {
         }
         val exdate = if (rrule == null || skips.isEmpty()) null else skips.sorted().joinToString(",") { d ->
             if (allDay) d.format(DAY_STAMP)
-            else d.atStartOfDay(zone).plusMinutes(t.startMinute!!.toLong()).withZoneSameInstant(ZoneOffset.UTC).format(UTC_STAMP)
+            else at(d, t.startMinute!!).atZone(zone).withZoneSameInstant(ZoneOffset.UTC).format(UTC_STAMP)
         }
         // A series needs a duration instead of an end (Android's rule for repeating entries).
-        val duration = if (rrule == null) null else if (allDay) "P${(end - start) / 86_400_000}D" else "PT${(end - start) / 60_000}M"
+        val duration = if (rrule == null) null else if (allDay) "P${(end - start) / 86_400_000}D" else "PT${seriesMinutes}M"
         val description = listOfNotNull(
             C.kindLabel(t.kind),
             t.customerName.ifBlank { null },

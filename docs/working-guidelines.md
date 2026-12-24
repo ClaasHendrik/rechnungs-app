@@ -9,6 +9,8 @@ others (Claas 17.12.); M tells the other session when it overrules.
 1. **Sound, working and robust output comes first.** Earlier is a preference, never a reason to hand over something
    shaky. If the two conflict: take the time and tell Claas what it costs.
 2. **Checks are part of the work**, not a delay. A new test must have passed once, run alone, before it is merged.
+   Before a push that touches files shared between apps, compile the unit tests of **every** module: a shared file can build in
+   Kontor and break an extra app (found by M3, 23.12.2026).
 3. **Speak up about shortcuts.** If a request (Claas's too) pushes towards one, say so at the time and let him decide.
 4. **No blame, no hard feelings.** Oversights happen; name them openly, fix the cause, move on.
 5. **Always be ready and happy to change.** Today's way of working is the floor: after each round M names one thing that

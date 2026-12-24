@@ -2,6 +2,7 @@ package de.chc.rechnung.zeiten
 
 import de.chc.rechnung.zeiten.ZeitenJson as J
 import de.chc.verbund.KontorZeitenContract as C
+import de.chc.verbund.VerbundPaging
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -16,7 +17,25 @@ object ZeitenDaoCalls {
     /** @Upsert answers -1 for an update: the caller wants the row's id either way. */
     private fun upserted(id: Long, row: JSONObject) = if (id == -1L) row.getLong("id") else id
 
-    suspend fun run(p: ProjectDao, t: TimeEntryDao, r: JSONObject): JSONObject = when (r.getString("op")) {
+    /** The long lists in pages (VerbundPaging); null for every other call, which [run] answers in full. */
+    suspend fun page(pages: ZeitenPageDao, r: JSONObject, p: VerbundPaging.Request): android.os.Bundle? = when (r.getString("op")) {
+        C.PROJECTS_ALL -> paged(p, pages.projects(p.after, p.limit + 1), { it.id }, J::project)
+        C.ENTRIES_ALL -> paged(p, pages.entries(p.after, p.limit + 1), { it.id }, J::entry)
+        C.ENTRIES_FOR_PROJECT -> paged(p, pages.entriesOfProject(r.getLong("projectId"), p.after, p.limit + 1), { it.id }, J::entry)
+        else -> null
+    }
+
+    private fun <T> paged(p: VerbundPaging.Request, rows: List<T>, id: (T) -> Long, json: (T) -> JSONObject) =
+        VerbundPaging.page(p, rows, id, json) { JSONObject().put("ok", it).toString() }
+
+    private const val ISSUED = "Diese Stunden stehen auf einer Rechnung, die schon ausgestellt ist. Sie bleiben, wie sie sind."
+
+    /** [status]: the invoice's status name in Kontor, null when there is no such invoice. */
+    suspend fun run(p: ProjectDao, t: TimeEntryDao, r: JSONObject, status: suspend (Long) -> String? = { null }): JSONObject {
+        // 770: hours on an issued invoice are fixed here, not only in the screens of the app that asks.
+        suspend fun fixed(e: TimeEntry?) = e?.invoiceId?.let { status(it) } == "FINALIZED"
+        suspend fun changesFixed(row: TimeEntry) = row.id != 0L && t.getById(row.id).let { it != row && fixed(it) }
+        return when (r.getString("op")) {
         C.PROJECTS_ALL -> ok(J.array(p.getAll(), J::project))
         C.PROJECT_BY_ID -> ok(p.getById(r.getLong("id"))?.let(J::project))
         C.PROJECT_FOR_OFFER -> ok(p.forOffer(r.getLong("offerId"))?.let(J::project))
@@ -24,21 +43,30 @@ object ZeitenDaoCalls {
         C.PROJECTS_FOR_CUSTOMER -> ok(J.array(p.forCustomer(r.getLong("customerId")), J::project))
         C.PROJECTS_COUNT_FOR_CUSTOMER -> ok(p.countForCustomer(r.getLong("customerId")))
         C.PROJECT_UPSERT -> r.getJSONObject("row").let { row -> ok(upserted(p.upsert(J.project(row)), row)) }
-        C.PROJECT_DELETE -> { p.delete(r.getLong("id")); ok(true) }
+        C.PROJECT_DELETE -> if (t.forProject(r.getLong("id")).any { fixed(it) }) error(ISSUED) else { p.delete(r.getLong("id")); ok(true) }
         C.ENTRIES_ALL -> ok(J.array(t.getAll(), J::entry))
         C.ENTRIES_FOR_PROJECT -> ok(J.array(t.forProject(r.getLong("projectId")), J::entry))
         C.ENTRY_BY_ID -> ok(t.getById(r.getLong("id"))?.let(J::entry))
         C.ENTRIES_FOR_INVOICE -> ok(J.array(t.forInvoice(r.getLong("invoiceId")), J::entry))
-        C.ENTRIES_RELEASE_INVOICE -> ok(t.releaseInvoice(r.getLong("invoiceId")))
+        // Only a cancelled (or vanished) invoice gives its hours back.
+        C.ENTRIES_RELEASE_INVOICE -> if (status(r.getLong("invoiceId")).let { it != null && it != "CANCELLED" }) error(ISSUED)
+            else ok(t.releaseInvoice(r.getLong("invoiceId")))
         C.RECENT_WORKERS -> ok(JSONArray(t.recentWorkers()))
-        C.ENTRY_UPSERT -> r.getJSONObject("row").let { row -> ok(upserted(t.upsert(J.entry(row)), row)) }
+        C.ENTRY_UPSERT -> r.getJSONObject("row").let { row ->
+            val entry = J.entry(row)
+            if (changesFixed(entry)) error(ISSUED) else ok(upserted(t.upsert(entry), row))
+        }
         C.ENTRIES_UPSERT_ALL -> r.getJSONArray("rows").let { rows ->
             val list = (0 until rows.length()).map { rows.getJSONObject(it) }
-            val ids = t.upsertAll(list.map(J::entry))
-            ok(JSONArray(list.indices.map { upserted(ids[it], list[it]) }))
+            val entries = list.map(J::entry)
+            if (entries.any { changesFixed(it) }) error(ISSUED) else {
+                val ids = t.upsertAll(entries)
+                ok(JSONArray(list.indices.map { upserted(ids[it], list[it]) }))
+            }
         }
         C.ENTRIES_MARK_BILLED -> ok(t.markBilled(J.ids(r.getJSONArray("ids")), r.getLong("invoiceId")))
-        C.ENTRY_DELETE -> { t.delete(r.getLong("id")); ok(true) }
+        C.ENTRY_DELETE -> if (fixed(t.getById(r.getLong("id")))) error(ISSUED) else { t.delete(r.getLong("id")); ok(true) }
         else -> error("Kontor kennt diese Anfrage nicht. Bitte aktualisieren Sie Kontor.")
+        }
     }
 }

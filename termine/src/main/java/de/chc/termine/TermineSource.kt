@@ -2,7 +2,9 @@ package de.chc.termine
 
 import android.content.Context
 import de.chc.verbund.KontorClient
+import de.chc.verbund.PendingRequests
 import de.chc.verbund.Verbund
+import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -25,18 +27,44 @@ interface TermineSource {
 }
 
 /** The real one: calls Kontor's Verbund provider (signature permission), off the main thread. */
-class KontorTermineSource(private val context: Context) : TermineSource {
+class KontorTermineSource(
+    private val context: Context,
+    private val send: (String, String, String, android.os.Bundle) -> android.os.Bundle? = { pkg, method, arg, extras -> Verbund.call(context, pkg, method, arg, extras) },
+) : TermineSource {
     private suspend fun call(method: String, arg: String? = null): String? = withContext(Dispatchers.IO) {
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
         runCatching { C.json(Verbund.call(context, pkg, method, arg)) }.getOrNull()
     }
 
-    override suspend fun week(from: LocalDate, to: LocalDate) = call(C.LIST, C.rangeJson(C.Range(from.toString(), to.toString())))?.let(C::week)
+    /** A new record: the same save after a lost answer does not make a second one ([PendingRequests]). */
+    private suspend fun create(method: String, arg: String): String? = withContext(Dispatchers.IO) {
+        val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
+        runCatching { C.json(PendingRequests.send(context, method + arg) { Verbund.call(context, pkg, method, arg, it) }) }.getOrNull()
+    }
+
+    /** In pages ([VerbundPaging]), since a year or two of appointments is too much for one answer. All of it or nothing. */
+    override suspend fun week(from: LocalDate, to: LocalDate): C.Week? = withContext(Dispatchers.IO) {
+        val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
+        val arg = C.rangeJson(C.Range(from.toString(), to.toString()))
+        runCatching {
+            val skips = ArrayList<C.Skip>()
+            val termine = VerbundPaging.all(VerbundPaging.ROWS_WITH_LINES) { extras ->
+                val answer = send(pkg, C.LIST, arg, extras)!!
+                val json = C.json(answer)!!
+                check(org.json.JSONObject(json).has("termine")) // an error answer is not an empty week
+                val page = C.week(json)!!
+                skips += page.skips
+                page.termine to VerbundPaging.next(answer)
+            }
+            // Kontor's order: day, without a time first, time, id.
+            C.Week(termine.sortedWith(compareBy<C.Termin>({ it.date }, { it.startMinute != null }, { it.startMinute ?: 0 }, { it.id })), skips)
+        }.getOrNull()
+    }
     override suspend fun get(id: Long) = call(C.GET, id.toString())?.let(C::termin)
     override suspend fun customers() = call(C.CUSTOMERS)?.let(C::kunden)
     override suspend fun links(customerId: Long) = call(C.LINKS, customerId.toString())?.let(C::links)
     override suspend fun workers() = call(C.WORKERS)?.let(C::workers)
-    override suspend fun save(t: C.Termin) = C.answer(call(C.SAVE, C.terminJson(t)), C::termin)
+    override suspend fun save(t: C.Termin) = C.answer(if (t.id == 0L) create(C.SAVE, C.terminJson(t)) else call(C.SAVE, C.terminJson(t)), C::termin)
     override suspend fun delete(id: Long) = C.answer(call(C.DELETE, id.toString()), C::deleted)
     override suspend fun skip(s: C.Skip) = C.answer(call(C.SKIP, C.skipJson(s)), C::termin)
     override suspend fun done(d: C.Done) = C.answer(call(C.DONE, C.doneJson(d)), C::termin)

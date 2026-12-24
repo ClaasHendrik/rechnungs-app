@@ -1,5 +1,7 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.PositionsHeader
+import de.chc.rechnung.ui.components.AttributeSummaryRow
 import de.chc.rechnung.ui.components.removeWithUndo
 import de.chc.rechnung.ui.components.showUndo
 import androidx.compose.foundation.layout.offset
@@ -335,15 +337,10 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             }
 
             HorizontalDivider()
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Positionen", fontWeight = FontWeight.Bold)
-                if (!fixed) Row {
-                    if (products.isNotEmpty()) {
-                        TextButton(onClick = { showProductPicker = true }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Aus Katalog") }
-                    }
-                    TextButton(onClick = { lines.add(EditableOrderLine()) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 8.dp)) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Frei") }
-                }
-            }
+            PositionsHeader(
+                canAdd = !fixed, hasCatalog = products.isNotEmpty(), onFromCatalog = { showProductPicker = true },
+                onFree = { lines.add(EditableOrderLine()) }
+            )
             lines.forEachIndexed { index, line ->
                 if (fixed) FixedOrderLine(line)
                 else OrderLineItemEditor(
@@ -588,10 +585,7 @@ internal fun OrderLineItemEditor(
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(value = line.description, onValueChange = { onChange(line.copy(description = it)) }, label = { Text("Beschreibung") }, maxLines = 3, modifier = Modifier.fillMaxWidth())
             if (categories.isNotEmpty()) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(attributeSummary.ifBlank { "Keine Merkmale gewählt" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-                    TextButton(onClick = { showAttributeEditor = !showAttributeEditor }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 0.dp, top = 8.dp, bottom = 8.dp)) { Text(if (showAttributeEditor) "Fertig" else "Merkmale") }
-                }
+                AttributeSummaryRow(attributeSummary, editing = showAttributeEditor, canEdit = true, onToggle = { showAttributeEditor = !showAttributeEditor })
                 if (showAttributeEditor) {
                     AttributeValuesEditor(categories = categories, optionsByCategory = optionsByCategory, values = line.attributeValues, onValuesChange = { onChange(line.copy(attributeValues = it)) })
                 }

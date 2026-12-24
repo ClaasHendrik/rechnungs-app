@@ -41,6 +41,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun customerDao(): CustomerDao
     abstract fun requestKeyDao(): RequestKeyDao
+    abstract fun outgoingDao(): de.chc.rechnung.ausgang.OutgoingDao
     abstract fun productDao(): ProductDao
     abstract fun invoiceTemplateDao(): InvoiceTemplateDao
     abstract fun invoiceDao(): InvoiceDao
@@ -50,6 +51,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun paymentDao(): PaymentDao
     abstract fun reminderDao(): ReminderDao
     abstract fun orderDao(): OrderDao
+    abstract fun verbundPageDao(): VerbundPageDao
     abstract fun orderLineItemDao(): OrderLineItemDao
     abstract fun offerDao(): OfferDao
     abstract fun offerLineItemDao(): OfferLineItemDao
@@ -61,10 +63,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun recurringInvoiceDao(): RecurringInvoiceDao
     abstract fun projectDao(): de.chc.rechnung.zeiten.ProjectDao
     abstract fun timeEntryDao(): de.chc.rechnung.zeiten.TimeEntryDao
+    abstract fun zeitenPageDao(): de.chc.rechnung.zeiten.ZeitenPageDao
     abstract fun paketInstallationDao(): de.chc.rechnung.pakete.PaketInstallationDao
     // --- S (Belege & Ausgaben), schema 37 ---
     abstract fun expenseLineDao(): de.chc.rechnung.belege.ExpenseLineDao
     abstract fun bankLineDao(): de.chc.rechnung.belege.BankLineDao
+    abstract fun belegePageDao(): de.chc.rechnung.belege.BelegePageDao
     abstract fun bankCsvMappingDao(): de.chc.rechnung.belege.BankCsvMappingDao
     abstract fun einkaufDao(): de.chc.rechnung.einkauf.EinkaufDao
     abstract fun lagerDao(): de.chc.rechnung.einkauf.LagerDao

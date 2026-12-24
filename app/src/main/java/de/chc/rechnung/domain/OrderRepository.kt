@@ -6,6 +6,8 @@ import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Invoice
 import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.Offer
+import de.chc.rechnung.data.OfferLineItem
 import de.chc.rechnung.data.Order
 import de.chc.rechnung.data.OrderLineItem
 import de.chc.rechnung.data.OrderWithLineItems
@@ -83,6 +85,50 @@ class InvoiceFromOrderCreator(private val invoiceRepository: InvoiceRepository) 
 }
 
 /**
+ * The orders side of [DraftOrderFromOffer]: a normal open order (no stages, no invoice yet), so billing
+ * from it works as for any other order. Intro and closing text have no place on an order; the offer's
+ * conditions ([Offer.notes]) become the order's notes.
+ */
+class OrderFromOfferCreator(private val orderRepository: OrderRepository, private val db: AppDatabase) : DraftOrderFromOffer {
+    override suspend fun create(offer: Offer, lineItems: List<OfferLineItem>, today: LocalDate): Long = db.withTransaction {
+        val order = Order(
+            customerId = offer.customerId,
+            orderDate = today,
+            notes = offer.notes,
+            deliveryAddressEnabled = offer.deliveryAddressEnabled,
+            deliveryName = offer.deliveryName,
+            deliveryStreet = offer.deliveryStreet,
+            deliveryHouseNumber = offer.deliveryHouseNumber,
+            deliveryPostalCode = offer.deliveryPostalCode,
+            deliveryCity = offer.deliveryCity,
+            deliveryPostalConfirmed = offer.deliveryPostalConfirmed
+        )
+        val lines = lineItems.map {
+            OrderLineItem(
+                orderId = 0,
+                position = it.position,
+                description = it.description,
+                quantity = it.quantity,
+                unit = it.unit,
+                unitPriceNet = it.unitPriceNet,
+                taxRateType = it.taxRateType,
+                attributeValuesJson = it.attributeValuesJson,
+                sourceProductId = it.sourceProductId
+            )
+        }
+        val id = orderRepository.save(order, lines)
+        // save() never takes over an internal note (it may come from a stale editor), so set it explicitly.
+        if (offer.internalNote.isNotEmpty()) db.orderDao().setInternalNote(id, offer.internalNote)
+        id
+    }
+}
+
+/** Moves the Zeiten project of a cancelled order to its copy; implemented by the Zeiten module. */
+fun interface MoveOrderProject {
+    suspend fun move(fromOrderId: Long, toOrderId: Long)
+}
+
+/**
  * Coordinates the order + order-line-item DAOs, mirroring
  * [InvoiceRepository]'s draft-save shape.
  *
@@ -96,7 +142,8 @@ class InvoiceFromOrderCreator(private val invoiceRepository: InvoiceRepository) 
 class OrderRepository(
     private val db: AppDatabase,
     private val draftInvoiceFromOrder: DraftInvoiceFromOrder,
-    private val draftInvoiceDiscard: DraftInvoiceDiscard = DraftInvoiceDiscard { false }
+    private val draftInvoiceDiscard: DraftInvoiceDiscard = DraftInvoiceDiscard { false },
+    private val moveOrderProject: MoveOrderProject = MoveOrderProject { _, _ -> }
 ) {
     fun observeOrders(): Flow<List<Order>> = db.orderDao().observeAll()
 
@@ -141,22 +188,24 @@ class OrderRepository(
      * no delivery-note number). The linked invoice: a draft is removed; an issued invoice stays and is
      * reported back, since it has to be cancelled with a Storno by the user.
      */
-    suspend fun cancelAndCopy(orderId: Long, today: LocalDate = LocalDate.now()): CancelResult {
+    suspend fun cancelAndCopy(orderId: Long, today: LocalDate = LocalDate.now()): CancelResult = db.withTransaction {
         val existing = db.orderDao().getWithLineItems(orderId) ?: error("Order $orderId not found")
         val order = existing.order
         val invoiceId = order.invoiceId
+        // Inside the transaction: a failure later on must not leave the order without its draft invoice.
         val removed = invoiceId != null && draftInvoiceDiscard.discardIfDraft(invoiceId)
-        return db.withTransaction {
-            db.orderDao().upsert(order.copy(cancelledAt = order.cancelledAt ?: today, invoiceId = if (removed) null else order.invoiceId))
-            val copy = order.copy(
-                id = 0, orderDate = today, bestaetigtAt = null, unterwegsAt = null, geliefertAt = null, cancelledAt = null,
-                internalNote = "", // Level B: an internal note belongs to its own document, never copied
-                invoiceId = null, deliveryNoteNumber = null, deliveryNoteYear = null, deliveryNoteSeq = null, deliveryNoteSeries = ""
-            )
-            val newId = db.orderDao().upsert(copy)
-            db.orderLineItemDao().upsertAll(existing.lineItems.map { it.copy(id = 0, orderId = newId) })
-            CancelResult(newId, removed, if (invoiceId != null && !removed) invoiceId else null)
-        }
+        db.orderDao().upsert(order.copy(cancelledAt = order.cancelledAt ?: today, invoiceId = if (removed) null else order.invoiceId))
+        val copy = order.copy(
+            id = 0, orderDate = today, bestaetigtAt = null, unterwegsAt = null, geliefertAt = null, cancelledAt = null,
+            internalNote = "", // Level B: an internal note belongs to its own document, never copied
+            invoiceId = null, deliveryNoteNumber = null, deliveryNoteYear = null, deliveryNoteSeq = null, deliveryNoteSeries = ""
+        )
+        val newId = db.orderDao().upsert(copy)
+        db.orderLineItemDao().upsertAll(existing.lineItems.map { it.copy(id = 0, orderId = newId) })
+        // The offer this order came from follows the copy, so "Auftrag öffnen" leads to the live one.
+        db.offerDao().getAll().filter { it.orderId == orderId }.forEach { db.offerDao().upsert(it.copy(orderId = newId)) }
+        moveOrderProject.move(orderId, newId)
+        CancelResult(newId, removed, if (invoiceId != null && !removed) invoiceId else null)
     }
 
     /**

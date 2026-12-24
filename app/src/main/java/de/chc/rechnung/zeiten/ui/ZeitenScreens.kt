@@ -363,7 +363,14 @@ fun ProjectScreen(
             if (readOnly == null) {
             HorizontalDivider()
             OutlinedButton(
-                onClick = { scope.launch { Zeiten.saveProject(app, p.copy(closedAt = if (p.isClosed) null else LocalDate.now())) } },
+                onClick = {
+                    scope.launch {
+                        // The Zeiten app without an answer from Kontor: say so instead of closing the app.
+                        try { Zeiten.saveProject(app, p.copy(closedAt = if (p.isClosed) null else LocalDate.now())); message = null }
+                        catch (e: Zeiten.Locked) { message = e.message }
+                        catch (e: IllegalArgumentException) { message = e.message }
+                    }
+                },
                 modifier = Modifier.actionButton()
             ) { Text(if (p.isClosed) "Projekt wieder öffnen" else "Projekt abschließen") }
             if (entries.none { it.isBilled }) {
@@ -586,9 +593,10 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
                             val saved = Zeiten.saveProject(app, base.copy(
                                 name = name, customerId = customerId, offerId = offerId, orderId = orderId, siteAddressEnabled = siteEnabled,
                                 siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
-                            ))
+                            ), opened = existing)
                             onMain { discardUnfinished(); onDone(saved) }
                         } catch (e: IllegalArgumentException) { message = e.message }
+                        catch (e: Zeiten.Locked) { message = e.message }
                     }
                 },
                 enabled = name.isNotBlank(),

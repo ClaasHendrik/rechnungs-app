@@ -22,6 +22,7 @@ import java.time.LocalDate
 abstract class ZeitenLocalDatabase : RoomDatabase() {
     abstract fun projectDao(): ProjectDao
     abstract fun timeEntryDao(): TimeEntryDao
+    abstract fun zeitenPageDao(): de.chc.rechnung.zeiten.ZeitenPageDao
 
     companion object {
         const val NAME = "zeiten.db"

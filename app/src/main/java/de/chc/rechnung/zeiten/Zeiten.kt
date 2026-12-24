@@ -1,6 +1,7 @@
 package de.chc.rechnung.zeiten
 
 import androidx.room.withTransaction
+import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.InvoiceStatus
@@ -235,11 +236,18 @@ object Zeiten {
 
     class Locked(message: String) : Exception(message)
 
-    /** Saves a project and returns its id. */
-    suspend fun saveProject(app: RechnungApp, p: Project): Long {
+    /**
+     * Saves a project and returns its id. [opened] is the project as the form loaded it: when the form did not change
+     * the order, what happened to the stored one meanwhile (offer became an order, order copied) is kept.
+     */
+    suspend fun saveProject(app: RechnungApp, p: Project, opened: Project? = null): Long = app.database.withTransaction {
         require(p.name.isNotBlank()) { "Bitte einen Namen für das Projekt eingeben." }
-        val returned = app.database.projectDao().upsert(p.copy(name = p.name.trim()))
-        return if (p.id != 0L) p.id else returned
+        val db = app.database
+        val stored = if (p.id != 0L) db.projectDao().getById(p.id) else null
+        val orderUntouched = stored != null && opened != null && p.orderId == opened.orderId && p.customerId == stored.customerId
+        val row = if (orderUntouched) p.copy(orderId = stored!!.orderId) else p
+        val returned = db.projectDao().upsert(withOfferOrder(db, row.copy(name = p.name.trim())))
+        if (p.id != 0L) p.id else returned
     }
 
     /** Deletes a project with its time entries. Not possible once an entry was billed – close the project instead. */
@@ -308,11 +316,12 @@ object Zeiten {
 
     /**
      * A project for an offer (from the offer screen): customer, delivery address and the offer link are taken over,
-     * nothing is typed again. Returns the existing project when the offer already has one.
+     * nothing is typed again. Returns the existing project when the offer already has one. Once the offer became an
+     * order, that order's project wins and a new project belongs to the order, so no hour is billed twice.
      */
     suspend fun projectFromOffer(app: RechnungApp, offerId: Long): Long = app.database.withTransaction {
         val db = app.database
-        db.projectDao().forOffer(offerId)?.let { return@withTransaction it.id }
+        existingProjectForOffer(db, offerId)?.let { return@withTransaction it.id }
         val offer = db.offerDao().getById(offerId) ?: error("Offer $offerId not found")
         val customer = db.customerDao().getById(offer.customerId)
         db.projectDao().upsert(
@@ -323,8 +332,27 @@ object Zeiten {
                 siteStreet = offer.deliveryStreet, siteHouseNumber = offer.deliveryHouseNumber,
                 sitePostalCode = offer.deliveryPostalCode, siteCity = offer.deliveryCity,
                 notes = offer.notes
-            )
+            ).let { withOfferOrder(db, it) }
         )
+    }
+
+    /** The project of the order this offer became, otherwise the project linked to the offer. */
+    suspend fun existingProjectForOffer(db: AppDatabase, offerId: Long): Project? =
+        db.offerDao().getById(offerId)?.orderId?.let { db.projectDao().forOrder(it) } ?: db.projectDao().forOffer(offerId)
+
+    /**
+     * A new project that names an offer but no order joins the offer's order – unless that order has a project already
+     * (one order, one project). A stored project joins only when this offer is newly chosen and none of its hours is
+     * billed, so „Kein Auftrag“ stays. Also used for projects coming from the Zeiten app.
+     */
+    suspend fun withOfferOrder(db: AppDatabase, project: Project): Project {
+        val offerId = project.offerId
+        if (project.orderId != null || offerId == null) return project
+        val orderId = db.offerDao().getById(offerId)?.orderId ?: return project
+        if (project.id != 0L && (db.projectDao().getById(project.id)?.offerId == offerId ||
+                db.timeEntryDao().forProject(project.id).any { it.isBilled })
+        ) return project
+        return if (db.projectDao().forOrder(orderId) != null) project else project.copy(orderId = orderId)
     }
 
     /**
@@ -460,7 +488,7 @@ object ZeitenSource {
     @Volatile var live: (RechnungApp) -> Live? = { null }
 
     suspend fun projectForOffer(app: RechnungApp, offerId: Long): Project? {
-        val l = live(app) ?: return app.database.projectDao().forOffer(offerId)
+        val l = live(app) ?: return Zeiten.existingProjectForOffer(app.database, offerId)
         return l.projects(null).firstOrNull { it.project.offerId == offerId }?.project
     }
 

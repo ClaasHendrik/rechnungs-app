@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -20,11 +20,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 
 /**
  * 743 (interface rule 7, Claas 17.12.2026): the loud warning before anything that can't be undone. Red frame, red
@@ -45,12 +48,15 @@ fun LoudConfirmDialog(
     content: @Composable () -> Unit
 ) {
     val red = MaterialTheme.colorScheme.error
-    Dialog(onDismissRequest = onDismiss) {
+    // Own width instead of the platform's (same reason as [AlertDialog]): below 600 dp a text field inside a
+    // platform-sized dialog window never finishes measuring and the screen freezes.
+    val width = (LocalConfiguration.current.screenWidthDp * 0.92f).dp.coerceAtMost(560.dp)
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             border = BorderStroke(3.dp, red),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.widthIn(max = 560.dp)
+            modifier = Modifier.width(width)
         ) {
             Column {
                 Row(
@@ -67,7 +73,8 @@ fun LoudConfirmDialog(
                     )
                 }
                 Column(
-                    Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(20.dp),
+                    // The weight makes the buttons be measured first: with large text the message scrolls, „Abbrechen“ stays.
+                    Modifier.weight(1f, fill = false).heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     content()
@@ -77,7 +84,7 @@ fun LoudConfirmDialog(
                         onClick = onConfirm, enabled = confirmEnabled,
                         colors = ButtonDefaults.buttonColors(containerColor = red, contentColor = MaterialTheme.colorScheme.onError),
                         modifier = Modifier.fillMaxWidth()
-                    ) { FitText(confirmLabel, fontWeight = FontWeight.Bold) }
+                    ) { Text(confirmLabel, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(dismissLabel) }
                 }
             }

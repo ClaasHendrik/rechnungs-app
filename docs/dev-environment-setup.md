@@ -45,10 +45,20 @@ settingsEvaluated { settings ->
         }
     }
 }
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
 EOF
 ```
 
 Has to be exactly this shape:
+- `beforeSettings { pluginManagement … }` as well: Gradle plugins and their dependencies are downloaded through
+  `pluginManagement`, which the `settingsEvaluated` block does not touch (seen 23.12.: „Could not find netty-codec…“).
 - `settingsEvaluated` (not `allprojects`/`buildscript`) — this repo's `settings.gradle.kts` sets
   `repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)`, which rejects a project-level
   repository addition outright.

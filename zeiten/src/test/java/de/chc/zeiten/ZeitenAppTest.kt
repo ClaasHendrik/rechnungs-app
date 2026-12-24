@@ -107,7 +107,7 @@ class ZeitenAppTest {
     @Test fun lookComesFromKontor() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<RechnungApp>()
         val keys = KontorLook.CHOICES.keys.toList()
-        KontorData.call = { _, m, a -> if (m == KontorLook.METHOD) Bundle().apply { putString(keys[0], "TEST-Stil"); putString(keys[1], "DARK") } else fakeKontor(m, a) }
+        KontorData.call = { _, m, a, _ -> if (m == KontorLook.METHOD) Bundle().apply { putString(keys[0], "TEST-Stil"); putString(keys[1], "DARK") } else fakeKontor(m, a) }
         compose.activityRule.scenario.recreate()
         fun choice(k: String): String = kotlinx.coroutines.runBlocking { app.settingsRepository.uiChoice(k, "").first() }
         compose.waitUntil(30_000) { choice(keys[0]) == "TEST-Stil" }

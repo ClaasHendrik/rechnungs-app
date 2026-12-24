@@ -49,8 +49,11 @@ class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
         log = { action, detail -> de.chc.rechnung.domain.ExportLog.record(this, action, detail) },
         onCancelled = { id -> de.chc.rechnung.zeiten.Zeiten.releaseCancelledInvoice(this, id) }
     )
-    val orderRepository: OrderRepository get() = OrderRepository(database, InvoiceFromOrderCreator(invoiceRepository), de.chc.rechnung.domain.InvoiceDraftDiscarder(invoiceRepository, database))
-    val offerRepository: OfferRepository get() = OfferRepository(database, settingsRepository, InvoiceFromOfferCreator(invoiceRepository))
+    val orderRepository: OrderRepository get() = OrderRepository(database, InvoiceFromOrderCreator(invoiceRepository), de.chc.rechnung.domain.InvoiceDraftDiscarder(invoiceRepository, database),
+        de.chc.rechnung.zeiten.OrderProjectMove(database) { de.chc.rechnung.verbund.ZeitenMoved.movedAt(this) > 0L })
+    val offerRepository: OfferRepository get() = OfferRepository(database, settingsRepository, InvoiceFromOfferCreator(invoiceRepository),
+        de.chc.rechnung.domain.OrderFromOfferCreator(orderRepository, database),
+        de.chc.rechnung.zeiten.OfferProjectToOrderLink(database) { de.chc.rechnung.verbund.ZeitenMoved.movedAt(this) > 0L })
     /** 736: module "Zeiten & Projekte" – billing hours goes through this interface, owned by the module. */
     val draftInvoiceFromProject: de.chc.rechnung.zeiten.DraftInvoiceFromProject get() = de.chc.rechnung.domain.InvoiceFromProjectCreator(invoiceRepository, database)
 }

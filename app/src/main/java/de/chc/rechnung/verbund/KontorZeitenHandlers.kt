@@ -5,9 +5,11 @@ import android.os.Bundle
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.domain.Amounts
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.verbund.KontorZeitenContract as C
+import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.math.BigDecimal
@@ -24,10 +26,29 @@ object KontorZeitenHandlers {
     private fun money(d: Double) = BigDecimal.valueOf(d).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
     private fun qty(d: Double) = BigDecimal.valueOf(d).stripTrailingZeros().toPlainString()
 
-    fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
+    private fun customer(it: de.chc.rechnung.data.Customer) = C.Customer(it.id, it.customerNumber.orEmpty(), it.name, it.city, it.street, it.houseNumber, it.postalCode, it.isDraft)
+    private fun invoice(it: de.chc.rechnung.data.Invoice) = C.Invoice(it.id, it.invoiceNumber.orEmpty(), it.status.name, it.invoiceDate.toString(), it.customerId)
+    private fun <T> row(t: T, list: (List<T>) -> String) = org.json.JSONArray(list(listOf(t))).getJSONObject(0)
+
+    /** The long lists in pages (VerbundPaging); null for every other call, which is answered in full. */
+    private suspend fun page(db: de.chc.rechnung.data.AppDatabase, method: String, arg: String?, p: VerbundPaging.Request): Bundle? {
+        if (arg != null) return null
+        val pages = db.verbundPageDao()
+        val customers = de.chc.rechnung.data.ContactRole.entries.filter { it.isCustomer }
+        return when (method) {
+            C.CUSTOMERS -> VerbundPaging.page(p, pages.customers(customers, p.after, p.limit + 1), { it.id }, { row(customer(it), C::customersJson) })
+            C.OFFERS -> VerbundPaging.page(p, pages.offers(p.after, p.limit + 1), { it.id }, { C.docJson(offerDoc(it, emptyList())) })
+            C.ORDERS -> VerbundPaging.page(p, pages.orders(p.after, p.limit + 1), { it.id }, { C.docJson(orderDoc(it, emptyList())) })
+            C.INVOICES -> VerbundPaging.page(p, pages.invoices(p.after, p.limit + 1), { it.id }, { row(invoice(it), C::invoicesJson) })
+            else -> null
+        }
+    }
+
+    fun call(app: RechnungApp, method: String, arg: String?, extras: Bundle? = null): Bundle? = runBlocking {
         val db = app.database
+        VerbundPaging.request(extras)?.let { p -> page(db, method, arg, p)?.let { return@runBlocking it } }
         when (method) {
-            C.CUSTOMERS -> C.bundle(C.customersJson(db.customerDao().getAll().filter { it.contactRole.isCustomer }.map { C.Customer(it.id, it.customerNumber.orEmpty(), it.name, it.city, it.street, it.houseNumber, it.postalCode, it.isDraft) }))
+            C.CUSTOMERS -> C.bundle(C.customersJson(db.customerDao().getAll().filter { it.contactRole.isCustomer }.map(::customer)))
             C.PRODUCTS_HOURLY -> C.bundle(C.productsJson(db.productDao().getAll().filter { Zeiten.isHourUnit(it.unit) }
                 .map { C.Product(it.id, it.name, it.unit, money(it.defaultUnitPriceNet), it.defaultTaxRate.name) }))
             C.OFFERS -> arg?.toLongOrNull()?.let { id ->
@@ -36,8 +57,8 @@ object KontorZeitenHandlers {
             C.ORDERS -> arg?.toLongOrNull()?.let { id ->
                 db.orderDao().getWithLineItems(id)?.let { w -> C.bundle(C.docJson(orderDoc(w.order, w.lineItems.map(::line))).toString()) }
             } ?: C.bundle(C.docsJson(db.orderDao().observeAll().first().map { orderDoc(it, emptyList()) }))
-            C.INVOICES -> C.bundle(C.invoicesJson(db.invoiceDao().getAll().map { C.Invoice(it.id, it.invoiceNumber.orEmpty(), it.status.name, it.invoiceDate.toString(), it.customerId) }))
-            C.DRAFT_FROM_PROJECT -> C.bundle(C.draftResultJson(draft(app, C.draftRequest(arg))))
+            C.INVOICES -> C.bundle(C.invoicesJson(db.invoiceDao().getAll().map(::invoice)))
+            C.DRAFT_FROM_PROJECT -> C.bundle(RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) { C.draftResultJson(draft(app, C.draftRequest(arg))) })
             // The move (same as the Belege move): what Kontor holds, and the Zeiten app's confirmation after a checked import.
             H.METHOD_INFO -> Bundle().apply {
                 putString(H.KEY_SUMMARY, de.chc.rechnung.zeiten.ZeitenTransfer.summary(db.openHelper.readableDatabase).toJson().toString())
@@ -49,7 +70,7 @@ object KontorZeitenHandlers {
             }
             // M #41: the Zeiten app's DAOs run here, on Kontor's tables; and its hand-back of older own data.
             C.DAO, C.HANDBACK -> try {
-                if (method == C.DAO) C.bundle(de.chc.rechnung.zeiten.ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), org.json.JSONObject(arg ?: "{}")).toString())
+                if (method == C.DAO) dao(db, org.json.JSONObject(arg ?: "{}"), extras)
                 else C.bundle(org.json.JSONObject().put("ok", handback(app, org.json.JSONObject(arg ?: "{}"))).toString())
             } catch (e: Exception) {
                 val msg = C.calm(e.message?.takeIf { e is IllegalArgumentException }, "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
@@ -57,6 +78,16 @@ object KontorZeitenHandlers {
             }
             else -> null
         }
+    }
+
+    private suspend fun dao(db: de.chc.rechnung.data.AppDatabase, r: org.json.JSONObject, extras: Bundle?): Bundle {
+        val page = VerbundPaging.request(extras)
+        return page?.let { de.chc.rechnung.zeiten.ZeitenDaoCalls.page(db.zeitenPageDao(), r, it) }
+            ?: C.bundle(RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) {
+                db.withTransaction {
+                    de.chc.rechnung.zeiten.ZeitenDaoCalls.run(de.chc.rechnung.zeiten.OfferAwareProjectDao(db), db.timeEntryDao(), r) { db.invoiceDao().getById(it)?.status?.name }
+                }.toString()
+            })
     }
 
     /**
@@ -76,33 +107,44 @@ object KontorZeitenHandlers {
             val appIsNewer = ZeitenMoved.movedAt(app) > 0L
             val idMap = HashMap<Long, Long>()
             val projects = J.list(r.optJSONArray("projects"), J::project)
+            // 770: only rows Kontor had before this import can be "the same" – never one this import has just numbered.
+            val ownProjects = db.projectDao().getAll().associateBy { it.id }
+            val ownEntries = db.timeEntryDao().getAll().associateBy { it.id }
             for (p in projects) {
-                val mine = db.projectDao().getById(p.id)?.takeIf { it.createdAt == p.createdAt }
+                val mine = ownProjects[p.id]?.takeIf { it.createdAt == p.createdAt }
                 if (mine != null && !appIsNewer) { idMap[p.id] = mine.id; continue }
                 val row = p.copy(id = mine?.id ?: 0,
                     customerId = known(p.customerId) { db.customerDao().getById(it) },
                     offerId = known(p.offerId) { db.offerDao().getById(it) },
                     orderId = known(p.orderId) { db.orderDao().getById(it) })
-                val id = db.projectDao().upsert(row)
+                val id = db.projectDao().upsert(de.chc.rechnung.zeiten.Zeiten.withOfferOrder(db, row))
                 idMap[p.id] = mine?.id ?: id
             }
             val entries = J.list(r.optJSONArray("entries"), J::entry)
             var minutes = 0L
+            val entryIds = HashSet<Long>()
             for (e in entries) {
                 val pid = idMap[e.projectId] ?: throw IllegalArgumentException("Die Übergabe ist unvollständig (Projekt ${e.projectId} fehlt).")
-                minutes += e.minutes
-                val mine = db.timeEntryDao().getById(e.id)?.takeIf { it.createdAt == e.createdAt }
+                val mine = ownEntries[e.id]?.takeIf { it.createdAt == e.createdAt }
                 val billedOn = known(e.invoiceId) { db.invoiceDao().getById(it) }
                 if (mine != null && !appIsNewer) {
                     // Billed hours never become open again.
                     if (mine.invoiceId == null && billedOn != null) db.timeEntryDao().upsert(mine.copy(invoiceId = billedOn))
+                    // Kontor's own version of this hour stays, by design: it counts as sent.
+                    entryIds += mine.id; minutes += e.minutes
                     continue
                 }
-                db.timeEntryDao().upsert(e.copy(id = mine?.id ?: 0, projectId = pid,
+                val written = db.timeEntryDao().upsert(e.copy(id = mine?.id ?: 0, projectId = pid,
                     productId = known(e.productId) { db.productDao().getById(it) },
                     invoiceId = mine?.invoiceId ?: billedOn))
+                val id = mine?.id ?: written
+                entryIds += id; minutes += db.timeEntryDao().getById(id)?.minutes ?: 0
             }
-            org.json.JSONObject().put("projects", projects.size).put("entries", entries.size).put("minutes", minutes).toString()
+            val projectCount = idMap.values.toSet().count { db.projectDao().getById(it) != null }
+            val entryCount = entryIds.count { db.timeEntryDao().getById(it) != null }
+            Handback.complete(projectCount, projects.size)
+            Handback.complete(entryCount, entries.size)
+            org.json.JSONObject().put("projects", projectCount).put("entries", entryCount).put("minutes", minutes).toString()
         }
         // Everything is in Kontor now, so its Zeiten must not stay read-only (lost take-over answer).
         free(app)
@@ -159,8 +201,8 @@ object KontorZeitenHandlers {
         app.database.customerDao().getById(r.customerId) ?: return C.DraftResult(false, error = "Der Kunde wurde in Kontor nicht gefunden.")
         if (r.lines.isEmpty()) return C.DraftResult(false, error = "Es gibt keine Stunden zum Abrechnen.")
         val lines = r.lines.map { l ->
-            val q = l.quantity.toDoubleOrNull()
-            val p = l.unitPriceNet.toDoubleOrNull()
+            val q = Amounts.fromWire(l.quantity)
+            val p = Amounts.fromWire(l.unitPriceNet)
             val t = TaxRateType.entries.firstOrNull { it.name == l.taxRate }
             if (q == null || q <= 0 || p == null || t == null) return C.DraftResult(false, error = "Eine Position ist unvollständig („${l.description}“).")
             InvoiceLineItem(invoiceId = 0, position = l.position, description = l.description, quantity = q, unit = l.unit,
@@ -176,10 +218,19 @@ object KontorZeitenHandlers {
         val templateId = r.templateId.takeIf { it > 0 && templates.getById(it) != null } ?: templates.getDefault()?.id
             ?: return C.DraftResult(false, null, "In Kontor ist noch kein Rechnungsvordruck eingerichtet.")
         // Draft and the link of its hours in one step: never a draft without its hours, never hours billed without a draft.
-        val id = app.database.withTransaction {
-            app.draftInvoiceFromProject.create(project, r.customerId, lines, from, to, templateId, r.entryIds)
-                .also { if (r.entryIds.isNotEmpty()) app.database.timeEntryDao().markBilled(r.entryIds, it) }
+        val entryIds = r.entryIds.distinct()
+        val id = try {
+            app.database.withTransaction {
+                app.draftInvoiceFromProject.create(project, r.customerId, lines, from, to, templateId, entryIds).also {
+                    // 770: an hour billed or deleted in the meantime would be on the draft twice or for nothing.
+                    if (entryIds.isNotEmpty() && app.database.timeEntryDao().markBilled(entryIds, it) != entryIds.size) throw HoursChanged()
+                }
+            }
+        } catch (e: HoursChanged) {
+            return C.DraftResult(false, error = "Einige Stunden wurden inzwischen abgerechnet oder gelöscht. Bitte öffnen Sie das Projekt neu und versuchen Sie es noch einmal.")
         }
         return C.DraftResult(true, id)
     }
+
+    private class HoursChanged : RuntimeException()
 }

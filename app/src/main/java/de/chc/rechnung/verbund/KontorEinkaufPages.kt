@@ -1,0 +1,37 @@
+package de.chc.rechnung.verbund
+
+import android.os.Bundle
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.ContactRole
+import de.chc.verbund.VerbundPaging
+import org.json.JSONObject
+import de.chc.verbund.KontorEinkaufContract as C
+
+/**
+ * The long Einkauf lists in pages ([VerbundPaging]); queries and row mapping as in [KontorEinkaufHandlers]. Orders and
+ * received invoices are not shown in id order, so their rows carry [VerbundPaging.KEY_SORT] (Kontor's order: highest first).
+ */
+internal object KontorEinkaufPages {
+    /** Null for every other call, which is answered in full. */
+    suspend fun page(app: RechnungApp, method: String, arg: String?, p: VerbundPaging.Request): Bundle? {
+        if (arg != null) return null
+        val db = app.database
+        val pages = db.verbundPageDao()
+        val h = KontorEinkaufHandlers
+        return when (method) {
+            C.SUPPLIERS -> {
+                val details = db.einkaufDao().allSupplierDetails().associateBy { it.contactId }
+                val suppliers = ContactRole.entries.filter { it.isSupplier }
+                VerbundPaging.page(p, pages.customers(suppliers, p.after, p.limit + 1), { it.id },
+                    { JSONObject(C.supplierJson(h.supplier(it, details[it.id]))) })
+            }
+            C.CUSTOMERS_ONLY -> VerbundPaging.page(p, pages.savedCustomers(ContactRole.KUNDE, p.after, p.limit + 1), { it.id },
+                { JSONObject(C.supplierJson(h.supplier(it, null))) })
+            C.ORDERS -> VerbundPaging.page(p, pages.purchaseOrders(p.after, p.limit + 1), { it.id },
+                { JSONObject(C.orderJson(h.order(app, it))).put(VerbundPaging.KEY_SORT, it.year * 1_000_000L + it.seq) })
+            C.RECEIVED_INVOICES -> VerbundPaging.page(p, pages.receivedInvoices(p.after, p.limit + 1), { it.id },
+                { JSONObject(C.receivedInvoiceJson(h.received(app, it))).put(VerbundPaging.KEY_SORT, it.receivedAt) })
+            else -> null
+        }
+    }
+}

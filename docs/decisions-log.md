@@ -3306,3 +3306,54 @@ Google's Play Billing Library (Android SDK licence, not open source) and the Goo
 individual, very explicit exception; the rule itself is not touched by it. Not built in yet. Before that: read Google's terms line
 by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test on a device without the INTERNET permission
 (`transport-backend-cct` adds it; the billing library itself does not, checked for 9.2.1).
+
+### 23.12.2026, 770: orders keep arrived goods, one range for amounts (M3; Claas: OK as built, plus two improvements)
+- Changing a purchase order keeps its lines and what has arrived; only a delivery changes received quantities. A removed line with
+  arrived goods comes back by itself when saving, with a message that names the way out; the user's other input stays. A delivery for
+  a line that is no longer there is reported, not skipped.
+- The Einkauf app sends the line ids. For older versions Kontor finds the line by article, text and unit.
+- One range for amounts and quantities: up to 1 billion (Amounts). Out of range is said in the message, also for optional fields;
+  „Zahlung erfassen“ tells a number that is too large from no number.
+- Received e-invoices: up to 15 digits before the comma; beyond that the whole file is refused with the reason, nothing is stored.
+- A payment from a bank line is never higher than the line; part payments and overpaying an invoice stay possible.
+
+### 23.12.2026, 770: hand-back counts what is stored (C5, found by C7)
+- Only rows Kontor had before the import can be "the same". Every row is read back; if one is missing, nothing is imported and the module
+  app keeps its data.
+
+### 23.12.2026, 770: a repeated save creates one record (C5)
+- A save that creates something in Kontor (Termine, Einkauf, Zeiten, Belege, invoice draft from hours) carries a key. The app keeps it up to
+  one hour without an answer; Kontor stores its answer in the same transaction as the record and keeps it seven days (`request_keys.kind`;
+  `recordId` is unused). The support copy never contains it. Older apps without a key work as before.
+- Goods received and stock corrections set totals and need no key. A retry with changed content counts as new. Received files are
+  told apart by content (M).
+
+### 23.12.2026, 770: long lists between Kontor and the module apps come in pages (C7)
+- `verbund/VerbundPaging`: extras `page.after`/`page.limit`, answer `page.next`; 200 rows, 100 with lines, ordered by row id. No extras = the
+  whole list, so old and new versions work together. A page that fails fails the whole read; a part is never shown as if it were all.
+- New list answers that can grow must be paged. Not yet paged: customers in Termine, articles and stock lists in Einkauf, corrections and
+  statements; the hand-back request itself is still one piece.
+
+### 23.12.2026, 770: bank import and outgoing payments (M2; checked by M3; Claas: OK)
+- Outgoing bank payments can be matched to receipts and supplier invoices (Kontor only, schema 44). The user confirms every match. A match
+  is a link, never a booking: no document amount and no export changes, only „bezahlt“ on the supplier invoice follows; it can be undone
+  at any time. Not possible while Belege is moved to the Belege app. Text written as a month or date is no invoice number unless amount
+  or name fit.
+- Equal payments are counted (two in the file, one stored = one new). A payment is known when reference, day, amount and name or IBAN
+  match, even if the text differs; without a reference, when day, amount, name and text match. Known ones are shown under „Schon
+  vorhanden“ with „Trotzdem hinzufügen“, nothing is dropped silently. Collective bookings are split only when their single amounts are
+  given in the same currency and add up. Without an answer from Kontor the import stops and stores nothing.
+- Known limits: an older Belege app may add a payment without a usable reference (NONREF) once more; „Schon vorhanden“ is shown only right
+  after the import; an added payment cannot be deleted (planned right after 770); supplier refunds, credit notes and foreign currency are
+  not matched. The column dialog for a new CSV bank must be tried on a phone.
+
+### 23.12.2026, 770: an accepted offer becomes an order or an invoice (C2; checked by M3; Claas: OK)
+- Not both. The offer's project then belongs to the order, as long as it has no order and no billed hour; projects created or linked later and
+  the copy of a cancelled order follow. If hours are already billed, the confirmation says so. Appointments stay with the offer.
+- A refused conversion says why (e.g. no default Vordruck). Known limit: with an old Zeiten app that moved its data, hours can already be billed
+  twice before the hand-back; a hint for this case is planned after 770.
+
+### 23.12.2026, 770: buttons stay usable at large text (C6; Claas: fix look findings 1–3)
+- Warning dialogs keep both buttons; the message scrolls. A row with a heading or summary plus buttons wraps or gives the text weight(1f), so a
+  button is never squeezed.
+- To watch on a device: an invoice draft on a tablet at 200 % text never got idle once in about 210 openings; cause unknown.

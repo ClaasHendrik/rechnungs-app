@@ -19,8 +19,10 @@ import de.chc.rechnung.belege.ExpenseLineDao
 import de.chc.verbund.KontorBelegeContract as C
 import de.chc.verbund.KontorConnection
 import de.chc.verbund.StrictReadsKey
+import de.chc.verbund.PendingRequests
 import de.chc.verbund.Verbund
 import de.chc.verbund.VerbundChanges
+import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
@@ -63,10 +65,33 @@ class RemoteBelegeData(private val context: Context) {
     private suspend fun dao(op: String, build: JSONObject.() -> Unit = {}): Any? = withContext(Dispatchers.IO) {
         answer(call(C.DAO, JSONObject().put("op", op).apply(build).toString(), null))
     }
+    /** A call that creates a record: the same save after a lost answer does not make a second one ([PendingRequests]). */
+    private suspend fun create(op: String, build: JSONObject.() -> Unit): Any? = withContext(Dispatchers.IO) {
+        val arg = JSONObject().put("op", op).apply(build).toString()
+        answer(PendingRequests.send(context, C.DAO + arg) { call(C.DAO, arg, it) })
+    }
     // Reads never crash a screen: without Kontor (or on a refused read) they show nothing; the screen already says
     // „Kontor installieren“ then. Writes throw [KontorRefused] with the German text, the editors show it.
     private suspend fun <T> list(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): List<T> =
         try { J.list(dao(op, build) as JSONArray?, f) } catch (e: KontorRefused) { unanswered(e); emptyList() }
+    /** A long list in pages ([VerbundPaging]). A page without an answer fails the whole read: never a part as if all. */
+    private suspend fun <T> paged(op: String, f: (JSONObject) -> T, order: Comparator<T>, build: JSONObject.() -> Unit = {}): List<T> =
+        try {
+            withContext(Dispatchers.IO) {
+                val request = JSONObject().put("op", op).apply(build).toString()
+                VerbundPaging.all(VerbundPaging.ROWS) { extras ->
+                    val b = call(C.DAO, request, extras)
+                    J.list(answer(b) as JSONArray?, f) to VerbundPaging.next(b!!)
+                }.sortedWith(order)
+            }
+        } catch (e: KontorRefused) { unanswered(e); emptyList() }
+
+    // Same order as Kontor's queries: pages come by id.
+    private val receiptsOldestFirst = compareBy<Expense>({ it.date }, { it.id })
+    private val receiptsNewestFirst = compareByDescending<Expense> { it.date }.thenByDescending { it.id }
+    private val bankNewestFirst = compareByDescending<BankLine> { it.bookingDate }.thenByDescending { it.id }
+    private val bankOldestFirst = compareBy<BankLine>({ it.bookingDate }, { it.id })
+
     private suspend fun <T> one(op: String, f: (JSONObject) -> T, build: JSONObject.() -> Unit = {}): T? =
         try { (dao(op, build) as JSONObject?)?.let(f) } catch (e: KontorRefused) { unanswered(e); null }
     /** 770: a failed read is said on screen; inside a save or delete it stops the action ([StrictReads]). */
@@ -106,13 +131,13 @@ class RemoteBelegeData(private val context: Context) {
     private fun withStatementFiles(ss: List<BankStatement>) = ss.onEach { fetchFile(it.fileName) }
 
     val expenses = object : ExpenseDao {
-        override fun observeAll(): Flow<List<Expense>> = live { withFiles(list(C.EXPENSES_ALL, J::expense).sortedWith(compareByDescending<Expense> { it.date }.thenByDescending { it.id })) }
-        override suspend fun getAll(): List<Expense> = list(C.EXPENSES_ALL, J::expense)
-        override suspend fun getBetween(from: LocalDate, to: LocalDate): List<Expense> = list(C.EXPENSES_BETWEEN, J::expense) { put("from", from.toString()); put("to", to.toString()) }
+        override fun observeAll(): Flow<List<Expense>> = live { withFiles(paged(C.EXPENSES_ALL, J::expense, receiptsNewestFirst)) }
+        override suspend fun getAll(): List<Expense> = paged(C.EXPENSES_ALL, J::expense, receiptsOldestFirst)
+        override suspend fun getBetween(from: LocalDate, to: LocalDate): List<Expense> = paged(C.EXPENSES_BETWEEN, J::expense, receiptsOldestFirst) { put("from", from.toString()); put("to", to.toString()) }
         override suspend fun getById(id: Long): Expense? = one(C.EXPENSE_BY_ID, J::expense) { put("id", id) }?.also { withContext(Dispatchers.IO) { fetchFile(it.fileName) } }
         override suspend fun upsert(e: Expense): Long {
             val row = e.copy(fileName = pushFile(e.fileName))
-            return long(dao(C.EXPENSE_UPSERT) { put("row", J.expense(row)) })
+            return long(if (e.id == 0L) create(C.EXPENSE_UPSERT) { put("row", J.expense(row)) } else dao(C.EXPENSE_UPSERT) { put("row", J.expense(row)) })
         }
         override suspend fun delete(id: Long) { dao(C.EXPENSE_DELETE) { put("id", id) } }
         override suspend fun markExported(ids: List<Long>, at: Long) { dao(C.EXPENSE_MARK_EXPORTED) { put("ids", JSONArray(ids)); put("at", at) } }
@@ -128,24 +153,29 @@ class RemoteBelegeData(private val context: Context) {
         override suspend fun getById(id: Long): BankStatement? = one(C.STATEMENT_BY_ID, J::statement) { put("id", id) }?.also { withContext(Dispatchers.IO) { fetchFile(it.fileName) } }
         override suspend fun upsert(s: BankStatement): Long {
             val row = s.copy(fileName = pushFile(s.fileName) ?: s.fileName)
-            return long(dao(C.STATEMENT_UPSERT) { put("row", J.statement(row)) })
+            return long(if (s.id == 0L) create(C.STATEMENT_UPSERT) { put("row", J.statement(row)) } else dao(C.STATEMENT_UPSERT) { put("row", J.statement(row)) })
         }
         override suspend fun delete(id: Long) { dao(C.STATEMENT_DELETE) { put("id", id) } }
     }
 
     val lines = object : ExpenseLineDao {
         override suspend fun forExpense(expenseId: Long): List<ExpenseLine> = list(C.LINES_FOR, J::line) { put("expenseId", expenseId) }
-        override suspend fun forExpenses(ids: List<Long>): List<ExpenseLine> = list(C.LINES_FOR_MANY, J::line) { put("ids", JSONArray(ids)) }
+        // Asked for in batches, so the answer stays small; one unanswered batch fails the whole read.
+        override suspend fun forExpenses(ids: List<Long>): List<ExpenseLine> = try {
+            ids.chunked(VerbundPaging.ROWS)
+                .flatMap { batch -> J.list(dao(C.LINES_FOR_MANY) { put("ids", JSONArray(batch)) } as JSONArray?, J::line) }
+                .sortedWith(compareBy<ExpenseLine>({ it.expenseId }, { it.id }))
+        } catch (e: KontorRefused) { unanswered(e); emptyList() }
         override suspend fun insertAll(lines: List<ExpenseLine>) { dao(C.LINES_INSERT) { put("rows", J.array(lines, J::line)) } }
         override suspend fun deleteFor(expenseId: Long) { dao(C.LINES_DELETE) { put("expenseId", expenseId) } }
     }
 
     val bankLines = object : BankLineDao {
-        override fun observeAll(): Flow<List<BankLine>> = live { list(C.BANK_ALL, J::bankLine) }
-        override suspend fun open(): List<BankLine> = list(C.BANK_OPEN, J::bankLine)
-        override suspend fun getAll(): List<BankLine> = list(C.BANK_ALL, J::bankLine)
-        override suspend fun openIncoming(): List<BankLine> = list(C.BANK_OPEN_INCOMING, J::bankLine)
-        override fun observeOpenIncoming(): Flow<List<BankLine>> = live { list(C.BANK_OPEN_INCOMING, J::bankLine) }
+        override fun observeAll(): Flow<List<BankLine>> = live { getAll() }
+        override suspend fun open(): List<BankLine> = paged(C.BANK_OPEN, J::bankLine, bankOldestFirst)
+        override suspend fun getAll(): List<BankLine> = paged(C.BANK_ALL, J::bankLine, bankNewestFirst)
+        override suspend fun openIncoming(): List<BankLine> = paged(C.BANK_OPEN_INCOMING, J::bankLine, bankOldestFirst)
+        override fun observeOpenIncoming(): Flow<List<BankLine>> = live { openIncoming() }
         override suspend fun getById(id: Long): BankLine? = one(C.BANK_BY_ID, J::bankLine) { put("id", id) }
         override suspend fun insert(line: BankLine): Long = long(dao(C.BANK_INSERT) { put("row", J.bankLine(line)) })
         override suspend fun setStatus(id: Long, status: String, invoiceId: Long?) { dao(C.BANK_SET_STATUS) { put("id", id); put("status", status); put("invoiceId", invoiceId ?: JSONObject.NULL) } }
