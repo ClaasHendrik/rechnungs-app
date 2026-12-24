@@ -208,7 +208,7 @@ class TenYearLoadTest {
         val rows = timed("invoice list: load and build the rows") {
             runBlocking {
                 InvoiceListView.rows(db.invoiceDao().observeAll().first(), db.invoiceLineItemDao().observeAll().first(),
-                    db.paymentDao().observeAll().first(), db.customerDao().observeAll().first().associate { it.id to it.name }, today)
+                    db.paymentDao().observeAll().first(), db.customerDao().observeAll().first().associate { it.id to it.name }, false, today)
             }
         }
         for (sort in InvoiceListView.Sort.values()) timed("invoice list: sort by ${sort.name.lowercase()}") {
