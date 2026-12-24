@@ -85,6 +85,10 @@ The descriptions below show the state before. See "Fixes so far".
 - **Tests:** app screen, guide and look tests 122: 115 passed, 4 switched off in the code, 3 failed in the big run and
   passed when run alone (`StevenOptionenTest`, `OfferDuplicateUiTest`: timed out; `PaymentLargeFontTest`: layout
   crash raised inside the test tool). All tests of the other six modules passed (261).
+- **Repeat:** the layout crash did not come back in 8 further passes of the four payment variants, all green.
+- **After merging the lead branch** (19 commits, 552ec29): the unit tests of every module compile; offer, screen,
+  guide and look tests 81 (77 passed, 4 switched off) and Zeiten 31 passed; the walk shows no new finding. In one
+  setup the customer page did not load within 20 s; the walk had the same kind of timeout before any fix.
 
 ### Seen while fixing, still open (large text)
 
