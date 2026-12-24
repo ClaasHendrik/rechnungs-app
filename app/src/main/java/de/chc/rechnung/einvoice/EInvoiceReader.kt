@@ -1,5 +1,6 @@
 package de.chc.rechnung.einvoice
 
+import de.chc.rechnung.data.FileLimits
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.common.filespecification.PDComplexFileSpecification
 import org.w3c.dom.Element
@@ -72,8 +73,12 @@ object EInvoiceReader {
         return parseXml(bytes, "XML")
     }
 
+    /** A PDF from outside: what it unpacks while being read stays within [FileLimits.UNPACKED]. */
+    fun load(pdf: ByteArray): PDDocument =
+        PDDocument.load(pdf, "", null, null, com.tom_roush.pdfbox.io.MemoryUsageSetting.setupMainMemoryOnly(FileLimits.UNPACKED))
+
     /** The XML attached to a ZUGFeRD / Factur-X / XRechnung-in-PDF file, or null. */
-    fun embeddedXml(pdf: ByteArray): ByteArray? = PDDocument.load(pdf).use { doc ->
+    fun embeddedXml(pdf: ByteArray): ByteArray? = load(pdf).use { doc ->
         val tree = doc.documentCatalog.names?.embeddedFiles ?: return null
         val all = mutableMapOf<String, PDComplexFileSpecification>()
         tree.names?.let { all.putAll(it) }
@@ -83,7 +88,8 @@ object EInvoiceReader {
             ?: all.entries.firstOrNull { it.key.endsWith(".xml", ignoreCase = true) }?.value
             ?: return null
         val ef = spec.embeddedFile ?: spec.embeddedFileUnicode ?: return null
-        ef.toByteArray()
+        ef.createInputStream().use { FileLimits.readCapped(it, FileLimits.DOCUMENT) }
+            ?: throw NotAnEInvoice(FileLimits.tooLarge(FileLimits.DOCUMENT))
     }
 
     /**
@@ -91,12 +97,7 @@ object EInvoiceReader {
      * nothing on a device. A DOCTYPE is therefore rejected before parsing: real e-invoices never carry one, and this
      * rules out entity expansion ("billion laughs") and local entity tricks whatever the parser supports.
      */
-    fun hasDoctype(bytes: ByteArray): Boolean {
-        val head = String(bytes, 0, minOf(bytes.size, 64 * 1024), Charsets.ISO_8859_1)
-        val utf16 = bytes.size >= 2 && ((bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()) || (bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte()))
-        val text = if (utf16) String(bytes, 0, minOf(bytes.size, 128 * 1024), Charsets.UTF_16) else head
-        return text.contains("<!DOCTYPE", ignoreCase = true) || text.contains("<!ENTITY", ignoreCase = true)
-    }
+    fun hasDoctype(bytes: ByteArray): Boolean = FileLimits.hasDtd(bytes)
 
     private fun parseXml(bytes: ByteArray, source: String): Invoice {
         if (hasDoctype(bytes)) throw NotAnEInvoice("Die Datei enthält eine DOCTYPE-Angabe. Aus Sicherheitsgründen werden solche Dateien nicht gelesen.")

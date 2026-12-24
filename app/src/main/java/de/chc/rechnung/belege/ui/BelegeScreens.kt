@@ -2,6 +2,7 @@ package de.chc.rechnung.belege.ui
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import de.chc.rechnung.data.FileLimits
 import de.chc.rechnung.ui.components.retain
 
 import android.graphics.Bitmap
@@ -171,6 +172,10 @@ private fun AttachmentCard(
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             val isPdf = context.contentResolver.getType(uri) == "application/pdf"
+            // Only a PDF is kept as it is (a picture is stored again, smaller): refused here, what was typed stays.
+            if (isPdf && withContext(Dispatchers.IO) { FileLimits.exceeds(context, uri, FileLimits.ATTACHMENT) }) {
+                onError(FileLimits.tooLarge(FileLimits.ATTACHMENT)); return@launch
+            }
             val bmp = withContext(Dispatchers.IO) { BelegeHost.loadBitmap(context, uri, isPdf, maxDimension = MAX_PX) }
             when {
                 bmp == null -> onError("Datei konnte nicht gelesen werden.")

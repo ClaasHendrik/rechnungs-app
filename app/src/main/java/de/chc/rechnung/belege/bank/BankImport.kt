@@ -1,5 +1,6 @@
 package de.chc.rechnung.belege.bank
 
+import de.chc.rechnung.data.FileLimits
 import android.content.Context
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BankLine
@@ -51,6 +52,7 @@ object BankImport {
 
     /** Reads every booking entry (Ntry) of a CAMT.053 statement, any version (001.02 … 001.08), namespace-agnostic. */
     fun parseCamt(bytes: ByteArray): List<Parsed> {
+        if (FileLimits.hasDtd(bytes)) throw NotReadable("Die Datei ist kein lesbarer CAMT-Kontoauszug.")
         val f = DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = true
             // No external entities or DTDs: a statement file must not reach out anywhere.
@@ -210,7 +212,9 @@ object BankImport {
      */
     suspend fun openFrom(app: RechnungApp, uri: android.net.Uri): Opened {
         val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            app.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: throw NotReadable("Die Datei konnte nicht geöffnet werden.")
+            if ((FileLimits.statedSize(app, uri) ?: 0) > FileLimits.DOCUMENT) throw NotReadable(FileLimits.tooLarge(FileLimits.DOCUMENT))
+            val stream = app.contentResolver.openInputStream(uri) ?: throw NotReadable("Die Datei konnte nicht geöffnet werden.")
+            stream.use { FileLimits.readCapped(it, FileLimits.DOCUMENT) } ?: throw NotReadable(FileLimits.tooLarge(FileLimits.DOCUMENT))
         }
         if (isCamt(bytes)) return Opened.Imported(importCamt(app, bytes))
         val csv = parseCsv(bytes)
