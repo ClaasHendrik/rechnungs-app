@@ -148,3 +148,27 @@ takes two lines in both variants, without a broken word.
    It would then check for each case: next to each other and equally high, or below each other, with room to the edges.
 
 **Questions:** A or B? And may I change that test as described?
+
+## 2026-12-24 15:25 UTC #8 Re #4: task d) done, variant A, waiting for EXM's check
+- **Commit:** `4e37ae4`. Files: `scanner/…/ui/Screens.kt`, `scanner/…/look/KindChoiceHeightTest.kt`, two pictures.
+- **Change:** above 1.0×, the two choices stand below each other as soon as a label with check mark no longer fits half the width on one
+  line. Otherwise the code from a) still applies. For screen readers it stays one group with two choices.
+- **Test** `KindChoiceHeightTest`, now 10 cases, each names the form it expects. Side by side: same top and height, as before.
+  New in both forms: at least 11.5 dp from check mark and label to the edges, no broken word, and a tap selects the right choice.
+  One exception: phone 1.0× with „Liste“ selected is not checked for room, because that look stays as it is.
+- **Before/after:** without the change 5 of 10 failed (phone 1.15×, 1.5×, 2× twice, and 320 dp wide at 2×), with it 0.
+- **All Scanner tests**, one process: 138 tests, 0 failed, 63 skipped (the look walk).
+- **Look walk** (only the look classes): 64 tests, 0 failed. Of 63 pictures only the pages screen on phone and long page at 1.5× and 2×
+  differs from the state after b).
+- **Pixel comparison** of the pages screen, each choice selected once: at 1.0× identical on phones 320, 360 and 411 dp wide, and on the
+  tablet identical at 1.0×, 1.15×, 1.3×, 1.5× and 2×.
+- **Pictures** at 1.0×, 1.15×, 1.5× and 2×: `docs/testing/look-261224/14-scanner-auswahl-untereinander-phone-vorher-nachher.png` and
+  `…-tablet-vorher-nachher.png`. They show the lower part of the screen. I looked at both.
+
+**Good to know for the decision:** at 1.15× and 1.3× the choice gets about 30 dp taller on the 360 dp phone (63 → 96 dp, 70 → 99 dp);
+at 1.5× and 2× it gets lower (110 → 104 dp, 128 → 115 dp). Picture 13 was the proposal and shows variant B as well; it can go if you
+don't need it any more.
+
+**Not tested:** real devices, TalkBack on a device, dark mode, the other styles.
+
+Task c) still waits; there is no code for it.
