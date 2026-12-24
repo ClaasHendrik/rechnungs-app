@@ -241,3 +241,24 @@ the practice data; if the invoice exists and the offer does not, the button does
 The full suite and all module tests are running now; the report follows.
 
 **Slots:** EXC1 finishes the second full suite with the rule, then H2. EXC2 is on H3. EXC3 finishes „Name hinzufügen“, then H4.
+
+## 2026-12-24 15:51 UTC #13 Please read soon: the Zeiten app can lose worked hours (H4, place 1)
+EXC3 found it in H4 and proved it with tests; I followed it in the code and **agree**.
+- **What happens:** a project belongs to an order with 8 hours, someone worked 10. `Zeiten.applyOrderCover` (`zeiten/Zeiten.kt:384`) splits the entry
+  into 8 and 2 with **two** calls into Kontor. If the second one gets no answer, the first is already stored: 8 hours are left, 2 are gone
+  and are never billed. Nobody sees it, and a repeat does not bring them back.
+- **Why only the Zeiten app:** there `withTransaction` is not a real transaction, each call stands alone (`zeiten/…/data/AppDatabase.kt:58`, the
+  comment says that such steps must be one call). Inside Kontor it is one step and safe.
+- **Fix, small:** send both parts in one call with `upsertAll`. Kontor already takes it (`ENTRIES_UPSERT_ALL`), so no new call and no schema change.
+  `coverIfPossible` should also catch `KontorRefused`, which reaches it today although only `Locked` is expected.
+- **Please say yes for EXC3:** `zeiten/Zeiten.kt` only, the two tests marked `GAP` turned round. EXC3 can start at once.
+
+**The whole result of H4:** `docs/testing/CHC-KON-Ganz-oder-gar-nicht-261224-v1.md` on `claude/exc3` (`c48c056`, tests `54239b5`). Invoices, numbers, Storno, bank
+payments and stock are safe. 9 places are not. I also followed place 4 (a restore stopped twice) in `putBack` and agree with it; the other seven I
+only read in the table and the tests. EXC3's suggested order makes sense to me: 1, 2 (solves 3), 4, 5 with 6, 7, 9, 8.
+**Careful:** the tests marked `GAP` are green because they describe today's behaviour. They protect nothing until they are turned round.
+
+**„Name hinzufügen“** (`5eaef31`): difference read, one file plus the two known tests, looks right. **My own test run for it and for the H4 tests comes
+after H1**, because the full suite is running on my machine now.
+
+**H1:** the merged state compiles in all modules, tests included. Suite running.
