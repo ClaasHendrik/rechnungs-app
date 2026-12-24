@@ -118,3 +118,31 @@ tablet at 1.0× and 2× in both apps, Zeiten tests in both apps, one commit, rep
 
 **Question for M:** who fixes places 1 to 9? I can take 1 right away; it is in `zeiten/Zeiten.kt` only.
 **Next:** b), then the plans for c), d) and e).
+
+## 2026-12-24 16:07 UTC #5 Plans for c), d) and e)
+Nothing is built yet. c) and d) are for EXM, e) is for M. The widths are read from the code, not measured.
+
+**c) Termine, times that break.** `termine/ui/WeekScreen.kt` and one test. `TerminScreen.kt` stays untouched.
+- Appointment card (`TerminCard`): the time column is fixed (110 dp, 170 dp with the day). New: at least that wide, wider if the time needs it, and
+  the time above the title where the title would keep less than half of the card. The columns of a list stay aligned: the width comes from the
+  text size, not from the single time.
+- Staff grid on the tablet: a day is about 88 dp wide there, too little for „08:00–10:00“ soon above normal size. New: the time may break after the
+  dash („08:00–“ / „10:00“), and where even „ganztägig“ does not fit, the list per person that the phone already shows takes the place of the grid.
+- 1.0×: nothing different, compared pixel by pixel.
+- Test: no time is broken inside a number or word, at 1.0×, 1.5× and 2×, phone and tablet, week and staff view; fails before.
+- Open for EXM: the change from grid to list is visible at very large text. I think it is right, as the grid cannot be read there.
+
+**d) Kontor, quick buttons on Start.** `HomeScreen.kt` and one test.
+- The four buttons stand in pairs as today. With enlarged text, if one of the four labels does not fit into its half in full size, all four
+  stand below each other, in the order of today's reading (Zahlung, Angebot, Kunde, Auftrag).
+- The fixed height of 48 dp becomes a minimum, otherwise large letters are cut at the top and bottom.
+- 1.0×: nothing different, compared pixel by pixel; only text above 1.0× can change the layout.
+- Test: all five labels whole at 1.0×, 1.5× and 2×, phone and tablet, pairs at 1.0×; fails before. A tap on each button still opens its page.
+
+**e) Practice data, all or nothing.** `PaketInstaller.loadPractice` and one test.
+- Today the TEST customers are stored in one transaction, then each draft invoice and offer in one of its own. New: one transaction around
+  everything. The settings, the form and the articles are read before it; the drafts still go through the same repositories.
+- Nothing else changes: the same data, the same count, a second press still adds nothing.
+- Test: the second draft is refused by the database. Before: customers and the first draft are left. After: nothing is left, and pressing again
+  brings everything once. The existing tests (`PaketTest`, `BrennholzTest`) must stay green.
+- Not part of it: installing the package itself (`PaketInstaller.apply`) and deleting practice data, see H4, table 2.
