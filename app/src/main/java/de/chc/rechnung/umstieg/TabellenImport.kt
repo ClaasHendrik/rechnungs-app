@@ -131,7 +131,13 @@ object TabellenImport {
         val byName = customers.groupBy { key(it.name) }
         val byNumber = customers.filter { !it.customerNumber.isNullOrBlank() }.associateBy { it.customerNumber!!.trim() }
         val products = db.productDao().getAll().groupBy { key(it.name) }
-        val invoiceNumbers = db.invoiceDao().observeAll().first().mapNotNull { it.invoiceNumber }.toSet()
+        val invoices = db.invoiceDao().observeAll().first()
+        val invoiceNumbers = invoices.mapNotNull { it.invoiceNumber }.toSet()
+        // A line without a number is known by customer, day and amount. Two equal invoices of one day are real: each stored one
+        // stands for one line only, and one that belongs to a numbered line of this file stands for none.
+        val numbered = if (art != Art.RECHNUNGEN) emptySet() else table.rows.map { "Alt " + table.cell(it, mapping["number"]) }.toSet()
+        val takenOver = invoices.filter { it.isImported && it.invoiceNumber !in numbered }
+            .groupingBy { Triple(it.customerId, it.invoiceDate, cents(it.importedGrossTotal ?: 0.0)) }.eachCount().toMutableMap()
         val seen = mutableSetOf<String>()
         // 747 free version (Claas 17.12.): new customers only up to the free ones; imported invoices never count.
         var freeCustomers = de.chc.rechnung.domain.Kostenlos.freieKunden(app)
@@ -190,7 +196,12 @@ object TabellenImport {
                     if (gross != null && paid != null && paid >= gross) notes += "schon ganz bezahlt – kommt nicht in die offenen Posten"
                     val number = v.getValue("number")
                     val stored = "Alt " + number.ifBlank { date?.toString().orEmpty() }
-                    val dup = if (number.isNotBlank() && stored in invoiceNumbers) "„$stored“ ist schon übernommen"
+                    val known = byName[key(cname)]?.firstOrNull() ?: byNumber[cname.trim()]
+                    val same = if (number.isBlank() && known != null && date != null && gross != null) Triple(known.id, date, cents(gross)) else null
+                    val dup = if (same != null && (takenOver[same] ?: 0) > 0) {
+                        takenOver[same] = takenOver.getValue(same) - 1
+                        "für diesen Kunden gibt es schon eine alte Rechnung mit diesem Datum und Betrag"
+                    } else if (number.isNotBlank() && stored in invoiceNumbers) "„$stored“ ist schon übernommen"
                         else if (number.isNotBlank() && !seen.add("i:$number")) "steht in der Datei schon weiter oben" else null
                     Zeile(line, listOf(number.ifBlank { "ohne Nummer" }, cname).filter { it.isNotBlank() }.joinToString(" · "),
                         listOfNotNull(date?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")), gross?.let { Amounts.euro(it) }).joinToString(" · "),
@@ -200,6 +211,8 @@ object TabellenImport {
         }
         return Vorschau(art, rows)
     }
+
+    private fun cents(a: Double) = Math.round(a * 100)
 
     private fun key(s: String) = s.trim().lowercase(Locale.GERMANY).replace(Regex("\\s+"), " ")
 
@@ -213,9 +226,15 @@ object TabellenImport {
 
     data class Ergebnis(val created: Int, val skipped: Int, val newCustomers: Int)
 
+    /** Stopped at a line: the lines [stored] are in, the others are not. */
+    class Abgebrochen(val stored: Set<Int>, val newCustomers: Int, cause: Exception) : Exception(cause.message, cause)
+
+    /** The preview after a stop: what is in is marked, so that the same button takes only the rest. */
+    fun rest(vorschau: Vorschau, stored: Set<Int>) = vorschau.copy(rows = vorschau.rows.map { if (it.line in stored) it.copy(duplicateOf = "gerade schon übernommen") else it })
+
     /**
      * Saves every importable row; duplicates only when their line is in [takeDuplicates] (then as a new record,
-     * never overwriting the existing one).
+     * never overwriting the existing one). [Abgebrochen] when a line could not be saved.
      */
     suspend fun apply(app: RechnungApp, vorschau: Vorschau, takeDuplicates: Set<Int>): Ergebnis {
         val db = app.database
