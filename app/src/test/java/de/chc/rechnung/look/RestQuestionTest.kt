@@ -35,14 +35,19 @@ abstract class RestQuestionWalk : GuideHarness() {
     private fun until(what: () -> Boolean) = compose.waitUntil(UI_TIMEOUT_MS) { what() }
     private fun button(t: String) = compose.onAllNodes(hasText(t) and hasClickAction())[0]
 
-    private fun see(t: String, substring: Boolean = false) = compose.waitUntil(20_000) {
+    /** Waits for the text first: scrolling a list that is still loading searches all of it, which is slow. */
+    private fun see(t: String, substring: Boolean = false) {
         fun there() = compose.onAllNodesWithText(t, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-        if (!there()) {
-            val lists = compose.onAllNodes(hasScrollToNodeAction())
-            val n = lists.fetchSemanticsNodes().size
-            if (n > 0) runCatching { lists[n - 1].performScrollToNode(hasText(t, substring = substring)) }
+        runCatching { compose.waitUntil(5_000) { there() } }
+        compose.waitUntil(UI_TIMEOUT_MS) {
+            // Still not there: a list composes nothing below the fold, so scroll like a user.
+            if (!there()) {
+                val lists = compose.onAllNodes(hasScrollToNodeAction())
+                val n = lists.fetchSemanticsNodes().size
+                if (n > 0) runCatching { lists[n - 1].performScrollToNode(hasText(t, substring = substring)) }
+            }
+            there()
         }
-        there()
     }
 
     private fun ask() {

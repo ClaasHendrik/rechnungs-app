@@ -87,9 +87,10 @@ heights in the wrong order. When „yes“ needs two lines and „no“ one, the
 to „no“**.
 
 **Fix, one for all:** the shared dialog (`ui-kit/…/AppAlertDialog.kt`) lays out the answers itself: side by side while
-they fit, otherwise „yes“ above „no“, each line at its real height. The five dialogs that called Material directly
-(`OutgoingUi.kt`, `CrashReport.kt`, `BankLinesUi.kt`, `BackupWizardScreen.kt`, `OrderScreens.kt`) now use it and keep
-the width they had (`ownWidth = false`). The Termine special case is gone. The gap between the lines stays Material's
+they fit, otherwise „yes“ above „no“, each line at its real height. Four dialogs that called Material directly
+(`OutgoingUi.kt`, `CrashReport.kt`, `BackupWizardScreen.kt`, `OrderScreens.kt`) now use it and keep the width they had
+(`ownWidth = false`). The CSV column dialog (`BankLinesUi.kt`) is left as the lead has it: at its old width it freezes
+on phones, which is being fixed on another branch. The Termine special case is gone. The gap between the lines stays Material's
 12 dp, not 8: some dialogs stand on two lines at normal size already and would otherwise move.
 
 | Dialog | Before the fix | A wrong tap would |
