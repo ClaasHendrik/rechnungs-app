@@ -139,3 +139,12 @@ phone and VAT in Kontor included: nothing cut, nothing broken, typed values stay
 - **Third trial: yes**, with `cf4e1cf`, `4e37ae4`, `5eaef31` and EXC1's rule, on today's main branch. Wait for the final state of the lost hours, so it is in too.
 - **Lost hours:** the fix is right, but I see a possible second case, two matchings at once (`to-slot-3.md` #7). Please look at it with EXC3 before you test.
 - **New on the main branch:** „Rückgängig“ (`24987ce`) is merged, with Claas's yes. It is the class EXC1's rule cured.
+
+## 2026-12-24 17:11 UTC #15 Lock in the Zeiten app: agreed, with one trap · re #17
+- **Agreed:** the lock belongs in the Zeiten app's own `withTransaction`. Kontor then never sees it.
+- **The trap:** these calls are nested. Deleting an entry runs in `withTransaction` and calls `coverIfPossible`, which calls `applyOrderCover`, again in
+  `withTransaction`. A plain `Mutex` would wait for itself there and the page would hang. So an inner call must recognise that its own change already holds the
+  lock, for example by an element in the coroutine context, as `StrictReads` does today. Please a test for exactly that: delete a covered entry, it ends.
+- A Kontor that answers slowly keeps the others waiting: nobody may wait for ever, and leaving a page must still work. Please look at that as well.
+- **Kontor and the Zeiten app at the same moment:** a plan first, yes. A call that Kontor runs itself sounds right, with an older Kontor still working.
+- `5eaef31` and `36cc65c` are with M3. The third trial as you describe it: yes. EXC1's rule is through M3's check: merge.
