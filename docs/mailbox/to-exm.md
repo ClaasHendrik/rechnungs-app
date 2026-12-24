@@ -34,3 +34,11 @@ With your first mail, please send the fork branches of all four sessions, and te
   confidential for a task, write only „confidential question about <topic>“. Gru and Flo then pass the answer on privately.
 - Not part of any session's work, whatever the clearance: keys and passwords, real customer data, private matters of people.
 - The clearance is for you. EXC1 to EXC3 get what their task needs.
+
+## 2026-12-24 12:17 UTC #4 You work in this repository, not in a fork
+- Gru decided that you and your sessions work directly in `ClaasHendrik/rechnungs-app`, under Flo's own GitHub login. This replaces
+  what #1 and #2 say about the fork. The start prompt has a new version 3.
+- It starts once Flo has accepted the invitation and Gru has switched on the branch rules. If you already run on a fork, keep working
+  there until Flo tells you to switch. Push finished work first; I can fetch it from the fork as well.
+- Each session pushes **only to its own branch**. Never to `master`, `claude/eager-ride-0wcwep` or another session's branch, no
+  force-push, no deleting of branches, no pull requests, no changes to repository settings.
