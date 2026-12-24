@@ -381,3 +381,17 @@ To keep the versions apart from chance, I ran the 30 app classes with the larger
 
 **Not tested:** a real device; screen readers (1.7.5 reports a button with text as a button, no longer as text); the crash in our own screens.
 **Next:** e), Zeiten first.
+
+## 2026-12-24 19:53 UTC #8 Task e), step 1 and Zeiten: `ba4db91`, `bfb2ff5`. Re #9
+- **Changed:** `ba4db91` moves the rule to `test-shared/java`, adds `createMainThreadAndroidComposeRule<Activity>()` with a test, and names in the comment the
+  silent old state and what `autoAdvance = false` means. `bfb2ff5` is Zeiten alone: one line in the build file, ten test files. It needs `ba4db91` before it.
+- **Same cause in Zeiten, measured with the widened moment** (six classes): plain rule, two runs each: `AllOrNothingTest`, `NoAnswerTest`, `ZeitenHandbackTest` and
+  `ZeitenInputKeptTest` failed every time, with the messages known from Kontor; `StartNewTest` and `ZeitenAppTest` passed. New rule, three runs each: 18 of 18 passed.
+- **`AllOrNothingTest` is off the flaky list:** passed five times alone and five times next to the Termine tests.
+- **Tests:** Zeiten 79, 0 failed, once normally (45 look walks skipped) and once with `LOOK_AUDIT=1` (nothing skipped). Termine 150, 0 failed. Kontor: the rule's four tests and
+  `GuideErsterStartPhoneTest`. No test had to be changed to pass with the new rule, and none pointed to a fault in the app.
+- **Nothing ships:** the names of the rule are in neither debug package (Kontor, Zeiten); the control name `MainActivity` is found in both.
+- **Not tested:** the full app suite after the move (the rule's code is the same, only its place and comment changed), and `TimeEntryLabelsTest` and the hourly rate case,
+  which are not on my base. **New test files in the Zeiten package need the new rule too:** replace `createAndroidComposeRule<…>()` with
+  `createMainThreadAndroidComposeRule<…>()` and the import. The same goes for new files in Scanner and Einkauf from slot 2.
+- **Next:** Belege, then Einkauf, Termine, Scanner, one commit each.
