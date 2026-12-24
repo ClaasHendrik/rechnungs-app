@@ -641,7 +641,9 @@ internal fun RechnungAppRoot() {
                     onOpenInvoice = { invoiceId -> navController.go(Screen.InvoicePreview.withId(invoiceId)) },
                     onOpenImported = { invoiceId -> navController.go(Screen.ImportedInvoice.withId(invoiceId)) },
                     onImport = { cid -> navController.go(Screen.ImportInvoice.withCustomer(cid)) },
-                    onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) }
+                    onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) },
+                    onOpenOffer = { offerId -> navController.go(Screen.OfferEditor.withId(offerId)) },
+                    onOpenOrder = { orderId -> navController.go(Screen.OrderEditor.withId(orderId)) }
                 )
             }
 
@@ -904,7 +906,9 @@ private fun CustomersTwoPane(navController: NavHostController, listWidth: androi
                             onOpenInvoice = { invoiceId -> navController.go(Screen.InvoicePreview.withId(invoiceId)) },
                             onOpenImported = { invoiceId -> navController.go(Screen.ImportedInvoice.withId(invoiceId)) },
                             onImport = { cid -> navController.go(Screen.ImportInvoice.withCustomer(cid)) },
-                            onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) }
+                            onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) },
+                            onOpenOffer = { offerId -> navController.go(Screen.OfferEditor.withId(offerId)) },
+                            onOpenOrder = { orderId -> navController.go(Screen.OrderEditor.withId(orderId)) }
                         )
                     }
                 }
