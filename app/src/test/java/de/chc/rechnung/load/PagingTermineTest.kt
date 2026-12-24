@@ -14,6 +14,7 @@ import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -84,6 +85,12 @@ class PagingTermineTest {
         customers()
         assertEquals(wholeCustomers(), source(older = true).customers())
         assertEquals(1, pages)
+    }
+
+    @Test fun aGoneAppointmentIsAnAnswer() = runBlocking {
+        de.chc.verbund.KontorConnection.retry()
+        assertNull(source().get(999_999))
+        assertFalse(de.chc.verbund.KontorConnection.readFailed.value)
     }
 
     @Test fun aLongRangeComesWholeInKontorsOrder() = runBlocking {

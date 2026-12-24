@@ -2,6 +2,7 @@ package de.chc.termine
 
 import android.content.Context
 import de.chc.verbund.KontorClient
+import de.chc.verbund.KontorConnection
 import de.chc.verbund.PendingRequests
 import de.chc.verbund.Verbund
 import de.chc.verbund.VerbundPaging
@@ -12,7 +13,8 @@ import de.chc.verbund.KontorTermineContract as C
 
 /**
  * Everything the Termine screens read and write, all of it in Kontor (M #46: no copy in the app).
- * A read answers null when Kontor does not answer (missing, other key, too old); a write answers [C.Answer].
+ * A read answers null when Kontor does not answer (missing, other key, too old) and reports it
+ * ([KontorConnection.reportFailedRead], the app then shows the retry notice); a write answers [C.Answer].
  */
 interface TermineSource {
     suspend fun week(from: LocalDate, to: LocalDate): C.Week?
@@ -36,6 +38,9 @@ class KontorTermineSource(
         runCatching { C.json(Verbund.call(context, pkg, method, arg)) }.getOrNull()
     }
 
+    /** A read without an answer is said on screen („Noch einmal versuchen“); it never counts as „nothing there“. */
+    private fun <T : Any> T?.said(): T? = also { if (it == null) KontorConnection.reportFailedRead() }
+
     /** A new record: the same save after a lost answer does not make a second one ([PendingRequests]). */
     private suspend fun create(method: String, arg: String): String? = withContext(Dispatchers.IO) {
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
@@ -43,7 +48,9 @@ class KontorTermineSource(
     }
 
     /** In pages ([VerbundPaging]), since a year or two of appointments is too much for one answer. All of it or nothing. */
-    override suspend fun week(from: LocalDate, to: LocalDate): C.Week? = withContext(Dispatchers.IO) {
+    override suspend fun week(from: LocalDate, to: LocalDate): C.Week? = readWeek(from, to).said()
+
+    private suspend fun readWeek(from: LocalDate, to: LocalDate): C.Week? = withContext(Dispatchers.IO) {
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
         val arg = C.rangeJson(C.Range(from.toString(), to.toString()))
         runCatching {
@@ -60,8 +67,12 @@ class KontorTermineSource(
             C.Week(termine.sortedWith(compareBy<C.Termin>({ it.date }, { it.startMinute != null }, { it.startMinute ?: 0 }, { it.id })), skips)
         }.getOrNull()
     }
-    override suspend fun get(id: Long) = call(C.GET, id.toString())?.let(C::termin)
-    override suspend fun customers(): List<C.Kunde>? = withContext(Dispatchers.IO) {
+    /** Kontor answers „null“ for an appointment that is gone; no answer at all is something else. */
+    override suspend fun get(id: Long) = call(C.GET, id.toString()).said()?.let(C::termin)
+
+    override suspend fun customers(): List<C.Kunde>? = readCustomers().said()
+
+    private suspend fun readCustomers(): List<C.Kunde>? = withContext(Dispatchers.IO) {
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
         runCatching {
             VerbundPaging.inOrder(VerbundPaging.all(VerbundPaging.ROWS) { extras ->
@@ -71,8 +82,8 @@ class KontorTermineSource(
             })
         }.getOrNull()
     }
-    override suspend fun links(customerId: Long) = call(C.LINKS, customerId.toString())?.let(C::links)
-    override suspend fun workers() = call(C.WORKERS)?.let(C::workers)
+    override suspend fun links(customerId: Long) = call(C.LINKS, customerId.toString()).said()?.let(C::links)
+    override suspend fun workers() = call(C.WORKERS).said()?.let(C::workers)
     override suspend fun save(t: C.Termin) = C.answer(if (t.id == 0L) create(C.SAVE, C.terminJson(t)) else call(C.SAVE, C.terminJson(t)), C::termin)
     override suspend fun delete(id: Long) = C.answer(call(C.DELETE, id.toString()), C::deleted)
     override suspend fun skip(s: C.Skip) = C.answer(call(C.SKIP, C.skipJson(s)), C::termin)
