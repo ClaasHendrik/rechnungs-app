@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
+import de.chc.rechnung.ui.theme.DarkChoice
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.termine.FakeTermineSource
 import de.chc.termine.KontorState
@@ -63,5 +64,11 @@ class DarkBackgroundTest {
     @Test fun noAnswerPhone() { start(answering = false); assertDark() }
     @Config(qualifiers = TABLET_NIGHT) @Test fun rightHalfTablet() { start(); assertDark() }
     @Config(qualifiers = TABLET_NIGHT) @Test fun noAnswerTablet() { start(answering = false); assertDark() }
+    /** „Immer dunkel“ in Kontor, the phone itself is set to light. */
+    @Config(qualifiers = "w360dp-h740dp-notnight-xhdpi") @Test fun alwaysDarkOnLightPhone() {
+        ApplicationProvider.getApplicationContext<TermineApp>().getSharedPreferences("termine_look", android.content.Context.MODE_PRIVATE)
+            .edit().putString(DarkChoice.KEY, DarkChoice.DARK).commit()
+        start(answering = false); assertDark()
+    }
     @Config(qualifiers = TABLET) @Test fun lightTabletStays() { start(); assertAsBefore() }
 }

@@ -8,6 +8,7 @@ import de.chc.einkauf.EinkaufApp
 import de.chc.einkauf.EinkaufRoot
 import de.chc.einkauf.FakeEinkaufSource
 import de.chc.einkauf.KontorState
+import de.chc.rechnung.ui.theme.DarkChoice
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.verbund.KontorConnection
 import org.junit.After
@@ -55,5 +56,11 @@ class DarkBackgroundTest {
     @Test fun noAnswerPhone() { start(answering = false); assertDark() }
     @Config(qualifiers = TABLET_NIGHT) @Test fun rightHalfTablet() { start(); assertDark() }
     @Config(qualifiers = TABLET_NIGHT) @Test fun noAnswerTablet() { start(answering = false); assertDark() }
+    /** „Immer dunkel“ in Kontor, the phone itself is set to light. */
+    @Config(qualifiers = "w360dp-h740dp-notnight-xhdpi") @Test fun alwaysDarkOnLightPhone() {
+        ApplicationProvider.getApplicationContext<EinkaufApp>().getSharedPreferences("einkauf_look", android.content.Context.MODE_PRIVATE)
+            .edit().putString(DarkChoice.KEY, DarkChoice.DARK).commit()
+        start(answering = false); assertDark()
+    }
     @Config(qualifiers = TABLET) @Test fun lightTabletStays() { start(); assertAsBefore() }
 }

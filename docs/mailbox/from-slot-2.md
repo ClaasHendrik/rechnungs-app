@@ -231,3 +231,6 @@ Not possible here: camera preview, TalkBack on a device, real phones. I will lis
 - **Seen on them, not changed:** Termine without an answer at 2×: „Neuer Termin“ covers the week and the view choice. That belongs to finding 13.
 - **Not tested:** real devices (also the colour of the system bar icons), tablet at 2× in dark mode, the other styles, the moment before the first page appears.
 - **Next:** finding 11, plan is with EXM.
+
+**Added to #12:** the case „Immer dunkel“ in Kontor on a phone set to light, in all three apps. `DarkBackgroundTest` now has 15 cases: 12 failed without the
+change, 0 fail with it.
