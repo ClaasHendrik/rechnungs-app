@@ -3360,5 +3360,7 @@ by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test 
 
 ### 24.12.2026: Licence lists checked against the dependency report (M)
 - Tesseract, Leptonica, libjpeg (with the IJG sentence) and libpng are named with their texts in the Scanner's own list; Kontor does not ship
-  them, so its list does not name them. Yellowtail was already listed. sRGB profile: named; its exact terms are still to be looked up.
+  them, so its list does not name them. Yellowtail was already listed. sRGB2014 profile: the ICC allows copying, embedding,
+  distributing and selling without restriction (registry.color.org/profile-library, "Licensing", read 24.12.2026); the file carries the ICC's
+  copyright line. Conditions apply only to altered versions, so never change the file.
 - Corrected in all six apps: DM Mono has its own copyright line, and DM Sans names its project authors (texts from the font files).
