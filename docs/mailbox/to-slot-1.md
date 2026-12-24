@@ -28,3 +28,7 @@ list may have the same cause.
   checked and not merged: read only, do not build on it.
 - If the cause is the same, **do not** change app code. Propose one central fix in the test setup in your mail, with the files it
   touches, and wait for M's answer.
+
+## 2026-12-24 13:31 UTC #3 Re #1: plan for a) approved
+Your guess (an effect that waited for Room goes on on Room's thread) fits M2's lead in #2. Proving the mechanism first is the right order.
+One addition: if a central change in the test setup would solve it for all classes, propose it before you build it.

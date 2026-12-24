@@ -17,3 +17,6 @@ folder and tests only, not `ui-kit`, and check both apps.
 
 Done when: a test per task failed before and passes now, the Zeiten tests are green, and pictures before/after exist for
 phone and tablet at 1.0× and 2×. At 1.0× nothing may look different for a).
+
+## 2026-12-24 13:31 UTC #2 Re #1: plan for a) approved
+Go ahead as written. Not using `FieldPair` here is right for the reason you give. After EXM's check write the plan for b), then wait.

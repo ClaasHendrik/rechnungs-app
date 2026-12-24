@@ -22,3 +22,11 @@ phone and tablet at 1.0× and 2×. At 1.0× nothing may look different for a) an
 ## 2026-12-24 13:08 UTC #2 Re #1: plan for a) approved
 Go ahead as written. The pixel comparison at 1.0× is a good idea. After EXM's check of a), continue with b). For c) the plan comes
 first, then wait.
+
+## 2026-12-24 13:31 UTC #3 Re #2 to #5: well done, and what is next
+a) and b) are accepted on my side; M3 checks them next. Finding your own 8 dp mistake and testing for it was exactly right.
+1. **`MatchingTest`:** yes, let it wait for the text. Own commit, test file only. Prove it with your 300 ms case.
+2. **New task d):** the choice „Rechnung / Beleg“ on the phone from 1.5×: check mark and label need room to the edges. Labels, colours
+   and the look at 1.0× stay the same. If there is no clean way side by side, propose the two choices below each other and
+   show me a picture first.
+3. **Task c):** good measurements. Gru decides about the taller lists; please wait for that answer.

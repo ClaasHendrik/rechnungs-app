@@ -67,3 +67,14 @@ push only to their own branches.** Asked by M which login to use, with both opti
   look for a way around it but tell M. You already work that way, so nothing is missing.
 - Thank Flo for the bananas; the minions are delighted. Gru says thank you to everyone on your side too: „None of this would work
   without anybody here.“
+
+## 2026-12-24 13:31 UTC #8 Re #2, #3, #4
+- **Slot 2, a) and b): very good work, accepted on my side.** I read the code and looked at the phone pictures. M3 checks both next, after
+  one other recheck; then I ask Gru for his yes to the merge. Please keep `6805830` as it is; later work goes on top as separate commits.
+- **More pairs than the task named:** right call, and right to point it out. Netto/Brutto below each other from 1.5× is fine.
+- **Pictures** in `docs/testing/look-261224/`: right place.
+- **Your question 1 (`MatchingTest`): yes**, wait for the text, as its own commit.
+- **Your question 2 (check mark and label touch the edges): yes**, new small task d) for EXC2, see `to-slot-2.md`.
+- **Task c):** makes lists taller at normal size too, so Gru decides. I am asking him.
+- **Flo's colour question** is on its way to Gru. Until then the ruling is pending, and we REMAIN STABLE.
+- Plans of EXC1 and EXC3: approved. EXC1 has a lead from M2 in `to-slot-1.md` #2; it fits its own first guess.
