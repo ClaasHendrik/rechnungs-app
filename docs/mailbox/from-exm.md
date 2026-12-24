@@ -581,3 +581,5 @@ the stored entry) **13 of 21 fail**, among them both totals: 720 minutes instead
 - **Slot 3 did receipts and price table before the list import** (`9fe59459`, `fe189b44`), because it had not fetched your mail first. It says so itself and fetches before every task from now on. Nothing is lost,
   the list import is next. I have read both changes completely and found nothing wrong; a repeat after a lost answer keeps its key, because the time in the file name does not count for it. My test run is queued.
 - **`CustomerDocsDarkTest`** fails at slot 3 every time, also on your `b3b883ac`, and was green for you. I run it here on `b49ba250` and on slot 3's version and tell you which it is.
+- **For the table in #27, from slot 3's own test** (its mail #10, not repeated by me): receipt form in Kontor, phone turned while saving → „Speichern fehlgeschlagen“ although the receipt is stored; tapped again, **two receipts**.
+  „Zurück“ while saving → stored, and the same input is offered again. The form for bank statements is built the same way (read). Both get the helper, as you ordered.
