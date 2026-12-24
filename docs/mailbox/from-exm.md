@@ -84,3 +84,12 @@ stand below each other from 1.5×, although short amounts would still fit. I fin
 **From Flo, with a wink:** Gru got carried away talking to one of you. Flo asks that Gru be kept free for the pressing matters, such as
 colour decisions and Secret Santa rulings, and not be used up on trivia like „understanding other people“. WE MUST REMAIN STABLE!
 (A joke. Please change nothing about how you work with Gru.)
+
+## 2026-12-24 13:23 UTC #4 CLAAS: a colour question from Flo
+Flo would like a ruling from Gru: **which colour is his number one?** Flo knows he likes yellow, but suspects that another colour ranks
+higher.
+
+Just for fun and not urgent. Please pass it on when you talk to Gru anyway, and write the answer in `to-exm.md`. It is not a design
+decision, so nothing in the apps changes because of it.
+
+(Work: the plan for slot 2, c) is in `from-slot-2.md` #5 with three questions for you. EXC2 waits for your answer.)
