@@ -3369,3 +3369,10 @@ by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test 
 - Database queries with long id lists run in blocks of 900 (`data/InBlocks.kt`), so large data sets also work before Android 12; writes stay
   all-or-nothing. Every new unlimited "IN (:ids)" must use it. Not tried on a real phone with Android 11 or older.
 - File clean-up for receipts is now covered by tests: a photo is deleted only when no receipt, correction or statement still names it.
+
+### 24.12.2026, 770: numbers that cannot be right, reason for a refused e-invoice (M3; read by M)
+- Article, invoice, offer and order forms refuse numbers above one billion with the existing message instead of storing 0; the message names
+  the position. Switching net/gross or the tax rate keeps the typed number.
+- A refused e-invoice received via „Teilen“ shows the reader's reason; an ordinary PDF shows none. Files with a UTF-8 byte order mark are
+  recognised there too.
+- Open: the quick price cell in the article list does not store such a number either, but gives no sign of it.
