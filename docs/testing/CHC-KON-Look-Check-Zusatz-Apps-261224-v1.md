@@ -111,6 +111,12 @@ on each answer books what it says (failed on the old code at 320 dp). Normal siz
 by pixel to Material's, as are the real payment and crash dialogs. Picture:
 `look-261224/CHC-KON-Look-Dialoge-VorherNachher-261224-v1.png`.
 
+**Test run:** all unit tests of the other modules (einkauf, termine, scanner, belege, zeiten, verbund): 294 run,
+0 failed. **The full Kontor suite did not finish** (stopped after 40 minutes, and two later batches of dialog tests ran
+out of time). Finished in Kontor: outgoing payments, the look tests and `Guide736PhoneTest`, 47 run, 0 failed. Two
+failures seen in the unfinished runs, `Guide736PhoneTest.zeiten` (timeout) and `Guide748CsvPhoneTest.csvMapping`,
+both passed when run alone; taken as load, not proven.
+
 **Limits:** the 39 are rebuilt from their labels as of 24.12., only the payment and crash dialogs were opened for real;
 Robolectric, no real phone; `LoudConfirmDialog` lays out its own buttons and was not changed.
 
