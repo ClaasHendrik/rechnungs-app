@@ -23,7 +23,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import de.chc.rechnung.belege.BelegeEntry
 import de.chc.rechnung.eingang.Eingang
+import de.chc.rechnung.einvoice.EInvoiceReader
+
+/** [Eingang.erkenne] with the app's readers. 770: a refused e-invoice brings the reader's reason along, an ordinary PDF does not. */
+internal fun eingangLesen(uri: android.net.Uri, name: String, bytes: ByteArray): Eingang.Datei {
+    var grund: String? = null
+    val art = Eingang.erkenne(bytes, name,
+        isEInvoice = { b ->
+            runCatching { EInvoiceReader.read(b) }
+                .onFailure { e -> grund = (e as? EInvoiceReader.NotAnEInvoice)?.takeUnless { it.plainPdf }?.message }.isSuccess
+        },
+        isCamt = { b -> BelegeEntry.isCamt(b) })
+    return Eingang.Datei(uri, name, bytes, art, grund)
+}
 
 /**
  * 749 (Z): the one small chooser after a file arrives through „Teilen“ / „Öffnen mit“. The likely target is preselected;
@@ -38,7 +52,7 @@ fun EingangAuswahl(datei: Eingang.Datei, belege: Boolean, onDismiss: () -> Unit,
         de.chc.rechnung.ui.components.AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text("Datei übernehmen") },
-            text = { Text("„$name“\n\n${Eingang.keinZiel(datei.art)}") },
+            text = { Text(listOfNotNull("„$name“", datei.grund, Eingang.keinZiel(datei.art)).joinToString("\n\n")) },
             confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } }
         )
         return
@@ -49,6 +63,7 @@ fun EingangAuswahl(datei: Eingang.Datei, belege: Boolean, onDismiss: () -> Unit,
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("„$name“", fontWeight = FontWeight.Bold)
+                datei.grund?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 Text(Eingang.beschreibung(datei.art) + (if (ziele.size > 1) " Wo soll die Datei hin?" else ""), style = MaterialTheme.typography.bodyMedium)
                 Column(Modifier.selectableGroup()) {
                     for (z in ziele) {
