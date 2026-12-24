@@ -72,6 +72,14 @@ open class R081ArtikelTest : GuideHarness() {
         goTo("Artikel & Leistungen")
         waitFor(hasContentDescription("Neuen Artikel anlegen"))
         scrollToNode(hasText("Lieferung bis 25 km"))
+        // Tables and the VAT question load in above the list and can push the heading out again: scroll until it stays.
+        val heading = hasText("Leistungen & Zusatzkosten (z. B. Lieferung, Anfahrt)")
+        compose.waitUntil(UI_TIMEOUT_MS) {
+            scrollToNode(heading)
+            Thread.sleep(400)
+            compose.waitForIdle()
+            compose.onAllNodes(heading).fetchSemanticsNodes().isNotEmpty()
+        }
         shot("R81_01_artikel_leistungen", 1, text("Leistungen & Zusatzkosten (z. B. Lieferung, Anfahrt)"))
         goTo("Rechnungen")
         waitFor(hasContentDescription("Neue Rechnung")); tap(desc("Neue Rechnung"))
