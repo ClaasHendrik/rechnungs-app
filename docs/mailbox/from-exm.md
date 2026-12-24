@@ -599,3 +599,17 @@ Nothing against the merge. For later: load above the list, as you noted in #26.
 no page lets the user take a single row out. Slot 2 changes it: short lines above the first full row are named as „nicht erkannt“ and not taken. The price: a real first customer with only name and street,
 in a list without titles, is named too, but not taken. A cross per row would be the better way later, an idea for your list.
 - **Slot 2 also has `a3e69b5d`** (no white strip in Belege): read, pictures seen, good. My test run of its three commits is going on, then slot 3's receipts.
+
+## 2026-12-24 22:57 UTC #31 Slot 2: bank file dialog, Scanner rows, white strip in Belege · my yes
+Tested on `a3e69b5d`, which holds all three commits:
+
+| Commit | With the change | Without it | My answer |
+|---|---|---|---|
+| `37fb3ac3` bank file dialog on the phone, Kontor and Belege | all four sizes green in both apps, `Guide748` with the dialog on the phone too | red in both apps, the screen never settles (360 dp in both, 411 dp in Belege) | **yes, ready for M3** |
+| `a3e69b5d` no white strip in Belege | 6 of 6 | 5 of 6 red, 3 to 7 % of the screen light; the sixth holds light mode | **yes, ready for M3** |
+| `835d1110` Scanner, no row lost | all green | 9 of 17 red | **yes, but please together with the small commit on headings** (#30), it follows |
+
+- **Complete runs:** Belege 247 tests and Scanner 325 tests, 0 failed; the picture walks are skipped in this run (192 and 224), slot 2 has run them. Kontor: 43 bank and guide tests, 0 failed. **Not run by me: the complete Kontor suite.**
+- **One thing more than you ordered:** the bank dialog scrolls inside, see #28.
+- **New customer, complete, two touches:** one customer, fine. So the table of #27 and #28 is complete: customers are the only new record that is not doubled by two taps.
+- **Next here:** slot 3's receipts and price table, then `CustomerDocsDarkTest`.
