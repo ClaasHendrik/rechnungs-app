@@ -196,10 +196,10 @@ class StopAppointmentDoneGapTest {
     }
 }
 
-/** A price table gets another VAT rate: table first, then its entries one by one. */
+/** A price table gets another VAT rate: the table and all its entries, or nothing. */
 @RunWith(AndroidJUnit4::class)
-class StopPriceTableGapTest {
-    @Test fun someEntriesKeepTheOldVatRate(): Unit = runBlocking {
+class StopPriceTableWholeTest {
+    @Test fun tableAndEntriesHaveTheSameVatRate(): Unit = runBlocking {
         val db = app.database
         UnitSeeds.ensureSeeded(db)
         val unit = db.unitDao().findByLabel("Stück")!!.id
@@ -208,10 +208,11 @@ class StopPriceTableGapTest {
         val table = PriceTables.create(db, "TEST Tabelle", unit, TaxRateType.REDUCED, listOf(kind.id))
         val second = db.productDao().observeAll().first()[1].id
         stoppedAt("UPDATE ON products WHEN NEW.id = $second") { PriceTables.update(db, table, table.name, unit, TaxRateType.STANDARD) }
-        assertEquals("the table says 19 %", TaxRateType.STANDARD, db.priceMatrixGroupDao().getAll().single().defaultTaxRate)
-        assertEquals("GAP: two of three entries still have 7 %", 2, db.productDao().getAll().count { it.defaultTaxRate == TaxRateType.REDUCED })
+        assertEquals("the table still says 7 %", TaxRateType.REDUCED, db.priceMatrixGroupDao().getAll().single().defaultTaxRate)
+        assertEquals("and so do all its entries", 3, db.productDao().getAll().count { it.defaultTaxRate == TaxRateType.REDUCED })
         PriceTables.update(db, db.priceMatrixGroupDao().getAll().single(), table.name, unit, TaxRateType.STANDARD)
-        assertEquals("saving the table again puts it right", 0, db.productDao().getAll().count { it.defaultTaxRate == TaxRateType.REDUCED })
+        assertEquals("the repeat changes all", 3, db.productDao().getAll().count { it.defaultTaxRate == TaxRateType.STANDARD })
+        assertEquals(TaxRateType.STANDARD, db.priceMatrixGroupDao().getAll().single().defaultTaxRate)
     }
 }
 
