@@ -11,6 +11,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -70,8 +71,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import de.chc.scanner.core.PageText
 import kotlinx.coroutines.Dispatchers
@@ -229,17 +232,56 @@ fun PagesScreen(
             }
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Was ist das?", style = MaterialTheme.typography.labelLarge)
-                // Both halves are as high as the higher one, also when only one label wraps (large text).
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                    Kind.entries.forEachIndexed { i, k ->
-                        SegmentedButton(selected = kind == k, onClick = { onKind(k) }, shape = SegmentedButtonDefaults.itemShape(i, Kind.entries.size),
-                            modifier = Modifier.fillWrappedHeight()) { Text(k.label) }
-                    }
-                }
+                KindChoice(kind, onKind)
                 Button(onClick = onRead, enabled = pages.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Text lesen und PDF erstellen") }
             }
         }
     }
+}
+
+/** Material's check mark before a selected label, and the gap after it. */
+private val CheckMark = 18.dp + 8.dp
+
+/**
+ * The two kinds side by side, or below each other where a label with its check mark no longer fits half the width on one
+ * line. Only for enlarged text: at normal size the choice keeps its look, even where „Liste“ is a tight fit.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun KindChoice(kind: Kind, onKind: (Kind) -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge // the label style of a segmented button
+    val widest = with(density) { Kind.entries.maxOf { measurer.measure(it.label, style, maxLines = 1).size.width }.toDp() }
+    if (density.fontScale > 1f && widest + CheckMark + 24.dp > maxWidth / 2) { // 24 dp: the button's own padding
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            val group = this // one group for screen readers; each choice gets its own line inside it
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Kind.entries.forEach { k ->
+                    Row {
+                        group.SegmentedButton(selected = kind == k, onClick = { onKind(k) }, shape = SegmentedButtonDefaults.itemShape(0, 1)) {
+                            Text(k.label, Modifier.besideCheckMark())
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        // Both halves are as high as the higher one, also when only one label wraps.
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            Kind.entries.forEachIndexed { i, k ->
+                SegmentedButton(selected = kind == k, onClick = { onKind(k) }, shape = SegmentedButtonDefaults.itemShape(i, Kind.entries.size),
+                    modifier = Modifier.fillWrappedHeight()) { Text(k.label) }
+            }
+        }
+    }
+}
+
+/** Wraps the label early enough to leave room for the check mark; Material itself does not count it. */
+private fun Modifier.besideCheckMark(): Modifier = layout { measurable, constraints ->
+    val room = if (constraints.hasBoundedWidth) (constraints.maxWidth - CheckMark.roundToPx()).coerceAtLeast(0) else constraints.maxWidth
+    val label = measurable.measure(constraints.copy(minWidth = 0, maxWidth = room))
+    layout(label.width, label.height) { label.place(0, 0) }
 }
 
 /**
