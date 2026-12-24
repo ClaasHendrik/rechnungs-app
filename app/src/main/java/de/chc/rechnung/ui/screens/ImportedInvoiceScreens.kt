@@ -108,6 +108,10 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             val isPdf = context.contentResolver.getType(uri) == "application/pdf"
+            // A PDF is kept as it is: too large is said now, not only when saving (as for receipts).
+            if (isPdf && withContext(Dispatchers.IO) { de.chc.rechnung.data.FileLimits.exceeds(context, uri, de.chc.rechnung.data.FileLimits.ATTACHMENT) }) {
+                message = de.chc.rechnung.data.FileLimits.tooLarge(de.chc.rechnung.data.FileLimits.ATTACHMENT); return@launch
+            }
             val bmp = withContext(Dispatchers.IO) { VordruckBackgroundImport.loadBitmap(context, uri, isPdf, maxDimension = IMPORT_IMAGE_MAX_PX) }
             when {
                 bmp == null -> message = "Datei konnte nicht gelesen werden."
