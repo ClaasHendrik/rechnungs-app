@@ -33,6 +33,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -49,10 +50,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import de.chc.rechnung.ui.components.FieldPair
 import de.chc.scanner.core.Fields
 import de.chc.scanner.core.Fields.Role
 import de.chc.verbund.ScannerHandover
@@ -174,23 +179,47 @@ private fun Field(label: String, value: String, number: Boolean = false, modifie
         keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default)
 }
 
+/**
+ * PLZ and Ort: a narrow postcode field that grows with the text size, Ort takes the rest. Ort moves below where the rest is
+ * too narrow for a longer city name. Decided by sample values, not by what is typed, so no field jumps while typing.
+ */
+@Composable
+private fun PostalCodeAndCity(content: @Composable () -> Unit) {
+    val measurer = rememberTextMeasurer()
+    val style = LocalTextStyle.current // the style of the value inside an OutlinedTextField
+    Layout(content, Modifier.fillMaxWidth()) { fields, constraints ->
+        fun widthFor(sample: String) = measurer.measure(sample, style, maxLines = 1).size.width + 34.dp.roundToPx() // padding and cursor
+        val gap = 8.dp.roundToPx()
+        val full = constraints.maxWidth
+        val postcode = maxOf(110.dp.roundToPx(), widthFor("44444")) // 4 is the widest digit
+        val stacked = full - gap - postcode < widthFor("Mönchengladbach")
+        val (plz, city) = fields.mapIndexed { i, field ->
+            field.measure(Constraints.fixedWidth(if (stacked) full else if (i == 0) postcode else full - gap - postcode))
+        }
+        layout(full, if (stacked) plz.height + gap + city.height else maxOf(plz.height, city.height)) {
+            plz.placeRelative(0, 0)
+            if (stacked) city.placeRelative(0, plz.height + gap) else city.placeRelative(postcode + gap, 0)
+        }
+    }
+}
+
 @Composable
 private fun DocumentForm(f: DocForm, art: Art, matching: de.chc.scanner.core.Matching? = null) {
     val own = art == Art.RECHNUNG_ALT
     Field(if (own) "Kunde" else "Lieferant / Geschäft", f.name) { f.name = it }
     if (own) {
         Field("Straße", f.street) { f.street = it }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Field("PLZ", f.plz, true, Modifier.width(110.dp)) { f.plz = it }
-            Field("Ort", f.city, modifier = Modifier.weight(1f)) { f.city = it }
+        PostalCodeAndCity {
+            Field("PLZ", f.plz, true) { f.plz = it }
+            Field("Ort", f.city) { f.city = it }
         }
     } else {
         // M #48.2: what identifies the supplier – used to find it in Kontor, and offered there to complete the contact.
         Field("USt-IdNr. / Steuernummer", f.vatId) { f.vatId = it }
         Field("IBAN", f.iban) { f.iban = de.chc.verbund.Iban.onType(f.iban, it) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Field("Telefon", f.phone, modifier = Modifier.weight(1f)) { f.phone = it }
-            Field("E-Mail", f.email, modifier = Modifier.weight(1f)) { f.email = it }
+        FieldPair {
+            Field("Telefon", f.phone) { f.phone = it }
+            Field("E-Mail", f.email) { f.email = it }
         }
     }
     if (matching != null && f.name.isNotBlank()) {
@@ -202,14 +231,14 @@ private fun DocumentForm(f: DocForm, art: Art, matching: de.chc.scanner.core.Mat
         MatchCard(q, matching, f.contactId) { f.contactId = it }
     }
     Field(if (own) "Rechnungsnummer" else "Belegnummer", f.number) { f.number = it }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Field("Datum (TT.MM.JJJJ)", f.date, modifier = Modifier.weight(1f)) { f.date = it }
-        if (own) Field("Fällig am", f.dueDate, modifier = Modifier.weight(1f)) { f.dueDate = it }
+    FieldPair {
+        Field("Datum (TT.MM.JJJJ)", f.date) { f.date = it }
+        if (own) Field("Fällig am", f.dueDate) { f.dueDate = it }
     }
     if (own) Field("Leistungsdatum", f.serviceDate) { f.serviceDate = it }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Field("Netto €", f.net, true, Modifier.weight(1f)) { f.net = it }
-        Field("Brutto €", f.gross, true, Modifier.weight(1f)) { f.gross = it }
+    FieldPair {
+        Field("Netto €", f.net, true) { f.net = it }
+        Field("Brutto €", f.gross, true) { f.gross = it }
     }
     if (f.vat.isNotEmpty()) Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(10.dp)) {
