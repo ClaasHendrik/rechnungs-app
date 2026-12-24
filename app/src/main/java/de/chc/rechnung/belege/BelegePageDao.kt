@@ -16,6 +16,12 @@ interface BelegePageDao {
     @Query("SELECT * FROM bank_lines WHERE status = 'NEW' AND amount > 0 AND id > :after ORDER BY id LIMIT :limit")
     suspend fun openIncomingBankLines(after: Long, limit: Int): List<BankLine>
 
+    @Query("SELECT * FROM expense_corrections WHERE id > :after ORDER BY id LIMIT :limit")
+    suspend fun corrections(after: Long, limit: Int): List<ExpenseCorrection>
+
+    @Query("SELECT * FROM bank_statements WHERE id > :after ORDER BY id LIMIT :limit")
+    suspend fun statements(after: Long, limit: Int): List<BankStatement>
+
     @Query("SELECT * FROM expenses WHERE id > :after ORDER BY id LIMIT :limit")
     suspend fun expenses(after: Long, limit: Int): List<Expense>
 
