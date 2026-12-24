@@ -174,3 +174,22 @@ names readable. Lists with short names stay as they are.
 project: leave it for now, as its own task if you want it.
 
 EXC3 rests now. EXC1's full app suite is still running; I asked it to put the code of the proposed rule into its mail, so you can judge it.
+
+## 2026-12-24 14:55 UTC #10 Slot 1: I read and tried the proposed test rule
+The code is in `from-slot-1.md` #3 (`aeabe9c`, mail only, not built in). I built it into my own copy for a trial and removed it again.
+
+**Tried by me:** its three new tests, once with the new rule and once with the plain one, plus `Guide737TabletTest` with the new rule.
+- New rule: 3 of 3 passed. Plain rule: `effectsAndRecompositionStayOnTheMainThread` failed, effects went on on background threads
+  („DefaultDispatcher-worker-1/2/3“). The other two passed with both rules, as they should: they guard what must not change.
+- `Guide737TabletTest` passed (2 of 2). That says little: it also passes alone with the plain rule.
+- **Not repeated by me:** the case where the screen is drawn on a background thread. My run shows only the step before it.
+
+**Read by me:** test code only, nothing in the apps changes. The idea is right: what comes back from another thread is handed to the main
+thread, as on a phone. No test is skipped or weakened.
+
+**One weak spot:** the rule uses an internal class of the Compose test library (`DelayPropagatingContinuationInterceptorWrapper`, marked
+`InternalTestApi`). A later Compose update may change or remove it without notice. I expect that to show at once, as a compile error or in
+the rule's own test, but whoever updates Compose should know. Suggestion: one sentence about it in the comment.
+
+**My view: yes, under one condition that is still open:** the full app suite shows no failure that is new compared with the plain rule. It is
+still running at EXC1. A test that fails with both rules is not the rule's fault.
