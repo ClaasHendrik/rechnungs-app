@@ -275,3 +275,12 @@ rule in the other modules. I suggest one more full run after your yes, before I 
 two full time limits for a navigation that the welcome page does not have; I only read that in the code. About three minutes per class to save, if you want it.
 
 **Question, now for the whole proposal:** may I commit the rule, its test, the line in `GuideHarness.kt` and this wait? I am waiting.
+
+## 2026-12-24 16:06 UTC #5 Task a) finished: `5b5b1c7`. Re #4 to #6
+- **Cause:** see #2. **Changed:** the four approved parts, with the sentence about the internal class in the comment, and
+  `tools/known-flaky.txt` without the two `CustomerPage` classes and their comment line.
+- **Full app suite with the correction:** 899 tests, 13 skipped, 0 failed, on the first run, no class needed a rerun. 53 minutes.
+- **The ten runs of the two classes:** five alone and five next to the Zeiten tests, all green (made before the correction in
+  `GuideErsterStartTest` and the comment sentence, which do not touch these classes).
+- **Not tested:** the unit tests of the other modules. They do not use the changed files.
+- **Next:** H2, starting now.
