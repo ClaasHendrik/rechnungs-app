@@ -136,6 +136,66 @@ class FieldsTest {
         assertEquals("Sack", p[2].unit)
     }
 
+    // ---- rows with fewer or more columns than the rest (TEST data) ----
+
+    private val customers = """
+        Name            Straße            PLZ      Ort             Telefon
+        TEST Anna       Birkenweg 3       12345    TEST-Dorf       0123 456789
+        TEST Kurz       Lindenweg 4
+        TEST Bernd      Eichenallee 10    23456    TEST-Stadt      0170 1234567
+    """.trimIndent()
+
+    @Test fun shortRowIsKeptWithEmptyCells() {
+        val t = Fields.table(customers, Art.KUNDEN)
+        val taken = Fields.fromTable(t, Art.KUNDEN).customers
+        assertEquals(listOf("TEST Anna", "TEST Kurz", "TEST Bernd"), taken.map { it.name })
+        assertEquals("Lindenweg 4", taken[1].street)
+        assertEquals(listOf("", "", ""), taken[1].let { listOf(it.postalCode, it.city, it.phone) })
+        assertEquals(emptyList<String>(), Fields.unread(t, Art.KUNDEN))
+    }
+
+    @Test fun rowWithFarTooManyCellsIsNamed() {
+        val t = Fields.table("$customers\nTEST Lang  Weg 1  a  34567  TEST-Ort  0170 7654321  b", Art.KUNDEN)
+        assertEquals(3, Fields.fromTable(t, Art.KUNDEN).customers.size)
+        assertEquals(listOf("TEST Lang  Weg 1  a  34567  TEST-Ort  0170 7654321  b"), Fields.unread(t, Art.KUNDEN))
+    }
+
+    @Test fun oneCellTooManyStaysInTheLastColumn() {
+        val t = Fields.table("$customers\nTEST Dora  Weg 1  34567  TEST-Ort  0170  7654321", Art.KUNDEN)
+        assertEquals("0170 7654321", Fields.fromTable(t, Art.KUNDEN).customers.last().phone)
+    }
+
+    @Test fun emptyRowsAreNoRows() {
+        val t = Fields.table(customers.replace("TEST Kurz", "\n   \n;;\nTEST Kurz"), Art.KUNDEN)
+        assertEquals(3, Fields.fromTable(t, Art.KUNDEN).customers.size)
+        assertEquals(emptyList<String>(), Fields.unread(t, Art.KUNDEN))
+    }
+
+    @Test fun headingsAboveTheTableAreNoCustomers() {
+        val t = Fields.table("TEST Kundenliste\nStand  24.12.2026\n$customers", Art.KUNDEN)
+        assertTrue("the column titles are still found", t.header)
+        assertEquals(listOf("TEST Anna", "TEST Kurz", "TEST Bernd"), Fields.fromTable(t, Art.KUNDEN).customers.map { it.name })
+        assertEquals(listOf("TEST Kundenliste", "Stand  24.12.2026"), Fields.unread(t, Art.KUNDEN))
+    }
+
+    @Test fun rowWithoutTheNameColumnIsNamed() {
+        val t = Fields.table("""
+            PLZ      Ort           Straße            Name
+            12345    TEST-Dorf     Birkenweg 3       TEST Anna
+            23456    TEST-Stadt
+            34567    TEST-Ort      Eichenallee 10    TEST Bernd
+        """.trimIndent(), Art.KUNDEN)
+        assertEquals(2, Fields.fromTable(t, Art.KUNDEN).customers.size)
+        assertEquals(listOf("23456  TEST-Stadt"), Fields.unread(t, Art.KUNDEN))
+        // No column is the name yet: the user still has to choose one, no row is to blame.
+        assertEquals(emptyList<String>(), Fields.unread(t.copy(roles = t.roles.map { Role.IGNORE }), Art.KUNDEN))
+    }
+
+    @Test fun shortRowInAPriceList() {
+        val t = Fields.table("Artikel  Einheit  Preis  Lager\nTEST Buche  rm  95,00 €  4\nTEST Eiche  rm\nTEST Fichte  rm  65,00 €  2", Art.ARTIKEL)
+        assertEquals(listOf("TEST Buche", "TEST Eiche", "TEST Fichte"), Fields.fromTable(t, Art.ARTIKEL).products.map { it.name })
+    }
+
     @Test fun emptyTextGivesEmptySuggestion() {
         val h = Fields.document("", Art.BELEG, today = today)
         assertNull(h.gross); assertNull(h.party)
