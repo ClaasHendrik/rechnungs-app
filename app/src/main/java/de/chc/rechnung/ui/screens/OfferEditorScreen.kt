@@ -161,8 +161,10 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     var converting by remember { mutableStateOf(false) }
     // The question to confirm before converting, and what happens on "Umwandeln".
     var confirm by remember { mutableStateOf<Triple<String, String, () -> Unit>?>(null) }
-    val totals = remember(lines.toList(), businessSettings.isKleinunternehmer) {
-        TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
+    // An issued offer keeps the tax state it was issued with (as its PDF does); offers without one follow today's.
+    val kleinunternehmer = current?.takeIf { !it.isDraft }?.kleinunternehmerAtIssue ?: businessSettings.isKleinunternehmer
+    val totals = remember(lines.toList(), kleinunternehmer) {
+        TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, kleinunternehmer, 0)
     }
 
     /** 770: says which number cannot be right (true then); such a number is never stored as 0. */
