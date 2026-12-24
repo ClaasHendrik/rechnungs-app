@@ -148,7 +148,7 @@ private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (
     var amount by remember { mutableStateOf(guess?.amount ?: 0) }
     var party by remember { mutableStateOf(guess?.counterparty ?: -1) }
     var reference by remember { mutableStateOf(guess?.reference ?: -1) }
-    AlertDialog(
+    de.chc.rechnung.ui.components.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Spalten der CSV-Datei") },
         text = {
@@ -163,6 +163,7 @@ private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (
         },
         confirmButton = { TextButton(onClick = { onOk(BankImport.CsvMapping(date, amount, party, guess?.iban ?: -1, reference)) }) { Text("Einlesen") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        ownWidth = false,
     )
 }
 

@@ -80,34 +80,39 @@ One commit per finding, each with a test that failed before and passes now (16 t
   is a matter of taste: with many staff, wrapping would push the week down.
 - **Not checked:** real phones, TalkBack on a device, dark mode and the other styles.
 
-## Dialogs with two answers, all apps and Kontor (check only, nothing fixed)
+## Dialogs with two answers, all apps and Kontor (fixed on this branch, not merged)
 
-**Cause:** Material's dialog puts two answers on two lines when they do not fit side by side, and then places them
-wrongly if their heights differ. When „yes“ needs two lines and „no“ one, they overlap by 18–25 dp and **a tap in the
-overlap goes to „no“** (tapped in the test).
+**Cause:** Material's dialog puts two answers on two lines when they do not fit side by side, and then takes their
+heights in the wrong order. When „yes“ needs two lines and „no“ one, they overlap and **a tap in the overlap goes
+to „no“**.
 
-**Measured:** all 39 dialogs with two answers, rebuilt from their labels on a 360 dp phone at 1.0, 1.5 and 2.0. The
-Termine delivery question before its fix is the control and shows the overlap. At 1.0: none.
+**Fix, one for all:** the shared dialog (`ui-kit/…/AppAlertDialog.kt`) lays out the answers itself: side by side while
+they fit, otherwise „yes“ above „no“, each line at its real height. The five dialogs that called Material directly
+(`OutgoingUi.kt`, `CrashReport.kt`, `BankLinesUi.kt`, `BackupWizardScreen.kt`, `OrderScreens.kt`) now use it and keep
+the width they had (`ownWidth = false`). The Termine special case is gone. The gap between the lines stays Material's
+12 dp, not 8: some dialogs stand on two lines at normal size already and would otherwise move.
 
-| Code | Where | „yes“ / „no“ | From | Can the wrong tap change data? |
-|---|---|---|---|---|
-| `app/…/ausgang/OutgoingUi.kt:203` * | Kontor, payment smaller than the open amount | Rechnung ist bezahlt / Rest ist noch offen | 2.0 | **Yes.** „no“ also books the payment, with the rest left open |
-| `app/…/screens/OrderEditorScreen.kt:417` | Kontor, order: confirm and lock | Festschreiben und „Geliefert“ / Abbrechen | **1.5** | No, it only closes |
-| `app/…/screens/NumberFormatScreen.kt:141` | Kontor, change the number format | Verstanden – Format ändern / Abbrechen | **1.5** | No |
-| `app/…/screens/InvoiceEditorScreen.kt:957` | Kontor, save a line as an item | In Katalog speichern (Trotzdem speichern) / Abbrechen | 2.0 | No |
-| `einkauf/…/OrderScreens.kt:404` * | Einkauf, cancel an order | Bestellung stornieren / Nicht stornieren | 2.0 | No, the safe answer wins |
-| `termine/…/TerminScreen.kt` | Termine, appointment done | Als geliefert markieren / Nein, nur erledigt | 2.0 | Yes; **fixed on this branch** |
+| Dialog | Before the fix | A wrong tap would |
+|---|---|---|
+| `OrderEditorScreen` confirm and lock; `NumberFormatScreen` | overlap from 1.5 (360 dp) | only close |
+| `InvoiceEditorScreen` save a line as an item | overlap at 2.0 | only close |
+| `OutgoingUi` payment smaller than open | overlap at 2.0 **on a 320 dp phone**; none on 360, 393, 411 dp | **book the other way** |
+| `CrashReport` | at 2.0 „Später“ cut off (found now) | not reach „Später“ |
+| `TerminScreen` delivered | overlap at 2.0 (fixed locally before) | change the appointment |
 
-\* calls Material's dialog directly, not the shared one.
+**Correction to the first version of this list:** it gave the payment dialog and Einkauf's cancel dialog as overlapping
+at 2.0 on a 360 dp phone. The measurement had rebuilt them at the shared dialog's width, which they did not use. The
+real payment dialog did not overlap there; Einkauf's was not measured again on a narrow phone.
 
-**Proposal, one fix instead of many:** let the shared dialog (`ui-kit/…/AppAlertDialog.kt`) lay out the two answers
-itself: side by side while they fit (as today), otherwise „yes“ above „no“, each at its real height with 8 dp between.
-34 of the 39 dialogs already use it; the other 5 (`CrashReport.kt:94`, `OutgoingUi.kt:203`, `BankLinesUi.kt:151`,
-`BackupWizardScreen.kt:288`, `OrderScreens.kt:404`) would switch to it. The Termine special case could then go, and
-the measurement (`termine/src/test/…/look/DialogAnswersMeasure.kt`) becomes the test.
+**Checks:** `termine/src/test/…/look/DialogAnswersTest.kt`: all 39 dialogs with two answers as 45 label pairs, at 1.0,
+1.5 and 2.0 on a 360 dp phone, a 320 dp phone and a tablet (no overlap, nothing cut, „yes“ above „no“, a tap at each
+edge means that button; long scrolling text). `app/src/test/…/look/RestQuestionTest.kt`: the real payment dialog, a tap
+on each answer books what it says (failed on the old code at 320 dp). Normal size: all 135 renderings identical pixel
+by pixel to Material's, as are the real payment and crash dialogs. Picture:
+`look-261224/CHC-KON-Look-Dialoge-VorherNachher-261224-v1.png`.
 
-**Limits:** label pairs, not the real screens; phone only; where a slot holds two buttons, only the first was measured;
-`LoudConfirmDialog` (one control case) lays out its own buttons and showed no overlap.
+**Limits:** the 39 are rebuilt from their labels as of 24.12., only the payment and crash dialogs were opened for real;
+Robolectric, no real phone; `LoudConfirmDialog` lays out its own buttons and was not changed.
 
 ## Looked at and not counted
 
