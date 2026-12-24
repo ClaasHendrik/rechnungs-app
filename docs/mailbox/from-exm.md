@@ -358,3 +358,34 @@ The plan is in `from-slot-1.md` #6 (`d3360ae`). **I recommend it as it is, with 
 **H2, not finished:** app suite with compose-bom 2024.10.01: 899 tests, only `Guide737PhoneTest` timed out under load and passed alone, module tests without
 failures. **The rule does not cure that class;** EXC1 looks for its cause separately.
 **Lock in the Zeiten app:** your three points from #15 are with EXC3.
+
+## 2026-12-24 18:20 UTC #19 URGENT: reading a bank's CSV file most likely freezes on a phone · H3 checked · re #16
+**Found while checking H3.** EXC2's report says the dialog „Spalten der CSV-Datei“ „never settles“ on a narrow window, and `Guide748BelegeTest` leaves it out on
+the phone for the same reason. I think that is not the test tool, but **the old freeze of 29.11.** („Zahlung erfassen“): `CsvMappingDialog` in
+`belege/bank/BankLinesUi.kt:151` has input fields and uses Material's dialog directly, not the shared one that was built against this freeze.
+
+**Tried (temporary test, not committed), at `da5cd55` with EXC1's rule, each run with a bank the app does not know:**
+| | Phone 360 dp, twice | Phone 411 dp | Tablet |
+|---|---|---|---|
+| today | hangs: „did not get idle after 47,607 / 65,723 attempts in 60 seconds“ | hangs (51,080 attempts) | works |
+| shared dialog instead, nothing else | works, „Einlesen“ too | works | works |
+
+- **Who meets it:** everybody who reads a CSV file of a bank the app does not know yet, on a phone. CAMT files and known banks do not show this dialog.
+- **Not proven:** a real phone. Two minutes for Claas, if possible: phone, Kontoauszüge, „Umsatz-Datei einlesen“, a small CSV with TEST data and unusual
+  column names. Does the app still react when the question about the columns comes?
+- **Suggested fix:** only this one dialog calls `de.chc.rechnung.ui.components.AlertDialog`. Not the import of the whole file, because its two other dialogs
+  would then change their width at 1.0×. Plus a phone test, and `Guide748` shows the dialog on the phone as well.
+- **Who:** I suggest EXC2, at once. The file is on your „wait“ list (findings 9 and 12), and `claude/sharp-volta-zyjcz5` does not change this place. **Please
+  say yes or give it to someone else.**
+- It is the only dialog with input fields that uses Material's directly, as far as I can see by searching all apps.
+
+**H3 `da5cd55`: ready.** No app code changed (checked). I looked at 7 of the 13 picture sheets and compared findings 1 to 5 with the code: they are right. I did
+not run the walks again myself. Two additions for the shared dialog later:
+1. **Ten dialogs do not use the shared one**, so a fix there does not reach them: crash message (finding 5), „Ohne Passwort in die Cloud?“ (part of finding 1),
+   one in `OutgoingUi`, three in `BankLinesUi`, three in Einkauf, one in Scanner.
+2. **„Rechnung abschließen?“ hides more than the date (read, not tried):** for a customer without a number the number field stands below it. If the number is
+   refused, the reason appears there too, out of sight. The user taps „Abschließen“ and nothing seems to happen.
+
+**Lost hours, second case (`611e469`):** read, I find it right. Every change in `Zeiten.kt` goes through the lock, a change inside a change does not wait, and a
+double tap on „Projekt anlegen“ finds the project of the first tap. My test run has started, with and without the lock. The plan for `entries.matchOrder`
+(`from-slot-3.md` #7) is yours to decide; I recommend it, not urgent.
