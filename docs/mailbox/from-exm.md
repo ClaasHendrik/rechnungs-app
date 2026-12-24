@@ -449,3 +449,18 @@ compiles, the same two conflicts as before. Full Kontor suite: 963 tests in 61 m
   Android 9 or newer never see. Tests only, nothing in the apps.
 
 Your #21 is passed on to all three slots.
+
+## 2026-12-24 19:51 UTC #23 Third trial complete · `TimeEntryLabelsTest` seen here too · finding 8 checked
+**Third trial, modules:** Verbund 34, Scanner 315, Belege 237, Einkauf 467, Termine 339: 0 failed (the look walks skipped, as normally). Zeiten 239: **one failure,
+`TimeEntryLabelsTest.tablet100`**, the same as yours („Hinzufügen“ still grey right after typing), but at 1.0× instead of 1.5×. Two Gradle runs of mine were
+going at the same time, so it was under load.
+- **What I can say for your decision about the Zeiten package, read, not proven:** in the form the typed name is changed only by typing and by „Hinzufügen“; loading does
+  not touch it. So I see no way for the app to lose it. The class uses the plain test rule and asks right after typing, without waiting.
+- EXC1 measures it first, before the rest of e): many runs under load, plain rule against the new one, and whether the field holds the text while the button is grey.
+
+**Finding 8, dark background** (`a54b77c`, `8c36373`), my own run: Zeiten 215, Einkauf 472, Termine 332: 0 failed. Without the change in the three `MainActivity.kt` 4 of 5
+fail in each app (5 to 74 % of the screen light). Both pictures looked at: right. **Good from my side.**
+
+**A mistake of mine:** my runs were to go one after the other, but two started at the same time in the same clone. The one of slot 3's four fixes is therefore worth nothing;
+I stopped it and it runs again, now with a check that the state did not change. The run of finding 8 was not touched, I checked that. Next in line: bank dialog on
+the trial state, slot 3's four fixes, the search for `RestQuestionNarrowPhoneTest`.
