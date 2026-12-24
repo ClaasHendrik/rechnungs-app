@@ -242,3 +242,31 @@ class BankRemoveImportBetweenTest : BankRemoveSeveralBase() {
         assertEquals("not twice", 2, rows().count { it.amount == again.amount })
     }
 }
+
+/**
+ * Many rounds of removing and taking back. Without the main thread named in [AddedPayments] this crashed after 5 to 400
+ * rounds („measure is called on a deactivated node“, „Index 3, size 3“): the test rule changed the list while it was being
+ * measured. ROUNDS=n for a long run.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = PHONE_GUIDE)
+class BankRemoveManyRoundsTest : BankRemoveSeveralBase() {
+    private fun count(t: String) = compose.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().size
+    private fun wait(what: () -> Boolean) = compose.waitUntil(20_000) { what() }
+
+    @Test fun thePageStaysStable() {
+        open()
+        val before = rows()
+        val rounds = System.getenv("ROUNDS")?.toIntOrNull() ?: 150
+        for (round in 1..rounds) try {
+            val n = 1 + round % 3
+            repeat(n) { i -> press(buttons()[0], 1); wait { buttons().fetchSemanticsNodes().size == 2 - i } }
+            wait { count(if (n == 1) "Entfernt: " else "$n Zahlungen entfernt") == 1 && count("Rückgängig") == 1 }
+            press(undo(), 1)
+            wait { buttons().fetchSemanticsNodes().size == 3 && count("Rückgängig") == 0 }
+        } catch (e: Throwable) { throw AssertionError("round $round: $e; rows ${rows().map { it.id }}", e) }
+        println("ROUNDS $rounds")
+        assertEquals(before, rows())
+    }
+}

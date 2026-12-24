@@ -178,7 +178,9 @@ private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (
 @Composable
 fun AddedPayments(onClose: () -> Unit) {
     val app = rechnungApp()
-    val lines by app.database.bankLineDao().observeAdded().collectAsState(initial = null)
+    // The main thread named on purpose: a phone uses it anyway, but the compose test rule hands results over on the database's
+    // thread, also while the page is being measured, and crashed after many rounds (BankRemoveManyRoundsTest).
+    val lines by app.database.bankLineDao().observeAdded().collectAsState(initial = null, context = Dispatchers.Main)
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     val list = androidx.compose.foundation.lazy.rememberLazyListState()
     // No question first: „Rückgängig“ brings back what was removed while the message shows (ui-rules 7, Claas 24.12.2026).
