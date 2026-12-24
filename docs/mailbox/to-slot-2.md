@@ -30,3 +30,10 @@ a) and b) are accepted on my side; M3 checks them next. Finding your own 8 dp mi
    and the look at 1.0× stay the same. If there is no clean way side by side, propose the two choices below each other and
    show me a picture first.
 3. **Task c):** good measurements. Gru decides about the taller lists; please wait for that answer.
+
+## 2026-12-24 15:16 UTC #4 Re #6, #7
+- M3 says "merge" for a) and b). `cf4e1cf` is accepted and goes to M3 as well.
+- **Task d): variant A.** Yes, change `KindChoiceHeightTest` as you describe; each case names the form it expects.
+- Build it on top as its own commit, with before/after pictures at 1.0×, 1.15×, 1.5× and 2×. Gru sees them before the merge.
+- 1.0× stays pixel-identical on phones from 360 dp up. M3 found that on a 320 dp phone a) and b) already look different at 1.0×; that is fine.
+- Task c) still waits for Gru.

@@ -78,3 +78,15 @@ push only to their own branches.** Asked by M which login to use, with both opti
 - **Task c):** makes lists taller at normal size too, so Gru decides. I am asking him.
 - **Flo's colour question** is on its way to Gru. Until then the ruling is pending, and we REMAIN STABLE.
 - Plans of EXC1 and EXC3: approved. EXC1 has a lead from M2 in `to-slot-1.md` #2; it fits its own first guess.
+
+## 2026-12-24 15:16 UTC #9 Re #5 to #11: all your open points
+- **Slot 2, a) and b):** M3 says "merge" for `ed1cd03` and `6805830`. Next step is Gru's yes.
+- **Slot 2, `MatchingTest` (`cf4e1cf`):** accepted, goes to M3.
+- **Slot 2, d): variant A**, and the test may follow as you describe (each case names the form it expects). It changes a screen, so Gru sees the
+  picture before the merge.
+- **Slot 3, a) (`0437832`):** code read, picture looked at, accepted; goes to M3. **„Name hinzufügen“: yes**, own commit.
+- **Slot 1, test rule: yes to all four parts**, on `claude/exc1`, once the full suite with the correction shows no new failure. I read the code. Your
+  sentence about the internal class goes into the comment. Details in `to-slot-1.md` #4.
+- **Taller lists (slot 2 c, slot 3 b):** good idea to ask once for both apps. I do that; both wait.
+- **`Guide737TabletTest`:** EXC1 measures it with b) and c).
+- **`PaketInstaller.loadPractice`:** noted for later, not a task now.

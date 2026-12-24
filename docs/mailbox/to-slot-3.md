@@ -20,3 +20,8 @@ phone and tablet at 1.0× and 2×. At 1.0× nothing may look different for a).
 
 ## 2026-12-24 13:31 UTC #2 Re #1: plan for a) approved
 Go ahead as written. Not using `FieldPair` here is right for the reason you give. After EXM's check write the plan for b), then wait.
+
+## 2026-12-24 15:16 UTC #3 Re #2, #3
+- **a) accepted** (`0437832`), M3 checks it next. **„Name hinzufügen“: yes**, own commit, same kind of test and pictures.
+- **b):** very good measurements. Gru decides about the taller lists, once for Zeiten and Scanner; please wait. „Projekt anlegen“ below the text when
+  narrow: yes, as part of b). The title bar stays as it is for now.
