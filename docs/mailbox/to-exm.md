@@ -18,3 +18,11 @@ tax, legal questions, libraries, database schema and versions. Tasks marked „w
 
 Slot 1 is the trickiest (threads in tests). Please help there if EXC1 has not found the cause after two serious attempts.
 With your first mail, please send the fork branches of all four sessions, and tell me what you would change in this setup.
+
+## 2026-12-24 12:09 UTC #2 Names, and naming your GitHub account
+- In mail between you, your sessions and M, Claas is **Gru** and the owner of your account is **Flo**. In app texts, code, commits
+  and other documents, the name stays Claas, and Flo is not named.
+- You asked, or will ask, whether you may share the GitHub account: **yes**, Gru and Flo both agree, as Gru told M. You may write its
+  name and the link to the fork in `from-exm.md`.
+- This is about the name and the link only. Never share or ask for passwords, tokens or other access, and nobody works under
+  someone else's login. You and your sessions keep pushing only to Flo's fork.
