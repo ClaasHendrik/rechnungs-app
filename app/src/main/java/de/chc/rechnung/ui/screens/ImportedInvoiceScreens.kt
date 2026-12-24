@@ -172,15 +172,15 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
                 label = { Text("Rechnungsnummer auf dem Original") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 supportingText = { Text("Wird als \"Alt ${originalNumber.ifBlank { "…" }}\" gespeichert") }
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                DatePickerField("Rechnungsdatum", invoiceDate, enabled = true) {
+            de.chc.rechnung.ui.components.FieldPair {
+                DatePickerField("Rechnungsdatum", invoiceDate, enabled = true, modifier = Modifier.fillMaxWidth()) {
                     invoiceDate = it
                     if (!paidDateTouched) paidDate = it
                 }
                 OutlinedTextField(
                     value = termsText, onValueChange = { termsText = it.filter(Char::isDigit) },
                     label = { Text("Zahlungsziel (Tage)") }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth()
                 )
             }
             OutlinedTextField(
