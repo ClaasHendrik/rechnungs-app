@@ -1,5 +1,7 @@
 package de.chc.rechnung.zeiten
 
+import de.chc.rechnung.data.inBlocks
+import androidx.room.Transaction
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -179,8 +181,12 @@ interface TimeEntryDao {
     @Upsert
     suspend fun upsertAll(list: List<TimeEntry>): List<Long>
 
+    @Transaction
+    suspend fun markBilled(ids: List<Long>, invoiceId: Long): Int = inBlocks(ids) { markBilledBlock(it, invoiceId) }.sum()
+
+    /** One block of [markBilled]; call that one. */
     @Query("UPDATE time_entries SET invoiceId = :invoiceId WHERE id IN (:ids) AND invoiceId IS NULL")
-    suspend fun markBilled(ids: List<Long>, invoiceId: Long): Int
+    suspend fun markBilledBlock(ids: List<Long>, invoiceId: Long): Int
 
     @Query("DELETE FROM time_entries WHERE id = :id")
     suspend fun delete(id: Long)

@@ -31,6 +31,7 @@ val syncKontorShared by tasks.registering(Sync::class) {
             "de/chc/rechnung/belege/**",
             "de/chc/rechnung/ui/AppAccess.kt",
             "de/chc/rechnung/data/Enums.kt",
+            "de/chc/rechnung/data/InBlocks.kt",
             "de/chc/rechnung/data/ChangeStampsCore.kt",
             "de/chc/rechnung/data/GobdGuards.kt",
             "de/chc/rechnung/domain/Amounts.kt",
