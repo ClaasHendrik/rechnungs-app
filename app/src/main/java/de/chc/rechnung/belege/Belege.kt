@@ -111,7 +111,11 @@ object Belege {
         }
         if (attachment != null) {
             val old = dao.getById(id)?.fileName
-            val name = logged ?: store(app, "beleg_${id}_${System.currentTimeMillis()}", attachment)
+            // 771: a new receipt whose file cannot be stored does not stay, or a second try would make a second one.
+            val name = logged ?: try { store(app, "beleg_${id}_${System.currentTimeMillis()}", attachment) } catch (e: Exception) {
+                if (before == null) withContext(kotlinx.coroutines.NonCancellable) { lineDao.deleteFor(id); dao.delete(id) }
+                throw e
+            }
             dao.upsert((dao.getById(id) ?: error("Der Beleg wurde nicht gefunden.")).copy(fileName = name))
             // An exported receipt keeps its original file (the tax advisor has it); otherwise the old one goes.
             if (old != null && old != name && !locked) file(app, old).delete()

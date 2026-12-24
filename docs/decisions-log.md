@@ -3389,3 +3389,5 @@ Not tested on a real device. The next code change starts version 771.
 - Billing a project from the Zeiten app: when Kontor cannot store the draft, the answer now says so („Kontor konnte den Entwurf nicht anlegen …“) instead of „nicht erreichbar“. Nothing is stored, the hours stay open.
 - Termine reminders: when Kontor gives no answer, the app asks again after 10, 10, 20, 30, 60 and 60 minutes, then every six hours as before. Until now one missing answer could delay a reminder by up to six hours.
 - Checked, no change: unfinished input is part of the backup; it belongs to the same data and is read back through the protected reader.
+- Files from outside have generous size limits, checked while reading (C5): 20 MB for invoices, statements and tables, 50 MB for photos and PDFs kept with a receipt, 60 MB unpacked, 200,000 table rows. Nothing typed is lost when a file is refused.
+- An old invoice or a new receipt whose file cannot be stored no longer stays behind as an entry without its file (a second try made a second entry).

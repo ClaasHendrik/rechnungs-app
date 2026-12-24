@@ -112,6 +112,37 @@ class FileSizeTest {
         assertEquals("nothing half stored", listOf(FileLimits.ATTACHMENT), files())
     }
 
+    /** 771: a file that cannot be stored (too large, not readable) leaves nothing behind; the second try makes exactly one entry. */
+    @Test fun refusedFileLeavesNoEntry(): Unit = runBlocking {
+        de.chc.rechnung.guide.GuideSeed.base(app)
+        val customer = de.chc.rechnung.guide.GuideSeed.addCustomer(app, de.chc.rechnung.guide.GuideSeed.TEST_MARIA)
+        val day = java.time.LocalDate.of(2026, 12, 1)
+        val large = uri("TEST-large") { stream(FileLimits.ATTACHMENT + 1) }
+        val broken = uri("TEST-broken") { object : InputStream() { override fun read(): Int = throw java.io.IOException("TEST") } }
+        val good = uri("TEST-good") { stream(100) }
+        val invoices = app.database.invoiceDao().getAll().size
+        suspend fun invoice(u: Uri) = runCatching {
+            de.chc.rechnung.domain.ImportedInvoices.create(app, customer, "TEST-7", day, 50.0, 14, de.chc.rechnung.domain.ImportedInvoices.PaidState.PAID, 0.0, day, de.chc.rechnung.domain.ImportedInvoices.Attachment.Pdf(u))
+        }
+        suspend fun receipt(u: Uri) = runCatching {
+            Belege.saveExpense(app, de.chc.rechnung.belege.Expense(date = day, supplier = "TEST Lieferant", gross = 50.0), Belege.Attachment.FileUri(u, "pdf"))
+        }
+        for (u in listOf(large, broken)) {
+            assertTrue(invoice(u).isFailure); assertTrue(receipt(u).isFailure)
+            assertEquals(invoices, app.database.invoiceDao().getAll().size)
+            assertEquals(0, app.database.expenseDao().getAll().size)
+        }
+        val id = invoice(good).getOrThrow()
+        assertEquals("Alt TEST-7", app.database.invoiceDao().getById(id)!!.invoiceNumber)
+        val r = receipt(good).getOrThrow()
+        assertEquals(invoices + 1, app.database.invoiceDao().getAll().size)
+        // An existing receipt stays as it was, with its file.
+        val before = app.database.expenseDao().getById(r)!!
+        assertTrue(runCatching { Belege.saveExpense(app, before, Belege.Attachment.FileUri(large, "pdf")) }.isFailure)
+        assertEquals(before.fileName, app.database.expenseDao().getById(r)!!.fileName)
+        assertTrue(Belege.file(app, before.fileName!!).exists())
+    }
+
     private fun packed(size: Long): ParcelFileDescriptor {
         val f = File(app.cacheDir, "TEST-$size.bin").apply { outputStream().use { stream(size).copyTo(it) } }
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)

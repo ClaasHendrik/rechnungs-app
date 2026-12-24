@@ -81,7 +81,11 @@ object ImportedInvoices {
             db.paymentDao().upsert(Payment(invoiceId = id, amount = paid, date = paidDate, note = "aus Import"))
         }
         if (attachment != null) {
-            val path = withContext(Dispatchers.IO) { saveAttachment(app, id, attachment) }
+            // 771: without its file (too large, no longer readable) nothing stays, or a second try would make a second invoice.
+            val path = try { withContext(Dispatchers.IO) { saveAttachment(app, id, attachment) } } catch (e: Exception) {
+                withContext(kotlinx.coroutines.NonCancellable) { db.invoiceDao().getById(id)?.let { db.invoiceDao().delete(it) } }
+                throw e
+            }
             db.invoiceDao().getById(id)?.let { db.invoiceDao().upsert(it.copy(attachmentPath = path)) }
         }
         return id
