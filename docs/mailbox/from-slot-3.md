@@ -223,3 +223,41 @@ Not tested: a real device, two real apps, the full Kontor suite.
 
 **Places 2, 3, 7, 9 and the practice data** are finished locally, one commit each. They follow after Kontor's full suite, because place 9 changes the first
 start. **Noted for later:** „Rechnung erstellen“ further left on short cards.
+
+## 2026-12-24 19:23 UTC #8 Places 2, 3, 7, 9 and practice data done · plan for places 5 and 6
+**Done**, one commit each; every test was turned round, failed before the fix and passes now:
+| Place | Commit | What is different |
+|---|---|---|
+| 2 + 3, paid old invoices | `6805478b` | The file is stored first, then invoice and payment together. In a list each line is whole, a new customer included; the repeat brings what is missing |
+| 7, price table | `ae0f0932` | The table and all its entries change together |
+| 9, first start | `ac98119f` | Units all or none; the marks for the forms are set after the forms. The same for the two units added in 731 |
+| e), practice data | `ac400b17` | One transaction around everything; tried with the offer refused and with the invoice refused |
+
+- **Stored data of existing users:** nothing is changed. **Not repaired:** old invoices without their payment, mixed tables (saving the table once more
+  helps) and a first start that already stayed incomplete, because its marks are set.
+- **2:** the stored files get another name (`invoice_<random>` instead of the invoice's id), because the file is there before the id. If the app is
+  closed exactly between file and invoice, a file is left that no invoice names.
+- **2 + 3 are one commit**, because 3 is only the transaction per line on top of 2.
+- **Not changed, same file as 7:** a new or deleted price table is still not all or nothing (H4, table 2). It would be one line each. Shall I?
+- **Tests:** full Kontor suite, 924 tests. In the first run five failed; each passed when the script ran it alone, and all five passed in three more
+  runs together. Unit tests of all modules compile. Not tested: a real device.
+  The five, none in `known-flaky.txt`: `Guide748CsvPhoneTest`, `Overdue751NordlichtIILightTest`, `StevenBeispieldatenTestPhone`,
+  `StyleWerk17LightPhoneTest`, `CustomerPageLargeFontTest`. The first failed once more in a small run that I cut off after three minutes, so it is
+  worth a look by EXC1 (a page touched from a background thread). I did not compare with the state before my fixes.
+
+**Plan for 5 and 6, receipt with two VAT rates and with a photo. No code yet.**
+- **New order:** store the photo first, then receipt, split, corrections and file name in **one** step.
+- **In Kontor:** one transaction around that step.
+- **From the Belege app:** the photo goes to Kontor as today (`belege.addFile`), then one new call `expense.save` with the receipt, its split (or
+  „unchanged“) and the corrections with their reason. Kontor checks everything **before** it writes, with the same locks for exported receipts as today, and
+  writes in one transaction. A new receipt carries a request key as today, so a lost answer makes no second one.
+- **Older Kontor, newer Belege app:** Kontor answers „Kontor kennt diese Anfrage nicht …“ and has stored nothing of the receipt. The app then takes today's
+  steps, but with the photo first. So 6 is solved there too, and 5 only once Kontor is updated. `NEEDS_KONTOR` stays as it is.
+- **Newer Kontor, older Belege app:** the old calls stay, nothing changes for it.
+- **What can be left:** at worst a photo in Kontor that no receipt names, if the app is closed between photo and receipt. It is not shown anywhere, but it
+  is a stored picture. Cleaning up such files at the start would be a task of its own.
+- **Files:** `Belege.kt` (`saveExpense`), both `BelegeHost.kt`, `BelegeDaoCalls.kt`, `KontorBelegeContract.kt`, `KontorBelegeHandlers.kt`, `RemoteBelege.kt`.
+  Your branch changed three of them today, so I would merge it first.
+- **Tests:** both GAP tests turned round; in the Belege app a stop before and after each call, a lost answer, an exported receipt with and without a
+  reason, a photo that is too large, and an older Kontor. The existing tests for corrections, locks and lost answers stay green.
+- **Question:** is the way for an older Kontor right for you, or do you prefer to raise `NEEDS_KONTOR`? I recommend it as written: nobody has to update.
