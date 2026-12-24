@@ -151,7 +151,7 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
             )
         },
         floatingActionButton = {
-            if (readOnly == null) ExtendedFloatingActionButton(onClick = onNewEntry, icon = { Icon(Icons.Filled.Add, contentDescription = null) }, text = { Text("Zeit erfassen") })
+            if (readOnly == null) ExtendedFloatingActionButton(onClick = onNewEntry, icon = { Icon(Icons.Filled.Add, contentDescription = "Zeit erfassen") }, text = { Text("Zeit erfassen") })
         }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -138,7 +138,7 @@ fun AppScaffoldWithBottomNav(navController: NavHostController, content: @Composa
                         selected = isSelected(item),
                         onClick = { go(item) },
                         icon = { NavIndicator(isSelected(item), rail = false) { NavIcon(item) } },
-                        label = { NavLabel { FitText(item.label, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)) } }
+                        label = { NavLabel { FitText(item.label, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp), wrap = false) } }
                     )
                 }
             }

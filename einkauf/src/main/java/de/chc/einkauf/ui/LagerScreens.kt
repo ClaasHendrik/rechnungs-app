@@ -97,7 +97,7 @@ fun LagerList(reload: Int, onOpen: (Long) -> Unit, onAdd: () -> Unit, onReorder:
             }
             items(list, key = { it.productId }) { s -> StockCard(s) { onOpen(s.productId) } }
         }
-        ExtendedFloatingActionButton(text = { Text("Artikel hinzufügen") }, icon = { Icon(Icons.Filled.Add, null) }, onClick = onAdd,
+        ExtendedFloatingActionButton(text = { Text("Artikel hinzufügen") }, icon = { Icon(Icons.Filled.Add, "Artikel hinzufügen") }, onClick = onAdd,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp))
     }
 }

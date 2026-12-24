@@ -1,5 +1,6 @@
 package de.chc.einkauf.ui
 
+import de.chc.rechnung.ui.components.halfWidth
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -97,7 +98,7 @@ fun OrdersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
             items(shown, key = { it.id }) { o -> OrderCard(o, suppliers[o.supplierId]) { onOpen(o.id) } }
         }
         ExtendedFloatingActionButton(
-            text = { Text("Neue Bestellung") }, icon = { Icon(Icons.Filled.Add, null) }, onClick = onNew,
+            text = { Text("Neue Bestellung") }, icon = { Icon(Icons.Filled.Add, "Neue Bestellung") }, onClick = onNew,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }
@@ -233,25 +234,29 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
             Text("Mindestbestellwert ${Money.euro(min)} · bisher ${Money.euro(Money.wire(net))}" + if (below && lines.isNotEmpty()) " – noch etwas darunter" else "",
                 style = MaterialTheme.typography.bodySmall)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DatePickerField("Bestelldatum", orderDate, true, Modifier.weight(1f)) { orderDate = it }
-            if (expected != null) DatePickerField("Gewünscht bis", expected!!, true, Modifier.weight(1f)) { expected = it }
-            else TextButton(onClick = { expected = orderDate.plusDays(7) }, modifier = Modifier.weight(1f).padding(top = 8.dp)) { Text("Liefertermin angeben") }
+        de.chc.rechnung.ui.components.FieldPair {
+            DatePickerField("Bestelldatum", orderDate, true, Modifier.fillMaxWidth()) { orderDate = it }
+            if (expected != null) DatePickerField("Gewünscht bis", expected!!, true, Modifier.fillMaxWidth()) { expected = it }
+            else TextButton(onClick = { expected = orderDate.plusDays(7) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Liefertermin angeben") }
         }
         Section("Positionen")
         lines.forEachIndexed { i, l ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Field("Bezeichnung", l.description, Modifier.weight(1f)) { v -> lines = lines.toMutableList().also { it[i] = l.copy(description = v) } }
+                        // Long names wrap instead of being cut; Enter adds no line break.
+                        Field("Bezeichnung", l.description, Modifier.weight(1f), singleLine = false) { v ->
+                            lines = lines.toMutableList().also { it[i] = l.copy(description = v.replace("\n", "")) }
+                        }
                         IconButton(onClick = { lines = lines.toMutableList().also { it.removeAt(i) } }) { Icon(Icons.Filled.Close, "Position ${i + 1} entfernen") }
                     }
                     if (l.itemNo.isNotBlank() || l.productId == null) Field("Artikelnr. des Lieferanten", l.itemNo) { v -> lines = lines.toMutableList().also { it[i] = l.copy(itemNo = v) } }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Field("Menge", l.quantity, Modifier.weight(1f), number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(quantity = v) } }
-                        Field("Einheit", l.unit, Modifier.weight(1f)) { v -> lines = lines.toMutableList().also { it[i] = l.copy(unit = v) } }
-                        Field("Preis netto €", l.price, Modifier.weight(1.2f), number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(price = v) } }
+                    // Three in one row left no room for „Festmeter“.
+                    de.chc.rechnung.ui.components.FieldPair {
+                        Field("Menge", l.quantity, number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(quantity = v) } }
+                        Field("Einheit", l.unit) { v -> lines = lines.toMutableList().also { it[i] = l.copy(unit = v) } }
                     }
+                    Field("Preis netto €", l.price, Modifier.halfWidth(), number = true) { v -> lines = lines.toMutableList().also { it[i] = l.copy(price = v) } }
                 }
             }
         }

@@ -16,10 +16,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -180,11 +184,11 @@ private fun Segment(text: String, selected: Boolean, enabled: Boolean, modifier:
             val lines = text.split('\n', limit = 2)
             if (lines.size == 2) {
                 androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                    FitText(lines[0], style = main, textAlign = TextAlign.Center)
-                    FitText(lines[1], style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                    FitText(lines[0], style = main, textAlign = TextAlign.Center, wrap = false)
+                    FitText(lines[1], style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, wrap = false)
                 }
             } else {
-                FitText(text, style = main, textAlign = TextAlign.Center)
+                FitText(text, style = main, textAlign = TextAlign.Center, wrap = false)
             }
         }
     }
@@ -205,13 +209,46 @@ fun AlignedCard(
     content: @Composable ColumnScope.() -> Unit
 ) = Card(modifier.bleed(Gap.cardBleed), colors = colors, content = content)
 
-/** Exactly one cell of an [EqualRow] with two parts, for a field that stands alone (e.g. a single date). */
+/**
+ * Two fields side by side, or one below the other where half the width is too narrow for a date beside its
+ * calendar button (large text on a phone). Give the fields `Modifier.fillMaxWidth()`.
+ */
+@Composable
+fun FieldPair(gap: Dp = Gap.s, centered: Boolean = false, content: @Composable () -> Unit) {
+    Layout(content, Modifier.fillMaxWidth()) { fields, constraints ->
+        val between = gap.roundToPx()
+        val half = (constraints.maxWidth - between) / 2
+        val stacked = fields.size < 2 || half < narrowestDateField()
+        // The last of two side by side takes the odd pixel, as a Row with equal weights does.
+        val placed = fields.mapIndexed { i, field ->
+            val width = if (stacked) constraints.maxWidth else if (i == 0) half else constraints.maxWidth - between - half
+            field.measure(Constraints(minWidth = width, maxWidth = width))
+        }
+        val height = if (stacked) placed.sumOf { it.height } + between * (placed.size - 1).coerceAtLeast(0) else placed.maxOf { it.height }
+        layout(constraints.maxWidth, height) {
+            var y = 0
+            placed.forEachIndexed { i, p ->
+                if (stacked) { p.placeRelative(0, y); y += p.height + between }
+                else p.placeRelative(i * (half + between), if (centered) (height - p.height) / 2 else 0)
+            }
+        }
+    }
+}
+
+/** A whole date, the field's padding and the calendar button; it grows with the phone's text size. */
+private fun Density.narrowestDateField(): Int = (64.dp.toPx() + 82.dp.toPx() * fontScale).roundToInt()
+
+/**
+ * Exactly one cell of an [EqualRow] with two parts, for a field that stands alone (e.g. a single date). The full
+ * width where half of it would cut a date off.
+ */
 fun Modifier.halfWidth(): Modifier = layout { measurable, constraints ->
     if (!constraints.hasBoundedWidth) {
         val p = measurable.measure(constraints)
         return@layout layout(p.width, p.height) { p.place(0, 0) }
     }
-    val w = ((constraints.maxWidth - Gap.s.roundToPx()) / 2).coerceAtLeast(0)
+    val half = ((constraints.maxWidth - Gap.s.roundToPx()) / 2).coerceAtLeast(0)
+    val w = if (half < narrowestDateField()) constraints.maxWidth else half
     val p = measurable.measure(constraints.copy(minWidth = w, maxWidth = w))
     layout(p.width, p.height) { p.place(0, 0) }
 }

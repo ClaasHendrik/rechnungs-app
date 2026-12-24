@@ -1,5 +1,7 @@
 package de.chc.termine.ui
 
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
@@ -128,19 +130,19 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
             TextButton(onClick = { askDelete = true }) { Text(if (x.isSeries) "Ganze Reihe löschen" else "Termin löschen") }
 
             when (step) {
-                DoneStep.DELIVERED -> AlertDialog(
-                    onDismissRequest = { step = null },
-                    title = { Text("Auftrag als geliefert markieren?") },
-                    text = { Text("Der Termin gehört zu: ${x.linkLabel.ifBlank { "Auftrag" }}. Soll der Auftrag am ${deDate(day)} als geliefert gelten?") },
-                    confirmButton = { TextButton(onClick = { delivered = true; step = DoneStep.INVOICE_DATE }) { Text("Als geliefert markieren") } },
-                    dismissButton = { TextButton(onClick = { step = null; done(C.Done(x.id, true, day.toString())) }) { Text("Nein, nur erledigt") } },
+                DoneStep.DELIVERED -> Question(
+                    title = "Auftrag als geliefert markieren?",
+                    text = "Der Termin gehört zu: ${x.linkLabel.ifBlank { "Auftrag" }}. Soll der Auftrag am ${deDate(day)} als geliefert gelten?",
+                    yes = "Als geliefert markieren", onYes = { delivered = true; step = DoneStep.INVOICE_DATE },
+                    no = "Nein, nur erledigt", onNo = { step = null; done(C.Done(x.id, true, day.toString())) },
+                    onDismiss = { step = null },
                 )
-                DoneStep.INVOICE_DATE -> AlertDialog(
-                    onDismissRequest = { step = null },
-                    title = { Text("Datum für die Rechnung übernehmen?") },
-                    text = { Text("Soll der ${deDate(day)} als Liefer- bzw. Leistungsdatum in die Rechnung zum Auftrag übernommen werden?") },
-                    confirmButton = { TextButton(onClick = { step = null; done(C.Done(x.id, true, day.toString(), delivered, true)) }) { Text("Datum übernehmen") } },
-                    dismissButton = { TextButton(onClick = { step = null; done(C.Done(x.id, true, day.toString(), delivered, false)) }) { Text("Nicht übernehmen") } },
+                DoneStep.INVOICE_DATE -> Question(
+                    title = "Datum für die Rechnung übernehmen?",
+                    text = "Soll der ${deDate(day)} als Liefer- bzw. Leistungsdatum in die Rechnung zum Auftrag übernommen werden?",
+                    yes = "Datum übernehmen", onYes = { step = null; done(C.Done(x.id, true, day.toString(), delivered, true)) },
+                    no = "Nicht übernehmen", onNo = { step = null; done(C.Done(x.id, true, day.toString(), delivered, false)) },
+                    onDismiss = { step = null },
                 )
                 null -> Unit
             }
@@ -178,4 +180,22 @@ private fun Fact(label: String, value: String) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyLarge)
     }
+}
+
+/**
+ * A question with two answers. Material's dialog lays them over each other when „yes“ needs two lines and „no“ one,
+ * so at large text they stand below each other in one column.
+ */
+@Composable
+private fun Question(title: String, text: String, yes: String, onYes: () -> Unit, no: String, onNo: () -> Unit, onDismiss: () -> Unit) {
+    val stacked = LocalDensity.current.fontScale > 1.3f
+    val yesButton: @Composable () -> Unit = { TextButton(onClick = onYes) { Text(yes) } }
+    val noButton: @Composable () -> Unit = { TextButton(onClick = onNo) { Text(no) } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = if (stacked) ({ Column(horizontalAlignment = Alignment.End) { yesButton(); noButton() } }) else yesButton,
+        dismissButton = if (stacked) null else noButton,
+    )
 }

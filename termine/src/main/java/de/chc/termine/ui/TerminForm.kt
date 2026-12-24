@@ -3,14 +3,12 @@ package de.chc.termine.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -147,7 +145,8 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
         SwitchRow("Über mehrere Tage", severalDays) { severalDays = it }
         if (severalDays) DatePickerField("Letzter Tag", endDate, enabled = true, modifier = Modifier.fillMaxWidth()) { endDate = it }
         Text("Wiederholung", style = MaterialTheme.typography.labelLarge)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Wraps, so no choice sits outside the screen.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(null, "WEEKLY", "BIWEEKLY", "MONTHLY").forEach { r ->
                 FilterChip(selected = repeat == r, onClick = { repeat = r }, label = { Text(C.repeatLabel(r)) })
             }

@@ -1,5 +1,6 @@
 package de.chc.rechnung.verbund
 
+import de.chc.rechnung.data.FileLimits
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -46,7 +47,8 @@ class ScannerHandoverActivity : Activity() {
         }
         val src = intent?.data ?: return null
         val out = File(dir, if (h.art == ScannerHandover.Art.BELEG) "Beleg_Scanner.pdf" else "Rechnung_Scanner.pdf")
-        contentResolver.openInputStream(src)?.use { i -> out.outputStream().use { i.copyTo(it) } } ?: return null
-        return out.takeIf { it.length() > 0 && it.length() <= 20L * 1024 * 1024 }
+        val whole = contentResolver.openInputStream(src)?.use { i -> out.outputStream().use { FileLimits.copyCapped(i, it, FileLimits.DOCUMENT) } } ?: return null
+        if (!whole) { out.delete(); return null }
+        return out.takeIf { it.length() > 0 }
     }
 }

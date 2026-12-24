@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import de.chc.rechnung.data.FileLimits
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -80,7 +81,11 @@ object ImportedInvoices {
             db.paymentDao().upsert(Payment(invoiceId = id, amount = paid, date = paidDate, note = "aus Import"))
         }
         if (attachment != null) {
-            val path = withContext(Dispatchers.IO) { saveAttachment(app, id, attachment) }
+            // 771: without its file (too large, no longer readable) nothing stays, or a second try would make a second invoice.
+            val path = try { withContext(Dispatchers.IO) { saveAttachment(app, id, attachment) } } catch (e: Exception) {
+                withContext(kotlinx.coroutines.NonCancellable) { db.invoiceDao().getById(id)?.let { db.invoiceDao().delete(it) } }
+                throw e
+            }
             db.invoiceDao().getById(id)?.let { db.invoiceDao().upsert(it.copy(attachmentPath = path)) }
         }
         return id
@@ -143,9 +148,10 @@ object ImportedInvoices {
         }
         is Attachment.Pdf -> {
             val file = File(dir(context), "invoice_$invoiceId.pdf")
-            context.contentResolver.openInputStream(attachment.uri)!!.use { input ->
-                FileOutputStream(file).use { input.copyTo(it) }
+            val whole = context.contentResolver.openInputStream(attachment.uri)!!.use { input ->
+                FileOutputStream(file).use { FileLimits.copyCapped(input, it, FileLimits.ATTACHMENT) }
             }
+            if (!whole) { file.delete(); throw IllegalArgumentException(FileLimits.tooLarge(FileLimits.ATTACHMENT)) }
             file.absolutePath
         }
     }

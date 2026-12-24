@@ -3383,3 +3383,15 @@ versions right, no INTERNET, allowBackup off, no preset customer file. Source zi
 Tests: full Kontor suite 874 green on 11168f9 (four classes failed in the big run and passed alone, causes known), all other apps green;
 1dcb695 adds only README, version notes and one test helper. Version notes are v5 (v4 plus two points).
 Not tested on a real device. The next code change starts version 771.
+
+### 24.12.2026, 771: quick price cell says when a number cannot be right (M)
+- A price above one billion typed into a price table was not stored, without a sign. Now the frame turns red and the known message appears once.
+- Billing a project from the Zeiten app: when Kontor cannot store the draft, the answer now says so („Kontor konnte den Entwurf nicht anlegen …“) instead of „nicht erreichbar“. Nothing is stored, the hours stay open.
+- Termine reminders: when Kontor gives no answer, the app asks again after 10, 10, 20, 30, 60 and 60 minutes, then every six hours as before. Until now one missing answer could delay a reminder by up to six hours.
+- Checked, no change: unfinished input is part of the backup; it belongs to the same data and is read back through the protected reader.
+- Files from outside have generous size limits, checked while reading (C5): 20 MB for invoices, statements and tables, 50 MB for photos and PDFs kept with a receipt, 60 MB unpacked, 200,000 table rows. Nothing typed is lost when a file is refused.
+- An old invoice or a new receipt whose file cannot be stored no longer stays behind as an entry without its file (a second try made a second entry).
+- C6 (Claas: fix look findings 4–6; merge approved 24.12.): at large text two date fields stack, price-table cells grow with the text, long button labels wrap; bottom bar, segmented choices and quick buttons stay on one line. Extra apps, findings 1–6: Einkauf order shows the unit in full and the price on its own line, Scanner buttons grow with the text, the two answers in the Termine delivery question no longer overlap, the „+“ buttons have names for screen readers, „Datei wählen“ and the repetition choices wrap.
+- Open: the same overlap of two answers in five more dialogs at large text; proposal in `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md` (one shared fix).
+- Claas, 24.12.: the customer page keeps its title „Rechnungshistorie“; removing a hand-added bank payment works without a question, with „Rückgängig“.
+- „Alte Rechnung importieren“: date and payment term stack when half the width is too narrow (found by M3 after the C6 merge: the payment term had no width at larger text).

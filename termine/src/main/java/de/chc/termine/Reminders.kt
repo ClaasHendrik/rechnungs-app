@@ -45,6 +45,9 @@ object Reminders {
     val LEADS = listOf(15, 60, 1440)
     const val DEFAULT_LEAD = 60
     private const val CHECK_HOURS = 6L
+    /** Minutes to the next try while Kontor gives no answer (an update, a restart), then [CHECK_HOURS]: soon, but easy on the battery. */
+    private val RETRY_MINUTES = listOf(10L, 10L, 20L, 30L, 60L, 60L)
+    private const val KEY_FAILED = "failed"
     private const val CHANNEL = "erinnerungen"
     const val EXTRA_ID = "de.chc.termine.extra.ID"
     const val EXTRA_DAY = "de.chc.termine.extra.DAY"
@@ -119,7 +122,7 @@ object Reminders {
         val shown = readShown(store).filterValues { it in (now - KEEP_SHOWN)..(now + CLOCK_SLACK) }.toMutableMap()
         val zone = ZoneId.systemDefault()
         val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-        val week = app.source.week(today.minusDays(1), today.plusDays(9))
+        val week = runCatching { app.source.week(today.minusDays(1), today.plusDays(9)) }.getOrNull()
         if (week != null) {
             due(week, mode, app.reminderLead, maxOf(since + 1, now - MISSED_WINDOW), now + 60_000, zone)
                 .filter { it.key !in shown }
@@ -127,7 +130,11 @@ object Reminders {
             store.edit().putStringSet(KEY_SHOWN, shown.map { (k, at) -> "$k@$at" }.toSet()).apply()
         }
         val next = week?.let { w -> due(w, mode, app.reminderLead, now + 60_001, now + 8 * 86_400_000L, zone).firstOrNull { it.key !in shown }?.at }
-        val at = minOf(next ?: Long.MAX_VALUE, now + CHECK_HOURS * 3_600_000L)
+        // 771: without an answer a reminder may be due right now, so ask again soon instead of in [CHECK_HOURS].
+        val failed = if (week == null) store.getInt(KEY_FAILED, 0) else 0
+        store.edit().putInt(KEY_FAILED, if (week == null) failed + 1 else 0).apply()
+        val wait = (if (week == null) RETRY_MINUTES.getOrNull(failed) else null) ?: (CHECK_HOURS * 60)
+        val at = minOf(next ?: Long.MAX_VALUE, now + wait * 60_000L)
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarmIntent(app)) // inexact on purpose (Claas)
     }
 

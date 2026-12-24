@@ -1,5 +1,6 @@
 package de.chc.rechnung.umstieg.ui
 
+import de.chc.rechnung.data.FileLimits
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -111,10 +112,12 @@ fun TabellenImportScreen(art: Art, onBack: () -> Unit, onOpenList: () -> Unit) {
                     val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                         if (c.moveToFirst()) c.getString(0) else null
                     } ?: "Datei"
-                    name to (context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: ByteArray(0))
+                    if ((FileLimits.statedSize(context, uri) ?: 0) > FileLimits.DOCUMENT) return@runCatching name to null
+                    val stream = context.contentResolver.openInputStream(uri) ?: return@runCatching name to ByteArray(0)
+                    name to stream.use { FileLimits.readCapped(it, FileLimits.DOCUMENT) }
                 }
             }
-            read.onSuccess { (n, b) -> load(n, b) }.onFailure { messageText = "Die Datei ließ sich nicht öffnen." }
+            read.onSuccess { (n, b) -> if (b == null) messageText = FileLimits.tooLarge(FileLimits.DOCUMENT) else load(n, b) }.onFailure { messageText = "Die Datei ließ sich nicht öffnen." }
         }
     }
 

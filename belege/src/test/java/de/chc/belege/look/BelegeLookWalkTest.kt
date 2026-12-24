@@ -1,0 +1,97 @@
+package de.chc.belege.look
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import de.chc.belege.FakeKontor
+import de.chc.belege.KontorStatus
+import de.chc.belege.MainActivity
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.BankLine
+import de.chc.rechnung.belege.BankStatement
+import de.chc.rechnung.belege.Expense
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Belege & Ausgaben: list, a new receipt (also with several tax rates, the longest form), statements. TEST data only. */
+abstract class BelegeLook(private val cfg: String, scale: Float) {
+    @get:Rule(order = 0) val textSize = TextSize(scale)
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before fun setUp() {
+        assumeTrue("measuring walk, set LOOK_AUDIT=1", looking)
+        val app = compose.activity.application as RechnungApp
+        FakeKontor(app).install()
+        KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }
+        runBlocking {
+            val dao = app.database.expenseDao()
+            dao.upsert(Expense(id = 1, date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
+            dao.upsert(Expense(id = 2, date = LocalDate.of(2026, 12, 3), supplier = "TEST Forstbetriebsgemeinschaft Oberlausitz-Niederschlesien GbR", gross = 12480.55))
+            dao.upsert(Expense(id = 3, date = LocalDate.of(2026, 12, 9), supplier = "TEST Forstbedarf", gross = 118.9))
+            val statement = app.database.bankStatementDao().upsert(BankStatement(year = 2026, month = 12, fileName = "TEST-auszug.pdf"))
+            app.database.bankLineDao().insert(BankLine(bookingDate = LocalDate.of(2026, 12, 4), amount = -118.9,
+                counterparty = "TEST Forstbedarf", reference = "TEST Rechnung 4711", dedupeKey = "TEST-1", source = "CSV"))
+            check(statement >= 0)
+        }
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        de.chc.verbund.KontorConnection.retry() // the first read ran before the stand-in was there
+        compose.waitForIdle()
+    }
+    @After fun reset() { KontorStatus.probe = KontorStatus::check }
+
+    private fun waitForText(t: String) = compose.waitUntil(30_000) {
+        compose.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    }
+    private fun tap(text: String) = compose.tapAnywhere(text, part = true)
+    private fun press(text: String) {
+        compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText(text)), useUnmergedTree = true).onLast().performClick()
+        compose.waitForIdle()
+    }
+    private fun list() = waitForText("Ausgaben 2026")
+    private fun look(name: String, go: () -> Unit) = compose.look(cfg, name, go)
+
+    @Test fun s01() = look("01_belege_liste") { list() }
+    @Test fun s02() = look("02_beleg_erfassen") { list(); press("Beleg erfassen"); waitForText("Lieferant") }
+    @Test fun s03() = look("03_beleg_mehrere_saetze") { list(); press("Beleg erfassen"); waitForText("Lieferant"); tap("Mehrere Steuersätze") }
+    @Test fun s04() = look("04_beleg_bearbeiten") { list(); tap("TEST Tankstelle"); waitForText("Lieferant") }
+    @Test fun s05() = look("05_auszuege") { list(); tap("Kontoauszüge (") }
+    @Test fun s06() = look("06_auszug_neu") { list(); tap("Kontoauszüge ("); press("Kontoauszug hinzufügen") }
+    @Test fun s07() = look("07_auszug") { list(); tap("Kontoauszüge ("); tap("12/2026")
+    }
+}
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
+class BelegeLookPhone100Test : BelegeLook("phone_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
+class BelegeLookPhone150Test : BelegeLook("phone_150", 1.5f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
+class BelegeLookPhone200Test : BelegeLook("phone_200", 2f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET)
+class BelegeLookTablet100Test : BelegeLook("tablet_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET)
+class BelegeLookTablet150Test : BelegeLook("tablet_150", 1.5f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET)
+class BelegeLookTablet200Test : BelegeLook("tablet_200", 2f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
+class BelegeLookPage100Test : BelegeLook("page_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
+class BelegeLookPage150Test : BelegeLook("page_150", 1.5f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
+class BelegeLookPage200Test : BelegeLook("page_200", 2f)
