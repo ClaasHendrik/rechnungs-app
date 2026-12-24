@@ -46,7 +46,8 @@ fun SuppliersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit, onFrom
     var pickCustomer by remember { mutableStateOf<List<C.Supplier>?>(null) }
     var pickLoading by remember { mutableStateOf(false) }
     LaunchedEffect(reload) { list = app.source.suppliers(); loaded = true }
-    LaunchedEffect(pickLoading) { if (pickLoading) { pickCustomer = app.source.customersOnly() ?: emptyList(); pickLoading = false } }
+    // No answer: no list to choose from (never „there are none“); the retry notice says it.
+    LaunchedEffect(pickLoading) { if (pickLoading) { pickCustomer = app.source.customersOnly(); pickLoading = false } }
 
     Box(Modifier.fillMaxSize()) {
         val shown = list.orEmpty().filter { query.isBlank() || "${it.name} ${it.city} ${it.number}".contains(query.trim(), ignoreCase = true) }
@@ -122,16 +123,21 @@ internal fun Hint(text: String) = Text(text, style = MaterialTheme.typography.bo
 fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, onSaved: () -> Unit) {
     val app = einkaufApp()
     var loaded by remember { mutableStateOf(id == 0L) }
+    var gone by remember { mutableStateOf(false) }
     var base by remember { mutableStateOf(C.Supplier(0, name = "")) }
     var f by rememberSaveable { mutableStateOf(SupplierForm()) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
     var filled by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(id) {
+    val retries = kontorRetries()
+    LaunchedEffect(id, retries) {
         if (id == 0L) return@LaunchedEffect
-        val found = (if (fromCustomer) app.source.customersOnly() else app.source.suppliers())?.firstOrNull { it.id == id }
-        if (found != null) { base = found; if (!filled) { filled = true; f = SupplierForm.of(found) } } else error = "Dieser Eintrag ist in Kontor gerade nicht zu finden."
+        val all = if (fromCustomer) app.source.customersOnly() else app.source.suppliers()
+        val found = all?.firstOrNull { it.id == id }
+        gone = all != null && found == null
+        if (found != null) { base = found; if (!filled) { filled = true; f = SupplierForm.of(found) } }
+        else if (gone && filled) error = "Dieser Eintrag ist in Kontor gerade nicht zu finden."
         loaded = true
     }
     LaunchedEffect(saving) {
@@ -141,6 +147,14 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
         if (a.ok) onSaved() else error = a.error
     }
     val title = when { fromCustomer -> "Kunde als Lieferant"; id == 0L -> "Neuer Lieferant"; else -> "Lieferant" }
+    if (id != 0L && !filled) {
+        WaitingScreen(title, onBack, when {
+            !loaded -> null
+            gone -> "Dieser Eintrag ist in Kontor gerade nicht zu finden."
+            else -> "Der Eintrag erscheint hier, sobald Kontor antwortet."
+        })
+        return
+    }
     FormScreen(title, onBack, saveEnabled = loaded && !saving && f.name.isNotBlank() && (id == 0L || base.id != 0L), onSave = { error = null; saving = true }, error = error) {
         Section("Kontakt")
         Field("Name *", f.name) { f = f.copy(name = it) }

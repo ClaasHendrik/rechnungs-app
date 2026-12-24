@@ -68,14 +68,15 @@ fun KontorNoticeCard(
 
 /**
  * [content] with the calm notice below it while a read got no answer (770): what is on screen may be incomplete, and
- * „Noch einmal versuchen“ reads it again. Nothing typed is lost.
+ * „Noch einmal versuchen“ reads it again. Nothing typed is lost. [show] false: the app already says above why Kontor
+ * is not there; [content] stays where it is either way.
  */
 @Composable
-fun WithKontorRetry(appName: String, content: @Composable () -> Unit) {
+fun WithKontorRetry(appName: String, show: Boolean = true, content: @Composable () -> Unit) {
     val failed by KontorConnection.readFailed.collectAsState()
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) { content() }
-        if (failed) KontorNoticeCard(appName, KontorAbsence.SILENT, onInstall = {},
+        if (failed && show) KontorNoticeCard(appName, KontorAbsence.SILENT, onInstall = {},
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp))
     }
 }

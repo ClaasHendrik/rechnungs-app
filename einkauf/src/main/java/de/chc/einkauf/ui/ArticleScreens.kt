@@ -69,7 +69,7 @@ fun ArticlesList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(reload) {
         list = app.source.articles()
-        suppliers = app.source.suppliers().orEmpty().associate { it.id to it.name }
+        app.source.suppliers()?.let { s -> suppliers = s.associate { it.id to it.name } }
         loaded = true
     }
     Box(Modifier.fillMaxSize()) {
@@ -122,9 +122,13 @@ fun ArticleScreen(id: Long, reload: Int, onBack: () -> Unit, onOpenSource: (Long
     var article by remember { mutableStateOf<C.Article?>(null) }
     var suppliers by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
     var loaded by remember { mutableStateOf(false) }
+    var gone by remember { mutableStateOf(false) }
     LaunchedEffect(id, reload) {
-        article = app.source.articles(all = true)?.firstOrNull { it.id == id }
-        suppliers = app.source.suppliers().orEmpty().associate { it.id to it.name }
+        app.source.articles(all = true)?.let { all ->
+            article = all.firstOrNull { it.id == id }
+            gone = article == null
+        }
+        app.source.suppliers()?.let { s -> suppliers = s.associate { it.id to it.name } }
         loaded = true
     }
     Scaffold(topBar = {
@@ -134,7 +138,7 @@ fun ArticleScreen(id: Long, reload: Int, onBack: () -> Unit, onOpenSource: (Long
         val a = article
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (a == null) {
-                if (loaded) item { Hint("Dieser Artikel ist in Kontor gerade nicht zu finden.") }
+                if (loaded) item { Hint(if (gone) "Dieser Artikel ist in Kontor gerade nicht zu finden." else "Der Artikel erscheint hier, sobald Kontor antwortet.") }
                 return@LazyColumn
             }
             item {
@@ -202,9 +206,12 @@ fun NewArticleScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
 @Composable
 fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: () -> Unit) {
     val app = einkaufApp()
-    var suppliers by remember { mutableStateOf<List<C.Supplier>>(emptyList()) }
+    /** null = not read (yet). */
+    var suppliers by remember { mutableStateOf<List<C.Supplier>?>(null) }
     var article by remember { mutableStateOf<C.Article?>(null) }
     var base by remember { mutableStateOf<C.Source?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    var gone by remember { mutableStateOf(false) }
     var supplierId by rememberSaveable { mutableStateOf<Long?>(null) }
     var itemNo by rememberSaveable { mutableStateOf("") }
     var price by rememberSaveable { mutableStateOf("") }
@@ -219,9 +226,13 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
     var askDelete by remember { mutableStateOf(false) }
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
     var filled by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(id, articleId) {
-        suppliers = app.source.suppliers().orEmpty()
-        article = app.source.articles(all = true)?.firstOrNull { it.id == articleId }
+    val retries = kontorRetries()
+    LaunchedEffect(id, articleId, retries) {
+        app.source.suppliers()?.let { suppliers = it }
+        app.source.articles(all = true)?.let { all ->
+            article = all.firstOrNull { it.id == articleId }
+            gone = article == null || (id != 0L && article?.sources?.none { it.id == id } == true)
+        }
         val s = article?.sources?.firstOrNull { it.id == id }
         if (s != null) base = s
         if (!filled && s != null) {
@@ -231,8 +242,9 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
             leadTime = s.leadTimeDays?.toString().orEmpty()
         } else if (!filled && id == 0L && article != null) {
             filled = true
-            preferred = article?.sources.isNullOrEmpty() // the first source is the preferred one
+            preferred = preferred || article?.sources.isNullOrEmpty() // the first source is the preferred one
         }
+        loaded = true
     }
     LaunchedEffect(saving) {
         if (!saving) return@LaunchedEffect
@@ -253,11 +265,22 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
         if (a.ok) onSaved() else error = a.error
     }
     val ready = supplierId != null && Money.parse(price) != null && !saving && !deleting && (id == 0L || base != null)
+    if (id != 0L && !filled) {
+        WaitingScreen("Bezugsquelle", onBack, when {
+            !loaded -> null
+            gone -> "Diese Bezugsquelle ist in Kontor gerade nicht zu finden."
+            else -> "Die Bezugsquelle erscheint hier, sobald Kontor antwortet."
+        })
+        return
+    }
     FormScreen(if (id == 0L) "Neue Bezugsquelle" else "Bezugsquelle", onBack, saveEnabled = ready, onSave = { error = null; saving = true }, error = error,
         extra = { if (id != 0L) TextButton(onClick = { askDelete = true }, modifier = Modifier.fillMaxWidth()) { Text("Bezugsquelle entfernen") } }) {
         article?.let { Text(it.name, style = MaterialTheme.typography.titleMedium) }
-        if (suppliers.isEmpty()) Text("Legen Sie zuerst unter „Lieferanten“ an, bei wem Sie kaufen.", style = MaterialTheme.typography.bodyMedium)
-        SelectField("Lieferant *", suppliers, suppliers.firstOrNull { it.id == supplierId }, { it.name }, { supplierId = it.id })
+        if (suppliers?.isEmpty() == true) Text("Legen Sie zuerst unter „Lieferanten“ an, bei wem Sie kaufen.", style = MaterialTheme.typography.bodyMedium)
+        if (suppliers == null && loaded) Text("Ihre Lieferanten erscheinen hier, sobald Kontor antwortet.", style = MaterialTheme.typography.bodyMedium)
+        SelectField("Lieferant *", suppliers.orEmpty(), suppliers?.firstOrNull { it.id == supplierId }, { it.name }, { supplierId = it.id },
+            placeholder = if (suppliers == null && supplierId != null) "Gewählt – der Name folgt" else "Bitte wählen",
+            emptyText = if (suppliers == null) "Kontor hat noch nicht geantwortet" else null)
         Field("Einkaufspreis netto (€) *", price, number = true) { price = it }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Field("Packeinheit", packUnit, Modifier.weight(1f), supporting = "z. B. Kanister") { packUnit = it }

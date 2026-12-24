@@ -60,7 +60,10 @@ import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.rechnung.ui.components.absence
 import androidx.lifecycle.repeatOnLifecycle
+import de.chc.rechnung.ui.components.WithKontorRetry
+import de.chc.verbund.KontorConnection
 import de.chc.verbund.Verbund
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -96,6 +99,8 @@ fun EinkaufRoot(onExit: () -> Unit) {
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { if (kontor != null && kontor != KontorState.CONNECTED) reload++ }
     }
+    // „Noch einmal versuchen“: what is on screen reads Kontor again; forms keep what was typed.
+    LaunchedEffect(Unit) { KontorConnection.retries.drop(1).collect { reload++ } }
     val push: (String) -> Unit = { stack = stack + it }
     val pop: () -> Unit = { if (stack.size > 1) stack = stack.dropLast(1) else onExit() }
     val saved: () -> Unit = { reload++; pop() }
@@ -162,12 +167,15 @@ fun EinkaufRoot(onExit: () -> Unit) {
     }
     }
     val topPage = stack.last()
-    // The open page has one place in the tree on narrow and wide screens, so turning a tablet keeps what was typed.
-    Row(Modifier.fillMaxSize()) {
-        if (wide || topPage == "home") Box((if (wide) Modifier.weight(0.42f) else Modifier.weight(1f)).fillMaxHeight()) { home() }
-        if (wide) androidx.compose.material3.VerticalDivider()
-        if (wide || topPage != "home") Box((if (wide) Modifier.weight(0.58f) else Modifier.weight(1f)).fillMaxHeight()) {
-            if (topPage == "home") EmptyDetail() else androidx.compose.runtime.key(topPage) { pageContent(topPage) }
+    // A read without an answer is said below (not while the card above already says why Kontor is not there).
+    WithKontorRetry("Einkauf & Lager", show = kontor == null || kontor == KontorState.CONNECTED) {
+        // The open page has one place in the tree on narrow and wide screens, so turning a tablet keeps what was typed.
+        Row(Modifier.fillMaxSize()) {
+            if (wide || topPage == "home") Box((if (wide) Modifier.weight(0.42f) else Modifier.weight(1f)).fillMaxHeight()) { home() }
+            if (wide) androidx.compose.material3.VerticalDivider()
+            if (wide || topPage != "home") Box((if (wide) Modifier.weight(0.58f) else Modifier.weight(1f)).fillMaxHeight()) {
+                if (topPage == "home") EmptyDetail() else androidx.compose.runtime.key(topPage) { pageContent(topPage) }
+            }
         }
     }
 }

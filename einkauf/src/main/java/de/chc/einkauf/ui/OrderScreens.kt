@@ -69,7 +69,7 @@ fun OrdersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
     var filter by rememberSaveable { mutableStateOf("offen") }
     LaunchedEffect(reload) {
         list = app.source.orders()
-        suppliers = app.source.suppliers().orEmpty().associate { it.id to it.name }
+        app.source.suppliers()?.let { s -> suppliers = s.associate { it.id to it.name } }
         loaded = true
     }
     Box(Modifier.fillMaxSize()) {
@@ -163,8 +163,11 @@ internal fun putBackMessage(back: List<C.OrderLine>): String {
 /** [reorderFor]: a supplier id – a new order prefilled with that supplier's lines from the Lager reorder suggestion. */
 fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reorderFor: Long? = null) {
     val app = einkaufApp()
-    var suppliers by remember { mutableStateOf<List<C.Supplier>>(emptyList()) }
-    var articles by remember { mutableStateOf<List<C.Article>>(emptyList()) }
+    /** null = not read (yet): never the same as „there are none“. */
+    var suppliers by remember { mutableStateOf<List<C.Supplier>?>(null) }
+    var articles by remember { mutableStateOf<List<C.Article>?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    var gone by remember { mutableStateOf(false) }
     var base by remember { mutableStateOf<C.Order?>(null) }
     var nextNumber by remember { mutableStateOf<String?>(null) }
     var supplierId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -177,22 +180,32 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
     var filled by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
-    LaunchedEffect(id) {
-        suppliers = app.source.suppliers().orEmpty()
-        articles = app.source.articles().orEmpty()
-        if (id == 0L) nextNumber = app.source.nextOrderNumber()?.number
+    val retries = kontorRetries()
+    LaunchedEffect(id, retries) {
+        app.source.suppliers()?.let { suppliers = it }
+        app.source.articles()?.let { articles = it }
+        if (id == 0L) app.source.nextOrderNumber()?.let { nextNumber = it.number }
         if (id == 0L && reorderFor != null && !filled) {
-            supplierId = reorderFor
-            suppliers.firstOrNull { it.id == reorderFor }?.details?.deliveryDays?.let { expected = orderDate.plusDays(it.toLong()) }
-            // Packs of the preferred source when it sells in packs, else the missing quantity in the article's unit.
-            lines = app.source.reorderSuggestion().orEmpty().filter { it.supplierId == reorderFor }.map { l ->
-                val tax = articles.firstOrNull { it.id == l.productId }?.taxRate ?: "STANDARD"
-                LineForm(l.productId, l.name, Money.qtyField(l.packs ?: l.missing), l.packUnit.ifBlank { l.unit },
-                    Money.field(l.purchasePriceNet), tax, l.supplierItemNumber)
+            val sup = suppliers
+            val arts = articles
+            val suggestion = app.source.reorderSuggestion()
+            // A reorder never opens without its lines: it needs the suggestion, the tax rates and the delivery time.
+            if (sup != null && arts != null && suggestion != null) {
+                supplierId = reorderFor
+                sup.firstOrNull { it.id == reorderFor }?.details?.deliveryDays?.let { expected = orderDate.plusDays(it.toLong()) }
+                // Packs of the preferred source when it sells in packs, else the missing quantity in the article's unit.
+                lines = suggestion.filter { it.supplierId == reorderFor }.map { l ->
+                    val tax = arts.firstOrNull { it.id == l.productId }?.taxRate ?: "STANDARD"
+                    LineForm(l.productId, l.name, Money.qtyField(l.packs ?: l.missing), l.packUnit.ifBlank { l.unit },
+                        Money.field(l.purchasePriceNet), tax, l.supplierItemNumber)
+                }
+                filled = true
             }
-            filled = lines.isNotEmpty()
         }
-        else if (id != 0L) app.source.orders()?.firstOrNull { it.id == id }?.let { o ->
+        else if (id != 0L) app.source.orders()?.let { all ->
+            val o = all.firstOrNull { it.id == id }
+            gone = o == null
+            if (o == null) return@let
             base = o
             if (filled) return@let
             filled = true
@@ -201,8 +214,9 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
             expected = o.expectedDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             lines = o.lines.map { it.toForm() }
         }
+        loaded = true
     }
-    val supplier = suppliers.firstOrNull { it.id == supplierId }
+    val supplier = suppliers?.firstOrNull { it.id == supplierId }
     LaunchedEffect(saving) {
         if (!saving) return@LaunchedEffect
         val o = (base ?: C.Order(0, supplierId = 0, orderDate = "")).copy(
@@ -222,12 +236,23 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
     }
     val ready = supplierId != null && lines.any { it.description.isNotBlank() && (Money.parse(it.quantity)?.signum() ?: 0) > 0 } && !saving && (id == 0L || base != null)
     val title = if (id == 0L) "Neue Bestellung" else "Bestellung ${base?.number.orEmpty()}"
+    // Changing an order or reordering: no form before its content is there.
+    if (!filled && (id != 0L || reorderFor != null)) {
+        WaitingScreen(title, onBack, when {
+            !loaded -> null
+            gone -> "Diese Bestellung ist in Kontor gerade nicht zu finden."
+            id != 0L -> "Die Bestellung erscheint hier, sobald Kontor antwortet."
+            else -> "Der Bestellvorschlag erscheint hier, sobald Kontor antwortet."
+        })
+        return
+    }
     FormScreen(title, onBack, saveEnabled = ready, onSave = { error = null; saving = true }, error = error) {
         if (id == 0L && nextNumber != null) Text("Erhält die Nummer $nextNumber", style = MaterialTheme.typography.bodyMedium)
-        SelectField("Lieferant *", suppliers, supplier, { it.name }, { s ->
+        SelectField("Lieferant *", suppliers.orEmpty(), supplier, { it.name }, { s ->
             supplierId = s.id
             if (expected == null) s.details?.deliveryDays?.let { expected = orderDate.plusDays(it.toLong()) }
-        })
+        }, placeholder = if (suppliers == null && supplierId != null) "Gewählt – der Name folgt" else "Bitte wählen",
+            emptyText = if (suppliers == null) "Kontor hat noch nicht geantwortet" else null)
         supplier?.details?.minOrderNet?.let { min ->
             val net = lines.fold(BigDecimal.ZERO) { sum, l -> sum + (Money.parse(l.quantity) ?: BigDecimal.ZERO) * (Money.parse(l.price) ?: BigDecimal.ZERO) }
             val below = (Money.parse(min) ?: BigDecimal.ZERO) > net
@@ -270,14 +295,15 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
     if (picking) {
         // This supplier's articles first (with his price), then all others.
         val sid = supplierId
-        val withSource = articles.filter { a -> a.sources.any { it.supplierId == sid } }
-        val others = articles - withSource.toSet()
+        val withSource = articles.orEmpty().filter { a -> a.sources.any { it.supplierId == sid } }
+        val others = articles.orEmpty() - withSource.toSet()
         AlertDialog(
             onDismissRequest = { picking = false },
             title = { Text("Artikel hinzufügen") },
             text = {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    if (articles.isEmpty()) item { Text("Noch keine Einkaufsartikel – legen Sie sie unter „Artikel“ an.") }
+                    if (articles == null) item { Text("Ihre Artikel erscheinen hier, sobald Kontor antwortet.") }
+                    else if (articles.orEmpty().isEmpty()) item { Text("Noch keine Einkaufsartikel – legen Sie sie unter „Artikel“ an.") }
                     items(withSource + others, key = { it.id }) { a ->
                         val src = a.sources.firstOrNull { it.supplierId == sid }
                         TextButton(onClick = {
@@ -302,6 +328,7 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
     var order by remember { mutableStateOf<C.Order?>(null) }
     var supplier by remember { mutableStateOf<C.Supplier?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    var gone by remember { mutableStateOf(false) }
     var receiving by rememberSaveable { mutableStateOf<Map<Long, String>?>(null) }
     var askCancel by remember { mutableStateOf(false) }
     var action by remember { mutableStateOf<(suspend () -> C.Answer<C.Order>)?>(null) }
@@ -316,8 +343,11 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
         if (a.ok) sharePdf(context, a.value!!) else error = a.error
     }
     LaunchedEffect(id, reload, round) {
-        order = app.source.orders()?.firstOrNull { it.id == id }
-        supplier = app.source.suppliers()?.firstOrNull { it.id == order?.supplierId }
+        app.source.orders()?.let { all ->
+            order = all.firstOrNull { it.id == id }
+            gone = order == null
+        }
+        app.source.suppliers()?.let { all -> supplier = all.firstOrNull { it.id == order?.supplierId } }
         loaded = true
     }
     LaunchedEffect(action) {
@@ -352,7 +382,7 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
         val o = order
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (o == null) {
-                if (loaded) item { Hint("Diese Bestellung ist in Kontor gerade nicht zu finden.") }
+                if (loaded) item { Hint(if (gone) "Diese Bestellung ist in Kontor gerade nicht zu finden." else "Die Bestellung erscheint hier, sobald Kontor antwortet.") }
                 return@LazyColumn
             }
             val open = o.status == "BESTELLT" || o.status == "TEILWEISE_GELIEFERT"

@@ -42,9 +42,15 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
     private var nextId = 100L
     val calls = mutableListOf<String>()
 
-    override suspend fun suppliers() = if (answering) suppliers.toList() else null
-    override suspend fun customersOnly() = if (answering) customers.toList() else null
-    override suspend fun articles(all: Boolean) = if (!answering) null else if (all) articles.toList() else articles.filter { it.use != "VERKAUF" || it.sources.isNotEmpty() }
+    /** Reads that get no answer although the rest does, by function name. */
+    val silent = mutableSetOf<String>()
+    /** As the real source: a read without an answer is reported (the retry notice). */
+    private fun <T> read(name: String, value: () -> T): T? =
+        if (answering && name !in silent) value() else { de.chc.verbund.KontorConnection.reportFailedRead(); null }
+
+    override suspend fun suppliers() = read("suppliers") { suppliers.toList() }
+    override suspend fun customersOnly() = read("customersOnly") { customers.toList() }
+    override suspend fun articles(all: Boolean) = read("articles") { if (all) articles.toList() else articles.filter { it.use != "VERKAUF" || it.sources.isNotEmpty() } }
 
     override suspend fun saveSupplier(s: C.Supplier): C.Answer<C.Supplier> {
         calls += "saveSupplier"
@@ -79,8 +85,9 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
         return C.Answer(id)
     }
 
-    override suspend fun orders() = if (answering) orders.sortedByDescending { it.number } else null
-    override suspend fun nextOrderNumber() = C.NextNumber(2026, "B-2026-%03d".format(orders.size + 1))
+    override suspend fun orders() = read("orders") { orders.sortedByDescending { it.number } }
+    override suspend fun nextOrderNumber() = read("nextOrderNumber") { number() }
+    private fun number() = C.NextNumber(2026, "B-2026-%03d".format(orders.size + 1))
 
     private fun status(o: C.Order): String = when {
         o.status == "STORNIERT" -> o.status
@@ -94,7 +101,7 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
         val old = orders.firstOrNull { it.id == o.id }
         if (old?.status == "STORNIERT") return C.Answer(null, "Eine stornierte Bestellung kann nicht mehr geändert werden.")
         val id = old?.id ?: nextId++
-        val number = old?.number ?: nextOrderNumber()!!.number
+        val number = old?.number ?: number().number
         // As in Kontor: a line keeps its id and what arrived; only a delivery changes that, and a line with goods stays.
         val before = old?.lines.orEmpty()
         before.firstOrNull { b -> b.receivedQuantity.toDouble() > 0 && o.lines.none { it.id == b.id } }?.let {
@@ -123,7 +130,7 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
         return C.Answer(orders[i])
     }
 
-    override suspend fun receivedInvoices() = if (answering) invoices.toList() else null
+    override suspend fun receivedInvoices() = read("receivedInvoices") { invoices.toList() }
     override suspend fun assignInvoice(a: C.Assignment): C.Answer<C.ReceivedInvoice> {
         calls += "assignInvoice"
         val i = invoices.indexOfFirst { it.id == a.invoiceId }
@@ -157,13 +164,10 @@ class FakeEinkaufSource(var answering: Boolean = true) : EinkaufSource {
         val below = it?.tracked == true && it.minStock != null && q < it.minStock.toBigDecimal()
         return L.Stock(a.id, a.name, a.unit, it?.tracked == true, q.stripTrailingZeros().toPlainString(), it?.minStock, below, it?.since)
     }
-    override suspend fun stock(all: Boolean) = if (!answering) null
-        else articles.map(::stockOf).filter { all || it.tracked }.sortedBy { it.name }
-    override suspend fun movements(productId: Long) = if (!answering) null
-        else movements.filter { it.productId == productId }.sortedByDescending { it.id }
-    override suspend fun reorderSuggestion(): List<L.ReorderLine>? {
-        if (!answering) return null
-        return articles.map(::stockOf).filter { it.below }.map { st ->
+    override suspend fun stock(all: Boolean) = read("stock") { articles.map(::stockOf).filter { all || it.tracked }.sortedBy { it.name } }
+    override suspend fun movements(productId: Long) = read("movements") { movements.filter { it.productId == productId }.sortedByDescending { it.id } }
+    override suspend fun reorderSuggestion(): List<L.ReorderLine>? = read("reorderSuggestion") {
+        articles.map(::stockOf).filter { it.below }.map { st ->
             val missing = st.minStock!!.toBigDecimal() - st.quantity.toBigDecimal()
             val src = articles.first { it.id == st.productId }.sources.firstOrNull { it.preferred }
             val packs = src?.let { missing.divide(it.packQuantity.toBigDecimal(), 0, java.math.RoundingMode.CEILING).toPlainString() }
