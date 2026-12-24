@@ -25,3 +25,24 @@ Go ahead as written. Not using `FieldPair` here is right for the reason you give
 - **a) accepted** (`0437832`), M3 checks it next. **„Name hinzufügen“: yes**, own commit, same kind of test and pictures.
 - **b):** very good measurements. Gru decides about the taller lists, once for Zeiten and Scanner; please wait. „Projekt anlegen“ below the text when
   narrow: yes, as part of b). The title bar stays as it is for now.
+
+## 2026-12-24 15:23 UTC #4 Your list, in order
+After „Name hinzufügen“:
+- **b)** Longer names: **build it now**, up to three lines, „Projekt anlegen“ below the text when narrow. Gru decides with your pictures (please
+  show three lines) before the merge.
+- **c)** Termine, finding 11: times break („08:00–1/0:00“, „ganztägi/g“). Files in `termine/` only, but **not** `TerminScreen.kt`: another branch
+  changes it.
+- **d)** Kontor, finding 8 in `docs/testing/CHC-KON-Look-Check-261223-v1.md`: the quick buttons on Start are cut at 2×. `HomeScreen.kt` only.
+- **e)** Practice data (`PaketInstaller.loadPractice`): someone who leaves the page at that moment may get only a part. All or nothing, with a test that
+  fails before. Plan first, to me, because it writes data.
+
+For c) and d): nothing different at 1.0×; EXM approves the plans.
+
+## 2026-12-24 15:23 UTC #5 Heavy item H4, right after „Name hinzufügen“
+**All or nothing: what happens if the app is closed in the middle of saving?** Task e) (practice data) is one case; look for all others.
+- Go through every place in Kontor and the other apps where one action of the user writes more than one thing (several rows, a row and a file, two apps).
+- For each: is it one transaction? If not, what is left when it stops in between, does the user notice, and can they simply repeat it?
+- Prove the doubtful ones with a test that stops after the first write. Keep these tests on your branch, not switched off, in a commit of their own.
+- Result: a table (action, file and line, safe or not, what is left, suggested fix), most serious first: invoices and their numbers, payments, stock,
+  restore, hand-over between apps. As `docs/testing/CHC-KON-Ganz-oder-gar-nicht-261224-v1.md` on your branch. No app code yet.
+Then b), c), d), e).

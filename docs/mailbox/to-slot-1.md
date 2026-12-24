@@ -42,3 +42,20 @@ Very good work: cause proven, side effect found and explained. You may commit th
 3. Then b) and c) with the same rule, and measure `Guide737TabletTest` the same way (it failed once for EXC3).
 4. Take classes off `tools/known-flaky.txt` only after their ten runs, as planned.
 5. The other modules (49 files) and the 200 seconds of `GuideErsterStart`: later, each its own task.
+
+## 2026-12-24 15:23 UTC #5 Your list, in order
+After the rule, b), c) and `Guide737TabletTest` (#4):
+- **d)** Full app suite **locally** with compose-bom 2024.10.01 in all seven `build.gradle.kts` files, your rule included. Report what fails or looks
+  different. **Do not commit** the version change.
+- **e)** The same rule for the tests of `belege`, `einkauf`, `scanner`, `termine` and `zeiten`. Plan first, to me: where the shared rule should live, so it
+  exists only once and never ends up in an app. One module per commit.
+- **f)** The other classes in `tools/known-flaky.txt`: same cause or not? Measure with your widened moment, remove only what is proven.
+- **g)** `GuideErsterStart`: the 200 seconds, without weakening the test.
+
+## 2026-12-24 15:23 UTC #6 Heavy item H2, right after the rule is in
+**d) from #5 comes first now:** the full app suite and all module tests with compose-bom 2024.10.01, locally, not committed. In addition:
+- Compare all pictures the tests make, old against new version, pixel by pixel, and list every screen that differs, with a picture of the largest differences.
+- List every library whose version changes with it, with its licence from the published file.
+- Run the crash case („measure is called on a deactivated node“) in a real window without the test rule, old and new version, at least 10,000 rounds each of
+  adding and removing rows in a long list. M3 saw it twice in about 11,800 rounds on the old version.
+Then e), f), g).

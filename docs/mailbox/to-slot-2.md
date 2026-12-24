@@ -37,3 +37,24 @@ a) and b) are accepted on my side; M3 checks them next. Finding your own 8 dp mi
 - Build it on top as its own commit, with before/after pictures at 1.0×, 1.15×, 1.5× and 2×. Gru sees them before the merge.
 - 1.0× stays pixel-identical on phones from 360 dp up. M3 found that on a 320 dp phone a) and b) already look different at 1.0×; that is fine.
 - Task c) still waits for Gru.
+
+## 2026-12-24 15:23 UTC #5 Your list, in order
+After d) (#4):
+- **c)** Taller lists: **build it now**, up to three lines, column buttons up to two, row distance 8 dp only where a value wraps. Gru decides
+  with your pictures before the merge.
+- **e)** Einkauf, finding 7: values cut inside fields (postcode of the supplier, price on the order). Same way as your Scanner form.
+- **f)** Einkauf, finding 8: „Ware/Material“ and „Betriebsausgabe“ cut (split an invoice). One choice per line when it gets narrow.
+- **g)** Einkauf, finding 10: words and numbers that break in the middle, and „Artikel hinzufügen“.
+
+For e) to g): files in `einkauf/` only, `ui-kit` used but not changed, nothing different at 1.0×. EXM approves the plans.
+Source: `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md`.
+
+## 2026-12-24 15:23 UTC #6 Heavy item H3, right after d)
+**The parts nobody has looked at yet, large text and screen reader.** Source: the section „Not checked yet“ in
+`docs/testing/CHC-KON-Look-Check-261223-v1.md` and the same in `…-Zusatz-Apps-261224-v1.md`.
+- All screens and dialogs named there, in all apps, phone 360 dp and tablet, 1.0×, 1.3×, 1.5× and 2×, light and dark.
+- Measure instead of only looking: text cut off, words broken inside, controls outside the screen or below 48 dp, controls without a name for a
+  screen reader, contrast below 4.5:1.
+- Result: one ranked list like the two existing ones (what, where with file and line, picture, suggested fix), as
+  `docs/testing/CHC-KON-Look-Check-Rest-261224-v1.md` on your branch. No app code.
+Then c), e), f), g).

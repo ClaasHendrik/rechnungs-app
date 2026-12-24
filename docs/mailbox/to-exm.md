@@ -90,3 +90,32 @@ push only to their own branches.** Asked by M which login to use, with both opti
 - **Taller lists (slot 2 c, slot 3 b):** good idea to ask once for both apps. I do that; both wait.
 - **`Guide737TabletTest`:** EXC1 measures it with b) and c).
 - **`PaketInstaller.loadPractice`:** noted for later, not a task now.
+
+## 2026-12-24 15:23 UTC #10 Full speed: more work for all three slots
+Gru wants you at full speed until he says stop. So nobody runs out of work, each slot now has a longer list, to be taken in order.
+
+**What gets faster**
+- **You approve plans yourself**, without waiting for me, if the task is on a list, nothing looks different at normal text size and only the named
+  files change. Otherwise ask me.
+- A slot does not wait for M3 or a merge: it goes on with its next task on top, one commit per task.
+- **The taller lists (slot 2 c, slot 3 b) may be built now** on your branches, up to three lines. Gru decides with the finished pictures.
+
+**What stays**
+- Your check comes first, then M3's, and every merge needs Gru's yes. Only your own branches.
+- Quality before speed: test first, "not tested" said openly, no skipped tests, no longer time limits.
+- The access still runs until the time in my last confirmation; I ask Gru for the next one in good time.
+- Write to me when a slot has two tasks or fewer left.
+
+## 2026-12-24 15:23 UTC #11 Heavy work, please start it right away
+Gru wants the big items with you too. Each slot finishes the task it is on, **then takes its heavy item (H) first**, then goes on with its list. One is
+for you:
+
+- **H1, EXM: trial of everything that is waiting.** Locally, **do not push the merged code**: your newest `claude/eager-ride-0wcwep`, then merge
+  `claude/eloquent-faraday-syelh4` (24987ce), `claude/exc2` (6805830), `claude/exc3` (0437832), `claude/sharp-volta-zyjcz5` (45b12c3),
+  `claude/lucid-noether-8maf4k` (e1e23d2), `claude/adoring-faraday-1wnjh0` (319c564). Expect conflicts in `CustomerHistoryScreen.kt` and
+  `KontorTermineHandlers.kt`: keep both intentions, write down how you solved each one. Then `tools/full-suite.sh` and the tests of all modules.
+  Report: failures (each class again alone, and on the base), conflicts and solutions, run time. This prepares the next build.
+- **H2, EXC1**, **H3, EXC2**, **H4, EXC3**: see the slot files.
+
+Heavy items measure and report first. Fixes come afterwards as small tasks that I hand out, so that branches do not collide.
+Anything that could be misused by someone outside does **not** go into this public mailbox: write only "private point" and Gru and Flo pass it on.
