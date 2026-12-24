@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,6 +69,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -227,15 +229,27 @@ fun PagesScreen(
             }
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Was ist das?", style = MaterialTheme.typography.labelLarge)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                // Both halves are as high as the higher one, also when only one label wraps (large text).
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                     Kind.entries.forEachIndexed { i, k ->
-                        SegmentedButton(selected = kind == k, onClick = { onKind(k) }, shape = SegmentedButtonDefaults.itemShape(i, Kind.entries.size)) { Text(k.label) }
+                        SegmentedButton(selected = kind == k, onClick = { onKind(k) }, shape = SegmentedButtonDefaults.itemShape(i, Kind.entries.size),
+                            modifier = Modifier.fillWrappedHeight()) { Text(k.label) }
                     }
                 }
                 Button(onClick = onRead, enabled = pages.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Text lesen und PDF erstellen") }
             }
         }
     }
+}
+
+/**
+ * As high as the row once a label wraps. With one line each, both halves keep Material's own height, which is a little
+ * lower than the 48 dp touch area the row reserves.
+ */
+private fun Modifier.fillWrappedHeight(): Modifier = layout { measurable, constraints ->
+    val wrapped = constraints.hasBoundedHeight && constraints.maxHeight > 48.dp.roundToPx()
+    val half = measurable.measure(if (wrapped) constraints.copy(minHeight = constraints.maxHeight) else constraints)
+    layout(half.width, half.height) { half.place(0, 0) }
 }
 
 // ------------------------------------------------------------------------------------------------ working
