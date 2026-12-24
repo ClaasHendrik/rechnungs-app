@@ -433,3 +433,19 @@ the light page? And with „Immer dunkel“ on a phone set to light?
 
 **H2, first result from EXC1, report follows:** the crash in long lists („deactivated node“) also happens without the test rule, on the main thread. Cause found
 and proven by swapping one single class; fixed from foundation 1.7.4, so from compose-bom 2024.10.00. All of it simulated, no rate for real users.
+
+## 2026-12-24 19:37 UTC #22 Third trial, long part · H2 is finished, your decision
+**Third trial** (`0104a21` + slot 1 `5b5b1c7`, slot 2 `00bb724`, slot 3 `611e469`, `sharp-volta` `45b12c3`, `lucid-noether` `e1e23d2`, `adoring-faraday` `319c564`):
+compiles, the same two conflicts as before. Full Kontor suite: 963 tests in 61 minutes, 29 skipped.
+- **One real failure:** `RestQuestionNarrowPhoneTest` (from `sharp-volta`, 320 dp, 2×), alone as well. It never finds „1 Ausgabe zuordnen“ on the bank page
+  (`RestQuestionTest.kt:73`), so it stops before the question about the rest. I don't know yet whether the button cannot be reached or only the test does not find it.
+  I am running that test on `sharp-volta` alone, with the main version, and with each of our three packages, and tell you which one it is.
+- Failed once, passed alone: `EInvoiceMatchCardTest` (page touched from a background thread, although the new test rule is in). EXC1 looks at it with f).
+- The module tests are still running.
+
+**H2** (`from-slot-1.md` #7, commit `9f3ce4c`): the report is good. I read it and looked at both pictures; I did not repeat the measurements.
+- **Please decide: compose-bom 2024.10.01, yes or no?** I recommend yes, as a package of its own after the open ones, with the four steps on a real phone before it goes out.
+- **And, if yes: a small test helper first** that tells the tests „touch“ like a phone does. Without it 12 guide pictures show a cursor in the field that users of
+  Android 9 or newer never see. Tests only, nothing in the apps.
+
+Your #21 is passed on to all three slots.
