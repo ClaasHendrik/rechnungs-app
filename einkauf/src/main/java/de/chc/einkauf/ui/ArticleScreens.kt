@@ -264,7 +264,7 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
         deleting = false
         if (a.ok) onSaved() else error = a.error
     }
-    val ready = supplierId != null && Money.parse(price) != null && !saving && !deleting && (id == 0L || base != null)
+    val ready = supplierId != null && Money.parse(price) != null && !saving && !deleting && (if (id == 0L) article != null else base != null)
     if (id != 0L && !filled) {
         WaitingScreen("Bezugsquelle", onBack, when {
             !loaded -> null
@@ -276,6 +276,7 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
     FormScreen(if (id == 0L) "Neue Bezugsquelle" else "Bezugsquelle", onBack, saveEnabled = ready, onSave = { error = null; saving = true }, error = error,
         extra = { if (id != 0L) TextButton(onClick = { askDelete = true }, modifier = Modifier.fillMaxWidth()) { Text("Bezugsquelle entfernen") } }) {
         article?.let { Text(it.name, style = MaterialTheme.typography.titleMedium) }
+        if (article == null && loaded) Text("Speichern können Sie, sobald Kontor antwortet.", style = MaterialTheme.typography.bodyMedium)
         if (suppliers?.isEmpty() == true) Text("Legen Sie zuerst unter „Lieferanten“ an, bei wem Sie kaufen.", style = MaterialTheme.typography.bodyMedium)
         if (suppliers == null && loaded) Text("Ihre Lieferanten erscheinen hier, sobald Kontor antwortet.", style = MaterialTheme.typography.bodyMedium)
         SelectField("Lieferant *", suppliers.orEmpty(), suppliers?.firstOrNull { it.id == supplierId }, { it.name }, { supplierId = it.id },

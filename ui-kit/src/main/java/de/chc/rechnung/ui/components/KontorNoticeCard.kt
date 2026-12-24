@@ -3,19 +3,29 @@ package de.chc.rechnung.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import de.chc.verbund.KontorConnection
 
 /** Why Kontor can't be used: not installed, another edition (other key), too old, or no answer right now (770). */
@@ -69,14 +79,36 @@ fun KontorNoticeCard(
 /**
  * [content] with the calm notice below it while a read got no answer (770): what is on screen may be incomplete, and
  * „Noch einmal versuchen“ reads it again. Nothing typed is lost. [show] false: the app already says above why Kontor
- * is not there; [content] stays where it is either way.
+ * is not there; [content] stays where it is either way. Hidden while the keyboard is open: the card below would leave
+ * no room to type (with large text none at all); it is back when the keyboard closes.
  */
 @Composable
 fun WithKontorRetry(appName: String, show: Boolean = true, content: @Composable () -> Unit) {
     val failed by KontorConnection.readFailed.collectAsState()
+    val keyboard = keyboardOpen()
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) { content() }
-        if (failed && show) KontorNoticeCard(appName, KontorAbsence.SILENT, onInstall = {},
+        if (failed && show && !keyboard) KontorNoticeCard(appName, KontorAbsence.SILENT, onInstall = {},
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp))
     }
+}
+
+/**
+ * Is the keyboard up? Two ways, since Android differs: from 15 on the window keeps its size and the keyboard is an inset;
+ * before, the window shrinks and that inset may not arrive here, so the root window is asked after each layout.
+ * (Not `isImeVisible`: that answers „yes“ until the first insets arrive.)
+ */
+@Composable
+private fun keyboardOpen(): Boolean {
+    val view = LocalView.current
+    var atRoot by remember { mutableStateOf(false) }
+    DisposableEffect(view) {
+        val look = android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            atRoot = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        }
+        view.viewTreeObserver.addOnGlobalLayoutListener(look)
+        onDispose { view.viewTreeObserver.removeOnGlobalLayoutListener(look) }
+    }
+    val inset = WindowInsets.ime.getBottom(LocalDensity.current)
+    return atRoot || inset > 0
 }

@@ -111,7 +111,7 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
     // Not connected: look again when the user comes back (e.g. after updating Kontor).
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
-        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { if (kontor != null && kontor != KontorState.CONNECTED) reload++ }
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { if (kontor != null && kontor != KontorState.CONNECTED) KontorConnection.retry() }
     }
     // „Noch einmal versuchen“: what is on screen reads Kontor again; the form keeps what was typed.
     LaunchedEffect(Unit) { KontorConnection.retries.drop(1).collect { reload++ } }
@@ -138,7 +138,7 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
                 kontor?.takeIf { it != KontorState.CONNECTED }?.let { s ->
                     KontorNoticeCard(
                         appName = "Termine",
-                        absence = s.absence() ?: KontorAbsence.SILENT, onRetry = { reload++ },
+                        absence = s.absence() ?: KontorAbsence.SILENT, onRetry = { KontorConnection.retry() },
                         onInstall = { Verbund.openKontorStorePage(context) },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     )
@@ -174,8 +174,9 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
         }
     }
     val top = stack.last()
-    // A read without an answer is said below (not while the card above already says why Kontor is not there).
-    WithKontorRetry("Termine", show = kontor == null || kontor == KontorState.CONNECTED) {
+    // A read without an answer is said below. Not while the card above already says why Kontor is not there – but on a
+    // phone that card is behind an open page, so the page keeps the notice and its button.
+    WithKontorRetry("Termine", show = kontor == null || kontor == KontorState.CONNECTED || (!wide && top != "home")) {
         // The open page has one place in the tree on narrow and wide screens, so turning a tablet keeps what was typed.
         Row(Modifier.fillMaxSize()) {
             if (wide || top == "home") Box((if (wide) Modifier.weight(0.58f) else Modifier.weight(1f)).fillMaxHeight()) { home() }

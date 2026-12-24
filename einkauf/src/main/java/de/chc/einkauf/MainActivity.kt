@@ -97,7 +97,7 @@ fun EinkaufRoot(onExit: () -> Unit) {
     // Not connected: look again when the user comes back (e.g. after updating Kontor).
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
-        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { if (kontor != null && kontor != KontorState.CONNECTED) reload++ }
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { if (kontor != null && kontor != KontorState.CONNECTED) KontorConnection.retry() }
     }
     // „Noch einmal versuchen“: what is on screen reads Kontor again; forms keep what was typed.
     LaunchedEffect(Unit) { KontorConnection.retries.drop(1).collect { reload++ } }
@@ -113,7 +113,7 @@ fun EinkaufRoot(onExit: () -> Unit) {
     val home: @Composable () -> Unit = {
         Scaffold(topBar = { TopAppBar(title = { Text("Einkauf & Lager") }) }) { pad ->
             Column(Modifier.padding(pad).fillMaxSize()) {
-                if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!) { reload++ }
+                if (kontor != null && kontor != KontorState.CONNECTED) KontorNotice(kontor!!) { KontorConnection.retry() }
                 // Five areas: on narrow phones they wrap into a second row, so none is hidden off screen.
                 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                 androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -167,8 +167,9 @@ fun EinkaufRoot(onExit: () -> Unit) {
     }
     }
     val topPage = stack.last()
-    // A read without an answer is said below (not while the card above already says why Kontor is not there).
-    WithKontorRetry("Einkauf & Lager", show = kontor == null || kontor == KontorState.CONNECTED) {
+    // A read without an answer is said below. Not while the card above already says why Kontor is not there – but on a
+    // phone that card is behind an open page, so the page keeps the notice and its button.
+    WithKontorRetry("Einkauf & Lager", show = kontor == null || kontor == KontorState.CONNECTED || (!wide && topPage != "home")) {
         // The open page has one place in the tree on narrow and wide screens, so turning a tablet keeps what was typed.
         Row(Modifier.fillMaxSize()) {
             if (wide || topPage == "home") Box((if (wide) Modifier.weight(0.42f) else Modifier.weight(1f)).fillMaxHeight()) { home() }

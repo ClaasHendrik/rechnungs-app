@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -130,5 +131,60 @@ class TermineNoAnswerTest {
             assertNull(read())
             assertTrue(KontorConnection.readFailed.value)
         }
+    }
+
+    // ---- M3: the notice itself --------------------------------------------------------------------------------------
+
+    private fun comeBack() {
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.STARTED)
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+    }
+
+    @Test fun onAPhonePageTheNoticeStaysWhileKontorStaysSilent() {
+        fake.silent += "get"
+        start("edit:1:${today.toEpochDay()}")
+        shows(card)
+        app.kontor = { KontorState.SILENT }
+        tap("Noch einmal versuchen")
+        shows(card)
+        app.kontor = { KontorState.CONNECTED }
+        answerAndRetry()
+        field("Titel").assert(hasText("TEST Brennholz liefern", substring = true))
+    }
+
+    @Test fun kontorInstalledLaterLeavesNoStaleNotice() {
+        fake.answering = false
+        app.kontor = { KontorState.MISSING }
+        start()
+        KontorConnection.reportFailedRead() // as an open page or a reminder that found no Kontor leaves it
+        app.kontor = { KontorState.CONNECTED }
+        fake.answering = true
+        comeBack()
+        // The check of Kontor runs off the main thread, which „idle“ does not wait for.
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("TEST Brennholz liefern", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        hides(card); hides("Bitte installieren Sie Kontor")
+    }
+
+    @Test fun theButtonAboveLeavesNoStaleNotice() {
+        fake.answering = false
+        app.kontor = { KontorState.SILENT }
+        start()
+        app.kontor = { KontorState.CONNECTED }
+        fake.answering = true
+        tap("Noch einmal versuchen")
+        shows("TEST Brennholz liefern"); hides(card)
+    }
+
+    @Config(sdk = [34], qualifiers = "w1000dp-h700dp-xhdpi")
+    @Test fun onATabletTheButtonAboveAlsoLoadsTheOpenForm() {
+        fake.silent += "get"
+        start("edit:1:${today.toEpochDay()}")
+        app.kontor = { KontorState.SILENT }
+        tap("Noch einmal versuchen")
+        app.kontor = { KontorState.CONNECTED }
+        fake.silent.clear()
+        tap("Noch einmal versuchen")
+        field("Titel").assert(hasText("TEST Brennholz liefern", substring = true)); hides(card)
     }
 }

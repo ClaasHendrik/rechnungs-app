@@ -1,6 +1,8 @@
 package de.chc.einkauf
 
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -256,5 +258,96 @@ class EinkaufNoAnswerTest {
             assertNull(read())
             assertTrue(KontorConnection.readFailed.value)
         }
+    }
+
+    // ---- M3: the notice itself --------------------------------------------------------------------------------------
+
+    private fun comeBack() {
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.STARTED)
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+    }
+
+    @Test fun onAPhonePageTheNoticeStaysWhileKontorStaysSilent() {
+        start()
+        fake.answering = false
+        tap("TEST Sägewerk"); shows(card)
+        app.kontor = { KontorState.SILENT }
+        tap("Noch einmal versuchen")
+        shows(card)
+        app.kontor = { KontorState.CONNECTED }
+        answerAndRetry()
+        field("Name").assert(hasText("TEST Sägewerk", substring = true))
+    }
+
+    @Test fun kontorInstalledLaterLeavesNoStaleNotice() {
+        fake.answering = false
+        app.kontor = { KontorState.MISSING }
+        start()
+        app.kontor = { KontorState.CONNECTED }
+        fake.answering = true
+        comeBack()
+        // The check of Kontor runs off the main thread, which „idle“ does not wait for.
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("TEST Sägewerk", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        hides(card); hides("Bitte installieren Sie Kontor")
+    }
+
+    @Test fun theButtonAboveLeavesNoStaleNotice() {
+        fake.answering = false
+        app.kontor = { KontorState.SILENT }
+        start()
+        app.kontor = { KontorState.CONNECTED }
+        fake.answering = true
+        tap("Noch einmal versuchen")
+        shows("TEST Sägewerk"); hides(card)
+    }
+
+    @Config(sdk = [34], qualifiers = "w1000dp-h700dp-xhdpi")
+    @Test fun onATabletTheButtonAboveAlsoLoadsTheOpenForm() {
+        start()
+        fake.answering = false
+        tap("TEST Sägewerk"); shows("Der Eintrag erscheint hier")
+        app.kontor = { KontorState.SILENT }
+        tap("Noch einmal versuchen")
+        app.kontor = { KontorState.CONNECTED }
+        fake.answering = true
+        tap("Noch einmal versuchen")
+        field("Name").assert(hasText("TEST Sägewerk", substring = true)); hides(card)
+    }
+
+    @Test fun aNewSourceWaitsForTheArticle() {
+        start()
+        tap("Artikel"); tap("TEST Rundholz Buche")
+        fake.silent += "articles"
+        scrollTap("Bezugsquelle hinzufügen")
+        shows("Speichern können Sie, sobald Kontor antwortet.")
+        scrollTap("Bitte wählen"); tap("TEST Sägewerk")
+        field("Einkaufspreis").performScrollTo().performTextInput("12,50")
+        rule.onNodeWithText("Speichern").performScrollTo().assertIsNotEnabled()
+        answerAndRetry()
+        rule.onNodeWithText("Speichern").performScrollTo().assertIsEnabled()
+    }
+
+    private fun keyboard(open: Boolean) {
+        rule.runOnUiThread {
+            val insets = androidx.core.view.WindowInsetsCompat.Builder()
+                .setInsets(androidx.core.view.WindowInsetsCompat.Type.ime(), androidx.core.graphics.Insets.of(0, 0, 0, if (open) 560 else 0))
+                .setVisible(androidx.core.view.WindowInsetsCompat.Type.ime(), open).build()
+            rule.activity.findViewById<android.view.ViewGroup>(android.R.id.content).dispatchApplyWindowInsets(insets.toWindowInsets()!!)
+        }
+        rule.waitForIdle()
+    }
+
+    /** 360 × 640 with the largest text: the card would leave no room to type above the keyboard. */
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xhdpi", fontScale = 2.0f)
+    @Test fun theNoticeMakesRoomForTheKeyboard() {
+        start()
+        fake.silent += "suppliers"
+        tap("TEST Sägewerk")
+        shows(card)
+        keyboard(true)
+        hides(card)
+        keyboard(false)
+        shows(card)
     }
 }
