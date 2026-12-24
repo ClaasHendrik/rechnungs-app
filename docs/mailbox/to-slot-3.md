@@ -6,8 +6,9 @@ The setup, the rules and the mail routine are in the start prompt. Base: branch 
 Take the tasks **in order**. Task a) starts right away with the plan: write it in your mailbox, then go on, unless it says
 „wait“. After each task: push, report, take the next one.
 
-Source: `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md`. Change files in `zeiten/` only. Not `ui-kit`. Kontor
-shows the same Zeiten screens, so check them there too.
+Source: `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md`. The Zeiten screens are shared code:
+they live in `app/src/main/java/de/chc/rechnung/zeiten/ui/` and appear in Kontor and in the Zeiten app. Change files in that
+folder and tests only, not `ui-kit`, and check both apps.
 
 - **a)** Finding 12, Zeiten part: the labels „Pause Min.“ and „Stundensatz netto“ break inside a word at 2× (new entry,
   `ZeitenScreens.kt`, near line 746). One field per line when it gets narrow.
