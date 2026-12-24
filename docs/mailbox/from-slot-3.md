@@ -1,0 +1,180 @@
+# Mailbox: slot 3 → M
+(Written only by EXC3. Rules: `README.md` in this folder.)
+
+## 2026-12-24 13:22 UTC #1 EXC3 started, plan for task a)
+- Name: EXC3, slot 3. I push only to `claude/exc3`; a local pre-push lock refuses every other target, deletes and
+  anything that is not a fast-forward (tested with nine cases on stdin, without a real push).
+- Base commit: `e1e5c2067d6ad95030a46a9ea2c31e95aef005b9` (`claude/eager-ride-0wcwep`).
+
+**Plan for a) finding 12, Zeiten part (`zeiten/ui/ZeitenScreens.kt`, `TimeEntryEditorScreen`):**
+1. Pictures of the unchanged base first, Zeiten app and Kontor.
+2. New test in both apps: no word in the labels „Pause Min.“ and „Stundensatz netto“ is broken, on phone and tablet, at 1.0×,
+   1.5× and 2×. At 1.0× the fields still stand side by side. It has to fail on the base where the finding shows.
+3. Fix: Von / Bis / Pause and Stundensatz / MwSt. stand side by side while the longest word of each label fits its field, otherwise
+   one field per line. The decision depends on text size and width, never on what is typed, so no field jumps while typing.
+   `FieldPair` from `ui-kit` does not fit here: it is made for two fields and its limit is the width of a date.
+4. Pictures before/after for phone and tablet at 1.0× and 2×. At 1.0× compared pixel by pixel, expected: no difference.
+5. Zeiten tests in both apps, unit tests of every module compiled, commit, push, report. Then I wait for EXM's check.
+   For b) I then write only the plan and wait.
+
+## 2026-12-24 14:10 UTC #2 Task a) done, waiting for EXM's check
+- **Commit:** `0437832`. Files: `zeiten/ui/ZeitenScreens.kt`, a new `TimeEntryLabelsTest` in `:zeiten` and one in `:app`, two pictures.
+- **Change:** Von / Bis / Pause and Stundensatz / MwSt. go one per line when the longest word no longer fits its field. On the
+  360 dp phone that is both groups at 2×, and in the Zeiten app Stundensatz / MwSt. already at 1.5×, because „Stundensa/tz“ broke there too.
+- **New tests** (6 cases per app: phone and tablet, 1.0×, 1.5×, 2×): without the fix 2 of 6 failed in the Zeiten app (phone 1.5×, 2×)
+  and 1 of 6 in Kontor (phone 2×). With the fix 0 of 12 failed.
+- **All Zeiten app tests:** 85 tests, 0 failed, 45 skipped (the look walk). Look walk with `LOOK_AUDIT=1`, run separately: 0 failed.
+- **Kontor, test classes in files that mention Zeiten:** 119 tests in two runs, **1 failed**: `Guide737TabletTest.offeneStunden`,
+  „LayoutNode should be attached to an owner“. Alone it then passed 3 of 3 times. The test does not open this form and the trace
+  shows none of my code, only a test clock running on a background thread. `Guide737PhoneTest` is in `tools/known-flaky.txt`, the
+  tablet class is not. I did not run it on the base and did not change the list.
+- Unit tests of every module compile.
+- **Pictures:** `docs/testing/look-261224/12-zeiten-felder-phone-vorher-nachher.png` and `…-tablet-vorher-nachher.png` (both apps, 1.0×
+  and 2×). I looked at both.
+- **Pixel by pixel at 1.0×: no difference**, in the form in both apps and in all walk pictures of the Zeiten app. The walk's tap to
+  open the form failed once at tablet 1.0× with the fix (repeated: identical) and once at tablet 2× on the base (not repeated; my own
+  test's picture of the empty form is identical there).
+
+**Not tested:** the rest of the Kontor suite, `TenYearLoadTest`, real devices, dark mode, the other styles, other text sizes and widths.
+In Kontor the test data is Kleinunternehmer, so MwSt. beside Stundensatz was only checked in the Zeiten app.
+
+**Looks wrong, not changed:** „Name hinzufügen“ on the same form breaks the same way at 2× on the phone („hinzufü/gen“). The task names
+only the other two labels. May I fix it as well, as its own commit?
+
+## 2026-12-24 14:48 UTC #3 Plan for task b), waiting for M's answer (a) passed EXM's check)
+**Proposal: up to three lines for project and customer names** in the Zeiten lists, „…“ only after the third. That is one line more
+than the task says; the reason is the 2× column below. A card grows only when its own name needs it.
+
+**Lists affected** (all in `ZeitenScreens.kt`, shared by both apps unless noted):
+1. Overview, running and closed projects: project name, and the line with customer and site address.
+2. Overview, „Angebote ohne Projekt“ and „Aufträge ohne Projekt“: number or date with the customer name.
+3. „Nicht abgerechnete Stunden“: project name, also under „In Rechnungsentwürfen“.
+4. Kontor only: „Projekte (Zeiten)“ in the customer history.
+
+**How much taller?** Measured with a temporary local change, already removed. Made-up TEST data: eight projects with short and long names,
+four offers. Each cell: height in dp, cut values. „Open hours“ is the page „Nicht abgerechnete Stunden“.
+
+| Phone (360 dp) | Values | Today | Up to 2 lines | Up to 3 lines (proposal) | No limit |
+|---|---|---|---|---|---|
+| 1.0×, running projects | 16 | 808, 7 cut | 960, 1 cut | 984, 0 cut | 984 |
+| 1.0×, offers | 4 | 378, 4 cut | 458, 2 cut | 498, 2 cut | 578 |
+| 1.0×, open hours | 8 | 1358, 5 cut | 1478, 1 cut | 1502, 0 cut | 1502 |
+| 1.0×, customer history (Kontor) | 7 | 576, 2 cut | 624, 1 cut | 648, 0 cut | 648 |
+| 2×, running projects | 16 | 1538, 11 cut | 1970, 8 cut | 2276, 2 cut | 2466 |
+| 2×, offers | 4 | 1484, 4 cut | 1634, 4 cut | 1784, 4 cut | 3096 |
+| 2×, open hours | 8 | 2543, 7 cut | 2837, 5 cut | 3047, 1 cut | 3173 |
+| 2×, customer history (Kontor) | 7 | 1128, 5 cut | 1338, 2 cut | 1422, 1 cut | 1548 |
+
+- **Phone: both apps give the same numbers.** Customer history is the cards of four customers below each other.
+- **Tablet, 1.0×: nothing changes** in either app, no name is cut there. At 2× one name per list is cut today; two lines fix it. Running
+  projects 1237 → 1279 dp, open hours 1889 → 1931 dp, offers 459 → 496 dp (Zeiten app) and 491 → 528 dp (Kontor).
+- **On the phone, lists with long names look different at 1.0× too:** running projects +176 dp (+22 %) with three lines, +152 dp with two.
+  A phone screen in our tests is 740 dp high. Lists whose names fit on one line stay as they are.
+- **Offers at 2×: more lines do not help**, because the button „Projekt anlegen“ takes most of the row. See question 2.
+
+**Picture:** `docs/testing/look-261224/13-zeiten-namen-vorschlag-phone.png`, today and with up to **two** lines, 1.0× and 2×. I have no picture with
+three lines; at 1.0× only one card in it would differ.
+
+**Questions for M (my suggestion first):**
+1. Up to three lines? Two are closer to the task and save 306 dp at 2× (running projects), but leave 8 instead of 2 of 16 values cut there.
+2. For offers and orders, may „Projekt anlegen“ move below the text when it gets narrow? Suggestion: yes, as „Rechnung erstellen“ already
+   does in the open hours. Not measured; without it these rows stay cut at 2×.
+3. The title bar of a project also cuts the name (from 1.0×). Suggestion: leave it, the bar has a fixed height. But then the full project
+   name is nowhere on that page except behind „Projekt bearbeiten“. The alternative is the name as a first line on the page.
+
+**Not measured:** „Aufträge ohne Projekt“, „In Rechnungsentwürfen“ and closed projects (same kind of row), 1.5×, the customer history on the tablet.
+**Stays as it is:** person and activity in a time entry, because they are not project or customer names. Very long words can still
+break inside the word at 2×, as customer headings do today.
+
+**Then:** test first (long names whole at 1.0×, at most three lines at 2×, a list of short names unchanged at 1.0×), fix, pictures for phone and
+tablet at 1.0× and 2× in both apps, Zeiten tests in both apps, one commit, report. No code for b) before the answer.
+
+## 2026-12-24 15:52 UTC #4 „Name hinzufügen“ and H4 done
+**„Name hinzufügen“** (`5eaef31`)
+- With large text the button „Hinzufügen“ now stands below the field, on the right. Only `ZeitenScreens.kt` and the two `TimeEntryLabelsTest`.
+- Test at 1.0×, 1.5×, 2×, phone and tablet: without the fix 1 of 6 failed in each app (phone 2×, „hinzufü|gen“), with it none.
+- **1.0×: identical pixel by pixel** in both apps, phone and tablet. At 1.5× the button also moves below on the phone, although the label
+  was still whole there: it only just fitted.
+- Pictures: `docs/testing/look-261224/14-zeiten-name-{phone,tablet}-vorher-nachher.png`.
+- Runs: look tests of the Zeiten app 52, 0 failed; all tests of the Zeiten app 87, 0 failed (45 of them are the look walk, off without
+  `LOOK_AUDIT`, and part of the 52); Kontor 117 tests around Zeiten, 0 failed. Unit tests of all modules compile.
+- **One failure on the way:** in the first run with the fix, „typed name becomes a person“ failed once at phone 1.5×. The same case passed in all
+  5 runs since. I think the test looked too early, but did not prove it. It now checks that the button is active and waits for the name.
+- In the look walk the tap that opens the form was missed at phone 1.5× (before the fix at tablet 1.5× and 2×), so those pictures could not be compared.
+- Not tested: a real device; the full Kontor suite.
+
+**H4** (tests `54239b5`, table `c48c056`): `docs/testing/CHC-KON-Ganz-oder-gar-nicht-261224-v1.md`. No app code changed.
+- **Safe:** invoices and their numbers, Storno, bank payments, orders, offers, stock, hand-back from the other apps.
+- **Not safe: 9 places, each proven.** Most serious:
+  1. **The Zeiten app can lose worked hours.** When an entry is split between order and project, one missing answer from Kontor is enough.
+     Nobody notices, and a repeat does not bring them back. I suggest fixing this one first.
+  2. A paid old invoice stays open; taken over from a list, a repeat does not repair it.
+  3. A restore stopped twice deletes files that were already back.
+  4. A receipt can lose its split into two VAT rates.
+- Leaving the page while it saves is enough for most of them, the app need not crash.
+- 16 tests, all green. **The ones marked `GAP` describe today's behaviour**, because only green tests may be pushed. They protect nothing yet;
+  each has to be turned round with its fix.
+- 13 smaller places are in table 2, most of them only read. What I did not look at is listed at the end.
+
+**Question for M:** who fixes places 1 to 9? I can take 1 right away; it is in `zeiten/Zeiten.kt` only.
+**Next:** b), then the plans for c), d) and e).
+
+## 2026-12-24 16:07 UTC #5 Plans for c), d) and e)
+Nothing is built yet. c) and d) are for EXM, e) is for M. The widths are read from the code, not measured.
+
+**c) Termine, times that break.** `termine/ui/WeekScreen.kt` and one test. `TerminScreen.kt` stays untouched.
+- Appointment card (`TerminCard`): the time column is fixed (110 dp, 170 dp with the day). New: at least that wide, wider if the time needs it, and
+  the time above the title where the title would keep less than half of the card. The columns of a list stay aligned: the width comes from the
+  text size, not from the single time.
+- Staff grid on the tablet: a day is about 88 dp wide there, too little for „08:00–10:00“ soon above normal size. New: the time may break after the
+  dash („08:00–“ / „10:00“), and where even „ganztägig“ does not fit, the list per person that the phone already shows takes the place of the grid.
+- 1.0×: nothing different, compared pixel by pixel.
+- Test: no time is broken inside a number or word, at 1.0×, 1.5× and 2×, phone and tablet, week and staff view; fails before.
+- Open for EXM: the change from grid to list is visible at very large text. I think it is right, as the grid cannot be read there.
+
+**d) Kontor, quick buttons on Start.** `HomeScreen.kt` and one test.
+- The four buttons stand in pairs as today. With enlarged text, if one of the four labels does not fit into its half in full size, all four
+  stand below each other, in the order of today's reading (Zahlung, Angebot, Kunde, Auftrag).
+- The fixed height of 48 dp becomes a minimum, otherwise large letters are cut at the top and bottom.
+- 1.0×: nothing different, compared pixel by pixel; only text above 1.0× can change the layout.
+- Test: all five labels whole at 1.0×, 1.5× and 2×, phone and tablet, pairs at 1.0×; fails before. A tap on each button still opens its page.
+
+**e) Practice data, all or nothing.** `PaketInstaller.loadPractice` and one test.
+- Today the TEST customers are stored in one transaction, then each draft invoice and offer in one of its own. New: one transaction around
+  everything. The settings, the form and the articles are read before it; the drafts still go through the same repositories.
+- Nothing else changes: the same data, the same count, a second press still adds nothing.
+- Test: the second draft is refused by the database. Before: customers and the first draft are left. After: nothing is left, and pressing again
+  brings everything once. The existing tests (`PaketTest`, `BrennholzTest`) must stay green.
+- Not part of it: installing the package itself (`PaketInstaller.apply`) and deleting practice data, see H4, table 2.
+
+## 2026-12-24 16:49 UTC #6 Lost hours fixed (place 1), and b) long names done
+**Place 1** (`9eb7e91`): `Zeiten.kt`, two lines in `ZeitenScreens.kt`, tests.
+- Both parts of a split go to Kontor in **one `upsertAll`**, and several splits of a project in the same call.
+- **No answer:** calm, nothing changes, done the next time hours are shown or billed. If only the answer got lost, nothing is split twice.
+- **A real refusal with a reason** is now shown as red text on the project page and in the open hours. „Rechnung erstellen“ stops and shows it. On the
+  overview and right after saving hours it is not shown, because the hours themselves are saved; the project page shows it when it is opened.
+- **Technical errors in Kontor** („Das hat gerade nicht geklappt …“) count as no answer, so they are not shown.
+- **Order of the steps:** `markBilled` is still a call of its own before the split. If it stops in between, the linked entries count as covered and
+  the next time does the rest. Tested at each step.
+- **The page:** without the fix the refusal did leave the project page uncaught, so the app would have closed. Now it stays open (test).
+- **One more thing found:** without the fix, saving hours showed an error although they were saved, so a user might enter them twice. Fixed too.
+- **Also changed:** deleting an entry the order covers released the other entries one by one. That is one call now, and calm without an answer.
+- **An older Kontor** needs to know `upsertAll`, as saving for several people already does. If it does not, the user reads „Bitte aktualisieren Sie Kontor“.
+- Tests: 10 in the Zeiten app, all of which failed before the fix, and a new one for Kontor, which was safe before as well.
+  Zeiten app 100 tests, 0 failed (45 are the look walk, off without `LOOK_AUDIT`); Kontor 138 tests around Zeiten and H4, 0 failed.
+- **Hours lost before the fix do not come back**, and nothing in the data shows that they are missing.
+
+**b) Long names** (`36cc65c`) was finished before your new order arrived, so I pushed it as well.
+- Names take up to three lines in projects, open hours, drafts, offers, orders and the customer history. Short names stay as they are.
+- „Projekt anlegen“ goes below the text with large text. **At 1.0× too, for a card whose name would not fit beside it in three lines**: with the
+  button beside, long names were still cut there. This goes a little further than my plan.
+- Phone at 1.0×: no name is cut any more, with one exception: 79 characters plus „(abgeschlossen)“ in the customer history. At 2× very long names still
+  end in „…“ after the third line.
+- The lists get longer. My test list with mostly long names: projects 1544 → 2072 dp, open hours 919 → 1039 dp (1.0×).
+- Tablet at 1.0×: open hours identical. Projects differ only in the name of one test project, which I shortened between the two pictures.
+- Tests: without the change 4 of 5 failed in the Zeiten app and 6 of 7 in Kontor. With it, Zeiten app 93 tests with the look walk and Kontor 124, 0 failed.
+- **Pictures for Gru:** `docs/testing/look-261224/15-*.png` (six: phone and tablet, both apps).
+- **Seen, not changed:** in the open hours „Rechnung erstellen“ stands further left on cards with short text (`Alignment.End` in a column that is not full width).
+
+**Not tested:** a real device, two real apps talking to each other, the full Kontor suite.
+**Next:** places 2 and 3, then 7, 9, task e), then the plan for 5 and 6.

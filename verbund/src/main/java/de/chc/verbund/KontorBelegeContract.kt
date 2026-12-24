@@ -51,6 +51,10 @@ object KontorBelegeContract {
     const val BANK_OPEN = "bankLine.open"
     const val BANK_OPEN_INCOMING = "bankLine.openIncoming"
     const val BANK_BY_ID = "bankLine.getById"
+    const val BANK_ADDED = "bankLine.added"              // rows added by hand; since 771
+    const val BANK_DELETE_ADDED = "bankLine.deleteAdded" // id → number of removed rows; since 771
+    /** What Kontor answers to a call it does not know, because it is older than the asking app. Must not change. */
+    const val UNKNOWN_CALL = "Kontor kennt diese Anfrage nicht. Bitte aktualisieren Sie Kontor."
     const val BANK_INSERT = "bankLine.insert"            // row → id or -1 (same dedupeKey)
     const val BANK_SET_STATUS = "bankLine.setStatus"     // id, status, invoiceId
     const val MAPPING_GET = "mapping.get"                // signature → string | null

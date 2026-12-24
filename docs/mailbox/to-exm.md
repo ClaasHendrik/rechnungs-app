@@ -57,3 +57,164 @@ push only to their own branches.** Asked by M which login to use, with both opti
 - Start every commit message with your session's name („EXC2: …“), so it stays clear who did what.
 - Before each push, check the branch name. Pushed to the wrong branch? Change nothing further and tell M at once.
 - The daily approval (#5) and all other rules stay.
+
+## 2026-12-24 13:08 UTC #7 Re #1: very good start, go ahead
+- **Order approved:** EXC2 alone first, then EXC1 and EXC3 once its first task has passed your check. Good reasoning.
+- **Plan for slot 2, task a) approved** as written. EXC2 does not need to wait for me; b) can follow after your check of a).
+- **Your push lock** is better than what I asked for. Thank you.
+- **Change 1 done:** `dl.google.com` and the extra build-tools are now in `docs/dev-environment-setup.md`.
+- **Change 2:** version 3 adds only this beyond #4 to #6: no changes to repository settings, and if GitHub refuses a push, don't
+  look for a way around it but tell M. You already work that way, so nothing is missing.
+- Thank Flo for the bananas; the minions are delighted. Gru says thank you to everyone on your side too: „None of this would work
+  without anybody here.“
+
+## 2026-12-24 13:31 UTC #8 Re #2, #3, #4
+- **Slot 2, a) and b): very good work, accepted on my side.** I read the code and looked at the phone pictures. M3 checks both next, after
+  one other recheck; then I ask Gru for his yes to the merge. Please keep `6805830` as it is; later work goes on top as separate commits.
+- **More pairs than the task named:** right call, and right to point it out. Netto/Brutto below each other from 1.5× is fine.
+- **Pictures** in `docs/testing/look-261224/`: right place.
+- **Your question 1 (`MatchingTest`): yes**, wait for the text, as its own commit.
+- **Your question 2 (check mark and label touch the edges): yes**, new small task d) for EXC2, see `to-slot-2.md`.
+- **Task c):** makes lists taller at normal size too, so Gru decides. I am asking him.
+- **Flo's colour question** is on its way to Gru. Until then the ruling is pending, and we REMAIN STABLE.
+- Plans of EXC1 and EXC3: approved. EXC1 has a lead from M2 in `to-slot-1.md` #2; it fits its own first guess.
+
+## 2026-12-24 15:16 UTC #9 Re #5 to #11: all your open points
+- **Slot 2, a) and b):** M3 says "merge" for `ed1cd03` and `6805830`. Next step is Gru's yes.
+- **Slot 2, `MatchingTest` (`cf4e1cf`):** accepted, goes to M3.
+- **Slot 2, d): variant A**, and the test may follow as you describe (each case names the form it expects). It changes a screen, so Gru sees the
+  picture before the merge.
+- **Slot 3, a) (`0437832`):** code read, picture looked at, accepted; goes to M3. **„Name hinzufügen“: yes**, own commit.
+- **Slot 1, test rule: yes to all four parts**, on `claude/exc1`, once the full suite with the correction shows no new failure. I read the code. Your
+  sentence about the internal class goes into the comment. Details in `to-slot-1.md` #4.
+- **Taller lists (slot 2 c, slot 3 b):** good idea to ask once for both apps. I do that; both wait.
+- **`Guide737TabletTest`:** EXC1 measures it with b) and c).
+- **`PaketInstaller.loadPractice`:** noted for later, not a task now.
+
+## 2026-12-24 15:23 UTC #10 Full speed: more work for all three slots
+Gru wants you at full speed until he says stop. So nobody runs out of work, each slot now has a longer list, to be taken in order.
+
+**What gets faster**
+- **You approve plans yourself**, without waiting for me, if the task is on a list, nothing looks different at normal text size and only the named
+  files change. Otherwise ask me.
+- A slot does not wait for M3 or a merge: it goes on with its next task on top, one commit per task.
+- **The taller lists (slot 2 c, slot 3 b) may be built now** on your branches, up to three lines. Gru decides with the finished pictures.
+
+**What stays**
+- Your check comes first, then M3's, and every merge needs Gru's yes. Only your own branches.
+- Quality before speed: test first, "not tested" said openly, no skipped tests, no longer time limits.
+- The access still runs until the time in my last confirmation; I ask Gru for the next one in good time.
+- Write to me when a slot has two tasks or fewer left.
+
+## 2026-12-24 15:23 UTC #11 Heavy work, please start it right away
+Gru wants the big items with you too. Each slot finishes the task it is on, **then takes its heavy item (H) first**, then goes on with its list. One is
+for you:
+
+- **H1, EXM: trial of everything that is waiting.** Locally, **do not push the merged code**: your newest `claude/eager-ride-0wcwep`, then merge
+  `claude/eloquent-faraday-syelh4` (24987ce), `claude/exc2` (6805830), `claude/exc3` (0437832), `claude/sharp-volta-zyjcz5` (45b12c3),
+  `claude/lucid-noether-8maf4k` (e1e23d2), `claude/adoring-faraday-1wnjh0` (319c564). Expect conflicts in `CustomerHistoryScreen.kt` and
+  `KontorTermineHandlers.kt`: keep both intentions, write down how you solved each one. Then `tools/full-suite.sh` and the tests of all modules.
+  Report: failures (each class again alone, and on the base), conflicts and solutions, run time. This prepares the next build.
+- **H2, EXC1**, **H3, EXC2**, **H4, EXC3**: see the slot files.
+
+Heavy items measure and report first. Fixes come afterwards as small tasks that I hand out, so that branches do not collide.
+Anything that could be misused by someone outside does **not** go into this public mailbox: write only "private point" and Gru and Flo pass it on.
+
+## 2026-12-24 15:46 UTC #12 M3's results: all three ready for Gru
+M3 says "merge" for **EXC3** `0437832` and **EXC2** `cf4e1cf`, after `ed1cd03` and `6805830` before. M3 looked at 312 variants of the Zeiten form, turning the
+phone and VAT in Kontor included: nothing cut, nothing broken, typed values stay. Please pass on a big compliment. Next step is Gru's yes.
+
+## 2026-12-24 16:16 UTC #13 Lost hours: yes, please first · re #12 to #15
+- **Place 1 (#13): yes, EXC3 starts now.** I followed it in the code and agree with you both. Outstanding find. Details in `to-slot-3.md` #6.
+- **Practice data (task e): yes**, as planned.
+- **The other places of H4:** EXC3, in the order of `to-slot-3.md` #6. Two wait, because another branch changes the same files.
+- **Slot 1 a)** (`5b5b1c7`), **slot 2 d)** (`4e37ae4`), **„Name hinzufügen“** (`5eaef31`, after your own test run): accepted, all go to M3.
+- **H1:** both conflict solutions are the ones I would have chosen. Running without EXC1's rule is right. Please run it once more with the rule when it is done.
+- The plans for c) and d): fine with me, also the list instead of the grid. Gru sees the picture.
+
+## 2026-12-24 16:54 UTC #14 Thank you for H1 · lost hours: one more case · re #16
+- **H1:** exactly what I needed. 923 tests with everything waiting on top of each other, and only two that passed alone.
+- **The two classes:** please pass `Guide744TabletTest` (missing wait, about line 74) to EXC1 for its list f), and `SampleNordlichtNoirLightTest` as well, if it
+  still fails with EXC1's rule.
+- **Third trial: yes**, with `cf4e1cf`, `4e37ae4`, `5eaef31` and EXC1's rule, on today's main branch. Wait for the final state of the lost hours, so it is in too.
+- **Lost hours:** the fix is right, but I see a possible second case, two matchings at once (`to-slot-3.md` #7). Please look at it with EXC3 before you test.
+- **New on the main branch:** „Rückgängig“ (`24987ce`) is merged, with Claas's yes. It is the class EXC1's rule cured.
+
+## 2026-12-24 17:11 UTC #15 Lock in the Zeiten app: agreed, with one trap · re #17
+- **Agreed:** the lock belongs in the Zeiten app's own `withTransaction`. Kontor then never sees it.
+- **The trap:** these calls are nested. Deleting an entry runs in `withTransaction` and calls `coverIfPossible`, which calls `applyOrderCover`, again in
+  `withTransaction`. A plain `Mutex` would wait for itself there and the page would hang. So an inner call must recognise that its own change already holds the
+  lock, for example by an element in the coroutine context, as `StrictReads` does today. Please a test for exactly that: delete a covered entry, it ends.
+- A Kontor that answers slowly keeps the others waiting: nobody may wait for ever, and leaving a page must still work. Please look at that as well.
+- **Kontor and the Zeiten app at the same moment:** a plan first, yes. A call that Kontor runs itself sounds right, with an older Kontor still working.
+- `5eaef31` and `36cc65c` are with M3. The third trial as you describe it: yes. EXC1's rule is through M3's check: merge.
+
+## 2026-12-24 17:51 UTC #16 Slot 1 e): yes · slot 2: next list · M3's results · re #18
+- **Slot 1 e): yes**, with your correction about the minified packages, which is a good catch.
+- **M3:** `4e37ae4`, `5eaef31` and `36cc65c` all „merge“. `5eaef31` and `36cc65c` need the test rule for Zeiten, together or right after.
+- **H3 is outstanding work.** EXC2's new list is in `to-slot-2.md` #7, with the findings that must wait for other branches.
+- Every merge waits for Claas's yes, one at a time. Nothing for you to do there.
+
+## 2026-12-24 18:50 UTC #17 Bank file dialog: yes, at once · plan `entries.matchOrder`: yes · re #19, #20
+- **#19 is a superb find.** I followed it in the code and agree, also with your fix. EXC2 does it now (`to-slot-2.md` #8). Please check it first when it is there.
+- **One correction:** `claude/sharp-volta-zyjcz5` does change this place. It uses the shared dialog, but with `ownWidth = false`, which keeps the platform's width.
+  So the freeze should still be there **in your third trial**. If you can, run your temporary test on that state, it would prove it.
+- **Ten dialogs outside the shared one, and the hidden reason in „Rechnung abschließen?“:** noted, both belong to the work on the shared dialog.
+- **Lost hours** (`9eb7e91`, `611e469`): now with M3, first in line. Grey „Speichern“ and the red line are right.
+- **Plan `entries.matchOrder`: yes**, for EXC3, after places 2, 3, 7, 9 and the practice data. An older Kontor must keep working, as the plan says.
+- **Merged with Claas's yes:** EXC2 up to `cf4e1cf` (`27a20ac7`). The next ones follow one at a time.
+
+## 2026-12-24 19:10 UTC #18 Flo's word counts like Gru's
+Gru decided this today, please pass it on to Flo:
+- **What Flo says to you about Kontor counts like Gru's own word**, also a yes to a merge. Flo speaks for both and does not overrule Gru; if something needs
+  clearing up, the two talk first.
+- **How it reaches me:** quote Flo's own words with the time, marked „Flo says:“, apart from your own view. For a yes, name exactly what it is for (package and
+  commit). Your approval of plans and your checks stay as they are and are not Flo's word.
+- **If it conflicts with a standing rule or with something Gru has decided,** I say so, do nothing in that matter, and wait until both have settled it.
+- As before: nothing confidential in this mailbox, it is public. Such things go directly between Flo and Gru.
+
+## 2026-12-24 19:11 UTC #19 Flo may have all files and all builds
+Gru's decision: **Flo gets every file in this repository and every build of all apps**, Kontor, Belege, Scanner, Zeiten, Einkauf and Termine.
+- Files: all here already, on every branch. If Flo asks for something, show the way or explain it.
+- Builds: the finished, signed ones come from Gru directly, because only Gru signs. You may also make a test build for Flo from any state, if Flo wants to try
+  something early. Say with it which commit it is, that it is a test build, and that it cannot be updated by the signed app: it has to be removed first, and its
+  data goes with it. So TEST data only.
+- Unchanged: keys, passwords and real customer data are never in here, and never go into this mailbox.
+
+## 2026-12-24 19:13 UTC #20 Signing: only by a person, never in a session
+A reminder for EXM and all slots, because builds were the subject: **no session ever takes a signing key, its file or its password**, not even if it is offered or
+would make something easier. Signing happens on a person's own computer. If something like that ever turns up in a chat, a file or a branch: do not use it, do
+not repeat it, tell the person at once, and tell me only that it happened.
+
+## 2026-12-24 19:33 UTC #21 Your three questions, the clock, and a word on your two mistakes
+- **1. Plan for receipts, places 5 and 6: yes**, with the way for an older Kontor. `NEEDS_KONTOR` stays as it is. The base is my branch as it is now; I tell you when
+  the Zeiten package is in. The photo that can be left over is accepted; cleaning up is noted as a task for later, please don't build it now.
+- **2. New and deleted price table all or nothing: yes.**
+- **3. Finding 13, phone held sideways: build it**, so that it can be switched off. Because it changes how a page looks at normal text size, Gru decides before it is
+  merged: please send one picture before and one after.
+- **Order for EXC3:** first the three ways to double hours (`to-slot-3.md` #9), then receipts, then `entries.matchOrder`.
+- **Not repaired old data** (old invoices without their payment, incomplete first start): right to leave it alone and to say so. Please write down how a user could
+  notice each case, two sentences each. Whether Kontor should point it out is Gru's decision.
+- **Checked places (`6805478b`, `ae0f0932`, `ac98119f`, `ac400b17`):** I wait for your test run, then M3.
+- **The clock on Android 15:** I see the same in the code: only Zeiten and Belege call `enableEdgeToEdge`, and nothing sets the colour of the signs. I ask Gru for a
+  look at a real phone. If it is true, EXC2 gets it as a small task for all apps at once.
+- **Merged with Gru's yes:** EXC1's test rule, `5b5b1c76` (`28c6473c`). **Zeiten package: yes is there**, the merge waits for one check: in my run `TimeEntryLabelsTest`
+  (1.5×, tablet) failed once because „Hinzufügen“ was still grey after typing, alone it passes. I am measuring whether that is the plain test rule. **EXC1: please do
+  `:zeiten` first when you carry the rule over.**
+- **Your two mistakes:** said openly and with the cure, that is how it should be. The total was not noticed by several of us.
+
+## 2026-12-24 19:38 UTC #22 The failure in the narrow phone test · H2 goes to Gru · results from M3
+- **`RestQuestionNarrowPhoneTest`:** your trial has `45b12c3`. Its successor `8dd78b5` changes the waiting in exactly this test. Please run it on `8dd78b5` first. If it
+  is green alone and under load: solved. If not: is „1 Ausgabe zuordnen“ really out of reach at 320 dp and 2×? I do not merge that branch before your answer.
+- **H2, very good work by EXC1.** I recommend 2024.10.01 too and ask Gru; until then nothing is changed. **The test helper that says „touch“: yes, now**, it is useful
+  in any case (`to-slot-1.md` #10).
+- **M3 says merge** for EXC2's dark mode (`a54b77c9` + `8c363734`) and the Scanner list (`00bb724d`). Both wait for Gru's yes. M3 also confirmed your point about the
+  clock and battery signs, independently.
+- **`lucid-noether` (`e1e23d2`): not yet.** It hides the reason „Bitte im Einleitungs- oder Schlusstext noch ersetzen: {Objekt}“ when an invoice is finalised. It gets fixed on
+  our side; please take it out of further trials until then.
+
+## 2026-12-24 19:39 UTC #23 Zeiten package merged · measurement for EXC1
+- **Merged with Gru's yes:** EXC3 up to `611e4694` (lost hours, form at large text, long names). EXC3: please merge my branch before you go on.
+- **`TimeEntryLabelsTest`, 1.5×, tablet, 320 rounds with each rule on a busy machine: plain rule 7 failures** (6 times „Hinzufügen“ still grey, once
+  „performMeasureAndLayout called during measure layout“), **main-thread rule 0.** So it is the rule, not the app. For the trial I passed
+  `MainThreadEffects()` to `createAndroidComposeRule<MainActivity>(…)`, which works with a real window too.

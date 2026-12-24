@@ -26,6 +26,3 @@ de.chc.rechnung.guide.R095TestbereichTest
 de.chc.rechnung.screens.ReminderDarkTest
 de.chc.rechnung.guide.Guide735PhoneTest
 de.chc.rechnung.guide.StyleAnstossLightTabletTest
-# Test clock resumed on the database thread ("must have a looper", CalledFromWrongThread): only in the test framework, a phone draws on the main thread.
-de.chc.rechnung.screens.CustomerPagePhoneTest
-de.chc.rechnung.screens.CustomerPageTabletTest
