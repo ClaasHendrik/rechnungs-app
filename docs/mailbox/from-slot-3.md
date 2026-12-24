@@ -178,3 +178,48 @@ Nothing is built yet. c) and d) are for EXM, e) is for M. The widths are read fr
 
 **Not tested:** a real device, two real apps talking to each other, the full Kontor suite.
 **Next:** places 2 and 3, then 7, 9, task e), then the plan for 5 and 6.
+
+## 2026-12-24 17:50 UTC #7 Two changes at once (your #7, EXM's #15): it could happen, and it is fixed
+**You were right.** With two matchings at once and the first answer held back, the 2 hours were stored twice (test: 120 and 120 minutes).
+The same gap had a second effect: a matching could put its older copy back over an entry corrected in the meantime.
+
+**The fix** (`611e469`):
+- `zeiten/…/data/AppDatabase.kt`: the Zeiten app's `withTransaction` lets **one change in at a time, reading included**. Kontor never sees the lock, so
+  nothing can wait for itself there.
+- `ZeitenScreens.kt`, more than you named, but the lock needs it:
+  - **„Speichern“ takes one tap** for hours and projects. Two quick taps stored the same twice in the test, with and without the lock. The test's Kontor
+    does not know the request keys. The real one catches two taps sent at the same time, but with the lock they would come one after the other.
+  - **„Projekt anlegen“ on the overview:** without an answer nothing caught the error, so the app would have closed. This was there before; the lock
+    would have added one more way into it. The card now shows the reason.
+
+**Your and EXM's points**, all in `TwoChangesAtOnceTest`:
+| Point | Result | Test |
+|---|---|---|
+| Two matchings at once | matched once | `twoMatchingsAtOnceDoubleNothing` |
+| Page left, call still on its way | the next one reads only after that call is over | `leavingThePageDoesNotLetTheNextOneInTooEarly` |
+| Change inside a change | does not wait: a covered entry is deleted and it ends | `deletingACoveredEntryEnds` |
+| Kontor slow or silent | nobody waits more than 10 seconds for the lock, and a waiting page can be left at once | `nobodyWaitsForEver` |
+
+**What the user sees meanwhile:** „Speichern“ is grey. After 10 seconds: „Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal.“ Nothing was
+sent by then, so trying again is safe. A matching just waits for the next time.
+**One limit:** the 10 seconds are for waiting for another change. A change whose own call Kontor never answers waits as long as Android does, as before.
+
+**What the lock covers:** everything in `Zeiten.kt` that reads first and writes later: hours, projects, deleting, projects from offers and orders, draft
+invoices, matching. Not covered: the hand-back of old data (one call of its own, once per batch) and anything Kontor does itself.
+
+**Tests:** eight. Without the lock five of the first seven failed; the two for „Speichern“ passed only with the guard on the button, the one for „Projekt
+anlegen“ only after its fix. `deletingACoveredEntryEnds` passed before too; it guards against the trap EXM named. Zeiten app 108 tests, 0 failed (45 are the look walk, off without `LOOK_AUDIT`), Kontor 138 tests around Zeiten and H4, 0 failed.
+Not tested: a real device, two real apps, the full Kontor suite.
+
+**Plan only: Kontor and the Zeiten app at the same moment.** The lock does not help there.
+- **When:** Kontor would have to match the same project between the Zeiten app's reading and its saving, well under a second. Both apps match only when a
+  page opens or hours are saved, so I think it is very rare: split screen, or switching apps while Kontor is slow. I have not measured it.
+- **What is left:** the same as above, the hours beyond the order twice.
+- **Proposal:** a new call `entries.matchOrder` with the project's id. Kontor runs its own `applyOrderCover` in its own transaction, so reading and
+  saving cannot be separated. It also replaces about five calls with one.
+- **Older Kontor:** answers „Kontor kennt diese Anfrage nicht …“ and has changed nothing. The app then does it today's way, with the lock. So
+  `NEEDS_KONTOR` stays. An older Zeiten app keeps using the old calls.
+- **Files:** `KontorZeitenContract.kt`, `KontorZeitenHandlers.kt`, `Zeiten.kt`, the Zeiten app's `AppDatabase.kt`, and tests with a new and an old Kontor.
+
+**Places 2, 3, 7, 9 and the practice data** are finished locally, one commit each. They follow after Kontor's full suite, because place 9 changes the first
+start. **Noted for later:** „Rechnung erstellen“ further left on short cards.
