@@ -102,6 +102,8 @@ data class Offer(
     val validUntil: LocalDate = LocalDate.now().plusDays(30),
     val acceptedAt: LocalDate? = null,
     val rejectedAt: LocalDate? = null,
+    /** Not sent over the Verbund; Kontor itself leads an offer to its order (see OfferAwareProjectDao). */
+    val orderId: Long? = null,
 ) : java.io.Serializable {
     val isDraft: Boolean get() = offerNumber == null
 

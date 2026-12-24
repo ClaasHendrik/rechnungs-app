@@ -3346,3 +3346,14 @@ by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test 
 - Known limits: an older Belege app may add a payment without a usable reference (NONREF) once more; „Schon vorhanden“ is shown only right
   after the import; an added payment cannot be deleted (planned right after 770); supplier refunds, credit notes and foreign currency are
   not matched. The column dialog for a new CSV bank must be tried on a phone.
+
+### 23.12.2026, 770: an accepted offer becomes an order or an invoice (C2; checked by M3; Claas: OK)
+- Not both. The offer's project then belongs to the order, as long as it has no order and no billed hour; projects created or linked later and
+  the copy of a cancelled order follow. If hours are already billed, the confirmation says so. Appointments stay with the offer.
+- A refused conversion says why (e.g. no default Vordruck). Known limit: with an old Zeiten app that moved its data, hours can already be billed
+  twice before the hand-back; a hint for this case is planned after 770.
+
+### 23.12.2026, 770: buttons stay usable at large text (C6; Claas: fix look findings 1–3)
+- Warning dialogs keep both buttons; the message scrolls. A row with a heading or summary plus buttons wraps or gives the text weight(1f), so a
+  button is never squeezed.
+- To watch on a device: an invoice draft on a tablet at 200 % text never got idle once in about 210 openings; cause unknown.

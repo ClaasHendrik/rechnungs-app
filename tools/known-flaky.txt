@@ -9,7 +9,6 @@ de.chc.rechnung.guide.Guide748BelegePhoneTest
 de.chc.rechnung.guide.Guide748BelegeTabletTest
 de.chc.rechnung.guide.Overdue751NoirDarkTest
 de.chc.rechnung.guide.OfferUiTest
-de.chc.rechnung.guide.R081ArtikelTest
 de.chc.rechnung.guide.R091EmpfangTest
 de.chc.rechnung.guide.SampleNordlichtIILightTest
 de.chc.rechnung.guide.StyleKlareLinieLightPhoneTest

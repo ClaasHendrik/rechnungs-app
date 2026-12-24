@@ -39,6 +39,8 @@ val syncKontorShared by tasks.registering(Sync::class) {
         exclude(
             "de/chc/rechnung/zeiten/ZeitenModels.kt",
             "de/chc/rechnung/zeiten/ZeitenMigration.kt",
+            // Kontor only: offers becoming orders and cancelled orders are handled where those records live.
+            "de/chc/rechnung/zeiten/OfferProjectToOrder.kt",
         )
     }
     // The same entities as in Kontor (same tables and columns, so the hand-over copies rows 1:1), but the foreign keys
@@ -59,7 +61,7 @@ android {
         minSdk = 26
         targetSdk = 36
         // Own numbering from 1 (M #32).
-        versionCode = 6
+        versionCode = 7
         versionName = "0.1.0"
         manifestPlaceholders["verbundPermission"] = verbundPermission
     }
