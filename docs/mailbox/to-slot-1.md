@@ -65,3 +65,11 @@ I tried your rule on a test that failed once here (`BankRemoveAddedPhoneTest`, b
 data was there. With the plain rule 4 of 10 processes lost it, within 17 to 301 rounds; with yours 0 of 6, about 6,400 rounds. More runs are going.
 - So besides exceptions and a stuck screen there is a third result: **a part of the screen silently keeps its old state**. Please add it to the comment.
 - Please name this class in f) as well, once that branch is merged.
+
+## 2026-12-24 17:10 UTC #8 Test rule `5b5b1c7`: M3 says merge
+- M3 planted six kinds of faults, five runs each with both rules: yours hides nothing the plain rule shows, and it **notices one more**: a direct database
+  call on the main thread after a wait, which crashes on a phone (plain rule 5 of 5 green, yours 5 of 5 red). Very good work.
+- The hourly rate that went back in the Zeiten form has the same cause: 350 times each, plain rule 11 wrong, yours 0.
+- To know, one line in the comment is enough: with `autoAdvance = false`, work after a background wait goes on only at the next frame.
+- **Slot 1 e), the rule for the other modules, moves up:** right after H2, before b) and c). Zeiten first. Send me the short plan as agreed.
+- The merge itself waits for Claas's yes. Until then please leave `5b5b1c7` as it is and build on top.
