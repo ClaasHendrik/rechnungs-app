@@ -29,20 +29,30 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowToast
 
-/** 771: failures are said in plain German, never with the system's text; a file that is too large is said at once. */
-@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
-class FailureMessageScreenTest : ScreenWalk() {
-
-    private fun failInserts(table: String) = app.database.openHelper.writableDatabase
+/**
+ * 771: failures are said in plain German, never with the system's text; a file that is too large is said at once.
+ * One test per class: the database lives as long as the class's JVM.
+ */
+abstract class Failures : ScreenWalk() {
+    protected fun failInserts(table: String) = app.database.openHelper.writableDatabase
         .execSQL("CREATE TRIGGER IF NOT EXISTS test_fail_$table BEFORE INSERT ON $table BEGIN SELECT RAISE(ABORT, 'open failed: ENOENT'); END")
 
     @org.junit.After fun dropTriggers() = listOf("invoices", "expenses").forEach { app.database.openHelper.writableDatabase.execSQL("DROP TRIGGER IF EXISTS test_fail_$it") }
 
-    private fun noSystemText() {
+    /** The save runs on another thread and answers on the main thread: let both get on while waiting. */
+    protected fun said() = compose.waitUntil(UI_TIMEOUT_MS) {
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        compose.onAllNodes(hasText("Nicht gespeichert.", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    protected fun noSystemText() {
         assertEquals(0, compose.onAllNodes(hasText("ENOENT", substring = true)).fetchSemanticsNodes().size)
         assertEquals(0, compose.onAllNodes(hasText("SQLite", substring = true)).fetchSemanticsNodes().size)
     }
+}
 
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class FailureOnlyOurOwnSentencesAreShownScreenTest : Failures() {
     @Test fun onlyOurOwnSentencesAreShown() {
         assertEquals(FileLimits.tooLarge(FileLimits.DOCUMENT), ownReason(IllegalArgumentException(FileLimits.tooLarge(FileLimits.DOCUMENT))))
         assertNull(ownReason(java.io.FileNotFoundException("/data/x.pdf: open failed: ENOENT (No such file or directory)")))
@@ -50,7 +60,10 @@ class FailureMessageScreenTest : ScreenWalk() {
         assertNull(ownReason(IllegalStateException("Only a draft invoice can be finalized")))
         assertNull(ownReason(IllegalArgumentException("Failed requirement.")))
     }
+}
 
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class FailureOldInvoiceThatCannotBeSavedScreenTest : Failures() {
     @Test fun oldInvoiceThatCannotBeSaved() {
         val id = seedCustomer()
         failInserts("invoices")
@@ -59,10 +72,13 @@ class FailureMessageScreenTest : ScreenWalk() {
         val amount = compose.onNode(hasText("Gesamtbetrag", substring = true) and androidx.compose.ui.test.hasSetTextAction())
         reachable(amount); amount.performTextInput("120")
         press(button("Importierte Rechnung speichern"))
-        waitForText("Nicht gespeichert.", substring = true)
+        said()
         noSystemText()
     }
+}
 
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class FailureReceiptThatCannotBeSavedScreenTest : Failures() {
     @Test fun receiptThatCannotBeSaved() {
         seedBase()
         failInserts("expenses")
@@ -73,10 +89,13 @@ class FailureMessageScreenTest : ScreenWalk() {
         val supplier = compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction())[0]
         reachable(supplier); supplier.performTextInput("TEST Laden")
         press(button("Beleg speichern"))
-        waitForText("Nicht gespeichert.", substring = true)
+        said()
         noSystemText()
     }
+}
 
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class FailureTooLargePdfIsSaidWhenPickedScreenTest : Failures() {
     /** A file another app serves as a PDF of 60 MB; it is never read, the stated size is enough. */
     class HugePdf : ContentProvider() {
         override fun onCreate() = true
@@ -108,7 +127,10 @@ class FailureMessageScreenTest : ScreenWalk() {
         press(button("Datei wählen"))
         waitForText(FileLimits.tooLarge(FileLimits.ATTACHMENT))
     }
+}
 
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class FailureTooLargeScannerFileGetsFittingAdviceScreenTest : Failures() {
     @Test fun tooLargeScannerFileGetsFittingAdvice() {
         val big = java.io.File(app.cacheDir, "TEST-gross.pdf")
         java.io.RandomAccessFile(big, "rw").use { it.setLength(FileLimits.DOCUMENT + 1) }
