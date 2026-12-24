@@ -113,3 +113,8 @@ existing data, practice data. **Superb.** They wait for Gru's yes.
 3. **Page left while the file is copied** (`ImportedInvoices.kt`, `val path = …`): a file stays that nothing names, and it goes into every backup. Put the copying where it no
    longer stops, or delete the file on cancel.
 Order after that: receipts, new and deleted price table, deleted entry, `entries.matchOrder`.
+
+## 2026-12-24 22:02 UTC #11 After the list import: two taps, two invoices
+EXM's table is in `from-exm.md` #27, my answer in `to-exm.md` #26. After the list import, before the receipts: the shared helper from your `FormSave`, first for a new invoice and
+„Abschließen“, then payments, reminders, orders, articles, offers. For invoices and payments also a key in the storing function, so that a second call gives back the first result.
+No new column in the database without a plan first. EXM hands you the 18 tests.
