@@ -46,8 +46,10 @@ class EinkaufNoAnswerTest {
 
     @After fun clean() = KontorConnection.retry()
 
-    private fun start() { rule.setContent { RechnungTheme { EinkaufRoot(onExit = {}) } }; rule.waitForIdle() }
-    private fun tap(text: String) { rule.onNodeWithText(text, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun start() { rule.setContent { RechnungTheme { EinkaufRoot(onExit = {}) } }; settle() }
+    /** The check of Kontor runs off the main thread, which „idle“ does not wait for; without this a tap can miss. */
+    private fun settle() = repeat(20) { Thread.sleep(10); rule.waitForIdle() }
+    private fun tap(text: String) { rule.onNodeWithText(text, useUnmergedTree = true).performClick(); settle() }
     private fun scrollTap(text: String) { rule.onNodeWithText(text, useUnmergedTree = true).performScrollTo().performClick(); rule.waitForIdle() }
     private fun shows(text: String) = rule.onNodeWithText(text, substring = true).assertExists()
     private fun hides(text: String) = rule.onNodeWithText(text, substring = true).assertDoesNotExist()
@@ -299,7 +301,8 @@ class EinkaufNoAnswerTest {
         app.kontor = { KontorState.CONNECTED }
         fake.answering = true
         tap("Noch einmal versuchen")
-        shows("TEST Sägewerk"); hides(card)
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("TEST Sägewerk", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        hides(card)
     }
 
     @Config(sdk = [34], qualifiers = "w1000dp-h700dp-xhdpi")
@@ -349,5 +352,16 @@ class EinkaufNoAnswerTest {
         hides(card)
         keyboard(false)
         shows(card)
+    }
+
+    @Test fun aPhonePageSaysKontorIsMissing() {
+        start()
+        fake.answering = false
+        tap("TEST Sägewerk")
+        shows(card)
+        app.kontor = { KontorState.MISSING }
+        tap("Noch einmal versuchen")
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Kontor installieren").fetchSemanticsNodes().isNotEmpty() }
+        shows("Bitte installieren Sie Kontor"); rule.onNodeWithText("Kontor hat gerade nicht geantwortet").assertDoesNotExist()
     }
 }

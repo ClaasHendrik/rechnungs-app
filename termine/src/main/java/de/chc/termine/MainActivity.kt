@@ -176,7 +176,8 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
     val top = stack.last()
     // A read without an answer is said below. Not while the card above already says why Kontor is not there – but on a
     // phone that card is behind an open page, so the page keeps the notice and its button.
-    WithKontorRetry("Termine", show = kontor == null || kontor == KontorState.CONNECTED || (!wide && top != "home")) {
+    WithKontorRetry("Termine", show = kontor == null || kontor == KontorState.CONNECTED || (!wide && top != "home"),
+        absence = kontor?.absence(), onInstall = { Verbund.openKontorStorePage(context) }) {
         // The open page has one place in the tree on narrow and wide screens, so turning a tablet keeps what was typed.
         Row(Modifier.fillMaxSize()) {
             if (wide || top == "home") Box((if (wide) Modifier.weight(0.58f) else Modifier.weight(1f)).fillMaxHeight()) { home() }

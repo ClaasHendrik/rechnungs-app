@@ -91,7 +91,10 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
     LaunchedEffect(lifecycle, retries) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            val before = kontor
             kontor = withContext(Dispatchers.IO) { KontorStatus.probe(context) }
+            // Back after Kontor was installed or updated: what was read without it is read again, no old notice stays.
+            if (before != null && before != de.chc.verbund.KontorConnection.State.CONNECTED && kontor == de.chc.verbund.KontorConnection.State.CONNECTED) de.chc.verbund.KontorConnection.retry()
             val settings = (context.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository
             withContext(Dispatchers.IO) {
                 when (kontor) {

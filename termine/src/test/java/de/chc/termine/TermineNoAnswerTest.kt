@@ -47,9 +47,11 @@ class TermineNoAnswerTest {
     @After fun clean() = KontorConnection.retry()
 
     private fun start(opened: String? = null) {
-        rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today, opened = opened) } }; rule.waitForIdle()
+        rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today, opened = opened) } }; settle()
     }
-    private fun tap(text: String) { rule.onNodeWithText(text, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    /** The check of Kontor runs off the main thread, which „idle“ does not wait for; without this a tap can miss. */
+    private fun settle() = repeat(20) { Thread.sleep(10); rule.waitForIdle() }
+    private fun tap(text: String) { rule.onNodeWithText(text, useUnmergedTree = true).performClick(); settle() }
     private fun shows(text: String) = rule.onNodeWithText(text, substring = true).assertExists()
     private fun hides(text: String) = rule.onNodeWithText(text, substring = true).assertDoesNotExist()
     private fun field(label: String) = rule.onNode(hasSetTextAction() and hasText(label, substring = true))
@@ -173,7 +175,8 @@ class TermineNoAnswerTest {
         app.kontor = { KontorState.CONNECTED }
         fake.answering = true
         tap("Noch einmal versuchen")
-        shows("TEST Brennholz liefern"); hides(card)
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("TEST Brennholz liefern", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        hides(card)
     }
 
     @Config(sdk = [34], qualifiers = "w1000dp-h700dp-xhdpi")
@@ -186,5 +189,15 @@ class TermineNoAnswerTest {
         fake.silent.clear()
         tap("Noch einmal versuchen")
         field("Titel").assert(hasText("TEST Brennholz liefern", substring = true)); hides(card)
+    }
+
+    @Test fun aPhonePageSaysKontorIsMissing() {
+        fake.silent += "get"
+        start("edit:1:${today.toEpochDay()}")
+        shows(card)
+        app.kontor = { KontorState.MISSING }
+        tap("Noch einmal versuchen")
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Kontor installieren").fetchSemanticsNodes().isNotEmpty() }
+        shows("Bitte installieren Sie Kontor"); rule.onNodeWithText("Kontor hat gerade nicht geantwortet").assertDoesNotExist()
     }
 }

@@ -80,15 +80,16 @@ fun KontorNoticeCard(
  * [content] with the calm notice below it while a read got no answer (770): what is on screen may be incomplete, and
  * „Noch einmal versuchen“ reads it again. Nothing typed is lost. [show] false: the app already says above why Kontor
  * is not there; [content] stays where it is either way. Hidden while the keyboard is open: the card below would leave
- * no room to type (with large text none at all); it is back when the keyboard closes.
+ * no room to type (with large text none at all); it is back when the keyboard closes. [absence]: what the app knows
+ * about Kontor; when it is missing or too old the card says that (with [onInstall]), not „nicht geantwortet“.
  */
 @Composable
-fun WithKontorRetry(appName: String, show: Boolean = true, content: @Composable () -> Unit) {
+fun WithKontorRetry(appName: String, show: Boolean = true, absence: KontorAbsence? = null, onInstall: () -> Unit = {}, content: @Composable () -> Unit) {
     val failed by KontorConnection.readFailed.collectAsState()
     val keyboard = keyboardOpen()
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) { content() }
-        if (failed && show && !keyboard) KontorNoticeCard(appName, KontorAbsence.SILENT, onInstall = {},
+        if (failed && show && !keyboard) KontorNoticeCard(appName, absence ?: KontorAbsence.SILENT, onInstall = onInstall,
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp))
     }
 }

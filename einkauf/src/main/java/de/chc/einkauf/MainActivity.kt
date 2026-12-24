@@ -169,7 +169,8 @@ fun EinkaufRoot(onExit: () -> Unit) {
     val topPage = stack.last()
     // A read without an answer is said below. Not while the card above already says why Kontor is not there – but on a
     // phone that card is behind an open page, so the page keeps the notice and its button.
-    WithKontorRetry("Einkauf & Lager", show = kontor == null || kontor == KontorState.CONNECTED || (!wide && topPage != "home")) {
+    WithKontorRetry("Einkauf & Lager", show = kontor == null || kontor == KontorState.CONNECTED || (!wide && topPage != "home"),
+        absence = kontor?.absence(), onInstall = { de.chc.verbund.Verbund.openKontorStorePage(context) }) {
         // The open page has one place in the tree on narrow and wide screens, so turning a tablet keeps what was typed.
         Row(Modifier.fillMaxSize()) {
             if (wide || topPage == "home") Box((if (wide) Modifier.weight(0.42f) else Modifier.weight(1f)).fillMaxHeight()) { home() }
