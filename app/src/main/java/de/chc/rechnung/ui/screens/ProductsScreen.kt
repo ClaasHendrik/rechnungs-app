@@ -460,14 +460,14 @@ private fun PriceMatrixCard(
 @Composable
 internal fun PriceCell(
     product: Product,
-    width: Dp,
-    height: Dp,
     mode: ProductPriceEntryMode,
     kleinunternehmer: Boolean,
     onPriceChange: suspend (Product, Double) -> Unit,
     focusRequester: FocusRequester?,
     onTab: (delta: Int) -> FocusRequester?,
-    onEnter: () -> FocusRequester?
+    onEnter: () -> FocusRequester?,
+    width: Dp = 104.dp,
+    height: Dp = 56.dp
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
