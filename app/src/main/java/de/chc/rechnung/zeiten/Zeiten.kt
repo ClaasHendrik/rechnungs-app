@@ -8,6 +8,7 @@ import de.chc.rechnung.data.InvoiceStatus
 import de.chc.rechnung.data.OfferLineItem
 import de.chc.rechnung.data.OrderLineItem
 import de.chc.rechnung.data.TaxRateType
+import de.chc.verbund.KontorZeitenContract
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -285,8 +286,11 @@ object Zeiten {
         dao.delete(id)
         // Another entry may now fall under the order's hours.
         if (e.invoiceId != null) {
-            app.database.timeEntryDao().forProject(e.projectId).filter { it.invoiceId == e.invoiceId }.map { it.id }
-                .let { ids -> ids.forEach { dao.getById(it)?.let { x -> dao.upsert(x.copy(invoiceId = null)) } } }
+            // The entry is deleted, so an error here must not look as if it were not. Entries that stay linked still count as covered.
+            try {
+                dao.forProject(e.projectId).filter { it.invoiceId == e.invoiceId }.map { it.copy(invoiceId = null) }
+                    .let { if (it.isNotEmpty()) saveAll(dao, it) }
+            } catch (x: Locked) { return@withTransaction }
             coverIfPossible(app, e.projectId)
         }
     }
@@ -387,14 +391,23 @@ object Zeiten {
         val order = loadOrder(app, orderId) ?: return@withTransaction
         val invoiceId = order.order.invoiceId ?: return@withTransaction
         val dao = db.timeEntryDao()
-        val plan = orderCover(dao.forProject(projectId), order.lineItems, invoiceId)
+        val entries = dao.forProject(projectId)
+        val plan = orderCover(entries, order.lineItems, invoiceId)
         if (plan.isEmpty) return@withTransaction
+        // Two steps in the Zeiten app. Stopped in between, the linked entries count as covered and the next time does the rest.
         if (plan.link.isNotEmpty()) dao.markBilled(plan.link, invoiceId)
-        plan.split.forEach { (id, covered) ->
-            val e = dao.getById(id) ?: return@forEach
-            dao.upsert(e.copy(minutes = covered, startMinute = null, endMinute = null, breakMinutes = 0, invoiceId = invoiceId))
-            dao.upsert(e.copy(id = 0, minutes = e.minutes - covered, startMinute = null, endMinute = null, breakMinutes = 0, invoiceId = null, createdAt = System.currentTimeMillis()))
+        val parts = plan.split.flatMap { (id, covered) ->
+            val e = entries.first { it.id == id }.copy(startMinute = null, endMinute = null, breakMinutes = 0)
+            listOf(e.copy(minutes = covered, invoiceId = invoiceId),
+                e.copy(id = 0, minutes = e.minutes - covered, invoiceId = null, createdAt = System.currentTimeMillis()))
         }
+        // One call for all parts: shortened first and the rest added after, the rest could get lost.
+        if (parts.isNotEmpty()) saveAll(dao, parts)
+    }
+
+    /** All or none; in the Zeiten app a refusal while saving (an IllegalArgumentException there) becomes [Locked], which the screens show. */
+    private suspend fun saveAll(dao: TimeEntryDao, entries: List<TimeEntry>) {
+        try { dao.upsertAll(entries) } catch (e: IllegalArgumentException) { throw Locked(e.message ?: KontorZeitenContract.NOT_SAVED) }
     }
 
     /**
@@ -417,18 +430,18 @@ object Zeiten {
     /** Billable minutes on an invoice, for the Storno dialog. */
     suspend fun minutesOnInvoice(app: RechnungApp, invoiceId: Long): Int = app.database.timeEntryDao().forInvoice(invoiceId).sumOf { it.minutes }
 
-    /** [applyOrderCover] for every project with an order (before showing open hours). */
-    suspend fun applyAllOrderCovers(app: RechnungApp) {
-        app.database.projectDao().getAll().filter { it.orderId != null }.forEach { coverIfPossible(app, it.id) }
-    }
+    /** [applyOrderCover] for every project with an order (before showing open hours). Returns the first reason, as [coverIfPossible]. */
+    suspend fun applyAllOrderCovers(app: RechnungApp): String? =
+        app.database.projectDao().getAll().filter { it.orderId != null }.map { coverIfPossible(app, it.id) }.firstOrNull { it != null }
 
     /**
      * [applyOrderCover], but without an answer from Kontor it waits for the next time hours are shown: what the user
-     * just saved must not look failed because of it (770).
+     * just saved must not look failed because of it (770). Returns Kontor's reason when it refused, for the pages that show the
+     * hours; null when all is done or Kontor did not answer.
      */
-    suspend fun coverIfPossible(app: RechnungApp, projectId: Long) {
-        try { applyOrderCover(app, projectId) } catch (e: Locked) { /* applied again before hours are shown or billed */ }
-    }
+    suspend fun coverIfPossible(app: RechnungApp, projectId: Long): String? =
+        try { applyOrderCover(app, projectId); null }
+        catch (e: Locked) { e.message.takeUnless { it == KontorZeitenContract.NO_KONTOR || it == KontorZeitenContract.NOT_SAVED } }
 
     /**
      * True when [e] is only "billed" by covering it with its order's invoice and that invoice is still a draft – then it

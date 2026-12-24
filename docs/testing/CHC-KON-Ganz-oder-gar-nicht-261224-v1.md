@@ -13,6 +13,8 @@ State of the code: `e1e5c20` plus the commits on `claude/exc3`, 24.12.2026. **No
 **It does not take a crash.** Nearly every save runs in the page it was started from (`rememberCoroutineScope`). Leaving the page with „Zurück“
 at that moment stops it in the same way. Only saves that another app sends into Kontor do not depend on a page of Kontor.
 
+**Update, same day:** place 1 is fixed on this branch, its tests are turned round. The page did close without the fix: that is proven now.
+
 ## How it was proven
 
 - A database trigger refuses the second write, so only the first is stored. For files, the reading of the file ends the save. In the Zeiten app
@@ -29,7 +31,7 @@ Paths without a folder are below `app/src/main/java/de/chc/rechnung/`.
 
 | # | Action | Place | What is left | Does the user notice? Can they repeat it? | Suggested fix |
 |---|---|---|---|---|---|
-| 1 | **Zeiten app:** hours of a project are matched with its order. Happens by itself after saving hours and when the project or the open hours are opened | `zeiten/Zeiten.kt:384` (`applyOrderCover`, split) | An entry of 10 h, 8 of them ordered, becomes 8 h. **The other 2 h are gone** and are never billed. **One missing answer from Kontor is enough**, the app need not be closed | Not the loss. A repeat does not bring them back | Send both parts in one call (`upsertAll`), as for a crew. In Kontor itself this is one step already |
+| 1 | **Fixed.** **Zeiten app:** hours of a project are matched with its order. Happens by itself after saving hours and when the project or the open hours are opened | `zeiten/Zeiten.kt:384` (`applyOrderCover`, split) | An entry of 10 h, 8 of them ordered, becomes 8 h. **The other 2 h are gone** and are never billed. **One missing answer from Kontor is enough**, the app need not be closed | Not the loss. A repeat does not bring them back | Send both parts in one call (`upsertAll`), as for a crew. In Kontor itself this is one step already |
 | 2 | Old invoice taken over as **paid** | `domain/ImportedInvoices.kt:44` | Invoice without its payment: listed as open, later overdue | Only by looking. A repeat makes a second one, „Alt … (2)“ | Invoice, payment and file name in one transaction; store the file first, remove it on failure |
 | 3 | Old invoices from a **list** | `umstieg/TabellenImport.kt:219` | The rest of the list is missing, and the last invoice can be without its payment | A repeat brings the rest, but skips the half one as „schon übernommen“. **It stays open for good** | Solved by 2; one transaction per line is enough |
 | 4 | **Restore** stopped, and the next start stopped too while it puts the old files back | `domain/backup/BackupService.kt:543` (`putBack`) | The start after that **deletes the files that were already back**. They are only left in the safety copy | No. The rows are there, the files are missing | Remove the mark `placing` as soon as the backup's files are gone, before the old ones are moved |

@@ -293,7 +293,7 @@ fun ProjectScreen(
     var billDialog by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
-    LaunchedEffect(id) { Zeiten.coverIfPossible(app, id) }
+    LaunchedEffect(id) { Zeiten.coverIfPossible(app, id)?.let { message = it } }
     LaunchedEffect(project?.customerId, project?.offerId, project?.orderId) {
         customer = project?.customerId?.let { app.database.customerDao().getById(it) }
         offer = project?.offerId?.let { app.database.offerDao().getWithLineItems(it) }
@@ -1005,8 +1005,8 @@ fun OpenHoursScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onOpenInv
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
     var billFor by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(Unit) { Zeiten.applyAllOrderCovers(app) }
     var message by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { Zeiten.applyAllOrderCovers(app)?.let { message = it } }
     val today = LocalDate.now()
     val open = Zeiten.openByProject(projects, entries)
     val drafts = Zeiten.hoursInDrafts(entries, invoices.filter { it.status == InvoiceStatus.DRAFT }.map { it.id }.toSet())

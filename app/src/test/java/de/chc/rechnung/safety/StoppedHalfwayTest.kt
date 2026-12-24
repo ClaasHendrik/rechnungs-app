@@ -31,6 +31,8 @@ import de.chc.rechnung.guide.GuideSeed
 import de.chc.rechnung.umstieg.TabellenImport
 import de.chc.rechnung.umstieg.Tabelle
 import de.chc.rechnung.verbund.KontorTermineHandlers
+import de.chc.rechnung.zeiten.TimeEntry
+import de.chc.rechnung.zeiten.Zeiten
 import de.chc.verbund.KontorTermineContract as C
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -103,6 +105,30 @@ class StopStornoWholeTest {
         stoppedAt("UPDATE ON invoices WHEN NEW.id = $id AND NEW.status = 'CANCELLED'") { app.invoiceRepository.cancelWithStornoInvoice(id) }
         assertEquals(before, app.database.invoiceDao().getAll().size)
         assertEquals(InvoiceStatus.FINALIZED, app.database.invoiceDao().getById(id)!!.status)
+    }
+}
+
+/** Hours split between an order and its project: both parts and the links, or the entry as it was. */
+@RunWith(AndroidJUnit4::class)
+class StopOrderCoverWholeTest {
+    @Test fun stoppedSplitLeavesTheHoursAsTheyWere(): Unit = runBlocking {
+        GuideSeed.base(app)
+        val db = app.database
+        val customer = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        val order = app.orderRepository.save(Order(customerId = customer), listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST Montage",
+            quantity = 8.0, unit = "Stunde", unitPriceNet = 45.0, taxRateType = TaxRateType.STANDARD)))
+        val project = Zeiten.projectFromOrder(app, order)
+        app.orderRepository.markStages(order, bestaetigtAt = day)
+        val dao = db.timeEntryDao()
+        val first = dao.upsert(TimeEntry(projectId = project, date = day, minutes = 300, hourlyRateNet = 45.0))
+        dao.upsert(TimeEntry(projectId = project, date = day.plusDays(1), minutes = 600, hourlyRateNet = 45.0))
+        stoppedAt("INSERT ON time_entries") { Zeiten.applyOrderCover(app, project) }
+        assertEquals(listOf(300, 600), dao.forProject(project).map { it.minutes })
+        assertNull("the link is undone too", dao.getById(first)!!.invoiceId)
+        Zeiten.applyOrderCover(app, project)
+        val (covered, open) = dao.forProject(project).partition { it.isBilled }
+        assertEquals(listOf(300, 180), covered.map { it.minutes })
+        assertEquals(listOf(420), open.map { it.minutes })
     }
 }
 
