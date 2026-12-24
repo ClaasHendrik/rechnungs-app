@@ -236,3 +236,42 @@ index e302c06..6ec0b3b 100644
 -    @get:Rule val compose = createComposeRule()
 +    @get:Rule val compose = createMainThreadComposeRule()
 ```
+
+## 2026-12-24 15:03 UTC #4 Full suite with the proposal: one side effect found, and an addition to the proposal
+**Result:** 899 tests, 2 failed, 13 skipped, in 51 minutes. No other class failed, and none needed a rerun because of load.
+Failed, also when run alone: `GuideErsterStartPhoneTest` and `GuideErsterStartTabletTest` (`ersterStartKomplett`, invoice count 0 instead of 1).
+Neither is in `known-flaky.txt`.
+
+**The new rule brings this out:** with the plain rule both classes pass. The cause is a wait in the test that never waited. After the tap on
+„Übungsdaten anlegen“ it waits for „1. Angebot in eine Rechnung umwandeln“, but that text is on the page before the tap as well.
+With the plain rule the database thread went on by itself and was finished in time, by luck. With the new rule the work goes on only
+while the test waits, as it needs the main thread. The app code is fine here.
+
+**Addition to the proposal, not built in:** wait until the button is gone; the app removes it only after everything has been created.
+Tried locally: both classes pass, one run each. No assertion changes, no time limit changes.
+```diff
+diff --git a/app/src/test/java/de/chc/rechnung/guide/GuideErsterStartTest.kt b/app/src/test/java/de/chc/rechnung/guide/GuideErsterStartTest.kt
+index c6d3bd1..8f5082d 100644
+--- a/app/src/test/java/de/chc/rechnung/guide/GuideErsterStartTest.kt
++++ b/app/src/test/java/de/chc/rechnung/guide/GuideErsterStartTest.kt
+@@ -67,2 +67,4 @@ abstract class GuideErsterStartBase : GuideHarness() {
+         tap(text("Übungsdaten anlegen"))
++        // The tasks are on the page before the data exists; the button goes only once everything has been created.
++        compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(androidx.compose.ui.test.hasText("Übungsdaten anlegen")).fetchSemanticsNodes().isEmpty() }
+         waitForText("1. Angebot in eine Rechnung umwandeln")
+```
+
+**What this means for you:** other tests may have waits like this that happen to work. The suite showed only this one, but it was a single
+full run. New tests must wait for something that appears only after the work is done.
+
+**Run time:** the rule does not make tests slower. Four classes compared side by side, plain and new rule: 29.0/29.0, 16.9/17.2,
+17.7/17.8 and 18.4/18.8 seconds. The 51 minutes are therefore probably this machine or the size of the suite; I did not run the full suite
+with the plain rule.
+
+**Not tested:** a second full run including the addition, the `GuideErsterStart` classes with the addition and the plain rule, and the
+rule in the other modules. I suggest one more full run after your yes, before I push.
+
+**Seen on the way, not changed:** the `GuideErsterStart` classes take about 200 seconds with either rule. Probably `startApp()` waits
+two full time limits for a navigation that the welcome page does not have; I only read that in the code. About three minutes per class to save, if you want it.
+
+**Question, now for the whole proposal:** may I commit the rule, its test, the line in `GuideHarness.kt` and this wait? I am waiting.
