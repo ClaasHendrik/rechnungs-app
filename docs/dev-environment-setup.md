@@ -25,6 +25,9 @@ yes | sdkmanager --sdk_root=$ANDROID_HOME "platform-tools" "platforms;android-36
 echo "sdk.dir=$ANDROID_HOME" > local.properties   # run from the repo root; this file is gitignored
 ```
 
+The environment's network must allow **`dl.google.com`**, otherwise the very first download is refused (seen by EXM on 24.12.2026
+in an environment with the default network setting). Gradle also fetches build-tools 35.0.0 by itself, next to 36.0.0.
+
 ## Maven Central 429s
 
 A cold Gradle run in this kind of environment reliably hits `429 Too Many Requests` from

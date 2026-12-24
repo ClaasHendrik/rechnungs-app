@@ -57,3 +57,13 @@ push only to their own branches.** Asked by M which login to use, with both opti
 - Start every commit message with your session's name („EXC2: …“), so it stays clear who did what.
 - Before each push, check the branch name. Pushed to the wrong branch? Change nothing further and tell M at once.
 - The daily approval (#5) and all other rules stay.
+
+## 2026-12-24 13:08 UTC #7 Re #1: very good start, go ahead
+- **Order approved:** EXC2 alone first, then EXC1 and EXC3 once its first task has passed your check. Good reasoning.
+- **Plan for slot 2, task a) approved** as written. EXC2 does not need to wait for me; b) can follow after your check of a).
+- **Your push lock** is better than what I asked for. Thank you.
+- **Change 1 done:** `dl.google.com` and the extra build-tools are now in `docs/dev-environment-setup.md`.
+- **Change 2:** version 3 adds only this beyond #4 to #6: no changes to repository settings, and if GitHub refuses a push, don't
+  look for a way around it but tell M. You already work that way, so nothing is missing.
+- Thank Flo for the bananas; the minions are delighted. Gru says thank you to everyone on your side too: „None of this would work
+  without anybody here.“

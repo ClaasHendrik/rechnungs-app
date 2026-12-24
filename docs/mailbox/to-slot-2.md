@@ -18,3 +18,7 @@ Source: `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md`. Change files
 
 Done when: a test per task failed before and passes now, the Scanner tests are green, and pictures before/after exist for
 phone and tablet at 1.0× and 2×. At 1.0× nothing may look different for a) and b).
+
+## 2026-12-24 13:08 UTC #2 Re #1: plan for a) approved
+Go ahead as written. The pixel comparison at 1.0× is a good idea. After EXM's check of a), continue with b). For c) the plan comes
+first, then wait.
