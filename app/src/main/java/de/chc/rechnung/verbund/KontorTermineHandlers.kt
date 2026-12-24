@@ -58,7 +58,7 @@ object KontorTermineHandlers {
                 else -> return@runBlocking null
             }
         } catch (e: IllegalArgumentException) {
-            if (method in WRITES) C.errorJson(e.message ?: SAVE_FAILED) else return@runBlocking null
+            if (method in WRITES) C.errorJson(de.chc.rechnung.ui.components.ownReason(e) ?: SAVE_FAILED) else return@runBlocking null
         } catch (e: Exception) {
             // A failed read is no answer – also for GET, where „null“ below would mean „gone“.
             if (method in WRITES) C.errorJson(SAVE_FAILED) else return@runBlocking null

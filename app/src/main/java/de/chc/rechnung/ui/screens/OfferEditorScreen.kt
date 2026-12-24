@@ -463,7 +463,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                             val (data, document) = renderOffer() ?: return@launch
                             runCatching { InvoicePrinting.saveToDownloads(context, data.fileBaseName, document) }
                                 .onSuccess { toast("Als PDF im Downloads-Ordner gespeichert: ${data.fileBaseName}.pdf") }
-                                .onFailure { toast("Speichern fehlgeschlagen: ${it.message}") }
+                                .onFailure { toast(de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal.")) }
                         }
                     }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("PDF speichern") }
                 }
@@ -515,7 +515,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     showFinalizeDialog = false
                     scope.launch {
                         val id = persist() ?: return@launch
-                        val problem = runCatching { app.offerRepository.finalize(id) }.exceptionOrNull()?.message
+                        val problem = runCatching { app.offerRepository.finalize(id) }.exceptionOrNull()?.let { de.chc.rechnung.ui.components.ownReason(it) ?: "Das Angebot konnte nicht abgeschlossen werden. Bitte versuchen Sie es noch einmal." }
                         if (problem != null) android.widget.Toast.makeText(context, problem, android.widget.Toast.LENGTH_LONG).show()
                         reload(id)
                         discardUnfinished()

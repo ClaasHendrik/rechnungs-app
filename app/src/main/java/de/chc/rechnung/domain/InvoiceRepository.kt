@@ -94,12 +94,12 @@ class InvoiceRepository(
             check(!customer?.customerNumber.isNullOrBlank()) { "Customer number missing" }
             // M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory invoice content - refuse rather
             // than issue a document that can't legally stand as an invoice.
-            InvoiceMandatory.firstProblem(settings, customer)?.let { error(it) }
+            InvoiceMandatory.firstProblem(settings, customer)?.let { throw de.chc.rechnung.ui.components.Refusal(it) }
             // 731: never issue an invoice with a placeholder the app cannot fill (e.g. "{Objekt}").
             val open = TextPlaceholders.unfilled((current.introText ?: settings.introText) + "\n" + settings.closingText)
-            if (open.isNotEmpty()) error("Bitte im Einleitungs- oder Schlusstext noch ersetzen: ${open.joinToString(", ")}")
+            if (open.isNotEmpty()) throw de.chc.rechnung.ui.components.Refusal("Bitte im Einleitungs- oder Schlusstext noch ersetzen: ${open.joinToString(", ")}")
             // 732: Abschlags-/Schlussrechnung rules (job named, all partial invoices deducted, …).
-            AdvanceInvoices.problem(db, current, db.invoiceLineItemDao().getForInvoice(invoiceId), settings.isKleinunternehmer)?.let { error(it) }
+            AdvanceInvoices.problem(db, current, db.invoiceLineItemDao().getForInvoice(invoiceId), settings.isKleinunternehmer)?.let { throw de.chc.rechnung.ui.components.Refusal(it) }
             val advanceJob = current.advanceGroupId?.let { AdvanceInvoices.job(db, current.customerId, it) }
             val fmt = NumberFormats.invoice(settings)
             val (seq, number) = NumberFormats.firstFree(fmt, year,
@@ -269,7 +269,7 @@ class InvoiceRepository(
         require(reason.isNotBlank()) { "Bitte einen Grund angeben." }
         db.withTransaction {
             val all = db.paymentDao().getForInvoice(payment.invoiceId)
-            val stored = all.firstOrNull { it.id == payment.id } ?: error("Zahlung nicht gefunden")
+            val stored = all.firstOrNull { it.id == payment.id } ?: throw de.chc.rechnung.ui.components.Refusal("Zahlung nicht gefunden.")
             check(stored.reversesPaymentId == null) { "Eine Stornobuchung kann nicht storniert werden." }
             check(all.none { it.reversesPaymentId == stored.id }) { "Diese Zahlung ist bereits storniert." }
             db.paymentDao().upsert(Payment(invoiceId = stored.invoiceId, amount = -stored.amount, date = today,

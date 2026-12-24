@@ -14,7 +14,7 @@ import java.time.LocalDate
 object Reminders {
     const val DEFAULT_DEADLINE_DAYS = 10L
 
-    class Problem(message: String) : Exception(message)
+    class Problem(message: String) : de.chc.rechnung.ui.components.Refusal(message)
 
     /** Open amount of the invoice today (0 when paid). */
     suspend fun openAmount(app: RechnungApp, invoiceId: Long, today: LocalDate = LocalDate.now()): BigDecimal {

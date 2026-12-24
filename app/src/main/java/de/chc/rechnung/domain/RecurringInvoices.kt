@@ -209,7 +209,7 @@ object RecurringInvoices {
         paymentTermsDays: Int? = null
     ): Long {
         val db = app.database
-        val (inv, items) = app.invoiceRepository.getInvoiceWithLineItems(invoiceId) ?: error("Rechnung nicht gefunden")
+        val (inv, items) = app.invoiceRepository.getInvoiceWithLineItems(invoiceId) ?: throw de.chc.rechnung.ui.components.Refusal("Rechnung nicht gefunden.")
         return db.withTransaction {
             val id = db.recurringInvoiceDao().upsert(
                 RecurringInvoice(

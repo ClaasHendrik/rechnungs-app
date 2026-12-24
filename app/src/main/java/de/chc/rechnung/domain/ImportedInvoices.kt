@@ -54,7 +54,7 @@ object ImportedInvoices {
         attachment: Attachment?
     ): Long {
         val db = app.database
-        val customer = db.customerDao().getById(customerId) ?: error("Kunde nicht gefunden")
+        val customer = db.customerDao().getById(customerId) ?: throw de.chc.rechnung.ui.components.Refusal("Kunde nicht gefunden.")
         val settings = app.settingsRepository.settingsFlow.first()
         val number = uniqueNumber(app, "Alt " + originalNumber.trim().ifBlank { invoiceDate.toString() })
         val id = db.invoiceDao().upsert(

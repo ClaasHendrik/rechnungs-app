@@ -23,9 +23,13 @@ class ScannerHandoverActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val h = ScannerHandover.fromJson(intent?.getStringExtra(ScannerHandover.EXTRA_JSON))
-        val file = h?.let { runCatching { stage(it) }.getOrNull() }
+        val staged = h?.let { runCatching { stage(it) } }
+        val file = staged?.getOrNull()
         if (h == null || file == null) {
-            Toast.makeText(this, "Die Übergabe vom Scanner konnte nicht gelesen werden. Bitte teilen Sie das PDF stattdessen.", Toast.LENGTH_LONG).show()
+            // Sharing has the same limit, so it is no advice for a file that is too large.
+            val text = if (staged?.exceptionOrNull() is TooLarge) "Die Datei vom Scanner ist zu groß (mehr als ${FileLimits.DOCUMENT / (1024 * 1024)} MB). Bitte scannen Sie weniger Seiten auf einmal."
+                else "Die Übergabe vom Scanner konnte nicht gelesen werden. Bitte teilen Sie das PDF stattdessen."
+            Toast.makeText(this, text, Toast.LENGTH_LONG).show()
             finish(); return
         }
         // Receipt: the confirmed values wait for the form that opens exactly this file (map job 17).
@@ -48,7 +52,9 @@ class ScannerHandoverActivity : Activity() {
         val src = intent?.data ?: return null
         val out = File(dir, if (h.art == ScannerHandover.Art.BELEG) "Beleg_Scanner.pdf" else "Rechnung_Scanner.pdf")
         val whole = contentResolver.openInputStream(src)?.use { i -> out.outputStream().use { FileLimits.copyCapped(i, it, FileLimits.DOCUMENT) } } ?: return null
-        if (!whole) { out.delete(); return null }
+        if (!whole) { out.delete(); throw TooLarge() }
         return out.takeIf { it.length() > 0 }
     }
+
+    private class TooLarge : RuntimeException()
 }

@@ -81,7 +81,7 @@ fun PriceTableDialog(existing: PriceMatrixGroup? = null, prefill: PriceMatrixGro
                             scope.launch {
                                 runCatching { PriceTables.newCategory(app.database, newCategory) }
                                     .onSuccess { c -> newCategory = ""; refresh++; val free = chosen.indexOfFirst { it == null }; if (free >= 0) chosen[free] = c.id }
-                                    .onFailure { problem = it.message }
+                                    .onFailure { problem = de.chc.rechnung.ui.components.ownReason(it) ?: "Nicht angelegt. Bitte versuchen Sie es noch einmal." }
                             }
                         }) { Text("Anlegen") }
                     }
@@ -104,7 +104,7 @@ fun PriceTableDialog(existing: PriceMatrixGroup? = null, prefill: PriceMatrixGro
                     runCatching {
                         if (existing != null) PriceTables.update(app.database, existing, name, unitId, tax)
                         else PriceTables.create(app.database, name, unitId, tax, chosen.filterNotNull())
-                    }.onSuccess { onDone() }.onFailure { problem = it.message ?: "Fehler" }
+                    }.onSuccess { onDone() }.onFailure { problem = de.chc.rechnung.ui.components.ownReason(it) ?: "Nicht gespeichert. Bitte versuchen Sie es noch einmal." }
                 }
             }) { Text(if (existing != null) "Speichern" else "Anlegen") }
         },
