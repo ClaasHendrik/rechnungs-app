@@ -33,11 +33,19 @@ class FakeTermineSource(var answering: Boolean = true) : TermineSource {
     }
     private fun <T> no(): C.Answer<T> = C.Answer(null, C.NO_ANSWER)
 
-    override suspend fun week(from: LocalDate, to: LocalDate) = if (!answering) null else C.Week(termine.map(::filled), skips.toList())
-    override suspend fun get(id: Long) = if (!answering) null else termine.firstOrNull { it.id == id }?.let(::filled)
-    override suspend fun customers() = if (!answering) null else kunden.toList()
-    override suspend fun links(customerId: Long) = if (!answering) null else links[customerId] ?: C.Links()
-    override suspend fun workers() = if (!answering) null else termine.flatMap { it.workers }.distinct().sorted()
+    /** Reads that get no answer although the rest does, by function name. */
+    val silent = mutableSetOf<String>()
+    /** As the real source: a read without an answer is reported (the retry notice). */
+    private fun <T> read(name: String, value: () -> T): T? =
+        if (answering && name !in silent) value() else { de.chc.verbund.KontorConnection.reportFailedRead(); null }
+
+    override suspend fun week(from: LocalDate, to: LocalDate) = read("week") { C.Week(termine.map(::filled), skips.toList()) }
+    // A gone appointment is an answer (without a report), as in Kontor.
+    override suspend fun find(id: Long): Found = read("get") { termine.firstOrNull { it.id == id }?.let(::filled)?.let(Found::There) ?: Found.Gone }
+        ?: Found.NoAnswer
+    override suspend fun customers() = read("customers") { kunden.toList() }
+    override suspend fun links(customerId: Long) = read("links") { links[customerId] ?: C.Links() }
+    override suspend fun workers() = read("workers") { termine.flatMap { it.workers }.distinct().sorted() }
     override suspend fun save(t: C.Termin): C.Answer<C.Termin> {
         if (!answering) return no()
         val stored = if (t.id == 0L) t.copy(id = (termine.maxOfOrNull { it.id } ?: 0) + 1) else t

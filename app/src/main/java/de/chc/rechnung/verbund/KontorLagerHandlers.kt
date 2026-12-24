@@ -7,6 +7,7 @@ import de.chc.rechnung.einkauf.StockItem
 import de.chc.rechnung.einkauf.StockMovement
 import de.chc.verbund.KontorEinkaufContract as E
 import de.chc.verbund.KontorLagerContract as C
+import de.chc.verbund.VerbundPaging
 import de.chc.rechnung.domain.Amounts
 import kotlinx.coroutines.runBlocking
 import java.math.BigDecimal
@@ -27,22 +28,31 @@ object KontorLagerHandlers {
     private fun num(s: String?): Double? = Amounts.fromWire(s)
     private fun notANumber(s: String?, what: String) = if (Amounts.isAbsurd(s)) Amounts.absurdMessage(what) else "$what ist keine Zahl."
 
-    fun call(app: RechnungApp, method: String, arg: String?): Bundle? = runBlocking {
+    fun call(app: RechnungApp, method: String, arg: String?, extras: Bundle? = null): Bundle? = runBlocking {
         if (method !in METHODS) return@runBlocking null
         val db = app.database
         try {
-            Lager.sync(db)
+            // The lists can be asked for in pages ([VerbundPaging]); the stock is booked once, for the first page.
+            val page = VerbundPaging.request(extras)
+            if (page == null || page.after == 0L) Lager.sync(db)
             when (method) {
                 C.STOCK -> {
                     val items = db.lagerDao().items().associateBy { it.productId }
                     val products = db.productDao().getAll().filter { if (arg == "all") it.productUse.isBought || items[it.id]?.tracked == true else items[it.id]?.tracked == true }
-                    E.bundle(C.stocksJson(products.map { stock(app, it, items[it.id]) }))
+                    page?.let { VerbundPaging.pageOf(it, products, { x -> x.id }, { x -> first(C.stocksJson(listOf(stock(app, x, items[x.id])))) }) }
+                        ?: E.bundle(C.stocksJson(products.map { stock(app, it, items[it.id]) }))
                 }
                 C.MOVEMENTS -> {
                     val id = arg?.toLongOrNull() ?: return@runBlocking E.bundle(C.movementsJson(emptyList()))
-                    E.bundle(C.movementsJson(db.lagerDao().movements(id).map { movement(app, it) }))
+                    val all = db.lagerDao().movements(id)
+                    page?.let { VerbundPaging.pageOf(it, all, { m -> m.id }, { m -> first(C.movementsJson(listOf(movement(app, m)))) }) }
+                        ?: E.bundle(C.movementsJson(all.map { movement(app, it) }))
                 }
-                C.REORDER_SUGGESTION -> E.bundle(C.reorderJson(reorder(app)))
+                C.REORDER_SUGGESTION -> {
+                    val all = reorder(app)
+                    page?.let { VerbundPaging.pageOf(it, all, { r -> r.productId }, { r -> first(C.reorderJson(listOf(r))) }) }
+                        ?: E.bundle(C.reorderJson(all))
+                }
                 C.SET_TRACKED -> {
                     val t = C.tracking(arg) ?: return@runBlocking E.bundle(E.errorJson(KontorEinkaufHandlers.INCOMPLETE))
                     val p = db.productDao().getById(t.productId) ?: return@runBlocking E.bundle(E.errorJson("Der Artikel wurde in Kontor nicht gefunden."))
@@ -67,6 +77,9 @@ object KontorLagerHandlers {
             E.bundle(E.errorJson("Kontor konnte das nicht ausführen. Bitte versuchen Sie es noch einmal."))
         }
     }
+
+    /** The one row of a one-row list, as the contract writes it. */
+    private fun first(json: String) = org.json.JSONArray(json).getJSONObject(0)
 
     private suspend fun stock(app: RechnungApp, p: de.chc.rechnung.data.Product, item: StockItem?): C.Stock {
         val q = app.database.lagerDao().stock(p.id)

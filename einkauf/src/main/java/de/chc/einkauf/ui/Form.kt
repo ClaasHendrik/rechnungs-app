@@ -18,6 +18,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import de.chc.verbund.KontorConnection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
@@ -32,6 +34,23 @@ import de.chc.rechnung.ui.components.actionButton
 
 @Composable
 internal fun einkaufApp(): EinkaufApp = LocalContext.current.applicationContext as EinkaufApp
+
+/** Counts „Noch einmal versuchen“: a screen that keys its read on it reads Kontor again. */
+@Composable
+internal fun kontorRetries(): Int = KontorConnection.retries.collectAsState().value
+
+/**
+ * Instead of a form that cannot be shown yet (its data is on the way, or did not come): never an empty form that looks
+ * like an empty record. [text] null while reading; the retry notice sits below.
+ */
+@Composable
+internal fun WaitingScreen(title: String, onBack: () -> Unit, text: String?) {
+    Scaffold(topBar = {
+        TopAppBar(title = { Text(title) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } })
+    }) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize().padding(horizontal = 16.dp)) { text?.let { Hint(it) } }
+    }
+}
 
 /** A form page: top bar with back, scrolling fields, a calm error text and one „Speichern“ button at the end. */
 @Composable

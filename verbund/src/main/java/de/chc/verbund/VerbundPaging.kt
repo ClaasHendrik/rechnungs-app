@@ -62,6 +62,24 @@ object VerbundPaging {
         }
     }
 
+    /**
+     * A page of a list Kontor builds anyway (hundreds of rows): [all] in the order Kontor shows it. The page is cut by id
+     * and each row carries its place as [KEY_SORT]; [json] is only asked for the rows of this page.
+     */
+    inline fun <T> pageOf(request: Request, all: List<T>, crossinline id: (T) -> Long, json: (T) -> JSONObject): Bundle =
+        page(request, all.indices.filter { id(all[it]) > request.after }.sortedBy { id(all[it]) }.take(request.limit + 1),
+            { id(all[it]) }, { json(all[it]).put(KEY_SORT, -it) })
+
+    /** The caller's side: one page's rows with their [KEY_SORT]. Throws unless [json] is exactly these rows. */
+    fun <T> sortable(json: String, rows: List<T>): List<Pair<T, Long>> {
+        val raw = JSONArray(json) // an error answer is not an array
+        check(rows.size == raw.length())
+        return rows.mapIndexed { i, row -> row to raw.getJSONObject(i).optLong(KEY_SORT) }
+    }
+
+    /** The whole list in Kontor's order: highest sort value first; rows without one stay in the order they came. */
+    fun <T> inOrder(rows: List<Pair<T, Long>>): List<T> = rows.sortedByDescending { it.second }.map { it.first }
+
     /** The `after` of the next page, or null when the list is complete. */
     fun next(answer: Bundle): Long? = if (answer.containsKey(KEY_NEXT)) answer.getLong(KEY_NEXT) else null
 

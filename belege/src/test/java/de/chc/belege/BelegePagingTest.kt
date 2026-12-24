@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.test.core.app.ApplicationProvider
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BankLine
+import de.chc.rechnung.belege.BankStatement
+import de.chc.rechnung.belege.ExpenseCorrection
 import de.chc.rechnung.belege.Expense
 import de.chc.rechnung.belege.ExpenseLine
 import de.chc.rechnung.data.TaxRateType
@@ -144,6 +146,33 @@ class BelegePagingTest {
         intercept { m, a, e -> if (++batches == 2) null else inner(m, a, e) }
         assertEquals(emptyList<ExpenseLine>(), app.database.expenseLineDao().forExpenses(ids))
         assertTrue(KontorConnection.readFailed.value)
+    }
+
+    @Test fun correctionsAndStatementsComeWholeOrNotAtAll() = runBlocking {
+        val db = kontor.db
+        val receipt = db.expenseDao().upsert(Expense(date = LocalDate.of(2026, 1, 1), supplier = "TEST Lieferant", gross = 10.0))
+        repeat(450) { i ->
+            db.expenseDao().insertCorrection(ExpenseCorrection(expenseId = receipt, field = "note", oldValue = "TEST alt $i", newValue = "TEST neu $i",
+                at = (i * 7 % 90).toLong(), device = "TEST", reason = "TEST"))
+            db.bankStatementDao().upsert(BankStatement(year = 2000 + i * 7 % 30, month = 1 + i % 12, fileName = "test-$i.pdf"))
+        }
+        val corrections = app.database.expenseDao()
+        val statements = app.database.bankStatementDao()
+        assertEquals(db.expenseDao().allCorrections(), corrections.allCorrections())
+        assertEquals(3, calls)
+        calls = 0
+        assertEquals(db.bankStatementDao().getAll(), statements.getAll())
+        assertEquals(3, calls)
+        // Older Kontor: everything at once, same order.
+        intercept { m, a, _ -> inner(m, a, null) }
+        assertEquals(db.expenseDao().allCorrections(), corrections.allCorrections())
+        assertEquals(db.bankStatementDao().getAll(), statements.getAll())
+        // The second page gets no answer: no part of either list.
+        intercept { m, a, e -> if (VerbundPaging.request(e)!!.after > 0) null else inner(m, a, e) }
+        assertEquals(emptyList<ExpenseCorrection>(), corrections.allCorrections())
+        assertEquals(emptyList<BankStatement>(), statements.getAll())
+        assertTrue(KontorConnection.readFailed.value)
+        assertTrue(runCatching { withContext(StrictReads) { statements.getAll() } }.isFailure)
     }
 
     @Test fun longTextsEndAPageEarly() {

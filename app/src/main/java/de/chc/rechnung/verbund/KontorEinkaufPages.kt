@@ -10,14 +10,21 @@ import de.chc.verbund.KontorEinkaufContract as C
 /**
  * The long Einkauf lists in pages ([VerbundPaging]); queries and row mapping as in [KontorEinkaufHandlers]. Orders and
  * received invoices are not shown in id order, so their rows carry [VerbundPaging.KEY_SORT] (Kontor's order: highest first).
+ * Articles are sorted by name and only a few hundred: built as before and cut into pages ([VerbundPaging.pageOf]).
  */
 internal object KontorEinkaufPages {
     /** Null for every other call, which is answered in full. */
     suspend fun page(app: RechnungApp, method: String, arg: String?, p: VerbundPaging.Request): Bundle? {
-        if (arg != null) return null
         val db = app.database
-        val pages = db.verbundPageDao()
         val h = KontorEinkaufHandlers
+        if (method == C.ARTICLES) {
+            val sources = db.einkaufDao().allSources().groupBy { it.productId }
+            val all = db.productDao().getAll()
+            return VerbundPaging.pageOf(p, if (arg == "all") all else all.filter { it.productUse.isBought }, { it.id },
+                { JSONObject(C.articleJson(h.article(it, sources[it.id].orEmpty()))) })
+        }
+        if (arg != null) return null
+        val pages = db.verbundPageDao()
         return when (method) {
             C.SUPPLIERS -> {
                 val details = db.einkaufDao().allSupplierDetails().associateBy { it.contactId }

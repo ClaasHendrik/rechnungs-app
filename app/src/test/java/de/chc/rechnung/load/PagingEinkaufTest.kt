@@ -8,6 +8,11 @@ import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.ContactRole
 import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.Product
+import de.chc.rechnung.data.ProductUse
+import de.chc.rechnung.einkauf.StockItem
+import de.chc.rechnung.einkauf.StockKind
+import de.chc.rechnung.einkauf.StockMovement
 import de.chc.rechnung.data.ReceivedInvoice
 import de.chc.rechnung.einkauf.PurchaseOrder
 import de.chc.rechnung.verbund.KontorVerbundProvider
@@ -27,6 +32,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 import de.chc.verbund.KontorEinkaufContract as C
+import de.chc.verbund.KontorLagerContract as L
 
 /** The Einkauf app's real client against Kontor's real provider: long lists come whole and in Kontor's order. TEST data. */
 @RunWith(RobolectricTestRunner::class)
@@ -53,9 +59,57 @@ class PagingEinkaufTest {
         }
     }
 
-    private fun source(answers: (Long) -> Boolean = { true }, older: Boolean = false) = KontorEinkaufSource(app) { pkg, method, extras ->
+    private fun source(answers: (Long) -> Boolean = { true }, older: Boolean = false) = KontorEinkaufSource(app) { pkg, method, arg, extras ->
         pages++
-        if (!answers(VerbundPaging.request(extras)!!.after)) null else Verbund.call(app, pkg, method, null, if (older) null else extras)
+        if (!answers(VerbundPaging.request(extras)!!.after)) null else Verbund.call(app, pkg, method, arg, if (older) null else extras)
+    }
+
+    /** 250 articles to buy and 20 only sold, names against the ids; all kept in stock below the minimum; one with 450 movements. */
+    private fun articles(): Long = runBlocking {
+        val db = app.database
+        val ids = (0 until 270).map { i ->
+            db.productDao().upsert(Product(name = "TEST ${if (i % 2 == 0) "a" else "B"} ${900 - i}", productUse = if (i < 250) ProductUse.EINKAUF else ProductUse.VERKAUF))
+        }
+        for (id in ids.take(250)) db.lagerDao().upsertItem(StockItem(id, true, 10.0, LocalDate.of(2026, 1, 1), 1))
+        for (i in 0 until 450) db.lagerDao().insert(StockMovement(productId = ids[0], date = LocalDate.of(2026, 1, 1).plusDays((i * 7 % 90).toLong()),
+            quantity = 0.01, kind = StockKind.KORREKTUR, documentKey = null, note = "TEST $i", createdAt = i.toLong()))
+        ids[0]
+    }
+
+    private fun wholeJson(method: String, arg: String? = null) = C.json(Verbund.call(app, app.packageName, method, arg, null))
+
+    @Test fun articlesAndStockListsComeWholeInKontorsOrder() = runBlocking {
+        val busy = articles()
+        val src = source()
+        assertEquals(C.articles(wholeJson(C.ARTICLES)), src.articles())
+        assertEquals(C.articles(wholeJson(C.ARTICLES, "all")), src.articles(all = true))
+        assertEquals(L.stocks(wholeJson(L.STOCK)), src.stock())
+        assertEquals(L.stocks(wholeJson(L.STOCK, "all")), src.stock(all = true))
+        assertEquals(L.movements(wholeJson(L.MOVEMENTS, busy.toString())), src.movements(busy))
+        assertEquals(L.reorder(wholeJson(L.REORDER_SUGGESTION)), src.reorderSuggestion())
+        assertEquals(250, src.stock()!!.size)
+        assertEquals(450, src.movements(busy)!!.size)
+        assertEquals(250, src.reorderSuggestion()!!.size)
+    }
+
+    @Test fun articlesAndStockListsWithAFailedSecondPageAreNoList() = runBlocking {
+        val busy = articles()
+        val src = source(answers = { it == 0L })
+        assertNull(src.articles())
+        assertNull(src.articles(all = true))
+        assertNull(src.stock())
+        assertNull(src.movements(busy))
+        assertNull(src.reorderSuggestion())
+    }
+
+    @Test fun articlesAndStockListsFromAnOlderKontorComeAtOnce() = runBlocking {
+        val busy = articles()
+        val src = source(older = true)
+        assertEquals(C.articles(wholeJson(C.ARTICLES, "all")), src.articles(all = true))
+        assertEquals(L.stocks(wholeJson(L.STOCK)), src.stock())
+        assertEquals(L.movements(wholeJson(L.MOVEMENTS, busy.toString())), src.movements(busy))
+        assertEquals(L.reorder(wholeJson(L.REORDER_SUGGESTION)), src.reorderSuggestion())
+        assertEquals(4, pages)
     }
 
     @After fun fresh() = AppDatabase.closeAndReset() // the next test starts with an empty database
@@ -90,8 +144,8 @@ class PagingEinkaufTest {
         val db = app.database
         val before = C.orders(whole(C.ORDERS)).map { it.id }.sorted()
         var changed = false
-        val src = KontorEinkaufSource(app) { pkg, method, extras ->
-            Verbund.call(app, pkg, method, null, extras).also {
+        val src = KontorEinkaufSource(app) { pkg, method, arg, extras ->
+            Verbund.call(app, pkg, method, arg, extras).also {
                 if (!changed) { changed = true; runBlocking {
                     db.openHelper.writableDatabase.execSQL("DELETE FROM purchase_orders WHERE id IN (${before[3]}, ${before[180]})")
                     db.einkaufDao().upsertOrder(PurchaseOrder(number = "B-2026-9999", year = 2026, seq = 9999, supplierId = db.customerDao().getAll().first().id, orderDate = LocalDate.of(2026, 2, 1)))

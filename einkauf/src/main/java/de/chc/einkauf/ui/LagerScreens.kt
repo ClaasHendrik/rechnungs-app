@@ -23,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -72,20 +71,23 @@ private fun BackBar(title: String, onBack: () -> Unit) =
 fun LagerList(reload: Int, onOpen: (Long) -> Unit, onAdd: () -> Unit, onReorder: () -> Unit) {
     val app = einkaufApp()
     var stock by remember { mutableStateOf<List<L.Stock>?>(null) }
-    var reorder by remember { mutableIntStateOf(0) }
+    /** How many are below their minimum; null = Kontor did not say (never shown as „none“). */
+    var reorder by remember { mutableStateOf<Int?>(0) }
     var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(reload) {
         stock = app.source.stock()
-        reorder = app.source.reorderSuggestion()?.size ?: 0
+        reorder = app.source.reorderSuggestion()?.size
         loaded = true
     }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (loaded && stock == null) item { Hint("Kontor antwortet gerade nicht. Bitte öffnen Sie Kontor einmal und versuchen Sie es dann erneut.") }
-            if (reorder > 0) item {
+            if (loaded && stock == null) item { Hint("Ihr Lagerbestand erscheint hier, sobald Kontor antwortet.") }
+            if (stock != null && reorder == null) item { Hint("Ob etwas nachzubestellen ist, sehen Sie, sobald Kontor antwortet.") }
+            val below = reorder ?: 0
+            if (below > 0) item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(if (reorder == 1) "1 Artikel ist unter dem Mindestbestand." else "$reorder Artikel sind unter dem Mindestbestand.",
+                        Text(if (below == 1) "1 Artikel ist unter dem Mindestbestand." else "$below Artikel sind unter dem Mindestbestand.",
                             style = MaterialTheme.typography.bodyMedium)
                         Button(onClick = onReorder, modifier = Modifier.actionButton()) { Text("Nachbestellen") }
                     }
@@ -119,9 +121,15 @@ private fun StockCard(s: L.Stock, onClick: () -> Unit) {
 fun LagerAddScreen(onBack: () -> Unit, onOpen: (Long) -> Unit) {
     val app = einkaufApp()
     var list by remember { mutableStateOf<List<L.Stock>?>(null) }
-    LaunchedEffect(Unit) { list = app.source.stock(all = true)?.filter { !it.tracked } }
+    var loaded by remember { mutableStateOf(false) }
+    val retries = kontorRetries()
+    LaunchedEffect(retries) {
+        app.source.stock(all = true)?.let { all -> list = all.filter { !it.tracked } }
+        loaded = true
+    }
     Scaffold(topBar = { BackBar("Bestand führen für …", onBack) }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (loaded && list == null) item { Hint("Ihre Artikel erscheinen hier, sobald Kontor antwortet.") }
             if (list?.isEmpty() == true) item { Hint("Sie führen schon für alle Artikel einen Bestand.") }
             items(list.orEmpty(), key = { it.productId }) { s ->
                 Card(Modifier.fillMaxWidth().clickable(onClickLabel = "öffnen") { onOpen(s.productId) }) {
@@ -137,7 +145,8 @@ fun LagerAddScreen(onBack: () -> Unit, onOpen: (Long) -> Unit) {
 fun StockScreen(productId: Long, reload: Int, onBack: () -> Unit, onCorrect: () -> Unit, onChanged: () -> Unit) {
     val app = einkaufApp()
     var stock by remember { mutableStateOf<L.Stock?>(null) }
-    var movements by remember { mutableStateOf<List<L.Movement>>(emptyList()) }
+    var movements by remember { mutableStateOf<List<L.Movement>?>(null) }
+    var gone by remember { mutableStateOf(false) }
     var tracked by rememberSaveable { mutableStateOf(false) }
     var min by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -146,9 +155,12 @@ fun StockScreen(productId: Long, reload: Int, onBack: () -> Unit, onCorrect: () 
     /** Changed by hand and not saved yet: a new read from Kontor must not overwrite it. */
     var edited by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(productId, reload) {
-        stock = app.source.stock(all = true)?.firstOrNull { it.productId == productId }
+        app.source.stock(all = true)?.let { all ->
+            stock = all.firstOrNull { it.productId == productId }
+            gone = stock == null
+        }
         stock?.let { if (!edited) { tracked = it.tracked; min = Money.qtyField(it.minStock) } }
-        movements = app.source.movements(productId).orEmpty()
+        app.source.movements(productId)?.let { movements = it }
         loaded = true
     }
     val s = stock
@@ -163,7 +175,7 @@ fun StockScreen(productId: Long, reload: Int, onBack: () -> Unit, onCorrect: () 
     Scaffold(topBar = { BackBar(s?.name ?: "Bestand", onBack) }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (s == null) {
-                if (loaded) item { Hint("Dieser Artikel ist in Kontor gerade nicht zu finden.") }
+                if (loaded) item { Hint(if (gone) "Dieser Artikel ist in Kontor gerade nicht zu finden." else "Der Bestand erscheint hier, sobald Kontor antwortet.") }
                 return@LazyColumn
             }
             if (s.tracked) item {
@@ -174,7 +186,7 @@ fun StockScreen(productId: Long, reload: Int, onBack: () -> Unit, onCorrect: () 
                 }
             }
             item {
-                Row(Modifier.fillMaxWidth().toggleable(tracked, role = Role.Switch) { tracked = it }.padding(vertical = 8.dp),
+                Row(Modifier.fillMaxWidth().toggleable(tracked, role = Role.Switch) { tracked = it; edited = true }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Bestand führen", style = MaterialTheme.typography.bodyLarge)
@@ -185,14 +197,16 @@ fun StockScreen(productId: Long, reload: Int, onBack: () -> Unit, onCorrect: () 
                     Switch(tracked, null)
                 }
             }
-            if (tracked) item { Field("Mindestbestand (${s.unit}, freiwillig)", min, number = true) { min = it } }
+            if (tracked) item { Field("Mindestbestand (${s.unit}, freiwillig)", min, number = true) { min = it; edited = true } }
             error?.let { item { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) } }
             if (changed) item { Button(onClick = { error = null; saving = true }, enabled = !saving, modifier = Modifier.actionButton()) { Text("Übernehmen") } }
             if (s.tracked) {
                 item { OutlinedButton(onClick = onCorrect, modifier = Modifier.actionButton()) { Text("Bestand korrigieren") } }
                 item { Section("Bewegungen") }
-                if (movements.isEmpty()) item { Hint("Noch keine Bewegungen.") }
-                items(movements, key = { it.id }) { m -> MovementRow(m, s.unit) }
+                val booked = movements
+                if (booked == null) item { Hint("Die Bewegungen erscheinen hier, sobald Kontor antwortet.") }
+                else if (booked.isEmpty()) item { Hint("Noch keine Bewegungen.") }
+                items(booked.orEmpty(), key = { it.id }) { m -> MovementRow(m, s.unit) }
             }
         }
     }
@@ -215,12 +229,17 @@ private fun MovementRow(m: L.Movement, unit: String) {
 fun CorrectStockScreen(productId: Long, onBack: () -> Unit, onSaved: () -> Unit) {
     val app = einkaufApp()
     var stock by remember { mutableStateOf<L.Stock?>(null) }
+    var loaded by remember { mutableStateOf(false) }
     var counted by rememberSaveable { mutableStateOf("") }
     // Kontor keeps a reason with every correction; „Gezählt“ is the usual one, so it is already filled in.
     var note by rememberSaveable { mutableStateOf("Gezählt") }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
-    LaunchedEffect(productId) { stock = app.source.stock(all = true)?.firstOrNull { it.productId == productId } }
+    val retries = kontorRetries()
+    LaunchedEffect(productId, retries) {
+        app.source.stock(all = true)?.let { all -> stock = all.firstOrNull { it.productId == productId } }
+        loaded = true
+    }
     LaunchedEffect(saving) {
         if (!saving) return@LaunchedEffect
         val a = app.source.correct(L.Correction(productId, Money.wireQty(Money.parse(counted)) ?: "0", note.trim()))
@@ -230,6 +249,7 @@ fun CorrectStockScreen(productId: Long, onBack: () -> Unit, onSaved: () -> Unit)
     val s = stock
     FormScreen("Bestand korrigieren", onBack, saveEnabled = s != null && Money.parse(counted) != null && note.isNotBlank() && !saving,
         onSave = { error = null; saving = true }, error = error) {
+        if (s == null && loaded) Hint("Der Bestand erscheint hier, sobald Kontor antwortet.")
         if (s != null) {
             Text(s.name, style = MaterialTheme.typography.titleMedium)
             Text("Laut Kontor: " + qty(s.quantity, s.unit), style = MaterialTheme.typography.bodyMedium)
@@ -249,12 +269,15 @@ fun ReorderScreen(reload: Int, onBack: () -> Unit, onOrder: (Long) -> Unit, onOp
     val app = einkaufApp()
     var lines by remember { mutableStateOf<List<L.ReorderLine>?>(null) }
     var suppliers by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
+    var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(reload) {
         lines = app.source.reorderSuggestion()
-        suppliers = app.source.suppliers().orEmpty().associate { it.id to it.name }
+        app.source.suppliers()?.let { s -> suppliers = s.associate { it.id to it.name } }
+        loaded = true
     }
     Scaffold(topBar = { BackBar("Nachbestellen", onBack) }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (loaded && lines == null) item { Hint("Was nachzubestellen ist, erscheint hier, sobald Kontor antwortet.") }
             if (lines?.isEmpty() == true) item { Hint("Alles da – kein Artikel ist unter dem Mindestbestand.") }
             val groups = lines.orEmpty().groupBy { it.supplierId }
             groups.filterKeys { it != null }.forEach { (supplierId, group) ->

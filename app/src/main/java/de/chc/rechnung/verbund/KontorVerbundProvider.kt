@@ -62,7 +62,7 @@ class KontorVerbundProvider : ContentProvider() {
             // Einkauf app (Z, KontorEinkaufContract by S): Einkauf's data lives in Kontor's database.
             in KontorEinkaufHandlers.METHODS -> KontorEinkaufHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras)
             in KontorBelegeHandlers.METHODS -> KontorBelegeHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras)
-            in KontorLagerHandlers.METHODS -> KontorLagerHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg)
+            in KontorLagerHandlers.METHODS -> KontorLagerHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras)
             // Termine app (S, KontorTermineContract, schema 41).
             in KontorTermineHandlers.METHODS -> KontorTermineHandlers.call(ctx.applicationContext as de.chc.rechnung.RechnungApp, method, arg, extras)
             // Record matching for the Scanner (S, KontorKontakteContract, M #48.2).
