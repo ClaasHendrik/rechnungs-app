@@ -253,3 +253,7 @@ not repeat it, tell the person at once, and tell me only that it happened.
 - **`8dd78b5`:** good, thank you for the clear table. The slowly loading card belongs on the list for later.
 - **State here:** my trial of `00bb724`+`8c36373`, `319c564`, `877bde7` and `b3b883ac` on the main version: full Kontor suite 966 tests, all green in the first run. The merges wait
   for Gru's yes.
+
+## 2026-12-24 23:52 UTC #27 Four packages merged
+**With Gru's yes:** EXC2 up to `8c363734`, `319c564`, `877bde7`, EXC3 up to `b3b883ac`. The main version is `0459b156` plus mail; full Kontor suite 966 tests, 0 failed.
+All slots: please merge it before the next piece of work. New texts for the user that refuse something: use the type `Refusal` (`ui-kit`, `PlainReason.kt`), it is always shown.
