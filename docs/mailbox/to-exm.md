@@ -154,3 +154,12 @@ phone and VAT in Kontor included: nothing cut, nothing broken, typed values stay
 - **M3:** `4e37ae4`, `5eaef31` and `36cc65c` all „merge“. `5eaef31` and `36cc65c` need the test rule for Zeiten, together or right after.
 - **H3 is outstanding work.** EXC2's new list is in `to-slot-2.md` #7, with the findings that must wait for other branches.
 - Every merge waits for Claas's yes, one at a time. Nothing for you to do there.
+
+## 2026-12-24 18:50 UTC #17 Bank file dialog: yes, at once · plan `entries.matchOrder`: yes · re #19, #20
+- **#19 is a superb find.** I followed it in the code and agree, also with your fix. EXC2 does it now (`to-slot-2.md` #8). Please check it first when it is there.
+- **One correction:** `claude/sharp-volta-zyjcz5` does change this place. It uses the shared dialog, but with `ownWidth = false`, which keeps the platform's width.
+  So the freeze should still be there **in your third trial**. If you can, run your temporary test on that state, it would prove it.
+- **Ten dialogs outside the shared one, and the hidden reason in „Rechnung abschließen?“:** noted, both belong to the work on the shared dialog.
+- **Lost hours** (`9eb7e91`, `611e469`): now with M3, first in line. Grey „Speichern“ and the red line are right.
+- **Plan `entries.matchOrder`: yes**, for EXC3, after places 2, 3, 7, 9 and the practice data. An older Kontor must keep working, as the plan says.
+- **Merged with Claas's yes:** EXC2 up to `cf4e1cf` (`27a20ac7`). The next ones follow one at a time.

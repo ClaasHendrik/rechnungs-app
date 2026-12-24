@@ -73,3 +73,15 @@ But other branches that wait for their merge already change some of these files.
 
 **Wait until I say so:** 1 and 6 (the dialog: `claude/sharp-volta-zyjcz5` has already rebuilt its answers, which should settle 6; the scrolling text comes on top
 of it), 2, 3, 4, 5, 9, 10, 12. EXM approves the plans under the usual conditions; plans that change something visible at 1.0× come to me.
+
+## 2026-12-24 18:50 UTC #8 First: the bank file dialog on the phone · finding 8 accepted
+**1. Now, before everything else:** `CsvMappingDialog` in `belege/bank/BankLinesUi.kt:150` uses the shared dialog, as EXM describes in `from-exm.md` #19.
+- Only this dialog, not the import of the file. Its width changes with it, that is intended.
+- **Do not take `ownWidth = false`** from `claude/sharp-volta-zyjcz5`. That branch changes this place too, but keeps the old width, and with it the freeze. I
+  solve the conflict when it is merged.
+- Tests: phone 360 and 411 dp, 1.0× and 2×, dialog appears, a column can be chosen, „Einlesen“ reads the file; each case with a time limit, red before.
+  `Guide748` shows the dialog on the phone as well. Look for the same in the Belege app, which shows this page too.
+- One commit of its own on top of your branch, nothing else in it.
+
+**2. Then** finding 11 and the rest of the list as before. Finding 8 (`a54b77c`, `8c36373`) goes to M3, very thorough, also the case „Immer dunkel“.
+**Merged today:** your work up to `cf4e1cf`, with Claas's yes. Thank you!

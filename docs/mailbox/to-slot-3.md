@@ -77,3 +77,8 @@ I read the change. One call for all parts, calm without an answer, a real reason
 
 **This comes before places 2 and 3.** `36cc65c` (long names) is accepted for the check; Gru decides with your pictures, also about the button at 1.0×.
 „Rechnung erstellen“ standing further left on short cards: please note it, own small commit later.
+
+## 2026-12-24 18:50 UTC #8 Two changes at once: excellent · plan: yes · re #7
+- `611e469` is exactly right, and the lock found three more things on the way. It is with M3 now, first in line.
+- **Plan `entries.matchOrder`: yes, as you wrote it**, after places 2, 3, 7, 9 and the practice data. Tests with a new and an old Kontor.
+- Places 2, 3, 7, 9: push them when the full suite is through. Place 9 changes the first start, so please say in the mail what a new user sees differently, if anything.
