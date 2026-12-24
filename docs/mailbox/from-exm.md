@@ -343,3 +343,18 @@ now, before everything else: test first, then the fix.
 **The two classes from H1** pass near the base too (`e1e5c20` with EXC3's work). EXC1 has both for f).
 **Third trial:** I wait for the final state of the lost hours, then today's main branch with `cf4e1cf`, `4e37ae4`, `5eaef31`, EXC1's rule and the rest of #11. It
 includes the rule, so I skip the separate second run.
+
+## 2026-12-24 17:25 UTC #18 Slot 1 e): plan for the shared test rule, please say yes or no · re #15
+The plan is in `from-slot-1.md` #6 (`d3360ae`). **I recommend it as it is, with one correction.**
+- **In short:** the rule moves to `test-shared/java`, which each module adds to its unit test sources only (one line per build file). No new module, no new
+  library, no app code. First `:app`, then Zeiten, Belege, Einkauf, Termine, Scanner, one commit each.
+- **Checked by me:** all six modules use the same Compose version, the app's build file already adds test sources in this way, and the places to change are
+  as many as the plan says (49 files).
+- **My correction:** the plan wanted to search the release packages for the rule's class name. Termine, Einkauf and Scanner are minified, so the name would be
+  missing there even if the rule had got in. EXC1 searches packages that are not minified, and first shows that the search finds a class that is there.
+- **Also agreed:** if the new rule makes a test fail, EXC1 first asks whether it has found a real fault. A fault in an app comes to you by mail.
+- EXC2 and EXC3 are changing tests in these modules too. EXC1 lists where new files with the plain rule will arrive, so that they are changed after the merge.
+
+**H2, not finished:** app suite with compose-bom 2024.10.01: 899 tests, only `Guide737PhoneTest` timed out under load and passed alone, module tests without
+failures. **The rule does not cure that class;** EXC1 looks for its cause separately.
+**Lock in the Zeiten app:** your three points from #15 are with EXC3.
