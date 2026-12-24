@@ -24,7 +24,9 @@ Termine Build 6, Zeiten & Projekte Build 7. Bitte alle Apps darüber installiere
 ## Sicherheit Ihrer Daten
 
 - Eine Bestellung behält beim Ändern die angekommene Ware (TF 183).
-- Ein viel zu großer Betrag wird mit einer klaren Meldung abgelehnt (TF 184).
+- Ein viel zu großer Betrag wird mit einer klaren Meldung abgelehnt (TF 184), auch Mengen und Preise in Rechnung, Angebot,
+  Auftrag und Artikel.
+- Kann Kontor eine über „Teilen“ gesendete E-Rechnung nicht übernehmen, steht dort jetzt der Grund.
 - Eingaben bleiben beim Drehen des Geräts erhalten, auch in Belege, Zeiten, Einkauf und Termine (TF 185 bis 188).
 - Antwortet Kontor einer Zusatz-App nicht, steht dort eine ruhige Meldung mit „Noch einmal versuchen“ statt einer leeren
   Liste. Gelöscht ist dann nichts.
