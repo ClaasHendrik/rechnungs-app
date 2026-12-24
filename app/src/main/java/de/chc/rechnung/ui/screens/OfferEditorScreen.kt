@@ -165,8 +165,16 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
     }
 
+    /** 770: says which number cannot be right (true then); such a number is never stored as 0. */
+    fun absurdNumber(): Boolean {
+        val problem = positionsProblem(lines.map { it.quantity to it.unitPriceNet }) ?: return false
+        toastOnMain(context, problem, long = true)
+        return true
+    }
+
     suspend fun persist(): Long? {
         val cust = customerId ?: return null
+        if (absurdNumber()) return null
         val offer = (current ?: Offer(customerId = cust)).copy(
             id = savedId, customerId = cust, offerDate = offerDate, validUntil = validUntil,
             introText = introText, closingText = closingText, notes = notes,
@@ -230,8 +238,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked && savedId != 0L) {
         scope.launch {
-            val ok = persist() != null
-            toast(if (ok) "Änderungen gespeichert" else "Bitte zuerst einen Kunden wählen")
+            if (persist() != null) toast("Änderungen gespeichert")
+            else if (customerId == null) toast("Bitte zuerst einen Kunden wählen")
         }
     }
 
@@ -332,7 +340,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
                 Button(
-                    onClick = { showFinalizeDialog = true },
+                    onClick = { if (!absurdNumber()) showFinalizeDialog = true },
                     enabled = customerId != null && lines.isNotEmpty(),
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Angebot abschließen", fontWeight = FontWeight.Bold) }

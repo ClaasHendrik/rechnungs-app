@@ -1,5 +1,7 @@
 package de.chc.rechnung.belege
 
+import de.chc.rechnung.data.inBlocks
+import androidx.room.Transaction
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Index
@@ -41,8 +43,12 @@ interface ExpenseLineDao {
     @Query("SELECT * FROM expense_lines WHERE expenseId = :expenseId ORDER BY id")
     suspend fun forExpense(expenseId: Long): List<ExpenseLine>
 
+    @Transaction
+    suspend fun forExpenses(ids: List<Long>): List<ExpenseLine> = inBlocks(ids) { forExpensesBlock(it) }.flatten()
+
+    /** One block of [forExpenses]; call that one. */
     @Query("SELECT * FROM expense_lines WHERE expenseId IN (:ids) ORDER BY expenseId, id")
-    suspend fun forExpenses(ids: List<Long>): List<ExpenseLine>
+    suspend fun forExpensesBlock(ids: List<Long>): List<ExpenseLine>
 
     @Insert
     suspend fun insertAll(lines: List<ExpenseLine>)

@@ -22,8 +22,8 @@ object Eingang {
         ALTE_RECHNUNG_PDF("Als alte Rechnung übernehmen", "Eine Rechnung, die Sie vor Kontor geschrieben haben"),
     }
 
-    /** A received file waiting for the user's choice. */
-    class Datei(val uri: Uri, val name: String, val bytes: ByteArray, val art: Art)
+    /** A received file waiting for the user's choice. [grund]: why it is not taken as an e-invoice, when that is known (770). */
+    class Datei(val uri: Uri, val name: String, val bytes: ByteArray, val art: Art, val grund: String? = null)
 
     /**
      * Guesses the kind of file from its content first, the name second. [isEInvoice] and [isCamt] are passed in so this
@@ -37,7 +37,8 @@ object Eingang {
         val zip = bytes.size >= 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
         if (zip) return if (lower.endsWith(".xlsx") || lower.isBlank() || !lower.contains('.')) Art.TABELLE else Art.UNBEKANNT
         if (lower.endsWith(".xls")) return Art.TABELLE // the table import explains how to re-save it
-        val head = String(bytes, 0, minOf(bytes.size, 4096), Charsets.ISO_8859_1).trimStart('\uFEFF', ' ', '\r', '\n', '\t')
+        val head = String(bytes, 0, minOf(bytes.size, 4096), Charsets.ISO_8859_1).removePrefix("\u00EF\u00BB\u00BF") // a UTF-8 byte order mark
+            .trimStart('\uFEFF', ' ', '\r', '\n', '\t')
         if (head.startsWith("<")) return when {
             runCatching { isCamt(bytes) }.getOrDefault(false) -> Art.KONTOAUSZUG
             runCatching { isEInvoice(bytes) }.getOrDefault(false) -> Art.E_RECHNUNG

@@ -112,11 +112,32 @@ internal fun formatUnitPrice(value: Double): String {
     return if (four.endsWith("00")) four.dropLast(2) else four.trimEnd('0')
 }
 
+/**
+ * 770: the net price behind a typed gross price. A number that cannot be right ([Amounts.isAbsurdInput]) stays as typed,
+ * also as the net price: the form then says so and does not store it as 0.
+ */
+internal fun netTextFromGross(grossText: String, rate: TaxRateType, kleinunternehmer: Boolean): String =
+    if (Amounts.isAbsurdInput(grossText)) grossText
+    else formatUnitPrice(TaxCalculator.unitNetFromGross(BigDecimal.valueOf(Amounts.parseOrZero(grossText)), rate, kleinunternehmer).toDouble())
+
+/** The gross price for a net price; a number that cannot be right stays as typed (see [netTextFromGross]). */
+internal fun grossTextFromNet(netText: String, rate: TaxRateType, kleinunternehmer: Boolean): String =
+    if (Amounts.isAbsurdInput(netText)) netText
+    else String.format(Locale.GERMANY, "%.2f", TaxCalculator.grossFromNet(BigDecimal.valueOf(Amounts.parseOrZero(netText)), rate, kleinunternehmer))
+
+/** What a number field says under a number that cannot be right; null for everything else. */
+internal fun absurdHint(text: String, what: String): String? = if (Amounts.isAbsurdInput(text)) Amounts.absurdMessage(what) else null
+
+/** The first quantity or net price of the positions that cannot be right, as the user reads it; null when all can be stored. */
+internal fun positionsProblem(quantityAndPrice: List<Pair<String, String>>): String? =
+    quantityAndPrice.withIndex().firstNotNullOfOrNull { (i, l) ->
+        absurdHint(l.first, "Die Menge in Position ${i + 1}") ?: absurdHint(l.second, "Der Preis in Position ${i + 1}")
+    }
+
 /** The line switched to gross entry, its gross price derived from the stored net price (0.7.1 default). */
 private fun EditableLine.asGrossEntry(kleinunternehmer: Boolean): EditableLine {
     if (kleinunternehmer) return this
-    val gross = TaxCalculator.grossFromNet(BigDecimal.valueOf(Amounts.parseOrZero(unitPriceNet)), taxRateType, false)
-    return copy(priceEntryMode = PriceEntryMode.GROSS, grossPriceText = String.format(Locale.GERMANY, "%.2f", gross))
+    return copy(priceEntryMode = PriceEntryMode.GROSS, grossPriceText = grossTextFromNet(unitPriceNet, taxRateType, false))
 }
 
 private fun InvoiceLineItem.toEditable() = EditableLine(
@@ -130,8 +151,9 @@ private fun InvoiceLineItem.toEditable() = EditableLine(
 )
 
 /** Short confirmation; posted to the main thread (coroutines may resume elsewhere). */
-private fun toastOnMain(context: android.content.Context, text: String) {
-    android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show() }
+internal fun toastOnMain(context: android.content.Context, text: String, long: Boolean = false) {
+    val length = if (long) android.widget.Toast.LENGTH_LONG else android.widget.Toast.LENGTH_SHORT
+    android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(context, text, length).show() }
 }
 
 private fun formatQty(q: Double): String = if (q == q.toLong().toDouble()) q.toLong().toString() else q.toString().replace(".", ",")
@@ -276,9 +298,17 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         TaxCalculator.calculateInvoiceTotals(lines.map { it.toLineItem(0, 0).copy(grossPricing = grossPricingNow) } + deductions, effectiveKleinunternehmer, discountPercent)
     }
 
+    /** 770: says which number cannot be right (true then); such a number is never stored as 0. */
+    fun absurdNumber(): Boolean {
+        val problem = positionsProblem(lines.map { it.quantity to it.unitPriceNet }) ?: return false
+        toastOnMain(context, problem, long = true)
+        return true
+    }
+
     suspend fun persistDraft(): Long? {
         val cust = customerId ?: return null
         val templ = templateId ?: return null
+        if (absurdNumber()) return null
         val invoice = Invoice(
             id = savedId, customerId = cust, templateId = templ, invoiceDate = invoiceDate,
             performanceDate = performanceDate,
@@ -313,8 +343,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     // 744: a new invoice needs no save – its input is kept automatically; a stored one („Zum Prüfen“) saves changes.
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && isEditable && savedId != 0L) {
         scope.launch {
-            val ok = persistDraft() != null
-            toastOnMain(context, if (ok) "Änderungen gespeichert" else "Bitte zuerst Kunde und Layout wählen")
+            if (persistDraft() != null) toastOnMain(context, "Änderungen gespeichert")
+            else if (customerId == null || templateId == null) toastOnMain(context, "Bitte zuerst Kunde und Layout wählen")
         }
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.PRINT, enabled = loaded) {
@@ -553,8 +583,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     OutlinedButton(
                         onClick = {
                             scope.launch {
-                                val ok = persistDraft() != null
-                                toastOnMain(context, if (ok) "Änderungen gespeichert" else "Bitte zuerst Kunde und Layout wählen")
+                                if (persistDraft() != null) toastOnMain(context, "Änderungen gespeichert")
+                                else if (customerId == null || templateId == null) toastOnMain(context, "Bitte zuerst Kunde und Layout wählen")
                             }
                         },
                         enabled = customerId != null && templateId != null,
@@ -568,7 +598,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     de.chc.rechnung.domain.InvoiceMandatory.items(businessSettings, customers.find { it.id == customerId }).filter { !it.ok }
                 }
                 Button(
-                    onClick = { showFinalizeDialog = true },
+                    onClick = { if (!absurdNumber()) showFinalizeDialog = true },
                     enabled = customerId != null && templateId != null && lines.isNotEmpty(),
                     colors = if (stillMissing.isEmpty()) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
@@ -940,6 +970,8 @@ private fun SaveLineAsProductAction(line: EditableLine, onSaved: () -> Unit) {
                         OutlinedTextField(value = unitText, onValueChange = { unitText = it }, label = { Text("Einheit") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(
                             value = priceText, onValueChange = { priceText = it }, label = { Text("Preis netto (€)") },
+                            isError = Amounts.isAbsurdInput(priceText),
+                            supportingText = absurdHint(priceText, "Der Preis")?.let { { Text(it) } },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth()
                         )
                         Text(
@@ -958,7 +990,7 @@ private fun SaveLineAsProductAction(line: EditableLine, onSaved: () -> Unit) {
                             if (exists) confirmOverwrite = true else insert()
                         } else insert()
                     }
-                }, enabled = name.isNotBlank() && unitText.isNotBlank()) {
+                }, enabled = name.isNotBlank() && unitText.isNotBlank() && !Amounts.isAbsurdInput(priceText)) {
                     Text(if (confirmOverwrite) "Trotzdem speichern" else "In Katalog speichern")
                 }
             },
@@ -1029,7 +1061,7 @@ private fun LineItemEditor(
                     value = line.quantity, onValueChange = { onChange(line.copy(quantity = it)) },
                     label = { Text("Menge") }, enabled = enabled,
                     isError = line.quantity.isNotBlank() && Amounts.parse(line.quantity) == null,
-                    supportingText = Amounts.recognisedHint(line.quantity, asEuro = false)?.let { { Text(it) } },
+                    supportingText = (absurdHint(line.quantity, "Die Menge") ?: Amounts.recognisedHint(line.quantity, asEuro = false))?.let { { Text(it) } },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.weight(1f)
                 )
@@ -1056,11 +1088,9 @@ private fun LineItemEditor(
                         onSelect = { rate ->
                             // In Brutto mode the customer-facing price should stay fixed when the
                             // rate changes — only the net/tax split behind it shifts.
-                            val updated = if (line.priceEntryMode == PriceEntryMode.GROSS) {
-                                val grossVal = Amounts.parseOrZero(line.grossPriceText)
-                                val net = TaxCalculator.unitNetFromGross(BigDecimal.valueOf(grossVal), rate, kleinunternehmer)
-                                line.copy(taxRateType = rate, unitPriceNet = formatUnitPrice(net.toDouble()))
-                            } else line.copy(taxRateType = rate)
+                            val updated = if (line.priceEntryMode == PriceEntryMode.GROSS)
+                                line.copy(taxRateType = rate, unitPriceNet = netTextFromGross(line.grossPriceText, rate, kleinunternehmer))
+                            else line.copy(taxRateType = rate)
                             onChange(updated)
                         },
                         enabled = enabled,
@@ -1092,11 +1122,7 @@ private fun PriceEntryField(line: EditableLine, enabled: Boolean, kleinunternehm
             Text("Preis eingeben als", style = MaterialTheme.typography.labelMedium)
             de.chc.rechnung.ui.components.ChoiceRow(listOf(PriceEntryMode.NET, PriceEntryMode.GROSS), line.priceEntryMode, { if (it == PriceEntryMode.NET) "Netto" else "Brutto" }, { m ->
                 if (m == PriceEntryMode.NET) onChange(line.copy(priceEntryMode = PriceEntryMode.NET))
-                else {
-                    val netVal = Amounts.parseOrZero(line.unitPriceNet)
-                    val gross = TaxCalculator.grossFromNet(BigDecimal.valueOf(netVal), line.taxRateType, kleinunternehmer)
-                    onChange(line.copy(priceEntryMode = PriceEntryMode.GROSS, grossPriceText = String.format(Locale.GERMANY, "%.2f", gross)))
-                }
+                else onChange(line.copy(priceEntryMode = PriceEntryMode.GROSS, grossPriceText = grossTextFromNet(line.unitPriceNet, line.taxRateType, kleinunternehmer)))
             }, enabled = enabled)
         }
         if (kleinunternehmer || line.priceEntryMode == PriceEntryMode.NET) {
@@ -1106,7 +1132,7 @@ private fun PriceEntryField(line: EditableLine, enabled: Boolean, kleinunternehm
                 label = { Text(if (kleinunternehmer) "Preis je Einheit (€) – ohne USt (§ 19 UStG)" else "Preis netto – zzgl. ${(line.taxRateType.rate * 100).toInt()} % USt") },
                 enabled = enabled,
                 isError = line.unitPriceNet.isNotBlank() && Amounts.parse(line.unitPriceNet) == null,
-                supportingText = Amounts.recognisedHint(line.unitPriceNet, asEuro = true)?.let { { Text(it) } },
+                supportingText = (absurdHint(line.unitPriceNet, "Der Preis") ?: Amounts.recognisedHint(line.unitPriceNet, asEuro = true))?.let { { Text(it) } },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -1114,16 +1140,14 @@ private fun PriceEntryField(line: EditableLine, enabled: Boolean, kleinunternehm
             OutlinedTextField(
                 value = line.grossPriceText,
                 onValueChange = { input ->
-                    val grossVal = Amounts.parseOrZero(input)
-                    val net = TaxCalculator.unitNetFromGross(BigDecimal.valueOf(grossVal), line.taxRateType, kleinunternehmer)
-                    onChange(line.copy(grossPriceText = input, unitPriceNet = formatUnitPrice(net.toDouble())))
+                    onChange(line.copy(grossPriceText = input, unitPriceNet = netTextFromGross(input, line.taxRateType, kleinunternehmer)))
                 },
                 label = { Text("Preis brutto – enthält ${(line.taxRateType.rate * 100).toInt()} % USt") },
                 enabled = enabled,
+                isError = Amounts.isAbsurdInput(line.unitPriceNet),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 supportingText = {
-                    val netVal = Amounts.parseOrZero(line.unitPriceNet)
-                    Text("→ Netto: ${eurFmt.format(netVal)}")
+                    Text(absurdHint(line.unitPriceNet, "Der Preis") ?: "→ Netto: ${eurFmt.format(Amounts.parseOrZero(line.unitPriceNet))}")
                 },
                 modifier = Modifier.fillMaxWidth()
             )

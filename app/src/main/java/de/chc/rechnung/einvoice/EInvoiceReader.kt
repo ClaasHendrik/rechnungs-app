@@ -60,12 +60,13 @@ object EInvoiceReader {
         }
     }
 
-    class NotAnEInvoice(message: String) : Exception(message)
+    /** [plainPdf]: a PDF without invoice data – an ordinary PDF, not a refused e-invoice. */
+    class NotAnEInvoice(message: String, val plainPdf: Boolean = false) : Exception(message)
 
     /** Reads PDF or XML bytes. Throws [NotAnEInvoice] with a plain German reason if it is not one. */
     fun read(bytes: ByteArray): Invoice {
         if (bytes.size >= 4 && String(bytes, 0, 4, Charsets.ISO_8859_1) == "%PDF") {
-            val xml = embeddedXml(bytes) ?: throw NotAnEInvoice("Diese PDF-Datei enthält keine E-Rechnungsdaten. Es ist eine normale PDF-Rechnung.")
+            val xml = embeddedXml(bytes) ?: throw NotAnEInvoice("Diese PDF-Datei enthält keine E-Rechnungsdaten. Es ist eine normale PDF-Rechnung.", plainPdf = true)
             return parseXml(xml, "PDF (ZUGFeRD/Factur-X)")
         }
         return parseXml(bytes, "XML")

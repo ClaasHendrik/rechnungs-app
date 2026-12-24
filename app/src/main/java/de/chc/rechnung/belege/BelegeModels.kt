@@ -1,5 +1,7 @@
 package de.chc.rechnung.belege
 
+import de.chc.rechnung.data.inBlocks
+import androidx.room.Transaction
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
@@ -115,8 +117,12 @@ interface ExpenseDao {
     suspend fun delete(id: Long)
 
     /** Level B: marks receipts as exported (first export only – an earlier date is kept). */
+    @Transaction
+    suspend fun markExported(ids: List<Long>, at: Long) { inBlocks(ids) { markExportedBlock(it, at) } }
+
+    /** One block of [markExported]; call that one. */
     @Query("UPDATE expenses SET exportedAt = :at WHERE id IN (:ids) AND exportedAt IS NULL")
-    suspend fun markExported(ids: List<Long>, at: Long)
+    suspend fun markExportedBlock(ids: List<Long>, at: Long)
 
     @Query("SELECT * FROM expense_corrections WHERE expenseId = :expenseId ORDER BY at, id")
     suspend fun corrections(expenseId: Long): List<ExpenseCorrection>

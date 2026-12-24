@@ -3357,3 +3357,29 @@ by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test 
 - Warning dialogs keep both buttons; the message scrolls. A row with a heading or summary plus buttons wraps or gives the text weight(1f), so a
   button is never squeezed.
 - To watch on a device: an invoice draft on a tablet at 200 % text never got idle once in about 210 openings; cause unknown.
+
+### 24.12.2026: Licence lists checked against the dependency report (M)
+- Tesseract, Leptonica, libjpeg (with the IJG sentence) and libpng are named with their texts in the Scanner's own list; Kontor does not ship
+  them, so its list does not name them. Yellowtail was already listed. sRGB2014 profile: the ICC allows copying, embedding,
+  distributing and selling without restriction (registry.color.org/profile-library, "Licensing", read 24.12.2026); the file carries the ICC's
+  copyright line. Conditions apply only to altered versions, so never change the file.
+- Corrected in all six apps: DM Mono has its own copyright line, and DM Sans names its project authors (texts from the font files).
+
+### 24.12.2026, 770: long id lists run in blocks (C5; checked by M3: clean)
+- Database queries with long id lists run in blocks of 900 (`data/InBlocks.kt`), so large data sets also work before Android 12; writes stay
+  all-or-nothing. Every new unlimited "IN (:ids)" must use it. Not tried on a real phone with Android 11 or older.
+- File clean-up for receipts is now covered by tests: a photo is deleted only when no receipt, correction or statement still names it.
+
+### 24.12.2026, 770: numbers that cannot be right, reason for a refused e-invoice (M3; read by M)
+- Article, invoice, offer and order forms refuse numbers above one billion with the existing message instead of storing 0; the message names
+  the position. Switching net/gross or the tax rate keeps the typed number.
+- A refused e-invoice received via „Teilen“ shows the reader's reason; an ordinary PDF shows none. Files with a UTF-8 byte order mark are
+  recognised there too.
+- Open: the quick price cell in the article list does not store such a number either, but gives no sign of it.
+
+### 24.12.2026 – Build 770 built and in the storage area (M, commit 1dcb695)
+Six unsigned APKs: Kontor 0.9.54 (770), Belege 0.1.9 (14), Scanner 0.1.0 (12), Zeiten 0.1.0 (7), Einkauf 0.1.0 (9), Termine 0.1.0 (6);
+versions right, no INTERNET, allowBackup off, no preset customer file. Source zip of the same commit next to them.
+Tests: full Kontor suite 874 green on 11168f9 (four classes failed in the big run and passed alone, causes known), all other apps green;
+1dcb695 adds only README, version notes and one test helper. Version notes are v5 (v4 plus two points).
+Not tested on a real device. The next code change starts version 771.

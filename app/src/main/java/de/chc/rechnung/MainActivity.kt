@@ -174,12 +174,7 @@ internal fun RechnungAppRoot() {
                 return@launch
             }
             // ---- Z 749 (M #12): any shared file – Kontor guesses what it is, the user picks where it goes.
-            val art = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                de.chc.rechnung.eingang.Eingang.erkenne(bytes, name,
-                    isEInvoice = { b -> runCatching { de.chc.rechnung.einvoice.EInvoiceReader.read(b) }.isSuccess },
-                    isCamt = { b -> de.chc.rechnung.belege.BelegeEntry.isCamt(b) })
-            }
-            eingangDatei = de.chc.rechnung.eingang.Eingang.Datei(uri, name, bytes, art)
+            eingangDatei = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { de.chc.rechnung.eingang.ui.eingangLesen(uri, name, bytes) }
         }
     }
     eingangDatei?.let { d ->

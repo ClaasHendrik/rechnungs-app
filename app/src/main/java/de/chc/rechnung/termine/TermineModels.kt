@@ -1,5 +1,6 @@
 package de.chc.rechnung.termine
 
+import de.chc.rechnung.data.inBlocks
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -176,8 +177,12 @@ interface AppointmentDao {
     @Query("DELETE FROM appointments WHERE id = :id")
     suspend fun delete(id: Long)
 
+    @Transaction
+    suspend fun workers(ids: List<Long>): List<AppointmentWorker> = inBlocks(ids) { workersBlock(it) }.flatten().sortedBy { it.worker }
+
+    /** One block of [workers]; call that one. */
     @Query("SELECT * FROM appointment_workers WHERE appointmentId IN (:ids) ORDER BY worker")
-    suspend fun workers(ids: List<Long>): List<AppointmentWorker>
+    suspend fun workersBlock(ids: List<Long>): List<AppointmentWorker>
 
     @Query("DELETE FROM appointment_workers WHERE appointmentId = :id")
     suspend fun clearWorkers(id: Long)
@@ -191,8 +196,12 @@ interface AppointmentDao {
         addWorkers(names.map { it.trim() }.filter { it.isNotEmpty() }.distinct().map { AppointmentWorker(id, it) })
     }
 
+    @Transaction
+    suspend fun skips(ids: List<Long>): List<AppointmentSkip> = inBlocks(ids) { skipsBlock(it) }.flatten()
+
+    /** One block of [skips]; call that one. */
     @Query("SELECT * FROM appointment_skips WHERE appointmentId IN (:ids)")
-    suspend fun skips(ids: List<Long>): List<AppointmentSkip>
+    suspend fun skipsBlock(ids: List<Long>): List<AppointmentSkip>
 
     @Upsert
     suspend fun addSkip(s: AppointmentSkip)
@@ -200,8 +209,12 @@ interface AppointmentDao {
     @Query("DELETE FROM appointment_skips WHERE appointmentId = :id AND date = :date")
     suspend fun removeSkip(id: Long, date: LocalDate)
 
+    @Transaction
+    suspend fun dones(ids: List<Long>): List<AppointmentDone> = inBlocks(ids) { donesBlock(it) }.flatten()
+
+    /** One block of [dones]; call that one. */
     @Query("SELECT * FROM appointment_dones WHERE appointmentId IN (:ids)")
-    suspend fun dones(ids: List<Long>): List<AppointmentDone>
+    suspend fun donesBlock(ids: List<Long>): List<AppointmentDone>
 
     @Upsert
     suspend fun addDone(d: AppointmentDone)

@@ -7,6 +7,19 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.54 (24.12.2026, Build 770) — Angebote zu Aufträgen, Ausgaben vom Konto, sichere Daten
+
+- **Angebote:** Aus einem Angebot wird ein Auftrag oder eine Rechnung, nicht beides. Ein Projekt geht zum Auftrag mit, wenn
+  daraus noch nichts abgerechnet ist. Stunden werden nur einmal abgerechnet.
+- **Kontoauszug:** Ausgaben lassen sich einem Beleg oder einer Lieferantenrechnung zuordnen und wieder lösen. Zwei gleiche
+  Zahlungen an einem Tag werden beide gezählt; was schon gespeichert ist, steht unter „Schon vorhanden“.
+- **Unmögliche Zahlen:** Eine viel zu große Menge oder ein viel zu hoher Preis wird nicht gespeichert; Kontor nennt die Stelle.
+- **E-Rechnung über „Teilen“:** Kann Kontor sie nicht übernehmen, steht dort jetzt der Grund.
+- **Zusatz-Apps:** Eingaben bleiben beim Drehen des Geräts erhalten, lange Listen kommen vollständig an, und wenn Kontor
+  nicht antwortet, sagen sie es ruhig. Bestellungen behalten beim Ändern die angekommene Ware.
+- **Große Schrift:** Bei Rückfragen bleiben beide Knöpfe erreichbar.
+- Einzelheiten und bekannte Einschränkungen: `docs/testing/CHC-KON-Versionshinweise-261224-v5.md`.
+
 ## Neu in 0.9.53 (22.12.2026, Build 769) — mehr „Rückgängig“, klarere Texte
 
 - **Rückgängig:** Eine entfernte Position holen Sie in Rechnung, Angebot und Auftrag mit einem Tipp zurück. Auch

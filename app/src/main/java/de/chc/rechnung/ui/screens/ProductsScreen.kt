@@ -505,10 +505,18 @@ private fun PriceCell(
         modifier = modifier
     )
 }
+/** The article's net price (cents) behind a typed gross price; a number that cannot be right stays as typed ([netTextFromGross]). */
+private fun articleNetText(grossText: String, rate: TaxRateType): String {
+    if (de.chc.rechnung.domain.Amounts.isAbsurdInput(grossText)) return grossText
+    val gross = BigDecimal.valueOf(de.chc.rechnung.domain.Amounts.parseOrZero(grossText))
+    return String.format(Locale.GERMANY, "%.2f", TaxCalculator.netFromGross(gross, rate, kleinunternehmer = false))
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     val app = rechnungApp()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     var loaded by retain(id = "ProductsScreen.ProductEditorScreen.loaded") { mutableStateOf(false) }
 
@@ -547,6 +555,9 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
     fun saveProduct() {
         if (name.isBlank()) return
+        // 770: a number that cannot be right is never stored as 0.
+        val problem = absurdHint(priceText, "Der Preis") ?: if (productUse.isBought) absurdHint(purchasePriceText, "Der Einkaufspreis") else null
+        if (problem != null) { toastOnMain(context, problem, long = true); return }
         val price = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)
         scope.launch {
             app.database.productDao().upsert(
@@ -666,18 +677,15 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 value = purchasePriceText,
                 onValueChange = { purchasePriceText = it },
                 label = { Text("Einkaufspreis netto (€, optional)") },
-                supportingText = { Text("Pro $unit, ohne Umsatzsteuer") },
+                isError = de.chc.rechnung.domain.Amounts.isAbsurdInput(purchasePriceText),
+                supportingText = { Text(absurdHint(purchasePriceText, "Der Einkaufspreis") ?: "Pro $unit, ohne Umsatzsteuer") },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth()
             )
 
             de.chc.rechnung.ui.components.SmallLabel("Preis eingeben als")
             de.chc.rechnung.ui.components.ChoiceRow(listOf(ProductPriceEntryMode.NET, ProductPriceEntryMode.GROSS), priceEntryMode, { if (it == ProductPriceEntryMode.NET) "Netto" else "Brutto" }, { m ->
-                if (m == ProductPriceEntryMode.GROSS) {
-                    val netVal = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)
-                    val gross = TaxCalculator.grossFromNet(BigDecimal.valueOf(netVal), taxRate, kleinunternehmer = false)
-                    grossPriceText = String.format(Locale.GERMANY, "%.2f", gross)
-                }
+                if (m == ProductPriceEntryMode.GROSS) grossPriceText = grossTextFromNet(priceText, taxRate, false)
                 priceEntryMode = m
             })
             if (priceEntryMode == ProductPriceEntryMode.NET) {
@@ -685,6 +693,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                     value = priceText,
                     onValueChange = { priceText = it },
                     label = { Text("Preis netto (€)") },
+                    isError = de.chc.rechnung.domain.Amounts.isAbsurdInput(priceText),
+                    supportingText = absurdHint(priceText, "Der Preis")?.let { { Text(it) } },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -693,15 +703,13 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                     value = grossPriceText,
                     onValueChange = { input ->
                         grossPriceText = input
-                        val grossVal = de.chc.rechnung.domain.Amounts.parseOrZero(input)
-                        val net = TaxCalculator.netFromGross(BigDecimal.valueOf(grossVal), taxRate, kleinunternehmer = false)
-                        priceText = String.format(Locale.GERMANY, "%.2f", net)
+                        priceText = articleNetText(input, taxRate)
                     },
                     label = { Text("Preis brutto (inkl. USt.), z. B. Verkaufspreis") },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    isError = de.chc.rechnung.domain.Amounts.isAbsurdInput(priceText),
                     supportingText = {
-                        val netVal = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)
-                        Text("→ Netto: ${eurFmt.format(netVal)}")
+                        Text(absurdHint(priceText, "Der Preis") ?: "→ Netto: ${eurFmt.format(de.chc.rechnung.domain.Amounts.parseOrZero(priceText))}")
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -715,11 +723,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 TaxRateDropdown(taxRate) { rate ->
                     // Keep the customer-facing gross price fixed when the rate
                     // changes in Brutto mode; only its net/tax split shifts.
-                    if (priceEntryMode == ProductPriceEntryMode.GROSS) {
-                        val grossVal = de.chc.rechnung.domain.Amounts.parseOrZero(grossPriceText)
-                        val net = TaxCalculator.netFromGross(BigDecimal.valueOf(grossVal), rate, kleinunternehmer = false)
-                        priceText = String.format(Locale.GERMANY, "%.2f", net)
-                    }
+                    if (priceEntryMode == ProductPriceEntryMode.GROSS) priceText = articleNetText(grossPriceText, rate)
                     taxRate = rate
                 }
             }
