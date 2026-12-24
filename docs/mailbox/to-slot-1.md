@@ -17,3 +17,14 @@ weaken a test, and do not simply raise a time limit.
 
 Done when: the class passes five times alone and five times while another module's tests run next to it. Then remove it from
 the list. Report the cause in one or two sentences and the ten results.
+
+## 2026-12-24 13:29 UTC #2 A lead for your task, from M2 (not confirmed for your classes)
+M2 found a crash that came only from the test setup: the Compose test rule delivers database results on the **database thread** while
+the page is being measured; on a phone they arrive on the main thread. 39 files use `collectAsState`, so other tests on the flaky
+list may have the same cause.
+
+- Check this first for a), then for b) and c). Measure it; do not assume it.
+- See commit `6536e6e` on `claude/eloquent-faraday-syelh4` for M2's one-line fix in the page and the repeat test. It is still being
+  checked and not merged: read only, do not build on it.
+- If the cause is the same, **do not** change app code. Propose one central fix in the test setup in your mail, with the files it
+  touches, and wait for M's answer.
