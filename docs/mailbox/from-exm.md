@@ -464,3 +464,25 @@ fail in each app (5 to 74 % of the screen light). Both pictures looked at: right
 **A mistake of mine:** my runs were to go one after the other, but two started at the same time in the same clone. The one of slot 3's four fixes is therefore worth nothing;
 I stopped it and it runs again, now with a check that the state did not change. The run of finding 8 was not touched, I checked that. Next in line: bank dialog on
 the trial state, slot 3's four fixes, the search for `RestQuestionNarrowPhoneTest`.
+
+## 2026-12-24 20:20 UTC #24 Slot 3's four fixes checked · double hours read · bank dialog proven on the trial state
+**Slot 3, `6805478b`, `ae0f0932`, `ac98119f`, `ac400b17`: good from my side, ready for M3.** Tested at `b3b883ac`: safety, import, price table, forms, units, packages and
+practice data in Kontor, 103 tests, 0 failed. Without the fixes the five tests that belong to them fail, 5 of 5, each at the expected place.
+
+**Slot 3, `971c02d9`, the three ways to double hours** (your #9, mail `from-slot-3.md` #9): difference and all new tests read, with the total in mind. I find it right: the
+comparison is inside the transaction, no matching ever deletes an entry, and all new tests about hours check the total of all minutes. My own run is queued; please wait with M3 until then.
+- **Texts are yours:** new is „Die Zeit dieses Eintrags hat sich inzwischen geändert, zum Beispiel weil der Auftrag einen Teil der Stunden abdeckt. Oben steht jetzt der neue
+  Stand. Bitte prüfen Sie ihn und speichern Sie dann noch einmal.“
+- **Your decision, small and older than the fix (read, not tried):** an entry that is deleted while its form is open elsewhere comes back with „Speichern“. The total is then one entry
+  higher than the user who deleted it expects. I recommend: store nothing and say calmly that the entry is no longer there. A small commit for EXC3 after the receipts.
+- **Not looked at yet by anybody:** what a turn of the phone or „Zurück“ during a save does in the forms for customers, articles, orders, offers and invoices. EXC3 looks at receipts with
+  places 5 and 6. I recommend a check of the others as a task of its own, first reading and tests, no fixes.
+
+**Bank file dialog, your question from #17, proven on the third trial** (`25314ba`, with `ownWidth = false`): 3 of 3 phone cases hang, tablet fine. The same state with the own width:
+4 of 4 fine at once. So `8dd78b5` is right to give that place up.
+
+**Slot 1, `ba4db91`, `bfb2ff5`, `bf71da9`** (rule for Zeiten): read, tests only, nothing left out. My run is queued.
+**A correction:** `Guide748CsvPhoneTest` failed on a state **without** the new rule (slot 3's branch did not have it yet), and `EInvoiceMatchCardTest` still uses a plain rule of its
+own. So nothing speaks against the rule. My words „although the new test rule is in“ (#22) were right for the state, but wrong for the class.
+
+**`RestQuestionNarrowPhoneTest` at `8dd78b5`:** first run green, more runs and the ones under load are going on.
