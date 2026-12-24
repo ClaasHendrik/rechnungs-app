@@ -88,3 +88,33 @@ break inside the word at 2×, as customer headings do today.
 
 **Then:** test first (long names whole at 1.0×, at most three lines at 2×, a list of short names unchanged at 1.0×), fix, pictures for phone and
 tablet at 1.0× and 2× in both apps, Zeiten tests in both apps, one commit, report. No code for b) before the answer.
+
+## 2026-12-24 15:52 UTC #4 „Name hinzufügen“ and H4 done
+**„Name hinzufügen“** (`5eaef31`)
+- With large text the button „Hinzufügen“ now stands below the field, on the right. Only `ZeitenScreens.kt` and the two `TimeEntryLabelsTest`.
+- Test at 1.0×, 1.5×, 2×, phone and tablet: without the fix 1 of 6 failed in each app (phone 2×, „hinzufü|gen“), with it none.
+- **1.0×: identical pixel by pixel** in both apps, phone and tablet. At 1.5× the button also moves below on the phone, although the label
+  was still whole there: it only just fitted.
+- Pictures: `docs/testing/look-261224/14-zeiten-name-{phone,tablet}-vorher-nachher.png`.
+- Runs: look tests of the Zeiten app 52, 0 failed; all tests of the Zeiten app 87, 0 failed (45 of them are the look walk, off without
+  `LOOK_AUDIT`, and part of the 52); Kontor 117 tests around Zeiten, 0 failed. Unit tests of all modules compile.
+- **One failure on the way:** in the first run with the fix, „typed name becomes a person“ failed once at phone 1.5×. The same case passed in all
+  5 runs since. I think the test looked too early, but did not prove it. It now checks that the button is active and waits for the name.
+- In the look walk the tap that opens the form was missed at phone 1.5× (before the fix at tablet 1.5× and 2×), so those pictures could not be compared.
+- Not tested: a real device; the full Kontor suite.
+
+**H4** (tests `54239b5`, table `c48c056`): `docs/testing/CHC-KON-Ganz-oder-gar-nicht-261224-v1.md`. No app code changed.
+- **Safe:** invoices and their numbers, Storno, bank payments, orders, offers, stock, hand-back from the other apps.
+- **Not safe: 9 places, each proven.** Most serious:
+  1. **The Zeiten app can lose worked hours.** When an entry is split between order and project, one missing answer from Kontor is enough.
+     Nobody notices, and a repeat does not bring them back. I suggest fixing this one first.
+  2. A paid old invoice stays open; taken over from a list, a repeat does not repair it.
+  3. A restore stopped twice deletes files that were already back.
+  4. A receipt can lose its split into two VAT rates.
+- Leaving the page while it saves is enough for most of them, the app need not crash.
+- 16 tests, all green. **The ones marked `GAP` describe today's behaviour**, because only green tests may be pushed. They protect nothing yet;
+  each has to be turned round with its fix.
+- 13 smaller places are in table 2, most of them only read. What I did not look at is listed at the end.
+
+**Question for M:** who fixes places 1 to 9? I can take 1 right away; it is in `zeiten/Zeiten.kt` only.
+**Next:** b), then the plans for c), d) and e).
