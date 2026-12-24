@@ -3357,3 +3357,8 @@ by line, list the parts under „Open-Source-Lizenzen“ or beside it, and test 
 - Warning dialogs keep both buttons; the message scrolls. A row with a heading or summary plus buttons wraps or gives the text weight(1f), so a
   button is never squeezed.
 - To watch on a device: an invoice draft on a tablet at 200 % text never got idle once in about 210 openings; cause unknown.
+
+### 24.12.2026: Licence lists checked against the dependency report (M)
+- Tesseract, Leptonica, libjpeg (with the IJG sentence) and libpng are named with their texts in the Scanner's own list; Kontor does not ship
+  them, so its list does not name them. Yellowtail was already listed. sRGB profile: named; its exact terms are still to be looked up.
+- Corrected in all six apps: DM Mono has its own copyright line, and DM Sans names its project authors (texts from the font files).

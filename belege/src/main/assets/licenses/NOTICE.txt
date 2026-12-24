@@ -330,7 +330,6 @@ Yellowtail – Astigmatic (Brian J. Bonislawsky)
 Lizenz: Apache License 2.0
 
 Die folgenden Schriften stehen unter der SIL Open Font License, Version 1.1 (Text unten).
-(DM Mono gehört zur Familie DM Sans.)
 
 Atkinson Hyperlegible
 Copyright 2020 Braille Institute of America, Inc. AtkinsonHyperlegible-Italic.ttf: Copyright 2020 Braille Institute of America, Inc. AtkinsonHyperlegible-Bold.ttf: Copyright 2020 Braille Institute of America, Inc. AtkinsonHyperlegible-BoldItalic.ttf: Copyright 2020 Braille Institute of America, Inc.
@@ -344,8 +343,11 @@ Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comi
 Cormorant
 Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
 
+DM Mono
+Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)
+
 DM Sans
-Google Inc.
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
 Exo 2
 Copyright 2013 The Exo 2 Project Authors (https://github.com/googlefonts/Exo-2.0)

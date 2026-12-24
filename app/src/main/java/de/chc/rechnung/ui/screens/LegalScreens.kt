@@ -238,7 +238,7 @@ private fun licensesText(context: android.content.Context): String {
         append("• Bouncy Castle (Verschlüsselungsbausteine, über PdfBox-Android) – The Legion of the Bouncy Castle Inc.\n")
         append("\nFarbprofil sRGB2014 – International Color Consortium (frei verwendbar und weitergebbar)\n")
         append("\nSchriften unter der SIL Open Font License, Version 1.1:\n\n")
-        append("• DM Sans und DM Mono – The DM Sans Project Authors / Colophon Foundry\n")
+        append("• DM Sans – The DM Sans Project Authors\n• DM Mono – The DM Mono Project Authors\n")
         append("• Atkinson Hyperlegible – Braille Institute of America, Inc.\n")
         append("• Fredoka – The Fredoka Project Authors (Stil „Klare Linie“)\n")
         append("• Cormorant – The Cormorant Project Authors (Stil „Nordlicht Noir“)\n")
