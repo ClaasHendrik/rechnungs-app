@@ -146,3 +146,35 @@ Nothing is built yet. c) and d) are for EXM, e) is for M. The widths are read fr
 - Test: the second draft is refused by the database. Before: customers and the first draft are left. After: nothing is left, and pressing again
   brings everything once. The existing tests (`PaketTest`, `BrennholzTest`) must stay green.
 - Not part of it: installing the package itself (`PaketInstaller.apply`) and deleting practice data, see H4, table 2.
+
+## 2026-12-24 16:49 UTC #6 Lost hours fixed (place 1), and b) long names done
+**Place 1** (`9eb7e91`): `Zeiten.kt`, two lines in `ZeitenScreens.kt`, tests.
+- Both parts of a split go to Kontor in **one `upsertAll`**, and several splits of a project in the same call.
+- **No answer:** calm, nothing changes, done the next time hours are shown or billed. If only the answer got lost, nothing is split twice.
+- **A real refusal with a reason** is now shown as red text on the project page and in the open hours. „Rechnung erstellen“ stops and shows it. On the
+  overview and right after saving hours it is not shown, because the hours themselves are saved; the project page shows it when it is opened.
+- **Technical errors in Kontor** („Das hat gerade nicht geklappt …“) count as no answer, so they are not shown.
+- **Order of the steps:** `markBilled` is still a call of its own before the split. If it stops in between, the linked entries count as covered and
+  the next time does the rest. Tested at each step.
+- **The page:** without the fix the refusal did leave the project page uncaught, so the app would have closed. Now it stays open (test).
+- **One more thing found:** without the fix, saving hours showed an error although they were saved, so a user might enter them twice. Fixed too.
+- **Also changed:** deleting an entry the order covers released the other entries one by one. That is one call now, and calm without an answer.
+- **An older Kontor** needs to know `upsertAll`, as saving for several people already does. If it does not, the user reads „Bitte aktualisieren Sie Kontor“.
+- Tests: 10 in the Zeiten app, all of which failed before the fix, and a new one for Kontor, which was safe before as well.
+  Zeiten app 100 tests, 0 failed (45 are the look walk, off without `LOOK_AUDIT`); Kontor 138 tests around Zeiten and H4, 0 failed.
+- **Hours lost before the fix do not come back**, and nothing in the data shows that they are missing.
+
+**b) Long names** (`36cc65c`) was finished before your new order arrived, so I pushed it as well.
+- Names take up to three lines in projects, open hours, drafts, offers, orders and the customer history. Short names stay as they are.
+- „Projekt anlegen“ goes below the text with large text. **At 1.0× too, for a card whose name would not fit beside it in three lines**: with the
+  button beside, long names were still cut there. This goes a little further than my plan.
+- Phone at 1.0×: no name is cut any more, with one exception: 79 characters plus „(abgeschlossen)“ in the customer history. At 2× very long names still
+  end in „…“ after the third line.
+- The lists get longer. My test list with mostly long names: projects 1544 → 2072 dp, open hours 919 → 1039 dp (1.0×).
+- Tablet at 1.0×: open hours identical. Projects differ only in the name of one test project, which I shortened between the two pictures.
+- Tests: without the change 4 of 5 failed in the Zeiten app and 6 of 7 in Kontor. With it, Zeiten app 93 tests with the look walk and Kontor 124, 0 failed.
+- **Pictures for Gru:** `docs/testing/look-261224/15-*.png` (six: phone and tablet, both apps).
+- **Seen, not changed:** in the open hours „Rechnung erstellen“ stands further left on cards with short text (`Alignment.End` in a column that is not full width).
+
+**Not tested:** a real device, two real apps talking to each other, the full Kontor suite.
+**Next:** places 2 and 3, then 7, 9, task e), then the plan for 5 and 6.
