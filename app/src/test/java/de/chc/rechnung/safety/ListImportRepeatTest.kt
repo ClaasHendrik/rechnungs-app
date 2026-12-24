@@ -92,6 +92,44 @@ class ListImportRepeatTest {
     }
     private val sum = (10..29).sum().toDouble()
 
+    // ---- lines without a number
+    private suspend fun preview(csv: String) = TabellenLeser.read(csv.toByteArray(), "TEST.csv").let { TabellenImport.preview(app, Art.RECHNUNGEN, it, TabellenImport.guess(Art.RECHNUNGEN, it.header)) }
+
+    @Test fun theSameFileAgainKnowsLinesWithoutANumber() = runBlocking {
+        val csv = list()
+        TabellenImport.apply(app, preview(csv), emptySet())
+        val again = preview(csv)
+        assertEquals("every line is shown as taken over", 20, again.rows.count { it.duplicateOf != null })
+        assertEquals(0, TabellenImport.apply(app, again, emptySet()).created)
+        assertEquals(sum, billed(), 0.001)
+        assertEquals("ticked, it still comes in", 1, TabellenImport.apply(app, again, setOf(3)).created)
+        assertEquals(sum + 11, billed(), 0.001)
+    }
+
+    /** Two real invoices of one customer, one day, one amount: both come in, and after a stop the missing one. */
+    @Test fun twoEqualInvoicesAreBothTaken() = runBlocking {
+        val csv = "Rechnungsnr;Datum;Kunde;Brutto\n;01.10.2026;TEST Zwilling;50,00\n;01.10.2026;TEST Zwilling;50,00\n;01.10.2026;TEST Anders;50,00\n;02.10.2026;TEST Zwilling;50,00\n"
+        val first = preview(csv)
+        assertEquals(0, first.rows.count { it.duplicateOf != null })
+        TabellenImport.apply(app, first.copy(rows = first.rows.take(1)), emptySet())
+        val again = preview(csv)
+        assertEquals("only one of them is there", listOf(2), again.rows.filter { it.duplicateOf != null }.map { it.line })
+        TabellenImport.apply(app, again, emptySet())
+        assertEquals(4, invoices().size)
+        assertEquals(200.0, billed(), 0.001)
+        assertEquals(4, preview(csv).rows.count { it.duplicateOf != null })
+    }
+
+    /** A line with a number has its own invoice; a line without one, same day and amount, is another. */
+    @Test fun aNumberedInvoiceIsNotTakenForAnotherLine() = runBlocking {
+        val csv = "Rechnungsnr;Datum;Kunde;Brutto\n2026-7;01.10.2026;TEST Zwilling;50,00\n;01.10.2026;TEST Zwilling;50,00\n"
+        val first = preview(csv)
+        TabellenImport.apply(app, first.copy(rows = first.rows.take(1)), emptySet())
+        assertEquals(listOf(2), preview(csv).rows.filter { it.duplicateOf != null }.map { it.line })
+        TabellenImport.apply(app, preview(csv), emptySet())
+        assertEquals(100.0, billed(), 0.001)
+    }
+
     // ---- the file of an old invoice
     @Test fun leftWhileTheFileIsCopiedNoFileIsLeftOver() = runBlocking {
         val customer = db.customerDao().upsert(Customer(name = "TEST Kern"))
