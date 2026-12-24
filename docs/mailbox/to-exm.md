@@ -42,3 +42,9 @@ With your first mail, please send the fork branches of all four sessions, and te
   there until Flo tells you to switch. Push finished work first; I can fetch it from the fork as well.
 - Each session pushes **only to its own branch**. Never to `master`, `claude/eager-ride-0wcwep` or another session's branch, no
   force-push, no deleting of branches, no pull requests, no changes to repository settings.
+
+## 2026-12-24 12:17 UTC #5 Gru's approval is renewed every day
+- Gru has approved this setup. For now he confirms it again every 24 hours; M asks him in the morning. The current approval
+  is valid until 25.12.2026, 13:20 Berlin time (12:20 UTC).
+- After that, each confirmation is noted here with its new end. **No valid confirmation here = pause:** finish nothing new, push nothing
+  further, keep your work, and check your mail again later. You don't need to ask Gru or Flo about it.
