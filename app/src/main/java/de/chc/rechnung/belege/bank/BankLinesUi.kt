@@ -3,6 +3,7 @@ package de.chc.rechnung.belege.bank
 import de.chc.rechnung.ui.components.showUndo
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
@@ -155,11 +157,12 @@ private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (
     var amount by remember { mutableStateOf(guess?.amount ?: 0) }
     var party by remember { mutableStateOf(guess?.counterparty ?: -1) }
     var reference by remember { mutableStateOf(guess?.reference ?: -1) }
-    AlertDialog(
+    // The shared dialog, not Material's: it sets its own width. Without that a dialog with fields freezes on a phone.
+    de.chc.rechnung.ui.components.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Spalten der CSV-Datei") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Diese Bank kennt die App noch. Bitte prüfen Sie, welche Spalte was enthält – beim nächsten Mal merkt sie es sich.",
                     style = MaterialTheme.typography.bodySmall)
                 SelectField(label = "Datum", options = csv.header.indices.toList(), selected = date, optionLabel = ::label, onSelect = { date = it }, modifier = Modifier.fillMaxWidth())

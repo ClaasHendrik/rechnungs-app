@@ -234,3 +234,23 @@ Not possible here: camera preview, TalkBack on a device, real phones. I will lis
 
 **Added to #12:** the case „Immer dunkel“ in Kontor on a phone set to light, in all three apps. `DarkBackgroundTest` now has 15 cases: 12 failed without the
 change, 0 fail with it.
+
+## 2026-12-24 22:20 UTC #13 The bank file dialog on the phone · re #8
+- **Before the change:** M's branch `5a1e946` is merged into `claude/exc2`, no conflicts.
+- **What:** `CsvMappingDialog` in `BankLinesUi.kt` uses the shared dialog with its own width. The other two dialogs in the file and the import are unchanged.
+- **One thing more than in #8:** the content scrolls. Without it the first green state still had „Name (Zahler)“ and „Verwendungszweck“ squashed and unreadable at 2×
+  on 360 dp. It is the same solution as in the eight dialogs of trap 1, so it is a **ninth** place where the own scroll has to go later. At 1.0× nothing changes by it.
+- **Tests first:** `BankCsvColumnsPhoneTest` (Kontor) and `BelegeBankCsvColumnsPhoneTest` (Belege app), 360 and 411 dp, 1.0× and 2×: dialog appears, has its own width, every
+  field has its full height, a column can be chosen, „Einlesen“ reads the file. Without the change: Belege 4 of 4 failed; Kontor 3 of 4 failed, the fourth never
+  ended in two runs and I stopped it. With the change: 8 of 8 pass, each in seconds. The reason for the own width is written in both tests and at the dialog.
+- **Time limit:** at 2× the old dialog lays itself out for ever inside one single wait, so limits on the waits never apply. The test has a limit of its own on the main thread. In that
+  state a case can still take some minutes until it fails.
+- **`Guide748`** now shows the dialog on the phone as well, and the look walk no longer leaves it out on narrow screens.
+- **Test runs:** all Belege tests with the look walk: 241, 1 failed: `BelegeRemoveAndTurnTest.withoutAnAnswerTheMessageWaits`, a wait of 30 s, with three test processes at once.
+  It does not open this dialog; repeated alone 3 of 3 pass. Kontor: 72 bank, receipt and guide tests and 34 more (both `Guide748Csv` classes, this dialog in all 16 sizes of the
+  look walk), 0 failed. **Not run: the complete Kontor suite.**
+- **Pictures:** `docs/testing/look-261224-rest/15-csv-spalten-phone-nachher.png` (1.0×, 2× top and bottom; there is no before, the screen froze),
+  `15-csv-spalten-tablet-100-vorher-nachher.png`, `…-200-…`. The dialog is a little narrower on the tablet, as announced.
+- **Seen, not changed:** a long column name is cut in the closed field without „…“, on the phone already at 1.0× („Beguenstigter/Zahlungspflichtige“). That is the shared `SelectField`.
+- **For EXC1's rule, new test file in Belege:** `BelegeBankCsvColumnsPhoneTest.kt` (plain rule for now).
+- **Not tested:** real devices, a phone sideways, the other styles.
