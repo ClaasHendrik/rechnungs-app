@@ -327,18 +327,45 @@ class StopDeleteGapTest {
 
 // ---------------------------------------------------------------------------------------------- first start
 
-/** The units and forms every install starts with are stored one by one, and an unfinished start counts as done. */
+/** The units and forms every install starts with: a start that was cut off is done again at the next one, and nothing comes twice. */
 @RunWith(AndroidJUnit4::class)
-class StopFirstStartGapTest {
-    @Test fun unitsAndFormsStayIncomplete(): Unit = runBlocking {
+class StopFirstStartWholeTest {
+    @Test fun theNextStartFinishesTheFirst(): Unit = runBlocking {
         val db = app.database
+        val settings = app.settingsRepository
+        // The app under test may have started once already; begin like a new install.
+        listOf("templateNames061", "overlayNoYearSeeded", "formTemplatesSeeded", UnitSeeds.FLAG_731).forEach { settings.clearFlag(it) }
         stoppedAt("INSERT ON units WHEN NEW.label = 'Tag'") { UnitSeeds.ensureSeeded(db) }
+        assertEquals("all units or none", 0, db.unitDao().count())
         UnitSeeds.ensureSeeded(db)
-        assertNull("GAP: the next start adds nothing", db.unitDao().findByLabel("Tag"))
-        assertEquals(4, db.unitDao().count())
+        assertNotNull(db.unitDao().findByLabel("Tag"))
+        val units = db.unitDao().count()
+        UnitSeeds.ensureSeeded(db)
+        assertEquals(units, db.unitDao().count())
 
+        // Units that came later: a unit deleted afterwards stays deleted.
+        sql.execSQL("DELETE FROM units WHERE label = 'Einsatz'")
+        stoppedAt("INSERT ON units WHEN NEW.label = 'Einsatz'") { UnitSeeds.addNewDefaults(db, settings) }
+        UnitSeeds.addNewDefaults(db, settings)
+        assertNotNull("added by the next start", db.unitDao().findByLabel("Einsatz"))
+        sql.execSQL("DELETE FROM units WHERE label = 'Einsatz'")
+        UnitSeeds.addNewDefaults(db, settings)
+        assertNull("deleted stays deleted", db.unitDao().findByLabel("Einsatz"))
+
+        suspend fun names() = db.invoiceTemplateDao().observeAll().first().map { it.name }.sorted()
+        val all = listOf(DefaultTemplates.FORM_NAME, DefaultTemplates.OVERLAY_NAME, DefaultTemplates.OVERLAY_NO_YEAR_NAME).sorted()
         stoppedAt("INSERT ON invoice_templates WHEN NEW.mode = 'FORM_LAYOUT'") { DefaultTemplates.ensure(app) }
         DefaultTemplates.ensure(app)
-        assertNull("GAP: no default form, so an order cannot be confirmed", db.invoiceTemplateDao().getDefault())
+        assertEquals("all three forms, each once", all, names())
+        assertEquals(DefaultTemplates.FORM_NAME, db.invoiceTemplateDao().getDefault()?.name)
+
+        // Stopped after the forms were stored and before the marks were set: no second copy.
+        listOf("overlayNoYearSeeded", "formTemplatesSeeded").forEach { settings.clearFlag(it) }
+        DefaultTemplates.ensure(app)
+        assertEquals(all, names())
+        // A form the user deletes stays deleted.
+        db.invoiceTemplateDao().observeAll().first().first { it.name == DefaultTemplates.OVERLAY_NAME }.let { db.invoiceTemplateDao().delete(it) }
+        DefaultTemplates.ensure(app)
+        assertEquals(all - DefaultTemplates.OVERLAY_NAME, names())
     }
 }
