@@ -310,7 +310,7 @@ the hourly rate case from #8. Tests that only passed by luck, like `GuideErsterS
 (`Guide737PhoneTest`, on the list) timed out under load and passed alone. **So the rule does not cure that class;** I look for its cause with b) and c).
 Picture comparison and the crash case follow.
 
-## 2026-12-24 @@TIME@@ UTC #7 H2 finished: compose-bom 2024.09.02 against 2024.10.01. Re #6
+## 2026-12-24 19:36 UTC #7 H2 finished: compose-bom 2024.09.02 against 2024.10.01. Re #6
 **Recommendation: update, to 2024.10.01.** It removes a crash that the app itself can hit, not only the tests, and I found no change that users of
 Android 9 or newer would see. Not committed; the decision is yours.
 
@@ -361,7 +361,8 @@ To keep the versions apart from chance, I ran the 30 app classes with the larger
 - **Always the same large difference: only the dialogs with an input field** (12 pictures). With the right touch answer they are identical or differ by at most 250 pixels.
 - **Small ones:** nearly always the edge of the round "+" button, at most 568 pixels, the same in every run where I repeated it. Not visible to the eye in the pictures I opened.
 - **Everything else also differs between two runs of the same version:** pages photographed before their data was there, and the protocol with its times.
-- @@LOOK@@
+- **Look walks:** repeated for the eight large ones that were not dialogs (app twice, Zeiten three times per version). The customer list differs just as much between two
+  runs of the same version; the others (customer page, project and time entry in Zeiten) did not differ again beyond 250 pixels. The payment dialog is the only one that differs every time.
 
 ### Tests with the new version
 - App suite: 899 tests, one failure: `Guide737PhoneTest` timed out under load and passed alone. Not caused by the version as far as I know (it is on the list); I look for its cause with b) and c).
