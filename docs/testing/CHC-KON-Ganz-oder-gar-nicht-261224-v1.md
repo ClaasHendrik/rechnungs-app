@@ -61,7 +61,7 @@ probably close (only read, not tried). The fix for 1 should cover this too.
 | Delete practice data | `domain/PracticeData.kt:45` | Rows are gone; practice receipts, PDFs and the counter may stay | Works, but the page then says 0 invoices | Clean up before the rows, or at the next start |
 | **Fixed.** Load practice data (task e) | `pakete/PaketInstaller.kt:200` | Customers without some of their examples | Works, adds what is missing | One transaction |
 | Industry package | `pakete/PaketInstaller.kt:161` | Settings changed, items missing, or not recorded as installed | Works | Settings last |
-| New or deleted price table | `domain/PriceTables.kt:27`, `:58` | Table with missing entries. After a stopped delete they come back **with price 0** at the next start | Works | One transaction |
+| **Fixed.** New or deleted price table | `domain/PriceTables.kt:27`, `:58` | Table with missing entries. After a stopped delete they come back **with price 0** at the next start | Works | One transaction |
 | Another number series | `ui/screens/SettingsScreen.kt:123` | The counter is reset, the series is still the old one. Numbers come from the stored invoices; only a start number set before could be lost | Works | Both in one settings step |
 | Export for the tax advisor | `domain/TaxAdvisorExport.kt:355` | File written, receipts not locked | Works | Low priority |
 | **Termine app:** entry in the phone's calendar | `termine/…/TermineApp.kt:116` | Entry written, its number not remembered: the next change writes a second entry | No, delete one by hand | Look for the own entry before writing |

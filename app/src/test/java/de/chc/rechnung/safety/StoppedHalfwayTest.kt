@@ -218,6 +218,29 @@ class StopPriceTableWholeTest {
     }
 }
 
+/** A new table and a deleted one: with all entries, or not at all. */
+@RunWith(AndroidJUnit4::class)
+class StopPriceTableNewAndDeletedWholeTest {
+    @Test fun allEntriesOrNone(): Unit = runBlocking {
+        val db = app.database
+        UnitSeeds.ensureSeeded(db)
+        val unit = db.unitDao().findByLabel("Stück")!!.id
+        val kind = PriceTables.newCategory(db, "TEST Sorte")
+        listOf("A", "B", "C").forEachIndexed { i, l -> db.attributeOptionDao().upsert(AttributeOption(categoryId = kind.id, label = l, sortOrder = i)) }
+        suspend fun create() = PriceTables.create(db, "TEST Tabelle", unit, TaxRateType.REDUCED, listOf(kind.id))
+        stoppedAt("INSERT ON products WHEN (SELECT COUNT(*) FROM products) = 1") { create() }
+        assertEquals("no table", 0, db.priceMatrixGroupDao().getAll().size)
+        assertEquals("no entries", 0, db.productDao().getAll().size)
+        val table = create()
+        assertEquals(3, db.productDao().getAll().size)
+        stoppedAt("DELETE ON products WHEN (SELECT COUNT(*) FROM products) = 2") { PriceTables.delete(db, table) }
+        assertEquals("the table is still complete", 3, db.productDao().getAll().size)
+        assertEquals(1, db.priceMatrixGroupDao().getAll().size)
+        PriceTables.delete(db, table)
+        assertEquals(0, db.productDao().getAll().size + db.priceMatrixGroupDao().getAll().size)
+    }
+}
+
 // -------------------------------------------------------------------------------------------------- stock
 
 /** Goods received: every line and the status, or nothing. */
