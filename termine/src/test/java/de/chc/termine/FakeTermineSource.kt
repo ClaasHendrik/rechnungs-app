@@ -40,8 +40,9 @@ class FakeTermineSource(var answering: Boolean = true) : TermineSource {
         if (answering && name !in silent) value() else { de.chc.verbund.KontorConnection.reportFailedRead(); null }
 
     override suspend fun week(from: LocalDate, to: LocalDate) = read("week") { C.Week(termine.map(::filled), skips.toList()) }
-    // A gone appointment is an answer (null without a report), as in Kontor.
-    override suspend fun get(id: Long) = read("get") { listOfNotNull(termine.firstOrNull { it.id == id }?.let(::filled)) }?.firstOrNull()
+    // A gone appointment is an answer (without a report), as in Kontor.
+    override suspend fun find(id: Long): Found = read("get") { termine.firstOrNull { it.id == id }?.let(::filled)?.let(Found::There) ?: Found.Gone }
+        ?: Found.NoAnswer
     override suspend fun customers() = read("customers") { kunden.toList() }
     override suspend fun links(customerId: Long) = read("links") { links[customerId] ?: C.Links() }
     override suspend fun workers() = read("workers") { termine.flatMap { it.workers }.distinct().sorted() }

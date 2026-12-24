@@ -8,6 +8,7 @@ import de.chc.rechnung.data.ContactRole
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.termine.Appointment
 import de.chc.rechnung.verbund.KontorVerbundProvider
+import de.chc.termine.Found
 import de.chc.termine.KontorTermineSource
 import de.chc.verbund.Verbund
 import de.chc.verbund.VerbundPaging
@@ -16,6 +17,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,6 +93,15 @@ class PagingTermineTest {
         de.chc.verbund.KontorConnection.retry()
         assertNull(source().get(999_999))
         assertFalse(de.chc.verbund.KontorConnection.readFailed.value)
+    }
+
+    @Test fun aReadThatFailsInsideKontorIsNoAnswerNotGone() = runBlocking {
+        val id = app.database.appointmentDao().touching(from, to).first().id
+        assertTrue(source().find(id) is Found.There)
+        assertEquals(Found.Gone, source().find(999_999))
+        app.database.openHelper.writableDatabase.execSQL("ALTER TABLE appointments RENAME TO appointments_away")
+        assertEquals(Found.NoAnswer, source().find(id))
+        de.chc.verbund.KontorConnection.retry()
     }
 
     @Test fun aLongRangeComesWholeInKontorsOrder() = runBlocking {

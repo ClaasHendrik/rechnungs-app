@@ -18,7 +18,9 @@ import de.chc.verbund.KontorTermineContract as C
  */
 interface TermineSource {
     suspend fun week(from: LocalDate, to: LocalDate): C.Week?
-    suspend fun get(id: Long): C.Termin?
+    /** What Kontor says about one appointment. Only [Found.Gone] may remove anything on the phone. */
+    suspend fun find(id: Long): Found
+    suspend fun get(id: Long): C.Termin? = (find(id) as? Found.There)?.termin
     suspend fun customers(): List<C.Kunde>?
     suspend fun links(customerId: Long): C.Links?
     suspend fun workers(): List<String>?
@@ -26,6 +28,13 @@ interface TermineSource {
     suspend fun delete(id: Long): C.Answer<Long>
     suspend fun skip(s: C.Skip): C.Answer<C.Termin>
     suspend fun done(d: C.Done): C.Answer<C.Termin>
+}
+
+/** [TermineSource.find]: there, clearly gone, or no usable answer (which says nothing about the appointment). */
+sealed interface Found {
+    data class There(val termin: C.Termin) : Found
+    data object Gone : Found
+    data object NoAnswer : Found
 }
 
 /** The real one: calls Kontor's Verbund provider (signature permission), off the main thread. */
@@ -67,8 +76,12 @@ class KontorTermineSource(
             C.Week(termine.sortedWith(compareBy<C.Termin>({ it.date }, { it.startMinute != null }, { it.startMinute ?: 0 }, { it.id })), skips)
         }.getOrNull()
     }
-    /** Kontor answers „null“ for an appointment that is gone; no answer at all is something else. */
-    override suspend fun get(id: Long) = call(C.GET, id.toString()).said()?.let(C::termin)
+    /** Kontor answers „null“ for an appointment that is gone; anything else it cannot read is no answer. */
+    override suspend fun find(id: Long): Found {
+        val json = call(C.GET, id.toString())
+        if (json == "null") return Found.Gone
+        return json?.let(C::termin).said()?.let(Found::There) ?: Found.NoAnswer
+    }
 
     override suspend fun customers(): List<C.Kunde>? = readCustomers().said()
 

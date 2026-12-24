@@ -115,6 +115,8 @@ fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: 
     }
     // „Noch einmal versuchen“: what is on screen reads Kontor again; the form keeps what was typed.
     LaunchedEffect(Unit) { KontorConnection.retries.drop(1).collect { reload++ } }
+    // The phone calendar catches up on what had no answer: at the start and after every retry.
+    LaunchedEffect(Unit) { KontorConnection.retries.collect { app.catchUpCalendar() } }
     // Live: when the appointments change in Kontor (or anywhere), what is open reads Kontor again. The first emission is the start.
     LaunchedEffect(Unit) { app.changes().drop(1).collect { reload++; app.rescheduleReminders() } }
     val wide = LocalConfiguration.current.screenWidthDp >= 840

@@ -24,6 +24,7 @@ import de.chc.verbund.VerbundPaging
  */
 object KontorTermineHandlers {
     val METHODS = setOf(C.LIST, C.GET, C.CUSTOMERS, C.LINKS, C.WORKERS, C.SAVE, C.DELETE, C.SKIP, C.DONE)
+    private val WRITES = setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)
     private val DE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
     private const val SAVE_FAILED = "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal."
 
@@ -57,9 +58,10 @@ object KontorTermineHandlers {
                 else -> return@runBlocking null
             }
         } catch (e: IllegalArgumentException) {
-            if (method in setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)) C.errorJson(e.message ?: SAVE_FAILED) else null
+            if (method in WRITES) C.errorJson(e.message ?: SAVE_FAILED) else return@runBlocking null
         } catch (e: Exception) {
-            if (method in setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)) C.errorJson(SAVE_FAILED) else null
+            // A failed read is no answer – also for GET, where „null“ below would mean „gone“.
+            if (method in WRITES) C.errorJson(SAVE_FAILED) else return@runBlocking null
         }
         // GET of a deleted appointment answers JSON null („gone“); any other failed read answers nothing („no answer“).
         json?.let(C::bundle) ?: if (method == C.GET) C.bundle("null") else null
