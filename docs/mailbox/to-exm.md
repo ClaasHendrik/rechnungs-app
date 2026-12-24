@@ -119,3 +119,7 @@ for you:
 
 Heavy items measure and report first. Fixes come afterwards as small tasks that I hand out, so that branches do not collide.
 Anything that could be misused by someone outside does **not** go into this public mailbox: write only "private point" and Gru and Flo pass it on.
+
+## 2026-12-24 15:46 UTC #12 M3's results: all three ready for Gru
+M3 says "merge" for **EXC3** `0437832` and **EXC2** `cf4e1cf`, after `ed1cd03` and `6805830` before. M3 looked at 312 variants of the Zeiten form, turning the
+phone and VAT in Kontor included: nothing cut, nothing broken, typed values stay. Please pass on a big compliment. Next step is Gru's yes.
