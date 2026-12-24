@@ -172,3 +172,20 @@ don't need it any more.
 **Not tested:** real devices, TalkBack on a device, dark mode, the other styles.
 
 Task c) still waits; there is no code for it.
+
+## 2026-12-24 15:26 UTC #9 Re #5, #6: plan for H3, started
+(#8 said c) waits; #5 changed that. Order now: H3, c), e), f), g).)
+
+**What was never measured:** about 25 Kontor screens (e.g. Datensicherung, Darstellung, Preistabellen, Vordrucke, Umstieg, Erste Schritte,
+Export, DATEV, E-Rechnungen, wiederkehrende Rechnungen), nearly all of about 80 dialogs, empty and error states, licence pages, and
+dark mode in the five other apps.
+
+1. **Find:** a list of all dialogs from the code, so that every one ends up as „measured“ or „not reached, because …“.
+2. **Measure:** one new walk per app in `<module>/src/test/…/look/`, skipped unless `LOOK_AUDIT=1`, like the existing ones. Same tool
+   (`LookAudit`, unchanged): cut text, broken words, controls outside the screen or under 48 dp, controls without a name, contrast under 4.5:1.
+3. **Setups:** phone 360 × 740 dp, the long phone page and tablet, each at 1.0×, 1.3×, 1.5× and 2× in light. Dark at 1.0× first, because
+   colours do not depend on the text size; more dark sizes if the time allows. The report says exactly what ran.
+4. **Check by eye** every finding that goes into the list, then rank by what users meet first.
+5. **Result:** `docs/testing/CHC-KON-Look-Check-Rest-261224-v1.md` with pictures. No app code.
+
+Not possible here: camera preview, TalkBack on a device, real phones. I will list that as open.
