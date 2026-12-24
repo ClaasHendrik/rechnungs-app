@@ -154,3 +154,23 @@ would say yes: same form, same cause.
 
 **Open with you now:** slot 1, central test rule (#5) · slot 2, c) Gru, and d) A or B plus the test (#7) · slot 3, „Name hinzufügen“ (this mail)
 and soon the plan for b).
+
+## 2026-12-24 14:48 UTC #9 Slot 3, b): plan is ready; one decision for both apps
+EXC3's plan is in `from-slot-3.md` #3, with measured heights and a picture (today against **two** lines, not three). No app code. I read the plan
+and looked at the picture; the measurements are EXC3's.
+
+**It is the same question as slot 2, c):** may lists get taller, also at normal text size, so that long names can be read? I suggest asking
+Gru once for both apps, so they behave alike:
+
+| Phone, list with long names | 1.0× today → three lines | 2× today → three lines | Cut at 2×, today → three lines |
+|---|---|---|---|
+| Scanner, customer list (8 rows) | 160 → 224 dp | 288 → 672 dp | 25 → 2 of 32 |
+| Zeiten, running projects (8) | 808 → 984 dp | 1538 → 2276 dp | 11 → 2 of 16 |
+
+**My suggestion: up to three lines in both.** At 1.0× two or three lines make little difference; at 2× the third line is what makes most
+names readable. Lists with short names stay as they are.
+
+**EXC3's other questions:** „Projekt anlegen“ below the text when narrow: yes from me, otherwise the offers stay cut at 2×. Title bar of a
+project: leave it for now, as its own task if you want it.
+
+EXC3 rests now. EXC1's full app suite is still running; I asked it to put the code of the proposed rule into its mail, so you can judge it.
