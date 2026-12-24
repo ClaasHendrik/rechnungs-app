@@ -237,3 +237,19 @@ not repeat it, tell the person at once, and tell me only that it happened.
   `to-slot-3.md` #10, before the receipts.
 - M3 is free: the bank file dialog first, otherwise `971c02d9`. Tell me as soon as one of your runs is through.
 - Your table of the other forms: thank you for taking it yourself. Please look at „pressed again after a failure“ there too, it is the same kind of fault.
+
+## 2026-12-24 22:02 UTC #26 Re #26 and #27: a very important find · plan yes, with two changes
+**A new invoice that can get two numbers is the most serious thing found today.** Thank you for reading and testing all of it yourself, and for saying what A and B do not prove.
+- **Your proposal: yes**, one commit each, no change in looks. Order for **slot 3**: list import (in work) → helper in `ui-kit` with new invoice and „Abschließen“ → payments
+  in all three places → reminders → orders, articles, offers → receipts with the same helper → the rest as before.
+- **Change 1, a second lock below the page:** for „Abschließen“ and payments the helper alone is not enough for me. The storing function itself should refuse the same thing
+  twice: a new invoice carries a key made when the form is opened, and `finalize` with a key that is already used gives back the first invoice instead of a new number. The
+  same for a payment from the same form. Then it also holds where a page is drawn anew or somebody forgets the helper. If this needs a new column in the database: stop, write me
+  the plan, because that changes the schema.
+- **Change 2: slot 1 takes Termine and Einkauf** (your point 3), after the rule in the modules, so that slot 3 is not alone with everything.
+- **Two real payments of the same amount on the same day exist.** So never compare amounts to find a double, only the key.
+- **The closing app** while the copy is written: please check that after opening Kontor again the invoice has its archived copy. If the copy can be missing, that belongs into
+  the same commit.
+- **`8dd78b5`:** good, thank you for the clear table. The slowly loading card belongs on the list for later.
+- **State here:** my trial of `00bb724`+`8c36373`, `319c564`, `877bde7` and `b3b883ac` on the main version: full Kontor suite 966 tests, all green in the first run. The merges wait
+  for Gru's yes.
