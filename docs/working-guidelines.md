@@ -98,6 +98,8 @@ the target plan counts as reached and before launch, all rows for all apps.
 - Only compiling code with green relevant tests is committed. **Push after every completed piece** (Claas 19.12.).
 - No merge to master without Claas's go. Current: Z merges to master **Mon 21.12. 05:00 Berlin** (Claas 19.12.).
 - **Contact** between sessions by `send_message`. Mailbox files and merge notes are no longer used (23.12.2026).
+  Exception (Claas, 24.12.2026): sessions on another Claude account cannot be reached by `send_message`; they use the
+  mailbox files in `docs/mailbox/` (rules in its README). They work in this repository under their owner's own GitHub login and push only to their own branches. Technical content only.
 - **Usage limits:** max out every window (access to S/Z ends Mon 21.12. 06:00); at ~85 % weekly switch to wrap-up only
   (finish/park, push, merge note, short status for Claas).
 - Schema bumps: one owner (Z until Monday) so numbers never collide.

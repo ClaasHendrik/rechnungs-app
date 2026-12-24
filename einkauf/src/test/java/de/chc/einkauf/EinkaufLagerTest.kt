@@ -121,6 +121,6 @@ class EinkaufLagerTest {
     @Test fun kontorNotAnswering() {
         fake.answering = false
         startOnLager()
-        rule.onNodeWithText("Kontor antwortet gerade nicht", substring = true).assertExists()
+        rule.onNodeWithText("Ihr Lagerbestand erscheint hier, sobald Kontor antwortet.").assertExists()
     }
 }

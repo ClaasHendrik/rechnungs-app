@@ -142,7 +142,7 @@ object KontorEinkaufHandlers {
         qty(s.packQuantity), s.preferred, s.priceDate?.toString(), s.notes,
         leadTimeDays = s.leadTimeDays, lastPaidNet = s.lastPaidNet?.let(::money), lastPaidDate = s.lastPaidDate?.toString())
 
-    private fun article(p: Product, sources: List<ProductSource>) = C.Article(p.id, p.name, p.description, p.unit, money(p.defaultUnitPriceNet),
+    internal fun article(p: Product, sources: List<ProductSource>) = C.Article(p.id, p.name, p.description, p.unit, money(p.defaultUnitPriceNet),
         p.defaultTaxRate.name, p.productUse.name, p.purchasePriceNet?.let(::money),
         sources.sortedWith(compareByDescending<ProductSource> { it.preferred }.thenBy { it.purchasePriceNet }).map(::source))
 

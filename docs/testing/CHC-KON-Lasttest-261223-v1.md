@@ -190,8 +190,13 @@ asked for in batches of 200 receipts.
   It must stay one all-or-nothing import, so it should pass a file (`ParcelFileDescriptor` in the extras).
 - **A row changed between two pages** can arrive in its old state, or stay out of a filtered list (open bank lines).
   Belege, Zeiten and Termine reload on Kontor's change notice; Einkauf shows it on the next load.
-- **Not paged** (small today, grow slowly): receipt corrections, bank statements, Termine customers (breaks at about
-  4,300), articles (about 1,650), Lager stock and reorder suggestion (about 2,000–3,000), the hours of one invoice.
+- **Added 24.12.:** Termine customers, Einkauf articles, Lager stock, movements and reorder suggestion, receipt
+  corrections and bank statements are paged too. Tested with more than one page, an older partner and a failed second
+  page; sizes not re-measured with the ten-year data.
+- **Not paged** (bounded by one record's size): the hours of one invoice, one customer's projects and links, one
+  receipt's corrections and parts.
+- **Einkauf and Termine have no „Kontor did not answer“ notice for a failed read** (Belege and Zeiten do); some of their
+  screens show an empty picker or list instead. Screen work, not part of paging.
 - A module app that is not updated, with that much data, fails as before.
 - **Not measured on a phone:** how long reading 100 pages of bank lines takes there after each change.
 

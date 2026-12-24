@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
@@ -48,7 +50,9 @@ fun CustomerHistoryScreen(
     onOpenImported: (Long) -> Unit = {},
     onImport: (customerId: Long) -> Unit = {},
     /** 737: the customer's projects (module "Zeiten & Projekte"). */
-    onOpenProject: (Long) -> Unit = {}
+    onOpenProject: (Long) -> Unit = {},
+    onOpenOffer: (Long) -> Unit = {},
+    onOpenOrder: (Long) -> Unit = {}
 ) {
     val app = rechnungApp()
     var customer by remember { mutableStateOf<Customer?>(null) }
@@ -56,8 +60,16 @@ fun CustomerHistoryScreen(
 
     // Reload whenever invoices change (e.g. a payment logged in the detail view, then "back").
     val invoicesVersion by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
-    LaunchedEffect(customerId, invoicesVersion) {
+    val offers by app.database.offerDao().observeAll().collectAsState(initial = null)
+    val orders by app.database.orderDao().observeAll().collectAsState(initial = null)
+    var docs by remember { mutableStateOf<CustomerDocs?>(null) }
+    var allOffers by rememberSaveable { mutableStateOf(false) }
+    var allOrders by rememberSaveable { mutableStateOf(false) }
+    // Kept outside the list, so "back" from an offer or order returns to the same place.
+    val listState = rememberLazyListState()
+    LaunchedEffect(customerId, invoicesVersion, offers, orders) {
         customer = app.database.customerDao().getById(customerId)
+        docs = loadCustomerDocs(app, customerId, offers ?: return@LaunchedEffect, orders ?: return@LaunchedEffect)
         summary = CustomerBilling.summarize(app.database, customerId)
     }
 
@@ -78,22 +90,39 @@ fun CustomerHistoryScreen(
         }
     ) { padding ->
         val s = summary
-        if (s == null) {
+        val d = docs
+        if (s == null || d == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Scaffold
         }
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
+            state = listState,
             contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item { CustomerHistorySummaryCard(s) }
+            if (d.offers.isNotEmpty()) item(key = "offers") {
+                CustomerDocSection("Angebote", d.offers, allOffers, { allOffers = !allOffers }) { (offer, amount) ->
+                    CustomerDocRow(offer.offerNumber ?: "Angebot", offer.offerDate, amount, { onOpenOffer(offer.id) }) {
+                        OfferStatusChip(offer.status)
+                    }
+                }
+            }
+            if (d.orders.isNotEmpty()) item(key = "orders") {
+                CustomerDocSection("Aufträge", d.orders, allOrders, { allOrders = !allOrders }) { (order, amount) ->
+                    CustomerDocRow("Auftrag", order.orderDate, amount, { onOpenOrder(order.id) }) { OrderStatusChip(order.status) }
+                }
+            }
             customer?.let { c -> item { CustomerAddressesCard(c) } }
             // Termine „D“ (Claas 20.12.2026): with the Termine app installed, plan an appointment for this customer there.
             item { PlanAppointmentButton(customerId = customerId) }
             if (de.chc.rechnung.Modules.zeiten) item { de.chc.rechnung.zeiten.ui.CustomerProjectsCard(customerId, onOpenProject) }
             if (s.entries.isEmpty()) {
                 item { Text("Für diesen Kunden gibt es noch keine Rechnungen.", Modifier.padding(8.dp)) }
+            }
+            if (s.entries.isNotEmpty() && (d.offers.isNotEmpty() || d.orders.isNotEmpty())) {
+                item { Text("Rechnungen", Modifier.padding(start = 8.dp, top = 4.dp), fontWeight = FontWeight.Bold) }
             }
             items(s.entries, key = { it.invoice.id }) { entry ->
                 HistoryInvoiceCard(entry) {

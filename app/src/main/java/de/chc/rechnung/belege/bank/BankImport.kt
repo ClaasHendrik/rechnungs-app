@@ -266,28 +266,45 @@ object BankImport {
         val there = BooleanArray(open.size)
         for (fit in listOf<(Parsed) -> Boolean>(::exactly, ::byRef, ::withoutRef)) open.forEachIndexed { i, p -> if (!there[i]) there[i] = fit(p) }
         var added = 0
-        open.forEachIndexed { i, p -> if (there[i] || !insert(dao, p, source, keys)) known += p else added++ }
+        open.forEachIndexed { i, p -> if (there[i] || insert(dao, p, source, keys) == null) known += p else added++ }
         Result(added, known.size, source).also { it.known = known }
     }
 
     private fun plain(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 
-    /** „Trotzdem hinzufügen“: the user knows that [p] is one more payment and not the stored one. */
-    suspend fun addAnyway(app: RechnungApp, p: Parsed, source: String): Boolean = withContext(Dispatchers.IO + StrictReads) {
+    /**
+     * „Trotzdem hinzufügen“: the user knows that [p] is one more payment and not the stored one. Returns the stored line,
+     * marked as added by hand ([BankLine.addedByHand]), so it can be removed again.
+     */
+    suspend fun addAnyway(app: RechnungApp, p: Parsed, source: String): BankLine? = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.bankLineDao()
-        insert(dao, p, source, dao.getAll().mapTo(HashSet()) { it.dedupeKey })
+        insert(dao, p, source, dao.getAll().mapTo(HashSet()) { it.dedupeKey }, byHand = true)
     }
 
-    /** False when another import stored the same key in the meantime. */
-    private suspend fun insert(dao: BankLineDao, p: Parsed, source: String, keys: MutableSet<String>): Boolean {
+    /** Removes a payment added by hand. Returns the reason when it stays (booked, matched, no answer from Kontor). */
+    suspend fun remove(app: RechnungApp, line: BankLine): String? = withContext(Dispatchers.IO) { BelegeHost.removeAddedPayment(app, line.id) }
+
+    /**
+     * „Rückgängig“ after [remove]: the same line again, with its id and status; asking twice changes nothing. False when an
+     * import took its place in the meantime, or another payment has its id (backup restored, Kontor set up anew). Throws
+     * when Kontor gives no answer.
+     */
+    suspend fun putBack(app: RechnungApp, line: BankLine): Boolean = withContext(Dispatchers.IO + StrictReads) {
+        val dao = app.database.bankLineDao()
+        dao.insert(line) > 0 || dao.getById(line.id)?.dedupeKey == line.dedupeKey
+    }
+
+    /** Null when another import stored the same key in the meantime. */
+    private suspend fun insert(dao: BankLineDao, p: Parsed, source: String, keys: MutableSet<String>, byHand: Boolean = false): BankLine? {
         val h = hash(p.content)
         // The first payment with a reference keeps the short key all versions write; the others get content and count.
         val base = if (source == "CSV") "CSV:$h" else if (p.bankRef.isEmpty()) "BANK:$h" else "BANK:${p.bankRef}:$h"
         val names = (if (source != "CSV" && p.bankRef.isNotEmpty()) sequenceOf("BANK:${p.bankRef}") else emptySequence()) +
             base + generateSequence(2) { it + 1 }.map { "$base#$it" }
         val key = names.first(keys::add)
-        return dao.insert(BankLine(bookingDate = p.date, amount = p.amount, counterparty = p.counterparty, iban = p.iban,
-            reference = p.reference, dedupeKey = key, source = source)) > 0
+        val line = BankLine(bookingDate = p.date, amount = p.amount, counterparty = p.counterparty, iban = p.iban,
+            reference = p.reference, dedupeKey = key, source = if (byHand) source + BankLine.BY_HAND else source)
+        return dao.insert(line).takeIf { it > 0 }?.let { line.copy(id = it) }
     }
 
     /** Stored from a CSV, or from a CAMT entry without a usable reference (before 770 also under „NONREF“ and the like). */

@@ -91,7 +91,10 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
     LaunchedEffect(lifecycle, retries) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            val before = kontor
             kontor = withContext(Dispatchers.IO) { KontorStatus.probe(context) }
+            // Back after Kontor was installed or updated: what was read without it is read again, no old notice stays.
+            if (before != null && before != de.chc.verbund.KontorConnection.State.CONNECTED && kontor == de.chc.verbund.KontorConnection.State.CONNECTED) de.chc.verbund.KontorConnection.retry()
             val settings = (context.applicationContext as de.chc.rechnung.RechnungApp).settingsRepository
             withContext(Dispatchers.IO) {
                 when (kontor) {
@@ -111,7 +114,8 @@ fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
     // Projects and hours still in this app's old database go back to Kontor first (nothing else until then).
     var pending by remember { mutableStateOf<de.chc.rechnung.zeiten.ZeitenTransfer.Summary?>(null) }
     var refresh by remember { mutableStateOf(0) }
-    LaunchedEffect(kontor, refresh) {
+    val handedBack by KontorHandback.finished.collectAsState()
+    LaunchedEffect(kontor, refresh, handedBack) {
         pending = if (kontor == de.chc.verbund.KontorConnection.State.CONNECTED) withContext(Dispatchers.IO) { runCatching { KontorHandback.pending(context) }.getOrNull() } else null
     }
     if (kontor != null && kontor != de.chc.verbund.KontorConnection.State.CONNECTED) {

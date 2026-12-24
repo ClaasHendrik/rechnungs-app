@@ -3395,3 +3395,10 @@ Not tested on a real device. The next code change starts version 771.
 - Open: the same overlap of two answers in five more dialogs at large text; proposal in `docs/testing/CHC-KON-Look-Check-Zusatz-Apps-261224-v1.md` (one shared fix).
 - Claas, 24.12.: the customer page keeps its title „Rechnungshistorie“; removing a hand-added bank payment works without a question, with „Rückgängig“.
 - „Alte Rechnung importieren“: date and payment term stack when half the width is too narrow (found by M3 after the C6 merge: the payment term had no width at larger text).
+- Belege app: a new receipt whose photo Kontor refuses does not stay behind without it (C5, check of the half-saved fix). Rest risk: Kontor going fully silent exactly between the two steps.
+- Full Kontor suite on 3faeab5 (24.12.): 886 tests, 17 skipped; one timeout under load (CustomerPageTabletTest), green alone.
+- Belege and Zeiten, „Daten an Kontor zurückgeben“: the card stayed although everything had arrived when the screen was rebuilt meanwhile (phone turned). `KontorHandback.finished` now tells the screen. Found through a test that failed now and then under load; no data was affected.
+- Merged with Claas's yes (24.12.): **customer page** shows the offers and orders of the customer (C2; checked by C5, no bug found). **Long lists** come from Kontor in pages (C7; M3 checked with about 1,350 changes at the same time, nothing lost or doubled).
+- Merged with it, **no answer from Kontor** (C7; M3: merge): the extra apps say so and offer „Noch einmal versuchen“ instead of looking empty; when Kontor is missing or too old the card says that and offers to install it. The last part (Belege, Zeiten, install button) was read by M, not by M3. The notice hides while the keyboard is open; it does not go by itself when a later read works.
+- **Phone calendar** (C7): an entry is removed only when Kontor clearly says the appointment is gone or the user deletes it. Protects fully only with the new Kontor and the new Termine together.
+- To try on a real phone: the notice with the keyboard open, on Android 15 and on an older version.

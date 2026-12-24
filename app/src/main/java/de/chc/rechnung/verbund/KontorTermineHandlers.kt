@@ -24,6 +24,7 @@ import de.chc.verbund.VerbundPaging
  */
 object KontorTermineHandlers {
     val METHODS = setOf(C.LIST, C.GET, C.CUSTOMERS, C.LINKS, C.WORKERS, C.SAVE, C.DELETE, C.SKIP, C.DONE)
+    private val WRITES = setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)
     private val DE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
     private const val SAVE_FAILED = "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal."
 
@@ -38,8 +39,12 @@ object KontorTermineHandlers {
                 C.CUSTOMERS -> {
                     val places = app.database.customerAddressDao().allAddresses().filter { it.isDelivery && it.street.isNotBlank() }
                         .groupBy({ it.customerId }) { C.Place(it.label, it.street, it.houseNumber, it.postalCode, it.city) }
-                    C.kundenJson(app.database.customerDao().getAll().filter { it.contactRole.isCustomer && !it.isDraft }
-                        .sortedBy { it.name.lowercase() }.map { C.Kunde(it.id, it.customerNumber.orEmpty(), it.name, address(it), places[it.id].orEmpty()) })
+                    val all = app.database.customerDao().getAll().filter { it.contactRole.isCustomer && !it.isDraft }.sortedBy { it.name.lowercase() }
+                    fun kunde(c: Customer) = C.Kunde(c.id, c.customerNumber.orEmpty(), c.name, address(c), places[c.id].orEmpty())
+                    VerbundPaging.request(extras)?.let { p ->
+                        return@runBlocking VerbundPaging.pageOf(p, all, { it.id }, { org.json.JSONArray(C.kundenJson(listOf(kunde(it)))).getJSONObject(0) })
+                    }
+                    C.kundenJson(all.map(::kunde))
                 }
                 C.LINKS -> arg?.toLongOrNull()?.let { C.linksJson(links(app, it)) }
                 C.WORKERS -> C.workersJson(app.database.appointmentDao().knownWorkers())
@@ -53,9 +58,10 @@ object KontorTermineHandlers {
                 else -> return@runBlocking null
             }
         } catch (e: IllegalArgumentException) {
-            if (method in setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)) C.errorJson(de.chc.rechnung.ui.components.ownReason(e) ?: SAVE_FAILED) else null
+            if (method in WRITES) C.errorJson(de.chc.rechnung.ui.components.ownReason(e) ?: SAVE_FAILED) else return@runBlocking null
         } catch (e: Exception) {
-            if (method in setOf(C.SAVE, C.DELETE, C.SKIP, C.DONE)) C.errorJson(SAVE_FAILED) else null
+            // A failed read is no answer – also for GET, where „null“ below would mean „gone“.
+            if (method in WRITES) C.errorJson(SAVE_FAILED) else return@runBlocking null
         }
         // GET of a deleted appointment answers JSON null („gone“); any other failed read answers nothing („no answer“).
         json?.let(C::bundle) ?: if (method == C.GET) C.bundle("null") else null

@@ -12,6 +12,8 @@ import de.chc.verbund.VerbundChanges
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** The Termine app: data from Kontor ([source]); the look from Kontor too (style, dark mode, font – as in Scanner/Zeiten). */
 class TermineApp : Application(), UiChoiceSource {
@@ -73,33 +75,67 @@ class TermineApp : Application(), UiChoiceSource {
         eventPrefs.edit().apply { if (eventId == null) remove("e$terminId") else putLong("e$terminId", eventId) }.apply()
 
     /** The cancelled dates of a series, read from Kontor over the series' whole length (two years when open-ended). */
-    suspend fun skipsOf(t: de.chc.verbund.KontorTermineContract.Termin): List<java.time.LocalDate> {
+    suspend fun skipsOf(t: de.chc.verbund.KontorTermineContract.Termin): List<java.time.LocalDate> = readSkips(t).orEmpty()
+
+    /** As [skipsOf], but null when Kontor gives no answer: unknown is not „none“. */
+    private suspend fun readSkips(t: de.chc.verbund.KontorTermineContract.Termin): List<java.time.LocalDate>? {
         if (!t.isSeries) return emptyList()
-        val week = source.week(t.day, t.until ?: t.day.plusYears(2)) ?: return emptyList()
+        val week = source.week(t.day, t.until ?: t.day.plusYears(2)) ?: return null
         return week.skips.filter { it.id == t.id && it.skipped }.map { java.time.LocalDate.parse(it.date) }
     }
 
-    /** „Immer“: after a change, the calendar entry follows (written, updated or removed). Quiet when it cannot. */
-    suspend fun syncCalendar(terminId: Long) {
-        if (calendarMode != PhoneCalendar.ALWAYS || !calendarAllowed()) return
-        val t = source.get(terminId)
-        if (t == null) { removeFromCalendar(terminId); return }
-        val cal = calendarStore.calendarId() ?: return
-        val id = calendarStore.upsert(eventId(terminId), PhoneCalendar.values(PhoneCalendar.entry(t, skipsOf(t)), cal))
+    /** One calendar change at a time, so a catch-up and a save cannot write the same appointment twice. */
+    private val calendarLock = Mutex()
+    private fun pending(): Set<String> = eventPrefs.getStringSet(KEY_PENDING, null).orEmpty()
+    /** Remembers (or forgets) that the entry of [terminId] still has to follow, because Kontor gave no answer. */
+    private fun later(terminId: Long, yes: Boolean) {
+        val now = pending()
+        val then = if (yes) now + terminId.toString() else now - terminId.toString()
+        if (then != now) eventPrefs.edit().putStringSet(KEY_PENDING, then).apply()
+    }
+
+    /**
+     * „Immer“: after a change, the calendar entry follows (written, updated or removed). Quiet when it cannot.
+     * Nothing in the phone's calendar is removed or replaced without Kontor's answer; [catchUpCalendar] does it later.
+     */
+    suspend fun syncCalendar(terminId: Long): Unit = calendarLock.withLock {
+        if (calendarMode != PhoneCalendar.ALWAYS || !calendarAllowed()) return@withLock
+        val t = when (val found = source.find(terminId)) {
+            Found.NoAnswer -> return@withLock later(terminId, true)
+            Found.Gone -> return@withLock removeFromCalendar(terminId)
+            is Found.There -> found.termin
+        }
+        val skips = readSkips(t) ?: return@withLock later(terminId, true)
+        later(terminId, false)
+        val cal = calendarStore.calendarId() ?: return@withLock
+        val id = calendarStore.upsert(eventId(terminId), PhoneCalendar.values(PhoneCalendar.entry(t, skips), cal))
         if (id != null) setEventId(terminId, id)
     }
 
     fun removeFromCalendar(terminId: Long) {
         eventId(terminId)?.let { calendarStore.delete(it) }
         setEventId(terminId, null)
+        later(terminId, false)
+    }
+
+    /** What had no answer before: at the start of the app and on „Noch einmal versuchen“. */
+    suspend fun catchUpCalendar() {
+        if (calendarMode != PhoneCalendar.ALWAYS || !calendarAllowed()) return
+        if (eventPrefs.getBoolean(KEY_PENDING_ALL, false)) syncUpcoming()
+        pending().forEach { key -> key.toLongOrNull()?.let { syncCalendar(it) } }
     }
 
     /** Today; fixed in tests, so they don't depend on the day they run. */
     @Volatile var clock: () -> java.time.LocalDate = java.time.LocalDate::now
 
-    /** Switching to „immer“: everything from today on goes into the calendar once. Answers how many. */
-    suspend fun syncUpcoming(today: java.time.LocalDate = clock()): Int {
-        val week = source.week(today, today.plusYears(1)) ?: return 0
+    /**
+     * Switching to „immer“: everything from today on goes into the calendar once. Answers how many, or null when Kontor
+     * gives no answer (then [catchUpCalendar] does it).
+     */
+    suspend fun syncUpcoming(today: java.time.LocalDate = clock()): Int? {
+        val week = source.week(today, today.plusYears(1))
+        eventPrefs.edit().putBoolean(KEY_PENDING_ALL, week == null).apply()
+        if (week == null) return null
         var n = 0
         for (t in week.termine) {
             if (de.chc.verbund.KontorTermineContract.starts(t, today, today.plusYears(1)).isEmpty()) continue
@@ -109,6 +145,8 @@ class TermineApp : Application(), UiChoiceSource {
     }
 
     companion object {
+        private const val KEY_PENDING = "pending"
+        private const val KEY_PENDING_ALL = "pendingAll"
         const val LOOK_METHOD = "ui.look"
         val LOOK_DEFAULTS: Map<String, String> get() = mapOf(
             StyleChoice.KEY to StyleChoice.DEFAULT, DarkChoice.KEY to DarkChoice.SYSTEM, FontChoice.KEY to FontChoice.STANDARD,

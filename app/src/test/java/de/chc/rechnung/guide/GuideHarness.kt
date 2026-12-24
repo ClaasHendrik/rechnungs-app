@@ -22,7 +22,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -38,6 +37,7 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.LegalGate
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.RechnungAppRoot
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.data.BusinessSettings
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Invoice
@@ -70,7 +70,7 @@ import java.io.File
  * `w1333dp-h800dp-land-hdpi` (1333 × 800 dp at 1.5×).
  */
 abstract class GuideHarness {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
 
     protected val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
     protected val shortcuts = ShortcutRegistry()

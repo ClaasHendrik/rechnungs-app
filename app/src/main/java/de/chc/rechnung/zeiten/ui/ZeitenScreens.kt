@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Invoice
@@ -63,6 +64,8 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import kotlin.math.roundToInt
+import kotlin.math.sign
 import de.chc.rechnung.ui.components.Card
 import de.chc.rechnung.ui.components.OutlinedCard
 import de.chc.rechnung.ui.components.ExtendedFloatingActionButton
@@ -81,6 +84,9 @@ internal const val SAVE_HINT = "Hinweis: Gespeichert wird nur, was vollständig 
 
 @Composable
 private fun SaveHint() = Text(SAVE_HINT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
+
+/** Project and customer names are what a list is read for: up to this many lines before they end in „…“. */
+private const val NAME_LINES = 3
 
 /** Text in less weight: information from another module that is not recorded time (e.g. what was offered). */
 @Composable
@@ -129,6 +135,16 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
     }
     var showClosed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { Zeiten.applyAllOrderCovers(app) }
+    // „Projekt anlegen“ without an answer from Kontor (Zeiten app): the card says so instead of the app closing.
+    var notCreated by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    fun createProject(card: String, create: suspend () -> Long) {
+        notCreated = null
+        scope.launch {
+            try { val pid = create(); onMain { onOpenProject(pid) } }
+            catch (e: Zeiten.Locked) { notCreated = card to e.message }
+            catch (e: IllegalArgumentException) { notCreated = card to e.message }
+        }
+    }
     val byProject = entries.groupBy { it.projectId }
     val customerName = { id: Long? -> customers.firstOrNull { it.id == id }?.name }
     val running = projects.filter { !it.isClosed }
@@ -195,17 +211,19 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                     }
                 }
                 items(offersWithoutProject, key = { "o" + it.id }) { o ->
+                    val name = "Angebot ${o.offerNumber} · ${customerName(o.customerId).orEmpty()}"
                     OutlinedCard(Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Angebot ${o.offerNumber} · ${customerName(o.customerId).orEmpty()}", style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        TextWithButton(name, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                            Column {
+                                Text(name, style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                                 val h = offered[o.id] ?: 0.0
                                 Light((if (h > 0) Zeiten.hoursLabel(h) + " angeboten · " else "") + o.statusOn(today).label +
                                     (if (o.acceptedAt == null) " · gültig bis ${o.validUntil.format(dFmt)}" else ""))
                             }
-                            TextButton(onClick = { scope.launch { val pid = Zeiten.projectFromOffer(app, o.id); onMain { onOpenProject(pid) } } }) { Text("Projekt anlegen") }
+                            TextButton(onClick = { createProject("o${o.id}") { Zeiten.projectFromOffer(app, o.id) } }) { Text("Projekt anlegen") }
                         }
+                        notCreated?.takeIf { it.first == "o${o.id}" }?.second?.let { NotCreated(it) }
                     }
                 }
             }
@@ -217,15 +235,17 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                     }
                 }
                 items(ordersWithoutProject, key = { "a" + it.id }) { o ->
+                    val name = "Auftrag vom ${o.orderDate.format(dFmt)} · ${customerName(o.customerId).orEmpty()}"
                     OutlinedCard(Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Auftrag vom ${o.orderDate.format(dFmt)} · ${customerName(o.customerId).orEmpty()}", style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        TextWithButton(name, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                            Column {
+                                Text(name, style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                                 Light(Zeiten.hoursLabel(ordered[o.id] ?: 0.0) + " beauftragt" + (if (o.bestaetigtAt != null) " · bestätigt" else ""))
                             }
-                            TextButton(onClick = { scope.launch { val pid = Zeiten.projectFromOrder(app, o.id); onMain { onOpenProject(pid) } } }) { Text("Projekt anlegen") }
+                            TextButton(onClick = { createProject("a${o.id}") { Zeiten.projectFromOrder(app, o.id) } }) { Text("Projekt anlegen") }
                         }
+                        notCreated?.takeIf { it.first == "a${o.id}" }?.second?.let { NotCreated(it) }
                     }
                 }
             }
@@ -242,13 +262,17 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
 }
 
 @Composable
+private fun NotCreated(reason: String) =
+    Text(reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
+
+@Composable
 private fun ProjectCard(p: Project, customer: String?, entries: List<TimeEntry>, offer: Offer?, offeredHours: Double?, order: Order? = null, plannedHours: Double? = null, onClick: () -> Unit) {
     val t = Zeiten.totals(entries)
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(p.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(p.name, fontWeight = FontWeight.Bold, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
             val where = listOfNotNull(customer ?: "ohne Kunde (intern)", p.siteLine.takeIf { p.siteAddressEnabled && it.isNotBlank() }).joinToString(" · ")
-            Text(where, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(where, style = MaterialTheme.typography.bodySmall, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
             Text(
                 if (entries.isEmpty()) "Noch keine Zeiten erfasst"
                 else Zeiten.hoursLabel(t.minutes) + " erfasst" + (if (t.billableOpenMinutes > 0) " · ${Zeiten.hoursLabel(t.billableOpenMinutes)} nicht abgerechnet" else ""),
@@ -285,7 +309,7 @@ fun ProjectScreen(
     var billDialog by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
-    LaunchedEffect(id) { Zeiten.coverIfPossible(app, id) }
+    LaunchedEffect(id) { Zeiten.coverIfPossible(app, id)?.let { message = it } }
     LaunchedEffect(project?.customerId, project?.offerId, project?.orderId) {
         customer = project?.customerId?.let { app.database.customerDao().getById(it) }
         offer = project?.offerId?.let { app.database.offerDao().getWithLineItems(it) }
@@ -461,6 +485,8 @@ private fun EntryRow(e: TimeEntry, invoice: Invoice?, byOrder: Boolean = false, 
 fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
+    // One tap, one save: a second tap while Kontor is slow would store the same again.
+    var saving by remember { mutableStateOf(false) }
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val offers by app.database.offerDao().observeAll().collectAsState(initial = emptyList())
     val orders by app.database.orderDao().observeAll().collectAsState(initial = emptyList())
@@ -587,6 +613,8 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
             SaveHint()
             Button(
                 onClick = {
+                    if (saving) return@Button
+                    saving = true
                     scope.launch {
                         try {
                             val base = existing ?: Project(name = "")
@@ -595,11 +623,11 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
                                 siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
                             ), opened = existing)
                             onMain { discardUnfinished(); onDone(saved) }
-                        } catch (e: IllegalArgumentException) { message = e.message }
-                        catch (e: Zeiten.Locked) { message = e.message }
+                        } catch (e: IllegalArgumentException) { message = e.message; saving = false }
+                        catch (e: Zeiten.Locked) { message = e.message; saving = false }
                     }
                 },
-                enabled = name.isNotBlank(),
+                enabled = name.isNotBlank() && !saving,
                 modifier = Modifier.actionButton()
             ) { Text("Speichern") }
         }
@@ -614,6 +642,81 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
 private data class RateChoice(val product: Product?)
 
 /**
+ * Input fields side by side in equal parts, or one per line where the longest word of [texts] (labels, a typical value)
+ * would not fit into its part (large text on a phone). Only text size and width decide, never the typed input, so no field
+ * moves while typing. Give the fields `Modifier.fillMaxWidth()`.
+ */
+@Composable
+private fun FieldsInLine(vararg texts: String, content: @Composable () -> Unit) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyLarge // an empty field shows its label in this size
+    androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth()) { fields, constraints ->
+        val gap = 8.dp.roundToPx()
+        val space = constraints.maxWidth - gap * (fields.size - 1)
+        val stacked = fields.size > 1 && space / fields.size < narrowestField(texts, measurer, style)
+        // Side by side, odd pixels go to the first fields, as in a Row with equal weights.
+        val part = (space.toFloat() / fields.size).roundToInt()
+        var rest = space - part * fields.size
+        val placed = fields.map { field ->
+            val extra = rest.sign
+            rest -= extra
+            val width = if (stacked) constraints.maxWidth else part + extra
+            field.measure(constraints.copy(minWidth = width, maxWidth = width, minHeight = 0))
+        }
+        val height = if (stacked) placed.sumOf { it.height } + gap * (placed.size - 1) else placed.maxOf { it.height }
+        layout(constraints.maxWidth, height) {
+            var at = 0
+            placed.forEach { p ->
+                if (stacked) { p.placeRelative(0, at); at += p.height + gap } else { p.placeRelative(at, 0); at += p.width + gap }
+            }
+        }
+    }
+}
+
+/** An input field with its button beside it, or the button below on the right where the longest word of [label] would not fit. */
+@Composable
+private fun FieldWithButton(label: String, content: @Composable () -> Unit) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyLarge
+    BesideOrBelow(Modifier, 8.dp, { beside, _ -> beside >= narrowestField(arrayOf(label), measurer, style) }, content)
+}
+
+/**
+ * A text that starts with [name] (bodyMedium) and its button beside it. The button goes below on the right where the text would keep less
+ * than half of the width (large text on a phone) or the name would not fit into its [NAME_LINES] lines.
+ */
+@Composable
+private fun TextWithButton(name: String, modifier: Modifier, content: @Composable () -> Unit) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyMedium
+    BesideOrBelow(modifier, 0.dp, { beside, all ->
+        beside * 2 >= all && !measurer.measure(name, style, maxLines = NAME_LINES, constraints = androidx.compose.ui.unit.Constraints(maxWidth = beside), density = this).hasVisualOverflow
+    }, content)
+}
+
+/** The first of two children beside the second (a button) if [fits] accepts the width left for it (of the whole width), otherwise above it. */
+@Composable
+private fun BesideOrBelow(modifier: Modifier, space: Dp, fits: androidx.compose.ui.unit.Density.(Int, Int) -> Boolean, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, modifier.fillMaxWidth()) { (first, button), constraints ->
+        val gap = space.roundToPx()
+        val b = button.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val beside = constraints.maxWidth - gap - b.width
+        val stacked = !fits(beside, constraints.maxWidth)
+        val width = if (stacked) constraints.maxWidth else beside
+        val f = first.measure(constraints.copy(minWidth = width, maxWidth = width, minHeight = 0))
+        val height = if (stacked) f.height + gap + b.height else maxOf(f.height, b.height)
+        layout(constraints.maxWidth, height) {
+            f.placeRelative(0, if (stacked) 0 else Alignment.CenterVertically.align(f.height, height))
+            b.placeRelative(constraints.maxWidth - b.width, if (stacked) f.height + gap else Alignment.CenterVertically.align(b.height, height))
+        }
+    }
+}
+
+/** Width of a field that holds the longest word of [texts] in one piece: the word and 16 dp inside the field on each side. */
+private fun androidx.compose.ui.unit.Density.narrowestField(texts: Array<out String>, measurer: androidx.compose.ui.text.TextMeasurer, style: androidx.compose.ui.text.TextStyle): Int =
+    texts.flatMap { it.split(' ') }.maxOf { measurer.measure(it, style, softWrap = false, density = this).size.width } + 32.dp.roundToPx()
+
+/**
  * Record ([id] 0) or edit one block of time. A new entry starts with what was used last (project, person, activity,
  * rate), so a typical day is: check the date, type the times, save. Several people at once = one entry each.
  */
@@ -622,6 +725,8 @@ private data class RateChoice(val product: Product?)
 fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewProject: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
+    // One tap, one save: a second tap while Kontor is slow would store the same again.
+    var saving by remember { mutableStateOf(false) }
     val projects by app.database.projectDao().observeAll().collectAsState(initial = emptyList())
     var loaded by retain(id = "ZeitenScreens.TimeEntryEditorScreen.loaded") { mutableStateOf(false) }
     var existing by retain(id = "ZeitenScreens.TimeEntryEditorScreen.existing") { mutableStateOf<TimeEntry?>(null) }
@@ -738,13 +843,13 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                 FilterChip(selected = byDuration, onClick = { byDuration = true }, label = { Text("Nur Dauer") }, enabled = !locked)
             }
             if (!byDuration) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FieldsInLine("Von", "Bis", "Pause Min.", "00:00") {
                     OutlinedTextField(value = fromText, onValueChange = { fromText = it }, label = { Text("Von") }, placeholder = { Text("7:30") }, enabled = !locked,
-                        isError = fromText.isNotBlank() && start == null, modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
+                        isError = fromText.isNotBlank() && start == null, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
                     OutlinedTextField(value = toText, onValueChange = { toText = it }, label = { Text("Bis") }, placeholder = { Text("16:00") }, enabled = !locked,
-                        isError = toText.isNotBlank() && end == null, modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
+                        isError = toText.isNotBlank() && end == null, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
                     OutlinedTextField(value = breakText, onValueChange = { breakText = it.filter { c -> c.isDigit() } }, label = { Text("Pause Min.") }, enabled = !locked,
-                        modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                        modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 }
             } else {
                 OutlinedTextField(value = durationText, onValueChange = { durationText = it }, label = { Text("Dauer") }, placeholder = { Text("2,5 oder 2:30") }, enabled = !locked,
@@ -773,8 +878,8 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                     }, label = { Text(w) })
                 }
             }
-            if (!locked) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = newWorker, onValueChange = { newWorker = it }, label = { Text("Name hinzufügen") }, modifier = Modifier.weight(1f))
+            if (!locked) FieldWithButton("Name hinzufügen") {
+                OutlinedTextField(value = newWorker, onValueChange = { newWorker = it }, label = { Text("Name hinzufügen") }, modifier = Modifier.fillMaxWidth())
                 OutlinedButton(onClick = {
                     val n = newWorker.trim()
                     if (n.isNotEmpty()) { workers = if (existing != null) listOf(n) else (workers + n).distinct(); newWorker = "" }
@@ -808,11 +913,11 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             )
             if (productId == null) OutlinedTextField(value = activity, onValueChange = { activity = it }, label = { Text("Tätigkeit") }, placeholder = { Text("z. B. Geselle, Beratung") },
                 enabled = !locked, modifier = Modifier.fillMaxWidth())
-            if (billable) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (billable) FieldsInLine("Stundensatz netto *", "MwSt.") {
                 OutlinedTextField(value = rateText, onValueChange = { rateText = it }, label = { Text("Stundensatz netto *") }, suffix = { Text("€") }, enabled = !locked,
-                    isError = rateText.isNotBlank() && rate <= 0, modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                    isError = rateText.isNotBlank() && rate <= 0, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 if (!kleinunternehmer) SelectField(label = "MwSt.", options = Zeiten.RATES, selected = taxRate, optionLabel = { "${(it.rate * 100).toInt()} %" },
-                    onSelect = { taxRate = it }, enabled = !locked, modifier = Modifier.weight(1f))
+                    onSelect = { taxRate = it }, enabled = !locked, modifier = Modifier.fillMaxWidth())
             }
             if (billable && productId != null) Light("Satz aus „Artikel & Leistungen“. Eine Änderung hier gilt nur für diesen Eintrag.")
             OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Was wurde gemacht? (optional)") }, enabled = !locked,
@@ -821,6 +926,8 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             if (!locked) SaveHint()
             if (!locked) Button(
                 onClick = {
+                    if (saving) return@Button
+                    saving = true
                     scope.launch {
                         try {
                             val base = existing ?: TimeEntry(projectId = project!!, date = date, minutes = 0)
@@ -832,10 +939,10 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                                 taxRateType = taxRate, billable = billable, description = description.trim()
                             ), workers + listOfNotNull(newWorker.trim().takeIf { it.isNotEmpty() && workers.isEmpty() }))
                             onMain { discardUnfinished(); onDone() }
-                        } catch (e: Zeiten.Locked) { message = e.message } catch (e: IllegalArgumentException) { message = e.message }
+                        } catch (e: Zeiten.Locked) { message = e.message; saving = false } catch (e: IllegalArgumentException) { message = e.message; saving = false }
                     }
                 },
-                enabled = canSave,
+                enabled = canSave && !saving,
                 modifier = Modifier.actionButton()
             ) { Text(if (existing == null && workers.size > 1) "${workers.size} Einträge speichern" else "Speichern") }
             if (!locked && project == null) Light("Bitte ein Projekt wählen oder anlegen.")
@@ -922,8 +1029,8 @@ fun OpenHoursScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onOpenInv
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
     var billFor by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(Unit) { Zeiten.applyAllOrderCovers(app) }
     var message by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { Zeiten.applyAllOrderCovers(app)?.let { message = it } }
     val today = LocalDate.now()
     val open = Zeiten.openByProject(projects, entries)
     val drafts = Zeiten.hoursInDrafts(entries, invoices.filter { it.status == InvoiceStatus.DRAFT }.map { it.id }.toSet())
@@ -964,7 +1071,7 @@ fun OpenHoursScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onOpenInv
                         // Button below the text, so the name keeps the full width on a phone.
                         Column(Modifier.padding(12.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(o.project.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(o.project.name, fontWeight = FontWeight.Bold, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                                 Text(Zeiten.hoursLabel(o.minutes) + " · " + Amounts.euro(o.net) + " netto · ${o.entries} Eintr" + (if (o.entries == 1) "ag" else "äge"))
                                 Light("Seit ${o.oldest.format(dFmt)}" + when { days <= 0 -> " (heute)"; days == 1L -> " (gestern)"; else -> " ($days Tage)" } +
                                     (if (o.project.isClosed) " · Projekt abgeschlossen" else ""))
@@ -986,7 +1093,7 @@ fun OpenHoursScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onOpenInv
                     val p = projects.firstOrNull { it.id == d.projectId }
                     OutlinedCard(Modifier.fillMaxWidth().clickable { onOpenInvoice(d.invoiceId) }) {
                         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                            Text(p?.name.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(p?.name.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                             Light(Zeiten.hoursLabel(d.minutes) + " · " + (customerName(p?.customerId) ?: "") + " · Entwurf öffnen")
                         }
                     }
@@ -1020,7 +1127,7 @@ fun CustomerProjectsCard(customerId: Long, onOpenProject: (Long) -> Unit, modifi
             mine.forEach { p ->
                 val t = Zeiten.totals(byProject[p.id].orEmpty())
                 Column(Modifier.fillMaxWidth().clickable { onOpenProject(p.id) }.padding(vertical = 4.dp)) {
-                    Text(p.name + (if (p.isClosed) " (abgeschlossen)" else ""), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(p.name + (if (p.isClosed) " (abgeschlossen)" else ""), maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                     Light(
                         if (t.minutes == 0) "Noch keine Zeiten erfasst"
                         else Zeiten.hoursLabel(t.minutes) + " erfasst" + (if (t.billableOpenMinutes > 0) " · ${Zeiten.hoursLabel(t.billableOpenMinutes)} nicht abgerechnet" else "")

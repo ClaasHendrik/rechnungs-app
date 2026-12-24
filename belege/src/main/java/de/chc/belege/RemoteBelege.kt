@@ -143,14 +143,14 @@ class RemoteBelegeData(private val context: Context) {
         override suspend fun markExported(ids: List<Long>, at: Long) { dao(C.EXPENSE_MARK_EXPORTED) { put("ids", JSONArray(ids)); put("at", at) } }
         override suspend fun markExportedBlock(ids: List<Long>, at: Long) = markExported(ids, at)
         override suspend fun corrections(expenseId: Long): List<ExpenseCorrection> = list(C.CORRECTIONS, J::correction) { put("expenseId", expenseId) }
-        override suspend fun allCorrections(): List<ExpenseCorrection> = list(C.CORRECTIONS_ALL, J::correction)
+        override suspend fun allCorrections(): List<ExpenseCorrection> = paged(C.CORRECTIONS_ALL, J::correction, compareBy<ExpenseCorrection>({ it.at }, { it.id }))
         override suspend fun insertCorrection(c: ExpenseCorrection): Long = long(dao(C.CORRECTION_INSERT) { put("row", J.correction(c)) })
         override suspend fun deleteCorrections(expenseId: Long) { dao(C.CORRECTIONS_DELETE) { put("expenseId", expenseId) } }
     }
 
     val statements = object : BankStatementDao {
-        override fun observeAll(): Flow<List<BankStatement>> = live { withStatementFiles(list(C.STATEMENTS_ALL, J::statement).sortedWith(compareByDescending<BankStatement> { it.year }.thenByDescending { it.month }.thenByDescending { it.id })) }
-        override suspend fun getAll(): List<BankStatement> = list(C.STATEMENTS_ALL, J::statement)
+        override fun observeAll(): Flow<List<BankStatement>> = live { withStatementFiles(paged(C.STATEMENTS_ALL, J::statement, compareByDescending<BankStatement> { it.year }.thenByDescending { it.month }.thenByDescending { it.id })) }
+        override suspend fun getAll(): List<BankStatement> = paged(C.STATEMENTS_ALL, J::statement, compareBy<BankStatement>({ it.year }, { it.month }, { it.id }))
         override suspend fun getById(id: Long): BankStatement? = one(C.STATEMENT_BY_ID, J::statement) { put("id", id) }?.also { withContext(Dispatchers.IO) { fetchFile(it.fileName) } }
         override suspend fun upsert(s: BankStatement): Long {
             val row = s.copy(fileName = pushFile(s.fileName) ?: s.fileName)
@@ -179,6 +179,13 @@ class RemoteBelegeData(private val context: Context) {
         override suspend fun openIncoming(): List<BankLine> = paged(C.BANK_OPEN_INCOMING, J::bankLine, bankOldestFirst)
         override fun observeOpenIncoming(): Flow<List<BankLine>> = live { openIncoming() }
         override suspend fun getById(id: Long): BankLine? = one(C.BANK_BY_ID, J::bankLine) { put("id", id) }
+        /** A Kontor before 771 does not know the call and has no such payments: nothing to show, no missed answer. */
+        override suspend fun added(): List<BankLine> = try { J.list(dao(C.BANK_ADDED) as JSONArray?, J::bankLine) } catch (e: KontorRefused) {
+            if (e.message != C.UNKNOWN_CALL) unanswered(e)
+            emptyList()
+        }
+        override fun observeAdded(): Flow<List<BankLine>> = live { added() }
+        override suspend fun deleteAdded(id: Long): Int = long(dao(C.BANK_DELETE_ADDED) { put("id", id) }).toInt()
         override suspend fun insert(line: BankLine): Long = long(dao(C.BANK_INSERT) { put("row", J.bankLine(line)) })
         override suspend fun setStatus(id: Long, status: String, invoiceId: Long?) { dao(C.BANK_SET_STATUS) { put("id", id); put("status", status); put("invoiceId", invoiceId ?: JSONObject.NULL) } }
     }
