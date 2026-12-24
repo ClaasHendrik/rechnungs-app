@@ -33,6 +33,12 @@ object KontorBelegeContract {
     const val EXPENSES_BETWEEN = "expense.getBetween"    // from, to (ISO) → [Expense]
     const val EXPENSE_BY_ID = "expense.getById"          // id → Expense | null
     const val EXPENSE_UPSERT = "expense.upsert"          // row → id
+    /**
+     * One whole save, stored completely or not at all: row, lines (null = split unchanged, [] = none), corrections (of an
+     * exported receipt; without them a changed booking field is refused), photo (fingerprint of a new file, so that a repeat
+     * with another photo is another save) → id. The file goes first with [ADD_FILE]. An older Kontor answers [UNKNOWN_CALL].
+     */
+    const val EXPENSE_SAVE = "expense.save"
     const val EXPENSE_DELETE = "expense.delete"          // id
     const val EXPENSE_MARK_EXPORTED = "expense.markExported" // ids, at
     const val CORRECTIONS = "expense.corrections"        // expenseId → [ExpenseCorrection]
