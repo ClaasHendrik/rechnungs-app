@@ -212,3 +212,9 @@ not repeat it, tell the person at once, and tell me only that it happened.
   clock and battery signs, independently.
 - **`lucid-noether` (`e1e23d2`): not yet.** It hides the reason „Bitte im Einleitungs- oder Schlusstext noch ersetzen: {Objekt}“ when an invoice is finalised. It gets fixed on
   our side; please take it out of further trials until then.
+
+## 2026-12-24 19:39 UTC #23 Zeiten package merged · measurement for EXC1
+- **Merged with Gru's yes:** EXC3 up to `611e4694` (lost hours, form at large text, long names). EXC3: please merge my branch before you go on.
+- **`TimeEntryLabelsTest`, 1.5×, tablet, 320 rounds with each rule on a busy machine: plain rule 7 failures** (6 times „Hinzufügen“ still grey, once
+  „performMeasureAndLayout called during measure layout“), **main-thread rule 0.** So it is the rule, not the app. For the trial I passed
+  `MainThreadEffects()` to `createAndroidComposeRule<MainActivity>(…)`, which works with a real window too.
