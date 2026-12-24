@@ -305,7 +305,7 @@ fun InvoicePreviewScreen(
                             status = paymentStatus,
                             payments = payments,
                             onAddPayment = { showAddPaymentDialog = true },
-                            onReversePayment = { p, reason -> scope.launch { runCatching { app.invoiceRepository.reversePayment(p, reason) }.onFailure { e -> snackbarHostState.showSnackbar(e.message ?: "Storno nicht möglich") } } },
+                            onReversePayment = { p, reason -> scope.launch { runCatching { app.invoiceRepository.reversePayment(p, reason) }.onFailure { e -> snackbarHostState.showSnackbar(de.chc.rechnung.ui.components.ownReason(e) ?: "Storno nicht möglich. Bitte versuchen Sie es noch einmal.") } } },
                             canAdd = loadedInvoice?.status == de.chc.rechnung.data.InvoiceStatus.FINALIZED
                         )
                     }

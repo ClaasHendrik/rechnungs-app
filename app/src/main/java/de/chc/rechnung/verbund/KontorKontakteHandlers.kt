@@ -73,7 +73,7 @@ object KontorKontakteHandlers {
     /** Also used by Kontor's own screens (e-invoices): the updated contact, or a calm message. */
     suspend fun supplementAnswer(app: RechnungApp, s: C.Supplement): C.Answer<C.Candidate> = try {
         C.answer(supplement(app, s))
-    } catch (e: IllegalArgumentException) { C.Answer(null, e.message ?: SAVE_FAILED) } catch (e: Exception) { C.Answer(null, SAVE_FAILED) }
+    } catch (e: IllegalArgumentException) { C.Answer(null, de.chc.rechnung.ui.components.ownReason(e) ?: SAVE_FAILED) } catch (e: Exception) { C.Answer(null, SAVE_FAILED) }
 
     private suspend fun supplement(app: RechnungApp, s: C.Supplement): String {
         val dao = app.database.customerDao()

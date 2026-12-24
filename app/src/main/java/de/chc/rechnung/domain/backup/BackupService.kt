@@ -271,7 +271,10 @@ object BackupService {
                 try {
                     withContext(Dispatchers.IO) { writeToTarget(app, kind, target, name, saved) }
                 } catch (e: Exception) {
-                    val msg = "Backup-Ziel nicht erreichbar. Lokale Kopie wurde gespeichert."
+                    // Our own reason says what to do; a refused access (permission withdrawn) comes from the system, so say it here.
+                    val why = de.chc.rechnung.ui.components.ownReason(e)
+                        ?: "Bitte prüfen Sie den Speicherort oder wählen Sie das Sicherungsziel neu aus."
+                    val msg = "Backup-Ziel nicht erreichbar. $why Lokale Kopie wurde gespeichert."
                     config.recordError(msg, now)
                     return@withLock RunResult.Failed(msg)
                 }
@@ -320,14 +323,14 @@ object BackupService {
         when (kind) {
             BackupConfig.TargetKind.FILE -> {
                 val out = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull() ?: resolver.openOutputStream(uri, "w")
-                (out ?: error("Datei kann nicht geschrieben werden")).use { out2 -> source.inputStream().use { it.copyTo(out2) } }
+                (out ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { out2 -> source.inputStream().use { it.copyTo(out2) } }
             }
             BackupConfig.TargetKind.FOLDER -> {
-                val dir = DocumentFile.fromTreeUri(context, uri) ?: error("Ordner nicht gefunden")
-                if (!dir.canWrite()) error("keine Schreibberechtigung für den Ordner")
-                val file = dir.createFile(mimeType(name), name) ?: error("Datei konnte nicht angelegt werden")
+                val dir = DocumentFile.fromTreeUri(context, uri) ?: throw de.chc.rechnung.ui.components.Refusal("Der Ordner wurde nicht gefunden. Bitte wählen Sie das Sicherungsziel neu aus.")
+                if (!dir.canWrite()) throw de.chc.rechnung.ui.components.Refusal("Für den Ordner fehlt die Schreibberechtigung. Bitte wählen Sie das Sicherungsziel neu aus.")
+                val file = dir.createFile(mimeType(name), name) ?: throw de.chc.rechnung.ui.components.Refusal("In dem Ordner lässt sich keine Datei anlegen. Bitte wählen Sie das Sicherungsziel neu aus.")
                 try {
-                    (resolver.openOutputStream(file.uri, "w") ?: error("Datei kann nicht geschrieben werden")).use { out -> source.inputStream().use { it.copyTo(out) } }
+                    (resolver.openOutputStream(file.uri, "w") ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { out -> source.inputStream().use { it.copyTo(out) } }
                 } catch (e: Exception) {
                     // Half a file must not look like a backup, nor push a good one out of the last ten.
                     runCatching { file.delete() }
