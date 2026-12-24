@@ -29,7 +29,7 @@ interface TermineSource {
 /** The real one: calls Kontor's Verbund provider (signature permission), off the main thread. */
 class KontorTermineSource(
     private val context: Context,
-    private val send: (String, String, String, android.os.Bundle) -> android.os.Bundle? = { pkg, method, arg, extras -> Verbund.call(context, pkg, method, arg, extras) },
+    private val send: (String, String, String?, android.os.Bundle) -> android.os.Bundle? = { pkg, method, arg, extras -> Verbund.call(context, pkg, method, arg, extras) },
 ) : TermineSource {
     private suspend fun call(method: String, arg: String? = null): String? = withContext(Dispatchers.IO) {
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
@@ -61,7 +61,16 @@ class KontorTermineSource(
         }.getOrNull()
     }
     override suspend fun get(id: Long) = call(C.GET, id.toString())?.let(C::termin)
-    override suspend fun customers() = call(C.CUSTOMERS)?.let(C::kunden)
+    override suspend fun customers(): List<C.Kunde>? = withContext(Dispatchers.IO) {
+        val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
+        runCatching {
+            VerbundPaging.inOrder(VerbundPaging.all(VerbundPaging.ROWS) { extras ->
+                val answer = send(pkg, C.CUSTOMERS, null, extras)!!
+                val json = C.json(answer)!!
+                VerbundPaging.sortable(json, C.kunden(json)) to VerbundPaging.next(answer)
+            })
+        }.getOrNull()
+    }
     override suspend fun links(customerId: Long) = call(C.LINKS, customerId.toString())?.let(C::links)
     override suspend fun workers() = call(C.WORKERS)?.let(C::workers)
     override suspend fun save(t: C.Termin) = C.answer(if (t.id == 0L) create(C.SAVE, C.terminJson(t)) else call(C.SAVE, C.terminJson(t)), C::termin)

@@ -4,6 +4,8 @@ import android.content.pm.Signature
 import androidx.test.core.app.ApplicationProvider
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.AppDatabase
+import de.chc.rechnung.data.ContactRole
+import de.chc.rechnung.data.Customer
 import de.chc.rechnung.termine.Appointment
 import de.chc.rechnung.verbund.KontorVerbundProvider
 import de.chc.termine.KontorTermineSource
@@ -56,6 +58,33 @@ class PagingTermineTest {
     }
 
     private fun whole() = C.week(C.json(Verbund.call(app, app.packageName, C.LIST, C.rangeJson(C.Range(from.toString(), to.toString())), null)))!!
+
+    /** 450 customers to book, plus suppliers and drafts that are not offered; names run against the ids. */
+    private fun customers() = runBlocking {
+        val dao = app.database.customerDao()
+        for (i in 0 until 600) dao.upsert(Customer(name = "TEST ${if (i % 2 == 0) "a" else "Ä"} ${1000 - i}",
+            contactRole = if (i % 4 == 3) ContactRole.LIEFERANT else ContactRole.KUNDE, isDraft = i % 40 == 1))
+    }
+    private fun wholeCustomers() = C.kunden(C.json(Verbund.call(app, app.packageName, C.CUSTOMERS, null, null)))
+
+    @Test fun customersComeWholeInKontorsOrder() = runBlocking {
+        customers()
+        val expected = wholeCustomers()
+        assertEquals(435, expected.size)
+        assertEquals(expected, source().customers())
+        assertEquals(3, pages)
+    }
+
+    @Test fun customersWithAFailedSecondPageAreNoList() = runBlocking {
+        customers()
+        assertNull(source(answers = { it == 0L }).customers())
+    }
+
+    @Test fun customersFromAnOlderKontorComeAtOnce() = runBlocking {
+        customers()
+        assertEquals(wholeCustomers(), source(older = true).customers())
+        assertEquals(1, pages)
+    }
 
     @Test fun aLongRangeComesWholeInKontorsOrder() = runBlocking {
         val expected = whole()
