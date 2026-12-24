@@ -12,5 +12,8 @@ which stays on Claas's computer only (decision 04.12.2026, "safer option"). See 
 - Remembers the certificate SHA-256 of the first key used (java.util.prefs) and warns loudly on a different key.
 - Test mode without window: `java -jar Kontor-Signierwerkzeug.jar --cli <apk> <keyfile> <password>`.
 
+**A new app joins the suite:** add its package to `KONTOR_APPS` in `KontorSigner.java`, build the tool, test it with a release build of every app and a
+throwaway key, and hand over the new version with that app's first build (Termine was missing in version 2 because this step was skipped).
+
 Build: `./build.sh /opt/android-sdk/build-tools/36.0.0/lib/apksigner.jar` → `out/Kontor-Signierwerkzeug.jar`.
 No key material belongs in this directory or the repository.

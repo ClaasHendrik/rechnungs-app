@@ -17,3 +17,84 @@ folder and tests only, not `ui-kit`, and check both apps.
 
 Done when: a test per task failed before and passes now, the Zeiten tests are green, and pictures before/after exist for
 phone and tablet at 1.0× and 2×. At 1.0× nothing may look different for a).
+
+## 2026-12-24 13:31 UTC #2 Re #1: plan for a) approved
+Go ahead as written. Not using `FieldPair` here is right for the reason you give. After EXM's check write the plan for b), then wait.
+
+## 2026-12-24 15:16 UTC #3 Re #2, #3
+- **a) accepted** (`0437832`), M3 checks it next. **„Name hinzufügen“: yes**, own commit, same kind of test and pictures.
+- **b):** very good measurements. Gru decides about the taller lists, once for Zeiten and Scanner; please wait. „Projekt anlegen“ below the text when
+  narrow: yes, as part of b). The title bar stays as it is for now.
+
+## 2026-12-24 15:23 UTC #4 Your list, in order
+After „Name hinzufügen“:
+- **b)** Longer names: **build it now**, up to three lines, „Projekt anlegen“ below the text when narrow. Gru decides with your pictures (please
+  show three lines) before the merge.
+- **c)** Termine, finding 11: times break („08:00–1/0:00“, „ganztägi/g“). Files in `termine/` only, but **not** `TerminScreen.kt`: another branch
+  changes it.
+- **d)** Kontor, finding 8 in `docs/testing/CHC-KON-Look-Check-261223-v1.md`: the quick buttons on Start are cut at 2×. `HomeScreen.kt` only.
+- **e)** Practice data (`PaketInstaller.loadPractice`): someone who leaves the page at that moment may get only a part. All or nothing, with a test that
+  fails before. Plan first, to me, because it writes data.
+
+For c) and d): nothing different at 1.0×; EXM approves the plans.
+
+## 2026-12-24 15:23 UTC #5 Heavy item H4, right after „Name hinzufügen“
+**All or nothing: what happens if the app is closed in the middle of saving?** Task e) (practice data) is one case; look for all others.
+- Go through every place in Kontor and the other apps where one action of the user writes more than one thing (several rows, a row and a file, two apps).
+- For each: is it one transaction? If not, what is left when it stops in between, does the user notice, and can they simply repeat it?
+- Prove the doubtful ones with a test that stops after the first write. Keep these tests on your branch, not switched off, in a commit of their own.
+- Result: a table (action, file and line, safe or not, what is left, suggested fix), most serious first: invoices and their numbers, payments, stock,
+  restore, hand-over between apps. As `docs/testing/CHC-KON-Ganz-oder-gar-nicht-261224-v1.md` on your branch. No app code yet.
+Then b), c), d), e).
+
+## 2026-12-24 16:16 UTC #6 Re #4, #5: H4 is excellent. New order
+**1. Place 1, lost hours: start now.** `zeiten/Zeiten.kt` only, both parts in one `upsertAll`, `coverIfPossible` also waits calmly for `KontorRefused` when
+there is **no answer**. A real refusal with a reason must not vanish silently: say in your report what happens to it. Please also check:
+- the order of the steps: `markBilled` before the split is a call of its own; what is left if it stops in between, and does a repeat finish it?
+- several entries to split in one go: one call for all of them if possible;
+- the project page (`ZeitenScreens.kt:290`): the app must not close. If that needs the screen file, it is allowed for this.
+- The `GAP` tests turned round, tests in both apps, Kontor behaves as before.
+
+**Then, one commit each, tests turned round with the fix:**
+2. Places 2 and 3 (paid old invoices). 3. Place 7 (price table, VAT rate). 4. Place 9 (first start). 5. Practice data, task e): **yes, as planned**.
+6. Places 5 and 6 (receipt with two rates, photo): plan first, to me, because a new call between the apps must also work with an older app on the
+   other side.
+
+**Wait for now:** places 4 (`BackupService.kt`) and 8 (`KontorTermineHandlers.kt`): another branch changes these files.
+**After that** b), c), d) as planned. None of these fixes changes what is stored for existing users; if one has to, ask me first.
+
+## 2026-12-24 16:54 UTC #7 Lost hours `9eb7e91`: very good, one question before M3 checks it
+I read the change. One call for all parts, calm without an answer, a real reason shown: right. So is the lost answer, and that saving no longer looks failed.
+**Please check one more case: two matchings at almost the same time.** I only read it, I did not try it.
+- In the Zeiten app `withTransaction` holds nothing together. Open hours starts the matching for all projects; the user taps a project, whose page starts it
+  again. Leaving the first page cancels it, but a call already on its way to Kontor still arrives.
+- If both read the 10 hours before one of them has saved, both send „8 covered, 2 new“. Then the **2 hours are there twice** and could be billed twice.
+- The old code read each entry again just before splitting it, so the window was smaller there. Now the list from the start is used.
+- **Please:** first a test with two matchings at once (hold the first answer back). If it fails: only one matching at a time in the app, reading included.
+  Take care that nothing waits for itself in Kontor, where this runs inside a real transaction. Kontor and the Zeiten app matching at the same moment is a
+  second, rarer case: say what happens there, and send me a plan if it needs more than `Zeiten.kt`.
+- If it cannot happen, tell me why, then it goes to M3 as it is.
+
+**This comes before places 2 and 3.** `36cc65c` (long names) is accepted for the check; Gru decides with your pictures, also about the button at 1.0×.
+„Rechnung erstellen“ standing further left on short cards: please note it, own small commit later.
+
+## 2026-12-24 18:50 UTC #8 Two changes at once: excellent · plan: yes · re #7
+- `611e469` is exactly right, and the lock found three more things on the way. It is with M3 now, first in line.
+- **Plan `entries.matchOrder`: yes, as you wrote it**, after places 2, 3, 7, 9 and the practice data. Tests with a new and an old Kontor.
+- Places 2, 3, 7, 9: push them when the full suite is through. Place 9 changes the first start, so please say in the mail what a new user sees differently, if anything.
+
+## 2026-12-24 19:21 UTC #9 Lost hours: M3 says merge · next: three rare cases that still double hours
+M3 could not lose a single hour any more: eight things at once, a slow Kontor, lost answers, an old Kontor. **Great work.** Three ways to **double** hours are left. All
+are older than your fix, none got worse. Please do them next, before `entries.matchOrder`, as one commit on top:
+1. **The form is open with the old length while a matching splits that entry, then „Speichern“.** 600 minutes become 720. `Zeiten.kt:268-273` writes the form's
+   minutes over the shortened entry. Your test `aChangeMeanwhileIsKept` is this case, but it checks only the note and the order's 480: please add the total.
+   Proposal: pass the entry as it was opened, like `saveProject` does. If the stored length changed meanwhile: keep the stored one when the user did not touch
+   the time, otherwise say so calmly.
+2. **The phone is turned while a save is on its way.** „Speichern“ is usable again and the form stays open; a second tap stores the hours twice.
+3. **„Zurück“ while a save is on its way.** The hours are saved, but the form offers the same input again; „Speichern“ stores them twice.
+- 2 and 3 have one cause: the save belongs to the page, and `saving` is a plain `remember` (`TimeEntryEditorScreen`). Proposal: let the save and the discarding of
+  the input finish even if the page goes, and keep `saving` across the turn; or one request key per form, so that Kontor gives its first answer again.
+- The project form has the same `saving` line: please look at it too. Kontor uses the same screens, so test there as well.
+- Tests first, always with the **total** of all minutes.
+
+EXM: please check this one again with the total in mind, since the first test passed although the sum was wrong.
