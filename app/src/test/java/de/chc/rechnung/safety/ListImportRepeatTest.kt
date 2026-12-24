@@ -92,6 +92,51 @@ class ListImportRepeatTest {
     }
     private val sum = (10..29).sum().toDouble()
 
+    @Test fun pressedAgainAfterAFailureTakesOnlyTheRest() {
+        openPage(Art.RECHNUNGEN, list())
+        refuse("invoices", 13)
+        tap("20 übernehmen")
+        waitForText("12 von 20")
+        allow()
+        assertEquals(12, invoices().size)
+        tap("8 übernehmen")
+        waitForText("20 alte Rechnungen übernommen.")
+        assertEquals(20, invoices().size)
+        assertEquals(sum, billed(), 0.001)
+        assertEquals(sum - 5, open(), 0.001)
+        assertFalse("nothing was left out", there("übersprungen"))
+        assertTrue("all new customers count", there("3 Kunden neu angelegt"))
+    }
+
+    @Test fun customersToo() {
+        val before = runBlocking { db.customerDao().upsert(Customer(name = "TEST Kunde 1", street = "Weg", houseNumber = "1", postalCode = "1", city = "Ort")); db.customerDao().getAll().size }
+        openPage(Art.KUNDEN, "Name;PLZ;Ort\n" + (0 until 6).joinToString("\n") { "TEST Kunde $it;12345;TEST Ort" })
+        compose.onNode(isToggleable()).performScrollTo().performClick() // „TEST Kunde 1“ a second time, on purpose
+        refuse("customers", 4)
+        tap("6 übernehmen")
+        waitForText("3 von 6")
+        allow()
+        tap("3 übernehmen")
+        waitForText("6 Kunden übernommen.")
+        val names = runBlocking { db.customerDao().getAll() }.map { it.name }
+        assertEquals(before + 6, names.size)
+        assertEquals("the wanted second one, once", 2, names.count { it == "TEST Kunde 1" })
+    }
+
+    @Test fun articlesToo() {
+        val before = runBlocking { db.productDao().getAll().size }
+        openPage(Art.ARTIKEL, "Bezeichnung;Preis netto\n" + (0 until 6).joinToString("\n") { "TEST Artikel $it;1$it,00" })
+        refuse("products", 4)
+        tap("6 übernehmen")
+        waitForText("3 von 6")
+        allow()
+        tap("3 übernehmen")
+        waitForText("6 Artikel")
+        val all = runBlocking { db.productDao().getAll() }
+        assertEquals(before + 6, all.size)
+        assertEquals((10..15).sum().toDouble(), all.filter { it.name.startsWith("TEST Artikel") }.sumOf { it.defaultUnitPriceNet }, 0.001)
+    }
+
     // ---- lines without a number
     private suspend fun preview(csv: String) = TabellenLeser.read(csv.toByteArray(), "TEST.csv").let { TabellenImport.preview(app, Art.RECHNUNGEN, it, TabellenImport.guess(Art.RECHNUNGEN, it.header)) }
 
