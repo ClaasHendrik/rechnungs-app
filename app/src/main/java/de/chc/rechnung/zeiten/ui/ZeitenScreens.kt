@@ -135,6 +135,16 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
     }
     var showClosed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { Zeiten.applyAllOrderCovers(app) }
+    // „Projekt anlegen“ without an answer from Kontor (Zeiten app): the card says so instead of the app closing.
+    var notCreated by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    fun createProject(card: String, create: suspend () -> Long) {
+        notCreated = null
+        scope.launch {
+            try { val pid = create(); onMain { onOpenProject(pid) } }
+            catch (e: Zeiten.Locked) { notCreated = card to e.message }
+            catch (e: IllegalArgumentException) { notCreated = card to e.message }
+        }
+    }
     val byProject = entries.groupBy { it.projectId }
     val customerName = { id: Long? -> customers.firstOrNull { it.id == id }?.name }
     val running = projects.filter { !it.isClosed }
@@ -211,8 +221,9 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                                 Light((if (h > 0) Zeiten.hoursLabel(h) + " angeboten · " else "") + o.statusOn(today).label +
                                     (if (o.acceptedAt == null) " · gültig bis ${o.validUntil.format(dFmt)}" else ""))
                             }
-                            TextButton(onClick = { scope.launch { val pid = Zeiten.projectFromOffer(app, o.id); onMain { onOpenProject(pid) } } }) { Text("Projekt anlegen") }
+                            TextButton(onClick = { createProject("o${o.id}") { Zeiten.projectFromOffer(app, o.id) } }) { Text("Projekt anlegen") }
                         }
+                        notCreated?.takeIf { it.first == "o${o.id}" }?.second?.let { NotCreated(it) }
                     }
                 }
             }
@@ -232,8 +243,9 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = NAME_LINES, overflow = TextOverflow.Ellipsis)
                                 Light(Zeiten.hoursLabel(ordered[o.id] ?: 0.0) + " beauftragt" + (if (o.bestaetigtAt != null) " · bestätigt" else ""))
                             }
-                            TextButton(onClick = { scope.launch { val pid = Zeiten.projectFromOrder(app, o.id); onMain { onOpenProject(pid) } } }) { Text("Projekt anlegen") }
+                            TextButton(onClick = { createProject("a${o.id}") { Zeiten.projectFromOrder(app, o.id) } }) { Text("Projekt anlegen") }
                         }
+                        notCreated?.takeIf { it.first == "a${o.id}" }?.second?.let { NotCreated(it) }
                     }
                 }
             }
@@ -248,6 +260,10 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
         }
     }
 }
+
+@Composable
+private fun NotCreated(reason: String) =
+    Text(reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
 
 @Composable
 private fun ProjectCard(p: Project, customer: String?, entries: List<TimeEntry>, offer: Offer?, offeredHours: Double?, order: Order? = null, plannedHours: Double? = null, onClick: () -> Unit) {
@@ -469,6 +485,8 @@ private fun EntryRow(e: TimeEntry, invoice: Invoice?, byOrder: Boolean = false, 
 fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
+    // One tap, one save: a second tap while Kontor is slow would store the same again.
+    var saving by remember { mutableStateOf(false) }
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val offers by app.database.offerDao().observeAll().collectAsState(initial = emptyList())
     val orders by app.database.orderDao().observeAll().collectAsState(initial = emptyList())
@@ -595,6 +613,8 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
             SaveHint()
             Button(
                 onClick = {
+                    if (saving) return@Button
+                    saving = true
                     scope.launch {
                         try {
                             val base = existing ?: Project(name = "")
@@ -603,11 +623,11 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
                                 siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
                             ), opened = existing)
                             onMain { discardUnfinished(); onDone(saved) }
-                        } catch (e: IllegalArgumentException) { message = e.message }
-                        catch (e: Zeiten.Locked) { message = e.message }
+                        } catch (e: IllegalArgumentException) { message = e.message; saving = false }
+                        catch (e: Zeiten.Locked) { message = e.message; saving = false }
                     }
                 },
-                enabled = name.isNotBlank(),
+                enabled = name.isNotBlank() && !saving,
                 modifier = Modifier.actionButton()
             ) { Text("Speichern") }
         }
@@ -705,6 +725,8 @@ private fun androidx.compose.ui.unit.Density.narrowestField(texts: Array<out Str
 fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewProject: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
+    // One tap, one save: a second tap while Kontor is slow would store the same again.
+    var saving by remember { mutableStateOf(false) }
     val projects by app.database.projectDao().observeAll().collectAsState(initial = emptyList())
     var loaded by retain(id = "ZeitenScreens.TimeEntryEditorScreen.loaded") { mutableStateOf(false) }
     var existing by retain(id = "ZeitenScreens.TimeEntryEditorScreen.existing") { mutableStateOf<TimeEntry?>(null) }
@@ -904,6 +926,8 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             if (!locked) SaveHint()
             if (!locked) Button(
                 onClick = {
+                    if (saving) return@Button
+                    saving = true
                     scope.launch {
                         try {
                             val base = existing ?: TimeEntry(projectId = project!!, date = date, minutes = 0)
@@ -915,10 +939,10 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                                 taxRateType = taxRate, billable = billable, description = description.trim()
                             ), workers + listOfNotNull(newWorker.trim().takeIf { it.isNotEmpty() && workers.isEmpty() }))
                             onMain { discardUnfinished(); onDone() }
-                        } catch (e: Zeiten.Locked) { message = e.message } catch (e: IllegalArgumentException) { message = e.message }
+                        } catch (e: Zeiten.Locked) { message = e.message; saving = false } catch (e: IllegalArgumentException) { message = e.message; saving = false }
                     }
                 },
-                enabled = canSave,
+                enabled = canSave && !saving,
                 modifier = Modifier.actionButton()
             ) { Text(if (existing == null && workers.size > 1) "${workers.size} Einträge speichern" else "Speichern") }
             if (!locked && project == null) Light("Bitte ein Projekt wählen oder anlegen.")
