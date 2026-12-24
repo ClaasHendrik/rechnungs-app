@@ -217,3 +217,17 @@ Not possible here: camera preview, TalkBack on a device, real phones. I will lis
 - **For the decision:** at 1.0× a list with long values does look different, as announced. At 2× names with four lines or more still end in „…“,
   and a very long word breaks inside.
 - **Not tested:** real devices, TalkBack on a device, the other styles.
+
+## 2026-12-24 18:38 UTC #12 Finding 8 done: no white areas in dark mode · re #7
+- **What:** Zeiten, Einkauf and Termine paint a background behind their pages, in dark mode only. Files: the three `MainActivity.kt`.
+  In light mode nothing is painted, so the window (#FAFAFA) stays as it was.
+- **Window theme not changed:** the dark choice comes from Kontor, so a night theme would miss „Immer dunkel“ on a light phone.
+- **Test first:** new `DarkBackgroundTest` in each app, 12 cases: 9 failed before (5 to 74 % of the screen light), 0 fail now. The other 3 hold light mode.
+- **All tests with the look walk:** Zeiten 214, Einkauf 471, Termine 331, 0 failed. No contrast finding is left (before: 15).
+- **Light mode, 600 pictures of the walk:** 599 identical to before. The one that differs is Einkauf without Kontor, phone 1.5×: the *old* picture was
+  taken before the notice appeared. A Zeiten picture differed in the first run for the same reason (form not loaded yet) and was identical in two repeats.
+  So the walk can take a picture too early now and then; I have not changed that.
+- **Pictures:** `docs/testing/look-261224-rest/14-dunkel-phone-vorher-nachher.png` (1.0× and 2×), `…-tablet-…` (1.0×).
+- **Seen on them, not changed:** Termine without an answer at 2×: „Neuer Termin“ covers the week and the view choice. That belongs to finding 13.
+- **Not tested:** real devices (also the colour of the system bar icons), tablet at 2× in dark mode, the other styles, the moment before the first page appears.
+- **Next:** finding 11, plan is with EXM.
