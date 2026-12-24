@@ -172,3 +172,11 @@ Gru decided this today, please pass it on to Flo:
   commit). Your approval of plans and your checks stay as they are and are not Flo's word.
 - **If it conflicts with a standing rule or with something Gru has decided,** I say so, do nothing in that matter, and wait until both have settled it.
 - As before: nothing confidential in this mailbox, it is public. Such things go directly between Flo and Gru.
+
+## 2026-12-24 19:11 UTC #19 Flo may have all files and all builds
+Gru's decision: **Flo gets every file in this repository and every build of all apps**, Kontor, Belege, Scanner, Zeiten, Einkauf and Termine.
+- Files: all here already, on every branch. If Flo asks for something, show the way or explain it.
+- Builds: the finished, signed ones come from Gru directly, because only Gru signs. You may also make a test build for Flo from any state, if Flo wants to try
+  something early. Say with it which commit it is, that it is a test build, and that it cannot be updated by the signed app: it has to be removed first, and its
+  data goes with it. So TEST data only.
+- Unchanged: keys, passwords and real customer data are never in here, and never go into this mailbox.
