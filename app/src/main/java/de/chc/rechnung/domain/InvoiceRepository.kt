@@ -49,6 +49,8 @@ class InvoiceRepository(
      */
     suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long {
         require(invoice.status == InvoiceStatus.DRAFT) { "saveDraft can only be used while status == DRAFT" }
+        // However the draft was made (offer, order, project, copy, recurring): it starts with today's tax setting.
+        val stamped = TaxCalculator.asShown(invoice, settingsRepo.settingsFlow.first().isKleinunternehmer)
         return db.withTransaction {
             // Pre-launch audit (H2): check the *stored* row's status, not the status on the
             // object the caller happened to pass in - a caller could otherwise overwrite a
@@ -59,7 +61,7 @@ class InvoiceRepository(
             }
             // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
             val stored = if (invoice.id != 0L) db.invoiceDao().getById(invoice.id) else null
-            val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
+            val returned = db.invoiceDao().upsert(if (stored != null) stamped.copy(internalNote = stored.internalNote) else stamped.copy(internalNote = ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.
             val id = if (invoice.id != 0L) invoice.id else returned

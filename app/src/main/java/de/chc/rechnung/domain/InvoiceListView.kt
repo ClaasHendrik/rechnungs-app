@@ -24,11 +24,11 @@ object InvoiceListView {
 
     data class Row(val invoice: Invoice, val customerName: String, val gross: BigDecimal, val due: BigDecimal, val paid: Boolean, val overdue: Boolean)
 
-    fun rows(invoices: List<Invoice>, items: List<InvoiceLineItem>, payments: List<Payment>, names: Map<Long, String>, today: LocalDate = LocalDate.now()): List<Row> {
+    fun rows(invoices: List<Invoice>, items: List<InvoiceLineItem>, payments: List<Payment>, names: Map<Long, String>, smallBusinessToday: Boolean?, today: LocalDate = LocalDate.now()): List<Row> {
         val itemsBy = items.groupBy { it.invoiceId }
         val paysBy = payments.groupBy { it.invoiceId }
         return invoices.map { inv ->
-            val gross = TaxCalculator.totalsFor(inv, itemsBy[inv.id].orEmpty()).grossTotal
+            val gross = TaxCalculator.totalsFor(TaxCalculator.asShown(inv, smallBusinessToday), itemsBy[inv.id].orEmpty()).grossTotal
             if (inv.status == InvoiceStatus.FINALIZED) {
                 val st = PaymentEvaluator.evaluateInvoice(inv, gross, paysBy[inv.id].orEmpty().map { it.amount }, today)
                 Row(inv, names[inv.customerId] ?: "–", gross, st.amountDue.max(BigDecimal.ZERO), st.isFullyPaid, st.isOverdue)

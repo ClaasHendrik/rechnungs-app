@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.Column
 import de.chc.rechnung.ui.components.HouseNumberFields
 import de.chc.rechnung.ui.components.actionButton
@@ -62,7 +63,7 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
     var summaries by remember { mutableStateOf<Map<Long, CustomerBilling.Summary>>(emptyMap()) }
-    LaunchedEffect(invoices) { summaries = CustomerBilling.summarizeAll(app.database) }
+    LaunchedEffect(invoices) { summaries = CustomerBilling.summarizeAll(app.database, app.settingsRepository.settingsFlow.first().isKleinunternehmer) }
     var query by rememberSaveable { mutableStateOf("") }
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SEARCH) { runCatching { searchFocus.requestFocus() } }
