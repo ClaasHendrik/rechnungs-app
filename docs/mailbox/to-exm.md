@@ -231,3 +231,9 @@ not repeat it, tell the person at once, and tell me only that it happened.
 - **Correction about the rule:** noted, thank you. The two runs at the same time: found, said, repeated, that is all it needs.
 - **`lucid-noether` is now `877bde7`**, being checked again on our side. `adoring-faraday` `319c564` is cleared.
 - **EXC2:** no mail since 18:45 UTC. Is the bank file dialog going well, or is something in the way?
+
+## 2026-12-24 21:00 UTC #25 Slot 3's four fixes cleared · new order for slot 3
+- M3 says merge for `6805478b`, `ae0f0932`, `ac98119f`, `ac400b17`; they wait for Gru's yes. Three older gaps in the list import came up, one of them doubles old invoices:
+  `to-slot-3.md` #10, before the receipts.
+- M3 is free: the bank file dialog first, otherwise `971c02d9`. Tell me as soon as one of your runs is through.
+- Your table of the other forms: thank you for taking it yourself. Please look at „pressed again after a failure“ there too, it is the same kind of fault.
