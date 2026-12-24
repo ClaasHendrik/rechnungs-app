@@ -6,6 +6,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.scanner.core.PageText
 import de.chc.scanner.ui.FieldsScreen
+import de.chc.scanner.ui.LicensesScreen
+import de.chc.scanner.ui.QuotaUsedUpDialog
+import de.chc.scanner.ui.ScannerKontorNotice
+import de.chc.scanner.ui.WorkingScreen
 import de.chc.scanner.ui.PagesScreen
 import de.chc.scanner.ui.QuotaCard
 import de.chc.scanner.ui.ResultScreen
@@ -75,6 +79,20 @@ abstract class ScannerLook(private val cfg: String, scale: Float) {
     @Test fun s05() = look("05_felder_liste") { show { FieldsScreen(LIST, 1, false, null, ScannerHandover.Art.KUNDEN, null, true, {}, {}) } }
     @Test fun s06() = look("06_passt_zu") { match() }
     @Test fun s07() = look("07_ergaenzen") { match(); rule.onNodeWithText("Das ist es").performScrollTo().performClick(); rule.waitForIdle() }
+
+    // The dialogs and pages the first walk left out (H3).
+    @Test fun s20() = look("20_lizenzen") { show { LicensesScreen("TEST Lizenztext, Apache License 2.0", {}) } }
+    @Test fun s21() = look("21_wird_gelesen") { show { WorkingScreen(1, 3) } }
+    @Test fun s22() = look("22_dialog_aufgebraucht") { show { QuotaUsedUpDialog(java.time.LocalDate.of(2026, 12, 18)) {} } }
+    @Test fun s23() = look("23_dialog_scan_loeschen") {
+        show { ResultScreen(listOf(PageText("TEST Rechnung", 88)), de.chc.scanner.ui.Kind.DOKUMENT, 412, {}, {}, {}, {}, {}, {}) }
+        rule.onAllNodes(hasContentDescription("löschen", substring = true, ignoreCase = true)).onFirst().performClick()
+    }
+    @Test fun s24() = look("24_ergebnis_liste_leer") {
+        show { ResultScreen(listOf(PageText("", 0)), de.chc.scanner.ui.Kind.LISTE, 412, {}, {}, {}, {}, {}, {}) }
+    }
+    @Test fun s25() = look("25_ohne_kontor") { show { androidx.compose.foundation.layout.Column { ScannerKontorNotice() } } }
+    @Test fun s26() = look("26_start_leer") { show { StartScreen(emptyList(), {}, {}, {}, {}) {} } }
 }
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
@@ -103,3 +121,29 @@ class ScannerLookPage150Test : ScannerLook("page_150", 1.5f)
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class ScannerLookPage200Test : ScannerLook("page_200", 2f)
+
+// H3: the text size 1.3 and dark colours, for all screens above.
+private const val PHONE_DARK = "w360dp-h740dp-night-xhdpi"
+private const val PAGE_DARK = "w360dp-h3200dp-night-xhdpi"
+private const val TABLET_DARK = "w1333dp-h800dp-land-night-hdpi"
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
+class ScannerLookPhone130Test : ScannerLook("phone_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET)
+class ScannerLookTablet130Test : ScannerLook("tablet_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
+class ScannerLookPage130Test : ScannerLook("page_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_DARK)
+class ScannerLookPhoneDark100Test : ScannerLook("phone_dark_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_DARK)
+class ScannerLookPhoneDark200Test : ScannerLook("phone_dark_200", 2f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE_DARK)
+class ScannerLookPageDark100Test : ScannerLook("page_dark_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET_DARK)
+class ScannerLookTabletDark100Test : ScannerLook("tablet_dark_100", 1f)

@@ -54,7 +54,8 @@ fun InvoicesScreen(
 ) {
     val app = rechnungApp()
     val invoices by app.database.invoiceDao().observeAll().collectAsState(initial = emptyList())
-    val kleinunternehmer by androidx.compose.runtime.remember { app.settingsRepository.settingsFlow.map { it.isKleinunternehmer } }.collectAsState(initial = false)
+    val smallBusinessToday by androidx.compose.runtime.remember { app.settingsRepository.settingsFlow.map<_, Boolean?> { it.isKleinunternehmer } }.collectAsState(initial = null)
+    val kleinunternehmer = smallBusinessToday == true
     val customersById by androidx.compose.runtime.remember(app.database) { app.database.customerDao().observeAll().map { list -> list.associateBy { it.id } } }
         .collectAsState(initial = emptyMap())
     // 0.8.0: views + sorting, remembered per list.
@@ -67,8 +68,8 @@ fun InvoicesScreen(
     val view = de.chc.rechnung.domain.InvoiceListView.parseView(viewName)
     val sort = de.chc.rechnung.domain.InvoiceListView.parseSort(sortName)
     val desc = descName == "true"
-    val rows = remember(invoices, allItems, allPayments, customersById) {
-        de.chc.rechnung.domain.InvoiceListView.rows(invoices, allItems, allPayments, customersById.mapValues { it.value.name })
+    val rows = remember(invoices, allItems, allPayments, customersById, smallBusinessToday) {
+        de.chc.rechnung.domain.InvoiceListView.rows(invoices, allItems, allPayments, customersById.mapValues { it.value.name }, smallBusinessToday)
     }
     val shown = remember(rows, view, sort, desc) { de.chc.rechnung.domain.InvoiceListView.apply(rows, view, sort, desc) }
 
@@ -140,7 +141,7 @@ fun InvoicesScreen(
                     Text("Keine Rechnungen in der Ansicht „${view.label}“.", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
                 }
                 items(shown.map { it.invoice }, key = { it.id }) { invoice ->
-                    InvoiceRow(invoice, customersById[invoice.customerId]?.name ?: "–", app, selected = invoice.id == selectedId) {
+                    InvoiceRow(invoice, customersById[invoice.customerId]?.name ?: "–", app, smallBusinessToday, selected = invoice.id == selectedId) {
                         when {
                             invoice.isImported -> onOpenImported(invoice.id)
                             invoice.status == InvoiceStatus.DRAFT -> onOpenInvoice(invoice.id)
@@ -155,13 +156,13 @@ fun InvoicesScreen(
 }
 
 @Composable
-private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechnung.RechnungApp, selected: Boolean = false, onClick: () -> Unit) {
+private fun InvoiceRow(invoice: Invoice, customerName: String, app: de.chc.rechnung.RechnungApp, smallBusinessToday: Boolean?, selected: Boolean = false, onClick: () -> Unit) {
     // Observed (not loaded once): on the tablet the list stays visible next to the editor/preview,
     // so a changed draft or a new payment must update the row right away (fixed in 0.6.0-beta.2).
     val withItems by remember(invoice.id) { app.database.invoiceDao().observeWithLineItems(invoice.id) }.collectAsState(initial = null)
     val payments by remember(invoice.id) { app.database.paymentDao().observeForInvoice(invoice.id) }.collectAsState(initial = emptyList())
-    val totals: InvoiceTotals? = remember(withItems) {
-        withItems?.let { TaxCalculator.totalsFor(it.invoice, it.lineItems) }
+    val totals: InvoiceTotals? = remember(withItems, smallBusinessToday) {
+        withItems?.let { TaxCalculator.totalsFor(TaxCalculator.asShown(it.invoice, smallBusinessToday), it.lineItems) }
     }
     val paymentStatus: PaymentStatus? = remember(withItems, totals, payments) {
         val inv = withItems?.invoice

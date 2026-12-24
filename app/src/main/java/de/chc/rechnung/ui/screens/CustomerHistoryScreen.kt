@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import kotlinx.coroutines.flow.first
 import androidx.compose.material.icons.filled.UploadFile
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.TextButton
@@ -70,7 +71,7 @@ fun CustomerHistoryScreen(
     LaunchedEffect(customerId, invoicesVersion, offers, orders) {
         customer = app.database.customerDao().getById(customerId)
         docs = loadCustomerDocs(app, customerId, offers ?: return@LaunchedEffect, orders ?: return@LaunchedEffect)
-        summary = CustomerBilling.summarize(app.database, customerId)
+        summary = CustomerBilling.summarize(app.database, customerId, app.settingsRepository.settingsFlow.first().isKleinunternehmer)
     }
 
     Scaffold(

@@ -436,7 +436,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                         runCatching { Belege.saveExpense(app, built(base), attachment, lines = builtLines()) }
                             .onSuccess { discardUnfinished(); onDone() }
                             .onFailure {
-                                if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else message = "Speichern fehlgeschlagen: ${it.message}"
+                                if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da.")
                                 saving = false
                             }
                     }
@@ -463,7 +463,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                     scope.launch {
                         runCatching { Belege.saveExpense(app, built(existing!!), attachment, reason, lines = builtLines()) }
                             .onSuccess { discardUnfinished(); onDone() }
-                            .onFailure { message = "Speichern fehlgeschlagen: ${it.message}"; saving = false }
+                            .onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da."); saving = false }
                     }
                 }) { Text("Korrektur speichern") }
             },
@@ -473,7 +473,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
         title = "Beleg löschen?",
         confirmLabel = "Beleg löschen",
-        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id) }.onSuccess { discardUnfinished(); onDone() }.onFailure { message = it.message } } },
+        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id) }.onSuccess { discardUnfinished(); onDone() }.onFailure { message = de.chc.rechnung.ui.components.ownReason(it) ?: "Nicht gelöscht. Bitte versuchen Sie es noch einmal." } } },
         onDismiss = { confirmDelete = false },
     ) {
         de.chc.rechnung.ui.components.CannotBeUndone()
@@ -554,7 +554,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
                         val s = (existing ?: BankStatement(year = year!!, month = month, fileName = "")).copy(year = year!!, month = month, accountLabel = account.trim())
                         runCatching { Belege.saveStatement(app, s, attachment) }
                             .onSuccess { onDone() }
-                            .onFailure { message = "Speichern fehlgeschlagen: ${it.message}"; saving = false }
+                            .onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da."); saving = false }
                     }
                 },
                 enabled = canSave, modifier = Modifier.fillMaxWidth()
@@ -564,7 +564,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
     if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
         title = "Kontoauszug löschen?",
         confirmLabel = "Kontoauszug löschen",
-        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteStatement(app, id) }.onSuccess { onDone() }.onFailure { message = it.message } } },
+        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteStatement(app, id) }.onSuccess { onDone() }.onFailure { message = de.chc.rechnung.ui.components.ownReason(it) ?: "Nicht gelöscht. Bitte versuchen Sie es noch einmal." } } },
         onDismiss = { confirmDelete = false },
     ) {
         de.chc.rechnung.ui.components.CannotBeUndone()

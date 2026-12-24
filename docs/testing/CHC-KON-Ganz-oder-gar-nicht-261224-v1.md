@@ -13,7 +13,8 @@ State of the code: `e1e5c20` plus the commits on `claude/exc3`, 24.12.2026. **No
 **It does not take a crash.** Nearly every save runs in the page it was started from (`rememberCoroutineScope`). Leaving the page with „Zurück“
 at that moment stops it in the same way. Only saves that another app sends into Kontor do not depend on a page of Kontor.
 
-**Update, same day:** place 1 is fixed on this branch, its tests are turned round. The page did close without the fix: that is proven now.
+**Update, same day:** places 1, 2, 3, 7 and 9 and „Load practice data“ are fixed on this branch, their tests are turned round. In place 1 the page did
+close without the fix: that is proven now. Two matchings at once could also store hours twice, fixed as well (`TwoChangesAtOnceTest`).
 
 ## How it was proven
 
@@ -32,14 +33,14 @@ Paths without a folder are below `app/src/main/java/de/chc/rechnung/`.
 | # | Action | Place | What is left | Does the user notice? Can they repeat it? | Suggested fix |
 |---|---|---|---|---|---|
 | 1 | **Fixed.** **Zeiten app:** hours of a project are matched with its order. Happens by itself after saving hours and when the project or the open hours are opened | `zeiten/Zeiten.kt:384` (`applyOrderCover`, split) | An entry of 10 h, 8 of them ordered, becomes 8 h. **The other 2 h are gone** and are never billed. **One missing answer from Kontor is enough**, the app need not be closed | Not the loss. A repeat does not bring them back | Send both parts in one call (`upsertAll`), as for a crew. In Kontor itself this is one step already |
-| 2 | Old invoice taken over as **paid** | `domain/ImportedInvoices.kt:44` | Invoice without its payment: listed as open, later overdue | Only by looking. A repeat makes a second one, „Alt … (2)“ | Invoice, payment and file name in one transaction; store the file first, remove it on failure |
-| 3 | Old invoices from a **list** | `umstieg/TabellenImport.kt:219` | The rest of the list is missing, and the last invoice can be without its payment | A repeat brings the rest, but skips the half one as „schon übernommen“. **It stays open for good** | Solved by 2; one transaction per line is enough |
+| 2 | **Fixed.** Old invoice taken over as **paid** | `domain/ImportedInvoices.kt:44` | Invoice without its payment: listed as open, later overdue | Only by looking. A repeat makes a second one, „Alt … (2)“ | Invoice, payment and file name in one transaction; store the file first, remove it on failure |
+| 3 | **Fixed.** Old invoices from a **list** | `umstieg/TabellenImport.kt:219` | The rest of the list is missing, and the last invoice can be without its payment | A repeat brings the rest, but skips the half one as „schon übernommen“. **It stays open for good** | Solved by 2; one transaction per line is enough |
 | 4 | **Restore** stopped, and the next start stopped too while it puts the old files back | `domain/backup/BackupService.kt:543` (`putBack`) | The start after that **deletes the files that were already back**. They are only left in the safety copy | No. The rows are there, the files are missing | Remove the mark `placing` as soon as the backup's files are gone, before the old ones are moved |
 | 5 | **Receipt with two VAT rates**, new or changed | `belege/Belege.kt:83` (`saveExpense`) | Receipt without its split: **the whole amount counts with one rate**. When changing, the old split is lost | Hardly. Repeating a new one makes a second receipt; for a changed one the split can be entered again | One transaction for receipt, split and corrections in Kontor; one call into Kontor for the Belege app |
 | 6 | New receipt with **photo** | `belege/Belege.kt:83` | Receipt without its photo | Yes, the list says „ohne Foto“. A repeat makes a second receipt | Store the photo first, then the row with its file name |
-| 7 | Price table gets another **VAT rate** or unit | `domain/PriceTables.kt:45` (`update`) | The table shows the new rate, some of its entries keep the old one, and **new invoices take the wrong rate** | No. Saving the table once more puts it right | One transaction |
+| 7 | **Fixed.** Price table gets another **VAT rate** or unit | `domain/PriceTables.kt:45` (`update`) | The table shows the new rate, some of its entries keep the old one, and **new invoices take the wrong rate** | No. Saving the table once more puts it right | One transaction |
 | 8 | **Termine app:** „Erledigt“ with order delivered and date for the invoice | `verbund/KontorTermineHandlers.kt:181` (`done`) | Order delivered, the draft still has the old service date, appointment still open | Yes, the appointment is open. A repeat puts it right | One transaction |
-| 9 | **Very first start:** units and forms | `domain/UnitSeeds.kt:40`, `domain/DefaultTemplates.kt:58` | Only some units, no default form. Without one, **an order cannot be confirmed** | Yes, but the user cannot know why. The next start adds nothing | One transaction for the units; set the marks for the forms after the rows, not before |
+| 9 | **Fixed.** **Very first start:** units and forms | `domain/UnitSeeds.kt:40`, `domain/DefaultTemplates.kt:58` | Only some units, no default form. Without one, **an order cannot be confirmed** | Yes, but the user cannot know why. The next start adds nothing | One transaction for the units; set the marks for the forms after the rows, not before |
 
 **More on place 1:** `coverIfPossible` (`zeiten/Zeiten.kt:429`) is meant to wait calmly when Kontor does not answer, but it only expects
 `Zeiten.Locked`. A missing answer while saving an entry arrives as `KontorRefused` and passes through (proven). After saving hours, the user
@@ -58,7 +59,7 @@ probably close (only read, not tried). The fix for 1 should cover this too.
 | Change to a receipt the tax advisor already has | `belege/Belege.kt:83` | The correction is logged, the receipt is unchanged | Works; the correction is logged twice | Solved by 5 |
 | Restore fails and not every old file can be moved back | `domain/backup/BackupService.kt:495`, `:80` | The next start takes the restore for finished and deletes the rest | No | Keep the waiting database until all files are back |
 | Delete practice data | `domain/PracticeData.kt:45` | Rows are gone; practice receipts, PDFs and the counter may stay | Works, but the page then says 0 invoices | Clean up before the rows, or at the next start |
-| Load practice data (task e) | `pakete/PaketInstaller.kt:200` | Customers without some of their examples | Works, adds what is missing | One transaction |
+| **Fixed.** Load practice data (task e) | `pakete/PaketInstaller.kt:200` | Customers without some of their examples | Works, adds what is missing | One transaction |
 | Industry package | `pakete/PaketInstaller.kt:161` | Settings changed, items missing, or not recorded as installed | Works | Settings last |
 | New or deleted price table | `domain/PriceTables.kt:27`, `:58` | Table with missing entries. After a stopped delete they come back **with price 0** at the next start | Works | One transaction |
 | Another number series | `ui/screens/SettingsScreen.kt:123` | The counter is reset, the series is still the old one. Numbers come from the stored invoices; only a start number set before could be lost | Works | Both in one settings step |

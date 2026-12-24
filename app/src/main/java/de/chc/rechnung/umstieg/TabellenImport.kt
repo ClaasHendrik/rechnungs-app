@@ -1,5 +1,6 @@
 package de.chc.rechnung.umstieg
 
+import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Product
@@ -248,7 +249,8 @@ object TabellenImport {
                         )
                     )
                 }
-                Art.RECHNUNGEN -> {
+                // One line is all or nothing, a new customer included: a half invoice would count as taken over the next time.
+                Art.RECHNUNGEN -> db.withTransaction {
                     val cname = v.getValue("customer")
                     val all = db.customerDao().getAll()
                     val customer = all.firstOrNull { key(it.name) == key(cname) } ?: all.firstOrNull { it.customerNumber == cname.trim() }

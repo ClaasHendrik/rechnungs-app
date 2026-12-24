@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -39,6 +42,7 @@ import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.Card
 import de.chc.rechnung.ui.components.Text
 import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.rechnung.ui.theme.LocalDarkTheme
 import de.chc.rechnung.zeiten.ui.OpenHoursScreen
 import de.chc.rechnung.zeiten.ui.ProjectEditorScreen
 import de.chc.rechnung.zeiten.ui.ProjectScreen
@@ -84,7 +88,25 @@ class MainActivity : ComponentActivity() {
 private fun page(kind: String, vararg ids: Long) = (listOf(kind) + ids.map { it.toString() }).joinToString(":")
 
 @Composable
-fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) {
+fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) = DarkBackground { ZeitenAppPages(onExit, start) }
+
+/**
+ * The window behind the app is always light, whatever the look chosen in Kontor. In dark mode this paints everything
+ * that no page covers (beside or below a page, around a notice). Light mode keeps the window as it is.
+ */
+@Composable
+private fun DarkBackground(content: @Composable () -> Unit) {
+    val dark = LocalDarkTheme.current
+    Surface(
+        Modifier.fillMaxSize(),
+        color = if (dark) MaterialTheme.colorScheme.background else Color.Transparent,
+        contentColor = if (dark) MaterialTheme.colorScheme.onBackground else LocalContentColor.current,
+        content = content,
+    )
+}
+
+@Composable
+private fun ZeitenAppPages(onExit: () -> Unit, start: Pair<String, Long>?) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var kontor by rememberSaveable { mutableStateOf<de.chc.verbund.KontorConnection.State?>(null) }

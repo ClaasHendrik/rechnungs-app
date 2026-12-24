@@ -52,7 +52,7 @@ object ReminderPdfRenderer {
     }
 
     suspend fun load(app: RechnungApp, reminder: Reminder): Pair<InvoiceRenderData, List<Reminder>> {
-        val (_, data) = InvoiceRenderDataLoader.load(app, reminder.invoiceId) ?: error("Rechnung nicht gefunden")
+        val (_, data) = InvoiceRenderDataLoader.load(app, reminder.invoiceId) ?: throw de.chc.rechnung.ui.components.Refusal("Rechnung nicht gefunden.")
         return data to app.database.reminderDao().getForInvoice(reminder.invoiceId)
     }
 
