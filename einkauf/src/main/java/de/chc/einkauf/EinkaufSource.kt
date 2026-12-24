@@ -47,7 +47,7 @@ interface EinkaufSource {
 /** The real one: calls Kontor's Verbund provider (signature permission), off the main thread. */
 class KontorEinkaufSource(
     private val context: Context,
-    private val send: (String, String, android.os.Bundle) -> android.os.Bundle? = { pkg, method, extras -> Verbund.call(context, pkg, method, null, extras) },
+    private val send: (String, String, String?, android.os.Bundle) -> android.os.Bundle? = { pkg, method, arg, extras -> Verbund.call(context, pkg, method, arg, extras) },
 ) : EinkaufSource {
     private suspend fun call(method: String, arg: String? = null): String? = withContext(Dispatchers.IO) {
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
@@ -58,27 +58,21 @@ class KontorEinkaufSource(
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
         runCatching { C.json(PendingRequests.send(context, method + arg) { Verbund.call(context, pkg, method, arg, it) }) }.getOrNull()
     }
-    private suspend fun <T> read(method: String, arg: String? = null, decode: (String?) -> List<T>): List<T>? =
-        call(method, arg)?.let(decode)
-
     /** A long list in pages ([VerbundPaging]). One page without an answer: no list at all, never a part as if it were all. */
-    private suspend fun <T> paged(method: String, rows: Int, decode: (String?) -> List<T>): List<T>? = withContext(Dispatchers.IO) {
+    private suspend fun <T> paged(method: String, rows: Int, decode: (String?) -> List<T>, arg: String? = null): List<T>? = withContext(Dispatchers.IO) {
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
         runCatching {
-            VerbundPaging.all(rows) { extras ->
-                val answer = send(pkg, method, extras)!!
+            VerbundPaging.inOrder(VerbundPaging.all(rows) { extras ->
+                val answer = send(pkg, method, arg, extras)!!
                 val json = C.json(answer)!!
-                val raw = org.json.JSONArray(json) // an error answer is not an array
-                val items = decode(json)
-                check(items.size == raw.length())
-                items.mapIndexed { i, item -> item to raw.getJSONObject(i).optLong(VerbundPaging.KEY_SORT) } to VerbundPaging.next(answer)
-            }.sortedByDescending { it.second }.map { it.first } // stable: rows without a sort value stay in id order
+                VerbundPaging.sortable(json, decode(json)) to VerbundPaging.next(answer)
+            })
         }.getOrNull()
     }
 
     override suspend fun suppliers() = paged(C.SUPPLIERS, VerbundPaging.ROWS, C::suppliers)
     override suspend fun customersOnly() = paged(C.CUSTOMERS_ONLY, VerbundPaging.ROWS, C::suppliers)
-    override suspend fun articles(all: Boolean) = read(C.ARTICLES, if (all) "all" else null, C::articles)
+    override suspend fun articles(all: Boolean) = paged(C.ARTICLES, VerbundPaging.ROWS_WITH_LINES, C::articles, if (all) "all" else null)
     override suspend fun saveSupplier(s: C.Supplier) = C.answer(save(C.SAVE_SUPPLIER, s.id, C.supplierJson(s)), C::supplier)
     override suspend fun saveArticle(a: C.ArticleUse) = C.answer(save(C.SAVE_ARTICLE, a.id, C.articleUseJson(a)), C::article)
     override suspend fun saveSource(s: C.Source) = C.answer(save(C.SAVE_SOURCE, s.id, C.sourceJson(s)), C::source)
@@ -105,9 +99,9 @@ class KontorEinkaufSource(
             C.Answer<java.io.File>(out, null)
         }.getOrElse { C.Answer<java.io.File>(null, C.NO_ANSWER) }
     }
-    override suspend fun stock(all: Boolean) = read(L.STOCK, if (all) "all" else null, L::stocks)
-    override suspend fun movements(productId: Long) = read(L.MOVEMENTS, productId.toString(), L::movements)
-    override suspend fun reorderSuggestion() = read(L.REORDER_SUGGESTION, decode = L::reorder)
+    override suspend fun stock(all: Boolean) = paged(L.STOCK, VerbundPaging.ROWS, L::stocks, if (all) "all" else null)
+    override suspend fun movements(productId: Long) = paged(L.MOVEMENTS, VerbundPaging.ROWS, L::movements, productId.toString())
+    override suspend fun reorderSuggestion() = paged(L.REORDER_SUGGESTION, VerbundPaging.ROWS, L::reorder)
     override suspend fun setTracked(t: L.Tracking) = C.answer(call(L.SET_TRACKED, L.trackingJson(t)), L::stock)
     override suspend fun correct(c: L.Correction) = C.answer(call(L.CORRECT, L.correctionJson(c)), L::stock)
     override suspend fun addReceivedFile(uri: android.net.Uri): C.Answer<C.ReceivedInvoice> = withContext(Dispatchers.IO) {
