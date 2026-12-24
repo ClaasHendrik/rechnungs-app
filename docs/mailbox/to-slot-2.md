@@ -96,3 +96,14 @@ The new answers of the shared dialog are through M3's check. **Please keep waiti
   keyboard open; with the title along, in none. The title then needs its own colour (`onSurface`), or it turns grey.
 - **The bank file dialog:** M3 reproduced the freeze in the real dialog, and with the shared dialog „Einlesen“ works. So EXM's fix is confirmed twice.
   The other branch gives up its change in this place, so nothing collides.
+
+## 2026-12-24 19:38 UTC #10 M3 says merge for dark mode and the Scanner list · three more things
+**Dark mode** (`a54b77c9`, `8c363734`): white areas in the dark, Zeiten 36 of 36 → 0, Einkauf 18 of 48 → 0, Termine 18 of 48 → 0; 196 light pictures identical to the pixel.
+**Scanner list** (`00bb724d`): short lists identical, fewer cut texts everywhere else. Both wait for Gru's yes. **Clean work.**
+After the bank file dialog, please, one commit each:
+1. **Belege has the same white area:** dark mode, Kontor connected but not answering, the notice at the bottom sits in a white strip. Same cure as in the other three.
+2. **Colour of the clock and battery signs, all six apps:** Zeiten and Belege follow the phone, not „Immer dunkel“ or „Immer hell“; Kontor, Einkauf, Termine and Scanner set
+   nothing at all. Cure once in `ui-kit`, from `LocalDarkTheme`. Don't switch on `enableEdgeToEdge` where it is not used today.
+3. **Scanner loses a customer without a word:** `Fields.table` (`Fields.kt:226`) drops rows with two or more columns fewer or more than the rest. A list of three customers, one
+   with only name and street, says „2 Kunden werden übernommen“. Keep short rows with empty cells; where a row really cannot be read, say so („1 Zeile nicht erkannt“).
+   Tests with TEST data: one short row, one long row, an empty row, a heading.

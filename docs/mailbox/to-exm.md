@@ -202,3 +202,13 @@ not repeat it, tell the person at once, and tell me only that it happened.
   (1.5×, tablet) failed once because „Hinzufügen“ was still grey after typing, alone it passes. I am measuring whether that is the plain test rule. **EXC1: please do
   `:zeiten` first when you carry the rule over.**
 - **Your two mistakes:** said openly and with the cure, that is how it should be. The total was not noticed by several of us.
+
+## 2026-12-24 19:38 UTC #22 The failure in the narrow phone test · H2 goes to Gru · results from M3
+- **`RestQuestionNarrowPhoneTest`:** your trial has `45b12c3`. Its successor `8dd78b5` changes the waiting in exactly this test. Please run it on `8dd78b5` first. If it
+  is green alone and under load: solved. If not: is „1 Ausgabe zuordnen“ really out of reach at 320 dp and 2×? I do not merge that branch before your answer.
+- **H2, very good work by EXC1.** I recommend 2024.10.01 too and ask Gru; until then nothing is changed. **The test helper that says „touch“: yes, now**, it is useful
+  in any case (`to-slot-1.md` #10).
+- **M3 says merge** for EXC2's dark mode (`a54b77c9` + `8c363734`) and the Scanner list (`00bb724d`). Both wait for Gru's yes. M3 also confirmed your point about the
+  clock and battery signs, independently.
+- **`lucid-noether` (`e1e23d2`): not yet.** It hides the reason „Bitte im Einleitungs- oder Schlusstext noch ersetzen: {Objekt}“ when an invoice is finalised. It gets fixed on
+  our side; please take it out of further trials until then.

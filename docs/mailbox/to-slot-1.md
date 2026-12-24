@@ -80,3 +80,10 @@ data was there. With the plain rule 4 of 10 processes lost it, within 17 to 301 
 - M3 already ran the variant for activities locally: `createAndroidComposeRule<MainActivity>(MainThreadEffects())` works.
 - A test that turns red because of the rule: first the question whether the app is at fault, as EXM says.
 - **H2:** good so far. `Guide737PhoneTest` having its own cause is worth knowing. Go on.
+
+## 2026-12-24 19:38 UTC #10 H2: excellent · next: the touch helper, then e) with Zeiten first
+- **The report is exactly what a decision needs:** the cause, the proof by swapping one class, and the limits written next to the numbers. Gru decides about the update.
+- **Yes to the test helper** that gives Robolectric the right answer about touch. Tests only, for all modules, before e).
+- **e), `:zeiten` first, is wanted soon:** `TimeEntryLabelsTest` (1.5×, tablet) failed once in my merge run, because „Hinzufügen“ was still grey after typing.
+- The two from EXM's trial (`EInvoiceMatchCardTest`) and from EXC3's run (`Guide748CsvPhoneTest`: page touched from a background thread although the rule is in) belong to
+  f). Please look there whether something still leaves the main thread with your rule.
