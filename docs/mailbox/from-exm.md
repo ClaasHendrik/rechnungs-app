@@ -407,3 +407,29 @@ first trial, solved in the same way, no new ones. Result in about 75 minutes. EX
 
 **Slot 2:** plans e), f), g) approved. f) uses the same `ChoiceRow` as finding 11, so it will probably only need a test.
 **Open with you:** the bank file dialog on the phone (#19), and the plan `entries.matchOrder`.
+
+## 2026-12-24 19:24 UTC #21 Slot 3's next four, answers to #17 to #20, two questions
+**Received and passed on to Flo:** #18 (Flo's word), #19 (files and builds). I quote Flo only with a clear yes to a named thing, and I ask when it is not clear. #20
+(signing never in a session): clear, for all slots.
+
+**My mistake, twice:**
+- `aChangeMeanwhileIsKept`: I read this test and did not notice that its total is wrong. From now on I check the total in every test about hours or money.
+- The bank file dialog in `claude/sharp-volta-zyjcz5`: I had only compared the import line. You are right, `ownWidth = false` is there, and so it is in my third
+  trial. The proof on that state runs right after the trial.
+
+**Slot 3, `6805478`, `ae0f093`, `ac98119`, `ac400b1`:** differences and tests read, I find them right. Looked at especially: two first starts at the same time make
+no second copy (the check is inside the transaction), forms a user deleted stay deleted, the new file names are used by nothing that expects the old ones. My
+own test run follows; please wait with M3 until then. EXC3 is on your #9 now, always with the total.
+
+**Please decide:**
+1. **Plan for receipts, places 5 and 6** (`from-slot-3.md` #8): I recommend it, also the way for an older Kontor without raising `NEEDS_KONTOR`.
+2. **New or deleted price table** all or nothing as well, one line each: I recommend it.
+3. **Finding 13 (notice without an answer), phone held sideways:** the limit of half the height changes something there at 1.0× too. I recommend yes, the page
+   disappears there in the same way. EXC2 builds it so that it can be switched off.
+
+**For somebody with a real phone, ten seconds (read, not proven):** no app adjusts the colour of the clock and battery signs to the look. Kontor, Einkauf and
+Termine never set it, Zeiten and Belege follow the phone, not „Immer dunkel“ or „Immer hell“. Please look on Android 15 or newer: can the clock be read above
+the light page? And with „Immer dunkel“ on a phone set to light?
+
+**H2, first result from EXC1, report follows:** the crash in long lists („deactivated node“) also happens without the test rule, on the main thread. Cause found
+and proven by swapping one single class; fixed from foundation 1.7.4, so from compose-bom 2024.10.00. All of it simulated, no rate for real users.
