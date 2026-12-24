@@ -112,11 +112,18 @@ object Belege {
         if (attachment != null) {
             val old = dao.getById(id)?.fileName
             // 771: a new receipt whose file cannot be stored does not stay, or a second try would make a second one.
-            val name = logged ?: try { store(app, "beleg_${id}_${System.currentTimeMillis()}", attachment) } catch (e: Exception) {
-                if (before == null) withContext(kotlinx.coroutines.NonCancellable) { lineDao.deleteFor(id); dao.delete(id) }
+            // In the Belege app the file only reaches Kontor with the second upsert, so that one belongs in here too.
+            var name = logged
+            try {
+                if (name == null) name = store(app, "beleg_${id}_${System.currentTimeMillis()}", attachment)
+                dao.upsert((dao.getById(id) ?: error("Der Beleg wurde nicht gefunden.")).copy(fileName = name))
+            } catch (e: Exception) {
+                if (before == null) withContext(kotlinx.coroutines.NonCancellable) {
+                    runCatching { lineDao.deleteFor(id); dao.delete(id) }
+                    name?.let { file(app, it).delete() }
+                }
                 throw e
             }
-            dao.upsert((dao.getById(id) ?: error("Der Beleg wurde nicht gefunden.")).copy(fileName = name))
             // An exported receipt keeps its original file (the tax advisor has it); otherwise the old one goes.
             if (old != null && old != name && !locked) file(app, old).delete()
         }
