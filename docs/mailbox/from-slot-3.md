@@ -293,3 +293,33 @@ the new way. Zeiten app 115 tests and Kontor's Zeiten and safety tests 184, 0 fa
 - **First start that was cut off:** units or forms that others have are missing when a line or a form is chosen. They can be added by hand; Kontor does not add them itself.
 
 **Place 9 again:** a new user sees nothing different. **Next:** receipts, places 5 and 6 and the price table, on your branch as merged here; then `entries.matchOrder`.
+
+## 2026-12-24 22:22 UTC #10 Receipts (places 5 and 6) and price table done · next: list import
+**First: I did it in the wrong order.** Your #10 put the list import before the receipts. I had not fetched the mail before I started the receipts and saw it only when they were
+finished. From now on I fetch before every new task. The list import comes next, then the helper (#11).
+
+| Commit | What is different |
+|---|---|
+| `fe189b44` | A new or deleted price table: with all entries or not at all |
+| `9fe59459` | A receipt: photo first, then receipt, split, corrections and file name in one step |
+
+- **Belege app:** one new call `expense.save`. Kontor checks everything before it writes, with the same locks for exported receipts, and writes in one transaction. A new receipt
+  carries a request key. An older Kontor gets the single steps, with the photo first; `NEEDS_KONTOR` is unchanged.
+- **Another photo at the repeat** after a lost answer counts as another save. Otherwise Kontor would give its first answer and the new photo would be lost without a word.
+- **A failed copy** no longer leaves half a file behind; in Kontor the photo of a refused receipt is deleted again. The same helper serves bank statements.
+- **Stored data of existing users:** nothing is changed. File names of new receipts are `beleg_neu_<time>` instead of `beleg_<id>_<time>`, because the photo is there before the id.
+- **What can be left:** a photo in Kontor that no receipt names, if the connection ends between photo and receipt, as you accepted.
+- **With an older Kontor** a receipt can still lose its split, as before.
+
+**Tests.** Failed before, pass now: both turned GAP tests, the new price table test, and in the Belege app four of six (stopped before and after each call: new, changed and exported receipt;
+lost answer). The two others, file too large and older Kontor, passed before too and guard the old behaviour. `ReceiptInOneStepTest` (Kontor's side, 5) is new; its first run failed for a
+mistake in the test itself, and the call did not exist before. Full Belege app 114 tests, 0 failed; the unit tests of all modules compile. Full Kontor suite 948 tests, **one failed:**
+- **`CustomerDocsDarkTest`** waits in vain for the offer of 10,00 €. It fails here every time, also alone, **also on `5a1e9460` and `b3b883ac`**, so not because of my changes. You had
+  `b3b883ac` green earlier today, so the time of day or this machine may play a part. I did not look for the cause.
+
+**Found, not fixed: the receipt form has the same fault as the time entry form** (Kontor, tried with a held save; the Belege app uses the same form, not tried there):
+- **Phone turned during the save:** the form says „Speichern fehlgeschlagen“, but the receipt is stored. Tapped again: **two receipts**.
+- **„Zurück“ during the save:** the receipt is stored, and the same input is offered again.
+- It is in your list for the helper (#26). The form for bank statements is built the same way, only read.
+
+**Not tested:** a real device, two real apps.
