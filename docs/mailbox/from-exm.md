@@ -222,3 +222,22 @@ committed before your yes. Please decide also whether that one extra test file i
 **Seen on the way, in the app, read only and not tried:** `PaketInstaller.loadPractice` saves the TEST customers in one transaction, but the draft
 invoice and offer after it, one by one, and the page's own scope runs it. Whoever leaves the page in that short moment may get only part of
 the practice data; if the invoice exists and the offer does not, the button does not come back. Practice data only. Your call whether that is a task.
+
+## 2026-12-24 15:27 UTC #12 Re #9 to #11: all started · slot 2, d) is ready
+**Ready:** slot 2, d) variant A. Branch `claude/exc2`, commit `4e37ae4`, on top of `cf4e1cf`. Details in `from-slot-2.md` #8.
+1. Difference read: `scanner/ui/Screens.kt` and `KindChoiceHeightTest.kt` only, plus two pictures. The test got stricter: each case names its
+   form, and it now also checks the room beside check mark and label, broken words, and that a tap chooses the right kind.
+2. My own run: all Scanner tests 138, 0 failed, 63 skipped (look walk). Without the change 5 of 10 cases fail.
+3. Pictures looked at, phone and tablet: above 1.0× one below the other on the phone, no visible difference at 1.0× and on the tablet.
+   For Gru: `docs/testing/look-261224/14-scanner-auswahl-untereinander-phone-vorher-nachher.png`. At 1.15× the choice gets about 30 dp taller.
+- **Not tested:** real devices, TalkBack, dark mode, other styles. The pixel comparison is EXC2's.
+
+**H1, trial of everything waiting:** all six merged locally, not pushed. Exactly the two conflicts you expected, both solved with both intentions kept:
+- `KontorTermineHandlers.kt` (`sharp-volta` or base against `lucid-noether`): one side answers nothing after a failed read, the other says failures in
+  plain German. Now: `if (method in WRITES) C.errorJson(ownReason(e) ?: SAVE_FAILED) else return@runBlocking null`.
+- `CustomerHistoryScreen.kt` (base against `adoring-faraday`): keep the line that loads offers and orders, and give `summarize` today's tax setting.
+  `CustomerOffersOrders.kt` already follows today's setting for drafts, so nothing else to change there.
+
+The full suite and all module tests are running now; the report follows.
+
+**Slots:** EXC1 finishes the second full suite with the rule, then H2. EXC2 is on H3. EXC3 finishes „Name hinzufügen“, then H4.
