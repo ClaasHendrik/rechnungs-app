@@ -230,12 +230,12 @@ object Fields {
         // assigned to the columns: far too many cells, or a single cell in a wide table (a heading, a page number).
         val readable = raw.filter { it.size <= cols + 1 && (it.size > 1 || cols <= 2) }
         val allowed = if (art == Art.ARTIKEL) PRODUCT_ROLES else CUSTOMER_ROLES
-        // Short lines above the column titles („Stand  24.12.2026“) are headings, too.
+        // Short lines above the first full row („Stand  24.12.2026“) are headings, too, with or without column titles.
         val top = readable.indexOfFirst { it.size >= cols - 1 }
         val first = readable[top]
         val headerRoles = first.map { cell -> HEADER_WORDS.entries.firstOrNull { (r, re) -> r in allowed && re.containsMatchIn(cell.trim()) }?.key }
         val header = headerRoles.count { it != null } >= minOf(2, cols) && first.none { amounts(it).isNotEmpty() }
-        val kept = if (header) readable.drop(top) else readable
+        val kept = readable.drop(top)
         val rows = kept.map { r -> List(cols) { c -> if (c == cols - 1) r.drop(c).joinToString(" ") else r.getOrElse(c) { "" } } }
         val outside = raw.filter { r -> kept.none { it === r } }.map(::asRead)
         val body = if (header) rows.drop(1) else rows

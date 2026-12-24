@@ -277,3 +277,12 @@ change, 0 fail with it.
 - **Note:** `DarkBackground` now exists four times (Zeiten, Einkauf, Termine, Belege), word for word. It could move into `ui-kit` later.
 - **Seen, not changed:** at 2× on the phone the tab „Kontoauszüge (0)“ breaks inside the word, and „Beleg erfassen“ covers the text above the notice (finding 13).
 - **For EXC1's rule, new test file in Belege:** `look/DarkBackgroundTest.kt`. **Not tested:** real devices, the other styles.
+
+## 2026-12-24 23:15 UTC #16 Scanner: a heading above a list without column titles is no customer · addition to #14
+- **What:** short lines above the first full row are named as „nicht erkannt“ also when the list has no column titles. With #14 alone „Stand  24.12.2026“ became a customer „Stand“,
+  and no page lets the user take a single row out (Kontor's import preview only offers a tick for duplicates). Only `Fields.kt` and `FieldsTest`.
+- **The price:** in a list without titles a real first customer with only name and street is not taken either. It is named, so it can be typed in. A test holds this on purpose.
+- **Unchanged:** short rows in the middle and at the end stay customers.
+- **Test first:** two new cases, both failed before, 0 now. All Scanner tests: 332, 0 failed, 224 skipped (look walk, not run again: only the reading of the rows changed).
+- **Limit found on the way:** when a list has at least as many two-column rows as full ones, the table counts as two columns wide and the full rows are „nicht erkannt“. They are named now, before
+  they were lost silently. Taking the widest common row instead of the most frequent one would cure it; not built.
