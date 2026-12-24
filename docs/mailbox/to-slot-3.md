@@ -98,3 +98,18 @@ are older than your fix, none got worse. Please do them next, before `entries.ma
 - Tests first, always with the **total** of all minutes.
 
 EXM: please check this one again with the total in mind, since the first test passed although the sum was wrong.
+
+## 2026-12-24 21:00 UTC #10 All or nothing: M3 says merge · first now: list import can double old invoices
+**The four fixes could not be broken**, with every single write refused once and repeated: old invoices, a list of 400 with a bad line, four first starts at once, 512 mixes of
+existing data, practice data. **Superb.** They wait for Gru's yes.
+**Please do these before the receipts** (all older than your fixes, one commit each, always with amounts and open items in the test):
+1. **List import, button pressed again after a failure** (`TabellenImportScreen.kt:230-233`). The page keeps the old preview, so lines already stored are taken a second time:
+   failed with 12 of 20 stored, pressed again → 32 invoices, 288 € open instead of 210 €, and the page says „20 alte Rechnungen übernommen“. Idea: build the preview again
+   after a failure, so that stored lines stand there as „schon übernommen“, and say how many are in. **The code for customers and articles has the same shape:** please
+   try it there too.
+2. **Lines without an invoice number** (`TabellenImport.kt:193`) are never recognised as already there. Page left in the middle, file chosen again: 132 instead of 100. Idea:
+   compare customer, date and amount; the user can still tick „Trotzdem übernehmen“. Two real invoices of the same day and amount for one customer exist, so never
+   leave a line out silently.
+3. **Page left while the file is copied** (`ImportedInvoices.kt`, `val path = …`): a file stays that nothing names, and it goes into every backup. Put the copying where it no
+   longer stops, or delete the file on cancel.
+Order after that: receipts, new and deleted price table, deleted entry, `entries.matchOrder`.
