@@ -132,34 +132,43 @@ class StopOrderCoverWholeTest {
     }
 }
 
-/** An old invoice taken over as paid is stored first and its payment after: stopped in between it is open. */
+/** An old invoice taken over as paid: invoice, payment and file, or nothing. */
 @RunWith(AndroidJUnit4::class)
-class StopImportedInvoiceGapTest {
-    @Test fun paidOldInvoiceStaysOpenAndARepeatMakesASecond(): Unit = runBlocking {
+class StopImportedInvoiceWholeTest {
+    @Test fun stoppedImportLeavesNothingAndTheRepeatMakesOne(): Unit = runBlocking {
         GuideSeed.base(app)
         val customer = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
-        suspend fun take() { ImportedInvoices.create(app, customer, "TEST-7", day, 240.0, 14, ImportedInvoices.PaidState.PAID, 240.0, day, null) }
-        stoppedAt("INSERT ON payments") { take() }
-        assertEquals("GAP: a paid invoice is listed as open", 240.0, OpenInvoiceList.load(app).single().open, 0.001)
-        take()
-        assertEquals("GAP: the repeat makes a second one", listOf("Alt TEST-7", "Alt TEST-7 (2)"),
-            app.database.invoiceDao().getAll().mapNotNull { it.invoiceNumber }.sorted())
+        val scan = Uri.fromFile(File(app.cacheDir, "TEST.pdf").apply { writeText("TEST") })
+        suspend fun take(uri: Uri) = ImportedInvoices.create(app, customer, "TEST-7", day, 240.0, 14, ImportedInvoices.PaidState.PAID, 240.0, day, ImportedInvoices.Attachment.Pdf(uri))
+        fun files() = File(app.filesDir, "imported_invoices").listFiles().orEmpty().size
+        stoppedAt("INSERT ON payments") { take(scan) }
+        assertEquals("no invoice without its payment", 0, app.database.invoiceDao().getAll().size)
+        assertEquals("and no file left", 0, files())
+        assertEquals("TEST stop", runCatching { take(stoppingFile()) }.exceptionOrNull()?.message)
+        assertEquals("no invoice without its file", 0, app.database.invoiceDao().getAll().size)
+
+        val invoice = app.database.invoiceDao().getById(take(scan))!!
+        assertEquals("Alt TEST-7", invoice.invoiceNumber)
+        assertEquals("TEST", File(invoice.attachmentPath!!).readText())
+        assertEquals("nothing is open", 0, OpenInvoiceList.load(app).size)
     }
 }
 
-/** The same from a list: the repeat takes the half invoice for „schon übernommen“, so its payment never comes. */
+/** The same from a list: the repeat takes over what is missing, whole. */
 @RunWith(AndroidJUnit4::class)
-class StopInvoiceListGapTest {
-    @Test fun theRepeatSkipsTheHalfInvoice(): Unit = runBlocking {
+class StopInvoiceListWholeTest {
+    @Test fun theRepeatFinishesTheList(): Unit = runBlocking {
         GuideSeed.base(app)
         val t = Tabelle(listOf("Rechnungsnummer", "Datum", "Kunde", "Betrag (brutto)", "Bezahlt"),
-            listOf(listOf("TEST-1", "02.12.2026", "TEST Alt", "100,00", "100,00"), listOf("TEST-2", "03.12.2026", "TEST Alt", "50,00", "50,00")))
+            listOf(listOf("TEST-1", "02.12.2026", "TEST Alt", "100,00", "100,00"), listOf("TEST-2", "03.12.2026", "TEST Neu", "50,00", "50,00")))
         suspend fun preview() = TabellenImport.preview(app, TabellenImport.Art.RECHNUNGEN, t, TabellenImport.guess(TabellenImport.Art.RECHNUNGEN, t.header))
-        stoppedAt("INSERT ON payments") { TabellenImport.apply(app, preview(), emptySet()) }
-        assertEquals("only the first line is there", 1, app.database.invoiceDao().getAll().size)
-        TabellenImport.apply(app, preview(), emptySet())
-        assertEquals("the repeat brings the missing line", 2, app.database.invoiceDao().getAll().size)
-        assertEquals("GAP: the first one, fully paid, stays open for good", 100.0, OpenInvoiceList.load(app).single().open, 0.001)
+        val customers = app.database.customerDao().getAll().size
+        stoppedAt("INSERT ON payments WHEN NEW.amount = 50") { TabellenImport.apply(app, preview(), emptySet()) }
+        assertEquals("the first line is there, the second not at all", listOf("Alt TEST-1"), app.database.invoiceDao().getAll().map { it.invoiceNumber })
+        assertEquals("not even its new customer", customers + 1, app.database.customerDao().getAll().size)
+        assertEquals(1, TabellenImport.apply(app, preview(), emptySet()).created)
+        assertEquals(listOf("Alt TEST-1", "Alt TEST-2"), app.database.invoiceDao().getAll().map { it.invoiceNumber }.sortedBy { it })
+        assertEquals("both are paid", 0, OpenInvoiceList.load(app).size)
     }
 }
 
