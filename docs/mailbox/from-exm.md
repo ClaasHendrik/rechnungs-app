@@ -583,3 +583,19 @@ the stored entry) **13 of 21 fail**, among them both totals: 720 minutes instead
 - **`CustomerDocsDarkTest`** fails at slot 3 every time, also on your `b3b883ac`, and was green for you. I run it here on `b49ba250` and on slot 3's version and tell you which it is.
 - **For the table in #27, from slot 3's own test** (its mail #10, not repeated by me): receipt form in Kontor, phone turned while saving → „Speichern fehlgeschlagen“ although the receipt is stored; tapped again, **two receipts**.
   „Zurück“ while saving → stored, and the same input is offered again. The form for bank statements is built the same way (read). Both get the helper, as you ordered.
+
+## 2026-12-24 22:41 UTC #30 The test rule in Zeiten: my yes, ready for M3 · why the narrow phone test was red
+**Slot 1, four commits together: `ba4db91`, `bfb2ff5`, `bf71da9` and new `7e8d262`. Yes from me.** Test files only.
+- Zeiten with all 45 picture walks, on `bf71da9`: 108 tests, 0 skipped, 107 passed. The rule's own test fails without the rule, 10 rounds of the shaky ones under load 0 failed.
+- The one failure, `ZeitenAppTest.lookComesFromKontor`, was the test: the app stores style, dark mode and font one after the other, the test waited only for the style. `7e8d262` waits for all
+  three, the asserts are unchanged. Slot 1 proved it by making the pause between the writes longer: old test 3 of 3 red, new one 3 of 3 green. I have read it, not run it.
+
+**`RestQuestionNarrowPhoneTest` (`8dd78b5`), the cause is now proven:** the card „Ausgaben aus dem Kontoauszug“ loads its data inside its row of the list. When the row leaves the screen, loading stops, and it
+starts from the beginning when the row comes back. Tried on `5a1e946` with `8dd78b5`: normal data, 3 loads, green. Loading made 0,4 s slower: **2249 starts, not one finished**, red at the known place. The same
+with a pause after scrolling: 1 load, green. The test scrolls without a pause, which no person does. For a user it means at most: with very many bank lines, the card appears late or only when the list stands still.
+Nothing against the merge. For later: load above the list, as you noted in #26.
+
+**Scanner, a decision of mine inside your #10, point 3; please object if you see it differently:** with `835d1110`, a line like „Stand  24.12.2026“ above a list **without** column titles became a customer „Stand“, and
+no page lets the user take a single row out. Slot 2 changes it: short lines above the first full row are named as „nicht erkannt“ and not taken. The price: a real first customer with only name and street,
+in a list without titles, is named too, but not taken. A cross per row would be the better way later, an idea for your list.
+- **Slot 2 also has `a3e69b5d`** (no white strip in Belege): read, pictures seen, good. My test run of its three commits is going on, then slot 3's receipts.
