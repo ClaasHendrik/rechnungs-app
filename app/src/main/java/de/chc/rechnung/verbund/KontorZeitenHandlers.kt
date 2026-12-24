@@ -58,7 +58,12 @@ object KontorZeitenHandlers {
                 db.orderDao().getWithLineItems(id)?.let { w -> C.bundle(C.docJson(orderDoc(w.order, w.lineItems.map(::line))).toString()) }
             } ?: C.bundle(C.docsJson(db.orderDao().observeAll().first().map { orderDoc(it, emptyList()) }))
             C.INVOICES -> C.bundle(C.invoicesJson(db.invoiceDao().getAll().map(::invoice)))
-            C.DRAFT_FROM_PROJECT -> C.bundle(RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) { C.draftResultJson(draft(app, C.draftRequest(arg))) })
+            // 771: a failure inside Kontor is answered as one (nothing is stored); without an answer the app would say Kontor cannot be reached.
+            C.DRAFT_FROM_PROJECT -> try {
+                C.bundle(RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) { C.draftResultJson(draft(app, C.draftRequest(arg))) })
+            } catch (e: Exception) {
+                C.bundle(C.draftResultJson(C.DraftResult(false, error = C.calm(e.message?.takeIf { e is Zeiten.Locked }, "Kontor konnte den Entwurf nicht anlegen. Bitte versuchen Sie es noch einmal."))))
+            }
             // The move (same as the Belege move): what Kontor holds, and the Zeiten app's confirmation after a checked import.
             H.METHOD_INFO -> Bundle().apply {
                 putString(H.KEY_SUMMARY, de.chc.rechnung.zeiten.ZeitenTransfer.summary(db.openHelper.readableDatabase).toJson().toString())
