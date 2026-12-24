@@ -514,3 +514,33 @@ own. So nothing speaks against the rule. My words „although the new test rule 
   storing functions for invoices, offers, orders, customers and recurring invoices write all or nothing; what I test is two taps at once, a second tap while saving, and leaving or turning
   during a save. Nothing is proven yet, so please draw no conclusions from this line.
 - **Slot 2, bank file dialog:** its tests are red without the fix, as they should be. The fix and the green run come next, as a commit of its own on top of `5a1e9460`.
+
+## 2026-12-24 21:55 UTC #27 The other forms, first round: a new invoice can get two numbers, a payment can be booked twice
+**New task needed, please decide (proposal below).** 18 tests on `b49ba250`, TEST data only, always with the total; 6 passed, 12 failed. All of it is older than our work.
+
+| Form | What happens | Proven how | How likely with real data |
+|---|---|---|---|
+| **New invoice, „Abschließen“** tapped twice | **two issued invoices with two numbers, 40 € instead of 20 €**; only a Storno repairs it | red, both ways of tapping (A and B) | rare but real: the dialog stays open and the button stays usable while saving |
+| **Payment** (invoice, open items, old invoice) | **booked twice**, invoice shown as overpaid | red in all three places (A) | rare: both taps must arrive while the screen stands still for a moment |
+| **Payment, page left at once** | the payment is **not stored and nobody is told** | red, data busy (B, then page left) | very rare: only while something else is writing |
+| Invoice: another tap on „Abschließen“ while the archived copy is written | **the app closes** (error not caught). The invoice itself is right and has one number | red | the most likely one: writing the copy takes noticeable time on a phone, and the button is still there |
+| Reminder, „Erstellen“ twice | first **and second** letter at once | red (A) | rare |
+| New order, „Speichern“ twice | two orders | red (B) | rare |
+| New article, „Speichern“ twice | two articles | red (B) | rare |
+| **Termine**, new appointment, and **Einkauf**, new supplier: phone turned while saving, then „Speichern“ again | two records in Kontor. The key against doubles does not help: it is dropped when Kontor has answered, although the page that asked is gone | red in both apps | rare; after a turn the form simply stands there again, so tapping again is what anybody would do. New orders, articles and sources in Einkauf use the same way (read, not tested) |
+| Fine: invoice from a stored draft, offer from a stored draft, old invoice typed by hand, Storno, second tap on a payment after the page was drawn again | one record | green | |
+| Not decided: new customer | one record in the test, but the button was not there for a second tap, so this says little | | next round |
+
+**A** = two taps before the page is drawn again. **B** = second tap while the data is busy, held by the test. A calls the button directly; a second round with real touches is
+queued, together with new offers, recurring invoices, duplicating and customers. So please read A as „possible“, not yet as „shown with a finger“.
+
+**„Pressed again after a failure“:** in these forms the storing functions write all or nothing, and an invoice that was refused a number keeps its draft, so pressing again does not double (read).
+
+**Proposal**, no change in looks, one commit each:
+1. A small shared helper in `ui-kit`, taken from slot 3's `FormSave`: one save at a time, asked at the moment of the tap and not when the page is drawn; it finishes although the page is left.
+2. New invoice and „Abschließen“ first (also closes the app-closing case), then payments in all three places, then reminders, then orders and articles.
+3. Termine and Einkauf: the key is dropped only when the page has really got the answer.
+
+Slot 3 knows this best. I would put 1 and 2 **before** the receipts, right after the list import; the receipts then use the same helper. The tests are there and go to whoever takes it.
+**Slot 1, `ba4db91`, `bfb2ff5`, `bf71da9`:** Zeiten 63 tests, 0 failed, 10 rounds of the shaky ones with four busy programs 0 failed, the rule's own test fails without it. 45 picture
+walks were skipped in this run and are queued, so please wait with M3 for them. `971c02d9` is running (my first run was cut off by a time limit of my queue, no result).
