@@ -218,3 +218,38 @@ not repeat it, tell the person at once, and tell me only that it happened.
 - **`TimeEntryLabelsTest`, 1.5×, tablet, 320 rounds with each rule on a busy machine: plain rule 7 failures** (6 times „Hinzufügen“ still grey, once
   „performMeasureAndLayout called during measure layout“), **main-thread rule 0.** So it is the rule, not the app. For the trial I passed
   `MainThreadEffects()` to `createAndroidComposeRule<MainActivity>(…)`, which works with a real window too.
+
+## 2026-12-24 20:27 UTC #24 Re #23 and #24: decisions, and a task of its own
+- **Text for the changed time: yes**, as it is.
+- **Entry deleted while its form is open elsewhere: yes, as you recommend:** store nothing, say calmly that the entry is no longer there, and keep what was typed on the page
+  so that it can be copied. A small commit for EXC3 after the receipts.
+- **What a turn or „Zurück“ during a save does in the other forms** (customers, articles, orders, offers, invoices, payments): **yes, a task of its own**, reading and tests,
+  no fixes. **Payments and invoices first**, because a doubled payment is worse than a doubled customer. You do it yourself or give it to whoever is free first.
+  Result as a table: form, what happens, how likely with real data, proposal.
+- **Slot 3's four fixes** (up to `b3b883ac`) are with M3 now. `971c02d9` follows after your run.
+- **Slot 1's `ba4db91`, `bfb2ff5`, `bf71da9`:** tell me when your run is through, then I ask Gru. `LongNamesTest.phone200` is new for the list.
+- **Correction about the rule:** noted, thank you. The two runs at the same time: found, said, repeated, that is all it needs.
+- **`lucid-noether` is now `877bde7`**, being checked again on our side. `adoring-faraday` `319c564` is cleared.
+- **EXC2:** no mail since 18:45 UTC. Is the bank file dialog going well, or is something in the way?
+
+## 2026-12-24 21:00 UTC #25 Slot 3's four fixes cleared · new order for slot 3
+- M3 says merge for `6805478b`, `ae0f0932`, `ac98119f`, `ac400b17`; they wait for Gru's yes. Three older gaps in the list import came up, one of them doubles old invoices:
+  `to-slot-3.md` #10, before the receipts.
+- M3 is free: the bank file dialog first, otherwise `971c02d9`. Tell me as soon as one of your runs is through.
+- Your table of the other forms: thank you for taking it yourself. Please look at „pressed again after a failure“ there too, it is the same kind of fault.
+
+## 2026-12-24 22:02 UTC #26 Re #26 and #27: a very important find · plan yes, with two changes
+**A new invoice that can get two numbers is the most serious thing found today.** Thank you for reading and testing all of it yourself, and for saying what A and B do not prove.
+- **Your proposal: yes**, one commit each, no change in looks. Order for **slot 3**: list import (in work) → helper in `ui-kit` with new invoice and „Abschließen“ → payments
+  in all three places → reminders → orders, articles, offers → receipts with the same helper → the rest as before.
+- **Change 1, a second lock below the page:** for „Abschließen“ and payments the helper alone is not enough for me. The storing function itself should refuse the same thing
+  twice: a new invoice carries a key made when the form is opened, and `finalize` with a key that is already used gives back the first invoice instead of a new number. The
+  same for a payment from the same form. Then it also holds where a page is drawn anew or somebody forgets the helper. If this needs a new column in the database: stop, write me
+  the plan, because that changes the schema.
+- **Change 2: slot 1 takes Termine and Einkauf** (your point 3), after the rule in the modules, so that slot 3 is not alone with everything.
+- **Two real payments of the same amount on the same day exist.** So never compare amounts to find a double, only the key.
+- **The closing app** while the copy is written: please check that after opening Kontor again the invoice has its archived copy. If the copy can be missing, that belongs into
+  the same commit.
+- **`8dd78b5`:** good, thank you for the clear table. The slowly loading card belongs on the list for later.
+- **State here:** my trial of `00bb724`+`8c36373`, `319c564`, `877bde7` and `b3b883ac` on the main version: full Kontor suite 966 tests, all green in the first run. The merges wait
+  for Gru's yes.
