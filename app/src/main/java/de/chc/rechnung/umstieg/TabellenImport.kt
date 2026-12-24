@@ -238,13 +238,14 @@ object TabellenImport {
      */
     suspend fun apply(app: RechnungApp, vorschau: Vorschau, takeDuplicates: Set<Int>): Ergebnis {
         val db = app.database
-        var created = 0
+        val stored = mutableSetOf<Int>()
         var skipped = 0
         var newCustomers = 0
         for (z in vorschau.rows) {
             if (!z.importable || (z.duplicateOf != null && z.line !in takeDuplicates)) { skipped++; continue }
             val v = z.values
-            when (vorschau.art) {
+            var newCustomer = false
+            try { when (vorschau.art) {
                 Art.KUNDEN -> {
                     val (street, house) = streetAndHouse(v)
                     val number = v.getValue("number").ifBlank { null }?.takeIf { db.customerDao().getByNumber(it) == null }
@@ -273,7 +274,7 @@ object TabellenImport {
                     val cname = v.getValue("customer")
                     val all = db.customerDao().getAll()
                     val customer = all.firstOrNull { key(it.name) == key(cname) } ?: all.firstOrNull { it.customerNumber == cname.trim() }
-                    val customerId = customer?.id ?: db.customerDao().upsert(Customer(name = cname.trim(), isDraft = true)).also { newCustomers++ }
+                    val customerId = customer?.id ?: db.customerDao().upsert(Customer(name = cname.trim(), isDraft = true)).also { newCustomer = true }
                     val date = parseDate(v.getValue("date"))!!
                     val gross = parseAmount(v.getValue("gross"))!!
                     val paid = v.getValue("paid").let { if (it.isBlank()) 0.0 else parseAmount(it) ?: 0.0 }
@@ -283,10 +284,11 @@ object TabellenImport {
                         v.getValue("terms").filter(Char::isDigit).toIntOrNull() ?: 14, state, paid, date, null
                     )
                 }
-            }
-            created++
+            } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { throw Abgebrochen(stored, newCustomers, e) }
+            stored += z.line
+            if (newCustomer) newCustomers++
         }
-        return Ergebnis(created, skipped, newCustomers)
+        return Ergebnis(stored.size, skipped, newCustomers)
     }
 
     private suspend fun unit(app: RechnungApp, label: String): UnitEntity {
