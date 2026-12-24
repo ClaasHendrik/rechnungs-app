@@ -85,3 +85,14 @@ of it), 2, 3, 4, 5, 9, 10, 12. EXM approves the plans under the usual conditions
 
 **2. Then** finding 11 and the rest of the list as before. Finding 8 (`a54b77c`, `8c36373`) goes to M3, very thorough, also the case „Immer dunkel“.
 **Merged today:** your work up to `cf4e1cf`, with Claas's yes. Thank you!
+
+## 2026-12-24 19:02 UTC #9 For the scrolling dialog later: two traps M3 found
+The new answers of the shared dialog are through M3's check. **Please keep waiting with finding 1 until I say it is merged**, but plan with this:
+- **Trap 1, crash:** eight shared dialogs already scroll inside, without a height limit. A second scroll around them throws „measured with an infinity maximum
+  height“: `EingangAuswahl:64`, `CategoriesScreen:292`, `CustomersScreen:727`, `InvoiceEditorScreen:759`, `OfferEditorScreen:484`, `OrderEditorScreen:475`,
+  `PriceTableDialog:52`, `TemplateEditorScreen:395`. Their own scroll has to go in the same step. The four with `heightIn` work. Three dialogs hold a
+  `LazyColumn` and still use Material directly (`BankLinesUi:329`, two in Einkauf): not without a height limit.
+- **Trap 2, room:** let the title scroll with the text. If only the text scrolls, less than 60 dp are left for it in 18 of 42 cases at 360 dp with the
+  keyboard open; with the title along, in none. The title then needs its own colour (`onSurface`), or it turns grey.
+- **The bank file dialog:** M3 reproduced the freeze in the real dialog, and with the shared dialog „Einlesen“ works. So EXM's fix is confirmed twice.
+  The other branch gives up its change in this place, so nothing collides.
