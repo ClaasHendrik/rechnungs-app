@@ -1,0 +1,78 @@
+# Look and accessibility check, the five other apps (first result)
+
+24.12.2026. Belege, Scanner, Zeiten, Einkauf, Termine. Measuring, pictures and report only; **no app code was
+changed**. Measured on branch `claude/sharp-volta-zyjcz5` (lead branch plus the Kontor fixes 4–6, not merged yet).
+Companion to `CHC-KON-Look-Check-261223-v1.md` (Kontor).
+
+## Summary
+
+- At **normal text size** there is one real defect: in the Einkauf order form the unit „Festmeter“ reads
+  „:tmeter“. Also, one repetition choice in Termine („jeden Monat“) sits completely off the phone screen.
+- From **1.5×**, Scanner buttons lose their last word, „Datei wählen“ (Belege) falls apart into single letters,
+  and several field values are cut.
+- At **2×**, the two answers in the Termine delivery dialog run into each other.
+- **Screen readers:** the main „+“ button in Belege, Zeiten, Einkauf and Termine has no name.
+- Contrast and touch size: nothing flagged.
+- Three fixes would likely clear a large part: a name on each „+“ button, minimum instead of fixed button
+  heights in Scanner, and the Kontor helpers for rows and field pairs (`FieldPair`, `FitText`) in these apps.
+
+## Findings, ranked
+
+Size = the device's text size setting. Phone 360 dp wide, tablet 1333 × 800 dp landscape.
+
+### A. Can mislead, block a task or lead to a wrong action
+
+| # | Finding | Screen, size | Code | Suggested fix |
+|---|---|---|---|---|
+| 1 | Unit „Festmeter“ shows as „:tmeter“; from 1.5× the item name is cut too. „Festmeter“ is the firewood dealer's everyday unit. [picture](look-261224/04-einkauf-einheit-100.png) | Einkauf, new order, phone, **from 1.0** | `einkauf/…/OrderScreens.kt:251-252` | Price on its own line, or a wider unit field that grows with the text |
+| 2 | Buttons lose their last word: „Foto oder PDF“ (auswählen), „Text lesen und PDF“ (erstellen). [picture](look-261224/02-scanner-knoepfe-150-200.png) | Scanner start and pages, from 1.5× | `scanner/…/Screens.kt:126`, `:234` | `heightIn(min = …)` instead of a fixed height |
+| 3 | Delivery dialog: „Als geliefert markieren“ and „Nein, nur erledigt“ sit staggered and their text boxes overlap by a quarter. A wrong tap changes the order. [picture](look-261224/03-termine-dialog-200.png) | Termine, appointment done, 2× | `termine/…/TerminScreen.kt:135-136` | The two answers below each other with space |
+| 4 | The main „+“ button says nothing to a screen reader. The library (material3 1.3.0) drops the button text for screen readers, so the icon must carry the name; here it has none. | All sizes. Belege, Zeiten, Einkauf (suppliers, items, orders, stock), Termine; also the template editor in Kontor (same call, not measured) | 8 calls: `BelegeScreens.kt:93`, `ZeitenScreens.kt:154`, `ArticleScreens.kt:90`, `OrderScreens.kt:99`, `SupplierScreens.kt:69`, `LagerScreens.kt:100`, `WeekScreen.kt:141`, `TemplateEditorScreen.kt:237` | Give each icon the button's text as `contentDescription` |
+
+### B. Information cut off or out of sight
+
+| # | Finding | Screen, size | Code | Suggested fix |
+|---|---|---|---|---|
+| 5 | „Datei wählen“ is squeezed: „Da/tei/w/äh/le/n“ at 1.5×, one letter per line at 2×. Still tappable. [picture](look-261224/01-belege-datei-150-200.png) | Belege receipt and statement forms, phone, from 1.5× | `app/…/belege/ui/BelegeScreens.kt:188` | The two buttons below each other when narrow |
+| 6 | Repetition „jeden Monat“ is completely off screen, „alle 2 Wochen“ partly; reachable by swiping sideways. The same happens with the staff filter in the week view. | Termine new appointment, phone, **from 1.0** | `termine/…/TerminForm.kt:150` | Wrap onto a second line, like the „Art“ choices above |
+| 7 | Values cut inside fields: postcode (supplier, 1.5×; Scanner, tablet 2×), price on the order, date and month (2×). [picture](look-261224/07-einkauf-plz-150-wahl-200.png) | Einkauf, Belege statement, Scanner, from 1.5× | `SupplierScreens.kt:152`, `BelegeScreens.kt:532`, `scanner/…/FieldsScreen.kt:184` | As Kontor findings 4–6: fields side by side only while they fit |
+| 8 | Choice buttons „Ware/Material“ and „Betriebsausgabe“ are cut. (right half of picture 7) | Einkauf, split an invoice, phone, 2× | `einkauf/…/InvoiceScreens.kt:238` | One choice per line when narrow |
+| 9 | Names and titles end in „…“: appointment titles (staff view already at 1.0), supplier names (receipt list), project and customer names (Zeiten, from 1.0), column values in the Scanner list. [picture](look-261224/08-belege-name-200.png), [picture](look-261224/09-scanner-liste-150.png) | Lists in Termine, Belege, Zeiten, Scanner | — | Allow a second or third line where the name is the main information |
+
+### C. Hard to read
+
+| # | Finding | Screen, size | Code | Suggested fix |
+|---|---|---|---|---|
+| 10 | Words and numbers break in the middle: filter „Alle“ as „A/ll/e“, order number „B-20/26-0/01“, labels „Zahlungsziel“, „Lieferzeit“, „Artikelnummer“, „Menge“, „Einheit“. [picture](look-261224/06-einkauf-nummer-200.png) | Einkauf, from 1.5× | several | Rows that wrap instead of squeezing; `FitText` with wrapping |
+| 11 | Times break: „08:00–1/0:00“, „ganztägi/g“ (fixed column width). [picture](look-261224/05-termine-zeiten-tablet-200.png) | Termine week, tablet 2× (staff view from 1.5×), phone 2× | `termine/…/WeekScreen.kt:165` | Column width grows with the text size |
+| 12 | Tab „Kontoauszü/ge (1)“; labels „Paus/e Min.“, „Stundensa/tz netto“. | Belege 2×, Zeiten new entry 2× | `BelegeScreens.kt:103`, `ZeitenScreens.kt:746` | Shorter label or one field per line |
+
+### D. Small or taste
+
+| # | Finding | Screen, size |
+|---|---|---|
+| 13 | „Kontoauszug hinzufügen“ runs 16 dp off the left edge; the text stays readable. [picture](look-261224/10-belege-auszug-knopf-200.png) | Belege statements, 2× |
+| 14 | The two halves of „Rechnung / Beleg – Liste“ get different heights. | Scanner pages, from 1.5× |
+
+## Looked at and not counted
+
+- Floating „+“ buttons over list rows: the lists leave room to scroll the row clear.
+- „Termine“ over „Kontor“ (tablet 1.5×): a false alarm of the tool, the picture shows them apart.
+- Long values in one-line Scanner fields (IBAN, name, e-mail) scroll inside the field, which is standard Android.
+- A 22-character IBAN in one line of text breaks inside the number; it has no space to break at.
+
+## What was checked
+
+39 screens in 9 setups (phone, tablet, long phone page; each at 1.0, 1.5, 2.0) = **351 pictures**, standard style,
+light, TEST data only. All steps reached their screen. Einkauf 13, Termine 7, Scanner 7, Belege 7, Zeiten 5 screens.
+The tool reported 150 different hits; I checked the ones behind the findings above against the pictures, **not
+every single hit**.
+
+**Not checked:** dark mode, the other styles, the legible font, real phones or TalkBack on a device, camera
+screens, licence screens, export screens, empty and error states, most dialogs (only the delivery dialog), and any
+screen not in the list above.
+
+**Run it again:** the walks are tests in `<module>/src/test/java/de/chc/<module>/look/`; they are skipped unless
+`LOOK_AUDIT=1` is set (`LOOK_AUDIT=1 ./gradlew :<module>:testDebugUnitTest --rerun --tests 'de.chc.<module>.look.*'`).
+Pictures and lists land in `<module>/build/look/`. The measuring tool is copied into each of the five modules;
+moving it to one shared place is open.

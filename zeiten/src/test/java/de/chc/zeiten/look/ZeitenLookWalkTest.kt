@@ -66,11 +66,7 @@ abstract class ZeitenLook(private val cfg: String, scale: Float) {
     private fun waitForText(t: String) = compose.waitUntil(30_000) {
         compose.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     }
-    private fun tap(text: String) {
-        val node = compose.onAllNodesWithText(text, substring = true, useUnmergedTree = true).onFirst()
-        runCatching { node.performScrollTo() }
-        node.performClick(); compose.waitForIdle()
-    }
+    private fun tap(text: String) = compose.tapAnywhere(text, part = true)
     private fun list() = waitForText("AN-1")
     private fun look(name: String, go: () -> Unit) = compose.look(cfg, name, go)
 

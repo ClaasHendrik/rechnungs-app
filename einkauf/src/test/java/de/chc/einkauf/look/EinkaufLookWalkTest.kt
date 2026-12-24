@@ -29,12 +29,7 @@ abstract class EinkaufLook(private val cfg: String, scale: Float) {
         app.kontor = { KontorState.CONNECTED }
     }
 
-    private fun tap(text: String, last: Boolean = false) {
-        val all = rule.onAllNodesWithText(text.replace(" €", "\u00A0€"), useUnmergedTree = true)
-        val node = if (last) all.onLast() else all.onFirst()
-        runCatching { node.performScrollTo() }
-        node.performClick(); rule.waitForIdle()
-    }
+    private fun tap(text: String, last: Boolean = false) = rule.tapAnywhere(text.replace(" €", "\u00A0€"), last = last)
     private fun start(area: String? = null) {
         rule.setContent { RechnungTheme { EinkaufRoot(onExit = {}) } }; rule.waitForIdle()
         if (area != null) tap(area)

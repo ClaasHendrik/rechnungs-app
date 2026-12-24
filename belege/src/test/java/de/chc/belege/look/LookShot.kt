@@ -1,7 +1,17 @@
 package de.chc.belege.look
 
 import android.graphics.BitmapFactory
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -29,6 +39,26 @@ class TextSize(private val scale: Float) : ExternalResource() {
 
 private fun write(cfg: String, name: String, lines: List<String>) =
     File("build/look/$cfg/$name.tsv").apply { parentFile!!.mkdirs() }.writeText(lines.joinToString("\n", postfix = "\n"))
+
+/** Taps [text] even when it sits below the fold, also in a lazy list, where it does not exist yet. */
+internal fun ComposeTestRule.tapAnywhere(text: String, part: Boolean = false, last: Boolean = false) {
+    val match = hasText(text, substring = part)
+    if (onAllNodes(match, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) {
+        val lists = onAllNodes(hasScrollToNodeAction())
+        for (i in 0 until lists.fetchSemanticsNodes().size) if (runCatching { lists[i].performScrollToNode(match) }.isSuccess) break
+        waitForIdle()
+    }
+    val buttons = onAllNodes(match and hasClickAction())
+    val count = buttons.fetchSemanticsNodes().size
+    if (count > 0) buttons[if (last) count - 1 else 0].performSemanticsAction(SemanticsActions.OnClick)
+    else {
+        val all = onAllNodes(match, useUnmergedTree = true)
+        val node = if (last) all.onLast() else all.onFirst()
+        runCatching { node.performScrollTo() }
+        node.performClick()
+    }
+    waitForIdle()
+}
 
 /** Runs [go], then pictures and measures the topmost window. A step that fails is written down, not thrown. */
 internal fun ComposeTestRule.look(cfg: String, name: String, go: () -> Unit) {

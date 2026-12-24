@@ -1,6 +1,5 @@
 package de.chc.belege.look
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import de.chc.belege.FakeKontor
@@ -52,16 +51,12 @@ abstract class BelegeLook(private val cfg: String, scale: Float) {
     private fun waitForText(t: String) = compose.waitUntil(30_000) {
         compose.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     }
-    private fun tap(text: String) {
-        val node = compose.onAllNodesWithText(text, substring = true, useUnmergedTree = true).onFirst()
-        runCatching { node.performScrollTo() }
-        node.performClick(); compose.waitForIdle()
-    }
+    private fun tap(text: String) = compose.tapAnywhere(text, part = true)
     private fun press(text: String) {
         compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText(text)), useUnmergedTree = true).onLast().performClick()
         compose.waitForIdle()
     }
-    private fun list() = waitForText("TEST Tankstelle")
+    private fun list() = waitForText("Ausgaben 2026")
     private fun look(name: String, go: () -> Unit) = compose.look(cfg, name, go)
 
     @Test fun s01() = look("01_belege_liste") { list() }
@@ -70,8 +65,7 @@ abstract class BelegeLook(private val cfg: String, scale: Float) {
     @Test fun s04() = look("04_beleg_bearbeiten") { list(); tap("TEST Tankstelle"); waitForText("Lieferant") }
     @Test fun s05() = look("05_auszuege") { list(); tap("Kontoauszüge (") }
     @Test fun s06() = look("06_auszug_neu") { list(); tap("Kontoauszüge ("); press("Kontoauszug hinzufügen") }
-    @Test fun s07() = look("07_auszug") { list(); tap("Kontoauszüge ("); waitForText("12/2026")
-        compose.onAllNodes(hasClickAction() and hasText("12/2026", substring = true)).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+    @Test fun s07() = look("07_auszug") { list(); tap("Kontoauszüge ("); tap("12/2026")
     }
 }
 

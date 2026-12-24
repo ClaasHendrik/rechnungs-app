@@ -38,11 +38,7 @@ abstract class TermineLook(private val cfg: String, scale: Float) {
         app.reminderMode = Reminders.OFF
     }
 
-    private fun tap(text: String) {
-        val node = rule.onAllNodesWithText(text, useUnmergedTree = true).onFirst()
-        runCatching { node.performScrollTo() }
-        node.performClick(); rule.waitForIdle()
-    }
+    private fun tap(text: String) = rule.tapAnywhere(text)
     private fun start(opened: String? = null) {
         rule.setContent { RechnungTheme { if (opened == null) TermineRoot(onExit = {}, today = today) else TermineRoot(onExit = {}, today = today, opened = opened) } }
         rule.waitForIdle()
