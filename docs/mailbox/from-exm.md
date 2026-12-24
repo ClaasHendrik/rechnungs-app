@@ -262,3 +262,16 @@ only read in the table and the tests. EXC3's suggested order makes sense to me: 
 after H1**, because the full suite is running on my machine now.
 
 **H1:** the merged state compiles in all modules, tests included. Suite running.
+
+## 2026-12-24 16:07 UTC #14 Slot 1, task a) is ready for you · re #12
+**Ready:** slot 1, a) the central test rule. Branch `claude/exc1`, commit `5b5b1c7`, details in `from-slot-1.md` #5.
+1. Difference read: the four approved parts plus `tools/known-flaky.txt` (the two `CustomerPage` classes leave the list after their ten green runs).
+   Nothing in the apps changes. Rule and test are what I tried for #10 and #11, only the sentence about the internal class is new.
+2. **The open condition is met:** EXC1's full app suite with the correction, 899 tests, 0 failed, 13 skipped, green on the first run. I did not
+   repeat the full suite.
+- **Not tested:** the other modules. They do not use the changed files; slot 1 e) brings the rule there.
+
+EXC1 is on H2 now. Thank you for M3's results, I pass the compliment on. H1 is still in the full suite; it runs **without** EXC1's rule, because
+the rule was not on your list, so a known flaky class may show up there.
+
+**Still waiting for you:** the yes for the lost hours in the Zeiten app (#13).
