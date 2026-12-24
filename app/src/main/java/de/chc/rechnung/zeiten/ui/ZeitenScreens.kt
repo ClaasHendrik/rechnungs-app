@@ -63,6 +63,8 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import kotlin.math.roundToInt
+import kotlin.math.sign
 import de.chc.rechnung.ui.components.Card
 import de.chc.rechnung.ui.components.OutlinedCard
 import de.chc.rechnung.ui.components.ExtendedFloatingActionButton
@@ -614,6 +616,39 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
 private data class RateChoice(val product: Product?)
 
 /**
+ * Input fields side by side in equal parts, or one per line where the longest word of [texts] (labels, a typical value)
+ * would not fit into its part (large text on a phone). Only text size and width decide, never the typed input, so no field
+ * moves while typing. Give the fields `Modifier.fillMaxWidth()`.
+ */
+@Composable
+private fun FieldsInLine(vararg texts: String, content: @Composable () -> Unit) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyLarge // an empty field shows its label in this size
+    androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth()) { fields, constraints ->
+        val gap = 8.dp.roundToPx()
+        val space = constraints.maxWidth - gap * (fields.size - 1)
+        val longestWord = texts.flatMap { it.split(' ') }.maxOf { measurer.measure(it, style, softWrap = false, density = this).size.width }
+        val stacked = fields.size > 1 && space / fields.size < longestWord + 32.dp.roundToPx() // 16 dp inside the field on each side
+        // Side by side, odd pixels go to the first fields, as in a Row with equal weights.
+        val part = (space.toFloat() / fields.size).roundToInt()
+        var rest = space - part * fields.size
+        val placed = fields.map { field ->
+            val extra = rest.sign
+            rest -= extra
+            val width = if (stacked) constraints.maxWidth else part + extra
+            field.measure(constraints.copy(minWidth = width, maxWidth = width, minHeight = 0))
+        }
+        val height = if (stacked) placed.sumOf { it.height } + gap * (placed.size - 1) else placed.maxOf { it.height }
+        layout(constraints.maxWidth, height) {
+            var at = 0
+            placed.forEach { p ->
+                if (stacked) { p.placeRelative(0, at); at += p.height + gap } else { p.placeRelative(at, 0); at += p.width + gap }
+            }
+        }
+    }
+}
+
+/**
  * Record ([id] 0) or edit one block of time. A new entry starts with what was used last (project, person, activity,
  * rate), so a typical day is: check the date, type the times, save. Several people at once = one entry each.
  */
@@ -738,13 +773,13 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                 FilterChip(selected = byDuration, onClick = { byDuration = true }, label = { Text("Nur Dauer") }, enabled = !locked)
             }
             if (!byDuration) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FieldsInLine("Von", "Bis", "Pause Min.", "00:00") {
                     OutlinedTextField(value = fromText, onValueChange = { fromText = it }, label = { Text("Von") }, placeholder = { Text("7:30") }, enabled = !locked,
-                        isError = fromText.isNotBlank() && start == null, modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
+                        isError = fromText.isNotBlank() && start == null, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
                     OutlinedTextField(value = toText, onValueChange = { toText = it }, label = { Text("Bis") }, placeholder = { Text("16:00") }, enabled = !locked,
-                        isError = toText.isNotBlank() && end == null, modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
+                        isError = toText.isNotBlank() && end == null, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
                     OutlinedTextField(value = breakText, onValueChange = { breakText = it.filter { c -> c.isDigit() } }, label = { Text("Pause Min.") }, enabled = !locked,
-                        modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                        modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 }
             } else {
                 OutlinedTextField(value = durationText, onValueChange = { durationText = it }, label = { Text("Dauer") }, placeholder = { Text("2,5 oder 2:30") }, enabled = !locked,
@@ -808,11 +843,11 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             )
             if (productId == null) OutlinedTextField(value = activity, onValueChange = { activity = it }, label = { Text("Tätigkeit") }, placeholder = { Text("z. B. Geselle, Beratung") },
                 enabled = !locked, modifier = Modifier.fillMaxWidth())
-            if (billable) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (billable) FieldsInLine("Stundensatz netto *", "MwSt.") {
                 OutlinedTextField(value = rateText, onValueChange = { rateText = it }, label = { Text("Stundensatz netto *") }, suffix = { Text("€") }, enabled = !locked,
-                    isError = rateText.isNotBlank() && rate <= 0, modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                    isError = rateText.isNotBlank() && rate <= 0, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 if (!kleinunternehmer) SelectField(label = "MwSt.", options = Zeiten.RATES, selected = taxRate, optionLabel = { "${(it.rate * 100).toInt()} %" },
-                    onSelect = { taxRate = it }, enabled = !locked, modifier = Modifier.weight(1f))
+                    onSelect = { taxRate = it }, enabled = !locked, modifier = Modifier.fillMaxWidth())
             }
             if (billable && productId != null) Light("Satz aus „Artikel & Leistungen“. Eine Änderung hier gilt nur für diesen Eintrag.")
             OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Was wurde gemacht? (optional)") }, enabled = !locked,
