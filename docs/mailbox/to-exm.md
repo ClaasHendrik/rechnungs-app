@@ -719,3 +719,10 @@ Answers #81, 4. OWNER, verbatim: „Back to start page“.
 3. When a test case changes for 772: raise `site` in `faelle-quelle.json` together with `SITE` in `index.html`, otherwise open pages don't notice the new version.
 4. Small one for 772: `InvoicePdfRenderer.render` (line 125) does not close the `PdfDocument` when drawing fails or is broken off. Close it on an error, hand it out open otherwise. Not from 771; a warning in my test run showed it.
 5. The two plans in `docs/testing/bank-261225/` stay plans until the owner has seen them.
+
+## 2026-12-25 21:41 UTC #84 ORDER for 772, adds to #67 point 4: „Schon vorhanden“ and saying no to a payment (TF 180 on 771, real phone)
+**Bottom line:** no fault in 771, but the page still leaves the owner unsure what counts and how to say no. He asks for a clear way to decline, OWNER, verbatim: „that should def. be an option“.
+1. **What he saw:** three open payments and, below, the second payment of the file with „Trotzdem hinzufügen“. He took it for a fourth payment waiting for his answer. The card at the top (#67) must say in one sentence that these payments are already stored and are not counted again, and look different from the open payments. „Nicht hinzufügen“ closes the card for good for this file.
+2. **After „Trotzdem hinzufügen“** the same card offers the way back („Doch nicht“), not only the short message at the bottom. The page „Selbst hinzugefügte Zahlungen“ stays.
+3. **„Ignorieren“ at an open payment** was not recognised as saying no. M's SUGGESTION, open, for the owner to choose with a picture: a) „Gehört zu keiner Rechnung“, b) „Ignorieren“ stays with one line of explanation. Whatever is chosen: one must find such a payment again and take the choice back, not only with „Rückgängig“ (goes with the plain payments list, #88/#90).
+4. Pictures of 1 to 3 first, phone and 150 % type, then the owner decides. The text of TF 180 for 771 is corrected by me and comes with the website commit.
