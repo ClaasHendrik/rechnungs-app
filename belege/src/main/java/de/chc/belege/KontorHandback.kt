@@ -36,9 +36,19 @@ object KontorHandback {
         return s.takeUnless { it.counts.values.all { n -> n == 0 } }
     }
 
+    /**
+     * 772: made from the records themselves (number and creation time). The old data may lie on two phones after a move; whichever
+     * hands it back second, Kontor knows the batch and does not import it again. One already noted (up to 771: a random one) stays.
+     */
     private fun batchId(context: Context): String {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        return p.getString(KEY_BATCH, null) ?: UUID.randomUUID().toString().also { p.edit().putString(KEY_BATCH, it).apply() }
+        p.getString(KEY_BATCH, null)?.let { return it }
+        val app = context.applicationContext as RechnungApp
+        val db = app.localDatabase.openHelper.readableDatabase
+        val ids = StringBuilder()
+        for (q in listOf("SELECT id, createdAt FROM expenses ORDER BY id", "SELECT id, addedAt FROM bank_statements ORDER BY id", "SELECT dedupeKey, 0 FROM bank_lines ORDER BY dedupeKey"))
+            db.query(q).use { c -> while (c.moveToNext()) ids.append(c.getString(0)).append(':').append(c.getLong(1)).append(';'); ids.append('|') }
+        return UUID.nameUUIDFromBytes(ids.toString().toByteArray()).toString().also { p.edit().putString(KEY_BATCH, it).commit() }
     }
 
     /** Hands everything over; throws [Mismatch] or [KontorRefused] (then nothing here is deleted). Returns the receipts handed back. */
