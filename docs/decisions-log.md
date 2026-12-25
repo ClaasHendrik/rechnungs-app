@@ -3402,3 +3402,9 @@ Not tested on a real device. The next code change starts version 771.
 - Merged with it, **no answer from Kontor** (C7; M3: merge): the extra apps say so and offer „Noch einmal versuchen“ instead of looking empty; when Kontor is missing or too old the card says that and offers to install it. The last part (Belege, Zeiten, install button) was read by M, not by M3. The notice hides while the keyboard is open; it does not go by itself when a later read works.
 - **Phone calendar** (C7): an entry is removed only when Kontor clearly says the appointment is gone or the user deletes it. Protects fully only with the new Kontor and the new Termine together.
 - To try on a real phone: the notice with the keyboard open, on Android 15 and on an older version.
+
+### 25.12.2026 – App icons: one shape, one colour per app (Claas, M chat)
+Claas likes how the installed apps look side by side in a folder: the same dark tile, corner marks and bottom band,
+told apart by one colour and one symbol per app. Keep this pattern for icons of new apps and in any later change of the
+brand; check a new colour next to all the others, in a folder at real size. Reference picture: storage area, folder
+06, `CHC-KON-App-Icons-Ordner-261225-v1.png`.
