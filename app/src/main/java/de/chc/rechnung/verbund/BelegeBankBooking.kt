@@ -32,6 +32,6 @@ object BelegeBankBooking {
             }
         }.exceptionOrNull()
         if (error == null) putBoolean(KontorBankContract.KEY_OK, true)
-        else putString(KontorBankContract.KEY_ERROR, error.message ?: "Kontor konnte die Zahlung nicht buchen.")
+        else putString(KontorBankContract.KEY_ERROR, de.chc.rechnung.ui.components.ownReason(error) ?: "Kontor konnte die Zahlung nicht buchen. Bitte versuchen Sie es noch einmal.")
     }
 }

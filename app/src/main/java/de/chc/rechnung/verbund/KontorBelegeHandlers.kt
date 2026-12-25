@@ -53,7 +53,7 @@ object KontorBelegeHandlers {
                 else -> null
             }
         } catch (e: Exception) {
-            error(e.message?.takeIf { it.isNotBlank() && e is IllegalArgumentException } ?: "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
+            error(de.chc.rechnung.ui.components.ownReason(e) ?: "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
         }
     }
 

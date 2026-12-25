@@ -65,10 +65,14 @@ class InvoicePrintDocumentAdapter(
             document.close()
             callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
         } catch (e: Exception) {
-            callback.onWriteFailed(e.message)
+            callback.onWriteFailed(printProblem(e))
         }
     }
 }
+
+/** Shown by the phone's print page, so in words of this app. */
+private fun printProblem(e: Exception) =
+    de.chc.rechnung.ui.components.ownReason(e) ?: "Das Dokument ließ sich nicht drucken. Bitte versuchen Sie es noch einmal."
 
 /** 727: prints finished PDF bytes (an archived invoice) unchanged. */
 class BytesPrintDocumentAdapter(private val jobName: String, private val bytes: ByteArray) : PrintDocumentAdapter() {
@@ -83,7 +87,7 @@ class BytesPrintDocumentAdapter(private val jobName: String, private val bytes: 
             FileOutputStream(destination.fileDescriptor).use { it.write(bytes) }
             callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
         } catch (e: Exception) {
-            callback.onWriteFailed(e.message)
+            callback.onWriteFailed(printProblem(e))
         }
     }
 }
