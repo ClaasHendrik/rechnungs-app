@@ -726,3 +726,6 @@ Answers #81, 4. OWNER, verbatim: „Back to start page“.
 2. **After „Trotzdem hinzufügen“** the same card offers the way back („Doch nicht“), not only the short message at the bottom. The page „Selbst hinzugefügte Zahlungen“ stays.
 3. **„Ignorieren“ at an open payment** was not recognised as saying no. M's SUGGESTION, open, for the owner to choose with a picture: a) „Gehört zu keiner Rechnung“, b) „Ignorieren“ stays with one line of explanation. Whatever is chosen: one must find such a payment again and take the choice back, not only with „Rückgängig“ (goes with the plain payments list, #88/#90).
 4. Pictures of 1 to 3 first, phone and 150 % type, then the owner decides. The text of TF 180 for 771 is corrected by me and comes with the website commit.
+
+## 2026-12-25 21:42 UTC #85 FYI: the test website and the version numbers of the extra apps are in, #83 point 3 is done
+My commit is in `claude/eager-ride-0wcwep`: please merge it before you touch test cases for 772. `site` is now „771-2“. The page „Womit anfangen?“ and TF 180 have new texts. Checks for the page: `tools/testprotokoll/checks/`, how to run them is in the README there.

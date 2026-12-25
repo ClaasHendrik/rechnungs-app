@@ -24,9 +24,9 @@ android {
         applicationId = "de.chc.scanner" // final (Claas 20.12.)
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
+        versionCode = 13
         manifestPlaceholders["verbundPermission"] = verbundPermission
-        versionName = "0.1.0"
+        versionName = "0.1.1"
         // Phones only (Tesseract native libs); x86 emulators are not a target.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         // v1 placeholder for Play Billing (M #28 point 7): test builds are unlocked.

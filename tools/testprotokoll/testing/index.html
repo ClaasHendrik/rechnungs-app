@@ -24,8 +24,8 @@ header .sp{flex:1}
 .seg.apps{display:flex;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .seg.apps button{flex:none;min-width:0;white-space:nowrap}
 .seg.apps button .cnt{font-size:12px;opacity:.8;margin-left:4px}
-main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 56px)}
-nav{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 56px);position:sticky;top:56px;padding:8px}
+main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - var(--head,56px))}
+nav{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - var(--head,56px));position:sticky;top:var(--head,56px);align-self:start;padding:8px}
 nav .grp{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 8px 4px}
 nav a{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;color:inherit;text-decoration:none;font-size:15px}
 nav a:hover{background:var(--open-soft)}
@@ -37,6 +37,9 @@ nav a.inactive{opacity:.6}
 .dot.ok{background:var(--ok);border-color:var(--ok)}.dot.teilweise{background:var(--part);border-color:var(--part)}
 .dot.fehler{background:var(--bad);border-color:var(--bad)}.dot.offen{background:var(--open);border-color:var(--open)}
 .dot.antwort{background:var(--ok);border-color:var(--ok)}
+/* Only the ring: a result from an earlier build. */
+.dot.was{width:12px;height:12px;border-width:3px;background:transparent}
+.dot.was.ok{border-color:var(--ok)}.dot.was.teilweise{border-color:var(--part)}.dot.was.fehler{border-color:var(--bad)}.dot.was.antwort{border-color:var(--ok)}
 details.old summary{cursor:pointer;color:var(--muted);font-size:14px;margin:14px 8px 4px}
 article{padding:20px 28px 80px;max-width:980px}
 article h2{margin:0 0 4px;font-size:24px}
@@ -61,13 +64,36 @@ textarea{width:100%;min-height:90px;margin-top:10px;font:inherit;padding:8px;bor
 .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 .btn:disabled{opacity:.5;cursor:default}
 .msg{font-size:14px;color:var(--muted)}
+.msg.bad{color:var(--bad);font-weight:600}
+article a:not(.btn){color:var(--accent)}
+.find{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
+.find input{width:98px;font:inherit;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.find .btn{padding:6px 12px;font-size:14px}
+.find .bad{color:var(--bad)}
+.bar{background:var(--part-soft);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.vorher{padding:12px 16px;margin:14px 0}.vorher h3{margin:0 0 6px}.vorher ul{margin:0;padding-left:20px}
+a.tf{color:var(--accent)}
+.earlier{background:var(--part-soft);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:15px}
+.earlier .note{white-space:pre-wrap;margin-top:4px}
+.hist .note{white-space:pre-wrap}
+.area{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
+.area button{font:inherit;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.area button.on{background:var(--accent-soft);border-color:var(--accent)}
+.files{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.files .f{width:150px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-wrap:anywhere}
+.files .f img{display:block;width:100%;height:110px;object-fit:contain;background:var(--open-soft);border-radius:4px;margin-bottom:4px}
+.files .f button[data-q]{display:block;width:100%;text-align:left;overflow-wrap:anywhere;padding:0}
+.files .f button{font:inherit;color:var(--accent);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
+#notice{position:fixed;left:16px;right:16px;bottom:16px;max-width:640px;margin:auto;background:var(--card);color:var(--ink);border:2px solid var(--bad);border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
+.box.drop{outline:3px dashed var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .hist{font-size:14px;margin:8px 0 0;padding:0;list-style:none}
 .hist li{padding:6px 0;border-top:1px solid var(--line)}
 .hist .when{color:var(--muted)}
 .center{max-width:520px;margin:18vh auto;padding:0 16px;text-align:center;color:var(--muted)}
 table{border-collapse:collapse;font-size:14px;width:100%}
 th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-th{position:sticky;top:56px;background:var(--card)}
+th{position:sticky;top:var(--head,56px);background:var(--card)}
 td.c{text-align:center}
 .menu-btn{display:none}
 .pn{display:flex;gap:10px;justify-content:space-between;margin:0 0 14px}
@@ -80,6 +106,7 @@ td.c{text-align:center}
   nav{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
   nav.open{display:block}
   .menu-btn{display:inline-block}
+  header{position:static}
   article{padding:16px 16px 80px}
   .choices{grid-template-columns:repeat(2,1fr)}
   .body.phone img{max-width:100%}
@@ -97,6 +124,9 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const code = new URLSearchParams(location.search).get("t") || "";
 const app = $("#app");
+/** Fassung of this page. faelle.json names the one it belongs to; if they differ, the browser shows an old copy. */
+const SITE = "771-2";
+const AREAS = {app: "App", text: "Testanleitung", seite: "Testseite"};
 let data, me, cur, device = "tablet", appSel = "kontor";
 try { device = localStorage.getItem("kontor-device") || "tablet"; } catch (e) {}
 try { appSel = localStorage.getItem("kontor-app") || "kontor"; } catch (e) {}
@@ -111,9 +141,23 @@ async function api(a, body) {
   const r = body
     ? await fetch(`api.php?a=${a}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({t: code, ...body})})
     : await fetch(`api.php?a=${a}&t=${encodeURIComponent(code)}`);
-  const j = await r.json().catch(() => ({error: "Keine Verbindung"}));
-  if (!r.ok) throw new Error(j.error || "Fehler");
+  return answer(r, j => !!body || !!(j.role || j.testers));
+}
+/** The server's answer, but only if it really is ours: anything else counts as „not done“, so nothing typed is let go. */
+async function answer(r, good) {
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || !(j.ok || j.role || j.testers) || !good(j)) throw new Error(j?.error || "Der Server hat nicht richtig geantwortet");
   return j;
+}
+/** Every browser words a lost connection differently; it is always a TypeError. */
+const why = e => e instanceof TypeError ? "keine Verbindung" : e.message;
+/** A message that stays until it is closed, for something that went wrong at a case the person has already left. */
+function notice(t) {
+  $("#notice")?.remove();
+  const n = document.createElement("div"); n.id = "notice"; n.setAttribute("role", "alert");
+  n.innerHTML = `<span>${esc(t)}</span><button class="btn ghost" type="button">Schließen</button>`;
+  n.querySelector("button").onclick = () => n.remove();
+  document.body.append(n);
 }
 
 /** Latest entry per case for one build (the log is append-only; later entries win). */
@@ -122,6 +166,63 @@ function latest(log, build) {
   for (const e of log) if (e.build === build) m[e.case] = e;
   return m;
 }
+
+/** The newest result of an earlier build, for cases without one in this build. */
+function earlier(id) {
+  for (let i = me.log.length - 1; i >= 0; i--) { const e = me.log[i]; if (e.case === id && e.build !== data.build && e.status !== "offen") return e; }
+  return null;
+}
+/** The newest remark at a case, wherever it was written; a later result without text does not hide it. */
+function lastNote(id) {
+  for (let i = me.log.length - 1; i >= 0; i--) { const e = me.log[i]; if (e.case === id && e.note) return e; }
+  return null;
+}
+const when = t => new Date(t).toLocaleString("de-DE", {day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit"});
+const clock = t => new Date(t).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+/**
+ * What is typed but not on the server yet stays in the browser until it is: one draft per visit of a case, so two tabs
+ * or an earlier build never overwrite each other. (Until 25.12.2026 one per case, without „:“; those are still sent.)
+ */
+const draftHead = () => `kontor-draft-${me.tester}-`;
+const draftKey = (id, sid) => `${draftHead()}${id}:${sid}`;
+function drafts() {
+  const out = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(draftHead())) out.push(k); } } catch (e) {}
+  return out.map(k => ({key: k, id: k.slice(draftHead().length).split(":")[0], d: store.get(k)})).filter(x => x.d && data.cases.some(c => c.id === x.id));
+}
+/** A name for this browser, by chance and only for the order of saves: which of two texts typed here is the newer one. */
+const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(36).padStart(2, "0")).join("");
+let browser = store.get("kontor-browser"); if (typeof browser !== "string") store.set("kontor-browser", browser = rnd());
+/** The code goes along in a header, and what opens a file is a button: no address to copy contains a person's link. */
+const blobs = {};
+const blobOf = q => blobs[q] ||= fetch(`api.php?${q}`, {headers: {"X-Code": code}}).then(async r => {
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Fehler");
+  return URL.createObjectURL(await r.blob());
+}).catch(e => { delete blobs[q]; throw e; });
+const seen = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  seen.unobserve(e.target);
+  blobOf(e.target.dataset.q).then(u => { e.target.src = u; }).catch(() => { e.target.alt += " (nicht geladen)"; });
+}), {rootMargin: "300px"});
+const showPictures = r => r?.querySelectorAll("img[data-q]:not([src])").forEach(i => seen.observe(i));
+addEventListener("click", async ev => {
+  const a = ev.target.closest?.("button[data-q]"); if (!a) return;
+  const w = "view" in a.dataset ? open("", "_blank") : null; // opened within the click, otherwise the browser blocks it
+  try {
+    const u = await blobOf(a.dataset.q);
+    if (w) { w.location = u; return; }
+    const l = document.createElement("a"); l.href = u; l.download = a.dataset.name; document.body.append(l); l.click(); l.remove();
+    if (a.dataset.q.startsWith("a=csv")) delete blobs[a.dataset.q]; // the next one is to be fresh
+  } catch (e) { w?.close(); notice(`„${a.dataset.name}“ konnte nicht geöffnet werden: ${why(e)}.`); }
+});
+const filesOf = id => (me.files || []).filter(f => f.case === id && !f.removed);
+const fileQ = (f, nr) => `a=bild&id=${f.id}${nr ? "&nr=" + nr : ""}`;
+const isPicture = f => ["jpg", "png", "gif", "webp"].includes(f.ext);
+const size = b => b > 1e6 ? (b / 1e6).toLocaleString("de-DE", {maximumFractionDigits: 1}) + " MB" : Math.max(1, Math.round(b / 1000)) + " KB";
 
 async function start() {
   if (!code) return center("Bitte verwenden Sie Ihren persönlichen Link.");
@@ -136,70 +237,152 @@ async function start() {
     if (!APPS.some(a => a[0] === appSel)) appSel = "kontor";
     cur = hit ? first : (data.cases.find(c => inApp(c, appSel)) || data.cases[0]).id;
     render();
+    sendDrafts(); setInterval(sendDrafts, 20000); addEventListener("online", sendDrafts);
   } catch (e) {
-    center(e.message === "Link ungültig" ? "Link ungültig." : "Das Protokoll konnte nicht geladen werden: " + e.message);
+    center(e.message === "Link ungültig" ? "Link ungültig." : "Das Protokoll konnte nicht geladen werden: " + why(e));
   }
+}
+
+/** Opens a case, in whatever app it is; what was typed at the one before is saved on the way. */
+function go(id) {
+  const c = data.cases.find(x => x.id === id); if (!c) return;
+  if (leave) leave();
+  cur = id;
+  if (!inApp(c, appSel)) { appSel = appOf(c); try { localStorage.setItem("kontor-app", appSel); } catch (e) {} }
+  history.replaceState(null, "", "#" + cur);
+  render(); window.scrollTo(0, 0);
+}
+
+const isDone = (last, c) => last[c.id] && last[c.id].status !== "offen";
+const casesOf = a => data.cases.filter(c => c.active !== false && c.nr && appOf(c) === a);
+function counts(last, a) { const all = casesOf(a); return [all.filter(c => isDone(last, c)).length, all.length]; }
+
+function navHtml(last) {
+  const shown = data.cases.filter(c => inApp(c, appSel));
+  const active = shown.filter(c => c.active !== false), inactive = shown.filter(c => c.active === false);
+  let lastGroup = null;
+  const link = c => {
+    const s = last[c.id]?.status, was = !s || s === "offen" ? earlier(c.id) : null;
+    const text = s && s !== "offen" ? STATUS[s] : was ? `zuletzt: ${STATUS[was.status]}, Build ${was.build}` : s ? STATUS[s] : "noch kein Ergebnis";
+    return `<a href="#${c.id}" data-id="${c.id}" class="${c.id === cur ? "on" : ""} ${c.active === false ? "inactive" : ""}" ${c.id === cur ? 'aria-current="page"' : ""}>
+      ${c.nr ? `<span class="dot ${was ? "was " + was.status : s || ""}" role="img" title="${esc(text)}" aria-label="${esc(text)}"></span>` : `<span class="dot" style="visibility:hidden"></span>`}
+      <span class="nr">${esc(c.nr || "")}</span><span class="t">${esc(c.title)}</span></a>`;
+  };
+  return active.map(c => {
+    const g = c.section && c.section !== lastGroup ? `<div class="grp">${esc(c.section)}</div>` : "";
+    lastGroup = c.section || lastGroup;
+    return g + link(c);
+  }).join("") + (inactive.length ? `<details class="old" ${inactive.some(c => c.id === cur) ? "open" : ""}><summary>Nicht mehr aktiv (${inactive.length})</summary>${inactive.map(link).join("")}</details>` : "");
+}
+function metaHtml(last) {
+  const [done, total] = counts(last, appSel), appName = APPS.find(a => a[0] === appSel)[1];
+  return `Build ${esc(data.build)} · Tester ${esc(me.tester)}${me.name ? " (" + esc(me.name) + ")" : ""} · ${esc(appName)}: ${done} von ${total} erledigt`;
+}
+const chip = (last, k) => counts(last, k).join("/");
+
+/** After saving: list, numbers and history follow; the text box and the scroll position stay as they are. */
+function refresh() {
+  const last = latest(me.log, data.build), nav = $("#nav"), y = nav.scrollTop, old = nav.querySelector("details.old")?.open;
+  nav.innerHTML = navHtml(last);
+  if (old) nav.querySelector("details.old").open = true;
+  nav.scrollTop = y;
+  $("#meta").innerHTML = metaHtml(last);
+  app.querySelectorAll(".seg.apps button").forEach(b => b.querySelector(".cnt").textContent = chip(last, b.dataset.a));
+  if ($("#hist")) $("#hist").innerHTML = histHtml(cur);
 }
 
 function render() {
   const last = latest(me.log, data.build);
-  const shown = data.cases.filter(c => inApp(c, appSel));
-  const active = shown.filter(c => c.active !== false);
-  const inactive = shown.filter(c => c.active === false);
-  const doneIn = a => data.cases.filter(c => c.active !== false && c.nr && appOf(c) === a && last[c.id] && last[c.id].status !== "offen").length;
-  const totalIn = a => data.cases.filter(c => c.active !== false && c.nr && appOf(c) === a).length;
-  const done = doneIn(appSel), total = totalIn(appSel);
-  const appName = (APPS.find(a => a[0] === appSel) || APPS[0])[1];
-  let lastGroup = null;
-  const link = c => {
-    const s = last[c.id]?.status;
-    return `<a href="#${c.id}" data-id="${c.id}" class="${c.id === cur ? "on" : ""} ${c.active === false ? "inactive" : ""}">
-      ${c.nr ? `<span class="dot ${s || ""}" title="${s ? esc(STATUS[s]) : "noch kein Ergebnis"}"></span>` : `<span class="dot" style="visibility:hidden"></span>`}
-      <span class="nr">${esc(c.nr || "")}</span><span class="t">${esc(c.title)}</span></a>`;
-  };
-  const navHtml = active.map(c => {
-    const g = c.section && c.section !== lastGroup ? `<div class="grp">${esc(c.section)}</div>` : "";
-    lastGroup = c.section || lastGroup;
-    return g + link(c);
-  }).join("") + (inactive.length ? `<details class="old"><summary>Nicht mehr aktiv (${inactive.length})</summary>${inactive.map(link).join("")}</details>` : "");
+  const y = $("#nav")?.scrollTop, before = $("#nav")?.dataset.app;
   app.innerHTML = `
+  ${data.site && data.site !== SITE ? `<div class="bar"><span>Ihr Browser zeigt noch eine ältere Fassung dieser Seite.</span><button class="btn" id="reload">Neu laden</button></div>` : ""}
   <header>
     <button class="btn ghost menu-btn" id="menu">Testfälle</button>
     <h1>Kontor Testprotokoll</h1>
-    <span class="meta">Build ${esc(data.build)} · Tester ${esc(me.tester)}${me.name ? " (" + esc(me.name) + ")" : ""} · ${esc(appName)}: ${done} von ${total} erledigt</span>
+    <span class="meta" id="meta">${metaHtml(last)}</span>
     <span class="sp"></span>
-    <div class="seg apps" role="group" aria-label="App">${APPS.map(([k, n]) => `<button data-a="${k}" class="${k === appSel ? "on" : ""}">${esc(n)}<span class="cnt">${doneIn(k)}/${totalIn(k)}</span></button>`).join("")}</div>
+    <form class="find" id="find"><label for="tfnr">TF-Nummer</label><input id="tfnr" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="z. B. 168"><button class="btn ghost">Öffnen</button><span class="bad" id="tfmsg" role="status"></span></form>
+    <div class="seg apps" role="group" aria-label="App">${APPS.map(([k, n]) => `<button data-a="${k}" class="${k === appSel ? "on" : ""}">${esc(n)}<span class="cnt">${chip(last, k)}</span></button>`).join("")}</div>
     <div class="seg dev" role="group" aria-label="Gerät">
       <button data-d="tablet" class="${device === "tablet" ? "on" : ""}">Tablet</button>
       <button data-d="phone" class="${device === "phone" ? "on" : ""}">Telefon</button>
     </div>
   </header>
-  <main><nav id="nav">${navHtml}</nav><article id="art"></article></main>`;
+  <main><nav id="nav" data-app="${appSel}" aria-label="Testfälle">${navHtml(last)}</nav><article id="art"></article></main>`;
+  if ($("#reload")) $("#reload").onclick = () => location.reload();
+  const head = () => document.documentElement.style.setProperty("--head", getComputedStyle($("header")).position === "sticky" ? $("header").offsetHeight + "px" : "0px");
+  head(); new ResizeObserver(() => $("header") && head()).observe($("header"));
   $("#menu").onclick = () => $("#nav").classList.toggle("open");
+  $("#find").onsubmit = ev => {
+    ev.preventDefault();
+    const n = ($("#tfnr").value.match(/\d+/) || [])[0], word = /^\s*f/i.test($("#tfnr").value) ? "Frage" : "TF";
+    const c = n && data.cases.find(x => x.nr === `${word} ${Number(n)}`);
+    if (c) go(c.id); else $("#tfmsg").textContent = n ? `${word} ${Number(n)} gibt es nicht.` : "Bitte eine Nummer eingeben.";
+  };
   { const on = app.querySelector(".seg.apps button.on"), row = on && on.parentElement; if (row) row.scrollLeft = on.offsetLeft - row.offsetLeft - 8; }
   app.querySelectorAll(".seg.apps button").forEach(b => b.onclick = () => {
+    if (leave) leave();
     appSel = b.dataset.a; try { localStorage.setItem("kontor-app", appSel); } catch (e) {}
     const c = data.cases.find(x => x.id === cur);
     if (!c || !inApp(c, appSel)) { cur = (data.cases.find(x => inApp(x, appSel) && x.active !== false) || data.cases[0]).id; history.replaceState(null, "", "#" + cur); }
     render(); window.scrollTo(0, 0);
   });
   app.querySelectorAll(".seg.dev button").forEach(b => b.onclick = () => {
+    if (leave) leave();
     device = b.dataset.d; try { localStorage.setItem("kontor-device", device); } catch (e) {}
     render();
   });
-  app.querySelectorAll("nav a").forEach(a => a.onclick = ev => {
-    ev.preventDefault(); cur = a.dataset.id; history.replaceState(null, "", "#" + cur);
-    $("#nav").classList.remove("open"); render(); window.scrollTo(0, 0);
-  });
+  $("#nav").onclick = ev => { const a = ev.target.closest("a[data-id]"); if (a) { ev.preventDefault(); go(a.dataset.id); } };
   article(last);
-  const on = $("#nav a.on"), nav = $("#nav");
-  if (on && nav && nav.scrollHeight > nav.clientHeight) nav.scrollTop = on.offsetTop - nav.offsetTop - nav.clientHeight / 3;
+  // The list stays where it was; the selected case is moved into view only when it is not.
+  const nav = $("#nav"), on = nav.querySelector("a.on");
+  if (y !== undefined && before === appSel) nav.scrollTop = y;
+  if (on && nav.scrollHeight > nav.clientHeight) {
+    const n = nav.getBoundingClientRect(), o = on.getBoundingClientRect();
+    if (o.top < n.top + 8 || o.bottom > n.bottom - 8) nav.scrollTop += o.top - n.top - nav.clientHeight / 3;
+  }
+}
+
+function histHtml(id) {
+  const mine = me.log.filter(e => e.case === id);
+  return mine.length ? `<div class="box"><h3>Ihre bisherigen Einträge zu diesem Testfall</h3><ul class="hist">${mine.slice().reverse().map(e =>
+    `<li><b>${esc(STATUS[e.status])}</b> · Build ${esc(e.build)}${e.device ? " · " + (e.device === "phone" ? "Telefon" : "Tablet") : ""}${e.area ? " · betrifft: " + esc(AREAS[e.area] || e.area) : ""} · <span class="when">${esc(when(e.time))}</span>${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}</li>`).join("")}</ul></div>` : "";
+}
+
+/** „Vorher“: what this case builds on, with links and the own result. A hint, never a lock. */
+function vorherHtml(c) {
+  const v = c.vorher; if (!v) return "";
+  const name = k => (APPS.find(a => a[0] === k) || ["", k])[1];
+  const li = [];
+  if (v.apps?.length) li.push(`Installiert: ${v.apps.map(k => esc(name(k))).join(" und ")}`);
+  (v.einstellungen || []).forEach(t => li.push(esc(t)));
+  (v.faelle || []).forEach(id => {
+    const x = data.cases.find(y => y.id === id); if (!x) return;
+    const e = me.log.filter(l => l.case === id && l.status !== "offen").pop();
+    li.push(`<a class="tf" href="#${id}" data-go="${id}">${esc(x.nr)} · ${esc(x.title)}</a> – ${e ? esc(STATUS[e.status]) + " (Build " + esc(e.build) + ")" : "noch kein Ergebnis"}`);
+  });
+  if (v.hinweis) li.push(esc(v.hinweis));
+  return li.length ? `<div class="box vorher"><h3>Vorher</h3><ul>${li.map(t => `<li>${t}</li>`).join("")}</ul></div>` : "";
+}
+/** „siehe TF 207“ in the text of a case becomes a link. */
+function linkCases(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (w.nextNode()) if (/TF \d+/.test(w.currentNode.data) && !w.currentNode.parentElement.closest("a")) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const parts = document.createDocumentFragment(); let at = 0;
+    for (const m of n.data.matchAll(/TF (\d+)/g)) {
+      const x = data.cases.find(y => y.nr === "TF " + Number(m[1])); if (!x || x.id === cur) continue;
+      parts.append(n.data.slice(at, m.index));
+      const a = document.createElement("a"); a.className = "tf"; a.href = "#" + x.id; a.dataset.go = x.id; a.title = x.title; a.textContent = m[0];
+      parts.append(a); at = m.index + m[0].length;
+    }
+    if (at) { parts.append(n.data.slice(at)); n.replaceWith(parts); }
+  });
 }
 
 function article(last) {
   const c = data.cases.find(x => x.id === cur);
   const art = $("#art");
-  const mine = me.log.filter(e => e.case === c.id);
   const now = last[c.id];
   // Previous / next within the cases shown for the selected app (active ones, nav order).
   const seq = data.cases.filter(x => inApp(x, appSel) && x.active !== false);
@@ -214,16 +397,13 @@ function article(last) {
       ${c.active === false ? `<span class="badge">nicht mehr aktiv seit Build ${esc(c.retired || "?")}</span>` : ""}
       ${c.since === data.build ? `<span class="badge new">neu in Build ${esc(c.since)}</span>` : ""}</h2>
     ${c.retiredNote ? `<p class="msg">${esc(c.retiredNote)}</p>` : ""}
+    ${vorherHtml(c)}
     <div class="body ${device}">${c.html}</div>
     ${!me.name && !c.nr ? nameBox() : ""}
     ${c.nr && c.active !== false ? resultBox(now, c) : ""}
-    ${mine.length ? `<div class="box"><h3>Ihre bisherigen Einträge zu diesem Testfall</h3><ul class="hist">${mine.slice().reverse().map(e =>
-      `<li><b>${esc(STATUS[e.status])}</b> · Build ${esc(e.build)}${e.device ? " · " + (e.device === "phone" ? "Telefon" : "Tablet") : ""} · <span class="when">${esc(new Date(e.time).toLocaleString("de-DE"))}</span>${e.note ? `<br>${esc(e.note)}` : ""}</li>`).join("")}</ul></div>` : ""}` + pn("bottom");
-  art.querySelectorAll(".pn button").forEach(b => b.onclick = () => {
-    const sv = $("#save");
-    if (sv && !sv.disabled && !confirm("Ihre Antwort ist noch nicht gespeichert. Trotzdem weiter?")) return;
-    cur = b.dataset.go; history.replaceState(null, "", "#" + cur); render(); window.scrollTo(0, 0);
-  });
+    <div id="hist">${histHtml(c.id)}</div>` + pn("bottom");
+  linkCases(art.querySelector(".body"));
+  art.onclick = ev => { const b = ev.target.closest("[data-go]"); if (b) { ev.preventDefault(); go(b.dataset.go); } };
   // Phone mode: swap to the phone screenshot where one exists.
   art.querySelectorAll("img[data-phone]").forEach(i => { if (device === "phone") i.src = i.dataset.phone; });
   if (device === "phone") art.querySelectorAll("img:not([data-phone])").forEach(i => i.closest("figure")?.classList.add("tabletonly"));
@@ -241,45 +421,178 @@ function wireName() {
   const b = $("#nmsave"); if (!b) return;
   b.onclick = async () => {
     try { await api("name", {name: $("#nm").value}); me.name = $("#nm").value.trim(); render(); }
-    catch (e) { $("#nmmsg").textContent = "Nicht gespeichert: " + e.message; }
+    catch (e) { $("#nmmsg").textContent = "Nicht gespeichert: " + why(e); }
   };
 }
 
+/** Unsent text of this case and build, the newest one; an earlier build's is only sent, never shown as today's. */
+const openDraft = id => drafts().filter(x => x.id === id && x.d.build === data.build).map(x => x.d).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null;
+
 function resultBox(now, c) {
   if (c && c.kind === "info") return ""; // info page (e.g. the test-week plan): nothing to record
-  if (c && c.kind === "frage") return `<div class="box"><h3>Ihre Antwort</h3>
-    <textarea id="note" maxlength="4000" placeholder="Ihre Antwort – gern in eigenen Worten">${esc(now?.note || "")}</textarea>
-    <div class="row"><button class="btn" id="save" disabled>Antwort speichern</button><span class="msg" id="msg">${now ? "Zuletzt gespeichert: " + esc(new Date(now.time).toLocaleString("de-DE")) : ""}</span></div>
-    <p class="msg">Sie können Ihre Antwort später ergänzen; frühere Antworten bleiben erhalten.</p></div>`;
-  return `<div class="box"><h3>Ihr Ergebnis für Build ${esc(data.build)}</h3>
-    <div class="choices">${PICKABLE.map(k => `<button data-s="${k}" class="${now?.status === k ? "on" : ""}">${STATUS[k]}</button>`).join("")}</div>
-    <textarea id="note" maxlength="4000" placeholder="Was ist passiert? Was haben Sie erwartet? (bei „Teilweise“ und „Nicht bestanden“ bitte ausfüllen; eine Notiz geht auch ohne Ergebnis)">${esc(now?.note || "")}</textarea>
-    <div class="row"><button class="btn" id="save" disabled>Speichern</button><span class="msg" id="msg">${now ? "Zuletzt gespeichert: " + esc(new Date(now.time).toLocaleString("de-DE")) : ""}</span></div>
-    <p class="msg">Jede Speicherung wird mit Datum festgehalten; frühere Einträge bleiben erhalten.</p></div>`;
+  const d = openDraft(c.id);
+  const note = d ? d.note : now?.note || "", pick = d ? d.status : now?.status, area = d ? d.area : now?.area;
+  const state = d ? "Noch nicht gespeichert." : now ? "Zuletzt gespeichert: " + when(now.time) : "";
+  const foot = `<div class="files" id="files">${filesHtml(c.id)}</div>
+    <div class="row"><button class="btn" id="save" disabled>${c.kind === "frage" ? "Antwort speichern" : "Speichern"}</button>
+      <button class="btn ghost" id="attach" type="button">Bild oder Datei anhängen</button>
+      <input type="file" id="file" multiple hidden accept="image/*,video/mp4,.pdf,.txt,.csv,.xml,.zip">
+      <span class="msg" id="msg" role="status">${esc(state)}</span></div>
+    <p class="msg">Ihre Eingaben werden von selbst gespeichert, sobald Sie kurz aufhören zu tippen (sofort: Strg + Enter). Frühere Einträge bleiben erhalten.
+      Bilder können Sie auch mit Strg + V einfügen oder hierher ziehen. Bitte nur Bilder mit TEST-Daten.
+      Bei Videos und manchen iPhone-Fotos (HEIC) bleibt eine Ortsangabe in der Datei, falls das Gerät sie speichert.</p>`;
+  if (c.kind === "frage") return `<div class="box" id="result"><h3>Ihre Antwort</h3>
+    <textarea id="note" maxlength="4000" aria-label="Ihre Antwort" placeholder="Ihre Antwort – gern in eigenen Worten">${esc(note)}</textarea>${foot}</div>`;
+  const was = !now || now.status === "offen" ? earlier(c.id) : null, n = lastNote(c.id);
+  const old = n && n !== now && n.note !== note ? n : null;
+  const before = was || old ? `<div class="earlier">${was ? `Zuletzt: <b>${esc(STATUS[was.status])}</b> in Build ${esc(was.build)}, ${esc(when(was.time))}` : ""}
+    ${old ? `<div>Frühere Bemerkung (Build ${esc(old.build)}, ${esc(when(old.time))}):</div><div class="note">${esc(old.note)}</div>` : ""}</div>` : "";
+  return `<div class="box" id="result"><h3>Ihr Ergebnis für Build ${esc(data.build)}</h3>${before}
+    <div class="choices">${PICKABLE.map(k => `<button data-s="${k}" class="${pick === k ? "on" : ""}" aria-pressed="${pick === k}">${STATUS[k]}</button>`).join("")}</div>
+    <textarea id="note" maxlength="4000" aria-label="Ihre Bemerkung" placeholder="Was ist passiert? Was haben Sie erwartet? (eine Bemerkung geht auch ohne Ergebnis)">${esc(note)}</textarea>
+    <div class="area" id="area"><span>Worum geht es? (freiwillig)</span>${Object.entries(AREAS).map(([k, t]) => `<button type="button" data-k="${k}" class="${area === k ? "on" : ""}" aria-pressed="${area === k}">${t}</button>`).join("")}</div>${foot}</div>`;
 }
+function filesHtml(id) {
+  return filesOf(id).map(f => `<div class="f"><button type="button" data-q="${fileQ(f)}" data-name="${esc(f.name)}" ${isPicture(f) ? "data-view" : ""}>${isPicture(f) ? `<img data-q="${fileQ(f)}" alt="">` : ""}${esc(f.name)}</button>
+    <span class="msg">${size(f.size)} · Build ${esc(f.build)}</span><br><button type="button" data-rm="${f.id}" aria-label="${esc(f.name)} entfernen">Entfernen</button></div>`).join("");
+}
+
+/** Set while a case with a result box is open: saves what is not saved yet. */
+let leave = null;
+
+/** [key] = where the draft is kept; it goes only if nothing newer has been typed meanwhile. */
+async function send(id, x, key) {
+  const r = await fetch("api.php?a=save", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({t: code, case: id, build: x.build, status: x.status || "offen", note: x.note, area: x.area || "", sid: x.sid, n: x.n || 0, at: x.at || 0, br: browser, device: x.device})});
+  const j = await answer(r, j => j.entry && Array.isArray(j.log));
+  me.log = me.log.filter(e => e.case !== id).concat(j.log); // the server's list of this case, whichever entry it changed
+  const d = store.get(key);
+  if (d && (d.n || 0) === (x.n || 0) && d.note === x.note && d.status === x.status && d.area === x.area) store.set(key, null);
+  return j.entry;
+}
+/** What did not get through before (no connection, page closed) follows by itself; the open case looks after itself. */
+let sending = false, mine = "";
+async function sendDrafts() {
+  if (sending || !me) return;
+  sending = true;
+  try {
+    for (const x of drafts().sort((a, b) => (a.d.at || 0) - (b.d.at || 0))) {
+      if (x.key === mine) continue;
+      try { await send(x.id, x.d, x.key); refresh(); } catch (e) { break; }
+    }
+  } finally { sending = false; }
+}
+
 function wireResult(c, now) {
+  leave = null; mine = "";
+  showPictures($("#files"));
   const save = $("#save"); if (!save) return;
-  let pick = c.kind === "frage" ? "antwort" : (now?.status || null);
-  // A note alone is enough: without a chosen result it is saved as „Nicht getestet“ (or keeps the last result).
-  const dirty = () => {
-    const note = $("#note").value.trim();
-    save.disabled = (!pick && !note) || (c.kind === "frage" && !note) || (now && (pick || "offen") === now.status && note === (now.note || ""));
+  const note = $("#note"), msg = $("#msg"), here = () => note.isConnected;
+  const d = openDraft(c.id);
+  const x = {build: data.build, status: c.kind === "frage" ? "antwort" : d ? d.status : now?.status || null, note: d ? d.note : now?.note || "", area: d ? d.area : now?.area || null,
+    sid: rnd(), n: 0, at: 0, device};
+  const key = mine = draftKey(c.id, x.sid), keep = () => { x.n++; x.at = Date.now(); store.set(key, x); };
+  // Unsent text found here goes on in this visit; its old draft is not needed any more.
+  if (d) { keep(); drafts().filter(y => y.id === c.id && y.key !== key && y.d.build === data.build && y.d.note === d.note && y.d.status === d.status && y.d.area === d.area).forEach(y => store.set(y.key, null)); }
+  // What the server has: nothing to save as long as it says the same.
+  let there = {status: now?.status || null, note: now?.note || "", area: now?.area || null}, timer = 0, running = null;
+  const dirty = () => (x.note.trim() !== there.note.trim() || (x.status || "offen") !== (there.status || "offen") || (x.area || null) !== (there.area || null))
+    && (c.kind === "frage" ? x.note.trim() !== "" : !!(x.status || x.note.trim() || there.note));
+  const say = (t, bad) => { if (here()) { msg.textContent = t; msg.classList.toggle("bad", !!bad); } };
+  const run = async () => {
+    clearTimeout(timer);
+    if (running) { await running; }
+    // The same text may have arrived meanwhile, sent as a draft or by the visit before: then there is nothing to do.
+    const l = latest(me.log, data.build)[c.id];
+    if (l) there = {status: l.status, note: l.note, area: l.area || null};
+    if (!dirty()) { store.set(key, null); if (here()) { save.disabled = true; if (l) say("Gespeichert um " + clock(l.time) + " Uhr."); } return; }
+    const sent = {...x};
+    say("Wird gespeichert …");
+    running = send(c.id, sent, key).then(e => {
+      there = {status: sent.status || "offen", note: sent.note, area: sent.area}; now = e;
+      refresh();
+      if (dirty()) timer = setTimeout(run, 2500); else { store.set(key, null); say("Gespeichert um " + clock(e.time) + " Uhr."); if (here()) save.disabled = true; }
+    }).catch(e => {
+      say(`Noch nicht gespeichert: ${why(e)}. Ihr Text bleibt hier und wird gleich noch einmal gesendet.`, true);
+      if (here()) { save.disabled = false; timer = setTimeout(run, 15000); }
+    }).finally(() => { running = null; });
+    await running;
   };
-  app.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
-    pick = b.dataset.s; app.querySelectorAll(".choices button").forEach(x => x.classList.toggle("on", x === b)); dirty();
+  const later = (ms = 2500) => {
+    clearTimeout(timer);
+    keep();
+    if (!dirty()) { if (!running) store.set(key, null); save.disabled = true; say(now ? "Gespeichert." : ""); return; }
+    save.disabled = false; say("Wird gleich gespeichert …");
+    timer = setTimeout(run, ms);
+  };
+  // Closing the page does not wait for a save under way: the number n tells the server which of the two is newer.
+  leave = closing => {
+    clearTimeout(timer);
+    if (!dirty()) return;
+    if (!closing || !running) { run(); return; }
+    const sent = {...x};
+    send(c.id, sent, key).then(e => { there = {status: sent.status || "offen", note: sent.note, area: sent.area}; now = e; refresh(); }).catch(() => {});
+  };
+  const choose = (box, key, attr, again) => box.forEach(b => b.onclick = () => {
+    x[key] = again && x[key] === b.dataset[attr] ? null : b.dataset[attr];
+    box.forEach(y => { const on = y.dataset[attr] === x[key]; y.classList.toggle("on", on); y.setAttribute("aria-pressed", on); });
+    later(300);
   });
-  $("#note").oninput = dirty;
-  save.onclick = async () => {
-    save.disabled = true; $("#msg").textContent = "Wird gespeichert …";
-    try {
-      const r = await api("save", {case: c.id, build: data.build, status: pick || "offen", note: $("#note").value, device});
-      // Stay where you are: keep the scroll position and the size of the text box.
-      const y = window.scrollY, h = $("#note").style.height;
-      me.log.push(r.entry); render();
-      if (h) $("#note").style.height = h;
-      window.scrollTo(0, y);
-      $("#msg").textContent = "Gespeichert.";
-    } catch (e) { $("#msg").textContent = "Nicht gespeichert: " + e.message; save.disabled = false; }
+  choose(app.querySelectorAll(".choices button"), "status", "s", false);
+  choose(app.querySelectorAll("#area button"), "area", "k", true);
+  note.oninput = () => { x.note = note.value; later(); };
+  note.onblur = () => { if (dirty()) run(); };
+  save.onclick = run;
+  $("#result").onkeydown = ev => { if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); run(); } };
+  if (dirty()) { save.disabled = false; timer = setTimeout(run, 500); } else if (d) { store.set(key, null); say("Zuletzt gespeichert: " + when(now.time)); } // it had arrived after all
+  // The text box keeps the height it was given, here and at the next case.
+  const h = store.get("kontor-note-h"); if (h) note.style.height = h + "px";
+  let first = true;
+  new ResizeObserver(() => { if (first || !here() || !note.offsetHeight) { first = false; return; } if (note.style.height) store.set("kontor-note-h", note.offsetHeight); }).observe(note);
+  wireFiles(c, say);
+}
+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && leave) leave(true); });
+addEventListener("pagehide", () => { if (leave) leave(true); });
+
+/** Pictures are redrawn as JPEG when large or a photo: quicker, and place and camera data of a photo stay behind. */
+async function lighter(file) {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type) || (file.type === "image/png" && file.size < 1500000)) return file;
+  try {
+    const p = await createImageBitmap(file, {imageOrientation: "from-image"}), k = Math.min(1, 2400 / Math.max(p.width, p.height));
+    const c = document.createElement("canvas"); c.width = Math.round(p.width * k); c.height = Math.round(p.height * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(p, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", .88));
+    return b ? new File([b], file.name.replace(/\.\w+$/, "") + ".jpg", {type: "image/jpeg"}) : file;
+  } catch (e) { return file; }
+}
+function wireFiles(c, say) {
+  const box = $("#result"), list = $("#files"), pick = $("#file");
+  const draw = () => { if (list.isConnected) { list.innerHTML = filesHtml(c.id); showPictures(list); } };
+  const add = async files => {
+    let n = 0, bad = "";
+    for (const f of files) {
+      say(`„${f.name}“ wird hochgeladen …`);
+      try {
+        const b = await lighter(f);
+        if (b.size > 12 * 1024 * 1024) throw new Error("größer als 12 MB");
+        const r = await fetch(`api.php?a=datei&case=${c.id}&build=${data.build}&name=${encodeURIComponent(b.name)}`, {method: "POST", headers: {"X-Code": code, "Content-Type": "application/octet-stream"}, body: b});
+        const j = await answer(r, j => j.file?.id);
+        (me.files ||= []).push(j.file); n++; draw();
+      } catch (e) { bad += `${bad ? " " : ""}„${f.name}“ wurde nicht angehängt: ${why(e)}.`; }
+    }
+    if (bad && !list.isConnected) notice(`${c.nr || c.title}: ${bad}`);
+    say(bad || (n === 1 ? "Datei angehängt." : `${n} Dateien angehängt.`), !!bad);
+  };
+  $("#attach").onclick = () => pick.click();
+  pick.onchange = () => { const f = [...pick.files]; pick.value = ""; if (f.length) add(f); };
+  box.onpaste = ev => { const f = [...(ev.clipboardData?.files || [])]; if (f.length) { ev.preventDefault(); add(f.map((x, i) => x.name && x.name !== "image.png" ? x : new File([x], `Bildschirmfoto ${new Date().toLocaleTimeString("de-DE").replace(/:/g, "-")}${i ? " " + (i + 1) : ""}.png`, {type: x.type}))); } };
+  box.ondragover = ev => { if ([...(ev.dataTransfer?.types || [])].includes("Files")) { ev.preventDefault(); box.classList.add("drop"); } };
+  box.ondragleave = () => box.classList.remove("drop");
+  box.ondrop = ev => { box.classList.remove("drop"); const f = [...(ev.dataTransfer?.files || [])]; if (f.length) { ev.preventDefault(); add(f); } };
+  list.onclick = async ev => {
+    const id = ev.target.dataset?.rm; if (!id || !confirm("Diese Datei entfernen? Sie wird auf dem Server gelöscht.")) return;
+    try { await api("dateiweg", {id}); me.files = me.files.filter(f => f.id !== id); draw(); say("Datei entfernt."); }
+    catch (e) { say("Nicht entfernt: " + why(e), true); }
   };
 }
 
@@ -294,15 +607,18 @@ async function admin() {
       <span class="meta">${testers.length} Tester mit Einträgen</span><span class="sp"></span>
       <label class="meta">App <select id="ap"><option value="">alle</option>${APPS.map(([k, n]) => `<option value="${k}" ${k === appF ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
       <label class="meta">Build <select id="b">${builds.map(b => `<option ${b === build ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></label>
-      <a class="btn" href="api.php?a=csv&t=${encodeURIComponent(code)}">Alle Einträge als CSV</a></header>
+      <button class="btn" type="button" data-q="a=csv" data-name="Testprotokoll-Ergebnisse-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}.csv">Alle Einträge als CSV</button></header>
       <article style="max-width:none"><table><thead><tr><th>Testfall</th>${testers.map(t => `<th class="c">${esc(t.tester)}${t.name ? "<br>" + esc(t.name) : ""}</th>`).join("")}</tr></thead><tbody>
       ${cases.map(c => `<tr style="${c.active === false ? "opacity:.55" : ""}"><td>${esc(c.nr)} · ${appOf(c) !== "kontor" ? `<span class="badge">${esc((APPS.find(a => a[0] === appOf(c)) || ["", appOf(c)])[1])}</span> ` : ""}${esc(c.title)}${c.active === false ? " (inaktiv)" : ""}</td>${L.map(l => {
         const e = l[c.id];
         return `<td class="c" title="${e ? esc(STATUS[e.status] + (e.note ? ": " + e.note : "")) : ""}">${e ? `<span class="dot ${e.status}" style="display:inline-block"></span>${e.note ? " 💬" : ""}` : ""}</td>`;
       }).join("")}</tr>`).join("")}
       </tbody></table>
-      <h3 style="margin-top:28px">Notizen (Build ${esc(build)})</h3><ul class="hist">${testers.flatMap(t => Object.values(latest(t.log, build)).filter(e => e.note).map(e =>
-        `<li><b>${esc(data.cases.find(c => c.id === e.case)?.nr || e.case)}</b> · Tester ${esc(t.tester)} · ${esc(STATUS[e.status])}<br>${esc(e.note)}</li>`)).join("") || "<li>Keine.</li>"}</ul></article>`;
+      <h3 style="margin-top:28px">Bemerkungen (Build ${esc(build)})</h3><ul class="hist">${testers.flatMap(t => t.log.filter((e, i) => e.build === build && e.note && !t.log.slice(i + 1).some(l => l.case === e.case && l.build === build && l.note === e.note)).map(e =>
+        `<li><b>${esc(data.cases.find(c => c.id === e.case)?.nr || e.case)}</b> · Tester ${esc(t.tester)} · ${esc(STATUS[e.status])}${e.area ? " · betrifft: " + esc(AREAS[e.area] || e.area) : ""} · <span class="when">${esc(when(e.time))}</span><div class="note">${esc(e.note)}</div></li>`)).join("") || "<li>Keine.</li>"}</ul>
+      <h3 style="margin-top:28px">Bilder und Dateien (Build ${esc(build)})</h3><div class="files">${testers.flatMap(t => (t.files || []).filter(f => !f.removed && f.build === build).map(f =>
+        `<div class="f"><button type="button" data-q="${fileQ(f, t.tester)}" data-name="${esc(f.name)}" ${isPicture(f) ? "data-view" : ""}>${isPicture(f) ? `<img data-q="${fileQ(f, t.tester)}" alt="">` : ""}${esc(f.name)}</button><span class="msg">${esc(data.cases.find(c => c.id === f.case)?.nr || f.case)} · Tester ${esc(t.tester)} · ${size(f.size)}</span></div>`)).join("") || "Keine."}</div></article>`;
+    showPictures(app);
     $("#b").onchange = ev => { build = ev.target.value; draw(); };
     $("#ap").onchange = ev => { appF = ev.target.value; draw(); };
   };

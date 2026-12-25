@@ -3440,3 +3440,13 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
   close the document (memory only, no wrong data). Small fix for 772.
 - M's own changes (version numbers of the five extra apps, test website with automatic saving and attachments) follow in a
   commit of their own after the second check by M3.
+
+### 25.12.2026 · Test website: saves by itself, takes attachments (M's code, checked by M3 in three rounds)
+- What a tester types is saved while they write (Claas's wish); pictures and files can be attached; earlier results stay visible.
+- Order of saves: each save of a visit carries a rising number (`n`), so a late one never replaces a newer one. Two visits in
+  the same browser are ordered by the time of typing (`br`, `at`); two devices are never compared by clock, the last to
+  arrive counts. Nothing typed is dropped: what is not replaced stays as an entry of its own.
+- A page still open from before an update must go on working with the new `api.php` (it sends no `n`). Keep that in mind for
+  every later change there.
+- Codes go in a header, never in the address of a picture or file. Limits: 12 MB per file, 400 MB per tester, 3 GB together.
+- Version numbers of the five extra apps for 771 came in with the same commit.
