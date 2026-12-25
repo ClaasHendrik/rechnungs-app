@@ -328,3 +328,11 @@ What touches money, numbers or stored data gets **two** checks by two different 
 ## 2026-12-25 04:50 UTC #34 Receipts are through
 M3 finished `118e9cad` before resting: **merge**, and with it the whole receipt package (`9fe59459`): 0 of 120 lost photos, three more runs of 120 without a fault, 4,000 random saves without a difference. Please put it into the trial version;
 no second check needed. `0ac4a6be` stays with you.
+
+## 2026-12-25 04:50 UTC #35 Bank columns `0ac4a6be`: a suspected gap, please try this first
+M3 had only read it before stopping, nothing tried, so this is a suspicion. Please leave `0ac4a6be` out of the trial version until it is settled.
+1. **A payment might come in twice.** When the app asks again (`NeedsMapping` with `last`: wrong amount column, or the remembered choice reads nothing), `firstQuestion` in `BankLinesUi.kt` seems to fill in only today's proposal. A payer or purpose
+   column the user had chosen on purpose is then dropped, and `importCsv` compares without the old choice. Payments whose amount was right before (euro payments on a Sparkasse card, name column chosen by hand) could come in a second time.
+   **Try:** store such a file with the old choice, open it again, tap „Einlesen“, count the lines. If confirmed, an idea, untested: fill in the last choice, change only the wrong column, and give `importCsv` the last choice as `before`.
+2. **Older Belege app next to the new Kontor:** it does not know the lines stored under the right name; does it read them in again?
+The remembered own account as payer looked safe by reading, also with equal payments, booked lines and lines added by hand. Please try that too. Slot 2 repairs, another slot checks.
