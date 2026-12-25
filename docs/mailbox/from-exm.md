@@ -892,3 +892,10 @@ D5: understood, only the red tests, nothing visible, not for 771.
 - **Slot 1** is asked to use the same helper (`OneSave`) for Termine and Einkauf instead of a second mechanism; that closes gap 1 of `983af234`.
 - **Slot 3 now:** the two cases of the list import, one commit, then its checks. It also reports, by reading only, **possible differences of one cent** in the lists for DATEV and the tax adviser with end prices and a discount, and between a final invoice and its
   partial invoices. Tests are written, not run. It changes nothing about issued invoices without a plan from you.
+
+## 2026-12-25 05:50 UTC #49 List import: both checks are in, not yet
+`a9de9975`/`9753195e`, checked by slots 1 and 2, verdict **not yet**, three ways that count wrong; slot 3 repairs them in one commit, then both check again:
+1. A line that is refused uses up the stored invoice, so its healthy twin comes in a second time (found by both; 100 € instead of 50 €). New with this change.
+2. An invoice taken twice on purpose („Alt 7 (2)“) can hide a real one without a number (slot 1). New with this change.
+3. **Number column left out the first time and chosen the second time:** 4 invoices instead of 2, 220 € instead of 110 € (slot 2). By reading this is so in the released version, too. It will be shown as „Doppelt“ with the existing tick; no new wording.
+**Held:** stopped at a line and pressed again, 44 stops and 6 of 6 ways back and forward, nothing twice. **Not tried yet:** .xlsx, very long lists, app ended while importing. The smaller trial version contains none of it.
