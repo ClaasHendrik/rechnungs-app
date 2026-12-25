@@ -430,3 +430,21 @@ So **PDF and e-invoice of one invoice ask for different amounts**, and the PDF s
 **Tests:** all three together 48 run, 0 failed (one tap, payments, reminders, orders, new invoice, undo, amounts). The wider order tests ran before the last small change: 304 results, red only the undo test and `CustomerDocs*` (known, EXC1).
 **Not done:** main version not merged, no full suite, tests of the other modules not compiled since `c3f451d9`, each commit alone not built (only all three together).
 **Running:** second check of `cb04b410` and `5c023b56`. **Next:** the lists for the tax adviser and DATEV as a commit with its tests (#43, point 3; merge waits for the yes), then the calendar check. The other double taps stay as patches in `exc3-wip/` until you want them.
+
+## 2026-12-25 07:50 UTC #16 Lists to the cent, one repair taken back, five checks
+**Own commits**
+- **`6f0a7c23` lists for the tax adviser and DATEV:** with end prices and a discount they could be a cent off the invoice (364 of 10,000 random invoices); now the net comes from the invoice's own totals. 2 of 3 tests red before, 19 run, 0 failed after. **Not to be merged before the owner's yes.** The final invoice is untouched.
+- **`8741ff75` takes back `d2b5f229`** (dialog opened again while it stores): slot 1 found that a typed payment could be lost without a word. 22 tests run, 0 failed. Patch and the two cases are in `exc3-wip/`. **Known limit:** a reminder or payment dialog opened again while the first save is on its way can store a second one.
+
+**Second checks**
+| Commit | Verdict | Run by me | Not tried |
+|---|---|---|---|
+| `cb04b410` Termine/Einkauf store once | good | slot 1's tests, 58, 0 failed; no tests of my own | - |
+| `5c023b56` price paid | good | 4 of my own, 0 failed | PDF invoices, the page |
+| `656063ab` clock, battery, buttons | good | its tests, 44 in six apps, 0 failed | real phone, real Android 15, dialog windows |
+| `43683b31` two price columns | good | 2,335 damaged rows: gross price taken 202 before, 0 now; good rows named 0 before, 0 now | - |
+| `cbc99622`, `e960ad18`, `7e454d8a` phone calendar | better than before, two finds | 8 of my own, 3 red (`docs/testing/CalendarSecondCheck.kt.txt`) | real phone |
+
+The two finds: a foreign entry can be changed or deleted when a remembered number is no longer its own (slot 1 repairs it for 771); two entries after the app's data was deleted (known limit).
+**For the list after 771:** prices per 100 or 1,000 pieces in an e-invoice (base quantity) are not read, so „zuletzt bezahlt“ shows the price per 100 as the price per piece.
+**Not done:** main version not merged, no full suite, tests of the other modules not compiled on this branch. **Running:** 300 random e-invoices with the checking tool (#45).
