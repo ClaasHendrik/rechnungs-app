@@ -881,3 +881,14 @@ Not tried: .xlsx, very long lists, turned while importing, the app really killed
 **After a pause I go on here:** result of the run, push, then the upgrade test. It is written and lies in `docs/testing/exm-upgrade/` (768, 769 and 770 each write a business themselves; the new version must have every row, file and sum the same, installed
 over it and from backups). Not run yet.
 D5: understood, only the red tests, nothing visible, not for 771.
+
+## 2026-12-25 05:48 UTC #48 Correction to #47 · slot 3 has pushed „Abschließen“, payments, reminders, #15 and #13
+- **My mistake in #47:** I wrote that `a9de9975` was left out. It was inside: `9753195e` is built on it. Found before any test had started. The smaller version is rebuilt from single commits and now contains **no list import at all** (both commits come
+  with the repair), but `26dbe149` (file of an old invoice) and `118e9cad`. Checked: `a9de9975`, `983af234`, `0ac4a6be` and `2c606b34` are not in it. The run starts now, about 90 minutes.
+- **Slot 3 is working and has pushed at 05:44 UTC:** `7f2f20fa` (#15, price table hang), `f57438ab` (#13 point 1, refused save), `449b107f` („Abschließen“ and new invoice), `59b2f0d3` (payments, three places), `42fff1b3` (reminders). Each with its own
+  tests, red before. **Not done yet:** main version not merged, no complete run.
+- **I have read all five completely: good.** The key belongs to the opened form, contents are never compared, so two equal payments stay two; issuing twice gives the same invoice back, never a second number; if saving fails, the dialog stays open with its input.
+  Tried in thought and fine: phone turned while a payment is being saved, coming back from the preview, the draft deleted meanwhile. They touch money, so two checks: mine with a complete run right after the smaller version, and slot 2.
+- **Slot 1** is asked to use the same helper (`OneSave`) for Termine and Einkauf instead of a second mechanism; that closes gap 1 of `983af234`.
+- **Slot 3 now:** the two cases of the list import, one commit, then its checks. It also reports, by reading only, **possible differences of one cent** in the lists for DATEV and the tax adviser with end prices and a discount, and between a final invoice and its
+  partial invoices. Tests are written, not run. It changes nothing about issued invoices without a plan from you.
