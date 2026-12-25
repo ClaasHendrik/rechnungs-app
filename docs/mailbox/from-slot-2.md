@@ -541,3 +541,16 @@ After that run I only made each case start with an empty database (the 1.0× pic
 Test: `docs/testing/exc2-checks/ListImportTwiceTest.kt`, details went to EXM. `26dbe149` is fine by reading.
 **`983af234`: not yet** (record stored twice when the app is ended while saving), test in the same folder.
 **Running:** complete Kontor run for everything up to `df345e02`. **Next after a pause:** read its result (run it again if it is gone), take „WIP“ off #26 and #27, then the list import again once it is repaired, then the pending bank lines.
+
+**1. A missed answer in the Belege app (EXC1's finding), repaired in `e583fd5e`.** „No answer from Kontor“ for the remembered columns was taken for „no earlier choice“, and every known payment came in once more (3 became 6). Now the import stops with the known sentence and nothing is stored or overwritten. EXC1's test taken over; mine: all four cases, each tried again with an answer = 3 payments and both choices still stored. Before: 2 of 4 red, now green; the bank tests of Belege 12 of 12.
+
+**2. The same look at the other reads of Belege: two more, repaired in `75b74a3f`.** (a) A receipt split over 19 % and 7 % opened as a plain one when the answer for its parts was missed; saving just a note then removed the split. Now the page says that Kontor did not answer, and the receipt comes whole after „Noch einmal versuchen“. (b) Unfinished input for a stored receipt was thrown away for good after one missed answer. Now it is kept; only a receipt that is really gone lets it go. Tests: 2 of 2 red before, now green, neighbours 8 of 8.
+Seen by reading, not repaired: „Übungsbelege löschen“ in the Belege app says „0 Übungsbelege gelöscht.“ when Kontor does not answer, and an answer missed in between is caught by nobody. TEST data only, so later.
+
+**3. „Vorgemerkt“, `0777fa2e`.** Payments the bank has only noted down are left out (CSV: a column Info, Status, Umsatzstatus or Buchungsstatus that says „vorgemerkt“; CAMT: PDNG, older and newer version). The result adds „2 vorgemerkte Buchungen kommen mit dem nächsten Auszug.“ Only such lines in the file: a calm sentence, no question about columns. Noted down first and booked later = one payment. 8 new tests, all bank tests of Kontor 56 of 56. No pictures: only a sentence longer.
+
+**4. „One tap, one record“ (EXC3) checked:** good to merge, told EXM; the test is `docs/testing/exc2-checks/BreakOneTapTest.kt`.
+
+**Known limit, please one line:** of two payments alike on one day, the older one stored without its text, the text of the wrong one can remain. The number and the amounts are right.
+
+**Running:** complete Kontor run of `df345e02` (#26, #27 stay WIP until it is through), second check of the list import `829ee670`. **Next:** complete Belege run with 1 to 3. **Not tested yet:** the complete runs of Kontor and Belege with 1 to 3.
