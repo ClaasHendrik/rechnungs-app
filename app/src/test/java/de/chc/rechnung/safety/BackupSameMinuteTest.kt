@@ -9,6 +9,7 @@ import de.chc.rechnung.data.Customer
 import de.chc.rechnung.domain.backup.BackupArchive
 import de.chc.rechnung.domain.backup.BackupConfig
 import de.chc.rechnung.domain.backup.BackupService
+import de.chc.rechnung.domain.backup.BackupTidy
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,7 +31,7 @@ class BackupSameMinuteTest {
 
     @Before fun place() {
         AppDatabase.closeAndReset() // each test has its own files folder
-        TestDocuments.newAddress = false
+        TestDocuments.newAddress = false; TestDocuments.size = { it.length() }
         TestDocuments.root = File(app.cacheDir, "place").apply { deleteRecursively(); mkdirs() }
         Robolectric.buildContentProvider(TestDocuments::class.java).create(TestDocuments.AUTHORITY)
         config.clearTarget()
@@ -44,6 +45,7 @@ class BackupSameMinuteTest {
     private fun hashes(f: File) = runCatching { BackupArchive.openFile(f, null).use { BackupArchive.hashes(it) } }.getOrNull()
     private fun minute() = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)
     private fun put(vararg names: String) = names.forEach { File(local, it).writeText("TEST") }
+    private fun tidy(written: String, newest: Int) = BackupTidy.toDelete(local.listFiles()!!.toList().shuffled(), File(local, written), BackupService.FILE_PREFIX, newest, 5, null, { it.name }, { it.length() }).forEach { it.delete() }
     private fun names(dir: File) = dir.list()!!.sorted()
 
     /** For example one by hand and at once the one before „Übungsdaten löschen“: both states must be there. */
@@ -105,14 +107,14 @@ class BackupSameMinuteTest {
         val same = listOf("${minuteName}_manuell.zip") + (2..12).map { "${minuteName}_manuell_$it.zip" }
         val later = BackupService.FILE_PREFIX + "2026-12-25_2105_auto.zip"
         put(*(earlier + same + later).toTypedArray())
-        BackupService.prune(local.listFiles()!!.toList().shuffled(), 5)
-        assertEquals((same.takeLast(4) + later).sorted(), names(local))
+        tidy(later, 5)
+        assertEquals((earlier.take(1) + same.takeLast(4) + later).sorted(), names(local))
 
         local.listFiles()!!.forEach { it.delete() }
         val few = earlier + same.take(2) + later
         put(*few.toTypedArray())
-        BackupService.prune(local.listFiles()!!.toList().shuffled(), 3)
-        assertEquals(few.takeLast(3).sorted(), names(local))
+        tidy(later, 3)
+        assertEquals((few.take(1) + few.takeLast(3)).sorted(), names(local))
         val old = few.sortedByDescending { it }.take(3)
         assertEquals("a Kontor before 772 sorts by the plain name and keeps the same ones", few.takeLast(3).sorted(), old.sorted())
     }

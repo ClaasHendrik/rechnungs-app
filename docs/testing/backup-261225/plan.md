@@ -5,11 +5,11 @@ Read in `fb6ce78`. „Measured“ = run with the real code in a throwaway test, 
 **Bottom line:** three things are wrong today, all old: backups by hand push out the older days; „nur wenn sich etwas geändert hat“ is never true; and with a wrong clock the backup just written can be deleted at once.
 
 ## 1. Which copies stay on the phone
-**Rule:** stay = the copy just written + the newest five + the newest of each of the last five days on which there is a backup. At most nine. The three safety copies made before a restore keep their own rule.
+**Rule:** stay = the copy just written + the newest five + the newest of each of the last five days on which there is a backup. At most nine. Of the safety copies made before a restore the newest three stay, in the same order.
 
-- **Newest** goes by day and time in the file name. A copy dated later than the one just written counts as older than all others: its clock was wrong.
-- **500 MB limit stays.** Over it, further copies of a day go first, then the oldest days. The newest copy and the newest of one other day always stay (D1).
-- **A file is only deleted when** its name is exactly ours with a valid date, the new copy has been read back and lies there, and the rule does not keep it. Every other name is left alone. If the folder cannot be listed, nothing is deleted.
+- **Newest** goes by day and time in the file name. A copy dated **more than a day** after the one just written counts as older than all others: its clock was wrong. The day is for two phones with one cloud folder, for travelling and for the repeated hour in autumn.
+- **500 MB limit stays.** Over it, further copies of a day go first, then the oldest days. The newest copy and the newest of one other day always stay (D1); with no other day, the newest two.
+- **A file is only deleted when** its name is exactly ours with a valid date (also with `_2` or „ (1)“ from the storage), the new copy has been read back and lies there, and the rule does not keep it. Every other name is left alone. If the folder cannot be listed, nothing is deleted.
 
 | Case | On the phone | Today | Planned |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Read in `fb6ce78`. „Measured“ = run with the real code in a throwaway test, 
 | A week's gap | 11., 12., 15., 16., then the 25. | all five | all five: only days with a backup count |
 | Clock was ahead, now right | five copies „January“, new one of 25.12. | **the new one is deleted at once, Kontor says „Gesichert“** (measured) | new one stays, „January“ goes first |
 | Clock set back too far | good copies of December, new one „2020“ | the new one is deleted | new one stays, the good ones only go as in the normal rule |
-| Copy cannot be read (0 bytes, no end of file) | one of the five | takes a good one's place | takes no place; deleted only when older than all that stay |
+| Empty copy (0 bytes; a storage that names no size is not meant) | one of the five | takes a good one's place | takes no place; deleted only when older than all that stay |
 | Storage full | | error, nothing deleted | same |
 | Two by hand in the same minute | same file name | **the second replaces the first** (same name measured) | the second gets `_2` |
 
@@ -39,6 +39,8 @@ The clock and the same minute matter most for „Übungsdaten löschen“: the b
 **New comparison:** every row of every table, in any order, with type and length, + schema version + all settings + every file by path and content. **Exceptions are a closed list** (log lines, `android_metadata`). Everything else is in, also a table or folder added later: **never left out** are all records, the number counter, settings, receipts, invoices and templates. The backup itself stays complete, log included.
 
 **New danger once the comparison works:** today a missing copy is replaced the next evening, because every evening writes. So „unchanged“ may only be the answer when the last backup is still there: the copy on the phone and the file at the target, size above 0. If the target cannot be asked, write anew; then a lost permission is noticed the same evening, as today.
+
+**From the check (EXC3), to be built with it:** look at the password first, so that „can no longer be read“ is said every time and never hidden by „unchanged“ · forget the comparison value after every failed run, by hand or planned · if the target names a size and it is not the one written, write anew; no size or 0 is no proof against it.
 
 **Dates:** the export check warns „älter als 7 Tage“ from the last *written* backup. After a quiet week that would be a false alarm; it must use the last *successful run*.
 
@@ -66,16 +68,19 @@ kB does not show every change: a few letters more can give the same size. The wi
 ## 5. Tests first
 | Test | Red today |
 |---|---|
-| Three evenings, then five by hand: the evenings are still there | yes, measured |
+| Three evenings, then five by hand: the evenings are still there | done with the rule |
 | Clock ahead: the new file is there after `run()`: phone, folder, one file | done with `8c8803ce` |
 | Writing to the one file at the target breaks off half way: the good backup must not be lost | yes, read |
 | Two in the same minute: two files | done with `118aea53` |
-| Week's gap, nine at most, 500 MB, clock back: exact list of names | new rule |
-| Foreign names and `.part` stay; a 0-byte copy takes no place | 0-byte: yes |
+| Week's gap, nine and fourteen at most, 500 MB, clock back, two phones, unknown size, „ (1)“: exact list of names | done with the rule |
+| Foreign names and `.part` stay; a 0-byte copy takes no place | done with the rule |
 | Second run without a change: `Unchanged`, no new file | yes, measured |
 | The same after opening the database again, and after refreshing receipts and hours | yes, bytes measured |
 | **One change in each table, one setting, one file, each by itself: a new backup.** Tables read from the database, so a new one is tested by itself | no, protects |
 | Copy or target file gone, or permission lost: not `Unchanged` | no, protects |
+| Password unreadable, or a run by hand that broke off: not `Unchanged`, the message stays | no, protects |
+| Password set or target changed: not `Unchanged` | no, protects |
+| Two equal rows and then one of them deleted: a change | no, protects |
 | The backup holds the log, restore keeps ours | no, protects |
 | Quiet week without a warning; copies as 770 and 771 leave them; ten years of data (time, memory) | no, protects |
 

@@ -25,9 +25,9 @@ import java.time.format.DateTimeFormatter
  *
  * A backup always contains everything: the database file, all settings and the
  * app's own files (scans of imported invoices, Vordruck photos). It is written
- *  1. as a local copy in app-private storage (last [LOCAL_KEEP] kept) — protects
+ *  1. as a local copy in app-private storage (what stays: [BackupTidy]) — protects
  *     against mistakes, not against losing the phone, and
- *  2. to the target the user picked (a folder: last [TARGET_KEEP] kept; or one
+ *  2. to the target the user picked (a folder: same rule with [TARGET_KEEP]; or one
  *     file that is overwritten — e.g. on Google Drive, which keeps old versions).
  *
  * Restoring REPLACES all data (no merging — merging two data sets could create
@@ -38,7 +38,10 @@ object BackupService {
     const val DB_NAME = "rechnungen.db"
     const val LOCAL_DIR = "backups"
     const val LOCAL_KEEP = 5
-    /** Copies on the device beyond the newest two are only kept up to this size, so photos don't fill the phone. */
+    /** The newest copy of each of the last days stays as well: at most 9 copies on the device and 14 in a folder. */
+    private const val KEEP_DAYS = 5
+    private const val SAFETY_KEEP = 3
+    /** Older copies on the device are only kept up to this size, so photos don't fill the phone. */
     const val LOCAL_BUDGET = 500L * 1024 * 1024
     /** App-private folder for work in progress; emptied when the app starts. */
     const val STAGING_DIR = "restore_tmp"
@@ -237,9 +240,6 @@ object BackupService {
         return "${stem}_${last + 1}.${name.substringAfterLast('.')}"
     }
 
-    /** What copies are sorted by: the name, with „_2“ before „_10“. Names without such a number stay as they are. */
-    private fun sortName(name: String) = name.replace(Regex("_(\\d{1,3})(?=\\.(?:zip|rabk)$)")) { "_" + it.groupValues[1].padStart(3, '0') }
-
     fun mimeType(fileName: String): String = if (fileName.endsWith(".zip")) "application/zip" else "application/octet-stream"
 
     // ------------------------------------------------------------- run
@@ -314,21 +314,13 @@ object BackupService {
     private fun saveLocal(context: Context, name: String, contents: BackupContents, password: String?): File {
         val file = File(localDir(context), name)
         writeChecked(contents, file, password)
-        prune(localDir(context).listFiles()?.filter { it.name.startsWith(FILE_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), LOCAL_KEEP, written = file)
+        tidyLocal(context, file, FILE_PREFIX, LOCAL_KEEP, KEEP_DAYS)
         return file
     }
 
-    /**
-     * Keeps the newest [keep] files; beyond the newest two only while they fit into [budget]. The one just [written] counts
-     * as the newest whatever its name says: after the clock was put back, older copies carry a later time.
-     */
-    internal fun prune(files: List<File>, keep: Int, budget: Long = LOCAL_BUDGET, written: File? = null) {
-        var total = 0L
-        files.sortedWith(compareByDescending<File> { it == written }.thenByDescending { sortName(it.name) }).forEachIndexed { i, f ->
-            total += f.length()
-            if (i >= keep || (i >= 2 && total > budget)) f.delete()
-        }
-    }
+    private fun tidyLocal(context: Context, written: File, prefix: String, newest: Int, days: Int) =
+        BackupTidy.toDelete(localDir(context).listFiles()?.filter { it.isFile }.orEmpty(), written, prefix, newest, days, LOCAL_BUDGET, { it.name }, { it.length() })
+            .forEach { it.delete() }
 
     /** Local backups and safety copies, newest first. */
     fun listLocalBackups(context: Context): List<File> =
@@ -354,16 +346,21 @@ object BackupService {
                     runCatching { file.delete() }
                     throw e
                 }
-                val ours = dir.listFiles().filter { f ->
-                    val n = f.name.orEmpty()
-                    n.startsWith(FILE_PREFIX) && (n.endsWith(".zip") || n.endsWith(".rabk"))
-                }
-                // The new file stays whatever its name says (see [prune]). The storage may have named it differently.
-                val new = ours.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> ours.firstOrNull { it.name == n } }
-                ours.sortedWith(compareByDescending<DocumentFile> { it === new }.thenByDescending { sortName(it.name.orEmpty()) }).drop(TARGET_KEEP).forEach { it.delete() }
+                // The new file stays whatever its name says. The storage may have named it differently.
+                val all = dir.listFiles().toList()
+                val new = all.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> all.firstOrNull { it.name == n } }
+                // Not there, or the storage says that only a part of it is: then no older copy goes. (0: many name the size later.)
+                if (new == null || (sizeOf(context, new) ?: 0L) in 1 until source.length()) return@use
+                BackupTidy.toDelete(all, new, FILE_PREFIX, TARGET_KEEP, KEEP_DAYS, null, { if (it === new) name else it.name.orEmpty() }, { if (it === new) null else sizeOf(context, it) })
+                    .forEach { old -> runCatching { old.delete() } }
             }
         }
     }
+
+    /** The size the storage names, null if it names none ([DocumentFile.length] says 0 then). */
+    private fun sizeOf(context: Context, file: DocumentFile): Long? = runCatching {
+        context.contentResolver.query(file.uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+    }.getOrNull()
 
     /** Display name of a picked folder or file, for the settings screen. */
     fun describeTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri): String = runCatching {
@@ -478,7 +475,7 @@ object BackupService {
             try {
                 collect(app).use { writeChecked(it, File(localDir(app), safetyName), null) }
             } catch (e: Exception) { staged.delete(); throw e }
-            prune(localDir(app).listFiles()?.filter { it.name.startsWith(SAFETY_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), 3, written = File(localDir(app), safetyName))
+            tidyLocal(app, File(localDir(app), safetyName), SAFETY_PREFIX, SAFETY_KEEP, days = 0)
 
             // 2. App files, before settings and database: this is the step that could still fail, and it can be undone.
             val work = try { replaceFiles(app, contents) } catch (e: Exception) { deleteDatabaseFiles(staged); throw e }
