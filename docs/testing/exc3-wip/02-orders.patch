@@ -23,20 +23,29 @@ index 4a98fa20..ce99c1fa 100644
      }
  
 diff --git a/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt b/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt
-index 6f3e4a78..ad616dfb 100644
+index 6f3e4a78..f798afa1 100644
 --- a/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt
 +++ b/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt
-@@ -189,6 +189,9 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+@@ -189,6 +189,18 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
          TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
      }
  
-+    val saving = de.chc.rechnung.ui.components.rememberOneSave<Long>("OrderEditorScreen.OrderEditorScreen", onSaved = { onDone() },
++    var saves by remember { mutableStateOf(0) }
++    val saving = de.chc.rechnung.ui.components.rememberOneSave<Long>("OrderEditorScreen.OrderEditorScreen", onSaved = { saves++; onDone() },
 +        onError = { toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Auftrag konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) }, onBack = onDone)
++
++    // Still here a moment after a save: the same order can be saved again. While the page goes, nothing can be tapped.
++    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
++    LaunchedEffect(saves) {
++        if (saves == 0) return@LaunchedEffect
++        kotlinx.coroutines.delay(500)
++        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) saving.ready()
++    }
 +
      suspend fun persist(): Long? {
          val cust = customerId ?: return null
          // 770: a number that cannot be right is never stored as 0. A fixed order keeps its stored positions anyway.
-@@ -202,7 +205,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+@@ -202,7 +214,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
              bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt,
              invoiceId = invoiceId
          )
@@ -45,7 +54,7 @@ index 6f3e4a78..ad616dfb 100644
      }
  
      val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
-@@ -256,7 +259,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+@@ -256,7 +268,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                      val customerName = customers.find { it.id == customerId }?.name
                      Text((if (savedId == 0L) "Neuer Auftrag" else "Auftrag") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
                  },
@@ -54,7 +63,7 @@ index 6f3e4a78..ad616dfb 100644
                  actions = {
                      // 0.8.0: Lieferschein for the customer (quantities, no prices, signature line).
                      if (customerId != null && lines.isNotEmpty()) {
-@@ -397,8 +400,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+@@ -397,8 +409,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
  
              Spacer(Modifier.height(8.dp))
              if (!fixed) Button(
@@ -65,6 +74,19 @@ index 6f3e4a78..ad616dfb 100644
                  modifier = Modifier.actionButton()
              ) { de.chc.rechnung.ui.components.FitText("Speichern", fontWeight = FontWeight.Bold) }
  
+diff --git a/app/src/test/java/de/chc/rechnung/round769/Round769LineUndoTest.kt b/app/src/test/java/de/chc/rechnung/round769/Round769LineUndoTest.kt
+index a4e88d5c..b723e390 100644
+--- a/app/src/test/java/de/chc/rechnung/round769/Round769LineUndoTest.kt
++++ b/app/src/test/java/de/chc/rechnung/round769/Round769LineUndoTest.kt
+@@ -79,6 +79,7 @@ class Round769LineUndoTest : GuideHarness() {
+         compose.onAllNodes(button)[0].performScrollTo()
+         // Through semantics: the message can lie over the button for a few seconds.
+         compose.onAllNodes(button)[0].performSemanticsAction(SemanticsActions.OnClick)
+-        compose.waitUntil(UI_TIMEOUT_MS) { done() > was }
++        // The page says it is done on the main thread, so that must get its turn.
++        compose.waitUntil(UI_TIMEOUT_MS) { compose.waitForIdle(); done() > was }
+     }
+ }
 diff --git a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
 index 7b6a0c2a..27d2af4c 100644
 --- a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
@@ -116,3 +138,17 @@ index 7b6a0c2a..27d2af4c 100644
  // ---------------------------------------------------------------- issuing an invoice
  
  @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+diff --git a/ui-kit/src/main/java/de/chc/rechnung/ui/components/OneSave.kt b/ui-kit/src/main/java/de/chc/rechnung/ui/components/OneSave.kt
+index d59600be..e920ebd7 100644
+--- a/ui-kit/src/main/java/de/chc/rechnung/ui/components/OneSave.kt
++++ b/ui-kit/src/main/java/de/chc/rechnung/ui/components/OneSave.kt
+@@ -60,6 +60,9 @@ class OneSave<R : Any> internal constructor(
+         }
+     }
+ 
++    /** For a page that stays open after a save and saves the same record again. */
++    fun ready() { state.value = false }
++
+     private fun notSaved() {
+         state.value = false
+         // The page is gone and nobody reads its message: say it wherever the user is, and offer the input again when the form is opened.
