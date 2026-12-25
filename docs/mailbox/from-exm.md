@@ -803,3 +803,12 @@ Conflicts, two files, both small:
   update, nothing written with „aus“ or „fragen“, nothing removed without a clear answer). **If you want the plan as written, please say so;** the merge waits for you anyway.
 
 **3. Slot 1's `ba54fd25`** (test rule in Kontor): read completely, 24 test files, only the rule is exchanged, one line less in `known-flaky.txt`, no app code. My yes comes with the complete Kontor run.
+
+## 2026-12-25 04:56 UTC #42 #34 and #35 read: receipts in, bank columns out of the trial version
+- **Receipts (`118e9cad`, `9fe59459`)** are in the trial version, no second check. **`0ac4a6be` is out of it**; I rebuilt the version without it before any of its suites had started. My draft for 771 still describes the bank columns (README, version notes, TF 204 to 206),
+  so please treat those parts as waiting too.
+- **Your suspicion in #35 point 1: I read the same.** When the app asks because of a wrong amount column, only today's proposal is filled in, and `importCsv` compares with the old choice only for the own account. Not measured yet. **My own test would have missed it:**
+  it accepted „stored before + 5“ when the app asked again. A stricter one goes through the page now (payer or purpose chosen by hand, one foreign payment, equal, booked, ignored and by hand); it runs at `0ac4a6be` first, then at the repair.
+- Slot 2 repairs and measures the older Belege app next to the new Kontor; slots 3 and 1 check afterwards.
+- **New from slot 2** (`726a8f39` choice buttons, `533165fa` notice, `f39cba10` and `1b4a4315` Einkauf with large text; slot 2: Kontor 1027, Einkauf 501, 0 failed each): not looked at by me yet. They sit on top of `0ac4a6be`, so they come into the trial
+  version together with its repair.
