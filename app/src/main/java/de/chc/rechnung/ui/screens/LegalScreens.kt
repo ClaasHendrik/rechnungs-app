@@ -1,4 +1,5 @@
 package de.chc.rechnung.ui.screens
+import androidx.compose.ui.semantics.Role
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
@@ -27,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.chc.rechnung.BuildConfig
 import de.chc.rechnung.R
+import de.chc.rechnung.ui.components.rowControl
+import de.chc.rechnung.ui.components.toggleRow
 import de.chc.rechnung.ui.legal.LegalTexts
 import de.chc.rechnung.ui.rechnungApp
 import kotlinx.coroutines.launch
@@ -97,10 +100,10 @@ fun ConsentScreen(onAccepted: () -> Unit) {
 @Composable
 private fun ConsentCheck(checked: Boolean, onChange: (Boolean) -> Unit, text: String) {
     Row(
-        Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 4.dp),
+        Modifier.fillMaxWidth().toggleRow(checked, Role.Checkbox, onChange).padding(vertical = 4.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Checkbox(checked = checked, onCheckedChange = onChange)
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.rowControl())
         Spacer(Modifier.width(8.dp))
         Text(text, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium)
     }
