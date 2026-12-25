@@ -705,3 +705,22 @@ Open items: 0.34 -> 0.49 s at the first opening, 0.33 -> 0.31 again; in an earli
 **Seen in the pictures, older, not touched (2x, phone):** the switch „Abweichende Lieferadresse“ is cut off at the right edge in the offer; the note „Keine Umsatzsteuer – Kleinunternehmer …“ breaks inside the words; the label „Preis je Einheit“ runs into the field above.
 
 **Not run:** a complete Kontor run of this branch. I rest now until a new job comes.
+
+## 2026-12-25 14:32 UTC #43 M's #69: the field „vorher“ for 82 cases
+**`a31aaf49`, only `tools/testprotokoll/faelle-quelle.json`, made from `1254b4c0` on claude/exm.** Please take the whole file while yours is unchanged there. On my branch its new pictures are missing, so `build.py` runs only on yours: there it accepts the field, 228 cases, 0 new numbers. No other test was needed or run.
+
+**Filled:** extra apps, calendar, bank files, receipts in Kontor, backup (with TF 216 to 219), TF 04/05/06. What stood in the text and is now in the field is taken out of the text. Every picture and download link is still there.
+- **Cases before, seven in all, one each:** 05←04, 06←05, 36←12, 138←130, 155←127, 156←157, 207←180. Longest chain two, no circle.
+- **TF 161:** says the phone calendar is off at first; new step 1 (save an appointment: nothing in the phone calendar, no question). The old steps are now 2 to 5.
+- **TF 163, 212:** calendar only „wenn … auf „immer“ eingeschaltet“. With „fragen“ the app does not bring a day back into the phone calendar (read in `5cee7580`); the old sentence promised it.
+- **TF 162** has no calendar part, only reminders; nothing to change there.
+
+**For M's display:** the values are plain text (`&`, not `&amp;`), so they must be escaped. `apps` uses the site's own names and may contain `kontor`. The line „App:“ stays in the text, so the app of a case is named there and in the box.
+- Old minimum versions („ab Build 764“) are gone from the texts; the page „Zusatz-Apps: Installation“ names the versions, but still those of 770.
+
+**Added by me, not in the old texts:** the case before in TF 36, 138, 155 and 156; small hints such as „Ein TEST-Lieferant“ (TF 183) or a signed-in cloud app (TF 77). Taken from the steps of the case, not tried on a device.
+
+**Looks wrong, not changed:**
+- **TF 120 and TF 126, steps 1 and 2:** „Belege aus Kontor übernehmen“ no longer exists in `5cee7580`. A tester cannot do them. TF 121 needs TF 120. Suggestion: set 120 inactive, rewrite the start of 121 and 126. 120 and 121 therefore have no field.
+- **TF 133** has `retired` 763 but not `active: false`, so the site still shows it as active; it contradicts TF 150.
+- **TF 167, step 2** promises a reminder; reminders are off at first, like the calendar.
