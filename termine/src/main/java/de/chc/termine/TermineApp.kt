@@ -73,7 +73,7 @@ class TermineApp : Application(), UiChoiceSource {
     private val eventPrefs by lazy { getSharedPreferences("termine_calendar", Context.MODE_PRIVATE) }
     fun eventId(terminId: Long): Long? = eventPrefs.getLong("e$terminId", -1).takeIf { it >= 0 }
     private fun setEventId(terminId: Long, eventId: Long?) =
-        eventPrefs.edit().apply { if (eventId == null) remove("e$terminId") else putLong("e$terminId", eventId) }.apply()
+        eventPrefs.edit().apply { if (eventId == null) { remove("e$terminId"); remove("w$terminId"); remove("d$terminId") } else putLong("e$terminId", eventId) }.apply()
 
     /** The cancelled dates of a series, read from Kontor over the series' whole length (two years when open-ended). */
     suspend fun skipsOf(t: de.chc.verbund.KontorTermineContract.Termin): List<java.time.LocalDate> = readSkips(t).orEmpty()
@@ -109,8 +109,10 @@ class TermineApp : Application(), UiChoiceSource {
         val skips = readSkips(t) ?: return@withLock later(terminId, true)
         later(terminId, false)
         val cal = calendarStore.calendarId() ?: return@withLock
-        val id = calendarStore.upsert(eventId(terminId), PhoneCalendar.values(PhoneCalendar.entry(t, skips), cal))
-        if (id != null) setEventId(terminId, id)
+        val id = calendarStore.upsert(eventId(terminId), PhoneCalendar.values(PhoneCalendar.entry(t, skips), cal)) ?: return@withLock
+        setEventId(terminId, id)
+        val last = if (t.isSeries) t.until ?: java.time.LocalDate.MAX else t.lastDay ?: t.day
+        eventPrefs.edit().putLong("d$terminId", last.toEpochDay()).apply()
     }
 
     private val appScope = kotlinx.coroutines.MainScope()
@@ -123,10 +125,13 @@ class TermineApp : Application(), UiChoiceSource {
         later(terminId, false)
     }
 
-    /** What had no answer before: at the start of the app and on „Noch einmal versuchen“. */
+    /**
+     * „Immer“ also for what did not go through a page of this app: entered, changed or deleted in Kontor, or saved by a
+     * page that was left before the answer. At the start, on every change Kontor reports and on „Noch einmal versuchen“.
+     */
     suspend fun catchUpCalendar() {
         if (calendarMode != PhoneCalendar.ALWAYS || !calendarAllowed()) return
-        if (eventPrefs.getBoolean(KEY_PENDING_ALL, false)) syncUpcoming()
+        syncUpcoming(all = eventPrefs.getBoolean(KEY_PENDING_ALL, false))
         pending().forEach { key -> key.toLongOrNull()?.let { syncCalendar(it) } }
     }
 
@@ -134,19 +139,28 @@ class TermineApp : Application(), UiChoiceSource {
     @Volatile var clock: () -> java.time.LocalDate = java.time.LocalDate::now
 
     /**
-     * Switching to „immer“: everything from today on goes into the calendar once. Answers how many, or null when Kontor
-     * gives no answer (then [catchUpCalendar] does it).
+     * The appointments from today on, for a year, and the calendar agree afterwards. [all]: every one is written
+     * (switching to „immer“); otherwise only what is different from the last time, so the phone's calendar is not
+     * rewritten with every change and an entry somebody deleted there stays away. Answers how many are in the calendar,
+     * or null when Kontor gives no answer (then [catchUpCalendar] does it).
      */
-    suspend fun syncUpcoming(today: java.time.LocalDate = clock()): Int? {
+    suspend fun syncUpcoming(today: java.time.LocalDate = clock(), all: Boolean = true): Int? {
         val week = source.week(today, today.plusYears(1))
-        eventPrefs.edit().putBoolean(KEY_PENDING_ALL, week == null).apply()
-        if (week == null) return null
-        var n = 0
-        for (t in week.termine) {
-            if (de.chc.verbund.KontorTermineContract.starts(t, today, today.plusYears(1)).isEmpty()) continue
-            syncCalendar(t.id); if (eventId(t.id) != null) n++
+        if (week == null) { if (all) eventPrefs.edit().putBoolean(KEY_PENDING_ALL, true).apply(); return null }
+        val coming = week.termine.filter { de.chc.verbund.KontorTermineContract.starts(it, today, today.plusYears(1)).isNotEmpty() }
+        for (t in coming) {
+            val skips = week.skips.filter { it.id == t.id && it.skipped }.map { java.time.LocalDate.parse(it.date) }.sorted()
+            val now = PhoneCalendar.entry(t, skips).toString()
+            if (!all && eventPrefs.getString("w${t.id}", null) == now) continue
+            syncCalendar(t.id)
+            if (eventId(t.id) != null && t.id.toString() !in pending()) eventPrefs.edit().putString("w${t.id}", now).apply()
         }
-        return n
+        // In the calendar for a day to come, but not among them: deleted, or moved further away or back. Kontor is asked about each.
+        val ids = coming.map { it.id }.toSet()
+        eventPrefs.all.keys.filter { it.startsWith("e") }.mapNotNull { it.drop(1).toLongOrNull() }
+            .filter { it !in ids && eventPrefs.getLong("d$it", Long.MAX_VALUE) >= today.toEpochDay() }.forEach { syncCalendar(it) }
+        if (all) eventPrefs.edit().putBoolean(KEY_PENDING_ALL, false).apply()
+        return coming.count { eventId(it.id) != null }
     }
 
     companion object {

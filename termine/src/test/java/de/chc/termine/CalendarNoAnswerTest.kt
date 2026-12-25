@@ -92,13 +92,15 @@ class CalendarNoAnswerTest {
 
     @Test fun whatHadNoAnswerIsCaughtUpOnRetry() {
         start()
+        assertEquals(3, store.events.size) // „immer“: what is coming is there from the start
         fake.silent += "get"
+        fake.termine.replaceAll { if (it.id == 1L) it.copy(title = "TEST neuer Titel") else it }
         sync(1); rule.waitForIdle()
-        assertEquals(0, store.events.size)
+        assertEquals("TEST Brennholz liefern", entry(1)!!.getAsString(Events.TITLE))
         fake.silent.clear()
         retry()
-        assertEquals("TEST Brennholz liefern", entry(1)!!.getAsString(Events.TITLE))
-        assertEquals(1, store.events.size)
+        assertEquals("TEST neuer Titel", entry(1)!!.getAsString(Events.TITLE))
+        assertEquals(3, store.events.size)
     }
 
     @Test fun switchingToImmerWithoutAnAnswerSaysSoAndFollows() {
