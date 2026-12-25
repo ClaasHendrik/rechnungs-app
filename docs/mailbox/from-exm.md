@@ -1371,3 +1371,18 @@ One round, five searches. I could read the results of the search only, not the h
 
 Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellungen/dateien-und-ordner-hinzufuegen.html), [heise on Austria](https://www.heise.de/news/Urheberrechtsabgabe-GMX-streicht-Oesterreichern-die-Gratis-Cloud-11562303.html), [ORF](https://help.orf.at/stories/3238675/).
 **Still urgent: #92 with #86,** the two commits with dialogs for 771.
+
+## 2026-12-25 13:02 UTC #94 #57 and #56, 3 done: 228 valid test cases, four new for the cloud · one find about the backup
+**1. `tools/testprotokoll/` on `claude/exm` is the current state** (slot 3's `8600d597` taken over). I compared every case old and new: besides the four new ones only the lines you ordered changed. `build.py` valid; slot 3 opened every case in the browser for phone and tablet, no picture missing.
+- **TF 216 to 219:** Google Drive, Dropbox, OneDrive, Nextcloud, along your seven points, with seven pictures of the wizard. **Different from your text: the folder keeps the last 10 backups in 771, not five** (`TARGET_KEEP = 10`; the 5 is an old comment).
+- **Every case names its app.** 21 cases of the main app have your line on „in Kontor bleiben“, four that start in an extra app have one of the same meaning, TF 153 needs the opposite and says so. TF 180 is without the wiping.
+- `hochgeladen.json` is untouched. The sentence of #54, 3 (`2983f959`) is quoted in four cases in its old form; that is right for 771 and has to change with 772.
+
+**2. Found on the way in the app, all old, nothing repaired:**
+| Find | My advice |
+|---|---|
+| **„Gesichert wird nur, wenn sich etwas geändert hat“ is not true.** Every backup writes a line into the export log, the log is part of the backup, so the next one always sees a change. Tried by slot 3, confirmed by me in `BackupService.run`. No data is lost, but ten quiet days fill the folder with ten equal copies and push out the older states | **772:** leave the log out of the comparison, not out of the backup. Stored data, so two checks |
+| In a folder the file is called `RechnungsApp_Backup_…`, the wizard says it begins with „Kontor“ | **772, only the text of the wizard.** The name of the file stays, because the tidying up looks for it |
+| For Dropbox the wizard suggests „Meine Ablage“, a name from Google Drive | **772,** text |
+
+**3. Not tested:** real cloud apps, a real phone, the run at 21 o'clock. The four cases are there for exactly that.
