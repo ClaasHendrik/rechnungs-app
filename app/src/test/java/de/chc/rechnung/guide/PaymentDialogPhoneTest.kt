@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.createMainThreadComposeRule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -29,11 +30,11 @@ class PaymentDialogPhoneTest : MarketingHarness() {
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = MARKETING_PHONE)
 class PaymentDialogAloneTest {
-    @get:org.junit.Rule val compose = androidx.compose.ui.test.junit4.createComposeRule()
+    @get:org.junit.Rule val compose = createMainThreadComposeRule()
     @Test fun aloneOnPhone() {
         compose.setContent {
             de.chc.rechnung.ui.theme.RechnungTheme {
-                de.chc.rechnung.ui.screens.AddPaymentDialog(onDismiss = {}, onSave = { _, _, _ -> }, openAmount = java.math.BigDecimal("120.00"), invoiceDate = java.time.LocalDate.now())
+                de.chc.rechnung.ui.screens.AddPaymentDialog(onDismiss = {}, onSave = { _, _, _, _ -> }, openAmount = java.math.BigDecimal("120.00"), invoiceDate = java.time.LocalDate.now())
             }
         }
         compose.waitForIdle()

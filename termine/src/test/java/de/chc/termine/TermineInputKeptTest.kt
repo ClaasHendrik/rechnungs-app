@@ -9,12 +9,12 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import org.junit.Before
 import org.junit.Rule
@@ -28,7 +28,7 @@ import java.time.LocalDate
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class TermineInputKeptTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val fake = FakeTermineSource()
     private var width by mutableIntStateOf(411)
     private val restore = StateRestorationTester(rule)

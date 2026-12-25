@@ -1,10 +1,10 @@
 package de.chc.belege
 
 import android.os.Bundle
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.KontorLookContract
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.domain.KontorLink
 import de.chc.rechnung.ui.theme.DarkChoice
 import de.chc.rechnung.ui.theme.StyleChoice
@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class BelegeLookTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<MainActivity>()
     private val settings get() = (compose.activity.application as RechnungApp).settingsRepository
     private fun waitForStyle(id: String) = compose.waitUntil(30_000) { runBlocking { settings.uiChoice(StyleChoice.KEY, StyleChoice.DEFAULT).first() } == id }
 

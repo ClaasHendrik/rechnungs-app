@@ -4,9 +4,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.scanner.ui.Kind
 import de.chc.scanner.ui.PagesScreen
@@ -26,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
 class KindChoiceHeightTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
 
     private enum class Form { SIDE_BY_SIDE, BELOW }
 

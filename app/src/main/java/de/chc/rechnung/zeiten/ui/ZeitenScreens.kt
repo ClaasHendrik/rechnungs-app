@@ -485,8 +485,6 @@ private fun EntryRow(e: TimeEntry, invoice: Invoice?, byOrder: Boolean = false, 
 fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    // One tap, one save: a second tap while Kontor is slow would store the same again.
-    var saving by remember { mutableStateOf(false) }
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val offers by app.database.offerDao().observeAll().collectAsState(initial = emptyList())
     val orders by app.database.orderDao().observeAll().collectAsState(initial = emptyList())
@@ -505,7 +503,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     var message by retain(id = "ZeitenScreens.ProjectEditorScreen.message") { mutableStateOf<String?>(null) }
     val done = retain(id = "ZeitenScreens.ProjectEditorScreen.done") { booleanArrayOf(false) }
     // Rule 3 (744): unfinished input is kept; after saving it is no longer needed.
-    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
+    val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.ProjectEditorScreen", onSaved = { onDone(it) }, onError = { message = refusal(it) }, onBack = { onDone(null) })
     // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
     var missing by remember { mutableStateOf(false) }
     val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
@@ -528,7 +526,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(if (id == 0L) "Neues Projekt" else "Projekt bearbeiten") },
-            navigationIcon = { IconButton(onClick = { onDone(null) }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+            navigationIcon = { IconButton(onClick = { formSave.leave(); onDone(null) }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
         )
     }) { padding ->
         if (missing) {
@@ -613,21 +611,15 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
             SaveHint()
             Button(
                 onClick = {
-                    if (saving) return@Button
-                    saving = true
-                    scope.launch {
-                        try {
-                            val base = existing ?: Project(name = "")
-                            val saved = Zeiten.saveProject(app, base.copy(
-                                name = name, customerId = customerId, offerId = offerId, orderId = orderId, siteAddressEnabled = siteEnabled,
-                                siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
-                            ), opened = existing)
-                            onMain { discardUnfinished(); onDone(saved) }
-                        } catch (e: IllegalArgumentException) { message = e.message; saving = false }
-                        catch (e: Zeiten.Locked) { message = e.message; saving = false }
+                    formSave.start {
+                        val base = existing ?: Project(name = "")
+                        Zeiten.saveProject(app, base.copy(
+                            name = name, customerId = customerId, offerId = offerId, orderId = orderId, siteAddressEnabled = siteEnabled,
+                            siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
+                        ), opened = existing)
                     }
                 },
-                enabled = name.isNotBlank() && !saving,
+                enabled = name.isNotBlank() && !formSave.running,
                 modifier = Modifier.actionButton()
             ) { Text("Speichern") }
         }
@@ -637,6 +629,9 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
 // =====================================================================================================================
 // Time entry
 // =====================================================================================================================
+
+/** What a refused save says on the page; anything else is a fault of the app and must not be hidden. */
+private fun refusal(e: Exception): String? = if (e is Zeiten.Locked || e is IllegalArgumentException) e.message else throw e
 
 /** "Ohne Artikel" or a catalogue item priced per hour. */
 private data class RateChoice(val product: Product?)
@@ -725,8 +720,6 @@ private fun androidx.compose.ui.unit.Density.narrowestField(texts: Array<out Str
 fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewProject: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    // One tap, one save: a second tap while Kontor is slow would store the same again.
-    var saving by remember { mutableStateOf(false) }
     val projects by app.database.projectDao().observeAll().collectAsState(initial = emptyList())
     var loaded by retain(id = "ZeitenScreens.TimeEntryEditorScreen.loaded") { mutableStateOf(false) }
     var existing by retain(id = "ZeitenScreens.TimeEntryEditorScreen.existing") { mutableStateOf<TimeEntry?>(null) }
@@ -753,7 +746,14 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     var kleinunternehmer by retain(id = "ZeitenScreens.TimeEntryEditorScreen.kleinunternehmer") { mutableStateOf(false) }
     val done = retain(id = "ZeitenScreens.TimeEntryEditorScreen.done") { booleanArrayOf(false) }
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
+    val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.TimeEntryEditorScreen", onSaved = { onDone() }, onError = { message = refusal(it) }, onBack = onDone)
 
+    fun showTime(e: TimeEntry) {
+        byDuration = e.startMinute == null
+        fromText = e.startMinute?.let { Zeiten.clock(it) }.orEmpty(); toText = e.endMinute?.let { Zeiten.clock(it) }.orEmpty()
+        breakText = if (e.breakMinutes > 0) e.breakMinutes.toString() else ""
+        durationText = if (e.startMinute == null) Zeiten.clock(e.minutes) else ""
+    }
     // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
     var missing by remember { mutableStateOf(false) }
     val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
@@ -770,10 +770,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         val template = e ?: Zeiten.lastEntry(app, project)
         if (e != null) {
             existing = e; project = e.projectId; date = e.date
-            byDuration = e.startMinute == null
-            fromText = e.startMinute?.let { Zeiten.clock(it) }.orEmpty(); toText = e.endMinute?.let { Zeiten.clock(it) }.orEmpty()
-            breakText = if (e.breakMinutes > 0) e.breakMinutes.toString() else ""
-            durationText = if (e.startMinute == null) Zeiten.clock(e.minutes) else ""
+            showTime(e)
             description = e.description
         } else if (project == null) {
             project = template?.projectId?.takeIf { pid -> app.database.projectDao().getById(pid)?.isClosed == false }
@@ -811,8 +808,8 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(if (id == 0L) "Zeit erfassen" else "Zeiteintrag") },
-            navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
-            actions = { if (id != 0L && !locked) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Eintrag löschen") } },
+            navigationIcon = { IconButton(onClick = { formSave.leave(); onDone() }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+            actions = { if (id != 0L && !locked) IconButton(onClick = { confirmDelete = true }, enabled = !formSave.running) { Icon(Icons.Filled.Delete, contentDescription = "Eintrag löschen") } },
         )
     }) { padding ->
         if (missing) {
@@ -926,9 +923,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             if (!locked) SaveHint()
             if (!locked) Button(
                 onClick = {
-                    if (saving) return@Button
-                    saving = true
-                    scope.launch {
+                    formSave.start {
                         try {
                             val base = existing ?: TimeEntry(projectId = project!!, date = date, minutes = 0)
                             Zeiten.saveEntries(app, base.copy(
@@ -937,12 +932,11 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                                 breakMinutes = if (byDuration) 0 else (breakMin ?: 0), minutes = minutes!!,
                                 productId = productId, activity = activity.trim(), hourlyRateNet = if (billable) rate else 0.0,
                                 taxRateType = taxRate, billable = billable, description = description.trim()
-                            ), workers + listOfNotNull(newWorker.trim().takeIf { it.isNotEmpty() && workers.isEmpty() }))
-                            onMain { discardUnfinished(); onDone() }
-                        } catch (e: Zeiten.Locked) { message = e.message; saving = false } catch (e: IllegalArgumentException) { message = e.message; saving = false }
+                            ), workers + listOfNotNull(newWorker.trim().takeIf { it.isNotEmpty() && workers.isEmpty() }), opened = existing).first()
+                        } catch (e: Zeiten.TimeChanged) { onMain { existing = e.stored; showTime(e.stored) }; throw e }
                     }
                 },
-                enabled = canSave && !saving,
+                enabled = canSave && !formSave.running,
                 modifier = Modifier.actionButton()
             ) { Text(if (existing == null && workers.size > 1) "${workers.size} Einträge speichern" else "Speichern") }
             if (!locked && project == null) Light("Bitte ein Projekt wählen oder anlegen.")
@@ -980,7 +974,7 @@ fun InvoiceFromProjectDialog(projectId: Long, onDismiss: () -> Unit, onCreated: 
         onDismissRequest = onDismiss,
         title = { Text("Rechnung erstellen") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Alle abrechenbaren, noch nicht abgerechneten Zeiten kommen in einen Rechnungsentwurf. Sie können ihn danach wie jeden Entwurf prüfen und ändern.")
                 if (orderHours > 0) Text(
                     "Die ${Zeiten.hoursLabel(orderHours)} laut Auftrag rechnet der Auftrag selbst ab – auf diese Rechnung kommen nur die Stunden darüber hinaus.",

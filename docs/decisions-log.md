@@ -3428,3 +3428,15 @@ Reason: a parcel looks like mail or sending; three boxes can be boxes or drawers
 What is opened from the start page returns to the start page with „Zurück“ (arrow and Android key). Opened from a list or area:
 back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openInTab` puts the list of the area underneath);
 „Start“ in the bar still always shows the start page. Order: `docs/mailbox/to-exm.md` #82.
+
+### 25.12.2026 · 771 merged (Claas's yes to the merge list, rows 1 to 19; condition: M's own check is clean)
+- Merged: `5bdee4d6` from `claude/exm` with its documents. Checked by M before the merge: all changed main files read, no
+  blocking fault; all tests run again on the state that was built: Kontor 1,186 (29 skipped), five extra apps 1,843 (look
+  walks skipped here, run by EXM), interface 38; 0 failed. No new permission, no new dependency, schema stays 44.
+- Known until 772, also in 770: hours or receipts of the same person handed back from two phones count twice; hours changed
+  at the very moment of billing; the internal note is lost without „Notiz speichern“; the same days read as CSV and CAMT.
+- Not in it: cents in lists (`6f0a7c23`), a separate decision.
+- Noted while testing, not from 771: if drawing an invoice PDF fails or is broken off, `InvoicePdfRenderer.render` does not
+  close the document (memory only, no wrong data). Small fix for 772.
+- M's own changes (version numbers of the five extra apps, test website with automatic saving and attachments) follow in a
+  commit of their own after the second check by M3.

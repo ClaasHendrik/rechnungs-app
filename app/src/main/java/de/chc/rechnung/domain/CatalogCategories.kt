@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import androidx.room.withTransaction
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.AttributeCategory
 import de.chc.rechnung.data.AttributeJson
@@ -10,8 +11,6 @@ import de.chc.rechnung.data.PriceMatrixGroup
 import de.chc.rechnung.data.Product
 import de.chc.rechnung.data.UnitEntity
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
  * The three fixed-name catalogs the "Basisdaten" area manages (Holzarten,
@@ -86,8 +85,6 @@ object PriceMatrix {
     /** One option id per axis, in axis order. */
     data class Key(val optionIds: List<Long>)
 
-    private val mutex = Mutex()
-
     /** Null if the group's unit or any of its axis categories no longer exists. */
     suspend fun axesFor(db: AppDatabase, group: PriceMatrixGroup): Axes? {
         val unit = db.unitDao().getById(group.unitId) ?: return null
@@ -110,8 +107,13 @@ object PriceMatrix {
 
     data class SyncResult(val created: Int, val renamed: Int, val removed: Int)
 
-    suspend fun sync(db: AppDatabase, group: PriceMatrixGroup): SyncResult = mutex.withLock {
-        val axes = axesFor(db, group) ?: return@withLock SyncResult(0, 0, 0)
+    /**
+     * One transaction and no lock of its own: a caller that already writes (a new table, a package) would wait for the
+     * lock while its holder waits to write, forever. The table is read again here: one deleted meanwhile gets no entries.
+     */
+    suspend fun sync(db: AppDatabase, table: PriceMatrixGroup): SyncResult = db.withTransaction {
+        val group = db.priceMatrixGroupDao().getById(table.id) ?: return@withTransaction SyncResult(0, 0, 0)
+        val axes = axesFor(db, group) ?: return@withTransaction SyncResult(0, 0, 0)
         val products = db.productDao().observeAll().first()
         val byKey = LinkedHashMap<Key, MutableList<Product>>()
         for (p in products) keyOf(p, axes)?.let { byKey.getOrPut(it) { mutableListOf() }.add(p) }

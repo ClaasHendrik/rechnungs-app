@@ -2,13 +2,13 @@ package de.chc.termine
 
 import android.provider.CalendarContract.Events
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.verbund.KontorConnection
 import kotlinx.coroutines.runBlocking
@@ -28,7 +28,7 @@ import de.chc.verbund.KontorTermineContract as C
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class CalendarNoAnswerTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val fake = FakeTermineSource()
     private val store = FakeCalendarStore()
     private lateinit var app: TermineApp
@@ -38,7 +38,7 @@ class CalendarNoAnswerTest {
         app = ApplicationProvider.getApplicationContext()
         app.source = fake; app.kontor = { KontorState.CONNECTED }; app.view = null
         app.changes = { kotlinx.coroutines.flow.flowOf(Unit) }
-        app.calendarStore = store; app.calendarAllowed = { true }
+        app.calendarStore = store; app.calendarAllowed = { true }; app.calendarThread = kotlinx.coroutines.Dispatchers.Unconfined
         app.clock = { LocalDate.of(2026, 12, 21) }
         app.calendarMode = PhoneCalendar.ALWAYS
     }
@@ -92,13 +92,15 @@ class CalendarNoAnswerTest {
 
     @Test fun whatHadNoAnswerIsCaughtUpOnRetry() {
         start()
+        assertEquals(3, store.events.size) // „immer“: what is coming is there from the start
         fake.silent += "get"
+        fake.termine.replaceAll { if (it.id == 1L) it.copy(title = "TEST neuer Titel") else it }
         sync(1); rule.waitForIdle()
-        assertEquals(0, store.events.size)
+        assertEquals("TEST Brennholz liefern", entry(1)!!.getAsString(Events.TITLE))
         fake.silent.clear()
         retry()
-        assertEquals("TEST Brennholz liefern", entry(1)!!.getAsString(Events.TITLE))
-        assertEquals(1, store.events.size)
+        assertEquals("TEST neuer Titel", entry(1)!!.getAsString(Events.TITLE))
+        assertEquals(3, store.events.size)
     }
 
     @Test fun switchingToImmerWithoutAnAnswerSaysSoAndFollows() {

@@ -53,7 +53,7 @@ object KontorBelegeHandlers {
                 else -> null
             }
         } catch (e: Exception) {
-            error(e.message?.takeIf { it.isNotBlank() && e is IllegalArgumentException } ?: "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
+            error(de.chc.rechnung.ui.components.ownReason(e) ?: "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
         }
     }
 
@@ -68,11 +68,23 @@ object KontorBelegeHandlers {
         return target.name
     }
 
+    private val CREATING = setOf(C.EXPENSE_UPSERT, C.EXPENSE_SAVE, C.STATEMENT_UPSERT, C.BANK_INSERT)
+
     private suspend fun dao(app: RechnungApp, r: JSONObject, extras: Bundle?): Bundle {
         val db = app.database
         de.chc.verbund.VerbundPaging.request(extras)?.let { page -> de.chc.rechnung.belege.BelegeDaoCalls.page(db.belegePageDao(), r, page)?.let { return it } }
         var unused = emptySet<String>()
-        val answer = RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) {
+        val op = r.optString("op")
+        val answer = RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA),
+            // A payment that was already there answers -1 and names no record.
+            made = { if (op in CREATING && r.getJSONObject("row").optLong("id") == 0L) listOf(it.getLong("ok")) else emptyList() },
+            exists = {
+                when (op) {
+                    C.BANK_INSERT -> db.bankLineDao().getById(it) != null
+                    C.STATEMENT_UPSERT -> db.bankStatementDao().getById(it) != null
+                    else -> db.expenseDao().getById(it) != null
+                }
+            }) {
             db.withTransaction {
                 val before = filesTouched(app, r)
                 val answer = de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r) { db.outgoingDao().linksOfPayment(it).isNotEmpty() }
@@ -90,7 +102,7 @@ object KontorBelegeHandlers {
         val db = app.database
         return when (r.optString("op")) {
             C.EXPENSE_DELETE -> setOfNotNull(db.expenseDao().getById(r.optLong("id"))?.fileName)
-            C.EXPENSE_UPSERT -> setOfNotNull(db.expenseDao().getById(r.getJSONObject("row").optLong("id"))?.fileName)
+            C.EXPENSE_UPSERT, C.EXPENSE_SAVE -> setOfNotNull(db.expenseDao().getById(r.getJSONObject("row").optLong("id"))?.fileName)
             C.STATEMENT_DELETE -> setOfNotNull(db.bankStatementDao().getById(r.optLong("id"))?.fileName)
             C.STATEMENT_UPSERT -> setOfNotNull(db.bankStatementDao().getById(r.getJSONObject("row").optLong("id"))?.fileName)
             C.CORRECTIONS_DELETE -> db.expenseDao().corrections(r.optLong("expenseId")).filter { it.field == "fileName" }.map { it.oldValue }.toSet()

@@ -2,7 +2,6 @@ package de.chc.rechnung.round724
 
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -11,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.CrashReport
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.data.BusinessSettings
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Order
@@ -33,7 +33,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Build 724: tester feedback from a 360 dp Android 10 phone (Moto G7 Power). */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-xhdpi")
 class Round724Test {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
     private val dir = "build/guide-shots/724"
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 

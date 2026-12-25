@@ -25,7 +25,8 @@ object PriceTables {
         return db.attributeCategoryDao().getAll().filter { it.valueType == CategoryValueType.SINGLE_SELECT && it.id !in used }
     }
 
-    suspend fun create(db: AppDatabase, name: String, unitId: Long, taxRate: TaxRateType, categoryIds: List<Long>): PriceMatrixGroup {
+    /** The table with all its entries, or nothing. */
+    suspend fun create(db: AppDatabase, name: String, unitId: Long, taxRate: TaxRateType, categoryIds: List<Long>): PriceMatrixGroup = db.withTransaction {
         val ids = categoryIds.distinct()
         if (name.isBlank()) throw Problem("Bitte einen Namen für die Preistabelle eingeben.")
         if (ids.isEmpty() || ids.size > 3) throw Problem("Bitte 1 bis 3 Merkmale wählen.")
@@ -39,7 +40,7 @@ object PriceTables {
         )
         val saved = group.copy(id = db.priceMatrixGroupDao().upsert(group))
         PriceMatrix.sync(db, saved)
-        return saved
+        saved
     }
 
     /** Name, unit and tax rate of an existing table; its entries follow (prices are kept). All or nothing: an entry left behind would keep the old rate. */
@@ -55,8 +56,8 @@ object PriceTables {
         }
     }
 
-    /** Removes the table and its entries from the price list. Invoices keep their own line copies. */
-    suspend fun delete(db: AppDatabase, group: PriceMatrixGroup) {
+    /** Removes the table and its entries from the price list, all or nothing: missing entries would come back with price 0. Invoices keep their own line copies. */
+    suspend fun delete(db: AppDatabase, group: PriceMatrixGroup) = db.withTransaction {
         val axes = PriceMatrix.axesFor(db, group)
         if (axes != null) for (p in db.productDao().observeAll().first()) {
             if (PriceMatrix.keyOf(p, axes) != null) db.productDao().delete(p)

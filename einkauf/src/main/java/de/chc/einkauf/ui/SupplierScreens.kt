@@ -127,7 +127,8 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
     var base by remember { mutableStateOf(C.Supplier(0, name = "")) }
     var f by rememberSaveable { mutableStateOf(SupplierForm()) }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    val form = de.chc.rechnung.ui.components.rememberKontorSave(id == 0L)
+    var saving by form
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
     var filled by rememberSaveable { mutableStateOf(false) }
     val retries = kontorRetries()
@@ -142,7 +143,7 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
     }
     LaunchedEffect(saving) {
         if (!saving) return@LaunchedEffect
-        val a = app.source.saveSupplier(f.toSupplier(base))
+        val a = form.ask { app.source.saveSupplier(f.toSupplier(base)) }
         saving = false
         if (a.ok) onSaved() else error = a.error
     }
@@ -162,9 +163,9 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
             Field("Straße", f.street, Modifier.weight(3f)) { f = f.copy(street = it) }
             Field("Nr.", f.houseNumber, Modifier.weight(1f)) { f = f.copy(houseNumber = it) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Field("PLZ", f.postalCode, Modifier.weight(1f), number = true) { f = f.copy(postalCode = it) }
-            Field("Ort", f.city, Modifier.weight(2f)) { f = f.copy(city = it) }
+        SideBySide(valueSide("44444"), valueSide("Mönchengladbach"), secondWeight = 2f) { // 4 is the widest digit; a longer town
+            Field("PLZ", f.postalCode, number = true) { f = f.copy(postalCode = it) }
+            Field("Ort", f.city) { f = f.copy(city = it) }
         }
         Field("E-Mail", f.email) { f = f.copy(email = it) }
         Field("Telefon", f.phone) { f = f.copy(phone = it) }
@@ -176,9 +177,9 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
         Field("E-Mail für Bestellungen", f.orderEmail, supporting = "Leer lassen, wenn es die E-Mail oben ist.") { f = f.copy(orderEmail = it) }
         Field("Telefon für Bestellungen", f.orderPhone) { f = f.copy(orderPhone = it) }
         Field("Mindestbestellwert netto (€)", f.minOrderNet, number = true) { f = f.copy(minOrderNet = it) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Field("Lieferzeit (Tage)", f.deliveryDays, Modifier.weight(1f), number = true) { f = f.copy(deliveryDays = it) }
-            Field("Zahlungsziel (Tage)", f.paymentTermsDays, Modifier.weight(1f), number = true) { f = f.copy(paymentTermsDays = it) }
+        SideBySide(fieldSide("Lieferzeit (Tage)"), fieldSide("Zahlungsziel (Tage)")) {
+            Field("Lieferzeit (Tage)", f.deliveryDays, number = true) { f = f.copy(deliveryDays = it) }
+            Field("Zahlungsziel (Tage)", f.paymentTermsDays, number = true) { f = f.copy(paymentTermsDays = it) }
         }
         Field("Lieferbedingungen", f.deliveryTerms, supporting = "z. B. frei Haus ab 500 €") { f = f.copy(deliveryTerms = it) }
         Field("Notizen", f.notes, singleLine = false) { f = f.copy(notes = it) }

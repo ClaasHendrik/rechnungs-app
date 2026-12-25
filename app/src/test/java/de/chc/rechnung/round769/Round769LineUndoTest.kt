@@ -79,6 +79,7 @@ class Round769LineUndoTest : GuideHarness() {
         compose.onAllNodes(button)[0].performScrollTo()
         // Through semantics: the message can lie over the button for a few seconds.
         compose.onAllNodes(button)[0].performSemanticsAction(SemanticsActions.OnClick)
-        compose.waitUntil(UI_TIMEOUT_MS) { done() > was }
+        // The page says it is done on the main thread, so that must get its turn.
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.waitForIdle(); done() > was }
     }
 }

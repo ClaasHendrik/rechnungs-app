@@ -174,10 +174,10 @@ class StopInvoiceListWholeTest {
     }
 }
 
-/** „Erledigt“ in the Termine app: order delivered, date for the invoice, appointment done are three separate steps. */
+/** „Erledigt“ in the Termine app: order delivered, date for the invoice, appointment done – all of it or nothing. */
 @RunWith(AndroidJUnit4::class)
-class StopAppointmentDoneGapTest {
-    @Test fun theDraftKeepsAnotherServiceDateUntilRepeated(): Unit = runBlocking {
+class StopAppointmentDoneWholeTest {
+    @Test fun orderInvoiceDateAndAppointmentTogether(): Unit = runBlocking {
         GuideSeed.base(app)
         val customer = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
         val order = app.orderRepository.save(Order(customerId = customer), listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST Holz",
@@ -190,11 +190,13 @@ class StopAppointmentDoneGapTest {
         sql.execSQL("CREATE TRIGGER test_stop BEFORE UPDATE ON invoices BEGIN SELECT RAISE(ABORT, 'TEST stop'); END")
         assertFalse(done().ok)
         sql.execSQL("DROP TRIGGER test_stop")
-        assertEquals("GAP: the order is delivered already", day, app.database.orderDao().getById(order)!!.geliefertAt)
-        assertEquals("GAP: its draft still has the old date", before, app.database.invoiceDao().getById(invoice)!!.performanceDate)
+        assertEquals("the order is not delivered yet", null, app.database.orderDao().getById(order)!!.geliefertAt)
+        assertEquals("its draft is untouched", before, app.database.invoiceDao().getById(invoice)!!.performanceDate)
         assertEquals("GEPLANT", app.database.appointmentDao().getById(t.id)!!.status)
         assertTrue("repeating it puts everything right", done().ok)
         assertEquals(day, app.database.invoiceDao().getById(invoice)!!.performanceDate)
+        assertEquals(day, app.database.orderDao().getById(order)!!.geliefertAt)
+        assertEquals("ERLEDIGT", app.database.appointmentDao().getById(t.id)!!.status)
     }
 }
 
@@ -215,6 +217,29 @@ class StopPriceTableWholeTest {
         PriceTables.update(db, db.priceMatrixGroupDao().getAll().single(), table.name, unit, TaxRateType.STANDARD)
         assertEquals("the repeat changes all", 3, db.productDao().getAll().count { it.defaultTaxRate == TaxRateType.STANDARD })
         assertEquals(TaxRateType.STANDARD, db.priceMatrixGroupDao().getAll().single().defaultTaxRate)
+    }
+}
+
+/** A new table and a deleted one: with all entries, or not at all. */
+@RunWith(AndroidJUnit4::class)
+class StopPriceTableNewAndDeletedWholeTest {
+    @Test fun allEntriesOrNone(): Unit = runBlocking {
+        val db = app.database
+        UnitSeeds.ensureSeeded(db)
+        val unit = db.unitDao().findByLabel("Stück")!!.id
+        val kind = PriceTables.newCategory(db, "TEST Sorte")
+        listOf("A", "B", "C").forEachIndexed { i, l -> db.attributeOptionDao().upsert(AttributeOption(categoryId = kind.id, label = l, sortOrder = i)) }
+        suspend fun create() = PriceTables.create(db, "TEST Tabelle", unit, TaxRateType.REDUCED, listOf(kind.id))
+        stoppedAt("INSERT ON products WHEN (SELECT COUNT(*) FROM products) = 1") { create() }
+        assertEquals("no table", 0, db.priceMatrixGroupDao().getAll().size)
+        assertEquals("no entries", 0, db.productDao().getAll().size)
+        val table = create()
+        assertEquals(3, db.productDao().getAll().size)
+        stoppedAt("DELETE ON products WHEN (SELECT COUNT(*) FROM products) = 2") { PriceTables.delete(db, table) }
+        assertEquals("the table is still complete", 3, db.productDao().getAll().size)
+        assertEquals(1, db.priceMatrixGroupDao().getAll().size)
+        PriceTables.delete(db, table)
+        assertEquals(0, db.productDao().getAll().size + db.priceMatrixGroupDao().getAll().size)
     }
 }
 
@@ -259,34 +284,57 @@ class StopPutBackGapTest {
 
 /** A receipt with two VAT rates: the receipt is stored first, its split after. */
 @RunWith(AndroidJUnit4::class)
-class StopReceiptSplitGapTest {
-    @Test fun splitIsMissingOrLost(): Unit = runBlocking {
+class StopReceiptSplitWholeTest {
+    @Test fun receiptAndSplitTogetherOrNotAtAll(): Unit = runBlocking {
         val db = app.database
         val receipt = Expense(date = day, supplier = "TEST Baumarkt", gross = 50.70, inputTaxDeductible = true)
         fun split(a: Double, b: Double) = listOf(ExpenseLine(expenseId = 0, taxRate = TaxRateType.STANDARD, gross = a, category = "TOOLS"),
             ExpenseLine(expenseId = 0, taxRate = TaxRateType.REDUCED, gross = b, category = "MATERIAL"))
         stoppedAt("INSERT ON expense_lines") { Belege.saveExpense(app, receipt, null, lines = split(40.0, 10.70)) }
-        val half = db.expenseDao().getAll().single()
-        assertEquals("GAP: stored without its split, so all of it counts with one rate", 0, db.expenseLineDao().forExpense(half.id).size)
+        assertEquals("no receipt without its split", 0, db.expenseDao().getAll().size)
 
         val id = Belege.saveExpense(app, receipt, null, lines = split(40.0, 10.70))
-        assertEquals("GAP: the repeat makes a second receipt", 2, db.expenseDao().getAll().size)
-        stoppedAt("INSERT ON expense_lines") { Belege.saveExpense(app, db.expenseDao().getById(id)!!, null, lines = split(30.0, 20.70)) }
-        assertEquals("GAP: changing the split loses the old one", 0, db.expenseLineDao().forExpense(id).size)
+        assertEquals("the repeat makes one receipt", 1, db.expenseDao().getAll().size)
+        stoppedAt("INSERT ON expense_lines") { Belege.saveExpense(app, db.expenseDao().getById(id)!!.copy(note = "TEST neu"), null, lines = split(30.0, 20.70)) }
+        assertEquals("the old split stays", listOf(40.0, 10.70), db.expenseLineDao().forExpense(id).map { it.gross })
+        assertEquals("and so does the receipt", "", db.expenseDao().getById(id)!!.note)
+
+        // At the tax advisor already: the correction is not logged without the change.
+        db.expenseDao().markExported(listOf(id), 1L)
+        stoppedAt("UPDATE ON expenses") { Belege.saveExpense(app, db.expenseDao().getById(id)!!.copy(supplier = "TEST Markt"), null, "TEST Tippfehler") }
+        assertEquals(0, db.expenseDao().corrections(id).size)
+        Belege.saveExpense(app, db.expenseDao().getById(id)!!.copy(supplier = "TEST Markt"), null, "TEST Tippfehler")
+        assertEquals("logged once", 1, db.expenseDao().corrections(id).size)
+        assertEquals("TEST Markt", db.expenseDao().getById(id)!!.supplier)
     }
 }
 
-/** A new receipt with its photo: the receipt is stored first, the photo after. */
+/** A new receipt with its photo: the photo is stored first, then the receipt that names it. */
 @RunWith(AndroidJUnit4::class)
-class StopReceiptPhotoGapTest {
-    @Test fun receiptWithoutPhotoAndASecondOneAfterTheRepeat(): Unit = runBlocking {
+class StopReceiptPhotoWholeTest {
+    @Test fun noReceiptWithoutItsPhotoAndNoPhotoLeft(): Unit = runBlocking {
+        val db = app.database
         val receipt = Expense(date = day, supplier = "TEST Tankstelle", gross = 60.0)
-        suspend fun save(uri: Uri) = Belege.saveExpense(app, receipt, Belege.Attachment.FileUri(uri, "pdf"))
+        suspend fun save(uri: Uri, e: Expense = receipt) = Belege.saveExpense(app, e, Belege.Attachment.FileUri(uri, "pdf"))
+        fun files() = Belege.dir(app).listFiles()!!.map { it.name }
         assertEquals("TEST stop", runCatching { save(stoppingFile()) }.exceptionOrNull()?.message)
-        assertNull("GAP: a receipt without its photo", app.database.expenseDao().getAll().single().fileName)
-        val good = File(app.cacheDir, "TEST.pdf").apply { writeText("TEST") }
-        save(Uri.fromFile(good))
-        assertEquals("GAP: the repeat makes a second receipt", 2, app.database.expenseDao().getAll().size)
+        assertEquals("no receipt without its photo", 0, db.expenseDao().getAll().size)
+        val good = Uri.fromFile(File(app.cacheDir, "TEST.pdf").apply { writeText("TEST") })
+        stoppedAt("INSERT ON expenses") { save(good) }
+        assertEquals("a photo without a receipt is tidied up", emptyList<String>(), files())
+
+        val id = save(good)
+        val first = db.expenseDao().getAll().single()
+        assertEquals("TEST", Belege.file(app, first.fileName!!).readText())
+        // A new photo refused: the old one is still named and still there.
+        Thread.sleep(5) // file names carry the time
+        stoppedAt("UPDATE ON expenses") { save(good, first) }
+        assertEquals(first, db.expenseDao().getById(id))
+        assertEquals(listOf(first.fileName), files())
+        Thread.sleep(5)
+        save(good, first)
+        assertEquals("the new photo takes the place of the old one", listOf(db.expenseDao().getById(id)!!.fileName), files())
+        assertTrue(first.fileName !in files())
     }
 }
 

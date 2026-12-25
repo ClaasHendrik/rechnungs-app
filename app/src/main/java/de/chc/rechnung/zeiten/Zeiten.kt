@@ -235,7 +235,11 @@ object Zeiten {
 
     // ------------------------------------------------------------------ writing
 
-    class Locked(message: String) : Exception(message)
+    open class Locked(message: String) : Exception(message)
+
+    /** The entry's time changed while its form was open; [stored] is what counts now. Nothing was saved. */
+    class TimeChanged(val stored: TimeEntry) : Locked("Die Zeit dieses Eintrags hat sich inzwischen geändert, zum Beispiel weil der Auftrag einen Teil " +
+        "der Stunden abdeckt. Oben steht jetzt der neue Stand. Bitte prüfen Sie ihn und speichern Sie dann noch einmal.")
 
     /**
      * Saves a project and returns its id. [opened] is the project as the form loaded it: when the form did not change
@@ -261,15 +265,21 @@ object Zeiten {
     /**
      * Saves one entry; for a new entry with several [workers] (a foreman entering for the crew) one entry per person
      * with the same times. Returns the ids. A billed entry is locked ([Locked]).
+     * [opened] is the entry as the form loaded it. If a matching shortened it since, the rest is an entry of its own: writing the
+     * form's old length back would count that rest twice. An untouched time follows the stored one, a typed one is asked again.
      */
-    suspend fun saveEntries(app: RechnungApp, entry: TimeEntry, workers: List<String>): List<Long> = app.database.withTransaction {
+    suspend fun saveEntries(app: RechnungApp, entry: TimeEntry, workers: List<String>, opened: TimeEntry? = null): List<Long> = app.database.withTransaction {
         require(entry.minutes > 0) { "Bitte eine Zeit eingeben." }
         val dao = app.database.timeEntryDao()
         if (entry.id != 0L) {
             val stored = dao.getById(entry.id)
             if (stored?.isBilled == true && !coveredByOrderDraft(app, stored))
                 throw Locked("Dieser Eintrag ist schon abgerechnet und kann nicht mehr geändert werden.")
-            dao.upsert(entry.copy(invoiceId = null, worker = workers.firstOrNull()?.trim() ?: entry.worker))
+            val row = if (stored == null || opened == null || stored.minutes == opened.minutes) entry
+                else if (entry.minutes == opened.minutes && entry.startMinute == opened.startMinute && entry.endMinute == opened.endMinute)
+                    entry.copy(minutes = stored.minutes, startMinute = stored.startMinute, endMinute = stored.endMinute, breakMinutes = stored.breakMinutes)
+                else throw TimeChanged(stored)
+            dao.upsert(row.copy(invoiceId = null, worker = workers.firstOrNull()?.trim() ?: entry.worker))
             listOf(entry.id)
         } else {
             val names = workers.map { it.trim() }.filter { it.isNotEmpty() }.distinct().ifEmpty { listOf("") }

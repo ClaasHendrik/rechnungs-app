@@ -234,3 +234,302 @@ Not possible here: camera preview, TalkBack on a device, real phones. I will lis
 
 **Added to #12:** the case „Immer dunkel“ in Kontor on a phone set to light, in all three apps. `DarkBackgroundTest` now has 15 cases: 12 failed without the
 change, 0 fail with it.
+
+## 2026-12-24 22:20 UTC #13 The bank file dialog on the phone · re #8
+- **Before the change:** M's branch `5a1e946` is merged into `claude/exc2`, no conflicts.
+- **What:** `CsvMappingDialog` in `BankLinesUi.kt` uses the shared dialog with its own width. The other two dialogs in the file and the import are unchanged.
+- **One thing more than in #8:** the content scrolls. Without it the first green state still had „Name (Zahler)“ and „Verwendungszweck“ squashed and unreadable at 2×
+  on 360 dp. It is the same solution as in the eight dialogs of trap 1, so it is a **ninth** place where the own scroll has to go later. At 1.0× nothing changes by it.
+- **Tests first:** `BankCsvColumnsPhoneTest` (Kontor) and `BelegeBankCsvColumnsPhoneTest` (Belege app), 360 and 411 dp, 1.0× and 2×: dialog appears, has its own width, every
+  field has its full height, a column can be chosen, „Einlesen“ reads the file. Without the change: Belege 4 of 4 failed; Kontor 3 of 4 failed, the fourth never
+  ended in two runs and I stopped it. With the change: 8 of 8 pass, each in seconds. The reason for the own width is written in both tests and at the dialog.
+- **Time limit:** at 2× the old dialog lays itself out for ever inside one single wait, so limits on the waits never apply. The test has a limit of its own on the main thread. In that
+  state a case can still take some minutes until it fails.
+- **`Guide748`** now shows the dialog on the phone as well, and the look walk no longer leaves it out on narrow screens.
+- **Test runs:** all Belege tests with the look walk: 241, 1 failed: `BelegeRemoveAndTurnTest.withoutAnAnswerTheMessageWaits`, a wait of 30 s, with three test processes at once.
+  It does not open this dialog; repeated alone 3 of 3 pass. Kontor: 72 bank, receipt and guide tests and 34 more (both `Guide748Csv` classes, this dialog in all 16 sizes of the
+  look walk), 0 failed. **Not run: the complete Kontor suite.**
+- **Pictures:** `docs/testing/look-261224-rest/15-csv-spalten-phone-nachher.png` (1.0×, 2× top and bottom; there is no before, the screen froze),
+  `15-csv-spalten-tablet-100-vorher-nachher.png`, `…-200-…`. The dialog is a little narrower on the tablet, as announced.
+- **Seen, not changed:** a long column name is cut in the closed field without „…“, on the phone already at 1.0× („Beguenstigter/Zahlungspflichtige“). That is the shared `SelectField`.
+- **For EXC1's rule, new test file in Belege:** `BelegeBankCsvColumnsPhoneTest.kt` (plain rule for now).
+- **Not tested:** real devices, a phone sideways, the other styles.
+
+## 2026-12-24 22:25 UTC #14 Scanner: no row of a list is lost without a word · re #10, point 3
+- **What:** `Fields.table` keeps every short row with empty cells. Below „3 Kunden werden übernommen.“ the page names what it left out:
+  „1 Zeile nicht erkannt: „TEST Kundenliste““ (up to three rows, then „und 2 weitere“). Same for price lists. Files: `Fields.kt`, `FieldsScreen.kt`.
+- **What counts as not recognised:** two or more cells too many; a single cell in a table of three or more columns (heading, page number); short lines above the
+  column titles („Stand  24.12.2026“); a row without a value in the name or article column. The last one was lost silently, too.
+- **One cell too many:** it was cut off before, now it joins the last column („0170  7654321“ stays whole).
+- **Test first:** `FieldsTest` with 7 new cases and new `UnreadRowsTest` with 3 (short row, long row, empty row, headings): 10 of 10 failed before, 0 now.
+- **All Scanner tests with the look walk:** 325, 1 failed: `MatchingTest.cardSuggestsThenTheUserConfirmsAndTicks`, a wait of 3 s while another long run was using the machine. Alone 3 of 3 pass.
+- **Pictures:** `docs/testing/look-261224-rest/16-scanner-zeilen-phone-vorher-nachher.png` (1.0×, 2×), `…-tablet-100-…`, `…-tablet-200-…`.
+- **Limits, not changed:** a short row fills the columns from the left. If a value in the middle is missing, the values after it are in the wrong column; the user sees it
+  in the table, but the app does not say so. If the list has more one-word lines than table rows, the table counts as one column wide, as before.
+- **For EXC1's rule, new test file in Scanner:** `look/UnreadRowsTest.kt`. **Not tested:** real scans, real devices.
+
+## 2026-12-24 22:35 UTC #15 Belege: no white strip in dark mode · re #10, point 1
+- **What:** the same cure as in Zeiten, Einkauf and Termine, in `belege/…/MainActivity.kt`: a background behind the pages, in dark mode only.
+- **Test first:** new `look/DarkBackgroundTest` (Kontor connected, no answer; phone and tablet, 1.0× and 2×, „Immer dunkel“ on a light phone, light mode): 5 of 6 failed before
+  (3 to 7 % of the screen light), 0 now. The sixth holds light mode; its picture is identical to before.
+- **All Belege tests:** 247, 0 failed, 192 skipped (the look walk). The walk itself at 1.0× in light and in dark, plus phone dark at 2×: 84 pictures, all identical to before.
+- **Pictures:** `docs/testing/look-261224-rest/17-belege-dunkel-phone-vorher-nachher.png` (1.0×, 2×), `…-tablet-100-…`, `…-tablet-200-…`.
+- **Note:** `DarkBackground` now exists four times (Zeiten, Einkauf, Termine, Belege), word for word. It could move into `ui-kit` later.
+- **Seen, not changed:** at 2× on the phone the tab „Kontoauszüge (0)“ breaks inside the word, and „Beleg erfassen“ covers the text above the notice (finding 13).
+- **For EXC1's rule, new test file in Belege:** `look/DarkBackgroundTest.kt`. **Not tested:** real devices, the other styles.
+
+## 2026-12-24 23:15 UTC #16 Scanner: a heading above a list without column titles is no customer · addition to #14
+- **What:** short lines above the first full row are named as „nicht erkannt“ also when the list has no column titles. With #14 alone „Stand  24.12.2026“ became a customer „Stand“,
+  and no page lets the user take a single row out (Kontor's import preview only offers a tick for duplicates). Only `Fields.kt` and `FieldsTest`.
+- **The price:** in a list without titles a real first customer with only name and street is not taken either. It is named, so it can be typed in. A test holds this on purpose.
+- **Unchanged:** short rows in the middle and at the end stay customers.
+- **Test first:** two new cases, both failed before, 0 now. All Scanner tests: 332, 0 failed, 224 skipped (look walk, not run again: only the reading of the rows changed).
+- **Limit found on the way:** when a list has at least as many two-column rows as full ones, the table counts as two columns wide and the full rows are „nicht erkannt“. They are named now, before
+  they were lost silently. Taking the widest common row instead of the most frequent one would cure it; not built.
+
+## 2026-12-24 23:58 UTC #17 Clock, battery and navigation buttons follow the look, all six apps · re #10, point 2
+- **What:** new `ui-kit/…/theme/SystemBarIcons.kt`, called once in `RechnungTheme`. It only changes the colour of the icons: no bar, no layout, no `enableEdgeToEdge`.
+- **The rule:** see-through bar = the look of the app (also „Immer dunkel“ and „Immer hell“); bar with a colour of its own = that colour; status and navigation bar separately.
+- **Measured:** up to Android 14 Kontor, Einkauf and Termine have a grey status bar (#757575), Scanner a dark blue one (#101A33), all black behind the buttons. Light icons are right
+  there in both looks, so **nothing changes in these four up to Android 14**. From Android 15 on the page is behind the bars in all six; I read this in the code of Android 16
+  (the colours of the window no longer count).
+- **Four styles need more than light or dark:** Anstoß, Drive-In, Schutzraum and Werk 17 have a dark title bar in the light look as well. The clock follows the title bar, the buttons the page.
+- **Tests first:** `SystemBarIconsTest` (14 cases, the rule and the styles): 9 failed before over its two steps, 0 now. A `…SystemBarsTest` in each app (5 cases each: light, dark, „Immer dunkel“ on a
+  light phone, „Immer hell“ on a dark phone, the real start page): Zeiten and Belege 2 of 5 failed before, 0 now; the other four hold today's state.
+- **All tests of all six apps, without the look walks:** Kontor 974, Belege 252, Scanner 332, Zeiten 249, Einkauf 477, Termine 337. 1 failed: `TwoChangesAtOnceTest.twoTapsSaveTheHoursOnce`
+  in Zeiten, with three test processes at once; alone 3 of 3 pass. It is from slot 3 and may need the main-thread rule. The Kontor run also covers the bank dialog (#13).
+- **Not tested: Android 15 and newer.** Our test library ends at Android 14; the rule for 15 is only checked by imitating its number. **Please look at it once on a real phone with Android 15 or
+  newer**, light and dark, best also with the style Anstoß. No pictures: the tests do not draw the system bars.
+- **Limits:** on a tablet the clock lies over the navigation on the left, which can be light in those four styles while the title bar is dark. Not checked.
+- **Correction to #16:** `ScannerSystemBarsTest.kt` came in with that commit (`da1d025`) by mistake; it belongs here. It is green without this change as well (5 of 5).
+- **For EXC1's rule, new test files:** `look/BelegeSystemBarsTest.kt`, `look/ScannerSystemBarsTest.kt`, `look/ZeitenSystemBarsTest.kt`, `look/EinkaufSystemBarsTest.kt`, `look/TermineSystemBarsTest.kt`.
+
+## 2026-12-25 01:42 UTC #18 Scanner lists: a row that does not suit the columns is named, not taken wrong (your #12)
+**Rule:** a row with fewer or more cells than the list has columns is taken only if every filled cell suits its column. Otherwise it stands
+under „nicht erkannt“, exactly as read. Name: has letters, is no amount, number, postcode, phone number or unit, and does not begin with
+Seite, Blatt, Summe, Gesamt, Anzahl, Übertrag, Stand. Street, postcode, town, phone, e-mail, price: must look like one. Unit: a known unit, or a
+word that a complete row uses there. A column nobody has assigned: the same kind of content as in the complete rows. The columns as chosen
+**now** count: when the user assigns another column, rows are judged again.
+
+Values, printed by running the same input through three versions ("first" = `0459b156`, "today" = `da1d025a`). Order: name, street, postcode, town,
+phone; articles: name, unit, price. – = left out.
+
+| Input | First | Today | Now |
+|---|---|---|---|
+| **Artikel, Einheit, Preis** | | | |
+| TEST Kamin / Stk / 1 / 250,00 € | TEST Kamin, Stk, no price | TEST Kamin, Stk, **250.00** | named |
+| TEST Birke / 85,00 € | TEST Birke, **85,00 €**, no price | the same | named |
+| rm / 85,00 € | **rm**, 85,00 €, no price | the same | named |
+| TEST Birke / rm / 85,00 / € | TEST Birke, rm, 85.00 | the same | the same |
+| TEST Birke / rm | TEST Birke, rm, no price | the same | the same |
+| **Nr, Artikel, Einheit, Preis** | | | |
+| TEST Birke / 85,00 € | – | **85,00 €** as name | named |
+| TEST Birke / rm / 85,00 € | **rm**, 85,00 €, no price | the same | named |
+| 3 / TEST Birke / rm | TEST Birke, rm, no price | the same | the same |
+| **Name, Straße, PLZ, Ort, Telefon** | | | |
+| TEST Mia / 0151 7654321 | – | street = phone | named |
+| TEST Mia / TEST-Ort / 0151 7654321 | – | street = town, postcode = phone | named |
+| 34567 / TEST-Ort | – | customer „34567“ | named |
+| Seite 1 / von 3; Summe / 3 Kunden | – | customers | named |
+| TEST Mia / 34567 / TEST-Ort / 0151 7654321 (no street) | street = postcode, all moved | the same | named |
+| TEST Mia / Lindenweg 4 / 34567 / 0151 7654321 (no town) | town = phone | the same | named |
+| TEST Mia / Lindenweg 4 / TEST-Ort / 0151 7654321 (no postcode) | postcode = town | the same | named |
+| TEST / Mia Muster / Lindenweg 4 / 34567 / TEST-Ort / 0151 7654321 | name „TEST“, all moved | the same | named |
+| TEST Mia / Lindenweg 4 | – | taken | taken, the same |
+| TEST Mia / Lindenweg 4 / 34567 / TEST-Ort | taken | the same | the same |
+| TEST Mia / Lindenweg 4 / 34567 / TEST-Ort / 0151 / 7654321 | phone „0151“ | phone „0151 7654321“ | the same as today |
+| TEST Mia / Am Markt | – | taken | named (a street without a number looks like a town) |
+
+**Tests:** `FieldsTest` + `UnreadRowsTest` 34; before the change 13 red, now 34 green. Scanner complete: 347, 0 failed, 224 skipped (the walks, which
+run on request only). Besides, not in the commit: 20,000 random lists through today's and the new version: complete rows came out the same in every
+one, and every uneven row was either taken or named.
+
+**Limits, please look at them:**
+- **Two prices can still be 1,000 € too low, in rows with the full number of cells.** You wanted complete rows exactly as today, so I left them:
+  „TEST Birke / rm / 1 250,00 €“ (a single space in the price) gives 250.00, and „TEST Birke / 1 / 250,00 €“ (unit missing, gap in the price) gives
+  unit „1“, price 250.00. Both are as old as the lists. My advice: name them, too. It is small; say yes and I do it.
+- The preview table still shows a named row among the others. Only the line below says that it is not taken.
+- A row is judged by the look of its cells: a missing cell between two of the same kind cannot be seen.
+- No new pictures: only the wording that was already there names more rows.
+- New test cases are in `FieldsTest.kt`, no new file.
+
+## 2026-12-25 02:12 UTC #19 Scanner lists: a price torn by a gap is named, in complete rows too (a commit of its own, EXM's yes)
+**This is the only change that touches rows with all their cells**, which you wanted unchanged in #12. If you do not want it, leave this one commit out;
+#18 works without it.
+
+| Input (Artikel, Einheit, Preis) | Before | Now |
+|---|---|---|
+| TEST Birke / rm / 1 250,00 € | TEST Birke, rm, **250.00** | named as „nicht erkannt“ |
+| TEST Birke / 1 / 250,00 € | TEST Birke, 1, **250.00** | named |
+| the same in a list whose other rows have „100“, „1000“ there | TEST Birke, 1, 250.00 | the same |
+| TEST Birke / 1 / 50,00 €; TEST Birke / 1 / € 250,00 | 50.00; 250.00 | the same (cannot be the rest of a thousand) |
+| TEST Birke / rm / 1.250,00 € or € 250,00 or EUR 250,00 or ab 250,00 € | 1250.00; 250.00 | the same |
+
+**Tests:** 3 new cases in `FieldsTest.kt`, 2 red before (the third holds what must stay), 37 of 37 green now. Scanner complete: 350, 0 failed, 224 skipped (walks).
+40,000 random price lists, old against new: only rows of these two kinds come out differently, each of them is named, nothing else changed.
+**Limit:** an article with a number as unit in a list of words („1“ among „rm“) and a price from 100 to 999 € is named although it may be right. The
+user sees it and can type it in.
+
+## 2026-12-25 03:59 UTC #20 Bank columns: the right column first, and a way out of a wrong choice (your #11)
+**Three things you should know first:**
+1. **It was not only Sparkasse and Volksbank.** Commerzbank names the user's own account, too: it became payer and IBAN. The Sparkasse card took the
+   amount in the other currency. The older Postbank file read nothing at all.
+2. **A remembered wrong payer is corrected without a question, and known payments are still known.** Every line is also compared as it was read with the
+   old choice. Without that, the next file would have brought in each known payment once more under the right name, ready to be booked twice.
+3. **Lines already stored with the wrong payer keep the bank's name.** Open point for you, see below.
+
+**Rules now:** for each word the exact name wins before „contains“. Never proposed: as payer or IBAN a column that names the own account
+(…Auftragskonto, …Auftraggeberkonto, …Kontoinhaber, Eigene…), nor a bank name, BIC or „abweichend…“; as amount anything with Ursprung, Original,
+Fremdwährung, Gebühr, Saldo. Only such an amount there = „bitte wählen“, no proposal. ä/ae, ö/oe, ü/ue, ß/ss count as equal.
+A choice is remembered only when at least one line could be read. Otherwise the app says so and asks again with the last choice filled in. A remembered
+choice that reads nothing is asked again, also one with a wrong amount column when there is a better one (it can read a line now and then: a returned
+direct debit). All lines known = quiet, as before. A file without any line says „In dieser Datei stehen keine Buchungen. …“.
+
+Values, one TEST payment each, old and new code on the same input. „–“ = empty. Payment: 1234.56, TEST Maria, DE00TEST01, RE TEST-1.
+
+| File | Before: amount / payer / IBAN | Now | Header from |
+|---|---|---|---|
+| Sparkasse CSV-CAMT V2, V8 | **nothing read** (Lastschrift Ursprungsbetrag) | 1234.56 / TEST Maria / DE00TEST01 | beancount-sparkasse 0.2.0 (PyPI); V8: smartkontoauszug.de |
+| Sparkasse card (−50,00 USD = −46,10 €) | **−50.00** | −46.10 | the same package |
+| Volksbank | 1234.56 / **TEST Volksbank / DE00TESTEIGEN** | 1234.56 / TEST Maria / DE00TEST01 | Speicherstadt/haben 2496, 2730 |
+| Commerzbank | 1234.56 / – / **DE00TESTEIGEN** | 1234.56 / – / – (names no payer; it stands in the text) | konverter-pro.de, RechnungsFee |
+| Commerzbank, older | 1234.56 / **TEST99 / DE00TESTEIGEN** | 1234.56 / – / – | beancount-commerzbank 0.2.1 (PyPI) |
+| Postbank/Deutsche Bank, date „5.12.2026“ | **nothing read** (the date) | 1234.56 / TEST Maria / DE00TEST01 | RechnungsFee, haben 1582 |
+| Postbank, older (Soll and Haben) | **nothing read** (Umsatzart) | 1234.56 / TEST Maria / DE00TEST01 | haben 1582 |
+| HypoVereinsbank „Empfaenger 1“ | 1234.56 / **–** / – | 1234.56 / TEST Maria / – | memory |
+| „Betrag in Fremdwährung“ before „Betrag“ | **999.00** | 119.00 | memory |
+| only „Betrag in Fremdwährung“ (or Original, Gebühr, Saldo, Ursprung) | **999.00** | no proposal for the amount | memory |
+| Eigene IBAN, Eigener Kontoname | 1234.56 / **TEST Betrieb / DE00TESTEIGEN** | 1234.56 / TEST Maria / DE00TEST01 | memory |
+| DKB new and old, ING (two), Sparkasse MT940, comdirect, Consorsbank | right | the same | beancount-dkb 1.10.0, gist of pce, konverter-pro.de; the last three: memory |
+
+No bank publishes its header. The names of haben, RechnungsFee and gist are as the web search quoted them, I did not open those repositories. Column names
+only, no code. „5.12.2026“ without a leading zero has no source either; it is simply accepted now.
+
+**Tests:** new file `app/src/test/java/de/chc/rechnung/belege/bank/BankColumnsTest.kt` (27 cases: 15 headers, 12 for the remembered choice), 3 new cases in
+`BankCsvColumnsPhoneTest.kt`. Before the change 15 red (counted before the last six cases were added), now all green. Also held: two payers with the
+same day, amount and purpose, one stored = exactly one new; a booked line and one added by hand stay as they are and count; the same file again = 0 new,
+no question; a choice made on purpose stays; a CAMT line is not compared with the old choice. Complete runs: Belege 252, 0 failed (192 skipped = look
+walks). Kontor 1019, **2 failed**, 29 skipped: `EInvoiceRefusedScreenTest` (wrong thread) and `CustomerDocsDarkTest` (90 s timeout), both known, EXC1; neither
+touches the bank. Alone together with the bank tests both were green in 4 of 4 repeats. The complete Kontor run was not repeated.
+**Pictures** (TEST data): `docs/testing/look-261224/19-bank-spalten-phone.png` (before, new bank, wrong choice, nothing read, 2×),
+`19-bank-spalten-tablet.png` (1.0× and 2×). The old text said „Diese Bank kennt die App noch.“; the „nicht“ was missing.
+
+**Open points for you**
+- **Stored lines with the bank's name as payer** stay so, in the review list too. Matching by invoice number and amount works, by name it does not. When two payers
+  paid the same amount with the same text on one day and only one is stored, the app cannot know which one it was: the number of new lines is right, the name of the
+  new one may be that of the stored payment. A repair of stored names would touch users' data: only with your yes.
+- **DKB, outgoing payments:** the payer column holds the user's own name, the shop stands in „Zahlungsempfänger*in“. Yes, the user sees it: „Ausgänge“ shows this
+  name on every payment and uses it to find the supplier (`OutgoingUi.kt:228`, `OutgoingMatch.kt:197`), so there the name never helps. Only looked, not built.
+- **Old Postbank file:** only „Haben“ is read, money that went out is left out without a word. Before, nothing was read at all.
+- Who deliberately chooses „Originalbetrag“ although „Betrag“ exists is asked with every file. The stored choice cannot tell this from the old wrong proposal.
+- Column names are still cut in the field („Beguenstigter/Zahlungspflichtige“), on your list.
+
+**Your point 5, pending lines (only looked): yes, they can be stored twice.** A line „Umsatz vorgemerkt“ (DKB: „Vorgemerkt“ in „Status“) is read like any other.
+When the booked one comes with the next file and the day or the text has changed, it counts as new; only when both are the same is it known.
+Plan: a column named „Info“ or „Status“ whose cell contains „vorgemerkt“ → the line is left out and the result says „2 vorgemerkte Buchungen kommen mit
+dem nächsten Auszug.“ No question, no database change. A CAMT file marks them with the status PDNG; I would check that in the same step. Tests: pending
+then booked = once; only pending lines = a calm sentence, no question about columns. Waiting for your yes.
+
+## 2026-12-25 04:54 UTC #21 Choice buttons: no text is cut any more (finding 11)
+**The first text was cut at the normal text size already:** „Tage nach Rechnung“ (wiederkehrende Rechnung, `RecurringScreens.kt:206`), three buttons in a
+row, 95 dp of text in 92 dp, even at the smallest letters. With large text it was many more.
+
+**Now** (`ChoiceRow` in ui-kit, all places at once): a text that does not fit on its line takes a second line; where a word is too wide for that, fewer
+buttons share a row. Always measured in bold, as the chosen button shows it, so tapping another one moves nothing. `ToggleGrid` (months) is unchanged.
+Name, „ausgewählt“, role and focus frame stay on every button.
+
+**Tests:** new file `app/src/test/java/de/chc/rechnung/look/ChoiceRowFitTest.kt` (8 cases): 7 of 8 red before, 8 of 8 now. Held: at 1.3× and 1.5× the number per
+row and the heights stay when you tap; at 1.0× the same places and heights as before, with and without a choice.
+**Look walks before and after, all six apps, no failed step new:** at 1.0× the one real difference is „Tage nach Rechnung“. A few other pictures differ
+(`b10`, `c09`, `j18`, `j19`, `j23`, `09_kunden_liste`): clock or a list that was still loading, looked at one by one. Cut texts in the Kontor walk, phone at 2×:
+137 → 113, long page at 2×: 125 → 97, tablet at 2×: 28 → 15. Extra apps: 77 of 80 layouts identical, the other 3 are „Rechnung aufteilen“ in Einkauf at 2×, repaired by this.
+Complete Kontor run, together with #22: 1027, 0 failed (29 skipped).
+**Pictures** (before | after, TEST data), `docs/testing/look-261224/`: `20-auswahl-phone-100.png`, `20-auswahl-phone-200.png`, `20-auswahl-tablet-200.png`. Tablet at 1.0× is identical.
+
+**Not repaired by this, seen on the way:** „Seitenbreite/Seitenhöhe (mm)“ in „Neuer Vordruck“ still breaks inside the word at 2×; selection fields still cut their value.
+
+## 2026-12-25 04:54 UTC #22 The notice „Kontor hat gerade nicht geantwortet“ leaves room for the page (finding 13)
+**At 2× on a phone the notice took so much that the page was covered.** Now it takes at most half of the height; a longer text scrolls inside,
+**„Noch einmal versuchen“ is always in view.** Before: 477 of 740 dp.
+
+What is free at 2× on 360×740 now: **Termine**: week, arrows and view choice completely. **Einkauf**: all tabs; the search field is there, but the button
+„Neuer Lieferant“ covers part of it. **Zeiten**: „Neues Projekt“ completely. **Belege**: both tabs. The notice can be read to the end by scrolling.
+**1.0× upright: identical to the byte.**
+
+**One decision before you merge, phone held sideways at 1.0×:** there the notice is limited, too, and scrolls already at the normal text size.
+Before: `18-hinweis-quer-100-vorher.png`, after: `18-hinweis-quer-100-nachher.png`. If you do not want that: `SHARE_SIDEWAYS = false` in `KontorNoticeCard.kt`, one word.
+
+**Tests:** four new files `NoticeRoomTest.kt` (look package of Termine 6, Einkauf 6, Zeiten 7, Belege 7 cases), with the plain compose rule. Without the change
+10 red, now all green. Scanner uses the card without the limit (the notice stands inside its page): 332, 0 failed. Verbund 34, 0 failed.
+Complete Kontor run, together with #21: 1027, 0 failed (29 skipped).
+Complete runs: Termine 343, Einkauf 501 (with #23 and #24 in it), Belege 259, 0 failed. Zeiten 256: 0 failed in two runs, 1 in two others (`TimeEntryLabelsTest`: „Hinzufügen“ still
+off right after typing). **Not caused by this:** without any ui-kit change of mine 3 of 6 complete runs were red with this or a neighbouring test, on a busy machine. Known, EXC1.
+**Pictures:** `18-hinweis-phone-200-vorher-nachher.png` (Termine, Einkauf, Zeiten, Belege) and the two above.
+**Seen, not touched:** the tab „Kontoauszüge (0)“ breaks inside the word at 2×. At 2× the button „Neuer Lieferant“ lies on the search field.
+
+## 2026-12-25 04:54 UTC #23 Einkauf with large text: postcode and town (e), choice buttons (f)
+**e)** At 2× the postcode field showed „0000“ of „00000“. Now postcode and town stand below each other when five digits or a longer town („Mönchengladbach“)
+no longer fit beside each other; from about 1.5× on a 360 dp phone. Decided by these samples, never by what is typed, so no field jumps while typing.
+**Price in the order: only a test, nothing to repair.** Measured with „12.345,67“: 1.0× 72 dp of text in 116 dp; 1.5× 104 in 272; 2× 126 in 272 (there the field has the full width).
+**f)** „Ware/Material“ and „Betriebsausgabe“ were repaired by #21; here only a test that holds it.
+One helper for all rows of two in this app, `einkauf/ui/SideBySide.kt`. **The same idea now exists three times:** here, `BesideOrBelow` (`ZeitenScreens.kt`) and
+`PostalCodeAndCity` (Scanner, `FieldsScreen.kt`). One in ui-kit would be better; not done, not my task.
+**Tests:** new file `einkauf/src/test/java/de/chc/einkauf/look/LargeTextRowsTest.kt` (plain compose rule). 9 cases: before 2 red (town cut at 1.5× and 2×, postcode at 2×), now all green.
+Complete Einkauf run with this step alone: 492, 0 failed (384 skipped = look walks).
+**Pictures:** `docs/testing/look-261224/21-einkauf-lieferant-phone-200.png` (before | after; the fields „Lieferzeit“ and „Zahlungsziel“ in it belong to #24). 1.0× and the tablet are identical to the pixel at every size.
+
+## 2026-12-25 04:54 UTC #24 Einkauf with large text: the other rows of two (g)
+All with the helper from #23. Side by side while no word breaks, otherwise below each other in full width:
+„Lieferzeit/Zahlungsziel“ (supplier), „Packeinheit/Menge je Pack“ and „Artikelnummer beim Lieferanten/Lieferzeit“ (source), „Artikel hinzufügen/Freie Position“ (order).
+Order list: „Alle“ goes to the next line instead of standing upright letter by letter, the chosen filter still shows. Order card: the state goes below the number when both do not fit.
+Stock movements: the quantity goes below the text when the text would break.
+**Tests** in `LargeTextRowsTest.kt`: 1.0×, 1.3×, 1.5×, 2×, among them a long order number with „teilweise geliefert“ and every filter tapped. 18 cases with those of #23: before this step 9 red, now all green.
+Complete Einkauf run: 501, 0 failed.
+**Look walk of the whole app after it:** 1.0× (light and dark) and the tablet at every size identical to the pixel; on the phone at 1.3× to 2× only these screens differ.
+**Pictures:** `docs/testing/look-261224/22-einkauf-reihen-phone-200.png` (before | after).
+
+## 2026-12-25 05:29 UTC #25 Bank columns, your #35: the suspected gap was real, repaired (follow-up to `0ac4a6be`)
+**1. Yes, payments came in twice.** After the question for the columns only today's proposal was filled in: a name or purpose column chosen by hand was gone. And the reading no longer knew the old choice, so known
+payments came in once more under their new name. My tests had missed it. Please merge `0ac4a6be` only together with this commit.
+**Now:** the last choice stays filled in and only the wrong date or amount column is changed. Every earlier choice of a bank is kept, and each payment is also compared as it was read with those, in this file and in every later one,
+also when the user picks other columns himself. No change of the database: the earlier choices are one more row in `bank_csv_mappings` (header + „|#earlier“); an older app does not look for it, the backup takes it along.
+
+**Tests:** 9 new cases (2 through the real dialog with a tap on „Einlesen“, 7 in `BankColumnsTest.kt`), all counted to the exact number. Before: 5 of the first 6 red. Now 43 of 43. Covered: name and purpose chosen by hand;
+another column changed as well; nothing read, closed, tried again; four equal payments, one booked, one ignored, one added by hand, one open: all stay as they are, a fifth is new; another date column; the same file twice more = 0 new.
+Overlapping files with equal payments and columns changed at random: 4,294 files read, none wrong; with the repair switched off the same test finds faults at once. A smaller fixed version of it stays in the tests.
+Kontor `*Bank*` + `*Guide748Belege*`: 78, 0 failed. Belege complete: 259, 4 failed, 192 skipped (look walks). The four are all `NoticeRoomTest` (mine, from `533165f4`), „not idle in 60 s“: the list clock that EXC1's `8c726aa8` repairs, this computer has been on for 11 hours. With only that line added (not committed): 7 of 7 in 8 s. So `8c726aa8` should be merged before or together with my branch. **Not run:** Kontor complete with this commit; that follows with my next package.
+
+**A payment stored earlier with the wrong amount** (50,00 in dollars instead of 46,10): the right one comes in as new, the wrong one **stays, too**; the user sees both and can put the wrong one on „Ignorieren“. Nothing is
+deleted or hidden silently. If it had already been booked with the wrong amount, the right one is offered once more. In practice these are mostly card payments going out. A hint in the app would be a task of its own.
+
+**2. Older Belege app next to the new Kontor: yes, it doubles.** Measured with the code of your branch as it is now, a Volksbank file: old app reads 5 payments, new Kontor the same file with 8 → 3 new, right.
+Then the old app reads the same 8 → **3 more, 11 stored instead of 8**. The other way round nothing doubles. Only payments that the new version stored are hit, and only files with the user's own account in every line.
+Kontor alone cannot prevent it: the old app compares by itself and sends only lines it takes for new. So: a note „bitte alle Apps aktualisieren“. Your decision.
+
+## 2026-12-25 05:44 UTC #26 Every switch, tick box and choice in the settings has a name for TalkBack (finding 7)
+**Before, TalkBack read only „Schalter, aus“, without saying which one.** Now each says its text. **All pictures are identical** (16 full-length ones: settings with and
+without Kleinunternehmer, DATEV, consents; phone and tablet, 1.0× and 2×), so none are added.
+
+| Where | Name | Tap area |
+|---|---|---|
+| E-Rechnung, Abschlagsrechnungen | yes | **new: the whole row** |
+| Kleinunternehmer, Preise inkl. USt, Endpreise | yes | only the switch, as today |
+| Consents at the first start | yes | the whole row, **as it was already** |
+| DATEV: Kontenrahmen, Zahlungen übergeben | yes, „ausgewählt“ too | the whole row, as it was already |
+| „Keine Hausnummer“, Feiertage and the like | yes | the whole row, as it was already |
+| „Ich habe verstanden: Es sind nur Übungsdaten.“ | yes | as today |
+
+**Stored at once, without „Speichern“:** only the DATEV choices. Everything else in the settings waits for „Speichern“.
+**The field in „Umbenennen“** follows as its own commit with a visible label (next mail). An invisible name on a text field can make TalkBack read the name instead of what was typed; Google and Deque
+advise against it (support.google.com/accessibility/android/answer/6378120, docs.deque.com, „Edit Text Value“).
+New in ui-kit (`Controls.kt`): `toggleRow`, `choiceRow`, `rowControl`, `named`.
+**Tests:** new file `app/src/test/java/de/chc/rechnung/look/SwitchNamesTest.kt` (5 cases, 5 red before, 5 green now), among them: a tap on the text of the three tax switches changes nothing. **WIP: the complete Kontor run with this commit is still missing**, it comes next.
+**Not tested:** with a real TalkBack; there is no device here. Checked is what the app hands to it.
+
+## 2026-12-25 05:44 UTC #27 „Umbenennen“: the field has the visible label „Neuer Name“
+`CatalogOptionsScreen` in `BasisdatenScreen.kt`. New test file `app/src/test/java/de/chc/rechnung/look/RenameFieldLabelTest.kt` (1.0× and 2×): 2 red before, 2 green after; it also checks that the typed text is still told and stored.
+After that run I only made each case start with an empty database (the 1.0× picture showed the name the 2× case had stored); not run again yet. **WIP: that and the complete Kontor run are missing.**
+**Picture:** `docs/testing/look-261224/23-umbenennen-phone-200.png` (before | after). The 1.0× picture follows with the next run.
+
+**Where I am (a pause may come):** pushed: bank repair `2c606b34`, finding 7, „Neuer Name“, and for EXC1 the test that shows the double record in `983af234` (`docs/testing/exc2-checks/RecordTwiceAfterKillTest.kt`).
+**Running:** attempts to break the list import at `9753195e`. **Next:** 1. EXM's `BankAskedAgainTest` against the repair, 2. complete Kontor run for `2c606b34` and the two commits after it, 3. list import again once `a9de9975` is repaired, 4. pending bank lines.

@@ -31,12 +31,21 @@ object KontorConnection {
      */
     const val NEEDS_KONTOR = 768L
 
+    /** From this Kontor on a repeated save with the same key gets the first answer ([PendingRequests]). */
+    private const val KNOWS_REQUEST_KEYS = 770L
+
+    /** False also when Kontor is not there: then nothing may be asked again without the user. */
+    fun knowsRequestKeys(context: Context): Boolean =
+        Verbund.findSibling(context, Verbund.KONTOR_PACKAGES)?.let { version(context, it) }?.let { it >= KNOWS_REQUEST_KEYS } ?: false
+
+    private fun version(context: Context, pkg: String): Long? = runCatching { context.packageManager.getPackageInfo(pkg, 0) }.getOrNull()?.let {
+        if (android.os.Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong()
+    }
+
     fun check(context: Context, needs: Long = NEEDS_KONTOR): State {
         val pkg = Verbund.findSibling(context, Verbund.KONTOR_PACKAGES)
             ?: return if (Verbund.KONTOR_PACKAGES.any { Verbund.isInstalled(context, it) }) State.OTHER_KEY else State.MISSING
-        val installed = runCatching { context.packageManager.getPackageInfo(pkg, 0) }.getOrNull()?.let {
-            if (android.os.Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong()
-        }
+        val installed = version(context, pkg)
         if (installed != null && installed < needs) return State.TOO_OLD
         return if (Verbund.call(context, pkg, Verbund.METHOD_CONTRACT) != null) State.CONNECTED else State.SILENT
     }

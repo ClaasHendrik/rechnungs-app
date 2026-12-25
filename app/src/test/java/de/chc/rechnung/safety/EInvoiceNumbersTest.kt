@@ -6,7 +6,6 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -16,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.UI_WAIT_MS
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.data.ReceivedInvoice
 import de.chc.rechnung.domain.ReceivedInvoices
 import de.chc.rechnung.einvoice.EInvoiceReader
@@ -105,7 +105,7 @@ class EInvoiceStoredEarlierTest {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class EInvoiceRefusedScreenTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
 
     @Test fun theReasonIsShownInTheList() {
         val file = File(app.cacheDir, "TEST.xml").apply { writeBytes(quantity("9".repeat(400))) }

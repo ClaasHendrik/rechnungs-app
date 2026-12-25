@@ -150,7 +150,7 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
             de.chc.rechnung.ui.components.AlignedCard {
                 Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Original (optional)", fontWeight = FontWeight.Bold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    de.chc.rechnung.ui.components.ButtonRow {
                         OutlinedButton(onClick = {
                             val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
                             pendingCameraUri = uri
@@ -348,10 +348,7 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
             openAmount = status?.amountDue,
             firstPayment = status?.amountPaid?.signum() != 1,
             onDismiss = { showAddPayment = false },
-            onSave = { amount, date, note ->
-                showAddPayment = false
-                scope.launch { app.invoiceRepository.addPayment(invoiceId, amount, date, note) }
-            }
+            onSave = { amount, date, note, key -> app.invoiceRepository.addPayment(invoiceId, amount, date, note, key) }
         )
     }
     if (showDelete && inv != null) {

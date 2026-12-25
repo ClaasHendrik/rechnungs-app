@@ -46,6 +46,12 @@ internal object BelegeHost {
     /** Kontor's own words when it refused or did not answer. */
     fun refusal(e: Throwable?): String? = (e as? de.chc.belege.KontorRefused)?.message
 
+    /** The file goes to Kontor; the name it has there. */
+    suspend fun handOver(app: de.chc.rechnung.RechnungApp, name: String): String = app.database.pushFile(name) ?: name
+
+    /** Kontor stores receipt, split and corrections together or not at all. Returns the id. */
+    suspend fun saveReceipt(app: de.chc.rechnung.RechnungApp, save: ReceiptSave, newFile: String?): Long = app.database.saveReceipt(save, newFile)
+
     /** This installation's id for level-B correction records – the same id the change-stamp triggers write. */
     fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
 

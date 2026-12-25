@@ -2,7 +2,6 @@ package de.chc.termine
 
 import android.provider.CalendarContract
 import android.provider.CalendarContract.Events
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -11,6 +10,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -77,21 +77,22 @@ class PhoneCalendarEntryTest {
 
 /** Remembers what would go into the phone's calendar. */
 class FakeCalendarStore(var calendar: Long? = 7) : CalendarStore {
-    val events = linkedMapOf<Long, android.content.ContentValues>()
+    val events: MutableMap<Long, android.content.ContentValues> = java.util.Collections.synchronizedMap(linkedMapOf())
     private var next = 100L
     override fun calendarId() = calendar
     override fun upsert(eventId: Long?, values: android.content.ContentValues): Long {
         val id = eventId?.takeIf { it in events } ?: next++
         events[id] = values; return id
     }
-    override fun delete(eventId: Long) { events.remove(eventId) }
+    override fun read(eventId: Long) = events[eventId]?.let { Seen(true, it.getAsString(Events.TITLE), it.getAsLong(Events.DTSTART), it.getAsString(Events.CUSTOM_APP_PACKAGE), it.getAsString(Events.CUSTOM_APP_URI)) } ?: Seen(false)
+    override fun delete(eventId: Long): Boolean { events.remove(eventId); return true }
 }
 
 /** The two modes in the app: „fragen“ offers the hand-over, „immer“ keeps the calendar in step. TEST data only. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class PhoneCalendarUiTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val fake = FakeTermineSource()
     private val store = FakeCalendarStore()
     private lateinit var app: TermineApp
@@ -100,10 +101,10 @@ class PhoneCalendarUiTest {
         app = ApplicationProvider.getApplicationContext()
         app.source = fake; app.kontor = { KontorState.CONNECTED }; app.view = null
         app.changes = { kotlinx.coroutines.flow.flowOf(Unit) }
-        app.calendarStore = store; app.calendarAllowed = { true }
+        app.calendarStore = store; app.calendarAllowed = { true }; app.calendarThread = kotlinx.coroutines.Dispatchers.Unconfined
         app.clock = { LocalDate.of(2026, 12, 21) }
         app.calendarMode = PhoneCalendar.OFF
-        (1L..20L).forEach { app.removeFromCalendar(it) }
+        (1L..20L).forEach { kotlinx.coroutines.runBlocking { app.removeFromCalendar(it) } }
     }
     private fun start() { rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = LocalDate.of(2026, 12, 21)) } }; rule.waitForIdle() }
     private fun click(t: String) { rule.onNodeWithText(t).performScrollTo().performClick(); rule.waitForIdle() }

@@ -1,0 +1,503 @@
+diff --git a/app/src/main/java/de/chc/rechnung/domain/backup/BackupService.kt b/app/src/main/java/de/chc/rechnung/domain/backup/BackupService.kt
+index 0ae9d17a..76c9e50c 100644
+--- a/app/src/main/java/de/chc/rechnung/domain/backup/BackupService.kt
++++ b/app/src/main/java/de/chc/rechnung/domain/backup/BackupService.kt
+@@ -300,14 +300,17 @@ object BackupService {
+     private fun saveLocal(context: Context, name: String, contents: BackupContents, password: String?): File {
+         val file = File(localDir(context), name)
+         writeChecked(contents, file, password)
+-        prune(localDir(context).listFiles()?.filter { it.name.startsWith(FILE_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), LOCAL_KEEP)
++        prune(localDir(context).listFiles()?.filter { it.name.startsWith(FILE_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), LOCAL_KEEP, written = file)
+         return file
+     }
+ 
+-    /** Keeps the newest [keep] files; beyond the newest two only while they fit into [budget]. */
+-    internal fun prune(files: List<File>, keep: Int, budget: Long = LOCAL_BUDGET) {
++    /**
++     * Keeps the newest [keep] files; beyond the newest two only while they fit into [budget]. The one just [written] counts
++     * as the newest whatever its name says: after the clock was put back, older copies carry a later time.
++     */
++    internal fun prune(files: List<File>, keep: Int, budget: Long = LOCAL_BUDGET, written: File? = null) {
+         var total = 0L
+-        files.sortedByDescending { it.name }.forEachIndexed { i, f ->
++        files.sortedWith(compareByDescending<File> { it == written }.thenByDescending { it.name }).forEachIndexed { i, f ->
+             total += f.length()
+             if (i >= keep || (i >= 2 && total > budget)) f.delete()
+         }
+@@ -318,19 +321,20 @@ object BackupService {
+         localDir(context).listFiles()?.filter { it.isFile && !it.name.endsWith(".part") && (it.name.startsWith(FILE_PREFIX) || it.name.startsWith(SAFETY_PREFIX)) }
+             ?.sortedByDescending { it.lastModified() }.orEmpty()
+ 
+-    private fun writeToTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri, name: String, source: File) {
++    private fun writeToTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri, name: String, source: File) = source.inputStream().use { input ->
++        // The copy is open before the target is touched: opening the target empties it, and it can hold the only other backup.
+         val resolver = context.contentResolver
+         when (kind) {
+             BackupConfig.TargetKind.FILE -> {
+                 val out = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull() ?: resolver.openOutputStream(uri, "w")
+-                (out ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { out2 -> source.inputStream().use { it.copyTo(out2) } }
++                (out ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { input.copyTo(it) }
+             }
+             BackupConfig.TargetKind.FOLDER -> {
+                 val dir = DocumentFile.fromTreeUri(context, uri) ?: throw de.chc.rechnung.ui.components.Refusal("Der Ordner wurde nicht gefunden. Bitte wählen Sie das Sicherungsziel neu aus.")
+                 if (!dir.canWrite()) throw de.chc.rechnung.ui.components.Refusal("Für den Ordner fehlt die Schreibberechtigung. Bitte wählen Sie das Sicherungsziel neu aus.")
+                 val file = dir.createFile(mimeType(name), name) ?: throw de.chc.rechnung.ui.components.Refusal("In dem Ordner lässt sich keine Datei anlegen. Bitte wählen Sie das Sicherungsziel neu aus.")
+                 try {
+-                    (resolver.openOutputStream(file.uri, "w") ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { out -> source.inputStream().use { it.copyTo(out) } }
++                    (resolver.openOutputStream(file.uri, "w") ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { input.copyTo(it) }
+                 } catch (e: Exception) {
+                     // Half a file must not look like a backup, nor push a good one out of the last ten.
+                     runCatching { file.delete() }
+@@ -340,7 +344,9 @@ object BackupService {
+                     val n = f.name.orEmpty()
+                     n.startsWith(FILE_PREFIX) && (n.endsWith(".zip") || n.endsWith(".rabk"))
+                 }
+-                ours.sortedByDescending { it.name.orEmpty() }.drop(TARGET_KEEP).forEach { it.delete() }
++                // The new file stays whatever its name says (see [prune]). The storage may have named it differently.
++                val new = ours.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> ours.firstOrNull { it.name == n } }
++                ours.sortedWith(compareByDescending<DocumentFile> { it === new }.thenByDescending { it.name.orEmpty() }).drop(TARGET_KEEP).forEach { it.delete() }
+             }
+         }
+     }
+@@ -458,7 +464,7 @@ object BackupService {
+             try {
+                 collect(app).use { writeChecked(it, File(localDir(app), safetyName), null) }
+             } catch (e: Exception) { staged.delete(); throw e }
+-            prune(localDir(app).listFiles()?.filter { it.name.startsWith(SAFETY_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), 3)
++            prune(localDir(app).listFiles()?.filter { it.name.startsWith(SAFETY_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), 3, written = File(localDir(app), safetyName))
+ 
+             // 2. App files, before settings and database: this is the step that could still fail, and it can be undone.
+             val work = try { replaceFiles(app, contents) } catch (e: Exception) { deleteDatabaseFiles(staged); throw e }
+diff --git a/app/src/test/java/de/chc/rechnung/guide/GuideHarness.kt b/app/src/test/java/de/chc/rechnung/guide/GuideHarness.kt
+index 6ec0b3b3..97fe2a15 100644
+--- a/app/src/test/java/de/chc/rechnung/guide/GuideHarness.kt
++++ b/app/src/test/java/de/chc/rechnung/guide/GuideHarness.kt
+@@ -17,7 +17,9 @@ import androidx.compose.ui.geometry.Rect
+ import androidx.compose.ui.semantics.SemanticsNode
+ import androidx.compose.ui.test.performScrollToNode
+ import androidx.compose.ui.test.SemanticsMatcher
++import androidx.compose.ui.test.ComposeTimeoutException
+ import androidx.compose.ui.test.SemanticsNodeInteraction
++import androidx.compose.ui.test.isRoot
+ import androidx.compose.ui.test.hasClickAction
+ import androidx.compose.ui.test.hasContentDescription
+ import androidx.compose.ui.test.hasSetTextAction
+@@ -26,6 +28,7 @@ import androidx.compose.ui.test.onAllNodesWithText
+ import androidx.compose.ui.test.performClick
+ import androidx.compose.ui.test.performScrollTo
+ import androidx.compose.ui.test.performTextInput
++import androidx.compose.ui.semantics.SemanticsProperties
+ import androidx.compose.ui.semantics.getOrNull
+ import androidx.compose.ui.test.performTextReplacement
+ import androidx.test.core.app.ApplicationProvider
+@@ -168,22 +171,57 @@ abstract class GuideHarness {
+      */
+     protected val UI_TIMEOUT_MS = de.chc.rechnung.UI_WAIT_MS
+ 
+-    protected fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = UI_TIMEOUT_MS) {
++    protected fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = UI_TIMEOUT_MS) = tellingWhatIsShown("text „$text“") {
+         compose.waitUntil(timeoutMs) {
+             compose.onAllNodesWithText(text, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+         }
+     }
+ 
+-    protected fun waitFor(matcher: SemanticsMatcher, timeoutMs: Long = UI_TIMEOUT_MS) {
++    protected fun waitFor(matcher: SemanticsMatcher, timeoutMs: Long = UI_TIMEOUT_MS) = tellingWhatIsShown(matcher.description) {
+         compose.waitUntil(timeoutMs) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+     }
+ 
++    /** A wait that ran out fails with what the screen showed instead (771): a rare red run then names its cause itself. */
++    private fun tellingWhatIsShown(wanted: String, wait: () -> Unit) {
++        try { wait() } catch (e: ComposeTimeoutException) { throw AssertionError("not shown in time: $wanted\n${whatIsShown()}", e) }
++    }
++
++    /**
++     * Every text on the screen, window by window, the picture's file, and what the app's other threads are doing (a
++     * database call that hangs shows there). Never throws: it is only called when something else has already failed.
++     */
++    protected fun whatIsShown(): String = buildString {
++        runCatching {
++            compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEachIndexed { i, root ->
++                val seen = mutableListOf<String>()
++                fun walk(n: SemanticsNode) {
++                    n.config.getOrNull(SemanticsProperties.Text)?.forEach { seen += it.text }
++                    n.config.getOrNull(SemanticsProperties.EditableText)?.let { seen += "[${it.text}]" }
++                    n.config.getOrNull(SemanticsProperties.ContentDescription)?.forEach { seen += "($it)" }
++                    n.children.forEach(::walk)
++                }
++                walk(root)
++                appendLine("window ${i + 1} shows: " + seen.joinToString(" | ").ifEmpty { "nothing" })
++            }
++        }.onFailure { appendLine("the texts could not be read: $it") }
++        runCatching {
++            val picture = File(outDir, "raw/failed-${this@GuideHarness.javaClass.simpleName}-${System.nanoTime()}.png").also { it.parentFile!!.mkdirs() }
++            captureScreenRoboImage(picture, RoborazziOptions())
++            appendLine("picture: ${picture.absolutePath}")
++        }.onFailure { appendLine("no picture: $it") }
++        for ((thread, stack) in Thread.getAllStackTraces()) {
++            if (thread === Thread.currentThread() || stack.none { "androidx.room" in it.className || "de.chc" in it.className || "SQLite" in it.className }) continue
++            appendLine("thread ${thread.name} (${thread.state}):")
++            stack.take(30).forEach { appendLine("    at $it") }
++        }
++    }
++
+     protected fun text(t: String, substring: Boolean = false): SemanticsNodeInteraction =
+-        compose.onAllNodes(hasText(t, substring = substring)).onFirstVisible()
++        first(hasText(t, substring = substring))
+ 
+     /** An entry of the navigation rail on the left (Rechnungen, Kunden, Produkte, Vordrucke, Optionen). */
+     protected fun rail(label: String): SemanticsNodeInteraction =
+-        compose.onAllNodes(hasText(label) and androidx.compose.ui.test.isSelectable()).onFirstVisible()
++        first(hasText(label) and androidx.compose.ui.test.isSelectable())
+ 
+     /**
+      * 743 (menu B): opens a screen by its old main-menu name through the new five areas, so tests read the same as
+@@ -196,7 +234,7 @@ abstract class GuideHarness {
+         // 768: the sales tab is labelled „Rechnungen“ like its entry – an entry is never the (selectable) tab itself.
+         fun entry(area: String, e: String) {
+             area(area); waitForText(e)
+-            val node = compose.onAllNodes(hasText(e) and androidx.compose.ui.test.isSelectable().not()).onFirstVisible()
++            val node = first(hasText(e) and androidx.compose.ui.test.isSelectable().not())
+             scrollTo(node); tap(node)
+         }
+         when (dest) {
+@@ -219,21 +257,22 @@ abstract class GuideHarness {
+         }
+     }
+ 
+-    protected fun desc(d: String): SemanticsNodeInteraction = compose.onAllNodes(hasContentDescription(d)).onFirstVisible()
++    protected fun desc(d: String): SemanticsNodeInteraction = first(hasContentDescription(d))
+ 
+     /** A text field by its label, e.g. field("Name"). */
+     protected fun field(label: String): SemanticsNodeInteraction =
+-        compose.onAllNodes(hasSetTextAction() and hasText(label)).onFirstVisible()
++        first(hasSetTextAction() and hasText(label))
+ 
+     /**
+      * Waits (up to [UI_TIMEOUT_MS]) for the node instead of failing at once: right after start a cold test
+      * JVM may not have drawn the first screen yet (0.9.3, same flakiness as the 10 s waits).
++     *
++     * 771: every look asks for the nodes anew. A node collection of the test library keeps the answer of its first
++     * look, so waiting on one and the same collection never found what came a moment later.
+      */
+-    private fun androidx.compose.ui.test.SemanticsNodeInteractionCollection.onFirstVisible(): SemanticsNodeInteraction {
+-        runCatching { compose.waitUntil(UI_TIMEOUT_MS) { fetchSemanticsNodes().isNotEmpty() } }
+-        val nodes = fetchSemanticsNodes()
+-        check(nodes.isNotEmpty()) { "no node found: $this" }
+-        return get(0)
++    private fun first(matcher: SemanticsMatcher): SemanticsNodeInteraction {
++        waitFor(matcher)
++        return compose.onAllNodes(matcher)[0]
+     }
+ 
+     // ---------------------------------------------------------------- acting
+diff --git a/app/src/test/java/de/chc/rechnung/guide/GuideHarnessWaitTest.kt b/app/src/test/java/de/chc/rechnung/guide/GuideHarnessWaitTest.kt
+new file mode 100644
+index 00000000..b3ebf114
+--- /dev/null
++++ b/app/src/test/java/de/chc/rechnung/guide/GuideHarnessWaitTest.kt
+@@ -0,0 +1,57 @@
++package de.chc.rechnung.guide
++
++import androidx.compose.foundation.layout.Column
++import androidx.compose.material3.OutlinedTextField
++import androidx.compose.material3.Text
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.semantics.contentDescription
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.test.assertIsDisplayed
++import androidx.compose.ui.test.hasText
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import org.junit.Assert.assertThrows
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++import kotlin.concurrent.thread
++
++/** The harness finds what appears a moment after it started to look, and says what was there when something never comes. */
++@RunWith(AndroidJUnit4::class)
++@GraphicsMode(GraphicsMode.Mode.NATIVE)
++@Config(qualifiers = "w360dp-h740dp-xhdpi")
++class GuideHarnessWaitTest : GuideHarness() {
++    private val loaded = mutableStateOf(false)
++
++    private fun page() = compose.setContent {
++        Column {
++            Text("TEST Kopf")
++            if (loaded.value) {
++                OutlinedTextField("", {}, label = { Text("TEST Feld") })
++                Text("TEST Text")
++                Text("x", Modifier.semantics { contentDescription = "TEST Knopf" })
++            }
++        }
++    }
++
++    /** The first look is done long before the page has loaded, as with a slow database. */
++    private fun later(find: () -> Unit) {
++        page(); compose.waitForIdle()
++        val loading = thread { Thread.sleep(1_000); loaded.value = true }
++        find()
++        loading.join()
++    }
++
++    @Test fun fieldThatComesLater() = later { field("TEST Feld").assertIsDisplayed() }
++    @Test fun textThatComesLater() = later { text("TEST Text").assertIsDisplayed() }
++    @Test fun descriptionThatComesLater() = later { desc("TEST Knopf").assertIsDisplayed() }
++
++    @Test fun aWaitThatRunsOutSaysWhatWasThere() {
++        page()
++        val e = assertThrows(AssertionError::class.java) { waitFor(hasText("TEST fehlt"), timeoutMs = 500) }
++        assertTrue(e.message, "TEST fehlt" in e.message!! && "window 1 shows: TEST Kopf\n" in e.message!!)
++        assertTrue(e.message, Regex("picture: (.*)").find(e.message!!)!!.groupValues[1].let { java.io.File(it) }.let { it.length() > 0 && it.delete() })
++    }
++}
+diff --git a/app/src/test/java/de/chc/rechnung/look/RenameFieldLabelTest.kt b/app/src/test/java/de/chc/rechnung/look/RenameFieldLabelTest.kt
+index 4684a7f4..14170ece 100644
+--- a/app/src/test/java/de/chc/rechnung/look/RenameFieldLabelTest.kt
++++ b/app/src/test/java/de/chc/rechnung/look/RenameFieldLabelTest.kt
+@@ -18,7 +18,6 @@ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.flow.first
+ import kotlinx.coroutines.runBlocking
+ import org.junit.Assert.assertEquals
+-import org.junit.Assert.assertTrue
+ import org.junit.Test
+ import org.junit.runner.RunWith
+ import org.robolectric.RuntimeEnvironment
+@@ -47,8 +46,12 @@ class RenameFieldLabelTest : GuideHarness() {
+         compose.onNode(field).performTextReplacement("TEST Birke")
+         assertEquals("the typed text is still told", "TEST Birke", said().getOrNull(SemanticsProperties.EditableText)?.text)
+         compose.onNode(hasText("Speichern") and androidx.compose.ui.test.hasAnyAncestor(isDialog())).performClick()
++        // Not the text: it stands in the field of the dialog already, so waiting for it would not wait for the saving.
++        fun saved() = runBlocking { app.database.attributeOptionDao().observeForCategory(catalog.id).first() }.count { it.label == "TEST Birke" }
++        compose.waitUntil(UI_TIMEOUT_MS) { saved() > 0 }
++        assertEquals("saved once", 1, saved())
++        compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+         waitFor(hasText("TEST Birke"))
+-        assertTrue(runBlocking { app.database.attributeOptionDao().observeForCategory(catalog.id).first() }.count { it.label == "TEST Birke" } == 1)
+     }
+ 
+     @Test fun phone() = check(1f, "phone-100")
+diff --git a/app/src/test/java/de/chc/rechnung/safety/BackupWrongClockTest.kt b/app/src/test/java/de/chc/rechnung/safety/BackupWrongClockTest.kt
+new file mode 100644
+index 00000000..3d5645d8
+--- /dev/null
++++ b/app/src/test/java/de/chc/rechnung/safety/BackupWrongClockTest.kt
+@@ -0,0 +1,215 @@
++package de.chc.rechnung.safety
++
++import android.content.ContentProvider
++import android.content.ContentValues
++import android.database.Cursor
++import android.database.MatrixCursor
++import android.net.Uri
++import android.os.Bundle
++import android.os.ParcelFileDescriptor
++import android.provider.DocumentsContract
++import android.provider.DocumentsContract.Document
++import androidx.test.core.app.ApplicationProvider
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import de.chc.rechnung.RechnungApp
++import de.chc.rechnung.data.AppDatabase
++import de.chc.rechnung.data.Customer
++import de.chc.rechnung.domain.backup.BackupArchive
++import de.chc.rechnung.domain.backup.BackupConfig
++import de.chc.rechnung.domain.backup.BackupService
++import kotlinx.coroutines.runBlocking
++import org.junit.Assert.assertArrayEquals
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Before
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.Robolectric
++import java.io.File
++import java.time.LocalDateTime
++import java.time.format.DateTimeFormatter
++import kotlin.random.Random
++
++/**
++ * A storage place as other apps offer it: real files in [root], reached only through Android's document calls. A plain
++ * provider, because the test environment asks with a query that Android's own DocumentsProvider no longer answers.
++ */
++class TestDocuments : ContentProvider() {
++    override fun onCreate() = true
++    private fun file(uri: Uri) = DocumentsContract.getDocumentId(uri).let { if (it == ROOT) root else File(root, it.removePrefix(FIRST)) }
++    private fun document(tree: Uri, id: String) = if (DocumentsContract.isTreeUri(tree)) DocumentsContract.buildDocumentUriUsingTree(tree, id) else DocumentsContract.buildDocumentUri(AUTHORITY, id)
++
++    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, order: String?): Cursor {
++        val c = MatrixCursor(projection!!)
++        val files = if (uri.lastPathSegment == "children") root.listFiles()!!.sorted() else listOf(file(uri)).filter { it.exists() && !DocumentsContract.getDocumentId(uri).startsWith(FIRST) }
++        for (f in files) c.newRow().add(Document.COLUMN_DOCUMENT_ID, if (f == root) ROOT else f.name).add(Document.COLUMN_DISPLAY_NAME, f.name)
++            .add(Document.COLUMN_MIME_TYPE, if (f.isDirectory) Document.MIME_TYPE_DIR else "application/octet-stream")
++            .add(Document.COLUMN_FLAGS, if (f.isDirectory) Document.FLAG_DIR_SUPPORTS_CREATE else Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE)
++        return c
++    }
++
++    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
++        @Suppress("DEPRECATION") val uri = extras!!.getParcelable<Uri>("uri")!!
++        return when (method) {
++            "android:createDocument" -> {
++                // As Android's own storage does it: a name that is taken gets a number.
++                val wanted = extras.getString(Document.COLUMN_DISPLAY_NAME)!!; val dot = wanted.lastIndexOf('.')
++                val name = generateSequence(0) { it + 1 }.map { if (it == 0) wanted else "${wanted.take(dot)} ($it)${wanted.drop(dot)}" }.first { !File(root, it).exists() }
++                File(root, name).createNewFile()
++                Bundle().apply { putParcelable("uri", document(uri, if (newAddress) FIRST + name else name)) }
++            }
++            "android:deleteDocument" -> { file(uri).delete(); Bundle() }
++            else -> error(method)
++        }
++    }
++
++    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor = ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.parseMode(mode))
++    override fun getType(uri: Uri): String? = null
++    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
++    override fun delete(uri: Uri, selection: String?, args: Array<out String>?) = 0
++    override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<out String>?) = 0
++
++    companion object {
++        const val AUTHORITY = "de.chc.rechnung.test.documents"
++        const val ROOT = "root"
++        lateinit var root: File
++        /** A new file can only be written at the address it got first; after that it is listed under another one. */
++        var newAddress = false
++        private const val FIRST = "first-"
++    }
++}
++
++/**
++ * The phone's clock was ahead and is right again, or it is the hour that comes twice in autumn: the copies on the phone carry
++ * a later time than the backup made now. That backup must stay, on the phone and at its target.
++ */
++@RunWith(AndroidJUnit4::class)
++class BackupWrongClockTest {
++    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
++    private val config get() = BackupConfig(app)
++    private val local get() = BackupService.localDir(app)
++    private val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm")
++
++    @Before fun place() {
++        AppDatabase.closeAndReset() // each test has its own files folder
++        TestDocuments.newAddress = false
++        TestDocuments.root = File(app.cacheDir, "place").apply { deleteRecursively(); mkdirs() }
++        Robolectric.buildContentProvider(TestDocuments::class.java).create(TestDocuments.AUTHORITY)
++        config.clearTarget()
++        local.listFiles()!!.forEach { it.delete() }
++        runBlocking { app.database.customerDao().upsert(Customer(name = "TEST Neueste Daten")) }
++    }
++
++    private fun name(at: LocalDateTime) = BackupService.fileName(encrypted = false, now = at, manual = true)
++    private fun inYears(n: Int, dir: File) = (1..n).map { File(dir, "${BackupService.FILE_PREFIX}2099-01-%02d_2100_auto.zip".format(it)).apply { writeText("TEST $it") }.name }
++    private fun rightClock(n: Int, dir: File) = (1..n).map { File(dir, name(LocalDateTime.now().minusDays(it.toLong()))).apply { writeText("TEST $it") }.name }
++    /** Five copies by hand between 2:10 and 2:50, then the clock goes back and it is 2:05 again. */
++    private fun repeatedHour(dir: File) = (1..5).map { File(dir, name(LocalDateTime.now().plusMinutes(it * 10L))).apply { writeText("TEST $it") }.name }
++
++    private fun toFolder() =
++        config.setTarget(BackupConfig.TargetKind.FOLDER, DocumentsContract.buildTreeDocumentUri(TestDocuments.AUTHORITY, TestDocuments.ROOT), "TEST Ordner")
++    private fun toFile(): File {
++        val good = File(TestDocuments.root, "Kontor_Backup.zip").apply { writeText("TEST die gute Sicherung von gestern") }
++        config.setTarget(BackupConfig.TargetKind.FILE, DocumentsContract.buildDocumentUri(TestDocuments.AUTHORITY, good.name), "TEST Datei")
++        return good
++    }
++
++    private fun backup(): BackupService.RunResult = runBlocking { BackupService.run(app, force = true) }
++    private fun names(dir: File) = dir.list()!!.sorted()
++    private fun assertWhole(f: File) {
++        assertTrue("${f.name} is there, ${names(f.parentFile!!)}", f.exists())
++        assertTrue("${f.name} holds the database", BackupArchive.openFile(f, null).use { BackupArchive.ENTRY_DATABASE in BackupArchive.hashes(it) })
++    }
++    private fun done(r: BackupService.RunResult): String { assertTrue("$r", r is BackupService.RunResult.Done); return (r as BackupService.RunResult.Done).fileName }
++
++    /** What must hold with every clock: the new backup lies on the phone and there are five, no more. */
++    private fun checkPhone(prepare: (File) -> List<String>) {
++        val old = prepare(local)
++        val new = done(backup())
++        assertWhole(File(local, new))
++        assertEquals((old.sortedDescending().take(4) + new).sorted(), names(local))
++    }
++    @Test fun phoneClockWasAhead() = checkPhone { inYears(5, it) }
++    @Test fun phoneHourThatComesTwice() = checkPhone(::repeatedHour)
++    @Test fun phoneRightClock() = checkPhone { rightClock(5, it) }
++
++    private fun checkFolder(prepareLocal: (File) -> List<String>, prepare: (File) -> List<String>) {
++        toFolder(); prepareLocal(local)
++        val old = prepare(TestDocuments.root)
++        val new = done(backup())
++        assertWhole(File(TestDocuments.root, new))
++        assertEquals((old.sortedDescending().take(9) + new).sorted(), names(TestDocuments.root))
++    }
++    @Test fun folderClockWasAheadPhoneFull() = checkFolder({ inYears(5, it) }, { inYears(3, it) })
++    @Test fun folderClockWasAheadFolderFull() = checkFolder({ emptyList() }, { inYears(10, it) })
++    @Test fun folderHourThatComesTwice() = checkFolder(::repeatedHour, ::repeatedHour)
++    @Test fun folderRightClock() = checkFolder({ rightClock(5, it) }, { rightClock(10, it) })
++
++    /** The storage gave the new file another name: it is still the one that stays. */
++    @Test fun folderNameWasTaken() {
++        toFolder(); inYears(10, TestDocuments.root)
++        val now = LocalDateTime.now()
++        val taken = (0L..2L).map { File(TestDocuments.root, name(now.plusMinutes(it))).apply { writeText("TEST alt") }.name }
++        val new = done(backup())
++        assertTrue(new in taken)
++        assertWhole(File(TestDocuments.root, new.removeSuffix(".zip") + " (1).zip"))
++        assertEquals(10, names(TestDocuments.root).size)
++    }
++
++    /** The storage gave the new file another address after writing, the first one is dead: its name is left. */
++    @Test fun folderAddressChanges() {
++        TestDocuments.newAddress = true
++        checkFolder({ emptyList() }, { inYears(10, it) })
++    }
++
++    private fun checkFile(prepare: (File) -> List<String>) {
++        val target = toFile(); prepare(local)
++        val result = backup()
++        assertTrue("the file at the target has ${target.length()} bytes", target.length() > 0)
++        val new = done(result)
++        assertWhole(target)
++        assertArrayEquals(File(local, new).readBytes(), target.readBytes())
++    }
++    @Test fun fileClockWasAhead() = checkFile { inYears(5, it) }
++    @Test fun fileHourThatComesTwice() = checkFile(::repeatedHour)
++    @Test fun fileRightClock() = checkFile { rightClock(5, it) }
++
++    /** The copy made before a restore is the only way back to the data being replaced. */
++    @Test fun safetyCopyBeforeARestore() {
++        val backup = File(app.cacheDir, "TEST.zip").also { f -> runBlocking { BackupService.collect(app).use { BackupService.writeChecked(it, f, null) } } }
++        val old = (1..3).map { File(local, "${BackupService.SAFETY_PREFIX}2099-01-0${it}_210000.zip").apply { writeText("TEST $it") }.name }
++        val new = runBlocking { BackupService.restore(app, (BackupService.inspect(app, backup, null) as BackupService.Inspection.Ok).contents) }
++        assertWhole(File(local, new))
++        assertEquals((old.drop(1) + new).sorted(), names(local))
++    }
++
++    /** Whatever happens to the copy on the phone: the good file at the target is not emptied for nothing. */
++    @Test fun missingCopyLeavesTheTargetAlone() {
++        val write = BackupService::class.java.declaredMethods.single { it.name == "writeToTarget" }.apply { isAccessible = true }
++        fun write(kind: BackupConfig.TargetKind, uri: Uri) = runCatching { write.invoke(BackupService, app, kind, uri, name(LocalDateTime.now()), File(local, "weg.zip")) }
++        val good = toFile(); val before = good.readText()
++        assertTrue(write(BackupConfig.TargetKind.FILE, config.targetUri!!).isFailure)
++        assertEquals(before, good.readText())
++        toFolder(); val list = names(TestDocuments.root)
++        assertTrue(write(BackupConfig.TargetKind.FOLDER, config.targetUri!!).isFailure)
++        assertEquals(list, names(TestDocuments.root))
++    }
++
++    /** With a right clock the new backup is the newest anyway: then the same files stay as before 771, whatever lies there. */
++    @Test fun rightClockKeepsTheSameFilesAsBefore() {
++        val random = Random(771)
++        val dir = File(app.cacheDir, "prune")
++        repeat(2_000) { round ->
++            dir.deleteRecursively(); dir.mkdirs()
++            val now = LocalDateTime.of(2026, 12, 25, 21, 4)
++            val files = (List(random.nextInt(12)) { now.minusMinutes(random.nextLong(1, 20_000)) } + now)
++                .map { File(dir, BackupService.fileName(random.nextBoolean(), it, listOf(true, false, null).random(random))).apply { writeBytes(ByteArray(random.nextInt(1, 50))) } }.distinct()
++            val written = files.last(); val keep = listOf(3, 5).random(random); val budget = random.nextLong(1, 200)
++            // The rule up to 770.
++            var total = 0L
++            val stay = files.sortedByDescending { it.name }.filterIndexed { i, f -> total += f.length(); !(i >= keep || (i >= 2 && total > budget)) }.map { it.name }.sorted()
++            BackupService.prune(files.shuffled(random), keep, budget, written)
++            assertEquals("round $round", stay, names(dir))
++        }
++    }
++}

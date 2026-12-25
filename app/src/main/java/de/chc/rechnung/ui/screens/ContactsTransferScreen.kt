@@ -15,6 +15,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
@@ -82,7 +84,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
     ) { padding ->
         val current = rows
         if (current == null) {
-            Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     "Übertragen werden nur Kontaktdaten: Name, Adresse, Telefon, E-Mail. Rechnungen, Beträge, Steuerstatus und Notizen bleiben in der App.",
                     style = MaterialTheme.typography.bodySmall

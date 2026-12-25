@@ -47,11 +47,20 @@ class InvoiceRepository(
      * all-or-nothing — without this, a process death between the three
      * underlying statements could leave a saved invoice with no line items.
      */
-    suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long {
-        require(invoice.status == InvoiceStatus.DRAFT) { "saveDraft can only be used while status == DRAFT" }
+    suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long = saveDraft(invoice, lineItems, null)
+
+    /**
+     * [formKey] belongs to the opened form ([de.chc.rechnung.ui.components.OneSave]): what is saved from the same form again is the same
+     * invoice, never a second one. If that invoice is issued already, nothing is written and its id comes back.
+     */
+    suspend fun saveDraft(input: Invoice, lineItems: List<InvoiceLineItem>, formKey: String?): Long {
+        require(input.status == InvoiceStatus.DRAFT) { "saveDraft can only be used while status == DRAFT" }
         // However the draft was made (offer, order, project, copy, recurring): it starts with today's tax setting.
-        val stamped = TaxCalculator.asShown(invoice, settingsRepo.settingsFlow.first().isKleinunternehmer)
+        val asShown = TaxCalculator.asShown(input, settingsRepo.settingsFlow.first().isKleinunternehmer)
         return db.withTransaction {
+            val same = formKey?.let { fromForm(it) }?.takeIf { input.id == 0L || it.id == input.id }
+            if (same != null && same.status != InvoiceStatus.DRAFT) return@withTransaction same.id
+            val invoice = if (same != null) asShown.copy(id = same.id) else asShown
             // Pre-launch audit (H2): check the *stored* row's status, not the status on the
             // object the caller happened to pass in - a caller could otherwise overwrite a
             // finalized invoice by constructing one with status = DRAFT and the right id.
@@ -61,15 +70,21 @@ class InvoiceRepository(
             }
             // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
             val stored = if (invoice.id != 0L) db.invoiceDao().getById(invoice.id) else null
-            val returned = db.invoiceDao().upsert(if (stored != null) stamped.copy(internalNote = stored.internalNote) else stamped.copy(internalNote = ""))
+            val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.
             val id = if (invoice.id != 0L) invoice.id else returned
             db.invoiceLineItemDao().deleteForInvoice(id)
             db.invoiceLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(invoiceId = id, position = index) })
+            FormKeys.remember(db, formKey, "invoice", id)
             id
         }
     }
+
+    suspend fun isIssued(id: Long): Boolean = db.invoiceDao().getById(id)?.let { it.status != InvoiceStatus.DRAFT } ?: false
+
+    /** The invoice this form has stored before, if it still exists. */
+    private suspend fun fromForm(formKey: String): Invoice? = FormKeys.stored(db, formKey)?.let { db.invoiceDao().getById(it) }
 
     /**
      * Locks the invoice: assigns the next number of the current year
@@ -87,9 +102,11 @@ class InvoiceRepository(
         val year = today.year
         val series = settings.numberSeriesCode
         val floor = settings.sequenceFloorFor(year)
+        var again = false
         val finalized = db.withTransaction {
             val current = db.invoiceDao().getById(invoiceId) ?: error("Invoice $invoiceId not found")
-            check(current.status == InvoiceStatus.DRAFT) { "Only a draft invoice can be finalized" }
+            // Issued already (a second tap, or from another page): that invoice comes back as it is, never a second number.
+            if (current.status != InvoiceStatus.DRAFT) { again = true; return@withTransaction current }
             val customer = db.customerDao().getById(current.customerId)
             check(!customer?.customerNumber.isNullOrBlank()) { "Customer number missing" }
             // M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory invoice content - refuse rather
@@ -156,6 +173,7 @@ class InvoiceRepository(
             }
             result
         }
+        if (again) return finalized
         settingsRepo.ensureCounterAtLeast(year, finalized.invoiceSeq!! + 1)
         log("Rechnung abgeschlossen", "${finalized.invoiceNumber} · Kunde ${finalized.customerNumber ?: "?"} · Rechnungsdatum ${finalized.invoiceDate}")
         runCatching { onIssued(finalized.id) }
@@ -253,11 +271,17 @@ class InvoiceRepository(
 
     fun observePayments(invoiceId: Long): Flow<List<Payment>> = db.paymentDao().observeForInvoice(invoiceId)
 
-    suspend fun addPayment(invoiceId: Long, amount: Double, date: LocalDate, note: String) {
+    /** [formKey]: one opened dialog stores one payment, however often it is sent. Amounts are never compared: equal payments are allowed. */
+    suspend fun addPayment(invoiceId: Long, amount: Double, date: LocalDate, note: String, formKey: String? = null) {
         // Payments are never deleted (only reversed), so an unusable amount must not get in.
         require(Amounts.isPlausible(amount)) { Amounts.absurdMessage("Der Betrag") }
-        db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = amount, date = date, note = note))
-        log("Zahlung erfasst", "${numberOf(invoiceId)} · ${money(amount)} € · $date" + if (note.isNotBlank()) " · $note" else "")
+        val stored = db.withTransaction {
+            if (FormKeys.stored(db, formKey) != null) return@withTransaction false
+            val id = db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = amount, date = date, note = note))
+            FormKeys.remember(db, formKey, "payment", id)
+            true
+        }
+        if (stored) log("Zahlung erfasst", "${numberOf(invoiceId)} · ${money(amount)} € · $date" + if (note.isNotBlank()) " · $note" else "")
     }
 
     /**

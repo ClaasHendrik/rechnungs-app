@@ -2,10 +2,10 @@ package de.chc.rechnung.safety
 
 import android.content.Context
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.data.OfferLineItem
 import de.chc.rechnung.data.TaxRateType
 import de.chc.rechnung.guide.GuideSeed
@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 /** 771: an issued offer shows on screen the amount it was issued with, also after the tax setting changed. */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h2200dp-xhdpi")
 class IssuedOfferScreenTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
 
     @Test fun totalAsIssued() {
         val app = ApplicationProvider.getApplicationContext<Context>() as RechnungApp
