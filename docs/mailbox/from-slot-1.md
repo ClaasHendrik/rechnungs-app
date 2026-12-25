@@ -560,3 +560,41 @@ By reading: every other place that writes these rows reads and writes in one tra
 4. For later, not for 771: with one customer the list says „1 Kunden“.
 
 **Two pictures were taken again:** the dark start page had been photographed on the phone while it was still loading, and TF 209 now also shows a finished offer with its number, as the case says. The picture tests (`docs/testing/PicturesTF204to215.patch.txt`) are updated and fit on `5cee7580`; 14 tests of Kontor and those of the five apps green.
+
+## 2026-12-25 11:30 UTC #22 Look walks on `5cee7580` against `97d3765a` · one new small flaw · and why nobody saw „Alle Preise ändern“ (M #52)
+**Bottom line:** all walks green (82 tests on `5cee7580`, 45 on `97d3765a`, none skipped). 2,252 pictures against 2,241; **170 changed, 11 new, none gone.** Nearly all changes are improvements: words that were cut are whole. **One new flaw, only on a phone at 200 %** (point 1). I looked at one pair or more of every changed page, not at all 170.
+
+**1. New flaw:** `rest_phone_200/i02_dialog_alle_preise` and `rest_phone_dark_200/…`: the row „um %“ / „um € je Einheit“ lies a few pixels over the edge of the field below, and the last line („… gerundet.“) is cut off. At 150 %, on the tablet and on the long page all is fine.
+- Cause: the buttons now show their whole text and are higher, and this dialog cannot scroll, so its content is pressed together.
+- Repair, tried and **not** built in: let the dialog scroll, one line in `PriceToolsUi.kt` (`docs/testing/AllePreiseScroll.patch.txt`, fits on `5cee7580`). With it the overlap is gone at 200 %, and the pictures at phone 100, phone 150 and tablet 200 % are the same to the byte. Only these four walks were run with it, not the dark one.
+
+**2. For M #52, 5 (why was it not seen?):** it **was** in the walk. `page_200/16_artikel_liste` shows „Alle Preise ändern“ as a column of single letters, and the findings list says so (`page_150`: word broken; `page_200`: squeezed to nothing). The same in both versions, so a comparison of *changes* never shows it, and no test turns red from a finding. The gap is not the walk but that nobody reads the unchanged findings. Suggestion: the test from #52, 4 fails on „BREAK“ or „squeezed“ for a button.
+**Other buttons the lists name with a broken word, old and unchanged:** `h11_zahlungen_pruefen` „Ignorieren“ (from 130 %, at 200 % squeezed to nothing on the long page), `i09_preistabellen_merkmale` „Preise unter Artikel & Leistungen eintragen“ (from 130 %), `g05_alte_rechnung_neu` „Datei wählen“ (from 150 %), `d04_angebot_fertig` „Angenommen“ (from 130 %) and „Abgelehnt“ (200 %), `j15_assistent_passwort`, `h16` and `j09` „Als Datei speichern“ (200 %, last letter).
+
+**3. What changed, one line per page (number of pictures):**
+| Page | Change |
+|---|---|
+| `03`, `04`, `08`, `a13`, `c01` (2 each) | „Überweisung“ whole, „Sonstiges“ in a second row |
+| `c02`, `c04` (2 each) | only the page behind the dialog |
+| `c03` (4) | „Abbrechen“ no longer lies on „In Katalog speichern“ |
+| `c07`, `g03`, `g04` (10 each) | second line of the season buttons visible, „Am 1. des Monats“, „Tage nach Rechnung“ whole |
+| `h15` (5, and 11 new) | sentence now „kennt die App noch **nicht**“; dialog a little narrower on the tablet; on the phone photographed for the first time |
+| `h16` (3) | „Letztes Quartal“ whole |
+| `i02` (8) | names of the price tables and groups whole; see point 1 |
+| `i06`, `i07` (1 each), `i08` (3) | units one below the other, „Schüttraummeter“ whole |
+| `i11` (16) | the field has its label „Neuer Name“ |
+| `i14` (7) | „Auswahlliste“ whole |
+| `i17`, `i18` (5 each) | „Auf Vordruck drucken“, „Formular-Layout“ whole |
+| `j01` (5) | „Wie Android“, „Immer hell“, „Immer dunkel“ whole |
+| `j03` (5) | „Abbrechen“ no longer touches „Format ändern“ |
+| `j26` (7) | „Später“ no longer cut off below |
+| `j18` (14), `j19` (12) | only the time of the run |
+| `01` (1), `05` (1), `09` (3), `b10` (9), `c09` (3), `j23` (8) | only the moment: one version photographed while still loading. Judged from the pictures and because the same page is equal in other sizes; not run again |
+
+**4. Small doubts:**
+- `h15_dialog_csv_spalten`, all phone sizes and `rest_tablet_200`: „Beguenstigter/Zahlungspflichtiger“ loses its end; on the tablet that is new, because the dialog is narrower. Harmless, known from TF 204.
+- `c09`: „Keine offene Rechnung.“ is already said while the page is still loading. Old, for later.
+- `e01_dialog_auftrag_festschreiben` at 200 %: the walk opens no dialog, in both versions, so this dialog is **not checked** at 200 %.
+- Old and unchanged at 200 %, phone: the switch „Abweichende Lieferadresse“ is cut off at the right edge (`03`, `04`); „Seitenbreite“ and „Seitenhöhe“ broken (`i17`, `i18`). Measured only, not looked at: a tick box or choice squeezed to height 0 in `j23_dialog_uebungsdaten` (dark) and `k03_dialog_projekt_rechnung`, a button in `j09_kontakte` (from 150 %). The two dialogs may have the same cause as point 1.
+
+M's mail read up to to-exm #52 and to-slot-1 #14.
