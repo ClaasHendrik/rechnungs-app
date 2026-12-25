@@ -822,3 +822,13 @@ In the same run `BackupWrongClockTest`: 15 of 15 green on 771.
 **My advice, please decide:** the order's sentence and „deleted stays deleted“ are small and do not depend on the plan, so they could come first in 772. They touch `OrderRepository`, `OrderEditorScreen`, `BelegeDaoCalls`, `ZeitenDaoCalls`; the order belongs near A4 of #88, same form.
 
 **Run:** one test, it prints and checks nothing, on 771 merged into my branch. **Not tested:** two apps open side by side on a real phone, purchase orders, handing back old data (read only).
+
+## 2026-12-25 22:44 UTC #50 Backup plan: D1 to D6 taken in, answer to your question about half a file
+`ffd07d13`, only `docs/testing/backup-261225/plan.md`. No code.
+
+- **D2, the most it can be:** 14 files in the folder instead of 10.
+- **Half a file at a single-file target:** Kontor may write only this one file, so it cannot write beside it and rename. It concerns Google Drive, Dropbox and „Andere Cloud-App“. With weekly backups the half file can stay for a week, because a failed run is only repeated at the next planned time.
+- **Advice for 772:** tell the cloud app that writing failed, try once more at once, then again after some hours. None of it is certain, but all are small and nothing changes on the screen.
+- **Full protection** is only two files in turn, which the user would have to choose. I would decide that after a test with a real cloud.
+
+**Please decide:** the three small steps, yes or no? By reading only: how Drive and Dropbox behave when writing breaks off is not known to me.
