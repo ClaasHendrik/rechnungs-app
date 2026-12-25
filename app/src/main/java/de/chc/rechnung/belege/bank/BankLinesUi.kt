@@ -293,6 +293,27 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankI
             LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 notice?.let { item { Text(it, style = MaterialTheme.typography.bodySmall) } }
                 bookError?.let { item { Text(it, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } }
+                // Next to the sentence that says so; below 25 waiting payments nobody found it.
+                val stillKnown = known.indices.filter { it !in addedAnyway }
+                if (stillKnown.isNotEmpty()) {
+                    item(key = "known") {
+                        TextButton(onClick = { showKnown = !showKnown }) { Text((if (showKnown) "▾ " else "▸ ") + "Schon vorhanden (${stillKnown.size})", fontWeight = FontWeight.Bold) }
+                    }
+                    if (showKnown) {
+                        item(key = "knownInfo") { Text("Diese Zahlungen sind schon gespeichert. War es wirklich noch eine weitere Zahlung? Dann fügen Sie sie hinzu.", style = MaterialTheme.typography.bodySmall) }
+                        items(stillKnown, key = { "known$it" }) { i ->
+                            val p = known[i]
+                            Card(Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("${p.date.format(dmy)} · ${eur.format(p.amount)}", fontWeight = FontWeight.Bold)
+                                    if (p.counterparty.isNotBlank()) Text(p.counterparty)
+                                    if (p.reference.isNotBlank()) Text(p.reference, style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = { addAnyway(i) }) { Text("Trotzdem hinzufügen") }
+                                }
+                            }
+                        }
+                    }
+                }
                 if (lines.isEmpty()) item { Text("Alle eingelesenen Zahlungen sind erledigt.") }
                 items(shown, key = { it.id }) { line ->
                     val match = BankImport.suggest(line, openInvoices)
@@ -317,26 +338,6 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankI
                                         snackbar.showUndo("Zahlung ignoriert", onFailed = { bookError = "Rückgängig machen hat nicht geklappt." }) { BankImport.restore(app, line) }
                                     }
                                 }) { Text("Ignorieren") }
-                            }
-                        }
-                    }
-                }
-                val stillKnown = known.indices.filter { it !in addedAnyway }
-                if (stillKnown.isNotEmpty()) {
-                    item(key = "known") {
-                        TextButton(onClick = { showKnown = !showKnown }) { Text((if (showKnown) "▾ " else "▸ ") + "Schon vorhanden (${stillKnown.size})", fontWeight = FontWeight.Bold) }
-                    }
-                    if (showKnown) {
-                        item(key = "knownInfo") { Text("Diese Zahlungen sind schon gespeichert. War es wirklich noch eine weitere Zahlung? Dann fügen Sie sie hinzu.", style = MaterialTheme.typography.bodySmall) }
-                        items(stillKnown, key = { "known$it" }) { i ->
-                            val p = known[i]
-                            Card(Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("${p.date.format(dmy)} · ${eur.format(p.amount)}", fontWeight = FontWeight.Bold)
-                                    if (p.counterparty.isNotBlank()) Text(p.counterparty)
-                                    if (p.reference.isNotBlank()) Text(p.reference, style = MaterialTheme.typography.bodySmall)
-                                    TextButton(onClick = { addAnyway(i) }) { Text("Trotzdem hinzufügen") }
-                                }
                             }
                         }
                     }
