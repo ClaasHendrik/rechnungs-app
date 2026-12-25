@@ -566,3 +566,9 @@ Seen by reading, not repaired: „Übungsbelege löschen“ in the Belege app sa
 **CAMT INFO and FUTR: nothing changed.** I could not read a definition: the bank and standard documents are not reachable from here. From memory, not confirmed: INFO is told for information only, without a booking; FUTR is on the bank's books with a later value date, so it is not clear whether the same payment comes again as booked. Left out wrongly, a payment would be missing without coming back.
 **For the list after 771:** Scanner, a price list with the titles EK and VK: the app proposes the EK column as the price, because a guessed column goes before the title of the next one. It is only a proposal and can be changed on the page.
 **Running:** complete Kontor run of `df345e02`, about 415 of 557 classes. **After it:** WIP off #26 and #27 if green. **Then, only with EXM's word:** complete Belege and Scanner runs for #29 and this mail.
+
+## 2026-12-25 07:06 UTC #32 Complete Kontor run green: #26 and #27 are no longer WIP
+Complete Kontor run of `df345e02` (bank repair `2c606b34`, names of the switches `a5a17c7`, „Neuer Name“ `1383afc`), with EXM's `BankAskedAgainTest`: **1049 tests, 0 failed, 29 skipped**, 70 minutes.
+Run with the clock line of `8c726aa8` (this computer has been up for more than 11 hours), which is not on this branch: please merge it before or with it.
+**Not in this run:** everything after `df345e02`, so „vorgemerkt“ `0777fa2e`, Belege `e583fd5e` and `75b74a3f`, Scanner `43683b31`. They are covered by EXM's complete run of the larger trial version.
+**Next:** nothing new; the check of the `RequestKeys` repair when EXM says so.
