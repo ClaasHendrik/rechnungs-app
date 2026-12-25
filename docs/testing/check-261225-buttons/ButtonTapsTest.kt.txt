@@ -1,0 +1,179 @@
+package de.chc.rechnung.look
+
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.*
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.belege.BankLine
+import de.chc.rechnung.belege.bank.BankLinesReview
+import de.chc.rechnung.belege.text.DocumentTextSuggestions
+import de.chc.rechnung.belege.ui.SuggestionCard
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.backup.BackupConfig
+import de.chc.rechnung.guide.GuideHarness
+import de.chc.rechnung.guide.GuideSeed
+import de.chc.rechnung.ui.screens.*
+import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.rechnung.zeiten.Zeiten
+import de.chc.rechnung.zeiten.ui.InvoiceFromProjectDialog
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.LocalDate
+
+/** Temporary, second check of #52: every wrapped button is tapped with a finger in its middle and does its own thing. */
+abstract class Zz52(private val scale: Float) : GuideHarness() {
+    @Before fun large() = RuntimeEnvironment.setFontScale(scale)
+    private val log = mutableListOf<String>()
+    private fun show(c: @Composable () -> Unit) { compose.setContent { RechnungTheme { Surface(Modifier.fillMaxSize()) { c() } } }; settle() }
+    private fun settle() { repeat(3) { compose.waitForIdle(); Thread.sleep(120) }; compose.waitForIdle() }
+    private fun b(t: String) = hasText(t) and hasClickAction()
+    private fun find(t: String) {
+        compose.waitUntil(UI_TIMEOUT_MS) {
+            compose.waitForIdle()
+            if (compose.onAllNodes(b(t)).fetchSemanticsNodes().isEmpty()) runCatching { compose.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(b(t)) }
+            compose.onAllNodes(b(t)).fetchSemanticsNodes().isNotEmpty()
+        }
+        runCatching { compose.onAllNodes(b(t))[0].performScrollTo() }
+    }
+    private fun tap(t: String) { find(t); compose.onAllNodes(b(t))[0].performTouchInput { click(center) }; settle() }
+    /** No two of them on top of each other. */
+    private fun apart(vararg ts: String) {
+        ts.forEach { find(it) }
+        val r = ts.map { compose.onAllNodes(b(it))[0].fetchSemanticsNode() }.map { androidx.compose.ui.geometry.Rect(it.positionInRoot, androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat())) }
+        for (i in r.indices) for (j in i + 1 until r.size) assertFalse("${ts[i]} over ${ts[j]}: ${r[i]} ${r[j]}", r[i].overlaps(r[j]))
+    }
+    private fun wait(what: String, c: () -> Boolean) = runCatching { compose.waitUntil(UI_TIMEOUT_MS) { compose.waitForIdle(); c() } }.onFailure { throw AssertionError(what, it) }
+    private fun picked(): String? = shadowOf(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()).nextStartedActivity?.action
+
+    @Test fun products() {
+        seedBase(); show { ProductsScreen(onOpenProduct = {}, onOpenCategories = {}, onBack = {}) }
+        apart("Neue Preistabelle", "Alle Preise ändern")
+        tap("Alle Preise ändern"); waitForText("Welche Preise?"); tap("Abbrechen")
+        tap("Neue Preistabelle"); wait("table dialog") { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(compose.onAllNodesWithText("Welche Preise?").fetchSemanticsNodes().isEmpty())
+    }
+    @Test fun basics() {
+        seedBase(); show { BasisdatenScreen(onBack = {}, onOpenTemplates = {}, onOpenCatalog = {}, onOpenProducts = { log += "products" }) }
+        apart("Neue Preistabelle", "Preise unter Artikel & Leistungen eintragen")
+        tap("Preise unter Artikel & Leistungen eintragen"); assertEquals(listOf("products"), log)
+        tap("Neue Preistabelle"); wait("table dialog") { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
+    }
+    @Test fun backup() {
+        val c = BackupConfig(app); c.setTarget(BackupConfig.TargetKind.FOLDER, Uri.parse("content://TEST/ordner"), "TEST Ordner")
+        show { BackupScreen(onBack = {}, onSetUp = { log += "wizard" }) }
+        apart("Mit Assistent neu einrichten", "Ziel entfernen")
+        tap("Mit Assistent neu einrichten"); assertEquals(listOf("wizard"), log); assertNotNull(BackupConfig(app).targetKind)
+        tap("Ziel entfernen"); assertNull(BackupConfig(app).targetKind); assertEquals(1, log.size)
+    }
+    @Test fun backupAlert() {
+        BackupConfig(app).recordError("TEST Ordner nicht erreichbar.", System.currentTimeMillis())
+        show { BackupAlert(onOpenBackup = { log += "open" }, showNotSetUp = false) }
+        apart("Jetzt sichern", "Einstellungen")
+        tap("Einstellungen"); assertEquals(listOf("open"), log)
+        tap("Jetzt sichern"); wait("a backup") { compose.onAllNodes(b("Jetzt sichern")).fetchSemanticsNodes().isEmpty() || BackupConfig(app).lastSuccessAt > 0 }
+        assertEquals(1, log.size)
+    }
+    @Test fun numbers() {
+        show { NumberFormatScreen(onBack = {}) }
+        compose.onAllNodes(hasSetTextAction())[0].performScrollTo().performTextReplacement("TE"); settle()
+        apart("Speichern", "Vorgabe")
+        tap("Speichern"); waitForText("Gespeichert.")
+        assertTrue(compose.onAllNodes(hasSetTextAction() and hasText("TE", substring = true)).fetchSemanticsNodes().isNotEmpty())
+        tap("Vorgabe"); assertTrue(compose.onAllNodes(hasSetTextAction() and hasText("TE")).fetchSemanticsNodes().isEmpty())
+    }
+    @Test fun oldInvoice() {
+        show { ImportInvoiceScreen(presetCustomerId = 0L, onDone = {}) }
+        apart("Foto aufnehmen", "Datei wählen")
+        tap("Datei wählen"); assertEquals("android.intent.action.OPEN_DOCUMENT", picked())
+        tap("Foto aufnehmen"); assertTrue(picked().let { it == "android.media.action.IMAGE_CAPTURE" || it!!.contains("PERMISSION") })
+    }
+    @Test fun form() {
+        seedBase()
+        val photo = File(app.filesDir, "TEST-Vordruck.png")
+        photo.outputStream().use { Bitmap.createBitmap(210, 297, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val dao = app.database.invoiceTemplateDao()
+        val form = runBlocking { dao.observeAll().first().first().also { dao.upsert(it.copy(mode = TemplateMode.OVERLAY_ON_BLANK, backgroundImagePath = photo.path)) } }
+        show { TemplateEditorScreen(templateId = form.id, onDone = {}) }
+        apart("Foto aufnehmen", "Datei importieren", "Entfernen")
+        tap("Datei importieren"); assertEquals("android.intent.action.OPEN_DOCUMENT", picked())
+        find("Entfernen"); shot("form_vor"); println("ZZ " + compose.onAllNodes(b("Entfernen")).fetchSemanticsNodes().map { it.boundsInRoot }); tap("Entfernen"); shot("form_nach"); wait("picture gone") { compose.onAllNodes(b("Entfernen")).fetchSemanticsNodes().isEmpty() }
+    }
+    @Test fun suggestion() {
+        show { SuggestionCard(DocumentTextSuggestions.Suggestion(supplier = "TEST Baumarkt", gross = 35.0), onTake = { log += "take" }, onDismiss = { log += "drop" }) }
+        apart("Übernehmen", "Verwerfen"); tap("Verwerfen"); tap("Übernehmen"); assertEquals(listOf("drop", "take"), log)
+    }
+    @Test fun payments() {
+        seedBase()
+        val today = LocalDate.now(); val db = app.database
+        runBlocking {
+            val c = GuideSeed.addCustomer(app, Customer(customerNumber = "10008", name = "TEST Kunde", street = "TEST Weg", houseNumber = "1", postalCode = "02943", city = "TEST Ort"))
+            val i = GuideSeed.draft(app, c, 2.0); app.invoiceRepository.finalize(i, today); val open = app.invoiceRepository.getInvoiceWithLineItems(i)!!
+            db.bankLineDao().insert(BankLine(bookingDate = today, amount = open.lineItems.sumOf { it.quantity * it.unitPriceNet }, counterparty = "TEST Kunde", reference = "Rechnung ${open.invoice.invoiceNumber}", dedupeKey = "TEST-1", source = "CAMT"))
+        }
+        show { BankLinesReview(onClose = {}) }
+        apart("Buchen", "Andere", "Ignorieren")
+        tap("Andere"); wait("list of invoices") { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }; tap("Abbrechen")
+        tap("Buchen"); wait("booked") { runBlocking { db.bankLineDao().observeAll().first() }.single().status == "BOOKED" }
+    }
+
+    // ------------------------------------------------ dialogs, with what is left of the screen when the keyboard is open
+    @Test fun bulkPrice() {
+        seedBase()
+        runBlocking { repeat(30) { app.database.productDao().upsert(Product(name = "TEST Artikel $it", unit = "Stunde", defaultUnitPriceNet = 55.0 + it, catalogGroup = if (it % 2 == 0) "Arbeitszeit" else "Material")) } }
+        show { ProductsScreen(onOpenProduct = {}, onOpenCategories = {}, onBack = {}) }
+        tap("Alle Preise ändern"); waitForText("Welche Preise?"); shot("preis_leer")
+        for (t in listOf("Warengruppe „Arbeitszeit“", "Warengruppe „Material“", "um € je Einheit", "um %")) { val n = compose.onNode(b(t) and hasAnyAncestor(isDialog())); n.performScrollTo().assertIsDisplayed(); n.performTouchInput { click(center) }; settle() }
+        val f = compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())); f.performScrollTo().performTextReplacement("5"); settle()
+        waitForText("Vorschau: 15 von 15", substring = true); f.performScrollTo().assertIsDisplayed(); shot("preis_vorschau")
+        compose.onNode(hasText("Bereits geschriebene", substring = true)).performScrollTo().assertIsDisplayed(); shot("preis_ende")
+        compose.onNode(hasText("15 Preise ändern") and hasClickAction()).assertIsDisplayed().performTouchInput { click(center) }
+        waitForText("Erledigt: 15 Preise geändert.", substring = true)
+        runBlocking { val p = app.database.productDao().observeAll().first(); assertEquals(15, p.count { it.name.startsWith("TEST Artikel") && it.defaultUnitPriceNet != 55.0 + it.name.substringAfterLast(' ').toInt() }) }
+    }
+    @Test fun projectInvoice() {
+        val project = runBlocking { app.database.projectDao().upsert(de.chc.rechnung.zeiten.Project(name = "TEST Projekt")) }
+        show { InvoiceFromProjectDialog(projectId = project, onDismiss = { log += "dismiss" }, onCreated = { log += "created" }, onError = { it?.let { log += "error" } }) }
+        shot("rechnung")
+        val last = Zeiten.InvoiceMode.entries.last()
+        val row = compose.onNode(isSelectable() and hasText(last.label)); row.performScrollTo().performTouchInput { click(center) }; settle(); row.assertIsSelected()
+        compose.onNode(b("Entwurf erstellen")).assertIsDisplayed(); compose.onNode(b("Abbrechen")).assertIsDisplayed().performTouchInput { click(center) }; settle()
+        assertEquals(listOf("dismiss"), log)
+    }
+    @Test fun practice() {
+        seedBase(); show { SettingsScreen(onBack = {}) }
+        tap("App"); tap("Übungsdaten löschen …"); waitForText("Gelöscht werden", substring = true); shot("uebung")
+        compose.onNode(b("Jetzt löschen")).assertIsNotEnabled()
+        compose.onNode(hasText("Ich habe verstanden", substring = true) and hasClickAction()).performScrollTo().performTouchInput { click(center) }; settle()
+        compose.onNode(b("Jetzt löschen")).assertIsEnabled().assertIsDisplayed()
+        compose.onNode(isToggleable() and hasAnyAncestor(isDialog())).performScrollTo().performTouchInput { click(center) }; settle(); compose.onNode(b("Jetzt löschen")).assertIsNotEnabled()
+    }
+    @Test fun inspector() {
+        seedBase(); val form = runBlocking { app.database.invoiceTemplateDao().observeAll().first().first() }
+        runBlocking { app.database.invoiceTemplateDao().upsert(form.copy(mode = TemplateMode.OVERLAY_ON_BLANK)) }
+        show { TemplateEditorScreen(templateId = form.id, onDone = {}) }
+        tap("+ Feld hinzufügen"); shot("menue")
+        val item = compose.onAllNodes(hasClickAction() and hasAnyAncestor(isPopup()))[0]; item.performClick(); settle()
+        find("LEFT"); runCatching { compose.onAllNodes(b("LEFT"))[0].performScrollTo() }; settle(); shot("feld")
+        for (t in listOf("LEFT", "CENTER", "RIGHT")) compose.onAllNodes(b(t)).fetchSemanticsNodes().forEach { println("ZZ ${javaClass.simpleName} $t ${it.size} at ${it.positionInRoot}") }
+    }
+    private fun shot(n: String) { settle(); com.github.takahirom.roborazzi.captureScreenRoboImage(File("build/outputs/zz52/${System.getenv("ZZ") ?: "x"}_${javaClass.simpleName}_$n.png").also { it.parentFile.mkdirs() }) }
+}
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-xhdpi") class Zz52Phone100Test : Zz52(1f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-xhdpi") class Zz52Phone150Test : Zz52(1.5f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-xhdpi") class Zz52Phone200Test : Zz52(2f)
+/** The height that a keyboard leaves. */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h440dp-xhdpi") class Zz52Keyboard100Test : Zz52(1f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h440dp-xhdpi") class Zz52Keyboard200Test : Zz52(2f)
