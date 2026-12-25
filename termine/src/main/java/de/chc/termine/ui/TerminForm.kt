@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +26,6 @@ import de.chc.rechnung.ui.components.FilterChip
 import de.chc.rechnung.ui.components.RadioButton
 import de.chc.rechnung.ui.components.Switch
 import de.chc.rechnung.ui.components.TextButton
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import de.chc.verbund.KontorTermineContract as C
 
@@ -41,7 +39,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
                      /** From Kontor's „Termin planen“ (new appointment only): customer and/or order already chosen. */
                      presetCustomerId: Long? = null, presetOrderId: Long? = null) {
     val app = termineApp()
-    val scope = rememberCoroutineScope()
+    NewFormOpened(id == 0L)
     var base by remember { mutableStateOf<C.Termin?>(null) }
     var title by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf("EINSATZ") }
@@ -74,7 +72,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
     /** Own reminder: null = none („fragen“) or as set („immer“); 0 = none; else minutes before. */
     var reminderMinutes by rememberSaveable { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    var saving by rememberSaving(id == 0L)
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
     var filled by rememberSaveable { mutableStateOf(false) }
 
@@ -117,6 +115,24 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
         else -> null
     }
 
+    LaunchedEffect(saving) {
+        if (!saving) return@LaunchedEffect
+        val (o, a, p) = Triple(link?.takeIf { it.startsWith("O:") }, link?.takeIf { it.startsWith("A:") }, link?.takeIf { it.startsWith("P:") })
+        val t = (base ?: C.Termin(title = title, date = date.toString())).copy(
+            title = title.trim(), kind = kind, date = date.toString(), endDate = if (severalDays && endDate.isAfter(date)) endDate.toString() else null,
+            startMinute = startMin, endMinute = if (startMin == null) null else endMin,
+            customerId = customerId, orderId = o?.drop(2)?.toLong(), offerId = a?.drop(2)?.toLong(), projectId = p?.drop(2)?.toLong(),
+            addressMode = if (customerId == null && addressMode == "CUSTOMER") "OTHER" else addressMode,
+            street = street.trim(), houseNumber = houseNumber.trim(), postalCode = postalCode.trim(), city = city.trim(),
+            workers = workers, repeatRule = repeat, repeatUntil = if (repeat != null && hasUntil) until.toString() else null, notes = notes.trim(),
+            reminderMinutes = reminderMinutes,
+        )
+        val r = app.source.save(t)
+        saving = false
+        // The page is told first: nothing it would wait for (Kontor again, the calendar) may come between.
+        if (r.ok) { onSaved(r.value!!.id); app.calendarFollows(r.value!!.id); app.rescheduleReminders() } else error = r.error
+    }
+
     // Changing an appointment: no form before its content is there.
     if (id != 0L && !filled) {
         WaitingScreen("Termin ändern", onBack, if (loaded) "Diesen Termin gibt es nicht mehr – oder Kontor hat gerade nicht geantwortet." else null)
@@ -126,24 +142,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
     FormScreen(
         title = if (id == 0L) "Neuer Termin" else "Termin ändern", onBack = onBack,
         saveEnabled = title.isNotBlank() && timeError == null && !saving && (id == 0L || base != null), error = timeError ?: error,
-        onSave = {
-            val (o, a, p) = Triple(link?.takeIf { it.startsWith("O:") }, link?.takeIf { it.startsWith("A:") }, link?.takeIf { it.startsWith("P:") })
-            val t = (base ?: C.Termin(title = title, date = date.toString())).copy(
-                title = title.trim(), kind = kind, date = date.toString(), endDate = if (severalDays && endDate.isAfter(date)) endDate.toString() else null,
-                startMinute = startMin, endMinute = if (startMin == null) null else endMin,
-                customerId = customerId, orderId = o?.drop(2)?.toLong(), offerId = a?.drop(2)?.toLong(), projectId = p?.drop(2)?.toLong(),
-                addressMode = if (customerId == null && addressMode == "CUSTOMER") "OTHER" else addressMode,
-                street = street.trim(), houseNumber = houseNumber.trim(), postalCode = postalCode.trim(), city = city.trim(),
-                workers = workers, repeatRule = repeat, repeatUntil = if (repeat != null && hasUntil) until.toString() else null, notes = notes.trim(),
-                reminderMinutes = reminderMinutes,
-            )
-            saving = true
-            scope.launch {
-                val r = app.source.save(t)
-                saving = false
-                if (r.ok) { app.syncCalendar(r.value!!.id); app.rescheduleReminders(); onSaved(r.value!!.id) } else error = r.error
-            }
-        },
+        onSave = { error = null; saving = true },
     ) {
         Field("Titel *", title) { title = it }
         Section("Art")

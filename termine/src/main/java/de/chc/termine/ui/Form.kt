@@ -18,6 +18,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import de.chc.verbund.KontorConnection
 import androidx.compose.ui.Modifier
@@ -34,6 +36,29 @@ import de.chc.rechnung.ui.components.actionButton
 
 @Composable
 internal fun termineApp(): TermineApp = LocalContext.current.applicationContext as TermineApp
+
+/**
+ * „Saving“ of a form. A new record: a page rebuilt while saving (phone turned) is still saving, asks again with the same
+ * key and closes with the answer, so nobody can change and store a second time what is stored already. Kontor silent or
+ * refusing: the form is there as typed. An existing record is not read again yet at that moment, so its form just comes
+ * back. The key is forgotten after an hour, so a page that comes back much later does not save by itself.
+ */
+@Composable
+internal fun rememberSaving(isNew: Boolean): androidx.compose.runtime.MutableState<Boolean> {
+    if (!isNew) return androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    return androidx.compose.runtime.saveable.rememberSaveable(saver = androidx.compose.runtime.saveable.Saver(
+        save = { if (it.value) System.currentTimeMillis() else 0L },
+        restore = { at: Long -> androidx.compose.runtime.mutableStateOf(at > 0 && System.currentTimeMillis() - at < 30 * 60_000L) },
+    )) { androidx.compose.runtime.mutableStateOf(false) }
+}
+
+/** For a form that makes a new record: tells [de.chc.verbund.PendingRequests] once that it was opened, not when it is rebuilt after a turn. */
+@Composable
+internal fun NewFormOpened(isNew: Boolean) {
+    val app = termineApp()
+    var told by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (isNew && !told) { told = true; de.chc.verbund.PendingRequests.formOpened(app) } }
+}
 
 /** Counts „Noch einmal versuchen“: a screen that keys its read on it reads Kontor again. */
 @Composable

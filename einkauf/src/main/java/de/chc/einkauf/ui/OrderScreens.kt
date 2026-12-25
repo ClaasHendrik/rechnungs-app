@@ -163,6 +163,7 @@ internal fun putBackMessage(back: List<C.OrderLine>): String {
 /** [reorderFor]: a supplier id – a new order prefilled with that supplier's lines from the Lager reorder suggestion. */
 fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reorderFor: Long? = null) {
     val app = einkaufApp()
+    NewFormOpened(id == 0L)
     /** null = not read (yet): never the same as „there are none“. */
     var suppliers by remember { mutableStateOf<List<C.Supplier>?>(null) }
     var articles by remember { mutableStateOf<List<C.Article>?>(null) }
@@ -179,7 +180,7 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
     var filled by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    var saving by rememberSaving(id == 0L)
     val retries = kontorRetries()
     LaunchedEffect(id, retries) {
         app.source.suppliers()?.let { suppliers = it }

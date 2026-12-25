@@ -55,11 +55,11 @@ class KontorEinkaufSource(
         val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
         runCatching { C.json(Verbund.call(context, pkg, method, arg)) }.getOrNull()
     }
-    /** A new record ([id] 0): the same save after a lost answer does not make a second one ([PendingRequests]). */
-    private suspend fun save(method: String, id: Long, arg: String): String? = if (id > 0L) call(method, arg) else withContext(Dispatchers.IO) {
-        val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
-        runCatching { C.json(PendingRequests.send(context, method + arg) { Verbund.call(context, pkg, method, arg, it) }) }.getOrNull()
-    }
+    /** A new record ([id] 0): the same save after a lost answer, or from a form rebuilt while saving, does not make a second one ([PendingRequests.ask]). */
+    private suspend fun save(method: String, id: Long, arg: String): String? = if (id > 0L) call(method, arg)
+        else C.json(PendingRequests.ask(context, method + arg) { extras ->
+            runCatching { KontorClient.kontorPackage(context)?.let { send(it, method, arg, extras) } }.getOrNull()
+        })
     /** A read without an answer is said on screen („Noch einmal versuchen“); it never counts as „nothing there“. */
     private fun <T : Any> T?.said(): T? = also { if (it == null) KontorConnection.reportFailedRead() }
 
