@@ -125,6 +125,11 @@ class PhoneContactPickerTest {
         val typed = CustomerForm(name = "TEST", street = "TEST-Allee", houseNumber = "9", city = "TEST-Stadt", email = "alt@example.org")
         assertEquals(typed.copy(name = "TEST Maria Muster", phone = "030 000"), typed.fromContact(picked!!))
     }
+    /** An entry without a number never replaces one that is there, whatever its kind and place. */
+    @Test fun anEmptyMobileEntryReplacesNothing() {
+        rows = listOf(number("", Phone.TYPE_HOME), number("030 000", Phone.TYPE_HOME), number(" ", Phone.TYPE_MOBILE), row(Phone.CONTENT_ITEM_TYPE, Phone.NUMBER to null, Phone.TYPE to Phone.TYPE_MOBILE))
+        answer = { ok(session) }; tap(new = true); arrived(); assertEquals("030 000", picked!!.phone)
+    }
     @Test fun cancelledChangesNothing() {
         answer = { ActivityResult(Activity.RESULT_CANCELED, null) }; tap(new = true); repeat(5) { Thread.sleep(50); compose.waitForIdle() }
         assertNull(picked); assertNull(ShadowToast.getLatestToast())

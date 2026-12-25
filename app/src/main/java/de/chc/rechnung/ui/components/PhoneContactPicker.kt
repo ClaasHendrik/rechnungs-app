@@ -108,7 +108,7 @@ object PhoneContacts {
         var phone = ""; var email = ""; var street = ""; var postal = ""; var city = ""; var country = ""
         while (c.moveToNext()) {
             when (c.getString(0)) {
-                Phone.CONTENT_ITEM_TYPE -> if (phone.isEmpty() || c.getInt(2) == Phone.TYPE_MOBILE) phone = c.getString(1).orEmpty()
+                Phone.CONTENT_ITEM_TYPE -> c.getString(1)?.takeIf { it.isNotBlank() }?.let { if (phone.isEmpty() || c.getInt(2) == Phone.TYPE_MOBILE) phone = it }
                 Email.CONTENT_ITEM_TYPE -> if (email.isEmpty()) email = c.getString(1).orEmpty()
                 StructuredPostal.CONTENT_ITEM_TYPE -> if (street.isEmpty() && city.isEmpty()) {
                     street = c.getString(3).orEmpty(); postal = c.getString(4).orEmpty()
