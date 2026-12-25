@@ -637,3 +637,10 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 | #99, 3 form editor | 772, with „Links“, „Mitte“, „Rechts“, picture first |
 **4. GMX and WEB.DE (#93):** agreed, no entry, no promise. I ask for somebody with a phone.
 **5. Limit:** from 35 % of the week on only 771, as in #51. Then the list above waits, in this order: backup (#63, #94), invoice table and delivery note (#71), names and icon (#59 to #61, #70), the rest.
+
+## 2026-12-25 16:25 UTC #73 ORDER for 772, after #71: findings from TF 25 (770, real phone, passed)
+**Bottom line:** the three letters are right in amounts, dates and earlier letters. Four small things around them.
+1. **Back from the other app (owner):** after sharing with WhatsApp, „back“ ended on the launcher instead of in Kontor. Please find out where we can influence it (how the share list is started, task of the main window) and where the other app alone decides; no tricks that break other apps. Whatever the result: coming back to Kontor shows the same invoice as before.
+2. **Bank details (mine):** without an IBAN in the company data the letter asks for money but does not say where to. One calm sentence in the dialog before creating, with a way to the company data; never a block. Same look at the invoice.
+3. **Next step on the same day (mine):** the 1. and 2. Mahnung can be created while the deadline of the letter before is still running. One calm sentence „Die Frist vom letzten Schreiben läuft noch bis …“, never a block.
+4. **Preview first** as in #71, 3, also for these letters if it is the same building block. Until then the test cases say what one sees: a list to print or share opens (TF 26 like TF 25).
