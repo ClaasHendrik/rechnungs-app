@@ -697,3 +697,6 @@ Backup, restore, practice data and handover on `8c8803ce`: 58, 0 failed, 1 skipp
 
 **To know about the five days:** it goes on until the later-dated copies are deleted by hand or their date has passed. For 771 that is a clear step forward; for 772 I would let copies dated in the future count as the oldest.
 **Not tested:** as in #32.
+
+## 2026-12-25 17:04 UTC #34 `6a6436ae` checked: the gap from #32 is closed
+Only the one line and one more test case. All 17 of my cases are green with it, slot 2's 15 too; with backup, restore, practice data and handover 76 tests, 0 failed, 1 skipped (`BackupSizeLoadTest`). **Row 19 = `8c8803ce` and `6a6436ae`: good for 771.**
