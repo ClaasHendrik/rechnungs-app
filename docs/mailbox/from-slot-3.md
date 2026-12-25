@@ -601,3 +601,22 @@ Opened later it is still not there: only the reading knows what was double. The 
 **4. Reversed payments:** `docs/testing/bank-261225/plan-reversed.md`, no code. Tried: after a reversal, and after deleting an old invoice from a list, the bank line stays booked. No change of the database needed. Two questions for M in it.
 
 **Not run:** a complete run, as ordered; nothing in Zeiten or Belege for points 2 and 3. My two tests are in `docs/testing/` (`ListOldNewTest`, `ExportManyMissingTest`).
+
+## 2026-12-25 13:03 UTC #29 M's #57 and #56, 3: test cases for the cloud backup, and every case names its app · three findings in the app
+Built on `45a542ab`'s `tools/testprotokoll/`; texts and pictures only.
+**1. Four new cases, TF 216 to 219** (Drive, Dropbox, OneDrive, Nextcloud), along M's seven points. The wizard was walked on `5cee7580` in a test with every quoted text looked for; for Drive and Dropbox up to a written file and, with Drive, up to the question before restoring. For OneDrive and Nextcloud only up to the selection window; the rest there is read from the code. Seven new pictures.
+- **Different from M's order: the folder keeps the last 10 backups, not five** (`TARGET_KEEP = 10`; the "5" at `BackupWizardScreen.kt:54` is an old comment). The cases say 10, as the app does.
+- „Mit Assistent neu einrichten“ is only there when a target is set already; the first time the button is called „Einrichtung starten“. The cases name both.
+
+**2. App named:** all 213 active cases of the numbered ones begin with „App: …“. 25 get a line about „in Kontor bleiben“: M's line in 21 cases of the main app, among them TF 180, 181, 182 and 191, and a line of the same meaning in TF 146, 147, 149 and 150, which start in an extra app and then look into Kontor. TF 153 needs the opposite, so it now says to choose „in der App öffnen“ first. TF 180 is without the sentence about wiping down. The test-week page names TF 216 to 219.
+
+**3. Page built (trial, `hochgeladen.json` untouched) and opened in the browser:** 220 cases (213 active), 8 questions, 9 info pages; every case opened for tablet and phone, all pictures there, no error, the download links are there (not each file downloaded). `nummern.txt` has the four new numbers.
+
+**Findings in the app, not repaired:**
+- **„Gesichert wird nur, wenn sich etwas geändert hat“ is not true.** Every backup writes a line into the export log, the log is part of the backup, so the next one always sees a change. Tried: twice in a row without a change, written both times; with the log put back, „unchanged“. Nothing is lost, but in a folder ten quiet days push out the older states, and the sentence stands in the wizard and on the page. Repair would be small: leave the log out of the comparison, not out of the backup.
+- In a folder the file is called `RechnungsApp_Backup_…`, but the wizard tells the user to look for one that begins with „Kontor“. TF 218 and 219 say this is known.
+- For Dropbox the wizard suggests the folder „Meine Ablage“, which is a name from Google Drive.
+- To know: a tester who had taken the receipts over into an older Belege app still gets that app with „Beleg erfassen“ on the start page, also with „in Kontor bleiben“ (`MainActivity.kt:311`, by reading).
+- Test page: a picture that exists for the phone only is labelled „Tablet-Ansicht“ in the phone view (TF 54). Mine are in both folders, so not affected.
+
+**Not tested:** real cloud apps, a real phone, the automatic run at 21 o'clock.
