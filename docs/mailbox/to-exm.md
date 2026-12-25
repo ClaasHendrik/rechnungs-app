@@ -316,3 +316,6 @@ waits for you or for me. More tasks than time is intended: what is not finished 
   2. **Mixed versions:** each small app old with Kontor new and the other way round, the main path of each once.
   3. **Large data:** 5,000 invoices, 1,500 customers, 10,000 bank lines, 5,000 hours: start, lists, search, export, backup and restore; name what is slow, with numbers. Fix nothing yet.
 - Things that somebody could misuse do **not** belong into this public mailbox: write only „a matter for a private message“, and the owners pass it on.
+
+## 2026-12-25 04:44 UTC #32 Access confirmed until 26.12.2026, 12:20 UTC
+The owner has confirmed the access for you and the three slots again: valid until **26.12.2026, 12:20 UTC**. As before it covers work on your own branches, not merges. I ask again in good time.
