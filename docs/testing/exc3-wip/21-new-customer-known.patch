@@ -1,0 +1,54 @@
+diff --git a/app/src/main/java/de/chc/rechnung/umstieg/TabellenImport.kt b/app/src/main/java/de/chc/rechnung/umstieg/TabellenImport.kt
+index 3b8d1e4b..971eedd3 100644
+--- a/app/src/main/java/de/chc/rechnung/umstieg/TabellenImport.kt
++++ b/app/src/main/java/de/chc/rechnung/umstieg/TabellenImport.kt
+@@ -271,6 +271,8 @@ object TabellenImport {
+             byNumber = all.filter { it.customerNumber != null }.associateBy { it.customerNumber!! }
+             return known()
+         }
++        /** A new customer of this list is known at once: its name counts before the number of another one. */
++        fun created(c: Customer) { byName = byName + (key(c.name) to c) }
+     }
+ 
+     /**
+@@ -315,7 +317,8 @@ object TabellenImport {
+                 Art.RECHNUNGEN -> db.withTransaction {
+                     val cname = v.getValue("customer")
+                     val customer = customers.find(cname)
+-                    val customerId = customer?.id ?: db.customerDao().upsert(Customer(name = cname.trim(), isDraft = true)).also { newCustomer = true }
++                    val customerId = customer?.id ?: Customer(name = cname.trim(), isDraft = true).let { new ->
++                        db.customerDao().upsert(new).also { newCustomer = true; customers.created(new.copy(id = it)) } }
+                     val date = parseDate(v.getValue("date"))!!
+                     val gross = parseAmount(v.getValue("gross"))!!
+                     val paid = v.getValue("paid").let { if (it.isBlank()) 0.0 else parseAmount(it) ?: 0.0 }
+diff --git a/app/src/test/java/de/chc/rechnung/safety/OldInvoiceListTest.kt b/app/src/test/java/de/chc/rechnung/safety/OldInvoiceListTest.kt
+index c142790a..3485d533 100644
+--- a/app/src/test/java/de/chc/rechnung/safety/OldInvoiceListTest.kt
++++ b/app/src/test/java/de/chc/rechnung/safety/OldInvoiceListTest.kt
+@@ -59,8 +59,8 @@ class OldInvoiceListTest {
+         val asked = questions { assertEquals(40, TabellenImport.apply(app, v, emptySet()).created) }.map { it.trim().replace(Regex("\\s+"), " ") }
+         fun all(table: String) = asked.count { it.startsWith("SELECT * FROM $table") && "WHERE" !in it }
+         assertEquals("all invoices read", 0, all("invoices"))
+-        // For the first line, which creates the customer, and for the second, which finds it.
+-        assertEquals("all customers read", 2, all("customers"))
++        // For the first line only, which creates the customer; from then on it is known.
++        assertEquals("all customers read", 1, all("customers"))
+     }
+ 
+     /** Same customer as before: by name in any spelling, the first of two, by number, and one that appears or is renamed meanwhile. */
+@@ -78,4 +78,15 @@ class OldInvoiceListTest {
+         try { assertEquals(1, TabellenImport.apply(app, v, emptySet()).newCustomers) } finally { app.database.openHelper.writableDatabase.execSQL("DROP TRIGGER t_rename") }
+         val s = ids("S"); assertEquals("$nine", s[0]); assertEquals(s[1], s[2]); assertEquals("TEST Neun", dao.getById(s[1].toLong())!!.name)
+     }
++
++    /** A name that is also the number of another customer: once this list has created a customer of that name, the name counts, as before. */
++    @Test fun theNewNameBeforeTheNumberOfAnother(): Unit = runBlocking(Dispatchers.IO) {
++        GuideSeed.base(app); val dao = app.database.customerDao()
++        val other = dao.upsert(Customer(name = "TEST Andere", customerNumber = "TEST-77"))
++        // Different spelling: the number does not fit, so the first line creates a customer. The second line is written like the number.
++        val v = preview("Rechnungsnummer;Datum;Kunde;Betrag (brutto)\nTEST-N1;02.12.2026;test-77;1,00\nTEST-N2;02.12.2026;TEST-77;1,00")
++        assertEquals(1, TabellenImport.apply(app, v, emptySet()).newCustomers)
++        val n = rows("SELECT customerId FROM invoices WHERE invoiceNumber LIKE 'Alt TEST-N%' ORDER BY id")
++        assertEquals(n[0], n[1]); assertEquals(false, n[1] == "$other")
++    }
+ }

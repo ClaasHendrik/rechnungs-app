@@ -1,0 +1,58 @@
+package de.chc.rechnung.safety
+
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.domain.TaxAdvisorExport
+import de.chc.rechnung.guide.GuideSeed
+import java.io.File
+import java.time.LocalDate
+import java.util.zip.ZipFile
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** Many files missing, a cancelled invoice, and an export stopped in the middle and made again. TEST data only. */
+@RunWith(AndroidJUnit4::class) @Config(sdk = [34])
+class ExportManyMissingTest {
+    private val app = ApplicationProvider.getApplicationContext<RechnungApp>()
+    private val zip = File(app.cacheDir, "many.zip")
+    private val period = TaxAdvisorExport.Period(LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31), "TEST")
+    private fun files() = ZipFile(zip).use { z -> z.entries().asSequence().associate { it.name to z.getInputStream(it).readBytes().toString(Charsets.UTF_8) } }
+
+    @Test fun manyAndStopped(): Unit = runBlocking(Dispatchers.IO) {
+        GuideSeed.base(app); val customer = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+        val ids = (1..60).map { n -> GuideSeed.draft(app, customer).also { app.invoiceRepository.finalize(it, LocalDate.of(2026, 5, 1 + n / 3)) } }
+        val storno = app.invoiceRepository.cancelWithStornoInvoice(ids[5], LocalDate.of(2026, 5, 25))
+        val receipt = app.database.expenseDao().upsert(Expense(date = LocalDate.of(2026, 5, 3), supplier = "TEST Tankstelle", gross = 50.0))
+        suspend fun mark() = app.database.expenseDao().getById(receipt)
+        suspend fun number(id: Long) = app.database.invoiceDao().getById(id)!!.invoiceNumber!!
+        suspend fun write(pdf: suspend (Long) -> ByteArray?) = TaxAdvisorExport.writeZip(app, period, TaxAdvisorExport.Options(), zip, pdf)
+        val before = mark()
+
+        // Left in the middle: it ends at once, nothing counts as handed over.
+        var drawn = 0; val there = CompletableDeferred<Unit>()
+        val job = launch { write { if (++drawn == 20) { there.complete(Unit); awaitCancellation() }; "TEST".toByteArray() } }
+        there.await(); job.cancelAndJoin(); assertEquals("no more drawn", 20, drawn); assertEquals("receipt not marked", before, mark())
+
+        // Made again: whole, and the one that is missing is the cancellation itself.
+        assertEquals(listOf(number(storno)), write { if (it == storno) null else "TEST".toByteArray() })
+        val f = files(); assertEquals(60, f.keys.count { it.startsWith("PDF/") }); assertEquals(1, f.keys.count { it.endsWith("_STORNIERT.pdf") }); assertEquals(0, f.keys.count { it.contains("STORNORECHNUNG") })
+        assertTrue(f.getValue("Liesmich.txt").contains("Bei 1 Rechnung fehlt die PDF-Datei: ${number(storno)}. Die Listen"))
+
+        // All missing: ten by name, the rest counted; every list as before.
+        val none = write { null }; assertEquals(61, none.size); assertEquals(61, none.distinct().size)
+        val g = files(); assertEquals(0, g.keys.count { it.startsWith("PDF/") }); assertTrue(g.getValue("Liesmich.txt").contains("Bei 61 Rechnungen fehlt die PDF-Datei: ${none.take(10).joinToString(", ")} und 51 weitere."))
+        val lists = f.keys.filter { !it.startsWith("PDF/") && it != "Liesmich.txt" }; assertEquals(lists, g.keys.filter { it != "Liesmich.txt" })
+        for (l in lists.filter { it.endsWith(".csv") }) assertEquals(l, f[l], g[l]); println("EXPORT lists $lists")
+    }
+}

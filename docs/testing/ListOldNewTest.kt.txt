@@ -1,0 +1,71 @@
+package de.chc.rechnung.safety
+
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.Customer
+import de.chc.rechnung.guide.GuideSeed
+import de.chc.rechnung.umstieg.TabellenImport
+import de.chc.rechnung.umstieg.TabellenLeser
+import java.io.File
+import kotlin.random.Random
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/**
+ * Lists of old invoices, made at random: the same lists are read with the code before and after a change, and what is stored is written
+ * to OUT for a comparison line by line. Same names, names that are another customer's number, spellings, numbers used twice; meanwhile
+ * (as another page of the app would do it) a customer is renamed, deleted, added or gets another number; and a stop in the middle. TEST data only.
+ */
+@RunWith(AndroidJUnit4::class) @Config(sdk = [34])
+class ListOldNewTest {
+    private val app = ApplicationProvider.getApplicationContext<RechnungApp>()
+    private val art = TabellenImport.Art.RECHNUNGEN
+    private val sql get() = app.database.openHelper.writableDatabase
+    private fun rows(q: String) = sql.query(q).use { c -> buildList { while (c.moveToNext()) add((0 until c.columnCount).joinToString("|") { c.getString(it) ?: "-" }) } }
+    private suspend fun preview(csv: String) = TabellenLeser.read(csv.toByteArray(), "TEST.csv").let { TabellenImport.preview(app, art, it, TabellenImport.guess(art, it.header)) }
+
+    @Test fun lists(): Unit = runBlocking(Dispatchers.IO) {
+        GuideSeed.base(app); val out = StringBuilder(); val t0 = System.nanoTime()
+        for (seed in 1..150) {
+            val r = Random(seed); val p = "TEST L$seed"
+            val names = listOf("$p Kern", "$p Kern", "${p.lowercase()}  kern", "$p Maria", "$p-900", "$p Bernd", "$p Holz GmbH")
+            val dao = app.database.customerDao()
+            val ids = (1..r.nextInt(1, 6)).map { k -> dao.upsert(Customer(name = names.random(r), customerNumber = if (r.nextInt(3) == 0) listOf("$p-900", "$p Maria", "$p-90$k").random(r).takeIf { n -> rows("SELECT id FROM customers WHERE customerNumber = '$n'").isEmpty() } else null)) }
+            val spell = listOf<(String) -> String>({ it }, { it.uppercase() }, { " $it " }, { it.replace(" ", "  ") }, { it.lowercase() })
+            val lines = (1..r.nextInt(8, 25)).map { k ->
+                val no = when (r.nextInt(6)) { 0 -> ""; 1 -> "$p-1"; 2 -> "$p-1 (2)"; 3 -> "$p-X".lowercase(); else -> "$p-$k" }
+                val gross = r.nextInt(1, 90); "$no;0${r.nextInt(1, 9)}.12.2026;${spell.random(r)(names.random(r))};$gross,00;${listOf("", "$gross,00", "0,50").random(r)}" }
+            val csv = "Rechnungsnummer;Datum;Kunde;Betrag (brutto);Bezahlt\n" + lines.joinToString("\n")
+            val at = r.nextInt(1, lines.size); val who = ids.random(r); val base = rows("SELECT COALESCE(MAX(id), 0) FROM invoices").single().toLong()
+            fun after(n: Int, what: String, name: String) = sql.execSQL("CREATE TRIGGER t_$name AFTER INSERT ON invoices WHEN NEW.id > $base AND (SELECT COUNT(*) FROM invoices WHERE id > $base) = $n BEGIN $what; END")
+            val meanwhile = when (r.nextInt(7)) {
+                0 -> "UPDATE customers SET name = '${names.random(r)}' WHERE id = $who"
+                1 -> "UPDATE customers SET name = '$p Umbenannt' WHERE id = $who"
+                2 -> "DELETE FROM customers WHERE id = $who AND id NOT IN (SELECT customerId FROM invoices)"
+                3 -> "UPDATE customers SET customerNumber = '$p-9$at' WHERE id = $who"
+                4 -> "UPDATE customers SET customerNumber = NULL WHERE id = $who"
+                5 -> "UPDATE customers SET name = '${names.random(r)}', customerNumber = '${"$p-900".takeIf { n -> rows("SELECT id FROM customers WHERE customerNumber = '$n'").isEmpty() } ?: "$p-8"}' WHERE id = $who"
+                else -> null }
+            meanwhile?.let { after(at, it, "meanwhile") }
+            val stop = r.nextInt(3) == 0; if (stop) after(r.nextInt(1, lines.size), "SELECT RAISE(ABORT, 'TEST voll')", "stop")
+            var v = preview(csv); val all = r.nextBoolean(); fun take() = if (all) v.rows.map { it.line }.toSet() else emptySet()
+            var take = take(); val said = mutableListOf<String>()
+            try { said += TabellenImport.apply(app, v, take).toString() } catch (e: TabellenImport.Abgebrochen) {
+                said += "stopped after ${e.stored.size}, new ${e.newCustomers}"; sql.execSQL("DROP TRIGGER t_stop")
+                v = TabellenImport.rest(v, e.stored); take = take - e.stored; said += TabellenImport.apply(app, v, take).toString() }
+            sql.execSQL("DROP TRIGGER IF EXISTS t_stop"); sql.execSQL("DROP TRIGGER IF EXISTS t_meanwhile")
+            val again = TabellenImport.apply(app, preview(csv), emptySet()).toString()
+            out.append("== $seed, meanwhile: $meanwhile after line $at, stop $stop, all $all\n$said, again $again\n")
+            rows("SELECT i.invoiceNumber, i.customerId, c.name, c.customerNumber, i.invoiceDate, i.importedGrossTotal, (SELECT SUM(amount) FROM payments p WHERE p.invoiceId = i.id) FROM invoices i JOIN customers c ON c.id = i.customerId WHERE i.id > $base ORDER BY i.id").forEach { out.append(it).append('\n') }
+        }
+        println("LISTS ${rows("SELECT COUNT(*) FROM invoices")} invoices, ${rows("SELECT COUNT(*) FROM customers")} customers, ${(System.nanoTime() - t0) / 1_000_000} ms")
+        File(System.getenv("OUT")!!).writeText(out.toString())
+        // Many different new customers, each with one invoice: how long?
+        val many = (1..600).joinToString("\n") { "TEST-M$it;02.12.2026;TEST Neukunde $it;1,00;" }; val v = preview("Rechnungsnummer;Datum;Kunde;Betrag (brutto);Bezahlt\n$many")
+        val t = System.nanoTime(); val e = TabellenImport.apply(app, v, emptySet()); println("LISTS 600 new customers: ${(System.nanoTime() - t) / 1_000_000} ms, $e")
+    }
+}

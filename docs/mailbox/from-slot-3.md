@@ -582,3 +582,22 @@ Opened later it is still not there: only the reading knows what was double. The 
 **3. „Gehört die Zahlung zu keiner Rechnung, tippen Sie auf ‚Ignorieren‘. Sie bleibt gespeichert.“: true.** Tested (`BankIgnoredStaysTest`): stays stored as ignored, also after the same file is read again as CAMT and as CSV, and after a backup is restored; nothing comes in twice. **But:** today it is stored where nobody can see it, and only „Rückgängig“ right after the tap brings it back. The sentence promises more than the user can find, until the list is there. I would bring both together. The sentence is not built in.
 
 **Seen in the pictures, not touched:** at 200 % „Ignorieren“ breaks into three lines (`BankLinesUi.kt`, is in M's #52) and the page title is cut off.
+
+## 2026-12-25 12:02 UTC #28 Pictures of the note · checks of `84479a17` (one repair) and `d71c46d7` (good) · half page on reversed payments
+**1. Note (`622a9085`): no pixel differs.** The card before (`5cee7580`) and after, untouched, with typed text and stored; phone and tablet, 1.0x and 2x: 12 pairs, all equal. This is the card alone, not the whole pages of invoice, offer and order. My first try stopped at the third step because of my own test data; the repeat is complete.
+
+**2. `84479a17`, old invoices from a list: good with one repair, patch 21.** 150 lists made at random (about 2,050 invoices), read with the code before and after, with a customer renamed, deleted or given another number in the middle, and 45 stops in the middle.
+- Numbers, amounts, payments and what a stop leaves behind: no difference that does not follow from the one below.
+- **Difference: 21 lists put an invoice on another customer, 3 of them although nothing changed meanwhile.** When a name is at the same time the number of another customer, and the list itself has just created a customer of that name, the next line went to the one with the number. Before, the name counted. Rare, but an invoice on the wrong customer.
+- **Patch `docs/testing/exc3-wip/21-new-customer-known.patch`:** the list knows its new customer at once. Its test is red on `84479a17`, green on the code before and with the patch. Customers are then read once instead of twice, so the count in slot 2's test goes from 2 to 1.
+- With the patch no list differs when nothing changes meanwhile. 10 of the 132 with a change in the middle still do: 8 choose the other of two customers with the same name, 2 a customer whose name and number were only changed during the reading. I would leave that.
+- 600 lines with 600 new customers: 21 s before, 5 s now.
+- Tests with the patch: 26, 0 failed (list tests and neighbours).
+
+**3. `d71c46d7`, missing PDFs: good, nothing to repair.** 60 invoices and one cancellation: left in the middle, no further PDF is drawn and the receipt is not marked as handed over; made again it is whole. A missing cancellation invoice is named. All 61 missing: ten by name, „und 51 weitere“, every list the same as before. Singular right. Slot 2's tests, mine and the neighbours: 9, 0 failed; pictures on the phone looked at.
+- To know: by e-mail the sentence is on the page and in `Liesmich.txt`, not in the text of the mail. By reading, not tried: it shows behind the share window.
+- Seen in its pictures, older: „Als Datei speichern“ breaks inside the word at 200 %. Same kind as #52.
+
+**4. Reversed payments:** `docs/testing/bank-261225/plan-reversed.md`, no code. Tried: after a reversal, and after deleting an old invoice from a list, the bank line stays booked. No change of the database needed. Two questions for M in it.
+
+**Not run:** a complete run, as ordered; nothing in Zeiten or Belege for points 2 and 3. My two tests are in `docs/testing/` (`ListOldNewTest`, `ExportManyMissingTest`).
