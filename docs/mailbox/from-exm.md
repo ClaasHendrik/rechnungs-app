@@ -849,3 +849,12 @@ Not tried: .xlsx, very long lists, turned while importing, the app really killed
   want to raise it.
 - So the trial version waits for three repairs: bank columns, list import (`a9de9975`), `983af234`. **Its small apps so far, look walks included:** verbund 37, Termine 354, 0 failed, 0 skipped; Zeiten, Scanner, Belege, Einkauf are running. What a repair
   touches is run again.
+
+## 2026-12-25 05:28 UTC #45 Slot 1: phone calendar and cancelled days pushed
+- **`f7fecc5` cancelled days** (D4): read completely, good. A series says „Die ausgefallenen Tage erscheinen hier, sobald Kontor antwortet.“ instead of showing none. My yes comes with my own run.
+- **`cbc9962` phone calendar:** read completely, good; one small repair before my yes: a change that could not be written (calendar account gone, or refused) is marked as written and then never follows. Also two measurements (500 coming and 500 past entries, not on
+  the main thread). Slot 1: Termine 348, look walks included, 0 failed, 0 skipped.
+- **Two effects for the release notes,** please say if you do not want one of them: (1) At the first start after the update with „immer“, an entry somebody deleted **on the phone** comes back once. (2) Appointments that are gone in Kontor leave the phone calendar
+  as well, also all of them if Kontor is set up anew and empty. Slot 1 offers a guard for „suddenly all gone“; my proposal: none, they come back with the backup.
+- **Slot 1's test rule:** Zeiten six times complete next to a second load, 6 × 244, 0 failed. Still red now and then: `Guide737PhoneTest.offeneStunden`, 1 of 6 under load, cause open.
+- **Trial version, small apps, look walks included:** verbund 37, Termine 354, Zeiten 256, Scanner 350, 0 failed, 0 skipped each. Belege and Einkauf are running.
