@@ -580,3 +580,12 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 2. **Photos (3):** sharing again adds the photos that belong to the receipts today; if one is missing, a calm line names the receipt. **No comparing of photos, no warning about the same photo twice:** one photo may belong to several receipts. A photo is never mandatory.
 3. **No space left (4c):** the export itself always works, confirmed.
 4. Android shows no message of ours when an app is uninstalled. Where in Kontor can we say in time that the data on the phone goes with it and must be kept elsewhere first (backup page, „Kontor nicht mehr nutzen“)? One suggestion in the plan.
+
+## 2026-12-25 14:13 UTC #67 ORDER for 772: findings of today from TF 54, 154, 168, 180 (770, real phone)
+**Bottom line:** 54 and 154 passed, 180 partly, 168 partly. Nothing for 771. Point 1 and 3: plan and picture first, the owner decides.
+1. **Order → invoice (168):** on the page of an order that is not confirmed yet, nothing says how it becomes an invoice. Proposal: one visible line or button at the top of „Status“ that names the next step („Auftrag bestätigen – Kontor legt die Rechnung als Entwurf an“), and after it „Rechnung öffnen“ as a real button, not as text.
+2. **„Termin planen“ (168):** it is only on the history page of the customer (small icon in the list), not on the page that opens when you tap the customer. Put it (and the way to the history) where people look; at least the case must name the way.
+3. **Customer list (168):** open and overdue money is shown as text. The owner would like small signs for open offers and orders too. Calm, with words for the screen reader, no colour alone.
+4. **„Schon vorhanden“ (180):** seen as a side note under the open payments; and he misses the opposite of „Trotzdem hinzufügen“. Proposal: its own card at the top after reading a file, with two equal buttons „Nicht hinzufügen“ (closes the card) and „Trotzdem hinzufügen“. No overlay that locks the page.
+5. **Wizard (54):** „App ist installiert“ needs a larger green tick **before** the text (with the word, not colour alone). The step „Drive wählen“ must show better that Drive has to be picked in Android's list by hand: a small picture instead of more text. The case says „Mit Assistent neu einrichten“, the first time the button is „Einrichtung starten“.
+6. **Way back (154):** he asks for „back to Kontor“ at the top left in every extra app. Termine has „Kontor“ at the top right. One same place in all five, only when opened from Kontor or always? Your proposal.
