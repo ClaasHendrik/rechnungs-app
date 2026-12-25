@@ -129,6 +129,8 @@ the target plan counts as reached and before launch, all rows for all apps.
   Refined the same day: „any major iteration“ of any output by C, M, B or W (document, file, build, anything) goes there;
   when catching up on older files, only the latest version. Outdated versions belong in „00 Archiv“ (same sub-folders),
   filled only by moving: the server does it on upload, `tools/ablage/ablage-sweep.sh` for what is already there.
+  **Always, in every folder (Claas, 25.12.2026):** each upload sweeps all folders; after a hand-made upload (his own or
+  a signed build) run `ablage-sweep.sh` as soon as you hear of it. No need to ask him again.
 - **Extra sessions (Claas, 23.12.2026):** when several tasks for one model level wait, extra sessions run in parallel,
   started by Claas and named after the level (M2 Opus; C2, C3 … Sonnet; B2 Haiku). Same general rules and mail rhythm as
   the existing ones. Packages come by `send_message`.

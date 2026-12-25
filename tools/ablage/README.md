@@ -28,6 +28,9 @@ straight from the container (no tokens per file); Claas downloads them in any br
   Other suffixes (`-unterwegs`, `-DE`) and file types stay separate. All source zips count as one series.
   Files with other names are never moved. A changed content name starts a new series.
 - Old files: `tools/ablage/ablage-sweep.sh --dry` lists what would move, without `--dry` it moves.
+- **Always tidy (Claas, 25.12.2026):** every upload with `ablage-upload.sh` also sweeps all folders. The server does not
+  notice files copied by hand (FileZilla), so the session that hears about such an upload runs `ablage-sweep.sh` right away.
+  Signed files and files with „-unsigniert“ are two separate series: the newest of each stays.
 - **Update on the server:** copy `archive.php`, `lib.php`, `upload.php`, `download.php`, `index.php` into `storage`
   (overwrite; leave `daten` as it is).
 
