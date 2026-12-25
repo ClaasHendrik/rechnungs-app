@@ -1,11 +1,11 @@
 package de.chc.rechnung.round767
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.data.ContactRole
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.ui.screens.ContactMatchCard
@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 /** M #48.2: a received e-invoice's seller → Kontor supplier, same matching as the Scanner. TEST data only. */
 @RunWith(AndroidJUnit4::class)
 class EInvoiceMatchCardTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
     @Test fun sellerIsSuggestedAndOnlyTickedDataIsTakenOver() {

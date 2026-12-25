@@ -19,7 +19,6 @@ de.chc.rechnung.round767.EInvoiceMatchCardTest
 de.chc.rechnung.guide.Guide738PhoneTest
 de.chc.rechnung.guide.Guide746TabletTest
 de.chc.rechnung.guide.StevenVorschauTestPhone
-de.chc.belege.BelegeHandbackTest
 de.chc.rechnung.guide.R095TestbereichTest
 de.chc.rechnung.screens.ReminderDarkTest
 de.chc.rechnung.guide.Guide735PhoneTest

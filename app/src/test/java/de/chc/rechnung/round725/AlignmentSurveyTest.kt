@@ -2,11 +2,11 @@ package de.chc.rechnung.round725
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Order
 import de.chc.rechnung.guide.GuideSeed
@@ -43,7 +43,7 @@ class AlignmentSurveyPhoneTest : AlignmentSurvey("phone")
 class AlignmentSurveyTabletTest : AlignmentSurvey("tablet")
 
 abstract class AlignmentSurvey(private val device: String) {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
     private val tag = System.getProperty("align.tag") ?: "after"
     private val dir = "build/guide-shots/725/$tag/$device"

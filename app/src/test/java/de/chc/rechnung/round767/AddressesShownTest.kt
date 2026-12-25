@@ -1,6 +1,5 @@
 package de.chc.rechnung.round767
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
@@ -10,6 +9,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.ui.screens.AddressDraft
 import de.chc.rechnung.ui.screens.AddressesState
@@ -28,7 +28,7 @@ import org.junit.runner.RunWith
 /** Claas 20.12. ideas 1+2: further addresses on the customer page and as appointment places in Termine. TEST data only. */
 @RunWith(AndroidJUnit4::class)
 class AddressesShownTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
     private fun customer(): Long = runBlocking {
