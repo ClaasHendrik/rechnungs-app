@@ -1,0 +1,251 @@
+diff --git a/app/src/main/java/de/chc/rechnung/data/AppDatabase.kt b/app/src/main/java/de/chc/rechnung/data/AppDatabase.kt
+index 0655b935..9b0755e0 100644
+--- a/app/src/main/java/de/chc/rechnung/data/AppDatabase.kt
++++ b/app/src/main/java/de/chc/rechnung/data/AppDatabase.kt
+@@ -77,6 +77,9 @@ abstract class AppDatabase : RoomDatabase() {
+     abstract fun customerAddressDao(): CustomerAddressDao
+     // --- end S ---
+ 
++    /** In the Zeiten app Kontor matches the hours with the order ([de.chc.rechnung.zeiten.Zeiten.applyOrderCover]); here it is done by the caller. */
++    @Suppress("UNUSED_PARAMETER") suspend fun matchedByKontor(projectId: Long): Boolean = false
++
+     companion object {
+         @Volatile private var instance: AppDatabase? = null
+ 
+diff --git a/app/src/main/java/de/chc/rechnung/verbund/KontorZeitenHandlers.kt b/app/src/main/java/de/chc/rechnung/verbund/KontorZeitenHandlers.kt
+index c48f00b5..4a2d941f 100644
+--- a/app/src/main/java/de/chc/rechnung/verbund/KontorZeitenHandlers.kt
++++ b/app/src/main/java/de/chc/rechnung/verbund/KontorZeitenHandlers.kt
+@@ -75,7 +75,7 @@ object KontorZeitenHandlers {
+             }
+             // M #41: the Zeiten app's DAOs run here, on Kontor's tables; and its hand-back of older own data.
+             C.DAO, C.HANDBACK -> try {
+-                if (method == C.DAO) dao(db, org.json.JSONObject(arg ?: "{}"), extras)
++                if (method == C.DAO) dao(app, org.json.JSONObject(arg ?: "{}"), extras)
+                 else C.bundle(org.json.JSONObject().put("ok", handback(app, org.json.JSONObject(arg ?: "{}"))).toString())
+             } catch (e: Exception) {
+                 val msg = C.calm(e.message?.takeIf { e is IllegalArgumentException }, "Kontor konnte das nicht speichern. Bitte versuchen Sie es noch einmal.")
+@@ -85,7 +85,12 @@ object KontorZeitenHandlers {
+         }
+     }
+ 
+-    private suspend fun dao(db: de.chc.rechnung.data.AppDatabase, r: org.json.JSONObject, extras: Bundle?): Bundle {
++    private suspend fun dao(app: RechnungApp, r: org.json.JSONObject, extras: Bundle?): Bundle {
++        val db = app.database
++        if (r.optString("op") == C.ENTRIES_MATCH_ORDER) {
++            Zeiten.applyOrderCover(app, r.getLong("projectId"))
++            return C.bundle(org.json.JSONObject().put("ok", true).toString())
++        }
+         val page = VerbundPaging.request(extras)
+         return page?.let { de.chc.rechnung.zeiten.ZeitenDaoCalls.page(db.zeitenPageDao(), r, it) }
+             ?: C.bundle(RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) {
+diff --git a/app/src/main/java/de/chc/rechnung/zeiten/Zeiten.kt b/app/src/main/java/de/chc/rechnung/zeiten/Zeiten.kt
+index bb4adbb7..3484f32b 100644
+--- a/app/src/main/java/de/chc/rechnung/zeiten/Zeiten.kt
++++ b/app/src/main/java/de/chc/rechnung/zeiten/Zeiten.kt
+@@ -401,6 +401,7 @@ object Zeiten {
+      */
+     suspend fun applyOrderCover(app: RechnungApp, projectId: Long) = app.database.withTransaction {
+         val db = app.database
++        if (db.matchedByKontor(projectId)) return@withTransaction
+         val orderId = db.projectDao().getById(projectId)?.orderId ?: return@withTransaction
+         val order = loadOrder(app, orderId) ?: return@withTransaction
+         val invoiceId = order.order.invoiceId ?: return@withTransaction
+@@ -408,7 +409,7 @@ object Zeiten {
+         val entries = dao.forProject(projectId)
+         val plan = orderCover(entries, order.lineItems, invoiceId)
+         if (plan.isEmpty) return@withTransaction
+-        // Two steps in the Zeiten app. Stopped in between, the linked entries count as covered and the next time does the rest.
++        // Two steps in the Zeiten app with an older Kontor. Stopped in between, the linked entries count as covered and the next time does the rest.
+         if (plan.link.isNotEmpty()) dao.markBilled(plan.link, invoiceId)
+         val parts = plan.split.flatMap { (id, covered) ->
+             val e = entries.first { it.id == id }.copy(startMinute = null, endMinute = null, breakMinutes = 0)
+diff --git a/app/src/main/java/de/chc/rechnung/zeiten/ZeitenDaoCalls.kt b/app/src/main/java/de/chc/rechnung/zeiten/ZeitenDaoCalls.kt
+index 5558ff20..1af341b6 100644
+--- a/app/src/main/java/de/chc/rechnung/zeiten/ZeitenDaoCalls.kt
++++ b/app/src/main/java/de/chc/rechnung/zeiten/ZeitenDaoCalls.kt
+@@ -66,7 +66,7 @@ object ZeitenDaoCalls {
+         }
+         C.ENTRIES_MARK_BILLED -> ok(t.markBilled(J.ids(r.getJSONArray("ids")), r.getLong("invoiceId")))
+         C.ENTRY_DELETE -> if (fixed(t.getById(r.getLong("id")))) error(ISSUED) else { t.delete(r.getLong("id")); ok(true) }
+-        else -> error("Kontor kennt diese Anfrage nicht. Bitte aktualisieren Sie Kontor.")
++        else -> error(C.UNKNOWN_CALL)
+         }
+     }
+ }
+diff --git a/app/src/test/java/de/chc/rechnung/safety/MatchOrderCallTest.kt b/app/src/test/java/de/chc/rechnung/safety/MatchOrderCallTest.kt
+new file mode 100644
+index 00000000..b286a91a
+--- /dev/null
++++ b/app/src/test/java/de/chc/rechnung/safety/MatchOrderCallTest.kt
+@@ -0,0 +1,49 @@
++package de.chc.rechnung.safety
++
++import androidx.test.core.app.ApplicationProvider
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import de.chc.rechnung.RechnungApp
++import de.chc.rechnung.data.Order
++import de.chc.rechnung.data.OrderLineItem
++import de.chc.rechnung.data.TaxRateType
++import de.chc.rechnung.guide.GuideSeed
++import de.chc.rechnung.verbund.KontorZeitenHandlers
++import de.chc.rechnung.zeiten.TimeEntry
++import de.chc.rechnung.zeiten.Zeiten
++import de.chc.verbund.KontorZeitenContract as C
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.runBlocking
++import org.json.JSONObject
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import org.junit.runner.RunWith
++import java.time.LocalDate
++
++/** Kontor matches hours with the order for the Zeiten app, also at the moment it does so for itself. TEST data only. */
++@RunWith(AndroidJUnit4::class)
++class MatchOrderCallTest {
++    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
++
++    @Test fun theHoursBeyondTheOrderAreThereOnce(): Unit = runBlocking {
++        GuideSeed.base(app)
++        val dao = app.database.timeEntryDao(); val day = LocalDate.of(2026, 12, 2)
++        val order = app.orderRepository.save(Order(customerId = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)), listOf(OrderLineItem(orderId = 0, position = 0,
++            description = "TEST Montage", quantity = 8.0, unit = "Stunde", unitPriceNet = 45.0, taxRateType = TaxRateType.STANDARD)))
++        val project = Zeiten.projectFromOrder(app, order)
++        app.orderRepository.markStages(order, bestaetigtAt = day)
++        val invoice = app.database.orderDao().getById(order)!!.invoiceId
++        fun ask(id: Long) = JSONObject(C.json(KontorZeitenHandlers.call(app, C.DAO, JSONObject().put("op", C.ENTRIES_MATCH_ORDER).put("projectId", id).toString(), null))!!)
++        repeat(20) { round ->
++            dao.forProject(project).forEach { dao.delete(it.id) }
++            dao.upsert(TimeEntry(projectId = project, date = day, minutes = 600, hourlyRateNet = 45.0))
++            listOf(launch(Dispatchers.IO) { assertTrue(ask(project).getBoolean("ok")) }, launch(Dispatchers.IO) { Zeiten.applyOrderCover(app, project) },
++                launch(Dispatchers.IO) { ask(project) }).forEach { it.join() }
++            val all = dao.forProject(project)
++            assertEquals("round $round: on the order's invoice", listOf(480), all.filter { it.invoiceId == invoice }.map { it.minutes })
++            assertEquals("round $round: still to bill, once", listOf(120), all.filter { it.invoiceId == null }.map { it.minutes })
++        }
++        assertTrue("a project that is gone is no error", ask(99_999).getBoolean("ok"))
++    }
++}
+diff --git a/verbund/src/main/java/de/chc/verbund/KontorZeitenContract.kt b/verbund/src/main/java/de/chc/verbund/KontorZeitenContract.kt
+index 84168d95..7178a639 100644
+--- a/verbund/src/main/java/de/chc/verbund/KontorZeitenContract.kt
++++ b/verbund/src/main/java/de/chc/verbund/KontorZeitenContract.kt
+@@ -78,6 +78,11 @@ object KontorZeitenContract {
+     const val ENTRIES_UPSERT_ALL = "entry.upsertAll"             // rows → [id]
+     const val ENTRIES_MARK_BILLED = "entry.markBilled"           // ids, invoiceId → n
+     const val ENTRY_DELETE = "entry.delete"                      // id
++    /** Added 25.12.: Kontor matches a project's hours with its order itself, reading and saving in one step. An older Kontor answers [UNKNOWN_CALL]. */
++    const val ENTRIES_MATCH_ORDER = "entries.matchOrder"         // projectId
++
++    /** Kontor's answer to a call it does not know yet; nothing was stored then. */
++    const val UNKNOWN_CALL = "Kontor kennt diese Anfrage nicht. Bitte aktualisieren Sie Kontor."
+ 
+     const val NO_KONTOR = "Kontor ist nicht erreichbar. Bitte installieren oder aktualisieren Sie Kontor."
+     const val NOT_SAVED = "Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal."
+diff --git a/zeiten/src/main/java/de/chc/rechnung/data/AppDatabase.kt b/zeiten/src/main/java/de/chc/rechnung/data/AppDatabase.kt
+index 950808f1..4ccaf795 100644
+--- a/zeiten/src/main/java/de/chc/rechnung/data/AppDatabase.kt
++++ b/zeiten/src/main/java/de/chc/rechnung/data/AppDatabase.kt
+@@ -72,6 +72,14 @@ class AppDatabase(private val context: Context) {
+             return withContext(StrictReads + OneChange()) { block() }
+         } finally { if (mine) change.unlock() }
+     }
++    /**
++     * Kontor matches the project's hours with its order in one step, so nothing can come between reading and saving, not even
++     * Kontor itself. False: an older Kontor that does not know the call and has changed nothing.
++     */
++    suspend fun matchedByKontor(projectId: Long): Boolean =
++        try { write(C.ENTRIES_MATCH_ORDER) { put("projectId", projectId) }; true }
++        catch (e: Zeiten.Locked) { if (e.message == C.UNKNOWN_CALL) false else throw e }
++
+     private val change = Mutex()
+     private class OneChange : AbstractCoroutineContextElement(OneChange) { companion object : CoroutineContext.Key<OneChange> }
+     /** Changed by tests only. */
+diff --git a/zeiten/src/test/java/de/chc/zeiten/FakeKontor.kt b/zeiten/src/test/java/de/chc/zeiten/FakeKontor.kt
+index 8de3181e..1abc10b2 100644
+--- a/zeiten/src/test/java/de/chc/zeiten/FakeKontor.kt
++++ b/zeiten/src/test/java/de/chc/zeiten/FakeKontor.kt
+@@ -24,6 +24,8 @@ class FakeKontor(private val app: RechnungApp, private val others: (String, Stri
+     /** Answer for [C.HANDBACK] (tests set it); null = Kontor does not answer. */
+     @Volatile var handback: (JSONObject) -> JSONObject? = { null }
+     val requests = mutableListOf<String>()
++    /** Kontor's own matching of a project's hours with the order; null = an older Kontor that does not know the call. */
++    @Volatile var matchOrder: ((Long) -> JSONObject)? = null
+ 
+     private fun json(o: JSONObject) = C.bundle(o.toString())
+ 
+@@ -37,6 +39,7 @@ class FakeKontor(private val app: RechnungApp, private val others: (String, Stri
+                 C.DAO -> runBlocking {
+                     val request = JSONObject(arg!!)
+                     VerbundPaging.request(extras)?.let { ZeitenDaoCalls.page(db.zeitenPageDao(), request, it) }
++                        ?: matchOrder?.takeIf { request.getString("op") == C.ENTRIES_MATCH_ORDER }?.let { json(it(request.getLong("projectId"))) }
+                         ?: json(ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), request))
+                 }.also { bus.tryEmit(Unit) }
+                 C.HANDBACK -> handback(JSONObject(arg!!))?.let { json(JSONObject().put("ok", it)) }
+diff --git a/zeiten/src/test/java/de/chc/zeiten/TwoChangesAtOnceTest.kt b/zeiten/src/test/java/de/chc/zeiten/TwoChangesAtOnceTest.kt
+index a2a3feb7..c853f0d0 100644
+--- a/zeiten/src/test/java/de/chc/zeiten/TwoChangesAtOnceTest.kt
++++ b/zeiten/src/test/java/de/chc/zeiten/TwoChangesAtOnceTest.kt
+@@ -11,6 +11,8 @@ import androidx.compose.ui.test.performTextInput
+ import androidx.test.core.app.ApplicationProvider
+ import androidx.test.ext.junit.runners.AndroidJUnit4
+ import de.chc.rechnung.RechnungApp
++import de.chc.rechnung.data.OrderLineItem
++import de.chc.rechnung.data.TaxRateType
+ import de.chc.rechnung.ui.theme.RechnungTheme
+ import de.chc.rechnung.zeiten.Project
+ import de.chc.rechnung.zeiten.TimeEntry
+@@ -136,6 +138,51 @@ class TwoChangesAtOnceTest {
+         assertEquals(480, entries().filter { it.invoiceId == 77L }.sumOf { it.minutes })
+     }
+ 
++    /** What Kontor does in its own transaction. */
++    private fun kontorMatches() = runBlocking {
++        val dao = kontor.db.timeEntryDao(); val all = dao.forProject(project)
++        val line = OrderLineItem(orderId = 3, position = 0, description = "TEST Arbeitszeit", quantity = 8.0, unit = "Std.", unitPriceNet = 45.0, taxRateType = TaxRateType.STANDARD, sourceProductId = 9)
++        Zeiten.orderCover(all, listOf(line), 77).split.forEach { (id, covered) ->
++            val e = all.first { it.id == id }
++            dao.upsertAll(listOf(e.copy(minutes = covered, invoiceId = 77), e.copy(id = 0, minutes = e.minutes - covered)))
++        }
++    }
++
++    /** Kontor matches the same hours between this app's reading and saving. Kontor doing it in one step leaves no such moment. */
++    @Test fun kontorMatchingAtTheSameMomentDoublesNothing() = runBlocking {
++        answer.countDown()
++        kontor.matchOrder = { kontorMatches(); JSONObject().put("ok", true) }
++        record(600)
++        val real = app.database.call
++        app.database.call = { m, a, e -> real(m, a, e).also { if (m == C.DAO && JSONObject(a!!).getString("op") == C.ENTRIES_FOR_PROJECT) kontorMatches() } }
++        assertNull(Zeiten.coverIfPossible(app, project))
++        assertMatchedOnce()
++        assertEquals("one call, no reading and saving from here", listOf(C.ENTRIES_MATCH_ORDER), ops.toList())
++    }
++
++    /** An older Kontor does not know the call: today's way, with the same result. */
++    @Test fun anOlderKontorStillMatches() = runBlocking {
++        answer.countDown()
++        record(600)
++        assertNull(Zeiten.coverIfPossible(app, project))
++        assertMatchedOnce()
++        assertEquals(C.ENTRIES_MATCH_ORDER, ops.first())
++        assertTrue(C.ENTRIES_UPSERT_ALL in ops)
++    }
++
++    /** Kontor refuses: its reason is said, and nothing else is tried. No answer: calm, the next time does it. */
++    @Test fun aRefusalIsSaidAndNoAnswerIsCalm() = runBlocking {
++        answer.countDown()
++        record(600)
++        kontor.matchOrder = { JSONObject().put("error", "TEST Kontor kann das gerade nicht.") }
++        assertEquals("TEST Kontor kann das gerade nicht.", Zeiten.coverIfPossible(app, project))
++        val real = app.database.call
++        app.database.call = { m, a, e -> if (m == C.DAO && JSONObject(a!!).getString("op") == C.ENTRIES_MATCH_ORDER) null else real(m, a, e) }
++        assertNull(Zeiten.coverIfPossible(app, project))
++        assertEquals("nothing is half done", listOf(600), entries().map { it.minutes })
++        assertFalse(C.ENTRIES_UPSERT_ALL in ops)
++    }
++
+     /** Deleted while its form was open: nothing is sent, the hours do not come back. */
+     @Test fun aDeletedEntryDoesNotComeBack() = runBlocking {
+         answer.countDown()

@@ -362,3 +362,16 @@ Not fixed, no task for it.
 
 **Next:** your #13 (refused save), then the helper with new invoice and „Abschließen“ (written, its tests pass, waits for #13), payments, reminders.
 **Not tested:** a real device, two real apps.
+
+## 2026-12-25 05:50 UTC #12 #15, #13 point 1, „Abschließen“, payments and reminders pushed; the rest saved as WIP
+**Pushed early because of the possible pause.** The tests of each commit are green, but I have **not** merged the main version, **not** run the full suites and **not** compiled the tests of every module since these commits.
+- **`7f2f20fa` (#15) price table hang:** `sync` uses `db.withTransaction` instead of the lock and reads the table fresh. Before: 39 of 40 rounds stuck, a late sync left 6 entries instead of 0. Now: 295 results, 0 failed.
+- **`f57438ab` (#13 point 1) refused save:** said at once, a form clears only its own input. 3 new tests failed before and pass now; Zeiten 78 run, 0 failed.
+- **`449b107f` (#12, #11) new invoice and „Abschließen“:** shared `OneSave` in `ui-kit`, key in `saveDraft`, no new column. 719 results, 0 failed (176 or more of them are skipped look walks). `EInvoiceMatchCardTest` was red at times (5 of 80 rounds, 0 of 33 without the helper); known, EXC1.
+- **`59b2f0d3` payments, three places:** 7 tests failed before (23,80 stored twice); with it 309 results, 0 failed.
+- **`42fff1b3` reminders:** 3 failed before (two letters, or none after leaving); with it 253 results, 0 failed.
+- The form key is kept for 7 days. Nothing was tried on a real phone.
+
+**Running now:** orders with the fix. **Next:** the two gaps in `a9de9975` (blocked twin line; „Alt 7 (2)“) with exact counts and totals, before everything else.
+**Open work:** `docs/testing/exc3-wip/`, outside the build. It holds articles and customers, offers, copies and recurring, receipts and statements, deleted entry, `entries.matchOrder`, c), d), sums to the cent, nine more double taps, 200 e-invoices, DATEV cents.
+**Seen by reading only, test written but not run:** with end prices and a discount the lists for DATEV and the tax adviser can be a cent off; a final invoice can differ by a cent from the whole job less its partial invoices. For the second I change nothing without a plan, it touches amounts of issued invoices.

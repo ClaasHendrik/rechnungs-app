@@ -1,0 +1,54 @@
+diff --git a/app/src/main/java/de/chc/rechnung/ui/screens/CustomerAddressesEditor.kt b/app/src/main/java/de/chc/rechnung/ui/screens/CustomerAddressesEditor.kt
+index 5598d458..03f00ac8 100644
+--- a/app/src/main/java/de/chc/rechnung/ui/screens/CustomerAddressesEditor.kt
++++ b/app/src/main/java/de/chc/rechnung/ui/screens/CustomerAddressesEditor.kt
+@@ -140,15 +140,17 @@ internal object CustomerAddressesStore {
+     private fun oneLine(c: Customer) = oneLine(c.street, c.houseNumber, c.postalCode, c.city)
+ 
+     /**
+-     * Saves [customer] (as built from the form) together with the extra addresses in one transaction. Returns the
++     * Saves [input] (as built from the form) together with the extra addresses in one transaction. Returns the
+      * customer id. Blank extra addresses are dropped. A chosen further Rechnungsadresse swaps places with the main one.
+      */
+-    suspend fun save(db: AppDatabase, customer: Customer, state: AddressesState, now: Long = System.currentTimeMillis(), formKey: String? = null): Long =
++    suspend fun save(db: AppDatabase, input: Customer, state: AddressesState, now: Long = System.currentTimeMillis(), formKey: String? = null): Long =
+         db.withTransaction {
+-            // Saved from the same form again: the first save stands, addresses included, never a second customer.
+-            if (customer.id == 0L) de.chc.rechnung.domain.FormKeys.stored(db, formKey)?.takeIf { db.customerDao().getById(it) != null }?.let { return@withTransaction it }
+             val dao = db.customerAddressDao()
+-            val before = if (customer.id != 0L) db.customerDao().getById(customer.id) else null
++            val before = if (input.id != 0L) db.customerDao().getById(input.id) else null
++            // Saved from the same form again: the same customer with what the form holds now, never a second one.
++            val same = de.chc.rechnung.domain.FormKeys.stored(db, formKey)?.takeIf { input.id == 0L && db.customerDao().getById(it) != null }
++            val customer = if (same != null) input.copy(id = same) else input
++            if (same != null) dao.addresses(same).forEach { dao.deleteAddress(it.id) }
+             var toSave = customer
+             val extras = state.extras.toMutableList()
+             var source = "EDIT"
+diff --git a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
+index b05de31b..f5afa7c4 100644
+--- a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
++++ b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
+@@ -684,3 +684,22 @@ class FingerNewOfferTest : NewInvoice() {
+         assertEquals("one offer with a number", listOf(true), runBlocking { app.database.offerDao().getAll().map { it.offerNumber != null } })
+     }
+ }
++
++/** A customer saved from the same form again, changed meanwhile: the later input counts, nothing twice. */
++@RunWith(AndroidJUnit4::class) @Config(sdk = [34])
++class CustomerFormKeyTest {
++    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
++
++    @Test fun theLaterInputCounts(): Unit = runBlocking {
++        val db = app.database
++        suspend fun save(city: String, key: String, vararg extra: String) = de.chc.rechnung.ui.screens.CustomerAddressesStore.save(db,
++            de.chc.rechnung.data.Customer(name = "TEST Neu", street = "TEST-Weg", city = city),
++            de.chc.rechnung.ui.screens.AddressesState(extra.map { de.chc.rechnung.ui.screens.AddressDraft(street = it, city = "TEST-Dorf") }), formKey = key)
++        val id = save("TEST-Stadt", "TEST-a", "TEST-Hof 1")
++        assertEquals(id, save("TEST-Hafen", "TEST-a", "TEST-Hof 1", "TEST-Hof 2"))
++        assertEquals("one customer, changed", listOf("TEST-Hafen"), db.customerDao().observeAll().first().map { it.city })
++        assertEquals("each address once", listOf("TEST-Hof 1", "TEST-Hof 2"), db.customerAddressDao().addresses(id).map { it.street })
++        save("TEST-Hafen", "TEST-b")
++        assertEquals("another form is another customer", 2, db.customerDao().observeAll().first().size)
++    }
++}

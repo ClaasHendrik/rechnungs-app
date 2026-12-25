@@ -1,0 +1,58 @@
+diff --git a/app/src/main/java/de/chc/rechnung/domain/DatevExport.kt b/app/src/main/java/de/chc/rechnung/domain/DatevExport.kt
+index 9b469694..6b482335 100644
+--- a/app/src/main/java/de/chc/rechnung/domain/DatevExport.kt
++++ b/app/src/main/java/de/chc/rechnung/domain/DatevExport.kt
+@@ -184,11 +184,7 @@ object DatevExport {
+         val inv = b.invoice
+         val totals = TaxCalculator.totalsFor(inv, b.items)
+         if (inv.kleinunternehmerAtIssue) return mapOf(TaxRateType.STANDARD to totals.grossTotal)
+-        val factor = BigDecimal.ONE - BigDecimal.valueOf(inv.discountPercent.toLong(), 2)
+-        return b.items.groupBy { it.taxRateType }.mapValues { (rate, items) ->
+-            val net = items.fold(BigDecimal.ZERO) { a, li -> a + TaxCalculator.calculateLine(li, false).netTotal }
+-            (net * factor).setScale(2, RoundingMode.HALF_UP) + (totals.taxByRate[rate] ?: BigDecimal.ZERO)
+-        }
++        return TaxCalculator.netByRate(b.items, totals, false).mapValues { (rate, net) -> net + (totals.taxByRate[rate] ?: BigDecimal.ZERO) }
+     }
+ 
+     private fun revenueAccount(s: DatevSettings, ku: Boolean, rate: TaxRateType): String = when {
+diff --git a/app/src/main/java/de/chc/rechnung/domain/TaxAdvisorExport.kt b/app/src/main/java/de/chc/rechnung/domain/TaxAdvisorExport.kt
+index 57f7e481..25b0bf1a 100644
+--- a/app/src/main/java/de/chc/rechnung/domain/TaxAdvisorExport.kt
++++ b/app/src/main/java/de/chc/rechnung/domain/TaxAdvisorExport.kt
+@@ -103,12 +103,8 @@ object TaxAdvisorExport {
+         val inv = b.invoice
+         if (inv.isImported) return RateSplit(emptyMap(), emptyMap())
+         val ku = inv.kleinunternehmerAtIssue
+-        val factor = BigDecimal.ONE - BigDecimal.valueOf(inv.discountPercent.toLong(), 2)
+-        val net = b.items.groupBy { it.taxRateType }.mapValues { (_, items) ->
+-            money(items.fold(BigDecimal.ZERO) { acc, li -> acc + TaxCalculator.calculateLine(li, ku).netTotal } * factor)
+-        }
+         val totals = TaxCalculator.totalsFor(inv, b.items)
+-        return RateSplit(net, totals.taxByRate)
++        return RateSplit(TaxCalculator.netByRate(b.items, totals, ku), totals.taxByRate)
+     }
+ 
+     fun invoicesCsv(bundles: List<InvoiceBundle>, periodEnd: LocalDate): String = buildString {
+diff --git a/app/src/main/java/de/chc/rechnung/domain/TaxCalculator.kt b/app/src/main/java/de/chc/rechnung/domain/TaxCalculator.kt
+index 331cb625..4ffddb2c 100644
+--- a/app/src/main/java/de/chc/rechnung/domain/TaxCalculator.kt
++++ b/app/src/main/java/de/chc/rechnung/domain/TaxCalculator.kt
+@@ -198,6 +198,18 @@ object TaxCalculator {
+         )
+     }
+ 
++    /**
++     * Net per rate after the discount, adding up exactly to [InvoiceTotals.netSubtotal] of [totals]: for every list that names the
++     * rates one by one (tax adviser, DATEV). With „Endpreise“ and a discount the net follows from the price with tax, so
++     * taking the discount off the net sum again would be a cent off.
++     */
++    fun netByRate(items: List<InvoiceLineItem>, totals: InvoiceTotals, kleinunternehmer: Boolean): Map<TaxRateType, BigDecimal> {
++        val factor = BigDecimal.ONE - BigDecimal.valueOf(totals.discountPercent.toLong(), 2)
++        return items.groupBy { it.taxRateType }.mapValues { (rate, lines) ->
++            totals.netByRate[rate] ?: money(lines.fold(BigDecimal.ZERO) { a, li -> a + calculateLine(li, kleinunternehmer).netTotal } * factor)
++        }
++    }
++
+     /** True if any line item uses the reverse-charge rate, in which case the §13b UStG note must be printed. */
+     fun requiresReverseChargeNote(items: List<InvoiceLineItem>, kleinunternehmer: Boolean): Boolean =
+         !kleinunternehmer && items.any { it.taxRateType == TaxRateType.REVERSE_CHARGE }

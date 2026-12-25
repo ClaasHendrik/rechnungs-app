@@ -1,0 +1,118 @@
+diff --git a/app/src/main/java/de/chc/rechnung/domain/OrderRepository.kt b/app/src/main/java/de/chc/rechnung/domain/OrderRepository.kt
+index 4a98fa20..ce99c1fa 100644
+--- a/app/src/main/java/de/chc/rechnung/domain/OrderRepository.kt
++++ b/app/src/main/java/de/chc/rechnung/domain/OrderRepository.kt
+@@ -152,7 +152,10 @@ class OrderRepository(
+     suspend fun getOrderWithLineItems(id: Long): OrderWithLineItems? = db.orderDao().getWithLineItems(id)
+ 
+     /** Creates or updates an order and replaces its line items, all in one transaction (same reasoning as [InvoiceRepository.saveDraft]). */
+-    suspend fun save(order: Order, lineItems: List<OrderLineItem>): Long = db.withTransaction {
++    suspend fun save(input: Order, lineItems: List<OrderLineItem>, formKey: String? = null): Long = db.withTransaction {
++        // Saved from the same form again: the same order, never a second one.
++        val same = FormKeys.stored(db, formKey)?.takeIf { input.id == 0L && db.orderDao().getById(it) != null }
++        val order = if (same != null) input.copy(id = same) else input
+         // The editor rebuilds the Order from its fields; keep the repository-owned delivery-note number.
+         val stored = if (order.id == 0L) null else db.orderDao().getById(order.id)
+         // 0.9.4: a fixed order never changes through save (enforced here, not only in the screen).
+@@ -168,6 +171,7 @@ class OrderRepository(
+         val id = if (order.id != 0L) order.id else returned
+         db.orderLineItemDao().deleteForOrder(id)
+         db.orderLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(orderId = id, position = index) })
++        FormKeys.remember(db, formKey, "order", id)
+         id
+     }
+ 
+diff --git a/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt b/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt
+index 6f3e4a78..ad616dfb 100644
+--- a/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt
++++ b/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt
+@@ -189,6 +189,9 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+         TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
+     }
+ 
++    val saving = de.chc.rechnung.ui.components.rememberOneSave<Long>("OrderEditorScreen.OrderEditorScreen", onSaved = { onDone() },
++        onError = { toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Auftrag konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) }, onBack = onDone)
++
+     suspend fun persist(): Long? {
+         val cust = customerId ?: return null
+         // 770: a number that cannot be right is never stored as 0. A fixed order keeps its stored positions anyway.
+@@ -202,7 +205,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+             bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt,
+             invoiceId = invoiceId
+         )
+-        return app.orderRepository.save(order, lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }).also { savedId = it; discardUnfinished() }
++        return app.orderRepository.save(order, lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }, saving.key).also { savedId = it; discardUnfinished() }
+     }
+ 
+     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+@@ -256,7 +259,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+                     val customerName = customers.find { it.id == customerId }?.name
+                     Text((if (savedId == 0L) "Neuer Auftrag" else "Auftrag") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
+                 },
+-                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
++                navigationIcon = { IconButton(onClick = { saving.leave(); onDone() }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+                 actions = {
+                     // 0.8.0: Lieferschein for the customer (quantities, no prices, signature line).
+                     if (customerId != null && lines.isNotEmpty()) {
+@@ -397,8 +400,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+ 
+             Spacer(Modifier.height(8.dp))
+             if (!fixed) Button(
+-                onClick = { scope.launch { if (persist() != null) onDone() } },
+-                enabled = customerId != null,
++                onClick = { saving.start { persist() } },
++                enabled = customerId != null && !saving.running,
+                 modifier = Modifier.actionButton()
+             ) { de.chc.rechnung.ui.components.FitText("Speichern", fontWeight = FontWeight.Bold) }
+ 
+diff --git a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
+index 7b6a0c2a..27d2af4c 100644
+--- a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
++++ b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
+@@ -28,6 +28,7 @@ import de.chc.rechnung.ui.screens.ImportedInvoiceScreen
+ import de.chc.rechnung.ui.screens.InvoiceEditorScreen
+ import de.chc.rechnung.ui.screens.InvoicePreviewScreen
+ import de.chc.rechnung.ui.screens.OffenePostenScreen
++import de.chc.rechnung.ui.screens.OrderEditorScreen
+ import de.chc.rechnung.ui.theme.RechnungTheme
+ import java.time.LocalDate
+ import kotlinx.coroutines.CompletableDeferred
+@@ -281,6 +282,38 @@ class ReminderLeaveTest : OneTapOneRecord() {
+     }
+ }
+ 
++// ---------------------------------------------------------------- orders
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
++class OrderSecondTapTest : OneTapOneRecord() {
++    @Test fun oneOrder() {
++        seedVat()
++        compose.setContent { RechnungTheme { OrderEditorScreen(orderId = 0L, onDone = {}) } }
++        press("Kunde auswählen"); val m = hasText("Anna Krüger", substring = true) and hasClickAction()
++        waitFor(m); oneTap(m); compose.waitForIdle()
++        secondTapWhileSaving(button("Speichern"))
++        assertEquals("one order", 1, runBlocking { app.database.orderDao().observeAll().first() }.size)
++    }
++}
++
++/** The page is left while the order is stored, and one that could not be stored is offered again. */
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
++class OrderLeaveTest : OneTapOneRecord() {
++    @Test fun storedOnceAndNotOfferedAgain() {
++        val visit = mutableStateOf(1); val closed = mutableStateOf(false)
++        seedVat()
++        compose.setContent { RechnungTheme { if (!closed.value) androidx.compose.runtime.key(visit.value) { DraftScope(persistAs = "order", storeKey = "TEST${visit.value}") {
++            OrderEditorScreen(orderId = 0L, onDone = { closed.value = true }) } } } }
++        press("Kunde auswählen"); val m = hasText("Anna Krüger", substring = true) and hasClickAction()
++        waitFor(m); oneTap(m); compose.waitForIdle(); waitFor(button("Speichern"))
++        whileBusy { oneTap(button("Speichern")); oneTap(androidx.compose.ui.test.hasContentDescription("Zurück") and hasClickAction()); redraw() }
++        settle()
++        assertEquals("one order", 1, runBlocking { app.database.orderDao().observeAll().first() }.size)
++        compose.runOnUiThread { visit.value = 2; closed.value = false }; settle()
++        assertEquals("the input is not offered again", 0, compose.onAllNodes(hasText("Weiter bearbeiten")).fetchSemanticsNodes().size)
++    }
++}
++
+ // ---------------------------------------------------------------- issuing an invoice
+ 
+ @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)

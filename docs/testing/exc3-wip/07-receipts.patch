@@ -1,0 +1,471 @@
+diff --git a/app/src/main/java/de/chc/rechnung/belege/Belege.kt b/app/src/main/java/de/chc/rechnung/belege/Belege.kt
+index d27af009..e7ba9697 100644
+--- a/app/src/main/java/de/chc/rechnung/belege/Belege.kt
++++ b/app/src/main/java/de/chc/rechnung/belege/Belege.kt
+@@ -78,11 +78,13 @@ object Belege {
+     }
+ 
+     /**
+-     * Saves [e]; a new [attachment] replaces the previous file. Returns the id.
++     * Saves [input]; a new [attachment] replaces the previous file. Returns the id.
+      * Level B: once the receipt was exported ([Expense.exportedAt]), changed booking fields and a new photo/file need a
+      * [reason] ([ReasonRequired] otherwise) and are logged as [ExpenseCorrection]s; the old photo/file is then kept.
+      */
+-    suspend fun saveExpense(app: RechnungApp, e: Expense, attachment: Attachment?, reason: String? = null, lines: List<ExpenseLine>? = null): Long = withContext(Dispatchers.IO + StrictReads) {
++    suspend fun saveExpense(app: RechnungApp, input: Expense, attachment: Attachment?, reason: String? = null, lines: List<ExpenseLine>? = null, formKey: String? = null): Long = withContext(Dispatchers.IO + StrictReads) {
++        // Saved from the same form again: the same receipt with what the form holds now, never a second one.
++        val e = if (input.id != 0L) input else BelegeHost.receiptOf(app, formKey)?.let { input.copy(id = it.id, fileName = it.fileName) } ?: input
+         val dao = app.database.expenseDao()
+         val lineDao = app.database.expenseLineDao()
+         // 37: [lines] null = split unchanged; fewer than two = a plain receipt (Expense fields only).
+@@ -114,7 +116,7 @@ object Belege {
+                     changes.map { c -> ExpenseCorrection(expenseId = e.id, field = c.field, oldValue = c.old,
+                         newValue = if (c.field == "fileName") name ?: c.new else c.new, at = now, device = device, reason = reason!!.trim()) }
+                 )
+-                BelegeHost.saveReceipt(app, save, newFile = name.takeIf { stored != null })
++                BelegeHost.saveReceipt(app, save, newFile = name.takeIf { stored != null }, formKey = formKey)
+             } catch (e: Exception) {
+                 setOfNotNull(stored, name).forEach { file(app, it).delete() }
+                 throw e
+@@ -137,16 +139,23 @@ object Belege {
+         dao.delete(id)
+     }
+ 
+-    suspend fun saveStatement(app: RechnungApp, s: BankStatement, attachment: Attachment?): Long = withContext(Dispatchers.IO + StrictReads) {
+-        val dao = app.database.bankStatementDao()
+-        var row = s
+-        if (attachment != null) {
+-            val name = store(app, "kontoauszug_%04d-%02d_${System.currentTimeMillis()}".format(s.year, s.month), attachment)
+-            if (s.fileName.isNotBlank() && s.fileName != name) file(app, s.fileName).delete()
+-            row = s.copy(fileName = name)
++    /** The new file first, then the row, and the old file last: wherever it stops, the statement names a file that is there. */
++    suspend fun saveStatement(app: RechnungApp, input: BankStatement, attachment: Attachment?, formKey: String? = null): Long = withContext(Dispatchers.IO + StrictReads) {
++        val s = if (input.id != 0L) input else BelegeHost.statementOf(app, formKey)?.let { input.copy(id = it.id, fileName = it.fileName) } ?: input
++        require(attachment != null || s.fileName.isNotBlank()) { "Bitte eine Datei wählen." }
++        withContext(kotlinx.coroutines.NonCancellable) {
++            val stored = attachment?.let { store(app, "kontoauszug_%04d-%02d_${System.currentTimeMillis()}".format(s.year, s.month), it) }
++            var name = stored
++            val id = try {
++                if (stored != null) name = BelegeHost.handOver(app, stored)
++                BelegeHost.saveStatement(app, s.copy(fileName = name ?: s.fileName), formKey)
++            } catch (e: Exception) {
++                setOfNotNull(stored, name).forEach { file(app, it).delete() }
++                throw e
++            }
++            if (stored != null) s.fileName.takeIf { it.isNotBlank() && it != name }?.let { file(app, it).delete() }
++            id
+         }
+-        require(row.fileName.isNotBlank()) { "Bitte eine Datei wählen." }
+-        dao.upsert(row).let { if (row.id != 0L) row.id else it }
+     }
+ 
+     suspend fun deleteStatement(app: RechnungApp, id: Long) = withContext(Dispatchers.IO + StrictReads) {
+diff --git a/app/src/main/java/de/chc/rechnung/belege/BelegeHost.kt b/app/src/main/java/de/chc/rechnung/belege/BelegeHost.kt
+index 4bc52c2b..e1549f2d 100644
+--- a/app/src/main/java/de/chc/rechnung/belege/BelegeHost.kt
++++ b/app/src/main/java/de/chc/rechnung/belege/BelegeHost.kt
+@@ -41,12 +41,23 @@ internal object BelegeHost {
+ 
+     /** Receipt, split and corrections together or not at all. Returns the id. */
+     @Suppress("UNUSED_PARAMETER")
+-    suspend fun saveReceipt(app: de.chc.rechnung.RechnungApp, save: ReceiptSave, newFile: String?): Long = app.database.withTransaction {
++    suspend fun saveReceipt(app: de.chc.rechnung.RechnungApp, save: ReceiptSave, newFile: String?, formKey: String?): Long = app.database.withTransaction {
+         val answer = BelegeDaoCalls.saveReceipt(app.database.expenseDao(), app.database.expenseLineDao(), save)
+         if (answer.has("error")) throw Belege.Locked(answer.getString("error"))
+-        answer.getLong("ok")
++        answer.getLong("ok").also { de.chc.rechnung.domain.FormKeys.remember(app.database, formKey, "expense", it) }
+     }
+ 
++    suspend fun saveStatement(app: de.chc.rechnung.RechnungApp, row: BankStatement, formKey: String?): Long = app.database.withTransaction {
++        app.database.bankStatementDao().upsert(row).let { if (row.id != 0L) row.id else it }
++            .also { de.chc.rechnung.domain.FormKeys.remember(app.database, formKey, "statement", it) }
++    }
++
++    /** What the opened form [formKey] has stored already, or null. */
++    suspend fun receiptOf(app: de.chc.rechnung.RechnungApp, formKey: String?): Expense? =
++        de.chc.rechnung.domain.FormKeys.stored(app.database, formKey)?.let { app.database.expenseDao().getById(it) }
++    suspend fun statementOf(app: de.chc.rechnung.RechnungApp, formKey: String?): BankStatement? =
++        de.chc.rechnung.domain.FormKeys.stored(app.database, formKey)?.let { app.database.bankStatementDao().getById(it) }
++
+     /** This device's id for level-B correction records. */
+     fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
+ 
+diff --git a/app/src/main/java/de/chc/rechnung/belege/ui/BelegeScreens.kt b/app/src/main/java/de/chc/rechnung/belege/ui/BelegeScreens.kt
+index 4dcfbe17..4847772a 100644
+--- a/app/src/main/java/de/chc/rechnung/belege/ui/BelegeScreens.kt
++++ b/app/src/main/java/de/chc/rechnung/belege/ui/BelegeScreens.kt
+@@ -226,7 +226,6 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
+     var attachment by retain(id = "BelegeScreens.ExpenseEditorScreen.attachment") { mutableStateOf<Belege.Attachment?>(null) }
+     var preview by retain(id = "BelegeScreens.ExpenseEditorScreen.preview") { mutableStateOf<Bitmap?>(null) }
+     var message by retain(id = "BelegeScreens.ExpenseEditorScreen.message") { mutableStateOf<String?>(null) }
+-    var saving by retain(id = "BelegeScreens.ExpenseEditorScreen.saving") { mutableStateOf(false) }
+     var confirmDelete by retain(id = "BelegeScreens.ExpenseEditorScreen.confirmDelete") { mutableStateOf(false) }
+     var kleinunternehmer by retain(id = "BelegeScreens.ExpenseEditorScreen.kleinunternehmer") { mutableStateOf(true) }
+     // Level B item 3: exported receipts – corrections with a reason.
+@@ -276,7 +275,10 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
+     val split = splitRows.size >= 2
+     val splitAmounts = splitRows.map { BelegeHost.parseAmount(it.amountText) }
+     val amount = if (split) splitAmounts.takeIf { a -> a.all { it != null && it > 0 } }?.sumOf { it!! } else BelegeHost.parseAmount(amountText)
+-    val canSave = loaded && !saving && amount != null && amount > 0 && supplier.isNotBlank()
++    val saving = de.chc.rechnung.ui.components.rememberOneSave<Long>("BelegeScreens.ExpenseEditorScreen", onSaved = { onDone() }, onError = {
++        if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da.")
++    }, onBack = onDone)
++    val canSave = loaded && !saving.running && amount != null && amount > 0 && supplier.isNotBlank()
+     // What is saved: the receipt (rate/category of the first part when split) and its parts.
+     fun built(base: Expense) = base.copy(date = date, supplier = supplier.trim(), receiptNumber = receiptNumber.trim(), gross = amount ?: 0.0,
+         taxRate = if (split) splitRows.first().rate else rate, category = (if (split) splitRows.first().category else category).name,
+@@ -286,7 +288,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
+     Scaffold(topBar = {
+         TopAppBar(
+             title = { Text(if (id == 0L) "Beleg erfassen" else "Beleg") },
+-            navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
++            navigationIcon = { IconButton(onClick = { saving.leave(); onDone() }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+             actions = { if (id != 0L && existing?.exportedAt == null && de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current == null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Beleg löschen") } },
+         )
+     }) { padding ->
+@@ -430,16 +432,8 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
+             if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen – hier lässt sich nichts ändern (siehe Hinweis auf der Übersicht).")
+             else Button(
+                 onClick = {
+-                    saving = true
+-                    scope.launch {
+-                        val base = existing ?: Expense(date = date, supplier = "", gross = 0.0, inputTaxDeductible = !kleinunternehmer)
+-                        runCatching { Belege.saveExpense(app, built(base), attachment, lines = builtLines()) }
+-                            .onSuccess { discardUnfinished(); onDone() }
+-                            .onFailure {
+-                                if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da.")
+-                                saving = false
+-                            }
+-                    }
++                    val base = existing ?: Expense(date = date, supplier = "", gross = 0.0, inputTaxDeductible = !kleinunternehmer)
++                    saving.start { Belege.saveExpense(app, built(base), attachment, lines = builtLines(), formKey = saving.key) }
+                 },
+                 enabled = canSave, modifier = Modifier.fillMaxWidth()
+             ) { Text("Beleg speichern") }
+@@ -459,12 +453,9 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
+             },
+             confirmButton = {
+                 TextButton(enabled = reason.isNotBlank(), onClick = {
+-                    reasonFor = null; saving = true
+-                    scope.launch {
+-                        runCatching { Belege.saveExpense(app, built(existing!!), attachment, reason, lines = builtLines()) }
+-                            .onSuccess { discardUnfinished(); onDone() }
+-                            .onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da."); saving = false }
+-                    }
++                    reasonFor = null
++                    val base = existing ?: Expense(date = date, supplier = "", gross = 0.0, inputTaxDeductible = !kleinunternehmer)
++                    saving.start { Belege.saveExpense(app, built(base), attachment, reason, lines = builtLines(), formKey = saving.key) }
+                 }) { Text("Korrektur speichern") }
+             },
+             dismissButton = { TextButton(onClick = { reasonFor = null }) { Text("Abbrechen") } },
+@@ -495,7 +486,6 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
+     var attachment by retain(id = "BelegeScreens.StatementEditorScreen.attachment") { mutableStateOf<Belege.Attachment?>(null) }
+     var preview by retain(id = "BelegeScreens.StatementEditorScreen.preview") { mutableStateOf<Bitmap?>(null) }
+     var message by retain(id = "BelegeScreens.StatementEditorScreen.message") { mutableStateOf<String?>(null) }
+-    var saving by retain(id = "BelegeScreens.StatementEditorScreen.saving") { mutableStateOf(false) }
+     var confirmDelete by retain(id = "BelegeScreens.StatementEditorScreen.confirmDelete") { mutableStateOf(false) }
+ 
+     val draftLoaded = retain(id = "BelegeScreens.StatementEditorScreen.draftLoaded") { booleanArrayOf(false) }
+@@ -514,13 +504,16 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
+         draftLoaded[0] = true
+     }
+     val year = yearText.toIntOrNull()?.takeIf { it in 2000..2100 }
+-    val canSave = !saving && year != null && account.isNotBlank() && (attachment != null || existing != null)
++    val saving = de.chc.rechnung.ui.components.rememberOneSave<Long>("BelegeScreens.StatementEditorScreen", onSaved = { onDone() }, onError = {
++        message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da.")
++    }, onBack = onDone)
++    val canSave = !saving.running && year != null && account.isNotBlank() && (attachment != null || existing != null)
+     val months = (1..12).toList()
+ 
+     Scaffold(topBar = {
+         TopAppBar(
+             title = { Text(if (id == 0L) "Kontoauszug hinzufügen" else "Kontoauszug") },
+-            navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
++            navigationIcon = { IconButton(onClick = { saving.leave(); onDone() }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+             actions = { if (id != 0L && de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current == null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Kontoauszug löschen") } },
+         )
+     }) { padding ->
+@@ -549,13 +542,8 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
+             if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen – hier lässt sich nichts ändern (siehe Hinweis auf der Übersicht).")
+             else Button(
+                 onClick = {
+-                    saving = true
+-                    scope.launch {
+-                        val s = (existing ?: BankStatement(year = year!!, month = month, fileName = "")).copy(year = year!!, month = month, accountLabel = account.trim())
+-                        runCatching { Belege.saveStatement(app, s, attachment) }
+-                            .onSuccess { onDone() }
+-                            .onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da."); saving = false }
+-                    }
++                    val s = (existing ?: BankStatement(year = year!!, month = month, fileName = "")).copy(year = year!!, month = month, accountLabel = account.trim())
++                    saving.start { Belege.saveStatement(app, s, attachment, saving.key) }
+                 },
+                 enabled = canSave, modifier = Modifier.fillMaxWidth()
+             ) { Text("Kontoauszug speichern") }
+diff --git a/app/src/main/java/de/chc/rechnung/verbund/KontorBelegeHandlers.kt b/app/src/main/java/de/chc/rechnung/verbund/KontorBelegeHandlers.kt
+index 9d2a709d..0fbf876c 100644
+--- a/app/src/main/java/de/chc/rechnung/verbund/KontorBelegeHandlers.kt
++++ b/app/src/main/java/de/chc/rechnung/verbund/KontorBelegeHandlers.kt
+@@ -74,8 +74,10 @@ object KontorBelegeHandlers {
+         var unused = emptySet<String>()
+         val answer = RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) {
+             db.withTransaction {
++                val formKey = sameForm(db, r)
+                 val before = filesTouched(app, r)
+                 val answer = de.chc.rechnung.belege.BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), r) { db.outgoingDao().linksOfPayment(it).isNotEmpty() }
++                if (formKey != null && answer.has("ok")) de.chc.rechnung.domain.FormKeys.remember(db, formKey, r.getString("op"), answer.getLong("ok"))
+                 if (answer.has("ok") && before.isNotEmpty()) unused = before - filesUsed(app)
+                 answer.toString()
+             }
+@@ -85,6 +87,24 @@ object KontorBelegeHandlers {
+         return bundle(answer)
+     }
+ 
++    /**
++     * A new receipt or statement from a form that has stored one already becomes a change of that one. A file is kept when none comes
++     * along: a photo is not part of unfinished input. Returns the form's key.
++     */
++    private suspend fun sameForm(db: de.chc.rechnung.data.AppDatabase, r: JSONObject): String? {
++        val key = r.optString(C.FORM_KEY).ifBlank { return null }
++        val row = r.optJSONObject("row")?.takeIf { it.optLong("id") == 0L } ?: return null
++        val id = de.chc.rechnung.domain.FormKeys.stored(db, key) ?: return key
++        val file = when (r.optString("op")) {
++            C.EXPENSE_SAVE -> (db.expenseDao().getById(id) ?: return key).fileName
++            C.STATEMENT_UPSERT -> (db.bankStatementDao().getById(id) ?: return key).fileName
++            else -> return null
++        }
++        row.put("id", id)
++        if (row.isNull("fileName") || row.optString("fileName").isBlank()) row.put("fileName", file ?: JSONObject.NULL)
++        return key
++    }
++
+     /** The files a call may leave behind. */
+     private suspend fun filesTouched(app: RechnungApp, r: JSONObject): Set<String> {
+         val db = app.database
+diff --git a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
+index f5afa7c4..0e1290b9 100644
+--- a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
++++ b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
+@@ -703,3 +703,16 @@ class CustomerFormKeyTest {
+         assertEquals("another form is another customer", 2, db.customerDao().observeAll().first().size)
+     }
+ }
++
++/** Two fingers on „Beleg speichern“. */
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
++class FingerReceiptTest : OneTapOneRecord() {
++    @Test fun once() {
++        seedVat()
++        compose.setContent { RechnungTheme { de.chc.rechnung.belege.ui.ExpenseEditorScreen(id = 0L, onDone = {}) } }
++        put("Lieferant", "TEST Markt"); put("Betrag brutto", "10")
++        val b = button("Beleg speichern"); waitFor(b); compose.onNode(b).performScrollTo(); compose.waitForIdle()
++        twoTouches(b)
++        assertEquals("one receipt", 1, runBlocking { app.database.expenseDao().getAll() }.count { it.supplier == "TEST Markt" })
++    }
++}
+diff --git a/app/src/test/java/de/chc/rechnung/safety/ReceiptFormKeyTest.kt b/app/src/test/java/de/chc/rechnung/safety/ReceiptFormKeyTest.kt
+new file mode 100644
+index 00000000..8bebe7ad
+--- /dev/null
++++ b/app/src/test/java/de/chc/rechnung/safety/ReceiptFormKeyTest.kt
+@@ -0,0 +1,82 @@
++package de.chc.rechnung.safety
++
++import android.graphics.Bitmap
++import android.net.Uri
++import android.os.Bundle
++import androidx.test.core.app.ApplicationProvider
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import de.chc.rechnung.RechnungApp
++import de.chc.rechnung.belege.BankStatement
++import de.chc.rechnung.belege.Belege
++import de.chc.rechnung.belege.BelegeJson
++import de.chc.rechnung.belege.Expense
++import de.chc.rechnung.verbund.KontorBelegeHandlers
++import de.chc.verbund.KontorBelegeContract as C
++import de.chc.verbund.PendingRequests
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.runBlocking
++import org.json.JSONObject
++import org.junit.Assert.assertEquals
++import org.junit.Before
++import org.junit.Test
++import org.junit.runner.RunWith
++import java.io.File
++import java.time.LocalDate
++
++/** A receipt or statement saved from the same opened form again, changed meanwhile: one record with the later input and one file. TEST data only. */
++@RunWith(AndroidJUnit4::class)
++class ReceiptFormKeyTest {
++    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
++    private val db get() = app.database
++    private val photo get() = Belege.Attachment.Image(Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888))
++    private fun receipt(gross: Double) = Expense(date = LocalDate.of(2026, 12, 2), supplier = "TEST Markt", gross = gross)
++    private fun files() = Belege.dir(app).list().orEmpty().toList()
++    private suspend fun receipts() = db.expenseDao().getAll().map { it.gross }
++
++    @Before fun empty(): Unit = runBlocking(Dispatchers.IO) { db.clearAllTables(); Belege.dir(app).listFiles()?.forEach { it.delete() } }
++
++    @Test fun inKontor(): Unit = runBlocking {
++        val id = Belege.saveExpense(app, receipt(5.0), photo, formKey = "TEST-a"); Thread.sleep(5)
++        assertEquals(id, Belege.saveExpense(app, receipt(7.0), photo, formKey = "TEST-a"))
++        assertEquals("one receipt, the later amount", listOf(7.0), receipts())
++        assertEquals("one photo, the one it names", listOfNotNull(db.expenseDao().getById(id)!!.fileName), files())
++        Belege.saveExpense(app, receipt(7.0), null, formKey = "TEST-a")
++        assertEquals("the photo stays when none comes along", 1, files().size)
++        Belege.saveExpense(app, receipt(7.0), null, formKey = "TEST-b")
++        assertEquals("another form with the same input is another receipt", 14.0, receipts().sum(), 0.001)
++    }
++
++    @Test fun aStatementInKontor(): Unit = runBlocking {
++        val pdf = Belege.Attachment.FileUri(Uri.fromFile(File(app.cacheDir, "TEST.pdf").apply { writeText("TEST") }), "pdf")
++        val id = Belege.saveStatement(app, BankStatement(year = 2026, month = 11, fileName = ""), pdf, "TEST-a"); Thread.sleep(5)
++        assertEquals(id, Belege.saveStatement(app, BankStatement(year = 2026, month = 12, fileName = ""), pdf, "TEST-a"))
++        assertEquals("one statement, the later month", listOf(12), db.bankStatementDao().getAll().map { it.month })
++        assertEquals(listOf(db.bankStatementDao().getById(id)!!.fileName), files())
++        Belege.saveStatement(app, BankStatement(year = 2026, month = 12, fileName = ""), pdf, "TEST-b")
++        assertEquals(2, db.bankStatementDao().getAll().size)
++    }
++
++    /** The answer got lost, the amount was changed, saved again from the same form in the other app. */
++    @Test fun fromTheBelegeApp(): Unit = runBlocking {
++        var n = 0
++        fun save(op: String, row: JSONObject, form: String?) {
++            val arg = JSONObject().put("op", op).put("row", row).put("lines", JSONObject.NULL).put("corrections", org.json.JSONArray())
++            if (form != null) arg.put(C.FORM_KEY, form)
++            val answer = JSONObject(KontorBelegeHandlers.call(app, C.DAO, arg.toString(), Bundle().apply { putString(PendingRequests.EXTRA, "TEST-${n++}") })!!.getString(C.KEY_JSON)!!)
++            assertEquals(null, answer.opt("error"))
++        }
++        fun file(name: String) = name.also { File(Belege.dir(app), it).writeText(it) }
++        save(C.EXPENSE_SAVE, BelegeJson.expense(receipt(5.0).copy(fileName = file("TEST_1.pdf"))), "TEST-a")
++        save(C.EXPENSE_SAVE, BelegeJson.expense(receipt(7.0).copy(fileName = file("TEST_2.pdf"))), "TEST-a")
++        assertEquals("one receipt, the later amount", listOf(7.0), receipts())
++        assertEquals("the later photo only", listOf("TEST_2.pdf"), files())
++        save(C.EXPENSE_SAVE, BelegeJson.expense(receipt(8.0)), "TEST-a")
++        assertEquals("TEST_2.pdf", db.expenseDao().getAll().single().fileName)
++        save(C.EXPENSE_SAVE, BelegeJson.expense(receipt(7.0)), "TEST-b"); save(C.EXPENSE_SAVE, BelegeJson.expense(receipt(7.0)), null)
++        assertEquals("other forms and older apps as before", 22.0, receipts().sum(), 0.001)
++        save(C.STATEMENT_UPSERT, BelegeJson.statement(BankStatement(year = 2026, month = 11, fileName = file("TEST_3.pdf"))), "TEST-c")
++        save(C.STATEMENT_UPSERT, BelegeJson.statement(BankStatement(year = 2026, month = 12, fileName = file("TEST_4.pdf"))), "TEST-c")
++        assertEquals(listOf("TEST_4.pdf"), db.bankStatementDao().getAll().map { it.fileName })
++        assertEquals(setOf("TEST_2.pdf", "TEST_4.pdf"), files().toSet())
++    }
++}
+diff --git a/app/src/test/java/de/chc/rechnung/safety/StoppedHalfwayTest.kt b/app/src/test/java/de/chc/rechnung/safety/StoppedHalfwayTest.kt
+index 9169cb00..0db28923 100644
+--- a/app/src/test/java/de/chc/rechnung/safety/StoppedHalfwayTest.kt
++++ b/app/src/test/java/de/chc/rechnung/safety/StoppedHalfwayTest.kt
+@@ -336,10 +336,10 @@ class StopReceiptPhotoWholeTest {
+     }
+ }
+ 
+-/** A bank statement gets a new file: the old one is deleted before the row names the new one. */
++/** A bank statement gets a new file: the old one goes only after the row names the new one. */
+ @RunWith(AndroidJUnit4::class)
+-class StopStatementFileGapTest {
+-    @Test fun theStatementNamesAFileThatIsGone(): Unit = runBlocking {
++class StopStatementFileWholeTest {
++    @Test fun theStatementAlwaysHasItsFile(): Unit = runBlocking {
+         val good = Uri.fromFile(File(app.cacheDir, "TEST.pdf").apply { writeText("TEST") })
+         val id = Belege.saveStatement(app, BankStatement(year = 2026, month = 11, fileName = ""), Belege.Attachment.FileUri(good, "pdf"))
+         val old = app.database.bankStatementDao().getById(id)!!
+@@ -347,7 +347,10 @@ class StopStatementFileGapTest {
+         Thread.sleep(5) // file names carry the time
+         stoppedAt("UPDATE ON bank_statements") { Belege.saveStatement(app, old, Belege.Attachment.FileUri(good, "pdf")) }
+         assertEquals(old.fileName, app.database.bankStatementDao().getById(id)!!.fileName)
+-        assertFalse("GAP: the old file is gone", Belege.file(app, old.fileName).exists())
++        assertTrue("its file is still there", Belege.file(app, old.fileName).exists())
++        assertEquals("and no other", 1, Belege.dir(app).list()!!.size)
++        Belege.saveStatement(app, old, Belege.Attachment.FileUri(good, "pdf"))
++        assertEquals("the repeat replaces it", listOf(app.database.bankStatementDao().getById(id)!!.fileName), Belege.dir(app).list()!!.toList())
+     }
+ }
+ 
+diff --git a/belege/src/main/java/de/chc/belege/RemoteBelege.kt b/belege/src/main/java/de/chc/belege/RemoteBelege.kt
+index 74abbbd0..7781ea64 100644
+--- a/belege/src/main/java/de/chc/belege/RemoteBelege.kt
++++ b/belege/src/main/java/de/chc/belege/RemoteBelege.kt
+@@ -200,10 +200,10 @@ class RemoteBelegeData(private val context: Context) {
+      * One receipt in one call. [newFile] is in Kontor already; its fingerprint makes a repeat with another photo another save.
+      * An older Kontor does not know the call and has stored nothing: it gets the single steps, corrections first.
+      */
+-    suspend fun saveReceipt(save: ReceiptSave, newFile: String?): Long {
++    suspend fun saveReceipt(save: ReceiptSave, newFile: String?, formKey: String? = null): Long {
+         val build: JSONObject.() -> Unit = {
+             put("row", J.expense(save.row)); put("lines", save.lines?.let { J.array(it, J::line) } ?: JSONObject.NULL)
+-            put("corrections", J.array(save.corrections, J::correction)); put("photo", newFile?.let(::fingerprint) ?: "")
++            put("corrections", J.array(save.corrections, J::correction)); put("photo", newFile?.let(::fingerprint) ?: ""); if (formKey != null) put(C.FORM_KEY, formKey)
+         }
+         return try { long(if (save.row.id == 0L) create(C.EXPENSE_SAVE, build) else dao(C.EXPENSE_SAVE, build)) } catch (e: KontorRefused) {
+             if (e.message != C.UNKNOWN_CALL) throw e
+@@ -216,6 +216,12 @@ class RemoteBelegeData(private val context: Context) {
+             id
+         }
+     }
++    /** The file is in Kontor already. An older Kontor does not look at the form's key and stores as before. */
++    suspend fun saveStatement(row: BankStatement, formKey: String?): Long {
++        val build: JSONObject.() -> Unit = { put("row", J.statement(row)); if (formKey != null) put(C.FORM_KEY, formKey) }
++        return long(if (row.id == 0L) create(C.STATEMENT_UPSERT, build) else dao(C.STATEMENT_UPSERT, build))
++    }
++
+     private fun fingerprint(name: String): String = File(Belege.dir(context), name).takeIf { it.isFile }?.readBytes()
+         ?.let { java.security.MessageDigest.getInstance("SHA-256").digest(it).joinToString("") { b -> "%02x".format(b) } }.orEmpty()
+ 
+diff --git a/belege/src/main/java/de/chc/rechnung/belege/BelegeHost.kt b/belege/src/main/java/de/chc/rechnung/belege/BelegeHost.kt
+index 3e5951d3..185c1646 100644
+--- a/belege/src/main/java/de/chc/rechnung/belege/BelegeHost.kt
++++ b/belege/src/main/java/de/chc/rechnung/belege/BelegeHost.kt
+@@ -50,7 +50,12 @@ internal object BelegeHost {
+     suspend fun handOver(app: de.chc.rechnung.RechnungApp, name: String): String = app.database.pushFile(name) ?: name
+ 
+     /** Kontor stores receipt, split and corrections together or not at all. Returns the id. */
+-    suspend fun saveReceipt(app: de.chc.rechnung.RechnungApp, save: ReceiptSave, newFile: String?): Long = app.database.saveReceipt(save, newFile)
++    suspend fun saveReceipt(app: de.chc.rechnung.RechnungApp, save: ReceiptSave, newFile: String?, formKey: String?): Long = app.database.saveReceipt(save, newFile, formKey)
++    suspend fun saveStatement(app: de.chc.rechnung.RechnungApp, row: BankStatement, formKey: String?): Long = app.database.saveStatement(row, formKey)
++
++    /** Kontor itself recognises the opened form, from the key sent along. */
++    @Suppress("UNUSED_PARAMETER") suspend fun receiptOf(app: de.chc.rechnung.RechnungApp, formKey: String?): Expense? = null
++    @Suppress("UNUSED_PARAMETER") suspend fun statementOf(app: de.chc.rechnung.RechnungApp, formKey: String?): BankStatement? = null
+ 
+     /** This installation's id for level-B correction records – the same id the change-stamp triggers write. */
+     fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
+diff --git a/belege/src/test/java/de/chc/belege/ReceiptStoppedHalfwayTest.kt b/belege/src/test/java/de/chc/belege/ReceiptStoppedHalfwayTest.kt
+index 1fb10a6b..dcdd548e 100644
+--- a/belege/src/test/java/de/chc/belege/ReceiptStoppedHalfwayTest.kt
++++ b/belege/src/test/java/de/chc/belege/ReceiptStoppedHalfwayTest.kt
+@@ -116,6 +116,23 @@ class ReceiptStoppedHalfwayTest {
+         assertNotEquals("another photo", keys[0], keys[2])
+     }
+ 
++    /** Kontor recognises the opened form; it must be told each time, also for a statement. */
++    @Test fun theFormsKeyGoesAlong() = runBlocking {
++        val sent = mutableListOf<String?>()
++        app.database.call = { m, a, e -> if (m == C.DAO) JSONObject(a!!).let { if (it.getString("op") in listOf(C.EXPENSE_SAVE, C.STATEMENT_UPSERT)) sent += it.optString(C.FORM_KEY) }; real(m, a, e) }
++        Belege.saveExpense(app, receipt, photo, formKey = "TEST-a")
++        Belege.saveStatement(app, de.chc.rechnung.belege.BankStatement(year = 2026, month = 11, fileName = ""), photo, "TEST-b")
++        assertEquals(listOf("TEST-a", "TEST-b"), sent)
++        val name = kontor.db.bankStatementDao().getAll().single().fileName
++        assertTrue("the file is in Kontor", File(kontor.files, name).isFile)
++        // A new file that Kontor does not take: the statement keeps its old one.
++        val old = kontor.db.bankStatementDao().getAll().single(); Thread.sleep(5)
++        app.database.call = { m, a, e -> if (m == C.ADD_FILE) null else real(m, a, e) }
++        assertTrue(runCatching { Belege.saveStatement(app, old, photo) }.isFailure)
++        assertEquals(old.fileName, kontor.db.bankStatementDao().getAll().single().fileName)
++        assertTrue(File(kontor.files, old.fileName).isFile && Belege.file(app, old.fileName).isFile)
++    }
++
+     @Test fun aPhotoThatIsTooLargeLeavesNothing() = runBlocking {
+         val big = File(app.cacheDir, "TEST_big.pdf")
+         java.io.RandomAccessFile(big, "rw").use { it.setLength(FileLimits.ATTACHMENT + 1L) }
+diff --git a/verbund/src/main/java/de/chc/verbund/KontorBelegeContract.kt b/verbund/src/main/java/de/chc/verbund/KontorBelegeContract.kt
+index 0e5236f1..234cdc80 100644
+--- a/verbund/src/main/java/de/chc/verbund/KontorBelegeContract.kt
++++ b/verbund/src/main/java/de/chc/verbund/KontorBelegeContract.kt
+@@ -39,6 +39,8 @@ object KontorBelegeContract {
+      * with another photo is another save) → id. The file goes first with [ADD_FILE]. An older Kontor answers [UNKNOWN_CALL].
+      */
+     const val EXPENSE_SAVE = "expense.save"
++    /** Beside a new receipt or statement: the key of the opened form. Kontor changes the record this form has stored, instead of adding one. */
++    const val FORM_KEY = "formKey"
+     const val EXPENSE_DELETE = "expense.delete"          // id
+     const val EXPENSE_MARK_EXPORTED = "expense.markExported" // ids, at
+     const val CORRECTIONS = "expense.corrections"        // expenseId → [ExpenseCorrection]

@@ -1,0 +1,236 @@
+diff --git a/termine/src/main/java/de/chc/termine/ui/WeekScreen.kt b/termine/src/main/java/de/chc/termine/ui/WeekScreen.kt
+index 341ca305..b4fea43a 100644
+--- a/termine/src/main/java/de/chc/termine/ui/WeekScreen.kt
++++ b/termine/src/main/java/de/chc/termine/ui/WeekScreen.kt
+@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.horizontalScroll
+ import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.BoxWithConstraints
+ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.PaddingValues
+ import androidx.compose.foundation.layout.Row
+@@ -32,7 +33,11 @@ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.semantics.heading
+ import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.platform.LocalDensity
++import androidx.compose.ui.text.TextStyle as LetterStyle
++import androidx.compose.ui.text.rememberTextMeasurer
+ import androidx.compose.ui.text.style.TextOverflow
++import androidx.compose.ui.unit.Dp
+ import androidx.compose.ui.unit.dp
+ import de.chc.rechnung.ui.components.Card
+ import de.chc.rechnung.ui.components.ExtendedFloatingActionButton
+@@ -70,6 +75,32 @@ internal fun weekTitle(monday: LocalDate): String =
+ internal fun Hint(text: String) =
+     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+ 
++/** Text above the normal size; only then may a layout differ from the usual one. */
++@Composable
++private fun largeText(): Boolean = LocalDensity.current.fontScale > 1f
++
++/** How wide the widest of these words or times is on one line. */
++@Composable
++private fun widest(texts: List<String>, style: LetterStyle): Dp {
++    val measurer = rememberTextMeasurer(); val density = LocalDensity.current
++    return remember(texts, style, density, measurer) { with(density) { texts.maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width }.toDp() + 1.dp } }
++}
++
++private const val TIME = "00:00–00:00"
++private const val NAME_WIDTH = 120
++/** What the staff grid takes from a day's column: the gap to the next one and the card's own margin. */
++private const val CELL_MARGIN = 4 + 2 * 6
++
++/** Whether the staff grid can show every time and name without breaking a word. If not, the list per person is shown. */
++@Composable
++private fun gridFits(width: Dp): Boolean {
++    if (!largeText()) return true
++    val day = (width - NAME_WIDTH.dp) / 7
++    val type = MaterialTheme.typography
++    return widest(listOf("ganztägig", "Fortsetzung", "00:00–"), type.labelSmall) <= day - CELL_MARGIN.dp &&
++        widest(listOf("00.00."), type.labelLarge) <= day && widest(listOf("Mitarbeiter"), type.titleSmall) <= NAME_WIDTH.dp
++}
++
+ /**
+  * The week (Claas Q4/Q10): Monday to Sunday, per day whole-day appointments first, then by time. „Woche“ lists the
+  * days (phone: with a staff filter); „Mitarbeiter“ shows one row per person – on a tablet as a grid of the seven days.
+@@ -91,7 +122,8 @@ fun WeekScreen(reload: Int, today: LocalDate, wide: Boolean, view: String, onVie
+         when (filter) { null -> true; NOBODY -> o.termin.workers.isEmpty(); else -> filter in o.termin.workers }
+     }
+ 
+-    Box(Modifier.fillMaxSize()) {
++    BoxWithConstraints(Modifier.fillMaxSize()) {
++        val grid = wide && view == VIEW_STAFF && gridFits(maxWidth - 32.dp)
+         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+             item {
+                 Row(verticalAlignment = Alignment.CenterVertically) {
+@@ -116,7 +148,7 @@ fun WeekScreen(reload: Int, today: LocalDate, wide: Boolean, view: String, onVie
+             when {
+                 !loaded -> Unit
+                 week == null -> item { Hint("Ihre Termine erscheinen hier, sobald Kontor antwortet.") }
+-                view == VIEW_STAFF && wide -> item { StaffGrid(all, people, monday, today, onOpen) }
++                grid -> item { StaffGrid(all, people, monday, today, onOpen) }
+                 view == VIEW_STAFF -> {
+                     if (all.isEmpty()) item { Hint("Diese Woche sind keine Termine eingetragen.") }
+                     (people + NOBODY).forEach { p ->
+@@ -160,10 +192,20 @@ internal fun TerminCard(o: C.Occurrence, withDay: Boolean = false, onClick: () -
+     val t = o.termin
+     Card(Modifier.fillMaxWidth().clickable(onClickLabel = "Termin öffnen", onClick = onClick)) {
+         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+-            Row(verticalAlignment = Alignment.CenterVertically) {
+-                val time = (if (withDay) "${dayShort(o.day)} ${o.day.format(SHORT)} · " else "") + C.timeLabel(o)
+-                Text(time, style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(if (withDay) 170.dp else 110.dp))
+-                Text(t.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
++            val day = if (withDay) "${dayShort(o.day)} ${o.day.format(SHORT)} · " else ""
++            val time = day + C.timeLabel(o)
++            val usual = if (withDay) 170.dp else 110.dp
++            // Large text: the column is as wide as the widest time needs, the same on every card, so the titles stay aligned.
++            val column = if (!largeText()) usual else maxOf(usual,
++                widest(listOf(TIME, "Fortsetzung").map { if (withDay) "Mo 00.00. · $it" else it } + time, MaterialTheme.typography.labelLarge) + 8.dp)
++            BoxWithConstraints {
++                if (column == usual || column <= maxWidth / 2) Row(verticalAlignment = Alignment.CenterVertically) {
++                    Text(time, style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(column))
++                    Text(t.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
++                } else Column {
++                    Text(time, style = MaterialTheme.typography.labelLarge)
++                    Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
++                }
+             }
+             val facts = listOfNotNull(C.kindLabel(t.kind), t.customerName.ifBlank { null }, t.place.ifBlank { null },
+                 if (t.isSeries) C.repeatLabel(t.repeatRule) else null)
+@@ -174,14 +216,14 @@ internal fun TerminCard(o: C.Occurrence, withDay: Boolean = false, onClick: () -
+     }
+ }
+ 
+-/** Tablet „Mitarbeiter“: a row per person (and one for unassigned), a column per day. */
++/** Tablet „Mitarbeiter“: a row per person (and one for unassigned), a column per day. Only where [gridFits]. */
+ @Composable
+ private fun StaffGrid(all: List<C.Occurrence>, people: List<String>, monday: LocalDate, today: LocalDate, onOpen: (Long, LocalDate) -> Unit) {
+     val days = (0..6).map { monday.plusDays(it.toLong()) }
+     val rows = people + listOfNotNull(NOBODY.takeIf { all.any { it.termin.workers.isEmpty() } })
+     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+         Row {
+-            Box(Modifier.width(120.dp))
++            Box(Modifier.width(NAME_WIDTH.dp))
+             days.forEach { d ->
+                 Text("${dayShort(d)} ${d.format(SHORT)}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f),
+                     color = if (d == today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+@@ -190,15 +232,18 @@ private fun StaffGrid(all: List<C.Occurrence>, people: List<String>, monday: Loc
+         if (rows.isEmpty()) Hint("Diese Woche sind keine Termine eingetragen.")
+         rows.forEach { p ->
+             Row {
+-                Text(if (p == NOBODY) "Ohne Mitarbeiter" else p, style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(120.dp).padding(top = 8.dp))
++                Text(if (p == NOBODY) "Ohne Mitarbeiter" else p, style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(NAME_WIDTH.dp).padding(top = 8.dp))
+                 days.forEach { d ->
+                     Column(Modifier.weight(1f).padding(end = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                         all.filter { it.day == d && (if (p == NOBODY) it.termin.workers.isEmpty() else p in it.termin.workers) }.forEach { o ->
+                             Card(Modifier.fillMaxWidth().clickable(onClickLabel = "Termin öffnen") { onOpen(o.termin.id, o.start) }) {
+-                                Column(Modifier.padding(6.dp)) {
+-                                    Text(C.timeLabel(o), style = MaterialTheme.typography.labelSmall)
++                                BoxWithConstraints(Modifier.padding(6.dp)) { Column {
++                                    // Too long for the day's column: the end below the start, never a break inside a number.
++                                    val time = C.timeLabel(o)
++                                    val onTwoLines = largeText() && widest(listOf(TIME), MaterialTheme.typography.labelSmall) > maxWidth
++                                    Text(if (onTwoLines) time.replace("–", "–\n") else time, style = MaterialTheme.typography.labelSmall)
+                                     Text(o.termin.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+-                                }
++                                } }
+                             }
+                         }
+                     }
+diff --git a/termine/src/test/java/de/chc/termine/look/WholeTimesTest.kt b/termine/src/test/java/de/chc/termine/look/WholeTimesTest.kt
+new file mode 100644
+index 00000000..ce0b1e7e
+--- /dev/null
++++ b/termine/src/test/java/de/chc/termine/look/WholeTimesTest.kt
+@@ -0,0 +1,89 @@
++package de.chc.termine.look
++
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.hasClickAction
++import androidx.compose.ui.test.hasText
++import androidx.compose.ui.test.hasAnyDescendant
++import androidx.compose.ui.test.isRoot
++import androidx.compose.ui.test.junit4.createAndroidComposeRule
++import androidx.compose.ui.test.onFirst
++import androidx.compose.ui.test.performSemanticsAction
++import androidx.test.core.app.ApplicationProvider
++import com.github.takahirom.roborazzi.RoborazziOptions
++import com.github.takahirom.roborazzi.captureScreenRoboImage
++import de.chc.rechnung.ui.theme.RechnungTheme
++import de.chc.termine.FakeTermineSource
++import de.chc.termine.KontorState
++import de.chc.termine.PhoneCalendar
++import de.chc.termine.Reminders
++import de.chc.termine.TermineApp
++import de.chc.termine.TermineRoot
++import de.chc.termine.ui.VIEW_STAFF
++import de.chc.termine.ui.VIEW_WEEK
++import java.io.File
++import java.time.LocalDate
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++import de.chc.verbund.KontorTermineContract as C
++
++/**
++ * Look finding 11: no time and no „ganztägig“ is broken inside a number or a word, at any text size, in both views. With
++ * LOOK_AUDIT=1 it writes pictures to build/look/zeiten/. TEST data only.
++ */
++@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE)
++abstract class WholeTimes(scale: Float, private val name: String) {
++    @get:Rule(order = 0) val size = TextSize(scale)
++    @get:Rule(order = 1) val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
++    private val today = LocalDate.of(2026, 12, 21)
++    private val changes = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
++
++    private fun start(view: String) {
++        val app: TermineApp = ApplicationProvider.getApplicationContext()
++        app.source = FakeTermineSource().apply {
++            termine += C.Termin(4, "TEST Gerüst aufbauen", "EINSATZ", "2026-12-23", endDate = "2026-12-24", workers = listOf("TEST Anna"))
++            termine += C.Termin(5, "TEST Abholung", "SONSTIGES", "2026-12-24", startMinute = 10 * 60 + 30, endMinute = 12 * 60 + 45, workers = listOf("TEST Ben"))
++        }
++        app.kontor = { KontorState.CONNECTED }; app.view = view; app.changes = { changes }
++        app.calendarMode = PhoneCalendar.OFF; app.reminderMode = Reminders.OFF
++        rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today) } }
++        rule.waitForIdle()
++        if (looking) captureScreenRoboImage(File("build/look/zeiten/$name-$view.png").apply { parentFile!!.mkdirs() }, RoborazziOptions())
++    }
++
++    private val label = Regex(".*(\\d\\d:\\d\\d|ganztägig|Fortsetzung).*", RegexOption.DOT_MATCHES_ALL)
++    private fun check(view: String) {
++        start(view)
++        val texts = mutableListOf<String>()
++        fun collect(n: androidx.compose.ui.semantics.SemanticsNode) {
++            n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }?.forEach { texts += it.text }
++            n.children.forEach(::collect)
++        }
++        collect(rule.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().last())
++        val times = texts.filter { label.matches(it) }
++        assertTrue("the times are there: $times", listOf("08:00", "10:30", "ganztägig", "Fortsetzung", "13:00").all { t -> times.any { t in it } })
++        assertEquals(emptyList<String>(), rule.findings().filter { it.kind in listOf("BREAK", "CUT") && label.matches(it.what) }.map { "${it.what}: ${it.detail}" })
++        val open = hasClickAction() and (hasText("TEST Brennholz liefern") or hasAnyDescendant(hasText("TEST Brennholz liefern")))
++        rule.onAllNodes(open).onFirst().performSemanticsAction(SemanticsActions.OnClick)
++        rule.waitForIdle()
++        assertTrue("the tapped appointment opens", rule.onAllNodes(hasText("AU-2026-012", substring = true)).fetchSemanticsNodes().isNotEmpty())
++    }
++
++    @Test fun week() = check(VIEW_WEEK)
++    @Test fun staff() = check(VIEW_STAFF)
++}
++
++private const val TALL_PHONE = "w360dp-h3200dp-xhdpi"
++private const val TALL_TABLET = "w1333dp-h1600dp-port-hdpi"
++
++@Config(sdk = [34], qualifiers = TALL_PHONE) class WholeTimesPhoneTest : WholeTimes(1f, "phone-10")
++@Config(sdk = [34], qualifiers = TALL_PHONE) class WholeTimesPhone15Test : WholeTimes(1.5f, "phone-15")
++@Config(sdk = [34], qualifiers = TALL_PHONE) class WholeTimesPhone20Test : WholeTimes(2f, "phone-20")
++@Config(sdk = [34], qualifiers = TALL_TABLET) class WholeTimesTabletTest : WholeTimes(1f, "tablet-10")
++@Config(sdk = [34], qualifiers = TALL_TABLET) class WholeTimesTablet15Test : WholeTimes(1.5f, "tablet-15")
++@Config(sdk = [34], qualifiers = TALL_TABLET) class WholeTimesTablet20Test : WholeTimes(2f, "tablet-20")

@@ -1,0 +1,76 @@
+diff --git a/app/src/main/java/de/chc/rechnung/zeiten/Zeiten.kt b/app/src/main/java/de/chc/rechnung/zeiten/Zeiten.kt
+index 606ec3e5..bb4adbb7 100644
+--- a/app/src/main/java/de/chc/rechnung/zeiten/Zeiten.kt
++++ b/app/src/main/java/de/chc/rechnung/zeiten/Zeiten.kt
+@@ -241,6 +241,10 @@ object Zeiten {
+     class TimeChanged(val stored: TimeEntry) : Locked("Die Zeit dieses Eintrags hat sich inzwischen geändert, zum Beispiel weil der Auftrag einen Teil " +
+         "der Stunden abdeckt. Oben steht jetzt der neue Stand. Bitte prüfen Sie ihn und speichern Sie dann noch einmal.")
+ 
++    /** The entry was deleted while its form was open. Nothing was saved: storing it would bring hours back that somebody took out. */
++    class Gone : Locked("Diesen Zeiteintrag gibt es nicht mehr, er wurde inzwischen gelöscht. Deshalb wurde nichts gespeichert. " +
++        "Ihre Eingaben stehen noch hier, falls Sie etwas daraus kopieren möchten.")
++
+     /**
+      * Saves a project and returns its id. [opened] is the project as the form loaded it: when the form did not change
+      * the order, what happened to the stored one meanwhile (offer became an order, order copied) is kept.
+@@ -272,10 +276,10 @@ object Zeiten {
+         require(entry.minutes > 0) { "Bitte eine Zeit eingeben." }
+         val dao = app.database.timeEntryDao()
+         if (entry.id != 0L) {
+-            val stored = dao.getById(entry.id)
+-            if (stored?.isBilled == true && !coveredByOrderDraft(app, stored))
++            val stored = dao.getById(entry.id) ?: throw Gone()
++            if (stored.isBilled && !coveredByOrderDraft(app, stored))
+                 throw Locked("Dieser Eintrag ist schon abgerechnet und kann nicht mehr geändert werden.")
+-            val row = if (stored == null || opened == null || stored.minutes == opened.minutes) entry
++            val row = if (opened == null || stored.minutes == opened.minutes) entry
+                 else if (entry.minutes == opened.minutes && entry.startMinute == opened.startMinute && entry.endMinute == opened.endMinute)
+                     entry.copy(minutes = stored.minutes, startMinute = stored.startMinute, endMinute = stored.endMinute, breakMinutes = stored.breakMinutes)
+                 else throw TimeChanged(stored)
+diff --git a/app/src/test/java/de/chc/rechnung/safety/SaveHoursOnceKontorTest.kt b/app/src/test/java/de/chc/rechnung/safety/SaveHoursOnceKontorTest.kt
+index 2c03efe2..b2652bcf 100644
+--- a/app/src/test/java/de/chc/rechnung/safety/SaveHoursOnceKontorTest.kt
++++ b/app/src/test/java/de/chc/rechnung/safety/SaveHoursOnceKontorTest.kt
+@@ -134,6 +134,20 @@ class SaveHoursOnceKontorTest {
+         assertEquals(480, entries().first { it.id == id }.minutes)
+     }
+ 
++    /** Deleted on another page while the form is open: it does not come back, the page says so and keeps what was typed. */
++    @Test fun aDeletedEntryDoesNotComeBack() {
++        val id = record(600); record(60)
++        openEntry(id)
++        waitForText("Was wurde gemacht? (optional)")
++        runBlocking { Zeiten.deleteEntry(app, id) }
++        field("Was wurde gemacht? (optional)").performTextInput("TEST Notiz")
++        save()
++        compose.waitUntil(30_000) { compose.waitForIdle(); closed > 0 || compose.onAllNodes(hasText("gibt es nicht mehr", substring = true)).fetchSemanticsNodes().isNotEmpty() }
++        assertEquals("only the other entry", 60, total())
++        assertEquals("the page stays", 0, closed)
++        field("Was wurde gemacht? (optional)").assert(hasText("TEST Notiz"))
++    }
++
+     /** The same, but the time itself was changed: nothing is saved, the form says why and shows what is stored now. */
+     @Test fun aNewLengthTypedAfterTheSplitIsAskedAgain() {
+         val id = record(600)
+diff --git a/zeiten/src/test/java/de/chc/zeiten/TwoChangesAtOnceTest.kt b/zeiten/src/test/java/de/chc/zeiten/TwoChangesAtOnceTest.kt
+index 22143d20..a2a3feb7 100644
+--- a/zeiten/src/test/java/de/chc/zeiten/TwoChangesAtOnceTest.kt
++++ b/zeiten/src/test/java/de/chc/zeiten/TwoChangesAtOnceTest.kt
+@@ -136,6 +136,17 @@ class TwoChangesAtOnceTest {
+         assertEquals(480, entries().filter { it.invoiceId == 77L }.sumOf { it.minutes })
+     }
+ 
++    /** Deleted while its form was open: nothing is sent, the hours do not come back. */
++    @Test fun aDeletedEntryDoesNotComeBack() = runBlocking {
++        answer.countDown()
++        val id = record(300); record(60)
++        val opened = app.database.timeEntryDao().getById(id)!!
++        Zeiten.deleteEntry(app, id)
++        val e = runCatching { Zeiten.saveEntries(app, opened.copy(description = "TEST"), listOf(""), opened = opened) }.exceptionOrNull()
++        assertEquals("only the other entry", 60, entries().sumOf { it.minutes })
++        assertTrue("said in plain words: $e", e is Zeiten.Locked && e.message!!.contains("gibt es nicht mehr"))
++    }
++
+     /** Deleting an entry the order covers matches again inside its own change: it must not wait for itself. */
+     @Test fun deletingACoveredEntryEnds() = runBlocking {
+         answer.countDown()

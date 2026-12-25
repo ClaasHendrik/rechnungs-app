@@ -1,0 +1,152 @@
+diff --git a/app/src/main/java/de/chc/rechnung/ui/screens/HomeScreen.kt b/app/src/main/java/de/chc/rechnung/ui/screens/HomeScreen.kt
+index 0e522e87..cc27c662 100644
+--- a/app/src/main/java/de/chc/rechnung/ui/screens/HomeScreen.kt
++++ b/app/src/main/java/de/chc/rechnung/ui/screens/HomeScreen.kt
+@@ -108,14 +108,12 @@ fun HomeScreen(
+             // clockwise from top left: Zahlung erfassen, Neues Angebot, Neuer Auftrag, Neuer Kunde.
+             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                 QuickAction("Neue Rechnung", Icons.Filled.Add, primary = true, modifier = Modifier.fillMaxWidth(), onClick = onNewInvoice)
+-                de.chc.rechnung.ui.components.EqualRow {
+-                    QuickAction("Zahlung erfassen", Icons.Filled.Euro, modifier = Modifier.weight(1f), onClick = { showPaymentPicker = true })
+-                    QuickAction("Neues Angebot", Icons.Filled.RequestQuote, modifier = Modifier.weight(1f), onClick = onNewOffer)
+-                }
+-                de.chc.rechnung.ui.components.EqualRow {
+-                    QuickAction("Neuer Kunde", Icons.Filled.PersonAdd, modifier = Modifier.weight(1f), onClick = onNewCustomer)
+-                    QuickAction("Neuer Auftrag", Icons.Filled.LocalShipping, modifier = Modifier.weight(1f), onClick = onNewOrder)
+-                }
++                QuickPairs(listOf(
++                    QuickItem("Zahlung erfassen", Icons.Filled.Euro) { showPaymentPicker = true },
++                    QuickItem("Neues Angebot", Icons.Filled.RequestQuote, onNewOffer),
++                    QuickItem("Neuer Kunde", Icons.Filled.PersonAdd, onNewCustomer),
++                    QuickItem("Neuer Auftrag", Icons.Filled.LocalShipping, onNewOrder),
++                ))
+             }
+             // 736/763: the module actions sit with the links below the block („Beleg erfassen“ moved here in 763).
+             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@@ -202,15 +200,39 @@ fun HomeScreen(
+     }
+ }
+ 
++private class QuickItem(val label: String, val icon: ImageVector, val onClick: () -> Unit)
++
++private val quickMargin = 10.dp
++private val quickIcon = 18.dp
++private val quickIconGap = 6.dp
++
++/** Two and two; with enlarged text below each other as soon as one label does not fit into its half in full size. */
++@Composable
++private fun QuickPairs(items: List<QuickItem>) = BoxWithConstraints(Modifier.fillMaxWidth()) {
++    val gap = 8.dp
++    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
++    val density = androidx.compose.ui.platform.LocalDensity.current
++    val style = MaterialTheme.typography.labelLarge
++    val room = (maxWidth - gap) / 2 - quickMargin * 2 - quickIcon - quickIconGap
++    val pairs = density.fontScale <= 1f || remember(density, style, room, items.map { it.label }) {
++        with(density) { items.all { measurer.measure(it.label, style, softWrap = false, maxLines = 1).size.width.toDp() + 1.dp <= room } }
++    }
++    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
++        if (pairs) items.chunked(2).forEach { row ->
++            de.chc.rechnung.ui.components.EqualRow { row.forEach { QuickAction(it.label, it.icon, modifier = Modifier.weight(1f), onClick = it.onClick) } }
++        } else items.forEach { QuickAction(it.label, it.icon, modifier = Modifier.fillMaxWidth(), onClick = it.onClick) }
++    }
++}
++
+ @Composable
+ private fun QuickAction(label: String, icon: ImageVector, primary: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+     // Compact, so two fit side by side on a phone; equal width and height (725).
+-    val pad = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
++    val pad = PaddingValues(horizontal = quickMargin, vertical = 6.dp)
+     val content: @Composable RowScope.() -> Unit = {
+-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
++        Icon(icon, contentDescription = null, modifier = Modifier.size(quickIcon)); Spacer(Modifier.width(quickIconGap))
+         de.chc.rechnung.ui.components.FitText(label, style = MaterialTheme.typography.labelLarge, wrap = false)
+     }
+-    val m = modifier.height(48.dp)
++    val m = modifier.heightIn(min = 48.dp) // large letters need more
+     if (primary) Button(onClick = onClick, modifier = m, contentPadding = pad, materialDefaults = true, content = content)
+     else OutlinedButton(onClick = onClick, modifier = m, contentPadding = pad, materialDefaults = true, content = content)
+ }
+diff --git a/app/src/test/java/de/chc/rechnung/look/QuickButtonsTest.kt b/app/src/test/java/de/chc/rechnung/look/QuickButtonsTest.kt
+new file mode 100644
+index 00000000..3f4f78f1
+--- /dev/null
++++ b/app/src/test/java/de/chc/rechnung/look/QuickButtonsTest.kt
+@@ -0,0 +1,78 @@
++package de.chc.rechnung.look
++
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.hasClickAction
++import androidx.compose.ui.test.hasText
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.test.performSemanticsAction
++import androidx.compose.ui.text.TextLayoutResult
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import com.github.takahirom.roborazzi.RoborazziOptions
++import com.github.takahirom.roborazzi.captureScreenRoboImage
++import de.chc.rechnung.ui.screens.HomeScreen
++import de.chc.rechnung.ui.theme.RechnungTheme
++import java.io.File
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Rule
++import org.junit.Test
++import org.junit.rules.ExternalResource
++import org.junit.runner.RunWith
++import org.robolectric.RuntimeEnvironment
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++
++/**
++ * Look finding 8: the quick buttons on Start are whole and in full size at every text size; two and two at normal size. With
++ * LOOK_AUDIT=1 it writes pictures to build/look/start/.
++ */
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE)
++abstract class QuickButtons(private val scale: Float, private val name: String) {
++    @get:Rule(order = 0) val textSize = object : ExternalResource() { override fun before() = RuntimeEnvironment.setFontScale(scale) }
++    @get:Rule(order = 1) val compose = createComposeRule()
++    private val opened = mutableListOf<String>()
++    private val labels = listOf("Neue Rechnung", "Zahlung erfassen", "Neues Angebot", "Neuer Kunde", "Neuer Auftrag")
++
++    private fun button(label: String) = compose.onNode(hasClickAction() and hasText(label))
++
++    @Test fun wholeAndEachOpensItsPage() {
++        compose.setContent {
++            RechnungTheme {
++                HomeScreen(onNewInvoice = { opened += "Neue Rechnung" }, onNewCustomer = { opened += "Neuer Kunde" }, onNewOffer = { opened += "Neues Angebot" },
++                    onNewOrder = { opened += "Neuer Auftrag" }, onOpenInvoice = {}, onOpenDraft = {}, onOpenOrder = {}, onOpenOffer = {}, onOpenBackup = {})
++            }
++        }
++        compose.waitForIdle()
++        if (System.getenv("LOOK_AUDIT") == "1") captureScreenRoboImage(File("build/look/start/$name.png").apply { parentFile!!.mkdirs() }, RoborazziOptions())
++        val full = 14f // labelLarge
++        val wrong = labels.mapNotNull { label ->
++            val results = mutableListOf<TextLayoutResult>()
++            compose.onNode(hasText(label), useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
++            val r = results.first(); val box = button(label).fetchSemanticsNode().size
++            val widest = r.getLineRight(0) - r.getLineLeft(0)
++            when {
++                r.layoutInput.style.fontSize.value < full -> "$label: made smaller, ${r.layoutInput.style.fontSize}"
++                r.lineCount > 1 || widest > r.size.width + 1 -> "$label: needs ${widest.toInt()} px, got ${r.size.width}"
++                r.getLineBottom(0) > r.size.height + 1 || r.size.height > box.height -> "$label: too high for its button"
++                else -> null
++            }
++        }
++        assertEquals(emptyList<String>(), wrong)
++        val top = labels.associateWith { button(it).fetchSemanticsNode().positionInRoot.y }
++        if (scale == 1f) assertTrue("two and two: $top", top["Zahlung erfassen"] == top["Neues Angebot"] && top["Neuer Kunde"] == top["Neuer Auftrag"])
++        labels.filter { it != "Zahlung erfassen" }.forEach { button(it).performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }
++        assertEquals(labels.filter { it != "Zahlung erfassen" }, opened)
++        button("Zahlung erfassen").performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle()
++        assertTrue(compose.onAllNodes(hasText("Zahlung erfassen – für welche Rechnung?")).fetchSemanticsNodes().isNotEmpty())
++    }
++}
++
++private const val START_PHONE = "w360dp-h1400dp-xhdpi"
++private const val START_TABLET = "w1333dp-h1000dp-land-hdpi"
++
++@Config(qualifiers = START_PHONE) class QuickButtonsPhoneTest : QuickButtons(1f, "phone-10")
++@Config(qualifiers = START_PHONE) class QuickButtonsPhone15Test : QuickButtons(1.5f, "phone-15")
++@Config(qualifiers = START_PHONE) class QuickButtonsPhone20Test : QuickButtons(2f, "phone-20")
++@Config(qualifiers = START_TABLET) class QuickButtonsTabletTest : QuickButtons(1f, "tablet-10")
++@Config(qualifiers = START_TABLET) class QuickButtonsTablet15Test : QuickButtons(1.5f, "tablet-15")
++@Config(qualifiers = START_TABLET) class QuickButtonsTablet20Test : QuickButtons(2f, "tablet-20")

@@ -1,0 +1,259 @@
+diff --git a/app/src/main/java/de/chc/rechnung/domain/RecurringInvoices.kt b/app/src/main/java/de/chc/rechnung/domain/RecurringInvoices.kt
+index c01a5292..8381c028 100644
+--- a/app/src/main/java/de/chc/rechnung/domain/RecurringInvoices.kt
++++ b/app/src/main/java/de/chc/rechnung/domain/RecurringInvoices.kt
+@@ -206,11 +206,13 @@ object RecurringInvoices {
+         app: RechnungApp, invoiceId: Long, name: String, interval: RecurringInterval, firstStart: LocalDate,
+         monthsMask: Int, endDate: LocalDate?,
+         dueRule: de.chc.rechnung.data.DueRule = de.chc.rechnung.data.DueRule.DAY_OF_MONTH, dueDay: Int = 1, dueWeekday: Int = 4,
+-        paymentTermsDays: Int? = null
++        paymentTermsDays: Int? = null, formKey: String? = null
+     ): Long {
+         val db = app.database
+         val (inv, items) = app.invoiceRepository.getInvoiceWithLineItems(invoiceId) ?: throw de.chc.rechnung.ui.components.Refusal("Rechnung nicht gefunden.")
+         return db.withTransaction {
++            // Set up from the same page again: the same plan, never a second one.
++            FormKeys.stored(db, formKey)?.takeIf { db.recurringInvoiceDao().getById(it) != null }?.let { return@withTransaction it }
+             val id = db.recurringInvoiceDao().upsert(
+                 RecurringInvoice(
+                     name = name.trim(), customerId = inv.customerId, templateId = inv.templateId, interval = interval,
+@@ -231,6 +233,7 @@ object RecurringInvoices {
+                     sourceProductId = it.sourceProductId, grossPricing = it.grossPricing
+                 )
+             })
++            FormKeys.remember(db, formKey, "recurring", id)
+             ExportLog.record(app, "Wiederkehrende Rechnung eingerichtet", "${name.trim()}, ${interval.label}, ab ${firstStart.format(if (interval.weekly) dayFmt else monthFmt)}")
+             id
+         }
+diff --git a/app/src/main/java/de/chc/rechnung/ui/screens/InvoicePreviewScreen.kt b/app/src/main/java/de/chc/rechnung/ui/screens/InvoicePreviewScreen.kt
+index 58954e22..ca7eabab 100644
+--- a/app/src/main/java/de/chc/rechnung/ui/screens/InvoicePreviewScreen.kt
++++ b/app/src/main/java/de/chc/rechnung/ui/screens/InvoicePreviewScreen.kt
+@@ -143,6 +143,9 @@ fun InvoicePreviewScreen(
+     }
+     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.PRINT) { print() }
+ 
++    fun duplicateFailed() { scope.launch { snackbarHostState.showSnackbar("Duplizieren fehlgeschlagen.") } }
++    val duplicating = de.chc.rechnung.ui.components.rememberDialogSave<Long>(onSaved = { onDuplicated(it) }, onError = { duplicateFailed() })
++
+     // 743 (rule 10): the recurring setup is a page in place of the preview (detail pane on a tablet).
+     if (showRecurringDialog) {
+         RecurringSetupPage(
+@@ -262,14 +265,7 @@ fun InvoicePreviewScreen(
+                             onClick = {
+                                 showMenu = false
+ 
+-                        scope.launch {
+-                            val newId = app.invoiceRepository.duplicateAsDraft(invoiceId)
+-                            if (newId != null) {
+-                                onDuplicated(newId)
+-                            } else {
+-                                snackbarHostState.showSnackbar("Duplizieren fehlgeschlagen.")
+-                            }
+-                        }
++                                duplicating.start { app.invoiceRepository.duplicateAsDraft(invoiceId).also { if (it == null) duplicateFailed() } }
+                                                 }
+                         )
+                         }
+diff --git a/app/src/main/java/de/chc/rechnung/ui/screens/OfferEditorScreen.kt b/app/src/main/java/de/chc/rechnung/ui/screens/OfferEditorScreen.kt
+index e3a9f1b7..60a51469 100644
+--- a/app/src/main/java/de/chc/rechnung/ui/screens/OfferEditorScreen.kt
++++ b/app/src/main/java/de/chc/rechnung/ui/screens/OfferEditorScreen.kt
+@@ -179,6 +179,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+         onSaved = { id -> scope.launch { reload(id); discardUnfinished() } },
+         onError = { toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.") })
+ 
++    val duplicating = de.chc.rechnung.ui.components.rememberDialogSave<Long>(onSaved = { onOpenOffer(it) }, onError = { toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.") })
++
+     suspend fun persist(): Long? {
+         val cust = customerId ?: return null
+         if (absurdNumber()) return null
+@@ -434,7 +436,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+             }
+             if (locked) {
+                 TextButton(
+-                    onClick = { scope.launch { val copyId = app.offerRepository.duplicateAsDraft(savedId); withContext(Dispatchers.Main) { onOpenOffer(copyId) } } },
++                    onClick = { duplicating.start { app.offerRepository.duplicateAsDraft(savedId) } },
+                     modifier = Modifier.fillMaxWidth()
+                 ) { Text("Als neues Angebot duplizieren") }
+             }
+diff --git a/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt b/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt
+index ad616dfb..539a6144 100644
+--- a/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt
++++ b/app/src/main/java/de/chc/rechnung/ui/screens/OrderEditorScreen.kt
+@@ -192,6 +192,12 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+     val saving = de.chc.rechnung.ui.components.rememberOneSave<Long>("OrderEditorScreen.OrderEditorScreen", onSaved = { onDone() },
+         onError = { toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Auftrag konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) }, onBack = onDone)
+ 
++    val copying = de.chc.rechnung.ui.components.rememberDialogSave<de.chc.rechnung.domain.OrderRepository.CancelResult>(onSaved = { r ->
++        discardUnfinished()
++        if (r.issuedInvoiceId != null) toastOnMain(context, "Die Rechnung zu diesem Auftrag ist schon abgeschlossen. Bitte unter Rechnungen stornieren.", long = true)
++        onOpenOrder(r.newOrderId)
++    }, onError = { toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.") })
++
+     suspend fun persist(): Long? {
+         val cust = customerId ?: return null
+         // 770: a number that cannot be right is never stored as 0. A fixed order keeps its stored positions anyway.
+@@ -449,12 +455,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+             confirmLabel = "Stornieren und kopieren",
+             onConfirm = {
+                 showCancelDialog = false
+-                scope.launch {
+-                    val r = app.orderRepository.cancelAndCopy(savedId)
+-                    discardUnfinished()
+-                    if (r.issuedInvoiceId != null) android.widget.Toast.makeText(context, "Die Rechnung zu diesem Auftrag ist schon abgeschlossen. Bitte unter Rechnungen stornieren.", android.widget.Toast.LENGTH_LONG).show()
+-                    onOpenOrder(r.newOrderId)
+-                }
++                copying.start { app.orderRepository.cancelAndCopy(savedId) }
+             },
+             onDismiss = { showCancelDialog = false }
+         ) {
+diff --git a/app/src/main/java/de/chc/rechnung/ui/screens/RecurringScreens.kt b/app/src/main/java/de/chc/rechnung/ui/screens/RecurringScreens.kt
+index 0e30efb4..f7bf02a7 100644
+--- a/app/src/main/java/de/chc/rechnung/ui/screens/RecurringScreens.kt
++++ b/app/src/main/java/de/chc/rechnung/ui/screens/RecurringScreens.kt
+@@ -273,9 +273,8 @@ private suspend fun pastDueText(app: de.chc.rechnung.RechnungApp, plan: Recurrin
+ @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+ fun RecurringSetupPage(invoiceId: Long, onDismiss: () -> Unit, onCreated: (String) -> Unit) {
+     val app = rechnungApp()
+-    val scope = rememberCoroutineScope()
++    val context = androidx.compose.ui.platform.LocalContext.current
+     var form by remember { mutableStateOf<PlanForm?>(null) }
+-    var saving by remember { mutableStateOf(false) }
+     var customerId by remember { mutableStateOf(0L) }
+     var pastDue by remember { mutableStateOf<String?>(null) }
+     LaunchedEffect(invoiceId) {
+@@ -285,25 +284,23 @@ fun RecurringSetupPage(invoiceId: Long, onDismiss: () -> Unit, onCreated: (Strin
+         form = PlanForm(customer?.name.orEmpty(), RecurringInterval.MONTHLY, RecurringInvoices.defaultFirstStart(inv), RecurringInvoice.ALL_MONTHS, null,
+             termDays = inv.paymentTermsDays.coerceAtLeast(0))
+     }
+-    fun create(f: PlanForm) {
+-        saving = true
+-        scope.launch {
+-            RecurringInvoices.createFromInvoice(app, invoiceId, f.name, f.interval, f.start, f.mask, f.endDate, f.dueRule, f.dueDay, f.dueWeekday, f.termDays)
+-            val first = RecurringInvoices.nextBilledPeriod(f.asPlan())
+-            saving = false
+-            onCreated(
+-                "Eingerichtet: ${f.name.trim()}." + (first?.let { (s, e) -> " Erste Rechnung zum Prüfen am ${maxOf(e, LocalDate.now()).format(dayFmt)} (${RecurringInvoices.periodLabel(s, e)})." } ?: "")
+-            )
+-        }
++    val saving = de.chc.rechnung.ui.components.rememberDialogSave<String>(onSaved = onCreated, onError = {
++        toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Das Einrichten hat nicht geklappt. Bitte versuchen Sie es noch einmal.", long = true)
++    })
++    /** Returns the message for the page before. */
++    suspend fun create(f: PlanForm): String {
++        RecurringInvoices.createFromInvoice(app, invoiceId, f.name, f.interval, f.start, f.mask, f.endDate, f.dueRule, f.dueDay, f.dueWeekday, f.termDays, saving.key)
++        val first = RecurringInvoices.nextBilledPeriod(f.asPlan())
++        return "Eingerichtet: ${f.name.trim()}." + (first?.let { (s, e) -> " Erste Rechnung zum Prüfen am ${maxOf(e, LocalDate.now()).format(dayFmt)} (${RecurringInvoices.periodLabel(s, e)})." } ?: "")
+     }
+     // 743 (interface rule 10, Claas 17.12.2026): about ten inputs – a page, not a dialog. Back arrow, the bottom
+     // bar stays visible; on a tablet it fills the detail pane next to the list.
+-    androidx.activity.compose.BackHandler(enabled = !saving) { onDismiss() }
++    androidx.activity.compose.BackHandler { if (!saving.running) onDismiss() }
+     androidx.compose.material3.Scaffold(topBar = {
+         androidx.compose.material3.TopAppBar(
+             title = { Text("Wiederkehrend einrichten") },
+             navigationIcon = {
+-                de.chc.rechnung.ui.components.IconButton(onClick = { if (!saving) onDismiss() }) {
++                de.chc.rechnung.ui.components.IconButton(onClick = { if (!saving.running) onDismiss() }) {
+                     androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                 }
+             }
+@@ -322,14 +319,14 @@ fun RecurringSetupPage(invoiceId: Long, onDismiss: () -> Unit, onCreated: (Strin
+             )
+             PlanFields(f) { form = it }
+             de.chc.rechnung.ui.components.Button(
+-                enabled = f.valid && !saving,
+-                onClick = { scope.launch { pastDue = pastDueText(app, f.asPlan(), customerId); if (pastDue == null) create(f) } },
++                enabled = f.valid && !saving.running,
++                onClick = { saving.start { pastDue = pastDueText(app, f.asPlan(), customerId); if (pastDue == null) create(f) else null } },
+                 modifier = Modifier.fillMaxWidth()
+             ) { Text("Einrichten") }
+         }
+     }
+     pastDue?.let { text ->
+-        PastDueDialog(text, onChange = { pastDue = null }, onConfirm = { pastDue = null; form?.let { create(it) } })
++        PastDueDialog(text, onChange = { pastDue = null }, onConfirm = { pastDue = null; form?.let { saving.start { create(it) } } })
+     }
+ }
+ 
+diff --git a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
+index 2d2d91a7..b05de31b 100644
+--- a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
++++ b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
+@@ -19,6 +19,8 @@ import de.chc.rechnung.data.InvoiceLineItem
+ import de.chc.rechnung.data.InvoiceStatus
+ import de.chc.rechnung.data.Offer
+ import de.chc.rechnung.data.OfferLineItem
++import de.chc.rechnung.data.Order
++import de.chc.rechnung.data.OrderLineItem
+ import de.chc.rechnung.data.TaxRateType
+ import de.chc.rechnung.domain.ImportedInvoices
+ import de.chc.rechnung.domain.IssuedArchive
+@@ -388,6 +390,66 @@ class OfferTwoTapsTest : OneTapOneRecord() {
+     }
+ }
+ 
++// ---------------------------------------------------------------- recurring and copies
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
++class FingerRecurringTest : OneTapOneRecord() {
++    @Test fun once() {
++        seedVat(); val id = issued()
++        compose.setContent { RechnungTheme { de.chc.rechnung.ui.screens.RecurringSetupPage(invoiceId = id, onDismiss = {}, onCreated = {}) } }
++        val b = button("Einrichten"); waitFor(b); runCatching { compose.onAllNodes(b)[0].performScrollTo() }; compose.waitForIdle()
++        twoTouches(b)
++        assertEquals("one plan", 1, runBlocking { app.database.recurringInvoiceDao().observeAll().first() }.size)
++    }
++}
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
++class FingerDuplicateTest : OneTapOneRecord() {
++    @Test fun once() {
++        seedVat(); val id = issued()
++        compose.setContent { RechnungTheme { InvoicePreviewScreen(invoiceId = id, onBack = {}, onDuplicated = {}) } }
++        val menu = androidx.compose.ui.test.hasContentDescription("Weitere Aktionen") and hasClickAction()
++        waitFor(menu); oneTap(menu); compose.waitForIdle()
++        twoTouches(button("Als neue Rechnung duplizieren"))
++        assertEquals("the invoice and one copy", 2, invoices().size)
++    }
++}
++
++/** Two fingers on „Als neues Angebot duplizieren“, and on „Stornieren und kopieren“ of an order. */
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
++class FingerDuplicateOfferTest : OneTapOneRecord() {
++    @Test fun once() {
++        seedVat()
++        val id = runBlocking {
++            val c = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
++            app.offerRepository.saveDraft(Offer(customerId = c, offerDate = LocalDate.now(), validUntil = LocalDate.now().plusDays(14)),
++                listOf(OfferLineItem(offerId = 0, position = 0, description = "TEST", quantity = 3.0, unit = "SRM", unitPriceNet = 110.0, taxRateType = TaxRateType.STANDARD))).also { app.offerRepository.finalize(it) }
++        }
++        compose.setContent { RechnungTheme { OfferEditorScreen(offerId = id, onDone = {}, onOpenInvoice = {}, onOpenOffer = {}) } }
++        val b = button("Als neues Angebot duplizieren"); waitFor(b); compose.onNode(b).performScrollTo(); compose.waitForIdle()
++        twoTouches(b)
++        assertEquals("the offer and one copy", 2, runBlocking { app.database.offerDao().getAll().size })
++    }
++}
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
++class FingerCancelOrderTest : OneTapOneRecord() {
++    @Test fun oneCopy() {
++        seedVat()
++        val id = runBlocking {
++            val c = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
++            app.orderRepository.save(de.chc.rechnung.data.Order(customerId = c, orderDate = LocalDate.now(), bestaetigtAt = LocalDate.now()),
++                listOf(de.chc.rechnung.data.OrderLineItem(orderId = 0, position = 0, description = "TEST", quantity = 3.0, unit = "SRM", unitPriceNet = 110.0, taxRateType = TaxRateType.STANDARD)))
++        }
++        val opened = mutableListOf<Long>()
++        compose.setContent { RechnungTheme { OrderEditorScreen(orderId = id, onDone = {}, onOpenOrder = { opened += it }) } }
++        press("Stornieren und als neuen Auftrag kopieren")
++        twoTouches(inDialog("Stornieren und kopieren"))
++        assertEquals("the order and one copy", 2, runBlocking { app.database.orderDao().observeAll().first() }.size)
++        assertEquals("opened once", 1, opened.size)
++    }
++}
++
+ // ---------------------------------------------------------------- issuing an invoice
+ 
+ @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)

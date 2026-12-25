@@ -1,0 +1,149 @@
+diff --git a/app/src/main/java/de/chc/rechnung/domain/OfferRepository.kt b/app/src/main/java/de/chc/rechnung/domain/OfferRepository.kt
+index 8269f208..754778cd 100644
+--- a/app/src/main/java/de/chc/rechnung/domain/OfferRepository.kt
++++ b/app/src/main/java/de/chc/rechnung/domain/OfferRepository.kt
+@@ -114,7 +114,11 @@ class OfferRepository(
+     }
+ 
+     /** Creates or updates a draft and replaces its line items in one transaction. A finalized offer is locked. */
+-    suspend fun saveDraft(offer: Offer, lineItems: List<OfferLineItem>): Long = db.withTransaction {
++    suspend fun saveDraft(input: Offer, lineItems: List<OfferLineItem>, formKey: String? = null): Long = db.withTransaction {
++        // Saved from the same form again: the same offer, never a second one. Has it its number already, nothing is written.
++        val same = FormKeys.stored(db, formKey)?.let { db.offerDao().getById(it) }?.takeIf { input.id == 0L || it.id == input.id }
++        if (same != null && !same.isDraft) return@withTransaction same.id
++        val offer = if (same != null) input.copy(id = same.id) else input
+         if (offer.id != 0L) check(db.offerDao().getById(offer.id)?.isDraft != false) { "Only a draft offer can be edited" }
+         check(offer.isDraft) { "Only a draft offer can be edited" }
+         // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
+@@ -123,6 +127,7 @@ class OfferRepository(
+         val id = if (offer.id != 0L) offer.id else returned
+         db.offerLineItemDao().deleteForOffer(id)
+         db.offerLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(offerId = id, position = index) })
++        FormKeys.remember(db, formKey, "offer", id)
+         id
+     }
+ 
+@@ -144,7 +149,8 @@ class OfferRepository(
+         return db.withTransaction {
+             val current = db.offerDao().getWithLineItems(offerId) ?: error("Offer $offerId not found")
+             val offer = current.offer
+-            check(offer.isDraft) { "Only a draft offer can be finalized" }
++            // Has its number already (a second tap, or from another page): it comes back as it is, never a second number.
++            if (!offer.isDraft) return@withTransaction offer
+             check(current.lineItems.isNotEmpty()) { "An offer needs at least one position" }
+             val fmt = NumberFormats.offer(settings)
+             val (seq, number) = NumberFormats.firstFree(fmt, today.year,
+diff --git a/app/src/main/java/de/chc/rechnung/ui/screens/OfferEditorScreen.kt b/app/src/main/java/de/chc/rechnung/ui/screens/OfferEditorScreen.kt
+index 047660fc..e3a9f1b7 100644
+--- a/app/src/main/java/de/chc/rechnung/ui/screens/OfferEditorScreen.kt
++++ b/app/src/main/java/de/chc/rechnung/ui/screens/OfferEditorScreen.kt
+@@ -174,6 +174,11 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+         return true
+     }
+ 
++    // One „Abschließen“ at a time; after a turn the page that is there shows the finished offer.
++    val issue = de.chc.rechnung.ui.components.rememberOneSave<Long>("OfferEditorScreen.OfferEditorScreen",
++        onSaved = { id -> scope.launch { reload(id); discardUnfinished() } },
++        onError = { toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.") })
++
+     suspend fun persist(): Long? {
+         val cust = customerId ?: return null
+         if (absurdNumber()) return null
+@@ -185,7 +190,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+             deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
+             deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed)
+         )
+-        return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it; discardUnfinished() }
++        return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }, issue.key).also { savedId = it; discardUnfinished() }
+     }
+ 
+     var actionProblem by remember { mutableStateOf<String?>(null) }
+@@ -343,7 +348,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+                 ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
+                 Button(
+                     onClick = { if (!absurdNumber()) showFinalizeDialog = true },
+-                    enabled = customerId != null && lines.isNotEmpty(),
++                    enabled = customerId != null && lines.isNotEmpty() && !issue.running,
+                     modifier = Modifier.actionButton()
+                 ) { de.chc.rechnung.ui.components.FitText("Angebot abschließen", fontWeight = FontWeight.Bold) }
+                 TextButton(
+@@ -513,12 +518,12 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
+             confirmButton = {
+                 TextButton(onClick = {
+                     showFinalizeDialog = false
+-                    scope.launch {
+-                        val id = persist() ?: return@launch
++                    issue.start {
++                        val id = persist() ?: return@start null
+                         val problem = runCatching { app.offerRepository.finalize(id) }.exceptionOrNull()?.let { de.chc.rechnung.ui.components.ownReason(it) ?: "Das Angebot konnte nicht abgeschlossen werden. Bitte versuchen Sie es noch einmal." }
+                         if (problem != null) android.widget.Toast.makeText(context, problem, android.widget.Toast.LENGTH_LONG).show()
+-                        reload(id)
+-                        discardUnfinished()
++                        if (problem != null) { reload(id); discardUnfinished() }
++                        id.takeIf { problem == null }
+                     }
+                 }) { Text("Abschließen") }
+             },
+diff --git a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
+index e17c6fef..2d2d91a7 100644
+--- a/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
++++ b/app/src/test/java/de/chc/rechnung/safety/OneTapOneRecordTest.kt
+@@ -17,6 +17,8 @@ import de.chc.rechnung.RechnungApp
+ import de.chc.rechnung.data.Invoice
+ import de.chc.rechnung.data.InvoiceLineItem
+ import de.chc.rechnung.data.InvoiceStatus
++import de.chc.rechnung.data.Offer
++import de.chc.rechnung.data.OfferLineItem
+ import de.chc.rechnung.data.TaxRateType
+ import de.chc.rechnung.domain.ImportedInvoices
+ import de.chc.rechnung.domain.IssuedArchive
+@@ -30,6 +32,7 @@ import de.chc.rechnung.ui.screens.ImportedInvoiceScreen
+ import de.chc.rechnung.ui.screens.InvoiceEditorScreen
+ import de.chc.rechnung.ui.screens.InvoicePreviewScreen
+ import de.chc.rechnung.ui.screens.OffenePostenScreen
++import de.chc.rechnung.ui.screens.OfferEditorScreen
+ import de.chc.rechnung.ui.screens.OrderEditorScreen
+ import de.chc.rechnung.ui.screens.ProductEditorScreen
+ import de.chc.rechnung.ui.theme.RechnungTheme
+@@ -367,6 +370,24 @@ class FingerCustomerIncompleteTest : OneTapOneRecord() {
+     }
+ }
+ 
++// ---------------------------------------------------------------- offers
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
++class OfferTwoTapsTest : OneTapOneRecord() {
++    @Test fun oneNumber() {
++        seedVat()
++        val id = runBlocking {
++            val c = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
++            app.offerRepository.saveDraft(Offer(customerId = c, offerDate = LocalDate.now(), validUntil = LocalDate.now().plusDays(14)),
++                listOf(OfferLineItem(offerId = 0, position = 0, description = "TEST", quantity = 3.0, unit = "SRM", unitPriceNet = 110.0, taxRateType = TaxRateType.STANDARD)))
++        }
++        compose.setContent { RechnungTheme { OfferEditorScreen(offerId = id, onDone = {}, onOpenInvoice = {}, onOpenOffer = {}) } }
++        press("Angebot abschließen")
++        twoTapsAtOnce(inDialog("Abschließen"))
++        assertEquals(listOf(true), runBlocking { app.database.offerDao().getAll().map { it.offerNumber != null } })
++    }
++}
++
+ // ---------------------------------------------------------------- issuing an invoice
+ 
+ @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+@@ -588,3 +609,16 @@ class ClosedWhileArchivingTest : OneTapOneRecord() {
+         assertEquals("TEST Kopie", IssuedArchive.readPdf(app, after)?.decodeToString())
+     }
+ }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
++class FingerNewOfferTest : NewInvoice() {
++    @Test fun once() {
++        seedVat()
++        compose.setContent { RechnungTheme { OfferEditorScreen(offerId = 0L, onDone = {}, onOpenInvoice = {}, onOpenOffer = {}) } }
++        press("Kunde auswählen"); press2("Anna Krüger"); press("Frei")
++        put("Beschreibung", "TEST Frei"); put("Menge", "2"); put("Preis netto", "10")
++        press("Angebot abschließen")
++        twoTouches(inDialog("Abschließen"))
++        assertEquals("one offer with a number", listOf(true), runBlocking { app.database.offerDao().getAll().map { it.offerNumber != null } })
++    }
++}
