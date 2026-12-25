@@ -271,6 +271,8 @@ object TabellenImport {
             byNumber = all.filter { it.customerNumber != null }.associateBy { it.customerNumber!! }
             return known()
         }
+        /** A new customer of this list is known at once: its name counts before the number of another one. */
+        fun created(c: Customer) { byName = byName + (key(c.name) to c) }
     }
 
     /**
@@ -315,7 +317,8 @@ object TabellenImport {
                 Art.RECHNUNGEN -> db.withTransaction {
                     val cname = v.getValue("customer")
                     val customer = customers.find(cname)
-                    val customerId = customer?.id ?: db.customerDao().upsert(Customer(name = cname.trim(), isDraft = true)).also { newCustomer = true }
+                    val customerId = customer?.id ?: Customer(name = cname.trim(), isDraft = true).let { new ->
+                        db.customerDao().upsert(new).also { newCustomer = true; customers.created(new.copy(id = it)) } }
                     val date = parseDate(v.getValue("date"))!!
                     val gross = parseAmount(v.getValue("gross"))!!
                     val paid = v.getValue("paid").let { if (it.isBlank()) 0.0 else parseAmount(it) ?: 0.0 }

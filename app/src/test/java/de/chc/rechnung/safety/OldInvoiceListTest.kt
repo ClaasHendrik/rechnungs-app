@@ -59,8 +59,8 @@ class OldInvoiceListTest {
         val asked = questions { assertEquals(40, TabellenImport.apply(app, v, emptySet()).created) }.map { it.trim().replace(Regex("\\s+"), " ") }
         fun all(table: String) = asked.count { it.startsWith("SELECT * FROM $table") && "WHERE" !in it }
         assertEquals("all invoices read", 0, all("invoices"))
-        // For the first line, which creates the customer, and for the second, which finds it.
-        assertEquals("all customers read", 2, all("customers"))
+        // For the first line only, which creates the customer; from then on it is known.
+        assertEquals("all customers read", 1, all("customers"))
     }
 
     /** Same customer as before: by name in any spelling, the first of two, by number, and one that appears or is renamed meanwhile. */
@@ -77,5 +77,16 @@ class OldInvoiceListTest {
         app.database.openHelper.writableDatabase.execSQL("CREATE TRIGGER t_rename AFTER INSERT ON invoices WHEN NEW.invoiceNumber = 'Alt TEST-S1' BEGIN UPDATE customers SET name = 'TEST Umbenannt' WHERE id = $nine; END")
         try { assertEquals(1, TabellenImport.apply(app, v, emptySet()).newCustomers) } finally { app.database.openHelper.writableDatabase.execSQL("DROP TRIGGER t_rename") }
         val s = ids("S"); assertEquals("$nine", s[0]); assertEquals(s[1], s[2]); assertEquals("TEST Neun", dao.getById(s[1].toLong())!!.name)
+    }
+
+    /** A name that is also the number of another customer: once this list has created a customer of that name, the name counts, as before. */
+    @Test fun theNewNameBeforeTheNumberOfAnother(): Unit = runBlocking(Dispatchers.IO) {
+        GuideSeed.base(app); val dao = app.database.customerDao()
+        val other = dao.upsert(Customer(name = "TEST Andere", customerNumber = "TEST-77"))
+        // Different spelling: the number does not fit, so the first line creates a customer. The second line is written like the number.
+        val v = preview("Rechnungsnummer;Datum;Kunde;Betrag (brutto)\nTEST-N1;02.12.2026;test-77;1,00\nTEST-N2;02.12.2026;TEST-77;1,00")
+        assertEquals(1, TabellenImport.apply(app, v, emptySet()).newCustomers)
+        val n = rows("SELECT customerId FROM invoices WHERE invoiceNumber LIKE 'Alt TEST-N%' ORDER BY id")
+        assertEquals(n[0], n[1]); assertEquals(false, n[1] == "$other")
     }
 }
