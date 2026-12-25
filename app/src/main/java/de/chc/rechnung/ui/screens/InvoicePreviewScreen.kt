@@ -28,6 +28,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -452,7 +453,7 @@ private fun EmailInvoiceDialog(
         onDismissRequest = onDismiss,
         title = { Text("Per E-Mail senden") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.scrollBelowLabel(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = recipientText,
                     onValueChange = { recipientText = it },
@@ -487,6 +488,16 @@ private fun EmailInvoiceDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
     )
 }
+
+/**
+ * [verticalScroll] for a column that starts with a field: with larger text its label has two lines and stands above the
+ * column, where a scrolling column would cut it. So the scrolling part begins a little higher; nothing moves.
+ */
+private fun Modifier.scrollBelowLabel(state: androidx.compose.foundation.ScrollState, above: androidx.compose.ui.unit.Dp = 16.dp) = layout { content, limits ->
+    val up = above.roundToPx()
+    val p = content.measure(if (limits.hasBoundedHeight) limits.copy(maxHeight = limits.maxHeight + up) else limits)
+    layout(p.width, (p.height - up).coerceAtLeast(limits.minHeight)) { p.place(0, -up) }
+}.verticalScroll(state).padding(top = above)
 
 /**
  * Shows the running payment log for one invoice plus the derived paid/due/

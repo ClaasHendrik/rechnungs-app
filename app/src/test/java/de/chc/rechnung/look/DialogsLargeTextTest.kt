@@ -3,11 +3,14 @@ package de.chc.rechnung.look
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
@@ -17,7 +20,10 @@ import de.chc.rechnung.ui.screens.SettingsScreen
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.rechnung.zeiten.ui.InvoiceFromProjectDialog
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,13 +43,48 @@ abstract class DialogsLargeText : GuideHarness() {
         val m: SemanticsMatcher = hasText(text, substring = true) and hasAnyAncestor(isDialog())
         waitFor(m)
         val node = compose.onNode(m, useUnmergedTree = true)
-        node.performScrollTo().assertIsDisplayed()
+        node.performScrollTo()
+        whole(node)
+    }
+
+    /** The same for every text of the dialog that is open, whatever it says. Returns how many there are. */
+    protected fun everyTextShownWhole(): Int {
+        val m = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(isDialog())
+        waitFor(isDialog())
+        compose.waitForIdle()
+        val all = compose.onAllNodes(m, useUnmergedTree = true)
+        val n = all.fetchSemanticsNodes().size
+        for (i in 0 until n) {
+            // The title and the buttons do not scroll and are always there.
+            runCatching { all[i].performScrollTo() }
+            whole(all[i])
+        }
+        return n
+    }
+
+    private fun whole(node: SemanticsNodeInteraction) {
         val layout = mutableListOf<TextLayoutResult>()
         node.fetchSemanticsNode().config.getOrNull(SemanticsActions.GetTextLayoutResult)!!.action!!(layout)
         val t = layout.single()
         val widest = (0 until t.lineCount).maxOf { t.getLineRight(it) }
-        assertFalse("„$text“ is cut: ${t.size}, needs $widest x ${t.multiParagraph.height}", t.didOverflowHeight || widest > t.size.width + 1)
+        assertFalse("„${t.layoutInput.text}“ is cut: ${t.size}, needs $widest x ${t.multiParagraph.height}", t.didOverflowHeight || widest > t.size.width + 1)
+        node.assertIsDisplayed()
+        // A label stands half above its field: the edge of what scrolls must not cut it. A long text may be higher than the dialog.
+        val n = node.fetchSemanticsNode()
+        if (t.lineCount <= 3) assertTrue("„${t.layoutInput.text}“ is cut at the edge: ${n.boundsInRoot} of ${n.size}", n.boundsInRoot.height >= n.size.height - 1)
     }
+
+    /** Taps what is called [label], after scrolling to it. */
+    protected fun press(label: String, part: Boolean = false) {
+        val m = (hasText(label, substring = part) or hasContentDescription(label, substring = part)) and hasClickAction()
+        waitFor(m)
+        val node = compose.onAllNodes(m).onLast()
+        runCatching { node.performScrollTo() }
+        node.performClick()
+        compose.waitForIdle()
+    }
+
+    protected fun firstCustomer() = runBlocking { app.database.customerDao().observeAll().first().first() }
 }
 
 /** „Rechnung erstellen“ from a project: which of the two ways the lines are made. The Zeiten app uses the same one. */
