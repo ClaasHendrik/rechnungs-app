@@ -17,7 +17,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -26,6 +28,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
@@ -168,22 +171,57 @@ abstract class GuideHarness {
      */
     protected val UI_TIMEOUT_MS = de.chc.rechnung.UI_WAIT_MS
 
-    protected fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = UI_TIMEOUT_MS) {
+    protected fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = UI_TIMEOUT_MS) = tellingWhatIsShown("text „$text“") {
         compose.waitUntil(timeoutMs) {
             compose.onAllNodesWithText(text, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    protected fun waitFor(matcher: SemanticsMatcher, timeoutMs: Long = UI_TIMEOUT_MS) {
+    protected fun waitFor(matcher: SemanticsMatcher, timeoutMs: Long = UI_TIMEOUT_MS) = tellingWhatIsShown(matcher.description) {
         compose.waitUntil(timeoutMs) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    /** A wait that ran out fails with what the screen showed instead (771): a rare red run then names its cause itself. */
+    private fun tellingWhatIsShown(wanted: String, wait: () -> Unit) {
+        try { wait() } catch (e: ComposeTimeoutException) { throw AssertionError("not shown in time: $wanted\n${whatIsShown()}", e) }
+    }
+
+    /**
+     * Every text on the screen, window by window, the picture's file, and what the app's other threads are doing (a
+     * database call that hangs shows there). Never throws: it is only called when something else has already failed.
+     */
+    protected fun whatIsShown(): String = buildString {
+        runCatching {
+            compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEachIndexed { i, root ->
+                val seen = mutableListOf<String>()
+                fun walk(n: SemanticsNode) {
+                    n.config.getOrNull(SemanticsProperties.Text)?.forEach { seen += it.text }
+                    n.config.getOrNull(SemanticsProperties.EditableText)?.let { seen += "[${it.text}]" }
+                    n.config.getOrNull(SemanticsProperties.ContentDescription)?.forEach { seen += "($it)" }
+                    n.children.forEach(::walk)
+                }
+                walk(root)
+                appendLine("window ${i + 1} shows: " + seen.joinToString(" | ").ifEmpty { "nothing" })
+            }
+        }.onFailure { appendLine("the texts could not be read: $it") }
+        runCatching {
+            val picture = File(outDir, "raw/failed-${this@GuideHarness.javaClass.simpleName}-${System.nanoTime()}.png").also { it.parentFile!!.mkdirs() }
+            captureScreenRoboImage(picture, RoborazziOptions())
+            appendLine("picture: ${picture.absolutePath}")
+        }.onFailure { appendLine("no picture: $it") }
+        for ((thread, stack) in Thread.getAllStackTraces()) {
+            if (thread === Thread.currentThread() || stack.none { "androidx.room" in it.className || "de.chc" in it.className || "SQLite" in it.className }) continue
+            appendLine("thread ${thread.name} (${thread.state}):")
+            stack.take(30).forEach { appendLine("    at $it") }
+        }
+    }
+
     protected fun text(t: String, substring: Boolean = false): SemanticsNodeInteraction =
-        compose.onAllNodes(hasText(t, substring = substring)).onFirstVisible()
+        first(hasText(t, substring = substring))
 
     /** An entry of the navigation rail on the left (Rechnungen, Kunden, Produkte, Vordrucke, Optionen). */
     protected fun rail(label: String): SemanticsNodeInteraction =
-        compose.onAllNodes(hasText(label) and androidx.compose.ui.test.isSelectable()).onFirstVisible()
+        first(hasText(label) and androidx.compose.ui.test.isSelectable())
 
     /**
      * 743 (menu B): opens a screen by its old main-menu name through the new five areas, so tests read the same as
@@ -196,7 +234,7 @@ abstract class GuideHarness {
         // 768: the sales tab is labelled „Rechnungen“ like its entry – an entry is never the (selectable) tab itself.
         fun entry(area: String, e: String) {
             area(area); waitForText(e)
-            val node = compose.onAllNodes(hasText(e) and androidx.compose.ui.test.isSelectable().not()).onFirstVisible()
+            val node = first(hasText(e) and androidx.compose.ui.test.isSelectable().not())
             scrollTo(node); tap(node)
         }
         when (dest) {
@@ -219,21 +257,22 @@ abstract class GuideHarness {
         }
     }
 
-    protected fun desc(d: String): SemanticsNodeInteraction = compose.onAllNodes(hasContentDescription(d)).onFirstVisible()
+    protected fun desc(d: String): SemanticsNodeInteraction = first(hasContentDescription(d))
 
     /** A text field by its label, e.g. field("Name"). */
     protected fun field(label: String): SemanticsNodeInteraction =
-        compose.onAllNodes(hasSetTextAction() and hasText(label)).onFirstVisible()
+        first(hasSetTextAction() and hasText(label))
 
     /**
      * Waits (up to [UI_TIMEOUT_MS]) for the node instead of failing at once: right after start a cold test
      * JVM may not have drawn the first screen yet (0.9.3, same flakiness as the 10 s waits).
+     *
+     * 771: every look asks for the nodes anew. A node collection of the test library keeps the answer of its first
+     * look, so waiting on one and the same collection never found what came a moment later.
      */
-    private fun androidx.compose.ui.test.SemanticsNodeInteractionCollection.onFirstVisible(): SemanticsNodeInteraction {
-        runCatching { compose.waitUntil(UI_TIMEOUT_MS) { fetchSemanticsNodes().isNotEmpty() } }
-        val nodes = fetchSemanticsNodes()
-        check(nodes.isNotEmpty()) { "no node found: $this" }
-        return get(0)
+    private fun first(matcher: SemanticsMatcher): SemanticsNodeInteraction {
+        waitFor(matcher)
+        return compose.onAllNodes(matcher)[0]
     }
 
     // ---------------------------------------------------------------- acting
