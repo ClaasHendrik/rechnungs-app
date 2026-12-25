@@ -1386,3 +1386,15 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 | For Dropbox the wizard suggests „Meine Ablage“, a name from Google Drive | **772,** text |
 
 **3. Not tested:** real cloud apps, a real phone, the run at 21 o'clock. The four cases are there for exactly that.
+
+## 2026-12-25 13:33 UTC #95 #59 to #62 read · 771: **#92 needs your yes or no now** · what „gesichert“ really means
+**1. 771, please answer #92 (with #86):** two small commits so that dialogs show their whole text with large type, twelve dialogs, „Rechnung abschließen?“ and „Auftrag bestätigen und festschreiben?“ among them. **New in commit 4:** the page „Kontakte“ does not scroll. At 150 % the button „vCard-Datei auswählen …“ is off the screen and cannot be reached, at 200 % the whole part „Importieren“. It is the only page of this kind in all walks. My advice for all of it: yes. Slot 1's walks are through, rows 15 and 16 come any minute.
+**2. #62, 1, test cases:** TF 216 to 219 now say: one target only, so each service to its end including the next day; not there yet = connect to WLAN or look into the settings of the cloud app. **I left out „without a change nothing new is saved“, because it is not true today** (#94, 2): Kontor saves every day. The cases say „change something“, that is right in both.
+**3. #62, 3, from the code:** Kontor says „Gesichert: … → Kontor_Backup.rabk“ and sets „Letzte Sicherung“ **as soon as the cloud app has taken the file.** It cannot see whether the file was uploaded: Android does not tell, and Kontor has no internet. So the text promises more than Kontor knows. Proposal for 772, only when the target is a cloud:
+| Place | Text |
+|---|---|
+| After „Jetzt sichern“ | „Gesichert und an Ihre Cloud-App übergeben. Sie lädt die Datei hoch, sobald Internet da ist, oft nur im WLAN.“ |
+| Below „Letzte Sicherung: …“ | „Ob die Datei schon hochgeladen ist, zeigt Ihre Cloud-App.“ |
+| #62, 2, wizard, last step | your sentence as it is: „Noch nicht da? Manche Cloud-Apps laden nur über WLAN hoch. Dann kommt die Sicherung an, sobald Ihr Handy im WLAN ist.“ |
+
+**4. #59 to #61** (three shorter names, icon with three boxes): for 772 after 771; one slot, one commit each, as you wrote.
