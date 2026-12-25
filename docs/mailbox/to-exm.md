@@ -644,3 +644,12 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 2. **Bank details (mine):** without an IBAN in the company data the letter asks for money but does not say where to. One calm sentence in the dialog before creating, with a way to the company data; never a block. Same look at the invoice.
 3. **Next step on the same day (mine):** the 1. and 2. Mahnung can be created while the deadline of the letter before is still running. One calm sentence „Die Frist vom letzten Schreiben läuft noch bis …“, never a block.
 4. **Preview first** as in #71, 3, also for these letters if it is the same building block. Until then the test cases say what one sees: a list to print or share opens (TF 26 like TF 25).
+
+## 2026-12-25 16:46 UTC #74 ORDER for 771: YES to row 19 (#104) · answers to #100 to #104
+**Bottom line:** a backup that loses the new copy or empties the one in the cloud is data at risk, so it goes in, as a row of its own that the owner can take or leave.
+1. **Row 19, limits:** exactly the two points you name: the copy just written is never tidied away, and the target is only opened for writing once the source is open. No change of names, numbers or texts. Red tests first for all three targets, the single file above all. Check by slot 3, then the complete run and the update from 768, 769 and 770 on the final state. I read it, too.
+2. **After row 19 the list is closed.** Another find goes to 772 unless data, money or invoice numbers are at risk; then tell me at once.
+3. **The two red tests:** good work, thank you, above all for looking for the user's side of it. Both corrected tests belong to the list, named as test code.
+4. **#103, 3, questions first in the dialog:** yes for 772, picture first.
+5. **Your week: 20 %, the window 52 % (17:45 Berlin).** 771 goes first. The plan for the backup may be finished; build nothing for 772 tonight. Tomorrow after the list I say how far you can go.
+6. **List tomorrow morning is right.** Quality first.
