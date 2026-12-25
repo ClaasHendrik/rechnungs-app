@@ -41,6 +41,8 @@ object BankImport {
     data class Result(val added: Int, val skipped: Int, val format: String) {
         /** The [skipped] ones: already stored, shown as „Schon vorhanden“ so the user can add one anyway ([addAnyway]). */
         var known: List<Parsed> = emptyList(); internal set
+        /** Payments of the file the bank has only noted down, not booked („vorgemerkt“): left out, they come with a later statement. */
+        var pending: Int = 0; internal set
     }
 
     class NotReadable(message: String) : Exception(message)
@@ -53,7 +55,10 @@ object BankImport {
     }
 
     /** Reads every booking entry (Ntry) of a CAMT.053 statement, any version (001.02 … 001.08), namespace-agnostic. */
-    fun parseCamt(bytes: ByteArray): List<Parsed> {
+    fun parseCamt(bytes: ByteArray): List<Parsed> = readCamt(bytes).first
+
+    /** The booked payments, and how many are only noted down. */
+    private fun readCamt(bytes: ByteArray): Pair<List<Parsed>, Int> {
         if (FileLimits.hasDtd(bytes)) throw NotReadable("Die Datei ist kein lesbarer CAMT-Kontoauszug.")
         val f = DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = true
@@ -64,7 +69,9 @@ object BankImport {
         }
         val doc = runCatching { f.newDocumentBuilder().parse(ByteArrayInputStream(bytes)) }.getOrElse { throw NotReadable("Die Datei ist kein lesbarer CAMT-Kontoauszug.") }
         val entries = doc.getElementsByTagNameNS("*", "Ntry").let { nl -> (0 until nl.length).map { nl.item(it) as Element } }
-        return entries.flatMapIndexed { i, e -> parseEntry(e, i) }
+        // „PDNG“ stands in Sts itself in older versions, in Sts/Cd in newer ones. Day and text can still change until it is booked.
+        val (pending, booked) = entries.withIndex().partition { (_, e) -> e.child("Sts")?.textContent?.trim() == "PDNG" }
+        return booked.flatMap { (i, e) -> parseEntry(e, i) } to pending.size
     }
 
     /** One booking (Ntry): one line, or one per payment when it is a collective booking whose parts add up to it. */
@@ -134,7 +141,8 @@ object BankImport {
         companion object { fun decode(s: String?) = s?.split(',')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 5 }?.let { CsvMapping(it[0], it[1], it[2], it[3], it[4]) } }
     }
 
-    data class Csv(val header: List<String>, val rows: List<List<String>>) {
+    /** [pending]: how many lines were left out because the bank has only noted them down. */
+    data class Csv(val header: List<String>, val rows: List<List<String>>, val pending: Int = 0) {
         /** Same bank, same export layout = same header: the key under which a mapping is remembered. */
         val signature: String get() = header.joinToString("|") { it.lowercase().trim() }
     }
@@ -149,8 +157,13 @@ object BankImport {
         // Header = the first row that names a date and an amount column (banks put account info lines above it).
         val hi = rows.indexOfFirst(::isHeader)
         if (hi < 0) throw NotReadable("In der CSV-Datei wurde keine Kopfzeile mit Datum und Betrag gefunden.")
-        return Csv(rows[hi], rows.drop(hi + 1).filter { it.size >= rows[hi].size - 1 })
+        val status = rows[hi].indices.filter { columnName(rows[hi][it]) in STATUS_COLUMNS }
+        val (pending, booked) = rows.drop(hi + 1).filter { it.size >= rows[hi].size - 1 }
+            .partition { r -> status.any { "vorgemerkt" in r.getOrNull(it).orEmpty().lowercase() } }
+        return Csv(rows[hi], booked, pending.size)
     }
+    /** Where banks write „Umsatz vorgemerkt“ (Sparkasse: Info) or „Vorgemerkt“ (DKB: Status). The same word in a purpose means nothing. */
+    private val STATUS_COLUMNS = setOf("info", "status", "umsatzstatus", "buchungsstatus")
 
     private fun splitCsv(line: String, d: Char): List<String> {
         val out = mutableListOf<String>(); val cur = StringBuilder(); var q = false; var i = 0
@@ -284,7 +297,7 @@ object BankImport {
         // The earlier ones first: stopped in between, nothing is lost.
         if (earlier.isNotEmpty()) app.database.bankCsvMappingDao().put(de.chc.rechnung.belege.BankCsvMapping(csv.signature + EARLIER, earlier.joinToString(";") { it.encode() }))
         rememberMapping(app, csv, m)
-        return store(app, lines, "CSV")
+        return store(app, lines, "CSV").also { it.pending = csv.pending }
     }
 
     /**
@@ -300,11 +313,13 @@ object BankImport {
         }
         if (isCamt(bytes)) return Opened.Imported(importCamt(app, bytes))
         val csv = parseCsv(bytes)
+        if (csv.rows.isEmpty() && csv.pending > 0) throw NotReadable(ONLY_PENDING)
         if (csv.rows.isEmpty()) throw NotReadable("In dieser Datei stehen keine Buchungen. Vielleicht gab es im gewählten Zeitraum keine.")
         val known = rememberedMapping(app, csv) ?: return Opened.NeedsMapping(csv)
         val lines = if (hasWrongAmount(csv, known)) emptyList() else rows(csv, known, earlierMappings(app, csv))
-        return if (lines.isEmpty()) Opened.NeedsMapping(csv, last = known) else Opened.Imported(store(app, lines, "CSV"))
+        return if (lines.isEmpty()) Opened.NeedsMapping(csv, last = known) else Opened.Imported(store(app, lines, "CSV").also { it.pending = csv.pending })
     }
+    private const val ONLY_PENDING = "In dieser Datei stehen nur vorgemerkte Buchungen. Die Bank hat sie noch nicht endgültig gebucht. Sie kommen mit dem nächsten Auszug."
 
     /** What makes a payment this payment: date, amount, name and text. */
     private fun content(date: LocalDate, amount: Double, counterparty: String, reference: String) =
@@ -403,7 +418,11 @@ object BankImport {
     }
 
     /** CAMT file: stored right away. A CSV needs a mapping (remembered per bank after the first time). */
-    suspend fun importCamt(app: RechnungApp, bytes: ByteArray): Result = store(app, parseCamt(bytes), "CAMT")
+    suspend fun importCamt(app: RechnungApp, bytes: ByteArray): Result {
+        val (booked, pending) = readCamt(bytes)
+        if (booked.isEmpty() && pending > 0) throw NotReadable(ONLY_PENDING)
+        return store(app, booked, "CAMT").also { it.pending = pending }
+    }
 
     // ------------------------------------------------------------------ matching + booking
 
