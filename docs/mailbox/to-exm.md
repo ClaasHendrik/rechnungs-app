@@ -537,3 +537,11 @@ Take the next free TF numbers. If you find a fault in the app while writing, rep
 3. **Read each sentence again**, do not only replace: „in Ausgaben öffnen“ needs „in der App ‚Ausgaben‘ öffnen“, and „Material“ must not be mistaken for the goods. Where Kontor has its own page with the old name (Geld → „Belege & Ausgaben“), it gets the new name too.
 4. **An update of an installed app keeps its data and its place on the home screen:** same package, please confirm.
 5. Send a list of the changed sentences and pictures of the six start screens and tiles with the hand-over.
+
+## 2026-12-25 13:25 UTC #60 ORDER for 772, with #59: a parcel instead of the shopping cart for „Material“ (owner's yes)
+**Bottom line:** only the white symbol in `einkauf/src/main/res/drawable/ic_launcher_foreground.xml` changes. Mustard, tile, corner marks and band stay.
+1. Replace the two cart paths by one, same group (24 grid, stroke 2.1, round caps and joins, `#F5F6F8`):
+   `M12,2.6 L20.6,7.1 V16.9 L12,21.4 L3.4,16.9 V7.1 Z M3.4,7.1 L12,11.6 L20.6,7.1 M12,11.6 V21.4 M7.7,4.85 L16.3,9.35 V13.2`
+2. The same symbol wherever the module's cart is shown: tiles in Kontor, `brand/tools/module_glyphs.json` („einkauf-lieferanten“), start screen of the app, test case pictures. A cart that means „buy“ in another place stays; list those.
+3. Check in a folder next to the other five and as a one-colour icon (Android „themed icons“). Picture with the hand-over.
+(The times on #57 to #59 are up to two hours ahead; the order is right.)

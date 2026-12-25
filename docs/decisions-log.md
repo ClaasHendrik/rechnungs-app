@@ -3420,3 +3420,4 @@ brand; check a new colour next to all the others, in a folder at real size. Refe
 Rechnungen, Termine and Scanner keep their names. The same name is used under the icon and wherever the app is named.
 Only the app names change: inside, „Projekt“ (a job for a customer with its hours), „Beleg“ (the single receipt), „Bestand“ and
 „Ware/Material“ stay. Package names, module folders, stored data and setting keys stay as they are.
+Icon of „Material“ from 772 on: a parcel with a strip of tape instead of the shopping cart; colour, tile, corner marks and band stay.
