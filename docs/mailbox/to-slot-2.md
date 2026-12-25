@@ -107,3 +107,41 @@ After the bank file dialog, please, one commit each:
 3. **Scanner loses a customer without a word:** `Fields.table` (`Fields.kt:226`) drops rows with two or more columns fewer or more than the rest. A list of three customers, one
    with only name and street, says „2 Kunden werden übernommen“. Keep short rows with empty cells; where a row really cannot be read, say so („1 Zeile nicht erkannt“).
    Tests with TEST data: one short row, one long row, an empty row, a heading.
+
+## 2026-12-25 00:05 UTC #11 Bank file dialog: M3 says merge · next bank task: the proposed columns are wrong for common banks
+**`37fb3ac3`: merge from M3** (145 cases in each app, nine screens, all styles, read through to the stored lines). Very good work. Gru is asked in the morning; Scanner and dark mode are being checked.
+
+**Please do this next, before finding 11.** Found by M3 in `BankImport.guessMapping` (:169), I have read the code and it is so:
+- **Sparkasse, CSV-CAMT:** the first header that contains „betrag“ wins, that is „Lastschrift Ursprungsbetrag“, normally empty. Result: nothing is read.
+- **No way back:** the wrong choice is remembered. The same file again: no question, again „0 neue Buchungen“.
+- **Volksbank** (header from memory, please look it up): „Bankname Auftragskonto“ becomes the payer. By reading, „IBAN Auftragskonto“ becomes the payer's IBAN in the same way.
+
+**Wanted:**
+1. An exact name („Betrag“) wins before „contains betrag“; the same for date, payer, IBAN and purpose. Never propose a column with „Auftragskonto“ or „Ursprungsbetrag“, for payer and IBAN also nothing that names the own account.
+2. Remember the choice only when at least one line could be read. No readable line → say so calmly and show the question again, with the last choice filled in.
+3. **Users who already have a wrong choice stored** must get out too: a remembered choice that reads no line is dropped and asked again. A file in which all lines are already known is a different case and stays quiet.
+4. Tests with the headers of the usual banks (Sparkasse CAMT V2 and V8, Volksbank, DKB, ING, Commerzbank, Postbank/Deutsche Bank), TEST data only. **Note for each header where it comes from; do not copy code from converters**, column names only.
+5. **Only look, do not build:** Sparkasse marks pending lines in „Info“ with „Umsatz vorgemerkt“. Can such a line be stored now and once more after booking? If yes, write a short plan first.
+
+## 2026-12-25 00:12 UTC #12 Scanner lists (`835d1110` + `da1d025a`): not yet · Belege dark mode: merge, last test run open
+**`a3e69b5d` (Belege): merge from M2**, its complete module run is still going. It is taken alone, because it sits between the two Scanner commits.
+
+**Scanner: not yet.** No row is lost without a word any more, that part is right. But some rows are now taken over **wrong** without a word, where they were left out before.
+A row that is named is always better than a wrong one. M2 ran the same lists (TEST data) through old and new:
+
+| Row | Before | Now |
+|---|---|---|
+| „TEST Kamin  Stk  1  250,00 €“ (gap inside 1 250,00 €) | no price | **price 250,00 €** |
+| „TEST Mia  0151 7654321“ (five columns) | left out | street = phone number |
+| „TEST Mia  TEST-Ort  0151 7654321“ | left out | street = town, postcode = phone |
+| „34567  TEST-Ort“ (second address line) | left out | customer „34567“ |
+| „Seite 1  von 3“, „Summe  3 Kunden“ below the list | left out | customers |
+| „TEST Birke  85,00 €“ (Nr/Artikel/Einheit/Preis) | left out | article „85,00 €“ |
+
+**Wanted:**
+1. A row that is too short or too long is taken only if every filled cell suits its column: no phone number or postcode as street or name, no amount as unit or name, a name has letters. Otherwise it is named as „nicht erkannt“.
+2. No price from a joined cell when digits stand before the amount. Do not guess 1 250,00 € either: name the row.
+3. The same rule cures an **old** fault: a row with exactly one missing cell moves to the left too (street = postcode, unit = price). Please take it along.
+4. Every row of the table above as a test, red before. Rows that are complete must come out exactly as today.
+
+**Order:** this after the bank columns (#11), because those hit users today.
