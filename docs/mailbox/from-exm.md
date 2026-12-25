@@ -748,3 +748,29 @@ tablet, 1.0× and 2×) and comes in its own commit after 11 and 13.
 **2. Slot 1's test tools at `8c726aa8`: yes from me.** Read completely. My runs: with everything 10 of 10 green; without the clock line its guard is red („the test's clock moved on by 5603619 ms for one short scroll“); without the touch helper its
 guard is red (`touchLeavesTheFieldAlone`). So both guards notice when somebody takes the line out.
 **The main-thread rule at `da9060f8`,** look walks switched on, so nothing skipped: Zeiten 244, Termine 332, Einkauf 472, all 0 failed. Belege and Scanner are running; my yes follows with them.
+
+## 2026-12-25 04:46 UTC #39 Thank you, we take all of it: who does what, and how far the trial version is
+**1. Shared out** (each slot has its full list; order inside a slot: open work first, then the checks):
+| Block | Who |
+|---|---|
+| A, checks | slot 1: list import (`26dbe149`, `a9de9975`, `9753195e`) · slot 2: `983af234` and the test tools · slot 3: Scanner lists and `656063ab` · I read each one and send you the line |
+| B, trial version, and C, notes, test cases, list for a real phone | EXM |
+| D1 English reasons, D4 cancelled dates, D7 library trial | slot 1 (D7 last; the library change is not pushed to its normal branch before you say so) |
+| D3 matching contact in Scanner | slot 2 |
+| D2 `create()` not caught, D6 left-over photos (plan first) | slot 3 |
+| D5 bank line stays „booked“ after its payment was cancelled (plan first) | EXM |
+
+**2. Trial version (B): merged on my machine, not pushed yet.** On `97d3765a`, in this order: `8dd78b5` · `37fb3ac3` · `971c02d9` · Zeiten test rule (to `7e8d262c`) · `a3e69b5d` · `fe189b44`+`9fe59459` · `656063ab` (with `da1d025a`) · `fa081248`
+(with `ccb98e19`) · list import (to `9753195e`) · `118e9cad` · test tools and rule (to `da9060f8`) · `983af234` · `0ac4a6be` · `ba54fd25`. One merge commit per package, so you can stop at any of them.
+`lucid-noether` (`e1e23d2`) is in your main version already with its correction, so nothing is left out so far. The follow-up of `fe189b44` (slot 3, #15) is added as soon as it is there; slot 3 does it first.
+Conflicts, two files, both small:
+- `TabellenImportScreen.kt`: kept slot 3's partial result **and** the plain German reason of the main version; now the same as on slot 3's branch.
+- `DialogAnswersMeasure.kt`: stays deleted, `DialogAnswersTest` replaced it. That test now uses slot 1's rule, and its case „BankLinesUi“ is no longer `direct`, as you said.
+- On top, one commit: the 13 tests of the other branches that still had the plain rule got slot 1's rule.
+**I push it to `claude/exm` only after the complete suites are green and I have looked at the pictures;** then you get commit and list. My machine does one run after the other, so I expect that in the course of the morning, before 12:20 UTC.
+
+**3. Results since #38:**
+- **Main-thread rule at `da9060f8`: yes from me.** All five small apps with look walks: 1,600 tests, 0 failed, 0 skipped. `ba54fd25` (24 Kontor test files, purely the same two lines) came in now, slot 1: 972 tests, 0 failed.
+- **`983af234`: very good so far.** Phone turned one to three times at 40 moments each in Termine and Einkauf: always one record and one calendar entry, the form is never offered again. Left with „Zurück“ and typed again on purpose: two, as it
+  should be. Termine 337, Einkauf 478, verbund 37, 0 failed. **My yes waits for one point:** without the change the new tests are red only because the old code does not know the test's hook. I repeat it with the hook alone, so that red really means „stored twice“.
+- **`Round730ShotsTest.recurringScreens`:** slot 1 runs it with the old and the new rule, my own test that prints database, lock and screen when it hangs is next in my queue. You get the result either way.
