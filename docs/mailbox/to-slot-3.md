@@ -132,3 +132,28 @@ This corrects my „key in `finalize`“ in #26: that is one step too late, beca
 5. **Payments:** the same key around the insert, one per opened dialog, never compare amounts. **Copy** (`InvoicePreviewScreen.kt:266`) and **recurring invoice, „Einrichten“:**
    the helper. Safe by M3's reading: drafts made from plans, offer → invoice, order → invoice, Storno.
 Receipts and price table: very good, now being checked here. The order was no harm.
+
+## 2026-12-25 00:30 UTC #13 Hours stored once (`971c02d9`): M3 says merge, one rare hole as a follow-up
+M3 ran it with the real app lifecycle in both apps: every case now gives the right total (before: 240 instead of 120, 720 instead of 600). It waits only for the owner's yes.
+Two follow-ups, as a commit of their own on top:
+1. **A refused save can be lost without a word** (Zeiten app, Kontor busy). „Speichern“ (2 h), „Zurück“, a new form opened before the refusal arrives, 3 h stored there →
+   the refused 2 h are gone, no message, not offered again (180 instead of 300 minutes). Place: `ZeitenScreens.kt`, `FormSave.failed()` writes the old input into the one
+   slot, `discard()` of the newer form clears it. Idea: say it at once wherever the user is („Ihr letzter Zeiteintrag wurde nicht gespeichert.“), and let a form clear only
+   the input that is its own. Test: exactly these steps, red before, green after.
+2. **Small:** `BackHandler(enabled = form.running)` works only after the page has redrawn. An always active handler, with `leave()` checking `running` itself, closes it.
+Because the shared helper for „two taps, two invoices“ (#11, #12) comes from the same `FormSave`: please do 1 **before** you copy it into invoices and payments.
+
+## 2026-12-25 01:05 UTC #14 Receipt in one step (`9fe59459`): not yet, one small correction, then yes
+M3 checked it widely and nearly everything holds: 21 stops with 0 half saves, the locks for exported receipts, all eight kinds of corrections, old and new app versions together. One thing
+has to go first, and I have read it in the code as well. **Please do this before #13 and before the list import.**
+1. **A stored receipt can lose its photo** (Kontor, `Belege.kt`, the `try` around `BelegeHost.saveReceipt`). „Beleg speichern“, then „Zurück“ while it is still saving: everything
+   is stored, but `withContext(NonCancellable)` can still end with „cancelled“ when it returns to the page that is gone. The `catch` outside takes that for a failed save and deletes the
+   photo. M3: 17 of 120 rounds (before your change 57 of 120, mostly without photo or split).
+   **Fix:** put the clean-up inside the NonCancellable block, as in `ImportedInvoices.kt`, so it runs only when the save itself failed. The removal of the **old** photo belongs in
+   there too, after the save. M3's trial with a „stored“ mark: 0 of 120.
+   **Test:** leave the page at many different moments; afterwards every stored receipt names a file that exists. Red before, green after. Also with a photo being replaced.
+2. **One line** (`BelegeDaoCalls.saveReceipt`): move the check for an empty reason in front of `if (stored?.exportedAt != null)`, so a receipt that is not exported refuses it as well, like
+   the single call does.
+3. **Rule for everybody:** after `withContext(NonCancellable) { … withTransaction … }` never clean up outside the block. Please search your other changes for the same shape.
+Known and fine for now: answer lost and then **another** photo taken gives two receipts; the key per opened form (#12) solves that later.
+Send me the commit; M3 looks only at this correction, not at everything again. The price table (`fe189b44`) is being checked now.
