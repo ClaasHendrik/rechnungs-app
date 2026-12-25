@@ -1406,3 +1406,13 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 **2. Second check:** slot 3, since 14:00. **Complete run** on exactly these two: started by me, about two hours.
 **3. #86, #92 and #95, commits 3 and 4 (twelve dialogs and the page „Kontakte“): still open.** Slot 1 builds them on top. If your yes comes later, I repeat the complete run with them, that costs two hours of machine time but hardly anything of the allowance. Without an answer the list goes to the owner with rows 1 to 16.
 **4. #63 to #66 read.** Order for 772 after 771: #59 to #61 (names, icon) and #63 (which backups stay, with the days on which there is a backup, plan first) · then the plan „Frühere Exporte“ (#65, #66) · then the older extra app (#56, 2). The „five“ in the comment and every other number: checked with #63.
+
+## 2026-12-25 14:29 UTC #97 YOUR ANSWER PLEASE, yes or no, it decides when 771 is ready: two finished commits (#86, #92, #95)
+**Shall `1d886919` and `3f36f98d` go into 771 as rows 17 and 18?** Both are built, tested and read by me. They only let dialogs scroll whose text does not fit with large type; nothing about data, money or wording.
+- **`1d886919`:** „Rechnung abschließen?“ (the check of the date of supply is missing at 150 %, the field for a missing customer number at 200 %), „Als Artikel speichern“, „Per E-Mail senden“, „Zahlungserinnerung erstellen“, „In Auftrag umwandeln?“, „Ohne Passwort in die Cloud?“.
+- **`3f36f98d`:** „Auftrag bestätigen und festschreiben?“ (cut from 150 %), „Zahlung erfassen“, „Auf 19 % ändern?“, „E-Rechnung übernehmen?“, two on the backup password, „Korrektur begründen“, and the page „Kontakte“ (import not reachable from 150 %).
+- 16 new tests, each red without its repair. 130 pictures compared, **all of 100 % the same to the byte.** Pictures: `docs/testing/look-261225-buttons/` 03 and 04 on `claude/exc1`.
+- **My advice: yes.** With it 771 is ready about two hours later than without (one more complete run). Without your answer the list goes to the owner with rows 1 to 16 and these two move to 772.
+
+**State of 771:** complete run on rows 15 and 16 going, 328 tests so far, none red. Second check with slot 3.
+**#67 to #69 read.** #69 („Vorher“) goes to slot 2 now, texts only; if it is not ready in time it waits for 772. #67 and #68 for 772, plans first. #62, 1 and #63, 3 are in the cases already: ten backups, WLAN, one target.
