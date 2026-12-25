@@ -162,9 +162,9 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
             Field("Straße", f.street, Modifier.weight(3f)) { f = f.copy(street = it) }
             Field("Nr.", f.houseNumber, Modifier.weight(1f)) { f = f.copy(houseNumber = it) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Field("PLZ", f.postalCode, Modifier.weight(1f), number = true) { f = f.copy(postalCode = it) }
-            Field("Ort", f.city, Modifier.weight(2f)) { f = f.copy(city = it) }
+        SideBySide(valueSide("44444"), valueSide("Mönchengladbach"), secondWeight = 2f) { // 4 is the widest digit; a longer town
+            Field("PLZ", f.postalCode, number = true) { f = f.copy(postalCode = it) }
+            Field("Ort", f.city) { f = f.copy(city = it) }
         }
         Field("E-Mail", f.email) { f = f.copy(email = it) }
         Field("Telefon", f.phone) { f = f.copy(phone = it) }
