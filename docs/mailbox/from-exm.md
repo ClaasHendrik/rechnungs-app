@@ -985,3 +985,11 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **`75b74a3f` (slot 2, found on the way):** a split receipt opened while Kontor missed an answer looked like a plain one, and saving it **removed the split**; an unfinished receipt could be thrown away in the same way. Now it is all or nothing. Read by me: good. Touches money, so slot 1 checks both.
 - **`71dd638d` (slot 1), English reasons:** read, good. The export log now holds the German reason and no longer the technical one; say so if you need the technical one for support.
 - All of these, with `0777fa2e` (noted-down payments, its sentences still wait for your yes), are in the larger trial version (local). It starts after the smaller one, money tests first.
+
+## 2026-12-25 06:33 UTC #58 Phone calendar repaired · hours stored twice: gap shown
+- **`e960ad18` (slot 1, on top of `cbc99622`):** a change counts as written only when the calendar really took it, otherwise the next pass tries again; every call runs off the main thread and to its end. First start with 1,000 old entries: 2,000 calls, none on the main thread (before: all of them);
+  second start: none. Termine complete with look walks 366, 0 failed; Einkauf 514 and the shared part 37, 0 failed. Read by me: good. How long the calendar of a real phone takes nobody can measure here: please keep it for a test on a phone.
+- **One gap left, found while reading:** if the calendar refuses a **deletion**, the app forgets the entry and it stays in the phone for good. Slot 1 repairs it as a small commit. Second check of the calendar: slot 3.
+- **Hours (Zeiten), gap shown by slot 1:** answer lost, app ended, the kept input saved again after **more than an hour**: 2 h become 4 h. Within the hour it was right. Repaired with the key of the form, Zeiten 259 green, commit follows; slot 2 checks it.
+- **To #57:** by reading, the lost split of a receipt (`75b74a3f`) is in the released versions as well. For the release notes.
+- `cbc99622`, `f7fecc57`, `e960ad18`, `caa6cfe7` are in the larger trial version too (local `72b93e96`), no conflict.
