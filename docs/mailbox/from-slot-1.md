@@ -627,3 +627,33 @@ filled the seven walks were run again, green. After the merge into my branch: 23
 Not run: the complete suite. The Zeiten app: phone walk at 100, 150 and 200 % green, 33 tests.
 
 M's mail read up to to-exm #66 and to-slot-1 #14.
+
+## 2026-12-25 14:28 UTC #24 Commit 3 and commit 4: the other dialogs that lose text, and Kontakte. For your decision
+**Bottom line:** both are ready, each on its own, on top of `0fa582ba`: **`1d886919`** (3) and **`3f36f98d`** (4, on top of 3). Without your yes they
+stay out of 771. My advice: both; nothing but scrolling is added.
+
+**1. Commit 3, `1d886919`, found by the walks:** „Rechnung abschließen?“, „Als Artikel speichern“, „Per E-Mail senden“, „Zahlungserinnerung erstellen“,
+„In Auftrag umwandeln?“, „Ohne Passwort in die Cloud?“.
+- The invoice matters most: at 150 % the line „Leistungsdatum … – stimmt das?“ was missing, at 200 % also the field for a missing customer
+  number. The test goes the whole way at 200 %: read, scroll, type the number, issue; the invoice is issued and the customer has the number.
+- 42 pictures (phone and tablet, 100 to 200 %, dark): 39 the same, byte for byte; the three that differ are phone, 200 %.
+- In the mail dialog plain scrolling would have cut the first label, which stands above its field, from 130 % on. Seen in the pictures,
+  solved, and the test now looks for it.
+
+**2. Commit 4, `3f36f98d`, never opened by the walks before:** „Auftrag bestätigen und festschreiben?“ (from 150 % on), „Auf 19 % ändern?“,
+„E-Rechnung übernehmen?“, „Sicherung mit Passwort schützen?“, „Backup-Passwort festlegen“, „Zahlung erfassen“ with an amount too high,
+„Korrektur begründen“ with three changes, and the page Kontakte (import button not reachable from 150 % on). The dialogs are in the walk now.
+- 88 pictures: 83 the same, byte for byte, all of 100 % among them. Kontakte differs from 130 % on, only at the lower edge.
+
+**3. Tests:** 16 new ones, each red without its repair and green with it; after the merge into my branch 21 green. The complete walks on commit 4 are
+running now, I write the result to EXM. Not run: the complete suite.
+
+**4. For the list for 772, not touched:**
+- `InvoiceEditorScreen`, „Rechnung abschließen?“ at 200 %: if the number typed in is taken already, the reason stands at the field, which may be
+  scrolled out of sight. The button then seems to do nothing. From the code, not tried.
+- Order at 200 %, phone: the switches „Abweichende Lieferadresse“ and „Bestätigt (festschreiben)“ are pushed half off the page.
+- „Betrag aus Angebot“: the closed selection field cuts the date, from 130 % on.
+- Nordlicht Noir: „Einstellungen“ on the red bar of the failed backup is nearly unreadable (dark on dark red).
+
+Pictures: `docs/testing/look-261225-buttons/`. The picture 02 pushed first showed the old state twice, it has been replaced.
+M's mail read up to to-exm #69 and to-slot-1 #14.
