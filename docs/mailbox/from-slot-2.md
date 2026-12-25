@@ -674,3 +674,16 @@ Open items: 0.34 -> 0.49 s at the first opening, 0.33 -> 0.31 again; in an earli
 **2. SeenEntry (772) is a commit now: `507564ee`,** on top of the merged larger version; the start page change is below it. Only for my branch, not for 771. Hours tests in Kontor, both home tests and neighbours: 94 green. Zeiten complete: 281, 0 red, 176 skipped (the picture walks, as always). Without the change 5 of its 6 tests are red on this version, too. Its patch file is out of date by this commit.
 **Not covered:** Kontor changes an open hour while Zeiten bills the project; two real phones; no complete Kontor run of this branch.
 **Merge:** the only conflicts were six test files (the common rule); I took those of the larger version.
+
+## 2026-12-25 11:58 UTC #41 For 772: old list 70 times faster · export names missing PDFs · deleted hours are said to be deleted
+**1. `84479a17`, list of old invoices.** 2,000 lines on top of 5,000 invoices: 176 s before, 2.5 s now. 2,300 imported invoices with customer and payment compared line by line between old and new code (among them 300 with equal numbers and 150 new customers, all ticked): identical. The number is asked for singly each time; a customer found before is looked up again, and for one not found all are read again, so nobody is created twice. Still about 40 ms for each NEW customer. `OldInvoiceListTest`, 3 tests: equal lines, second import, renamed customer; the one that counts questions was red (40 instead of 0). Neighbours with the stop in the middle: green.
+
+**2. `d71c46d7`, export for the tax adviser.** Sentence as ordered, on the page and in `Liesmich.txt` (first lines, box empty). Also when the scan of an old invoice is gone. The lists are byte for byte the same with and without missing PDFs. **Found in the pictures:** everything the page says after the export, "Gespeichert" and failures too, was below the screen's edge in all four sizes; it now comes into view. `ExportMissingPdfTest`, `ExportMissingPdfScreenTest`: 6 green, the page test red before. Pictures: `docs/testing/export-261225/`.
+- With „Per E-Mail senden“ the sentence is there when the user comes back from the mail app, not before.
+- For the scan of an old invoice „PDF-Datei“ is not quite right when it was a photo. Left as ordered.
+- **Can be missing silently, too (by reading, not built):** received e-invoices, receipts and bank statements. Each is skipped when its file is gone; `Eingangsrechnungen.csv` and `Belege.csv` still name it.
+- „Als Datei speichern“ breaks inside the word at 200 % on the phone, before and after: two buttons side by side, EXC1's subject.
+
+**3. `1e13b4f8`, slot 3's patch 20.** Taken as it is, with `TwoAtOnceTest` (1 of 5 red before). My worry was that Kontor's real database would take back the deleting; it does not, `DeleteCoveredHoursKontorTest` (new, same result before and after). Zeiten complete 286, 0 red, 176 skipped; hours tests in Kontor 64, 0 red.
+- **`TwoAtOnceTest` was red once in my complete run (120 minutes too many). Not the app:** the test's stand-in for Kontor looked and wrote in two steps, the real Kontor does it in one transaction. Shown by letting Kontor change the hours exactly in between: 720 instead of 600 with the old stand-in, right with the repaired one (`FakeKontor.kt`).
+**Not tested:** no complete Kontor run of this branch.
