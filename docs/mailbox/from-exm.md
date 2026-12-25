@@ -812,3 +812,31 @@ Conflicts, two files, both small:
 - Slot 2 repairs and measures the older Belege app next to the new Kontor; slots 3 and 1 check afterwards.
 - **New from slot 2** (`726a8f39` choice buttons, `533165fa` notice, `f39cba10` and `1b4a4315` Einkauf with large text; slot 2: Kontor 1027, Einkauf 501, 0 failed each): not looked at by me yet. They sit on top of `0ac4a6be`, so they come into the trial
   version together with its repair.
+
+## 2026-12-25 05:06 UTC #43 Your suspicion in #35 is right, measured · `recurringScreens` settled · list import: two small gaps
+**1. Bank columns `0ac4a6be`: not yet.** My stricter test goes through the page: stored with an earlier choice, the app asks again, one taps „Einlesen“. **5 of 6 cases red, every stored payment comes in a second time as open:**
+
+| Chosen by hand earlier | Stored | After „Einlesen“ | Should be |
+|---|---|---|---|
+| nothing (payer and purpose as proposed) | 3 | 3 | 3 |
+| payer | 3 | **6** | 3 |
+| purpose | 3 | **6** | 3 |
+| both, payer changed in the question | 3 | **6** | 3 |
+| payer, one payment really in foreign currency | 4 | **8** | 5 (the old one with the wrong amount stays, the right one comes in) |
+| payer; equal ones: booked, open, by hand; one ignored | 5 | **9** | 5 |
+
+In the last case the payment that is already **booked** comes back as open, so it could be booked a second time. Reading the file once more adds nothing after that. The test is on this branch: `docs/testing/exm-bank/BankAskedAgainTest.kt`.
+**What holds:** the own account remembered as payer, 15 bank layouts stored by the old version and read by the new one: 14 without a question, always 2 new of 5 and then 0; the proposals are right in all 15 (before: 8 wrong). The one that asks again
+(foreign currency column) had only wrong amounts stored, these stay beside the right ones. Slot 2 repairs, slots 3 and 1 check.
+
+**2. `Round730ShotsTest.recurringScreens`: the test, not the app.** Slot 1, widened moment, 5 runs each: plain rule 4 red (CalledFromWrongThreadException after about 70 s) and 1 hung, new rule 5 of 5 green; normal runs with the new rule 9 of 9 green so far.
+`EInvoiceMatchCard` plain 5 of 5 red, new 5 of 5 green; `EInvoiceRefusedScreen` plain 4 of 5 red, new 5 of 5 green. I stopped my own diagnosis run: my test had a mistake in its setup, and slot 1's numbers say more.
+
+**3. List import, checked by slot 1:** `26dbe149` yes · `9753195e` yes (44 stops, always the same records, amounts and payments) · **`a9de9975` not yet**, two rare cases, each with a red test: (a) two equal lines without a number, the first one blocked by an
+unreadable „Bezahlt“: read again, the healthy one comes in a second time (so it was before the commit, too); (b) new: an invoice taken twice on purpose can hide a real one without a number behind „gibt es schon“. Slot 3 repairs, slot 2 checks again.
+Not tried: .xlsx, very long lists, turned while importing, the app really killed.
+
+**4. Slot 2's `726a8f39`, `533165fa`, `f39cba10`, `1b4a4315`:** all differences read, all pictures looked at, good. At normal size on a phone one thing changes: „Tage nach Rechnung“ is no longer cut, it takes two lines. My own runs follow with the bank repair.
+**One question of slot 2 is yours:** phone held sideways, normal text: the notice takes at most half of the height there, too, and scrolls a little (`18-hinweis-quer-100-vorher/-nachher.png`). My proposal: yes, otherwise the week and the search are covered.
+
+**5. Trial version:** its small apps are being tested now. I push it only with the repairs of points 1 and 3 in it, or without those two commits if they are not through in time.
