@@ -36,12 +36,12 @@ import kotlin.random.Random
  */
 class TestDocuments : ContentProvider() {
     override fun onCreate() = true
-    private fun file(uri: Uri) = DocumentsContract.getDocumentId(uri).let { if (it == ROOT) root else File(root, it) }
+    private fun file(uri: Uri) = DocumentsContract.getDocumentId(uri).let { if (it == ROOT) root else File(root, it.removePrefix(FIRST)) }
     private fun document(tree: Uri, id: String) = if (DocumentsContract.isTreeUri(tree)) DocumentsContract.buildDocumentUriUsingTree(tree, id) else DocumentsContract.buildDocumentUri(AUTHORITY, id)
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, order: String?): Cursor {
         val c = MatrixCursor(projection!!)
-        val files = if (uri.lastPathSegment == "children") root.listFiles()!!.sorted() else listOf(file(uri)).filter { it.exists() }
+        val files = if (uri.lastPathSegment == "children") root.listFiles()!!.sorted() else listOf(file(uri)).filter { it.exists() && !DocumentsContract.getDocumentId(uri).startsWith(FIRST) }
         for (f in files) c.newRow().add(Document.COLUMN_DOCUMENT_ID, if (f == root) ROOT else f.name).add(Document.COLUMN_DISPLAY_NAME, f.name)
             .add(Document.COLUMN_MIME_TYPE, if (f.isDirectory) Document.MIME_TYPE_DIR else "application/octet-stream")
             .add(Document.COLUMN_FLAGS, if (f.isDirectory) Document.FLAG_DIR_SUPPORTS_CREATE else Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE)
@@ -56,7 +56,7 @@ class TestDocuments : ContentProvider() {
                 val wanted = extras.getString(Document.COLUMN_DISPLAY_NAME)!!; val dot = wanted.lastIndexOf('.')
                 val name = generateSequence(0) { it + 1 }.map { if (it == 0) wanted else "${wanted.take(dot)} ($it)${wanted.drop(dot)}" }.first { !File(root, it).exists() }
                 File(root, name).createNewFile()
-                Bundle().apply { putParcelable("uri", document(uri, name)) }
+                Bundle().apply { putParcelable("uri", document(uri, if (newAddress) FIRST + name else name)) }
             }
             "android:deleteDocument" -> { file(uri).delete(); Bundle() }
             else -> error(method)
@@ -73,6 +73,9 @@ class TestDocuments : ContentProvider() {
         const val AUTHORITY = "de.chc.rechnung.test.documents"
         const val ROOT = "root"
         lateinit var root: File
+        /** A new file can only be written at the address it got first; after that it is listed under another one. */
+        var newAddress = false
+        private const val FIRST = "first-"
     }
 }
 
@@ -89,6 +92,7 @@ class BackupWrongClockTest {
 
     @Before fun place() {
         AppDatabase.closeAndReset() // each test has its own files folder
+        TestDocuments.newAddress = false
         TestDocuments.root = File(app.cacheDir, "place").apply { deleteRecursively(); mkdirs() }
         Robolectric.buildContentProvider(TestDocuments::class.java).create(TestDocuments.AUTHORITY)
         config.clearTarget()
@@ -150,6 +154,12 @@ class BackupWrongClockTest {
         assertTrue(new in taken)
         assertWhole(File(TestDocuments.root, new.removeSuffix(".zip") + " (1).zip"))
         assertEquals(10, names(TestDocuments.root).size)
+    }
+
+    /** The storage gave the new file another address after writing, the first one is dead: its name is left. */
+    @Test fun folderAddressChanges() {
+        TestDocuments.newAddress = true
+        checkFolder({ emptyList() }, { inYears(10, it) })
     }
 
     private fun checkFile(prepare: (File) -> List<String>) {

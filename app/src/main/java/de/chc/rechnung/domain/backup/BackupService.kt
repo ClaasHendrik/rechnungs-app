@@ -345,7 +345,7 @@ object BackupService {
                     n.startsWith(FILE_PREFIX) && (n.endsWith(".zip") || n.endsWith(".rabk"))
                 }
                 // The new file stays whatever its name says (see [prune]). The storage may have named it differently.
-                val new = ours.firstOrNull { it.uri == file.uri } ?: file.name?.let { n -> ours.firstOrNull { it.name == n } }
+                val new = ours.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> ours.firstOrNull { it.name == n } }
                 ours.sortedWith(compareByDescending<DocumentFile> { it === new }.thenByDescending { it.name.orEmpty() }).drop(TARGET_KEEP).forEach { it.delete() }
             }
         }
