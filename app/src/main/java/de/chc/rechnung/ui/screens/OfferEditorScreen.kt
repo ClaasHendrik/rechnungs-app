@@ -4,6 +4,7 @@ import de.chc.rechnung.ui.components.PositionsHeader
 import de.chc.rechnung.ui.components.removeWithUndo
 import androidx.compose.foundation.layout.offset
 import de.chc.rechnung.ui.components.DatePickerField
+import de.chc.rechnung.ui.components.NewPosition
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
@@ -106,6 +107,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     var showDeleteDialog by retain(id = "OfferEditorScreen.OfferEditorScreen.showDeleteDialog") { mutableStateOf(false) }
     var showFinalizeDialog by retain(id = "OfferEditorScreen.OfferEditorScreen.showFinalizeDialog") { mutableStateOf(false) }
     var showProductPicker by retain(id = "OfferEditorScreen.OfferEditorScreen.showProductPicker") { mutableStateOf(false) }
+    val newPosition = remember { NewPosition() }
     var showQuickCustomer by retain(id = "OfferEditorScreen.OfferEditorScreen.showQuickCustomer") { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
@@ -314,7 +316,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     }
                 } else {
                     OrderLineItemEditor(
-                        line = line, categories = categories, optionsByCategory = optionsByCategory,
+                        line = line, categories = categories, optionsByCategory = optionsByCategory, newPosition = newPosition,
                         onChange = { lines[index] = it }, onRemove = { scope.launch { snackbar.removeWithUndo(lines, index, canUndo = { current?.isDraft != false }) } }
                     )
                 }
@@ -494,7 +496,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         ListItem(
                             headlineContent = { Text(product.name) },
                             supportingContent = { ProductPickerSupporting(product, summary) },
-                            modifier = Modifier.clickable { lines.add(EditableOrderLine.fromProduct(product)); showProductPicker = false }
+                            modifier = Modifier.clickable { lines.add(EditableOrderLine.fromProduct(product)); newPosition.added(lines.last().uiKey); showProductPicker = false }
                         )
                         HorizontalDivider()
                     }

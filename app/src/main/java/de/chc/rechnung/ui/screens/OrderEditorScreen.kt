@@ -1,6 +1,8 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.NewPosition
 import de.chc.rechnung.ui.components.PositionsHeader
+import de.chc.rechnung.ui.components.QuantityField
 import de.chc.rechnung.ui.components.AttributeSummaryRow
 import de.chc.rechnung.ui.components.removeWithUndo
 import de.chc.rechnung.ui.components.showUndo
@@ -20,6 +22,8 @@ import de.chc.rechnung.ui.components.Switch
 import androidx.compose.foundation.clickable
 import de.chc.rechnung.ui.components.OutlinedTextField
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -142,6 +146,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     val lines = retain(id = "OrderEditorScreen.OrderEditorScreen.lines") { mutableStateListOf<EditableOrderLine>() }
     var showDeleteDialog by retain(id = "OrderEditorScreen.OrderEditorScreen.showDeleteDialog") { mutableStateOf(false) }
     var showProductPicker by retain(id = "OrderEditorScreen.OrderEditorScreen.showProductPicker") { mutableStateOf(false) }
+    val newPosition = remember { NewPosition() }
     var showQuickCustomer by retain(id = "OrderEditorScreen.OrderEditorScreen.showQuickCustomer") { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
@@ -356,7 +361,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             lines.forEachIndexed { index, line ->
                 if (fixed) FixedOrderLine(line)
                 else OrderLineItemEditor(
-                    line = line, categories = categories, optionsByCategory = optionsByCategory,
+                    line = line, categories = categories, optionsByCategory = optionsByCategory, newPosition = newPosition,
                     onChange = { lines[index] = it }, onRemove = { scope.launch { snackbar.removeWithUndo(lines, index, canUndo = { bestaetigtAt == null && deliveryNoteNumber == null && cancelledAt == null }) } }
                 )
             }
@@ -495,7 +500,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         ListItem(
                             headlineContent = { Text(product.name) },
                             supportingContent = { ProductPickerSupporting(product, summary) },
-                            modifier = Modifier.clickable { lines.add(EditableOrderLine.fromProduct(product)); showProductPicker = false }
+                            modifier = Modifier.clickable { lines.add(EditableOrderLine.fromProduct(product)); newPosition.added(lines.last().uiKey); showProductPicker = false }
                         )
                         HorizontalDivider()
                     }
@@ -571,11 +576,13 @@ private fun StageRow(label: String, at: LocalDate?, onMark: () -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun OrderLineItemEditor(
     line: EditableOrderLine,
     categories: List<AttributeCategory>,
     optionsByCategory: Map<Long, List<AttributeOption>>,
+    newPosition: NewPosition,
     onChange: (EditableOrderLine) -> Unit,
     onRemove: () -> Unit
 ) {
@@ -592,7 +599,8 @@ internal fun OrderLineItemEditor(
     val attributeSummary = remember(line.attributeValues, categories, optionsByCategory) {
         AttributeFormatter.compactSummary(line.attributeValues, categories, optionsByCategory)
     }
-    de.chc.rechnung.ui.components.AlignedCard {
+    val card = remember { BringIntoViewRequester() }
+    de.chc.rechnung.ui.components.AlignedCard(Modifier.bringIntoViewRequester(card)) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(value = line.description, onValueChange = { onChange(line.copy(description = it)) }, label = { Text("Beschreibung") }, maxLines = 3, modifier = Modifier.fillMaxWidth())
             if (categories.isNotEmpty()) {
@@ -602,12 +610,7 @@ internal fun OrderLineItemEditor(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = line.quantity, onValueChange = { onChange(line.copy(quantity = it)) }, label = { Text("Menge") },
-                    isError = line.quantity.isNotBlank() && Amounts.parse(line.quantity) == null,
-                    supportingText = (absurdHint(line.quantity, "Die Menge") ?: Amounts.recognisedHint(line.quantity, asEuro = false))?.let { { Text(it) } },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f)
-                )
+                QuantityField(line.quantity, { onChange(line.copy(quantity = it)) }, newPosition.isNew(line.uiKey), card, { newPosition.arrived(line.uiKey) }, Modifier.weight(1f))
                 OutlinedTextField(value = line.unit, onValueChange = { onChange(line.copy(unit = it)) }, label = { Text("Einheit") }, modifier = Modifier.weight(1f))
             }
             if (!kleinunternehmer) {
