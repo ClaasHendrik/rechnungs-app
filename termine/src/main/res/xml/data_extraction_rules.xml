@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What moves to a new phone (Android 12 and newer copy from phone to phone in spite of allowBackup="false"). No <cloud-backup> block,
+     on purpose: all data stays on the device. Same idea as Kontor's list; TermineTransferTest checks it.
+     Left behind: the numbers of the entries in the old phone's calendar (another entry may have that number on the new one) and
+     the list of reminders already shown. -->
+<data-extraction-rules>
+    <device-transfer>
+        <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="termine_calendar.xml" />
+        <exclude domain="sharedpref" path="termine_reminders.xml" />
+    </device-transfer>
+</data-extraction-rules>
