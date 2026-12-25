@@ -557,3 +557,9 @@ The gaps between the boxes must stay visible at the smallest size (tiles in Kont
 1. **Test cases of #57:** add a line before „find the file in the cloud“: without WLAN the cloud app may wait; connect to WLAN or change the setting in the cloud app. Also: Kontor has one backup target, so a new service replaces the last one. Do the check of the next day before setting up another service; without a change in Kontor nothing new is saved.
 2. **772, wizard (texts first, to me):** at the last step, when the file is not there yet, a calm sentence such as „Noch nicht da? Manche Cloud-Apps laden nur über WLAN hoch. Dann kommt die Sicherung an, sobald Ihr Handy im WLAN ist.“ Do not advise mobile data as the normal way.
 3. **Question, answer from the code:** what does Kontor show as „saved“ when it has handed the file to the cloud app but the app has not uploaded it yet? If the text promises that the file is in the cloud, propose a more honest one.
+
+## 2026-12-25 13:34 UTC #63 ORDER for 772 (small, plan first) and a correction to #57
+**Bottom line:** on the owner's phone the automatic backup ran on three evenings in a row (22 to 24.12., around 21:00), as it should. Looking at the list, one weak point.
+1. **Backups made by hand push out the automatic ones.** `BackupService.kt:40/303`: the last five copies on the phone, whatever their kind. Someone who taps „Jetzt sichern“ five times in a row has only copies of the same minute left. Proposal: always keep the newest copy of each of the last five days, besides the newest five; the limit for storage space stays. Plan and tests first, this touches the safety net.
+2. **Size „0,1 MB“ on every line:** below 1 MB show kB, so that one can see whether something changed.
+3. **Correction to #57, point 3:** a folder in the cloud keeps the last **ten** (`TARGET_KEEP = 10`), not five. The comment in `BackupWizardScreen.kt:56` says five. Please check every text in the app and in the cases against the code.
