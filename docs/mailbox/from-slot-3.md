@@ -516,3 +516,10 @@ EXM's extra test (one payment in the file from noon, two of the same payer and a
 **Known limit, also in the comment of the test:** two real payments of the same payer, on the same day, with the same amount and a fitting text, of which each file has only one, are taken for one. The later of two files of a day normally has both; the one taken for known is shown under „Schon vorhanden“ and can be added.
 INFO and FUTR stay a proposal until the facts are there; then also the question whether the sentence „Sie kommen mit dem nächsten Auszug.“ fits INFO (probably not, INFO is never booked).
 **Next:** „Interne Notiz“ is drafted, its tests are running.
+
+## 2026-12-25 10:02 UTC #22 „Interne Notiz“ is stored when the page is left (`exc3-wip/19-note-kept.patch`, for slot 1 to check)
+One file of the ui-kit (`InternalNoteCard.kt`) and its test; nothing looks different, the button stays. **4 tests: 4 red before, 4 green after** (issued invoice, offer, order, the card alone).
+- Typed and the page left, or the app put aside: stored. Untouched: nothing is written, no new change stamp. Emptied: stored as empty. On an issued invoice every other field stays the same (compared).
+- Device turned while the note is still being stored: the new page waits and shows the new text. Storing failed while the page is open: text and button come back.
+- **Known limits:** storing fails after the page is gone: the note is lost without a word, as there is no page left to say it. An order made from an offer while a typed note is not stored yet gets the offer's old note.
+**Not done yet:** the complete run, tablet, pictures (no change expected, to be compared pixel by pixel), tests of all modules compiled. That comes on top of the larger version.
