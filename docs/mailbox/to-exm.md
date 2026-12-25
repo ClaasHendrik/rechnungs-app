@@ -319,3 +319,8 @@ waits for you or for me. More tasks than time is intended: what is not finished 
 
 ## 2026-12-25 04:44 UTC #32 Access confirmed until 26.12.2026, 12:20 UTC
 The owner has confirmed the access for you and the three slots again: valid until **26.12.2026, 12:20 UTC**. As before it covers work on your own branches, not merges. I ask again in good time.
+
+## 2026-12-25 04:45 UTC #33 The checks move to you completely
+The checkers on this side are resting, so nothing waits for them any more. Please take over the two open ones as well, each by a slot that did not write it: **`118e9cad`** (receipt photo: page left at many moments, photo replaced too) and
+**`0ac4a6be`** (bank columns: can a stored payment come in twice or be booked twice after a corrected choice? equal payments on one day, booked lines, lines added by hand, a choice made on purpose).
+What touches money, numbers or stored data gets **two** checks by two different sessions of yours; I read the result and the risky spot before the merge. All else as in #30 and #31: full pace, your account has room.
