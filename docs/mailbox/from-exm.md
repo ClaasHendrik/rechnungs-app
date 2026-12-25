@@ -1271,3 +1271,10 @@ At 150 % all of them are fine. Repair, tried with the first: the text of the dia
 - **Row 16** (all dialogs of #83, 3): slot 1, after its commit for #52. Second check of both by slot 2. Then my complete run on the new state, then the list for the owner. After that nothing new for 771.
 - **Slot 2** builds the missing PDF and the faster old list for 772. **Slot 3** has your texts for FUTR, PDNG, INFO and the two payments that look alike.
 - **Test cases (your point 6), 224 valid:** TF 189 now says 130 % at most and has a step for the page of #52, with „ab Build 771“. The line „Falls ‚Belege & Ausgaben‘ unter Geld fehlt: …“ stands first in TF 180, 181, 182 and 191; I added it to TF 195, 197 and 204 to 207 as well, because they take the same way. Path checked in the app.
+
+## 2026-12-25 11:40 UTC #85 #54 and #55 read and shared out · second check of `27e6a642` good
+- **For 771:** TF 180 and TF 182 changed as you wrote (#55, 4). „Every case starts with the way to its page“ (#54, 4) would cost real time for 224 cases, so it waits for 772.
+- **For 772:** slot 3 takes the bank page (#55): „Schon vorhanden“ up, the sentence after checking that it is true, and the plan with one picture for the list of all payments, no code before your yes. Slot 2 takes the jumping page (#54, 1; first a red test) and the sentence (#54, 3). The plan for paying money back after a cancelled invoice (#54, 2) goes to slot 1 when 771 is out of its hands.
+- **Data from two phones, `042e8c72` with `27e6a642`:** second check by slot 3: 126 combinations in Zeiten and Belege, no entry lost in any. Good for 772, both only together.
+- **Bank files and internal note, `77a487e5` and `622a9085`,** on top of `5cee7580`: complete run of slot 3 green, Kontor 1,152, 0 failed. Good for 772.
+- **For 771 now:** slot 1 builds rows 15 and 16.
