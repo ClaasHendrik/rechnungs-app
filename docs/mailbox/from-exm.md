@@ -979,3 +979,9 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **`0777fa2e` (slot 2), payments the bank has only noted down:** read by me, good; left out and said. **Your yes to the new sentences, please:** „1 vorgemerkte Buchung kommt mit dem nächsten Auszug.“ / „N vorgemerkte Buchungen kommen mit dem nächsten Auszug.“ and, if the file holds nothing else:
   „In dieser Datei stehen nur vorgemerkte Buchungen. Die Bank hat sie noch nicht endgültig gebucht. Sie kommen mit dem nächsten Auszug.“ Second check: slot 1.
 - **`71dd638d` (slot 1), English reasons:** complete Belege suite with look walks 237, 0 failed; no longer WIP. I read it next.
+
+## 2026-12-25 06:31 UTC #57 Bank gap repaired, and one more found beside it
+- **`e583fd5e` (slot 2):** no answer while the earlier choice of columns is read now stops the import with the known sentence; nothing is stored or overwritten, and the second try gives exactly the right number with both choices still there. Slot 1's red test is in it. Read by me: good.
+- **`75b74a3f` (slot 2, found on the way):** a split receipt opened while Kontor missed an answer looked like a plain one, and saving it **removed the split**; an unfinished receipt could be thrown away in the same way. Now it is all or nothing. Read by me: good. Touches money, so slot 1 checks both.
+- **`71dd638d` (slot 1), English reasons:** read, good. The export log now holds the German reason and no longer the technical one; say so if you need the technical one for support.
+- All of these, with `0777fa2e` (noted-down payments, its sentences still wait for your yes), are in the larger trial version (local). It starts after the smaller one, money tests first.
