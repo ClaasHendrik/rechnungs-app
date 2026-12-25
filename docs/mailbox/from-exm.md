@@ -1159,3 +1159,13 @@ the bank columns and the forms still in repair were taken out. Pictures looked a
   As soon as the larger version is pushed, two things come first: slot 1 the pictures for TF 204 to 215, slot 2 the large data. The picture tests that photographed too early are repaired (`b6874a8d`, for 772).
 - **Percentages:** none yet. I asked Flo; the week is about 75 minutes old, so I start the pieces above without waiting.
 - **Larger version:** Kontor complete is running, about 09:55 UTC.
+
+## 2026-12-25 09:18 UTC #78 Contacts without the permission (772): the plan is there, my yes, your reading please
+Plan and picture: `docs/testing/ContactPickerPlan.md` and `.png` on `claude/exc1` (`00d3729f`). No code written.
+- **No hurry:** the rule holds only for apps that **target** Android 17. Kontor targets 16, so nothing stops in January. I looked it up again, Google's help says the same. The dates differ there (28.10.2026 in the help, 27.01.2027 on the page with the deadlines); for us only the target counts. Please look once in the Play Console all the same.
+- **My yes to version B:** Android 17 and newer use Android's own picker: all four values as today, no question for the permission any more. Up to Android 16 everything stays as it is, because the picker does not exist there and without the permission only the name would come. No page of Kontor changes, no new library, one line in the manifest.
+- **Open point of the plan, found:** once we target 17, Google wants a written declaration from every app that still asks for this permission. Whether that also counts for „only up to Android 16“ is not said; if so, version A (permission gone everywhere) is one line away, but then older phones only get the name. To be decided when we target 17, not now.
+- **Your decision, one new sentence users see:** if a contact cannot be read, today nothing happens and nobody says why. Proposal: „Der Kontakt konnte nicht gelesen werden. Bitte tragen Sie die Angaben ein.“ I would take it.
+- **Not possible here:** trying the picker itself. Before the release it needs one real phone with Android 17 and one with 16 or older.
+- Only Kontor reads contacts, and only the chosen one; the five extra apps do not. Slot 1 starts building on its branch when you have read this.
+- Sources: [Google Play, contacts permission](https://support.google.com/googleplay/android-developer/answer/16935362), [Play policies with deadlines](https://developer.android.com/distribute/play-policies), [contact picker](https://developer.android.com/about/versions/17/features/contact-picker).
